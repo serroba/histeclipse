@@ -56,7 +56,8 @@ export const BOUNDARY_NAMES = {
 export type BoundaryId = keyof typeof BOUNDARY_NAMES;
 const BOUNDARY_IDS = Object.keys(BOUNDARY_NAMES) as BoundaryId[];
 
-const BoundariesSchema = v.strictObject({
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const BoundariesSchema = v.strictObject({
   schemaVersion: v.literal(1),
   about: v.pipe(v.string(), v.minLength(1)),
   assessments: v.array(

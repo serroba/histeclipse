@@ -1,0 +1,290 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Ancient DNA of archaic and early modern humans",
+  "description": "Each individual, or each cave’s sediments: what was read, how deeply, what it showed, its paper and where the data can be had. Ages are thousands of years ago.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "type": "string",
+      "minLength": 1
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 800
+    },
+    "genomes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "species": {
+            "enum": [
+              "early-homo",
+              "habilis",
+              "rudolfensis",
+              "erectus",
+              "antecessor",
+              "heidelbergensis",
+              "naledi",
+              "floresiensis",
+              "luzonensis",
+              "longi",
+              "neanderthal",
+              "denisovan",
+              "sapiens"
+            ],
+            "type": "string"
+          },
+          "site": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "fromKa": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "toKa": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dating": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "nuclear-high",
+                "nuclear-low",
+                "mtDNA",
+                "Y",
+                "sediment"
+              ],
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "coverage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sex": {
+            "anyOf": [
+              {
+                "enum": [
+                  "female",
+                  "male"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mtHaplo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "yHaplo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "showed": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "citation": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "doi": {
+                "type": "string",
+                "pattern": "^10\\.\\d{4,9}\\/\\S+$"
+              }
+            },
+            "required": [
+              "citation",
+              "doi"
+            ],
+            "additionalProperties": false
+          },
+          "repository": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https://"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "stance": {
+                  "enum": [
+                    "supports",
+                    "challenges"
+                  ],
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "dating",
+                    "fossil",
+                    "genetic",
+                    "archaeological",
+                    "environmental"
+                  ],
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 260
+                },
+                "source": {
+                  "type": "object",
+                  "properties": {
+                    "citation": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    },
+                    "doi": {
+                      "type": "string",
+                      "pattern": "^10\\.\\d{4,9}\\/\\S+$"
+                    }
+                  },
+                  "required": [
+                    "citation",
+                    "doi"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "stance",
+                "kind",
+                "text",
+                "source"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "species",
+          "site",
+          "fromKa",
+          "toKa",
+          "data",
+          "coverage",
+          "sex",
+          "mtHaplo",
+          "yHaplo",
+          "showed",
+          "source",
+          "repository"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "about",
+    "genomes"
+  ],
+  "additionalProperties": false
+}

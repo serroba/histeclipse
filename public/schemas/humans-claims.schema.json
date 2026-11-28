@@ -1,0 +1,352 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Dated finds of Homo sapiens and its relatives",
+  "description": "Each find as its source reports it: its species, place (rounded to 0.1°), age range in thousands of years ago, the claim and its paper. Competing claims share a question.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 2
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "type": "string",
+      "minLength": 1
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z-]+$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "species": {
+            "enum": [
+              "early-homo",
+              "habilis",
+              "rudolfensis",
+              "erectus",
+              "antecessor",
+              "heidelbergensis",
+              "naledi",
+              "floresiensis",
+              "luzonensis",
+              "longi",
+              "neanderthal",
+              "denisovan",
+              "sapiens"
+            ],
+            "type": "string"
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1
+          },
+          "place": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "region": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "latitude": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90
+                  },
+                  "longitude": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                  }
+                },
+                "required": [
+                  "name",
+                  "region",
+                  "latitude",
+                  "longitude"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fromKa": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "toKa": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "claim": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "citation": {
+                "type": "string",
+                "minLength": 1
+              },
+              "doi": {
+                "type": "string",
+                "pattern": "^10\\.\\d{4,9}\\/\\S+$"
+              }
+            },
+            "required": [
+              "citation",
+              "doi"
+            ],
+            "additionalProperties": false
+          },
+          "found": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "dating": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "discovered": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "matters": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320
+          },
+          "alsoRead": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "species": {
+                  "enum": [
+                    "early-homo",
+                    "habilis",
+                    "rudolfensis",
+                    "erectus",
+                    "antecessor",
+                    "heidelbergensis",
+                    "naledi",
+                    "floresiensis",
+                    "luzonensis",
+                    "longi",
+                    "neanderthal",
+                    "denisovan",
+                    "sapiens"
+                  ],
+                  "type": "string"
+                },
+                "source": {
+                  "type": "object",
+                  "properties": {
+                    "citation": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "doi": {
+                      "type": "string",
+                      "pattern": "^10\\.\\d{4,9}\\/\\S+$"
+                    }
+                  },
+                  "required": [
+                    "citation",
+                    "doi"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "species",
+                "source"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "extraSources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "citation": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "doi": {
+                  "type": "string",
+                  "pattern": "^10\\.\\d{4,9}\\/\\S+$"
+                }
+              },
+              "required": [
+                "citation",
+                "doi"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "stance": {
+                  "enum": [
+                    "supports",
+                    "challenges"
+                  ],
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "dating",
+                    "fossil",
+                    "genetic",
+                    "archaeological",
+                    "environmental"
+                  ],
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 260
+                },
+                "source": {
+                  "type": "object",
+                  "properties": {
+                    "citation": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "doi": {
+                      "type": "string",
+                      "pattern": "^10\\.\\d{4,9}\\/\\S+$"
+                    }
+                  },
+                  "required": [
+                    "citation",
+                    "doi"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "stance",
+                "kind",
+                "text",
+                "source"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "wikipedia": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "species",
+          "place",
+          "fromKa",
+          "toKa",
+          "claim",
+          "source",
+          "found",
+          "dating",
+          "discovered",
+          "matters"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "about",
+    "questions",
+    "claims"
+  ],
+  "additionalProperties": false
+}

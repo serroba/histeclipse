@@ -42,7 +42,8 @@ const FamousEclipseSchema = v.strictObject({
   seen: v.optional(v.picklist(['total', 'annular', 'partial', 'visible', 'hidden', 'uncertain'])),
 });
 
-const FamousEclipsesSchema = v.pipe(
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const FamousEclipsesSchema = v.pipe(
   v.strictObject({
     schemaVersion: v.literal(1),
     note: v.string(),

@@ -1,0 +1,122 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Eruptions of the Holocene in the ice cores",
+  "description": "HolVol v1.0, 9500 BCE to 1900 CE: each eruption’s year, the sulfur it put into the stratosphere in Tg S with its uncertainty, and its latitude where known.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
+    },
+    "source": {
+      "type": "string",
+      "format": "uri"
+    },
+    "regions": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "iceland",
+          "located",
+          "north",
+          "south",
+          "tropics"
+        ],
+        "type": "string"
+      }
+    },
+    "year": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "latitude": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": -90,
+        "maximum": 90
+      }
+    },
+    "region": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "sulfur": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0
+      }
+    },
+    "sigma": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "units",
+    "source",
+    "regions",
+    "year",
+    "latitude",
+    "region",
+    "sulfur",
+    "sigma"
+  ],
+  "additionalProperties": false
+}
