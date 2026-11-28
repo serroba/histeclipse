@@ -107,6 +107,14 @@ describe('the moments of an animal’s story', () => {
     expect(tyrants?.text).toContain('None of its 17 kinds is living.');
   });
 
+  it('say it of one kind when the lineage has only one', () => {
+    const possum = chapters(mammals, 'Tarsipedidae').at(-1);
+    expect(possum?.text).toMatch(/^Its one kind found as fossils is living: /);
+    const moas = chapters(served('birds'), 'Dinornithidae').at(-1);
+    expect(moas?.title).toBe('The last finds');
+    expect(moas?.text).toMatch(/Its one kind is not living\.$/);
+  });
+
   it('say the last 2.5 million years in words, not as zero', () => {
     const primates = chapters(mammals, 'Primates');
     expect(titled(primates, 'First found in Oceania')?.text).toContain(

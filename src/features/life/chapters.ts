@@ -173,7 +173,10 @@ function ending({ data, members, steps }: Told): Chapter {
     return {
       ma: 0,
       title: 'Today',
-      text: `${String(living.length)} of its ${String(members.length)} kinds found as fossils ${living.length === 1 ? 'is' : 'are'} living: ${named(living)}.`,
+      text:
+        members.length === 1
+          ? `Its one kind found as fossils is living: ${named(living)}.`
+          : `${String(living.length)} of its ${String(members.length)} kinds found as fossils ${living.length === 1 ? 'is' : 'are'} living: ${named(living)}.`,
       where: mainSite(members, 0, null),
     };
   }
@@ -181,7 +184,7 @@ function ending({ data, members, steps }: Told): Chapter {
   return {
     ma: end.ma,
     title: 'The last finds',
-    text: `${ago(end.ma)}: ${named(end.ended)}, in ${listed(regionsOf(data, end))}. None of its ${String(members.length)} kinds is living.`,
+    text: `${ago(end.ma)}: ${named(end.ended)}, in ${listed(regionsOf(data, end))}. ${members.length === 1 ? 'Its one kind is not living' : `None of its ${String(members.length)} kinds is living`}.`,
     where: mainSite(members, end.ma, null),
   };
 }
