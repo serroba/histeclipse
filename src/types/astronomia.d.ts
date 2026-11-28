@@ -106,3 +106,17 @@ declare module 'astronomia/data/vsop87Bsaturn' {
   const data: VsopData;
   export default data;
 }
+
+declare module 'astronomia/data/vsop87Buranus' {
+  import type { VsopData } from 'astronomia/planetposition';
+
+  const data: VsopData;
+  export default data;
+}
+
+declare module 'astronomia/data/vsop87Bneptune' {
+  import type { VsopData } from 'astronomia/planetposition';
+
+  const data: VsopData;
+  export default data;
+}

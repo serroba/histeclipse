@@ -92,6 +92,7 @@ from histeclipse_pipeline.planet_maps import fetch_planet_maps
 from histeclipse_pipeline.planet_names import fetch_planet_names
 from histeclipse_pipeline.planets import (
     APPARENT,
+    FAR_PLANETS,
     PLANET_APPARENT_DESCRIPTION,
     PLANET_APPARENT_SEED,
     PLANET_VECTOR_SEED,
@@ -282,6 +283,15 @@ def planet_vectors(args: Arguments) -> int:  # pragma: no cover - needs network 
     seed = PLANET_VECTOR_SEED if args.seed is None else args.seed
     times = sample_times(args.start_year, args.end_year, args.count, seed)
     vectors = fetch_planet_vectors(times)
+    write_planet_vectors(vectors, args.out)
+    return _say(f"wrote {len(times)} positions of {len(vectors)} planets to {args.out}")
+
+
+def far_planet_vectors(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write Horizons (DE441) positions of Uranus and Neptune for the web app's tests."""
+    seed = PLANET_VECTOR_SEED if args.seed is None else args.seed
+    times = sample_times(args.start_year, args.end_year, args.count, seed)
+    vectors = fetch_planet_vectors(times, planets=FAR_PLANETS)
     write_planet_vectors(vectors, args.out)
     return _say(f"wrote {len(times)} positions of {len(vectors)} planets to {args.out}")
 
@@ -909,6 +919,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         "write DE441 planet positions from JPL Horizons for web tests",
         "output JSON file",
     ),
+    "far-planet-vectors": (
+        far_planet_vectors,
+        "write DE441 positions of Uranus and Neptune from JPL Horizons for web tests",
+        "output JSON file (test-vectors/far-planets.json)",
+    ),
     "planet-apparent-vectors": (
         planet_apparent_vectors,
         "write DE441 planet directions with light time and aberration for web tests",
@@ -1412,7 +1427,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                 default=None,
                 help="a word each page's description must have; pages without it are skipped",
             )
-        if name in {"sun-vectors", "moon-vectors", "planet-vectors", "planet-apparent-vectors"}:
+        if name in {
+            "sun-vectors",
+            "moon-vectors",
+            "planet-vectors",
+            "far-planet-vectors",
+            "planet-apparent-vectors",
+        }:
             _ = command.add_argument("--count", type=int, default=SUN_VECTOR_COUNT)
             _ = command.add_argument(
                 "--seed", type=int, default=None, help="sampling seed (an independent check set)"
