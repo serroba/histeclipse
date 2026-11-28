@@ -1,0 +1,104 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "GW150914 as LIGO measured it",
+  "description": "The strain each detector measured and the best-fit waveform as it would see it, as series of one length sampled `rate` times a second from `start` seconds after `utc`, in units of `unit`; and the wave’s two polarisations.",
+  "type": "object",
+  "properties": {
+    "event": {
+      "const": "GW150914"
+    },
+    "utc": {
+      "type": "string"
+    },
+    "start": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "rate": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "unit": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "merger": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "detectors": {
+      "type": "object",
+      "properties": {
+        "H1": {
+          "type": "object",
+          "properties": {
+            "observed": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "waveform": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "required": [
+            "observed",
+            "waveform"
+          ]
+        },
+        "L1": {
+          "type": "object",
+          "properties": {
+            "observed": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "waveform": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "required": [
+            "observed",
+            "waveform"
+          ]
+        }
+      },
+      "required": [
+        "H1",
+        "L1"
+      ]
+    },
+    "plus": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "cross": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    }
+  },
+  "required": [
+    "event",
+    "utc",
+    "start",
+    "rate",
+    "unit",
+    "merger",
+    "detectors",
+    "plus",
+    "cross"
+  ]
+}

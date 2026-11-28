@@ -1,0 +1,68 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Today’s coasts and shelves",
+  "description": "The index of the ETOPO1 height map around today’s sea level: one metre a byte from `lowest` to `highest`.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "format": "uri"
+    },
+    "file": {
+      "type": "string",
+      "pattern": "^[a-z]+\\.png$"
+    },
+    "columns": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "rows": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "lowest": {
+      "type": "number"
+    },
+    "highest": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "credit",
+    "source",
+    "file",
+    "columns",
+    "rows",
+    "lowest",
+    "highest"
+  ],
+  "additionalProperties": false
+}

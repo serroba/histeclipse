@@ -23,6 +23,31 @@ import { servedCatalogue } from '../vite.catalog.ts';
 import { IndexSchema as EclipseIndexSchema } from './data/catalog';
 import contractless from './data/contractless.json' with { type: 'json' };
 import { PicturesSchema } from './data/pictures';
+import { WarmingSchema as MeasuredWarmingSchema } from './data/measuredWarming';
+import { IndexSchema as PaleoDemSchema } from './data/paleoDem';
+import { PeriodsSchema as NamedPeriodsSchema } from './data/namedPeriods';
+import { GW150914_SCHEMA } from './features/ligo/measured';
+import { GW170817_SCHEMA } from './features/ligo/recorded';
+import { VectorsIndexSchema as PassageVectorsSchema } from './text/meaning';
+import { IndexSchema as DispersalSchema } from './data/dispersal';
+import { IndexSchema as EmpiresIndexSchema } from './data/empires';
+import { IndexSchema as IceSheetsSchema } from './data/iceSheets';
+import { ImpactsSchema } from './data/impacts';
+import { LifeSchema as LifeStoriesSchema } from './data/lifeStories';
+import { DoorsSchema as LifeDoorsSchema } from './features/life/lifeDoors';
+import { PicturesSchema as LifePicturesSchema } from './features/life/lifePictures';
+import { CurrentsSchema as OceanCurrentsSchema } from './data/oceanCurrents';
+import { OceanHeatSchema } from './data/oceanHeat';
+import { IndexSchema as OhmIndexSchema } from './data/ohmBorders';
+import { IndexSchema as PlateMasksSchema } from './data/plateMasks';
+import { IndexSchema as SeaIceSchema } from './data/seaIce';
+import { IndexSchema as ShelfSchema } from './data/shelf';
+import { SkySchema } from './data/sky';
+import { SpacecraftSchema } from './data/spacecraft';
+import { TelescopePicturesSchema } from './data/telescopePictures';
+import { TelescopesSchema } from './data/telescopes';
+import { PassagesSchema } from './text/passages';
+import { AsteroidsSchema } from './features/asteroids/orbits';
 import { Co2ArchiveSchema } from './data/co2Archive';
 import { DeepAirSchema } from './data/deepAir';
 import { AmocSchema } from './data/amoc';
@@ -364,7 +389,7 @@ const CONTRACTS: readonly Contract[] = [
     description:
       'The index of NOAA OISST’s monthly anomaly maps: the grid, the bound in °C, the baseline, how each image is encoded and how the files are named.',
     schema: EnsoSstSchema,
-    files: ['enso-sst/index.json'],
+    files: ['enso-sst/index.json', 'enso-ersst/index.json'],
   },
   {
     id: 'enso',
@@ -372,7 +397,7 @@ const CONTRACTS: readonly Contract[] = [
     description:
       'NOAA’s two indices of the tropical Pacific, each a value a month with the episodes it names.',
     schema: EnsoSchema,
-    files: ['enso/index.json'],
+    files: ['enso/index.json', 'enso/early.json'],
   },
   {
     id: 'genomes-aadr',
@@ -504,11 +529,11 @@ const CONTRACTS: readonly Contract[] = [
   },
   {
     id: 'paleotemp',
-    title: 'Surface temperature since 540 Ma',
+    title: 'Index of a set of surface temperature maps',
     description:
-      'The index of Scotese’s paleotemperature maps: the ages, the grid and the range of °C the greyscale bytes span.',
+      'The index of one set of greyscale temperature maps: Scotese’s since 540 Ma, Krapp et al.’s through the ice ages, or the CESM runs of the last 250 million years. It gives the frames with their ages, the grid, and the range of °C the bytes span from `coldest` to `warmest`.',
     schema: PaleoTempSchema,
-    files: ['paleotemp/index.json'],
+    files: ['paleotemp/index.json', 'krapp/index.json', 'cesm/index.json'],
   },
   {
     id: 'time-tree',
@@ -538,6 +563,216 @@ const CONTRACTS: readonly Contract[] = [
       'For each moon, a mean orbit about its planet whose angles turn at steady rates, fitted to JPL’s ephemerides.',
     schema: MoonOrbitsSchema,
     files: ['moon-orbits.json'],
+  },
+  {
+    id: 'dispersal',
+    title: 'When people first settled each place, as one model has it',
+    description:
+      'The index of Timmermann & Friedrich’s (2016) arrival-time maps: the 1° grid and each scenario’s greyscale map, a byte a cell.',
+    schema: DispersalSchema,
+    files: ['dispersal/index.json'],
+  },
+  {
+    id: 'empires',
+    title: 'Borders of past states and empires',
+    description:
+      'The index of Cliopatria’s borders as the site holds them: the centuries it has a file for, each by its first year.',
+    schema: EmpiresIndexSchema,
+    files: ['empires/index.json'],
+  },
+  {
+    id: 'icesheets',
+    title: 'Ice sheets over the last 80,000 years',
+    description:
+      'The index of the PaleoMIST 1.0 ice-thickness maps: the grid, the metres of ice a byte step stands for, and the frames.',
+    schema: IceSheetsSchema,
+    files: ['icesheets/index.json'],
+  },
+  {
+    id: 'impacts',
+    title: 'Impact craters and impact deposits',
+    description:
+      'Each crater or deposit of the Impact Earth Database with its place, size, target rock and age as the database writes it, read into an oldest and a youngest age.',
+    schema: ImpactsSchema,
+    files: ['impacts.json'],
+  },
+  {
+    id: 'life-stories',
+    title: 'A fossil group’s genera through time, place and climate',
+    description:
+      'The Paleobiology Database’s classification and finds for one group: each genus’s sites every 5 million years, with the part of today’s world its finds are in and the temperature there.',
+    schema: LifeStoriesSchema,
+    files: [
+      'life-stories/ammonoids.json',
+      'life-stories/amphibians.json',
+      'life-stories/birds.json',
+      'life-stories/dinosaurs.json',
+      'life-stories/fishes.json',
+      'life-stories/mammals.json',
+      'life-stories/reptiles.json',
+      'life-stories/sharks.json',
+      'life-stories/trilobites.json',
+    ],
+  },
+  {
+    id: 'life-doors',
+    title: 'Doors between the continents',
+    description:
+      'For each pair of today’s lands that ever touched: whether land joined them, a shallow sea lay between, or they stood apart, every 5 million years.',
+    schema: LifeDoorsSchema,
+    files: ['life-stories/doors.json'],
+  },
+  {
+    id: 'life-pictures',
+    title: 'Pictures for the animals’ stories',
+    description:
+      'For a kind or a lineage by name: a silhouette from PhyloPic, and its Wikipedia page with the page’s lead picture where Wikimedia Commons has it, each with its author and licence.',
+    schema: LifePicturesSchema,
+    files: ['life-stories/pictures.json'],
+  },
+  {
+    id: 'ocean-currents',
+    title: 'The ocean’s currents each month since 1940',
+    description:
+      'The index of IAP’s geostrophic current maps near the surface and at 1,500 m: the grid, how the eastward and northward currents are encoded, and how the files are named.',
+    schema: OceanCurrentsSchema,
+    files: ['ocean-currents/index.json'],
+  },
+  {
+    id: 'ocean-heat-map',
+    title: 'Where the ocean has gained heat',
+    description:
+      'The index of IAP’s trend maps: the heat the water column under each square metre gained, in W/m², for each period and depth range, with how each image is encoded.',
+    schema: OceanHeatSchema,
+    files: ['ocean-heat-map/index.json'],
+  },
+  {
+    id: 'ohm',
+    title: 'OpenHistoricalMap’s borders',
+    description:
+      'The index of OpenHistoricalMap’s country-level borders as the site holds them: the centuries it has a file for, each by its first year.',
+    schema: OhmIndexSchema,
+    files: ['ohm/index.json'],
+  },
+  {
+    id: 'plates',
+    title: 'Where the continents were, back to 1,800 Ma',
+    description:
+      'The index of the continent masks from Cao et al. (2024): 0.25° masks every 5 million years.',
+    schema: PlateMasksSchema,
+    files: ['plates/index.json'],
+  },
+  {
+    id: 'seaice',
+    title: 'Sea ice today and at the Last Glacial Maximum',
+    description:
+      'The grid of the sea-ice maps, how concentration is packed (steps a percent), and the sources: each with two maps, the most ice in the year and the ice that lasts all year.',
+    schema: SeaIceSchema,
+    files: ['seaice/index.json'],
+  },
+  {
+    id: 'shelf',
+    title: 'Today’s coasts and shelves',
+    description:
+      'The index of the ETOPO1 height map around today’s sea level: one metre a byte from `lowest` to `highest`.',
+    schema: ShelfSchema,
+    files: ['shelf/index.json'],
+  },
+  {
+    id: 'sky',
+    title: 'Stars and constellation figures',
+    description:
+      'The stars of the Yale Bright Star Catalogue as columns of one length, at J2000, and the constellations’ figures as lines between stars.',
+    schema: SkySchema,
+    files: ['sky.json'],
+  },
+  {
+    id: 'spacecraft',
+    title: 'Craft sent beyond Earth orbit',
+    description:
+      'Every craft sent beyond Earth orbit with the phases of its journey, the craft about Earth the site also shows, and those that set out but never left.',
+    schema: SpacecraftSchema,
+    files: ['spacecraft.json'],
+  },
+  {
+    id: 'telescope-pictures',
+    title: 'Famous pictures by the space telescopes',
+    description:
+      'For each telescope, the source and licence of its pictures, and the pictures themselves, served by the site.',
+    schema: TelescopePicturesSchema,
+    files: ['telescope-pictures.json'],
+  },
+  {
+    id: 'telescopes',
+    title: 'The telescopes',
+    description:
+      'About forty of the most significant telescopes, in space and on the ground: each with its kind, operators, bands, size, years, why it is listed, its results and the sources it rests on.',
+    schema: TelescopesSchema,
+    files: ['telescopes.json'],
+  },
+  {
+    id: 'passages',
+    title: 'The site’s texts as passages',
+    description:
+      'Each passage of the site’s text with its sources and its anchors: the body, and where it has them the place and the time, it speaks of.',
+    schema: PassagesSchema,
+    files: ['passages.json'],
+  },
+  {
+    id: 'asteroids',
+    title: 'Asteroids and dwarf planets',
+    description:
+      'The Sun’s small bodies the site shows, group by group, each with its size and a mean orbit fitted to its positions from JPL Horizons.',
+    schema: AsteroidsSchema,
+    files: ['asteroids.json'],
+  },
+  {
+    id: 'warming',
+    title: 'Measured warming on land and sea since 1850',
+    description:
+      'The index of Berkeley Earth’s 5-year mean maps against 1850–1900: the grid, the range of °C the bytes span from `coldest` to `warmest`, the frames, and how the baseline was estimated for cells with too few records in those years.',
+    schema: MeasuredWarmingSchema,
+    files: ['warming/index.json'],
+  },
+  {
+    id: 'paleodem',
+    title: 'Earth’s surface every 5 million years since 540 Ma',
+    description:
+      'The index of the PALEOMAP elevation maps: the grid, the depth and height the greyscale spans (0–127 for the sea floor down to `seaDepth`, 128–255 for land up to `landHeight`, in metres), and the frames.',
+    schema: PaleoDemSchema,
+    files: ['paleodem/index.json'],
+  },
+  {
+    id: 'periods',
+    title: 'Named archaeological and historical periods by country',
+    description:
+      'PeriodO’s periods with Natural Earth’s country outlines: each period’s name, years, the countries it covers and the source that defines it.',
+    schema: NamedPeriodsSchema,
+    files: ['periods.json'],
+  },
+  {
+    id: 'gw150914',
+    title: 'GW150914 as LIGO measured it',
+    description:
+      'The strain each detector measured and the best-fit waveform as it would see it, as series of one length sampled `rate` times a second from `start` seconds after `utc`, in units of `unit`; and the wave’s two polarisations.',
+    schema: GW150914_SCHEMA,
+    files: ['gw150914.json'],
+  },
+  {
+    id: 'gw170817',
+    title: 'GW170817 as LIGO and Virgo recorded it',
+    description:
+      'For each detector, a time-frequency map as base64 bytes: the energy at each of `frequencies` (Hz) for each of `columns`, `rate` columns a second starting `from` seconds from the merger (negative is before it); a byte runs from `energy.floor` to `energy.top` times the noise’s level.',
+    schema: GW170817_SCHEMA,
+    files: ['gw170817.json'],
+  },
+  {
+    id: 'passage-vectors',
+    title: 'Index of the passages’ meaning vectors',
+    description:
+      'What `passage-vectors.bin` holds: the model and its revision, the parts of each vector (`dims`), the scale the 8-bit parts were multiplied by, the passages’ ids in row order, and the SHA-256 of the passages file they were made from.',
+    schema: PassageVectorsSchema,
+    files: ['passage-vectors.json'],
   },
 ];
 

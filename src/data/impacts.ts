@@ -16,7 +16,8 @@ import { HEADER_ADDED } from './header';
 const Ma = v.nullable(v.pipe(v.number(), v.minValue(0)));
 const integer = v.pipe(v.number(), v.integer());
 
-const ImpactsSchema = v.strictObject({
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const ImpactsSchema = v.strictObject({
   schemaVersion: v.literal(1),
   ...HEADER_ADDED,
   credit: v.pipe(v.string(), v.minLength(1)),

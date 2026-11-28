@@ -10,7 +10,8 @@ import { getJson, type Fetch } from '../util/fetchJson';
 const finite = v.pipe(v.number(), v.finite());
 const column = <const Item extends v.GenericSchema>(item: Item) => v.array(item);
 
-const SkySchema = v.pipe(
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const SkySchema = v.pipe(
   v.strictObject({
     schemaVersion: v.literal(1),
     sources: v.string(),

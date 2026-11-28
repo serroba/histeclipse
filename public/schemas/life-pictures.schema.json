@@ -1,0 +1,194 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Pictures for the animals’ stories",
+  "description": "For a kind or a lineage by name: a silhouette from PhyloPic, and its Wikipedia page with the page’s lead picture where Wikimedia Commons has it, each with its author and licence.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "type": "string",
+      "minLength": 1
+    },
+    "phylopicBuild": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "names": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "silhouette": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "src": {
+                    "type": "string",
+                    "format": "uri",
+                    "pattern": "^https://"
+                  },
+                  "of": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "by": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "licence": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "licenceUrl": {
+                    "type": "string",
+                    "format": "uri",
+                    "pattern": "^https://"
+                  },
+                  "page": {
+                    "type": "string",
+                    "format": "uri",
+                    "pattern": "^https://"
+                  }
+                },
+                "required": [
+                  "src",
+                  "of",
+                  "by",
+                  "licence",
+                  "licenceUrl",
+                  "page"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "wikipedia": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "page": {
+                    "type": "string",
+                    "format": "uri",
+                    "pattern": "^https://"
+                  },
+                  "image": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "src": {
+                            "type": "string",
+                            "format": "uri",
+                            "pattern": "^https://"
+                          },
+                          "width": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0
+                          },
+                          "height": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0
+                          },
+                          "artist": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "licence": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "licenceUrl": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "filePage": {
+                            "type": "string",
+                            "format": "uri",
+                            "pattern": "^https://"
+                          }
+                        },
+                        "required": [
+                          "src",
+                          "width",
+                          "height",
+                          "artist",
+                          "licence",
+                          "licenceUrl",
+                          "filePage"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "page",
+                  "image"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "silhouette",
+          "wikipedia"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "phylopicBuild",
+    "names"
+  ],
+  "additionalProperties": false
+}

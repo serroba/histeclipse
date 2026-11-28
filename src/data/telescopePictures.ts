@@ -14,7 +14,8 @@ const own = v.pipe(v.string(), v.regex(/^pictures\/[a-z]+\/[a-z0-9-]+\.webp$/));
 const web = v.pipe(v.string(), v.url(), v.startsWith('https://'));
 const size = v.pipe(v.number(), v.integer(), v.gtValue(0));
 
-const TelescopePicturesSchema = v.strictObject({
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const TelescopePicturesSchema = v.strictObject({
   schemaVersion: v.literal(1),
   /** By the craft's id in the spacecraft record. */
   telescopes: v.record(

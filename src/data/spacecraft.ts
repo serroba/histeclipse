@@ -68,7 +68,8 @@ const NeverLeftSchema = v.strictObject({
   nssdc: v.nullable(v.string()),
 });
 
-const SpacecraftSchema = v.strictObject({
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const SpacecraftSchema = v.strictObject({
   schemaVersion: v.literal(1),
   sources: v.strictObject({
     gcat: v.pipe(v.string(), v.url()),

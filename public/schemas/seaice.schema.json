@@ -1,0 +1,81 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Sea ice today and at the Last Glacial Maximum",
+  "description": "The grid of the sea-ice maps, how concentration is packed (steps a percent), and the sources: each with two maps, the most ice in the year and the ice that lasts all year.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "columns": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "rows": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "stepsPerPercent": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "era": {
+            "enum": [
+              "today",
+              "lgm"
+            ],
+            "type": "string"
+          },
+          "credit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "most": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+\\.png$"
+          },
+          "yearRound": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+\\.png$"
+          },
+          "extent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "era",
+          "credit",
+          "most",
+          "yearRound",
+          "extent"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "columns",
+    "rows",
+    "stepsPerPercent",
+    "sources"
+  ],
+  "additionalProperties": false
+}

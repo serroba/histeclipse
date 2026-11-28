@@ -27,6 +27,14 @@
       ]
     },
     {
+      "id": "asteroids",
+      "title": "Asteroids and dwarf planets",
+      "schema": "asteroids.schema.json",
+      "files": [
+        "asteroids.json"
+      ]
+    },
+    {
       "id": "atmosphere",
       "title": "Carbon dioxide and methane over the last 800,000 years",
       "schema": "atmosphere.schema.json",
@@ -67,6 +75,14 @@
       ]
     },
     {
+      "id": "dispersal",
+      "title": "When people first settled each place, as one model has it",
+      "schema": "dispersal.schema.json",
+      "files": [
+        "dispersal/index.json"
+      ]
+    },
+    {
       "id": "eclipse-index",
       "title": "Index of an eclipse catalogue",
       "schema": "eclipse-index.schema.json",
@@ -76,11 +92,20 @@
       ]
     },
     {
+      "id": "empires",
+      "title": "Borders of past states and empires",
+      "schema": "empires.schema.json",
+      "files": [
+        "empires/index.json"
+      ]
+    },
+    {
       "id": "enso",
       "title": "El Niño and La Niña",
       "schema": "enso.schema.json",
       "files": [
-        "enso/index.json"
+        "enso/index.json",
+        "enso/early.json"
       ]
     },
     {
@@ -96,7 +121,8 @@
       "title": "Sea surface temperature each month since 1981",
       "schema": "enso-sst.schema.json",
       "files": [
-        "enso-sst/index.json"
+        "enso-sst/index.json",
+        "enso-ersst/index.json"
       ]
     },
     {
@@ -137,6 +163,22 @@
       "schema": "genomes-aadr.schema.json",
       "files": [
         "genomes/aadr.json"
+      ]
+    },
+    {
+      "id": "gw150914",
+      "title": "GW150914 as LIGO measured it",
+      "schema": "gw150914.schema.json",
+      "files": [
+        "gw150914.json"
+      ]
+    },
+    {
+      "id": "gw170817",
+      "title": "GW170817 as LIGO and Virgo recorded it",
+      "schema": "gw170817.schema.json",
+      "files": [
+        "gw170817.json"
       ]
     },
     {
@@ -204,6 +246,14 @@
       ]
     },
     {
+      "id": "icesheets",
+      "title": "Ice sheets over the last 80,000 years",
+      "schema": "icesheets.schema.json",
+      "files": [
+        "icesheets/index.json"
+      ]
+    },
+    {
       "id": "icesheets-batchelor",
       "title": "Outlines of the Northern Hemisphere’s ice sheets",
       "schema": "icesheets-batchelor.schema.json",
@@ -220,6 +270,30 @@
       ]
     },
     {
+      "id": "impacts",
+      "title": "Impact craters and impact deposits",
+      "schema": "impacts.schema.json",
+      "files": [
+        "impacts.json"
+      ]
+    },
+    {
+      "id": "life-doors",
+      "title": "Doors between the continents",
+      "schema": "life-doors.schema.json",
+      "files": [
+        "life-stories/doors.json"
+      ]
+    },
+    {
+      "id": "life-pictures",
+      "title": "Pictures for the animals’ stories",
+      "schema": "life-pictures.schema.json",
+      "files": [
+        "life-stories/pictures.json"
+      ]
+    },
+    {
       "id": "life-spread",
       "title": "Where DNA says lineages arose and spread",
       "schema": "life-spread.schema.json",
@@ -228,11 +302,43 @@
       ]
     },
     {
+      "id": "life-stories",
+      "title": "A fossil group’s genera through time, place and climate",
+      "schema": "life-stories.schema.json",
+      "files": [
+        "life-stories/ammonoids.json",
+        "life-stories/amphibians.json",
+        "life-stories/birds.json",
+        "life-stories/dinosaurs.json",
+        "life-stories/fishes.json",
+        "life-stories/mammals.json",
+        "life-stories/reptiles.json",
+        "life-stories/sharks.json",
+        "life-stories/trilobites.json"
+      ]
+    },
+    {
       "id": "moon-orbits",
       "title": "Mean orbits of the planets’ moons",
       "schema": "moon-orbits.schema.json",
       "files": [
         "moon-orbits.json"
+      ]
+    },
+    {
+      "id": "ocean-currents",
+      "title": "The ocean’s currents each month since 1940",
+      "schema": "ocean-currents.schema.json",
+      "files": [
+        "ocean-currents/index.json"
+      ]
+    },
+    {
+      "id": "ocean-heat-map",
+      "title": "Where the ocean has gained heat",
+      "schema": "ocean-heat-map.schema.json",
+      "files": [
+        "ocean-heat-map/index.json"
       ]
     },
     {
@@ -249,6 +355,14 @@
       "schema": "ocean-temperature-deep.schema.json",
       "files": [
         "ocean-temperature/deep.json"
+      ]
+    },
+    {
+      "id": "ohm",
+      "title": "OpenHistoricalMap’s borders",
+      "schema": "ohm.schema.json",
+      "files": [
+        "ohm/index.json"
       ]
     },
     {
@@ -276,11 +390,45 @@
       ]
     },
     {
+      "id": "paleodem",
+      "title": "Earth’s surface every 5 million years since 540 Ma",
+      "schema": "paleodem.schema.json",
+      "files": [
+        "paleodem/index.json"
+      ]
+    },
+    {
       "id": "paleotemp",
-      "title": "Surface temperature since 540 Ma",
+      "title": "Index of a set of surface temperature maps",
       "schema": "paleotemp.schema.json",
       "files": [
-        "paleotemp/index.json"
+        "paleotemp/index.json",
+        "krapp/index.json",
+        "cesm/index.json"
+      ]
+    },
+    {
+      "id": "passage-vectors",
+      "title": "Index of the passages’ meaning vectors",
+      "schema": "passage-vectors.schema.json",
+      "files": [
+        "passage-vectors.json"
+      ]
+    },
+    {
+      "id": "passages",
+      "title": "The site’s texts as passages",
+      "schema": "passages.schema.json",
+      "files": [
+        "passages.json"
+      ]
+    },
+    {
+      "id": "periods",
+      "title": "Named archaeological and historical periods by country",
+      "schema": "periods.schema.json",
+      "files": [
+        "periods.json"
       ]
     },
     {
@@ -326,6 +474,14 @@
       ]
     },
     {
+      "id": "plates",
+      "title": "Where the continents were, back to 1,800 Ma",
+      "schema": "plates.schema.json",
+      "files": [
+        "plates/index.json"
+      ]
+    },
+    {
       "id": "plates-motion",
       "title": "How far the main plates have moved through the ice ages",
       "schema": "plates-motion.schema.json",
@@ -366,11 +522,43 @@
       ]
     },
     {
+      "id": "seaice",
+      "title": "Sea ice today and at the Last Glacial Maximum",
+      "schema": "seaice.schema.json",
+      "files": [
+        "seaice/index.json"
+      ]
+    },
+    {
       "id": "sealevel",
       "title": "Global sea level through time",
       "schema": "sealevel.schema.json",
       "files": [
         "sealevel/index.json"
+      ]
+    },
+    {
+      "id": "shelf",
+      "title": "Today’s coasts and shelves",
+      "schema": "shelf.schema.json",
+      "files": [
+        "shelf/index.json"
+      ]
+    },
+    {
+      "id": "sky",
+      "title": "Stars and constellation figures",
+      "schema": "sky.schema.json",
+      "files": [
+        "sky.json"
+      ]
+    },
+    {
+      "id": "spacecraft",
+      "title": "Craft sent beyond Earth orbit",
+      "schema": "spacecraft.schema.json",
+      "files": [
+        "spacecraft.json"
       ]
     },
     {
@@ -387,6 +575,22 @@
       "schema": "sun-images.schema.json",
       "files": [
         "sun-images.json"
+      ]
+    },
+    {
+      "id": "telescope-pictures",
+      "title": "Famous pictures by the space telescopes",
+      "schema": "telescope-pictures.schema.json",
+      "files": [
+        "telescope-pictures.json"
+      ]
+    },
+    {
+      "id": "telescopes",
+      "title": "The telescopes",
+      "schema": "telescopes.schema.json",
+      "files": [
+        "telescopes.json"
       ]
     },
     {
@@ -438,6 +642,14 @@
       "schema": "volcanoes.schema.json",
       "files": [
         "volcanoes.json"
+      ]
+    },
+    {
+      "id": "warming",
+      "title": "Measured warming on land and sea since 1850",
+      "schema": "warming.schema.json",
+      "files": [
+        "warming/index.json"
       ]
     },
     {

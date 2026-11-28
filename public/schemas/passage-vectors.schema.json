@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Index of the passages’ meaning vectors",
+  "description": "What `passage-vectors.bin` holds: the model and its revision, the parts of each vector (`dims`), the scale the 8-bit parts were multiplied by, the passages’ ids in row order, and the SHA-256 of the passages file they were made from.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "model": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "string"
+    },
+    "dims": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "scale": {
+      "type": "number",
+      "minimum": 1
+    },
+    "passagesSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "model",
+    "revision",
+    "dims",
+    "scale",
+    "passagesSha256",
+    "ids"
+  ],
+  "additionalProperties": false
+}

@@ -18,7 +18,8 @@ export type DoorState = typeof APART | typeof SHELF | typeof LAND;
 
 const Index = v.pipe(v.number(), v.integer(), v.minValue(0));
 
-const DoorsSchema = v.pipe(
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const DoorsSchema = v.pipe(
   v.strictObject({
     schemaVersion: v.literal(1),
     ...HEADER,

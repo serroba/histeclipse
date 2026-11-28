@@ -14,7 +14,8 @@ import { getJson, type Fetch } from '../util/fetchJson';
 import type { Passage } from './passages';
 import type { Hit } from './wordSearch';
 
-const VectorsIndexSchema = v.strictObject({
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const VectorsIndexSchema = v.strictObject({
   schemaVersion: v.literal(1),
   model: v.string(),
   revision: v.string(),

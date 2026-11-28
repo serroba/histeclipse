@@ -12,7 +12,8 @@ import { getJson, type Fetch } from '../../util/fetchJson';
 
 const https = v.pipe(v.string(), v.url(), v.startsWith('https://'));
 
-const PicturesSchema = v.strictObject({
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const PicturesSchema = v.strictObject({
   schemaVersion: v.literal(1),
   ...HEADER,
   phylopicBuild: v.pipe(v.number(), v.integer(), v.minValue(0)),
