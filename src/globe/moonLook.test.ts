@@ -8,6 +8,7 @@ import {
   moonPlanet,
   moonRadius,
   moonsInView,
+  pathMoments,
 } from './moonLook';
 import { pickedView } from './planetLook';
 import { EARTH_RADIUS_KM } from './spaceFrame';
@@ -27,6 +28,7 @@ describe('the moons drawn: whose they are and how big', () => {
     expect(moonPlanet('oberon')).toBe('uranus');
     expect(moonPlanet('triton')).toBe('neptune');
     expect(moonPlanet('proteus')).toBe('neptune');
+    expect(moonPlanet('nereid')).toBe('neptune');
   });
 
   it('Given the body in view, Then the moons named are its own, or its planet’s', () => {
@@ -44,6 +46,64 @@ describe('the moons drawn: whose they are and how big', () => {
   it('Given Ganymede, Then its radius is in Earth radii, the scene’s unit', () => {
     expect(moonRadius('ganymede')).toBeCloseTo(MOON_RADIUS_KM.ganymede / EARTH_RADIUS_KM, 9);
     expect(MOON_RADIUS_KM.ganymede).toBeGreaterThan(MOON_RADIUS_KM.titan);
+  });
+});
+
+describe('the moments a moon’s path is drawn through', () => {
+  const orbit = {
+    axisKm: 5_513_800,
+    eccentricity: 0,
+    inclination: 5,
+    longitude: [100, 1, 0],
+    swings: [],
+    pericentre: [40, 0],
+    node: [0, 0],
+    pole: [270, 66.56],
+  } satisfies Parameters<typeof pathMoments>[0];
+
+  it('Given a round orbit, Then they are even in time across one lap', () => {
+    const days = pathMoments(orbit, 2451545, 8).toSorted((a, b) => a - b);
+    expect(days).toHaveLength(8);
+    // A lap is 360 days, the moon 60° past its pericentre: the points fall every 45 days.
+    for (const day of days) expect(day % 45).toBeCloseTo(days[0] ?? 0, 9);
+    expect((days[7] ?? 0) - (days[0] ?? 0)).toBeCloseTo(315, 9);
+  });
+
+  it('Given a stretched orbit, Then they crowd in time where it whips past its planet', () => {
+    const stretched: typeof orbit = { ...orbit, eccentricity: 0.75, longitude: [40, 1, 0] };
+    // Now at its pericentre: the first point is now, the next only days on, not 45.
+    const days = pathMoments(stretched, 2451545, 8);
+    expect(days[0]).toBeCloseTo(0, 9);
+    expect(days[1]).toBeCloseTo(360 * ((Math.PI / 4 - 0.75 * Math.SQRT1_2) / (2 * Math.PI)), 6);
+    expect(days[1]).toBeLessThan(15);
+    // Half way round the ellipse is half a lap on.
+    expect(days[4]).toBeCloseTo(180, 9);
+    // Years on, the pericentre still falls on a point: every moment within one lap ahead.
+    for (const day of pathMoments(stretched, 2451545 + 1234.5, 64)) {
+      expect(day).toBeGreaterThanOrEqual(0);
+      expect(day).toBeLessThan(360);
+    }
+  });
+});
+
+describe('the maps Voyager 2 left of Uranus’s moons and Triton (#1376)', () => {
+  it('Given Uranus’s moons, Then each wears its mosaic at its own 1440 pixels, no sharper', () => {
+    for (const moon of ['miranda', 'ariel', 'umbriel', 'titania', 'oberon'] as const) {
+      expect(MOON_MAPS[moon]?.map).toBe(`textures/moons/${moon}-1440.jpg`);
+      expect(MOON_MAPS[moon]?.sharp).toBeNull();
+      expect(MOON_MAPS[moon]?.caption).toContain('never seen, is black');
+    }
+  });
+
+  it('Given Triton, Then its colour map sharpens close up, and says its colours are not exact', () => {
+    expect(MOON_MAPS.triton?.map).toBe('textures/moons/triton-2048.jpg');
+    expect(MOON_MAPS.triton?.sharp).toBe('textures/moons/triton-4096.jpg');
+    expect(MOON_MAPS.triton?.caption).toContain('not exactly');
+  });
+
+  it('Given Proteus and Nereid, Then they keep a plain colour', () => {
+    expect(MOON_MAPS.proteus).toBeUndefined();
+    expect(MOON_MAPS.nereid).toBeUndefined();
   });
 });
 

@@ -35,7 +35,7 @@ import {
   type MoonPlanet,
 } from '../astro/moonOrbits';
 import { PLANET_FRAGMENT, PLANET_VERTEX } from './planetMeshes';
-import { MOON_RADIUS_KM } from './moonLook';
+import { MOON_RADIUS_KM, pathMoments } from './moonLook';
 import { EARTH_RADIUS_KM, sceneFromKm } from './spaceFrame';
 
 /** Each moon's colour, roughly as it looks: Io's sulphur, Titan's haze, Callisto's dark ice. */
@@ -63,6 +63,8 @@ const MOON_COLOURS: Readonly<Record<MoonName, string>> = {
   oberon: '#9b938b',
   proteus: '#5c5855',
   triton: '#d9c9c0',
+  // Grey, reflecting about a fifth of the light on it (JPL).
+  nereid: '#8c8a88',
 };
 
 /** Points along each drawn orbit. */
@@ -210,10 +212,9 @@ export function createMoonMeshes(scene: Scene): MoonMeshes {
   function drawPath(name: MoonName, jdTT: number, orbit: MoonOrbits[MoonName]): void {
     const path = paths.get(name);
     if (path === undefined) return;
-    const days = 360 / orbit.longitude[1];
     const attribute = path.geometry.getAttribute('position');
-    for (let k = 0; k < PATH_POINTS; k += 1) {
-      const [x, y, z] = sceneFromKm(moonPosition(orbit, jdTT + (days * k) / PATH_POINTS));
+    for (const [k, days] of pathMoments(orbit, jdTT, PATH_POINTS).entries()) {
+      const [x, y, z] = sceneFromKm(moonPosition(orbit, jdTT + days));
       attribute.setXYZ(k, x, y, z);
     }
     attribute.needsUpdate = true;

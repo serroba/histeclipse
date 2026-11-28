@@ -1,7 +1,8 @@
 """The orbits of the planets' moons (#335, #1329), fitted to JPL Horizons.
 
-The site draws Phobos and Deimos, the four Galilean moons, and Saturn's eight largest moons
-going round their planets, at any moment it can show. Each moon's orbit is kept as mean
+The site draws Phobos and Deimos, the four Galilean moons, Saturn's eight largest moons, Uranus's
+five, and Neptune's Triton, Proteus and Nereid going round their planets, at any moment it can
+show. Each moon's orbit is kept as mean
 elements that drift steadily: a size, an eccentricity and an inclination, and three angles that
 turn at fixed rates: where the moon is along its orbit (its mean longitude), where its orbit
 comes closest to the planet (its longitude of pericentre), and where it crosses the plane it
@@ -23,7 +24,8 @@ orbits: Mimas by some 44 degrees every 70 years (with Tethys), Hyperion by sever
 (with Titan). Up to two such swings are fitted to each moon's mean longitude, each found by
 searching the periods for the one that best accounts for what the steady motion leaves. What
 remains is a fraction of a degree for all but Hyperion, whose swing itself waxes and wanes:
-it can be some 4 degrees off.
+it can be some 4 degrees off. Nereid, a year a lap on a stretched ellipse the Sun pulls about,
+is mostly within half a degree and can be some 4 off.
 The fit's errors, measured against Horizons at other moments, are what the site's tests hold
 it to.
 """
@@ -81,9 +83,16 @@ MOONS = {
     # momentum (299.36, 43.46, the IAU's steady term), so its plane's pole is the opposite one.
     "proteus": ("808", "500@899", "neptune", (299.36, 43.46)),
     "triton": ("801", "500@899", "neptune", (119.36, -43.46)),
+    # Nereid is far out on a stretched ellipse (e = 0.75), a year a lap: the Sun, not Neptune's
+    # bulge, turns its orbit, so JPL refers it to the ecliptic, whose pole this is.
+    "nereid": ("802", "500@899", "neptune", (270.0, 66.560709)),
 }
+#: The planet's GM (with its inner moons), km3/s2, for a moon whose orbit is too stretched for
+#: it to be estimated from its own states: Neptune's (6835099.97) and Triton's (1428.495), as
+#: Horizons gives them.
+GMS = {"nereid": 6836528.5}
 #: Where a moon's span starts later than the rest: Horizons has Neptune's from 1800 (TT JD).
-STARTS = {"proteus": 2378498.5, "triton": 2378498.5}
+STARTS = {"proteus": 2378498.5, "triton": 2378498.5, "nereid": 2378498.5}
 #: Moments for the web tests' reference positions, a moon.
 CHECKS = 24
 CHECK_SEED = 3355
@@ -485,6 +494,16 @@ def orbit_json(orbit: Orbit) -> dict[str, object]:
     }
 
 
+def lap_days(state: State, gm: float | None) -> float:
+    """Give a moon's period, days, from one state: a circle's, or with ``gm`` its ellipse's."""
+    distance = math.sqrt(dot(state.r, state.r))
+    speed2 = dot(state.v, state.v)
+    if gm is None:
+        return 2 * math.pi * distance / math.sqrt(speed2) / 86400
+    axis = 1 / (2 / distance - speed2 / gm)
+    return 2 * math.pi * math.sqrt(axis**3 / gm) / 86400
+
+
 def fetch_states(  # pragma: no cover - needs network access
     command: str, center: str, jds: list[float], cache: Path, *, csv: bool = True
 ) -> list[State]:
@@ -532,10 +551,10 @@ def fetch_moon_orbits(  # pragma: no cover - needs network access
             vectors[name] = kept_vectors[name]
             continue
         first = fetch_states(command, center, [J2000], cache)[0]
-        period = 2 * math.pi * math.sqrt(dot(first.r, first.r) / dot(first.v, first.v)) / 86400
+        period = lap_days(first, GMS.get(name))
         start = STARTS.get(name, START)
         states = fetch_states(command, center, sample_times(period, seed, (start, STOP)), cache)
-        orbit = fit_orbit(planet, pole, states)
+        orbit = fit_orbit(planet, pole, states, GMS.get(name))
         orbits[name] = orbit_json(orbit)
         moments = sorted(round(picker.uniform(start, STOP), 6) for _ in range(CHECKS))
         truth = fetch_states(command, center, moments, cache)

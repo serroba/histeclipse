@@ -146,6 +146,12 @@ export const MOON_FACTS: Readonly<Record<MoonName, MoonFacts>> = {
       'The only large moon that goes round against its planet’s spin, which is why it is thought to have been caught by Neptune from the Kuiper belt; it is much like Pluto. It is one of the coldest places known, so cold that its nitrogen lies as frost, reflecting 70% of the light on it. Voyager 2 (August 1989) found a thin nitrogen atmosphere, few craters, and dark plumes rising some 8 km above the surface: it is active now. Its tilted orbit turns each pole to the Sun in turn, in seasons decades long.',
     sources: ['nasaTriton'],
   },
+  nereid: {
+    found: 'Gerard Kuiper, May 1949',
+    about:
+      'One of the most stretched orbits of any moon known: in a lap of 360 days it swings from some 1.4 million km of Neptune out to 9.7 million. So odd an orbit suggests it was caught from the Kuiper belt, or thrown about when Neptune caught Triton; which is not settled. Voyager 2’s best view of it (24 August 1989) was from 4.7 million km, a smudge a few pixels wide: its size is roughly known (some 340 km across, give or take 50) and nothing of its ground.',
+    sources: ['nasaNereid', 'nasaNereidImage'],
+  },
 };
 
 const AU_KM = 149_597_870.7;

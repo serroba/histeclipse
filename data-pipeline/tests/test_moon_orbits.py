@@ -8,6 +8,7 @@ import random
 import pytest
 
 from histeclipse_pipeline.moon_orbits import (
+    GMS,
     J2000,
     MOONS,
     START,
@@ -19,6 +20,7 @@ from histeclipse_pipeline.moon_orbits import (
     eccentric_anomaly,
     fit_orbit,
     fit_polynomial,
+    lap_days,
     laplace_frame,
     orbit_json,
     parse_states,
@@ -58,7 +60,7 @@ def state(orbit: Orbit, jd: float) -> State:
 def test_each_moon_is_asked_of_horizons_about_its_own_planet() -> None:
     assert MOONS["phobos"] == ("401", "500@499", "mars", (317.7, 52.9))
     assert MOONS["titan"] == ("606", "500@699", "saturn", (36.4, 84.0))
-    assert len(MOONS) == 21
+    assert len(MOONS) == 22
 
 
 def test_uranus_s_moons_and_triton_go_about_the_pole_they_turn_anticlockwise_round() -> None:
@@ -67,7 +69,20 @@ def test_uranus_s_moons_and_triton_go_about_the_pole_they_turn_anticlockwise_rou
         assert MOONS[moon][2:] == ("uranus", (77.311, 15.175))
     assert MOONS["triton"] == ("801", "500@899", "neptune", (119.36, -43.46))
     assert MOONS["proteus"] == ("808", "500@899", "neptune", (299.36, 43.46))
-    assert STARTS == {"proteus": 2378498.5, "triton": 2378498.5}
+    assert STARTS == {"proteus": 2378498.5, "triton": 2378498.5, "nereid": 2378498.5}
+
+
+def test_nereid_is_referred_to_the_ecliptic_and_timed_by_neptune_s_gm() -> None:
+    # JPL gives Nereid's mean elements on the ecliptic, whose pole is at 270, 66.56.
+    assert MOONS["nereid"] == ("802", "500@899", "neptune", (270.0, 66.560709))
+    assert GMS == {"nereid": 6836528.5}
+    # At its mean distance, going as fast as a circle there would: a lap in its 360 days.
+    axis = 5513800.0
+    speed = math.sqrt(GMS["nereid"] / axis)
+    state = State(J2000, (axis, 0.0, 0.0), (0.0, speed, 0.0))
+    assert lap_days(state, GMS["nereid"]) == pytest.approx(360.1, abs=0.1)
+    # With no GM given, the lap is a circle's at that speed: the same here.
+    assert lap_days(state, None) == pytest.approx(360.1, abs=0.1)
 
 
 def test_horizons_states_are_read_from_its_data_block() -> None:
