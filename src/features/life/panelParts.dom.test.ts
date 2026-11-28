@@ -37,6 +37,7 @@ function told(data: LifeData, clade: string, focus: string | null = null): Story
   return story;
 }
 
+const birds = parseLife(JSON.parse(text('birds')));
 const cats = told(mammals, 'Felidae');
 const lion = told(mammals, 'Felidae', 'Panthera');
 const panthera = told(mammals, 'Panthera');
@@ -89,6 +90,23 @@ describe('whose story it is', () => {
       subtitle:
         'Panthera, the genus of the lion, tiger, leopard and jaguar: one of 46 kinds of cat (Felidae) found as fossils, 12 of them living',
     });
+  });
+
+  it('says a picked kind is the only one of its lineage when it is, and whether it lives', () => {
+    expect(headingOf(told(birds, 'Dinornithidae', 'Dinornis')).subtitle).toMatch(
+      /^Dinornis.*: the only kind of .*\(Dinornithidae\) found as fossils, not living$/,
+    );
+    expect(headingOf(told(mammals, 'Tarsipedidae', 'Tarsipes')).subtitle).toMatch(
+      /: the only kind of .*\(Tarsipedidae\) found as fossils, living$/,
+    );
+  });
+
+  it('counts one kind as one in a lineage’s chip', () => {
+    const chip = branchChips(told(birds, 'Dinornithiformes'), null, vi.fn(), [])[0];
+    expect(chip?.title).toMatch(/: \d+ kinds? found$/);
+    expect(branchChips(told(birds, 'Dinornithidae'), null, vi.fn(), [])[0]?.title).toBe(
+      'Dinornis (genus): 1 kind found',
+    );
   });
 
   it('names a picked kind with no everyday name by its own', () => {

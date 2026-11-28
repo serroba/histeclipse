@@ -41,10 +41,11 @@ export function headingOf(story: Story): { readonly title: string; readonly subt
     };
   }
   const also = everyday.length > 1 ? `, the genus of the ${listed(everyday)}` : '';
-  return {
-    title,
-    subtitle: `${focus.name}${also}: one of ${String(story.kinds)} kinds of ${plainName(clade)} (${clade.name}) found as fossils, ${String(story.living)} of them living`,
-  };
+  const among =
+    story.kinds === 1
+      ? `the only kind of ${plainName(clade)} (${clade.name}) found as fossils, ${story.living === 1 ? 'living' : 'not living'}`
+      : `one of ${String(story.kinds)} kinds of ${plainName(clade)} (${clade.name}) found as fossils, ${String(story.living)} of them living`;
+  return { title, subtitle: `${focus.name}${also}: ${among}` };
 }
 
 /** The story's ranked ancestors, each a way out to a wider story, the story's own last. */
@@ -107,7 +108,7 @@ export function branchChips(
       element('span', {}, capitalised(plainName(node))),
       element('span', { class: 'life-count' }, String(kinds)),
     );
-    go.title = `${node.name} (${node.rank}): ${String(kinds)} kinds found`;
+    go.title = `${node.name} (${node.rank}): ${counted(kinds, 'kind')} found`;
     return go;
   });
 }
