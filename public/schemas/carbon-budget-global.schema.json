@@ -180,9 +180,6 @@
         "type": "array",
         "items": [
           {
-            "type": "number"
-          },
-          {
             "anyOf": [
               {
                 "type": "number"
@@ -213,7 +210,24 @@
             ]
           },
           {
-            "type": "number"
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           {
             "anyOf": [

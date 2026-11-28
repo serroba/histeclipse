@@ -18,6 +18,7 @@ from histeclipse_pipeline.ocean_deep import (
 )
 from histeclipse_pipeline.ocean_temperature import BASE
 from histeclipse_pipeline.paleotemp import COLUMNS, ROWS
+from tests.contracts import breaches
 from tests.json_values import read_json
 from tests.netcdf3_files import Var, netcdf3
 
@@ -85,6 +86,7 @@ def test_averages_whole_years_against_the_base_and_writes_them(tmp_path: Path) -
         expected = round((0.5 - 0.05 / (2 * bound)) * 255)
         assert abs(int(pixels[90, 120, 0]) - expected) <= 2  # pyright: ignore[reportAny]
     written = read_json(tmp_path / "deep.json")
+    assert breaches("ocean-temperature-deep", written) == []
     assert written == deep_index(1960, 2020, "2026-11-20")
     assert isinstance(written, dict)
     assert written["files"] == "deep/<depth>/YYYY.png"

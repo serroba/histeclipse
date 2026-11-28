@@ -20,6 +20,7 @@ from histeclipse_pipeline.holocene_stacks import (
     temp12k,
     write_holocene_stacks,
 )
+from tests.contracts import breaches
 from tests.json_values import JsonValue, read_json
 
 if TYPE_CHECKING:
@@ -146,6 +147,7 @@ def test_writes_every_series_with_its_baseline_and_credit(tmp_path: Path) -> Non
     series = bova([(0.5, 0.0, 0.0, 0.0, 0.0), (1.5, 0.1, 0.1, -0.1, 0.1)])
     assert write_holocene_stacks(series, path) == 4
     body = read_json(path)
+    assert breaches("holocene-stacks", body) == []
     assert isinstance(body, dict)
     assert body["schemaVersion"] == 1
     assert "CC0" in str(body["credit"])

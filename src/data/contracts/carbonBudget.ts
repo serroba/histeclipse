@@ -51,7 +51,7 @@ export const GlobalBudgetSchema = v.strictObject({
   projected: v.array(integer),
   /** The year of the first row; one row a year after it. */
   first: integer,
-  rows: v.array(v.tuple([finite, term, term, term, finite, term, term])),
+  rows: v.array(v.tuple([term, term, term, term, term, term, term])),
 });
 
 const code = v.pipe(v.string(), v.regex(/^[A-Z0-9]+$/));

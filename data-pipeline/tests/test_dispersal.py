@@ -15,6 +15,7 @@ from histeclipse_pipeline.dispersal import (
     parse_ascii,
     site_layout,
 )
+from tests.contracts import breaches
 
 
 def ascii_grid(fill: float, cells: dict[tuple[int, int], float]) -> str:
@@ -59,6 +60,7 @@ def test_packs_arrival_times_into_bytes_zero_for_never() -> None:
 
 def test_the_index_and_licence_say_whose_and_on_what_terms() -> None:
     index = index_file()
+    assert breaches("dispersal", index) == []
     assert index["license"] == "CC BY-NC 4.0"
     assert index["scenarios"] == [
         {"id": "a", "name": "early exit from Africa (scenario A)", "file": "arrival-a.png"},

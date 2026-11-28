@@ -12,6 +12,7 @@ from histeclipse_pipeline.impacts import (
     read_impacts,
     steps_needed,
 )
+from tests.contracts import breaches
 
 
 @pytest.mark.parametrize(
@@ -130,6 +131,7 @@ def test_each_impact_is_carried_back_to_the_step_past_its_age() -> None:
 def test_the_site_file_keeps_ages_as_written_and_says_what_was_left_out() -> None:
     chicxulub, s6 = read_impacts("hypervelocity", LISTING)
     data = impacts_file([chicxulub], {47: [(21.4, -89.516667), None]}, [s6], "2026-11-04")
+    assert breaches("impacts", data) == []
     assert data["accessed"] == "2026-11-04"
     assert data["impacts"] == [
         {

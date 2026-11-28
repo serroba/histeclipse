@@ -15,6 +15,7 @@ from histeclipse_pipeline.time_tree import (
     tracks,
     tree_file,
 )
+from tests.contracts import breaches
 
 TAXA_HEADER = (
     '"orig_no","taxon_no","flags","taxon_name","difference","accepted_no","accepted_rank",'
@@ -126,6 +127,7 @@ def test_builds_a_group_file_parents_first_without_traces() -> None:
         taxa,
     )
     built = tree_file(("dinosaurs", "Non-avian dinosaurs"), "Dinosauria", taxa, found, "2026-11-09")
+    assert breaches("time-tree", built) == []
     # Siblings oldest first: Tyrannosaurus (from 83.6 Ma) before Kurupi (from 72.2 Ma).
     assert built["names"] == [
         "Dinosauria",

@@ -14,6 +14,7 @@ from histeclipse_pipeline.dipole import (
     parse_series,
     series_from_zip,
 )
+from tests.contracts import breaches
 from tests.json_values import json_round_trip
 
 TEXT = """Age [ka BP]  DM [x10^22 Am^2]
@@ -44,6 +45,7 @@ def test_refuses_an_empty_table_and_a_repeated_age() -> None:
 
 def test_keeps_the_radiocarbon_reach_as_columns() -> None:
     built = dipole_file(parse_series(TEXT), "2026-11-08")
+    assert breaches("dipole", built) == []
     assert json_round_trip(built) == built
     assert built["ka"] == [0.0, 0.05, 40.85]
     assert built["dipole"] == [7.9, 7.91, 2.4648]

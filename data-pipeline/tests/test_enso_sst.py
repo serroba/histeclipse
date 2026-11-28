@@ -23,6 +23,7 @@ from histeclipse_pipeline.enso_sst import (
     write_enso_sst,
 )
 from histeclipse_pipeline.paleotemp import COLUMNS, ROWS
+from tests.contracts import breaches
 from tests.json_values import read_json
 
 if TYPE_CHECKING:
@@ -116,6 +117,7 @@ def test_writes_a_map_a_month_and_its_index(tmp_path: Path) -> None:
     assert (tmp_path / "maps" / "1991-01.png").exists()
     assert (tmp_path / "maps" / "2021-01.png").exists()
     index = read_json(tmp_path / "maps" / "index.json")
+    assert breaches("enso-sst", index) == []
     assert isinstance(index, dict)
     assert index["first"] == "1991-01"
     assert index["last"] == "2021-01"

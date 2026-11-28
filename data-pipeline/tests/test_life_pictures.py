@@ -14,6 +14,7 @@ from histeclipse_pipeline.life_pictures import (
     write_life_pictures,
 )
 from histeclipse_pipeline.pictures import Picture
+from tests.contracts import breaches
 from tests.json_values import read_json
 
 if TYPE_CHECKING:
@@ -275,6 +276,7 @@ def test_the_site_file_drops_names_with_neither_a_silhouette_nor_a_page() -> Non
         564,
         "2026-11-28",
     )
+    assert breaches("life-pictures", built) == []
     assert (built["schemaVersion"], built["accessed"], built["phylopicBuild"]) == (
         1,
         "2026-11-28",

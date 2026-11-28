@@ -4,6 +4,7 @@ from dataclasses import replace
 
 from histeclipse_pipeline.aadr import Genome, cell_of, genomes_file, parse_anno, passes
 from histeclipse_pipeline.aadr_people import Person
+from tests.contracts import breaches
 
 NOBODY = Person("I0", "Somewhere", *([None] * 13))
 
@@ -100,6 +101,7 @@ def test_the_site_file_indexes_cells_labels_and_papers() -> None:
         Genome((10, 20), (11.0, 21.0), 3000, "A", "P1", "10.1/a", NOBODY),
     ]
     data = genomes_file(genomes)
+    assert breaches("genomes-aadr", data) == []
     assert data["cells"] == [[10, 20], [50, 86]]
     assert data["groups"] == ["A", "B"]
     assert data["papers"] == [{"name": "P1", "doi": "10.1/a"}, {"name": "P2", "doi": "10.2/b"}]

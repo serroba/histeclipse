@@ -2,6 +2,7 @@
 
 from histeclipse_pipeline.aadr import HOLOCENE_BP, Genome, ice_age_file
 from histeclipse_pipeline.aadr_people import Person
+from tests.contracts import breaches
 
 
 def genome(individual: str, bp: int, group: str = "Russia_Sunghir_UP") -> Genome:
@@ -20,6 +21,7 @@ def test_keeps_the_ice_age_people_not_already_listed_oldest_first() -> None:
         "AADR",
         "https://doi.org/10.7910/DVN/FFIDCW",
     )
+    assert breaches("humans-ice-age-genomes", data) == []
     entry = {
         "latitude": 56.18,
         "longitude": 40.5,

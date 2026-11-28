@@ -27,6 +27,7 @@ from histeclipse_pipeline.enso_composites import (
     write_composites,
 )
 from histeclipse_pipeline.paleotemp import COLUMNS, ROWS
+from tests.contracts import breaches
 from tests.json_values import read_json
 
 if TYPE_CHECKING:
@@ -158,6 +159,7 @@ def test_writes_an_image_a_composite_and_the_index(tmp_path: Path) -> None:
     with Image.open(tmp_path / "rain-roni-elNino-djf.png") as image:
         assert image.size == (COLUMNS, ROWS)
     index = read_json(tmp_path / "index.json")
+    assert breaches("enso-composites", index) == []
     assert isinstance(index, dict)
     variables = index["variables"]
     assert isinstance(variables, list)

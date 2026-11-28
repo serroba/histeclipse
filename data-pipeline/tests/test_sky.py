@@ -14,6 +14,7 @@ from histeclipse_pipeline.sky import (
     verified,
     write_sky_file,
 )
+from tests.contracts import breaches
 from tests.json_values import json_round_trip, read_json
 
 # Five real catalogue lines: Nova 1572 (kept for numbering, no position), Bellatrix,
@@ -115,6 +116,7 @@ def test_rejects_malformed_inputs(names: Json, message: str) -> None:
 def test_writes_compact_columns(tmp_path: Path) -> None:
     stars = sample_stars()
     sky = sky_file(stars, constellations(NAMES, SHOULDERS, stars))
+    assert breaches("sky", sky) == []
     path = tmp_path / "sky.json"
     write_sky_file(sky, path)
     assert read_json(path) == json_round_trip(sky)
