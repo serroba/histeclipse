@@ -103,7 +103,8 @@ const IndexSchema = v.looseObject({
 });
 
 const finite = v.pipe(v.number(), v.finite());
-const HipStarsSchema = v.pipe(
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const HipStarsSchema = v.pipe(
   v.strictObject({
     schemaVersion: v.literal(1),
     ...HEADER_ADDED,

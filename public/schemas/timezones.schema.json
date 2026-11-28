@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Where each time zone is",
+  "description": "A place for every zone and alias of the tz database: latitude and longitude.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "credit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "format": "uri"
+    },
+    "accessed": {
+      "type": "string",
+      "format": "date"
+    },
+    "zones": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": [
+          {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        ],
+        "minItems": 2
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "credit",
+    "source",
+    "accessed",
+    "zones"
+  ],
+  "additionalProperties": false
+}
