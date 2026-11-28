@@ -23,6 +23,18 @@ import { servedCatalogue } from '../vite.catalog.ts';
 import { IndexSchema as EclipseIndexSchema } from './data/catalog';
 import contractless from './data/contractless.json' with { type: 'json' };
 import { PicturesSchema } from './data/pictures';
+import {
+  EnergyImbalanceSchema,
+  SeaIceTrendSchema,
+  SeaLevel2000ySchema,
+  SnowCoverSchema,
+} from './data/contracts/climateSeries';
+import {
+  SolarCmip6Schema,
+  SolarHoloceneSchema,
+  VolcanicAodSchema,
+  VolcanicEruptionsSchema,
+} from './data/contracts/naturalForcing';
 import { WarmingSchema as MeasuredWarmingSchema } from './data/measuredWarming';
 import { IndexSchema as PaleoDemSchema } from './data/paleoDem';
 import { PeriodsSchema as NamedPeriodsSchema } from './data/namedPeriods';
@@ -764,6 +776,70 @@ const CONTRACTS: readonly Contract[] = [
       'What `passage-vectors.bin` holds: the model and its revision, the parts of each vector (`dims`), the scale the 8-bit parts were multiplied by, the passages’ ids in row order, and the SHA-256 of the passages file they were made from.',
     schema: PassageVectorsSchema,
     files: ['passage-vectors.json'],
+  },
+  {
+    id: 'solar-cmip6',
+    title: 'Total solar irradiance, 1850 to 2014',
+    description:
+      'The Sun’s irradiance at 1 AU as CMIP6 prescribes it: one annual mean a year from `firstYear`, in W/m².',
+    schema: SolarCmip6Schema,
+    files: ['natural-forcing/solar-cmip6.json'],
+  },
+  {
+    id: 'solar-holocene',
+    title: 'The Sun through the Holocene',
+    description:
+      'Steinhilber et al.’s 22-year means as columns of one length: the year (astronomical), the irradiance as a difference from `reference` with its one sigma, in W/m², and the solar modulation potential with its one sigma, in MV.',
+    schema: SolarHoloceneSchema,
+    files: ['natural-forcing/solar-holocene.json'],
+  },
+  {
+    id: 'volcanic-aod',
+    title: 'The volcanoes’ veil through the Holocene',
+    description:
+      'Stratospheric aerosol optical depth at `wavelength` nm, one annual mean a year from `firstYear` (astronomical): for the globe, and for three bands of latitude, each as long as the global series.',
+    schema: VolcanicAodSchema,
+    files: ['natural-forcing/volcanic-aod-holvol.json'],
+  },
+  {
+    id: 'volcanic-eruptions',
+    title: 'Eruptions of the last 2,500 years in the ice cores',
+    description:
+      'Each eruption’s sulfur injection as columns of one length: its date, latitude, sulfur in Tg S with its one sigma, and the volcano where the authors name it.',
+    schema: VolcanicEruptionsSchema,
+    files: ['natural-forcing/volcanic-evolv2k.json'],
+  },
+  {
+    id: 'snow-cover',
+    title: 'Snow cover of the Northern Hemisphere',
+    description:
+      'For each year, the extent in each of its twelve months and their mean, in the units the file states; null where the record has no value.',
+    schema: SnowCoverSchema,
+    files: ['snow-cover/index.json'],
+  },
+  {
+    id: 'sealevel-2000y',
+    title: 'Global sea level over the last 2,000 years',
+    description:
+      'Columns of one length: the year (negative is BCE), the level in millimetres against the baseline the file states, and the range about it.',
+    schema: SeaLevel2000ySchema,
+    files: ['sealevel-2000y/index.json'],
+  },
+  {
+    id: 'seaice-trend',
+    title: 'Sea ice at each pole, year by year',
+    description:
+      'For each pole’s month of most ice and of least: the years, with the monthly mean extent and area in the units the file states.',
+    schema: SeaIceTrendSchema,
+    files: ['seaice-trend/index.json'],
+  },
+  {
+    id: 'energy-imbalance',
+    title: 'Earth’s energy imbalance',
+    description:
+      'The net flux at the top of the atmosphere in W/m², positive where the Earth gains heat: each month at its decimal year, and each year’s mean, with the trend a decade.',
+    schema: EnergyImbalanceSchema,
+    files: ['ocean-heat/imbalance.json'],
   },
 ];
 

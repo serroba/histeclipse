@@ -1,0 +1,117 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "The volcanoes’ veil through the Holocene",
+  "description": "Stratospheric aerosol optical depth at `wavelength` nm, one annual mean a year from `firstYear` (astronomical): for the globe, and for three bands of latitude, each as long as the global series.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "format": "uri"
+    },
+    "paper": {
+      "type": "string",
+      "format": "uri"
+    },
+    "unit": {
+      "const": ""
+    },
+    "wavelength": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "what": {
+      "type": "string",
+      "minLength": 1
+    },
+    "firstYear": {
+      "type": "integer"
+    },
+    "global": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0
+      }
+    },
+    "bands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "enum": [
+              "north",
+              "tropics",
+              "south"
+            ],
+            "type": "string"
+          },
+          "south": {
+            "type": "number"
+          },
+          "north": {
+            "type": "number"
+          },
+          "aod": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "required": [
+          "name",
+          "south",
+          "north",
+          "aod"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "source",
+    "paper",
+    "unit",
+    "wavelength",
+    "what",
+    "firstYear",
+    "global",
+    "bands"
+  ],
+  "additionalProperties": false
+}
