@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest';
-import type { Group, Mesh } from 'three';
+import { Mesh, type Group } from 'three';
 
 import type { LayerHost } from '../../globe/layerHost';
 import { ANOXIC_SEAS_PART } from './anoxicSeasPart';
@@ -18,8 +18,8 @@ function layer() {
   } as unknown as LayerHost);
   const group = added[0];
   if (group === undefined) throw new Error('nothing added');
-  const [ice] = group.children as Mesh[];
-  if (ice === undefined) throw new Error('no ice');
+  const [ice] = group.children;
+  if (!(ice instanceof Mesh)) throw new Error('no ice');
   return { made, group, ice, uniforms, container };
 }
 

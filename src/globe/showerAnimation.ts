@@ -421,13 +421,14 @@ export function createShowerAnimation(spec: ShowerSpec): ShowerAnimation {
   // It falls at a slant to the ground, a little south, where a plant takes it in.
   const ground = new Vector3(...geoToVector(landing(spec.place), 1.003));
   const leaf = ground.clone().addScaledVector(polar.up, 0.006);
+  const plantMap = spec.water ? algaeTexture() : plantTexture();
   const plantMaterial = new SpriteMaterial({
-    map: spec.water ? algaeTexture() : plantTexture(),
+    map: plantMap,
     transparent: true,
     depthWrite: false,
   });
   materials.push(plantMaterial);
-  if (plantMaterial.map !== null) textures.push(plantMaterial.map as CanvasTexture);
+  textures.push(plantMap);
   const plant = new Sprite(plantMaterial);
   plant.center.set(0.5, 0);
   plant.scale.setScalar(0.016);
