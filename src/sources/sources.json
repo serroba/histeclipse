@@ -1691,6 +1691,11 @@
     "kind": "reference",
     "url": "https://subarutelescope.org/en/about/"
   },
+  "nasaAriel": {
+    "name": "NASA: Ariel",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/uranus/moons/ariel/"
+  },
   "nasaCallisto": {
     "name": "NASA: Callisto",
     "kind": "reference",
@@ -1762,6 +1767,16 @@
     "kind": "reference",
     "url": "https://science.nasa.gov/saturn/moons/mimas/"
   },
+  "nasaMiranda": {
+    "name": "NASA: Miranda",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/uranus/moons/miranda/"
+  },
+  "nasaOberon": {
+    "name": "NASA: Oberon",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/uranus/moons/oberon/"
+  },
   "nasaOzoneWatch": {
     "name": "NASA Ozone Watch",
     "kind": "dataset",
@@ -1772,6 +1787,11 @@
     "name": "NASA: Phobos",
     "kind": "reference",
     "url": "https://science.nasa.gov/mars/moons/phobos/"
+  },
+  "nasaProteus": {
+    "name": "NASA: Proteus",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/neptune/moons/proteus/"
   },
   "nasaRhea": {
     "name": "NASA: Rhea",
@@ -1793,6 +1813,21 @@
     "name": "NASA: Titan",
     "kind": "reference",
     "url": "https://science.nasa.gov/saturn/moons/titan/"
+  },
+  "nasaTitania": {
+    "name": "NASA: Titania",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/uranus/moons/titania/"
+  },
+  "nasaTriton": {
+    "name": "NASA: Triton",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/neptune/moons/triton/"
+  },
+  "nasaUmbriel": {
+    "name": "NASA: Umbriel",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/uranus/moons/umbriel/"
   },
   "nasaWebbFacts": {
     "name": "NASA: Webb’s key facts",

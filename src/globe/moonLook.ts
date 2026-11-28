@@ -1,5 +1,5 @@
 /**
- * The moons of Mars, Jupiter and Saturn drawn (#335): their names, sizes and planets.
+ * The planets' moons drawn (#335, #1329): their names, sizes and planets.
  */
 
 import { MOONS, type MoonName, type MoonPlanet } from '../astro/moonOrbits';
@@ -22,6 +22,14 @@ export const MOON_RADIUS_KM: Readonly<Record<MoonName, number>> = {
   titan: 2574.76,
   hyperion: 135.0,
   iapetus: 734.3,
+  miranda: 235.8,
+  ariel: 578.9,
+  umbriel: 584.7,
+  titania: 788.9,
+  oberon: 761.4,
+  // Not round: 424 by 390 by 396 km across.
+  proteus: 210,
+  triton: 1352.6,
 };
 
 export const MOON_NAMES: Readonly<Record<MoonName, string>> = {
@@ -39,9 +47,17 @@ export const MOON_NAMES: Readonly<Record<MoonName, string>> = {
   titan: 'Titan',
   hyperion: 'Hyperion',
   iapetus: 'Iapetus',
+  miranda: 'Miranda',
+  ariel: 'Ariel',
+  umbriel: 'Umbriel',
+  titania: 'Titania',
+  oberon: 'Oberon',
+  proteus: 'Proteus',
+  triton: 'Triton',
 };
 
 const MOON_LIST: readonly string[] = Object.values(MOONS).flat();
+const MOON_PLANETS = Object.keys(MOONS) as MoonPlanet[];
 /** Whether a body is one of the planets' moons drawn. */
 export function isMoonBody(body: string): body is MoonName {
   return MOON_LIST.includes(body);
@@ -49,17 +65,15 @@ export function isMoonBody(body: string): body is MoonName {
 
 /** The planet each moon goes round. */
 export function moonPlanet(moon: MoonName): MoonPlanet {
-  return moon === 'phobos' || moon === 'deimos'
-    ? 'mars'
-    : (MOONS.jupiter as readonly string[]).includes(moon)
-      ? 'jupiter'
-      : 'saturn';
+  const planet = MOON_PLANETS.find((each) => (MOONS[each] as readonly string[]).includes(moon));
+  // Every moon is listed under a planet.
+  return planet ?? 'saturn';
 }
 
 /** The planet whose moons are named and their paths drawn: the one in view, or the moon's. */
 export function moonsInView(focus: string): MoonPlanet | null {
   if (isMoonBody(focus)) return moonPlanet(focus);
-  return focus === 'mars' || focus === 'jupiter' || focus === 'saturn' ? focus : null;
+  return MOON_PLANETS.find((planet) => planet === focus) ?? null;
 }
 
 /** A moon's radius, Earth radii: the scene's unit. */
@@ -89,7 +103,8 @@ function moonMap(moon: MoonName, sharp: number | null, caption: string): MoonMap
 
 /**
  * The moons with a mission's global map (`pipeline planet-maps`), all public domain. Deimos has
- * none fit to use, and Hyperion, tumbling and lumpy, none at all: they keep their colour.
+ * none fit to use, and Hyperion, tumbling and lumpy, none at all: they keep their colour. So,
+ * for now, do Uranus's moons, Triton and Proteus, which Voyager 2 saw one side of, once.
  */
 export const MOON_MAPS: Readonly<Partial<Record<MoonName, MoonMap>>> = {
   phobos: moonMap(

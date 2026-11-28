@@ -104,6 +104,48 @@ export const MOON_FACTS: Readonly<Record<MoonName, MoonFacts>> = {
       'Two-faced: the side it leads with is as dark as coal, the other as bright as snow. Cassini, who found it, could see it on one side of Saturn but not the other, and guessed as much. Around its middle runs a ridge of mountains some 10 km high, giving it the look of a walnut.',
     sources: ['nasaIapetus'],
   },
+  miranda: {
+    found: 'Gerard Kuiper, February 1948',
+    about:
+      'The smallest and innermost of Uranus’s five large moons, with one of the strangest landscapes known: three great patches of ridges and valleys, the coronae, set against older cratered ground with sharp edges, like mismatched patches. Its fault canyons are up to twelve times as deep as the Grand Canyon; a rock dropped from its highest cliff would fall for some ten minutes. How it came to look so is argued: broken apart by a collision and put together again, or, perhaps likelier, partly melted from within so that slush rose and froze. Only Voyager 2 has been (January 1986), and saw its southern half.',
+    sources: ['nasaMiranda'],
+  },
+  ariel: {
+    found: 'William Lassell, October 1851',
+    about:
+      'The brightest of Uranus’s large moons, with the youngest surface: few large craters, and fault valleys cutting across it, signs that it was active more recently than the others. Like them it is about half water ice and half rock, and reflects no more than a third of the light on it; carbon dioxide has been found on its surface.',
+    sources: ['nasaAriel'],
+  },
+  umbriel: {
+    found: 'William Lassell, October 1851',
+    about:
+      'The darkest of Uranus’s large moons, reflecting 16% of the light on it, and anciently cratered; what darkened it is not known. Voyager 2 saw a bright ring some 140 km across on it, perhaps frost on a crater’s floor.',
+    sources: ['nasaUmbriel'],
+  },
+  titania: {
+    found: 'William Herschel, January 1787',
+    about:
+      'The largest moon of Uranus, a neutral grey. Voyager 2 found it had once been active: fault valleys up to some 1,600 km long break its crust in two directions, with what may be frost bright on their sunward walls.',
+    sources: ['nasaTitania'],
+  },
+  oberon: {
+    found: 'William Herschel, January 1787',
+    about:
+      'The outermost of Uranus’s five large moons and the second largest, heavily cratered like Umbriel, with at least one mountain some 6 km high. Little was known of it until Voyager 2 passed in January 1986.',
+    sources: ['nasaOberon'],
+  },
+  proteus: {
+    found: 'Voyager 2’s images, 1989',
+    about:
+      'The largest of Neptune’s moons after Triton, yet unseen from Earth until Voyager 2 came: it is close to the planet and among the darkest bodies known, reflecting 6% of the light on it. It is box-shaped and heavily cratered: with only a little more mass its own gravity would have pulled it round.',
+    sources: ['nasaProteus'],
+  },
+  triton: {
+    found: 'William Lassell, October 1846, seventeen days after Neptune itself',
+    about:
+      'The only large moon that goes round against its planet’s spin, which is why it is thought to have been caught by Neptune from the Kuiper belt; it is much like Pluto. It is one of the coldest places known, so cold that its nitrogen lies as frost, reflecting 70% of the light on it. Voyager 2 (August 1989) found a thin nitrogen atmosphere, few craters, and dark plumes rising some 8 km above the surface: it is active now. Its tilted orbit turns each pole to the Sun in turn, in seasons decades long.',
+    sources: ['nasaTriton'],
+  },
 };
 
 const AU_KM = 149_597_870.7;
