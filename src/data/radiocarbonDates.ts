@@ -44,7 +44,8 @@ export const HeatSchema = v.pipe(
 
 export type DatesHeat = v.InferOutput<typeof HeatSchema>;
 
-const TileSchema = v.strictObject({
+/** The contract of each of its files, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const TileSchema = v.strictObject({
   schemaVersion: v.literal(1),
   sites: v.array(v.tuple([v.string(), v.string()])),
   /** Each: its cell's south-west corner (latitude, longitude), radiocarbon age, its error,

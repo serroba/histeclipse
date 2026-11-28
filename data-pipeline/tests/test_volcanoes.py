@@ -9,6 +9,7 @@ from histeclipse_pipeline.volcanoes import (
     read_volcanoes,
     volcanoes_file,
 )
+from tests.contracts import breaches
 
 VOLCANOES = {
     "features": [
@@ -118,6 +119,7 @@ def test_reads_the_dated_eruptions_oldest_first() -> None:
 def test_the_site_files_hold_compact_eruptions_and_the_cards_details_apart() -> None:
     volcanoes = read_volcanoes(VOLCANOES)
     data = volcanoes_file(volcanoes, read_eruptions(ERUPTIONS), "2026-11-04")
+    assert breaches("volcanoes", data) == []
     assert data["evidence"] == ["Observations: Reported"]
     assert data["eruptions"] == [
         [211020, -216, 10, 0, 0, -1, 0, -1],

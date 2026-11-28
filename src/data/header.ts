@@ -14,10 +14,15 @@ const text = v.pipe(v.string(), v.minLength(1));
 export const UNITS = v.union([text, v.record(v.string(), text)]);
 
 export const HEADER = {
+  /** The ids, in the site's registry of sources, of what the file is made from. */
   sources: v.pipe(v.array(text), v.minLength(1)),
+  /** Whom to credit, in words. */
   credit: text,
+  /** The terms as their maker states them, or "none stated". */
   licence: text,
+  /** The day the source was fetched, as YYYY-MM-DD. */
   accessed: v.pipe(v.string(), v.regex(/^\d{4}-\d{2}-\d{2}$/)),
+  /** What this site did to the source's data. */
   changes: text,
 } as const;
 

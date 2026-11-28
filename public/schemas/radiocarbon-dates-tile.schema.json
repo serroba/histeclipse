@@ -1,0 +1,71 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Radiocarbon dates of one tile",
+  "description": "The archaeological radiocarbon dates of one tile of the map: its sites, and its samples as positional rows that point into them.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sites": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "minItems": 2
+      }
+    },
+    "samples": {
+      "description": "Each: its cell's south-west corner (latitude, longitude), radiocarbon age, its error, median calendar age BP, site, lab code, material, period.",
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "type": "string"
+          },
+          {
+            "type": "string"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "minItems": 9
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sites",
+    "samples"
+  ],
+  "additionalProperties": false
+}

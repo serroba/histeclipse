@@ -29,6 +29,7 @@ from histeclipse_pipeline.life_stories import (
     write_life_stories,
 )
 from histeclipse_pipeline.time_tree import Taxon, middle_of
+from tests.contracts import breaches
 from tests.json_values import read_json
 
 if TYPE_CHECKING:
@@ -216,6 +217,7 @@ def test_a_groups_file_lines_its_columns_up_with_the_classification(tmp_path: Pa
         temperatures,
         "2026-11-28",
     )
+    assert breaches("life-stories", built) == []
     assert built["schemaVersion"] == 1
     assert (built["id"], built["name"], built["accessed"]) == ("mammals", "Mammals", "2026-11-28")
     assert built["stepMa"] == 5

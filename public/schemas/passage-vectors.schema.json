@@ -22,6 +22,7 @@
       "minimum": 1
     },
     "passagesSha256": {
+      "description": "The SHA-256 of the passages file the vectors were made from.",
       "type": "string",
       "pattern": "^[0-9a-f]{64}$"
     },

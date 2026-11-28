@@ -28,6 +28,7 @@ from histeclipse_pipeline.ocean_currents import (
     write_month,
 )
 from histeclipse_pipeline.paleotemp import COLUMNS, ROWS
+from tests.contracts import breaches
 from tests.json_values import read_json
 from tests.netcdf3_files import Var, netcdf3
 
@@ -116,6 +117,7 @@ def test_writes_each_depth_on_the_site_grid_and_the_index(tmp_path: Path) -> Non
             assert image.size == (COLUMNS, ROWS)
     write_index(tmp_path, "2026-11-20")
     written = read_json(tmp_path / "index.json")
+    assert breaches("ocean-currents", written) == []
     assert written == index_file("2026-11-20")
     assert isinstance(written, dict)
     assert (written["first"], written["last"]) == ("1940-01", "2021-12")

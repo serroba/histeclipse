@@ -8,9 +8,11 @@
       "const": "GW150914"
     },
     "utc": {
+      "description": "The moment its times are counted from.",
       "type": "string"
     },
     "start": {
+      "description": "The first sample, s after `utc`, and samples a second.",
       "type": "number",
       "exclusiveMinimum": 0
     },
@@ -19,10 +21,12 @@
       "exclusiveMinimum": 0
     },
     "unit": {
+      "description": "What a strain of 1 in the series is.",
       "type": "number",
       "exclusiveMinimum": 0
     },
     "merger": {
+      "description": "When the merger was, s after `utc`: where the wave was strongest.",
       "type": "number",
       "exclusiveMinimum": 0
     },
@@ -33,12 +37,14 @@
           "type": "object",
           "properties": {
             "observed": {
+              "description": "The strain it measured, band-passed, in `unit`s.",
               "type": "array",
               "items": {
                 "type": "number"
               }
             },
             "waveform": {
+              "description": "The best-fit numerical-relativity waveform, as it would see it, in `unit`s.",
               "type": "array",
               "items": {
                 "type": "number"
@@ -54,12 +60,14 @@
           "type": "object",
           "properties": {
             "observed": {
+              "description": "The strain it measured, band-passed, in `unit`s.",
               "type": "array",
               "items": {
                 "type": "number"
               }
             },
             "waveform": {
+              "description": "The best-fit numerical-relativity waveform, as it would see it, in `unit`s.",
               "type": "array",
               "items": {
                 "type": "number"
@@ -78,6 +86,7 @@
       ]
     },
     "plus": {
+      "description": "The wave's two polarisations, as the ring is drawn face on, in `unit`s.",
       "type": "array",
       "items": {
         "type": "number"

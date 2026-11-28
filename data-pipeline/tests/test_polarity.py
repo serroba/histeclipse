@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 from histeclipse_pipeline.polarity import PolarityScale, checked, polarity_file, read_scale
+from tests.contracts import breaches
 
 SOURCE = '''
 import os
@@ -56,6 +57,7 @@ def test_ages_must_start_at_today_and_rise() -> None:
 
 def test_the_file_credits_the_scale_and_its_carrier() -> None:
     made = polarity_file(PolarityScale((0.0, 0.773), (("C1n", 0.0),)), "2026-11-07")
+    assert breaches("polarity", made) == []
     assert made["boundaries"] == [0.0, 0.773]
     assert made["chrons"] == [{"name": "C1n", "young": 0.0}]
     assert "GTS 2020" in str(made["credit"])

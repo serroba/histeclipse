@@ -9,6 +9,7 @@ import numpy as np
 import pytest
 
 from histeclipse_pipeline.eruptions import eruptions_file, read_holvol, region_of
+from tests.contracts import breaches
 from tests.json_values import json_round_trip
 
 
@@ -60,6 +61,7 @@ def test_refuses_an_empty_file_and_a_missing_column() -> None:
 
 def test_writes_columns_with_the_regions_listed_once() -> None:
     built = eruptions_file(read_holvol(holvol(COLUMNS)), "2026-11-08")
+    assert breaches("eruptions", built) == []
     assert json_round_trip(built) == built
     assert built["regions"] == ["located", "north", "tropics"]
     assert built["year"] == [-5229, 1258, 1258, 1815]

@@ -8,6 +8,7 @@
       "const": 1
     },
     "telescopes": {
+      "description": "By the craft's id in the spacecraft record.",
       "type": "object",
       "propertyNames": {
         "type": "string"

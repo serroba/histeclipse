@@ -16,6 +16,7 @@ from histeclipse_pipeline.carbon_budget import (
     rounded,
     section_of,
 )
+from tests.contracts import breaches
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -93,6 +94,7 @@ def test_refuses_a_budget_without_its_heading_or_years() -> None:
 
 def test_writes_the_budget_with_its_units_uncertainties_and_projection() -> None:
     written = budget_file(read_budget(workbook()))
+    assert breaches("carbon-budget-global", written) == []
     assert written["licence"] == "CC BY 4.0"
     assert written["unit"] == "GtC/yr"
     assert written["first"] == 1750

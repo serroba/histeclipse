@@ -16,6 +16,7 @@ from histeclipse_pipeline.ocean_heat import (
     rebased,
     write_ocean_heat,
 )
+from tests.contracts import breaches
 from tests.json_values import json_round_trip, read_json
 
 if TYPE_CHECKING:
@@ -160,6 +161,7 @@ def test_writes_one_index_with_credit_units_and_baseline(tmp_path: Path) -> None
     count = write_ocean_heat(analyses, parts, tmp_path / "ocean-heat")
     assert count == 40 + 1 + 2 * 4 + 3
     expected = index_file(analyses, parts)
+    assert breaches("ocean-heat", expected) == []
     assert read_json(tmp_path / "ocean-heat" / "index.json") == json_round_trip(expected)
     assert expected["schemaVersion"] == 1
     assert expected["units"] == "ZJ"

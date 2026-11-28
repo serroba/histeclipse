@@ -1,0 +1,142 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "A century of solar eclipses",
+  "description": "Each solar eclipse of one century, oldest first, as the catalogue computes it: when it was greatest (Julian Day, TT), its kind and the rest of what its path is drawn from.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "jdTT": {
+        "type": "number",
+        "minimum": 0
+      },
+      "kind": {
+        "enum": [
+          "partial",
+          "annular",
+          "total",
+          "hybrid"
+        ],
+        "type": "string"
+      },
+      "gamma": {
+        "description": "Shadow axis distance from Earth's center at greatest eclipse, Earth radii.",
+        "type": "number"
+      },
+      "magnitude": {
+        "description": "Fraction of the Sun's diameter covered at the point of greatest eclipse.",
+        "type": "number"
+      },
+      "deltaT": {
+        "type": "integer"
+      },
+      "greatest": {
+        "description": "Point of greatest eclipse.",
+        "type": "array",
+        "items": [
+          {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        ],
+        "minItems": 2
+      },
+      "elements": {
+        "type": "object",
+        "properties": {
+          "t0": {
+            "description": "Reference time, TT: the whole hour nearest greatest eclipse.",
+            "type": "number",
+            "minimum": 0
+          },
+          "x": {
+            "description": "Shadow axis in the fundamental plane, Earth radii.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 1,
+            "maxItems": 4
+          },
+          "y": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 1,
+            "maxItems": 4
+          },
+          "d": {
+            "description": "Declination of the shadow axis, degrees.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 1,
+            "maxItems": 4
+          },
+          "mu": {
+            "description": "Ephemeris hour angle of the axis, degrees (as NASA tabulates it; ΔT applied later).",
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 1,
+            "maxItems": 4
+          },
+          "l1": {
+            "description": "Penumbra and umbra radii in the fundamental plane; l2 < 0 means total.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 1,
+            "maxItems": 4
+          },
+          "l2": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 1,
+            "maxItems": 4
+          },
+          "tanF1": {
+            "type": "number"
+          },
+          "tanF2": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "t0",
+          "x",
+          "y",
+          "d",
+          "mu",
+          "l1",
+          "l2",
+          "tanF1",
+          "tanF2"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "jdTT",
+      "kind",
+      "gamma",
+      "magnitude",
+      "deltaT",
+      "greatest",
+      "elements"
+    ],
+    "additionalProperties": false
+  }
+}

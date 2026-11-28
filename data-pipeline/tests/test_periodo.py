@@ -3,6 +3,7 @@
 from typing import TYPE_CHECKING
 
 from histeclipse_pipeline.periodo import _get, citation, periods_file, periods_of  # pyright: ignore[reportPrivateUsage]
+from tests.contracts import breaches
 
 if TYPE_CHECKING:
     from histeclipse_pipeline.sky import Json
@@ -67,6 +68,7 @@ def test_keeps_dated_periods_that_cover_a_known_country() -> None:
 def test_the_site_file() -> None:
     ring = [(34.0, 29.0), (36.0, 29.0), (36.0, 33.0), (34.0, 29.0)]
     data = periods_file([("Q801", "Israel", [ring])], DUMP, "2026-11-03")
+    assert breaches("periods", data) == []
     assert data["countries"] == [
         {"name": "Israel", "rings": [[3400, 2900, 3600, 2900, 3600, 3300, 3400, 2900]]}
     ]

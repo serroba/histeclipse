@@ -1,6 +1,7 @@
 """Tests for the ice-core CO2 and methane records."""
 
 from histeclipse_pipeline.atmosphere import Point, atmosphere_file, parse_ch4, parse_co2
+from tests.contracts import breaches
 
 CO2 = """# Antarctic Ice Cores Revised 800KYr CO2 Data
 # Data line format - tab-delimited text
@@ -34,6 +35,7 @@ def test_reads_the_methane_record() -> None:
 
 def test_the_site_file_gives_each_gas_its_unit_sources_and_points() -> None:
     data = atmosphere_file(parse_co2(CO2), parse_ch4(CH4))
+    assert breaches("atmosphere", data) == []
     gases = data["gases"]
     assert isinstance(gases, list)
     co2, ch4 = gases

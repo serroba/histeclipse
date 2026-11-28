@@ -47,6 +47,7 @@
                 "minItems": 1
               },
               "size": {
+                "description": "Its aperture or dish, metres; null where no one size applies, the note then saying why.",
                 "type": "object",
                 "properties": {
                   "metres": {
@@ -71,10 +72,12 @@
                 "additionalProperties": false
               },
               "from": {
+                "description": "First light, or launch.",
                 "type": "string",
                 "pattern": "^\\d{4}(?:-\\d{2}(?:-\\d{2})?)?$"
               },
               "until": {
+                "description": "Its end; or still working; or, not yet working, when it is expected.",
                 "anyOf": [
                   {
                     "type": "string",
@@ -106,6 +109,7 @@
                 ]
               },
               "why": {
+                "description": "Why it is here, in a sentence: which of the criteria it meets.",
                 "type": "string",
                 "minLength": 1
               },
@@ -117,6 +121,7 @@
                 }
               },
               "sources": {
+                "description": "The registry's keys for its sources (`sources/registry.ts`).",
                 "type": "array",
                 "items": {
                   "type": "string"
@@ -227,6 +232,7 @@
                 "minItems": 1
               },
               "size": {
+                "description": "Its aperture or dish, metres; null where no one size applies, the note then saying why.",
                 "type": "object",
                 "properties": {
                   "metres": {
@@ -251,10 +257,12 @@
                 "additionalProperties": false
               },
               "from": {
+                "description": "First light, or launch.",
                 "type": "string",
                 "pattern": "^\\d{4}(?:-\\d{2}(?:-\\d{2})?)?$"
               },
               "until": {
+                "description": "Its end; or still working; or, not yet working, when it is expected.",
                 "anyOf": [
                   {
                     "type": "string",
@@ -286,6 +294,7 @@
                 ]
               },
               "why": {
+                "description": "Why it is here, in a sentence: which of the criteria it meets.",
                 "type": "string",
                 "minLength": 1
               },
@@ -297,6 +306,7 @@
                 }
               },
               "sources": {
+                "description": "The registry's keys for its sources (`sources/registry.ts`).",
                 "type": "array",
                 "items": {
                   "type": "string"
@@ -338,6 +348,7 @@
                 "type": "string"
               },
               "craft": {
+                "description": "Its GCAT id, where the site's record of craft has it (`d…` beyond Earth, `s…` about it).",
                 "anyOf": [
                   {
                     "type": "string",
