@@ -9,6 +9,7 @@ import * as v from 'valibot';
 
 import { elementAt } from '../util/arrays';
 import { getJson, type Fetch } from '../util/fetchJson';
+import { HEADER_ADDED, UNITS } from './header';
 import type { Sky } from './sky';
 
 export const SKY_CULTURES = [
@@ -105,6 +106,8 @@ const finite = v.pipe(v.number(), v.finite());
 const HipStarsSchema = v.pipe(
   v.strictObject({
     schemaVersion: v.literal(1),
+    ...HEADER_ADDED,
+    units: v.optional(UNITS),
     source: v.string(),
     epoch: v.literal(2000),
     hip: v.array(v.pipe(v.number(), v.integer())),
