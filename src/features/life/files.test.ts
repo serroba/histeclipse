@@ -55,6 +55,16 @@ describe('the files an animal’s story is told from', () => {
     expect(asked.filter((url) => url.endsWith('doors.json'))).toHaveLength(1);
   });
 
+  it('asks with them for what DNA says of the lineages’ spread', async () => {
+    const { files, asked } = site();
+    expect(files.spread()).toBeNull();
+    await files.load('birds');
+    await vi.waitFor(() => {
+      expect(files.spread()?.lineages.length).toBeGreaterThan(0);
+    });
+    expect(asked.filter((url) => url.endsWith('spread.json'))).toHaveLength(1);
+  });
+
   it('loads every group for finding an animal in any', async () => {
     const { files } = site();
     expect((await files.all()).map((data) => data.id)).toEqual([...LIFE_GROUPS]);

@@ -1,7 +1,8 @@
 /**
  * The files an animal's story is told from, each asked for once: a group's genera and their
  * sites when its first story is asked for, and with the first of them the animals' pictures and
- * the continents' doors. A story is told without the pictures and the doors until they come.
+ * the continents' doors and what DNA says of the lineages' spread. A story is told without
+ * these until they come.
  */
 
 import { loadLife, LIFE_GROUPS, type LifeData, type LifeGroup } from '../../data/lifeStories';
@@ -9,6 +10,7 @@ import { errorMessage } from '../../util/errors';
 import type { Fetch } from '../../util/fetchJson';
 import { loadLifeDoors, type LifeDoors } from './lifeDoors';
 import { loadLifePictures, type LifePictures } from './lifePictures';
+import { loadLifeSpread, type LifeSpread } from './lifeSpread';
 
 export interface LifeFiles {
   /** A group's file: loaded, on its way (asked for now if it was not), or failed. */
@@ -19,6 +21,22 @@ export interface LifeFiles {
   readonly all: () => Promise<readonly LifeData[]>;
   readonly pictures: () => LifePictures | null;
   readonly doors: () => LifeDoors | null;
+  /** What DNA says of the lineages' spread, once loaded. */
+  readonly spread: () => LifeSpread | null;
+}
+
+/** Keeps a file when it comes, and tells the reader if it does not; either way shown again. */
+function keeper(context: {
+  readonly notify: (message: string) => void;
+  readonly arrived: () => void;
+}): <T>(file: Promise<T>, what: string, take: (value: T) => void) => void {
+  return (file, what, take) => {
+    file
+      .then(take, (error: unknown) => {
+        context.notify(`Could not load ${what}: ${errorMessage(error)}`);
+      })
+      .finally(context.arrived);
+  };
 }
 
 export function createLifeFiles(context: {
@@ -34,16 +52,10 @@ export function createLifeFiles(context: {
   const failed = new Set<LifeGroup>();
   let pictures: LifePictures | null = null;
   let doors: LifeDoors | null = null;
+  let spread: LifeSpread | null = null;
   let extrasAsked = false;
 
-  /** A file kept when it comes, and the reader told if it does not; either way shown again. */
-  function keep<T>(file: Promise<T>, what: string, take: (value: T) => void): void {
-    file
-      .then(take, (error: unknown) => {
-        context.notify(`Could not load ${what}: ${errorMessage(error)}`);
-      })
-      .finally(context.arrived);
-  }
+  const keep = keeper(context);
 
   function wantExtras(): void {
     if (extrasAsked) return;
@@ -53,6 +65,13 @@ export function createLifeFiles(context: {
       'the continents’ doors',
       (found) => {
         doors = found;
+      },
+    );
+    keep(
+      loadLifeSpread(`${folder}spread.json`, context.fetchJson),
+      'what DNA says of the lineages’ spread',
+      (found) => {
+        spread = found;
       },
     );
     keep(
@@ -99,5 +118,6 @@ export function createLifeFiles(context: {
     },
     pictures: () => pictures,
     doors: () => doors,
+    spread: () => spread,
   };
 }
