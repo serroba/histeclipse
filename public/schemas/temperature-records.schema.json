@@ -1,0 +1,188 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Global surface temperature, record by record",
+  "description": "Six records on the 1850–1900 baseline, each a series of years and values with its 95% range where it gives one.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "const": "°C"
+    },
+    "baseline": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lastYear": {
+      "type": "integer"
+    },
+    "source": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uri"
+      }
+    },
+    "range": {
+      "type": "string",
+      "minLength": 1
+    },
+    "series": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "station and ship record",
+              "reanalysis"
+            ],
+            "type": "string"
+          },
+          "sourceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "credit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "format": "uri"
+          },
+          "ownBaseline": {
+            "type": "string",
+            "minLength": 1
+          },
+          "baseline": {
+            "type": "string",
+            "minLength": 1
+          },
+          "shift": {
+            "type": "number"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              ],
+              "minItems": 4
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "sourceId",
+          "credit",
+          "source",
+          "ownBaseline",
+          "baseline",
+          "shift",
+          "note",
+          "points"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "spread": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "integer"
+          }
+        ],
+        "minItems": 4
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "credit",
+    "units",
+    "baseline",
+    "lastYear",
+    "source",
+    "range",
+    "series",
+    "spread"
+  ],
+  "additionalProperties": false
+}

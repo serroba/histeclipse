@@ -39,7 +39,8 @@ const IndexSchema = v.strictObject({
   episodes: v.array(EpisodeSchema),
 });
 
-const EnsoSchema = v.strictObject({
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const EnsoSchema = v.strictObject({
   schemaVersion: v.literal(1),
   ...HEADER_ADDED,
   credit: text,

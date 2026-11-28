@@ -1,0 +1,253 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Colour keys of the planets’ maps",
+  "description": "For each body’s height map, the stops of its key, each a height in kilometres and a colour; and the swatch keys of the other maps.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 2
+    },
+    "keys": {
+      "type": "object",
+      "properties": {
+        "mars": {
+          "type": "object",
+          "properties": {
+            "datum": {
+              "type": "string",
+              "minLength": 1
+            },
+            "credit": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source": {
+              "type": "string",
+              "format": "uri"
+            },
+            "stops": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^#[0-9a-f]{6}$"
+                  }
+                ],
+                "minItems": 2
+              },
+              "minItems": 2
+            }
+          },
+          "required": [
+            "datum",
+            "credit",
+            "source",
+            "stops"
+          ],
+          "additionalProperties": false
+        },
+        "moon": {
+          "type": "object",
+          "properties": {
+            "datum": {
+              "type": "string",
+              "minLength": 1
+            },
+            "credit": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source": {
+              "type": "string",
+              "format": "uri"
+            },
+            "stops": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^#[0-9a-f]{6}$"
+                  }
+                ],
+                "minItems": 2
+              },
+              "minItems": 2
+            }
+          },
+          "required": [
+            "datum",
+            "credit",
+            "source",
+            "stops"
+          ],
+          "additionalProperties": false
+        },
+        "venus": {
+          "type": "object",
+          "properties": {
+            "datum": {
+              "type": "string",
+              "minLength": 1
+            },
+            "credit": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source": {
+              "type": "string",
+              "format": "uri"
+            },
+            "stops": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^#[0-9a-f]{6}$"
+                  }
+                ],
+                "minItems": 2
+              },
+              "minItems": 2
+            }
+          },
+          "required": [
+            "datum",
+            "credit",
+            "source",
+            "stops"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "mars",
+        "moon",
+        "venus"
+      ],
+      "additionalProperties": false
+    },
+    "swatches": {
+      "type": "object",
+      "properties": {
+        "moon": {
+          "type": "object",
+          "properties": {
+            "credit": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source": {
+              "type": "string",
+              "format": "uri"
+            },
+            "swatches": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "place": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "colour": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-f]{6}$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "place",
+                  "colour"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 2
+            }
+          },
+          "required": [
+            "credit",
+            "source",
+            "swatches"
+          ],
+          "additionalProperties": false
+        },
+        "mercury": {
+          "type": "object",
+          "properties": {
+            "credit": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source": {
+              "type": "string",
+              "format": "uri"
+            },
+            "swatches": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "place": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "colour": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-f]{6}$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "place",
+                  "colour"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 2
+            }
+          },
+          "required": [
+            "credit",
+            "source",
+            "swatches"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "moon",
+        "mercury"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "keys",
+    "swatches"
+  ],
+  "additionalProperties": false
+}

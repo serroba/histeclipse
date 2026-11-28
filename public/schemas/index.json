@@ -3,6 +3,38 @@
   "about": "The contracts of the data this site serves: each a JSON Schema beside this file, with the files under data/ that it holds. Written from the app’s own schemas.",
   "contracts": [
     {
+      "id": "air-co2-archive",
+      "title": "CO2 estimates of the last 455 million years, by method",
+      "schema": "air-co2-archive.schema.json",
+      "files": [
+        "air-co2-archive.json"
+      ]
+    },
+    {
+      "id": "air-deep",
+      "title": "Carbon dioxide and oxygen over the last 540 million years",
+      "schema": "air-deep.schema.json",
+      "files": [
+        "air-deep.json"
+      ]
+    },
+    {
+      "id": "amoc",
+      "title": "The Atlantic overturning (AMOC)",
+      "schema": "amoc.schema.json",
+      "files": [
+        "amoc/index.json"
+      ]
+    },
+    {
+      "id": "atmosphere",
+      "title": "Carbon dioxide and methane over the last 800,000 years",
+      "schema": "atmosphere.schema.json",
+      "files": [
+        "atmosphere.json"
+      ]
+    },
+    {
       "id": "calendar-babylon",
       "title": "Babylonian months",
       "schema": "calendar-babylon.schema.json",
@@ -44,6 +76,30 @@
       ]
     },
     {
+      "id": "enso",
+      "title": "El Niño and La Niña",
+      "schema": "enso.schema.json",
+      "files": [
+        "enso/index.json"
+      ]
+    },
+    {
+      "id": "enso-composites",
+      "title": "What El Niño and La Niña usually do to rain and temperature",
+      "schema": "enso-composites.schema.json",
+      "files": [
+        "enso-composites/index.json"
+      ]
+    },
+    {
+      "id": "enso-sst",
+      "title": "Sea surface temperature each month since 1981",
+      "schema": "enso-sst.schema.json",
+      "files": [
+        "enso-sst/index.json"
+      ]
+    },
+    {
       "id": "eruptions",
       "title": "Eruptions of the Holocene in the ice cores",
       "schema": "eruptions.schema.json",
@@ -76,11 +132,27 @@
       ]
     },
     {
+      "id": "genomes-aadr",
+      "title": "Dated ancient genomes",
+      "schema": "genomes-aadr.schema.json",
+      "files": [
+        "genomes/aadr.json"
+      ]
+    },
+    {
       "id": "hip-stars",
       "title": "Hipparcos stars of the sky cultures",
       "schema": "hip-stars.schema.json",
       "files": [
         "hip-stars.json"
+      ]
+    },
+    {
+      "id": "holocene-temperature",
+      "title": "Temperature from 800,000 years ago to now",
+      "schema": "holocene-temperature.schema.json",
+      "files": [
+        "holocene-temperature.json"
       ]
     },
     {
@@ -132,6 +204,78 @@
       ]
     },
     {
+      "id": "icesheets-batchelor",
+      "title": "Outlines of the Northern Hemisphere’s ice sheets",
+      "schema": "icesheets-batchelor.schema.json",
+      "files": [
+        "icesheets/batchelor.json"
+      ]
+    },
+    {
+      "id": "ics-chart",
+      "title": "The International Chronostratigraphic Chart",
+      "schema": "ics-chart.schema.json",
+      "files": [
+        "ics-chart.json"
+      ]
+    },
+    {
+      "id": "moon-orbits",
+      "title": "Mean orbits of the planets’ moons",
+      "schema": "moon-orbits.schema.json",
+      "files": [
+        "moon-orbits.json"
+      ]
+    },
+    {
+      "id": "ocean-temperature",
+      "title": "The ocean’s temperature at three depths each month since 1940",
+      "schema": "ocean-temperature.schema.json",
+      "files": [
+        "ocean-temperature/index.json"
+      ]
+    },
+    {
+      "id": "ocean-temperature-deep",
+      "title": "The deep ocean’s temperature, year by year",
+      "schema": "ocean-temperature-deep.schema.json",
+      "files": [
+        "ocean-temperature/deep.json"
+      ]
+    },
+    {
+      "id": "ozone-history",
+      "title": "The ozone layer since 1979",
+      "schema": "ozone-history.schema.json",
+      "files": [
+        "ozone/history.json"
+      ]
+    },
+    {
+      "id": "ozone-maps",
+      "title": "Total ozone over the Earth each October",
+      "schema": "ozone-maps.schema.json",
+      "files": [
+        "ozone/maps.json"
+      ]
+    },
+    {
+      "id": "ozone-shell",
+      "title": "The ozone layer as a surface, day by day",
+      "schema": "ozone-shell.schema.json",
+      "files": [
+        "ozone/shell.json"
+      ]
+    },
+    {
+      "id": "paleotemp",
+      "title": "Surface temperature since 540 Ma",
+      "schema": "paleotemp.schema.json",
+      "files": [
+        "paleotemp/index.json"
+      ]
+    },
+    {
       "id": "pictures",
       "title": "Pictures for the cards",
       "schema": "pictures.schema.json",
@@ -142,11 +286,35 @@
       ]
     },
     {
+      "id": "planet-keys",
+      "title": "Colour keys of the planets’ maps",
+      "schema": "planet-keys.schema.json",
+      "files": [
+        "planet-keys.json"
+      ]
+    },
+    {
+      "id": "planet-names",
+      "title": "Place names on Mercury, Venus, the Moon and Mars",
+      "schema": "planet-names.schema.json",
+      "files": [
+        "planet-names.json"
+      ]
+    },
+    {
       "id": "planetary-boundaries",
       "title": "The nine Planetary Boundaries",
       "schema": "planetary-boundaries.schema.json",
       "files": [
         "planetary-boundaries.json"
+      ]
+    },
+    {
+      "id": "plate-boundaries",
+      "title": "Where the plates met, back to 1,800 Ma",
+      "schema": "plate-boundaries.schema.json",
+      "files": [
+        "plate-boundaries/index.json"
       ]
     },
     {
@@ -174,11 +342,62 @@
       ]
     },
     {
+      "id": "radiocarbon-dates-heat",
+      "title": "Where people left dated remains",
+      "schema": "radiocarbon-dates-heat.schema.json",
+      "files": [
+        "radiocarbon-dates/heat.json"
+      ]
+    },
+    {
       "id": "rocks",
       "title": "Rocks at Earth’s surface and their ages",
       "schema": "rocks.schema.json",
       "files": [
         "rocks.json"
+      ]
+    },
+    {
+      "id": "sealevel",
+      "title": "Global sea level through time",
+      "schema": "sealevel.schema.json",
+      "files": [
+        "sealevel/index.json"
+      ]
+    },
+    {
+      "id": "spacecraft-paths",
+      "title": "Where the craft beyond Earth orbit went",
+      "schema": "spacecraft-paths.schema.json",
+      "files": [
+        "spacecraft-paths.json"
+      ]
+    },
+    {
+      "id": "sun-images",
+      "title": "Maps of the whole Sun from SDO",
+      "schema": "sun-images.schema.json",
+      "files": [
+        "sun-images.json"
+      ]
+    },
+    {
+      "id": "temperature-records",
+      "title": "Global surface temperature, record by record",
+      "schema": "temperature-records.schema.json",
+      "files": [
+        "temperature-records/index.json"
+      ]
+    },
+    {
+      "id": "time-tree",
+      "title": "A fossil group’s genera through time and place",
+      "schema": "time-tree.schema.json",
+      "files": [
+        "time-tree/ammonoids.json",
+        "time-tree/dinosaurs.json",
+        "time-tree/mammals.json",
+        "time-tree/trilobites.json"
       ]
     },
     {

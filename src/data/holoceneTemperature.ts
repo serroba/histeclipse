@@ -31,7 +31,8 @@ const SeriesSchema = v.strictObject({
   points: v.array(Point),
 });
 
-const TemperatureSchema = v.strictObject({
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const TemperatureSchema = v.strictObject({
   schemaVersion: v.literal(1),
   ...HEADER_ADDED,
   baseline: v.string(),

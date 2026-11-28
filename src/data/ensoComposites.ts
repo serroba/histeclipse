@@ -37,7 +37,8 @@ const MapSchema = v.strictObject({
   significantShare: v.nullable(v.pipe(v.number(), v.minValue(0), v.maxValue(1))),
 });
 
-const CompositesSchema = v.strictObject({
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const CompositesSchema = v.strictObject({
   schemaVersion: v.literal(1),
   accessed: text,
   method: text,

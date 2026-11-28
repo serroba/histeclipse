@@ -27,7 +27,8 @@ const PieceSchema = v.union([
   }),
 ]);
 
-const PathsSchema = v.strictObject({
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const PathsSchema = v.strictObject({
   schemaVersion: v.literal(1),
   source: v.pipe(v.string(), v.url()),
   paths: v.record(v.string(), v.pipe(v.array(PieceSchema), v.minLength(1))),

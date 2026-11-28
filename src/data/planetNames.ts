@@ -24,7 +24,8 @@ const NameSchema = v.pipe(
   })),
 );
 
-const NamesSchema = v.strictObject({
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const NamesSchema = v.strictObject({
   schemaVersion: v.literal(1),
   source: v.pipe(v.string(), v.url()),
   names: v.strictObject({
