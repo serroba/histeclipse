@@ -59,6 +59,14 @@
       ]
     },
     {
+      "id": "cenogrid",
+      "title": "The Cenozoic’s isotopes (CENOGRID)",
+      "schema": "cenogrid.schema.json",
+      "files": [
+        "cenogrid/index.json"
+      ]
+    },
+    {
       "id": "delta-t",
       "title": "ΔT (TT − UT)",
       "schema": "delta-t.schema.json",
@@ -214,6 +222,14 @@
       ]
     },
     {
+      "id": "holocene-stacks",
+      "title": "The Holocene’s temperature, stack by stack",
+      "schema": "holocene-stacks.schema.json",
+      "files": [
+        "holocene-stacks/index.json"
+      ]
+    },
+    {
       "id": "holocene-temperature",
       "title": "Temperature from 800,000 years ago to now",
       "schema": "holocene-temperature.schema.json",
@@ -291,6 +307,14 @@
       "schema": "ics-chart.schema.json",
       "files": [
         "ics-chart.json"
+      ]
+    },
+    {
+      "id": "imbie",
+      "title": "The ice sheets’ mass (IMBIE)",
+      "schema": "imbie.schema.json",
+      "files": [
+        "imbie/index.json"
       ]
     },
     {
@@ -456,6 +480,14 @@
       ]
     },
     {
+      "id": "phanda",
+      "title": "Temperature by geological stage (PhanDA)",
+      "schema": "phanda.schema.json",
+      "files": [
+        "phanda/index.json"
+      ]
+    },
+    {
       "id": "pictures",
       "title": "Pictures for the cards",
       "schema": "pictures.schema.json",
@@ -575,6 +607,14 @@
       "schema": "sealevel-2000y.schema.json",
       "files": [
         "sealevel-2000y/index.json"
+      ]
+    },
+    {
+      "id": "sealevel-modern",
+      "title": "The sea’s level since 1900",
+      "schema": "sealevel-modern.schema.json",
+      "files": [
+        "sealevel-modern/index.json"
       ]
     },
     {

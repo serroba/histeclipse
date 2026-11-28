@@ -24,6 +24,13 @@ import { IndexSchema as EclipseIndexSchema } from './data/catalog';
 import contractless from './data/contractless.json' with { type: 'json' };
 import { PicturesSchema } from './data/pictures';
 import {
+  CenogridSchema,
+  HoloceneStacksSchema,
+  ImbieSchema,
+  PhandaSchema,
+  SeaLevelModernSchema,
+} from './data/contracts/deepSeries';
+import {
   SeaLevelProjectionsSchema,
   WarmingLevelsSchema,
   WarmPastSchema,
@@ -894,6 +901,46 @@ const CONTRACTS: readonly Contract[] = [
       'For each scenario and confidence, the global curve as one row of values a quantile; and the index of the maps of local change, with the range of metres the bytes span from `lowest` to `highest`.',
     schema: SeaLevelProjectionsSchema,
     files: ['sealevel-projections/index.json'],
+  },
+  {
+    id: 'cenogrid',
+    title: 'The Cenozoic’s isotopes (CENOGRID)',
+    description:
+      'Benthic δ18O and δ13C over the last 66 million years as positional rows named by `columns`: the age in Ma, then the two ratios in ‰ VPDB. `smooth` and `longTerm` are the source’s two curves, thinned as the file says.',
+    schema: CenogridSchema,
+    files: ['cenogrid/index.json'],
+  },
+  {
+    id: 'phanda',
+    title: 'Temperature by geological stage (PhanDA)',
+    description:
+      'Global mean surface temperature for each stage as positional rows named by `columns`: its middle age, top and base in Ma, then five percentiles of the ensemble in °C. `names` gives each row’s period, epoch and stage.',
+    schema: PhandaSchema,
+    files: ['phanda/index.json'],
+  },
+  {
+    id: 'holocene-stacks',
+    title: 'The Holocene’s temperature, stack by stack',
+    description:
+      'Several reconstructions side by side, each with its scope, baseline, source and licence, and its points: year (astronomical), median, low and high, oldest first.',
+    schema: HoloceneStacksSchema,
+    files: ['holocene-stacks/index.json'],
+  },
+  {
+    id: 'imbie',
+    title: 'The ice sheets’ mass (IMBIE)',
+    description:
+      'For Greenland, Antarctica and its regions, columns of one length a year: the rate of mass change and the mass summed from the record’s start, each for the whole, the surface and the ice’s flow, with their errors.',
+    schema: ImbieSchema,
+    files: ['imbie/index.json'],
+  },
+  {
+    id: 'sealevel-modern',
+    title: 'The sea’s level since 1900',
+    description:
+      'Each record’s level in millimetres against the baseline, at decimal years, with its range where it gives one; and the index of the map of the trend.',
+    schema: SeaLevelModernSchema,
+    files: ['sealevel-modern/index.json'],
   },
 ];
 
