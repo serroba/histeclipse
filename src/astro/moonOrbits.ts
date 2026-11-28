@@ -1,13 +1,16 @@
 /**
- * The moons of Mars, Jupiter and Saturn going round their planets (#335): Phobos and Deimos,
- * the four Galilean moons, and Saturn's eight largest. Each orbit is a mean orbit whose angles
+ * The planets' moons going round them (#335): Phobos and Deimos, the four Galilean moons,
+ * Saturn's eight largest, Uranus's five, and Neptune's Triton and Proteus (#1329). Each orbit is a mean orbit whose angles
  * turn at steady rates, fitted by the pipeline's `moon-orbits` command to JPL's ephemerides
- * (Horizons) from 1750 to 2200 (`public/data/moon-orbits.json`); a moon held in resonance
+ * (Horizons) from 1750 to 2200, Neptune's from 1800 (`public/data/moon-orbits.json`); a moon held in resonance
  * (Mimas with Tethys, Hyperion with Titan) also swings to and fro along its orbit, as up to two
  * sine terms on its mean longitude. Within those years every moon is within a degree of JPL's
  * place but Hyperion, within five (`moonOrbits.test.ts`). Outside them it is
  * carried on at the same rates, which says where a moon was only roughly: a moon's place along
  * its orbit centuries away is unknown to a turn for Phobos, which is spiralling in.
+ *
+ * Uranus's moons go round the way it spins, and Triton goes round backwards: each orbit's pole
+ * is the one it goes anticlockwise about, so every tilt is under 90° (Triton's 23°).
  */
 
 import * as v from 'valibot';
@@ -18,6 +21,8 @@ export const MOONS = {
   mars: ['phobos', 'deimos'],
   jupiter: ['io', 'europa', 'ganymede', 'callisto'],
   saturn: ['mimas', 'enceladus', 'tethys', 'dione', 'rhea', 'titan', 'hyperion', 'iapetus'],
+  uranus: ['miranda', 'ariel', 'umbriel', 'titania', 'oberon'],
+  neptune: ['proteus', 'triton'],
 } as const;
 
 export type MoonPlanet = keyof typeof MOONS;
@@ -43,7 +48,7 @@ export const MEAN_ORBIT_ENTRIES = {
 };
 
 const OrbitSchema = v.strictObject({
-  planet: v.picklist(['mars', 'jupiter', 'saturn']),
+  planet: v.picklist(['mars', 'jupiter', 'saturn', 'uranus', 'neptune']),
   ...MEAN_ORBIT_ENTRIES,
 });
 
