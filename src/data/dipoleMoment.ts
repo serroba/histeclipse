@@ -10,7 +10,8 @@ import { valueAt } from '../util/arrays';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { HEADER, UNITS } from './header';
 
-const DipoleSchema = v.pipe(
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const DipoleSchema = v.pipe(
   v.strictObject({
     schemaVersion: v.literal(1),
     ...HEADER,

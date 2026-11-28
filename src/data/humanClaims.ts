@@ -37,7 +37,8 @@ const Source = v.strictObject({
   doi: v.pipe(v.string(), v.regex(/^10\.\d{4,9}\/\S+$/)),
 });
 
-const ClaimsSchema = v.pipe(
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const ClaimsSchema = v.pipe(
   v.strictObject({
     schemaVersion: v.literal(2),
     ...HEADER_ADDED,

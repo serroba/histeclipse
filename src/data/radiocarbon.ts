@@ -38,7 +38,8 @@ const CurveSchema = v.pipe(
   ),
 );
 
-const RadiocarbonSchema = v.strictObject({
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const RadiocarbonSchema = v.strictObject({
   schemaVersion: v.literal(1),
   ...HEADER_ADDED,
   accessed: v.pipe(v.string(), v.regex(/^\d{4}-\d{2}-\d{2}$/)),

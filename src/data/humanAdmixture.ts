@@ -28,7 +28,8 @@ type Evidence = v.InferOutput<typeof Evidence>;
 const Who = v.picklist(['neanderthal', 'denisovan', 'sapiens']);
 const id = v.pipe(v.string(), v.regex(/^[a-z0-9-]+$/));
 
-const AdmixtureSchema = v.strictObject({
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const AdmixtureSchema = v.strictObject({
   schemaVersion: v.literal(1),
   ...HEADER_ADDED,
   about: words(800),
