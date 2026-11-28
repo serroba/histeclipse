@@ -15,6 +15,7 @@ from histeclipse_pipeline.volcanic_aod import (
     holvol_file,
     read_holvol,
 )
+from tests.contracts import breaches
 from tests.netcdf3_files import Var, netcdf3
 
 type Grid = npt.NDArray[np.float64]
@@ -88,6 +89,7 @@ def test_reads_the_file_and_builds_the_site_file() -> None:
     assert annual.first_year == 1257
     assert annual.global_mean == [0.003, 0.2515]
     built = holvol_file(annual, "2026-11-13")
+    assert breaches("volcanic-aod", built) == []
     assert built["credit"] == HOLVOL_CREDIT
     assert built["firstYear"] == 1257
     assert built["wavelength"] == 550

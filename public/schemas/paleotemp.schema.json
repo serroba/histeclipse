@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "Surface temperature since 540 Ma",
-  "description": "The index of Scotese’s paleotemperature maps: the ages, the grid and the range of °C the greyscale bytes span.",
+  "title": "Index of a set of surface temperature maps",
+  "description": "The index of one set of greyscale temperature maps: Scotese’s since 540 Ma, Krapp et al.’s through the ice ages, or the CESM runs of the last 250 million years. It gives the frames with their ages, the grid, and the range of °C the bytes span from `coldest` to `warmest`.",
   "type": "object",
   "properties": {
     "schemaVersion": {

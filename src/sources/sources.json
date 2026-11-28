@@ -1670,6 +1670,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1177/002182860403500305"
   },
+  "moyle2016": {
+    "name": "Moyle et al. 2016",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/ncomms12709",
+    "licence": "CC BY 4.0"
+  },
   "mpcObservatoryCodes": {
     "name": "IAU Minor Planet Center: observatory codes",
     "kind": "catalogue",
@@ -2672,6 +2678,11 @@
     "name": "Williams 2000",
     "kind": "paper",
     "url": "https://doi.org/10.1029/1999RG900016"
+  },
+  "wright2008": {
+    "name": "Wright et al. 2008",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/molbev/msn160"
   },
   "wu2021": {
     "name": "Wu et al. 2021",

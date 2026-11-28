@@ -96,6 +96,7 @@ function marksOf(marks: readonly Mark[], over: Partial<LifeMarks> = {}): LifeMar
     silhouette: (name) => pictures.names[name]?.silhouette ?? null,
     pick: vi.fn(),
     picked: null,
+    routes: [],
     ...over,
   };
 }
@@ -174,6 +175,47 @@ describe('the dots of an animal’s story on the globe', () => {
     expect(all('.life-mark, .life-callout')).toHaveLength(0);
     expect(all<SVGElement>('.life-lines line')).toHaveLength(0);
     expect(requestRender).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe('the ways DNA says a line went, on the globe', () => {
+  const route = {
+    from: [-40, 130] as const,
+    to: [35, 100] as const,
+    land: 'Asia',
+    title: 'Songbirds reach Eurasia (Oliveros et al. 2019)',
+    views: ['Oliveros et al. 2019'],
+  };
+
+  it('draws a ring where it left, dots along the way, and names the land reached', () => {
+    const { layer, container, shown, all } = fakeHost();
+    layer.update(marksOf(lions, { key: 'with a way', routes: [route] }));
+    const pins = shown.at(-1) ?? [];
+    // After the sites' dots: the start, fourteen dots, the end.
+    const way = pins.slice(lions.length);
+    expect(way).toHaveLength(16);
+    expect(way[0]?.element.className).toBe('empire-label life-route-start');
+    expect(way[0]?.point).toEqual({ latitude: -40, longitude: 130 });
+    expect(way[1]?.element.className).toBe('empire-label life-route-dot');
+    expect(way.at(-1)?.element.className).toBe('empire-label life-route-end');
+    expect(way.at(-1)?.point).toEqual({ latitude: 35, longitude: 100 });
+    expect(way.at(-1)?.element.title).toBe('Songbirds reach Eurasia (Oliveros et al. 2019)');
+    expect(all('.life-route-name').map((each) => each.textContent)).toEqual(['Asia, by DNA']);
+    // The dots run from the start towards the end, in between.
+    const latitudes = way.slice(1, -1).map((pin) => pin.point.latitude);
+    expect(latitudes).toEqual([...latitudes].sort((a, b) => a - b));
+    expect(latitudes[0]).toBeGreaterThan(-40);
+    expect(latitudes.at(-1)).toBeLessThan(35);
+    expect(container.dataset['lifeRoutes']).toBe('1');
+  });
+
+  it('draws none where there is none, and says so for a test to read', () => {
+    const { layer, container, shown } = fakeHost();
+    layer.update(marksOf(lions));
+    expect(shown.at(-1)).toHaveLength(lions.length);
+    expect(container.dataset['lifeRoutes']).toBe('0');
+    layer.update(null);
+    expect(container.dataset['lifeRoutes']).toBe('off');
   });
 });
 

@@ -9,6 +9,7 @@
 import { SURFACE_PRIORITY, type LayerFactory, type SurfacePin } from '../../globe/layerHost';
 import { CALLOUT, globeOnScreen, ringPlaces, type Point } from './callouts';
 import type { Silhouette } from './lifePictures';
+import { along, type Route } from './lifeSpread';
 import type { Mark } from './marks';
 
 /** What to draw; null for nothing. */
@@ -22,6 +23,8 @@ export interface LifeMarks {
   readonly pick: (mark: Mark) => void;
   /** The mark whose card is open, to show which it is. */
   readonly picked: Mark | null;
+  /** The ways DNA says its lines went in this step, each drawn from where it left to where it came. */
+  readonly routes: readonly Route[];
 }
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -107,6 +110,32 @@ function stand(callout: Callout, dot: Point | null, place: Point | undefined): v
   callout.line.setAttribute('y2', place.y.toFixed(1));
 }
 
+/** How many dots draw a way between its ends. */
+const ROUTE_DOTS = 14;
+
+function routePin(className: string, [latitude, longitude]: readonly [number, number]): SurfacePin {
+  const element = document.createElement('span');
+  element.className = `empire-label ${className}`;
+  return { element, point: { latitude, longitude }, anchor: 0 };
+}
+
+/** A way a line went: a ring where it left, dots along the way, and the land reached, named. */
+function routePins(route: Route): SurfacePin[] {
+  const end = routePin('life-route-end', route.to);
+  end.element.title = route.title;
+  const name = document.createElement('span');
+  name.className = 'life-route-name';
+  name.textContent = `${route.land}, by DNA`;
+  end.element.append(name);
+  return [
+    routePin('life-route-start', route.from),
+    ...along(route.from, route.to, ROUTE_DOTS).map((point) => ({
+      ...routePin('life-route-dot', [point.latitude, point.longitude]),
+    })),
+    end,
+  ];
+}
+
 export const lifeMarksLayer: LayerFactory<LifeMarks | null> = (host) => {
   const layer = document.createElement('div');
   layer.className = 'empire-labels life-marks';
@@ -162,15 +191,21 @@ export const lifeMarksLayer: LayerFactory<LifeMarks | null> = (host) => {
       shownKey = key;
       const dots = new Map<Mark, HTMLElement>();
       pins.show(
-        shown?.marks.map((mark) => {
-          const picked = shown.picked?.node === mark.node && shown.picked.site === mark.site;
-          const pin = dotOf(mark, picked, () => {
-            shown.pick(mark);
-          });
-          dots.set(mark, pin.element);
-          return pin;
-        }) ?? null,
+        shown === null
+          ? null
+          : [
+              ...shown.marks.map((mark) => {
+                const picked = shown.picked?.node === mark.node && shown.picked.site === mark.site;
+                const pin = dotOf(mark, picked, () => {
+                  shown.pick(mark);
+                });
+                dots.set(mark, pin.element);
+                return pin;
+              }),
+              ...shown.routes.flatMap(routePins),
+            ],
       );
+      host.container.dataset['lifeRoutes'] = shown === null ? 'off' : String(shown.routes.length);
       host.container.dataset['lifeMarks'] = shown === null ? 'off' : String(shown.marks.length);
       lines.replaceChildren();
       pictures.replaceChildren();

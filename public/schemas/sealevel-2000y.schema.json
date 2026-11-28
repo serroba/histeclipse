@@ -1,0 +1,106 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Global sea level over the last 2,000 years",
+  "description": "Columns of one length: the year (negative is BCE), the level in millimetres against the baseline the file states, and the range about it.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "format": "uri"
+    },
+    "url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "const": "mm"
+    },
+    "baseline": {
+      "type": "string",
+      "minLength": 1
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1
+    },
+    "range": {
+      "type": "string",
+      "minLength": 1
+    },
+    "years": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "level": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "low": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "high": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "source",
+    "url",
+    "model",
+    "units",
+    "baseline",
+    "note",
+    "range",
+    "years",
+    "level",
+    "low",
+    "high"
+  ],
+  "additionalProperties": false
+}

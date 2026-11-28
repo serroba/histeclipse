@@ -23,6 +23,24 @@ import { servedCatalogue } from '../vite.catalog.ts';
 import { IndexSchema as EclipseIndexSchema } from './data/catalog';
 import contractless from './data/contractless.json' with { type: 'json' };
 import { PicturesSchema } from './data/pictures';
+import {
+  EnergyImbalanceSchema,
+  SeaIceTrendSchema,
+  SeaLevel2000ySchema,
+  SnowCoverSchema,
+} from './data/contracts/climateSeries';
+import {
+  SolarCmip6Schema,
+  SolarHoloceneSchema,
+  VolcanicAodSchema,
+  VolcanicEruptionsSchema,
+} from './data/contracts/naturalForcing';
+import { WarmingSchema as MeasuredWarmingSchema } from './data/measuredWarming';
+import { IndexSchema as PaleoDemSchema } from './data/paleoDem';
+import { PeriodsSchema as NamedPeriodsSchema } from './data/namedPeriods';
+import { GW150914_SCHEMA } from './features/ligo/measured';
+import { GW170817_SCHEMA } from './features/ligo/recorded';
+import { VectorsIndexSchema as PassageVectorsSchema } from './text/meaning';
 import { IndexSchema as DispersalSchema } from './data/dispersal';
 import { IndexSchema as EmpiresIndexSchema } from './data/empires';
 import { IndexSchema as IceSheetsSchema } from './data/iceSheets';
@@ -76,6 +94,7 @@ import { RoutesSchema } from './data/humanRoutes';
 import { SpeciesSchema } from './data/humanSpecies';
 import { ExtinctionSitesSchema } from './data/extinctions';
 import { FossilsSchema } from './data/fossils';
+import { SpreadSchema as LifeSpreadSchema } from './features/life/lifeSpread';
 import { RocksSchema } from './data/rocks';
 import { VolcanoesSchema, DetailsSchema as VolcanoDetailsSchema } from './data/volcanoes';
 import { PolaritySchema } from './data/polarity';
@@ -223,6 +242,14 @@ const CONTRACTS: readonly Contract[] = [
       'Where each great extinction was caused, or is held or argued to have been, and where it is dated; each place with its position every 5 million years back on the PALEOMAP reconstruction.',
     schema: ExtinctionSitesSchema,
     files: ['extinctions.json'],
+  },
+  {
+    id: 'life-spread',
+    title: 'Where DNA says lineages arose and spread',
+    description:
+      'For a lineage, each study’s telling apart: the moments it states (millions of years ago), each in a sentence of our own, with the land it happened in and the lands reached, each as latitude then longitude where the land lay then on the PALEOMAP reconstruction.',
+    schema: LifeSpreadSchema,
+    files: ['life-stories/spread.json'],
   },
   {
     id: 'fossils',
@@ -514,11 +541,11 @@ const CONTRACTS: readonly Contract[] = [
   },
   {
     id: 'paleotemp',
-    title: 'Surface temperature since 540 Ma',
+    title: 'Index of a set of surface temperature maps',
     description:
-      'The index of Scotese’s paleotemperature maps: the ages, the grid and the range of °C the greyscale bytes span.',
+      'The index of one set of greyscale temperature maps: Scotese’s since 540 Ma, Krapp et al.’s through the ice ages, or the CESM runs of the last 250 million years. It gives the frames with their ages, the grid, and the range of °C the bytes span from `coldest` to `warmest`.',
     schema: PaleoTempSchema,
-    files: ['paleotemp/index.json'],
+    files: ['paleotemp/index.json', 'krapp/index.json', 'cesm/index.json'],
   },
   {
     id: 'time-tree',
@@ -710,6 +737,118 @@ const CONTRACTS: readonly Contract[] = [
       'The Sun’s small bodies the site shows, group by group, each with its size and a mean orbit fitted to its positions from JPL Horizons.',
     schema: AsteroidsSchema,
     files: ['asteroids.json'],
+  },
+  {
+    id: 'warming',
+    title: 'Measured warming on land and sea since 1850',
+    description:
+      'The index of Berkeley Earth’s 5-year mean maps against 1850–1900: the grid, the range of °C the bytes span from `coldest` to `warmest`, the frames, and how the baseline was estimated for cells with too few records in those years.',
+    schema: MeasuredWarmingSchema,
+    files: ['warming/index.json'],
+  },
+  {
+    id: 'paleodem',
+    title: 'Earth’s surface every 5 million years since 540 Ma',
+    description:
+      'The index of the PALEOMAP elevation maps: the grid, the depth and height the greyscale spans (0–127 for the sea floor down to `seaDepth`, 128–255 for land up to `landHeight`, in metres), and the frames.',
+    schema: PaleoDemSchema,
+    files: ['paleodem/index.json'],
+  },
+  {
+    id: 'periods',
+    title: 'Named archaeological and historical periods by country',
+    description:
+      'PeriodO’s periods with Natural Earth’s country outlines: each period’s name, years, the countries it covers and the source that defines it.',
+    schema: NamedPeriodsSchema,
+    files: ['periods.json'],
+  },
+  {
+    id: 'gw150914',
+    title: 'GW150914 as LIGO measured it',
+    description:
+      'The strain each detector measured and the best-fit waveform as it would see it, as series of one length sampled `rate` times a second from `start` seconds after `utc`, in units of `unit`; and the wave’s two polarisations.',
+    schema: GW150914_SCHEMA,
+    files: ['gw150914.json'],
+  },
+  {
+    id: 'gw170817',
+    title: 'GW170817 as LIGO and Virgo recorded it',
+    description:
+      'For each detector, a time-frequency map as base64 bytes: the energy at each of `frequencies` (Hz) for each of `columns`, `rate` columns a second starting `from` seconds from the merger (negative is before it); a byte runs from `energy.floor` to `energy.top` times the noise’s level.',
+    schema: GW170817_SCHEMA,
+    files: ['gw170817.json'],
+  },
+  {
+    id: 'passage-vectors',
+    title: 'Index of the passages’ meaning vectors',
+    description:
+      'What `passage-vectors.bin` holds: the model and its revision, the parts of each vector (`dims`), the scale the 8-bit parts were multiplied by, the passages’ ids in row order, and the SHA-256 of the passages file they were made from.',
+    schema: PassageVectorsSchema,
+    files: ['passage-vectors.json'],
+  },
+  {
+    id: 'solar-cmip6',
+    title: 'Total solar irradiance, 1850 to 2014',
+    description:
+      'The Sun’s irradiance at 1 AU as CMIP6 prescribes it: one annual mean a year from `firstYear`, in W/m².',
+    schema: SolarCmip6Schema,
+    files: ['natural-forcing/solar-cmip6.json'],
+  },
+  {
+    id: 'solar-holocene',
+    title: 'The Sun through the Holocene',
+    description:
+      'Steinhilber et al.’s 22-year means as columns of one length: the year (astronomical), the irradiance as a difference from `reference` with its one sigma, in W/m², and the solar modulation potential with its one sigma, in MV.',
+    schema: SolarHoloceneSchema,
+    files: ['natural-forcing/solar-holocene.json'],
+  },
+  {
+    id: 'volcanic-aod',
+    title: 'The volcanoes’ veil through the Holocene',
+    description:
+      'Stratospheric aerosol optical depth at `wavelength` nm, one annual mean a year from `firstYear` (astronomical): for the globe, and for three bands of latitude, each as long as the global series.',
+    schema: VolcanicAodSchema,
+    files: ['natural-forcing/volcanic-aod-holvol.json'],
+  },
+  {
+    id: 'volcanic-eruptions',
+    title: 'Eruptions of the last 2,500 years in the ice cores',
+    description:
+      'Each eruption’s sulfur injection as columns of one length: its date, latitude, sulfur in Tg S with its one sigma, and the volcano where the authors name it.',
+    schema: VolcanicEruptionsSchema,
+    files: ['natural-forcing/volcanic-evolv2k.json'],
+  },
+  {
+    id: 'snow-cover',
+    title: 'Snow cover of the Northern Hemisphere',
+    description:
+      'For each year, the extent in each of its twelve months and their mean, in the units the file states; null where the record has no value.',
+    schema: SnowCoverSchema,
+    files: ['snow-cover/index.json'],
+  },
+  {
+    id: 'sealevel-2000y',
+    title: 'Global sea level over the last 2,000 years',
+    description:
+      'Columns of one length: the year (negative is BCE), the level in millimetres against the baseline the file states, and the range about it.',
+    schema: SeaLevel2000ySchema,
+    files: ['sealevel-2000y/index.json'],
+  },
+  {
+    id: 'seaice-trend',
+    title: 'Sea ice at each pole, year by year',
+    description:
+      'For each pole’s month of most ice and of least: the years, with the monthly mean extent and area in the units the file states.',
+    schema: SeaIceTrendSchema,
+    files: ['seaice-trend/index.json'],
+  },
+  {
+    id: 'energy-imbalance',
+    title: 'Earth’s energy imbalance',
+    description:
+      'The net flux at the top of the atmosphere in W/m², positive where the Earth gains heat: each month at its decimal year, and each year’s mean, with the trend a decade.',
+    schema: EnergyImbalanceSchema,
+    files: ['ocean-heat/imbalance.json'],
   },
 ];
 
