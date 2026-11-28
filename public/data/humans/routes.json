@@ -1,5 +1,10 @@
 {
   "schemaVersion": 1,
+  "sources": ["humanRoutes"],
+  "credit": "Compiled by hand for histeclipse; each route as the study it names argues it",
+  "licence": "Non-commercial use with credit",
+  "accessed": "2026-11-21",
+  "changes": "Each route drawn approximately after its study's text and figures, not a measured path, with competing routes set under one question; the day given as accessed is the day this file was last changed",
   "about": "Routes people are argued to have taken, each as one published study argues it, drawn approximately after its text and figures for histeclipse: not measured paths. Where routes compete, they share a question. Points are longitude, latitude; ages are thousands of years ago.",
   "questions": [
     {

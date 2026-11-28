@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { PLANETS, saturnRingTilt } from '../astro/planets';
+import { ALL_PLANETS, FAR_PLANETS, PLANETS, saturnRingTilt } from '../astro/planets';
 import {
-  bodyAxes,
   colourAt,
   MOON_CAPTION,
-  primeMeridian,
   PLANET_NAMES,
   PLANET_PICTURES,
   PLANET_VIEWS,
@@ -16,6 +14,7 @@ import {
   ringOpacity,
   SATURN_RINGS_KM,
 } from './planetLook';
+import { bodyAxes, primeMeridian } from './planetTurn';
 
 describe('planet sizes and shapes', () => {
   it('are true to scale in Earth radii', () => {
@@ -33,13 +32,39 @@ describe('planet sizes and shapes', () => {
   });
 
   it('are named for every planet', () => {
-    expect(PLANETS.map((planet) => PLANET_NAMES[planet])).toEqual([
+    expect(ALL_PLANETS.map((planet) => PLANET_NAMES[planet])).toEqual([
       'Mercury',
       'Venus',
       'Mars',
       'Jupiter',
       'Saturn',
+      'Uranus',
+      'Neptune',
     ]);
+  });
+
+  it('make Uranus and Neptune four Earths wide, a little squashed (#1329)', () => {
+    expect(planetRadius('uranus')).toBeCloseTo(4.007, 3);
+    expect(planetRadius('neptune')).toBeCloseTo(3.883, 3);
+    expect(polarRatio('uranus')).toBeCloseTo(0.977, 3);
+    expect(polarRatio('neptune')).toBeCloseTo(0.983, 3);
+  });
+
+  it('lay Uranus on its side, 82° from the ecliptic’s pole, and tilt Neptune some 28°', () => {
+    const obliquity = (23.439_291 * Math.PI) / 180;
+    const eclipticPole = [0, -Math.sin(obliquity), Math.cos(obliquity)] as const;
+    const tilt = (planet: 'uranus' | 'neptune'): number => {
+      const [x, y, z] = poleVector(planet);
+      const cos = x * eclipticPole[0] + y * eclipticPole[1] + z * eclipticPole[2];
+      return (Math.acos(cos) * 180) / Math.PI;
+    };
+    // To each one's own orbit the spins are tilted 97.8° and 28.3°; the orbits lie 0.8° and 1.8°
+    // off the ecliptic. Uranus's north pole, by the IAU's rule, is the one north of the Solar
+    // System's plane: 180° − 97.8° from its orbit's, and it turns backwards about it.
+    expect(tilt('uranus')).toBeGreaterThan(81.4);
+    expect(tilt('uranus')).toBeLessThan(83);
+    expect(tilt('neptune')).toBeGreaterThan(26.5);
+    expect(tilt('neptune')).toBeLessThan(30.1);
   });
 });
 
@@ -109,6 +134,18 @@ describe('planet pictures', () => {
     expect(PLANET_PICTURES.venus.caption).toContain('clouds hide the ground');
     expect(PLANET_PICTURES.saturn.caption).toContain('not imaged, are filled');
   });
+
+  it('give Uranus and Neptune a plain colour, nearly alike, and say whose it is (#1329)', () => {
+    for (const planet of FAR_PLANETS) {
+      expect(PLANET_PICTURES[planet].map).toBeNull();
+      expect(PLANET_PICTURES[planet].caption).toContain('No map of the whole planet exists');
+      expect(PLANET_PICTURES[planet].caption).toContain('Irwin et al. (2024)');
+      expect(PLANET_VIEWS[planet]).toHaveLength(1);
+      // One colour at every latitude.
+      expect(colourAt(planet, 80)).toBe(colourAt(planet, -10));
+    }
+    expect(colourAt('uranus', 0)).not.toBe(colourAt('neptune', 0));
+  });
 });
 
 describe('how the planets turn', () => {
@@ -156,6 +193,16 @@ describe('how the planets turn', () => {
     const seen = primeMeridian('jupiter', jd, 4.23 * AU);
     expect((((now - seen) % 360) + 360) % 360).toBeGreaterThan(20);
     expect((((now - seen) % 360) + 360) % 360).toBeLessThan(22);
+  });
+
+  it('has Uranus turning backward in 17.2 hours, and Neptune forward in 16.0 (#1329)', () => {
+    expect(primeMeridian('uranus', 2_451_545)).toBeCloseTo(203.81, 6);
+    expect(primeMeridian('uranus', 2_451_546)).toBeCloseTo((203.81 - 501.1600928 + 720) % 360, 6);
+    expect((360 / 501.1600928) * 24).toBeCloseTo(17.24, 2);
+    // The report's W for Neptune, 249.978 − 0.48 sin N, with N = 357.85° at J2000.
+    const swing = -0.48 * Math.sin((357.85 * Math.PI) / 180);
+    expect(primeMeridian('neptune', 2_451_545)).toBeCloseTo(249.978 + swing, 3);
+    expect((360 / 541.1397757) * 24).toBeCloseTo(15.97, 2);
   });
 
   it('has Venus turning backward, slowly', () => {

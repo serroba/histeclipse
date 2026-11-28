@@ -9,6 +9,7 @@
 import * as v from 'valibot';
 
 import { getJson, type Fetch } from '../util/fetchJson';
+import { HEADER_ADDED } from './header';
 import { HUMAN_SPECIES, kaRange } from './humanClaims';
 
 const words = (most: number) => v.pipe(v.string(), v.minLength(1), v.maxLength(most));
@@ -33,6 +34,7 @@ const DNA_NAMES: Readonly<Record<DnaKind, string>> = {
 const GenomesSchema = v.pipe(
   v.strictObject({
     schemaVersion: v.literal(1),
+    ...HEADER_ADDED,
     about: words(800),
     genomes: v.array(
       v.pipe(

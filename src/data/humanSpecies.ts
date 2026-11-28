@@ -7,6 +7,7 @@
 import * as v from 'valibot';
 
 import { getJson, type Fetch } from '../util/fetchJson';
+import { HEADER_ADDED } from './header';
 import { HUMAN_SPECIES, type HumanSpecies } from './humanClaims';
 import { pictureFor, type Pictures } from './pictures';
 
@@ -25,6 +26,7 @@ type Fact = v.InferOutput<typeof Fact>;
 const SpeciesSchema = v.pipe(
   v.strictObject({
     schemaVersion: v.literal(1),
+    ...HEADER_ADDED,
     species: v.array(
       v.pipe(
         v.strictObject({

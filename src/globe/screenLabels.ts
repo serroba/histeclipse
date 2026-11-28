@@ -6,7 +6,7 @@
 
 import { Vector3, type Object3D, type PerspectiveCamera } from 'three';
 
-import { PLANETS, type PlanetName } from '../astro/planets';
+import { ALL_PLANETS, type AnyPlanet } from '../astro/planets';
 import type { Body } from '../state/viewState';
 import { setHidden } from '../util/pageWrites';
 import { noteScreenNames } from '../util/screenNames';
@@ -39,7 +39,7 @@ const MERGE_PIXELS = 40;
 const TURNING_NAMES = 30;
 
 /** The bodies that get a marker. */
-type Marked = 'earth' | 'moon' | 'sun' | PlanetName;
+type Marked = 'earth' | 'moon' | 'sun' | AnyPlanet;
 
 export interface ScreenLabelsWorld {
   readonly container: HTMLElement;
@@ -137,6 +137,8 @@ export class ScreenLabels {
       mars: spaceMarker(layer, PLANET_NAMES.mars, 'mars'),
       jupiter: spaceMarker(layer, PLANET_NAMES.jupiter, 'jupiter'),
       saturn: spaceMarker(layer, PLANET_NAMES.saturn, 'saturn'),
+      uranus: spaceMarker(layer, PLANET_NAMES.uranus, 'uranus'),
+      neptune: spaceMarker(layer, PLANET_NAMES.neptune, 'neptune'),
     };
     for (const [body, marker] of Object.entries(this.#markers)) {
       marker.addEventListener('click', () => {
@@ -276,7 +278,7 @@ export class ScreenLabels {
       { body: 'earth', radius: 1, shown: true, name: 'Earth' },
       { body: 'moon', radius: MOON_RADIUS_EARTH_RADII, shown: meshes.moon.visible, name: 'Moon' },
       { body: 'sun', radius: SUN_RADIUS_EARTH_RADII, shown: meshes.sun.visible, name: 'Sun' },
-      ...PLANETS.map((planet) => ({
+      ...ALL_PLANETS.map((planet) => ({
         body: planet,
         radius: planetRadius(planet),
         shown: meshes[planet].visible,

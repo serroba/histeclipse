@@ -1,5 +1,10 @@
 {
   "schemaVersion": 2,
+  "sources": ["humanFinds"],
+  "credit": "Compiled by hand for histeclipse; each find as the paper it names reports it",
+  "licence": "Non-commercial use with credit",
+  "accessed": "2026-11-21",
+  "changes": "Each find put in the site's words with its paper beside it: dates as thousands of years ago, places rounded to 0.1°, and competing claims set under one question; the day given as accessed is the day this file was last changed",
   "about": "Dated finds of Homo sapiens and its relatives, each as its source reports it, hand-curated for histeclipse. Dates are thousands of years ago; places are rounded to 0.1°. Where finds are argued over, competing claims share a question.",
   "questions": [
     {

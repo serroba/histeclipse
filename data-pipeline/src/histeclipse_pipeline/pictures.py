@@ -151,11 +151,26 @@ def picture(title: str, fetch: Fetch, must_mention: str | None = None) -> Pictur
     )
 
 
+#: The terms the site's registry of sources records for Wikimedia Commons (#1318).
+PICTURES_LICENCE = (
+    "Each picture under its own free licence, stated with it: public domain, CC0, CC BY or CC BY-SA"
+)
+PICTURES_CHANGES = (
+    "Nothing of the pictures is copied: each page's address and, where its lead picture is on "
+    "Wikimedia Commons, that picture's address at 320 pixels, its size, author, licence and "
+    "file page; a picture kept under fair use is left out"
+)
+
+
 def pictures_file(pictures: dict[str, Picture], made: str) -> dict[str, Json]:
     """Build the site's file: each title's page, and its picture where it has a free one."""
     return {
         "schemaVersion": 1,
+        "sources": ["wikimediaCommons"],
         "credit": "Wikipedia and Wikimedia Commons; each picture by its author, under its licence",
+        "licence": PICTURES_LICENCE,
+        "accessed": made,
+        "changes": PICTURES_CHANGES,
         "made": made,
         "pictures": {
             title: {

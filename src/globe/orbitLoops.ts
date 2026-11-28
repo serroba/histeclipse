@@ -21,6 +21,8 @@ const ORBIT_COLOURS: Readonly<Record<Orbiting, string>> = {
   mars: '#d9774b',
   jupiter: '#d8b48a',
   saturn: '#e6d29a',
+  uranus: '#9fd9de',
+  neptune: '#5b7fe0',
 };
 
 export interface OrbitLoops {

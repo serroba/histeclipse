@@ -76,6 +76,20 @@ CHINESE_CREDIT = (
     "Computed for this site from JPL DE441 with Skyfield's ΔT, by the rules in use since 1645 "
     "(Reingold & Dershowitz, Calendrical Calculations)"
 )
+#: What both tables are computed from, by their ids in the site's registry of sources (#1318).
+TABLE_SOURCES = ["de441", "skyfield"]
+TABLE_LICENCE = "JPL DE441: NASA/JPL, public domain; Skyfield: MIT"
+#: The day the served tables were last written; computing them fetches only the ephemeris.
+TABLE_ACCESSED = "2026-11-02"
+BABYLON_CHANGES = (
+    "Nothing copied from a table: each month's first day is worked out here from the Moon's and "
+    "the Sun's places, and the months whose crescent was a close call are marked uncertain; the "
+    "day given as accessed is the day this file was last written"
+)
+CHINESE_CHANGES = (
+    "Nothing copied from a table: each year's months are worked out here from the new moons and "
+    "the solar terms; the day given as accessed is the day this file was last written"
+)
 
 
 def _wrap180(degrees: FloatArray) -> FloatArray:
@@ -340,7 +354,11 @@ class CrescentTable(TypedDict):
     """Contents of ``calendars/babylon.json``. Mirrors the web app's schema."""
 
     schemaVersion: int
+    sources: list[str]
     credit: str
+    licence: str
+    accessed: str
+    changes: str
     site: list[float]
     firstDay: int
     lengths: str
@@ -358,7 +376,11 @@ def crescent_table(months: CrescentMonths) -> CrescentTable:
     flags = as_ints(months.uncertain.astype(np.int64))
     return {
         "schemaVersion": SCHEMA_VERSION,
+        "sources": list(TABLE_SOURCES),
         "credit": BABYLON_CREDIT,
+        "licence": TABLE_LICENCE,
+        "accessed": TABLE_ACCESSED,
+        "changes": BABYLON_CHANGES,
         "site": [BABYLON_LATITUDE, BABYLON_LONGITUDE],
         "firstDay": days[0],
         "lengths": "".join("1" if length == 30 else "0" for length in lengths),  # noqa: PLR2004
@@ -416,7 +438,11 @@ class ChineseTable(TypedDict):
     """Contents of ``calendars/chinese.json``. Mirrors the web app's schema."""
 
     schemaVersion: int
+    sources: list[str]
     credit: str
+    licence: str
+    accessed: str
+    changes: str
     firstYear: int
     #: Per year from its first month: [first day (JDN), month lengths as bits (1 = 30 days, the
     #: first month in the lowest bit), leap month's position (1-13) or 0].
@@ -438,7 +464,11 @@ def chinese_table(months: list[ChineseMonth], first_year: int) -> ChineseTable:
         years.append([months[start].first_day, lengths, leap])
     return {
         "schemaVersion": SCHEMA_VERSION,
+        "sources": list(TABLE_SOURCES),
         "credit": CHINESE_CREDIT,
+        "licence": TABLE_LICENCE,
+        "accessed": TABLE_ACCESSED,
+        "changes": CHINESE_CHANGES,
         "firstYear": first_year,
         "years": years,
     }

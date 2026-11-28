@@ -9,6 +9,7 @@ import * as v from 'valibot';
 
 import type { GeoPoint } from '../core/geo';
 import { getJson, type Fetch } from '../util/fetchJson';
+import { HEADER_ADDED } from './header';
 
 const words = (most: number) => v.pipe(v.string(), v.minLength(1), v.maxLength(most));
 const ka = v.pipe(v.number(), v.minValue(0));
@@ -48,6 +49,7 @@ const Point = v.tuple([
 const RoutesSchema = v.pipe(
   v.strictObject({
     schemaVersion: v.literal(1),
+    ...HEADER_ADDED,
     about: words(600),
     questions: v.array(
       v.strictObject({ id: v.pipe(v.string(), v.regex(/^[a-z-]+$/)), title: words(120) }),

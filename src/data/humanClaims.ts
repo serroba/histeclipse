@@ -8,6 +8,7 @@ import * as v from 'valibot';
 
 import type { GeoPoint } from '../core/geo';
 import { getJson, type Fetch } from '../util/fetchJson';
+import { HEADER_ADDED } from './header';
 import { pictureFor, type Pictures } from './pictures';
 
 const ka = v.pipe(v.number(), v.minValue(0));
@@ -39,6 +40,7 @@ const Source = v.strictObject({
 const ClaimsSchema = v.pipe(
   v.strictObject({
     schemaVersion: v.literal(2),
+    ...HEADER_ADDED,
     about: v.pipe(v.string(), v.minLength(1)),
     questions: v.array(
       v.strictObject({

@@ -1,6 +1,6 @@
 /**
- * The five naked-eye planets as meshes in the space view, at their true sizes, squashed at the
- * poles as they are, turned to their poles, lit by the Sun; Saturn with its rings. Looks come
+ * The planets as meshes in the space view, at their true sizes, squashed at the poles as they
+ * are, turned to their poles, lit by the Sun; Saturn, Uranus and Neptune with their rings. Looks come
  * from `planetLook.ts`.
  */
 
@@ -26,9 +26,8 @@ import {
   Vector3,
 } from 'three';
 
-import { PLANETS, type PlanetName } from '../astro/planets';
+import { ALL_PLANETS, FAR_PLANETS, type AnyPlanet } from '../astro/planets';
 import {
-  bodyAxes,
   colourAt,
   planetRadius,
   poleVector,
@@ -36,6 +35,8 @@ import {
   ringOpacity,
   SATURN_RINGS_KM,
 } from './planetLook';
+import { bodyAxes } from './planetTurn';
+import { ringLines } from './ringLines';
 import { EARTH_RADIUS_KM, toScene } from './spaceFrame';
 
 export const PLANET_VERTEX = /* glsl */ `
@@ -102,30 +103,30 @@ const RING_FRAGMENT = /* glsl */ `
 `;
 
 export interface PlanetMeshes {
-  readonly meshes: Readonly<Record<PlanetName, Mesh>>;
+  readonly meshes: Readonly<Record<AnyPlanet, Mesh>>;
   /**
    * Place the planets (scene positions in Earth radii, null to hide them), lit from `sun`, with
    * `j2000ToScene` turning J2000 directions in scene axes into the scene's.
    */
   place(
-    positions: Readonly<Record<PlanetName, Vector3>> | null,
+    positions: Readonly<Record<AnyPlanet, Vector3>> | null,
     sun: Vector3,
     j2000ToScene: Quaternion,
     /** The moment and the planets' geocentric positions (km), to turn each as it was seen. */
     turn?: {
       readonly jdTT: number;
-      readonly km: Readonly<Record<PlanetName, readonly [number, number, number]>>;
+      readonly km: Readonly<Record<AnyPlanet, readonly [number, number, number]>>;
     },
   ): void;
   /** Wrap a planet in a mission's global map, in place of its painted colours; null goes back
    * to the colours. The maps are the caller's to keep: switching does not throw one away. */
-  setMap(planet: PlanetName, map: Texture | null): void;
+  setMap(planet: AnyPlanet, map: Texture | null): void;
   /** Draw Saturn's rings from their measured strip: colour, and the opacity across them. */
   setRings(strip: Texture): void;
 }
 
 /** A map of latitude bands: north at the top, as SphereGeometry's v runs. */
-function bandTexture(planet: PlanetName): CanvasTexture {
+function bandTexture(planet: AnyPlanet): CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 4;
   canvas.height = 180;
@@ -167,7 +168,7 @@ function ringTexture(): DataTexture {
  * `distanceKm`: the mesh's +Y to its north pole and +X to its prime meridian, which SphereGeometry
  * wraps with the middle of a map (longitude 0, east to the right).
  */
-export function facing(planet: PlanetName, jdTT: number, distanceKm: number): Quaternion {
+export function facing(planet: AnyPlanet, jdTT: number, distanceKm: number): Quaternion {
   const { pole, prime } = bodyAxes(planet, jdTT, distanceKm);
   const x = new Vector3(...toScene(prime));
   const y = new Vector3(...toScene(pole));
@@ -177,11 +178,11 @@ export function facing(planet: PlanetName, jdTT: number, distanceKm: number): Qu
 
 export function createPlanetMeshes(scene: Scene): PlanetMeshes {
   const up = new Vector3(0, 1, 0);
-  const tilts = new Map<PlanetName, Quaternion>();
-  const toSun = new Map<PlanetName, Vector3>();
-  const maps = new Map<PlanetName, { value: Texture }>();
-  const bands = new Map<PlanetName, Texture>();
-  function planetMesh(planet: PlanetName): Mesh {
+  const tilts = new Map<AnyPlanet, Quaternion>();
+  const toSun = new Map<AnyPlanet, Vector3>();
+  const maps = new Map<AnyPlanet, { value: Texture }>();
+  const bands = new Map<AnyPlanet, Texture>();
+  function planetMesh(planet: AnyPlanet): Mesh {
     const radius = planetRadius(planet);
     const geometry = new SphereGeometry(
       radius,
@@ -211,12 +212,14 @@ export function createPlanetMeshes(scene: Scene): PlanetMeshes {
     scene.add(mesh);
     return mesh;
   }
-  const meshes: Record<PlanetName, Mesh> = {
+  const meshes: Record<AnyPlanet, Mesh> = {
     mercury: planetMesh('mercury'),
     venus: planetMesh('venus'),
     mars: planetMesh('mars'),
     jupiter: planetMesh('jupiter'),
     saturn: planetMesh('saturn'),
+    uranus: planetMesh('uranus'),
+    neptune: planetMesh('neptune'),
   };
 
   // The rings lie in Saturn's equator: the mesh's x–z plane.
@@ -247,11 +250,13 @@ export function createPlanetMeshes(scene: Scene): PlanetMeshes {
     }),
   );
   meshes.saturn.add(rings);
+  // Uranus's and Neptune's, as lines and faint bands (#1329).
+  for (const planet of FAR_PLANETS) meshes[planet].add(ringLines(planet));
 
   return {
     meshes,
     place(positions, sun, j2000ToScene, turn) {
-      for (const planet of PLANETS) {
+      for (const planet of ALL_PLANETS) {
         const mesh = meshes[planet];
         if (positions === null) {
           mesh.visible = false;

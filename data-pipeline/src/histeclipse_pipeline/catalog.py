@@ -27,6 +27,19 @@ if TYPE_CHECKING:
 SCHEMA_VERSION = 1
 EPHEMERIS = "JPL DE441"
 YEARS_PER_CHUNK = 100
+#: What the catalogues are computed from, by their ids in the site's registry of sources (#1318).
+SOURCES = ["de441", "skyfield"]
+CREDIT = (
+    "Computed for this site from JPL DE441 with Skyfield, which also gives the ΔT the index names"
+)
+LICENCE = "JPL DE441: NASA/JPL, public domain; Skyfield: MIT"
+#: The day the served catalogues were last written; computing them fetches only the ephemeris.
+ACCESSED = "2026-10-31"
+CHANGES = (
+    "Nothing copied from a catalogue: every eclipse is found and timed here from the Sun's and "
+    "the Moon's places, and written a century to a file; the day given as accessed is the day "
+    "these files were last written"
+)
 
 
 class LunarEclipseRecord(TypedDict):
@@ -79,6 +92,11 @@ class CatalogIndex(TypedDict):
     """Contents of ``index.json``."""
 
     schemaVersion: int
+    sources: list[str]
+    credit: str
+    licence: str
+    accessed: str
+    changes: str
     kind: str
     ephemeris: str
     deltaTModel: str
@@ -191,6 +209,11 @@ def _write_chunked[Record](
 
     index: CatalogIndex = {
         "schemaVersion": SCHEMA_VERSION,
+        "sources": list(SOURCES),
+        "credit": CREDIT,
+        "licence": LICENCE,
+        "accessed": ACCESSED,
+        "changes": CHANGES,
         "kind": kind,
         "ephemeris": EPHEMERIS,
         "deltaTModel": DELTA_T_MODEL,

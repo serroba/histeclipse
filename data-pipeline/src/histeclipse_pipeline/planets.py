@@ -21,6 +21,9 @@ if TYPE_CHECKING:
 HORIZONS_API = "https://ssd.jpl.nasa.gov/api/horizons.api"
 #: Horizons command for each planet's barycentre.
 PLANETS = {"mercury": "1", "venus": "2", "mars": "4", "jupiter": "5", "saturn": "6"}
+#: And for the two no eye can follow (#1329), which the site draws in space but not in the sky:
+#: kept apart, in a file of their own, so the naked-eye planets' file stays as it is.
+FAR_PLANETS = {"uranus": "7", "neptune": "8"}
 #: Times per request: Horizons takes a list of times; keep requests modest.
 BATCH = 50
 PLANET_VECTOR_SEED = 9411
@@ -114,11 +117,14 @@ def write_planet_vectors(
 
 
 def fetch_planet_vectors(  # pragma: no cover - needs network access
-    jds_tt: list[float], center: str = GEOCENTRIC, corrections: str = GEOMETRIC
+    jds_tt: list[float],
+    center: str = GEOCENTRIC,
+    corrections: str = GEOMETRIC,
+    planets: dict[str, str] | None = None,
 ) -> dict[str, list[PlanetVector]]:
     """Ask Horizons for every planet at every time, a batch at a time."""
     vectors: dict[str, list[PlanetVector]] = {}
-    for planet, command in PLANETS.items():
+    for planet, command in (PLANETS if planets is None else planets).items():
         rows: list[PlanetVector] = []
         for start in range(0, len(jds_tt), BATCH):
             url = horizons_url(command, jds_tt[start : start + BATCH], center, corrections)
