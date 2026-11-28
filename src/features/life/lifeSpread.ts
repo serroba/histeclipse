@@ -32,7 +32,7 @@ const MomentSchema = v.strictObject({
   to: v.array(v.strictObject({ land: Text, place: Place })),
 });
 
-const SpreadSchema = v.strictObject({
+export const SpreadSchema = v.strictObject({
   schemaVersion: v.literal(1),
   ...HEADER,
   stepMa: v.pipe(v.number(), v.gtValue(0)),

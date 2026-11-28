@@ -31,6 +31,7 @@ import { RoutesSchema } from './data/humanRoutes';
 import { SpeciesSchema } from './data/humanSpecies';
 import { ExtinctionSitesSchema } from './data/extinctions';
 import { FossilsSchema } from './data/fossils';
+import { SpreadSchema as LifeSpreadSchema } from './features/life/lifeSpread';
 import { RocksSchema } from './data/rocks';
 import { VolcanoesSchema, DetailsSchema as VolcanoDetailsSchema } from './data/volcanoes';
 import { PolaritySchema } from './data/polarity';
@@ -178,6 +179,14 @@ const CONTRACTS: readonly Contract[] = [
       'Where each great extinction was caused, or is held or argued to have been, and where it is dated; each place with its position every 5 million years back on the PALEOMAP reconstruction.',
     schema: ExtinctionSitesSchema,
     files: ['extinctions.json'],
+  },
+  {
+    id: 'life-spread',
+    title: 'Where DNA says lineages arose and spread',
+    description:
+      'For a lineage, each study’s telling apart: the moments it states (millions of years ago), each in a sentence of our own, with the land it happened in and the lands reached, each as latitude then longitude where the land lay then on the PALEOMAP reconstruction.',
+    schema: LifeSpreadSchema,
+    files: ['life-stories/spread.json'],
   },
   {
     id: 'fossils',
