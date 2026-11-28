@@ -23,6 +23,7 @@ import { servedCatalogue } from '../vite.catalog.ts';
 import { IndexSchema as EclipseIndexSchema } from './data/catalog';
 import contractless from './data/contractless.json' with { type: 'json' };
 import { PicturesSchema } from './data/pictures';
+import { SpreadSchema as LifeSpreadSchema } from './features/life/lifeSpread';
 import { OceanHeatSeriesSchema, PermafrostSchema } from './data/contracts/frozenGroundOceanHeat';
 import {
   GlobalBudgetSchema,
@@ -1004,6 +1005,14 @@ const CONTRACTS: readonly Contract[] = [
       'In zettajoules. Ocean heat content as each analysis has it, by layer, a value a year with its range; and the Earth’s heat inventory: the ocean by depth, the land, the ice and the air.',
     schema: OceanHeatSeriesSchema,
     files: ['ocean-heat/index.json'],
+  },
+  {
+    id: 'life-spread',
+    title: 'Where DNA says lineages arose and spread',
+    description:
+      'For a lineage, each study’s telling apart: the moments it states (millions of years ago), each in a sentence of our own, with the land it happened in and the lands reached, each as latitude then longitude where the land lay then on the PALEOMAP reconstruction.',
+    schema: LifeSpreadSchema,
+    files: ['life-stories/spread.json'],
   },
 ];
 
