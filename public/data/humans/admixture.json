@@ -1,5 +1,10 @@
 {
   "schemaVersion": 1,
+  "sources": ["humanAdmixture"],
+  "credit": "Compiled by hand for histeclipse; each estimate and each piece of evidence with the paper it comes from",
+  "licence": "none stated",
+  "accessed": "2026-11-21",
+  "changes": "Each episode put in the site's words, with the competing estimates of when and how much side by side and the evidence for and against; the day given as accessed is the day this file was last changed",
   "about": "Episodes of interbreeding among Neanderthals, Denisovans and our species that ancient and living genomes show, each with the competing estimates of when and how much, side by side, and the evidence for and against, each with its paper; and what living people carry from it. Compiled for histeclipse; every estimate is a model’s, not an observation.",
   "episodes": [
     {

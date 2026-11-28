@@ -7,11 +7,13 @@
 import * as v from 'valibot';
 
 import { getJson, type Fetch } from '../util/fetchJson';
+import { HEADER_ADDED } from './header';
 
 const wikimedia = v.pipe(v.string(), v.url(), v.startsWith('https://'));
 
 const PicturesSchema = v.strictObject({
   schemaVersion: v.literal(1),
+  ...HEADER_ADDED,
   credit: v.pipe(v.string(), v.minLength(1)),
   made: v.pipe(v.string(), v.regex(/^\d{4}-\d{2}-\d{2}$/)),
   pictures: v.record(
