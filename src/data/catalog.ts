@@ -14,6 +14,7 @@ import {
   type JulianDay,
 } from '../time/julianDay';
 import { formatYear, type AstronomicalYear } from '../time/year';
+import { HEADER_ADDED } from './header';
 import { CatalogError, getJson, type Fetch } from '../util/fetchJson';
 
 export { CatalogError, type Fetch } from '../util/fetchJson';
@@ -30,6 +31,7 @@ export const geoPoint = v.tuple([
 
 const IndexSchema = v.strictObject({
   schemaVersion: v.literal(1),
+  ...HEADER_ADDED,
   kind: v.picklist(['lunar', 'solar']),
   ephemeris: v.string(),
   deltaTModel: v.string(),

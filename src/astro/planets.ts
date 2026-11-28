@@ -21,7 +21,8 @@ export type PlanetName = (typeof PLANETS)[number];
  */
 export const FAR_PLANETS = ['uranus', 'neptune'] as const;
 type FarPlanet = (typeof FAR_PLANETS)[number];
-/** Any planet but Earth. */
+/** Every planet but Earth, nearest the Sun first: what the space view draws. */
+export const ALL_PLANETS = [...PLANETS, ...FAR_PLANETS] as const;
 export type AnyPlanet = PlanetName | FarPlanet;
 
 const KM_PER_AU = 149_597_870.7;
@@ -168,10 +169,11 @@ export async function loadPlanetEphemeris(): Promise<PlanetEphemeris> {
  * and its phase angle i (Sun–planet–Earth) in degrees. Formulas of the Astronomical Almanac
  * (1984) as given by Meeus, Astronomical Algorithms ch. 41. For Saturn, `ringTilt` is the
  * rings' tilt toward us (B, degrees): wide-open rings make it up to ~0.9 brighter. The small
- * term for the Sun's tilt to the rings (Δu) is left out.
+ * term for the Sun's tilt to the rings (Δu) is left out. Uranus and Neptune show no phase from
+ * Earth worth a term: the Almanac gives them none.
  */
 export function planetMagnitude(
-  planet: PlanetName,
+  planet: AnyPlanet,
   r: number,
   delta: number,
   i: number,
@@ -191,6 +193,10 @@ export function planetMagnitude(
       const sinB = Math.sin((Math.abs(ringTilt) * Math.PI) / 180);
       return -8.88 + distance - 2.6 * sinB + 1.25 * sinB * sinB;
     }
+    case 'uranus':
+      return -7.19 + distance;
+    case 'neptune':
+      return -6.87 + distance;
   }
 }
 

@@ -10,7 +10,7 @@
 import { type IUniform, Matrix4, type Mesh, type Object3D, Quaternion, Vector3 } from 'three';
 import { sunTurn } from '../astro/eclipticTurn';
 import { apply, type Matrix3, multiply, transpose } from '../astro/matrix';
-import { PLANETS, type PlanetName } from '../astro/planets';
+import { ALL_PLANETS, type AnyPlanet } from '../astro/planets';
 import type { Body } from '../state/viewState';
 import type { LayerHost } from './layerHost';
 import type { MoonMeshes } from './moonMeshes';
@@ -102,11 +102,11 @@ export class BodiesInSpace {
       planetsKm === null
         ? null
         : (Object.fromEntries(
-            PLANETS.map((planet) => [
+            ALL_PLANETS.map((planet) => [
               planet,
               new Vector3(...sceneFromKm(apply(toEarthFixed, planetsKm[planet]))),
             ]),
-          ) as Record<PlanetName, Vector3>),
+          ) as Record<AnyPlanet, Vector3>),
       sun.position,
       sunFrame,
       planetsKm === null ? undefined : { jdTT: bodies.jdTT, km: planetsKm },

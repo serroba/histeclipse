@@ -69,6 +69,17 @@ describe('a body’s cycle as Earth sees it, against the published dates', () =>
     );
   });
 
+  it('Given late 2025, Then Uranus and Neptune are opposite the Sun on the almanacs’ dates (#1329)', () => {
+    expect(dated(planetCycle(ephemeris, 'uranus', jd('2025-11-01')))[1]).toBe(
+      'opposite 2025-11-21',
+    );
+    expect(dated(planetCycle(ephemeris, 'neptune', jd('2025-09-01')))[1]).toBe(
+      'opposite 2025-09-23',
+    );
+    expect(SYNODIC_DAYS.uranus).toBeCloseTo(1 / (1 / 365.256 - 1 / 30_688.5), 1);
+    expect(SYNODIC_DAYS.neptune).toBeCloseTo(1 / (1 / 365.256 - 1 / 60_182), 1);
+  });
+
   it('Given 1 March 2025, Then the Sun’s cycle is Earth’s year, perihelion on 4 January and aphelion on 3 July (and 3 January next)', () => {
     expect(dated(sunCycle(ephemeris, jd('2025-03-01')))).toEqual([
       'perihelion 2025-01-04',

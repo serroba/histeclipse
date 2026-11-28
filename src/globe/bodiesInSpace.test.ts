@@ -3,7 +3,7 @@ import { Group, Mesh, Vector3 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { apply, IDENTITY, type Matrix3 } from '../astro/matrix';
 import { sceneFromKm } from './spaceFrame';
-import { PLANETS } from '../astro/planets';
+import { ALL_PLANETS } from '../astro/planets';
 import type { Body } from '../state/viewState';
 import { BodiesInSpace } from './bodiesInSpace';
 import type { MoonMeshes } from './moonMeshes';
@@ -107,7 +107,7 @@ describe('BodiesInSpace', () => {
 
   it('hides the Moon until its ephemeris loads, and places the planets and their moons', () => {
     const world = space();
-    const planetsKm = Object.fromEntries(PLANETS.map((planet) => [planet, SUN_KM])) as never;
+    const planetsKm = Object.fromEntries(ALL_PLANETS.map((planet) => [planet, SUN_KM])) as never;
     world.bodies.place({
       earthFixedToJ2000: IDENTITY,
       sunKm: SUN_KM,
@@ -118,7 +118,7 @@ describe('BodiesInSpace', () => {
     expect(world.moon.visible).toBe(false);
     expect(world.dataset).toMatchObject({ planets: 'on', space: 'sun' });
     const [positions, , , turn] = world.placePlanets.mock.calls[0] ?? [];
-    expect(Object.keys(positions ?? {})).toEqual([...PLANETS]);
+    expect(Object.keys(positions ?? {})).toEqual([...ALL_PLANETS]);
     expect(turn).toEqual({ jdTT: 1, km: planetsKm });
     const [, around] = world.placeMoons.mock.calls[0] ?? [];
     expect(around?.jupiter).toBe(world.meshes.jupiter.position);

@@ -47,6 +47,8 @@ const NAMES: Readonly<Record<Body, string>> = {
   mars: 'Mars',
   jupiter: 'Jupiter',
   saturn: 'Saturn',
+  uranus: 'Uranus',
+  neptune: 'Neptune',
   ...MOON_NAMES,
 };
 

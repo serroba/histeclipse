@@ -30,6 +30,23 @@ HIPPARCOS_URL = (
 )
 HIPPARCOS_SHA256 = "e0e1e94344ada0010a1843c03cd4fc0e5276d28c5e2770bd86b7361ecc0fe10d"
 HIPPARCOS_CREDIT = "Hipparcos main catalogue (ESA 1997, Perryman et al.), via NASA's HEASARC"
+#: The catalogue and where it was fetched, by their ids in the site's registry of sources (#1318).
+HIPPARCOS_SOURCES = ["esaHipparcosCatalogue", "hipparcos"]
+#: The day the served stars were last written.
+HIPPARCOS_ACCESSED = "2026-11-01"
+HIPPARCOS_CHANGES = (
+    "Only the stars the sky cultures' figures use, each moved from the catalogue's epoch "
+    "(J1991.25) to J2000 by its proper motion, with its Bright Star number where it has one; the "
+    "day given as accessed is the day this file was last written"
+)
+HIPPARCOS_UNITS = {
+    "ra": "degrees",
+    "dec": "degrees",
+    "pmRa": "milliarcseconds a year",
+    "pmDec": "milliarcseconds a year",
+    "parallax": "milliarcseconds",
+    "vmag": "magnitudes",
+}
 #: Years from the Hipparcos epoch (J1991.25) to J2000.
 EPOCH_SHIFT_YEARS = 8.75
 MAS = math.pi / 180 / 3_600_000
@@ -192,6 +209,12 @@ def hip_stars_file(
     found = [stars[hip] for hip in sorted(wanted) if hip in stars]
     return {
         "schemaVersion": 1,
+        "sources": list(HIPPARCOS_SOURCES),
+        "credit": HIPPARCOS_CREDIT,
+        "licence": "none stated",
+        "accessed": HIPPARCOS_ACCESSED,
+        "changes": HIPPARCOS_CHANGES,
+        "units": dict(HIPPARCOS_UNITS),
         "source": HIPPARCOS_CREDIT,
         "epoch": 2000,
         "hip": [star.hip for star in found],

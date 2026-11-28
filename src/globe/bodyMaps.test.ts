@@ -2,7 +2,7 @@ import { SRGBColorSpace, Texture, type IUniform } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { MoonName } from '../astro/moonOrbits';
-import type { PlanetName } from '../astro/planets';
+import type { AnyPlanet } from '../astro/planets';
 import { BodyMaps } from './bodyMaps';
 
 /** A loader whose images arrive, or fail, when the test says. */
@@ -41,7 +41,7 @@ function bodyMaps(first: { earth?: Promise<Texture>; moon?: Promise<Texture> } =
   const earth: Record<string, IUniform> = {};
   const moon: Record<string, IUniform> = {};
   const dataset: Record<string, string> = {};
-  const planetMaps = new Map<PlanetName, Texture | null>();
+  const planetMaps = new Map<AnyPlanet, Texture | null>();
   const moonMaps = new Map<MoonName, Texture | null>();
   let rings: Texture | null = null;
   const plainEarth = new Texture();

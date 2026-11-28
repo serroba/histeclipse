@@ -23,6 +23,21 @@ UNCERTAINTY_MODEL = (
     "(Morrison & Stephenson 2004); at least 1 s"
 )
 SCHEMA_VERSION = 1
+#: Skyfield, whose timescale gives the values, and the papers whose model it carries (#1318).
+SOURCES = ["skyfield", "deltaTSplines", "deltaTLongTerm", "morrison2004"]
+CREDIT = (
+    "Morrison, Stephenson, Hohenkerk & Zawilski (2021) and Stephenson, Morrison & Hohenkerk "
+    "(2016), as Skyfield computes them; the uncertainty after Morrison & Stephenson (2004)"
+)
+LICENCE = "Skyfield: MIT; the papers: none stated"
+#: The day the served table was last written.
+ACCESSED = "2026-11-03"
+CHANGES = (
+    "The model sampled once a year at Julian epoch years and rounded to 0.01 s; the uncertainty "
+    "is this site's approximation, rounded to 1 s; the day given as accessed is the day this "
+    "file was last written"
+)
+UNITS = "seconds"
 
 _J2000 = 2_451_545.0
 _DAYS_PER_JULIAN_YEAR = 365.25
@@ -33,6 +48,12 @@ class DeltaTTable(TypedDict):
     """Contents of ``delta-t.json``. Mirrors the web app's runtime schema."""
 
     schemaVersion: int
+    sources: list[str]
+    credit: str
+    licence: str
+    accessed: str
+    changes: str
+    units: str
     model: str
     uncertaintyModel: str
     startYear: int
@@ -63,6 +84,12 @@ def delta_t_table(start_year: int, end_year: int, step_years: int = 1) -> DeltaT
     seconds = as_floats(timescale.tt_jd(jds).delta_t)
     return {
         "schemaVersion": SCHEMA_VERSION,
+        "sources": list(SOURCES),
+        "credit": CREDIT,
+        "licence": LICENCE,
+        "accessed": ACCESSED,
+        "changes": CHANGES,
+        "units": UNITS,
         "model": DELTA_T_MODEL,
         "uncertaintyModel": UNCERTAINTY_MODEL,
         "startYear": start_year,

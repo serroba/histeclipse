@@ -6,7 +6,7 @@
 import type { Matrix3 } from '../astro/matrix';
 import type { Texture } from 'three';
 
-import type { PlanetName } from '../astro/planets';
+import type { AnyPlanet } from '../astro/planets';
 
 /** Where the Moon and Sun are at the current moment, from Earth's centre. */
 export interface SpaceBodies {
@@ -16,7 +16,7 @@ export interface SpaceBodies {
   readonly sunKm: readonly [number, number, number];
   readonly moonKm: readonly [number, number, number] | null;
   /** Geocentric J2000 positions of the planets in km; null until their theory loads. */
-  readonly planetsKm: Readonly<Record<PlanetName, readonly [number, number, number]>> | null;
+  readonly planetsKm: Readonly<Record<AnyPlanet, readonly [number, number, number]>> | null;
   /** The moment, Julian Day (TT): how far each planet has turned. */
   readonly jdTT: number;
 }

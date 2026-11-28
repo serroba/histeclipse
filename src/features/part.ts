@@ -8,7 +8,7 @@
 import type { Fetch } from '../util/fetchJson';
 import type { MoonEphemeris } from '../astro/moon';
 import type { Vector3 } from '../astro/matrix';
-import type { PlanetEphemeris, PlanetName } from '../astro/planets';
+import type { PlanetEphemeris, AnyPlanet } from '../astro/planets';
 import type { SkyPlanet } from '../sky/skyScene';
 import type { DeltaT } from '../time/deltaT';
 import type { JulianDay } from '../time/julianDay';
@@ -67,7 +67,7 @@ export interface Ephemerides {
   planets(): PlanetEphemeris | null;
   loadPlanets(): Promise<PlanetEphemeris>;
   /** Each planet's place from Earth's centre, J2000 km, once the theory has loaded. */
-  planetPositions(jdTT: JulianDay): Readonly<Record<PlanetName, Triple>> | null;
+  planetPositions(jdTT: JulianDay): Readonly<Record<AnyPlanet, Triple>> | null;
   /** The planets as an observer sees them. */
   planetsSeen(jdTT: JulianDay, sun: Vector3, observer: Vector3): SkyPlanet[];
 }

@@ -146,6 +146,12 @@ describe('planetMagnitude', () => {
     expect(mercury).toBeGreaterThan(-0.5);
     expect(mercury).toBeLessThan(1);
   });
+
+  it('puts Uranus at the edge of what the eye can see, and Neptune beyond it (#1329)', () => {
+    // At opposition: Uranus about 5.6, Neptune about 7.8.
+    expect(planetMagnitude('uranus', 19.2, 18.2, 0)).toBeCloseTo(5.5, 1);
+    expect(planetMagnitude('neptune', 30.05, 29.05, 0)).toBeCloseTo(7.8, 1);
+  });
 });
 
 describe('saturnRingTilt', () => {
