@@ -16,9 +16,9 @@ export interface LifeFinder {
 }
 
 const INTRO =
-  'Follow an animal’s line back through the fossil record: where its kind was found as the continents moved, and how warm the world was. Mammals and dinosaurs so far. Try:';
+  'Follow an animal’s line back through the fossil record: where its kind was found as the continents moved, and how warm the world was. Mammals, dinosaurs, birds, reptiles, amphibians, fishes, trilobites and ammonoids. Try:';
 const NONE =
-  'No such animal among the fossil mammals and dinosaurs. Birds, reptiles and fish are not in yet.';
+  'No such animal among the fossil groups told here. Insects, shellfish, corals and plants are not in yet.';
 
 /** What a found animal is, under its name: a kind or a lineage, in what, living or not. */
 export function described(found: Found, data: LifeData): string {

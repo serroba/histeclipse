@@ -41,7 +41,20 @@ PHYLOPIC = "https://api.phylopic.org"
 PHYLOPIC_PAGE = "https://www.phylopic.org/images/{uuid}"
 #: A kind with this many finds or more is looked up, by group; so is every name a reader's
 #: everyday word finds, and every lineage with `CLADE_KINDS` kinds or more.
-ENOUGH_FINDS = {"mammals": 10, "dinosaurs": 3}
+ENOUGH_FINDS = {
+    "mammals": 10,
+    "dinosaurs": 3,
+    "birds": 5,
+    "reptiles": 5,
+    "amphibians": 3,
+    "sharks": 20,
+    "fishes": 10,
+    "trilobites": 40,
+    "ammonoids": 80,
+}
+#: For a silhouette every kind is looked up, but in the groups of thousands of kinds few have
+#: one drawn: there, a kind with this many finds or more.
+ENOUGH_FOR_A_SILHOUETTE = {"trilobites": 10, "ammonoids": 20}
 CLADE_KINDS = 8
 #: The files beside the groups' stories that are not a group's story.
 NOT_STORIES = frozenset({"pictures.json", "doors.json"})
@@ -76,14 +89,19 @@ def wanted(
     """List the names to look up, each with whether it is a genus, the most found first.
 
     With `every_kind`, every genus with a site, however few its finds: PhyloPic answers fast
-    enough for that, and a story names its rarest kinds as it does its commonest.
+    enough for that, and a story names its rarest kinds as it does its commonest. The groups of
+    `ENOUGH_FOR_A_SILHOUETTE` are the exception.
     """
     names: dict[str, tuple[bool, int]] = {}
     for path in sorted(stories.glob("*.json")):
         if path.name in NOT_STORIES:
             continue
         file = cast("_Story", json.loads(path.read_text()))
-        enough = 1 if every_kind else ENOUGH_FINDS.get(file["id"], 10)
+        enough = (
+            ENOUGH_FOR_A_SILHOUETTE.get(file["id"], 1)
+            if every_kind
+            else ENOUGH_FINDS.get(file["id"], 10)
+        )
         kinds = [0] * len(file["names"])
         for index in range(len(file["names"]) - 1, -1, -1):
             sites = file["sites"][index]
@@ -244,7 +262,7 @@ def _kept(path: Path) -> dict[str, Json]:
 
 
 def _everyday(names_ts: Path) -> set[str]:
-    """Read the genera and lineages the app's everyday names find (`features/life/names.ts`)."""
+    """Read the genera and lineages the app's everyday names find (`features/life/everyday.ts`)."""
     return set(re.findall(r":\s*'([A-Z][a-z]+)'", names_ts.read_text()))
 
 

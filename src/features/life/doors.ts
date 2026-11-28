@@ -9,6 +9,7 @@
  */
 
 import { APART, doorAt, LAND, SHELF, type Door, type DoorState, type LifeDoors } from './lifeDoors';
+import { livedInWater } from '../../data/lifeStories';
 import type { Chapter } from './chapters';
 import type { Story } from './story';
 import { listed } from './words';
@@ -81,6 +82,7 @@ function said(doors: LifeDoors, way: Way, when: string): string {
  * continent to one already reached, then or in the step before (when the way there was made).
  */
 export function withDoors(story: Story, doors: LifeDoors): Story {
+  if (livedInWater(story.data.id)) return story;
   const reached = new Set<number>();
   const chapters = new Map<Chapter, string>();
   story.steps.forEach((step, at) => {
@@ -122,6 +124,7 @@ export interface DoorRow {
 
 /** The doors between lands the story has finds on, that were ever other than apart in it. */
 export function doorRows(story: Story, doors: LifeDoors): readonly DoorRow[] {
+  if (livedInWater(story.data.id)) return [];
   const found = new Set(
     story.data.regions.flatMap((_, region) =>
       story.steps.some((step) => (step.byRegion[region] ?? 0) > 0) ? [region] : [],

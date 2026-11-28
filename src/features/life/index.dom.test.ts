@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { parseLife, type LifeData } from '../../data/lifeStories';
+import { LIFE_GROUPS, parseLife, type LifeData } from '../../data/lifeStories';
 import { createStore } from '../../state/store';
 import { defaultViewState, type LifeStory, type ViewState } from '../../state/viewState';
 import { marksAt } from './marks';
@@ -16,8 +16,7 @@ const FOLDER = join(import.meta.dirname, '../../../public/data/life-stories');
 const text = (name: string): string => readFileSync(join(FOLDER, `${name}.json`), 'utf8');
 type Served = Readonly<Record<string, string | Error>>;
 const REAL: Served = {
-  'mammals.json': text('mammals'),
-  'dinosaurs.json': text('dinosaurs'),
+  ...Object.fromEntries(LIFE_GROUPS.map((group) => [`${group}.json`, text(group)])),
   'pictures.json': text('pictures'),
   'doors.json': text('doors'),
 };

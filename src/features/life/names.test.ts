@@ -2,14 +2,15 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-import { parseLife, type LifeData } from '../../data/lifeStories';
+import { LIFE_GROUPS, parseLife, type LifeData } from '../../data/lifeStories';
+import { EVERYDAY } from './everyday';
 import { everydayNames, findAnimals, storyFor, SUGGESTED } from './names';
 
 function served(id: string): LifeData {
   return parseLife(JSON.parse(readFileSync(`public/data/life-stories/${id}.json`, 'utf8')));
 }
 
-const groups = [served('mammals'), served('dinosaurs')];
+const groups = LIFE_GROUPS.map(served);
 const [mammals] = groups;
 
 function found(query: string, most?: number): string[] {
@@ -52,6 +53,26 @@ describe('finding an animal by the name a reader knows', () => {
 
   it('has every suggestion to offer, and every everyday name’s lineage in the files', () => {
     for (const name of SUGGESTED) expect(found(name, 1)).toHaveLength(1);
+    const missing = groups.flatMap((data) => {
+      const names = new Set(data.nodes.map((node) => node.name));
+      return Object.entries(EVERYDAY[data.id]).flatMap(([known, name]) =>
+        names.has(name) ? [] : [`${data.id}: ${known} (${name})`],
+      );
+    });
+    expect(missing).toEqual([]);
+  });
+
+  it('finds the animals of every group by the names a reader knows', () => {
+    expect(found('penguin')[0]).toBe('penguin=Spheniscus');
+    expect(found('moa')[0]).toBe('moa=Dinornis');
+    expect(found('crocodile')[0]).toBe('crocodile=Crocodylus');
+    expect(found('pterodactyl')[0]).toBe('pterodactyl=Pterodactylus');
+    expect(found('frog')[0]).toBe('frog=Rana');
+    expect(found('megalodon')[0]).toBe('megalodon=Otodus');
+    expect(found('salmon')[0]).toBe('salmon=Salmo');
+    expect(found('trilobite')[0]).toBe('trilobite=Trilobita');
+    expect(found('ammonite')[0]).toBe('ammonite=Ammonoidea');
+    expect(findAnimals(groups, 'megalodon')[0]?.group).toBe('sharks');
   });
 
   it('knows a genus’s everyday names: the first as written, then the others of one word', () => {

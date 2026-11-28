@@ -144,7 +144,7 @@ describe('a story’s chart', () => {
       '15 Ma: 9 kinds known',
       '10 Ma: 20 kinds known',
       '5 Ma: 30 kinds known',
-      '0 Ma: 19 kinds known',
+      '0 Ma: 25 kinds known',
     ]);
     // The most kinds fill the row; the fewest still show.
     expect(bars[5]?.style.height).toBe('100%');

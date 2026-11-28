@@ -20,6 +20,11 @@ with `curl -4` as the pipeline's downloads hang on IPv6 here:
 
     taxa/list.csv?base_name=<q>&rel=all_children&taxon_status=valid&show=app,parent,common
     occs/list.csv?base_name=<q>&show=paleoloc,coords&pgm=scotese
+
+`<q>` is the group's own name in PBDB (`GROUPS`), but for two: the non-avian dinosaurs are
+`Dinosauria^Aves^Ornithurae` and the reptiles `Reptilia^Dinosauria`, so no animal is told in
+two files. PBDB hangs the game birds and the toothed seabirds (Hesperornis) beside Aves, under
+Ornithurae: the birds' file, of Aves, has neither.
 """
 
 import csv
@@ -60,7 +65,16 @@ if TYPE_CHECKING:
 GROUPS: tuple[tuple[str, str, str], ...] = (
     ("mammals", "Mammals", "Mammalia"),
     ("dinosaurs", "Non-avian dinosaurs", "Dinosauria"),
+    ("birds", "Birds", "Aves"),
+    ("reptiles", "Reptiles", "Reptilia"),
+    ("amphibians", "Amphibians", "Amphibia"),
+    ("sharks", "Sharks and rays", "Chondrichthyes"),
+    ("fishes", "Ray-finned fishes", "Actinopterygii"),
+    ("trilobites", "Trilobites", "Trilobita"),
+    ("ammonoids", "Ammonoids", "Ammonoidea"),
 )
+#: Groups with none living, whatever PBDB's mark says of a name in them.
+ALL_EXTINCT = frozenset({"dinosaurs", "trilobites", "ammonoids"})
 REGIONS: tuple[str, ...] = (
     "North America",
     "South America",
@@ -131,7 +145,7 @@ def parse_living(text: str) -> set[int]:
 
     The lines through time call a genus living when its last find is of the Holocene, which
     makes the mammoths living; here PBDB's own mark is read. It is wrong for a few names, and
-    the non-avian dinosaurs' file takes none from it.
+    the files of groups with none living (`ALL_EXTINCT`) take none from it.
     """
     living: set[int] = set()
     for row in csv.DictReader(io.StringIO(text)):
@@ -142,23 +156,30 @@ def parse_living(text: str) -> set[int]:
 
 
 def parse_placed(text: str, taxa: dict[int, Taxon]) -> list[Placed]:
-    """Read the finds with a genus, an age range narrow enough, and a place then and today."""
+    """Read the finds with a genus, an age range narrow enough, and a place then and today.
+
+    A find of today's step with no place then is kept where it was found.
+    """
     placed: list[Placed] = []
     for row in csv.DictReader(io.StringIO(text)):
         names = ("accepted_no", "max_ma", "min_ma", "paleolat", "paleolng", "lat", "lng")
         number, max_ma, min_ma, paleolat, paleolng, lat, lng = (
             _number(row.get(name)) for name in names
         )
-        if number is None or max_ma is None or min_ma is None:
-            continue
-        if paleolat is None or paleolng is None or lat is None or lng is None:
+        if number is None or max_ma is None or min_ma is None or lat is None or lng is None:
             continue
         if max_ma - min_ma > WIDEST_SPAN_MA:
+            continue
+        step = round((max_ma + min_ma) / 2 / STEP_MA) * STEP_MA
+        if (paleolat is None or paleolng is None) and step == 0:
+            # The model carries no place back for some young finds (New Zealand's moas): on
+            # today's map, the step they fall in, they lie where they were found.
+            paleolat, paleolng = lat, lng
+        if paleolat is None or paleolng is None:
             continue
         genus = genus_of(int(number), taxa)
         if genus is None:
             continue
-        step = round((max_ma + min_ma) / 2 / STEP_MA) * STEP_MA
         placed.append(Placed(genus, step, (paleolat, paleolng), (lat, lng)))
     return placed
 
@@ -294,18 +315,20 @@ def story_file(  # noqa: PLR0913, PLR0917 - a group, and each thing its file is 
     }
 
 
-def write_life_stories(cache: Path, maps: Path, out: Path) -> int:
+def write_life_stories(
+    cache: Path, maps: Path, out: Path, groups: tuple[tuple[str, str, str], ...] = GROUPS
+) -> int:
     """Write each group's file from the cached downloads; count the genera with sites."""
     accessed = dt.datetime.now(tz=dt.UTC).date().isoformat()
     temperatures = Temperatures(maps)
     out.mkdir(parents=True, exist_ok=True)
     total = 0
-    for group in GROUPS:
+    for group in groups:
         text = (cache / f"taxa-{group[0]}.csv").read_text()
         taxa = parse_taxa(text)
         finds = parse_placed((cache / f"occs-{group[0]}.csv").read_text(), taxa)
         found = sites(finds, temperatures)
-        living = parse_living(text) if group[0] != "dinosaurs" else set[int]()
+        living = set[int]() if group[0] in ALL_EXTINCT else parse_living(text)
         built = story_file(group, taxa, parse_common(text), living, found, temperatures, accessed)
         kept = built["sites"]
         total += sum(1 for each in kept if each) if isinstance(kept, list) else 0

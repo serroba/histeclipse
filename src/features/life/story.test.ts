@@ -96,7 +96,7 @@ describe('an animal’s story', () => {
   it('lists the lineages within it, most kinds first, and none within a single kind', () => {
     const cats = told(mammals, 'Felidae');
     const inner = branches(cats);
-    expect(inner[0]?.node.name).toBe('Machairodontinae');
+    expect(inner[0]?.node.name).toBe('Felinae');
     expect(inner.map((each) => each.kinds)).toEqual(
       [...inner.map((each) => each.kinds)].sort((a, b) => b - a),
     );

@@ -4,7 +4,7 @@
  * lineages within it (the ways in).
  */
 
-import type { LifeNode } from '../../data/lifeStories';
+import { livedInWater, type LifeNode } from '../../data/lifeStories';
 import { element } from '../../ui/dom';
 import { openAt, type DoorRow } from './doors';
 import type { LifePictures, Silhouette } from './lifePictures';
@@ -199,8 +199,11 @@ export function nowBox(
 
 /** What the story is made of, and what it cannot say. */
 export function noteOf(story: Story): (Node | string)[] {
+  const places = livedInWater(story.data.id)
+    ? 'These lived in water: a row of the chart is the part of today’s world whose rocks hold the finds, a coast or an old sea floor now on land, and the temperature is the surface’s there, whatever depth they lived at.'
+    : 'Doors are read from the elevation maps (Scotese & Wright 2018), which can miss a narrow join: South America and Antarctica, held to have been joined until about 35 to 50 million years ago, read as apart.';
   return [
-    'Each dot is a place fossils were found, where it lay then: finds, not ranges, and far more has been dug in North America and Europe than elsewhere. A kind is a genus. Temperatures are modelled (Scotese 2022). Doors are read from the elevation maps (Scotese & Wright 2018), which can miss a narrow join: South America and Antarctica, held to have been joined until about 35 to 50 million years ago, read as apart. Finds: ',
+    `Each dot is a place fossils were found, where it lay then: finds, not ranges, and far more has been dug in North America and Europe than elsewhere. A kind is a genus. Temperatures are modelled (Scotese 2022). ${places} Finds: `,
     element(
       'a',
       { href: story.data.source, target: '_blank', rel: 'noopener' },
