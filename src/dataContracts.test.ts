@@ -23,6 +23,12 @@ import { servedCatalogue } from '../vite.catalog.ts';
 import { IndexSchema as EclipseIndexSchema } from './data/catalog';
 import contractless from './data/contractless.json' with { type: 'json' };
 import { PicturesSchema } from './data/pictures';
+import { WarmingSchema as MeasuredWarmingSchema } from './data/measuredWarming';
+import { IndexSchema as PaleoDemSchema } from './data/paleoDem';
+import { PeriodsSchema as NamedPeriodsSchema } from './data/namedPeriods';
+import { GW150914_SCHEMA } from './features/ligo/measured';
+import { GW170817_SCHEMA } from './features/ligo/recorded';
+import { VectorsIndexSchema as PassageVectorsSchema } from './text/meaning';
 import { IndexSchema as DispersalSchema } from './data/dispersal';
 import { IndexSchema as EmpiresIndexSchema } from './data/empires';
 import { IndexSchema as IceSheetsSchema } from './data/iceSheets';
@@ -514,11 +520,11 @@ const CONTRACTS: readonly Contract[] = [
   },
   {
     id: 'paleotemp',
-    title: 'Surface temperature since 540 Ma',
+    title: 'Index of a set of surface temperature maps',
     description:
-      'The index of Scotese’s paleotemperature maps: the ages, the grid and the range of °C the greyscale bytes span.',
+      'The index of one set of greyscale temperature maps: Scotese’s since 540 Ma, Krapp et al.’s through the ice ages, or the CESM runs of the last 250 million years. It gives the frames with their ages, the grid, and the range of °C the bytes span from `coldest` to `warmest`.',
     schema: PaleoTempSchema,
-    files: ['paleotemp/index.json'],
+    files: ['paleotemp/index.json', 'krapp/index.json', 'cesm/index.json'],
   },
   {
     id: 'time-tree',
@@ -710,6 +716,54 @@ const CONTRACTS: readonly Contract[] = [
       'The Sun’s small bodies the site shows, group by group, each with its size and a mean orbit fitted to its positions from JPL Horizons.',
     schema: AsteroidsSchema,
     files: ['asteroids.json'],
+  },
+  {
+    id: 'warming',
+    title: 'Measured warming on land and sea since 1850',
+    description:
+      'The index of Berkeley Earth’s 5-year mean maps against 1850–1900: the grid, the range of °C the bytes span from `coldest` to `warmest`, the frames, and how the baseline was estimated for cells with too few records in those years.',
+    schema: MeasuredWarmingSchema,
+    files: ['warming/index.json'],
+  },
+  {
+    id: 'paleodem',
+    title: 'Earth’s surface every 5 million years since 540 Ma',
+    description:
+      'The index of the PALEOMAP elevation maps: the grid, the depth and height the greyscale spans (0–127 for the sea floor down to `seaDepth`, 128–255 for land up to `landHeight`, in metres), and the frames.',
+    schema: PaleoDemSchema,
+    files: ['paleodem/index.json'],
+  },
+  {
+    id: 'periods',
+    title: 'Named archaeological and historical periods by country',
+    description:
+      'PeriodO’s periods with Natural Earth’s country outlines: each period’s name, years, the countries it covers and the source that defines it.',
+    schema: NamedPeriodsSchema,
+    files: ['periods.json'],
+  },
+  {
+    id: 'gw150914',
+    title: 'GW150914 as LIGO measured it',
+    description:
+      'The strain each detector measured and the best-fit waveform as it would see it, as series of one length sampled `rate` times a second from `start` seconds after `utc`, in units of `unit`; and the wave’s two polarisations.',
+    schema: GW150914_SCHEMA,
+    files: ['gw150914.json'],
+  },
+  {
+    id: 'gw170817',
+    title: 'GW170817 as LIGO and Virgo recorded it',
+    description:
+      'For each detector, a time-frequency map as base64 bytes: the energy at each of `frequencies` (Hz) for each of `columns`, `rate` columns a second starting `from` seconds from the merger (negative is before it); a byte runs from `energy.floor` to `energy.top` times the noise’s level.',
+    schema: GW170817_SCHEMA,
+    files: ['gw170817.json'],
+  },
+  {
+    id: 'passage-vectors',
+    title: 'Index of the passages’ meaning vectors',
+    description:
+      'What `passage-vectors.bin` holds: the model and its revision, the parts of each vector (`dims`), the scale the 8-bit parts were multiplied by, the passages’ ids in row order, and the SHA-256 of the passages file they were made from.',
+    schema: PassageVectorsSchema,
+    files: ['passage-vectors.json'],
   },
 ];
 

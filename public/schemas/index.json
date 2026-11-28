@@ -166,6 +166,22 @@
       ]
     },
     {
+      "id": "gw150914",
+      "title": "GW150914 as LIGO measured it",
+      "schema": "gw150914.schema.json",
+      "files": [
+        "gw150914.json"
+      ]
+    },
+    {
+      "id": "gw170817",
+      "title": "GW170817 as LIGO and Virgo recorded it",
+      "schema": "gw170817.schema.json",
+      "files": [
+        "gw170817.json"
+      ]
+    },
+    {
       "id": "hip-stars",
       "title": "Hipparcos stars of the sky cultures",
       "schema": "hip-stars.schema.json",
@@ -366,11 +382,29 @@
       ]
     },
     {
+      "id": "paleodem",
+      "title": "Earth’s surface every 5 million years since 540 Ma",
+      "schema": "paleodem.schema.json",
+      "files": [
+        "paleodem/index.json"
+      ]
+    },
+    {
       "id": "paleotemp",
-      "title": "Surface temperature since 540 Ma",
+      "title": "Index of a set of surface temperature maps",
       "schema": "paleotemp.schema.json",
       "files": [
-        "paleotemp/index.json"
+        "paleotemp/index.json",
+        "krapp/index.json",
+        "cesm/index.json"
+      ]
+    },
+    {
+      "id": "passage-vectors",
+      "title": "Index of the passages’ meaning vectors",
+      "schema": "passage-vectors.schema.json",
+      "files": [
+        "passage-vectors.json"
       ]
     },
     {
@@ -379,6 +413,14 @@
       "schema": "passages.schema.json",
       "files": [
         "passages.json"
+      ]
+    },
+    {
+      "id": "periods",
+      "title": "Named archaeological and historical periods by country",
+      "schema": "periods.schema.json",
+      "files": [
+        "periods.json"
       ]
     },
     {
@@ -592,6 +634,14 @@
       "schema": "volcanoes.schema.json",
       "files": [
         "volcanoes.json"
+      ]
+    },
+    {
+      "id": "warming",
+      "title": "Measured warming on land and sea since 1850",
+      "schema": "warming.schema.json",
+      "files": [
+        "warming/index.json"
       ]
     },
     {
