@@ -1,10 +1,10 @@
 /**
- * Where the naked-eye planets are: VSOP87 (Bretagnon & Francou 1988, via astronomia, MIT),
- * heliocentric positions in the J2000 ecliptic, turned into geocentric J2000 equatorial
- * vectors. Its error against DE441 over 4000 BCE to 3000 CE is measured in the tests against
- * reference positions from JPL Horizons (`test-vectors/planets.json`).
+ * Where the planets are: VSOP87 (Bretagnon & Francou 1988, via astronomia, MIT), heliocentric
+ * positions in the J2000 ecliptic, turned into geocentric J2000 equatorial vectors. Its error
+ * against DE441 over 4000 BCE to 3000 CE is measured in the tests against reference positions
+ * from JPL Horizons (`test-vectors/planets.json`; Uranus's and Neptune's in `far-planets.json`).
  *
- * The series data (~1.5 MB raw) loads on demand.
+ * The series data (~1.9 MB raw) loads on demand.
  */
 
 import type { Planet, VsopData } from 'astronomia/planetposition';
@@ -14,6 +14,15 @@ import { eclipticToEquatorial, type EquatorialVector } from './moon';
 
 export const PLANETS = ['mercury', 'venus', 'mars', 'jupiter', 'saturn'] as const;
 export type PlanetName = (typeof PLANETS)[number];
+
+/**
+ * The two planets no eye can follow (#1329): placed in space by the same theory, and left out of
+ * the sky view, the tablets and the brightness formulas, which are of the naked-eye five.
+ */
+export const FAR_PLANETS = ['uranus', 'neptune'] as const;
+type FarPlanet = (typeof FAR_PLANETS)[number];
+/** Any planet but Earth. */
+export type AnyPlanet = PlanetName | FarPlanet;
 
 const KM_PER_AU = 149_597_870.7;
 /** Light's travel time for one AU, in days. */
@@ -25,7 +34,7 @@ const LIGHT_DAYS_PER_AU = 499.004_783_836 / 86_400;
  * row holds until the next one. Jupiter and Saturn drift in the remote past, where VSOP87's
  * long-period terms lose accuracy; since 1000 BCE every planet is within half an arcminute.
  */
-const PLANET_UNCERTAINTY: Readonly<Record<PlanetName, readonly (readonly [number, number])[]>> = {
+const PLANET_UNCERTAINTY: Readonly<Record<AnyPlanet, readonly (readonly [number, number])[]>> = {
   mercury: [[-4000, 0.5]],
   venus: [[-4000, 0.5]],
   mars: [[-4000, 0.5]],
@@ -41,10 +50,24 @@ const PLANET_UNCERTAINTY: Readonly<Record<PlanetName, readonly (readonly [number
     [-2000, 2.5],
     [-1000, 0.5],
   ],
+  // Measured the same way against `test-vectors/far-planets.json`: within a third of an
+  // arcminute since 1000 CE, a little over one for Uranus and two for Neptune at 4000 BCE.
+  uranus: [
+    [-4000, 1.5],
+    [-3000, 1],
+    [1000, 0.5],
+  ],
+  neptune: [
+    [-4000, 2.5],
+    [-3000, 2],
+    [-2000, 1.5],
+    [-1000, 1],
+    [1000, 0.5],
+  ],
 };
 
 /** The error budget (arcminutes) for a planet in an astronomical year. */
-export function planetUncertainty(planet: PlanetName, year: number): number {
+export function planetUncertainty(planet: AnyPlanet, year: number): number {
   let budget = PLANET_UNCERTAINTY[planet][0]?.[1] ?? 0;
   for (const [from, arcminutes] of PLANET_UNCERTAINTY[planet])
     if (year >= from) budget = arcminutes;
@@ -53,11 +76,11 @@ export function planetUncertainty(planet: PlanetName, year: number): number {
 
 export interface PlanetEphemeris {
   /** Geometric geocentric position in km, J2000 equator (≈ ICRF), at a TT Julian Day. */
-  position(planet: PlanetName, jdTT: JulianDay): EquatorialVector;
+  position(planet: AnyPlanet, jdTT: JulianDay): EquatorialVector;
   /** Where the planet is seen: its position when the light now arriving left it. */
-  apparent(planet: PlanetName, jdTT: JulianDay): EquatorialVector;
+  apparent(planet: AnyPlanet, jdTT: JulianDay): EquatorialVector;
   /** Heliocentric position in km, J2000 equator: a planet's, or Earth's. */
-  heliocentric(body: PlanetName | 'earth', jdTT: number): EquatorialVector;
+  heliocentric(body: AnyPlanet | 'earth', jdTT: number): EquatorialVector;
 }
 
 type Theory = Pick<Planet, 'position2000'>;
@@ -69,7 +92,7 @@ function heliocentric(theory: Theory, jd: number): [number, number, number] {
 }
 
 export function createPlanetEphemeris(
-  data: Readonly<Record<PlanetName | 'earth', VsopData>>,
+  data: Readonly<Record<AnyPlanet | 'earth', VsopData>>,
   PlanetClass: new (data: VsopData) => Theory,
 ): PlanetEphemeris {
   const theories = {
@@ -79,9 +102,11 @@ export function createPlanetEphemeris(
     mars: new PlanetClass(data.mars),
     jupiter: new PlanetClass(data.jupiter),
     saturn: new PlanetClass(data.saturn),
+    uranus: new PlanetClass(data.uranus),
+    neptune: new PlanetClass(data.neptune),
   };
 
-  function geocentricAu(planet: PlanetName, jdPlanet: number, jdEarth: number): number[] {
+  function geocentricAu(planet: AnyPlanet, jdPlanet: number, jdEarth: number): number[] {
     const target = heliocentric(theories[planet], jdPlanet);
     const earth = heliocentric(theories.earth, jdEarth);
     return [target[0] - earth[0], target[1] - earth[1], target[2] - earth[2]];
@@ -109,17 +134,20 @@ export function createPlanetEphemeris(
   };
 }
 
-/** Load VSOP87 for Earth and the five planets (a separate chunk) and return the ephemeris. */
+/** Load VSOP87 for Earth and the seven planets (a chunk each) and return the ephemeris. */
 export async function loadPlanetEphemeris(): Promise<PlanetEphemeris> {
-  const [{ Planet }, earth, mercury, venus, mars, jupiter, saturn] = await Promise.all([
-    import('astronomia/planetposition'),
-    import('astronomia/data/vsop87Bearth'),
-    import('astronomia/data/vsop87Bmercury'),
-    import('astronomia/data/vsop87Bvenus'),
-    import('astronomia/data/vsop87Bmars'),
-    import('astronomia/data/vsop87Bjupiter'),
-    import('astronomia/data/vsop87Bsaturn'),
-  ]);
+  const [{ Planet }, earth, mercury, venus, mars, jupiter, saturn, uranus, neptune] =
+    await Promise.all([
+      import('astronomia/planetposition'),
+      import('astronomia/data/vsop87Bearth'),
+      import('astronomia/data/vsop87Bmercury'),
+      import('astronomia/data/vsop87Bvenus'),
+      import('astronomia/data/vsop87Bmars'),
+      import('astronomia/data/vsop87Bjupiter'),
+      import('astronomia/data/vsop87Bsaturn'),
+      import('astronomia/data/vsop87Buranus'),
+      import('astronomia/data/vsop87Bneptune'),
+    ]);
   return createPlanetEphemeris(
     {
       earth: earth.default,
@@ -128,6 +156,8 @@ export async function loadPlanetEphemeris(): Promise<PlanetEphemeris> {
       mars: mars.default,
       jupiter: jupiter.default,
       saturn: saturn.default,
+      uranus: uranus.default,
+      neptune: neptune.default,
     },
     Planet,
   );
@@ -180,8 +210,17 @@ export function saturnRingTilt(saturn: EquatorialVector): number {
   return (Math.asin(along) * 180) / Math.PI;
 }
 
-/** The bodies whose orbits are drawn: Earth's and the five planets'. */
-export const ORBITING = ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn'] as const;
+/** The bodies whose orbits are drawn: Earth's and the seven planets'. */
+export const ORBITING = [
+  'mercury',
+  'venus',
+  'earth',
+  'mars',
+  'jupiter',
+  'saturn',
+  'uranus',
+  'neptune',
+] as const;
 export type Orbiting = (typeof ORBITING)[number];
 
 /** Sidereal orbital periods, days. */
@@ -192,6 +231,8 @@ export const ORBIT_DAYS: Readonly<Record<Orbiting, number>> = {
   mars: 686.98,
   jupiter: 4332.59,
   saturn: 10_759.22,
+  uranus: 30_688.5,
+  neptune: 60_182,
 };
 
 /**
