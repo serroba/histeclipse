@@ -16,7 +16,8 @@ import { HEADER_ADDED } from './header';
 
 const Integer = v.pipe(v.number(), v.integer());
 
-const HeatSchema = v.pipe(
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const HeatSchema = v.pipe(
   v.strictObject({
     schemaVersion: v.literal(1),
     ...HEADER_ADDED,

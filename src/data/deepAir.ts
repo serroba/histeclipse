@@ -15,7 +15,8 @@ const ma = v.pipe(v.number(), v.minValue(0));
 const ppm = v.pipe(v.number(), v.minValue(0));
 const doi = v.pipe(v.string(), v.regex(/^10\.\d{4,9}\/\S+$/));
 
-const DeepAirSchema = v.strictObject({
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const DeepAirSchema = v.strictObject({
   schemaVersion: v.literal(1),
   ...HEADER_ADDED,
   co2: v.strictObject({

@@ -54,7 +54,8 @@ const OrbitSchema = v.strictObject({
 
 const MOON_NAMES = Object.values(MOONS).flat();
 
-const OrbitsSchema = v.strictObject({
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const OrbitsSchema = v.strictObject({
   schemaVersion: v.literal(1),
   source: v.pipe(v.string(), v.url()),
   epochJdTT: v.literal(2451545),

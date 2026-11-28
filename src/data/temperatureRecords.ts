@@ -15,7 +15,8 @@ const year = v.pipe(v.number(), v.integer());
 const text = v.pipe(v.string(), v.minLength(1));
 const value = v.nullable(v.number());
 
-const RecordsSchema = v.strictObject({
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const RecordsSchema = v.strictObject({
   schemaVersion: v.literal(1),
   ...HEADER_ADDED,
   units: v.literal('°C'),

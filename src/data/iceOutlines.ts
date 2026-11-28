@@ -20,7 +20,8 @@ const Rings = v.array(
   ),
 );
 
-const OutlinesSchema = v.strictObject({
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const OutlinesSchema = v.strictObject({
   // 2 (#221): each ring delta-encoded, its first point then each step from the one before.
   schemaVersion: v.literal(2),
   ...HEADER_ADDED,

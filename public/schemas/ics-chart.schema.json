@@ -1,0 +1,120 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "The International Chronostratigraphic Chart",
+  "description": "Every unit of the ICS chart with its rank, parent, ages in millions of years with their margins of error, and the chart’s own colour.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "format": "uri"
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rank": {
+            "enum": [
+              "Super-Eon",
+              "Eon",
+              "Era",
+              "Period",
+              "Sub-Period",
+              "Epoch",
+              "Age"
+            ],
+            "type": "string"
+          },
+          "parent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "base": {
+            "type": "number",
+            "minimum": 0
+          },
+          "baseMargin": {
+            "type": "number",
+            "minimum": 0
+          },
+          "baseUncertain": {
+            "type": "boolean"
+          },
+          "top": {
+            "type": "number",
+            "minimum": 0
+          },
+          "colour": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "rank",
+          "parent",
+          "base",
+          "baseMargin",
+          "baseUncertain",
+          "top",
+          "colour"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "credit",
+    "source",
+    "version",
+    "units"
+  ],
+  "additionalProperties": false
+}

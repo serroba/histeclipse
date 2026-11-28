@@ -1,0 +1,165 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "The ocean’s temperature at three depths each month since 1940",
+  "description": "The index of IAP’s monthly anomaly maps at the surface, 100 m and 700 m: the grid, each depth’s bound, the baseline and how the files are named.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "type": "string",
+      "minLength": 1
+    },
+    "changes": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "format": "uri"
+    },
+    "paper": {
+      "type": "string",
+      "format": "uri"
+    },
+    "units": {
+      "const": "°C"
+    },
+    "baseline": {
+      "type": "string",
+      "minLength": 1
+    },
+    "encoding": {
+      "type": "string",
+      "minLength": 1
+    },
+    "files": {
+      "type": "string",
+      "minLength": 1
+    },
+    "first": {
+      "type": "string",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+    },
+    "last": {
+      "type": "string",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+    },
+    "columns": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "rows": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "depths": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+$"
+          },
+          "metres": {
+            "type": "number",
+            "minimum": 0
+          },
+          "bound": {
+            "type": "number",
+            "minimum": 0.1
+          },
+          "step": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "metres",
+          "bound",
+          "step"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "section": {
+      "type": "object",
+      "properties": {
+        "latitude": {
+          "type": "number",
+          "minimum": 0
+        },
+        "west": {
+          "type": "number"
+        },
+        "east": {
+          "type": "number"
+        },
+        "levels": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 2
+        },
+        "bound": {
+          "type": "number",
+          "minimum": 0.1
+        },
+        "step": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "latitude",
+        "west",
+        "east",
+        "levels",
+        "bound",
+        "step"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "credit",
+    "licence",
+    "accessed",
+    "source",
+    "paper",
+    "units",
+    "baseline",
+    "encoding",
+    "files",
+    "first",
+    "last",
+    "columns",
+    "rows",
+    "depths",
+    "section"
+  ],
+  "additionalProperties": false
+}

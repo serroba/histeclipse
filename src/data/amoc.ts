@@ -32,7 +32,8 @@ const SeriesSchema = v.strictObject({
   std: v.optional(numbers),
 });
 
-const AmocSchema = v.strictObject({
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const AmocSchema = v.strictObject({
   schemaVersion: v.literal(1),
   ...HEADER_ADDED,
   credit: text,

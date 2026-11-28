@@ -1,0 +1,162 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "The ozone layer as a surface, day by day",
+  "description": "The index of the daily surfaces where ozone’s partial pressure is 12 mPa, from the CAMS reanalysis: the grid, how heights and ozone amounts are packed, and each season’s file.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "format": "uri"
+    },
+    "surfaceMPa": {
+      "type": "number"
+    },
+    "holeDU": {
+      "type": "number"
+    },
+    "levelsHPa": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "scaleHeightKm": {
+      "type": "number"
+    },
+    "grid": {
+      "type": "object",
+      "properties": {
+        "rows": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "columns": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "stepDeg": {
+          "type": "number",
+          "minimum": 0.1
+        },
+        "north": {
+          "type": "number"
+        },
+        "west": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "rows",
+        "columns",
+        "stepDeg",
+        "north",
+        "west"
+      ],
+      "additionalProperties": false
+    },
+    "encoding": {
+      "type": "object",
+      "properties": {
+        "heightOffsetKm": {
+          "type": "number"
+        },
+        "heightStepKm": {
+          "type": "number",
+          "minimum": 0.001
+        },
+        "offsetDU": {
+          "type": "number"
+        },
+        "stepDU": {
+          "type": "number",
+          "minimum": 0.1
+        }
+      },
+      "required": [
+        "heightOffsetKm",
+        "heightStepKm",
+        "offsetDU",
+        "stepDU"
+      ],
+      "additionalProperties": false
+    },
+    "seasons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer"
+          },
+          "file": {
+            "type": "string",
+            "pattern": "^shell-\\d{4}\\.png$"
+          },
+          "first": {
+            "type": "string",
+            "format": "date"
+          },
+          "days": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "belowMkm2": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "year",
+          "file",
+          "first",
+          "days",
+          "belowMkm2"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "credit",
+    "licence",
+    "source",
+    "surfaceMPa",
+    "holeDU",
+    "levelsHPa",
+    "scaleHeightKm",
+    "grid",
+    "encoding",
+    "seasons"
+  ],
+  "additionalProperties": false
+}

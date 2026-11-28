@@ -20,7 +20,8 @@ export type SunLayer = (typeof SUN_LAYERS)[number];
 const path = v.pipe(v.string(), v.regex(/^textures\/sun\/[a-z0-9-]+\.webp$/));
 const moment = v.pipe(v.string(), v.isoTimestamp());
 
-const SunImagesSchema = v.pipe(
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const SunImagesSchema = v.pipe(
   v.strictObject({
     schemaVersion: v.literal(3),
     ...HEADER_ADDED,

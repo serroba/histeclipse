@@ -1,0 +1,120 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Global sea level through time",
+  "description": "Four reconstructions side by side: each a series of metres above or below today by age in thousands of years, some with a range.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "type": "string",
+      "minLength": 1
+    },
+    "series": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "method": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "licence": {
+            "type": "string",
+            "minLength": 1
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          },
+          "ages": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            },
+            "minItems": 2
+          },
+          "level": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -500,
+              "maximum": 500
+            }
+          },
+          "low": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -500,
+              "maximum": 500
+            }
+          },
+          "high": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -500,
+              "maximum": 500
+            }
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "method",
+          "source",
+          "url",
+          "licence",
+          "ages",
+          "level"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "series"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,129 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Dated ancient genomes",
+  "description": "Ancient individuals of the Allen Ancient DNA Resource that pass its assessment, each by 2° cell and date, with the lab’s group label and the paper that published it. Rows are positional; the file’s lists give what each index points to.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "format": "uri"
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cellDegrees": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "peopleChunk": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "cells": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "number"
+          }
+        ],
+        "minItems": 2
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "papers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "doi": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "doi"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "genomes": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": [
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "type": "integer",
+            "minimum": 0
+          }
+        ],
+        "minItems": 4
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "credit",
+    "source",
+    "version",
+    "cellDegrees",
+    "peopleChunk",
+    "cells",
+    "groups",
+    "papers",
+    "genomes"
+  ],
+  "additionalProperties": false
+}
