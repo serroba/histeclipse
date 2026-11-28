@@ -1,0 +1,341 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "The world at each level of warming",
+  "description": "For temperature and precipitation, a map and a robustness image at each level of global warming, with what the bytes stand for; and the 20 years in which each scenario reaches each level.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "format": "uri"
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uri"
+      }
+    },
+    "baseline": {
+      "type": "string",
+      "minLength": 1
+    },
+    "statistic": {
+      "type": "string",
+      "minLength": 1
+    },
+    "coverage": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mean": {
+      "type": "string",
+      "minLength": 1
+    },
+    "columns": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "rows": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "robustness": {
+      "type": "object",
+      "properties": {
+        "robust": {
+          "type": "integer"
+        },
+        "notRobust": {
+          "type": "integer"
+        },
+        "conflicting": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "robust",
+        "notRobust",
+        "conflicting"
+      ],
+      "additionalProperties": false
+    },
+    "variables": {
+      "type": "object",
+      "properties": {
+        "temperature": {
+          "type": "object",
+          "properties": {
+            "units": {
+              "type": "string",
+              "minLength": 1
+            },
+            "low": {
+              "type": "number"
+            },
+            "high": {
+              "type": "number"
+            },
+            "levels": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "level": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "file": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9./-]+\\.png$"
+                  },
+                  "robustness": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9./-]+\\.png$"
+                  },
+                  "mean": {
+                    "type": "number"
+                  },
+                  "models": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "level",
+                  "file",
+                  "robustness",
+                  "mean",
+                  "models"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "units",
+            "low",
+            "high",
+            "levels"
+          ],
+          "additionalProperties": false
+        },
+        "precipitation": {
+          "type": "object",
+          "properties": {
+            "units": {
+              "type": "string",
+              "minLength": 1
+            },
+            "low": {
+              "type": "number"
+            },
+            "high": {
+              "type": "number"
+            },
+            "levels": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "level": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "file": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9./-]+\\.png$"
+                  },
+                  "robustness": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9./-]+\\.png$"
+                  },
+                  "mean": {
+                    "type": "number"
+                  },
+                  "models": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "level",
+                  "file",
+                  "robustness",
+                  "mean",
+                  "models"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "units",
+            "low",
+            "high",
+            "levels"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "temperature",
+        "precipitation"
+      ],
+      "additionalProperties": false
+    },
+    "crossing": {
+      "type": "object",
+      "properties": {
+        "note": {
+          "type": "string",
+          "minLength": 1
+        },
+        "levels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "level": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "scenarios": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "scenario": {
+                      "type": "string",
+                      "pattern": "^SSP\\d-\\d\\.\\d$"
+                    },
+                    "central": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "integer"
+                            }
+                          ],
+                          "minItems": 2
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "early": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "integer"
+                            }
+                          ],
+                          "minItems": 2
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "late": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": [
+                            {
+                              "type": "integer"
+                            },
+                            {
+                              "type": "integer"
+                            }
+                          ],
+                          "minItems": 2
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "scenario",
+                    "central",
+                    "early",
+                    "late"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "level",
+              "scenarios"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "note",
+        "levels"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "source",
+    "data",
+    "baseline",
+    "statistic",
+    "coverage",
+    "mean",
+    "columns",
+    "rows",
+    "robustness",
+    "variables",
+    "crossing"
+  ],
+  "additionalProperties": false
+}

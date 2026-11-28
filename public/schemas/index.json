@@ -59,6 +59,14 @@
       ]
     },
     {
+      "id": "cenogrid",
+      "title": "The Cenozoic’s isotopes (CENOGRID)",
+      "schema": "cenogrid.schema.json",
+      "files": [
+        "cenogrid/index.json"
+      ]
+    },
+    {
       "id": "delta-t",
       "title": "ΔT (TT − UT)",
       "schema": "delta-t.schema.json",
@@ -80,6 +88,14 @@
       "schema": "dispersal.schema.json",
       "files": [
         "dispersal/index.json"
+      ]
+    },
+    {
+      "id": "drought",
+      "title": "Drought: where the land has dried",
+      "schema": "drought.schema.json",
+      "files": [
+        "drought/index.json"
       ]
     },
     {
@@ -150,6 +166,14 @@
       ]
     },
     {
+      "id": "extremes",
+      "title": "Climate extremes: their trends",
+      "schema": "extremes.schema.json",
+      "files": [
+        "extremes/index.json"
+      ]
+    },
+    {
       "id": "famous-eclipses",
       "title": "Well-known eclipses",
       "schema": "famous-eclipses.schema.json",
@@ -195,6 +219,14 @@
       "schema": "hip-stars.schema.json",
       "files": [
         "hip-stars.json"
+      ]
+    },
+    {
+      "id": "holocene-stacks",
+      "title": "The Holocene’s temperature, stack by stack",
+      "schema": "holocene-stacks.schema.json",
+      "files": [
+        "holocene-stacks/index.json"
       ]
     },
     {
@@ -278,6 +310,14 @@
       ]
     },
     {
+      "id": "imbie",
+      "title": "The ice sheets’ mass (IMBIE)",
+      "schema": "imbie.schema.json",
+      "files": [
+        "imbie/index.json"
+      ]
+    },
+    {
       "id": "impacts",
       "title": "Impact craters and impact deposits",
       "schema": "impacts.schema.json",
@@ -347,6 +387,14 @@
       "schema": "ocean-heat-map.schema.json",
       "files": [
         "ocean-heat-map/index.json"
+      ]
+    },
+    {
+      "id": "ocean-oxygen",
+      "title": "The ocean’s oxygen",
+      "schema": "ocean-oxygen.schema.json",
+      "files": [
+        "ocean-oxygen/index.json"
       ]
     },
     {
@@ -437,6 +485,14 @@
       "schema": "periods.schema.json",
       "files": [
         "periods.json"
+      ]
+    },
+    {
+      "id": "phanda",
+      "title": "Temperature by geological stage (PhanDA)",
+      "schema": "phanda.schema.json",
+      "files": [
+        "phanda/index.json"
       ]
     },
     {
@@ -559,6 +615,22 @@
       "schema": "sealevel-2000y.schema.json",
       "files": [
         "sealevel-2000y/index.json"
+      ]
+    },
+    {
+      "id": "sealevel-modern",
+      "title": "The sea’s level since 1900",
+      "schema": "sealevel-modern.schema.json",
+      "files": [
+        "sealevel-modern/index.json"
+      ]
+    },
+    {
+      "id": "sealevel-projections",
+      "title": "Sea level’s projections",
+      "schema": "sealevel-projections.schema.json",
+      "files": [
+        "sealevel-projections/index.json"
       ]
     },
     {
@@ -714,6 +786,22 @@
       "schema": "warming.schema.json",
       "files": [
         "warming/index.json"
+      ]
+    },
+    {
+      "id": "warming-levels",
+      "title": "The world at each level of warming",
+      "schema": "warming-levels.schema.json",
+      "files": [
+        "warming-levels/index.json"
+      ]
+    },
+    {
+      "id": "warmpast",
+      "title": "Warm periods of the past",
+      "schema": "warmpast.schema.json",
+      "files": [
+        "warmpast/index.json"
       ]
     },
     {
