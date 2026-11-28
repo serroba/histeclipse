@@ -10,7 +10,7 @@
 
 import { eclipticLongitude } from './bodyFacts';
 import type { EquatorialVector } from './moon';
-import type { PlanetEphemeris, PlanetName } from './planets';
+import type { PlanetEphemeris, AnyPlanet } from './planets';
 
 export type CycleMark =
   /** Conjunction (superior, for Mercury and Venus): beyond the Sun, lost in its glare. */
@@ -44,12 +44,14 @@ export interface BodyCycle {
 type Heliocentric = Pick<PlanetEphemeris, 'heliocentric'>;
 
 /** Mean synodic periods, days: the guesses the searches start from. */
-export const SYNODIC_DAYS: Readonly<Record<PlanetName, number>> = {
+export const SYNODIC_DAYS: Readonly<Record<AnyPlanet, number>> = {
   mercury: 115.88,
   venus: 583.92,
   mars: 779.94,
   jupiter: 398.88,
   saturn: 378.09,
+  uranus: 369.66,
+  neptune: 367.49,
 };
 
 /** The anomalistic year, perihelion to perihelion, days. */
@@ -60,7 +62,7 @@ const PRECISION = 1 / 1440;
 const GOLDEN = (Math.sqrt(5) - 1) / 2;
 const DEGREES = 180 / Math.PI;
 
-const INNER: ReadonlySet<PlanetName> = new Set(['mercury', 'venus']);
+const INNER: ReadonlySet<AnyPlanet> = new Set(['mercury', 'venus']);
 
 /** An angle in degrees, wrapped to (−180, 180]. */
 function wrap(degrees: number): number {
@@ -99,7 +101,7 @@ function peak(f: (jd: number) => number, from: number, to: number): number {
 }
 
 /** A planet's cycle around `jdTT`: conjunction to conjunction, with what lies between. */
-export function planetCycle(ephemeris: Heliocentric, planet: PlanetName, jdTT: number): BodyCycle {
+export function planetCycle(ephemeris: Heliocentric, planet: AnyPlanet, jdTT: number): BodyCycle {
   const synodic = SYNODIC_DAYS[planet];
   const inner = INNER.has(planet);
   // How far ahead of Earth the planet is, seen from the Sun along the ecliptic: it gains on

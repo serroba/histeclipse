@@ -1,6 +1,6 @@
 /**
- * What the naked-eye planets look like in the space view: true sizes and shapes, the
- * directions of their poles, and approximate colours.
+ * What the planets look like in the space view: true sizes and shapes, the directions of their
+ * poles, and approximate colours.
  *
  * Sizes and poles are from the IAU Working Group on Cartographic Coordinates and Rotational
  * Elements (Archinal et al. 2018, the 2015 report), at J2000; the poles drift by well under a
@@ -8,10 +8,12 @@
  * NASA's Saturnian Rings Fact Sheet. Colours are rough true-colour impressions, with Jupiter's and
  * Saturn's main belts placed at their usual latitudes: they are not maps of the surfaces. Close
  * up, Mercury, Mars, Jupiter and Saturn wear their missions' global maps instead (`PLANET_PICTURES`),
- * turned as the planet was at the moment shown (`bodyAxes`).
+ * turned as the planet was at the moment shown (`planetTurn.ts`). Uranus and Neptune (#1329) have no
+ * such map: Voyager 2 alone passed each, once, and saw one side lit. Their colours are those
+ * Irwin et al. (2024) worked out for the eye: nearly alike, Neptune a little bluer.
  */
 
-import type { PlanetName } from '../astro/planets';
+import type { AnyPlanet } from '../astro/planets';
 import { elementAt } from '../util/arrays';
 import { EARTH_RADIUS_KM } from './spaceFrame';
 import type { KeyedBody, SwatchedBody } from '../data/planetKeys';
@@ -25,7 +27,7 @@ interface PlanetShape {
   readonly poleDec: number;
 }
 
-const PLANET_SHAPES: Readonly<Record<PlanetName, PlanetShape>> = {
+const PLANET_SHAPES: Readonly<Record<AnyPlanet, PlanetShape>> = {
   mercury: { equatorialKm: 2440.53, polarKm: 2438.26, poleRa: 281.0103, poleDec: 61.4155 },
   venus: { equatorialKm: 6051.8, polarKm: 6051.8, poleRa: 272.76, poleDec: 67.16 },
   // The report's Mars terms include a 700-century wobble (0.42° in RA, 1.59° in Dec): evaluated
@@ -33,95 +35,41 @@ const PLANET_SHAPES: Readonly<Record<PlanetName, PlanetShape>> = {
   mars: { equatorialKm: 3396.19, polarKm: 3376.2, poleRa: 317.681106, poleDec: 52.886346 },
   jupiter: { equatorialKm: 71_492, polarKm: 66_854, poleRa: 268.056595, poleDec: 64.495303 },
   saturn: { equatorialKm: 60_268, polarKm: 54_364, poleRa: 40.589, poleDec: 83.537 },
+  // Uranus lies on its side. The IAU's north pole is the one north of the Solar System's plane,
+  // 82° from the ecliptic's: about it Uranus turns backwards (its spin is tilted 98°).
+  uranus: { equatorialKm: 25_559, polarKm: 24_973, poleRa: 257.311, poleDec: -15.175 },
+  // The report's Neptune terms swing with Triton's orbit (0.70° in RA, 0.51° in Dec, in 688
+  // years): evaluated at J2000, where N = 357.85°.
+  neptune: { equatorialKm: 24_764, polarKm: 24_341, poleRa: 299.3338, poleDec: 42.9504 },
 };
 
-export const PLANET_NAMES: Readonly<Record<PlanetName, string>> = {
+export const PLANET_NAMES: Readonly<Record<AnyPlanet, string>> = {
   mercury: 'Mercury',
   venus: 'Venus',
   mars: 'Mars',
   jupiter: 'Jupiter',
   saturn: 'Saturn',
+  uranus: 'Uranus',
+  neptune: 'Neptune',
 };
 
 /** Equatorial radius in Earth radii, the unit of the scene. */
-export function planetRadius(planet: PlanetName): number {
+export function planetRadius(planet: AnyPlanet): number {
   return PLANET_SHAPES[planet].equatorialKm / EARTH_RADIUS_KM;
 }
 
 /** Polar over equatorial radius: how much the planet is squashed at the poles. */
-export function polarRatio(planet: PlanetName): number {
+export function polarRatio(planet: AnyPlanet): number {
   const { equatorialKm, polarKm } = PLANET_SHAPES[planet];
   return polarKm / equatorialKm;
 }
 
 /** The north pole as a unit vector in J2000 equatorial axes. */
-export function poleVector(planet: PlanetName): [number, number, number] {
+export function poleVector(planet: AnyPlanet): [number, number, number] {
   const { poleRa, poleDec } = PLANET_SHAPES[planet];
   const ra = (poleRa * Math.PI) / 180;
   const dec = (poleDec * Math.PI) / 180;
   return [Math.cos(dec) * Math.cos(ra), Math.cos(dec) * Math.sin(ra), Math.sin(dec)];
-}
-
-/**
- * How each planet turns: its prime meridian's angle W at J2000 and its rate, degrees and degrees
- * a day, from the same IAU report as the poles (Archinal et al. 2018). Jupiter's and Saturn's are
- * System III, the turning of their interiors: their clouds drift against it. Mercury's and
- * Mars's small periodic terms (well under a tenth of a degree) are left out.
- */
-const ROTATION: Readonly<Record<PlanetName, { readonly w0: number; readonly rate: number }>> = {
-  mercury: { w0: 329.5988, rate: 6.1385108 },
-  venus: { w0: 160.2, rate: -1.4813688 },
-  // With the same long-period term (0.58°) evaluated at J2000, as for the pole.
-  mars: { w0: 176.631819, rate: 350.891982443297 },
-  jupiter: { w0: 284.95, rate: 870.536 },
-  saturn: { w0: 38.9, rate: 810.7939024 },
-};
-
-/** Days light takes per km. */
-const LIGHT_DAYS_PER_KM = 1 / 299_792.458 / 86_400;
-
-/**
- * The prime meridian's angle W, degrees [0, 360), at Julian Day `jdTT`, seen from `distanceKm`
- * away: the planet as it was when the light left it, which for Jupiter is half an hour and
- * some 20° of turning earlier.
- */
-export function primeMeridian(planet: PlanetName, jdTT: number, distanceKm = 0): number {
-  const { w0, rate } = ROTATION[planet];
-  const days = jdTT - 2_451_545 - distanceKm * LIGHT_DAYS_PER_KM;
-  return (((w0 + rate * days) % 360) + 360) % 360;
-}
-
-type Unit = readonly [number, number, number];
-
-function cross([ax, ay, az]: Unit, [bx, by, bz]: Unit): [number, number, number] {
-  return [ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx];
-}
-
-function normal(v: Unit): [number, number, number] {
-  const length = Math.hypot(...v);
-  return [v[0] / length, v[1] / length, v[2] / length];
-}
-
-/**
- * The planet's body-fixed axes in J2000 equatorial coordinates: its north pole, the direction of
- * its prime meridian on its equator (W east of the equator's ascending node on the J2000
- * equator), and 90° east of it.
- */
-export function bodyAxes(
-  planet: PlanetName,
-  jdTT: number,
-  distanceKm = 0,
-): { readonly pole: Unit; readonly prime: Unit; readonly east: Unit } {
-  const pole = poleVector(planet);
-  const node = normal(cross([0, 0, 1], pole));
-  const toward = cross(pole, node);
-  const w = (primeMeridian(planet, jdTT, distanceKm) * Math.PI) / 180;
-  const prime: Unit = [
-    Math.cos(w) * node[0] + Math.sin(w) * toward[0],
-    Math.cos(w) * node[1] + Math.sin(w) * toward[1],
-    Math.cos(w) * node[2] + Math.sin(w) * toward[2],
-  ];
-  return { pole, prime, east: cross(pole, prime) };
 }
 
 /** A band of colour between two latitudes (degrees, south to north). */
@@ -136,7 +84,7 @@ interface PlanetColours {
   readonly bands: readonly Band[];
 }
 
-const PLANET_COLOURS: Readonly<Record<PlanetName, PlanetColours>> = {
+const PLANET_COLOURS: Readonly<Record<AnyPlanet, PlanetColours>> = {
   mercury: { base: '#8c8680', bands: [] },
   venus: { base: '#e6d8b8', bands: [] },
   mars: {
@@ -166,10 +114,14 @@ const PLANET_COLOURS: Readonly<Record<PlanetName, PlanetColours>> = {
       { south: 60, north: 90, colour: '#a9a185' },
     ],
   },
+  // Pale greenish blue, and nearly the same blue a shade deeper (Irwin et al. 2024, fig. 1):
+  // not the deep azure of Voyager 2's stretched pictures of Neptune.
+  uranus: { base: '#c1e3e0', bands: [] },
+  neptune: { base: '#a9cde4', bands: [] },
 };
 
 /** The colour at a latitude: the last band covering it, or the base. */
-export function colourAt(planet: PlanetName, latitude: number): string {
+export function colourAt(planet: AnyPlanet, latitude: number): string {
   const { base, bands } = PLANET_COLOURS[planet];
   return (
     bands.findLast(({ south, north }) => latitude >= south && latitude <= north)?.colour ?? base
@@ -204,7 +156,7 @@ export interface PlanetPicture {
   readonly caption: string;
 }
 
-export const PLANET_PICTURES: Readonly<Record<PlanetName, PlanetPicture>> = {
+export const PLANET_PICTURES: Readonly<Record<AnyPlanet, PlanetPicture>> = {
   mercury: {
     map: 'textures/planets/mercury-2048.jpg',
     sharp: 'textures/planets/mercury-4096.jpg',
@@ -235,6 +187,18 @@ export const PLANET_PICTURES: Readonly<Record<PlanetName, PlanetPicture>> = {
     caption:
       'Pictured: Cassini’s map of the cloud tops on 11 August 2011, the great northern storm of 2010–11 trailing round the planet; the poles and the strip in the rings’ shadow, not imaged, are filled with the colour of the nearest latitude. NASA/JPL/Space Science Institute; Li, West, Jiang & Knowles (NASA PDS, 2023). The rings: how much light gets through each, as Voyager 2 measured it watching a star pass behind them (1981), in the colours Cassini saw them (2004). NASA/JPL/Space Science Institute.',
   },
+  uranus: {
+    map: null,
+    sharp: null,
+    caption:
+      'Pictured: a plain colour, the pale greenish blue of its haze as the eye would see it, worked out from Hubble’s and the Very Large Telescope’s spectra. No map of the whole planet exists: only Voyager 2 has been (1986), and saw the side then in sunlight. Irwin et al. (2024), MNRAS 527, 11521, CC BY 4.0.',
+  },
+  neptune: {
+    map: null,
+    sharp: null,
+    caption:
+      'Pictured: a plain colour, as the eye would see it: nearly Uranus’s, a little bluer. The deep blue of Voyager 2’s pictures (1989) was stretched to show its clouds. No map of the whole planet exists. Irwin et al. (2024), MNRAS 527, 11521, CC BY 4.0.',
+  },
 };
 
 /** What the Moon wears: LRO's mosaic, from NASA's CGI Moon Kit. */
@@ -261,7 +225,7 @@ export interface PlanetView {
  * Moon's usual map, null here); then any others the missions give. Venus's ground is seen only
  * by radar, beneath clouds that hide it.
  */
-export const PLANET_VIEWS: Readonly<Record<PlanetName | 'moon', readonly PlanetView[]>> = {
+export const PLANET_VIEWS: Readonly<Record<AnyPlanet | 'moon', readonly PlanetView[]>> = {
   mercury: [
     { key: 'colour', label: 'As it looks', detail: 'visible light', ...PLANET_PICTURES.mercury },
     {
@@ -321,6 +285,12 @@ export const PLANET_VIEWS: Readonly<Record<PlanetName | 'moon', readonly PlanetV
   saturn: [
     { key: 'colour', label: 'As it looks', detail: 'visible light', ...PLANET_PICTURES.saturn },
   ],
+  uranus: [
+    { key: 'colour', label: 'As it looks', detail: 'visible light', ...PLANET_PICTURES.uranus },
+  ],
+  neptune: [
+    { key: 'colour', label: 'As it looks', detail: 'visible light', ...PLANET_PICTURES.neptune },
+  ],
   moon: [
     {
       key: 'colour',
@@ -354,7 +324,7 @@ export const PLANET_VIEWS: Readonly<Record<PlanetName | 'moon', readonly PlanetV
 };
 
 /** The view a key names for a body, or its first (as it looks) when the key is not one of its. */
-export function planetView(planet: PlanetName | 'moon', key: string): PlanetView {
+export function planetView(planet: AnyPlanet | 'moon', key: string): PlanetView {
   return pickedView(PLANET_VIEWS[planet], key);
 }
 

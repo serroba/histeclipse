@@ -9,14 +9,15 @@ import { keptPlanets } from '../../astro/keptMoments';
 import type { EquatorialVector } from '../../astro/moon';
 import type { Vector3 } from '../../astro/matrix';
 import {
+  ALL_PLANETS,
   loadPlanetEphemeris,
   orbitsDue,
   ORBITING,
   orbitPath,
   PLANETS,
+  type AnyPlanet,
   type Orbiting,
   type PlanetEphemeris,
-  type PlanetName,
 } from '../../astro/planets';
 import type { Globe } from '../../globe/globe';
 import type { SkyPlanet } from '../../sky/skyScene';
@@ -43,8 +44,8 @@ export interface Planets {
   /** Each planet's place from Earth's centre, J2000 km, once the theory has loaded. */
   readonly positions: (
     jdTT: JulianDay,
-  ) => Readonly<Record<PlanetName, readonly [number, number, number]>> | null;
-  /** The planets as an observer sees them. */
+  ) => Readonly<Record<AnyPlanet, readonly [number, number, number]>> | null;
+  /** The naked-eye planets as an observer sees them. */
   readonly seen: (jdTT: JulianDay, sun: Vector3, observer: Vector3) => SkyPlanet[];
 }
 
@@ -128,18 +129,18 @@ export function createPlanets(context: {
   // Each planet frame after frame on a grid of exact places (#783): hourly while time stands or
   // creeps, close to the series; a day or two apart while it plays days a second, where the
   // worst a planet strays is some 200 km for Mercury on its one-day grid, 40 for the rest.
-  let framesOf: { theory: PlanetEphemeris; at: Record<PlanetName, (jd: number) => Triple> } | null =
+  let framesOf: { theory: PlanetEphemeris; at: Record<AnyPlanet, (jd: number) => Triple> } | null =
     null;
   function planetPositions(
     jdTT: JulianDay,
-  ): Readonly<Record<PlanetName, readonly [number, number, number]>> | null {
+  ): Readonly<Record<AnyPlanet, readonly [number, number, number]>> | null {
     if (planets === null) return null;
     const theory = planets;
     if (framesOf?.theory !== theory) {
       framesOf = {
         theory,
         at: Object.fromEntries(
-          PLANETS.map((planet) => [
+          ALL_PLANETS.map((planet) => [
             planet,
             gridBetween(
               (jd) => theory.position(planet, jd as JulianDay),
@@ -147,12 +148,12 @@ export function createPlanets(context: {
               planet === 'mercury' ? 1 : 2,
             ),
           ]),
-        ) as Record<PlanetName, (jd: number) => Triple>,
+        ) as Record<AnyPlanet, (jd: number) => Triple>,
       };
     }
     const at = framesOf.at;
-    return Object.fromEntries(PLANETS.map((planet) => [planet, at[planet](jdTT)])) as Record<
-      PlanetName,
+    return Object.fromEntries(ALL_PLANETS.map((planet) => [planet, at[planet](jdTT)])) as Record<
+      AnyPlanet,
       Triple
     >;
   }

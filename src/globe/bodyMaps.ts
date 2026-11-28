@@ -8,7 +8,7 @@
 import { SRGBColorSpace, type IUniform, type Texture } from 'three';
 
 import type { MoonName } from '../astro/moonOrbits';
-import type { PlanetName } from '../astro/planets';
+import type { AnyPlanet } from '../astro/planets';
 import { loadPicture } from './pictureTexture';
 
 /** A body's view: a mission's map, and a sharper one for close up, if any. */
@@ -24,7 +24,7 @@ export interface BodyMapsWorld {
   readonly earth: Record<string, IUniform>;
   readonly moon: Record<string, IUniform>;
   readonly planets: {
-    setMap(planet: PlanetName, map: Texture | null): void;
+    setMap(planet: AnyPlanet, map: Texture | null): void;
     setRings(strip: Texture): void;
   };
   readonly moons: { setMap(moon: MoonName, map: Texture | null): void };
@@ -47,9 +47,9 @@ export class BodyMaps {
   readonly #world: BodyMapsWorld;
   // Each planet's view (#239), its maps by address once fetched, and those close up enough for
   // their sharper map.
-  readonly #planetViews = new Map<PlanetName, MapView | null>();
+  readonly #planetViews = new Map<AnyPlanet, MapView | null>();
   readonly #textures = new Map<string, Promise<Texture>>();
-  readonly #sharpWanted = new Set<PlanetName>();
+  readonly #sharpWanted = new Set<AnyPlanet>();
   // The Moon's usual map (the plain grey, then its first map, then the sharp one), and the
   // view it is shown as instead, if any (#239).
   #moonStandard: Texture;
@@ -107,13 +107,13 @@ export class BodyMaps {
   }
 
   /** Show a planet as one of its views, or null for its painted colours. */
-  showPlanetView(planet: PlanetName, view: MapView | null): void {
+  showPlanetView(planet: AnyPlanet, view: MapView | null): void {
     this.#planetViews.set(planet, view);
     this.#applyPlanetView(planet);
   }
 
   /** Close up: the planet's sharper map for its view, from now on (#258). */
-  sharpenPlanet(planet: PlanetName): void {
+  sharpenPlanet(planet: AnyPlanet): void {
     if (this.#sharpWanted.has(planet)) return;
     this.#sharpWanted.add(planet);
     this.#applyPlanetView(planet);
@@ -234,7 +234,7 @@ export class BodyMaps {
   }
 
   /** Dress a planet as its view asks: the sharp map close up, else the first, else its colours. */
-  #applyPlanetView(planet: PlanetName): void {
+  #applyPlanetView(planet: AnyPlanet): void {
     const view = this.#planetViews.get(planet) ?? null;
     if (view === null) {
       this.#world.planets.setMap(planet, null);

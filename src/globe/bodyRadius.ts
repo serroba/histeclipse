@@ -20,6 +20,8 @@ export const BODY_RADIUS: Readonly<Record<Body, number>> = {
   mars: planetRadius('mars'),
   jupiter: planetRadius('jupiter'),
   saturn: planetRadius('saturn'),
+  uranus: planetRadius('uranus'),
+  neptune: planetRadius('neptune'),
   ...(Object.fromEntries(MOON_NAMES_LIST.map((moon) => [moon, moonRadius(moon)])) as Record<
     MoonName,
     number

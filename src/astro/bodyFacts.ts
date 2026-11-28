@@ -7,7 +7,7 @@
  */
 
 import type { EquatorialVector } from './moon';
-import { planetMagnitude, saturnRingTilt, type PlanetName } from './planets';
+import { planetMagnitude, saturnRingTilt, type AnyPlanet } from './planets';
 
 const AU_KM = 149_597_870.7;
 const DEGREES = 180 / Math.PI;
@@ -93,7 +93,7 @@ export interface PlanetFacts {
  * position and the Sun's (km), as Earth sees them.
  */
 export function planetFacts(
-  planet: PlanetName,
+  planet: AnyPlanet,
   geocentric: EquatorialVector,
   sun: EquatorialVector,
 ): PlanetFacts {

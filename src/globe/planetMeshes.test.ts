@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 
-import { bodyAxes } from './planetLook';
+import { bodyAxes } from './planetTurn';
 import { facing } from './planetMeshes';
 import { toScene } from './spaceFrame';
 

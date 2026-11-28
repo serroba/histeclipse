@@ -262,6 +262,26 @@ test('a link can centre on Saturn, rings and all', async ({ page }) => {
   await expect(page).toHaveURL(/focus=saturn/);
 });
 
+test('a link can centre on Uranus or Neptune, each said to be a plain colour (#1329)', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const globe = page.getByTestId('globe');
+  for (const [planet, name] of [
+    ['uranus', 'Uranus'],
+    ['neptune', 'Neptune'],
+  ] as const) {
+    await page.goto(`./?t=2024-04-08T18:17&focus=${planet}&cam=10,200,4`);
+    await globeRendered(page);
+    await expect(globe).toHaveAttribute('data-planets', 'on');
+    await expect(globe).toHaveAttribute('data-focus', planet);
+    await expect(page).toHaveURL(new RegExp(`focus=${planet}`));
+    await expect(page.getByRole('button', { name: `Earth from ${name}` })).toBeVisible();
+    await expect(page.getByText('No map of the whole planet exists')).toBeVisible();
+  }
+  expect(problems).toEqual([]);
+});
+
 test('Back from Earth to the Moon lands where the link put the camera (#581)', async ({ page }) => {
   const problems = collectProblems(page);
   const globe = page.getByTestId('globe');

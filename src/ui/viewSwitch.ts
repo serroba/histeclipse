@@ -33,6 +33,8 @@ const FROM: Readonly<Record<Exclude<Body, 'earth' | 'moon'>, string>> = {
   mars: 'Mars',
   jupiter: 'Jupiter',
   saturn: 'Saturn',
+  uranus: 'Uranus',
+  neptune: 'Neptune',
   ...MOON_NAMES,
 };
 
