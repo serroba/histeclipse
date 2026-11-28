@@ -14,7 +14,8 @@ import { HEADER_ADDED } from './header';
 
 const integer = v.pipe(v.number(), v.integer());
 
-const VolcanoesSchema = v.strictObject({
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const VolcanoesSchema = v.strictObject({
   schemaVersion: v.literal(1),
   ...HEADER_ADDED,
   credit: v.pipe(v.string(), v.minLength(1)),
@@ -48,7 +49,8 @@ const VolcanoesSchema = v.strictObject({
   ),
 });
 
-const DetailsSchema = v.strictObject({
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const DetailsSchema = v.strictObject({
   schemaVersion: v.literal(1),
   ...HEADER_ADDED,
   credit: v.pipe(v.string(), v.minLength(1)),

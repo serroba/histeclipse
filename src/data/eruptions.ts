@@ -15,7 +15,8 @@ import { HEADER, UNITS } from './header';
 const REGIONS = ['iceland', 'located', 'north', 'south', 'tropics'] as const;
 type EruptionRegion = (typeof REGIONS)[number];
 
-const EruptionsSchema = v.pipe(
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const EruptionsSchema = v.pipe(
   v.strictObject({
     schemaVersion: v.literal(1),
     ...HEADER,

@@ -1,0 +1,328 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Interbreeding among human groups",
+  "description": "Each episode of mixing that DNA shows among Neanderthals, Denisovans and our species: when, how much, the competing estimates side by side and the evidence for and against, each with its paper; and what living people carry from it. Ages are thousands of years ago.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "type": "string",
+      "minLength": 1
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 800
+    },
+    "episodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "from": {
+            "enum": [
+              "neanderthal",
+              "denisovan",
+              "sapiens"
+            ],
+            "type": "string"
+          },
+          "into": {
+            "enum": [
+              "neanderthal",
+              "denisovan",
+              "sapiens"
+            ],
+            "type": "string"
+          },
+          "fromKa": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "toKa": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "where": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "estimates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 260
+                },
+                "source": {
+                  "type": "object",
+                  "properties": {
+                    "citation": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    },
+                    "doi": {
+                      "type": "string",
+                      "pattern": "^10\\.\\d{4,9}\\/\\S+$"
+                    }
+                  },
+                  "required": [
+                    "citation",
+                    "doi"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "text",
+                "source"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "stance": {
+                  "enum": [
+                    "supports",
+                    "challenges"
+                  ],
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "dating",
+                    "fossil",
+                    "genetic",
+                    "archaeological",
+                    "environmental"
+                  ],
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 260
+                },
+                "source": {
+                  "type": "object",
+                  "properties": {
+                    "citation": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    },
+                    "doi": {
+                      "type": "string",
+                      "pattern": "^10\\.\\d{4,9}\\/\\S+$"
+                    }
+                  },
+                  "required": [
+                    "citation",
+                    "doi"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "stance",
+                "kind",
+                "text",
+                "source"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "individuals": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          },
+          "finds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "from",
+          "into",
+          "fromKa",
+          "toKa",
+          "where",
+          "summary",
+          "estimates",
+          "evidence",
+          "individuals",
+          "finds"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "traits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "stance": {
+                  "enum": [
+                    "supports",
+                    "challenges"
+                  ],
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "dating",
+                    "fossil",
+                    "genetic",
+                    "archaeological",
+                    "environmental"
+                  ],
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 260
+                },
+                "source": {
+                  "type": "object",
+                  "properties": {
+                    "citation": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    },
+                    "doi": {
+                      "type": "string",
+                      "pattern": "^10\\.\\d{4,9}\\/\\S+$"
+                    }
+                  },
+                  "required": [
+                    "citation",
+                    "doi"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "stance",
+                "kind",
+                "text",
+                "source"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "summary",
+          "evidence"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "about",
+    "episodes",
+    "traits"
+  ],
+  "additionalProperties": false
+}

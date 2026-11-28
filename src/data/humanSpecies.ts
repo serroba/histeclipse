@@ -23,7 +23,8 @@ const Fact = v.strictObject({
 });
 type Fact = v.InferOutput<typeof Fact>;
 
-const SpeciesSchema = v.pipe(
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const SpeciesSchema = v.pipe(
   v.strictObject({
     schemaVersion: v.literal(1),
     ...HEADER_ADDED,

@@ -1,0 +1,117 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Well-known eclipses",
+  "description": "A hand-kept list of eclipses, each tied to a historical source. Dates are of greatest eclipse in Universal Time, in astronomical years (−762 is 763 BCE).",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "note": {
+      "type": "string"
+    },
+    "eclipses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "kind": {
+            "enum": [
+              "solar",
+              "lunar"
+            ],
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^(-?\\d{1,5})-(\\d{2})-(\\d{2})$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "debated": {
+            "type": "boolean"
+          },
+          "confidence": {
+            "enum": [
+              "secure",
+              "probable",
+              "debated"
+            ],
+            "type": "string"
+          },
+          "debateNote": {
+            "type": "string",
+            "minLength": 1
+          },
+          "place": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "latitude": {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              },
+              "longitude": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              }
+            },
+            "required": [
+              "name",
+              "latitude",
+              "longitude"
+            ],
+            "additionalProperties": false
+          },
+          "seen": {
+            "enum": [
+              "total",
+              "annular",
+              "partial",
+              "visible",
+              "hidden",
+              "uncertain"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "date",
+          "title",
+          "summary",
+          "source",
+          "debated",
+          "confidence"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "note",
+    "eclipses"
+  ],
+  "additionalProperties": false
+}
