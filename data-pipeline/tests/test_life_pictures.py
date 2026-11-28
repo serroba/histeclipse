@@ -180,6 +180,23 @@ def test_lists_every_kind_with_a_site_when_asked(tmp_path: Path) -> None:
     }
 
 
+def test_in_a_group_of_thousands_of_kinds_only_the_most_found_are_asked_a_silhouette(
+    tmp_path: Path,
+) -> None:
+    folder = stories(tmp_path)
+    trilobites = {
+        "id": "trilobites",
+        "names": ["Trilobita", "Phacops", "Seldom"],
+        "parent": [-1, 0, 0],
+        "sites": [[], site(10), site(9)],
+    }
+    _ = (folder / "trilobites.json").write_text(json.dumps(trilobites))
+    names = dict(wanted(folder, set(), every_kind=True))
+    assert names["Phacops"] is True
+    assert "Seldom" not in names
+    assert "Scarce" in names
+
+
 def test_a_silhouette_of_the_name_or_of_a_species_in_it_is_kept() -> None:
     asked, fetch = answering(node())
     assert silhouette("Panthera", fetch, 564) == PANTHERA

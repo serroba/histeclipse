@@ -544,7 +544,7 @@ def life_stories(args: Arguments) -> int:  # pragma: no cover - needs the cached
 def life_pictures(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Write the stories' silhouettes (PhyloPic) and their Wikipedia pages and pictures."""
     stories = Path("../public/data/life-stories")
-    names_ts = Path("../src/features/life/names.ts")
+    names_ts = Path("../src/features/life/everyday.ts")
     cache = Path(".cache/life-pictures")
     for which in ("phylopic", "wikipedia"):
         _ = fetch_life_pictures(stories, names_ts, cache, which)

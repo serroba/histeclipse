@@ -81,3 +81,33 @@ test('finding the lion tells the cats’ story on the globe, and a dot opens its
   });
   expect(problems).toEqual([]);
 });
+
+test('finding the megalodon tells a story of the sea: its coasts, and no doors of land @acceptance', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const panel = page.getByTestId('life-panel');
+  await page.route(/^https:\/\/(images\.phylopic\.org|(upload|thumb)\.wikimedia\.org)\//, (route) =>
+    route.fulfill({ contentType: 'image/png', body: PIXEL }),
+  );
+  await test.step('Given the site, and the animals’ finder open', async () => {
+    await page.goto('./');
+    await globeRendered(page);
+    await page.getByRole('button', { name: 'Find an animal and follow its story' }).click();
+  });
+  await test.step('When they type "megalodon" and pick it', async () => {
+    await page.getByRole('searchbox', { name: 'Find an animal' }).fill('megalodon');
+    const found = page.locator('.life-found .famous-item').first();
+    await expect(found).toContainText('Otodus, a kind (genus)');
+    await found.click();
+  });
+  await test.step('Then its family’s story is told, with rows for the coasts and none for doors', async () => {
+    await expect(page).toHaveURL(/life=sharks:154379:34621/);
+    await expect(panel.getByRole('heading', { name: 'Megalodon' })).toBeVisible();
+    // On a phone the panel starts folded to its heading: its chart is there, not yet shown.
+    await expect(panel.locator('.life-row-name').first()).toBeAttached();
+    await expect(panel.locator('.life-row.is-door')).toHaveCount(0);
+    await expect(panel.locator('.life-note').last()).toContainText('These lived in water');
+  });
+  expect(problems).toEqual([]);
+});

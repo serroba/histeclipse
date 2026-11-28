@@ -79,7 +79,7 @@ describe('whose story it is', () => {
   it('names a lineage by its everyday name, and counts its kinds found and living', () => {
     expect(headingOf(cats)).toEqual({
       title: 'Cats',
-      subtitle: 'Felidae · 42 kinds found as fossils, 10 living',
+      subtitle: 'Felidae · 46 kinds found as fossils, 12 living',
     });
   });
 
@@ -87,14 +87,14 @@ describe('whose story it is', () => {
     expect(headingOf(lion)).toEqual({
       title: 'Lion',
       subtitle:
-        'Panthera, the genus of the lion, tiger, leopard and jaguar: one of 42 kinds of cat (Felidae) found as fossils, 10 of them living',
+        'Panthera, the genus of the lion, tiger, leopard and jaguar: one of 46 kinds of cat (Felidae) found as fossils, 12 of them living',
     });
   });
 
   it('names a picked kind with no everyday name by its own', () => {
     expect(headingOf(told(mammals, 'Felidae', 'Metailurus'))).toEqual({
       title: 'Metailurus',
-      subtitle: 'Metailurus: one of 42 kinds of cat (Felidae) found as fossils, 10 of them living',
+      subtitle: 'Metailurus: one of 46 kinds of cat (Felidae) found as fossils, 12 of them living',
     });
   });
 
@@ -181,14 +181,16 @@ describe('the lineages within a story’s', () => {
     expect(chips).toHaveLength(10);
     const [first, second] = chips;
     expect(first?.className).toBe('life-branch');
-    expect(first?.title).toBe('Machairodontinae (subfamily): 18 kinds found');
+    expect(first?.title).toBe('Felinae (subfamily): 18 kinds found');
     expect(first?.querySelector('.life-count')?.textContent).toBe('18');
-    expect(second?.title).toBe('Felinae (subfamily): 15 kinds found');
+    expect(second?.title).toBe('Machairodontinae (subfamily): 18 kinds found');
     // Before the pictures have loaded: names alone.
     expect(first?.querySelector('img')).toBeNull();
     expect(shown).toEqual([]);
     second?.click();
-    expect(open).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ name: 'Felinae' }));
+    expect(open).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ name: 'Machairodontinae' }),
+    );
   });
 
   it('shows the silhouette of each that has one, and keeps them for the credits', () => {
@@ -261,7 +263,7 @@ describe('what the moment shown holds', () => {
     const ended = page.querySelector('.life-change.is-ended');
     expect(ended?.querySelector('strong')?.textContent).toBe('Last found: ');
     expect(ended?.querySelectorAll('.life-kind')).toHaveLength(6);
-    expect(ended?.textContent).toMatch(/ and 8 more$/);
+    expect(ended?.textContent).toMatch(/ and 6 more$/);
     // The kinds named with a silhouette are kept for the credits.
     expect(shown).toHaveLength(page.querySelectorAll('img.life-silhouette').length);
     expect(shown.length).toBeGreaterThan(0);
@@ -270,8 +272,9 @@ describe('what the moment shown holds', () => {
   it('calls the last step the last 2.5 million years, and names a few kinds without “more”', () => {
     const page = inPage(nowBox(cats, 0, 0, { pictures: null, doors: [], shown: [] }));
     expect(page.querySelector('.life-when')?.textContent).toBe('The last 2.5 million years');
-    const began = page.querySelector('.life-change.is-began');
-    expect(began?.querySelectorAll('.life-kind')).toHaveLength(3);
+    const early = inPage(nowBox(cats, 20, 20, { pictures: null, doors: [], shown: [] }));
+    const began = early.querySelector('.life-change.is-began');
+    expect(began?.querySelectorAll('.life-kind')).toHaveLength(4);
     expect(began?.textContent).not.toContain('more');
   });
 
@@ -318,6 +321,16 @@ describe('what the moment shown holds', () => {
 });
 
 describe('the note under a story', () => {
+  it('says of animals that lived in water what a row and a temperature are, not the doors', () => {
+    const trilobites = parseLife(JSON.parse(text('trilobites')));
+    const story = storyOf(trilobites, trilobites.nodes[0]?.pbdb ?? -1, null);
+    if (story === null) throw new Error('no story for the trilobites');
+    const note = inPage(noteOf(story)).textContent;
+    expect(note).toContain('These lived in water: a row of the chart is the part of today’s world');
+    expect(note).not.toContain('Doors are read');
+    expect(inPage(noteOf(cats)).textContent).toContain('Doors are read from the elevation maps');
+  });
+
   it('says what the story is made of and cannot say, and credits the finds’ source', () => {
     const note = inPage(noteOf(cats));
     expect(note.textContent).toMatch(/^Each dot is a place fossils were found, where it lay then/);

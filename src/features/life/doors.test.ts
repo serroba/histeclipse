@@ -74,6 +74,18 @@ describe('the way between two lands', () => {
 });
 
 describe('the doors in an animal’s story', () => {
+  it('are left out of the story of animals that lived in water: land was no way across', async () => {
+    const sharks = parseLife(
+      JSON.parse(readFileSync('public/data/life-stories/sharks.json', 'utf8')),
+    );
+    const node = sharks.nodes.find((each) => each.name === 'Lamniformes');
+    const told = storyOf(sharks, node?.pbdb ?? -1, null);
+    if (told === null) throw new Error('no story for the mackerel sharks');
+    expect(told.chapters.some((each) => each.title.startsWith('First found in'))).toBe(true);
+    expect(withDoors(told, await served)).toBe(told);
+    expect(doorRows(told, await served)).toEqual([]);
+  });
+
   it('say of each new continent whether land joined it to one already reached', async () => {
     const told = withDoors(story('Felidae'), await served);
     const south = told.chapters.find((chapter) => chapter.title === 'First found in South America');

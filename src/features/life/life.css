@@ -793,3 +793,24 @@
     display: none;
   }
 }
+
+/* The groups the fossils layer has no colour for, in the finder's list. */
+.fossil-key.is-birds {
+  --fossil: rgb(137 104 205 / 0.85);
+}
+
+.fossil-key.is-reptiles {
+  --fossil: rgb(120 150 60 / 0.85);
+}
+
+.fossil-key.is-amphibians {
+  --fossil: rgb(204 121 167 / 0.85);
+}
+
+.fossil-key.is-sharks {
+  --fossil: rgb(112 124 143 / 0.9);
+}
+
+.fossil-key.is-fishes {
+  --fossil: rgb(60 190 200 / 0.85);
+}

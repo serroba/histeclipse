@@ -12,8 +12,31 @@ import { elementAt, valueAt } from '../util/arrays';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { HEADER } from './header';
 
-export const LIFE_GROUPS = ['mammals', 'dinosaurs'] as const;
+export const LIFE_GROUPS = [
+  'mammals',
+  'dinosaurs',
+  'birds',
+  'reptiles',
+  'amphibians',
+  'sharks',
+  'fishes',
+  'trilobites',
+  'ammonoids',
+] as const;
 export type LifeGroup = (typeof LIFE_GROUPS)[number];
+/**
+ * The groups that lived in water: the part of today's world a find is in is then where its
+ * rocks are now, a coast or an old sea floor, and land joining two of them was no way across.
+ */
+const OF_THE_WATER: ReadonlySet<LifeGroup> = new Set([
+  'sharks',
+  'fishes',
+  'trilobites',
+  'ammonoids',
+]);
+export function livedInWater(group: LifeGroup): boolean {
+  return OF_THE_WATER.has(group);
+}
 
 const Count = v.pipe(v.number(), v.integer(), v.minValue(0));
 const Age = v.pipe(v.number(), v.minValue(0), v.maxValue(4600));

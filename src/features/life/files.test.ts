@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it, vi } from 'vitest';
 
+import { LIFE_GROUPS } from '../../data/lifeStories';
 import { createLifeFiles } from './files';
 
 const disk = (name: string): string => readFileSync(`public/data/life-stories/${name}`, 'utf8');
@@ -56,7 +57,14 @@ describe('the files an animal’s story is told from', () => {
 
   it('loads every group for finding an animal in any', async () => {
     const { files } = site();
-    expect((await files.all()).map((data) => data.id)).toEqual(['mammals', 'dinosaurs']);
+    expect((await files.all()).map((data) => data.id)).toEqual([...LIFE_GROUPS]);
+  });
+
+  it('finds among the groups that load when one fails', async () => {
+    const { files, notify } = site(['sharks.json']);
+    const loaded = (await files.all()).map((data) => data.id);
+    expect(loaded).toEqual(LIFE_GROUPS.filter((group) => group !== 'sharks'));
+    expect(notify).toHaveBeenCalledTimes(1);
   });
 
   it('says a group failed, tells the reader, and does not ask again', async () => {

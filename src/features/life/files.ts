@@ -15,7 +15,7 @@ export interface LifeFiles {
   readonly group: (id: LifeGroup) => LifeData | 'loading' | 'failed';
   /** A group's file, as a promise. */
   readonly load: (id: LifeGroup) => Promise<LifeData>;
-  /** Every group's file, for finding an animal in any. */
+  /** Every group's file that loads, for finding an animal in any; a failed one is told of. */
   readonly all: () => Promise<readonly LifeData[]>;
   readonly pictures: () => LifePictures | null;
   readonly doors: () => LifeDoors | null;
@@ -93,7 +93,10 @@ export function createLifeFiles(context: {
       return 'loading';
     },
     load,
-    all: () => Promise.all(LIFE_GROUPS.map(load)),
+    all: async () => {
+      const settled = await Promise.allSettled(LIFE_GROUPS.map(load));
+      return settled.flatMap((each) => (each.status === 'fulfilled' ? [each.value] : []));
+    },
     pictures: () => pictures,
     doors: () => doors,
   };

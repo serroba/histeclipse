@@ -150,9 +150,9 @@ describe('the moment the story is shown at', () => {
         .filter((item) => item.classList.contains(name))
         .map((item) => item.getAttribute('data-ma'));
     expect(marked('is-past')).toEqual(['30', '25', '20', '20', '15']);
-    expect(marked('is-now')).toEqual(['5', '5', '5']);
+    expect(marked('is-now')).toEqual(['5', '5']);
     panel.render(cats, 0, false);
-    expect(marked('is-now')).toEqual(['0']);
+    expect(marked('is-now')).toEqual(['0', '0']);
     expect(one('.life-now .life-when')?.textContent).toBe('The last 2.5 million years');
   });
 
@@ -213,7 +213,7 @@ describe('the ways on from a story', () => {
       pbdbOf(mammals, 'Carnivora'),
       pbdbOf(mammals, 'Panthera'),
     );
-    all('.life-branch')[1]?.click();
+    all('.life-branch')[0]?.click();
     expect(actions.open).toHaveBeenLastCalledWith(pbdbOf(mammals, 'Felinae'), null);
     // With no kind picked out, none is kept.
     panel.render(cats, 10, false);

@@ -147,7 +147,7 @@ describe('finding an animal', () => {
     await settled();
     type('zzzzzz');
     expect(status()).toBe(
-      'No such animal among the fossil mammals and dinosaurs. Birds, reptiles and fish are not in yet.',
+      'No such animal among the fossil groups told here. Insects, shellfish, corals and plants are not in yet.',
     );
     expect(titles()).toEqual([]);
     type('');

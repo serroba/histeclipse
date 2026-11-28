@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-import { LIFE_GROUPS, loadLife, parseLife } from './lifeStories';
+import { LIFE_GROUPS, livedInWater, loadLife, parseLife } from './lifeStories';
 
 const raw = (id: string): Record<string, unknown> =>
   JSON.parse(readFileSync(`public/data/life-stories/${id}.json`, 'utf8')) as Record<
@@ -40,12 +40,21 @@ const small = {
 };
 
 describe('a fossil group’s genera through time, place and climate', () => {
+  it('knows which groups lived in water', () => {
+    expect(LIFE_GROUPS.filter(livedInWater)).toEqual([
+      'sharks',
+      'fishes',
+      'trilobites',
+      'ammonoids',
+    ]);
+  });
+
   it.each(LIFE_GROUPS)('reads the served file of the %s', async (group) => {
     const data = await loadLife(`${group}.json`, () =>
       Promise.resolve(new Response(JSON.stringify(raw(group)))),
     );
     expect(data.id).toBe(group);
-    expect(data.nodes.length).toBeGreaterThan(1000);
+    expect(data.nodes.length).toBeGreaterThan(600);
     expect(data.regions).toHaveLength(7);
     expect(data.nodes[0]?.parent).toBe(-1);
   });

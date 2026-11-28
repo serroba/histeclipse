@@ -13,6 +13,7 @@ from histeclipse_pipeline.life_stories import (
     ANTARCTICA,
     ASIA,
     EUROPE,
+    GROUPS,
     NORTH_AMERICA,
     OCEANIA,
     REGIONS,
@@ -142,6 +143,8 @@ def test_reads_the_finds_with_a_genus_an_age_and_both_places() -> None:
 "3","4","2","1","2","3","4"
 "3","","2","1","2","3","4"
 "3","4","2","","2","3","4"
+"3","1","0","","","-45","171"
+"3","1","0","5","6","","171"
 "3","4","2","1","2","3","inf"
 "3","40","10","1","2","3","4"
 "2","4","2","1","2","3","4"
@@ -152,6 +155,8 @@ def test_reads_the_finds_with_a_genus_an_age_and_both_places() -> None:
     assert parse_placed(text, TAXA) == [
         Placed(3, 10, (-10.5, 20.5), (-12.0, 25.0)),
         Placed(3, 5, (1.0, 2.0), (3.0, 4.0)),
+        # A find of today's step that the model carries no place back for lies where it is.
+        Placed(3, 0, (-45.0, 171.0), (-45.0, 171.0)),
     ]
 
 
@@ -262,7 +267,7 @@ def test_writes_each_groups_file_from_the_cached_downloads(tmp_path: Path) -> No
     )
     out = tmp_path / "out" / "life-stories"
 
-    assert write_life_stories(cache, tmp_path / "maps", out) == 3
+    assert write_life_stories(cache, tmp_path / "maps", out, GROUPS[:2]) == 3
 
     assert (out / "mammals.json").read_text().endswith("]}\n")
     mammals = read_json(out / "mammals.json")
