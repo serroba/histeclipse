@@ -19,6 +19,7 @@ const REAL: Served = {
   ...Object.fromEntries(LIFE_GROUPS.map((group) => [`${group}.json`, text(group)])),
   'pictures.json': text('pictures'),
   'doors.json': text('doors'),
+  'spread.json': text('spread'),
 };
 const mammals = parseLife(JSON.parse(text('mammals')));
 
@@ -191,6 +192,21 @@ describe('an animal’s story, as a part of the page', () => {
     expect(marks()?.silhouette('No such animal')).toBeNull();
     // Its "First found in" moments now say by which door.
     expect(one('.life-chapters')?.textContent).toMatch(/Land joined it to|shallow sea/);
+  });
+
+  it('tells what DNA says beside the songbirds’ story, and draws the ways of the moment', async () => {
+    const { show, title, marks, one } = mount();
+    const birds = parseLife(JSON.parse(text('birds')));
+    const songbirds = birds.nodes.find((node) => node.name === 'Passeri');
+    show({ group: 'birds', pbdb: songbirds?.pbdb ?? -1, focus: null }, 27);
+    await vi.waitFor(() => {
+      expect(title()).toBe('Songbirds');
+      expect(one('.life-spread h3')?.textContent).toBe('What DNA says');
+    });
+    expect(marks()?.routes.map((route) => route.land)).toEqual(['Asia']);
+    // A step on, no line left: none drawn.
+    show({ group: 'birds', pbdb: songbirds?.pbdb ?? -1, focus: null }, 10);
+    expect(marks()?.routes).toEqual([]);
   });
 
   it('marks the sites again only as the step changes, and none outside deep time', async () => {

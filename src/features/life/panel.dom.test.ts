@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { parseLife, type LifeData } from '../../data/lifeStories';
 import { loadLifeDoors } from './lifeDoors';
 import { loadLifePictures, type LifePictures } from './lifePictures';
+import { loadLifeSpread } from './lifeSpread';
 import { createLifePanel } from './panel';
 import { storyOf, type Story } from './story';
 
@@ -16,6 +17,8 @@ const served = (name: string) => () => Promise.resolve(new Response(text(name)))
 const mammals = parseLife(JSON.parse(text('mammals')));
 const doors = await loadLifeDoors('doors.json', served('doors'));
 const pictures = await loadLifePictures('pictures.json', served('pictures'));
+const spread = await loadLifeSpread('spread.json', served('spread'));
+const birds = parseLife(JSON.parse(text('birds')));
 
 const pbdbOf = (data: LifeData, name: string): number =>
   data.nodes.find((node) => node.name === name)?.pbdb ?? -1;
@@ -310,6 +313,41 @@ describe('the story once its pictures and doors have loaded', () => {
     panel.doors(doors);
     panel.render(cats, 5, false);
     expect(one('.life-chart')).toBe(chart);
+  });
+});
+
+describe('what DNA says, beside a story', () => {
+  const songbirds = storyOf(birds, pbdbOf(birds, 'Passeri'), null);
+  if (songbirds === null) throw new Error('no story of the songbirds');
+
+  it('is drawn once it has loaded, for a lineage it is told of, and marked at the moment', () => {
+    const { panel, one, all } = opened();
+    panel.render(songbirds, 25, false);
+    expect(one('.life-spread')?.children).toHaveLength(0);
+    panel.spread(spread);
+    panel.render(songbirds, 25, false);
+    expect(one('.life-spread h3')?.textContent).toBe('What DNA says');
+    expect(all('.life-spread-view')).toHaveLength(2);
+    expect(all('.life-spread-moments > li.is-now').map((item) => item.dataset['ma'])).toEqual([
+      '27',
+      '24',
+      '23',
+    ]);
+    // The same file given again changes nothing.
+    const section = one('.life-spread-view');
+    panel.spread(spread);
+    panel.render(songbirds, 25, false);
+    expect(one('.life-spread-view')).toBe(section);
+  });
+
+  it('goes to a moment of it, and is not drawn for a lineage it says nothing of', () => {
+    const { panel, actions, one } = opened();
+    panel.spread(spread);
+    panel.render(songbirds, null, false);
+    one('.life-spread .life-chapter')?.click();
+    expect(actions.goTo).toHaveBeenLastCalledWith(47, expect.anything());
+    panel.render(cats, 10, false);
+    expect(one('.life-spread')?.children).toHaveLength(0);
   });
 });
 

@@ -302,6 +302,14 @@
       ]
     },
     {
+      "id": "life-spread",
+      "title": "Where DNA says lineages arose and spread",
+      "schema": "life-spread.schema.json",
+      "files": [
+        "life-stories/spread.json"
+      ]
+    },
+    {
       "id": "life-stories",
       "title": "A fossil group’s genera through time, place and climate",
       "schema": "life-stories.schema.json",
