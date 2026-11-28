@@ -99,7 +99,8 @@ export function endYear(telescope: { readonly until: Until }): number | null {
     : null;
 }
 
-const TelescopesSchema = v.pipe(
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const TelescopesSchema = v.pipe(
   v.strictObject({
     schemaVersion: v.literal(1),
     telescopes: v.pipe(v.array(v.union([Ground, Space])), v.minLength(1)),

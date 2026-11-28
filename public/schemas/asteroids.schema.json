@@ -1,0 +1,235 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Asteroids and dwarf planets",
+  "description": "The Sun’s small bodies the site shows, group by group, each with its size and a mean orbit fitted to its positions from JPL Horizons.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 2
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "format": "uri"
+    },
+    "list": {
+      "type": "string",
+      "format": "uri"
+    },
+    "smallestKm": {
+      "type": "number",
+      "minimum": 1
+    },
+    "epochJdTT": {
+      "const": 2451545
+    },
+    "asteroids": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^\\d+$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "group": {
+            "enum": [
+              "near-earth",
+              "main-belt",
+              "trojan",
+              "centaur",
+              "kuiper-belt",
+              "scattered-disc",
+              "detached"
+            ],
+            "type": "string"
+          },
+          "dwarfPlanet": {
+            "const": true
+          },
+          "diameterKm": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "sized": {
+            "type": "string",
+            "minLength": 1
+          },
+          "about": {
+            "enum": [
+              "sun",
+              "barycentre"
+            ],
+            "type": "string"
+          },
+          "fittedJdTT": {
+            "type": "array",
+            "items": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "number",
+                "minimum": 0
+              }
+            ],
+            "minItems": 2
+          },
+          "offDegrees": {
+            "type": "number",
+            "minimum": 0
+          },
+          "axisKm": {
+            "type": "number",
+            "minimum": 1
+          },
+          "eccentricity": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.95
+          },
+          "inclination": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 90
+          },
+          "longitude": {
+            "type": "array",
+            "items": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 360
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "minItems": 3
+          },
+          "swings": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "number",
+                  "minimum": 1
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "minItems": 3
+            }
+          },
+          "pericentre": {
+            "type": "array",
+            "items": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 360
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "minItems": 2
+          },
+          "node": {
+            "type": "array",
+            "items": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 360
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "minItems": 2
+          },
+          "pole": {
+            "type": "array",
+            "items": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 360
+              },
+              {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              }
+            ],
+            "minItems": 2
+          }
+        },
+        "required": [
+          "name",
+          "group",
+          "diameterKm",
+          "sized",
+          "about",
+          "fittedJdTT",
+          "offDegrees",
+          "axisKm",
+          "eccentricity",
+          "inclination",
+          "longitude",
+          "swings",
+          "pericentre",
+          "node",
+          "pole"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "source",
+    "list",
+    "smallestKm",
+    "epochJdTT",
+    "asteroids"
+  ],
+  "additionalProperties": false
+}

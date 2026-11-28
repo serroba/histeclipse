@@ -59,7 +59,8 @@ const AsteroidSchema = v.strictObject({
   ...MEAN_ORBIT_ENTRIES,
 });
 
-const AsteroidsSchema = v.strictObject({
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const AsteroidsSchema = v.strictObject({
   schemaVersion: v.literal(2),
   ...HEADER_ADDED,
   source: v.pipe(v.string(), v.url()),

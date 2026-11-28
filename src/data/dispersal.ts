@@ -9,7 +9,8 @@ import * as v from 'valibot';
 
 import { getJson, type Fetch } from '../util/fetchJson';
 
-const IndexSchema = v.strictObject({
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const IndexSchema = v.strictObject({
   schemaVersion: v.literal(1),
   credit: v.pipe(v.string(), v.minLength(1)),
   source: v.pipe(v.string(), v.url()),

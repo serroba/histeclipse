@@ -1,0 +1,473 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Craft sent beyond Earth orbit",
+  "description": "Every craft sent beyond Earth orbit with the phases of its journey, the craft about Earth the site also shows, and those that set out but never left.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "type": "object",
+      "properties": {
+        "gcat": {
+          "type": "string",
+          "format": "uri"
+        },
+        "nssdca": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "gcat",
+        "nssdca"
+      ],
+      "additionalProperties": false
+    },
+    "craft": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[DS]\\d+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cospar": {
+            "type": "string"
+          },
+          "nssdc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "launchTag": {
+            "type": "string"
+          },
+          "launch": {
+            "type": "string",
+            "pattern": "^\\d{4}(-\\d{2}(-\\d{2}(T\\d{2}:\\d{2})?)?)?\\??$"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "crewed": {
+            "type": "boolean"
+          },
+          "part": {
+            "type": "boolean"
+          },
+          "parent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "phases": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^\\d{4}(-\\d{2}(-\\d{2}(T\\d{2}:\\d{2})?)?)?\\??$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^\\d{4}(-\\d{2}(-\\d{2}(T\\d{2}:\\d{2})?)?)?\\??$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "minItems": 5
+            },
+            "minItems": 1
+          },
+          "about": {
+            "type": "string"
+          },
+          "mission": {
+            "type": "string"
+          },
+          "orbit": {
+            "type": "object",
+            "properties": {
+              "perigeeKm": {
+                "type": "number",
+                "minimum": 0
+              },
+              "apogeeKm": {
+                "type": "number",
+                "minimum": 0
+              },
+              "inclinationDeg": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 180
+              },
+              "measured": {
+                "type": "string",
+                "pattern": "^\\d{4}(-\\d{2}(-\\d{2}(T\\d{2}:\\d{2})?)?)?\\??$"
+              }
+            },
+            "required": [
+              "perigeeKm",
+              "apogeeKm",
+              "inclinationDeg",
+              "measured"
+            ],
+            "additionalProperties": false
+          },
+          "landing": {
+            "type": "object",
+            "properties": {
+              "world": {
+                "type": "string"
+              },
+              "lat": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "lon": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "date": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}(-\\d{2}(-\\d{2}(T\\d{2}:\\d{2})?)?)?\\??$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "site": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "world",
+              "lat",
+              "lon",
+              "date",
+              "site"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "cospar",
+          "nssdc",
+          "launchTag",
+          "launch",
+          "owner",
+          "state",
+          "crewed",
+          "part",
+          "parent",
+          "phases"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "aboutEarth": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[DS]\\d+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cospar": {
+            "type": "string"
+          },
+          "nssdc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "launchTag": {
+            "type": "string"
+          },
+          "launch": {
+            "type": "string",
+            "pattern": "^\\d{4}(-\\d{2}(-\\d{2}(T\\d{2}:\\d{2})?)?)?\\??$"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "crewed": {
+            "type": "boolean"
+          },
+          "part": {
+            "type": "boolean"
+          },
+          "parent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "phases": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^\\d{4}(-\\d{2}(-\\d{2}(T\\d{2}:\\d{2})?)?)?\\??$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^\\d{4}(-\\d{2}(-\\d{2}(T\\d{2}:\\d{2})?)?)?\\??$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "minItems": 5
+            },
+            "minItems": 1
+          },
+          "about": {
+            "type": "string"
+          },
+          "mission": {
+            "type": "string"
+          },
+          "orbit": {
+            "type": "object",
+            "properties": {
+              "perigeeKm": {
+                "type": "number",
+                "minimum": 0
+              },
+              "apogeeKm": {
+                "type": "number",
+                "minimum": 0
+              },
+              "inclinationDeg": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 180
+              },
+              "measured": {
+                "type": "string",
+                "pattern": "^\\d{4}(-\\d{2}(-\\d{2}(T\\d{2}:\\d{2})?)?)?\\??$"
+              }
+            },
+            "required": [
+              "perigeeKm",
+              "apogeeKm",
+              "inclinationDeg",
+              "measured"
+            ],
+            "additionalProperties": false
+          },
+          "landing": {
+            "type": "object",
+            "properties": {
+              "world": {
+                "type": "string"
+              },
+              "lat": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "lon": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "date": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}(-\\d{2}(-\\d{2}(T\\d{2}:\\d{2})?)?)?\\??$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "site": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "world",
+              "lat",
+              "lon",
+              "date",
+              "site"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "cospar",
+          "nssdc",
+          "launchTag",
+          "launch",
+          "owner",
+          "state",
+          "crewed",
+          "part",
+          "parent",
+          "phases"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "neverLeft": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "launch": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}(-\\d{2})?$"
+          },
+          "about": {
+            "type": "string"
+          },
+          "nssdc": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "launch",
+          "about",
+          "nssdc"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "craft",
+    "aboutEarth",
+    "neverLeft"
+  ],
+  "additionalProperties": false
+}

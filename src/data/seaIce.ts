@@ -26,7 +26,8 @@ const SourceSchema = v.strictObject({
   extent: v.pipe(v.number(), v.minValue(0), v.maxValue(1)),
 });
 
-const IndexSchema = v.pipe(
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const IndexSchema = v.pipe(
   v.strictObject({
     schemaVersion: v.literal(1),
     columns: v.pipe(v.number(), v.integer(), v.minValue(2)),
