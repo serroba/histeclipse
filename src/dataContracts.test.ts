@@ -24,6 +24,12 @@ import { IndexSchema as EclipseIndexSchema } from './data/catalog';
 import contractless from './data/contractless.json' with { type: 'json' };
 import { PicturesSchema } from './data/pictures';
 import {
+  SeaLevelProjectionsSchema,
+  WarmingLevelsSchema,
+  WarmPastSchema,
+} from './data/contracts/climateMaps';
+import { DroughtSchema, ExtremesSchema, OceanOxygenSchema } from './data/contracts/trendMaps';
+import {
   EnergyImbalanceSchema,
   SeaIceTrendSchema,
   SeaLevel2000ySchema,
@@ -840,6 +846,54 @@ const CONTRACTS: readonly Contract[] = [
       'The net flux at the top of the atmosphere in W/m², positive where the Earth gains heat: each month at its decimal year, and each year’s mean, with the trend a decade.',
     schema: EnergyImbalanceSchema,
     files: ['ocean-heat/imbalance.json'],
+  },
+  {
+    id: 'drought',
+    title: 'Drought: where the land has dried',
+    description:
+      'The index of the SPEI trend map (the grid, how the image is encoded, the bound and the share of significant cells) and, year by year, the index’s mean and the share of land that was dry.',
+    schema: DroughtSchema,
+    files: ['drought/index.json'],
+  },
+  {
+    id: 'extremes',
+    title: 'Climate extremes: their trends',
+    description:
+      'The index of the trend maps of the hottest day and the wettest day of the year (the grid, how each image is encoded, its bound) and each index’s mean over land with stations, year by year.',
+    schema: ExtremesSchema,
+    files: ['extremes/index.json'],
+  },
+  {
+    id: 'ocean-oxygen',
+    title: 'The ocean’s oxygen',
+    description:
+      'The oxygen held in each depth range and the mean concentration, a value a year with its uncertainty and trend; and the index of the map of the column’s trend.',
+    schema: OceanOxygenSchema,
+    files: ['ocean-oxygen/index.json'],
+  },
+  {
+    id: 'warmpast',
+    title: 'Warm periods of the past',
+    description:
+      'For each warm period, the maps of temperature change against the pre-industrial control, one a model and the ensemble’s, with the range of °C the bytes span from `coldest` to `warmest`; and how high the sea stood, as each source estimates it.',
+    schema: WarmPastSchema,
+    files: ['warmpast/index.json'],
+  },
+  {
+    id: 'warming-levels',
+    title: 'The world at each level of warming',
+    description:
+      'For temperature and precipitation, a map and a robustness image at each level of global warming, with what the bytes stand for; and the 20 years in which each scenario reaches each level.',
+    schema: WarmingLevelsSchema,
+    files: ['warming-levels/index.json'],
+  },
+  {
+    id: 'sealevel-projections',
+    title: 'Sea level’s projections',
+    description:
+      'For each scenario and confidence, the global curve as one row of values a quantile; and the index of the maps of local change, with the range of metres the bytes span from `lowest` to `highest`.',
+    schema: SeaLevelProjectionsSchema,
+    files: ['sealevel-projections/index.json'],
   },
 ];
 

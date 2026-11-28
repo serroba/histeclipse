@@ -1,0 +1,189 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Sea level’s projections",
+  "description": "For each scenario and confidence, the global curve as one row of values a quantile; and the index of the maps of local change, with the range of metres the bytes span from `lowest` to `highest`.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "format": "uri"
+    },
+    "record": {
+      "type": "string",
+      "format": "uri"
+    },
+    "units": {
+      "const": "m"
+    },
+    "baseline": {
+      "type": "string",
+      "minLength": 1
+    },
+    "quantiles": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      }
+    },
+    "curves": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "scenario": {
+            "type": "string",
+            "pattern": "^SSP\\d-\\d\\.\\d$"
+          },
+          "confidence": {
+            "enum": [
+              "low",
+              "medium"
+            ],
+            "type": "string"
+          },
+          "years": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "required": [
+          "id",
+          "scenario",
+          "confidence",
+          "years",
+          "values"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "columns": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "rows": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "lowest": {
+      "type": "number"
+    },
+    "highest": {
+      "type": "number"
+    },
+    "mapQuantiles": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      }
+    },
+    "maps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "scenario": {
+            "type": "string",
+            "pattern": "^SSP\\d-\\d\\.\\d$"
+          },
+          "confidence": {
+            "enum": [
+              "low",
+              "medium"
+            ],
+            "type": "string"
+          },
+          "year": {
+            "type": "integer"
+          },
+          "file": {
+            "type": "string",
+            "pattern": "^[a-z0-9./-]+\\.png$"
+          },
+          "mean": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "scenario",
+          "confidence",
+          "year",
+          "file",
+          "mean"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "source",
+    "record",
+    "units",
+    "baseline",
+    "quantiles",
+    "curves",
+    "columns",
+    "rows",
+    "lowest",
+    "highest",
+    "mapQuantiles",
+    "maps"
+  ],
+  "additionalProperties": false
+}

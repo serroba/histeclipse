@@ -83,6 +83,14 @@
       ]
     },
     {
+      "id": "drought",
+      "title": "Drought: where the land has dried",
+      "schema": "drought.schema.json",
+      "files": [
+        "drought/index.json"
+      ]
+    },
+    {
       "id": "eclipse-index",
       "title": "Index of an eclipse catalogue",
       "schema": "eclipse-index.schema.json",
@@ -147,6 +155,14 @@
       "schema": "extinctions.schema.json",
       "files": [
         "extinctions.json"
+      ]
+    },
+    {
+      "id": "extremes",
+      "title": "Climate extremes: their trends",
+      "schema": "extremes.schema.json",
+      "files": [
+        "extremes/index.json"
       ]
     },
     {
@@ -339,6 +355,14 @@
       "schema": "ocean-heat-map.schema.json",
       "files": [
         "ocean-heat-map/index.json"
+      ]
+    },
+    {
+      "id": "ocean-oxygen",
+      "title": "The ocean’s oxygen",
+      "schema": "ocean-oxygen.schema.json",
+      "files": [
+        "ocean-oxygen/index.json"
       ]
     },
     {
@@ -554,6 +578,14 @@
       ]
     },
     {
+      "id": "sealevel-projections",
+      "title": "Sea level’s projections",
+      "schema": "sealevel-projections.schema.json",
+      "files": [
+        "sealevel-projections/index.json"
+      ]
+    },
+    {
       "id": "shelf",
       "title": "Today’s coasts and shelves",
       "schema": "shelf.schema.json",
@@ -706,6 +738,22 @@
       "schema": "warming.schema.json",
       "files": [
         "warming/index.json"
+      ]
+    },
+    {
+      "id": "warming-levels",
+      "title": "The world at each level of warming",
+      "schema": "warming-levels.schema.json",
+      "files": [
+        "warming-levels/index.json"
+      ]
+    },
+    {
+      "id": "warmpast",
+      "title": "Warm periods of the past",
+      "schema": "warmpast.schema.json",
+      "files": [
+        "warmpast/index.json"
       ]
     },
     {
