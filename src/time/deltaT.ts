@@ -16,9 +16,24 @@ import { julianDayNumber, type JulianDay } from './julianDay';
 const finite = v.pipe(v.number(), v.finite());
 const integer = v.pipe(v.number(), v.integer());
 
+/**
+ * The header the file opens with (#1318), which nothing here reads. `data/header.ts` holds its
+ * shape and `sources/dataHeaders.test.ts` holds the served file to it; they are named here, not
+ * taken from there, because `time` lies below `data`.
+ */
+const HEADER_UNREAD = {
+  sources: v.optional(v.array(v.string())),
+  credit: v.optional(v.string()),
+  licence: v.optional(v.string()),
+  accessed: v.optional(v.string()),
+  changes: v.optional(v.string()),
+  units: v.optional(v.string()),
+} as const;
+
 const TableSchema = v.pipe(
   v.strictObject({
     schemaVersion: v.literal(1),
+    ...HEADER_UNREAD,
     model: v.string(),
     uncertaintyModel: v.string(),
     startYear: integer,
