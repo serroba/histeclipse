@@ -31,6 +31,7 @@ from histeclipse_pipeline.lunisolar import (
     ut_of,
     write_table,
 )
+from tests.contracts import breaches
 from tests.kernels import ANCIENT, MODERN
 
 if TYPE_CHECKING:
@@ -142,6 +143,7 @@ def test_tables_months_as_lengths() -> None:
     )
     table = crescent_table(months)
     assert (table["firstDay"], table["lengths"], table["uncertain"]) == (100, "10", [1])
+    assert breaches("calendar-babylon", table) == []
     with pytest.raises(ValueError, match="outside 29-30"):
         _ = crescent_table(
             CrescentMonths(

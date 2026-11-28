@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "about": "The contracts of the data this site serves: each a JSON Schema beside this file, with the files under data/ that it holds. Written from the app’s own schemas.",
+  "contracts": [
+    {
+      "id": "calendar-babylon",
+      "title": "Babylonian months",
+      "schema": "calendar-babylon.schema.json",
+      "files": [
+        "calendars/babylon.json"
+      ]
+    },
+    {
+      "id": "calendar-chinese",
+      "title": "Chinese years and months",
+      "schema": "calendar-chinese.schema.json",
+      "files": [
+        "calendars/chinese.json"
+      ]
+    },
+    {
+      "id": "delta-t",
+      "title": "ΔT (TT − UT)",
+      "schema": "delta-t.schema.json",
+      "files": [
+        "delta-t.json"
+      ]
+    },
+    {
+      "id": "dipole",
+      "title": "Strength of Earth’s magnetic dipole",
+      "schema": "dipole.schema.json",
+      "files": [
+        "dipole.json"
+      ]
+    },
+    {
+      "id": "eclipse-index",
+      "title": "Index of an eclipse catalogue",
+      "schema": "eclipse-index.schema.json",
+      "files": [
+        "lunar/index.json",
+        "solar/index.json"
+      ]
+    },
+    {
+      "id": "eruptions",
+      "title": "Eruptions of the Holocene in the ice cores",
+      "schema": "eruptions.schema.json",
+      "files": [
+        "eruptions.json"
+      ]
+    },
+    {
+      "id": "extinctions",
+      "title": "Places of the great extinctions",
+      "schema": "extinctions.schema.json",
+      "files": [
+        "extinctions.json"
+      ]
+    },
+    {
+      "id": "famous-eclipses",
+      "title": "Well-known eclipses",
+      "schema": "famous-eclipses.schema.json",
+      "files": [
+        "famous-eclipses.json"
+      ]
+    },
+    {
+      "id": "fossils",
+      "title": "Where groups of animals lived",
+      "schema": "fossils.schema.json",
+      "files": [
+        "fossils.json"
+      ]
+    },
+    {
+      "id": "hip-stars",
+      "title": "Hipparcos stars of the sky cultures",
+      "schema": "hip-stars.schema.json",
+      "files": [
+        "hip-stars.json"
+      ]
+    },
+    {
+      "id": "humans-admixture",
+      "title": "Interbreeding among human groups",
+      "schema": "humans-admixture.schema.json",
+      "files": [
+        "humans/admixture.json"
+      ]
+    },
+    {
+      "id": "humans-claims",
+      "title": "Dated finds of Homo sapiens and its relatives",
+      "schema": "humans-claims.schema.json",
+      "files": [
+        "humans/claims.json"
+      ]
+    },
+    {
+      "id": "humans-genomes",
+      "title": "Ancient DNA of archaic and early modern humans",
+      "schema": "humans-genomes.schema.json",
+      "files": [
+        "humans/genomes.json"
+      ]
+    },
+    {
+      "id": "humans-ice-age-genomes",
+      "title": "Ice-age people in the Allen Ancient DNA Resource",
+      "schema": "humans-ice-age-genomes.schema.json",
+      "files": [
+        "humans/aadr-ice-age.json"
+      ]
+    },
+    {
+      "id": "humans-routes",
+      "title": "Routes people are argued to have taken",
+      "schema": "humans-routes.schema.json",
+      "files": [
+        "humans/routes.json"
+      ]
+    },
+    {
+      "id": "humans-species",
+      "title": "The Homo species",
+      "schema": "humans-species.schema.json",
+      "files": [
+        "humans/species.json"
+      ]
+    },
+    {
+      "id": "pictures",
+      "title": "Pictures for the cards",
+      "schema": "pictures.schema.json",
+      "files": [
+        "fossil-pictures.json",
+        "humans/pictures.json",
+        "impact-pictures.json"
+      ]
+    },
+    {
+      "id": "planetary-boundaries",
+      "title": "The nine Planetary Boundaries",
+      "schema": "planetary-boundaries.schema.json",
+      "files": [
+        "planetary-boundaries.json"
+      ]
+    },
+    {
+      "id": "plates-motion",
+      "title": "How far the main plates have moved through the ice ages",
+      "schema": "plates-motion.schema.json",
+      "files": [
+        "plates-motion.json"
+      ]
+    },
+    {
+      "id": "polarity",
+      "title": "Reversals of Earth’s magnetic field",
+      "schema": "polarity.schema.json",
+      "files": [
+        "polarity.json"
+      ]
+    },
+    {
+      "id": "radiocarbon",
+      "title": "Radiocarbon calibration curves",
+      "schema": "radiocarbon.schema.json",
+      "files": [
+        "radiocarbon.json"
+      ]
+    },
+    {
+      "id": "rocks",
+      "title": "Rocks at Earth’s surface and their ages",
+      "schema": "rocks.schema.json",
+      "files": [
+        "rocks.json"
+      ]
+    },
+    {
+      "id": "timezones",
+      "title": "Where each time zone is",
+      "schema": "timezones.schema.json",
+      "files": [
+        "timezones.json"
+      ]
+    },
+    {
+      "id": "tree-of-life",
+      "title": "The tree of life, trimmed",
+      "schema": "tree-of-life.schema.json",
+      "files": [
+        "tree-of-life.json"
+      ]
+    },
+    {
+      "id": "volcano-details",
+      "title": "Volcano summaries and photos",
+      "schema": "volcano-details.schema.json",
+      "files": [
+        "volcano-details.json"
+      ]
+    },
+    {
+      "id": "volcanoes",
+      "title": "Volcanoes of the Holocene and their eruptions",
+      "schema": "volcanoes.schema.json",
+      "files": [
+        "volcanoes.json"
+      ]
+    },
+    {
+      "id": "ways-of-life",
+      "title": "How people lived over the last 10,000 years",
+      "schema": "ways-of-life.schema.json",
+      "files": [
+        "ways-of-life.json"
+      ]
+    }
+  ]
+}

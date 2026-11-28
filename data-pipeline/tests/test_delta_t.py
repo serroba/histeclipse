@@ -10,6 +10,7 @@ from histeclipse_pipeline.delta_t import (
     uncertainty_seconds,
     write_delta_t_table,
 )
+from tests.contracts import breaches
 from tests.json_values import json_round_trip, read_json
 
 if TYPE_CHECKING:
@@ -21,6 +22,7 @@ def test_samples_every_year() -> None:
     assert table["model"] == DELTA_T_MODEL
     assert (table["startYear"], table["stepYears"]) == (-620, 1)
     assert len(table["seconds"]) == len(table["uncertaintySeconds"]) == 21
+    assert breaches("delta-t", table) == []
 
 
 @pytest.mark.parametrize(

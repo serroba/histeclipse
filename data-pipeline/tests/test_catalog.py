@@ -13,6 +13,7 @@ from histeclipse_pipeline.catalog import (
 from histeclipse_pipeline.delta_t import DELTA_T_MODEL
 from histeclipse_pipeline.lunar import LunarEclipse, LunarEclipseKind
 from histeclipse_pipeline.solar import BesselianElements, SolarEclipse, SolarEclipseKind
+from tests.contracts import breaches
 from tests.json_values import json_round_trip, read_json
 
 if TYPE_CHECKING:
@@ -67,6 +68,7 @@ def test_writes_index_and_century_chunks(tmp_path: Path) -> None:
     index = write_lunar_catalog([ECLIPSE_2025, ECLIPSE_621_BCE], tmp_path, -700, 2099)
 
     assert index["schemaVersion"] == SCHEMA_VERSION
+    assert breaches("eclipse-index", index) == []
     assert index["deltaTModel"] == DELTA_T_MODEL
     assert (index["startYear"], index["endYear"]) == (-700, 2099)
     assert len(index["chunks"]) == 28

@@ -333,8 +333,24 @@ describe('the contracts of the served data', () => {
     expect(readFileSync(addressOf(contract), 'utf8')).toBe(published(contract));
   });
 
+  // What the pipeline's tests and the catalogue read: which contract holds which file.
+  it('publishes the list of them, each with the files it holds', () => {
+    const list = {
+      schemaVersion: 1,
+      about:
+        'The contracts of the data this site serves: each a JSON Schema beside this file, ' +
+        'with the files under data/ that it holds. Written from the app’s own schemas.',
+      contracts: [...CONTRACTS]
+        .sort((a, b) => (a.id < b.id ? -1 : 1))
+        .map(({ id, title, files }) => ({ id, title, schema: `${id}.schema.json`, files })),
+    };
+    const text = `${JSON.stringify(list, null, 2)}\n`;
+    if (UPDATE) writeFileSync(join(PUBLISHED, 'index.json'), text);
+    expect(readFileSync(join(PUBLISHED, 'index.json'), 'utf8')).toBe(text);
+  });
+
   it('publishes nothing but them', () => {
-    const names = CONTRACTS.map((contract) => `${contract.id}.schema.json`);
+    const names = ['index.json', ...CONTRACTS.map((contract) => `${contract.id}.schema.json`)];
     expect(readdirSync(PUBLISHED).sort()).toEqual([...names].sort());
   });
 

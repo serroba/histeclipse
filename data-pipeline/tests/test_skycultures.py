@@ -11,6 +11,7 @@ from histeclipse_pipeline.skycultures import (
     parse_hipparcos,
     referenced_stars,
 )
+from tests.contracts import breaches
 
 HEADER = [
     "<HEADER>",
@@ -93,6 +94,7 @@ def test_writes_columns_for_the_stars_found() -> None:
     assert file["epoch"] == 2000
     assert file["parallax"] == [None, 88.85]
     assert "Hipparcos" in str(file["source"])
+    assert breaches("hip-stars", file) == []
 
 
 PUBLIC = Path(__file__).parents[2] / "public" / "skycultures"
