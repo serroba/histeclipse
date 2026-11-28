@@ -59,6 +59,30 @@
       ]
     },
     {
+      "id": "carbon-budget-global",
+      "title": "The global carbon budget",
+      "schema": "carbon-budget-global.schema.json",
+      "files": [
+        "carbon-budget/global.json"
+      ]
+    },
+    {
+      "id": "carbon-budget-national-emissions",
+      "title": "Each country’s emissions",
+      "schema": "carbon-budget-national-emissions.schema.json",
+      "files": [
+        "carbon-budget/national-emissions.json"
+      ]
+    },
+    {
+      "id": "carbon-budget-national-warming",
+      "title": "The warming each country’s emissions caused",
+      "schema": "carbon-budget-national-warming.schema.json",
+      "files": [
+        "carbon-budget/national-warming.json"
+      ]
+    },
+    {
       "id": "cenogrid",
       "title": "The Cenozoic’s isotopes (CENOGRID)",
       "schema": "cenogrid.schema.json",
@@ -195,6 +219,14 @@
       "schema": "genomes-aadr.schema.json",
       "files": [
         "genomes/aadr.json"
+      ]
+    },
+    {
+      "id": "glaciers",
+      "title": "The glaciers’ mass change",
+      "schema": "glaciers.schema.json",
+      "files": [
+        "glaciers/index.json"
       ]
     },
     {
@@ -374,6 +406,14 @@
       ]
     },
     {
+      "id": "ocean-heat",
+      "title": "The heat the ocean and the Earth have taken up",
+      "schema": "ocean-heat.schema.json",
+      "files": [
+        "ocean-heat/index.json"
+      ]
+    },
+    {
       "id": "ocean-heat-map",
       "title": "Where the ocean has gained heat",
       "schema": "ocean-heat-map.schema.json",
@@ -477,6 +517,14 @@
       "schema": "periods.schema.json",
       "files": [
         "periods.json"
+      ]
+    },
+    {
+      "id": "permafrost",
+      "title": "Permafrost: boreholes and extent",
+      "schema": "permafrost.schema.json",
+      "files": [
+        "permafrost/index.json"
       ]
     },
     {
@@ -679,6 +727,14 @@
       "schema": "spacecraft-paths.schema.json",
       "files": [
         "spacecraft-paths.json"
+      ]
+    },
+    {
+      "id": "ssp-pathways",
+      "title": "The SSP pathways",
+      "schema": "ssp-pathways.schema.json",
+      "files": [
+        "ssp-pathways/index.json"
       ]
     },
     {
