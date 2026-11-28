@@ -875,7 +875,7 @@ test('Jupiter’s, Saturn’s and Mars’s moons go round them, each named, glid
     await expect(globe).toHaveAttribute('data-focus', 'mars', { timeout: 30_000 });
     // All twenty-one: Mars's two, Jupiter's four, Saturn's eight, Uranus's five and Neptune's
     // two, not only those in view.
-    await expect(globe).toHaveAttribute('data-moon-paths', '21', { timeout: 30_000 });
+    await expect(globe).toHaveAttribute('data-moon-paths', '22', { timeout: 30_000 });
     await page.getByRole('button', { name: 'Orbits', exact: true }).click();
     // Without them, only the moons of the planet in view.
     await expect(globe).toHaveAttribute('data-moon-paths', '2');

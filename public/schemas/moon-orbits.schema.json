@@ -38,7 +38,8 @@
           "titania",
           "oberon",
           "proteus",
-          "triton"
+          "triton",
+          "nereid"
         ],
         "type": "string"
       },
