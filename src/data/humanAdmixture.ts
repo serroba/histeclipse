@@ -9,6 +9,7 @@
 import * as v from 'valibot';
 
 import { getJson, type Fetch } from '../util/fetchJson';
+import { HEADER_ADDED } from './header';
 import { kaRange, SPECIES_NAMES, type HumanSpecies } from './humanClaims';
 
 const words = (most: number) => v.pipe(v.string(), v.minLength(1), v.maxLength(most));
@@ -29,6 +30,7 @@ const id = v.pipe(v.string(), v.regex(/^[a-z0-9-]+$/));
 
 const AdmixtureSchema = v.strictObject({
   schemaVersion: v.literal(1),
+  ...HEADER_ADDED,
   about: words(800),
   episodes: v.array(
     v.pipe(
