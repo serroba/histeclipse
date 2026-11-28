@@ -24,7 +24,8 @@ const BesselianElementsSchema = v.strictObject({
   tanF2: finite,
 });
 
-const SolarEclipseSchema = v.strictObject({
+/** The contract of each of its files, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const SolarEclipseSchema = v.strictObject({
   jdTT: julianDayTT,
   kind: v.picklist(['partial', 'annular', 'total', 'hybrid']),
   /** Shadow axis distance from Earth's center at greatest eclipse, Earth radii. */

@@ -31,7 +31,8 @@ export const PersonSchema = v.tuple([
   text,
 ]);
 
-const PeopleSchema = v.strictObject({
+/** The contract of each of its files, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const PeopleSchema = v.strictObject({
   schemaVersion: v.literal(1),
   first: v.pipe(v.number(), v.integer(), v.minValue(0)),
   people: v.array(PersonSchema),
