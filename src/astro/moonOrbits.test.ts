@@ -45,6 +45,8 @@ const WITHIN: Readonly<Record<MoonName, number>> = {
   oberon: 0.35,
   proteus: 0.2,
   triton: 0.2,
+  // A year a lap on a stretched ellipse (e = 0.75) that the Sun pulls about.
+  nereid: 3.5,
 };
 
 describe('the moons going round their planets, against JPL Horizons', () => {
@@ -95,6 +97,19 @@ describe('the moons going round their planets, against JPL Horizons', () => {
     // Triton in 5.877 days, Proteus in 26.9 hours.
     expect(360 / orbits.triton.longitude[1]).toBeCloseTo(5.877, 3);
     expect((360 / orbits.proteus.longitude[1]) * 24).toBeCloseTo(26.9, 1);
+  });
+
+  it('Given Nereid, Then its year-long lap swings from 1.4 to 9.7 million km of Neptune', () => {
+    expect(360 / orbits.nereid.longitude[1]).toBeCloseTo(360.13, 1);
+    const far = orbits.nereid.axisKm * (1 + orbits.nereid.eccentricity);
+    const near = orbits.nereid.axisKm * (1 - orbits.nereid.eccentricity);
+    expect(near / 1e6).toBeCloseTo(1.4, 1);
+    expect(far / 1e6).toBeCloseTo(9.7, 1);
+    const distances = Array.from({ length: 360 }, (_, day) =>
+      Math.hypot(...moonPosition(orbits.nereid, 2451545 + day)),
+    );
+    expect(Math.min(...distances)).toBeLessThan(near * 1.02);
+    expect(Math.max(...distances)).toBeGreaterThan(far * 0.999);
   });
 
   it('Given a file missing a moon, Then it is refused', async () => {

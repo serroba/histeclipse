@@ -1793,6 +1793,16 @@
     "kind": "reference",
     "url": "https://science.nasa.gov/uranus/moons/miranda/"
   },
+  "nasaNereid": {
+    "name": "NASA: Nereid",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/neptune/moons/nereid/"
+  },
+  "nasaNereidImage": {
+    "name": "NASA Photojournal: Nereid (Voyager 2, 24 August 1989)",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/photojournal/nereid/"
+  },
   "nasaOberon": {
     "name": "NASA: Oberon",
     "kind": "reference",

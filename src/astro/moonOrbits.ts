@@ -1,11 +1,12 @@
 /**
  * The planets' moons going round them (#335): Phobos and Deimos, the four Galilean moons,
- * Saturn's eight largest, Uranus's five, and Neptune's Triton and Proteus (#1329). Each orbit is a mean orbit whose angles
+ * Saturn's eight largest, Uranus's five, and Neptune's Triton, Proteus and Nereid (#1329). Each orbit is a mean orbit whose angles
  * turn at steady rates, fitted by the pipeline's `moon-orbits` command to JPL's ephemerides
  * (Horizons) from 1750 to 2200, Neptune's from 1800 (`public/data/moon-orbits.json`); a moon held in resonance
  * (Mimas with Tethys, Hyperion with Titan) also swings to and fro along its orbit, as up to two
  * sine terms on its mean longitude. Within those years every moon is within a degree of JPL's
- * place but Hyperion, within five (`moonOrbits.test.ts`). Outside them it is
+ * place but Hyperion, within five, and Nereid, on its stretched ellipse the Sun pulls about,
+ * within four (`moonOrbits.test.ts`). Outside them it is
  * carried on at the same rates, which says where a moon was only roughly: a moon's place along
  * its orbit centuries away is unknown to a turn for Phobos, which is spiralling in.
  *
@@ -22,7 +23,7 @@ export const MOONS = {
   jupiter: ['io', 'europa', 'ganymede', 'callisto'],
   saturn: ['mimas', 'enceladus', 'tethys', 'dione', 'rhea', 'titan', 'hyperion', 'iapetus'],
   uranus: ['miranda', 'ariel', 'umbriel', 'titania', 'oberon'],
-  neptune: ['proteus', 'triton'],
+  neptune: ['proteus', 'triton', 'nereid'],
 } as const;
 
 export type MoonPlanet = keyof typeof MOONS;
