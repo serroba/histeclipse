@@ -23,6 +23,14 @@ import { servedCatalogue } from '../vite.catalog.ts';
 import { IndexSchema as EclipseIndexSchema } from './data/catalog';
 import contractless from './data/contractless.json' with { type: 'json' };
 import { PicturesSchema } from './data/pictures';
+import { SpreadSchema as LifeSpreadSchema } from './features/life/lifeSpread';
+import { OceanHeatSeriesSchema, PermafrostSchema } from './data/contracts/frozenGroundOceanHeat';
+import {
+  GlobalBudgetSchema,
+  NationalEmissionsSchema,
+  NationalWarmingSchema,
+} from './data/contracts/carbonBudget';
+import { GlaciersSchema, SspPathwaysSchema } from './data/contracts/glaciersPathways';
 import {
   CenogridSchema,
   HoloceneStacksSchema,
@@ -107,7 +115,6 @@ import { RoutesSchema } from './data/humanRoutes';
 import { SpeciesSchema } from './data/humanSpecies';
 import { ExtinctionSitesSchema } from './data/extinctions';
 import { FossilsSchema } from './data/fossils';
-import { SpreadSchema as LifeSpreadSchema } from './features/life/lifeSpread';
 import { RocksSchema } from './data/rocks';
 import { VolcanoesSchema, DetailsSchema as VolcanoDetailsSchema } from './data/volcanoes';
 import { PolaritySchema } from './data/polarity';
@@ -255,14 +262,6 @@ const CONTRACTS: readonly Contract[] = [
       'Where each great extinction was caused, or is held or argued to have been, and where it is dated; each place with its position every 5 million years back on the PALEOMAP reconstruction.',
     schema: ExtinctionSitesSchema,
     files: ['extinctions.json'],
-  },
-  {
-    id: 'life-spread',
-    title: 'Where DNA says lineages arose and spread',
-    description:
-      'For a lineage, each study’s telling apart: the moments it states (millions of years ago), each in a sentence of our own, with the land it happened in and the lands reached, each as latitude then longitude where the land lay then on the PALEOMAP reconstruction.',
-    schema: LifeSpreadSchema,
-    files: ['life-stories/spread.json'],
   },
   {
     id: 'fossils',
@@ -950,6 +949,70 @@ const CONTRACTS: readonly Contract[] = [
       'Each record’s level in millimetres against the baseline, at decimal years, with its range where it gives one; and the index of the map of the trend.',
     schema: SeaLevelModernSchema,
     files: ['sealevel-modern/index.json'],
+  },
+  {
+    id: 'carbon-budget-global',
+    title: 'The global carbon budget',
+    description:
+      'One positional row a year from `first`, named by `columns`: emissions from fossil fuels and land use, what stayed in the air and what the ocean and the land took up, cement’s uptake and the budget’s imbalance, in GtC a year; null where the source has no value.',
+    schema: GlobalBudgetSchema,
+    files: ['carbon-budget/global.json'],
+  },
+  {
+    id: 'carbon-budget-national-emissions',
+    title: 'Each country’s emissions',
+    description:
+      'For each country by ISO 3166-1 alpha-3 code, and for the source’s other codes and groupings: a list of yearly values from `first` for each name in `series`, in the unit `units` gives at the same place; null where the source has no value.',
+    schema: NationalEmissionsSchema,
+    files: ['carbon-budget/national-emissions.json'],
+  },
+  {
+    id: 'carbon-budget-national-warming',
+    title: 'The warming each country’s emissions caused',
+    description:
+      'For each country by ISO 3166-1 alpha-3 code, and for the source’s other codes and groupings: a list of yearly values in °C from `first` for each name in `series`, by the method the file states; null where the source has no value.',
+    schema: NationalWarmingSchema,
+    files: ['carbon-budget/national-warming.json'],
+  },
+  {
+    id: 'glaciers',
+    title: 'The glaciers’ mass change',
+    description:
+      'The world’s glaciers and each of the 19 regions: mass change by calendar year in gigatonnes and metres of water equivalent with their errors, each method’s estimate by hydrological year, and the change in surface elevation over four periods.',
+    schema: GlaciersSchema,
+    files: ['glaciers/index.json'],
+  },
+  {
+    id: 'ssp-pathways',
+    title: 'The SSP pathways',
+    description:
+      'For CO₂ emissions, CO₂ concentration and effective radiative forcing: the history to `historyEnd`, and the course under each of five scenarios, as points of a year and its value (forcing with its 5th and 95th percentiles).',
+    schema: SspPathwaysSchema,
+    files: ['ssp-pathways/index.json'],
+  },
+  {
+    id: 'permafrost',
+    title: 'Permafrost: boreholes and extent',
+    description:
+      'Two sources kept apart, each with its credit and licence. Boreholes: each site’s place, depth and mean annual ground temperature in each year, with its trend. Extent: the area underlain by permafrost year by year, in all and by zone, and the share of the ground with permafrost in two periods, cell by cell.',
+    schema: PermafrostSchema,
+    files: ['permafrost/index.json'],
+  },
+  {
+    id: 'ocean-heat',
+    title: 'The heat the ocean and the Earth have taken up',
+    description:
+      'In zettajoules. Ocean heat content as each analysis has it, by layer, a value a year with its range; and the Earth’s heat inventory: the ocean by depth, the land, the ice and the air.',
+    schema: OceanHeatSeriesSchema,
+    files: ['ocean-heat/index.json'],
+  },
+  {
+    id: 'life-spread',
+    title: 'Where DNA says lineages arose and spread',
+    description:
+      'For a lineage, each study’s telling apart: the moments it states (millions of years ago), each in a sentence of our own, with the land it happened in and the lands reached, each as latitude then longitude where the land lay then on the PALEOMAP reconstruction.',
+    schema: LifeSpreadSchema,
+    files: ['life-stories/spread.json'],
   },
 ];
 

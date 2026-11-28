@@ -1,0 +1,250 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "The global carbon budget",
+  "description": "One positional row a year from `first`, named by `columns`: emissions from fossil fuels and land use, what stayed in the air and what the ocean and the land took up, cement’s uptake and the budget’s imbalance, in GtC a year; null where the source has no value.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "format": "uri"
+    },
+    "unit": {
+      "const": "GtC/yr"
+    },
+    "co2PerC": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "columns": {
+      "type": "array",
+      "items": [
+        {
+          "const": "fossil"
+        },
+        {
+          "const": "landUse"
+        },
+        {
+          "const": "atmosphere"
+        },
+        {
+          "const": "ocean"
+        },
+        {
+          "const": "land"
+        },
+        {
+          "const": "cement"
+        },
+        {
+          "const": "imbalance"
+        }
+      ],
+      "minItems": 7
+    },
+    "budgetFrom": {
+      "type": "integer"
+    },
+    "sigma": {
+      "type": "object",
+      "properties": {
+        "fossil": {
+          "type": "object",
+          "properties": {
+            "relative": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "relative"
+          ],
+          "additionalProperties": false
+        },
+        "landUse": {
+          "type": "object",
+          "properties": {
+            "gtc": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "gtc"
+          ],
+          "additionalProperties": false
+        },
+        "atmosphere": {
+          "type": "object",
+          "properties": {
+            "gtc": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "from": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "gtc",
+            "from"
+          ],
+          "additionalProperties": false
+        },
+        "ocean": {
+          "type": "object",
+          "properties": {
+            "gtc": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "gtc"
+          ],
+          "additionalProperties": false
+        },
+        "land": {
+          "type": "object",
+          "properties": {
+            "gtc": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "gtc"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "fossil",
+        "landUse",
+        "atmosphere",
+        "ocean",
+        "land"
+      ],
+      "additionalProperties": false
+    },
+    "projected": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "first": {
+      "type": "integer"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": [
+          {
+            "type": "number"
+          },
+          {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          {
+            "type": "number"
+          },
+          {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        ],
+        "minItems": 7
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "source",
+    "unit",
+    "co2PerC",
+    "columns",
+    "budgetFrom",
+    "sigma",
+    "projected",
+    "first",
+    "rows"
+  ],
+  "additionalProperties": false
+}
