@@ -1058,27 +1058,37 @@
   "humanAdmixture": {
     "name": "The site’s interbreeding list",
     "kind": "dataset",
-    "url": "https://github.com/serroba/histeclipse/blob/main/public/data/humans/admixture.json"
+    "url": "https://github.com/serroba/histeclipse/blob/main/public/data/humans/admixture.json",
+    "licence": "Non-commercial use with credit",
+    "nonCommercial": true
   },
   "humanFinds": {
     "name": "The site’s list of finds",
     "kind": "dataset",
-    "url": "https://github.com/serroba/histeclipse/blob/main/public/data/humans/claims.json"
+    "url": "https://github.com/serroba/histeclipse/blob/main/public/data/humans/claims.json",
+    "licence": "Non-commercial use with credit",
+    "nonCommercial": true
   },
   "humanGenomes": {
     "name": "The site’s ancient DNA list",
     "kind": "dataset",
-    "url": "https://github.com/serroba/histeclipse/blob/main/public/data/humans/genomes.json"
+    "url": "https://github.com/serroba/histeclipse/blob/main/public/data/humans/genomes.json",
+    "licence": "Non-commercial use with credit",
+    "nonCommercial": true
   },
   "humanRoutes": {
     "name": "The site’s routes",
     "kind": "dataset",
-    "url": "https://github.com/serroba/histeclipse/blob/main/public/data/humans/routes.json"
+    "url": "https://github.com/serroba/histeclipse/blob/main/public/data/humans/routes.json",
+    "licence": "Non-commercial use with credit",
+    "nonCommercial": true
   },
   "humanSpecies": {
     "name": "The site’s species profiles",
     "kind": "dataset",
-    "url": "https://github.com/serroba/histeclipse/blob/main/public/data/humans/species.json"
+    "url": "https://github.com/serroba/histeclipse/blob/main/public/data/humans/species.json",
+    "licence": "Non-commercial use with credit",
+    "nonCommercial": true
   },
   "iacGtc": {
     "name": "IAC: the Gran Telescopio Canarias",

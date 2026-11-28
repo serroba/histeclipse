@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "sources": ["humanGenomes", "aadr"],
   "credit": "Compiled for histeclipse; most rows start from the Allen Ancient DNA Resource v66, and those it lacks come from their papers",
-  "licence": "Allen Ancient DNA Resource: CC0 1.0; the site's list: none stated",
+  "licence": "Allen Ancient DNA Resource: CC0 1.0; the site's list: non-commercial use with credit",
   "accessed": "2026-11-21",
   "changes": "Each individual, or each cave's sediments, put in the site's words: what was read, how deeply, what it showed, its paper and where the data can be had; the day given as accessed is the day this file was last changed",
   "about": "Ancient DNA of Neanderthals, Denisovans and the early modern humans who carry their ancestry: each individual, or each cave’s sediments, with what was read, how deeply, what it showed, its paper and where the data can be had. Most rows start from the Allen Ancient DNA Resource v66 (CC0); those it lacks come from their papers. Compiled for histeclipse.",
