@@ -610,6 +610,14 @@
       ]
     },
     {
+      "id": "precipitation",
+      "title": "Precipitation: its trends",
+      "schema": "precipitation.schema.json",
+      "files": [
+        "precipitation/index.json"
+      ]
+    },
+    {
       "id": "radiocarbon",
       "title": "Radiocarbon calibration curves",
       "schema": "radiocarbon.schema.json",

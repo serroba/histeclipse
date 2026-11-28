@@ -43,7 +43,12 @@ import {
   WarmingLevelsSchema,
   WarmPastSchema,
 } from './data/contracts/climateMaps';
-import { DroughtSchema, ExtremesSchema, OceanOxygenSchema } from './data/contracts/trendMaps';
+import {
+  DroughtSchema,
+  ExtremesSchema,
+  OceanOxygenSchema,
+  PrecipitationSchema,
+} from './data/contracts/trendMaps';
 import {
   EnergyImbalanceSchema,
   SeaIceTrendSchema,
@@ -1013,6 +1018,14 @@ const CONTRACTS: readonly Contract[] = [
       'For a lineage, each study’s telling apart: the moments it states (millions of years ago), each in a sentence of our own, with the land it happened in and the lands reached, each as latitude then longitude where the land lay then on the PALEOMAP reconstruction.',
     schema: LifeSpreadSchema,
     files: ['life-stories/spread.json'],
+  },
+  {
+    id: 'precipitation',
+    title: 'Precipitation: its trends',
+    description:
+      'The index of the trend maps of yearly precipitation in two records, GPCC over land and GPCP over land and sea (the grid, how each image is encoded, its bound), and each record’s yearly mean. `providers` gives each record’s own credit and licence.',
+    schema: PrecipitationSchema,
+    files: ['precipitation/index.json'],
   },
 ];
 
