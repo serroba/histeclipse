@@ -100,6 +100,14 @@
       ]
     },
     {
+      "id": "energy-imbalance",
+      "title": "Earth’s energy imbalance",
+      "schema": "energy-imbalance.schema.json",
+      "files": [
+        "ocean-heat/imbalance.json"
+      ]
+    },
+    {
       "id": "enso",
       "title": "El Niño and La Niña",
       "schema": "enso.schema.json",
@@ -163,6 +171,22 @@
       "schema": "genomes-aadr.schema.json",
       "files": [
         "genomes/aadr.json"
+      ]
+    },
+    {
+      "id": "gw150914",
+      "title": "GW150914 as LIGO measured it",
+      "schema": "gw150914.schema.json",
+      "files": [
+        "gw150914.json"
+      ]
+    },
+    {
+      "id": "gw170817",
+      "title": "GW170817 as LIGO and Virgo recorded it",
+      "schema": "gw170817.schema.json",
+      "files": [
+        "gw170817.json"
       ]
     },
     {
@@ -278,6 +302,14 @@
       ]
     },
     {
+      "id": "life-spread",
+      "title": "Where DNA says lineages arose and spread",
+      "schema": "life-spread.schema.json",
+      "files": [
+        "life-stories/spread.json"
+      ]
+    },
+    {
       "id": "life-stories",
       "title": "A fossil group’s genera through time, place and climate",
       "schema": "life-stories.schema.json",
@@ -366,11 +398,29 @@
       ]
     },
     {
+      "id": "paleodem",
+      "title": "Earth’s surface every 5 million years since 540 Ma",
+      "schema": "paleodem.schema.json",
+      "files": [
+        "paleodem/index.json"
+      ]
+    },
+    {
       "id": "paleotemp",
-      "title": "Surface temperature since 540 Ma",
+      "title": "Index of a set of surface temperature maps",
       "schema": "paleotemp.schema.json",
       "files": [
-        "paleotemp/index.json"
+        "paleotemp/index.json",
+        "krapp/index.json",
+        "cesm/index.json"
+      ]
+    },
+    {
+      "id": "passage-vectors",
+      "title": "Index of the passages’ meaning vectors",
+      "schema": "passage-vectors.schema.json",
+      "files": [
+        "passage-vectors.json"
       ]
     },
     {
@@ -379,6 +429,14 @@
       "schema": "passages.schema.json",
       "files": [
         "passages.json"
+      ]
+    },
+    {
+      "id": "periods",
+      "title": "Named archaeological and historical periods by country",
+      "schema": "periods.schema.json",
+      "files": [
+        "periods.json"
       ]
     },
     {
@@ -480,11 +538,27 @@
       ]
     },
     {
+      "id": "seaice-trend",
+      "title": "Sea ice at each pole, year by year",
+      "schema": "seaice-trend.schema.json",
+      "files": [
+        "seaice-trend/index.json"
+      ]
+    },
+    {
       "id": "sealevel",
       "title": "Global sea level through time",
       "schema": "sealevel.schema.json",
       "files": [
         "sealevel/index.json"
+      ]
+    },
+    {
+      "id": "sealevel-2000y",
+      "title": "Global sea level over the last 2,000 years",
+      "schema": "sealevel-2000y.schema.json",
+      "files": [
+        "sealevel-2000y/index.json"
       ]
     },
     {
@@ -501,6 +575,30 @@
       "schema": "sky.schema.json",
       "files": [
         "sky.json"
+      ]
+    },
+    {
+      "id": "snow-cover",
+      "title": "Snow cover of the Northern Hemisphere",
+      "schema": "snow-cover.schema.json",
+      "files": [
+        "snow-cover/index.json"
+      ]
+    },
+    {
+      "id": "solar-cmip6",
+      "title": "Total solar irradiance, 1850 to 2014",
+      "schema": "solar-cmip6.schema.json",
+      "files": [
+        "natural-forcing/solar-cmip6.json"
+      ]
+    },
+    {
+      "id": "solar-holocene",
+      "title": "The Sun through the Holocene",
+      "schema": "solar-holocene.schema.json",
+      "files": [
+        "natural-forcing/solar-holocene.json"
       ]
     },
     {
@@ -579,6 +677,22 @@
       ]
     },
     {
+      "id": "volcanic-aod",
+      "title": "The volcanoes’ veil through the Holocene",
+      "schema": "volcanic-aod.schema.json",
+      "files": [
+        "natural-forcing/volcanic-aod-holvol.json"
+      ]
+    },
+    {
+      "id": "volcanic-eruptions",
+      "title": "Eruptions of the last 2,500 years in the ice cores",
+      "schema": "volcanic-eruptions.schema.json",
+      "files": [
+        "natural-forcing/volcanic-evolv2k.json"
+      ]
+    },
+    {
       "id": "volcano-details",
       "title": "Volcano summaries and photos",
       "schema": "volcano-details.schema.json",
@@ -592,6 +706,14 @@
       "schema": "volcanoes.schema.json",
       "files": [
         "volcanoes.json"
+      ]
+    },
+    {
+      "id": "warming",
+      "title": "Measured warming on land and sea since 1850",
+      "schema": "warming.schema.json",
+      "files": [
+        "warming/index.json"
       ]
     },
     {

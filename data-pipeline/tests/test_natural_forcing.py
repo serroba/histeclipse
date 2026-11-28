@@ -20,6 +20,7 @@ from histeclipse_pipeline.natural_forcing import (
     read_steinhilber,
     steinhilber_file,
 )
+from tests.contracts import breaches
 
 
 def cmip6(years: list[float], tsi: list[float]) -> bytes:
@@ -45,6 +46,7 @@ def test_reads_the_cmip6_file_and_keeps_the_historical_years() -> None:
     read_years, read_tsi = read_cmip6(cmip6(years, tsi))
     assert read_years[:3] == [1850, 1850, 1851]
     built = cmip6_file(read_years, read_tsi, "2026-11-12")
+    assert breaches("solar-cmip6", built) == []
     assert built["firstYear"] == first
     assert built["unit"] == "W/m²"
     assert built["accessed"] == "2026-11-12"
@@ -73,6 +75,7 @@ def test_reads_steinhilber_oldest_first_in_years_ce() -> None:
     assert rows[0].phi == 142.0
     assert rows[0].phi_sigma == 148.0
     built = steinhilber_file(rows, "2026-11-12")
+    assert breaches("solar-holocene", built) == []
     assert built["reference"] == STEINHILBER_REFERENCE
     assert built["year"] == [-7439, 1955, 1977]
     assert built["tsi"] == [-0.38, 0.3, 0.31]
@@ -104,6 +107,7 @@ def test_reads_evolv2k_oldest_first_and_names_its_year_mismatches() -> None:
     assert events[0].location is None
     assert events[1].location == "Ilopango, TBJ"
     built = evolv2k_file(events, "2026-11-12")
+    assert breaches("volcanic-eruptions", built) == []
     assert built["year"] == [-490, 433, 1883]
     assert built["month"] == [1, 1, 8]
     assert built["day"] == [1, 1, 27]

@@ -11,7 +11,9 @@ import { doorRows, type DoorRow } from './doors';
 import type { LifeDoors } from './lifeDoors';
 import type { LifePictures, Silhouette } from './lifePictures';
 import { branchChips, button, chapterList, headingOf, noteOf, nowBox, trailOf } from './panelParts';
+import { spreadOf, type LifeSpread } from './lifeSpread';
 import { leadPicture, pictureOf, silhouetteCredits, silhouetteImage } from './pictures';
+import { markSpread, spreadSection } from './spreadParts';
 import { stepAt, type Story } from './story';
 
 /** A screen too narrow for the panel to stand beside the globe. */
@@ -37,6 +39,8 @@ export interface LifePanel {
   doors(loaded: LifeDoors): void;
   /** The animals' pictures have loaded: the story is drawn again with them. */
   pictures(loaded: LifePictures): void;
+  /** What DNA says of the lineages' spread has loaded: the story is drawn again with it. */
+  spread(loaded: LifeSpread): void;
 }
 
 /** The panel's elements, made once; `why` is the mark that opens where the story comes from. */
@@ -50,6 +54,7 @@ function frame(actions: PanelActions, why: HTMLElement | null) {
     chart: element('div', { class: 'life-chart-slot' }),
     now: element('div', { class: 'life-now', 'aria-live': 'polite' }),
     chapters: element('ol', { class: 'life-chapters' }),
+    spread: element('div', { class: 'life-spread' }),
     within: element('div', { class: 'life-branches' }),
     note: element('p', { class: 'life-note' }),
     credits: element('div', { class: 'life-credits-slot' }),
@@ -70,6 +75,7 @@ function frame(actions: PanelActions, why: HTMLElement | null) {
     parts.now,
     element('h3', {}, 'Moments'),
     parts.chapters,
+    parts.spread,
     element('h3', {}, 'Further in'),
     parts.within,
     parts.note,
@@ -113,6 +119,7 @@ function frame(actions: PanelActions, why: HTMLElement | null) {
 interface Seen {
   readonly pictures: LifePictures | null;
   readonly doors: LifeDoors | null;
+  readonly spread: LifeSpread | null;
 }
 interface Drawn {
   readonly chart: StoryChart;
@@ -153,6 +160,9 @@ function drawStory(
   });
   made.chart.replaceChildren(chart.root);
   made.chapters.replaceChildren(...chapterList(story, actions.goTo));
+  const lineage =
+    seen.spread === null ? null : spreadOf(seen.spread, story.data.id, story.data, clade);
+  made.spread.replaceChildren(...(lineage === null ? [] : spreadSection(lineage, actions.goTo)));
   made.within.replaceChildren(
     ...branchChips(
       story,
@@ -184,6 +194,7 @@ export function createLifePanel(actions: PanelActions, why: HTMLElement | null =
   let telling = false;
   let pictures: LifePictures | null = null;
   let doors: LifeDoors | null = null;
+  let spread: LifeSpread | null = null;
 
   function showCredits(silhouettes: readonly Silhouette[], ofMoment: readonly Silhouette[]): void {
     const list = silhouetteCredits([...silhouettes, ...ofMoment]);
@@ -207,6 +218,7 @@ export function createLifePanel(actions: PanelActions, why: HTMLElement | null =
       );
       markChapters(made.chapters, step);
     }
+    markSpread(made.spread, ma, told.data.stepMa);
     showCredits(drawn.silhouettes, ofMoment);
   }
 
@@ -219,6 +231,10 @@ export function createLifePanel(actions: PanelActions, why: HTMLElement | null =
     pictures(loaded) {
       if (loaded !== pictures) kept = null;
       pictures = loaded;
+    },
+    spread(loaded) {
+      if (loaded !== spread) kept = null;
+      spread = loaded;
     },
     say(message) {
       kept = null;
@@ -238,7 +254,7 @@ export function createLifePanel(actions: PanelActions, why: HTMLElement | null =
       }
       made.body.hidden = false;
       if (kept?.story !== told) {
-        kept = { story: told, drawn: drawStory(made, told, { pictures, doors }, actions) };
+        kept = { story: told, drawn: drawStory(made, told, { pictures, doors, spread }, actions) };
       }
       made.play.textContent = playing ? 'Play from the start' : 'Play its story';
       drawMoment(told, kept.drawn, ma);

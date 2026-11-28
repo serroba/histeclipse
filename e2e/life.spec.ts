@@ -114,3 +114,33 @@ test('finding the megalodon tells a story of the sea: its coasts, and no doors o
   });
   expect(problems).toEqual([]);
 });
+
+test('the songbirds’ story tells what DNA says beside the fossils, and draws the way out of Australia @acceptance', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const globe = page.getByTestId('globe');
+  const panel = page.getByTestId('life-panel');
+  await page.route(/^https:\/\/(images\.phylopic\.org|(upload|thumb)\.wikimedia\.org)\//, (route) =>
+    route.fulfill({ contentType: 'image/png', body: PIXEL }),
+  );
+  await test.step('Given the songbirds’ story 25 million years ago', async () => {
+    await page.goto('./?ma=25&life=birds:99138&cam=-5,115,3.6');
+    await globeRendered(page);
+  });
+  await test.step('Then the panel says what each study found, apart', async () => {
+    // On a phone the panel starts folded to its heading: the rest is there, not yet shown.
+    await expect(panel.locator('.life-title')).toHaveText('Songbirds');
+    await expect(panel.locator('.life-spread h3')).toHaveText('What DNA says');
+    await expect(panel.locator('.life-spread-view h4')).toHaveText([
+      'Oliveros et al. 2019',
+      'Moyle et al. 2016',
+    ]);
+    await expect(panel.locator('.life-spread-moments > li.is-now')).toHaveCount(3);
+  });
+  await test.step('And the globe draws the one way they left by then, from Australia to Asia', async () => {
+    await expect(globe).toHaveAttribute('data-life-routes', '1');
+    await expect(page.locator('.life-route-name')).toHaveText('Asia, by DNA');
+  });
+  expect(problems).toEqual([]);
+});

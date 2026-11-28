@@ -18,6 +18,7 @@ from histeclipse_pipeline.energy_imbalance import (
     write_imbalance,
     yearly,
 )
+from tests.contracts import breaches
 from tests.json_values import json_round_trip, read_json
 
 if TYPE_CHECKING:
@@ -99,6 +100,7 @@ def test_writes_the_file_the_site_reads(tmp_path: Path) -> None:
     written = read_json(tmp_path / "imbalance.json")
     assert written == json_round_trip(imbalance_file(months))
     body = imbalance_file(months)
+    assert breaches("energy-imbalance", body) == []
     assert body["period"] == "2000-03/2016-10"
     assert body["licence"] == "CC BY 4.0"
     assert body["trendPerDecade"] == pytest.approx(0.12)

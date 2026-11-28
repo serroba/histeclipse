@@ -56,6 +56,7 @@ from histeclipse_pipeline.julian_day import Calendar, CalendarDate, julian_day
 from histeclipse_pipeline.krapp import fetch_krapp
 from histeclipse_pipeline.life_doors import write_life_doors
 from histeclipse_pipeline.life_pictures import fetch_life_pictures, write_life_pictures
+from histeclipse_pipeline.life_spread import write_life_spread
 from histeclipse_pipeline.life_stories import write_life_stories
 from histeclipse_pipeline.living_pins import check_living_pins, drifted, report
 from histeclipse_pipeline.lunar import find_lunar_eclipses
@@ -551,6 +552,13 @@ def life_pictures(args: Arguments) -> int:  # pragma: no cover - needs network a
         _ = fetch_life_pictures(stories, names_ts, cache, which)
     count = write_life_pictures(cache, args.out)
     return _say(f"wrote {count} silhouettes to {args.out}")
+
+
+def life_spread(args: Arguments) -> int:  # pragma: no cover - needs the cached places
+    """Write what DNA says of where lineages arose and when they reached other lands."""
+    stories = Path("../public/data/life-stories")
+    count = write_life_spread(stories, Path(".cache/life-doors/seeds.json"), args.out)
+    return _say(f"wrote {count} moments of the lineages' spread to {args.out}")
 
 
 def life_doors(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1141,6 +1149,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "life-pictures": (
         life_pictures,
         "write the stories' silhouettes (PhyloPic) and Wikipedia pages and pictures",
+        "output JSON file",
+    ),
+    "life-spread": (
+        life_spread,
+        "write what DNA says of where lineages arose and when they reached other lands",
         "output JSON file",
     ),
     "life-doors": (

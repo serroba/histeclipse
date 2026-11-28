@@ -14,6 +14,7 @@ import { layerTurned, type DeepScale, type LifeStory, type ViewState } from '../
 import type { MountedPart, PartContext } from '../part';
 import { createLifeCard, type LifeCard } from './card';
 import { withDoors } from './doors';
+import { routesAt, spreadOf } from './lifeSpread';
 import { createLifeFiles, type LifeFiles } from './files';
 import { createLifeFinder, type LifeFinder } from './finder';
 import { marksAt, type Mark } from './marks';
@@ -192,11 +193,20 @@ function marksOf(hub: Hub, story: Story, ma: number): LifeMarks {
       ? null
       : (shown.find((mark) => mark.node === before.node && mark.site === before.site) ?? null);
   const pictures = hub.files.pictures();
+  const spread = hub.files.spread();
+  const lineage = spread === null ? null : spreadOf(spread, story.data.id, story.data, story.clade);
+  const routes = lineage === null ? [] : routesAt(lineage, ma, story.data.stepMa);
   return {
-    key: [story.clade.pbdb, story.focus?.pbdb, step, pictures !== null, hub.picked?.title].join(
-      ':',
-    ),
+    key: [
+      story.clade.pbdb,
+      story.focus?.pbdb,
+      step,
+      pictures !== null,
+      hub.picked?.title,
+      routes.length,
+    ].join(':'),
     marks: shown,
+    routes,
     silhouette: (name) => pictures?.names[name]?.silhouette ?? null,
     picked: hub.picked,
     pick(mark) {
@@ -221,6 +231,8 @@ export function mountLife(context: LifeContext): LifePart {
     const doors = hub.files.doors();
     if (pictures !== null) panel.pictures(pictures);
     if (doors !== null) panel.doors(doors);
+    const spread = hub.files.spread();
+    if (spread !== null) panel.spread(spread);
     if (typeof story === 'string') {
       panel.say(story === 'loading' ? 'Loading the story…' : 'The story could not load.');
     } else {
