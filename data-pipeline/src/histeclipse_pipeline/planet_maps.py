@@ -25,6 +25,15 @@ Saturn's, Viking for Phobos; Titan's ground both in near infrared and by Cassini
 is checked against its own features for where longitude 0 lies; those centred on 180° are
 turned half a turn.
 
+Uranus's five large moons and Triton (#1376) were seen once, by Voyager 2 as it passed (January
+1986, August 1989): the half then sunlit, the south. Uranus's moons are USGS Astrogeology's
+mosaics (T. Becker), as JPL's Solar System Simulator publishes them, 1440 pixels wide and grey,
+black where nothing was seen; Triton's is Paul Schenk's colour mosaic (Lunar and Planetary
+Institute, 2014; Photojournal PIA18668, via USGS), which fills what was not seen with a smooth
+guess. All six go round, and turn, backwards about the pole the IAU calls north; the site's
+moons have the pole they go anticlockwise about up, so these maps are turned over: half a turn
+about the line to the planet, south up and east and west swapped, which is no mirroring.
+
 Venus's map is Magellan's radar of the ground beneath its clouds (1990-94, the colourised
 topographic mosaic at 6.6 km, USGS Astrogeology): the site shows it only when asked, as from
 space Venus shows only cloud.
@@ -76,6 +85,9 @@ class MapSource:
     #: Whether the map starts at 0° on its left edge (180° in the middle) and is turned half a
     #: turn to the site's layout, 0° in the middle.
     half_turn: bool = False
+    #: Whether north on the map is the pole the moon goes clockwise about (Uranus's moons,
+    #: Triton): turned over, as `turned_over` says, to the site's layout.
+    turn_over: bool = False
     #: Widths also written as WebP, for a map every visit loads (#221).
     webp_widths: tuple[int, ...] = ()
 
@@ -85,6 +97,7 @@ BLUE_MARBLE = (
     "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/"
     "bmng-topography-bathymetry"
 )
+JPL_TEXTURES = "https://space.jpl.nasa.gov/tmaps/pix"
 MOON_KIT = "https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720"
 
 MAPS = (
@@ -278,6 +291,52 @@ MAPS = (
         sha256="eb8acdbed3af495102b6ec6d3efce1f03dc6bc39bb43323c23231ce590494d6e",
         widths=(2048, 4096),
     ),
+    *(
+        MapSource(
+            stem=f"moons/{moon}",
+            # Voyager 2 (January 1986), mosaicked by USGS Astrogeology (T. Becker), from JPL's
+            # Solar System Simulator: 1440 pixels wide, its own size kept.
+            url=f"{JPL_TEXTURES}/{file}.tif",
+            sha256=sha256,
+            widths=(1440,),
+            turn_over=True,
+        )
+        for moon, file, sha256 in (
+            (
+                "miranda",
+                "ura5vuu2",
+                "3b0e3fdd7233511be7bb55537ce00641223a9f611ecd5b364bbac87de03ffb03",
+            ),
+            (
+                "ariel",
+                "ura1vuu2",
+                "c0062ef9b87921ad6ae7f52e79802857955f9d981177441812b860b8ea3b3820",
+            ),
+            (
+                "umbriel",
+                "ura2vuu2",
+                "b9818d0ae7cccc69801f86eae99ddaf8736ced39f2a875d0e36ddac9e7588de3",
+            ),
+            (
+                "titania",
+                "ura3vuu2",
+                "7a99a4a12ecbf765ed3dc55d07fe62b795236d2a01bbd1171b4143cc9f8f922a",
+            ),
+            (
+                "oberon",
+                "ura4vuu2",
+                "0d609cc834478c95be1078dff8527634b66bf58afaad8ea59a6c2d8bce64a4d0",
+            ),
+        )
+    ),
+    MapSource(
+        stem="moons/triton",
+        # Voyager 2 (August 1989) in colour, by P. Schenk (LPI, 2014; PIA18668), via USGS.
+        url="https://planetarymaps.usgs.gov/mosaic/Triton_Voyager2_ClrMosaic_GlobalFill_600m.tif",
+        sha256="f20ed332e85df469725629b81d3a73ad026897fe561ec59d6245d249a09507db",
+        widths=(2048, 4096),
+        turn_over=True,
+    ),
     MapSource(
         stem="earth-blue-marble",
         url=f"{BLUE_MARBLE}/april/world.topo.bathy.200404.3x21600x10800.jpg",
@@ -392,11 +451,26 @@ def half_turned(image: Image.Image) -> Image.Image:
     return Image.fromarray(np.roll(pixels, image.width // 2, axis=1))
 
 
+def turned_over(image: Image.Image) -> Image.Image:
+    """Turn a map half a turn about the line to the planet (0° on the equator, its middle).
+
+    North and south swap, and so do east and west: the picture turned half a turn in its own
+    plane. For a moon whose map has the pole it goes clockwise about at the top.
+    """
+    return image.transpose(Image.Transpose.ROTATE_180)
+
+
 def web_map(
-    image: Image.Image, *, stretch: bool = False, width: int = WIDTH, half_turn: bool = False
+    image: Image.Image,
+    *,
+    stretch: bool = False,
+    width: int = WIDTH,
+    half_turn: bool = False,
+    turn_over: bool = False,
 ) -> Image.Image:
     """Make the map for the web: RGB, ``width`` by half that, brightened and turned if asked."""
     turned = half_turned(image) if half_turn else image
+    turned = turned_over(turned) if turn_over else turned
     shrunk = turned.convert("RGB").resize((width, width // 2), Image.Resampling.LANCZOS)
     return stretched(shrunk) if stretch else shrunk
 
@@ -448,7 +522,11 @@ def fetch_planet_maps(  # pragma: no cover - needs network access
         ) as image:
             for width in source.widths:
                 made = web_map(
-                    image, stretch=source.stretch, width=width, half_turn=source.half_turn
+                    image,
+                    stretch=source.stretch,
+                    width=width,
+                    half_turn=source.half_turn,
+                    turn_over=source.turn_over,
                 )
                 write_map(made, folder / f"{source.stem}-{width}.jpg")
                 written += 1
