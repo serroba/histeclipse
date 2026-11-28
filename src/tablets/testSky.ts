@@ -5,7 +5,9 @@ import earth from 'astronomia/data/vsop87Bearth';
 import jupiter from 'astronomia/data/vsop87Bjupiter';
 import mars from 'astronomia/data/vsop87Bmars';
 import mercury from 'astronomia/data/vsop87Bmercury';
+import neptune from 'astronomia/data/vsop87Bneptune';
 import saturn from 'astronomia/data/vsop87Bsaturn';
+import uranus from 'astronomia/data/vsop87Buranus';
 import venus from 'astronomia/data/vsop87Bvenus';
 import { Moon } from 'astronomia/elp';
 import { Planet } from 'astronomia/planetposition';
@@ -21,7 +23,10 @@ const deltaT = new DeltaT(deltaTTable);
 
 export const testSky: TabletSky = {
   moon: createMoonEphemeris(moonData, Moon),
-  planets: createPlanetEphemeris({ earth, mercury, venus, mars, jupiter, saturn }, Planet),
+  planets: createPlanetEphemeris(
+    { earth, mercury, venus, mars, jupiter, saturn, uranus, neptune },
+    Planet,
+  ),
   stars: starsByNumber(skyData.stars),
   deltaT: (jd) => deltaT.seconds(jd),
   place: BABYLON,

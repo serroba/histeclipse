@@ -2,7 +2,9 @@ import earth from 'astronomia/data/vsop87Bearth';
 import jupiter from 'astronomia/data/vsop87Bjupiter';
 import mars from 'astronomia/data/vsop87Bmars';
 import mercury from 'astronomia/data/vsop87Bmercury';
+import neptune from 'astronomia/data/vsop87Bneptune';
 import saturn from 'astronomia/data/vsop87Bsaturn';
+import uranus from 'astronomia/data/vsop87Buranus';
 import venus from 'astronomia/data/vsop87Bvenus';
 import { Planet } from 'astronomia/planetposition';
 import { describe, expect, it } from 'vitest';
@@ -11,7 +13,10 @@ import { planetCycle, sunCycle, SYNODIC_DAYS, type BodyCycle } from './planetCyc
 import type { EquatorialVector } from './moon';
 import { createPlanetEphemeris, PLANETS, type PlanetEphemeris } from './planets';
 
-const ephemeris = createPlanetEphemeris({ earth, mercury, venus, mars, jupiter, saturn }, Planet);
+const ephemeris = createPlanetEphemeris(
+  { earth, mercury, venus, mars, jupiter, saturn, uranus, neptune },
+  Planet,
+);
 
 /** A Gregorian date as a Julian Day (TT and UT differ by about a minute today). */
 function jd(date: string): number {

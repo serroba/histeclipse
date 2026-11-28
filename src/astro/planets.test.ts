@@ -2,18 +2,22 @@ import earth from 'astronomia/data/vsop87Bearth';
 import jupiter from 'astronomia/data/vsop87Bjupiter';
 import mars from 'astronomia/data/vsop87Bmars';
 import mercury from 'astronomia/data/vsop87Bmercury';
+import neptune from 'astronomia/data/vsop87Bneptune';
 import saturn from 'astronomia/data/vsop87Bsaturn';
+import uranus from 'astronomia/data/vsop87Buranus';
 import venus from 'astronomia/data/vsop87Bvenus';
 import { Planet } from 'astronomia/planetposition';
 import { describe, expect, it } from 'vitest';
 
 import apparentReference from '../../test-vectors/planets-apparent.json';
+import farReference from '../../test-vectors/far-planets.json';
 import reference from '../../test-vectors/planets.json';
 import { aberrate, earthVelocity } from '../sky/horizon';
 import { julianDayNumber } from '../time/julianDay';
 import { sunPositionJ2000 } from './precession';
 import {
   createPlanetEphemeris,
+  FAR_PLANETS,
   loadPlanetEphemeris,
   ORBIT_DAYS,
   orbitPath,
@@ -24,7 +28,10 @@ import {
   saturnRingTilt,
 } from './planets';
 
-const ephemeris = createPlanetEphemeris({ earth, mercury, venus, mars, jupiter, saturn }, Planet);
+const ephemeris = createPlanetEphemeris(
+  { earth, mercury, venus, mars, jupiter, saturn, uranus, neptune },
+  Planet,
+);
 const ARCMINUTE = Math.PI / 180 / 60;
 const LIGHT_KM_PER_DAY = 299_792.458 * 86_400;
 
@@ -50,6 +57,50 @@ describe('planets against DE441 (JPL Horizons), 4000 BCE to 3000 CE', () => {
     for (const planet of PLANETS) expect(planetUncertainty(planet, -999)).toBe(0.5);
     expect(planetUncertainty('saturn', -3500)).toBe(20);
     expect(planetUncertainty('jupiter', -2500)).toBe(3);
+  });
+});
+
+describe('Uranus and Neptune against DE441 (JPL Horizons), 4000 BCE to 3000 CE (#1329)', () => {
+  for (const planet of FAR_PLANETS) {
+    it(`keeps ${planet} within its error budget at every sample`, () => {
+      expect(farReference.planets[planet]).toHaveLength(200);
+      for (const { jdTT, x, y, z } of farReference.planets[planet]) {
+        const year = 2000 + (jdTT - 2_451_545) / 365.25;
+        const error = apart(ephemeris.position(planet, julianDayNumber(jdTT)), [x, y, z]);
+        expect(error / ARCMINUTE).toBeLessThan(planetUncertainty(planet, year));
+      }
+    });
+  }
+
+  it('is within half an arcminute since 1000 CE, and within two and a half at the earliest', () => {
+    for (const planet of FAR_PLANETS) expect(planetUncertainty(planet, 1500)).toBe(0.5);
+    expect(planetUncertainty('uranus', -3500)).toBe(1.5);
+    expect(planetUncertainty('neptune', -3500)).toBe(2.5);
+    expect(planetUncertainty('neptune', 0)).toBe(1);
+  });
+
+  it('puts each at its distance from the Sun: Uranus some 19 AU out, Neptune some 30', () => {
+    const au = (body: 'uranus' | 'neptune') =>
+      Math.hypot(...ephemeris.heliocentric(body, 2_451_545)) / 149_597_870.7;
+    expect(au('uranus')).toBeGreaterThan(18.2);
+    expect(au('uranus')).toBeLessThan(20.1);
+    expect(au('neptune')).toBeGreaterThan(29.8);
+    expect(au('neptune')).toBeLessThan(30.4);
+  });
+
+  it('draws each one’s orbit as a loop that closes: once round in 84 years, and in 165', () => {
+    expect(ORBIT_DAYS.uranus / 365.25).toBeCloseTo(84.02, 1);
+    expect(ORBIT_DAYS.neptune / 365.25).toBeCloseTo(164.77, 1);
+    for (const planet of FAR_PLANETS) {
+      const path = orbitPath(ephemeris, planet, 2_451_545, 64);
+      const first = path[0];
+      const last = path.at(-1);
+      if (first === undefined || last === undefined) throw new Error('no path');
+      // The last sample is one step short of the first: a 64th of the way round.
+      const step = Math.hypot(first[0] - last[0], first[1] - last[1], first[2] - last[2]);
+      expect(step / Math.hypot(...first)).toBeLessThan((2 * Math.PI) / 64 + 0.02);
+      expect(step / Math.hypot(...first)).toBeGreaterThan((2 * Math.PI) / 64 - 0.02);
+    }
   });
 });
 
@@ -157,12 +208,29 @@ describe('orbitPath', () => {
 });
 
 describe('which orbits are drawn again (#764)', () => {
-  const all = { mercury: 0, venus: 0, earth: 0, mars: 0, jupiter: 0, saturn: 0 };
+  const all = {
+    mercury: 0,
+    venus: 0,
+    earth: 0,
+    mars: 0,
+    jupiter: 0,
+    saturn: 0,
+    uranus: 0,
+    neptune: 0,
+  };
   it('Given none drawn, Then all; given one never drawn, Then that one', () => {
-    expect(orbitsDue({}, 0)).toEqual(['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn']);
-    expect(orbitsDue({ mercury: 0, venus: 0, earth: 0, jupiter: 0, saturn: 0 }, 0)).toEqual([
+    expect(orbitsDue({}, 0)).toEqual([
+      'mercury',
+      'venus',
+      'earth',
       'mars',
+      'jupiter',
+      'saturn',
+      'uranus',
+      'neptune',
     ]);
+    const withoutMars = Object.fromEntries(Object.entries(all).filter(([body]) => body !== 'mars'));
+    expect(orbitsDue(withoutMars, 0)).toEqual(['mars']);
   });
 
   it('Given time moved a quarter of Mercury’s year, or 24 years, Then none: the lines still hold', () => {
@@ -171,17 +239,18 @@ describe('which orbits are drawn again (#764)', () => {
   });
 
   it('Given 26 years on, Then one a frame, each in turn, until all are drawn again', () => {
-    expect(orbitsDue(all, 26 * 365.25)).toEqual(['mercury']);
-    expect(orbitsDue({ ...all, mercury: 26 * 365.25 }, 26 * 365.25)).toEqual(['venus']);
-    const inner = {
-      mercury: 26 * 365.25,
-      venus: 26 * 365.25,
-      earth: 26 * 365.25,
-      mars: 26 * 365.25,
-    };
-    expect(orbitsDue({ ...all, ...inner }, 26 * 365.25)).toEqual(['jupiter']);
-    const outer = { jupiter: 26 * 365.25, saturn: 26 * 365.25 };
-    expect(orbitsDue({ ...all, ...inner, jupiter: 26 * 365.25 }, 26 * 365.25)).toEqual(['saturn']);
-    expect(orbitsDue({ ...inner, ...outer }, 26 * 365.25)).toEqual([]);
+    const then = 26 * 365.25;
+    expect(orbitsDue(all, then)).toEqual(['mercury']);
+    expect(orbitsDue({ ...all, mercury: then }, then)).toEqual(['venus']);
+    const inner = { mercury: then, venus: then, earth: then, mars: then };
+    expect(orbitsDue({ ...all, ...inner }, then)).toEqual(['jupiter']);
+    expect(orbitsDue({ ...all, ...inner, jupiter: then }, then)).toEqual(['saturn']);
+    const outer = { jupiter: then, saturn: then };
+    expect(orbitsDue({ ...all, ...inner, ...outer }, then)).toEqual(['uranus']);
+    // Neptune's line holds a quarter of its 165 years: 41, longer than the 25 the others keep.
+    expect(orbitsDue({ ...all, ...inner, ...outer, uranus: then }, then)).toEqual([]);
+    expect(orbitsDue({ ...all, ...inner, ...outer, uranus: then }, 42 * 365.25)).toContain(
+      'neptune',
+    );
   });
 });

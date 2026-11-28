@@ -6,6 +6,7 @@ import pytest
 
 from histeclipse_pipeline.planets import (
     APPARENT,
+    FAR_PLANETS,
     HELIOCENTRIC,
     PLANETS,
     horizons_url,
@@ -73,6 +74,11 @@ def test_small_bodies_can_be_asked_for_in_horizons_plain_layout() -> None:
 
 def test_covers_the_naked_eye_planets() -> None:
     assert sorted(PLANETS) == ["jupiter", "mars", "mercury", "saturn", "venus"]
+
+
+def test_uranus_and_neptune_are_asked_for_apart_by_their_barycentres() -> None:
+    assert FAR_PLANETS == {"uranus": "7", "neptune": "8"}
+    assert not set(FAR_PLANETS) & set(PLANETS)
 
 
 def test_writes_readable_json(tmp_path: Path) -> None:
