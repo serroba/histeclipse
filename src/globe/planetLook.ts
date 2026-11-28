@@ -191,13 +191,13 @@ export const PLANET_PICTURES: Readonly<Record<AnyPlanet, PlanetPicture>> = {
     map: null,
     sharp: null,
     caption:
-      'Pictured: a plain colour, the pale greenish blue of its haze as the eye would see it, worked out from Hubble’s and the Very Large Telescope’s spectra. No map of the whole planet exists: only Voyager 2 has been (1986), and saw the side then in sunlight. Irwin et al. (2024), MNRAS 527, 11521, CC BY 4.0.',
+      'Pictured: a plain colour, the pale greenish blue of its haze as the eye would see it, worked out from Hubble’s and the Very Large Telescope’s spectra. No map of the whole planet exists: only Voyager 2 has been (1986), and saw the side then in sunlight. Irwin et al. (2024), MNRAS 527, 11521, CC BY 4.0. The rings: its ten narrow ones, each a line at its measured distance, drawn far brighter than they are: the widest is under 100 km across, and they are as dark as coal. NASA’s Uranus Rings Fact Sheet.',
   },
   neptune: {
     map: null,
     sharp: null,
     caption:
-      'Pictured: a plain colour, as the eye would see it: nearly Uranus’s, a little bluer. The deep blue of Voyager 2’s pictures (1989) was stretched to show its clouds. No map of the whole planet exists. Irwin et al. (2024), MNRAS 527, 11521, CC BY 4.0.',
+      'Pictured: a plain colour, as the eye would see it: nearly Uranus’s, a little bluer. The deep blue of Voyager 2’s pictures (1989) was stretched to show its clouds. No map of the whole planet exists. Irwin et al. (2024), MNRAS 527, 11521, CC BY 4.0. The rings: three narrow ones as lines and two faint sheets of dust as bands, each at its measured distance, drawn far brighter than they are; the arcs in the outermost, Adams, are not shown. NASA’s Neptunian Rings Fact Sheet.',
   },
 };
 

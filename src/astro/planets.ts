@@ -20,7 +20,7 @@ export type PlanetName = (typeof PLANETS)[number];
  * the sky view, the tablets and the brightness formulas, which are of the naked-eye five.
  */
 export const FAR_PLANETS = ['uranus', 'neptune'] as const;
-type FarPlanet = (typeof FAR_PLANETS)[number];
+export type FarPlanet = (typeof FAR_PLANETS)[number];
 /** Every planet but Earth, nearest the Sun first: what the space view draws. */
 export const ALL_PLANETS = [...PLANETS, ...FAR_PLANETS] as const;
 export type AnyPlanet = PlanetName | FarPlanet;

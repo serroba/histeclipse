@@ -1862,6 +1862,12 @@
     "url": "https://doi.org/10.7265/a98x-0f50",
     "licence": "None stated; free to use on condition of citing it (NSIDC data use policy)"
   },
+  "nssdcRingFacts": {
+    "name": "NASA NSSDCA: the Uranus Rings and Neptunian Rings Fact Sheets",
+    "kind": "reference",
+    "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranringfact.html",
+    "licence": "NASA, public domain"
+  },
   "nssdcaChronology": {
     "name": "NSSDCA Chronology of Lunar and Planetary Exploration",
     "kind": "catalogue",
