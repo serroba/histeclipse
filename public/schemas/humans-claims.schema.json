@@ -8,6 +8,7 @@
       "const": 2
     },
     "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
       "type": "array",
       "items": {
         "type": "string",
@@ -16,18 +17,22 @@
       "minItems": 1
     },
     "credit": {
+      "description": "Whom to credit, in words.",
       "type": "string",
       "minLength": 1
     },
     "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
       "type": "string",
       "minLength": 1
     },
     "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
       "type": "string",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
     },
     "changes": {
+      "description": "What this site did to the source's data.",
       "type": "string",
       "minLength": 1
     },
@@ -125,6 +130,7 @@
             ]
           },
           "fromKa": {
+            "description": "Null for a find not directly dated (#1047): shown while its species is attested.",
             "anyOf": [
               {
                 "type": "number",
@@ -151,6 +157,7 @@
             "minLength": 1
           },
           "source": {
+            "description": "The paper that dates it.",
             "type": "object",
             "properties": {
               "citation": {
@@ -169,16 +176,19 @@
             "additionalProperties": false
           },
           "found": {
+            "description": "What was found: bones, teeth, tools, DNA.",
             "type": "string",
             "minLength": 1,
             "maxLength": 200
           },
           "dating": {
+            "description": "How it was dated: the method, and on what.",
             "type": "string",
             "minLength": 1,
             "maxLength": 200
           },
           "discovered": {
+            "description": "When it was found, and by whom, where known.",
             "anyOf": [
               {
                 "type": "string",
@@ -191,11 +201,13 @@
             ]
           },
           "matters": {
+            "description": "Why it matters, with any dispute attributed.",
             "type": "string",
             "minLength": 1,
             "maxLength": 320
           },
           "alsoRead": {
+            "description": "Other species it has been read as, and by whom (#1034).",
             "type": "array",
             "items": {
               "type": "object",
@@ -219,6 +231,7 @@
                   "type": "string"
                 },
                 "source": {
+                  "description": "The paper that dates it.",
                   "type": "object",
                   "properties": {
                     "citation": {
@@ -245,6 +258,7 @@
             }
           },
           "extraSources": {
+            "description": "Other papers the card's words rest on, such as a dispute's other side.",
             "type": "array",
             "items": {
               "type": "object",
@@ -266,6 +280,7 @@
             }
           },
           "evidence": {
+            "description": "Other studies of it than the one that dates it (#177): each bears it out or challenges it, by its kind of evidence, with what it found.",
             "type": "array",
             "items": {
               "type": "object",
@@ -293,6 +308,7 @@
                   "maxLength": 260
                 },
                 "source": {
+                  "description": "The paper that dates it.",
                   "type": "object",
                   "properties": {
                     "citation": {
@@ -321,6 +337,7 @@
             }
           },
           "wikipedia": {
+            "description": "The English Wikipedia page about the find, for its card's picture and link.",
             "type": "string",
             "minLength": 1
           }

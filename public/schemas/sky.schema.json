@@ -17,6 +17,7 @@
       "type": "object",
       "properties": {
         "hr": {
+          "description": "Harvard Revised (Bright Star Catalogue) number.",
           "type": "array",
           "items": {
             "type": "integer",
@@ -24,6 +25,7 @@
           }
         },
         "ra": {
+          "description": "J2000 right ascension and declination, degrees.",
           "type": "array",
           "items": {
             "type": "number",
@@ -40,6 +42,7 @@
           }
         },
         "pmRa": {
+          "description": "Proper motion in mas/yr: along the great circle (μα cos δ), and in declination.",
           "type": "array",
           "items": {
             "type": "number"
@@ -52,6 +55,7 @@
           }
         },
         "parallax": {
+          "description": "Parallax in mas, when measured.",
           "type": "array",
           "items": {
             "anyOf": [
@@ -65,6 +69,7 @@
           }
         },
         "radialVelocity": {
+          "description": "Radial velocity in km/s, when measured.",
           "type": "array",
           "items": {
             "anyOf": [
@@ -78,6 +83,7 @@
           }
         },
         "vmag": {
+          "description": "Visual magnitude and B−V colour index.",
           "type": "array",
           "items": {
             "type": "number"
@@ -124,6 +130,7 @@
             "minLength": 1
           },
           "rank": {
+            "description": "1 for the best-known figures, 3 for the faintest.",
             "enum": [
               1,
               2,
@@ -132,6 +139,7 @@
             "type": "number"
           },
           "label": {
+            "description": "Where the name goes: J2000 right ascension and declination, degrees.",
             "type": "array",
             "items": [
               {
@@ -144,6 +152,7 @@
             "minItems": 2
           },
           "lines": {
+            "description": "The figure, as runs of indices into the star columns.",
             "type": "array",
             "items": {
               "type": "array",

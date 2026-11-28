@@ -8,6 +8,7 @@
       "const": 1
     },
     "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
       "type": "array",
       "items": {
         "type": "string",
@@ -16,18 +17,22 @@
       "minItems": 1
     },
     "credit": {
+      "description": "Whom to credit, in words.",
       "type": "string",
       "minLength": 1
     },
     "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
       "type": "string",
       "minLength": 1
     },
     "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
       "type": "string",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
     },
     "changes": {
+      "description": "What this site did to the source's data.",
       "type": "string",
       "minLength": 1
     },
@@ -44,10 +49,12 @@
       "exclusiveMinimum": 0
     },
     "peopleChunk": {
+      "description": "Row n's person is in `people/{n / peopleChunk}.json` (#1059).",
       "type": "integer",
       "minimum": 1
     },
     "cells": {
+      "description": "South-west corners of the cells, degrees.",
       "type": "array",
       "items": {
         "type": "array",
@@ -88,6 +95,7 @@
       }
     },
     "genomes": {
+      "description": "Each: cell, years before 1950, lab label, paper (indexes into the tables).",
       "type": "array",
       "items": {
         "type": "array",

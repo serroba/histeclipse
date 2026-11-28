@@ -8,6 +8,7 @@
       "const": 1
     },
     "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
       "type": "array",
       "items": {
         "type": "string",
@@ -16,18 +17,22 @@
       "minItems": 1
     },
     "credit": {
+      "description": "Whom to credit, in words.",
       "type": "string",
       "minLength": 1
     },
     "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
       "type": "string",
       "minLength": 1
     },
     "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
       "type": "string",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
     },
     "changes": {
+      "description": "What this site did to the source's data.",
       "type": "string",
       "minLength": 1
     },
@@ -39,10 +44,12 @@
       "type": "object",
       "properties": {
         "rate": {
+          "description": "The rate of change of the whole, of the surface's balance and of the ice's flow.",
           "type": "string",
           "minLength": 1
         },
         "mass": {
+          "description": "The same three, summed from the record's first month.",
           "type": "string",
           "minLength": 1
         }
@@ -54,6 +61,7 @@
       "additionalProperties": false
     },
     "gtPerMm": {
+      "description": "The gigatonnes of ice that raise the sea by a millimetre.",
       "type": "number",
       "exclusiveMinimum": 0
     },
@@ -85,6 +93,7 @@
             }
           },
           "rate": {
+            "description": "The rate of change of the whole, of the surface's balance and of the ice's flow.",
             "type": "array",
             "items": {
               "type": "number"
@@ -121,6 +130,7 @@
             }
           },
           "mass": {
+            "description": "The same three, summed from the record's first month.",
             "type": "array",
             "items": {
               "type": "number"

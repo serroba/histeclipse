@@ -8,6 +8,7 @@
       "const": 1
     },
     "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
       "type": "array",
       "items": {
         "type": "string",
@@ -16,18 +17,22 @@
       "minItems": 1
     },
     "credit": {
+      "description": "Whom to credit, in words.",
       "type": "string",
       "minLength": 1
     },
     "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
       "type": "string",
       "minLength": 1
     },
     "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
       "type": "string",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
     },
     "changes": {
+      "description": "What this site did to the source's data.",
       "type": "string",
       "minLength": 1
     },
@@ -36,6 +41,7 @@
       "format": "uri"
     },
     "unit": {
+      "description": "What a row's values are in.",
       "const": "°C"
     },
     "series": {
@@ -46,6 +52,7 @@
       }
     },
     "since": {
+      "description": "The year emissions are counted from.",
       "type": "integer"
     },
     "method": {
@@ -56,6 +63,7 @@
       "type": "integer"
     },
     "countries": {
+      "description": "By ISO 3166-1 alpha-3 code.",
       "type": "object",
       "propertyNames": {
         "type": "string",
@@ -93,6 +101,7 @@
       }
     },
     "others": {
+      "description": "The source's other codes, kept apart.",
       "type": "object",
       "propertyNames": {
         "type": "string",
@@ -130,6 +139,7 @@
       }
     },
     "groups": {
+      "description": "The source's groupings of countries, and the world.",
       "type": "object",
       "propertyNames": {
         "type": "string",

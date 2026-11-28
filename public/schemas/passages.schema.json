@@ -37,12 +37,14 @@
             "minLength": 1
           },
           "sources": {
+            "description": "The registry's keys for its sources (`sources/registry.ts`).",
             "type": "array",
             "items": {
               "type": "string"
             }
           },
           "cite": {
+            "description": "Its source in words, where the registry does not hold it (a tablet, a chronicle).",
             "type": "string"
           },
           "anchors": {
@@ -87,6 +89,7 @@
                   "type": "string"
                 },
                 "at": {
+                  "description": "Latitude and longitude on the body, degrees; on the Moon, selenographic.",
                   "type": "array",
                   "items": [
                     {
@@ -103,6 +106,7 @@
                   "minItems": 2
                 },
                 "when": {
+                  "description": "The years it covers, astronomical (0 is 1 BCE; deep time in millions of years before).",
                   "type": "array",
                   "items": [
                     {
@@ -115,13 +119,16 @@
                   "minItems": 2
                 },
                 "label": {
+                  "description": "What it is, where it says more than its place: \"Where Eagle came down\".",
                   "type": "string",
                   "minLength": 1
                 },
                 "view": {
+                  "description": "The view that shows it: part of a link's query, laid over the view the reader has.",
                   "type": "string"
                 },
                 "pick": {
+                  "description": "The marker whose card opens there, as the globe picks it: `extinction:meishan` (#1233).",
                   "type": "string",
                   "pattern": "^[a-z]+:[A-Za-z0-9-]+$"
                 }

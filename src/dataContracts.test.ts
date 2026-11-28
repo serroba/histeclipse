@@ -21,6 +21,7 @@ import { describe, expect, it } from 'vitest';
 
 import { servedCatalogue } from '../vite.catalog.ts';
 import { IndexSchema as EclipseIndexSchema } from './data/catalog';
+import { describeFields, fieldNotes } from './data/contractNotes';
 import contractless from './data/contractless.json' with { type: 'json' };
 import { PicturesSchema } from './data/pictures';
 import { SpreadSchema as LifeSpreadSchema } from './features/life/lifeSpread';
@@ -1033,14 +1034,57 @@ const ROOT = process.cwd();
 const PUBLISHED = join(ROOT, 'public', 'schemas');
 const UPDATE = process.env['UPDATE_CONTRACTS'] === '1';
 
-/** The contract as it is published: what the schema says, under its title. */
+/**
+ * Where each contract's schema is declared, read from this file's own text: the module each
+ * schema is imported from, by the contract's id. No contract has to say it twice.
+ */
+const OWN = readFileSync(join(import.meta.dirname, 'dataContracts.test.ts'), 'utf8');
+const IMPORTED = new Map(
+  [...OWN.matchAll(/^import \{([^}]+)\} from '\.\/([^']+)';$/gm)].flatMap(
+    ([, names = '', path = '']) =>
+      names
+        .split(',')
+        .map((name) => name.trim().split(' as ').at(-1) ?? '')
+        .filter((name) => name !== '')
+        .map((name) => [name, path] as const),
+  ),
+);
+const DECLARED = new Map(
+  [...OWN.matchAll(/^ {4}id: '([^']+)',\n(?:(?! {2}\},\n)[\s\S])*? {4}schema: (\w+),$/gm)].map(
+    ([, id = '', name = '']) => [id, IMPORTED.get(name)] as const,
+  ),
+);
+
+/** The header's fields are noted once, in `data/header.ts`, for every contract. */
+const HEADER_NOTES = fieldNotes(readFileSync(join(import.meta.dirname, 'data/header.ts'), 'utf8'));
+
+/** The notes of the module the contract's schema is declared in. */
+function notesOf(contract: Contract): Map<string, string> {
+  const path = DECLARED.get(contract.id);
+  if (path === undefined) throw new Error(`${contract.id}: no module found for its schema`);
+  return fieldNotes(readFileSync(join(import.meta.dirname, `${path}.ts`), 'utf8'));
+}
+
+/**
+ * The contract as it is published: what the schema says, under its title, each field with the
+ * note its declaration carries in the source (`data/contractNotes.ts`); the header's fields, at
+ * the file's top, with the header's.
+ */
 function published(contract: Contract): string {
   const { $schema, ...shape } = toJsonSchema(contract.schema, {
     errorMode: 'ignore',
     typeMode: 'input',
   });
   const whole = { $schema, title: contract.title, description: contract.description, ...shape };
-  return `${JSON.stringify(whole, null, 2)}\n`;
+  // A file not yet on the header (#1318) may keep something else under `sources`: only a list
+  // of ids takes the header's note.
+  const sources = (shape.properties as Record<string, { items?: { type?: string } }> | undefined)?.[
+    'sources'
+  ];
+  const header = new Map(HEADER_NOTES);
+  if (sources?.items?.type !== 'string') header.delete('sources');
+  const noted = describeFields(describeFields(whole, notesOf(contract)), header, false);
+  return `${JSON.stringify(noted, null, 2)}\n`;
 }
 
 function addressOf(contract: Contract): string {

@@ -8,6 +8,7 @@
       "const": 1
     },
     "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
       "type": "array",
       "items": {
         "type": "string",
@@ -16,18 +17,22 @@
       "minItems": 1
     },
     "credit": {
+      "description": "Whom to credit, in words.",
       "type": "string",
       "minLength": 1
     },
     "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
       "type": "string",
       "minLength": 1
     },
     "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
       "type": "string",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
     },
     "changes": {
+      "description": "What this site did to the source's data.",
       "type": "string",
       "minLength": 1
     },
@@ -39,9 +44,11 @@
       "const": 10
     },
     "holeDU": {
+      "description": "Below this many Dobson units is the ozone hole.",
       "type": "number"
     },
     "encoding": {
+      "description": "A pixel's value p stands for `offsetDU + p × stepDU`; 0 for no value.",
       "type": "object",
       "properties": {
         "offsetDU": {
@@ -65,6 +72,7 @@
       "type": "integer"
     },
     "omitted": {
+      "description": "Octobers left out: the reanalysis has values for under a tenth of the Earth.",
       "type": "array",
       "items": {
         "type": "integer"
@@ -87,6 +95,7 @@
             "minLength": 1
           },
           "gridDeg": {
+            "description": "How far apart the reanalysis's own values are, degrees of latitude and of longitude.",
             "type": "array",
             "items": [
               {
@@ -99,11 +108,13 @@
             "minItems": 2
           },
           "covered": {
+            "description": "The share of the Earth's surface the month has a value for: all of it from 1979.",
             "type": "number",
             "minimum": 0,
             "maximum": 1
           },
           "minimumDU": {
+            "description": "The lowest of the month's mean ozone south of 40°S, Dobson units; null with no value there.",
             "anyOf": [
               {
                 "type": "number"
@@ -114,6 +125,7 @@
             ]
           },
           "belowMkm2": {
+            "description": "How much of the south lay under the hole's line in the month's mean, million km²; null unless all the south has values.",
             "anyOf": [
               {
                 "type": "number"

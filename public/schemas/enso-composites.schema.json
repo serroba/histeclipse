@@ -8,6 +8,7 @@
       "const": 1
     },
     "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
       "type": "string",
       "minLength": 1
     },

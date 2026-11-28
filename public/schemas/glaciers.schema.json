@@ -8,6 +8,7 @@
       "const": 1
     },
     "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
       "type": "array",
       "items": {
         "type": "string",
@@ -16,18 +17,22 @@
       "minItems": 1
     },
     "credit": {
+      "description": "Whom to credit, in words.",
       "type": "string",
       "minLength": 1
     },
     "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
       "type": "string",
       "minLength": 1
     },
     "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
       "type": "string",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
     },
     "changes": {
+      "description": "What this site did to the source's data.",
       "type": "string",
       "minLength": 1
     },
@@ -47,6 +52,7 @@
           "minLength": 1
         },
         "area": {
+          "description": "The glaciers' area in the first year, km².",
           "type": "string",
           "minLength": 1
         },
@@ -64,6 +70,7 @@
       "additionalProperties": false
     },
     "years": {
+      "description": "How the two kinds of year are counted.",
       "type": "string",
       "minLength": 1
     },
@@ -100,6 +107,7 @@
       "additionalProperties": false
     },
     "hugonnet": {
+      "description": "Hugonnet et al.'s change in surface elevation over each period, with its error.",
       "type": "object",
       "properties": {
         "credit": {
@@ -121,12 +129,14 @@
       "type": "object",
       "properties": {
         "years": {
+          "description": "How the two kinds of year are counted.",
           "type": "array",
           "items": {
             "type": "integer"
           }
         },
         "area": {
+          "description": "The glaciers' area in the first year, km².",
           "type": "number",
           "exclusiveMinimum": 0
         },
@@ -175,6 +185,7 @@
             "pattern": "^[a-z0-9-]+$"
           },
           "rgi": {
+            "description": "Its number in the Randolph Glacier Inventory.",
             "type": "integer",
             "minimum": 1,
             "maximum": 19
@@ -187,12 +198,14 @@
             "type": "object",
             "properties": {
               "years": {
+                "description": "How the two kinds of year are counted.",
                 "type": "array",
                 "items": {
                   "type": "integer"
                 }
               },
               "area": {
+                "description": "The glaciers' area in the first year, km².",
                 "type": "number",
                 "exclusiveMinimum": 0
               },
@@ -235,6 +248,7 @@
             "type": "object",
             "properties": {
               "start": {
+                "description": "When each hydrological year begins, as a decimal year.",
                 "type": "array",
                 "items": {
                   "type": "number"
@@ -393,6 +407,7 @@
             "additionalProperties": false
           },
           "hugonnet": {
+            "description": "Hugonnet et al.'s change in surface elevation over each period, with its error.",
             "type": "object",
             "properties": {
               "periods": {

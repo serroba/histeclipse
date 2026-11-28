@@ -8,6 +8,7 @@
       "const": 1
     },
     "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
       "type": "array",
       "items": {
         "type": "string",
@@ -16,16 +17,20 @@
       "minItems": 1
     },
     "credit": {
+      "description": "Whom to credit, in words.",
       "type": "string"
     },
     "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
       "type": "string"
     },
     "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
       "type": "string",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
     },
     "changes": {
+      "description": "What this site did to the source's data.",
       "type": "string",
       "minLength": 1
     },
@@ -36,12 +41,14 @@
       "type": "string"
     },
     "estimated": {
+      "description": "Where a cell had too few records in the baseline (#497): measured from a later period and shifted back by its band of latitude's difference, or its surface's where its band has none. Land and sea are shifted apart, each by its own cells.",
       "type": "object",
       "properties": {
         "from": {
           "type": "string"
         },
         "share": {
+          "description": "The share of the cells with a baseline, by area, whose baseline is estimated so.",
           "type": "number",
           "minimum": 0,
           "maximum": 1
@@ -59,6 +66,7 @@
                 "type": "string"
               },
               "share": {
+                "description": "The share of the cells with a baseline, by area, whose baseline is estimated so.",
                 "type": "number",
                 "minimum": 0,
                 "maximum": 1
@@ -104,6 +112,7 @@
       "additionalProperties": false
     },
     "years": {
+      "description": "How many years each frame averages, ending at its year.",
       "type": "integer",
       "minimum": 1
     },
@@ -136,6 +145,7 @@
             "type": "string"
           },
           "mean": {
+            "description": "The mean over land and sea with data, °C against the baseline.",
             "type": "number"
           }
         },
