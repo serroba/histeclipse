@@ -1,0 +1,137 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Where the ocean has gained heat",
+  "description": "The index of IAP’s trend maps: the heat the water column under each square metre gained, in W/m², for each period and depth range, with how each image is encoded.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "type": "string",
+      "minLength": 1
+    },
+    "changes": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "format": "uri"
+    },
+    "paper": {
+      "type": "string",
+      "format": "uri"
+    },
+    "units": {
+      "const": "W/m²"
+    },
+    "unitsNote": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceBaseline": {
+      "type": "string",
+      "minLength": 1
+    },
+    "significance": {
+      "type": "number"
+    },
+    "encoding": {
+      "type": "string",
+      "minLength": 1
+    },
+    "columns": {
+      "const": 361
+    },
+    "rows": {
+      "const": 181
+    },
+    "maps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "file": {
+            "type": "string",
+            "minLength": 1
+          },
+          "period": {
+            "type": "array",
+            "items": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "minItems": 2
+          },
+          "bound": {
+            "type": "number",
+            "minimum": 0.1
+          },
+          "mean": {
+            "type": "number"
+          },
+          "significantShare": {
+            "type": "number"
+          },
+          "layer": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "file",
+          "period",
+          "bound",
+          "mean",
+          "significantShare",
+          "layer"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "credit",
+    "licence",
+    "accessed",
+    "source",
+    "paper",
+    "units",
+    "unitsNote",
+    "sourceBaseline",
+    "significance",
+    "encoding",
+    "columns",
+    "rows",
+    "maps"
+  ],
+  "additionalProperties": false
+}

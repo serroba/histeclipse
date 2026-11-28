@@ -43,7 +43,8 @@ const Age = v.pipe(v.number(), v.minValue(0), v.maxValue(4600));
 /** How many numbers a site takes in a genus's `sites`. */
 const SITE = 6;
 
-const LifeSchema = v.pipe(
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const LifeSchema = v.pipe(
   v.strictObject({
     schemaVersion: v.literal(1),
     ...HEADER,
