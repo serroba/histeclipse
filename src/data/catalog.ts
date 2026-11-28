@@ -29,7 +29,8 @@ export const geoPoint = v.tuple([
   v.pipe(finite, v.minValue(-180), v.maxValue(180)),
 ]);
 
-const IndexSchema = v.strictObject({
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const IndexSchema = v.strictObject({
   schemaVersion: v.literal(1),
   ...HEADER_ADDED,
   kind: v.picklist(['lunar', 'solar']),

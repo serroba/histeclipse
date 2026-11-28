@@ -34,7 +34,8 @@ const PERSIAN_FROM = 198;
 const PERSIAN_UNTIL = 417;
 const RD_TO_JDN = 1_721_425;
 
-const BabylonTableSchema = v.object({
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const BabylonTableSchema = v.object({
   schemaVersion: v.literal(1),
   credit: v.string(),
   site: v.tuple([v.number(), v.number()]),

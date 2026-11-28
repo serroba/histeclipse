@@ -1,0 +1,94 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Index of an eclipse catalogue",
+  "description": "What a catalogue of solar or lunar eclipses was computed from, the years it covers, and its files: one a century, named by its first year.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "enum": [
+        "lunar",
+        "solar"
+      ],
+      "type": "string"
+    },
+    "ephemeris": {
+      "type": "string"
+    },
+    "deltaTModel": {
+      "type": "string"
+    },
+    "startYear": {
+      "type": "integer"
+    },
+    "endYear": {
+      "type": "integer"
+    },
+    "yearsPerChunk": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "chunks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "startYear": {
+            "type": "integer"
+          },
+          "file": {
+            "type": "string",
+            "pattern": "^-?\\d+\\.json$"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "startYear",
+          "file",
+          "count"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "kind",
+    "ephemeris",
+    "deltaTModel",
+    "startYear",
+    "endYear",
+    "yearsPerChunk",
+    "chunks"
+  ],
+  "additionalProperties": false
+}

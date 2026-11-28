@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Chinese years and months",
+  "description": "One row a year from `firstYear`: the Julian Day Number of its first day, its month lengths as bits (1 for 30 days, the first month in the lowest bit), and the place of its leap month (1 to 13), or 0.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "credit": {
+      "type": "string"
+    },
+    "firstYear": {
+      "type": "integer"
+    },
+    "years": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 13
+          }
+        ],
+        "minItems": 3
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "credit",
+    "firstYear",
+    "years"
+  ]
+}

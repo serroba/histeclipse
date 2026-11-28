@@ -11,7 +11,8 @@ import * as v from 'valibot';
 import type { GeoPoint } from '../core/geo';
 import { getJson, type Fetch } from '../util/fetchJson';
 
-const TimeZonesSchema = v.strictObject({
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const TimeZonesSchema = v.strictObject({
   schemaVersion: v.literal(1),
   credit: v.pipe(v.string(), v.minLength(1)),
   source: v.pipe(v.string(), v.url()),
