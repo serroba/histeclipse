@@ -10,6 +10,7 @@ from histeclipse_pipeline.pictures import (
     plain,
     titles_in,
 )
+from tests.contracts import breaches
 
 SUMMARIES: dict[str, object] = {
     "Jebel_Irhoud": {
@@ -151,6 +152,7 @@ def test_the_site_file_has_each_page_and_its_picture_if_any() -> None:
         "2026-11-04",
     )
     assert data["made"] == "2026-11-04"
+    assert breaches("pictures", data) == []
     assert data["pictures"] == {
         "Jebel Irhoud": {
             "page": "https://en.wikipedia.org/wiki/Jebel_Irhoud",
