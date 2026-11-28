@@ -1224,6 +1224,11 @@
     "url": "https://doi.org/10.5281/zenodo.16640595",
     "licence": "CC BY 4.0"
   },
+  "joseph2012": {
+    "name": "Joseph et al. 2012",
+    "kind": "paper",
+    "url": "https://doi.org/10.11646/zootaxa.3205.1.2"
+  },
   "jouzel2007": {
     "name": "EPICA Dome C, Jouzel et al. 2007",
     "kind": "dataset",
@@ -1940,6 +1945,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/ngeo2095"
   },
+  "oliveros2019": {
+    "name": "Oliveros et al. 2019",
+    "kind": "paper",
+    "url": "https://doi.org/10.1073/pnas.1813206116"
+  },
   "onnxRuntime": {
     "name": "ONNX Runtime Web",
     "kind": "model",
@@ -2117,6 +2127,11 @@
     "name": "Prša et al. 2016",
     "kind": "paper",
     "url": "https://doi.org/10.3847/0004-6256/152/2/41"
+  },
+  "prum2015": {
+    "name": "Prum et al. 2015",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature15697"
   },
   "prusti2016Gaia": {
     "name": "Gaia Collaboration, Prusti et al. (2016), The Gaia mission",
@@ -2441,6 +2456,12 @@
     "kind": "dataset",
     "url": "https://doi.org/10.1073/pnas.1118965109",
     "licence": "None stated; NOAA NCEI asks users to cite the publication, the online resource and the date accessed"
+  },
+  "stiller2024": {
+    "name": "Stiller et al. 2024",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41586-024-07323-1",
+    "licence": "CC BY 4.0"
   },
   "stix2003": {
     "name": "Stix 2003",

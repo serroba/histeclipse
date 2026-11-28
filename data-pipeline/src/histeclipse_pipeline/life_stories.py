@@ -21,10 +21,12 @@ with `curl -4` as the pipeline's downloads hang on IPv6 here:
     taxa/list.csv?base_name=<q>&rel=all_children&taxon_status=valid&show=app,parent,common
     occs/list.csv?base_name=<q>&show=paleoloc,coords&pgm=scotese
 
-`<q>` is the group's own name in PBDB (`GROUPS`), but for two: the non-avian dinosaurs are
-`Dinosauria^Aves^Ornithurae` and the reptiles `Reptilia^Dinosauria`, so no animal is told in
-two files. PBDB hangs the game birds and the toothed seabirds (Hesperornis) beside Aves, under
-Ornithurae: the birds' file, of Aves, has neither.
+`<q>` is the group's own name in PBDB (`GROUPS`), but for three, so that no animal is told in
+two files: the non-avian dinosaurs are `Dinosauria^Aves^Avialae`, the reptiles
+`Reptilia^Dinosauria`, and the birds are two downloads, of `Aves` and of `Avialae`, one after
+the other in the same file (the second without its heading). PBDB keeps its class Aves apart
+from the Avialae, where it has Archaeopteryx, the birds of the Cretaceous, and the game birds;
+`bird_backbone` hangs them all on one tree.
 """
 
 import csv
@@ -39,6 +41,7 @@ from typing import TYPE_CHECKING, cast
 import numpy as np
 from PIL import Image
 
+from histeclipse_pipeline.bird_backbone import rehang
 from histeclipse_pipeline.fossils import STEP_MA, WIDEST_SPAN_MA
 from histeclipse_pipeline.header import header
 from histeclipse_pipeline.paleotemp import COLDEST, NOTES, WARMEST
@@ -65,13 +68,36 @@ if TYPE_CHECKING:
 GROUPS: tuple[tuple[str, str, str], ...] = (
     ("mammals", "Mammals", "Mammalia"),
     ("dinosaurs", "Non-avian dinosaurs", "Dinosauria"),
-    ("birds", "Birds", "Aves"),
+    ("birds", "Birds", "Avialae"),
     ("reptiles", "Reptiles", "Reptilia"),
     ("amphibians", "Amphibians", "Amphibia"),
     ("sharks", "Sharks and rays", "Chondrichthyes"),
     ("fishes", "Ray-finned fishes", "Actinopterygii"),
     ("trilobites", "Trilobites", "Trilobita"),
     ("ammonoids", "Ammonoids", "Ammonoidea"),
+)
+#: A story file's credit, and what was done to its sources' data.
+STORY_CREDIT = (
+    f"{CREDIT}; temperatures from Scotese (2022), Global Mean Surface Temperatures "
+    "for 100 Phanerozoic Time Intervals, CC BY 4.0"
+)
+STORY_CHANGES = (
+    "Each genus's finds grouped into sites every 5 million years (finds within "
+    "500 km as one, at their middle); each site given the part of today's world "
+    "its finds are in and the temperature there on the map of its age; trace and "
+    "form names left out"
+)
+#: What is said of the birds' tree (`bird_backbone`). The studies it is hung after are named in
+#: the credit, not among the file's sources: the finds and the names are PBDB's, and which
+#: order holds which family is a fact the studies found, not data taken from them.
+BIRD_CREDIT = (
+    "; the orders of birds hung after Stiller et al. (2024) and Prum et al. (2015), the "
+    "perching birds after Oliveros et al. (2019), the parrots after Joseph et al. (2012)"
+)
+BIRD_CHANGES = (
+    "; PBDB's orders and families of birds hung on a tree after those studies, under names "
+    "PBDB has where it has them and numbers from 9,000,000 where it has not; three doubted "
+    "names (Crateropteryx, Gallornis, Hebe) left out"
 )
 #: Groups with none living, whatever PBDB's mark says of a name in them.
 ALL_EXTINCT = frozenset({"dinosaurs", "trilobites", "ammonoids"})
@@ -275,22 +301,15 @@ def story_file(  # noqa: PLR0913, PLR0917 - a group, and each thing its file is 
         msg = "the tree has no order"
         raise TypeError(msg)
     numbers = [int(number) for number in order if isinstance(number, int)]
+    birds = group_id == "birds"
     return {
         **header(
             version=1,
             sources=["pbdb", "scotese2022", "paleodem"],
-            credit=(
-                f"{CREDIT}; temperatures from Scotese (2022), Global Mean Surface Temperatures "
-                "for 100 Phanerozoic Time Intervals, CC BY 4.0"
-            ),
+            credit=STORY_CREDIT + (BIRD_CREDIT if birds else ""),
             licence="CC BY 4.0",
             accessed=accessed,
-            changes=(
-                "Each genus's finds grouped into sites every 5 million years (finds within "
-                "500 km as one, at their middle); each site given the part of today's world "
-                "its finds are in and the temperature there on the map of its age; trace and "
-                "form names left out"
-            ),
+            changes=STORY_CHANGES + (BIRD_CHANGES if birds else ""),
         ),
         "source": SOURCE,
         "id": group_id,
@@ -326,10 +345,14 @@ def write_life_stories(
     for group in groups:
         text = (cache / f"taxa-{group[0]}.csv").read_text()
         taxa = parse_taxa(text)
+        common = parse_common(text)
+        if group[0] == "birds":
+            taxa, named = rehang(taxa)
+            common |= named
         finds = parse_placed((cache / f"occs-{group[0]}.csv").read_text(), taxa)
         found = sites(finds, temperatures)
         living = set[int]() if group[0] in ALL_EXTINCT else parse_living(text)
-        built = story_file(group, taxa, parse_common(text), living, found, temperatures, accessed)
+        built = story_file(group, taxa, common, living, found, temperatures, accessed)
         kept = built["sites"]
         total += sum(1 for each in kept if each) if isinstance(kept, list) else 0
         _ = (out / f"{group[0]}.json").write_text(json.dumps(built, separators=(",", ":")) + "\n")

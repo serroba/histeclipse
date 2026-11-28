@@ -75,6 +75,53 @@ describe('finding an animal by the name a reader knows', () => {
     expect(findAnimals(groups, 'megalodon')[0]?.group).toBe('sharks');
   });
 
+  it('finds the birds by their branches: game birds, songbirds, parrots and the first birds', () => {
+    expect(found('chicken')[0]).toBe('chicken=Gallus');
+    expect(found('turkey')[0]).toBe('turkey=Meleagris');
+    expect(found('songbirds')[0]).toBe('songbirds=Passeri');
+    expect(found('singing birds')[0]).toBe('singing birds=Passeri');
+    expect(found('parrots')[0]).toBe('parrots=Psittaciformes');
+    expect(found('cockatoos')[0]).toBe('cockatoos=Cacatuoidea');
+    expect(found('kakapo')[0]).toBe('kakapo=Strigops');
+    expect(found('archaeopteryx')[0]).toBe('archaeopteryx=Archaeopteryx');
+    expect(findAnimals(groups, 'archaeopteryx')[0]?.group).toBe('birds');
+    expect(found('birds')[0]).toBe('birds=Avialae');
+  });
+
+  it('has the songbirds as a branch of the perching birds, and the parrots beside them', () => {
+    const birds = groups.find((data) => data.id === 'birds');
+    const line = (name: string): string[] => {
+      const names: string[] = [];
+      let at = birds?.nodes.find((node) => node.name === name)?.parent ?? -1;
+      while (at >= 0) {
+        names.push(birds?.nodes[at]?.name ?? '');
+        at = birds?.nodes[at]?.parent ?? -1;
+      }
+      return names;
+    };
+    expect(line('Corvus').slice(0, 5)).toEqual([
+      'Corvidae',
+      'Corvides',
+      'Passeri',
+      'Passeriformes',
+      'Psittacopasseres',
+    ]);
+    expect(line('Cacatua').slice(0, 4)).toEqual([
+      'Cacatuidae',
+      'Cacatuoidea',
+      'Psittaciformes',
+      'Psittacopasseres',
+    ]);
+    expect(line('Gallus')).toContain('Galliformes');
+    expect(line('Neornithes')).toEqual([
+      'Ornithurae',
+      'Ornithuromorpha',
+      'Ornithothoraces',
+      'Pygostylia',
+      'Avialae',
+    ]);
+  });
+
   it('knows a genus’s everyday names: the first as written, then the others of one word', () => {
     expect(everydayNames('mammals', 'Panthera')).toEqual(['lion', 'tiger', 'leopard', 'jaguar']);
     expect(everydayNames('dinosaurs', 'Tyrannosaurus')).toEqual(['t. rex']);

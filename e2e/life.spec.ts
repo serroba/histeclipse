@@ -15,6 +15,9 @@ const PIXEL = Buffer.from(
 test('finding the lion tells the cats’ story on the globe, and a dot opens its site’s card @acceptance @mobile', async ({
   page,
 }) => {
+  // Two loads of the page and a story told on each: on CI's drawn-in-software phone this took
+  // 27 of the 30 seconds a test is given, before it failed for the lack of the rest.
+  test.slow();
   const problems = collectProblems(page);
   const globe = page.getByTestId('globe');
   const panel = page.getByTestId('life-panel');
