@@ -38,6 +38,8 @@ interface CataloguePart {
   readonly units?: string | Readonly<Record<string, string>>;
   /** How its other files are named, where it says (`YYYY-MM.png`). */
   readonly files?: string;
+  /** Its contract (#1320), from the site's root: the JSON Schema the file is held to. */
+  readonly contract?: string;
   readonly reuse: Reuse;
 }
 
@@ -152,7 +154,7 @@ function unitsOf(top: Readonly<Record<string, unknown>>): CataloguePart['units']
   return text(top, 'units') ?? text(top, 'unit');
 }
 
-function partOf(file: string, json: unknown): CataloguePart {
+function partOf(file: string, json: unknown, contract?: string): CataloguePart {
   const top = isRecord(json) ? json : {};
   const version = top['schemaVersion'];
   const credit = joined(stated(json, ['credit']));
@@ -175,6 +177,7 @@ function partOf(file: string, json: unknown): CataloguePart {
     ...(changes === undefined ? {} : { changes }),
     ...(units === undefined ? {} : { units }),
     ...(files === undefined ? {} : { files }),
+    ...(contract === undefined ? {} : { contract }),
     reuse: terms === undefined ? 'unstated' : reuseOf(terms),
   };
 }
@@ -199,11 +202,13 @@ interface Gathered {
 /**
  * The catalogue of `files`. A folder is one dataset; so are the files at the top that share a
  * name (`passage-vectors.json` and `.bin`). `read` gives a JSON file's content: it is asked only
- * for the files that describe a dataset, never for the chunks.
+ * for the files that describe a dataset, never for the chunks. `contracts` names the published
+ * contract of each file that has one, by the file's path under `data/`.
  */
 export function catalogueOf(
   files: readonly ServedFile[],
   read: (path: string) => unknown,
+  contracts: ReadonlyMap<string, string> = new Map(),
 ): Catalogue {
   const gathered = new Map<string, Gathered>();
   for (const file of files) {
@@ -226,7 +231,10 @@ export function catalogueOf(
         .map((file) => (folder ? file.path.slice(id.length + 1) : file.path))
         .filter((name) => name.endsWith('.json') && !name.includes('/') && !CHUNK.test(name))
         .sort()
-        .map((name) => partOf(name, read(folder ? `${id}/${name}` : name)));
+        .map((name) => {
+          const path = folder ? `${id}/${name}` : name;
+          return partOf(name, read(path), contracts.get(path));
+        });
       return {
         id,
         path: folder ? `data/${id}/` : `data/${own.length === 1 ? (own[0]?.path ?? id) : id}`,

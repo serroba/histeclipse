@@ -158,6 +158,25 @@ describe('catalogueOf', () => {
     expect(bare.parts[0]).toEqual({ file: 'bare.json', reuse: 'unstated' });
   });
 
+  it('names the contract of each file that has one', () => {
+    const made = catalogueOf(
+      [file('a/index.json'), file('a/other.json'), file('b.json')],
+      () => ({}),
+      new Map([
+        ['a/index.json', 'schemas/a.schema.json'],
+        ['b.json', 'schemas/b.schema.json'],
+      ]),
+    );
+    const contracts = made.datasets.flatMap((dataset) =>
+      dataset.parts.map((part) => [dataset.id, part.file, part.contract]),
+    );
+    expect(contracts).toEqual([
+      ['a', 'index.json', 'schemas/a.schema.json'],
+      ['a', 'other.json', undefined],
+      ['b', 'b.json', 'schemas/b.schema.json'],
+    ]);
+  });
+
   it('sorts datasets by name and says what each reuse means', () => {
     const made = catalogueOf([file('b.json'), file('a/index.json')], () => ({}));
     expect(made.datasets.map((dataset) => dataset.id)).toEqual(['a', 'b']);
