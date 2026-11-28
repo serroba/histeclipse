@@ -406,8 +406,9 @@ def relief_tiles(args: Arguments) -> int:  # pragma: no cover - needs network ac
 
 def moon_orbits(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Fit the moons' orbits to JPL Horizons (public/data), with reference positions."""
+    only = None if args.only is None else frozenset(args.only.split(","))
     report = fetch_moon_orbits(
-        args.out, Path("../test-vectors/moons.json"), Path(".cache/moon-orbits")
+        args.out, Path("../test-vectors/moons.json"), Path(".cache/moon-orbits"), only
     )
     return _say("\n".join([*report, f"wrote {len(report)} orbits to {args.out}"]))
 
@@ -1448,6 +1449,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "--only",
                 default=None,
                 help="make only the map with this stem (planets/mars-height)",
+            )
+        if name == "moon-orbits":
+            _ = command.add_argument(
+                "--only",
+                default=None,
+                help="fit only these planets' moons (uranus,neptune), keeping the rest as filed",
             )
         if name == "p3k14c":
             _ = command.add_argument(

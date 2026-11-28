@@ -11,6 +11,7 @@ from histeclipse_pipeline.moon_orbits import (
     J2000,
     MOONS,
     START,
+    STARTS,
     STOP,
     Orbit,
     State,
@@ -57,7 +58,16 @@ def state(orbit: Orbit, jd: float) -> State:
 def test_each_moon_is_asked_of_horizons_about_its_own_planet() -> None:
     assert MOONS["phobos"] == ("401", "500@499", "mars", (317.7, 52.9))
     assert MOONS["titan"] == ("606", "500@699", "saturn", (36.4, 84.0))
-    assert len(MOONS) == 14
+    assert len(MOONS) == 21
+
+
+def test_uranus_s_moons_and_triton_go_about_the_pole_they_turn_anticlockwise_round() -> None:
+    # Opposite the IAU's north poles: Uranus's (257.311, -15.175), Neptune's steady (299.36, 43.46).
+    for moon in ("miranda", "ariel", "umbriel", "titania", "oberon"):
+        assert MOONS[moon][2:] == ("uranus", (77.311, 15.175))
+    assert MOONS["triton"] == ("801", "500@899", "neptune", (119.36, -43.46))
+    assert MOONS["proteus"] == ("808", "500@899", "neptune", (299.36, 43.46))
+    assert STARTS == {"proteus": 2378498.5, "triton": 2378498.5}
 
 
 def test_horizons_states_are_read_from_its_data_block() -> None:

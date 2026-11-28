@@ -119,6 +119,8 @@ export class BodiesInSpace {
             mars: meshes.mars.position,
             jupiter: meshes.jupiter.position,
             saturn: meshes.saturn.position,
+            uranus: meshes.uranus.position,
+            neptune: meshes.neptune.position,
           },
       sun.position,
       sunFrame,

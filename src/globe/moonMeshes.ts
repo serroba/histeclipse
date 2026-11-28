@@ -54,6 +54,15 @@ const MOON_COLOURS: Readonly<Record<MoonName, string>> = {
   titan: '#d9a05b',
   hyperion: '#a99a86',
   iapetus: '#8a7a68',
+  // Uranus's are grey, none reflecting more than a third of the light: Ariel brightest, Umbriel
+  // darkest. Proteus is among the darkest moons known; Triton's nitrogen frost is bright, pinkish.
+  miranda: '#b3b1ad',
+  ariel: '#bdbab5',
+  umbriel: '#74726f',
+  titania: '#a8a39c',
+  oberon: '#9b938b',
+  proteus: '#5c5855',
+  triton: '#d9c9c0',
 };
 
 /** Points along each drawn orbit. */

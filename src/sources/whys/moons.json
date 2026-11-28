@@ -1,6 +1,6 @@
 {
   "title": "The planets’ moons",
-  "what": "Where Mars’s, Jupiter’s and Saturn’s moons are, and what is known of each.",
+  "what": "Where the moons of Mars, Jupiter, Saturn, Uranus and Neptune are, and what is known of each.",
   "sources": [
     "jplSatellites",
     "galileoMoonMaps",
@@ -30,7 +30,14 @@
     "stofan2007",
     "nasaDragonfly",
     "nasaHyperion",
-    "nasaIapetus"
+    "nasaIapetus",
+    "nasaMiranda",
+    "nasaAriel",
+    "nasaUmbriel",
+    "nasaTitania",
+    "nasaOberon",
+    "nasaProteus",
+    "nasaTriton"
   ],
-  "how": "Mars’s two moons, Jupiter’s four large ones and Saturn’s eight go round their planets at their true sizes, each painted roughly its colour: each orbit is a mean orbit fitted to JPL’s ephemerides from 1750 to 2200, its angles turning steadily, with the swings a resonance adds (Mimas’s with Tethys, Hyperion’s with Titan). Over those years each moon is within a fifth of a degree of JPL’s place, as seen from its planet, but Mimas (half a degree) and Hyperion (four degrees). Outside them the orbits are carried on at the same rates, which says only roughly where a moon was: centuries away, where Phobos was along its orbit is unknown. Close up, twelve of them wear their missions’ global maps (Galileo and Voyager for Jupiter’s four, Cassini for Saturn’s, Viking for Phobos), each turned to keep the face it keeps to its planet; Deimos and Hyperion, with no map fit to use, keep a colour. Titan, whose ground no eye has seen through its haze, has a Light switch: its ground in near infrared (its usual map), by Cassini’s radar (a preliminary mosaic, with gaps where the radar never looked), and as it looks, all orange haze. What the bar says of each moon (who found it, what it is known for) comes from NASA’s pages on it, its missions’ pages, and the papers behind the findings, at the length its story deserves; what is not settled is said to be so."
+  "how": "Mars’s two moons, Jupiter’s four large ones, Saturn’s eight, Uranus’s five and Neptune’s Triton and Proteus go round their planets at their true sizes, each painted roughly its colour: each orbit is a mean orbit fitted to JPL’s ephemerides from 1750 to 2200 (Neptune’s moons from 1800, where JPL’s begin), its angles turning steadily, with the swings a resonance adds (Mimas’s with Tethys, Hyperion’s with Titan). Over those years each moon is within a fifth of a degree of JPL’s place, as seen from its planet, but Mimas (half a degree) and Hyperion (four degrees). Outside them the orbits are carried on at the same rates, which says only roughly where a moon was: centuries away, where Phobos was along its orbit is unknown. Close up, twelve of them wear their missions’ global maps (Galileo and Voyager for Jupiter’s four, Cassini for Saturn’s, Viking for Phobos), each turned to keep the face it keeps to its planet; Deimos and Hyperion, with no map fit to use, keep a colour, and so for now do the moons of Uranus and Neptune, of which Voyager 2 saw one sunlit side as it passed. Uranus’s moons go round its equator, which lies on its side with the planet; Triton goes round Neptune backwards, against the planet’s spin, tilted 23° to its equator. Neptune’s Nereid, small and on a long, stretched orbit a mean orbit cannot hold, is left out. Titan, whose ground no eye has seen through its haze, has a Light switch: its ground in near infrared (its usual map), by Cassini’s radar (a preliminary mosaic, with gaps where the radar never looked), and as it looks, all orange haze. What the bar says of each moon (who found it, what it is known for) comes from NASA’s pages on it, its missions’ pages, and the papers behind the findings, at the length its story deserves; what is not settled is said to be so."
 }

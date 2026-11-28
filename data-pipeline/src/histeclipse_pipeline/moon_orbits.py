@@ -1,4 +1,4 @@
-"""The orbits of the moons of Mars, Jupiter and Saturn (#335), fitted to JPL Horizons.
+"""The orbits of the planets' moons (#335, #1329), fitted to JPL Horizons.
 
 The site draws Phobos and Deimos, the four Galilean moons, and Saturn's eight largest moons
 going round their planets, at any moment it can show. Each moon's orbit is kept as mean
@@ -69,7 +69,21 @@ MOONS = {
     "titan": ("606", "500@699", "saturn", (36.4, 84.0)),
     "hyperion": ("607", "500@699", "saturn", (40.2, 83.6)),
     "iapetus": ("608", "500@699", "saturn", (288.7, 78.9)),
+    # Uranus's five large moons (#1329) go round its equator the way it spins: backwards about
+    # the IAU's north pole (257.311, -15.175), so their plane's pole is the opposite one.
+    "miranda": ("705", "500@799", "uranus", (77.311, 15.175)),
+    "ariel": ("701", "500@799", "uranus", (77.311, 15.175)),
+    "umbriel": ("702", "500@799", "uranus", (77.311, 15.175)),
+    "titania": ("703", "500@799", "uranus", (77.311, 15.175)),
+    "oberon": ("704", "500@799", "uranus", (77.311, 15.175)),
+    # Proteus keeps to Neptune's equator. Triton goes round backwards, tilted 23 degrees: its
+    # orbit and Neptune's pole both turn, in 688 years, about the pole of the pair's angular
+    # momentum (299.36, 43.46, the IAU's steady term), so its plane's pole is the opposite one.
+    "proteus": ("808", "500@899", "neptune", (299.36, 43.46)),
+    "triton": ("801", "500@899", "neptune", (119.36, -43.46)),
 }
+#: Where a moon's span starts later than the rest: Horizons has Neptune's from 1800 (TT JD).
+STARTS = {"proteus": 2378498.5, "triton": 2378498.5}
 #: Moments for the web tests' reference positions, a moon.
 CHECKS = 24
 CHECK_SEED = 3355
@@ -492,23 +506,38 @@ def fetch_states(  # pragma: no cover - needs network access
 
 
 def fetch_moon_orbits(  # pragma: no cover - needs network access
-    path: Path, checks: Path, cache: Path
+    path: Path, checks: Path, cache: Path, only: frozenset[str] | None = None
 ) -> list[str]:
     """Fit every moon's orbit, write them to ``path`` and reference positions to ``checks``.
 
-    Returns a line a moon: how far the fit strays from Horizons at the reference moments.
+    With ``only``, fit the moons of those planets and keep the others as the files have them:
+    adding a planet's moons then leaves the rest untouched, whatever Horizons has since revised.
+    Returns a line a moon fitted: how far the fit strays from Horizons at the reference moments.
     """
+    kept: dict[str, dict[str, object]] = (
+        {} if only is None else json.loads(path.read_text())["moons"]
+    )
+    kept_vectors: dict[str, object] = (
+        {} if only is None else json.loads(checks.read_text())["moons"]
+    )
     orbits: dict[str, object] = {}
     vectors: dict[str, object] = {}
     report: list[str] = []
     picker = random.Random(CHECK_SEED)  # noqa: S311 - reproducible sampling, not security
     for seed, (name, (command, center, planet, pole)) in enumerate(MOONS.items()):
+        if only is not None and planet not in only:
+            # Its reference moments are still drawn, so the next moon's are what they would be.
+            _ = [picker.uniform(START, STOP) for _ in range(CHECKS)]
+            orbits[name] = kept[name]
+            vectors[name] = kept_vectors[name]
+            continue
         first = fetch_states(command, center, [J2000], cache)[0]
         period = 2 * math.pi * math.sqrt(dot(first.r, first.r) / dot(first.v, first.v)) / 86400
-        states = fetch_states(command, center, sample_times(period, seed), cache)
+        start = STARTS.get(name, START)
+        states = fetch_states(command, center, sample_times(period, seed, (start, STOP)), cache)
         orbit = fit_orbit(planet, pole, states)
         orbits[name] = orbit_json(orbit)
-        moments = sorted(round(picker.uniform(START, STOP), 6) for _ in range(CHECKS))
+        moments = sorted(round(picker.uniform(start, STOP), 6) for _ in range(CHECKS))
         truth = fetch_states(command, center, moments, cache)
         vectors[name] = [
             {"jdTT": s.jd, "x": round(s.r[0], 1), "y": round(s.r[1], 1), "z": round(s.r[2], 1)}
@@ -526,8 +555,8 @@ def fetch_moon_orbits(  # pragma: no cover - needs network access
     _ = path.write_text(json.dumps(data, separators=(",", ":")) + "\n")
     body = {
         "description": (
-            "Positions of the moons of Mars, Jupiter and Saturn relative to their planet's "
-            "centre, ICRF, km, geometric, from JPL Horizons."
+            "Positions of the moons of Mars, Jupiter, Saturn, Uranus and Neptune relative to "
+            "their planet's centre, ICRF, km, geometric, from JPL Horizons."
         ),
         "moons": vectors,
     }

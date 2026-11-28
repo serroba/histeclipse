@@ -283,6 +283,24 @@ test('a link can centre on Uranus or Neptune, each a plain colour, its rings bri
   expect(problems).toEqual([]);
 });
 
+test('a link can centre on Triton or Titania, each with what is known of it (#1329)', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const globe = page.getByTestId('globe');
+  for (const [moon, line, known] of [
+    ['triton', 'A moon of Neptune', 'against its planet’s spin'],
+    ['titania', 'A moon of Uranus', 'The largest moon of Uranus'],
+  ] as const) {
+    await page.goto(`./?t=2024-04-08T18:17&focus=${moon}&cam=10,150,4`);
+    await globeRendered(page);
+    await expect(globe).toHaveAttribute('data-focus', moon);
+    await expect(page.getByText(line)).toBeVisible();
+    await expect(page.getByText(known)).toBeVisible();
+  }
+  expect(problems).toEqual([]);
+});
+
 test('Back from Earth to the Moon lands where the link put the camera (#581)', async ({ page }) => {
   const problems = collectProblems(page);
   const globe = page.getByTestId('globe');
