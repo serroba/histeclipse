@@ -2,20 +2,9 @@
   "carbon-budget/global.json",
   "carbon-budget/national-emissions.json",
   "carbon-budget/national-warming.json",
-  "cenogrid/index.json",
-  "drought/index.json",
-  "extremes/index.json",
   "glaciers/index.json",
-  "holocene-stacks/index.json",
-  "imbie/index.json",
   "ocean-heat/index.json",
-  "ocean-oxygen/index.json",
   "permafrost/index.json",
-  "phanda/index.json",
   "precipitation/index.json",
-  "sealevel-modern/index.json",
-  "sealevel-projections/index.json",
-  "ssp-pathways/index.json",
-  "warming-levels/index.json",
-  "warmpast/index.json"
+  "ssp-pathways/index.json"
 ]

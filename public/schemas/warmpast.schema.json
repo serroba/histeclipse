@@ -1,0 +1,212 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Warm periods of the past",
+  "description": "For each warm period, the maps of temperature change against the pre-industrial control, one a model and the ensemble’s, with the range of °C the bytes span from `coldest` to `warmest`; and how high the sea stood, as each source estimates it.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "format": "uri"
+    },
+    "quantity": {
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "const": "°C"
+    },
+    "baseline": {
+      "type": "string",
+      "minLength": 1
+    },
+    "seaLevelUnits": {
+      "type": "string",
+      "minLength": 1
+    },
+    "caption": {
+      "type": "string",
+      "minLength": 1
+    },
+    "columns": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "rows": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "coldest": {
+      "type": "number"
+    },
+    "warmest": {
+      "type": "number"
+    },
+    "periods": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "yearsAgo": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "experiment": {
+            "type": "string",
+            "minLength": 1
+          },
+          "maps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]+$"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "file": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9./-]+\\.png$"
+                },
+                "season": {
+                  "enum": [
+                    "annual",
+                    "DJF",
+                    "JJA"
+                  ],
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "models": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "mean": {
+                  "type": "number"
+                },
+                "years": {
+                  "type": "string",
+                  "pattern": "^\\d{6}-\\d{6}$"
+                },
+                "controlYears": {
+                  "type": "string",
+                  "pattern": "^\\d{6}-\\d{6}$"
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "file",
+                "season",
+                "source",
+                "models",
+                "mean"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "seaLevel": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "low": {
+                  "type": "number"
+                },
+                "high": {
+                  "type": "number"
+                },
+                "best": {
+                  "type": "number"
+                },
+                "note": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "source",
+                "note"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "yearsAgo",
+          "experiment",
+          "maps",
+          "seaLevel"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "source",
+    "quantity",
+    "units",
+    "baseline",
+    "seaLevelUnits",
+    "caption",
+    "columns",
+    "rows",
+    "coldest",
+    "warmest",
+    "periods"
+  ],
+  "additionalProperties": false
+}
