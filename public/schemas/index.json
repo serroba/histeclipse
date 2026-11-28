@@ -424,6 +424,14 @@
       ]
     },
     {
+      "id": "passages",
+      "title": "The site’s texts as passages",
+      "schema": "passages.schema.json",
+      "files": [
+        "passages.json"
+      ]
+    },
+    {
       "id": "pictures",
       "title": "Pictures for the cards",
       "schema": "pictures.schema.json",
