@@ -1,6 +1,6 @@
 /**
  * The planets as meshes in the space view, at their true sizes, squashed at the poles as they
- * are, turned to their poles, lit by the Sun; Saturn with its rings. Looks come
+ * are, turned to their poles, lit by the Sun; Saturn, Uranus and Neptune with their rings. Looks come
  * from `planetLook.ts`.
  */
 
@@ -26,7 +26,7 @@ import {
   Vector3,
 } from 'three';
 
-import { ALL_PLANETS, type AnyPlanet } from '../astro/planets';
+import { ALL_PLANETS, FAR_PLANETS, type AnyPlanet } from '../astro/planets';
 import {
   colourAt,
   planetRadius,
@@ -36,6 +36,7 @@ import {
   SATURN_RINGS_KM,
 } from './planetLook';
 import { bodyAxes } from './planetTurn';
+import { ringLines } from './ringLines';
 import { EARTH_RADIUS_KM, toScene } from './spaceFrame';
 
 export const PLANET_VERTEX = /* glsl */ `
@@ -249,6 +250,8 @@ export function createPlanetMeshes(scene: Scene): PlanetMeshes {
     }),
   );
   meshes.saturn.add(rings);
+  // Uranus's and Neptune's, as lines and faint bands (#1329).
+  for (const planet of FAR_PLANETS) meshes[planet].add(ringLines(planet));
 
   return {
     meshes,

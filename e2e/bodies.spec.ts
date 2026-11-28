@@ -262,7 +262,7 @@ test('a link can centre on Saturn, rings and all', async ({ page }) => {
   await expect(page).toHaveURL(/focus=saturn/);
 });
 
-test('a link can centre on Uranus or Neptune, each said to be a plain colour (#1329)', async ({
+test('a link can centre on Uranus or Neptune, each a plain colour, its rings brightened (#1329)', async ({
   page,
 }) => {
   const problems = collectProblems(page);
@@ -278,6 +278,7 @@ test('a link can centre on Uranus or Neptune, each said to be a plain colour (#1
     await expect(page).toHaveURL(new RegExp(`focus=${planet}`));
     await expect(page.getByRole('button', { name: `Earth from ${name}` })).toBeVisible();
     await expect(page.getByText('No map of the whole planet exists')).toBeVisible();
+    await expect(page.getByText('drawn far brighter than they are')).toBeVisible();
   }
   expect(problems).toEqual([]);
 });
