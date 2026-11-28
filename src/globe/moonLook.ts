@@ -2,7 +2,7 @@
  * The planets' moons drawn (#335, #1329): their names, sizes and planets.
  */
 
-import { MOONS, type MoonName, type MoonPlanet } from '../astro/moonOrbits';
+import { MOONS, type MeanOrbit, type MoonName, type MoonPlanet } from '../astro/moonOrbits';
 import type { PlanetView } from './planetLook';
 import { EARTH_RADIUS_KM } from './spaceFrame';
 
@@ -30,6 +30,8 @@ export const MOON_RADIUS_KM: Readonly<Record<MoonName, number>> = {
   // Not round: 424 by 390 by 396 km across.
   proteus: 210,
   triton: 1352.6,
+  // Give or take 25 km: Voyager 2's best view was from 4.7 million km.
+  nereid: 170,
 };
 
 export const MOON_NAMES: Readonly<Record<MoonName, string>> = {
@@ -54,6 +56,7 @@ export const MOON_NAMES: Readonly<Record<MoonName, string>> = {
   oberon: 'Oberon',
   proteus: 'Proteus',
   triton: 'Triton',
+  nereid: 'Nereid',
 };
 
 const MOON_LIST: readonly string[] = Object.values(MOONS).flat();
@@ -74,6 +77,27 @@ export function moonPlanet(moon: MoonName): MoonPlanet {
 export function moonsInView(focus: string): MoonPlanet | null {
   if (isMoonBody(focus)) return moonPlanet(focus);
   return MOON_PLANETS.find((planet) => planet === focus) ?? null;
+}
+
+/**
+ * The moments a moon's path is drawn through: `points` of them across one lap from `jdTT`, as
+ * days after it. They are evenly spaced round the ellipse's centre (in eccentric anomaly), not
+ * in time: a moon on a stretched orbit (Nereid's) whips past its planet, and points even in
+ * time would leave that end of its path a few straight strokes. A round orbit's come out even.
+ */
+export function pathMoments(orbit: MeanOrbit, jdTT: number, points: number): number[] {
+  const turn = 2 * Math.PI;
+  const days = 360 / orbit.longitude[1];
+  const t = jdTT - 2451545;
+  const longitude = orbit.longitude[0] + orbit.longitude[1] * t;
+  const pericentre = orbit.pericentre[0] + orbit.pericentre[1] * t;
+  // How far round from its pericentre it is now, as a share of a lap.
+  const now = ((((longitude - pericentre) / 360) % 1) + 1) % 1;
+  return Array.from({ length: points }, (_, k) => {
+    const anomaly = (turn * k) / points;
+    const share = (anomaly - orbit.eccentricity * Math.sin(anomaly)) / turn;
+    return days * ((share - now + 1) % 1);
+  });
 }
 
 /** A moon's radius, Earth radii: the scene's unit. */
@@ -104,7 +128,8 @@ function moonMap(moon: MoonName, sharp: number | null, caption: string): MoonMap
 /**
  * The moons with a mission's global map (`pipeline planet-maps`), all public domain. Deimos has
  * none fit to use, and Hyperion, tumbling and lumpy, none at all: they keep their colour. So,
- * for now, do Uranus's moons, Triton and Proteus, which Voyager 2 saw one side of, once.
+ * for now, do Uranus's moons, Triton and Proteus, which Voyager 2 saw one side of, once; Nereid
+ * it saw only as a smudge, from 4.7 million km.
  */
 export const MOON_MAPS: Readonly<Partial<Record<MoonName, MoonMap>>> = {
   phobos: moonMap(
