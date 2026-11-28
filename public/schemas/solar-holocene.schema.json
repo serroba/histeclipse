@@ -1,0 +1,107 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "The Sun through the Holocene",
+  "description": "Steinhilber et al.’s 22-year means as columns of one length: the year (astronomical), the irradiance as a difference from `reference` with its one sigma, in W/m², and the solar modulation potential with its one sigma, in MV.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "format": "uri"
+    },
+    "paper": {
+      "type": "string",
+      "format": "uri"
+    },
+    "unit": {
+      "const": "W/m²"
+    },
+    "what": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reference": {
+      "type": "number"
+    },
+    "window": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "year": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "tsi": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "tsiSigma": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "phi": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "phiSigma": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "source",
+    "paper",
+    "unit",
+    "what",
+    "reference",
+    "window",
+    "year",
+    "tsi",
+    "tsiSigma",
+    "phi",
+    "phiSigma"
+  ],
+  "additionalProperties": false
+}

@@ -100,6 +100,14 @@
       ]
     },
     {
+      "id": "energy-imbalance",
+      "title": "Earth’s energy imbalance",
+      "schema": "energy-imbalance.schema.json",
+      "files": [
+        "ocean-heat/imbalance.json"
+      ]
+    },
+    {
       "id": "enso",
       "title": "El Niño and La Niña",
       "schema": "enso.schema.json",
@@ -522,11 +530,27 @@
       ]
     },
     {
+      "id": "seaice-trend",
+      "title": "Sea ice at each pole, year by year",
+      "schema": "seaice-trend.schema.json",
+      "files": [
+        "seaice-trend/index.json"
+      ]
+    },
+    {
       "id": "sealevel",
       "title": "Global sea level through time",
       "schema": "sealevel.schema.json",
       "files": [
         "sealevel/index.json"
+      ]
+    },
+    {
+      "id": "sealevel-2000y",
+      "title": "Global sea level over the last 2,000 years",
+      "schema": "sealevel-2000y.schema.json",
+      "files": [
+        "sealevel-2000y/index.json"
       ]
     },
     {
@@ -543,6 +567,30 @@
       "schema": "sky.schema.json",
       "files": [
         "sky.json"
+      ]
+    },
+    {
+      "id": "snow-cover",
+      "title": "Snow cover of the Northern Hemisphere",
+      "schema": "snow-cover.schema.json",
+      "files": [
+        "snow-cover/index.json"
+      ]
+    },
+    {
+      "id": "solar-cmip6",
+      "title": "Total solar irradiance, 1850 to 2014",
+      "schema": "solar-cmip6.schema.json",
+      "files": [
+        "natural-forcing/solar-cmip6.json"
+      ]
+    },
+    {
+      "id": "solar-holocene",
+      "title": "The Sun through the Holocene",
+      "schema": "solar-holocene.schema.json",
+      "files": [
+        "natural-forcing/solar-holocene.json"
       ]
     },
     {
@@ -618,6 +666,22 @@
       "schema": "tree-of-life.schema.json",
       "files": [
         "tree-of-life.json"
+      ]
+    },
+    {
+      "id": "volcanic-aod",
+      "title": "The volcanoes’ veil through the Holocene",
+      "schema": "volcanic-aod.schema.json",
+      "files": [
+        "natural-forcing/volcanic-aod-holvol.json"
+      ]
+    },
+    {
+      "id": "volcanic-eruptions",
+      "title": "Eruptions of the last 2,500 years in the ice cores",
+      "schema": "volcanic-eruptions.schema.json",
+      "files": [
+        "natural-forcing/volcanic-evolv2k.json"
       ]
     },
     {
