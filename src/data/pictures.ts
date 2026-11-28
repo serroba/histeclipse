@@ -11,7 +11,8 @@ import { HEADER_ADDED } from './header';
 
 const wikimedia = v.pipe(v.string(), v.url(), v.startsWith('https://'));
 
-const PicturesSchema = v.strictObject({
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const PicturesSchema = v.strictObject({
   schemaVersion: v.literal(1),
   ...HEADER_ADDED,
   credit: v.pipe(v.string(), v.minLength(1)),

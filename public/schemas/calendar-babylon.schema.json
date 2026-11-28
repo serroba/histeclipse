@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Babylonian months",
+  "description": "The first day of each Babylonian month, as a Julian Day Number, and its length: one character of `lengths` a month, \"0\" for 29 days and \"1\" for 30. `uncertain` lists the months, counted from 0, whose first crescent was a close call.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "credit": {
+      "type": "string"
+    },
+    "site": {
+      "type": "array",
+      "items": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "minItems": 2
+    },
+    "firstDay": {
+      "type": "integer"
+    },
+    "lengths": {
+      "type": "string",
+      "pattern": "^[01]+$"
+    },
+    "uncertain": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "credit",
+    "site",
+    "firstDay",
+    "lengths",
+    "uncertain"
+  ]
+}

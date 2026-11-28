@@ -30,7 +30,8 @@ const HEADER_UNREAD = {
   units: v.optional(v.string()),
 } as const;
 
-const TableSchema = v.pipe(
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const TableSchema = v.pipe(
   v.strictObject({
     schemaVersion: v.literal(1),
     ...HEADER_UNREAD,

@@ -22,7 +22,8 @@ export const HUANGDI_OFFSET = 2697;
 /** Julian Day Number of fixed day 0. */
 const RD_TO_JDN = 1_721_425;
 
-const ChineseTableSchema = v.object({
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const ChineseTableSchema = v.object({
   schemaVersion: v.literal(1),
   credit: v.string(),
   firstYear: v.pipe(v.number(), v.integer()),
