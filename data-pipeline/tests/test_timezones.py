@@ -11,6 +11,7 @@ from histeclipse_pipeline.timezones import (
     read_zone_tab,
     timezones_file,
 )
+from tests.contracts import breaches
 
 ZONE_TAB = """# tzdb timezone descriptions
 #
@@ -70,6 +71,7 @@ def test_writes_every_zone_and_alias_with_a_place_to_a_tenth_of_a_degree() -> No
     assert places["Australia/Sydney"] == [-33.9, 151.2]
     assert places["Asia/Calcutta"] == [22.5, 88.4]
     assert "Lost/Alias" not in places
+    assert breaches("timezones", data) == []
     assert (
         data["credit"] == "The tz database (IANA), version 2026f, public domain: each zone's place"
     )
