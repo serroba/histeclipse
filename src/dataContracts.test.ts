@@ -23,6 +23,25 @@ import { servedCatalogue } from '../vite.catalog.ts';
 import { IndexSchema as EclipseIndexSchema } from './data/catalog';
 import contractless from './data/contractless.json' with { type: 'json' };
 import { PicturesSchema } from './data/pictures';
+import { IceAgeSchema as IceAgeGenomesSchema } from './data/iceAgeGenomes';
+import { AdmixtureSchema } from './data/humanAdmixture';
+import { ClaimsSchema } from './data/humanClaims';
+import { GenomesSchema } from './data/humanGenomes';
+import { RoutesSchema } from './data/humanRoutes';
+import { SpeciesSchema } from './data/humanSpecies';
+import { ExtinctionSitesSchema } from './data/extinctions';
+import { FossilsSchema } from './data/fossils';
+import { RocksSchema } from './data/rocks';
+import { VolcanoesSchema, DetailsSchema as VolcanoDetailsSchema } from './data/volcanoes';
+import { PolaritySchema } from './data/polarity';
+import { MotionSchema as PlateMotionSchema } from './data/plateMotion';
+import { DipoleSchema } from './data/dipoleMoment';
+import { EruptionsSchema } from './data/eruptions';
+import { RadiocarbonSchema } from './data/radiocarbon';
+import { FamousEclipsesSchema } from './data/famousEclipses';
+import { BoundariesSchema as PlanetaryBoundariesSchema } from './data/planetaryBoundaries';
+import { TreeOfLifeSchema } from './data/treeOfLife';
+import { WaysSchema as WaysOfLifeSchema } from './data/waysOfLife';
 import { HipStarsSchema } from './data/skyCultures';
 import { TimeZonesSchema } from './data/timezones';
 import { BabylonTableSchema } from './time/babylonian';
@@ -103,6 +122,166 @@ const CONTRACTS: readonly Contract[] = [
     description: 'A place for every zone and alias of the tz database: latitude and longitude.',
     schema: TimeZonesSchema,
     files: ['timezones.json'],
+  },
+  {
+    id: 'humans-ice-age-genomes',
+    title: 'Ice-age people in the Allen Ancient DNA Resource',
+    description:
+      'The people older than the Holocene whose DNA the Allen Ancient DNA Resource lists, gathered by place: each place with its position, its span in thousands of years ago and its people.',
+    schema: IceAgeGenomesSchema,
+    files: ['humans/aadr-ice-age.json'],
+  },
+  {
+    id: 'humans-admixture',
+    title: 'Interbreeding among human groups',
+    description:
+      'Each episode of mixing that DNA shows among Neanderthals, Denisovans and our species: when, how much, the competing estimates side by side and the evidence for and against, each with its paper; and what living people carry from it. Ages are thousands of years ago.',
+    schema: AdmixtureSchema,
+    files: ['humans/admixture.json'],
+  },
+  {
+    id: 'humans-claims',
+    title: 'Dated finds of Homo sapiens and its relatives',
+    description:
+      'Each find as its source reports it: its species, place (rounded to 0.1°), age range in thousands of years ago, the claim and its paper. Competing claims share a question.',
+    schema: ClaimsSchema,
+    files: ['humans/claims.json'],
+  },
+  {
+    id: 'humans-genomes',
+    title: 'Ancient DNA of archaic and early modern humans',
+    description:
+      'Each individual, or each cave’s sediments: what was read, how deeply, what it showed, its paper and where the data can be had. Ages are thousands of years ago.',
+    schema: GenomesSchema,
+    files: ['humans/genomes.json'],
+  },
+  {
+    id: 'humans-routes',
+    title: 'Routes people are argued to have taken',
+    description:
+      'Each route as one study argues it, drawn approximately: points are longitude then latitude, ages are thousands of years ago. Competing routes share a question.',
+    schema: RoutesSchema,
+    files: ['humans/routes.json'],
+  },
+  {
+    id: 'humans-species',
+    title: 'The Homo species',
+    description:
+      'For each species: when it lived (thousands of years ago), facts about its span, range, body, tools and DNA, each with its paper, and what is argued over, every side attributed.',
+    schema: SpeciesSchema,
+    files: ['humans/species.json'],
+  },
+  {
+    id: 'extinctions',
+    title: 'Places of the great extinctions',
+    description:
+      'Where each great extinction was caused, or is held or argued to have been, and where it is dated; each place with its position every 5 million years back on the PALEOMAP reconstruction.',
+    schema: ExtinctionSitesSchema,
+    files: ['extinctions.json'],
+  },
+  {
+    id: 'fossils',
+    title: 'Where groups of animals lived',
+    description:
+      'Fossil occurrences from the Paleobiology Database, counted by 5-million-year step and 5° cell, each at its place at that age on the PALEOMAP reconstruction.',
+    schema: FossilsSchema,
+    files: ['fossils.json'],
+  },
+  {
+    id: 'rocks',
+    title: 'Rocks at Earth’s surface and their ages',
+    description:
+      'Each unit of Macrostrat’s world geologic map: its outline, name, rock type, best age range in millions of years and colour.',
+    schema: RocksSchema,
+    files: ['rocks.json'],
+  },
+  {
+    id: 'volcanoes',
+    title: 'Volcanoes of the Holocene and their eruptions',
+    description:
+      'Each volcano of the Global Volcanism Program with its dated eruptions. Years are astronomical (0 is 1 BCE).',
+    schema: VolcanoesSchema,
+    files: ['volcanoes.json'],
+  },
+  {
+    id: 'volcano-details',
+    title: 'Volcano summaries and photos',
+    description:
+      'For the cards: each volcano’s geological summary and photo, with the photo’s credit.',
+    schema: VolcanoDetailsSchema,
+    files: ['volcano-details.json'],
+  },
+  {
+    id: 'polarity',
+    title: 'Reversals of Earth’s magnetic field',
+    description:
+      'The geomagnetic polarity time scale of GTS 2020 over the last 83 million years. Today’s field is normal; each boundary, oldest last, swaps it.',
+    schema: PolaritySchema,
+    files: ['polarity.json'],
+  },
+  {
+    id: 'plates-motion',
+    title: 'How far the main plates have moved through the ice ages',
+    description:
+      'A point on each plate carried back every 50,000 years over 2.6 million: its distance in kilometres and bearing in degrees from then to today.',
+    schema: PlateMotionSchema,
+    files: ['plates-motion.json'],
+  },
+  {
+    id: 'dipole',
+    title: 'Strength of Earth’s magnetic dipole',
+    description:
+      'The dipole moment of the GGF100k model every 50 years over the last 55,000 years.',
+    schema: DipoleSchema,
+    files: ['dipole.json'],
+  },
+  {
+    id: 'eruptions',
+    title: 'Eruptions of the Holocene in the ice cores',
+    description:
+      'HolVol v1.0, 9500 BCE to 1900 CE: each eruption’s year, the sulfur it put into the stratosphere in Tg S with its uncertainty, and its latitude where known.',
+    schema: EruptionsSchema,
+    files: ['eruptions.json'],
+  },
+  {
+    id: 'radiocarbon',
+    title: 'Radiocarbon calibration curves',
+    description:
+      'IntCal20 and SHCal20: a row for each calendar age (cal BP, years before 1950) with the radiocarbon age of the air then and its one-sigma error.',
+    schema: RadiocarbonSchema,
+    files: ['radiocarbon.json'],
+  },
+  {
+    id: 'famous-eclipses',
+    title: 'Well-known eclipses',
+    description:
+      'A hand-kept list of eclipses, each tied to a historical source. Dates are of greatest eclipse in Universal Time, in astronomical years (−762 is 763 BCE).',
+    schema: FamousEclipsesSchema,
+    files: ['famous-eclipses.json'],
+  },
+  {
+    id: 'planetary-boundaries',
+    title: 'The nine Planetary Boundaries',
+    description:
+      'Each boundary’s control variables with the values of two assessments, the Planetary Health Check 2026 and Richardson et al. (2023).',
+    schema: PlanetaryBoundariesSchema,
+    files: ['planetary-boundaries.json'],
+  },
+  {
+    id: 'tree-of-life',
+    title: 'The tree of life, trimmed',
+    description:
+      'Open Tree of Life’s synthetic tree and taxonomy, trimmed to what the site shows: the backbone down to orders, the fossil genera and their groups, and our species with its closest relatives.',
+    schema: TreeOfLifeSchema,
+    files: ['tree-of-life.json'],
+  },
+  {
+    id: 'ways-of-life',
+    title: 'How people lived over the last 10,000 years',
+    description:
+      'ArchaeoGLOBE’s regions with the archaeologists’ consensus on how widespread each way of life was at ten moments, from none (0) to widespread (3).',
+    schema: WaysOfLifeSchema,
+    files: ['ways-of-life.json'],
   },
 ];
 

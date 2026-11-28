@@ -13,7 +13,8 @@ import { HEADER_ADDED } from './header';
 
 const integer = v.pipe(v.number(), v.integer());
 
-const FossilsSchema = v.strictObject({
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const FossilsSchema = v.strictObject({
   schemaVersion: v.literal(2),
   ...HEADER_ADDED,
   credit: v.pipe(v.string(), v.minLength(1)),

@@ -17,7 +17,8 @@ import { HEADER_ADDED } from './header';
 const Index = v.pipe(v.number(), v.integer(), v.minValue(0));
 const IndexMap = v.record(v.string(), Index);
 
-const TreeOfLifeSchema = v.pipe(
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const TreeOfLifeSchema = v.pipe(
   v.strictObject({
     schemaVersion: v.literal(1),
     ...HEADER_ADDED,

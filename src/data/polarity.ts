@@ -11,7 +11,8 @@ import { elementAt } from '../util/arrays';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { HEADER, UNITS } from './header';
 
-const PolaritySchema = v.strictObject({
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const PolaritySchema = v.strictObject({
   schemaVersion: v.literal(1),
   ...HEADER,
   units: UNITS,

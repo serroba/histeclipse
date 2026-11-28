@@ -31,7 +31,8 @@ const DNA_NAMES: Readonly<Record<DnaKind, string>> = {
   sediment: 'DNA from the cave’s sediments',
 };
 
-const GenomesSchema = v.pipe(
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const GenomesSchema = v.pipe(
   v.strictObject({
     schemaVersion: v.literal(1),
     ...HEADER_ADDED,
