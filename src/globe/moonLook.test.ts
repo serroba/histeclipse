@@ -23,10 +23,17 @@ describe('the moons drawn: whose they are and how big', () => {
     expect(moonPlanet('deimos')).toBe('mars');
     expect(moonPlanet('callisto')).toBe('jupiter');
     expect(moonPlanet('iapetus')).toBe('saturn');
+    expect(moonPlanet('miranda')).toBe('uranus');
+    expect(moonPlanet('oberon')).toBe('uranus');
+    expect(moonPlanet('triton')).toBe('neptune');
+    expect(moonPlanet('proteus')).toBe('neptune');
   });
 
   it('Given the body in view, Then the moons named are its own, or its planet’s', () => {
     expect(moonsInView('jupiter')).toBe('jupiter');
+    expect(moonsInView('uranus')).toBe('uranus');
+    expect(moonsInView('triton')).toBe('neptune');
+    expect(moonsInView('venus')).toBeNull();
     expect(moonsInView('mars')).toBe('mars');
     expect(moonsInView('saturn')).toBe('saturn');
     expect(moonsInView('titan')).toBe('saturn');

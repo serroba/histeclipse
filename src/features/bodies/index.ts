@@ -23,7 +23,14 @@ import {
 } from '../../astro/bodyFacts';
 import { loadColourKeys } from '../../data/planetKeys';
 import { isNamedBody, loadPlaceNames } from '../../data/planetNames';
-import { isMoonBody, MOON_MAPS, MOON_NAMES, MOON_VIEWS, moonPlanet } from '../../globe/moonLook';
+import {
+  isMoonBody,
+  MOON_MAPS,
+  MOON_NAMES,
+  MOON_VIEWS,
+  moonPlanet,
+  moonsInView,
+} from '../../globe/moonLook';
 import { moonNameLayer } from './moonNameLayer';
 import { placeNameLayer } from './placeNameLayer';
 import {
@@ -173,7 +180,7 @@ export function mountBodies(context: BodiesContext): BodiesPart {
   );
   /** Load the moons' orbits once a planet with moons is in view, or the orbits are drawn. */
   function showMoons(body: string, orbitsShown = false): void {
-    const near = body === 'mars' || body === 'jupiter' || body === 'saturn' || isMoonBody(body);
+    const near = moonsInView(body) !== null;
     if (near || orbitsShown) moonOrbitsLoad.want();
   }
 
@@ -319,7 +326,7 @@ export function mountBodies(context: BodiesContext): BodiesPart {
           : {
               name: PLANET_NAMES[focus],
               text: planetText(planetFacts(focus, position, sunKm)),
-              // Of the planets drawn, the inner two alone have no moons (#335).
+              // Of the planets, the inner two alone have no moons (#335).
               ...(focus === 'mercury' || focus === 'venus'
                 ? { about: `${PLANET_NAMES[focus]} has no moons.` }
                 : {}),

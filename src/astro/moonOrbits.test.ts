@@ -37,6 +37,14 @@ const WITHIN: Readonly<Record<MoonName, number>> = {
   titan: 0.1,
   hyperion: 5,
   iapetus: 0.3,
+  // Miranda swings a degree and a half in 12.5 years (its resonance with Ariel).
+  miranda: 0.2,
+  ariel: 0.3,
+  umbriel: 0.3,
+  titania: 0.35,
+  oberon: 0.35,
+  proteus: 0.2,
+  triton: 0.2,
 };
 
 describe('the moons going round their planets, against JPL Horizons', () => {
@@ -51,6 +59,42 @@ describe('the moons going round their planets, against JPL Horizons', () => {
   it('Given a moon, Then it is as far from its planet as its orbit says', () => {
     const [x, y, z] = moonPosition(orbits.titan, 2451545);
     expect(Math.hypot(x, y, z) / orbits.titan.axisKm).toBeCloseTo(1, 1);
+  });
+
+  /** The pole a moon goes anticlockwise about at J2000: r × v, a unit vector. */
+  const orbitPole = (moon: MoonName): readonly [number, number, number] => {
+    const [x, y, z] = moonPosition(orbits[moon], 2451545);
+    const [x2, y2, z2] = moonPosition(orbits[moon], 2451545.01);
+    const h = [y * z2 - z * y2, z * x2 - x * z2, x * y2 - y * x2] as const;
+    const length = Math.hypot(...h);
+    return [h[0] / length, h[1] / length, h[2] / length];
+  };
+  /** A direction from its right ascension and declination, degrees. */
+  const direction = (ra: number, dec: number): readonly [number, number, number] => {
+    const r = Math.PI / 180;
+    return [
+      Math.cos(dec * r) * Math.cos(ra * r),
+      Math.cos(dec * r) * Math.sin(ra * r),
+      Math.sin(dec * r),
+    ];
+  };
+
+  it('Given Uranus’s moons, Then they go round its equator, the way it spins (#1329)', () => {
+    // Backwards about the IAU's north pole, as Uranus turns: Miranda, tilted 4°, the most off.
+    const north = direction(257.311, -15.175);
+    for (const moon of MOONS.uranus) {
+      expect(apart(orbitPole(moon), north)).toBeGreaterThan(175);
+      expect(orbits[moon].planet).toBe('uranus');
+    }
+  });
+
+  it('Given Neptune’s, Then Proteus goes round with its spin, and Triton against it, tilted 23°', () => {
+    const north = direction(299.36, 43.46);
+    expect(apart(orbitPole('proteus'), north)).toBeLessThan(2);
+    expect(180 - apart(orbitPole('triton'), north)).toBeCloseTo(23.1, 0);
+    // Triton in 5.877 days, Proteus in 26.9 hours.
+    expect(360 / orbits.triton.longitude[1]).toBeCloseTo(5.877, 3);
+    expect((360 / orbits.proteus.longitude[1]) * 24).toBeCloseTo(26.9, 1);
   });
 
   it('Given a file missing a moon, Then it is refused', async () => {

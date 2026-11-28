@@ -91,6 +91,9 @@ export const BODIES = [
   ...MOONS.mars,
   ...MOONS.jupiter,
   ...MOONS.saturn,
+  // And of Uranus and Neptune (#1329).
+  ...MOONS.uranus,
+  ...MOONS.neptune,
 ] as const;
 export type Body = (typeof BODIES)[number];
 
