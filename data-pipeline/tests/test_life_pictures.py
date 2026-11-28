@@ -316,6 +316,9 @@ def test_reads_the_names_the_apps_everyday_words_find(tmp_path: Path) -> None:
     ]
     _ = names_ts.write_text("\n".join(lines) + "\n")
     assert _everyday(names_ts) == {"Panthera", "Canis"}
+    # A file beside it whose name begins as its does is read with it.
+    _ = (tmp_path / "namesBirds.ts").write_text("  chicken: 'Gallus',\n")
+    assert _everyday(names_ts) == {"Panthera", "Canis", "Gallus"}
 
 
 def test_writes_the_site_file_from_the_cache(tmp_path: Path) -> None:

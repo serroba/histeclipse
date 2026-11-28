@@ -262,8 +262,15 @@ def _kept(path: Path) -> dict[str, Json]:
 
 
 def _everyday(names_ts: Path) -> set[str]:
-    """Read the genera and lineages the app's everyday names find (`features/life/everyday.ts`)."""
-    return set(re.findall(r":\s*'([A-Z][a-z]+)'", names_ts.read_text()))
+    """Read the genera and lineages the app's everyday names find.
+
+    They are written in `features/life/everyday.ts` and the files beside it whose names begin
+    as its does (`everydayBirds.ts`).
+    """
+    names: set[str] = set()
+    for file in sorted(names_ts.parent.glob(f"{names_ts.stem}*.ts")):
+        names.update(cast("list[str]", re.findall(r":\s*'([A-Z][a-z]+)'", file.read_text())))
+    return names
 
 
 def fetch_life_pictures(  # pragma: no cover - needs network access
