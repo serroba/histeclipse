@@ -5,7 +5,7 @@
  */
 
 import { planetCycle, sunCycle, type BodyCycle } from '../../astro/planetCycle';
-import type { PlanetName } from '../../astro/planets';
+import type { AnyPlanet } from '../../astro/planets';
 import { momentAt } from '../../eclipses/describe';
 import { PLANET_NAMES } from '../../globe/planetLook';
 import { momentJulianDay, type ViewState } from '../../state/viewState';
@@ -64,7 +64,7 @@ function cycleDate(jd: JulianDay): string {
 
 /** What the track shows of a body's cycle, at `jd` (UT). */
 function cycleView(
-  body: PlanetName | 'sun',
+  body: AnyPlanet | 'sun',
   moments: readonly DayMoment[],
   jd: number,
   playing: boolean,
@@ -110,7 +110,7 @@ export function mountCycle(context: CycleContext): CyclePart {
     },
   );
   let cycle: {
-    readonly body: PlanetName | 'sun';
+    readonly body: AnyPlanet | 'sun';
     readonly at: BodyCycle;
     readonly moments: readonly DayMoment[];
   } | null = null;

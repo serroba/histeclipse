@@ -1157,6 +1157,12 @@
     "kind": "reference",
     "url": "https://irsa.ipac.caltech.edu/IRASdocs/exp.sup/ch2/A.html"
   },
+  "irwin2024": {
+    "name": "Irwin et al. 2024, the colours of Uranus and Neptune",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/stad3761",
+    "licence": "CC BY 4.0"
+  },
   "ivezic2019Lsst": {
     "name": "Ivezić et al. (2019), LSST: from science drivers to reference design",
     "kind": "paper",

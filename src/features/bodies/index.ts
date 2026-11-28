@@ -8,7 +8,7 @@
 import { moonForFrames } from '../../astro/moonFrames';
 import { type MoonEphemeris } from '../../astro/moon';
 import { loadMoonOrbits, moonPosition, type MoonName } from '../../astro/moonOrbits';
-import { PLANETS, type PlanetEphemeris, type PlanetName } from '../../astro/planets';
+import { ALL_PLANETS, type AnyPlanet, type PlanetEphemeris } from '../../astro/planets';
 import type { Vector3 } from '../../astro/matrix';
 import { sunPositionJ2000 } from '../../astro/precession';
 import { sunDistance } from '../../astro/sun';
@@ -98,7 +98,7 @@ export interface BodiesPart {
   /** Each planet's place from Earth's centre, J2000 km, once the theory has loaded. */
   readonly planetPositions: (
     jdTT: JulianDay,
-  ) => Readonly<Record<PlanetName, readonly [number, number, number]>> | null;
+  ) => Readonly<Record<AnyPlanet, readonly [number, number, number]>> | null;
   /** The planets as an observer sees them. */
   readonly planetsSeen: (jdTT: JulianDay, sun: Vector3, observer: Vector3) => SkyPlanet[];
   /** The Moon's ephemeris, once loaded. */
@@ -220,7 +220,8 @@ export function mountBodies(context: BodiesContext): BodiesPart {
         : null,
     );
     // The Light switch, for a planet or the Moon in view with more than one way to show it.
-    const planet = state.focus === 'moon' ? 'moon' : PLANETS.find((name) => name === state.focus);
+    const planet =
+      state.focus === 'moon' ? 'moon' : ALL_PLANETS.find((name) => name === state.focus);
     const views =
       planet !== undefined
         ? PLANET_VIEWS[planet]

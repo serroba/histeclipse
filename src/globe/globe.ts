@@ -5,7 +5,7 @@
 
 import type { Focus } from './focus';
 import type { MoonName, MoonOrbits } from '../astro/moonOrbits';
-import type { Orbiting, PlanetName } from '../astro/planets';
+import type { Orbiting, AnyPlanet } from '../astro/planets';
 import type { ArrivalGrid } from '../data/dispersal';
 import type { EarthTiles } from '../data/earthTiles';
 import type { ReliefTiles } from '../data/reliefTiles';
@@ -73,11 +73,11 @@ export interface Globe {
    * asked for, or null for its painted colours. Maps are kept, so switching back is instant.
    */
   showPlanetView(
-    planet: PlanetName,
+    planet: AnyPlanet,
     view: { readonly map: string; readonly sharp: string | null } | null,
   ): void;
   /** Close up: the planet's sharper map for its view, from now on (#258). */
-  sharpenPlanet(planet: PlanetName): void;
+  sharpenPlanet(planet: AnyPlanet): void;
   /** Draw Saturn's rings as measured (#336): a strip of their colour and opacity, fetched once. */
   setSaturnRings(url: string): void;
   /** Show the Moon as another view than its usual map (#239), or null for its usual map. */

@@ -85,6 +85,8 @@ export const BODIES = [
   'mars',
   'jupiter',
   'saturn',
+  'uranus',
+  'neptune',
   // The moons of Mars, Jupiter and Saturn (#335).
   ...MOONS.mars,
   ...MOONS.jupiter,
