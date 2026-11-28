@@ -22,7 +22,8 @@ export type LineageGroup = (typeof LINEAGE_GROUPS)[number];
 const Count = v.pipe(v.number(), v.integer(), v.minValue(0));
 const Age = v.pipe(v.number(), v.minValue(0), v.maxValue(4600));
 
-const LineagesSchema = v.pipe(
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const LineagesSchema = v.pipe(
   v.strictObject({
     schemaVersion: v.literal(2),
     ...HEADER_ADDED,

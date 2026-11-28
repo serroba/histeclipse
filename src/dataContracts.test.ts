@@ -23,6 +23,32 @@ import { servedCatalogue } from '../vite.catalog.ts';
 import { IndexSchema as EclipseIndexSchema } from './data/catalog';
 import contractless from './data/contractless.json' with { type: 'json' };
 import { PicturesSchema } from './data/pictures';
+import { Co2ArchiveSchema } from './data/co2Archive';
+import { DeepAirSchema } from './data/deepAir';
+import { AmocSchema } from './data/amoc';
+import { AtmosphereSchema } from './data/atmosphere';
+import { CompositesSchema as EnsoCompositesSchema } from './data/ensoComposites';
+import { EnsoSstSchema } from './data/ensoSst';
+import { EnsoSchema } from './data/enso';
+import { GenomesSchema as AncientGenomesSchema } from './data/ancientGenomes';
+import { TemperatureSchema as HoloceneTemperatureSchema } from './data/holoceneTemperature';
+import { OutlinesSchema as IceOutlinesSchema } from './data/iceOutlines';
+import { OceanTemperatureSchema, OceanDeepSchema } from './data/oceanTemperature';
+import { OzoneSchema } from './data/ozone';
+import { MapsSchema as OzoneMapsSchema } from './data/ozoneMaps';
+import { ShellSchema as OzoneShellSchema } from './data/ozoneShell';
+import { KeysSchema as PlanetKeysSchema } from './data/planetKeys';
+import { NamesSchema as PlanetNamesSchema } from './data/planetNames';
+import { IndexSchema as PlateBoundariesIndexSchema } from './data/plateBoundaries';
+import { HeatSchema as RadiocarbonHeatSchema } from './data/radiocarbonDates';
+import { IndexSchema as SeaLevelSchema } from './data/seaLevel';
+import { PathsSchema as SpacecraftPathsSchema } from './data/spacecraftPaths';
+import { SunImagesSchema } from './data/sunImages';
+import { RecordsSchema as TemperatureRecordsSchema } from './data/temperatureRecords';
+import { IndexSchema as PaleoTempSchema } from './data/paleoTemp';
+import { LineagesSchema } from './data/lineages';
+import { ChartSchema } from './deepTime/chart';
+import { OrbitsSchema as MoonOrbitsSchema } from './astro/moonOrbits';
 import { IceAgeSchema as IceAgeGenomesSchema } from './data/iceAgeGenomes';
 import { AdmixtureSchema } from './data/humanAdmixture';
 import { ClaimsSchema } from './data/humanClaims';
@@ -291,6 +317,227 @@ const CONTRACTS: readonly Contract[] = [
       'ArchaeoGLOBE’s regions with the archaeologists’ consensus on how widespread each way of life was at ten moments, from none (0) to widespread (3).',
     schema: WaysOfLifeSchema,
     files: ['ways-of-life.json'],
+  },
+  {
+    id: 'air-co2-archive',
+    title: 'CO2 estimates of the last 455 million years, by method',
+    description:
+      'The Paleo-CO2 Data Archive’s estimates: each with its age, CO2 and range, the method behind it and the study that made it.',
+    schema: Co2ArchiveSchema,
+    files: ['air-co2-archive.json'],
+  },
+  {
+    id: 'air-deep',
+    title: 'Carbon dioxide and oxygen over the last 540 million years',
+    description:
+      'Foster, Royer & Lunt’s (2017) CO2 fit with its 68% and 95% bands and the proxy estimates it rests on, and Mills et al.’s (2023) combined O2 estimate with its range.',
+    schema: DeepAirSchema,
+    files: ['air-deep.json'],
+  },
+  {
+    id: 'amoc',
+    title: 'The Atlantic overturning (AMOC)',
+    description:
+      'The overturning measured at 26.5°N since 2004 and the reconstructions that disagree on whether it has weakened, each series in its own units and kept apart.',
+    schema: AmocSchema,
+    files: ['amoc/index.json'],
+  },
+  {
+    id: 'atmosphere',
+    title: 'Carbon dioxide and methane over the last 800,000 years',
+    description:
+      'Antarctic ice-core measurements: each with its gas age in thousands of years before 1950, its value and one sigma, with each gas’s pre-industrial level.',
+    schema: AtmosphereSchema,
+    files: ['atmosphere.json'],
+  },
+  {
+    id: 'enso-composites',
+    title: 'What El Niño and La Niña usually do to rain and temperature',
+    description:
+      'The index of the composite maps: for each index, phase and season, one image whose encoding the file states, with each variable’s bound and units.',
+    schema: EnsoCompositesSchema,
+    files: ['enso-composites/index.json'],
+  },
+  {
+    id: 'enso-sst',
+    title: 'Sea surface temperature each month since 1981',
+    description:
+      'The index of NOAA OISST’s monthly anomaly maps: the grid, the bound in °C, the baseline, how each image is encoded and how the files are named.',
+    schema: EnsoSstSchema,
+    files: ['enso-sst/index.json'],
+  },
+  {
+    id: 'enso',
+    title: 'El Niño and La Niña',
+    description:
+      'NOAA’s two indices of the tropical Pacific, each a value a month with the episodes it names.',
+    schema: EnsoSchema,
+    files: ['enso/index.json'],
+  },
+  {
+    id: 'genomes-aadr',
+    title: 'Dated ancient genomes',
+    description:
+      'Ancient individuals of the Allen Ancient DNA Resource that pass its assessment, each by 2° cell and date, with the lab’s group label and the paper that published it. Rows are positional; the file’s lists give what each index points to.',
+    schema: AncientGenomesSchema,
+    files: ['genomes/aadr.json'],
+  },
+  {
+    id: 'holocene-temperature',
+    title: 'Temperature from 800,000 years ago to now',
+    description:
+      'Four records side by side, three global means and one Antarctic record: each a series of points (year, median, low and high) with what it is measured against.',
+    schema: HoloceneTemperatureSchema,
+    files: ['holocene-temperature.json'],
+  },
+  {
+    id: 'icesheets-batchelor',
+    title: 'Outlines of the Northern Hemisphere’s ice sheets',
+    description:
+      'Batchelor et al.’s (2019) outlines for each time slice of the Quaternary: a minimum, a best estimate and a maximum extent, simplified.',
+    schema: IceOutlinesSchema,
+    files: ['icesheets/batchelor.json'],
+  },
+  {
+    id: 'ocean-temperature',
+    title: 'The ocean’s temperature at three depths each month since 1940',
+    description:
+      'The index of IAP’s monthly anomaly maps at the surface, 100 m and 700 m: the grid, each depth’s bound, the baseline and how the files are named.',
+    schema: OceanTemperatureSchema,
+    files: ['ocean-temperature/index.json'],
+  },
+  {
+    id: 'ocean-temperature-deep',
+    title: 'The deep ocean’s temperature, year by year',
+    description:
+      'The index of the yearly maps at the deep levels, each year against the 1991–2020 mean: the bound in °C, how each image is encoded and how the files are named.',
+    schema: OceanDeepSchema,
+    files: ['ocean-temperature/deep.json'],
+  },
+  {
+    id: 'ozone-history',
+    title: 'The ozone layer since 1979',
+    description:
+      'Each spring’s Antarctic ozone hole, its mean area and mean daily minimum, and the ozone-depleting gases over Antarctica year by year.',
+    schema: OzoneSchema,
+    files: ['ozone/history.json'],
+  },
+  {
+    id: 'ozone-maps',
+    title: 'Total ozone over the Earth each October',
+    description:
+      'The index of the yearly October maps from the MSR-2 reanalysis: the grid, how Dobson units are packed, and each year’s file with its minimum and the area below 220 Dobson units.',
+    schema: OzoneMapsSchema,
+    files: ['ozone/maps.json'],
+  },
+  {
+    id: 'ozone-shell',
+    title: 'The ozone layer as a surface, day by day',
+    description:
+      'The index of the daily surfaces where ozone’s partial pressure is 12 mPa, from the CAMS reanalysis: the grid, how heights and ozone amounts are packed, and each season’s file.',
+    schema: OzoneShellSchema,
+    files: ['ozone/shell.json'],
+  },
+  {
+    id: 'planet-keys',
+    title: 'Colour keys of the planets’ maps',
+    description:
+      'For each body’s height map, the stops of its key, each a height in kilometres and a colour; and the swatch keys of the other maps.',
+    schema: PlanetKeysSchema,
+    files: ['planet-keys.json'],
+  },
+  {
+    id: 'planet-names',
+    title: 'Place names on Mercury, Venus, the Moon and Mars',
+    description:
+      'The IAU’s names for each body’s largest features, largest first. Each row is positional: name, latitude, longitude (0 to 360), size in kilometres and kind of feature.',
+    schema: PlanetNamesSchema,
+    files: ['planet-names.json'],
+  },
+  {
+    id: 'plate-boundaries',
+    title: 'Where the plates met, back to 1,800 Ma',
+    description:
+      'The index of the frames of plate boundaries from Cao et al. (2024): the step between frames and the oldest age, in millions of years.',
+    schema: PlateBoundariesIndexSchema,
+    files: ['plate-boundaries/index.json'],
+  },
+  {
+    id: 'radiocarbon-dates-heat',
+    title: 'Where people left dated remains',
+    description:
+      'Archaeological radiocarbon dates of p3k14c, calibrated and counted by 1° cell and 250 calendar years over the last 12,500.',
+    schema: RadiocarbonHeatSchema,
+    files: ['radiocarbon-dates/heat.json'],
+  },
+  {
+    id: 'sealevel',
+    title: 'Global sea level through time',
+    description:
+      'Four reconstructions side by side: each a series of metres above or below today by age in thousands of years, some with a range.',
+    schema: SeaLevelSchema,
+    files: ['sealevel/index.json'],
+  },
+  {
+    id: 'spacecraft-paths',
+    title: 'Where the craft beyond Earth orbit went',
+    description:
+      'For each craft JPL Horizons has, its path in pieces. A piece is points about the Sun or Earth, each four numbers (days since JD 2400000 TT, then kilometres on each axis), or a stay at another world between two dates.',
+    schema: SpacecraftPathsSchema,
+    files: ['spacecraft-paths.json'],
+  },
+  {
+    id: 'sun-images',
+    title: 'Maps of the whole Sun from SDO',
+    description:
+      'For each channel: its label and description, the frames it was stitched from, and its map of the whole Sun and its disc.',
+    schema: SunImagesSchema,
+    files: ['sun-images.json'],
+  },
+  {
+    id: 'temperature-records',
+    title: 'Global surface temperature, record by record',
+    description:
+      'Six records on the 1850–1900 baseline, each a series of years and values with its 95% range where it gives one.',
+    schema: TemperatureRecordsSchema,
+    files: ['temperature-records/index.json'],
+  },
+  {
+    id: 'paleotemp',
+    title: 'Surface temperature since 540 Ma',
+    description:
+      'The index of Scotese’s paleotemperature maps: the ages, the grid and the range of °C the greyscale bytes span.',
+    schema: PaleoTempSchema,
+    files: ['paleotemp/index.json'],
+  },
+  {
+    id: 'time-tree',
+    title: 'A fossil group’s genera through time and place',
+    description:
+      'The Paleobiology Database’s classification of one group, with each genus’s first and last appearance and where its finds lay every 5 million years.',
+    schema: LineagesSchema,
+    files: [
+      'time-tree/ammonoids.json',
+      'time-tree/dinosaurs.json',
+      'time-tree/mammals.json',
+      'time-tree/trilobites.json',
+    ],
+  },
+  {
+    id: 'ics-chart',
+    title: 'The International Chronostratigraphic Chart',
+    description:
+      'Every unit of the ICS chart with its rank, parent, ages in millions of years with their margins of error, and the chart’s own colour.',
+    schema: ChartSchema,
+    files: ['ics-chart.json'],
+  },
+  {
+    id: 'moon-orbits',
+    title: 'Mean orbits of the planets’ moons',
+    description:
+      'For each moon, a mean orbit about its planet whose angles turn at steady rates, fitted to JPL’s ephemerides.',
+    schema: MoonOrbitsSchema,
+    files: ['moon-orbits.json'],
   },
 ];
 

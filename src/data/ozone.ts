@@ -13,7 +13,8 @@ import { getJson, type Fetch } from '../util/fetchJson';
 const year = v.pipe(v.number(), v.integer());
 const text = v.pipe(v.string(), v.minLength(1));
 
-const OzoneSchema = v.strictObject({
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const OzoneSchema = v.strictObject({
   schemaVersion: v.literal(1),
   hole: v.strictObject({
     credit: text,

@@ -1,0 +1,122 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "The deep ocean’s temperature, year by year",
+  "description": "The index of the yearly maps at the deep levels, each year against the 1991–2020 mean: the bound in °C, how each image is encoded and how the files are named.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "type": "string",
+      "minLength": 1
+    },
+    "changes": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "format": "uri"
+    },
+    "paper": {
+      "type": "string",
+      "format": "uri"
+    },
+    "units": {
+      "const": "°C"
+    },
+    "baseline": {
+      "type": "string",
+      "minLength": 1
+    },
+    "encoding": {
+      "type": "string",
+      "minLength": 1
+    },
+    "files": {
+      "type": "string",
+      "minLength": 1
+    },
+    "first": {
+      "type": "integer"
+    },
+    "last": {
+      "type": "integer"
+    },
+    "columns": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "rows": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "depths": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+$"
+          },
+          "metres": {
+            "type": "number",
+            "minimum": 0
+          },
+          "bound": {
+            "type": "number",
+            "minimum": 0.1
+          },
+          "step": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "metres",
+          "bound",
+          "step"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "credit",
+    "licence",
+    "accessed",
+    "source",
+    "paper",
+    "units",
+    "baseline",
+    "encoding",
+    "files",
+    "first",
+    "last",
+    "columns",
+    "rows",
+    "depths"
+  ],
+  "additionalProperties": false
+}

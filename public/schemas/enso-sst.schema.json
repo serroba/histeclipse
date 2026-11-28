@@ -1,0 +1,95 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Sea surface temperature each month since 1981",
+  "description": "The index of NOAA OISST’s monthly anomaly maps: the grid, the bound in °C, the baseline, how each image is encoded and how the files are named.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "type": "string",
+      "minLength": 1
+    },
+    "changes": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "format": "uri"
+    },
+    "paper": {
+      "type": "string",
+      "format": "uri"
+    },
+    "units": {
+      "const": "°C"
+    },
+    "baseline": {
+      "type": "string",
+      "minLength": 1
+    },
+    "bound": {
+      "type": "number",
+      "minimum": 0.5
+    },
+    "encoding": {
+      "type": "string",
+      "minLength": 1
+    },
+    "files": {
+      "const": "YYYY-MM.png"
+    },
+    "first": {
+      "type": "string",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+    },
+    "last": {
+      "type": "string",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+    },
+    "columns": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "rows": {
+      "type": "integer",
+      "minimum": 2
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "credit",
+    "licence",
+    "accessed",
+    "source",
+    "paper",
+    "units",
+    "baseline",
+    "bound",
+    "encoding",
+    "files",
+    "first",
+    "last",
+    "columns",
+    "rows"
+  ],
+  "additionalProperties": false
+}

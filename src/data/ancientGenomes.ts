@@ -15,7 +15,8 @@ import { HEADER_ADDED } from './header';
 
 const index = v.pipe(v.number(), v.integer(), v.minValue(0));
 
-const GenomesSchema = v.strictObject({
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const GenomesSchema = v.strictObject({
   schemaVersion: v.literal(1),
   ...HEADER_ADDED,
   credit: v.pipe(v.string(), v.minLength(1)),

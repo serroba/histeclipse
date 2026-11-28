@@ -23,7 +23,8 @@ const DepthSchema = v.strictObject({
   step: positive,
 });
 
-const OceanTemperatureSchema = v.strictObject({
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const OceanTemperatureSchema = v.strictObject({
   schemaVersion: v.literal(1),
   ...HEADER_ADDED,
   credit: text,
@@ -54,7 +55,8 @@ export type OceanTemperature = v.InferOutput<typeof OceanTemperatureSchema>;
 
 const calendarYear = v.pipe(v.number(), v.integer());
 
-const OceanDeepSchema = v.strictObject({
+/** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const OceanDeepSchema = v.strictObject({
   schemaVersion: v.literal(1),
   ...HEADER_ADDED,
   credit: text,
