@@ -86,6 +86,27 @@ describe('the moments a moon’s path is drawn through', () => {
   });
 });
 
+describe('the maps Voyager 2 left of Uranus’s moons and Triton (#1376)', () => {
+  it('Given Uranus’s moons, Then each wears its mosaic at its own 1440 pixels, no sharper', () => {
+    for (const moon of ['miranda', 'ariel', 'umbriel', 'titania', 'oberon'] as const) {
+      expect(MOON_MAPS[moon]?.map).toBe(`textures/moons/${moon}-1440.jpg`);
+      expect(MOON_MAPS[moon]?.sharp).toBeNull();
+      expect(MOON_MAPS[moon]?.caption).toContain('never seen, is black');
+    }
+  });
+
+  it('Given Triton, Then its colour map sharpens close up, and says its colours are not exact', () => {
+    expect(MOON_MAPS.triton?.map).toBe('textures/moons/triton-2048.jpg');
+    expect(MOON_MAPS.triton?.sharp).toBe('textures/moons/triton-4096.jpg');
+    expect(MOON_MAPS.triton?.caption).toContain('not exactly');
+  });
+
+  it('Given Proteus and Nereid, Then they keep a plain colour', () => {
+    expect(MOON_MAPS.proteus).toBeUndefined();
+    expect(MOON_MAPS.nereid).toBeUndefined();
+  });
+});
+
 describe('Titan by more than one light', () => {
   it('Given Titan, Then its usual view is its near-infrared map, then radar, then its haze', () => {
     const views = MOON_VIEWS.titan ?? [];

@@ -2604,6 +2604,18 @@
     "url": "https://pds-rings.seti.org/holdings/volumes/VG_28xx/VG_2801/",
     "licence": "NASA, public domain"
   },
+  "voyagerTritonMap": {
+    "name": "Voyager 2 colour map of Triton (P. Schenk, Lunar and Planetary Institute)",
+    "kind": "imagery",
+    "url": "https://astrogeology.usgs.gov/search/map/triton_voyager_2_global_color_mosaic_600m",
+    "licence": "NASA/JPL/USGS, public domain; cite its authors"
+  },
+  "voyagerUranusMoonMaps": {
+    "name": "Voyager 2 maps of Uranus’s moons (USGS Astrogeology, via JPL’s Solar System Simulator)",
+    "kind": "imagery",
+    "url": "https://space.jpl.nasa.gov/tmaps/uranus.html",
+    "licence": "NASA/JPL-Caltech/USGS; free to use with credit (JPL image use policy)"
+  },
   "vsop87": {
     "name": "VSOP87",
     "kind": "model",
