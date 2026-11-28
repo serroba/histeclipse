@@ -220,6 +220,14 @@
       ]
     },
     {
+      "id": "life-spread",
+      "title": "Where DNA says lineages arose and spread",
+      "schema": "life-spread.schema.json",
+      "files": [
+        "life-stories/spread.json"
+      ]
+    },
+    {
       "id": "moon-orbits",
       "title": "Mean orbits of the planets’ moons",
       "schema": "moon-orbits.schema.json",
