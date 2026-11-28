@@ -340,7 +340,7 @@ test('far out, the planets’ orbits can be drawn round the Sun, and go as the v
     await page.goto('./?t=2024-04-08T18:17&cam=80.0000,0.0000,300000.00');
     await globeRendered(page);
   });
-  await test.step('Then Orbits is offered, and draws Earth’s and the five planets’', async () => {
+  await test.step('Then Orbits is offered, and draws Earth’s and the seven other planets’', async () => {
     await expect(orbits).toBeVisible();
     await expect(orbits).toHaveAttribute('aria-pressed', 'false');
     await orbits.click();
