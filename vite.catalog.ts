@@ -23,12 +23,29 @@ function filesUnder(folder: string, prefix = ''): ServedFile[] {
   });
 }
 
+interface ContractList {
+  readonly contracts: readonly { readonly schema: string; readonly files: readonly string[] }[];
+}
+
+/** Each served file's contract, from the list the site publishes (`public/schemas/index.json`). */
+function publishedContracts(root: string): Map<string, string> {
+  const list = JSON.parse(
+    readFileSync(join(root, 'public', 'schemas', 'index.json'), 'utf8'),
+  ) as ContractList;
+  return new Map(
+    list.contracts.flatMap(({ schema, files }) =>
+      files.map((file) => [file, `schemas/${schema}`] as const),
+    ),
+  );
+}
+
 /** The catalogue of the data under `root`'s `public/data`, as it is now. */
 export function servedCatalogue(root: string): Catalogue {
   const data = join(root, 'public', 'data');
   return catalogueOf(
     filesUnder(data),
     (path) => JSON.parse(readFileSync(join(data, path), 'utf8')) as unknown,
+    publishedContracts(root),
   );
 }
 
