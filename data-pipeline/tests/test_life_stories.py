@@ -287,3 +287,29 @@ def test_writes_each_groups_file_from_the_cached_downloads(tmp_path: Path) -> No
     # PBDB's living mark is not read for the non-avian dinosaurs; 65 Ma has no temperature.
     assert dinosaurs["living"] == [0, 0]
     assert dinosaurs["sites"] == [[], [65, 30.0, 10.0, 1, NORTH_AMERICA, None]]
+
+
+def test_the_birds_are_hung_on_their_backbone_with_its_common_names(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def renamed(taxa: dict[int, Taxon]) -> tuple[dict[int, Taxon], dict[int, str]]:
+        return taxa, {2: "the cats, renamed"}
+
+    monkeypatch.setattr(life_stories, "rehang", renamed)
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    _ = maps(tmp_path / "maps")
+    _ = (cache / "taxa-birds.csv").write_text(MAMMALS)
+    _ = (cache / "occs-birds.csv").write_text(FINDS_HEADER + '"6","1","0","-10","20","0","20"\n')
+    out = tmp_path / "out"
+
+    group = (("birds", "Birds", "Mammalia"),)
+    assert write_life_stories(cache, tmp_path / "maps", out, group) == 1
+
+    birds = read_json(out / "birds.json")
+    assert isinstance(birds, dict)
+    assert birds["common"] == ["mammal", "the cats, renamed", "big cat"]
+    # The studies its tree is hung after are named in its credit; its data are still PBDB's.
+    assert birds["sources"] == ["pbdb", "scotese2022", "paleodem"]
+    assert isinstance(birds["credit"], str)
+    assert "Oliveros et al. (2019)" in birds["credit"]
