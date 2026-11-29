@@ -283,10 +283,25 @@
       "writes": ["public/data/life-stories"],
       "fetches": ["api.phylopic.org", "www.phylopic.org"]
     },
+    "histeclipse-pipeline gbif-aggregate": {
+      "what": "count GBIF's occurrence snapshot by class, genus and cell (on a runner near the data)",
+      "writes": ["an artifact of the GBIF snapshot aggregates workflow, read by life-living"],
+      "fetches": [
+        "api.gbif.org",
+        "doi.org",
+        "gbif-open-data-us-east-1.s3.us-east-1.amazonaws.com",
+        "www.gbif.org"
+      ]
+    },
     "histeclipse-pipeline life-living": {
-      "what": "write where each group's living genera are recorded today (GBIF occurrences)",
+      "what": "write where each group's living genera are recorded today, from GBIF's snapshot counts",
       "writes": ["public/data/life-stories"],
-      "fetches": ["api.gbif.org", "doi.org", "www.gbif.org"]
+      "fetches": [
+        "api.gbif.org",
+        "doi.org",
+        "gbif-open-data-us-east-1.s3.us-east-1.amazonaws.com",
+        "www.gbif.org"
+      ]
     },
     "histeclipse-pipeline life-spread": {
       "what": "write what DNA says of where lineages arose and when they reached other lands",

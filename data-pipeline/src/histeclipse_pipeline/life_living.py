@@ -50,9 +50,12 @@ if TYPE_CHECKING:
 
 GBIF = "https://api.gbif.org"
 SOURCE = "https://www.gbif.org"
-#: GBIF's snapshot on AWS: the bucket and its region.
+#: GBIF's snapshot on AWS: the bucket, its region, and its address on the web.
 BUCKET = "gbif-open-data-us-east-1"
 REGION = "us-east-1"
+SNAPSHOTS = "https://gbif-open-data-us-east-1.s3.us-east-1.amazonaws.com"
+#: Where a DOI resolves.
+DOI = "https://doi.org/"
 #: The story groups with living kinds, each with the classes GBIF holds them in (the class
 #: an older name is looked up in is the first).
 GROUPS: dict[str, tuple[str, ...]] = {
@@ -82,7 +85,7 @@ ROWS = 128
 ENOUGH = 3
 #: What the snapshot's citation says, read for its date and DOI.
 CITATION = re.compile(
-    r"GBIF\.org \((?P<date>[^)]+)\) GBIF Occurrence Download https://doi\.org/(?P<doi>\S+)"
+    r"GBIF\.org \((?P<date>[^)]+)\) GBIF Occurrence Download " + re.escape(DOI) + r"(?P<doi>\S+)"
 )
 
 type Fetch = Callable[[str], bytes]
@@ -226,10 +229,7 @@ def runs(numbers: list[int]) -> list[int]:
 
 def citation(snapshot: Snapshot) -> str:
     """Cite the snapshot as GBIF asks: GBIF.org, its date, and its DOI."""
-    return (
-        f"GBIF.org ({snapshot['created']}) GBIF Occurrence Download "
-        f"https://doi.org/{snapshot['doi']}"
-    )
+    return f"GBIF.org ({snapshot['created']}) GBIF Occurrence Download {DOI}{snapshot['doi']}"
 
 
 def living_file(
@@ -299,7 +299,7 @@ def latest_snapshot(listing: str) -> str:
 
 def listing_url() -> str:
     """Give the address that lists the snapshot's monthly folders."""
-    return f"https://{BUCKET}.s3.{REGION}.amazonaws.com/?list-type=2&prefix=occurrence/&delimiter=/"
+    return f"{SNAPSHOTS}/?list-type=2&prefix=occurrence/&delimiter=/"
 
 
 def aggregate(out: Path, snapshot: str = "", files: str = "*") -> int:  # pragma: no cover
@@ -313,7 +313,7 @@ def aggregate(out: Path, snapshot: str = "", files: str = "*") -> int:  # pragma
     out.mkdir(parents=True, exist_ok=True)
     month = snapshot or latest_snapshot(_fetch(listing_url()).decode())
     folder = f"occurrence/{month}"
-    citation_text = _fetch(f"https://{BUCKET}.s3.{REGION}.amazonaws.com/{folder}/citation.txt")
+    citation_text = _fetch(f"{SNAPSHOTS}/{folder}/citation.txt")
     _ = (out / "citation.txt").write_bytes(citation_text)
     con = duckdb.connect()
     for setting in (
