@@ -29,6 +29,7 @@ import { DWARF_NAMES } from '../globe/dwarfLook';
 import type { Why, WhyId } from '../sources/registry';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { column } from '../util/column';
+import { HEADER_ADDED } from '../data/header';
 
 const PASSAGE_KINDS = [
   'why',
@@ -77,7 +78,11 @@ export type Passage = v.InferOutput<typeof PassageSchema>;
 
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const PassagesSchema = v.pipe(
-  v.strictObject({ schemaVersion: v.literal(3), passages: v.array(PassageSchema) }),
+  v.strictObject({
+    schemaVersion: v.literal(3),
+    ...HEADER_ADDED,
+    passages: v.array(PassageSchema),
+  }),
   v.check(
     (document) => new Set(document.passages.map((p) => p.id)).size === document.passages.length,
     'passage ids must be unique',

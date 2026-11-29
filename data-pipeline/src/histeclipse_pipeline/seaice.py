@@ -38,7 +38,7 @@ if TYPE_CHECKING:
 
 type Grid = np.typing.NDArray[np.float64]
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 #: A byte holds concentration in steps of 0.4%: 250 is full cover.
 STEPS_PER_PERCENT = 2.5
 NSIDC_URL = "https://noaadata.apps.nsidc.org/NOAA/G02135/{pole}/monthly/geotiff/{month:02d}_{name}/{p}_{year}{month:02d}_concentration_v4.0.tif"
@@ -140,7 +140,7 @@ RASTER = raster(
                     "pieces": [{"bytes": [0, 250], "from": 0, "to": 100}],
                 }
             ],
-            of="sources",
+            of="maps",
             no_data=None,
         )
         for field, holds in [
@@ -362,11 +362,23 @@ def write_index(folder: Path, sources: list[Json]) -> None:
     """Write ``index.json``."""
     index: Json = {
         "schemaVersion": SCHEMA_VERSION,
+        "sources": ["nsidcSeaIce", "pmip4Lgm"],
+        "credit": (
+            "NSIDC Sea Ice Index, version 4 (Fetterer et al.), for today; the PMIP4/CMIP6 lgm "
+            "runs of MPI-ESM1-2-LR, MIROC-ES2L and AWI-ESM-1-1-LR, for the Last Glacial Maximum"
+        ),
+        "licence": "none stated, free to use on condition of citing it (NSIDC); CC BY 4.0 (PMIP4)",
+        "accessed": "2026-11-02",
+        "changes": (
+            "Each source's March and September concentration made into two maps, the most ice "
+            "in the year and the ice that lasts all year, on a 1° grid and packed into images"
+        ),
         "columns": COLUMNS,
         "rows": ROWS,
         "raster": RASTER,
         "stepsPerPercent": STEPS_PER_PERCENT,
-        "sources": sources,
+        # Version 1 kept these under ``sources``, where the header's list of ids now is.
+        "maps": sources,
     }
     _ = (folder / "index.json").write_text(json.dumps(index, separators=(",", ":")) + "\n")
 
