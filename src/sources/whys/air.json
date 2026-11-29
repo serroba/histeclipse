@@ -1,6 +1,7 @@
 {
   "title": "Air",
-  "what": "Carbon dioxide and methane from the ice cores, and carbon dioxide and oxygen from proxies over 540 million years.",
-  "sources": ["bereiter", "loulergue", "foster", "mills", "co2pip"],
+  "what": "Carbon dioxide and methane from the ice cores, and carbon dioxide and oxygen from proxies over 540 million years. Over the Holocene and the industrial era, carbon dioxide from the ice to 1958 and measured in the air at Mauna Loa from 1959, under the years’ slider.",
+  "sources": ["bereiter", "loulergue", "maunaLoa", "foster", "mills", "co2pip"],
+  "how": "Over the years the line is the Antarctic ice-core composite (Bereiter et al. 2015, which takes in Law Dome for the last centuries) up to 1958, then Mauna Loa’s annual means from 1959, the first full year measured; the two agree within about 2 ppm around the join, which is marked. Several cores overlap in the 20th century and scatter by a few ppm, so the line wavers there. The ice holds well-mixed air from the far south, Mauna Loa the air of the northern Pacific: a few ppm apart, as the hemispheres are. The level is set against 1750’s, 278 ppm (IPCC AR6). For a year after the last annual mean, the last one is given and named.",
   "others": "Proxy estimates scatter widely: each study’s points are shown, by method."
 }

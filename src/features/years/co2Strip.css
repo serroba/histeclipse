@@ -1,0 +1,56 @@
+/* Carbon dioxide under the years' slider (#1445): a line, the 1750 level dashed, the join of the
+   ice and the air marked; inset as the chapters are, so a share of it is a share of the slider. */
+.co2-strip {
+  margin: 3px 9px 0;
+}
+
+.co2-strip[hidden] {
+  display: none;
+}
+
+.co2-plot {
+  position: relative;
+  height: 22px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.04);
+}
+
+.co2-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.co2-line polyline {
+  fill: none;
+  stroke: #f0a868;
+  stroke-width: 1.5;
+}
+
+.co2-line .co2-level {
+  stroke: rgb(255 255 255 / 0.35);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.co2-join {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  border-left: 1px dashed rgb(240 168 104 / 0.7);
+}
+
+.co2-join[hidden] {
+  display: none;
+}
+
+.co2-caption {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--ink-muted);
+}

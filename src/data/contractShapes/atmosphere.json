@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lines": 0,
+  "lines": 1,
   "shape": {
     "type": "object",
     "properties": {
@@ -100,12 +100,53 @@
           ],
           "additionalProperties": false
         }
+      },
+      "co2Measured": {
+        "type": "object",
+        "properties": {
+          "credit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "number",
+                  "minimum": 0
+                }
+              ],
+              "minItems": 3
+            },
+            "minItems": 2
+          }
+        },
+        "required": [
+          "credit",
+          "url",
+          "points"
+        ],
+        "additionalProperties": false
       }
     },
     "required": [
       "schemaVersion",
       "source",
-      "gases"
+      "gases",
+      "co2Measured"
     ],
     "additionalProperties": false
   }

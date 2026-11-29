@@ -25,6 +25,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
 
 from histeclipse_pipeline import (
+    atmosphere,
     cryosphere,
     enso,
     enso_early,
@@ -72,6 +73,12 @@ def _seaice_pins() -> tuple[LivingPin, ...]:
 
 
 LIVING_PINS: tuple[LivingPin, ...] = (
+    LivingPin(
+        "Mauna Loa CO2 annual means",
+        "atmosphere",
+        atmosphere.MLO_URL,
+        atmosphere.MLO_SHA256,
+    ),
     LivingPin(
         "GISTEMP v4",
         "temperature-records",

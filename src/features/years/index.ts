@@ -12,6 +12,9 @@ import { loadRadiocarbon, type Radiocarbon } from '../../data/radiocarbon';
 import { eruptionsBetween, loadEruptions } from '../../data/eruptions';
 import { RADIOCARBON_EVENTS } from '../../data/radiocarbonEvents';
 import { createRadiocarbonStrip } from './radiocarbonStrip';
+import { co2Shown, createCo2Strip } from './co2Strip';
+import { loadAtmosphere } from '../../data/atmosphere';
+import { element } from '../../ui/dom';
 import { loadOnce, type LoadOnce } from '../../state/loadOnce';
 import { type Layer, type ViewState } from '../../state/viewState';
 import { astronomicalYear, formatYear } from '../../time/year';
@@ -83,6 +86,8 @@ export function mountYears(context: YearsContext): YearsPart {
       marks: yearTicks,
     },
   );
+  // Carbon dioxide under the slider with the Air layer on (#1445): the ice, then Mauna Loa.
+  const co2Strip = createCo2Strip(context.why('air', 'Air'));
   const radiocarbonStrip = createRadiocarbonStrip(
     context.why('radiocarbon', 'Carbon-14 in the air'),
     (curve, name) => {
@@ -118,7 +123,7 @@ export function mountYears(context: YearsContext): YearsPart {
       },
     },
     historyBands.root,
-    radiocarbonStrip.root,
+    element('div', {}, radiocarbonStrip.root, co2Strip.root),
     context.why('industrial', 'The industrial era’s phases'),
   );
   // The curves and the eruptions the ice cores record (HolVol), under the curve, loaded when the
@@ -134,6 +139,7 @@ export function mountYears(context: YearsContext): YearsPart {
         },
         refresh: () => {
           showRadiocarbon(store.get());
+          co2Strip.render(co2Shown(store.get(), atmosphereLoad, window.shown(store.get())));
         },
       },
       retryInNotice: true,
@@ -143,6 +149,9 @@ export function mountYears(context: YearsContext): YearsPart {
   );
   const eruptionsLoad = once('the eruptions', () =>
     loadEruptions(`${base}data/eruptions.json`, fetchJson),
+  );
+  const atmosphereLoad = once('the air’s carbon dioxide', () =>
+    loadAtmosphere(`${base}data/atmosphere.json`, fetchJson),
   );
   /** The strip, for the years shown, from the curve of the hemisphere one stands in. */
   function showRadiocarbon(state: ViewState): void {
@@ -257,6 +266,7 @@ export function mountYears(context: YearsContext): YearsPart {
     window.fitNew(state, historyPlaying);
     const shown = window.shown(state);
     showRadiocarbon(state);
+    co2Strip.render(co2Shown(state, atmosphereLoad, window.shown(state)));
     // Unclamped: the years run past 1950, where deep time's present stops.
     const maOf = (year: number): number => (1950 - year) / 1e6;
     historyBands.render({

@@ -693,9 +693,9 @@ def icesheets(args: Arguments) -> int:  # pragma: no cover - needs network acces
 
 
 def atmosphere(args: Arguments) -> int:  # pragma: no cover - needs network access
-    """Write CO2 and methane over 800,000 years from Antarctic ice cores (NOAA)."""
+    """Write CO2 and methane from Antarctic ice cores, and CO2 measured at Mauna Loa (NOAA)."""
     count = fetch_atmosphere(args.out)
-    return _say(f"wrote {count} ice-core gas measurements to {args.out}")
+    return _say(f"wrote {count} gas measurements to {args.out}")
 
 
 def ways(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1331,7 +1331,7 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     ),
     "atmosphere": (
         atmosphere,
-        "write CO2 and methane over 800,000 years from Antarctic ice cores (NOAA)",
+        "write CO2 and methane from Antarctic ice cores, and CO2 measured at Mauna Loa (NOAA)",
         "output JSON file",
     ),
     "ways": (

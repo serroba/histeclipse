@@ -76,7 +76,6 @@
             "exclusiveMinimum": 0
           },
           "points": {
-            "description": "Each: thousands of years ago, value, 1σ; youngest first.",
             "type": "array",
             "items": {
               "type": "array",
@@ -112,12 +111,56 @@
         ],
         "additionalProperties": false
       }
+    },
+    "co2Measured": {
+      "type": "object",
+      "properties": {
+        "credit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": [
+              {
+                "type": "integer",
+                "title": "year"
+              },
+              {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "title": "value"
+              },
+              {
+                "type": "number",
+                "minimum": 0,
+                "title": "sigma"
+              }
+            ],
+            "minItems": 3
+          },
+          "minItems": 2
+        }
+      },
+      "required": [
+        "credit",
+        "url",
+        "points"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
     "schemaVersion",
     "source",
-    "gases"
+    "gases",
+    "co2Measured"
   ],
   "additionalProperties": false
 }

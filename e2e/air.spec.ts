@@ -94,3 +94,33 @@ test('over 540 million years, Air gives CO₂ and O₂ with their ranges, and ni
   });
   expect(problems).toEqual([]);
 });
+
+test('over the years, Air draws carbon dioxide under the slider: the ice, then Mauna Loa (#1445) @acceptance @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const strip = page.getByTestId('co2-strip').filter({ visible: true });
+  const label = strip.getByTestId('co2-label');
+  await test.step('Given the industrial era with Air on, Then the strip says the latest measured mean against 1750', async () => {
+    await page.goto('./?layers=air');
+    await globeRendered(page);
+    await expect(strip).toBeVisible();
+    await expect(label).toHaveText(
+      /^CO₂: 4\d\d ppm, Mauna Loa’s 20\d\d mean, ±0\.\d · 1\d\d% of 1750 \(278 ppm\)$/,
+    );
+    await expect(strip.locator('.co2-join')).toBeVisible();
+  });
+  await test.step('Given 1500, Then the level is the Antarctic ice’s', async () => {
+    await page.goto('./?t=1500-01-01T00:00&layers=air');
+    await globeRendered(page);
+    await expect(label).toHaveText(
+      /^CO₂: 2[78]\d ppm, in the Antarctic ice, ±\d+ · (9\d|10\d)% of 1750/,
+    );
+  });
+  await test.step('Given 1500 without Air, Then no strip', async () => {
+    await page.goto('./?t=1500-01-01T00:00');
+    await globeRendered(page);
+    await expect(page.getByTestId('co2-strip')).toBeHidden();
+  });
+  expect(problems).toEqual([]);
+});

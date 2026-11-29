@@ -1699,6 +1699,12 @@
     "url": "https://doi.org/10.5194/gmd-10-2247-2017",
     "licence": "CC BY-SA 4.0 (as the data file states); our annual means derived from it are shared under the same licence"
   },
+  "maunaLoa": {
+    "name": "Mauna Loa CO₂, NOAA GML and Scripps",
+    "kind": "dataset",
+    "url": "https://gml.noaa.gov/ccgg/trends/data.html",
+    "licence": "None stated; NOAA GML gives the data freely and asks for credit"
+  },
   "maurice2020": {
     "name": "Maurice et al. 2020",
     "kind": "paper",

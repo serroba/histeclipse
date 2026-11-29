@@ -387,9 +387,9 @@
       "fetches": ["doi.org", "hs.pangaea.de"]
     },
     "histeclipse-pipeline atmosphere": {
-      "what": "write CO2 and methane over 800,000 years from Antarctic ice cores (NOAA)",
+      "what": "write CO2 and methane from Antarctic ice cores, and CO2 measured at Mauna Loa (NOAA)",
       "writes": ["public/data/atmosphere.json"],
-      "fetches": ["www.ncei.noaa.gov"]
+      "fetches": ["gml.noaa.gov", "www.ncei.noaa.gov"]
     },
     "histeclipse-pipeline ways": {
       "what": "write how people lived by region over 10,000 years (ArchaeoGLOBE, CC0)",

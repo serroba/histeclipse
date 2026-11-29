@@ -1,6 +1,13 @@
 """Tests for the ice-core CO2 and methane records."""
 
-from histeclipse_pipeline.atmosphere import Point, atmosphere_file, parse_ch4, parse_co2
+from histeclipse_pipeline.atmosphere import (
+    Point,
+    Year,
+    atmosphere_file,
+    parse_ch4,
+    parse_co2,
+    parse_mlo,
+)
 from tests.contracts import breaches
 
 CO2 = """# Antarctic Ice Cores Revised 800KYr CO2 Data
@@ -19,6 +26,23 @@ Depth      Gas Age   CH4 mean   1s    Lab.
 """
 
 
+MLO = """# --------------------------------------------------------------------
+# USE OF NOAA GML DATA
+# year     mean      unc
+  1960   316.91     0.12
+  1959   315.98     0.12
+  2025   427.35     0.12
+"""
+
+
+def test_reads_mauna_loas_annual_means_oldest_first() -> None:
+    assert parse_mlo(MLO) == [
+        Year(year=1959, value=315.98, unc=0.12),
+        Year(year=1960, value=316.91, unc=0.12),
+        Year(year=2025, value=427.35, unc=0.12),
+    ]
+
+
 def test_reads_the_co2_composite_youngest_first() -> None:
     assert parse_co2(CO2) == [
         Point(ka=-0.05103, value=368.02, sigma=0.06),
@@ -34,7 +58,7 @@ def test_reads_the_methane_record() -> None:
 
 
 def test_the_site_file_gives_each_gas_its_unit_sources_and_points() -> None:
-    data = atmosphere_file(parse_co2(CO2), parse_ch4(CH4))
+    data = atmosphere_file(parse_co2(CO2), parse_ch4(CH4), parse_mlo(MLO))
     assert breaches("atmosphere", data) == []
     gases = data["gases"]
     assert isinstance(gases, list)
@@ -44,3 +68,7 @@ def test_the_site_file_gives_each_gas_its_unit_sources_and_points() -> None:
     assert (co2["unit"], co2["preindustrial"], co2["doi"]) == ("ppm", 278, "10.1002/2014GL061957")
     assert co2["points"] == [[-0.051, 368.02, 0.06], [805.669, 207.29, 2.2]]
     assert (ch4["unit"], ch4["preindustrial"]) == ("ppb", 729)
+    measured = data["co2Measured"]
+    assert isinstance(measured, dict)
+    assert measured["points"] == [[1959, 315.98, 0.12], [1960, 316.91, 0.12], [2025, 427.35, 0.12]]
+    assert data["sources"] == ["bereiter", "loulergue", "maunaLoa"]
