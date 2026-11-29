@@ -11,17 +11,20 @@ under ``raster``, for each kind of image it lists:
   image has no entry of its own.
 - ``grid``: where each pixel is. ``nodes``: row ``r`` at latitude ``north - r * step``, column
   ``c`` at longitude ``west + c * step``, both edges included, so the last column may repeat the
-  first. ``cells``: the same, each value at the centre of its cell, half a step in. ``section``:
+  first; a grid of cells is described by their centres. ``section``:
   a vertical slice, rows at the depths listed under ``levels`` (surface first), columns cells
   from ``west`` to ``east``.
 - ``channels``: what each of R, G, B, A (or L, the one channel of a greyscale image) holds. A byte
   ``b`` in a piece's ``bytes`` ``[first, last]`` stands for
   ``from + (to - from) * (b - first) / (last - first)``. A ``from`` or ``to`` given as a name is
-  the number under that name on the image's entry, or else on the index; a leading ``-``
-  negates it. ``categories`` names what each byte means instead; ``constant`` is a byte every
-  pixel has, holding nothing to read. A channel's own ``noData`` names the channel and bytes
+  the number under that name on the image's entry, else on the objects that hold the entry
+  along ``of`` (innermost first), else on the index; a leading ``-`` negates it.
+  ``categories`` names what each byte means instead; ``constant`` is a byte every pixel has,
+  holding nothing to read. A channel's own ``noData`` names the channel and bytes
   that mean it has no value at a pixel.
 - ``noData``: the channel and bytes that mean a pixel has no value in any channel.
+- ``stack``: where one image holds several grids one under the other, the field of the entry
+  that says how many; the first is at the top.
 
 :func:`decode` reads an image back by that description alone. The tests read every kind of
 image the site serves with it, so the description cannot drift from the packing.
@@ -125,6 +128,11 @@ def image(
     if no_data is not None:
         made["noData"] = no_data
     return made
+
+
+def stacked(described: dict[str, Json], field: str) -> dict[str, Json]:
+    """Say an image holds several grids one under the other, as many as its entry's ``field``."""
+    return {**described, "stack": field}
 
 
 def raster(*images: dict[str, Json]) -> dict[str, Json]:
@@ -250,14 +258,22 @@ def decode(data: bytes, kind: Mapping[str, Json], scale: Scale) -> dict[str, Gri
     return read
 
 
-def two_temperatures(this: str, other: str, other_known: str) -> list[dict[str, Json]]:
-    """Describe images that hold two temperatures, each with its own mask, as ``krapp`` packs them.
+def two_values(
+    this: str, other: str, other_known: str, scale: tuple[Bound, Bound], units: str
+) -> list[dict[str, Json]]:
+    """Describe images that hold two values, each with its own mask, as ``krapp`` packs them.
 
-    R and G share the index's ``coldest`` to ``warmest`` scale, so a change is R minus G.
+    R and G share one scale, so a change is R minus G; B is G's mask and A is R's.
     """
+    low, high = scale
     return [
-        masked(linear("R", this, "coldest", "warmest", "°C"), "A"),
-        masked(linear("G", other, "coldest", "warmest", "°C"), "B"),
+        masked(linear("R", this, low, high, units), "A"),
+        masked(linear("G", other, low, high, units), "B"),
         categories("B", other_known, {0: "no value", 255: "a value"}),
         categories("A", "where R has a value", {0: "no value", 255: "a value"}),
     ]
+
+
+def two_temperatures(this: str, other: str, other_known: str) -> list[dict[str, Json]]:
+    """Describe images that hold two temperatures on the index's ``coldest`` to ``warmest``."""
+    return two_values(this, other, other_known, ("coldest", "warmest"), "°C")

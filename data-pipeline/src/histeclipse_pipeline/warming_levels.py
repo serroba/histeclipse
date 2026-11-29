@@ -52,6 +52,7 @@ from PIL import Image
 from histeclipse_pipeline.cesm import read_netcdf3
 from histeclipse_pipeline.krapp import Grid, regrid, to_png
 from histeclipse_pipeline.paleotemp import COLUMNS, ROWS
+from histeclipse_pipeline.raster import categories, image, nodes, raster, two_values
 from histeclipse_pipeline.sky import Json, verified
 
 if TYPE_CHECKING:
@@ -166,6 +167,45 @@ class Panel:
     models: int
     latitude: Grid
     longitude: Grid
+
+
+#: How the index's images hold their numbers (#1319): for each variable and level, the change,
+#: as ``krapp`` packs temperatures, from the variable's ``low`` to ``high``; and whether the
+#: models agree on it.
+RASTER = raster(
+    *(
+        kind
+        for variable, units in [("temperature", "°C"), ("precipitation", "%")]
+        for kind in (
+            image(
+                "<file>",
+                nodes(),
+                two_values(
+                    "the change at the level",
+                    "0, the baseline, on the same scale",
+                    "where the baseline has a value",
+                    ("low", "high"),
+                    units,
+                ),
+                of=f"variables.{variable}.levels",
+                no_data=None,
+            ),
+            image(
+                "<robustness>",
+                nodes(),
+                [
+                    categories(
+                        "L",
+                        "whether the models agree on the change",
+                        {0: "robust", 128: "not robust", 255: "conflicting"},
+                    )
+                ],
+                of=f"variables.{variable}.levels",
+                no_data=None,
+            ),
+        )
+    )
+)
 
 
 def _layer(values: Grid, name: str) -> Grid:
@@ -315,6 +355,7 @@ def index_file(variables: dict[str, Json]) -> dict[str, Json]:
         ),
         "columns": COLUMNS,
         "rows": ROWS,
+        "raster": RASTER,
         "robustness": {
             "robust": ROBUST,
             "notRobust": NOT_ROBUST,

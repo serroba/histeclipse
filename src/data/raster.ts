@@ -46,7 +46,10 @@ const NO_DATA = v.strictObject({
   bytes: v.array(byte),
 });
 
-/** A number, or the name of one on the image's entry or else on the index; `-` negates it. */
+/**
+ * A number, or the name of one: on the image's entry, else on what holds the entry along `of`
+ * (innermost first), else on the index; `-` negates it.
+ */
 const BOUND = v.union([finite, v.pipe(v.string(), v.regex(/^-?[A-Za-z]\w*$/))]);
 
 const CHANNEL = v.strictObject({
@@ -84,6 +87,11 @@ const IMAGE = v.strictObject({
   channels: v.pipe(v.array(CHANNEL), v.minLength(1)),
   /** The channel, and its bytes, that mean a pixel holds no value in any channel. */
   noData: v.optional(NO_DATA),
+  /**
+   * Where one image holds several grids one under the other, the field of its entry that says
+   * how many; the first is at the top.
+   */
+  stack: v.optional(text),
 });
 
 /** The `raster` field of an index whose files are images. */

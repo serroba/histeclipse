@@ -5,6 +5,45 @@
   "license": "CC BY-NC 4.0",
   "rows": 180,
   "columns": 360,
+  "raster": {
+    "images": [
+      {
+        "files": "<file>",
+        "of": "scenarios",
+        "grid": {
+          "kind": "nodes",
+          "rows": 180,
+          "columns": 360,
+          "north": 89.5,
+          "west": -179.5,
+          "step": 1.0
+        },
+        "channels": [
+          {
+            "channel": "L",
+            "holds": "when people first arrive, in the model",
+            "units": "thousands of years ago",
+            "pieces": [
+              {
+                "bytes": [
+                  1,
+                  255
+                ],
+                "from": 1,
+                "to": 255
+              }
+            ]
+          }
+        ],
+        "noData": {
+          "channel": "L",
+          "bytes": [
+            0
+          ]
+        }
+      }
+    ]
+  },
   "scenarios": [
     {
       "id": "a",

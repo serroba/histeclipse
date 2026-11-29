@@ -23,6 +23,7 @@ import numpy as np
 import numpy.typing as npt
 from PIL import Image
 
+from histeclipse_pipeline.raster import image, nodes, raster
 from histeclipse_pipeline.sky import Json, verified
 
 if TYPE_CHECKING:
@@ -54,6 +55,26 @@ _FIRST_LONGITUDE = -19.5
 _MISSING = -1e30
 
 _ROW = re.compile(r"^\[0\]\[(\d+)\],(.*)$", re.MULTILINE)
+
+
+#: How the index's images hold their numbers (#1319): when people first arrive in the model,
+#: a thousand years a byte; 0 where they never do.
+RASTER = raster(
+    image(
+        "<file>",
+        nodes(ROWS, COLUMNS, 89.5, -179.5, 1.0),
+        [
+            {
+                "channel": "L",
+                "holds": "when people first arrive, in the model",
+                "units": "thousands of years ago",
+                "pieces": [{"bytes": [1, 255], "from": 1, "to": 255}],
+            }
+        ],
+        of="scenarios",
+        no_data={"channel": "L", "bytes": [0]},
+    )
+)
 
 
 def parse_ascii(text: str) -> Grid:
@@ -93,6 +114,7 @@ def index_file() -> dict[str, Json]:
         "license": "CC BY-NC 4.0",
         "rows": ROWS,
         "columns": COLUMNS,
+        "raster": RASTER,
         "scenarios": [
             {"id": scenario, "name": name, "file": f"arrival-{scenario}.png"}
             for scenario, name in SCENARIOS.items()

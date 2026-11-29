@@ -99,6 +99,8 @@ const VARIABLE = v.strictObject({
 /** The world at each level of global warming: temperature, precipitation and when it is reached. */
 export const WarmingLevelsSchema = v.strictObject({
   schemaVersion: v.literal(1),
+  /** How its images hold their numbers (#1319). */
+  raster: RASTER,
   ...HEADER,
   source: link,
   data: v.array(link),
@@ -133,6 +135,8 @@ const confidence = v.picklist(['low', 'medium']);
 /** Sea level's projections: the global curve of each scenario, and maps of local change. */
 export const SeaLevelProjectionsSchema = v.strictObject({
   schemaVersion: v.literal(1),
+  /** How its images hold their numbers (#1319). */
+  raster: RASTER,
   ...HEADER,
   source: link,
   record: link,

@@ -46,6 +46,7 @@ import numpy as np
 from PIL import Image
 
 from histeclipse_pipeline.netcdf3 import read_netcdf3
+from histeclipse_pipeline.raster import image, nodes, raster
 from histeclipse_pipeline.water_cycle import text
 
 if TYPE_CHECKING:
@@ -105,6 +106,32 @@ WHOLE = 0.999
 LEAST_COVERED = 0.1
 FILE_NAME = re.compile(
     r"^(\d{4})(\d{2})-C3S-L4_OZONE-O3_PRODUCTS-MSR-ASSIM-ALG-MONTHLY-(v\d{4})\.nc$"
+)
+
+
+#: How the index's images hold their numbers (#1319): October's total ozone, ``STEP_DU`` a
+#: byte above ``OFFSET_DU``; 0 where there is none.
+RASTER = raster(
+    image(
+        "<file>",
+        nodes(ROWS, COLUMNS),
+        [
+            {
+                "channel": "L",
+                "holds": "the month's mean total ozone",
+                "units": "DU",
+                "pieces": [
+                    {
+                        "bytes": [1, 255],
+                        "from": OFFSET_DU + STEP_DU,
+                        "to": OFFSET_DU + 255 * STEP_DU,
+                    }
+                ],
+            }
+        ],
+        of="years",
+        no_data={"channel": "L", "bytes": [0]},
+    )
 )
 
 
@@ -287,6 +314,7 @@ def index_file(years: list[dict[str, Json]], omitted: list[int]) -> dict[str, Js
         "encoding": {"offsetDU": OFFSET_DU, "stepDU": STEP_DU},
         "columns": COLUMNS,
         "rows": ROWS,
+        "raster": RASTER,
         "omitted": list(omitted),
         "years": list(years),
     }

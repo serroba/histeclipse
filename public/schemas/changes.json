@@ -221,6 +221,174 @@
       "what": "In raster, a channel may name its own noData: the channel and bytes that mean it holds no value (#1319)."
     },
     {
+      "contract": "dispersal",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains raster: how its images hold their numbers, in the wording every index of images shares (#1319)."
+    },
+    {
+      "contract": "drought",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "In raster, an image may name a stack: how many grids it holds one under the other (#1319)."
+    },
+    {
+      "contract": "enso-composites",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "In raster, an image may name a stack: how many grids it holds one under the other (#1319)."
+    },
+    {
+      "contract": "enso-sst",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "In raster, an image may name a stack: how many grids it holds one under the other (#1319)."
+    },
+    {
+      "contract": "extremes",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "In raster, an image may name a stack: how many grids it holds one under the other (#1319)."
+    },
+    {
+      "contract": "icesheets",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "In raster, an image may name a stack: how many grids it holds one under the other (#1319)."
+    },
+    {
+      "contract": "ocean-currents",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "In raster, an image may name a stack: how many grids it holds one under the other (#1319)."
+    },
+    {
+      "contract": "ocean-heat-map",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "In raster, an image may name a stack: how many grids it holds one under the other (#1319)."
+    },
+    {
+      "contract": "ocean-oxygen",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "In raster, an image may name a stack: how many grids it holds one under the other (#1319)."
+    },
+    {
+      "contract": "ocean-temperature",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "In raster, an image may name a stack: how many grids it holds one under the other (#1319)."
+    },
+    {
+      "contract": "ocean-temperature-deep",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "In raster, an image may name a stack: how many grids it holds one under the other (#1319)."
+    },
+    {
+      "contract": "ozone-maps",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains raster: how its images hold their numbers, in the wording every index of images shares (#1319)."
+    },
+    {
+      "contract": "ozone-shell",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains raster: how its images hold their numbers, in the wording every index of images shares (#1319)."
+    },
+    {
+      "contract": "paleodem",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "In raster, an image may name a stack: how many grids it holds one under the other (#1319)."
+    },
+    {
+      "contract": "paleotemp",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "In raster, an image may name a stack: how many grids it holds one under the other (#1319)."
+    },
+    {
+      "contract": "plates",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains raster: how its images hold their numbers, in the wording every index of images shares (#1319)."
+    },
+    {
+      "contract": "precipitation",
+      "date": "2026-11-29",
+      "version": 2,
+      "kind": "additive",
+      "what": "In raster, an image may name a stack: how many grids it holds one under the other (#1319)."
+    },
+    {
+      "contract": "seaice",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains raster: how its images hold their numbers, in the wording every index of images shares (#1319)."
+    },
+    {
+      "contract": "sealevel-modern",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains raster: how its images hold their numbers, in the wording every index of images shares (#1319)."
+    },
+    {
+      "contract": "sealevel-projections",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains raster: how its images hold their numbers, in the wording every index of images shares (#1319)."
+    },
+    {
+      "contract": "shelf",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "In raster, an image may name a stack: how many grids it holds one under the other (#1319)."
+    },
+    {
+      "contract": "warming",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "In raster, an image may name a stack: how many grids it holds one under the other (#1319)."
+    },
+    {
+      "contract": "warming-levels",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains raster: how its images hold their numbers, in the wording every index of images shares (#1319)."
+    },
+    {
+      "contract": "warmpast",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "In raster, an image may name a stack: how many grids it holds one under the other (#1319)."
+    },
+    {
       "contract": "moon-orbits",
       "date": "2026-11-29",
       "version": 2,

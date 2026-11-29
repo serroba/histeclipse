@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "lines": 3,
+  "lines": 4,
   "shape": {
     "type": "object",
     "properties": {
@@ -253,6 +253,10 @@
                     "bytes"
                   ],
                   "additionalProperties": false
+                },
+                "stack": {
+                  "type": "string",
+                  "minLength": 1
                 }
               },
               "required": [

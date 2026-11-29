@@ -100,6 +100,7 @@ def test_writes_masks_and_an_index(tmp_path: Path) -> None:
     assert count == 2
     index = json.loads((tmp_path / "out" / "index.json").read_text())  # pyright: ignore[reportAny]
     assert (index["rows"], index["columns"]) == (19, 37)
+    assert index["raster"]["images"][0]["grid"]["step"] == 10.0
     assert index["frames"][1]["file"] == "100.png"
     assert 0 < index["frames"][0]["continents"] < 0.05
 

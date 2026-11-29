@@ -30,6 +30,7 @@ import numpy as np
 from PIL import Image
 
 from histeclipse_pipeline.paleotemp import COLUMNS, ROWS
+from histeclipse_pipeline.raster import image, nodes, raster
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
@@ -121,6 +122,32 @@ NORTH = PolarGrid(
 )
 SOUTH = PolarGrid(
     north=False, columns=316, rows=332, left=-3_950_000.0, top=4_350_000.0, central_longitude=0.0
+)
+
+
+#: How the index's images hold their numbers (#1319): each source's two maps of cover,
+#: ``STEPS_PER_PERCENT`` bytes a percent.
+RASTER = raster(
+    *(
+        image(
+            f"<{field}>",
+            nodes(),
+            [
+                {
+                    "channel": "L",
+                    "holds": holds,
+                    "units": "%",
+                    "pieces": [{"bytes": [0, 250], "from": 0, "to": 100}],
+                }
+            ],
+            of="sources",
+            no_data=None,
+        )
+        for field, holds in [
+            ("most", "the sea ice's cover where it is most in the year"),
+            ("yearRound", "the sea ice's cover that lasts all year"),
+        ]
+    )
 )
 
 
@@ -337,6 +364,7 @@ def write_index(folder: Path, sources: list[Json]) -> None:
         "schemaVersion": SCHEMA_VERSION,
         "columns": COLUMNS,
         "rows": ROWS,
+        "raster": RASTER,
         "stepsPerPercent": STEPS_PER_PERCENT,
         "sources": sources,
     }
