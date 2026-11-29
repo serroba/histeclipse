@@ -78,6 +78,21 @@ describe('two-body orbits in universal variables', () => {
     expect(apart(arrived, r2) / AU).toBeLessThan(1e-6);
   });
 
+  it('Given Uranus to Neptune in three years, Then the hyperbola arrives where Neptune is (#1361)', () => {
+    // Voyager 2's leg: 19 AU to 30 AU, 21° on, far faster than any ellipse between them.
+    const r1: Vec3 = [19.1 * AU, 0, 0];
+    const angle = (21.4 * Math.PI) / 180;
+    const r2: Vec3 = [30.2 * AU * Math.cos(angle), 30.2 * AU * Math.sin(angle), 0];
+    const seconds = 1174 * DAY;
+    const found = lambert(r1, r2, seconds, GM_SUN, UP);
+    expect(found).not.toBeNull();
+    const v1 = found?.v1 ?? [0, 0, 0];
+    // Faster than escape from the Sun there: a hyperbola.
+    expect(Math.hypot(...v1)).toBeGreaterThan(Math.sqrt((2 * GM_SUN) / r1[0]));
+    const arrived = propagate(r1, v1, seconds, GM_SUN);
+    expect(apart(arrived, r2) / AU).toBeLessThan(1e-6);
+  });
+
   it('Given a transfer that must go round against the pole, Then it goes the long way, prograde', () => {
     // From +x to −y: the short way is clockwise; prograde about +z it goes three quarters round.
     const found = lambert([AU, 0, 0], [0, -AU, 0], 300 * DAY, GM_SUN, UP);
