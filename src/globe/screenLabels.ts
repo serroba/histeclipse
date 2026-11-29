@@ -6,7 +6,8 @@
 
 import { Vector3, type Object3D, type PerspectiveCamera } from 'three';
 
-import { ALL_PLANETS, type AnyPlanet } from '../astro/planets';
+import type { DwarfPlanet } from '../astro/dwarfPlanets';
+import type { AnyPlanet } from '../astro/planets';
 import type { Body } from '../state/viewState';
 import { setHidden } from '../util/pageWrites';
 import { noteScreenNames } from '../util/screenNames';
@@ -15,7 +16,7 @@ import { geoToVector } from './geo';
 import { layOutSurface, placeLabel, type SurfaceSlot, translation } from './labelWrites';
 import { fitName, markerNameBox } from './nameRoom';
 import { type LayerHost, SURFACE_PRIORITY, type SurfaceLabel, type SurfacePin } from './layerHost';
-import { PLANET_NAMES, planetRadius } from './planetLook';
+import { FAR_MARKED } from './bodyRadius';
 import {
   apparentRadiusPixels,
   type Box,
@@ -39,7 +40,7 @@ const MERGE_PIXELS = 40;
 const TURNING_NAMES = 30;
 
 /** The bodies that get a marker. */
-type Marked = 'earth' | 'moon' | 'sun' | AnyPlanet;
+type Marked = 'earth' | 'moon' | 'sun' | AnyPlanet | DwarfPlanet;
 
 export interface ScreenLabelsWorld {
   readonly container: HTMLElement;
@@ -132,13 +133,9 @@ export class ScreenLabels {
       earth: spaceMarker(layer, 'Earth', 'earth'),
       moon: spaceMarker(layer, 'Moon', 'moon'),
       sun: spaceMarker(layer, 'Sun', 'sun'),
-      mercury: spaceMarker(layer, PLANET_NAMES.mercury, 'mercury'),
-      venus: spaceMarker(layer, PLANET_NAMES.venus, 'venus'),
-      mars: spaceMarker(layer, PLANET_NAMES.mars, 'mars'),
-      jupiter: spaceMarker(layer, PLANET_NAMES.jupiter, 'jupiter'),
-      saturn: spaceMarker(layer, PLANET_NAMES.saturn, 'saturn'),
-      uranus: spaceMarker(layer, PLANET_NAMES.uranus, 'uranus'),
-      neptune: spaceMarker(layer, PLANET_NAMES.neptune, 'neptune'),
+      ...(Object.fromEntries(
+        FAR_MARKED.map(({ body, name }) => [body, spaceMarker(layer, name, body)]),
+      ) as Record<AnyPlanet | DwarfPlanet, HTMLElement>),
     };
     for (const [body, marker] of Object.entries(this.#markers)) {
       marker.addEventListener('click', () => {
@@ -278,11 +275,11 @@ export class ScreenLabels {
       { body: 'earth', radius: 1, shown: true, name: 'Earth' },
       { body: 'moon', radius: MOON_RADIUS_EARTH_RADII, shown: meshes.moon.visible, name: 'Moon' },
       { body: 'sun', radius: SUN_RADIUS_EARTH_RADII, shown: meshes.sun.visible, name: 'Sun' },
-      ...ALL_PLANETS.map((planet) => ({
-        body: planet,
-        radius: planetRadius(planet),
-        shown: meshes[planet].visible,
-        name: PLANET_NAMES[planet],
+      ...FAR_MARKED.map(({ body, radius, name }) => ({
+        body,
+        radius,
+        shown: meshes[body].visible,
+        name,
       })),
     ] as const;
     const markers: (ScreenMarker & { readonly marker: HTMLElement; readonly radius: number })[] =

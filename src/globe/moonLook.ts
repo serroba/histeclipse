@@ -9,7 +9,8 @@ import {
   type MoonName,
   type MoonPlanet,
 } from '../astro/moonOrbits';
-import type { AnyPlanet } from '../astro/planets';
+import { isDwarfPlanet } from '../astro/dwarfPlanets';
+import { DWARF_NAMES } from './dwarfLook';
 import { PLANET_NAMES, type PlanetView } from './planetLook';
 import { EARTH_RADIUS_KM } from './spaceFrame';
 
@@ -39,8 +40,7 @@ export const MOON_RADIUS_KM: Readonly<Record<MoonName, number>> = {
   triton: 1352.6,
   // Give or take 25 km: Voyager 2's best view was from 4.7 million km.
   nereid: 170,
-  // New Horizons' (Nimmo et al. 2017): 1,188.3 km for Pluto, 606.0 for Charon.
-  pluto: 1188.3,
+  // New Horizons' (Nimmo et al. 2017): 606.0 ± 1.0 km.
   charon: 606,
 };
 
@@ -67,7 +67,6 @@ export const MOON_NAMES: Readonly<Record<MoonName, string>> = {
   proteus: 'Proteus',
   triton: 'Triton',
   nereid: 'Nereid',
-  pluto: 'Pluto',
   charon: 'Charon',
 };
 
@@ -85,51 +84,34 @@ export function moonPlanet(moon: MoonName): MoonPlanet {
   return planet ?? 'saturn';
 }
 
-/**
- * The body whose moons are named and their paths drawn: the one in view if it has moons (a
- * planet, the Sun for Pluto, or Pluto itself, for Charon), or else the moon's.
- */
+/** The body whose moons are named and their paths drawn: the one in view, or the moon's. */
 export function moonsInView(focus: string): MoonPlanet | null {
-  const primary = MOON_PLANETS.find((planet) => planet === focus);
-  if (primary !== undefined) return primary;
-  return isMoonBody(focus) ? moonPlanet(focus) : null;
+  if (isMoonBody(focus)) return moonPlanet(focus);
+  return MOON_PLANETS.find((planet) => planet === focus) ?? null;
+}
+
+/** What a moon goes round, by name: "Neptune", "Pluto". */
+export function primaryName(moon: MoonName): string {
+  const primary = moonPlanet(moon);
+  return isDwarfPlanet(primary) ? DWARF_NAMES[primary] : PLANET_NAMES[primary];
 }
 
 type Km = readonly [number, number, number];
 
 /**
- * Where a moon is from Earth's centre, J2000 km: what it goes round (a planet, by `planetKm`;
- * the Sun, for Pluto; or Pluto, for Charon), and its own place about that. Null until the
- * orbits and the planet are known.
+ * Where a moon is from Earth's centre, J2000 km: where what it goes round is (a planet or a
+ * dwarf planet, by `primaryKm`) and its own place about that. Null until both are known.
  */
 export function moonFromEarthKm(
   moon: MoonName,
   jdTT: number,
   orbits: Readonly<Record<MoonName, MeanOrbit>> | null,
-  sunKm: Km,
-  planetKm: (planet: AnyPlanet) => Km | null,
+  primaryKm: (primary: MoonPlanet) => Km | null,
 ): [number, number, number] | null {
-  if (orbits === null) return null;
-  const primary = moonPlanet(moon);
-  const centre =
-    primary === 'sun'
-      ? sunKm
-      : isMoonBody(primary)
-        ? moonFromEarthKm(primary, jdTT, orbits, sunKm, planetKm)
-        : planetKm(primary);
-  if (centre === null) return null;
+  const centre = primaryKm(moonPlanet(moon));
+  if (orbits === null || centre === null) return null;
   const [x, y, z] = moonPosition(orbits[moon], jdTT);
   return [centre[0] + x, centre[1] + y, centre[2] + z];
-}
-
-/** What moons go round that is placed by others: the planets and the Sun, not Pluto. */
-export type PlacedPrimary = Exclude<MoonPlanet, MoonName>;
-
-/** What a moon goes round, named as a sentence has it: "Neptune", "the Sun", "Pluto". */
-export function primaryName(moon: MoonName): string {
-  const primary = moonPlanet(moon);
-  if (primary === 'sun') return 'the Sun';
-  return isMoonBody(primary) ? MOON_NAMES[primary] : PLANET_NAMES[primary];
 }
 
 /**
@@ -191,7 +173,7 @@ function moonMap(moon: MoonName, sharp: number | null, caption: string, width = 
  * none fit to use, and Hyperion, tumbling and lumpy, none at all: they keep their colour. So do
  * Proteus, of which there is only a cartographer's drawing, and Nereid, which Voyager 2 saw only
  * as a smudge, from 4.7 million km. Uranus's moons and Triton it saw one sunlit side of, once
- * (#1376): their maps are black, or a blur, elsewhere.
+ * (#1376): their maps are black, or a blur, elsewhere. Charon's is New Horizons'.
  */
 export const MOON_MAPS: Readonly<Partial<Record<MoonName, MoonMap>>> = {
   phobos: moonMap(
@@ -260,7 +242,6 @@ export const MOON_MAPS: Readonly<Partial<Record<MoonName, MoonMap>>> = {
     4096,
     'Voyager 2’s images as it passed (August 1989), mosaicked in colour by Paul Schenk (Lunar and Planetary Institute, 2014): orange, violet and ultraviolet light shown as red, green and blue, so near what the eye would see, not exactly it. It saw sharply only the sunlit part of the side Triton keeps to Neptune; the map is a blur where it saw little, and black where it saw nothing. NASA/JPL/USGS.',
   ),
-  pluto: moonMap('pluto', 4096, `${NEW_HORIZONS} NASA/JHUAPL/SwRI/LPI, via USGS.`),
   charon: moonMap('charon', 4096, `${NEW_HORIZONS} NASA/JHUAPL/SwRI/LPI, via USGS.`),
 };
 

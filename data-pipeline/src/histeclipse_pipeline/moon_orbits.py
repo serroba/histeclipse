@@ -26,8 +26,8 @@ searching the periods for the one that best accounts for what the steady motion 
 remains is a fraction of a degree for all but Hyperion, whose swing itself waxes and wanes:
 it can be some 4 degrees off. Nereid, a year a lap on a stretched ellipse the Sun pulls about,
 is mostly within half a degree and can be some 4 off.
-Pluto (#1329) is drawn as the moons are, with Charon going round it. Charon is fitted like any
-moon, about Pluto's own centre. Pluto's orbit round the Sun is not fitted here: it is carried
+Charon (#1329) is fitted like any moon, about Pluto's own centre. Pluto, a dwarf planet, has a
+file of its own (`fetch_dwarf_planets`): its orbit round the Sun is not fitted here but carried
 over from the asteroids' file (`asteroids.py`, fitted about the Solar System's centre of mass,
 1600 to 2500), so the body and its dot in that layer are in the same place.
 The fit's errors, measured against Horizons at other moments, are what the site's tests hold
@@ -99,11 +99,11 @@ MOONS = {
 #: it to be estimated from its own states: Neptune's (6835099.97) and Triton's (1428.495), as
 #: Horizons gives them.
 GMS = {"nereid": 6836528.5}
-#: A body that goes round the Sun and is drawn as the moons are, with a moon of its own
-#: (#1329): Pluto. Its orbit is not fitted again but carried over from the asteroids' file, by
-#: its number there, so the body sits on its dot in that layer; Horizons' code and centre (the
-#: Pluto system's centre of mass, about the Solar System's) are for its reference positions.
-CARRIED = {"pluto": ("134340", "9", "500@0")}
+#: The dwarf planets drawn as bodies (#1329): Pluto. Each orbit is not fitted again but carried
+#: over from the asteroids' file, by its number there, so the body sits on its dot in that
+#: layer; Horizons' code and centre (the Pluto system's centre of mass, about the Solar System's)
+#: are for its reference positions.
+DWARFS = {"pluto": ("134340", "9", "500@0")}
 #: Where a moon's span starts later than the rest: Horizons has Neptune's from 1800 (TT JD).
 STARTS = {"proteus": 2378498.5, "triton": 2378498.5, "nereid": 2378498.5, "charon": 2378498.5}
 #: Moments for the web tests' reference positions, a moon.
@@ -540,9 +540,14 @@ def fetch_states(  # pragma: no cover - needs network access
 ELEMENTS = ("axisKm", "eccentricity", "inclination", "longitude", "swings", "pericentre", "node")
 
 
-def carried_orbit(entry: dict[str, object]) -> dict[str, object]:
-    """Give a Sun-going body's orbit from the asteroids' file as the moons' file keeps one."""
-    return {"planet": "sun", **{key: entry[key] for key in ELEMENTS}, "pole": entry["pole"]}
+def carried_orbit(number: str, entry: dict[str, object]) -> dict[str, object]:
+    """Give a dwarf planet's orbit from the asteroids' file, as the dwarf planets' file keeps it."""
+    return {
+        "number": number,
+        "fittedJdTT": entry["fittedJdTT"],
+        **{key: entry[key] for key in ELEMENTS},
+        "pole": entry["pole"],
+    }
 
 
 def _numbers(value: object) -> list[float]:
@@ -555,7 +560,7 @@ def _numbers(value: object) -> list[float]:
 
 
 def orbit_of(entry: dict[str, object]) -> Orbit:
-    """Read an orbit as the moons' file keeps it."""
+    """Read an orbit as the moons' or the dwarf planets' file keeps it (about the Sun if none)."""
     longitude = _numbers(entry["longitude"])
     pericentre = _numbers(entry["pericentre"])
     node = _numbers(entry["node"])
@@ -563,7 +568,7 @@ def orbit_of(entry: dict[str, object]) -> Orbit:
     swings = entry["swings"]
     terms = [_numbers(term) for term in cast("list[object]", swings)] if swings else []
     return Orbit(
-        planet=str(entry["planet"]),
+        planet=str(entry.get("planet", "sun")),
         axis=_numbers([entry["axisKm"]])[0],
         eccentricity=_numbers([entry["eccentricity"]])[0],
         inclination=_numbers([entry["inclination"]])[0],
@@ -615,27 +620,8 @@ def fetch_moon_orbits(  # pragma: no cover - needs network access
         ]
         worst = max(angle_off(position(orbit, s.jd), s.r) for s in truth)
         report.append(f"{name}: at most {worst:.2f} degrees off Horizons")
-    for name, (number, command, center) in CARRIED.items():
-        if only is not None and "sun" not in only:
-            orbits[name] = kept[name]
-            vectors[name] = kept_vectors[name]
-            continue
-        served = cast("dict[str, object]", json.loads((path.parent / "asteroids.json").read_text()))
-        asteroids = cast("dict[str, dict[str, object]]", served["asteroids"])
-        carried = carried_orbit(asteroids[number])
-        orbits[name] = carried
-        own = random.Random(f"{CHECK_SEED}-{name}")  # noqa: S311 - reproducible sampling
-        moments = sorted(round(own.uniform(START, STOP), 6) for _ in range(CHECKS))
-        truth = fetch_states(command, center, moments, cache)
-        vectors[name] = [
-            {"jdTT": s.jd, "x": round(s.r[0], 1), "y": round(s.r[1], 1), "z": round(s.r[2], 1)}
-            for s in truth
-        ]
-        orbit = orbit_of(carried)
-        worst = max(angle_off(position(orbit, s.jd), s.r) for s in truth)
-        report.append(f"{name}: at most {worst:.2f} degrees off Horizons")
     data = {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "source": "https://ssd.jpl.nasa.gov/horizons/",
         "epochJdTT": J2000,
         "moons": orbits,
@@ -645,10 +631,52 @@ def fetch_moon_orbits(  # pragma: no cover - needs network access
     body = {
         "description": (
             "Positions of the moons of Mars, Jupiter, Saturn, Uranus, Neptune and Pluto "
-            "relative to their planet's centre, and of Pluto relative to the Solar System's "
-            "centre of mass, ICRF, km, geometric, from JPL Horizons."
+            "relative to their planet's centre, ICRF, km, geometric, from JPL Horizons."
         ),
         "moons": vectors,
+    }
+    _ = checks.write_text(json.dumps(body, indent=2) + "\n")
+    return report
+
+
+def fetch_dwarf_planets(  # pragma: no cover - needs network access
+    path: Path, checks: Path, cache: Path
+) -> list[str]:
+    """Carry each dwarf planet's orbit over from the asteroids' file (beside ``path``) to ``path``.
+
+    Writes reference positions from Horizons to ``checks``. Returns a line a body: how far its
+    orbit strays from Horizons at those moments.
+    """
+    served = cast("dict[str, object]", json.loads((path.parent / "asteroids.json").read_text()))
+    asteroids = cast("dict[str, dict[str, object]]", served["asteroids"])
+    orbits: dict[str, object] = {}
+    vectors: dict[str, object] = {}
+    report: list[str] = []
+    for name, (number, command, center) in DWARFS.items():
+        carried = carried_orbit(number, asteroids[number])
+        orbits[name] = carried
+        own = random.Random(f"{CHECK_SEED}-{name}")  # noqa: S311 - reproducible sampling
+        moments = sorted(round(own.uniform(START, STOP), 6) for _ in range(CHECKS))
+        truth = fetch_states(command, center, moments, cache)
+        vectors[name] = [
+            {"jdTT": s.jd, "x": round(s.r[0], 1), "y": round(s.r[1], 1), "z": round(s.r[2], 1)}
+            for s in truth
+        ]
+        worst = max(angle_off(position(orbit_of(carried), s.jd), s.r) for s in truth)
+        report.append(f"{name}: at most {worst:.2f} degrees off Horizons")
+    data = {
+        "schemaVersion": 1,
+        "source": "https://ssd.jpl.nasa.gov/horizons/",
+        "epochJdTT": J2000,
+        "dwarfPlanets": orbits,
+    }
+    _ = path.write_text(json.dumps(data, separators=(",", ":")) + "\n")
+    body = {
+        "description": (
+            "Positions of the dwarf planets drawn as bodies, relative to the Solar System's "
+            "centre of mass, ICRF, km, geometric, from JPL Horizons."
+        ),
+        "dwarfPlanets": vectors,
     }
     _ = checks.write_text(json.dumps(body, indent=2) + "\n")
     return report

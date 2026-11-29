@@ -11,6 +11,7 @@ import { defaultCalendarFor, type Moment } from '../time/moment';
 // Defined below state, where the domain needs them; re-exported for the layers above (#378).
 export type { DeepScale, EclipseKind, GeoPoint, Moment, Selection, Span };
 export { DEEP_SCALES, defaultCalendarFor, EARTH_AGE_MA, ECLIPSE_KINDS, roundMa };
+import { DWARF_PLANETS } from '../astro/dwarfPlanets';
 import { MOONS } from '../astro/moonOrbits';
 import { calendarDateOf, julianDay, julianDayNumber, type JulianDay } from '../time/julianDay';
 import { astronomicalYear } from '../time/year';
@@ -94,8 +95,8 @@ export const BODIES = [
   // And of Uranus and Neptune (#1329).
   ...MOONS.uranus,
   ...MOONS.neptune,
-  // Pluto, going round the Sun, and Charon round it (#1329).
-  ...MOONS.sun,
+  // The dwarf planets drawn as bodies, and their moons: Pluto and Charon (#1329).
+  ...DWARF_PLANETS,
   ...MOONS.pluto,
 ] as const;
 export type Body = (typeof BODIES)[number];

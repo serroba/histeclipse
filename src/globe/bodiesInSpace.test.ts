@@ -6,6 +6,7 @@ import { sceneFromKm } from './spaceFrame';
 import { ALL_PLANETS } from '../astro/planets';
 import type { Body } from '../state/viewState';
 import { BodiesInSpace } from './bodiesInSpace';
+import type { DwarfMeshes } from './dwarfMeshes';
 import type { MoonMeshes } from './moonMeshes';
 import type { PlanetMeshes } from './planetMeshes';
 import type { SunMeshes } from './sunMeshes';
@@ -29,6 +30,7 @@ function space() {
   const placeMoons = vi.fn<MoonMeshes['place']>();
   const planets = { place: placePlanets } as unknown as PlanetMeshes;
   const moonSystems = { place: placeMoons } as unknown as MoonMeshes;
+  const dwarfs = { place: () => undefined } as unknown as DwarfMeshes;
   const orbits = new Group();
   // Every body its own mesh; the planets apart, as they are placed elsewhere.
   const made = new Map<string, Mesh>([
@@ -46,6 +48,7 @@ function space() {
     sunMeshes,
     moon,
     planets,
+    dwarfs,
     moonSystems,
     orbits,
     meshes,

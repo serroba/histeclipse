@@ -1,0 +1,166 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Mean orbits of the dwarf planets drawn as bodies",
+  "description": "For Pluto, the mean orbit about the Sun the asteroids’ file has for it (by its number there), its angles turning at steady rates, fitted to JPL’s ephemerides.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "source": {
+      "type": "string",
+      "format": "uri"
+    },
+    "epochJdTT": {
+      "const": 2451545
+    },
+    "dwarfPlanets": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "pluto"
+        ],
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "description": "Its number in the asteroids' file, whose orbit this is.",
+            "type": "string",
+            "pattern": "^\\d+$"
+          },
+          "fittedJdTT": {
+            "description": "The years its orbit is fitted to (TT Julian Days).",
+            "type": "array",
+            "items": [
+              {
+                "type": "number",
+                "minimum": 0
+              },
+              {
+                "type": "number",
+                "minimum": 0
+              }
+            ],
+            "minItems": 2
+          },
+          "axisKm": {
+            "type": "number",
+            "minimum": 1
+          },
+          "eccentricity": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.95
+          },
+          "inclination": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 90
+          },
+          "longitude": {
+            "type": "array",
+            "items": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 360
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "minItems": 3
+          },
+          "swings": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "number",
+                  "minimum": 1
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "minItems": 3
+            }
+          },
+          "pericentre": {
+            "type": "array",
+            "items": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 360
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "minItems": 2
+          },
+          "node": {
+            "type": "array",
+            "items": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 360
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "minItems": 2
+          },
+          "pole": {
+            "type": "array",
+            "items": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 360
+              },
+              {
+                "type": "number",
+                "minimum": -90,
+                "maximum": 90
+              }
+            ],
+            "minItems": 2
+          }
+        },
+        "required": [
+          "number",
+          "fittedJdTT",
+          "axisKm",
+          "eccentricity",
+          "inclination",
+          "longitude",
+          "swings",
+          "pericentre",
+          "node",
+          "pole"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "source",
+    "epochJdTT",
+    "dwarfPlanets"
+  ],
+  "additionalProperties": false
+}

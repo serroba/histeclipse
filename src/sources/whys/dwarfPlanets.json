@@ -1,0 +1,15 @@
+{
+  "title": "The dwarf planets",
+  "what": "Where Pluto is, how it turns, and what is known of it: the dwarf planets drawn as bodies you can go to.",
+  "sources": [
+    "iau2006Planet",
+    "nasaPluto",
+    "stern2015",
+    "moore2016",
+    "nimmo2017",
+    "archinal2018",
+    "newHorizonsPlutoMap",
+    "jplSbdb"
+  ],
+  "how": "The IAU names five dwarf planets: round under their own gravity, going round the Sun, but not having cleared their orbits of other bodies (its Resolution B5 of 2006). Pluto is drawn as a body you can go to, the one a spacecraft has mapped; Ceres, Haumea, Makemake and Eris are dots in the Asteroids and dwarf planets layer. Pluto’s orbit is the one that layer uses, a mean orbit fitted to JPL’s ephemerides from 1600 to 2500 about the Solar System’s centre of mass and drawn about the Sun (never more than a hundredth of an AU from that centre), within a tenth of a degree of JPL’s place as seen from the Sun; so the body sits on its dot there. Outside those years its orbit is carried on at the same rates, which says only roughly where it was. It turns as the IAU’s report has it (Archinal and others 2018): its pole, and its prime meridian, the longitude under Charon, turning once in 6 days 9 hours, as long as Charon takes to go round it, so each keeps one face to the other. Really the two turn about a point between them, some 2,100 km from Pluto’s centre and outside it; here Pluto keeps to its orbit and Charon goes round it, which misplaces each by less than Pluto’s own width. Its size is New Horizons’ (Nimmo and others 2017). Its map is New Horizons’ mosaic of its flyby of 14 July 2015 (Schenk and others 2018), in grey, 24,888 pixels round: close up it is shown 8,192 pixels wide where the graphics allow, the sharpest a browser holds as one picture, 4,096 on phones. It is sharp on the side the craft flew past, down to a few hundred metres; a blur on the far side, seen only days before from far off; and black in the south, then in a winter night decades long. With the Sun in view, its path round the Sun is drawn, a lap in 248 years. What the bar says of it comes from NASA’s pages and the papers behind New Horizons’ findings."
+}

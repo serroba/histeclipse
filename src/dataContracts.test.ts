@@ -129,6 +129,7 @@ import { IndexSchema as PaleoTempSchema } from './data/paleoTemp';
 import { LineagesSchema } from './data/lineages';
 import { ChartSchema } from './deepTime/chart';
 import { OrbitsSchema as MoonOrbitsSchema } from './astro/moonOrbits';
+import { DwarfPlanetsSchema } from './astro/dwarfPlanets';
 import { IceAgeSchema as IceAgeGenomesSchema } from './data/iceAgeGenomes';
 import { AdmixtureSchema } from './data/humanAdmixture';
 import { ClaimsSchema } from './data/humanClaims';
@@ -620,6 +621,14 @@ const CONTRACTS: readonly Contract[] = [
       'For each moon, a mean orbit about its planet whose angles turn at steady rates, fitted to JPL’s ephemerides.',
     schema: MoonOrbitsSchema,
     files: ['moon-orbits.json'],
+  },
+  {
+    id: 'dwarf-planets',
+    title: 'Mean orbits of the dwarf planets drawn as bodies',
+    description:
+      'For Pluto, the mean orbit about the Sun the asteroids’ file has for it (by its number there), its angles turning at steady rates, fitted to JPL’s ephemerides.',
+    schema: DwarfPlanetsSchema,
+    files: ['dwarf-planets.json'],
   },
   {
     id: 'dispersal',

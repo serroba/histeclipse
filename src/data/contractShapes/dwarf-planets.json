@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "lines": 0,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "source": {
+        "type": "string",
+        "format": "uri"
+      },
+      "epochJdTT": {
+        "const": 2451545
+      },
+      "dwarfPlanets": {
+        "type": "object",
+        "propertyNames": {
+          "enum": [
+            "pluto"
+          ],
+          "type": "string"
+        },
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "number": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            },
+            "fittedJdTT": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "number",
+                  "minimum": 0
+                }
+              ],
+              "minItems": 2
+            },
+            "axisKm": {
+              "type": "number",
+              "minimum": 1
+            },
+            "eccentricity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.95
+            },
+            "inclination": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 90
+            },
+            "longitude": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 360
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "minItems": 3
+            },
+            "swings": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": [
+                  {
+                    "type": "number",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "minItems": 3
+              }
+            },
+            "pericentre": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 360
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "minItems": 2
+            },
+            "node": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 360
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "minItems": 2
+            },
+            "pole": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 360
+                },
+                {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90
+                }
+              ],
+              "minItems": 2
+            }
+          },
+          "required": [
+            "number",
+            "fittedJdTT",
+            "axisKm",
+            "eccentricity",
+            "inclination",
+            "longitude",
+            "swings",
+            "pericentre",
+            "node",
+            "pole"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "source",
+      "epochJdTT",
+      "dwarfPlanets"
+    ],
+    "additionalProperties": false
+  }
+}

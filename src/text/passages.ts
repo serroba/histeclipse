@@ -24,12 +24,15 @@ import type { MoonName } from '../astro/moonOrbits';
 import type { LayerChoice } from '../state/layerCatalog';
 import { BODIES, LAST_GLACIAL_MAXIMUM_MA, type Body, type Span } from '../state/viewState';
 import type { MoonFacts } from './moonFacts';
+import type { DwarfPlanet } from '../astro/dwarfPlanets';
+import { DWARF_NAMES } from '../globe/dwarfLook';
 import type { Why, WhyId } from '../sources/registry';
 import { getJson, type Fetch } from '../util/fetchJson';
 
 const PASSAGE_KINDS = [
   'why',
   'moon',
+  'dwarf-planet',
   'eclipse',
   'mission',
   'story',
@@ -73,7 +76,7 @@ export type Passage = v.InferOutput<typeof PassageSchema>;
 
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const PassagesSchema = v.pipe(
-  v.strictObject({ schemaVersion: v.literal(1), passages: v.array(PassageSchema) }),
+  v.strictObject({ schemaVersion: v.literal(2), passages: v.array(PassageSchema) }),
   v.check(
     (document) => new Set(document.passages.map((p) => p.id)).size === document.passages.length,
     'passage ids must be unique',
@@ -207,6 +210,18 @@ export function moonPassages(facts: Readonly<Record<MoonName, MoonFacts>>): Pass
     text: `${fact.about} Found by ${fact.found}.`,
     sources: [...fact.sources],
     anchors: [{ body: moon, view: `focus=${moon}` }],
+  }));
+}
+
+/** Each dwarf planet's story drawn as a body (#1329), anchored to it. */
+export function dwarfPassages(facts: Readonly<Record<DwarfPlanet, MoonFacts>>): Passage[] {
+  return (Object.entries(facts) as [DwarfPlanet, MoonFacts][]).map(([dwarf, fact]) => ({
+    id: `dwarf:${dwarf}`,
+    kind: 'dwarf-planet',
+    title: DWARF_NAMES[dwarf],
+    text: `${fact.about} Found by ${fact.found}.`,
+    sources: [...fact.sources],
+    anchors: [{ body: dwarf, view: `focus=${dwarf}` }],
   }));
 }
 

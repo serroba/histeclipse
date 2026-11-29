@@ -23,6 +23,20 @@
       "version": 2,
       "kind": "breaking",
       "what": "The two records' own credits moved from sources to providers, and sources became the header's list of ids in the site's registry (#1318)."
+    },
+    {
+      "contract": "moon-orbits",
+      "date": "2026-11-29",
+      "version": 2,
+      "kind": "breaking",
+      "what": "Charon, a moon of Pluto, joins the moons, so a moon's planet may now be pluto (#1329)."
+    },
+    {
+      "contract": "passages",
+      "date": "2026-11-29",
+      "version": 2,
+      "kind": "breaking",
+      "what": "A passage may be of the new kind dwarf-planet, and an anchor's body may now be Pluto or Charon (#1329)."
     }
   ]
 }

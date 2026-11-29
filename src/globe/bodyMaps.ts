@@ -7,6 +7,7 @@
 
 import { SRGBColorSpace, type IUniform, type Texture } from 'three';
 
+import { isDwarfPlanet, type DwarfPlanet } from '../astro/dwarfPlanets';
 import type { MoonName } from '../astro/moonOrbits';
 import type { AnyPlanet } from '../astro/planets';
 import { loadPicture } from './pictureTexture';
@@ -28,6 +29,7 @@ export interface BodyMapsWorld {
     setRings(strip: Texture): void;
   };
   readonly moons: { setMap(moon: MoonName, map: Texture | null): void };
+  readonly dwarfs: { setMap(dwarf: DwarfPlanet, map: Texture | null): void };
   /** The sharpest filtering the graphics allow at a slant. */
   readonly anisotropy: number;
   /** Load an image; by default decoded off the main thread where the browser can (#668). */
@@ -55,7 +57,7 @@ export class BodyMaps {
   #moonStandard: Texture;
   #moonView: MapView | null = null;
   readonly #bodyMapsAsked = new Set<string>();
-  readonly #moonMapsWanted = new Map<MoonName, string | null>();
+  readonly #moonMapsWanted = new Map<MoonName | DwarfPlanet, string | null>();
   // The bodies wearing their sharp map, for whoever needs to know (#258).
   readonly #sharpened = new Set<string>();
   // `rendered` waits for the Earth's map, so it still means "the globe is drawn as it looks".
@@ -187,14 +189,21 @@ export class BodyMaps {
       });
   }
 
-  /** Wrap a moon in a mission's map, fetched once: the latest asked for each moon wins. */
-  setMoonMap(moon: MoonName, url: string | null): void {
-    const { moons, dataset } = this.#world;
+  /**
+   * Wrap a moon or a dwarf planet (#1329) in a mission's map, fetched once, or its painted
+   * colour (null): the latest asked for each body wins.
+   */
+  wearMap(moon: MoonName | DwarfPlanet, url: string | null): void {
+    const { dataset, moons, dwarfs } = this.#world;
+    const set = (map: Texture | null): void => {
+      if (isDwarfPlanet(moon)) dwarfs.setMap(moon, map);
+      else moons.setMap(moon, map);
+    };
     if (this.#moonMapsWanted.get(moon) === url) return;
     this.#moonMapsWanted.set(moon, url);
     if (url === null) {
       // Its painted colour: as Titan looks, all haze.
-      moons.setMap(moon, null);
+      set(null);
       dataset['moonMap'] = `${moon} painted`;
       this.#world.invalidate();
       return;
@@ -203,7 +212,7 @@ export class BodyMaps {
       (map) => {
         // Only if the moon still wants this map: a sharper one may have been asked since.
         if (this.#moonMapsWanted.get(moon) !== url) return;
-        moons.setMap(moon, map);
+        set(map);
         dataset['moonMap'] = moon;
         this.#world.invalidate();
       },

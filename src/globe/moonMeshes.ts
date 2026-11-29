@@ -34,8 +34,8 @@ import {
   type MoonPlanet,
 } from '../astro/moonOrbits';
 import { PLANET_FRAGMENT, PLANET_VERTEX } from './planetMeshes';
-import { faceEachOther, FACES_ITS_MOON } from './moonFacing';
-import { isMoonBody, MOON_RADIUS_KM, pathMoments, type PlacedPrimary } from './moonLook';
+import { faceItsPlanet } from './moonFacing';
+import { MOON_RADIUS_KM, pathMoments } from './moonLook';
 import { EARTH_RADIUS_KM, sceneFromKm } from './spaceFrame';
 
 /** Each moon's colour, roughly as it looks: Io's sulphur, Titan's haze, Callisto's dark ice. */
@@ -65,8 +65,7 @@ const MOON_COLOURS: Readonly<Record<MoonName, string>> = {
   triton: '#d9c9c0',
   // Grey, reflecting about a fifth of the light on it (JPL).
   nereid: '#8c8a88',
-  // Pluto's tans and reddish browns, averaged; Charon a neutral grey (New Horizons).
-  pluto: '#b9a08a',
+  // Charon a neutral grey (New Horizons).
   charon: '#8e8a86',
 };
 
@@ -101,7 +100,7 @@ export interface MoonMeshes {
    */
   place(
     jdTT: number,
-    planets: Readonly<Record<PlacedPrimary, Vector3>> | null,
+    planets: Readonly<Record<MoonPlanet, Vector3>> | null,
     sun: Vector3,
     j2000ToScene: Quaternion,
   ): void;
@@ -267,25 +266,14 @@ export function createMoonMeshes(scene: Scene): MoonMeshes {
         const system = systems[planet];
         system.visible = orbits !== null && planetPositions !== null;
         if (orbits === null || planetPositions === null) continue;
-        // Charon rides at Pluto, placed just before: the table lists it first.
-        if (isMoonBody(planet)) meshes[planet].getWorldPosition(system.position);
-        else system.position.copy(planetPositions[planet]);
+        system.position.copy(planetPositions[planet]);
         system.quaternion.copy(j2000ToScene);
         system.updateMatrixWorld();
         for (const name of MOONS[planet]) {
           const orbit = orbits[name];
           meshes[name].position.set(...sceneFromKm(moonPosition(orbit, jdTT)));
-          // Pluto is turned when Charon is, to face it.
-          if (FACES_ITS_MOON[name] === undefined) {
-            const partner = isMoonBody(planet) && FACES_ITS_MOON[planet] === name ? planet : null;
-            ahead.set(...sceneFromKm(moonPosition(orbit, jdTT + 1 / 1440)));
-            faceEachOther(
-              meshes[name].position,
-              ahead,
-              meshes[name].quaternion,
-              partner === null ? undefined : meshes[partner].quaternion,
-            );
-          }
+          ahead.set(...sceneFromKm(moonPosition(orbit, jdTT + 1 / 1440)));
+          faceItsPlanet(meshes[name].position, ahead, meshes[name].quaternion);
           meshes[name].getWorldPosition(world);
           toSun.get(name)?.copy(sun).sub(world).normalize();
         }

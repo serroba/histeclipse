@@ -5,6 +5,7 @@
  * Earth goes (#329).
  */
 
+import { DWARF_NAMES } from '../globe/dwarfLook';
 import { MOON_NAMES } from '../globe/moonLook';
 import type { Body, Mode, Viewpoint } from '../state/viewState';
 import { element } from './dom';
@@ -35,6 +36,7 @@ const FROM: Readonly<Record<Exclude<Body, 'earth' | 'moon'>, string>> = {
   saturn: 'Saturn',
   uranus: 'Uranus',
   neptune: 'Neptune',
+  ...DWARF_NAMES,
   ...MOON_NAMES,
 };
 

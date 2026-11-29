@@ -8,7 +8,7 @@ import random
 import pytest
 
 from histeclipse_pipeline.moon_orbits import (
-    CARRIED,
+    DWARFS,
     GMS,
     J2000,
     MOONS,
@@ -80,16 +80,19 @@ def test_uranus_s_moons_and_triton_go_about_the_pole_they_turn_anticlockwise_rou
     }
 
 
-def test_charon_goes_round_pluto_s_own_centre_and_pluto_s_orbit_is_carried_over() -> None:
+def test_charon_goes_round_pluto_s_own_centre_and_pluto_s_orbit_is_carried_to_its_own_file() -> (
+    None
+):
     # About Pluto's IAU pole, the one it turns anticlockwise about; Horizons has it from 1800.
     assert MOONS["charon"] == ("901", "500@999", "pluto", (132.993, -6.163))
-    # Pluto is not fitted here: its orbit is the asteroids' file's, by its number there.
+    # Pluto, a dwarf planet, is not fitted here: its orbit is the asteroids' file's.
     assert "pluto" not in MOONS
-    assert CARRIED == {"pluto": ("134340", "9", "500@0")}
+    assert DWARFS == {"pluto": ("134340", "9", "500@0")}
     entry: dict[str, object] = {
         "name": "Pluto",
         "group": "kuiper-belt",
         "diameterKm": 2376.6,
+        "fittedJdTT": [2305448.5, 2634166.5],
         "axisKm": 5907303077,
         "eccentricity": 0.249044,
         "inclination": 17.14041,
@@ -99,8 +102,10 @@ def test_charon_goes_round_pluto_s_own_centre_and_pluto_s_orbit_is_carried_over(
         "node": [110.30594, -2.49e-07],
         "pole": [270.0, 66.56071],
     }
-    carried = carried_orbit(entry)
-    assert carried["planet"] == "sun"
+    carried = carried_orbit("134340", entry)
+    assert carried["number"] == "134340"
+    assert carried["fittedJdTT"] == [2305448.5, 2634166.5]
+    assert "planet" not in carried
     assert "diameterKm" not in carried
     assert carried["axisKm"] == 5907303077
     orbit = orbit_of(carried)

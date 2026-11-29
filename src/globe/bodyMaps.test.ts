@@ -56,6 +56,7 @@ function bodyMaps(first: { earth?: Promise<Texture>; moon?: Promise<Texture> } =
         setRings: (strip) => (rings = strip),
       },
       moons: { setMap: (name, map) => moonMaps.set(name, map) },
+      dwarfs: { setMap: () => undefined },
       anisotropy: 8,
       load: (url) => loads.load(url),
       invalidate: () => undefined,
@@ -219,15 +220,15 @@ describe("the planets' views", () => {
 describe("the planets' moons", () => {
   it('wears the latest map asked for, or its painted colour', async () => {
     const { maps, loads, moonMaps, dataset } = bodyMaps();
-    maps.setMoonMap('io', 'io-1');
-    maps.setMoonMap('io', 'io-1');
-    maps.setMoonMap('io', 'io-2');
+    maps.wearMap('io', 'io-1');
+    maps.wearMap('io', 'io-1');
+    maps.wearMap('io', 'io-2');
     const second = loads.arrive('io-2');
     loads.arrive('io-1');
     await settle();
     expect(moonMaps.get('io')).toBe(second);
     expect(dataset['moonMap']).toBe('io');
-    maps.setMoonMap('titan', null);
+    maps.wearMap('titan', null);
     expect(moonMaps.get('titan')).toBeNull();
     expect(dataset['moonMap']).toBe('titan painted');
   });

@@ -124,6 +124,14 @@
       ]
     },
     {
+      "id": "dwarf-planets",
+      "title": "Mean orbits of the dwarf planets drawn as bodies",
+      "schema": "dwarf-planets.schema.json",
+      "files": [
+        "dwarf-planets.json"
+      ]
+    },
+    {
       "id": "eclipse-index",
       "title": "Index of an eclipse catalogue",
       "schema": "eclipse-index.schema.json",
