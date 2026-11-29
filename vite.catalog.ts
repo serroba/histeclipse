@@ -9,7 +9,14 @@ import { join } from 'node:path';
 
 import type { Plugin } from 'vite';
 
-import { catalogueOf, type Catalogue, type ServedFile } from './src/data/servedCatalog.ts';
+import { DATA_PAGE_CSS, dataPage, type PageSource } from './src/data/dataPage.ts';
+
+import {
+  catalogueOf,
+  type Catalogue,
+  type ContractRef,
+  type ServedFile,
+} from './src/data/servedCatalog.ts';
 
 const ADDRESS = 'data/catalog.json';
 
@@ -29,14 +36,18 @@ interface ContractList {
 }
 
 /** Each served file's contract, from the list the site publishes (`public/schemas/index.json`). */
-function publishedContracts(root: string): Map<string, string> {
-  const list = JSON.parse(
-    readFileSync(join(root, 'public', 'schemas', 'index.json'), 'utf8'),
-  ) as ContractList;
+function publishedContracts(root: string): Map<string, ContractRef> {
+  const folder = join(root, 'public', 'schemas');
+  const list = JSON.parse(readFileSync(join(folder, 'index.json'), 'utf8')) as ContractList;
   return new Map(
-    list.contracts.flatMap(({ schema, files = [] }) =>
-      files.map((file) => [file, `schemas/${schema}`] as const),
-    ),
+    list.contracts.flatMap(({ schema, files = [] }) => {
+      const { title, description } = JSON.parse(readFileSync(join(folder, schema), 'utf8')) as {
+        readonly title: string;
+        readonly description: string;
+      };
+      const ref: ContractRef = { address: `schemas/${schema}`, title, description };
+      return files.map((file) => [file, ref] as const);
+    }),
   );
 }
 
@@ -50,7 +61,20 @@ export function servedCatalogue(root: string): Catalogue {
   );
 }
 
-/** Serve the catalogue in development and write it into the build. */
+/** The registry of sources, by id: the names and addresses the data page links. */
+function registry(root: string): Record<string, PageSource> {
+  return JSON.parse(readFileSync(join(root, 'src', 'sources', 'sources.json'), 'utf8')) as Record<
+    string,
+    PageSource
+  >;
+}
+
+/** The data page (#1368), from the catalogue as it is now. */
+export function servedDataPage(root: string): string {
+  return dataPage(servedCatalogue(root), registry(root));
+}
+
+/** Serve the catalogue and the data page in development, and write both into the build. */
 export function catalogue(): Plugin {
   return {
     name: 'histeclipse-catalogue',
@@ -59,6 +83,18 @@ export function catalogue(): Plugin {
         response.setHeader('Content-Type', 'application/json; charset=utf-8');
         response.end(JSON.stringify(servedCatalogue(server.config.root)));
       });
+      server.middlewares.use('/data/data.css', (_request, response) => {
+        response.setHeader('Content-Type', 'text/css; charset=utf-8');
+        response.end(DATA_PAGE_CSS);
+      });
+      server.middlewares.use((request, response, next) => {
+        if (request.url !== '/data/' && request.url !== '/data/index.html') {
+          next();
+          return;
+        }
+        response.setHeader('Content-Type', 'text/html; charset=utf-8');
+        response.end(servedDataPage(server.config.root));
+      });
     },
     generateBundle() {
       this.emitFile({
@@ -66,6 +102,12 @@ export function catalogue(): Plugin {
         fileName: ADDRESS,
         source: JSON.stringify(servedCatalogue(process.cwd())),
       });
+      this.emitFile({
+        type: 'asset',
+        fileName: 'data/index.html',
+        source: servedDataPage(process.cwd()),
+      });
+      this.emitFile({ type: 'asset', fileName: 'data/data.css', source: DATA_PAGE_CSS });
     },
   };
 }
