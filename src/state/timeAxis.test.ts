@@ -14,6 +14,8 @@ import {
   NARROWEST_YEARS,
   panAxis,
   presetOf,
+  yearsPreset,
+  yearsWindowOf,
   presetWindow,
   spanFor,
   windowOfView,
@@ -44,6 +46,22 @@ describe('one time axis over the years and deep time (#1073)', () => {
       expect(spanFor(presetWindow(span, NOW), NOW)).toBe(span);
     }
     expect(presetOf({ first: -5000, last: NOW }, NOW)).toBeNull();
+  });
+
+  it('Given the industrial era (#1440), Then it is the years from 1750, known again, and in the Holocene', () => {
+    expect(presetWindow('industrial', NOW)).toEqual({ first: 1750, last: NOW });
+    expect(presetOf({ first: 1750, last: NOW }, NOW)).toBe('industrial');
+    expect(presetOf({ first: 1750, last: NOW - 1 }, NOW)).toBeNull();
+    expect(spanFor(presetWindow('industrial', NOW), NOW)).toBe('years');
+    expect(modelOf(presetWindow('industrial', NOW))).toBe('years');
+  });
+
+  it('Given the Years bar’s window, Then the preset it shows is the Holocene, the industrial era, or none', () => {
+    expect(yearsPreset(null, NOW)).toBe('years');
+    expect(yearsPreset({ first: 1750, last: NOW }, NOW)).toBe('industrial');
+    expect(yearsPreset({ first: 1854, last: NOW }, NOW)).toBeNull();
+    expect(yearsWindowOf('years', NOW)).toBeNull();
+    expect(yearsWindowOf('industrial', NOW)).toEqual({ first: 1750, last: NOW });
   });
 
   it('Given a window, Then it is read in the years wholly within the Holocene, else in deep time', () => {

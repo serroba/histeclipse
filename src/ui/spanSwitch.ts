@@ -1,21 +1,32 @@
 /**
- * How far the time bar reaches, as presets of range wherever time is shown (#730): the years,
- * the ice ages, the 540 million years of the elevation maps, or all of Earth's history. Going
- * deeper is zooming out, not switching modes.
+ * How far the time bar reaches, as presets of range wherever time is shown (#730): the
+ * industrial era (#1440), the Holocene's years, the ice ages, the 540 million years of the
+ * elevation maps, or all of Earth's history. Going deeper is zooming out, not switching modes.
  *
  * In the time bar's scale row (#1116), with the bar's zoom and the period crumbs: the presets
- * set how much time the bar shows, so they sit with it. On a phone a chip names the preset
- * shown and opens the four; picking one, Escape or a tap elsewhere closes them.
+ * set how much time the bar shows, so they sit with it. On a phone on its side a chip names the
+ * preset shown and opens them; picking one, Escape or a tap elsewhere closes them.
  */
 
+import type { Preset } from '../state/timeAxis';
 import { SPAN_LABELS, type Span } from '../state/viewState';
 import { element } from './dom';
 import { spanIcon } from './icons';
 import './spanSwitch.css';
 
-export type { Span };
+export type { Preset, Span };
 
-const SPANS: readonly (readonly [Span, string])[] = [
+/** Each preset's word: the spans' own, and the industrial era's. */
+const PRESET_LABELS: Readonly<Record<Preset, string>> = {
+  industrial: 'Industrial era',
+  ...SPAN_LABELS,
+};
+
+const PRESETS: readonly (readonly [Preset, string])[] = [
+  [
+    'industrial',
+    'The industrial era, 1750 to today: measured warming, El Niño, the oceans, the ozone layer',
+  ],
   ['years', 'The Holocene, the last 11,700 years, year by year: dates, states and eclipses'],
   ['ice', 'The last 2.6 million years: ice sheets, sea level, the first people'],
   ['all', 'The last 540 million years: moving continents, climate, life'],
@@ -25,26 +36,37 @@ const SPANS: readonly (readonly [Span, string])[] = [
 export interface SpanSwitch {
   /** The chip and the presets. */
   readonly root: HTMLElement;
-  /** The presets themselves, a group of four buttons. */
+  /** The presets themselves, a group of five buttons. */
   readonly group: HTMLElement;
   /**
-   * The span the bar shows, `within`, picked only while the bar shows all of it (`whole`): a
-   * zoom into part of it (#1074) leaves no preset picked, that span marked as the one it is in.
+   * The span the bar is in, `within`, and the preset it shows exactly, `picked`: a zoom into
+   * part of a span (#1074) leaves no preset picked, the span marked as the one it is in.
    */
-  render(within: Span, whole?: boolean): void;
+  render(within: Span, picked: Preset | null): void;
+}
+
+/**
+ * A preset's word, its last word apart where it can go: on the narrowest phones "Industrial"
+ * alone, so five presets fit a row with room (#1440).
+ */
+function words(span: Preset): (string | HTMLElement)[] {
+  const label = PRESET_LABELS[span];
+  if (span !== 'industrial') return [label];
+  const cut = label.lastIndexOf(' ');
+  return [label.slice(0, cut), element('span', { class: 'time-option-more' }, label.slice(cut))];
 }
 
 /** Switches made, for each group's own id. */
 let made = 0;
 
-export function createSpanSwitch(onSpan: (span: Span) => void): SpanSwitch {
-  const buttons = SPANS.map(([span, title]) => {
+export function createSpanSwitch(onSpan: (span: Preset) => void): SpanSwitch {
+  const buttons = PRESETS.map(([span, title]) => {
     const button = element(
       'button',
       { type: 'button', class: 'time-option', 'aria-pressed': 'false', title },
       // The icon and the word, both kept on a phone: 540 Myr and 4.6 Gyr need their words (#1068).
       spanIcon(span),
-      element('span', { class: 'icon-label icon-label-kept' }, SPAN_LABELS[span]),
+      element('span', { class: 'icon-label icon-label-kept' }, ...words(span)),
     );
     button.addEventListener('click', () => {
       show(false);
@@ -98,15 +120,16 @@ export function createSpanSwitch(onSpan: (span: Span) => void): SpanSwitch {
   return {
     root,
     group,
-    render(within, whole = true) {
+    render(within, picked) {
       for (const [each, button] of buttons) {
-        button.setAttribute('aria-pressed', String(whole && each === within));
-        button.classList.toggle('is-within', !whole && each === within);
+        button.setAttribute('aria-pressed', String(each === picked));
+        button.classList.toggle('is-within', picked === null && each === within);
       }
-      word.textContent = SPAN_LABELS[within];
+      const name = PRESET_LABELS[picked ?? within];
+      word.textContent = name;
       chip.setAttribute(
         'aria-label',
-        `Time range: ${SPAN_LABELS[within]}${whole ? '' : ', part of it'}`,
+        `Time range: ${name}${picked === null ? ', part of it' : ''}`,
       );
     },
   };

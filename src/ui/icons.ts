@@ -4,9 +4,9 @@
  * words, or an accessible name.
  */
 
-import type { Span } from '../deepTime/scale';
 import { layerEntry, type Layer } from '../layers/layers';
 import type { SourceKind } from '../sources/registry';
+import type { Preset } from '../state/timeAxis';
 import './icons.css';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -146,8 +146,10 @@ export function uiIcon(name: UiIcon, size = 18): SVGSVGElement {
   return icon(UI_PATHS[name], size);
 }
 
-/** How far back time reaches, each span by what it shows (#1068). */
-const SPAN_PATHS: Readonly<Record<Span, readonly string[]>> = {
+/** How far back time reaches, each preset by what it shows (#1068). */
+const SPAN_PATHS: Readonly<Record<Preset, readonly string[]>> = {
+  // A factory, its saw-tooth roof and chimney: the industrial era (#1440).
+  industrial: ['M3 21h18M3 21v-9l5-3v3l5-3v3l4-2.4M17 21V4h3v17', 'M7 17h.01M11 17h.01'],
   // A calendar: the years, day by day.
   years: [
     'M4 6h16v14H4z',
@@ -189,8 +191,8 @@ const SPAN_PATHS: Readonly<Record<Span, readonly string[]>> = {
   ],
 };
 
-/** A span's icon. */
-export function spanIcon(span: Span, size = 16): SVGSVGElement {
+/** A preset's icon. */
+export function spanIcon(span: Preset, size = 16): SVGSVGElement {
   return icon(SPAN_PATHS[span], size);
 }
 

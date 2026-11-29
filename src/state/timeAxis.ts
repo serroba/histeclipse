@@ -51,6 +51,18 @@ export type TimeModel = 'years' | 'deep';
 /** The spans as presets of the window: the years, the ice ages, 540 Myr, all of Earth's history. */
 export type Span = 'years' | DeepScale;
 
+/**
+ * The presets of the window (#1440): the industrial era, a part of the Holocene track from
+ * 1750, then the spans.
+ */
+export type Preset = 'industrial' | Span;
+
+/**
+ * 1750, the industrial era's start: the IPCC's pre-industrial reference for the greenhouse gases,
+ * before the first measured warming (1850). Where industrialisation began is argued (#1440).
+ */
+const INDUSTRIAL_FIRST = 1750;
+
 /** A moment on the axis, in the model it is read in: a calendar year, or Ma to 1,000 years. */
 export type AxisMoment =
   | { readonly model: 'years'; readonly year: number }
@@ -74,29 +86,45 @@ export function modelOf(window: AxisWindow): TimeModel {
   return window.first >= YEARS_FIRST ? 'years' : 'deep';
 }
 
-/** A span's window, from its start to `present` (the last year the bars reach). */
-export function presetWindow(span: Span, present: number, mapsReach = MAPS_REACH_MA): AxisWindow {
+/** A preset's window, from its start to `present` (the last year the bars reach). */
+export function presetWindow(span: Preset, present: number, mapsReach = MAPS_REACH_MA): AxisWindow {
   const first =
-    span === 'years'
-      ? YEARS_FIRST
-      : yearOfMa(span === 'ice' ? ICE_AGES_MA : span === 'all' ? mapsReach : EARTH_AGE_MA);
+    span === 'industrial'
+      ? INDUSTRIAL_FIRST
+      : span === 'years'
+        ? YEARS_FIRST
+        : yearOfMa(span === 'ice' ? ICE_AGES_MA : span === 'all' ? mapsReach : EARTH_AGE_MA);
   return { first, last: present };
 }
 
 const SPANS: readonly Span[] = ['years', 'ice', 'all', 'eons'];
 
-/** The span a window is exactly, if it is one. */
+/** The presets, youngest first, as the time bar offers them. */
+export const PRESETS: readonly Preset[] = ['industrial', ...SPANS];
+
+/** The preset a window is exactly, if it is one. */
 export function presetOf(
   window: AxisWindow,
   present: number,
   mapsReach = MAPS_REACH_MA,
-): Span | null {
+): Preset | null {
   return (
-    SPANS.find((span) => {
+    PRESETS.find((span) => {
       const preset = presetWindow(span, present, mapsReach);
       return preset.first === window.first && preset.last === window.last;
     }) ?? null
   );
+}
+
+/** The preset the Years bar shows (#1440): the Holocene as its whole track, the industrial era. */
+export function yearsPreset(window: AxisWindow | null, present: number): Preset | null {
+  if (window === null) return 'years';
+  return presetOf(window, present) === 'industrial' ? 'industrial' : null;
+}
+
+/** The Years bar's window for a preset of the years: none for the Holocene, its whole track. */
+export function yearsWindowOf(preset: 'years' | 'industrial', present: number): AxisWindow | null {
+  return preset === 'years' ? null : presetWindow(preset, present);
 }
 
 /**

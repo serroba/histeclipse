@@ -38,11 +38,11 @@ import { deepPlaying, heldPlay } from './playing';
 import { animationLoop } from '../../util/animationLoop';
 import { PLATES_REACH_MA } from '../../deepTime/sketch';
 import { barWindow } from '../../ui/deepBarModel';
-import { createSpanSwitch, type Span } from '../../ui/spanSwitch';
+import { createSpanSwitch, type Preset } from '../../ui/spanSwitch';
 import type { DeepTimeContext, DeepTimePart } from './context';
 import { errorMessage } from '../../util/errors';
 // The elevation maps reach back this far; their index says for certain once loaded.
-import { MAPS_REACH_MA } from '../../state/timeAxis';
+import { MAPS_REACH_MA, yearsPreset, yearsWindowOf } from '../../state/timeAxis';
 import { deepAxisWindow, zoomRoom } from '../../state/timeZoom';
 import { deepZooming } from './zooming';
 import { PRESENT_YEAR } from '../../time/present';
@@ -71,12 +71,13 @@ export function mountDeepTime(context: DeepTimeContext): DeepTimePart {
    * Picking a span is a fresh start: deep time's spans open at their oldest moment, ready to
    * play forward; the years come back to the date left. (A link with ma= opens where it points.)
    */
-  function goToSpan(span: Span): void {
+  function goToSpan(span: Preset): void {
     const { ma } = store.get();
-    if (span === 'years') {
+    if (span === 'years' || span === 'industrial') {
       if (ma !== null) leaveDeepTime();
-      // The preset is the whole track (#1074).
-      if (store.get().yearsWindow !== null) store.set((state) => ({ ...state, yearsWindow: null }));
+      // The Holocene is the whole track (#1074); the industrial era, its years from 1750 (#1440).
+      if (yearsPreset(store.get().yearsWindow, PRESENT_YEAR) !== span)
+        store.set((state) => ({ ...state, yearsWindow: yearsWindowOf(span, PRESENT_YEAR) }));
     } else if (ma === null) {
       enterDeepTime(spanOf(span), span);
       if (span !== 'ice') frameDeepEarth(globe, store.get().camera.distance);
@@ -242,7 +243,7 @@ export function mountDeepTime(context: DeepTimeContext): DeepTimePart {
     magneticNorthOnGlobe.update(ma === null ? null : magneticNorthPlaying(ma, polarity, pace));
     if (ma !== null) wantPolarity();
     if (ma === null) {
-      yearsSpan.render('years', state.yearsWindow === null);
+      yearsSpan.render('years', yearsPreset(state.yearsWindow, PRESENT_YEAR));
       stopPlay();
       deepBar.render(null);
       glance.render(null);
@@ -263,7 +264,7 @@ export function mountDeepTime(context: DeepTimeContext): DeepTimePart {
     const scale = state.deepScale === 'all' && ma > oldest ? 'eons' : state.deepScale;
     const part = barWindow(state.deepWindow, spanOf(scale), ma);
     const whole = part.youngest === 0 && part.oldest === spanOf(scale);
-    historySpan.render(scale, whole);
+    historySpan.render(scale, whole ? scale : null);
     const ice = scale === 'ice';
     const uncharted = ma > oldest;
     globe.setUncharted(uncharted);

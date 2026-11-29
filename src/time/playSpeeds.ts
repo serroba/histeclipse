@@ -58,14 +58,17 @@ export function speedsFor(years: number): PlaySpeed[] {
   });
 }
 
-/** Years shown from which play starts at medium, not slow (#984). */
-const LONG_YEARS = 1000;
+/**
+ * Years shown from which play starts at medium, not slow (#984): above El Niño's 172 (1854 to
+ * today, as turning it on fits the bar), below the industrial era's 276 (#1440).
+ */
+const LONG_YEARS = 250;
 
 /**
- * The level play starts at, until the reader picks one (#984): slow on a few centuries or less,
- * where El Niño's months must not rush by (#919); medium on the Holocene and other long spans,
- * where slow is a quarter of an hour of nothing seeming to change (the first states, eleven
- * minutes away from 9700 BCE).
+ * The level play starts at, until the reader picks one (#984): slow on two centuries or less,
+ * where El Niño's months must not rush by (#919); medium on the industrial era, the Holocene
+ * and other long spans, where slow is a quarter of an hour of nothing seeming to change (the
+ * industrial era's at three months a second; the first states, eleven minutes from 9700 BCE).
  */
 export function defaultLevel(years: number): SpeedLevel {
   return years >= LONG_YEARS ? 'medium' : 'slow';

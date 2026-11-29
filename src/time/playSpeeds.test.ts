@@ -47,9 +47,15 @@ describe('the level play starts at (#984)', () => {
     expect(defaultLevel(1000)).toBe('medium');
   });
 
+  it('Given the industrial era (#1440), Then medium: two years a second, 1750 to today in two minutes', () => {
+    expect(defaultLevel(276)).toBe('medium');
+    expect(speedAt(276, defaultLevel(276)).label).toBe('2 yr/s');
+  });
+
   it('Given El Niño’s years or a century, Then slow, so the months do not rush by (#919)', () => {
     expect(defaultLevel(172)).toBe('slow');
     expect(speedAt(172, defaultLevel(172)).label).toBe('2 months/s');
-    expect(defaultLevel(999)).toBe('slow');
+    expect(defaultLevel(210)).toBe('slow');
+    expect(defaultLevel(249)).toBe('slow');
   });
 });

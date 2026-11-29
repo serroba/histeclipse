@@ -74,9 +74,9 @@ for (const { name, width, height, room } of [
       await expect(welcome).toBeHidden();
       await settled();
     });
-    await test.step('When they play the years, Then the travel notes leave the globe its room', async () => {
+    await test.step('When they play the industrial era’s years (#1440), Then the travel notes leave the globe its room', async () => {
       await bar.getByRole('button', { name: 'Travel through the years' }).click();
-      await expect(page).toHaveURL(/[?&]t=-\d{4}-/);
+      await expect(page).toHaveURL(/[?&]t=1[789]\d\d-.*[?&]yw=1750,/);
       await settled();
       // What the trip turned on is said in ⓘ, not over the globe (#1050).
       await expect(page.getByRole('status').getByText(/^Travel view turned on /)).toHaveCount(0);

@@ -5,6 +5,7 @@ import { createDeepChips, type DeepChipView, type DeepNoteBlock } from './deepCh
 import { createSpanSwitch } from './spanSwitch';
 import { createGasChart } from './gasChart';
 import type { Gas } from '../data/atmosphere';
+import { PRESETS } from '../state/timeAxis';
 import type { Layer } from '../state/viewState';
 import { element } from './dom';
 
@@ -116,17 +117,18 @@ describe('isolated span switch', () => {
     expect(ui.group.getAttribute('aria-label')).toBe('Time range presets');
     const buttons = [...ui.group.querySelectorAll('button')];
     expect(buttons.map((button) => button.textContent)).toEqual([
+      'Industrial era',
       'Holocene',
       'Ice ages',
       '540 Myr',
       '4.6 Gyr',
     ]);
-    for (const [i, span] of ['years', 'ice', 'all', 'eons'].entries()) {
+    for (const [i, span] of PRESETS.entries()) {
       const button = buttons[i];
       if (button === undefined) throw new Error('No span button');
       button.click();
       expect(pick).toHaveBeenLastCalledWith(span);
-      ui.render(span as 'years' | 'ice' | 'all' | 'eons');
+      ui.render(span === 'industrial' ? 'years' : span, span);
       expect(button.getAttribute('aria-pressed')).toBe('true');
       expect(buttons.filter((each) => each.getAttribute('aria-pressed') === 'true')).toHaveLength(
         1,
@@ -138,7 +140,7 @@ describe('isolated span switch', () => {
     const ui = createSpanSwitch(vi.fn());
     document.body.append(ui.root);
     const chip = ui.root.querySelector<HTMLButtonElement>('.time-scale-chip');
-    ui.render('all', false);
+    ui.render('all', null);
     expect(chip?.textContent).toBe('540 Myr');
     expect(chip?.getAttribute('aria-label')).toBe('Time range: 540 Myr, part of it');
     expect(chip?.getAttribute('aria-controls')).toBe(ui.group.id);
@@ -156,7 +158,7 @@ describe('isolated span switch', () => {
     chip?.click();
     document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
     expect(ui.root.hasAttribute('data-open')).toBe(false);
-    ui.render('years');
+    ui.render('years', 'years');
     expect(chip?.getAttribute('aria-label')).toBe('Time range: Holocene');
     ui.root.remove();
   });

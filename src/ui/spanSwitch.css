@@ -32,7 +32,7 @@
 }
 
 @media (max-width: 600px) {
-  /* The icon over its word, as the viewpoints do (#953), so four spans fit one row. */
+  /* The icon over its word, as the viewpoints do (#953), so five spans fit one row. */
   .time-option:has(> .icon-label) {
     flex-direction: column;
     gap: 1px;
@@ -44,11 +44,16 @@
 }
 
 @media (max-width: 360px) {
-  /* The narrowest phones (320 px): the four spans and the bar's fold on one row (#1152), with
+  /* The narrowest phones (320 px): the five spans and the bar's fold on one row (#1152), with
      room to spare for a wider font than ours. */
   .time-option:has(> .icon-label) {
     padding: 2px 3px;
     font-size: 11px;
+  }
+
+  /* "Industrial", its "era" left out, so the five spans have room (#1440). */
+  .time-option-more {
+    display: none;
   }
 }
 
@@ -92,7 +97,7 @@
 }
 
 /* On a phone on its side, where height is short, one chip names the preset shown and opens the
-   four; upright, the four show in a row, icon over word (#1152). */
+   presets; upright, the five show in a row, icon over word (#1152). */
 @media (max-height: 500px) {
   .time-scale-row {
     flex-wrap: nowrap;
