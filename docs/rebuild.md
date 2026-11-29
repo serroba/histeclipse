@@ -24,7 +24,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline amoc` | write the AMOC measured at 26.5°N (RAPID) beside reconstructions that disagree | `public/data/amoc` | `doi.org`<br>`rapid.ac.uk`<br>`raw.githubusercontent.com`<br>`static-content.springer.com` | none |
 | `histeclipse-pipeline ar6-sealevel` | write sea level projected to 2150 by SSP (IPCC AR6, Garner et al. 2021) | `public/data/sealevel-projections` | `doi.org`<br>`zenodo.org` | none |
 | `histeclipse-pipeline asteroids` | fit the orbits of the main belt's asteroids 100 km across or more to JPL Horizons | `public/data/asteroids.json`<br>`test-vectors/asteroids.json` | `ssd-api.jpl.nasa.gov`<br>`ssd.jpl.nasa.gov` | none |
-| `histeclipse-pipeline atmosphere` | write CO2 and methane over 800,000 years from Antarctic ice cores (NOAA) | `public/data/atmosphere.json` | `www.ncei.noaa.gov` | none |
+| `histeclipse-pipeline atmosphere` | write CO2 and methane from Antarctic ice cores, and CO2 measured at Mauna Loa (NOAA) | `public/data/atmosphere.json` | `gml.noaa.gov`<br>`www.ncei.noaa.gov` | none |
 | `histeclipse-pipeline calendars` | write Babylonian first-crescent months and Chinese months computed from DE441 | `public/data/calendars`<br>`test-vectors/calendars.json` | `ssd.jpl.nasa.gov` | none |
 | `histeclipse-pipeline carbon-budget` | write the Global Carbon Budget and each country's emissions and warming (CC BY 4.0) | `public/data/carbon-budget` | `data.icos-cp.eu`<br>`doi.org`<br>`zenodo.org` | none |
 | `histeclipse-pipeline cenogrid` | write the Cenozoic benthic isotope record, thinned (CENOGRID, CC BY 4.0) | `public/data/cenogrid` | `doi.org`<br>`doi.pangaea.de` | none |

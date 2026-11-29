@@ -548,6 +548,13 @@
       "version": 1,
       "kind": "additive",
       "what": "A file may name the GBIF download its records were counted in: its key, DOI, number of records and date, under download (#1401)."
+    },
+    {
+      "contract": "atmosphere",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Carbon dioxide measured in the air since 1959, Mauna Loa's annual means (NOAA GML and Scripps), under co2Measured: its credit, link and rows of year, ppm and uncertainty (#1445)."
     }
   ]
 }
