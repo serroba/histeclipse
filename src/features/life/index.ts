@@ -203,6 +203,18 @@ function finderOf(hub: Hub): LifeFinder {
 }
 
 /** A story's marks at a moment, and which of them is picked: its card stays while it is shown. */
+/** Gives the panel each file the story is told with, once it has come. */
+function givePanel(panel: LifePanel, files: LifeFiles, story: Story | null | string): void {
+  const pictures = files.pictures();
+  const doors = files.doors();
+  const spread = files.spread();
+  const dated = story === null || typeof story === 'string' ? null : files.dated(story.data.id);
+  if (pictures !== null) panel.pictures(pictures);
+  if (doors !== null) panel.doors(doors);
+  if (spread !== null) panel.spread(spread);
+  if (dated !== null) panel.dated(dated);
+}
+
 function marksOf(hub: Hub, story: Story, ma: number): LifeMarks {
   const step = stepAt(story, ma);
   hub.telling.follow(story, step);
@@ -251,11 +263,7 @@ export function mountLife(context: LifeContext): LifePart {
   function render(state: ViewState): void {
     const story = hub.story();
     const pictures = hub.files.pictures();
-    const doors = hub.files.doors();
-    if (pictures !== null) panel.pictures(pictures);
-    if (doors !== null) panel.doors(doors);
-    const spread = hub.files.spread();
-    if (spread !== null) panel.spread(spread);
+    givePanel(panel, hub.files, story);
     if (typeof story === 'string') {
       panel.say(story === 'loading' ? 'Loading the story…' : 'The story could not load.');
     } else {

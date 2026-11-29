@@ -21,6 +21,7 @@ const REAL: Served = {
   'doors.json': text('doors'),
   'spread.json': text('spread'),
   'living-birds.json': text('living-birds'),
+  'dated-mammals.json': text('dated-mammals'),
 };
 const mammals = parseLife(JSON.parse(text('mammals')));
 
@@ -211,6 +212,15 @@ describe('an animal’s story, as a part of the page', () => {
     // A step on, no line left: none drawn.
     show({ group: 'birds', pbdb: songbirds?.pbdb ?? -1, focus: null }, 10);
     expect(marks()?.routes).toEqual([]);
+  });
+
+  it('tells when DNA dates the lion’s genus beside the cats’ story', async () => {
+    const { show, one } = mount();
+    show(LION, 10);
+    await vi.waitFor(() => {
+      expect(one('.life-spread h3')?.textContent).toBe('When DNA dates it');
+    });
+    expect(one('.life-dated-view li')?.textContent).toMatch(/Panthera split from/);
   });
 
   it('ends a bird’s story on where its living kinds are recorded, asked for only at today', async () => {

@@ -12,7 +12,9 @@ import type { LifeDoors } from './lifeDoors';
 import type { LifePictures, Silhouette } from './lifePictures';
 import { branchChips, button, chapterList, headingOf, noteOf, nowBox, trailOf } from './panelParts';
 import { livingCredit, livingSaid, type LifeLiving, type LivingShown } from './lifeLiving';
+import { readingsOf, type LifeDated } from './lifeDated';
 import { spreadOf, type LifeSpread } from './lifeSpread';
+import { datedSection } from './datedParts';
 import { leadPicture, pictureOf, silhouetteCredits, silhouetteImage } from './pictures';
 import { markSpread, spreadSection } from './spreadParts';
 import { stepAt, type Story } from './story';
@@ -42,6 +44,8 @@ export interface LifePanel {
   pictures(loaded: LifePictures): void;
   /** What DNA says of the lineages' spread has loaded: the story is drawn again with it. */
   spread(loaded: LifeSpread): void;
+  /** When DNA dates the story's group's lineages has loaded: the story is drawn again with it. */
+  dated(loaded: LifeDated): void;
   /** Where the story's living kinds are recorded today, and the file that says so; null for none. */
   living(shown: LivingShown | null, from: LifeLiving | null): void;
 }
@@ -125,6 +129,7 @@ interface Seen {
   readonly pictures: LifePictures | null;
   readonly doors: LifeDoors | null;
   readonly spread: LifeSpread | null;
+  readonly dated: LifeDated | null;
 }
 interface Drawn {
   readonly chart: StoryChart;
@@ -167,7 +172,12 @@ function drawStory(
   made.chapters.replaceChildren(...chapterList(story, actions.goTo));
   const lineage =
     seen.spread === null ? null : spreadOf(seen.spread, story.data.id, story.data, clade);
-  made.spread.replaceChildren(...(lineage === null ? [] : spreadSection(lineage, actions.goTo)));
+  const dating = focus ?? clade;
+  const readings = seen.dated === null ? [] : readingsOf(seen.dated, story.data, dating);
+  made.spread.replaceChildren(
+    ...datedSection(story, dating, readings, actions.goTo),
+    ...(lineage === null ? [] : spreadSection(lineage, actions.goTo)),
+  );
   made.within.replaceChildren(
     ...branchChips(
       story,
@@ -221,6 +231,7 @@ export function createLifePanel(actions: PanelActions, why: HTMLElement | null =
   let pictures: LifePictures | null = null;
   let doors: LifeDoors | null = null;
   let spread: LifeSpread | null = null;
+  let dated: LifeDated | null = null;
   let living: { readonly shown: LivingShown; readonly from: LifeLiving } | null = null;
 
   function showCredits(silhouettes: readonly Silhouette[], ofMoment: readonly Silhouette[]): void {
@@ -261,8 +272,10 @@ export function createLifePanel(actions: PanelActions, why: HTMLElement | null =
       pictures = loaded;
     },
     spread(loaded) {
-      if (loaded !== spread) kept = null;
-      spread = loaded;
+      [kept, spread] = [loaded === spread ? kept : null, loaded];
+    },
+    dated(loaded) {
+      [kept, dated] = [loaded === dated ? kept : null, loaded];
     },
     living(shown, from) {
       living = shown === null || from === null ? null : { shown, from };
@@ -285,7 +298,10 @@ export function createLifePanel(actions: PanelActions, why: HTMLElement | null =
       }
       made.body.hidden = false;
       if (kept?.story !== told) {
-        kept = { story: told, drawn: drawStory(made, told, { pictures, doors, spread }, actions) };
+        kept = {
+          story: told,
+          drawn: drawStory(made, told, { pictures, doors, spread, dated }, actions),
+        };
       }
       made.play.textContent = playing ? 'Play from the start' : 'Play its story';
       drawMoment(told, kept.drawn, ma);

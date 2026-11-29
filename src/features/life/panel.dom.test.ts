@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 
 import { parseLife, type LifeData } from '../../data/lifeStories';
+import { loadLifeDated } from './lifeDated';
 import { loadLifeDoors } from './lifeDoors';
 import { loadLifePictures, type LifePictures } from './lifePictures';
 import { loadLifeSpread } from './lifeSpread';
@@ -18,6 +19,7 @@ const mammals = parseLife(JSON.parse(text('mammals')));
 const doors = await loadLifeDoors('doors.json', served('doors'));
 const pictures = await loadLifePictures('pictures.json', served('pictures'));
 const spread = await loadLifeSpread('spread.json', served('spread'));
+const dated = await loadLifeDated('dated-mammals.json', served('dated-mammals'));
 const birds = parseLife(JSON.parse(text('birds')));
 
 const pbdbOf = (data: LifeData, name: string): number =>
@@ -313,6 +315,33 @@ describe('the story once its pictures and doors have loaded', () => {
     panel.doors(doors);
     panel.render(cats, 5, false);
     expect(one('.life-chart')).toBe(chart);
+  });
+});
+
+describe('when DNA dates it, beside a story', () => {
+  it('is drawn once it has loaded, for the kind picked out, and marked at the moment', () => {
+    const { panel, one, all } = opened();
+    panel.render(lion, 5, false);
+    expect(one('.life-spread')?.children).toHaveLength(0);
+    panel.dated(dated);
+    panel.render(lion, 5, false);
+    expect(one('.life-spread h3')?.textContent).toBe('When DNA dates it');
+    expect(all('.life-dated-view')).toHaveLength(2);
+    expect(one('.life-dated-view li')?.textContent).toMatch(/Panthera split from/);
+    expect(all('.life-spread-moments > li.is-now').length).toBeGreaterThan(0);
+    // The same file given again changes nothing.
+    const section = one('.life-dated-view');
+    panel.dated(dated);
+    panel.render(lion, 5, false);
+    expect(one('.life-dated-view')).toBe(section);
+  });
+
+  it('goes to a dating’s time', () => {
+    const { panel, actions, one } = opened();
+    panel.dated(dated);
+    panel.render(cats, null, false);
+    one('.life-dated-view .life-chapter')?.click();
+    expect(actions.goTo).toHaveBeenLastCalledWith(19, null);
   });
 });
 

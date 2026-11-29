@@ -25,6 +25,7 @@ import { breaks, shapeOf, versionOf } from './data/contractChanges';
 import { describeFields, fieldNotes } from './data/contractNotes';
 import contractless from './data/contractless.json' with { type: 'json' };
 import { PicturesSchema } from './data/pictures';
+import { DatedSchema as LifeDatedSchema } from './features/life/lifeDated';
 import { LivingSchema as LifeLivingSchema } from './features/life/lifeLiving';
 import { PeopleSchema as GenomePeopleSchema } from './data/genomePeople';
 import { SolarEclipseSchema } from './data/solarCatalog';
@@ -1090,6 +1091,14 @@ const CONTRACTS: readonly Contract[] = [
       'life-stories/living-sharks.json',
       'life-stories/living-fishes.json',
     ],
+  },
+  {
+    id: 'life-dated',
+    title: 'When DNA dates a lineage',
+    description:
+      'For each view of a dated family tree built from DNA, and each lineage of a group’s stories it groups as the stories do, by its number there: when its line split from its nearest relatives in the tree (stem) and when its kinds there first branched (crown), each as [Ma, from, to] with the range holding 95% of the estimates, and the lineage holding those relatives.',
+    schema: LifeDatedSchema,
+    files: ['life-stories/dated-mammals.json'],
   },
   {
     id: 'life-spread',

@@ -63,9 +63,16 @@ test('finding the lion tells the cats’ story on the globe, and a dot opens its
     await expect(panel.locator('.life-row-name').first()).toBeVisible();
     await expect(panel.locator('.life-row.is-door').first()).toBeAttached();
     await expect(panel.locator('.life-chapter-title').first()).toHaveText('The oldest finds');
-    await expect(panel.locator('.life-chapters')).toContainText('First found in South America');
-    await expect(panel.locator('.life-chapters')).toContainText('Land joined it to North America');
+    await expect(panel.locator('.life-chapters').first()).toContainText(
+      'First found in South America',
+    );
+    await expect(panel.locator('.life-chapters').first()).toContainText(
+      'Land joined it to North America',
+    );
     await expect(page.locator('.life-callout:visible').first()).toBeVisible();
+    // Beside the fossils, when DNA dates the lion's genus: each of the study's two datings.
+    await expect(panel.locator('.life-dated-view')).toHaveCount(2);
+    await expect(panel.locator('.life-dated-view').first()).toContainText('Panthera split from');
   });
   await test.step('When they tap a picture of a kind beside the globe', async () => {
     const fold = panel.getByRole('button', { name: 'Fold the story' });
