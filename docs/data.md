@@ -1,0 +1,97 @@
+# Reading the site's data
+
+Everything the site draws comes from files you can fetch yourself, from any origin. This note shows how to find a dataset, read a table and turn an image back into numbers, with nothing but the files and a few lines of Python. The rule for how the files may change is [`data-contracts.md`](data-contracts.md).
+
+## Finding a dataset
+
+- [`/data/catalog.json`](https://histeclipse.limits.world/data/catalog.json) lists every dataset: its files, size, sources, licence and whether you may reuse it (`reuse`: `open`, or `source` where you should get it from its maker).
+- Each part names its `contract`: a JSON Schema under `/schemas/` that says what every field is, its type and range, and what it means.
+- [`/schemas/changes.json`](https://histeclipse.limits.world/schemas/changes.json) records each change of shape. A file's `schemaVersion` rises only when a change could break a reader.
+
+Credit the sources each file names, not this site.
+
+## Reading a table
+
+Many tables are kept as rows of values, without names, to keep the files small. The contract names each column, in order, as the `title` of each item of the row.
+
+```python
+import json
+from urllib.request import urlopen
+
+SITE = "https://histeclipse.limits.world/"
+
+
+def fetch(path):
+    with urlopen(SITE + path) as response:
+        return json.load(response)
+
+
+volcanoes = fetch("data/volcanoes.json")
+contract = fetch("schemas/volcanoes.schema.json")
+columns = [item["title"] for item in contract["properties"]["eruptions"]["items"]["items"]]
+eruptions = [dict(zip(columns, row)) for row in volcanoes["eruptions"]]
+print(columns)  # volcano, year, plusMinus, month, day, vei, confirmed, evidence
+```
+
+Where a column points into another list (`volcano`, a `study`, a `group`), its description in the contract says which.
+
+Numbers kept as integers carry a `scale` beside them, whose description says what it multiplies and in what order the values come: with `scale` 100, the integer 5478 is 54.78°.
+
+## Reading an image
+
+Most of the data are PNG images with numbers packed into their channels. Every index of images says how, under `raster`:
+
+- `images`: each kind of image it lists.
+- `files`: how a kind's files are named.
+- `grid`: where each pixel is.
+- `channels`: what each byte of each channel stands for.
+
+A byte `b` in a piece's `bytes` `[first, last]` stands for `from + (to - from) * (b - first) / (last - first)`. A `from` or `to` given as a name is the number with that name on the image's entry, or else on what holds the entry, or else on the index; a leading `-` negates it.
+
+```python
+import io
+import json
+from urllib.request import urlopen
+
+import numpy as np
+from PIL import Image
+
+SITE = "https://histeclipse.limits.world/"
+
+
+def fetch(path):
+    with urlopen(SITE + path) as response:
+        return response.read()
+
+
+index = json.loads(fetch("data/paleotemp/index.json"))
+kind = index["raster"]["images"][0]
+frame = index["frames"][0]  # today; each frame names its file
+pixels = np.asarray(Image.open(io.BytesIO(fetch("data/paleotemp/" + frame["file"]))))
+
+
+def number(bound, *places):
+    if not isinstance(bound, str):
+        return bound
+    name = bound.lstrip("-")
+    value = next(place[name] for place in places if name in place)
+    return -value if bound.startswith("-") else value
+
+
+channel = kind["channels"][0]
+values = np.full(pixels.shape, np.nan)
+for piece in channel["pieces"]:
+    first, last = piece["bytes"]
+    low, high = number(piece["from"], frame, index), number(piece["to"], frame, index)
+    inside = (pixels >= first) & (pixels <= last)
+    values[inside] = low + (high - low) * (pixels[inside] - first) / (last - first)
+
+grid = kind["grid"]  # row r at latitude north - r * step, column c at longitude west + c * step
+row = round((grid["north"] - 51.5) / grid["step"])
+column = round((-0.1 - grid["west"]) / grid["step"])
+print(channel["holds"], values[row, column], channel["units"])  # London today, °C
+```
+
+An image with four channels gives `pixels` a last axis of R, G, B, A: take `pixels[..., 0]` for R. Where `noData` names a channel and bytes, those pixels hold no value.
+
+The pipeline's own reader, `data-pipeline/src/histeclipse_pipeline/raster.py`, does the same for every kind of image the site serves, and its tests use it to read every one back.
