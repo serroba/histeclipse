@@ -315,12 +315,17 @@ def aggregate(out: Path, snapshot: str = "", files: str = "*") -> int:  # pragma
     folder = f"occurrence/{month}"
     citation_text = _fetch(f"{SNAPSHOTS}/{folder}/citation.txt")
     _ = (out / "citation.txt").write_bytes(citation_text)
+    # Counting six classes by genus and cell holds more than a runner's memory: DuckDB spills to
+    # disk, which an in-memory connection does only when given a folder for it.
+    spill = out.parent / f"{out.name}-spill"
     con = duckdb.connect()
     for setting in (
         "INSTALL httpfs",
         "LOAD httpfs",
         f"SET s3_region='{REGION}'",
-        "SET threads=64",
+        "SET threads=32",
+        "SET memory_limit='10GB'",
+        f"SET temp_directory='{spill}'",
         "SET preserve_insertion_order=false",
     ):
         _ = con.execute(setting)
