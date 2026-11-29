@@ -1,0 +1,49 @@
+name: GBIF snapshot aggregates
+
+# Counts GBIF's monthly occurrence snapshot (#1401) by class, genus and cell, where the data is
+# near: the snapshot is 272 GB of Parquet on AWS and a home connection would take half a day to
+# read the columns needed, which a runner reads in minutes. The counts, a few megabytes, are kept
+# as an artifact; `histeclipse-pipeline life-living` turns them into the served files
+# (`gh run download <run> -n gbif-snapshot -D data-pipeline/.cache/gbif-snapshot`).
+on:
+  workflow_dispatch:
+    inputs:
+      snapshot:
+        description: The snapshot month's folder, such as 2026-11-01 (the newest if empty)
+        required: false
+        default: ''
+  pull_request:
+    paths:
+      - '.github/workflows/gbif-aggregates.yml'
+      - 'data-pipeline/src/histeclipse_pipeline/life_living.py'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gbif-aggregates-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  aggregate:
+    name: Count GBIF's snapshot
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - name: Count
+        working-directory: data-pipeline
+        env:
+          GBIF_SNAPSHOT: ${{ inputs.snapshot }}
+        run: |
+          uv sync --locked
+          uv run --locked histeclipse-pipeline gbif-aggregate --out "$RUNNER_TEMP/gbif-snapshot"
+          cat "$RUNNER_TEMP/gbif-snapshot/citation.txt" "$RUNNER_TEMP/gbif-snapshot/snapshot.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gbif-snapshot
+          path: ${{ runner.temp }}/gbif-snapshot
+          retention-days: 30

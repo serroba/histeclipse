@@ -7,38 +7,36 @@ of them. For each living genus of a group's story this counts its records in eac
 grid over the world, and keeps the cells with enough to trust. So a story can end on where the
 animal is found today, fine enough to see how far across a continent it has spread.
 
-The counting is done by GBIF, in one SQL download a group (`query`): it groups the records by
-genus and cell, and the download gets a DOI of its own, which names every dataset counted.
-That DOI is how GBIF asks to be cited, and the file carries it. A download is made under a
-GBIF user: the pipeline reads the user's name and password from the macOS Keychain
-(`security add-generic-password -s gbif-api -a <user> -w`), never from the repository.
+The records come from GBIF's monthly snapshot: every occurrence it holds, as Parquet files on
+AWS, open to anyone and cited by a DOI of its own (`citation.txt` beside the files). It is too
+large to read from a home connection (272 GB; the columns needed are about 53 GB), so it is
+read in two steps:
+
+1. `aggregate` runs where the data is near, in a GitHub Actions job (`gbif-aggregates.yml`):
+   DuckDB reads only the columns it needs and writes the records counted by class, genus and
+   cell, a few megabytes, with the snapshot's citation;
+2. `write_life_living` runs anywhere, on that small table: each story genus is found by its
+   name in its class, or by the name GBIF accepts for it (`species/match`), and each group's
+   file is written.
 
 What it is and is not:
 
 - records, not ranges: a cell is marked where the genus was recorded, native there or brought
   by people (the house sparrow's cells are the world's), and far more is recorded where more
   people look;
-- records of any year, of sightings, specimens and samples, with coordinates GBIF found no
-  fault with: fossils and animals kept alive in collections are left out (`BASIS`);
-- only records under CC0 1.0 or CC BY 4.0 (`LICENCES`): those under CC BY-NC are not counted,
-  so the file may be used as freely as CC BY allows.
-
-Each genus is asked for by name in its class (`species/match`), and only a name GBIF holds
-exactly, as a genus of that class, is taken: its accepted name's key if GBIF holds it as a
-synonym. The keys, and a download's key once asked for, are kept in a cache folder, so a run
-that stops goes on from there rather than asking again.
+- records of any year, of sightings, specimens and samples: fossils and animals kept alive in
+  collections are left out (`BASIS`);
+- records under all three of GBIF's licences, CC0 1.0, CC BY 4.0 and CC BY-NC 4.0: about a
+  tenth of the birds' records and nearly half the reptiles' are under CC BY-NC, so the counts
+  are for non-commercial use.
 """
 
-import base64
-import csv
 import datetime as dt
-import io
 import json
+import re
 import time
 import urllib.parse
 import urllib.request
-import zipfile
-from math import floor
 from typing import TYPE_CHECKING, TypedDict, cast
 
 from histeclipse_pipeline.header import header
@@ -52,8 +50,19 @@ if TYPE_CHECKING:
 
 GBIF = "https://api.gbif.org"
 SOURCE = "https://www.gbif.org"
-#: The groups asked for, each with the class GBIF holds its genera in, and that class's key.
-GROUPS: dict[str, tuple[str, int]] = {"birds": ("Aves", 212)}
+#: GBIF's snapshot on AWS: the bucket and its region.
+BUCKET = "gbif-open-data-us-east-1"
+REGION = "us-east-1"
+#: The story groups with living kinds, each with the classes GBIF holds them in (the class
+#: an older name is looked up in is the first).
+GROUPS: dict[str, tuple[str, ...]] = {
+    "birds": ("Aves",),
+    "mammals": ("Mammalia",),
+    "reptiles": ("Reptilia",),
+    "amphibians": ("Amphibia",),
+    "sharks": ("Elasmobranchii", "Holocephali"),
+    "fishes": ("Teleostei", "Chondrostei", "Holostei", "Cladistii"),
+}
 #: The records counted: seen, heard, collected or sampled; not fossils, not animals kept alive.
 BASIS = (
     "HUMAN_OBSERVATION",
@@ -63,39 +72,25 @@ BASIS = (
     "MATERIAL_SAMPLE",
     "OCCURRENCE",
 )
-#: The licences of the records counted: those that let the counts be used freely, with credit.
-LICENCES = ("CC0_1_0", "CC_BY_4_0")
 #: The grid, in plain latitude and longitude: cells of 1.40625°, 256 round and 128 from pole to
-#: pole, the cells the maps service drew before (a tile of 4096 units, 32 to a cell).
+#: pole.
 CELL_DEGREES = 1.40625
 COLUMNS = 256
 ROWS = 128
 #: A cell with fewer records of a genus than this is left out: a stray bird, a zoo's escape or
 #: a place written down wrong.
 ENOUGH = 3
-#: How long to wait between asking whether a download is ready, and how long in all (s).
-POLL_SECONDS = 60
-WAIT_SECONDS = 12 * 3600
-#: The states a download ends in other than ready.
-FAILED = frozenset({"FAILED", "KILLED", "CANCELLED", "FILE_ERASED"})
+#: What the snapshot's citation says, read for its date and DOI.
+CITATION = re.compile(
+    r"GBIF\.org \((?P<date>[^)]+)\) GBIF Occurrence Download https://doi\.org/(?P<doi>\S+)"
+)
 
 type Fetch = Callable[[str], bytes]
+type Row = tuple[str, str, int, int, int]
 
 
-class Match(TypedDict, total=False):
-    """What `species/match` answers, as far as it is read."""
-
-    usageKey: int
-    acceptedUsageKey: int
-    rank: str
-    matchType: str
-    status: str
-    #: The class GBIF holds it in.
-    class_: str
-
-
-class Download(TypedDict):
-    """A download GBIF has made: its key, its DOI, and how many records it read."""
+class Snapshot(TypedDict):
+    """A snapshot as a file cites it: its folder, its DOI, its date and the records counted."""
 
     key: str
     doi: str
@@ -103,110 +98,111 @@ class Download(TypedDict):
     created: str
 
 
-def key_of(match: Match, in_class: str) -> int | None:
-    """Give the key to ask records by, if GBIF holds the name exactly, as a genus of the class.
-
-    Many a genus's name is another's too (Gallus is also a crab's, Arenaria a plant's): GBIF
-    is asked for the name in its class, and an answer of another class is not taken.
-    """
-    if match.get("matchType") != "EXACT" or match.get("rank") != "GENUS":
-        return None
-    if match.get("class_") != in_class:
-        return None
-    return match.get("acceptedUsageKey") or match.get("usageKey")
-
-
-def match_url(name: str, in_class: str) -> str:
-    """Give the address that asks GBIF for a genus by name, in its class."""
-    # Not "strict": strictly, GBIF answers nothing for a name shared with a plant or a crab.
-    query = urllib.parse.urlencode({"name": name, "rank": "GENUS", "class": in_class})
-    return f"{GBIF}/v1/species/match?{query}"
-
-
-def genus_key(name: str, in_class: str, fetch: Fetch) -> int | None:
-    """Ask GBIF for a genus's key by its name, in its class; None if GBIF does not hold it."""
-    answer = cast("dict[str, object]", json.loads(fetch(match_url(name, in_class))))
-    return key_of(
-        cast("Match", cast("object", {**answer, "class_": answer.get("class")})), in_class
-    )
-
-
 def _quoted(values: tuple[str, ...]) -> str:
     return ", ".join(f"'{value}'" for value in values)
 
 
-def query(class_key: int, keys: list[int]) -> str:
-    """Write the SQL that has GBIF count a group's records by genus and cell.
+def query(files: str) -> str:
+    """Write the SQL that counts the groups' records by class, genus and cell, in DuckDB.
 
-    The keys are of GBIF's backbone taxonomy, which `species/match` answers in; the cell is
-    reckoned from the record's place, its row from the North Pole and its column from 180° W.
+    `files` is the snapshot's Parquet, as a path or pattern DuckDB reads; the cell is reckoned
+    from the record's place, its row from the North Pole and its column from 180° W.
     """
-    row = f"FLOOR((90 - decimallatitude) / {CELL_DEGREES})"
-    column = f"FLOOR((decimallongitude + 180) / {CELL_DEGREES})"
-    genus = "occurrence.gbif_classification.genuskey"
-    listed = ", ".join(f"'{key}'" for key in sorted(set(keys)))
-    # Every value is a whole number or a constant here: nothing a reader typed reaches the SQL.
+    classes = tuple(name for names in GROUPS.values() for name in names)
+    row = f"CAST(FLOOR((90 - decimallatitude) / {CELL_DEGREES}) AS INTEGER)"
+    column = f"CAST(FLOOR((decimallongitude + 180) / {CELL_DEGREES}) AS INTEGER)"
+    # Every value is a constant here: nothing a reader typed reaches the SQL.
     return (
-        f"SELECT {genus}, {row} AS r, {column} AS c, COUNT(*) AS n FROM occurrence "  # noqa: S608
-        f"WHERE occurrence.gbif_classification.classkey = '{class_key}' "
-        f"AND {genus} IN ({listed}) "
-        "AND hascoordinate = TRUE AND hasgeospatialissues = FALSE "
-        f"AND license IN ({_quoted(LICENCES)}) "
+        f"SELECT class, genus, {row} AS r, {column} AS c, COUNT(*) AS n "  # noqa: S608
+        f"FROM read_parquet('{files}') "
+        f"WHERE class IN ({_quoted(classes)}) AND genus IS NOT NULL "
+        "AND decimallatitude IS NOT NULL AND decimallongitude IS NOT NULL "
         f"AND basisofrecord IN ({_quoted(BASIS)}) "
-        f"GROUP BY {genus}, {row}, {column}"
+        "GROUP BY ALL"
     )
 
 
-def request_body(sql: str) -> bytes:
-    """Give what is sent to ask for an SQL download: no email, as the pipeline asks itself."""
-    return json.dumps({"sendNotification": False, "format": "SQL_TSV_ZIP", "sql": sql}).encode()
+def snapshot_of(citation: str, folder: str, records: int) -> Snapshot:
+    """Read a snapshot's citation for its DOI and date.
 
-
-def authorisation(user: str, password: str) -> str:
-    """Give the header that signs a request as a GBIF user."""
-    return "Basic " + base64.b64encode(f"{user}:{password}".encode()).decode()
-
-
-def ready(status: dict[str, object]) -> Download | None:
-    """Read a download's status: the download once it has succeeded, None while it is made.
-
-    Raises `RuntimeError` if it ended any other way.
+    Raises `ValueError` if the citation is not in the form GBIF writes.
     """
-    state = str(status.get("status", ""))
-    if state in FAILED:
-        msg = f"GBIF download {status.get('key')} ended {state}"
-        raise RuntimeError(msg)
-    if state != "SUCCEEDED":
-        return None
+    found = CITATION.search(citation)
+    if found is None:
+        msg = f"not a GBIF citation: {citation!r}"
+        raise ValueError(msg)
+    created = dt.datetime.strptime(found["date"], "%d %B %Y").replace(tzinfo=dt.UTC)
     return {
-        "key": str(status["key"]),
-        "doi": str(status["doi"]),
-        "records": int(cast("int", status.get("totalRecords", 0))),
-        "created": str(status.get("created", ""))[:10],
+        "key": folder,
+        "doi": found["doi"].rstrip("."),
+        "records": records,
+        "created": created.date().isoformat(),
     }
 
 
-def counted(table: bytes) -> dict[int, dict[int, int]]:
-    """Read a download's table (a zip of one TSV): each genus key's records by cell."""
-    with zipfile.ZipFile(io.BytesIO(table)) as archive:
-        [name] = [each for each in archive.namelist() if not each.endswith("/")]
-        text = archive.read(name).decode()
-    rows = csv.reader(io.StringIO(text), delimiter="\t")
-    _ = next(rows, None)
-    found: dict[int, dict[int, int]] = {}
-    for genus, row, column, count in rows:
-        r, c = floor(float(row)), floor(float(column))
-        if not genus or not (0 <= r < ROWS):
+def accepted_name(name: str, in_class: str, fetch: Fetch) -> str | None:
+    """Ask GBIF the genus name it accepts for one it holds under another (an older name).
+
+    Only an exact match of a genus of the class is taken: Gallus is also a crab's.
+    """
+    asked = urllib.parse.urlencode({"name": name, "rank": "GENUS", "class": in_class})
+    answer = cast("dict[str, object]", json.loads(fetch(f"{GBIF}/v1/species/match?{asked}")))
+    if answer.get("matchType") != "EXACT" or answer.get("rank") != "GENUS":
+        return None
+    if answer.get("class") != in_class:
+        return None
+    genus = answer.get("genus")
+    return genus if isinstance(genus, str) and genus != name else None
+
+
+def counts_by_genus(rows: list[Row]) -> dict[str, dict[str, dict[int, int]]]:
+    """Gather the counted rows (class, genus, row, column, records) by class, genus and cell.
+
+    A place on the grid's edges (180° E, or the South Pole) falls in the cell beyond: the
+    column wraps round, and a row past the last is left out.
+    """
+    found: dict[str, dict[str, dict[int, int]]] = {}
+    for in_class, genus, row, column, count in rows:
+        if not 0 <= row < ROWS:
             continue
-        cell = r * COLUMNS + c % COLUMNS
-        by_cell = found.setdefault(int(genus), {})
-        by_cell[cell] = by_cell.get(cell, 0) + int(count)
+        cell = row * COLUMNS + column % COLUMNS
+        by_cell = found.setdefault(in_class, {}).setdefault(genus, {})
+        by_cell[cell] = by_cell.get(cell, 0) + count
     return found
 
 
 def cells_of(by_cell: dict[int, int]) -> list[int]:
     """Give a genus's cells with records enough, rising."""
     return sorted(cell for cell, total in by_cell.items() if total >= ENOUGH)
+
+
+def genus_cells(
+    names: list[str],
+    classes: tuple[str, ...],
+    counted: dict[str, dict[str, dict[int, int]]],
+    accepted: Callable[[str], str | None],
+) -> dict[str, list[int]]:
+    """Each story genus's cells: by its own name in the group's classes, else by GBIF's name.
+
+    `accepted` gives the name GBIF accepts for a name it does not count under; it is asked
+    only of names not found as they are.
+    """
+
+    def found(name: str) -> dict[int, int]:
+        merged: dict[int, int] = {}
+        for in_class in classes:
+            for cell, total in counted.get(in_class, {}).get(name, {}).items():
+                merged[cell] = merged.get(cell, 0) + total
+        return merged
+
+    out: dict[str, list[int]] = {}
+    for name in names:
+        by_cell = found(name)
+        if not by_cell:
+            other = accepted(name)
+            by_cell = found(other) if other is not None else {}
+        out[name] = cells_of(by_cell)
+    return out
 
 
 def runs(numbers: list[int]) -> list[int]:
@@ -228,13 +224,16 @@ def runs(numbers: list[int]) -> list[int]:
     return out
 
 
-def citation(download: Download) -> str:
-    """Cite a download as GBIF asks: GBIF.org, the date it was made, and its DOI."""
-    return f"GBIF.org ({download['created']}) GBIF Occurrence Download https://doi.org/{download['doi']}"
+def citation(snapshot: Snapshot) -> str:
+    """Cite the snapshot as GBIF asks: GBIF.org, its date, and its DOI."""
+    return (
+        f"GBIF.org ({snapshot['created']}) GBIF Occurrence Download "
+        f"https://doi.org/{snapshot['doi']}"
+    )
 
 
 def living_file(
-    group: str, genera: dict[int, list[int]], download: Download, accessed: str
+    group: str, genera: dict[int, list[int]], snapshot: Snapshot, accessed: str
 ) -> dict[str, Json]:
     """Build a group's file: each genus's cells, by its number in the group's stories."""
     order = sorted(number for number, found in genera.items() if found)
@@ -243,21 +242,23 @@ def living_file(
             version=1,
             sources=["gbif"],
             credit=(
-                f"{citation(download)}: occurrence records gathered by GBIF.org, the Global "
+                f"{citation(snapshot)}: occurrence records gathered by GBIF.org, the Global "
                 "Biodiversity Information Facility, from its publishers' datasets"
             ),
-            licence="CC BY 4.0: counts of records under CC0 1.0 and CC BY 4.0 only",
+            licence=(
+                "CC BY-NC 4.0: counts of records under CC0 1.0, CC BY 4.0 and CC BY-NC 4.0 "
+                "together, as each dataset states; not for commercial use"
+            ),
             accessed=accessed,
             changes=(
-                f"Derived, not copied: GBIF counted the records by genus and cell of "
-                f"{CELL_DEGREES}° in its download; kept, for each living genus, the cells with "
-                f"{ENOUGH} records or more. Records under CC BY-NC, of fossils and of animals "
-                "kept alive in collections were not counted"
+                f"Derived, not copied: GBIF's monthly snapshot counted by genus and cell of "
+                f"{CELL_DEGREES}°; kept, for each living genus, the cells with {ENOUGH} records "
+                "or more. Records of fossils and of animals kept alive in collections not counted"
             ),
         ),
         "source": SOURCE,
         "id": group,
-        "download": cast("Json", dict(download)),
+        "download": cast("Json", dict(snapshot)),
         "columns": COLUMNS,
         "rows": ROWS,
         "enough": ENOUGH,
@@ -267,128 +268,120 @@ def living_file(
     }
 
 
-def credentials() -> tuple[str, str]:  # pragma: no cover - reads the macOS Keychain
-    """Read the GBIF user's name and password from the Keychain (service `gbif-api`)."""
-    import subprocess  # noqa: PLC0415 - only when a download is asked for
-
-    found = subprocess.run(
-        ["/usr/bin/security", "find-generic-password", "-s", "gbif-api", "-g"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if found.returncode != 0:
-        msg = (
-            "no GBIF password in the Keychain: add it with "
-            "`security add-generic-password -s gbif-api -a <user> -w`"
-        )
-        raise RuntimeError(msg)
-    user = next(
-        line.split("=", 1)[1].strip().strip('"')
-        for line in found.stdout.splitlines()
-        if line.strip().startswith('"acct"')
-    )
-    password = subprocess.run(
-        ["/usr/bin/security", "find-generic-password", "-s", "gbif-api", "-w"],
-        capture_output=True,
-        text=True,
-        check=True,
-    ).stdout.strip()
-    return user, password
-
-
-def _open(request: urllib.request.Request) -> bytes:  # pragma: no cover - needs network access
-    with urllib.request.urlopen(request, timeout=300) as response:  # noqa: S310  # pyright: ignore[reportAny]
-        return cast("bytes", response.read())  # pyright: ignore[reportAny]
+def living_genera(story: dict[str, list[object]]) -> list[tuple[str, int]]:
+    """Give a story file's living genera with finds: each one's name and number."""
+    names = cast("list[str]", story["names"])
+    numbers = cast("list[int]", story["pbdb"])
+    living = cast("list[int]", story["living"])
+    sites = cast("list[list[float]]", story["sites"])
+    return [(names[at], numbers[at]) for at in range(len(names)) if living[at] and sites[at]]
 
 
 def _fetch(url: str) -> bytes:  # pragma: no cover - needs network access
-    body = _open(urllib.request.Request(url, headers={"User-Agent": USER_AGENT}))  # noqa: S310
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})  # noqa: S310
+    with urllib.request.urlopen(request, timeout=120) as response:  # noqa: S310  # pyright: ignore[reportAny]
+        body = cast("bytes", response.read())  # pyright: ignore[reportAny]
     time.sleep(0.15)  # Gently: a shared service.
     return body
 
 
-def _keys(  # pragma: no cover - needs network access
-    group: str, in_class: str, names: list[str], cache: Path
-) -> dict[str, int | None]:
-    """Each genus's GBIF key, asked once and kept in the cache."""
-    path = cache / f"keys-{group}.json"
-    kept = cast("dict[str, int | None]", json.loads(path.read_text())) if path.exists() else {}
-    for done, name in enumerate(names):
-        if name in kept:
-            continue
-        try:
-            kept[name] = genus_key(name, in_class, _fetch)
-        except (OSError, ValueError) as error:
-            print(f"living {name}: {error}", flush=True)  # noqa: T201
-            continue
-        if done % 50 == 0:
-            _ = path.write_text(json.dumps(kept))
-            print(f"living {group} keys {done}/{len(names)} {name}", flush=True)  # noqa: T201
-    _ = path.write_text(json.dumps(kept))
-    return kept
+def latest_snapshot(listing: str) -> str:
+    """Give the newest month of the snapshot's folders, from the bucket's listing (S3 XML).
+
+    Raises `ValueError` if the listing names none.
+    """
+    months: list[str] = re.findall(r"<Prefix>occurrence/(\d{4}-\d{2}-\d{2})/</Prefix>", listing)
+    if not months:
+        msg = "the bucket lists no snapshot"
+        raise ValueError(msg)
+    return max(months)
 
 
-def _download(group: str, sql: str, cache: Path) -> tuple[Download, bytes]:  # pragma: no cover
-    """Ask GBIF for the download, or go on waiting for the one asked for; give it and its table."""
-    path = cache / f"download-{group}.json"
-    kept = cast("dict[str, str]", json.loads(path.read_text())) if path.exists() else {}
-    if kept.get("sql") != sql:
-        user, password = credentials()
-        request = urllib.request.Request(  # noqa: S310
-            f"{GBIF}/v1/occurrence/download/request",
-            data=request_body(sql),
-            headers={
-                "User-Agent": USER_AGENT,
-                "Content-Type": "application/json",
-                "Authorization": authorisation(user, password),
-            },
-            method="POST",
-        )
-        kept = {"sql": sql, "key": _open(request).decode().strip()}
-        _ = path.write_text(json.dumps(kept))
-        print(f"living {group}: asked GBIF for download {kept['key']}", flush=True)  # noqa: T201
-    waited = 0
-    while True:
-        status = cast(
-            "dict[str, object]", json.loads(_fetch(f"{GBIF}/v1/occurrence/download/{kept['key']}"))
-        )
-        found = ready(status)
-        if found is not None:
-            break
-        if waited >= WAIT_SECONDS:
-            msg = f"GBIF download {kept['key']} not ready after {waited} s: run again to wait on"
-            raise TimeoutError(msg)
-        print(f"living {group}: download {kept['key']} {status.get('status')}", flush=True)  # noqa: T201
-        time.sleep(POLL_SECONDS)
-        waited += POLL_SECONDS
-    table = _fetch(f"{GBIF}/v1/occurrence/download/request/{found['key']}.zip")
-    return found, table
+def listing_url() -> str:
+    """Give the address that lists the snapshot's monthly folders."""
+    return f"https://{BUCKET}.s3.{REGION}.amazonaws.com/?list-type=2&prefix=occurrence/&delimiter=/"
 
 
-def fetch_life_living(  # pragma: no cover - needs network access
-    stories: Path, cache: Path, out: Path
+def aggregate(out: Path, snapshot: str = "", files: str = "*") -> int:  # pragma: no cover
+    """Count the snapshot's records by class, genus and cell; write them and the citation.
+
+    Run where the snapshot is near (it reads tens of gigabytes). `snapshot` is a month's folder
+    (`2026-11-01`), the newest if empty; `files` narrows the files read, to try it.
+    """
+    import duckdb  # noqa: PLC0415 - only where the snapshot is read
+
+    out.mkdir(parents=True, exist_ok=True)
+    month = snapshot or latest_snapshot(_fetch(listing_url()).decode())
+    folder = f"occurrence/{month}"
+    citation_text = _fetch(f"https://{BUCKET}.s3.{REGION}.amazonaws.com/{folder}/citation.txt")
+    _ = (out / "citation.txt").write_bytes(citation_text)
+    con = duckdb.connect()
+    for setting in (
+        "INSTALL httpfs",
+        "LOAD httpfs",
+        f"SET s3_region='{REGION}'",
+        "SET threads=64",
+        "SET preserve_insertion_order=false",
+    ):
+        _ = con.execute(setting)
+    parquet = f"s3://{BUCKET}/{folder}/occurrence.parquet/{files}"
+    table = out / "counts.parquet"
+    _ = con.execute(f"COPY ({query(parquet)}) TO '{table}' (FORMAT parquet, COMPRESSION zstd)")
+    # The table is the one just written: its path is the pipeline's own.
+    rows = cast(
+        "tuple[int, int | None] | None",
+        con.execute(f"SELECT COUNT(*), SUM(n) FROM '{table}'").fetchone(),  # noqa: S608
+    )
+    records = int(rows[1] or 0) if rows else 0
+    _ = (out / "snapshot.json").write_text(json.dumps({"folder": folder, "records": records}))
+    return int(rows[0]) if rows else 0
+
+
+def write_life_living(  # pragma: no cover - reads the aggregate and asks GBIF for old names
+    aggregated: Path, stories: Path, cache: Path, out: Path
 ) -> int:
-    """Have GBIF count each group's living genera and write its file; count the genera found."""
+    """Write each group's file from the snapshot's counts; count the genera with cells."""
+    import duckdb  # noqa: PLC0415 - reads the counts' Parquet
+
+    table = aggregated / "counts.parquet"
+    rows = cast(
+        "list[Row]",
+        duckdb.connect().execute(f"SELECT class, genus, r, c, n FROM '{table}'").fetchall(),  # noqa: S608
+    )
+    counted = counts_by_genus(rows)
+    kept = cast("dict[str, object]", json.loads((aggregated / "snapshot.json").read_text()))
+    snapshot = snapshot_of(
+        (aggregated / "citation.txt").read_text(),
+        str(kept["folder"]),
+        int(cast("int", kept["records"])),
+    )
     cache.mkdir(parents=True, exist_ok=True)
+    names_path = cache / "accepted-names.json"
+    names = (
+        cast("dict[str, str | None]", json.loads(names_path.read_text()))
+        if names_path.exists()
+        else {}
+    )
     accessed = dt.datetime.now(tz=dt.UTC).date().isoformat()
     total = 0
-    for group, (in_class, class_key) in GROUPS.items():
+    for group, classes in GROUPS.items():
+
+        def accepted(name: str, in_class: str = classes[0]) -> str | None:
+            key = f"{in_class}:{name}"
+            if key not in names:
+                names[key] = accepted_name(name, in_class, _fetch)
+                _ = names_path.write_text(json.dumps(names, indent=1, sort_keys=True))
+            return names[key]
+
         story = cast("dict[str, list[object]]", json.loads((stories / f"{group}.json").read_text()))
-        names = cast("list[str]", story["names"])
-        numbers = cast("list[int]", story["pbdb"])
-        living = cast("list[int]", story["living"])
-        sites = cast("list[list[float]]", story["sites"])
-        wanted = [at for at in range(len(names)) if living[at] and sites[at]]
-        keys = _keys(group, in_class, [names[at] for at in wanted], cache)
-        by_key = {key: numbers[at] for at in wanted if (key := keys.get(names[at])) is not None}
-        download, table = _download(group, query(class_key, list(by_key)), cache)
-        found = counted(table)
-        genera = {number: cells_of(found.get(key, {})) for key, number in by_key.items()}
-        built = living_file(group, genera, download, accessed)
+        genera = living_genera(story)
+        cells = genus_cells([name for name, _ in genera], classes, counted, accepted)
+        by_number = {number: cells[name] for name, number in genera}
+        built = living_file(group, by_number, snapshot, accessed)
         _ = (out / f"living-{group}.json").write_text(
             json.dumps(built, separators=(",", ":")) + "\n"
         )
-        total += sum(1 for cells in genera.values() if cells)
-        print(f"living {group}: {citation(download)}, {download['records']} records", flush=True)  # noqa: T201
+        found = sum(1 for each in by_number.values() if each)
+        total += found
+        print(f"living {group}: {found} of {len(genera)} living genera with cells", flush=True)  # noqa: T201
     return total

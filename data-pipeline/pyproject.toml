@@ -5,6 +5,7 @@ description = "Offline generator for histeclipse's static astronomical data file
 license = "MIT"
 requires-python = ">=3.14"
 dependencies = [
+    "duckdb>=1.4",
     "h5py>=3.12",
     "numpy>=2",
     "onnxruntime>=1.31.1",
