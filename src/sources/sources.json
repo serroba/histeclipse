@@ -96,6 +96,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41586-019-1590-8"
   },
+  "apodSwiftTuttle": {
+    "name": "NASA APOD: Periodic Comet Swift–Tuttle (19 February 1996)",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/image-article/apod-1996-february-19-periodic-comet-swift-tuttle/"
+  },
   "ar6AnnexIII": {
     "name": "IPCC AR6 WG1 Annex III extended data",
     "kind": "dataset",
@@ -687,6 +692,11 @@
     "kind": "reference",
     "url": "https://sci.esa.int/web/planck/-/47365-fact-sheet"
   },
+  "esaRosettaEnd": {
+    "name": "ESA: Rosetta’s journey ends",
+    "kind": "reference",
+    "url": "https://www.esa.int/Science_Exploration/Space_Science/Rosetta/Mission_complete_Rosetta_s_journey_ends_in_daring_descent_to_comet"
+  },
   "esaTelescopes": {
     "name": "ESA: its space telescopes’ pages",
     "kind": "reference",
@@ -702,6 +712,11 @@
     "name": "ESA: XMM-Newton’s fact sheet and spacecraft",
     "kind": "reference",
     "url": "https://www.cosmos.esa.int/web/xmm-newton/technical-details-spacecraft"
+  },
+  "eso0705": {
+    "name": "ESO: Comet McNaught’s tail (eso0705)",
+    "kind": "reference",
+    "url": "https://www.eso.org/public/news/eso0705/"
   },
   "esoAlmaAntennas": {
     "name": "ESO and the ALMA Observatory: ALMA’s antennas",
@@ -1218,6 +1233,16 @@
     "kind": "reference",
     "url": "https://www.mmx.jaxa.jp/en/"
   },
+  "jenniskens2007": {
+    "name": "Jenniskens & Vaubaillon 2007",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/519074"
+  },
+  "jewitt2025": {
+    "name": "Jewitt & Luu 2025",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-3881/add2ff"
+  },
   "jiang2019Fast": {
     "name": "Jiang et al. (2019), Commissioning progress of the FAST",
     "kind": "paper",
@@ -1253,6 +1278,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/sciadv.abc0444"
   },
+  "jones2000": {
+    "name": "Jones, Balogh & Horbury 2000",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/35007011"
+  },
   "jones2023": {
     "name": "Jones et al. 2023",
     "kind": "dataset",
@@ -1270,8 +1300,19 @@
     "url": "https://doi.org/10.1594/PANGAEA.683655",
     "licence": "CC BY 3.0"
   },
+  "jplGreatComets": {
+    "name": "JPL: Great Comets in History",
+    "kind": "reference",
+    "url": "https://ssd.jpl.nasa.gov/sb/great_comets.html"
+  },
   "jplHorizonsAsteroids": {
     "name": "JPL Horizons: asteroids and dwarf planets",
+    "kind": "dataset",
+    "url": "https://ssd.jpl.nasa.gov/horizons/",
+    "licence": "NASA/JPL, public domain"
+  },
+  "jplHorizonsComets": {
+    "name": "JPL Horizons: comets’ orbits at each return",
     "kind": "dataset",
     "url": "https://ssd.jpl.nasa.gov/horizons/",
     "licence": "NASA/JPL, public domain"
@@ -1792,6 +1833,11 @@
     "kind": "reference",
     "url": "https://science.nasa.gov/saturn/moons/enceladus/"
   },
+  "nasaEncke": {
+    "name": "NASA: 2P/Encke",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/solar-system/comets/2p-encke/"
+  },
   "nasaEuropa": {
     "name": "NASA: Europa",
     "kind": "reference",
@@ -1806,6 +1852,21 @@
     "name": "NASA: Ganymede",
     "kind": "reference",
     "url": "https://science.nasa.gov/jupiter/moons/ganymede/"
+  },
+  "nasaGiacobiniZinner": {
+    "name": "NASA: 21P/Giacobini–Zinner",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/solar-system/comets/21p-giacobini-zinner/"
+  },
+  "nasaHaleBopp": {
+    "name": "NASA: C/1995 O1 (Hale–Bopp)",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/solar-system/comets/c-1995-o1-hale-bopp/"
+  },
+  "nasaHalley": {
+    "name": "NASA: 1P/Halley",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/solar-system/comets/1p-halley/"
   },
   "nasaHubbleMissions": {
     "name": "NASA: missions to Hubble",
@@ -1837,6 +1898,11 @@
     "name": "NASA: Miranda",
     "kind": "reference",
     "url": "https://science.nasa.gov/uranus/moons/miranda/"
+  },
+  "nasaNeowise": {
+    "name": "NASA: See comet NEOWISE (17 July 2020)",
+    "kind": "reference",
+    "url": "https://www.nasa.gov/blogs/watch-the-skies/2020/07/17/see-comet-neowise-a-once-in-a-lifetime-event"
   },
   "nasaNereid": {
     "name": "NASA: Nereid",
@@ -1879,11 +1945,26 @@
     "kind": "reference",
     "url": "https://science.nasa.gov/saturn/moons/rhea/"
   },
+  "nasaSkylab4": {
+    "name": "NASA: Skylab 4",
+    "kind": "reference",
+    "url": "https://www.nasa.gov/mission/skylab-4"
+  },
+  "nasaSwiftTuttle": {
+    "name": "NASA: 109P/Swift–Tuttle",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/solar-system/comets/109p-swift-tuttle/"
+  },
   "nasaTelescopes": {
     "name": "NASA: its space telescopes’ mission pages",
     "kind": "reference",
     "url": "https://science.nasa.gov/universe/",
     "licence": "Public domain (U.S. government work)"
+  },
+  "nasaTempelTuttle": {
+    "name": "NASA: 55P/Tempel–Tuttle",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/solar-system/comets/55p-tempel-tuttle/"
   },
   "nasaTethys": {
     "name": "NASA: Tethys",
@@ -1932,6 +2013,11 @@
     "kind": "dataset",
     "url": "https://doi.org/10.7289/V53F4MVP",
     "licence": "Public domain (US government work)"
+  },
+  "neuhauser2016": {
+    "name": "Neuhäuser et al. 2016",
+    "kind": "paper",
+    "url": "https://doi.org/10.1177/0003702816645734"
   },
   "newHorizonsCharonMap": {
     "name": "New Horizons map of Charon (Schenk et al. 2018)",
@@ -1990,11 +2076,31 @@
     "url": "https://doi.org/10.7265/a98x-0f50",
     "licence": "None stated; free to use on condition of citing it (NSIDC data use policy)"
   },
+  "nssdcDeepImpact": {
+    "name": "NASA NSSDC: Deep Impact",
+    "kind": "reference",
+    "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2005-001A"
+  },
+  "nssdcGiotto": {
+    "name": "NASA NSSDC: Giotto",
+    "kind": "reference",
+    "url": "https://nssdc.gsfc.nasa.gov/planetary/giotto.html"
+  },
+  "nssdcIce": {
+    "name": "NASA NSSDC: International Cometary Explorer",
+    "kind": "reference",
+    "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1978-079A"
+  },
   "nssdcRingFacts": {
     "name": "NASA NSSDCA: the Uranus Rings and Neptunian Rings Fact Sheets",
     "kind": "reference",
     "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranringfact.html",
     "licence": "NASA, public domain"
+  },
+  "nssdcStardust": {
+    "name": "NASA NSSDC: Stardust",
+    "kind": "reference",
+    "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1999-003A"
   },
   "nssdcaChronology": {
     "name": "NSSDCA Chronology of Lunar and Planetary Exploration",
@@ -2119,6 +2225,11 @@
     "name": "Caltech: Palomar’s Hale Telescope",
     "kind": "reference",
     "url": "https://sites.astro.caltech.edu/palomar/about/telescopes/hale.html"
+  },
+  "pasachoff1996": {
+    "name": "Pasachoff, Olson & Hazen 1996",
+    "kind": "paper",
+    "url": "https://doi.org/10.1177/002182869602700202"
   },
   "pbdb": {
     "name": "Paleobiology Database",
@@ -2786,6 +2897,11 @@
     "kind": "catalogue",
     "url": "https://cdsarc.cds.unistra.fr/viz-bin/cat/V/50",
     "licence": "None stated"
+  },
+  "yeomans1981": {
+    "name": "Yeomans & Kiang 1981",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/197.3.633"
   },
   "young2023": {
     "name": "Young, Shahar & Schlichting 2023",

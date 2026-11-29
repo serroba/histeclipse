@@ -15,6 +15,7 @@ from histeclipse_pipeline.carbon_budget import fetch_carbon_budget
 from histeclipse_pipeline.catalog import write_lunar_catalog, write_solar_catalog
 from histeclipse_pipeline.cenogrid import fetch_cenogrid
 from histeclipse_pipeline.cesm import fetch_cesm
+from histeclipse_pipeline.comets import fetch_comets
 from histeclipse_pipeline.cryosphere import (
     fetch_glaciers,
     fetch_imbie,
@@ -419,6 +420,12 @@ def moon_orbits(args: Arguments) -> int:  # pragma: no cover - needs network acc
         Path(".cache/moon-orbits"),
     )
     return _say("\n".join([*report, f"wrote {len(report)} orbits to {args.out}"]))
+
+
+def comets(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Take each comet's orbit at each return from JPL Horizons (public/data), and check it."""
+    report = fetch_comets(args.out, Path("../test-vectors/comets.json"), Path(".cache/comets"))
+    return _say("\n".join([*report, f"wrote {len(report)} comets to {args.out}"]))
 
 
 def asteroids(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1064,6 +1071,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         moon_orbits,
         "fit the orbits of the moons of Mars, Jupiter and Saturn to JPL Horizons",
         "output JSON file (public/data/moon-orbits.json)",
+    ),
+    "comets": (
+        comets,
+        "take each comet's orbit at each return (Halley's back to 240 BCE) from JPL Horizons",
+        "output JSON file (public/data/comets.json)",
     ),
     "asteroids": (
         asteroids,

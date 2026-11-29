@@ -40,6 +40,7 @@ describe('the layers', () => {
       'asteroids',
       'telescopes',
     ]);
-    expect(LAYERS.at(-1)).toBe('fossils');
+    // New layers join at the end: the comets (#1329) after the fossils.
+    expect(LAYERS.slice(-2)).toEqual(['fossils', 'comets']);
   });
 });

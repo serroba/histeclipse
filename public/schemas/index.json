@@ -92,6 +92,14 @@
       ]
     },
     {
+      "id": "comets",
+      "title": "Comets by apparition",
+      "schema": "comets.schema.json",
+      "files": [
+        "comets.json"
+      ]
+    },
+    {
       "id": "delta-t",
       "title": "ΔT (TT − UT)",
       "schema": "delta-t.schema.json",

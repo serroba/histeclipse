@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "lines": 0,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "credit": {
+        "type": "string"
+      },
+      "licence": {
+        "type": "string"
+      },
+      "accessed": {
+        "type": "string"
+      },
+      "changes": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string",
+        "format": "uri"
+      },
+      "epochFrame": {
+        "const": "J2000 ecliptic, heliocentric"
+      },
+      "comets": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "designation": {
+              "type": "string",
+              "minLength": 1
+            },
+            "periodic": {
+              "type": "boolean"
+            },
+            "apparitions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "fromJdTT": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "toJdTT": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "perihelionJdTT": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "qAu": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "eccentricity": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 2
+                  },
+                  "inclination": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 180
+                  },
+                  "node": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 360
+                  },
+                  "pericentre": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 360
+                  },
+                  "record": {
+                    "type": "string",
+                    "pattern": "^\\d+$"
+                  },
+                  "predicted": {
+                    "const": true
+                  },
+                  "offDegrees": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "fromJdTT",
+                  "toJdTT",
+                  "perihelionJdTT",
+                  "qAu",
+                  "eccentricity",
+                  "inclination",
+                  "node",
+                  "pericentre",
+                  "record",
+                  "offDegrees"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "name",
+            "designation",
+            "periodic",
+            "apparitions"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "source",
+      "epochFrame",
+      "comets"
+    ],
+    "additionalProperties": false
+  }
+}
