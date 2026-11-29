@@ -23,6 +23,20 @@
       "version": 2,
       "kind": "breaking",
       "what": "The two records' own credits moved from sources to providers, and sources became the header's list of ids in the site's registry (#1318)."
+    },
+    {
+      "contract": "moon-orbits",
+      "date": "2026-11-29",
+      "version": 2,
+      "kind": "breaking",
+      "what": "Pluto joins as a body going round the Sun and Charon as Pluto's moon (#1329): a moon's planet may now be sun or pluto, and the moons' names include pluto and charon."
+    },
+    {
+      "contract": "passages",
+      "date": "2026-11-29",
+      "version": 2,
+      "kind": "breaking",
+      "what": "A passage's anchor may now name pluto or charon as its body (#1329)."
     }
   ]
 }
