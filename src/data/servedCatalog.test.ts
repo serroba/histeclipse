@@ -158,23 +158,29 @@ describe('catalogueOf', () => {
     expect(bare.parts[0]).toEqual({ file: 'bare.json', reuse: 'unstated' });
   });
 
-  it('names the contract of each file that has one', () => {
+  it('names the contract of each file that has one, and what it says the file is', () => {
+    const ref = (name: string) => ({
+      address: `schemas/${name}.schema.json`,
+      title: `Title ${name}`,
+      description: `What ${name} holds.`,
+    });
     const made = catalogueOf(
       [file('a/index.json'), file('a/other.json'), file('b.json')],
       () => ({}),
       new Map([
-        ['a/index.json', 'schemas/a.schema.json'],
-        ['b.json', 'schemas/b.schema.json'],
+        ['a/index.json', ref('a')],
+        ['b.json', ref('b')],
       ]),
     );
     const contracts = made.datasets.flatMap((dataset) =>
-      dataset.parts.map((part) => [dataset.id, part.file, part.contract]),
+      dataset.parts.map((part) => [dataset.id, part.file, part.contract, part.title]),
     );
     expect(contracts).toEqual([
-      ['a', 'index.json', 'schemas/a.schema.json'],
-      ['a', 'other.json', undefined],
-      ['b', 'b.json', 'schemas/b.schema.json'],
+      ['a', 'index.json', 'schemas/a.schema.json', 'Title a'],
+      ['a', 'other.json', undefined, undefined],
+      ['b', 'b.json', 'schemas/b.schema.json', 'Title b'],
     ]);
+    expect(made.datasets[1]?.parts[0]?.description).toBe('What b holds.');
   });
 
   it('sorts datasets by name and says what each reuse means', () => {
