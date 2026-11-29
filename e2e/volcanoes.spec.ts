@@ -4,7 +4,7 @@
  * eruptions and a link to its page.
  */
 
-import { collectProblems, expect, globeRendered, openLayers, test } from './support';
+import { collectProblems, expect, globeRendered, openLayers, pickSpan, test } from './support';
 
 // A one-pixel image, for the GVP's photos: the suite does not reach out to the Smithsonian.
 const PIXEL = Buffer.from(
@@ -55,7 +55,20 @@ test('the eruptions of 1815 include Tambora, and a volcano opens its card @accep
 });
 
 test('in deep time there are no eruptions to show', async ({ page }) => {
-  await page.goto('./?ma=66&layers=volcanoes');
-  await globeRendered(page);
-  await expect(page.getByTestId('globe')).toHaveAttribute('data-volcanoes', 'off');
+  const globe = page.getByTestId('globe');
+  await test.step('Given a link straight to 66 million years ago, Then no eruption is marked', async () => {
+    // The layer's markers load only when wanted, in historical time (#1324): here they never do.
+    await page.goto('./?ma=66&layers=volcanoes');
+    await globeRendered(page);
+    await expect(page.locator('.volcano-mark')).toHaveCount(0);
+    await expect(globe).not.toHaveAttribute('data-volcanoes', /^\d/);
+  });
+  await test.step('Given 1815 with its eruptions marked, When they go into deep time, Then they go', async () => {
+    await page.goto('./?t=1815-04-10T12:00&layers=volcanoes');
+    await globeRendered(page);
+    await expect(globe).toHaveAttribute('data-volcanoes', /^[1-9]\d*$/);
+    await pickSpan(page, 'Ice ages');
+    await expect(globe).toHaveAttribute('data-volcanoes', 'off');
+    await expect(page.locator('.volcano-mark:visible')).toHaveCount(0);
+  });
 });

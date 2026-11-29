@@ -3,8 +3,9 @@
 .notices {
   position: absolute;
   top: 16px;
-  /* Left of the zoom rail (#944): 12px from the edge, 36px wide. */
-  right: 60px;
+  /* Left of the zoom rail (#944) and its stops' names (#980), "Kuiper belt" the longest, which
+     reach about 125px in and would cover a notice's Dismiss (#1444). */
+  right: 140px;
   max-width: min(360px, calc(100% - 32px));
   margin: 0;
   padding: 0;
