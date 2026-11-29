@@ -75,6 +75,8 @@ Positions come from [JPL DE441](https://ssd.jpl.nasa.gov/planets/eph_export.html
 
 ## Data sources and credits
 
+To read the data yourself, see [`docs/data.md`](docs/data.md) and the example [`examples/read_data.py`](examples/read_data.py).
+
 - Planetary positions: [JPL DE441](https://ssd.jpl.nasa.gov/planets/eph_export.html) (NASA/JPL), via [Skyfield](https://rhodesmill.org/skyfield/).
 - Eclipse validation: NASA _Five Millennium Canon_ (Espenak & Meeus).
 - Babylonian leap months for 626–367 BCE and reigns as dated on tablets: R. A. Parker & W. H. Dubberstein, _Babylonian Chronology 626 B.C.–A.D. 45_ (SAOC 24, Oriental Institute, Chicago, 1942), Plate I and tables, read from the [Internet Archive scan](https://archive.org/details/saoc-24.-babylonian-chronology-626-b.-c.-a.-d.-45). Only facts are taken (which years had a leap month, which king's year a year was); attested and reconstructed leap months are marked apart. Reigns per Ptolemy's royal canon (Handy Tables) are shown beside them.
