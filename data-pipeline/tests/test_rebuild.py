@@ -101,6 +101,19 @@ def hosts_named(name: str) -> list[str]:
     return sorted(set(URL.findall(_code(name))) - NOT_FETCHED)
 
 
+def _unique(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    keys = [key for key, _ in pairs]
+    twice = sorted({key for key in keys if keys.count(key) > 1})
+    assert twice == [], f"Keep one entry for each of these in src/data/rebuild.json: {twice}"
+    return dict(pairs)
+
+
+def test_names_each_command_and_file_once() -> None:
+    # Two branches that each add the same command merge into a map with it twice; a JSON reader
+    # quietly keeps the last.
+    assert isinstance(json.loads(MAP.read_text(), object_pairs_hook=_unique), dict)
+
+
 def test_lists_every_command_and_no_other() -> None:
     commands = {f"{PIPELINE} {name}" for name in COMMANDS} | set(_plates_scripts())
     listed = set(rebuild_map()["commands"])
