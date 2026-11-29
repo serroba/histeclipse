@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lines": 0,
+  "lines": 1,
   "shape": {
     "type": "object",
     "properties": {
@@ -35,6 +35,34 @@
       "id": {
         "type": "string",
         "minLength": 1
+      },
+      "download": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1
+          },
+          "doi": {
+            "type": "string",
+            "pattern": "^10\\.\\d{4,9}\\/\\S+$"
+          },
+          "records": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "created": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "key",
+          "doi",
+          "records",
+          "created"
+        ],
+        "additionalProperties": false
       },
       "columns": {
         "type": "integer",

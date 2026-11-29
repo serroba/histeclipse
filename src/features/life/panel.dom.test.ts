@@ -360,6 +360,8 @@ describe('where its living kinds are recorded, said at today', () => {
     enough: 3,
     source: 'https://www.gbif.org',
     accessed: '2026-11-29',
+    licence: 'CC BY 4.0',
+    download: null,
     cells: new Map<number, readonly number[]>(),
   };
   const shown = { columns: 4, rows: 2, cells: new Map([[1, 2]]), most: 2, kinds: 2 };
@@ -373,10 +375,18 @@ describe('where its living kinds are recorded, said at today', () => {
     expect(note?.textContent).toMatch(
       /^Shaded on the globe: where its 2 living kinds with records have been recorded in our time/,
     );
-    expect(note?.textContent).toMatch(
-      /From GBIF \(records under CC0, CC BY and CC BY-NC\), read 2026-11-29\.$/,
-    );
+    expect(note?.textContent).toMatch(/From GBIF \(CC BY 4\.0\), read 2026-11-29\.$/);
     expect(note?.querySelector('a')?.getAttribute('href')).toBe('https://www.gbif.org');
+    // Counted in a GBIF download: cited as GBIF asks, by its DOI.
+    panel.living(shown, {
+      ...from,
+      download: { doi: '10.15468/dl.abc123', created: '2026-11-30' },
+    });
+    panel.render(crows, 0, false);
+    expect(one('.life-living')?.textContent).toMatch(
+      /From GBIF\.org \(2026-11-30\) GBIF Occurrence Download doi:10\.15468\/dl\.abc123 \(CC BY 4\.0\)\.$/,
+    );
+    expect(one('.life-living a')?.getAttribute('href')).toBe('https://doi.org/10.15468/dl.abc123');
     panel.render(crows, 10, false);
     expect(one('.life-living')?.hidden).toBe(true);
     expect(one('.life-living')?.textContent).toBe('');

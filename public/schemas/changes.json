@@ -541,6 +541,13 @@
       "version": 2,
       "kind": "breaking",
       "what": "The header (#1318): sources is now the registry ids of what the file is made from, with credit, licence, accessed and changes beside it. The catalogues' links, until now under sources, are under links."
+    },
+    {
+      "contract": "life-living",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "A file may name the GBIF download its records were counted in: its key, DOI, number of records and date, under download (#1401)."
     }
   ]
 }
