@@ -282,8 +282,14 @@ test.describe('as deep time plays, the great impacts strike', () => {
     await test.step('Given 70 million years ago, Impacts on, looking down on Asia', async () => {
       await play(page, './?ma=70&scale=all&layers=impacts&cam=20,100,3');
     });
-    await test.step('Then the time runs to today without Chicxulub striking', async () => {
-      await expect(page).toHaveURL(/[?&]ma=0(&|$)/, { timeout: 30_000 });
+    await test.step('Then the time runs past 66 Ma without Chicxulub striking', async () => {
+      // Past it by 6 million years is enough: to today took more than 30 s on the nightly
+      // runner, where play waits for each map drawn in software from a cold edge (#1447).
+      await expect
+        .poll(() => Number(new URL(page.url()).searchParams.get('ma') ?? '70'), {
+          timeout: 30_000,
+        })
+        .toBeLessThan(60);
       await expect(globe).not.toHaveAttribute('data-strikes', /Chicxulub/);
     });
   });
