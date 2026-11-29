@@ -141,7 +141,7 @@ test('a link opens the comparison complete for less motion, with the report’s 
     await expect(table).toContainText('not forest recovering');
   });
   await test.step('And back on the Holocene, the chart is drawn complete', async () => {
-    await page.getByRole('button', { name: 'Holocene' }).click();
+    await page.getByTestId('boundaries-sheet').getByRole('button', { name: 'Holocene' }).click();
     const chart = page.getByTestId('holocene-stage');
     await expect(chart).toHaveAttribute('data-complete', 'true');
     await expect(chart).toHaveAttribute('data-playing', 'false');
