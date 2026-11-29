@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { PaleoTempIndex } from '../../data/paleoTemp';
 import type { TemperatureSurface } from '../../globe/surfaces';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
+import { SOME_RASTER } from '../../test/raster';
 import {
   createTemperatureLayer,
   framesToFetch,
@@ -28,6 +29,7 @@ function index(
     rows: 181,
     coldest: -60,
     warmest: 40,
+    raster: SOME_RASTER,
     frames: frames.map(([ma, mean]) => ({
       ma,
       file: `${String(Math.round(ma * 1000))}.png`,

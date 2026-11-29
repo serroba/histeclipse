@@ -28,6 +28,7 @@ import numpy as np
 import numpy.typing as npt
 from PIL import Image
 
+from histeclipse_pipeline.raster import image, linear, nodes, raster
 from histeclipse_pipeline.sky import Json, verified
 
 if TYPE_CHECKING:
@@ -51,6 +52,17 @@ ROWS = 1801
 LOWEST = -200
 HIGHEST = 55
 _HEADER_LINES = 6
+
+
+#: How the index's image holds its numbers (#1319): a metre a byte about today's sea level.
+RASTER = raster(
+    image(
+        "today.png",
+        nodes(ROWS, COLUMNS, step=0.1),
+        [linear("L", "the height above today's sea level", "lowest", "highest", "m")],
+        no_data=None,
+    )
+)
 
 
 def read_grid(text: str) -> Heights:
@@ -130,6 +142,7 @@ def write_shelf(heights: Heights, folder: Path) -> int:
         "file": "today.png",
         "columns": COLUMNS,
         "rows": ROWS,
+        "raster": RASTER,
         "lowest": LOWEST,
         "highest": HIGHEST,
     }

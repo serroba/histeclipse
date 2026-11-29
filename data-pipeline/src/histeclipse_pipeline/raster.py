@@ -7,7 +7,8 @@ under ``raster``, for each kind of image it lists:
   a month; a name in angle brackets is a field of the image's entry (``<file>`` the whole name,
   ``<id>`` a folder or part named after the entry).
 - ``of``: where in the index the image's entries are: a list (one entry an image, or one a set
-  of images) or one object. Absent where the image has no entry of its own.
+  of images) or one object; ``periods[].maps`` is each period's list of maps. Absent where the
+  image has no entry of its own.
 - ``grid``: where each pixel is. ``nodes``: row ``r`` at latitude ``north - r * step``, column
   ``c`` at longitude ``west + c * step``, both edges included, so the last column may repeat the
   first. ``cells``: the same, each value at the centre of its cell, half a step in. ``section``:
@@ -18,7 +19,8 @@ under ``raster``, for each kind of image it lists:
   ``from + (to - from) * (b - first) / (last - first)``. A ``from`` or ``to`` given as a name is
   the number under that name on the image's entry, or else on the index; a leading ``-``
   negates it. ``categories`` names what each byte means instead; ``constant`` is a byte every
-  pixel has, holding nothing to read.
+  pixel has, holding nothing to read. A channel's own ``noData`` names the channel and bytes
+  that mean it has no value at a pixel.
 - ``noData``: the channel and bytes that mean a pixel has no value in any channel.
 
 :func:`decode` reads an image back by that description alone. The tests read every kind of
@@ -81,6 +83,11 @@ def linear(
         made["units"] = units
     made["pieces"] = [{"bytes": [0, 255], "from": low, "to": high}]
     return made
+
+
+def masked(described: dict[str, Json], channel: str, byte: int = 0) -> dict[str, Json]:
+    """Say a channel holds no value where ``channel`` has ``byte``."""
+    return {**described, "noData": {"channel": channel, "bytes": [byte]}}
 
 
 def constant(channel: str, byte: int, holds: str) -> dict[str, Json]:
@@ -231,7 +238,26 @@ def decode(data: bytes, kind: Mapping[str, Json], scale: Scale) -> dict[str, Gri
                 raise ValueError(msg)
             continue
         if "pieces" in channel:
-            read[name] = np.where(gone, np.nan, _numbers(found, channel, scale))
+            own = cast("dict[str, Json] | None", channel.get("noData"))
+            mine = gone
+            if own is not None:
+                mine = gone | np.isin(
+                    bands[cast("str", own["channel"])], cast("list[int]", own["bytes"])
+                )
+            read[name] = np.where(mine, np.nan, _numbers(found, channel, scale))
         else:
             read[name] = found.astype(np.float64)
     return read
+
+
+def two_temperatures(this: str, other: str, other_known: str) -> list[dict[str, Json]]:
+    """Describe images that hold two temperatures, each with its own mask, as ``krapp`` packs them.
+
+    R and G share the index's ``coldest`` to ``warmest`` scale, so a change is R minus G.
+    """
+    return [
+        masked(linear("R", this, "coldest", "warmest", "°C"), "A"),
+        masked(linear("G", other, "coldest", "warmest", "°C"), "B"),
+        categories("B", other_known, {0: "no value", 255: "a value"}),
+        categories("A", "where R has a value", {0: "no value", 255: "a value"}),
+    ]

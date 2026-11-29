@@ -54,8 +54,17 @@ def _entries(index: Entry, kind: Entry) -> list[Entry]:
     where = kind.get("of")
     if where is None:
         return [{}]
-    found = _at(index, cast("str", where))
-    return cast("list[Entry]", found) if isinstance(found, list) else [cast("Entry", found)]
+    places: list[Json] = [index]
+    for step in cast("str", where).split("."):
+        name, each = step.removesuffix("[]"), step.endswith("[]")
+        found = [cast("Entry", place)[name] for place in places]
+        places = [item for many in found for item in cast("list[Json]", many)] if each else found
+    flat: list[Entry] = []
+    for place in places:
+        flat.extend(
+            cast("list[Entry]", place) if isinstance(place, list) else [cast("Entry", place)]
+        )
+    return flat
 
 
 def _pattern(files: str, entry: Entry) -> re.Pattern[str]:

@@ -192,6 +192,34 @@
                       "type": "integer",
                       "minimum": 0,
                       "maximum": 255
+                    },
+                    "noData": {
+                      "type": "object",
+                      "properties": {
+                        "channel": {
+                          "enum": [
+                            "R",
+                            "G",
+                            "B",
+                            "A",
+                            "L"
+                          ],
+                          "type": "string"
+                        },
+                        "bytes": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255
+                          }
+                        }
+                      },
+                      "required": [
+                        "channel",
+                        "bytes"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [

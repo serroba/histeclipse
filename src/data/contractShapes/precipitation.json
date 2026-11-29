@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "lines": 2,
+  "lines": 3,
   "shape": {
     "type": "object",
     "properties": {
@@ -188,6 +188,34 @@
                         "type": "integer",
                         "minimum": 0,
                         "maximum": 255
+                      },
+                      "noData": {
+                        "type": "object",
+                        "properties": {
+                          "channel": {
+                            "enum": [
+                              "R",
+                              "G",
+                              "B",
+                              "A",
+                              "L"
+                            ],
+                            "type": "string"
+                          },
+                          "bytes": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 255
+                            }
+                          }
+                        },
+                        "required": [
+                          "channel",
+                          "bytes"
+                        ],
+                        "additionalProperties": false
                       }
                     },
                     "required": [

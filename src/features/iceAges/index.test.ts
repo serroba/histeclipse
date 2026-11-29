@@ -6,6 +6,7 @@ import { defaultViewState, type ViewState } from '../../state/viewState';
 import type { Fetch } from '../../util/fetchJson';
 import type { Capability, DeepBarFields, FeatureContext } from '../feature';
 import { createHoloceneNote, iceAgesFeature } from './index';
+import { SOME_RASTER } from '../../test/raster';
 
 // Tiny catalogs go through the real runtime validators and domain calculations.
 const credit = { schemaVersion: 1, credit: 'Test reconstruction', source: 'https://example.org' };
@@ -31,6 +32,7 @@ const ice = {
   ...credit,
   ...grid,
   metresPerStep: 16,
+  raster: SOME_RASTER,
   frames: [
     { ka: 0, file: '0.png', ice: 0.1 },
     { ka: 20, file: '20000.png', ice: 0.2 },
@@ -63,7 +65,14 @@ const seaIce = {
 };
 const catalogs: Record<string, unknown> = {
   'sealevel/index.json': levels,
-  'shelf/index.json': { ...credit, ...grid, file: 'shelf.png', lowest: -200, highest: 55 },
+  'shelf/index.json': {
+    ...credit,
+    ...grid,
+    file: 'shelf.png',
+    lowest: -200,
+    highest: 55,
+    raster: SOME_RASTER,
+  },
   'icesheets/index.json': ice,
   'icesheets/batchelor.json': outlines,
   'seaice/index.json': seaIce,

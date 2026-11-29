@@ -8,6 +8,7 @@
 import * as v from 'valibot';
 
 import { HEADER } from '../header';
+import { RASTER } from '../raster';
 
 const integer = v.pipe(v.number(), v.integer());
 const finite = v.pipe(v.number(), v.finite());
@@ -23,6 +24,8 @@ const runYears = v.pipe(v.string(), v.regex(/^\d{6}-\d{6}$/));
 /** Warm periods of the past, as climate models simulate them: one map a model, and the ensemble's. */
 export const WarmPastSchema = v.strictObject({
   schemaVersion: v.literal(1),
+  /** How its images hold their numbers (#1319). */
+  raster: RASTER,
   ...HEADER,
   source: link,
   quantity: text,

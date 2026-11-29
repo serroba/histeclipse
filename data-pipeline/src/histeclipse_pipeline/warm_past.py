@@ -41,6 +41,7 @@ from PIL import Image
 
 from histeclipse_pipeline.cesm import read_netcdf3, regrid
 from histeclipse_pipeline.paleotemp import COLUMNS, ROWS
+from histeclipse_pipeline.raster import image, linear, nodes, raster
 from histeclipse_pipeline.sky import Json, verified
 
 if TYPE_CHECKING:
@@ -87,6 +88,18 @@ CREDIT = (
 _SUMMER = slice(5, 8)
 #: The files' fill value is 9.97e36; anything this large is no data.
 _NO_DATA_ABOVE = 1e30
+
+
+#: How the index's images hold their numbers (#1319): each map's change, one grey byte.
+RASTER = raster(
+    image(
+        "<file>",
+        nodes(),
+        [linear("L", "the change from the pre-industrial control", "coldest", "warmest", "°C")],
+        of="periods[].maps",
+        no_data=None,
+    )
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -379,6 +392,7 @@ def index_file(periods: list[Json]) -> dict[str, Json]:
         "caption": "An analogue, not a forecast.",
         "columns": COLUMNS,
         "rows": ROWS,
+        "raster": RASTER,
         "coldest": COLDEST,
         "warmest": WARMEST,
         "periods": periods,

@@ -47,6 +47,7 @@ import numpy.typing as npt
 
 from histeclipse_pipeline.krapp import Grid, bounds, land_mean, regrid, to_png
 from histeclipse_pipeline.paleotemp import COLUMNS, ROWS
+from histeclipse_pipeline.raster import image, nodes, raster, two_temperatures
 from histeclipse_pipeline.sky import Json, verified
 
 if TYPE_CHECKING:
@@ -85,6 +86,22 @@ MONTHS = 12
 LAND = 0.5
 #: The two surfaces, shifted apart where a baseline is estimated.
 SURFACES = ("land", "sea")
+
+
+#: How the index's images hold their numbers (#1319): each frame's anomaly, and the baseline.
+RASTER = raster(
+    image(
+        "<file>",
+        nodes(),
+        two_temperatures(
+            "the frame's anomaly against 1850-1900",
+            "0 °C, the baseline",
+            "where the baseline has one",
+        ),
+        of="frames",
+        no_data=None,
+    )
+)
 
 
 def annual_mean(months: Grid) -> Grid:
@@ -324,6 +341,7 @@ def index_file(
         "coverage": "land and sea",
         "columns": COLUMNS,
         "rows": ROWS,
+        "raster": RASTER,
         "coldest": coldest,
         "warmest": warmest,
         "frames": [
