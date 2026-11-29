@@ -408,7 +408,12 @@
       "title": "Where living kinds are recorded today",
       "schema": "life-living.schema.json",
       "files": [
-        "life-stories/living-birds.json"
+        "life-stories/living-birds.json",
+        "life-stories/living-mammals.json",
+        "life-stories/living-reptiles.json",
+        "life-stories/living-amphibians.json",
+        "life-stories/living-sharks.json",
+        "life-stories/living-fishes.json"
       ]
     },
     {

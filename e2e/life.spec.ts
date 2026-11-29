@@ -170,7 +170,12 @@ test('the emu’s story ends on where it is recorded today, across Australia @ac
     // Hundreds of cells, where its fossils are a handful of sites.
     await expect(globe).toHaveAttribute('data-life-living', /^[1-9]\d{2,}$/);
     await expect(panel.locator('.life-living')).toContainText('Records, not ranges');
-    await expect(panel.locator('.life-living a')).toHaveAttribute('href', 'https://www.gbif.org');
+    // Cited as GBIF asks: by the DOI of the snapshot the records were counted in.
+    await expect(panel.locator('.life-living a')).toHaveAttribute(
+      'href',
+      /^https:\/\/doi\.org\/10\./,
+    );
+    await expect(panel.locator('.life-living')).toContainText('GBIF Occurrence Download doi:');
   });
   expect(problems).toEqual([]);
 });

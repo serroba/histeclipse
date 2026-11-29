@@ -1064,7 +1064,14 @@ const CONTRACTS: readonly Contract[] = [
     description:
       'For each living genus of a group, by its number in the group’s stories: the cells of a grid over the world (columns from 180° W, rows from the North Pole) with records enough in GBIF, written as runs of cells to pass over and cells to take.',
     schema: LifeLivingSchema,
-    files: ['life-stories/living-birds.json'],
+    files: [
+      'life-stories/living-birds.json',
+      'life-stories/living-mammals.json',
+      'life-stories/living-reptiles.json',
+      'life-stories/living-amphibians.json',
+      'life-stories/living-sharks.json',
+      'life-stories/living-fishes.json',
+    ],
   },
   {
     id: 'life-spread',
