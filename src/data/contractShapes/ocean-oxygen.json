@@ -1,0 +1,260 @@
+{
+  "version": 1,
+  "lines": 0,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1
+      },
+      "credit": {
+        "type": "string",
+        "minLength": 1
+      },
+      "licence": {
+        "type": "string",
+        "minLength": 1
+      },
+      "accessed": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "changes": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source": {
+        "type": "string",
+        "format": "uri"
+      },
+      "version": {
+        "type": "string",
+        "minLength": 1
+      },
+      "units": {
+        "type": "object",
+        "properties": {
+          "inventory": {
+            "type": "string",
+            "minLength": 1
+          },
+          "concentration": {
+            "type": "string",
+            "minLength": 1
+          },
+          "trend": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "inventory",
+          "concentration",
+          "trend"
+        ],
+        "additionalProperties": false
+      },
+      "domain": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uncertaintyNote": {
+        "type": "string",
+        "minLength": 1
+      },
+      "caveat": {
+        "type": "string",
+        "minLength": 1
+      },
+      "years": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        }
+      },
+      "inventory": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^\\d+-\\d+$"
+            },
+            "top": {
+              "type": "number",
+              "minimum": 0
+            },
+            "bottom": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "uncertainty": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "trendPerDecade": {
+              "type": "number"
+            },
+            "trendPercentPerDecade": {
+              "type": "number"
+            },
+            "significant": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "id",
+            "top",
+            "bottom",
+            "values",
+            "uncertainty",
+            "trendPerDecade",
+            "trendPercentPerDecade",
+            "significant"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "concentration": {
+        "type": "object",
+        "properties": {
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "uncertainty": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "trendPerDecade": {
+            "type": "number"
+          },
+          "significant": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "values",
+          "uncertainty",
+          "trendPerDecade",
+          "significant"
+        ],
+        "additionalProperties": false
+      },
+      "significance": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      },
+      "encoding": {
+        "type": "string",
+        "minLength": 1
+      },
+      "columns": {
+        "type": "integer",
+        "minimum": 2
+      },
+      "rows": {
+        "type": "integer",
+        "minimum": 2
+      },
+      "maps": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "file": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+\\.png$"
+            },
+            "period": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "minItems": 2
+            },
+            "bound": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "mean": {
+              "type": "number"
+            },
+            "significantShare": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "units": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "id",
+            "file",
+            "period",
+            "bound",
+            "mean",
+            "significantShare",
+            "units"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "sources",
+      "credit",
+      "licence",
+      "accessed",
+      "changes",
+      "source",
+      "version",
+      "units",
+      "domain",
+      "uncertaintyNote",
+      "caveat",
+      "years",
+      "inventory",
+      "concentration",
+      "significance",
+      "encoding",
+      "columns",
+      "rows",
+      "maps"
+    ],
+    "additionalProperties": false
+  }
+}

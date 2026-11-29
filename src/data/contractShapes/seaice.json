@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "lines": 0,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "columns": {
+        "type": "integer",
+        "minimum": 2
+      },
+      "rows": {
+        "type": "integer",
+        "minimum": 2
+      },
+      "stepsPerPercent": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "era": {
+              "enum": [
+                "today",
+                "lgm"
+              ],
+              "type": "string"
+            },
+            "credit": {
+              "type": "string",
+              "minLength": 1
+            },
+            "most": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+\\.png$"
+            },
+            "yearRound": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+\\.png$"
+            },
+            "extent": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "required": [
+            "id",
+            "label",
+            "era",
+            "credit",
+            "most",
+            "yearRound",
+            "extent"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "columns",
+      "rows",
+      "stepsPerPercent",
+      "sources"
+    ],
+    "additionalProperties": false
+  }
+}

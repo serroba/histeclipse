@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "lines": 0,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "ma": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "lines": {
+        "type": "object",
+        "properties": {
+          "ridge": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "subduction": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "transform": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "other": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "required": [
+          "ridge",
+          "subduction",
+          "transform",
+          "other"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "ma",
+      "lines"
+    ],
+    "additionalProperties": false
+  }
+}

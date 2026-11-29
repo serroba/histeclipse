@@ -15,7 +15,7 @@ export const DETECTORS = ['H1', 'L1'] as const;
 
 const STRAINS = v.array(v.pipe(v.number(), v.finite()));
 const POSITIVE = v.pipe(v.number(), v.finite(), v.gtValue(0));
-const SERIES = v.object({
+const SERIES = v.strictObject({
   /** The strain it measured, band-passed, in `unit`s. */
   observed: STRAINS,
   /** The best-fit numerical-relativity waveform, as it would see it, in `unit`s. */
@@ -24,7 +24,8 @@ const SERIES = v.object({
 
 /** The file, checked as it is read: every series there and as long as the wave's own. */
 export const GW150914_SCHEMA = v.pipe(
-  v.object({
+  v.strictObject({
+    schemaVersion: v.literal(1),
     event: v.literal('GW150914'),
     /** The moment its times are counted from. */
     utc: v.string(),
@@ -35,7 +36,7 @@ export const GW150914_SCHEMA = v.pipe(
     unit: POSITIVE,
     /** When the merger was, s after `utc`: where the wave was strongest. */
     merger: POSITIVE,
-    detectors: v.object({ H1: SERIES, L1: SERIES }),
+    detectors: v.strictObject({ H1: SERIES, L1: SERIES }),
     /** The wave's two polarisations, as the ring is drawn face on, in `unit`s. */
     plus: STRAINS,
     cross: STRAINS,

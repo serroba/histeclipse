@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "lines": 0,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "passages": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z]+:[A-Za-z0-9-]+$"
+            },
+            "kind": {
+              "enum": [
+                "why",
+                "moon",
+                "eclipse",
+                "mission",
+                "story",
+                "telescope",
+                "extinction"
+              ],
+              "type": "string"
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sources": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "cite": {
+              "type": "string"
+            },
+            "anchors": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "body": {
+                    "enum": [
+                      "earth",
+                      "moon",
+                      "sun",
+                      "mercury",
+                      "venus",
+                      "mars",
+                      "jupiter",
+                      "saturn",
+                      "uranus",
+                      "neptune",
+                      "phobos",
+                      "deimos",
+                      "io",
+                      "europa",
+                      "ganymede",
+                      "callisto",
+                      "mimas",
+                      "enceladus",
+                      "tethys",
+                      "dione",
+                      "rhea",
+                      "titan",
+                      "hyperion",
+                      "iapetus",
+                      "miranda",
+                      "ariel",
+                      "umbriel",
+                      "titania",
+                      "oberon",
+                      "proteus",
+                      "triton",
+                      "nereid"
+                    ],
+                    "type": "string"
+                  },
+                  "at": {
+                    "type": "array",
+                    "items": [
+                      {
+                        "type": "number",
+                        "minimum": -90,
+                        "maximum": 90
+                      },
+                      {
+                        "type": "number",
+                        "minimum": -180,
+                        "maximum": 180
+                      }
+                    ],
+                    "minItems": 2
+                  },
+                  "when": {
+                    "type": "array",
+                    "items": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ],
+                    "minItems": 2
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "view": {
+                    "type": "string"
+                  },
+                  "pick": {
+                    "type": "string",
+                    "pattern": "^[a-z]+:[A-Za-z0-9-]+$"
+                  }
+                },
+                "required": [
+                  "body",
+                  "view"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "title",
+            "text",
+            "sources",
+            "anchors"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "passages"
+    ],
+    "additionalProperties": false
+  }
+}

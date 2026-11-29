@@ -26,6 +26,7 @@ from histeclipse_pipeline.gw170817 import (
     kept,
     whitened,
 )
+from tests.contracts import breaches
 
 TIMES = np.arange(SECONDS * RATE) / RATE
 
@@ -107,6 +108,7 @@ def test_builds_the_file_the_site_reads() -> None:
     strains["L1"][round((MERGER - 1.1) * RATE)] = 1e-17
     data = built(strains)
     assert data["event"] == "GW170817"
+    assert breaches("gw170817", data) == []
     assert data["columns"] == round((TO - FROM) * COLUMNS)
     gate = data["gated"]
     assert isinstance(gate, dict)

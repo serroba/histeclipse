@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "about": "Each change of shape to the contracts of the data this site serves, oldest first. A breaking change raises the schemaVersion that the files carry; an additive one keeps it. The record starts on 2026-11-29, when the contracts were first published.",
+  "rule": "https://github.com/serroba/histeclipse/blob/main/docs/data-contracts.md",
+  "changes": [
+    {
+      "contract": "gw150914",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "The file states its schemaVersion, 1, which it lacked; no other field may appear in it (#1367)."
+    },
+    {
+      "contract": "gw170817",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "The file states its schemaVersion, 1, which it lacked; no other field may appear in it (#1367)."
+    },
+    {
+      "contract": "precipitation",
+      "date": "2026-11-29",
+      "version": 2,
+      "kind": "breaking",
+      "what": "The two records' own credits moved from sources to providers, and sources became the header's list of ids in the site's registry (#1318)."
+    }
+  ]
+}

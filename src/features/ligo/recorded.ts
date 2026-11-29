@@ -17,7 +17,8 @@ const FINITE = v.pipe(v.number(), v.finite());
 
 /** The file, checked as it is read: every map as large as its frequencies and columns say. */
 export const GW170817_SCHEMA = v.pipe(
-  v.object({
+  v.strictObject({
+    schemaVersion: v.literal(1),
     event: v.literal('GW170817'),
     utc: v.string(),
     /** The first column, s from the merger, and columns a second. */
@@ -26,9 +27,9 @@ export const GW170817_SCHEMA = v.pipe(
     columns: v.pipe(v.number(), v.integer(), v.minValue(2)),
     /** The rows' frequencies, Hz, rising. */
     frequencies: v.pipe(v.array(v.pipe(FINITE, v.gtValue(0))), v.minLength(2)),
-    energy: v.object({ floor: FINITE, top: FINITE }),
-    gated: v.object({ detector: v.literal('L1'), from: FINITE, to: FINITE }),
-    detectors: v.object({ H1: BASE64, L1: BASE64, V1: BASE64 }),
+    energy: v.strictObject({ floor: FINITE, top: FINITE }),
+    gated: v.strictObject({ detector: v.literal('L1'), from: FINITE, to: FINITE }),
+    detectors: v.strictObject({ H1: BASE64, L1: BASE64, V1: BASE64 }),
   }),
   v.check(
     (file) =>

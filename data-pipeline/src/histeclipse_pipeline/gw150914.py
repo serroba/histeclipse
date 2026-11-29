@@ -115,6 +115,7 @@ def built(texts: dict[tuple[str, str], str]) -> dict[str, object]:
     plus = series["L1", "waveform"]
     peak = int(np.argmax(np.hypot(plus, quarter_cycle_on(plus))))
     return {
+        "schemaVersion": 1,
         "event": "GW150914",
         "utc": "2015-09-14T09:50:45Z",
         "start": START,

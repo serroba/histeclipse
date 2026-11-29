@@ -21,6 +21,7 @@ import { describe, expect, it } from 'vitest';
 
 import { servedCatalogue } from '../vite.catalog.ts';
 import { IndexSchema as EclipseIndexSchema } from './data/catalog';
+import { breaks, shapeOf, versionOf } from './data/contractChanges';
 import { describeFields, fieldNotes } from './data/contractNotes';
 import contractless from './data/contractless.json' with { type: 'json' };
 import { PicturesSchema } from './data/pictures';
@@ -167,6 +168,11 @@ interface Contract {
   readonly files: readonly string[];
   /** How a chunked set's files are named, where `files` is a sample of them. */
   readonly pattern?: string;
+  /**
+   * The contract whose `schemaVersion` this one's files go by, where they state none of their
+   * own: a chunk goes by its set's index (#1367).
+   */
+  readonly versionedBy?: string;
 }
 
 const CONTRACTS: readonly Contract[] = [
@@ -1057,6 +1063,7 @@ const CONTRACTS: readonly Contract[] = [
     schema: v.array(LunarEclipseSchema),
     files: ['lunar/-4000.json', 'lunar/0.json', 'lunar/2000.json'],
     pattern: 'lunar/<first year>.json',
+    versionedBy: 'eclipse-index',
   },
   {
     id: 'solar-eclipses',
@@ -1066,6 +1073,7 @@ const CONTRACTS: readonly Contract[] = [
     schema: v.array(SolarEclipseSchema),
     files: ['solar/-4000.json', 'solar/0.json', 'solar/2000.json'],
     pattern: 'solar/<first year>.json',
+    versionedBy: 'eclipse-index',
   },
   {
     id: 'empires-century',
@@ -1093,6 +1101,7 @@ const CONTRACTS: readonly Contract[] = [
     schema: PlateBoundariesFrameSchema,
     files: ['plate-boundaries/0.json', 'plate-boundaries/500.json', 'plate-boundaries/1800.json'],
     pattern: 'plate-boundaries/<Ma>.json',
+    versionedBy: 'plate-boundaries',
   },
   {
     id: 'radiocarbon-dates-tile',
@@ -1121,6 +1130,43 @@ const CONTRACTS: readonly Contract[] = [
 const ROOT = process.cwd();
 const PUBLISHED = join(ROOT, 'public', 'schemas');
 const UPDATE = process.env['UPDATE_CONTRACTS'] === '1';
+
+/**
+ * Each contract's shape as last recorded (#1367), with its version and how many lines of the
+ * changelog it had then: `src/data/contractShapes/<id>.json`, written by this test.
+ */
+const SHAPES = join(ROOT, 'src', 'data', 'contractShapes');
+
+/** The changelog of the contracts: written by hand, one line for each change of shape. */
+const ChangesSchema = v.strictObject({
+  schemaVersion: v.literal(1),
+  about: v.pipe(v.string(), v.minLength(1)),
+  /** Where the rule for a change is written. */
+  rule: v.pipe(v.string(), v.url()),
+  changes: v.array(
+    v.strictObject({
+      /** The id of the contract that changed. */
+      contract: v.pipe(v.string(), v.minLength(1)),
+      date: v.pipe(v.string(), v.isoDate()),
+      /** The `schemaVersion` its files carry from this change on. */
+      version: v.pipe(v.number(), v.integer(), v.minValue(1)),
+      /** Breaking: a reader written for the old shape may trip, and the version rises. */
+      kind: v.picklist(['additive', 'breaking']),
+      what: v.pipe(v.string(), v.minLength(1)),
+    }),
+  ),
+});
+const CHANGES = v.parse(
+  ChangesSchema,
+  JSON.parse(readFileSync(join(PUBLISHED, 'changes.json'), 'utf8')),
+);
+
+interface Recorded {
+  readonly version: number;
+  /** How many of the changelog's lines named the contract when its shape was recorded. */
+  readonly lines: number;
+  readonly shape: unknown;
+}
 
 /**
  * Where each contract's schema is declared, read from this file's own text: the module each
@@ -1177,6 +1223,21 @@ function published(contract: Contract): string {
   return `${JSON.stringify(noted, null, 2)}\n`;
 }
 
+const BY_ID = new Map<string, Contract>();
+
+/** The version a contract's files carry: their own, or the one of the contract they go by. */
+function versionNow(contract: Contract): number | undefined {
+  const own = versionOf(JSON.parse(published(contract)));
+  if (own !== undefined || contract.versionedBy === undefined) return own;
+  const by = BY_ID.get(contract.versionedBy);
+  return by === undefined ? undefined : versionNow(by);
+}
+
+function recordedOf(contract: Contract): Recorded | undefined {
+  const path = join(SHAPES, `${contract.id}.json`);
+  return existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as Recorded) : undefined;
+}
+
 function addressOf(contract: Contract): string {
   return join(PUBLISHED, `${contract.id}.schema.json`);
 }
@@ -1187,6 +1248,8 @@ const described = servedCatalogue(ROOT).datasets.flatMap((dataset) =>
     dataset.path.endsWith('/') ? `${dataset.id}/${part.file}` : part.file,
   ),
 );
+
+for (const contract of CONTRACTS) BY_ID.set(contract.id, contract);
 
 const held = CONTRACTS.flatMap((contract) =>
   contract.files.map((file) => [file, contract] as const),
@@ -1208,7 +1271,9 @@ describe('the contracts of the served data', () => {
       schemaVersion: 1,
       about:
         'The contracts of the data this site serves: each a JSON Schema beside this file, ' +
-        'with the files under data/ that it holds. Written from the app’s own schemas.',
+        'with the files under data/ that it holds. Written from the app’s own schemas. ' +
+        'Each change of shape is a line in changes.json; a breaking one raises schemaVersion.',
+      changes: 'changes.json',
       contracts: [...CONTRACTS]
         .sort((a, b) => (a.id < b.id ? -1 : 1))
         .map(({ id, title, files, pattern }) => ({
@@ -1224,7 +1289,11 @@ describe('the contracts of the served data', () => {
   });
 
   it('publishes nothing but them', () => {
-    const names = ['index.json', ...CONTRACTS.map((contract) => `${contract.id}.schema.json`)];
+    const names = [
+      'index.json',
+      'changes.json',
+      ...CONTRACTS.map((contract) => `${contract.id}.schema.json`),
+    ];
     expect(readdirSync(PUBLISHED).sort()).toEqual([...names].sort());
   });
 
@@ -1242,5 +1311,74 @@ describe('the contracts of the served data', () => {
     const contracted = new Set(held.map(([file]) => file));
     const without = described.filter((file) => !contracted.has(file));
     expect(without.sort()).toEqual([...contractless].sort());
+  });
+});
+
+// The rule for a change of shape (#1367, `docs/data-contracts.md`): additive changes keep
+// schemaVersion, breaking ones raise it, and either is a line in `public/schemas/changes.json`.
+describe('how the contracts change', () => {
+  it('gives every contract a version: its own, or that of the index it goes by', () => {
+    const without = CONTRACTS.filter((contract) => versionNow(contract) === undefined);
+    expect(without.map((contract) => contract.id)).toEqual([]);
+  });
+
+  it('keeps a changelog of contracts that exist, in date order, each one’s versions rising', () => {
+    const ids = new Set(CONTRACTS.map((contract) => contract.id));
+    const dates = CHANGES.changes.map((line) => line.date);
+    expect(CHANGES.changes.filter((line) => !ids.has(line.contract))).toEqual([]);
+    expect(dates).toEqual([...dates].sort());
+    for (const contract of CONTRACTS) {
+      const versions = CHANGES.changes
+        .filter((line) => line.contract === contract.id)
+        .map((line) => line.version);
+      expect(versions, contract.id).toEqual([...versions].sort((a, b) => a - b));
+      if (versions.length > 0) expect(versions.at(-1), contract.id).toBe(versionNow(contract));
+    }
+  });
+
+  it('records no shape for a contract that is gone', () => {
+    const names = CONTRACTS.map((contract) => `${contract.id}.json`);
+    if (UPDATE) mkdirSync(SHAPES, { recursive: true });
+    expect(readdirSync(SHAPES).sort()).toEqual([...names].sort());
+  });
+
+  it.each(CONTRACTS)('$id changes shape only with a line in the changelog', (contract) => {
+    const version = versionNow(contract) ?? 0;
+    const shape = shapeOf(JSON.parse(published(contract)));
+    const lines = CHANGES.changes.filter((line) => line.contract === contract.id);
+    const last = recordedOf(contract);
+    if (last !== undefined) {
+      const changed = JSON.stringify(last.shape) !== JSON.stringify(shape);
+      const added = lines.slice(last.lines);
+      const found = breaks(last.shape, shape);
+      if (changed || last.version !== version) {
+        expect(
+          added.length,
+          `${contract.id} changed: add a line to public/schemas/changes.json saying what changed` +
+            (found.length > 0
+              ? `; it is breaking, so its schemaVersion rises: ${found.join('; ')}`
+              : '; it only adds or narrows, so it is additive'),
+        ).toBeGreaterThan(0);
+      }
+      const newest = added.at(-1);
+      if (newest !== undefined) {
+        expect(newest.kind, `${contract.id} breaks readers: ${found.join('; ')}`).toBe(
+          found.length > 0 ? 'breaking' : newest.kind,
+        );
+        if (newest.kind === 'breaking') {
+          expect(version, `${contract.id}: a breaking change raises schemaVersion`).toBeGreaterThan(
+            last.version,
+          );
+        } else {
+          expect(version, `${contract.id}: an additive change keeps schemaVersion`).toBe(
+            last.version,
+          );
+        }
+      }
+    }
+    const now: Recorded = { version, lines: lines.length, shape };
+    const path = join(SHAPES, `${contract.id}.json`);
+    if (UPDATE) writeFileSync(path, `${JSON.stringify(now, null, 2)}\n`);
+    expect(recordedOf(contract), 'run with UPDATE_CONTRACTS=1 to record its shape').toEqual(now);
   });
 });

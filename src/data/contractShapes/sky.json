@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "lines": 0,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "sources": {
+        "type": "string"
+      },
+      "epoch": {
+        "const": 2000
+      },
+      "stars": {
+        "type": "object",
+        "properties": {
+          "hr": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "ra": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 360
+            }
+          },
+          "dec": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            }
+          },
+          "pmRa": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "pmDec": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "parallax": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "radialVelocity": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "vmag": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "bv": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "hr",
+          "ra",
+          "dec",
+          "pmRa",
+          "pmDec",
+          "parallax",
+          "radialVelocity",
+          "vmag",
+          "bv"
+        ],
+        "additionalProperties": false
+      },
+      "constellations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Za-z]{2}$"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "rank": {
+              "enum": [
+                1,
+                2,
+                3
+              ],
+              "type": "number"
+            },
+            "label": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "minItems": 2
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "rank",
+            "label",
+            "lines"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "sources",
+      "epoch",
+      "stars",
+      "constellations"
+    ],
+    "additionalProperties": false
+  }
+}

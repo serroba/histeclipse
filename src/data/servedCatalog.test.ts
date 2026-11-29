@@ -181,6 +181,7 @@ describe('catalogueOf', () => {
     const made = catalogueOf([file('b.json'), file('a/index.json')], () => ({}));
     expect(made.datasets.map((dataset) => dataset.id)).toEqual(['a', 'b']);
     expect(made.schemaVersion).toBe(1);
+    expect([made.contracts, made.changes]).toEqual(['schemas/index.json', 'schemas/changes.json']);
     expect(Object.keys(made.reuse)).toEqual(['open', 'source', 'unstated']);
   });
 });
