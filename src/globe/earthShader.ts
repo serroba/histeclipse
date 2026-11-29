@@ -292,7 +292,13 @@ const EARTH_BODY = /* glsl */ `
     #include <logdepthbuf_fragment>
     vec3 normal = normalize(vNormal);
     float sunAltitude = dot(normal, sunDirection);
+    // Deep time's ground (the elevation maps, the sketch, relief, temperature) is built in only
+    // once deep time is first shown (#1426): until then the shader is smaller and quicker.
+    #ifdef PALEO
     vec3 surface = paleoActive > 0.5 ? paleoSurface(vUv) : holoceneSurface(vUv);
+    #else
+    vec3 surface = holoceneSurface(vUv);
+    #endif
     float daylight = smoothstep(-0.105, 0.035, sunAltitude);
     vec3 lit = surface * (0.45 + 0.75 * clamp(sunAltitude, 0.0, 1.0));
     vec3 night = surface * vec3(0.035, 0.05, 0.09) + vec3(0.004, 0.008, 0.02);

@@ -32,7 +32,7 @@ import { awayFromEarth, toggledLayer, withLayer, type ViewState } from './state/
 import { DeltaT } from './time/deltaT';
 import { element } from './ui/dom';
 import { layOutPage } from './ui/pageLayout';
-import { FEATURE_EARTH_PARTS, FEATURES } from './features';
+import { earthShaderFor, FEATURES } from './features';
 import { deepChipsOf, mountFeatures } from './features/mounted';
 import type { AppCapabilities, FeatureCore } from './features/feature';
 import { arrivalSearch, welcomeAnchor } from './explore/destinations';
@@ -235,7 +235,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     moonTextureUrl: `${base}textures/moon-lroc-1k.jpg`,
     focus: focusOf(store.get()),
     // Earth shader parts (#379): the first view's eclipses at once, the rest when made (#1426).
-    earthParts: { now: ECLIPSE_EARTH_PARTS, later: FEATURE_EARTH_PARTS },
+    earthParts: earthShaderFor(ECLIPSE_EARTH_PARTS, store.get()),
   });
   // The planetary boundaries' story (#434), and the globe that follows its chart (#475).
   const boundaries = mountBoundaries({ ...partContext, globe });

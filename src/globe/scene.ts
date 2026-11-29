@@ -103,7 +103,7 @@ export function createGlobe(
     },
     dataset: container.dataset,
   });
-  const { earth, atmosphere, plainMap, partUniforms } = createEarthMeshes(
+  const { earth, atmosphere, plainMap, partUniforms, buildDeepTime } = createEarthMeshes(
     { sunDirection, evenLight, moonPosition, sunPosition },
     overlays.texture,
     options.earthParts ?? { now: [] },
@@ -126,6 +126,7 @@ export function createGlobe(
     invalidate: () => {
       stage.invalidate();
     },
+    buildDeepTime,
   });
   // Close up, Earth's full-size map in tiles over its own (#568), or today's heights (#1016), as
   // many as the device takes on (#578); how many are drawn, were fetched and are kept, for tests.

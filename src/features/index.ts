@@ -13,6 +13,7 @@ import { fossilsFeature } from './fossils';
 import { genomesFeature } from './genomes';
 import { humansFeature } from './humans';
 import { iceAgesFeature } from './iceAges';
+import type { EarthPartsGiven } from '../globe/earthMesh';
 import type { EarthPart } from '../globe/earthParts';
 import { IMPACT_EARTH_PARTS, impactsFeature } from './impacts';
 import { spacecraftFeature } from './spacecraft';
@@ -36,6 +37,18 @@ export const FEATURE_EARTH_PARTS: readonly EarthPart[] = [
   ...IMPACT_EARTH_PARTS,
   ...EXTINCTION_EARTH_PARTS,
 ];
+
+/**
+ * Earth's shader as the page starts (#1426): the parts given `now` built in at once, the
+ * features' when their layer is made, and deep time's ground from the start only for a page that
+ * opens in deep time, so that it compiles once.
+ */
+export function earthShaderFor(
+  now: readonly EarthPart[],
+  start: { readonly ma: number | null },
+): EarthPartsGiven {
+  return { now, later: FEATURE_EARTH_PARTS, deepTime: start.ma !== null };
+}
 
 export const FEATURES: readonly Feature[] = [
   // First, in this order: their names and markers go on the globe before the others', as they did.
