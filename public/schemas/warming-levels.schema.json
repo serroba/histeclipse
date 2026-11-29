@@ -7,6 +7,277 @@
     "schemaVersion": {
       "const": 1
     },
+    "raster": {
+      "description": "How its images hold their numbers (#1319).",
+      "type": "object",
+      "properties": {
+        "images": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "files": {
+                "type": "string",
+                "minLength": 1
+              },
+              "of": {
+                "type": "string",
+                "minLength": 1
+              },
+              "grid": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "const": "nodes"
+                      },
+                      "rows": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "columns": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "north": {
+                        "type": "number",
+                        "minimum": -90,
+                        "maximum": 90
+                      },
+                      "west": {
+                        "type": "number",
+                        "minimum": -180,
+                        "maximum": 360
+                      },
+                      "step": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "rows",
+                      "columns",
+                      "north",
+                      "west",
+                      "step"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "const": "section"
+                      },
+                      "levels": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "columns": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "west": {
+                        "type": "number"
+                      },
+                      "east": {
+                        "type": "number"
+                      },
+                      "step": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "levels",
+                      "columns",
+                      "west",
+                      "east",
+                      "step"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "channels": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "channel": {
+                      "enum": [
+                        "R",
+                        "G",
+                        "B",
+                        "A",
+                        "L"
+                      ],
+                      "type": "string"
+                    },
+                    "holds": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "units": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "pieces": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "bytes": {
+                            "type": "array",
+                            "items": [
+                              {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                              },
+                              {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                              }
+                            ],
+                            "minItems": 2
+                          },
+                          "from": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "string",
+                                "pattern": "^-?[A-Za-z]\\w*$"
+                              }
+                            ]
+                          },
+                          "to": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "string",
+                                "pattern": "^-?[A-Za-z]\\w*$"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "bytes",
+                          "from",
+                          "to"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "categories": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "pattern": "^\\d{1,3}$"
+                      },
+                      "additionalProperties": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "constant": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 255
+                    },
+                    "noData": {
+                      "type": "object",
+                      "properties": {
+                        "channel": {
+                          "enum": [
+                            "R",
+                            "G",
+                            "B",
+                            "A",
+                            "L"
+                          ],
+                          "type": "string"
+                        },
+                        "bytes": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255
+                          }
+                        }
+                      },
+                      "required": [
+                        "channel",
+                        "bytes"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "channel",
+                    "holds"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1
+              },
+              "noData": {
+                "type": "object",
+                "properties": {
+                  "channel": {
+                    "enum": [
+                      "R",
+                      "G",
+                      "B",
+                      "A",
+                      "L"
+                    ],
+                    "type": "string"
+                  },
+                  "bytes": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 255
+                    }
+                  }
+                },
+                "required": [
+                  "channel",
+                  "bytes"
+                ],
+                "additionalProperties": false
+              },
+              "stack": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "files",
+              "grid",
+              "channels"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "images"
+      ],
+      "additionalProperties": false
+    },
     "sources": {
       "description": "The ids, in the site's registry of sources, of what the file is made from.",
       "type": "array",
@@ -340,6 +611,7 @@
   },
   "required": [
     "schemaVersion",
+    "raster",
     "sources",
     "credit",
     "licence",

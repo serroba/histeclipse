@@ -9,6 +9,7 @@
 import * as v from 'valibot';
 
 import { HEADER } from '../header';
+import { RASTER } from '../raster';
 
 const integer = v.pipe(v.number(), v.integer());
 const finite = v.pipe(v.number(), v.finite());
@@ -154,6 +155,8 @@ export const ImbieSchema = v.strictObject({
 /** The sea's level since 1900, record by record, and the map of its trend. */
 export const SeaLevelModernSchema = v.strictObject({
   schemaVersion: v.literal(1),
+  /** How its images hold their numbers (#1319). */
+  raster: RASTER,
   ...HEADER,
   source: link,
   units: v.literal('mm'),

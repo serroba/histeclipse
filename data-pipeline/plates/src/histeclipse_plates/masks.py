@@ -198,6 +198,36 @@ def aligned(folder: Path, paleodem: Path) -> int:
     return count
 
 
+def raster_of(rows: int, columns: int) -> dict[str, Json]:
+    """Say how the masks hold their numbers, in the wording every index of images shares (#1319).
+
+    Written out here, as this project does not import the site's pipeline.
+    """
+    return {
+        "images": [
+            {
+                "files": "<file>",
+                "of": "frames",
+                "grid": {
+                    "kind": "nodes",
+                    "rows": rows,
+                    "columns": columns,
+                    "north": 90.0,
+                    "west": -180.0,
+                    "step": 360 / (columns - 1),
+                },
+                "channels": [
+                    {
+                        "channel": "L",
+                        "holds": "where the continents were",
+                        "categories": {"0": "outside a continent", "255": "inside a continent"},
+                    }
+                ],
+            }
+        ]
+    }
+
+
 def to_png(drawn: Mask) -> bytes:
     """Write a mask as an optimised 8-bit greyscale PNG, north at the top."""
     out = io.BytesIO()
@@ -235,6 +265,7 @@ def write_masks(
         ),
         "rows": rows,
         "columns": columns,
+        "raster": raster_of(rows, columns),
         "frames": frames,
     }
     _ = (folder / "index.json").write_text(json.dumps(index, separators=(",", ":")) + "\n")

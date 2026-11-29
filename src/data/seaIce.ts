@@ -10,6 +10,7 @@
 import * as v from 'valibot';
 
 import { getJson, type Fetch } from '../util/fetchJson';
+import { RASTER } from './raster';
 
 export const SEA_ICE_MODELS = ['mpi-esm1-2-lr', 'miroc-es2l', 'awi-esm-1-1-lr'] as const;
 export type SeaIceModel = (typeof SEA_ICE_MODELS)[number];
@@ -30,6 +31,8 @@ const SourceSchema = v.strictObject({
 export const IndexSchema = v.pipe(
   v.strictObject({
     schemaVersion: v.literal(1),
+    /** How its images hold their numbers (#1319). */
+    raster: RASTER,
     columns: v.pipe(v.number(), v.integer(), v.minValue(2)),
     rows: v.pipe(v.number(), v.integer(), v.minValue(2)),
     stepsPerPercent: v.pipe(v.number(), v.gtValue(0)),

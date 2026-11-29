@@ -13,9 +13,12 @@ import * as v from 'valibot';
 import { describe, expect, it } from 'vitest';
 
 import { RASTER } from './raster';
-import rasterless from './rasterless.json' with { type: 'json' };
+import listed from './rasterless.json' with { type: 'json' };
 
 const DATA = join(process.cwd(), 'public', 'data');
+
+/** The folders still to describe; typed, as the list may be empty. */
+const rasterless: readonly string[] = listed;
 
 /** Whether a folder, or one under it, holds an image. */
 function hasImages(folder: string): boolean {

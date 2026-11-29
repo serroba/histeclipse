@@ -50,6 +50,7 @@ from openpyxl import load_workbook
 
 from histeclipse_pipeline.krapp import Grid, bounds, regrid, to_png
 from histeclipse_pipeline.paleotemp import COLUMNS, ROWS
+from histeclipse_pipeline.raster import image, nodes, raster, two_values
 from histeclipse_pipeline.sky import Json, verified
 
 if TYPE_CHECKING:
@@ -122,6 +123,24 @@ class Series:
     range: str | None = None
     low: list[float] | None = None
     high: list[float] | None = None
+
+
+#: How the index's image holds its numbers (#1319): the trend, as ``krapp`` packs temperatures.
+RASTER = raster(
+    image(
+        "<file>",
+        nodes(),
+        two_values(
+            "the trend",
+            "0 mm a year, on the same scale",
+            "where there is a value",
+            ("lowest", "highest"),
+            "mm/year",
+        ),
+        of="trends",
+        no_data=None,
+    )
+)
 
 
 def _mm(value: float) -> float:
@@ -282,6 +301,7 @@ def write_modern(series: list[Series], trends: Trends, folder: Path) -> int:
         "units": "mm",
         "baseline": f"{first}\u2013{last}",
         "series": [series_json(each) for each in series],
+        "raster": RASTER,
         "trends": {
             "file": TREND_FILE,
             "period": TREND_PERIOD,
