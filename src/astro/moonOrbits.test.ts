@@ -47,6 +47,9 @@ const WITHIN: Readonly<Record<MoonName, number>> = {
   triton: 0.2,
   // A year a lap on a stretched ellipse (e = 0.75) that the Sun pulls about.
   nereid: 3.5,
+  // Pluto round the Sun (the asteroids' fit, carried over), and Charon round Pluto.
+  pluto: 0.1,
+  charon: 0.05,
 };
 
 describe('the moons going round their planets, against JPL Horizons', () => {
@@ -110,6 +113,34 @@ describe('the moons going round their planets, against JPL Horizons', () => {
     );
     expect(Math.min(...distances)).toBeLessThan(near * 1.02);
     expect(Math.max(...distances)).toBeGreaterThan(far * 0.999);
+  });
+
+  it('Given Pluto and Charon, Then Charon goes round Pluto’s equator, over its 0° meridian (#1329)', () => {
+    // The IAU's Pluto (Archinal et al. 2018): its pole, and its prime meridian W, which it
+    // defines as the one under Charon. The site turns Pluto to face Charon; this holds the
+    // fitted orbit to that, so the map sits as the IAU has it: within a degree and a half
+    // (the IAU's W is from an older orbit of Charon's).
+    const pole = direction(132.993, -6.163);
+    const node = direction(132.993 + 90, 0);
+    const toward = [
+      pole[1] * node[2] - pole[2] * node[1],
+      pole[2] * node[0] - pole[0] * node[2],
+      pole[0] * node[1] - pole[1] * node[0],
+    ] as const;
+    expect(apart(orbitPole('charon'), pole)).toBeLessThan(0.2);
+    for (const days of [0, 1.3, 5678.9, -40_000]) {
+      const w = ((302.695 + 56.3625225 * days) * Math.PI) / 180;
+      const prime = [0, 1, 2].map(
+        (axis) => Math.cos(w) * (node[axis] ?? 0) + Math.sin(w) * (toward[axis] ?? 0),
+      ) as [number, number, number];
+      expect(apart(moonPosition(orbits.charon, 2451545 + days), prime)).toBeLessThan(2);
+    }
+    // A lap in 6.387 days, 19,600 km from Pluto's centre; Pluto's own in 248 years.
+    expect(360 / orbits.charon.longitude[1]).toBeCloseTo(6.3872, 3);
+    expect(orbits.charon.axisKm).toBeCloseTo(19_596, -1);
+    expect(orbits.charon.planet).toBe('pluto');
+    expect(orbits.pluto.planet).toBe('sun');
+    expect(360 / orbits.pluto.longitude[1] / 365.25).toBeCloseTo(248, 0);
   });
 
   it('Given a file missing a moon, Then it is refused', async () => {

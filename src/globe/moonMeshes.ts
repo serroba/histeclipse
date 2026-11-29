@@ -10,7 +10,6 @@
 
 import {
   BufferGeometry,
-  Matrix4,
   DataTexture,
   Float32BufferAttribute,
   Group,
@@ -35,7 +34,8 @@ import {
   type MoonPlanet,
 } from '../astro/moonOrbits';
 import { PLANET_FRAGMENT, PLANET_VERTEX } from './planetMeshes';
-import { MOON_RADIUS_KM, pathMoments } from './moonLook';
+import { faceEachOther, FACES_ITS_MOON } from './moonFacing';
+import { isMoonBody, MOON_RADIUS_KM, pathMoments, type PlacedPrimary } from './moonLook';
 import { EARTH_RADIUS_KM, sceneFromKm } from './spaceFrame';
 
 /** Each moon's colour, roughly as it looks: Io's sulphur, Titan's haze, Callisto's dark ice. */
@@ -65,6 +65,9 @@ const MOON_COLOURS: Readonly<Record<MoonName, string>> = {
   triton: '#d9c9c0',
   // Grey, reflecting about a fifth of the light on it (JPL).
   nereid: '#8c8a88',
+  // Pluto's tans and reddish browns, averaged; Charon a neutral grey (New Horizons).
+  pluto: '#b9a08a',
+  charon: '#8e8a86',
 };
 
 /** Points along each drawn orbit. */
@@ -98,7 +101,7 @@ export interface MoonMeshes {
    */
   place(
     jdTT: number,
-    planets: Readonly<Record<MoonPlanet, Vector3>> | null,
+    planets: Readonly<Record<PlacedPrimary, Vector3>> | null,
     sun: Vector3,
     j2000ToScene: Quaternion,
   ): void;
@@ -193,21 +196,7 @@ export function createMoonMeshes(scene: Scene): MoonMeshes {
   // The moment each path was drawn for: redrawn once the orbit has turned a little.
   const drawnAt = new Map<MoonName, number>();
   const world = new Vector3();
-  const towardPlanet = new Vector3();
-  const pole = new Vector3();
   const ahead = new Vector3();
-  const basis = new Matrix4();
-
-  /** Turn a moon to keep its face to its planet: longitude 0 towards it, north up its orbit. */
-  function face(mesh: Mesh, orbit: MoonOrbits[MoonName], jdTT: number): void {
-    towardPlanet.copy(mesh.position).negate().normalize();
-    // A minute on, to know which way it goes round.
-    ahead.set(...sceneFromKm(moonPosition(orbit, jdTT + 1 / 1440))).sub(mesh.position);
-    pole.crossVectors(mesh.position, ahead);
-    pole.addScaledVector(towardPlanet, -pole.dot(towardPlanet)).normalize();
-    ahead.crossVectors(towardPlanet, pole);
-    mesh.quaternion.setFromRotationMatrix(basis.makeBasis(towardPlanet, pole, ahead));
-  }
 
   function drawPath(name: MoonName, jdTT: number, orbit: MoonOrbits[MoonName]): void {
     const path = paths.get(name);
@@ -278,13 +267,25 @@ export function createMoonMeshes(scene: Scene): MoonMeshes {
         const system = systems[planet];
         system.visible = orbits !== null && planetPositions !== null;
         if (orbits === null || planetPositions === null) continue;
-        system.position.copy(planetPositions[planet]);
+        // Charon rides at Pluto, placed just before: the table lists it first.
+        if (isMoonBody(planet)) meshes[planet].getWorldPosition(system.position);
+        else system.position.copy(planetPositions[planet]);
         system.quaternion.copy(j2000ToScene);
         system.updateMatrixWorld();
         for (const name of MOONS[planet]) {
           const orbit = orbits[name];
           meshes[name].position.set(...sceneFromKm(moonPosition(orbit, jdTT)));
-          face(meshes[name], orbit, jdTT);
+          // Pluto is turned when Charon is, to face it.
+          if (FACES_ITS_MOON[name] === undefined) {
+            const partner = isMoonBody(planet) && FACES_ITS_MOON[planet] === name ? planet : null;
+            ahead.set(...sceneFromKm(moonPosition(orbit, jdTT + 1 / 1440)));
+            faceEachOther(
+              meshes[name].position,
+              ahead,
+              meshes[name].quaternion,
+              partner === null ? undefined : meshes[partner].quaternion,
+            );
+          }
           meshes[name].getWorldPosition(world);
           toSun.get(name)?.copy(sun).sub(world).normalize();
         }

@@ -39,7 +39,9 @@
           "oberon",
           "proteus",
           "triton",
-          "nereid"
+          "nereid",
+          "pluto",
+          "charon"
         ],
         "type": "string"
       },
@@ -52,7 +54,9 @@
               "jupiter",
               "saturn",
               "uranus",
-              "neptune"
+              "neptune",
+              "sun",
+              "pluto"
             ],
             "type": "string"
           },

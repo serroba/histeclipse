@@ -301,6 +301,31 @@ test('a link can centre on Triton or Titania, each with what is known of it (#13
   expect(problems).toEqual([]);
 });
 
+test('a link can centre on Pluto, Charon going round it, or on Charon (#1329)', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const globe = page.getByTestId('globe');
+  for (const [body, line, known] of [
+    ['pluto', 'A dwarf planet · 2,377 km across', 'Sputnik Planitia'],
+    ['charon', 'A moon of Pluto · 1,212 km across', 'Mordor Macula'],
+  ] as const) {
+    await page.goto(`./?t=2015-07-14T11:50&focus=${body}&cam=20,0,4`);
+    await globeRendered(page);
+    await expect(globe).toHaveAttribute('data-focus', body);
+    await expect(page.getByText(line)).toBeVisible();
+    await expect(page.getByText(known)).toBeVisible();
+    await expect(page.getByText('New Horizons’ images as it flew past')).toBeVisible();
+  }
+  // From Pluto, Charon is named and its path drawn; a tap on the name goes there.
+  await page.goto('./?t=2015-07-14T11:50&focus=pluto&cam=-60,0,40');
+  await globeRendered(page);
+  await expect(globe).toHaveAttribute('data-moon-paths', '1', { timeout: 30_000 });
+  await page.getByTestId('moon-names').getByRole('button', { name: 'Charon' }).click();
+  await expect(globe).toHaveAttribute('data-focus', 'charon');
+  expect(problems).toEqual([]);
+});
+
 test('Back from Earth to the Moon lands where the link put the camera (#581)', async ({ page }) => {
   const problems = collectProblems(page);
   const globe = page.getByTestId('globe');

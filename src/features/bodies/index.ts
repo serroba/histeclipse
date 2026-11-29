@@ -7,7 +7,7 @@
 
 import { moonForFrames } from '../../astro/moonFrames';
 import { type MoonEphemeris } from '../../astro/moon';
-import { loadMoonOrbits, moonPosition, type MoonName } from '../../astro/moonOrbits';
+import { loadMoonOrbits, type MoonName } from '../../astro/moonOrbits';
 import { ALL_PLANETS, type AnyPlanet, type PlanetEphemeris } from '../../astro/planets';
 import type { Vector3 } from '../../astro/matrix';
 import { sunPositionJ2000 } from '../../astro/precession';
@@ -28,7 +28,7 @@ import {
   MOON_MAPS,
   MOON_NAMES,
   MOON_VIEWS,
-  moonPlanet,
+  moonFromEarthKm,
   moonsInView,
 } from '../../globe/moonLook';
 import { moonNameLayer } from './moonNameLayer';
@@ -339,11 +339,10 @@ export function mountBodies(context: BodiesContext): BodiesPart {
 
   /** Where a planet's moon is from Earth's centre, J2000 km; null until both are known. */
   function moonFromEarth(moon: MoonName, jdTT: JulianDay): [number, number, number] | null {
-    const planet = planets.theory()?.position(moonPlanet(moon), jdTT);
-    const moonOrbits = moonOrbitsLoad.value();
-    if (planet === undefined || moonOrbits === null) return null;
-    const [x, y, z] = moonPosition(moonOrbits[moon], jdTT);
-    return [planet[0] + x, planet[1] + y, planet[2] + z];
+    const theory = planets.theory();
+    return moonFromEarthKm(moon, jdTT, moonOrbitsLoad.value(), sunPositionJ2000(jdTT), (planet) =>
+      theory === null ? null : theory.position(planet, jdTT),
+    );
   }
 
   // One Moon on a grid for all that draw the moment: the bodies, the scene, the craft (#783).
