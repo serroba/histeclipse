@@ -83,7 +83,9 @@
                     "oberon",
                     "proteus",
                     "triton",
-                    "nereid"
+                    "nereid",
+                    "pluto",
+                    "charon"
                   ],
                   "type": "string"
                 },

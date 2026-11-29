@@ -94,6 +94,9 @@ export const BODIES = [
   // And of Uranus and Neptune (#1329).
   ...MOONS.uranus,
   ...MOONS.neptune,
+  // Pluto, going round the Sun, and Charon round it (#1329).
+  ...MOONS.sun,
+  ...MOONS.pluto,
 ] as const;
 export type Body = (typeof BODIES)[number];
 
