@@ -9,12 +9,15 @@ import * as v from 'valibot';
 import { elementAt } from '../util/arrays';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { HEADER_ADDED } from './header';
+import { RASTER } from './raster';
 
 const positive = v.pipe(v.number(), v.gtValue(0));
 
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const IndexSchema = v.strictObject({
   schemaVersion: v.literal(1),
+  /** How its images hold their numbers (#1319). */
+  raster: RASTER,
   ...HEADER_ADDED,
   credit: v.pipe(v.string(), v.minLength(1)),
   source: v.pipe(v.string(), v.url()),

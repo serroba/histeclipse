@@ -10,6 +10,7 @@ import {
   oldestIceKa,
 } from './iceSheets';
 import { framesAround } from './paleoDem';
+import { SOME_RASTER } from '../test/raster';
 
 const serve =
   (body: unknown): Fetch =>
@@ -48,6 +49,7 @@ describe('a stand-in before the maps reach', () => {
     rows: 2,
     columns: 2,
     metresPerStep: 16,
+    raster: SOME_RASTER,
     frames: [
       { ka: 0, file: '0.png', ice: 0.1 },
       { ka: 20, file: '20000.png', ice: 0.2 },

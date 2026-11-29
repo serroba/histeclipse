@@ -30,6 +30,7 @@ import numpy as np
 import numpy.typing as npt
 from PIL import Image
 
+from histeclipse_pipeline.raster import constant, image, linear, nodes, raster
 from histeclipse_pipeline.sky import Json, verified
 from histeclipse_pipeline.today_ice import CREDIT as TODAY_ICE_CREDIT
 from histeclipse_pipeline.today_ice import Mask, fetch_today_ice, with_today
@@ -71,6 +72,23 @@ class Member:
     compressed: int
     size: int
     offset: int
+
+
+#: How the index's images hold their numbers (#1319): the ice's thickness in steps of
+#: ``METRES_PER_STEP``, each rounded up; 0 is no ice.
+RASTER = raster(
+    image(
+        "<file>",
+        nodes(ROWS, COLUMNS, step=0.25),
+        [
+            linear("R", "the ice's thickness", 0, 255 * METRES_PER_STEP, "m"),
+            linear("G", "the ice's thickness where today has none", 0, 255 * METRES_PER_STEP, "m"),
+            constant("B", 0, "nothing: a constant"),
+        ],
+        of="frames",
+        no_data=None,
+    )
+)
 
 
 def _zip64(extra: bytes, sizes: list[int]) -> list[int]:
@@ -231,6 +249,7 @@ def write_icesheets(frames: Iterator[Frame], folder: Path, today: Mask | None = 
         ),
         "rows": shape[0],
         "columns": shape[1],
+        "raster": RASTER,
         "metresPerStep": METRES_PER_STEP,
         "frames": entries,
     }

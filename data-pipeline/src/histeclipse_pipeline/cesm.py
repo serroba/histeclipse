@@ -26,6 +26,7 @@ import numpy as np
 import numpy.typing as npt
 
 from histeclipse_pipeline.paleotemp import COLDEST, COLUMNS, ROWS, WARMEST, to_png
+from histeclipse_pipeline.raster import image, linear, nodes, raster
 from histeclipse_pipeline.sky import Json, verified
 
 if TYPE_CHECKING:
@@ -59,6 +60,18 @@ _TYPES: dict[int, tuple[str, int]] = {
     5: (">f4", 4),
     6: (">f8", 8),
 }
+
+
+#: How the index's images hold their numbers (#1319): each frame's temperature, one grey byte.
+RASTER = raster(
+    image(
+        "<file>",
+        nodes(),
+        [linear("L", "the surface temperature", "coldest", "warmest", "°C")],
+        of="frames",
+        no_data=None,
+    )
+)
 
 
 class _Reader:
@@ -200,6 +213,7 @@ def write_cesm(maps: list[tuple[int, Grid]], model_means: list[float], folder: P
         ),
         "columns": COLUMNS,
         "rows": ROWS,
+        "raster": RASTER,
         "coldest": COLDEST,
         "warmest": WARMEST,
         "frames": frames,

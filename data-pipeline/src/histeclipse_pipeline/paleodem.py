@@ -34,6 +34,7 @@ import numpy as np
 import numpy.typing as npt
 from PIL import Image
 
+from histeclipse_pipeline.raster import image, nodes, raster
 from histeclipse_pipeline.sky import Json, verified
 
 if TYPE_CHECKING:
@@ -74,6 +75,29 @@ class Grid:
 
     ma: int
     heights: Heights
+
+
+#: How the index's images hold their numbers (#1319): height, the sea below byte 128, the land
+#: from it up, each half evenly to its end.
+RASTER = raster(
+    image(
+        "<file>",
+        nodes(ROWS, COLUMNS, step=0.2),
+        [
+            {
+                "channel": "L",
+                "holds": "the height above the sea, or the depth below it",
+                "units": "m",
+                "pieces": [
+                    {"bytes": [0, 127], "from": "-seaDepth", "to": 0},
+                    {"bytes": [128, 255], "from": 0, "to": "landHeight"},
+                ],
+            }
+        ],
+        of="frames",
+        no_data=None,
+    )
+)
 
 
 def read_grid(ma: int, data: bytes) -> Grid:
@@ -201,6 +225,7 @@ def index_file(frames: list[tuple[int, float]]) -> dict[str, Json]:
         ),
         "columns": COLUMNS,
         "rows": ROWS,
+        "raster": RASTER,
         "seaDepth": SEA_DEPTH,
         "landHeight": LAND_HEIGHT,
         "frames": [

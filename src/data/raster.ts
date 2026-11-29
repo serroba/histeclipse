@@ -41,6 +41,11 @@ const SECTION = v.strictObject({
   step,
 });
 
+const NO_DATA = v.strictObject({
+  channel: v.picklist(['R', 'G', 'B', 'A', 'L']),
+  bytes: v.array(byte),
+});
+
 /** A number, or the name of one on the image's entry or else on the index; `-` negates it. */
 const BOUND = v.union([finite, v.pipe(v.string(), v.regex(/^-?[A-Za-z]\w*$/))]);
 
@@ -62,6 +67,8 @@ const CHANNEL = v.strictObject({
   categories: v.optional(v.record(v.pipe(v.string(), v.regex(/^\d{1,3}$/)), text)),
   /** The byte every pixel has: nothing to read. */
   constant: v.optional(byte),
+  /** The channel, and its bytes, that mean this one holds no value at a pixel. */
+  noData: v.optional(NO_DATA),
 });
 
 const IMAGE = v.strictObject({
@@ -70,15 +77,13 @@ const IMAGE = v.strictObject({
    * angle brackets a field of the image's entry (`<file>` its whole name, `<id>` a part of it).
    */
   files: text,
-  /** Where in the index the images' entries are: a list, or one object. */
+  /** Where in the index the images' entries are: a list, or one object; `a[].b` is each `a`'s `b`. */
   of: v.optional(text),
   grid: v.variant('kind', [NODES, SECTION]),
   /** Each channel the images have, and what it holds. */
   channels: v.pipe(v.array(CHANNEL), v.minLength(1)),
   /** The channel, and its bytes, that mean a pixel holds no value in any channel. */
-  noData: v.optional(
-    v.strictObject({ channel: v.picklist(['R', 'G', 'B', 'A', 'L']), bytes: v.array(byte) }),
-  ),
+  noData: v.optional(NO_DATA),
 });
 
 /** The `raster` field of an index whose files are images. */
