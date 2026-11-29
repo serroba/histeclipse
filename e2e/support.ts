@@ -65,10 +65,20 @@ export function collectProblems(page: Page): string[] {
   page.on('pageerror', (error) => problems.push(`uncaught: ${error.message}`));
   const loaded = new Set<string>();
   page.on('requestfinished', (request) => loaded.add(request.url()));
+  // A test's own page.goto drops what the page it leaves was still fetching: on the live site,
+  // slower than a local server, a texture can still be on its way (#1447). Not the page's fault.
+  // Counted at each new document's request; the app's own changes of address make none.
+  let documents = 0;
+  const askedOn = new WeakMap<Request, number>();
+  page.on('request', (request) => {
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) documents += 1;
+    askedOn.set(request, documents);
+  });
   page.on('requestfailed', (request) => {
     const url = request.url();
     const error = request.failure()?.errorText ?? '';
     if (liveTelemetry(url)) return;
+    if (error === 'net::ERR_ABORTED' && (askedOn.get(request) ?? documents) < documents) return;
     // The live site's data may be served stale while revalidated (`stale-while-revalidate`): the
     // page has its copy, and the browser's check behind it can be dropped, so a test failed or
     // passed by how old the edge's copy was. Only one already loaded is let pass.

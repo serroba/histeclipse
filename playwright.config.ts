@@ -32,9 +32,21 @@ export default defineConfig<DisplayOptions>({
   retries: isCI ? 2 : 0,
   // A render on a busy machine (a full run's workers, or software WebGL) can take more than
   // the default 5 s; a check that fails still fails, only later (#306).
-  expect: { timeout: 10_000 },
+  expect: { timeout: remoteBaseURL === undefined ? 10_000 : 20_000 },
+  // Against the live site each file comes over the network, often from a cold edge, where a
+  // local server answers at once: twice the time, for a test and a check (#1447).
+  ...(remoteBaseURL === undefined ? {} : { timeout: 60_000 }),
   reporter: isCI
-    ? [['github'], ['list'], ['html', { open: 'never' }], ['./e2e/timingReporter.ts']]
+    ? [
+        ['github'],
+        ['list'],
+        ['html', { open: 'never' }],
+        ['./e2e/timingReporter.ts'],
+        // The nightly run against the live site lists what failed in one issue (#1447).
+        ...(process.env['E2E_JSON'] === undefined
+          ? []
+          : [['json', { outputFile: process.env['E2E_JSON'] }] as const]),
+      ]
     : 'list',
   use: {
     baseURL: remoteBaseURL ?? localBaseURL,
