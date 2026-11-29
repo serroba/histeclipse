@@ -58,7 +58,7 @@ from histeclipse_pipeline.impacts import fetch_impacts
 from histeclipse_pipeline.julian_day import Calendar, CalendarDate, julian_day
 from histeclipse_pipeline.krapp import fetch_krapp
 from histeclipse_pipeline.life_doors import write_life_doors
-from histeclipse_pipeline.life_living import fetch_life_living
+from histeclipse_pipeline.life_living import aggregate, write_life_living
 from histeclipse_pipeline.life_pictures import fetch_life_pictures, write_life_pictures
 from histeclipse_pipeline.life_spread import write_life_spread
 from histeclipse_pipeline.life_stories import write_life_stories
@@ -587,10 +587,29 @@ def life_pictures(args: Arguments) -> int:  # pragma: no cover - needs network a
     return _say(f"wrote {count} silhouettes to {args.out}")
 
 
+def gbif_aggregate(args: Arguments) -> int:  # pragma: no cover - reads GBIF's snapshot
+    """Count GBIF's snapshot by class, genus and cell (run on a runner near the data).
+
+    GBIF_SNAPSHOT names a month's folder (the newest if unset); GBIF_FILES narrows the files.
+    """
+    import os  # noqa: PLC0415
+
+    count = aggregate(
+        args.out, os.environ.get("GBIF_SNAPSHOT", ""), os.environ.get("GBIF_FILES", "*")
+    )
+    return _say(f"wrote {count} counts of GBIF's snapshot to {args.out}")
+
+
 def life_living(args: Arguments) -> int:  # pragma: no cover - needs network access
-    """Write where each group's living genera are recorded today (GBIF)."""
+    """Write where each group's living genera are recorded today, from GBIF's snapshot counts.
+
+    The counts are `gbif-aggregate`'s, downloaded into .cache/gbif-snapshot from the
+    gbif-aggregates workflow's run (`gh run download <run> -D .cache/gbif-snapshot`).
+    """
     stories = Path("../public/data/life-stories")
-    count = fetch_life_living(stories, Path(".cache/life-living"), args.out)
+    count = write_life_living(
+        Path(".cache/gbif-snapshot"), stories, Path(".cache/life-living"), args.out
+    )
     return _say(f"wrote where {count} living genera are recorded to {args.out}")
 
 
@@ -1224,9 +1243,14 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         "write the stories' silhouettes (PhyloPic) and Wikipedia pages and pictures",
         "output JSON file",
     ),
+    "gbif-aggregate": (
+        gbif_aggregate,
+        "count GBIF's occurrence snapshot by class, genus and cell (on a runner near the data)",
+        "output directory",
+    ),
     "life-living": (
         life_living,
-        "write where each group's living genera are recorded today (GBIF occurrences)",
+        "write where each group's living genera are recorded today, from GBIF's snapshot counts",
         "output directory",
     ),
     "life-spread": (

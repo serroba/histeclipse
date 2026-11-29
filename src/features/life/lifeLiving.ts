@@ -14,7 +14,14 @@ import { getJson, type Fetch } from '../../util/fetchJson';
 import type { Story } from './story';
 
 /** The groups that have such a file. */
-export const LIVING_GROUPS: readonly LifeGroup[] = ['birds'];
+export const LIVING_GROUPS: readonly LifeGroup[] = [
+  'birds',
+  'mammals',
+  'reptiles',
+  'amphibians',
+  'sharks',
+  'fishes',
+];
 
 const Count = v.pipe(v.number(), v.integer(), v.minValue(0));
 const Size = v.pipe(v.number(), v.integer(), v.minValue(1));
