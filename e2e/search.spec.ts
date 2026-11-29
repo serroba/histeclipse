@@ -29,7 +29,7 @@ test('a reader searches for a record by its place and opens it @acceptance', asy
   expect(problems).toEqual([]);
 });
 
-test('a reader searches with the keyboard for a landing and flies to the Moon @acceptance @mobile', async ({
+test('a reader searches with the keyboard for a landing and flies to the Moon @acceptance', async ({
   page,
 }) => {
   const problems = collectProblems(page);

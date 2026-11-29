@@ -5,7 +5,7 @@
 
 import { collectProblems, expect, globeRendered, test } from './support';
 
-test('the El Niño indices are charted side by side, and a month where they disagree is said @acceptance @mobile', async ({
+test('the El Niño indices are charted side by side, and a month where they disagree is said @acceptance', async ({
   page,
 }) => {
   const problems = collectProblems(page);

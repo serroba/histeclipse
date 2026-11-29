@@ -2,7 +2,7 @@
 
 import { collectProblems, expect, globeRendered, openLayers, test } from './support';
 
-test('the AMOC shows each source on its own scale, the dispute said, and the array’s line @acceptance @mobile', async ({
+test('the AMOC shows each source on its own scale, the dispute said, and the array’s line @acceptance', async ({
   page,
 }) => {
   const problems = collectProblems(page);

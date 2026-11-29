@@ -2,7 +2,7 @@
 
 import { collectProblems, expect, globeRendered, test } from './support';
 
-test('the ocean’s currents move near the surface for the month, and at 1,500 m when picked @acceptance @mobile', async ({
+test('the ocean’s currents move near the surface for the month, and at 1,500 m when picked @acceptance', async ({
   page,
 }) => {
   // Two months of streaks, the deep one loaded after: past 30 s on CI's phone runner (#1247).

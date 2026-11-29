@@ -2,7 +2,7 @@
 
 import { collectProblems, expect, globeRendered, test } from './support';
 
-test('the ocean heat maps paint where the sea gained heat, on their own scale, one map picked at a time @acceptance @mobile', async ({
+test('the ocean heat maps paint where the sea gained heat, on their own scale, one map picked at a time @acceptance', async ({
   page,
 }) => {
   const problems = collectProblems(page);

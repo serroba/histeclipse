@@ -10,7 +10,7 @@ import {
   spanPreset,
 } from './support';
 
-test('turning on El Niño fits the Years bar to its years, and the Years preset shows them all again @acceptance @mobile', async ({
+test('turning on El Niño fits the Years bar to its years, and the Years preset shows them all again @acceptance', async ({
   page,
 }) => {
   // 16–25 s on CI's passing runs, mobile: a busy runner took it past 30 s (#1216).

@@ -2,7 +2,7 @@
 
 import { collectProblems, expect, globeRendered, test } from './support';
 
-test('the ocean’s temperature is painted at 100 m for the month, and at another depth picked @acceptance @mobile', async ({
+test('the ocean’s temperature is painted at 100 m for the month, and at another depth picked @acceptance', async ({
   page,
 }) => {
   const problems = collectProblems(page);

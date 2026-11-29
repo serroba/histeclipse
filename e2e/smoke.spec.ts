@@ -589,7 +589,7 @@ test('no page says null, undefined or NaN where words should be', async ({ page 
   }
 });
 
-test('a first visit can go straight to an eclipse, its clock in words (#954) @acceptance @mobile', async ({
+test('a first visit can go straight to an eclipse, its clock in words (#954) @acceptance', async ({
   page,
 }) => {
   const problems = collectProblems(page);

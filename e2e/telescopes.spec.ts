@@ -217,7 +217,7 @@ test('Hubble goes round Earth close up, its card saying how its path is drawn, s
   expect(problems).toEqual([]);
 });
 
-test('the Telescopes layer shows the great telescopes on the ground from first light, each with its card (#848) @acceptance @mobile', async ({
+test('the Telescopes layer shows the great telescopes on the ground from first light, each with its card (#848) @acceptance', async ({
   page,
 }) => {
   const problems = collectProblems(page);
@@ -324,7 +324,7 @@ test('the Telescopes list finds the most significant, filters them, and goes to 
   expect(problems).toEqual([]);
 });
 
-test('the great telescopes are found from Explore and from search (#851) @acceptance @mobile', async ({
+test('the great telescopes are found from Explore and from search (#851) @acceptance', async ({
   page,
 }) => {
   const problems = collectProblems(page);

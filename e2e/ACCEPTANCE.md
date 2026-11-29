@@ -6,6 +6,11 @@ A scenario can carry both tags. The selection is deliberate: shared business beh
 once on desktop; mobile concentrates on touch, sheet interaction, narrow layouts and a few
 cross-feature journeys. A default local run still runs the full desktop/mobile regression suite.
 
+Tag a scenario with both only when the phone takes a different path through it: a sheet, touch,
+a panel folded or reached another way, or something that must fit the narrow screen. A layer's
+data or a story's steps are the same on both, so they run on desktop; the nightly live run still
+covers them on the phone (#1425).
+
 ## Assurance retained
 
 - First load, textured output, shared links and Back/Forward.
@@ -30,47 +35,63 @@ put new calculation/presentation permutations at their faster boundary.
 
 | File                       | Desktop | Mobile | 120 Hz |
 | -------------------------- | ------: | -----: | -----: |
-| air.spec.ts                |       1 |      1 |      0 |
-| bodies.spec.ts             |       3 |      0 |      0 |
+| air.spec.ts                |       1 |      0 |      0 |
+| amoc.spec.ts               |       1 |      1 |      0 |
+| bodies.spec.ts             |       3 |      2 |      0 |
 | boundaries.spec.ts         |       2 |      2 |      0 |
 | calendars.spec.ts          |       1 |      0 |      0 |
 | carbon.spec.ts             |       1 |      0 |      0 |
+| coverage.spec.ts           |       0 |      2 |      0 |
 | craters.spec.ts            |       1 |      0 |      0 |
 | dates.spec.ts              |       1 |      0 |      0 |
-| deepTime.spec.ts           |       3 |      0 |      0 |
+| deepTime.spec.ts           |       4 |      1 |      0 |
 | earthTiles.spec.ts         |       1 |      0 |      0 |
-| eclipses.spec.ts           |       3 |      1 |      0 |
-| fossils.spec.ts            |       1 |      0 |      0 |
-| fullview.spec.ts           |       0 |      1 |      0 |
+| eclipses.spec.ts           |       4 |      3 |      0 |
+| enso.spec.ts               |       1 |      0 |      0 |
+| extinctions.spec.ts        |       1 |      0 |      0 |
+| failedLoads.spec.ts        |       0 |      2 |      0 |
+| formation.spec.ts          |       1 |      1 |      0 |
+| fossils.spec.ts            |       2 |      0 |      0 |
+| fullview.spec.ts           |       0 |      6 |      0 |
 | genomes.spec.ts            |       1 |      0 |      0 |
-| gravitationalWaves.spec.ts |       1 |      1 |      0 |
-| history.spec.ts            |       2 |      0 |      1 |
+| gravitationalWaves.spec.ts |       2 |      1 |      0 |
+| history.spec.ts            |       2 |      3 |      1 |
 | humans.spec.ts             |       1 |      0 |      0 |
 | ice.spec.ts                |       1 |      0 |      0 |
 | impacts.spec.ts            |       1 |      0 |      0 |
-| journeys.spec.ts           |       4 |      3 |      0 |
-| layers.spec.ts             |       2 |      3 |      0 |
+| journeys.spec.ts           |       5 |      4 |      0 |
+| layers.spec.ts             |       2 |      6 |      0 |
+| life.spec.ts               |       4 |      1 |      0 |
 | lineages.spec.ts           |       1 |      0 |      0 |
 | meaning.spec.ts            |       1 |      0 |      0 |
+| navigation.spec.ts         |       4 |      0 |      0 |
+| oceanCurrents.spec.ts      |       2 |      0 |      0 |
+| oceanHeat.spec.ts          |       1 |      0 |      0 |
+| oceanTemp.spec.ts          |       1 |      0 |      0 |
+| ozone.spec.ts              |       1 |      4 |      0 |
 | periods.spec.ts            |       1 |      0 |      0 |
+| phone.spec.ts              |       0 |      2 |      0 |
 | playback.spec.ts           |       0 |      0 |      1 |
 | rocks.spec.ts              |       1 |      0 |      0 |
-| search.spec.ts             |       2 |      1 |      0 |
-| sheet.spec.ts              |       1 |      3 |      0 |
+| search.spec.ts             |       3 |      0 |      0 |
 | sheet.component.spec.ts    |       0 |      1 |      0 |
-| sky.spec.ts                |       4 |      2 |      0 |
-| smoke.spec.ts              |       9 |      5 |      0 |
+| sheet.spec.ts              |       1 |      3 |      0 |
+| sky.spec.ts                |       4 |      3 |      0 |
+| smoke.spec.ts              |      10 |      7 |      0 |
 | sources.spec.ts            |       2 |      0 |      0 |
-| telescopes.spec.ts         |       7 |      3 |      0 |
+| telescopes.spec.ts         |       9 |      2 |      0 |
 | time.spec.ts               |       2 |      1 |      0 |
-| tree.spec.ts               |       1 |      0 |      0 |
+| timeArea.spec.ts           |       0 |      1 |      0 |
+| tree.spec.ts               |       2 |      0 |      0 |
 | volcanoes.spec.ts          |       1 |      0 |      0 |
+| warming.spec.ts            |       1 |      0 |      0 |
 | ways.spec.ts               |       1 |      0 |      0 |
+| yearsWindow.spec.ts        |       1 |      1 |      0 |
 
 Use `E2E_SCOPE=acceptance pnpm test:e2e --list` to audit the selection. Timings are recorded per
 attempt; counts alone are not a runtime guarantee. Measure Actions job duration and runner-minutes
-before tuning the two shards or expanding acceptance. The baseline Linux matrix scheduled 538
-executions (522 passed, 16 skipped in the sampled run); this selection schedules 113.
+before tuning the shards or expanding acceptance. The baseline Linux matrix scheduled 538
+executions (522 passed, 16 skipped in the sampled run); this selection schedules 156.
 
 Back/Forward assurance is split by behaviour: the shared eclipse/Sky history journey remains
 on desktop and mobile; a focused desktop journey checks both the URL and the rendered camera

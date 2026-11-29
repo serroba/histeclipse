@@ -52,7 +52,7 @@ test('a newcomer starts exploring, picks a famous eclipse and looks at the sky t
   expect(problems).toEqual([]);
 });
 
-test('a visitor explores human origins by topic, without choosing a span, and Back returns @acceptance @mobile', async ({
+test('a visitor explores human origins by topic, without choosing a span, and Back returns @acceptance', async ({
   page,
 }) => {
   const problems = collectProblems(page);

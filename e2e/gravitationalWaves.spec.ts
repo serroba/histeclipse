@@ -6,7 +6,7 @@
 
 import { collectProblems, expect, test } from './support';
 
-test('GW150914 opens over the globe, its 3D view drawn and its scale stated, and closes again @acceptance @mobile', async ({
+test('GW150914 opens over the globe, its 3D view drawn and its scale stated, and closes again @acceptance', async ({
   page,
 }) => {
   test.slow();

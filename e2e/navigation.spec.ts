@@ -12,7 +12,7 @@ const PIXEL = Buffer.from(
   'base64',
 );
 
-test('a visitor finds the Moon landings by topic and comes down with Eagle, then Back @acceptance @mobile', async ({
+test('a visitor finds the Moon landings by topic and comes down with Eagle, then Back @acceptance', async ({
   page,
 }) => {
   const problems = collectProblems(page);
@@ -96,7 +96,7 @@ test('a visitor explores ancient Australia: an age, its fossils, the climate the
   expect(problems).toEqual([]);
 });
 
-test('a visitor finds the warming records through All subjects, without knowing a layer’s name (#750) @acceptance @mobile', async ({
+test('a visitor finds the warming records through All subjects, without knowing a layer’s name (#750) @acceptance', async ({
   page,
 }) => {
   const problems = collectProblems(page);
@@ -120,7 +120,7 @@ test('a visitor finds the warming records through All subjects, without knowing 
   expect(problems).toEqual([]);
 });
 
-test('a visitor finds an eclipse first: Explore starts with Thales’, and Layers with Space (#949) @acceptance @mobile', async ({
+test('a visitor finds an eclipse first: Explore starts with Thales’, and Layers with Space (#949) @acceptance', async ({
   page,
 }) => {
   const problems = collectProblems(page);
