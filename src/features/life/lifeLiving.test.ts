@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { parseLife } from '../../data/lifeStories';
 import {
   cellColour,
+  livingCredit,
   livingOf,
   livingSaid,
   loadLifeLiving,
@@ -68,6 +69,38 @@ describe('where a group’s living kinds are recorded today', () => {
     expect(living.cells.get(pbdbOf('Corvus'))).toEqual([1, 2, 5]);
     expect(living.cells.get(pbdbOf('Pica'))).toEqual([0, 1]);
     expect(living.accessed).toBe('2026-11-29');
+  });
+
+  it('reads the GBIF download the records were counted in, and the file’s licence', async () => {
+    const plain = await made();
+    expect(plain.download).toBeNull();
+    expect(plain.licence).toBe('CC BY-NC 4.0');
+    const counted = await made({
+      licence: 'CC BY 4.0',
+      download: {
+        key: '0001234-261130000000000',
+        doi: '10.15468/dl.abc123',
+        records: 5,
+        created: '2026-11-30',
+      },
+    });
+    expect(counted.download).toEqual({ doi: '10.15468/dl.abc123', created: '2026-11-30' });
+    expect(livingCredit(counted)).toEqual({
+      label: 'GBIF.org (2026-11-30) GBIF Occurrence Download doi:10.15468/dl.abc123',
+      href: 'https://doi.org/10.15468/dl.abc123',
+      after: ' (CC BY 4.0).',
+    });
+    expect(livingCredit(plain)).toEqual({
+      label: 'GBIF',
+      href: 'https://www.gbif.org',
+      after: ' (CC BY-NC 4.0), read 2026-11-29.',
+    });
+  });
+
+  it('refuses a download whose DOI is not one, and a version it does not know', async () => {
+    const download = { key: 'k', doi: 'not a doi', records: 5, created: '2026-11-30' };
+    await expect(made({ download })).rejects.toThrow();
+    await expect(made({ schemaVersion: 2 })).rejects.toThrow();
   });
 
   it('refuses runs that do not pair up, run off the grid, or lack a genus', async () => {

@@ -4,6 +4,7 @@ import {
   assembleEarthParts,
   checkSamplers,
   MAX_SAMPLERS,
+  partsShader,
   samplerCount,
   type EarthPart,
 } from './earthParts';
@@ -109,5 +110,16 @@ describe('the parts of the Earth shader', () => {
     expect(() => {
       checkSamplers(textures(MAX_SAMPLERS + 1));
     }).toThrow(/samples 17 textures/);
+  });
+
+  it('Given a subset of the parts, Then only theirs is in the shader, in their order (#1426)', () => {
+    const late = part('late', 60);
+    const early = part('early', 30);
+    const parts = assembleEarthParts([late, early]);
+    const some = partsShader(parts, new Set([late]));
+    expect(some.calls).toBe('color = late(color, f);');
+    expect(some.glsl).not.toContain('early');
+    expect(partsShader(parts, new Set([late, early])).calls).toBe(parts.calls);
+    expect(partsShader(parts, new Set()).calls).toBe('');
   });
 });

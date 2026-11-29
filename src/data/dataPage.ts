@@ -1,0 +1,163 @@
+/**
+ * The data page (#1368): `/data/`, one row a dataset, written by the build from the catalogue
+ * (`servedCatalog.ts`) and the registry of sources, so it is never kept by hand. Plain HTML with
+ * its own stylesheet and no script: someone new to the project, or a search engine, reads what
+ * the site holds, on what terms, and where its files are. Nothing in the app imports it.
+ */
+
+import type { Catalogue, Reuse } from './servedCatalog';
+
+/** A source as the page names it: from the registry, by its id. */
+export interface PageSource {
+  readonly name: string;
+  readonly url: string;
+}
+
+const REPOSITORY = 'https://github.com/serroba/histeclipse/blob/main/';
+
+const REUSE_WORDS: Readonly<Record<Reuse, string>> = {
+  open: 'Open',
+  source: 'Get it from the source',
+  unstated: 'Not stated yet',
+};
+
+function escaped(text: string): string {
+  return text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
+function link(href: string, text: string): string {
+  return `<a href="${escaped(href)}">${escaped(text)}</a>`;
+}
+
+/** A size in the unit that reads best: kB under a megabyte, MB above. */
+export function size(bytes: number): string {
+  if (bytes < 1_000_000) return `${String(Math.max(1, Math.round(bytes / 1000)))} kB`;
+  const megabytes = bytes / 1_000_000;
+  return `${megabytes < 10 ? megabytes.toFixed(1) : String(Math.round(megabytes))} MB`;
+}
+
+/** A path from the site's root, as a link from the page at `/data/`. */
+function fromPage(path: string): string {
+  return `../${path}`;
+}
+
+function row(
+  dataset: Catalogue['datasets'][number],
+  sources: Readonly<Record<string, PageSource>>,
+): string {
+  const titled = dataset.parts.filter((part) => part.title !== undefined);
+  const what =
+    titled.length === 0
+      ? '<p>No contract names this set yet.</p>'
+      : titled
+          .map(
+            (part) =>
+              `<p><strong>${escaped(part.title ?? '')}</strong> ${escaped(part.description ?? '')}</p>`,
+          )
+          .join('');
+  const ids = [...new Set(dataset.parts.flatMap((part) => part.sources ?? []))];
+  const credited = ids
+    .map((id) => {
+      const source = sources[id];
+      return source === undefined ? escaped(id) : link(source.url, source.name);
+    })
+    .join(', ');
+  const credits = [...new Set(dataset.parts.flatMap((part) => part.credit ?? []))];
+  const by = credited === '' ? escaped(credits.join('; ')) : credited;
+  const licences = [...new Set(dataset.parts.flatMap((part) => part.licence ?? []))];
+  const files = Object.values(dataset.files).reduce((sum, count) => sum + count, 0);
+  const entries = dataset.parts.map((part) => {
+    const served = dataset.path.endsWith('/') ? `${dataset.path}${part.file}` : dataset.path;
+    const contract =
+      part.contract === undefined ? '' : ` (${link(fromPage(part.contract), 'contract')})`;
+    return `<li>${link(fromPage(served), part.file)}${contract}</li>`;
+  });
+  return [
+    `<tr id="${escaped(dataset.id)}">`,
+    `<th scope="row">${escaped(dataset.id)}</th>`,
+    `<td class="what" data-label="What it is">${what}</td>`,
+    `<td data-label="Sources">${by}</td>`,
+    `<td data-label="Licence">${escaped(licences.join('; '))}</td>`,
+    `<td class="reuse ${dataset.reuse}" data-label="Reuse">${REUSE_WORDS[dataset.reuse]}</td>`,
+    `<td class="size" data-label="Size">${String(files)} ${files === 1 ? 'file' : 'files'}, ${size(dataset.bytes)}</td>`,
+    `<td data-label="Files"><ul class="files">${entries.join('')}</ul></td>`,
+    '</tr>',
+  ].join('');
+}
+
+/** The page's HTML, from the catalogue and the sources it names. */
+export function dataPage(
+  catalogue: Catalogue,
+  sources: Readonly<Record<string, PageSource>>,
+): string {
+  const open = catalogue.datasets.filter((dataset) => dataset.reuse === 'open').length;
+  const reuse = (Object.keys(REUSE_WORDS) as Reuse[])
+    .map((kind) => `<dt>${REUSE_WORDS[kind]}</dt><dd>${escaped(catalogue.reuse[kind])}</dd>`)
+    .join('');
+  return [
+    '<!doctype html>',
+    '<html lang="en">',
+    '<head>',
+    '<meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    '<title>The data behind histeclipse</title>',
+    '<meta name="description" content="Every dataset the site serves: what it is, whom to credit, its terms and its files.">',
+    '<link rel="stylesheet" href="data.css">',
+    '</head>',
+    '<body>',
+    '<main>',
+    '<h1>The data behind histeclipse</h1>',
+    `<p>The site serves ${String(catalogue.datasets.length)} datasets, ${String(open)} of them open to reuse. Each row says what a set is, whom to credit, on what terms, and where its files and its contract are. Credit the sources, not this site.</p>`,
+    '<ul>',
+    `<li>For programs: ${link('catalog.json', 'catalog.json')} lists the same, and ${link(fromPage(catalogue.contracts), 'the contracts')} say what every field is. ${link(fromPage(catalogue.changes), 'The changelog')} records each change of shape.</li>`,
+    `<li>How to read the files, tables and images alike: ${link(`${REPOSITORY}docs/data.md`, 'reading the data')}, with ${link(`${REPOSITORY}examples/read_data.py`, 'a short example in Python')}.</li>`,
+    '</ul>',
+    `<dl class="terms">${reuse}</dl>`,
+    '<div class="sets">',
+    '<table>',
+    '<thead><tr><th scope="col">Set</th><th scope="col">What it is</th><th scope="col">Sources</th><th scope="col">Licence</th><th scope="col">Reuse</th><th scope="col">Size</th><th scope="col">Files</th></tr></thead>',
+    `<tbody>${catalogue.datasets.map((dataset) => row(dataset, sources)).join('')}</tbody>`,
+    '</table>',
+    '</div>',
+    '</main>',
+    '</body>',
+    '</html>',
+    '',
+  ].join('\n');
+}
+
+/** The page's stylesheet: plain, readable, light and dark. */
+export const DATA_PAGE_CSS = `:root { color-scheme: light dark; --ink: #1d1d1f; --paper: #fbfbf8; --line: #d8d6cf; --open: #1f6f43; --source: #8a5300; }
+@media (prefers-color-scheme: dark) { :root { --ink: #e9e7e1; --paper: #15161a; --line: #3a3b40; --open: #7fd3a2; --source: #f0b765; } }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 1360px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 1.6rem; margin: 0 0 12px; }
+a { color: inherit; }
+.terms { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 16px 0 24px; }
+.terms dt { font-weight: 600; }
+.terms dd { margin: 0; }
+.sets { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid var(--line); }
+td p { margin: 0 0 6px; }
+.files { list-style: none; margin: 0; padding: 0; min-width: 13em; }
+.what { min-width: 16em; }
+td a { overflow-wrap: break-word; }
+.size { white-space: nowrap; }
+.reuse.open { color: var(--open); font-weight: 600; }
+.reuse.source { color: var(--source); font-weight: 600; }
+@media (max-width: 700px) {
+  .terms { grid-template-columns: 1fr; }
+  .terms dd { margin-bottom: 8px; }
+  thead { display: none; }
+  table, tbody, tr, th, td { display: block; }
+  tr { border-bottom: 1px solid var(--line); padding: 8px 0; }
+  th, td { border: 0; padding: 4px 0; }
+  .what, .files { min-width: 0; }
+  td[data-label]::before { content: attr(data-label); display: block; font-size: 0.75rem; opacity: 0.7; }
+}
+`;

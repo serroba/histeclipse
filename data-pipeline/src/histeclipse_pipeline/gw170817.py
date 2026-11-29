@@ -166,6 +166,18 @@ def built(strains: dict[str, NDArray[np.float64]]) -> dict[str, object]:
     columns = round((TO - FROM) * COLUMNS)
     return {
         "schemaVersion": 1,
+        "sources": ["gwoscGw170817", "abbott2017Gw170817"],
+        "credit": (
+            "LIGO Scientific Collaboration and Virgo Collaboration, via GWOSC: the strain around "
+            "GW170817 (Abbott et al. 2017)"
+        ),
+        "licence": "CC BY 4.0",
+        "accessed": "2026-11-20",
+        "changes": (
+            "Each detector's strain whitened and turned for this site into a time-frequency map of "
+            "its energy, a byte a tile, with the glitch in L1 gated as the paper did; the day "
+            "given as accessed is the day this file was last written"
+        ),
         "event": "GW170817",
         "utc": "2017-08-17T12:41:04.43Z",
         "from": FROM,

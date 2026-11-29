@@ -38,14 +38,22 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 GCAT = "https://planet4589.org/space/gcat/tsv/cat"
-#: GCAT's files used, pinned as downloaded on 2026-11-09.
+#: GCAT's files used, pinned as downloaded on 2026-11-29.
 GCAT_FILES = {
-    "deepcat.tsv": "3553aa248591d99bf66a796434436a3d7606e761bd9b135ba274e75418eb6400",
-    "lprcat.tsv": "8c5ea4e63c4eed83b76e315c2cb4f13b13ad81ad20708e1be57923328a23e805",
-    "hcocat.tsv": "f26a9b82f0148a420b9c4eed46c7c2646dbf4c151f9e4b4468d86ac8eccbc417",
-    "landercat.tsv": "def7bc64aa180a27b81c85380b83462884522f2137f9950a2d7a693d3bc1d71d",
+    "deepcat.tsv": "94ccba88ab8da21c213fc4734a8d5840982a53d1f7ed397bb4b7b5ec10b51bb2",
+    "lprcat.tsv": "70e1557578bb065441bb71ddb39eafa10d47d0841d12167ea4ba152caf61c39b",
+    "hcocat.tsv": "e4f2ba46055441c30ebdcceb327cf05adb170659b18832995b3f0020624001e8",
+    "landercat.tsv": "a84a09e6c3fbfd30860b62db5387ed031bbaa2cc5c8b9910c773ebe3c1a592ba",
 }
 CHRONOLOGY = "https://nssdc.gsfc.nasa.gov/planetary/chronology.html"
+#: The chronology as it read until NSSDCA redesigned it in November 2026: the new page builds its
+#: list in the browser from ``chronology.xml``, which has no outcome phrase ("Launch Failure"),
+#: and the never-left missions are read from those phrases. The Internet Archive's copy of
+#: 7 October 2026 is the very file pinned on 2026-11-09, and an archived copy does not change.
+CHRONOLOGY_ARCHIVE = (
+    "https://web.archive.org/web/20261007070208id_/"
+    "https://nssdc.gsfc.nasa.gov/planetary/chronology.html"
+)
 CHRONOLOGY_SHA256 = "13aa1307faa5bdb15c09224fbe944041ca49d3563f128f6cd69ae1988279f0c7"
 #: Where a craft that left Earth orbit was bound: GCAT's destinations beyond it.
 BEYOND = {"Luna", "HCO", "SEL1", "SEL2", "EML1", "EML2"}
@@ -583,7 +591,7 @@ def fetch_spacecraft(path: Path, cache: Path) -> tuple[int, int]:  # pragma: no 
         texts[name] = checked(file, sha256).read_text(encoding="utf-8")
     page = cache / "chronology.html"
     if not page.exists():
-        download(CHRONOLOGY, page)
+        download(CHRONOLOGY_ARCHIVE, page)
     chronology = chronicles(checked(page, CHRONOLOGY_SHA256).read_text(encoding="latin-1"))
     craft, never = craft_record(
         gcat_rows(texts["deepcat.tsv"]),
@@ -592,8 +600,21 @@ def fetch_spacecraft(path: Path, cache: Path) -> tuple[int, int]:  # pragma: no 
         chronology,
     )
     data = {
-        "schemaVersion": 1,
-        "sources": {"gcat": "https://planet4589.org/space/gcat/", "nssdca": CHRONOLOGY},
+        "schemaVersion": 2,
+        "sources": ["gcat", "nssdcaChronology"],
+        "credit": (
+            "Jonathan McDowell's GCAT (General Catalog of Artificial Space Objects), and NASA "
+            "NSSDCA's Chronology of Lunar and Planetary Exploration"
+        ),
+        "licence": "CC BY 4.0 (GCAT); NASA, public domain (NSSDCA)",
+        "accessed": "2026-11-29",
+        "changes": (
+            "The craft that left Earth orbit, with their phases, and the missions that set out "
+            "but never left, each with NSSDCA's phrase for its outcome; the day given as "
+            "accessed is the day this file was last written"
+        ),
+        # Version 1 kept these under ``sources``, where the header's list of ids now is.
+        "links": {"gcat": "https://planet4589.org/space/gcat/", "nssdca": CHRONOLOGY},
         "craft": craft,
         "aboutEarth": ABOUT_EARTH,
         "neverLeft": never,

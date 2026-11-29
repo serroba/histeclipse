@@ -90,6 +90,21 @@ export interface AssembledParts {
   readonly uniforms: Readonly<Record<string, IUniform>>;
   /** Each part's uniforms, the same objects as in `uniforms`. */
   readonly byPart: ReadonlyMap<EarthPart, PartUniforms>;
+  /** The parts in call order. */
+  readonly ordered: readonly EarthPart[];
+}
+
+/** The GLSL and calls of the parts of `parts` that are in `included`, in call order. */
+export function partsShader(
+  parts: AssembledParts,
+  included: ReadonlySet<EarthPart>,
+): Pick<AssembledParts, 'glsl' | 'calls' | 'overCalls'> {
+  const chosen = parts.ordered.filter((part) => included.has(part));
+  return {
+    glsl: chosen.map(({ glsl }) => glsl).join('\n'),
+    calls: callsOf(chosen.filter((part) => part.overEvenLight !== true)),
+    overCalls: callsOf(chosen.filter((part) => part.overEvenLight === true)),
+  };
 }
 
 /** The statements that pass `color` through `parts` in turn. */
@@ -146,6 +161,7 @@ export function assembleEarthParts(
     overCalls: callsOf(ordered.filter((part) => part.overEvenLight === true)),
     uniforms,
     byPart,
+    ordered,
   };
 }
 

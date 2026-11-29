@@ -1053,6 +1053,64 @@ test('with the asteroids and dwarf planets on, the large ones go round the Sun, 
   expect(problems).toEqual([]);
 });
 
+test('with the comets on, Halley’s is where it was in 1986, its tail away from the Sun, its card telling of that return (#1329)', async ({
+  page,
+}) => {
+  test.slow();
+  const problems = collectProblems(page);
+  const globe = page.getByTestId('globe');
+  const names = page.getByTestId('comet-names');
+  await test.step('Given February 1986, seen from far above the Sun, the comets on', async () => {
+    await page.goto('./?t=1986-02-09T12:00&cam=0,80,2400&focus=sun&layers=comets');
+    await expect(globe).toHaveAttribute('data-focus', 'sun', { timeout: 30_000 });
+  });
+  await test.step('Then Halley’s comet is drawn and named, among those on a return then', async () => {
+    await expect
+      .poll(async () => Number(await globe.getAttribute('data-comets')), { timeout: 30_000 })
+      .toBeGreaterThan(1);
+    await expect(names.getByRole('button', { name: 'Halley', exact: true })).toBeVisible();
+  });
+  await test.step('When they tap it, Then its card tells of the 1986 return and how sure it is', async () => {
+    await names.getByRole('button', { name: 'Halley', exact: true }).click();
+    const card = page.getByRole('dialog');
+    await expect(card).toContainText('Periodic comet, 1P/Halley');
+    await expect(card).toContainText('9 Feb 1986');
+    await expect(card).toContainText('of JPL’s place on this return');
+  });
+  await test.step('When they go to 1066, Then Halley’s comet is there again, on that return', async () => {
+    await page.goto('./?t=1066-04-24T12:00&cam=0,80,2400&focus=sun&layers=comets');
+    await names.getByRole('button', { name: 'Halley', exact: true }).click();
+    await expect(page.getByRole('dialog')).toContainText('1066');
+  });
+  expect(problems).toEqual([]);
+});
+
+test('with the heliosphere on, the Voyagers’ four crossings of its edges are marked, each with its card (#1329)', async ({
+  page,
+}) => {
+  test.slow();
+  const problems = collectProblems(page);
+  const globe = page.getByTestId('globe');
+  const names = page.getByTestId('heliosphere-names');
+  await test.step('Given the Sun seen from some 300 AU, the heliosphere on', async () => {
+    await page.goto('./?t=2020-01-01T12:00&cam=20,-100,6500000&focus=sun&layers=heliosphere');
+    await expect(globe).toHaveAttribute('data-focus', 'sun', { timeout: 30_000 });
+  });
+  await test.step('Then the four crossings are marked', async () => {
+    await expect(globe).toHaveAttribute('data-heliosphere', '4', { timeout: 30_000 });
+    await expect(names.getByRole('button', { name: 'Voyager 1 · heliopause, 2012' })).toHaveCount(
+      1,
+    );
+  });
+  await test.step('When they tap Voyager 1’s heliopause crossing, Then its card says when and how far', async () => {
+    await names.getByRole('button', { name: 'Voyager 1 · heliopause, 2012' }).click();
+    const card = page.getByRole('dialog');
+    await expect(card).toContainText('25 August 2012');
+    await expect(card).toContainText('121.6 AU from the Sun');
+  });
+  expect(problems).toEqual([]);
+});
+
 test('close up, the IAU’s names for the largest features turn with each rocky body, on its day side', async ({
   page,
 }) => {

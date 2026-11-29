@@ -93,6 +93,9 @@ def timezones_file(
     """Make the site's file: where it comes from, and each zone's and alias's place."""
     return {
         "schemaVersion": SCHEMA_VERSION,
+        "sources": ["tzdb"],
+        "licence": "Public domain",
+        "changes": "Each zone's and alias's place, rounded to a tenth of a degree",
         "credit": f"The tz database (IANA), version {version}, public domain: each zone's place",
         "source": f"{TZDB}/",
         "accessed": accessed,

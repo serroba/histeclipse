@@ -21,8 +21,10 @@ import { ATMOSPHERE_FRAGMENT, ATMOSPHERE_VERTEX } from './bodyShaders';
 import {
   type AssembledParts,
   assembleEarthParts,
+  partsShader,
   checkSamplers,
   type EarthPart,
+  type PartUniforms,
 } from './earthParts';
 import { EARTH_VERTEX, earthFragment } from './earthShader';
 import { surfaceUniforms } from './earthSurfaces';
@@ -55,15 +57,30 @@ export interface EarthMeshes {
   readonly atmosphere: Mesh;
   /** The plain map Earth wears until its own arrives. */
   readonly plainMap: DataTexture;
-  /** The features' parts as built in, with each one's uniforms. */
+  /** The features' parts, with each one's uniforms: built in at once, or when first asked for. */
   readonly parts: AssembledParts;
+  /**
+   * `part`'s uniforms, the part built into Earth's shader first if it is not yet: compiled again
+   * for the next frame (#1426). A part not given to the globe is refused.
+   */
+  readonly partUniforms: <Uniforms extends PartUniforms>(part: EarthPart<Uniforms>) => Uniforms;
 }
 
-/** Make Earth and its atmosphere; `overlay` is the map painted over its surface. */
+/** The features' parts: built into Earth's shader from the start, or when first asked for. */
+export interface EarthPartsGiven {
+  readonly now: readonly EarthPart[];
+  readonly later?: readonly EarthPart[];
+}
+
+/**
+ * Make Earth and its atmosphere; `overlay` is the map painted over its surface. The parts given
+ * `now` are built into its shader at once, the `later` ones only when their uniforms are first
+ * asked for, so a shader that starts without them compiles and draws faster (#1426).
+ */
 export function createEarthMeshes(
   light: EarthLight,
   overlay: Texture,
-  earthParts: readonly EarthPart[],
+  { now, later = [] }: EarthPartsGiven,
 ): EarthMeshes {
   const plainMap = plainTexture(OCEAN_RGB);
   const { sunDirection, evenLight, moonPosition, sunPosition } = light;
@@ -83,18 +100,30 @@ export function createEarthMeshes(
     sunPosition: { value: sunPosition },
     sunRadius: { value: SUN_RADIUS_EARTH_RADII },
   };
-  // The features' parts of the shader (#379), built in once: the shader is not made again.
-  const parts = assembleEarthParts(earthParts, new Set(Object.keys(uniforms)));
-  const shader = earthFragment(parts);
-  checkSamplers(shader);
+  // The features' parts of the shader (#379), checked and given their uniforms all at once, and
+  // the samplers counted with every part in, so building one in later never passes the limit.
+  const parts = assembleEarthParts([...now, ...later], new Set(Object.keys(uniforms)));
+  checkSamplers(earthFragment(parts));
+  const built = new Set(now);
   const earth = new Mesh(
     new SphereGeometry(1, 128, 64),
     new ShaderMaterial({
       uniforms: { ...uniforms, ...parts.uniforms },
       vertexShader: EARTH_VERTEX,
-      fragmentShader: shader,
+      fragmentShader: earthFragment(partsShader(parts, built)),
     }),
   );
+  const partUniforms = <Uniforms extends PartUniforms>(part: EarthPart<Uniforms>): Uniforms => {
+    const own = parts.byPart.get(part);
+    if (own === undefined)
+      throw new Error(`The Earth part "${part.name}" was not given to the globe`);
+    if (!built.has(part)) {
+      built.add(part);
+      earth.material.fragmentShader = earthFragment(partsShader(parts, built));
+      earth.material.needsUpdate = true;
+    }
+    return own as Uniforms;
+  };
   const atmosphere = new Mesh(
     new SphereGeometry(1.04, 96, 48),
     new ShaderMaterial({
@@ -107,7 +136,7 @@ export function createEarthMeshes(
       depthWrite: false,
     }),
   );
-  return { earth, atmosphere, plainMap, parts };
+  return { earth, atmosphere, plainMap, parts, partUniforms };
 }
 
 /**

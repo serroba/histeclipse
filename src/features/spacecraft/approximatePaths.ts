@@ -48,8 +48,25 @@ const PLACED: Readonly<Record<string, string>> = {
   Mars: 'Mars',
   Jupiter: 'Jupiter',
   Saturn: 'Saturn',
+  // Placed since #1357, so Voyager 2's legs out to them are solved too (#1361).
+  Uranus: 'Uranus',
+  Neptune: 'Neptune',
 };
-const WORLDS = new Set(['Luna', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn']);
+const WORLDS = new Set([
+  'Luna',
+  'Mercury',
+  'Venus',
+  'Mars',
+  'Jupiter',
+  'Saturn',
+  'Uranus',
+  'Neptune',
+]);
+/**
+ * Faster than any craft has flown, km/s (Parker Solar Probe, near the Sun, about 190): a leg
+ * that would need more is not one, though a hyperbola gets anywhere in any time (#1361).
+ */
+const FASTEST_KM_S = 200;
 const PARKING_KM = 6678;
 const ENTRY_KM = 6478;
 /** Longest flight out to an L point that one direct transfer follows, days (#813). */
@@ -247,7 +264,7 @@ function solved(
   if (r1 === null || r2 === null || end <= start) return null;
   const seconds = (end - start) * 86_400;
   const found = lambert(r1, r2, seconds, gm, ECLIPTIC_POLE);
-  if (found === null) return null;
+  if (found === null || Math.hypot(...found.v1) > FASTEST_KM_S) return null;
   const leg: Leg = { centre, start, r1, v1: found.v1, gm };
   return swingsOut(leg, r2, seconds) ? null : leg;
 }

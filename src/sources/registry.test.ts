@@ -7,6 +7,7 @@ import { PERIOD_EVIDENCE } from './periodEvidence';
 import { CITATIONS, citation, WHYS } from './content';
 import { bibtexUrl, doiOf, SOURCES, WHY_IDS, type SourceId } from './registry';
 import { WHYS_CONTENT } from './whys';
+import { servedCatalogue } from '../../vite.catalog';
 
 /**
  * A source's shape, as `Source` declares it: sources.json is content, checked here (#383). Its full
@@ -94,6 +95,11 @@ describe('where everything comes from', () => {
     );
     for (const entry of Object.values(PERIOD_EVIDENCE)) {
       for (const id of entry.sources) used.add(id);
+    }
+    // A source a served file names in its header is used too (#1318): the file credits it.
+    for (const dataset of servedCatalogue(process.cwd()).datasets) {
+      for (const part of dataset.parts)
+        for (const id of part.sources ?? []) used.add(id as SourceId);
     }
     for (const id of Object.keys(SOURCES)) expect(used).toContain(id);
   });

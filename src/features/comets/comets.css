@@ -1,0 +1,4 @@
+/* The comets' names (#1329): a pale ice blue, apart from the asteroids' dusty white. */
+.comet-name {
+  color: rgb(216 236 255 / 0.9);
+}

@@ -8,6 +8,7 @@ import * as v from 'valibot';
 
 import { getJson, type Fetch } from '../util/fetchJson';
 import { writtenDate } from './craftCard';
+import { HEADER_ADDED } from './header';
 
 const words = v.pipe(v.string(), v.minLength(1));
 const own = v.pipe(v.string(), v.regex(/^pictures\/[a-z]+\/[a-z0-9-]+\.webp$/));
@@ -17,6 +18,7 @@ const size = v.pipe(v.number(), v.integer(), v.gtValue(0));
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const TelescopePicturesSchema = v.strictObject({
   schemaVersion: v.literal(1),
+  ...HEADER_ADDED,
   /** By the craft's id in the spacecraft record. */
   telescopes: v.record(
     v.string(),

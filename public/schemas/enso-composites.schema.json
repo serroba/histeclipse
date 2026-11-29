@@ -7,6 +7,35 @@
     "schemaVersion": {
       "const": 1
     },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "minLength": 1
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
     "raster": {
       "description": "How its images hold their numbers (#1319).",
       "type": "object",
@@ -280,11 +309,6 @@
       ],
       "additionalProperties": false
     },
-    "accessed": {
-      "description": "The day the source was fetched, as YYYY-MM-DD.",
-      "type": "string",
-      "minLength": 1
-    },
     "method": {
       "type": "string",
       "minLength": 1
@@ -444,8 +468,8 @@
   },
   "required": [
     "schemaVersion",
-    "raster",
     "accessed",
+    "raster",
     "method",
     "encoding",
     "variables",

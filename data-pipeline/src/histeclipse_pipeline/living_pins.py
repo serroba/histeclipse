@@ -36,6 +36,7 @@ from histeclipse_pipeline import (
     ozone,
     precipitation,
     sealevel_modern,
+    spacecraft,
     temperature_records,
 )
 
@@ -175,6 +176,10 @@ LIVING_PINS: tuple[LivingPin, ...] = (
         "enso-early",
         enso_early.HADISST_URL,
         enso_early.HADISST_SHA256,
+    ),
+    *(
+        LivingPin(f"GCAT {name}", "spacecraft", f"{spacecraft.GCAT}/{name}", sha256)
+        for name, sha256 in spacecraft.GCAT_FILES.items()
     ),
 )
 

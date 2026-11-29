@@ -131,6 +131,9 @@ import { LineagesSchema } from './data/lineages';
 import { ChartSchema } from './deepTime/chart';
 import { OrbitsSchema as MoonOrbitsSchema } from './astro/moonOrbits';
 import { DwarfPlanetsSchema } from './astro/dwarfPlanets';
+import { CometsSchema } from './astro/comets';
+import { HeliosphereSchema } from './astro/heliosphere';
+import { NearEarthSchema } from './astro/nearEarth';
 import { IceAgeSchema as IceAgeGenomesSchema } from './data/iceAgeGenomes';
 import { AdmixtureSchema } from './data/humanAdmixture';
 import { ClaimsSchema } from './data/humanClaims';
@@ -632,6 +635,30 @@ const CONTRACTS: readonly Contract[] = [
     files: ['dwarf-planets.json'],
   },
   {
+    id: 'comets',
+    title: 'Comets by apparition',
+    description:
+      'For each comet drawn, an orbit for each return: its osculating elements at perihelion (heliocentric, J2000 ecliptic), the years they are held for, the JPL Horizons solution they are from, and their worst error against it.',
+    schema: CometsSchema,
+    files: ['comets.json'],
+  },
+  {
+    id: 'heliosphere',
+    title: 'Where the Voyagers crossed the heliosphere’s edges',
+    description:
+      'The four crossings of the termination shock and the heliopause by Voyager 1 and Voyager 2: the day each was reported, where the craft was then from the Sun (JPL Horizons), and the paper that reported it; with the direction the interstellar wind comes from.',
+    schema: HeliosphereSchema,
+    files: ['heliosphere.json'],
+  },
+  {
+    id: 'near-earth',
+    title: 'Near-Earth asteroids, piece by piece',
+    description:
+      'For Apophis, Bennu and Ryugu, whose passes near Earth turn their orbits, a run of osculating orbits from JPL Horizons (heliocentric, J2000 ecliptic), each held for its piece of time from 1900 to 2100, with its worst error against Horizons.',
+    schema: NearEarthSchema,
+    files: ['near-earth.json'],
+  },
+  {
     id: 'dispersal',
     title: 'When people first settled each place, as one model has it',
     description:
@@ -1055,7 +1082,14 @@ const CONTRACTS: readonly Contract[] = [
     description:
       'For each living genus of a group, by its number in the group’s stories: the cells of a grid over the world (columns from 180° W, rows from the North Pole) with records enough in GBIF, written as runs of cells to pass over and cells to take.',
     schema: LifeLivingSchema,
-    files: ['life-stories/living-birds.json'],
+    files: [
+      'life-stories/living-birds.json',
+      'life-stories/living-mammals.json',
+      'life-stories/living-reptiles.json',
+      'life-stories/living-amphibians.json',
+      'life-stories/living-sharks.json',
+      'life-stories/living-fishes.json',
+    ],
   },
   {
     id: 'life-spread',

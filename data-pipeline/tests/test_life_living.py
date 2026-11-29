@@ -8,173 +8,144 @@ from histeclipse_pipeline.life_living import (
     BASIS,
     COLUMNS,
     ENOUGH,
-    EXTENT,
+    GROUPS,
     ROWS,
-    SQUARE,
-    Match,
-    cells,
-    key_of,
+    Snapshot,
+    accepted_name,
+    cells_of,
+    citation,
+    counts_by_genus,
+    genus_cells,
+    latest_snapshot,
+    listing_url,
     living_file,
-    match_url,
-    recorded,
+    living_genera,
+    query,
     runs,
-    squares,
-    tile_url,
+    snapshot_of,
+)
+
+SNAPSHOT: Snapshot = {
+    "key": "occurrence/2026-11-01",
+    "doi": "10.15468/dl.jeesns",
+    "records": 2_500_000_000,
+    "created": "2026-11-01",
+}
+CITATION = (
+    "GBIF.org (1 November 2026) GBIF Occurrence Download https://doi.org/10.15468/dl.jeesns\n"
 )
 
 
-def varint(value: int) -> bytes:
-    out = bytearray()
-    while True:
-        byte = value & 0x7F
-        value >>= 7
-        out.append(byte | (0x80 if value else 0))
-        if not value:
-            return bytes(out)
+def test_the_query_counts_a_groups_classes_by_genus_and_cell_without_fossils_or_captives() -> None:
+    sql = query("s3://bucket/occurrence/2026-11-01/occurrence.parquet/*", GROUPS["fishes"])
+    assert sql.startswith("SELECT class, genus, CAST(FLOOR((90 - decimallatitude) / 1.40625)")
+    assert "FROM read_parquet('s3://bucket/occurrence/2026-11-01/occurrence.parquet/*')" in sql
+    # Only the classes asked for: one group a pass.
+    assert "WHERE class IN ('Teleostei', 'Chondrostei', 'Holostei', 'Cladistii')" in sql
+    assert "'Aves'" not in sql
+    assert all(f"'{basis}'" in sql for basis in BASIS)
+    assert "FOSSIL_SPECIMEN" not in sql
+    assert "LIVING_SPECIMEN" not in sql
+    # Every licence counts: the files say they are for non-commercial use.
+    assert "license" not in sql
+    assert sql.endswith("GROUP BY ALL")
 
 
-def field(number: int, body: bytes | int) -> bytes:
-    """Write one field of a protocol-buffers message: a whole number, or bytes with their length."""
-    if isinstance(body, int):
-        return varint(number << 3) + varint(body)
-    return varint(number << 3 | 2) + varint(len(body)) + body
+def test_finds_the_newest_snapshot_in_the_buckets_listing() -> None:
+    listing = (
+        "<ListBucketResult><CommonPrefixes><Prefix>occurrence/2026-10-01/</Prefix>"
+        "</CommonPrefixes><CommonPrefixes><Prefix>occurrence/2026-11-01/</Prefix>"
+        "</CommonPrefixes><CommonPrefixes><Prefix>occurrence/2025-12-01/</Prefix>"
+        "</CommonPrefixes></ListBucketResult>"
+    )
+    assert latest_snapshot(listing) == "2026-11-01"
+    assert listing_url().endswith("?list-type=2&prefix=occurrence/&delimiter=/")
+    with pytest.raises(ValueError, match="the bucket lists no snapshot"):
+        _ = latest_snapshot("<ListBucketResult/>")
 
 
-def zigzag(value: int) -> int:
-    return (value << 1) ^ (value >> 63)
+def test_reads_the_snapshots_citation_for_its_doi_and_date() -> None:
+    assert snapshot_of(CITATION, "occurrence/2026-11-01", 2_500_000_000) == SNAPSHOT
+    with pytest.raises(ValueError, match="not a GBIF citation"):
+        _ = snapshot_of("Please cite us.", "occurrence/2026-11-01", 0)
 
 
-def square(x: int, y: int, tag: tuple[int, int] = (0, 0)) -> bytes:
-    """A feature as the maps service draws a cell: its tags, and a ring from its top left."""
-    geometry = [
-        9,
-        zigzag(x),
-        zigzag(y),
-        26,
-        zigzag(SQUARE),
-        0,
-        0,
-        zigzag(SQUARE),
-        zigzag(-SQUARE),
-        0,
-        15,
-    ]
-    return (
-        field(2, b"".join(varint(each) for each in tag))
-        + field(3, 3)
-        + field(4, b"".join(varint(each) for each in geometry))
+def test_a_snapshot_is_cited_as_gbif_asks() -> None:
+    assert citation(SNAPSHOT) == (
+        "GBIF.org (2026-11-01) GBIF Occurrence Download https://doi.org/10.15468/dl.jeesns"
     )
 
 
-def tile(*found: tuple[int, int, int]) -> bytes:
-    """A vector tile of one layer, `occurrence`: a square for each (x, y, count)."""
-    layer = field(1, b"occurrence") + field(3, b"total")
-    for at, (x, y, total) in enumerate(found):
-        layer += field(4, field(4, total)) + field(2, square(x, y, (0, at)))
-    return field(3, layer + field(5, EXTENT) + field(15, 2))
+def test_asks_gbif_the_name_it_accepts_for_an_older_one_of_the_class() -> None:
+    def fetch(url: str) -> bytes:
+        name = url.split("name=")[1].split("&", maxsplit=1)[0]
+        answers = {
+            "Bubulcus": {"matchType": "EXACT", "rank": "GENUS", "class": "Aves", "genus": "Ardea"},
+            "Ardea": {"matchType": "EXACT", "rank": "GENUS", "class": "Aves", "genus": "Ardea"},
+            "Gallus": {
+                "matchType": "EXACT",
+                "rank": "GENUS",
+                "class": "Malacostraca",
+                "genus": "X",
+            },
+            "Avis": {"matchType": "FUZZY", "rank": "GENUS", "class": "Aves", "genus": "Avus"},
+            "Familia": {"matchType": "EXACT", "rank": "FAMILY", "class": "Aves", "genus": "F"},
+        }
+        return json.dumps(answers.get(name, {"matchType": "NONE"})).encode()
+
+    assert accepted_name("Bubulcus", "Aves", fetch) == "Ardea"
+    # A name GBIF accepts as it is has no other name to ask by.
+    assert accepted_name("Ardea", "Aves", fetch) is None
+    assert accepted_name("Gallus", "Aves", fetch) is None
+    assert accepted_name("Avis", "Aves", fetch) is None
+    assert accepted_name("Familia", "Aves", fetch) is None
+    assert accepted_name("Nosuchbird", "Aves", fetch) is None
 
 
-def test_reads_a_tiles_squares_each_with_its_corner_and_its_count() -> None:
-    assert squares(tile((3008, 2624, 7), (0, 0, 1))) == [(3008, 2624, 7), (0, 0, 1)]
-    assert squares(b"") == []
-
-
-def test_reads_a_count_written_as_any_whole_number_and_passes_over_what_is_not_a_count() -> None:
-    # A count as an unsigned and as a signed whole number; a name; a value of no kind read.
-    named = field(1, b"occurrence") + field(3, b"total") + field(3, b"name")
-    named += field(4, field(5, 4)) + field(4, field(6, zigzag(9))) + field(4, field(1, b"Menura"))
-    named += field(4, field(7, 1) + b"") + field(4, b"")
-    # A value written as a decimal number is no count either.
-    named += field(4, varint(2 << 3 | 5) + b"\x00" * 4)
-    named += field(2, square(32, 64, (0, 0))) + field(2, square(64, 64, (0, 1)))
-    # A square whose only tag is a name, and one with no geometry, are not cells.
-    named += field(2, square(96, 64, (1, 2))) + field(2, field(2, varint(0) + varint(0)))
-    assert squares(field(3, named) + field(1, b"not a layer")) == [(32, 64, 4), (64, 64, 9)]
-
-
-def test_reads_fields_of_fixed_width_and_refuses_a_kind_it_does_not_know() -> None:
-    fixed = varint(9 << 3 | 5) + b"\x00" * 4 + varint(9 << 3 | 1) + b"\x00" * 8
-    assert squares(fixed + tile((32, 32, 5))) == [(32, 32, 5)]
-    with pytest.raises(ValueError, match="a field of wire type 3 is not read"):
-        _ = squares(varint(1 << 3 | 3))
-
-
-def test_the_worlds_two_tiles_make_one_grid_and_a_cell_needs_records_enough() -> None:
-    west = tile((0, 0, ENOUGH), (SQUARE, 0, ENOUGH - 1))
-    east = tile((0, SQUARE, 50), (EXTENT - SQUARE, EXTENT - SQUARE, 3))
-    # The east tile's cells follow the west's in each row; the last cell is the grid's last.
-    assert cells([west, east]) == [0, COLUMNS + COLUMNS // 2, ROWS * COLUMNS - 1]
+def test_gathers_the_counts_by_class_genus_and_cell_and_wraps_the_columns_round() -> None:
+    found = counts_by_genus(
+        [
+            ("Aves", "Corvus", 0, 0, 5),
+            ("Aves", "Corvus", 0, 1, 1),
+            # Longitude 180° exactly falls in column 256: the same cell as 180° W.
+            ("Aves", "Corvus", 0, 256, 4),
+            ("Aves", "Ardea", 127, 10, 8),
+            # Latitude -90° exactly falls in row 128, off the grid.
+            ("Aves", "Ardea", 128, 0, 50),
+            ("Holocephali", "Chimaera", 3, 3, 9),
+        ]
+    )
+    assert found == {
+        "Aves": {"Corvus": {0: 9, 1: 1}, "Ardea": {127 * COLUMNS + 10: 8}},
+        "Holocephali": {"Chimaera": {3 * COLUMNS + 3: 9}},
+    }
     assert (COLUMNS, ROWS) == (256, 128)
 
 
-def test_a_cells_records_in_two_squares_are_summed_and_one_off_the_grid_is_left_out() -> None:
-    assert cells([tile((0, 0, 1), (5, 5, 2))]) == [0]
-    assert cells([tile((0, EXTENT, 99))]) == []
+def test_a_genus_keeps_the_cells_with_records_enough() -> None:
+    assert cells_of({0: ENOUGH, 1: ENOUGH - 1, 7: 100}) == [0, 7]
+    assert cells_of({}) == []
 
 
-def test_only_a_name_gbif_holds_exactly_as_a_genus_is_asked_for() -> None:
-    assert (
-        key_of({"usageKey": 7, "rank": "GENUS", "matchType": "EXACT", "class_": "Aves"}, "Aves")
-        == 7
-    )
-    # A synonym is asked for by the name GBIF accepts.
-    synonym: Match = {
-        "usageKey": 7,
-        "acceptedUsageKey": 9,
-        "rank": "GENUS",
-        "matchType": "EXACT",
-        "class_": "Aves",
+def test_a_story_genus_is_found_by_its_name_in_its_classes_else_by_gbifs() -> None:
+    counted = {
+        "Elasmobranchii": {"Raja": {5: 3, 6: 1}},
+        "Holocephali": {"Raja": {6: 2}, "Chimaera": {9: 3}},
+        "Teleostei": {"Ardea": {1: 99}},
     }
-    assert key_of(synonym, "Aves") == 9
-    assert (
-        key_of({"usageKey": 7, "rank": "GENUS", "matchType": "FUZZY", "class_": "Aves"}, "Aves")
-        is None
-    )
-    assert (
-        key_of({"usageKey": 7, "rank": "FAMILY", "matchType": "EXACT", "class_": "Aves"}, "Aves")
-        is None
-    )
-    # A genus of the name in another class, a crab's Gallus, is not taken.
-    crab: Match = {"usageKey": 7, "rank": "GENUS", "matchType": "EXACT", "class_": "Malacostraca"}
-    assert key_of(crab, "Aves") is None
-    assert key_of({"matchType": "NONE"}, "Aves") is None
-
-
-def test_asks_by_name_in_its_class_and_for_each_tile_without_fossils_or_captives() -> None:
-    assert match_url("Menura", "Aves") == (
-        "https://api.gbif.org/v1/species/match?name=Menura&rank=GENUS&class=Aves"
-    )
-    url = tile_url(2488978, 1)
-    assert url.startswith(
-        "https://api.gbif.org/v2/map/occurrence/density/0/1/0.mvt?srs=EPSG%3A4326"
-    )
-    assert "taxonKey=2488978&bin=square&squareSize=32" in url
-    assert url.count("basisOfRecord=") == len(BASIS)
-    assert "FOSSIL_SPECIMEN" not in url
-    assert "LIVING_SPECIMEN" not in url
-
-
-def test_asks_where_a_genus_is_recorded_and_gives_none_for_a_name_gbif_lacks() -> None:
     asked: list[str] = []
 
-    def fetch(url: str) -> bytes:
-        asked.append(url)
-        if "species/match" in url:
-            known = "Menura" in url
-            return json.dumps(
-                {
-                    "usageKey": 5,
-                    "rank": "GENUS",
-                    "class": "Aves",
-                    "matchType": "EXACT" if known else "NONE",
-                }
-            ).encode()
-        return tile((SQUARE, 0, 4)) if "/0/1/0.mvt" in url else tile()
+    def accepted(name: str) -> str | None:
+        asked.append(name)
+        return {"Oldchimaera": "Chimaera"}.get(name)
 
-    assert recorded("Menura", "Aves", fetch) == [COLUMNS // 2 + 1]
-    assert len(asked) == 3
-    assert recorded("Nosuchbird", "Aves", fetch) is None
-    assert len(asked) == 4
+    cells = genus_cells(
+        ["Raja", "Oldchimaera", "Nowhere"], ("Elasmobranchii", "Holocephali"), counted, accepted
+    )
+    # Raja's records in both classes are summed; an old name is found by GBIF's; one GBIF does
+    # not count has none. A name of another class is not taken.
+    assert cells == {"Raja": [5, 6], "Oldchimaera": [9], "Nowhere": []}
+    assert asked == ["Oldchimaera", "Nowhere"]
 
 
 def test_rising_cells_are_written_as_runs_to_pass_over_and_to_take() -> None:
@@ -184,13 +155,26 @@ def test_rising_cells_are_written_as_runs_to_pass_over_and_to_take() -> None:
     assert runs([]) == []
 
 
-def test_a_groups_file_has_each_recorded_genus_its_cells_and_says_its_licences() -> None:
-    built = living_file("birds", {40: [5, 6, 9], 12: [1], 99: []}, "2026-11-29")
+def test_reads_a_story_files_living_genera_with_finds() -> None:
+    story: dict[str, list[object]] = {
+        "names": ["Aves", "Corvus", "Dodo", "Pica"],
+        "pbdb": [1, 2, 3, 4],
+        "living": [1, 1, 0, 1],
+        "sites": [[], [0, 1.0, 2.0, 3, 0, None], [0, 1.0, 2.0, 3, 0, None], []],
+    }
+    assert living_genera(story) == [("Corvus", 2)]
+
+
+def test_a_groups_file_has_its_genera_cells_the_snapshot_and_a_non_commercial_licence() -> None:
+    built = living_file("birds", {40: [5, 6, 9], 12: [1], 99: []}, SNAPSHOT, "2026-11-29")
+    assert built["schemaVersion"] == 1
     assert built["sources"] == ["gbif"]
-    assert built["accessed"] == "2026-11-29"
+    assert isinstance(built["credit"], str)
+    assert built["credit"].startswith(citation(SNAPSHOT))
     assert isinstance(built["licence"], str)
-    assert "CC BY-NC 4.0" in built["licence"]
+    assert built["licence"].startswith("CC BY-NC 4.0")
     assert "not for commercial use" in built["licence"]
+    assert built["download"] == dict(SNAPSHOT)
     # By number, rising; a genus with no cell is left out.
     assert built["pbdb"] == [12, 40]
     assert built["runs"] == [[1, 1], [5, 2, 2, 1]]

@@ -109,7 +109,14 @@ def index_file() -> dict[str, Json]:
     """Describe the images: whose, which scenarios, how to read them."""
     return {
         "schemaVersion": 1,
+        "sources": ["timmermann"],
         "credit": CREDIT,
+        "licence": "CC BY-NC 4.0",
+        "accessed": "2026-11-03",
+        "changes": (
+            "Arrival times rounded to whole thousands of years and packed into 8-bit images, north "
+            "up and from 179.5° W; the day given as accessed is the day this file was last written"
+        ),
         "source": SOURCE,
         "license": "CC BY-NC 4.0",
         "rows": ROWS,

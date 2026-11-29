@@ -2,6 +2,7 @@
 
 import argparse
 import sys
+import tempfile
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -15,6 +16,7 @@ from histeclipse_pipeline.carbon_budget import fetch_carbon_budget
 from histeclipse_pipeline.catalog import write_lunar_catalog, write_solar_catalog
 from histeclipse_pipeline.cenogrid import fetch_cenogrid
 from histeclipse_pipeline.cesm import fetch_cesm
+from histeclipse_pipeline.comets import fetch_comets
 from histeclipse_pipeline.cryosphere import (
     fetch_glaciers,
     fetch_imbie,
@@ -45,6 +47,7 @@ from histeclipse_pipeline.extremes import fetch_extremes
 from histeclipse_pipeline.fossils import fetch_fossils
 from histeclipse_pipeline.gw150914 import fetch_gw150914
 from histeclipse_pipeline.gw170817 import fetch_gw170817
+from histeclipse_pipeline.heliosphere import fetch_heliosphere
 from histeclipse_pipeline.holocene_stacks import fetch_holocene_stacks
 from histeclipse_pipeline.holocene_temperature import fetch_holocene_temperature
 from histeclipse_pipeline.iceoutlines import fetch_outlines
@@ -55,7 +58,7 @@ from histeclipse_pipeline.impacts import fetch_impacts
 from histeclipse_pipeline.julian_day import Calendar, CalendarDate, julian_day
 from histeclipse_pipeline.krapp import fetch_krapp
 from histeclipse_pipeline.life_doors import write_life_doors
-from histeclipse_pipeline.life_living import fetch_life_living
+from histeclipse_pipeline.life_living import aggregate, write_life_living
 from histeclipse_pipeline.life_pictures import fetch_life_pictures, write_life_pictures
 from histeclipse_pipeline.life_spread import write_life_spread
 from histeclipse_pipeline.life_stories import write_life_stories
@@ -67,6 +70,7 @@ from histeclipse_pipeline.marine_diversity import write_rates
 from histeclipse_pipeline.measured_warming import fetch_measured_warming
 from histeclipse_pipeline.moon_orbits import fetch_dwarf_planets, fetch_moon_orbits
 from histeclipse_pipeline.natural_forcing import fetch_natural_forcing
+from histeclipse_pipeline.near_earth import fetch_near_earth
 from histeclipse_pipeline.ocean_currents import fetch_ocean_currents
 from histeclipse_pipeline.ocean_deep import fetch_ocean_deep
 from histeclipse_pipeline.ocean_heat import fetch_ocean_heat
@@ -107,6 +111,8 @@ from histeclipse_pipeline.planets import (
 from histeclipse_pipeline.polarity import fetch_polarity
 from histeclipse_pipeline.precipitation import fetch_precipitation
 from histeclipse_pipeline.radiocarbon import fetch_radiocarbon
+from histeclipse_pipeline.rebuild_proof import PROVED, Outcome, outcome
+from histeclipse_pipeline.rebuild_proof import report as proof_report
 from histeclipse_pipeline.relief_tiles import fetch_relief_tiles
 from histeclipse_pipeline.saturn_rings import fetch_saturn_rings
 from histeclipse_pipeline.seaice import fetch_seaice
@@ -421,6 +427,26 @@ def moon_orbits(args: Arguments) -> int:  # pragma: no cover - needs network acc
     return _say("\n".join([*report, f"wrote {len(report)} orbits to {args.out}"]))
 
 
+def comets(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Take each comet's orbit at each return from JPL Horizons (public/data), and check it."""
+    report = fetch_comets(args.out, Path("../test-vectors/comets.json"), Path(".cache/comets"))
+    return _say("\n".join([*report, f"wrote {len(report)} comets to {args.out}"]))
+
+
+def heliosphere(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Take where the Voyagers crossed the heliosphere's edges from JPL Horizons (public/data)."""
+    report = fetch_heliosphere(args.out, Path(".cache/heliosphere"))
+    return _say("\n".join([*report, f"wrote {len(report)} crossings to {args.out}"]))
+
+
+def near_earth(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Fit Apophis, Bennu and Ryugu piece by piece to JPL Horizons (public/data), and check them."""
+    report = fetch_near_earth(
+        args.out, Path("../test-vectors/near-earth.json"), Path(".cache/near-earth")
+    )
+    return _say("\n".join([*report, f"wrote {len(report)} bodies to {args.out}"]))
+
+
 def asteroids(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Fit the large asteroids' orbits to JPL Horizons (public/data), with reference positions."""
     report = fetch_asteroids(
@@ -561,10 +587,29 @@ def life_pictures(args: Arguments) -> int:  # pragma: no cover - needs network a
     return _say(f"wrote {count} silhouettes to {args.out}")
 
 
+def gbif_aggregate(args: Arguments) -> int:  # pragma: no cover - reads GBIF's snapshot
+    """Count GBIF's snapshot by class, genus and cell (run on a runner near the data).
+
+    GBIF_SNAPSHOT names a month's folder (the newest if unset); GBIF_FILES narrows the files.
+    """
+    import os  # noqa: PLC0415
+
+    count = aggregate(
+        args.out, os.environ.get("GBIF_SNAPSHOT", ""), os.environ.get("GBIF_FILES", "*")
+    )
+    return _say(f"wrote {count} counts of GBIF's snapshot to {args.out}")
+
+
 def life_living(args: Arguments) -> int:  # pragma: no cover - needs network access
-    """Write where each group's living genera are recorded today (GBIF)."""
+    """Write where each group's living genera are recorded today, from GBIF's snapshot counts.
+
+    The counts are `gbif-aggregate`'s, downloaded into .cache/gbif-snapshot from the
+    gbif-aggregates workflow's run (`gh run download <run> -D .cache/gbif-snapshot`).
+    """
     stories = Path("../public/data/life-stories")
-    count = fetch_life_living(stories, Path(".cache/life-living"), args.out)
+    count = write_life_living(
+        Path(".cache/gbif-snapshot"), stories, Path(".cache/life-living"), args.out
+    )
     return _say(f"wrote where {count} living genera are recorded to {args.out}")
 
 
@@ -734,6 +779,24 @@ def check_pins(args: Arguments) -> int:  # pragma: no cover - needs network acce
     _ = args.out.write_text(text, encoding="utf-8")
     print(text)  # noqa: T201
     return 1 if drifted(checks) else 0
+
+
+def rebuild_proof(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Rebuild a few datasets from their public sources and compare them with the served (#1372)."""
+    outcomes: list[Outcome] = []
+    with tempfile.TemporaryDirectory() as folder:
+        for command, file in PROVED.items():
+            built = Path(folder) / file
+            try:
+                _ = main([command, "--out", str(built)])
+            except Exception as error:  # noqa: BLE001 - any failure is reported, and the rest still run
+                outcomes.append(Outcome(command, file, f"failed: {error!r}"))
+                continue
+            outcomes.append(outcome(command, file, built, Path("../public/data") / file))
+    text = proof_report(outcomes)
+    _ = args.out.write_text(text, encoding="utf-8")
+    print(text)  # noqa: T201
+    return 1 if any(each.problem is not None for each in outcomes) else 0
 
 
 def amoc(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1065,6 +1128,21 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         "fit the orbits of the moons of Mars, Jupiter and Saturn to JPL Horizons",
         "output JSON file (public/data/moon-orbits.json)",
     ),
+    "comets": (
+        comets,
+        "take each comet's orbit at each return (Halley's back to 240 BCE) from JPL Horizons",
+        "output JSON file (public/data/comets.json)",
+    ),
+    "heliosphere": (
+        heliosphere,
+        "take where the Voyagers crossed the termination shock and heliopause, from JPL Horizons",
+        "output JSON file (public/data/heliosphere.json)",
+    ),
+    "near-earth": (
+        near_earth,
+        "fit Apophis, Bennu and Ryugu piece by piece, as their close passes turn their orbits",
+        "output JSON file (public/data/near-earth.json)",
+    ),
     "asteroids": (
         asteroids,
         "fit the orbits of the main belt's asteroids 100 km across or more to JPL Horizons",
@@ -1165,9 +1243,14 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         "write the stories' silhouettes (PhyloPic) and Wikipedia pages and pictures",
         "output JSON file",
     ),
+    "gbif-aggregate": (
+        gbif_aggregate,
+        "count GBIF's occurrence snapshot by class, genus and cell (on a runner near the data)",
+        "output directory",
+    ),
     "life-living": (
         life_living,
-        "write where each group's living genera are recorded today (GBIF occurrences)",
+        "write where each group's living genera are recorded today, from GBIF's snapshot counts",
         "output directory",
     ),
     "life-spread": (
@@ -1303,6 +1386,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "check-pins": (
         check_pins,
         "report which living files (updated in place upstream) no longer match their pins",
+        "file to write the Markdown report to",
+    ),
+    "rebuild-proof": (
+        rebuild_proof,
+        "rebuild a few datasets from their public sources and compare them with the served",
         "file to write the Markdown report to",
     ),
     "amoc": (

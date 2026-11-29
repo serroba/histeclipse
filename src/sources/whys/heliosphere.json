@@ -1,0 +1,17 @@
+{
+  "title": "The heliosphere’s edges",
+  "what": "Where the Sun’s wind ends: the termination shock and the heliopause, where the two Voyagers crossed them.",
+  "sources": [
+    "stone2005",
+    "stone2008",
+    "stone2013",
+    "stone2019",
+    "mccomas2015",
+    "mccomas2013",
+    "opher2015",
+    "dialynas2017",
+    "opher2020",
+    "jplHorizonsCraft"
+  ],
+  "how": "The Sun blows a wind of charged particles out in all directions, at some 400 km/s. Far out, the gas between the stars slows it below the speed of sound: the termination shock. Beyond, in the heliosheath, the slowed wind still pushes outward, until it meets the interstellar gas at the heliopause, where the Sun’s wind ends. Both edges are measured at four points only, where the two Voyagers crossed them: Voyager 1 the shock on 16 December 2004 at 94.0 AU (Stone and others 2005) and the heliopause on 25 August 2012 at 121.6 AU (Stone and others 2013); Voyager 2 the shock on 30 August 2007 at 83.7 AU (Stone and others 2008) and the heliopause on 5 November 2018 at 119.0 AU (Stone and others 2019). The days are the papers’; where each craft was then is from JPL Horizons, whose distances agree with theirs. The site marks those four crossings, and draws each edge as a faint round shell about the Sun at the mean of the two distances it was met at (88.9 AU for the shock, 120.3 for the heliopause), on the side the interstellar wind comes from (ecliptic longitude 255.7°, latitude 5.1°, as IBEX measured it; McComas and others 2015), fading out past the Voyagers. They are not round: Voyager 2 met the shock 10 AU nearer the Sun than Voyager 1, which the interstellar magnetic field may explain, and both edges move in and out with the Sun’s eleven-year cycle. Downwind their shape is not settled, and studies disagree: a long tail, as IBEX’s maps suggest (McComas and others 2013); two lobes bent back like a croissant, as some simulations have it (Opher and others 2015); a near-round bubble, from what Cassini saw rising and falling with the Voyagers’ measurements (Dialynas and others 2017); or small and round, in later modelling (Opher and others 2020). The site draws none of these, only the side the Voyagers measured."
+}
