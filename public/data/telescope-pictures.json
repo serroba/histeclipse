@@ -1,5 +1,13 @@
 {
   "schemaVersion": 1,
+  "sources": [
+    "esaWebbPictures",
+    "esaHubblePictures"
+  ],
+  "credit": "ESA/Webb and ESA/Hubble: each picture with its own credit",
+  "licence": "CC BY 4.0",
+  "accessed": "2026-11-16",
+  "changes": "Each picture copied to the site in two sizes, a square for the card and a larger one; the day given as accessed is the day this file was last written",
   "telescopes": {
     "D01093": {
       "name": "James Webb Space Telescope",

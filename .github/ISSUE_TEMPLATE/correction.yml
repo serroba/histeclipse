@@ -1,0 +1,33 @@
+name: A date, place or claim is wrong
+description: Something the site shows does not match the evidence.
+title: 'Correction: '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Where sources disagree, the site shows each view side by side and attributes it, so a disagreement is worth reporting even when the site is not plainly wrong.
+  - type: textarea
+    id: shown
+    attributes:
+      label: What the site shows, and where
+      description: A link to the view helps; the address bar keeps what you see.
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: What you think is right
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: The evidence
+      description: The paper or record that says so, with its DOI or a link. Several are better than one.
+    validations:
+      required: true
+  - type: textarea
+    id: against
+    attributes:
+      label: Who disagrees, if anyone
+      description: Other studies or traditions that read it differently, so the site can show them too.

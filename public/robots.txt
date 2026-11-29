@@ -1,0 +1,4 @@
+# histeclipse: every dataset the site serves is listed for people at /data/ and for programs at
+# /data/catalog.json, each file with its contract under /schemas/.
+User-agent: *
+Allow: /

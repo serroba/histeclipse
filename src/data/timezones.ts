@@ -11,10 +11,12 @@ import * as v from 'valibot';
 import type { GeoPoint } from '../core/geo';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { column } from '../util/column';
+import { HEADER_ADDED } from './header';
 
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const TimeZonesSchema = v.strictObject({
   schemaVersion: v.literal(1),
+  ...HEADER_ADDED,
   credit: v.pipe(v.string(), v.minLength(1)),
   source: v.pipe(v.string(), v.url()),
   accessed: v.pipe(v.string(), v.isoDate()),

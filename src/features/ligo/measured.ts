@@ -10,6 +10,7 @@
 import * as v from 'valibot';
 
 import { turnBetween, type Polarisations, type Waveform } from './strain';
+import { HEADER_ADDED } from '../../data/header';
 
 export const DETECTORS = ['H1', 'L1'] as const;
 
@@ -26,6 +27,7 @@ const SERIES = v.strictObject({
 export const GW150914_SCHEMA = v.pipe(
   v.strictObject({
     schemaVersion: v.literal(1),
+    ...HEADER_ADDED,
     event: v.literal('GW150914'),
     /** The moment its times are counted from. */
     utc: v.string(),

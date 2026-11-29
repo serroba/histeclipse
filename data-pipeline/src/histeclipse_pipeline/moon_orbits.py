@@ -622,6 +622,15 @@ def fetch_moon_orbits(  # pragma: no cover - needs network access
         report.append(f"{name}: at most {worst:.2f} degrees off Horizons")
     data = {
         "schemaVersion": 2,
+        "sources": ["jplSatellites"],
+        "credit": "JPL Horizons and JPL's ephemerides of the planets' moons, NASA/JPL",
+        "licence": "NASA/JPL, public domain",
+        "accessed": "2026-11-29",
+        "changes": (
+            "Each moon's orbit fitted for this site to its positions from Horizons: a mean orbit "
+            "whose angles turn steadily, with its swings; the day given as accessed is the day "
+            "this file was last written"
+        ),
         "source": "https://ssd.jpl.nasa.gov/horizons/",
         "epochJdTT": J2000,
         "moons": orbits,
@@ -666,6 +675,15 @@ def fetch_dwarf_planets(  # pragma: no cover - needs network access
         report.append(f"{name}: at most {worst:.2f} degrees off Horizons")
     data = {
         "schemaVersion": 1,
+        "sources": ["jplHorizonsAsteroids"],
+        "credit": "JPL Horizons, NASA/JPL",
+        "licence": "NASA/JPL, public domain",
+        "accessed": "2026-11-29",
+        "changes": (
+            "Each dwarf planet's mean orbit, fitted for this site to its positions from Horizons "
+            "as in the asteroids' file; the day given as accessed is the day this file was last "
+            "written"
+        ),
         "source": "https://ssd.jpl.nasa.gov/horizons/",
         "epochJdTT": J2000,
         "dwarfPlanets": orbits,

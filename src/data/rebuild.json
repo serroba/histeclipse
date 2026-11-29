@@ -1,0 +1,693 @@
+{
+  "about": "How each file under public/data is made: the command that writes it, what it fetches and whether that needs an account, or that it is kept by hand. The download sizes are not measured yet. data-pipeline/tests/test_rebuild.py holds this to the code (#1372).",
+  "commands": {
+    "histeclipse-pipeline fetch-ephemeris": {
+      "what": "download DE441 excerpts from JPL",
+      "writes": ["data-pipeline/.cache/de441"],
+      "fetches": ["ssd.jpl.nasa.gov"]
+    },
+    "histeclipse-pipeline lunar-catalog": {
+      "what": "compute lunar eclipses and write JSON",
+      "writes": ["public/data/lunar"],
+      "fetches": ["ssd.jpl.nasa.gov"]
+    },
+    "histeclipse-pipeline solar-catalog": {
+      "what": "compute solar eclipses with Besselian elements and write JSON",
+      "writes": ["public/data/solar"],
+      "fetches": ["eclipse.gsfc.nasa.gov", "ssd.jpl.nasa.gov"]
+    },
+    "histeclipse-pipeline delta-t": {
+      "what": "write the ΔT table the web app uses",
+      "writes": ["public/data/delta-t.json"],
+      "fetches": []
+    },
+    "histeclipse-pipeline sun-vectors": {
+      "what": "write Sun reference values for web tests",
+      "writes": ["test-vectors/sun.json"],
+      "fetches": []
+    },
+    "histeclipse-pipeline moon-vectors": {
+      "what": "write Moon reference values for web tests",
+      "writes": ["test-vectors/moon.json"],
+      "fetches": ["ssd.jpl.nasa.gov"]
+    },
+    "histeclipse-pipeline sky": {
+      "what": "write stars and constellation figures for the sky view",
+      "writes": ["public/data/sky.json"],
+      "fetches": ["raw.githubusercontent.com", "tdc-www.harvard.edu"]
+    },
+    "histeclipse-pipeline empires": {
+      "what": "write simplified borders of past states, one file per century",
+      "writes": ["public/data/empires"],
+      "fetches": ["github.com"]
+    },
+    "histeclipse-pipeline planet-vectors": {
+      "what": "write DE441 planet positions from JPL Horizons for web tests",
+      "writes": ["test-vectors/planets.json"],
+      "fetches": ["ssd.jpl.nasa.gov"]
+    },
+    "histeclipse-pipeline far-planet-vectors": {
+      "what": "write DE441 positions of Uranus and Neptune from JPL Horizons for web tests",
+      "writes": ["test-vectors/far-planets.json"],
+      "fetches": ["ssd.jpl.nasa.gov"]
+    },
+    "histeclipse-pipeline planet-apparent-vectors": {
+      "what": "write DE441 planet directions with light time and aberration for web tests",
+      "writes": ["test-vectors/planets-apparent.json"],
+      "fetches": ["ssd.jpl.nasa.gov"]
+    },
+    "histeclipse-pipeline skycultures": {
+      "what": "copy other cultures' constellations and the stars they use",
+      "writes": ["public/skycultures", "public/data/hip-stars.json"],
+      "fetches": ["heasarc.gsfc.nasa.gov", "raw.githubusercontent.com"]
+    },
+    "histeclipse-pipeline ohm-borders": {
+      "what": "write OpenHistoricalMap's country borders, one file per century",
+      "writes": ["public/data/ohm"],
+      "fetches": ["vtiles.openhistoricalmap.org", "www.openhistoricalmap.org"]
+    },
+    "histeclipse-pipeline paleodem": {
+      "what": "write Earth's elevation for each 5 Myr step since 540 Ma (PALEOMAP PaleoDEMs)",
+      "writes": ["public/data/paleodem"],
+      "fetches": ["zenodo.org"]
+    },
+    "histeclipse-pipeline cesm": {
+      "what": "write a second model's surface temperature every 10 Myr since 250 Ma (CESM)",
+      "writes": ["public/data/cesm"],
+      "fetches": ["doi.org", "zenodo.org"]
+    },
+    "histeclipse-pipeline ics": {
+      "what": "write the International Chronostratigraphic Chart's units (ICS, CC BY 4.0)",
+      "writes": ["public/data/ics-chart.json"],
+      "fetches": [
+        "data.stratigraphy.org",
+        "github.com",
+        "raw.githubusercontent.com",
+        "stratigraphy.org"
+      ]
+    },
+    "histeclipse-pipeline periods": {
+      "what": "write named periods by country (PeriodO, CC0; Natural Earth)",
+      "writes": ["public/data/periods.json"],
+      "fetches": ["data.perio.do", "naciscdn.org", "perio.do", "www.wikidata.org"]
+    },
+    "histeclipse-pipeline rocks": {
+      "what": "write the rocks at the surface and their ages (Macrostrat, CC BY 4.0)",
+      "writes": ["public/data/rocks.json"],
+      "fetches": ["macrostrat.org", "tiles.macrostrat.org"]
+    },
+    "histeclipse-pipeline fossils": {
+      "what": "write fossil occurrences of four groups at their age's places (PBDB, CC BY 4.0)",
+      "writes": ["public/data/fossils.json"],
+      "fetches": ["paleobiodb.org"]
+    },
+    "histeclipse-pipeline marine-extinctions": {
+      "what": "write each stage's share of marine genera lost (PBDB; Alroy's three-timer, gap-filler)",
+      "writes": ["src/features/extinctions/marineExtinctionRates.json"],
+      "fetches": ["paleobiodb.org"]
+    },
+    "histeclipse-pipeline impacts": {
+      "what": "write impact craters and deposits, and their places when they struck (Impact Earth)",
+      "writes": ["public/data/impacts.json"],
+      "fetches": ["gws.gplates.org", "impact.uwo.ca"]
+    },
+    "histeclipse-pipeline extinctions": {
+      "what": "write the great extinctions' places, and where each lay at its time (PALEOMAP)",
+      "writes": ["public/data/extinctions.json"],
+      "fetches": ["gws.gplates.org"]
+    },
+    "histeclipse-pipeline timezones": {
+      "what": "write each time zone's place, to open the globe over the reader's region",
+      "writes": ["public/data/timezones.json"],
+      "fetches": ["data.iana.org"]
+    },
+    "histeclipse-pipeline volcanoes": {
+      "what": "write Holocene volcanoes and their eruptions (Smithsonian GVP), and their summaries",
+      "writes": ["public/data/volcanoes.json", "public/data/volcano-details.json"],
+      "fetches": ["volcano.si.edu", "webservices.volcano.si.edu"]
+    },
+    "histeclipse-pipeline planet-maps": {
+      "what": "write the bodies' maps from their missions (MESSENGER, Viking, Cassini, BMNG, LRO)",
+      "writes": ["public/textures"],
+      "fetches": [
+        "archive.stsci.edu",
+        "assets.science.nasa.gov",
+        "atmos.nmsu.edu",
+        "github.com",
+        "planetarymaps.usgs.gov",
+        "space.jpl.nasa.gov",
+        "svs.gsfc.nasa.gov"
+      ]
+    },
+    "histeclipse-pipeline earth-tiles": {
+      "what": "cut Earth's Blue Marble (full size and 500 m) into tiles fetched only for the view",
+      "writes": ["public/textures/earth-tiles"],
+      "fetches": []
+    },
+    "histeclipse-pipeline relief-tiles": {
+      "what": "cut today's heights (ETOPO 2022, 2' and 4') into tiles for the ice-age globe close up",
+      "writes": ["public/textures/relief-tiles"],
+      "fetches": ["doi.org", "naciscdn.org", "www.ngdc.noaa.gov"]
+    },
+    "histeclipse-pipeline moon-orbits": {
+      "what": "fit the orbits of the moons of Mars, Jupiter and Saturn to JPL Horizons",
+      "writes": [
+        "public/data/moon-orbits.json",
+        "public/data/dwarf-planets.json",
+        "test-vectors/moons.json",
+        "test-vectors/dwarf-planets.json"
+      ],
+      "fetches": ["ssd.jpl.nasa.gov"]
+    },
+    "histeclipse-pipeline heliosphere": {
+      "what": "take where the Voyagers crossed the termination shock and heliopause, from JPL Horizons",
+      "writes": ["public/data/heliosphere.json"],
+      "fetches": ["ssd.jpl.nasa.gov"]
+    },
+    "histeclipse-pipeline comets": {
+      "what": "take each comet's orbit at each return (Halley's back to 240 BCE) from JPL Horizons",
+      "writes": ["public/data/comets.json", "test-vectors/comets.json"],
+      "fetches": ["ssd.jpl.nasa.gov"]
+    },
+    "histeclipse-pipeline near-earth": {
+      "what": "fit Apophis, Bennu and Ryugu piece by piece, as their close passes turn their orbits",
+      "writes": ["public/data/near-earth.json", "test-vectors/near-earth.json"],
+      "fetches": ["ssd.jpl.nasa.gov"]
+    },
+    "histeclipse-pipeline asteroids": {
+      "what": "fit the orbits of the main belt's asteroids 100 km across or more to JPL Horizons",
+      "writes": ["public/data/asteroids.json", "test-vectors/asteroids.json"],
+      "fetches": ["ssd-api.jpl.nasa.gov", "ssd.jpl.nasa.gov"]
+    },
+    "histeclipse-pipeline passage-vectors": {
+      "what": "embed the site's passages for search by meaning (bge-small-en-v1.5)",
+      "writes": [
+        "public/data/passage-vectors.bin",
+        "public/data/passage-vectors.json",
+        "test-vectors/embedding.json"
+      ],
+      "fetches": ["huggingface.co"]
+    },
+    "histeclipse-pipeline spacecraft": {
+      "what": "write every craft sent beyond Earth orbit (GCAT, NSSDCA's chronology)",
+      "writes": ["public/data/spacecraft.json"],
+      "fetches": ["nssdc.gsfc.nasa.gov", "planet4589.org", "web.archive.org"]
+    },
+    "histeclipse-pipeline spacecraft-paths": {
+      "what": "write the paths JPL Horizons has for the craft beyond Earth orbit",
+      "writes": ["public/data/spacecraft-paths.json"],
+      "fetches": ["ssd.jpl.nasa.gov"]
+    },
+    "histeclipse-pipeline gw150914": {
+      "what": "write GW150914 as LIGO measured it, and its best-fit waveform (GWOSC, Figure 1)",
+      "writes": ["public/data/gw150914.json"],
+      "fetches": ["gwosc.org"]
+    },
+    "histeclipse-pipeline gw170817": {
+      "what": "write GW170817 as LIGO and Virgo recorded it: each detector's time-frequency map",
+      "writes": ["public/data/gw170817.json"],
+      "fetches": ["gwosc.org"]
+    },
+    "histeclipse-pipeline saturn-rings": {
+      "what": "write Saturn's rings' texture: Voyager's optical depth, Cassini's colour",
+      "writes": ["public/textures/planets/saturn-rings.png"],
+      "fetches": ["assets.science.nasa.gov", "pds-rings.seti.org"]
+    },
+    "histeclipse-pipeline planet-keys": {
+      "what": "write the height views' colour keys, measured against MOLA and LOLA heights",
+      "writes": ["public/data/planet-keys.json"],
+      "fetches": [
+        "astrogeology.usgs.gov",
+        "doi.org",
+        "pds-geosciences.wustl.edu",
+        "science.nasa.gov"
+      ]
+    },
+    "histeclipse-pipeline planet-names": {
+      "what": "write the IAU's names for the largest features of Mercury, Venus, the Moon and Mars",
+      "writes": ["public/data/planet-names.json"],
+      "fetches": [
+        "asc-planetarynames-data.s3.us-west-2.amazonaws.com",
+        "planetarynames.wr.usgs.gov"
+      ]
+    },
+    "histeclipse-pipeline polarity": {
+      "what": "write the geomagnetic polarity time scale (GTS 2020, via PmagPy)",
+      "writes": ["public/data/polarity.json"],
+      "fetches": ["github.com", "raw.githubusercontent.com"]
+    },
+    "histeclipse-pipeline radiocarbon": {
+      "what": "write the radiocarbon calibration curves (IntCal20, SHCal20)",
+      "writes": ["public/data/radiocarbon.json"],
+      "fetches": ["intcal.org"]
+    },
+    "histeclipse-pipeline p3k14c": {
+      "what": "write archaeological radiocarbon dates, calibrated and counted by cell (p3k14c)",
+      "writes": ["public/data/radiocarbon-dates"],
+      "fetches": ["doi.org", "raw.githubusercontent.com"]
+    },
+    "histeclipse-pipeline natural-forcing": {
+      "what": "write solar irradiance (CMIP6, Steinhilber 2012) and volcanic sulfur (eVolv2k v4)",
+      "writes": ["public/data/natural-forcing"],
+      "fetches": [
+        "cloud.iaa.es",
+        "doi.org",
+        "doi.pangaea.de",
+        "github.com",
+        "www.ncei.noaa.gov",
+        "www.solarisheppa.kit.edu"
+      ]
+    },
+    "histeclipse-pipeline volcanic-aod": {
+      "what": "write volcanic stratospheric aerosol optical depth at 550 nm, annual (HolVol)",
+      "writes": ["public/data/natural-forcing"],
+      "fetches": ["doi.org", "download.pangaea.de", "github.com"]
+    },
+    "histeclipse-pipeline eruptions": {
+      "what": "write the Holocene's eruptions as the ice cores record them (HolVol)",
+      "writes": ["public/data/eruptions.json"],
+      "fetches": ["doi.org", "download.pangaea.de", "github.com"]
+    },
+    "histeclipse-pipeline dipole": {
+      "what": "write the dipole moment of the last 55,000 years (GGF100k)",
+      "writes": ["public/data/dipole.json"],
+      "fetches": ["doi.org", "earthref.org", "github.com"]
+    },
+    "histeclipse-pipeline tree-of-life": {
+      "what": "write the tree of life trimmed to what the site shows (Open Tree of Life)",
+      "writes": ["public/data/tree-of-life.json"],
+      "fetches": ["files.opentreeoflife.org", "github.com", "tree.opentreeoflife.org"]
+    },
+    "histeclipse-pipeline time-tree": {
+      "what": "write each fossil group's genera through time and place (PBDB, CC BY 4.0)",
+      "writes": ["public/data/time-tree"],
+      "fetches": ["paleobiodb.org"]
+    },
+    "histeclipse-pipeline life-stories": {
+      "what": "write each fossil group's story: its genera's sites with region and temperature (PBDB)",
+      "writes": ["public/data/life-stories"],
+      "fetches": []
+    },
+    "histeclipse-pipeline life-pictures": {
+      "what": "write the stories' silhouettes (PhyloPic) and Wikipedia pages and pictures",
+      "writes": ["public/data/life-stories"],
+      "fetches": ["api.phylopic.org", "www.phylopic.org"]
+    },
+    "histeclipse-pipeline gbif-aggregate": {
+      "what": "count GBIF's occurrence snapshot by class, genus and cell (on a runner near the data)",
+      "writes": ["an artifact of the GBIF snapshot aggregates workflow, read by life-living"],
+      "fetches": [
+        "api.gbif.org",
+        "doi.org",
+        "gbif-open-data-us-east-1.s3.us-east-1.amazonaws.com",
+        "www.gbif.org"
+      ]
+    },
+    "histeclipse-pipeline life-living": {
+      "what": "write where each group's living genera are recorded today, from GBIF's snapshot counts",
+      "writes": ["public/data/life-stories"],
+      "fetches": [
+        "api.gbif.org",
+        "doi.org",
+        "gbif-open-data-us-east-1.s3.us-east-1.amazonaws.com",
+        "www.gbif.org"
+      ]
+    },
+    "histeclipse-pipeline life-spread": {
+      "what": "write what DNA says of where lineages arose and when they reached other lands",
+      "writes": ["public/data/life-stories"],
+      "fetches": []
+    },
+    "histeclipse-pipeline life-doors": {
+      "what": "write when land joined each pair of continents, read from the PaleoDEM maps",
+      "writes": ["public/data/life-stories"],
+      "fetches": ["zenodo.org"]
+    },
+    "histeclipse-pipeline pictures": {
+      "what": "write the lead picture, author and licence of each Wikipedia page a data file names",
+      "writes": ["public/data/fossil-pictures.json", "public/data/humans"],
+      "fetches": [
+        "commons.wikimedia.org",
+        "en.wikipedia.org",
+        "github.com",
+        "thumb.wikimedia.org",
+        "upload.wikimedia.org"
+      ]
+    },
+    "histeclipse-pipeline impact-pictures": {
+      "what": "write each impact crater's Wikipedia page and photo, where Commons has a free one",
+      "writes": ["public/data/impact-pictures.json"],
+      "fetches": [
+        "commons.wikimedia.org",
+        "en.wikipedia.org",
+        "github.com",
+        "query.wikidata.org",
+        "thumb.wikimedia.org",
+        "upload.wikimedia.org"
+      ]
+    },
+    "histeclipse-pipeline deep-air": {
+      "what": "write CO2 and O2 over the last 540 million years (Foster 2017; Mills 2023)",
+      "writes": ["public/data/air-deep.json"],
+      "fetches": ["raw.githubusercontent.com", "static-content.springer.com"]
+    },
+    "histeclipse-pipeline carbon-budget": {
+      "what": "write the Global Carbon Budget and each country's emissions and warming (CC BY 4.0)",
+      "writes": ["public/data/carbon-budget"],
+      "fetches": ["data.icos-cp.eu", "doi.org", "zenodo.org"]
+    },
+    "histeclipse-pipeline co2-archive": {
+      "what": "write CO2 estimates by method from the Paleo-CO2 Data Archive (CC BY 4.0)",
+      "writes": ["public/data/air-co2-archive.json"],
+      "fetches": ["doi.org", "zenodo.org"]
+    },
+    "histeclipse-pipeline cenogrid": {
+      "what": "write the Cenozoic benthic isotope record, thinned (CENOGRID, CC BY 4.0)",
+      "writes": ["public/data/cenogrid"],
+      "fetches": ["doi.org", "doi.pangaea.de"]
+    },
+    "histeclipse-pipeline phanda": {
+      "what": "write Phanerozoic GMST by stage with its percentiles (PhanDA, Judd et al. 2024)",
+      "writes": ["public/data/phanda"],
+      "fetches": ["doi.org", "github.com", "raw.githubusercontent.com"]
+    },
+    "histeclipse-pipeline icesheets": {
+      "what": "write ice-sheet thickness every 2,500 years since 80 ka (PaleoMIST 1.0)",
+      "writes": ["public/data/icesheets"],
+      "fetches": ["doi.org", "hs.pangaea.de"]
+    },
+    "histeclipse-pipeline atmosphere": {
+      "what": "write CO2 and methane over 800,000 years from Antarctic ice cores (NOAA)",
+      "writes": ["public/data/atmosphere.json"],
+      "fetches": ["www.ncei.noaa.gov"]
+    },
+    "histeclipse-pipeline ways": {
+      "what": "write how people lived by region over 10,000 years (ArchaeoGLOBE, CC0)",
+      "writes": ["public/data/ways-of-life.json"],
+      "fetches": ["dataverse.harvard.edu", "doi.org"]
+    },
+    "histeclipse-pipeline genomes": {
+      "what": "write dated ancient genomes by 2° cell (Allen Ancient DNA Resource)",
+      "writes": ["public/data/genomes", "public/data/humans"],
+      "fetches": ["dataverse.harvard.edu", "doi.org"]
+    },
+    "histeclipse-pipeline dispersal": {
+      "what": "write a dispersal model's arrival times (Timmermann & Friedrich 2016, CC BY-NC)",
+      "writes": ["public/data/dispersal"],
+      "fetches": ["climatedata.ibs.re.kr"]
+    },
+    "histeclipse-pipeline iceoutlines": {
+      "what": "write ice-sheet outlines for 18 Quaternary time slices (Batchelor et al. 2019)",
+      "writes": ["public/data/icesheets"],
+      "fetches": ["osf.io"]
+    },
+    "histeclipse-pipeline shelf": {
+      "what": "write today's coasts and shelves (ETOPO1) for coastlines at past sea levels",
+      "writes": ["public/data/shelf"],
+      "fetches": ["coastwatch.pfeg.noaa.gov", "www.ncei.noaa.gov"]
+    },
+    "histeclipse-pipeline seaice": {
+      "what": "write sea ice today (NSIDC) and at the Last Glacial Maximum (PMIP4 models)",
+      "writes": ["public/data/seaice"],
+      "fetches": ["esgf.ceda.ac.uk", "noaadata.apps.nsidc.org"]
+    },
+    "histeclipse-pipeline sealevel": {
+      "what": "write global sea level through time from four reconstructions",
+      "writes": ["public/data/sealevel"],
+      "fetches": ["ars.els-cdn.com", "doi.org", "doi.pangaea.de", "www.ncei.noaa.gov"]
+    },
+    "histeclipse-pipeline sealevel-modern": {
+      "what": "write measured sea level since 1900 and its trend map (IPCC AR6, NOAA LSA)",
+      "writes": ["public/data/sealevel-modern"],
+      "fetches": ["dap.ceda.ac.uk", "doi.org", "www.star.nesdis.noaa.gov", "zenodo.org"]
+    },
+    "histeclipse-pipeline sealevel-2000y": {
+      "what": "write global sea level over the last 3,000 years (Kopp et al. 2016)",
+      "writes": ["public/data/sealevel-2000y"],
+      "fetches": ["doi.org", "github.com", "raw.githubusercontent.com"]
+    },
+    "histeclipse-pipeline sealevel-budget": {
+      "what": "write Frederikse et al. 2020's budget (all rights reserved: keep it out of public/)",
+      "writes": ["data-pipeline/.cache (all rights reserved: for checking, never served)"],
+      "fetches": ["dap.ceda.ac.uk", "doi.org", "www.star.nesdis.noaa.gov", "zenodo.org"]
+    },
+    "histeclipse-pipeline holocene-temperature": {
+      "what": "write temperature from 800 ka to today (EPICA, LGMR, PAGES 2k, HadCRUT5)",
+      "writes": ["public/data/holocene-temperature.json"],
+      "fetches": ["doi.pangaea.de", "www.metoffice.gov.uk", "www.ncei.noaa.gov"]
+    },
+    "histeclipse-pipeline holocene-stacks": {
+      "what": "write the Holocene temperature conundrum (Temp12k, LGMR, Bova et al. 2021)",
+      "writes": ["public/data/holocene-stacks"],
+      "fetches": ["doi.org", "static-content.springer.com", "www.ncei.noaa.gov"]
+    },
+    "histeclipse-pipeline paleotemp": {
+      "what": "write surface temperature maps for 100 steps since 540 Ma (Scotese 2022)",
+      "writes": ["public/data/paleotemp"],
+      "fetches": ["zenodo.org"]
+    },
+    "histeclipse-pipeline krapp": {
+      "what": "write land temperature maps for the last 800,000 years (Krapp et al. 2021)",
+      "writes": ["public/data/krapp"],
+      "fetches": ["zenodo.org"]
+    },
+    "histeclipse-pipeline temperature-records": {
+      "what": "write global temperature since 1850 (GISTEMP, NOAA, ERA5, JRA-3Q, HadCRUT5, Berkeley)",
+      "writes": ["public/data/temperature-records"],
+      "fetches": [
+        "berkeley-earth-temperature.s3.us-west-1.amazonaws.com",
+        "climate.copernicus.eu",
+        "data.giss.nasa.gov",
+        "sites.ecmwf.int",
+        "www.ncei.noaa.gov"
+      ]
+    },
+    "histeclipse-pipeline check-pins": {
+      "what": "report which living files (updated in place upstream) no longer match their pins",
+      "writes": ["a report, for the weekly check-pins issue"],
+      "fetches": []
+    },
+    "histeclipse-pipeline rebuild-proof": {
+      "what": "rebuild a few datasets from their public sources and compare them with the served",
+      "writes": ["a report, for the weekly rebuild-proof issue"],
+      "fetches": []
+    },
+    "histeclipse-pipeline amoc": {
+      "what": "write the AMOC measured at 26.5°N (RAPID) beside reconstructions that disagree",
+      "writes": ["public/data/amoc"],
+      "fetches": [
+        "doi.org",
+        "rapid.ac.uk",
+        "raw.githubusercontent.com",
+        "static-content.springer.com"
+      ]
+    },
+    "histeclipse-pipeline enso": {
+      "what": "write NOAA's El Niño indices (RONI and ONI) side by side, with each one's episodes",
+      "writes": ["public/data/enso"],
+      "fetches": ["www.cpc.ncep.noaa.gov"]
+    },
+    "histeclipse-pipeline enso-composites": {
+      "what": "write what El Niño and La Niña usually do to rain (GPCP) and temperature (Berkeley Earth)",
+      "writes": ["public/data/enso-composites"],
+      "fetches": ["berkeleyearth.org", "psl.noaa.gov"]
+    },
+    "histeclipse-pipeline enso-early": {
+      "what": "write El Niño and La Niña before 1950 (ours, from ERSST and HadISST), sea maps from 1854",
+      "writes": ["public/data/enso", "public/data/enso-ersst"],
+      "fetches": [
+        "doi.org",
+        "downloads.psl.noaa.gov",
+        "psl.noaa.gov",
+        "www.cpc.ncep.noaa.gov",
+        "www.metoffice.gov.uk"
+      ]
+    },
+    "histeclipse-pipeline enso-sst": {
+      "what": "write each month's sea surface temperature anomaly since 1981 (NOAA OISST v2.1)",
+      "writes": ["public/data/enso-sst"],
+      "fetches": ["doi.org", "downloads.psl.noaa.gov", "psl.noaa.gov"]
+    },
+    "histeclipse-pipeline measured-warming": {
+      "what": "write measured warming on land and sea since 1850 against 1850-1900 (Berkeley Earth)",
+      "writes": ["public/data/warming"],
+      "fetches": ["berkeley-earth-temperature.s3.us-west-1.amazonaws.com", "berkeleyearth.org"]
+    },
+    "histeclipse-pipeline ssp-pathways": {
+      "what": "write the SSP pathways to 2100: CO2 emissions, CO2 and forcing (RCMIP; IPCC AR6)",
+      "writes": ["public/data/ssp-pathways"],
+      "fetches": ["doi.org", "zenodo.org"]
+    },
+    "histeclipse-pipeline precipitation": {
+      "what": "write precipitation trends since 1951 and 1980 and land means (GPCC, GPCP)",
+      "writes": ["public/data/precipitation"],
+      "fetches": ["doi.org", "downloads.psl.noaa.gov", "opendata.dwd.de", "www.dwd.de"]
+    },
+    "histeclipse-pipeline extremes": {
+      "what": "write trends in the hottest and wettest day of the year since 1951 (HadEX3)",
+      "writes": ["public/data/extremes"],
+      "fetches": ["www.metoffice.gov.uk"]
+    },
+    "histeclipse-pipeline drought": {
+      "what": "write the 12-month drought index's trend since 1951 and land means (SPEIbase)",
+      "writes": ["public/data/drought"],
+      "fetches": ["digital.csic.es", "doi.org"]
+    },
+    "histeclipse-pipeline ar6-sealevel": {
+      "what": "write sea level projected to 2150 by SSP (IPCC AR6, Garner et al. 2021)",
+      "writes": ["public/data/sealevel-projections"],
+      "fetches": ["doi.org", "zenodo.org"]
+    },
+    "histeclipse-pipeline warm-past": {
+      "what": "write temperature change at the Last Interglacial and mid-Pliocene (PMIP4, PlioMIP2)",
+      "writes": ["public/data/warmpast"],
+      "fetches": ["data.ceda.ac.uk", "doi.org", "raw.githubusercontent.com"]
+    },
+    "histeclipse-pipeline warming-levels": {
+      "what": "write projected temperature and rain change at 1.5-4 °C of warming (IPCC AR6)",
+      "writes": ["public/data/warming-levels"],
+      "fetches": ["dap.ceda.ac.uk", "doi.org"]
+    },
+    "histeclipse-pipeline ocean-heat": {
+      "what": "write ocean heat content since 1955 (IAP, NCEI) and the heat inventory (IGCC 2025)",
+      "writes": ["public/data/ocean-heat"],
+      "fetches": ["doi.org", "www.ncei.noaa.gov", "www.ocean.iap.ac.cn", "zenodo.org"]
+    },
+    "histeclipse-pipeline imbie": {
+      "what": "write Greenland's and Antarctica's mass balance since the 1970s (IMBIE)",
+      "writes": ["public/data/imbie"],
+      "fetches": [
+        "climate.rutgers.edu",
+        "doi.org",
+        "noaadata.apps.nsidc.org",
+        "ramadda.data.bas.ac.uk",
+        "wgms.ch"
+      ]
+    },
+    "histeclipse-pipeline glaciers": {
+      "what": "write glacier mass change by region 2000-2023 (GlaMBIE, Hugonnet et al. 2021)",
+      "writes": ["public/data/glaciers"],
+      "fetches": [
+        "climate.rutgers.edu",
+        "doi.org",
+        "noaadata.apps.nsidc.org",
+        "ramadda.data.bas.ac.uk",
+        "wgms.ch"
+      ]
+    },
+    "histeclipse-pipeline seaice-trend": {
+      "what": "write sea-ice extent by year in each pole's months of most and least ice (NSIDC)",
+      "writes": ["public/data/seaice-trend"],
+      "fetches": [
+        "climate.rutgers.edu",
+        "doi.org",
+        "noaadata.apps.nsidc.org",
+        "ramadda.data.bas.ac.uk",
+        "wgms.ch"
+      ]
+    },
+    "histeclipse-pipeline snow-cover": {
+      "what": "write Northern Hemisphere snow-cover extent by month since 1966 (Rutgers)",
+      "writes": ["public/data/snow-cover"],
+      "fetches": [
+        "climate.rutgers.edu",
+        "doi.org",
+        "noaadata.apps.nsidc.org",
+        "ramadda.data.bas.ac.uk",
+        "wgms.ch"
+      ]
+    },
+    "histeclipse-pipeline permafrost": {
+      "what": "write permafrost borehole temperatures (GTN-P) and northern extent (ESA CCI)",
+      "writes": ["public/data/permafrost"],
+      "fetches": ["dap.ceda.ac.uk", "doi.org", "doi.pangaea.de"]
+    },
+    "histeclipse-pipeline ozone-history": {
+      "what": "write the Antarctic ozone hole since 1979 and the ozone-depleting gases (NASA, NOAA)",
+      "writes": ["public/data/ozone"],
+      "fetches": ["github.com", "gml.noaa.gov", "ozonewatch.gsfc.nasa.gov"]
+    },
+    "histeclipse-pipeline ozone-msr": {
+      "what": "write each October's ozone over the whole Earth since 1970 (MSR-2; needs ~/.cdsapirc)",
+      "writes": ["public/data/ozone"],
+      "fetches": ["cds.climate.copernicus.eu", "doi.org"],
+      "account": "Copernicus Climate Data Store: an account, the dataset's licence accepted, and its key in ~/.cdsapirc"
+    },
+    "histeclipse-pipeline ozone-shell": {
+      "what": "write the ozone layer as a surface, July to December 2003-2025 (CAMS; needs ~/.cdsapirc)",
+      "writes": ["public/data/ozone"],
+      "fetches": ["ads.atmosphere.copernicus.eu", "doi.org"],
+      "account": "Copernicus Atmosphere Data Store: an account, its terms accepted, and the key in ~/.cdsapirc"
+    },
+    "histeclipse-pipeline ocean-oxygen": {
+      "what": "write the ocean's oxygen inventory since 2004 and its trend map (GOBAI-O2 v2.3)",
+      "writes": ["public/data/ocean-oxygen"],
+      "fetches": ["doi.org", "www.ncei.noaa.gov"]
+    },
+    "histeclipse-pipeline energy-imbalance": {
+      "what": "write the Earth's energy imbalance since 2000, measured from space (CERES EBAF)",
+      "writes": ["public/data/ocean-heat"],
+      "fetches": ["ceres.larc.nasa.gov", "doi.org", "esgf-node.ornl.gov"]
+    },
+    "histeclipse-pipeline ocean-temperature": {
+      "what": "write the ocean's temperature at 1, 100 and 700 m each month since 1940 (IAP v4.2)",
+      "writes": ["public/data/ocean-temperature"],
+      "fetches": ["doi.org", "www.ocean.iap.ac.cn"]
+    },
+    "histeclipse-pipeline ocean-currents": {
+      "what": "write the ocean's currents near the surface and at 1,500 m each month since 1940 (IAP)",
+      "writes": ["public/data/ocean-currents"],
+      "fetches": ["doi.org", "www.ocean.iap.ac.cn"]
+    },
+    "histeclipse-pipeline ocean-deep": {
+      "what": "write the deep ocean's temperature at 2,000-5,000 m each year since 1940 (IAP v4.2)",
+      "writes": ["public/data/ocean-temperature"],
+      "fetches": []
+    },
+    "histeclipse-pipeline ocean-heat-map": {
+      "what": "write trend maps of ocean heat content, 0-700 m and 0-2000 m, in W/m² (IAP v4.2)",
+      "writes": ["public/data/ocean-heat-map"],
+      "fetches": ["doi.org", "www.ocean.iap.ac.cn"]
+    },
+    "histeclipse-pipeline calendars": {
+      "what": "write Babylonian first-crescent months and Chinese months computed from DE441",
+      "writes": ["public/data/calendars", "test-vectors/calendars.json"],
+      "fetches": ["ssd.jpl.nasa.gov"]
+    },
+    "histeclipse-pipeline sun-images": {
+      "what": "download SDO images of the Sun for the space view",
+      "writes": ["public/data/sun-images.json", "public/textures/sun"],
+      "fetches": ["api.helioviewer.org"]
+    },
+    "histeclipse-pipeline telescope-pictures": {
+      "what": "download the space telescopes' famous pictures (ESA, CC BY 4.0) for their cards",
+      "writes": ["public/data/telescope-pictures.json", "public/pictures"],
+      "fetches": ["cdn.esahubble.org", "cdn.esawebb.org", "esahubble.org", "esawebb.org"]
+    },
+    "histeclipse-plates": {
+      "what": "write where the continents were, every 5 Myr back to 1.8 Ga (Merdith et al. 2021)",
+      "writes": ["public/data/plates"],
+      "fetches": ["doi.org", "zenodo.org"]
+    },
+    "histeclipse-plate-motion": {
+      "what": "write how far the plates have moved through the ice ages",
+      "writes": ["public/data/plates-motion.json"],
+      "fetches": []
+    },
+    "histeclipse-plate-boundaries": {
+      "what": "write where the plates met: ridges, trenches and transforms",
+      "writes": ["public/data/plate-boundaries"],
+      "fetches": []
+    }
+  },
+  "kept": {
+    "public/data/famous-eclipses.json": "by hand",
+    "public/data/planetary-boundaries.json": "by hand",
+    "public/data/telescopes.json": "by hand",
+    "public/data/humans/claims.json": "by hand",
+    "public/data/humans/routes.json": "by hand",
+    "public/data/humans/species.json": "by hand",
+    "public/data/humans/admixture.json": "by hand",
+    "public/data/passages.json": "by the site, from its own texts (src/features/texts/passages.build.test.ts)"
+  }
+}

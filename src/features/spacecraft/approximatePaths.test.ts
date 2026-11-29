@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import paths from '../../../public/data/spacecraft-paths.json';
 import record from '../../../public/data/spacecraft.json';
 import { loadMoonEphemeris } from '../../astro/moon';
-import { loadPlanetEphemeris, PLANETS } from '../../astro/planets';
+import { ALL_PLANETS, loadPlanetEphemeris } from '../../astro/planets';
 import { sunPositionJ2000 } from '../../astro/precession';
 import type { JulianDay } from '../../time/julianDay';
 import { gcatJd, type Craft, type CraftPhase } from '../../data/spacecraft';
@@ -298,6 +298,40 @@ describe('approximate paths, for craft whose trajectory nobody published', () =>
   });
 });
 
+describe('Voyager 2 out past Saturn (#1361)', () => {
+  const voyager = (record.craft as Craft[]).find(({ name }) => name === 'Voyager 2');
+
+  it('Given its flybys, Then it is at Uranus on 24 January 1986 and at Neptune on 25 August 1989', () => {
+    expect(voyager).toBeDefined();
+    if (voyager === undefined) return;
+    const at = approximatePath(voyager, geocentric);
+    expect(at(gcatJd('1986-01-24'))).toEqual({ at: 'Uranus' });
+    expect(at(gcatJd('1989-08-25'))).toEqual({ at: 'Neptune' });
+  });
+
+  it('Given its cruise from Saturn to Uranus and on to Neptune, Then each leg is drawn about the Sun', async () => {
+    expect(voyager).toBeDefined();
+    if (voyager === undefined) return;
+    const planets = await loadPlanetEphemeris();
+    const real: Geocentric = (body, jd) => {
+      if (body === 'Sun') return sunPositionJ2000(jd as JulianDay);
+      const planet = ALL_PLANETS.find((name) => name === body.toLowerCase());
+      return planet === undefined ? null : planets.position(planet, jd as JulianDay);
+    };
+    const at = approximatePath(voyager, real);
+    for (const [date, reach] of [
+      ['1984-01-01', [10, 19.5]],
+      ['1988-01-01', [19, 30.5]],
+    ] as const) {
+      const where = at(gcatJd(date));
+      expect(where !== null && 'centre' in where ? where.centre : null).toBe('Sun');
+      const au = where !== null && 'km' in where ? Math.hypot(...where.km) / AU : 0;
+      expect(au).toBeGreaterThan(reach[0]);
+      expect(au).toBeLessThan(reach[1]);
+    }
+  });
+});
+
 describe('every craft the site draws an approximate path for', () => {
   it('Given its whole flight, Then it is never outside the solar system, nor faster than any craft has flown (#790)', async () => {
     const moon = await loadMoonEphemeris();
@@ -305,14 +339,14 @@ describe('every craft the site draws an approximate path for', () => {
     const real: Geocentric = (body, jd) => {
       if (body === 'Sun') return sunPositionJ2000(jd as JulianDay);
       if (body === 'Moon') return moon.position(jd as JulianDay);
-      const planet = PLANETS.find((name) => name === body.toLowerCase());
+      const planet = ALL_PLANETS.find((name) => name === body.toLowerCase());
       return planet === undefined ? null : planets.position(planet, jd as JulianDay);
     };
     const published: Readonly<Record<string, unknown>> = paths.paths;
     // About Earth, 2 million km: a little past the L points, and no long loops out of Earth's
-    // reach (#791). About the Sun, a little past Saturn. And 100 km/s between moments, which
+    // reach (#791). About the Sun, a little past Neptune (#1361). And 100 km/s between moments, which
     // no craft has reached. The line across the view in #790 was 10¹³ AU long.
-    const FURTHEST = { Earth: 2e6, Sun: 11 * AU };
+    const FURTHEST = { Earth: 2e6, Sun: 32 * AU };
     const MOMENTS = 60;
     const wrong: string[] = [];
     let drawn = 0;

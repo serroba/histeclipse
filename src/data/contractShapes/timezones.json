@@ -1,20 +1,36 @@
 {
   "version": 1,
-  "lines": 0,
+  "lines": 1,
   "shape": {
     "type": "object",
     "properties": {
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1
+      },
       "credit": {
+        "type": "string",
+        "minLength": 1
+      },
+      "licence": {
+        "type": "string",
+        "minLength": 1
+      },
+      "accessed": {
+        "type": "string",
+        "format": "date"
+      },
+      "changes": {
         "type": "string",
         "minLength": 1
       },
       "source": {
         "type": "string",
         "format": "uri"
-      },
-      "accessed": {
-        "type": "string",
-        "format": "date"
       },
       "zones": {
         "type": "object",
@@ -42,8 +58,8 @@
     "required": [
       "schemaVersion",
       "credit",
-      "source",
       "accessed",
+      "source",
       "zones"
     ],
     "additionalProperties": false

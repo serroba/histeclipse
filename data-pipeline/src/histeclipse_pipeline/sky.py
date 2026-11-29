@@ -22,7 +22,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterable, Sequence
     from pathlib import Path
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 # Sources, pinned by checksum. Harvard serves the catalogue over plain HTTP only, so the
 # checksum is what guarantees the file is the one reviewed here.
@@ -238,7 +238,11 @@ class SkyFile(TypedDict):
     """Contents of ``sky.json``. Mirrors the web app's runtime schema."""
 
     schemaVersion: int
-    sources: str
+    sources: list[str]
+    credit: str
+    licence: str
+    accessed: str
+    changes: str
     epoch: float
     stars: StarColumns
     constellations: list[ConstellationJson]
@@ -252,7 +256,16 @@ def sky_file(stars: Sequence[Star], figures: Sequence[Constellation]) -> SkyFile
     """Assemble ``sky.json``. Positions keep 0.04″ (1e-5°), plenty for the eye."""
     return {
         "schemaVersion": SCHEMA_VERSION,
-        "sources": SOURCES,
+        # Version 1 gave the credit as ``sources``, where the header's list of ids now is.
+        "sources": ["yaleBrightStar", "d3Celestial"],
+        "credit": SOURCES,
+        "licence": "none stated (the Yale Bright Star Catalogue); BSD 3-Clause (d3-celestial)",
+        "accessed": "2026-11-01",
+        "changes": (
+            "The stars brighter than the eye's limit kept, positions to 0.04 arcseconds, and "
+            "the figures' lines turned into runs of stars; the day given as accessed is the "
+            "day this file was last written"
+        ),
         "epoch": 2000.0,
         "stars": {
             "hr": [star.hr for star in stars],

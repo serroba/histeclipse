@@ -1,5 +1,10 @@
 {
   "schemaVersion": 1,
+  "sources": ["planetaryHealthCheck2026", "richardson2023"],
+  "credit": "Planetary Health Check 2026 (Table 7.1) and Richardson et al. (2023, Science Advances 9, eadh2458)",
+  "licence": "CC BY 4.0 (Planetary Health Check 2026); CC BY-NC 4.0 (Richardson et al. 2023)",
+  "accessed": "2026-11-11",
+  "changes": "Each boundary's control variables and both assessments' values as Table 7.1 gives them, each placed on one scale for drawing; the day given as accessed is the day this file was last changed",
   "about": "The nine Planetary Boundaries and their control variables, as Table 7.1 of the Planetary Health Check 2026 gives them (current, reference, boundary and high-risk values), beside the assessment it compares itself with, Richardson et al. (2023). Each boundary's status in words is the report's own.",
   "assessments": [
     { "id": "phc2026", "name": "Planetary Health Check 2026", "short": "2026", "source": "planetaryHealthCheck2026" },

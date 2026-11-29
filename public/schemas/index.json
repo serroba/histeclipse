@@ -92,6 +92,14 @@
       ]
     },
     {
+      "id": "comets",
+      "title": "Comets by apparition",
+      "schema": "comets.schema.json",
+      "files": [
+        "comets.json"
+      ]
+    },
+    {
       "id": "delta-t",
       "title": "ΔT (TT − UT)",
       "schema": "delta-t.schema.json",
@@ -276,6 +284,14 @@
       ]
     },
     {
+      "id": "heliosphere",
+      "title": "Where the Voyagers crossed the heliosphere’s edges",
+      "schema": "heliosphere.schema.json",
+      "files": [
+        "heliosphere.json"
+      ]
+    },
+    {
       "id": "hip-stars",
       "title": "Hipparcos stars of the sky cultures",
       "schema": "hip-stars.schema.json",
@@ -400,7 +416,12 @@
       "title": "Where living kinds are recorded today",
       "schema": "life-living.schema.json",
       "files": [
-        "life-stories/living-birds.json"
+        "life-stories/living-birds.json",
+        "life-stories/living-mammals.json",
+        "life-stories/living-reptiles.json",
+        "life-stories/living-amphibians.json",
+        "life-stories/living-sharks.json",
+        "life-stories/living-fishes.json"
       ]
     },
     {
@@ -452,6 +473,14 @@
       "schema": "moon-orbits.schema.json",
       "files": [
         "moon-orbits.json"
+      ]
+    },
+    {
+      "id": "near-earth",
+      "title": "Near-Earth asteroids, piece by piece",
+      "schema": "near-earth.schema.json",
+      "files": [
+        "near-earth.json"
       ]
     },
     {

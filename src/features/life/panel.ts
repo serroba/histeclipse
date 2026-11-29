@@ -11,7 +11,7 @@ import { doorRows, type DoorRow } from './doors';
 import type { LifeDoors } from './lifeDoors';
 import type { LifePictures, Silhouette } from './lifePictures';
 import { branchChips, button, chapterList, headingOf, noteOf, nowBox, trailOf } from './panelParts';
-import { livingSaid, type LifeLiving, type LivingShown } from './lifeLiving';
+import { livingCredit, livingSaid, type LifeLiving, type LivingShown } from './lifeLiving';
 import { spreadOf, type LifeSpread } from './lifeSpread';
 import { leadPicture, pictureOf, silhouetteCredits, silhouetteImage } from './pictures';
 import { markSpread, spreadSection } from './spreadParts';
@@ -192,6 +192,13 @@ function markChapters(chapters: HTMLElement, step: number): void {
 }
 
 /** At today: what is shaded on the globe, and whose records they are; nothing at other times. */
+function credited(credit: ReturnType<typeof livingCredit>): (Node | string)[] {
+  return [
+    element('a', { href: credit.href, target: '_blank', rel: 'noopener' }, credit.label),
+    credit.after,
+  ];
+}
+
 function sayLiving(
   note: HTMLElement,
   living: { readonly shown: LivingShown; readonly from: LifeLiving } | null,
@@ -201,11 +208,7 @@ function sayLiving(
   note.replaceChildren(
     ...(living === null
       ? []
-      : [
-          livingSaid(living.shown, told.focus !== null),
-          element('a', { href: living.from.source, target: '_blank', rel: 'noopener' }, 'GBIF'),
-          ` (records under CC0, CC BY and CC BY-NC), read ${living.from.accessed}.`,
-        ]),
+      : [livingSaid(living.shown, told.focus !== null), ...credited(livingCredit(living.from))]),
   );
 }
 

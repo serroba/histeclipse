@@ -1,0 +1,31 @@
+{
+  "title": "Comets by return",
+  "what": "Where Halley’s and other famous comets were at each return, and the great comets seen once.",
+  "sources": [
+    "jplHorizonsComets",
+    "yeomans1981",
+    "jplSbdb",
+    "nasaHalley",
+    "nssdcGiotto",
+    "nasaEncke",
+    "jenniskens2007",
+    "nssdcDeepImpact",
+    "nssdcStardust",
+    "jewitt2025",
+    "nasaGiacobiniZinner",
+    "nssdcIce",
+    "nasaTempelTuttle",
+    "esaRosettaEnd",
+    "nasaSwiftTuttle",
+    "apodSwiftTuttle",
+    "neuhauser2016",
+    "jplGreatComets",
+    "jones2000",
+    "pasachoff1996",
+    "nasaSkylab4",
+    "nasaHaleBopp",
+    "eso0705",
+    "nasaNeowise"
+  ],
+  "how": "A comet’s orbit changes from one return to the next: the planets pull it, and the gas it boils off near the Sun pushes it, so one orbit cannot place Halley’s comet both in 1066 and in 1986. JPL keeps a separate solution for each return it has observations of: thirty for Halley’s, back to 240 BCE (the ancient ones from Yeomans and Kiang’s work on the Chinese, Babylonian and European records), sixty-one for Encke’s since 1786, and one for each great comet seen once. For each return the site takes that solution’s orbit at perihelion, when the comet is nearest the Sun, and holds it for half a lap either side, no further than halfway to the next return, or ten years either side for a comet seen once. Each is checked against where JPL’s Horizons, integrating that same solution with the planets’ pull, puts the comet at moments across those years, seen from the Sun, and the card says how far off it is at worst: a fraction of a degree near perihelion, more far out, where a comet passing Jupiter is turned most. After a comet’s newest solution, its returns to come, to 2200, are carried on from it, each said to be predicted (Halley’s next, in July 2061). Where JPL has no solution for a return, as for Encke’s before 1786 or for some of Tempel–Tuttle’s, the comet is not drawn: its place then is not known well enough. The orbit may be an ellipse, or slightly open, for a comet that may pass once and leave: each is solved as Kepler had it. The tail is drawn as a line pointing away from the Sun, as tails do, its length only a rough guide: none beyond 3 AU, longer nearer the Sun. What each card says a comet is known for comes from NASA’s and ESA’s pages and the papers behind them."
+}

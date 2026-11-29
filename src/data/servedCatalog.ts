@@ -40,6 +40,9 @@ interface CataloguePart {
   readonly files?: string;
   /** Its contract (#1320), from the site's root: the JSON Schema the file is held to. */
   readonly contract?: string;
+  /** What the file is, in a few words and in a sentence: its contract's title and description. */
+  readonly title?: string;
+  readonly description?: string;
   readonly reuse: Reuse;
 }
 
@@ -158,7 +161,14 @@ function unitsOf(top: Readonly<Record<string, unknown>>): CataloguePart['units']
   return text(top, 'units') ?? text(top, 'unit');
 }
 
-function partOf(file: string, json: unknown, contract?: string): CataloguePart {
+/** A file's contract as the catalogue names it: its address, and what it says the file is. */
+export interface ContractRef {
+  readonly address: string;
+  readonly title: string;
+  readonly description: string;
+}
+
+function partOf(file: string, json: unknown, contract?: ContractRef): CataloguePart {
   const top = isRecord(json) ? json : {};
   const version = top['schemaVersion'];
   const credit = joined(stated(json, ['credit']));
@@ -181,7 +191,13 @@ function partOf(file: string, json: unknown, contract?: string): CataloguePart {
     ...(changes === undefined ? {} : { changes }),
     ...(units === undefined ? {} : { units }),
     ...(files === undefined ? {} : { files }),
-    ...(contract === undefined ? {} : { contract }),
+    ...(contract === undefined
+      ? {}
+      : {
+          contract: contract.address,
+          title: contract.title,
+          description: contract.description,
+        }),
     reuse: terms === undefined ? 'unstated' : reuseOf(terms),
   };
 }
@@ -212,7 +228,7 @@ interface Gathered {
 export function catalogueOf(
   files: readonly ServedFile[],
   read: (path: string) => unknown,
-  contracts: ReadonlyMap<string, string> = new Map(),
+  contracts: ReadonlyMap<string, ContractRef> = new Map(),
 ): Catalogue {
   const gathered = new Map<string, Gathered>();
   for (const file of files) {

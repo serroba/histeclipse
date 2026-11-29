@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    "jplHorizonsCraft"
+  ],
+  "credit": "JPL Horizons, NASA/JPL",
+  "licence": "NASA/JPL, public domain",
+  "accessed": "2026-11-29",
+  "changes": "Where each Voyager was on the day it crossed each edge, from Horizons; the dates and the wind's direction are from the papers each crossing names; the day given as accessed is the day this file was last written",
+  "source": "https://ssd.jpl.nasa.gov/horizons/",
+  "upwind": {
+    "longitude": 255.7,
+    "latitude": 5.1,
+    "source": "mccomas2015"
+  },
+  "crossings": [
+    {
+      "craft": "Voyager 1",
+      "boundary": "termination-shock",
+      "date": "2004-12-16",
+      "jdTT": 2453356.0,
+      "km": [
+        -3381502570,
+        -13331314314,
+        2950276747
+      ],
+      "distanceAu": 94.0,
+      "source": "stone2005"
+    },
+    {
+      "craft": "Voyager 2",
+      "boundary": "termination-shock",
+      "date": "2007-08-30",
+      "jdTT": 2454343.0,
+      "km": [
+        3408360686,
+        -6657071923,
+        -10035717794
+      ],
+      "distanceAu": 83.7,
+      "source": "stone2008"
+    },
+    {
+      "craft": "Voyager 1",
+      "boundary": "heliopause",
+      "date": "2012-08-25",
+      "jdTT": 2456165.0,
+      "km": [
+        -3889996270,
+        -17352709474,
+        3835074844
+      ],
+      "distanceAu": 121.6,
+      "source": "stone2013"
+    },
+    {
+      "craft": "Voyager 2",
+      "boundary": "heliopause",
+      "date": "2018-11-05",
+      "jdTT": 2458428.0,
+      "km": [
+        4913585629,
+        -8121162703,
+        -15064379101
+      ],
+      "distanceAu": 119.0,
+      "source": "stone2019"
+    }
+  ]
+}

@@ -44,6 +44,35 @@
       "type": "string",
       "minLength": 1
     },
+    "download": {
+      "description": "The GBIF download the records were counted in: its key, its DOI, its records, its date.",
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "doi": {
+          "type": "string",
+          "pattern": "^10\\.\\d{4,9}\\/\\S+$"
+        },
+        "records": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "created": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "required": [
+        "key",
+        "doi",
+        "records",
+        "created"
+      ],
+      "additionalProperties": false
+    },
     "columns": {
       "description": "The grid: its columns from 180° W, its rows from the North Pole.",
       "type": "integer",

@@ -1,0 +1,22 @@
+name: A dataset I would like to see
+description: Data the site could show, or show differently.
+title: 'Dataset: '
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: The data
+      description: What it is, who publishes it, and a link.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What you would use it for
+      description: Teaching, research, a question you want answered. This decides how it is shown.
+    validations:
+      required: true
+  - type: input
+    id: licence
+    attributes:
+      label: Its licence, if you know it

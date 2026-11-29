@@ -18,16 +18,16 @@ describe('sea ice', () => {
       expect(pair?.past.credit).toContain('CC BY 4.0');
     }
     // Ice-age sea ice spread further than today's in at least two of the three models.
-    const today = loaded.sources.find(({ era }) => era === 'today')?.extent ?? 1;
-    const wider = loaded.sources.filter(({ era, extent }) => era === 'lgm' && extent > today);
+    const today = loaded.maps.find(({ era }) => era === 'today')?.extent ?? 1;
+    const wider = loaded.maps.filter(({ era, extent }) => era === 'lgm' && extent > today);
     expect(wider.length).toBeGreaterThanOrEqual(2);
   });
 
   it('refuses an index without exactly one source of today’s', async () => {
-    const twice = { ...index, sources: [...index.sources, index.sources[0]] };
+    const twice = { ...index, maps: [...index.maps, index.maps[0]] };
     await expect(loadSeaIce('/x', serve(twice))).rejects.toThrow('exactly one');
     const loaded = await loadSeaIce('/x', serve(index));
-    expect(seaIcePair({ ...loaded, sources: loaded.sources.slice(0, 1) }, 'miroc-es2l')).toBeNull();
+    expect(seaIcePair({ ...loaded, maps: loaded.maps.slice(0, 1) }, 'miroc-es2l')).toBeNull();
   });
 
   it('blends by how far the sea had fallen towards its glacial low', () => {

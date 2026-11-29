@@ -36,6 +36,8 @@ import life from './whys/life.json' with { type: 'json' };
 import lineages from './whys/lineages.json' with { type: 'json' };
 import moons from './whys/moons.json' with { type: 'json' };
 import dwarfPlanets from './whys/dwarfPlanets.json' with { type: 'json' };
+import comets from './whys/comets.json' with { type: 'json' };
+import heliosphere from './whys/heliosphere.json' with { type: 'json' };
 import neutronStarMerger from './whys/neutronStarMerger.json' with { type: 'json' };
 import oceanCurrents from './whys/oceanCurrents.json' with { type: 'json' };
 import oceanHeat from './whys/oceanHeat.json' with { type: 'json' };
@@ -82,6 +84,8 @@ export const WHYS_CONTENT = {
   volcanoes,
   spacecraft,
   asteroids,
+  comets,
+  heliosphere,
   orbits,
   'deep-surface': deepSurface,
   'deep-evidence': deepEvidence,

@@ -234,8 +234,8 @@ export async function startApp(root: HTMLElement): Promise<void> {
     textureUrl: `${base}textures/earth-blue-marble-2048.webp`,
     moonTextureUrl: `${base}textures/moon-lroc-1k.jpg`,
     focus: focusOf(store.get()),
-    // The features' parts of the Earth shader (#379).
-    earthParts: [...ECLIPSE_EARTH_PARTS, ...FEATURE_EARTH_PARTS],
+    // Earth shader parts (#379): the first view's eclipses at once, the rest when made (#1426).
+    earthParts: { now: ECLIPSE_EARTH_PARTS, later: FEATURE_EARTH_PARTS },
   });
   // The planetary boundaries' story (#434), and the globe that follows its chart (#475).
   const boundaries = mountBoundaries({ ...partContext, globe });

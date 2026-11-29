@@ -72,7 +72,7 @@ describe('the files an animal’s story is told from', () => {
 
   it('asks where a group’s living kinds are recorded when first wanted, once, and only where there is such a file', async () => {
     const { files, asked, arrived } = site();
-    expect(files.living('mammals')).toBeNull();
+    expect(files.living('trilobites')).toBeNull();
     expect(files.living('birds')).toBeNull();
     expect(files.living('birds')).toBeNull();
     await vi.waitFor(() => {

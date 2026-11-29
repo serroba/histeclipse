@@ -1,0 +1,26 @@
+name: Add or update a source
+description: A paper, dataset or record the site should use or credit better.
+title: 'Source: '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Every source on the site is credited in full: its authors, year, where it was published, an official link and its licence.
+  - type: textarea
+    id: reference
+    attributes:
+      label: The source
+      description: Authors, year, title, where it was published, and a DOI or official link.
+    validations:
+      required: true
+  - type: input
+    id: licence
+    attributes:
+      label: Its licence, if you know it
+      placeholder: CC BY 4.0, public domain, none stated…
+  - type: textarea
+    id: use
+    attributes:
+      label: What it would add or change on the site
+    validations:
+      required: true

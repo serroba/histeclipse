@@ -13,7 +13,8 @@
 import * as v from 'valibot';
 
 import { getJson, type Fetch } from '../util/fetchJson';
-import { MEAN_ORBIT_ENTRIES, moonPosition, type MeanOrbit } from './moonOrbits';
+import { HEADER_UNREAD, MEAN_ORBIT_ENTRIES, moonPosition, type MeanOrbit } from './moonOrbits';
+import { column } from '../util/column';
 
 export const DWARF_PLANETS = ['pluto'] as const;
 export type DwarfPlanet = (typeof DWARF_PLANETS)[number];
@@ -25,7 +26,7 @@ const DwarfOrbitSchema = v.strictObject({
   number: v.pipe(v.string(), v.regex(/^\d+$/)),
   /** The years its orbit is fitted to (TT Julian Days). */
   fittedJdTT: v.pipe(
-    v.tuple([JulianDay, JulianDay]),
+    v.tuple([column('from', JulianDay), column('to', JulianDay)]),
     v.check(([from, to]) => from < to, 'the years fitted run forwards'),
   ),
   ...MEAN_ORBIT_ENTRIES,
@@ -34,6 +35,7 @@ const DwarfOrbitSchema = v.strictObject({
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const DwarfPlanetsSchema = v.strictObject({
   schemaVersion: v.literal(1),
+  ...HEADER_UNREAD,
   source: v.pipe(v.string(), v.url()),
   epochJdTT: v.literal(2451545),
   dwarfPlanets: v.pipe(

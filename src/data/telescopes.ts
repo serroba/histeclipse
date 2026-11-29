@@ -13,6 +13,7 @@
 import * as v from 'valibot';
 
 import { getJson, type Fetch } from '../util/fetchJson';
+import { HEADER_ADDED } from './header';
 
 export const BANDS = [
   'radio',
@@ -103,6 +104,7 @@ export function endYear(telescope: { readonly until: Until }): number | null {
 export const TelescopesSchema = v.pipe(
   v.strictObject({
     schemaVersion: v.literal(1),
+    ...HEADER_ADDED,
     telescopes: v.pipe(v.array(v.union([Ground, Space])), v.minLength(1)),
   }),
   v.check(
