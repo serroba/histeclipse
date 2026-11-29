@@ -8,6 +8,8 @@
 import { loadLife, LIFE_GROUPS, type LifeData, type LifeGroup } from '../../data/lifeStories';
 import { errorMessage } from '../../util/errors';
 import type { Fetch } from '../../util/fetchJson';
+import { DATED_GROUPS, loadLifeDated, type LifeDated } from './lifeDated';
+import { loadLifeDoorReadings, type LifeDoorReadings } from './lifeDoorReadings';
 import { loadLifeDoors, type LifeDoors } from './lifeDoors';
 import { LIVING_GROUPS, loadLifeLiving, type LifeLiving } from './lifeLiving';
 import { loadLifePictures, type LifePictures } from './lifePictures';
@@ -22,6 +24,8 @@ export interface LifeFiles {
   readonly all: () => Promise<readonly LifeData[]>;
   readonly pictures: () => LifePictures | null;
   readonly doors: () => LifeDoors | null;
+  /** The doors as the literature dates them, once loaded. */
+  readonly doorReadings: () => LifeDoorReadings | null;
   /** What DNA says of the lineages' spread, once loaded. */
   readonly spread: () => LifeSpread | null;
   /**
@@ -29,6 +33,11 @@ export interface LifeFiles {
    * it comes, and for a group that has no such file.
    */
   readonly living: (id: LifeGroup) => LifeLiving | null;
+  /**
+   * When DNA dates a group's lineages: asked for when first wanted, null until it comes, and for
+   * a group that has no such file.
+   */
+  readonly dated: (id: LifeGroup) => LifeDated | null;
 }
 
 /** Keeps a file when it comes, and tells the reader if it does not; either way shown again. */
@@ -68,6 +77,72 @@ function livingOf(
   };
 }
 
+/** When DNA dates each group's lineages: asked for when first wanted, null until it comes. */
+function datedOf(
+  folder: string,
+  fetchJson: Fetch,
+  keep: ReturnType<typeof keeper>,
+): (id: LifeGroup) => LifeDated | null {
+  const dated = new Map<LifeGroup, LifeDated | null>();
+  return (id) => {
+    if (!DATED_GROUPS.includes(id)) return null;
+    if (!dated.has(id)) {
+      dated.set(id, null);
+      keep(
+        loadLifeDated(`${folder}dated-${id}.json`, fetchJson),
+        'when DNA dates them',
+        (found) => {
+          dated.set(id, found);
+        },
+      );
+    }
+    return dated.get(id) ?? null;
+  };
+}
+
+/** The files every story is told with, asked for together with the first group, once. */
+function extrasOf(folder: string, fetchJson: Fetch, keep: ReturnType<typeof keeper>) {
+  let pictures: LifePictures | null = null;
+  let doors: LifeDoors | null = null;
+  let doorReadings: LifeDoorReadings | null = null;
+  let spread: LifeSpread | null = null;
+  let asked = false;
+  return {
+    want(): void {
+      if (asked) return;
+      asked = true;
+      keep(loadLifeDoors(`${folder}doors.json`, fetchJson), 'the continents’ doors', (found) => {
+        doors = found;
+      });
+      keep(
+        loadLifeDoorReadings(`${folder}door-readings.json`, fetchJson),
+        'the doors as the literature dates them',
+        (found) => {
+          doorReadings = found;
+        },
+      );
+      keep(
+        loadLifeSpread(`${folder}spread.json`, fetchJson),
+        'what DNA says of the lineages’ spread',
+        (found) => {
+          spread = found;
+        },
+      );
+      keep(
+        loadLifePictures(`${folder}pictures.json`, fetchJson),
+        'the animals’ pictures',
+        (found) => {
+          pictures = found;
+        },
+      );
+    },
+    pictures: () => pictures,
+    doors: () => doors,
+    doorReadings: () => doorReadings,
+    spread: () => spread,
+  };
+}
+
 export function createLifeFiles(context: {
   readonly base: string;
   readonly fetchJson: Fetch;
@@ -79,41 +154,11 @@ export function createLifeFiles(context: {
   const asked = new Map<LifeGroup, Promise<LifeData>>();
   const loaded = new Map<LifeGroup, LifeData>();
   const failed = new Set<LifeGroup>();
-  let pictures: LifePictures | null = null;
-  let doors: LifeDoors | null = null;
-  let spread: LifeSpread | null = null;
-  let extrasAsked = false;
-
   const keep = keeper(context);
-
-  function wantExtras(): void {
-    if (extrasAsked) return;
-    extrasAsked = true;
-    keep(
-      loadLifeDoors(`${folder}doors.json`, context.fetchJson),
-      'the continents’ doors',
-      (found) => {
-        doors = found;
-      },
-    );
-    keep(
-      loadLifeSpread(`${folder}spread.json`, context.fetchJson),
-      'what DNA says of the lineages’ spread',
-      (found) => {
-        spread = found;
-      },
-    );
-    keep(
-      loadLifePictures(`${folder}pictures.json`, context.fetchJson),
-      'the animals’ pictures',
-      (found) => {
-        pictures = found;
-      },
-    );
-  }
+  const extras = extrasOf(folder, context.fetchJson, keep);
 
   function load(id: LifeGroup): Promise<LifeData> {
-    wantExtras();
+    extras.want();
     const before = asked.get(id);
     if (before !== undefined) return before;
     const file = loadLife(`${folder}${id}.json`, context.fetchJson);
@@ -145,9 +190,11 @@ export function createLifeFiles(context: {
       const settled = await Promise.allSettled(LIFE_GROUPS.map(load));
       return settled.flatMap((each) => (each.status === 'fulfilled' ? [each.value] : []));
     },
-    pictures: () => pictures,
-    doors: () => doors,
-    spread: () => spread,
+    pictures: extras.pictures,
+    doors: extras.doors,
+    doorReadings: extras.doorReadings,
+    spread: extras.spread,
     living: livingOf(folder, context.fetchJson, keep),
+    dated: datedOf(folder, context.fetchJson, keep),
   };
 }

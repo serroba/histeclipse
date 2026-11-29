@@ -57,6 +57,8 @@ from histeclipse_pipeline.impact_pictures import fetch_impact_pictures
 from histeclipse_pipeline.impacts import fetch_impacts
 from histeclipse_pipeline.julian_day import Calendar, CalendarDate, julian_day
 from histeclipse_pipeline.krapp import fetch_krapp
+from histeclipse_pipeline.life_dated import write_life_dated
+from histeclipse_pipeline.life_door_readings import write_life_door_readings
 from histeclipse_pipeline.life_doors import write_life_doors
 from histeclipse_pipeline.life_living import aggregate, write_life_living
 from histeclipse_pipeline.life_pictures import fetch_life_pictures, write_life_pictures
@@ -611,6 +613,20 @@ def life_living(args: Arguments) -> int:  # pragma: no cover - needs network acc
         Path(".cache/gbif-snapshot"), stories, Path(".cache/life-living"), args.out
     )
     return _say(f"wrote where {count} living genera are recorded to {args.out}")
+
+
+def life_dated(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write when DNA dates each mammal lineage's split and the start of its living kinds."""
+    stories = Path("../public/data/life-stories")
+    count = write_life_dated(stories, Path(".cache/life-dated"), args.out)
+    return _say(f"wrote the DNA dates of {count} mammal lineages to {args.out}")
+
+
+def life_door_readings(args: Arguments) -> int:  # pragma: no cover - writes a served file
+    """Write the doors between continents as published studies date them, kept by hand."""
+    doors = Path("../public/data/life-stories/doors.json")
+    count = write_life_door_readings(doors, args.out)
+    return _say(f"wrote {count} readings of the doors to {args.out}")
 
 
 def life_spread(args: Arguments) -> int:  # pragma: no cover - needs the cached places
@@ -1252,6 +1268,16 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         life_living,
         "write where each group's living genera are recorded today, from GBIF's snapshot counts",
         "output directory",
+    ),
+    "life-dated": (
+        life_dated,
+        "write when DNA dates each mammal lineage's split and its kinds' first branching",
+        "output JSON file",
+    ),
+    "life-door-readings": (
+        life_door_readings,
+        "write the doors between continents as published studies date them, kept by hand",
+        "output JSON file",
     ),
     "life-spread": (
         life_spread,

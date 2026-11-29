@@ -12,7 +12,11 @@ import type { LifeDoors } from './lifeDoors';
 import type { LifePictures, Silhouette } from './lifePictures';
 import { branchChips, button, chapterList, headingOf, noteOf, nowBox, trailOf } from './panelParts';
 import { livingCredit, livingSaid, type LifeLiving, type LivingShown } from './lifeLiving';
+import { readingsOf, type LifeDated } from './lifeDated';
 import { spreadOf, type LifeSpread } from './lifeSpread';
+import { datedSection } from './datedParts';
+import { namedOn, type LifeDoorReadings } from './lifeDoorReadings';
+import { doorReadingsSection } from './doorReadingsParts';
 import { leadPicture, pictureOf, silhouetteCredits, silhouetteImage } from './pictures';
 import { markSpread, spreadSection } from './spreadParts';
 import { stepAt, type Story } from './story';
@@ -42,6 +46,10 @@ export interface LifePanel {
   pictures(loaded: LifePictures): void;
   /** What DNA says of the lineages' spread has loaded: the story is drawn again with it. */
   spread(loaded: LifeSpread): void;
+  /** When DNA dates the story's group's lineages has loaded: the story is drawn again with it. */
+  dated(loaded: LifeDated): void;
+  /** The doors as the literature dates them have loaded: the story is drawn again with them. */
+  doorReadings(loaded: LifeDoorReadings): void;
   /** Where the story's living kinds are recorded today, and the file that says so; null for none. */
   living(shown: LivingShown | null, from: LifeLiving | null): void;
 }
@@ -59,6 +67,7 @@ function frame(actions: PanelActions, why: HTMLElement | null) {
     living: element('p', { class: 'life-note life-living' }),
     chapters: element('ol', { class: 'life-chapters' }),
     spread: element('div', { class: 'life-spread' }),
+    doorsTold: element('div', { class: 'life-doors-told' }),
     within: element('div', { class: 'life-branches' }),
     note: element('p', { class: 'life-note' }),
     credits: element('div', { class: 'life-credits-slot' }),
@@ -81,6 +90,7 @@ function frame(actions: PanelActions, why: HTMLElement | null) {
     element('h3', {}, 'Moments'),
     parts.chapters,
     parts.spread,
+    parts.doorsTold,
     element('h3', {}, 'Further in'),
     parts.within,
     parts.note,
@@ -125,12 +135,42 @@ interface Seen {
   readonly pictures: LifePictures | null;
   readonly doors: LifeDoors | null;
   readonly spread: LifeSpread | null;
+  readonly dated: LifeDated | null;
+  readonly doorReadings: LifeDoorReadings | null;
 }
 interface Drawn {
   readonly chart: StoryChart;
   readonly doorRows: readonly DoorRow[];
   /** The silhouettes shown with the story, for the credits. */
   readonly silhouettes: Silhouette[];
+}
+
+/** The named doors on the story's chart, once both the doors and their readings have come. */
+function namedOf(seen: Seen, rows: readonly DoorRow[]): ReturnType<typeof namedOn> {
+  return seen.doors === null || seen.doorReadings === null
+    ? []
+    : namedOn(seen.doorReadings, seen.doors, rows);
+}
+
+/** What DNA says of the story's lineage, and the doors on its chart as the literature dates them. */
+function drawTold(
+  made: ReturnType<typeof frame>,
+  story: Story,
+  seen: Seen,
+  named: ReturnType<typeof namedOn>,
+  goTo: PanelActions['goTo'],
+): void {
+  const dating = story.focus ?? story.clade;
+  const lineage =
+    seen.spread === null ? null : spreadOf(seen.spread, story.data.id, story.data, story.clade);
+  const readings = seen.dated === null ? [] : readingsOf(seen.dated, story.data, dating);
+  made.spread.replaceChildren(
+    ...datedSection(story, dating, readings, goTo),
+    ...(lineage === null ? [] : spreadSection(lineage, goTo)),
+  );
+  made.doorsTold.replaceChildren(
+    ...(seen.doors === null ? [] : doorReadingsSection(named, seen.doors, goTo)),
+  );
 }
 
 /** The parts that change only with the story: drawn once for each. */
@@ -160,14 +200,18 @@ function drawStory(
     }),
   );
   const rows = seen.doors === null ? [] : doorRows(story, seen.doors);
-  const chart = storyChart(story, rows, (ma) => {
-    actions.goTo(ma, null);
-  });
+  const named = namedOf(seen, rows);
+  const chart = storyChart(
+    story,
+    rows,
+    (ma) => {
+      actions.goTo(ma, null);
+    },
+    new Map(named.map(({ door, row }) => [row, door])),
+  );
   made.chart.replaceChildren(chart.root);
   made.chapters.replaceChildren(...chapterList(story, actions.goTo));
-  const lineage =
-    seen.spread === null ? null : spreadOf(seen.spread, story.data.id, story.data, clade);
-  made.spread.replaceChildren(...(lineage === null ? [] : spreadSection(lineage, actions.goTo)));
+  drawTold(made, story, seen, named, actions.goTo);
   made.within.replaceChildren(
     ...branchChips(
       story,
@@ -212,6 +256,50 @@ function sayLiving(
   );
 }
 
+/** What a moment shows besides the story: the living records at today, and their credits. */
+interface Moment {
+  readonly pictures: LifePictures | null;
+  readonly living: { readonly shown: LivingShown; readonly from: LifeLiving } | null;
+}
+
+function showCredits(
+  made: ReturnType<typeof frame>,
+  silhouettes: readonly Silhouette[],
+  ofMoment: readonly Silhouette[],
+): void {
+  const list = silhouetteCredits([...silhouettes, ...ofMoment]);
+  if (list !== null) list.open = made.credits.querySelector('details')?.open === true;
+  made.credits.replaceChildren(...(list === null ? [] : [list]));
+}
+
+/** The parts that change with the moment. */
+function drawMoment(
+  made: ReturnType<typeof frame>,
+  told: Story,
+  drawn: Drawn,
+  ma: number | null,
+  { pictures, living }: Moment,
+): void {
+  const ofMoment: Silhouette[] = [];
+  if (ma === null) {
+    drawn.chart.mark(-1);
+    made.now.replaceChildren(
+      element('p', {}, 'Play its story, or tap the chart or a moment to go to its time.'),
+    );
+  } else {
+    const step = stepAt(told, ma);
+    drawn.chart.mark(told.steps.findIndex((each) => each.ma === step));
+    made.now.replaceChildren(
+      ...nowBox(told, step, ma, { pictures, doors: drawn.doorRows, shown: ofMoment }),
+    );
+    markChapters(made.chapters, step);
+  }
+  markSpread(made.spread, ma, told.data.stepMa);
+  markSpread(made.doorsTold, ma, told.data.stepMa);
+  sayLiving(made.living, ma !== null && stepAt(told, ma) === 0 ? living : null, told);
+  showCredits(made, drawn.silhouettes, ofMoment);
+}
+
 export function createLifePanel(actions: PanelActions, why: HTMLElement | null = null): LifePanel {
   const made = frame(actions, why);
   /** The story drawn, with what drawing it left; null when it must be drawn again. */
@@ -221,34 +309,9 @@ export function createLifePanel(actions: PanelActions, why: HTMLElement | null =
   let pictures: LifePictures | null = null;
   let doors: LifeDoors | null = null;
   let spread: LifeSpread | null = null;
+  let dated: LifeDated | null = null;
+  let doorReadings: LifeDoorReadings | null = null;
   let living: { readonly shown: LivingShown; readonly from: LifeLiving } | null = null;
-
-  function showCredits(silhouettes: readonly Silhouette[], ofMoment: readonly Silhouette[]): void {
-    const list = silhouetteCredits([...silhouettes, ...ofMoment]);
-    if (list !== null) list.open = made.credits.querySelector('details')?.open === true;
-    made.credits.replaceChildren(...(list === null ? [] : [list]));
-  }
-
-  /** The parts that change with the moment. */
-  function drawMoment(told: Story, drawn: Drawn, ma: number | null): void {
-    const ofMoment: Silhouette[] = [];
-    if (ma === null) {
-      drawn.chart.mark(-1);
-      made.now.replaceChildren(
-        element('p', {}, 'Play its story, or tap the chart or a moment to go to its time.'),
-      );
-    } else {
-      const step = stepAt(told, ma);
-      drawn.chart.mark(told.steps.findIndex((each) => each.ma === step));
-      made.now.replaceChildren(
-        ...nowBox(told, step, ma, { pictures, doors: drawn.doorRows, shown: ofMoment }),
-      );
-      markChapters(made.chapters, step);
-    }
-    markSpread(made.spread, ma, told.data.stepMa);
-    sayLiving(made.living, ma !== null && stepAt(told, ma) === 0 ? living : null, told);
-    showCredits(drawn.silhouettes, ofMoment);
-  }
 
   return {
     root: made.root,
@@ -261,8 +324,13 @@ export function createLifePanel(actions: PanelActions, why: HTMLElement | null =
       pictures = loaded;
     },
     spread(loaded) {
-      if (loaded !== spread) kept = null;
-      spread = loaded;
+      [kept, spread] = [loaded === spread ? kept : null, loaded];
+    },
+    dated(loaded) {
+      [kept, dated] = [loaded === dated ? kept : null, loaded];
+    },
+    doorReadings(loaded) {
+      [kept, doorReadings] = [loaded === doorReadings ? kept : null, loaded];
     },
     living(shown, from) {
       living = shown === null || from === null ? null : { shown, from };
@@ -285,10 +353,13 @@ export function createLifePanel(actions: PanelActions, why: HTMLElement | null =
       }
       made.body.hidden = false;
       if (kept?.story !== told) {
-        kept = { story: told, drawn: drawStory(made, told, { pictures, doors, spread }, actions) };
+        kept = {
+          story: told,
+          drawn: drawStory(made, told, { pictures, doors, spread, dated, doorReadings }, actions),
+        };
       }
       made.play.textContent = playing ? 'Play from the start' : 'Play its story';
-      drawMoment(told, kept.drawn, ma);
+      drawMoment(made, told, kept.drawn, ma, { pictures, living });
     },
   };
 }

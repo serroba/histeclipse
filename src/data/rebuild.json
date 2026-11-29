@@ -313,6 +313,16 @@
         "www.gbif.org"
       ]
     },
+    "histeclipse-pipeline life-dated": {
+      "what": "write when DNA dates each mammal lineage's split and its kinds' first branching",
+      "writes": ["public/data/life-stories"],
+      "fetches": ["doi.org", "raw.githubusercontent.com"]
+    },
+    "histeclipse-pipeline life-door-readings": {
+      "what": "write the doors between continents as published studies date them, kept by hand",
+      "writes": ["public/data/life-stories"],
+      "fetches": []
+    },
     "histeclipse-pipeline life-spread": {
       "what": "write what DNA says of where lineages arose and when they reached other lands",
       "writes": ["public/data/life-stories"],

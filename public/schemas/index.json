@@ -404,6 +404,22 @@
       ]
     },
     {
+      "id": "life-dated",
+      "title": "When DNA dates a lineage",
+      "schema": "life-dated.schema.json",
+      "files": [
+        "life-stories/dated-mammals.json"
+      ]
+    },
+    {
+      "id": "life-door-readings",
+      "title": "The doors between continents as published studies date them",
+      "schema": "life-door-readings.schema.json",
+      "files": [
+        "life-stories/door-readings.json"
+      ]
+    },
+    {
       "id": "life-doors",
       "title": "Doors between the continents",
       "schema": "life-doors.schema.json",

@@ -65,6 +65,16 @@ describe('the files an animal’s story is told from', () => {
     expect(asked.filter((url) => url.endsWith('spread.json'))).toHaveLength(1);
   });
 
+  it('asks with them for the doors as the literature dates them', async () => {
+    const { files, asked } = site();
+    expect(files.doorReadings()).toBeNull();
+    await files.load('mammals');
+    await vi.waitFor(() => {
+      expect(files.doorReadings()?.doors.length).toBe(7);
+    });
+    expect(asked.filter((url) => url.endsWith('door-readings.json'))).toHaveLength(1);
+  });
+
   it('loads every group for finding an animal in any', async () => {
     const { files } = site();
     expect((await files.all()).map((data) => data.id)).toEqual([...LIFE_GROUPS]);
@@ -81,6 +91,18 @@ describe('the files an animal’s story is told from', () => {
     expect(asked.filter((url) => url.endsWith('living-birds.json'))).toHaveLength(1);
     expect(asked.some((url) => url.endsWith('living-mammals.json'))).toBe(false);
     expect(arrived).toHaveBeenCalled();
+  });
+
+  it('asks when DNA dates a group’s lineages when first wanted, once, and only where there is such a file', async () => {
+    const { files, asked } = site();
+    expect(files.dated('birds')).toBeNull();
+    expect(files.dated('mammals')).toBeNull();
+    expect(files.dated('mammals')).toBeNull();
+    await vi.waitFor(() => {
+      expect(files.dated('mammals')?.views).toHaveLength(2);
+    });
+    expect(asked.filter((url) => url.endsWith('dated-mammals.json'))).toHaveLength(1);
+    expect(asked.some((url) => url.endsWith('dated-birds.json'))).toBe(false);
   });
 
   it('finds among the groups that load when one fails', async () => {
