@@ -492,6 +492,34 @@
       "version": 1,
       "kind": "additive",
       "what": "Gains the header: its sources by their ids in the site's registry, credit, licence, the day accessed and what the site changed (#1318)."
+    },
+    {
+      "contract": "famous-eclipses",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains the header: its sources by their ids in the site's registry, credit, licence, the day accessed and what the site changed (#1318)."
+    },
+    {
+      "contract": "passages",
+      "date": "2026-11-29",
+      "version": 3,
+      "kind": "additive",
+      "what": "Gains the header: its sources by their ids in the site's registry, credit, licence, the day accessed and what the site changed (#1318)."
+    },
+    {
+      "contract": "planetary-boundaries",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains the header: its sources by their ids in the site's registry, credit, licence, the day accessed and what the site changed (#1318)."
+    },
+    {
+      "contract": "telescopes",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains the header: its sources by their ids in the site's registry, credit, licence, the day accessed and what the site changed (#1318)."
     }
   ]
 }

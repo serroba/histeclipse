@@ -1,5 +1,10 @@
 {
  "schemaVersion": 1,
+ "sources": ["almaObservatory", "birrCastle", "caltechTelescopes", "carnegieMtWilson", "casFast", "chandraCxc", "csiroParkes", "esaTelescopes", "esoTelescopes", "fashi2026", "iacGtc", "ikiSrg", "jodrellBank", "keckObservatory", "mitTess", "mpcObservatoryCodes", "mpeErosita", "naojSubaru", "nasaTelescopes", "nraoVla", "nsfArecibo", "osmSlough", "rmgHerschel", "rubinObservatory", "scienceMuseumHerschel", "skaObservatory", "uchicagoYerkes"],
+ "credit": "Compiled by hand for histeclipse from each telescope's operators and records, each telescope with the sources it rests on",
+ "licence": "public domain (NASA, NSF); CC BY 4.0 (ESO); ODbL 1.0 (OpenStreetMap); none stated (the rest)",
+ "accessed": "2026-11-18",
+ "changes": "About forty telescopes chosen by stated criteria and described in the site's words, each with its sources; the day given as accessed is the day this file was last changed",
  "telescopes": [
   {
    "id": "webb",

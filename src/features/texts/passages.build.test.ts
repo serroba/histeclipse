@@ -42,6 +42,13 @@ describe('the passages file', () => {
     const record = await loadSpacecraft('spacecraft.json', serve(spacecraft));
     const built: Passages = {
       schemaVersion: 3,
+      // The header (#1318): the site's own texts, each passage with the sources it rests on.
+      sources: ['sitePassages'],
+      credit: 'histeclipse: the site’s own texts, each passage with the sources it rests on',
+      licence: 'Non-commercial use with credit',
+      accessed: '2026-11-29',
+      changes:
+        'Written for this site from its whys, moons, famous eclipses, missions, stories, telescopes and extinctions, and rewritten whenever they change; the day given as accessed is the day this header was added',
       passages: [
         ...whyPassages(
           WHYS,

@@ -10,6 +10,7 @@ import type { Selection } from './eclipseKind';
 import { calendarDateOf, julianDay, type CalendarDate } from '../time/julianDay';
 import { astronomicalYear } from '../time/year';
 import { getJson, type Fetch } from '../util/fetchJson';
+import { HEADER_ADDED } from './header';
 
 const DATE = /^(-?\d{1,5})-(\d{2})-(\d{2})$/;
 
@@ -46,6 +47,7 @@ const FamousEclipseSchema = v.strictObject({
 export const FamousEclipsesSchema = v.pipe(
   v.strictObject({
     schemaVersion: v.literal(1),
+    ...HEADER_ADDED,
     note: v.string(),
     eclipses: v.array(FamousEclipseSchema),
   }),
