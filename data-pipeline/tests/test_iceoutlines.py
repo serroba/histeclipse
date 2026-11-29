@@ -22,6 +22,7 @@ from histeclipse_pipeline.iceoutlines import (
     to_lon_lat,
     unwrapped,
 )
+from tests.contracts import breaches
 
 if TYPE_CHECKING:
     from histeclipse_pipeline.sky import Json
@@ -107,6 +108,7 @@ def test_outlines_come_back_in_degrees_with_small_rings_dropped() -> None:
 def test_the_site_file_lists_every_slice_with_its_hypotheses() -> None:
     ring = [(-100.0, 50.0), (-60.0, 50.0), (-60.0, 70.0), (-100.0, 50.0)]
     data = outlines_file({("MIS 6", "best"): [ring]})
+    assert breaches("icesheets-batchelor", data) == []
     assert data["schemaVersion"] == 2
     slices = data["slices"]
     assert isinstance(slices, list)

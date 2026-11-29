@@ -14,6 +14,7 @@ from histeclipse_pipeline.paleo_co2 import (
     method_of,
     read_archive,
 )
+from tests.contracts import breaches
 
 if TYPE_CHECKING:
     from openpyxl.worksheet.worksheet import Worksheet
@@ -153,6 +154,7 @@ def test_the_site_file_has_methods_studies_and_compact_estimates() -> None:
     younger = Estimate(55.709, 652.4, 518.0, 822.0, "Boron", HAYNES)
     unlinked = Estimate(1.0, 280.0, None, None, "Boron", Study("", 2001, "NA"))
     data = archive_file([older, younger, unlinked], "2026-11-04")
+    assert breaches("air-co2-archive", data) == []
     assert data["accessed"] == "2026-11-04"
     methods = data["methods"]
     assert isinstance(methods, list)

@@ -12,6 +12,7 @@ from histeclipse_pipeline.life_spread import (
     spread_file,
     write_life_spread,
 )
+from tests.contracts import breaches
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -47,6 +48,7 @@ def test_a_land_is_placed_where_it_lay_at_the_step_nearest_the_moment() -> None:
 
 def test_each_lineage_has_its_views_apart_and_each_moment_its_place() -> None:
     built = spread_file(numbers(), seeds(), "2026-11-29")
+    assert breaches("life-spread", built) == []
     assert built["sources"] == ["moyle2016", "oliveros2019", "wright2008", "gplates"]
     lineages = built["lineages"]
     assert isinstance(lineages, list)

@@ -5,6 +5,7 @@ import struct
 import pytest
 
 from histeclipse_pipeline.macrostrat import decode_units, fields, rings_of, rocks_file
+from tests.contracts import breaches
 
 
 def varint(value: int) -> bytes:
@@ -92,6 +93,7 @@ def test_decodes_polygon_units_with_their_ages_and_colour() -> None:
         "#1A9D6F",
     )
     data = rocks_file([unit], "2026-11-03")
+    assert breaches("rocks", data) == []
     assert data["accessed"] == "2026-11-03"
     units = data["units"]
     assert isinstance(units, list)

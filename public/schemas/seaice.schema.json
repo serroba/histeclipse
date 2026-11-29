@@ -52,6 +52,7 @@
             "pattern": "^[a-z0-9-]+\\.png$"
           },
           "extent": {
+            "description": "Share of Earth's surface with at least 15% cover at some time of year.",
             "type": "number",
             "minimum": 0,
             "maximum": 1

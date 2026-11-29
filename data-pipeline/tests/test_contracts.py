@@ -7,7 +7,11 @@ import pytest
 
 from tests.contracts import DATA, breaches, listed
 
-HELD = [(contract["id"], file) for contract in listed() for file in contract["files"]]
+HELD = [
+    (contract["id"], file)
+    for contract in listed()
+    for file in contract.get("files", contract.get("sample", []))
+]
 
 
 def test_there_are_contracts_to_keep() -> None:

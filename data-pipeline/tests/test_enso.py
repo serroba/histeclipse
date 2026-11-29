@@ -15,6 +15,7 @@ from histeclipse_pipeline.enso import (
     phase_of,
     write_enso,
 )
+from tests.contracts import breaches
 from tests.json_values import read_json
 
 if TYPE_CHECKING:
@@ -89,6 +90,7 @@ def test_writes_both_indices_with_their_episodes(tmp_path: Path) -> None:
     count = write_enso([(RONI, roni), (ONI, oni)], tmp_path, "2026-11-19")
     assert count == 2
     written = read_json(tmp_path / "index.json")
+    assert breaches("enso", written) == []
     assert isinstance(written, dict)
     assert written["schemaVersion"] == 1
     assert written["accessed"] == "2026-11-19"

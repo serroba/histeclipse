@@ -59,6 +59,30 @@
       ]
     },
     {
+      "id": "carbon-budget-global",
+      "title": "The global carbon budget",
+      "schema": "carbon-budget-global.schema.json",
+      "files": [
+        "carbon-budget/global.json"
+      ]
+    },
+    {
+      "id": "carbon-budget-national-emissions",
+      "title": "Each country’s emissions",
+      "schema": "carbon-budget-national-emissions.schema.json",
+      "files": [
+        "carbon-budget/national-emissions.json"
+      ]
+    },
+    {
+      "id": "carbon-budget-national-warming",
+      "title": "The warming each country’s emissions caused",
+      "schema": "carbon-budget-national-warming.schema.json",
+      "files": [
+        "carbon-budget/national-warming.json"
+      ]
+    },
+    {
       "id": "cenogrid",
       "title": "The Cenozoic’s isotopes (CENOGRID)",
       "schema": "cenogrid.schema.json",
@@ -113,6 +137,17 @@
       "schema": "empires.schema.json",
       "files": [
         "empires/index.json"
+      ]
+    },
+    {
+      "id": "empires-century",
+      "title": "A century of past states’ borders",
+      "schema": "empires-century.schema.json",
+      "pattern": "empires/<first year>.json",
+      "sample": [
+        "empires/-3400.json",
+        "empires/0.json",
+        "empires/2000.json"
       ]
     },
     {
@@ -195,6 +230,24 @@
       "schema": "genomes-aadr.schema.json",
       "files": [
         "genomes/aadr.json"
+      ]
+    },
+    {
+      "id": "genomes-people",
+      "title": "A thousand of the ancient genomes’ people",
+      "schema": "genomes-people.schema.json",
+      "pattern": "genomes/people/<n>.json",
+      "sample": [
+        "genomes/people/0.json",
+        "genomes/people/10.json"
+      ]
+    },
+    {
+      "id": "glaciers",
+      "title": "The glaciers’ mass change",
+      "schema": "glaciers.schema.json",
+      "files": [
+        "glaciers/index.json"
       ]
     },
     {
@@ -366,6 +419,17 @@
       ]
     },
     {
+      "id": "lunar-eclipses",
+      "title": "A century of lunar eclipses",
+      "schema": "lunar-eclipses.schema.json",
+      "pattern": "lunar/<first year>.json",
+      "sample": [
+        "lunar/-4000.json",
+        "lunar/0.json",
+        "lunar/2000.json"
+      ]
+    },
+    {
       "id": "moon-orbits",
       "title": "Mean orbits of the planets’ moons",
       "schema": "moon-orbits.schema.json",
@@ -379,6 +443,14 @@
       "schema": "ocean-currents.schema.json",
       "files": [
         "ocean-currents/index.json"
+      ]
+    },
+    {
+      "id": "ocean-heat",
+      "title": "The heat the ocean and the Earth have taken up",
+      "schema": "ocean-heat.schema.json",
+      "files": [
+        "ocean-heat/index.json"
       ]
     },
     {
@@ -419,6 +491,17 @@
       "schema": "ohm.schema.json",
       "files": [
         "ohm/index.json"
+      ]
+    },
+    {
+      "id": "ohm-century",
+      "title": "A century of OpenHistoricalMap’s borders",
+      "schema": "ohm-century.schema.json",
+      "pattern": "ohm/<first year>.json",
+      "sample": [
+        "ohm/-4000.json",
+        "ohm/0.json",
+        "ohm/2100.json"
       ]
     },
     {
@@ -488,6 +571,14 @@
       ]
     },
     {
+      "id": "permafrost",
+      "title": "Permafrost: boreholes and extent",
+      "schema": "permafrost.schema.json",
+      "files": [
+        "permafrost/index.json"
+      ]
+    },
+    {
       "id": "phanda",
       "title": "Temperature by geological stage (PhanDA)",
       "schema": "phanda.schema.json",
@@ -538,6 +629,17 @@
       ]
     },
     {
+      "id": "plate-boundaries-frame",
+      "title": "The plates’ boundaries at one age",
+      "schema": "plate-boundaries-frame.schema.json",
+      "pattern": "plate-boundaries/<Ma>.json",
+      "sample": [
+        "plate-boundaries/0.json",
+        "plate-boundaries/500.json",
+        "plate-boundaries/1800.json"
+      ]
+    },
+    {
       "id": "plates",
       "title": "Where the continents were, back to 1,800 Ma",
       "schema": "plates.schema.json",
@@ -562,6 +664,14 @@
       ]
     },
     {
+      "id": "precipitation",
+      "title": "Precipitation: its trends",
+      "schema": "precipitation.schema.json",
+      "files": [
+        "precipitation/index.json"
+      ]
+    },
+    {
       "id": "radiocarbon",
       "title": "Radiocarbon calibration curves",
       "schema": "radiocarbon.schema.json",
@@ -575,6 +685,17 @@
       "schema": "radiocarbon-dates-heat.schema.json",
       "files": [
         "radiocarbon-dates/heat.json"
+      ]
+    },
+    {
+      "id": "radiocarbon-dates-tile",
+      "title": "Radiocarbon dates of one tile",
+      "schema": "radiocarbon-dates-tile.schema.json",
+      "pattern": "radiocarbon-dates/tiles/<south>_<west>.json",
+      "sample": [
+        "radiocarbon-dates/tiles/-10_-40.json",
+        "radiocarbon-dates/tiles/20_10.json",
+        "radiocarbon-dates/tiles/70_80.json"
       ]
     },
     {
@@ -666,6 +787,17 @@
       ]
     },
     {
+      "id": "solar-eclipses",
+      "title": "A century of solar eclipses",
+      "schema": "solar-eclipses.schema.json",
+      "pattern": "solar/<first year>.json",
+      "sample": [
+        "solar/-4000.json",
+        "solar/0.json",
+        "solar/2000.json"
+      ]
+    },
+    {
       "id": "solar-holocene",
       "title": "The Sun through the Holocene",
       "schema": "solar-holocene.schema.json",
@@ -687,6 +819,14 @@
       "schema": "spacecraft-paths.schema.json",
       "files": [
         "spacecraft-paths.json"
+      ]
+    },
+    {
+      "id": "ssp-pathways",
+      "title": "The SSP pathways",
+      "schema": "ssp-pathways.schema.json",
+      "files": [
+        "ssp-pathways/index.json"
       ]
     },
     {

@@ -20,6 +20,7 @@ from histeclipse_pipeline.precipitation import (
     yearly,
 )
 from histeclipse_pipeline.water_cycle import decode
+from tests.contracts import breaches
 from tests.manifests import by_id, manifest, mapping, number, numbers, pixel
 from tests.netcdf3_files import Var, netcdf3
 
@@ -147,7 +148,8 @@ def test_writes_trend_maps_and_curves_for_both_records(tmp_path: Path) -> None:
     assert build(gpcc, gauged, gpcp, out) == 3
     index = manifest(out)
     assert index["baseline"] == "1981\u20132010"
-    assert set(mapping(index["sources"])) == {"GPCC", "GPCP"}
+    assert set(mapping(index["providers"])) == {"GPCC", "GPCP"}
+    assert breaches("precipitation", index) == []
     maps = by_id(index["maps"])
     assert maps["gpcc-1951"]["period"] == [1951, 2024]
     assert maps["gpcp-1980"]["coverage"] == "land and sea"

@@ -7,6 +7,7 @@ from histeclipse_pipeline.fossils import (
     genera,
     parse_occurrences,
 )
+from tests.contracts import breaches
 
 CSV = """"occurrence_no","accepted_name","max_ma","min_ma","paleomodel","paleolng","paleolat"
 "1","Tyrannosaurus rex","72.1","66","scotese","-80.2","51.3"
@@ -63,6 +64,7 @@ def test_the_site_file_lists_each_group_with_its_counts_and_genera() -> None:
     data = fossils_file(
         [("dinosaurs", "Non-avian dinosaurs", 6, counts(found), genera(found))], "2026-11-03"
     )
+    assert breaches("fossils", data) == []
     assert data["schemaVersion"] == 2
     assert data["accessed"] == "2026-11-03"
     assert data["genera"] == ["Triceratops", "Tyrannosaurus"]

@@ -1,0 +1,478 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "The glaciers’ mass change",
+  "description": "The world’s glaciers and each of the 19 regions: mass change by calendar year in gigatonnes and metres of water equivalent with their errors, each method’s estimate by hydrological year, and the change in surface elevation over four periods.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "format": "uri"
+    },
+    "units": {
+      "type": "object",
+      "properties": {
+        "gt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mwe": {
+          "type": "string",
+          "minLength": 1
+        },
+        "area": {
+          "description": "The glaciers' area in the first year, km².",
+          "type": "string",
+          "minLength": 1
+        },
+        "dh": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "gt",
+        "mwe",
+        "area",
+        "dh"
+      ],
+      "additionalProperties": false
+    },
+    "years": {
+      "description": "How the two kinds of year are counted.",
+      "type": "string",
+      "minLength": 1
+    },
+    "uncertainty": {
+      "type": "string",
+      "minLength": 1
+    },
+    "methods": {
+      "type": "object",
+      "properties": {
+        "combined": {
+          "type": "string",
+          "minLength": 1
+        },
+        "altimetry": {
+          "type": "string",
+          "minLength": 1
+        },
+        "gravimetry": {
+          "type": "string",
+          "minLength": 1
+        },
+        "demdiff_and_glaciological": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "combined",
+        "altimetry",
+        "gravimetry",
+        "demdiff_and_glaciological"
+      ],
+      "additionalProperties": false
+    },
+    "hugonnet": {
+      "description": "Hugonnet et al.'s change in surface elevation over each period, with its error.",
+      "type": "object",
+      "properties": {
+        "credit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "credit",
+        "url"
+      ],
+      "additionalProperties": false
+    },
+    "world": {
+      "type": "object",
+      "properties": {
+        "years": {
+          "description": "How the two kinds of year are counted.",
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "area": {
+          "description": "The glaciers' area in the first year, km².",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "gt": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "gtError": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "mwe": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "mweError": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        }
+      },
+      "required": [
+        "years",
+        "area",
+        "gt",
+        "gtError",
+        "mwe",
+        "mweError"
+      ],
+      "additionalProperties": false
+    },
+    "regions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "rgi": {
+            "description": "Its number in the Randolph Glacier Inventory.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 19
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "calendar": {
+            "type": "object",
+            "properties": {
+              "years": {
+                "description": "How the two kinds of year are counted.",
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "area": {
+                "description": "The glaciers' area in the first year, km².",
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "gt": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "gtError": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "mwe": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "mweError": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "years",
+              "area",
+              "gt",
+              "gtError",
+              "mwe",
+              "mweError"
+            ],
+            "additionalProperties": false
+          },
+          "methods": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "description": "When each hydrological year begins, as a decimal year.",
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "combined": {
+                "type": "object",
+                "properties": {
+                  "gt": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "gtError": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "gt",
+                  "gtError"
+                ],
+                "additionalProperties": false
+              },
+              "altimetry": {
+                "type": "object",
+                "properties": {
+                  "gt": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "gtError": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "gt",
+                  "gtError"
+                ],
+                "additionalProperties": false
+              },
+              "gravimetry": {
+                "type": "object",
+                "properties": {
+                  "gt": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "gtError": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "gt",
+                  "gtError"
+                ],
+                "additionalProperties": false
+              },
+              "demdiff_and_glaciological": {
+                "type": "object",
+                "properties": {
+                  "gt": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "gtError": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "gt",
+                  "gtError"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "start",
+              "combined",
+              "demdiff_and_glaciological"
+            ],
+            "additionalProperties": false
+          },
+          "hugonnet": {
+            "description": "Hugonnet et al.'s change in surface elevation over each period, with its error.",
+            "type": "object",
+            "properties": {
+              "periods": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "minItems": 2
+                }
+              },
+              "dh": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "dhError": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "periods",
+              "dh",
+              "dhError"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "rgi",
+          "label",
+          "calendar",
+          "methods",
+          "hugonnet"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "source",
+    "units",
+    "years",
+    "uncertainty",
+    "methods",
+    "hugonnet",
+    "world",
+    "regions"
+  ],
+  "additionalProperties": false
+}

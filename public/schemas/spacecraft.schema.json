@@ -31,6 +31,7 @@
         "type": "object",
         "properties": {
           "id": {
+            "description": "GCAT's id: \"D\" for a craft beyond Earth orbit, \"S\" for one in its satellite catalogue.",
             "type": "string",
             "pattern": "^[DS]\\d+$"
           },
@@ -42,6 +43,7 @@
             "type": "string"
           },
           "nssdc": {
+            "description": "NSSDCA's identifier for its page on the craft, or its carrier's; null where it has none.",
             "anyOf": [
               {
                 "type": "string"
@@ -129,6 +131,7 @@
             "type": "string"
           },
           "orbit": {
+            "description": "A craft that stays about Earth (#795): its orbit's heights above the ground, km, its tilt to the equator, degrees, and when they were measured.",
             "type": "object",
             "properties": {
               "perigeeKm": {
@@ -226,11 +229,13 @@
       }
     },
     "aboutEarth": {
+      "description": "The craft in the layer that never left Earth orbit (#795), each a named exception.",
       "type": "array",
       "items": {
         "type": "object",
         "properties": {
           "id": {
+            "description": "GCAT's id: \"D\" for a craft beyond Earth orbit, \"S\" for one in its satellite catalogue.",
             "type": "string",
             "pattern": "^[DS]\\d+$"
           },
@@ -242,6 +247,7 @@
             "type": "string"
           },
           "nssdc": {
+            "description": "NSSDCA's identifier for its page on the craft, or its carrier's; null where it has none.",
             "anyOf": [
               {
                 "type": "string"
@@ -329,6 +335,7 @@
             "type": "string"
           },
           "orbit": {
+            "description": "A craft that stays about Earth (#795): its orbit's heights above the ground, km, its tilt to the equator, degrees, and when they were measured.",
             "type": "object",
             "properties": {
               "perigeeKm": {
@@ -442,6 +449,7 @@
             "type": "string"
           },
           "nssdc": {
+            "description": "NSSDCA's identifier for its page on the craft, or its carrier's; null where it has none.",
             "anyOf": [
               {
                 "type": "string"

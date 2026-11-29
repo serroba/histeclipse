@@ -25,6 +25,7 @@ from histeclipse_pipeline.permafrost import (
     trend,
     write_permafrost,
 )
+from tests.contracts import breaches
 from tests.json_values import json_round_trip, read_json
 
 if TYPE_CHECKING:
@@ -193,6 +194,7 @@ def test_writes_the_index(tmp_path: Path) -> None:
     count = write_permafrost(holes, extents, tmp_path)
     assert count == 12 + len(extents)
     index = read_json(tmp_path / "index.json")
+    assert breaches("permafrost", index) == []
     assert isinstance(index, dict)
     assert index == json_round_trip(index_file(holes, extents))
     extent_part = index["extent"]

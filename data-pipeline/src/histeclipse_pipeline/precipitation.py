@@ -288,14 +288,27 @@ def _curve(
     return {"id": name, "source": source, "years": list[Json](kept), "values": list[Json](values)}
 
 
+#: The day the served index was last written.
+ACCESSED = "2026-11-12"
+
+
 def index_file(layers: list[Json], curves: list[Json]) -> dict[str, Json]:
     """Build the manifest the web app reads: credits, units, encoding, maps and curves."""
     first, last = BASE
     return {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
+        "sources": ["gpcc2025", "gpcpV23"],
         "credit": f"{GPCC_CREDIT}. {GPCP_CREDIT}",
+        "licence": "CC BY 4.0 (GPCC); public, no restrictions on use (GPCP)",
+        "accessed": ACCESSED,
+        "changes": (
+            "Yearly totals, their trends and the means over land and over the globe computed "
+            "for this site, the trends packed into images; the day given as accessed is the "
+            "day this file was last written"
+        ),
         "source": GPCC_SOURCE,
-        "sources": {
+        # Version 1 kept these under ``sources``, where the header's list of ids now is.
+        "providers": {
             "GPCC": {"credit": GPCC_CREDIT, "source": GPCC_SOURCE, "licence": "CC BY 4.0"},
             "GPCP": {
                 "credit": GPCP_CREDIT,

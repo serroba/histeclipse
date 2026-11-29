@@ -21,6 +21,7 @@ from histeclipse_pipeline.sealevel_modern import (
     series_json,
     write_modern,
 )
+from tests.contracts import breaches
 from tests.json_values import read_json
 
 if TYPE_CHECKING:
@@ -142,6 +143,7 @@ def test_writes_the_series_and_the_trend_image(tmp_path: Path) -> None:
     )
     assert points == 6
     index = read_json(folder / "index.json")
+    assert breaches("sealevel-modern", index) == []
     assert isinstance(index, dict)
     assert index["schemaVersion"] == 1
     assert index["units"] == "mm"

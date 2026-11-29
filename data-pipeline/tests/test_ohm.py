@@ -12,6 +12,7 @@ from histeclipse_pipeline.ohm import (
     write_ohm,
 )
 from histeclipse_pipeline.vector_tiles import Feature, Layer
+from tests.contracts import breaches
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -85,6 +86,7 @@ def test_files_borders_by_century_once_each() -> None:
     assert sorted(centuries) == [-900, -800]
     assert centuries[-900] == ([border], [label])
     file = century_file(-800, *centuries[-800])
+    assert breaches("ohm-century", file) == []
     assert file["borders"] == [{"from": -858, "to": -744, "points": [1000, 2000, 1150, 2125]}]
     assert file["labels"] == [
         {

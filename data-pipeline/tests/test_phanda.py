@@ -13,6 +13,7 @@ from histeclipse_pipeline.phanda import (
     read_percentiles,
     write_phanda,
 )
+from tests.contracts import breaches
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -52,6 +53,7 @@ def test_refuses_percentiles_out_of_order() -> None:
 
 def test_builds_one_row_per_stage_with_names_beside() -> None:
     data = phanda_file(read_percentiles(TEXT))
+    assert breaches("phanda", data) == []
     assert data["schemaVersion"] == 1
     assert data["credit"] == CREDIT
     assert data["source"] == SOURCE

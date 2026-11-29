@@ -19,6 +19,7 @@ from histeclipse_pipeline.ssp_pathways import (
     same_history,
     write_pathways,
 )
+from tests.contracts import breaches
 from tests.json_values import read_json
 
 if TYPE_CHECKING:
@@ -144,6 +145,7 @@ def test_fails_when_a_scenario_has_no_row() -> None:
 def test_writes_the_index_and_counts_its_points(tmp_path: Path) -> None:
     count = write_pathways(_inputs(), tmp_path / "ssp")
     written = read_json(tmp_path / "ssp" / "index.json")
+    assert breaches("ssp-pathways", written) == []
     assert isinstance(written, dict)
     variables = written["variables"]
     assert isinstance(variables, list)

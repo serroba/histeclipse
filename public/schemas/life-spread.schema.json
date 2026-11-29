@@ -8,6 +8,7 @@
       "const": 1
     },
     "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
       "type": "array",
       "items": {
         "type": "string",
@@ -16,18 +17,22 @@
       "minItems": 1
     },
     "credit": {
+      "description": "Whom to credit, in words.",
       "type": "string",
       "minLength": 1
     },
     "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
       "type": "string",
       "minLength": 1
     },
     "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
       "type": "string",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
     },
     "changes": {
+      "description": "What this site did to the source's data.",
       "type": "string",
       "minLength": 1
     },
@@ -45,6 +50,7 @@
             "minLength": 1
           },
           "pbdb": {
+            "description": "The branch it is of: its number in the group's story file.",
             "type": "integer",
             "minimum": 0
           },
@@ -79,6 +85,7 @@
                         "minimum": 0
                       },
                       "pbdb": {
+                        "description": "The branch it is of: its number in the group's story file.",
                         "type": "integer",
                         "minimum": 0
                       },
@@ -91,6 +98,7 @@
                         "minLength": 1
                       },
                       "at": {
+                        "description": "The land it happened in, and where that land lay then; null if the study names none.",
                         "anyOf": [
                           {
                             "type": "string",
@@ -125,6 +133,7 @@
                         ]
                       },
                       "to": {
+                        "description": "The lands its line reached from there.",
                         "type": "array",
                         "items": {
                           "type": "object",

@@ -1,10 +1,1 @@
-[
-  "carbon-budget/global.json",
-  "carbon-budget/national-emissions.json",
-  "carbon-budget/national-warming.json",
-  "glaciers/index.json",
-  "ocean-heat/index.json",
-  "permafrost/index.json",
-  "precipitation/index.json",
-  "ssp-pathways/index.json"
-]
+[]

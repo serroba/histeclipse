@@ -21,8 +21,20 @@ import { describe, expect, it } from 'vitest';
 
 import { servedCatalogue } from '../vite.catalog.ts';
 import { IndexSchema as EclipseIndexSchema } from './data/catalog';
+import { describeFields, fieldNotes } from './data/contractNotes';
 import contractless from './data/contractless.json' with { type: 'json' };
 import { PicturesSchema } from './data/pictures';
+import { PeopleSchema as GenomePeopleSchema } from './data/genomePeople';
+import { SolarEclipseSchema } from './data/solarCatalog';
+import { LunarEclipseSchema } from './data/lunarCatalog';
+import { SpreadSchema as LifeSpreadSchema } from './features/life/lifeSpread';
+import { OceanHeatSeriesSchema, PermafrostSchema } from './data/contracts/frozenGroundOceanHeat';
+import {
+  GlobalBudgetSchema,
+  NationalEmissionsSchema,
+  NationalWarmingSchema,
+} from './data/contracts/carbonBudget';
+import { GlaciersSchema, SspPathwaysSchema } from './data/contracts/glaciersPathways';
 import {
   CenogridSchema,
   HoloceneStacksSchema,
@@ -35,7 +47,12 @@ import {
   WarmingLevelsSchema,
   WarmPastSchema,
 } from './data/contracts/climateMaps';
-import { DroughtSchema, ExtremesSchema, OceanOxygenSchema } from './data/contracts/trendMaps';
+import {
+  DroughtSchema,
+  ExtremesSchema,
+  OceanOxygenSchema,
+  PrecipitationSchema,
+} from './data/contracts/trendMaps';
 import {
   EnergyImbalanceSchema,
   SeaIceTrendSchema,
@@ -55,7 +72,10 @@ import { GW150914_SCHEMA } from './features/ligo/measured';
 import { GW170817_SCHEMA } from './features/ligo/recorded';
 import { VectorsIndexSchema as PassageVectorsSchema } from './text/meaning';
 import { IndexSchema as DispersalSchema } from './data/dispersal';
-import { IndexSchema as EmpiresIndexSchema } from './data/empires';
+import {
+  IndexSchema as EmpiresIndexSchema,
+  CenturySchema as EmpiresCenturySchema,
+} from './data/empires';
 import { IndexSchema as IceSheetsSchema } from './data/iceSheets';
 import { ImpactsSchema } from './data/impacts';
 import { LifeSchema as LifeStoriesSchema } from './data/lifeStories';
@@ -63,7 +83,10 @@ import { DoorsSchema as LifeDoorsSchema } from './features/life/lifeDoors';
 import { PicturesSchema as LifePicturesSchema } from './features/life/lifePictures';
 import { CurrentsSchema as OceanCurrentsSchema } from './data/oceanCurrents';
 import { OceanHeatSchema } from './data/oceanHeat';
-import { IndexSchema as OhmIndexSchema } from './data/ohmBorders';
+import {
+  IndexSchema as OhmIndexSchema,
+  CenturySchema as OhmCenturySchema,
+} from './data/ohmBorders';
 import { IndexSchema as PlateMasksSchema } from './data/plateMasks';
 import { IndexSchema as SeaIceSchema } from './data/seaIce';
 import { IndexSchema as ShelfSchema } from './data/shelf';
@@ -89,8 +112,14 @@ import { MapsSchema as OzoneMapsSchema } from './data/ozoneMaps';
 import { ShellSchema as OzoneShellSchema } from './data/ozoneShell';
 import { KeysSchema as PlanetKeysSchema } from './data/planetKeys';
 import { NamesSchema as PlanetNamesSchema } from './data/planetNames';
-import { IndexSchema as PlateBoundariesIndexSchema } from './data/plateBoundaries';
-import { HeatSchema as RadiocarbonHeatSchema } from './data/radiocarbonDates';
+import {
+  IndexSchema as PlateBoundariesIndexSchema,
+  FrameSchema as PlateBoundariesFrameSchema,
+} from './data/plateBoundaries';
+import {
+  HeatSchema as RadiocarbonHeatSchema,
+  TileSchema as RadiocarbonTileSchema,
+} from './data/radiocarbonDates';
 import { IndexSchema as SeaLevelSchema } from './data/seaLevel';
 import { PathsSchema as SpacecraftPathsSchema } from './data/spacecraftPaths';
 import { SunImagesSchema } from './data/sunImages';
@@ -107,7 +136,6 @@ import { RoutesSchema } from './data/humanRoutes';
 import { SpeciesSchema } from './data/humanSpecies';
 import { ExtinctionSitesSchema } from './data/extinctions';
 import { FossilsSchema } from './data/fossils';
-import { SpreadSchema as LifeSpreadSchema } from './features/life/lifeSpread';
 import { RocksSchema } from './data/rocks';
 import { VolcanoesSchema, DetailsSchema as VolcanoDetailsSchema } from './data/volcanoes';
 import { PolaritySchema } from './data/polarity';
@@ -131,8 +159,14 @@ interface Contract {
   readonly title: string;
   readonly description: string;
   readonly schema: v.GenericSchema;
-  /** The served files it holds, by their path under `data/`. */
+  /**
+   * The served files it holds, by their path under `data/`. For a set in chunks (a file a
+   * century, a tile, a frame), a few of them: every chunk keeps the contract, and these are
+   * the ones checked, to keep the tests quick.
+   */
   readonly files: readonly string[];
+  /** How a chunked set's files are named, where `files` is a sample of them. */
+  readonly pattern?: string;
 }
 
 const CONTRACTS: readonly Contract[] = [
@@ -255,14 +289,6 @@ const CONTRACTS: readonly Contract[] = [
       'Where each great extinction was caused, or is held or argued to have been, and where it is dated; each place with its position every 5 million years back on the PALEOMAP reconstruction.',
     schema: ExtinctionSitesSchema,
     files: ['extinctions.json'],
-  },
-  {
-    id: 'life-spread',
-    title: 'Where DNA says lineages arose and spread',
-    description:
-      'For a lineage, each study’s telling apart: the moments it states (millions of years ago), each in a sentence of our own, with the land it happened in and the lands reached, each as latitude then longitude where the land lay then on the PALEOMAP reconstruction.',
-    schema: LifeSpreadSchema,
-    files: ['life-stories/spread.json'],
   },
   {
     id: 'fossils',
@@ -951,20 +977,204 @@ const CONTRACTS: readonly Contract[] = [
     schema: SeaLevelModernSchema,
     files: ['sealevel-modern/index.json'],
   },
+  {
+    id: 'carbon-budget-global',
+    title: 'The global carbon budget',
+    description:
+      'One positional row a year from `first`, named by `columns`: emissions from fossil fuels and land use, what stayed in the air and what the ocean and the land took up, cement’s uptake and the budget’s imbalance, in GtC a year; null where the source has no value.',
+    schema: GlobalBudgetSchema,
+    files: ['carbon-budget/global.json'],
+  },
+  {
+    id: 'carbon-budget-national-emissions',
+    title: 'Each country’s emissions',
+    description:
+      'For each country by ISO 3166-1 alpha-3 code, and for the source’s other codes and groupings: a list of yearly values from `first` for each name in `series`, in the unit `units` gives at the same place; null where the source has no value.',
+    schema: NationalEmissionsSchema,
+    files: ['carbon-budget/national-emissions.json'],
+  },
+  {
+    id: 'carbon-budget-national-warming',
+    title: 'The warming each country’s emissions caused',
+    description:
+      'For each country by ISO 3166-1 alpha-3 code, and for the source’s other codes and groupings: a list of yearly values in °C from `first` for each name in `series`, by the method the file states; null where the source has no value.',
+    schema: NationalWarmingSchema,
+    files: ['carbon-budget/national-warming.json'],
+  },
+  {
+    id: 'glaciers',
+    title: 'The glaciers’ mass change',
+    description:
+      'The world’s glaciers and each of the 19 regions: mass change by calendar year in gigatonnes and metres of water equivalent with their errors, each method’s estimate by hydrological year, and the change in surface elevation over four periods.',
+    schema: GlaciersSchema,
+    files: ['glaciers/index.json'],
+  },
+  {
+    id: 'ssp-pathways',
+    title: 'The SSP pathways',
+    description:
+      'For CO₂ emissions, CO₂ concentration and effective radiative forcing: the history to `historyEnd`, and the course under each of five scenarios, as points of a year and its value (forcing with its 5th and 95th percentiles).',
+    schema: SspPathwaysSchema,
+    files: ['ssp-pathways/index.json'],
+  },
+  {
+    id: 'permafrost',
+    title: 'Permafrost: boreholes and extent',
+    description:
+      'Two sources kept apart, each with its credit and licence. Boreholes: each site’s place, depth and mean annual ground temperature in each year, with its trend. Extent: the area underlain by permafrost year by year, in all and by zone, and the share of the ground with permafrost in two periods, cell by cell.',
+    schema: PermafrostSchema,
+    files: ['permafrost/index.json'],
+  },
+  {
+    id: 'ocean-heat',
+    title: 'The heat the ocean and the Earth have taken up',
+    description:
+      'In zettajoules. Ocean heat content as each analysis has it, by layer, a value a year with its range; and the Earth’s heat inventory: the ocean by depth, the land, the ice and the air.',
+    schema: OceanHeatSeriesSchema,
+    files: ['ocean-heat/index.json'],
+  },
+  {
+    id: 'life-spread',
+    title: 'Where DNA says lineages arose and spread',
+    description:
+      'For a lineage, each study’s telling apart: the moments it states (millions of years ago), each in a sentence of our own, with the land it happened in and the lands reached, each as latitude then longitude where the land lay then on the PALEOMAP reconstruction.',
+    schema: LifeSpreadSchema,
+    files: ['life-stories/spread.json'],
+  },
+  {
+    id: 'precipitation',
+    title: 'Precipitation: its trends',
+    description:
+      'The index of the trend maps of yearly precipitation in two records, GPCC over land and GPCP over land and sea (the grid, how each image is encoded, its bound), and each record’s yearly mean. `providers` gives each record’s own credit and licence.',
+    schema: PrecipitationSchema,
+    files: ['precipitation/index.json'],
+  },
+  {
+    id: 'lunar-eclipses',
+    title: 'A century of lunar eclipses',
+    description:
+      'Each lunar eclipse of one century, oldest first: when it was greatest (Julian Day, TT), its kind, its magnitudes, gamma, the ΔT used and the place the Moon stood over.',
+    schema: v.array(LunarEclipseSchema),
+    files: ['lunar/-4000.json', 'lunar/0.json', 'lunar/2000.json'],
+    pattern: 'lunar/<first year>.json',
+  },
+  {
+    id: 'solar-eclipses',
+    title: 'A century of solar eclipses',
+    description:
+      'Each solar eclipse of one century, oldest first, as the catalogue computes it: when it was greatest (Julian Day, TT), its kind and the rest of what its path is drawn from.',
+    schema: v.array(SolarEclipseSchema),
+    files: ['solar/-4000.json', 'solar/0.json', 'solar/2000.json'],
+    pattern: 'solar/<first year>.json',
+  },
+  {
+    id: 'empires-century',
+    title: 'A century of past states’ borders',
+    description:
+      'Each polity of Cliopatria with a border in the century: its name, the astronomical years it holds for, and its territory as rings of integers to divide by `scale`.',
+    schema: EmpiresCenturySchema,
+    files: ['empires/-3400.json', 'empires/0.json', 'empires/2000.json'],
+    pattern: 'empires/<first year>.json',
+  },
+  {
+    id: 'ohm-century',
+    title: 'A century of OpenHistoricalMap’s borders',
+    description:
+      'Country-level borders as dated lines, their points integers to divide by `scale`, and country names at label points, for one century.',
+    schema: OhmCenturySchema,
+    files: ['ohm/-4000.json', 'ohm/0.json', 'ohm/2100.json'],
+    pattern: 'ohm/<first year>.json',
+  },
+  {
+    id: 'plate-boundaries-frame',
+    title: 'The plates’ boundaries at one age',
+    description:
+      'The boundaries between plates at one age, by kind, each line a run of longitudes and latitudes.',
+    schema: PlateBoundariesFrameSchema,
+    files: ['plate-boundaries/0.json', 'plate-boundaries/500.json', 'plate-boundaries/1800.json'],
+    pattern: 'plate-boundaries/<Ma>.json',
+  },
+  {
+    id: 'radiocarbon-dates-tile',
+    title: 'Radiocarbon dates of one tile',
+    description:
+      'The archaeological radiocarbon dates of one tile of the map: its sites, and its samples as positional rows that point into them.',
+    schema: RadiocarbonTileSchema,
+    files: [
+      'radiocarbon-dates/tiles/-10_-40.json',
+      'radiocarbon-dates/tiles/20_10.json',
+      'radiocarbon-dates/tiles/70_80.json',
+    ],
+    pattern: 'radiocarbon-dates/tiles/<south>_<west>.json',
+  },
+  {
+    id: 'genomes-people',
+    title: 'A thousand of the ancient genomes’ people',
+    description:
+      'The individuals behind a run of the rows of `genomes/aadr.json`, from row `first`, each as a positional row.',
+    schema: GenomePeopleSchema,
+    files: ['genomes/people/0.json', 'genomes/people/10.json'],
+    pattern: 'genomes/people/<n>.json',
+  },
 ];
 
 const ROOT = process.cwd();
 const PUBLISHED = join(ROOT, 'public', 'schemas');
 const UPDATE = process.env['UPDATE_CONTRACTS'] === '1';
 
-/** The contract as it is published: what the schema says, under its title. */
+/**
+ * Where each contract's schema is declared, read from this file's own text: the module each
+ * schema is imported from, by the contract's id. No contract has to say it twice.
+ */
+const OWN = readFileSync(join(import.meta.dirname, 'dataContracts.test.ts'), 'utf8');
+const IMPORTED = new Map(
+  [...OWN.matchAll(/^import \{([^}]+)\} from '\.\/([^']+)';$/gm)].flatMap(
+    ([, names = '', path = '']) =>
+      names
+        .split(',')
+        .map((name) => name.trim().split(' as ').at(-1) ?? '')
+        .filter((name) => name !== '')
+        .map((name) => [name, path] as const),
+  ),
+);
+const DECLARED = new Map(
+  [
+    ...OWN.matchAll(
+      /^ {4}id: '([^']+)',\n(?:(?! {2}\},\n)[\s\S])*? {4}schema: (?:v\.array\()?(\w+)\)?,$/gm,
+    ),
+  ].map(([, id = '', name = '']) => [id, IMPORTED.get(name)] as const),
+);
+
+/** The header's fields are noted once, in `data/header.ts`, for every contract. */
+const HEADER_NOTES = fieldNotes(readFileSync(join(import.meta.dirname, 'data/header.ts'), 'utf8'));
+
+/** The notes of the module the contract's schema is declared in. */
+function notesOf(contract: Contract): Map<string, string> {
+  const path = DECLARED.get(contract.id);
+  if (path === undefined) throw new Error(`${contract.id}: no module found for its schema`);
+  return fieldNotes(readFileSync(join(import.meta.dirname, `${path}.ts`), 'utf8'));
+}
+
+/**
+ * The contract as it is published: what the schema says, under its title, each field with the
+ * note its declaration carries in the source (`data/contractNotes.ts`); the header's fields, at
+ * the file's top, with the header's.
+ */
 function published(contract: Contract): string {
   const { $schema, ...shape } = toJsonSchema(contract.schema, {
     errorMode: 'ignore',
     typeMode: 'input',
   });
   const whole = { $schema, title: contract.title, description: contract.description, ...shape };
-  return `${JSON.stringify(whole, null, 2)}\n`;
+  // A file not yet on the header (#1318) may keep something else under `sources`: only a list
+  // of ids takes the header's note.
+  const sources = (shape.properties as Record<string, { items?: { type?: string } }> | undefined)?.[
+    'sources'
+  ];
+  const header = new Map(HEADER_NOTES);
+  if (sources?.items?.type !== 'string') header.delete('sources');
+  const noted = describeFields(describeFields(whole, notesOf(contract)), header, false);
+  return `${JSON.stringify(noted, null, 2)}\n`;
 }
 
 function addressOf(contract: Contract): string {
@@ -1001,7 +1211,12 @@ describe('the contracts of the served data', () => {
         'with the files under data/ that it holds. Written from the app’s own schemas.',
       contracts: [...CONTRACTS]
         .sort((a, b) => (a.id < b.id ? -1 : 1))
-        .map(({ id, title, files }) => ({ id, title, schema: `${id}.schema.json`, files })),
+        .map(({ id, title, files, pattern }) => ({
+          id,
+          title,
+          schema: `${id}.schema.json`,
+          ...(pattern === undefined ? { files } : { pattern, sample: files }),
+        })),
     };
     const text = `${JSON.stringify(list, null, 2)}\n`;
     if (UPDATE) writeFileSync(join(PUBLISHED, 'index.json'), text);
