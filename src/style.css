@@ -198,9 +198,8 @@ body {
   display: flex;
   flex-wrap: wrap;
   column-gap: 16px;
-  /* Its links' tap areas reach 10px above and below their line (and a finger's square on a touch
-     screen, 14px): a wrapped line keeps clear of the one above, or "How do we know?" under
-     "Sources" takes its taps, as with an Android phone's wider font (#1447). */
+  /* Tap areas reach 10-14px past their line: wrapped (a wider font, as on Android), "How do we
+     know?" under "Sources" would take its taps (#1447). */
   row-gap: 24px;
   margin: 6px 0 0;
 }
