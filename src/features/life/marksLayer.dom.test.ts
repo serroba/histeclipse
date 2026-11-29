@@ -53,11 +53,16 @@ function fakeHost() {
   const shown: (readonly SurfacePin[] | null)[] = [];
   const frames: (() => void)[] = [];
   const requestRender = vi.fn();
+  const painted: (((canvas: HTMLCanvasElement) => void) | null)[] = [];
   const host = {
     container,
     camera,
     requestRender,
     afterRender: (place: () => void) => frames.push(place),
+    // The map of deep time painted over Earth: what the layer paints on it, each time it changes.
+    deepPaint: () => ({
+      show: (painter: ((canvas: HTMLCanvasElement) => void) | null) => painted.push(painter),
+    }),
     // As the globe does: the pins' elements go into the layer, placed after each frame.
     surfaceLabels: (_priority: number, layer: HTMLElement) => ({
       show: (pins: readonly SurfacePin[] | null) => {
@@ -74,6 +79,7 @@ function fakeHost() {
     layer,
     container,
     shown,
+    painted,
     requestRender,
     framed,
     all,
@@ -97,6 +103,7 @@ function marksOf(marks: readonly Mark[], over: Partial<LifeMarks> = {}): LifeMar
     pick: vi.fn(),
     picked: null,
     routes: [],
+    living: null,
     ...over,
   };
 }
@@ -216,6 +223,34 @@ describe('the ways DNA says a line went, on the globe', () => {
     expect(container.dataset['lifeRoutes']).toBe('0');
     layer.update(null);
     expect(container.dataset['lifeRoutes']).toBe('off');
+  });
+});
+
+describe('where its living kinds are recorded, on the map of today', () => {
+  const living = { columns: 4, rows: 2, cells: new Map([[1, 2]]), most: 2, kinds: 2 };
+
+  it('paints the cells once for the same cells, and takes them away with the story', () => {
+    const { layer, container, painted } = fakeHost();
+    layer.update(marksOf(lions, { key: 'today', living }));
+    expect(painted).toHaveLength(1);
+    expect(container.dataset['lifeLiving']).toBe('1');
+    const fillRect = vi.fn();
+    const canvas = { width: 400, height: 200, getContext: () => ({ fillRect, fillStyle: '' }) };
+    painted[0]?.(canvas as unknown as HTMLCanvasElement);
+    expect(fillRect).toHaveBeenCalledExactlyOnceWith(100, 0, 100, 100);
+    // The same cells shown again, as a card opens: not painted again.
+    layer.update(marksOf(lions, { key: 'today, a card open', living }));
+    expect(painted).toHaveLength(1);
+    layer.update(null);
+    expect(painted).toEqual([expect.any(Function), null]);
+    expect(container.dataset['lifeLiving']).toBe('off');
+  });
+
+  it('paints nothing for a story with none', () => {
+    const { layer, container, painted } = fakeHost();
+    layer.update(marksOf(lions));
+    expect(painted).toEqual([]);
+    expect(container.dataset['lifeLiving']).toBe('off');
   });
 });
 

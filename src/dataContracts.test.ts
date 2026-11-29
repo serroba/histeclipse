@@ -25,6 +25,7 @@ import { breaks, shapeOf, versionOf } from './data/contractChanges';
 import { describeFields, fieldNotes } from './data/contractNotes';
 import contractless from './data/contractless.json' with { type: 'json' };
 import { PicturesSchema } from './data/pictures';
+import { LivingSchema as LifeLivingSchema } from './features/life/lifeLiving';
 import { PeopleSchema as GenomePeopleSchema } from './data/genomePeople';
 import { SolarEclipseSchema } from './data/solarCatalog';
 import { LunarEclipseSchema } from './data/lunarCatalog';
@@ -1047,6 +1048,14 @@ const CONTRACTS: readonly Contract[] = [
       'In zettajoules. Ocean heat content as each analysis has it, by layer, a value a year with its range; and the Earth’s heat inventory: the ocean by depth, the land, the ice and the air.',
     schema: OceanHeatSeriesSchema,
     files: ['ocean-heat/index.json'],
+  },
+  {
+    id: 'life-living',
+    title: 'Where living kinds are recorded today',
+    description:
+      'For each living genus of a group, by its number in the group’s stories: the cells of a grid over the world (columns from 180° W, rows from the North Pole) with records enough in GBIF, written as runs of cells to pass over and cells to take.',
+    schema: LifeLivingSchema,
+    files: ['life-stories/living-birds.json'],
   },
   {
     id: 'life-spread',

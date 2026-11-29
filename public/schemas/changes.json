@@ -109,6 +109,118 @@
       "what": "Gains raster: how its images hold their numbers, in the wording every index of images shares; each map repeats its variable's bound, where that wording finds it (#1319)."
     },
     {
+      "contract": "icesheets",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains raster: how its images hold their numbers, in the wording every index of images shares (#1319)."
+    },
+    {
+      "contract": "paleodem",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains raster: how its images hold their numbers, in the wording every index of images shares (#1319)."
+    },
+    {
+      "contract": "paleotemp",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains raster: how its images hold their numbers, in the wording every index of images shares (#1319)."
+    },
+    {
+      "contract": "shelf",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains raster: how its images hold their numbers, in the wording every index of images shares (#1319)."
+    },
+    {
+      "contract": "warming",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains raster: how its images hold their numbers, in the wording every index of images shares (#1319)."
+    },
+    {
+      "contract": "warmpast",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains raster: how its images hold their numbers, in the wording every index of images shares (#1319)."
+    },
+    {
+      "contract": "drought",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "In raster, a channel may name its own noData: the channel and bytes that mean it holds no value (#1319)."
+    },
+    {
+      "contract": "enso-composites",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "In raster, a channel may name its own noData: the channel and bytes that mean it holds no value (#1319)."
+    },
+    {
+      "contract": "enso-sst",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "In raster, a channel may name its own noData: the channel and bytes that mean it holds no value (#1319)."
+    },
+    {
+      "contract": "extremes",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "In raster, a channel may name its own noData: the channel and bytes that mean it holds no value (#1319)."
+    },
+    {
+      "contract": "ocean-currents",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "In raster, a channel may name its own noData: the channel and bytes that mean it holds no value (#1319)."
+    },
+    {
+      "contract": "ocean-heat-map",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "In raster, a channel may name its own noData: the channel and bytes that mean it holds no value (#1319)."
+    },
+    {
+      "contract": "ocean-oxygen",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "In raster, a channel may name its own noData: the channel and bytes that mean it holds no value (#1319)."
+    },
+    {
+      "contract": "ocean-temperature",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "In raster, a channel may name its own noData: the channel and bytes that mean it holds no value (#1319)."
+    },
+    {
+      "contract": "ocean-temperature-deep",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "In raster, a channel may name its own noData: the channel and bytes that mean it holds no value (#1319)."
+    },
+    {
+      "contract": "precipitation",
+      "date": "2026-11-29",
+      "version": 2,
+      "kind": "additive",
+      "what": "In raster, a channel may name its own noData: the channel and bytes that mean it holds no value (#1319)."
+    },
+    {
       "contract": "moon-orbits",
       "date": "2026-11-29",
       "version": 2,

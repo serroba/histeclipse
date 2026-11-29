@@ -28,6 +28,7 @@ import numpy as np
 import numpy.typing as npt
 from PIL import Image
 
+from histeclipse_pipeline.raster import image, linear, nodes, raster
 from histeclipse_pipeline.sky import Json, verified
 
 if TYPE_CHECKING:
@@ -64,6 +65,18 @@ NOTES: dict[int, str] = {
 }
 
 _FILE_NAME = re.compile(r"(?:^|/)(\d{3})_temp\.csv$")
+
+
+#: How the index's images hold their numbers (#1319): each frame's temperature, one grey byte.
+RASTER = raster(
+    image(
+        "<file>",
+        nodes(),
+        [linear("L", "the surface temperature", "coldest", "warmest", "°C")],
+        of="frames",
+        no_data=None,
+    )
+)
 
 
 @dataclass(frozen=True)
@@ -161,6 +174,7 @@ def index_file(frames: list[tuple[int, float]]) -> dict[str, Json]:
         ),
         "columns": COLUMNS,
         "rows": ROWS,
+        "raster": RASTER,
         "coldest": COLDEST,
         "warmest": WARMEST,
         "frames": [_frame(ma, mean) for ma, mean in frames],

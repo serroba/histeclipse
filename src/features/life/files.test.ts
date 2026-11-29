@@ -70,6 +70,19 @@ describe('the files an animal’s story is told from', () => {
     expect((await files.all()).map((data) => data.id)).toEqual([...LIFE_GROUPS]);
   });
 
+  it('asks where a group’s living kinds are recorded when first wanted, once, and only where there is such a file', async () => {
+    const { files, asked, arrived } = site();
+    expect(files.living('mammals')).toBeNull();
+    expect(files.living('birds')).toBeNull();
+    expect(files.living('birds')).toBeNull();
+    await vi.waitFor(() => {
+      expect(files.living('birds')?.columns).toBe(256);
+    });
+    expect(asked.filter((url) => url.endsWith('living-birds.json'))).toHaveLength(1);
+    expect(asked.some((url) => url.endsWith('living-mammals.json'))).toBe(false);
+    expect(arrived).toHaveBeenCalled();
+  });
+
   it('finds among the groups that load when one fails', async () => {
     const { files, notify } = site(['sharks.json']);
     const loaded = (await files.all()).map((data) => data.id);

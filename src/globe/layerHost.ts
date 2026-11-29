@@ -127,6 +127,8 @@ export const DEEP_PAINT_ORDER = {
   settled: 0,
   plateBoundaries: 5,
   iceOutlines: 10,
+  // Where an animal's living kinds are recorded today (#1350): over the land, under the routes.
+  living: 15,
   routes: 20,
 } as const;
 

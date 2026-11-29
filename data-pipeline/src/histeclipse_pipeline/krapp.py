@@ -49,6 +49,7 @@ import numpy.typing as npt
 from PIL import Image
 
 from histeclipse_pipeline.paleotemp import COLUMNS, ROWS
+from histeclipse_pipeline.raster import image, nodes, raster, two_temperatures
 from histeclipse_pipeline.sky import Json, verified
 
 if TYPE_CHECKING:
@@ -73,6 +74,18 @@ STEP_KA = 2
 DILATION_PASSES = 3
 #: A cell's centre counts for a node within this many degrees (plus rounding slack).
 _REACH = 0.5 + 1e-6
+
+
+#: How the index's images hold their numbers (#1319): each step's temperature and today's.
+RASTER = raster(
+    image(
+        "<file>",
+        nodes(),
+        two_temperatures("this step's temperature", "today's temperature", "where today has one"),
+        of="frames",
+        no_data=None,
+    )
+)
 
 
 @dataclass(frozen=True)
@@ -305,6 +318,7 @@ def index_file(frames: list[tuple[int, float]], coldest: float, warmest: float) 
         "coverage": "land",
         "columns": COLUMNS,
         "rows": ROWS,
+        "raster": RASTER,
         "coldest": coldest,
         "warmest": warmest,
         "frames": [
