@@ -9,6 +9,10 @@ name: GBIF snapshot aggregates
 # branch gbif-snapshot/<month>, and opens one issue with a link that opens the pull request,
 # already written. A person opens it: workflows here may not open pull requests (that setting
 # would also let them approve their own), and a pull request a person opens runs CI as usual.
+#
+# The full count reads tens of gigabytes and takes about half an hour, so it runs only monthly
+# or by hand. A pull request that changes it runs the same command on two of the snapshot's
+# files instead, in about a minute: enough to catch a broken query, schema or dependency.
 on:
   schedule:
     # The 8th of each month: GBIF writes a snapshot on the 1st.
@@ -41,8 +45,37 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  smoke:
+    name: Count two of the snapshot's files
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - name: Count a sample
+        working-directory: data-pipeline
+        env:
+          GBIF_FILES: '00000[01]'
+        run: |
+          uv sync --locked
+          uv run --locked histeclipse-pipeline gbif-aggregate --out "$RUNNER_TEMP/gbif-snapshot"
+          cat "$RUNNER_TEMP/gbif-snapshot/citation.txt" "$RUNNER_TEMP/gbif-snapshot/snapshot.json"
+          # The counts must hold rows, and the citation must read as GBIF writes it.
+          uv run --locked python -c "
+          import json, pathlib, sys
+          from histeclipse_pipeline.life_living import snapshot_of
+          out = pathlib.Path(sys.argv[1])
+          kept = json.loads((out / 'snapshot.json').read_text())
+          assert kept['records'] > 0, kept
+          print(snapshot_of((out / 'citation.txt').read_text(), kept['folder'], kept['records']))
+          " "$RUNNER_TEMP/gbif-snapshot"
+
   aggregate:
     name: Count GBIF's snapshot
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 75
     permissions:
@@ -68,7 +101,6 @@ jobs:
           retention-days: 30
       - name: Is it newer than the snapshot served?
         id: check
-        if: github.event_name != 'pull_request'
         env:
           COUNTED: ${{ runner.temp }}/gbif-snapshot/snapshot.json
           FORCE: ${{ inputs.force }}
