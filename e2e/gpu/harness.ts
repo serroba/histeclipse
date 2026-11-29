@@ -74,7 +74,7 @@ if (kind === 'sun') {
     focus: 'earth',
     textureUrl: earthTextureUrl,
     moonTextureUrl: '/textures/moon-lroc-4096.jpg',
-    earthParts: ECLIPSE_EARTH_PARTS,
+    earthParts: { now: ECLIPSE_EARTH_PARTS },
   });
   const move = document.createElement('button');
   move.textContent = 'Move';

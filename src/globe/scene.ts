@@ -33,7 +33,6 @@ import { createSunMeshes } from './sunMeshes';
 import { BodyMaps } from './bodyMaps';
 import { setUpRenderer } from './rendererSetup';
 import { ScreenLabels, settleSizes } from './screenLabels';
-import type { EarthPart } from './earthParts';
 import { createPlanetMeshes } from './planetMeshes';
 import { EarthSurfaces } from './earthSurfaces';
 import { createMoonMesh } from './moonMesh';
@@ -41,7 +40,13 @@ import { createEarthTileLayer } from './earthTiles';
 import { createReliefTileLayer } from './reliefTileLayer';
 import { BodiesInSpace } from './bodiesInSpace';
 import { createSpinAxis, PlacePin } from './earthMarks';
-import { createEarthMeshes, earthSizer, MOON_RGB, plainTexture } from './earthMesh';
+import {
+  createEarthMeshes,
+  earthSizer,
+  MOON_RGB,
+  plainTexture,
+  type EarthPartsGiven,
+} from './earthMesh';
 import { EarthOverlays } from './earthOverlays';
 import { CameraRig } from './cameraRig';
 import { delegate } from './delegate';
@@ -58,8 +63,8 @@ export function createGlobe(
     readonly textureUrl: string;
     readonly moonTextureUrl: string;
     readonly focus: Focus;
-    /** The features' parts of the Earth shader (#379), built into it once. */
-    readonly earthParts?: readonly EarthPart[];
+    /** The features' parts of the Earth shader (#379): built in from the start, or when asked for. */
+    readonly earthParts?: EarthPartsGiven;
   },
 ): Globe {
   // No preserveDrawingBuffer: a buffer copy every frame, which stalls slow and mobile GPUs.
@@ -98,10 +103,10 @@ export function createGlobe(
     },
     dataset: container.dataset,
   });
-  const { earth, atmosphere, plainMap, parts } = createEarthMeshes(
+  const { earth, atmosphere, plainMap, partUniforms } = createEarthMeshes(
     { sunDirection, evenLight, moonPosition, sunPosition },
     overlays.texture,
-    options.earthParts ?? [],
+    options.earthParts ?? { now: [] },
   );
   scene.add(earth, atmosphere);
   // Deep time's surfaces and the rest beyond today's imagery (#379).
@@ -371,13 +376,7 @@ export function createGlobe(
       renderer.render(drawn, seenBy);
       renderer.setRenderTarget(null);
     },
-    earthPart(part) {
-      const uniforms = parts.byPart.get(part);
-      if (uniforms === undefined) {
-        throw new Error(`The Earth part "${part.name}" was not given to the globe`);
-      }
-      return uniforms as ReturnType<typeof part.uniforms>;
-    },
+    earthPart: partUniforms,
   };
 
   return {
