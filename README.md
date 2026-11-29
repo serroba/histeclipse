@@ -67,6 +67,8 @@ Positions come from [JPL DE441](https://ssd.jpl.nasa.gov/planets/eph_export.html
 
 ## Contributing
 
+Corrections, sources and questions from researchers are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) for how, and for how the site treats evidence. For changes to the code:
+
 - `main` is protected. Every change goes through a small, focused pull request.
 - PRs merge by squash only, after the `CI OK` check passes and the branch is up to date with `main`.
 - Dependencies are pinned to exact versions. pnpm refuses package versions younger than 7 days (`minimumReleaseAge`), and uv excludes releases newer than 7 days (`exclude-newer`), and Dependabot uses the same cooldown.
