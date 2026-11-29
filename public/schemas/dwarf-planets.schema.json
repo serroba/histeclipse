@@ -36,11 +36,13 @@
             "items": [
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "title": "from"
               },
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "title": "to"
               }
             ],
             "minItems": 2
@@ -65,13 +67,16 @@
               {
                 "type": "number",
                 "minimum": 0,
-                "maximum": 360
+                "maximum": 360,
+                "title": "atJ2000"
               },
               {
-                "type": "number"
+                "type": "number",
+                "title": "perDay"
               },
               {
-                "type": "number"
+                "type": "number",
+                "title": "halfPerDaySquared"
               }
             ],
             "minItems": 3
@@ -83,13 +88,16 @@
               "items": [
                 {
                   "type": "number",
-                  "minimum": 1
+                  "minimum": 1,
+                  "title": "periodDays"
                 },
                 {
-                  "type": "number"
+                  "type": "number",
+                  "title": "sine"
                 },
                 {
-                  "type": "number"
+                  "type": "number",
+                  "title": "cosine"
                 }
               ],
               "minItems": 3
@@ -101,10 +109,12 @@
               {
                 "type": "number",
                 "minimum": 0,
-                "maximum": 360
+                "maximum": 360,
+                "title": "atJ2000"
               },
               {
-                "type": "number"
+                "type": "number",
+                "title": "perDay"
               }
             ],
             "minItems": 2
@@ -115,10 +125,12 @@
               {
                 "type": "number",
                 "minimum": 0,
-                "maximum": 360
+                "maximum": 360,
+                "title": "atJ2000"
               },
               {
-                "type": "number"
+                "type": "number",
+                "title": "perDay"
               }
             ],
             "minItems": 2
@@ -129,12 +141,14 @@
               {
                 "type": "number",
                 "minimum": 0,
-                "maximum": 360
+                "maximum": 360,
+                "title": "rightAscension"
               },
               {
                 "type": "number",
                 "minimum": -90,
-                "maximum": 90
+                "maximum": 90,
+                "title": "declination"
               }
             ],
             "minItems": 2

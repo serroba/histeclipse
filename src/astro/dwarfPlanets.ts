@@ -14,6 +14,7 @@ import * as v from 'valibot';
 
 import { getJson, type Fetch } from '../util/fetchJson';
 import { MEAN_ORBIT_ENTRIES, moonPosition, type MeanOrbit } from './moonOrbits';
+import { column } from '../util/column';
 
 export const DWARF_PLANETS = ['pluto'] as const;
 export type DwarfPlanet = (typeof DWARF_PLANETS)[number];
@@ -25,7 +26,7 @@ const DwarfOrbitSchema = v.strictObject({
   number: v.pipe(v.string(), v.regex(/^\d+$/)),
   /** The years its orbit is fitted to (TT Julian Days). */
   fittedJdTT: v.pipe(
-    v.tuple([JulianDay, JulianDay]),
+    v.tuple([column('from', JulianDay), column('to', JulianDay)]),
     v.check(([from, to]) => from < to, 'the years fitted run forwards'),
   ),
   ...MEAN_ORBIT_ENTRIES,
