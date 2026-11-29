@@ -1,6 +1,12 @@
 {
   "schemaVersion": 1,
+  "sources": [
+    "timmermann"
+  ],
   "credit": "Timmermann & Friedrich (2016), Nature 538, 92; ICCP climate data server, CC BY-NC 4.0 (non-commercial use only); arrival times packed into 8-bit images for this site",
+  "licence": "CC BY-NC 4.0",
+  "accessed": "2026-11-03",
+  "changes": "Arrival times rounded to whole thousands of years and packed into 8-bit images, north up and from 179.5\u00b0 W; the day given as accessed is the day this file was last written",
   "source": "https://climatedata.ibs.re.kr/data/human-dispersal-simulation/arrival-time",
   "license": "CC BY-NC 4.0",
   "rows": 180,

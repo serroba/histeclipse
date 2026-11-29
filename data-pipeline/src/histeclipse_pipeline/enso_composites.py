@@ -314,6 +314,21 @@ def write_composites(
             )
     index: dict[str, Json] = {
         "schemaVersion": 1,
+        "sources": ["gpcpV23", "berkeleyEarth", "cpcOni", "cpcRoni"],
+        "credit": (
+            "GPCP v2.3 monthly precipitation (Adler et al. 2018) and Berkeley Earth land and ocean "
+            "temperature (Rohde & Hausfather 2020); El Niño and La Niña as NOAA CPC's two indices "
+            "name them"
+        ),
+        "licence": (
+            "public, no restrictions on use (GPCP); CC BY-NC 4.0 (Berkeley Earth); none stated, a "
+            "US Government work (NOAA CPC's indices)"
+        ),
+        "changes": (
+            "Composites computed for this site: the mean departure from each node's own trend over "
+            "the seasons each index names El Niño or La Niña, with its significance, packed into "
+            "images"
+        ),
         "accessed": accessed,
         "method": (
             "Mean of the seasons each index names El Niño or La Niña (by the season's middle "

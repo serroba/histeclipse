@@ -317,6 +317,19 @@ def fetch_spacecraft_paths(  # pragma: no cover - needs network access
                 )
         if pieces:
             paths[str(craft["id"])] = pieces  # pyright: ignore[reportAny]
-    out = {"schemaVersion": 1, "source": "https://ssd.jpl.nasa.gov/horizons/", "paths": paths}
+    out = {
+        "schemaVersion": 1,
+        "sources": ["jplHorizonsCraft"],
+        "credit": "JPL Horizons, NASA/JPL",
+        "licence": "NASA/JPL, public domain",
+        "accessed": "2026-11-17",
+        "changes": (
+            "Each craft's positions thinned to as few as draw its path within a set distance, "
+            "and long stays at another world kept as stays; the day given as accessed is the "
+            "day this file was last written"
+        ),
+        "source": "https://ssd.jpl.nasa.gov/horizons/",
+        "paths": paths,
+    }
     _ = path.write_text(json.dumps(out, separators=(",", ":")) + "\n")
     return len(paths)

@@ -87,6 +87,14 @@ def vectors_index(
     """Say what the site needs to read the vectors file: whose they are, in what order."""
     return {
         "schemaVersion": 1,
+        "sources": ["bgeSmall"],
+        "credit": "BAAI's bge-small-en-v1.5 embedding model, run over the site's own texts",
+        "licence": "MIT",
+        "accessed": "2026-11-29",
+        "changes": (
+            "Each passage of passages.json embedded with the model at its revision and rounded to "
+            "signed bytes; the day given as accessed is the day this file was last written"
+        ),
         "model": lock["name"],
         "revision": lock["revision"],
         "dims": dims,
