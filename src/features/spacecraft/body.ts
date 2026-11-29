@@ -3,7 +3,7 @@
  * describes, mounted.
  */
 
-import { PLANETS } from '../../astro/planets';
+import { ALL_PLANETS } from '../../astro/planets';
 import { sunPositionJ2000 } from '../../astro/precession';
 import { craftCard, writtenDate } from '../../data/craftCard';
 import { fromACraft } from '../../explore/related';
@@ -45,7 +45,7 @@ function geocentric(context: SpacecraftContext): Geocentric {
     const jd = jdTT as JulianDay;
     if (body === 'Sun') return sunPositionJ2000(jd);
     if (body === 'Moon') return context.ephemerides.moon()?.position(jd) ?? null;
-    const planet = PLANETS.find((name) => name === body.toLowerCase());
+    const planet = ALL_PLANETS.find((name) => name === body.toLowerCase());
     return planet === undefined
       ? null
       : (context.ephemerides.planets()?.position(planet, jd) ?? null);
@@ -62,7 +62,7 @@ function drawnNow(context: SpacecraftContext): Geocentric {
     const jd = jdTT as JulianDay;
     if (body === 'Sun') return sunPositionJ2000(jd);
     if (body === 'Moon') return context.ephemerides.moonAt(jd);
-    const planet = PLANETS.find((name) => name === body.toLowerCase());
+    const planet = ALL_PLANETS.find((name) => name === body.toLowerCase());
     return planet === undefined
       ? null
       : (context.ephemerides.planetPositions(jd)?.[planet] ?? null);

@@ -23,6 +23,8 @@ const BODY_OF: Readonly<Record<string, string>> = {
   Mars: 'mars',
   Jupiter: 'jupiter',
   Saturn: 'saturn',
+  Uranus: 'uranus',
+  Neptune: 'neptune',
 };
 
 /** The site's body a GCAT world is, or null. */
