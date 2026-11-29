@@ -36,14 +36,13 @@ CITATION = (
 )
 
 
-def test_the_query_counts_the_groups_classes_by_genus_and_cell_without_fossils_or_captives() -> (
-    None
-):
-    sql = query("s3://bucket/occurrence/2026-11-01/occurrence.parquet/*")
+def test_the_query_counts_a_groups_classes_by_genus_and_cell_without_fossils_or_captives() -> None:
+    sql = query("s3://bucket/occurrence/2026-11-01/occurrence.parquet/*", GROUPS["fishes"])
     assert sql.startswith("SELECT class, genus, CAST(FLOOR((90 - decimallatitude) / 1.40625)")
     assert "FROM read_parquet('s3://bucket/occurrence/2026-11-01/occurrence.parquet/*')" in sql
-    for classes in GROUPS.values():
-        assert all(f"'{name}'" in sql for name in classes)
+    # Only the classes asked for: one group a pass.
+    assert "WHERE class IN ('Teleostei', 'Chondrostei', 'Holostei', 'Cladistii')" in sql
+    assert "'Aves'" not in sql
     assert all(f"'{basis}'" in sql for basis in BASIS)
     assert "FOSSIL_SPECIMEN" not in sql
     assert "LIVING_SPECIMEN" not in sql

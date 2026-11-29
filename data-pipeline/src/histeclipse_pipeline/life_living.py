@@ -109,13 +109,12 @@ def _quoted(values: tuple[str, ...]) -> str:
     return ", ".join(f"'{value}'" for value in values)
 
 
-def query(files: str) -> str:
-    """Write the SQL that counts the groups' records by class, genus and cell, in DuckDB.
+def query(files: str, classes: tuple[str, ...]) -> str:
+    """Write the SQL that counts the classes' records by class, genus and cell, in DuckDB.
 
     `files` is the snapshot's Parquet, as a path or pattern DuckDB reads; the cell is reckoned
     from the record's place, its row from the North Pole and its column from 180° W.
     """
-    classes = tuple(name for names in GROUPS.values() for name in names)
     row = f"CAST(FLOOR((90 - decimallatitude) / {CELL_DEGREES}) AS INTEGER)"
     column = f"CAST(FLOOR((decimallongitude + 180) / {CELL_DEGREES}) AS INTEGER)"
     # Every value is a constant here: nothing a reader typed reaches the SQL.
@@ -327,15 +326,29 @@ def aggregate(out: Path, snapshot: str = "", files: str = "*") -> int:  # pragma
         "INSTALL httpfs",
         "LOAD httpfs",
         f"SET s3_region='{REGION}'",
-        "SET threads=32",
+        # Each reader holds buffers DuckDB cannot spill: 32 of them over all six groups at once
+        # ran out of a runner's memory one time in three. One group a pass, with 16 readers,
+        # keeps well within it, at the cost of reading the snapshot six times.
+        "SET threads=16",
         "SET memory_limit='10GB'",
         f"SET temp_directory='{spill}'",
         "SET preserve_insertion_order=false",
     ):
         _ = con.execute(setting)
     parquet = f"s3://{BUCKET}/{folder}/occurrence.parquet/{files}"
+    parts: list[Path] = []
+    for group, classes in GROUPS.items():
+        part = out.parent / f"{out.name}-{group}.parquet"
+        _ = con.execute(f"COPY ({query(parquet, classes)}) TO '{part}' (FORMAT parquet)")
+        parts.append(part)
+        print(f"counted {group}", flush=True)  # noqa: T201
     table = out / "counts.parquet"
-    _ = con.execute(f"COPY ({query(parquet)}) TO '{table}' (FORMAT parquet, COMPRESSION zstd)")
+    listed = ", ".join(f"'{part}'" for part in parts)
+    # The parts are the ones just written: their paths are the pipeline's own.
+    joined = f"SELECT * FROM read_parquet([{listed}])"  # noqa: S608
+    _ = con.execute(f"COPY ({joined}) TO '{table}' (FORMAT parquet, COMPRESSION zstd)")
+    for part in parts:
+        part.unlink()
     # The table is the one just written: its path is the pipeline's own.
     rows = cast(
         "tuple[int, int | None] | None",
