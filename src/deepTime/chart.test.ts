@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { bandsFor, crumbsFor, CHART } from './chart';
+import { BAND_SYMBOLS, bandsFor, crumbsFor, CHART, INDUSTRIAL_PHASES } from './chart';
 
 describe('the chronostratigraphic chart', () => {
   it('holds the chart’s units with their colours', () => {
@@ -37,6 +37,48 @@ describe('the chronostratigraphic chart', () => {
     const eras = bandsFor(4567).map((band) => band.unit.name);
     expect(eras[0]).toBe('Hadean');
     expect(eras).toContain('Mesozoic');
+  });
+});
+
+describe('the industrial era’s phases (#1440)', () => {
+  const ma = (year: number): number => (1950 - year) / 1e6;
+  const NOW = ma(2026);
+
+  it('Given 1750 to today, Then its three phases, the last running to today, with the gaps between', () => {
+    const bands = bandsFor(ma(1750), undefined, NOW);
+    expect(bands.map((band) => band.unit.name)).toEqual([
+      'First Industrial Revolution',
+      'Second Industrial Revolution',
+      'Great Acceleration',
+    ]);
+    const [first, second, great] = bands;
+    // 1760 is 10 of the 276 years in; 1840 to 1870 left between; 1950 to 2026 the last.
+    expect(first?.left).toBeCloseTo(10 / 276);
+    expect(first?.width).toBeCloseTo(80 / 276);
+    expect(second?.left).toBeCloseTo(120 / 276);
+    expect(great?.left).toBeCloseTo(200 / 276);
+    expect((great?.left ?? 0) + (great?.width ?? 0)).toBeCloseTo(1);
+    expect(INDUSTRIAL_PHASES.every((unit) => unit.baseUncertain)).toBe(true);
+    // Each with a short name for a narrow bar, as the periods have their symbols.
+    expect(INDUSTRIAL_PHASES.map(({ name }) => BAND_SYMBOLS[name])).toEqual(['1st', '2nd', 'GA']);
+    expect(BAND_SYMBOLS['Cretaceous']).toBe('K');
+  });
+
+  it('Given a part of the era, Then the phases in it; from before 1750, the Holocene’s last age', () => {
+    expect(bandsFor(ma(1854), undefined, NOW).map((band) => band.unit.name)).toEqual([
+      'Second Industrial Revolution',
+      'Great Acceleration',
+    ]);
+    expect(bandsFor(ma(1700), undefined, NOW).map((band) => band.unit.name)).toEqual([
+      'Meghalayan',
+    ]);
+  });
+
+  it('Given the whole Holocene to today, Then the Meghalayan runs to today, past 1950', () => {
+    const bands = bandsFor(ma(-9699), undefined, NOW);
+    const last = bands.at(-1);
+    expect(last?.unit.name).toBe('Meghalayan');
+    expect((last?.left ?? 0) + (last?.width ?? 0)).toBeCloseTo(1);
   });
 });
 

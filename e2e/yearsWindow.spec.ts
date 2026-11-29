@@ -39,10 +39,19 @@ test('turning on El Niño fits the Years bar to its years, and the Years preset 
     const speed = page.getByRole('navigation', { name: 'Year and eclipses' }).getByLabel('Speed');
     await expect(speed.locator('option')).toHaveText(['2 months/s', '1 yr/s', '10 yr/s']);
   });
-  await test.step('And the track reads as those years: its marks named, no age band within one age', async () => {
+  await test.step('And the track reads as those years: its marks named, the industrial era’s phases in them (#1440)', async () => {
     const track = page.getByRole('group', { name: 'Holocene' });
     await expect(track.locator('.period-round-label', { hasText: '1900' })).toBeVisible();
-    await expect(track.locator('.period-bands')).toBeHidden();
+    const phases = track.locator('.period-band');
+    await expect(phases).toHaveCount(2);
+    await expect(phases.first()).toHaveAttribute(
+      'aria-label',
+      /^Second Industrial Revolution, 1870/,
+    );
+    await expect(phases.last()).toHaveAttribute(
+      'aria-label',
+      'Great Acceleration, 1950 CE to today',
+    );
   });
   await test.step('When they play, Then no borders or ways of life come with it: El Niño is what is on', async () => {
     const bar = page.getByRole('group', { name: 'Holocene' });

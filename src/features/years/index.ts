@@ -119,6 +119,7 @@ export function mountYears(context: YearsContext): YearsPart {
     },
     historyBands.root,
     radiocarbonStrip.root,
+    context.why('industrial', 'The industrial era’s phases'),
   );
   // The curves and the eruptions the ice cores record (HolVol), under the curve, loaded when the
   // layer is first on. A failed load waits for Try again in its notice, not asked again as the

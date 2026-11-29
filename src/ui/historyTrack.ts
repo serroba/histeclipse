@@ -11,6 +11,7 @@ import type { Coastline } from '../deepTime/coastline';
 import { SPEED_LEVELS, type PlaySpeed, type SpeedLevel } from '../time/playSpeeds';
 import { element } from './dom';
 import { createTimeZoom } from './timeZoom';
+import { presetWindow } from '../state/timeAxis';
 import { createTransport } from './transport';
 import './historyTrack.css';
 
@@ -142,6 +143,8 @@ export function createHistoryTrack(
   bands: HTMLElement,
   /** Drawn under the ages, lined up with the slider: carbon-14 in the air, when on. */
   strip?: HTMLElement,
+  /** The why of the industrial era's phases (#1440), said while the bar shows them. */
+  phasesWhy?: HTMLElement,
 ): HistoryTrack {
   // Space travels or stops and the arrows step a year, as on all that plays (`transport.ts`).
   const transport = createTransport(
@@ -193,9 +196,17 @@ export function createHistoryTrack(
   });
   // The ⓘ goes with the travel view's notes and chip, so it never takes a row of its own on a
   // phone, where the years shown and the speed fill theirs (#985).
+  // From 1750 the ages are the industrial era's phases, rough dates: whose, in the why (#1440).
+  // Beside the speed, so it takes no row of its own on a short phone.
+  const era = element(
+    'p',
+    { class: 'history-era', 'data-testid': 'history-era', hidden: '' },
+    'Phases approximate ',
+    ...(phasesWhy === undefined ? [] : [phasesWhy]),
+  );
   const notes = element('div', { class: 'history-notes' }, changes, about, travel);
   const zoom = createTimeZoom(handlers.onZoom);
-  const extras = element('span', { class: 'history-extras' }, speed);
+  const extras = element('span', { class: 'history-extras' }, speed, era);
   const lane = element(
     'div',
     { class: 'history-lane' },
@@ -244,6 +255,7 @@ export function createHistoryTrack(
       brought.hidden = view.brought === null;
       brought.textContent = view.brought ?? '';
       about.hidden = view.blank === null && view.earth === null && view.brought === null;
+      era.hidden = phasesWhy === undefined || view.first < presetWindow('industrial', 0).first;
       // The row goes when it has nothing to say, so the bar is no taller than it needs.
       notes.hidden = changes.hidden && travel.hidden && about.hidden;
     },

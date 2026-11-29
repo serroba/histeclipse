@@ -1,0 +1,22 @@
+{
+  "title": "The industrial era",
+  "what": "The years from 1750 to today, and the phases drawn under them: the first Industrial Revolution (about 1760–1840), the second (1870–1914) and the Great Acceleration (from 1950). Their dates are approximate and argued: industry came to different places at different times.",
+  "sources": [
+    "chen2021",
+    "crafts2011",
+    "mokyr1999",
+    "steffen2015",
+    "crutzen2002",
+    "lewisMaslin2015",
+    "waters2016",
+    "witze2024"
+  ],
+  "how": "The era starts at 1750 because that is the IPCC’s pre-industrial reference for the greenhouse gases: their rise since about then is unequivocally human (AR6 WGI). For measured warming the IPCC uses 1850–1900 instead, the first years with enough thermometers, and leaves the warming between the two, around 0.1 °C, out of its totals. The phases are the usual dates, not boundaries in any record: 1760–1840 for Britain’s first Industrial Revolution, as Crafts (2011) reviews Allen’s and Mokyr’s accounts of it; 1870–1914 for the second, of steel, chemicals and electricity (Mokyr); and from 1950 the Great Acceleration, when most of Steffen et al.’s 24 indicators of human activity and of the Earth system turn sharply upward. The years between phases are left without one, not given to either.",
+  "others": "Where the era begins is argued. Economic historians date Britain’s industrial take-off to about 1760; industry reached the rest of Europe, North America and Japan decades later, and much of the world in the 20th century, so a single start fits Britain best. Earth-system scientists date the human mark by its traces: Crutzen (2002) began his Anthropocene in the late 18th century, when carbon dioxide and methane start to rise in polar ice; Lewis and Maslin (2015) proposed 1610, a dip in carbon dioxide after most of the Americas’ peoples died following European contact, or 1964, the peak of bomb-test fallout; the Anthropocene Working Group (Waters et al. 2016) proposed the mid-20th century. In March 2024 geologists voted against an Anthropocene epoch and the IUGS upheld the vote (Witze 2024), so officially the Holocene goes on, while the word stays in wide informal use. To start from another year, zoom or slide the bar.",
+  "certainty": [
+    "1750 as the start: a convention, the IPCC’s reference for the greenhouse gases.",
+    "The phases’ dates: conventional and rounded; historians differ by decades, and by region.",
+    "No phase boundary is a line in any record: they help the reading and are not measured."
+  ],
+  "reading": ["crafts2011", "steffen2015", "lewisMaslin2015"]
+}
