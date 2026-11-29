@@ -25,6 +25,15 @@ export const LivingSchema = v.pipe(
     ...HEADER,
     source: v.pipe(v.string(), v.url()),
     id: v.pipe(v.string(), v.minLength(1)),
+    /** The GBIF download the records were counted in: its key, its DOI, its records, its date. */
+    download: v.optional(
+      v.strictObject({
+        key: v.pipe(v.string(), v.minLength(1)),
+        doi: v.pipe(v.string(), v.regex(/^10\.\d{4,9}\/\S+$/)),
+        records: Count,
+        created: v.pipe(v.string(), v.isoDate()),
+      }),
+    ),
     /** The grid: its columns from 180° W, its rows from the North Pole. */
     columns: Size,
     rows: Size,
@@ -52,6 +61,10 @@ export interface LifeLiving {
   readonly enough: number;
   readonly source: string;
   readonly accessed: string;
+  /** The file's licence, as it states it. */
+  readonly licence: string;
+  /** The DOI of the GBIF download the records were counted in, and its date; null if none. */
+  readonly download: { readonly doi: string; readonly created: string } | null;
   /** Each genus's cells, by its number. */
   readonly cells: ReadonlyMap<number, readonly number[]>;
 }
@@ -77,6 +90,11 @@ export async function loadLifeLiving(url: string, fetchJson: Fetch): Promise<Lif
     enough: file.enough,
     source: file.source,
     accessed: file.accessed,
+    licence: file.licence,
+    download:
+      file.download === undefined
+        ? null
+        : { doi: file.download.doi, created: file.download.created },
     cells,
   };
 }
@@ -150,4 +168,27 @@ export function livingSaid(shown: LivingShown, focus: boolean): string {
       : `its ${String(shown.kinds)} living kinds with records have been recorded`;
   const more = focus || shown.kinds === 1 ? '' : ', stronger where more of them';
   return `Shaded on the globe: where ${whose} in our time${more}. Records, not ranges: of animals native there or brought by people, and more where more people look. From `;
+}
+
+/**
+ * How the records are credited: GBIF's citation of its download, by DOI, where there is one;
+ * else GBIF and the date the counts were read. With the licence the file states.
+ */
+export function livingCredit(living: LifeLiving): {
+  readonly label: string;
+  readonly href: string;
+  readonly after: string;
+} {
+  const { download } = living;
+  return download === null
+    ? {
+        label: 'GBIF',
+        href: living.source,
+        after: ` (${living.licence}), read ${living.accessed}.`,
+      }
+    : {
+        label: `GBIF.org (${download.created}) GBIF Occurrence Download doi:${download.doi}`,
+        href: `https://doi.org/${download.doi}`,
+        after: ` (${living.licence}).`,
+      };
 }

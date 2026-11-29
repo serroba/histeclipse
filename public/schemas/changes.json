@@ -401,6 +401,13 @@
       "version": 3,
       "kind": "breaking",
       "what": "A passage may be of the new kind dwarf-planet: Pluto's story, now a dwarf planet's and no longer a moon's (#1329)."
+    },
+    {
+      "contract": "life-living",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "A file may name the GBIF download its records were counted in: its key, DOI, number of records and date, under download (#1401)."
     }
   ]
 }

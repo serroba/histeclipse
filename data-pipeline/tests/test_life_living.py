@@ -1,6 +1,9 @@
 """Tests for where an animal's living kinds are recorded today: GBIF's records, in cells."""
 
+import base64
+import io
 import json
+import zipfile
 
 import pytest
 
@@ -8,173 +11,138 @@ from histeclipse_pipeline.life_living import (
     BASIS,
     COLUMNS,
     ENOUGH,
-    EXTENT,
+    LICENCES,
     ROWS,
-    SQUARE,
+    Download,
     Match,
-    cells,
+    authorisation,
+    cells_of,
+    citation,
+    counted,
+    genus_key,
     key_of,
     living_file,
     match_url,
-    recorded,
+    query,
+    ready,
+    request_body,
     runs,
-    squares,
-    tile_url,
 )
 
-
-def varint(value: int) -> bytes:
-    out = bytearray()
-    while True:
-        byte = value & 0x7F
-        value >>= 7
-        out.append(byte | (0x80 if value else 0))
-        if not value:
-            return bytes(out)
+DOWNLOAD: Download = {
+    "key": "0001234-261129000000000",
+    "doi": "10.15468/dl.abc123",
+    "records": 5_000_000,
+    "created": "2026-11-29",
+}
 
 
-def field(number: int, body: bytes | int) -> bytes:
-    """Write one field of a protocol-buffers message: a whole number, or bytes with their length."""
-    if isinstance(body, int):
-        return varint(number << 3) + varint(body)
-    return varint(number << 3 | 2) + varint(len(body)) + body
+def table(*rows: str) -> bytes:
+    """A download's table as GBIF sends it: a zip of one TSV with its heading."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w") as archive:
+        archive.writestr("0001234-261129000000000.csv", "genuskey\tr\tc\tn\n" + "".join(rows))
+    return out.getvalue()
 
 
-def zigzag(value: int) -> int:
-    return (value << 1) ^ (value >> 63)
-
-
-def square(x: int, y: int, tag: tuple[int, int] = (0, 0)) -> bytes:
-    """A feature as the maps service draws a cell: its tags, and a ring from its top left."""
-    geometry = [
-        9,
-        zigzag(x),
-        zigzag(y),
-        26,
-        zigzag(SQUARE),
-        0,
-        0,
-        zigzag(SQUARE),
-        zigzag(-SQUARE),
-        0,
-        15,
-    ]
-    return (
-        field(2, b"".join(varint(each) for each in tag))
-        + field(3, 3)
-        + field(4, b"".join(varint(each) for each in geometry))
-    )
-
-
-def tile(*found: tuple[int, int, int]) -> bytes:
-    """A vector tile of one layer, `occurrence`: a square for each (x, y, count)."""
-    layer = field(1, b"occurrence") + field(3, b"total")
-    for at, (x, y, total) in enumerate(found):
-        layer += field(4, field(4, total)) + field(2, square(x, y, (0, at)))
-    return field(3, layer + field(5, EXTENT) + field(15, 2))
-
-
-def test_reads_a_tiles_squares_each_with_its_corner_and_its_count() -> None:
-    assert squares(tile((3008, 2624, 7), (0, 0, 1))) == [(3008, 2624, 7), (0, 0, 1)]
-    assert squares(b"") == []
-
-
-def test_reads_a_count_written_as_any_whole_number_and_passes_over_what_is_not_a_count() -> None:
-    # A count as an unsigned and as a signed whole number; a name; a value of no kind read.
-    named = field(1, b"occurrence") + field(3, b"total") + field(3, b"name")
-    named += field(4, field(5, 4)) + field(4, field(6, zigzag(9))) + field(4, field(1, b"Menura"))
-    named += field(4, field(7, 1) + b"") + field(4, b"")
-    # A value written as a decimal number is no count either.
-    named += field(4, varint(2 << 3 | 5) + b"\x00" * 4)
-    named += field(2, square(32, 64, (0, 0))) + field(2, square(64, 64, (0, 1)))
-    # A square whose only tag is a name, and one with no geometry, are not cells.
-    named += field(2, square(96, 64, (1, 2))) + field(2, field(2, varint(0) + varint(0)))
-    assert squares(field(3, named) + field(1, b"not a layer")) == [(32, 64, 4), (64, 64, 9)]
-
-
-def test_reads_fields_of_fixed_width_and_refuses_a_kind_it_does_not_know() -> None:
-    fixed = varint(9 << 3 | 5) + b"\x00" * 4 + varint(9 << 3 | 1) + b"\x00" * 8
-    assert squares(fixed + tile((32, 32, 5))) == [(32, 32, 5)]
-    with pytest.raises(ValueError, match="a field of wire type 3 is not read"):
-        _ = squares(varint(1 << 3 | 3))
-
-
-def test_the_worlds_two_tiles_make_one_grid_and_a_cell_needs_records_enough() -> None:
-    west = tile((0, 0, ENOUGH), (SQUARE, 0, ENOUGH - 1))
-    east = tile((0, SQUARE, 50), (EXTENT - SQUARE, EXTENT - SQUARE, 3))
-    # The east tile's cells follow the west's in each row; the last cell is the grid's last.
-    assert cells([west, east]) == [0, COLUMNS + COLUMNS // 2, ROWS * COLUMNS - 1]
-    assert (COLUMNS, ROWS) == (256, 128)
-
-
-def test_a_cells_records_in_two_squares_are_summed_and_one_off_the_grid_is_left_out() -> None:
-    assert cells([tile((0, 0, 1), (5, 5, 2))]) == [0]
-    assert cells([tile((0, EXTENT, 99))]) == []
-
-
-def test_only_a_name_gbif_holds_exactly_as_a_genus_is_asked_for() -> None:
-    assert (
-        key_of({"usageKey": 7, "rank": "GENUS", "matchType": "EXACT", "class_": "Aves"}, "Aves")
-        == 7
-    )
+def test_only_a_name_gbif_holds_exactly_as_a_genus_of_the_class_is_asked_for() -> None:
+    held: Match = {"usageKey": 7, "rank": "GENUS", "matchType": "EXACT", "class_": "Aves"}
+    assert key_of(held, "Aves") == 7
     # A synonym is asked for by the name GBIF accepts.
-    synonym: Match = {
-        "usageKey": 7,
-        "acceptedUsageKey": 9,
-        "rank": "GENUS",
-        "matchType": "EXACT",
-        "class_": "Aves",
-    }
+    synonym: Match = {**held, "acceptedUsageKey": 9}
     assert key_of(synonym, "Aves") == 9
-    assert (
-        key_of({"usageKey": 7, "rank": "GENUS", "matchType": "FUZZY", "class_": "Aves"}, "Aves")
-        is None
-    )
-    assert (
-        key_of({"usageKey": 7, "rank": "FAMILY", "matchType": "EXACT", "class_": "Aves"}, "Aves")
-        is None
-    )
+    assert key_of({**held, "matchType": "FUZZY"}, "Aves") is None
+    assert key_of({**held, "rank": "FAMILY"}, "Aves") is None
     # A genus of the name in another class, a crab's Gallus, is not taken.
-    crab: Match = {"usageKey": 7, "rank": "GENUS", "matchType": "EXACT", "class_": "Malacostraca"}
-    assert key_of(crab, "Aves") is None
+    assert key_of({**held, "class_": "Malacostraca"}, "Aves") is None
     assert key_of({"matchType": "NONE"}, "Aves") is None
 
 
-def test_asks_by_name_in_its_class_and_for_each_tile_without_fossils_or_captives() -> None:
+def test_asks_for_a_genus_by_name_in_its_class_and_not_strictly() -> None:
     assert match_url("Menura", "Aves") == (
         "https://api.gbif.org/v1/species/match?name=Menura&rank=GENUS&class=Aves"
     )
-    url = tile_url(2488978, 1)
-    assert url.startswith(
-        "https://api.gbif.org/v2/map/occurrence/density/0/1/0.mvt?srs=EPSG%3A4326"
-    )
-    assert "taxonKey=2488978&bin=square&squareSize=32" in url
-    assert url.count("basisOfRecord=") == len(BASIS)
-    assert "FOSSIL_SPECIMEN" not in url
-    assert "LIVING_SPECIMEN" not in url
-
-
-def test_asks_where_a_genus_is_recorded_and_gives_none_for_a_name_gbif_lacks() -> None:
-    asked: list[str] = []
 
     def fetch(url: str) -> bytes:
-        asked.append(url)
-        if "species/match" in url:
-            known = "Menura" in url
-            return json.dumps(
-                {
-                    "usageKey": 5,
-                    "rank": "GENUS",
-                    "class": "Aves",
-                    "matchType": "EXACT" if known else "NONE",
-                }
-            ).encode()
-        return tile((SQUARE, 0, 4)) if "/0/1/0.mvt" in url else tile()
+        known = "Menura" in url
+        answer = {
+            "usageKey": 5,
+            "rank": "GENUS",
+            "class": "Aves",
+            "matchType": "EXACT" if known else "NONE",
+        }
+        return json.dumps(answer).encode()
 
-    assert recorded("Menura", "Aves", fetch) == [COLUMNS // 2 + 1]
-    assert len(asked) == 3
-    assert recorded("Nosuchbird", "Aves", fetch) is None
-    assert len(asked) == 4
+    assert genus_key("Menura", "Aves", fetch) == 5
+    assert genus_key("Nosuchbird", "Aves", fetch) is None
+
+
+def test_the_query_counts_a_classs_genera_by_cell_from_open_records_only() -> None:
+    sql = query(212, [9, 3, 9])
+    assert sql.startswith("SELECT occurrence.gbif_classification.genuskey, ")
+    assert "FLOOR((90 - decimallatitude) / 1.40625) AS r" in sql
+    assert "occurrence.gbif_classification.classkey = '212'" in sql
+    # Each genus once, in order; quoted, as the backbone's keys are strings.
+    assert "occurrence.gbif_classification.genuskey IN ('3', '9')" in sql
+    assert "hascoordinate = TRUE AND hasgeospatialissues = FALSE" in sql
+    assert f"license IN ('{LICENCES[0]}', '{LICENCES[1]}')" in sql
+    assert "CC_BY_NC" not in sql
+    assert sql.count("'HUMAN_OBSERVATION'") == 1
+    assert all(f"'{basis}'" in sql for basis in BASIS)
+    assert "FOSSIL_SPECIMEN" not in sql
+    assert "LIVING_SPECIMEN" not in sql
+    grouped = "GROUP BY occurrence.gbif_classification.genuskey, FLOOR((90 - decimallatitude)"
+    assert grouped in sql
+    assert sql.endswith("FLOOR((decimallongitude + 180) / 1.40625)")
+
+
+def test_asks_for_the_download_as_gbif_documents_it_without_an_email() -> None:
+    assert json.loads(request_body("SELECT 1")) == {
+        "sendNotification": False,
+        "format": "SQL_TSV_ZIP",
+        "sql": "SELECT 1",
+    }
+    signed = authorisation("serroba", "secret")
+    assert signed.startswith("Basic ")
+    assert base64.b64decode(signed.removeprefix("Basic ")) == b"serroba:secret"
+
+
+def test_a_download_is_ready_once_it_has_succeeded_and_an_error_if_it_failed() -> None:
+    assert ready({"key": "k", "status": "PREPARING"}) is None
+    assert ready({"key": "k", "status": "RUNNING"}) is None
+    status: dict[str, object] = {
+        "key": DOWNLOAD["key"],
+        "status": "SUCCEEDED",
+        "doi": DOWNLOAD["doi"],
+        "totalRecords": DOWNLOAD["records"],
+        "created": "2026-11-29T03:04:05.000+00:00",
+    }
+    assert ready(status) == DOWNLOAD
+    with pytest.raises(RuntimeError, match="GBIF download k ended KILLED"):
+        _ = ready({"key": "k", "status": "KILLED"})
+
+
+def test_reads_the_counts_by_genus_and_cell_and_wraps_the_columns_round() -> None:
+    found = counted(
+        table(
+            "3\t0\t0\t5\n",
+            "3\t0\t1\t1\n",
+            "3\t1.0\t255\t2\n",
+            # Longitude 180° exactly falls in column 256: the same cell as 180° W.
+            "3\t0\t256\t4\n",
+            "9\t127\t10\t8\n",
+            # Latitude -90° exactly falls in row 128, off the grid; a record of no genus is passed.
+            "9\t128\t0\t50\n",
+            "\t5\t5\t99\n",
+        )
+    )
+    assert found == {3: {0: 9, 1: 1, COLUMNS + 255: 2}, 9: {127 * COLUMNS + 10: 8}}
+    assert (COLUMNS, ROWS) == (256, 128)
+
+
+def test_a_genus_keeps_the_cells_with_records_enough() -> None:
+    assert cells_of({0: ENOUGH, 1: ENOUGH - 1, 7: 100}) == [0, 7]
+    assert cells_of({}) == []
 
 
 def test_rising_cells_are_written_as_runs_to_pass_over_and_to_take() -> None:
@@ -184,13 +152,22 @@ def test_rising_cells_are_written_as_runs_to_pass_over_and_to_take() -> None:
     assert runs([]) == []
 
 
-def test_a_groups_file_has_each_recorded_genus_its_cells_and_says_its_licences() -> None:
-    built = living_file("birds", {40: [5, 6, 9], 12: [1], 99: []}, "2026-11-29")
+def test_a_download_is_cited_as_gbif_asks() -> None:
+    assert citation(DOWNLOAD) == (
+        "GBIF.org (2026-11-29) GBIF Occurrence Download https://doi.org/10.15468/dl.abc123"
+    )
+
+
+def test_a_groups_file_has_each_recorded_genus_its_cells_its_download_and_an_open_licence() -> None:
+    built = living_file("birds", {40: [5, 6, 9], 12: [1], 99: []}, DOWNLOAD, "2026-11-29")
+    assert built["schemaVersion"] == 1
     assert built["sources"] == ["gbif"]
-    assert built["accessed"] == "2026-11-29"
-    assert isinstance(built["licence"], str)
-    assert "CC BY-NC 4.0" in built["licence"]
-    assert "not for commercial use" in built["licence"]
+    assert isinstance(built["credit"], str)
+    assert built["credit"].startswith(citation(DOWNLOAD))
+    assert built["licence"] == "CC BY 4.0: counts of records under CC0 1.0 and CC BY 4.0 only"
+    assert isinstance(built["changes"], str)
+    assert "CC BY-NC" in built["changes"]
+    assert built["download"] == dict(DOWNLOAD)
     # By number, rising; a genus with no cell is left out.
     assert built["pbdb"] == [12, 40]
     assert built["runs"] == [[1, 1], [5, 2, 2, 1]]
