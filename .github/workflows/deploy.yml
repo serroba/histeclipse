@@ -54,13 +54,17 @@ jobs:
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
   # Cloudflare keeps copies of the site at its edge (#240). Once GitHub serves the new release,
-  # drop those copies so nobody gets an old data file with a new page.
+  # drop the copies of what it changed so nobody gets an old data file with a new page. Only
+  # those: dropping the whole host on each deploy left every map and texture cold for the next
+  # visitor, a first fetch ~20 times slower (#1447).
   purge-cache:
     name: Purge Cloudflare cache
     needs: deploy
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    permissions: {}
+    permissions:
+      contents: read # the history, to see what changed since the last good deploy
+      actions: read # which deploy that was
     env:
       HOST: histeclipse.limits.world
       ZONE_ID: 6343df74544be96ed2cb0d02349a7d46 # limits.world
@@ -81,21 +85,60 @@ jobs:
           done
           echo "::error::GitHub did not serve $EXPECTED_VERSION within 10 minutes"
           exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      # What to drop: each file under public/ that changed since the last deploy that passed
+      # (a later one that failed may not have purged its own), and what the build writes outside
+      # public/ and assets/ (the pages and the data catalogue). Hashed assets/ never need it.
+      # Without a last good deploy in the history, or with very many changes, the whole host.
+      - name: List what changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          previous=$(gh api "repos/$GH_REPO/actions/workflows/deploy.yml/runs?branch=main&status=success&per_page=1" \
+            --jq '.workflow_runs[0].head_sha // empty')
+          if [ -z "$previous" ] || ! git cat-file -e "$previous^{commit}" 2>/dev/null; then
+            echo "No last good deploy in the history: purging the whole host"
+            echo "whole" > purge-scope
+            exit 0
+          fi
+          {
+            printf '%s\n' '' index.html data/ data/index.html data/catalog.json data/data.css
+            git diff --name-only --no-renames "$previous" "$EXPECTED_VERSION" -- public/ | sed 's#^public/##'
+          } | sort -u | sed "s#^#https://$HOST/#" > purge-urls
+          count=$(wc -l < purge-urls)
+          echo "Since $previous: $count URLs"
+          if [ "$count" -gt 3000 ]; then echo "whole" > purge-scope; else echo "files" > purge-scope; fi
       # Purged twice, a minute apart: GitHub's own CDN can lag behind in some regions, and the
-      # second purge drops anything the edge fetched from a lagging one.
-      - name: Purge the site's host
+      # second purge drops anything the edge fetched from a lagging one. Files go 100 a request,
+      # the free plan's most.
+      - name: Purge what changed
         run: |
           purge() {
             curl -fsS -X POST "https://api.cloudflare.com/client/v4/zones/$ZONE_ID/purge_cache" \
               -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
               -H 'Content-Type: application/json' \
-              --data "{\"hosts\":[\"$HOST\"]}" | grep -q '"success":true'
+              --data "$1" | grep -q '"success":true'
           }
-          purge
-          echo "Purged $HOST"
+          purge_all() {
+            if [ "$(cat purge-scope)" = "whole" ]; then
+              purge "{\"hosts\":[\"$HOST\"]}"
+              echo "Purged $HOST"
+              return
+            fi
+            split -l 100 purge-urls batch-
+            for batch in batch-*; do
+              purge "$(jq -R . "$batch" | jq -s '{files: .}')"
+            done
+            rm batch-*
+            echo "Purged $(wc -l < purge-urls) URLs"
+          }
+          purge_all
           sleep 60
-          purge
-          echo "Purged $HOST again"
+          purge_all
 
   live-smoke:
     name: Verify live site
