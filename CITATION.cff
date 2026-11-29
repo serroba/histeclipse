@@ -13,8 +13,8 @@ type: software
 authors:
   - given-names: Sebastian
     family-names: Machuca
-repository-code: "https://github.com/serroba/histeclipse"
-url: "https://histeclipse.limits.world/"
+repository-code: 'https://github.com/serroba/histeclipse'
+url: 'https://histeclipse.limits.world/'
 license: MIT
 keywords:
   - eclipses
