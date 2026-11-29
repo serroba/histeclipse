@@ -8,6 +8,10 @@ pinned SHA-256, and raw downloads stay in a `.cache/` folder outside the reposit
 
 The download sizes and run times are not measured yet.
 
+Each week the Rebuild proof workflow runs `histeclipse-pipeline rebuild-proof`, which rebuilds
+five small datasets from nothing and checks they match the files served, but for the day
+they were accessed. It keeps one issue open while any of them does not.
+
 This page is written from [`src/data/rebuild.json`](../src/data/rebuild.json), and
 `data-pipeline/tests/test_rebuild.py` fails when that map and the code disagree. To rewrite this
 page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebuild.py` in
@@ -27,6 +31,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline cesm` | write a second model's surface temperature every 10 Myr since 250 Ma (CESM) | `public/data/cesm` | `doi.org`<br>`zenodo.org` | none |
 | `histeclipse-pipeline check-pins` | report which living files (updated in place upstream) no longer match their pins | `a report, for the weekly check-pins issue` | nothing | none |
 | `histeclipse-pipeline co2-archive` | write CO2 estimates by method from the Paleo-CO2 Data Archive (CC BY 4.0) | `public/data/air-co2-archive.json` | `doi.org`<br>`zenodo.org` | none |
+| `histeclipse-pipeline comets` | take each comet's orbit at each return (Halley's back to 240 BCE) from JPL Horizons | `public/data/comets.json`<br>`test-vectors/comets.json` | `ssd.jpl.nasa.gov` | none |
 | `histeclipse-pipeline deep-air` | write CO2 and O2 over the last 540 million years (Foster 2017; Mills 2023) | `public/data/air-deep.json` | `raw.githubusercontent.com`<br>`static-content.springer.com` | none |
 | `histeclipse-pipeline delta-t` | write the ΔT table the web app uses | `public/data/delta-t.json` | nothing | none |
 | `histeclipse-pipeline dipole` | write the dipole moment of the last 55,000 years (GGF100k) | `public/data/dipole.json` | `doi.org`<br>`earthref.org`<br>`github.com` | none |
@@ -59,7 +64,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline impacts` | write impact craters and deposits, and their places when they struck (Impact Earth) | `public/data/impacts.json` | `gws.gplates.org`<br>`impact.uwo.ca` | none |
 | `histeclipse-pipeline krapp` | write land temperature maps for the last 800,000 years (Krapp et al. 2021) | `public/data/krapp` | `zenodo.org` | none |
 | `histeclipse-pipeline life-doors` | write when land joined each pair of continents, read from the PaleoDEM maps | `public/data/life-stories` | `zenodo.org` | none |
-| `histeclipse-pipeline life-living` | write where each group's living genera are recorded today (GBIF occurrences) | `public/data/life-stories` | `api.gbif.org`<br>`www.gbif.org` | none |
+| `histeclipse-pipeline life-living` | write where each group's living genera are recorded today (GBIF occurrences) | `public/data/life-stories` | `api.gbif.org`<br>`doi.org`<br>`www.gbif.org` | none |
 | `histeclipse-pipeline life-pictures` | write the stories' silhouettes (PhyloPic) and Wikipedia pages and pictures | `public/data/life-stories` | `api.phylopic.org`<br>`www.phylopic.org` | none |
 | `histeclipse-pipeline life-spread` | write what DNA says of where lineages arose and when they reached other lands | `public/data/life-stories` | nothing | none |
 | `histeclipse-pipeline life-stories` | write each fossil group's story: its genera's sites with region and temperature (PBDB) | `public/data/life-stories` | nothing | none |
@@ -95,6 +100,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline polarity` | write the geomagnetic polarity time scale (GTS 2020, via PmagPy) | `public/data/polarity.json` | `github.com`<br>`raw.githubusercontent.com` | none |
 | `histeclipse-pipeline precipitation` | write precipitation trends since 1951 and 1980 and land means (GPCC, GPCP) | `public/data/precipitation` | `doi.org`<br>`downloads.psl.noaa.gov`<br>`opendata.dwd.de`<br>`www.dwd.de` | none |
 | `histeclipse-pipeline radiocarbon` | write the radiocarbon calibration curves (IntCal20, SHCal20) | `public/data/radiocarbon.json` | `intcal.org` | none |
+| `histeclipse-pipeline rebuild-proof` | rebuild a few datasets from their public sources and compare them with the served | `a report, for the weekly rebuild-proof issue` | nothing | none |
 | `histeclipse-pipeline relief-tiles` | cut today's heights (ETOPO 2022, 2' and 4') into tiles for the ice-age globe close up | `public/textures/relief-tiles` | `doi.org`<br>`naciscdn.org`<br>`www.ngdc.noaa.gov` | none |
 | `histeclipse-pipeline rocks` | write the rocks at the surface and their ages (Macrostrat, CC BY 4.0) | `public/data/rocks.json` | `macrostrat.org`<br>`tiles.macrostrat.org` | none |
 | `histeclipse-pipeline saturn-rings` | write Saturn's rings' texture: Voyager's optical depth, Cassini's colour | `public/textures/planets/saturn-rings.png` | `assets.science.nasa.gov`<br>`pds-rings.seti.org` | none |

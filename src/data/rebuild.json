@@ -164,6 +164,11 @@
       "writes": ["public/data/asteroids.json", "test-vectors/asteroids.json"],
       "fetches": ["ssd-api.jpl.nasa.gov", "ssd.jpl.nasa.gov"]
     },
+    "histeclipse-pipeline comets": {
+      "what": "take each comet's orbit at each return (Halley's back to 240 BCE) from JPL Horizons",
+      "writes": ["public/data/comets.json", "test-vectors/comets.json"],
+      "fetches": ["ssd.jpl.nasa.gov"]
+    },
     "histeclipse-pipeline passage-vectors": {
       "what": "embed the site's passages for search by meaning (bge-small-en-v1.5)",
       "writes": [
@@ -281,7 +286,7 @@
     "histeclipse-pipeline life-living": {
       "what": "write where each group's living genera are recorded today (GBIF occurrences)",
       "writes": ["public/data/life-stories"],
-      "fetches": ["api.gbif.org", "www.gbif.org"]
+      "fetches": ["api.gbif.org", "doi.org", "www.gbif.org"]
     },
     "histeclipse-pipeline life-spread": {
       "what": "write what DNA says of where lineages arose and when they reached other lands",
@@ -435,6 +440,11 @@
     "histeclipse-pipeline check-pins": {
       "what": "report which living files (updated in place upstream) no longer match their pins",
       "writes": ["a report, for the weekly check-pins issue"],
+      "fetches": []
+    },
+    "histeclipse-pipeline rebuild-proof": {
+      "what": "rebuild a few datasets from their public sources and compare them with the served",
+      "writes": ["a report, for the weekly rebuild-proof issue"],
       "fetches": []
     },
     "histeclipse-pipeline amoc": {
