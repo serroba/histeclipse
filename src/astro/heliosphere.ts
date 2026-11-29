@@ -17,7 +17,7 @@ import { getJson, type Fetch } from '../util/fetchJson';
 import { eclipticToEquatorial } from './moon';
 import { HEADER_UNREAD } from './moonOrbits';
 
-export const BOUNDARIES = ['termination-shock', 'heliopause'] as const;
+const BOUNDARIES = ['termination-shock', 'heliopause'] as const;
 export type Boundary = (typeof BOUNDARIES)[number];
 
 const CrossingSchema = v.strictObject({
@@ -28,7 +28,11 @@ const CrossingSchema = v.strictObject({
   /** That day's noon, TT Julian Day. */
   jdTT: v.pipe(v.number(), v.minValue(0)),
   /** Where the craft was then from the Sun, ICRF axes, km. */
-  km: v.tuple([v.number(), v.number(), v.number()]),
+  km: v.tuple([
+    v.pipe(v.number(), v.title('x, km')),
+    v.pipe(v.number(), v.title('y, km')),
+    v.pipe(v.number(), v.title('z, km')),
+  ]),
   distanceAu: v.pipe(v.number(), v.gtValue(0)),
   /** The paper that reported it: a source's id in the registry. */
   source: v.pipe(v.string(), v.minLength(1)),
@@ -38,6 +42,7 @@ const CrossingSchema = v.strictObject({
 export const HeliosphereSchema = v.strictObject({
   schemaVersion: v.literal(1),
   ...HEADER_UNREAD,
+  source: v.pipe(v.string(), v.url()),
   /** Where the interstellar wind comes from: ecliptic longitude and latitude, J2000, degrees. */
   upwind: v.strictObject({
     longitude: v.pipe(v.number(), v.minValue(0), v.maxValue(360)),

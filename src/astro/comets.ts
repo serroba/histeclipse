@@ -29,7 +29,11 @@ const PARABOLIC = 1e-9;
 const JulianDay = v.pipe(v.number(), v.minValue(0));
 const Angle = v.pipe(v.number(), v.minValue(0), v.maxValue(360));
 
-const ApparitionSchema = v.strictObject({
+/**
+ * An osculating orbit about the Sun, held for some years: a comet's at a return, or a piece of a
+ * near-Earth asteroid's (`nearEarth.ts`).
+ */
+export const HELD_ORBIT_ENTRIES = {
   /** The years its orbit is held for (TT Julian Days). */
   fromJdTT: JulianDay,
   toJdTT: JulianDay,
@@ -43,12 +47,23 @@ const ApparitionSchema = v.strictObject({
   inclination: v.pipe(v.number(), v.minValue(0), v.maxValue(180)),
   node: Angle,
   pericentre: Angle,
+};
+
+/** A held orbit's worst error at the moments checked, seen from the Sun, degrees. */
+export const OFF_DEGREES = v.pipe(v.number(), v.minValue(0));
+
+/** Held orbits' years run forwards, in order, none overlapping. */
+export const IN_ORDER = (all: readonly { fromJdTT: number; toJdTT: number }[]): boolean =>
+  all.every((a, k) => a.fromJdTT < a.toJdTT && (all[k - 1]?.toJdTT ?? -Infinity) <= a.fromJdTT);
+
+const ApparitionSchema = v.strictObject({
+  ...HELD_ORBIT_ENTRIES,
   /** Horizons' record of the solution it is from. */
   record: v.pipe(v.string(), v.regex(/^\d+$/)),
   /** A return to come, from the newest solution integrated forward. */
   predicted: v.optional(v.literal(true)),
   /** Its worst error at the moments checked, seen from the Sun, degrees. */
-  offDegrees: v.pipe(v.number(), v.minValue(0)),
+  offDegrees: OFF_DEGREES,
 });
 
 const CometSchema = v.strictObject({
@@ -59,13 +74,7 @@ const CometSchema = v.strictObject({
   apparitions: v.pipe(
     v.array(ApparitionSchema),
     v.minLength(1),
-    v.check(
-      (all) =>
-        all.every(
-          (a, k) => a.fromJdTT < a.toJdTT && (all[k - 1]?.toJdTT ?? -Infinity) <= a.fromJdTT,
-        ),
-      'each return’s years run forwards, in order, none overlapping',
-    ),
+    v.check((all) => IN_ORDER(all), 'each return’s years run forwards, in order, none overlapping'),
   ),
 });
 
@@ -79,6 +88,19 @@ export const CometsSchema = v.strictObject({
 });
 
 export type Apparition = v.InferOutput<typeof ApparitionSchema>;
+/** An orbit held for some years: the fields every held orbit has. */
+export type HeldOrbit = Pick<
+  Apparition,
+  | 'fromJdTT'
+  | 'toJdTT'
+  | 'perihelionJdTT'
+  | 'qAu'
+  | 'eccentricity'
+  | 'inclination'
+  | 'node'
+  | 'pericentre'
+  | 'offDegrees'
+>;
 export type Comet = v.InferOutput<typeof CometSchema> & { readonly key: string };
 
 export async function loadComets(url: string, fetchJson: Fetch): Promise<readonly Comet[]> {
@@ -88,7 +110,15 @@ export async function loadComets(url: string, fetchJson: Fetch): Promise<readonl
 
 /** The return a comet is on at `jdTT`, or null if none of its orbits is held then. */
 export function apparitionAt(comet: Pick<Comet, 'apparitions'>, jdTT: number): Apparition | null {
-  return comet.apparitions.find((a) => a.fromJdTT <= jdTT && jdTT < a.toJdTT) ?? null;
+  return heldAt(comet.apparitions, jdTT);
+}
+
+/** Of orbits held for some years, the one held at `jdTT`, or null. */
+export function heldAt<T extends Pick<HeldOrbit, 'fromJdTT' | 'toJdTT'>>(
+  orbits: readonly T[],
+  jdTT: number,
+): T | null {
+  return orbits.find((a) => a.fromJdTT <= jdTT && jdTT < a.toJdTT) ?? null;
 }
 
 /** A return's lap, days, if its orbit is an ellipse. */
@@ -147,7 +177,7 @@ function onOrbit(q: number, e: number, days: number): readonly [number, number] 
 
 /** Where a return's orbit puts the comet at `jdTT`: km from the Sun's centre, ICRF axes. */
 export function cometPosition(
-  apparition: Apparition,
+  apparition: HeldOrbit,
   jdTT: number,
 ): readonly [number, number, number] {
   const [r, nu] = onOrbit(

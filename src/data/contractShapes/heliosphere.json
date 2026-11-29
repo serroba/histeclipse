@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "lines": 0,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "credit": {
+        "type": "string"
+      },
+      "licence": {
+        "type": "string"
+      },
+      "accessed": {
+        "type": "string"
+      },
+      "changes": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string",
+        "format": "uri"
+      },
+      "upwind": {
+        "type": "object",
+        "properties": {
+          "longitude": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 360
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "longitude",
+          "latitude",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "crossings": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "craft": {
+              "enum": [
+                "Voyager 1",
+                "Voyager 2"
+              ],
+              "type": "string"
+            },
+            "boundary": {
+              "enum": [
+                "termination-shock",
+                "heliopause"
+              ],
+              "type": "string"
+            },
+            "date": {
+              "type": "string",
+              "format": "date"
+            },
+            "jdTT": {
+              "type": "number",
+              "minimum": 0
+            },
+            "km": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "minItems": 3
+            },
+            "distanceAu": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "craft",
+            "boundary",
+            "date",
+            "jdTT",
+            "km",
+            "distanceAu",
+            "source"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 4,
+        "maxItems": 4
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "source",
+      "upwind",
+      "crossings"
+    ],
+    "additionalProperties": false
+  }
+}

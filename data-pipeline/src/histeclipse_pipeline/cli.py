@@ -2,6 +2,7 @@
 
 import argparse
 import sys
+import tempfile
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -69,6 +70,7 @@ from histeclipse_pipeline.marine_diversity import write_rates
 from histeclipse_pipeline.measured_warming import fetch_measured_warming
 from histeclipse_pipeline.moon_orbits import fetch_dwarf_planets, fetch_moon_orbits
 from histeclipse_pipeline.natural_forcing import fetch_natural_forcing
+from histeclipse_pipeline.near_earth import fetch_near_earth
 from histeclipse_pipeline.ocean_currents import fetch_ocean_currents
 from histeclipse_pipeline.ocean_deep import fetch_ocean_deep
 from histeclipse_pipeline.ocean_heat import fetch_ocean_heat
@@ -109,6 +111,8 @@ from histeclipse_pipeline.planets import (
 from histeclipse_pipeline.polarity import fetch_polarity
 from histeclipse_pipeline.precipitation import fetch_precipitation
 from histeclipse_pipeline.radiocarbon import fetch_radiocarbon
+from histeclipse_pipeline.rebuild_proof import PROVED, Outcome, outcome
+from histeclipse_pipeline.rebuild_proof import report as proof_report
 from histeclipse_pipeline.relief_tiles import fetch_relief_tiles
 from histeclipse_pipeline.saturn_rings import fetch_saturn_rings
 from histeclipse_pipeline.seaice import fetch_seaice
@@ -435,6 +439,14 @@ def heliosphere(args: Arguments) -> int:  # pragma: no cover - needs network acc
     return _say("\n".join([*report, f"wrote {len(report)} crossings to {args.out}"]))
 
 
+def near_earth(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Fit Apophis, Bennu and Ryugu piece by piece to JPL Horizons (public/data), and check them."""
+    report = fetch_near_earth(
+        args.out, Path("../test-vectors/near-earth.json"), Path(".cache/near-earth")
+    )
+    return _say("\n".join([*report, f"wrote {len(report)} bodies to {args.out}"]))
+
+
 def asteroids(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Fit the large asteroids' orbits to JPL Horizons (public/data), with reference positions."""
     report = fetch_asteroids(
@@ -748,6 +760,24 @@ def check_pins(args: Arguments) -> int:  # pragma: no cover - needs network acce
     _ = args.out.write_text(text, encoding="utf-8")
     print(text)  # noqa: T201
     return 1 if drifted(checks) else 0
+
+
+def rebuild_proof(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Rebuild a few datasets from their public sources and compare them with the served (#1372)."""
+    outcomes: list[Outcome] = []
+    with tempfile.TemporaryDirectory() as folder:
+        for command, file in PROVED.items():
+            built = Path(folder) / file
+            try:
+                _ = main([command, "--out", str(built)])
+            except Exception as error:  # noqa: BLE001 - any failure is reported, and the rest still run
+                outcomes.append(Outcome(command, file, f"failed: {error!r}"))
+                continue
+            outcomes.append(outcome(command, file, built, Path("../public/data") / file))
+    text = proof_report(outcomes)
+    _ = args.out.write_text(text, encoding="utf-8")
+    print(text)  # noqa: T201
+    return 1 if any(each.problem is not None for each in outcomes) else 0
 
 
 def amoc(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1089,6 +1119,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         "take where the Voyagers crossed the termination shock and heliopause, from JPL Horizons",
         "output JSON file (public/data/heliosphere.json)",
     ),
+    "near-earth": (
+        near_earth,
+        "fit Apophis, Bennu and Ryugu piece by piece, as their close passes turn their orbits",
+        "output JSON file (public/data/near-earth.json)",
+    ),
     "asteroids": (
         asteroids,
         "fit the orbits of the main belt's asteroids 100 km across or more to JPL Horizons",
@@ -1327,6 +1362,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "check-pins": (
         check_pins,
         "report which living files (updated in place upstream) no longer match their pins",
+        "file to write the Markdown report to",
+    ),
+    "rebuild-proof": (
+        rebuild_proof,
+        "rebuild a few datasets from their public sources and compare them with the served",
         "file to write the Markdown report to",
     ),
     "amoc": (

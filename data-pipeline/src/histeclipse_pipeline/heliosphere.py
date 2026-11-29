@@ -92,6 +92,7 @@ def fetch_heliosphere(path: Path, cache: Path) -> list[str]:  # pragma: no cover
             "the wind's direction are from the papers each crossing names; the day given as "
             "accessed is the day this file was last written"
         ),
+        "source": "https://ssd.jpl.nasa.gov/horizons/",
         "upwind": {"longitude": UPWIND[0], "latitude": UPWIND[1], "source": "mccomas2015"},
         "crossings": written,
     }

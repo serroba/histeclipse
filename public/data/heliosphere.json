@@ -7,6 +7,7 @@
   "licence": "NASA/JPL, public domain",
   "accessed": "2026-11-29",
   "changes": "Where each Voyager was on the day it crossed each edge, from Horizons; the dates and the wind's direction are from the papers each crossing names; the day given as accessed is the day this file was last written",
+  "source": "https://ssd.jpl.nasa.gov/horizons/",
   "upwind": {
     "longitude": 255.7,
     "latitude": 5.1,

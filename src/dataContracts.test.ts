@@ -133,6 +133,7 @@ import { OrbitsSchema as MoonOrbitsSchema } from './astro/moonOrbits';
 import { DwarfPlanetsSchema } from './astro/dwarfPlanets';
 import { CometsSchema } from './astro/comets';
 import { HeliosphereSchema } from './astro/heliosphere';
+import { NearEarthSchema } from './astro/nearEarth';
 import { IceAgeSchema as IceAgeGenomesSchema } from './data/iceAgeGenomes';
 import { AdmixtureSchema } from './data/humanAdmixture';
 import { ClaimsSchema } from './data/humanClaims';
@@ -648,6 +649,14 @@ const CONTRACTS: readonly Contract[] = [
       'The four crossings of the termination shock and the heliopause by Voyager 1 and Voyager 2: the day each was reported, where the craft was then from the Sun (JPL Horizons), and the paper that reported it; with the direction the interstellar wind comes from.',
     schema: HeliosphereSchema,
     files: ['heliosphere.json'],
+  },
+  {
+    id: 'near-earth',
+    title: 'Near-Earth asteroids, piece by piece',
+    description:
+      'For Apophis, Bennu and Ryugu, whose passes near Earth turn their orbits, a run of osculating orbits from JPL Horizons (heliocentric, J2000 ecliptic), each held for its piece of time from 1900 to 2100, with its worst error against Horizons.',
+    schema: NearEarthSchema,
+    files: ['near-earth.json'],
   },
   {
     id: 'dispersal',

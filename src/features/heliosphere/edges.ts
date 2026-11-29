@@ -17,11 +17,10 @@ import type { SceneEdges } from './edgesLayer';
 const KM_PER_AU = 149_597_870.7;
 
 /** Each edge's name and colour as drawn: the shock amber, the heliopause violet. */
-export const EDGES: Readonly<Record<Boundary, { readonly name: string; readonly colour: number }>> =
-  {
-    'termination-shock': { name: 'termination shock', colour: 0xf2b36b },
-    heliopause: { name: 'heliopause', colour: 0xb79cf0 },
-  };
+const EDGES: Readonly<Record<Boundary, { readonly name: string; readonly colour: number }>> = {
+  'termination-shock': { name: 'termination shock', colour: 0xf2b36b },
+  heliopause: { name: 'heliopause', colour: 0xb79cf0 },
+};
 
 /** What each edge is, as a card says it. */
 const WHAT: Readonly<Record<Boundary, string>> = {
