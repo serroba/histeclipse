@@ -76,6 +76,8 @@ class Match(TypedDict, total=False):
     rank: str
     matchType: str
     status: str
+    #: The class GBIF holds it in.
+    class_: str
 
 
 def _varint(data: bytes, at: int) -> tuple[int, int]:
@@ -195,18 +197,23 @@ def cells(tiles: list[bytes]) -> list[int]:
     return sorted(cell for cell, total in counted.items() if total >= ENOUGH)
 
 
-def key_of(match: Match) -> int | None:
-    """Give the key to ask records by, if GBIF holds the name exactly, as a genus."""
+def key_of(match: Match, in_class: str) -> int | None:
+    """Give the key to ask records by, if GBIF holds the name exactly, as a genus of the class.
+
+    Many a genus's name is another's too (Gallus is also a crab's, Arenaria a plant's): GBIF
+    is asked for the name in its class, and an answer of another class is not taken.
+    """
     if match.get("matchType") != "EXACT" or match.get("rank") != "GENUS":
+        return None
+    if match.get("class_") != in_class:
         return None
     return match.get("acceptedUsageKey") or match.get("usageKey")
 
 
 def match_url(name: str, in_class: str) -> str:
     """Give the address that asks GBIF for a genus by name, in its class."""
-    query = urllib.parse.urlencode(
-        {"name": name, "rank": "GENUS", "class": in_class, "strict": "true"}
-    )
+    # Not "strict": strictly, GBIF answers nothing for a name shared with a plant or a crab.
+    query = urllib.parse.urlencode({"name": name, "rank": "GENUS", "class": in_class})
     return f"{GBIF}/v1/species/match?{query}"
 
 
@@ -226,8 +233,9 @@ def tile_url(key: int, tile_x: int) -> str:
 
 def recorded(name: str, in_class: str, fetch: Fetch) -> list[int] | None:
     """Ask where a genus is recorded: its cells, or None if GBIF does not hold its name."""
-    match = cast("Match", json.loads(fetch(match_url(name, in_class))))
-    key = key_of(match)
+    answer = cast("dict[str, object]", json.loads(fetch(match_url(name, in_class))))
+    match = cast("Match", cast("object", {**answer, "class_": answer.get("class")}))
+    key = key_of(match, in_class)
     if key is None:
         return None
     return cells([fetch(tile_url(key, tile_x)) for tile_x in range(TILES)])

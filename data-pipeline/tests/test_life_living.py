@@ -113,18 +113,36 @@ def test_a_cells_records_in_two_squares_are_summed_and_one_off_the_grid_is_left_
 
 
 def test_only_a_name_gbif_holds_exactly_as_a_genus_is_asked_for() -> None:
-    assert key_of({"usageKey": 7, "rank": "GENUS", "matchType": "EXACT"}) == 7
+    assert (
+        key_of({"usageKey": 7, "rank": "GENUS", "matchType": "EXACT", "class_": "Aves"}, "Aves")
+        == 7
+    )
     # A synonym is asked for by the name GBIF accepts.
-    synonym: Match = {"usageKey": 7, "acceptedUsageKey": 9, "rank": "GENUS", "matchType": "EXACT"}
-    assert key_of(synonym) == 9
-    assert key_of({"usageKey": 7, "rank": "GENUS", "matchType": "FUZZY"}) is None
-    assert key_of({"usageKey": 7, "rank": "FAMILY", "matchType": "EXACT"}) is None
-    assert key_of({"matchType": "NONE"}) is None
+    synonym: Match = {
+        "usageKey": 7,
+        "acceptedUsageKey": 9,
+        "rank": "GENUS",
+        "matchType": "EXACT",
+        "class_": "Aves",
+    }
+    assert key_of(synonym, "Aves") == 9
+    assert (
+        key_of({"usageKey": 7, "rank": "GENUS", "matchType": "FUZZY", "class_": "Aves"}, "Aves")
+        is None
+    )
+    assert (
+        key_of({"usageKey": 7, "rank": "FAMILY", "matchType": "EXACT", "class_": "Aves"}, "Aves")
+        is None
+    )
+    # A genus of the name in another class, a crab's Gallus, is not taken.
+    crab: Match = {"usageKey": 7, "rank": "GENUS", "matchType": "EXACT", "class_": "Malacostraca"}
+    assert key_of(crab, "Aves") is None
+    assert key_of({"matchType": "NONE"}, "Aves") is None
 
 
 def test_asks_by_name_in_its_class_and_for_each_tile_without_fossils_or_captives() -> None:
     assert match_url("Menura", "Aves") == (
-        "https://api.gbif.org/v1/species/match?name=Menura&rank=GENUS&class=Aves&strict=true"
+        "https://api.gbif.org/v1/species/match?name=Menura&rank=GENUS&class=Aves"
     )
     url = tile_url(2488978, 1)
     assert url.startswith(
@@ -144,7 +162,12 @@ def test_asks_where_a_genus_is_recorded_and_gives_none_for_a_name_gbif_lacks() -
         if "species/match" in url:
             known = "Menura" in url
             return json.dumps(
-                {"usageKey": 5, "rank": "GENUS", "matchType": "EXACT" if known else "NONE"}
+                {
+                    "usageKey": 5,
+                    "rank": "GENUS",
+                    "class": "Aves",
+                    "matchType": "EXACT" if known else "NONE",
+                }
             ).encode()
         return tile((SQUARE, 0, 4)) if "/0/1/0.mvt" in url else tile()
 
