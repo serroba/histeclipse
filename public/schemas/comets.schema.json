@@ -1,0 +1,133 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Comets by apparition",
+  "description": "For each comet drawn, an orbit for each return: its osculating elements at perihelion (heliocentric, J2000 ecliptic), the years they are held for, the JPL Horizons solution they are from, and their worst error against it.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "source": {
+      "type": "string",
+      "format": "uri"
+    },
+    "epochFrame": {
+      "const": "J2000 ecliptic, heliocentric"
+    },
+    "comets": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "designation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "periodic": {
+            "description": "Whether it comes back within two centuries.",
+            "type": "boolean"
+          },
+          "apparitions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fromJdTT": {
+                  "description": "The years its orbit is held for (TT Julian Days).",
+                  "type": "number",
+                  "minimum": 0
+                },
+                "toJdTT": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "perihelionJdTT": {
+                  "description": "Its perihelion, the moment nearest the Sun (TDB, within a minute of TT), Julian Day.",
+                  "type": "number",
+                  "minimum": 0
+                },
+                "qAu": {
+                  "description": "How near the Sun it comes, AU.",
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "eccentricity": {
+                  "description": "Under 1 an ellipse, 1 a parabola, over 1 a hyperbola.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                "inclination": {
+                  "description": "On the ecliptic and equinox of J2000, degrees: its tilt, node and argument of perihelion.",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 180
+                },
+                "node": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 360
+                },
+                "pericentre": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 360
+                },
+                "record": {
+                  "description": "Horizons' record of the solution it is from.",
+                  "type": "string",
+                  "pattern": "^\\d+$"
+                },
+                "predicted": {
+                  "description": "A return to come, from the newest solution integrated forward.",
+                  "const": true
+                },
+                "offDegrees": {
+                  "description": "Its worst error at the moments checked, seen from the Sun, degrees.",
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "fromJdTT",
+                "toJdTT",
+                "perihelionJdTT",
+                "qAu",
+                "eccentricity",
+                "inclination",
+                "node",
+                "pericentre",
+                "record",
+                "offDegrees"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "name",
+          "designation",
+          "periodic",
+          "apparitions"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "source",
+    "epochFrame",
+    "comets"
+  ],
+  "additionalProperties": false
+}
