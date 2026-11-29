@@ -284,6 +284,14 @@
       ]
     },
     {
+      "id": "heliosphere",
+      "title": "Where the Voyagers crossed the heliosphere’s edges",
+      "schema": "heliosphere.schema.json",
+      "files": [
+        "heliosphere.json"
+      ]
+    },
+    {
       "id": "hip-stars",
       "title": "Hipparcos stars of the sky cultures",
       "schema": "hip-stars.schema.json",

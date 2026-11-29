@@ -159,6 +159,11 @@
       ],
       "fetches": ["ssd.jpl.nasa.gov"]
     },
+    "histeclipse-pipeline heliosphere": {
+      "what": "take where the Voyagers crossed the termination shock and heliopause, from JPL Horizons",
+      "writes": ["public/data/heliosphere.json"],
+      "fetches": ["ssd.jpl.nasa.gov"]
+    },
     "histeclipse-pipeline comets": {
       "what": "take each comet's orbit at each return (Halley's back to 240 BCE) from JPL Horizons",
       "writes": ["public/data/comets.json", "test-vectors/comets.json"],

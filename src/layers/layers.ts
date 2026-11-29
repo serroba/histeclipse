@@ -8,6 +8,7 @@ import { air } from './air';
 import { amoc } from './amoc';
 import { asteroids } from './asteroids';
 import { comets } from './comets';
+import { heliosphere } from './heliosphere';
 import { boundaries } from './boundaries';
 import { carbonMade } from './carbonMade';
 import { dates } from './dates';
@@ -74,6 +75,7 @@ const ALL = [
   fossils,
   // Added since: at the end, so links made before read the same.
   comets,
+  heliosphere,
 ] as const;
 
 export type Layer = (typeof ALL)[number]['id'];
@@ -102,7 +104,10 @@ export interface LayerGroup {
  * topics (space, earth, life, people, climate): eclipses, the site's own subject, first (#949).
  */
 export const LAYER_GROUPS: readonly LayerGroup[] = [
-  { name: 'Space', layers: [eclipses, orbits, spacecraft, asteroids, comets, telescopes] },
+  {
+    name: 'Space',
+    layers: [eclipses, orbits, spacecraft, asteroids, comets, heliosphere, telescopes],
+  },
   { name: 'Earth', layers: [rocks, plates, impacts, volcanoes] },
   { name: 'Life', layers: [fossils, extinctions] },
   { name: 'People', layers: [empires, ways, periods, dates, genomes, humans] },

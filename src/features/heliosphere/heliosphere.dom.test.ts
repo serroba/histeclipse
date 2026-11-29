@@ -1,0 +1,141 @@
+// @vitest-environment happy-dom
+import { readFileSync } from 'node:fs';
+
+import { Group, Points, Scene } from 'three';
+import { describe, expect, it, vi } from 'vitest';
+
+import { loadHeliosphere } from '../../astro/heliosphere';
+import type { LayerHost, Triple } from '../../globe/layerHost';
+import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
+import type { MarkerCardContent } from '../../ui/markerCard';
+import type { Capability, FeatureContext } from '../feature';
+import { crossingCard, crossingName, sceneEdges } from './edges';
+import { heliosphereFeature } from '.';
+
+const text = readFileSync('public/data/heliosphere.json', 'utf8');
+const heliosphere = await loadHeliosphere('x', () => Promise.resolve(new Response(text)));
+const off = defaultViewState(new Date('2026-01-01T00:00:00Z'));
+const on: ViewState = { ...off, layers: withLayer(off.layers, 'heliosphere', true) };
+const JD = 2460000.5;
+const AU = 149_597_870.7;
+
+function mounted({ toScene = true, failing = false } = {}) {
+  const container = document.createElement('div');
+  document.body.replaceChildren(container);
+  const scene = new Scene();
+  const cards: MarkerCardContent[] = [];
+  const host = {
+    scene,
+    container,
+    pickable: () => undefined,
+    afterRender: () => undefined,
+    layOutNames: () => undefined,
+    spaceToScene: () =>
+      toScene ? (km: Triple) => km.map((x) => x / 6378) as unknown as Triple : null,
+    requestRender: vi.fn(),
+  } as unknown as LayerHost;
+  const refresh = vi.fn();
+  const notify = vi.fn();
+  const context = {
+    base: '/',
+    fetchJson: () =>
+      failing ? Promise.reject(new Error('offline')) : Promise.resolve(new Response(text)),
+    globe: { addLayer: (factory: (h: LayerHost) => unknown) => factory(host) },
+    notify,
+    refresh,
+    cards: { show: (card: MarkerCardContent) => cards.push(card) },
+  } as unknown as FeatureContext<Capability>;
+  const shown = heliosphereFeature.mount(context, context);
+  return {
+    shown,
+    container,
+    scene,
+    cards,
+    refresh,
+    notify,
+    shells: () => scene.children.find((child) => child instanceof Group),
+    dots: () => scene.children.find((child): child is Points => child instanceof Points),
+  };
+}
+
+async function loaded(options = {}) {
+  const made = mounted(options);
+  made.shown.show?.(on, JD);
+  await vi.waitFor(() => {
+    expect(made.refresh).toHaveBeenCalled();
+  });
+  made.shown.show?.(on, JD);
+  return made;
+}
+
+describe('the heliosphere’s edges as drawn and told (#1329)', () => {
+  it('Given the Sun from Earth, Then each crossing is placed from it, and the shells sized', () => {
+    const sun = [AU, 0, 0] as const;
+    const edges = sceneEdges(heliosphere, sun);
+    expect(edges.shells.map((shell) => shell.km / AU)).toEqual([
+      expect.closeTo(88.85, 2),
+      expect.closeTo(120.3, 2),
+    ]);
+    const first = heliosphere.crossings[0];
+    expect(edges.crossings[0]?.km[0]).toBe(AU + (first?.km[0] ?? 0));
+    expect(edges.crossings.map((c) => c.name)).toEqual([
+      'Voyager 1 · termination shock, 2004',
+      'Voyager 2 · termination shock, 2007',
+      'Voyager 1 · heliopause, 2012',
+      'Voyager 2 · heliopause, 2018',
+    ]);
+  });
+
+  it('Given Voyager 1’s heliopause crossing, Then its card tells when, how far and what it saw', () => {
+    const crossing = heliosphere.crossings[2];
+    if (crossing === undefined) throw new Error('no crossing');
+    expect(crossingName(crossing)).toBe('Voyager 1 · heliopause, 2012');
+    const card = crossingCard(crossing);
+    const facts = new Map(card.facts);
+    expect(card.title).toBe('Voyager 1 crosses the heliopause');
+    expect(facts.get('When')).toBe('25 August 2012');
+    expect(facts.get('How far')).toBe('121.6 AU from the Sun');
+    expect(facts.get('What it saw')).toContain('cosmic rays');
+    expect(card.links[0]?.href).toBe('https://doi.org/10.1126/science.1236408');
+  });
+
+  it('is shown again when the layers change', () => {
+    expect(heliosphereFeature.watches(on)).toEqual([on.layers]);
+  });
+
+  it('Given the layer off, Then nothing is drawn', () => {
+    const { shown, shells, container } = mounted();
+    shown.show?.(off, JD);
+    expect(shells()?.visible).toBe(false);
+    expect(container.dataset['heliosphere']).toBeUndefined();
+  });
+
+  it('Given it on, Then the shells and the four crossings are drawn, named, each with its card', async () => {
+    const { shown, shells, dots, container, cards } = await loaded();
+    expect(shells()?.visible).toBe(true);
+    expect(dots()?.geometry.drawRange.count).toBe(4);
+    expect(container.dataset['heliosphere']).toBe('4');
+    const names = [...container.querySelectorAll('.heliosphere-name')].map(
+      (each) => each.textContent,
+    );
+    expect(names).toContain('Voyager 2 · heliopause, 2018');
+    shown.pick?.('3');
+    expect(cards[0]?.title).toBe('Voyager 2 crosses the heliopause');
+    shown.pick?.('9');
+    expect(cards).toHaveLength(1);
+  });
+
+  it('Given the globe has no moment yet, Then nothing is drawn', async () => {
+    const { shells, container } = await loaded({ toScene: false });
+    expect(shells()?.visible).toBe(false);
+    expect(container.dataset['heliosphere']).toBeUndefined();
+  });
+
+  it('Given the crossings cannot be loaded, Then it says so', async () => {
+    const { shown, notify } = mounted({ failing: true });
+    shown.show?.(on, JD);
+    await vi.waitFor(() => {
+      expect(notify).toHaveBeenCalledWith('Could not load the heliosphere’s edges: offline');
+    });
+  });
+});
