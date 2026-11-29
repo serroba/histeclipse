@@ -1,9 +1,27 @@
 {
   "version": 1,
-  "lines": 0,
+  "lines": 1,
   "shape": {
     "type": "object",
     "properties": {
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "credit": {
+        "type": "string"
+      },
+      "licence": {
+        "type": "string"
+      },
+      "accessed": {
+        "type": "string"
+      },
+      "changes": {
+        "type": "string"
+      },
       "source": {
         "type": "string",
         "format": "uri"

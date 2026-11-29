@@ -12,6 +12,7 @@ import * as v from 'valibot';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { RASTER } from './raster';
 import { column } from '../util/column';
+import { HEADER_ADDED } from './header';
 
 const text = v.pipe(v.string(), v.minLength(1));
 const year = v.pipe(v.number(), v.integer());
@@ -44,6 +45,7 @@ const MapSchema = v.strictObject({
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const CompositesSchema = v.strictObject({
   schemaVersion: v.literal(1),
+  ...HEADER_ADDED,
   /** How its images hold their numbers (#1319). */
   raster: RASTER,
   accessed: text,

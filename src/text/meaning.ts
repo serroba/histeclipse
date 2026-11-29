@@ -13,10 +13,12 @@ import * as v from 'valibot';
 import { getJson, type Fetch } from '../util/fetchJson';
 import type { Passage } from './passages';
 import type { Hit } from './wordSearch';
+import { HEADER_ADDED } from '../data/header';
 
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const VectorsIndexSchema = v.strictObject({
   schemaVersion: v.literal(1),
+  ...HEADER_ADDED,
   model: v.string(),
   revision: v.string(),
   dims: v.pipe(v.number(), v.integer(), v.minValue(1)),
