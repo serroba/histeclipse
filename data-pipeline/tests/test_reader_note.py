@@ -4,10 +4,8 @@ Each Python block is run with ``urlopen`` answered from ``public/``, so the note
 from the files it describes.
 """
 
-import contextlib
 import io
 import re
-from collections.abc import Iterator
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -20,13 +18,13 @@ BUILT = {"data/catalog.json", "schemas/changes.json"}
 
 
 def _blocks() -> list[str]:
-    return re.findall(r"```python\n(.*?)```", NOTE.read_text("utf-8"), re.S)
+    found: list[str] = re.findall(r"```python\n(.*?)```", NOTE.read_text("utf-8"), re.DOTALL)
+    return found
 
 
-@contextlib.contextmanager
-def _served(url: str) -> Iterator[io.BytesIO]:
-    path = urlparse(url).path.lstrip("/")
-    yield io.BytesIO((PUBLIC / path).read_bytes())
+def _served(url: str) -> io.BytesIO:
+    """Answer a fetch from ``public/``; a BytesIO is its own context manager, as a response is."""
+    return io.BytesIO((PUBLIC / urlparse(url).path.lstrip("/")).read_bytes())
 
 
 def test_the_note_has_examples() -> None:
@@ -45,7 +43,8 @@ def test_each_example_runs_against_the_served_files(
 
 
 def test_the_examples_name_only_files_the_site_serves() -> None:
-    for path in re.findall(r'"((?:data|schemas)/[^"]+)"', NOTE.read_text("utf-8")):
+    named: list[str] = re.findall(r'"((?:data|schemas)/[^"]+)"', NOTE.read_text("utf-8"))
+    for path in named:
         if path.endswith("/"):
             continue
         assert path in BUILT or (PUBLIC / path).exists(), path

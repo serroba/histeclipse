@@ -1,6 +1,6 @@
 # Data contracts
 
-Every data file the site serves has a contract: a JSON Schema that says what its fields are, their types and ranges, and what each means. This page is the rule for changing one.
+Every data file the site serves has a contract: a JSON Schema that says what its fields are, their types and ranges, and what each means. This page is the rule for changing one. How to read the files, tables and images alike, is [`data.md`](data.md).
 
 ## Where they are
 
