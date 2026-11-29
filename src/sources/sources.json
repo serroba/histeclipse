@@ -488,6 +488,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.18814/epiiugs/2006/v29i3/004"
   },
+  "chen2021": {
+    "name": "Chen et al. 2021 (IPCC AR6 WGI Chapter 1)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/9781009157896.003",
+    "licence": "© IPCC (the report; its figures’ data are CC BY 4.0)"
+  },
   "chenBenton2012": {
     "name": "Chen & Benton 2012",
     "kind": "paper",
@@ -569,6 +575,16 @@
     "kind": "dataset",
     "url": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/",
     "licence": "None stated (US Government work); credited to NOAA CPC"
+  },
+  "crafts2011": {
+    "name": "Crafts 2011",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/S1361491610000201"
+  },
+  "crutzen2002": {
+    "name": "Crutzen 2002, Geology of mankind",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/415023a"
   },
   "csiroParkes": {
     "name": "CSIRO: Murriyang, the Parkes radio telescope",
@@ -1581,6 +1597,11 @@
     "url": "https://doi.org/10.1038/s41586-023-06759-1",
     "licence": "CC BY 4.0"
   },
+  "lewisMaslin2015": {
+    "name": "Lewis & Maslin 2015, Defining the Anthropocene",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature14258"
+  },
   "li2008": {
     "name": "Li et al. 2008",
     "kind": "paper",
@@ -1774,6 +1795,11 @@
     "name": "Miyake et al. 2013",
     "kind": "paper",
     "url": "https://doi.org/10.1038/ncomms2783"
+  },
+  "mokyr1999": {
+    "name": "Mokyr 1999, The Second Industrial Revolution",
+    "kind": "paper",
+    "url": "https://en-econ.tau.ac.il/sites/economy_en.tau.ac.il/files/media_server/Economics/PDF/Mini%20courses/castronovo.pdf"
   },
   "molaHeights": {
     "name": "MOLA heights of Mars (MEGDR)",
@@ -2729,6 +2755,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1073/pnas.1613094113"
   },
+  "steffen2015": {
+    "name": "Steffen et al. 2015, The Great Acceleration",
+    "kind": "paper",
+    "url": "https://doi.org/10.1177/2053019614564785"
+  },
   "steinberger2008": {
     "name": "Steinberger & Torsvik 2008",
     "kind": "paper",
@@ -2963,6 +2994,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.aaf5043"
   },
+  "waters2016": {
+    "name": "Waters et al. 2016",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.aad2622"
+  },
   "watson2019Strontium": {
     "name": "Watson et al. 2019, strontium in AT 2017gfo",
     "kind": "paper",
@@ -3016,6 +3052,11 @@
     "name": "Williams 2000",
     "kind": "paper",
     "url": "https://doi.org/10.1029/1999RG900016"
+  },
+  "witze2024": {
+    "name": "Witze 2024, Nature news",
+    "kind": "reference",
+    "url": "https://doi.org/10.1038/d41586-024-00675-8"
   },
   "wright2008": {
     "name": "Wright et al. 2008",

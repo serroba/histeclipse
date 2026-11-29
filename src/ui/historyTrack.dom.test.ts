@@ -124,4 +124,31 @@ describe('the Holocene’s track', () => {
     expect(handlers.onZoom).toHaveBeenCalledWith(2);
     expect(into?.disabled).toBe(true);
   });
+
+  it('Given the industrial era’s years (#1440), Then the note on its phases shows with its why; before 1750, not', () => {
+    const why = document.createElement('button');
+    const track = createHistoryTrack(
+      {
+        onYear: vi.fn(),
+        onPlay: vi.fn(),
+        onSpeed: vi.fn(),
+        onEndTravel: vi.fn(),
+        onZoom: vi.fn(),
+        onPan: vi.fn(),
+      },
+      document.createElement('div'),
+      undefined,
+      why,
+    );
+    // Beside the speed, in no row of its own: the notes stay folded away.
+    const era = track.extras.querySelector<HTMLElement>('[data-testid="history-era"]');
+    const notes = track.root.querySelector<HTMLElement>('.history-notes');
+    track.render({ ...VIEW, first: 1750 });
+    expect(era?.hidden).toBe(false);
+    expect(era?.textContent).toContain('Phases approximate');
+    expect(era?.contains(why)).toBe(true);
+    expect(notes?.hidden).toBe(true);
+    track.render({ ...VIEW, first: 1700 });
+    expect(era?.hidden).toBe(true);
+  });
 });

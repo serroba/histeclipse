@@ -8,7 +8,7 @@
  * and what a point on the slider reads in `readingAt`.
  */
 
-import { bandsFor, type Band } from '../deepTime/chart';
+import { BAND_SYMBOLS, bandsFor, INDUSTRIAL_PHASES, type Band } from '../deepTime/chart';
 import { formatMa } from '../time/format';
 import { element } from './dom';
 import './periodBands.css';
@@ -73,28 +73,12 @@ export function lengthText(base: number, top: number): string {
   return `${years.toLocaleString('en')} years`;
 }
 
-/** The usual symbols for the Phanerozoic's periods, for a band too narrow for its name. */
-const SYMBOLS: Readonly<Record<string, string>> = {
-  Cambrian: 'Є',
-  Ordovician: 'O',
-  Silurian: 'S',
-  Devonian: 'D',
-  Carboniferous: 'C',
-  Permian: 'P',
-  Triassic: 'T',
-  Jurassic: 'J',
-  Cretaceous: 'K',
-  Paleogene: 'Pg',
-  Neogene: 'N',
-  Quaternary: 'Q',
-};
-
 /** Each band's name if it fits, else its symbol (or first two letters), else its colour only. */
 function fit(
   buttons: readonly { readonly button: HTMLButtonElement; readonly name: string }[],
 ): void {
   for (const { button, name } of buttons) {
-    for (const text of [name, SYMBOLS[name] ?? name.slice(0, 2), '']) {
+    for (const text of [name, BAND_SYMBOLS[name] ?? name.slice(0, 2), '']) {
       button.textContent = text;
       if (button.scrollWidth <= button.clientWidth + 1) break;
     }
@@ -279,7 +263,8 @@ export function createPeriodBands(
         bands = bandsFor(oldest, undefined, youngest);
         buttons = bands.map(({ unit, left, width }) => {
           const from = Math.min(unit.base, oldest);
-          const text = `${formatMa(from)} to ${unit.top === 0 ? 'today' : formatMa(unit.top)}`;
+          // In the bar's own words: years over the years' bar, Ma over deep time's.
+          const text = `${words(from)} to ${unit.top === 0 ? 'today' : words(unit.top)}`;
           const button = element(
             'button',
             {
@@ -310,6 +295,10 @@ export function createPeriodBands(
         const listed = marks(oldest, youngest);
         // One chapter's band says nothing; three marks or fewer have room for values on a phone.
         root.classList.toggle('is-one-chapter', buttons.length === 1);
+        root.classList.toggle(
+          'is-phases',
+          bands.some(({ unit }) => INDUSTRIAL_PHASES.includes(unit)),
+        );
         root.classList.toggle('is-few-marks', listed.length <= 3);
         rounds.replaceChildren(
           ...listed.map((tick) => {

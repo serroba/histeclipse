@@ -28,6 +28,7 @@ import fossils from './whys/fossils.json' with { type: 'json' };
 import genomes from './whys/genomes.json' with { type: 'json' };
 import gravitationalWaves from './whys/gravitationalWaves.json' with { type: 'json' };
 import humans from './whys/humans.json' with { type: 'json' };
+import industrial from './whys/industrial.json' with { type: 'json' };
 import iceSurface from './whys/ice-surface.json' with { type: 'json' };
 import extinctions from './whys/extinctions.json' with { type: 'json' };
 import formation from './whys/formation.json' with { type: 'json' };
@@ -113,4 +114,5 @@ export const WHYS_CONTENT = {
   telescopes,
   neutronStarMerger,
   extinctions,
+  industrial,
 };

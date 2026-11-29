@@ -50,6 +50,40 @@ export interface Band {
 /** The Holocene's three ages: the bands over the years, its own span. */
 const HOLOCENE_AGES = new Set(['Greenlandian', 'Northgrippian', 'Meghalayan']);
 
+/** A year as Ma before 1950, the chart's present. */
+const maOfYear = (year: number): number => (1950 - year) / 1e6;
+
+/**
+ * The industrial era's phases (#1440), the bands over 1750 to today. Not units of the chart: the
+ * historians' and Earth-system scientists' usual dates, each argued (the `industrial` why gives
+ * whose): the first Industrial Revolution in Britain, about 1760–1840 (Crafts 2011, reviewing
+ * Allen and Mokyr); the second, 1870–1914 (Mokyr); the Great Acceleration from 1950 (Steffen et
+ * al. 2015). A top of 0 runs to the present, as the Meghalayan's does.
+ */
+export const INDUSTRIAL_PHASES: readonly ChartUnit[] = [
+  phase('First Industrial Revolution', 1760, 1840, '#E9E2D8'),
+  phase('Second Industrial Revolution', 1870, 1914, '#DED4C7'),
+  phase('Great Acceleration', 1950, null, '#F2D9CB'),
+];
+
+/** A phase from year `from` to `to` (null: to the present), approximate. */
+function phase(name: string, from: number, to: number | null, colour: string): ChartUnit {
+  return {
+    id: name.replaceAll(' ', ''),
+    name,
+    rank: 'Age',
+    parent: 'Meghalayan',
+    base: maOfYear(from),
+    baseMargin: 0,
+    baseUncertain: true,
+    top: to === null ? 0 : maOfYear(to),
+    colour,
+  };
+}
+
+/** The bar from 1750 on, the industrial era's start, is divided by its phases. */
+const INDUSTRIAL_OLDEST = maOfYear(1750) + 1e-12;
+
 const QUATERNARY_PARTS = new Set([
   'Gelasian',
   'Calabrian',
@@ -66,13 +100,14 @@ const isEra = (unit: ChartUnit): boolean =>
   unit.rank === 'Era' || (unit.rank === 'Eon' && unit.id === 'Hadean');
 
 /**
- * The units that divide the bar from `oldest` to `youngest` Ma: the Holocene's ages over its own
- * years, the Quaternary's divisions over the ice ages, the eras over more than 600 million
+ * The units that divide the bar from `oldest` to `youngest` Ma: the industrial era's phases from
+ * 1750 (#1440), the Holocene's ages over its own years, the Quaternary's divisions over the ice ages, the eras over more than 600 million
  * years; else the coarsest rank of the ladder that divides the bar (#1075), so a zoom into the
  * Cretaceous shows its epochs, and into the Late Cretaceous its ages. Where the ladder has
  * nothing (the Archean has only eras), the eras.
  */
 function unitsFor(oldest: number, youngest: number, chart: Chart): readonly ChartUnit[] {
+  if (oldest <= INDUSTRIAL_OLDEST) return INDUSTRIAL_PHASES;
   if (oldest <= 0.012) return chart.units.filter((unit) => HOLOCENE_AGES.has(unit.id));
   if (oldest <= 3) return chart.units.filter((unit) => QUATERNARY_PARTS.has(unit.id));
   const eras = chart.units.filter(isEra);
@@ -101,7 +136,8 @@ export function bandsFor(oldest: number, chart: Chart = CHART, youngest = 0): re
     .filter((unit) => unit.top < oldest && unit.base > youngest)
     .map((unit) => {
       const base = Math.min(unit.base, oldest);
-      const top = Math.max(unit.top, youngest);
+      // A unit with a top of 0 runs to the present, past 1950 where the years' bar goes on.
+      const top = unit.top === 0 ? youngest : Math.max(unit.top, youngest);
       return { unit, left: (oldest - base) / length, width: (base - top) / length };
     })
     .sort((a, b) => a.left - b.left);
@@ -123,3 +159,23 @@ export function crumbsFor(oldest: number, youngest: number, chart: Chart = CHART
     )
     .sort((a, b) => b.base - b.top - (a.base - a.top));
 }
+
+/** Each band's short name, where its name does not fit: the periods' symbols, the phases'. */
+export const BAND_SYMBOLS: Readonly<Record<string, string>> = {
+  Cambrian: 'Є',
+  Ordovician: 'O',
+  Silurian: 'S',
+  Devonian: 'D',
+  Carboniferous: 'C',
+  Permian: 'P',
+  Triassic: 'T',
+  Jurassic: 'J',
+  Cretaceous: 'K',
+  Paleogene: 'Pg',
+  Neogene: 'N',
+  Quaternary: 'Q',
+  // The industrial era's phases (#1440), where their names do not fit.
+  'First Industrial Revolution': '1st',
+  'Second Industrial Revolution': '2nd',
+  'Great Acceleration': 'GA',
+};

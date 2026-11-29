@@ -65,7 +65,17 @@
   cursor: pointer;
 }
 
+.history-era {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
 .history-changes[hidden],
+.history-era[hidden],
 .travel-chip[hidden],
 .history-about[hidden] {
   display: none;
@@ -118,10 +128,12 @@
 }
 
 @media (max-width: 600px) {
-  /* A few marks within one age (1900, 1950) have room for their values even on a phone; the
-     Holocene's three (6000 BCE…) do not. */
-  .period-axis.is-few-marks.is-one-chapter .period-round-label {
+  /* A few marks (1900, 1950) have room for their values even on a phone, within one age or
+     over the industrial era's phases (#1440), at a phone's 12 px (#979); the Holocene's three
+     (6000 BCE…) do not. */
+  .period-axis.is-few-marks:is(.is-one-chapter, .is-phases) .period-round-label {
     display: inline;
+    font-size: 12px;
   }
 }
 
