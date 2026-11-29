@@ -84,6 +84,8 @@ export interface SurfaceHost {
   /** Load a map that holds data, not colour. */
   load(url: string): Promise<Texture>;
   invalidate(): void;
+  /** Build deep time's ground into the shader as deep time is first entered (#1426). */
+  buildDeepTime?(): void;
 }
 
 type Order = 'deepTime' | 'temperature' | 'ice' | 'seaIce' | 'plates';
@@ -157,6 +159,9 @@ export class EarthSurfaces {
       this.#off('deepTime', 'paleoActive', 'deepTime');
       return;
     }
+    // Into the shader as deep time is entered, before its maps arrive: a link that opens in deep
+    // time compiles the shader once, not once without it and again with it (#1426).
+    this.#host.buildDeepTime?.();
     this.#showMaps('deepTime', [surface.younger, surface.older], ([younger, older]) => {
       this.#set({
         paleoYounger: younger,

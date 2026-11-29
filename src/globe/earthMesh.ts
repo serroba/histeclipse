@@ -64,12 +64,19 @@ export interface EarthMeshes {
    * for the next frame (#1426). A part not given to the globe is refused.
    */
   readonly partUniforms: <Uniforms extends PartUniforms>(part: EarthPart<Uniforms>) => Uniforms;
+  /**
+   * Build deep time's ground into Earth's shader, once (#1426): until it is first shown, the
+   * shader leaves it out. It stays in afterwards, so going back and forth compiles nothing.
+   */
+  readonly buildDeepTime: () => void;
 }
 
 /** The features' parts: built into Earth's shader from the start, or when first asked for. */
 export interface EarthPartsGiven {
   readonly now: readonly EarthPart[];
   readonly later?: readonly EarthPart[];
+  /** Deep time's ground built in from the start, for a page that opens in it (#1426). */
+  readonly deepTime?: boolean;
 }
 
 /**
@@ -80,7 +87,7 @@ export interface EarthPartsGiven {
 export function createEarthMeshes(
   light: EarthLight,
   overlay: Texture,
-  { now, later = [] }: EarthPartsGiven,
+  { now, later = [], deepTime = false }: EarthPartsGiven,
 ): EarthMeshes {
   const plainMap = plainTexture(OCEAN_RGB);
   const { sunDirection, evenLight, moonPosition, sunPosition } = light;
@@ -111,6 +118,7 @@ export function createEarthMeshes(
       uniforms: { ...uniforms, ...parts.uniforms },
       vertexShader: EARTH_VERTEX,
       fragmentShader: earthFragment(partsShader(parts, built)),
+      defines: deepTime ? { PALEO: '' } : {},
     }),
   );
   const partUniforms = <Uniforms extends PartUniforms>(part: EarthPart<Uniforms>): Uniforms => {
@@ -136,7 +144,12 @@ export function createEarthMeshes(
       depthWrite: false,
     }),
   );
-  return { earth, atmosphere, plainMap, parts, partUniforms };
+  const buildDeepTime = (): void => {
+    if ('PALEO' in earth.material.defines) return;
+    earth.material.defines = { ...earth.material.defines, PALEO: '' };
+    earth.material.needsUpdate = true;
+  };
+  return { earth, atmosphere, plainMap, parts, partUniforms, buildDeepTime };
 }
 
 /**

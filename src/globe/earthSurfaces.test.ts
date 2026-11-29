@@ -46,14 +46,16 @@ function surfaces() {
   const evenLight = { value: 0 };
   const dataset: Record<string, string> = {};
   let drawn = 0;
+  let built = 0;
   const host = new EarthSurfaces({
     uniforms,
     evenLight,
     dataset: dataset,
     load: (url) => loads.load(url),
     invalidate: () => (drawn += 1),
+    buildDeepTime: () => (built += 1),
   });
-  return { host, loads, uniforms, evenLight, dataset, drawn: () => drawn };
+  return { host, loads, uniforms, evenLight, dataset, drawn: () => drawn, built: () => built };
 }
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -108,8 +110,11 @@ describe("Earth's surfaces", () => {
   });
 
   it('shows deep time once both maps arrive, lit evenly, and returns to today', async () => {
-    const { host, loads, uniforms, evenLight, dataset } = surfaces();
+    const { host, loads, uniforms, evenLight, dataset, built } = surfaces();
+    expect(built()).toBe(0);
     host.setDeepTime({ ...pair('a.png', 'b.png'), seaDepth: 5000, landHeight: 3000 });
+    // Deep time's ground goes into the shader as deep time is entered, before the maps (#1426).
+    expect(built()).toBe(1);
     expect(host.deepTime).toBe(true);
     expect(evenLight.value).toBe(1);
     expect(dataset['light']).toBe('even');

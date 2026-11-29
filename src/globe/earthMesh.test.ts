@@ -98,6 +98,28 @@ describe('createEarthMeshes', () => {
     expect(earth.material.version).toBe(version + 1);
   });
 
+  it('builds deep time’s ground in once, when asked (#1426)', () => {
+    const { earth, buildDeepTime } = createEarthMeshes(light(), new Texture(), { now: [] });
+    expect(earth.material.defines).not.toHaveProperty('PALEO');
+    const version = earth.material.version;
+    buildDeepTime();
+    expect(earth.material.defines).toHaveProperty('PALEO');
+    expect(earth.material.version).toBe(version + 1);
+    buildDeepTime();
+    expect(earth.material.version).toBe(version + 1);
+  });
+
+  it('starts with deep time’s ground for a page that opens in deep time (#1426)', () => {
+    const { earth, buildDeepTime } = createEarthMeshes(light(), new Texture(), {
+      now: [],
+      deepTime: true,
+    });
+    expect(earth.material.defines).toHaveProperty('PALEO');
+    const version = earth.material.version;
+    buildDeepTime();
+    expect(earth.material.version).toBe(version);
+  });
+
   it('refuses the uniforms of a part not given to it', () => {
     const { partUniforms } = createEarthMeshes(light(), new Texture(), { now: [GLOW] });
     expect(() => partUniforms({ ...GLOW, name: 'other' })).toThrow(/not given/);

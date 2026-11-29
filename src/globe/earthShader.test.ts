@@ -27,6 +27,16 @@ describe('the Earth shader', () => {
     );
   });
 
+  it('Given deep time not yet shown, Then its ground is left out of main (#1426)', () => {
+    const shader = earthFragment(assembleEarthParts([]));
+    const main = shader.slice(shader.indexOf('void main()'));
+    expect(main).toMatch(
+      /#ifdef PALEO\s+vec3 surface = paleoActive > 0\.5 \? paleoSurface\(vUv\) : holoceneSurface\(vUv\);\s+#else\s+vec3 surface = holoceneSurface\(vUv\);\s+#endif/,
+    );
+    // paleoSurface is called nowhere else, so without PALEO the compiler drops it.
+    expect(shader.match(/paleoSurface\(/g)).toHaveLength(2);
+  });
+
   it('declares every uniform it shares with the parts', () => {
     const shader = earthFragment(assembleEarthParts([]));
     for (const name of EARTH_SHARED_UNIFORMS) {
