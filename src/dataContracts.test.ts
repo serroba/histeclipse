@@ -26,6 +26,7 @@ import { describeFields, fieldNotes } from './data/contractNotes';
 import contractless from './data/contractless.json' with { type: 'json' };
 import { PicturesSchema } from './data/pictures';
 import { DatedSchema as LifeDatedSchema } from './features/life/lifeDated';
+import { DoorReadingsSchema as LifeDoorReadingsSchema } from './features/life/lifeDoorReadings';
 import { LivingSchema as LifeLivingSchema } from './features/life/lifeLiving';
 import { PeopleSchema as GenomePeopleSchema } from './data/genomePeople';
 import { SolarEclipseSchema } from './data/solarCatalog';
@@ -1099,6 +1100,14 @@ const CONTRACTS: readonly Contract[] = [
       'For each view of a dated family tree built from DNA, and each lineage of a group’s stories it groups as the stories do, by its number there: when its line split from its nearest relatives in the tree (stem) and when its kinds there first branched (crown), each as [Ma, from, to] with the range holding 95% of the estimates, and the lineage holding those relatives.',
     schema: LifeDatedSchema,
     files: ['life-stories/dated-mammals.json'],
+  },
+  {
+    id: 'life-door-readings',
+    title: 'The doors between continents as published studies date them',
+    description:
+      'For each door the literature names (the Bering land bridge, the Isthmus of Panama, the Drake Passage…), the two lands it lies between, by the names the doors’ file gives them, and what each study says of when land joined them or a seaway opened: the age or span in Ma, older end first, in a sentence of our own, with the study’s key in the registry of sources. Kept by hand.',
+    schema: LifeDoorReadingsSchema,
+    files: ['life-stories/door-readings.json'],
   },
   {
     id: 'life-spread',

@@ -9,6 +9,7 @@
 import { element } from '../../ui/dom';
 import type { DoorRow } from './doors';
 import { LAND, SHELF, type DoorState } from './lifeDoors';
+import { readingsAt, type NamedDoor } from './lifeDoorReadings';
 import type { Story, StoryStep } from './story';
 import { counted } from './words';
 
@@ -118,7 +119,11 @@ const DOOR_SAID: Readonly<Record<DoorState, string>> = {
 };
 
 /** A thin row for each door between the lands the story has finds on. */
-function doorRowsOf(story: Story, rows: readonly DoorRow[]): HTMLElement[] {
+function doorRowsOf(
+  story: Story,
+  rows: readonly DoorRow[],
+  told: ReadonlyMap<DoorRow, NamedDoor>,
+): HTMLElement[] {
   if (rows.length === 0) return [];
   return [
     element('span', { class: 'life-row-name is-heading' }, 'Doors'),
@@ -133,8 +138,15 @@ function doorRowsOf(story: Story, rows: readonly DoorRow[]): HTMLElement[] {
         'span',
         { class: 'life-row is-door' },
         ...row.states.map((state, at) => {
+          const ma = story.steps[at]?.ma ?? 0;
           const cell = element('i', { class: DOOR_CLASS[state] });
-          cell.title = `${row.name}, ${String(story.steps[at]?.ma ?? 0)} Ma: ${DOOR_SAID[state]}, on the elevation maps`;
+          cell.title = `${row.name}, ${String(ma)} Ma: ${DOOR_SAID[state]}, on the elevation maps`;
+          const named = told.get(row);
+          const readings = named === undefined ? [] : readingsAt(named, ma, story.data.stepMa);
+          if (readings.length > 0) {
+            cell.classList.add('is-told');
+            cell.title += `; ${named?.name ?? ''} in the literature: ${readings.map((reading) => reading.name).join(', ')}`;
+          }
           return cell;
         }),
       ),
@@ -172,6 +184,7 @@ export function storyChart(
   story: Story,
   doors: readonly DoorRow[],
   goTo: (ma: number) => void,
+  told: ReadonlyMap<DoorRow, NamedDoor> = new Map(),
 ): StoryChart {
   const temperatures = element('span', { class: 'life-row is-temperature' });
   temperatures.append(temperatureChart(story.steps));
@@ -181,7 +194,7 @@ export function storyChart(
     'div',
     { class: 'life-strip' },
     ...regionRows(story),
-    ...doorRowsOf(story, doors),
+    ...doorRowsOf(story, doors, told),
     element(
       'span',
       { class: 'life-row-name' },

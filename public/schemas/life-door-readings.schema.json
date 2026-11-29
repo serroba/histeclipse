@@ -1,0 +1,140 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "The doors between continents as published studies date them",
+  "description": "For each door the literature names (the Bering land bridge, the Isthmus of Panama, the Drake Passage…), the two lands it lies between, by the names the doors’ file gives them, and what each study says of when land joined them or a seaway opened: the age or span in Ma, older end first, in a sentence of our own, with the study’s key in the registry of sources. Kept by hand.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "doors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lands": {
+            "description": "The two lands it lies between, by the names the doors' file gives them.",
+            "type": "array",
+            "items": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "title": "land"
+              },
+              {
+                "type": "string",
+                "minLength": 1,
+                "title": "other land"
+              }
+            ],
+            "minItems": 2
+          },
+          "readings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "description": "The study's key in the registry of sources.",
+                  "type": "string",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "event": {
+                  "description": "What it dates: land joining the two, or a seaway opening between them.",
+                  "enum": [
+                    "joined",
+                    "opened"
+                  ],
+                  "type": "string"
+                },
+                "from": {
+                  "description": "The age it gives, or the span: the older end first.",
+                  "type": "number",
+                  "minimum": 0
+                },
+                "to": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "text": {
+                  "description": "What it says, in a sentence of our own.",
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "source",
+                "name",
+                "event",
+                "from",
+                "to",
+                "text"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "lands",
+          "readings"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "doors"
+  ],
+  "additionalProperties": false
+}

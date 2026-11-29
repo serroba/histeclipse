@@ -69,6 +69,10 @@ test('finding the lion tells the cats’ story on the globe, and a dot opens its
     await expect(panel.locator('.life-chapters').first()).toContainText(
       'Land joined it to North America',
     );
+    // Beside the maps' doors, what published studies date of the doors the cats crossed.
+    await expect(panel.locator('.life-door-told[data-door="panama"]')).toContainText(
+      'O’Dea et al. 2016',
+    );
     await expect(page.locator('.life-callout:visible').first()).toBeVisible();
     // Beside the fossils, when DNA dates the lion's genus: each of the study's two datings.
     await expect(panel.locator('.life-dated-view')).toHaveCount(2);
@@ -139,11 +143,12 @@ test('the songbirds’ story tells what DNA says beside the fossils, and draws t
     // On a phone the panel starts folded to its heading: the rest is there, not yet shown.
     await expect(panel.locator('.life-title')).toHaveText('Songbirds');
     await expect(panel.locator('.life-spread h3')).toHaveText('What DNA says');
-    await expect(panel.locator('.life-spread-view h4')).toHaveText([
+    // Within what DNA says: the doors in the literature are told in a section of their own.
+    await expect(panel.locator('.life-spread .life-spread-view h4')).toHaveText([
       'Oliveros et al. 2019',
       'Moyle et al. 2016',
     ]);
-    await expect(panel.locator('.life-spread-moments > li.is-now')).toHaveCount(3);
+    await expect(panel.locator('.life-spread .life-spread-moments > li.is-now')).toHaveCount(3);
   });
   await test.step('And the globe draws the one way they left by then, from Australia to Asia', async () => {
     await expect(globe).toHaveAttribute('data-life-routes', '1');

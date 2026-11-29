@@ -8,6 +8,7 @@ import { parseLife, type LifeData } from '../../data/lifeStories';
 import { stepUnder, storyChart, temperatureChart } from './chart';
 import { doorRows, type DoorRow } from './doors';
 import { loadLifeDoors } from './lifeDoors';
+import { loadLifeDoorReadings, namedOn } from './lifeDoorReadings';
 import { storyOf, type Story, type StoryStep } from './story';
 
 const FOLDER = join(import.meta.dirname, '../../../public/data/life-stories');
@@ -15,6 +16,9 @@ const text = (name: string): string => readFileSync(join(FOLDER, `${name}.json`)
 const mammals = parseLife(JSON.parse(text('mammals')));
 const dinosaurs = parseLife(JSON.parse(text('dinosaurs')));
 const doors = await loadLifeDoors('doors.json', () => Promise.resolve(new Response(text('doors'))));
+const readings = await loadLifeDoorReadings('door-readings.json', () =>
+  Promise.resolve(new Response(text('door-readings'))),
+);
 
 function told(data: LifeData, clade: string): Story {
   const pbdb = data.nodes.find((node) => node.name === clade)?.pbdb ?? -1;
@@ -156,6 +160,26 @@ describe('a story’s chart', () => {
   it('ends its axis at the last finds of a lineage with no living kind', () => {
     const { root } = storyChart(tyrannosaurs, [], vi.fn());
     expect(texts(root, '.life-axis span')).toEqual(['85 Ma', '70 Ma']);
+  });
+
+  it('rings the steps a published study dates a door in, and names the study', () => {
+    const rows = doorRows(cats, doors);
+    const named = namedOn(readings, doors, rows);
+    const { root } = storyChart(
+      cats,
+      rows,
+      vi.fn(),
+      new Map(named.map(({ door, row }) => [row, door])),
+    );
+    const [panama] = [...root.querySelectorAll('.life-row.is-door')];
+    const told = [...(panama?.querySelectorAll<HTMLElement>('i.is-told') ?? [])];
+    expect(told.length).toBeGreaterThan(0);
+    expect(told.at(-1)?.title).toMatch(
+      /The Isthmus of Panama in the literature: O’Dea et al\. 2016/,
+    );
+    // Without the readings, nothing is ringed.
+    const plain = storyChart(cats, rows, vi.fn()).root;
+    expect(plain.querySelectorAll('i.is-told')).toHaveLength(0);
   });
 
   it('has a thin row for each door between its lands, each cell saying how the door stood', () => {
