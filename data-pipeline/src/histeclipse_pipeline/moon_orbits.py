@@ -635,7 +635,7 @@ def fetch_moon_orbits(  # pragma: no cover - needs network access
         worst = max(angle_off(position(orbit, s.jd), s.r) for s in truth)
         report.append(f"{name}: at most {worst:.2f} degrees off Horizons")
     data = {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "source": "https://ssd.jpl.nasa.gov/horizons/",
         "epochJdTT": J2000,
         "moons": orbits,

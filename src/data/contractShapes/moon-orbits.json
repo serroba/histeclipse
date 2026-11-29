@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "lines": 0,
+  "version": 2,
+  "lines": 1,
   "shape": {
     "type": "object",
     "properties": {
@@ -36,7 +36,9 @@
             "oberon",
             "proteus",
             "triton",
-            "nereid"
+            "nereid",
+            "pluto",
+            "charon"
           ],
           "type": "string"
         },
@@ -49,7 +51,9 @@
                 "jupiter",
                 "saturn",
                 "uranus",
-                "neptune"
+                "neptune",
+                "sun",
+                "pluto"
               ],
               "type": "string"
             },
