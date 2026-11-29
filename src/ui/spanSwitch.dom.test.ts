@@ -9,6 +9,7 @@ describe('the span switch’s icons (#1068)', () => {
     const spans = createSpanSwitch(onSpan);
     const buttons = [...spans.group.querySelectorAll('button')];
     expect(buttons.map((button) => button.textContent)).toEqual([
+      'Industrial era',
       'Holocene',
       'Ice ages',
       '540 Myr',
@@ -19,27 +20,29 @@ describe('the span switch’s icons (#1068)', () => {
       expect(svg?.getAttribute('aria-hidden')).toBe('true');
       return svg?.innerHTML;
     });
-    expect(new Set(drawings).size).toBe(4);
+    expect(new Set(drawings).size).toBe(5);
     for (const button of buttons) {
       // Kept on a phone too: 540 Myr and 4.6 Gyr cannot be told apart by an icon alone.
       expect(button.querySelector('.icon-label')?.classList.contains('icon-label-kept')).toBe(true);
     }
-    spans.render('ice');
+    spans.render('ice', 'ice');
     expect(buttons.map((button) => button.getAttribute('aria-pressed'))).toEqual([
+      'false',
       'false',
       'true',
       'false',
       'false',
     ]);
-    buttons[3]?.click();
+    buttons[4]?.click();
     expect(onSpan).toHaveBeenCalledWith('eons');
   });
 
   it('Given part of the ice ages shown (#1074), Then no preset is picked, the ice ages ringed', () => {
     const spans = createSpanSwitch(vi.fn());
     const buttons = [...spans.group.querySelectorAll('button')];
-    spans.render('ice', false);
+    spans.render('ice', null);
     expect(buttons.map((button) => button.getAttribute('aria-pressed'))).toEqual([
+      'false',
       'false',
       'false',
       'false',
@@ -47,12 +50,31 @@ describe('the span switch’s icons (#1068)', () => {
     ]);
     expect(buttons.map((button) => button.classList.contains('is-within'))).toEqual([
       false,
+      false,
       true,
       false,
       false,
     ]);
-    spans.render('ice');
-    expect(buttons[1]?.getAttribute('aria-pressed')).toBe('true');
-    expect(buttons[1]?.classList.contains('is-within')).toBe(false);
+    spans.render('ice', 'ice');
+    expect(buttons[2]?.getAttribute('aria-pressed')).toBe('true');
+    expect(buttons[2]?.classList.contains('is-within')).toBe(false);
+  });
+
+  it('Given the industrial era shown (#1440), Then it is picked, not the Holocene it lies in', () => {
+    const onSpan = vi.fn();
+    const spans = createSpanSwitch(onSpan);
+    const buttons = [...spans.group.querySelectorAll('button')];
+    spans.render('years', 'industrial');
+    expect(buttons.map((button) => button.getAttribute('aria-pressed'))).toEqual([
+      'true',
+      'false',
+      'false',
+      'false',
+      'false',
+    ]);
+    expect(buttons.some((button) => button.classList.contains('is-within'))).toBe(false);
+    expect(spans.root.querySelector('.time-scale-chip')?.textContent).toBe('Industrial era');
+    buttons[0]?.click();
+    expect(onSpan).toHaveBeenCalledWith('industrial');
   });
 });

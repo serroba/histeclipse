@@ -14,9 +14,10 @@ test('the top row picks how far back time reaches; famous eclipses sit with the 
     await page.goto('./?t=2024-04-08T18:17&layers=eclipses');
     await globeRendered(page);
   });
-  await test.step('Then the time bar’s scale row offers four spans, with Holocene on (#1116)', async () => {
+  await test.step('Then the time bar’s scale row offers five presets, with Holocene on for a link’s date (#1116, #1440)', async () => {
     const shown = page.locator('.time-scale').filter({ visible: true });
     await expect(shown.locator('.time-option')).toHaveText([
+      'Industrial era',
       'Holocene',
       'Ice ages',
       '540 Myr',

@@ -17,6 +17,7 @@ import { SUN_LAYERS } from '../data/sunImages';
 import { YEAR_CALENDARS } from '../time/calendars';
 import { WAVE_CHAPTERS } from './slices/display';
 import { astronomicalYear } from '../time/year';
+import { PRESENT_YEAR } from '../time/present';
 import { parseViewState, serializeViewState } from './url';
 import {
   PLANET_LIGHTS,
@@ -42,6 +43,8 @@ import {
 } from './viewState';
 
 const NOW = new Date(Date.UTC(2026, 9, 31, 18, 45, 30));
+/** Where a plain visit opens the Years bar (#1440). */
+const INDUSTRIAL = { first: 1750, last: PRESENT_YEAR };
 
 const BABYLON_ECLIPSE =
   'v=1&mode=globe&t=-0620-04-22T07:20Z&cal=julian&loc=32.5422,44.4209' +
@@ -53,7 +56,7 @@ const date = (year: number, month: number, day: number, calendar: Calendar) =>
 describe('parseViewState', () => {
   it('uses defaults for an empty query', () => {
     const { state, warnings } = parseViewState('', NOW);
-    expect(state).toEqual(defaultViewState(NOW));
+    expect(state).toEqual({ ...defaultViewState(NOW), yearsWindow: INDUSTRIAL });
     expect(state.time).toEqual({
       date: date(2026, 10, 31, 'gregorian'),
       minuteOfDay: 18 * 60 + 45,
@@ -336,12 +339,26 @@ describe('parseViewState', () => {
     const { state } = parseViewState('yw=1854,2026', NOW);
     expect(state.yearsWindow).toEqual({ first: 1854, last: 2026 });
     expect(serializeViewState(state)).toContain('&yw=1854,2026');
-    expect(serializeViewState(parseViewState('', NOW).state)).not.toContain('yw=');
+    expect(serializeViewState(parseViewState('t=1969-07-20T20:17Z', NOW).state)).not.toContain(
+      'yw=',
+    );
     for (const bad of ['2026,1854', '1854', '1854,2026,1', 'a,b', '1854.5,2026']) {
       const read = parseViewState(`yw=${bad}`, NOW);
       expect(read.state.yearsWindow).toBeNull();
       expect(read.warnings[0]).toContain('expected two whole years');
     }
+  });
+
+  it('Given a plain visit (#1440), Then the Years bar opens on the industrial era; a link with a moment keeps its own', () => {
+    const plain = parseViewState('layers=enso', NOW).state;
+    expect(plain.yearsWindow).toEqual(INDUSTRIAL);
+    expect(serializeViewState(plain)).toContain(`&yw=1750,${String(PRESENT_YEAR)}`);
+    // Written out, it reads back the same, and the Holocene stays whole once a moment is named.
+    expect(parseViewState(serializeViewState(plain), NOW).state.yearsWindow).toEqual(INDUSTRIAL);
+    for (const named of ['t=-0584-05-28T12:00Z', 'ma=66', 'sel=solar:2024-04-08', 'yw=1854,2026']) {
+      expect(parseViewState(named, NOW).state.yearsWindow).not.toEqual(INDUSTRIAL);
+    }
+    expect(parseViewState('t=1969-07-20T20:17Z', NOW).state.yearsWindow).toBeNull();
   });
 
   it('reads whose borders the empires layer draws, writing it only when not Cliopatria', () => {
@@ -522,7 +539,7 @@ describe('parseViewState', () => {
 
   it('ignores parameters it does not know, such as tracking tags', () => {
     expect(parseViewState('utm_source=chat&mode=sky', NOW)).toEqual({
-      state: { ...defaultViewState(NOW), mode: 'sky' },
+      state: { ...defaultViewState(NOW), mode: 'sky', yearsWindow: INDUSTRIAL },
       warnings: [],
     });
   });

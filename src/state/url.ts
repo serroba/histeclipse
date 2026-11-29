@@ -15,6 +15,8 @@
  *   (`slices/display.ts`), the history layers (`slices/history.ts`), deep time
  *   (`slices/deep.ts`) and the sheets a link opens (`slices/sheets.ts`). They are written in
  *   that order, and only when not at their defaults.
+ * - A plain visit, a link that names no moment, opens the Years bar on the industrial era
+ *   (#1440); a link with a moment keeps its own window, the whole Holocene unless `yw` says.
  * - `loc` (observer), `sel` (selected eclipse), `view` (an attached viewpoint; absent means
  *   free) and `focus` are optional; everything else is always written out, so a link keeps its meaning
  *   even if defaults change later.
@@ -25,12 +27,14 @@
 
 import { calendarDate, calendarDateOf, julianDay, type Calendar } from '../time/julianDay';
 import { astronomicalYear } from '../time/year';
+import { PRESENT_YEAR } from '../time/present';
 import { errorMessage } from '../util/errors';
 import { oneOf, readSlice, writeSlice } from './slice';
 import { DEEP_PARAMS } from './slices/deep';
 import { DISPLAY_PARAMS, parseSite } from './slices/display';
 import { HISTORY_PARAMS } from './slices/history';
 import { SHEETS_PARAMS } from './slices/sheets';
+import { presetWindow } from './timeAxis';
 import {
   CAMERA_DISTANCE_RANGE,
   DEFAULT_LOOK,
@@ -68,6 +72,9 @@ export interface ParseResult {
 // The Holocene's start, 11,700 years before 2000 (9700 BCE), as far back as ΔT reaches; the latest
 // year the format supports.
 const YEAR_RANGE = { min: -9699, max: 9999 } as const;
+
+/** What names a moment or a window in a link: without any, a visit is plain (#1440). */
+const MOMENT_KEYS = ['t', 'ma', 'scale', 'dw', 'yw', 'sel', 'mission'] as const;
 
 const DATE_PATTERN = /^([+-]?\d{1,6})-(\d{2})-(\d{2})$/;
 const MOMENT_PATTERN = /^([+-]?\d{1,6}-\d{2}-\d{2})(?:T(\d{2}):(\d{2})Z?)?$/;
@@ -121,6 +128,10 @@ export function parseViewState(query: string | URLSearchParams, now: Date): Pars
   if (site !== null) state = { ...state, on: { kind: 'site', id: site } };
   if (calendar !== null && !params.has('t')) {
     warnings.push('Ignored cal: it only applies together with t');
+  }
+  // A plain visit opens on the industrial era, the scale its own moment reads best on (#1440).
+  if (state.ma === null && MOMENT_KEYS.every((key) => !params.has(key))) {
+    state = { ...state, yearsWindow: presetWindow('industrial', PRESENT_YEAR) };
   }
   // A link that picks an eclipse turns the eclipses on (#634).
   if (state.selection !== null && !state.layers.has('eclipses')) {
