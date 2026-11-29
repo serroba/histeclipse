@@ -14,10 +14,15 @@ import { ALL_PLANETS, type AnyPlanet } from '../astro/planets';
 import type { Body } from '../state/viewState';
 import type { LayerHost } from './layerHost';
 import type { MoonMeshes } from './moonMeshes';
-import { isMoonBody } from './moonLook';
+import { isMoonBody, moonRadius } from './moonLook';
 import { planetRadius } from './planetLook';
 import type { PlanetMeshes } from './planetMeshes';
-import { MOON_RADIUS_EARTH_RADII, sceneFromKm, sceneRotation } from './spaceFrame';
+import {
+  MOON_RADIUS_EARTH_RADII,
+  SUN_RADIUS_EARTH_RADII,
+  sceneFromKm,
+  sceneRotation,
+} from './spaceFrame';
 import type { SunMeshes } from './sunMeshes';
 import type { SpaceBodies } from './surfaces';
 
@@ -121,6 +126,8 @@ export class BodiesInSpace {
             saturn: meshes.saturn.position,
             uranus: meshes.uranus.position,
             neptune: meshes.neptune.position,
+            // Pluto goes round the Sun, drawn as the moons are (#1329).
+            sun: sun.position,
           },
       sun.position,
       sunFrame,
@@ -154,7 +161,20 @@ export class BodiesInSpace {
     if (body === 'moon') {
       return { ...this.frame('moon'), radius: MOON_RADIUS_EARTH_RADII, shown: moon.visible };
     }
+    if (body === 'sun') {
+      const { sun } = this.#world.sunMeshes;
+      return { ...this.frame('sun'), radius: SUN_RADIUS_EARTH_RADII, shown: sun.visible };
+    }
     const mesh = meshes[body];
+    // A body drawn as the moons are (Pluto, for Charon's sake) rides in the Sun's group.
+    if (isMoonBody(body)) {
+      return {
+        position: mesh.getWorldPosition(new Vector3()),
+        rotation: mesh.getWorldQuaternion(new Quaternion()),
+        radius: moonRadius(body),
+        shown: mesh.visible && mesh.parent?.visible === true,
+      };
+    }
     return {
       position: mesh.position,
       rotation: mesh.quaternion,

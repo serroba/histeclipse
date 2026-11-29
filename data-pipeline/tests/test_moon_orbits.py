@@ -8,6 +8,7 @@ import random
 import pytest
 
 from histeclipse_pipeline.moon_orbits import (
+    CARRIED,
     GMS,
     J2000,
     MOONS,
@@ -17,12 +18,14 @@ from histeclipse_pipeline.moon_orbits import (
     Orbit,
     State,
     angle_off,
+    carried_orbit,
     eccentric_anomaly,
     fit_orbit,
     fit_polynomial,
     lap_days,
     laplace_frame,
     orbit_json,
+    orbit_of,
     parse_states,
     position,
     sample_times,
@@ -60,7 +63,7 @@ def state(orbit: Orbit, jd: float) -> State:
 def test_each_moon_is_asked_of_horizons_about_its_own_planet() -> None:
     assert MOONS["phobos"] == ("401", "500@499", "mars", (317.7, 52.9))
     assert MOONS["titan"] == ("606", "500@699", "saturn", (36.4, 84.0))
-    assert len(MOONS) == 22
+    assert len(MOONS) == 23
 
 
 def test_uranus_s_moons_and_triton_go_about_the_pole_they_turn_anticlockwise_round() -> None:
@@ -69,7 +72,43 @@ def test_uranus_s_moons_and_triton_go_about_the_pole_they_turn_anticlockwise_rou
         assert MOONS[moon][2:] == ("uranus", (77.311, 15.175))
     assert MOONS["triton"] == ("801", "500@899", "neptune", (119.36, -43.46))
     assert MOONS["proteus"] == ("808", "500@899", "neptune", (299.36, 43.46))
-    assert STARTS == {"proteus": 2378498.5, "triton": 2378498.5, "nereid": 2378498.5}
+    assert STARTS == {
+        "proteus": 2378498.5,
+        "triton": 2378498.5,
+        "nereid": 2378498.5,
+        "charon": 2378498.5,
+    }
+
+
+def test_charon_goes_round_pluto_s_own_centre_and_pluto_s_orbit_is_carried_over() -> None:
+    # About Pluto's IAU pole, the one it turns anticlockwise about; Horizons has it from 1800.
+    assert MOONS["charon"] == ("901", "500@999", "pluto", (132.993, -6.163))
+    # Pluto is not fitted here: its orbit is the asteroids' file's, by its number there.
+    assert "pluto" not in MOONS
+    assert CARRIED == {"pluto": ("134340", "9", "500@0")}
+    entry: dict[str, object] = {
+        "name": "Pluto",
+        "group": "kuiper-belt",
+        "diameterKm": 2376.6,
+        "axisKm": 5907303077,
+        "eccentricity": 0.249044,
+        "inclination": 17.14041,
+        "longitude": [238.930789, 0.0039752096, -9.723032e-12],
+        "swings": [],
+        "pericentre": [224.09659, -2.55e-07],
+        "node": [110.30594, -2.49e-07],
+        "pole": [270.0, 66.56071],
+    }
+    carried = carried_orbit(entry)
+    assert carried["planet"] == "sun"
+    assert "diameterKm" not in carried
+    assert carried["axisKm"] == 5907303077
+    orbit = orbit_of(carried)
+    assert orbit.planet == "sun"
+    assert orbit.longitude == (238.930789, 0.0039752096, -9.723032e-12)
+    # Some 30 to 49 AU from the Sun, as Pluto is.
+    distance = math.sqrt(sum(part**2 for part in position(orbit, J2000))) / 149_597_870.7
+    assert 29.5 < distance < 49.5
 
 
 def test_nereid_is_referred_to_the_ecliptic_and_timed_by_neptune_s_gm() -> None:

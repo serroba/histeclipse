@@ -11,7 +11,10 @@ import { awayFromEarth, spacecraftPlays, type ViewState } from '../../state/view
 export function cycleBody(state: ViewState): AnyPlanet | 'sun' | null {
   const { focus } = state;
   if (!awayFromEarth(state) || state.selection !== null || spacecraftPlays(state)) return null;
-  // A planet's moon goes by its planet's cycle.
-  if (isMoonBody(focus)) return moonPlanet(focus);
+  // A planet's moon goes by its planet's cycle; Pluto and Charon have none worked out.
+  if (isMoonBody(focus)) {
+    const primary = moonPlanet(focus);
+    return primary === 'sun' || isMoonBody(primary) ? null : primary;
+  }
   return focus === 'earth' || focus === 'moon' ? null : focus;
 }

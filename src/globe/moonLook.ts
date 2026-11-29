@@ -2,8 +2,15 @@
  * The planets' moons drawn (#335, #1329): their names, sizes and planets.
  */
 
-import { MOONS, type MeanOrbit, type MoonName, type MoonPlanet } from '../astro/moonOrbits';
-import type { PlanetView } from './planetLook';
+import {
+  MOONS,
+  moonPosition,
+  type MeanOrbit,
+  type MoonName,
+  type MoonPlanet,
+} from '../astro/moonOrbits';
+import type { AnyPlanet } from '../astro/planets';
+import { PLANET_NAMES, type PlanetView } from './planetLook';
 import { EARTH_RADIUS_KM } from './spaceFrame';
 
 /** Mean radii, km, as JPL gives them (Solar System Dynamics, planetary satellite physical parameters). */
@@ -32,6 +39,9 @@ export const MOON_RADIUS_KM: Readonly<Record<MoonName, number>> = {
   triton: 1352.6,
   // Give or take 25 km: Voyager 2's best view was from 4.7 million km.
   nereid: 170,
+  // New Horizons' (Nimmo et al. 2017): 1,188.3 km for Pluto, 606.0 for Charon.
+  pluto: 1188.3,
+  charon: 606,
 };
 
 export const MOON_NAMES: Readonly<Record<MoonName, string>> = {
@@ -57,6 +67,8 @@ export const MOON_NAMES: Readonly<Record<MoonName, string>> = {
   proteus: 'Proteus',
   triton: 'Triton',
   nereid: 'Nereid',
+  pluto: 'Pluto',
+  charon: 'Charon',
 };
 
 const MOON_LIST: readonly string[] = Object.values(MOONS).flat();
@@ -73,10 +85,51 @@ export function moonPlanet(moon: MoonName): MoonPlanet {
   return planet ?? 'saturn';
 }
 
-/** The planet whose moons are named and their paths drawn: the one in view, or the moon's. */
+/**
+ * The body whose moons are named and their paths drawn: the one in view if it has moons (a
+ * planet, the Sun for Pluto, or Pluto itself, for Charon), or else the moon's.
+ */
 export function moonsInView(focus: string): MoonPlanet | null {
-  if (isMoonBody(focus)) return moonPlanet(focus);
-  return MOON_PLANETS.find((planet) => planet === focus) ?? null;
+  const primary = MOON_PLANETS.find((planet) => planet === focus);
+  if (primary !== undefined) return primary;
+  return isMoonBody(focus) ? moonPlanet(focus) : null;
+}
+
+type Km = readonly [number, number, number];
+
+/**
+ * Where a moon is from Earth's centre, J2000 km: what it goes round (a planet, by `planetKm`;
+ * the Sun, for Pluto; or Pluto, for Charon), and its own place about that. Null until the
+ * orbits and the planet are known.
+ */
+export function moonFromEarthKm(
+  moon: MoonName,
+  jdTT: number,
+  orbits: Readonly<Record<MoonName, MeanOrbit>> | null,
+  sunKm: Km,
+  planetKm: (planet: AnyPlanet) => Km | null,
+): [number, number, number] | null {
+  if (orbits === null) return null;
+  const primary = moonPlanet(moon);
+  const centre =
+    primary === 'sun'
+      ? sunKm
+      : isMoonBody(primary)
+        ? moonFromEarthKm(primary, jdTT, orbits, sunKm, planetKm)
+        : planetKm(primary);
+  if (centre === null) return null;
+  const [x, y, z] = moonPosition(orbits[moon], jdTT);
+  return [centre[0] + x, centre[1] + y, centre[2] + z];
+}
+
+/** What moons go round that is placed by others: the planets and the Sun, not Pluto. */
+export type PlacedPrimary = Exclude<MoonPlanet, MoonName>;
+
+/** What a moon goes round, named as a sentence has it: "Neptune", "the Sun", "Pluto". */
+export function primaryName(moon: MoonName): string {
+  const primary = moonPlanet(moon);
+  if (primary === 'sun') return 'the Sun';
+  return isMoonBody(primary) ? MOON_NAMES[primary] : PLANET_NAMES[primary];
 }
 
 /**
@@ -116,6 +169,8 @@ const GALILEO = 'Galileo’s and Voyager’s images, mosaicked by USGS Astrogeol
 const CASSINI_DLR =
   'mosaicked by DLR (Roatsch and others) via USGS Astrogeology, its brightness evened out across the globe';
 
+const NEW_HORIZONS =
+  'New Horizons’ images as it flew past (14 July 2015), mosaicked by the mission (Schenk and others, 2018), in grey. Sharp on the side it passed; a blur on the far side, seen days earlier from far off; black in the south, then in a winter night decades long, never seen.';
 const VOYAGER_URANUS =
   'Voyager 2’s images as it passed (January 1986), mosaicked by USGS Astrogeology (Tammy Becker), from JPL’s Solar System Simulator. It saw only the half then in sunlight, about its south pole; the rest, never seen, is black. NASA/JPL-Caltech/USGS.';
 
@@ -205,6 +260,8 @@ export const MOON_MAPS: Readonly<Partial<Record<MoonName, MoonMap>>> = {
     4096,
     'Voyager 2’s images as it passed (August 1989), mosaicked in colour by Paul Schenk (Lunar and Planetary Institute, 2014): orange, violet and ultraviolet light shown as red, green and blue, so near what the eye would see, not exactly it. It saw sharply only the sunlit part of the side Triton keeps to Neptune; the map is a blur where it saw little, and black where it saw nothing. NASA/JPL/USGS.',
   ),
+  pluto: moonMap('pluto', 4096, `${NEW_HORIZONS} NASA/JHUAPL/SwRI/LPI, via USGS.`),
+  charon: moonMap('charon', 4096, `${NEW_HORIZONS} NASA/JHUAPL/SwRI/LPI, via USGS.`),
 };
 
 /**
