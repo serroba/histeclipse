@@ -39,8 +39,7 @@ describe('sky.json', () => {
 
 describe('loadSky', () => {
   const tiny: Sky = {
-    schemaVersion: 1,
-    sources: 'test',
+    schemaVersion: 2,
     epoch: 2000,
     stars: {
       hr: [1],

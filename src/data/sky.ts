@@ -7,6 +7,7 @@ import * as v from 'valibot';
 
 import { getJson, type Fetch } from '../util/fetchJson';
 import { column as named } from '../util/column';
+import { HEADER_ADDED } from './header';
 
 const finite = v.pipe(v.number(), v.finite());
 const column = <const Item extends v.GenericSchema>(item: Item) => v.array(item);
@@ -14,8 +15,9 @@ const column = <const Item extends v.GenericSchema>(item: Item) => v.array(item)
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const SkySchema = v.pipe(
   v.strictObject({
-    schemaVersion: v.literal(1),
-    sources: v.string(),
+    schemaVersion: v.literal(2),
+    /** Version 1 gave the credit as `sources`, where the header's ids now are (#1318). */
+    ...HEADER_ADDED,
     epoch: v.literal(2000),
     stars: v.strictObject({
       /** Harvard Revised (Bright Star Catalogue) number. */
