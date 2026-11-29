@@ -492,6 +492,55 @@
       "version": 1,
       "kind": "additive",
       "what": "Gains the header: its sources by their ids in the site's registry, credit, licence, the day accessed and what the site changed (#1318)."
+    },
+    {
+      "contract": "famous-eclipses",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains the header: its sources by their ids in the site's registry, credit, licence, the day accessed and what the site changed (#1318)."
+    },
+    {
+      "contract": "passages",
+      "date": "2026-11-29",
+      "version": 3,
+      "kind": "additive",
+      "what": "Gains the header: its sources by their ids in the site's registry, credit, licence, the day accessed and what the site changed (#1318)."
+    },
+    {
+      "contract": "planetary-boundaries",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains the header: its sources by their ids in the site's registry, credit, licence, the day accessed and what the site changed (#1318)."
+    },
+    {
+      "contract": "telescopes",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains the header: its sources by their ids in the site's registry, credit, licence, the day accessed and what the site changed (#1318)."
+    },
+    {
+      "contract": "seaice",
+      "date": "2026-11-29",
+      "version": 2,
+      "kind": "breaking",
+      "what": "The header (#1318): sources is now the registry ids of what the file is made from, with credit, licence, accessed and changes beside it. The maps each source gives, until now under sources, are under maps."
+    },
+    {
+      "contract": "sky",
+      "date": "2026-11-29",
+      "version": 2,
+      "kind": "breaking",
+      "what": "The header (#1318): sources is now the registry ids of what the file is made from, with licence, accessed and changes beside it. The credit in words, until now the text of sources, is under credit."
+    },
+    {
+      "contract": "spacecraft",
+      "date": "2026-11-29",
+      "version": 2,
+      "kind": "breaking",
+      "what": "The header (#1318): sources is now the registry ids of what the file is made from, with credit, licence, accessed and changes beside it. The catalogues' links, until now under sources, are under links."
     }
   ]
 }

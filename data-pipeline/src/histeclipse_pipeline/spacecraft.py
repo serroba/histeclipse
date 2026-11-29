@@ -592,8 +592,21 @@ def fetch_spacecraft(path: Path, cache: Path) -> tuple[int, int]:  # pragma: no 
         chronology,
     )
     data = {
-        "schemaVersion": 1,
-        "sources": {"gcat": "https://planet4589.org/space/gcat/", "nssdca": CHRONOLOGY},
+        "schemaVersion": 2,
+        "sources": ["gcat", "nssdcaChronology"],
+        "credit": (
+            "Jonathan McDowell's GCAT (General Catalog of Artificial Space Objects), and NASA "
+            "NSSDCA's Chronology of Lunar and Planetary Exploration"
+        ),
+        "licence": "CC BY 4.0 (GCAT); NASA, public domain (NSSDCA)",
+        "accessed": "2026-11-18",
+        "changes": (
+            "The craft that left Earth orbit, with their phases, and the missions that set out "
+            "but never left, each with NSSDCA's phrase for its outcome; the day given as "
+            "accessed is the day this file was last written"
+        ),
+        # Version 1 kept these under ``sources``, where the header's list of ids now is.
+        "links": {"gcat": "https://planet4589.org/space/gcat/", "nssdca": CHRONOLOGY},
         "craft": craft,
         "aboutEarth": ABOUT_EARTH,
         "neverLeft": never,

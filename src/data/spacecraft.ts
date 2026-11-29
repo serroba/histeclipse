@@ -12,6 +12,7 @@ import * as v from 'valibot';
 
 import { getJson, type Fetch } from '../util/fetchJson';
 import { column } from '../util/column';
+import { HEADER_ADDED } from './header';
 
 /** A GCAT date: "1977", "1979-05", "1977-08-22" or "1977-08-22T08:24", "?" if unsure. */
 const When = v.pipe(v.string(), v.regex(/^\d{4}(-\d{2}(-\d{2}(T\d{2}:\d{2})?)?)?\??$/));
@@ -71,8 +72,10 @@ const NeverLeftSchema = v.strictObject({
 
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const SpacecraftSchema = v.strictObject({
-  schemaVersion: v.literal(1),
-  sources: v.strictObject({
+  schemaVersion: v.literal(2),
+  ...HEADER_ADDED,
+  /** The two catalogues' pages; version 1 called these `sources` (#1318). */
+  links: v.strictObject({
     gcat: v.pipe(v.string(), v.url()),
     nssdca: v.pipe(v.string(), v.url()),
   }),

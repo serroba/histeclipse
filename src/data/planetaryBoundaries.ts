@@ -12,6 +12,7 @@
 import * as v from 'valibot';
 
 import { getJson, type Fetch } from '../util/fetchJson';
+import { HEADER_ADDED } from './header';
 
 /** Where a reach eases to, beyond the high-risk line. */
 export const MAX_REACH = 3.2;
@@ -59,6 +60,7 @@ const BOUNDARY_IDS = Object.keys(BOUNDARY_NAMES) as BoundaryId[];
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const BoundariesSchema = v.strictObject({
   schemaVersion: v.literal(1),
+  ...HEADER_ADDED,
   about: v.pipe(v.string(), v.minLength(1)),
   assessments: v.array(
     v.strictObject({
