@@ -469,6 +469,15 @@ def fetch_comets(path: Path, checks: Path, cache: Path) -> list[str]:  # pragma:
         report.append(f"{comet.key}: {len(written)} apparitions, at worst {worst_of} degrees off")
     data = {
         "schemaVersion": 1,
+        "sources": ["jplHorizonsComets"],
+        "credit": "JPL Horizons, NASA/JPL",
+        "licence": "NASA/JPL, public domain",
+        "accessed": "2026-11-29",
+        "changes": (
+            "Each comet's osculating elements at the perihelion of each return, from JPL "
+            "Horizons' solution for it, held for the years given and checked against Horizons "
+            "for this site; the day given as accessed is the day this file was last written"
+        ),
         "source": "https://ssd.jpl.nasa.gov/horizons/",
         "epochFrame": "J2000 ecliptic, heliocentric",
         "comets": comets,

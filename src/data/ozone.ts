@@ -10,6 +10,7 @@ import * as v from 'valibot';
 
 import { getJson, type Fetch } from '../util/fetchJson';
 import { column } from '../util/column';
+import { HEADER_ADDED } from './header';
 
 const year = v.pipe(v.number(), v.integer());
 const text = v.pipe(v.string(), v.minLength(1));
@@ -17,6 +18,7 @@ const text = v.pipe(v.string(), v.minLength(1));
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const OzoneSchema = v.strictObject({
   schemaVersion: v.literal(1),
+  ...HEADER_ADDED,
   hole: v.strictObject({
     credit: text,
     source: v.pipe(v.string(), v.url()),

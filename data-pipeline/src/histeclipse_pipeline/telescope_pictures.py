@@ -435,6 +435,11 @@ class Manifest(TypedDict):
     """``telescope-pictures.json``: each telescope's pictures, by its craft's id."""
 
     schemaVersion: int
+    sources: list[str]
+    credit: str
+    licence: str
+    accessed: str
+    changes: str
     telescopes: dict[str, TelescopeEntry]
 
 
@@ -452,6 +457,14 @@ def manifest(sizes: dict[str, tuple[int, int]]) -> Manifest:
     """Describe every picture, given the width and height of each one's larger copy by key."""
     return {
         "schemaVersion": 1,
+        "sources": ["esaWebbPictures", "esaHubblePictures"],
+        "credit": "ESA/Webb and ESA/Hubble: each picture with its own credit",
+        "licence": "CC BY 4.0",
+        "accessed": "2026-11-16",
+        "changes": (
+            "Each picture copied to the site in two sizes, a square for the card and a larger one; "
+            "the day given as accessed is the day this file was last written"
+        ),
         "telescopes": {
             telescope.craft: {
                 "name": telescope.name,

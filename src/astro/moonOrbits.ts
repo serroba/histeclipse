@@ -37,6 +37,19 @@ export type MoonName = (typeof MOONS)[MoonPlanet][number];
 
 const Angle = v.pipe(v.number(), v.minValue(0), v.maxValue(360));
 
+/**
+ * The header the file opens with (#1318), which nothing here reads. `data/header.ts` holds its
+ * shape and `sources/dataHeaders.test.ts` holds the served file to it; they are named here, not
+ * taken from there, because `astro` and `data` would then import each other.
+ */
+export const HEADER_UNREAD = {
+  sources: v.optional(v.array(v.string())),
+  credit: v.optional(v.string()),
+  licence: v.optional(v.string()),
+  accessed: v.optional(v.string()),
+  changes: v.optional(v.string()),
+} as const;
+
 /** A mean orbit's elements, as the pipeline writes them, for moons and asteroids alike. */
 export const MEAN_ORBIT_ENTRIES = {
   axisKm: v.pipe(v.number(), v.minValue(1)),
@@ -77,6 +90,7 @@ const MOON_NAMES = Object.values(MOONS).flat();
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const OrbitsSchema = v.strictObject({
   schemaVersion: v.literal(2),
+  ...HEADER_UNREAD,
   source: v.pipe(v.string(), v.url()),
   epochJdTT: v.literal(2451545),
   moons: v.pipe(

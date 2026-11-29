@@ -11,6 +11,7 @@ import * as v from 'valibot';
 import { elementAt } from '../util/arrays';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { column } from '../util/column';
+import { HEADER_ADDED } from './header';
 
 const KeySchema = v.pipe(
   v.strictObject({
@@ -51,6 +52,7 @@ const SwatchKeySchema = v.strictObject({
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const KeysSchema = v.strictObject({
   schemaVersion: v.literal(2),
+  ...HEADER_ADDED,
   keys: v.strictObject({ mars: KeySchema, moon: KeySchema, venus: KeySchema }),
   swatches: v.strictObject({ moon: SwatchKeySchema, mercury: SwatchKeySchema }),
 });

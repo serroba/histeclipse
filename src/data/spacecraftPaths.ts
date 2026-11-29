@@ -12,6 +12,7 @@ import { elementAt } from '../util/arrays';
 import { between } from './pathCurve';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { column } from '../util/column';
+import { HEADER_ADDED } from './header';
 
 /** Days since JD 2400000 (TT), and km on each axis. */
 const PointSchema = v.tuple([
@@ -36,6 +37,7 @@ const PieceSchema = v.union([
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const PathsSchema = v.strictObject({
   schemaVersion: v.literal(1),
+  ...HEADER_ADDED,
   source: v.pipe(v.string(), v.url()),
   paths: v.record(v.string(), v.pipe(v.array(PieceSchema), v.minLength(1))),
 });

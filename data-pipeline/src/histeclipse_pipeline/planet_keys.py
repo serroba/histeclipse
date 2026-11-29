@@ -285,6 +285,32 @@ def fetch_planet_keys(  # pragma: no cover - needs network access
             pixels: FloatArray = np.asarray(image.convert("RGB"), dtype=np.float64)
         swatches[entry.body] = swatch_key(pixels, entry)
     path.parent.mkdir(parents=True, exist_ok=True)
-    data = {"schemaVersion": 2, "keys": keys, "swatches": swatches}
+    data = {
+        "schemaVersion": 2,
+        "sources": [
+            "molaHeights",
+            "lolaHeights",
+            "magellanVenus",
+            "clementineMoon",
+            "lucey2000",
+            "messengerColour",
+        ],
+        "credit": (
+            "Colour keys for the planets' maps, measured for this site against MOLA and LOLA "
+            "heights, read off USGS Astrogeology's Venus legend, and read off the Clementine "
+            "and MESSENGER colour maps with the kinds of rock as Lucey et al. (2000) and the "
+            "MESSENGER team describe them"
+        ),
+        "licence": (
+            "NASA/USGS, public domain (the maps and heights); none stated (Lucey et al. 2000)"
+        ),
+        "accessed": "2026-11-09",
+        "changes": (
+            "Each key's stops measured or read off for this site; the day given as accessed "
+            "is the day this file was last written"
+        ),
+        "keys": keys,
+        "swatches": swatches,
+    }
     _ = path.write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False) + "\n")
     return len(keys)

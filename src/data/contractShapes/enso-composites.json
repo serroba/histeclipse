@@ -1,9 +1,33 @@
 {
   "version": 1,
-  "lines": 3,
+  "lines": 4,
   "shape": {
     "type": "object",
     "properties": {
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1
+      },
+      "credit": {
+        "type": "string",
+        "minLength": 1
+      },
+      "licence": {
+        "type": "string",
+        "minLength": 1
+      },
+      "accessed": {
+        "type": "string",
+        "minLength": 1
+      },
+      "changes": {
+        "type": "string",
+        "minLength": 1
+      },
       "raster": {
         "type": "object",
         "properties": {
@@ -274,10 +298,6 @@
         ],
         "additionalProperties": false
       },
-      "accessed": {
-        "type": "string",
-        "minLength": 1
-      },
       "method": {
         "type": "string",
         "minLength": 1
@@ -433,8 +453,8 @@
     },
     "required": [
       "schemaVersion",
-      "raster",
       "accessed",
+      "raster",
       "method",
       "encoding",
       "variables",

@@ -1,5 +1,10 @@
 {
   "schemaVersion": 1,
+  "sources": ["famousEclipses"],
+  "credit": "Compiled by hand for histeclipse; each eclipse with the record that tells of it and the scholar who proposed its date",
+  "licence": "Non-commercial use with credit",
+  "accessed": "2026-11-03",
+  "changes": "Each eclipse put in the site's words with its record and the date proposed for it, and checked against the site's computed catalogues; the day given as accessed is the day this file was last changed",
   "note": "Curated, hand-written list. Dates are greatest eclipse in Universal Time, astronomical years (-762 = 763 BCE), in the calendar in use at the time (Julian before 1582-10-15). Every entry is checked against the computed catalogs by src/data/famousEclipses.test.ts: the eclipse must exist on that date, and where a place is given, it must see what 'seen' says for the catalog's ΔT and its uncertainty. Dates are UT, so they can differ by a day from local dates in the sources. Each entry's confidence says how firmly scholars tie the record to this eclipse: secure, probable, or debated (with a note).",
   "eclipses": [
     {

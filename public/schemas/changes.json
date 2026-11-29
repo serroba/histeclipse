@@ -401,6 +401,146 @@
       "version": 3,
       "kind": "breaking",
       "what": "A passage may be of the new kind dwarf-planet: Pluto's story, now a dwarf planet's and no longer a moon's (#1329)."
+    },
+    {
+      "contract": "dispersal",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains the header: its sources by their ids in the site's registry, credit, licence, the day accessed and what the site changed (#1318)."
+    },
+    {
+      "contract": "dwarf-planets",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains the header: its sources by their ids in the site's registry, credit, licence, the day accessed and what the site changed (#1318)."
+    },
+    {
+      "contract": "enso-composites",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains the header: its sources by their ids in the site's registry, credit, licence, the day accessed and what the site changed (#1318)."
+    },
+    {
+      "contract": "gw150914",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains the header: its sources by their ids in the site's registry, credit, licence, the day accessed and what the site changed (#1318)."
+    },
+    {
+      "contract": "gw170817",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains the header: its sources by their ids in the site's registry, credit, licence, the day accessed and what the site changed (#1318)."
+    },
+    {
+      "contract": "moon-orbits",
+      "date": "2026-11-29",
+      "version": 2,
+      "kind": "additive",
+      "what": "Gains the header: its sources by their ids in the site's registry, credit, licence, the day accessed and what the site changed (#1318)."
+    },
+    {
+      "contract": "ozone-history",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains the header: its sources by their ids in the site's registry, credit, licence, the day accessed and what the site changed (#1318)."
+    },
+    {
+      "contract": "passage-vectors",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains the header: its sources by their ids in the site's registry, credit, licence, the day accessed and what the site changed (#1318)."
+    },
+    {
+      "contract": "planet-keys",
+      "date": "2026-11-29",
+      "version": 2,
+      "kind": "additive",
+      "what": "Gains the header: its sources by their ids in the site's registry, credit, licence, the day accessed and what the site changed (#1318)."
+    },
+    {
+      "contract": "planet-names",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains the header: its sources by their ids in the site's registry, credit, licence, the day accessed and what the site changed (#1318)."
+    },
+    {
+      "contract": "spacecraft-paths",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains the header: its sources by their ids in the site's registry, credit, licence, the day accessed and what the site changed (#1318)."
+    },
+    {
+      "contract": "telescope-pictures",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains the header: its sources by their ids in the site's registry, credit, licence, the day accessed and what the site changed (#1318)."
+    },
+    {
+      "contract": "timezones",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains the header: its sources by their ids in the site's registry, credit, licence, the day accessed and what the site changed (#1318)."
+    },
+    {
+      "contract": "famous-eclipses",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains the header: its sources by their ids in the site's registry, credit, licence, the day accessed and what the site changed (#1318)."
+    },
+    {
+      "contract": "passages",
+      "date": "2026-11-29",
+      "version": 3,
+      "kind": "additive",
+      "what": "Gains the header: its sources by their ids in the site's registry, credit, licence, the day accessed and what the site changed (#1318)."
+    },
+    {
+      "contract": "planetary-boundaries",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains the header: its sources by their ids in the site's registry, credit, licence, the day accessed and what the site changed (#1318)."
+    },
+    {
+      "contract": "telescopes",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains the header: its sources by their ids in the site's registry, credit, licence, the day accessed and what the site changed (#1318)."
+    },
+    {
+      "contract": "seaice",
+      "date": "2026-11-29",
+      "version": 2,
+      "kind": "breaking",
+      "what": "The header (#1318): sources is now the registry ids of what the file is made from, with credit, licence, accessed and changes beside it. The maps each source gives, until now under sources, are under maps."
+    },
+    {
+      "contract": "sky",
+      "date": "2026-11-29",
+      "version": 2,
+      "kind": "breaking",
+      "what": "The header (#1318): sources is now the registry ids of what the file is made from, with licence, accessed and changes beside it. The credit in words, until now the text of sources, is under credit."
+    },
+    {
+      "contract": "spacecraft",
+      "date": "2026-11-29",
+      "version": 2,
+      "kind": "breaking",
+      "what": "The header (#1318): sources is now the registry ids of what the file is made from, with credit, licence, accessed and changes beside it. The catalogues' links, until now under sources, are under links."
     }
   ]
 }

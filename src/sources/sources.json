@@ -570,6 +570,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.1225542"
   },
+  "d3Celestial": {
+    "name": "d3-celestial",
+    "kind": "catalogue",
+    "url": "https://github.com/ofrohn/d3-celestial",
+    "licence": "BSD 3-Clause"
+  },
   "dai2023": {
     "name": "Dai et al. 2023",
     "kind": "paper",
@@ -757,6 +763,13 @@
     "kind": "dataset",
     "url": "https://doi.org/10.1594/PANGAEA.971968",
     "licence": "CC BY 4.0"
+  },
+  "famousEclipses": {
+    "name": "The site’s list of famous eclipses",
+    "kind": "dataset",
+    "url": "https://github.com/serroba/histeclipse/blob/main/public/data/famous-eclipses.json",
+    "licence": "Non-commercial use with credit",
+    "nonCommercial": true
   },
   "farhat2025": {
     "name": "Farhat et al. 2025",
@@ -2558,6 +2571,13 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/nature14565"
   },
+  "sitePassages": {
+    "name": "The site’s passages",
+    "kind": "dataset",
+    "url": "https://github.com/serroba/histeclipse/blob/main/public/data/passages.json",
+    "licence": "Non-commercial use with credit",
+    "nonCommercial": true
+  },
   "skaObservatory": {
     "name": "SKA Observatory",
     "kind": "reference",
@@ -2725,6 +2745,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1017/9781316225523"
   },
+  "tzdb": {
+    "name": "The tz database (IANA)",
+    "kind": "dataset",
+    "url": "https://www.iana.org/time-zones",
+    "licence": "Public domain"
+  },
   "uchicagoYerkes": {
     "name": "University of Chicago and Yerkes Observatory",
     "kind": "reference",
@@ -2865,6 +2891,12 @@
     "name": "Wu et al. 2021",
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41467-021-22298-7"
+  },
+  "yaleBrightStar": {
+    "name": "Yale Bright Star Catalogue, 5th revised edition",
+    "kind": "catalogue",
+    "url": "https://cdsarc.cds.unistra.fr/viz-bin/cat/V/50",
+    "licence": "None stated"
   },
   "yeomans1981": {
     "name": "Yeomans & Kiang 1981",

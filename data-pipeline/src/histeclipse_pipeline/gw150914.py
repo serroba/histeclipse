@@ -116,6 +116,18 @@ def built(texts: dict[tuple[str, str], str]) -> dict[str, object]:
     peak = int(np.argmax(np.hypot(plus, quarter_cycle_on(plus))))
     return {
         "schemaVersion": 1,
+        "sources": ["gwoscGw150914", "abbott2016"],
+        "credit": (
+            "LIGO Scientific Collaboration and Virgo Collaboration, via GWOSC: the data of Figure "
+            "1 of Abbott et al. 2016"
+        ),
+        "licence": "CC BY 4.0 (GWOSC); CC BY 3.0 (Abbott et al. 2016)",
+        "accessed": "2026-11-17",
+        "changes": (
+            "The measured strain and the best-fit waveform resampled for this site, and the wave's "
+            "two polarisations taken from the waveform; the day given as accessed is the day this "
+            "file was last written"
+        ),
         "event": "GW150914",
         "utc": "2015-09-14T09:50:45Z",
         "start": START,

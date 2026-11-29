@@ -18,6 +18,7 @@ import * as v from 'valibot';
 
 import { getJson, type Fetch } from '../util/fetchJson';
 import { eclipticToEquatorial } from './moon';
+import { HEADER_UNREAD } from './moonOrbits';
 
 /** The Sun's GM, AU³/day², as Horizons' heliocentric elements assume. */
 const GM_SUN = 2.9591220828411951e-4;
@@ -71,6 +72,7 @@ const CometSchema = v.strictObject({
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const CometsSchema = v.strictObject({
   schemaVersion: v.literal(1),
+  ...HEADER_UNREAD,
   source: v.pipe(v.string(), v.url()),
   epochFrame: v.literal('J2000 ecliptic, heliocentric'),
   comets: v.record(v.pipe(v.string(), v.regex(/^[a-z0-9-]+$/)), CometSchema),
