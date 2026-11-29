@@ -62,6 +62,7 @@ export type WhyId = keyof typeof WHYS_CONTENT;
 export const WHY_IDS = [
   'earth',
   'moons',
+  'dwarfPlanets',
   'bodies',
   'eclipses',
   'sun',

@@ -3,6 +3,7 @@
  * code that keeps it (`scene.ts`), so a feature depends on this and not on how it is drawn.
  */
 
+import type { DwarfOrbits, DwarfPlanet } from '../astro/dwarfPlanets';
 import type { Focus } from './focus';
 import type { MoonName, MoonOrbits } from '../astro/moonOrbits';
 import type { Orbiting, AnyPlanet } from '../astro/planets';
@@ -28,6 +29,12 @@ import type {
   TemperatureSurface,
 } from './surfaces';
 import type { TileLimits } from './tileLimits';
+
+/** The orbits of the bodies placed in groups, by kind: the moons', the dwarf planets'. */
+interface BodyOrbits {
+  readonly moons: MoonOrbits;
+  readonly dwarfs: DwarfOrbits;
+}
 
 export interface Globe {
   /** Direction from Earth's center to the Sun, in the globe frame. */
@@ -100,10 +107,13 @@ export interface Globe {
   setSettled(
     settled: { readonly scenario: string; readonly grid: ArrivalGrid; readonly ka: number } | null,
   ): void;
-  /** Set Mars's, Jupiter's and Saturn's moons going round them (#335); null takes them away. */
-  setMoonOrbits(orbits: MoonOrbits | null): void;
-  /** Wrap a moon in a mission's map, fetched once: the latest asked for each moon wins. */
-  setMoonMap(moon: MoonName, url: string | null): void;
+  /**
+   * Set the planets' moons going round them (#335), or the dwarf planets round the Sun (#1329);
+   * null takes them away.
+   */
+  setBodyOrbits<K extends keyof BodyOrbits>(kind: K, orbits: BodyOrbits[K] | null): void;
+  /** Wrap a moon or a dwarf planet in a mission's map, fetched once: the latest asked wins. */
+  wearMap(body: MoonName | DwarfPlanet, url: string | null): void;
   /**
    * Draw something more on the globe (#379): the layer gets the scene and the globe's services,
    * and is updated through what this returns. New things drawn are layers, not methods here.

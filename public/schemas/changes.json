@@ -387,6 +387,20 @@
       "version": 1,
       "kind": "additive",
       "what": "In raster, an image may name a stack: how many grids it holds one under the other (#1319)."
+    },
+    {
+      "contract": "moon-orbits",
+      "date": "2026-11-29",
+      "version": 2,
+      "kind": "additive",
+      "what": "Pluto leaves the moons for a file of its own (dwarf-planets.json), so a moon's planet may no longer be sun, nor its name pluto; Charon stays, a moon of Pluto (#1329)."
+    },
+    {
+      "contract": "passages",
+      "date": "2026-11-29",
+      "version": 3,
+      "kind": "breaking",
+      "what": "A passage may be of the new kind dwarf-planet: Pluto's story, now a dwarf planet's and no longer a moon's (#1329)."
     }
   ]
 }

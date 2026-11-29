@@ -7,7 +7,7 @@
  */
 
 import type { MoonName, MoonOrbit } from '../astro/moonOrbits';
-import { MOON_NAMES, MOON_RADIUS_KM, moonPlanet, primaryName } from '../globe/moonLook';
+import { MOON_NAMES, MOON_RADIUS_KM, primaryName } from '../globe/moonLook';
 
 export interface MoonFacts {
   /** Who first saw it, and when. */
@@ -151,12 +151,6 @@ export const MOON_FACTS: Readonly<Record<MoonName, MoonFacts>> = {
       'One of the most stretched orbits of any moon known: in a lap of 360 days it swings from some 1.4 million km of Neptune out to 9.7 million. So odd an orbit suggests it was caught from the Kuiper belt, or thrown about when Neptune caught Triton; which is not settled. Voyager 2’s best view of it (24 August 1989) was from 4.7 million km, a smudge a few pixels wide: its size is roughly known (some 340 km across, give or take 50) and nothing of its ground.',
     sources: ['nasaNereid', 'nasaNereidImage'],
   },
-  pluto: {
-    found: 'Clyde Tombaugh, February 1930, at Lowell Observatory',
-    about:
-      'Counted the ninth planet until 2006, when the International Astronomical Union classed it a dwarf planet: it has not cleared its orbit of other bodies, being one of many in the Kuiper belt. Its stretched, tilted orbit brings it nearer the Sun than Neptune for twenty years of its 248 (last from 1979 to 1999), yet the two never meet: Pluto goes round twice for Neptune’s three times. New Horizons flew past on 14 July 2015 and found a world still at work: a bright heart-shaped region whose western half, Sputnik Planitia, is a plain of nitrogen ice a thousand kilometres wide, churning slowly, with no crater found on it; mountains of water ice 3 to 5 km high; and a thin, hazy blue atmosphere of nitrogen. It and Charon each keep one face to the other.',
-    sources: ['nasaPluto', 'stern2015', 'moore2016', 'iau2006Planet'],
-  },
   charon: {
     found: 'James Christy and Robert Harrington, June 1978, as a bump on images of Pluto',
     about:
@@ -178,15 +172,6 @@ export function moonLine(moon: MoonName, orbit: MoonOrbit, fromEarthKm: number):
   const period =
     days < 2 ? `${String(Math.round(days * 24 * 10) / 10)} hours` : `${days.toFixed(2)} days`;
   const out = (Math.round(orbit.axisKm / 1000) * 1000).toLocaleString('en');
-  if (moonPlanet(moon) === 'sun') {
-    // A body of the Sun's own, drawn as the moons are: Pluto.
-    return [
-      'A dwarf planet',
-      `${across} km across`,
-      `goes round the Sun every ${String(Math.round(days / 365.25))} years, ${(orbit.axisKm / AU_KM).toFixed(1)} AU out on average`,
-      `${(fromEarthKm / AU_KM).toFixed(2)} AU from Earth`,
-    ].join(' · ');
-  }
   return [
     `A moon of ${primaryName(moon)}`,
     `${across} km across`,

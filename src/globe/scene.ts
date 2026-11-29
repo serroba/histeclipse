@@ -6,13 +6,10 @@
 
 import { Playback } from './playback';
 import { createC14Glow } from './c14Glow';
-import type { IUniform } from 'three';
+import type { IUniform, Mesh } from 'three';
 import {
   LinearFilter,
-  Mesh,
   PerspectiveCamera,
-  ShaderMaterial,
-  SphereGeometry,
   TextureLoader,
   type Object3D,
   Vector2,
@@ -22,13 +19,14 @@ import {
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 import type { Body, GlobeCamera } from '../state/viewState';
-import { MOON_RADIUS_EARTH_RADII, SUN_RADIUS_EARTH_RADII } from './spaceFrame';
-import { EARTH_SHADOW_ENLARGEMENT } from '../astro/occultation';
 import { ORBITING } from '../astro/planets';
 import { isMoonBody, moonsInView } from './moonLook';
 import type { GlobeLayer, LayerCore } from './layerHost';
 import { type LayerCapabilities, lend, needsOf } from './layerCapabilities';
 import { createMoonMeshes } from './moonMeshes';
+import { createDwarfMeshes } from './dwarfMeshes';
+import { isDwarfPlanet, type DwarfOrbits } from '../astro/dwarfPlanets';
+import type { MoonOrbits } from '../astro/moonOrbits';
 import { createOrbitLoops } from './orbitLoops';
 import { Picking } from './picking';
 import { createSunMeshes } from './sunMeshes';
@@ -38,7 +36,7 @@ import { ScreenLabels, settleSizes } from './screenLabels';
 import type { EarthPart } from './earthParts';
 import { createPlanetMeshes } from './planetMeshes';
 import { EarthSurfaces } from './earthSurfaces';
-import { MOON_FRAGMENT, MOON_VERTEX } from './bodyShaders';
+import { createMoonMesh } from './moonMesh';
 import { createEarthTileLayer } from './earthTiles';
 import { createReliefTileLayer } from './reliefTileLayer';
 import { BodiesInSpace } from './bodiesInSpace';
@@ -154,36 +152,22 @@ export function createGlobe(
   const c14Glow = createC14Glow();
   earth.add(c14Glow.mesh);
 
-  // The Moon, tidally locked: turn the map's longitude 0 (at +X) to +Z, which lookAt() aims at
-  // Earth. Libration (a few degrees of wobble) is left out.
-  const moonGeometry = new SphereGeometry(MOON_RADIUS_EARTH_RADII, 64, 32);
-  moonGeometry.rotateY(-Math.PI / 2);
-  const moon = new Mesh(
-    moonGeometry,
-    new ShaderMaterial({
-      uniforms: {
-        map: { value: moonTexture },
-        sunPosition: { value: sunPosition },
-        sunRadius: { value: SUN_RADIUS_EARTH_RADII },
-        earthRadius: { value: EARTH_SHADOW_ENLARGEMENT },
-      },
-      vertexShader: MOON_VERTEX,
-      fragmentShader: MOON_FRAGMENT,
-    }),
-  );
-  moon.visible = false;
+  // The Moon, tidally locked (#379).
+  const moon = createMoonMesh(moonTexture, sunPosition);
   scene.add(moon);
 
   const sunMeshes = createSunMeshes(scene);
   const { sun, corona } = sunMeshes;
   const planets = createPlanetMeshes(scene);
   const moonSystems = createMoonMeshes(scene);
+  const dwarfs = createDwarfMeshes(scene);
   const bodyMeshes: Record<Body, Mesh> = {
     earth,
     moon,
     sun,
     ...planets.meshes,
     ...moonSystems.meshes,
+    ...dwarfs.meshes,
   };
   // What the bodies wear: their first maps, the sharper ones, and the views (#239, #258).
   const maps = new BodyMaps(
@@ -193,6 +177,7 @@ export function createGlobe(
       moon: moon.material.uniforms,
       planets,
       moons: moonSystems,
+      dwarfs,
       anisotropy: renderer.capabilities.getMaxAnisotropy(),
       invalidate: () => {
         stage.invalidate();
@@ -206,6 +191,7 @@ export function createGlobe(
     sunMeshes,
     moon,
     planets,
+    dwarfs,
     moonSystems,
     orbits: orbitLoops.group,
     meshes: bodyMeshes,
@@ -254,8 +240,7 @@ export function createGlobe(
   const frames = focusFrames(
     {
       frame: (body) => space.frame(body),
-      ready: (body) =>
-        isMoonBody(body) ? moonSystems.ready() : body === 'earth' || bodyMeshes[body].visible,
+      ready: (body) => systemOf(body)?.ready() ?? (body === 'earth' || bodyMeshes[body].visible),
     },
     (move) => {
       rig.beforeBodiesMove(null);
@@ -322,10 +307,17 @@ export function createGlobe(
     },
   });
 
-  /** Draw the paths of the moons of the planet in view, or of the moon in view's planet. */
+  /** What places a body that is placed with others (#1329): the moons', the dwarf planets'. */
+  function systemOf(body: Body): { ready(): boolean } | null {
+    return isMoonBody(body) ? moonSystems : isDwarfPlanet(body) ? dwarfs : null;
+  }
+
+  /** The moons' paths about the planet in view (or the moon's); Pluto's with the Sun in view. */
   function showMoonPaths(): void {
     moonSystems.showPaths(moonsInView(rig.focus));
+    dwarfs.showPaths(rig.focus === 'sun' || container.dataset['orbits'] !== 'off');
     container.dataset['moonPaths'] = String(moonSystems.pathsShown());
+    container.dataset['dwarfPaths'] = String(dwarfs.pathsShown());
   }
 
   stage.observeResize();
@@ -398,7 +390,7 @@ export function createGlobe(
       'setSaturnRings',
       'sharpenPlanet',
       'setBodyMap',
-      'setMoonMap',
+      'wearMap',
     ]),
     ...delegate(surfaces, [
       'prefetch',
@@ -454,8 +446,9 @@ export function createGlobe(
       layers.push(layer);
       return layer;
     },
-    setMoonOrbits(orbits) {
-      moonSystems.setOrbits(orbits);
+    setBodyOrbits(kind, orbits) {
+      if (kind === 'moons') moonSystems.setOrbits(orbits as MoonOrbits | null);
+      else dwarfs.setOrbits(orbits as DwarfOrbits | null);
       // A link to a moon waits for its orbit; the bodies may not be placed again, time at rest.
       rig.settleFocus();
       stage.invalidate();

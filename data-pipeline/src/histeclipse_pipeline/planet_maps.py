@@ -34,10 +34,11 @@ guess. All six go round, and turn, backwards about the pole the IAU calls north;
 moons have the pole they go anticlockwise about up, so these maps are turned over: half a turn
 about the line to the planet, south up and east and west swapped, which is no mirroring.
 
-Pluto and Charon are New Horizons' mosaics (LORRI and MVIC, July 2015; Schenk and others 2018,
-via USGS), grey: sharp on the side each showed the craft as it passed, blurred on the far side,
-seen only days earlier from far off, and black in the south, then in a winter night decades
-long. Pluto's is centred on 180°, the side away from Charon, and is turned half a turn.
+Pluto (a dwarf planet, under ``dwarfs/``) and Charon are New Horizons' mosaics (LORRI and MVIC,
+July 2015; Schenk and others 2018, via USGS), grey: sharp on the side each showed the craft as
+it passed, blurred on the far side, seen only days earlier from far off, and black in the south,
+then in a winter night decades long. Pluto's is centred on 180°, the side away from Charon, and is
+turned half a turn.
 
 Venus's map is Magellan's radar of the ground beneath its clouds (1990-94, the colourised
 topographic mosaic at 6.6 km, USGS Astrogeology): the site shows it only when asked, as from
@@ -343,12 +344,13 @@ MAPS = (
         turn_over=True,
     ),
     MapSource(
-        stem="moons/pluto",
+        stem="dwarfs/pluto",
         # New Horizons (July 2015), LORRI and MVIC, mosaicked by the mission (Schenk and others
         # 2018), via USGS: centred on 180°, where Sputnik Planitia is, the side away from Charon.
         url="https://planetarymaps.usgs.gov/mosaic/Pluto_NewHorizons_Global_Mosaic_300m_Jul2017_8bit.tif",
         sha256="592b7fb0f88cafa0bedf9f33bb71e983952a250ee8577edf2abfe814b473356b",
-        widths=(2048, 4096),
+        # 24,888 pixels wide: 8192 close up where the graphics allow, as Earth's.
+        widths=(2048, 4096, 8192),
         half_turn=True,
     ),
     MapSource(

@@ -1,6 +1,6 @@
 {
-  "version": 2,
-  "lines": 1,
+  "version": 3,
+  "lines": 2,
   "shape": {
     "type": "object",
     "properties": {
@@ -17,6 +17,7 @@
               "enum": [
                 "why",
                 "moon",
+                "dwarf-planet",
                 "eclipse",
                 "mission",
                 "story",

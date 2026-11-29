@@ -5,7 +5,7 @@
   "type": "object",
   "properties": {
     "schemaVersion": {
-      "const": 2
+      "const": 3
     },
     "passages": {
       "type": "array",
@@ -20,6 +20,7 @@
             "enum": [
               "why",
               "moon",
+              "dwarf-planet",
               "eclipse",
               "mission",
               "story",

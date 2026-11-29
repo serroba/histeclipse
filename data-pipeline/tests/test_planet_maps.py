@@ -57,7 +57,7 @@ def test_each_map_is_pinned_and_from_a_mission_release() -> None:
         "moons/titania",
         "moons/oberon",
         "moons/triton",
-        "moons/pluto",
+        "dwarfs/pluto",
         "moons/charon",
         "earth-blue-marble",
         "moon-lroc",
@@ -85,6 +85,8 @@ def test_each_map_comes_in_the_sizes_the_site_loads_never_enlarged() -> None:
     # Uranus's moons' mosaics are 1440 wide, and that is all there is.
     assert sizes["moons/titania"] == (1440,)
     assert sizes["moons/triton"] == (2048, 4096)
+    # Pluto's mosaic is 24,888 wide: the sharpest a browser holds, as Earth's.
+    assert sizes["dwarfs/pluto"] == (2048, 4096, 8192)
     assert sizes["planets/mars"] == (2048, 4096)
     assert sizes["earth-blue-marble"] == (4096, 8192)
     # Earth's first map, the one every visit loads, also as WebP (#221); no other's.

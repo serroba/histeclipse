@@ -7,6 +7,7 @@
 
 import { moonForFrames } from '../../astro/moonFrames';
 import { type MoonEphemeris } from '../../astro/moon';
+import { isDwarfPlanet } from '../../astro/dwarfPlanets';
 import { loadMoonOrbits, type MoonName } from '../../astro/moonOrbits';
 import { ALL_PLANETS, type AnyPlanet, type PlanetEphemeris } from '../../astro/planets';
 import type { Vector3 } from '../../astro/matrix';
@@ -56,6 +57,7 @@ import type { PartContext } from '../part';
 import { createMoon } from './moon';
 import { createPlanets } from './planets';
 import { viewKey } from './seen';
+import { barWhy, createDwarfs } from './dwarfs';
 import { createSharpener, SHARP_WITHIN } from './sharpen';
 import { createSunCloseUp } from './sun';
 
@@ -69,8 +71,8 @@ export interface BodiesContext extends PartContext {
     | 'setEarthTiles'
     | 'setBodyMap'
     | 'sharpenPlanet'
-    | 'setMoonOrbits'
-    | 'setMoonMap'
+    | 'setBodyOrbits'
+    | 'wearMap'
     | 'showMoonView'
     | 'showPlanetView'
     | 'setSaturnRings'
@@ -121,12 +123,9 @@ export function mountBodies(context: BodiesContext): BodiesPart {
   // The moment last shown, in Terrestrial Time.
   let moment: JulianDay | null = null;
   // Away from Earth, the bar's line for the body in view, in place of Earth's own.
-  // A planet's moon in view has its own sources (#335).
+  // A planet's moon in view has its own sources (#335), and a dwarf planet (#1329).
   const bodyBar = createBodyBar(
-    context.why(
-      () => (isMoonBody(store.get().focus) ? 'moons' : 'bodies'),
-      'Sun, Moon and planets',
-    ),
+    context.why(() => barWhy(store.get().focus), 'Sun, Moon and planets'),
   );
   // How a planet is shown close up (#239), where it has more than one way.
   const planetSwitch = createPlanetSwitch((planetLight) => {
@@ -173,17 +172,19 @@ export function mountBodies(context: BodiesContext): BodiesPart {
   // The moons of Mars, Jupiter and Saturn (#335), loaded the first time one of them is in view.
   const moonOrbitsLoad = once('the moons’ orbits', () =>
     loadMoonOrbits(`${base}data/moon-orbits.json`, fetchJson).then((orbits) => {
-      globe.setMoonOrbits(orbits);
+      globe.setBodyOrbits('moons', orbits);
       moonNamesOnGlobe.update(true);
       return orbits;
     }),
   );
+  // The dwarf planets (#1329), loaded the first time one, its moon or the Sun is in view.
+  const dwarfs = createDwarfs({ base, fetchJson, globe, once, bodyBar });
   /** Load the moons' orbits once a planet with moons is in view, or the orbits are drawn. */
   function showMoons(body: string, orbitsShown = false): void {
-    const near = moonsInView(body) !== null;
-    if (near || orbitsShown) moonOrbitsLoad.want();
+    const near = moonsInView(body);
+    if (near !== null || orbitsShown) moonOrbitsLoad.want();
+    if (orbitsShown || body === 'sun' || (near !== null && isDwarfPlanet(near))) dwarfs.want();
   }
-
   // The IAU's place names on the rocky bodies (#334), loaded the first time one is in view.
   const placeNamesLoad = once('the place names', () =>
     loadPlaceNames(`${base}data/planet-names.json`, fetchJson),
@@ -254,7 +255,9 @@ export function mountBodies(context: BodiesContext): BodiesPart {
           ? sunKm
           : isMoonBody(focus)
             ? moonFromEarth(focus, jdTT)
-            : (planets.theory()?.position(focus, jdTT) ?? null);
+            : isDwarfPlanet(focus)
+              ? dwarfs.fromEarth(focus, jdTT)
+              : (planets.theory()?.position(focus, jdTT) ?? null);
       const [, label] = lookBack(focus);
       bodyBar.render(
         observer === null
@@ -267,6 +270,8 @@ export function mountBodies(context: BodiesContext): BodiesPart {
       );
     } else if (focus === 'sun') {
       bodyBar.render({ name: 'The Sun', text: sunText(sunDistance(jdTT)) });
+    } else if (isDwarfPlanet(focus)) {
+      dwarfs.show(focus, state.camera.distance <= SHARP_WITHIN, jdTT);
     } else if (isMoonBody(focus)) {
       const at = moonFromEarth(focus, jdTT);
       // Its mission map, the sharper one close up (#335), or the view picked, for a moon seen
@@ -276,7 +281,7 @@ export function mountBodies(context: BodiesContext): BodiesPart {
       if (look !== undefined) {
         const sharp = state.camera.distance <= SHARP_WITHIN ? look.sharp : null;
         const url = sharp ?? look.map;
-        globe.setMoonMap(focus, url === null ? null : `${base}${url}`);
+        globe.wearMap(focus, url === null ? null : `${base}${url}`);
       }
       const moonOrbits = moonOrbitsLoad.value();
       bodyBar.render(
@@ -340,8 +345,12 @@ export function mountBodies(context: BodiesContext): BodiesPart {
   /** Where a planet's moon is from Earth's centre, J2000 km; null until both are known. */
   function moonFromEarth(moon: MoonName, jdTT: JulianDay): [number, number, number] | null {
     const theory = planets.theory();
-    return moonFromEarthKm(moon, jdTT, moonOrbitsLoad.value(), sunPositionJ2000(jdTT), (planet) =>
-      theory === null ? null : theory.position(planet, jdTT),
+    return moonFromEarthKm(moon, jdTT, moonOrbitsLoad.value(), (primary) =>
+      isDwarfPlanet(primary)
+        ? dwarfs.fromEarth(primary, jdTT)
+        : theory === null
+          ? null
+          : theory.position(primary, jdTT),
     );
   }
 

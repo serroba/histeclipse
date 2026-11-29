@@ -40,7 +40,6 @@
           "proteus",
           "triton",
           "nereid",
-          "pluto",
           "charon"
         ],
         "type": "string"
@@ -55,7 +54,6 @@
               "saturn",
               "uranus",
               "neptune",
-              "sun",
               "pluto"
             ],
             "type": "string"

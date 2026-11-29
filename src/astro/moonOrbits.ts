@@ -1,6 +1,6 @@
 /**
  * The planets' moons going round them (#335): Phobos and Deimos, the four Galilean moons,
- * Saturn's eight largest, Uranus's five, and Neptune's Triton, Proteus and Nereid (#1329). Each orbit is a mean orbit whose angles
+ * Saturn's eight largest, Uranus's five, Neptune's Triton, Proteus and Nereid, and Pluto's Charon (#1329). Each orbit is a mean orbit whose angles
  * turn at steady rates, fitted by the pipeline's `moon-orbits` command to JPL's ephemerides
  * (Horizons) from 1750 to 2200, Neptune's from 1800 (`public/data/moon-orbits.json`); a moon held in resonance
  * (Mimas with Tethys, Hyperion with Titan) also swings to and fro along its orbit, as up to two
@@ -10,9 +10,8 @@
  * carried on at the same rates, which says where a moon was only roughly: a moon's place along
  * its orbit centuries away is unknown to a turn for Phobos, which is spiralling in.
  *
- * Pluto is among them: its orbit round the Sun is the one the asteroids' file has (fitted about
- * the Solar System's centre of mass, 1600 to 2500), and Charon goes round Pluto's own centre,
- * though the pair really turn about a point between them, 2,100 km from Pluto's centre.
+ * Charon goes round Pluto (a dwarf planet, `dwarfPlanets.ts`), about Pluto's own centre, though
+ * the pair really turn about a point between them, 2,100 km from Pluto's centre.
  *
  * Uranus's moons go round the way it spins, and Triton goes round backwards: each orbit's pole
  * is the one it goes anticlockwise about, so every tilt is under 90° (Triton's 23°).
@@ -29,8 +28,7 @@ export const MOONS = {
   saturn: ['mimas', 'enceladus', 'tethys', 'dione', 'rhea', 'titan', 'hyperion', 'iapetus'],
   uranus: ['miranda', 'ariel', 'umbriel', 'titania', 'oberon'],
   neptune: ['proteus', 'triton', 'nereid'],
-  // Pluto (#1329) is drawn as the moons are: a body going round the Sun, with Charon round it.
-  sun: ['pluto'],
+  // Pluto's, a dwarf planet (#1329, `dwarfPlanets.ts`).
   pluto: ['charon'],
 } as const;
 
@@ -70,7 +68,7 @@ export const MEAN_ORBIT_ENTRIES = {
 };
 
 const OrbitSchema = v.strictObject({
-  planet: v.picklist(['mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'sun', 'pluto']),
+  planet: v.picklist(['mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'pluto']),
   ...MEAN_ORBIT_ENTRIES,
 });
 

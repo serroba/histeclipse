@@ -51,72 +51,50 @@ describe('the moons drawn: whose they are and how big', () => {
   });
 });
 
-describe('Pluto, drawn as the moons are, and Charon round it (#1329)', () => {
-  const round = (planet: 'sun' | 'pluto' | 'neptune', axisKm: number, at: number) => ({
+describe('where a moon is from Earth, and what it goes round (#1329)', () => {
+  const round = (planet: 'pluto' | 'neptune', axisKm: number) => ({
     planet,
     axisKm,
     eccentricity: 0,
     inclination: 0,
-    longitude: [at, 1, 0] as [number, number, number],
+    longitude: [0, 1, 0] as [number, number, number],
     swings: [],
     pericentre: [0, 0] as [number, number],
     node: [0, 0] as [number, number],
-    // The ICRF's own pole: longitude 90° puts a body along +X, 180° along +Y... of its plane.
     pole: [0, 90] as [number, number],
   });
   const orbits = {
-    pluto: round('sun', 1000, 0),
-    charon: round('pluto', 10, 0),
-    triton: round('neptune', 5, 0),
+    charon: round('pluto', 10),
+    triton: round('neptune', 5),
   } as unknown as Parameters<typeof moonFromEarthKm>[2];
-
-  it('Given Charon, Then it is placed from Pluto, itself placed from the Sun', () => {
-    const sun = [7, 0, 0] as const;
-    const pluto = moonFromEarthKm('pluto', 2451545, orbits, sun, () => null);
-    const charon = moonFromEarthKm('charon', 2451545, orbits, sun, () => null);
-    expect(Math.hypot((pluto?.[0] ?? 0) - 7, pluto?.[1] ?? 0, pluto?.[2] ?? 0)).toBeCloseTo(
-      1000,
-      6,
+  const from = (moon: 'charon' | 'triton', centre: readonly [number, number, number] | null) =>
+    moonFromEarthKm(moon, 2451545, orbits, () => centre);
+  const apartFrom = (a: readonly number[] | null, b: readonly number[]): number =>
+    Math.hypot(
+      (a?.[0] ?? 0) - (b[0] ?? 0),
+      (a?.[1] ?? 0) - (b[1] ?? 0),
+      (a?.[2] ?? 0) - (b[2] ?? 0),
     );
-    expect(
-      Math.hypot(
-        (charon?.[0] ?? 0) - (pluto?.[0] ?? 0),
-        (charon?.[1] ?? 0) - (pluto?.[1] ?? 0),
-        (charon?.[2] ?? 0) - (pluto?.[2] ?? 0),
-      ),
-    ).toBeCloseTo(10, 6);
+
+  it('Given what it goes round, Then a moon is placed about it', () => {
+    expect(apartFrom(from('charon', [1000, 0, 0]), [1000, 0, 0])).toBeCloseTo(10, 6);
+    expect(apartFrom(from('triton', [100, 0, 0]), [100, 0, 0])).toBeCloseTo(5, 6);
   });
 
-  it('Given a planet’s moon, Then it waits for the planet’s place, and for the orbits', () => {
-    expect(moonFromEarthKm('triton', 2451545, orbits, [0, 0, 0], () => null)).toBeNull();
-    expect(moonFromEarthKm('triton', 2451545, null, [0, 0, 0], () => [1, 2, 3])).toBeNull();
-    const triton = moonFromEarthKm('triton', 2451545, orbits, [0, 0, 0], () => [100, 0, 0]);
-    expect(Math.hypot((triton?.[0] ?? 0) - 100, triton?.[1] ?? 0, triton?.[2] ?? 0)).toBeCloseTo(
-      5,
-      6,
-    );
+  it('Given its planet’s place or the orbits not yet known, Then it waits', () => {
+    expect(from('triton', null)).toBeNull();
+    expect(moonFromEarthKm('triton', 2451545, null, () => [1, 2, 3])).toBeNull();
   });
 
-  it('Given what is in view, Then Pluto shows Charon’s path, and the Sun Pluto’s', () => {
-    expect(moonPlanet('pluto')).toBe('sun');
+  it('Given Charon, Then it goes round Pluto, a dwarf planet, and says so', () => {
     expect(moonPlanet('charon')).toBe('pluto');
     expect(moonsInView('pluto')).toBe('pluto');
     expect(moonsInView('charon')).toBe('pluto');
-    expect(moonsInView('sun')).toBe('sun');
-    expect(isMoonBody('pluto')).toBe(true);
-  });
-
-  it('Given a moon, Then what it goes round is named as a sentence has it', () => {
-    expect(primaryName('pluto')).toBe('the Sun');
+    expect(moonsInView('sun')).toBeNull();
+    expect(isMoonBody('pluto')).toBe(false);
     expect(primaryName('charon')).toBe('Pluto');
     expect(primaryName('triton')).toBe('Neptune');
-  });
-
-  it('Given Pluto and Charon, Then each wears New Horizons’ map, sharper close up', () => {
-    expect(MOON_MAPS.pluto?.map).toBe('textures/moons/pluto-2048.jpg');
     expect(MOON_MAPS.charon?.sharp).toBe('textures/moons/charon-4096.jpg');
-    expect(MOON_MAPS.pluto?.caption).toContain('New Horizons');
-    expect(MOON_RADIUS_KM.pluto).toBeGreaterThan(MOON_RADIUS_KM.charon * 1.9);
   });
 });
 

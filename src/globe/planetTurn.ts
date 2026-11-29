@@ -25,7 +25,7 @@ const ROTATION: Readonly<Record<AnyPlanet, { readonly w0: number; readonly rate:
 };
 
 /** Days light takes per km. */
-const LIGHT_DAYS_PER_KM = 1 / 299_792.458 / 86_400;
+export const LIGHT_DAYS_PER_KM = 1 / 299_792.458 / 86_400;
 
 /**
  * The prime meridian's angle W, degrees [0, 360), at Julian Day `jdTT`, seen from `distanceKm`
@@ -59,10 +59,21 @@ export function bodyAxes(
   jdTT: number,
   distanceKm = 0,
 ): { readonly pole: Unit; readonly prime: Unit; readonly east: Unit } {
-  const pole = poleVector(planet);
+  return axesFrom(poleVector(planet), primeMeridian(planet, jdTT, distanceKm));
+}
+
+/**
+ * A body's axes in J2000 equatorial coordinates from its north pole and its prime meridian's
+ * angle W (degrees east of the equator's ascending node on the J2000 equator): any body the IAU
+ * gives rotation elements for, a planet's or a dwarf planet's.
+ */
+export function axesFrom(
+  pole: Unit,
+  wDegrees: number,
+): { readonly pole: Unit; readonly prime: Unit; readonly east: Unit } {
   const node = normal(cross([0, 0, 1], pole));
   const toward = cross(pole, node);
-  const w = (primeMeridian(planet, jdTT, distanceKm) * Math.PI) / 180;
+  const w = (wDegrees * Math.PI) / 180;
   const prime: Unit = [
     Math.cos(w) * node[0] + Math.sin(w) * toward[0],
     Math.cos(w) * node[1] + Math.sin(w) * toward[1],

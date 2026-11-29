@@ -6,7 +6,9 @@
  */
 
 import { loadEarthTiles } from '../../data/earthTiles';
+import { isDwarfPlanet } from '../../astro/dwarfPlanets';
 import { isMoonBody } from '../../globe/moonLook';
+import { largeMapsAllowed } from './dwarfs';
 import { EARTH_TILES, SHARP_MAPS } from '../../globe/planetLook';
 import type { Globe } from '../../globe/globe';
 import type { ViewState } from '../../state/viewState';
@@ -30,7 +32,7 @@ export function createSharpener({
   fetchJson,
   globe,
 }: SharpenContext): (state: ViewState) => void {
-  const largeMaps = globe.maxTextureSize >= 8192 && !window.matchMedia('(pointer: coarse)').matches;
+  const largeMaps = largeMapsAllowed(globe);
 
   let tilesAsked = false;
   /** Hand the globe Earth's tiles; it draws those in view once close enough. */
@@ -57,7 +59,8 @@ export function createSharpener({
       if (focus === 'earth' && globe.tileLimits !== null) tileEarth();
       return;
     }
-    if (focus === 'sun' || isMoonBody(focus)) return;
+    // The Sun's views, and the moons' and the dwarf planets' maps, are the bar's to pick.
+    if (focus === 'sun' || isMoonBody(focus) || isDwarfPlanet(focus)) return;
     globe.sharpenPlanet(focus);
   };
 }

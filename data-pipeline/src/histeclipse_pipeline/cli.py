@@ -65,7 +65,7 @@ from histeclipse_pipeline.lunisolar import babylonian_table, chinese_year_table,
 from histeclipse_pipeline.macrostrat import fetch_rocks
 from histeclipse_pipeline.marine_diversity import write_rates
 from histeclipse_pipeline.measured_warming import fetch_measured_warming
-from histeclipse_pipeline.moon_orbits import fetch_moon_orbits
+from histeclipse_pipeline.moon_orbits import fetch_dwarf_planets, fetch_moon_orbits
 from histeclipse_pipeline.natural_forcing import fetch_natural_forcing
 from histeclipse_pipeline.ocean_currents import fetch_ocean_currents
 from histeclipse_pipeline.ocean_deep import fetch_ocean_deep
@@ -411,6 +411,12 @@ def moon_orbits(args: Arguments) -> int:  # pragma: no cover - needs network acc
     only = None if args.only is None else frozenset(args.only.split(","))
     report = fetch_moon_orbits(
         args.out, Path("../test-vectors/moons.json"), Path(".cache/moon-orbits"), only
+    )
+    # The dwarf planets drawn as bodies, beside it (#1329): Charon's Pluto.
+    report += fetch_dwarf_planets(
+        args.out.parent / "dwarf-planets.json",
+        Path("../test-vectors/dwarf-planets.json"),
+        Path(".cache/moon-orbits"),
     )
     return _say("\n".join([*report, f"wrote {len(report)} orbits to {args.out}"]))
 

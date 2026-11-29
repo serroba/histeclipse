@@ -16,6 +16,7 @@ import './searchPanel.css';
 const KINDS: Readonly<Record<PassageKind, string>> = {
   why: 'How the site shows it',
   moon: 'Moon',
+  'dwarf-planet': 'Dwarf planet',
   eclipse: 'Eclipse record',
   mission: 'Mission',
   story: 'A story to play',

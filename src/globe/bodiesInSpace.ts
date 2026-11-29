@@ -14,15 +14,13 @@ import { ALL_PLANETS, type AnyPlanet } from '../astro/planets';
 import type { Body } from '../state/viewState';
 import type { LayerHost } from './layerHost';
 import type { MoonMeshes } from './moonMeshes';
-import { isMoonBody, moonRadius } from './moonLook';
+import { isDwarfPlanet } from '../astro/dwarfPlanets';
+import type { DwarfMeshes } from './dwarfMeshes';
+import { dwarfRadius } from './dwarfLook';
+import { isMoonBody } from './moonLook';
 import { planetRadius } from './planetLook';
 import type { PlanetMeshes } from './planetMeshes';
-import {
-  MOON_RADIUS_EARTH_RADII,
-  SUN_RADIUS_EARTH_RADII,
-  sceneFromKm,
-  sceneRotation,
-} from './spaceFrame';
+import { MOON_RADIUS_EARTH_RADII, sceneFromKm, sceneRotation } from './spaceFrame';
 import type { SunMeshes } from './sunMeshes';
 import type { SpaceBodies } from './surfaces';
 
@@ -31,6 +29,8 @@ export interface SpaceWorld {
   readonly sunMeshes: SunMeshes;
   readonly moon: Mesh;
   readonly planets: PlanetMeshes;
+  /** The dwarf planets (#1329). */
+  readonly dwarfs: DwarfMeshes;
   readonly moonSystems: MoonMeshes;
   /** The orbit loops, which ride with the Sun in its frame. */
   readonly orbits: Object3D;
@@ -81,7 +81,7 @@ export class BodiesInSpace {
 
   /** Place the Sun, the orbits, the Moon, the planets and their moons for a moment. */
   place(bodies: SpaceBodies): void {
-    const { sunMeshes, moon, planets, moonSystems, orbits, meshes, dataset } = this.#world;
+    const { sunMeshes, moon, planets, dwarfs, moonSystems, orbits, meshes, dataset } = this.#world;
     const sun = sunMeshes.sun;
     const sunFrame = this.sunFrame;
     this.#earthFixedToJ2000 = bodies.earthFixedToJ2000;
@@ -116,6 +116,13 @@ export class BodiesInSpace {
       sunFrame,
       planetsKm === null ? undefined : { jdTT: bodies.jdTT, km: planetsKm },
     );
+    // The dwarf planets, before the moons: Charon rides at Pluto (#1329).
+    dwarfs.place(
+      bodies.jdTT,
+      planetsKm === null
+        ? null
+        : { sunKm: bodies.sunKm, toEarthFixed, sun: sun.position, j2000ToScene: sunFrame },
+    );
     moonSystems.place(
       bodies.jdTT,
       planetsKm === null
@@ -126,8 +133,8 @@ export class BodiesInSpace {
             saturn: meshes.saturn.position,
             uranus: meshes.uranus.position,
             neptune: meshes.neptune.position,
-            // Pluto goes round the Sun, drawn as the moons are (#1329).
-            sun: sun.position,
+            // Charon goes round Pluto, placed just above (#1329).
+            pluto: meshes.pluto.position,
           },
       sun.position,
       sunFrame,
@@ -161,24 +168,11 @@ export class BodiesInSpace {
     if (body === 'moon') {
       return { ...this.frame('moon'), radius: MOON_RADIUS_EARTH_RADII, shown: moon.visible };
     }
-    if (body === 'sun') {
-      const { sun } = this.#world.sunMeshes;
-      return { ...this.frame('sun'), radius: SUN_RADIUS_EARTH_RADII, shown: sun.visible };
-    }
     const mesh = meshes[body];
-    // A body drawn as the moons are (Pluto, for Charon's sake) rides in the Sun's group.
-    if (isMoonBody(body)) {
-      return {
-        position: mesh.getWorldPosition(new Vector3()),
-        rotation: mesh.getWorldQuaternion(new Quaternion()),
-        radius: moonRadius(body),
-        shown: mesh.visible && mesh.parent?.visible === true,
-      };
-    }
     return {
       position: mesh.position,
       rotation: mesh.quaternion,
-      radius: planetRadius(body),
+      radius: isDwarfPlanet(body) ? dwarfRadius(body) : planetRadius(body),
       shown: mesh.visible,
     };
   }

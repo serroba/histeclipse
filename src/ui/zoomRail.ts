@@ -8,6 +8,7 @@
  * DOM glue, covered by the Playwright suite; the scale, its stops and its words are unit-tested.
  */
 
+import { DWARF_NAMES } from '../globe/dwarfLook';
 import { MOON_NAMES } from '../globe/moonLook';
 import { BODY_RADIUS } from '../globe/bodyRadius';
 import { EARTH_RADIUS_KM } from '../globe/spaceFrame';
@@ -49,6 +50,7 @@ const NAMES: Readonly<Record<Body, string>> = {
   saturn: 'Saturn',
   uranus: 'Uranus',
   neptune: 'Neptune',
+  ...DWARF_NAMES,
   ...MOON_NAMES,
 };
 

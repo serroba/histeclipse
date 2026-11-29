@@ -317,8 +317,17 @@ test('a link can centre on Pluto, Charon going round it, or on Charon (#1329)', 
     await expect(page.getByText(known)).toBeVisible();
     await expect(page.getByText('New Horizons’ images as it flew past')).toBeVisible();
   }
+  // Pluto is a dwarf planet: close up it wears New Horizons' sharpest map the screen holds.
+  await page.goto('./?t=2015-07-14T11:50&focus=pluto&cam=20,0,2');
+  await globeRendered(page);
+  await expect(globe).toHaveAttribute('data-moon-map', 'pluto', { timeout: 30_000 });
+  // With the Sun in view, Pluto's path round it, named among the planets.
+  await page.goto('./?t=2015-07-14T11:50&focus=sun&cam=60,0,1500000');
+  await globeRendered(page);
+  await expect(globe).toHaveAttribute('data-dwarf-paths', '1', { timeout: 30_000 });
+  await expect(page.locator('.space-markers').getByText('Pluto')).toBeVisible();
   // From Pluto, Charon is named and its path drawn; a tap on the name goes there.
-  await page.goto('./?t=2015-07-14T11:50&focus=pluto&cam=-60,0,40');
+  await page.goto('./?t=2015-07-14T11:50&focus=pluto&cam=0,0,100');
   await globeRendered(page);
   await expect(globe).toHaveAttribute('data-moon-paths', '1', { timeout: 30_000 });
   await page.getByTestId('moon-names').getByRole('button', { name: 'Charon' }).click();

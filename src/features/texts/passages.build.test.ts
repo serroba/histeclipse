@@ -22,12 +22,14 @@ import { loadSpacecraft } from '../../data/spacecraft';
 import { WHYS } from '../../sources/content';
 import { LAYER_GROUPS } from '../../state/layerCatalog';
 import { MOON_FACTS } from '../../text/moonFacts';
+import { DWARF_FACTS } from '../../text/dwarfFacts';
 import {
   eclipsePassages,
   missionPassages,
   storyPassages,
   loadPassages,
   moonPassages,
+  dwarfPassages,
   whyPassages,
   type Passages,
 } from '../../text/passages';
@@ -39,13 +41,14 @@ describe('the passages file', () => {
     const famous = await loadFamousEclipses('famous-eclipses.json', serve(eclipses));
     const record = await loadSpacecraft('spacecraft.json', serve(spacecraft));
     const built: Passages = {
-      schemaVersion: 2,
+      schemaVersion: 3,
       passages: [
         ...whyPassages(
           WHYS,
           LAYER_GROUPS.flatMap((group) => group.layers),
         ),
         ...moonPassages(MOON_FACTS),
+        ...dwarfPassages(DWARF_FACTS),
         ...eclipsePassages(famous),
         ...missionPassages(record.craft, record.aboutEarth),
         ...storyPassages(),
