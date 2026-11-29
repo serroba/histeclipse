@@ -1,0 +1,142 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Near-Earth asteroids, piece by piece",
+  "description": "For Apophis, Bennu and Ryugu, whose passes near Earth turn their orbits, a run of osculating orbits from JPL Horizons (heliocentric, J2000 ecliptic), each held for its piece of time from 1900 to 2100, with its worst error against Horizons.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string"
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string"
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string"
+    },
+    "source": {
+      "type": "string",
+      "format": "uri"
+    },
+    "epochFrame": {
+      "const": "J2000 ecliptic, heliocentric"
+    },
+    "bodies": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^\\d+$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "diameterKm": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "sized": {
+            "description": "Whose measure its diameter is: a source's id in the registry.",
+            "type": "string",
+            "minLength": 1
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fromJdTT": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "toJdTT": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "perihelionJdTT": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "qAu": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "eccentricity": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                "inclination": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 180
+                },
+                "node": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 360
+                },
+                "pericentre": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 360
+                },
+                "offDegrees": {
+                  "description": "Its worst error at the moments checked, seen from the Sun, degrees.",
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "fromJdTT",
+                "toJdTT",
+                "perihelionJdTT",
+                "qAu",
+                "eccentricity",
+                "inclination",
+                "node",
+                "pericentre",
+                "offDegrees"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "name",
+          "diameterKm",
+          "sized",
+          "segments"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "source",
+    "epochFrame",
+    "bodies"
+  ],
+  "additionalProperties": false
+}

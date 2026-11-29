@@ -4,10 +4,12 @@
  * moment shown, the largest and the chosen named, a tap on a name opening its card.
  */
 
+import { loadNearEarth, type NearEarthBody } from '../../astro/nearEarth';
 import { loadOnce } from '../../state/loadOnce';
 import { feature } from '../feature';
 import { asteroidBelt } from './beltLayer';
 import { asteroidCard } from './card';
+import { nearEarthCard, nearEarthInView } from './nearEarth';
 import { asteroidPosition, isNamed, loadAsteroids, type Asteroids } from './orbits';
 import './asteroids.css';
 
@@ -22,6 +24,12 @@ export const asteroidsFeature = feature({
     const load = loadOnce<Asteroids>({
       fetch: () => loadAsteroids(`${context.base}data/asteroids.json`, context.fetchJson),
       what: 'the asteroids',
+      context,
+    });
+    // Apophis, Bennu and Ryugu, placed piece by piece (#1329), from a file of their own.
+    const nearEarth = loadOnce<readonly NearEarthBody[]>({
+      fetch: () => loadNearEarth(`${context.base}data/near-earth.json`, context.fetchJson),
+      what: 'the near-Earth asteroids',
       context,
     });
     let on = false;
@@ -48,21 +56,29 @@ export const asteroidsFeature = feature({
         const earth = planets?.heliocentric('earth', jdTT) ?? null;
         if (earth === null) return;
         const [ex, ey, ez] = earth;
-        belt.update(
-          asteroids.asteroids.map((asteroid) => {
+        const close = nearEarth.value();
+        if (close === null) nearEarth.want();
+        belt.update([
+          ...asteroids.asteroids.map((asteroid) => {
             const [x, y, z] = asteroidPosition(asteroid, jdTT);
             return {
               number: asteroid.number,
               name: asteroid.name,
               diameterKm: asteroid.diameterKm,
               named: isNamed(asteroid),
-              km: [x - ex, y - ey, z - ez],
+              km: [x - ex, y - ey, z - ez] as const,
             };
           }),
-        );
+          ...nearEarthInView(close ?? [], jdTT, earth),
+        ]);
       },
       load: () => load.report(on),
       pick(id) {
+        const close = nearEarth.value()?.find((each) => each.number === id);
+        if (close !== undefined && shownAt !== null) {
+          context.cards.show(nearEarthCard(close, shownAt));
+          return;
+        }
         const asteroids = load.value();
         const asteroid = asteroids?.asteroids.find((each) => each.number === id);
         if (asteroid !== undefined && shownAt !== null) {

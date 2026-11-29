@@ -463,6 +463,14 @@
       ]
     },
     {
+      "id": "near-earth",
+      "title": "Near-Earth asteroids, piece by piece",
+      "schema": "near-earth.schema.json",
+      "files": [
+        "near-earth.json"
+      ]
+    },
+    {
       "id": "ocean-currents",
       "title": "The ocean’s currents each month since 1940",
       "schema": "ocean-currents.schema.json",

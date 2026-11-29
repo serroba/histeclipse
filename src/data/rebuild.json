@@ -159,6 +159,16 @@
       ],
       "fetches": ["ssd.jpl.nasa.gov"]
     },
+    "histeclipse-pipeline comets": {
+      "what": "take each comet's orbit at each return (Halley's back to 240 BCE) from JPL Horizons",
+      "writes": ["public/data/comets.json", "test-vectors/comets.json"],
+      "fetches": ["ssd.jpl.nasa.gov"]
+    },
+    "histeclipse-pipeline near-earth": {
+      "what": "fit Apophis, Bennu and Ryugu piece by piece, as their close passes turn their orbits",
+      "writes": ["public/data/near-earth.json", "test-vectors/near-earth.json"],
+      "fetches": ["ssd.jpl.nasa.gov"]
+    },
     "histeclipse-pipeline asteroids": {
       "what": "fit the orbits of the main belt's asteroids 100 km across or more to JPL Horizons",
       "writes": ["public/data/asteroids.json", "test-vectors/asteroids.json"],
