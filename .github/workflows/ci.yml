@@ -60,7 +60,7 @@ jobs:
   web:
     needs: changes
     if: needs.changes.outputs.web == 'true'
-    name: Web (format, lint, typecheck, test, build)
+    name: Web (format, lint, typecheck, build)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -87,10 +87,29 @@ jobs:
       # Unused files, exports and dependencies (#489).
       - run: pnpm knip
       - run: pnpm typecheck
-      - run: pnpm coverage
       - run: pnpm build
       # The split features' bodies stay out of the startup chunks (#220).
       - run: pnpm check:bodies
+
+  # The unit tests with coverage, the longest part of web (~100 s), beside the rest of it (#1427).
+  # Selected with web: ci_scope.py's gate requires both.
+  coverage:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    name: Unit tests with coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm coverage
 
   # Acceptance journeys and device-specific checks only; the full suite runs nightly.
   # Four shards keep the required checks near their 300 s target (#883): two left each one at
@@ -297,7 +316,7 @@ jobs:
   ci-ok:
     name: CI OK
     if: always()
-    needs: [changes, docs, web, e2e, e2e-macos-gpu, pipeline, plates, workflows]
+    needs: [changes, docs, web, coverage, e2e, e2e-macos-gpu, pipeline, plates, workflows]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

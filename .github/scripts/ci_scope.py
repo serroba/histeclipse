@@ -8,7 +8,8 @@ import sys
 from urllib.request import Request, urlopen
 
 JOBS = ("web", "e2e", "gpu", "pipeline", "plates", "workflows", "docs")
-JOB_IDS = {"gpu": "e2e-macos-gpu", **{job: job for job in JOBS if job != "gpu"}}
+# The workflow jobs each selection runs: unit tests with coverage run beside the rest of web (#1427).
+JOB_IDS = {**{job: (job,) for job in JOBS}, "gpu": ("e2e-macos-gpu",), "web": ("web", "coverage")}
 
 
 def full() -> dict[str, bool]:
@@ -49,11 +50,12 @@ def validate(needs: dict) -> None:
     if not any(plan.values()):
         raise ValueError("Empty job plan")
     for job, selected in plan.items():
-        result = needs.get(JOB_IDS[job], {}).get("result")
-        if selected and result != "success":
-            raise ValueError(f"Selected job {job} did not succeed: {result}")
-        if not selected and result not in ("success", "skipped"):
-            raise ValueError(f"Unselected job {job} failed, was cancelled, or is missing: {result}")
+        for job_id in JOB_IDS[job]:
+            result = needs.get(job_id, {}).get("result")
+            if selected and result != "success":
+                raise ValueError(f"Selected job {job_id} did not succeed: {result}")
+            if not selected and result not in ("success", "skipped"):
+                raise ValueError(f"Unselected job {job_id} failed, was cancelled, or is missing: {result}")
 
 
 def pull_files(repo: str, number: int, token: str) -> list[dict]:

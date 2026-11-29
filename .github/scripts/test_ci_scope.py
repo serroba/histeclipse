@@ -13,8 +13,8 @@ def plan(*paths):
 
 def needs(selected):
     return {"changes": {"result": "success", "outputs": {"plan": json.dumps(selected)}},
-            **{JOB_IDS[job]: {"result": "success" if enabled else "skipped"}
-               for job, enabled in selected.items()}}
+            **{job_id: {"result": "success" if enabled else "skipped"}
+               for job, enabled in selected.items() for job_id in JOB_IDS.get(job, (job,))}}
 
 
 class ScopeTest(unittest.TestCase):
@@ -60,11 +60,12 @@ class ScopeTest(unittest.TestCase):
             validate(needs(selected))
             for job, enabled in selected.items():
                 if enabled:
-                    for outcome in ["skipped", "failure", "cancelled"]:
-                        result = needs(selected)
-                        result[JOB_IDS[job]]["result"] = outcome
-                        with self.assertRaises(ValueError):
-                            validate(result)
+                    for job_id in JOB_IDS[job]:
+                        for outcome in ["skipped", "failure", "cancelled"]:
+                            result = needs(selected)
+                            result[job_id]["result"] = outcome
+                            with self.assertRaises(ValueError):
+                                validate(result)
 
     def test_failed_selection_missing_jobs_and_malformed_plan_cannot_pass(self):
         result = needs(full())
@@ -78,6 +79,11 @@ class ScopeTest(unittest.TestCase):
         for selected in [{}, dict.fromkeys(JOBS, False), {**full(), "web": "false"}]:
             with self.assertRaises(ValueError):
                 validate(needs(selected))
+        # Web is two jobs: its coverage job missing fails the gate too (#1427).
+        result = needs(full())
+        del result["coverage"]
+        with self.assertRaises(ValueError):
+            validate(result)
         result = needs(plan("README.md"))
         result["e2e"]["result"] = "cancelled"
         with self.assertRaises(ValueError):
