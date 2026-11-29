@@ -174,11 +174,6 @@
       "writes": ["public/data/asteroids.json", "test-vectors/asteroids.json"],
       "fetches": ["ssd-api.jpl.nasa.gov", "ssd.jpl.nasa.gov"]
     },
-    "histeclipse-pipeline comets": {
-      "what": "take each comet's orbit at each return (Halley's back to 240 BCE) from JPL Horizons",
-      "writes": ["public/data/comets.json", "test-vectors/comets.json"],
-      "fetches": ["ssd.jpl.nasa.gov"]
-    },
     "histeclipse-pipeline passage-vectors": {
       "what": "embed the site's passages for search by meaning (bge-small-en-v1.5)",
       "writes": [
@@ -191,7 +186,7 @@
     "histeclipse-pipeline spacecraft": {
       "what": "write every craft sent beyond Earth orbit (GCAT, NSSDCA's chronology)",
       "writes": ["public/data/spacecraft.json"],
-      "fetches": ["nssdc.gsfc.nasa.gov", "planet4589.org"]
+      "fetches": ["nssdc.gsfc.nasa.gov", "planet4589.org", "web.archive.org"]
     },
     "histeclipse-pipeline spacecraft-paths": {
       "what": "write the paths JPL Horizons has for the craft beyond Earth orbit",

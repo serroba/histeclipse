@@ -116,7 +116,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline skycultures` | copy other cultures' constellations and the stars they use | `public/skycultures`<br>`public/data/hip-stars.json` | `heasarc.gsfc.nasa.gov`<br>`raw.githubusercontent.com` | none |
 | `histeclipse-pipeline snow-cover` | write Northern Hemisphere snow-cover extent by month since 1966 (Rutgers) | `public/data/snow-cover` | `climate.rutgers.edu`<br>`doi.org`<br>`noaadata.apps.nsidc.org`<br>`ramadda.data.bas.ac.uk`<br>`wgms.ch` | none |
 | `histeclipse-pipeline solar-catalog` | compute solar eclipses with Besselian elements and write JSON | `public/data/solar` | `eclipse.gsfc.nasa.gov`<br>`ssd.jpl.nasa.gov` | none |
-| `histeclipse-pipeline spacecraft` | write every craft sent beyond Earth orbit (GCAT, NSSDCA's chronology) | `public/data/spacecraft.json` | `nssdc.gsfc.nasa.gov`<br>`planet4589.org` | none |
+| `histeclipse-pipeline spacecraft` | write every craft sent beyond Earth orbit (GCAT, NSSDCA's chronology) | `public/data/spacecraft.json` | `nssdc.gsfc.nasa.gov`<br>`planet4589.org`<br>`web.archive.org` | none |
 | `histeclipse-pipeline spacecraft-paths` | write the paths JPL Horizons has for the craft beyond Earth orbit | `public/data/spacecraft-paths.json` | `ssd.jpl.nasa.gov` | none |
 | `histeclipse-pipeline ssp-pathways` | write the SSP pathways to 2100: CO2 emissions, CO2 and forcing (RCMIP; IPCC AR6) | `public/data/ssp-pathways` | `doi.org`<br>`zenodo.org` | none |
 | `histeclipse-pipeline sun-images` | download SDO images of the Sun for the space view | `public/data/sun-images.json`<br>`public/textures/sun` | `api.helioviewer.org` | none |
