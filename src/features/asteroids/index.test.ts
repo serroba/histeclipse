@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import data from '../../../public/data/asteroids.json';
+import nearEarthData from '../../../public/data/near-earth.json';
 import type { PlanetEphemeris } from '../../astro/planets';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
 import type { MarkerCardContent } from '../../ui/markerCard';
@@ -25,7 +26,10 @@ function fakeContext(planetsLoaded: boolean) {
   const loadPlanets = vi.fn();
   const context = {
     base: '/',
-    fetchJson: () => Promise.resolve(new Response(JSON.stringify(data))),
+    fetchJson: (url: string) =>
+      Promise.resolve(
+        new Response(JSON.stringify(url.includes('near-earth') ? nearEarthData : data)),
+      ),
     globe: { addLayer: () => ({ update: (input: unknown) => drawn.push(input) }) },
     zoomRail: {
       setAsteroids: (offered: boolean, shown: boolean) => rail.push([offered, shown]),
@@ -86,6 +90,26 @@ describe('the asteroids and dwarf planets as a feature', () => {
     expect(cards).toHaveLength(1);
     belt.pick?.('no-such-asteroid');
     expect(cards).toHaveLength(1);
+  });
+
+  it('adds Apophis, Bennu and Ryugu once their own file is in, each with its card (#1329)', async () => {
+    const { context, drawn, cards, refresh } = fakeContext(true);
+    const belt = asteroidsFeature.mount(context, context);
+    belt.show?.(on, J2000);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(1);
+    });
+    belt.show?.(on, J2000);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(2);
+    });
+    belt.show?.(on, J2000);
+    const shown = drawn.at(-1) as readonly { number: string; name: string }[];
+    expect(shown.map((each) => each.name)).toEqual(
+      expect.arrayContaining(['Apophis', 'Bennu', 'Ryugu']),
+    );
+    belt.pick?.('99942');
+    expect(cards.at(-1)?.title).toBe('Apophis');
   });
 
   it('asks for the planets, and waits for them, before placing the belt', async () => {
