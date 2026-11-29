@@ -9,6 +9,7 @@
 import * as v from 'valibot';
 
 import { HEADER } from '../header';
+import { RASTER } from '../raster';
 
 const integer = v.pipe(v.number(), v.integer());
 const finite = v.pipe(v.number(), v.finite());
@@ -50,6 +51,8 @@ function sameLength(columns: readonly (readonly unknown[])[]): boolean {
 /** Drought: the trend of the SPEI, and the share of land that was dry each year. */
 export const DroughtSchema = v.strictObject({
   schemaVersion: v.literal(1),
+  /** How its images hold their numbers (#1319). */
+  raster: RASTER,
   ...HEADER,
   source: link,
   /** The index mapped, in words. */
@@ -79,6 +82,8 @@ export const DroughtSchema = v.strictObject({
 /** Climate extremes: the trend of each index, and its mean over land year by year. */
 export const ExtremesSchema = v.strictObject({
   schemaVersion: v.literal(1),
+  /** How its images hold their numbers (#1319). */
+  raster: RASTER,
   ...HEADER,
   source: link,
   version: text,
@@ -104,6 +109,8 @@ export const ExtremesSchema = v.strictObject({
 export const OceanOxygenSchema = v.pipe(
   v.strictObject({
     schemaVersion: v.literal(1),
+    /** How its images hold their numbers (#1319). */
+    raster: RASTER,
     ...HEADER,
     source: link,
     version: text,
@@ -157,6 +164,8 @@ const terms = v.strictObject({ credit: text, source: link, licence: text });
  */
 export const PrecipitationSchema = v.strictObject({
   schemaVersion: v.literal(2),
+  /** How its images hold their numbers (#1319). */
+  raster: RASTER,
   ...HEADER,
   source: link,
   /** Each record's own credit, link and licence, by the name its maps and curves give. */

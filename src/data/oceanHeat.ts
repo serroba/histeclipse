@@ -11,12 +11,15 @@ import * as v from 'valibot';
 
 import { getJson, type Fetch } from '../util/fetchJson';
 import { HEADER_ADDED } from './header';
+import { RASTER } from './raster';
 
 const text = v.pipe(v.string(), v.minLength(1));
 
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const OceanHeatSchema = v.strictObject({
   schemaVersion: v.literal(1),
+  /** How its images hold their numbers (#1319). */
+  raster: RASTER,
   ...HEADER_ADDED,
   credit: text,
   source: v.pipe(v.string(), v.url()),

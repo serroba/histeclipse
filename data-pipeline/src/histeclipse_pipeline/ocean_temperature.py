@@ -44,6 +44,7 @@ from histeclipse_pipeline.enso_sst import sha256_of
 from histeclipse_pipeline.netcdf3 import read_netcdf3
 from histeclipse_pipeline.paleotemp import COLUMNS, ROWS
 from histeclipse_pipeline.precipitation import masked
+from histeclipse_pipeline.raster import anomaly_channels, image, nodes, raster, section
 from histeclipse_pipeline.sky import Json
 from histeclipse_pipeline.water_cycle import Trend, to_nodes, to_png
 
@@ -85,6 +86,19 @@ SECTION_STEP = 0.1
 #: IAP's missing marker is 999; anything this large is missing.
 _MISSING_FROM = 900.0
 _MONTH_FILE = re.compile(r"year_(\d{4})_month_(\d{2})\.nc$")
+
+
+#: How the index's images hold their numbers (#1319): a month's anomaly at each depth, each by
+#: its depth's bound, and the equatorial section by the section's.
+RASTER = raster(
+    image("<id>/YYYY-MM.png", nodes(), anomaly_channels(), of="depths"),
+    image(
+        "section/YYYY-MM.png",
+        section("section.levels", 160, 120.0, 280.0),
+        anomaly_channels(b_constant=True),
+        of="section",
+    ),
+)
 
 
 @dataclass(frozen=True)
@@ -248,7 +262,11 @@ def index_file(
         ),
         "units": "°C",
         "baseline": f"{BASE[0]}\N{EN DASH}{BASE[1]}, each calendar month against its own mean",
-        "encoding": "R anomaly from -bound to +bound; G zero; B 255; A data",
+        "encoding": (
+            "R anomaly from -bound to +bound; G zero; B data (255 throughout in the section); "
+            "A data"
+        ),
+        "raster": RASTER,
         "files": "<depth>/YYYY-MM.png and section/YYYY-MM.png",
         "first": month_text(*first),
         "last": month_text(*last),
