@@ -255,7 +255,7 @@ test('one set of layers for all of time: the panel and its chips switch the same
     await expect(panel.locator('.layer-item.is-elsewhere')).not.toHaveCount(0);
     await panel.getByRole('checkbox', { name: /^States and empires/ }).check();
     await expect(panel.getByTestId('layer-note-empires')).toContainText(
-      'Nothing here: drawn on the Years span.',
+      'Nothing here: drawn on the Holocene span.',
     );
     await expect(panel.getByRole('checkbox', { name: /^Temperature/ })).toBeChecked();
     await expect(panel.getByTestId('layer-note-temperature')).toBeHidden();

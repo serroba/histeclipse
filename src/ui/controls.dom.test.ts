@@ -116,7 +116,7 @@ describe('isolated span switch', () => {
     expect(ui.group.getAttribute('aria-label')).toBe('Time range presets');
     const buttons = [...ui.group.querySelectorAll('button')];
     expect(buttons.map((button) => button.textContent)).toEqual([
-      'Years',
+      'Holocene',
       'Ice ages',
       '540 Myr',
       '4.6 Gyr',
@@ -157,7 +157,7 @@ describe('isolated span switch', () => {
     document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
     expect(ui.root.hasAttribute('data-open')).toBe(false);
     ui.render('years');
-    expect(chip?.getAttribute('aria-label')).toBe('Time range: Years');
+    expect(chip?.getAttribute('aria-label')).toBe('Time range: Holocene');
     ui.root.remove();
   });
 

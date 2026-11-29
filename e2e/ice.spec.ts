@@ -31,7 +31,7 @@ test(
       );
     });
     await test.step('When they go back to the years', async () => {
-      await pickSpan(page, 'Years');
+      await pickSpan(page, 'Holocene');
     });
     await test.step('Then the outlines go with deep time', async () => {
       await expect(globe).toHaveAttribute('data-ice-outlines', 'off');

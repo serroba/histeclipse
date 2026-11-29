@@ -19,7 +19,7 @@ test('turning on El Niño fits the Years bar to its years, and the Years preset 
   await test.step('Given today, the bar over the whole Holocene', async () => {
     await page.goto('./?t=2026-06-15T12:00Z&cam=0,-150,3');
     await globeRendered(page);
-    await expect(spanPreset(page, 'Years')).toHaveAttribute('aria-pressed', 'true');
+    await expect(spanPreset(page, 'Holocene')).toHaveAttribute('aria-pressed', 'true');
   });
   await test.step('When they turn on El Niño and La Niña', async () => {
     await openLayers(page);
@@ -27,7 +27,7 @@ test('turning on El Niño fits the Years bar to its years, and the Years preset 
     await page.keyboard.press('Escape');
   });
   await test.step('Then the bar shows its years, the year shown unmoved, and the link keeps them', async () => {
-    await expect(spanPreset(page, 'Years')).toHaveAttribute('aria-pressed', 'false');
+    await expect(spanPreset(page, 'Holocene')).toHaveAttribute('aria-pressed', 'false');
     await expect(page).toHaveURL(/yw=1854,2026/);
     await expect(page).toHaveURL(/t=2026-06-15/);
     await expect(page.getByRole('slider', { name: 'Year in the Holocene' })).toHaveAttribute(
@@ -52,7 +52,7 @@ test('turning on El Niño fits the Years bar to its years, and the Years preset 
     await bar.getByRole('button', { name: 'Stop travelling' }).click();
   });
   await test.step('When they pick the Years preset (#1116)', async () => {
-    await pickSpan(page, 'Years');
+    await pickSpan(page, 'Holocene');
   });
   await test.step('Then the bar spans it, and the link drops the range', async () => {
     await expect(page).not.toHaveURL(/yw=/);
@@ -97,10 +97,10 @@ test('zooming out of the years goes on into deep time at the same moment, and zo
     await expect(years).toHaveAttribute('max', '2026');
   });
   await test.step('And no preset is picked while part of the years shows; Years shows them all again', async () => {
-    const preset = spanPreset(page, 'Years');
+    const preset = spanPreset(page, 'Holocene');
     await expect(page).toHaveURL(/yw=/);
     await expect(preset).toHaveAttribute('aria-pressed', 'false');
-    await pickSpan(page, 'Years');
+    await pickSpan(page, 'Holocene');
     await expect(page).not.toHaveURL(/yw=/);
     await expect(preset).toHaveAttribute('aria-pressed', 'true');
     await expect(page).toHaveURL(/t=2026-06-15/);

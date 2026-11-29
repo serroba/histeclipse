@@ -14,15 +14,15 @@ test('the top row picks how far back time reaches; famous eclipses sit with the 
     await page.goto('./?t=2024-04-08T18:17&layers=eclipses');
     await globeRendered(page);
   });
-  await test.step('Then the time bar’s scale row offers four spans, with Years on (#1116)', async () => {
+  await test.step('Then the time bar’s scale row offers four spans, with Holocene on (#1116)', async () => {
     const shown = page.locator('.time-scale').filter({ visible: true });
     await expect(shown.locator('.time-option')).toHaveText([
-      'Years',
+      'Holocene',
       'Ice ages',
       '540 Myr',
       '4.6 Gyr',
     ]);
-    await expect(spanPreset(page, 'Years')).toHaveAttribute('aria-pressed', 'true');
+    await expect(spanPreset(page, 'Holocene')).toHaveAttribute('aria-pressed', 'true');
   });
   await test.step('And Famous eclipses is in the year bar, not the top row', async () => {
     const bar = page.getByRole('navigation', { name: 'Year and eclipses' });
@@ -31,9 +31,9 @@ test('the top row picks how far back time reaches; famous eclipses sit with the 
       0,
     );
   });
-  await test.step('When they pick Years again, nothing changes', async () => {
+  await test.step('When they pick Holocene again, nothing changes', async () => {
     const before = page.url();
-    await pickSpan(page, 'Years');
+    await pickSpan(page, 'Holocene');
     expect(page.url()).toBe(before);
   });
   expect(problems).toEqual([]);
@@ -56,8 +56,8 @@ test('a deeper span opens at its oldest moment, and coming back returns to the d
     await expect(spanPreset(page, '540 Myr')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByRole('button', { name: 'Famous eclipses' })).toBeHidden();
   });
-  await test.step('When they pick Years', async () => {
-    await pickSpan(page, 'Years');
+  await test.step('When they pick Holocene', async () => {
+    await pickSpan(page, 'Holocene');
   });
   await test.step('Then the date and eclipse they left come back', async () => {
     await expect(page).not.toHaveURL(/ma=/);
@@ -96,8 +96,8 @@ test('a link in the Holocene’s reach comes back to the years as its year', asy
     await page.goto('./?ma=0.01&scale=ice');
     await globeRendered(page);
   });
-  await test.step('When they pick Years, the year is 8051 BCE', async () => {
-    await pickSpan(page, 'Years');
+  await test.step('When they pick Holocene, the year is 8051 BCE', async () => {
+    await pickSpan(page, 'Holocene');
     await expect(page.getByLabel('Year', { exact: true })).toHaveValue('8051');
   });
 });
@@ -109,7 +109,7 @@ test('a link to deep time opens with its span picked', async ({ page }) => {
   });
   await test.step('Then Ice ages is the span shown', async () => {
     await expect(spanPreset(page, 'Ice ages')).toHaveAttribute('aria-pressed', 'true');
-    await expect(spanPreset(page, 'Years')).toHaveAttribute('aria-pressed', 'false');
+    await expect(spanPreset(page, 'Holocene')).toHaveAttribute('aria-pressed', 'false');
   });
 });
 

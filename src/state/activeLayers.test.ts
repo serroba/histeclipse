@@ -17,8 +17,8 @@ describe('the layers on, and whether they have data now (#751)', () => {
       ['plates', 'available'],
       ['humans', 'available'],
     ]);
-    expect(chips[0]?.goTo).toEqual({ span: 'years', label: 'Years' });
-    expect(chips[0]?.why).toBe('on Years');
+    expect(chips[0]?.goTo).toEqual({ span: 'years', label: 'Holocene' });
+    expect(chips[0]?.why).toBe('on Holocene');
     expect(chips[1]?.goTo).toBeNull();
     expect(chips[1]?.why).toBeNull();
   });
