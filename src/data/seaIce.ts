@@ -11,6 +11,7 @@ import * as v from 'valibot';
 
 import { getJson, type Fetch } from '../util/fetchJson';
 import { RASTER } from './raster';
+import { HEADER_ADDED } from './header';
 
 export const SEA_ICE_MODELS = ['mpi-esm1-2-lr', 'miroc-es2l', 'awi-esm-1-1-lr'] as const;
 export type SeaIceModel = (typeof SEA_ICE_MODELS)[number];
@@ -30,22 +31,24 @@ const SourceSchema = v.strictObject({
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const IndexSchema = v.pipe(
   v.strictObject({
-    schemaVersion: v.literal(1),
+    schemaVersion: v.literal(2),
+    ...HEADER_ADDED,
     /** How its images hold their numbers (#1319). */
     raster: RASTER,
     columns: v.pipe(v.number(), v.integer(), v.minValue(2)),
     rows: v.pipe(v.number(), v.integer(), v.minValue(2)),
     stepsPerPercent: v.pipe(v.number(), v.gtValue(0)),
-    sources: v.array(SourceSchema),
+    /** Each source's maps; version 1 called these `sources` (#1318). */
+    maps: v.array(SourceSchema),
   }),
   v.check(
-    (index) => index.sources.filter(({ era }) => era === 'today').length === 1,
+    (index) => index.maps.filter(({ era }) => era === 'today').length === 1,
     'exactly one source of today’s sea ice',
   ),
 );
 
 export type SeaIceIndex = v.InferOutput<typeof IndexSchema>;
-export type SeaIceSource = SeaIceIndex['sources'][number];
+export type SeaIceSource = SeaIceIndex['maps'][number];
 
 export async function loadSeaIce(url: string, fetchJson: Fetch): Promise<SeaIceIndex> {
   return getJson(fetchJson, url, IndexSchema);
@@ -56,8 +59,8 @@ export function seaIcePair(
   index: SeaIceIndex,
   model: SeaIceModel,
 ): { readonly today: SeaIceSource; readonly past: SeaIceSource } | null {
-  const today = index.sources.find(({ era }) => era === 'today');
-  const past = index.sources.find(({ id, era }) => id === model && era === 'lgm');
+  const today = index.maps.find(({ era }) => era === 'today');
+  const past = index.maps.find(({ id, era }) => id === model && era === 'lgm');
   return today === undefined || past === undefined ? null : { today, past };
 }
 

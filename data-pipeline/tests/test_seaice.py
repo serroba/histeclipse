@@ -179,6 +179,6 @@ def test_builds_every_source(tmp_path: Path) -> None:
 
     assert build(tmp_path, download) == 1 + len(MODELS)
     index = json.loads((tmp_path / "index.json").read_text())  # pyright: ignore[reportAny]
-    assert [source["id"] for source in index["sources"]][:2] == ["nsidc", "mpi-esm1-2-lr"]  # pyright: ignore[reportAny]
+    assert [source["id"] for source in index["maps"]][:2] == ["nsidc", "mpi-esm1-2-lr"]  # pyright: ignore[reportAny]
     assert (tmp_path / "nsidc-year-round.png").exists()
     assert MODELS[0].file.startswith("siconc_SImon_MPI-ESM1-2-LR_lgm")
