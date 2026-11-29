@@ -100,8 +100,12 @@ jobs:
   live-smoke:
     name: Verify live site
     needs: purge-cache
+    # A called workflow may ask for no more than this. Its report job (issues: write) runs only on
+    # the nightly schedule, never after a deploy, but is checked here all the same: without it the
+    # deploy failed to start (#1447). Its test jobs keep contents: read.
     permissions:
       contents: read
+      issues: write # the nightly report job keeps one issue; it never runs after a deploy
     uses: $/.github/workflows/live-smoke.yml
     with:
       expected-version: ${{ github.sha }}
