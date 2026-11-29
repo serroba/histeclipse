@@ -61,6 +61,7 @@ const seaIce = {
   schemaVersion: 1,
   ...grid,
   stepsPerPercent: 2.5,
+  raster: SOME_RASTER,
   sources: [source('today', 'today'), source('mpi-esm1-2-lr', 'lgm'), source('miroc-es2l', 'lgm')],
 };
 const catalogs: Record<string, unknown> = {

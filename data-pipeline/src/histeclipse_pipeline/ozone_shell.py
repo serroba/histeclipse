@@ -52,6 +52,8 @@ import h5py
 import numpy as np
 from PIL import Image
 
+from histeclipse_pipeline.raster import image, masked, nodes, raster, stacked
+
 if TYPE_CHECKING:
     from histeclipse_pipeline.sky import Json
 
@@ -127,6 +129,52 @@ PINS: dict[int, str] = {
     2024: "d9399edfbfd3e2a7b0e3957d3ec0cc126f7bf8b646486d0007c9d304c0943468",
     2025: "d28e7d074f60c92e788c5e48f5c8d1ef028a3cbee0a46566d129691b7cb80166",
 }
+
+
+#: How the index's images hold their numbers (#1319): a season's days one under the other,
+#: each the heights of the 12 mPa surface and the total ozone.
+_HEIGHTS: dict[str, Json] = {
+    "bytes": [1, 255],
+    "from": HEIGHT_OFFSET_KM + HEIGHT_STEP_KM,
+    "to": HEIGHT_OFFSET_KM + 255 * HEIGHT_STEP_KM,
+}
+_OZONE: dict[str, Json] = {
+    "bytes": [1, 255],
+    "from": OFFSET_DU + STEP_DU,
+    "to": OFFSET_DU + 255 * STEP_DU,
+}
+RASTER = raster(
+    stacked(
+        image(
+            "<file>",
+            nodes(ROWS, COLUMNS, 90.0, 0.0, STEP_DEG),
+            [
+                masked(
+                    {
+                        "channel": "R",
+                        "holds": "the surface's lower height",
+                        "units": "km",
+                        "pieces": [_HEIGHTS],
+                    },
+                    "R",
+                ),
+                masked(
+                    {
+                        "channel": "G",
+                        "holds": "the surface's upper height",
+                        "units": "km",
+                        "pieces": [_HEIGHTS],
+                    },
+                    "G",
+                ),
+                {"channel": "B", "holds": "the total ozone", "units": "DU", "pieces": [_OZONE]},
+            ],
+            of="seasons",
+            no_data=None,
+        ),
+        "days",
+    )
+)
 
 
 def request(year: int) -> dict[str, Json]:
@@ -333,6 +381,7 @@ def index_file(seasons: list[dict[str, Json]]) -> dict[str, Json]:
         "levelsHPa": levels,
         "scaleHeightKm": SCALE_HEIGHT_KM,
         "grid": {"rows": ROWS, "columns": COLUMNS, "stepDeg": STEP_DEG, "north": 90.0, "west": 0.0},
+        "raster": RASTER,
         "encoding": {
             "heightOffsetKm": HEIGHT_OFFSET_KM,
             "heightStepKm": HEIGHT_STEP_KM,

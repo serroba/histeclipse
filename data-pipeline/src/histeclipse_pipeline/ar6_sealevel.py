@@ -50,6 +50,7 @@ from PIL import Image
 from histeclipse_pipeline.icesheets import read_member
 from histeclipse_pipeline.krapp import Grid, channels
 from histeclipse_pipeline.paleotemp import COLUMNS, ROWS
+from histeclipse_pipeline.raster import DATA, image, linear, nodes, raster
 from histeclipse_pipeline.sky import Json, verified
 
 if TYPE_CHECKING:
@@ -169,6 +170,23 @@ class Map:
     year: int
     #: The median, the 17th and the 83rd percentiles; NaN where AR6 has no value.
     grids: tuple[Grid, Grid, Grid]
+
+
+#: How the index's images hold their numbers (#1319): the local change's median and its 17th
+#: and 83rd percentiles, from ``LOWEST`` to ``HIGHEST`` metres.
+RASTER = raster(
+    image(
+        "<file>",
+        nodes(),
+        [
+            linear("R", "the median of the local change", "lowest", "highest", "m"),
+            linear("G", "its 17th percentile", "lowest", "highest", "m"),
+            linear("B", "its 83rd percentile", "lowest", "highest", "m"),
+            DATA,
+        ],
+        of="maps",
+    )
+)
 
 
 def nearest(values: npt.NDArray[np.float64], wanted: float) -> int:
@@ -304,6 +322,7 @@ def index_file(curves: Iterable[Curve], maps: list[tuple[Map, float]]) -> dict[s
         ],
         "columns": COLUMNS,
         "rows": ROWS,
+        "raster": RASTER,
         "lowest": LOWEST,
         "highest": HIGHEST,
         "mapQuantiles": list[Json](MAP_QUANTILES),

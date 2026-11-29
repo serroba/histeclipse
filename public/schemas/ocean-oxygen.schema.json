@@ -257,6 +257,10 @@
                   "bytes"
                 ],
                 "additionalProperties": false
+              },
+              "stack": {
+                "type": "string",
+                "minLength": 1
               }
             },
             "required": [
