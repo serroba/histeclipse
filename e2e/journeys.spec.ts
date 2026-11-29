@@ -1085,6 +1085,32 @@ test('with the comets on, Halley’s is where it was in 1986, its tail away from
   expect(problems).toEqual([]);
 });
 
+test('with the heliosphere on, the Voyagers’ four crossings of its edges are marked, each with its card (#1329)', async ({
+  page,
+}) => {
+  test.slow();
+  const problems = collectProblems(page);
+  const globe = page.getByTestId('globe');
+  const names = page.getByTestId('heliosphere-names');
+  await test.step('Given the Sun seen from some 300 AU, the heliosphere on', async () => {
+    await page.goto('./?t=2020-01-01T12:00&cam=20,-100,6500000&focus=sun&layers=heliosphere');
+    await expect(globe).toHaveAttribute('data-focus', 'sun', { timeout: 30_000 });
+  });
+  await test.step('Then the four crossings are marked', async () => {
+    await expect(globe).toHaveAttribute('data-heliosphere', '4', { timeout: 30_000 });
+    await expect(names.getByRole('button', { name: 'Voyager 1 · heliopause, 2012' })).toHaveCount(
+      1,
+    );
+  });
+  await test.step('When they tap Voyager 1’s heliopause crossing, Then its card says when and how far', async () => {
+    await names.getByRole('button', { name: 'Voyager 1 · heliopause, 2012' }).click();
+    const card = page.getByRole('dialog');
+    await expect(card).toContainText('25 August 2012');
+    await expect(card).toContainText('121.6 AU from the Sun');
+  });
+  expect(problems).toEqual([]);
+});
+
 test('close up, the IAU’s names for the largest features turn with each rocky body, on its day side', async ({
   page,
 }) => {
