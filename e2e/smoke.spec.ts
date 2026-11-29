@@ -286,14 +286,18 @@ test('explains parts of a link it could not use, on screen, clear of the zoom, u
   const viewport = page.viewportSize();
   if (box === null || viewport === null) throw new Error('the notice has no box');
   expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
-  const zoomIn = await page.getByRole('button', { name: 'Zoom in' }).boundingBox();
-  if (zoomIn !== null) {
+  // Clear of the zoom rail's buttons and its stops' names (#980), which would take its taps (#1444).
+  const rail = page.getByRole('group', { name: 'Zoom' });
+  for (const control of await rail.locator('button:visible').all()) {
+    const other = await control.boundingBox();
+    if (other === null) continue;
     const clear =
-      box.x + box.width <= zoomIn.x ||
-      zoomIn.x + zoomIn.width <= box.x ||
-      box.y + box.height <= zoomIn.y ||
-      zoomIn.y + zoomIn.height <= box.y;
-    expect(clear, 'the notice leaves Zoom in uncovered').toBe(true);
+      box.x + box.width <= other.x ||
+      other.x + other.width <= box.x ||
+      box.y + box.height <= other.y ||
+      other.y + other.height <= box.y;
+    const name = (await control.getAttribute('aria-label')) ?? (await control.textContent());
+    expect(clear, `the notice leaves ${String(name)} uncovered`).toBe(true);
   }
   await notice.getByRole('button', { name: 'Dismiss' }).click();
   await expect(notice).toBeHidden();
