@@ -10,6 +10,7 @@
 import * as v from 'valibot';
 
 import { getJson, type Fetch } from '../util/fetchJson';
+import { RASTER } from './raster';
 
 const text = v.pipe(v.string(), v.minLength(1));
 const year = v.pipe(v.number(), v.integer());
@@ -32,6 +33,8 @@ const MapSchema = v.strictObject({
   phase: v.picklist(['elNino', 'laNina']),
   season: v.picklist(['djf', 'jja']),
   file: v.pipe(v.string(), v.regex(/^[a-zA-Z-]+\.png$/u)),
+  /** Its variable's bound, repeated here so the image's description finds it (#1319). */
+  bound: v.pipe(v.number(), v.gtValue(0)),
   seasons: v.pipe(v.number(), v.integer(), v.minValue(0)),
   years: v.array(year),
   significantShare: v.nullable(v.pipe(v.number(), v.minValue(0), v.maxValue(1))),
@@ -40,6 +43,8 @@ const MapSchema = v.strictObject({
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const CompositesSchema = v.strictObject({
   schemaVersion: v.literal(1),
+  /** How its images hold their numbers (#1319). */
+  raster: RASTER,
   accessed: text,
   method: text,
   encoding: text,

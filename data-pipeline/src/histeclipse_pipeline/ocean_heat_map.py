@@ -45,6 +45,7 @@ import numpy as np
 from histeclipse_pipeline.netcdf3 import read_netcdf3
 from histeclipse_pipeline.paleotemp import COLUMNS, ROWS
 from histeclipse_pipeline.precipitation import masked
+from histeclipse_pipeline.raster import image, nodes, raster, trend_channels
 from histeclipse_pipeline.sky import Json, verified
 from histeclipse_pipeline.water_cycle import Trend, layer, symmetric_bound, to_nodes, to_png, trend
 
@@ -96,6 +97,10 @@ STEP = 0.5
 #: IAP's missing marker is 1e30; anything this large is missing.
 _MISSING_FROM = 1e29
 _MONTH_FILE = re.compile(r"OHCa_IAP_0_6000m_year_(\d{4})_month_(\d{2})\.nc$")
+
+
+#: How the index's images hold their numbers (#1319): each map's trend, as ``water_cycle`` packs it.
+RASTER = raster(image("<file>", nodes(), trend_channels(), of="maps"))
 
 
 def month_name(year: int, month: int) -> str:
@@ -241,6 +246,7 @@ def index_file(layers: list[Json]) -> dict[str, Json]:
         "sourceBaseline": "1981\u20132010, seasonal cycle removed",
         "significance": 0.1,
         "encoding": "R trend from -bound to +bound; G no trend; B significant; A data",
+        "raster": RASTER,
         "columns": COLUMNS,
         "rows": ROWS,
         "maps": layers,

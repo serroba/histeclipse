@@ -53,6 +53,7 @@ import numpy as np
 
 from histeclipse_pipeline.paleotemp import COLUMNS, ROWS
 from histeclipse_pipeline.planet_maps import checked, download
+from histeclipse_pipeline.raster import image, nodes, raster, trend_channels
 from histeclipse_pipeline.sky import Json
 from histeclipse_pipeline.water_cycle import LEVEL, layer, symmetric_bound, to_nodes, to_png, trend
 
@@ -61,6 +62,10 @@ if TYPE_CHECKING:
 
     from histeclipse_pipeline.krapp import Grid
     from histeclipse_pipeline.water_cycle import Mask
+
+
+#: How the index's images hold their numbers (#1319): each map's trend, as ``water_cycle`` packs it.
+RASTER = raster(image("<file>", nodes(), trend_channels(), of="maps"))
 
 
 @dataclass(frozen=True)
@@ -312,6 +317,7 @@ def index_file(summary: Summary, maps: list[Json], accessed: str) -> dict[str, J
         },
         "significance": LEVEL,
         "encoding": "R trend from -bound to +bound; G no trend; B significant; A data",
+        "raster": RASTER,
         "columns": COLUMNS,
         "rows": ROWS,
         "maps": maps,

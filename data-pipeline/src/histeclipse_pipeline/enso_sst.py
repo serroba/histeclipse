@@ -34,6 +34,7 @@ import numpy as np
 
 from histeclipse_pipeline.krapp import Grid, regrid
 from histeclipse_pipeline.paleotemp import COLUMNS, ROWS
+from histeclipse_pipeline.raster import anomaly_channels, image, nodes, raster
 from histeclipse_pipeline.water_cycle import Trend, to_png
 
 if TYPE_CHECKING:
@@ -62,6 +63,10 @@ MONTHS = 12
 EPOCH = dt.date(1800, 1, 1)
 #: Anything this large is PSL's fill value.
 _MISSING_FROM = 1e3
+
+
+#: How the index's images hold their numbers (#1319): a month's anomaly, the index's bound.
+RASTER = raster(image("YYYY-MM.png", nodes(), anomaly_channels()))
 
 
 @dataclass(frozen=True)
@@ -169,7 +174,8 @@ def index_file(first: tuple[int, int], last: tuple[int, int], accessed: str) -> 
         "units": "°C",
         "baseline": f"{BASE[0]}\N{EN DASH}{BASE[1]}, each calendar month against its own mean",
         "bound": BOUND,
-        "encoding": "R anomaly from -bound to +bound; G zero; B 255; A sea",
+        "encoding": "R anomaly from -bound to +bound; G zero; B sea; A sea",
+        "raster": RASTER,
         "files": "YYYY-MM.png",
         "first": month_text(first),
         "last": month_text(last),

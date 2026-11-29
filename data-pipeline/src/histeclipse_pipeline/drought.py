@@ -30,6 +30,7 @@ import h5py
 import numpy as np
 
 from histeclipse_pipeline.paleotemp import COLUMNS, ROWS
+from histeclipse_pipeline.raster import image, nodes, raster, trend_channels
 from histeclipse_pipeline.sky import Json, verified
 from histeclipse_pipeline.water_cycle import (
     Mask,
@@ -70,6 +71,10 @@ CURVE_NEEDED = 0.9
 STEP = 0.05
 #: Values above this are the file's missing marker (1e30).
 _MISSING_ABOVE = 1e20
+
+
+#: How the index's images hold their numbers (#1319): each map's trend, as ``water_cycle`` packs it.
+RASTER = raster(image("<file>", nodes(), trend_channels(), of="maps"))
 
 
 def read_decembers(data: bytes) -> tuple[list[int], Grid, Grid, Grid]:
@@ -141,6 +146,7 @@ def index_file(maps: list[Json], curves: list[Json]) -> dict[str, Json]:
         "coverage": "land",
         "significance": 0.1,
         "encoding": "R trend from -bound to +bound; G no trend; B significant; A data",
+        "raster": RASTER,
         "columns": COLUMNS,
         "rows": ROWS,
         "maps": maps,

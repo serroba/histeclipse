@@ -30,6 +30,7 @@ import h5py
 import numpy as np
 
 from histeclipse_pipeline.paleotemp import COLUMNS, ROWS
+from histeclipse_pipeline.raster import image, nodes, raster, trend_channels
 from histeclipse_pipeline.sky import Json, verified
 from histeclipse_pipeline.water_cycle import (
     anomalies,
@@ -59,6 +60,10 @@ LICENCE = (
     "Open Government Licence v3 (Crown Copyright, Met Office); some of its station data are "
     "for non-commercial use only"
 )
+
+
+#: How the index's images hold their numbers (#1319): each map's trend, as ``water_cycle`` packs it.
+RASTER = raster(image("<file>", nodes(), trend_channels(), of="maps"))
 
 
 @dataclass(frozen=True)
@@ -171,6 +176,7 @@ def index_file(maps: list[Json], curves: list[Json]) -> dict[str, Json]:
         "coverage": "land with stations",
         "significance": 0.1,
         "encoding": "R trend from -bound to +bound; G no trend; B significant; A data",
+        "raster": RASTER,
         "columns": COLUMNS,
         "rows": ROWS,
         "maps": maps,

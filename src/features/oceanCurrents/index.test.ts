@@ -7,6 +7,7 @@ import { astronomicalYear } from '../../time/year';
 import { moveToYear } from '../../time/yearInput';
 import type { Capability, FeatureContext } from '../feature';
 import { oceanCurrentsFeature } from '.';
+import { SOME_RASTER } from '../../test/raster';
 
 vi.mock('../../util/loadImage', () => ({
   loadImage: (url: string) => Promise.resolve({ width: 361, height: 181, url }),
@@ -25,6 +26,7 @@ const INDEX = {
   accessed: '2026-11-20',
   units: 'm/s',
   encoding: 'e',
+  raster: SOME_RASTER,
   files: 'f',
   first: '1940-01',
   last: '2021-12',

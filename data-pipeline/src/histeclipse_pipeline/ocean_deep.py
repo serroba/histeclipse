@@ -36,6 +36,7 @@ from histeclipse_pipeline.ocean_temperature import (
 )
 from histeclipse_pipeline.paleotemp import COLUMNS, ROWS
 from histeclipse_pipeline.precipitation import masked
+from histeclipse_pipeline.raster import anomaly_channels, image, nodes, raster
 from histeclipse_pipeline.water_cycle import Trend, to_nodes, to_png
 
 if TYPE_CHECKING:
@@ -61,6 +62,10 @@ CREDIT = (
 )
 #: IAP's missing marker is 999; anything this large is missing.
 _MISSING_FROM = 900.0
+
+
+#: How the index's images hold their numbers (#1319): a year's anomaly at each deep level.
+RASTER = raster(image("deep/<id>/YYYY.png", nodes(), anomaly_channels(), of="depths"))
 
 
 @dataclass(frozen=True)
@@ -171,7 +176,8 @@ def deep_index(first: int, last: int, accessed: str) -> dict[str, Json]:
         ),
         "units": "°C",
         "baseline": f"{BASE[0]}\N{EN DASH}{BASE[1]}, the mean of its yearly means",
-        "encoding": "R anomaly from -bound to +bound; G zero; B 255; A data",
+        "encoding": "R anomaly from -bound to +bound; G zero; B data; A data",
+        "raster": RASTER,
         "files": "deep/<depth>/YYYY.png",
         "first": first,
         "last": last,
