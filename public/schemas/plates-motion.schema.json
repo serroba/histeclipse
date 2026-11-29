@@ -70,12 +70,14 @@
               "items": [
                 {
                   "type": "number",
-                  "minimum": 0
+                  "minimum": 0,
+                  "title": "km"
                 },
                 {
                   "type": "number",
                   "minimum": 0,
-                  "maximum": 360
+                  "maximum": 360,
+                  "title": "bearing"
                 }
               ],
               "minItems": 2

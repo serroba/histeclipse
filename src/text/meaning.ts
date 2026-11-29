@@ -20,6 +20,11 @@ export const VectorsIndexSchema = v.strictObject({
   model: v.string(),
   revision: v.string(),
   dims: v.pipe(v.number(), v.integer(), v.minValue(1)),
+  /**
+   * What each part of a vector was multiplied by before it was rounded and kept as a signed byte,
+   * within ±scale. `passage-vectors.bin` holds one row of `dims` such bytes (int8, so no byte
+   * order) for each of `ids`, in that order.
+   */
   scale: v.pipe(v.number(), v.minValue(1)),
   /** The SHA-256 of the passages file the vectors were made from. */
   passagesSha256: v.pipe(v.string(), v.regex(/^[0-9a-f]{64}$/)),

@@ -12,6 +12,7 @@ import * as v from 'valibot';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { HEADER_ADDED } from './header';
 import { RASTER } from './raster';
+import { column } from '../util/column';
 
 const text = v.pipe(v.string(), v.minLength(1));
 
@@ -39,7 +40,7 @@ export const MapsSchema = v.strictObject({
       file: v.pipe(v.string(), v.regex(/^october-\d{4}\.png$/)),
       version: text,
       /** How far apart the reanalysis's own values are, degrees of latitude and of longitude. */
-      gridDeg: v.tuple([v.number(), v.number()]),
+      gridDeg: v.tuple([column('latitude', v.number()), column('longitude', v.number())]),
       /** The share of the Earth's surface the month has a value for: all of it from 1979. */
       covered: v.pipe(v.number(), v.minValue(0), v.maxValue(1)),
       /** The lowest of the month's mean ozone south of 40°S, Dobson units; null with no value there. */

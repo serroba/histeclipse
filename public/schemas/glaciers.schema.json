@@ -416,10 +416,12 @@
                   "type": "array",
                   "items": [
                     {
-                      "type": "number"
+                      "type": "number",
+                      "title": "from"
                     },
                     {
-                      "type": "number"
+                      "type": "number",
+                      "title": "to"
                     }
                   ],
                   "minItems": 2

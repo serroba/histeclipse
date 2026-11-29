@@ -16,6 +16,7 @@ import {
 import { formatYear, type AstronomicalYear } from '../time/year';
 import { HEADER_ADDED } from './header';
 import { CatalogError, getJson, type Fetch } from '../util/fetchJson';
+import { column } from '../util/column';
 
 export { CatalogError, type Fetch } from '../util/fetchJson';
 
@@ -25,8 +26,8 @@ export const integer = v.pipe(v.number(), v.integer());
 export const julianDayTT = v.pipe(finite, v.minValue(0), v.transform(julianDayNumber));
 /** [latitude, longitude] in degrees. */
 export const geoPoint = v.tuple([
-  v.pipe(finite, v.minValue(-90), v.maxValue(90)),
-  v.pipe(finite, v.minValue(-180), v.maxValue(180)),
+  column('latitude', v.pipe(finite, v.minValue(-90), v.maxValue(90))),
+  column('longitude', v.pipe(finite, v.minValue(-180), v.maxValue(180))),
 ]);
 
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */

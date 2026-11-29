@@ -10,6 +10,7 @@ import * as v from 'valibot';
 
 import { elementAt } from '../util/arrays';
 import { getJson, type Fetch } from '../util/fetchJson';
+import { column } from '../util/column';
 
 const KeySchema = v.pipe(
   v.strictObject({
@@ -17,7 +18,12 @@ const KeySchema = v.pipe(
     credit: v.pipe(v.string(), v.minLength(1)),
     source: v.pipe(v.string(), v.url()),
     stops: v.pipe(
-      v.array(v.tuple([v.number(), v.pipe(v.string(), v.regex(/^#[0-9a-f]{6}$/))])),
+      v.array(
+        v.tuple([
+          column('km', v.number()),
+          column('colour', v.pipe(v.string(), v.regex(/^#[0-9a-f]{6}$/))),
+        ]),
+      ),
       v.minLength(2),
     ),
   }),

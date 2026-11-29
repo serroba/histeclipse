@@ -41,6 +41,7 @@
       "format": "uri"
     },
     "scale": {
+      "description": "What the rings are multiplied by: flat [lon, lat, …] in degrees × scale, each ring its first point and then each step from the one before.",
       "type": "number",
       "exclusiveMinimum": 0
     },

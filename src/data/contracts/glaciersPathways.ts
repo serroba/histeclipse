@@ -8,6 +8,7 @@
 import * as v from 'valibot';
 
 import { HEADER } from '../header';
+import { column } from '../../util/column';
 
 const integer = v.pipe(v.number(), v.integer());
 const finite = v.pipe(v.number(), v.finite());
@@ -91,7 +92,7 @@ export const GlaciersSchema = v.strictObject({
       /** Hugonnet et al.'s change in surface elevation over each period, with its error. */
       hugonnet: v.pipe(
         v.strictObject({
-          periods: v.array(v.tuple([finite, finite])),
+          periods: v.array(v.tuple([column('from', finite), column('to', finite)])),
           dh: v.array(finite),
           dhError: v.array(finite),
         }),
@@ -105,9 +106,14 @@ export const GlaciersSchema = v.strictObject({
 });
 
 /** A year and its value. */
-const point = v.tuple([integer, finite]);
+const point = v.tuple([column('year', integer), column('value', finite)]);
 /** A year, the best estimate, and the 5th and 95th percentiles. */
-const ranged = v.tuple([integer, finite, finite, finite]);
+const ranged = v.tuple([
+  column('year', integer),
+  column('best', finite),
+  column('p5', finite),
+  column('p95', finite),
+]);
 
 const SERIES = {
   co2Emissions: v.array(point),

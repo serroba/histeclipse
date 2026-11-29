@@ -11,10 +11,11 @@ import * as v from 'valibot';
 import { HEADER } from '../../data/header';
 import type { LifeData, LifeGroup, LifeNode } from '../../data/lifeStories';
 import { getJson, type Fetch } from '../../util/fetchJson';
+import { column } from '../../util/column';
 
 const Place = v.tuple([
-  v.pipe(v.number(), v.minValue(-90), v.maxValue(90)),
-  v.pipe(v.number(), v.minValue(-180), v.maxValue(180)),
+  column('latitude', v.pipe(v.number(), v.minValue(-90), v.maxValue(90))),
+  column('longitude', v.pipe(v.number(), v.minValue(-180), v.maxValue(180))),
 ]);
 const Text = v.pipe(v.string(), v.minLength(1));
 const Number_ = v.pipe(v.number(), v.integer(), v.minValue(0));

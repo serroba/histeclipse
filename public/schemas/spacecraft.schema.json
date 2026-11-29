@@ -89,7 +89,8 @@
               "items": [
                 {
                   "type": "string",
-                  "minLength": 1
+                  "minLength": 1,
+                  "title": "body"
                 },
                 {
                   "anyOf": [
@@ -100,7 +101,8 @@
                     {
                       "type": "null"
                     }
-                  ]
+                  ],
+                  "title": "began"
                 },
                 {
                   "anyOf": [
@@ -111,13 +113,16 @@
                     {
                       "type": "null"
                     }
-                  ]
+                  ],
+                  "title": "ended"
                 },
                 {
-                  "type": "string"
+                  "type": "string",
+                  "title": "howEnded"
                 },
                 {
-                  "type": "string"
+                  "type": "string",
+                  "title": "next"
                 }
               ],
               "minItems": 5
@@ -293,7 +298,8 @@
               "items": [
                 {
                   "type": "string",
-                  "minLength": 1
+                  "minLength": 1,
+                  "title": "body"
                 },
                 {
                   "anyOf": [
@@ -304,7 +310,8 @@
                     {
                       "type": "null"
                     }
-                  ]
+                  ],
+                  "title": "began"
                 },
                 {
                   "anyOf": [
@@ -315,13 +322,16 @@
                     {
                       "type": "null"
                     }
-                  ]
+                  ],
+                  "title": "ended"
                 },
                 {
-                  "type": "string"
+                  "type": "string",
+                  "title": "howEnded"
                 },
                 {
-                  "type": "string"
+                  "type": "string",
+                  "title": "next"
                 }
               ],
               "minItems": 5

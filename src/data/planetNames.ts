@@ -7,14 +7,15 @@
 import * as v from 'valibot';
 
 import { getJson, type Fetch } from '../util/fetchJson';
+import { column } from '../util/column';
 
 const NameSchema = v.pipe(
   v.tuple([
-    v.pipe(v.string(), v.minLength(1)),
-    v.pipe(v.number(), v.minValue(-90), v.maxValue(90)),
-    v.pipe(v.number(), v.minValue(0), v.maxValue(360)),
-    v.pipe(v.number(), v.minValue(0)),
-    v.pipe(v.string(), v.minLength(1)),
+    column('name', v.pipe(v.string(), v.minLength(1))),
+    column('latitude', v.pipe(v.number(), v.minValue(-90), v.maxValue(90))),
+    column('longitude', v.pipe(v.number(), v.minValue(0), v.maxValue(360))),
+    column('km', v.pipe(v.number(), v.minValue(0))),
+    column('kind', v.pipe(v.string(), v.minLength(1))),
   ]),
   v.transform(([name, latitude, longitude, km, kind]) => ({
     name,

@@ -27,6 +27,10 @@ export const OutlinesSchema = v.strictObject({
   ...HEADER_ADDED,
   credit: v.pipe(v.string(), v.minLength(1)),
   source: v.pipe(v.string(), v.url()),
+  /**
+   * What the rings are multiplied by: flat [lon, lat, …] in degrees × scale, each ring its first
+   * point and then each step from the one before.
+   */
   scale: v.pipe(v.number(), v.gtValue(0)),
   slices: v.array(
     v.strictObject({

@@ -21,6 +21,7 @@
 import * as v from 'valibot';
 
 import { getJson, type Fetch } from '../util/fetchJson';
+import { column } from '../util/column';
 
 export const MOONS = {
   mars: ['phobos', 'deimos'],
@@ -45,14 +46,27 @@ export const MEAN_ORBIT_ENTRIES = {
   eccentricity: v.pipe(v.number(), v.minValue(0), v.maxValue(0.95)),
   inclination: v.pipe(v.number(), v.minValue(0), v.maxValue(90)),
   /** Mean longitude at J2000, degrees; its motion a day; half its gain a day squared. */
-  longitude: v.tuple([Angle, v.number(), v.number()]),
+  longitude: v.tuple([
+    column('atJ2000', Angle),
+    column('perDay', v.number()),
+    column('halfPerDaySquared', v.number()),
+  ]),
   /** Swings of the mean longitude: period (days), and the sine's and cosine's amplitudes. */
-  swings: v.array(v.tuple([v.pipe(v.number(), v.minValue(1)), v.number(), v.number()])),
+  swings: v.array(
+    v.tuple([
+      column('periodDays', v.pipe(v.number(), v.minValue(1))),
+      column('sine', v.number()),
+      column('cosine', v.number()),
+    ]),
+  ),
   /** Longitude of pericentre and of the node at J2000, and their motion a day. */
-  pericentre: v.tuple([Angle, v.number()]),
-  node: v.tuple([Angle, v.number()]),
+  pericentre: v.tuple([column('atJ2000', Angle), column('perDay', v.number())]),
+  node: v.tuple([column('atJ2000', Angle), column('perDay', v.number())]),
   /** The Laplace plane's pole: right ascension and declination, ICRF. */
-  pole: v.tuple([Angle, v.pipe(v.number(), v.minValue(-90), v.maxValue(90))]),
+  pole: v.tuple([
+    column('rightAscension', Angle),
+    column('declination', v.pipe(v.number(), v.minValue(-90), v.maxValue(90))),
+  ]),
 };
 
 const OrbitSchema = v.strictObject({

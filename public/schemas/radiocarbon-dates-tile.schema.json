@@ -13,10 +13,12 @@
         "type": "array",
         "items": [
           {
-            "type": "string"
+            "type": "string",
+            "title": "name"
           },
           {
-            "type": "string"
+            "type": "string",
+            "title": "country"
           }
         ],
         "minItems": 2
@@ -29,33 +31,42 @@
         "type": "array",
         "items": [
           {
-            "type": "integer"
-          },
-          {
-            "type": "integer"
-          },
-          {
-            "type": "number"
-          },
-          {
-            "type": "number",
-            "exclusiveMinimum": 0
-          },
-          {
-            "type": "integer"
+            "type": "integer",
+            "title": "south"
           },
           {
             "type": "integer",
-            "minimum": 0
+            "title": "west"
           },
           {
-            "type": "string"
+            "type": "number",
+            "title": "age14C"
           },
           {
-            "type": "string"
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "title": "error"
           },
           {
-            "type": "string"
+            "type": "integer",
+            "title": "calBP"
+          },
+          {
+            "type": "integer",
+            "minimum": 0,
+            "title": "site"
+          },
+          {
+            "type": "string",
+            "title": "labCode"
+          },
+          {
+            "type": "string",
+            "title": "material"
+          },
+          {
+            "type": "string",
+            "title": "period"
           }
         ],
         "minItems": 9

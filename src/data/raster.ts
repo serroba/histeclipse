@@ -8,6 +8,7 @@
  */
 
 import * as v from 'valibot';
+import { column } from '../util/column';
 
 const text = v.pipe(v.string(), v.minLength(1));
 const finite = v.pipe(v.number(), v.finite());
@@ -64,7 +65,13 @@ const CHANNEL = v.strictObject({
    * `from + (to - from) * (b - first) / (last - first)`.
    */
   pieces: v.optional(
-    v.array(v.strictObject({ bytes: v.tuple([byte, byte]), from: BOUND, to: BOUND })),
+    v.array(
+      v.strictObject({
+        bytes: v.tuple([column('first', byte), column('last', byte)]),
+        from: BOUND,
+        to: BOUND,
+      }),
+    ),
   ),
   /** What each byte means, where the channel holds categories, not numbers. */
   categories: v.optional(v.record(v.pipe(v.string(), v.regex(/^\d{1,3}$/)), text)),

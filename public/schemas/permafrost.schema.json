@@ -336,10 +336,12 @@
               "type": "array",
               "items": [
                 {
-                  "type": "integer"
+                  "type": "integer",
+                  "title": "from"
                 },
                 {
-                  "type": "integer"
+                  "type": "integer",
+                  "title": "to"
                 }
               ],
               "minItems": 2
@@ -348,10 +350,12 @@
               "type": "array",
               "items": [
                 {
-                  "type": "integer"
+                  "type": "integer",
+                  "title": "from"
                 },
                 {
-                  "type": "integer"
+                  "type": "integer",
+                  "title": "to"
                 }
               ],
               "minItems": 2
@@ -360,10 +364,12 @@
               "type": "array",
               "items": [
                 {
-                  "type": "integer"
+                  "type": "integer",
+                  "title": "from"
                 },
                 {
-                  "type": "integer"
+                  "type": "integer",
+                  "title": "to"
                 }
               ],
               "minItems": 2
@@ -372,10 +378,12 @@
               "type": "array",
               "items": [
                 {
-                  "type": "integer"
+                  "type": "integer",
+                  "title": "from"
                 },
                 {
-                  "type": "integer"
+                  "type": "integer",
+                  "title": "to"
                 }
               ],
               "minItems": 2
@@ -420,11 +428,13 @@
               "items": [
                 {
                   "type": "string",
-                  "minLength": 1
+                  "minLength": 1,
+                  "title": "first"
                 },
                 {
                   "type": "string",
-                  "minLength": 1
+                  "minLength": 1,
+                  "title": "second"
                 }
               ],
               "minItems": 2
@@ -442,11 +452,13 @@
                 "items": [
                   {
                     "type": "integer",
-                    "minimum": 0
+                    "minimum": 0,
+                    "title": "row"
                   },
                   {
                     "type": "integer",
-                    "minimum": 0
+                    "minimum": 0,
+                    "title": "column"
                   },
                   {
                     "anyOf": [
@@ -457,7 +469,8 @@
                       {
                         "type": "null"
                       }
-                    ]
+                    ],
+                    "title": "first"
                   },
                   {
                     "anyOf": [
@@ -468,7 +481,8 @@
                       {
                         "type": "null"
                       }
-                    ]
+                    ],
+                    "title": "second"
                   }
                 ],
                 "minItems": 4

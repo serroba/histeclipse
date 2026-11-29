@@ -13,6 +13,7 @@ import type { GeoPoint } from '../core/geo';
 import { valueAt } from '../util/arrays';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { HEADER_ADDED } from './header';
+import { column } from '../util/column';
 
 const Integer = v.pipe(v.number(), v.integer());
 
@@ -47,20 +48,20 @@ export type DatesHeat = v.InferOutput<typeof HeatSchema>;
 /** The contract of each of its files, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const TileSchema = v.strictObject({
   schemaVersion: v.literal(1),
-  sites: v.array(v.tuple([v.string(), v.string()])),
+  sites: v.array(v.tuple([column('name', v.string()), column('country', v.string())])),
   /** Each: its cell's south-west corner (latitude, longitude), radiocarbon age, its error,
    * median calendar age BP, site, lab code, material, period. */
   samples: v.array(
     v.tuple([
-      Integer,
-      Integer,
-      v.number(),
-      v.pipe(v.number(), v.gtValue(0)),
-      Integer,
-      v.pipe(Integer, v.minValue(0)),
-      v.string(),
-      v.string(),
-      v.string(),
+      column('south', Integer),
+      column('west', Integer),
+      column('age14C', v.number()),
+      column('error', v.pipe(v.number(), v.gtValue(0))),
+      column('calBP', Integer),
+      column('site', v.pipe(Integer, v.minValue(0))),
+      column('labCode', v.string()),
+      column('material', v.string()),
+      column('period', v.string()),
     ]),
   ),
 });

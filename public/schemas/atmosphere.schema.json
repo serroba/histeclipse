@@ -82,15 +82,18 @@
               "type": "array",
               "items": [
                 {
-                  "type": "number"
+                  "type": "number",
+                  "title": "ka"
                 },
                 {
                   "type": "number",
-                  "exclusiveMinimum": 0
+                  "exclusiveMinimum": 0,
+                  "title": "value"
                 },
                 {
                   "type": "number",
-                  "minimum": 0
+                  "minimum": 0,
+                  "title": "sigma"
                 }
               ],
               "minItems": 3

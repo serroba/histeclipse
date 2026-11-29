@@ -10,6 +10,7 @@ import * as v from 'valibot';
 
 import type { GeoPoint } from '../core/geo';
 import { getJson, type Fetch } from '../util/fetchJson';
+import { column } from '../util/column';
 
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const TimeZonesSchema = v.strictObject({
@@ -20,8 +21,8 @@ export const TimeZonesSchema = v.strictObject({
   zones: v.record(
     v.string(),
     v.tuple([
-      v.pipe(v.number(), v.minValue(-90), v.maxValue(90)),
-      v.pipe(v.number(), v.minValue(-180), v.maxValue(180)),
+      column('latitude', v.pipe(v.number(), v.minValue(-90), v.maxValue(90))),
+      column('longitude', v.pipe(v.number(), v.minValue(-180), v.maxValue(180))),
     ]),
   ),
 });

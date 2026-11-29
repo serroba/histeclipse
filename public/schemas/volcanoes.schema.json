@@ -115,40 +115,48 @@
         "type": "array",
         "items": [
           {
-            "type": "integer"
-          },
-          {
-            "type": "integer"
+            "type": "integer",
+            "title": "volcano"
           },
           {
             "type": "integer",
-            "minimum": 0
+            "title": "year"
           },
           {
             "type": "integer",
             "minimum": 0,
-            "maximum": 12
+            "title": "plusMinus"
           },
           {
             "type": "integer",
             "minimum": 0,
-            "maximum": 31
+            "maximum": 12,
+            "title": "month"
+          },
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 31,
+            "title": "day"
           },
           {
             "type": "integer",
             "minimum": -1,
-            "maximum": 8
+            "maximum": 8,
+            "title": "vei"
           },
           {
             "enum": [
               0,
               1
             ],
-            "type": "number"
+            "type": "number",
+            "title": "confirmed"
           },
           {
             "type": "integer",
-            "minimum": -1
+            "minimum": -1,
+            "title": "evidence"
           }
         ],
         "minItems": 8

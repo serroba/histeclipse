@@ -14,8 +14,14 @@ import * as v from 'valibot';
 
 import { getJson, type Fetch } from '../util/fetchJson';
 import { HEADER_ADDED } from './header';
+import { column } from '../util/column';
 
-const Point = v.tuple([v.number(), v.number(), v.nullable(v.number()), v.nullable(v.number())]);
+const Point = v.tuple([
+  column('year', v.number()),
+  column('median', v.number()),
+  column('low', v.nullable(v.number())),
+  column('high', v.nullable(v.number())),
+]);
 
 const SeriesSchema = v.strictObject({
   id: v.picklist(['epica', 'lgmr', 'pages2k', 'hadcrut5']),

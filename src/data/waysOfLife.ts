@@ -22,6 +22,7 @@ export const WaysSchema = v.strictObject({
   ...HEADER_ADDED,
   credit: v.pipe(v.string(), v.minLength(1)),
   source: v.pipe(v.string(), v.url()),
+  /** What a region's `rings` are multiplied by: flat [lon, lat, …] in degrees × scale. */
   scale: v.pipe(v.number(), v.gtValue(0)),
   /** The moments rated, astronomical years, oldest first. */
   years: v.pipe(v.array(v.pipe(v.number(), v.integer())), v.minLength(1)),

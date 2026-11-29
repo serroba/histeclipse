@@ -187,7 +187,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "fossil"
           },
           {
             "anyOf": [
@@ -197,7 +198,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "landUse"
           },
           {
             "anyOf": [
@@ -207,7 +209,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "atmosphere"
           },
           {
             "anyOf": [
@@ -217,7 +220,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "ocean"
           },
           {
             "anyOf": [
@@ -227,7 +231,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "land"
           },
           {
             "anyOf": [
@@ -237,7 +242,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "cement"
           },
           {
             "anyOf": [
@@ -247,7 +253,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "imbalance"
           }
         ],
         "minItems": 7

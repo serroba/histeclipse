@@ -117,12 +117,14 @@
                               {
                                 "type": "number",
                                 "minimum": -90,
-                                "maximum": 90
+                                "maximum": 90,
+                                "title": "latitude"
                               },
                               {
                                 "type": "number",
                                 "minimum": -180,
-                                "maximum": 180
+                                "maximum": 180,
+                                "title": "longitude"
                               }
                             ],
                             "minItems": 2
@@ -148,12 +150,14 @@
                                 {
                                   "type": "number",
                                   "minimum": -90,
-                                  "maximum": 90
+                                  "maximum": 90,
+                                  "title": "latitude"
                                 },
                                 {
                                   "type": "number",
                                   "minimum": -180,
-                                  "maximum": 180
+                                  "maximum": 180,
+                                  "title": "longitude"
                                 }
                               ],
                               "minItems": 2

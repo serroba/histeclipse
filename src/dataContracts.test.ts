@@ -1297,6 +1297,55 @@ describe('the contracts of the served data', () => {
     expect(readFileSync(join(PUBLISHED, 'index.json'), 'utf8')).toBe(text);
   });
 
+  // A row kept as an array for size names each of its columns, on its schema (`util/column.ts`),
+  // so a reader outside the app knows what each position holds (#1319). A list of names itself
+  // (every column a fixed text) needs none.
+  it.each(CONTRACTS)('$id names every column of every positional row', (contract) => {
+    const unnamed: string[] = [];
+    const walk = (node: unknown, where: string): void => {
+      if (Array.isArray(node)) {
+        node.forEach((item: unknown) => {
+          walk(item, where);
+        });
+        return;
+      }
+      if (typeof node !== 'object' || node === null) return;
+      const record = node as Readonly<Record<string, unknown>>;
+      const items = record['items'];
+      if (Array.isArray(items)) {
+        const names = items.every(
+          (item: unknown) => typeof item === 'object' && item !== null && 'const' in item,
+        );
+        items.forEach((item: unknown, index) => {
+          const titled = typeof item === 'object' && item !== null && 'title' in item;
+          if (!names && !titled) unnamed.push(`${where}[${String(index)}]`);
+        });
+      }
+      for (const [key, value] of Object.entries(record)) walk(value, `${where}/${key}`);
+    };
+    walk(JSON.parse(published(contract)), '');
+    expect(unnamed).toEqual([]);
+  });
+
+  // A number stored × a scale says what it is multiplied by, so a reader can undo it (#1319).
+  it.each(CONTRACTS)('$id says what each scale multiplies', (contract) => {
+    const silent: string[] = [];
+    const walk = (node: unknown, where: string): void => {
+      if (typeof node !== 'object' || node === null) return;
+      const record = node as Readonly<Record<string, unknown>>;
+      const fields = record['properties'];
+      if (typeof fields === 'object' && fields !== null && 'scale' in fields) {
+        const scale: unknown = (fields as Readonly<Record<string, unknown>>)['scale'];
+        if (typeof scale !== 'object' || scale === null || !('description' in scale)) {
+          silent.push(`${where}/scale`);
+        }
+      }
+      for (const [key, value] of Object.entries(record)) walk(value, `${where}/${key}`);
+    };
+    walk(JSON.parse(published(contract)), '');
+    expect(silent).toEqual([]);
+  });
+
   it('publishes nothing but them', () => {
     const names = [
       'index.json',

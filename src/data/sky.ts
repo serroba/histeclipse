@@ -6,6 +6,7 @@
 import * as v from 'valibot';
 
 import { getJson, type Fetch } from '../util/fetchJson';
+import { column as named } from '../util/column';
 
 const finite = v.pipe(v.number(), v.finite());
 const column = <const Item extends v.GenericSchema>(item: Item) => v.array(item);
@@ -40,7 +41,7 @@ export const SkySchema = v.pipe(
         /** 1 for the best-known figures, 3 for the faintest. */
         rank: v.picklist([1, 2, 3]),
         /** Where the name goes: J2000 right ascension and declination, degrees. */
-        label: v.tuple([finite, finite]),
+        label: v.tuple([named('rightAscension', finite), named('declination', finite)]),
         /** The figure, as runs of indices into the star columns. */
         lines: v.array(v.array(v.pipe(v.number(), v.integer(), v.minValue(0)))),
       }),

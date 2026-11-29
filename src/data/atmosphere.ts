@@ -10,6 +10,7 @@ import * as v from 'valibot';
 import { elementAt } from '../util/arrays';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { HEADER_ADDED } from './header';
+import { column } from '../util/column';
 
 const GasSchema = v.strictObject({
   id: v.picklist(['co2', 'ch4']),
@@ -21,7 +22,11 @@ const GasSchema = v.strictObject({
   /** Each: thousands of years ago, value, 1σ; youngest first. */
   points: v.pipe(
     v.array(
-      v.tuple([v.number(), v.pipe(v.number(), v.gtValue(0)), v.pipe(v.number(), v.minValue(0))]),
+      v.tuple([
+        column('ka', v.number()),
+        column('value', v.pipe(v.number(), v.gtValue(0))),
+        column('sigma', v.pipe(v.number(), v.minValue(0))),
+      ]),
     ),
     v.minLength(2),
     v.check(

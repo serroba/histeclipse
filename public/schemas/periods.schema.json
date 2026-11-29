@@ -78,22 +78,27 @@
         "type": "array",
         "items": [
           {
-            "type": "string"
+            "type": "string",
+            "title": "name"
           },
           {
-            "type": "integer"
+            "type": "integer",
+            "title": "first"
           },
           {
-            "type": "integer"
+            "type": "integer",
+            "title": "last"
           },
           {
-            "type": "integer"
+            "type": "integer",
+            "title": "citation"
           },
           {
             "type": "array",
             "items": {
               "type": "integer"
-            }
+            },
+            "title": "countries"
           }
         ],
         "minItems": 5

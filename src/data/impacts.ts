@@ -12,6 +12,7 @@ import type { GeoPoint } from '../core/geo';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { pointThen } from './placesThen';
 import { HEADER_ADDED } from './header';
+import { column } from '../util/column';
 
 const Ma = v.nullable(v.pipe(v.number(), v.minValue(0)));
 const integer = v.pipe(v.number(), v.integer());
@@ -24,6 +25,7 @@ export const ImpactsSchema = v.strictObject({
   source: v.pipe(v.string(), v.url()),
   accessed: v.pipe(v.string(), v.regex(/^\d{4}-\d{2}-\d{2}$/)),
   stepMa: v.pipe(v.number(), v.gtValue(0)),
+  /** What `then` is multiplied by: a place is latitude and longitude in degrees × scale. */
   scale: v.pipe(v.number(), v.gtValue(0)),
   impacts: v.array(
     v.strictObject({
@@ -38,7 +40,10 @@ export const ImpactsSchema = v.strictObject({
       youngerMa: Ma,
       diameterKm: v.nullable(v.pipe(v.number(), v.gtValue(0))),
       /** Its place at each step back from today, latitude and longitude × scale; null on no plate. */
-      then: v.pipe(v.array(v.nullable(v.tuple([integer, integer]))), v.minLength(1)),
+      then: v.pipe(
+        v.array(v.nullable(v.tuple([column('latitude', integer), column('longitude', integer)]))),
+        v.minLength(1),
+      ),
     }),
   ),
   leftOut: v.array(

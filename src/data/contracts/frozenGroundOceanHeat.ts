@@ -9,6 +9,7 @@
 import * as v from 'valibot';
 
 import { HEADER } from '../header';
+import { column } from '../../util/column';
 
 const integer = v.pipe(v.number(), v.integer());
 const finite = v.pipe(v.number(), v.finite());
@@ -22,7 +23,7 @@ function sameLength(columns: readonly (readonly unknown[])[]): boolean {
 }
 
 const zone = v.array(finite);
-const bounds = v.tuple([integer, integer]);
+const bounds = v.tuple([column('from', integer), column('to', integer)]);
 
 /** Permafrost: the ground's temperature in boreholes, and its extent year by year. */
 export const PermafrostSchema = v.pipe(
@@ -105,13 +106,20 @@ export const PermafrostSchema = v.pipe(
         west: finite,
         rows: v.pipe(integer, v.minValue(1)),
         columns: v.pipe(integer, v.minValue(1)),
-        periods: v.tuple([text, text]),
+        periods: v.tuple([column('first', text), column('second', text)]),
         units: text,
         /**
          * Each cell: its row, counted from `south`, and its column, counted from `west`; then
          * its value in each period, null where that period has none.
          */
-        cells: v.array(v.tuple([count, count, v.nullable(count), v.nullable(count)])),
+        cells: v.array(
+          v.tuple([
+            column('row', count),
+            column('column', count),
+            column('first', v.nullable(count)),
+            column('second', v.nullable(count)),
+          ]),
+        ),
       }),
     }),
   }),

@@ -94,11 +94,13 @@
         "items": [
           {
             "type": "number",
-            "minimum": 0
+            "minimum": 0,
+            "title": "ma"
           },
           {
             "type": "number",
-            "minimum": 0
+            "minimum": 0,
+            "title": "ppm"
           },
           {
             "anyOf": [
@@ -109,7 +111,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "low"
           },
           {
             "anyOf": [
@@ -120,15 +123,18 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "high"
           },
           {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "title": "method"
           },
           {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "title": "study"
           }
         ],
         "minItems": 6

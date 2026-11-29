@@ -18,11 +18,13 @@
         "items": [
           {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "title": "id"
           },
           {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "title": "place"
           },
           {
             "anyOf": [
@@ -34,7 +36,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "element"
           },
           {
             "anyOf": [
@@ -46,7 +49,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "date"
           },
           {
             "anyOf": [
@@ -58,7 +62,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "howDated"
           },
           {
             "anyOf": [
@@ -72,7 +77,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "sex"
           },
           {
             "anyOf": [
@@ -84,7 +90,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "y"
           },
           {
             "anyOf": [
@@ -96,7 +103,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "mtDNA"
           },
           {
             "anyOf": [
@@ -108,7 +116,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "data"
           },
           {
             "anyOf": [
@@ -119,7 +128,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "coverage"
           },
           {
             "anyOf": [
@@ -130,7 +140,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "snps"
           },
           {
             "anyOf": [
@@ -142,7 +153,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "kin"
           },
           {
             "anyOf": [
@@ -153,7 +165,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "roh"
           },
           {
             "anyOf": [
@@ -164,7 +177,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "archive"
           },
           {
             "anyOf": [
@@ -176,7 +190,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "age"
           }
         ],
         "minItems": 15

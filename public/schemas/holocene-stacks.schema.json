@@ -113,16 +113,20 @@
               "type": "array",
               "items": [
                 {
-                  "type": "integer"
+                  "type": "integer",
+                  "title": "year"
                 },
                 {
-                  "type": "number"
+                  "type": "number",
+                  "title": "median"
                 },
                 {
-                  "type": "number"
+                  "type": "number",
+                  "title": "low"
                 },
                 {
-                  "type": "number"
+                  "type": "number",
+                  "title": "high"
                 }
               ],
               "minItems": 4

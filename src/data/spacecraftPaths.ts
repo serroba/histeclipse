@@ -11,9 +11,15 @@ import * as v from 'valibot';
 import { elementAt } from '../util/arrays';
 import { between } from './pathCurve';
 import { getJson, type Fetch } from '../util/fetchJson';
+import { column } from '../util/column';
 
 /** Days since JD 2400000 (TT), and km on each axis. */
-const PointSchema = v.tuple([v.number(), v.number(), v.number(), v.number()]);
+const PointSchema = v.tuple([
+  column('days', v.number()),
+  column('x', v.number()),
+  column('y', v.number()),
+  column('z', v.number()),
+]);
 
 const PieceSchema = v.union([
   v.strictObject({

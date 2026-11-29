@@ -12,6 +12,7 @@ import { elementAt } from '../util/arrays';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { peopleFacts, type Person, type PersonAt } from './genomePeople';
 import { HEADER_ADDED } from './header';
+import { column } from '../util/column';
 
 const index = v.pipe(v.number(), v.integer(), v.minValue(0));
 
@@ -26,11 +27,18 @@ export const GenomesSchema = v.strictObject({
   /** Row n's person is in `people/{n / peopleChunk}.json` (#1059). */
   peopleChunk: v.pipe(v.number(), v.integer(), v.minValue(1)),
   /** South-west corners of the cells, degrees. */
-  cells: v.array(v.tuple([v.number(), v.number()])),
+  cells: v.array(v.tuple([column('south', v.number()), column('west', v.number())])),
   groups: v.array(v.string()),
   papers: v.array(v.strictObject({ name: v.string(), doi: v.string() })),
   /** Each: cell, years before 1950, lab label, paper (indexes into the tables). */
-  genomes: v.array(v.tuple([index, v.pipe(v.number(), v.gtValue(0)), index, index])),
+  genomes: v.array(
+    v.tuple([
+      column('cell', index),
+      column('yearsBP', v.pipe(v.number(), v.gtValue(0))),
+      column('group', index),
+      column('paper', index),
+    ]),
+  ),
 });
 
 export type AncientGenomes = v.InferOutput<typeof GenomesSchema>;

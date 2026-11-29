@@ -11,6 +11,7 @@ import * as v from 'valibot';
 import { elementAt, valueAt } from '../util/arrays';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { HEADER } from './header';
+import { column } from '../util/column';
 
 export const LIFE_GROUPS = [
   'mammals',
@@ -65,7 +66,7 @@ export const LifeSchema = v.pipe(
     /** Each genus's sites as [Ma, latitude, longitude, finds, region, °C or null, …]. */
     sites: v.array(v.array(v.nullable(v.number()))),
     /** The globe's mean temperature at each map's age: [Ma, °C]. */
-    globe: v.array(v.tuple([Age, v.number()])),
+    globe: v.array(v.tuple([column('ma', Age), column('celsius', v.number())])),
   }),
   v.check((file) => {
     const count = file.names.length;

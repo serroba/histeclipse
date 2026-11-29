@@ -36,16 +36,20 @@
                     "type": "array",
                     "items": [
                       {
-                        "type": "number"
+                        "type": "number",
+                        "title": "days"
                       },
                       {
-                        "type": "number"
+                        "type": "number",
+                        "title": "x"
                       },
                       {
-                        "type": "number"
+                        "type": "number",
+                        "title": "y"
                       },
                       {
-                        "type": "number"
+                        "type": "number",
+                        "title": "z"
                       }
                     ],
                     "minItems": 4
