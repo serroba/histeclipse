@@ -6,9 +6,16 @@
  * A layer on the globe's host (#379): `globe.addLayer(lifeMarksLayer)`.
  */
 
-import { SURFACE_PRIORITY, type LayerFactory, type SurfacePin } from '../../globe/layerHost';
+import {
+  DEEP_PAINT_ORDER,
+  SURFACE_PRIORITY,
+  type LayerFactory,
+  type LayerHost,
+  type SurfacePin,
+} from '../../globe/layerHost';
 import { CALLOUT, globeOnScreen, ringPlaces, type Point } from './callouts';
 import type { Silhouette } from './lifePictures';
+import { paintLiving, type LivingShown } from './lifeLiving';
 import { along, type Route } from './lifeSpread';
 import type { Mark } from './marks';
 
@@ -25,6 +32,8 @@ export interface LifeMarks {
   readonly picked: Mark | null;
   /** The ways DNA says its lines went in this step, each drawn from where it left to where it came. */
   readonly routes: readonly Route[];
+  /** Where its living kinds are recorded today, painted on the map of today; null for none. */
+  readonly living: LivingShown | null;
 }
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -136,6 +145,24 @@ function routePins(route: Route): SurfacePin[] {
   ];
 }
 
+/** Paints where the living kinds are recorded on the map of today; not again for the same cells. */
+function livingPainter(host: LayerHost): (living: LivingShown | null) => void {
+  const map = host.deepPaint(DEEP_PAINT_ORDER.living);
+  let painted: LivingShown | null = null;
+  return (living) => {
+    host.container.dataset['lifeLiving'] = living === null ? 'off' : String(living.cells.size);
+    if (living === painted) return;
+    painted = living;
+    map.show(
+      living === null
+        ? null
+        : (canvas) => {
+            paintLiving(canvas, living);
+          },
+    );
+  };
+}
+
 export const lifeMarksLayer: LayerFactory<LifeMarks | null> = (host) => {
   const layer = document.createElement('div');
   layer.className = 'empire-labels life-marks';
@@ -145,6 +172,7 @@ export const lifeMarksLayer: LayerFactory<LifeMarks | null> = (host) => {
   pictures.className = 'life-callouts';
   host.container.append(lines, layer, pictures);
   const pins = host.surfaceLabels(SURFACE_PRIORITY.life, layer);
+  const paintToday = livingPainter(host);
   let shownKey = 'off';
   let callouts: Callout[] = [];
 
@@ -206,6 +234,7 @@ export const lifeMarksLayer: LayerFactory<LifeMarks | null> = (host) => {
             ],
       );
       host.container.dataset['lifeRoutes'] = shown === null ? 'off' : String(shown.routes.length);
+      paintToday(shown?.living ?? null);
       host.container.dataset['lifeMarks'] = shown === null ? 'off' : String(shown.marks.length);
       lines.replaceChildren();
       pictures.replaceChildren();

@@ -144,3 +144,33 @@ test('the songbirds’ story tells what DNA says beside the fossils, and draws t
   });
   expect(problems).toEqual([]);
 });
+
+test('the emu’s story ends on where it is recorded today, across Australia @acceptance', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const globe = page.getByTestId('globe');
+  const panel = page.getByTestId('life-panel');
+  await page.route(/^https:\/\/(images\.phylopic\.org|(upload|thumb)\.wikimedia\.org)\//, (route) =>
+    route.fulfill({ contentType: 'image/png', body: PIXEL }),
+  );
+  await test.step('Given the emu’s story 10 million years ago', async () => {
+    await page.goto('./?ma=10&life=birds:39286:173845&cam=-25,134,2.4');
+    await globeRendered(page);
+    await expect(panel.locator('.life-title')).toHaveText('Emu');
+  });
+  await test.step('Then nothing of today is shaded, nor asked for', async () => {
+    await expect(globe).toHaveAttribute('data-life-living', 'off');
+  });
+  await test.step('When they go to today', async () => {
+    await page.goto('./?ma=0&life=birds:39286:173845&cam=-25,134,2.4');
+    await globeRendered(page);
+  });
+  await test.step('Then the globe is shaded where it is recorded, and the panel says whose records', async () => {
+    // Hundreds of cells, where its fossils are a handful of sites.
+    await expect(globe).toHaveAttribute('data-life-living', /^[1-9]\d{2,}$/);
+    await expect(panel.locator('.life-living')).toContainText('Records, not ranges');
+    await expect(panel.locator('.life-living a')).toHaveAttribute('href', 'https://www.gbif.org');
+  });
+  expect(problems).toEqual([]);
+});

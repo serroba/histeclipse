@@ -20,6 +20,7 @@ const REAL: Served = {
   'pictures.json': text('pictures'),
   'doors.json': text('doors'),
   'spread.json': text('spread'),
+  'living-birds.json': text('living-birds'),
 };
 const mammals = parseLife(JSON.parse(text('mammals')));
 
@@ -59,6 +60,7 @@ const BARE = JSON.stringify({
 
 function mount(over: Served = {}, playing = false) {
   const files: Served = { ...REAL, ...over };
+  const fetched: string[] = [];
   const store = createStore<ViewState>(defaultViewState(new Date('2026-01-01T00:00:00Z')));
   const update = vi.fn<(shown: LifeMarks | null) => void>();
   const [flyTo, playFrom, notify] = [vi.fn(), vi.fn(), vi.fn()];
@@ -70,6 +72,7 @@ function mount(over: Served = {}, playing = false) {
   const context = {
     base: '/',
     fetchJson: (url: string) => {
+      fetched.push(url);
       const body = files[url.replace('/data/life-stories/', '')];
       return typeof body === 'string'
         ? Promise.resolve(new Response(body))
@@ -99,6 +102,7 @@ function mount(over: Served = {}, playing = false) {
     ...document.body.querySelectorAll<HTMLElement>(selector),
   ];
   return {
+    asked: () => fetched,
     part,
     store,
     update,
@@ -207,6 +211,31 @@ describe('an animal’s story, as a part of the page', () => {
     // A step on, no line left: none drawn.
     show({ group: 'birds', pbdb: songbirds?.pbdb ?? -1, focus: null }, 10);
     expect(marks()?.routes).toEqual([]);
+  });
+
+  it('ends a bird’s story on where its living kinds are recorded, asked for only at today', async () => {
+    const { show, title, marks, one, asked } = mount();
+    const birds = parseLife(JSON.parse(text('birds')));
+    const living = (JSON.parse(text('living-birds')) as { pbdb: number[] }).pbdb;
+    // A family with a living kind that has records.
+    const kind = birds.nodes.find((node) => living.includes(node.pbdb));
+    const family = birds.nodes[kind?.parent ?? -1];
+    const story = { group: 'birds' as const, pbdb: family?.pbdb ?? -1, focus: null };
+    show(story, 10);
+    await vi.waitFor(() => {
+      expect(title()).not.toBe('Loading the story…');
+    });
+    expect(marks()?.living).toBeNull();
+    expect(asked().some((url) => url.endsWith('living-birds.json'))).toBe(false);
+    show(story, 0);
+    await vi.waitFor(() => {
+      expect(marks()?.living?.cells.size).toBeGreaterThan(0);
+    });
+    expect(one('.life-living')?.textContent).toMatch(/^Shaded on the globe/);
+    // The same cells while the moment stays: the map is not painted again for them.
+    const first = marks()?.living;
+    show(story, 1);
+    expect(marks()?.living).toBe(first);
   });
 
   it('marks the sites again only as the step changes, and none outside deep time', async () => {

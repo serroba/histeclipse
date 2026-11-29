@@ -9,6 +9,7 @@ import { loadLife, LIFE_GROUPS, type LifeData, type LifeGroup } from '../../data
 import { errorMessage } from '../../util/errors';
 import type { Fetch } from '../../util/fetchJson';
 import { loadLifeDoors, type LifeDoors } from './lifeDoors';
+import { LIVING_GROUPS, loadLifeLiving, type LifeLiving } from './lifeLiving';
 import { loadLifePictures, type LifePictures } from './lifePictures';
 import { loadLifeSpread, type LifeSpread } from './lifeSpread';
 
@@ -23,6 +24,11 @@ export interface LifeFiles {
   readonly doors: () => LifeDoors | null;
   /** What DNA says of the lineages' spread, once loaded. */
   readonly spread: () => LifeSpread | null;
+  /**
+   * Where a group's living kinds are recorded today: asked for when first wanted, null until
+   * it comes, and for a group that has no such file.
+   */
+  readonly living: (id: LifeGroup) => LifeLiving | null;
 }
 
 /** Keeps a file when it comes, and tells the reader if it does not; either way shown again. */
@@ -36,6 +42,29 @@ function keeper(context: {
         context.notify(`Could not load ${what}: ${errorMessage(error)}`);
       })
       .finally(context.arrived);
+  };
+}
+
+/** Where each group's living kinds are recorded: asked for when first wanted, null until it comes. */
+function livingOf(
+  folder: string,
+  fetchJson: Fetch,
+  keep: ReturnType<typeof keeper>,
+): (id: LifeGroup) => LifeLiving | null {
+  const living = new Map<LifeGroup, LifeLiving | null>();
+  return (id) => {
+    if (!LIVING_GROUPS.includes(id)) return null;
+    if (!living.has(id)) {
+      living.set(id, null);
+      keep(
+        loadLifeLiving(`${folder}living-${id}.json`, fetchJson),
+        'where its living kinds are recorded',
+        (found) => {
+          living.set(id, found);
+        },
+      );
+    }
+    return living.get(id) ?? null;
   };
 }
 
@@ -119,5 +148,6 @@ export function createLifeFiles(context: {
     pictures: () => pictures,
     doors: () => doors,
     spread: () => spread,
+    living: livingOf(folder, context.fetchJson, keep),
   };
 }
