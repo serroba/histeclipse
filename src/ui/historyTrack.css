@@ -129,9 +129,11 @@
 
 @media (max-width: 600px) {
   /* A few marks (1900, 1950) have room for their values even on a phone, within one age or
-     over the industrial era's phases (#1440); the Holocene's three (6000 BCE…) do not. */
-  .history-lane .period-axis.is-few-marks .period-round-label {
+     over the industrial era's phases (#1440), at a phone's 12 px (#979); the Holocene's three
+     (6000 BCE…) do not. */
+  .period-axis.is-few-marks:is(.is-one-chapter, .is-phases) .period-round-label {
     display: inline;
+    font-size: 12px;
   }
 }
 

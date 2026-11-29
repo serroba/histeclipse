@@ -8,7 +8,7 @@
  * and what a point on the slider reads in `readingAt`.
  */
 
-import { BAND_SYMBOLS, bandsFor, type Band } from '../deepTime/chart';
+import { BAND_SYMBOLS, bandsFor, INDUSTRIAL_PHASES, type Band } from '../deepTime/chart';
 import { formatMa } from '../time/format';
 import { element } from './dom';
 import './periodBands.css';
@@ -295,6 +295,10 @@ export function createPeriodBands(
         const listed = marks(oldest, youngest);
         // One chapter's band says nothing; three marks or fewer have room for values on a phone.
         root.classList.toggle('is-one-chapter', buttons.length === 1);
+        root.classList.toggle(
+          'is-phases',
+          bands.some(({ unit }) => INDUSTRIAL_PHASES.includes(unit)),
+        );
         root.classList.toggle('is-few-marks', listed.length <= 3);
         rounds.replaceChildren(
           ...listed.map((tick) => {
