@@ -1,0 +1,178 @@
+{
+  "version": 2,
+  "lines": 1,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "source": {
+        "type": "string",
+        "format": "uri"
+      },
+      "epochJdTT": {
+        "const": 2451545
+      },
+      "moons": {
+        "type": "object",
+        "propertyNames": {
+          "enum": [
+            "phobos",
+            "deimos",
+            "io",
+            "europa",
+            "ganymede",
+            "callisto",
+            "mimas",
+            "enceladus",
+            "tethys",
+            "dione",
+            "rhea",
+            "titan",
+            "hyperion",
+            "iapetus",
+            "miranda",
+            "ariel",
+            "umbriel",
+            "titania",
+            "oberon",
+            "proteus",
+            "triton",
+            "nereid",
+            "pluto",
+            "charon"
+          ],
+          "type": "string"
+        },
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "planet": {
+              "enum": [
+                "mars",
+                "jupiter",
+                "saturn",
+                "uranus",
+                "neptune",
+                "sun",
+                "pluto"
+              ],
+              "type": "string"
+            },
+            "axisKm": {
+              "type": "number",
+              "minimum": 1
+            },
+            "eccentricity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.95
+            },
+            "inclination": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 90
+            },
+            "longitude": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 360
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "minItems": 3
+            },
+            "swings": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": [
+                  {
+                    "type": "number",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "minItems": 3
+              }
+            },
+            "pericentre": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 360
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "minItems": 2
+            },
+            "node": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 360
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "minItems": 2
+            },
+            "pole": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 360
+                },
+                {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90
+                }
+              ],
+              "minItems": 2
+            }
+          },
+          "required": [
+            "planet",
+            "axisKm",
+            "eccentricity",
+            "inclination",
+            "longitude",
+            "swings",
+            "pericentre",
+            "node",
+            "pole"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "source",
+      "epochJdTT",
+      "moons"
+    ],
+    "additionalProperties": false
+  }
+}

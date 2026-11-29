@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "lines": 0,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "credit": {
+        "type": "string"
+      },
+      "firstYear": {
+        "type": "integer"
+      },
+      "years": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 13
+            }
+          ],
+          "minItems": 3
+        },
+        "minItems": 1
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "credit",
+      "firstYear",
+      "years"
+    ]
+  }
+}

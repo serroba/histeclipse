@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "lines": 0,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1
+      },
+      "credit": {
+        "type": "string",
+        "minLength": 1
+      },
+      "licence": {
+        "type": "string",
+        "minLength": 1
+      },
+      "accessed": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "changes": {
+        "type": "string",
+        "minLength": 1
+      },
+      "units": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ]
+      },
+      "source": {
+        "type": "string"
+      },
+      "epoch": {
+        "const": 2000
+      },
+      "hip": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        }
+      },
+      "hr": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "ra": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        }
+      },
+      "dec": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        }
+      },
+      "pmRa": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        }
+      },
+      "pmDec": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        }
+      },
+      "parallax": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "vmag": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        }
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "source",
+      "epoch",
+      "hip",
+      "hr",
+      "ra",
+      "dec",
+      "pmRa",
+      "pmDec",
+      "parallax",
+      "vmag"
+    ],
+    "additionalProperties": false
+  }
+}

@@ -26,6 +26,10 @@ searching the periods for the one that best accounts for what the steady motion 
 remains is a fraction of a degree for all but Hyperion, whose swing itself waxes and wanes:
 it can be some 4 degrees off. Nereid, a year a lap on a stretched ellipse the Sun pulls about,
 is mostly within half a degree and can be some 4 off.
+Pluto (#1329) is drawn as the moons are, with Charon going round it. Charon is fitted like any
+moon, about Pluto's own centre. Pluto's orbit round the Sun is not fitted here: it is carried
+over from the asteroids' file (`asteroids.py`, fitted about the Solar System's centre of mass,
+1600 to 2500), so the body and its dot in that layer are in the same place.
 The fit's errors, measured against Horizons at other moments, are what the site's tests hold
 it to.
 """
@@ -39,7 +43,7 @@ import random
 import re
 import urllib.request
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from histeclipse_pipeline.planets import horizons_url
 
@@ -86,13 +90,22 @@ MOONS = {
     # Nereid is far out on a stretched ellipse (e = 0.75), a year a lap: the Sun, not Neptune's
     # bulge, turns its orbit, so JPL refers it to the ecliptic, whose pole this is.
     "nereid": ("802", "500@899", "neptune", (270.0, 66.560709)),
+    # Charon goes round Pluto's equator the way Pluto spins, each keeping one face to the other:
+    # about Pluto's pole as the IAU gives it (Archinal et al. 2018), the one it turns
+    # anticlockwise about. Asked about Pluto's own centre, not the pair's centre of mass.
+    "charon": ("901", "500@999", "pluto", (132.993, -6.163)),
 }
 #: The planet's GM (with its inner moons), km3/s2, for a moon whose orbit is too stretched for
 #: it to be estimated from its own states: Neptune's (6835099.97) and Triton's (1428.495), as
 #: Horizons gives them.
 GMS = {"nereid": 6836528.5}
+#: A body that goes round the Sun and is drawn as the moons are, with a moon of its own
+#: (#1329): Pluto. Its orbit is not fitted again but carried over from the asteroids' file, by
+#: its number there, so the body sits on its dot in that layer; Horizons' code and centre (the
+#: Pluto system's centre of mass, about the Solar System's) are for its reference positions.
+CARRIED = {"pluto": ("134340", "9", "500@0")}
 #: Where a moon's span starts later than the rest: Horizons has Neptune's from 1800 (TT JD).
-STARTS = {"proteus": 2378498.5, "triton": 2378498.5, "nereid": 2378498.5}
+STARTS = {"proteus": 2378498.5, "triton": 2378498.5, "nereid": 2378498.5, "charon": 2378498.5}
 #: Moments for the web tests' reference positions, a moon.
 CHECKS = 24
 CHECK_SEED = 3355
@@ -524,6 +537,44 @@ def fetch_states(  # pragma: no cover - needs network access
     return states
 
 
+ELEMENTS = ("axisKm", "eccentricity", "inclination", "longitude", "swings", "pericentre", "node")
+
+
+def carried_orbit(entry: dict[str, object]) -> dict[str, object]:
+    """Give a Sun-going body's orbit from the asteroids' file as the moons' file keeps one."""
+    return {"planet": "sun", **{key: entry[key] for key in ELEMENTS}, "pole": entry["pole"]}
+
+
+def _numbers(value: object) -> list[float]:
+    """Read a list of numbers from a file's entry."""
+    if not isinstance(value, list):
+        msg = f"expected a list of numbers, not {value!r}"
+        raise TypeError(msg)
+    items = cast("list[object]", value)
+    return [float(item) for item in items if isinstance(item, int | float)]
+
+
+def orbit_of(entry: dict[str, object]) -> Orbit:
+    """Read an orbit as the moons' file keeps it."""
+    longitude = _numbers(entry["longitude"])
+    pericentre = _numbers(entry["pericentre"])
+    node = _numbers(entry["node"])
+    pole = _numbers(entry["pole"])
+    swings = entry["swings"]
+    terms = [_numbers(term) for term in cast("list[object]", swings)] if swings else []
+    return Orbit(
+        planet=str(entry["planet"]),
+        axis=_numbers([entry["axisKm"]])[0],
+        eccentricity=_numbers([entry["eccentricity"]])[0],
+        inclination=_numbers([entry["inclination"]])[0],
+        longitude=(longitude[0], longitude[1], longitude[2]),
+        swings=tuple((term[0], term[1], term[2]) for term in terms),
+        pericentre=(pericentre[0], pericentre[1]),
+        node=(node[0], node[1]),
+        pole=(pole[0], pole[1]),
+    )
+
+
 def fetch_moon_orbits(  # pragma: no cover - needs network access
     path: Path, checks: Path, cache: Path, only: frozenset[str] | None = None
 ) -> list[str]:
@@ -564,8 +615,27 @@ def fetch_moon_orbits(  # pragma: no cover - needs network access
         ]
         worst = max(angle_off(position(orbit, s.jd), s.r) for s in truth)
         report.append(f"{name}: at most {worst:.2f} degrees off Horizons")
+    for name, (number, command, center) in CARRIED.items():
+        if only is not None and "sun" not in only:
+            orbits[name] = kept[name]
+            vectors[name] = kept_vectors[name]
+            continue
+        served = cast("dict[str, object]", json.loads((path.parent / "asteroids.json").read_text()))
+        asteroids = cast("dict[str, dict[str, object]]", served["asteroids"])
+        carried = carried_orbit(asteroids[number])
+        orbits[name] = carried
+        own = random.Random(f"{CHECK_SEED}-{name}")  # noqa: S311 - reproducible sampling
+        moments = sorted(round(own.uniform(START, STOP), 6) for _ in range(CHECKS))
+        truth = fetch_states(command, center, moments, cache)
+        vectors[name] = [
+            {"jdTT": s.jd, "x": round(s.r[0], 1), "y": round(s.r[1], 1), "z": round(s.r[2], 1)}
+            for s in truth
+        ]
+        orbit = orbit_of(carried)
+        worst = max(angle_off(position(orbit, s.jd), s.r) for s in truth)
+        report.append(f"{name}: at most {worst:.2f} degrees off Horizons")
     data = {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "source": "https://ssd.jpl.nasa.gov/horizons/",
         "epochJdTT": J2000,
         "moons": orbits,
@@ -574,8 +644,9 @@ def fetch_moon_orbits(  # pragma: no cover - needs network access
     _ = path.write_text(json.dumps(data, separators=(",", ":")) + "\n")
     body = {
         "description": (
-            "Positions of the moons of Mars, Jupiter, Saturn, Uranus and Neptune relative to "
-            "their planet's centre, ICRF, km, geometric, from JPL Horizons."
+            "Positions of the moons of Mars, Jupiter, Saturn, Uranus, Neptune and Pluto "
+            "relative to their planet's centre, and of Pluto relative to the Solar System's "
+            "centre of mass, ICRF, km, geometric, from JPL Horizons."
         ),
         "moons": vectors,
     }

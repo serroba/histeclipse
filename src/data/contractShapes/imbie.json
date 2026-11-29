@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "lines": 0,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1
+      },
+      "credit": {
+        "type": "string",
+        "minLength": 1
+      },
+      "licence": {
+        "type": "string",
+        "minLength": 1
+      },
+      "accessed": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "changes": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source": {
+        "type": "string",
+        "format": "uri"
+      },
+      "units": {
+        "type": "object",
+        "properties": {
+          "rate": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mass": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "rate",
+          "mass"
+        ],
+        "additionalProperties": false
+      },
+      "gtPerMm": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "baseline": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uncertainty": {
+        "type": "string",
+        "minLength": 1
+      },
+      "regions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z0-9_-]+$"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "years": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "rate": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "rateError": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "surfaceRate": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "surfaceRateError": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "dynamicsRate": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "dynamicsRateError": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "mass": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "massError": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "surface": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "surfaceError": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "dynamics": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "dynamicsError": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "required": [
+            "id",
+            "label",
+            "years",
+            "rate",
+            "rateError",
+            "surfaceRate",
+            "surfaceRateError",
+            "dynamicsRate",
+            "dynamicsRateError",
+            "mass",
+            "massError",
+            "surface",
+            "surfaceError",
+            "dynamics",
+            "dynamicsError"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "sources",
+      "credit",
+      "licence",
+      "accessed",
+      "changes",
+      "source",
+      "units",
+      "gtPerMm",
+      "baseline",
+      "uncertainty",
+      "regions"
+    ],
+    "additionalProperties": false
+  }
+}

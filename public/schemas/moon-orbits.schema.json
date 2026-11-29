@@ -5,7 +5,7 @@
   "type": "object",
   "properties": {
     "schemaVersion": {
-      "const": 1
+      "const": 2
     },
     "source": {
       "type": "string",
@@ -39,7 +39,9 @@
           "oberon",
           "proteus",
           "triton",
-          "nereid"
+          "nereid",
+          "pluto",
+          "charon"
         ],
         "type": "string"
       },
@@ -52,7 +54,9 @@
               "jupiter",
               "saturn",
               "uranus",
-              "neptune"
+              "neptune",
+              "sun",
+              "pluto"
             ],
             "type": "string"
           },

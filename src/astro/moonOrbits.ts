@@ -10,6 +10,10 @@
  * carried on at the same rates, which says where a moon was only roughly: a moon's place along
  * its orbit centuries away is unknown to a turn for Phobos, which is spiralling in.
  *
+ * Pluto is among them: its orbit round the Sun is the one the asteroids' file has (fitted about
+ * the Solar System's centre of mass, 1600 to 2500), and Charon goes round Pluto's own centre,
+ * though the pair really turn about a point between them, 2,100 km from Pluto's centre.
+ *
  * Uranus's moons go round the way it spins, and Triton goes round backwards: each orbit's pole
  * is the one it goes anticlockwise about, so every tilt is under 90° (Triton's 23°).
  */
@@ -24,6 +28,9 @@ export const MOONS = {
   saturn: ['mimas', 'enceladus', 'tethys', 'dione', 'rhea', 'titan', 'hyperion', 'iapetus'],
   uranus: ['miranda', 'ariel', 'umbriel', 'titania', 'oberon'],
   neptune: ['proteus', 'triton', 'nereid'],
+  // Pluto (#1329) is drawn as the moons are: a body going round the Sun, with Charon round it.
+  sun: ['pluto'],
+  pluto: ['charon'],
 } as const;
 
 export type MoonPlanet = keyof typeof MOONS;
@@ -49,7 +56,7 @@ export const MEAN_ORBIT_ENTRIES = {
 };
 
 const OrbitSchema = v.strictObject({
-  planet: v.picklist(['mars', 'jupiter', 'saturn', 'uranus', 'neptune']),
+  planet: v.picklist(['mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'sun', 'pluto']),
   ...MEAN_ORBIT_ENTRIES,
 });
 
@@ -57,7 +64,7 @@ const MOON_NAMES = Object.values(MOONS).flat();
 
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const OrbitsSchema = v.strictObject({
-  schemaVersion: v.literal(1),
+  schemaVersion: v.literal(2),
   source: v.pipe(v.string(), v.url()),
   epochJdTT: v.literal(2451545),
   moons: v.pipe(

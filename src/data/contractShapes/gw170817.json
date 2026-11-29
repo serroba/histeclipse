@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "lines": 1,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "event": {
+        "const": "GW170817"
+      },
+      "utc": {
+        "type": "string"
+      },
+      "from": {
+        "type": "number"
+      },
+      "rate": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "columns": {
+        "type": "integer",
+        "minimum": 2
+      },
+      "frequencies": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "minItems": 2
+      },
+      "energy": {
+        "type": "object",
+        "properties": {
+          "floor": {
+            "type": "number"
+          },
+          "top": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "floor",
+          "top"
+        ],
+        "additionalProperties": false
+      },
+      "gated": {
+        "type": "object",
+        "properties": {
+          "detector": {
+            "const": "L1"
+          },
+          "from": {
+            "type": "number"
+          },
+          "to": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "detector",
+          "from",
+          "to"
+        ],
+        "additionalProperties": false
+      },
+      "detectors": {
+        "type": "object",
+        "properties": {
+          "H1": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+          },
+          "L1": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+          },
+          "V1": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+          }
+        },
+        "required": [
+          "H1",
+          "L1",
+          "V1"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "event",
+      "utc",
+      "from",
+      "rate",
+      "columns",
+      "frequencies",
+      "energy",
+      "gated",
+      "detectors"
+    ],
+    "additionalProperties": false
+  }
+}

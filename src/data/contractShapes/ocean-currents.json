@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "lines": 0,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1
+      },
+      "credit": {
+        "type": "string",
+        "minLength": 1
+      },
+      "licence": {
+        "type": "string",
+        "minLength": 1
+      },
+      "accessed": {
+        "type": "string",
+        "minLength": 1
+      },
+      "changes": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source": {
+        "type": "string",
+        "format": "uri"
+      },
+      "paper": {
+        "type": "string",
+        "format": "uri"
+      },
+      "units": {
+        "const": "m/s"
+      },
+      "encoding": {
+        "type": "string",
+        "minLength": 1
+      },
+      "files": {
+        "type": "string",
+        "minLength": 1
+      },
+      "first": {
+        "type": "string",
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+      },
+      "last": {
+        "type": "string",
+        "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+      },
+      "equator": {
+        "type": "number"
+      },
+      "columns": {
+        "type": "integer",
+        "minimum": 2
+      },
+      "rows": {
+        "type": "integer",
+        "minimum": 2
+      },
+      "depths": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+$"
+            },
+            "metres": {
+              "type": "number",
+              "minimum": 0
+            },
+            "bound": {
+              "type": "number",
+              "minimum": 0.01
+            }
+          },
+          "required": [
+            "id",
+            "metres",
+            "bound"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "credit",
+      "licence",
+      "accessed",
+      "source",
+      "paper",
+      "units",
+      "encoding",
+      "files",
+      "first",
+      "last",
+      "equator",
+      "columns",
+      "rows",
+      "depths"
+    ],
+    "additionalProperties": false
+  }
+}

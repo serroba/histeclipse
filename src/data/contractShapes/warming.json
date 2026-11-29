@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "lines": 0,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1
+      },
+      "credit": {
+        "type": "string"
+      },
+      "licence": {
+        "type": "string"
+      },
+      "accessed": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "changes": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source": {
+        "type": "string"
+      },
+      "baseline": {
+        "type": "string"
+      },
+      "estimated": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "share": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "surfaces": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "surface": {
+                  "enum": [
+                    "land",
+                    "sea"
+                  ],
+                  "type": "string"
+                },
+                "share": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "bands": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "south": {
+                        "type": "number"
+                      },
+                      "shift": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "south",
+                      "shift"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "shift": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "surface",
+                "share",
+                "bands",
+                "shift"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "from",
+          "share",
+          "surfaces"
+        ],
+        "additionalProperties": false
+      },
+      "years": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "coverage": {
+        "const": "land and sea"
+      },
+      "columns": {
+        "type": "integer",
+        "minimum": 2
+      },
+      "rows": {
+        "type": "integer",
+        "minimum": 2
+      },
+      "coldest": {
+        "type": "number"
+      },
+      "warmest": {
+        "type": "number"
+      },
+      "frames": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "year": {
+              "type": "integer"
+            },
+            "file": {
+              "type": "string"
+            },
+            "mean": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "year",
+            "file",
+            "mean"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "credit",
+      "licence",
+      "source",
+      "baseline",
+      "estimated",
+      "years",
+      "coverage",
+      "columns",
+      "rows",
+      "coldest",
+      "warmest",
+      "frames"
+    ],
+    "additionalProperties": false
+  }
+}

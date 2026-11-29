@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "lines": 0,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "type": "string"
+      },
+      "revision": {
+        "type": "string"
+      },
+      "dims": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "scale": {
+        "type": "number",
+        "minimum": 1
+      },
+      "passagesSha256": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "ids": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "model",
+      "revision",
+      "dims",
+      "scale",
+      "passagesSha256",
+      "ids"
+    ],
+    "additionalProperties": false
+  }
+}

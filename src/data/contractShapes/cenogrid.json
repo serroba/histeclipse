@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "lines": 0,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1
+      },
+      "credit": {
+        "type": "string",
+        "minLength": 1
+      },
+      "licence": {
+        "type": "string",
+        "minLength": 1
+      },
+      "accessed": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "changes": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source": {
+        "type": "string",
+        "format": "uri"
+      },
+      "paper": {
+        "type": "string",
+        "format": "uri"
+      },
+      "age": {
+        "type": "string",
+        "minLength": 1
+      },
+      "units": {
+        "type": "object",
+        "properties": {
+          "d18O": {
+            "type": "string",
+            "minLength": 1
+          },
+          "d13C": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "d18O",
+          "d13C"
+        ],
+        "additionalProperties": false
+      },
+      "note": {
+        "type": "string",
+        "minLength": 1
+      },
+      "thinning": {
+        "type": "string",
+        "minLength": 1
+      },
+      "columns": {
+        "type": "array",
+        "items": [
+          {
+            "const": "ma"
+          },
+          {
+            "const": "d18O"
+          },
+          {
+            "const": "d13C"
+          }
+        ],
+        "minItems": 3
+      },
+      "smooth": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "minItems": 3
+        }
+      },
+      "longTerm": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "minItems": 3
+        }
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "sources",
+      "credit",
+      "licence",
+      "accessed",
+      "changes",
+      "source",
+      "paper",
+      "age",
+      "units",
+      "note",
+      "thinning",
+      "columns",
+      "smooth",
+      "longTerm"
+    ],
+    "additionalProperties": false
+  }
+}

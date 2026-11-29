@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "lines": 1,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "event": {
+        "const": "GW150914"
+      },
+      "utc": {
+        "type": "string"
+      },
+      "start": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "rate": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "unit": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "merger": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "detectors": {
+        "type": "object",
+        "properties": {
+          "H1": {
+            "type": "object",
+            "properties": {
+              "observed": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "waveform": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "observed",
+              "waveform"
+            ],
+            "additionalProperties": false
+          },
+          "L1": {
+            "type": "object",
+            "properties": {
+              "observed": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "waveform": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "observed",
+              "waveform"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "H1",
+          "L1"
+        ],
+        "additionalProperties": false
+      },
+      "plus": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        }
+      },
+      "cross": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        }
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "event",
+      "utc",
+      "start",
+      "rate",
+      "unit",
+      "merger",
+      "detectors",
+      "plus",
+      "cross"
+    ],
+    "additionalProperties": false
+  }
+}

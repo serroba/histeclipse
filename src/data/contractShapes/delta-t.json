@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "lines": 0,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "credit": {
+        "type": "string"
+      },
+      "licence": {
+        "type": "string"
+      },
+      "accessed": {
+        "type": "string"
+      },
+      "changes": {
+        "type": "string"
+      },
+      "units": {
+        "type": "string"
+      },
+      "model": {
+        "type": "string"
+      },
+      "uncertaintyModel": {
+        "type": "string"
+      },
+      "startYear": {
+        "type": "integer"
+      },
+      "stepYears": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "seconds": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 2
+      },
+      "uncertaintySeconds": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "model",
+      "uncertaintyModel",
+      "startYear",
+      "stepYears",
+      "seconds",
+      "uncertaintySeconds"
+    ],
+    "additionalProperties": false
+  }
+}

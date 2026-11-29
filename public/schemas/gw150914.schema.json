@@ -4,6 +4,9 @@
   "description": "The strain each detector measured and the best-fit waveform as it would see it, as series of one length sampled `rate` times a second from `start` seconds after `utc`, in units of `unit`; and the wave’s two polarisations.",
   "type": "object",
   "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
     "event": {
       "const": "GW150914"
     },
@@ -54,7 +57,8 @@
           "required": [
             "observed",
             "waveform"
-          ]
+          ],
+          "additionalProperties": false
         },
         "L1": {
           "type": "object",
@@ -77,13 +81,15 @@
           "required": [
             "observed",
             "waveform"
-          ]
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
         "H1",
         "L1"
-      ]
+      ],
+      "additionalProperties": false
     },
     "plus": {
       "description": "The wave's two polarisations, as the ring is drawn face on, in `unit`s.",
@@ -100,6 +106,7 @@
     }
   },
   "required": [
+    "schemaVersion",
     "event",
     "utc",
     "start",
@@ -109,5 +116,6 @@
     "detectors",
     "plus",
     "cross"
-  ]
+  ],
+  "additionalProperties": false
 }

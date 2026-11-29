@@ -4,6 +4,9 @@
   "description": "For each detector, a time-frequency map as base64 bytes: the energy at each of `frequencies` (Hz) for each of `columns`, `rate` columns a second starting `from` seconds from the merger (negative is before it); a byte runs from `energy.floor` to `energy.top` times the noise’s level.",
   "type": "object",
   "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
     "event": {
       "const": "GW170817"
     },
@@ -44,7 +47,8 @@
       "required": [
         "floor",
         "top"
-      ]
+      ],
+      "additionalProperties": false
     },
     "gated": {
       "type": "object",
@@ -64,7 +68,8 @@
         "detector",
         "from",
         "to"
-      ]
+      ],
+      "additionalProperties": false
     },
     "detectors": {
       "type": "object",
@@ -86,10 +91,12 @@
         "H1",
         "L1",
         "V1"
-      ]
+      ],
+      "additionalProperties": false
     }
   },
   "required": [
+    "schemaVersion",
     "event",
     "utc",
     "from",
@@ -99,5 +106,6 @@
     "energy",
     "gated",
     "detectors"
-  ]
+  ],
+  "additionalProperties": false
 }

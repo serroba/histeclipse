@@ -369,6 +369,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1146/annurev.astro.41.082201.113457"
   },
+  "canup2005": {
+    "name": "Canup 2005",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.1106818"
+  },
   "canup2012": {
     "name": "Canup 2012",
     "kind": "paper",
@@ -905,6 +910,11 @@
     "kind": "model",
     "url": "https://portal.gplates.org"
   },
+  "grundy2016": {
+    "name": "Grundy et al. 2016",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature19340"
+  },
   "gtcOptics": {
     "name": "GRANTECAN: the GTC’s optics",
     "kind": "reference",
@@ -1113,6 +1123,11 @@
     "kind": "dataset",
     "url": "https://doi.org/10.1175/JCLI-D-15-0730.1",
     "licence": "None stated; freely available from the IAP, credited"
+  },
+  "iau2006Planet": {
+    "name": "IAU 2006 Resolutions B5 and B6: the definition of a planet, and Pluto",
+    "kind": "reference",
+    "url": "https://www.iau.org/Iau/Publications/List-of-Resolutions.aspx"
   },
   "iauDwarfPlanets": {
     "name": "IAU: the five dwarf planets (2008)",
@@ -1662,6 +1677,11 @@
     "url": "https://svs.gsfc.nasa.gov/4720",
     "licence": "NASA, public domain"
   },
+  "moore2016": {
+    "name": "Moore et al. 2016",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.aad7055"
+  },
   "morgan2013": {
     "name": "Morgan, Artemieva & Goldin 2013",
     "kind": "paper",
@@ -1728,6 +1748,11 @@
     "name": "NASA: Callisto",
     "kind": "reference",
     "url": "https://science.nasa.gov/jupiter/moons/callisto/"
+  },
+  "nasaCharon": {
+    "name": "NASA: Charon",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/dwarf-planets/pluto/moons/charon/"
   },
   "nasaCobeSpacecraft": {
     "name": "NASA LAMBDA: COBE’s mission design and spacecraft",
@@ -1826,6 +1851,11 @@
     "kind": "reference",
     "url": "https://science.nasa.gov/mars/moons/phobos/"
   },
+  "nasaPluto": {
+    "name": "NASA: Pluto",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/dwarf-planets/pluto/"
+  },
   "nasaProteus": {
     "name": "NASA: Proteus",
     "kind": "reference",
@@ -1889,6 +1919,18 @@
     "kind": "dataset",
     "url": "https://doi.org/10.7289/V53F4MVP",
     "licence": "Public domain (US government work)"
+  },
+  "newHorizonsCharonMap": {
+    "name": "New Horizons map of Charon (Schenk et al. 2018)",
+    "kind": "imagery",
+    "url": "https://astrogeology.usgs.gov/search/map/charon_new_horizons_lorri_mvic_global_mosaic_300m",
+    "licence": "NASA/JHUAPL/SwRI/LPI, via USGS; no use constraints, cite its authors"
+  },
+  "newHorizonsPlutoMap": {
+    "name": "New Horizons map of Pluto (Schenk et al. 2018)",
+    "kind": "imagery",
+    "url": "https://astrogeology.usgs.gov/search/map/pluto_new_horizons_lorri_mvic_global_mosaic_300m",
+    "licence": "NASA/JHUAPL/SwRI/LPI, via USGS; no use constraints, cite its authors"
   },
   "nimmo2017": {
     "name": "Nimmo et al. 2017",
@@ -2479,6 +2521,11 @@
     "kind": "dataset",
     "url": "https://doi.org/10.1073/pnas.1118965109",
     "licence": "None stated; NOAA NCEI asks users to cite the publication, the online resource and the date accessed"
+  },
+  "stern2015": {
+    "name": "Stern et al. 2015",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.aad1815"
   },
   "stiller2024": {
     "name": "Stiller et al. 2024",

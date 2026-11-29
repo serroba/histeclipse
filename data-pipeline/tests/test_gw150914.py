@@ -15,6 +15,7 @@ from histeclipse_pipeline.gw150914 import (
     quarter_cycle_on,
     resampled,
 )
+from tests.contracts import breaches
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -100,6 +101,7 @@ def test_builds_both_detectors_and_the_waves_two_polarisations() -> None:
     }
     data = built(texts)
     assert data["event"] == "GW150914"
+    assert breaches("gw150914", data) == []
     assert data["rate"] == 2048
     detectors = data["detectors"]
     assert isinstance(detectors, dict)

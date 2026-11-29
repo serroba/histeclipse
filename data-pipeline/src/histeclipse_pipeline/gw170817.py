@@ -165,6 +165,7 @@ def built(strains: dict[str, NDArray[np.float64]]) -> dict[str, object]:
         maps[detector] = base64.b64encode(tiles.tobytes()).decode("ascii")
     columns = round((TO - FROM) * COLUMNS)
     return {
+        "schemaVersion": 1,
         "event": "GW170817",
         "utc": "2017-08-17T12:41:04.43Z",
         "from": FROM,
