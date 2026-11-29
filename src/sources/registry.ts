@@ -84,6 +84,7 @@ export const WHY_IDS = [
   'spacecraft',
   'asteroids',
   'comets',
+  'heliosphere',
   'orbits',
   'deep-surface',
   'deep-evidence',

@@ -1,0 +1,145 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Where the Voyagers crossed the heliosphere’s edges",
+  "description": "The four crossings of the termination shock and the heliopause by Voyager 1 and Voyager 2: the day each was reported, where the craft was then from the Sun (JPL Horizons), and the paper that reported it; with the direction the interstellar wind comes from.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string"
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string"
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string"
+    },
+    "source": {
+      "description": "The paper that reported it: a source's id in the registry.",
+      "type": "string",
+      "format": "uri"
+    },
+    "upwind": {
+      "description": "Where the interstellar wind comes from: ecliptic longitude and latitude, J2000, degrees.",
+      "type": "object",
+      "properties": {
+        "longitude": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 360
+        },
+        "latitude": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "source": {
+          "description": "The paper that reported it: a source's id in the registry.",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "longitude",
+        "latitude",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "crossings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "craft": {
+            "enum": [
+              "Voyager 1",
+              "Voyager 2"
+            ],
+            "type": "string"
+          },
+          "boundary": {
+            "enum": [
+              "termination-shock",
+              "heliopause"
+            ],
+            "type": "string"
+          },
+          "date": {
+            "description": "The day it was reported crossed, ISO.",
+            "type": "string",
+            "format": "date"
+          },
+          "jdTT": {
+            "description": "That day's noon, TT Julian Day.",
+            "type": "number",
+            "minimum": 0
+          },
+          "km": {
+            "description": "Where the craft was then from the Sun, ICRF axes, km.",
+            "type": "array",
+            "items": [
+              {
+                "type": "number",
+                "title": "x, km"
+              },
+              {
+                "type": "number",
+                "title": "y, km"
+              },
+              {
+                "type": "number",
+                "title": "z, km"
+              }
+            ],
+            "minItems": 3
+          },
+          "distanceAu": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "source": {
+            "description": "The paper that reported it: a source's id in the registry.",
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "craft",
+          "boundary",
+          "date",
+          "jdTT",
+          "km",
+          "distanceAu",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 4,
+      "maxItems": 4
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "source",
+    "upwind",
+    "crossings"
+  ],
+  "additionalProperties": false
+}

@@ -54,6 +54,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline glaciers` | write glacier mass change by region 2000-2023 (GlaMBIE, Hugonnet et al. 2021) | `public/data/glaciers` | `climate.rutgers.edu`<br>`doi.org`<br>`noaadata.apps.nsidc.org`<br>`ramadda.data.bas.ac.uk`<br>`wgms.ch` | none |
 | `histeclipse-pipeline gw150914` | write GW150914 as LIGO measured it, and its best-fit waveform (GWOSC, Figure 1) | `public/data/gw150914.json` | `gwosc.org` | none |
 | `histeclipse-pipeline gw170817` | write GW170817 as LIGO and Virgo recorded it: each detector's time-frequency map | `public/data/gw170817.json` | `gwosc.org` | none |
+| `histeclipse-pipeline heliosphere` | take where the Voyagers crossed the termination shock and heliopause, from JPL Horizons | `public/data/heliosphere.json` | `ssd.jpl.nasa.gov` | none |
 | `histeclipse-pipeline holocene-stacks` | write the Holocene temperature conundrum (Temp12k, LGMR, Bova et al. 2021) | `public/data/holocene-stacks` | `doi.org`<br>`static-content.springer.com`<br>`www.ncei.noaa.gov` | none |
 | `histeclipse-pipeline holocene-temperature` | write temperature from 800 ka to today (EPICA, LGMR, PAGES 2k, HadCRUT5) | `public/data/holocene-temperature.json` | `doi.pangaea.de`<br>`www.metoffice.gov.uk`<br>`www.ncei.noaa.gov` | none |
 | `histeclipse-pipeline iceoutlines` | write ice-sheet outlines for 18 Quaternary time slices (Batchelor et al. 2019) | `public/data/icesheets` | `osf.io` | none |
