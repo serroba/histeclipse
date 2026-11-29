@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "lines": 0,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "credit": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source": {
+        "type": "string",
+        "format": "uri"
+      },
+      "license": {
+        "const": "CC BY-NC 4.0"
+      },
+      "rows": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "columns": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "scenarios": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "enum": [
+                "a",
+                "b"
+              ],
+              "type": "string"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "file": {
+              "type": "string",
+              "pattern": "^arrival-[ab]\\.png$"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "file"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "credit",
+      "source",
+      "license",
+      "rows",
+      "columns",
+      "scenarios"
+    ],
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "lines": 0,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "credit": {
+        "type": "string"
+      },
+      "site": {
+        "type": "array",
+        "items": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "number"
+          }
+        ],
+        "minItems": 2
+      },
+      "firstDay": {
+        "type": "integer"
+      },
+      "lengths": {
+        "type": "string",
+        "pattern": "^[01]+$"
+      },
+      "uncertain": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "credit",
+      "site",
+      "firstDay",
+      "lengths",
+      "uncertain"
+    ]
+  }
+}

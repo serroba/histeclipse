@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "lines": 0,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1
+      },
+      "credit": {
+        "type": "string",
+        "minLength": 1
+      },
+      "licence": {
+        "type": "string",
+        "minLength": 1
+      },
+      "accessed": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "changes": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source": {
+        "type": "string",
+        "format": "uri"
+      },
+      "paper": {
+        "type": "string",
+        "format": "uri"
+      },
+      "unit": {
+        "const": "Tg S"
+      },
+      "what": {
+        "type": "string",
+        "minLength": 1
+      },
+      "year": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        }
+      },
+      "month": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        }
+      },
+      "day": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 31
+        }
+      },
+      "latitude": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "minimum": -90,
+          "maximum": 90
+        }
+      },
+      "sulfur": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "sigma": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "location": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "yearMismatches": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "iso": {
+              "type": "integer"
+            },
+            "listed": {
+              "type": "integer"
+            },
+            "location": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "iso",
+            "listed",
+            "location"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "sources",
+      "credit",
+      "licence",
+      "accessed",
+      "changes",
+      "source",
+      "paper",
+      "unit",
+      "what",
+      "year",
+      "month",
+      "day",
+      "latitude",
+      "sulfur",
+      "sigma",
+      "location",
+      "yearMismatches"
+    ],
+    "additionalProperties": false
+  }
+}

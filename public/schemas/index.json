@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
-  "about": "The contracts of the data this site serves: each a JSON Schema beside this file, with the files under data/ that it holds. Written from the app’s own schemas.",
+  "about": "The contracts of the data this site serves: each a JSON Schema beside this file, with the files under data/ that it holds. Written from the app’s own schemas. Each change of shape is a line in changes.json; a breaking one raises schemaVersion.",
+  "changes": "changes.json",
   "contracts": [
     {
       "id": "air-co2-archive",

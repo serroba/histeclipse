@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "lines": 0,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1
+      },
+      "credit": {
+        "type": "string",
+        "minLength": 1
+      },
+      "licence": {
+        "type": "string",
+        "minLength": 1
+      },
+      "accessed": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "changes": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source": {
+        "type": "string",
+        "format": "uri"
+      },
+      "id": {
+        "enum": [
+          "mammals",
+          "dinosaurs",
+          "birds",
+          "reptiles",
+          "amphibians",
+          "sharks",
+          "fishes",
+          "trilobites",
+          "ammonoids"
+        ],
+        "type": "string"
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "stepMa": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "ranks": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1
+      },
+      "regions": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1
+      },
+      "pbdb": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "names": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 1
+      },
+      "common": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "living": {
+        "type": "array",
+        "items": {
+          "enum": [
+            0,
+            1
+          ],
+          "type": "number"
+        }
+      },
+      "rank": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "parent": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": -1
+        }
+      },
+      "first": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4600
+        }
+      },
+      "last": {
+        "type": "array",
+        "items": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 4600
+        }
+      },
+      "sites": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "globe": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 4600
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "minItems": 2
+        }
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "sources",
+      "credit",
+      "licence",
+      "accessed",
+      "changes",
+      "source",
+      "id",
+      "name",
+      "stepMa",
+      "ranks",
+      "regions",
+      "pbdb",
+      "names",
+      "common",
+      "living",
+      "rank",
+      "parent",
+      "first",
+      "last",
+      "sites",
+      "globe"
+    ],
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,336 @@
+{
+  "version": 1,
+  "lines": 0,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "about": {
+        "type": "string",
+        "minLength": 1
+      },
+      "assessments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "enum": [
+                "phc2026",
+                "richardson2023"
+              ],
+              "type": "string"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "short": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "short",
+            "source"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "boundaries": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "enum": [
+                "climate",
+                "biosphere",
+                "land",
+                "freshwater",
+                "nutrients",
+                "ocean",
+                "aerosols",
+                "ozone",
+                "novel"
+              ],
+              "type": "string"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "stated": {
+              "enum": [
+                "within",
+                "transgressed",
+                "strongly"
+              ],
+              "type": "string"
+            },
+            "summary": {
+              "type": "string",
+              "minLength": 1
+            },
+            "variables": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9]+$"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "unit": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "direction": {
+                    "enum": [
+                      "up",
+                      "down"
+                    ],
+                    "type": "string"
+                  },
+                  "scale": {
+                    "enum": [
+                      "linear",
+                      "log"
+                    ],
+                    "type": "string"
+                  },
+                  "proposed": {
+                    "const": true
+                  },
+                  "note": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "values": {
+                    "type": "object",
+                    "properties": {
+                      "phc2026": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "current": {
+                                "type": "object",
+                                "properties": {
+                                  "low": {
+                                    "type": "number"
+                                  },
+                                  "high": {
+                                    "anyOf": [
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "low",
+                                  "high"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "reference": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "boundary": {
+                                "type": "number"
+                              },
+                              "highRisk": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "current",
+                              "reference",
+                              "boundary",
+                              "highRisk"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "current": {
+                                "type": "null"
+                              },
+                              "placed": {
+                                "enum": [
+                                  "increasing",
+                                  "high"
+                                ],
+                                "type": "string"
+                              },
+                              "reference": {
+                                "type": "number"
+                              },
+                              "boundary": {
+                                "type": "number"
+                              },
+                              "highRisk": {
+                                "type": "null"
+                              }
+                            },
+                            "required": [
+                              "current",
+                              "placed",
+                              "reference",
+                              "boundary",
+                              "highRisk"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      },
+                      "richardson2023": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "current": {
+                                "type": "object",
+                                "properties": {
+                                  "low": {
+                                    "type": "number"
+                                  },
+                                  "high": {
+                                    "anyOf": [
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "low",
+                                  "high"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "reference": {
+                                "anyOf": [
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "boundary": {
+                                "type": "number"
+                              },
+                              "highRisk": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "current",
+                              "reference",
+                              "boundary",
+                              "highRisk"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "current": {
+                                "type": "null"
+                              },
+                              "placed": {
+                                "enum": [
+                                  "increasing",
+                                  "high"
+                                ],
+                                "type": "string"
+                              },
+                              "reference": {
+                                "type": "number"
+                              },
+                              "boundary": {
+                                "type": "number"
+                              },
+                              "highRisk": {
+                                "type": "null"
+                              }
+                            },
+                            "required": [
+                              "current",
+                              "placed",
+                              "reference",
+                              "boundary",
+                              "highRisk"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "phc2026"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "unit",
+                  "direction",
+                  "scale",
+                  "values"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "stated",
+            "summary",
+            "variables"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 9,
+        "maxItems": 9
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "about",
+      "assessments",
+      "boundaries"
+    ],
+    "additionalProperties": false
+  }
+}

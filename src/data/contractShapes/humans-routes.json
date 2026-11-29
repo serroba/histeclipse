@@ -1,0 +1,267 @@
+{
+  "version": 1,
+  "lines": 0,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1
+      },
+      "credit": {
+        "type": "string",
+        "minLength": 1
+      },
+      "licence": {
+        "type": "string",
+        "minLength": 1
+      },
+      "accessed": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "changes": {
+        "type": "string",
+        "minLength": 1
+      },
+      "about": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 600
+      },
+      "questions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z-]+$"
+            }
+          },
+          "required": [
+            "id",
+            "title"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "routes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "question": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "fromKa": {
+              "type": "number",
+              "minimum": 0
+            },
+            "toKa": {
+              "type": "number",
+              "minimum": 0
+            },
+            "path": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": [
+                  {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                  },
+                  {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90
+                  }
+                ],
+                "minItems": 2
+              },
+              "minItems": 2
+            },
+            "says": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 320
+            },
+            "source": {
+              "type": "object",
+              "properties": {
+                "citation": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "doi": {
+                  "type": "string",
+                  "pattern": "^10\\.\\d{4,9}\\/\\S+$"
+                }
+              },
+              "required": [
+                "citation",
+                "doi"
+              ],
+              "additionalProperties": false
+            },
+            "extraSources": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "citation": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "doi": {
+                    "type": "string",
+                    "pattern": "^10\\.\\d{4,9}\\/\\S+$"
+                  }
+                },
+                "required": [
+                  "citation",
+                  "doi"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "genetic",
+                      "archaeological",
+                      "fossil",
+                      "environmental",
+                      "dating",
+                      "model"
+                    ],
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 260
+                  },
+                  "source": {
+                    "type": "object",
+                    "properties": {
+                      "citation": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      },
+                      "doi": {
+                        "type": "string",
+                        "pattern": "^10\\.\\d{4,9}\\/\\S+$"
+                      }
+                    },
+                    "required": [
+                      "citation",
+                      "doi"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "kind",
+                  "text",
+                  "source"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 2
+            },
+            "against": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "genetic",
+                      "archaeological",
+                      "fossil",
+                      "environmental",
+                      "dating",
+                      "model"
+                    ],
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 260
+                  },
+                  "source": {
+                    "type": "object",
+                    "properties": {
+                      "citation": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      },
+                      "doi": {
+                        "type": "string",
+                        "pattern": "^10\\.\\d{4,9}\\/\\S+$"
+                      }
+                    },
+                    "required": [
+                      "citation",
+                      "doi"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "text",
+                  "source"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "id",
+            "label",
+            "fromKa",
+            "toKa",
+            "path",
+            "says",
+            "source",
+            "evidence",
+            "against"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "about",
+      "questions",
+      "routes"
+    ],
+    "additionalProperties": false
+  }
+}

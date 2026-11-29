@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "lines": 0,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "hole": {
+        "type": "object",
+        "properties": {
+          "credit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "format": "uri"
+          },
+          "licence": {
+            "type": "string",
+            "minLength": 1
+          },
+          "columns": {
+            "type": "array",
+            "items": [
+              {
+                "const": "year"
+              },
+              {
+                "const": "areaMkm2"
+              },
+              {
+                "const": "minimumDU"
+              }
+            ],
+            "minItems": 3
+          },
+          "area": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minimum": {
+            "type": "string",
+            "minLength": 1
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              ],
+              "minItems": 3
+            }
+          }
+        },
+        "required": [
+          "credit",
+          "source",
+          "licence",
+          "columns",
+          "area",
+          "minimum",
+          "missing",
+          "rows"
+        ],
+        "additionalProperties": false
+      },
+      "gases": {
+        "type": "object",
+        "properties": {
+          "credit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "type": "string",
+            "format": "uri"
+          },
+          "licence": {
+            "type": "string",
+            "minLength": 1
+          },
+          "columns": {
+            "type": "array",
+            "items": [
+              {
+                "const": "year"
+              },
+              {
+                "const": "eescPpt"
+              },
+              {
+                "const": "odgi"
+              }
+            ],
+            "minItems": 3
+          },
+          "index": {
+            "type": "string",
+            "minLength": 1
+          },
+          "antarctic": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "minItems": 3
+            }
+          },
+          "midlatitude": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "minItems": 3
+            }
+          }
+        },
+        "required": [
+          "credit",
+          "source",
+          "licence",
+          "columns",
+          "index",
+          "antarctic",
+          "midlatitude"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "hole",
+      "gases"
+    ],
+    "additionalProperties": false
+  }
+}

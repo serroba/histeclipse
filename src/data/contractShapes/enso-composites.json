@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "lines": 0,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "accessed": {
+        "type": "string",
+        "minLength": 1
+      },
+      "method": {
+        "type": "string",
+        "minLength": 1
+      },
+      "encoding": {
+        "type": "string",
+        "minLength": 1
+      },
+      "variables": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "enum": [
+                "rain",
+                "temperature"
+              ],
+              "type": "string"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "units": {
+              "type": "string",
+              "minLength": 1
+            },
+            "bound": {
+              "type": "number",
+              "minimum": 0.1
+            },
+            "years": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "minItems": 2
+            },
+            "sourceId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "credit": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source": {
+              "type": "string",
+              "format": "uri"
+            },
+            "licence": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "id",
+            "label",
+            "units",
+            "bound",
+            "years",
+            "sourceId",
+            "credit",
+            "source",
+            "licence"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1
+      },
+      "maps": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "variable": {
+              "enum": [
+                "rain",
+                "temperature"
+              ],
+              "type": "string"
+            },
+            "index": {
+              "type": "string",
+              "minLength": 1
+            },
+            "phase": {
+              "enum": [
+                "elNino",
+                "laNina"
+              ],
+              "type": "string"
+            },
+            "season": {
+              "enum": [
+                "djf",
+                "jja"
+              ],
+              "type": "string"
+            },
+            "file": {
+              "type": "string",
+              "pattern": "^[a-zA-Z-]+\\.png$"
+            },
+            "seasons": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "years": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "significantShare": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "variable",
+            "index",
+            "phase",
+            "season",
+            "file",
+            "seasons",
+            "years",
+            "significantShare"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "accessed",
+      "method",
+      "encoding",
+      "variables",
+      "maps"
+    ],
+    "additionalProperties": false
+  }
+}

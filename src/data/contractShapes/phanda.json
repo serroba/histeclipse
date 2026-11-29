@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "lines": 0,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1
+      },
+      "credit": {
+        "type": "string",
+        "minLength": 1
+      },
+      "licence": {
+        "type": "string",
+        "minLength": 1
+      },
+      "accessed": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "changes": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source": {
+        "type": "string",
+        "format": "uri"
+      },
+      "repository": {
+        "type": "string",
+        "format": "uri"
+      },
+      "age": {
+        "type": "string",
+        "minLength": 1
+      },
+      "units": {
+        "type": "object",
+        "properties": {
+          "gmst": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "gmst"
+        ],
+        "additionalProperties": false
+      },
+      "note": {
+        "type": "string",
+        "minLength": 1
+      },
+      "percentiles": {
+        "type": "array",
+        "items": [
+          {
+            "const": 5
+          },
+          {
+            "const": 16
+          },
+          {
+            "const": 50
+          },
+          {
+            "const": 84
+          },
+          {
+            "const": 95
+          }
+        ],
+        "minItems": 5
+      },
+      "columns": {
+        "type": "array",
+        "items": [
+          {
+            "const": "ma"
+          },
+          {
+            "const": "top"
+          },
+          {
+            "const": "base"
+          },
+          {
+            "const": "p5"
+          },
+          {
+            "const": "p16"
+          },
+          {
+            "const": "p50"
+          },
+          {
+            "const": "p84"
+          },
+          {
+            "const": "p95"
+          }
+        ],
+        "minItems": 8
+      },
+      "names": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ],
+          "minItems": 3
+        }
+      },
+      "stages": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "minItems": 8
+        }
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "sources",
+      "credit",
+      "licence",
+      "accessed",
+      "changes",
+      "source",
+      "repository",
+      "age",
+      "units",
+      "note",
+      "percentiles",
+      "columns",
+      "names",
+      "stages"
+    ],
+    "additionalProperties": false
+  }
+}

@@ -57,13 +57,17 @@ interface CatalogueEntry {
 export interface Catalogue {
   readonly schemaVersion: 1;
   readonly about: string;
+  /** From the site's root: the list of the files' contracts, and the changelog of their shapes. */
+  readonly contracts: string;
+  readonly changes: string;
   readonly reuse: Readonly<Record<Reuse, string>>;
   readonly datasets: readonly CatalogueEntry[];
 }
 
 const ABOUT =
   'Every dataset this site serves under data/, written by the build from the files themselves. ' +
-  'Each part repeats what its file states. Credit the sources, not this site.';
+  'Each part repeats what its file states, and names its contract, a JSON Schema. ' +
+  'Credit the sources, not this site.';
 
 const REUSE: Readonly<Record<Reuse, string>> = {
   open: 'Its licence lets anyone reuse it, with the credit it asks.',
@@ -244,5 +248,12 @@ export function catalogueOf(
         parts,
       };
     });
-  return { schemaVersion: 1, about: ABOUT, reuse: REUSE, datasets };
+  return {
+    schemaVersion: 1,
+    about: ABOUT,
+    contracts: 'schemas/index.json',
+    changes: 'schemas/changes.json',
+    reuse: REUSE,
+    datasets,
+  };
 }
