@@ -95,3 +95,7 @@ print(channel["holds"], values[row, column], channel["units"])  # London today, 
 An image with four channels gives `pixels` a last axis of R, G, B, A: take `pixels[..., 0]` for R. Where `noData` names a channel and bytes, those pixels hold no value.
 
 The pipeline's own reader, `data-pipeline/src/histeclipse_pipeline/raster.py`, does the same for every kind of image the site serves, and its tests use it to read every one back.
+
+## A whole example
+
+[`examples/read_data.py`](../examples/read_data.py) does all of this in one short script: it reads the catalogue, counts the datasets open to reuse, reads a table of carbon dioxide from Antarctic ice by its contract's column names, and reads a map of measured warming at London by its index's description. It needs only `numpy` and `pillow`, and reads the site or a copy on disk (`--site path`). The repository's tests run it against the files and check its numbers against the pipeline's own reader.
