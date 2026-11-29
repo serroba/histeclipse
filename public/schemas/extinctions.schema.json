@@ -45,6 +45,7 @@
       "exclusiveMinimum": 0
     },
     "scale": {
+      "description": "What `then` and `other` are multiplied by: a place is latitude and longitude in degrees × scale.",
       "type": "number",
       "exclusiveMinimum": 0
     },
@@ -102,10 +103,12 @@
                   "type": "array",
                   "items": [
                     {
-                      "type": "integer"
+                      "type": "integer",
+                      "title": "latitude"
                     },
                     {
-                      "type": "integer"
+                      "type": "integer",
+                      "title": "longitude"
                     }
                   ],
                   "minItems": 2
@@ -124,10 +127,12 @@
                 "type": "array",
                 "items": [
                   {
-                    "type": "integer"
+                    "type": "integer",
+                    "title": "latitude"
                   },
                   {
-                    "type": "integer"
+                    "type": "integer",
+                    "title": "longitude"
                   }
                 ],
                 "minItems": 2

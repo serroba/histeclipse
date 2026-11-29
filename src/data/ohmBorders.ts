@@ -26,6 +26,7 @@ export const IndexSchema = v.strictObject({
 export const CenturySchema = v.strictObject({
   schemaVersion: v.literal(1),
   century: year,
+  /** What a border's `points` are multiplied by: flat [lon, lat, …] in degrees × scale. */
   scale: v.pipe(v.number(), v.gtValue(0)),
   borders: v.array(
     v.strictObject({

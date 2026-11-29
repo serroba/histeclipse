@@ -12,6 +12,7 @@ import * as v from 'valibot';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { HEADER_ADDED } from './header';
 import { RASTER } from './raster';
+import { column } from '../util/column';
 
 const text = v.pipe(v.string(), v.minLength(1));
 
@@ -38,7 +39,7 @@ export const OceanHeatSchema = v.strictObject({
       v.strictObject({
         id: text,
         file: text,
-        period: v.tuple([v.number(), v.number()]),
+        period: v.tuple([column('first', v.number()), column('last', v.number())]),
         bound: v.pipe(v.number(), v.minValue(0.1)),
         mean: v.number(),
         significantShare: v.number(),

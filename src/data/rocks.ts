@@ -20,6 +20,7 @@ export const RocksSchema = v.strictObject({
   credit: v.pipe(v.string(), v.minLength(1)),
   source: v.pipe(v.string(), v.url()),
   accessed: v.pipe(v.string(), v.regex(/^\d{4}-\d{2}-\d{2}$/)),
+  /** What a unit's `rings` are multiplied by: flat [lon, lat, …] in degrees × scale. */
   scale: v.pipe(v.number(), v.gtValue(0)),
   units: v.array(
     v.strictObject({

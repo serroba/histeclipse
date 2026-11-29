@@ -92,17 +92,21 @@
               "type": "array",
               "items": [
                 {
-                  "type": "integer"
-                },
-                {
-                  "type": "integer"
-                },
-                {
-                  "type": "integer"
+                  "type": "integer",
+                  "title": "ma"
                 },
                 {
                   "type": "integer",
-                  "minimum": 1
+                  "title": "south"
+                },
+                {
+                  "type": "integer",
+                  "title": "west"
+                },
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "title": "count"
                 },
                 {
                   "type": "array",
@@ -111,15 +115,18 @@
                     "items": [
                       {
                         "type": "integer",
-                        "minimum": 0
+                        "minimum": 0,
+                        "title": "genus"
                       },
                       {
                         "type": "integer",
-                        "minimum": 1
+                        "minimum": 1,
+                        "title": "times"
                       }
                     ],
                     "minItems": 2
-                  }
+                  },
+                  "title": "genera"
                 }
               ],
               "minItems": 5

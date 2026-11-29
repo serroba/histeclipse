@@ -26,6 +26,7 @@ import { BODIES, LAST_GLACIAL_MAXIMUM_MA, type Body, type Span } from '../state/
 import type { MoonFacts } from './moonFacts';
 import type { Why, WhyId } from '../sources/registry';
 import { getJson, type Fetch } from '../util/fetchJson';
+import { column } from '../util/column';
 
 const PASSAGE_KINDS = [
   'why',
@@ -43,12 +44,12 @@ const AnchorSchema = v.strictObject({
   /** Latitude and longitude on the body, degrees; on the Moon, selenographic. */
   at: v.optional(
     v.tuple([
-      v.pipe(v.number(), v.minValue(-90), v.maxValue(90)),
-      v.pipe(v.number(), v.minValue(-180), v.maxValue(180)),
+      column('latitude', v.pipe(v.number(), v.minValue(-90), v.maxValue(90))),
+      column('longitude', v.pipe(v.number(), v.minValue(-180), v.maxValue(180))),
     ]),
   ),
   /** The years it covers, astronomical (0 is 1 BCE; deep time in millions of years before). */
-  when: v.optional(v.tuple([v.number(), v.number()])),
+  when: v.optional(v.tuple([column('from', v.number()), column('to', v.number())])),
   /** What it is, where it says more than its place: "Where Eagle came down". */
   label: v.optional(v.pipe(v.string(), v.minLength(1))),
   /** The view that shows it: part of a link's query, laid over the view the reader has. */

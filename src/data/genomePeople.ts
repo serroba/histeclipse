@@ -8,27 +8,28 @@
 import * as v from 'valibot';
 
 import { getJson, type Fetch } from '../util/fetchJson';
+import { column } from '../util/column';
 
 const text = v.nullable(v.pipe(v.string(), v.minLength(1), v.maxLength(200)));
 const positive = v.nullable(v.pipe(v.number(), v.gtValue(0)));
 
 /** Each: ID, place, element, date, how dated, sex, Y, mtDNA, data, coverage, SNPs, kin, ROH, archive, age. */
 export const PersonSchema = v.tuple([
-  v.pipe(v.string(), v.minLength(1)),
-  v.pipe(v.string(), v.minLength(1)),
-  text,
-  text,
-  text,
-  v.nullable(v.picklist(['female', 'male'])),
-  text,
-  text,
-  text,
-  positive,
-  positive,
-  text,
-  positive,
-  v.nullable(v.pipe(v.string(), v.regex(/^PRJ[DEN][ABX]\d+$/))),
-  text,
+  column('id', v.pipe(v.string(), v.minLength(1))),
+  column('place', v.pipe(v.string(), v.minLength(1))),
+  column('element', text),
+  column('date', text),
+  column('howDated', text),
+  column('sex', v.nullable(v.picklist(['female', 'male']))),
+  column('y', text),
+  column('mtDNA', text),
+  column('data', text),
+  column('coverage', positive),
+  column('snps', positive),
+  column('kin', text),
+  column('roh', positive),
+  column('archive', v.nullable(v.pipe(v.string(), v.regex(/^PRJ[DEN][ABX]\d+$/)))),
+  column('age', text),
 ]);
 
 /** The contract of each of its files, published as JSON Schema by `dataContracts.test.ts` (#1320). */

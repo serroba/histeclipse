@@ -11,6 +11,7 @@ import { astronomicalYear, formatYear } from '../time/year';
 import type { GeoPoint } from '../core/geo';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { HEADER_ADDED } from './header';
+import { column } from '../util/column';
 
 const integer = v.pipe(v.number(), v.integer());
 
@@ -37,14 +38,14 @@ export const VolcanoesSchema = v.strictObject({
   /** Each: volcano, start year, ± years, month, day, VEI (-1 unknown), confirmed (1), evidence. */
   eruptions: v.array(
     v.tuple([
-      integer,
-      integer,
-      v.pipe(integer, v.minValue(0)),
-      v.pipe(integer, v.minValue(0), v.maxValue(12)),
-      v.pipe(integer, v.minValue(0), v.maxValue(31)),
-      v.pipe(integer, v.minValue(-1), v.maxValue(8)),
-      v.picklist([0, 1]),
-      v.pipe(integer, v.minValue(-1)),
+      column('volcano', integer),
+      column('year', integer),
+      column('plusMinus', v.pipe(integer, v.minValue(0))),
+      column('month', v.pipe(integer, v.minValue(0), v.maxValue(12))),
+      column('day', v.pipe(integer, v.minValue(0), v.maxValue(31))),
+      column('vei', v.pipe(integer, v.minValue(-1), v.maxValue(8))),
+      column('confirmed', v.picklist([0, 1])),
+      column('evidence', v.pipe(integer, v.minValue(-1))),
     ]),
   ),
 });

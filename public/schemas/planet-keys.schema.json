@@ -31,11 +31,13 @@
                 "type": "array",
                 "items": [
                   {
-                    "type": "number"
+                    "type": "number",
+                    "title": "km"
                   },
                   {
                     "type": "string",
-                    "pattern": "^#[0-9a-f]{6}$"
+                    "pattern": "^#[0-9a-f]{6}$",
+                    "title": "colour"
                   }
                 ],
                 "minItems": 2
@@ -72,11 +74,13 @@
                 "type": "array",
                 "items": [
                   {
-                    "type": "number"
+                    "type": "number",
+                    "title": "km"
                   },
                   {
                     "type": "string",
-                    "pattern": "^#[0-9a-f]{6}$"
+                    "pattern": "^#[0-9a-f]{6}$",
+                    "title": "colour"
                   }
                 ],
                 "minItems": 2
@@ -113,11 +117,13 @@
                 "type": "array",
                 "items": [
                   {
-                    "type": "number"
+                    "type": "number",
+                    "title": "km"
                   },
                   {
                     "type": "string",
-                    "pattern": "^#[0-9a-f]{6}$"
+                    "pattern": "^#[0-9a-f]{6}$",
+                    "title": "colour"
                   }
                 ],
                 "minItems": 2

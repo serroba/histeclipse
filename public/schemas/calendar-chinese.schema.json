@@ -20,16 +20,19 @@
         "type": "array",
         "items": [
           {
-            "type": "integer"
-          },
-          {
             "type": "integer",
-            "minimum": 0
+            "title": "firstDay"
           },
           {
             "type": "integer",
             "minimum": 0,
-            "maximum": 13
+            "title": "monthLengths"
+          },
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 13,
+            "title": "leapMonth"
           }
         ],
         "minItems": 3

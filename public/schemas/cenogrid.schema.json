@@ -97,13 +97,16 @@
         "items": [
           {
             "type": "number",
-            "minimum": 0
+            "minimum": 0,
+            "title": "ma"
           },
           {
-            "type": "number"
+            "type": "number",
+            "title": "d18O"
           },
           {
-            "type": "number"
+            "type": "number",
+            "title": "d13C"
           }
         ],
         "minItems": 3
@@ -116,13 +119,16 @@
         "items": [
           {
             "type": "number",
-            "minimum": 0
+            "minimum": 0,
+            "title": "ma"
           },
           {
-            "type": "number"
+            "type": "number",
+            "title": "d18O"
           },
           {
-            "type": "number"
+            "type": "number",
+            "title": "d13C"
           }
         ],
         "minItems": 3

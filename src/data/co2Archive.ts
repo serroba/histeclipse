@@ -9,6 +9,7 @@ import * as v from 'valibot';
 import { elementAt } from '../util/arrays';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { HEADER_ADDED } from './header';
+import { column } from '../util/column';
 
 const index = v.pipe(v.number(), v.integer(), v.minValue(0));
 const ppm = v.pipe(v.number(), v.minValue(0));
@@ -31,12 +32,12 @@ export const Co2ArchiveSchema = v.strictObject({
   /** Each: Ma, ppm, low, high (null where not given), method, study; youngest first. */
   estimates: v.array(
     v.tuple([
-      v.pipe(v.number(), v.minValue(0)),
-      ppm,
-      v.nullable(ppm),
-      v.nullable(ppm),
-      index,
-      index,
+      column('ma', v.pipe(v.number(), v.minValue(0))),
+      column('ppm', ppm),
+      column('low', v.nullable(ppm)),
+      column('high', v.nullable(ppm)),
+      column('method', index),
+      column('study', index),
     ]),
   ),
 });

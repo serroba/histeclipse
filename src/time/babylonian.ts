@@ -21,6 +21,7 @@ import * as v from 'valibot';
 
 import { elementAt } from '../util/arrays';
 import { leapMonthOf, type LeapMonth } from './babylonianHistory';
+import { column } from '../util/column';
 import table from '../../public/data/calendars/babylon.json' with { type: 'json' };
 
 /** Nabonassar's year 1 begins in spring 747 BCE, astronomical year −746. */
@@ -38,7 +39,7 @@ const RD_TO_JDN = 1_721_425;
 export const BabylonTableSchema = v.object({
   schemaVersion: v.literal(1),
   credit: v.string(),
-  site: v.tuple([v.number(), v.number()]),
+  site: v.tuple([column('latitude', v.number()), column('longitude', v.number())]),
   firstDay: v.pipe(v.number(), v.integer()),
   lengths: v.pipe(v.string(), v.regex(/^[01]+$/)),
   uncertain: v.array(v.pipe(v.number(), v.integer(), v.minValue(0))),

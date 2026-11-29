@@ -10,6 +10,7 @@ import * as v from 'valibot';
 
 import { HEADER } from '../header';
 import { RASTER } from '../raster';
+import { column } from '../../util/column';
 
 const integer = v.pipe(v.number(), v.integer());
 const finite = v.pipe(v.number(), v.finite());
@@ -22,7 +23,11 @@ function sameLength(columns: readonly (readonly unknown[])[]): boolean {
   return columns.every((column) => column.length === columns[0]?.length);
 }
 
-const isotopeRow = v.tuple([v.pipe(finite, v.minValue(0)), finite, finite]);
+const isotopeRow = v.tuple([
+  column('ma', v.pipe(finite, v.minValue(0))),
+  column('d18O', finite),
+  column('d13C', finite),
+]);
 
 /** Benthic δ18O and δ13C over the Cenozoic, as positional rows named by `columns`. */
 export const CenogridSchema = v.strictObject({
@@ -73,8 +78,19 @@ export const PhandaSchema = v.pipe(
       v.literal('p95'),
     ]),
     /** For each row of `stages`: its period, epoch and stage. */
-    names: v.array(v.tuple([text, text, text])),
-    stages: v.array(v.tuple([finite, finite, finite, finite, finite, finite, finite, finite])),
+    names: v.array(v.tuple([column('period', text), column('epoch', text), column('stage', text)])),
+    stages: v.array(
+      v.tuple([
+        column('ma', finite),
+        column('top', finite),
+        column('base', finite),
+        column('p5', finite),
+        column('p16', finite),
+        column('p50', finite),
+        column('p84', finite),
+        column('p95', finite),
+      ]),
+    ),
   }),
   v.check((file) => file.names.length === file.stages.length, 'every stage should have its names'),
 );
@@ -106,7 +122,14 @@ export const HoloceneStacksSchema = v.strictObject({
       source: link,
       note: text,
       /** Year, median, low and high, oldest first. */
-      points: v.array(v.tuple([integer, finite, finite, finite])),
+      points: v.array(
+        v.tuple([
+          column('year', integer),
+          column('median', finite),
+          column('low', finite),
+          column('high', finite),
+        ]),
+      ),
     }),
   ),
 });

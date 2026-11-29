@@ -162,10 +162,12 @@
           {
             "type": "number",
             "minimum": 0,
-            "maximum": 4600
+            "maximum": 4600,
+            "title": "ma"
           },
           {
-            "type": "number"
+            "type": "number",
+            "title": "celsius"
           }
         ],
         "minItems": 2

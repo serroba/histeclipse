@@ -60,10 +60,12 @@
         "type": "array",
         "items": [
           {
-            "type": "number"
+            "type": "number",
+            "title": "south"
           },
           {
-            "type": "number"
+            "type": "number",
+            "title": "west"
           }
         ],
         "minItems": 2
@@ -102,19 +104,23 @@
         "items": [
           {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "title": "cell"
           },
           {
             "type": "number",
-            "exclusiveMinimum": 0
+            "exclusiveMinimum": 0,
+            "title": "yearsBP"
           },
           {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "title": "group"
           },
           {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "title": "paper"
           }
         ],
         "minItems": 4

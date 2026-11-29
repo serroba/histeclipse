@@ -15,6 +15,7 @@
 import * as v from 'valibot';
 
 import { elementAt } from '../util/arrays';
+import { column } from '../util/column';
 import table from '../../public/data/calendars/chinese.json' with { type: 'json' };
 
 /** Year 1 of the Yellow Emperor's era: 2697 BCE, astronomical year −2696. */
@@ -30,9 +31,9 @@ export const ChineseTableSchema = v.object({
   years: v.pipe(
     v.array(
       v.tuple([
-        v.pipe(v.number(), v.integer()),
-        v.pipe(v.number(), v.integer(), v.minValue(0)),
-        v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(13)),
+        column('firstDay', v.pipe(v.number(), v.integer())),
+        column('monthLengths', v.pipe(v.number(), v.integer(), v.minValue(0))),
+        column('leapMonth', v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(13))),
       ]),
     ),
     v.minLength(1),

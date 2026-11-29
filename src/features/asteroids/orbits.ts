@@ -24,6 +24,7 @@ import * as v from 'valibot';
 import { getJson, type Fetch } from '../../util/fetchJson';
 import { MEAN_ORBIT_ENTRIES, moonPosition } from '../../astro/moonOrbits';
 import { HEADER_ADDED } from '../../data/header';
+import { column } from '../../util/column';
 
 /** The groups a body is drawn in, from the Sun outwards. */
 export const BODY_GROUPS = [
@@ -51,7 +52,7 @@ const AsteroidSchema = v.strictObject({
   about: v.picklist(['sun', 'barycentre']),
   /** The years its orbit is fitted to (TT Julian Days). */
   fittedJdTT: v.pipe(
-    v.tuple([JulianDay, JulianDay]),
+    v.tuple([column('from', JulianDay), column('to', JulianDay)]),
     v.check(([from, to]) => from < to, 'the years fitted run forwards'),
   ),
   /** The fit's worst error at the moments it was checked, seen from the Sun, degrees. */

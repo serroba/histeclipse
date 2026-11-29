@@ -11,16 +11,17 @@
 import * as v from 'valibot';
 
 import { getJson, type Fetch } from '../util/fetchJson';
+import { column } from '../util/column';
 
 /** A GCAT date: "1977", "1979-05", "1977-08-22" or "1977-08-22T08:24", "?" if unsure. */
 const When = v.pipe(v.string(), v.regex(/^\d{4}(-\d{2}(-\d{2}(T\d{2}:\d{2})?)?)?\??$/));
 
 const PhaseSchema = v.tuple([
-  v.pipe(v.string(), v.minLength(1)),
-  v.nullable(When),
-  v.nullable(When),
-  v.string(),
-  v.string(),
+  column('body', v.pipe(v.string(), v.minLength(1))),
+  column('began', v.nullable(When)),
+  column('ended', v.nullable(When)),
+  column('howEnded', v.string()),
+  column('next', v.string()),
 ]);
 
 const CraftSchema = v.strictObject({

@@ -10,6 +10,7 @@ import * as v from 'valibot';
 
 import { HEADER } from '../header';
 import { RASTER } from '../raster';
+import { column } from '../../util/column';
 
 const integer = v.pipe(v.number(), v.integer());
 const finite = v.pipe(v.number(), v.finite());
@@ -25,7 +26,7 @@ const MAP = {
   /** The image, beside the index. */
   file: v.pipe(v.string(), v.regex(/^[a-z0-9-]+\.png$/)),
   /** The first and last year the trend is fitted over. */
-  period: v.tuple([integer, integer]),
+  period: v.tuple([column('first', integer), column('last', integer)]),
   /** The trend the image's red channel reaches at 0 and at 255: minus and plus this. */
   bound: v.pipe(finite, v.gtValue(0)),
   /** The mean trend over the cells with data. */

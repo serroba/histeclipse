@@ -10,6 +10,7 @@ import * as v from 'valibot';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { pictureFor, type Pictures } from './pictures';
 import { HEADER_ADDED } from './header';
+import { column } from '../util/column';
 
 const integer = v.pipe(v.number(), v.integer());
 
@@ -33,12 +34,20 @@ export const FossilsSchema = v.strictObject({
       /** Each: step's start (Ma), cell's south edge, west edge, count, genera found most. */
       counts: v.array(
         v.tuple([
-          integer,
-          integer,
-          integer,
-          v.pipe(integer, v.minValue(1)),
+          column('ma', integer),
+          column('south', integer),
+          column('west', integer),
+          column('count', v.pipe(integer, v.minValue(1))),
           /** Each: genus (an index into genera), times found. */
-          v.array(v.tuple([v.pipe(integer, v.minValue(0)), v.pipe(integer, v.minValue(1))])),
+          column(
+            'genera',
+            v.array(
+              v.tuple([
+                column('genus', v.pipe(integer, v.minValue(0))),
+                column('times', v.pipe(integer, v.minValue(1))),
+              ]),
+            ),
+          ),
         ]),
       ),
     }),

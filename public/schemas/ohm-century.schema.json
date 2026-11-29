@@ -11,6 +11,7 @@
       "type": "integer"
     },
     "scale": {
+      "description": "What a border's `points` are multiplied by: flat [lon, lat, …] in degrees × scale.",
       "type": "number",
       "exclusiveMinimum": 0
     },

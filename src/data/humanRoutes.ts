@@ -10,6 +10,7 @@ import * as v from 'valibot';
 import type { GeoPoint } from '../core/geo';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { HEADER_ADDED } from './header';
+import { column } from '../util/column';
 
 const words = (most: number) => v.pipe(v.string(), v.minLength(1), v.maxLength(most));
 const ka = v.pipe(v.number(), v.minValue(0));
@@ -42,8 +43,8 @@ const Evidence = v.strictObject({
 type Evidence = v.InferOutput<typeof Evidence>;
 
 const Point = v.tuple([
-  v.pipe(v.number(), v.minValue(-180), v.maxValue(180)),
-  v.pipe(v.number(), v.minValue(-90), v.maxValue(90)),
+  column('longitude', v.pipe(v.number(), v.minValue(-180), v.maxValue(180))),
+  column('latitude', v.pipe(v.number(), v.minValue(-90), v.maxValue(90))),
 ]);
 
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */

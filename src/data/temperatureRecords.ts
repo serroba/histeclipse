@@ -10,6 +10,7 @@ import * as v from 'valibot';
 
 import { getJson, type Fetch } from '../util/fetchJson';
 import { HEADER_ADDED } from './header';
+import { column } from '../util/column';
 
 const year = v.pipe(v.number(), v.integer());
 const text = v.pipe(v.string(), v.minLength(1));
@@ -37,11 +38,25 @@ export const RecordsSchema = v.strictObject({
       baseline: text,
       shift: v.number(),
       note: text,
-      points: v.array(v.tuple([year, v.number(), value, value])),
+      points: v.array(
+        v.tuple([
+          column('year', year),
+          column('value', v.number()),
+          column('low', value),
+          column('high', value),
+        ]),
+      ),
     }),
   ),
   /** Each year: the lowest and highest of the records, and how many have it. */
-  spread: v.array(v.tuple([year, v.number(), v.number(), v.pipe(v.number(), v.integer())])),
+  spread: v.array(
+    v.tuple([
+      column('year', year),
+      column('lowest', v.number()),
+      column('highest', v.number()),
+      column('records', v.pipe(v.number(), v.integer())),
+    ]),
+  ),
 });
 
 export type TemperatureRecords = v.InferOutput<typeof RecordsSchema>;

@@ -21,25 +21,30 @@
             "items": [
               {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "title": "name"
               },
               {
                 "type": "number",
                 "minimum": -90,
-                "maximum": 90
+                "maximum": 90,
+                "title": "latitude"
               },
               {
                 "type": "number",
                 "minimum": 0,
-                "maximum": 360
+                "maximum": 360,
+                "title": "longitude"
               },
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "title": "km"
               },
               {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "title": "kind"
               }
             ],
             "minItems": 5
@@ -52,25 +57,30 @@
             "items": [
               {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "title": "name"
               },
               {
                 "type": "number",
                 "minimum": -90,
-                "maximum": 90
+                "maximum": 90,
+                "title": "latitude"
               },
               {
                 "type": "number",
                 "minimum": 0,
-                "maximum": 360
+                "maximum": 360,
+                "title": "longitude"
               },
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "title": "km"
               },
               {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "title": "kind"
               }
             ],
             "minItems": 5
@@ -83,25 +93,30 @@
             "items": [
               {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "title": "name"
               },
               {
                 "type": "number",
                 "minimum": -90,
-                "maximum": 90
+                "maximum": 90,
+                "title": "latitude"
               },
               {
                 "type": "number",
                 "minimum": 0,
-                "maximum": 360
+                "maximum": 360,
+                "title": "longitude"
               },
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "title": "km"
               },
               {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "title": "kind"
               }
             ],
             "minItems": 5
@@ -114,25 +129,30 @@
             "items": [
               {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "title": "name"
               },
               {
                 "type": "number",
                 "minimum": -90,
-                "maximum": 90
+                "maximum": 90,
+                "title": "latitude"
               },
               {
                 "type": "number",
                 "minimum": 0,
-                "maximum": 360
+                "maximum": 360,
+                "title": "longitude"
               },
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "title": "km"
               },
               {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "title": "kind"
               }
             ],
             "minItems": 5

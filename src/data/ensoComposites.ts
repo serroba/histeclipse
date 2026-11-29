@@ -11,6 +11,7 @@ import * as v from 'valibot';
 
 import { getJson, type Fetch } from '../util/fetchJson';
 import { RASTER } from './raster';
+import { column } from '../util/column';
 
 const text = v.pipe(v.string(), v.minLength(1));
 const year = v.pipe(v.number(), v.integer());
@@ -20,7 +21,7 @@ const VariableSchema = v.strictObject({
   label: text,
   units: text,
   bound: v.pipe(v.number(), v.minValue(0.1)),
-  years: v.tuple([year, year]),
+  years: v.tuple([column('first', year), column('last', year)]),
   sourceId: text,
   credit: text,
   source: v.pipe(v.string(), v.url()),

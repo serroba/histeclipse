@@ -18,6 +18,7 @@
       "minimum": 1
     },
     "scale": {
+      "description": "What each part of a vector was multiplied by before it was rounded and kept as a signed byte, within ±scale. `passage-vectors.bin` holds one row of `dims` such bytes (int8, so no byte order) for each of `ids`, in that order.",
       "type": "number",
       "minimum": 1
     },

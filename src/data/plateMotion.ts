@@ -11,6 +11,7 @@ import * as v from 'valibot';
 import { elementAt } from '../util/arrays';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { HEADER_ADDED } from './header';
+import { column } from '../util/column';
 
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const MotionSchema = v.strictObject({
@@ -29,8 +30,8 @@ export const MotionSchema = v.strictObject({
       moved: v.pipe(
         v.array(
           v.tuple([
-            v.pipe(v.number(), v.minValue(0)),
-            v.pipe(v.number(), v.minValue(0), v.maxValue(360)),
+            column('km', v.pipe(v.number(), v.minValue(0))),
+            column('bearing', v.pipe(v.number(), v.minValue(0), v.maxValue(360))),
           ]),
         ),
         v.minLength(2),

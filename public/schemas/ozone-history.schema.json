@@ -57,7 +57,8 @@
             "type": "array",
             "items": [
               {
-                "type": "integer"
+                "type": "integer",
+                "title": "year"
               },
               {
                 "anyOf": [
@@ -67,7 +68,8 @@
                   {
                     "type": "null"
                   }
-                ]
+                ],
+                "title": "areaMkm2"
               },
               {
                 "anyOf": [
@@ -77,7 +79,8 @@
                   {
                     "type": "null"
                   }
-                ]
+                ],
+                "title": "minimumDU"
               }
             ],
             "minItems": 3
@@ -136,13 +139,16 @@
             "type": "array",
             "items": [
               {
-                "type": "integer"
+                "type": "integer",
+                "title": "year"
               },
               {
-                "type": "number"
+                "type": "number",
+                "title": "eescPpt"
               },
               {
-                "type": "number"
+                "type": "number",
+                "title": "odgi"
               }
             ],
             "minItems": 3
@@ -154,13 +160,16 @@
             "type": "array",
             "items": [
               {
-                "type": "integer"
+                "type": "integer",
+                "title": "year"
               },
               {
-                "type": "number"
+                "type": "number",
+                "title": "eescPpt"
               },
               {
-                "type": "number"
+                "type": "number",
+                "title": "odgi"
               }
             ],
             "minItems": 3

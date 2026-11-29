@@ -9,6 +9,7 @@ import * as v from 'valibot';
 
 import { HEADER } from '../header';
 import { RASTER } from '../raster';
+import { column } from '../../util/column';
 
 const integer = v.pipe(v.number(), v.integer());
 const finite = v.pipe(v.number(), v.finite());
@@ -76,7 +77,7 @@ export const WarmPastSchema = v.strictObject({
   ),
 });
 
-const years2 = v.nullable(v.tuple([integer, integer]));
+const years2 = v.nullable(v.tuple([column('first', integer), column('last', integer)]));
 
 /** One variable's maps: a map and a robustness image for each level of warming. */
 const VARIABLE = v.strictObject({

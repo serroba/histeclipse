@@ -55,27 +55,33 @@
             "items": [
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "title": "ma"
               },
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "title": "best"
               },
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "title": "low95"
               },
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "title": "low68"
               },
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "title": "high68"
               },
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "title": "high95"
               }
             ],
             "minItems": 6
@@ -99,11 +105,13 @@
                   "items": [
                     {
                       "type": "number",
-                      "minimum": 0
+                      "minimum": 0,
+                      "title": "ma"
                     },
                     {
                       "type": "number",
-                      "minimum": 0
+                      "minimum": 0,
+                      "title": "ppm"
                     },
                     {
                       "anyOf": [
@@ -114,7 +122,8 @@
                         {
                           "type": "null"
                         }
-                      ]
+                      ],
+                      "title": "low"
                     },
                     {
                       "anyOf": [
@@ -125,7 +134,8 @@
                         {
                           "type": "null"
                         }
-                      ]
+                      ],
+                      "title": "high"
                     }
                   ],
                   "minItems": 4
@@ -167,16 +177,20 @@
             "items": [
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "title": "ma"
               },
               {
-                "type": "number"
+                "type": "number",
+                "title": "best"
               },
               {
-                "type": "number"
+                "type": "number",
+                "title": "lowest"
               },
               {
-                "type": "number"
+                "type": "number",
+                "title": "highest"
               }
             ],
             "minItems": 4

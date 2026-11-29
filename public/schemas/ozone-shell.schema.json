@@ -137,12 +137,14 @@
                               {
                                 "type": "integer",
                                 "minimum": 0,
-                                "maximum": 255
+                                "maximum": 255,
+                                "title": "first"
                               },
                               {
                                 "type": "integer",
                                 "minimum": 0,
-                                "maximum": 255
+                                "maximum": 255,
+                                "title": "last"
                               }
                             ],
                             "minItems": 2

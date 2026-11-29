@@ -12,6 +12,7 @@ import { elementAt } from '../util/arrays';
 import { insideWrapped, ringsOf, type Ring } from '../util/polygons';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { HEADER_ADDED } from './header';
+import { column } from '../util/column';
 
 const integer = v.pipe(v.number(), v.integer());
 
@@ -25,7 +26,15 @@ export const PeriodsSchema = v.strictObject({
   countries: v.array(v.strictObject({ name: v.string(), rings: v.array(v.array(integer)) })),
   citations: v.array(v.string()),
   /** Each: name, first and last year (astronomical), citation, countries (indexes). */
-  periods: v.array(v.tuple([v.string(), integer, integer, integer, v.array(integer)])),
+  periods: v.array(
+    v.tuple([
+      column('name', v.string()),
+      column('first', integer),
+      column('last', integer),
+      column('citation', integer),
+      column('countries', v.array(integer)),
+    ]),
+  ),
 });
 
 export type NamedPeriods = v.InferOutput<typeof PeriodsSchema>;

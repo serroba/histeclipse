@@ -12,6 +12,7 @@ import type { GeoPoint } from '../core/geo';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { pointThen } from './placesThen';
 import { HEADER_ADDED } from './header';
+import { column } from '../util/column';
 
 const integer = v.pipe(v.number(), v.integer());
 
@@ -23,6 +24,10 @@ export const ExtinctionSitesSchema = v.strictObject({
   source: v.pipe(v.string(), v.url()),
   accessed: v.pipe(v.string(), v.regex(/^\d{4}-\d{2}-\d{2}$/)),
   stepMa: v.pipe(v.number(), v.gtValue(0)),
+  /**
+   * What `then` and `other` are multiplied by: a place is latitude and longitude in degrees ×
+   * scale.
+   */
   scale: v.pipe(v.number(), v.gtValue(0)),
   /** The second plate model each place is put on at its extinction (#1231). */
   compared: v.strictObject({
@@ -38,9 +43,12 @@ export const ExtinctionSitesSchema = v.strictObject({
       /** What caused it, or is held or argued to have; or where it is dated. */
       role: v.picklist(['cause', 'record']),
       /** Its place at each step back from today, latitude and longitude × scale; null on no plate. */
-      then: v.pipe(v.array(v.nullable(v.tuple([integer, integer]))), v.minLength(1)),
+      then: v.pipe(
+        v.array(v.nullable(v.tuple([column('latitude', integer), column('longitude', integer)]))),
+        v.minLength(1),
+      ),
       /** Its place at its extinction on the second model, × scale; null on no plate there. */
-      other: v.nullable(v.tuple([integer, integer])),
+      other: v.nullable(v.tuple([column('latitude', integer), column('longitude', integer)])),
     }),
   ),
 });

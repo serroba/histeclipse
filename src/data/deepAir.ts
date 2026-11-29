@@ -10,6 +10,7 @@ import * as v from 'valibot';
 import { elementAt } from '../util/arrays';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { HEADER_ADDED } from './header';
+import { column } from '../util/column';
 
 const ma = v.pipe(v.number(), v.minValue(0));
 const ppm = v.pipe(v.number(), v.minValue(0));
@@ -23,12 +24,31 @@ export const DeepAirSchema = v.strictObject({
     credit: v.pipe(v.string(), v.minLength(1)),
     doi,
     /** Each: Ma, best, low 95%, low 68%, high 68%, high 95% (ppm), youngest first. */
-    fit: v.pipe(v.array(v.tuple([ma, ppm, ppm, ppm, ppm, ppm])), v.minLength(2)),
+    fit: v.pipe(
+      v.array(
+        v.tuple([
+          column('ma', ma),
+          column('best', ppm),
+          column('low95', ppm),
+          column('low68', ppm),
+          column('high68', ppm),
+          column('high95', ppm),
+        ]),
+      ),
+      v.minLength(2),
+    ),
     proxies: v.array(
       v.strictObject({
         name: v.pipe(v.string(), v.minLength(1)),
         /** Each: Ma, ppm, low and high (null where not given). */
-        estimates: v.array(v.tuple([ma, ppm, v.nullable(ppm), v.nullable(ppm)])),
+        estimates: v.array(
+          v.tuple([
+            column('ma', ma),
+            column('ppm', ppm),
+            column('low', v.nullable(ppm)),
+            column('high', v.nullable(ppm)),
+          ]),
+        ),
       }),
     ),
   }),
@@ -36,7 +56,17 @@ export const DeepAirSchema = v.strictObject({
     credit: v.pipe(v.string(), v.minLength(1)),
     doi,
     /** Each: Ma, best guess, lowest, highest (% of the air), youngest first. */
-    points: v.pipe(v.array(v.tuple([ma, v.number(), v.number(), v.number()])), v.minLength(2)),
+    points: v.pipe(
+      v.array(
+        v.tuple([
+          column('ma', ma),
+          column('best', v.number()),
+          column('lowest', v.number()),
+          column('highest', v.number()),
+        ]),
+      ),
+      v.minLength(2),
+    ),
   }),
 });
 

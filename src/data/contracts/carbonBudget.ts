@@ -8,6 +8,7 @@
 import * as v from 'valibot';
 
 import { HEADER } from '../header';
+import { column } from '../../util/column';
 
 const integer = v.pipe(v.number(), v.integer());
 const finite = v.pipe(v.number(), v.finite());
@@ -51,7 +52,17 @@ export const GlobalBudgetSchema = v.strictObject({
   projected: v.array(integer),
   /** The year of the first row; one row a year after it. */
   first: integer,
-  rows: v.array(v.tuple([term, term, term, term, term, term, term])),
+  rows: v.array(
+    v.tuple([
+      column('fossil', term),
+      column('landUse', term),
+      column('atmosphere', term),
+      column('ocean', term),
+      column('land', term),
+      column('cement', term),
+      column('imbalance', term),
+    ]),
+  ),
 });
 
 const code = v.pipe(v.string(), v.regex(/^[A-Z0-9]+$/));

@@ -9,6 +9,7 @@
 import * as v from 'valibot';
 
 import { getJson, type Fetch } from '../util/fetchJson';
+import { column } from '../util/column';
 
 const year = v.pipe(v.number(), v.integer());
 const text = v.pipe(v.string(), v.minLength(1));
@@ -24,7 +25,13 @@ export const OzoneSchema = v.strictObject({
     area: text,
     minimum: text,
     missing: v.array(year),
-    rows: v.array(v.tuple([year, v.nullable(v.number()), v.nullable(v.number())])),
+    rows: v.array(
+      v.tuple([
+        column('year', year),
+        column('areaMkm2', v.nullable(v.number())),
+        column('minimumDU', v.nullable(v.number())),
+      ]),
+    ),
   }),
   gases: v.strictObject({
     credit: text,
@@ -32,8 +39,12 @@ export const OzoneSchema = v.strictObject({
     licence: text,
     columns: v.tuple([v.literal('year'), v.literal('eescPpt'), v.literal('odgi')]),
     index: text,
-    antarctic: v.array(v.tuple([year, v.number(), v.number()])),
-    midlatitude: v.array(v.tuple([year, v.number(), v.number()])),
+    antarctic: v.array(
+      v.tuple([column('year', year), column('eescPpt', v.number()), column('odgi', v.number())]),
+    ),
+    midlatitude: v.array(
+      v.tuple([column('year', year), column('eescPpt', v.number()), column('odgi', v.number())]),
+    ),
   }),
 });
 
