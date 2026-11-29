@@ -14,6 +14,7 @@ import { layerTurned, type DeepScale, type LifeStory, type ViewState } from '../
 import type { MountedPart, PartContext } from '../part';
 import { createLifeCard, type LifeCard } from './card';
 import { withDoors } from './doors';
+import { livingOf, type LifeLiving, type LivingShown } from './lifeLiving';
 import { routesAt, spreadOf } from './lifeSpread';
 import { createLifeFiles, type LifeFiles } from './files';
 import { createLifeFinder, type LifeFinder } from './finder';
@@ -49,6 +50,8 @@ interface Hub {
   readonly telling: Telling;
   /** The mark whose card is open. */
   picked: Mark | null;
+  /** Where a story's living kinds are recorded today, once that has loaded; the same for the same story. */
+  readonly living: (story: Story) => LivingShown | null;
   /** The story the view asks for now, once its group's file has loaded. */
   readonly story: () => Story | null | 'loading' | 'failed';
   /** Tell a lineage's story from its start. */
@@ -97,6 +100,22 @@ function storyKeeper(files: LifeFiles): (life: LifeStory) => Story | null | 'loa
   };
 }
 
+/** Keeps where a story's living kinds are recorded until another story is asked of, or the file comes. */
+function livingKeeper(files: LifeFiles): (story: Story) => LivingShown | null {
+  let kept: {
+    readonly story: Story;
+    readonly data: LifeLiving | null;
+    readonly shown: LivingShown | null;
+  } | null = null;
+  return (story) => {
+    const data = files.living(story.data.id);
+    if (kept?.story !== story || kept.data !== data) {
+      kept = { story, data, shown: data === null ? null : livingOf(data, story) };
+    }
+    return kept.shown;
+  };
+}
+
 function hubOf(context: LifeContext, again: () => void): Hub {
   const { store, globe, deepTime } = context;
   const files = createLifeFiles({ ...context, arrived: again });
@@ -108,6 +127,7 @@ function hubOf(context: LifeContext, again: () => void): Hub {
     telling,
     picked: null,
     again,
+    living: livingKeeper(files),
     story() {
       const { life } = store.get();
       return life === null ? null : keeper(life);
@@ -196,6 +216,7 @@ function marksOf(hub: Hub, story: Story, ma: number): LifeMarks {
   const spread = hub.files.spread();
   const lineage = spread === null ? null : spreadOf(spread, story.data.id, story.data, story.clade);
   const routes = lineage === null ? [] : routesAt(lineage, ma, story.data.stepMa);
+  const living = step === 0 ? hub.living(story) : null;
   return {
     key: [
       story.clade.pbdb,
@@ -204,9 +225,11 @@ function marksOf(hub: Hub, story: Story, ma: number): LifeMarks {
       pictures !== null,
       hub.picked?.title,
       routes.length,
+      living?.cells.size,
     ].join(':'),
     marks: shown,
     routes,
+    living,
     silhouette: (name) => pictures?.names[name]?.silhouette ?? null,
     picked: hub.picked,
     pick(mark) {
@@ -236,6 +259,12 @@ export function mountLife(context: LifeContext): LifePart {
     if (typeof story === 'string') {
       panel.say(story === 'loading' ? 'Loading the story…' : 'The story could not load.');
     } else {
+      // Asked for only when a story reaches today: where its living kinds are recorded.
+      const today = story !== null && state.ma !== null && stepAt(story, state.ma) === 0;
+      panel.living(
+        today ? hub.living(story) : null,
+        today ? hub.files.living(story.data.id) : null,
+      );
       panel.render(story, state.ma, context.deepTime.playing());
     }
     if (story === null || typeof story === 'string' || state.ma === null) {

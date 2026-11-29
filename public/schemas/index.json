@@ -366,6 +366,14 @@
       ]
     },
     {
+      "id": "life-living",
+      "title": "Where living kinds are recorded today",
+      "schema": "life-living.schema.json",
+      "files": [
+        "life-stories/living-birds.json"
+      ]
+    },
+    {
       "id": "life-pictures",
       "title": "Pictures for the animals’ stories",
       "schema": "life-pictures.schema.json",

@@ -351,6 +351,48 @@ describe('what DNA says, beside a story', () => {
   });
 });
 
+describe('where its living kinds are recorded, said at today', () => {
+  const crows = storyOf(birds, pbdbOf(birds, 'Corvidae'), null);
+  if (crows === null) throw new Error('no story of the crows');
+  const from = {
+    columns: 4,
+    rows: 2,
+    enough: 3,
+    source: 'https://www.gbif.org',
+    accessed: '2026-11-29',
+    cells: new Map<number, readonly number[]>(),
+  };
+  const shown = { columns: 4, rows: 2, cells: new Map([[1, 2]]), most: 2, kinds: 2 };
+
+  it('says what is shaded and whose records they are, at today only', () => {
+    const { panel, one } = opened();
+    panel.living(shown, from);
+    panel.render(crows, 0, false);
+    const note = one('.life-living');
+    expect(note?.hidden).toBe(false);
+    expect(note?.textContent).toMatch(
+      /^Shaded on the globe: where its 2 living kinds with records have been recorded in our time/,
+    );
+    expect(note?.textContent).toMatch(
+      /From GBIF \(records under CC0, CC BY and CC BY-NC\), read 2026-11-29\.$/,
+    );
+    expect(note?.querySelector('a')?.getAttribute('href')).toBe('https://www.gbif.org');
+    panel.render(crows, 10, false);
+    expect(one('.life-living')?.hidden).toBe(true);
+    expect(one('.life-living')?.textContent).toBe('');
+  });
+
+  it('says nothing while there is none to show, or outside deep time', () => {
+    const { panel, one } = opened();
+    panel.living(null, from);
+    panel.render(crows, 0, false);
+    expect(one('.life-living')?.hidden).toBe(true);
+    panel.living(shown, from);
+    panel.render(crows, null, false);
+    expect(one('.life-living')?.hidden).toBe(true);
+  });
+});
+
 describe('an animal’s story on a narrow screen', () => {
   /** A screen as wide as the query says, until the test ends. */
   function screen(narrow: boolean): void {

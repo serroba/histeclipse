@@ -809,6 +809,13 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41467-020-15243-7"
   },
+  "gbif": {
+    "name": "GBIF occurrence records",
+    "kind": "dataset",
+    "url": "https://www.gbif.org",
+    "licence": "Each dataset under its own: CC0 1.0, CC BY 4.0 or CC BY-NC 4.0",
+    "nonCommercial": true
+  },
   "gcat": {
     "name": "GCAT (General Catalog of Artificial Space Objects)",
     "kind": "catalogue",
