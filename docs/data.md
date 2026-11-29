@@ -10,6 +10,11 @@ Everything the site draws comes from files you can fetch yourself, from any orig
 
 Credit the sources each file names, not this site.
 
+## Citing
+
+- **Data the site takes from others** (a temperature record, a fossil database, a reanalysis): cite its source. Each file names its sources, credit and licence, and the registry gives each source's full reference.
+- **What the site computes or compiles** (the eclipse catalogues, the calendars, the lists of finds and routes): cite histeclipse, with the date you used it and the commit, which every page states in its `histeclipse-version` tag. The files of that commit stay at `https://github.com/serroba/histeclipse/tree/<commit>`. [`CITATION.cff`](../CITATION.cff) gives the reference; GitHub offers it as "Cite this repository".
+
 ## Reading a table
 
 Many tables are kept as rows of values, without names, to keep the files small. The contract names each column, in order, as the `title` of each item of the row.

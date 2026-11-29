@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: >-
+  If you use histeclipse, or data it computes or compiles, please cite it as below, with the date
+  you used it. For data the site takes from others, cite the sources each data file names first:
+  they did the work. The code is MIT; the site's own compiled lists are for non-commercial use,
+  with credit.
+title: histeclipse
+abstract: >-
+  An interactive explorer of the Earth's and the sky's history, built as a static site: eclipses
+  across recorded history, deep time, climate, human origins and the solar system, each drawn from
+  credited sources whose files the site serves with their contracts.
+type: software
+authors:
+  - given-names: Sebastian
+    family-names: Machuca
+repository-code: "https://github.com/serroba/histeclipse"
+url: "https://histeclipse.limits.world/"
+license: MIT
+keywords:
+  - eclipses
+  - history of astronomy
+  - deep time
+  - paleoclimate
+  - data visualisation
