@@ -54,7 +54,7 @@ const MeasuredSchema = v.strictObject({
     v.minLength(2),
     v.check(
       (points) =>
-        points.every((point, index) => index === 0 || point[0] > (points[index - 1]?.[0] ?? 0)),
+        points.every((point, index) => index === 0 || point[0] > elementAt(points, index - 1)[0]),
       'years run forward, one row each',
     ),
   ),

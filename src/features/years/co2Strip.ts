@@ -8,6 +8,7 @@ import { co2Series, co2Text, type Atmosphere } from '../../data/atmosphere';
 import type { LoadOnce } from '../../state/loadOnce';
 import type { ViewState } from '../../state/viewState';
 import { element } from '../../ui/dom';
+import { elementAt } from '../../util/arrays';
 import './co2Strip.css';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -58,7 +59,7 @@ export function co2View(
     first,
     last,
     preindustrial: atmosphere.gases.find(({ id }) => id === 'co2')?.preindustrial ?? 278,
-    measuredFrom: atmosphere.co2Measured.points[0]?.[0] ?? 1959,
+    measuredFrom: elementAt(atmosphere.co2Measured.points, 0)[0],
     text: co2Text(atmosphere, year),
   };
 }

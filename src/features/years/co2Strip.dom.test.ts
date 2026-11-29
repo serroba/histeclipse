@@ -102,4 +102,27 @@ describe('carbon dioxide under the years’ slider (#1445)', () => {
     loaded = data as Atmosphere;
     expect(co2Shown(state, load, shown)?.first).toBe(1750);
   });
+
+  it('Given a flat line, one year wide, or no why, Then it still draws, and a view with no ice gas takes 1750’s 278 ppm', () => {
+    const flat = co2StripPoints({
+      ...VIEW,
+      first: 2000,
+      last: 2000,
+      series: [
+        [2000, 370],
+        [2000, 370],
+      ],
+      preindustrial: 370,
+    });
+    expect(flat.points).toEqual([
+      [0, 100],
+      [0, 100],
+    ]);
+    expect(flat.level).toBe(100);
+    const strip = createCo2Strip();
+    strip.render({ ...VIEW, first: 2000, last: 2000 });
+    expect(strip.root.querySelector('.co2-caption')?.children).toHaveLength(1);
+    const airOnly = co2View({ ...(data as Atmosphere), gases: [] }, 1750, 2026, 2026);
+    expect(airOnly.preindustrial).toBe(278);
+  });
 });

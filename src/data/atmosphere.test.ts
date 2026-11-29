@@ -148,6 +148,26 @@ describe('carbon dioxide over the years, from the ice and then the air (#1445)',
     expect(co2Text({ ...atmosphere, gases: [] }, 2025)).toContain('not recorded');
   });
 
+  it('Given no carbon dioxide from the ice, Then the measured years only, and none before them', () => {
+    const airOnly = { ...atmosphere, gases: [] };
+    expect(co2InYear(airOnly, 1850)).toBeNull();
+    expect(co2Series(airOnly, 1750, 2026).map(([year]) => year)).toEqual([1959, 1960, 2025]);
+  });
+
+  it('Given measured rows out of order, Then the file is refused', async () => {
+    const backwards = {
+      ...data,
+      co2Measured: {
+        ...data.co2Measured,
+        points: [
+          [1960, 316.91, 0.12],
+          [1959, 315.98, 0.12],
+        ],
+      },
+    };
+    await expect(loadAtmosphere('x', serve(backwards))).rejects.toThrow();
+  });
+
   it('Given a window, Then the ice before 1959 and the air after, oldest first', () => {
     expect(co2Series(atmosphere, 1750, 2026)).toEqual([
       [1800, 283],
