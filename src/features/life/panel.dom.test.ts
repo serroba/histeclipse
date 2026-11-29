@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { parseLife, type LifeData } from '../../data/lifeStories';
 import { loadLifeDated } from './lifeDated';
 import { loadLifeDoors } from './lifeDoors';
+import { loadLifeDoorReadings } from './lifeDoorReadings';
 import { loadLifePictures, type LifePictures } from './lifePictures';
 import { loadLifeSpread } from './lifeSpread';
 import { createLifePanel } from './panel';
@@ -17,6 +18,7 @@ const text = (name: string): string => readFileSync(join(FOLDER, `${name}.json`)
 const served = (name: string) => () => Promise.resolve(new Response(text(name)));
 const mammals = parseLife(JSON.parse(text('mammals')));
 const doors = await loadLifeDoors('doors.json', served('doors'));
+const doorReadings = await loadLifeDoorReadings('door-readings.json', served('door-readings'));
 const pictures = await loadLifePictures('pictures.json', served('pictures'));
 const spread = await loadLifeSpread('spread.json', served('spread'));
 const dated = await loadLifeDated('dated-mammals.json', served('dated-mammals'));
@@ -342,6 +344,33 @@ describe('when DNA dates it, beside a story', () => {
     panel.render(cats, null, false);
     one('.life-dated-view .life-chapter')?.click();
     expect(actions.goTo).toHaveBeenLastCalledWith(19, null);
+  });
+});
+
+describe('doors in the literature, beside a story', () => {
+  it('is drawn once the doors and their readings have loaded, for the doors on its chart', () => {
+    const { panel, one, all, actions } = opened();
+    panel.doorReadings(doorReadings);
+    panel.render(cats, 5, false);
+    expect(one('.life-doors-told')?.children).toHaveLength(0);
+    panel.doors(doors);
+    panel.render(cats, 5, false);
+    expect(one('.life-doors-told h3')?.textContent).toBe('Doors in the literature');
+    expect(all('.life-door-told').map((each) => each.dataset['door'])).toEqual([
+      'bering',
+      'panama',
+      'turgai',
+      'gibraltar',
+      'arabia',
+    ]);
+    expect(all('.life-row.is-door i.is-told').length).toBeGreaterThan(0);
+    // The same readings given again change nothing; a study goes to its date.
+    const section = one('.life-door-told');
+    panel.doorReadings(doorReadings);
+    panel.render(cats, 5, false);
+    expect(one('.life-door-told')).toBe(section);
+    one('.life-door-told[data-door="panama"] .life-chapter')?.click();
+    expect(actions.goTo).toHaveBeenLastCalledWith(2.8, null);
   });
 });
 

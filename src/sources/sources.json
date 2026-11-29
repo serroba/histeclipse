@@ -41,6 +41,11 @@
     "url": "https://doi.org/10.1103/PhysRevX.9.031040",
     "licence": "CC BY 4.0"
   },
+  "akhmetev2011": {
+    "name": "Akhmet’ev 2011",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.rgg.2011.09.004"
+  },
   "alegret2021": {
     "name": "Alegret et al. 2021",
     "kind": "paper",
@@ -152,6 +157,11 @@
     "url": "https://doi.org/10.1038/s41598-019-54023-2",
     "licence": "CC BY 4.0"
   },
+  "bacon2015": {
+    "name": "Bacon et al. 2015",
+    "kind": "paper",
+    "url": "https://doi.org/10.1073/pnas.1423853112"
+  },
   "bahcall2005": {
     "name": "Bahcall et al. 2005",
     "kind": "paper",
@@ -215,6 +225,17 @@
     "kind": "model",
     "url": "https://huggingface.co/BAAI/bge-small-en-v1.5",
     "licence": "MIT"
+  },
+  "bialik2019": {
+    "name": "Bialik et al. 2019",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41598-019-45308-7",
+    "licence": "CC BY 4.0"
+  },
+  "bijl2013": {
+    "name": "Bijl et al. 2013",
+    "kind": "paper",
+    "url": "https://doi.org/10.1073/pnas.1220872110"
   },
   "bintanja": {
     "name": "Bintanja & van de Wal 2008",
@@ -836,6 +857,11 @@
     "url": "https://astrogeology.usgs.gov/search/map/europa_voyager_galileo_ssi_global_mosaic_500m",
     "licence": "NASA/JPL/USGS, public domain"
   },
+  "garciaCastellanos2009": {
+    "name": "Garcia-Castellanos et al. 2009",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature08555"
+  },
   "garner2021": {
     "name": "IPCC AR6 Sea Level Projections",
     "kind": "dataset",
@@ -1233,6 +1259,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.3847/1538-4357/ab042c"
   },
+  "jakobsson2017": {
+    "name": "Jakobsson et al. 2017",
+    "kind": "paper",
+    "url": "https://doi.org/10.5194/cp-13-991-2017",
+    "licence": "CC BY 3.0"
+  },
   "jaxaMmx": {
     "name": "JAXA: Martian Moons eXploration (MMX)",
     "kind": "reference",
@@ -1461,6 +1493,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.gloplacha.2012.01.007"
   },
+  "krijgsman1999": {
+    "name": "Krijgsman et al. 1999",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/23231"
+  },
   "kringDurda2002": {
     "name": "Kring & Durda 2002",
     "kind": "paper",
@@ -1480,6 +1517,11 @@
     "name": "Kuitems et al. 2022",
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41586-021-03972-8"
+  },
+  "lagabrielle2009": {
+    "name": "Lagabrielle et al. 2009",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.epsl.2008.12.037"
   },
   "lainey2024": {
     "name": "Lainey et al. 2024",
@@ -1555,6 +1597,11 @@
     "url": "https://doi.org/10.1016/j.earscirev.2020.103444",
     "licence": "CC BY-NC-ND 4.0"
   },
+  "livermore2005": {
+    "name": "Livermore et al. 2005",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.epsl.2005.03.027"
+  },
   "lock2018": {
     "name": "Lock et al. 2018",
     "kind": "paper",
@@ -1608,6 +1655,11 @@
     "kind": "imagery",
     "url": "https://astrogeology.usgs.gov/search/map/venus_magellan_c3_mdir_colorized_topographic_mosaic_6600m",
     "licence": "NASA/USGS, public domain"
+  },
+  "marincovich1999": {
+    "name": "Marincovich & Gladenkov 1999",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/16446"
   },
   "marine20": {
     "name": "Marine20",
@@ -1739,6 +1791,11 @@
     "name": "Montañez & Poulsen 2013",
     "kind": "paper",
     "url": "https://doi.org/10.1146/annurev.earth.031208.100118"
+  },
+  "montes2015": {
+    "name": "Montes et al. 2015",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.aaa2815"
   },
   "moonKit": {
     "name": "NASA CGI Moon Kit",
@@ -2506,6 +2563,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1130/B31107.1"
   },
+  "scher2006": {
+    "name": "Scher & Martin 2006",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.1120044"
+  },
   "schiller2018": {
     "name": "Schiller et al. 2018",
     "kind": "paper",
@@ -2683,6 +2745,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.aad1815"
   },
+  "stickley2004": {
+    "name": "Stickley et al. 2004",
+    "kind": "paper",
+    "url": "https://doi.org/10.1029/2004PA001022"
+  },
   "stiller2024": {
     "name": "Stiller et al. 2024",
     "kind": "paper",
@@ -2718,6 +2785,11 @@
     "name": "Stone et al. 2019",
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41550-019-0928-3"
+  },
+  "straume2025": {
+    "name": "Straume et al. 2025",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s43017-025-00653-2"
   },
   "stuiverPolach1977": {
     "name": "Stuiver & Polach 1977",
@@ -2775,6 +2847,12 @@
     "licence": "CC BY-NC 4.0",
     "nonCommercial": true
   },
+  "torfstein2020": {
+    "name": "Torfstein & Steinberg 2020",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41598-020-70652-4",
+    "licence": "CC BY 4.0"
+  },
   "torsvik1998": {
     "name": "Torsvik, Meert & Smethurst 1998",
     "kind": "paper",
@@ -2822,6 +2900,12 @@
     "name": "van der Plicht et al. 2020",
     "kind": "paper",
     "url": "https://doi.org/10.1017/RDC.2020.22",
+    "licence": "CC BY 4.0"
+  },
+  "vasilyeva2026": {
+    "name": "Vasilyeva 2026",
+    "kind": "paper",
+    "url": "https://doi.org/10.24930/1681-9004-2026-26-4-900-914",
     "licence": "CC BY 4.0"
   },
   "vermaKhosla2019": {

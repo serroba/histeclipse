@@ -208,10 +208,12 @@ function givePanel(panel: LifePanel, files: LifeFiles, story: Story | null | str
   const pictures = files.pictures();
   const doors = files.doors();
   const spread = files.spread();
+  const doorReadings = files.doorReadings();
   const dated = story === null || typeof story === 'string' ? null : files.dated(story.data.id);
   if (pictures !== null) panel.pictures(pictures);
   if (doors !== null) panel.doors(doors);
   if (spread !== null) panel.spread(spread);
+  if (doorReadings !== null) panel.doorReadings(doorReadings);
   if (dated !== null) panel.dated(dated);
 }
 

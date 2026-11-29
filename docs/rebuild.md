@@ -66,6 +66,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline impacts` | write impact craters and deposits, and their places when they struck (Impact Earth) | `public/data/impacts.json` | `gws.gplates.org`<br>`impact.uwo.ca` | none |
 | `histeclipse-pipeline krapp` | write land temperature maps for the last 800,000 years (Krapp et al. 2021) | `public/data/krapp` | `zenodo.org` | none |
 | `histeclipse-pipeline life-dated` | write when DNA dates each mammal lineage's split and its kinds' first branching | `public/data/life-stories` | `doi.org`<br>`raw.githubusercontent.com` | none |
+| `histeclipse-pipeline life-door-readings` | write the doors between continents as published studies date them, kept by hand | `public/data/life-stories` | nothing | none |
 | `histeclipse-pipeline life-doors` | write when land joined each pair of continents, read from the PaleoDEM maps | `public/data/life-stories` | `zenodo.org` | none |
 | `histeclipse-pipeline life-living` | write where each group's living genera are recorded today, from GBIF's snapshot counts | `public/data/life-stories` | `api.gbif.org`<br>`doi.org`<br>`gbif-open-data-us-east-1.s3.us-east-1.amazonaws.com`<br>`www.gbif.org` | none |
 | `histeclipse-pipeline life-pictures` | write the stories' silhouettes (PhyloPic) and Wikipedia pages and pictures | `public/data/life-stories` | `api.phylopic.org`<br>`www.phylopic.org` | none |

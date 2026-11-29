@@ -19,6 +19,7 @@ const REAL: Served = {
   ...Object.fromEntries(LIFE_GROUPS.map((group) => [`${group}.json`, text(group)])),
   'pictures.json': text('pictures'),
   'doors.json': text('doors'),
+  'door-readings.json': text('door-readings'),
   'spread.json': text('spread'),
   'living-birds.json': text('living-birds'),
   'dated-mammals.json': text('dated-mammals'),
@@ -197,6 +198,10 @@ describe('an animal’s story, as a part of the page', () => {
     expect(marks()?.silhouette('No such animal')).toBeNull();
     // Its "First found in" moments now say by which door.
     expect(one('.life-chapters')?.textContent).toMatch(/Land joined it to|shallow sea/);
+    // And the doors the literature names are told beside the maps.
+    await vi.waitFor(() => {
+      expect(one('.life-doors-told h3')?.textContent).toBe('Doors in the literature');
+    });
   });
 
   it('tells what DNA says beside the songbirds’ story, and draws the ways of the moment', async () => {
