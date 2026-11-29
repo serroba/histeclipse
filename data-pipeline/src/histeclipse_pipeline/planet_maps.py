@@ -37,7 +37,8 @@ about the line to the planet, south up and east and west swapped, which is no mi
 Pluto (a dwarf planet, under ``dwarfs/``) and Charon are New Horizons' mosaics (LORRI and MVIC,
 July 2015; Schenk and others 2018, via USGS), grey: sharp on the side each showed the craft as
 it passed, blurred on the far side, seen only days earlier from far off, and black in the south,
-then in a winter night decades long. Pluto's is centred on 180°, the side away from Charon, and is turned half a turn.
+then in a winter night decades long. Pluto's is centred on 180°, the side away from Charon, and is
+turned half a turn.
 
 Venus's map is Magellan's radar of the ground beneath its clouds (1990-94, the colourised
 topographic mosaic at 6.6 km, USGS Astrogeology): the site shows it only when asked, as from

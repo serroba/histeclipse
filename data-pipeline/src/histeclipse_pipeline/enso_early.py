@@ -46,6 +46,7 @@ from histeclipse_pipeline.enso import (
 )
 from histeclipse_pipeline.enso_sst import BOUND, sha256_of
 from histeclipse_pipeline.netcdf3 import read_netcdf3
+from histeclipse_pipeline.raster import anomaly_channels, image, nodes, raster
 from histeclipse_pipeline.sky import Json
 from histeclipse_pipeline.water_cycle import month_dates, text
 
@@ -100,6 +101,10 @@ HADISST = Described(
     baseline="1991\u20132020",
     url="https://www.metoffice.gov.uk/hadobs/hadisst/",
 )
+
+
+#: How the index's images hold their numbers (#1319): a month's anomaly on the 2° grid.
+RASTER = raster(image("YYYY-MM.png", nodes(91, 181, step=2.0), anomaly_channels(b_constant=True)))
 
 
 @dataclass(frozen=True)
@@ -307,6 +312,7 @@ def sea_maps(record: Record, folder: Path, accessed: str) -> int:
         "baseline": f"{BASE[0]}\N{EN DASH}{BASE[1]}, each calendar month against its own mean",
         "bound": BOUND,
         "encoding": "R anomaly from -bound to +bound; G zero; B 255; A sea",
+        "raster": RASTER,
         "files": "YYYY-MM.png",
         "first": month_text(written[0]),
         "last": month_text(written[-1]),

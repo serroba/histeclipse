@@ -76,7 +76,7 @@ export type Passage = v.InferOutput<typeof PassageSchema>;
 
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const PassagesSchema = v.pipe(
-  v.strictObject({ schemaVersion: v.literal(2), passages: v.array(PassageSchema) }),
+  v.strictObject({ schemaVersion: v.literal(3), passages: v.array(PassageSchema) }),
   v.check(
     (document) => new Set(document.passages.map((p) => p.id)).size === document.passages.length,
     'passage ids must be unique',

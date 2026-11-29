@@ -13,6 +13,7 @@ import { moveToYear } from '../../time/yearInput';
 import type { Capability, FeatureContext } from '../feature';
 import { ensoMapLayer } from './ensoMapLayer';
 import { ensoFeature } from '.';
+import { SOME_RASTER } from '../../test/raster';
 
 vi.mock('../../util/loadImage', () => ({
   loadImage: (url: string) => Promise.resolve({ width: 361, height: 181, url }),
@@ -30,6 +31,7 @@ const MAPS = {
   baseline: '1991–2020, each calendar month against its own mean',
   bound: 4,
   encoding: 'e',
+  raster: SOME_RASTER,
   files: 'YYYY-MM.png',
   first: '1981-09',
   last: '2026-10',

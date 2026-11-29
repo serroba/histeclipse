@@ -41,7 +41,7 @@ describe('the passages file', () => {
     const famous = await loadFamousEclipses('famous-eclipses.json', serve(eclipses));
     const record = await loadSpacecraft('spacecraft.json', serve(spacecraft));
     const built: Passages = {
-      schemaVersion: 2,
+      schemaVersion: 3,
       passages: [
         ...whyPassages(
           WHYS,

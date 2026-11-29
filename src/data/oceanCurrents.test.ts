@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { SOME_RASTER } from '../test/raster';
 
 import {
   currentsDepthName,
@@ -19,6 +20,7 @@ const CURRENTS: OceanCurrents = {
   accessed: '2026-11-20',
   units: 'm/s',
   encoding: 'e',
+  raster: SOME_RASTER,
   files: 'f',
   first: '1940-01',
   last: '2021-12',

@@ -38,6 +38,7 @@ from histeclipse_pipeline.enso_sst import sha256_of
 from histeclipse_pipeline.measured_warming import FILE_SHA256 as BERKELEY_SHA256
 from histeclipse_pipeline.measured_warming import FILE_URL as BERKELEY_URL
 from histeclipse_pipeline.precipitation import GPCP_SHA256, GPCP_URL
+from histeclipse_pipeline.raster import DATA, categories, constant, image, linear, nodes, raster
 from histeclipse_pipeline.water_cycle import (
     Mask,
     Trend,
@@ -74,6 +75,27 @@ FEWEST = 3
 MONTHS = 12
 #: Anything this large is a fill value (GPCP's is -9.97e36).
 _MISSING_FROM = 1e3
+
+
+#: How the index's images hold their numbers (#1319): each map's composite, by its variable's
+#: bound, which each map repeats.
+RASTER = raster(
+    image(
+        "<file>",
+        nodes(),
+        [
+            linear("R", "the composite", "-bound", "bound"),
+            constant("G", 128, "the byte no difference would take"),
+            categories(
+                "B",
+                "whether the composite differs from none at the index's level",
+                {0: "not significant", 255: "significant"},
+            ),
+            DATA,
+        ],
+        of="maps",
+    )
+)
 
 
 @dataclass(frozen=True)
@@ -284,6 +306,7 @@ def write_composites(
                     "phase": each.phase,
                     "season": each.season,
                     "file": file_name(each),
+                    "bound": bound,
                     "seasons": len(each.years),
                     "years": list(each.years),
                     "significantShare": None if share is None else round(share, 2),
@@ -298,6 +321,7 @@ def write_composites(
             "Student's t says it differs from none at the 10% level"
         ),
         "encoding": "R composite from -bound to +bound; G zero; B significant; A data",
+        "raster": RASTER,
         "variables": described,
         "maps": maps,
     }

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { EnsoSst } from '../../data/ensoSst';
 import { seaMaps } from './seaMaps';
+import { SOME_RASTER } from '../../test/raster';
 
 const loaded = vi.hoisted(() => ({ fail: false, urls: [] as string[] }));
 vi.mock('../../util/loadImage', () => ({
@@ -24,6 +25,7 @@ const MAPS: EnsoSst = {
   baseline: '1991–2020',
   bound: 4,
   encoding: 'e',
+  raster: SOME_RASTER,
   files: 'YYYY-MM.png',
   first: '1981-09',
   last: '2026-10',
