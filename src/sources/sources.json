@@ -2801,6 +2801,12 @@
     "kind": "reference",
     "url": "https://yerkesobservatory.org/"
   },
+  "upham2019": {
+    "name": "Upham et al. 2019",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5061/dryad.tb03d03",
+    "licence": "CC0 1.0"
+  },
   "usoskin2005": {
     "name": "Usoskin et al. 2005",
     "kind": "paper",

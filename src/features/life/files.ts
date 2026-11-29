@@ -8,6 +8,7 @@
 import { loadLife, LIFE_GROUPS, type LifeData, type LifeGroup } from '../../data/lifeStories';
 import { errorMessage } from '../../util/errors';
 import type { Fetch } from '../../util/fetchJson';
+import { DATED_GROUPS, loadLifeDated, type LifeDated } from './lifeDated';
 import { loadLifeDoors, type LifeDoors } from './lifeDoors';
 import { LIVING_GROUPS, loadLifeLiving, type LifeLiving } from './lifeLiving';
 import { loadLifePictures, type LifePictures } from './lifePictures';
@@ -29,6 +30,11 @@ export interface LifeFiles {
    * it comes, and for a group that has no such file.
    */
   readonly living: (id: LifeGroup) => LifeLiving | null;
+  /**
+   * When DNA dates a group's lineages: asked for when first wanted, null until it comes, and for
+   * a group that has no such file.
+   */
+  readonly dated: (id: LifeGroup) => LifeDated | null;
 }
 
 /** Keeps a file when it comes, and tells the reader if it does not; either way shown again. */
@@ -65,6 +71,29 @@ function livingOf(
       );
     }
     return living.get(id) ?? null;
+  };
+}
+
+/** When DNA dates each group's lineages: asked for when first wanted, null until it comes. */
+function datedOf(
+  folder: string,
+  fetchJson: Fetch,
+  keep: ReturnType<typeof keeper>,
+): (id: LifeGroup) => LifeDated | null {
+  const dated = new Map<LifeGroup, LifeDated | null>();
+  return (id) => {
+    if (!DATED_GROUPS.includes(id)) return null;
+    if (!dated.has(id)) {
+      dated.set(id, null);
+      keep(
+        loadLifeDated(`${folder}dated-${id}.json`, fetchJson),
+        'when DNA dates them',
+        (found) => {
+          dated.set(id, found);
+        },
+      );
+    }
+    return dated.get(id) ?? null;
   };
 }
 
@@ -149,5 +178,6 @@ export function createLifeFiles(context: {
     doors: () => doors,
     spread: () => spread,
     living: livingOf(folder, context.fetchJson, keep),
+    dated: datedOf(folder, context.fetchJson, keep),
   };
 }

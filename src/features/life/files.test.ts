@@ -83,6 +83,18 @@ describe('the files an animal’s story is told from', () => {
     expect(arrived).toHaveBeenCalled();
   });
 
+  it('asks when DNA dates a group’s lineages when first wanted, once, and only where there is such a file', async () => {
+    const { files, asked } = site();
+    expect(files.dated('birds')).toBeNull();
+    expect(files.dated('mammals')).toBeNull();
+    expect(files.dated('mammals')).toBeNull();
+    await vi.waitFor(() => {
+      expect(files.dated('mammals')?.views).toHaveLength(2);
+    });
+    expect(asked.filter((url) => url.endsWith('dated-mammals.json'))).toHaveLength(1);
+    expect(asked.some((url) => url.endsWith('dated-birds.json'))).toBe(false);
+  });
+
   it('finds among the groups that load when one fails', async () => {
     const { files, notify } = site(['sharks.json']);
     const loaded = (await files.all()).map((data) => data.id);
