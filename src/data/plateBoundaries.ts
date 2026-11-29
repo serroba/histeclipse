@@ -34,7 +34,8 @@ const Lines = v.array(
   ),
 );
 
-const FrameSchema = v.strictObject({
+/** The contract of each of its files, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const FrameSchema = v.strictObject({
   ma: v.pipe(v.number(), v.integer(), v.minValue(0)),
   lines: v.strictObject({ ridge: Lines, subduction: Lines, transform: Lines, other: Lines }),
 });

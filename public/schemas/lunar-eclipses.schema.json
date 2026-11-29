@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "A century of lunar eclipses",
+  "description": "Each lunar eclipse of one century, oldest first: when it was greatest (Julian Day, TT), its kind, its magnitudes, gamma, the ΔT used and the place the Moon stood over.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "jdTT": {
+        "description": "Greatest eclipse, Terrestrial Time. Subtract `deltaT` seconds for Universal Time.",
+        "type": "number",
+        "minimum": 0
+      },
+      "kind": {
+        "enum": [
+          "penumbral",
+          "partial",
+          "total"
+        ],
+        "type": "string"
+      },
+      "umbralMagnitude": {
+        "type": "number"
+      },
+      "penumbralMagnitude": {
+        "type": "number"
+      },
+      "gamma": {
+        "description": "Moon's distance from the shadow axis in Earth radii; positive when it passes north.",
+        "type": "number"
+      },
+      "deltaT": {
+        "description": "TT − UT in seconds, from the model named in the index.",
+        "type": "integer"
+      },
+      "sublunar": {
+        "description": "Where the Moon is overhead at greatest eclipse.",
+        "type": "array",
+        "items": [
+          {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        ],
+        "minItems": 2
+      }
+    },
+    "required": [
+      "jdTT",
+      "kind",
+      "umbralMagnitude",
+      "penumbralMagnitude",
+      "gamma",
+      "deltaT",
+      "sublunar"
+    ],
+    "additionalProperties": false
+  }
+}

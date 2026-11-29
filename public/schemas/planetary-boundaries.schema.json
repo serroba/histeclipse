@@ -69,6 +69,7 @@
             "minLength": 1
           },
           "stated": {
+            "description": "The report's own word for its 2026 status.",
             "enum": [
               "within",
               "transgressed",
@@ -98,6 +99,7 @@
                   "minLength": 1
                 },
                 "direction": {
+                  "description": "Whether more of it is worse (CO₂) or less of it is (forest cover).",
                   "enum": [
                     "up",
                     "down"
@@ -105,6 +107,7 @@
                   "type": "string"
                 },
                 "scale": {
+                  "description": "Spread on a log scale (extinction rates, by tens), or a linear one.",
                   "enum": [
                     "linear",
                     "log"
@@ -112,6 +115,7 @@
                   "type": "string"
                 },
                 "proposed": {
+                  "description": "A proposed regional boundary: drawn, but not counted in the status.",
                   "const": true
                 },
                 "note": {
@@ -150,6 +154,7 @@
                               "additionalProperties": false
                             },
                             "reference": {
+                              "description": "Null where the report gives none (a proposed boundary): drawn from zero.",
                               "anyOf": [
                                 {
                                   "type": "number"
@@ -188,6 +193,7 @@
                               "type": "string"
                             },
                             "reference": {
+                              "description": "Null where the report gives none (a proposed boundary): drawn from zero.",
                               "type": "number"
                             },
                             "boundary": {
@@ -237,6 +243,7 @@
                               "additionalProperties": false
                             },
                             "reference": {
+                              "description": "Null where the report gives none (a proposed boundary): drawn from zero.",
                               "anyOf": [
                                 {
                                   "type": "number"
@@ -275,6 +282,7 @@
                               "type": "string"
                             },
                             "reference": {
+                              "description": "Null where the report gives none (a proposed boundary): drawn from zero.",
                               "type": "number"
                             },
                             "boundary": {

@@ -16,6 +16,7 @@
         "type": "object",
         "properties": {
           "id": {
+            "description": "Stable, URL-safe identifier.",
             "type": "string",
             "pattern": "^[a-z0-9-]+$"
           },
@@ -27,6 +28,7 @@
             "type": "string"
           },
           "date": {
+            "description": "Day of greatest eclipse in UT, astronomical year, in the calendar in use at the time.",
             "type": "string",
             "pattern": "^(-?\\d{1,5})-(\\d{2})-(\\d{2})$"
           },
@@ -43,9 +45,11 @@
             "minLength": 1
           },
           "debated": {
+            "description": "Whether historians disagree about which eclipse the record describes.",
             "type": "boolean"
           },
           "confidence": {
+            "description": "How firmly scholars tie the record to this eclipse: secure (no serious dispute), probable (widely accepted, with doubts), or debated.",
             "enum": [
               "secure",
               "probable",
@@ -58,6 +62,7 @@
             "minLength": 1
           },
           "place": {
+            "description": "A place connected with the record, when one is known.",
             "type": "object",
             "properties": {
               "name": {
@@ -83,6 +88,7 @@
             "additionalProperties": false
           },
           "seen": {
+            "description": "What that place saw: a solar phase, or lunar visibility; \"uncertain\" when ΔT decides.",
             "enum": [
               "total",
               "annular",

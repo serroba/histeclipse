@@ -6,7 +6,8 @@ import { EclipseCatalog, finite, geoPoint, integer, julianDayTT, type Fetch } fr
 
 export { CatalogError, yearOf, type Fetch } from './catalog';
 
-const LunarEclipseSchema = v.strictObject({
+/** The contract of each of its files, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const LunarEclipseSchema = v.strictObject({
   /** Greatest eclipse, Terrestrial Time. Subtract `deltaT` seconds for Universal Time. */
   jdTT: julianDayTT,
   kind: v.picklist(['penumbral', 'partial', 'total']),

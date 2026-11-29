@@ -12,6 +12,7 @@ from histeclipse_pipeline.sealevel_common_era import (
     read_mat,
     write_curve,
 )
+from tests.contracts import breaches
 from tests.json_values import read_json
 
 if TYPE_CHECKING:
@@ -144,6 +145,7 @@ def test_write_curve(tmp_path: Path) -> None:
     folder = tmp_path / "sealevel-2000y"
     assert write_curve(Curve([0, 20], [1.0, 2.0], [0.5, 0.5]), folder) == 2
     index = read_json(folder / "index.json")
+    assert breaches("sealevel-2000y", index) == []
     assert isinstance(index, dict)
     assert index["schemaVersion"] == 1
     assert index["years"] == [0, 20]

@@ -51,6 +51,12 @@ def test_each_map_is_pinned_and_from_a_mission_release() -> None:
         "moons/titan",
         "moons/titan-radar",
         "moons/iapetus",
+        "moons/miranda",
+        "moons/ariel",
+        "moons/umbriel",
+        "moons/titania",
+        "moons/oberon",
+        "moons/triton",
         "earth-blue-marble",
         "moon-lroc",
     ]
@@ -63,6 +69,7 @@ def test_each_map_is_pinned_and_from_a_mission_release() -> None:
                 "https://svs.gsfc.nasa.gov/",
                 "https://atmos.nmsu.edu/PDS/",
                 "https://archive.stsci.edu/missions/hlsp/opal/",
+                "https://space.jpl.nasa.gov/tmaps/",
             )
         )
 
@@ -73,6 +80,9 @@ def test_each_map_comes_in_the_sizes_the_site_loads_never_enlarged() -> None:
     assert sizes["moons/europa"] == (2048, 4096)
     assert sizes["moons/phobos"] == (2048,)
     assert sizes["moons/titan"] == (2048, 4040)
+    # Uranus's moons' mosaics are 1440 wide, and that is all there is.
+    assert sizes["moons/titania"] == (1440,)
+    assert sizes["moons/triton"] == (2048, 4096)
     assert sizes["planets/mars"] == (2048, 4096)
     assert sizes["earth-blue-marble"] == (4096, 8192)
     # Earth's first map, the one every visit loads, also as WebP (#221); no other's.
@@ -196,6 +206,26 @@ def test_turns_cassinis_map_north_up_with_zero_longitude_in_the_middle() -> None
     # 180° at the left edge, then 270°, 0° in the middle, 90°.
     assert np.array_equal(pixels[1:2, :, 0], [[30, 40, 10, 20]])
     assert np.array_equal(pixels[0:1, 2:3], [[[200, 200, 200]]])
+
+
+def test_the_moons_that_go_round_backwards_have_their_maps_turned_over() -> None:
+    turned = {source.stem for source in MAPS if source.turn_over}
+    assert turned == {
+        "moons/miranda",
+        "moons/ariel",
+        "moons/umbriel",
+        "moons/titania",
+        "moons/oberon",
+        "moons/triton",
+    }
+    # North black (unseen), south seen; 90° W dark, 90° E bright.
+    rows = np.zeros((2, 4, 3), dtype=np.uint8)
+    rows[1, :] = [[50, 50, 50], [60, 60, 60], [70, 70, 70], [80, 80, 80]]
+    over = np.asarray(web_map(Image.fromarray(rows), width=4, turn_over=True), dtype=np.uint8)
+    # South up, east and west swapped: the middle stays the middle, and nothing is mirrored
+    # (a turn, so what was right of the middle below is left of it above).
+    assert np.array_equal(over[0:1, :, 0], [[80, 70, 60, 50]])
+    assert np.array_equal(over[1:2, :, 0], [[0, 0, 0, 0]])
 
 
 def test_turns_a_map_half_a_turn_to_put_zero_longitude_in_the_middle() -> None:

@@ -8,6 +8,7 @@
       "const": 1
     },
     "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
       "type": "array",
       "items": {
         "type": "string",
@@ -16,22 +17,27 @@
       "minItems": 1
     },
     "credit": {
+      "description": "Whom to credit, in words.",
       "type": "string",
       "minLength": 1
     },
     "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
       "type": "string",
       "minLength": 1
     },
     "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
       "type": "string",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
     },
     "changes": {
+      "description": "What this site did to the source's data.",
       "type": "string",
       "minLength": 1
     },
     "source": {
+      "description": "The id, in the site's registry of sources, of where the map comes from.",
       "type": "string",
       "format": "uri"
     },
@@ -63,6 +69,7 @@
       "minimum": 2
     },
     "coldest": {
+      "description": "The change in °C that bytes 0 and 255 of a map stand for.",
       "type": "number"
     },
     "warmest": {
@@ -86,6 +93,7 @@
             "minimum": 1
           },
           "experiment": {
+            "description": "The CMIP6/PMIP4 experiment the maps are runs of.",
             "type": "string",
             "minLength": 1
           },
@@ -115,17 +123,21 @@
                   "type": "string"
                 },
                 "source": {
+                  "description": "The id, in the site's registry of sources, of where the map comes from.",
                   "type": "string",
                   "minLength": 1
                 },
                 "models": {
+                  "description": "How many models the map is the mean of.",
                   "type": "integer",
                   "minimum": 1
                 },
                 "mean": {
+                  "description": "The global mean change, °C.",
                   "type": "number"
                 },
                 "years": {
+                  "description": "The years of the run and of its control, where the map is one model's.",
                   "type": "string",
                   "pattern": "^\\d{6}-\\d{6}$"
                 },
@@ -147,15 +159,18 @@
             }
           },
           "seaLevel": {
+            "description": "How high the sea stood, as each source estimates it.",
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
                 "source": {
+                  "description": "The id, in the site's registry of sources, of where the map comes from.",
                   "type": "string",
                   "minLength": 1
                 },
                 "low": {
+                  "description": "The change that bytes 0 and 255 of a map stand for, in `units`.",
                   "type": "number"
                 },
                 "high": {

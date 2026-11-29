@@ -11,6 +11,7 @@
       "type": "string"
     },
     "from": {
+      "description": "The first column, s from the merger, and columns a second.",
       "type": "number"
     },
     "rate": {
@@ -22,6 +23,7 @@
       "minimum": 2
     },
     "frequencies": {
+      "description": "The rows' frequencies, Hz, rising.",
       "type": "array",
       "items": {
         "type": "number",
@@ -51,6 +53,7 @@
           "const": "L1"
         },
         "from": {
+          "description": "The first column, s from the merger, and columns a second.",
           "type": "number"
         },
         "to": {

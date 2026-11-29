@@ -8,6 +8,7 @@
       "const": 1
     },
     "credit": {
+      "description": "Whom to credit, in words.",
       "type": "string"
     },
     "firstYear": {

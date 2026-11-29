@@ -24,6 +24,7 @@ from histeclipse_pipeline.empires import (
     write_empires,
 )
 from histeclipse_pipeline.sky import as_json, parse_json
+from tests.contracts import breaches
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -139,6 +140,7 @@ def test_encodes_rings_in_hundredths_of_a_degree() -> None:
         "rings": [[123, -568, 200, 300]],
     }
     file = century_file(-600, [])
+    assert breaches("empires-century", file) == []
     assert file["scale"] == 100
     assert file["century"] == -600
 

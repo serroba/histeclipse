@@ -146,3 +146,39 @@ export const OceanOxygenSchema = v.pipe(
     'every series should have a value for each year',
   ),
 );
+
+const provider = v.picklist(['GPCC', 'GPCP']);
+const terms = v.strictObject({ credit: text, source: link, licence: text });
+
+/**
+ * Precipitation: the trend of the yearly total in two records, and its mean year by year.
+ * Version 2: the two records' own credits moved from `sources` to `providers`, and `sources`
+ * became the header's list of ids in the site's registry.
+ */
+export const PrecipitationSchema = v.strictObject({
+  schemaVersion: v.literal(2),
+  ...HEADER,
+  source: link,
+  /** Each record's own credit, link and licence, by the name its maps and curves give. */
+  providers: v.strictObject({ GPCC: terms, GPCP: terms }),
+  units: v.strictObject({ trend: text, curve: text }),
+  baseline: text,
+  ...GRID,
+  maps: v.array(v.strictObject({ ...MAP, source: provider, coverage: text })),
+  curves: v.array(
+    v.pipe(
+      v.strictObject({
+        id,
+        source: provider,
+        years: v.array(integer),
+        values: v.array(finite),
+        /** The share of the land's cells with a gauge in each year, where the record has gauges. */
+        gauged: v.optional(v.array(share)),
+      }),
+      v.check(
+        (curve) => sameLength([curve.years, curve.values, curve.gauged ?? curve.values]),
+        'every column should be as long as the years',
+      ),
+    ),
+  ),
+});

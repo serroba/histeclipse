@@ -8,6 +8,7 @@
       "const": 1
     },
     "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
       "type": "array",
       "items": {
         "type": "string",
@@ -16,22 +17,27 @@
       "minItems": 1
     },
     "credit": {
+      "description": "Whom to credit, in words.",
       "type": "string",
       "minLength": 1
     },
     "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
       "type": "string",
       "minLength": 1
     },
     "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
       "type": "string",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
     },
     "changes": {
+      "description": "What this site did to the source's data.",
       "type": "string",
       "minLength": 1
     },
     "source": {
+      "description": "The id, in the site's registry of sources, of where the map comes from.",
       "type": "string",
       "format": "uri"
     },
@@ -47,6 +53,7 @@
       "minLength": 1
     },
     "quantiles": {
+      "description": "The quantiles each curve's rows of `values` are, in order.",
       "type": "array",
       "items": {
         "type": "number",
@@ -75,12 +82,14 @@
             "type": "string"
           },
           "years": {
+            "description": "The years of the run and of its control, where the map is one model's.",
             "type": "array",
             "items": {
               "type": "integer"
             }
           },
           "values": {
+            "description": "One row a quantile, each a value a year.",
             "type": "array",
             "items": {
               "type": "array",
@@ -109,12 +118,14 @@
       "minimum": 2
     },
     "lowest": {
+      "description": "The change in metres that bytes 0 and 255 of a map stand for.",
       "type": "number"
     },
     "highest": {
       "type": "number"
     },
     "mapQuantiles": {
+      "description": "The quantiles a map's channels hold.",
       "type": "array",
       "items": {
         "type": "number",
@@ -150,6 +161,7 @@
             "pattern": "^[a-z0-9./-]+\\.png$"
           },
           "mean": {
+            "description": "The global mean change, °C.",
             "type": "number"
           }
         },

@@ -1,6 +1,7 @@
 """Tests for reading the International Chronostratigraphic Chart from its RDF."""
 
 from histeclipse_pipeline.ics import Unit, chart_file, parse_chart
+from tests.contracts import breaches
 
 TURTLE = """
 @prefix gtsd: <https://data.stratigraphy.org/data/gts/> .
@@ -77,6 +78,7 @@ def test_reads_each_unit_with_its_ages_margins_and_colour_oldest_first() -> None
 
 def test_the_site_file_keeps_every_field() -> None:
     data = chart_file(parse_chart(TURTLE))
+    assert breaches("ics-chart", data) == []
     assert data["version"] == "2026-06"
     units = data["units"]
     assert isinstance(units, list)

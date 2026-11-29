@@ -8,6 +8,7 @@ from histeclipse_pipeline.extinctions import (
     positions_then,
     steps_needed,
 )
+from tests.contracts import breaches
 
 MEISHAN = Site("meishan", "end-permian-extinction", "Meishan", "record", 31.08, 119.71, 251.9)
 CHICXULUB = Site("chicxulub", "k-pg-extinction", "Chicxulub", "cause", 21.4, -89.52, 66.0)
@@ -40,6 +41,7 @@ def test_each_site_is_carried_back_step_by_step_until_it_is_not_wanted() -> None
 def test_the_file_keeps_each_site_with_its_places_in_hundredths() -> None:
     then = {"chicxulub": [(21.4, -89.52), None, (20.123, -80.0)]}
     data = extinctions_file((CHICXULUB,), then, {"chicxulub": (22.5, -85.0)}, "2026-11-24")
+    assert breaches("extinctions", data) == []
     assert data["stepMa"] == 5
     assert data["scale"] == 100
     assert data["compared"] == {"model": "MERDITH2021", "name": "Merdith et al. 2021"}

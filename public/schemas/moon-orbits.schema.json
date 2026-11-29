@@ -61,6 +61,7 @@
             "minimum": 1
           },
           "eccentricity": {
+            "description": "An ellipse's: the moons' are near 0, Sedna's 0.85.",
             "type": "number",
             "minimum": 0,
             "maximum": 0.95
@@ -71,6 +72,7 @@
             "maximum": 90
           },
           "longitude": {
+            "description": "Mean longitude at J2000, degrees; its motion a day; half its gain a day squared.",
             "type": "array",
             "items": [
               {
@@ -88,6 +90,7 @@
             "minItems": 3
           },
           "swings": {
+            "description": "Swings of the mean longitude: period (days), and the sine's and cosine's amplitudes.",
             "type": "array",
             "items": {
               "type": "array",
@@ -107,6 +110,7 @@
             }
           },
           "pericentre": {
+            "description": "Longitude of pericentre and of the node at J2000, and their motion a day.",
             "type": "array",
             "items": [
               {
@@ -135,6 +139,7 @@
             "minItems": 2
           },
           "pole": {
+            "description": "The Laplace plane's pole: right ascension and declination, ICRF.",
             "type": "array",
             "items": [
               {

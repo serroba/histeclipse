@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "The plates’ boundaries at one age",
+  "description": "The boundaries between plates at one age, by kind, each line a run of longitudes and latitudes.",
+  "type": "object",
+  "properties": {
+    "ma": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "lines": {
+      "type": "object",
+      "properties": {
+        "ridge": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "subduction": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "transform": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "other": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "required": [
+        "ridge",
+        "subduction",
+        "transform",
+        "other"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "ma",
+    "lines"
+  ],
+  "additionalProperties": false
+}

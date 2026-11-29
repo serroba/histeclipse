@@ -8,7 +8,7 @@ helpers let its tests ask the published contract instead of trusting the mirror.
 import json
 from functools import cache
 from pathlib import Path
-from typing import TYPE_CHECKING, Protocol, TypedDict, cast
+from typing import TYPE_CHECKING, NotRequired, Protocol, TypedDict, cast
 
 from jsonschema import Draft7Validator
 
@@ -22,12 +22,18 @@ DATA = Path(__file__).parents[2] / "public" / "data"
 
 
 class Listed(TypedDict):
-    """One contract in ``public/schemas/index.json``."""
+    """One contract in ``public/schemas/index.json``.
+
+    It names the ``files`` it holds; or, for a set in chunks, how they are named (``pattern``)
+    and a ``sample`` of them.
+    """
 
     id: str
     title: str
     schema: str
-    files: list[str]
+    files: NotRequired[list[str]]
+    pattern: NotRequired[str]
+    sample: NotRequired[list[str]]
 
 
 class _Breach(Protocol):

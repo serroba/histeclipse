@@ -22,7 +22,8 @@ export const IndexSchema = v.strictObject({
   centuries: v.array(year),
 });
 
-const CenturySchema = v.strictObject({
+/** The contract of each of its files, published as JSON Schema by `dataContracts.test.ts` (#1320). */
+export const CenturySchema = v.strictObject({
   schemaVersion: v.literal(1),
   century: year,
   /** Coordinates are stored as integers: degrees × scale. */

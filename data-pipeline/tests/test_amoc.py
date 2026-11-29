@@ -19,6 +19,7 @@ from histeclipse_pipeline.amoc import (
     terhaar,
     write_amoc,
 )
+from tests.contracts import breaches
 from tests.json_values import read_json
 
 if TYPE_CHECKING:
@@ -136,6 +137,7 @@ def test_writes_every_series_with_its_credit(tmp_path: Path) -> None:
     points = write_amoc(series, tmp_path, "2026-11-12")
     assert points == 1 + 1 + 1 + 2 + 1 + 1
     index = read_json(tmp_path / "index.json")
+    assert breaches("amoc", index) == []
     assert isinstance(index, dict)
     assert index["schemaVersion"] == 1
     assert index["accessed"] == "2026-11-12"

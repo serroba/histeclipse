@@ -17,6 +17,7 @@ from histeclipse_pipeline.p3k14c import (
     tile_files,
     tile_key,
 )
+from tests.contracts import breaches
 from tests.json_values import json_round_trip
 
 HEADER = (
@@ -90,6 +91,7 @@ def test_counts_by_cell_and_step_within_reach() -> None:
         (date("e", 51.5, -1.5), REACH_BP + 5),
     ]
     built = heat_file(dated, "2026-11-08")
+    assert breaches("radiocarbon-dates-heat", built) == []
     assert json_round_trip(built) == built
     columns = [built[name] for name in ("latitude", "longitude", "step", "count")]
     lists = [column for column in columns if isinstance(column, list)]

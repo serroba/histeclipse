@@ -24,6 +24,7 @@ from histeclipse_pipeline.tree_of_life import (
     tree_file,
     trim,
 )
+from tests.contracts import breaches
 from tests.json_values import json_round_trip
 
 if TYPE_CHECKING:
@@ -153,6 +154,7 @@ def test_writes_columns_and_where_the_sites_taxa_are() -> None:
         humans={"sapiens": 7, "lost": 99},
         accessed="2026-11-08",
     )
+    assert breaches("tree-of-life", built) == []
     assert json_round_trip(built) == built
     names = built["name"]
     assert isinstance(names, list)

@@ -27,6 +27,7 @@ from histeclipse_pipeline.ocean_temperature import (
     zip_name,
 )
 from histeclipse_pipeline.paleotemp import COLUMNS, ROWS
+from tests.contracts import breaches
 from tests.json_values import read_json
 from tests.netcdf3_files import Var, netcdf3
 
@@ -179,6 +180,7 @@ def test_describes_the_decades_and_the_base() -> None:
     assert base_spans() == ["1990_1999", "2000_2009", "2010_2019", "2020_2026"]
     assert len(DECADES) == 9
     index = index_file((1940, 1), (2026, 9), DEPTHS[:3], "x")
+    assert breaches("ocean-temperature", index) == []
     depths = index["depths"]
     assert isinstance(depths, list)
     assert depths[2] == {"id": "700m", "metres": 700.0, "bound": 1.0, "step": 0.025}

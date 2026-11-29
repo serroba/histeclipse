@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "A century of past states’ borders",
+  "description": "Each polity of Cliopatria with a border in the century: its name, the astronomical years it holds for, and its territory as rings of integers to divide by `scale`.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "century": {
+      "type": "integer"
+    },
+    "scale": {
+      "description": "Coordinates are stored as integers: degrees × scale.",
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "polities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "wikipedia": {
+            "type": "string"
+          },
+          "from": {
+            "type": "integer"
+          },
+          "to": {
+            "type": "integer"
+          },
+          "rings": {
+            "description": "Outer rings as flat [lon, lat, lon, lat, …] × scale.",
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "required": [
+          "name",
+          "wikipedia",
+          "from",
+          "to",
+          "rings"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "century",
+    "scale",
+    "polities"
+  ],
+  "additionalProperties": false
+}
