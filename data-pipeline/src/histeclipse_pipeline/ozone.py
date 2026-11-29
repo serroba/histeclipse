@@ -117,6 +117,17 @@ def history_file(watch: str, antarctic: str, midlatitude: str) -> dict[str, Json
     missing: list[Json] = [row[0] for row in hole if isinstance(row, list) and row[1] is None]
     return {
         "schemaVersion": 1,
+        "sources": ["nasaOzoneWatch", "noaaOdgi"],
+        "credit": (
+            "NASA Ozone Watch (the Antarctic hole) and NOAA's Ozone Depleting Gas Index (Montzka, "
+            "Dutton & Vimont)"
+        ),
+        "licence": PUBLIC_DOMAIN,
+        "accessed": "2026-11-15",
+        "changes": (
+            "Each spring's hole and each year's index as the sources give them, a row a year; the "
+            "day given as accessed is the day this file was last written"
+        ),
         "hole": {
             "credit": HOLE_CREDIT,
             "source": "https://ozonewatch.gsfc.nasa.gov/meteorology/annual_data.html",

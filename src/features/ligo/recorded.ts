@@ -11,6 +11,7 @@
 import * as v from 'valibot';
 
 import type { DetectorId } from './trips';
+import { HEADER_ADDED } from '../../data/header';
 
 const BASE64 = v.pipe(v.string(), v.regex(/^[A-Za-z0-9+/]+={0,2}$/u));
 const FINITE = v.pipe(v.number(), v.finite());
@@ -19,6 +20,7 @@ const FINITE = v.pipe(v.number(), v.finite());
 export const GW170817_SCHEMA = v.pipe(
   v.strictObject({
     schemaVersion: v.literal(1),
+    ...HEADER_ADDED,
     event: v.literal('GW170817'),
     utc: v.string(),
     /** The first column, s from the merger, and columns a second. */

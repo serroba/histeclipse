@@ -2614,6 +2614,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1017/9781316225523"
   },
+  "tzdb": {
+    "name": "The tz database (IANA)",
+    "kind": "dataset",
+    "url": "https://www.iana.org/time-zones",
+    "licence": "Public domain"
+  },
   "uchicagoYerkes": {
     "name": "University of Chicago and Yerkes Observatory",
     "kind": "reference",

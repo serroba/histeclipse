@@ -103,6 +103,17 @@ def fetch_planet_names(path: Path, cache: Path) -> int:  # pragma: no cover - ne
         bodies[body] = landmarks(rows)
     data = {
         "schemaVersion": 1,
+        "sources": ["iauGazetteer"],
+        "credit": (
+            "IAU Working Group for Planetary System Nomenclature, Gazetteer of Planetary "
+            "Nomenclature (USGS Astrogeology)"
+        ),
+        "licence": "USGS, public domain",
+        "accessed": "2026-11-09",
+        "changes": (
+            "The largest features of each body kept, largest first, as positional rows; the day "
+            "given as accessed is the day this file was last written"
+        ),
         "source": "https://planetarynames.wr.usgs.gov/",
         "names": bodies,
     }

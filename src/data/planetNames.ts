@@ -8,6 +8,7 @@ import * as v from 'valibot';
 
 import { getJson, type Fetch } from '../util/fetchJson';
 import { column } from '../util/column';
+import { HEADER_ADDED } from './header';
 
 const NameSchema = v.pipe(
   v.tuple([
@@ -28,6 +29,7 @@ const NameSchema = v.pipe(
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const NamesSchema = v.strictObject({
   schemaVersion: v.literal(1),
+  ...HEADER_ADDED,
   source: v.pipe(v.string(), v.url()),
   names: v.strictObject({
     mercury: v.array(NameSchema),

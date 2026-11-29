@@ -7,6 +7,29 @@
     "schemaVersion": {
       "const": 2
     },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string"
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string"
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string"
+    },
     "source": {
       "type": "string",
       "format": "uri"
