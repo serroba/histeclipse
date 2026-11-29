@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { SOME_RASTER } from '../test/raster';
 
 import {
   anomalyOf,
@@ -21,6 +22,7 @@ const MAPS: EnsoSst = {
   baseline: '1991–2020, each calendar month against its own mean',
   bound: 4,
   encoding: 'e',
+  raster: SOME_RASTER,
   files: 'YYYY-MM.png',
   first: '1981-09',
   last: '2026-10',

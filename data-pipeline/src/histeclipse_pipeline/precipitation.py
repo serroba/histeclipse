@@ -41,6 +41,7 @@ import numpy as np
 
 from histeclipse_pipeline.netcdf3 import Variable, read_netcdf3
 from histeclipse_pipeline.paleotemp import COLUMNS, ROWS
+from histeclipse_pipeline.raster import image, nodes, raster, trend_channels
 from histeclipse_pipeline.sky import Json, verified
 from histeclipse_pipeline.water_cycle import (
     Mask,
@@ -130,6 +131,10 @@ COVERAGE: dict[str, dict[str, Json]] = {
 }
 #: Colour bounds are rounded to this many mm per year, per decade.
 STEP = 10.0
+
+
+#: How the index's images hold their numbers (#1319): each map's trend, as ``water_cycle`` packs it.
+RASTER = raster(image("<file>", nodes(), trend_channels(), of="maps"))
 
 
 @dataclass(frozen=True)
@@ -320,6 +325,7 @@ def index_file(layers: list[Json], curves: list[Json]) -> dict[str, Json]:
         "baseline": f"{first}\u2013{last}",
         "significance": 0.1,
         "encoding": "R trend from -bound to +bound; G no trend; B significant; A data",
+        "raster": RASTER,
         "columns": COLUMNS,
         "rows": ROWS,
         "maps": layers,

@@ -33,6 +33,7 @@ from PIL import Image
 from histeclipse_pipeline.krapp import regrid
 from histeclipse_pipeline.netcdf3 import read_netcdf3
 from histeclipse_pipeline.paleotemp import COLUMNS, ROWS
+from histeclipse_pipeline.raster import DATA, constant, image, linear, nodes, raster
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -69,6 +70,22 @@ CREDIT = (
     "images for this site"
 )
 LICENCE = "none stated; freely available from the IAP, credited"
+
+
+#: How the index's images hold their numbers (#1319): a month's current at each depth.
+RASTER = raster(
+    image(
+        "<id>/YYYY-MM.png",
+        nodes(),
+        [
+            linear("R", "the eastward current", "-bound", "bound", "m/s"),
+            linear("G", "the northward current", "-bound", "bound", "m/s"),
+            constant("B", 128, "nothing: a constant"),
+            DATA,
+        ],
+        of="depths",
+    )
+)
 
 
 def month_name(year: int, month: int) -> str:
@@ -179,6 +196,7 @@ def index_file(accessed: str) -> dict[str, Json]:
         ),
         "units": "m/s",
         "encoding": "R eastward, G northward, each from -bound to +bound; B 128; A current",
+        "raster": RASTER,
         "files": "<depth>/YYYY-MM.png",
         "first": stamp(*FIRST),
         "last": stamp(*LAST),

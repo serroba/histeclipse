@@ -23,6 +23,76 @@
       "version": 2,
       "kind": "breaking",
       "what": "The two records' own credits moved from sources to providers, and sources became the header's list of ids in the site's registry (#1318)."
+    },
+    {
+      "contract": "drought",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains raster: how its images hold their numbers, in the wording every index of images shares (#1319)."
+    },
+    {
+      "contract": "enso-sst",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains raster: how its images hold their numbers, in the wording every index of images shares (#1319)."
+    },
+    {
+      "contract": "extremes",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains raster: how its images hold their numbers, in the wording every index of images shares (#1319)."
+    },
+    {
+      "contract": "ocean-currents",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains raster: how its images hold their numbers, in the wording every index of images shares (#1319)."
+    },
+    {
+      "contract": "ocean-heat-map",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains raster: how its images hold their numbers, in the wording every index of images shares (#1319)."
+    },
+    {
+      "contract": "ocean-oxygen",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains raster: how its images hold their numbers, in the wording every index of images shares (#1319)."
+    },
+    {
+      "contract": "ocean-temperature",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains raster: how its images hold their numbers, in the wording every index of images shares (#1319)."
+    },
+    {
+      "contract": "ocean-temperature-deep",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains raster: how its images hold their numbers, in the wording every index of images shares (#1319)."
+    },
+    {
+      "contract": "precipitation",
+      "date": "2026-11-29",
+      "version": 2,
+      "kind": "additive",
+      "what": "Gains raster: how its images hold their numbers, in the wording every index of images shares (#1319)."
+    },
+    {
+      "contract": "enso-composites",
+      "date": "2026-11-29",
+      "version": 1,
+      "kind": "additive",
+      "what": "Gains raster: how its images hold their numbers, in the wording every index of images shares; each map repeats its variable's bound, where that wording finds it (#1319)."
     }
   ]
 }
