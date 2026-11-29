@@ -1,0 +1,68 @@
+name: Rebuild proof
+
+# The proof that the served data can be made again from its public sources (#1372). Weekly, the
+# pipeline's rebuild-proof command rebuilds a few small datasets from nothing, from fixed
+# archives that need no account, and compares them with the files the site serves. One issue is
+# kept up to date: opened (or its report refreshed) while any of them fails, closed once all
+# match again. docs/rebuild.md says how every other file is made.
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rebuild-proof
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    name: Rebuild datasets from their sources
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write # open, refresh or close the one failure issue
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - name: Rebuild and compare
+        id: proof
+        working-directory: data-pipeline
+        run: |
+          uv sync --locked
+          # Exit 1 means a dataset did not rebuild as served (reported in the issue); anything
+          # else is a failure of the proof itself.
+          status=0
+          uv run --locked histeclipse-pipeline rebuild-proof --out "$RUNNER_TEMP/proof.md" || status=$?
+          if [ "$status" -gt 1 ]; then exit "$status"; fi
+          echo "failed=$status" >> "$GITHUB_OUTPUT"
+      - name: Keep the issue up to date
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          FAILED: ${{ steps.proof.outputs.failed }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Served data no longer rebuilds from its sources"
+          number=$(gh issue list --state open --search "\"$title\" in:title" --json number,title \
+            --jq "map(select(.title == \"$title\")) | first | .number // empty")
+          if [ "$FAILED" = "1" ]; then
+            {
+              cat "$RUNNER_TEMP/proof.md"
+              echo
+              echo "Checked by the [Rebuild proof workflow]($RUN_URL). See #1372 and"
+              echo "docs/rebuild.md; this issue is updated weekly and closed once all match again."
+            } > "$RUNNER_TEMP/body.md"
+            if [ -n "$number" ]; then
+              gh issue edit "$number" --body-file "$RUNNER_TEMP/body.md"
+            else
+              gh issue create --title "$title" --body-file "$RUNNER_TEMP/body.md"
+            fi
+          elif [ -n "$number" ]; then
+            gh issue close "$number" --comment "Every dataset rebuilds as served again ([run]($RUN_URL))."
+          fi

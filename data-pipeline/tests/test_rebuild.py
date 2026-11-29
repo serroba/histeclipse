@@ -154,6 +154,10 @@ pinned SHA-256, and raw downloads stay in a `.cache/` folder outside the reposit
 
 The download sizes and run times are not measured yet.
 
+Each week the Rebuild proof workflow runs `histeclipse-pipeline rebuild-proof`, which rebuilds
+five small datasets from nothing and checks they match the files served, but for the day
+they were accessed. It keeps one issue open while any of them does not.
+
 This page is written from [`src/data/rebuild.json`](../src/data/rebuild.json), and
 `data-pipeline/tests/test_rebuild.py` fails when that map and the code disagree. To rewrite this
 page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebuild.py` in
