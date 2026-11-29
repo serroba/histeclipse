@@ -12,6 +12,9 @@ export type Vec3 = readonly [number, number, number];
 export const GM_SUN = 1.327_124_400_18e11;
 export const GM_EARTH = 398_600.4418;
 
+/** How far below zero Lambert's search for a hyperbola goes: cosh of its root is still finite. */
+const FURTHEST_Z = 1e4;
+
 const dot = (a: Vec3, b: Vec3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const norm = (a: Vec3): number => Math.sqrt(dot(a, a));
 const cross = (a: Vec3, b: Vec3): Vec3 => [
@@ -60,14 +63,18 @@ export function lambert(
     const [c, s] = stumpff(z);
     return n1 + n2 + (a * (z * s - 1)) / Math.sqrt(c);
   };
+  // Where y reaches zero the flight takes no time, and below it there is no orbit: such a z
+  // is too early, so bisection finds a fast hyperbola close above it (Voyager 2 from Uranus to
+  // Neptune, 11 AU in three years after its swings past Jupiter and Saturn, #1361).
   const late = (z: number): number => {
     const [c, s] = stumpff(z);
     const yz = y(z);
+    if (!(yz > 0)) return -1;
     return (yz / c) ** 1.5 * s + a * Math.sqrt(yz) - Math.sqrt(gm) * seconds;
   };
-  // The time of flight rises with z: bisect between a z with y > 0 and one turn's limit.
+  // The time of flight rises with z: bisect between a z too early and one turn's limit.
   let low = -4 * Math.PI ** 2;
-  while (y(low) <= 0) low += 0.1;
+  while (late(low) > 0 && low > -FURTHEST_Z) low *= 2;
   let high = 4 * Math.PI ** 2 - 1e-6;
   if (late(low) > 0 || late(high) < 0) return null;
   for (let step = 0; step < 200; step += 1) {
@@ -75,7 +82,8 @@ export function lambert(
     if (late(middle) < 0) low = middle;
     else high = middle;
   }
-  const yz = y((low + high) / 2);
+  // `high` always has y > 0: a z too early never becomes it.
+  const yz = y(high);
   const f = 1 - yz / n1;
   const g = a * Math.sqrt(yz / gm);
   const gDot = 1 - yz / n2;

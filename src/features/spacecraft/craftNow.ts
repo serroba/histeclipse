@@ -70,6 +70,9 @@ const WORLD_NAMES: Readonly<Record<string, string>> = {
   Mars: 'Mars',
   Jupiter: 'Jupiter',
   Saturn: 'Saturn',
+  // Placed since #1357: Voyager 2's flybys are at the planets as drawn (#1361).
+  Uranus: 'Uranus',
+  Neptune: 'Neptune',
 };
 
 export interface CraftWheres {

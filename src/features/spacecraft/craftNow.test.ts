@@ -99,7 +99,7 @@ describe('the craft in flight at a moment, and where', () => {
     ]);
     expect(fromEarth({ centre: 'Earth', km: [1, 2, 3] }, T, geocentric)).toEqual([1, 2, 3]);
     expect(fromEarth({ at: 'Luna' }, T, geocentric)).toEqual([384_400, 0, 0]);
-    expect(fromEarth({ at: 'Uranus' }, T, geocentric)).toBeNull();
+    expect(fromEarth({ at: 'Pluto' }, T, geocentric)).toBeNull();
     expect(fromEarth({ centre: 'Sun', km: [AU, 0, 0] }, T, () => null)).toBeNull();
   });
 
@@ -154,12 +154,35 @@ describe('the craft in flight at a moment, and where', () => {
   });
 
   it('Given a craft at a world the site cannot place, Then it is not drawn', () => {
-    const far = craft('D7', [['Uranus', '2000-01-01', null, 'O', '-']]);
+    const far = craft('D7', [['Pluto', '2000-01-01', null, 'O', '-']]);
     const wheres = {
-      where: () => ({ at: 'Uranus' }),
+      where: () => ({ at: 'Pluto' }),
       approximate: () => true,
     };
     expect(craftNow([far], wheres, geocentric, T)).toEqual([]);
+  });
+
+  it('Given a craft at Uranus or Neptune, Then it is at the planet, now the site places them (#1361)', () => {
+    const far: Geocentric = (body, jdTT) =>
+      body === 'Uranus'
+        ? [19 * AU, 0, 0]
+        : body === 'Neptune'
+          ? [0, 30 * AU, 0]
+          : geocentric(body, jdTT);
+    for (const [world, km] of [
+      ['Uranus', [19 * AU, 0, 0]],
+      ['Neptune', [0, 30 * AU, 0]],
+    ] as const) {
+      const wheres = { where: () => ({ at: world }), approximate: () => true };
+      const [there] = craftNow(
+        [craft('D8', [[world, '2000-01-01', null, 'O', '-']])],
+        wheres,
+        far,
+        T,
+      );
+      expect(there?.at).toBe(world);
+      expect(there?.km).toEqual(km);
+    }
   });
 });
 

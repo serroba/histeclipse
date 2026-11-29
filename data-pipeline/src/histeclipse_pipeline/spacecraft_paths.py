@@ -322,7 +322,7 @@ def fetch_spacecraft_paths(  # pragma: no cover - needs network access
         "sources": ["jplHorizonsCraft"],
         "credit": "JPL Horizons, NASA/JPL",
         "licence": "NASA/JPL, public domain",
-        "accessed": "2026-11-17",
+        "accessed": "2026-11-29",
         "changes": (
             "Each craft's positions thinned to as few as draw its path within a set distance, "
             "and long stays at another world kept as stays; the day given as accessed is the "
