@@ -269,7 +269,7 @@ test('the welcome goes once the visitor finds their own way in', async ({ page }
   await expect(welcome).toBeVisible();
   await pickSpan(page, '540 Myr');
   await expect(welcome).toBeHidden();
-  await pickSpan(page, 'Years');
+  await pickSpan(page, 'Holocene');
   await expect(welcome).toBeHidden();
 });
 

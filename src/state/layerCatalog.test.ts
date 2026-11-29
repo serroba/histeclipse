@@ -18,7 +18,7 @@ describe('the layers', () => {
     expect(elsewhereNote(temperature)).toMatch(
       /^Nothing here: drawn on the Ice ages, 540 Myr and 4\.6 Gyr spans\. /,
     );
-    expect(elsewhereNote(impacts)).toMatch(/drawn on the Years, Ice ages and 540 Myr spans\./);
+    expect(elsewhereNote(impacts)).toMatch(/drawn on the Holocene, Ice ages and 540 Myr spans\./);
   });
 
   it('says when the borders begin, by their source', () => {

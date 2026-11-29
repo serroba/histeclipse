@@ -9,7 +9,7 @@ describe('the span switch’s icons (#1068)', () => {
     const spans = createSpanSwitch(onSpan);
     const buttons = [...spans.group.querySelectorAll('button')];
     expect(buttons.map((button) => button.textContent)).toEqual([
-      'Years',
+      'Holocene',
       'Ice ages',
       '540 Myr',
       '4.6 Gyr',

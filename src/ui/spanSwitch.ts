@@ -16,7 +16,7 @@ import './spanSwitch.css';
 export type { Span };
 
 const SPANS: readonly (readonly [Span, string])[] = [
-  ['years', 'The last 11,700 years, year by year: dates, states and eclipses'],
+  ['years', 'The Holocene, the last 11,700 years, year by year: dates, states and eclipses'],
   ['ice', 'The last 2.6 million years: ice sheets, sea level, the first people'],
   ['all', 'The last 540 million years: moving continents, climate, life'],
   ['eons', 'All of Earth’s history'],

@@ -59,7 +59,7 @@ test('Humans rests in the years, greyed in Layers, and comes back with the ice a
     await globeRendered(page);
   });
   await test.step('When they go to the years', async () => {
-    await pickSpan(page, 'Years');
+    await pickSpan(page, 'Holocene');
   });
   await test.step('Then Humans draws nothing, stays on, and says where it does draw', async () => {
     await expect(globe).toHaveAttribute('data-humans', 'off');

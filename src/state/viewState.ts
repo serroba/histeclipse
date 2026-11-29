@@ -50,7 +50,7 @@ export const MODES = ['globe', 'sky'] as const;
 export type Mode = (typeof MODES)[number];
 
 export const SPAN_LABELS: Readonly<Record<Span, string>> = {
-  years: 'Years',
+  years: 'Holocene',
   ice: 'Ice ages',
   all: '540 Myr',
   eons: '4.6 Gyr',

@@ -276,7 +276,7 @@ test('a reader travels into the ice ages and back to the day they left @acceptan
     await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
   });
   await test.step('When they go back to the years', async () => {
-    await pickSpan(page, 'Years');
+    await pickSpan(page, 'Holocene');
   });
   await test.step('Then the day and the eclipse they left are there', async () => {
     await expect(page.locator('.hud-date')).toHaveText('8 April 2024 CE');
