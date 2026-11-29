@@ -55,6 +55,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline glaciers` | write glacier mass change by region 2000-2023 (GlaMBIE, Hugonnet et al. 2021) | `public/data/glaciers` | `climate.rutgers.edu`<br>`doi.org`<br>`noaadata.apps.nsidc.org`<br>`ramadda.data.bas.ac.uk`<br>`wgms.ch` | none |
 | `histeclipse-pipeline gw150914` | write GW150914 as LIGO measured it, and its best-fit waveform (GWOSC, Figure 1) | `public/data/gw150914.json` | `gwosc.org` | none |
 | `histeclipse-pipeline gw170817` | write GW170817 as LIGO and Virgo recorded it: each detector's time-frequency map | `public/data/gw170817.json` | `gwosc.org` | none |
+| `histeclipse-pipeline heliosphere` | take where the Voyagers crossed the termination shock and heliopause, from JPL Horizons | `public/data/heliosphere.json` | `ssd.jpl.nasa.gov` | none |
 | `histeclipse-pipeline holocene-stacks` | write the Holocene temperature conundrum (Temp12k, LGMR, Bova et al. 2021) | `public/data/holocene-stacks` | `doi.org`<br>`static-content.springer.com`<br>`www.ncei.noaa.gov` | none |
 | `histeclipse-pipeline holocene-temperature` | write temperature from 800 ka to today (EPICA, LGMR, PAGES 2k, HadCRUT5) | `public/data/holocene-temperature.json` | `doi.pangaea.de`<br>`www.metoffice.gov.uk`<br>`www.ncei.noaa.gov` | none |
 | `histeclipse-pipeline iceoutlines` | write ice-sheet outlines for 18 Quaternary time slices (Batchelor et al. 2019) | `public/data/icesheets` | `osf.io` | none |
@@ -75,6 +76,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline moon-orbits` | fit the orbits of the moons of Mars, Jupiter and Saturn to JPL Horizons | `public/data/moon-orbits.json`<br>`public/data/dwarf-planets.json`<br>`test-vectors/moons.json`<br>`test-vectors/dwarf-planets.json` | `ssd.jpl.nasa.gov` | none |
 | `histeclipse-pipeline moon-vectors` | write Moon reference values for web tests | `test-vectors/moon.json` | `ssd.jpl.nasa.gov` | none |
 | `histeclipse-pipeline natural-forcing` | write solar irradiance (CMIP6, Steinhilber 2012) and volcanic sulfur (eVolv2k v4) | `public/data/natural-forcing` | `cloud.iaa.es`<br>`doi.org`<br>`doi.pangaea.de`<br>`github.com`<br>`www.ncei.noaa.gov`<br>`www.solarisheppa.kit.edu` | none |
+| `histeclipse-pipeline near-earth` | fit Apophis, Bennu and Ryugu piece by piece, as their close passes turn their orbits | `public/data/near-earth.json`<br>`test-vectors/near-earth.json` | `ssd.jpl.nasa.gov` | none |
 | `histeclipse-pipeline ocean-currents` | write the ocean's currents near the surface and at 1,500 m each month since 1940 (IAP) | `public/data/ocean-currents` | `doi.org`<br>`www.ocean.iap.ac.cn` | none |
 | `histeclipse-pipeline ocean-deep` | write the deep ocean's temperature at 2,000-5,000 m each year since 1940 (IAP v4.2) | `public/data/ocean-temperature` | nothing | none |
 | `histeclipse-pipeline ocean-heat` | write ocean heat content since 1955 (IAP, NCEI) and the heat inventory (IGCC 2025) | `public/data/ocean-heat` | `doi.org`<br>`www.ncei.noaa.gov`<br>`www.ocean.iap.ac.cn`<br>`zenodo.org` | none |

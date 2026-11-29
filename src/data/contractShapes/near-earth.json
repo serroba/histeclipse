@@ -1,0 +1,133 @@
+{
+  "version": 1,
+  "lines": 0,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "credit": {
+        "type": "string"
+      },
+      "licence": {
+        "type": "string"
+      },
+      "accessed": {
+        "type": "string"
+      },
+      "changes": {
+        "type": "string"
+      },
+      "source": {
+        "type": "string",
+        "format": "uri"
+      },
+      "epochFrame": {
+        "const": "J2000 ecliptic, heliocentric"
+      },
+      "bodies": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string",
+          "pattern": "^\\d+$"
+        },
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "diameterKm": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "sized": {
+              "type": "string",
+              "minLength": 1
+            },
+            "segments": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "fromJdTT": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "toJdTT": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "perihelionJdTT": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "qAu": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "eccentricity": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 2
+                  },
+                  "inclination": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 180
+                  },
+                  "node": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 360
+                  },
+                  "pericentre": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 360
+                  },
+                  "offDegrees": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "fromJdTT",
+                  "toJdTT",
+                  "perihelionJdTT",
+                  "qAu",
+                  "eccentricity",
+                  "inclination",
+                  "node",
+                  "pericentre",
+                  "offDegrees"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "name",
+            "diameterKm",
+            "sized",
+            "segments"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "source",
+      "epochFrame",
+      "bodies"
+    ],
+    "additionalProperties": false
+  }
+}

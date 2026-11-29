@@ -628,6 +628,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1098/rspa.2020.0776"
   },
+  "dialynas2017": {
+    "name": "Dialynas et al. 2017",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41550-017-0115"
+  },
   "donovan2016": {
     "name": "Donovan et al. 2016",
     "kind": "paper",
@@ -1626,6 +1631,16 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/sciadv.aba8949"
   },
+  "mccomas2013": {
+    "name": "McComas et al. 2013",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0004-637X/771/2/77"
+  },
+  "mccomas2015": {
+    "name": "McComas et al. 2015",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0067-0049/220/2/22"
+  },
   "mcgetchin1973": {
     "name": "McGetchin, Settle & Head 1973",
     "kind": "paper",
@@ -2152,6 +2167,16 @@
     "url": "https://tree.opentreeoflife.org",
     "licence": "CC0 1.0"
   },
+  "opher2015": {
+    "name": "Opher et al. 2015",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/2041-8205/800/2/L28"
+  },
+  "opher2020": {
+    "name": "Opher et al. 2020",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41550-020-1036-0"
+  },
   "oppenheimer2017": {
     "name": "Oppenheimer et al. 2017",
     "kind": "paper",
@@ -2673,6 +2698,26 @@
     "name": "Stofan et al. 2007",
     "kind": "paper",
     "url": "https://doi.org/10.1038/nature05438"
+  },
+  "stone2005": {
+    "name": "Stone et al. 2005",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.1117684"
+  },
+  "stone2008": {
+    "name": "Stone et al. 2008",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature07022"
+  },
+  "stone2013": {
+    "name": "Stone et al. 2013",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.1236408"
+  },
+  "stone2019": {
+    "name": "Stone et al. 2019",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41550-019-0928-3"
   },
   "stuiverPolach1977": {
     "name": "Stuiver & Polach 1977",

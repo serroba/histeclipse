@@ -47,6 +47,7 @@ from histeclipse_pipeline.extremes import fetch_extremes
 from histeclipse_pipeline.fossils import fetch_fossils
 from histeclipse_pipeline.gw150914 import fetch_gw150914
 from histeclipse_pipeline.gw170817 import fetch_gw170817
+from histeclipse_pipeline.heliosphere import fetch_heliosphere
 from histeclipse_pipeline.holocene_stacks import fetch_holocene_stacks
 from histeclipse_pipeline.holocene_temperature import fetch_holocene_temperature
 from histeclipse_pipeline.iceoutlines import fetch_outlines
@@ -69,6 +70,7 @@ from histeclipse_pipeline.marine_diversity import write_rates
 from histeclipse_pipeline.measured_warming import fetch_measured_warming
 from histeclipse_pipeline.moon_orbits import fetch_dwarf_planets, fetch_moon_orbits
 from histeclipse_pipeline.natural_forcing import fetch_natural_forcing
+from histeclipse_pipeline.near_earth import fetch_near_earth
 from histeclipse_pipeline.ocean_currents import fetch_ocean_currents
 from histeclipse_pipeline.ocean_deep import fetch_ocean_deep
 from histeclipse_pipeline.ocean_heat import fetch_ocean_heat
@@ -429,6 +431,20 @@ def comets(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Take each comet's orbit at each return from JPL Horizons (public/data), and check it."""
     report = fetch_comets(args.out, Path("../test-vectors/comets.json"), Path(".cache/comets"))
     return _say("\n".join([*report, f"wrote {len(report)} comets to {args.out}"]))
+
+
+def heliosphere(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Take where the Voyagers crossed the heliosphere's edges from JPL Horizons (public/data)."""
+    report = fetch_heliosphere(args.out, Path(".cache/heliosphere"))
+    return _say("\n".join([*report, f"wrote {len(report)} crossings to {args.out}"]))
+
+
+def near_earth(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Fit Apophis, Bennu and Ryugu piece by piece to JPL Horizons (public/data), and check them."""
+    report = fetch_near_earth(
+        args.out, Path("../test-vectors/near-earth.json"), Path(".cache/near-earth")
+    )
+    return _say("\n".join([*report, f"wrote {len(report)} bodies to {args.out}"]))
 
 
 def asteroids(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1116,6 +1132,16 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         comets,
         "take each comet's orbit at each return (Halley's back to 240 BCE) from JPL Horizons",
         "output JSON file (public/data/comets.json)",
+    ),
+    "heliosphere": (
+        heliosphere,
+        "take where the Voyagers crossed the termination shock and heliopause, from JPL Horizons",
+        "output JSON file (public/data/heliosphere.json)",
+    ),
+    "near-earth": (
+        near_earth,
+        "fit Apophis, Bennu and Ryugu piece by piece, as their close passes turn their orbits",
+        "output JSON file (public/data/near-earth.json)",
     ),
     "asteroids": (
         asteroids,

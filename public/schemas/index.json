@@ -284,6 +284,14 @@
       ]
     },
     {
+      "id": "heliosphere",
+      "title": "Where the Voyagers crossed the heliosphere’s edges",
+      "schema": "heliosphere.schema.json",
+      "files": [
+        "heliosphere.json"
+      ]
+    },
+    {
       "id": "hip-stars",
       "title": "Hipparcos stars of the sky cultures",
       "schema": "hip-stars.schema.json",
@@ -465,6 +473,14 @@
       "schema": "moon-orbits.schema.json",
       "files": [
         "moon-orbits.json"
+      ]
+    },
+    {
+      "id": "near-earth",
+      "title": "Near-Earth asteroids, piece by piece",
+      "schema": "near-earth.schema.json",
+      "files": [
+        "near-earth.json"
       ]
     },
     {
