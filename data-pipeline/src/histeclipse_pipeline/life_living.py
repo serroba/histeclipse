@@ -19,6 +19,10 @@ read in two steps:
    name in its class, or by the name GBIF accepts for it (`species/match`), and each group's
    file is written.
 
+The same job does both each month, when GBIF's newest snapshot is newer than the one served:
+it pushes the files to a branch and opens an issue with a link to the pull request, for a
+person to open and look at (`.github/scripts/gbif_refresh.py`).
+
 What it is and is not:
 
 - records, not ranges: a cell is marked where the genus was recorded, native there or brought
