@@ -1,13 +1,12 @@
 /**
  * The bar's time away from Earth and the Moon (#447): the body's own cycle as Earth sees it, a
  * planet's from conjunction to conjunction, the Sun's Earth's year (#329), with its days to pick
- * and its own player.
+ * and its own player. At Earthrise, the Moon's month (#1465), from new Moon to new Moon, and
+ * standing on the Moon, when Earth rises and sets there.
  */
 
-import { planetCycle, sunCycle, type BodyCycle } from '../../astro/planetCycle';
-import type { AnyPlanet } from '../../astro/planets';
+import type { MoonStand } from '../../state/slices/display';
 import { momentAt } from '../../eclipses/describe';
-import { PLANET_NAMES } from '../../globe/planetLook';
 import { momentJulianDay, type ViewState } from '../../state/viewState';
 import { shortDate } from '../../time/calendars';
 import {
@@ -20,22 +19,13 @@ import { astronomicalYear, formatYear } from '../../time/year';
 import { createDayTrack, type DayMoment, type DayView } from '../../ui/dayTrack';
 import type { PartContext } from '../part';
 import { cycleBody } from './body';
-import type { CycleMark } from '../../astro/planetCycle';
+import { cycleNames, MARK_WORDS, markedCycle, type CycleBody, type Marked } from './marked';
 
 /** Hours a second the cycle can play at: an hour or six for the moons, a day or more for the
  * planets. */
 const CYCLE_SPEEDS = [1, 6, 24, 120, 240, 720] as const;
-
-/** Each moment's words, and what it means. */
-const MARK_WORDS: Readonly<Record<CycleMark, readonly [string, string]>> = {
-  behind: ['Behind the Sun', 'Conjunction: beyond the Sun, lost in its glare'],
-  opposite: ['Opposite the Sun', 'Opposition: near its closest and brightest, up all night'],
-  between: ['Between us and the Sun', 'Inferior conjunction: closest, its dark side towards us'],
-  evening: ['Best in the evening', 'Greatest elongation east of the Sun: highest after sunset'],
-  morning: ['Best in the morning', 'Greatest elongation west of the Sun: highest before sunrise'],
-  perihelion: ['Earth nearest the Sun', 'Perihelion: the Sun looks its largest'],
-  aphelion: ['Earth farthest from the Sun', 'Aphelion: the Sun looks its smallest'],
-};
+/** The speed a cycle starts at: the Moon's month at a day a second, a planet's ten. */
+const START_SPEED = { moon: 24, other: 240 } as const;
 
 /** What the cycle asks of the rest of the page. */
 export interface CycleContext extends PartContext {
@@ -64,17 +54,14 @@ function cycleDate(jd: JulianDay): string {
 
 /** What the track shows of a body's cycle, at `jd` (UT). */
 function cycleView(
-  body: AnyPlanet | 'sun',
+  body: CycleBody,
   moments: readonly DayMoment[],
   jd: number,
   playing: boolean,
   speed: number,
 ): DayView {
-  const planet = body === 'sun' ? null : PLANET_NAMES[body];
   return {
-    title:
-      planet === null ? 'Earth’s year around the Sun' : `${planet}’s cycle, as seen from Earth`,
-    slider: planet === null ? 'Day in Earth’s year' : `Day in ${planet}’s cycle`,
+    ...cycleNames(body),
     jd,
     first: moments[0]?.jd ?? jd,
     last: moments.at(-1)?.jd ?? jd,
@@ -83,6 +70,14 @@ function cycleView(
     playing,
     speed,
   };
+}
+
+/** The cycle the bar holds: whose, from where on the Moon, its moments in TT and as shown. */
+interface Kept {
+  readonly body: CycleBody;
+  readonly stand: MoonStand;
+  readonly at: Marked;
+  readonly moments: readonly DayMoment[];
 }
 
 export function mountCycle(context: CycleContext): CyclePart {
@@ -109,13 +104,9 @@ export function mountCycle(context: CycleContext): CyclePart {
       },
     },
   );
-  let cycle: {
-    readonly body: AnyPlanet | 'sun';
-    readonly at: BodyCycle;
-    readonly moments: readonly DayMoment[];
-  } | null = null;
+  let cycle: Kept | null = null;
   let playing = false;
-  let speed = 240;
+  let speed: number = START_SPEED.other;
   let frame = 0;
   let tick = 0;
   // Where play has got to, UT, unrounded; shown a whole day at a time, so the time of day (and
@@ -129,28 +120,35 @@ export function mountCycle(context: CycleContext): CyclePart {
     const hidden = state.selection !== null || body !== null;
     context.history.root.hidden = hidden;
     context.history.extras.hidden = hidden;
-    const theory = context.ephemerides.planets();
     const jdTT = context.moment();
-    if (body === null || theory === null || jdTT === null) {
+    const found = body === null || jdTT === null ? null : cycleFor(body, jdTT, state.stand);
+    if (body === null || found === null) {
       if (body === null) stop();
-      else if (theory === null) void context.ephemerides.loadPlanets();
       track.render(null);
       return;
     }
+    cycle = found;
     context.history.stop();
-    if (cycle?.body !== body || jdTT < cycle.at.start || jdTT >= cycle.at.end) {
-      const at = body === 'sun' ? sunCycle(theory, jdTT) : planetCycle(theory, body, jdTT);
-      cycle = {
-        body,
-        at,
-        moments: at.events.map(({ mark, jdTT: when }) => {
-          const jd = context.deltaT().universalTime(julianDayNumber(when));
-          const [name, meaning] = MARK_WORDS[mark];
-          return { name, meaning, jd, date: cycleDate(jd) };
-        }),
-      };
+    track.render(cycleView(body, found.moments, momentJulianDay(state.time), playing, speed));
+  }
+  /**
+   * The cycle kept, or one worked out afresh for the moment and where the view stands; null
+   * while its theory loads. Into the Moon's month or out of it, play starts at its pace.
+   */
+  function cycleFor(body: CycleBody, jdTT: number, stand: MoonStand): Kept | null {
+    const kept = cycle?.body === body && cycle.stand === stand ? cycle : null;
+    if (kept !== null && jdTT >= kept.at.start && jdTT < kept.at.end) return kept;
+    const at = markedCycle(context.ephemerides, body, jdTT, stand);
+    if (at === null) return null;
+    if (cycle?.body !== body && (body === 'moon' || cycle?.body === 'moon')) {
+      speed = body === 'moon' ? START_SPEED.moon : START_SPEED.other;
     }
-    track.render(cycleView(body, cycle.moments, momentJulianDay(state.time), playing, speed));
+    const moments = at.events.map(({ mark, jdTT: when }) => {
+      const jd = context.deltaT().universalTime(julianDayNumber(when));
+      const [name, meaning] = MARK_WORDS[mark];
+      return { name, meaning, jd, date: cycleDate(jd) };
+    });
+    return { body, stand, at, moments };
   }
   function setMoment(jd: number): void {
     const time = momentAt(julianDayNumber(jd));

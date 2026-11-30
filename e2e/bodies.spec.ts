@@ -111,7 +111,13 @@ test('Earthrise: Earth over the Moon’s horizon from lunar orbit, the ground in
         timeout: 30_000,
       })
       .toBeGreaterThan(9);
+    // The bar plays the Moon's month, with when Earth rises and sets there.
+    const month = page.locator('.cycle-track');
+    await expect(month).toContainText('New Moon');
+    await expect(month).toContainText('Earth rises');
+    await expect(month).toContainText('Earth sets');
     await stands.getByRole('button', { name: 'Lunar orbit' }).click();
+    await expect(month).not.toContainText('Earth rises');
     await expect(page).not.toHaveURL(/stand=/);
     await expect(page.getByTestId('earthrise-photo')).toBeVisible();
   });

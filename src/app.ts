@@ -562,10 +562,10 @@ export async function startApp(root: HTMLElement): Promise<void> {
   // A search's animal tells its story (#1436).
   opener.onPick(life.pick);
 
-  /** Away from Earth: Earth's own bits rest, and the body in view shows. */
+  /** Away from Earth (or at Earthrise, #1465): Earth's own bits rest, and the body in view shows. */
   function showBody(state: ViewState): void {
     const away = awayFromEarth(state);
-    bottom.dataset['away'] = String(away);
+    bottom.dataset['away'] = String(away || state.view === 'earthrise');
     cycle.show(state);
     launches.show(state);
     days.render(state.time.date.year);
