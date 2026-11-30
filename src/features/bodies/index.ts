@@ -49,6 +49,7 @@ import type { ViewState } from '../../state/viewState';
 import { moonAbout, moonLine } from '../../text/moonFacts';
 import type { JulianDay } from '../../time/julianDay';
 import { createBodyBar, type BodyKey } from './bodyBar';
+import { createEarthriseMoment } from './earthriseMoment';
 import { createPlanetSwitch } from './planetSwitch';
 import { lookBack } from '../../ui/viewSwitch';
 import type { ZoomRail } from '../../ui/zoomRail';
@@ -130,6 +131,10 @@ export function mountBodies(context: BodiesContext): BodiesPart {
   // How a planet is shown close up (#239), where it has more than one way.
   const planetSwitch = createPlanetSwitch((planetLight) => {
     store.set((state) => ({ ...state, planetLight }));
+  });
+  // Apollo 8's Earthrise (#1464): the way to its moment, and the photograph there.
+  const earthrise = createEarthriseMoment(base, (change) => {
+    store.set(change);
   });
   const sun = createSunCloseUp(context);
   const theMoon = createMoon(context, undefined, context.globe.canvas);
@@ -215,6 +220,7 @@ export function mountBodies(context: BodiesContext): BodiesPart {
 
   /** Away from Earth, the body in view and what can be said of it. */
   function show(state: ViewState): void {
+    earthrise.render(state);
     // As `awayFromEarth`, spelled out so the focus is known not to be Earth below.
     const away = state.mode === 'globe' && state.focus !== 'earth' && state.ma === null;
     if (away) showMoons(state.focus);
@@ -358,7 +364,7 @@ export function mountBodies(context: BodiesContext): BodiesPart {
   const framesMoon = moonForFrames();
   return {
     bar: bodyBar.root,
-    switches: [sun.switch, planetSwitch.root],
+    switches: [sun.switch, planetSwitch.root, earthrise.root],
     setMoment: (jdTT) => {
       moment = jdTT;
     },

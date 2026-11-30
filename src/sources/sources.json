@@ -106,6 +106,12 @@
     "kind": "reference",
     "url": "https://science.nasa.gov/image-article/apod-1996-february-19-periodic-comet-swift-tuttle/"
   },
+  "apollo8Earthrise": {
+    "name": "Apollo 8: Earthrise (AS08-14-2383)",
+    "kind": "imagery",
+    "url": "https://images.nasa.gov/details/as08-14-2383",
+    "licence": "NASA, public domain"
+  },
   "ar6AnnexIII": {
     "name": "IPCC AR6 WG1 Annex III extended data",
     "kind": "dataset",
@@ -2848,6 +2854,12 @@
     "name": "Svensen et al. 2009",
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.epsl.2008.11.015"
+  },
+  "svsEarthrise": {
+    "name": "NASA SVS: Earthrise in 4K",
+    "kind": "reference",
+    "url": "https://svs.gsfc.nasa.gov/4593",
+    "licence": "NASA, public domain"
   },
   "tabor2020": {
     "name": "Tabor et al. 2020",
