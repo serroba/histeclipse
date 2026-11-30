@@ -1,5 +1,4 @@
 import { layer } from './layer';
-import { sealevel } from './sealevel';
 
 /** El Niño and La Niña since 1950, NOAA's two indices side by side (#886). */
 export const enso = layer({
@@ -12,6 +11,10 @@ export const enso = layer({
   reach:
     'From January 1950 to September 2026 by NOAA’s indices, a value a month; from 1854 to 1949 by ours, from ERSST and HadISST.',
   covers: { years: [1854, 2026] },
-  icon: sealevel.icon,
+  // Warm water sloshing one way and back across the Pacific.
+  icon: [
+    'M5 5h13 M15 2.5L18 5l-3 2.5 M19 10.5H6 M9 8L6 10.5 9 13',
+    'M3 18c1.5-1.3 3-1.3 4.5 0s3 1.3 4.5 0 3-1.3 4.5 0 3 1.3 4.5 0',
+  ],
   why: 'enso',
 });

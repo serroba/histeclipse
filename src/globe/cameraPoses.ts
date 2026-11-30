@@ -3,10 +3,10 @@
  * viewpoint that the bodies place. The scene says where the bodies are through a `CameraWorld`.
  */
 
-import { type Quaternion, Vector3 } from 'three';
+import { type PerspectiveCamera, type Quaternion, Vector3 } from 'three';
 import type { Focus, FocusFrame } from './focus';
 import { cameraPosition } from './geo';
-import { attachedPose, earthFromPose, type CameraPose } from './spaceFrame';
+import { attachedPose, earthFromPose, earthrisePose, type CameraPose } from './spaceFrame';
 import {
   CAMERA_DISTANCE_RANGE,
   type Body,
@@ -116,14 +116,42 @@ export function attachedLivePose(
     const { position } = world.frame(body);
     return earthFromPose([position.x, position.y, position.z], world.radius(body));
   }
+  const { position: moon, rotation } = world.frame('moon');
+  if (viewpoint === 'earthrise') {
+    const pole = new Vector3(0, 1, 0).applyQuaternion(rotation);
+    return earthrisePose([moon.x, moon.y, moon.z], [pole.x, pole.y, pole.z]);
+  }
   // From Earth, stand where the place picked sees the Moon from.
-  const moon = world.frame('moon').position;
   const place = world.place();
   return attachedPose(
     viewpoint,
     [moon.x, moon.y, moon.z],
     place === null ? null : [place.x, place.y, place.z],
   );
+}
+
+/** Put `camera` where `pose` says, looking at `target` (set to the pose's), its way up the pose's. */
+export function aimCamera(camera: PerspectiveCamera, target: Vector3, pose: CameraPose): void {
+  camera.position.set(...pose.eye);
+  camera.up.set(...(pose.up ?? [0, 1, 0]));
+  target.set(...pose.target);
+  camera.lookAt(target);
+}
+
+/** The pose `camera` is in, looking at `target` with `fovDegrees` on the narrower side. */
+export function poseOf(camera: PerspectiveCamera, target: Vector3, fovDegrees: number): CameraPose {
+  const { position, up } = camera;
+  return {
+    eye: [position.x, position.y, position.z],
+    target: [target.x, target.y, target.z],
+    fovDegrees,
+    up: [up.x, up.y, up.z],
+  };
+}
+
+/** The body a grab on an attached viewpoint flies to orbit: the one it looked at, or flew over. */
+export function releasedTo(viewpoint: Viewpoint): Body {
+  return viewpoint === 'moon-from-earth' || viewpoint === 'earthrise' ? 'moon' : 'earth';
 }
 
 /** `position` turned by `turn`, a rotation in the scene's axes. */

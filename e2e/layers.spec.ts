@@ -270,7 +270,7 @@ test('the viewpoints wear icons: icon and word, on a phone too @mobile', async (
     await globeRendered(page);
   });
   await test.step('Then each has its icon and keeps its name', async () => {
-    for (const name of ['Orbit', 'Moon from Earth', 'Earth from Moon', 'Sky']) {
+    for (const name of ['Orbit', 'Moon from Earth', 'Earth from Moon', 'Earthrise', 'Sky']) {
       const button = page
         .getByRole('group', { name: 'Viewpoint' })
         .getByRole('button', { name, exact: true });

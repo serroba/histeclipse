@@ -73,6 +73,7 @@ export const VIEWPOINTS = [
   'moon-from-earth',
   'earth-from-moon',
   'earth-from-here',
+  'earthrise',
 ] as const;
 export type Viewpoint = (typeof VIEWPOINTS)[number];
 

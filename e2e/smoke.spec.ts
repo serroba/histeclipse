@@ -615,7 +615,7 @@ test('on a phone the views are named (#953) @mobile', async ({ page }, info) => 
   test.skip(info.project.name !== 'mobile', 'a phone’s layout');
   await page.goto('./?cam=-34,151,4.5');
   await globeRendered(page);
-  for (const name of ['Orbit', 'Moon from Earth', 'Earth from Moon', 'Sky']) {
+  for (const name of ['Orbit', 'Moon from Earth', 'Earth from Moon', 'Earthrise', 'Sky']) {
     const label = page
       .getByRole('group', { name: 'Viewpoint' })
       .getByRole('button', { name, exact: true })

@@ -82,45 +82,50 @@ export const KIND_NAMES: Readonly<Record<SourceKind, string>> = {
 const UI_PATHS = {
   // A globe with an arrow going round it.
   orbit: [
-    'M12 7.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9z',
-    'M4 9.5a9 9 0 0 1 15-3.8',
-    'M19 3.5v2.4h-2.4',
-    'M20 14.5a9 9 0 0 1-15 3.8',
-    'M5 20.5v-2.4h2.4',
+    'M12 7.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9z M4 9.5a9 9 0 0 1 15-3.8 M19 3.5v2.4h-2.4',
+    'M20 14.5a9 9 0 0 1-15 3.8 M5 20.5v-2.4h2.4',
   ],
   // A crescent Moon over the ground.
-  moonFromEarth: ['M15.5 4a5 5 0 1 0 4.5 6.5a4 4 0 0 1-4.5-6.5z', 'M3 20h18', 'M5 20c2-3 5-4 8-2'],
+  moonFromEarth: ['M15.5 4a5 5 0 1 0 4.5 6.5a4 4 0 0 1-4.5-6.5z M3 20h18 M5 20c2-3 5-4 8-2'],
   // Earth over the Moon's cratered horizon.
   earthFromMoon: [
-    'M12 3.5a4.75 4.75 0 1 0 0 9.5a4.75 4.75 0 1 0 0-9.5z',
-    'M12 3.5c-2 2.6-2 6.9 0 9.5',
-    'M12 3.5c2 2.6 2 6.9 0 9.5',
-    'M7.3 8.25h9.4',
-    'M3 20c6-3 12-3 18 0',
-    'M8 18.6h.01',
-    'M15 18.4h.01',
+    'M12 3.5a4.75 4.75 0 1 0 0 9.5a4.75 4.75 0 1 0 0-9.5z M12 3.5c-2 2.6-2 6.9 0 9.5',
+    'M12 3.5c2 2.6 2 6.9 0 9.5 M7.3 8.25h9.4 M3 20c6-3 12-3 18 0 M8 18.6h.01 M15 18.4h.01',
+  ],
+  // Earth half risen over a level horizon, a crater in front.
+  earthrise: [
+    'M6.5 15a5.5 5.5 0 0 1 11 0',
+    'M9 12.2c1.2.8 2.4.4 3-.6s2-1.2 3 0',
+    'M3 15h18',
+    'M7 18.5c1-.7 2.5-.7 3.5 0',
+    'M16 18h.01',
   ],
   // Stars.
   sky: [
     'M8 4.5l1.2 2.6 2.8.4-2 2 .5 2.8-2.5-1.4-2.5 1.4.5-2.8-2-2 2.8-.4z',
-    'M17.5 12l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3z',
-    'M6 18h.01',
-    'M13 19.5h.01',
-    'M19 6h.01',
+    'M17.5 12l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3z M6 18h.01',
+    'M13 19.5h.01 M19 6h.01',
   ],
   // The full Moon with Earth's shadow across it.
-  lunar: ['M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16z', 'M14.5 4.4a8.5 8.5 0 0 1 0 15.2'],
+  lunar: [
+    'M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16z M15 4.6a10 10 0 0 0 0 14.8',
+    'M7 9l3-3M5.5 13.5l6-6M7 17l5.5-5.5',
+  ],
+  // A pointer tapping: tap the globe to see what is there (#1069).
+  tap: [
+    'M5 3l4.8 14.5 2.2-5.8 5.8-2.2z M12.2 12.2l5.3 5.3',
+    'M15 3.5l-1 1.5M19.5 7l-1.6.8M11 1.5v1.8',
+  ],
   // A lens and its handle.
   search: ['M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13z', 'M15.3 15.3L20 20'],
   // A compass: where to go (#727).
   explore: ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M15.5 8.5l-2 5-5 2 2-5z'],
   // Stacked sheets.
-  layers: ['M12 3l9 5-9 5-9-5z', 'M3 12.5l9 5 9-5', 'M3 16.5l9 5 9-5'],
-  // The planetary boundaries (#434): Earth, its safe ring, and the wedges out from it.
+  layers: ['M12 3l9 5-9 5-9-5z M3 12.5l9 5 9-5 M3 16.5l9 5 9-5'],
+  // The planetary boundaries (#434), as their layer draws them: a safe ring round Earth, wedges.
   boundaries: [
-    'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z',
-    'M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z',
-    'M12 3v6M12 15v6M3 12h6M15 12h6',
+    'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z',
+    'M12 3v5.5M12 15.5V21M4.2 7.5l4.8 2.75M15 13.75l4.8 2.75M4.2 16.5L9 13.75M15 10.25l4.8-2.75',
   ],
   // A map pin: what is written about the place looked at (#1069).
   place: [
@@ -128,14 +133,11 @@ const UI_PATHS = {
     'M12 7.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z',
   ],
   // Four corners pushed out.
-  fullView: ['M4 9V4h5', 'M15 4h5v5', 'M20 15v5h-5', 'M9 20H4v-5'],
+  fullView: ['M4 9V4h5 M15 4h5v5 M20 15v5h-5 M9 20H4v-5'],
   // The diamond ring: the last bead of sunlight on the Moon's rim, at totality.
   famous: [
-    'M11 7a6 6 0 1 0 0 12a6 6 0 1 0 0-12z',
-    'M16.2 6.3a1.3 1.3 0 1 0 0 .01',
-    'M16.2 2.5v1.3',
-    'M20 6.3h-1.3',
-    'M19 3.5l-1 1',
+    'M11 7a6 6 0 1 0 0 12a6 6 0 1 0 0-12z M16.2 6.3a1.3 1.3 0 1 0 0 .01 M16.2 2.5v1.3',
+    'M20 6.3h-1.3 M19 3.5l-1 1',
   ],
 } as const;
 

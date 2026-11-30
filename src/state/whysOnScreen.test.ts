@@ -8,6 +8,7 @@ const scene = (over: Partial<Scene>): Scene => ({
   mode: 'globe',
   span: 'years',
   focus: 'earth',
+  view: 'free',
   layers: new Set<Layer>(),
   borders: 'cliopatria',
   eclipse: false,
@@ -28,6 +29,10 @@ describe('the whys of the layers', () => {
 describe('what is on screen now', () => {
   it('starts from the ground and the sky’s bodies in the years', () => {
     expect(onScreen(scene({}))).toEqual(['earth', 'bodies']);
+  });
+
+  it('adds the Moon’s ground close up at Earthrise, its heights among its sources (#1464)', () => {
+    expect(onScreen(scene({ view: 'earthrise' }))).toEqual(['earth', 'close-up', 'bodies']);
   });
 
   it('adds the layers that draw on the span, and leaves those resting out', () => {

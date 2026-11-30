@@ -148,11 +148,15 @@ export function hiddenBehind(discs: readonly ScreenDisc[], minRadius: number): R
   return hidden;
 }
 
-/** Where the camera is, what it looks at, and its field of view on the narrower side. */
+/**
+ * Where the camera is, what it looks at, and its field of view on the narrower side; `up` is
+ * the way up on screen, the scene's pole (+Y) unless said.
+ */
 export interface CameraPose {
   readonly eye: Vector3;
   readonly target: Vector3;
   readonly fovDegrees: number;
+  readonly up?: Vector3;
 }
 
 /** Share of the view's narrower side the looked-at body fills in an attached viewpoint. */
@@ -218,6 +222,77 @@ export function earthFromPose(body: Vector3, radius: number): CameraPose {
   };
 }
 
+/** How high over the Moon the Earthrise is seen from: Apollo 8 and Kaguya flew at some 110 km. */
+export const EARTHRISE_HEIGHT_KM = 110;
+
+const DEGREES = Math.PI / 180;
+
+function cross(a: Vector3, b: Vector3): Vector3 {
+  return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+}
+
+function dot(a: Vector3, b: Vector3): number {
+  return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+
+function unit(vector: Vector3): Vector3 {
+  return scale(vector, 1 / Math.hypot(...vector));
+}
+
+function plus(a: Vector3, b: Vector3): Vector3 {
+  return [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+}
+
+/**
+ * Earthrise (#1464): Earth just over the Moon's horizon, as seen from lunar orbit, given the
+ * Moon's scene position (Earth radii, Earth at the origin) and its pole in the scene's axes.
+ *
+ * The Moon keeps one face to Earth, so Earth stands on the horizon only beyond the edge of the
+ * near side. The camera is `EARTHRISE_HEIGHT_KM` up, east of the point under Earth along the
+ * Moon's equator, just far enough round that Earth's lower edge clears the horizon by half its
+ * width; its way up is straight up from the ground there, so the horizon lies level. Positions
+ * are true; the lens narrows to frame Earth over the horizon, a third of the view each, as the
+ * photographs from orbit (with their long lenses) show it.
+ */
+export function earthrisePose(moon: Vector3, pole: Vector3): CameraPose {
+  const standing = MOON_RADIUS_EARTH_RADII + EARTHRISE_HEIGHT_KM / EARTH_RADIUS_KM;
+  const toEarth = unit(scale(moon, -1));
+  const east = unit(cross(pole, toEarth));
+  // How far the horizon dips below level, and where the camera stands `round` from the point
+  // under Earth, its way up.
+  const dip = Math.acos(MOON_RADIUS_EARTH_RADII / standing);
+  const at = (round: number): { eye: Vector3; upward: Vector3 } => {
+    const upward = plus(scale(toEarth, Math.cos(round)), scale(east, Math.sin(round)));
+    return { eye: plus(moon, scale(upward, standing)), upward };
+  };
+  // Earth's half-width from there, and how high its centre stands over the horizon.
+  const seen = (round: number): { radius: number; above: number } => {
+    const { eye, upward } = at(round);
+    const elevation = Math.asin(dot(unit(scale(eye, -1)), upward));
+    return { radius: Math.asin(1 / Math.hypot(...eye)), above: elevation + dip };
+  };
+  // Earth's centre a whole width over the horizon, so its lower edge clears it by half that:
+  // from the Moon's centre first, then put right for the camera's 1,850 km off it (a quarter of
+  // a degree), each turn round lowering Earth by as much.
+  let round = Math.PI / 2 + dip - 2 * seen(Math.PI / 2).radius;
+  for (let turn = 0; turn < 3; turn += 1) {
+    const { radius, above } = seen(round);
+    round += above - 2 * radius;
+  }
+  const { eye, upward } = at(round);
+  const { radius } = seen(round);
+  const toEarthFromEye = unit(scale(eye, -1));
+  const down = unit(plus(scale(upward, -1), scale(toEarthFromEye, dot(upward, toEarthFromEye))));
+  // Look halfway between Earth's centre and the horizon: each a sixth of the view off centre.
+  const look = plus(scale(toEarthFromEye, Math.cos(radius)), scale(down, Math.sin(radius)));
+  return {
+    eye,
+    target: plus(eye, scale(look, Math.hypot(...eye))),
+    fovDegrees: (6 * radius) / DEGREES,
+    up: upward,
+  };
+}
+
 /**
  * Where the line from `observer` to `moon` leaves the drawn atmosphere, or null if the Moon is
  * below that place's horizon.
@@ -260,8 +335,14 @@ export function blendPose(from: CameraPose, to: CameraPose, t: number): CameraPo
       lerp(from.target[2], to.target[2]),
     ],
     fovDegrees: from.fovDegrees * (to.fovDegrees / from.fovDegrees) ** t,
+    ...((from.up ?? to.up) !== undefined && {
+      up: slerp(from.up ?? SCENE_UP, to.up ?? SCENE_UP, t),
+    }),
   };
 }
+
+/** The scene's pole, the camera's usual way up. */
+const SCENE_UP: Vector3 = [0, 1, 0];
 
 /** Spherical interpolation between unit vectors; falls back to a straight blend when parallel. */
 function slerp(a: Vector3, b: Vector3, t: number): Vector3 {
