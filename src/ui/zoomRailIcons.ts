@@ -116,3 +116,21 @@ export function railIcons(handlers: {
     ),
   };
 }
+
+/**
+ * The icons under the zoom, the rail's own and then the span's layers (#1453): one column that
+ * scrolls where they outgrow the room, keeping room for a few while the layers are offered.
+ */
+export function railColumn(
+  icons: Readonly<Record<string, HTMLButtonElement>>,
+  layers: HTMLElement | null,
+): { readonly root: HTMLElement; setLayered(layered: boolean): void } {
+  const root = element('div', { class: 'rail-icons' }, ...Object.values(icons));
+  if (layers !== null) root.append(layers);
+  return {
+    root,
+    setLayered(layered) {
+      root.toggleAttribute('data-layered', layered);
+    },
+  };
+}

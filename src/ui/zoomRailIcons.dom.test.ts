@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest';
 
-import { railIcons } from './zoomRailIcons';
+import { railColumn, railIcons } from './zoomRailIcons';
 
 describe('the layers’ icons on the zoom rail', () => {
   it('Given the rail, Then each icon is named, unpressed and hidden, and calls its own handler', () => {
@@ -29,5 +29,24 @@ describe('the layers’ icons on the zoom rail', () => {
     icons.asteroids.click();
     icons.whyHere.click();
     for (const handler of Object.values(handlers)) expect(handler).toHaveBeenCalledOnce();
+  });
+
+  it('Given the icons and the layers, Then one column holds them in order, marked while the layers are offered (#1453)', () => {
+    const icons = railIcons({
+      onOrbits: vi.fn(),
+      onSpacecraft: vi.fn(),
+      onAsteroids: vi.fn(),
+      onWhyHere: vi.fn(),
+    });
+    const layers = document.createElement('div');
+    const column = railColumn(icons, layers);
+    expect(column.root.className).toBe('rail-icons');
+    expect([...column.root.children]).toEqual([...Object.values(icons), layers]);
+    expect(column.root.hasAttribute('data-layered')).toBe(false);
+    column.setLayered(true);
+    expect(column.root.hasAttribute('data-layered')).toBe(true);
+    column.setLayered(false);
+    expect(column.root.hasAttribute('data-layered')).toBe(false);
+    expect(railColumn(icons, null).root.childElementCount).toBe(4);
   });
 });

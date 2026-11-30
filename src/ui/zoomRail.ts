@@ -15,7 +15,7 @@ import { EARTH_RADIUS_KM } from '../globe/spaceFrame';
 import { CAMERA_DISTANCE_RANGE, nearestDistance, type Body } from '../state/viewState';
 import { element } from './dom';
 import { createZoomStops } from './zoomStops';
-import { railIcons } from './zoomRailIcons';
+import { railColumn, railIcons } from './zoomRailIcons';
 import './zoomRail.css';
 
 /** A rail for one body: its distances in its own radii, as near and as far as the camera goes. */
@@ -243,17 +243,15 @@ export function createZoomRail(
   };
   placeStops();
   const readout = element('span', { class: 'zoom-readout', 'data-testid': 'zoom-readout' });
-  const { orbits, spacecraft, asteroids, whyHere } = railIcons(handlers);
+  const own = railIcons(handlers);
+  const { orbits, spacecraft, asteroids, whyHere } = own;
+  const column = railColumn(own, layers);
   const zoom = element('div', { class: 'zoom-parts' }, home, zoomIn, track, zoomOut);
   const root = element(
     'div',
     { class: 'zoom-rail', role: 'group', 'aria-label': 'Zoom', hidden: '' },
     zoom,
-    orbits,
-    spacecraft,
-    asteroids,
-    whyHere,
-    ...(layers === null ? [] : [layers]),
+    column.root,
     readout,
   );
   // Zooming, or on a craft (#796), with only the way back; shown while either part offers some.
@@ -261,6 +259,7 @@ export function createZoomRail(
   function sync(): void {
     zoom.hidden = !zooming;
     root.toggleAttribute('data-zooming', zooming);
+    column.setLayered(layered);
     readout.hidden = !zooming || onCraft;
     for (const part of [zoomIn, track, zoomOut]) part.hidden = onCraft;
     root.hidden = !zooming && orbits.hidden === true && whyHere.hidden === true && !layered;
