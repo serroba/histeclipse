@@ -128,3 +128,41 @@ test('at today on the 540 Myr scale, the globe shows the latest measured warming
   });
   expect(problems).toEqual([]);
 });
+
+test('over the years, Temperature draws the ice ages’ chart under the slider, cut to the years shown; dragged, it moves the year @acceptance @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const strip = page.getByTestId('temperature-strip').filter({ visible: true });
+  const label = strip.getByTestId('temperature-label');
+  await test.step('Given the industrial era with Temperature on, Then the strip says the latest measured year', async () => {
+    await page.goto('./?layers=temperature');
+    await globeRendered(page);
+    await expect(strip).toBeVisible();
+    await expect(label).toHaveText(
+      /^Global temperature in 20\d\d CE: \+1\.\d °C against 1850–1900 \(measured, HadCRUT5\)$/,
+    );
+    await expect(strip.locator('.temperature-corridor')).toHaveCount(0);
+  });
+  await test.step('When dragged to its left edge, Then the year goes to the years’ first, before measurement', async () => {
+    const box = await strip.locator('.temperature-plot').boundingBox();
+    if (box === null) throw new Error('no plot');
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 1, box.y + box.height / 2, { steps: 4 });
+    await page.mouse.up();
+    await expect(label).toHaveText(/^Global temperature in 17\d\d CE: .* \(PAGES 2k\)$/);
+  });
+  await test.step('Given the Holocene, Then the corridor shows and Osman 2021 says the year', async () => {
+    await page.goto('./?t=-3000-06-01T12:00&layers=temperature');
+    await globeRendered(page);
+    await expect(label).toHaveText(/^Global temperature in 3001 BCE: .* \(Osman 2021\)$/);
+    await expect(strip.locator('.temperature-corridor')).toHaveCount(1);
+  });
+  await test.step('Given the years without Temperature, Then no strip', async () => {
+    await page.goto('./?t=1500-01-01T00:00');
+    await globeRendered(page);
+    await expect(page.getByTestId('temperature-strip')).toBeHidden();
+  });
+  expect(problems).toEqual([]);
+});

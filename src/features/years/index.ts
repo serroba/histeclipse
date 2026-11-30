@@ -12,8 +12,7 @@ import { loadRadiocarbon, type Radiocarbon } from '../../data/radiocarbon';
 import { eruptionsBetween, loadEruptions } from '../../data/eruptions';
 import { RADIOCARBON_EVENTS } from '../../data/radiocarbonEvents';
 import { createRadiocarbonStrip } from './radiocarbonStrip';
-import { co2Shown, createCo2Strip } from './co2Strip';
-import { loadAtmosphere } from '../../data/atmosphere';
+import { recordStrips } from './recordStrips';
 import { element } from '../../ui/dom';
 import { loadOnce, type LoadOnce } from '../../state/loadOnce';
 import { type Layer, type ViewState } from '../../state/viewState';
@@ -86,8 +85,26 @@ export function mountYears(context: YearsContext): YearsPart {
       marks: yearTicks,
     },
   );
-  // Carbon dioxide under the slider with the Air layer on (#1445): the ice, then Mauna Loa.
-  const co2Strip = createCo2Strip(context.why('air', 'Air'));
+  // The curves and the eruptions the ice cores record (HolVol), under the curve, loaded when the
+  // layer is first on. A failed load waits for Try again in its notice, not asked again as the
+  // years play (#1130).
+  const once = <T>(what: string, fetch: () => Promise<T>): LoadOnce<T> =>
+    loadOnce({
+      fetch,
+      what,
+      context: {
+        notify: (message, retry) => {
+          context.notify(message, retry);
+        },
+        refresh: () => {
+          showRadiocarbon(store.get());
+          strips.show(store.get(), window.shown(store.get()));
+        },
+      },
+      retryInNotice: true,
+    });
+  // Carbon dioxide (#1445) and global temperature under the slider, with their layers on.
+  const strips = recordStrips(context, once, goToYear);
   const radiocarbonStrip = createRadiocarbonStrip(
     context.why('radiocarbon', 'Carbon-14 in the air'),
     (curve, name) => {
@@ -96,10 +113,7 @@ export function mountYears(context: YearsContext): YearsPart {
   );
   const historyTrack = createHistoryTrack(
     {
-      onYear(year) {
-        stopHistory();
-        setYear(year);
-      },
+      onYear: goToYear,
       onPlay(play) {
         if (play) startHistory();
         else stopHistory();
@@ -123,35 +137,14 @@ export function mountYears(context: YearsContext): YearsPart {
       },
     },
     historyBands.root,
-    element('div', {}, radiocarbonStrip.root, co2Strip.root),
+    element('div', {}, strips.temperature, radiocarbonStrip.root, strips.co2),
     context.why('industrial', 'The industrial era’s phases'),
   );
-  // The curves and the eruptions the ice cores record (HolVol), under the curve, loaded when the
-  // layer is first on. A failed load waits for Try again in its notice, not asked again as the
-  // years play (#1130).
-  const once = <T>(what: string, fetch: () => Promise<T>): LoadOnce<T> =>
-    loadOnce({
-      fetch,
-      what,
-      context: {
-        notify: (message, retry) => {
-          context.notify(message, retry);
-        },
-        refresh: () => {
-          showRadiocarbon(store.get());
-          co2Strip.render(co2Shown(store.get(), atmosphereLoad, window.shown(store.get())));
-        },
-      },
-      retryInNotice: true,
-    });
   const radiocarbonLoad = once('the radiocarbon curves', () =>
     loadRadiocarbon(`${base}data/radiocarbon.json`, fetchJson),
   );
   const eruptionsLoad = once('the eruptions', () =>
     loadEruptions(`${base}data/eruptions.json`, fetchJson),
-  );
-  const atmosphereLoad = once('the air’s carbon dioxide', () =>
-    loadAtmosphere(`${base}data/atmosphere.json`, fetchJson),
   );
   /** The strip, for the years shown, from the curve of the hemisphere one stands in. */
   function showRadiocarbon(state: ViewState): void {
@@ -235,6 +228,12 @@ export function mountYears(context: YearsContext): YearsPart {
     }));
   }
 
+  /** The reader picked a year: play stops there. */
+  function goToYear(year: number): void {
+    stopHistory();
+    setYear(year);
+  }
+
   function startHistory(): void {
     const from = window.start(store.get());
     playedFrom = from && { ...window.shown(store.get()), present: PRESENT_YEAR };
@@ -266,7 +265,7 @@ export function mountYears(context: YearsContext): YearsPart {
     window.fitNew(state, historyPlaying);
     const shown = window.shown(state);
     showRadiocarbon(state);
-    co2Strip.render(co2Shown(state, atmosphereLoad, window.shown(state)));
+    strips.show(state, shown);
     // Unclamped: the years run past 1950, where deep time's present stops.
     const maOf = (year: number): number => (1950 - year) / 1e6;
     historyBands.render({
