@@ -1,0 +1,177 @@
+// @vitest-environment happy-dom
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import data from '../../../public/data/passages.json';
+import { loadPassages, type Anchor } from '../../text/passages';
+import { indexPassages, type Hit, type WordIndex } from '../../text/wordSearch';
+import { createSearchPanel, type MeaningSearch } from './searchPanel';
+
+const serve = (body: unknown) => () => Promise.resolve(new Response(JSON.stringify(body)));
+const { passages } = await loadPassages('passages.json', serve(data));
+const index = indexPassages(passages);
+
+/** Let the loads, and what waits on them, settle. */
+const settled = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+/** Search by meaning waits for typing to pause; a little longer than it waits. */
+const paused = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 250));
+
+const MEANING_KEY = 'histeclipse.searchByMeaning';
+
+interface Loads {
+  readonly texts?: () => Promise<WordIndex>;
+  readonly meaning?: () => Promise<MeaningSearch>;
+}
+
+async function opened(loads: Loads = {}) {
+  const onOpen = vi.fn<(anchor: Anchor) => void>();
+  const panel = createSearchPanel(
+    loads.texts ?? (() => Promise.resolve(index)),
+    loads.meaning ?? (() => Promise.reject(new Error('not asked'))),
+    onOpen,
+  );
+  document.body.append(panel.button, panel.dialog);
+  panel.open();
+  await settled();
+  const input = panel.dialog.querySelector('input') ?? document.createElement('input');
+  const type = async (query: string): Promise<void> => {
+    input.value = query;
+    input.dispatchEvent(new Event('input'));
+    await settled();
+  };
+  const rows = (): string[] =>
+    [...panel.dialog.querySelectorAll('.search-results > li')].map(
+      (li) => li.getAttribute('data-passage') ?? '',
+    );
+  const status = (): string | null | undefined =>
+    panel.dialog.querySelector('[role="status"]')?.textContent;
+  return { panel, onOpen, type, rows, status };
+}
+
+const byId = (id: string): Hit => {
+  const passage = passages.find((each) => each.id === id);
+  if (passage === undefined) throw new Error(`no ${id}`);
+  return { passage, score: 0.9, matched: [] };
+};
+
+afterEach(() => {
+  document.body.replaceChildren();
+  localStorage.clear();
+});
+
+describe('Search finds the animals (#1436)', () => {
+  it('Given "lion", Then the lion comes first, as an animal’s story, and opening it asks for its story', async () => {
+    const { panel, type, rows, onOpen } = await opened();
+    await type('lion');
+    expect(rows()[0]).toBe('animal:mammals-41066');
+    const first = panel.dialog.querySelector<HTMLButtonElement>('.search-hit');
+    expect(first?.textContent).toContain('Lion: Panthera');
+    expect(first?.textContent).toContain('An animal’s story · Its story from');
+    first?.click();
+    expect(panel.dialog.open).toBe(false);
+    expect(onOpen).toHaveBeenCalledWith(
+      expect.objectContaining({
+        view: 'life=mammals:41045:41066',
+        pick: 'life:mammals-41045-41066',
+      }),
+    );
+  });
+
+  it('Given a scientific name the animal is known by, Then it is found', async () => {
+    const { type, rows } = await opened();
+    await type('Tyrannosaurus');
+    expect(rows()[0]).toMatch(/^animal:dinosaurs-/);
+  });
+
+  it('Given a place, Then its text still comes first, not an animal named like it', async () => {
+    const { type, rows } = await opened();
+    await type('Ugarit');
+    expect(rows()[0]).toBe('eclipse:ugarit-1223-bce');
+  });
+
+  it('Given an empty box, Then it says what can be searched, the animals among it', async () => {
+    const { type, status, rows } = await opened();
+    await type('  ');
+    expect(status()).toContain('landings and animals');
+    expect(rows()).toEqual([]);
+  });
+});
+
+describe('Search, by words and by meaning', () => {
+  it('Given search by meaning on, Then its texts are merged in', async () => {
+    localStorage.setItem(MEANING_KEY, 'on');
+    const meaning = vi.fn(() => Promise.resolve([byId('eclipse:ugarit-1223-bce')]));
+    const { type, rows, status } = await opened({ meaning: () => Promise.resolve(meaning) });
+    await type('lion');
+    await paused();
+    expect(meaning).toHaveBeenCalledWith('lion');
+    expect(rows()).toContain('eclipse:ugarit-1223-bce');
+    expect(status()).toMatch(/^\d+ found, by words and meaning$/);
+  });
+
+  it('Given search by meaning turned on and its model failing to load, Then it says so beside the count', async () => {
+    const { panel, type, status } = await opened({
+      meaning: () => Promise.reject(new Error('offline')),
+    });
+    const box = panel.dialog.querySelector<HTMLInputElement>('.search-meaning-box');
+    if (box === null) throw new Error('no box');
+    box.checked = true;
+    box.dispatchEvent(new Event('change'));
+    await settled();
+    expect(localStorage.getItem(MEANING_KEY)).toBe('on');
+    await type('Ugarit');
+    expect(status()).toMatch(/^\d+ found Could not load search by meaning\.$/);
+    box.checked = false;
+    box.dispatchEvent(new Event('change'));
+    expect(localStorage.getItem(MEANING_KEY)).toBeNull();
+  });
+
+  it('Given search by meaning failing on a query, Then the words’ results stay, and it says so', async () => {
+    localStorage.setItem(MEANING_KEY, 'on');
+    const { type, rows, status } = await opened({
+      meaning: () => Promise.resolve(() => Promise.reject(new Error('worker died'))),
+    });
+    await type('Ugarit');
+    await paused();
+    expect(rows()[0]).toBe('eclipse:ugarit-1223-bce');
+    expect(status()).toMatch(/^\d+ found Search by meaning failed\.$/);
+  });
+
+  it('Given nothing that matches, Then it says nothing was found', async () => {
+    const { type, rows, status } = await opened();
+    await type('zzxqv');
+    expect(rows()).toEqual([]);
+    expect(status()).toBe('Nothing found.');
+  });
+
+  it('Given the texts fail to load, Then it says so and lists nothing', async () => {
+    const { type, rows, status } = await opened({
+      texts: () => Promise.reject(new Error('offline')),
+    });
+    await type('lion');
+    expect(status()).toBe('Could not load the texts. Try again later.');
+    expect(rows()).toEqual([]);
+  });
+
+  it('Given a text and its other places, Then each opens its own anchor, and search closes', async () => {
+    const { panel, type, onOpen } = await opened();
+    await type('Apollo 11');
+    const row = panel.dialog.querySelector('[data-passage="mission:d00273"]');
+    const [first, other] = row?.querySelectorAll('button') ?? [];
+    first?.click();
+    expect(panel.dialog.open).toBe(false);
+    panel.open();
+    other?.click();
+    expect(onOpen).toHaveBeenCalledTimes(2);
+    expect(onOpen.mock.calls[0]?.[0]).not.toEqual(onOpen.mock.calls[1]?.[0]);
+  });
+
+  it('Given the close button or a tap outside, Then search closes', async () => {
+    const { panel } = await opened();
+    panel.dialog.querySelector<HTMLButtonElement>('.famous-close')?.click();
+    expect(panel.dialog.open).toBe(false);
+    panel.button.click();
+    expect(panel.dialog.open).toBe(true);
+    panel.dialog.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(panel.dialog.open).toBe(false);
+  });
+});

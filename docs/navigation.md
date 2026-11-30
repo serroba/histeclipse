@@ -13,7 +13,7 @@ the same pull request.
 | Header: **Years · Ice ages · 540 Myr · 4.6 Gyr**            | Picks the span; deep spans swap the time bar and the renderer                                                        | Time, yes; camera stays                       |
 | Header: **Layers**                                          | One panel for every layer, in four groups (People; Earth and life; Climate and air; Sky and events), each with reach | Only its "Go to …" buttons, which change span |
 | Deep-time bar: **chips**                                    | Plates, Fossils, Humans, Temperature, Sea level, Impacts, Air: the same layers as the panel, toggled from the bar    | No                                            |
-| Header: **Search**                                          | Passages, missions, landings, records; a result opens its anchor                                                     | Yes: body, place and time of the anchor       |
+| Header: **Search**                                          | Passages, missions, landings, records, animals; a result opens its anchor, an animal its story (#1436)               | Yes: body, place and time of the anchor       |
 | Header: **Orbit · Moon from Earth · Earth from Moon · Sky** | Perspective                                                                                                          | Camera only                                   |
 | Zoom rail                                                   | Distance, and bodies to fly to (Earth, Moon, planets, Saturn), spacecraft and asteroids toggles                      | Camera; the toggles are layers                |
 | Welcome: **Start with a famous eclipse**                    | A curated list of eclipses (first visit only)                                                                        | Yes                                           |
@@ -61,7 +61,7 @@ writing this; they are not committed.
 | Control     | Answers                        | Finds / changes                                        | May move time? | May move camera? |
 | ----------- | ------------------------------ | ------------------------------------------------------ | -------------- | ---------------- |
 | **Explore** | "What can I see here?"         | Destinations, by topic, and suggested questions        | Yes            | Yes              |
-| **Search**  | "Where is _this_ named thing?" | Missions, places, records, passages                    | Yes            | Yes              |
+| **Search**  | "Where is _this_ named thing?" | Missions, places, records, animals, passages           | Yes            | Yes              |
 | **Layers**  | "What is drawn?"               | Toggles and sources of drawings                        | **No**         | **No**           |
 | **View**    | "From where do I look?"        | Body in focus, Orbit / from the Moon / Sky, distance   | No             | Yes              |
 | **Time**    | "When, and how much of it?"    | The moment, the visible range, presets, Fit this topic | Yes            | No               |
