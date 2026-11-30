@@ -22,6 +22,7 @@ const KINDS: Readonly<Record<PassageKind, string>> = {
   story: 'A story to play',
   telescope: 'Telescope',
   extinction: 'Mass extinction',
+  animal: 'An animal’s story',
 };
 
 /** Where the reader's choice to search by meaning is remembered, in this browser only. */
@@ -29,9 +30,14 @@ const MEANING_KEY = 'histeclipse.searchByMeaning';
 /** How long typing must pause before the model is asked. */
 const MEANING_PAUSE_MS = 200;
 
-/** Whether an anchor says more than "Earth": a place, a time, or another body. */
+/** Whether an anchor says more than "Earth": a place, a time, another body, or what it is. */
 function telling(anchor: Anchor): boolean {
-  return anchor.body !== 'earth' || anchor.at !== undefined || anchor.when !== undefined;
+  return (
+    anchor.body !== 'earth' ||
+    anchor.at !== undefined ||
+    anchor.when !== undefined ||
+    anchor.label !== undefined
+  );
 }
 
 function remembered(): boolean {
@@ -74,7 +80,7 @@ export function createSearchPanel(
   const input = element('input', {
     type: 'search',
     class: 'search-input',
-    placeholder: 'Places, people, missions, or a question…',
+    placeholder: 'Places, people, animals, missions, or a question…',
     'aria-label': 'Search the texts',
     autocomplete: 'off',
     spellcheck: 'false',
@@ -185,7 +191,7 @@ export function createSearchPanel(
       return;
     }
     if (query.trim() === '') {
-      status.textContent = `Search ${String(index.passages.length)} texts: what each view shows, the moons, eclipse records and landings.`;
+      status.textContent = `Search ${String(index.passages.length)} texts: what each view shows, the moons, eclipse records, landings and animals.`;
       list.replaceChildren();
       return;
     }

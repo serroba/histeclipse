@@ -21,6 +21,7 @@ import { createLifeFinder, type LifeFinder } from './finder';
 import { marksAt, type Mark } from './marks';
 import { lifeMarksLayer, type LifeMarks } from './marksLayer';
 import { storyFor } from './names';
+import { pickedLife } from './pick';
 import { createLifePanel, type LifePanel, type PanelActions } from './panel';
 import { stepAt, storyOf, type Story } from './story';
 import { createTelling, type Telling } from './telling';
@@ -39,6 +40,8 @@ export interface LifeContext extends PartContext {
 
 export interface LifePart extends MountedPart {
   readonly button: HTMLElement;
+  /** A pick from an opened anchor: a search's animal tells its story (#1436). */
+  readonly pick: (key: string) => void;
 }
 
 const WATCHES: Watch = (state) => [state.life, state.ma];
@@ -293,5 +296,9 @@ export function mountLife(context: LifeContext): LifePart {
     elements: [panel.root, card.root, finder.dialog],
     render,
     button: finder.button,
+    pick(key) {
+      const asked = pickedLife(key);
+      if (asked !== null) hub.tell(asked);
+    },
   };
 }

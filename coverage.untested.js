@@ -64,7 +64,6 @@ export const UNTESTED = [
   'src/features/sky/index.ts',
   'src/features/spacecraft/craftLayer.ts',
   'src/features/texts/index.ts',
-  'src/features/texts/searchPanel.ts',
   'src/features/treeOfLife/lineagesFan.ts',
   'src/features/treeOfLife/lineagesMap.ts',
   'src/features/treeOfLife/lineagesSheet.ts',

@@ -68,8 +68,11 @@ export function nearby(passages: readonly Passage[], here: Here, limit = 6): Nea
   return (
     passages
       // Nor the extinctions: their places are where the plates had them millions of years ago,
-      // and this knows only years (#1210).
-      .filter((passage) => passage.kind !== 'why' && passage.kind !== 'extinction')
+      // and this knows only years (#1210). Nor the animals, which are of no one place (#1436).
+      .filter(
+        (passage) =>
+          passage.kind !== 'why' && passage.kind !== 'extinction' && passage.kind !== 'animal',
+      )
       .flatMap((passage) => {
         const anchors =
           passage.kind === 'mission'

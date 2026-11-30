@@ -1,6 +1,6 @@
 {
-  "version": 3,
-  "lines": 3,
+  "version": 4,
+  "lines": 4,
   "shape": {
     "type": "object",
     "properties": {
@@ -46,7 +46,8 @@
                 "mission",
                 "story",
                 "telescope",
-                "extinction"
+                "extinction",
+                "animal"
               ],
               "type": "string"
             },

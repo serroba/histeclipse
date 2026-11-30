@@ -343,10 +343,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     },
   });
   // The site's texts (#391, #392): search, and what is written about here.
-  const texts = mountTexts({
-    ...partContext,
-    openAnchor,
-  });
+  const texts = mountTexts({ ...partContext, openAnchor });
   // Explore (#727): destinations by topic, opened as the texts' anchors are.
   const explore = mountExplore({
     opener,
@@ -562,6 +559,8 @@ export async function startApp(root: HTMLElement): Promise<void> {
   // A marker tapped, or named by a passage opened (#1233): a feature's, or a crater's.
   globe.onMarkerPick(features.pick);
   opener.onPick(features.pick);
+  // A search's animal tells its story (#1436).
+  opener.onPick(life.pick);
 
   /** Away from Earth: Earth's own bits rest, and the body in view shows. */
   function showBody(state: ViewState): void {

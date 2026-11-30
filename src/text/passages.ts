@@ -40,6 +40,7 @@ const PASSAGE_KINDS = [
   'story',
   'telescope',
   'extinction',
+  'animal',
 ] as const;
 export type PassageKind = (typeof PASSAGE_KINDS)[number];
 
@@ -79,7 +80,7 @@ export type Passage = v.InferOutput<typeof PassageSchema>;
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const PassagesSchema = v.pipe(
   v.strictObject({
-    schemaVersion: v.literal(3),
+    schemaVersion: v.literal(4),
     ...HEADER_ADDED,
     passages: v.array(PassageSchema),
   }),
