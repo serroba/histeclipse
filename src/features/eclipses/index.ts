@@ -46,6 +46,7 @@ import { julianDayNumber } from '../../time/julianDay';
 import { yearSpan } from '../../time/calendars';
 import { astronomicalYear, formatYear } from '../../time/year';
 import { createEclipseCard } from './eclipseCard';
+import { eclipseStand, fromTheMoonButton, seenFromTheMoon } from './fromTheMoon';
 import { eclipseFraming } from './framing';
 import { createScrubber, SCRUB_RANGE_MINUTES } from './scrubber';
 import { createFollowToggle, shadowNow, sublunarAt } from './followToggle';
@@ -115,7 +116,20 @@ export function mountEclipses(context: EclipsesContext): EclipsesPart {
   let flyToSelection = false;
   let flyTarget: GeoPoint | null = null;
 
-  const card = createEclipseCard(context.why('eclipses', 'Eclipse'));
+  // A lunar eclipse seen from the Moon (#1466), from its greatest moment.
+  const card = createEclipseCard(
+    context.why('eclipses', 'Eclipse'),
+    fromTheMoonButton(() => {
+      const selected = selectedEclipse(store.get());
+      if (selected === undefined) return;
+      const universal = greatestEclipseUT(selected);
+      const stand = eclipseStand(
+        context.ephemerides.moon(),
+        context.deltaT().terrestrialTime(universal),
+      );
+      store.set((state) => seenFromTheMoon(state, momentAt(universal), stand));
+    }),
+  );
   const timeline = createTimeline(
     {
       onYear(year) {

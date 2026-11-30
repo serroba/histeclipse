@@ -225,6 +225,8 @@ function famousLines(famous: FamousEclipse): HTMLElement[] {
 export function createEclipseCard(
   /** The book that says where the eclipse's figures come from, beside the fold. */
   why?: HTMLElement,
+  /** Shown with a lunar eclipse's essentials: the way to see it from the Moon (#1466). */
+  fromTheMoon?: HTMLElement,
 ): EclipseCard {
   const root = element('section', { class: 'eclipse-card', 'aria-live': 'polite', hidden: '' });
   // Folded (#946) it leaves its title and the reader's place, so the globe gets the room; it
@@ -283,6 +285,7 @@ export function createEclipseCard(
         { class: 'eclipse-text' },
         ...(famous === undefined ? [] : famousLines(famous).slice(0, 1)),
         ...essentials,
+        ...(isSolar(eclipse) || fromTheMoon === undefined ? [] : [fromTheMoon]),
       );
       moonView.render(isSolar(eclipse) ? null : moonInShadow(eclipse, offsetMinutes));
       root.replaceChildren(

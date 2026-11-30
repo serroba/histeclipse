@@ -22,7 +22,7 @@ import {
   type Texture,
 } from 'three';
 
-import { SUN_RADIUS_EARTH_RADII, toScene } from './spaceFrame';
+import { SUN_RADIUS_EARTH_RADII, sunPastEarth, toScene } from './spaceFrame';
 import { SOLAR_NORTH_POLE_J2000 } from './sunImage';
 import { glowTexture } from './sunGlow';
 import { CORONA_FRAGMENT, CORONA_VERTEX, SUN_FRAGMENT, SUN_VERTEX } from './sunShaders';
@@ -135,7 +135,11 @@ export function createSunMeshes(scene: Scene): SunMeshes {
       const imaged = uniforms.hasMap.value > 0 && sun.visible;
       const toCamera = camera.position.clone().sub(sun.position);
       const radii = toCamera.length() / SUN_RADIUS_EARTH_RADII;
-      glow.material.opacity = imaged ? Math.min(1, Math.max(0, (radii - 12) / 40)) : 1;
+      const near = imaged ? Math.min(1, Math.max(0, (radii - 12) / 40)) : 1;
+      // The glare goes with the Sun's disc: behind Earth, as from the Moon in a lunar eclipse,
+      // it goes too, and only Earth's red ring is left (#1466).
+      glow.material.opacity =
+        near * sunPastEarth(camera.position.toArray(), sun.position.toArray());
       const facing = toCamera.normalize().dot(uniforms.toEarth.value);
       const opacity = imaged ? Math.min(1, Math.max(0, (facing - 0.75) / 0.2)) : 0;
       coronaUniforms.opacity.value = opacity;

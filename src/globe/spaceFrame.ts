@@ -5,6 +5,7 @@
  */
 
 import { multiply, transpose, type Matrix3, type Vector3 } from '../astro/matrix';
+import { sunlightAt } from '../astro/occultation';
 import type { Viewpoint } from '../state/viewState';
 
 export const EARTH_RADIUS_KM = 6378.137;
@@ -36,6 +37,20 @@ export function sceneRotation(rotation: Matrix3): Matrix3 {
 export function sceneFromKm(km: Vector3): Vector3 {
   const [x, y, z] = toScene(km);
   return [x / EARTH_RADIUS_KM, y / EARTH_RADIUS_KM, z / EARTH_RADIUS_KM];
+}
+
+/**
+ * The share of the Sun's disc seen from `eye` past Earth (radius 1, at the origin), both in the
+ * scene: 0 from deep in Earth's shadow, as from the Moon in a total lunar eclipse (#1466).
+ */
+export function sunPastEarth(eye: Vector3, sun: Vector3): number {
+  return sunlightAt({
+    point: eye,
+    sun,
+    sunRadius: SUN_RADIUS_EARTH_RADII,
+    occluder: [0, 0, 0],
+    occluderRadius: 1,
+  });
 }
 
 /**

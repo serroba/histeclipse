@@ -14,10 +14,11 @@
   cursor: pointer;
 }
 
-/* Folded unless unfolded (#946): its titles, and what the reader's place sees or how to pick one. */
+/* Folded unless unfolded (#946): its titles, what the reader's place sees or how to pick one,
+   and for a lunar eclipse the way to see it from the Moon (#1466). */
 .eclipse-card:not([data-folded='false'])
   .eclipse-text
-  > :not(:first-child, h2, .eclipse-observer, .eclipse-hint),
+  > :not(:first-child, h2, .eclipse-observer, .eclipse-hint, .eclipse-from-moon),
 .eclipse-card:not([data-folded='false']) .eclipse-more,
 .eclipse-card:not([data-folded='false']) .moon-view {
   display: none;
@@ -111,4 +112,18 @@
 .eclipse-hint {
   color: var(--ink-muted);
   font-style: italic;
+}
+
+/* A lunar eclipse seen from the Moon (#1466). */
+.eclipse-from-moon {
+  min-height: 40px;
+  margin-top: 6px;
+  padding: 0 14px;
+  border: 1px solid var(--panel-border);
+  border-radius: 20px;
+  background: rgb(255 255 255 / 0.04);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
 }

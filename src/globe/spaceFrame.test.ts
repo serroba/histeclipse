@@ -24,6 +24,7 @@ import {
   sceneFromKm,
   sceneRotation,
   standingPose,
+  sunPastEarth,
   STANDING_FOV_DEGREES,
   type CameraPose,
   toScene,
@@ -389,5 +390,21 @@ describe('standingPose (#1465)', () => {
     expect(height(pose, minus([0, 0, 0], pose.eye))).toBeLessThan(-4);
     expect(pose.fovDegrees).toBe(STANDING_FOV_DEGREES);
     expect(height(pose, minus(pose.target, pose.eye))).toBeCloseTo(STANDING_FOV_DEGREES / 6, 6);
+  });
+});
+
+describe('sunPastEarth (#1466)', () => {
+  const sun: Vector3 = [23_500, 0, 0];
+  it('sees the whole Sun from the day side, none from the Moon deep in Earth’s shadow', () => {
+    expect(sunPastEarth([60, 0, 0], sun)).toBe(1);
+    expect(sunPastEarth([-60, 0, 0], sun)).toBe(0);
+  });
+
+  it('sees part of it from the penumbra, the Sun half behind Earth’s edge', () => {
+    // From 60 Earth radii, Earth's edge is 0.95° off the line; the Sun's radius 0.27°.
+    const edge = 60 * Math.tan(Math.asin(1 / 60));
+    const part = sunPastEarth([-60, edge * (1 + 1 / 60), 0], sun);
+    expect(part).toBeGreaterThan(0.3);
+    expect(part).toBeLessThan(0.7);
   });
 });
