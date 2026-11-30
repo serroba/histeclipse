@@ -11,8 +11,9 @@ import './touch.css';
 
 /** Pixels the zoom rail needs between the panels: its buttons, a short track and its reading. */
 const ZOOM_RAIL_ROOM = 180;
-/** Below this, while it zooms, the rail leaves the span's layers to Layers (#1156): zoom first. */
-const RAIL_LAYERS_ROOM = 470;
+/** Below this, while it zooms, the rail leaves the span's layers to Layers (#1156): zoom first.
+    Above it the zoom (144 px at its least) and two or three layers (132 px) fit (#1453). */
+const RAIL_LAYERS_ROOM = 320;
 
 export interface Layout {
   readonly root: HTMLElement;

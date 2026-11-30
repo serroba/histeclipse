@@ -395,19 +395,35 @@ test('on a short phone, playing the years, nothing on the zoom rail overlaps any
     page.getByRole('group', { name: 'Holocene' }).getByRole('button', { name: 'Stop travelling' }),
   ).toBeVisible();
   const overlaps = await page.evaluate(() => {
+    // The icons scroll in their column (#1453): what shows of each is what the column shows.
+    const column = document.querySelector('.rail-icons')?.getBoundingClientRect();
+    const shown = (each: Element): DOMRect => {
+      const box = each.getBoundingClientRect();
+      if (column === undefined || each.closest('.rail-icons') === null) return box;
+      const top = Math.max(box.top, column.top);
+      return new DOMRect(
+        box.left,
+        top,
+        box.width,
+        Math.max(0, Math.min(box.bottom, column.bottom) - top),
+      );
+    };
     const parts = [...document.querySelectorAll('.zoom-rail .zoom-step, .zoom-rail .zoom-stop')]
       .filter((each) => {
-        const box = each.getBoundingClientRect();
         const style = getComputedStyle(each);
-        return box.height > 0 && style.display !== 'none' && style.opacity !== '0';
+        return shown(each).height > 0 && style.display !== 'none' && style.opacity !== '0';
       })
       .map((each) => ({
         name: each.getAttribute('aria-label') ?? '',
-        box: each.getBoundingClientRect(),
+        box: shown(each),
+        // All layers is held over the icons scrolling under it, as it is meant to be.
+        held: each.classList.contains('rail-all'),
+        scrolls: each.closest('.rail-icons') !== null,
       }));
     const found: string[] = [];
     for (const [k, a] of parts.entries()) {
       for (const b of parts.slice(k + 1)) {
+        if ((a.held && b.scrolls) || (b.held && a.scrolls)) continue;
         const apart =
           a.box.right <= b.box.left ||
           b.box.right <= a.box.left ||

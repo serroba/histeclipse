@@ -1,11 +1,15 @@
 /* The layers the span offers, on the zoom rail (#1156): a column of round icons under the
    rail's own, in the Layers panel's groups, scrolling with them where a span offers more than
    fit (#1453, zoomRail.css). */
+/* Its list and All layers sit straight in the rail's column, so All layers can be held at the
+   column's foot from the first scroll on: a sticky box keeps within its parent's. */
 .rail-layers {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
+  display: contents;
+}
+
+/* Each keeps its size in the column as it scrolls. */
+.rail-layers > * {
+  flex: none;
 }
 
 .rail-layers[hidden] {
@@ -15,12 +19,13 @@
 .rail-layer-list {
   display: flex;
   flex-direction: column;
+  align-items: flex-end;
   gap: 10px;
 }
 
 /* All layers stays in reach, whatever the room: held at the foot of the column as the icons
-   above it scroll by. */
-.zoom-step.rail-all {
+   above it scroll by. Over touch.css's `position: relative`, which sticky stands in for. */
+.rail-layers > .zoom-step.rail-all {
   position: sticky;
   bottom: 0;
   /* Opaque, so the icons passing under it do not show through. */
