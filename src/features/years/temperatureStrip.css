@@ -1,0 +1,92 @@
+/* Global temperature under the years' slider: the ice ages' chart cut to the years shown. Inset as
+   the chapters are, so a share of it is a share of the slider; the records in the chart's colours. */
+.temperature-strip {
+  margin: 3px 9px 0;
+}
+
+.temperature-strip[hidden] {
+  display: none;
+}
+
+.temperature-plot {
+  position: relative;
+  height: 56px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.04);
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.temperature-chart {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.temperature-chart polyline {
+  fill: none;
+  stroke-width: 1.5;
+}
+
+.temperature-chart .is-lgmr {
+  stroke: #7fb8ff;
+}
+
+.temperature-chart .is-pages2k {
+  stroke: #c9a6ff;
+}
+
+.temperature-chart .is-hadcrut5 {
+  stroke: #ff8a3d;
+}
+
+.temperature-chart .temperature-zero {
+  stroke: rgb(255 255 255 / 0.35);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.temperature-chart .temperature-corridor {
+  fill: rgb(127 184 255 / 0.14);
+}
+
+.temperature-cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1px solid rgb(255 255 255 / 0.7);
+  pointer-events: none;
+}
+
+.temperature-cursor[hidden] {
+  display: none;
+}
+
+.temperature-tick {
+  position: absolute;
+  left: 3px;
+  transform: translateY(-50%);
+  padding: 0 2px;
+  border-radius: 2px;
+  background: rgb(0 0 0 / 0.55);
+  font-size: 10px;
+  line-height: 1;
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+
+/* Above its dashed line, which the records run along before industry. */
+.temperature-tick.is-zero {
+  transform: translateY(-115%);
+}
+
+.temperature-caption {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--ink-muted);
+}

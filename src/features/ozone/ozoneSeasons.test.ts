@@ -17,24 +17,25 @@ const september = { year: 2006, month: 9, day: 25 };
 const never = (): void => undefined;
 
 describe('each season of the ozone surface', () => {
-  it('Given a day first shown, Then its season is asked for once, and the day is there once it has come, the same field while the day is the same', async () => {
+  it('Given a day first shown, Then its season is asked for once, still coming (not none) until it has come, then the day is there, the same field while the day is the same', async () => {
     const arrived = vi.fn();
     const read = vi.fn<(url: string) => Promise<Uint8ClampedArray | null>>(() =>
       Promise.resolve(season()),
     );
     const day = ozoneSeasons('/base/', arrived, read, never);
-    expect(day(shell, september)).toBeNull();
-    expect(day(shell, september)).toBeNull();
+    expect(day(shell, september)).toBe('coming');
+    expect(day(shell, september)).toBe('coming');
     expect(read).toHaveBeenCalledExactlyOnceWith('/base/data/ozone/shell-2006.png');
     await vi.waitFor(() => {
       expect(arrived).toHaveBeenCalledOnce();
     });
     const found = day(shell, september);
-    expect(found?.of.day).toBe(86);
-    expect(found?.field.lowerKm[0]).toBeCloseTo(20, 5);
-    expect(found?.field.du[0]).toBe(300);
+    if (found === null || found === 'coming') throw new Error('the day has not come');
+    expect(found.of.day).toBe(86);
+    expect(found.field.lowerKm[0]).toBeCloseTo(20, 5);
+    expect(found.field.du[0]).toBe(300);
     expect(day(shell, september)).toBe(found);
-    expect(day(shell, { ...september, day: 26 })?.of.day).toBe(87);
+    expect(day(shell, { ...september, day: 26 })).toMatchObject({ of: { day: 87 } });
     expect(read).toHaveBeenCalledOnce();
   });
 
@@ -48,21 +49,21 @@ describe('each season of the ozone surface', () => {
     expect(read).not.toHaveBeenCalled();
   });
 
-  it('Given a season that cannot be fetched or read, Then there is none, and it is not asked for again', async () => {
+  it('Given a season that cannot be fetched or read, Then there is none, said once, and it is not asked for again', async () => {
     const arrived = vi.fn();
     const read = vi
       .fn<(url: string) => Promise<Uint8ClampedArray | null>>()
       .mockRejectedValueOnce(new Error('offline'))
       .mockResolvedValueOnce(null);
     const day = ozoneSeasons('/', arrived, read, never);
-    expect(day(shell, september)).toBeNull();
-    expect(day(shell, { ...september, year: 2007 })).toBeNull();
+    expect(day(shell, september)).toBe('coming');
+    expect(day(shell, { ...september, year: 2007 })).toBe('coming');
     await Promise.resolve();
     await Promise.resolve();
     expect(day(shell, september)).toBeNull();
     expect(day(shell, { ...september, year: 2007 })).toBeNull();
     expect(read).toHaveBeenCalledTimes(2);
-    expect(arrived).not.toHaveBeenCalled();
+    expect(arrived).toHaveBeenCalledTimes(2);
   });
 
   it('Given four seasons shown in turn, Then the first is let go, and asked for again if shown again', async () => {
@@ -73,12 +74,12 @@ describe('each season of the ozone surface', () => {
     for (const year of [2006, 2007, 2008, 2009]) {
       day(shell, { ...september, year });
       await vi.waitFor(() => {
-        expect(day(shell, { ...september, year })).not.toBeNull();
+        expect(day(shell, { ...september, year })).not.toBe('coming');
       });
     }
     expect(read).toHaveBeenCalledTimes(4);
-    expect(day(shell, { ...september, year: 2008 })).not.toBeNull();
-    expect(day(shell, { ...september, year: 2006 })).toBeNull();
+    expect(day(shell, { ...september, year: 2008 })).toHaveProperty('field');
+    expect(day(shell, { ...september, year: 2006 })).toBe('coming');
     expect(read).toHaveBeenCalledTimes(5);
   });
 
@@ -101,7 +102,7 @@ describe('each season of the ozone surface', () => {
       '/data/ozone/shell-2007.png',
     ]);
     // Next season's first day is there when the turn comes, with no wait.
-    expect(day(shell, { year: 2007, month: 7, day: 2 })).not.toBeNull();
+    expect(day(shell, { year: 2007, month: 7, day: 2 })).toHaveProperty('field');
     expect(read).toHaveBeenCalledTimes(3);
   });
 
@@ -123,7 +124,7 @@ describe('each season of the ozone surface', () => {
     ]);
   });
 
-  it('Given the next season still coming, Then the last day of the one before stays; a far-off one shows nothing', async () => {
+  it('Given the next season still coming, Then the last day of the one before stays; a far-off one is still coming', async () => {
     let release: (pixels: Uint8ClampedArray) => void = () => undefined;
     const read = vi
       .fn<(url: string) => Promise<Uint8ClampedArray | null>>()
@@ -137,11 +138,11 @@ describe('each season of the ozone surface', () => {
     const day = ozoneSeasons('/', vi.fn(), read, never);
     day(shell, { year: 2006, month: 12, day: 31 });
     await vi.waitFor(() => {
-      expect(day(shell, { year: 2006, month: 12, day: 31 })).not.toBeNull();
+      expect(day(shell, { year: 2006, month: 12, day: 31 })).toHaveProperty('field');
     });
     const held = day(shell, { year: 2006, month: 12, day: 31 });
     expect(day(shell, { year: 2007, month: 7, day: 1 })).toBe(held);
-    expect(day(shell, { year: 2010, month: 7, day: 1 })).toBeNull();
+    expect(day(shell, { year: 2010, month: 7, day: 1 })).toBe('coming');
     release(season());
   });
 });

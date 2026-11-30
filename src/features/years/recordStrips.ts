@@ -1,0 +1,48 @@
+/**
+ * The records drawn under the years' slider, each with its layer on: carbon dioxide in the air
+ * (#1445), and global temperature, the ice ages' chart cut to the years shown. Each loaded the
+ * first time its layer is on over the years.
+ */
+
+import { loadAtmosphere } from '../../data/atmosphere';
+import { loadHoloceneTemperature } from '../../data/holoceneTemperature';
+import type { LoadOnce } from '../../state/loadOnce';
+import type { ViewState } from '../../state/viewState';
+import type { PartContext } from '../part';
+import { co2Shown, createCo2Strip } from './co2Strip';
+import { createTemperatureStrip, temperatureShown } from './temperatureStrip';
+
+export interface RecordStrips {
+  readonly co2: HTMLElement;
+  readonly temperature: HTMLElement;
+  /** Draw them for the view and the years shown. */
+  show(state: ViewState, shown: { readonly first: number; readonly last: number }): void;
+}
+
+/**
+ * The strips, each record loaded by `once` when first wanted; dragged along the temperature,
+ * the years go to the year `onYear` hears.
+ */
+export function recordStrips(
+  context: Pick<PartContext, 'base' | 'fetchJson' | 'why'>,
+  once: <T>(what: string, fetch: () => Promise<T>) => LoadOnce<T>,
+  onYear: (year: number) => void,
+): RecordStrips {
+  const { base, fetchJson } = context;
+  const co2 = createCo2Strip(context.why('air', 'Air'));
+  const temperature = createTemperatureStrip(onYear, context.why('temperature', 'Temperature'));
+  const atmosphere = once('the air’s carbon dioxide', () =>
+    loadAtmosphere(`${base}data/atmosphere.json`, fetchJson),
+  );
+  const records = once('the temperature over the years', () =>
+    loadHoloceneTemperature(`${base}data/holocene-temperature.json`, fetchJson),
+  );
+  return {
+    co2: co2.root,
+    temperature: temperature.root,
+    show(state, shown) {
+      co2.render(co2Shown(state, atmosphere, shown));
+      temperature.render(temperatureShown(state, records, shown));
+    },
+  };
+}

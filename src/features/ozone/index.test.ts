@@ -113,7 +113,7 @@ describe('the ozone layer as a feature', () => {
     ]);
   });
 
-  it('Given it on, Then it loads once, and draws each year’s October once its map has come, the hole’s cap until then, and nothing for years outside', async () => {
+  it('Given it on, Then it loads once, and draws each year’s October once its map has come, nothing in its place until then, the hole’s cap if it cannot come, and nothing for years outside', async () => {
     const { context, caps, panels, refresh } = fakeContext();
     const shown = ozoneFeature.mount(context, context);
     shown.show?.(inYear(2006), JD);
@@ -122,13 +122,14 @@ describe('the ozone layer as a feature', () => {
       expect(refresh).toHaveBeenCalledOnce();
     });
     shown.show?.(inYear(2006), JD);
-    // At once the hole as a cap of its mean area, while that October's map is fetched.
-    expect(caps.at(-1)).toEqual({ capMkm2: 26.6 });
+    // While that October's map is fetched, nothing on the globe: no cap for a moment before
+    // the map (a flicker); its record in words and beside the globe at once.
+    expect(caps).toEqual([]);
     expect(panels.at(-1)).toMatchObject({
       text: '2006: 26.6 million km², lowest 98 DU.',
       map: null,
     });
-    expect(shown.said?.()).toContain('Drawn as a cap of that area');
+    expect(shown.said?.()).toMatch(/^The Antarctic ozone hole in the spring of 2006/);
     await vi.waitFor(() => {
       expect(refresh).toHaveBeenCalledTimes(2);
     });
@@ -148,9 +149,10 @@ describe('the ozone layer as a feature', () => {
     shown.show?.(inYear(2006), JD);
     expect(caps).toHaveLength(drawn);
 
-    // 1995: no satellite measured the hole day by day, but the reanalysis has its October.
+    // 1995: no satellite measured the hole day by day, but the reanalysis has its October;
+    // the year before's map stays until it comes.
     shown.show?.(inYear(1995), JD);
-    expect(caps.at(-1)).toBeNull();
+    expect(caps.at(-1)).toMatchObject({ map: { year: 2006 } });
     expect(shown.said?.()).toMatch(/No satellite measured/);
     await vi.waitFor(() => {
       expect(refresh).toHaveBeenCalledTimes(3);
@@ -159,17 +161,19 @@ describe('the ozone layer as a feature', () => {
     expect(caps.at(-1)).toMatchObject({ map: { year: 1995 } });
     expect(shown.said?.()).toContain('NASA’s record leaves it empty');
 
-    // A map that cannot be fetched: the cap stays.
+    // A map that cannot be fetched: the hole's cap instead.
     shown.show?.(inYear(1990), JD);
-    await Promise.resolve();
-    await Promise.resolve();
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(4);
+    });
     shown.show?.(inYear(1990), JD);
     expect(caps.at(-1)).toEqual({ capMkm2: 19.2 });
+    expect(shown.said?.()).toContain('Drawn as a cap of that area');
 
     // 1975: before NASA's record, the reanalysis's map alone, with its gaps said.
     shown.show?.(inYear(1975), JD);
     await vi.waitFor(() => {
-      expect(refresh).toHaveBeenCalledTimes(4);
+      expect(refresh).toHaveBeenCalledTimes(5);
     });
     shown.show?.(inYear(1975), JD);
     expect(caps.at(-1)).toMatchObject({ map: { year: 1975 } });
@@ -220,7 +224,11 @@ describe('the ozone layer as a feature', () => {
       expect(refresh).toHaveBeenCalledTimes(3);
     });
     shown.show?.(inYear(2007), JD);
-    expect(caps.at(-1)).toEqual({ capMkm2: expect.any(Number) as unknown });
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(4);
+    });
+    shown.show?.(inYear(2007), JD);
+    expect(caps.at(-1)).toMatchObject({ map: { year: 2007 } });
     expect(notify).toHaveBeenCalledOnce();
   });
 
@@ -232,9 +240,11 @@ describe('the ozone layer as a feature', () => {
     await vi.waitFor(() => {
       expect(refresh).toHaveBeenCalledOnce();
     });
-    // Until its season has come: no surface yet.
+    // Until its season has come: nothing yet, not the year's map for a moment (a flicker).
     shown.show?.(september, JD);
-    expect(surfaces.at(-1)).toBeNull();
+    expect(surfaces).toEqual([]);
+    expect(caps).toEqual([]);
+    expect(panels.at(-1)).toMatchObject({ surface: false, map: null });
     await vi.waitFor(() => {
       shown.show?.(september, JD);
       expect(surfaces.at(-1)).toMatchObject({ rows: 61, columns: 120 });
@@ -256,8 +266,12 @@ describe('the ozone layer as a feature', () => {
     expect(surfaces).toHaveLength(drawn + 1);
     expect(surfaces.at(-1)).not.toBe(surfaces.at(-2));
 
-    // A date outside the season: the year's map again; the layer off takes the surface away.
-    shown.show?.(inYear(2006), JD);
+    // A date outside the season: the year's map again, once it has come (the surface stays
+    // until then); the layer off takes the surface away.
+    await vi.waitFor(() => {
+      shown.show?.(inYear(2006), JD);
+      expect(caps.at(-1)).toMatchObject({ map: { year: 2006 } });
+    });
     expect(surfaces.at(-1)).toBeNull();
     expect(panels.at(-1)).toMatchObject({ surface: false });
     shown.show?.({ ...september, layers: off.layers }, JD);

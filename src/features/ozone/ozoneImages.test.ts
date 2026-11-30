@@ -8,12 +8,12 @@ const maps = served as unknown as OzoneMaps;
 const picture = { width: 361, height: 181 } as unknown as HTMLImageElement;
 
 describe('each October’s image', () => {
-  it('Given a year first shown, Then its file is asked for once, and it is there once it has come', async () => {
+  it('Given a year first shown, Then its file is asked for once, still coming (not none) until it has come, then there', async () => {
     const arrived = vi.fn();
     const load = vi.fn(() => Promise.resolve(picture));
     const image = ozoneImages('/base/', arrived, load);
-    expect(image(maps, 2006)).toBeNull();
-    expect(image(maps, 2006)).toBeNull();
+    expect(image(maps, 2006)).toBe('coming');
+    expect(image(maps, 2006)).toBe('coming');
     expect(load).toHaveBeenCalledExactlyOnceWith('/base/data/ozone/october-2006.png');
     await vi.waitFor(() => {
       expect(arrived).toHaveBeenCalledOnce();
@@ -28,15 +28,15 @@ describe('each October’s image', () => {
     expect(load).not.toHaveBeenCalled();
   });
 
-  it('Given an image that cannot be fetched, Then there is none, and it is not asked for again', async () => {
+  it('Given an image that cannot be fetched, Then there is none, said once, and it is not asked for again', async () => {
     const arrived = vi.fn();
     const load = vi.fn(() => Promise.reject(new Error('offline')));
     const image = ozoneImages('/', arrived, load);
-    expect(image(maps, 1990)).toBeNull();
+    expect(image(maps, 1990)).toBe('coming');
     await Promise.resolve();
     await Promise.resolve();
     expect(image(maps, 1990)).toBeNull();
     expect(load).toHaveBeenCalledOnce();
-    expect(arrived).not.toHaveBeenCalled();
+    expect(arrived).toHaveBeenCalledOnce();
   });
 });
