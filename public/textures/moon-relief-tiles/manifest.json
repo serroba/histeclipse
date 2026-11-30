@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "credit": "LRO LOLA heights (Smith et al. 2010, doi:10.1029/2010GL043751), the USGS Astrogeology global mosaic at 118 m (2014); NASA, public domain",
+  "source": "https://astrogeology.usgs.gov/search/map/moon_lro_lola_dem_118m",
+  "tileSize": 720,
+  "border": 2,
+  "path": "{z}/{x}/{y}.webp",
+  "offset": 32768,
+  "heightStep": 0.5,
+  "radiusKm": 1737.4,
+  "level": {
+    "z": 6,
+    "columns": 128,
+    "rows": 64
+  },
+  "region": {
+    "x0": 91,
+    "x1": 103,
+    "y0": 29,
+    "y1": 34
+  },
+  "sources": [
+    {
+      "url": "https://asc-pds-services.s3.us-west-2.amazonaws.com/mosaic/Lunar_LRO_LOLA_Global_LDEM_118m_Mar2014.tif",
+      "etag": "\"722bebaeb337b9afc8b24ae5bd817aa3-1013\"",
+      "windowSha256": "090938fbdc474f81aeeef25f543981a80dec4c4b47e6aec0f9478198f06358c9"
+    }
+  ]
+}

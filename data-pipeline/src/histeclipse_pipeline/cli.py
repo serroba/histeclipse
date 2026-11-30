@@ -71,6 +71,7 @@ from histeclipse_pipeline.macrostrat import fetch_rocks
 from histeclipse_pipeline.marine_diversity import write_rates
 from histeclipse_pipeline.measured_warming import fetch_measured_warming
 from histeclipse_pipeline.moon_orbits import fetch_dwarf_planets, fetch_moon_orbits
+from histeclipse_pipeline.moon_relief_tiles import fetch_moon_relief_tiles
 from histeclipse_pipeline.natural_forcing import fetch_natural_forcing
 from histeclipse_pipeline.near_earth import fetch_near_earth
 from histeclipse_pipeline.ocean_currents import fetch_ocean_currents
@@ -406,6 +407,12 @@ def earth_tiles(args: Arguments) -> int:  # pragma: no cover - needs network acc
     """Cut Earth's Blue Marble, full size and at 500 m, into tiles for the closest views."""
     written = fetch_earth_tiles(args.out, Path(".cache/planet-maps"))
     return _say(f"wrote {written / 1e6:.1f} MB of tiles to {args.out}")
+
+
+def moon_relief_tiles(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Cut the Moon's heights round its east limb (LOLA, 118 m) into tiles for Earthrise."""
+    written = fetch_moon_relief_tiles(args.out, Path(".cache/moon-relief"))
+    return _say(f"wrote {written / 1e6:.1f} MB of the Moon's relief tiles to {args.out}")
 
 
 def relief_tiles(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1133,6 +1140,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         earth_tiles,
         "cut Earth's Blue Marble (full size and 500 m) into tiles fetched only for the view",
         "output folder (public/textures/earth-tiles)",
+    ),
+    "moon-relief-tiles": (
+        moon_relief_tiles,
+        "cut the Moon's heights round its east limb (LOLA, 118 m) into tiles for Earthrise",
+        "output folder (public/textures/moon-relief-tiles)",
     ),
     "relief-tiles": (
         relief_tiles,

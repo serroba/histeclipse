@@ -144,6 +144,11 @@
       "writes": ["public/textures/earth-tiles"],
       "fetches": []
     },
+    "histeclipse-pipeline moon-relief-tiles": {
+      "what": "cut the Moon's heights round its east limb (LOLA, 118 m) into tiles for Earthrise",
+      "writes": ["public/textures/moon-relief-tiles"],
+      "fetches": ["asc-pds-services.s3.us-west-2.amazonaws.com", "astrogeology.usgs.gov"]
+    },
     "histeclipse-pipeline relief-tiles": {
       "what": "cut today's heights (ETOPO 2022, 2' and 4') into tiles for the ice-age globe close up",
       "writes": ["public/textures/relief-tiles"],
