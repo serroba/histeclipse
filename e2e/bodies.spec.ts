@@ -96,6 +96,25 @@ test('Earthrise: Earth over the Moon’s horizon from lunar orbit, the ground in
       })
       .toBeGreaterThan(0);
   });
+  await test.step('When they stand in Mare Smythii, Then the view is on the ground there, in relief, and Apollo 8 is not offered (#1465)', async () => {
+    const stands = page.getByRole('group', { name: 'Earthrise seen from' });
+    const smythii = stands.getByRole('button', { name: 'Mare Smythii' });
+    await smythii.click();
+    await expect(smythii).toHaveAttribute('aria-pressed', 'true');
+    await expect(page).toHaveURL(/stand=smythii/);
+    await expect(page.getByTestId('earthrise-moment')).toContainText('1.5° S, 88° E');
+    await expect(page.getByTestId('earthrise-photo')).toBeHidden();
+    await expect(page.getByTestId('earthrise-go')).toBeHidden();
+    // Its own tile, the ring round it, and further out ahead.
+    await expect
+      .poll(async () => Number((await globe.getAttribute('data-moon-relief'))?.split('/')[0]), {
+        timeout: 30_000,
+      })
+      .toBeGreaterThan(9);
+    await stands.getByRole('button', { name: 'Lunar orbit' }).click();
+    await expect(page).not.toHaveURL(/stand=/);
+    await expect(page.getByTestId('earthrise-photo')).toBeVisible();
+  });
   await test.step('Then Sources names the Moon close up beside Earth, with the photograph', async () => {
     await openSources(page);
     await expect(page.getByTestId('sources-list').locator('.why-row-title')).toContainText([

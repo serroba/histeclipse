@@ -8,6 +8,7 @@ import {
   tileAt,
   tileId,
   tileRect,
+  tilesAround,
   tilesInView,
   viewRays,
   type TileCamera,
@@ -168,5 +169,36 @@ describe('the tile beneath', () => {
     expect(parentTile(FULL, { z: 5, x: 36, y: 11 }, sharper)).toEqual({ z: 4, x: 18, y: 5 });
     expect(parentTile(FULL, { z: 5, x: 63, y: 31 }, sharper)).toEqual({ z: 4, x: 31, y: 15 });
     expect(parentTile(FULL, { z: 5, x: 0, y: 0 }, sharper)).toEqual({ z: 4, x: 0, y: 0 });
+  });
+});
+
+describe('the tiles round a camera on the ground (#1465)', () => {
+  /** The Moon's height tiles: 128 by 64, 2.8125° a side. */
+  const MOON: TileLevel = { z: 6, columns: 128, rows: 64 };
+  // Standing in Mare Smythii, 3.8 km under the mean sphere, looking west.
+  const eye = geoToVector({ latitude: -1.5, longitude: 88 }, 1 - 3765 / 1_737_400);
+  const west = geoToVector({ latitude: 0, longitude: -2 });
+  const near = tilesAround(MOON, eye, west, 2);
+
+  it('starts with its own tile, then the ring round it whichever way it looks', () => {
+    expect(near[0]).toEqual({ key: { z: 6, x: 95, y: 32 }, ring: 0 });
+    const ring = near.filter(({ ring: each }) => each === 1).map(({ key }) => key);
+    expect(ring).toHaveLength(8);
+    expect(ring).toContainEqual({ z: 6, x: 96, y: 32 });
+    expect(near.map(({ ring: each }) => each)).toEqual(near.map(({ ring: each }) => each).sort());
+  });
+
+  it('reaches further out only ahead', () => {
+    const far = near.filter(({ ring }) => ring === 2).map(({ key }) => key);
+    expect(far).toContainEqual({ z: 6, x: 93, y: 32 });
+    expect(far).not.toContainEqual({ z: 6, x: 97, y: 32 });
+  });
+
+  it('wraps round the map’s edge, and stops at its top and bottom', () => {
+    const edge = tilesAround(MOON, geoToVector({ latitude: 89, longitude: 179 }), west, 1);
+    const keys = edge.map(({ key }) => key);
+    expect(keys).toContainEqual({ z: 6, x: 0, y: 0 });
+    expect(keys.every(({ y }) => y >= 0)).toBe(true);
+    expect(keys).toHaveLength(6);
   });
 });

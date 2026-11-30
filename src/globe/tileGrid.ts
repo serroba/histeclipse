@@ -11,7 +11,7 @@
  * base map until the camera moves.
  */
 
-import { vectorToGeo, type Vector3Tuple } from './geo';
+import { geoToVector, vectorToGeo, type Vector3Tuple } from './geo';
 
 export interface TileLevel {
   readonly z: number;
@@ -142,6 +142,43 @@ export function tilesInView(level: TileLevel, camera: TileCamera, limit: number)
     .sort((a, b) => a.distance - b.distance)
     .slice(0, limit)
     .map(({ key }) => key);
+}
+
+/** A tile near the camera, and how many tiles out from the camera's own it lies (0, 1, 2…). */
+export interface TileNear {
+  readonly key: TileKey;
+  readonly ring: number;
+}
+
+/**
+ * The tiles of `level` within `rings` of the one under `eye` (a point near the unit sphere),
+ * nearest first, for a camera on the ground, which sees too little of the sphere for rays to
+ * find: its own tile and the ring round it always, those further out only ahead of it (their
+ * middle in front of the camera, along `forward`). Away from the poles; the map's edge wraps.
+ */
+export function tilesAround(
+  level: TileLevel,
+  eye: Vector3Tuple,
+  forward: Vector3Tuple,
+  rings: number,
+): TileNear[] {
+  const own = tileAt(level, eye);
+  const near: TileNear[] = [];
+  for (let dy = -rings; dy <= rings; dy += 1) {
+    const y = own.y + dy;
+    if (y < 0 || y >= level.rows) continue;
+    for (let dx = -rings; dx <= rings; dx += 1) {
+      const x = (own.x + dx + level.columns) % level.columns;
+      const ring = Math.max(Math.abs(dx), Math.abs(dy));
+      const middle = geoToVector({
+        latitude: 90 - ((y + 0.5) / level.rows) * 180,
+        longitude: ((x + 0.5) / level.columns) * 360 - 180,
+      });
+      const ahead = dot(forward, [middle[0] - eye[0], middle[1] - eye[1], middle[2] - eye[2]]);
+      if (ring <= 1 || ahead > 0) near.push({ key: { z: level.z, x, y }, ring });
+    }
+  }
+  return near.sort((a, b) => a.ring - b.ring);
 }
 
 /**

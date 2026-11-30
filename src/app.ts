@@ -666,7 +666,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
       name: 'viewpoint',
       when: on(VIEWPOINT),
       draw: (state) => {
-        globe.setViewpoint(state.view);
+        globe.setViewpoint(state.view, state.stand);
       },
     },
     { name: 'viewSwitch', when: on(VIEW_SWITCH), draw: showViewSwitch },

@@ -52,3 +52,36 @@
 .earthrise-credit {
   white-space: nowrap;
 }
+
+/* Where Earthrise is seen from (#1465): lunar orbit, or a place on the ground. */
+.earthrise-stands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.earthrise-stand {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--panel-border);
+  border-radius: 18px;
+  background: rgb(255 255 255 / 0.04);
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.earthrise-stand[aria-pressed='true'] {
+  background: rgb(120 200 150 / 0.22);
+  color: var(--ink);
+}
+
+.earthrise-note {
+  max-width: 36ch;
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 12px;
+  line-height: 1.35;
+}

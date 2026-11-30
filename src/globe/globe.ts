@@ -5,6 +5,7 @@
 
 import type { DwarfOrbits, DwarfPlanet } from '../astro/dwarfPlanets';
 import type { Focus } from './focus';
+import type { MoonStand } from '../state/slices/display';
 import type { MoonName, MoonOrbits } from '../astro/moonOrbits';
 import type { Orbiting, AnyPlanet } from '../astro/planets';
 import type { ArrivalGrid } from '../data/dispersal';
@@ -151,8 +152,9 @@ export interface Globe {
   /**
    * Fly to a viewpoint. Attached viewpoints follow the bodies as time moves and wait for the
    * Moon's position if it has not loaded yet; 'free' returns to the last orbiting camera.
+   * Earthrise is seen from `stand`: lunar orbit, or a place on the Moon's ground (#1465).
    */
-  setViewpoint(viewpoint: Viewpoint): void;
+  setViewpoint(viewpoint: Viewpoint, stand?: MoonStand): void;
   /** Pixels panels cover at the top, the bottom and the right; the globe centres in the rest. */
   setInsets(
     insets: Partial<Readonly<{ top: number; bottom: number; right: number; left: number }>>,

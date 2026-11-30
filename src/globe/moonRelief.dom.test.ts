@@ -1,12 +1,20 @@
 // @vitest-environment happy-dom
-import { PerspectiveCamera, Texture, Vector3 } from 'three';
+import { Mesh, PerspectiveCamera, Quaternion, SphereGeometry, Texture, Vector3 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 
 import manifest from '../../public/textures/moon-relief-tiles/manifest.json';
 import { aimCamera } from './cameraPoses';
 import { createMoonMesh } from './moonMesh';
 import { moonReliefPart, type MoonReliefFetch } from './moonRelief';
-import { earthrisePose, type CameraPose } from './spaceFrame';
+import { geoToVector } from './geo';
+import { EYE_METRES, MOON_SITES } from './moonSites';
+import {
+  EARTH_RADIUS_KM,
+  earthrisePose,
+  MOON_RADIUS_EARTH_RADII,
+  standingPose,
+  type CameraPose,
+} from './spaceFrame';
 
 /** The Moon 60 Earth radii off, facing Earth as the bodies place it, and drawn. */
 function placedMoon(): ReturnType<typeof createMoonMesh> {
@@ -181,5 +189,57 @@ describe('the Moon’s ground in relief at Earthrise (#1464)', () => {
     expect(fetches.asked).toEqual([]);
     expect(moon.scale.x).toBe(1);
     expect(container.dataset['moonRelief']).toBe('0/0/0');
+  });
+
+  it('Given the camera standing in Mare Smythii, Then the ground underfoot is drawn a vertex a cell, the ring round it finer than the rest (#1465)', async () => {
+    const moon = placedMoon();
+    const { camera } = earthriseCamera(moon);
+    const site = MOON_SITES.smythii;
+    // The Moon's map turned as the mesh turns it (`bodiesInSpace.ts`).
+    const turn = moon.quaternion
+      .clone()
+      .multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), -Math.PI / 2));
+    const up = new Vector3(...geoToVector(site)).applyQuaternion(turn);
+    const eyes = (site.groundMetres + EYE_METRES) / 1000 / EARTH_RADIUS_KM;
+    const pose = standingPose(
+      [moon.position.x, moon.position.y, moon.position.z],
+      [up.x, up.y, up.z],
+      MOON_RADIUS_EARTH_RADII + eyes,
+    );
+    aimCamera(camera, new Vector3(), pose);
+    camera.updateMatrixWorld(true);
+    const container = document.createElement('div');
+    container.dataset['view'] = 'earthrise';
+    const fetches = served();
+    const part = moonReliefPart(
+      moon,
+      camera,
+      container,
+      { invalidate: vi.fn() },
+      '/m.jpg',
+      fetches,
+    );
+    for (let frame = 0; frame < 8; frame += 1) {
+      part.beforeRender?.(frame);
+      await settle();
+    }
+    expect(fetches.asked[0]).toMatch(/\/6\/95\/32\.webp$/);
+    const segments = (): number[] =>
+      (moon.children[0]?.children ?? []).flatMap((mesh) =>
+        mesh.visible && mesh instanceof Mesh && mesh.geometry instanceof SphereGeometry
+          ? [mesh.geometry.parameters.widthSegments]
+          : [],
+      );
+    expect(segments().filter((each) => each === 720)).toHaveLength(1);
+    expect(segments().filter((each) => each === 120)).toHaveLength(8);
+    expect(segments().length).toBeGreaterThan(9);
+    // Back up in orbit, every patch is drawn coarse again.
+    const orbit = earthriseCamera(moon).pose;
+    aimCamera(camera, new Vector3(), orbit);
+    camera.updateMatrixWorld(true);
+    part.beforeRender?.(9);
+    await settle();
+    part.beforeRender?.(10);
+    expect(new Set(segments())).toEqual(new Set([48]));
   });
 });

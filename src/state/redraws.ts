@@ -51,7 +51,7 @@ export const SKY_SHOWN: Watch = (s) => (s.mode === 'sky' ? SKY(s) : [s.mode]);
 
 /** The body or craft in focus, its view from where, and the place picked: the globe's own. */
 export const FOCUS: Watch = (s) => [s.focus, s.on];
-export const VIEWPOINT: Watch = (s) => [s.view];
+export const VIEWPOINT: Watch = (s) => [s.view, s.stand];
 export const LOCATION: Watch = (s) => [s.location];
 /** The place's pin: the place, and whether deep time hides it (#948). */
 const PLACE_PIN: Watch = (s) => [s.location, s.ma === null];

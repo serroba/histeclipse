@@ -23,6 +23,9 @@ import {
   MOON_RADIUS_EARTH_RADII,
   sceneFromKm,
   sceneRotation,
+  standingPose,
+  STANDING_FOV_DEGREES,
+  type CameraPose,
   toScene,
 } from './spaceFrame';
 
@@ -328,5 +331,63 @@ describe('Earthrise as the Moon nods (#1465)', () => {
     const degrees = (radians: number): number => (radians * 180) / Math.PI;
     expect(degrees(Math.atan2(y, x))).toBeCloseTo(115.6, 1);
     expect(degrees(Math.atan2(z, Math.hypot(x, y)))).toBeCloseTo(-0.4, 1);
+  });
+});
+
+describe('standingPose (#1465)', () => {
+  const moon: Vector3 = [0, 0, -60];
+  const minus = (a: Vector3, b: Vector3): Vector3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const unit = (a: Vector3): Vector3 => {
+    const length = Math.hypot(...a);
+    return [a[0] / length, a[1] / length, a[2] / length];
+  };
+  const dot = (a: Vector3, b: Vector3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const degrees = (radians: number): number => (radians * 180) / Math.PI;
+  /** The way up at a place `from` degrees round from the point under Earth, toward +X. */
+  const upAt = (from: number): Vector3 => {
+    const angle = (from * Math.PI) / 180;
+    return [Math.sin(angle), 0, Math.cos(angle)];
+  };
+  /** How high a direction stands over the level at a pose, degrees. */
+  const height = (pose: CameraPose, direction: Vector3): number =>
+    degrees(Math.asin(dot(unit(direction), pose.up ?? [0, 0, 0])));
+
+  it('stands at the eyes, its way up the ground’s, looking Earth’s way', () => {
+    const up = upAt(88);
+    const pose = standingPose(moon, up, MOON_RADIUS_EARTH_RADII);
+    expect(Math.hypot(...minus(pose.eye, moon))).toBeCloseTo(MOON_RADIUS_EARTH_RADII, 12);
+    expect(pose.up).toEqual(up);
+    // Looking the way Earth is: the place, Earth and the look all lie in the plane y = 0.
+    const look = unit(minus(pose.target, pose.eye));
+    expect(look[1]).toBeCloseTo(0, 12);
+    expect(dot(look, unit(minus([0, 0, 0], pose.eye)))).toBeGreaterThan(0.99);
+  });
+
+  it('frames Earth just up with the horizon low, at the narrowest lens', () => {
+    const pose = standingPose(moon, upAt(88), MOON_RADIUS_EARTH_RADII);
+    const toEarth = minus([0, 0, 0], pose.eye);
+    // 2° round from the edge, less the quarter degree the Moon's radius lowers Earth by.
+    expect(height(pose, toEarth)).toBeCloseTo(1.74, 2);
+    expect(pose.fovDegrees).toBe(STANDING_FOV_DEGREES);
+    // The horizon a third of the way up the view, Earth within it.
+    expect(height(pose, minus(pose.target, pose.eye))).toBeCloseTo(STANDING_FOV_DEGREES / 6, 6);
+  });
+
+  it('widens the lens as Earth climbs, keeping both it and the horizon in view', () => {
+    const pose = standingPose(moon, upAt(70), MOON_RADIUS_EARTH_RADII);
+    const toEarth = minus([0, 0, 0], pose.eye);
+    const earth = height(pose, toEarth);
+    expect(earth).toBeCloseTo(20, 0);
+    expect(pose.fovDegrees).toBeGreaterThan(earth + 1);
+    const look = height(pose, minus(pose.target, pose.eye));
+    expect(look - pose.fovDegrees / 2).toBeLessThan(0);
+    expect(earth + 1 - look).toBeLessThan(pose.fovDegrees / 2);
+  });
+
+  it('with Earth set, keeps its way and the horizon a third of the way up', () => {
+    const pose = standingPose(moon, upAt(95), MOON_RADIUS_EARTH_RADII);
+    expect(height(pose, minus([0, 0, 0], pose.eye))).toBeLessThan(-4);
+    expect(pose.fovDegrees).toBe(STANDING_FOV_DEGREES);
+    expect(height(pose, minus(pose.target, pose.eye))).toBeCloseTo(STANDING_FOV_DEGREES / 6, 6);
   });
 });
