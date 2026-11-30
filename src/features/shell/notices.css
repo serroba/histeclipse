@@ -69,9 +69,10 @@
 @media (max-width: 600px) {
   .notices {
     top: auto;
-    /* Left of the zoom rail (6px from the edge, 36px wide), and above the bottom panel, either
-       of which would otherwise cover it (#944). */
-    right: 50px;
+    /* Left of the zoom rail (6px from the edge, its buttons 44px wide, its icons' column 4px
+       more for the rings, #1453), and above the bottom panel, either of which would otherwise
+       cover it (#944). */
+    right: 54px;
     bottom: calc(var(--free-bottom, 0px) + 8px);
     left: 12px;
     max-width: none;
