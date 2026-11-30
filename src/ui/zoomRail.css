@@ -65,17 +65,12 @@
   scrollbar-color: var(--panel-border) transparent;
 }
 
-/* With the layers, it gives way first, so the zoom keeps its track, but keeps room for two or
-   three icons before the zoom's parts give way (touch.css, 1000) down to theirs. */
+/* With the layers, it gives way first, so the zoom keeps its track, but keeps a share of the
+   rail, up to two or three icons, before the zoom's track gives way, down to none: however short
+   the rail, the layers stay on it and scroll (#1453). */
 .zoom-rail .rail-icons[data-layered] {
   flex: 0 100000 auto;
-  min-height: 132px;
-}
-
-/* Where the rail is short and zooming the layers wait in Layers (layerRail.css): no room kept. */
-.zoom-rail.is-short[data-zooming] .rail-icons {
-  flex: none;
-  min-height: 0;
+  min-height: min(132px, 40%);
 }
 
 .zoom-rail .rail-icons > * {
@@ -126,10 +121,11 @@
 
 .zoom-track {
   position: relative;
-  /* As tall as there is room for, up to 200px. */
+  /* As tall as there is room for, up to 200px; on a short rail down to none, + and − still
+     zooming, so the icons under it keep their share (#1453). */
   flex: 0 1 200px;
   width: 36px;
-  min-height: 60px;
+  min-height: 0;
 }
 
 .zoom-slider {

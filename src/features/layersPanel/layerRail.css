@@ -39,12 +39,6 @@
   gap: 6px;
 }
 
-/* Where the rail is short (layout.ts) and zooming, the zoom keeps the room: the layers wait in
-   Layers at the top. In deep time, with no zoom, they keep the rail. */
-.zoom-rail.is-short[data-zooming] .rail-layers {
-  display: none;
-}
-
 /* Each group set off from the next by a short rule. */
 .rail-layer-group + .rail-layer-group {
   padding-top: 10px;
