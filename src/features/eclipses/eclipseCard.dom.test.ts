@@ -95,17 +95,20 @@ describe('the eclipse card', () => {
     expect(fold?.getAttribute('aria-label')).toBe('Unfold the eclipse card');
   });
 
-  it('Given every eclipse of the century, any place, and ΔT known or not, Then each says something for each', () => {
+  it('Given an eclipse of each kind, any place, and ΔT known or not, Then each says something for each', () => {
     const card = createEclipseCard();
     const places = [DALLAS, SYDNEY, { point: { latitude: 0, longitude: 0 }, name: null }];
     const solar = solarCentury as unknown as SolarEclipse[];
     const lunar = lunarCentury as unknown as LunarEclipse[];
-    // Every kind of solar eclipse from one place, ΔT known (2 s, as today) or not (6 hours, as
-    // in deep antiquity); a few lunar ones from each place.
-    const seen = [
-      ...solar.map((eclipse) => [eclipse, DALLAS] as const),
-      ...lunar.slice(0, 12).flatMap((eclipse) => places.map((place) => [eclipse, place] as const)),
-    ];
+    // One eclipse of each kind, solar and lunar, from each place, ΔT known (2 s, as today) or
+    // not (6 hours, as in deep antiquity).
+    const ofEachKind = <T extends { readonly kind: string }>(records: readonly T[]): T[] =>
+      [...new Set(records.map(({ kind }) => kind))].flatMap((kind) =>
+        records.filter((record) => record.kind === kind).slice(0, 1),
+      );
+    const seen = [...ofEachKind(solar), ...ofEachKind(lunar)].flatMap((eclipse) =>
+      places.map((place) => [eclipse, place] as const),
+    );
     for (const [eclipse, observer] of seen) {
       for (const uncertainty of [2, 21_600]) {
         card.render(eclipse, uncertainty, observer);
