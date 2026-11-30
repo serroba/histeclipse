@@ -42,9 +42,9 @@ export function whenIdle(run: () => void): void {
 type Pixels = Uint8ClampedArray;
 
 /**
- * The surface on a date once its season has come; null until then, on a date outside every
- * season, or if the season cannot be fetched (it is not asked for again). `arrived` hears when
- * a season comes.
+ * The surface on a date once its season has come, `'coming'` until then; null on a date
+ * outside every season, or if the season cannot be fetched (it is not asked for again).
+ * `arrived` hears when a season comes, or cannot: the year's map is shown instead.
  *
  * Playing through a season, the next is asked for ahead, and the one before for playing back,
  * once the season shown is read and the page is idle (#819): so the fetch and the decoding of an
@@ -60,7 +60,7 @@ export function ozoneSeasons(
 ): (
   shell: OzoneShell,
   date: { readonly year: number; readonly month: number; readonly day: number },
-) => ShellDay | null {
+) => ShellDay | 'coming' | null {
   // There, still coming (null), or never (false).
   const seasons = new Map<number, Pixels | null | false>();
   let focus = 0;
@@ -81,8 +81,8 @@ export function ozoneSeasons(
       (pixels) => {
         seasons.set(year, pixels ?? false);
         evict();
-        if (pixels === null) return;
         arrived();
+        if (pixels === null) return;
         if (year === focus) {
           later(() => {
             ask(shell, focus + 1);
@@ -92,6 +92,7 @@ export function ozoneSeasons(
       },
       () => {
         seasons.set(year, false);
+        arrived();
       },
     );
   }
@@ -105,7 +106,7 @@ export function ozoneSeasons(
     const known = seasons.get(year);
     if (known === null) {
       const near = last?.day.of.season.year;
-      return near !== undefined && Math.abs(near - year) === 1 ? (last?.day ?? null) : null;
+      return near !== undefined && Math.abs(near - year) === 1 ? (last?.day ?? 'coming') : 'coming';
     }
     if (known === false || known === undefined) return null;
     const key = `${String(year)}:${String(of.day)}`;

@@ -3,7 +3,8 @@
  * each spring since 1979 as a cap of its mean area round the South Pole, and beside the globe
  * the hole's area and the ozone-depleting gases since, the year shown marked. Where the MSR-2
  * reanalysis has the year (1970 on), the globe shows instead that October's ozone over the whole
- * Earth, the hole in its own shape, each year's map fetched when first shown. On a day from
+ * Earth, the hole in its own shape, each year's map fetched when first shown (the globe kept as
+ * it is until it comes, not the cap drawn for a moment before it). On a day from
  * July to December of 2003 to 2025, the globe shows that day's ozone layer as a surface round
  * the Earth (#804), its season fetched when first shown. Loaded with the
  * layer; a year the record lacks is said, not drawn. A load that fails is said on its chip, and
@@ -42,6 +43,23 @@ interface Shown {
   readonly drawn: OzoneDrawn;
   readonly said: string;
   readonly view: OzoneView;
+}
+
+/**
+ * What a year shows while its picture is still coming (its October's map, or its day's surface):
+ * its record in words and beside the globe; the globe is left as it is, not given the hole's cap
+ * for a moment before the picture comes (the flicker of the layer's first showing).
+ */
+function comingShown(history: OzoneHistory, year: number): Omit<Shown, 'drawn'> {
+  return {
+    said: ozoneWords(history, year),
+    view: {
+      charts: ozoneCharts(history, year),
+      text: ozoneLine(history, year),
+      map: null,
+      surface: false,
+    },
+  };
 }
 
 /** What a year shows: on the globe its October's map, else the hole's cap; and in words. */
@@ -171,9 +189,16 @@ export const ozoneFeature = feature({
           return;
         }
         const shell = shellDay(record.shell, date);
+        const map = shell === null ? mapImage(record.maps, date.year) : null;
+        if (shell === 'coming' || map === 'coming') {
+          const coming = comingShown(record.history, date.year);
+          said = coming.said;
+          panel.update(coming.view);
+          return;
+        }
         const shown =
           shell === null
-            ? yearShown(record.history, record.maps, mapImage(record.maps, date.year), date.year)
+            ? yearShown(record.history, record.maps, map, date.year)
             : dayShown(record, shell);
         cap.update(shown.drawn);
         surface.update(shell?.field ?? null);
