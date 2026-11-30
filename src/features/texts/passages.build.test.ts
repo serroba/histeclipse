@@ -4,7 +4,14 @@
  * `pnpm vitest run src/features/texts/passages.build.test.ts -u`.
  */
 
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { describe, expect, it } from 'vitest';
+
+import { LIFE_GROUPS, parseLife } from '../../data/lifeStories';
+// From its own module, as the extinctions' are: the finder's names load only with the finder.
+import { animalPassages } from '../life/passages';
 
 import telescopes from '../../../public/data/telescopes.json';
 import { loadTelescopes } from '../../data/telescopes';
@@ -35,20 +42,24 @@ import {
 } from '../../text/passages';
 
 const serve = (body: unknown) => () => Promise.resolve(new Response(JSON.stringify(body)));
+const LIFE = join(import.meta.dirname, '../../../public/data/life-stories');
+const lifeGroups = LIFE_GROUPS.map((group) =>
+  parseLife(JSON.parse(readFileSync(join(LIFE, `${group}.json`), 'utf8'))),
+);
 
 describe('the passages file', () => {
-  it('Given the whys, the moons, the famous eclipses, the missions, the stories, the telescopes and the extinctions, Then the file kept is what they make', async () => {
+  it('Given the whys, the moons, the famous eclipses, the missions, the stories, the telescopes, the extinctions and the animals, Then the file kept is what they make', async () => {
     const famous = await loadFamousEclipses('famous-eclipses.json', serve(eclipses));
     const record = await loadSpacecraft('spacecraft.json', serve(spacecraft));
     const built: Passages = {
-      schemaVersion: 3,
+      schemaVersion: 4,
       // The header (#1318): the site's own texts, each passage with the sources it rests on.
       sources: ['sitePassages'],
       credit: 'histeclipse: the site’s own texts, each passage with the sources it rests on',
       licence: 'Non-commercial use with credit',
       accessed: '2026-11-29',
       changes:
-        'Written for this site from its whys, moons, famous eclipses, missions, stories, telescopes and extinctions, and rewritten whenever they change; the day given as accessed is the day this header was added',
+        'Written for this site from its whys, moons, famous eclipses, missions, stories, telescopes, extinctions and animals, and rewritten whenever they change; the day given as accessed is the day this header was added',
       passages: [
         ...whyPassages(
           WHYS,
@@ -63,6 +74,7 @@ describe('the passages file', () => {
         ...extinctionPassages(
           await loadExtinctionSites('extinctions.json', serve(extinctionSites)),
         ),
+        ...animalPassages(lifeGroups),
       ],
     };
     const text = `${JSON.stringify(built)}\n`;

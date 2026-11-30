@@ -5,7 +5,7 @@
   "type": "object",
   "properties": {
     "schemaVersion": {
-      "const": 3
+      "const": 4
     },
     "sources": {
       "description": "The registry's keys for its sources (`sources/registry.ts`).",
@@ -54,7 +54,8 @@
               "mission",
               "story",
               "telescope",
-              "extinction"
+              "extinction",
+              "animal"
             ],
             "type": "string"
           },

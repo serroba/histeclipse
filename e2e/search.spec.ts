@@ -1,6 +1,15 @@
-/** Search: the site's texts found by their words, each opening the view of its place (#392). */
+/**
+ * Search: the site's texts found by their words, each opening the view of its place (#392), and
+ * the animals, each opening its story (#1436).
+ */
 
 import { collectProblems, expect, globeRendered, test } from './support';
+
+// A one-pixel image, for PhyloPic's and Wikimedia's pictures: the suite reaches out to neither.
+const PIXEL = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=',
+  'base64',
+);
 
 test('a reader searches for a record by its place and opens it @acceptance', async ({ page }) => {
   const problems = collectProblems(page);
@@ -198,6 +207,40 @@ test('a reader searches for the Great Dying and lands on the end-Permian, the ex
     await expect(card).toContainText('End-Permian mass extinction');
     await expect(card).toContainText('Siberian Traps, Putorana');
     await expect(card.getByRole('button', { name: 'Watch it in its own time' })).toBeVisible();
+  });
+  expect(problems).toEqual([]);
+});
+
+test('a reader searches for an animal and its story opens (#1436) @acceptance', async ({
+  page,
+}) => {
+  test.slow();
+  const problems = collectProblems(page);
+  const dialog = page.getByRole('dialog', { name: 'Search' });
+  await page.route(/^https:\/\/(images\.phylopic\.org|(upload|thumb)\.wikimedia\.org)\//, (route) =>
+    route.fulfill({ contentType: 'image/png', body: PIXEL }),
+  );
+  await test.step('Given the globe today', async () => {
+    await page.goto('./?cam=0,0,3');
+    await globeRendered(page);
+  });
+  await test.step('When they search for "lion"', async () => {
+    await page.getByRole('button', { name: 'Search the texts' }).click();
+    await dialog.getByRole('searchbox').fill('lion');
+  });
+  await test.step('Then the lion comes first, as an animal’s story', async () => {
+    const first = dialog.locator('.search-results > li').first();
+    await expect(first).toHaveAttribute('data-passage', 'animal:mammals-41066');
+    await expect(first).toContainText('Lion: Panthera');
+    await expect(first).toContainText('An animal’s story · Its story from');
+  });
+  await test.step('When they open it, Then its story is told from the oldest cats', async () => {
+    await dialog.locator('.search-hit').first().click();
+    await expect(dialog).toBeHidden();
+    await expect(page).toHaveURL(/life=mammals:41045:41066/);
+    await expect(
+      page.getByTestId('life-panel').getByRole('heading', { name: 'Lion' }),
+    ).toBeVisible();
   });
   expect(problems).toEqual([]);
 });

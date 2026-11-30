@@ -49,9 +49,19 @@ export interface WordIndex {
   /** Each word, the passages that use it and how often (titles counting thrice). */
   readonly postings: ReadonlyMap<string, ReadonlyMap<number, number>>;
   readonly lengths: readonly number[];
-  readonly meanLength: number;
+  /**
+   * The mean length each passage is measured against: the animals' among the animals, the
+   * texts' among the texts, so 1,600 short animals (#1436) do not make every text look long.
+   */
+  readonly meanLengths: readonly number[];
   /** Each passage's title's words. */
   readonly titles: readonly ReadonlySet<string>[];
+  /**
+   * The parts of each title a name is looked up in: the whole title, but an animal's two, its
+   * name and its genus or lineage ("Lion: Panthera"), so "lion" is all of the lion's name and
+   * half of the sea lion's (#1436).
+   */
+  readonly titleParts: readonly (readonly ReadonlySet<string>[])[];
 }
 
 export function indexPassages(passages: readonly Passage[]): WordIndex {
@@ -68,13 +78,23 @@ export function indexPassages(passages: readonly Passage[]): WordIndex {
     }
     return counted.reduce((sum, [, weight]) => sum + weight, 0);
   });
-  const total = lengths.reduce((sum, length) => sum + length, 0);
+  const animal = (passage: Passage | undefined): boolean => passage?.kind === 'animal';
+  const mean = (among: boolean): number => {
+    const measured = lengths.filter((_, at) => animal(passages[at]) === among);
+    return measured.reduce((sum, length) => sum + length, 0) / Math.max(1, measured.length);
+  };
+  const means = { animals: mean(true), texts: mean(false) };
   return {
     passages,
     postings,
     lengths,
-    meanLength: total / Math.max(1, lengths.length),
+    meanLengths: passages.map((passage) => (animal(passage) ? means.animals : means.texts)),
     titles: passages.map((passage) => new Set(words(passage.title))),
+    titleParts: passages.map((passage) =>
+      (passage.kind === 'animal' ? passage.title.split(': ') : [passage.title]).map(
+        (part) => new Set(words(part)),
+      ),
+    ),
   };
 }
 
@@ -103,16 +123,20 @@ function lookupWeight(
   typing: boolean,
 ): number {
   const share = (covered.get(at)?.size ?? 0) / Math.max(1, asked.length);
-  const title = index.titles[at] ?? new Set<string>();
-  const named = asked.filter(
-    (word, position) =>
-      title.has(word) ||
-      (typing && position === asked.length - 1 && [...title].some((t) => t.startsWith(word))),
-  ).length;
+  const namedIn = (title: ReadonlySet<string>): number =>
+    asked.filter(
+      (word, position) =>
+        title.has(word) ||
+        (typing && position === asked.length - 1 && [...title].some((t) => t.startsWith(word))),
+    ).length;
+  const named = namedIn(index.titles[at] ?? new Set<string>());
   // A title that is little else than the words typed counts most; a story's title is its name
-  // and a caption, by design (#842), so it counts in full.
+  // and a caption, by design (#842), so it counts in full; an animal's, the part typed (#1436).
   const story = index.passages[at]?.kind === 'story';
-  const precision = story ? 1 : named / Math.max(1, title.size);
+  const parts = index.titleParts[at] ?? [];
+  const precision = story
+    ? 1
+    : Math.max(0, ...parts.map((part) => namedIn(part) / Math.max(1, part.size)));
   const titled = 1 + (named / Math.max(1, asked.length)) * (0.5 + 0.5 * precision);
   return share * share * titled;
 }
@@ -142,7 +166,7 @@ export function searchWords(index: WordIndex, query: string, limit = 20): Hit[] 
       const idf = Math.log(1 + (count - posting.size + 0.5) / (posting.size + 0.5));
       for (const [at, frequency] of posting) {
         const length = index.lengths[at] ?? 0;
-        const norm = frequency + K1 * (1 - B + (B * length) / index.meanLength);
+        const norm = frequency + K1 * (1 - B + (B * length) / (index.meanLengths[at] ?? length));
         // A word typed in full outranks one it only begins.
         const exact = term === word ? 1 : 0.6;
         scores.set(at, (scores.get(at) ?? 0) + (exact * idf * frequency * (K1 + 1)) / norm);
