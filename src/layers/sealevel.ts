@@ -7,7 +7,10 @@ export const sealevel = layer({
   about: 'Sea level through time, as each reconstruction has it, on a chart.',
   spans: ['ice', 'all', 'eons'],
   reach: 'Reconstructions in deep time.',
-  // Waves.
-  icon: ['M3 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0', 'M3 14c2-2 4-2 6 0s4 2 6 0 4-2 6 0', 'M3 19h18'],
+  // A tide gauge's scale beside the water, rising.
+  icon: [
+    'M5 3v18 M5 6h2.5M5 10.5h2.5M5 15h2.5 M10 14c1.2-1 2.3-1 3.5 0s2.3 1 3.5 0 2.3-1 3.5 0',
+    'M10 18.5c1.2-1 2.3-1 3.5 0s2.3 1 3.5 0 2.3-1 3.5 0 M15.5 10V3.5 M13.5 5.5l2-2 2 2',
+  ],
   why: 'sealevel',
 });

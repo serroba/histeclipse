@@ -11,7 +11,10 @@ export const spacecraft = layer({
   spans: ['years'],
   reach: 'In the years, from Luna 1 in January 1959 to today.',
   covers: { years: [1959, PRESENT_YEAR] },
-  // A probe: its body, its panels, and its dish.
-  icon: ['M10 10h4v4h-4z', 'M3 11h7M14 11h7M3 9v4M21 9v4', 'M12 10V6', 'M9 5a3 3 0 0 0 6 0'],
+  // A probe: its body, its solar panels either side, and its dish.
+  icon: [
+    'M9.5 9.5h5v5h-5z M2.5 10h5v4h-5z M16.5 10h5v4h-5z M7.5 12h2M14.5 12h2 M12 9.5V7',
+    'M9.5 4.5a2.5 2.5 0 0 0 5 0',
+  ],
   why: 'spacecraft',
 });
