@@ -49,6 +49,41 @@
   min-height: 0;
 }
 
+/* The icons under the zoom, the rail's own and the span's layers (#1453): one column that
+   scrolls where they outgrow the room, its thin bar showing that it does. */
+.zoom-rail .rail-icons {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  /* Room for the rings and a finger's reach beside them while it scrolls. */
+  padding: 2px 4px;
+  /* Its icons in line with + and − above. */
+  margin-right: -4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--panel-border) transparent;
+}
+
+/* With the layers, it gives way first, so the zoom keeps its track, but keeps room for two or
+   three icons before the zoom's parts give way (touch.css, 1000) down to theirs. */
+.zoom-rail .rail-icons[data-layered] {
+  flex: 0 100000 auto;
+  min-height: 132px;
+}
+
+/* Where the rail is short and zooming the layers wait in Layers (layerRail.css): no room kept. */
+.zoom-rail.is-short[data-zooming] .rail-icons {
+  flex: none;
+  min-height: 0;
+}
+
+.zoom-rail .rail-icons > * {
+  flex: none;
+}
+
 .zoom-parts[hidden],
 .zoom-readout[hidden],
 .zoom-orbits[hidden] {

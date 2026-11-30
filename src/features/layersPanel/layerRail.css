@@ -1,15 +1,11 @@
 /* The layers the span offers, on the zoom rail (#1156): a column of round icons under the
-   rail's own, in the Layers panel's groups, scrolling where a span offers more than fit. */
+   rail's own, in the Layers panel's groups, scrolling with them where a span offers more than
+   fit (#1453, zoomRail.css). */
 .rail-layers {
   display: flex;
-  /* It gives way first, scrolling, so the zoom keeps its track: before the zoom's own parts,
-     which give way first on a touch screen (touch.css, 1000). */
-  flex: 0 100000 auto;
   flex-direction: column;
   align-items: flex-end;
   gap: 6px;
-  /* All layers stays, whatever the room: the list above it gives way, down to none. */
-  min-height: 36px;
 }
 
 .rail-layers[hidden] {
@@ -18,16 +14,18 @@
 
 .rail-layer-list {
   display: flex;
-  flex: 0 1 auto;
   flex-direction: column;
   gap: 10px;
-  min-height: 0;
-  /* Room for the rings and a finger's reach beside them while it scrolls. */
-  padding: 2px 4px 14px;
-  overflow-y: auto;
-  scrollbar-width: none;
-  /* Its foot fades, so a list cut short reads as one that scrolls. */
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent);
+}
+
+/* All layers stays in reach, whatever the room: held at the foot of the column as the icons
+   above it scroll by. */
+.zoom-step.rail-all {
+  position: sticky;
+  bottom: 0;
+  /* Opaque, so the icons passing under it do not show through. */
+  background: linear-gradient(var(--panel), var(--panel)), var(--space);
+  box-shadow: 0 -6px 10px 2px rgb(0 0 0 / 0.55);
 }
 
 .rail-layer-group {
