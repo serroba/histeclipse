@@ -128,6 +128,42 @@ test('the ozone layer is drawn in 3D on a day of its season, and ozone’s own b
   expect(problems).toEqual([]);
 });
 
+test('the ozone layer’s first showing goes straight to its picture: no hole’s cap, nor year’s map, for a moment before it', async ({
+  page,
+}) => {
+  // Every value the globe says it draws, from the page's first moment.
+  await page.addInitScript(() => {
+    const seen: string[] = [];
+    Object.assign(window, { ozoneSeen: seen });
+    new MutationObserver((changes) => {
+      for (const { target, attributeName } of changes) {
+        if (!(target instanceof HTMLElement) || attributeName === null) continue;
+        const value = `${attributeName}=${target.getAttribute(attributeName) ?? ''}`;
+        if (seen.at(-1) !== value) seen.push(value);
+      }
+    }).observe(document, {
+      attributes: true,
+      subtree: true,
+      attributeFilter: ['data-ozone', 'data-ozone-shell'],
+    });
+  });
+  const globe = page.getByTestId('globe');
+  const seen = (): Promise<string[]> =>
+    page.evaluate(() => (window as unknown as { ozoneSeen: string[] }).ozoneSeen);
+  await test.step('Given a March day of 2006, Then its October’s map, and nothing before it', async () => {
+    await page.goto('./?t=2006-03-01T12:00Z&layers=ozone&cam=-70,40,3');
+    await expect(globe).toHaveAttribute('data-ozone', 'map:2006');
+    expect((await seen()).filter((each) => each.startsWith('data-ozone='))).toEqual([
+      'data-ozone=map:2006',
+    ]);
+  });
+  await test.step('Given a day of a 3D season, Then its surface, with no map or cap before it', async () => {
+    await page.goto('./?t=2010-10-01T12:00Z&layers=ozone&cam=-70,40,3');
+    await expect(globe).toHaveAttribute('data-ozone-shell', 'on');
+    expect(await seen()).not.toContainEqual(expect.stringMatching(/^data-ozone=(?!off)/));
+  });
+});
+
 test('Explore leads to the ozone hole: its widest day, with its own bar (#805)', async ({
   page,
 }) => {
