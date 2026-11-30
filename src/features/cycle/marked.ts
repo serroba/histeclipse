@@ -7,7 +7,7 @@
 import { moonMonth, type MonthMark } from '../../astro/moonMonth';
 import { planetCycle, sunCycle, type CycleMark } from '../../astro/planetCycle';
 import type { AnyPlanet } from '../../astro/planets';
-import { EYE_METRES, MOON_SITES } from '../../globe/moonSites';
+import { EYE_METRES, MOON_RADIUS_KM, MOON_SITES } from '../../globe/moonSites';
 import { PLANET_NAMES } from '../../globe/planetLook';
 import type { MoonStand } from '../../state/slices/display';
 import type { Ephemerides } from '../part';
@@ -67,7 +67,7 @@ export function markedCycle(
     const place =
       site === null
         ? null
-        : { ...site, radiusKm: 1737.4 + (site.groundMetres + EYE_METRES) / 1000 };
+        : { ...site, radiusKm: MOON_RADIUS_KM + (site.groundMetres + EYE_METRES) / 1000 };
     return moonMonth(moon, jdTT, place);
   }
   const theory = ephemerides.planets();

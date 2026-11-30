@@ -59,8 +59,17 @@ export const ATMOSPHERE_VERTEX = /* glsl */ `
   }
 `;
 
+/**
+ * Earth's atmosphere as a glow round its limb; and, seen from far off in Earth's shadow, as from
+ * the Moon in a lunar eclipse (#1466), the ring of every sunrise and sunset at once: sunlight
+ * bent through the lower air and reddened, hugging the limb, brightest toward the Sun, as
+ * Surveyor 3 photographed it from the Moon in 1967 and Kaguya filmed it from orbit in 2009. Its
+ * brightness is a middling eclipse's; each eclipse's own (its Danjon value, darker after great
+ * eruptions) is not drawn.
+ */
 export const ATMOSPHERE_FRAGMENT = /* glsl */ `
   #include <logdepthbuf_pars_fragment>
+  ${OCCULTATION}
   uniform vec3 sunDirection;
   uniform float evenLight;
   varying vec3 vViewNormal;
@@ -76,6 +85,14 @@ export const ATMOSPHERE_FRAGMENT = /* glsl */ `
     // amber at the terminator — the shell is thick enough that the dusk arc grazes its limb
     // the whole way round up close, and the warmth smeared (#1098).
     vec3 color = mix(vec3(0.25, 0.45, 0.95), vec3(0.6, 0.75, 1.0), sunlit);
-    gl_FragColor = vec4(color * rim * (0.04 + 0.4 * sunlit), 1.0);
+    // The red ring: how much of the Sun Earth hides from the camera, only from far off (the
+    // Moon is 60 Earth radii away; a camera close over the night side sees no ring).
+    float hidden = 1.0 - sunlightAt(cameraPosition, sunDirection * 23455.0, 109.1, vec3(0.0), 1.0);
+    float far = smoothstep(15.0, 30.0, length(cameraPosition));
+    // Hugging the limb: the shell's inner edge, where it meets Earth's disc.
+    float limb = smoothstep(-0.14, -0.27, dot(vViewNormal, vec3(0.0, 0.0, 1.0)));
+    float sunward = 0.55 + 0.45 * smoothstep(-0.02, 0.02, dot(normalize(vWorldNormal), sunDirection));
+    vec3 ring = vec3(1.0, 0.36, 0.12) * 1.6 * hidden * far * limb * sunward;
+    gl_FragColor = vec4(color * rim * (0.04 + 0.4 * sunlit) * (1.0 - hidden * far) + ring, 1.0);
   }
 `;

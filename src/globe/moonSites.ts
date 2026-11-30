@@ -35,5 +35,8 @@ export const MOON_SITES: Readonly<Record<Exclude<MoonStand, 'orbit'>, MoonSite>>
   },
 };
 
+/** The Moon's mean radius, km (LOLA's heights are measured from it). */
+export const MOON_RADIUS_KM = 1737.4;
+
 /** How high a standing person's eyes are, metres. */
 export const EYE_METRES = 1.7;

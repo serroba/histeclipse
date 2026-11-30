@@ -624,6 +624,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.adf1622"
   },
+  "danjonScale": {
+    "name": "NASA: the Danjon scale of lunar eclipse brightness",
+    "kind": "reference",
+    "url": "https://eclipse.gsfc.nasa.gov/OH/OHres/Danjon.html",
+    "licence": "NASA, public domain"
+  },
   "dauphas2011": {
     "name": "Dauphas & Pourmand 2011",
     "kind": "paper",
@@ -1405,6 +1411,12 @@
     "kind": "model",
     "url": "https://doi.org/10.1126/science.adk3705"
   },
+  "kaguyaEclipse": {
+    "name": "JAXA: Kaguya films Earth eclipsing the Sun (2009)",
+    "kind": "reference",
+    "url": "https://global.jaxa.jp/press/2009/02/20090218_kaguya_e.html",
+    "licence": "None stated"
+  },
   "kasen2017": {
     "name": "Kasen et al. 2017, the heavy elements of GW170817",
     "kind": "paper",
@@ -1426,6 +1438,12 @@
     "name": "W. M. Keck Observatory",
     "kind": "reference",
     "url": "https://keckobservatory.org/telescopes/"
+  },
+  "keen1983": {
+    "name": "Keen 1983, Volcanic aerosols and lunar eclipses",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.222.4627.1011",
+    "licence": "AAAS (all rights reserved); facts quoted"
   },
   "kegerreis2022": {
     "name": "Kegerreis et al. 2022",
@@ -2849,6 +2867,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1051/0004-6361/202141179",
     "licence": "CC BY 4.0"
+  },
+  "surveyor3Eclipse": {
+    "name": "Shoemaker et al. 1968 (Surveyor 3's television)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1029/JB073i012p03989",
+    "licence": "AGU (all rights reserved); facts quoted"
   },
   "svensen2009": {
     "name": "Svensen et al. 2009",

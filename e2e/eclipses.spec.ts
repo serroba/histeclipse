@@ -76,6 +76,32 @@ test('a lunar eclipse shows the Moon crossing Earth’s shadow @acceptance', asy
   await expect(page.locator('.eclipse-more')).toHaveAttribute('open', '');
 });
 
+test('a lunar eclipse can be seen from the Moon: Earth before the Sun, ringed red (#1466) @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  await page.goto('./?t=2025-03-14T05:00&sel=lunar:2025-03-14');
+  await globeRendered(page);
+  const globe = page.getByTestId('globe');
+  // Folded, the card still offers it.
+  await page.getByTestId('eclipse-from-moon').click();
+  await expect(globe).toHaveAttribute('data-view', 'earthrise');
+  await expect(page).toHaveURL(/view=earthrise/);
+  await expect(page).toHaveURL(/focus=moon/);
+  // At greatest eclipse, the eclipse kept open: its player runs the time.
+  await expect(page).toHaveURL(/t=2025-03-14T06:5\dZ/);
+  await expect(page).toHaveURL(/sel=lunar:2025-03-14/);
+  await expect(
+    page.getByRole('slider', { name: 'Time relative to greatest eclipse' }),
+  ).toBeVisible();
+  await expect
+    .poll(async () => Number((await globe.getAttribute('data-moon-relief'))?.split('/')[0]), {
+      timeout: 30_000,
+    })
+    .toBeGreaterThan(0);
+  expect(problems).toEqual([]);
+});
+
 test('solar eclipses have no Moon-in-shadow view', async ({ page }) => {
   await page.goto('./?t=2024-04-08T18:30&sel=solar:2024-04-08');
   await globeRendered(page);

@@ -1,6 +1,15 @@
 {
   "title": "Eclipses",
   "what": "The year’s eclipses, their times and magnitudes, and the Moon’s shadow on Earth.",
-  "sources": ["de441", "skyfield", "deltaTSplines", "deltaTLongTerm"],
-  "how": "Computed for this site from JPL DE441 with Skyfield. Where on Earth an eclipse was seen depends on ΔT, which is uncertain by minutes to hours in antiquity: the paths shift east or west with it."
+  "sources": [
+    "de441",
+    "skyfield",
+    "deltaTSplines",
+    "deltaTLongTerm",
+    "surveyor3Eclipse",
+    "kaguyaEclipse",
+    "danjonScale",
+    "keen1983"
+  ],
+  "how": "Computed for this site from JPL DE441 with Skyfield. Where on Earth an eclipse was seen depends on ΔT, which is uncertain by minutes to hours in antiquity: the paths shift east or west with it. A lunar eclipse’s card has a way to see it from the Moon (#1466): the Earthrise view at greatest eclipse, standing in Mare Smythii when Earth is up there and from lunar orbit when it is not. In a total eclipse the whole Moon is in Earth’s umbra, so Earth hides the Sun from anywhere on it. Earth is ringed by every sunrise and sunset on it at once, sunlight bent through the lower air and reddened, brightest toward the Sun, as Surveyor 3 photographed it from the Moon’s surface in 1967 and Kaguya filmed it from lunar orbit in 2009; the Sun’s glare goes as Earth covers it, and the ground is lit by the red light alone. The ring’s brightness is a middling eclipse’s: each eclipse’s own (its place on Danjon’s scale, much darker in the years after great eruptions, as Keen showed) is not drawn."
 }

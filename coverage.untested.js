@@ -30,7 +30,6 @@ export const UNTESTED = [
   'src/features/deepTime/deepGlance.ts',
   'src/features/deepTime/index.ts',
   'src/features/deepTime/magneticNorthLayer.ts',
-  'src/features/eclipses/eclipseCard.ts',
   'src/features/eclipses/index.ts',
   'src/features/eclipses/moonView.ts',
   'src/features/eclipses/scrubber.ts',
