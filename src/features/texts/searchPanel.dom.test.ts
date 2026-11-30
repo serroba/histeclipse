@@ -174,4 +174,57 @@ describe('Search, by words and by meaning', () => {
     panel.dialog.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(panel.dialog.open).toBe(false);
   });
+
+  it('Given a text with no anchor, Then it is listed but cannot be opened', async () => {
+    const lone = indexPassages([
+      {
+        id: 'why:lone',
+        kind: 'why',
+        title: 'Zebrafish',
+        text: 'A zebrafish.',
+        sources: [],
+        anchors: [],
+      },
+    ]);
+    const { panel, type, rows } = await opened({ texts: () => Promise.resolve(lone) });
+    await type('zebrafish');
+    expect(rows()).toEqual(['why:lone']);
+    expect(panel.dialog.querySelector<HTMLButtonElement>('.search-hit')?.disabled).toBe(true);
+  });
+
+  it('Given search by meaning still loading, Then the words’ results show and it says it is loading', async () => {
+    localStorage.setItem(MEANING_KEY, 'on');
+    const { type, status } = await opened({ meaning: () => new Promise(() => undefined) });
+    await type('Ugarit');
+    expect(status()).toMatch(/^\d+ found Loading search by meaning…$/);
+  });
+
+  it('Given typing that goes on, or a query changed before meaning answers, Then only the last query is answered', async () => {
+    localStorage.setItem(MEANING_KEY, 'on');
+    const answers: ((hits: Hit[]) => void)[] = [];
+    const meaning = vi.fn(
+      () =>
+        new Promise<Hit[]>((resolve) => {
+          answers.push(resolve);
+        }),
+    );
+    const { type, rows } = await opened({ meaning: () => Promise.resolve(meaning) });
+    await type('Ug');
+    await type('Ugarit');
+    await paused();
+    expect(meaning).toHaveBeenCalledOnce();
+    await type('Apollo 11');
+    for (const answer of answers) answer([byId('eclipse:ugarit-1223-bce')]);
+    await settled();
+    expect(rows()).not.toContain('eclipse:ugarit-1223-bce');
+  });
+
+  it('Given search opened twice, Then it stays open, the texts asked for once', async () => {
+    const texts = vi.fn(() => Promise.resolve(index));
+    const { panel } = await opened({ texts });
+    panel.open();
+    await settled();
+    expect(panel.dialog.open).toBe(true);
+    expect(texts).toHaveBeenCalledOnce();
+  });
 });
