@@ -15,7 +15,7 @@ import { calendarDateOf, daysInMonth, type Calendar } from '../time/julianDay';
 import { SKY_CULTURES } from '../data/skyCultures';
 import { SUN_LAYERS } from '../data/sunImages';
 import { YEAR_CALENDARS } from '../time/calendars';
-import { WAVE_CHAPTERS } from './slices/display';
+import { MOON_STANDS, WAVE_CHAPTERS } from './slices/display';
 import { astronomicalYear } from '../time/year';
 import { PRESENT_YEAR } from '../time/present';
 import { parseViewState, serializeViewState } from './url';
@@ -87,6 +87,7 @@ describe('parseViewState', () => {
       wave: null,
       waveChapter: 'source',
       explore: null,
+      stand: 'orbit',
       borders: 'cliopatria',
       seenIn: null,
       yearsWindow: null,
@@ -164,6 +165,15 @@ describe('parseViewState', () => {
     expect(serializeViewState({ ...state, camera: { ...state.camera, target: near } })).toContain(
       'cam=89.9000,-21.9531,3.00',
     );
+  });
+
+  it('reads where Earthrise is seen from, and leaves lunar orbit out of links (#1465)', () => {
+    const { state, warnings } = parseViewState('view=earthrise&focus=moon&stand=smythii', NOW);
+    expect(warnings).toEqual([]);
+    expect(state.stand).toBe('smythii');
+    expect(serializeViewState(state)).toContain('&stand=smythii');
+    expect(serializeViewState({ ...state, stand: 'orbit' })).not.toContain('stand=');
+    expect(parseViewState('stand=tycho', NOW).warnings[0]).toContain('stand');
   });
 
   it('leaves the free view out of links, so older links read the same', () => {
@@ -568,6 +578,7 @@ describe('parseViewState', () => {
             'wave',
             'chapter',
             'explore',
+            'stand',
             'borders',
             'seen',
             'ma',
@@ -671,6 +682,7 @@ describe('serializeViewState', () => {
     wave: fc.option(fc.constantFrom('gw150914' as const, 'gw170817' as const), { nil: null }),
     waveChapter: fc.constantFrom(...WAVE_CHAPTERS),
     explore: fc.option(fc.constantFrom('human-origins', 'moon-landings', 'a1'), { nil: null }),
+    stand: fc.constantFrom(...MOON_STANDS),
     borders: fc.constantFrom(...BORDER_SOURCES),
     seenIn: fc.option(
       fc.string({ minLength: 1, maxLength: 120 }).filter((name) => name.trim() === name),

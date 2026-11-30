@@ -26,6 +26,8 @@
  *   stretched and squeezed. Absent shows none.
  * - `chapter` is the part of the wave's story shown (#833): `source` (absent), `journey`,
  *   `space`, `detector` or `kilonova` (#992, GW170817's light). Only read with a wave; one its story does not have opens the source.
+ * - `stand` is where Earthrise is seen from (#1465): `orbit` (absent), 110 km up as Apollo 8
+ *   saw it, or a named place on the Moon's ground, such as `smythii` (Mare Smythii).
  * - `explore` names the destination the view was arrived at from (#726), such as
  *   `human-origins`; absent when the reader found their own way. A link with it and no view of
  *   its own (no `t`, `ma` or `cam`) opens that destination.
@@ -53,6 +55,10 @@ export type Wave = (typeof WAVES)[number];
  * Livingston heard it. */
 export const WAVE_CHAPTERS = ['source', 'journey', 'space', 'detector', 'kilonova'] as const;
 export type WaveChapter = (typeof WAVE_CHAPTERS)[number];
+
+/** Where Earthrise is seen from (#1465): lunar orbit, or standing at a place on the Moon. */
+export const MOON_STANDS = ['orbit', 'smythii'] as const;
+export type MoonStand = (typeof MOON_STANDS)[number];
 
 /** What the camera is on, close enough to see it (#796, #864, #876): a craft or a telescope's site. */
 interface CameraOn {
@@ -102,6 +108,8 @@ export interface DisplayState {
   readonly waveChapter: WaveChapter;
   /** The destination the view was arrived at from, by its id; null when none. */
   readonly explore: string | null;
+  /** Where Earthrise is seen from (#1465). */
+  readonly stand: MoonStand;
 }
 
 export const DISPLAY_DEFAULTS: DisplayState = {
@@ -115,6 +123,7 @@ export const DISPLAY_DEFAULTS: DisplayState = {
   wave: null,
   waveChapter: 'source',
   explore: null,
+  stand: 'orbit',
 };
 
 export const DISPLAY_PARAMS: Params<DisplayState> = {
@@ -162,4 +171,5 @@ export const DISPLAY_PARAMS: Params<DisplayState> = {
     },
     format: (id) => id,
   },
+  stand: choice('stand', MOON_STANDS, DISPLAY_DEFAULTS.stand),
 };

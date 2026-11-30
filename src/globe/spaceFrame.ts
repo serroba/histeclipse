@@ -293,6 +293,34 @@ export function earthrisePose(moon: Vector3, pole: Vector3): CameraPose {
   };
 }
 
+/** The narrowest lens standing on the Moon, on the narrower side: Earth a seventh of it. */
+export const STANDING_FOV_DEGREES = 14;
+/** Room kept over Earth and under the horizon when Earth stands high, degrees. */
+const STANDING_MARGIN_DEGREES = 2;
+/** How far ahead a standing camera looks, Earth radii (50 m): its near plane a metre off. */
+const STANDING_LOOK = 50 / (EARTH_RADIUS_KM * 1000);
+
+/**
+ * Standing on the Moon (#1465), given its scene position (Earth radii, Earth at the origin), the
+ * way up at the place in the scene's axes, and how far the eyes are from the Moon's centre
+ * (Earth radii). The camera faces Earth's way, its way up the ground's, so the horizon lies
+ * level. Earth up: the view takes in it and the horizon, the horizon low, the lens widening as
+ * Earth climbs. Earth down: the horizon a third of the way up, where it will rise. Positions are
+ * true; only the lens narrows.
+ */
+export function standingPose(moon: Vector3, up: Vector3, radius: number): CameraPose {
+  const eye = plus(moon, scale(up, radius));
+  const toEarth = unit(scale(eye, -1));
+  const rise = dot(toEarth, up);
+  const level = unit(plus(toEarth, scale(up, -rise)));
+  // How high Earth's top edge stands over the level, degrees.
+  const top = (Math.asin(rise) + Math.asin(1 / Math.hypot(...eye))) / DEGREES;
+  const fov = Math.max(STANDING_FOV_DEGREES, top + 2 * STANDING_MARGIN_DEGREES);
+  const pitch = Math.max(top / 2, fov / 6) * DEGREES;
+  const look = plus(scale(level, Math.cos(pitch)), scale(up, Math.sin(pitch)));
+  return { eye, target: plus(eye, scale(look, STANDING_LOOK)), fovDegrees: fov, up };
+}
+
 /**
  * Where the line from `observer` to `moon` leaves the drawn atmosphere, or null if the Moon is
  * below that place's horizon.

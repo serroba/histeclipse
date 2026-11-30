@@ -111,3 +111,36 @@ describe('Apollo 8’s Earthrise (#1464)', () => {
     expect(close).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('where Earthrise is seen from (#1465)', () => {
+  const pressed = (root: HTMLElement): (string | undefined)[] =>
+    [...root.querySelectorAll<HTMLButtonElement>('.earthrise-stand')]
+      .filter((button) => button.getAttribute('aria-pressed') === 'true')
+      .map((button) => button.dataset['stand']);
+
+  it('Given lunar orbit, Then it is the one pressed, with no note and Apollo 8’s way', () => {
+    const moment = createEarthriseMoment('/base/', vi.fn());
+    moment.render(at(NOW));
+    expect(pressed(moment.root)).toEqual(['orbit']);
+    expect(moment.root.querySelector<HTMLElement>('.earthrise-note')?.hidden).toBe(true);
+    expect(moment.root.querySelector<HTMLButtonElement>('.earthrise-go')?.hidden).toBe(false);
+  });
+
+  it('When Mare Smythii is picked, Then the view stands there; there it says so, and Apollo 8 is not offered', () => {
+    const go = vi.fn<(change: (state: ViewState) => ViewState) => void>();
+    const moment = createEarthriseMoment('/base/', go);
+    moment.render(at(NOW));
+    const smythii = moment.root.querySelector<HTMLButtonElement>('[data-stand="smythii"]');
+    expect(smythii?.textContent).toBe('Mare Smythii');
+    smythii?.click();
+    const change = go.mock.calls[0]?.[0];
+    expect(change?.(at(NOW)).stand).toBe('smythii');
+    moment.render(at(EARTHRISE_PHOTO, { stand: 'smythii' }));
+    expect(pressed(moment.root)).toEqual(['smythii']);
+    const note = moment.root.querySelector<HTMLElement>('.earthrise-note');
+    expect(note?.hidden).toBe(false);
+    expect(note?.textContent).toContain('1.5° S, 88° E');
+    expect(moment.root.querySelector<HTMLButtonElement>('.earthrise-go')?.hidden).toBe(true);
+    expect(moment.root.querySelector<HTMLElement>('.earthrise-photo')?.hidden).toBe(true);
+  });
+});

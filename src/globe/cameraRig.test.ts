@@ -6,6 +6,7 @@ import type { CameraWorld, OrbitLike } from './cameraPoses';
 import { CameraRig } from './cameraRig';
 import { craftFocus, focusFrames, type Focus, type FocusFrames } from './focus';
 import { verticalFov } from './projection';
+import { MOON_RADIUS_EARTH_RADII } from './spaceFrame';
 import type { Matrix3 } from '../astro/matrix';
 import type { Body, GlobeCamera } from '../state/viewState';
 
@@ -229,6 +230,24 @@ describe('the camera rig', () => {
     rig.zoomTo(2);
     settle(rig);
     expect(camera.position.distanceTo(attached)).toBeLessThan(1e-9);
+  });
+
+  it('Given Earthrise, When where it is seen from changes, Then the camera flies there (#1465)', () => {
+    const { rig, camera, positions } = setUp();
+    rig.place({ target: { latitude: 0, longitude: 0 }, distance: 3 });
+    rig.setViewpoint('earthrise');
+    settle(rig);
+    const moon = positions.get('moon') ?? new Vector3();
+    const metres = (moon.distanceTo(camera.position) - MOON_RADIUS_EARTH_RADII) * 6_378_137;
+    expect(metres).toBeCloseTo(110_000, -2);
+    rig.setViewpoint('earthrise', 'smythii');
+    settle(rig);
+    const standing = (moon.distanceTo(camera.position) - MOON_RADIUS_EARTH_RADII) * 6_378_137;
+    expect(standing).toBeCloseTo(-3765 + 1.7, 1);
+    const there = camera.position.clone();
+    rig.setViewpoint('earthrise', 'smythii');
+    expect(rig.step(performance.now())).toBe(false);
+    expect(camera.position.equals(there)).toBe(true);
   });
 
   it('Given no Moon yet, Then a viewpoint waits for it, and starts once it is placed', () => {

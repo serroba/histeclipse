@@ -7,6 +7,12 @@
  * Heights are read cell by cell (`texelFetch`) and blended by hand between the four nearest
  * cells' centres: at a tile's edge, the cells blended are the same in the tiles either side (the
  * border holds the neighbours'), so the two patches meet without a crack.
+ *
+ * A patch's vertices are laid from its own middle (`origin`, on the Moon's unit sphere's scale),
+ * and drawn through the model-view matrix, which three works out in double precision: through
+ * the scene's own axes, 60 Earth radii out, single precision would round the ground to some
+ * 25 m, unseen from orbit but not underfoot (#1465). Raised, a vertex moves by its height along
+ * its way up, so it keeps its precision too.
  */
 
 import { OCCULTATION } from './solarShaders';
@@ -47,6 +53,8 @@ export const MOON_RELIEF_VERTEX = /* glsl */ `
   #include <common>
   #include <logdepthbuf_pars_vertex>
   ${HEIGHTS}
+  // The patch's middle, which its vertices are laid from.
+  uniform vec3 origin;
   varying vec2 vLocal;
   varying vec3 vWorldPosition;
   // The ground's way up, east and north, in the scene's axes; and how far east a cell reaches
@@ -57,17 +65,17 @@ export const MOON_RELIEF_VERTEX = /* glsl */ `
   varying float vAcross;
   void main() {
     vLocal = onTile(uv);
-    vec3 up = normalize(position);
+    vec3 onSphere = origin + position;
+    vec3 up = normalize(onSphere);
     vec3 east = normalize(cross(vec3(0.0, 1.0, 0.0), up));
     mat3 turn = mat3(modelMatrix);
     vUp = normalize(turn * up);
     vEast = normalize(turn * east);
     vNorth = normalize(turn * cross(up, east));
     vAcross = max(length(up.xz), 0.05);
-    vec3 raised = up * (1.0 + heightAt(vLocal) / reading.z);
-    vec4 world = modelMatrix * vec4(raised, 1.0);
-    vWorldPosition = world.xyz;
-    gl_Position = projectionMatrix * viewMatrix * world;
+    vec3 raised = position + onSphere * (heightAt(vLocal) / reading.z);
+    vWorldPosition = (modelMatrix * vec4(raised, 1.0)).xyz;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(raised, 1.0);
     #include <logdepthbuf_vertex>
   }
 `;

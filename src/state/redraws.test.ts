@@ -101,7 +101,7 @@ const WATCHES: Record<string, { watch: Watch; fields: readonly (keyof ViewState)
     ],
   },
   'the body or craft in focus': { watch: FOCUS, fields: ['focus', 'on'] },
-  'the viewpoint': { watch: VIEWPOINT, fields: ['view'] },
+  'the viewpoint': { watch: VIEWPOINT, fields: ['view', 'stand'] },
   'the place': { watch: LOCATION, fields: ['location'] },
   'the welcome': {
     watch: FOUND_THE_WAY_IN,

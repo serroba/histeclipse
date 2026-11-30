@@ -5,8 +5,18 @@
 
 import { type PerspectiveCamera, type Quaternion, Vector3 } from 'three';
 import type { Focus, FocusFrame } from './focus';
-import { cameraPosition } from './geo';
-import { attachedPose, earthFromPose, earthrisePose, type CameraPose } from './spaceFrame';
+import { cameraPosition, geoToVector } from './geo';
+import { EYE_METRES, MOON_SITES } from './moonSites';
+import {
+  attachedPose,
+  earthFromPose,
+  earthrisePose,
+  EARTH_RADIUS_KM,
+  MOON_RADIUS_EARTH_RADII,
+  standingPose,
+  type CameraPose,
+} from './spaceFrame';
+import type { MoonStand } from '../state/slices/display';
 import {
   CAMERA_DISTANCE_RANGE,
   type Body,
@@ -103,11 +113,12 @@ export function focusPose(world: CameraWorld, focus: Focus, state: GlobeCamera):
   };
 }
 
-/** Where an attached viewpoint stands, as the bodies are now. */
+/** Where an attached viewpoint stands, as the bodies are now; Earthrise from `stand`. */
 export function attachedLivePose(
   world: CameraWorld,
   viewpoint: Exclude<Viewpoint, 'free'>,
   focus: Body,
+  stand: MoonStand = 'orbit',
 ): CameraPose {
   // Away from Earth: stand on the body in focus and look back at Earth (from Earth itself,
   // the Moon is the nearest place to look back from).
@@ -117,6 +128,17 @@ export function attachedLivePose(
     return earthFromPose([position.x, position.y, position.z], world.radius(body));
   }
   const { position: moon, rotation } = world.frame('moon');
+  if (viewpoint === 'earthrise' && stand !== 'orbit') {
+    // Standing at a place on the Moon (#1465): its way up, turned as the Moon is now.
+    const site = MOON_SITES[stand];
+    const up = new Vector3(...geoToVector(site)).normalize().applyQuaternion(rotation);
+    const eyes = (site.groundMetres + EYE_METRES) / 1000 / EARTH_RADIUS_KM;
+    return standingPose(
+      [moon.x, moon.y, moon.z],
+      [up.x, up.y, up.z],
+      MOON_RADIUS_EARTH_RADII + eyes,
+    );
+  }
   if (viewpoint === 'earthrise') {
     const pole = new Vector3(0, 1, 0).applyQuaternion(rotation);
     return earthrisePose([moon.x, moon.y, moon.z], [pole.x, pole.y, pole.z]);

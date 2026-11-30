@@ -1,9 +1,12 @@
 /**
- * Apollo 8's Earthrise (#1464): in the Earthrise view, a way to the moment Bill Anders took the
+ * Under the Earthrise view: where it is seen from (#1465), lunar orbit or standing on the Moon's
+ * ground; and from orbit, Apollo 8's Earthrise (#1464), a way to the moment Bill Anders took the
  * photograph, 24 December 1968, and there the photograph beside the view, with whose it is and
  * how the view differs from it. The photograph is NASA's, public domain, made smaller here.
  */
 
+import { MOON_SITES } from '../../globe/moonSites';
+import { MOON_STANDS, type MoonStand } from '../../state/slices/display';
 import { momentFromDate, momentJulianDay, type ViewState } from '../../state/viewState';
 import { element } from '../../ui/dom';
 import './earthriseMoment.css';
@@ -94,6 +97,42 @@ function photoDialog(large: string): { readonly dialog: HTMLDialogElement; open(
   };
 }
 
+/** What each place to see Earthrise from is called on its button. */
+function standName(stand: MoonStand): string {
+  return stand === 'orbit' ? 'Lunar orbit' : MOON_SITES[stand].name;
+}
+
+/** The choice of where Earthrise is seen from, a button each; `pick` is told which. */
+function standChoice(pick: (stand: MoonStand) => void): {
+  readonly root: HTMLElement;
+  show(stand: MoonStand): void;
+} {
+  const buttons = MOON_STANDS.map((stand) => {
+    const button = element(
+      'button',
+      { type: 'button', class: 'earthrise-stand', 'data-stand': stand, 'aria-pressed': 'false' },
+      standName(stand),
+    );
+    button.addEventListener('click', () => {
+      pick(stand);
+    });
+    return button;
+  });
+  const root = element(
+    'div',
+    { class: 'earthrise-stands', role: 'group', 'aria-label': 'Earthrise seen from' },
+    ...buttons,
+  );
+  return {
+    root,
+    show(stand) {
+      for (const button of buttons) {
+        button.setAttribute('aria-pressed', String(button.dataset['stand'] === stand));
+      }
+    },
+  };
+}
+
 /** `go` is asked to change the view, given how. */
 export function createEarthriseMoment(
   base: string,
@@ -137,9 +176,15 @@ export function createEarthriseMoment(
     ),
   );
 
+  const stands = standChoice((stand) => {
+    go((state) => ({ ...state, stand }));
+  });
+  const standing = element('p', { class: 'earthrise-note' });
   const root = element(
     'div',
     { class: 'earthrise-moment', 'data-testid': 'earthrise-moment', hidden: '' },
+    stands.root,
+    standing,
     goButton,
     photo,
     dialog,
@@ -154,8 +199,13 @@ export function createEarthriseMoment(
         if (dialog.open) dialog.close();
         return;
       }
-      const there = atEarthrisePhoto(state);
-      goButton.hidden = there;
+      stands.show(state.stand);
+      const orbit = state.stand === 'orbit';
+      standing.hidden = orbit;
+      standing.textContent = orbit ? '' : MOON_SITES[state.stand].about;
+      // Apollo 8 saw it from orbit.
+      const there = orbit && atEarthrisePhoto(state);
+      goButton.hidden = !orbit || there;
       photo.hidden = !there;
       if (there) thumbImage.src = thumb;
       if (!there && dialog.open) dialog.close();

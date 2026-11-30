@@ -36,6 +36,7 @@ import {
 } from '../state/viewState';
 import type { Matrix3 } from '../astro/matrix';
 import type { StagePart } from '../stage/stage';
+import type { MoonStand } from '../state/slices/display';
 
 const FLIGHT_MS = 900;
 /** A zoom from one stop to another, however far: eased in log distance, so it reads as one move. */
@@ -62,6 +63,8 @@ export interface CameraRigOptions {
 export class CameraRig implements StagePart {
   #viewpoint: Viewpoint = 'free';
   #pendingViewpoint: Viewpoint | null = null;
+  /** Where Earthrise is seen from (#1465). */
+  #stand: MoonStand = 'orbit';
   #focus: Focus;
   /** A focus asked for before its body loaded; the camera is placed there once it has. */
   #pendingFocus: boolean;
@@ -133,9 +136,11 @@ export class CameraRig implements StagePart {
     this.#flyToFocus(focus);
   }
 
-  setViewpoint(next: Viewpoint): void {
+  setViewpoint(next: Viewpoint, stand: MoonStand = 'orbit'): void {
     if (next === 'free') this.#pendingViewpoint = null;
-    if (next === this.#viewpoint) return;
+    const moved = stand !== this.#stand && next === 'earthrise';
+    this.#stand = stand;
+    if (next === this.#viewpoint && !moved) return;
     // Attached viewpoints stand on bodies: not on a craft.
     if (next !== 'free' && isCraft(this.#focus)) return;
     if (next !== 'free' && (!this.#world.moonVisible() || !this.#world.ready(this.#focus))) {
@@ -300,7 +305,7 @@ export class CameraRig implements StagePart {
   #livePose(): CameraPose {
     const viewpoint = this.#viewpoint;
     if (viewpoint === 'free') return focusPose(this.#world, this.#focus, this.#focusCamera);
-    return attachedLivePose(this.#world, viewpoint, this.focus);
+    return attachedLivePose(this.#world, viewpoint, this.focus, this.#stand);
   }
 
   #applyPose(pose: CameraPose): void {
