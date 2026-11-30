@@ -33,6 +33,15 @@ describe('cycleBody', () => {
     ).toBeNull();
   });
 
+  it('follows the Moon’s month at Earthrise, with the Moon or Earth in focus (#1465)', () => {
+    expect(cycleBody(at('moon', { view: 'earthrise' }))).toBe('moon');
+    expect(cycleBody(at('earth', { view: 'earthrise' }))).toBe('moon');
+    expect(cycleBody(at('moon', { view: 'earthrise', ma: 100 }))).toBeNull();
+    expect(
+      cycleBody(at('moon', { view: 'earthrise', layers: new Set(['spacecraft']) })),
+    ).toBeNull();
+  });
+
   it('gives way to the launches while the spacecraft are on (#702)', () => {
     expect(cycleBody(at('mars', { layers: new Set(['spacecraft']) }))).toBeNull();
     expect(cycleBody(at('sun', { layers: new Set(['spacecraft']) }))).toBeNull();
