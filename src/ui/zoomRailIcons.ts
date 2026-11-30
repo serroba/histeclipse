@@ -4,7 +4,7 @@
  */
 
 import { element } from './dom';
-import { bookIcon, layerIcon } from './icons';
+import { layerIcon, uiIcon } from './icons';
 
 /** An orbit around a sun, as a small line icon. */
 function orbitsIcon(): SVGSVGElement {
@@ -109,7 +109,7 @@ export function railIcons(handlers: {
       'why-here',
       'Why here?',
       'Tap the globe to see what each layer has there, and where it comes from',
-      bookIcon(18),
+      uiIcon('tap', 18),
       () => {
         handlers.onWhyHere();
       },

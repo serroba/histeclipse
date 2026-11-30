@@ -10,7 +10,10 @@ export const dates = layer({
   spans: ['years'],
   reach: 'From 10,550 BCE (12,500 years before 1950) to 1950.',
   covers: { years: [-10549, 1950] },
-  // A grid of squares, some filled: dates counted by cell.
-  icon: ['M4 4h6v6H4z', 'M14 4h6v6h-6z', 'M4 14h6v6H4z', 'M15 15h4v4h-4z'],
+  // An hourglass: a date measured by what has run out.
+  icon: [
+    'M6.5 3h11M6.5 21h11 M8 3c0 5.5 8 5.5 8 9s-8 3.5-8 9 M16 3c0 5.5-8 5.5-8 9s8 3.5 8 9',
+    'M10 18.5h4',
+  ],
   why: 'dates',
 });

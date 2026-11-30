@@ -15,13 +15,11 @@ export const boundaries = layer({
   spans: ['years'],
   reach: `Two assessments, not a record through time: Richardson et al. (2023), shown from 2023, and the Planetary Health Check 2026, from 2026 to ${String(PRESENT_YEAR)}.`,
   covers: { years: [2023, PRESENT_YEAR] },
-  // A wheel: a ring, its hub, and wedges of different reach.
+  // The planetary boundaries' diagram: a safe ring round Earth, and wedges out from it.
   icon: [
-    'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z',
-    'M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z',
-    'M12 3v6',
-    'M19.8 16.5l-5.2-3',
-    'M4.2 16.5l5.2-3',
+    'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z',
+    'M12 3v5.5M12 15.5V21 M4.2 7.5l4.8 2.75M15 13.75l4.8 2.75',
+    'M4.2 16.5L9 13.75M15 10.25l4.8-2.75',
   ],
   why: 'boundaries',
 });

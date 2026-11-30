@@ -1,5 +1,4 @@
 import { layer } from './layer';
-import { sealevel } from './sealevel';
 
 /** The ocean's currents each month, drawn drifting as Windy draws the wind (#927). */
 export const oceanCurrents = layer({
@@ -11,6 +10,7 @@ export const oceanCurrents = layer({
   spans: ['years'],
   reach: 'From January 1940 to December 2021, a month at a time; after that, the last year’s.',
   covers: { years: [1940, 2021] },
-  icon: sealevel.icon,
+  // Streams of water, flowing.
+  icon: ['M3 9c5-3 10-3 15 0 M15.5 5.8L18 9l-3.8.8 M3 16c5-3 10-3 15 0 M15.5 12.8L18 16l-3.8.8'],
   why: 'oceanCurrents',
 });

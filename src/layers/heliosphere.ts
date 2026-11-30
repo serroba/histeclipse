@@ -13,7 +13,10 @@ export const heliosphere = layer({
   spans: ['years'],
   reach:
     'In the years: the crossings are those of 2004 to 2018; the edges are drawn where the Voyagers met them, at any moment, though they move in and out with the Sun’s cycle.',
-  // The Sun, and two shells about it.
-  icon: ['M12 12h.01', 'M7 15a5.5 5.5 0 0 1 10 0', 'M3.5 17a9.5 9.5 0 0 1 17 0'],
+  // The Sun in its bubble, blunt where it meets the wind between the stars, trailing behind.
+  icon: [
+    'M21 5h-9a7 7 0 0 0 0 14h9 M11 10.2a1.8 1.8 0 1 0 0 3.6a1.8 1.8 0 1 0 0-3.6z',
+    'M2 8h1.5M1.5 12H3M2 16h1.5',
+  ],
   why: 'heliosphere',
 });

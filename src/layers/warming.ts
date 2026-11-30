@@ -1,5 +1,4 @@
 import { layer } from './layer';
-import { temperature } from './temperature';
 
 /** Global surface temperature since 1850, every record side by side (#526). */
 export const warming = layer({
@@ -11,7 +10,8 @@ export const warming = layer({
   spans: ['years'],
   reach: 'From 1850 to 2025, on the 1850–1900 baseline; each record from its own start.',
   covers: { years: [1850, 2025] },
-  icon: temperature.icon,
+  // A thermometer, and the rise since 1850.
+  icon: ['M7 4a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z', 'M9 9v7', 'M18 11V4', 'M15.5 6.5L18 4l2.5 2.5'],
   boundary: 'climate',
   why: 'warming',
 });

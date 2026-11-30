@@ -8,9 +8,10 @@ export const fossils = layer({
   about: 'Fossils of four groups of animals from the Paleobiology Database, where they lay then.',
   spans: ['all'],
   reach: 'Counted by 5 million years over the last 540 million.',
-  // An ammonite's coil.
+  // A fish's skeleton, as it lies in the rock.
   icon: [
-    'M12 20a8 8 0 1 1 8-8c0 3.5-2.7 6-6 6-2.8 0-5-2.2-5-5 0-2.2 1.8-4 4-4 1.7 0 3 1.3 3 3 0 1.1-.9 2-2 2',
+    'M3 12c1-2.5 3-3.5 5-3.5v7c-2 0-4-1-5-3.5z M8 12h9 M10.5 8.5v7M13 9v6M15.5 9.5v5',
+    'M17 12l4-3.5v7z',
   ],
   why: 'fossils',
 });

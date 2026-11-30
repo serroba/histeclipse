@@ -9,11 +9,11 @@ export const orbits = layer({
     'The paths of Earth and the seven other planets around the Sun, Mercury to Neptune, drawn when the view is far out or on the Sun or a planet.',
   spans: ['years'],
   reach: 'In the years, seen from far out.',
-  // An ellipse round a centre, with a body on it.
+  // A tilted orbit round the Sun, a planet on it.
   icon: [
-    'M12 6.5c5 0 9 2.5 9 5.5s-4 5.5-9 5.5-9-2.5-9-5.5 4-5.5 9-5.5z',
-    'M12 11a1 1 0 1 0 0 2a1 1 0 1 0 0-2z',
-    'M19.5 8.5h.01',
+    'M3.84 15.8a9 4 -25 1 0 16.32-7.6a9 4 -25 1 0-16.32 7.6z',
+    'M12 9.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z',
+    'M20.16 6.8a1.4 1.4 0 1 0 0 2.8a1.4 1.4 0 1 0 0-2.8z',
   ],
   why: 'orbits',
 });
