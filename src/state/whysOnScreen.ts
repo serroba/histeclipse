@@ -6,13 +6,15 @@
 
 import { layerEntry, LAYERS } from '../layers/layers';
 import type { WhyId } from '../sources/registry';
-import type { BorderSource, Layer, Span } from './viewState';
+import type { BorderSource, Layer, Span, Viewpoint } from './viewState';
 
 /** What decides what is on screen, for the sources it rests on. */
 export interface Scene {
   readonly mode: 'globe' | 'sky';
   readonly span: Span;
   readonly focus: string;
+  /** How the camera stands: Earthrise shows the Moon's ground close up with Earth (#1464). */
+  readonly view: Viewpoint;
   readonly layers: ReadonlySet<Layer>;
   readonly borders: BorderSource;
   readonly eclipse: boolean;
@@ -27,18 +29,20 @@ export interface Scene {
 export function onScreen(scene: Scene): WhyId[] {
   if (scene.mode === 'sky') return ['sky', 'bodies'];
   const ground: WhyId[] =
-    scene.focus === 'sun'
-      ? ['sun']
-      : scene.focus !== 'earth' && scene.span === 'years'
-        ? ['close-up', 'bodies']
-        : scene.span === 'years'
-          ? ['earth', 'bodies']
-          : scene.span === 'ice'
-            ? ['ice-surface']
-            : scene.span === 'eons'
-              ? // The aeons begin with Earth and the Moon forming (#1218).
-                ['deep-surface', 'deep-evidence', 'formation']
-              : ['deep-surface', 'deep-evidence'];
+    scene.view === 'earthrise' && scene.span === 'years'
+      ? ['earth', 'close-up', 'bodies']
+      : scene.focus === 'sun'
+        ? ['sun']
+        : scene.focus !== 'earth' && scene.span === 'years'
+          ? ['close-up', 'bodies']
+          : scene.span === 'years'
+            ? ['earth', 'bodies']
+            : scene.span === 'ice'
+              ? ['ice-surface']
+              : scene.span === 'eons'
+                ? // The aeons begin with Earth and the Moon forming (#1218).
+                  ['deep-surface', 'deep-evidence', 'formation']
+                : ['deep-surface', 'deep-evidence'];
   const drawn = LAYERS.filter(
     (layer) => scene.layers.has(layer) && scene.drawsOn(layer, scene.span),
   );

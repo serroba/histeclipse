@@ -100,6 +100,14 @@ const UI_PATHS = {
     'M8 18.6h.01',
     'M15 18.4h.01',
   ],
+  // Earth half risen over a level horizon, a crater in front.
+  earthrise: [
+    'M6.5 15a5.5 5.5 0 0 1 11 0',
+    'M9 12.2c1.2.8 2.4.4 3-.6s2-1.2 3 0',
+    'M3 15h18',
+    'M7 18.5c1-.7 2.5-.7 3.5 0',
+    'M16 18h.01',
+  ],
   // Stars.
   sky: [
     'M8 4.5l1.2 2.6 2.8.4-2 2 .5 2.8-2.5-1.4-2.5 1.4.5-2.8-2-2 2.8-.4z',

@@ -36,6 +36,7 @@ import { ScreenLabels, settleSizes } from './screenLabels';
 import { createPlanetMeshes } from './planetMeshes';
 import { EarthSurfaces } from './earthSurfaces';
 import { createMoonMesh } from './moonMesh';
+import { moonReliefPart } from './moonRelief';
 import { createEarthTileLayer } from './earthTiles';
 import { createReliefTileLayer } from './reliefTileLayer';
 import { BodiesInSpace } from './bodiesInSpace';
@@ -288,6 +289,8 @@ export function createGlobe(
   // Each frame: what plays, the camera; around each drawing: tiles, shade, what is placed over it.
   stage.add(playback, 'playback');
   stage.add(rig, 'camera');
+  // Earthrise from lunar orbit (#1464): the Moon's ground in relief round its east limb.
+  stage.add(moonReliefPart(moon, camera, container, stage, options.moonTextureUrl), 'moonRelief');
   let hidden: Object3D[] = [];
   stage.add({
     name: 'globe',

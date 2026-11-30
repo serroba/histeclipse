@@ -9,6 +9,9 @@ import {
   attachedPose,
   EARTH_MOON_FRAME,
   earthFromPose,
+  EARTH_RADIUS_KM,
+  EARTHRISE_HEIGHT_KM,
+  earthrisePose,
   blendPose,
   fromScene,
   mergeMarkers,
@@ -240,5 +243,66 @@ describe('boxes kept clear on screen', () => {
   it('is not clear of a box it overlaps, or one it touches', () => {
     expect(clearOf(box, [{ x: 25, y: 15, w: 20, h: 10 }])).toBe(false);
     expect(clearOf(box, [{ x: 30, y: 10, w: 5, h: 5 }])).toBe(false);
+  });
+});
+
+describe('earthrisePose (#1464)', () => {
+  const moon: Vector3 = [0, 0, -60];
+  const pole: Vector3 = [0, 1, 0];
+  const pose = earthrisePose(moon, pole);
+  const minus = (a: Vector3, b: Vector3): Vector3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  const dot = (a: Vector3, b: Vector3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const unit = (a: Vector3): Vector3 => {
+    const length = Math.hypot(...a);
+    return [a[0] / length, a[1] / length, a[2] / length];
+  };
+  const up = pose.up ?? [0, 0, 0];
+  const standing = MOON_RADIUS_EARTH_RADII + EARTHRISE_HEIGHT_KM / EARTH_RADIUS_KM;
+
+  it('stands 110 km over the Moon, its way up straight up from the ground there', () => {
+    const fromMoon = minus(pose.eye, moon);
+    expect(Math.hypot(...fromMoon)).toBeCloseTo(standing, 12);
+    unit(fromMoon).forEach((value, index) => {
+      expect(up[index]).toBeCloseTo(value, 12);
+    });
+  });
+
+  it('stands east of the point under Earth, past the edge of the near side', () => {
+    const toEarth = unit(minus([0, 0, 0], moon));
+    // East at the point under Earth is the pole across it: +X here.
+    const round = Math.acos(dot(unit(minus(pose.eye, moon)), toEarth));
+    expect(pose.eye[0]).toBeGreaterThan(0);
+    expect(round * (180 / Math.PI)).toBeCloseTo(107.9, 0);
+  });
+
+  it('has Earth over the horizon, its lower edge clear of it by half its width', () => {
+    const toEarth = unit(minus([0, 0, 0], pose.eye));
+    const elevation = Math.asin(dot(toEarth, up));
+    const dip = Math.acos(MOON_RADIUS_EARTH_RADII / standing);
+    const earthRadius = Math.asin(1 / Math.hypot(...pose.eye));
+    const aboveHorizon = elevation + dip;
+    expect(aboveHorizon).toBeCloseTo(2 * earthRadius, 9);
+    expect(aboveHorizon - earthRadius).toBeGreaterThan(0);
+  });
+
+  it('frames Earth and the horizon a third of the view each, a narrow lens', () => {
+    const earthRadius = Math.asin(1 / Math.hypot(...pose.eye));
+    expect(pose.fovDegrees).toBeCloseTo((6 * earthRadius * 180) / Math.PI, 9);
+    expect(pose.fovDegrees).toBeGreaterThan(5);
+    expect(pose.fovDegrees).toBeLessThan(6.5);
+    // It looks a little below Earth: halfway to the horizon.
+    const look = unit(minus(pose.target, pose.eye));
+    const toEarth = unit(minus([0, 0, 0], pose.eye));
+    expect(Math.acos(dot(look, toEarth))).toBeCloseTo(earthRadius, 9);
+    expect(dot(look, up)).toBeLessThan(dot(toEarth, up));
+  });
+
+  it('turns its way up smoothly when blended with a pose that has none', () => {
+    const plain = { eye: [0, 0, 3] as Vector3, target: [0, 0, 0] as Vector3, fovDegrees: 40 };
+    expect(blendPose(plain, pose, 0).up).toEqual([0, 1, 0]);
+    blendPose(plain, pose, 1).up?.forEach((value, index) => {
+      expect(value).toBeCloseTo(up[index] ?? Number.NaN, 12);
+    });
+    expect(blendPose(plain, plain, 0.5).up).toBeUndefined();
   });
 });

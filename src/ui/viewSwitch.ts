@@ -1,8 +1,9 @@
 /**
- * One-click views: orbit the body in focus, stand on Earth facing the Moon or the reverse, or
- * stand on the ground and look at the sky. Away from Earth and the Moon, the third looks back
- * at Earth from the body in focus: Earth from Jupiter, Earth from the Sun (#245), and Moon from
- * Earth goes (#329).
+ * One-click views: orbit the body in focus, stand on Earth facing the Moon or the reverse, see
+ * Earth rise over the Moon's horizon from lunar orbit (#1464), or stand on the ground and look
+ * at the sky. Away from Earth and the Moon, the third looks back at Earth from the body in
+ * focus: Earth from Jupiter, Earth from the Sun (#245), and Moon from Earth and Earthrise go
+ * (#329).
  */
 
 import { DWARF_NAMES } from '../globe/dwarfLook';
@@ -23,6 +24,7 @@ const LABELS: readonly (readonly [ViewChoice, string, UiIcon])[] = [
   ['free', 'Orbit', 'orbit'],
   ['moon-from-earth', 'Moon from Earth', 'moonFromEarth'],
   ['earth-from-moon', 'Earth from Moon', 'earthFromMoon'],
+  ['earthrise', 'Earthrise', 'earthrise'],
   ['sky', 'Sky', 'sky'],
 ];
 
@@ -84,7 +86,10 @@ export function createViewSwitch(onSelect: (choice: ViewChoice) => void): ViewSw
         const pressed = mode === 'sky' ? option === 'sky' : option === viewpoint;
         button.setAttribute('aria-pressed', String(pressed));
         // From a planet or the Sun, standing on Earth to face the Moon is beside the point.
-        button.hidden = option === 'moon-from-earth' && focus !== 'earth' && focus !== 'moon';
+        button.hidden =
+          (option === 'moon-from-earth' || option === 'earthrise') &&
+          focus !== 'earth' &&
+          focus !== 'moon';
         // The attached views need the Moon's position, which loads just after the page.
         button.disabled = option !== 'free' && option !== 'sky' && !moonReady;
       }
