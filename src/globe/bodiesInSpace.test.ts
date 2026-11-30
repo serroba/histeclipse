@@ -1,5 +1,9 @@
+import data from 'astronomia/data/elpMppDe';
+import { Moon } from 'astronomia/elp';
 import { planetRadius } from './planetLook';
 import { Group, Mesh, Vector3 } from 'three';
+import { createMoonEphemeris } from '../astro/moon';
+import { julianDayNumber } from '../time/julianDay';
 import { describe, expect, it, vi } from 'vitest';
 import { apply, IDENTITY, type Matrix3 } from '../astro/matrix';
 import { sceneFromKm } from './spaceFrame';
@@ -72,6 +76,7 @@ function space() {
   };
 }
 
+const X = new Vector3(1, 0, 0);
 const SUN_KM: [number, number, number] = [EARTH_RADIUS_KM * 1000, 0, 0];
 const MOON_KM: [number, number, number] = [0, 0, EARTH_RADIUS_KM * 60];
 
@@ -106,6 +111,31 @@ describe('BodiesInSpace', () => {
       world.sun.position,
       world.bodies.sunFrame,
     );
+  });
+
+  it('turns the Moon as it is, its near side to Earth but for its libration (#1465)', () => {
+    const facing = (jdTT: number): { lon: number; off: number } => {
+      const world = space();
+      const moonKm = createMoonEphemeris(data, Moon).position(julianDayNumber(jdTT));
+      world.bodies.place({
+        earthFixedToJ2000: IDENTITY,
+        sunKm: SUN_KM,
+        moonKm,
+        planetsKm: null,
+        jdTT,
+      });
+      // The map's longitude 0 is +X in the Moon's own axes.
+      const { rotation } = world.bodies.frame('moon');
+      const toEarth = world.moon.position.clone().negate().normalize();
+      // Earth in the Moon's own axes: x the near side's middle, scene −Z 90° east.
+      const seen = toEarth.clone().applyQuaternion(rotation.clone().invert());
+      return { lon: (Math.atan2(-seen.z, seen.x) * 180) / Math.PI, off: seen.angleTo(X) };
+    };
+    // Apollo 8's Earthrise: Earth stood some 8° east of the near side's middle (Meeus's
+    // libration, as `moonOrientation.test.ts` checks it).
+    expect(facing(2_440_215.5 + 16.66 / 24).lon).toBeCloseTo(7.9, 1);
+    // Beyond ten thousand years, the Moon is turned straight at Earth.
+    expect(facing(2_451_545 - 150 * 36_525).off).toBeLessThan(1e-6);
   });
 
   it('hides the Moon until its ephemeris loads, and places the planets and their moons', () => {

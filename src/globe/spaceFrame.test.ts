@@ -1,6 +1,11 @@
+import data from 'astronomia/data/elpMppDe';
+import { Moon } from 'astronomia/elp';
 import { describe, expect, it } from 'vitest';
 
-import { apply, rotationZ, type Vector3 } from '../astro/matrix';
+import { apply, rotationZ, transpose, type Vector3 } from '../astro/matrix';
+import { createMoonEphemeris } from '../astro/moon';
+import { moonToJ2000 } from '../astro/moonOrientation';
+import { julianDayNumber } from '../time/julianDay';
 import { geoToVector } from './geo';
 import {
   clearOf,
@@ -304,5 +309,24 @@ describe('earthrisePose (#1464)', () => {
       expect(value).toBeCloseTo(up[index] ?? Number.NaN, 12);
     });
     expect(blendPose(plain, plain, 0.5).up).toBeUndefined();
+  });
+});
+
+describe('Earthrise as the Moon nods (#1465)', () => {
+  it('stands where the Apollo 8 note says, at the photograph’s moment', () => {
+    const jdTT = julianDayNumber(2_440_215.5 + (16 + 39 / 60 + 40 / 3600) / 24 + 39 / 86_400);
+    const km = createMoonEphemeris(data, Moon).position(jdTT);
+    const moon = km.map((value) => value / EARTH_RADIUS_KM) as unknown as Vector3;
+    const turn = moonToJ2000(jdTT);
+    if (turn === null) throw new Error('out of reach');
+    const { eye } = earthrisePose(moon, apply(turn, [0, 0, 1]));
+    const [x, y, z] = apply(transpose(turn), [
+      eye[0] - moon[0],
+      eye[1] - moon[1],
+      eye[2] - moon[2],
+    ]);
+    const degrees = (radians: number): number => (radians * 180) / Math.PI;
+    expect(degrees(Math.atan2(y, x))).toBeCloseTo(115.6, 1);
+    expect(degrees(Math.atan2(z, Math.hypot(x, y)))).toBeCloseTo(-0.4, 1);
   });
 });

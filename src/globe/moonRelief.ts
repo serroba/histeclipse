@@ -7,8 +7,8 @@
  * Moon's own sphere is sunk below the lowest ground they hold, so its flat facets (a few km
  * inside the true sphere between corners, and above the floor of a deep crater) never show
  * through; the patches are scaled back up to the true size. Leaving the view lets every tile go:
- * the Earthrise camera sees the same few tiles each time (the Moon's libration is left out), and
- * the browser keeps their files.
+ * the Earthrise camera sees much the same few tiles each time (as the Moon nods, they move by a
+ * tile or two), and the browser keeps their files.
  *
  * WebGL glue, covered by the Playwright suite; which tiles are seen is `tileGrid`'s, unit-tested.
  */

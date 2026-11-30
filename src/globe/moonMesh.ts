@@ -1,7 +1,7 @@
 /**
- * Earth's Moon as a mesh (#379): tidally locked, its map's longitude 0 (at +X) turned to +Z,
- * which `lookAt()` aims at Earth, and shaded with Earth's shadow on it in an eclipse. Libration
- * (a few degrees of wobble) is left out.
+ * Earth's Moon as a mesh (#379): its map's longitude 0 (at +X) turned to +Z, the mesh turned as
+ * the Moon is, nodding by its libration (`bodiesInSpace.ts`, #1465), and shaded with Earth's
+ * shadow on it in an eclipse.
  */
 
 import { Mesh, ShaderMaterial, SphereGeometry, type Texture, type Vector3 } from 'three';
