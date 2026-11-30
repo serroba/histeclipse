@@ -159,7 +159,7 @@ export function createGlobe(
   const c14Glow = createC14Glow();
   earth.add(c14Glow.mesh);
 
-  // The Moon, tidally locked (#379).
+  // The Moon, its near side to Earth but for its libration (#379, #1465).
   const moon = createMoonMesh(moonTexture, sunPosition);
   scene.add(moon);
 

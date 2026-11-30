@@ -60,7 +60,7 @@ describe('Apollo 8’s Earthrise (#1464)', () => {
     expect(dialog?.querySelector('img')?.getAttribute('src')).toBe(
       '/base/pictures/apollo8/as08-14-2383.webp',
     );
-    expect(dialog?.textContent).toContain('107.9° east');
+    expect(dialog?.textContent).toContain('115.6° east, 0.4° south');
     expect(dialog?.querySelector('a')?.getAttribute('href')).toBe(
       'https://images.nasa.gov/details/as08-14-2383',
     );

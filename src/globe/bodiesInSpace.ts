@@ -18,6 +18,8 @@ import { isDwarfPlanet } from '../astro/dwarfPlanets';
 import type { DwarfMeshes } from './dwarfMeshes';
 import { dwarfRadius } from './dwarfLook';
 import { isMoonBody } from './moonLook';
+import { moonToJ2000 } from '../astro/moonOrientation';
+import { julianDayNumber } from '../time/julianDay';
 import { planetRadius } from './planetLook';
 import type { PlanetMeshes } from './planetMeshes';
 import { MOON_RADIUS_EARTH_RADII, sceneFromKm, sceneRotation } from './spaceFrame';
@@ -97,7 +99,7 @@ export class BodiesInSpace {
       moon.visible = false;
     } else {
       moon.position.set(...sceneFromKm(apply(toEarthFixed, bodies.moonKm)));
-      moon.lookAt(0, 0, 0);
+      this.#turnMoon(toEarthFixed, bodies.jdTT);
       moon.visible = true;
       this.#world.moonPosition.copy(moon.position);
       this.#world.earthUniforms['moonRadius'] = { value: MOON_RADIUS_EARTH_RADII };
@@ -141,6 +143,23 @@ export class BodiesInSpace {
     );
     dataset['planets'] = planetsKm === null ? 'off' : 'on';
     dataset['space'] = moon.visible ? 'moon' : 'sun';
+  }
+
+  /**
+   * The Moon turned as it is (#1465), nodding by its libration; out of the orientation's reach
+   * (beyond ten thousand years), turned to face Earth.
+   */
+  #turnMoon(toEarthFixed: Matrix3, jdTT: number): void {
+    const { moon } = this.#world;
+    const turn = moonToJ2000(julianDayNumber(jdTT));
+    if (turn === null) {
+      moon.lookAt(0, 0, 0);
+      return;
+    }
+    const [r0, r1, r2] = sceneRotation(multiply(toEarthFixed, turn));
+    moon.quaternion
+      .setFromRotationMatrix(new Matrix4().set(...r0, 0, ...r1, 0, ...r2, 0, 0, 0, 0, 1))
+      .multiply(this.#moonMapTurn.clone().invert());
   }
 
   /** Where a body is, and how its surface coordinates turn into the scene's axes. */
