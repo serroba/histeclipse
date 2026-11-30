@@ -16,7 +16,6 @@ export const UNTESTED = [
   'src/features/bodies/index.ts',
   'src/features/bodies/moonNameLayer.ts',
   'src/features/bodies/placeNameLayer.ts',
-  'src/features/bodies/planetSwitch.ts',
   'src/features/bodies/planets.ts',
   'src/features/bodies/sharpen.ts',
   'src/features/bodies/sun.ts',

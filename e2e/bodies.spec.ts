@@ -67,16 +67,28 @@ test('Earthrise: Earth over the Moon’s horizon from lunar orbit, the ground in
   const problems = collectProblems(page);
   const globe = page.getByTestId('globe');
   const views = page.getByRole('group', { name: 'Viewpoint' });
-  await test.step('Given Christmas Eve 1968, as Apollo 8 flew round the Moon', async () => {
-    await page.goto('./?t=1968-12-24T16:40Z');
+  await test.step('Given today on the globe', async () => {
+    await page.goto('./');
     await globeRendered(page);
   });
-  await test.step('When they pick Earthrise, Then the view stands over the Moon and its ground is drawn in relief', async () => {
+  await test.step('When they pick Earthrise and then Apollo 8’s, Then it is Christmas Eve 1968 with the photograph beside the view', async () => {
     const earthrise = views.getByRole('button', { name: 'Earthrise', exact: true });
     await earthrise.click();
     await expect(earthrise).toHaveAttribute('aria-pressed', 'true');
     await expect(globe).toHaveAttribute('data-view', 'earthrise');
     await expect(page).toHaveURL(/view=earthrise/);
+    await page.getByTestId('earthrise-go').click();
+    await expect(page).toHaveURL(/t=1968-12-24T16:40Z/);
+    const photo = page.getByTestId('earthrise-photo');
+    await expect(photo).toContainText('Bill Anders');
+    await photo.getByRole('button', { name: /see it larger/ }).click();
+    const larger = page.getByTestId('earthrise-photo-view');
+    await expect(larger).toBeVisible();
+    await expect(larger).toContainText('AS08-14-2383');
+    await larger.getByRole('button', { name: 'Close the picture' }).click();
+    await expect(larger).toBeHidden();
+  });
+  await test.step('Then the Moon’s ground is drawn in relief', async () => {
     // Some tiles of the Moon's heights drawn: `shown/fetched/kept`.
     await expect
       .poll(async () => Number((await globe.getAttribute('data-moon-relief'))?.split('/')[0]), {
@@ -84,11 +96,12 @@ test('Earthrise: Earth over the Moon’s horizon from lunar orbit, the ground in
       })
       .toBeGreaterThan(0);
   });
-  await test.step('Then Sources names the Moon close up beside Earth', async () => {
+  await test.step('Then Sources names the Moon close up beside Earth, with the photograph', async () => {
     await openSources(page);
     await expect(page.getByTestId('sources-list').locator('.why-row-title')).toContainText([
       'The Moon and planets close up',
     ]);
+    await expect(page.getByTestId('sources-list')).toContainText('Apollo 8: Earthrise');
   });
   await test.step('When they go back to orbiting, Then the Moon’s relief is put away', async () => {
     await page.keyboard.press('Escape');
