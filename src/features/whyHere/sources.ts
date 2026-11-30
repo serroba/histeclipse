@@ -21,6 +21,7 @@ function whysOnScreen(state: ViewState): WhyId[] {
     mode: state.mode,
     span: state.ma === null ? 'years' : state.deepScale,
     focus: state.focus,
+    view: state.view,
     layers: state.layers,
     borders: state.borders,
     eclipse: state.selection !== null,

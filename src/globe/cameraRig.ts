@@ -7,10 +7,13 @@
 import { type PerspectiveCamera, Quaternion, Vector3 } from 'three';
 import { isCraft, nearest, nearPlane, type Focus } from './focus';
 import {
+  aimCamera,
   attachedLivePose,
   easeInOut,
   focusPose,
   orbitSettings,
+  poseOf,
+  releasedTo,
   turned,
   type CameraWorld,
   type OrbitLike,
@@ -193,7 +196,7 @@ export class CameraRig implements StagePart {
   release(): Body | null {
     // Also mid-flight: a grab on the way in is a change of mind.
     if (this.#viewpoint === 'free') return null;
-    const body: Body = this.#viewpoint === 'moon-from-earth' ? 'moon' : 'earth';
+    const body = releasedTo(this.#viewpoint);
     this.#flyToFocus(body);
     return body;
   }
@@ -291,13 +294,7 @@ export class CameraRig implements StagePart {
   }
 
   #currentPose(): CameraPose {
-    const { x, y, z } = this.#camera.position;
-    const look = this.#lookTarget;
-    return {
-      eye: [x, y, z],
-      target: [look.x, look.y, look.z],
-      fovDegrees: this.#projection.narrowFov,
-    };
+    return poseOf(this.#camera, this.#lookTarget, this.#projection.narrowFov);
   }
 
   #livePose(): CameraPose {
@@ -307,9 +304,7 @@ export class CameraRig implements StagePart {
   }
 
   #applyPose(pose: CameraPose): void {
-    this.#camera.position.set(...pose.eye);
-    this.#lookTarget.set(...pose.target);
-    this.#camera.lookAt(this.#lookTarget);
+    aimCamera(this.#camera, this.#lookTarget, pose);
     this.#projection.setFov(pose.fovDegrees, this.#viewpoint === 'free');
   }
 

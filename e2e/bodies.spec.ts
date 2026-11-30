@@ -1,6 +1,6 @@
 // The Sun, the Moon and the planets: far out, up close, and the Sun's kinds of light.
 
-import { collectProblems, expect, globeRendered, GPU, test } from './support';
+import { collectProblems, expect, globeRendered, GPU, openSources, test } from './support';
 
 test('zooming out shows the Moon and Sun at their true places, labelled', async ({ page }) => {
   // 8 April 2024, mid-eclipse, seen from 150 Earth radii off to the side: the Moon is a dot
@@ -59,6 +59,44 @@ test('a link can stand on the Moon looking at Earth', async ({ page }) => {
   ).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByTestId('globe')).toHaveAttribute('data-view', 'earth-from-moon');
   await expect(page.getByTestId('globe')).toHaveAttribute('data-solar-shadow', 'on');
+});
+
+test('Earthrise: Earth over the Moon’s horizon from lunar orbit, the ground in LOLA’s relief (#1464) @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const globe = page.getByTestId('globe');
+  const views = page.getByRole('group', { name: 'Viewpoint' });
+  await test.step('Given Christmas Eve 1968, as Apollo 8 flew round the Moon', async () => {
+    await page.goto('./?t=1968-12-24T16:40Z');
+    await globeRendered(page);
+  });
+  await test.step('When they pick Earthrise, Then the view stands over the Moon and its ground is drawn in relief', async () => {
+    const earthrise = views.getByRole('button', { name: 'Earthrise', exact: true });
+    await earthrise.click();
+    await expect(earthrise).toHaveAttribute('aria-pressed', 'true');
+    await expect(globe).toHaveAttribute('data-view', 'earthrise');
+    await expect(page).toHaveURL(/view=earthrise/);
+    // Some tiles of the Moon's heights drawn: `shown/fetched/kept`.
+    await expect
+      .poll(async () => Number((await globe.getAttribute('data-moon-relief'))?.split('/')[0]), {
+        timeout: 30_000,
+      })
+      .toBeGreaterThan(0);
+  });
+  await test.step('Then Sources names the Moon close up beside Earth', async () => {
+    await openSources(page);
+    await expect(page.getByTestId('sources-list').locator('.why-row-title')).toContainText([
+      'The Moon and planets close up',
+    ]);
+  });
+  await test.step('When they go back to orbiting, Then the Moon’s relief is put away', async () => {
+    await page.keyboard.press('Escape');
+    await views.getByRole('button', { name: 'Orbit', exact: true }).click();
+    await expect(globe).toHaveAttribute('data-view', 'free');
+    await expect(globe).toHaveAttribute('data-moon-relief', /^0\//);
+  });
+  expect(problems).toEqual([]);
 });
 
 test('the Moon behind Earth gets no marker, so a swipe there turns the globe (#972)', async ({
