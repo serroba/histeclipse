@@ -28,6 +28,7 @@ function fakeContext(
   const cards: MarkerCardContent[] = [];
   const refresh = vi.fn();
   const notify = vi.fn();
+  const calibrated = vi.fn();
   const context = {
     base: '/',
     fetchJson: (url: string) => {
@@ -42,9 +43,13 @@ function fakeContext(
     notify,
     cards: { show: (card: MarkerCardContent) => cards.push(card) },
     timeline: { travelling: () => options.travelling === true },
+    radiocarbon: {
+      curves: () => Promise.resolve({ curves: { intcal20: 'north', shcal20: 'south' } }),
+    },
+    datingCard: { open: calibrated },
     refresh,
   } as unknown as FeatureContext<Capability>;
-  return { context, drawn, cards, refresh, notify };
+  return { context, drawn, cards, refresh, notify, calibrated };
 }
 
 describe('the ancient genomes as a feature', () => {
@@ -113,6 +118,36 @@ describe('the ancient genomes as a feature', () => {
     expect(cards[1]?.title).not.toBe(cards[0]?.title);
     // A region with nothing near the year opens nothing.
     shown.pick?.('99999');
+  });
+
+  it('Given a Bronze Age region, Then its card says how its people were dated, radiocarbon carrying an age across the curve (#1485)', async () => {
+    const { context, drawn, cards, refresh, calibrated } = fakeContext();
+    const shown = genomesFeature.mount(context, context);
+    shown.show?.(bronzeAge, JD);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(1);
+    });
+    shown.show?.(bronzeAge, JD);
+    // The region with the most genomes: some dated by radiocarbon on the remains, surely.
+    const cells = [...(drawn[0] as readonly { cell: number; count: number }[])].sort(
+      (a, b) => b.count - a.count,
+    );
+    shown.pick?.(String(cells[0]?.cell));
+    await vi.waitFor(() => {
+      expect(cards).toHaveLength(1);
+    });
+    const steps = cards[0]?.related ?? [];
+    expect(steps.map((step) => step.label)).toContain('How was this dated? Radiocarbon');
+    expect(steps.every((step) => step.explain.endsWith('people here'))).toBe(true);
+    steps.find((step) => step.label.endsWith('Radiocarbon'))?.run();
+    const method = cards.at(-1);
+    expect(method?.facts.find(([label]) => label === 'As the source puts it')?.[1]).toMatch(
+      /radiocarbon on the remains.*\(Allen Ancient DNA Resource\)$/,
+    );
+    method?.action?.run();
+    await vi.waitFor(() => {
+      expect(calibrated).toHaveBeenCalledOnce();
+    });
   });
 
   it('opens a region’s card without its people when they cannot be had', async () => {

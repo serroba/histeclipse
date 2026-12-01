@@ -17,12 +17,30 @@ import {
 } from '../../data/volcanoes';
 import { errorMessage } from '../../util/errors';
 import { loadOnce } from '../../state/loadOnce';
+import { withDating } from '../../ui/datingSteps';
+import type { MarkerCardContent } from '../../ui/markerCard';
+import { calibrateFor } from '../calibrate';
 import { RESTING, type FeatureContext, type FeatureInstance } from '../feature';
+import { volcanoDating } from './dating';
 import type { VolcanoesNeeds } from './needs';
 import { volcanoLayer } from './volcanoLayer';
 import './volcanoes.css';
 
 export function mountVolcanoes(context: FeatureContext<VolcanoesNeeds>): FeatureInstance {
+  // The title of the card last shown: a summary that arrives late refreshes the volcano's card
+  // only while it is the one open, not a method's card opened from it.
+  let showing = '';
+  const show = (content: MarkerCardContent): void => {
+    showing = content.title;
+    context.cards.show(content);
+  };
+  /** A volcano's card, with how its eruptions were dated and, for radiocarbon, the curve. */
+  const cardOf = (mark: VolcanoMark, known: VolcanoDetails | null): MarkerCardContent =>
+    withDating(
+      volcanoCard(mark, known),
+      { ...volcanoDating(mark), calibrate: calibrateFor(context, mark.point.latitude < 0) },
+      show,
+    );
   const marksOnGlobe = context.globe.addLayer(volcanoLayer);
   const volcanoesLoad = loadOnce<Volcanoes>({
     fetch: () => loadVolcanoes(`${context.base}data/volcanoes.json`, context.fetchJson),
@@ -70,15 +88,15 @@ export function mountVolcanoes(context: FeatureContext<VolcanoesNeeds>): Feature
       const mark = marks.find((each) => String(each.volcano.number) === number);
       if (mark === undefined) return;
       shown = mark;
-      context.cards.show(volcanoCard(mark, details));
+      show(cardOf(mark, details));
       if (details !== null || detailsLoading) return;
       detailsLoading = true;
       loadVolcanoDetails(`${context.base}data/volcano-details.json`, context.fetchJson).then(
         (loaded) => {
           details = loaded;
           // Its summary and photo, if its card is still the one open.
-          if (shown !== null && context.cards.open())
-            context.cards.show(volcanoCard(shown, loaded));
+          if (shown !== null && context.cards.open() && showing === shown.volcano.name)
+            show(cardOf(shown, loaded));
         },
         (error: unknown) => {
           detailsLoading = false;

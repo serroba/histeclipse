@@ -21,6 +21,7 @@ function fakeContext(options: { readonly failing?: boolean; readonly travelling?
   const cards: MarkerCardContent[] = [];
   const refresh = vi.fn();
   const notify = vi.fn();
+  const calibrated = vi.fn();
   let cardOpen = false;
   const context = {
     base: '/',
@@ -40,9 +41,33 @@ function fakeContext(options: { readonly failing?: boolean; readonly travelling?
       open: () => cardOpen,
     },
     timeline: { travelling: () => options.travelling === true },
+    radiocarbon: {
+      curves: () => Promise.resolve({ curves: { intcal20: 'north', shcal20: 'south' } }),
+    },
+    datingCard: { open: calibrated },
     refresh,
   } as unknown as FeatureContext<Capability>;
-  return { context, drawn, cards, refresh, notify };
+  return { context, drawn, cards, refresh, notify, calibrated };
+}
+
+/** A volcano's card, by its eruptions near the year: picked, and its summary in. */
+async function cardFor(
+  year: number,
+  which: (marks: readonly { volcano: { number: number; name: string } }[]) => number | undefined,
+) {
+  const { context, drawn, cards, refresh, calibrated } = fakeContext();
+  const shown = mountVolcanoes(context);
+  const state: ViewState = { ...on, time: moveToYear(on.time, astronomicalYear(year)) };
+  shown.show?.(state, JD);
+  await vi.waitFor(() => {
+    expect(refresh).toHaveBeenCalled();
+  });
+  shown.show?.(state, JD);
+  const marks = drawn.at(-1) as readonly { volcano: { number: number; name: string } }[];
+  const number = which(marks);
+  if (number === undefined) throw new Error('no such volcano that year');
+  shown.pick?.(String(number));
+  return { cards, calibrated };
 }
 
 /** Shown once the eruptions have loaded. */
@@ -115,6 +140,47 @@ describe('the volcanoes, the feature’s body', () => {
     shown.unpick?.();
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(cards).toHaveLength(1);
+  });
+
+  it('Given Tambora in 1815, Then its card says how the eruption was dated, and the method’s card leads back (#1485)', async () => {
+    const { cards } = await cardFor(
+      1815,
+      (marks) => marks.find(({ volcano }) => volcano.name === 'Tambora')?.volcano.number,
+    );
+    const step = cards[0]?.related?.[0];
+    expect(step?.label).toBe('How was this dated? Written or seen at the time');
+    step?.run();
+    const method = cards.at(-1);
+    expect(method?.title).toBe('How was this dated? Written or seen at the time');
+    expect(method?.facts).toContainEqual([
+      'As the source puts it',
+      'Observations: Reported (Smithsonian Global Volcanism Program)',
+    ]);
+    // The summary arriving now leaves the method’s card open, not the volcano’s.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(cards.at(-1)?.title).toBe(method?.title);
+    method?.related?.[0]?.run();
+    expect(cards.at(-1)?.title).toBe('Tambora');
+  });
+
+  it('Given an eruption dated by radiocarbon, Then its method’s card carries an age across the hemisphere’s curve (#1485)', async () => {
+    // The first eruption in the file that the GVP dates by calibrated radiocarbon.
+    const calibratedAt = volcanoes.evidence.indexOf('Isotopic: 14C (calibrated)');
+    const radiocarbon = volcanoes.eruptions.find((row) => row[7] === calibratedAt);
+    const [number, year] = radiocarbon ?? [];
+    if (number === undefined || year === undefined)
+      throw new Error('no radiocarbon-dated eruption');
+    const { cards, calibrated } = await cardFor(year, () => number);
+    const step = cards[0]?.related?.find((each) => each.label.endsWith('Radiocarbon'));
+    step?.run();
+    cards.at(-1)?.action?.run();
+    await vi.waitFor(() => {
+      expect(calibrated).toHaveBeenCalledOnce();
+    });
+    const volcano = volcanoes.volcanoes.find((each) => each.number === number);
+    expect(calibrated).toHaveBeenCalledWith(
+      ...((volcano?.latitude ?? 0) < 0 ? ['south', 'SHCal20'] : ['north', 'IntCal20']),
+    );
   });
 
   it('says so when the eruptions cannot be loaded, waits on its chip, and tries again from there (#762)', async () => {

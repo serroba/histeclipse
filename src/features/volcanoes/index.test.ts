@@ -17,8 +17,8 @@ function mounted() {
 }
 
 describe('the volcanoes’ front, loaded with the site (#220)', () => {
-  it('asks for cards and the timeline, picks volcanoes, and watches the layers, the view and deep time', () => {
-    expect(volcanoesFeature.needs).toEqual(['cards', 'timeline']);
+  it('asks for cards, the timeline and radiocarbon’s card (#1485), picks volcanoes, and watches the layers, the view and deep time', () => {
+    expect(volcanoesFeature.needs).toEqual(['cards', 'timeline', 'radiocarbon', 'datingCard']);
     expect(volcanoesFeature.picks).toBe('volcano');
     expect(volcanoesFeature.watches(on)).toEqual([on.layers, on.mode, on.ma]);
   });

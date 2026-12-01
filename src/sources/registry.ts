@@ -113,6 +113,7 @@ export const WHY_IDS = [
   'neutronStarMerger',
   'extinctions',
   'industrial',
+  'dating',
 ] as const satisfies readonly WhyId[];
 
 /**

@@ -12,15 +12,20 @@ import {
   loadAncientGenomes,
   type AncientGenomes,
 } from '../../data/ancientGenomes';
+import type { Person } from '../../data/genomePeople';
 import { loadOnce } from '../../state/loadOnce';
+import { withDating } from '../../ui/datingSteps';
+import type { MarkerCardContent } from '../../ui/markerCard';
+import { calibrateFor } from '../calibrate';
 import { feature, travelPace } from '../feature';
+import { genomeDating } from './dating';
 import { genomeLayer } from './genomeLayer';
 import { peopleLoader } from './people';
 import './genomes.css';
 
 export const genomesFeature = feature({
   id: 'genomes',
-  needs: ['cards', 'timeline'],
+  needs: ['cards', 'timeline', 'radiocarbon', 'datingCard'],
   picks: 'genome',
   // On or off with its layer, in historical time.
   watches: (state) => [state.layers, state.ma],
@@ -83,7 +88,19 @@ export const genomesFeature = feature({
         const ticket = picked;
         void peopleFor(data, rows).then((personAt) => {
           const card = genomeCellCard(data, Number(cell), at, personAt);
-          if (ticket === picked && card !== null) context.cards.show(card);
+          if (ticket !== picked || card === null) return;
+          const people = rows.map(personAt).filter((person): person is Person => !!person);
+          const south = (data.cells[Number(cell)]?.[0] ?? 0) < 0;
+          const show = (content: MarkerCardContent): void => {
+            context.cards.show(content);
+          };
+          show(
+            withDating(
+              card,
+              { ...genomeDating(people), calibrate: calibrateFor(context, south) },
+              show,
+            ),
+          );
         });
       },
       said: () => said,
