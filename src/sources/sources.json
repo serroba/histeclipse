@@ -717,6 +717,11 @@
     "url": "https://doi.org/10.7554/eLife.17092",
     "licence": "CC BY 4.0"
   },
+  "depaolo1976": {
+    "name": "DePaolo & Wasserburg 1976",
+    "kind": "paper",
+    "url": "https://doi.org/10.1029/GL003i005p00249"
+  },
   "dialynas2017": {
     "name": "Dialynas et al. 2017",
     "kind": "paper",
@@ -2807,6 +2812,11 @@
     "name": "Shellnutt 2015",
     "kind": "paper",
     "url": "https://doi.org/10.12789/geocanj.2014.41.060"
+  },
+  "shirey1998": {
+    "name": "Shirey & Walker 1998",
+    "kind": "paper",
+    "url": "https://doi.org/10.1146/annurev.earth.26.1.423"
   },
   "sicardy2011": {
     "name": "Sicardy et al. 2011",

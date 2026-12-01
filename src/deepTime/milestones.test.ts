@@ -38,11 +38,14 @@ describe('MILESTONES', () => {
       expect(MILESTONE_KINDS, id).toContain(kind);
       expect(note === undefined || words(note), id).toBe(true);
       for (const estimate of estimates) {
-        const { label, min, max, basis, source, url, ...more } = estimate;
+        const { label, min, max, basis, methods, source, url, ...more } = estimate;
         expect(more, id).toEqual({});
         expect(words(label) && words(source) && words(url), id).toBe(true);
         expect(Number.isFinite(min) && Number.isFinite(max), id).toBe(true);
         expect(BASES, id).toContain(basis);
+        // Ids of the dating methods (#1485), held to the registry by src/sources/datingWords.test.ts.
+        expect(methods.length, id).toBeGreaterThan(0);
+        for (const method of methods) expect(method, id).toMatch(/^[a-z0-9-]+$/);
       }
     }
   });

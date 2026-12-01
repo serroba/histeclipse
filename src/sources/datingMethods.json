@@ -36,6 +36,18 @@
     "how": "Rubidium-87 decays to strontium-87 with a half-life of about 49.6 billion years. Minerals from one rock started with the same strontium but different rubidium; plotted together they fall on a line (an isochron) whose slope gives the age and whose start gives the strontium they began with, so it need not be assumed.",
     "sources": ["villa2015"]
   },
+  "sm-nd": {
+    "name": "Samarium–neodymium",
+    "kind": "clock",
+    "how": "Samarium-147 decays to neodymium-143 with a half-life of about 106 billion years. As with rubidium–strontium, minerals of one rock plotted together fall on an isochron whose slope gives the age. Both are rare earths that heat and weathering barely part, so the clock survives much that resets others. A short-lived sister, samarium-146 to neodymium-142, ran only in the Solar System’s first few hundred million years, and dates rocks of that time.",
+    "sources": ["depaolo1976"]
+  },
+  "re-os": {
+    "name": "Rhenium–osmium",
+    "kind": "clock",
+    "how": "Rhenium-187 decays to osmium-187 with a half-life of about 42 billion years. Both are taken up by organic-rich muds and by sulphide minerals, so unlike most clocks it can date a sedimentary rock itself, such as a black shale laid down on the sea floor, as well as ores and meteorites.",
+    "sources": ["shirey1998"]
+  },
   "osl": {
     "name": "Optically stimulated luminescence",
     "kind": "clock",
@@ -155,6 +167,12 @@
     "kind": "basis",
     "how": "Each layer holds its own fossils, so layers far apart can be matched by them. A fossil is dated by the layer it was found in, and the layer's age comes from the radiometric dates on the geological time scale.",
     "sources": ["smith1816", "ics"]
+  },
+  "model": {
+    "name": "A model",
+    "kind": "basis",
+    "how": "Not measured directly: the date comes from a physical model of how something happened, such as how fast a magma ocean cooled, run against ages measured on rocks. As good as the model’s assumptions and the ages it is tied to.",
+    "sources": []
   },
   "record": {
     "name": "Written or seen at the time",

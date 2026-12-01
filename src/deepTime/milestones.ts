@@ -27,11 +27,14 @@ export type MilestoneKind = (typeof MILESTONE_KINDS)[number];
 export const BASES = ['stated', 'stage', 'secondary'] as const;
 export type Basis = (typeof BASES)[number];
 
-interface Estimate {
+export interface Estimate {
   readonly label: string;
   readonly min: number;
   readonly max: number;
   readonly basis: Basis;
+  /** How it was dated, as ids of the dating methods (#1485); `unknown` where the paper's own
+   * summary gives none. */
+  readonly methods: readonly string[];
   readonly source: string;
   readonly url: string;
 }

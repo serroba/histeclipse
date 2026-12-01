@@ -5,6 +5,7 @@ import type { Globe } from '../../globe/globe';
 import type { PartContext } from '../part';
 import type { DeepMoment } from '../feature';
 import type { DeepChip } from '../../ui/deepChips';
+import type { MarkerCardContent } from '../../ui/markerCard';
 import type { DeepScale, ViewState } from '../../state/viewState';
 import type { DeepTimeView } from '../../ui/deepTimeBar';
 import type { Span } from '../../ui/spanSwitch';
@@ -72,6 +73,8 @@ export interface DeepTimeContext extends PartContext {
   loadArchive(): void;
   /** Watch Earth and the Moon form, in their own time, as a milestone's card asks (#1218). */
   readonly watchFormation: () => boolean;
+  /** Open a card, as an estimate's dating method asks (#1485). */
+  readonly showCard: (card: MarkerCardContent) => void;
 }
 
 export interface DeepTimePart {

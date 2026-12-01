@@ -6,8 +6,16 @@
  */
 
 import { basisNote, formatRange } from '../deepTime/milestoneText';
-import { anchorMa, type Milestone, milestonesNear, nextMilestone } from '../deepTime/milestones';
+import {
+  anchorMa,
+  type Estimate,
+  type Milestone,
+  milestonesNear,
+  nextMilestone,
+} from '../deepTime/milestones';
+import { knownMethods, methodCard, METHODS } from '../sources/datingMethods';
 import { element } from './dom';
+import type { MarkerCardContent } from './markerCard';
 import './milestonePanel.css';
 
 /** A milestone counts as near the moment shown within this share of the span shown. */
@@ -25,8 +33,37 @@ const FORMATION_MILESTONES: ReadonlySet<string> = new Set([
   'moon-forming-impact',
 ]);
 
+/**
+ * How an estimate was dated (#1485): each method a button opening its card, "How was this dated?",
+ * with the estimate's paper beside the method's own.
+ */
+function datedBy(estimate: Estimate, onCard: (card: MarkerCardContent) => void): HTMLElement {
+  const buttons = knownMethods(estimate.methods).map((method) => {
+    const button = element(
+      'button',
+      { type: 'button', class: 'milestone-method' },
+      METHODS[method].name,
+    );
+    button.addEventListener('click', () => {
+      const card = methodCard(method, `${estimate.label} (${estimate.source})`);
+      onCard({ ...card, links: [{ label: estimate.source, href: estimate.url }, ...card.links] });
+    });
+    return button;
+  });
+  return element(
+    'span',
+    { class: 'milestone-dated' },
+    ' Dated by: ',
+    ...buttons.flatMap((button, index) => (index === 0 ? [button] : [', ', button])),
+  );
+}
+
 /** A milestone's card; Earth's and the Moon's formation offer their clock with `onWatch`. */
-function card(milestone: Milestone, onWatch: () => void): HTMLElement {
+function card(
+  milestone: Milestone,
+  onWatch: () => void,
+  onCard: (card: MarkerCardContent) => void,
+): HTMLElement {
   const watch = element(
     'button',
     { type: 'button', class: 'milestone-watch' },
@@ -49,6 +86,7 @@ function card(milestone: Milestone, onWatch: () => void): HTMLElement {
           estimate.source,
         ),
         note === null ? '' : element('span', { class: 'milestone-basis' }, ` (${note})`),
+        datedBy(estimate, onCard),
       );
     }),
   );
@@ -63,12 +101,17 @@ function card(milestone: Milestone, onWatch: () => void): HTMLElement {
   );
 }
 
+/** What the milestones ask of the bar around them. */
+export interface MilestoneHandlers {
+  onMa(ma: number): void;
+  /** Watch Earth and the Moon form, in their own time (#1218). */
+  readonly onWatchFormation: () => void;
+  /** An estimate's dating method asks for its card (#1485). */
+  readonly onCard: (card: MarkerCardContent) => void;
+}
+
 export function createMilestonePanel(
-  handlers: {
-    onMa(ma: number): void;
-    /** Watch Earth and the Moon form, in their own time (#1218). */
-    readonly onWatchFormation: () => void;
-  },
+  handlers: MilestoneHandlers,
   /** Under the cards, open with them: how playing treats milestones (#1077). */
   ...after: HTMLElement[]
 ): MilestonePanel {
@@ -126,9 +169,13 @@ export function createMilestonePanel(
       panel.classList.toggle('is-empty', near.length === 0);
       cards.replaceChildren(
         ...near.map((milestone) =>
-          card(milestone, () => {
-            handlers.onWatchFormation();
-          }),
+          card(
+            milestone,
+            () => {
+              handlers.onWatchFormation();
+            },
+            handlers.onCard,
+          ),
         ),
       );
     },
