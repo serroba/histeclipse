@@ -122,8 +122,11 @@ export class SkyMoon {
    * Turn the Moon as it is (#1481): its axis leans up to 25° from the sky's north, and it nods
    * up to 8° as it goes round (its libration). Beyond ten thousand years, where the theory of
    * its turning gives out, the near side's middle faces us with north toward the pole.
+   *
+   * Refraction and aberration move where the disc is drawn, `seen`, not which side of the Moon
+   * faces us: the surface is carried from the true direction, `towards`, to it with the disc.
    */
-  #turn(horizon: Matrix3, jdTT: JulianDay): void {
+  #turn(horizon: Matrix3, jdTT: JulianDay, towards: Vec3, seen: Vec3): void {
     const moon = this.mesh;
     const turn = moonToJ2000(jdTT);
     if (turn === null) {
@@ -131,8 +134,13 @@ export class SkyMoon {
       moon.lookAt(0, 0, 0);
       return;
     }
+    const carried = new Quaternion().setFromUnitVectors(
+      new Vector3(...toScene(unit(towards))),
+      new Vector3(...toScene(unit(seen))),
+    );
     moon.quaternion
       .setFromRotationMatrix(inSceneAxes(multiply(horizon, turn)))
+      .premultiply(carried)
       .multiply(MAP_TURN_BACK);
   }
 
@@ -156,7 +164,7 @@ export class SkyMoon {
     const radius = MOON_DISTANCE * Math.tan(angularRadius(MOON_RADIUS_KM, moonHere));
     moon.position.set(mx, my, mz).multiplyScalar(MOON_DISTANCE);
     moon.scale.setScalar(radius);
-    this.#turn(horizon, jdTT);
+    this.#turn(horizon, jdTT, apply(horizon, moonHere), seen);
 
     // Earth's shadow, in the scene's axes but in km: the horizon frame is a turn of J2000.
     const inScene = (vector: Vec3): Vector3 => new Vector3(...toScene(apply(horizon, vector)));

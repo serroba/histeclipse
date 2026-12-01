@@ -3,12 +3,18 @@ import type * as Three from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import data from 'astronomia/data/elpMppDe';
 import { Moon } from 'astronomia/elp';
-import { IDENTITY, type Vector3 as Vec3 } from '../astro/matrix';
+import { IDENTITY, type Matrix3, type Vector3 as Vec3 } from '../astro/matrix';
 import { createMoonEphemeris } from '../astro/moon';
 import { julianDayNumber } from '../time/julianDay';
 import { projectionUniforms } from '../test/fakes';
-import { toScene } from './skyFrame';
 import { SkyMoon } from './skyMoon';
+
+/** Where on the map (degrees) faces us: longitude 0 at the mesh's +Z, north at its +Y. */
+function facingUs(made: SkyMoon, toUs?: Vector3): { lon: number; lat: number } {
+  const direction = toUs ?? made.mesh.position.clone().negate().normalize();
+  const [x, y, z] = direction.applyQuaternion(made.mesh.quaternion.clone().invert()).toArray();
+  return { lon: (Math.atan2(x, z) * 180) / Math.PI, lat: (Math.asin(y) * 180) / Math.PI };
+}
 
 const loaded: (() => void)[] = [];
 vi.mock('three', async (actual) => {
@@ -84,13 +90,29 @@ describe('SkyMoon', () => {
     const { made } = moon();
     // Seen from Earth's centre, in J2000 (an identity horizon), as Meeus's example 53.a is.
     made.place({ ...moment, jdTT, moonJ2000: at, moonHere: at });
-    // The point of the map facing us, from the mesh's axes: longitude 0 at +Z, north at +Y. From
-    // the Moon's true direction: refraction lifts the disc but does not show another side.
-    const toUs = new Vector3(...toScene(at)).negate().normalize();
-    const [x, y, z] = toUs.applyQuaternion(made.mesh.quaternion.clone().invert()).toArray();
-    const degrees = 180 / Math.PI;
-    expect(Math.atan2(x, z) * degrees).toBeCloseTo(-1.206, 1);
-    expect(Math.asin(y) * degrees).toBeCloseTo(4.194, 1);
+    const { lon, lat } = facingUs(made);
+    expect(lon).toBeCloseTo(-1.206, 1);
+    expect(lat).toBeCloseTo(4.194, 1);
+  });
+
+  it('shows the same side low down, where refraction lifts the disc (#1481)', () => {
+    const jdTT = julianDayNumber(2_448_724.5);
+    const at = createMoonEphemeris(data, Moon).position(jdTT);
+    // A horizon whose east, north and up put the Moon a quarter of a degree up, where the air
+    // lifts it about half a degree.
+    const d = new Vector3(...at).normalize();
+    const east = new Vector3().crossVectors(d, new Vector3(0, 0, 1)).normalize();
+    const b = new Vector3().crossVectors(east, d);
+    const lift = 0.25 * (Math.PI / 180);
+    const north = d.clone().multiplyScalar(Math.cos(lift)).addScaledVector(b, -Math.sin(lift));
+    const up = d.clone().multiplyScalar(Math.sin(lift)).addScaledVector(b, Math.cos(lift));
+    const tilt: Matrix3 = [east.toArray(), north.toArray(), up.toArray()];
+    const { made } = moon();
+    made.place({ ...moment, jdTT, horizon: tilt, moonJ2000: at, moonHere: at });
+    // Now the true direction and the drawn one part by refraction: from the drawn disc, as seen.
+    const { lon, lat } = facingUs(made, made.mesh.position.clone().negate().normalize());
+    expect(lon).toBeCloseTo(-1.206, 1);
+    expect(lat).toBeCloseTo(4.194, 1);
   });
 
   it('faces us, north up, beyond ten thousand years', () => {
