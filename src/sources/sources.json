@@ -41,6 +41,11 @@
     "url": "https://doi.org/10.1103/PhysRevX.9.031040",
     "licence": "CC BY 4.0"
   },
+  "aitken1964": {
+    "name": "Aitken, Tite & Reid 1964",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/2021032b0"
+  },
   "akhmetev2011": {
     "name": "Akhmet’ev 2011",
     "kind": "paper",
@@ -100,6 +105,11 @@
     "name": "Alvarez et al. 2019",
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41586-019-1590-8"
+  },
+  "anovitz1999": {
+    "name": "Anovitz et al. 1999",
+    "kind": "paper",
+    "url": "https://doi.org/10.1006/jasc.1998.0342"
   },
   "apodSwiftTuttle": {
     "name": "NASA APOD: Periodic Comet Swift–Tuttle (19 February 1996)",
@@ -172,6 +182,11 @@
     "name": "Bacon et al. 2015",
     "kind": "paper",
     "url": "https://doi.org/10.1073/pnas.1423853112"
+  },
+  "bada1999": {
+    "name": "Bada, Wang & Hamilton 1999",
+    "kind": "paper",
+    "url": "https://doi.org/10.1098/rstb.1999.0361"
   },
   "bahcall2005": {
     "name": "Bahcall et al. 2005",
@@ -358,6 +373,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41467-022-28804-9"
   },
+  "brown2015": {
+    "name": "Brown et al. 2015, GEOMAGIA50.v3",
+    "kind": "paper",
+    "url": "https://doi.org/10.1186/s40623-015-0232-0",
+    "licence": "CC BY 4.0"
+  },
   "brown2018": {
     "name": "Brown & Butler 2018",
     "kind": "paper",
@@ -446,6 +467,12 @@
     "name": "Carnegie Science and Mount Wilson Observatory",
     "kind": "reference",
     "url": "https://www.mtwilson.edu/timeline/"
+  },
+  "carter2020": {
+    "name": "Carter et al. 2020",
+    "kind": "paper",
+    "url": "https://doi.org/10.5194/gchron-2-355-2020",
+    "licence": "CC BY 4.0"
   },
   "casFast": {
     "name": "Chinese Academy of Sciences: FAST",
@@ -557,6 +584,13 @@
     "kind": "dataset",
     "url": "https://doi.org/10.5281/zenodo.15546408",
     "licence": "CC BY 4.0"
+  },
+  "cohen2013": {
+    "name": "Cohen et al. 2013, the ICS chart",
+    "kind": "paper",
+    "url": "https://doi.org/10.18814/epiiugs/2013/v36i3/002",
+    "licence": "CC BY-NC 4.0",
+    "nonCommercial": true
   },
   "collins2005": {
     "name": "Collins, Melosh & Marcus 2005",
@@ -702,15 +736,32 @@
     "kind": "paper",
     "url": "https://doi.org/10.1098/rspa.2020.0776"
   },
+  "demarchi2016": {
+    "name": "Demarchi et al. 2016",
+    "kind": "paper",
+    "url": "https://doi.org/10.7554/eLife.17092",
+    "licence": "CC BY 4.0"
+  },
   "dialynas2017": {
     "name": "Dialynas et al. 2017",
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41550-017-0115"
   },
+  "dirks2017": {
+    "name": "Dirks et al. 2017",
+    "kind": "paper",
+    "url": "https://doi.org/10.7554/eLife.24231",
+    "licence": "CC BY 4.0"
+  },
   "donovan2016": {
     "name": "Donovan et al. 2016",
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41559-016-0012"
+  },
+  "dosReis2016": {
+    "name": "dos Reis, Donoghue & Yang 2016",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nrg.2015.8"
   },
   "dowsett2016": {
     "name": "PRISM4, Dowsett et al. 2016",
@@ -897,11 +948,22 @@
     "url": "https://doi.org/10.1088/1748-9326/6/4/044022",
     "licence": "Open access, IOP Publishing (CC BY-NC-SA 3.0)"
   },
+  "foucher2021": {
+    "name": "Foucher et al. 2021",
+    "kind": "paper",
+    "url": "https://doi.org/10.5194/essd-13-4951-2021",
+    "licence": "CC BY 4.0"
+  },
   "frederikse2020": {
     "name": "Frederikse et al. 2020",
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41586-020-2591-3",
     "licence": "Data supplement: (c) 2020 All Rights Reserved; not redistributed by this site"
+  },
+  "friedrich2004": {
+    "name": "Friedrich et al. 2004",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/S003382220003304X"
   },
   "fu2025osnap": {
     "name": "OSNAP, the subpolar North Atlantic array (Fu et al.)",
@@ -1027,6 +1089,12 @@
     "kind": "model",
     "url": "https://portal.gplates.org"
   },
+  "granger2022": {
+    "name": "Granger et al. 2022",
+    "kind": "paper",
+    "url": "https://doi.org/10.1073/pnas.2123516119",
+    "licence": "CC BY 4.0"
+  },
   "grundy2016": {
     "name": "Grundy et al. 2016",
     "kind": "paper",
@@ -1149,6 +1217,11 @@
     "name": "Hoffman et al. 2017",
     "kind": "paper",
     "url": "https://doi.org/10.1126/sciadv.1600983"
+  },
+  "hoffmann2018": {
+    "name": "Hoffmann et al. 2018",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.aap7778"
   },
   "holvol": {
     "name": "HolVol",
@@ -1316,6 +1389,12 @@
     "name": "Ivezić et al. (2019), LSST: from science drivers to reference design",
     "kind": "paper",
     "url": "https://doi.org/10.3847/1538-4357/ab042c"
+  },
+  "ivyOchs2008": {
+    "name": "Ivy-Ochs & Kober 2008",
+    "kind": "paper",
+    "url": "https://doi.org/10.3285/eg.57.1-2.7",
+    "licence": "CC BY 3.0"
   },
   "jakobsson2017": {
     "name": "Jakobsson et al. 2017",
@@ -1520,6 +1599,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.gca.2008.11.047"
   },
+  "kohn2024": {
+    "name": "Kohn et al. 2024",
+    "kind": "paper",
+    "url": "https://doi.org/10.1130/B37245.1",
+    "licence": "CC BY 4.0"
+  },
   "kopp2016": {
     "name": "Kopp et al. 2016",
     "kind": "paper",
@@ -1682,6 +1767,11 @@
     "url": "https://doi.org/10.1016/j.earscirev.2020.103444",
     "licence": "CC BY-NC-ND 4.0"
   },
+  "lisiecki2005": {
+    "name": "Lisiecki & Raymo 2005, LR04",
+    "kind": "paper",
+    "url": "https://doi.org/10.1029/2004PA001071"
+  },
   "livermore2005": {
     "name": "Livermore et al. 2005",
     "kind": "paper",
@@ -1718,6 +1808,11 @@
     "name": "Loulergue et al. 2008",
     "kind": "paper",
     "url": "https://doi.org/10.1038/nature06950"
+  },
+  "lowe2011": {
+    "name": "Lowe 2011",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.quageo.2010.08.003"
   },
   "lowery2018": {
     "name": "Lowery et al. 2018",
@@ -1820,6 +1915,11 @@
     "name": "Merdith et al. 2021",
     "kind": "model",
     "url": "https://doi.org/10.1016/j.earscirev.2020.103477"
+  },
+  "merrihue1966": {
+    "name": "Merrihue & Turner 1966",
+    "kind": "paper",
+    "url": "https://doi.org/10.1029/JZ071i011p02852"
   },
   "messengerColour": {
     "name": "MESSENGER enhanced-colour map",
@@ -2431,6 +2531,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1177/002182869602700202"
   },
+  "patterson1956": {
+    "name": "Patterson 1956",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/0016-7037(56)90036-9"
+  },
   "pbdb": {
     "name": "Paleobiology Database",
     "kind": "dataset",
@@ -2582,6 +2687,11 @@
     "name": "Reichow et al. 2009",
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.epsl.2008.09.030"
+  },
+  "rhodes2011": {
+    "name": "Rhodes 2011",
+    "kind": "paper",
+    "url": "https://doi.org/10.1146/annurev-earth-040610-133425"
   },
   "riahi2017": {
     "name": "Riahi et al. 2017",
@@ -2815,6 +2925,12 @@
     "url": "https://rhodesmill.org/skyfield/",
     "licence": "MIT"
   },
+  "smith1816": {
+    "name": "Smith 1816, Strata Identified by Organized Fossils",
+    "kind": "reference",
+    "url": "https://archive.org/details/Strataidentifie00Smit",
+    "licence": "Public domain"
+  },
   "smith2014": {
     "name": "Smith et al. 2014",
     "kind": "paper",
@@ -2878,6 +2994,12 @@
     "kind": "dataset",
     "url": "https://doi.org/10.1073/pnas.1118965109",
     "licence": "None stated; NOAA NCEI asks users to cite the publication, the online resource and the date accessed"
+  },
+  "steno1669": {
+    "name": "Steno 1669, the Prodromus (Winter's translation)",
+    "kind": "reference",
+    "url": "https://archive.org/details/cu31924012131458",
+    "licence": "Public domain"
   },
   "stern2015": {
     "name": "Stern et al. 2015",
@@ -2956,6 +3078,12 @@
     "name": "Svensen et al. 2009",
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.epsl.2008.11.015"
+  },
+  "svensson2008": {
+    "name": "Svensson et al. 2008, GICC05",
+    "kind": "paper",
+    "url": "https://doi.org/10.5194/cp-4-47-2008",
+    "licence": "CC BY 3.0"
   },
   "svsEarthrise": {
     "name": "NASA SVS: Earthrise in 4K",
@@ -3080,6 +3208,11 @@
     "kind": "imagery",
     "url": "https://astrogeology.usgs.gov/search/map/phobos_viking_global_mosaic_5m",
     "licence": "NASA/USGS, public domain"
+  },
+  "villa2015": {
+    "name": "Villa et al. 2015",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.gca.2015.05.025"
   },
   "vondrak": {
     "name": "Vondrák et al. 2011",
@@ -3265,5 +3398,10 @@
     "name": "Zi et al. 2010",
     "kind": "paper",
     "url": "https://doi.org/10.2475/09.2010.11"
+  },
+  "zolitschka2015": {
+    "name": "Zolitschka et al. 2015",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.quascirev.2015.03.019"
   }
 }

@@ -56,6 +56,16 @@ test('a region of genomes opens its card: labels, papers and the source @accepta
     await expect(card).toContainText('not how many people lived');
     await expect(card.getByRole('link', { name: 'Allen Ancient DNA Resource' })).toBeVisible();
   });
+  await test.step('When they ask how its people were dated by radiocarbon (#1485)', async () => {
+    await card.getByRole('button', { name: 'How was this dated? Radiocarbon' }).click();
+  });
+  await test.step('Then the method’s card says how many, in the AADR’s words, and can carry an age across the curve', async () => {
+    await expect(card.getByRole('heading')).toHaveText('How was this dated? Radiocarbon');
+    await expect(card).toContainText(/\d+ of the \d+ people here|All \d+ people here/);
+    await expect(card).toContainText('radiocarbon on the remains');
+    await card.getByRole('button', { name: 'Carry a radiocarbon age across the curve' }).click();
+    await expect(page.getByRole('dialog', { name: 'How was this dated?' })).toBeVisible();
+  });
   expect(problems).toEqual([]);
 });
 

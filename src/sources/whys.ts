@@ -14,6 +14,7 @@ import boundaries from './whys/boundaries.json' with { type: 'json' };
 import carbonMade from './whys/carbonMade.json' with { type: 'json' };
 import closeUp from './whys/close-up.json' with { type: 'json' };
 import dates from './whys/dates.json' with { type: 'json' };
+import dating from './whys/dating.json' with { type: 'json' };
 import deepEvidence from './whys/deep-evidence.json' with { type: 'json' };
 import deepSurface from './whys/deep-surface.json' with { type: 'json' };
 import deltaT from './whys/delta-t.json' with { type: 'json' };
@@ -115,4 +116,5 @@ export const WHYS_CONTENT = {
   neutronStarMerger,
   extinctions,
   industrial,
+  dating,
 };

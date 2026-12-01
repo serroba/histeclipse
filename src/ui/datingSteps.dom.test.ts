@@ -1,0 +1,93 @@
+import { describe, expect, it, vi } from 'vitest';
+
+import { withDating } from './datingSteps';
+import type { MarkerCardContent } from './markerCard';
+
+const card: MarkerCardContent = {
+  title: 'Somewhere',
+  facts: [['Kind', 'Stratovolcano']],
+  links: [],
+};
+
+function opened() {
+  const shown: MarkerCardContent[] = [];
+  const show = (content: MarkerCardContent): void => {
+    shown.push(content);
+  };
+  return { shown, show };
+}
+
+describe('"How was this dated?" on a record’s card (#1485)', () => {
+  it('Given parts dated by no method, Then the card is as it was', () => {
+    const { show } = opened();
+    expect(withDating(card, { each: [[], []], of: () => '' }, show)).toBe(card);
+  });
+
+  it('Given parts dated by tephra and radiocarbon, Then the card has a step for each, most first, before its own', () => {
+    const { show } = opened();
+    const related = [{ label: 'Elsewhere', explain: 'Another view.', run: vi.fn() }];
+    const dated = withDating(
+      { ...card, related },
+      {
+        each: [['tephra'], ['radiocarbon'], ['tephra']],
+        of: (count, all) => `${String(count)} of ${String(all)}`,
+      },
+      show,
+    );
+    expect(dated.related?.map((step) => [step.label, step.explain])).toEqual([
+      ['How was this dated? Tephrochronology', '2 of 3'],
+      ['How was this dated? Radiocarbon', '1 of 3'],
+      ['Elsewhere', 'Another view.'],
+    ]);
+  });
+
+  it('When a step is followed, Then the method’s card opens, with the source’s words and a way back', () => {
+    const { shown, show } = opened();
+    const dated = withDating(
+      card,
+      {
+        each: [['tephra']],
+        of: () => 'This eruption',
+        said: () => 'Correlation: Tephrochronology',
+      },
+      show,
+    );
+    dated.related?.[0]?.run();
+    const method = shown[0];
+    expect(method?.title).toBe('How was this dated? Tephrochronology');
+    expect(method?.facts).toContainEqual([
+      'As the source puts it',
+      'Correlation: Tephrochronology',
+    ]);
+    expect(method?.action).toBeUndefined();
+    expect(method?.related?.map((step) => step.label)).toEqual(['Back to Somewhere']);
+    method?.related?.[0]?.run();
+    expect(shown[1]?.title).toBe('Somewhere');
+    expect(shown[1]?.related?.[0]?.label).toBe('How was this dated? Tephrochronology');
+  });
+
+  it('Given radiocarbon and a way to calibrate, Then its card offers to carry an age across the curve', () => {
+    const { shown, show } = opened();
+    const calibrate = vi.fn();
+    withDating(
+      card,
+      { each: [['radiocarbon']], of: () => 'This eruption', calibrate },
+      show,
+    ).related?.[0]?.run();
+    expect(shown[0]?.action?.label).toBe('Carry a radiocarbon age across the curve');
+    shown[0]?.action?.run();
+    expect(calibrate).toHaveBeenCalledOnce();
+  });
+
+  it('Given the record’s card as it is now, Then the way back shows that, not the card as it was', () => {
+    const { shown, show } = opened();
+    const now: MarkerCardContent = { ...card, note: 'Its summary, loaded meanwhile.' };
+    withDating(
+      card,
+      { each: [['tephra']], of: () => 'This eruption', again: () => now },
+      show,
+    ).related?.[0]?.run();
+    shown[0]?.related?.[0]?.run();
+    expect(shown[1]).toBe(now);
+  });
+});

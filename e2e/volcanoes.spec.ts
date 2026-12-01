@@ -51,6 +51,20 @@ test('the eruptions of 1815 include Tambora, and a volcano opens its card @accep
       /^https:\/\/volcano\.si\.edu\/volcano\.cfm\?vn=\d+$/,
     );
   });
+  const volcano = (await card.getByRole('heading').textContent()) ?? '';
+  await test.step('When they ask how its eruptions were dated (#1485)', async () => {
+    await card
+      .getByRole('button', { name: /^How was this dated\?/ })
+      .first()
+      .click();
+  });
+  await test.step('Then the method’s card says what it dated, as the GVP put it, and leads back', async () => {
+    await expect(card.getByRole('heading')).toHaveText(/^How was this dated\? /);
+    await expect(card).toContainText('As the source puts it');
+    await expect(card).toContainText('Smithsonian Global Volcanism Program');
+    await card.getByRole('button', { name: `Back to ${volcano}` }).click();
+    await expect(card.getByRole('heading')).toHaveText(volcano);
+  });
   expect(problems).toEqual([]);
 });
 

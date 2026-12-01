@@ -1,0 +1,177 @@
+{
+  "radiocarbon": {
+    "name": "Radiocarbon",
+    "kind": "clock",
+    "how": "Living things take in carbon-14 made in the air by cosmic rays; when they die, it decays with a half-life of about 5,730 years. A laboratory measures how much is left, and a calibration curve built from tree rings, lake layers, cave formations and corals turns that into calendar years, as a range.",
+    "reaches": "About 55,000 years (IntCal20).",
+    "sources": ["intcal20"]
+  },
+  "k-ar": {
+    "name": "Potassium–argon",
+    "kind": "clock",
+    "how": "Potassium-40 decays, partly to argon-40, with a half-life of about 1.3 billion years. Argon is a gas and escapes molten rock, so the clock starts when lava or ash cools and its crystals begin to trap the argon made.",
+    "sources": ["carter2020"]
+  },
+  "ar-ar": {
+    "name": "Argon–argon",
+    "kind": "clock",
+    "how": "The modern form of potassium–argon. The sample is irradiated so that some potassium becomes argon-39, and only argon is measured, against a standard of known age. Heating it in steps shows whether argon was lost or inherited.",
+    "sources": ["merrihue1966", "carter2020"]
+  },
+  "u-pb": {
+    "name": "Uranium–lead",
+    "kind": "clock",
+    "how": "Zircon crystals take in uranium as they grow but reject lead. Two uranium isotopes decay to two lead isotopes at different rates, so each crystal carries two clocks that must agree. It dates the oldest minerals on Earth, 4.4 billion years old, and, from meteorites, the Earth itself.",
+    "sources": ["patterson1956", "wilde2001"]
+  },
+  "u-th": {
+    "name": "Uranium-series (U–Th)",
+    "kind": "clock",
+    "how": "Water carries dissolved uranium but almost no thorium, so a coral, stalagmite or crust grown from it starts with none. Uranium-234 decays to thorium-230, which builds up over hundreds of thousands of years. A crust grown over a painting gives a minimum age for the paint.",
+    "sources": ["hoffmann2018"]
+  },
+  "rb-sr": {
+    "name": "Rubidium–strontium",
+    "kind": "clock",
+    "how": "Rubidium-87 decays to strontium-87 with a half-life of about 49.6 billion years. Minerals from one rock started with the same strontium but different rubidium; plotted together they fall on a line (an isochron) whose slope gives the age and whose start gives the strontium they began with, so it need not be assumed.",
+    "sources": ["villa2015"]
+  },
+  "osl": {
+    "name": "Optically stimulated luminescence",
+    "kind": "clock",
+    "how": "Grains of quartz and feldspar store energy from natural radiation. Daylight empties the store; buried, they fill again. Stimulated with light in the laboratory, they glow in proportion to the dose received since they last saw daylight.",
+    "reaches": "From about one year to several hundred thousand years (Rhodes 2011).",
+    "sources": ["rhodes2011"]
+  },
+  "tl": {
+    "name": "Thermoluminescence",
+    "kind": "clock",
+    "how": "Like optical luminescence, but the store is emptied by heat: firing a pot or burning a flint sets the clock to zero, and heating it again in the laboratory releases light in proportion to the radiation it has received since.",
+    "sources": ["aitken1964"]
+  },
+  "esr": {
+    "name": "Electron spin resonance",
+    "kind": "clock",
+    "how": "Radiation traps electrons in tooth enamel, and a magnetic resonance measurement counts them without emptying the store. Because buried teeth take up uranium, it is used with uranium-series measurements to model the dose (US-ESR).",
+    "sources": ["dirks2017"]
+  },
+  "cosmogenic": {
+    "name": "Cosmogenic nuclides",
+    "kind": "clock",
+    "how": "Cosmic rays striking rock make beryllium-10, aluminium-26 and chlorine-36 in its top metres. How much has built up says how long a surface has been exposed, such as a boulder left by a glacier; in buried quartz, aluminium-26 decays faster than beryllium-10, so their ratio dates the burial.",
+    "sources": ["ivyOchs2008", "granger2022"]
+  },
+  "fission-track": {
+    "name": "Fission tracks",
+    "kind": "clock",
+    "how": "About once in two million decays, a uranium-238 atom splits, and its halves tear a trail through the crystal that can be etched and counted. Heat erases the trails, so the age usually records when a rock cooled.",
+    "reaches": "From several tens of years to over a billion years (Kohn et al. 2024).",
+    "sources": ["kohn2024"]
+  },
+  "dendro": {
+    "name": "Tree rings",
+    "kind": "clock",
+    "how": "A tree grows one ring a year, wide in good years and narrow in bad. Overlapping the pattern of living trees with older beams and bog oaks builds a chain back through time, to the year. Sudden carbon-14 spikes in the rings, such as that of 774/775 CE, fix single years anywhere in the world.",
+    "reaches": "Back to 12,410 years before 1950 in central Europe (Friedrich et al. 2004).",
+    "sources": ["friedrich2004", "kuitems2022", "miyake2012"]
+  },
+  "ice-layers": {
+    "name": "Ice-core layers",
+    "kind": "clock",
+    "how": "Snow on the ice sheets changes in dust, chemistry and isotopes from summer to winter, leaving one layer a year. They are counted down the core, with an error that grows with every uncertain layer; volcanic ash and sulphate in them line ice up with other records.",
+    "reaches": "Counted back 60,000 years in Greenland (Svensson et al. 2008).",
+    "sources": ["svensson2008"]
+  },
+  "varves": {
+    "name": "Lake varves",
+    "kind": "clock",
+    "how": "Some lakes lay down a pale layer in summer and a dark one in winter. Counted like tree rings, these varves give years, and the plant remains in them carried the radiocarbon calibration curve back tens of thousands of years.",
+    "sources": ["zolitschka2015"]
+  },
+  "tephra": {
+    "name": "Tephrochronology",
+    "kind": "clock",
+    "how": "An eruption's ash falls over a wide area within about a year, so the same layer, known by its chemistry, is one moment wherever it is found. Dated once, it dates every record that holds it, from lake beds and ice cores to archaeological sites.",
+    "sources": ["lowe2011"]
+  },
+  "magnetostratigraphy": {
+    "name": "Magnetic polarity",
+    "kind": "clock",
+    "how": "Magnetic minerals in lava and sediment line up with Earth's field as rock forms. The field has reversed many times, so a section of rock holds a barcode of normal and reversed stretches; matched to the global barcode, pinned by radiometric dates, it gives an age.",
+    "sources": ["gts2020Polarity"]
+  },
+  "archaeomagnetism": {
+    "name": "Archaeomagnetism",
+    "kind": "clock",
+    "how": "Between reversals, the field's direction and strength drift. A hearth, kiln or lava flow records the field as it last cooled, and a regional record of that drift, built from dated finds, gives its date.",
+    "sources": ["brown2015"]
+  },
+  "aar": {
+    "name": "Amino acid racemization",
+    "kind": "clock",
+    "how": "Living things build proteins from left-handed amino acids; after death they slowly turn into their mirror image until the two balance. The rate depends strongly on temperature, so it is calibrated against other clocks; proteins sealed inside shell crystals keep it most reliably.",
+    "reaches": "Amino acids are fully racemized in 100,000 to 1,000,000 years in most environments (Bada et al. 1999).",
+    "sources": ["bada1999", "demarchi2016"]
+  },
+  "obsidian": {
+    "name": "Obsidian hydration",
+    "kind": "clock",
+    "how": "A freshly chipped obsidian surface takes up water into a rim that thickens with time. The rate depends on temperature, the glass's chemistry and its water, and a 1999 review found the standard method unreliable as an absolute clock; it still helps order finds from one source at one site.",
+    "sources": ["anovitz1999"]
+  },
+  "pb210-cs137": {
+    "name": "Lead-210 and caesium-137",
+    "kind": "clock",
+    "how": "Lead-210 falls from the air onto lakes and seas and decays in the mud with a half-life of 22.3 years. Caesium-137 did not exist before nuclear weapons; its peaks mark 1963, the height of atmospheric testing, and in Europe 1986, Chernobyl.",
+    "reaches": "The last 100 to 150 years (Foucher et al. 2021).",
+    "sources": ["foucher2021"]
+  },
+  "molecular-clock": {
+    "name": "Molecular clock",
+    "kind": "clock",
+    "how": "Differences build up in DNA at a roughly steady rate after two lineages split. Fossils dated by the rock clocks set the rate, so a molecular date is only as good as the fossil calibrations behind it.",
+    "sources": ["dosReis2016"]
+  },
+  "genetic-links": {
+    "name": "Genetic links",
+    "kind": "basis",
+    "how": "Dated through DNA rather than directly: a person shares long stretches of genome with relatives who were radiocarbon dated, or their date is estimated from how their genome relates to others of known age.",
+    "sources": ["aadr"]
+  },
+  "astrochronology": {
+    "name": "Astronomical cycles",
+    "kind": "clock",
+    "how": "Earth's orbit and tilt change in cycles of tens to hundreds of thousands of years, which set the rhythm of climate. Sediments record that rhythm as layers; matching it to the computed orbit dates them, and tuned the standards of the radiometric clocks.",
+    "sources": ["lisiecki2005", "laskar2004"]
+  },
+  "stratigraphy": {
+    "name": "Stratigraphy",
+    "kind": "basis",
+    "how": "Layers are laid down one on another, so a layer is older than those above it. This orders the Earth's history before any clock gives years; the periods' boundaries are fixed at points in the rock, and radiometric dates put numbers on them.",
+    "sources": ["steno1669", "ics"]
+  },
+  "biostratigraphy": {
+    "name": "Fossils in their layers",
+    "kind": "basis",
+    "how": "Each layer holds its own fossils, so layers far apart can be matched by them. A fossil is dated by the layer it was found in, and the layer's age comes from the radiometric dates on the geological time scale.",
+    "sources": ["smith1816", "ics"]
+  },
+  "record": {
+    "name": "Written or seen at the time",
+    "kind": "basis",
+    "how": "Not a clock: someone saw it and wrote it down, or instruments recorded it. Such dates can be exact to the day, but only reach back as far as records do.",
+    "sources": []
+  },
+  "context": {
+    "name": "Archaeological context",
+    "kind": "basis",
+    "how": "Not dated itself, but by what it was found with: the layer it lay in, the objects beside it, or the dated site it belongs to. As good as the link between the two.",
+    "sources": []
+  },
+  "unknown": {
+    "name": "Not stated",
+    "kind": "basis",
+    "how": "The source does not say how this was dated.",
+    "sources": []
+  }
+}
