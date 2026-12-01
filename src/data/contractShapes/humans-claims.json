@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "lines": 0,
+  "lines": 1,
   "shape": {
     "type": "object",
     "properties": {
@@ -171,6 +171,14 @@
               "minLength": 1,
               "maxLength": 200
             },
+            "methods": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "minItems": 1
+            },
             "discovered": {
               "anyOf": [
                 {
@@ -328,6 +336,7 @@
             "source",
             "found",
             "dating",
+            "methods",
             "discovered",
             "matters"
           ],

@@ -122,6 +122,11 @@ function choice(chip: DeepChipView | null | undefined): DeepChoice | undefined {
   return undefined;
 }
 
+/** A card's steps besides "How was this dated?" (#1485). */
+function ownSteps(card: MarkerCardContent | undefined) {
+  return (card?.related ?? []).filter((step) => !step.label.startsWith('How was this dated?'));
+}
+
 async function loaded(context: FeatureContext<Capability>, refresh: ReturnType<typeof vi.fn>) {
   const shown = humansFeature.mount(context, context);
   shown.deep?.(on, ICE);
@@ -226,6 +231,33 @@ describe('the humans as a feature', () => {
     expect(cards).toHaveLength(2);
   });
 
+  it('Given Jebel Irhoud, Then its card says how it was dated, each method opening its card and leading back (#1485)', async () => {
+    const { context, cards, refresh } = fakeContext();
+    const shown = await loaded(context, refresh);
+    shown.pick?.('jebel-irhoud');
+    const steps = cards[0]?.related ?? [];
+    expect(steps.slice(0, 3).map((step) => [step.label, step.explain])).toEqual([
+      ['How was this dated? Uranium-series (U–Th)', 'This find'],
+      ['How was this dated? Thermoluminescence', 'This find'],
+      ['How was this dated? Electron spin resonance', 'This find'],
+    ]);
+    steps[1]?.run();
+    const method = cards.at(-1);
+    expect(method?.title).toBe('How was this dated? Thermoluminescence');
+    expect(method?.facts).toContainEqual([
+      'As the source puts it',
+      claims.claims.find((each) => each.id === 'jebel-irhoud')?.dating,
+    ]);
+    // Its picture arriving now leaves the method's card open.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(cards.at(-1)?.title).toBe(method?.title);
+    method?.related?.[0]?.run();
+    expect(cards.at(-1)?.title).toBe('Jebel Irhoud');
+    // Back, with the picture that loaded while the method's card was open.
+    expect(cards[0]?.image).toBeUndefined();
+    expect(cards.at(-1)?.image).toBeDefined();
+  });
+
   it('offers our species on the tree of life from its row in the Layers panel', () => {
     const { context, openTree } = fakeContext();
     const action = humansFeature.mount(context, context).action?.();
@@ -240,7 +272,7 @@ describe('the humans as a feature', () => {
     const find = claims.claims.find((each) => 'species' in each && each.place !== null);
     if (find === undefined) throw new Error('no placed find');
     shown.pick?.(find.id);
-    const related = cards[0]?.related ?? [];
+    const related = ownSteps(cards[0]);
     expect(related.map((step) => step.label)).toEqual([
       expect.stringMatching(/^About /),
       'People spreading out of Africa',
@@ -256,7 +288,7 @@ describe('the humans as a feature', () => {
     // With a model drawn, the dispersal is not offered again.
     shown.deep?.({ ...on, dispersal: 'b' }, ICE);
     shown.pick?.(find.id);
-    expect(cards.at(-1)?.related?.map((step) => step.label)).toEqual([
+    expect(ownSteps(cards.at(-1)).map((step) => step.label)).toEqual([
       expect.stringMatching(/^About /),
       'Ancient DNA near here',
     ]);
@@ -268,7 +300,7 @@ describe('the humans as a feature', () => {
     expect(
       cards
         .slice(before)
-        .flatMap((card) => card.related ?? [])
+        .flatMap(ownSteps)
         .map((s) => s.label),
     ).toEqual([expect.stringMatching(/^About /)]);
   });
@@ -294,7 +326,7 @@ describe('the humans as a feature', () => {
     expect(openTree).toHaveBeenCalledTimes(1);
     // From a find, the step to its species opens the same card.
     shown.pick?.('jebel-irhoud');
-    cards.at(-1)?.related?.[0]?.run();
+    ownSteps(cards.at(-1))[0]?.run();
     expect(cards.at(-1)?.title).toBe('Modern humans (Homo sapiens)');
     // An unknown species opens nothing.
     const before = cards.length;

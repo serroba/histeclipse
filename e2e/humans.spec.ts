@@ -188,6 +188,22 @@ test('a find tells what was found, how it was dated and why it matters, and lead
     await expect(card).toContainText('Other studies');
     await expect(card).toContainText(/Supports \((dating|fossil|genetic|archaeological)\)/);
   });
+  await test.step('When they ask how it was dated by thermoluminescence (#1485)', async () => {
+    await card.getByRole('button', { name: 'How was this dated? Thermoluminescence' }).click();
+  });
+  await test.step('Then the method’s card says what it is, in the claim’s words, and leads back', async () => {
+    await expect(card.getByRole('heading')).toHaveText('How was this dated? Thermoluminescence');
+    await expect(card).toContainText('As the source puts it');
+    await expect(card).toContainText('Thermoluminescence of heated flints');
+    await card.getByRole('button', { name: 'Back to Jebel Irhoud' }).click();
+    await expect(card.getByRole('heading')).toHaveText('Jebel Irhoud');
+    await expect(
+      card.getByRole('button', { name: /^How was this dated\? Uranium-series/ }),
+    ).toBeVisible();
+    await expect(
+      card.getByRole('button', { name: 'How was this dated? Electron spin resonance' }),
+    ).toBeVisible();
+  });
   await test.step('When they go to its species', async () => {
     await card.getByRole('button', { name: 'About Homo sapiens' }).click();
   });

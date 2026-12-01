@@ -80,6 +80,7 @@
       "wikipedia": "LD 350-1",
       "found": "The left half of a lower jaw with five teeth, mixing traits of Australopithecus and later Homo.",
       "dating": "Argon–argon dating of volcanic ash layers above and below the fossil.",
+      "methods": ["ar-ar"],
       "discovered": "Found in 2013 by Chalachew Seyoum, a student on the Ledi-Geraru project.",
       "matters": "It pushes the fossil record of Homo back by about 400,000 years, to soon after the last Lucy-like australopiths in the same region.",
       "evidence": [
@@ -123,6 +124,7 @@
       "wikipedia": "Shangchen",
       "found": "Stone tools in 17 layers of wind-blown loess and ancient soils; no human bones.",
       "dating": "Palaeomagnetism and the loess–soil sequence, from loess L28 (about 2.12 million years) to soil S15 (about 1.26 million).",
+      "methods": ["magnetostratigraphy", "stratigraphy"],
       "discovered": "Reported in 2018 by a team led by Zhu Zhaoyu.",
       "matters": "If right, humans left Africa before Dmanisi’s people; with no bones, which species made the tools is unknown."
     },
@@ -145,6 +147,7 @@
       "wikipedia": "Homo rudolfensis",
       "found": "A larger-brained skull with a long, flat face, pieced together from many fragments.",
       "dating": "Palaeomagnetism and strontium isotope stratigraphy of the upper Burgi Member, Koobi Fora.",
+      "methods": ["magnetostratigraphy", "stratigraphy"],
       "discovered": "Found in 1972 by Bernard Ngeneo, of Richard Leakey’s team.",
       "matters": "It suggests two or more kinds of early Homo lived side by side near 2 million years ago; some still place it in Homo habilis.",
       "evidence": [
@@ -196,6 +199,7 @@
       "wikipedia": "Drimolen",
       "found": "The back of a young child’s skull with affinities to Homo erectus, from the same cave as a Paranthropus skull.",
       "dating": "Uranium–lead dating of flowstone, palaeomagnetism and ESR on teeth.",
+      "methods": ["u-pb", "esr", "magnetostratigraphy"],
       "discovered": "Found in 2015; reported in 2020 by Andy Herries and colleagues.",
       "matters": "Homo erectus, Paranthropus and Australopithecus lived together here about 2 million years ago; some doubt a skull this young can be assigned with confidence.",
       "evidence": [
@@ -238,6 +242,7 @@
       "wikipedia": "OH 7",
       "found": "A juvenile’s lower jaw with 13 teeth, parts of the skull and 21 hand and wrist bones.",
       "dating": "Argon–argon dates for the Bed I tuffs: Tuff IB at 1.848 and Tuff IF at 1.803 million years.",
+      "methods": ["ar-ar"],
       "discovered": "Found in November 1960 by Jonathan Leakey; named Homo habilis by Louis Leakey, Phillip Tobias and John Napier in 1964.",
       "matters": "It defined Homo habilis, ‘handy man’, the first species placed in Homo on a small brain; whether habilis belongs in Homo is still argued.",
       "evidence": [
@@ -281,6 +286,7 @@
       "wikipedia": "Dmanisi hominins",
       "found": "Five skulls, jaws and skeletal remains of small-brained early humans, with stone tools.",
       "dating": "Argon–argon dating of volcanic rocks and palaeomagnetism of the layers.",
+      "methods": ["ar-ar", "magnetostratigraphy"],
       "discovered": "The first jaw was found in 1991; Skull 5 was published in 2013 by David Lordkipanidze and colleagues.",
       "matters": "The skulls vary so much that some read them, and early Homo generally, as one variable species; others name them Homo georgicus.",
       "evidence": [
@@ -332,6 +338,7 @@
       "wikipedia": "Turkana Boy",
       "found": "KNM-WT 15000, a nearly complete skeleton of a youth, already about 1.6 m tall.",
       "dating": "From the dated layers of the Nachukui Formation at Nariokotome III.",
+      "methods": ["stratigraphy"],
       "discovered": "Found in 1984 by Kamoya Kimeu, of Richard Leakey and Alan Walker’s team.",
       "matters": "It showed a body built like ours for walking and heat; some name the African form Homo ergaster.",
       "evidence": [
@@ -365,6 +372,7 @@
       "wikipedia": "Sangiran",
       "found": "More than 100 Homo erectus fossils, about half of all those known.",
       "dating": "Fission-track and uranium–lead dating of zircons in the volcanic layers below the oldest fossils.",
+      "methods": ["u-pb", "fission-track"],
       "discovered": "From 1936, by Ralph von Koenigswald and later by Indonesian teams.",
       "matters": "It moves the first people on Java to about 1.3 million years ago and less than 1.5 million, against the 1.5–1.6 million long accepted.",
       "evidence": [
@@ -407,6 +415,7 @@
       "wikipedia": "Archaeological site of Atapuerca",
       "found": "Part of a lower jaw (ATE9-1) with simple stone tools and cut-marked animal bones.",
       "dating": "Palaeomagnetism, cosmogenic nuclides and the fauna of level TE9.",
+      "methods": ["cosmogenic", "magnetostratigraphy", "biostratigraphy"],
       "discovered": "The jaw was found in 2007; a partial face, ATE7-1, in 2022.",
       "matters": "Carbonell et al. linked it to the Gran Dolina lineage; Huguet et al. (2025) read the older face from level TE7 as Homo aff. erectus, not antecessor.",
       "alsoRead": [
@@ -449,6 +458,7 @@
       "wikipedia": "Happisburgh footprints",
       "found": "About 50 footprints of adults and children in laminated silts, with flint tools nearby.",
       "dating": "Palaeomagnetism and the fauna and flora of the Early Pleistocene deposits.",
+      "methods": ["magnetostratigraphy", "biostratigraphy"],
       "discovered": "Exposed by the sea in May 2013 and recorded by a team led by Nick Ashton before they eroded away.",
       "matters": "No bones were found; the authors suggest Homo antecessor, the only human of similar age known in western Europe.",
       "evidence": [
@@ -491,6 +501,7 @@
       "wikipedia": "Homo antecessor",
       "found": "Over 170 bones and teeth from at least eight people, many with cut marks; a child’s face looks strikingly modern.",
       "dating": "ESR and uranium-series on a human tooth, with palaeomagnetism of layer TD6.",
+      "methods": ["u-th", "esr", "magnetostratigraphy"],
       "discovered": "Found from 1994 by the Atapuerca team; named in 1997 by José María Bermúdez de Castro and colleagues.",
       "matters": "Among the oldest humans in western Europe; the cut marks are read as the earliest evidence of cannibalism.",
       "evidence": [
@@ -551,6 +562,7 @@
       "wikipedia": "Peking Man",
       "found": "Skulls, teeth and bones of some 40 Homo erectus individuals, with stone tools; the originals were lost in 1941.",
       "dating": "Aluminium-26 and beryllium-10 burial dating of quartz in layers 7–10: 0.77 ± 0.08 million years.",
+      "methods": ["cosmogenic"],
       "discovered": "First teeth from 1921; the first skull found in 1929 by Pei Wenzhong.",
       "matters": "Older than long assumed, it puts Homo erectus in northern China through a mild glacial period.",
       "evidence": [
@@ -584,6 +596,7 @@
       "wikipedia": "Mata Menge",
       "found": "A jaw fragment and six teeth from at least three small individuals, with stone tools.",
       "dating": "Argon–argon and fission-track dates on volcanic layers above and below, with US-ESR on teeth.",
+      "methods": ["ar-ar", "u-th", "esr", "fission-track"],
       "discovered": "Found in 2014 by an Indonesian–Australian team led by Gerrit van den Bergh.",
       "matters": "Van den Bergh et al. read them as dwarfed descendants of Homo erectus; Argue et al. (2017) argue for an older lineage nearer Homo habilis.",
       "evidence": [
@@ -635,6 +648,7 @@
       "wikipedia": "Mauer 1",
       "found": "A robust lower jaw with all its teeth, from river sands of the Neckar.",
       "dating": "ESR/uranium-series on mammal teeth and infrared radiofluorescence on sand grains: 609 ± 40 thousand years.",
+      "methods": ["u-th", "osl", "esr"],
       "discovered": "Found in 1907 by the sand-pit worker Daniel Hartmann; named by Otto Schoetensack in 1908.",
       "matters": "The oldest human fossil from central and northern Europe; which later fossils belong with it is still argued.",
       "evidence": [
@@ -677,6 +691,7 @@
       "wikipedia": "Homo rhodesiensis",
       "found": "A large face and braincase with cut marks, perhaps from defleshing.",
       "dating": "Argon–argon dating, tephra correlation and the fauna of the layers.",
+      "methods": ["ar-ar", "tephra", "biostratigraphy"],
       "discovered": "Found in 1976 by a team of the Rift Valley Research Mission in Ethiopia.",
       "matters": "A large-brained African human of the Middle Pleistocene; some place it in Homo heidelbergensis, others in Homo rhodesiensis.",
       "evidence": [
@@ -719,6 +734,7 @@
       "wikipedia": "Java Man",
       "found": "The skullcap and thigh bone of Java Man; in the same layer, freshwater shells, one used as a tool, one engraved with a zigzag.",
       "dating": "Argon–argon and luminescence dating of sediment inside the shells.",
+      "methods": ["ar-ar", "osl"],
       "discovered": "Found in 1891–1892 by Eugène Dubois; the engraving was noticed in his collection in 2007.",
       "matters": "Java Man was the first Homo erectus found; the engraving, if made by erectus, is the oldest known.",
       "evidence": [
@@ -752,6 +768,7 @@
       "wikipedia": "Sima de los Huesos hominins",
       "found": "About 7,000 bones from at least 28 individuals, with a single hand axe.",
       "dating": "Luminescence dating of overlying sediments (minimum 427 ± 12 thousand years) and palaeomagnetism.",
+      "methods": ["osl", "magnetostratigraphy"],
       "discovered": "First human remains found in 1976; dug systematically since 1984 by Juan Luis Arsuaga’s team.",
       "matters": "Long called heidelbergensis; Arsuaga et al. (2014) find early Neanderthal traits, and their nuclear DNA (Meyer et al. 2016) is closer to Neanderthals.",
       "alsoRead": [
@@ -819,6 +836,7 @@
       "wikipedia": "Jebel Irhoud",
       "found": "Skull, face, jaws, teeth and some limb bones of at least five people, with Middle Stone Age stone tools",
       "dating": "Thermoluminescence of heated flints (about 315,000 years), and uranium-series and electron spin resonance dating of a tooth",
+      "methods": ["u-th", "tl", "esr"],
       "discovered": "Found by barite miners in 1961; re-excavated from 2004 by a team led by Jean-Jacques Hublin and Abdelouahed Ben-Ncer",
       "matters": "The oldest fossils assigned to Homo sapiens. Faces and teeth are like ours, but braincases are long and low, so Hublin et al. read our species as older, and its origin as spread across Africa.",
       "evidence": [
@@ -861,6 +879,7 @@
       "wikipedia": "Rising Star Cave",
       "found": "Over 1,500 bones of at least 15 small-brained individuals, deep in a cave reached only by narrow passages.",
       "dating": "Uranium–thorium on flowstones, luminescence on sediments and US-ESR on three teeth.",
+      "methods": ["u-th", "osl", "esr"],
       "discovered": "Found in 2013 by the cavers Steven Tucker and Rick Hunter; recovered by Lee Berger’s team.",
       "matters": "A small-brained species alive when our own was emerging; Berger’s team say it buried its dead, which other researchers dispute.",
       "evidence": [
@@ -903,6 +922,7 @@
       "wikipedia": "Kabwe 1",
       "found": "One of the best preserved fossil skulls, with a heavy brow and many tooth cavities.",
       "dating": "Uranium-series and ESR dating directly on the skull and associated bones: 299 ± 25 thousand years.",
+      "methods": ["u-th", "esr"],
       "discovered": "Found in 1921 by the miner Tom Zwiglaar in the Broken Hill lead and zinc mine.",
       "matters": "Type fossil of Homo rhodesiensis, often placed in heidelbergensis; it lived at the same time as early Homo sapiens and Homo naledi.",
       "evidence": [
@@ -945,6 +965,7 @@
       "wikipedia": "Balanica",
       "found": "Teeth from layers 3a and 3b; a third molar, BH-15, has a mid-trigonid crest, a trait seen as diagnostic of the Neanderthal lineage.",
       "dating": "Layer 3a dated by thermoluminescence to 285,000 ± 34,000 and 295,000 ± 74,000 years.",
+      "methods": ["tl"],
       "discovered": null,
       "matters": "Radović et al. say the finds reinforce early Neanderthal presence here around 300,000 years ago, while the nearby Mala Balanica jaw lacks Neanderthal traits.",
       "evidence": [
@@ -978,6 +999,7 @@
       "wikipedia": "Harbin cranium",
       "found": "A nearly complete, very large skull with a big brain and heavy brow.",
       "dating": "Uranium-series on the skull (over 146,000 years) and geochemical matching to a layer dated 138,000–309,000 by OSL.",
+      "methods": ["u-th", "osl", "context"],
       "discovered": "Found in 1933 by a labourer building a bridge in Harbin; hidden in a well and handed over in 2018.",
       "matters": "Ji et al. (2021) named it Homo longi; ancient proteins and mitochondrial DNA (Fu et al. 2025) place it among the Denisovans.",
       "alsoRead": [
@@ -1045,6 +1067,7 @@
       "wikipedia": "Florisbad Skull",
       "found": "Part of a skull with much of the face, from a spring mound.",
       "dating": "ESR dating directly on a tooth from the skull: 259 ± 35 thousand years.",
+      "methods": ["esr"],
       "discovered": "Found in 1932 by T. F. Dreyer, who named it Homo helmei.",
       "matters": "Its place is argued: an early Homo sapiens to some, a late Homo heidelbergensis or helmei to others.",
       "evidence": [
@@ -1078,6 +1101,7 @@
       "wikipedia": "Cova Negra",
       "found": "Cranial and skeletal remains of at least seven individuals, four of them children under ten, with Mousterian tools.",
       "dating": "ESR/U-series on herbivore teeth from four layers: occupation in MIS 8 to 6, between 273 ± 26 ka and 146 ± 34 ka.",
+      "methods": ["u-th", "esr"],
       "discovered": null,
       "matters": "Richard et al. say the site is about 100,000 years older than earlier sediment TL dates suggested, which would make it one of the first Neanderthal sites in Iberia.",
       "evidence": [
@@ -1111,6 +1135,7 @@
       "wikipedia": "Omo remains",
       "found": "Omo I: parts of a skull, jaw and skeleton of one person, from the Kibish Formation by the Omo River",
       "dating": "Chemical match of a volcanic ash above the fossil to an eruption of Shala volcano, dated by argon-argon to about 233,000 years",
+      "methods": ["ar-ar", "tephra"],
       "discovered": "Found in 1967 by a team led by Richard Leakey; the site was re-studied by Céline Vidal and colleagues",
       "matters": "Gives a minimum age, older than the earlier estimate of about 195,000 years, for one of the first fossils with a fully modern skull shape.",
       "evidence": [
@@ -1153,6 +1178,7 @@
       "wikipedia": "Ehringsdorf remains",
       "found": "Hominin remains in the lower travertine, a limestone laid down in an interglacial.",
       "dating": "U-series on travertine: apparent ages from over 350,000 to 200,000 years; the best estimate is about 230,000 years (MIS 7).",
+      "methods": ["u-th"],
       "discovered": null,
       "matters": "Blackwell & Schwarcz’s dates moved the lower travertine from the last interglacial to MIS 7. Urciuoli et al. call Ehringsdorf one of the earliest Neanderthals, whose affinities are still argued.",
       "evidence": [
@@ -1186,6 +1212,7 @@
       "wikipedia": "Bontnewydd Palaeolithic site",
       "found": "17 hominin teeth with handaxe and Levallois tools.",
       "dating": "Probable age of about 225,000 years, as given by Compton & Stringer.",
+      "methods": ["unknown"],
       "discovered": "Excavated between 1980 and 1995.",
       "matters": "Compton & Stringer place the teeth in the pre-Neanderthal stage and reject assigning them to Homo heidelbergensis, a view others have held."
     },
@@ -1209,6 +1236,7 @@
       "wikipedia": "Apidima Cave",
       "found": "Apidima 1, the back of a skull, found in one block of breccia with Apidima 2, a more complete skull with a face",
       "dating": "Uranium-series dating of the skull bone itself: Apidima 1 over 210,000 years, Apidima 2 over 170,000 years",
+      "methods": ["u-th"],
       "discovered": "Found in 1978 by a University of Athens team led by Theodoros Pitsios; studied by Katerina Harvati’s team with CT scans",
       "matters": "Harvati et al. read Apidima 1 as Homo sapiens, the oldest outside Africa. Others, e.g. de Lumley et al. 2020, read both skulls as pre-Neanderthal and question the dating.",
       "extraSources": [
@@ -1257,6 +1285,7 @@
       "wikipedia": "Denisova Cave",
       "found": "Bone fragments and teeth of Denisovans and Neanderthals, and a child of both, with stone tools, and ancient DNA in the sediment",
       "dating": "Radiocarbon, optical dating of sediments and genetic ages, combined in a statistical model",
+      "methods": ["radiocarbon", "osl", "molecular-clock"],
       "discovered": "Dug since the late 1970s by Novosibirsk teams led by Anatoly Derevianko and Michael Shunkov; the Denisovan finger bone was found in 2008",
       "matters": "Denisovans were named from the DNA of a finger bone here in 2010. Douka et al. and Jacobs et al. 2019 date them at the cave from about 200,000 to about 50,000 years ago.",
       "extraSources": [
@@ -1341,6 +1370,7 @@
       "wikipedia": "Schöningen spears",
       "found": "Wooden throwing spears and double-pointed sticks, with stone tools and butchered horses, by an ancient lakeshore.",
       "dating": "Amino acid dating of fossils from the Spear Horizon and a regional reassessment give about 200,000 years (Hutson et al.).",
+      "methods": ["aar"],
       "discovered": "The spears were found in 1995, as reported by Thieme 1997.",
       "matters": "The age decides who made the spears. Thieme proposed about 400,000 years and Richter & Krbetschek 337,000–300,000; Hutson et al.’s 200,000 years places them among Middle Palaeolithic Neanderthals.",
       "evidence": [
@@ -1393,6 +1423,7 @@
       "wikipedia": "Misliya cave",
       "found": "Misliya-1, an adult’s left upper jaw with most of its teeth, with Levallois stone tools",
       "dating": "Uranium-series and electron spin resonance of the teeth, uranium-series of crusts on the jaw, and thermoluminescence of burnt flints",
+      "methods": ["u-th", "tl", "esr"],
       "discovered": "Found in 2002 during excavations led by Mina Weinstein-Evron (University of Haifa); described by Israel Hershkovitz and colleagues",
       "matters": "Hershkovitz et al. read it as the oldest modern human fossil outside Africa, putting our species in the Levant 50,000 years earlier than thought. Its age is older than Qafzeh; the Apidima claim is older still.",
       "evidence": [
@@ -1426,6 +1457,7 @@
       "wikipedia": "Penghu 1",
       "found": "A robust lower jaw with teeth; ancient proteins identify it as male and Denisovan.",
       "dating": "Not dated directly; the ages come from the fauna dredged with it and from times of low sea level.",
+      "methods": ["biostratigraphy"],
       "discovered": "Recovered by fishermen in the Penghu Channel; bought by Kun-Yu Tsai in an antique shop and first described in 2015.",
       "matters": "It puts Denisovans in warm, humid lowlands far from Siberia and Tibet, and shows their robust jaws and large teeth.",
       "evidence": [
@@ -1459,6 +1491,7 @@
       "wikipedia": "Bruniquel Cave",
       "found": "Ring-shaped structures of broken stalagmites, with traces of fire and burnt bone, deep in the cave.",
       "dating": "U-series dates on stalagmite regrowths and burnt bone, with the tips of the broken stalagmites: 176.5 ± 2.1 ka.",
+      "methods": ["u-th"],
       "discovered": null,
       "matters": "Jaubert et al. call these among the oldest well-dated human constructions and say their builders had mastered the underground world. Their purpose is unknown.",
       "evidence": [
@@ -1492,6 +1525,7 @@
       "wikipedia": "Altamura Man",
       "found": "A whole skeleton stuck in calcite concretions; a shoulder blade fragment was removed for study.",
       "dating": "First dating of the skeleton, from a retrieved bone fragment and its setting: 172 ± 15 ka to 130.1 ± 1.9 ka.",
+      "methods": ["unknown"],
       "discovered": "Found in 1993 during a caving survey.",
       "matters": "Lari et al. call it the oldest Neanderthal with endogenous DNA. Buzi et al. (2025) describe its nose, the first complete inner nasal cavity in the fossil record.",
       "evidence": [
@@ -1534,6 +1568,7 @@
       "wikipedia": "Scladina",
       "found": "Scladina I-4A, a Neanderthal.",
       "dating": "About 120,000 years from mtDNA branch length (95% range 76,000–168,000).",
+      "methods": ["molecular-clock"],
       "discovered": null,
       "matters": "With HST, it suggests later Neanderthals descend at least partly from these early Europeans (Peyrégne et al.).",
       "evidence": [
@@ -1566,6 +1601,7 @@
       },
       "found": "One lower molar of a child, likely a girl, in cave breccia with animal teeth",
       "dating": "Luminescence of the sediment, uranium-series of an overlying flowstone, and uranium-series–ESR of animal teeth",
+      "methods": ["u-th", "osl", "esr"],
       "discovered": "Found in 2018 in Cobra Cave by a Lao–French–international team incl. Fabrice Demeter and Laura Shackelford",
       "matters": "Demeter et al. read it as most likely Denisovan from its likeness to the Xiahe jaw; enamel proteins confirm only the genus Homo. If so, Denisovans lived in tropical Southeast Asia."
     },
@@ -1588,6 +1624,7 @@
       "wikipedia": "Baishiya Karst Cave",
       "found": "The right half of a lower jaw with two molars (the Xiahe mandible)",
       "dating": "Uranium-series dating of a carbonate crust on the jaw, at least 160,000 years; identified as Denisovan from ancient proteins in a molar",
+      "methods": ["u-th"],
       "discovered": "Found in 1980 by a Buddhist monk in the cave; studied by Fahu Chen, Frido Welker, Jean-Jacques Hublin and colleagues",
       "matters": "The first Denisovan fossil found outside Denisova Cave. It shows they lived at high altitude long before modern humans, which may explain a high-altitude gene Tibetans inherited from them.",
       "evidence": [
@@ -1630,6 +1667,7 @@
       "wikipedia": "Herto Man",
       "found": "Crania of two adults and a child, with cut marks suggesting mortuary practice, and butchered hippo bones.",
       "dating": "Argon–argon dating of the volcanic layers of the Upper Herto Member.",
+      "methods": ["ar-ar"],
       "discovered": "Found in 1997 by the Middle Awash project team; described in 2003 by Tim White and colleagues.",
       "matters": "Among the oldest well-dated fossils of our species; White et al. named them a subspecies, Homo sapiens idaltu.",
       "evidence": [
@@ -1663,6 +1701,7 @@
       "wikipedia": "Bajondillo Cave",
       "found": "Shellfish remains, mainly Mediterranean mussel, in Middle and early Upper Palaeolithic levels.",
       "dating": "The sequence spans about 160–35 kyr cal BP, as given by Cortés-Sánchez et al.",
+      "methods": ["unknown"],
       "discovered": null,
       "matters": "Cortés-Sánchez et al. show shellfish collecting through MIS 4, a poorly known stage, and a long stable focus on mussels.",
       "evidence": [
@@ -1696,6 +1735,7 @@
       "wikipedia": "Krapina Neanderthal site",
       "found": "Some 900 bones and teeth from dozens of individuals, many broken and cut-marked; also eagle talons perhaps worn as jewellery.",
       "dating": "ESR dating of animal tooth enamel: about 130 ± 10 thousand years.",
+      "methods": ["esr"],
       "discovered": "Excavated in 1899–1905 by Dragutin Gorjanović-Kramberger.",
       "matters": "A rare look at a whole Neanderthal population; the cut marks are read as cannibalism or as mortuary treatment.",
       "evidence": [
@@ -1729,6 +1769,7 @@
       "wikipedia": "Denny (hybrid hominin)",
       "found": "A bone fragment from a girl at least 13 years old, picked out among animal bones by its collagen.",
       "dating": "Bayesian age model combining radiocarbon, uranium-series, optical and genetic data.",
+      "methods": ["radiocarbon", "u-th", "osl", "molecular-clock"],
       "discovered": "Excavated in 2012 by Russian archaeologists; identified as human in 2016 by Samantha Brown.",
       "matters": "Her genome (Slon et al. 2018) is the first of a first-generation cross between two human groups, so mixing was likely common when they met.",
       "evidence": [
@@ -1772,6 +1813,7 @@
       "wikipedia": "Nesher Ramla Homo",
       "found": "Part of a skull and a lower jaw, with stone tools and the bones of hunted animals.",
       "dating": "Radiometric ages for the layers of 140,000 to 120,000 years, presented in the companion paper by Zaidner et al.",
+      "methods": ["unknown"],
       "discovered": "Excavated in a quarry near Ramla by a team led by Yossi Zaidner; described in 2021.",
       "matters": "The authors name no species; the site shows it under heidelbergensis as the nearest group. They see it as a source population for Neanderthals; Marom & Rak 2021 say it is simply a Neanderthal.",
       "alsoRead": [
@@ -1833,6 +1875,7 @@
       "wikipedia": "Nesher Ramla Homo",
       "found": "The same jaw and skull fragment, which Marom and Rak say show the key features of a Neanderthal lower jaw.",
       "dating": "The same layers, dated to 140,000–120,000 years ago by Zaidner et al. 2021.",
+      "methods": ["unknown"],
       "discovered": "Excavated in a quarry near Ramla; the original description is Hershkovitz et al. 2021.",
       "matters": "If Neanderthal, the find places Neanderthals in the southern Levant by about 130,000 years ago. Hershkovitz’s team (May et al. 2021) rejects this reading.",
       "alsoRead": [
@@ -1885,6 +1928,7 @@
       "wikipedia": "Tabun Cave",
       "found": "A near-complete skeleton of an adult woman, Tabun C1.",
       "dating": "Revised ESR and new ESR and uranium-series analyses of teeth; the age of 122 ± 16 ka is from a summary, not an abstract we could read.",
+      "methods": ["u-th", "esr"],
       "discovered": "Found in the early 1930s in the excavations of Dorothy Garrod and Dorothea Bate.",
       "matters": "If this date holds, Neanderthals were in the Levant about as early as the Skhul and Qafzeh modern humans. Simpson et al. 1998 instead dated the skeleton to about 34,000 years.",
       "evidence": [
@@ -1935,6 +1979,7 @@
       },
       "found": "171 retouched tools made on valves of the smooth clam, from 21 layers.",
       "dating": "Dated to MIS 5 to early MIS 4; the 130–65 ka span uses standard MIS boundaries, not dates from the paper.",
+      "methods": ["unknown"],
       "discovered": "Excavated in 1949.",
       "matters": "Villa et al. infer skin diving and say shell fishing and freshwater fishing were common Neanderthal activities.",
       "evidence": [
@@ -1968,6 +2013,7 @@
       "wikipedia": "Krijn",
       "found": "Part of a frontal bone, with small handaxes and Levallois flakes, 15 km off the coast.",
       "dating": "Not directly dated; the span reflects the Late Pleistocene fauna and Middle Palaeolithic tools in the same sediments.",
+      "methods": ["biostratigraphy", "context"],
       "discovered": "Found in 2001 in sediment dredged from the sea bottom.",
       "matters": "Hublin et al. report the first Pleistocene hominin found under the sea and the first in the Netherlands, with isotopes showing a meat-rich diet.",
       "evidence": [
@@ -2000,6 +2046,7 @@
       },
       "found": "23 human remains, all attributed to Neanderthals, among them the well-preserved BD 1 mandible of a young adult.",
       "dating": "Geochronological and palaeontological data place the remains in the last interglacial (OIS 5e), 127–116 ka.",
+      "methods": ["biostratigraphy"],
       "discovered": null,
       "matters": "Zanolli et al. found the inner structure of the teeth typically Neanderthal and clearly distinct from modern humans."
     },
@@ -2022,6 +2069,7 @@
       "wikipedia": "Moula-Guercy",
       "found": "Parts of six Neanderthals with stone-tool marks, mixed with butchered animal bones in the same layer.",
       "dating": "Defleur et al. put occupation at about 100,000 years ago; Richards et al. (2024) describe the layers as Last Interglacial (MIS 5e).",
+      "methods": ["unknown"],
       "discovered": "Excavated from 1991.",
       "matters": "Defleur et al. infer cannibalism from matching cut marks and bone treatment on humans and animals. The date of the layer is given differently in later work.",
       "evidence": [
@@ -2063,6 +2111,7 @@
       },
       "found": "The largest known assemblage of straight-tusked elephants, with butchery marks, in ancient lake deposits.",
       "dating": "Lake deposits of the Last Interglacial, about 125,000 years old.",
+      "methods": ["stratigraphy"],
       "discovered": null,
       "matters": "Gaudzinski-Windheuser et al. argue that elephant hunting went on for over 2,000 years and that the meat yields imply Neanderthals were less mobile and lived in larger groups than usually thought.",
       "evidence": [
@@ -2115,6 +2164,7 @@
       "wikipedia": "Fuyan Cave",
       "found": "Forty-seven human teeth of entirely modern form, with extinct animals.",
       "dating": "Uranium-series dating of flowstone over the layer (minimum 80,000) and of an animal tooth below (maximum 120,000).",
+      "methods": ["u-th"],
       "discovered": "Excavated in 2011–2013 by a team led by Liu Wu.",
       "matters": "If right, our species was in southern China long before 50,000 years ago; Sun et al. (2021) date the teeth to the Holocene.",
       "evidence": [
@@ -2148,6 +2198,7 @@
       "wikipedia": "Hohlenstein-Stadel",
       "found": "An archaic femur from the cave, from which the complete mitochondrial genome was sequenced.",
       "dating": "Its age of about 120,000 years comes from genetic analysis, as reported by Peyrégne et al. 2019.",
+      "methods": ["molecular-clock"],
       "discovered": null,
       "matters": "Posth et al. found that its mtDNA split from other Neanderthals about 270,000 years ago. They use it to set a lower time limit for a proposed gene flow from Africa into Neanderthals.",
       "evidence": [
@@ -2190,6 +2241,7 @@
       "wikipedia": "Solo Man",
       "found": "Twelve skull caps and two shin bones of Homo erectus in a river bone bed.",
       "dating": "Bayesian model of 52 dates: uranium-series, luminescence, argon–argon and ESR on the terrace and its fossils.",
+      "methods": ["ar-ar", "u-th", "osl", "esr"],
       "discovered": "Excavated in 1931–1933 by the Dutch Geological Survey; re-excavated from 2008.",
       "matters": "Homo erectus lasted on Java about a million years after it first appeared there, perhaps until just before our species arrived.",
       "evidence": [
@@ -2232,6 +2284,7 @@
       "wikipedia": "Klasies River Caves",
       "found": "About 50 fragments of skulls, jaws and teeth, many from one horizon, with shellfish and stone tools.",
       "dating": "From the site’s stratigraphy and its luminescence, ESR and uranium-series dates, reviewed by Grine et al.",
+      "methods": ["u-th", "osl", "esr", "stratigraphy"],
       "discovered": "Excavated in 1967–1968 by Ronald Singer and John Wymer; later by Hilary Deacon and Sarah Wurz.",
       "matters": "Some of the earliest Homo sapiens of southern Africa, living on the coast and eating shellfish; some bones bear cut marks.",
       "evidence": [
@@ -2265,6 +2318,7 @@
       },
       "found": "Perforated cockle and dog-cockle shells, lumps of yellow and red colourant, and a Spondylus shell holding a red pigment mix.",
       "dating": "U–Th dating of the archaeological deposits, as reported by Hoffmann et al. (2018).",
+      "methods": ["u-th"],
       "discovered": null,
       "matters": "Zilhão et al. and Hoffmann et al. read the shells as body ornaments and evidence of Neanderthal symbolism. Earlier work had dated them to about 50,000 years ago.",
       "evidence": [
@@ -2306,6 +2360,7 @@
       },
       "found": "Reindeer bones with butchery and marrow breakage, rare Middle Palaeolithic bone tools and Neanderthal remains.",
       "dating": "Placed in the earlier last glacial (MIS 5–3) by Gaudzinski & Roebroeks; Ruebens et al.’s radiocarbon dates show it is older than 51,000 years.",
+      "methods": ["radiocarbon"],
       "discovered": "Excavated in 1952; more material was recovered in 1977.",
       "matters": "Gaudzinski & Roebroeks read the bones as routine hunting that targeted prime adults. Munson & Marean questioned that ‘prime-dominated’ reading.",
       "evidence": [
@@ -2347,6 +2402,7 @@
       },
       "found": "Over 2,000 flint artefacts studied for burning; possibly heat-treated pieces are commonest among side scrapers.",
       "dating": "Lower Mousterian layers about 115,000–70,000 years old; the Micoquian G-layer complex about 60,000–45,000 years old, as reported by Agam et al.",
+      "methods": ["unknown"],
       "discovered": null,
       "matters": "Agam et al. suggest late Neanderthals here deliberately heated flint for some tools, a technique often linked with later humans; they mark the pieces as ‘possibly’ heated.",
       "evidence": [
@@ -2379,6 +2435,7 @@
       },
       "found": "Shell middens rich in molluscs, crabs and fish, with land animals and stone pine nuts.",
       "dating": "Placed in the Last Interglacial by Zilhão et al.; the 106–86 ka span shown here is approximate.",
+      "methods": ["unknown"],
       "discovered": null,
       "matters": "Zilhão et al. say Atlantic Iberian Neanderthals used the sea on a scale like Middle Stone Age people in southern Africa.",
       "evidence": [
@@ -2421,6 +2478,7 @@
       "wikipedia": "Pešturina",
       "found": "A well-preserved right upper first molar with Mousterian tools in layer 4b.",
       "dating": "Layer 4b has an estimated age of 102,400 ± 3,200 years, as reported by Radović et al.",
+      "methods": ["unknown"],
       "discovered": null,
       "matters": "Radović et al. note that Neanderthal fossils were known around the Central Balkans but not from it; the tooth’s crown, roots and enamel match Neanderthal patterns.",
       "evidence": [
@@ -2454,6 +2512,7 @@
       "wikipedia": "Liang Bua",
       "found": "LB1, a near-complete skeleton about 1.1 m tall, and bones of other individuals; their tools span 190,000 to 50,000 years.",
       "dating": "Luminescence, uranium-series, argon–argon and radiocarbon dating of the restudied stratigraphy.",
+      "methods": ["radiocarbon", "ar-ar", "u-th", "osl", "stratigraphy"],
       "discovered": "LB1 found in 2003 by an Indonesian–Australian team; named in 2004.",
       "matters": "Once dated as late as 12,000 years ago; the new dates leave open whether it met our species. Its ancestry is disputed: dwarfed erectus or an older lineage.",
       "evidence": [
@@ -2505,6 +2564,7 @@
       "wikipedia": "Kalamakia Cave Site",
       "found": "Ten isolated teeth, a skull fragment and three other bones, from at least eight people including two children, with Mousterian tools.",
       "dating": "The site is dated to between about 100,000 and more than 39,000 years BP, as reported by Harvati et al.",
+      "methods": ["unknown"],
       "discovered": "Excavated from 1993 to 2006 by a Greek–French team.",
       "matters": "With Lakonis and Apidima, Harvati et al. see Kalamakia as evidence of a strong Neanderthal presence in the Mani during the Late Pleistocene. Some bones carry carnivore and human marks.",
       "evidence": [
@@ -2547,6 +2607,7 @@
       "wikipedia": "Teshik-Tash 1",
       "found": "The skull and other bones of a child, with Mousterian stone tools.",
       "dating": "No reliable numerical age in the sources checked; it comes from Mousterian layers. The range shown is approximate.",
+      "methods": ["context"],
       "discovered": "Excavated in 1938 by Alexey Okladnikov.",
       "matters": "Gunz & Bulygina 2012 place it firmly among Neanderthals; Glantz et al. 2008 found its measurements equivocal.",
       "alsoRead": [
@@ -2607,6 +2668,7 @@
       "wikipedia": "Qafzeh Cave",
       "found": "Skeletons of more than a dozen early modern humans, several buried, one child with deer antlers, with Middle Palaeolithic tools",
       "dating": "Thermoluminescence of burnt flints from the burial layers, about 92,000 years",
+      "methods": ["tl"],
       "discovered": "First dug in the 1930s by René Neuville and Moshe Stekelis; most burials found 1965–1979 by Bernard Vandermeersch",
       "matters": "Among the oldest known burials. The date showed modern humans in the Levant before many Neanderthals there, overturning the view that Neanderthals were their ancestors.",
       "evidence": [
@@ -2650,6 +2712,7 @@
       "wikipedia": "Tam Pa Ling Cave",
       "found": "A frontal bone (TPL 6) and a shin fragment (TPL 7) from the deepest layers, below earlier finds.",
       "dating": "Bayesian model of luminescence dates on sediment and uranium-series and ESR on animal teeth.",
+      "methods": ["u-th", "osl", "esr"],
       "discovered": "First skull found in 2009 by a Lao–French–American team; TPL 6 and TPL 7 found later.",
       "matters": "It supports an early dispersal of our species into Southeast Asia, well before 50,000 years ago.",
       "evidence": [
@@ -2691,6 +2754,7 @@
       },
       "found": "Neanderthal teeth from Micoquian layers, including molar S5000, which gave a mitochondrial genome.",
       "dating": "The S5000 mtDNA dates to MIS 5a (roughly 82,000–71,000 years ago), per Picin et al.; layer dates from bone and teeth are older than 49,000.",
+      "methods": ["molecular-clock"],
       "discovered": "The teeth were found in 2008.",
       "matters": "Picin et al. found the S5000 mtDNA closest to Mezmaiskaya 1 in the Caucasus. With shared Micoquian tools, they argue for Neanderthal movement between Poland and the North Caucasus.",
       "evidence": [
@@ -2741,6 +2805,7 @@
       },
       "found": "Two pieces of birch pitch; one carries a fingerprint and the imprints of a flint tool and of wood, as if it fixed a haft.",
       "dating": "From a lignite-mine layer whose geological age was put at older than 80,000 years.",
+      "methods": ["stratigraphy"],
       "discovered": "Found in 1963 in an opencast lignite mine north of the Harz.",
       "matters": "Birch tar is the oldest known synthetic material. Whether making it needed advanced planning is argued: Kozowyk et al. showed simple methods work, while Schmidt et al. argue the Königsaue tar was made a harder way.",
       "evidence": [
@@ -2783,6 +2848,7 @@
       "wikipedia": "Obi-Rakhmat Grotto",
       "found": "Part of the upper teeth and a fragmentary skull of one juvenile, OR-1.",
       "dating": "Plisson et al. give about 80,000 years for the oldest layers, in 10 m of deposits covering 40,000 years; OR-1’s exact age is not given here.",
+      "methods": ["unknown"],
       "discovered": "Recovered in 2003 by an Uzbek–American team.",
       "matters": "Bailey et al. find the teeth Neanderthal; Glantz et al. 2008 call the skull more ambiguous, so its species is still debated.",
       "evidence": [
@@ -2825,6 +2891,7 @@
       "wikipedia": "Border Cave",
       "found": "The lower jaw of an adult modern human; the cave also holds an infant burial with a shell ornament.",
       "dating": "ESR on a fragment of tooth enamel with laser-ablation uranium profiling: 74 ± 5 thousand years.",
+      "methods": ["u-th", "esr"],
       "discovered": "Found in 1974 in Peter Beaumont’s excavation.",
       "matters": "It answers a claim that the jaw was Iron Age, confirming modern humans in the cave in the Middle Stone Age.",
       "evidence": [
@@ -2858,6 +2925,7 @@
       "wikipedia": "Blombos Cave",
       "found": "Two pieces of red ochre engraved with abstract patterns; also shell beads and bone tools.",
       "dating": "Thermoluminescence of burnt stone tools (mean 77,000) and OSL of an overlying dune (70,000).",
+      "methods": ["osl", "tl"],
       "discovered": "Excavated from 1991 by Christopher Henshilwood; the engraved ochres found in 1999–2000.",
       "matters": "Evidence of symbolic thought in Africa at least 35,000 years before the Upper Palaeolithic of Europe.",
       "evidence": [
@@ -2909,6 +2977,7 @@
       "wikipedia": "Axlor",
       "found": "Animal bones from Mousterian levels, almost all herbivores, plus cut-marked bird and carnivore bones.",
       "dating": "Level D sits at the MIS 5–4 transition (about 71 ka); the 75–67 ka span here is approximate, not a date from the paper.",
+      "methods": ["unknown"],
       "discovered": null,
       "matters": "Uzunidis et al. reconstruct a seasonal hunting round. Gómez-Olivencia et al. give the first evidence of bird and carnivore use in the Cantabrian region.",
       "evidence": [
@@ -2943,6 +3012,7 @@
       "wikipedia": "Madjedbebe",
       "found": "Stone tools, ground-edge axe heads, grindstones and ground ochre in the lowest dense layer of a rock shelter",
       "dating": "Optically stimulated luminescence of single sand grains, with radiocarbon of charcoal in the upper layers",
+      "methods": ["radiocarbon", "osl"],
       "discovered": "Dug in 1973 and 1989; re-excavated 2012 and 2015 by a team led by Chris Clarkson, with the Mirarr traditional owners",
       "matters": "Clarkson et al. read it as people in Australia by about 65,000 years ago. Others, e.g. O’Connell et al. 2018, argue the tools may have moved down in the sand and favour arrival 47,000–50,000 years ago.",
       "extraSources": [
@@ -2991,6 +3061,7 @@
       "wikipedia": "Cueva Des-Cubierta",
       "found": "Mostly crania of large ungulates with cut and percussion marks, small hearths and Mousterian tools in Level 3.",
       "dating": "Biochronology and dating place Level 3 in MIS 4 or the first half of MIS 3; the 71–43 ka span is approximate.",
+      "methods": ["biostratigraphy"],
       "discovered": null,
       "matters": "Baquedano et al. see no food purpose for keeping the skulls and suggest symbolic intent. Villaescusa et al. (2026) studied how the layer formed.",
       "evidence": [
@@ -3024,6 +3095,7 @@
       "wikipedia": "Shanidar Cave",
       "found": "The articulated upper body of an adult, near remains of at least ten Neanderthals found in the 1950s.",
       "dating": "Preliminary OSL dating of the sediments, by Oxford; reported as in progress.",
+      "methods": ["osl"],
       "discovered": "Earlier remains found 1953–1960 by Ralph Solecki; Shanidar Z in 2018 by a team led by Graeme Barker.",
       "matters": "Solecki argued Neanderthals buried their dead here with flowers; the flowers are disputed, and the new find is read as an intentional burial.",
       "evidence": [
@@ -3111,6 +3183,7 @@
       "wikipedia": "Dederiyeh Cave",
       "found": "Two child skeletons: one found in 1993 lying on its back, arms out and legs bent; a second in a dug pit, with the first facial bones from Syria.",
       "dating": "No numerical age in the abstracts checked; the layers hold Tabun B-type Mousterian tools, of the late Middle Palaeolithic. The range shown is approximate.",
+      "methods": ["context"],
       "discovered": "Found in 1993 and 1997–98 by a Japanese–Syrian team led by Takeru Akazawa and Sultan Muhesen.",
       "matters": "Akazawa et al. read the posture of the first child as an intentional burial and link Neanderthals to the Tabun B-type industry.",
       "evidence": [
@@ -3163,6 +3236,7 @@
       "wikipedia": "Shuqba Cave",
       "found": "A lower first molar with clear Neanderthal traits, with Levallois stone tools including Nubian points and cores.",
       "dating": "Not dated directly; Blinkhorn et al. place it in the period, about 70,000–50,000 years ago, when Neanderthals spread into the Levant. Range approximate.",
+      "methods": ["unknown"],
       "discovered": "Dug by Dorothy Garrod in 1928; the tooth and tools were re-examined in 2021.",
       "matters": "Blinkhorn et al. 2021 say Nubian Levallois tools are not a marker of Homo sapiens alone; Hallinan et al. 2022 dispute the link at Shukbah.",
       "evidence": [
@@ -3204,6 +3278,7 @@
       },
       "found": "A skull fragment, an upper third molar and the leg bones of a young Neanderthal man, from intact layers.",
       "dating": "Optically stimulated luminescence (OSL) ages of 70,000–60,000 years.",
+      "methods": ["osl"],
       "discovered": "Excavated at an open-air site in northern Israel; reported by Been et al. in 2017.",
       "matters": "Been et al. say Neanderthals also used open landscapes, not only caves, and were a resilient Levantine population shortly before Homo sapiens arrived.",
       "evidence": [
@@ -3236,6 +3311,7 @@
       },
       "found": "One upper premolar from a child of about 8 ± 2 years, in a fauna rich in carnivores.",
       "dating": "Uranium-series dating of the animal bones gives 70,000 to 11,000 years; the tooth itself is not dated.",
+      "methods": ["u-th", "context"],
       "discovered": "Reassessed with micro-CT by Zanolli et al. in 2019.",
       "matters": "Zanolli et al. call it the first direct evidence of Neanderthals on the western edge of the Iranian Plateau.",
       "evidence": [
@@ -3269,6 +3345,7 @@
       "wikipedia": "Bisitun Cave",
       "found": "The upper shaft of a right radius; a second ‘human’ tooth turned out to be a bovid incisor.",
       "dating": "No numerical age in the abstract; it comes from Mousterian levels. The range shown is approximate.",
+      "methods": ["context"],
       "discovered": "Identified as human in 1949 by Carleton Coon; restudied by Trinkaus and Biglari in 2006.",
       "matters": "Trinkaus & Biglari find it near Neanderthals and Upper Palaeolithic modern humans, but unlike other Middle Palaeolithic fossils of south-west Asia.",
       "evidence": [
@@ -3302,6 +3379,7 @@
       "wikipedia": "Callao Cave",
       "found": "Teeth, finger and toe bones and a thigh fragment from at least three individuals.",
       "dating": "Uranium-series dating directly on a foot bone and a tooth, giving minimum ages.",
+      "methods": ["u-th"],
       "discovered": "The foot bone found in 2007 by Armand Mijares’s team; further remains in 2011 and 2015.",
       "matters": "A second small-bodied island species east of the Wallace Line, with a mix of primitive and derived traits.",
       "evidence": [
@@ -3334,6 +3412,7 @@
       },
       "found": "Large mammal bones, 40 of them Neanderthal including large parts of skulls, in inner deposits.",
       "dating": "U/Th dating of speleothems constrains the accumulation to 66–65 ka.",
+      "methods": ["u-th"],
       "discovered": "The cave and its skull were found in 1939; new excavations began about eight decades later.",
       "matters": "Rolfo et al. say spotted hyenas gathered the bones at a time when people rarely or never used the cave."
     },
@@ -3357,6 +3436,7 @@
       "wikipedia": "Cave of La Pasiega",
       "found": "Red paintings, including linear signs, with carbonate crusts that formed on top of the paint.",
       "dating": "U–Th dating of carbonate crusts over the paint gives minimum ages; Hoffmann et al. report over 64,000 years for the three caves.",
+      "methods": ["u-th"],
       "discovered": null,
       "matters": "Hoffmann et al. say the paintings predate modern humans in Europe by at least 20,000 years, so Neanderthals made them. Slimak et al. and Aubert et al. question the dates.",
       "evidence": [
@@ -3409,6 +3489,7 @@
       "wikipedia": "Cave of Maltravieso",
       "found": "Paintings on the cave walls, partly covered by carbonate crusts; art in the three caves includes hand stencils, signs and animals.",
       "dating": "U–Th dating of carbonate crusts over the paint; Hoffmann et al. report minimum ages older than 64,000 years for the three caves.",
+      "methods": ["u-th"],
       "discovered": null,
       "matters": "One of three Spanish caves Hoffmann et al. used to argue that Neanderthals made cave art. The dating method and its results are contested.",
       "evidence": [
@@ -3461,6 +3542,7 @@
       "wikipedia": "Ardales",
       "found": "Red pigment on a large speleothem curtain, partly covered by carbonate crusts.",
       "dating": "U–Th dating of crusts over the paint gives minimum ages older than 64,000 years (Hoffmann et al. 2018).",
+      "methods": ["u-th"],
       "discovered": null,
       "matters": "Pitarch Martí et al. (2021) confirmed the paint was applied by people and did not come from colourant sources inside the cave. The dates and their Neanderthal attribution are contested.",
       "evidence": [
@@ -3512,6 +3594,7 @@
       },
       "found": "Spatially organised, non-figurative marks on the cave wall, with only Mousterian stone tools inside the cave.",
       "dating": "50 OSL ages on sediment that sealed the cave give a minimum age of 57 ± 3 ka for the marks.",
+      "methods": ["osl"],
       "discovered": "Found in the 19th century; first dug in the early 20th century.",
       "matters": "Marquet et al. call these the earliest unambiguous Neanderthal engravings, made before Homo sapiens reached the region. The same site gave a disputed stone ‘mask’.",
       "evidence": [
@@ -3546,6 +3629,7 @@
       "wikipedia": "Divje Babe flute",
       "found": "The femur of a young cave bear with several holes, from a Mousterian layer.",
       "dating": "Placed in Mousterian levels; the often-quoted age of about 50,000–60,000 years is from ESR work not checked here.",
+      "methods": ["esr", "context"],
       "discovered": "Found in 1995.",
       "matters": "If made by people, Turk et al. argue it shows Neanderthal music. Morley and Diedrich see no need for human agency, putting the holes down to carnivores. Turk et al. 2020 say experts remain divided.",
       "evidence": [
@@ -3597,6 +3681,7 @@
       "wikipedia": "Kebara Cave",
       "found": "The buried Kebara 2 skeleton, with the most intact Neanderthal pelvis yet found and a rare hyoid (throat) bone.",
       "dating": "Thermoluminescence of 38 burnt flints from 4 m of deposits: about 60,000 to 48,000 years.",
+      "methods": ["tl"],
       "discovered": "Found in the 1982–90 excavations led by Ofer Bar-Yosef and Bernard Vandermeersch.",
       "matters": "Valladas et al. 1987 placed Neanderthals in the Levant late in the Middle Palaeolithic. Whether the hyoid shows Neanderthals could speak is still argued.",
       "evidence": [
@@ -3656,6 +3741,7 @@
       },
       "found": "74 Neanderthal remains and about 90,000 stone tools; the people hunted bison on a dry steppe.",
       "dating": "Age range of 59,000 to 49,000 years at 95.4% probability, from the deposits.",
+      "methods": ["unknown"],
       "discovered": "Excavated by Novosibirsk teams; Kolobova et al. reported the assemblage in 2020.",
       "matters": "Kolobova et al. trace the tools to central and eastern Europe, 3,000 km west, and see two or more Neanderthal arrivals in the Altai.",
       "evidence": [
@@ -3716,6 +3802,7 @@
       "wikipedia": "Okladnikov Cave",
       "found": "Neanderthal teeth and bones with Sibiryachikha-type stone tools; two people gave DNA.",
       "dating": "Single-amino-acid radiocarbon on three Neanderthal bones: at least 44,000 years, as the paper gives them. Upper bound approximate.",
+      "methods": ["radiocarbon"],
       "discovered": "Mitochondrial DNA first reported by Krause et al. 2007; genome-wide data for two people by Skov et al. 2022.",
       "matters": "Skov et al. find one Okladnikov person with mtDNA identical to a Chagyrskaya Neanderthal, so they lived within a few thousand years of each other.",
       "evidence": [
@@ -3766,6 +3853,7 @@
       },
       "found": "Fragmentary human bones and teeth (Oliveira 1–9); a tibia shows carnivore gnawing.",
       "dating": "Oliveira 1–2 date to about 39,000 radiocarbon years BP (about 43,500 cal BP); others come from older MIS 3 layers.",
+      "methods": ["radiocarbon"],
       "discovered": null,
       "matters": "Trinkaus et al. and Willman et al. align the remains with Neanderthals, documenting early MIS 3 Neanderthals in western Iberia.",
       "evidence": [
@@ -3817,6 +3905,7 @@
       "wikipedia": "La Chapelle-aux-Saints 1",
       "found": "A nearly complete skeleton of an older man who had lost most of his teeth, in a pit in the cave floor.",
       "dating": "ESR dating of animal teeth from the burial layer.",
+      "methods": ["esr"],
       "discovered": "Found in 1908 by Amédée and Jean Bouyssonie and Louis Bardon.",
       "matters": "Boule’s stooped reconstruction shaped the brutish image of Neanderthals for decades; Rendu et al. (2013) argue the pit was a deliberate burial.",
       "evidence": [
@@ -3869,6 +3958,7 @@
       "wikipedia": "Amud Cave",
       "found": "Several Neanderthal remains; Amud 7 is an articulated infant skeleton of about 111 pieces found in place.",
       "dating": "Been et al. give about 51,000–56,000 years for the Middle Palaeolithic tool assemblages, citing earlier dating studies.",
+      "methods": ["context"],
       "discovered": "The cave was dug in the 1960s and the 1990s; Amud 7 was first described in 1994 by Rak, Kimbel and Hovers.",
       "matters": "Been et al. 2026 find the infant grew unusually fast, like other rare Neanderthal infants, and read this as a distinct Neanderthal way of growing up.",
       "evidence": [
@@ -3902,6 +3992,7 @@
       "wikipedia": "Trou de l'Abîme",
       "found": "A child’s lower right second milk molar, with stone tools once seen as transitional.",
       "dating": "Radiocarbon on associated animal bone, 46,820 ± 3,290 BP; calibrated with IntCal20 by this site (95%), the range reaching the curve’s limit.",
+      "methods": ["radiocarbon", "context"],
       "discovered": "Found in 1984 at the cave entrance.",
       "matters": "Toussaint et al. found the tooth’s shape and enamel consistent with a Neanderthal, settling a long uncertainty.",
       "evidence": [
@@ -3936,6 +4027,7 @@
       "wikipedia": "Grotte Mandrin",
       "found": "A child’s milk tooth read as Homo sapiens, in a layer with small ‘Neronian’ points, between layers with Neanderthal teeth and tools",
       "dating": "Luminescence and radiocarbon dating, with layers counted from soot films on the cave wall; the layer is about 56,800–51,700 years old",
+      "methods": ["radiocarbon", "osl"],
       "discovered": "Excavated since 1990 by a team led by Ludovic Slimak",
       "matters": "Slimak et al. read it as a modern human incursion into Europe about 10,000 years before others known. The reading rests on one tooth and its link to the tools."
     },
@@ -3957,6 +4049,7 @@
       },
       "found": "A 3-ply cord fragment of inner bark fibres on a stone tool, found in place in level 4.2.",
       "dating": "ESR and U-series dates for level 4.2 range from 41 ± 2 ka to 52 ± 2 ka, as reported by Hardy et al.",
+      "methods": ["u-th", "esr"],
       "discovered": null,
       "matters": "Hardy et al. say twisted cord implies complex multi-part technology and makes the idea of Neanderthal cognitive inferiority hard to hold.",
       "evidence": [
@@ -3999,6 +4092,7 @@
       "wikipedia": "Pech-de-l'Azé caves",
       "found": "Many small black blocks of manganese oxide in Mousterian layers, and the skull and jaw of a Neanderthal child.",
       "dating": "Coupled ESR/U-series on 16 animal teeth: layer 6 at 37–51 ka, with radiocarbon on bone at about 41.7–43 ka (Soressi et al. 2007).",
+      "methods": ["radiocarbon", "u-th", "esr"],
       "discovered": null,
       "matters": "Heyes et al. argue manganese dioxide was used to light fires, not only as black pigment. Whether Neanderthals could make fire at will is debated (Dibble et al. 2017).",
       "evidence": [
@@ -4060,6 +4154,7 @@
       "wikipedia": "Unicorn Cave",
       "found": "An engraved phalanx of a giant deer at the former cave entrance.",
       "dating": "At least 51,000 years old, as reported by Leder et al.",
+      "methods": ["unknown"],
       "discovered": null,
       "matters": "Leder et al. argue that composing lines into a design shows conceptual imagination, and that Neanderthals made symbolic expressions before Homo sapiens reached Central Europe. Claims of Neanderthal symbolism are often contested.",
       "evidence": [
@@ -4089,6 +4184,7 @@
       "wikipedia": "Interbreeding between archaic and modern humans",
       "found": "No single find: Neanderthal DNA segments in more than 300 genomes, ancient and present-day, spanning the past 50,000 years",
       "dating": "Lengths of Neanderthal DNA segments, which shorten each generation, anchored on radiocarbon ages of the ancient people",
+      "methods": ["radiocarbon", "molecular-clock"],
       "discovered": null,
       "matters": "Iasi et al. find one long period of mixing, about 7,000 years, centred about 47,000 years ago. Sümer et al. 2024 give a close but narrower date; the papers differ on how long it lasted.",
       "extraSources": [
@@ -4142,6 +4238,7 @@
       "wikipedia": "Sahul",
       "found": "No single find: a review of dated archaeological sites in Southeast Asia, Australia and New Guinea",
       "dating": "Re-assesses published radiocarbon and luminescence ages, keeping only those the authors judge reliable",
+      "methods": ["radiocarbon", "osl"],
       "discovered": null,
       "matters": "O’Connell et al. argue for arrival about 47,000–50,000 years ago and doubt the older ages, chiefly Madjedbebe’s; Clarkson et al. stand by 65,000 years. The two readings are both shown.",
       "extraSources": [
@@ -4191,6 +4288,7 @@
       "wikipedia": "Grotte du Renne",
       "found": "Châtelperronian tools and body ornaments with Neanderthal remains, mainly teeth, plus bone fragments identified as hominin by ZooMS.",
       "dating": "Radiocarbon dates on bone and the identified hominin fragments; Hublin et al. (2012) place the Châtelperronian in the 50,000–40,000-year window.",
+      "methods": ["radiocarbon"],
       "discovered": null,
       "matters": "Welker et al. and Hublin et al. say Neanderthals made the Châtelperronian here. Higham et al. (2010) found dates varied enough to suggest mixing of layers, which makes the link uncertain.",
       "evidence": [
@@ -4243,6 +4341,7 @@
       "wikipedia": "Zafarraya",
       "found": "Neanderthal fossils with Mousterian tools.",
       "dating": "Ultrafiltered radiocarbon on bone gave ages close to or beyond the method’s limit; earlier dates had been under 42 ka cal BP.",
+      "methods": ["radiocarbon"],
       "discovered": null,
       "matters": "Wood et al. argue that the late southern Iberian dates are unreliable. Others, such as Zilhão et al. (2017), still see late Neanderthals in the south.",
       "evidence": [
@@ -4276,6 +4375,7 @@
       },
       "found": "An imperial eagle foot phalanx with marks, from the Châtelperronian layer.",
       "dating": "Châtelperronian layer; the 50–40 ka span follows the date window Hublin et al. (2012) give for the Châtelperronian, not a site date.",
+      "methods": ["context"],
       "discovered": null,
       "matters": "Rodríguez-Hidalgo et al. see a long Neanderthal tradition of wearing eagle talons, lasting into the last Neanderthal populations.",
       "evidence": [
@@ -4318,6 +4418,7 @@
       "wikipedia": "El Salt",
       "found": "Sediments from occupation floors containing faecal biomarkers, and ancient microbial DNA.",
       "dating": "The site’s unit X dates to about 50,000 years ago, as given by Sistiaga et al. and Rampelli et al.",
+      "methods": ["unknown"],
       "discovered": null,
       "matters": "Sistiaga et al. read the biomarkers as a mostly meat diet with real plant intake: the oldest identified human faeces.",
       "evidence": [
@@ -4350,6 +4451,7 @@
       },
       "found": "A piece of birch tar enclosing a third of a flint flake: a hafted tool.",
       "dating": "Radiocarbon dating and the geological source tie it to Middle Palaeolithic tools; about 50,000 years old.",
+      "methods": ["radiocarbon", "context"],
       "discovered": null,
       "matters": "Niekus et al. see complex technology. Schmidt et al. (2020) argue tar can be made simply, so the find does not show a complex method.",
       "evidence": [
@@ -4383,6 +4485,7 @@
       "wikipedia": "Kůlna Cave",
       "found": "Micoquian stone tools from several occupation areas; the cave has also yielded Neanderthal remains.",
       "dating": "Layer 7a is dated to about 50,000 BP, as reported by Dermeková et al.; Rink et al. 1996 applied ESR dating to the Micoquian and Neanderthal remains.",
+      "methods": ["esr"],
       "discovered": "The studied artefacts were excavated between 1955 and 1977.",
       "matters": "Kůlna is one of the main Neanderthal sites of Central Europe. Dermeková et al. used use-wear analysis to test older ideas of separate activity zones in the cave.",
       "evidence": [
@@ -4416,6 +4519,7 @@
       },
       "found": "Bones from horizons of the Western Crimean Mousterian.",
       "dating": "Single amino acid (hydroxyproline) radiocarbon dating gives ages over 50,000 cal BP, older than earlier bulk collagen dates.",
+      "methods": ["radiocarbon"],
       "discovered": null,
       "matters": "Spindler et al. conclude there is little robust evidence of Neanderthals in Crimea after 40,000 years ago. Others give younger dates for sites such as Kiik-Koba and Zaskalnaya.",
       "evidence": [
@@ -4445,6 +4549,7 @@
       "wikipedia": "Interbreeding between archaic and modern humans",
       "found": "Genomes of six people from Ranis (Germany) and the woman from Zlatý kůň (Czechia), from one small, related group",
       "dating": "Lengths of Neanderthal DNA segments, with radiocarbon dates of the Ranis bones, about 45,000 years",
+      "methods": ["radiocarbon", "molecular-clock"],
       "discovered": "Zlatý kůň skull found in 1950; Ranis bones dug in the 1930s and again 2016–2022",
       "matters": "The oldest modern human genomes yet. Sümer et al. date mixing to about 45,000–49,000 years ago, shared by later non-Africans; Iasi et al. 2024 model a longer period.",
       "extraSources": [
@@ -4501,6 +4606,7 @@
       },
       "found": "Mousterian stone tools in a sequence studied for its sediments, soils and magnetic properties.",
       "dating": "Radiocarbon, soil and magnetic data place the sequence between about 49,000 and 39,000 cal BP; some radiocarbon dates were judged biased.",
+      "methods": ["radiocarbon"],
       "discovered": null,
       "matters": "Boschian et al. found Neanderthals used the cave most during the earlier part, near Heinrich event 5, and only now and then later, when they shared it with carnivores.",
       "evidence": [
@@ -4534,6 +4640,7 @@
       "wikipedia": "La Cotte de St Brelade",
       "found": "13 teeth on a ledge behind a hearth in a Mousterian level (one now lost, one not human), and a later occipital fragment.",
       "dating": "Dating of nearby sediments gives a probable age of less than 48,000 years.",
+      "methods": ["unknown"],
       "discovered": "Excavated in 1910 and 1911.",
       "matters": "Compton et al. find the teeth consistent with Neanderthals but with some modern-human traits, possibly shared ancestry."
     },
@@ -4556,6 +4663,7 @@
       "wikipedia": "Koněprusy Caves",
       "found": "The skull of a woman whose genome was sequenced.",
       "dating": "No reliable direct date; over 45,000 years from genetics, and kinship to Ranis implies about the age of Ranis13.",
+      "methods": ["molecular-clock", "genetic-links"],
       "discovered": null,
       "matters": "One of the earliest modern humans in Europe; her population left no detectable descendants (Prüfer et al.).",
       "evidence": [
@@ -4590,6 +4698,7 @@
       "wikipedia": "Fumane Cave",
       "found": "A fossil Aspa marginata shell with red hematite and striations, from more than 100 km away.",
       "dating": "The Discoid Mousterian layer is dated to at least 47.6–45.0 cal ky BP.",
+      "methods": ["radiocarbon"],
       "discovered": null,
       "matters": "Peresani et al. favour its use as a coloured pendant, part of Neanderthal symbolic culture before modern humans arrived.",
       "evidence": [
@@ -4631,6 +4740,7 @@
       },
       "found": "Neanderthal remains from a site with a complete Middle-to-Upper Palaeolithic transitional sequence (Talamo et al. 2012).",
       "dating": "Hajdinjak et al. give 47,000–39,000 years for the five late Neanderthals; the site has its own radiocarbon sequence (Talamo et al. 2012).",
+      "methods": ["radiocarbon"],
       "discovered": null,
       "matters": "Hajdinjak et al. found that genetic similarity among late Neanderthals follows geography. The site is one of the few with an unbroken Middle-to-Upper Palaeolithic sequence.",
       "evidence": [
@@ -4674,6 +4784,7 @@
       "wikipedia": "Bacho Kiro cave",
       "found": "A tooth and bone fragments of Homo sapiens, identified by ancient proteins and DNA, with Initial Upper Palaeolithic tools and pendants",
       "dating": "Radiocarbon of the human bones and of cut-marked animal bones, combined in a statistical model",
+      "methods": ["radiocarbon"],
       "discovered": "Dug in 1938 and 1971–1975; new excavations 2015–2017 by a Bulgarian–German team incl. Nikolay Sirakov, Tsenka Tsanova and Jean-Jacques Hublin",
       "matters": "Directly dated human remains that put our species in Europe about 45,000 years ago, overlapping with Neanderthals there.",
       "evidence": [
@@ -4716,6 +4827,7 @@
       "wikipedia": "Niah National Park",
       "found": "The ‘Deep Skull’ of a modern human, with evidence of hunting and processing of toxic plants in rainforest.",
       "dating": "AMS radiocarbon on charcoal and uranium-series on fragments of the skull.",
+      "methods": ["radiocarbon", "u-th"],
       "discovered": "Found in 1958 by Tom and Barbara Harrisson.",
       "matters": "The oldest modern human in island Southeast Asia, showing people living in tropical rainforest early.",
       "evidence": [
@@ -4748,6 +4860,7 @@
       },
       "found": "One bone fragment about 5 cm long identified as human among 150 fragments by ZooMS; most bones were from hunted horses.",
       "dating": "Radiocarbon dating of the fragment gave 46,000 to 45,000 years old, as reported by Pigott et al.",
+      "methods": ["radiocarbon"],
       "discovered": null,
       "matters": "Pigott et al. report the first genetic data from a Crimean late Neanderthal and argue it shows long-distance connections across Eurasia.",
       "evidence": [
@@ -4781,6 +4894,7 @@
       "wikipedia": "Goyet Caves",
       "found": "99 newly identified Neanderthal remains with cut marks; four bones were used as retouchers.",
       "dating": "Direct radiocarbon dates on the remains: 40,500–45,500 cal BP.",
+      "methods": ["radiocarbon"],
       "discovered": null,
       "matters": "Rougier et al. call it the first clear evidence of Neanderthal cannibalism in northern Europe, and show varied treatment of the dead among late Neanderthals.",
       "evidence": [
@@ -4832,6 +4946,7 @@
       "wikipedia": "Ust'-Ishim man",
       "found": "The left thigh bone of a man, from which a full, high-quality genome was read",
       "dating": "Direct radiocarbon of the bone, about 45,000 years; the genome’s missing mutations give a similar age",
+      "methods": ["radiocarbon", "molecular-clock"],
       "discovered": "Found in 2008 by Nikolai Peristov, a carver, on the bank of the Irtysh River near Ust’-Ishim",
       "matters": "The oldest modern human genome of its time. Its long Neanderthal segments put the mixing about 7,000–13,000 years before he lived, i.e. roughly 50,000–60,000 years ago.",
       "evidence": [
@@ -4866,6 +4981,7 @@
       "wikipedia": "Lincombian-Ranisian-Jerzmanowician",
       "found": "Bone fragments identified as human by ancient proteins, with leaf-point tools.",
       "dating": "Direct radiocarbon dating of the human bones; mitochondrial DNA and proteins confirm Homo sapiens.",
+      "methods": ["radiocarbon"],
       "discovered": "Excavated in 1932–1938 by Werner Hülle; re-excavated from 2016.",
       "matters": "Small groups of our species reached cold northern Europe long before the last Neanderthals in the south-west.",
       "evidence": [
@@ -4918,6 +5034,7 @@
       "wikipedia": "Grotta del Cavallo",
       "found": "Two deciduous molars from layers with the Uluzzian, an early Upper Palaeolithic industry with shell beads.",
       "dating": "A Bayesian model of dates on shell beads puts the teeth at about 45,000–43,000 calendar years ago.",
+      "methods": ["radiocarbon", "context"],
       "discovered": "Excavated in 1963–66; the teeth were found in 1963 or 1964.",
       "matters": "Benazzi et al. say modern humans made the Uluzzian. Zilhão et al. (2015) found disturbance and mixing, so the teeth cannot settle who made it.",
       "alsoRead": [
@@ -4960,6 +5077,7 @@
       "wikipedia": "Neanderthal 1",
       "found": "A skullcap and limb bones; new digs found fragments that fit onto it, and at least two more people.",
       "dating": "Radiocarbon dating of the bones of Neanderthal 1 and a second individual, about 40,000 radiocarbon years; calibrated to calendar years with IntCal20 by this site.",
+      "methods": ["radiocarbon"],
       "discovered": "Found in 1856 by quarry workers; recognised by Johann Carl Fuhlrott.",
       "matters": "The fossil that gave the Neanderthals their name and began the study of human fossils; its DNA was the first Neanderthal DNA read, in 1997.",
       "evidence": [
@@ -5003,6 +5121,7 @@
       "wikipedia": "Spy Cave",
       "found": "Two adult Neanderthal skeletons and other remains, some found later on the slope below the cave.",
       "dating": "Compound-specific radiocarbon dating with ancient DNA checks; earlier Spy dates were up to 10,000 years too young.",
+      "methods": ["radiocarbon"],
       "discovered": "The main fossils were found in 1885 and 1886.",
       "matters": "Devièse et al. place the end earlier than before. Van Peer (2021) says the dated bones mostly come from old spoil, so the conclusion is premature.",
       "evidence": [
@@ -5072,6 +5191,7 @@
       "wikipedia": "Engis 2",
       "found": "Neanderthal remains from the Engis caves, directly dated in this study.",
       "dating": "Direct radiocarbon dating with a compound-specific method; the 44.2–40.6 ka range is for the regional disappearance, not this bone alone.",
+      "methods": ["radiocarbon"],
       "discovered": null,
       "matters": "Devièse et al. dated the Engis, Spy and Fonds-de-Forêt Neanderthals together to narrow the time of their disappearance.",
       "evidence": [
@@ -5104,6 +5224,7 @@
       },
       "found": "A Neanderthal femur.",
       "dating": "Compound-specific radiocarbon dating.",
+      "methods": ["radiocarbon"],
       "discovered": null,
       "matters": "Part of a refined chronology for the end of Neanderthals in Northwest Europe (Devièse et al.)."
     },
@@ -5125,6 +5246,7 @@
       },
       "found": "A lower third molar, LKH 1, with an anterior fovea and mid-trigonid crest.",
       "dating": "Provisionally dated to about 38,000–44,000 years; the date is from a summary of Harvati et al., not checked against the abstract.",
+      "methods": ["unknown"],
       "discovered": null,
       "matters": "The tooth was reported with an Initial Upper Palaeolithic layer, which bears on whether late Neanderthals made early Upper Palaeolithic tools in Greece.",
       "evidence": [
@@ -5157,6 +5279,7 @@
       },
       "found": "A scraper and a Levallois flake with traces of black glue; no human remains.",
       "dating": "Boëda et al. give the Mousterian levels as around 40,000 BC; the method is not stated in the abstract. Range approximate.",
+      "methods": ["unknown"],
       "discovered": "Excavated in Syria’s El Kowm basin; the tools were analysed in 1996.",
       "matters": "Chemistry shows the glue was heated bitumen used to fix handles. Boëda et al. speak of Middle Palaeolithic people; the link to Neanderthals rests on the Mousterian tools.",
       "evidence": [
@@ -5190,6 +5313,7 @@
       },
       "found": "A deciduous (milk) canine of a Neanderthal child, found in place with Zagros Mousterian stone tools.",
       "dating": "Preliminary dating of the layer to between about 43,600 and 41,500 years ago.",
+      "methods": ["unknown"],
       "discovered": "Found in situ by a team led by Saman Heydari-Guran; reported in 2021.",
       "matters": "Heydari-Guran et al. bring south-west Asia into the debate on Neanderthal extinction, until now based mostly on western Eurasia.",
       "evidence": [
@@ -5223,6 +5347,7 @@
       "wikipedia": "Sidrón Cave",
       "found": "Remains of 12 Neanderthals of all ages, some with cut marks, with Middle Palaeolithic stone tools.",
       "dating": "Rosas et al. give about 43,000 years; a later ultrafiltered radiocarbon date gave 48,400 ± 3,200 radiocarbon years (uncalibrated).",
+      "methods": ["radiocarbon"],
       "discovered": "Systematically excavated since 2000.",
       "matters": "A rare group sample. Lalueza-Fox et al. read its DNA as a sign that women moved between groups; Weyrich et al. found a plant-based diet in dental calculus.",
       "evidence": [
@@ -5293,6 +5418,7 @@
       "wikipedia": "Sima de las Palomas",
       "found": "Mandibles, teeth and hand bones from Middle Palaeolithic levels; eight partial mandibles in all.",
       "dating": "Dated to ≤43,000–40,000 cal BP; Palomas 1 is older, about 50,000–60,000 cal BP (Walker et al. 2009).",
+      "methods": ["unknown"],
       "discovered": null,
       "matters": "Walker et al. see late Neanderthals in southern Iberia, perhaps with contact with modern humans to the north. Wood et al. (2013) question late southern Iberian dates.",
       "evidence": [
@@ -5335,6 +5461,7 @@
       },
       "found": "A raven radius with seven notches cut with a stone edge; two seem added to keep the spacing even.",
       "dating": "The Micoquian level is dated to between 38,000 and 43,000 cal BP, as reported by Majkić et al.",
+      "methods": ["radiocarbon"],
       "discovered": null,
       "matters": "Majkić et al. argue the notches were made to look regular, a sign of intent to make a pattern. d’Errico et al. report shaped ochre ‘crayons’ from Zaskalnaya V. Both read the finds as symbolic, which others may dispute.",
       "evidence": [
@@ -5377,6 +5504,7 @@
       "wikipedia": "Lake Mungo remains",
       "found": "Mungo I, a cremated woman, and Mungo III, a man buried with red ochre.",
       "dating": "Optical (OSL) dating of 25 sediment samples: both burials at 40 ± 2 thousand years.",
+      "methods": ["osl"],
       "discovered": "Mungo I found in 1968 and Mungo III in 1974, both by Jim Bowler.",
       "matters": "The world’s oldest known cremation and ochre burial; Mungo Man was returned to his Country in 2017.",
       "evidence": [
@@ -5411,6 +5539,7 @@
       "wikipedia": "Peștera cu Oase",
       "found": "The lower jaw of an early modern human; his genome is 6–9% Neanderthal.",
       "dating": "Direct radiocarbon dating of the jaw; his ancestry from long Neanderthal segments in the genome.",
+      "methods": ["radiocarbon"],
       "discovered": "Found in 2002 by the cavers Ștefan Milota, Adrian Bîlgăr and Mihai Băilă.",
       "matters": "Direct proof of mixing in Europe, not long before he lived; his group left no trace in later Europeans.",
       "evidence": [
@@ -5445,6 +5574,7 @@
       "wikipedia": "Ortvala Klde",
       "found": "Late Middle Palaeolithic layers followed by early Upper Palaeolithic ones, with 76 dated samples.",
       "dating": "After rejecting a quarter of the dates, modern humans appear about 38,000–34,000 radiocarbon years ago, 42,000–39,000 cal BP.",
+      "methods": ["radiocarbon"],
       "discovered": null,
       "matters": "The site dates the turnover in the southern Caucasus, and the estimates differ: Adler et al. 42,000–39,000 cal BP, Pinhasi et al. 43,500–41,400, and Cullen et al. 47,500–44,200 for the end of the Middle Palaeolithic.",
       "evidence": [
@@ -5488,6 +5618,7 @@
       "wikipedia": "La Ferrassie",
       "found": "The skeleton of a two-year-old child in a pit dug into a sterile layer, in the great rock shelter that also held other Neanderthal skeletons.",
       "dating": "Direct radiocarbon date (41.7–40.8 ka cal BP) on a bone identified by ZooMS and mtDNA, plus OSL dates on the sediment.",
+      "methods": ["radiocarbon", "osl"],
       "discovered": "First remains found in 1970 and most in 1973, in H. Delporte’s 1968–1973 excavations.",
       "matters": "Balzeau et al. read the pit as a deliberate burial and the date as one of the latest for a Neanderthal. Critics such as Gargett argue articulated skeletons alone do not prove burial.",
       "evidence": [
@@ -5543,6 +5674,7 @@
       "wikipedia": "Neanderthal extinction",
       "found": "No single find: the last Mousterian and related tool layers at about 40 sites from Spain to Russia",
       "dating": "New radiocarbon dates on bone and charcoal, with cleaner pre-treatment, combined in statistical models",
+      "methods": ["radiocarbon"],
       "discovered": null,
       "matters": "Higham et al. find Neanderthals gone by about 39,000–41,000 years ago, after a few thousand years of overlap with modern humans.",
       "question": "neanderthal-extinction",
@@ -5605,6 +5737,7 @@
       "wikipedia": "Vindija Cave",
       "found": "Fragmentary bones of several Neanderthals; one gave a high-quality genome in 2017.",
       "dating": "Radiocarbon dating of hydroxyproline, an amino acid, extracted from the bones.",
+      "methods": ["radiocarbon"],
       "discovered": "Excavated in the 1970s and 1980s by Mirko Malez.",
       "matters": "The earlier young dates made Vindija a late refuge; the new dates mean these Neanderthals probably did not overlap with modern humans.",
       "evidence": [
@@ -5656,6 +5789,7 @@
       },
       "found": "Remains of two Neanderthals, a young adult woman and a child of three to four, with a Late Mousterian industry.",
       "dating": "Direct radiocarbon dates: 39,732–39,076 cal BP for the adult and 36,117–35,387 cal BP for the child, as quoted by Pálfi et al.",
+      "methods": ["radiocarbon"],
       "discovered": "Uncovered in 1932 near Cserépfalu, northern Hungary.",
       "matters": "Mester et al. place these among the last Neanderthals of Central Europe. The child’s date is younger than the 39,000–41,000-year end that Higham et al. give for Neanderthals in Europe.",
       "evidence": [
@@ -5690,6 +5824,7 @@
       "wikipedia": "Saint-Césaire",
       "found": "A Neanderthal skeleton in level EJOP sup, which was attributed to the Châtelperronian, an early Upper Palaeolithic industry.",
       "dating": "Thermoluminescence dates on 20 burnt flints; those near the skeleton gave 36,300 ± 2,700 years. Later directly radiocarbon dated (Hublin et al. 2012).",
+      "methods": ["radiocarbon", "tl"],
       "discovered": null,
       "matters": "Mercier et al. and Hublin et al. see the Neanderthals as the makers of the Châtelperronian. Gravina et al. (2018) found no reliable association between the skeleton and those tools.",
       "evidence": [
@@ -5742,6 +5877,7 @@
       "wikipedia": "Mezmaiskaya Cave",
       "found": "A late Neanderthal from a Late Middle Palaeolithic layer, in a cave with Middle and Upper Palaeolithic levels.",
       "dating": "Direct date 39,700 ± 1,100 radiocarbon years (uncalibrated); Bayesian modelling puts the end of the Middle Palaeolithic before 39,000 cal BP.",
+      "methods": ["radiocarbon"],
       "discovered": null,
       "matters": "Pinhasi et al. reject a late survival here. Ovchinnikov et al. once dated a Mezmaiskaya Neanderthal to about 29,000 radiocarbon years. Its DNA helped show a turnover among late Neanderthals.",
       "evidence": [
@@ -5803,6 +5939,7 @@
       "wikipedia": "Tabun Cave",
       "found": "The mandible and a femur of the Tabun C1 skeleton, sampled for dating.",
       "dating": "Gamma-ray uranium-series: jaw 34 ± 5 ka with early uptake; femur 19 ± 2 ka, or 33 ± 4 ka with linear uptake.",
+      "methods": ["u-th"],
       "discovered": "Garrod and Bate placed the skeleton in layer B or C of their sequence.",
       "matters": "Simpson et al. say this would mean Neanderthals survived as late in the Levant as in Europe. The ages depend on how the bones took up uranium, and Grün & Stringer 2000 date her to about 122,000.",
       "evidence": [
@@ -5837,6 +5974,7 @@
       "wikipedia": "Cueva Antón",
       "found": "Mousterian layers, and earlier a perforated scallop shell painted with an orange mix of goethite and hematite.",
       "dating": "Radiocarbon and luminescence dating: Mousterian layer I-k can be no more than 37,100 years old.",
+      "methods": ["radiocarbon", "osl"],
       "discovered": null,
       "matters": "Zilhão et al. see an ‘Ebro frontier’ that kept Neanderthals in the south 3,000 years longer. Wood et al. (2013) found most late southern Iberian dates unreliable.",
       "evidence": [
@@ -5879,6 +6017,7 @@
       },
       "found": "A Neanderthal child burial, the Kiik-Koba 1 adult and a flint flake with deliberate engraving on its cortex, in layer IV.",
       "dating": "Layer IV, with a para-Micoquian industry, dated to about 35,000–37,000 cal BP, as reported by Majkić et al.",
+      "methods": ["radiocarbon"],
       "discovered": null,
       "matters": "If right, the date makes Kiik-Koba one of the latest Neanderthal sites. Spindler et al. argue many Crimean dates should be read as minimum ages, with little robust evidence of Neanderthals there after 40,000 years ago.",
       "evidence": [
@@ -5922,6 +6061,7 @@
       "wikipedia": "Gorham's Cave",
       "found": "Mousterian stone tools and hearths in a sea cave, with no Neanderthal bones in the late layers.",
       "dating": "Radiocarbon dating of charcoal, given in radiocarbon years; calibrated to calendar years with IntCal20 by this site.",
+      "methods": ["radiocarbon"],
       "discovered": "Dug from the 1990s by Clive Finlayson’s team, Gibraltar Museum; first excavated in the 1950s.",
       "matters": "Finlayson et al. see a last refuge in the far south; Wood et al. (2013) found the late southern Iberian dates unreliable when retested.",
       "evidence": [
@@ -6001,6 +6141,7 @@
       "wikipedia": "White Sands fossil footprints",
       "found": "Human footprints, many of teenagers and children, in layers of an old lakeshore with mammoth and ground sloth tracks",
       "dating": "Radiocarbon of seeds of the water plant Ruppia above and below the prints; later radiocarbon of conifer pollen and luminescence of quartz",
+      "methods": ["radiocarbon", "osl"],
       "discovered": "Found by park staff, including David Bustos; excavated by teams led by Matthew Bennett and Bustos",
       "matters": "If right, people were in North America during the Last Glacial Maximum. Madsen et al. 2022 argued the seed ages could be too old; Pigati et al. 2023 found other methods agree.",
       "extraSources": [
@@ -6072,6 +6213,7 @@
       "wikipedia": "Monte Verde",
       "found": "Monte Verde II: remains of a camp with hearths, wooden posts, stone tools, plants and gomphothere bones, kept by peat",
       "dating": "Radiocarbon of wood, charcoal, bone and plant remains",
+      "methods": ["radiocarbon"],
       "discovered": "Found in 1975 after logging cut a creek bank; excavated from 1977 by a team led by Tom Dillehay",
       "matters": "Accepted by many after 1997 as evidence of people in South America before Clovis. Dillehay et al. 2015 also report older traces, about 18,500 years, which are debated.",
       "evidence": [
@@ -6133,6 +6275,7 @@
       "wikipedia": "Clovis culture",
       "found": "Fluted spear points (Clovis points) and other tools, at Blackwater Draw with mammoth bones; similar sites across North America",
       "dating": "Re-dated radiocarbon of bone, charcoal and seeds from Clovis sites, calibrated to calendar years",
+      "methods": ["radiocarbon"],
       "discovered": "Blackwater Draw finds reported by Ridgely Whiteman in 1929; excavated from 1932 by Edgar B. Howard and others",
       "matters": "Waters and Stafford found Clovis lasted only a few centuries, too short to have spread from one first group; with sites like Monte Verde, this weighs against ‘Clovis first’.",
       "evidence": [
@@ -6185,6 +6328,7 @@
       "wikipedia": "Fuyan Cave",
       "found": "Human teeth from Fuyan and four other caves in southern China claimed as early modern humans.",
       "dating": "Direct radiocarbon on human teeth, ancient DNA, OSL of sediments and radiocarbon of charcoal and animal teeth.",
+      "methods": ["radiocarbon", "osl"],
       "discovered": null,
       "matters": "Sun et al. place our species in southern China within 45,000–50,000 years ago; Martinón-Torres et al. (2021) reply that the teeth dated were misidentified and of unreliable context.",
       "evidence": [
@@ -6218,6 +6362,7 @@
       "wikipedia": "Forbes' Quarry",
       "found": "A partial cranium (Gibraltar 1), one of the first Neanderthal remains found.",
       "dating": "No absolute date; Bokelmann et al. infer from genetics that it predates late Neanderthals.",
+      "methods": ["molecular-clock"],
       "discovered": null,
       "matters": "DNA survived in a warm coastal climate close to Africa (Bokelmann et al.).",
       "evidence": [
@@ -6251,6 +6396,7 @@
       "wikipedia": "Gibraltar 2",
       "found": "A partial cranium (Gibraltar 2).",
       "dating": "No date in the source.",
+      "methods": ["unknown"],
       "discovered": null,
       "matters": "One of the first Neanderthal remains found, now with DNA (Bokelmann et al.)."
     },
@@ -6272,6 +6418,7 @@
       },
       "found": "Neanderthal DNA in cave sediments, without skeletons.",
       "dating": "Not given in the abstract.",
+      "methods": ["unknown"],
       "discovered": null,
       "matters": "Shows population genetics from dirt alone (Vernot et al.).",
       "evidence": [
@@ -6304,6 +6451,7 @@
       },
       "found": "Neanderthal mtDNA in sediment; Late Mousterian artefacts and cut-marked animal bones.",
       "dating": "Not given in the source text read.",
+      "methods": ["unknown"],
       "discovered": null,
       "matters": "Sediment DNA can show who used a site without skeletons (Slon et al.)."
     },
@@ -6325,6 +6473,7 @@
       },
       "found": "A partial femur, found in 2002.",
       "dating": "Radiocarbon about 40,700 BP; only uncalibrated years given.",
+      "methods": ["radiocarbon"],
       "discovered": "Discovered in 2002.",
       "matters": "One of the most recent Middle Palaeolithic Neanderthals; level shows alternating human and hyena use (Beauval et al.)."
     },
@@ -6346,6 +6495,7 @@
       },
       "found": "A neonate, one of two Neanderthal remains from the site.",
       "dating": "Not directly dated; context uncertain.",
+      "methods": ["unknown"],
       "discovered": null,
       "matters": "Its mtDNA suggests it belongs with late Neanderthals (Fotiadou et al.)."
     },
@@ -6367,6 +6517,7 @@
       },
       "found": "Remains of three Neanderthals.",
       "dating": "Pre-MIS 3; no calendar range in the text read.",
+      "methods": ["unknown"],
       "discovered": null,
       "matters": "More mtDNA diversity than at single late sites (Fotiadou et al.)."
     }

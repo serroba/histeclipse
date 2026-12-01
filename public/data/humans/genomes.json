@@ -15,6 +15,7 @@
       "fromKa": 48,
       "toKa": 45,
       "dating": "No reliable direct date; Prüfer et al. give over 45,000 years, and Sümer et al. infer from kinship that she lived a few generations from Ranis13 (43,400–46,600 years).",
+      "methods": ["molecular-clock", "genetic-links"],
       "data": [
         "nuclear-high",
         "mtDNA"
@@ -92,6 +93,7 @@
       "fromKa": 42.7,
       "toKa": 42.2,
       "dating": "Radiocarbon 38,440 ± 340 BP (GrA-46170), calibrated to 42,700–42,200 years ago (AADR).",
+      "methods": ["radiocarbon"],
       "data": [
         "nuclear-low",
         "mtDNA"
@@ -126,6 +128,7 @@
       "fromKa": 43.2,
       "toKa": 42.6,
       "dating": "Radiocarbon 39,485 ± 271 BP (MAMS-26196), calibrated to 43,200–42,600 years ago (AADR).",
+      "methods": ["radiocarbon"],
       "data": [
         "nuclear-low",
         "mtDNA"
@@ -160,6 +163,7 @@
       "fromKa": 45.0,
       "toKa": 42.2,
       "dating": "Radiocarbon 39,700 ± 1,100 BP (OxA-21839), calibrated to 45,000–42,200 years ago (AADR).",
+      "methods": ["radiocarbon"],
       "data": [
         "nuclear-low",
         "mtDNA",
@@ -196,6 +200,7 @@
       "fromKa": 41.4,
       "toKa": 40.5,
       "dating": "Radiocarbon 35,810 ± 260 BP (GrA-32623), calibrated to 41,400–40,500 years ago (AADR); Devièse et al. 2021 argue earlier Spy dates were too young.",
+      "methods": ["radiocarbon"],
       "data": [
         "nuclear-low",
         "mtDNA",
@@ -240,6 +245,7 @@
       "fromKa": 50,
       "toKa": 47,
       "dating": "Older than about 47,000 years (AADR: >45,000 calBCE, OxA-X-2634-52).",
+      "methods": ["radiocarbon"],
       "data": [
         "nuclear-low"
       ],
@@ -262,6 +268,7 @@
       "fromKa": 70,
       "toKa": 60,
       "dating": "60,000–70,000 years (Green et al. 2010; AADR). Ovchinnikov et al. 2000 reported about 29,000 radiocarbon years.",
+      "methods": ["radiocarbon"],
       "data": [
         "mtDNA",
         "nuclear-low"
@@ -389,6 +396,7 @@
       "fromKa": 100,
       "toKa": 60,
       "dating": "AADR gives 100,000–60,000 years; Mafessoni et al. call her about 80,000 years old; Skov et al. date the occupation deposits to 59,000–51,000 years.",
+      "methods": ["unknown"],
       "data": [
         "nuclear-high",
         "mtDNA"
@@ -424,6 +432,7 @@
       "fromKa": 45.9,
       "toKa": 42.9,
       "dating": "Radiocarbon about 41,400 BP (two dates combined), calibrated to 45,900–42,900 years ago (AADR).",
+      "methods": ["radiocarbon"],
       "data": [
         "nuclear-high",
         "mtDNA",
@@ -448,6 +457,7 @@
       "fromKa": 65,
       "toKa": 45.5,
       "dating": "Prüfer et al. give 50,000–65,000 years; the bone’s own radiocarbon date is >45,500 BP (OxA-32278).",
+      "methods": ["radiocarbon"],
       "data": [
         "nuclear-high",
         "mtDNA"
@@ -494,6 +504,7 @@
       "fromKa": 46.1,
       "toKa": 44.6,
       "dating": "Radiocarbon 42,850 ± 480 BP (ETH-86770), calibrated to 46,100–44,600 years ago (AADR).",
+      "methods": ["radiocarbon"],
       "data": [
         "nuclear-low",
         "Y"
@@ -517,6 +528,7 @@
       "fromKa": 45.9,
       "toKa": 44.4,
       "dating": "Radiocarbon 42,450 ± 510 BP (ETH-86772), calibrated to 45,900–44,400 years ago (AADR).",
+      "methods": ["radiocarbon"],
       "data": [
         "nuclear-low",
         "Y"
@@ -540,6 +552,7 @@
       "fromKa": 44.4,
       "toKa": 43.0,
       "dating": "Radiocarbon 40,600 ± 420 BP (ETH-86771), calibrated to 44,400–43,000 years ago (AADR).",
+      "methods": ["radiocarbon"],
       "data": [
         "nuclear-low"
       ],
@@ -562,6 +575,7 @@
       "fromKa": 35.3,
       "toKa": 34.6,
       "dating": "Radiocarbon 30,570 ± 120 BP, calibrated to 35,300–34,600 years ago (AADR).",
+      "methods": ["radiocarbon"],
       "data": [
         "nuclear-low"
       ],
@@ -584,6 +598,7 @@
       "fromKa": 41.9,
       "toKa": 37.7,
       "dating": "Combined radiocarbon about 34,950 BP, calibrated to 41,900–37,700 years ago (AADR).",
+      "methods": ["radiocarbon"],
       "data": [
         "nuclear-low",
         "mtDNA",
@@ -620,6 +635,7 @@
       "fromKa": 50,
       "toKa": 42,
       "dating": "Found with Neanderthal final traditions dated about 50,000–42,000 years ago (Slimak et al.). AADR gives 56,000–52,000 years. His mtDNA molecular age is about 100,000 years, which Slimak et al. treat as a known bias.",
+      "methods": ["molecular-clock", "context"],
       "data": [
         "nuclear-low",
         "mtDNA",
@@ -645,6 +661,7 @@
       "fromKa": 46.6,
       "toKa": 43.4,
       "dating": "Radiocarbon 43,400–46,580 cal BP (cited by Sümer et al.).",
+      "methods": ["radiocarbon"],
       "data": [
         "nuclear-high",
         "Y"
@@ -668,6 +685,7 @@
       "fromKa": 49.6,
       "toKa": 42.2,
       "dating": "Not directly dated here; AADR gives a placeholder range of 49,600–42,200 years.",
+      "methods": ["unknown"],
       "data": [
         "nuclear-low"
       ],
@@ -690,6 +708,7 @@
       "fromKa": 49.6,
       "toKa": 42.2,
       "dating": "AADR placeholder range 49,600–42,200 years.",
+      "methods": ["unknown"],
       "data": [
         "nuclear-low"
       ],
@@ -712,6 +731,7 @@
       "fromKa": 49.6,
       "toKa": 42.2,
       "dating": "AADR placeholder range 49,600–42,200 years.",
+      "methods": ["unknown"],
       "data": [
         "nuclear-low"
       ],
@@ -734,6 +754,7 @@
       "fromKa": 49.6,
       "toKa": 42.2,
       "dating": "AADR placeholder range 49,600–42,200 years.",
+      "methods": ["unknown"],
       "data": [
         "nuclear-low",
         "Y"
@@ -757,6 +778,7 @@
       "fromKa": 49.6,
       "toKa": 42.2,
       "dating": "AADR placeholder range 49,600–42,200 years.",
+      "methods": ["unknown"],
       "data": [
         "nuclear-low",
         "Y"
@@ -905,6 +927,7 @@
       "fromKa": 49,
       "toKa": 43,
       "dating": "About 49,000 years (Green et al. 2010); Lalueza-Fox et al. 2005 give about 43,000 for the first El Sidrón sample.",
+      "methods": ["unknown"],
       "data": [
         "mtDNA",
         "nuclear-low",
@@ -992,6 +1015,7 @@
       "fromKa": 183,
       "toKa": 62,
       "dating": "mtDNA molecular age about 124,000 years (95% range 62,000–183,000; Posth et al.); Peyrégne et al. say it lived around 120,000 years ago.",
+      "methods": ["molecular-clock"],
       "data": [
         "mtDNA",
         "nuclear-low"
@@ -1026,6 +1050,7 @@
       "fromKa": 168,
       "toKa": 76,
       "dating": "About 120,000 years from mtDNA branch length (95% range 76,000–168,000; Peyrégne et al.).",
+      "methods": ["molecular-clock"],
       "data": [
         "mtDNA",
         "nuclear-low"
@@ -1061,6 +1086,7 @@
       "fromKa": null,
       "toKa": null,
       "dating": "Not dated in the papers checked; Skov et al. 2022 date other Okladnikov Neanderthals to at least 44,000 years.",
+      "methods": ["unknown"],
       "data": [
         "mtDNA"
       ],
@@ -1095,6 +1121,7 @@
       "fromKa": null,
       "toKa": null,
       "dating": "No date in the sources checked.",
+      "methods": ["unknown"],
       "data": [
         "mtDNA"
       ],
@@ -1128,6 +1155,7 @@
       "fromKa": 59,
       "toKa": 51,
       "dating": "Occupation deposits dated 59,000–51,000 years ago (optical and radiocarbon dates cited by Skov et al.).",
+      "methods": ["radiocarbon", "osl"],
       "data": [
         "nuclear-low",
         "mtDNA",
@@ -1153,6 +1181,7 @@
       "fromKa": 59,
       "toKa": 51,
       "dating": "Occupation deposits dated 59,000–51,000 years ago (optical and radiocarbon dates cited by Skov et al.).",
+      "methods": ["radiocarbon", "osl"],
       "data": [
         "nuclear-low",
         "mtDNA",
@@ -1178,6 +1207,7 @@
       "fromKa": 59,
       "toKa": 51,
       "dating": "Occupation deposits dated 59,000–51,000 years ago (optical and radiocarbon dates cited by Skov et al.).",
+      "methods": ["radiocarbon", "osl"],
       "data": [
         "nuclear-low",
         "mtDNA",
@@ -1203,6 +1233,7 @@
       "fromKa": 59,
       "toKa": 51,
       "dating": "Occupation deposits dated 59,000–51,000 years ago (optical and radiocarbon dates cited by Skov et al.).",
+      "methods": ["radiocarbon", "osl"],
       "data": [
         "nuclear-low",
         "mtDNA",
@@ -1228,6 +1259,7 @@
       "fromKa": 59,
       "toKa": 51,
       "dating": "Occupation deposits dated 59,000–51,000 years ago (optical and radiocarbon dates cited by Skov et al.).",
+      "methods": ["radiocarbon", "osl"],
       "data": [
         "nuclear-low",
         "mtDNA",
@@ -1253,6 +1285,7 @@
       "fromKa": 59,
       "toKa": 51,
       "dating": "Occupation deposits dated 59,000–51,000 years ago (optical and radiocarbon dates cited by Skov et al.).",
+      "methods": ["radiocarbon", "osl"],
       "data": [
         "nuclear-low",
         "mtDNA",
@@ -1278,6 +1311,7 @@
       "fromKa": 59,
       "toKa": 51,
       "dating": "Occupation deposits dated 59,000–51,000 years ago (optical and radiocarbon dates cited by Skov et al.).",
+      "methods": ["radiocarbon", "osl"],
       "data": [
         "nuclear-low",
         "mtDNA"
@@ -1302,6 +1336,7 @@
       "fromKa": 59,
       "toKa": 51,
       "dating": "Occupation deposits dated 59,000–51,000 years ago (optical and radiocarbon dates cited by Skov et al.).",
+      "methods": ["radiocarbon", "osl"],
       "data": [
         "nuclear-low",
         "mtDNA"
@@ -1326,6 +1361,7 @@
       "fromKa": 59,
       "toKa": 51,
       "dating": "Occupation deposits dated 59,000–51,000 years ago (optical and radiocarbon dates cited by Skov et al.).",
+      "methods": ["radiocarbon", "osl"],
       "data": [
         "nuclear-low",
         "mtDNA"
@@ -1350,6 +1386,7 @@
       "fromKa": 59,
       "toKa": 51,
       "dating": "Occupation deposits dated 59,000–51,000 years ago (optical and radiocarbon dates cited by Skov et al.).",
+      "methods": ["radiocarbon", "osl"],
       "data": [
         "nuclear-low",
         "mtDNA",
@@ -1375,6 +1412,7 @@
       "fromKa": 59,
       "toKa": 51,
       "dating": "Occupation deposits dated 59,000–51,000 years ago (optical and radiocarbon dates cited by Skov et al.).",
+      "methods": ["radiocarbon", "osl"],
       "data": [
         "nuclear-low",
         "mtDNA"
@@ -1399,6 +1437,7 @@
       "fromKa": 44,
       "toKa": 44,
       "dating": "At least 44,000 years (hydroxyproline radiocarbon dates on three Okladnikov Neanderthals, Skov et al.); a minimum, not a range.",
+      "methods": ["radiocarbon"],
       "data": [
         "nuclear-low",
         "mtDNA",
@@ -1423,6 +1462,7 @@
       "fromKa": 44,
       "toKa": 44,
       "dating": "At least 44,000 years (hydroxyproline radiocarbon dates on three Okladnikov Neanderthals, Skov et al.); a minimum, not a range.",
+      "methods": ["radiocarbon"],
       "data": [
         "nuclear-low",
         "mtDNA"
@@ -1446,6 +1486,7 @@
       "fromKa": null,
       "toKa": null,
       "dating": "Radiocarbon 38,310 ± 2,130 BP (Green et al. 2010), uncalibrated as the paper gives it; needs calibration.",
+      "methods": ["radiocarbon"],
       "data": [
         "mtDNA",
         "nuclear-low"
@@ -1480,6 +1521,7 @@
       "fromKa": null,
       "toKa": null,
       "dating": "Not directly dated; from layer I, older than layer G (Green et al. 2010).",
+      "methods": ["stratigraphy"],
       "data": [
         "mtDNA",
         "nuclear-low"
@@ -1523,6 +1565,7 @@
       "fromKa": null,
       "toKa": null,
       "dating": "Radiocarbon 44,450 ± 550 BP (OxA-V-2291-18), uncalibrated as the paper gives it; needs calibration.",
+      "methods": ["radiocarbon"],
       "data": [
         "nuclear-low"
       ],
@@ -1545,6 +1588,7 @@
       "fromKa": 130,
       "toKa": 90.9,
       "dating": "Same modelled age as Denisova 5, 90,900–130,000 years (Douka et al.).",
+      "methods": ["unknown"],
       "data": [
         "mtDNA"
       ],
@@ -1579,6 +1623,7 @@
       "fromKa": 120,
       "toKa": 100,
       "dating": "About 110,000 ± 10,000 years (Massilani et al.); mtDNA molecular age about 134,000 (Brown et al.).",
+      "methods": ["molecular-clock"],
       "data": [
         "mtDNA",
         "nuclear-high"
@@ -1614,6 +1659,7 @@
       "fromKa": 205,
       "toKa": 192,
       "dating": "Layer 15, about 200,000 years (205,000–192,000 at 68.2%; Brown et al.).",
+      "methods": ["context"],
       "data": [
         "mtDNA"
       ],
@@ -1637,6 +1683,7 @@
       "fromKa": 205,
       "toKa": 192,
       "dating": "Layer 15, about 200,000 years (205,000–192,000 at 68.2%; Brown et al.).",
+      "methods": ["context"],
       "data": [
         "mtDNA"
       ],
@@ -1659,6 +1706,7 @@
       "fromKa": 205,
       "toKa": 192,
       "dating": "Layer 15, about 200,000 years (205,000–192,000 at 68.2%; Brown et al.).",
+      "methods": ["context"],
       "data": [
         "mtDNA"
       ],
@@ -1801,6 +1849,7 @@
       "fromKa": null,
       "toKa": null,
       "dating": "No absolute date; Bokelmann et al. infer from genetics that she predates later Neanderthals such as El Sidrón 1253 (about 49,000 years).",
+      "methods": ["molecular-clock"],
       "data": [
         "nuclear-low",
         "mtDNA"
@@ -1844,6 +1893,7 @@
       "fromKa": null,
       "toKa": null,
       "dating": "No date in the source.",
+      "methods": ["unknown"],
       "data": [
         "nuclear-low"
       ],
@@ -1866,6 +1916,7 @@
       "fromKa": null,
       "toKa": null,
       "dating": "MIS 5a by mtDNA molecular dating (Picin et al.); no calendar range in the abstract.",
+      "methods": ["molecular-clock"],
       "data": [
         "mtDNA"
       ],
@@ -1908,6 +1959,7 @@
       "fromKa": 134,
       "toKa": 59,
       "dating": "mtDNA molecular age 96,700 years (95% range 59,000–134,000; Andreeva et al.).",
+      "methods": ["molecular-clock"],
       "data": [
         "mtDNA",
         "nuclear-low"
@@ -1931,6 +1983,7 @@
       "fromKa": 430,
       "toKa": 430,
       "dating": "About 430,000 years (Meyer et al. 2016).",
+      "methods": ["unknown"],
       "data": [
         "mtDNA",
         "nuclear-low"
@@ -1966,6 +2019,7 @@
       "fromKa": 45.6,
       "toKa": 40.6,
       "dating": "Calibrated radiocarbon dates on these bones span 45,630–40,620 cal BP (Rougier et al.).",
+      "methods": ["radiocarbon"],
       "data": [
         "mtDNA"
       ],
@@ -2000,6 +2054,7 @@
       "fromKa": 45.2,
       "toKa": 43.4,
       "dating": "Radiocarbon 40,690 BP (GrA-46176), calibrated to 45,150–43,430 cal BP (Rougier et al.).",
+      "methods": ["radiocarbon"],
       "data": [
         "mtDNA"
       ],
@@ -2022,6 +2077,7 @@
       "fromKa": 43,
       "toKa": 42,
       "dating": "Radiocarbon 37,000–36,000 cal BP, which the authors consider too young (varnish); identical mtDNA to Q56-1 suggests 43,000–42,000.",
+      "methods": ["radiocarbon", "genetic-links"],
       "data": [
         "mtDNA"
       ],
@@ -2044,6 +2100,7 @@
       "fromKa": 45,
       "toKa": 41,
       "dating": "Radiocarbon 37,560–36,430 cal BP, which the authors think is too young (collagen contamination); the Goyet assemblage spans 45,000–41,000.",
+      "methods": ["radiocarbon"],
       "data": [
         "mtDNA"
       ],
@@ -2066,6 +2123,7 @@
       "fromKa": 45,
       "toKa": 41,
       "dating": "Radiocarbon 38,880–37,030 cal BP, likely too young (collagen contamination); Goyet assemblage 45,000–41,000.",
+      "methods": ["radiocarbon"],
       "data": [
         "mtDNA"
       ],
@@ -2089,6 +2147,7 @@
       "fromKa": 60,
       "toKa": 55,
       "dating": "About 60,000–55,000 years, from stratigraphy (cited by Fotiadou et al.).",
+      "methods": ["stratigraphy"],
       "data": [
         "mtDNA"
       ],
@@ -2111,6 +2170,7 @@
       "fromKa": null,
       "toKa": null,
       "dating": "Not directly dated; context uncertain.",
+      "methods": ["unknown"],
       "data": [
         "mtDNA"
       ],
@@ -2133,6 +2193,7 @@
       "fromKa": null,
       "toKa": null,
       "dating": "Not directly dated; thermoluminescence ages of 51,100 ± 10,300 and 57,500 ± 12,800 from sediment just above.",
+      "methods": ["tl", "context"],
       "data": [
         "mtDNA"
       ],
@@ -2155,6 +2216,7 @@
       "fromKa": null,
       "toKa": null,
       "dating": "Pre-MIS 3 (Fotiadou et al.); no calendar range in the text read.",
+      "methods": ["unknown"],
       "data": [
         "mtDNA"
       ],
@@ -2177,6 +2239,7 @@
       "fromKa": null,
       "toKa": null,
       "dating": "Pre-MIS 3 (Fotiadou et al.); no calendar range in the text read.",
+      "methods": ["unknown"],
       "data": [
         "mtDNA"
       ],
@@ -2199,6 +2262,7 @@
       "fromKa": null,
       "toKa": null,
       "dating": "Pre-MIS 3 (Fotiadou et al.); no calendar range in the text read.",
+      "methods": ["unknown"],
       "data": [
         "mtDNA"
       ],
@@ -2221,6 +2285,7 @@
       "fromKa": 122,
       "toKa": 100,
       "dating": "Indirectly dated to 111,000 ± 11,000 years (cited by Fotiadou et al.).",
+      "methods": ["unknown"],
       "data": [
         "mtDNA"
       ],
@@ -2243,6 +2308,7 @@
       "fromKa": 44.2,
       "toKa": 40.6,
       "dating": "Disappearance window 44,200–40,600 cal BP (Devièse et al.); individual date not taken from the abstract.",
+      "methods": ["radiocarbon"],
       "data": [
         "mtDNA"
       ],
@@ -2265,6 +2331,7 @@
       "fromKa": 44.2,
       "toKa": 40.6,
       "dating": "Disappearance window 44,200–40,600 cal BP (Devièse et al.); individual date not taken from the abstract.",
+      "methods": ["radiocarbon"],
       "data": [
         "mtDNA"
       ],
@@ -2320,6 +2387,7 @@
       "fromKa": null,
       "toKa": null,
       "dating": "About 40,700 radiocarbon years BP; the paper gives only uncalibrated years.",
+      "methods": ["radiocarbon"],
       "data": [
         "mtDNA"
       ],

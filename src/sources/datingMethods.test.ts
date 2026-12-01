@@ -5,6 +5,7 @@ import {
   METHOD_IDS,
   METHODS,
   VOLCANO_EVIDENCE_KNOWN,
+  knownMethods,
   methodCard,
   methodsOfGenomeDating,
   methodsOfVolcanoEvidence,
@@ -39,6 +40,10 @@ describe('the dating methods (#1485)', () => {
       const names = sources.map((source) => SOURCES[source].name.split(/[ ,]/)[0] ?? '');
       expect(names.some((name) => reaches.includes(name))).toBe(true);
     }
+  });
+
+  it('reads a data file’s ids as methods, passing over any it does not know', () => {
+    expect(knownMethods(['u-th', 'tl', 'toString', 'phrenology'])).toEqual(['u-th', 'tl']);
   });
 });
 
