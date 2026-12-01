@@ -86,6 +86,11 @@ export function methodsOfGenomeDating(howDated: string | null): readonly MethodI
   return [];
 }
 
+/** A data file's method ids as methods: its test holds them to the registry, so none is dropped. */
+export function knownMethods(ids: readonly string[]): readonly MethodId[] {
+  return ids.filter((id): id is MethodId => Object.hasOwn(METHODS, id));
+}
+
 /** How many of a record's parts each method dated, most first, then in the registry's order. */
 export function tallyMethods(each: readonly (readonly MethodId[])[]): readonly {
   readonly method: MethodId;

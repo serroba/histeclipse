@@ -28,6 +28,7 @@ import type { MarkerCardContent, RelatedStep } from '../../ui/markerCard';
 import { destinationNear, fromAFind } from '../../explore/related';
 import { reportAll } from '../../state/loadOnce';
 import { feature } from '../feature';
+import { datedFind } from './dating';
 import { createDispersal, type DispersalShown } from './dispersal';
 import { iceAgeDna } from './iceAgeDna';
 import { note } from './humansNote';
@@ -79,6 +80,8 @@ export const humansFeature = feature({
     let dispersalOn = false;
     let storyStarting = false;
     let layerOn = false;
+    // Whether a find's card has opened a dating method's (#1485): what loads late leaves it be.
+    let aside = false;
 
     /** A data file of the layer's, loaded once when first asked for (#1047). */
     function data<T>(
@@ -182,13 +185,17 @@ export const humansFeature = feature({
       const links = [...card.links, ...dna.links].filter(
         (link, index, all) => all.findIndex((each) => each.href === link.href) === index,
       );
-      return {
+      const full = {
         ...card,
         facts: [...card.facts, ...dna.facts],
         links,
         action: onTheTree(find.species),
         related: [aboutSpecies(find.species), ...findSteps(find.place)],
       };
+      return datedFind(full, find, (content, away) => {
+        aside = away;
+        context.cards.show(content);
+      });
     }
 
     /** What each kind of pick opens, by its prefix; a find's id has none. */
@@ -220,7 +227,7 @@ export const humansFeature = feature({
     /** The card shown again with what has loaded, if it is still open, or for the first time. */
     function reshow(): void {
       const now = shown === null ? null : cardFor(shown);
-      if (now === null || (!waiting && !context.cards.open())) return;
+      if (now === null || aside || (!waiting && !context.cards.open())) return;
       waiting = false;
       context.cards.show(now);
     }
@@ -228,6 +235,7 @@ export const humansFeature = feature({
     /** Shows what was picked, now if it can, or once what it needs has loaded. */
     function show(id: string): void {
       shown = id;
+      aside = false;
       const card = cardFor(id);
       waiting = card === null;
       if (card !== null) context.cards.show(card);

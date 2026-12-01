@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lines": 0,
+  "lines": 1,
   "shape": {
     "type": "object",
     "properties": {
@@ -95,6 +95,14 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 400
+            },
+            "methods": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "minItems": 1
             },
             "data": {
               "type": "array",

@@ -32,6 +32,15 @@ export const HUMAN_SPECIES = [
 ] as const;
 export type HumanSpecies = (typeof HUMAN_SPECIES)[number];
 
+/**
+ * How a record was dated, as ids of the dating methods (#1485): `src/sources/datingMethods.json`
+ * holds them, and its test holds each record's ids to the methods its `dating` names.
+ */
+export const MethodIds = v.pipe(
+  v.array(v.pipe(v.string(), v.regex(/^[a-z0-9-]+$/))),
+  v.minLength(1),
+);
+
 const Source = v.strictObject({
   citation: v.pipe(v.string(), v.minLength(1)),
   doi: v.pipe(v.string(), v.regex(/^10\.\d{4,9}\/\S+$/)),
@@ -74,6 +83,8 @@ export const ClaimsSchema = v.pipe(
           found: words(200),
           /** How it was dated: the method, and on what. */
           dating: words(200),
+          /** The same as method ids; `unknown` where the words give none. */
+          methods: MethodIds,
           /** When it was found, and by whom, where known. */
           discovered: v.nullable(words(200)),
           /** Why it matters, with any dispute attributed. */

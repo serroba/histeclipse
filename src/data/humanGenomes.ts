@@ -10,7 +10,7 @@ import * as v from 'valibot';
 
 import { getJson, type Fetch } from '../util/fetchJson';
 import { HEADER_ADDED } from './header';
-import { HUMAN_SPECIES, kaRange } from './humanClaims';
+import { HUMAN_SPECIES, kaRange, MethodIds } from './humanClaims';
 
 const words = (most: number) => v.pipe(v.string(), v.minLength(1), v.maxLength(most));
 const ka = v.pipe(v.number(), v.minValue(0));
@@ -50,6 +50,8 @@ export const GenomesSchema = v.pipe(
           toKa: v.nullable(ka),
           /** How it was dated, and any caveat, such as an uncalibrated radiocarbon age. */
           dating: v.optional(words(400)),
+          /** The same as method ids (#1485), wherever `dating` is given. */
+          methods: v.optional(MethodIds),
           data: v.pipe(v.array(v.picklist(DNA_KINDS)), v.minLength(1)),
           coverage: v.nullable(words(120)),
           sex: v.nullable(v.picklist(['female', 'male'])),
@@ -84,6 +86,10 @@ export const GenomesSchema = v.pipe(
             (genome.fromKa === null) === (genome.toKa === null) &&
             (genome.fromKa === null || genome.toKa === null || genome.fromKa >= genome.toKa),
           'a date runs from oldest to youngest, or is not given at all',
+        ),
+        v.check(
+          (genome) => (genome.dating === undefined) === (genome.methods === undefined),
+          'a genome said to be dated says how as methods too',
         ),
       ),
     ),

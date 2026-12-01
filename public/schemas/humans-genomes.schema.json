@@ -107,6 +107,15 @@
             "minLength": 1,
             "maxLength": 400
           },
+          "methods": {
+            "description": "The same as method ids (#1485), wherever `dating` is given.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "minItems": 1
+          },
           "data": {
             "type": "array",
             "items": {

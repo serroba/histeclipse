@@ -187,6 +187,15 @@
             "minLength": 1,
             "maxLength": 200
           },
+          "methods": {
+            "description": "The same as method ids; `unknown` where the words give none.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "minItems": 1
+          },
           "discovered": {
             "description": "When it was found, and by whom, where known.",
             "anyOf": [
@@ -352,6 +361,7 @@
           "source",
           "found",
           "dating",
+          "methods",
           "discovered",
           "matters"
         ],
