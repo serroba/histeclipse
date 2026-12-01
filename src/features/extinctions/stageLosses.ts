@@ -96,7 +96,7 @@ export function groupsOf(name: string): LossGroups {
     return [{ name: group, lost: last / genera, genera, last: lastStage === name }];
   });
   return {
-    title: `Genera last found in the ${name}, by group`,
+    title: `Marine genera last found in the ${name}, by group`,
     groups: groups.sort((one, other) => other.lost - one.lost).slice(0, LISTED),
   };
 }
@@ -131,6 +131,6 @@ export function withHistory(id: string, gauge: LossGauge): LossGauge {
     history: historyOf(names),
     // The first of an extinction's stages: the end-Ordovician's larger pulse.
     groups,
-    says: `${gauge.says} Counted from the Paleobiology Database’s finds for this site: ${counts}. Each counts its whole stage, the background with the crisis, so runs above estimates that set the background apart; an ordinary stage loses ${percent(typicalLoss())}. The groups, each by its classification in the database, are counted raw, by the genera last found, with no correction for those the record misses; “the last of them” where none is found in any later stage.${after}`,
+    says: `${gauge.says} Counted from the Paleobiology Database’s finds of sea animals for this site: ${counts}. Each counts its whole stage, the background with the crisis, so runs above estimates that set the background apart; an ordinary stage loses ${percent(typicalLoss())}. The groups, each by its classification in the database, are counted raw, by the genera last found, with no correction for those the record misses; “the last of them” where none is found in any later stage.${after}`,
   };
 }

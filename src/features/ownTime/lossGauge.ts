@@ -11,6 +11,7 @@ import { element } from '../../ui/dom';
 import { setText } from '../../util/pageWrites';
 import { groupsView, type LossGroups } from './lossGroups';
 import { historyView, type LossHistory } from './lossHistory';
+import { landView, type LossLand } from './lossLand';
 import { recoveryView, type LossRecovery } from './lossRecovery';
 
 /** A span of an extinction's clock its losses are drawn falling across, and its share of them. */
@@ -34,6 +35,8 @@ export interface LossGauge {
   readonly history?: LossHistory;
   /** Who it took: groups readers know, and the share of each lost (#1269). */
   readonly groups?: LossGroups;
+  /** What it took on land, study by study, beside the sea's counts (#1483). */
+  readonly land?: LossLand;
   /** How long life took to come back, as each study measures it (#1269). */
   readonly recovery?: LossRecovery;
 }
@@ -69,8 +72,9 @@ export function lossView(gauge: LossGauge): LossView {
   const bar = element('div', { class: 'loss-gauge-bar', 'aria-hidden': 'true' }, sure, maybe);
   const history = gauge.history === undefined ? [] : [historyView(gauge.history)];
   const groups = gauge.groups === undefined ? [] : [groupsView(gauge.groups)];
+  const land = gauge.land === undefined ? [] : [landView(gauge.land)];
   const recovery = gauge.recovery === undefined ? [] : [recoveryView(gauge.recovery)];
-  const parts = [label, bar, ...history, ...groups, ...recovery, says];
+  const parts = [label, bar, ...history, ...groups, ...land, ...recovery, says];
   const root = element('div', { class: 'loss-gauge' }, ...parts);
   return {
     root,

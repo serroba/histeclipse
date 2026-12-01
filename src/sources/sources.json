@@ -152,6 +152,11 @@
     "url": "https://doi.org/10.1126/science.aax1192",
     "licence": "CC0 1.0"
   },
+  "archibaldBryant1988": {
+    "name": "Archibald & Bryant 1988",
+    "kind": "paper",
+    "url": "https://ntrs.nasa.gov/citations/19890011919"
+  },
   "archinal2018": {
     "name": "Archinal et al. 2018",
     "kind": "model",
@@ -229,6 +234,16 @@
     "name": "Bennett et al. (2003), The Microwave Anisotropy Probe mission",
     "kind": "paper",
     "url": "https://doi.org/10.1086/345346"
+  },
+  "benton2004": {
+    "name": "Benton et al. 2004",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature02950"
+  },
+  "bentonNewell2014": {
+    "name": "Benton & Newell 2014",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.gr.2012.12.010"
   },
   "bereiter": {
     "name": "Bereiter et al. 2015",
@@ -374,6 +389,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1002/2016GL072241"
   },
+  "brusatte2015": {
+    "name": "Brusatte et al. 2015",
+    "kind": "paper",
+    "url": "https://doi.org/10.1111/brv.12128"
+  },
   "burgess2014": {
     "name": "Burgess, Bowring & Shen 2014",
     "kind": "paper",
@@ -458,6 +478,11 @@
     "name": "Chinese Academy of Sciences: FAST",
     "kind": "reference",
     "url": "https://english.cas.cn/head/201609/t20160923_168102.shtml"
+  },
+  "cascalesMinana2016": {
+    "name": "Cascales-Miñana et al. 2016",
+    "kind": "paper",
+    "url": "https://doi.org/10.1080/08912963.2015.1103237"
   },
   "cassiniJupiter": {
     "name": "Cassini map of Jupiter",
@@ -890,6 +915,11 @@
     "name": "FASHI DR2 (FAST Collaboration, 2026)",
     "kind": "paper",
     "url": "https://arxiv.org/abs/2606.31539"
+  },
+  "field2018": {
+    "name": "Field et al. 2018",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.cub.2018.04.062"
   },
   "fielding2019": {
     "name": "Fielding et al. 2019",
@@ -1643,6 +1673,16 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41586-021-03972-8"
   },
+  "labandeira2002": {
+    "name": "Labandeira et al. 2002",
+    "kind": "paper",
+    "url": "https://doi.org/10.1073/pnas.042492999"
+  },
+  "labandeira2005": {
+    "name": "Labandeira 2005",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/ae/51.1.14"
+  },
   "lagabrielle2009": {
     "name": "Lagabrielle et al. 2009",
     "kind": "paper",
@@ -1753,6 +1793,16 @@
     "kind": "imagery",
     "url": "https://astrogeology.usgs.gov/search/map/moon_lro_lola_color_shaded_relief_388m",
     "licence": "NASA/USGS, public domain"
+  },
+  "longrich2012": {
+    "name": "Longrich et al. 2012",
+    "kind": "paper",
+    "url": "https://doi.org/10.1073/pnas.1211526110"
+  },
+  "longrich2016": {
+    "name": "Longrich et al. 2016",
+    "kind": "paper",
+    "url": "https://doi.org/10.1111/jeb.12882"
   },
   "loulergue": {
     "name": "Loulergue et al. 2008",
@@ -2259,6 +2309,12 @@
     "url": "https://astrogeology.usgs.gov/search/map/pluto_new_horizons_lorri_mvic_global_mosaic_300m",
     "licence": "NASA/JHUAPL/SwRI/LPI, via USGS; no use constraints, cite its authors"
   },
+  "nicholson2015": {
+    "name": "Nicholson et al. 2015",
+    "kind": "paper",
+    "url": "https://doi.org/10.1371/journal.pone.0128554",
+    "licence": "CC BY 4.0"
+  },
   "nimmo2017": {
     "name": "Nimmo et al. 2017",
     "kind": "paper",
@@ -2281,6 +2337,12 @@
     "kind": "dataset",
     "url": "https://gml.noaa.gov/odgi/",
     "licence": "Public domain (a work of the US Government)"
+  },
+  "nowak2019": {
+    "name": "Nowak et al. 2019",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41467-018-07945-w",
+    "licence": "CC BY 4.0"
   },
   "nraoVla": {
     "name": "NRAO: the Very Large Array",
@@ -2798,6 +2860,11 @@
     "url": "https://doi.org/10.1017/RDC.2020.59",
     "licence": "CC BY 4.0"
   },
+  "sheehanFastovsky1992": {
+    "name": "Sheehan & Fastovsky 1992",
+    "kind": "paper",
+    "url": "https://doi.org/10.1130/0091-7613(1992)020<0556:MEOLDV>2.3.CO;2"
+  },
   "shellnutt2014": {
     "name": "Shellnutt 2014",
     "kind": "paper",
@@ -2807,6 +2874,17 @@
     "name": "Shellnutt 2015",
     "kind": "paper",
     "url": "https://doi.org/10.12789/geocanj.2014.41.060"
+  },
+  "shen2011": {
+    "name": "Shen et al. 2011",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.1213454"
+  },
+  "shenJ2023": {
+    "name": "Shen J. et al. 2023",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41467-022-35272-8",
+    "licence": "CC BY 4.0"
   },
   "sicardy2011": {
     "name": "Sicardy et al. 2011",
@@ -3114,6 +3192,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.crte.2019.10.002"
   },
+  "viglietti2021": {
+    "name": "Viglietti et al. 2021",
+    "kind": "paper",
+    "url": "https://doi.org/10.1073/pnas.2017045118"
+  },
   "vikingMap": {
     "name": "Viking colour mosaic of Mars",
     "kind": "imagery",
@@ -3223,10 +3306,20 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/35051550"
   },
+  "wilfJohnson2004": {
+    "name": "Wilf & Johnson 2004",
+    "kind": "paper",
+    "url": "https://doi.org/10.1666/0094-8373(2004)030<0347:LPEATE>2.0.CO;2"
+  },
   "williams2000": {
     "name": "Williams 2000",
     "kind": "paper",
     "url": "https://doi.org/10.1029/1999RG900016"
+  },
+  "wilson2013": {
+    "name": "Wilson 2013",
+    "kind": "paper",
+    "url": "https://doi.org/10.1666/12041"
   },
   "witze2024": {
     "name": "Witze 2024, Nature news",
