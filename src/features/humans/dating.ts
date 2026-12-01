@@ -10,16 +10,24 @@ import type { MarkerCardContent } from '../../ui/markerCard';
 
 /**
  * The find's card with a step for each method that dated it. `show` opens a method's card, and
- * the find's again from there; `aside` says whether what it opened is the find's card or not.
+ * the find's again from there, as `again` builds it now; `aside` says whether what it opened is the
+ * find's card or not.
  */
 export function datedFind(
   card: MarkerCardContent,
   find: HumanClaims['claims'][number],
   show: (content: MarkerCardContent, aside: boolean) => void,
+  again: () => MarkerCardContent | null,
 ): MarkerCardContent {
   return withDating(
     card,
-    { each: [knownMethods(find.methods)], of: () => 'This find', said: () => find.dating },
+    {
+      each: [knownMethods(find.methods)],
+      of: () => 'This find',
+      said: () => find.dating,
+      // Back, with its picture and DNA if they loaded while the method's card was open.
+      again: () => again() ?? card,
+    },
     (content) => {
       show(content, content.title !== card.title);
     },

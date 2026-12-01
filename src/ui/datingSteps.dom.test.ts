@@ -78,4 +78,16 @@ describe('"How was this dated?" on a record’s card (#1485)', () => {
     shown[0]?.action?.run();
     expect(calibrate).toHaveBeenCalledOnce();
   });
+
+  it('Given the record’s card as it is now, Then the way back shows that, not the card as it was', () => {
+    const { shown, show } = opened();
+    const now: MarkerCardContent = { ...card, note: 'Its summary, loaded meanwhile.' };
+    withDating(
+      card,
+      { each: [['tephra']], of: () => 'This eruption', again: () => now },
+      show,
+    ).related?.[0]?.run();
+    shown[0]?.related?.[0]?.run();
+    expect(shown[1]).toBe(now);
+  });
 });
