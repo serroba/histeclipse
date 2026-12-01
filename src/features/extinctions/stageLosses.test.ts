@@ -62,7 +62,7 @@ describe('each extinction against every stage’s losses (#1269)', () => {
 
   it('lists who each extinction took, most lost first, the last of a group marked', () => {
     const permian = LOSSES['end-permian-extinction']?.groups;
-    expect(permian?.title).toBe('Genera last found in the Changhsingian, by group');
+    expect(permian?.title).toBe('Marine genera last found in the Changhsingian, by group');
     const names = permian?.groups.map((group) => group.name) ?? [];
     expect(names.slice(0, 2).sort()).toEqual(['Tabulate corals', 'Trilobites']);
     expect(permian?.groups.find((group) => group.name === 'Trilobites')?.last).toBe(true);

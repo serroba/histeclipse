@@ -49,6 +49,10 @@ test('the Mass extinctions layer marks the end-Permian’s places, and plays it 
     const groups = clock.locator('.loss-group');
     await expect(groups).toHaveCount(6);
     await expect(groups.filter({ hasText: 'Trilobites' })).toContainText('the last of them');
+    // And the land beside the sea, study by study, the plants argued both ways (#1483).
+    const land = clock.locator('.loss-land');
+    await expect(land.filter({ hasText: 'Plant fossils' })).toContainText('Nowak et al. 2019');
+    await expect(land.filter({ hasText: 'Plants:' })).toContainText('Cascales-Miñana et al. 2016');
     // The sea's warming at Meishan, measured, above the slider (#1229).
     const record = clock.locator('.proxy-chart:visible');
     await expect(record).toContainText('Sea-surface temperature at Meishan');

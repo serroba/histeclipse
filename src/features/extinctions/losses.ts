@@ -3,13 +3,15 @@
  * as Stanley (2016, Fig. 4) estimates it with the extinction already under way before each crisis
  * counted apart, beside the other counts of the fossil record that Bond & Grasby (2017, Table 2)
  * set side by side, Sepkoski's (1996), Bambach et al.'s (2004) and McGhee et al.'s (2013). Where
- * Stanley gives none, the end-Triassic, the gauge spans the others. How the losses fall over each
+ * Stanley gives none, the end-Triassic, the gauge spans the others. All count the sea's animals
+ * only, and say so; the land's losses are listed beside them where studied (`landLosses.ts`). How the losses fall over each
  * clock is drawn from its phases, and each gauge's words say so.
  *
  * Pure.
  */
 
 import type { LossGauge } from '../ownTime';
+import { LAND_LOSSES } from './landLosses';
 import { RECOVERIES } from './recoveries';
 import { withHistory } from './stageLosses';
 
@@ -77,12 +79,22 @@ const STATED: Readonly<Record<string, LossGauge>> = {
   },
 };
 
-/** Each estimate, with its extinction drawn against every stage's losses (#1269). */
+/**
+ * Each estimate, with its extinction drawn against every stage's losses (#1269), what it took on
+ * land beside the sea where counted (#1483), and how long life took to come back.
+ */
 export const LOSSES: Readonly<Record<string, LossGauge>> = Object.fromEntries(
   Object.entries(STATED).map(([id, gauge]) => {
     const recovery = RECOVERIES[id];
-    const counted = withHistory(id, gauge);
-    return [id, recovery === undefined ? counted : { ...counted, recovery }];
+    const land = LAND_LOSSES[id];
+    return [
+      id,
+      {
+        ...withHistory(id, gauge),
+        ...(land === undefined ? {} : { land }),
+        ...(recovery === undefined ? {} : { recovery }),
+      },
+    ];
   }),
 );
 
