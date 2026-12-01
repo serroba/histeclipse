@@ -132,3 +132,18 @@
   font: inherit;
   cursor: pointer;
 }
+
+/* How each estimate was dated (#1485): its methods, each opening its card. */
+.milestone-dated {
+  color: var(--ink-muted);
+}
+
+.milestone-method {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

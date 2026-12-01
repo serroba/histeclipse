@@ -274,6 +274,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     playAxis: (state) => features.playAxis(state),
     platesReach: () => plateMasks.reach(),
     watchFormation: () => features.watchFormation(store.get()),
+    showCard: markerCard.show,
     loadArchive: () => {
       co2Archive.load();
     },

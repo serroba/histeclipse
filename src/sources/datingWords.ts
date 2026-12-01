@@ -17,6 +17,8 @@ const NAMED: readonly (readonly [MethodId, RegExp])[] = [
   ['ar-ar', /argon[–-]argon|\bAr[–/-]Ar\b/i],
   ['u-pb', /uranium[–-]lead|\bU[–/-]Pb\b|\blead dating/i],
   ['u-th', /uranium[–-](series|thorium)|\bU[–/-](series|Th)\b|\bUS-ESR\b|uranium profiling/i],
+  ['sm-nd', /samarium|\bSm[–/-]Nd\b|\b14[2-3]Nd\b/i],
+  ['re-os', /rhenium|\bRe[–/-]Os\b/i],
   ['esr', /\bESR\b|electron spin resonance/i],
   ['tl', /[Tt]hermoluminescence|\bTL\b/],
   ['osl', /(?<!thermo)luminescence|\boptical|\bOSL\b|radiofluorescence/i],

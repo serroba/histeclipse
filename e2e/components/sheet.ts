@@ -25,6 +25,7 @@ const bar = createDeepTimeBar({
   onTemperatureShow: nothing,
   onSketch: nothing,
   onWatchFormation: nothing,
+  onCard: nothing,
 });
 const period = bar.root.querySelector<HTMLElement>('.deep-period');
 if (period === null) throw new Error('The production bar has no period label');

@@ -179,6 +179,7 @@ export function mountDeepTime(context: DeepTimeContext): DeepTimePart {
         context.loadArchive();
       },
       onWatchFormation: context.watchFormation,
+      onCard: context.showCard,
     },
     // The chips (#380, #605): the plates', the features', the impacts'.
     context.chips,

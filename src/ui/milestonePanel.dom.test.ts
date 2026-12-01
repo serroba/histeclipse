@@ -2,6 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { anchorMa, MILESTONES, nextMilestone } from '../deepTime/milestones';
+import type { MarkerCardContent } from './markerCard';
 import { createMilestonePanel } from './milestonePanel';
 
 const [first] = MILESTONES;
@@ -13,6 +14,7 @@ describe('the milestone panel', () => {
     const panel = createMilestonePanel({
       onMa: () => undefined,
       onWatchFormation: () => undefined,
+      onCard: () => undefined,
     });
     panel.render(at, 540);
     const cards = [...panel.root.querySelectorAll('article')];
@@ -27,6 +29,7 @@ describe('the milestone panel', () => {
     const panel = createMilestonePanel({
       onMa: () => undefined,
       onWatchFormation: () => undefined,
+      onCard: () => undefined,
     });
     panel.render(at, 540);
     const before = panel.root.querySelector('article');
@@ -48,9 +51,10 @@ describe('the milestone panel', () => {
     if (middle === undefined) throw new Error('no milestone between two others');
     const ma = anchorMa(middle);
     const onMa = vi.fn();
-    const panel = createMilestonePanel({ onMa, onWatchFormation: vi.fn() });
+    const panel = createMilestonePanel({ onMa, onWatchFormation: vi.fn(), onCard: vi.fn() });
     panel.render(ma, 540);
-    const [earlier, later] = panel.root.querySelectorAll('button');
+    const [earlier, later] =
+      panel.root.querySelectorAll<HTMLButtonElement>('button.milestone-step');
     earlier?.click();
     later?.click();
     const before = nextMilestone(ma, 1, 540);
@@ -67,14 +71,47 @@ describe('the milestone panel', () => {
     const panel = createMilestonePanel({
       onMa: () => undefined,
       onWatchFormation: () => undefined,
+      onCard: () => undefined,
     });
     panel.render(anchorMa(quoted), 540);
     expect(panel.root.textContent).toContain('the source names a geological stage');
   });
 
+  it('Given the end-Permian extinction, Then its estimate says it was dated by uranium–lead, which opens that method’s card with the paper (#1485)', () => {
+    const onCard = vi.fn();
+    const permian = MILESTONES.find(({ id }) => id === 'end-permian-extinction');
+    if (permian === undefined) throw new Error('no end-Permian extinction');
+    const panel = createMilestonePanel({ onMa: vi.fn(), onWatchFormation: vi.fn(), onCard });
+    panel.render(anchorMa(permian), 540);
+    const article = panel.root.querySelector('[data-milestone="end-permian-extinction"]');
+    expect(article?.querySelector('.milestone-dated')?.textContent).toBe(' Dated by: Uranium–lead');
+    article?.querySelector<HTMLButtonElement>('.milestone-method')?.click();
+    const card = onCard.mock.calls[0]?.[0] as MarkerCardContent | undefined;
+    expect(card?.title).toBe('How was this dated? Uranium–lead');
+    expect(card?.facts[0]?.[1]).toMatch(
+      /^Extinction, Meishan, China .*\(Burgess, Bowring & Shen 2014/,
+    );
+    expect(card?.links[0]?.href).toBe('https://doi.org/10.1073/pnas.1317692111');
+  });
+
+  it('Given an estimate dated by two methods, Then both are offered, in a list', () => {
+    const snowball = MILESTONES.find(({ id }) => id === 'snowball-earth');
+    if (snowball === undefined) throw new Error('no snowball Earth');
+    const panel = createMilestonePanel({
+      onMa: vi.fn(),
+      onWatchFormation: vi.fn(),
+      onCard: vi.fn(),
+    });
+    panel.render(anchorMa(snowball), 540);
+    const dated = [...panel.root.querySelectorAll('.milestone-dated')].map(
+      (each) => each.textContent,
+    );
+    expect(dated).toContain(' Dated by: Uranium–lead, Rhenium–osmium');
+  });
+
   it('offers to watch Earth and the Moon form on their two cards, and on no other (#1218)', () => {
     const onWatchFormation = vi.fn();
-    const panel = createMilestonePanel({ onMa: vi.fn(), onWatchFormation });
+    const panel = createMilestonePanel({ onMa: vi.fn(), onWatchFormation, onCard: vi.fn() });
     panel.render(4510, 4568, 0);
     const watch = [...panel.root.querySelectorAll<HTMLButtonElement>('.milestone-watch')];
     expect(watch.length).toBeGreaterThan(0);

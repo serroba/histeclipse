@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import claims from '../../public/data/humans/claims.json';
 import genomes from '../../public/data/humans/genomes.json';
+import { MILESTONES } from '../deepTime/milestones';
 import { METHOD_IDS } from './datingMethods';
 import { methodsNamedIn } from './datingWords';
 
@@ -12,6 +13,14 @@ const RECORDS: readonly { id: string; dating: string; methods: readonly string[]
     'dating' in genome && 'methods' in genome
       ? [{ id: `genome ${genome.id}`, dating: genome.dating, methods: genome.methods }]
       : [],
+  ),
+  // Deep time's milestones (#1485): each estimate's label, as the words that may name a method.
+  ...MILESTONES.flatMap(({ id, estimates }) =>
+    estimates.map(({ label, methods }, index) => ({
+      id: `milestone ${id} ${String(index)}`,
+      dating: label,
+      methods,
+    })),
   ),
 ];
 
@@ -34,6 +43,12 @@ describe('the methods a record’s words name (#1485)', () => {
       'radiocarbon',
     ]);
     expect(methodsNamedIn('Amino acid dating of fossils')).toEqual(['aar']);
+  });
+
+  it('reads the deep-time clocks: lead, samarium–neodymium and rhenium–osmium', () => {
+    expect(methodsNamedIn('Oldest solids (lead dating of meteorite inclusions)')).toEqual(['u-pb']);
+    expect(methodsNamedIn('a 146Sm-142Nd isochron')).toEqual(['sm-nd']);
+    expect(methodsNamedIn('Rhenium/osmium geochronology')).toEqual(['re-os']);
   });
 
   it('names none in words that give no method', () => {

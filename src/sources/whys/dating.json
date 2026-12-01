@@ -34,7 +34,9 @@
     "steno1669",
     "smith1816",
     "ics",
-    "cohen2013"
+    "cohen2013",
+    "depaolo1976",
+    "shirey1998"
   ],
   "how": "The words each source uses for how a record was dated are read as one set of methods: the Smithsonian's evidence categories for eruptions, the Allen Ancient DNA Resource's notes for each person. Where a source's words fit no method, the card shows them as written. Ranges are given only where a source states them.",
   "certainty": [

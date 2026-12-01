@@ -40,7 +40,7 @@ import { deepColourKey } from './deepColourKey';
 import { bookIcon } from './icons';
 import { createMilestoneMarks } from './milestoneMarks';
 import { createEasingRow } from './easingRow';
-import { createMilestonePanel } from './milestonePanel';
+import { createMilestonePanel, type MilestoneHandlers } from './milestonePanel';
 import { createPeriodBands } from './periodBands';
 import { createPeriodCrumbs } from './periodCrumbs';
 import { createPolarityStrip } from './polarityStrip';
@@ -121,8 +121,6 @@ export function createDeepTimeBar(
     explain(id: WhyId): void;
     /** A new moment: `jump` when it is a step to go back from (a milestone, a click), not a drag. */
     onMa(ma: number, jump: boolean): void;
-    /** A milestone's card asks to watch Earth and the Moon form (#1218). */
-    readonly onWatchFormation: () => void;
     onPlay(playing: boolean): void;
     /** A pace picked (#1076): Slow, Normal or Fast, whatever the bar shows. */
     onPace(pace: Pace): void;
@@ -138,7 +136,7 @@ export function createDeepTimeBar(
     onTemperatureModel(model: TemperatureModel): void;
     onTemperatureShow(show: TemperatureShow): void;
     onSketch(choice: Partial<SketchChoices>): void;
-  },
+  } & Omit<MilestoneHandlers, 'onMa'>,
   chips: readonly DeepChip[] = [],
   scale?: HTMLElement, // The presets, first in the scale row over the track (#1116).
 ): DeepTimeBar {
@@ -268,10 +266,10 @@ export function createDeepTimeBar(
   });
   const milestones = createMilestonePanel(
     {
+      ...handlers,
       onMa(ma) {
         handlers.onMa(ma, true);
       },
-      onWatchFormation: handlers.onWatchFormation,
     },
     easing.row,
   );

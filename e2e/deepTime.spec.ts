@@ -181,6 +181,35 @@ test('deep time steps through milestones and shows each estimate with its source
   expect(problems).toEqual([]);
 });
 
+test('a milestone’s estimate says how it was dated, each method opening its card (#1485)', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const milestones = page.getByTestId('deep-milestones');
+  const card = page.getByTestId('marker-card');
+  await test.step('Given the end-Permian extinction’s milestone, open', async () => {
+    await page.goto('./?ma=251.978');
+    await globeRendered(page);
+    await showDeepDetails(page);
+    await milestones.locator('summary').click();
+  });
+  const permian = milestones.locator('[data-milestone="end-permian-extinction"]');
+  await test.step('Then its estimate says it was dated by uranium–lead', async () => {
+    await expect(permian.locator('.milestone-dated')).toHaveText('Dated by: Uranium–lead');
+  });
+  await test.step('When they tap the method', async () => {
+    await permian.getByRole('button', { name: 'Uranium–lead' }).click();
+  });
+  await test.step('Then its card says what it dated, with the paper and the method’s own', async () => {
+    await expect(card.getByRole('heading')).toHaveText('How was this dated? Uranium–lead');
+    await expect(card).toContainText('Extinction, Meishan, China');
+    await expect(
+      card.getByRole('link', { name: 'Burgess, Bowring & Shen 2014, PNAS 111' }),
+    ).toHaveAttribute('href', 'https://doi.org/10.1073/pnas.1317692111');
+  });
+  expect(problems).toEqual([]);
+});
+
 test(
   'deep time colours the globe by temperature, with the global mean and its caveats @acceptance',
   GPU,
