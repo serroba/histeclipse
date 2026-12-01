@@ -192,10 +192,15 @@ export const humansFeature = feature({
         action: onTheTree(find.species),
         related: [aboutSpecies(find.species), ...findSteps(find.place)],
       };
-      return datedFind(full, find, (content, away) => {
-        aside = away;
-        context.cards.show(content);
-      });
+      return datedFind(
+        full,
+        find,
+        (content, away) => {
+          aside = away;
+          context.cards.show(content);
+        },
+        () => findCardFor(id),
+      );
     }
 
     /** What each kind of pick opens, by its prefix; a find's id has none. */

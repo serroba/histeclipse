@@ -253,6 +253,9 @@ describe('the humans as a feature', () => {
     expect(cards.at(-1)?.title).toBe(method?.title);
     method?.related?.[0]?.run();
     expect(cards.at(-1)?.title).toBe('Jebel Irhoud');
+    // Back, with the picture that loaded while the method's card was open.
+    expect(cards[0]?.image).toBeUndefined();
+    expect(cards.at(-1)?.image).toBeDefined();
   });
 
   it('offers our species on the tree of life from its row in the Layers panel', () => {
