@@ -21,6 +21,8 @@ export interface Dating {
    * (a summary, a photo) shows. Without it, the card as it was.
    */
   readonly again?: () => MarkerCardContent;
+  /** The paper the record's date comes from, first among the method's card's links. */
+  readonly paper?: { readonly label: string; readonly href: string };
 }
 
 /** The record's card with a step for each method that dated it, opening on `show`. */
@@ -44,8 +46,10 @@ export function withDating(
       label: `How was this dated? ${METHODS[method].name}`,
       explain: of,
       run: () => {
+        const methodsCard = methodCard(method, of, dating.said?.(method));
         show({
-          ...methodCard(method, of, dating.said?.(method)),
+          ...methodsCard,
+          links: [...(dating.paper === undefined ? [] : [dating.paper]), ...methodsCard.links],
           ...(method === 'radiocarbon' && dating.calibrate !== undefined
             ? {
                 action: {

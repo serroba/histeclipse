@@ -51,6 +51,43 @@ test('the Impact craters layer marks craters to open, each with its details and 
   expect(problems).toEqual([]);
 });
 
+test('a crater’s card says how it was dated: by its paper where known, or that it is not stated (#1485) @acceptance', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const card = page.getByTestId('marker-card');
+  const crater = (name: string) =>
+    page.locator('[data-pick^="impact:"]', { hasText: name }).first();
+  await test.step('Given Chicxulub’s card', async () => {
+    await page.goto('./?t=2024-04-08T18:17&layers=impacts&cam=20,-90,3');
+    await globeRendered(page);
+    await crater('Chicxulub').click({ force: true });
+    await expect(card).toBeVisible();
+  });
+  await test.step('When they ask how it was dated', async () => {
+    await card.getByRole('button', { name: 'How was this dated? Argon–argon' }).click();
+  });
+  await test.step('Then the method’s card opens with the paper its age comes from, and leads back', async () => {
+    await expect(card.getByRole('heading')).toHaveText('How was this dated? Argon–argon');
+    await expect(
+      card.getByRole('link', { name: 'Renne et al. 2013, Science 339' }),
+    ).toHaveAttribute('href', 'https://doi.org/10.1126/science.1230492');
+    await card.getByRole('button', { name: /^Back to .*Chicxulub/ }).click();
+    await expect(card.getByRole('heading')).toContainText('Chicxulub');
+  });
+  await test.step('Given Acraman’s card, a crater whose source gives no method', async () => {
+    await page.goto('./?t=2024-04-08T18:17&layers=impacts&cam=-32,135,3');
+    await globeRendered(page);
+    await crater('Acraman').click({ force: true });
+    await expect(card).toBeVisible();
+  });
+  await test.step('Then it says how it was dated is not stated', async () => {
+    await card.getByRole('button', { name: 'How was this dated? Not stated' }).click();
+    await expect(card).toContainText('The record does not say how this was dated');
+  });
+  expect(problems).toEqual([]);
+});
+
 test('in deep time, impacts show around their time, or all that had struck by then', async ({
   page,
 }) => {
