@@ -17,7 +17,7 @@ import {
 } from '../../data/volcanoes';
 import { errorMessage } from '../../util/errors';
 import { loadOnce } from '../../state/loadOnce';
-import { withDating } from '../../ui/datingSteps';
+import { withDating, type Dating } from '../../ui/datingSteps';
 import type { MarkerCardContent } from '../../ui/markerCard';
 import { calibrateFor } from '../calibrate';
 import { RESTING, type FeatureContext, type FeatureInstance } from '../feature';
@@ -25,6 +25,19 @@ import { volcanoDating } from './dating';
 import type { VolcanoesNeeds } from './needs';
 import { volcanoLayer } from './volcanoLayer';
 import './volcanoes.css';
+
+/** How a volcano's eruptions were dated, with the curve for its hemisphere and its card again. */
+function datingOf(
+  context: FeatureContext<VolcanoesNeeds>,
+  mark: VolcanoMark,
+  again: () => MarkerCardContent,
+): Dating {
+  return {
+    ...volcanoDating(mark),
+    calibrate: calibrateFor(context, mark.point.latitude < 0),
+    again,
+  };
+}
 
 export function mountVolcanoes(context: FeatureContext<VolcanoesNeeds>): FeatureInstance {
   // The title of the card last shown: a summary that arrives late refreshes the volcano's card
@@ -34,11 +47,15 @@ export function mountVolcanoes(context: FeatureContext<VolcanoesNeeds>): Feature
     showing = content.title;
     context.cards.show(content);
   };
-  /** A volcano's card, with how its eruptions were dated and, for radiocarbon, the curve. */
+  let details: VolcanoDetails | null = null;
+  /**
+   * A volcano's card, with how its eruptions were dated and, for radiocarbon, the curve; back from
+   * a method's card, with its summary if that has loaded meanwhile.
+   */
   const cardOf = (mark: VolcanoMark, known: VolcanoDetails | null): MarkerCardContent =>
     withDating(
       volcanoCard(mark, known),
-      { ...volcanoDating(mark), calibrate: calibrateFor(context, mark.point.latitude < 0) },
+      datingOf(context, mark, () => cardOf(mark, details)),
       show,
     );
   const marksOnGlobe = context.globe.addLayer(volcanoLayer);
@@ -50,7 +67,6 @@ export function mountVolcanoes(context: FeatureContext<VolcanoesNeeds>): Feature
   let loadOn = false;
   let said: string | null = null;
   let marks: readonly VolcanoMark[] = [];
-  let details: VolcanoDetails | null = null;
   let detailsLoading = false;
   let shown: VolcanoMark | null = null;
   // What was last drawn, so the moments of one year (many a second as time plays) cost nothing.
