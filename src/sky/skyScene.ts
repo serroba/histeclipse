@@ -332,7 +332,7 @@ export function createSkyScene(
       figures.place();
 
       sun.place({ seen: sunSeen, altitude: sunHigh, share: sunShare });
-      moon.place({ horizon, sunJ2000, moonJ2000, sunHere, moonHere, sunHigh, motion });
+      moon.place({ jdTT, horizon, sunJ2000, moonJ2000, sunHere, moonHere, sunHigh, motion });
       container.dataset['sunVisible'] = sunShare.toFixed(4);
       figures.setSunAltitude(sunHigh);
       container.dataset['sunAltitude'] = sunHigh.toFixed(2);

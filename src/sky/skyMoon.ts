@@ -1,17 +1,22 @@
 /**
  * The Moon in the sky view (#603): its disc, as large as it looks from the place, its phase,
+ * turned on its own axis with its monthly nod (#1481),
  * and Earth's shadow on it in a lunar eclipse. It is placed for each moment shown.
  */
 
 import {
+  Matrix4,
   Mesh,
+  Quaternion,
   ShaderMaterial,
   SphereGeometry,
   SRGBColorSpace,
   TextureLoader,
   Vector3,
 } from 'three';
-import { apply, type Matrix3, type Vector3 as Vec3 } from '../astro/matrix';
+import { apply, type Matrix3, multiply, type Vector3 as Vec3 } from '../astro/matrix';
+import { moonToJ2000 } from '../astro/moonOrientation';
+import type { JulianDay } from '../time/julianDay';
 import {
   angularRadius,
   illuminatedFraction,
@@ -43,6 +48,8 @@ export interface SkyMoonWorld {
 
 /** Where the Moon is, and what lights it, at a moment. */
 export interface MoonMoment {
+  /** TT Julian Day: how the Moon is turned (its axis and its libration). */
+  readonly jdTT: JulianDay;
   readonly horizon: Matrix3;
   readonly sunJ2000: Vec3;
   readonly moonJ2000: Vec3 | null;
@@ -53,6 +60,17 @@ export interface MoonMoment {
   readonly sunHigh: number;
   /** Earth's velocity, for annual aberration. */
   readonly motion: Vec3;
+}
+
+/** The map's longitude 0 sits at the mesh's +Z (see the geometry below), not at +X. */
+const MAP_TURN_BACK = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI / 2);
+
+/** A J2000 → horizon rotation, in the scene's axes (east, up, south): see `toScene`. */
+function inSceneAxes(rotation: Matrix3): Matrix4 {
+  const column = (index: 0 | 1 | 2): Vector3 =>
+    new Vector3(...toScene([rotation[0][index], rotation[1][index], rotation[2][index]]));
+  // Columns are where the frame's axes go; the frame's own axes are also put in scene order.
+  return new Matrix4().makeBasis(column(0), column(2), column(1).negate());
 }
 
 export class SkyMoon {
@@ -100,6 +118,32 @@ export class SkyMoon {
     this.mesh.visible = false;
   }
 
+  /**
+   * Turn the Moon as it is (#1481): its axis leans up to 25° from the sky's north, and it nods
+   * up to 8° as it goes round (its libration). Beyond ten thousand years, where the theory of
+   * its turning gives out, the near side's middle faces us with north toward the pole.
+   *
+   * Refraction and aberration move where the disc is drawn, `seen`, not which side of the Moon
+   * faces us: the surface is carried from the true direction, `towards`, to it with the disc.
+   */
+  #turn(horizon: Matrix3, jdTT: JulianDay, towards: Vec3, seen: Vec3): void {
+    const moon = this.mesh;
+    const turn = moonToJ2000(jdTT);
+    if (turn === null) {
+      moon.up.set(...toScene(apply(horizon, [0, 0, 1])));
+      moon.lookAt(0, 0, 0);
+      return;
+    }
+    const carried = new Quaternion().setFromUnitVectors(
+      new Vector3(...toScene(unit(towards))),
+      new Vector3(...toScene(unit(seen))),
+    );
+    moon.quaternion
+      .setFromRotationMatrix(inSceneAxes(multiply(horizon, turn)))
+      .premultiply(carried)
+      .multiply(MAP_TURN_BACK);
+  }
+
   /** How far the Moon's disc reaches from its centre, in degrees on the sky. */
   get angularRadius(): number {
     return (Math.atan(this.mesh.scale.x / MOON_DISTANCE) * 180) / Math.PI;
@@ -107,7 +151,7 @@ export class SkyMoon {
 
   /** Place the Moon for a moment, or hide it when there is none or it is below the horizon. */
   place(moment: MoonMoment): void {
-    const { horizon, sunJ2000, moonJ2000, sunHere, moonHere, sunHigh, motion } = moment;
+    const { jdTT, horizon, sunJ2000, moonJ2000, sunHere, moonHere, sunHigh, motion } = moment;
     const moon = this.mesh;
     if (moonJ2000 === null || moonHere === null) {
       moon.visible = false;
@@ -120,9 +164,7 @@ export class SkyMoon {
     const radius = MOON_DISTANCE * Math.tan(angularRadius(MOON_RADIUS_KM, moonHere));
     moon.position.set(mx, my, mz).multiplyScalar(MOON_DISTANCE);
     moon.scale.setScalar(radius);
-    // The near side faces us (the map's longitude 0 is the mesh's +Z), north toward the pole.
-    moon.up.set(...toScene(apply(horizon, [0, 0, 1])));
-    moon.lookAt(0, 0, 0);
+    this.#turn(horizon, jdTT, apply(horizon, moonHere), seen);
 
     // Earth's shadow, in the scene's axes but in km: the horizon frame is a turn of J2000.
     const inScene = (vector: Vec3): Vector3 => new Vector3(...toScene(apply(horizon, vector)));
