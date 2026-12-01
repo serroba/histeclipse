@@ -1,0 +1,52 @@
+{
+  "Chicxulub": {
+    "methods": ["ar-ar"],
+    "paper": { "label": "Renne et al. 2013, Science 339", "doi": "10.1126/science.1230492" }
+  },
+  "Vredefort": {
+    "methods": ["u-pb"],
+    "paper": {
+      "label": "Kamo et al. 1996, Earth and Planetary Science Letters 144",
+      "doi": "10.1016/s0012-821x(96)00180-x"
+    }
+  },
+  "Sudbury": {
+    "methods": ["u-pb"],
+    "paper": { "label": "Davis 2008, Geology 36", "doi": "10.1130/g24502a.1" }
+  },
+  "Ries": {
+    "methods": ["ar-ar"],
+    "paper": {
+      "label": "Schmieder et al. 2018, Geochimica et Cosmochimica Acta 220",
+      "doi": "10.1016/j.gca.2017.09.036"
+    }
+  },
+  "Morokweng": {
+    "methods": ["u-pb"],
+    "paper": {
+      "label": "Kenny et al. 2021, Earth and Planetary Science Letters 567",
+      "doi": "10.1016/j.epsl.2021.117013"
+    }
+  },
+  "Puchezh-Katunki": {
+    "methods": ["ar-ar"],
+    "paper": {
+      "label": "Holm-Alwmark et al. 2021, Geochimica et Cosmochimica Acta 301",
+      "doi": "10.1016/j.gca.2021.03.001"
+    }
+  },
+  "Boltysh": {
+    "methods": ["ar-ar"],
+    "paper": {
+      "label": "Pickersgill et al. 2021, Science Advances 7",
+      "doi": "10.1126/sciadv.abe6530"
+    }
+  },
+  "Rochechouart": {
+    "methods": ["ar-ar"],
+    "paper": {
+      "label": "Cohen et al. 2017, Meteoritics & Planetary Science 52",
+      "doi": "10.1111/maps.12880"
+    }
+  }
+}

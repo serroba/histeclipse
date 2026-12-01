@@ -136,13 +136,40 @@ describe('the fossils as a feature', () => {
     cards[1]?.action?.run();
     expect(openLineages).toHaveBeenCalledWith(cell.group, expect.any(String));
     // Related (#731): the climate then, at the same moment.
-    expect(cards[1]?.related?.map((step) => step.label)).toEqual(['The climate then']);
-    cards[1]?.related?.[0]?.run();
+    expect(cards[1]?.related?.map((step) => step.label)).toEqual([
+      'How was this dated? Fossils in their layers',
+      'The climate then',
+    ]);
+    cards[1]?.related?.[1]?.run();
     const update = change.mock.calls[0]?.[0] as (state: typeof on) => typeof on;
     expect(update(on).layers.has('temperature')).toBe(true);
     expect(update(on).ma).toBe(on.ma);
     shown.pick?.('no:such:cell');
     expect(cards).toHaveLength(2);
+  });
+
+  it('Given a cell of fossils, Then its card says they were dated by the rock they lay in, with the database, and leads back (#1485)', async () => {
+    const { context, drawn, cards, refresh } = fakeContext();
+    const shown = fossilsFeature.mount(context, context);
+    shown.deep?.(on, JURASSIC);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalled();
+    });
+    shown.deep?.(on, JURASSIC);
+    const cell = (drawn[0] as readonly { group: string; latitude: number; longitude: number }[])[0];
+    if (cell === undefined) throw new Error('no cell');
+    shown.pick?.(`${cell.group}:${String(cell.latitude)}:${String(cell.longitude)}`);
+    const card = cards[0];
+    card?.related?.[0]?.run();
+    const method = cards.at(-1);
+    expect(method?.title).toBe('How was this dated? Fossils in their layers');
+    expect(method?.facts[0]?.[1]).toMatch(/finds? here, (each )?by the rock it lay in$/);
+    expect(method?.links[0]?.label).toBe('Paleobiology Database');
+    // The pictures coming now leave the method's card open; back, the cell's has them.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(cards.at(-1)?.title).toBe(method?.title);
+    method?.related?.[0]?.run();
+    expect(cards.at(-1)?.title).toBe(card?.title);
   });
 
   it('offers the dinosaurs’ lines through time from its row in the Layers panel', () => {

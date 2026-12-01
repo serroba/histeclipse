@@ -90,4 +90,19 @@ describe('"How was this dated?" on a record’s card (#1485)', () => {
     shown[0]?.related?.[0]?.run();
     expect(shown[1]).toBe(now);
   });
+
+  it('Given the paper the record’s date comes from, Then it is first among the method card’s links', () => {
+    const { shown, show } = opened();
+    const paper = {
+      label: 'Renne et al. 2013, Science 339',
+      href: 'https://doi.org/10.1126/science.1230492',
+    };
+    withDating(
+      card,
+      { each: [['ar-ar']], of: () => 'This crater', paper },
+      show,
+    ).related?.[0]?.run();
+    expect(shown[0]?.links[0]).toEqual(paper);
+    expect(shown[0]?.links.length).toBeGreaterThan(1);
+  });
 });
