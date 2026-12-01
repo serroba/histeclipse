@@ -16,6 +16,11 @@ export interface Dating {
   readonly said?: (method: MethodId) => string | undefined;
   /** Open the radiocarbon calibration card, where the feature can. */
   readonly calibrate?: () => void;
+  /**
+   * The record's card as it is now, for the way back: what loaded while a method's card was open
+   * (a summary, a photo) shows. Without it, the card as it was.
+   */
+  readonly again?: () => MarkerCardContent;
 }
 
 /** The record's card with a step for each method that dated it, opening on `show`. */
@@ -30,7 +35,7 @@ export function withDating(
     label: `Back to ${card.title}`,
     explain: 'The card this came from.',
     run: () => {
-      show(withDating(card, dating, show));
+      show(dating.again?.() ?? withDating(card, dating, show));
     },
   };
   const steps = tallies.map(({ method, count }): RelatedStep => {

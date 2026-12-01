@@ -161,6 +161,8 @@ describe('the volcanoes, the feature’s body', () => {
     expect(cards.at(-1)?.title).toBe(method?.title);
     method?.related?.[0]?.run();
     expect(cards.at(-1)?.title).toBe('Tambora');
+    // Back, with the summary that loaded while the method's card was open.
+    expect(cards.at(-1)?.note).not.toBe('Loading its summary…');
   });
 
   it('Given an eruption dated by radiocarbon, Then its method’s card carries an age across the hemisphere’s curve (#1485)', async () => {
