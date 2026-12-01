@@ -21,7 +21,7 @@ export const LAND_LOSSES: Readonly<Record<string, LossLand>> = {
     rows: [
       {
         what: 'Families, sea and land together',
-        lost: [0.5, 0.5],
+        // "50% of families or more": a lower bound, so no bar, lest it read as exactly half.
         said: 'half or more, some 80–96% of species',
         where: 'worldwide',
         whose: 'Benton et al. 2004',
