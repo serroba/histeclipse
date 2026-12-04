@@ -47,6 +47,15 @@ export const LAND_LOSSES: Readonly<Record<string, LossLand>> = {
         whose: 'Cascales-Miñana et al. 2016',
       },
       {
+        what: 'Four-limbed animal genera',
+        // "84 out of 94 genera present in the Changhsingian stage (89% loss)" (p. 22), from their
+        // database of early tetrapods; they warn the curve partly follows sampling.
+        lost: [84 / 94, 84 / 94],
+        said: '84 of the 94 genera of the last Permian stage',
+        where: 'worldwide',
+        whose: 'Benton et al. 2013',
+      },
+      {
         what: 'Four-limbed animals',
         said: 'losses as high as in the sea',
         where: 'worldwide',
@@ -74,7 +83,7 @@ export const LAND_LOSSES: Readonly<Record<string, LossLand>> = {
         whose: 'Labandeira & Sepkoski 1993',
       },
     ],
-    says: 'No study gives one share for all the land’s life. The “75% of the land’s species” often quoted (Burgess & Bowring) is species in their abstract and genera in their text, from a book they cite rather than a count. Argued: whether plants had a mass extinction at all, 19% of genera lost being too few to call one (Nowak et al.) against a devastation worldwide (Cascales-Miñana et al.); whether insects lost as much as their numbers suggest, high in families but lower as a share (Nicholson et al.); and when the land’s crisis came: the Karoo’s turnover more than 300,000 years before the sea’s (Gastaldo et al.) and the Sydney Basin’s Glossopteris forests about 370,000 years before (Fielding et al.), against land and sea at the same time in South China (Shen et al. 2011) and volcanic mercury reaching both together within about 100,000 years (Shen J. et al. 2023).',
+    says: 'No study gives one share for all the land’s life. The “75% of the land’s species” often quoted (Burgess & Bowring) is species in their abstract and genera in their text, from a book they cite rather than a count. Argued: whether plants had a mass extinction at all, 19% of genera lost being too few to call one (Nowak et al.) against a devastation worldwide (Cascales-Miñana et al.); whether insects lost as much as their numbers suggest, high in families but lower as a share (Nicholson et al.); whether four-limbed animals lost as much as counted, 89% of genera (Benton et al. 2013, who say their curve partly follows sampling) against a latest-Permian drop among families “compromised by spurious data” (Maxwell); and when the land’s crisis came: the Karoo’s turnover more than 300,000 years before the sea’s (Gastaldo et al.) and the Sydney Basin’s Glossopteris forests about 370,000 years before (Fielding et al.), against land and sea at the same time in South China (Shen et al. 2011) and volcanic mercury reaching both together within about 100,000 years (Shen J. et al. 2023).',
   },
   'k-pg-extinction': {
     title: TITLE,

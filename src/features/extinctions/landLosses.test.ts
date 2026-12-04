@@ -57,6 +57,13 @@ describe('what the extinctions took on land (#1483)', () => {
     expect(orders?.lost).toEqual([8 / 27, 8 / 27]);
   });
 
+  it('draws the end-Permian’s four-limbed genera, with the doubt beside them (#1510)', () => {
+    const permian = LAND_LOSSES['end-permian-extinction'];
+    const genera = permian?.rows.find(({ whose }) => whose === 'Benton et al. 2013');
+    expect(genera?.lost).toEqual([84 / 94, 84 / 94]);
+    expect(permian?.says).toMatch(/Maxwell/);
+  });
+
   it('keeps the sea’s gauges saying they count the sea', () => {
     for (const gauge of Object.values(LOSSES)) {
       expect(gauge.what).toBe('Marine genera');

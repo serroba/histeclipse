@@ -240,6 +240,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/nature02950"
   },
+  "benton2013": {
+    "name": "Benton et al. 2013",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.palaeo.2012.09.005"
+  },
   "bentonNewell2014": {
     "name": "Benton & Newell 2014",
     "kind": "paper",
@@ -1888,6 +1893,11 @@
     "name": "Maurice et al. 2020",
     "kind": "paper",
     "url": "https://doi.org/10.1126/sciadv.aba8949"
+  },
+  "maxwell1992": {
+    "name": "Maxwell 1992",
+    "kind": "paper",
+    "url": "https://www.palass.org/publications/palaeontology-journal/archive/35/3/article_pp571-583"
   },
   "mccomas2013": {
     "name": "McComas et al. 2013",
