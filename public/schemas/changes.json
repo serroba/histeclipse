@@ -576,6 +576,13 @@
       "version": 1,
       "kind": "additive",
       "what": "A genome whose dating is given says how as methods too: ids of the site's dating methods, unknown where the words give none (#1485)."
+    },
+    {
+      "contract": "fossils",
+      "date": "2026-12-05",
+      "version": 3,
+      "kind": "breaking",
+      "what": "Three new group ids, the land plants: spore-plants, seed-plants and flowering-plants, beside the four animal groups (#1522)."
     }
   ]
 }

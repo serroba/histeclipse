@@ -1,6 +1,6 @@
 /**
  * Fossils through deep time (PBDB) on the feature contract (#380): on the 540 Myr span, the finds
- * of four groups of animals where they lay then, a count to tap in each cell; their chip and note
+ * of four groups of animals and three of plants where they lay then, a count to tap in each cell; their chip and note
  * in the deep-time bar; each cell's card, with its genera's pictures once they load, and a way to
  * the tree of life through time.
  */
@@ -14,6 +14,7 @@ import {
   type FossilsAt,
   type Fossils,
 } from '../../data/fossils';
+import { isLineageGroup } from '../../data/lineages';
 import { loadPictures, type Pictures } from '../../data/pictures';
 import type { DeepNotePart } from '../../ui/deepChips';
 import type { MarkerCardContent } from '../../ui/markerCard';
@@ -78,6 +79,8 @@ export const fossilsFeature = feature({
       );
       if (cell === undefined) return null;
       const genus = cell.genera[0]?.[0];
+      // Only the animal groups have a tree through time (#1522: the plants have none yet).
+      const lineage = isLineageGroup(cell.group) ? cell.group : null;
       return {
         ...fossilCard(fossils, cell, at, pictures),
         // The climate of its time (#731), at the same moment.
@@ -87,13 +90,13 @@ export const fossilsFeature = feature({
             context.change((state) => layerTurned(state, 'temperature', true));
           },
         })),
-        ...(genus === undefined
+        ...(genus === undefined || lineage === null
           ? {}
           : {
               action: {
                 label: `${genus} on the tree through time`,
                 run: () => {
-                  context.tree.openLineages(cell.group, genus);
+                  context.tree.openLineages(lineage, genus);
                 },
               },
             }),

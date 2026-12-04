@@ -126,7 +126,9 @@ describe('the fossils as a feature', () => {
       expect(refresh).toHaveBeenCalled();
     });
     shown.deep?.(on, JURASSIC);
-    const cell = (drawn[0] as readonly { group: string; latitude: number; longitude: number }[])[0];
+    const cell = (
+      drawn[0] as readonly { group: string; latitude: number; longitude: number }[]
+    ).find(({ group }) => !group.endsWith('-plants'));
     if (cell === undefined) throw new Error('no cell');
     shown.pick?.(`${cell.group}:${String(cell.latitude)}:${String(cell.longitude)}`);
     expect(cards).toHaveLength(1);
@@ -143,6 +145,23 @@ describe('the fossils as a feature', () => {
     expect(update(on).ma).toBe(on.ma);
     shown.pick?.('no:such:cell');
     expect(cards).toHaveLength(2);
+  });
+
+  it('gives a plant cell no tree to open, and says its finds include spores and pollen (#1522)', async () => {
+    const { context, drawn, cards, refresh } = fakeContext();
+    const shown = fossilsFeature.mount(context, context);
+    shown.deep?.(on, JURASSIC);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalled();
+    });
+    shown.deep?.(on, JURASSIC);
+    const cell = (
+      drawn[0] as readonly { group: string; latitude: number; longitude: number }[]
+    ).find(({ group }) => group === 'seed-plants');
+    if (cell === undefined) throw new Error('no seed-plant cell in the Jurassic');
+    shown.pick?.(`${cell.group}:${String(cell.latitude)}:${String(cell.longitude)}`);
+    expect(cards[0]?.action).toBeUndefined();
+    expect(cards[0]?.note).toMatch(/spores and pollen/);
   });
 
   it('offers the dinosaurs’ lines through time from its row in the Layers panel', () => {

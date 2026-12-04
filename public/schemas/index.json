@@ -235,7 +235,7 @@
     },
     {
       "id": "fossils",
-      "title": "Where groups of animals lived",
+      "title": "Where groups of animals and plants lived",
       "schema": "fossils.schema.json",
       "files": [
         "fossils.json"

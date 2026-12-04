@@ -38,6 +38,19 @@
   --fossil: rgb(25 158 112 / 0.75);
 }
 
+/* The plants (#1522): olive for spore plants, deep green for seed plants, magenta for flowers. */
+.is-spore-plants {
+  --fossil: rgb(128 140 30 / 0.78);
+}
+
+.is-seed-plants {
+  --fossil: rgb(46 100 52 / 0.8);
+}
+
+.is-flowering-plants {
+  --fossil: rgb(196 60 140 / 0.75);
+}
+
 .fossil-key {
   display: inline-block;
   width: 10px;

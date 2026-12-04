@@ -97,7 +97,7 @@
       "fetches": ["macrostrat.org", "tiles.macrostrat.org"]
     },
     "histeclipse-pipeline fossils": {
-      "what": "write fossil occurrences of four groups at their age's places (PBDB, CC BY 4.0)",
+      "what": "write fossil occurrences of animals and plants at their age's places (PBDB, CC BY 4.0)",
       "writes": ["public/data/fossils.json"],
       "fetches": ["paleobiodb.org"]
     },

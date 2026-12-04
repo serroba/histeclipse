@@ -65,7 +65,7 @@ def test_the_site_file_lists_each_group_with_its_counts_and_genera() -> None:
         [("dinosaurs", "Non-avian dinosaurs", 6, counts(found), genera(found))], "2026-11-03"
     )
     assert breaches("fossils", data) == []
-    assert data["schemaVersion"] == 2
+    assert data["schemaVersion"] == 3
     assert data["accessed"] == "2026-11-03"
     assert data["genera"] == ["Triceratops", "Tyrannosaurus"]
     # Tyrannosaurus leads one cell only: fewer than it takes to be looked up for a picture.
