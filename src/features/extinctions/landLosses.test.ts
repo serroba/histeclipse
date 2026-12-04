@@ -49,6 +49,14 @@ describe('what the extinctions took on land (#1483)', () => {
     expect(montana.map(({ lost }) => lost?.[0])).toEqual([0.88, 0.1]);
   });
 
+  it('draws the insect orders the end-Permian took, from their paper (#1511)', () => {
+    const orders = (LAND_LOSSES['end-permian-extinction']?.rows ?? []).find(
+      ({ whose }) => whose === 'Labandeira & Sepkoski 1993',
+    );
+    expect(orders?.what).toBe('Insect orders');
+    expect(orders?.lost).toEqual([8 / 27, 8 / 27]);
+  });
+
   it('keeps the sea’s gauges saying they count the sea', () => {
     for (const gauge of Object.values(LOSSES)) {
       expect(gauge.what).toBe('Marine genera');

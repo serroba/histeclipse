@@ -64,6 +64,15 @@ export const LAND_LOSSES: Readonly<Record<string, LossLand>> = {
         where: 'worldwide',
         whose: 'Labandeira 2005',
       },
+      {
+        what: 'Insect orders',
+        // 8 of the 27 orders with Paleozoic records did not survive the Permian (p. 311, from
+        // their Fig. 2). Three more died out later in the Triassic, so they are not counted here.
+        lost: [8 / 27, 8 / 27],
+        said: '8 of the 27 orders known from the Paleozoic',
+        where: 'worldwide',
+        whose: 'Labandeira & Sepkoski 1993',
+      },
     ],
     says: 'No study gives one share for all the land’s life. The “75% of the land’s species” often quoted (Burgess & Bowring) is species in their abstract and genera in their text, from a book they cite rather than a count. Argued: whether plants had a mass extinction at all, 19% of genera lost being too few to call one (Nowak et al.) against a devastation worldwide (Cascales-Miñana et al.); whether insects lost as much as their numbers suggest, high in families but lower as a share (Nicholson et al.); and when the land’s crisis came: the Karoo’s turnover more than 300,000 years before the sea’s (Gastaldo et al.) and the Sydney Basin’s Glossopteris forests about 370,000 years before (Fielding et al.), against land and sea at the same time in South China (Shen et al. 2011) and volcanic mercury reaching both together within about 100,000 years (Shen J. et al. 2023).',
   },
