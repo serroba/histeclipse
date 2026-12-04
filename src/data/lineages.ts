@@ -19,6 +19,11 @@ import { HEADER_ADDED } from './header';
 export const LINEAGE_GROUPS = ['trilobites', 'ammonoids', 'dinosaurs', 'mammals'] as const;
 export type LineageGroup = (typeof LINEAGE_GROUPS)[number];
 
+/** Whether a group has lines through time (the fossils layer's plant groups have none). */
+export function isLineageGroup(group: string): group is LineageGroup {
+  return (LINEAGE_GROUPS as readonly string[]).includes(group);
+}
+
 const Count = v.pipe(v.number(), v.integer(), v.minValue(0));
 const Age = v.pipe(v.number(), v.minValue(0), v.maxValue(4600));
 

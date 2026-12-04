@@ -14,7 +14,7 @@ import type { Pictures } from './pictures';
 const serve = (body: unknown) => (): Promise<Response> => Promise.resolve(Response.json(body));
 
 const small: Fossils = {
-  schemaVersion: 2,
+  schemaVersion: 3,
   credit: 'PBDB',
   source: 'https://paleobiodb.org',
   accessed: '2026-11-03',
@@ -53,6 +53,9 @@ describe('fossils', () => {
       'ammonoids',
       'dinosaurs',
       'mammals',
+      'spore-plants',
+      'seed-plants',
+      'flowering-plants',
     ]);
     await expect(loadFossils('x', serve({ ...small, accessed: 'yesterday' }))).rejects.toThrow();
   });
@@ -81,7 +84,7 @@ describe('fossils', () => {
 
   it('say what was found, and that counts follow the record, not the animals', () => {
     expect(fossilsText(fossilsAt(small, 67))).toBe(
-      'Fossils, 70–65 million years ago, where they lay then: Non-avian dinosaurs 7. Counts show where fossils have been found and recorded, not how many animals lived.',
+      'Fossils, 70–65 million years ago, where they lay then: Non-avian dinosaurs 7. Counts show where fossils have been found and recorded, not how many lived.',
     );
     expect(fossilsText(fossilsAt(small, 500))).toBe(
       'Fossils, 505–500 million years ago: none of these groups found.',
@@ -169,6 +172,6 @@ describe('fossilCard', () => {
     expect(plain.facts).toHaveLength(2);
     expect(plain.links).toEqual([]);
     expect(plain.image).toBeUndefined();
-    expect(plain.note).toContain('not how many animals lived');
+    expect(plain.note).toContain('not how many lived');
   });
 });

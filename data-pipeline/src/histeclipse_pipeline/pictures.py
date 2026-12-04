@@ -102,6 +102,11 @@ def _meta(metadata: dict[str, object], key: str) -> str | None:
     return plain(value) if isinstance(value, str) and value.strip() else None
 
 
+def _without_query(url: str) -> str:
+    """Drop a thumbnail address's query: Commons began adding ``utm_*`` tracking tags."""
+    return urllib.parse.urlsplit(url)._replace(query="").geturl()
+
+
 def picture(title: str, fetch: Fetch, must_mention: str | None = None) -> Picture | None:
     """Look a title up: its page, and its lead image when Commons has it with a licence.
 
@@ -141,7 +146,7 @@ def picture(title: str, fetch: Fetch, must_mention: str | None = None) -> Pictur
         return Picture(page=page)
     return Picture(
         page=page,
-        src=cast("str", info["thumburl"]),
+        src=_without_query(cast("str", info["thumburl"])),
         width=cast("int", info["thumbwidth"]),
         height=cast("int", info["thumbheight"]),
         artist=_meta(metadata, "Artist") or "unknown author",

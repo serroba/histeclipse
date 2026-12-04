@@ -49,7 +49,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline extremes` | write trends in the hottest and wettest day of the year since 1951 (HadEX3) | `public/data/extremes` | `www.metoffice.gov.uk` | none |
 | `histeclipse-pipeline far-planet-vectors` | write DE441 positions of Uranus and Neptune from JPL Horizons for web tests | `test-vectors/far-planets.json` | `ssd.jpl.nasa.gov` | none |
 | `histeclipse-pipeline fetch-ephemeris` | download DE441 excerpts from JPL | `data-pipeline/.cache/de441` | `ssd.jpl.nasa.gov` | none |
-| `histeclipse-pipeline fossils` | write fossil occurrences of four groups at their age's places (PBDB, CC BY 4.0) | `public/data/fossils.json` | `paleobiodb.org` | none |
+| `histeclipse-pipeline fossils` | write fossil occurrences of animals and plants at their age's places (PBDB, CC BY 4.0) | `public/data/fossils.json` | `paleobiodb.org` | none |
 | `histeclipse-pipeline gbif-aggregate` | count GBIF's occurrence snapshot by class, genus and cell (on a runner near the data) | `an artifact of the GBIF snapshot aggregates workflow, read by life-living` | `api.gbif.org`<br>`doi.org`<br>`gbif-open-data-us-east-1.s3.us-east-1.amazonaws.com`<br>`www.gbif.org` | none |
 | `histeclipse-pipeline genomes` | write dated ancient genomes by 2° cell (Allen Ancient DNA Resource) | `public/data/genomes`<br>`public/data/humans` | `dataverse.harvard.edu`<br>`doi.org` | none |
 | `histeclipse-pipeline glaciers` | write glacier mass change by region 2000-2023 (GlaMBIE, Hugonnet et al. 2021) | `public/data/glaciers` | `climate.rutgers.edu`<br>`doi.org`<br>`noaadata.apps.nsidc.org`<br>`ramadda.data.bas.ac.uk`<br>`wgms.ch` | none |

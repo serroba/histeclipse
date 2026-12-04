@@ -48,7 +48,7 @@ COMMONS: dict[str, object] = {
                 "1": {
                     "imageinfo": [
                         {
-                            "thumburl": "https://upload.wikimedia.org/thumb/320px-Hublin.jpg",
+                            "thumburl": "https://upload.wikimedia.org/thumb/320px-Hublin.jpg?utm_source=commons.wikimedia.org",
                             "thumbwidth": 320,
                             "thumbheight": 240,
                             "descriptionurl": "https://commons.wikimedia.org/wiki/File:Hublin.jpg",

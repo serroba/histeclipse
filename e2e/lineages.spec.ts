@@ -124,7 +124,8 @@ test('a fossil’s card leads to its genus through time', async ({ page }) => {
     await page.goto('./?ma=68&layers=fossils&cam=50,-80,3');
     await globeRendered(page);
     await expect(page.getByTestId('globe')).toHaveAttribute('data-fossils', /^[1-9]\d*$/);
-    await page.locator('.fossil-cell:visible').first().click();
+    // A dinosaurs' cell: the plants' cells have no tree through time (#1522).
+    await page.locator('.fossil-cell.is-dinosaurs:visible').first().click();
     await expect(card).toBeVisible();
   });
   let genus = '';

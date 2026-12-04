@@ -1,11 +1,11 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "Where groups of animals lived",
+  "title": "Where groups of animals and plants lived",
   "description": "Fossil occurrences from the Paleobiology Database, counted by 5-million-year step and 5° cell, each at its place at that age on the PALEOMAP reconstruction.",
   "type": "object",
   "properties": {
     "schemaVersion": {
-      "const": 2
+      "const": 3
     },
     "sources": {
       "description": "The ids, in the site's registry of sources, of what the file is made from.",
@@ -73,7 +73,10 @@
               "trilobites",
               "ammonoids",
               "dinosaurs",
-              "mammals"
+              "mammals",
+              "spore-plants",
+              "seed-plants",
+              "flowering-plants"
             ],
             "type": "string"
           },
