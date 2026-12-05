@@ -31,9 +31,12 @@
  * - `explore` names the destination the view was arrived at from (#726), such as
  *   `human-origins`; absent when the reader found their own way. A link with it and no view of
  *   its own (no `t`, `ma` or `cam`) opens that destination.
+ * - `dated` names a dating method (#1485), such as `u-th`: the layers that can (the volcanoes,
+ *   Humans) show only the records that method dated. Absent shows them all.
  */
 
 import { SKY_CULTURES, type SkyCulture } from '../../data/skyCultures';
+import { METHOD_IDS, type MethodId } from '../../sources/datingMethods';
 import { SUN_LAYERS, type SunLayer } from '../../data/sunImages';
 import { YEAR_CALENDARS, type YearCalendar } from '../../time/calendars';
 import { choice, type Params } from '../slice';
@@ -110,6 +113,8 @@ export interface DisplayState {
   readonly explore: string | null;
   /** Where Earthrise is seen from (#1465). */
   readonly stand: MoonStand;
+  /** The dating method whose records alone are shown (#1485); null for all of them. */
+  readonly dated: MethodId | null;
 }
 
 export const DISPLAY_DEFAULTS: DisplayState = {
@@ -124,6 +129,7 @@ export const DISPLAY_DEFAULTS: DisplayState = {
   waveChapter: 'source',
   explore: null,
   stand: 'orbit',
+  dated: null,
 };
 
 export const DISPLAY_PARAMS: Params<DisplayState> = {
@@ -172,4 +178,13 @@ export const DISPLAY_PARAMS: Params<DisplayState> = {
     format: (id) => id,
   },
   stand: choice('stand', MOON_STANDS, DISPLAY_DEFAULTS.stand),
+  dated: {
+    key: 'dated',
+    parse: (raw) => {
+      const method = METHOD_IDS.find((id) => id === raw);
+      if (method === undefined) throw new Error('expected a dating method, such as u-th');
+      return method;
+    },
+    format: (method) => method,
+  },
 };

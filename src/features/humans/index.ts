@@ -15,7 +15,6 @@ import {
   type HumanClaims,
   type HumanSite,
   type HumanSpecies,
-  type HumansShown,
 } from '../../data/humanClaims';
 import { loadHumanRoutes, routeCard, routesAt } from '../../data/humanRoutes';
 import { episodeCard, episodesAt, loadHumanAdmixture, traitCard } from '../../data/humanAdmixture';
@@ -27,20 +26,16 @@ import { DISPERSAL_SCENARIOS, withLayer, type ViewState } from '../../state/view
 import type { MarkerCardContent, RelatedStep } from '../../ui/markerCard';
 import { destinationNear, fromAFind } from '../../explore/related';
 import { reportAll } from '../../state/loadOnce';
+import { showOnly } from '../datedOnly';
 import { feature } from '../feature';
 import { datedFind } from './dating';
+import { onlyDatedFinds, shows } from './datedOnly';
 import { createDispersal, type DispersalShown } from './dispersal';
 import { iceAgeDna } from './iceAgeDna';
 import { note } from './humansNote';
 import { humanSiteLayer } from './humanSiteLayer';
 import { lazy } from './lazy';
 import { routeLayer } from './routeLayer';
-
-/** Whether a find shows, with every find, one species' or only those with DNA shown. */
-function shows(only: HumansShown, site: HumanSite): boolean {
-  if (only === 'all') return true;
-  return only === 'dna' ? site.hasDna === true : site.species === only;
-}
 
 /** A species' card is picked as `human:species-<id>`. */
 const SPECIES_PICK = 'species-';
@@ -200,6 +195,7 @@ export const humansFeature = feature({
           context.cards.show(content);
         },
         () => findCardFor(id),
+        showOnly(context),
       );
     }
 
@@ -320,35 +316,39 @@ export const humansFeature = feature({
       // One species only, if the reader asked (#1047).
       const only = state.humanSpecies;
       const ancient = dna.at(ka, only);
-      const marked = withDna(view.sites);
+      // One dating method's finds only, if the reader asked (#1485): no ice-age DNA places then.
+      const dated = onlyDatedFinds(finds, withDna(view.sites), state.dated, showOnly(context));
       sitesOnGlobe.update([
-        ...marked.filter((site) => shows(only, site)),
+        ...dated.sites.filter((site) => shows(only, site)),
         // After the finds, so where names crowd the finds keep theirs.
-        ...ancient.sites,
+        ...(state.dated === null ? ancient.sites : []),
       ]);
       routesOnGlobe.update(routesNow);
-      return note(
-        { ...view, sites: marked },
-        routesNow,
-        model,
-        pickModel,
-        {
-          species: (id) => {
-            show(`${SPECIES_PICK}${id}`);
+      return [
+        ...dated.note,
+        ...note(
+          { ...view, sites: dated.sites },
+          routesNow,
+          model,
+          pickModel,
+          {
+            species: (id) => {
+              show(`${SPECIES_PICK}${id}`);
+            },
+            route: (id) => {
+              show(`${ROUTE_PICK}${id}`);
+            },
+            only: (picked) => {
+              context.change((now) => ({ ...now, humanSpecies: picked }));
+            },
+            pick: show,
           },
-          route: (id) => {
-            show(`${ROUTE_PICK}${id}`);
-          },
-          only: (picked) => {
-            context.change((now) => ({ ...now, humanSpecies: picked }));
-          },
-          pick: show,
-        },
-        only,
-        mixesAt(ka),
-        playStory,
-        { places: ancient.sites.length, people: ancient.people },
-      );
+          only,
+          mixesAt(ka),
+          playStory,
+          { places: ancient.sites.length, people: ancient.people },
+        ),
+      ];
     }
 
     return {

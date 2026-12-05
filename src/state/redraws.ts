@@ -32,6 +32,8 @@ export const DEEP_TIME: Watch = (s) => [
   s.water,
   // The genus whose finds Fossils rings (#309).
   s.finds,
+  // The dating method whose records alone show (#1485).
+  s.dated,
 ];
 
 /** The sky view: where and when it is seen from, and what is drawn on it. */
@@ -80,6 +82,8 @@ export const LAYERS_PANEL: Watch = (s) => [
   s.focus,
   s.deepWindow,
   s.yearsWindow,
+  // A layer's words and its step back to all its records, while one dating method's show (#1485).
+  s.dated,
 ];
 
 /** The history track: its year, the layers on it, and (for radiocarbon) the hemisphere. */
