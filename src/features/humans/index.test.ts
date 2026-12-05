@@ -251,11 +251,47 @@ describe('the humans as a feature', () => {
     // Its picture arriving now leaves the method's card open.
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(cards.at(-1)?.title).toBe(method?.title);
-    method?.related?.[0]?.run();
+    method?.related?.at(-1)?.run();
     expect(cards.at(-1)?.title).toBe('Jebel Irhoud');
     // Back, with the picture that loaded while the method's card was open.
     expect(cards[0]?.image).toBeUndefined();
     expect(cards.at(-1)?.image).toBeDefined();
+  });
+
+  it('Given only what U–Th dated, Then La Pasiega shows and finds dated otherwise do not, said so, with every find again (#1485)', async () => {
+    const { context, drawn, refresh, change, cards } = fakeContext();
+    const shown = await loaded(context, refresh);
+    const all = drawn.at(-1) as readonly { id: string }[];
+    const uth: ViewState = { ...on, dated: 'u-th' };
+    const chip = shown.deep?.(uth, ICE);
+    const marked = (drawn.at(-1) as readonly { id: string }[]).map((site) => site.id);
+    expect(marked).toContain('la-pasiega');
+    expect(marked.length).toBeLessThan(all.length);
+    const dated = new Set(
+      claims.claims.filter((claim) => claim.methods.includes('u-th')).map((claim) => claim.id),
+    );
+    expect(marked.every((id) => dated.has(id))).toBe(true);
+    expect(words(chip)).toMatch(
+      /^Only the finds dated by Uranium-series \(U–Th\): \d+ in all\. Show every find/,
+    );
+    const [line] = chip?.note ?? [];
+    const every =
+      line !== undefined && typeof line === 'object' && 'paragraph' in line
+        ? line.paragraph[2]
+        : undefined;
+    if (typeof every !== 'object' || !('run' in every)) throw new Error('expected a link');
+    every.run();
+    const back = change.mock.calls.at(-1)?.[0] as (state: ViewState) => ViewState;
+    expect(back(uth).dated).toBeNull();
+    // From a find's method's card, the same ask.
+    shown.pick?.('la-pasiega');
+    cards
+      .at(-1)
+      ?.related?.find((step) => step.label.endsWith('(U–Th)'))
+      ?.run();
+    cards.at(-1)?.related?.[0]?.run();
+    const ask = change.mock.calls.at(-1)?.[0] as (state: ViewState) => ViewState;
+    expect(ask(on).dated).toBe('u-th');
   });
 
   it('offers our species on the tree of life from its row in the Layers panel', () => {

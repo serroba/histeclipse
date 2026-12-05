@@ -4,7 +4,15 @@
  * eruptions and a link to its page.
  */
 
-import { collectProblems, expect, globeRendered, openLayers, pickSpan, test } from './support';
+import {
+  collectProblems,
+  expect,
+  globeRendered,
+  openLayers,
+  pickSpan,
+  showDeepDetails,
+  test,
+} from './support';
 
 // A one-pixel image, for the GVP's photos: the suite does not reach out to the Smithsonian.
 const PIXEL = Buffer.from(
@@ -85,4 +93,50 @@ test('in deep time there are no eruptions to show', async ({ page }) => {
     await expect(globe).toHaveAttribute('data-volcanoes', 'off');
     await expect(page.locator('.volcano-mark:visible')).toHaveCount(0);
   });
+});
+
+test('“Show only what U–Th dated” leaves La Pasiega among the finds, and the U-series eruptions among the volcanoes (#1485) @acceptance', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const card = page.getByTestId('marker-card');
+  await page.route('https://volcano.si.edu/**', (route) =>
+    route.fulfill({ contentType: 'image/png', body: PIXEL }),
+  );
+  await page.route(/^https:\/\/(upload|thumb)\.wikimedia\.org\//, (route) =>
+    route.fulfill({ contentType: 'image/png', body: PIXEL }),
+  );
+  await test.step('Given the Neanderthals’ finds 64,000 years ago, looking at Spain', async () => {
+    await page.goto('./?ma=0.064&scale=ice&cam=43,-4,3&layers=humans');
+    await globeRendered(page);
+  });
+  await test.step('When they ask for only what uranium–thorium dated, from La Pasiega’s card', async () => {
+    await page.locator('.human-site', { hasText: 'La Pasiega' }).click();
+    await card.getByRole('button', { name: 'How was this dated? Uranium-series (U–Th)' }).click();
+    await card.getByRole('button', { name: 'Show only what Uranium-series (U–Th) dated' }).click();
+  });
+  await test.step('Then the finds U–Th dated alone show, La Pasiega among them, and the note says so', async () => {
+    await expect(page).toHaveURL(/dated=u-th/);
+    await showDeepDetails(page);
+    await expect(
+      page.getByText(/^Only the finds dated by Uranium-series \(U–Th\): \d+ in all\./),
+    ).toBeVisible();
+    await expect(page.locator('.human-site', { hasText: 'La Pasiega' })).toBeVisible();
+  });
+  await test.step('When the link goes to 648 CE with the eruptions on', async () => {
+    await page.goto('./?t=0648-06-01T12:00&layers=volcanoes&dated=u-th');
+    await globeRendered(page);
+    await openLayers(page);
+  });
+  await test.step('Then only eruptions dated by U-series are marked, said so, with every eruption a step away', async () => {
+    const note = page.getByTestId('layer-note-volcanoes');
+    await expect(note).toContainText(
+      'Only eruptions dated by Uranium-series (U–Th): 31 in the whole record.',
+    );
+    await expect(page.getByTestId('globe')).toHaveAttribute('data-volcanoes', /^[1-9]$/);
+    await page.getByRole('button', { name: 'Show every eruption again' }).click();
+    await expect(page).not.toHaveURL(/dated=/);
+    await expect(note).not.toContainText('Only eruptions');
+  });
+  expect(problems).toEqual([]);
 });

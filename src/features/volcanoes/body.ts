@@ -10,18 +10,19 @@ import {
   loadVolcanoDetails,
   loadVolcanoes,
   volcanoCard,
-  volcanoesText,
   type VolcanoDetails,
   type VolcanoMark,
   type Volcanoes,
 } from '../../data/volcanoes';
+import type { MethodId } from '../../sources/datingMethods';
 import { errorMessage } from '../../util/errors';
 import { loadOnce } from '../../state/loadOnce';
 import { withDating, type Dating } from '../../ui/datingSteps';
 import type { MarkerCardContent } from '../../ui/markerCard';
 import { calibrateFor } from '../calibrate';
-import { RESTING, type FeatureContext, type FeatureInstance } from '../feature';
-import { volcanoDating } from './dating';
+import { showOnly } from '../datedOnly';
+import { RESTING, type FeatureContext, type FeatureInstance, type LayerAction } from '../feature';
+import { onlyDated, volcanoDating, volcanoesSaid } from './dating';
 import type { VolcanoesNeeds } from './needs';
 import { volcanoLayer } from './volcanoLayer';
 import './volcanoes.css';
@@ -36,7 +37,32 @@ function datingOf(
     ...volcanoDating(mark),
     calibrate: calibrateFor(context, mark.point.latitude < 0),
     again,
+    only: showOnly(context),
   };
+}
+
+/** The step in the Layers panel back to every eruption, while one method's alone show. */
+function everyEruption(
+  context: FeatureContext<VolcanoesNeeds>,
+  method: MethodId | null,
+): LayerAction | null {
+  return method === null
+    ? null
+    : {
+        label: 'Show every eruption again',
+        run: () => {
+          showOnly(context)(null);
+        },
+      };
+}
+
+/** The eruptions, loaded once, the first time the layer is on. */
+function eruptionsLoad(context: FeatureContext<VolcanoesNeeds>) {
+  return loadOnce<Volcanoes>({
+    fetch: () => loadVolcanoes(`${context.base}data/volcanoes.json`, context.fetchJson),
+    what: 'the eruptions',
+    context,
+  });
 }
 
 export function mountVolcanoes(context: FeatureContext<VolcanoesNeeds>): FeatureInstance {
@@ -59,16 +85,14 @@ export function mountVolcanoes(context: FeatureContext<VolcanoesNeeds>): Feature
       show,
     );
   const marksOnGlobe = context.globe.addLayer(volcanoLayer);
-  const volcanoesLoad = loadOnce<Volcanoes>({
-    fetch: () => loadVolcanoes(`${context.base}data/volcanoes.json`, context.fetchJson),
-    what: 'the eruptions',
-    context,
-  });
+  const volcanoesLoad = eruptionsLoad(context);
   let loadOn = false;
   let said: string | null = null;
   let marks: readonly VolcanoMark[] = [];
   let detailsLoading = false;
   let shown: VolcanoMark | null = null;
+  // The one method whose eruptions alone show (#1485); null for all.
+  let dated: MethodId | null = null;
   // What was last drawn, so the moments of one year (many a second as time plays) cost nothing.
   let drawnFor = '';
 
@@ -76,9 +100,10 @@ export function mountVolcanoes(context: FeatureContext<VolcanoesNeeds>): Feature
     show(state) {
       const on = state.layers.has('volcanoes') && state.mode === 'globe' && state.ma === null;
       loadOn = on;
+      dated = state.dated;
       const resting = context.timeline.travelling();
       const year = state.time.date.year;
-      const key = `${String(on)}:${String(resting)}:${volcanoesLoad.status()}:${String(year)}`;
+      const key = `${String(on)}:${String(resting)}:${volcanoesLoad.status()}:${String(year)}:${dated ?? ''}`;
       if (key === drawnFor) return;
       drawnFor = key;
       if (!on || resting) {
@@ -96,9 +121,9 @@ export function mountVolcanoes(context: FeatureContext<VolcanoesNeeds>): Feature
             : 'Loading the eruptions…';
         return;
       }
-      marks = eruptionsNear(volcanoes, year);
+      marks = onlyDated(eruptionsNear(volcanoes, year), dated);
       marksOnGlobe.update(marks);
-      said = volcanoesText(marks, year);
+      said = volcanoesSaid(volcanoes, marks, year, dated);
     },
     pick(number) {
       const mark = marks.find((each) => String(each.volcano.number) === number);
@@ -124,6 +149,7 @@ export function mountVolcanoes(context: FeatureContext<VolcanoesNeeds>): Feature
       shown = null;
     },
     said: () => said,
+    action: () => everyEruption(context, dated),
     load: () => volcanoesLoad.report(loadOn),
   };
 }

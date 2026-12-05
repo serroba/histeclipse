@@ -71,6 +71,7 @@ const WATCHES: Record<string, { watch: Watch; fields: readonly (keyof ViewState)
       'snowball',
       'water',
       'finds',
+      'dated',
     ],
   },
   sky: {
@@ -98,6 +99,7 @@ const WATCHES: Record<string, { watch: Watch; fields: readonly (keyof ViewState)
       'focus',
       'deepWindow',
       'yearsWindow',
+      'dated',
     ],
   },
   'the body or craft in focus': { watch: FOCUS, fields: ['focus', 'on'] },
