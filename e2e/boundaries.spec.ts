@@ -80,6 +80,26 @@ test('the boundaries open on the Holocene, then grow to 2026 and compare with 20
     await expect(chart).toHaveAttribute('data-year', '2025');
     await expect(page.locator('.hud-date')).toHaveText('2025');
   });
+  await test.step('When they step back to just before 1850', async () => {
+    const year = async (): Promise<number> => Number(await chart.getAttribute('data-year'));
+    for (let press = 0; press < 80 && (await year()) >= 1850; press += 1) {
+      await page.keyboard.press('ArrowLeft');
+    }
+    const before = await year();
+    expect(before).toBeLessThan(1850);
+    // Still within the last thousand years, where deep time's moment reads today.
+    expect(before).toBeGreaterThan(1450);
+    await expect(page).toHaveURL(/ma=0(&|$)/);
+  });
+  await test.step("Then the globe shows Krapp et al.'s maps, not today's measured warming (#1537)", async () => {
+    await expect(page).toHaveURL(/layers=[^&]*temperature/);
+    const globe = page.getByTestId('globe');
+    await expect(globe).toHaveAttribute('data-temperature', /krapp/, PLAYED);
+    await expect(globe).not.toHaveAttribute('data-temperature', /warming/);
+    await expect(page.locator('.hud-detail')).not.toHaveText(/measured warming/);
+    await page.keyboard.press('End');
+    await expect(chart).toHaveAttribute('data-year', '2025');
+  });
   await test.step('When they turn to the safe space', async () => {
     await sheet.getByRole('button', { name: 'Safe space' }).click();
   });
