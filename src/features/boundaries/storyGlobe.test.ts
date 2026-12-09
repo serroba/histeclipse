@@ -5,6 +5,7 @@ import { createStore } from '../../state/store';
 import { defaultViewState, type ViewState } from '../../state/viewState';
 import { FACING } from './holoceneGlobe';
 import { createStoryGlobe, type StoryGlobeContext } from './storyGlobe';
+import { PRESENT_YEAR } from '../../time/present';
 
 function mount() {
   const store = createStore<ViewState>(defaultViewState(new Date('2026-01-01T12:00:00Z')));
@@ -83,6 +84,13 @@ describe('one owner of the moment while the story has the globe (#845)', () => {
     // The chart's echo of that hold does not take the moment back.
     story.follow(holdAt.mock.results[0]?.value as number);
     expect(store.get().ma).toBe(2.1);
+  });
+
+  it('Given the reader takes the bar to Today, Then the chart is held at today, not 1950 (#1541)', () => {
+    const { store, story, holdAt } = mount();
+    story.follow(-3300);
+    store.set((state) => ({ ...state, ma: 0 }));
+    expect(holdAt).toHaveBeenCalledWith(PRESENT_YEAR);
   });
 
   it('Given the chart then moves of itself, Then the globe follows it again', () => {

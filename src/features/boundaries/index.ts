@@ -27,6 +27,8 @@ export interface BoundariesPart extends MountedPart {
   readonly button: HTMLButtonElement;
   /** While the story has the globe, the date it lends deep time's header and bar (#492). */
   readonly storyDate: () => StoryDate | null;
+  /** Deep time's Play, while the story has the globe, plays its chart (#1541): whether it did. */
+  readonly play: (play: boolean) => boolean;
 }
 
 /** A sheet starting further right than this share of the page sits beside the globe. */
@@ -43,9 +45,7 @@ export function mountBoundaries(context: BoundariesContext): BoundariesPart {
       besideGlobe();
     },
     holdAt: (year) => sheet.holdAt(year),
-    deepAgain: () => {
-      context.deepAgain();
-    },
+    deepAgain: context.deepAgain,
   });
 
   const sheet = createBoundariesSheet(
@@ -85,6 +85,7 @@ export function mountBoundaries(context: BoundariesContext): BoundariesPart {
     watches: (state) => [state.boundaries],
     elements: [sheet.dialog],
     button: sheet.button,
+    play: (play) => story.borrowing() && sheet.play(play),
     storyDate: () => {
       const year = story.year();
       return year === null ? null : storyDateAt(year);
