@@ -209,6 +209,11 @@ export interface DeepMoment {
   readonly uncharted?: boolean;
   /** How fast deep time plays, millions of years a second; null or not said while it stands. */
   readonly maPerSecond?: number | null;
+  /**
+   * The calendar year a story's chart has reached, finer than the moment (#1538): from 1850 the
+   * Temperature layer shows the measured warming of that year. Not said, or null: none.
+   */
+  readonly storyYear?: number | null;
 }
 
 /**

@@ -44,9 +44,10 @@ test('the boundaries open on the Holocene, then grow to 2026 and compare with 20
     await expect(chart.getByTestId('holocene-corridor')).toBeVisible();
     await expect(chart).toContainText('2025: +1.4 °C');
     await expect(page.getByTestId('boundary-caption')).toContainText('within about a degree');
-    // Krapp's maps end before industry: from 1850 the globe shows the measured warming (#485).
+    // Krapp's maps end before industry: from 1850 the globe shows the measured warming (#485),
+    // the Temperature layer still on, so its chip says what colours the globe (#1538).
     await expect(page).toHaveURL(/ma=0(&|$)/);
-    await expect(page).not.toHaveURL(/layers=[^&]*temperature/);
+    await expect(page).toHaveURL(/layers=[^&]*temperature/);
     await expect(page.getByTestId('globe')).toHaveAttribute(
       'data-temperature',
       /warming\/2024\.png/,
@@ -97,6 +98,22 @@ test('the boundaries open on the Holocene, then grow to 2026 and compare with 20
     await expect(globe).toHaveAttribute('data-temperature', /krapp/, PLAYED);
     await expect(globe).not.toHaveAttribute('data-temperature', /warming/);
     await expect(page.locator('.hud-detail')).not.toHaveText(/measured warming/);
+  });
+  await test.step('When they step on to 1850 or just after', async () => {
+    const year = async (): Promise<number> => Number(await chart.getAttribute('data-year'));
+    for (let press = 0; press < 20 && (await year()) < 1850; press += 1) {
+      await page.keyboard.press('ArrowRight');
+    }
+    expect(await year()).toBeGreaterThanOrEqual(1850);
+    expect(await year()).toBeLessThan(1900);
+  });
+  await test.step("Then that year's measured warming colours the globe, the Temperature layer on (#1538)", async () => {
+    const globe = page.getByTestId('globe');
+    await expect(globe).toHaveAttribute('data-temperature', /warming\/18\d\d\.png/, PLAYED);
+    await expect(page).toHaveURL(/layers=[^&]*temperature/);
+    await expect(page.locator('.hud-detail')).toHaveText(
+      'Industrial era · measured warming, 5-year mean',
+    );
     await page.keyboard.press('End');
     await expect(chart).toHaveAttribute('data-year', '2025');
   });
