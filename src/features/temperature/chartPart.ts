@@ -133,6 +133,8 @@ function chartAxis(showAt: (ma: number, drawOn: boolean) => void): PlayAxis {
 /**
  * Today, off the ice ages' chart (#1289): Krapp et al.'s present set beside itself shows no
  * change, so where the colours show the change, the latest measured warming colours the globe.
+ * Not in the boundaries' Holocene chapter (#1537): its chart's years since 1450 are all today
+ * to the thousand years, and the story shows its own measured warming from 1850.
  */
 function measuredNow(
   state: ViewState,
@@ -140,7 +142,13 @@ function measuredNow(
   measured: Measured,
 ): { readonly surface: Surface | null; readonly today: boolean } {
   const chart = measured.surface(state);
-  if (chart !== null || state.ma !== 0 || !fields.temperature.changing || chartShown(state)) {
+  if (
+    chart !== null ||
+    state.ma !== 0 ||
+    !fields.temperature.changing ||
+    chartShown(state) ||
+    state.boundaries === 'holocene'
+  ) {
     return { surface: chart, today: false };
   }
   const surface = measured.latest();

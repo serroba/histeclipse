@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { describe, expect, it, vi } from 'vitest';
 
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
+import { borrowedOf, globeAt } from '../boundaries/holoceneGlobe';
 import type { Capability, FeatureContext } from '../feature';
 
 // The chart's panel in deep time's bar: what it is shown, by the context it was made for.
@@ -259,6 +260,33 @@ describe('the temperature maps as a feature', () => {
     expect(setTemperature.mock.calls.slice(before).flat()).not.toContainEqual(
       expect.objectContaining({ younger: expect.stringContaining('warming') as unknown }),
     );
+    expect(shown.storyDate?.()).toBeNull();
+  });
+
+  it("in the boundaries story before 1850, leaves Krapp et al.'s maps, not today's warming, though the moment reads today (#1537)", async () => {
+    const { context, setTemperature } = fakeContext();
+    const shown = temperatureFeature.mount(context, context);
+    const reader: ViewState = { ...on, boundaries: 'holocene' };
+    // 1764, as the story's chart gives it: kept to the thousand years, the moment is today.
+    const story = globeAt(reader, borrowedOf(reader), 1764);
+    expect(story).toMatchObject({ ma: 0, deepScale: 'ice', temperatureShow: 'change' });
+    expect(story.layers.has('temperature')).toBe(true);
+    const now = { ma: 0, scale: 'ice' } as const;
+    // Krapp et al.'s maps load and colour the globe.
+    await vi.waitFor(() => {
+      shown.deepBar?.(story, now);
+      expect(setTemperature).toHaveBeenCalled();
+    });
+    // Drawn again as deep time would, long enough for the measured warming to load if asked.
+    let fields = shown.deepBar?.(story, now);
+    for (let draw = 0; draw < 20; draw += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 25));
+      fields = shown.deepBar?.(story, now);
+    }
+    expect(setTemperature.mock.calls.flat()).not.toContainEqual(
+      expect.objectContaining({ younger: expect.stringContaining('warming') as unknown }),
+    );
+    expect(fields?.temperature?.note ?? '').not.toContain('Berkeley Earth');
     expect(shown.storyDate?.()).toBeNull();
   });
 });
