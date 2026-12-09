@@ -271,7 +271,7 @@ describe('the temperature maps as a feature', () => {
     const story = globeAt(reader, borrowedOf(reader), 1764);
     expect(story).toMatchObject({ ma: 0, deepScale: 'ice', temperatureShow: 'change' });
     expect(story.layers.has('temperature')).toBe(true);
-    const now = { ma: 0, scale: 'ice' } as const;
+    const now = { ma: 0, scale: 'ice', storyYear: 1764 } as const;
     // Krapp et al.'s maps load and colour the globe.
     await vi.waitFor(() => {
       shown.deepBar?.(story, now);
@@ -288,5 +288,36 @@ describe('the temperature maps as a feature', () => {
     );
     expect(fields?.temperature?.note ?? '').not.toContain('Berkeley Earth');
     expect(shown.storyDate?.()).toBeNull();
+  });
+
+  it("in the boundaries story from 1850, colours the globe by the measured warming of the story's year, its chip on and its note saying so (#1538)", async () => {
+    const { context, setTemperature } = fakeContext();
+    const shown = temperatureFeature.mount(context, context);
+    const reader: ViewState = { ...on, boundaries: 'holocene' };
+    const story = globeAt(reader, borrowedOf(reader), 1852);
+    // The Temperature chip stays on: it says what colours the globe.
+    expect(story.layers.has('temperature')).toBe(true);
+    const now = { ma: 0, scale: 'ice', storyYear: 1852 } as const;
+    await vi.waitFor(() => {
+      shown.deepBar?.(story, now);
+      expect(setTemperature).toHaveBeenLastCalledWith(
+        expect.objectContaining({ younger: '/data/warming/1855.png', change: true }),
+      );
+    });
+    const fields = shown.deepBar?.(story, now);
+    expect(fields?.temperature).toMatchObject({ on: true });
+    expect(fields?.temperature?.note).toContain('Berkeley Earth');
+    // Not the latest year's map: the story's own.
+    expect(setTemperature.mock.calls.flat()).not.toContainEqual(
+      expect.objectContaining({ younger: '/data/warming/2024.png' }),
+    );
+    // The story's year moves on: the map follows it.
+    shown.deepBar?.(story, { ...now, storyYear: 2002 });
+    expect(setTemperature).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        younger: '/data/warming/2005.png',
+        older: '/data/warming/2000.png',
+      }),
+    );
   });
 });

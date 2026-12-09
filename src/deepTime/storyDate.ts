@@ -14,4 +14,9 @@ export interface StoryDate {
    * period is then the one named.
    */
   readonly ma?: number;
+  /**
+   * The calendar year a story's chart has reached, finer than deep time keeps its moment: the
+   * Temperature layer shows the measured warming of that year from 1850 (#1538).
+   */
+  readonly year?: number;
 }

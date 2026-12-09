@@ -238,7 +238,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     earthParts: earthShaderFor(ECLIPSE_EARTH_PARTS, store.get()),
   });
   // The planetary boundaries' story (#434), and the globe that follows its chart (#475).
-  const boundaries = mountBoundaries({ ...partContext, globe });
+  const boundaries = mountBoundaries({ ...partContext, globe, deepAgain: redraws.ask('deepTime') });
   // Deep time (#445): its span and moment, playing through it, its bar and glance, Earth's
   // surface from the elevation maps and magnetic north.
   // Two files deep time itself asks about, shared with the plates' and the air's features.

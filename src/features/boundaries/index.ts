@@ -6,7 +6,6 @@
  * 1850 the globe shows the measured warming, Berkeley Earth's, in place of the ice-age maps (#485).
  */
 
-import { loadMeasuredWarming } from '../../data/measuredWarming';
 import type { StoryDate } from '../../deepTime/storyDate';
 import type { Globe } from '../../globe/globe';
 import { createBoundariesSheet } from './boundariesSheet';
@@ -18,7 +17,9 @@ import { createStoryGlobe } from './storyGlobe';
 export { boundariesFeature } from './boundariesLayer';
 
 export interface BoundariesContext extends PartContext {
-  readonly globe: Pick<Globe, 'flyTo' | 'zoomTo' | 'setInsets' | 'setTemperature'>;
+  readonly globe: Pick<Globe, 'flyTo' | 'zoomTo' | 'setInsets'>;
+  /** Deep time drawn again, with the year the story lends it (#1538). */
+  readonly deepAgain: () => void;
 }
 
 export interface BoundariesPart extends MountedPart {
@@ -38,15 +39,13 @@ export function mountBoundaries(context: BoundariesContext): BoundariesPart {
   const story = createStoryGlobe({
     store,
     globe,
-    loadWarming: () => loadMeasuredWarming(`${base}data/warming/index.json`, context.fetchJson),
-    fileUrl: (file) => `${base}data/warming/${file}`,
-    notify: (message) => {
-      context.notify(message);
-    },
     besideGlobe: () => {
       besideGlobe();
     },
     holdAt: (year) => sheet.holdAt(year),
+    deepAgain: () => {
+      context.deepAgain();
+    },
   });
 
   const sheet = createBoundariesSheet(

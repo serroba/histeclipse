@@ -3,15 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { astronomicalYear } from '../../time/year';
 import { defaultViewState, type ViewState } from '../../state/viewState';
 import warmingJson from '../../../public/data/warming/index.json';
-import type { MeasuredWarming } from '../../data/measuredWarming';
-import {
-  borrowedOf,
-  givenBack,
-  globeAt,
-  MAPS_END_YEAR,
-  measuredAt,
-  storyDateAt,
-} from './holoceneGlobe';
+import { measuredAt, type MeasuredWarming } from '../../data/measuredWarming';
+import { borrowedOf, givenBack, globeAt, MAPS_END_YEAR, storyDateAt } from './holoceneGlobe';
 
 const reader: ViewState = {
   ...defaultViewState(new Date(Date.UTC(2026, 10, 12))),
@@ -48,10 +41,11 @@ describe('the Holocene chapter’s globe', () => {
     expect(at.temperatureShow).toBe('change');
   });
 
-  it('turns the temperature off where the maps end, before industry', () => {
-    const borrowed = borrowedOf({ ...reader, layers: new Set(['temperature']) });
+  it('keeps the temperature on from 1850, where the measured warming colours the globe (#1538)', () => {
+    const borrowed = borrowedOf(reader);
     expect(globeAt(reader, borrowed, MAPS_END_YEAR - 1).layers.has('temperature')).toBe(true);
-    expect(globeAt(reader, borrowed, MAPS_END_YEAR).layers.has('temperature')).toBe(false);
+    expect(globeAt(reader, borrowed, MAPS_END_YEAR).layers.has('temperature')).toBe(true);
+    expect(globeAt(reader, borrowed, 2025).layers.has('temperature')).toBe(true);
   });
 
   it('gives the reader’s view back, keeping what the story did not borrow', () => {
@@ -79,10 +73,18 @@ describe('the Holocene chapter’s globe', () => {
   });
 
   it('lends the chart cursor’s date, and from 1850 says the warming is measured', () => {
-    expect(storyDateAt(-18_050)).toEqual({ when: '20,000 years ago', what: null });
+    expect(storyDateAt(-18_050)).toEqual({ when: '20,000 years ago', what: null, year: -18_050 });
     expect(storyDateAt(1975)).toEqual({
       when: '1975',
       what: 'Industrial era · measured warming, 5-year mean',
+      year: 1975,
     });
+    // As the cursor reads it: 1849.6 is 1850, the measured warming's first year.
+    expect(storyDateAt(1849.6)).toEqual({
+      when: '1850',
+      what: 'Industrial era · measured warming, 5-year mean',
+      year: 1850,
+    });
+    expect(storyDateAt(1849.4)).toMatchObject({ when: '1849', what: null, year: 1849 });
   });
 });

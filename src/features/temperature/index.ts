@@ -59,7 +59,7 @@ export const temperatureFeature = feature({
           temperatureDrawn: layer.drawn(state, at),
         };
         // The measured warming in place of the models' maps, where it has the moment (#1283).
-        const measured = chart.deep(state, fields);
+        const measured = chart.deep(state, fields, moment.storyYear ?? null);
         if (measured.surface === null) layer.show(state, at, moment.maPerSecond ?? null);
         else context.temperatureMaps.setTemperature(measured.surface);
         return measured.fields;

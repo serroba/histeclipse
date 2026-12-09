@@ -277,6 +277,7 @@ export function mountDeepTime(context: DeepTimeContext): DeepTimePart {
       scale,
       uncharted,
       maPerSecond: play.playing() ? play.speed() : null,
+      storyYear: story?.year ?? null,
     });
     deepBar.render({
       ma,

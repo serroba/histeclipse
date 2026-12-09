@@ -1,39 +1,31 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import warmingJson from '../../../public/data/warming/index.json';
-import type { MeasuredWarming } from '../../data/measuredWarming';
 import { maOfYear } from '../../data/iceSheets';
 import { createStore } from '../../state/store';
 import { defaultViewState, type ViewState } from '../../state/viewState';
 import { FACING } from './holoceneGlobe';
 import { createStoryGlobe, type StoryGlobeContext } from './storyGlobe';
 
-function mount(
-  warming: () => Promise<MeasuredWarming> = () => Promise.resolve(warmingJson as MeasuredWarming),
-) {
+function mount() {
   const store = createStore<ViewState>(defaultViewState(new Date('2026-01-01T12:00:00Z')));
-  const globe = { flyTo: vi.fn(), zoomTo: vi.fn(), setTemperature: vi.fn() };
-  const notify = vi.fn();
+  const globe = { flyTo: vi.fn(), zoomTo: vi.fn() };
   const besideGlobe = vi.fn();
   const holdAt = vi.fn((year: number) => year);
+  const deepAgain = vi.fn();
   const context: StoryGlobeContext = {
     store,
     globe,
-    loadWarming: warming,
-    fileUrl: (file) => `/data/warming/${file}`,
-    notify,
     besideGlobe,
     holdAt,
+    deepAgain,
   };
   const story = createStoryGlobe(context);
   // As the page does: every view drawn is shown to it.
   store.subscribe((state) => {
     story.viewed(state);
   });
-  return { store, globe, notify, besideGlobe, holdAt, story };
+  return { store, globe, besideGlobe, holdAt, deepAgain, story };
 }
-
-const settled = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe('the Holocene chapter borrowing the globe (#475)', () => {
   it('Given the chart reaches a year, Then the globe goes there on the ice-age scale, facing the ice sheets', () => {
@@ -58,30 +50,26 @@ describe('the Holocene chapter borrowing the globe (#475)', () => {
     story.follow(null);
     expect(story.year()).toBeNull();
   });
+});
 
-  it('Given the chart reaches 1850 or later, Then the measured warming shows, and is cleared on leaving', async () => {
-    const { globe, story } = mount();
-    story.follow(2000);
-    await settled();
-    story.follow(2010);
-    expect(globe.setTemperature).toHaveBeenLastCalledWith(
-      expect.objectContaining({ change: true }),
-    );
-    story.follow(1500);
-    story.follow(2015);
-    story.follow(null);
-    expect(globe.setTemperature).toHaveBeenLastCalledWith(null);
+describe('the year lent within the last thousand years (#1538)', () => {
+  it('Given the chart moves between years that are all today to deep time, Then deep time is drawn again with each', () => {
+    const { store, story, deepAgain } = mount();
+    story.follow(1700);
+    expect(store.get().ma).toBe(0);
+    deepAgain.mockClear();
+    story.follow(1849);
+    story.follow(1852);
+    expect(store.get().ma).toBe(0);
+    expect(story.year()).toBe(1852);
+    expect(deepAgain).toHaveBeenCalledTimes(2);
   });
 
-  it('Given the measured warming cannot load, Then the reader is told, and it is asked for again', async () => {
-    const load = vi.fn(() => Promise.reject(new Error('offline')));
-    const { notify, story } = mount(load);
-    story.follow(2000);
-    await settled();
-    expect(notify).toHaveBeenCalledWith('Could not load the measured warming: offline');
-    story.follow(null);
-    story.follow(2000);
-    expect(load).toHaveBeenCalledTimes(2);
+  it('Given the moment itself changes, Then the view redraws deep time, not asked twice', () => {
+    const { story, deepAgain } = mount();
+    story.follow(-20_000);
+    story.follow(-18_000);
+    expect(deepAgain).not.toHaveBeenCalled();
   });
 });
 
