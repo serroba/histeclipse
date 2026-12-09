@@ -261,7 +261,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     header: (ma, story, when) => {
       moment.deepHeader(ma, story, when);
     },
-    // A story's date, or an own-time clock's moment (#1222).
+    storyPlay: boundaries.play,
     storyDate: () => boundaries.storyDate() ?? features.storyDate(),
     bar: (state, moment) => ({
       ...features.deepBar(state, moment),

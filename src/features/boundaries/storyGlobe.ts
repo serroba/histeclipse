@@ -25,6 +25,7 @@ import {
   type Borrowed,
 } from './holoceneGlobe';
 import { createTimeOwner } from './timeOwner';
+import { PRESENT_YEAR } from '../../time/present';
 
 export interface StoryGlobeContext {
   readonly store: Pick<Store<ViewState>, 'get' | 'set'>;
@@ -101,7 +102,8 @@ export function createStoryGlobe(context: StoryGlobeContext): StoryGlobe {
     },
     viewed(state) {
       if (borrowed === null || state.ma === null || !owner.movedByReader(state.ma)) return;
-      owner.held(context.holdAt(yearOfMa(state.ma)));
+      // Today is the chart's end, not 1950, from which deep time counts its years ago (#1541).
+      owner.held(context.holdAt(state.ma === 0 ? PRESENT_YEAR : yearOfMa(state.ma)));
       storyYear = null;
     },
     borrowing: () => borrowed !== null,

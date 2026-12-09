@@ -117,6 +117,23 @@ test('the boundaries open on the Holocene, then grow to 2026 and compare with 20
     await page.keyboard.press('End');
     await expect(chart).toHaveAttribute('data-year', '2025');
   });
+  await test.step('When they hold the chart in the Holocene and press Play under the globe', async () => {
+    const slider = sheet.getByRole('slider', { name: /Year on a chart of temperature/ });
+    const box = await slider.boundingBox();
+    if (box === null) throw new Error('the chart has no box');
+    await page.mouse.click(box.x + box.width * 0.62, box.y + box.height / 2);
+    await expect(chart).toHaveAttribute('data-chosen', 'true');
+    await expect(chart.getByTestId('holocene-cursor')).toContainText('BCE');
+    await page.locator('.deep-play').click();
+  });
+  await test.step('Then the chart plays on to today, not jumping deep time to 1950 (#1541)', async () => {
+    await expect(chart).toHaveAttribute('data-playing', 'true');
+    await expect(chart).not.toHaveAttribute('data-chosen', 'true');
+    await expect(chart).toHaveAttribute('data-complete', 'true', PLAYED);
+    await expect(chart).toHaveAttribute('data-year', '2025');
+    await expect(page.locator('.hud-date')).toHaveText('2025');
+    await expect(page.locator('.deep-play')).toHaveAccessibleName('Play');
+  });
   await test.step('When they turn to the safe space', async () => {
     await sheet.getByRole('button', { name: 'Safe space' }).click();
   });
