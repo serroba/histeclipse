@@ -8,12 +8,16 @@ import {
   completePoints,
   corridorOf,
   DRAW_MS,
+  drawnPoints,
+  MEASURED_FROM,
   glacialLow,
   latestYear,
   linePath,
   loadHoloceneTemperature,
   maAtChartSeconds,
   PANELS,
+  panelLabel,
+  WIDE_CHART,
   msAt,
   reachedAt,
   seriesOf,
@@ -149,6 +153,44 @@ describe('the chart’s scales', () => {
     expect(linePath(points, 100, 50)).toBe('M0.0 0.0L100.0 50.0');
     expect(bandPath(points, 100, 50)).toBe('M100.0 50.0L100.0 50.0Z');
     expect(bandPath([[0, 0, null, null]], 100, 50)).toBe('');
+  });
+});
+
+describe('each record drawn only until a better one takes over (#1543)', () => {
+  const lastDrawn = (id: TemperatureSeries['id']) => drawnPoints(seriesOf(data, id)).at(-1)?.[0];
+
+  it('ends the Antarctic core, on its own zero, as the industrial era starts', () => {
+    expect(lastDrawn('epica')).toBeLessThanOrEqual(1750);
+    expect(lastDrawn('epica')).toBeGreaterThan(1500);
+  });
+
+  it('ends the global reconstructions where measurement starts', () => {
+    expect(lastDrawn('pages2k')).toBe(MEASURED_FROM);
+    expect(lastDrawn('lgmr')).toBe(MEASURED_FROM);
+    expect(seriesOf(data, 'pages2k').points.at(-1)?.[0]).toBeGreaterThan(MEASURED_FROM);
+  });
+
+  it('draws every complete year measured', () => {
+    const measured = seriesOf(data, 'hadcrut5');
+    expect(drawnPoints(measured)).toEqual(completePoints(measured));
+  });
+});
+
+describe('the panels say how long they span, as the scale changes at each edge (#1543)', () => {
+  it('on a wide chart: thousands of years, then years', () => {
+    expect(PANELS.map((panel) => panelLabel(panel, WIDE_CHART))).toEqual([
+      'Ice ages · 780k years',
+      'Holocene · 22k years',
+      'Industrial era · 280 years',
+    ]);
+  });
+
+  it('on a narrow one, the name alone', () => {
+    expect(PANELS.map((panel) => panelLabel(panel, WIDE_CHART - 1))).toEqual([
+      'Ice ages',
+      'Holocene',
+      'Industrial era',
+    ]);
   });
 });
 

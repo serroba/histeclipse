@@ -180,6 +180,42 @@ export function completePoints(series: TemperatureSeries): readonly Point[] {
   return lastYear === undefined ? series.points : series.points.filter(([y]) => y < lastYear);
 }
 
+/** A chart this wide, px, has room for the ticks and spans a narrow one leaves out. */
+export const WIDE_CHART = 520;
+
+/** Where measurement starts: the global reconstructions end there, under HadCRUT5 (#1543). */
+export const MEASURED_FROM = 1850;
+
+/**
+ * Where each record ends on the chart (#1543): the Antarctic core, on its own zero and swinging
+ * about twice as far, as the industrial era's panel starts; the global reconstructions as
+ * measurement takes over. Past there they would run on beside a better record.
+ */
+const DRAWN_TO: Readonly<Record<SeriesId, number>> = {
+  epica: PANELS[2]?.from ?? 1750,
+  lgmr: MEASURED_FROM,
+  pages2k: MEASURED_FROM,
+  hadcrut5: Infinity,
+};
+
+/** A series' points as the chart draws them: complete, and only until a better record takes over. */
+export function drawnPoints(series: TemperatureSeries): readonly Point[] {
+  const end = DRAWN_TO[series.id];
+  return completePoints(series).filter(([year]) => year <= end);
+}
+
+/**
+ * A panel's name, and on a chart `width` px wide or more how long it spans (#1543): the scale
+ * changes at each panel's edge, so a line's look changing there is the axis, not the climate.
+ */
+export function panelLabel(panel: Panel, width: number): string {
+  if (width < WIDE_CHART) return panel.name;
+  const years = panel.to - panel.from;
+  const span =
+    years >= 10_000 ? `${String(Math.round(years / 1000))}k years` : `${String(years)} years`;
+  return `${panel.name} · ${span}`;
+}
+
 /** The band global temperature kept from `CORRIDOR_FROM` to industry, in the reanalysis. */
 export function corridorOf(data: HoloceneTemperature): { low: number; high: number } {
   const values = seriesOf(data, 'lgmr')
