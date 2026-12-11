@@ -15,6 +15,8 @@ import {
 } from '../deepTime/milestones';
 import { knownMethods, methodCard, METHODS } from '../sources/datingMethods';
 import { element } from './dom';
+import { eventVignette } from './eventVignette';
+import { MOON_IMPACT_VIGNETTE, SNOWBALL_VIGNETTES } from './milestoneVignettes';
 import type { MarkerCardContent } from './markerCard';
 import './milestonePanel.css';
 
@@ -75,6 +77,8 @@ function card(
     { class: 'milestone-estimates' },
     ...milestone.estimates.map((estimate) => {
       const note = basisNote(estimate.basis);
+      const vignette =
+        milestone.id === 'snowball-earth' ? SNOWBALL_VIGNETTES[estimate.label] : undefined;
       return element(
         'li',
         {},
@@ -87,6 +91,7 @@ function card(
         ),
         note === null ? '' : element('span', { class: 'milestone-basis' }, ` (${note})`),
         datedBy(estimate, onCard),
+        vignette === undefined ? '' : eventVignette(vignette),
       );
     }),
   );
@@ -96,6 +101,7 @@ function card(
     element('h3', {}, milestone.title),
     element('p', {}, milestone.description),
     milestone.note === undefined ? '' : element('p', { class: 'milestone-note' }, milestone.note),
+    milestone.id === 'moon-forming-impact' ? eventVignette(MOON_IMPACT_VIGNETTE) : '',
     estimates,
     FORMATION_MILESTONES.has(milestone.id) ? watch : '',
   );

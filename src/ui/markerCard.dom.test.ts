@@ -164,3 +164,26 @@ describe('a marker’s card', () => {
     expect(shown.dialog.open).toBe(false);
   });
 });
+
+it('keeps a card’s evidence and action available when its vignette fails', () => {
+  const shown = createMarkerCard();
+  document.body.append(shown.dialog);
+  const watch = vi.fn();
+  shown.show({
+    ...card,
+    vignette: { asset: 'example', alt: 'An illustrated event', caption: 'A reconstruction.' },
+    action: { label: 'Watch', run: watch },
+  });
+  const image = shown.dialog.querySelector('.event-vignette img');
+  expect(image?.getAttribute('alt')).toBe('An illustrated event');
+  expect(image?.getAttribute('loading')).toBe('lazy');
+  expect(shown.dialog.querySelector('.event-vignette figcaption')?.textContent).toBe(
+    'Artist’s impression. A reconstruction.',
+  );
+  image?.dispatchEvent(new Event('error'));
+  expect(shown.dialog.querySelector('.event-vignette')).toBeNull();
+  expect(shown.dialog.textContent).toContain('25 December 2021');
+  shown.dialog.querySelector<HTMLButtonElement>('.marker-card-action')?.click();
+  expect(watch).toHaveBeenCalledOnce();
+  shown.dialog.remove();
+});
