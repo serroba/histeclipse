@@ -6,6 +6,7 @@ import { createDeepIceNotes, type DeepIceView } from './deepIceNotes';
 const why = (): HTMLElement => document.createElement('button');
 
 const VIEW: DeepIceView = {
+  ma: 0.021,
   ice: { drawn: true, oldestKa: 80, standIn: null },
   iceOutlines: null,
   plateMotion: 'The plates have moved.',
@@ -72,4 +73,18 @@ describe('deep time’s ice-age notes', () => {
     expect(onSeaIce).toHaveBeenCalledTimes(1);
     expect(onCoast).toHaveBeenCalledTimes(1);
   });
+});
+
+it('offers the glacial maximum vignette at the ice-age preset and closes it when time moves away', () => {
+  const { notes } = mount();
+  notes.render(true, VIEW);
+  const illustration = notes.ice.querySelector('details');
+  if (illustration === null) throw new Error('missing glacial maximum detail');
+  expect(illustration.hidden).toBe(false);
+  expect(illustration.open).toBe(false);
+  expect(illustration.querySelector('img')?.getAttribute('src')).toMatch(/lgm-960\.webp$/);
+  illustration.open = true;
+  notes.render(true, { ...VIEW, ma: 0.08 });
+  expect(illustration.hidden).toBe(true);
+  expect(illustration.open).toBe(false);
 });
