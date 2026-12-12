@@ -1,0 +1,6 @@
+{
+  "title": "Sediment cores",
+  "what": "Cores of lake, river and sea mud dated by lead-210, which falls from the air and decays in the mud, and caesium-137, whose fallout peaks mark known years: 1963, the height of the bomb tests, and 1986, Chernobyl.",
+  "sources": ["foucher2021", "foucherCores"],
+  "how": "Each core is marked in the years its mud could hold: up to 150 years before it was cored (or, where the study gives no year, before it was published). The depths of its caesium-137 markers, the fallout found in it, its lead-210 age models and its study are as Foucher et al.’s database gives them (doi:10.1594/PANGAEA.931493). Over half the places were estimated by the compilers from the study’s map, and the card says so; cores with no place are left out."
+}

@@ -1,0 +1,237 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Sediment cores dated by lead-210 and caesium-137",
+  "description": "Cores from Foucher et al.’s (2021) compilation (doi:10.5194/essd-13-4951-2021; data doi:10.1594/PANGAEA.931493), each with its place, the year it was cored, its setting, the depths of its caesium-137 markers, the fallout and local releases found in it, the lead-210 age models used, and its study (#1502).",
+  "type": "object",
+  "properties": {
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "units": {
+      "const": "depths in centimetres below the core's top; rates in centimetres a year"
+    },
+    "papers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "authors": {
+            "type": "string",
+            "minLength": 1
+          },
+          "doi": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "journal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "year": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "authors",
+          "doi",
+          "journal",
+          "year"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "cores": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "estimated": {
+            "description": "Its place estimated by the compilers from the study's map or names, not given in it.",
+            "type": "boolean"
+          },
+          "cored": {
+            "description": "The year it was cored (the last, where over several); null where the study does not say.",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "setting": {
+            "anyOf": [
+              {
+                "enum": [
+                  "lake",
+                  "coast",
+                  "sea",
+                  "river",
+                  "marsh",
+                  "lagoon"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "peaks": {
+            "description": "How deep each caesium-137 marker lies, centimetres below the top.",
+            "type": "object",
+            "properties": {
+              "1954": {
+                "type": "number",
+                "minimum": 0
+              },
+              "1963": {
+                "type": "number",
+                "minimum": 0
+              },
+              "1986": {
+                "type": "number",
+                "minimum": 0
+              },
+              "2011": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "events": {
+            "description": "The fallout the study found in it: 1963 bomb tests, 1986 Chernobyl, 2011 Fukushima.",
+            "type": "array",
+            "items": {
+              "enum": [
+                1963,
+                1986,
+                2011
+              ],
+              "type": "number"
+            }
+          },
+          "releases": {
+            "description": "Local releases of caesium the study found in it, by source (\"Sellafield (UK)\").",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "models": {
+            "description": "The lead-210 age models its study used, by abbreviation (\"CRS\").",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z]{2,6}$"
+            }
+          },
+          "rate": {
+            "description": "Its average sedimentation rate from lead-210, centimetres a year, where given so.",
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paper": {
+            "description": "Its study, an index into `papers`.",
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "name",
+          "latitude",
+          "longitude",
+          "estimated",
+          "cored",
+          "setting",
+          "peaks",
+          "events",
+          "releases",
+          "models",
+          "rate",
+          "paper"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "schemaVersion",
+    "units",
+    "papers",
+    "cores"
+  ],
+  "additionalProperties": false
+}

@@ -7,6 +7,7 @@ import { heliosphereFeature } from './heliosphere';
 import { boundariesFeature } from './boundaries';
 import { carbonMadeFeature } from './carbonMade';
 import { cavesFeature } from './caves';
+import { coresFeature } from './cores';
 import { datesFeature } from './dates';
 import { EXTINCTION_EARTH_PARTS, extinctionsFeature } from './extinctions';
 import { airFeature, platesFeature } from './deepSurfaces';
@@ -79,6 +80,7 @@ export const FEATURES: readonly Feature[] = [
   fossilsFeature,
   // After the fossils: its chip comes after theirs in the deep-time bar (#1493).
   cavesFeature,
+  coresFeature,
   waysFeature,
   rocksFeature,
   datesFeature,

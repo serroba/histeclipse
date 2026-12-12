@@ -12,6 +12,7 @@ import asteroids from './whys/asteroids.json' with { type: 'json' };
 import bodies from './whys/bodies.json' with { type: 'json' };
 import boundaries from './whys/boundaries.json' with { type: 'json' };
 import caves from './whys/caves.json' with { type: 'json' };
+import cores from './whys/cores.json' with { type: 'json' };
 import carbonMade from './whys/carbonMade.json' with { type: 'json' };
 import closeUp from './whys/close-up.json' with { type: 'json' };
 import dates from './whys/dates.json' with { type: 'json' };
@@ -121,4 +122,5 @@ export const WHYS_CONTENT = {
   dating,
   snowball,
   caves,
+  cores,
 };

@@ -108,6 +108,14 @@
       ]
     },
     {
+      "id": "cores",
+      "title": "Sediment cores dated by lead-210 and caesium-137",
+      "schema": "cores.schema.json",
+      "files": [
+        "cores.json"
+      ]
+    },
+    {
       "id": "delta-t",
       "title": "ΔT (TT − UT)",
       "schema": "delta-t.schema.json",

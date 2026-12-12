@@ -123,6 +123,7 @@ from histeclipse_pipeline.seaice import fetch_seaice
 from histeclipse_pipeline.sealevel import fetch_sealevel
 from histeclipse_pipeline.sealevel_common_era import fetch_common_era
 from histeclipse_pipeline.sealevel_modern import fetch_budget, fetch_modern
+from histeclipse_pipeline.sediment_cores import write_cores
 from histeclipse_pipeline.shelf import fetch_shelf
 from histeclipse_pipeline.sisal import write_caves
 from histeclipse_pipeline.sky import (
@@ -192,6 +193,8 @@ class Arguments(argparse.Namespace):
     must_mention: str | None = None
     # The one map the planet-maps command makes, by its stem, if not all.
     only: str | None = None
+    # A copy of a source's archive fetched by hand, where its host refuses scripts (cores).
+    archive: Path | None = None
 
 
 def year_start_jd(year: int) -> float:
@@ -379,6 +382,12 @@ def impacts(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Write impact craters and deposits, and their places when they struck (Impact Earth)."""
     count = fetch_impacts(args.out)
     return _say(f"wrote {count} impact craters and deposits to {args.out}")
+
+
+def cores(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write sediment cores dated by lead-210 and caesium-137 (Foucher et al. 2021, CC BY 4.0)."""
+    count = write_cores(args.out, source=args.archive)
+    return _say(f"wrote {count} sediment cores to {args.out}")
 
 
 def caves(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1130,6 +1139,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         "write impact craters and deposits, and their places when they struck (Impact Earth)",
         "output JSON file",
     ),
+    "cores": (
+        cores,
+        "write sediment cores dated by lead-210 and caesium-137 (Foucher et al. 2021, CC BY 4.0)",
+        "output JSON file",
+    ),
     "caves": (
         caves,
         "write caves' dated speleothems: their spans and clocks (SISALv3, CC BY 4.0)",
@@ -1613,6 +1627,15 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
 }
 
 
+#: The commands that read a data file of the site's, and what each reads.
+SOURCE_HELP: dict[str, str] = {
+    "p3k14c": "the site's radiocarbon curves file",
+    "tree-of-life": "the fossils file naming genera",
+    "impact-pictures": "the site's impact craters file",
+    "pictures": "data file naming Wikipedia titles",
+}
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Parse arguments and run the chosen command."""
     parser = argparse.ArgumentParser(prog="histeclipse-pipeline", description=__doc__)
@@ -1638,22 +1661,16 @@ def main(argv: Sequence[str] | None = None) -> int:
                 default=None,
                 help="fit only these planets' moons (uranus,neptune), keeping the rest as filed",
             )
-        if name == "p3k14c":
+        if name == "cores":
             _ = command.add_argument(
-                "--source", type=Path, required=True, help="the site's radiocarbon curves file"
+                "--archive",
+                type=Path,
+                default=None,
+                help="the database's zip fetched by hand, if PANGAEA refuses the download",
             )
-        if name == "tree-of-life":
-            _ = command.add_argument(
-                "--source", type=Path, required=True, help="the fossils file naming genera"
-            )
-        if name == "impact-pictures":
-            _ = command.add_argument(
-                "--source", type=Path, required=True, help="the site's impact craters file"
-            )
+        if name in SOURCE_HELP:
+            _ = command.add_argument("--source", type=Path, required=True, help=SOURCE_HELP[name])
         if name == "pictures":
-            _ = command.add_argument(
-                "--source", type=Path, required=True, help="data file naming Wikipedia titles"
-            )
             _ = command.add_argument(
                 "--must-mention",
                 default=None,

@@ -1062,6 +1062,12 @@
     "url": "https://doi.org/10.5194/essd-13-4951-2021",
     "licence": "CC BY 4.0"
   },
+  "foucherCores": {
+    "name": "Global review of 137Cs and 210Pbxs fallout (Foucher et al. 2021, PANGAEA)",
+    "kind": "dataset",
+    "url": "https://doi.org/10.1594/PANGAEA.931493",
+    "licence": "CC BY 4.0"
+  },
   "fowell1994": {
     "name": "Fowell et al. 1994",
     "kind": "paper",
