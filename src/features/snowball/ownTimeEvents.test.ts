@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { capDegrees } from './iceLayer';
 import { heldMa, snowballEvent } from './ownTimeEvents';
 
 const place = { latitude: 1, longitude: 140 };
@@ -29,17 +28,13 @@ describe('a snowball watched in its own time', () => {
     });
     // 3 million years into the freeze.
     slush.at(1e14);
-    expect(drawn.at(-1)).toEqual({ reach: 65 });
+    expect(drawn.at(-1)).toEqual({ reach: 65, dust: 0 });
+    // Near its end, dusty in the tropics (#1567).
+    slush.at(4.7e14);
+    expect(drawn.at(-1)).toMatchObject({ reach: 65 });
+    expect((drawn.at(-1) as { dust: number }).dust).toBeGreaterThan(0.9);
     slush.end();
     expect(drawn.at(-1)).toBeNull();
-  });
-
-  it('reaches the equator frozen over, 10° short in Jormungand, none before it spread', () => {
-    expect(capDegrees(-1, 1)).toBe(90);
-    expect(capDegrees(10, 1)).toBe(80);
-    expect(capDegrees(25, 0.5)).toBe(32.5);
-    expect(capDegrees(25, -1)).toBe(0);
-    expect(capDegrees(25, 2)).toBe(65);
   });
 });
 

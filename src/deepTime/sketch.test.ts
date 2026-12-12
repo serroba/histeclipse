@@ -22,6 +22,7 @@ import {
   WATER_OLDEST_MA,
   WATER_STRIKE_LIST,
   waterStrikesPassed,
+  dustAt,
 } from './sketch';
 
 const choices = {
@@ -138,6 +139,15 @@ describe('the sketch', () => {
       iceEdge: -1,
       questions: ['land', 'snowball'],
     });
+  });
+
+  it('darkens a snowball’s ice with dust only late in it, none outside one (#1567)', () => {
+    expect(sketchAt(1000, choices, true).iceDust).toBe(0);
+    expect(sketchAt(710, choices, true).iceDust).toBe(0);
+    expect(sketchAt(659, choices, true).iceDust).toBeGreaterThan(0.95);
+    const sturtian = SNOWBALL_EPISODES.find((each) => each.name === 'Sturtian');
+    if (sturtian === undefined) throw new Error('no Sturtian');
+    expect(dustAt(sturtian, (sturtian.old + 3 * sturtian.young) / 4)).toBeCloseTo(0.5);
   });
 
   it('lists the episodes youngest first, each with its edges in order', () => {

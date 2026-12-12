@@ -13,7 +13,7 @@ import type { OwnTimeEvent } from '../ownTime';
 import { glaciationOf, type GlaciationId } from './glaciations';
 import { co2Chart } from './co2Chart';
 import { capDegrees, iceLayer } from './iceLayer';
-import { iceReach, lasted, lingersOf, phasesOf } from './phases';
+import { iceDust, iceReach, lasted, lingersOf, phasesOf } from './phases';
 
 /** How far out a glaciation is watched from: the ice over the whole globe. */
 const ICE_DISTANCE = 3.2;
@@ -26,7 +26,7 @@ const OUTSIDE_MA = 0.1;
 /** What a glaciation's clock says it draws. */
 function drawnText(model: SnowballModel): string {
   const choice = SNOWBALL_CHOICES[model];
-  return `Drawn to illustrate: white, the ice, reaching as the “${choice.label}” hypothesis says, chosen under “Snowball ice”. It is drawn spreading over 10,000 years, an assumption, and melting over 2,000, as Hoffman et al. read Hyde et al.’s model; the continents held where they were as it began.`;
+  return `Drawn to illustrate: white, the ice, reaching as the “${choice.label}” hypothesis says, chosen under “Snowball ice”. It is drawn spreading over 10,000 years, an assumption, and melting over 2,000, as Hoffman et al. read Hyde et al.’s model; its ridges are painted, and the dust darkening the tropics late in the freeze follows Abbot & Pierrehumbert’s model; the continents held where they were as it began.`;
 }
 
 /** Where deep time is held while `id`'s clock is open: just before it began. */
@@ -63,7 +63,10 @@ export function snowballEvent(
       const ice = tools.layer(iceLayer);
       return {
         at(seconds) {
-          ice.update({ reach: capDegrees(edge, iceReach(length, seconds)) });
+          ice.update({
+            reach: capDegrees(edge, iceReach(length, seconds)),
+            dust: iceDust(length, seconds),
+          });
         },
         end() {
           ice.update(null);

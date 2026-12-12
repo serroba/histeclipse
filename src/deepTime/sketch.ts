@@ -305,10 +305,22 @@ export interface Sketch {
   readonly land: number;
   /** Ice poleward of this latitude, degrees; 90 draws none. */
   readonly iceEdge: number;
+  /**
+   * Dust darkening the ice in the tropics, 0–1 (#1567): none in a snowball's first half, rising
+   * to its end, as models gather it while CO₂ builds (Abbot & Pierrehumbert 2010). Illustrated.
+   */
+  readonly iceDust: number;
   /** Whether the land is a reconstruction's continents (#1149) rather than invented. */
   readonly reconstructed: boolean;
   readonly questions: readonly SketchQuestion[];
   readonly episode: SnowballEpisode | null;
+}
+
+/** How dusty a snowball's ice is at `ma`, 0–1: none until halfway, then rising to its end. */
+export function dustAt(episode: SnowballEpisode, ma: number): number {
+  const through = (episode.old - ma) / (episode.old - episode.young);
+  const t = Math.min(1, Math.max(0, (through - 0.5) / 0.5));
+  return t * t * (3 - 2 * t);
 }
 
 /**
@@ -326,6 +338,7 @@ export function sketchAt(ma: number, choices: SketchChoices, continentsDrawn: bo
       kind: 'magma',
       land: 0,
       iceEdge: 90,
+      iceDust: 0,
       reconstructed: false,
       // Before the impact, how fast Earth grew (#1219).
       questions: [
@@ -348,6 +361,7 @@ export function sketchAt(ma: number, choices: SketchChoices, continentsDrawn: bo
     kind: 'ocean',
     land: continentsDrawn ? 0 : landShare(choices.land, ma),
     iceEdge,
+    iceDust: episode === null ? 0 : dustAt(episode, ma),
     reconstructed: continentsDrawn,
     questions,
     episode,

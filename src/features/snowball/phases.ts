@@ -219,6 +219,16 @@ export function lingersOf(id: GlaciationId): readonly number[] {
 }
 
 /**
+ * How dusty the ice is at `seconds` (#1567), 0–1: none until halfway through the freeze, rising
+ * to the melt, as models gather dust while CO₂ builds (Abbot & Pierrehumbert 2010); an
+ * illustration, as deep time's sketch draws it.
+ */
+export function iceDust(length: number, seconds: number): number {
+  const t = Math.min(1, Math.max(0, (seconds / length - 0.5) / 0.5));
+  return t * t * (3 - 2 * t);
+}
+
+/**
  * How far the ice reaches at `seconds` since it began to spread, 0 (none) to 1 (as far as the
  * chosen snowball goes): spreading over `SPREAD`, held, then retreating over `RETREAT`.
  */

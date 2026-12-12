@@ -64,6 +64,8 @@ export function surfaceUniforms(): Record<string, IUniform> {
     sketchPlates: { value: 0 },
     sketchLevel: { value: 2 },
     sketchIceEdge: { value: 90 },
+    // The snowball ice's dust, 0–1 (#1567).
+    iceDust: { value: 0 },
     paleoGrid: { value: new Vector2(361, 181) },
     seaDepth: { value: 11_000 },
     landHeight: { value: 6_500 },
@@ -333,6 +335,7 @@ export class EarthSurfaces {
       sketchLevel: levelForShare(this.#sketchField.shares, sketch.land),
       sketchIceEdge: sketch.iceEdge,
       sketchPlates: sketch.reconstructed === true ? 1 : 0,
+      iceDust: sketch.iceDust ?? 0,
     });
     this.#molten ??= createFade((value) => {
       this.#host.uniforms['sketchMolten'] = { value };

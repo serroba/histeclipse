@@ -132,4 +132,6 @@ export interface SurfaceSketch {
   readonly iceEdge: number;
   /** The land is the plates' continents, as their masks draw them (#1149), not invented. */
   readonly reconstructed?: boolean;
+  /** Dust darkening the ice in the tropics, 0–1, late in a snowball (#1567). */
+  readonly iceDust?: number;
 }

@@ -1,22 +1,20 @@
 /**
  * Before the elevation maps on the Earth shader: the plain globe and its grid, a second
  * reconstruction's continents (outlined for the Plates layer, or as a sketch's land, #1149), and
- * the sketch of a hypothesis: molten, or ocean with land, ice poleward of an edge. Needs srgb
- * and overlayMap defined before it.
+ * the sketch of a hypothesis: molten, or ocean with land, ice poleward of an edge, drawn as the
+ * vignettes paint it (#1567). Needs srgb and overlayMap defined before it.
  */
-import { DataTexture, LinearFilter, RedFormat, RepeatWrapping, UnsignedByteType } from 'three';
+import type { DataTexture } from 'three';
 
 import { LAND_NOISE_GRID, landNoise, shareAtOrAbove } from '../deepTime/landScheme';
+import { ICE_SURFACE, iceGridTexture, iceNoise, redGreen } from './iceShader';
 
-/** The sketch's noise field as a texture, made once, wrapping east–west. */
+/** The sketch's noise fields as a texture, made once, wrapping both ways. */
 export function sketchTexture(): { readonly texture: DataTexture; readonly shares: Float64Array } {
   const { columns, rows } = LAND_NOISE_GRID;
   const field = landNoise(columns, rows);
-  const texture = new DataTexture(field, columns, rows, RedFormat, UnsignedByteType);
-  texture.wrapS = RepeatWrapping;
-  texture.minFilter = LinearFilter;
-  texture.magFilter = LinearFilter;
-  texture.needsUpdate = true;
+  // The land's noise in red; the snowball ice's in green (#1567), wrapping both ways for it.
+  const texture = iceGridTexture(redGreen(field, iceNoise(columns, rows)));
   return { texture, shares: shareAtOrAbove(field, columns, rows) };
 }
 
@@ -33,6 +31,7 @@ export const SKETCH = /* glsl */ `
   uniform float sketchPlates;
   uniform float sketchLevel;
   uniform float sketchIceEdge;
+  ${ICE_SURFACE}
 
   // No map before the elevation maps reach: a plain globe, with a graticule every 30 degrees so
   // it still reads as a sphere turning.
@@ -101,8 +100,11 @@ export const SKETCH = /* glsl */ `
     }
     // The one cross-faded into the other (#1140): the change itself is within a frame of play.
     vec3 color = mix(ocean, molten, sketchMolten);
-    color = mix(color, srgb(vec3(0.92, 0.95, 0.99)), sketchIce(uv));
-    return mix(color, srgb(vec3(0.42, 0.50, 0.62)), 0.35 * gridLine(uv));
+    float ice = sketchIce(uv);
+    // Only in a snowball (a uniform, so the derivatives the cracks take stay defined).
+    if (sketchIceEdge < 90.0) color = mix(color, iceSurface(overlayMap, uv), ice);
+    // Fainter over the ice, so the ridges read; still there, so it reads as a sketch.
+    return mix(color, srgb(vec3(0.42, 0.50, 0.62)), (0.35 - 0.25 * ice) * gridLine(uv));
   }
 
   // Under a sketch's ice, a reconstruction's continents keep only their outline.
