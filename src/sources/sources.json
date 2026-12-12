@@ -2926,6 +2926,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.epsl.2008.09.030"
   },
+  "reid2019": {
+    "name": "Reid et al. 2019",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/ab4a11"
+  },
   "rhodes2011": {
     "name": "Rhodes 2011",
     "kind": "paper",
@@ -3567,6 +3572,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1017/S0016756818000808",
     "licence": "CC BY 4.0"
+  },
+  "wegg2015": {
+    "name": "Wegg, Gerhard & Portail 2015",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/stv745"
   },
   "wellman2023": {
     "name": "Wellman et al. 2023",

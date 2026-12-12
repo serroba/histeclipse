@@ -4,6 +4,7 @@ import { amocFeature } from './amoc';
 import { asteroidsFeature } from './asteroids';
 import { cometsFeature } from './comets';
 import { heliosphereFeature } from './heliosphere';
+import { milkyWayFeature } from './milkyWay';
 import { boundariesFeature } from './boundaries';
 import { carbonMadeFeature } from './carbonMade';
 import { cavesFeature } from './caves';
@@ -62,6 +63,7 @@ export const FEATURES: readonly Feature[] = [
   asteroidsFeature,
   cometsFeature,
   heliosphereFeature,
+  milkyWayFeature,
   telescopesFeature,
   volcanoesFeature,
   boundariesFeature,

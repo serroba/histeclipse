@@ -1,0 +1,14 @@
+{
+  "title": "The Sun’s place in the Milky Way",
+  "what": "Our Galaxy seen face on from its north pole: the spiral arms, the long bar across the centre, Sagittarius A* at the middle, and the Sun some 26,600 light-years out, between the Sagittarius–Carina and Perseus arms, in the Local arm.",
+  "sources": ["reid2019", "wegg2015"],
+  "how": "The arms are those Reid and others (2019) fitted to about 200 parallaxes of masers around very young massive stars, measured by the VLBA and VERA: each a log-periodic spiral, ln(R/R_kink) = −(β − β_kink) tan ψ, with a different pitch angle ψ either side of a kink, as their Table 2 gives it. They are drawn solid over the azimuths their parallaxes reach, as a band one standard deviation of the arm’s width either side, widening outward as the paper has it. The four inner arms are carried on, dashed, into the fourth Galactic quadrant to where each touches the line of sight, as the paper held them to the tangencies seen in CO and H I; the site checks that the drawn arms meet those tangencies within half a degree. The Sun is 8.15 kpc from the centre and 5.5 ± 5.8 pc above the midplane (their adopted fit), so close to it that face on it sits in the plane. The bar is a line 5.0 kpc either side of the centre at 30.5°, the middle of the 28° to 33° from the line of sight that Wegg, Gerhard and Portail (2015) found, its near end towards the way the Galaxy turns. How long the Sun takes to go round, about 203 million years, is this site’s sum: a circle of 8.15 kpc at the Sun’s 247 km/s.",
+  "others": "The arms beyond the Galactic centre are not drawn: no parallaxes reach them yet, and the paper fits none there. Only the bar’s length and angle are measured, not its width, so it is drawn as a line. The real orbit is not a circle and the speed not steady, so the Sun’s galactic year is an estimate, and other values of the Sun’s distance and speed give other years. The arms turn more slowly than the stars, and their positions in the past are not known: the map is of today. The Galaxy’s edge is not marked, for it has none sharp.",
+  "certainty": [
+    "Firm: the Sun’s distance from the centre (8.15 ± 0.15 kpc) and its speed round it (247 ± 4 km/s), from the masers’ motions.",
+    "Measured where the parallaxes reach: the near arms’ shapes, each within a few degrees of pitch.",
+    "Carried on by the fits’ tangencies: the inner arms in the fourth quadrant, drawn dashed.",
+    "Measured from star counts: the bar’s length and angle; its width is not drawn."
+  ],
+  "reading": ["reid2019", "wegg2015"]
+}

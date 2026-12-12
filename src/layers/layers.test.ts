@@ -41,7 +41,14 @@ describe('the layers', () => {
       'telescopes',
     ]);
     // New layers join at the end: the comets (#1329) after the fossils, then the snowballs
-    // (#1547) and the caves (#1493).
-    expect(LAYERS.slice(-5)).toEqual(['fossils', 'comets', 'heliosphere', 'snowball', 'caves']);
+    // (#1547), the caves (#1493) and the Milky Way.
+    expect(LAYERS.slice(-6)).toEqual([
+      'fossils',
+      'comets',
+      'heliosphere',
+      'snowball',
+      'caves',
+      'milkyWay',
+    ]);
   });
 });

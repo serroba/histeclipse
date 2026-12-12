@@ -1,0 +1,144 @@
+/**
+ * Beside the globe while the Milky Way layer is on: our Galaxy face on (`galaxyMap.ts`), the Sun
+ * marked, and what the Sun's place is in words. A tap on an arm, or its name picked from the
+ * menu, picks it and says how far its shape is measured; another tap lets it go. Whom to credit is under it; the
+ * layer's Why says more.
+ */
+
+import type { Point } from '../../astro/milkyWay';
+import type { LayerFactory } from '../../globe/layerHost';
+import { element } from '../../ui/dom';
+import { joinGlobePanels } from '../../ui/globePanels';
+import { armText, galaxyMap, MAP_SIZE, sunText, type GalaxyMap } from './galaxyMap';
+import './milkyWay.css';
+
+const SVG = 'http://www.w3.org/2000/svg';
+
+function svg<K extends keyof SVGElementTagNameMap>(
+  tag: K,
+  attributes: Readonly<Record<string, string>>,
+  text?: string,
+): SVGElementTagNameMap[K] {
+  const node = document.createElementNS(SVG, tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+const at = ([x, y]: Point) => ({ x: x.toFixed(1), y: y.toFixed(1) });
+
+/** The map, its arms each a group to pick by `data-arm`. */
+function drawn(map: GalaxyMap): SVGSVGElement {
+  const root = svg('svg', {
+    viewBox: `0 0 ${String(MAP_SIZE)} ${String(MAP_SIZE)}`,
+    class: 'galaxy-map',
+    role: 'img',
+    'aria-label':
+      'The Milky Way face on: spiral arms round a central bar, the Sun below the centre in the Local arm.',
+  });
+  const centre = at(map.centre);
+  for (const ring of map.rings) {
+    root.append(
+      svg('circle', { cx: centre.x, cy: centre.y, r: ring.r.toFixed(1), class: 'galaxy-ring' }),
+      svg(
+        'text',
+        { x: centre.x, y: (map.centre[1] - ring.r - 2).toFixed(1), class: 'galaxy-ring-text' },
+        ring.text,
+      ),
+    );
+  }
+  for (const arm of map.arms) {
+    const group = svg('g', { class: 'galaxy-arm', 'data-arm': arm.id });
+    const title = svg('title', {}, arm.name);
+    group.append(
+      title,
+      svg('path', { d: arm.band, class: 'galaxy-arm-band' }),
+      svg('path', { d: arm.measured, class: 'galaxy-arm-line' }),
+      ...(arm.extended === null
+        ? []
+        : [svg('path', { d: arm.extended, class: 'galaxy-arm-line is-extended' })]),
+    );
+    root.append(group);
+  }
+  const [near, far] = map.bar.map(at);
+  if (near !== undefined && far !== undefined) {
+    root.append(svg('line', { x1: near.x, y1: near.y, x2: far.x, y2: far.y, class: 'galaxy-bar' }));
+  }
+  const sun = at(map.sun);
+  root.append(
+    svg('circle', { cx: centre.x, cy: centre.y, r: '2.5', class: 'galaxy-centre' }),
+    svg(
+      'text',
+      // Beside the centre, below and to the right, clear of the bar.
+      {
+        x: (map.centre[0] + 6).toFixed(1),
+        y: (map.centre[1] + 10).toFixed(1),
+        class: 'galaxy-label is-centre',
+      },
+      'Sgr A*',
+    ),
+    svg('circle', { cx: sun.x, cy: sun.y, r: '3', class: 'galaxy-sun' }),
+    svg('text', { x: sun.x, y: (map.sun[1] + 12).toFixed(1), class: 'galaxy-label is-sun' }, 'Sun'),
+  );
+  return root;
+}
+
+/** Whether the panel shows, and the arm picked, if any. */
+export interface GalaxyView {
+  readonly picked: string | null;
+}
+
+/** The panel, made with what a tap on an arm does; null takes it away. */
+export function galaxyPanel(pick: (arm: string | null) => void): LayerFactory<GalaxyView | null> {
+  return (host) => {
+    const map = galaxyMap();
+    const picture = drawn(map);
+    // Every arm by name, to pick without a pointer: one line, where buttons for all seven would
+    // push the map off a phone's screen.
+    const menu = element(
+      'select',
+      { class: 'galaxy-pick', 'aria-label': 'Pick an arm' },
+      element('option', { value: '' }, 'Pick an arm…'),
+      ...map.arms.map((arm) => element('option', { value: arm.id }, arm.name)),
+    );
+    const said = element('p', { class: 'galaxy-said', 'aria-live': 'polite' }, sunText());
+    const root = element(
+      'section',
+      { class: 'galaxy-panel', 'aria-label': 'The Milky Way', hidden: '' },
+      picture,
+      menu,
+      said,
+      element(
+        'p',
+        { class: 'galaxy-credit' },
+        'Arms: Reid et al. 2019; dashed where carried on, none mapped beyond the centre. Bar: Wegg et al. 2015. From the north Galactic pole, turning clockwise.',
+      ),
+    );
+    joinGlobePanels(host.container, root, 6);
+    let picked: string | null = null;
+    const choose = (id: string): void => {
+      pick(id === picked ? null : id);
+    };
+    menu.addEventListener('change', () => {
+      pick(menu.value === '' ? null : menu.value);
+    });
+    for (const group of picture.querySelectorAll<SVGGElement>('.galaxy-arm')) {
+      group.addEventListener('click', () => {
+        choose(group.dataset['arm'] ?? '');
+      });
+    }
+    return {
+      update(view) {
+        root.hidden = view === null;
+        if (view === null || view.picked === picked) return;
+        picked = view.picked;
+        for (const group of picture.querySelectorAll<SVGGElement>('.galaxy-arm')) {
+          group.classList.toggle('is-picked', group.dataset['arm'] === picked);
+        }
+        menu.value = picked ?? '';
+        const arm = map.arms.find((each) => each.id === picked);
+        said.textContent = arm === undefined ? sunText() : armText(arm);
+      },
+    };
+  };
+}
