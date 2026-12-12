@@ -243,6 +243,14 @@
       "writes": ["public/textures/ice-skin-detail.webp", "public/textures/ice-skin-normals.webp"],
       "fetches": ["ambientcg.com", "dl.polyhaven.org"]
     },
+    "histeclipse-pipeline crater-skin": {
+      "what": "write Chicxulub's crater close up: CC0 rock and ground textures, packed",
+      "writes": [
+        "public/textures/crater-skin-detail.webp",
+        "public/textures/crater-skin-normals.webp"
+      ],
+      "fetches": ["dl.polyhaven.org"]
+    },
     "histeclipse-pipeline lava-skin": {
       "what": "write the flood lavas' skin close up: CC0 lava textures, packed",
       "writes": ["public/textures/lava-skin-detail.webp", "public/textures/lava-skin-normals.webp"],

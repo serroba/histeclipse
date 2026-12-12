@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { Texture, TextureLoader } from 'three';
 
 import { assembleEarthParts, MAX_SAMPLERS, samplerCount } from '../../globe/earthParts';
 import { earthFragment } from '../../globe/earthShader';
@@ -34,8 +35,10 @@ describe('the strike’s ground, a part of the Earth shader (#1175, #1176)', () 
     const uniforms = STRIKE_GROUND_PART.uniforms();
     const dataset: Record<string, string> = {};
     let frames = 0;
+    const load = vi.spyOn(TextureLoader.prototype, 'load').mockReturnValue(new Texture());
     const host = {
       container: { dataset },
+      onEarth: { add: vi.fn() },
       earthPart: () => uniforms,
       requestRender: () => {
         frames += 1;
@@ -58,6 +61,10 @@ describe('the strike’s ground, a part of the Earth shader (#1175, #1176)', () 
     layer.update(null);
     expect(uniforms.strikeActive.value).toBe(0);
     expect(dataset['strikeGround']).toBe('off');
-    expect(frames).toBe(2);
+    // Each moment drawn once by the ground, once by the crater's skin (#1583).
+    expect(frames).toBe(4);
+    expect(dataset['craterSkin']).toBe('false');
+    layer.dispose?.();
+    load.mockRestore();
   });
 });
