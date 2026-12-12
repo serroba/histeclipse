@@ -1,9 +1,18 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Scene, type Group, type Mesh, type MeshBasicMaterial, type Sprite } from 'three';
+import {
+  PerspectiveCamera,
+  Scene,
+  Sprite,
+  SpriteMaterial,
+  Group,
+  type Mesh,
+  type MeshBasicMaterial,
+  type WebGLRenderer,
+} from 'three';
 
 import type { LayerHost } from '../../globe/layerHost';
-import { fumesLayer } from './fumesLayer';
+import { fadeNear, fumesLayer } from './fumesLayer';
 import { LAVA_FLOWS_PART } from './lavaFlowsPart';
 import { siberianFuming } from './fumesModel';
 
@@ -102,5 +111,43 @@ describe('the Siberian Traps fuming on the globe (#1192)', () => {
     made.update(null);
     expect(lava.lavaCover.value).toBe(0);
     expect(lava.lavaHeat.value).toBe(0);
+  });
+});
+
+describe('a plume close up (#1578)', () => {
+  it('fades as the camera comes within a few of its sizes, and keeps the opacity it was given', () => {
+    const sprite = new Sprite(new SpriteMaterial({ opacity: 0.6 }));
+    sprite.scale.setScalar(0.02);
+    fadeNear(sprite);
+    const camera = new PerspectiveCamera();
+    // Neither hook reads the renderer.
+    const renderer = Object.create(null) as WebGLRenderer;
+    const drawn = (distance: number): number => {
+      camera.position.set(0, 0, distance);
+      camera.updateMatrixWorld();
+      sprite.onBeforeRender(
+        renderer,
+        new Scene(),
+        camera,
+        sprite.geometry,
+        sprite.material,
+        new Group(),
+      );
+      const opacity = sprite.material.opacity;
+      sprite.onAfterRender(
+        renderer,
+        new Scene(),
+        camera,
+        sprite.geometry,
+        sprite.material,
+        new Group(),
+      );
+      return opacity;
+    };
+    expect(drawn(1)).toBeCloseTo(0.6);
+    expect(drawn(0.02)).toBe(0);
+    expect(drawn(0.065)).toBeGreaterThan(0);
+    expect(drawn(0.065)).toBeLessThan(0.6);
+    expect(sprite.material.opacity).toBe(0.6);
   });
 });

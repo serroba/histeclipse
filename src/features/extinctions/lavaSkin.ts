@@ -96,9 +96,11 @@ const FRAGMENT = /* glsl */ `
     vec4 a = skinSides(lavaDetail, coarse, w);
     vec4 b = skinSides(lavaDetail, middle, w);
     vec4 c = skinSides(lavaDetail, fine, w);
-    // How hot here, 0 to 1, as the part draws it, flickering as the clock plays.
+    // How strongly the part glows here, 0 to 0.75: the same sum, so close up is never brighter.
     float flicker = 0.8 + 0.2 * sin(lavaTime * 9.0 + n.x * 40.0 + n.z * 31.0);
-    float hot = clamp(field.y * lavaHeat * flicker * 1.4, 0.0, 1.0);
+    float heat = clamp(field.y * lavaHeat * flicker, 0.0, 1.0);
+    float strength = 0.75 * heat;
+    float hot = smoothstep(0.1, 0.6, heat);
     // Shading about mid-grey, each scale over the last: the basalt's, or the hot crust's.
     float shade = mix(a.r, a.b, hot) - 0.5;
     shade += middleIn * (mix(b.r, b.b, hot) - 0.5);
@@ -107,12 +109,12 @@ const FRAGMENT = /* glsl */ `
     vec3 sun = skinSun(n);
     float relief = clamp((dot(bumped, sun) - dot(n, sun)) * 4.0, -1.0, 1.0);
     vec3 basalt = vec3(0.045, 0.042, 0.04) * max(0.3, 1.0 + 1.2 * shade + 0.5 * relief);
-    // Where it is hot, the cracks glow: dull red, orange only where hottest.
+    // That glow carried by the crust's cracks alone, only its brightest where it is cooler: dull
+    // red, orange only where hottest, as the part's.
     float cracks = mix(a.g, middleIn > 0.5 ? b.g : a.g, 0.6);
-    vec3 glow = mix(vec3(0.6, 0.1, 0.03), vec3(1.0, 0.55, 0.15), cracks * hot);
-    // Only where it is truly hot: the fronts and the vents.
-    float glowing = smoothstep(0.2, 0.7, hot) * smoothstep(0.25, 0.8, cracks);
-    vec3 color = mix(basalt, glow * (0.5 + cracks), glowing);
+    vec3 glow = mix(vec3(0.6, 0.1, 0.03), vec3(0.95, 0.5, 0.12), heat * heat);
+    float glowing = smoothstep(1.0 - 0.8 * strength, 1.0, cracks) * min(1.0, 2.5 * strength);
+    vec3 color = mix(basalt, glow, glowing);
     gl_FragColor = vec4(color, cover);
     #include <colorspace_fragment>
   }
