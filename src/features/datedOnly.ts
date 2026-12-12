@@ -1,6 +1,6 @@
 /**
  * "Show what this method dated" (#1485): one dating method's records alone, on the layers that
- * can (the volcanoes, Humans, Caves). The method is the view's `dated`, so a link keeps it; each
+ * can (the volcanoes, Humans, Caves, Impacts, Fossils). The method is the view's `dated`, so a link keeps it; each
  * such layer shows only what it dated, says so, and offers to show everything again.
  */
 

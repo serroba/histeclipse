@@ -50,6 +50,7 @@ from histeclipse_pipeline.gw170817 import fetch_gw170817
 from histeclipse_pipeline.heliosphere import fetch_heliosphere
 from histeclipse_pipeline.holocene_stacks import fetch_holocene_stacks
 from histeclipse_pipeline.holocene_temperature import fetch_holocene_temperature
+from histeclipse_pipeline.ice_skin import fetch_ice_skin
 from histeclipse_pipeline.iceoutlines import fetch_outlines
 from histeclipse_pipeline.icesheets import fetch_icesheets
 from histeclipse_pipeline.ics import fetch_chart
@@ -515,6 +516,12 @@ def saturn_rings(args: Arguments) -> int:  # pragma: no cover - needs network ac
     """Write Saturn's rings' texture: Voyager's opacity, Cassini's colour (public/textures)."""
     width = fetch_saturn_rings(args.out, Path(".cache/saturn-rings"))
     return _say(f"wrote the rings, {width} pixels across, to {args.out}")
+
+
+def ice_skin(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the snowball ice's skin close up: CC0 snow and ice, packed (public/textures)."""
+    side = fetch_ice_skin(args.out, Path(".cache/ice-skin"))
+    return _say(f"wrote the ice skin, {side} pixels a side, to {args.out}")
 
 
 def planet_keys(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1217,6 +1224,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         saturn_rings,
         "write Saturn's rings' texture: Voyager's optical depth, Cassini's colour",
         "output PNG file (public/textures/planets/saturn-rings.png)",
+    ),
+    "ice-skin": (
+        ice_skin,
+        "write the snowball ice's skin close up: CC0 snow and ice textures, packed",
+        "output folder (public/textures)",
     ),
     "planet-keys": (
         planet_keys,
