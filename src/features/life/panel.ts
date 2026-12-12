@@ -127,7 +127,7 @@ function frame(actions: PanelActions, why: HTMLElement | null) {
     body,
   );
   root.hidden = true;
-  return { ...parts, body, root, setFolded };
+  return { ...parts, playFolded, body, root, setFolded };
 }
 
 /** What the story's parts are drawn with, and what drawing them leaves to keep. */
@@ -359,6 +359,9 @@ export function createLifePanel(actions: PanelActions, why: HTMLElement | null =
         };
       }
       made.play.textContent = playing ? 'Play from the start' : 'Play its story';
+      // Folded, it says the same, by a sign: never ▶ beside the time bar's ❚❚ (#1613).
+      made.playFolded.textContent = playing ? '↺' : '▶';
+      made.playFolded.setAttribute('aria-label', made.play.textContent);
       drawMoment(made, told, kept.drawn, ma, { pictures, living });
     },
   };

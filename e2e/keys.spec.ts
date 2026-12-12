@@ -86,6 +86,34 @@ test('an eclipse plays and pauses on Space, and steps a minute on the arrows', a
   expect(problems).toEqual([]);
 });
 
+test('in full view Space still pauses a playing eclipse, and ▶ says when it starts over (#1613)', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const slider = page.getByRole('slider', { name: 'Time relative to greatest eclipse' });
+  const play = page.locator('.scrubber-play');
+  await test.step('Given a newly picked eclipse, its ▶ named for going to its start', async () => {
+    await page.goto('./?t=2025-03-14T06:59&sel=lunar:2025-03-14');
+    await globeRendered(page);
+    await expect(play).toHaveAccessibleName('Play from the eclipse’s start');
+  });
+  await test.step('When it plays and they hide the panels for a full view', async () => {
+    await page.keyboard.press('Space');
+    await expect(play).toHaveAccessibleName('Pause');
+    await page.getByRole('button', { name: 'Hide the panels for a full view' }).click();
+    await expect(slider).toBeHidden();
+  });
+  await test.step('Then Space pauses it where it is, and Show controls finds ▶ going on from there', async () => {
+    await page.keyboard.press('Space');
+    await page.getByRole('button', { name: 'Show controls' }).click();
+    await expect(play).toHaveAccessibleName('Play');
+    const minutes = await valueOf(slider);
+    await page.waitForTimeout(500);
+    await expect(slider).toHaveValue(String(minutes));
+  });
+  expect(problems).toEqual([]);
+});
+
 test('a sheet over the page takes the keys: the tree through time, not the years beneath', async ({
   page,
 }) => {
