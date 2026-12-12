@@ -12,6 +12,7 @@
 
 import { element } from './dom';
 import './tour.css';
+import { placeBubble } from './tourPlace';
 import { TOUR_STOPS, type TourStop } from './tourStops';
 
 export type { TourStop } from './tourStops';
@@ -67,28 +68,14 @@ function firstOnScreen(
   return -1;
 }
 
-const MARGIN = 12;
 /** How long a stop follows its control after it is shown. */
 const SETTLE_MS = 1000;
-const GAP = 12;
 
-/**
- * Where the bubble goes beside `target`: under it when there is room, else above it, and
- * kept inside the window either way.
- */
-export function placeBubble(
-  target: { top: number; bottom: number; left: number; width: number },
-  bubble: { width: number; height: number },
-  view: { width: number; height: number },
-): { left: number; top: number } {
-  const below = target.bottom + GAP;
-  const above = target.top - GAP - bubble.height;
-  const fitsBelow = below + bubble.height <= view.height - MARGIN;
-  const top =
-    fitsBelow || above < MARGIN ? Math.min(below, view.height - MARGIN - bubble.height) : above;
-  const centred = target.left + target.width / 2 - bubble.width / 2;
-  const left = Math.min(Math.max(centred, MARGIN), view.width - MARGIN - bubble.width);
-  return { left: Math.max(left, MARGIN), top: Math.max(top, MARGIN) };
+/** "2 of 5": where `index` stands among the stops whose control is on screen now (#1593). */
+function countOf(within: ParentNode, stops: readonly TourStop[], index: number): string {
+  const here = stops.filter((each, at) => at === index || onScreen(within, each.targets) !== null);
+  const stop = stops[index];
+  return `${String(stop === undefined ? 0 : here.indexOf(stop) + 1)} of ${String(here.length)}`;
 }
 
 export interface Tour {
@@ -224,7 +211,7 @@ function wire(
 }
 
 /** What a visitor can press. */
-const CONTROLS = 'button, a[href], input, select, summary, [role="button"]';
+export const CONTROLS = 'button, a[href], input, select, summary, [role="button"]';
 
 /**
  * Whether pressing `control` takes the visitor somewhere of their own (#1593): anything but the
@@ -307,7 +294,9 @@ export function createTour(
     escape: stop,
     resize: place,
     press: (control) => {
+      // Its own control pressed (a Try it) may move it, as the bar does when ▶ adds its notes.
       if (leadsElsewhere(control, target)) end(false);
+      else settling.follow();
     },
   });
   const nextOnScreen = (index: number, step: 1 | -1): number =>
@@ -324,7 +313,7 @@ export function createTour(
     at = index;
     target = onScreen(within, current.targets);
     say(bubble, current);
-    bubble.count.textContent = `${String(index + 1)} of ${String(shown.length)}`;
+    bubble.count.textContent = countOf(within, shown, index);
     bubble.back.hidden = nextOnScreen(index - 1, -1) === -1;
     bubble.next.textContent = nextOnScreen(index + 1, 1) === -1 ? 'Done' : 'Next';
     if (target !== null) watch.observe(target);
@@ -368,30 +357,4 @@ export function createTour(
       if (firstVisit && !seenBefore(storage)) start();
     },
   };
-}
-
-/**
- * Put the tour on the page under `root`, its replay button in `line`, and start it on a first,
- * bare visit once the page has loaded and drawn: the rail and the bottom bar come in after the
- * page is laid out, and a stop measured before then would ring the wrong place, or be passed over.
- */
-export function mountTour(
-  root: HTMLElement,
-  line: HTMLElement,
-  firstVisit: boolean,
-  welcome: HTMLElement | null = null,
-): Tour {
-  const tour = createTour(root, undefined, TOUR_STOPS, welcome);
-  root.append(...tour.elements);
-  line.append(tour.replay);
-  const begin = (): void => {
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        tour.startIfFirstVisit(firstVisit);
-      });
-    });
-  };
-  if (document.readyState === 'complete') begin();
-  else window.addEventListener('load', begin, { once: true });
-  return tour;
 }

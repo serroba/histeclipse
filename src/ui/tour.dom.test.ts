@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { createTour, leadsElsewhere, placeBubble, type TourStop } from './tour';
+import { createTour, leadsElsewhere, type TourStop } from './tour';
+import { placeBubble } from './tourPlace';
 
 function storage(toured = false): Storage {
   const items = new Map<string, string>(toured ? [['histeclipse.toured', 'yes']] : []);
@@ -72,7 +73,8 @@ describe('the first visit tour', () => {
     next(tour)?.click();
     expect(titleOf(tour)).toBe('Rail');
     expect(next(tour)?.textContent).toBe('Done');
-    expect(bubble(tour).querySelector('.tour-count')?.textContent).toBe('3 of 3');
+    // Counted among the stops still there, so the count and Done agree (#1593).
+    expect(bubble(tour).querySelector('.tour-count')?.textContent).toBe('2 of 2');
   });
 
   it('Given the welcome, Then it waits while the tour runs and comes back when it ends', () => {
@@ -202,6 +204,22 @@ describe('where the bubble goes', () => {
     expect(placeBubble({ top: 700, bottom: 760, left: 100, width: 200 }, size, view)).toEqual({
       left: 100,
       top: 588,
+    });
+  });
+
+  it('Beside a control too tall for above or below, on the side with room (#1593)', () => {
+    const wide = { width: 1400, height: 900 };
+    const bubbleSize = { width: 360, height: 300 };
+    const rail = { top: 100, bottom: 800, left: 1350, width: 40 };
+    expect(placeBubble(rail, bubbleSize, wide)).toEqual({ left: 978, top: 300 });
+    const leftRail = { top: 100, bottom: 800, left: 10, width: 40 };
+    expect(placeBubble(leftRail, bubbleSize, wide)).toEqual({ left: 62, top: 300 });
+  });
+
+  it('With no room beside either, under or over it as before', () => {
+    expect(placeBubble({ top: 50, bottom: 760, left: 100, width: 200 }, size, view)).toEqual({
+      left: 100,
+      top: 688,
     });
   });
 

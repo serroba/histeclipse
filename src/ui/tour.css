@@ -121,6 +121,23 @@
   color: var(--ink);
 }
 
+/* A short screen (an iPhone SE, a phone on its side): a smaller bubble, scrolling within, so it
+   leaves the control and the page around it in view (#1593). */
+@media (max-height: 640px) {
+  .tour {
+    width: min(320px, calc(100vw - 24px));
+    max-height: 46vh;
+    padding: 10px 12px 8px;
+    overflow-y: auto;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .tour-title {
+    font-size: 13px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tour-ring {
     transition: none;

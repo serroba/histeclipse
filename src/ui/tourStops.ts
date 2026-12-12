@@ -55,16 +55,17 @@ export const TOUR_STOPS: readonly TourStop[] = [
   {
     targets: ['.hud-tools'],
     title: 'Where do I start?',
+    // Each named by its icon too: on a phone these buttons show the icon alone (#1593).
     text:
-      'Explore lists ready-made places to visit, grouped by subject (space, the Earth, life, ' +
-      'people) with the questions each one answers. Layers picks what is drawn on the globe, ' +
-      'such as temperatures, ocean currents, volcanoes or empires. Search finds a place, an ' +
-      'event or a word. Animals follows an animal’s family back through time; on a phone it ' +
-      'is under ⋯, with Boundaries and Full view.',
+      'Explore, the compass, lists ready-made places to visit, grouped by subject (space, the ' +
+      'Earth, life, people) with the questions each one answers. Layers, the stack of sheets, ' +
+      'picks what is drawn on the globe, such as temperatures, ocean currents, volcanoes or ' +
+      'empires. Search, the magnifying glass, finds a place, an event or a word. Animals, the ' +
+      'bone, follows an animal’s family back through time; on a phone it is under ⋯, with ' +
+      'Boundaries and Full view.',
     try:
-      'After the tour, open Explore: each place in it lists the questions it answers, such as ' +
-      '“What did an ' +
-      'ancient eclipse look like?”',
+      'After the tour, open Explore (the compass): each place in it lists the questions it ' +
+      'answers, such as “What did an ancient eclipse look like?”',
   },
   {
     targets: ['.viewpoints'],
@@ -90,10 +91,13 @@ export const TOUR_STOPS: readonly TourStop[] = [
     title: 'What else can I show?',
     text:
       'Each icon here adds something to the view: spacecraft, eclipses, volcanoes, empires, ' +
-      'warming, ocean currents and more. Tap one to switch it on, and again to switch it off; ' +
-      'rest the pointer on an icon, or open the last one, All layers, to read the names. Why ' +
-      'here? tells you what is at any spot ' +
-      'you tap on the globe, and where that information comes from.',
-    try: 'Switch on Eclipses: the year’s eclipses appear on the bar; pick one to see where the Moon’s shadow fell.',
+      'warming, ocean currents and more. Tap one to switch it on, and again to switch it off. ' +
+      'The icons have no words beside them: the last one, All layers, lists them all by name ' +
+      '(on a computer, resting the pointer on an icon names it too). The clicking arrow, Why ' +
+      'here?, tells you what is at any spot you tap on the globe, and where that ' +
+      'information comes from.',
+    try:
+      'Open All layers, the last icon, and switch on Eclipses: the year’s eclipses appear on ' +
+      'the bar; pick one to see where the Moon’s shadow fell.',
   },
 ];
