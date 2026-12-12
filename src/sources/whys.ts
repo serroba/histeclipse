@@ -32,6 +32,7 @@ import humans from './whys/humans.json' with { type: 'json' };
 import industrial from './whys/industrial.json' with { type: 'json' };
 import iceSurface from './whys/ice-surface.json' with { type: 'json' };
 import extinctions from './whys/extinctions.json' with { type: 'json' };
+import snowball from './whys/snowball.json' with { type: 'json' };
 import formation from './whys/formation.json' with { type: 'json' };
 import impacts from './whys/impacts.json' with { type: 'json' };
 import life from './whys/life.json' with { type: 'json' };
@@ -117,4 +118,5 @@ export const WHYS_CONTENT = {
   extinctions,
   industrial,
   dating,
+  snowball,
 };

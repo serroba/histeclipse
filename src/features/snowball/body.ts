@@ -1,0 +1,84 @@
+/**
+ * The snowball glaciations, the feature's body (#220, #1547): loaded the first time the layer is
+ * on in deep time, as its front (`index.ts`) asks. Their places loaded and drawn near each
+ * glaciation where the plates had them, a place's card when tapped, and play easing near each
+ * glaciation's start and end as deep time runs past.
+ */
+
+import { loadSnowballSites, type SnowballSites } from '../../data/snowball';
+import { loadOnce } from '../../state/loadOnce';
+import type { FeatureContext, FeatureInstance } from '../feature';
+import type { SnowballNeeds } from './needs';
+import { snowballLayer } from './snowballLayer';
+import {
+  pickedMark,
+  platesFact,
+  snowballCard,
+  snowballMarks,
+  snowballMoments,
+  snowballOn,
+  snowballText,
+  type SnowballMark,
+} from './view';
+
+export function mountSnowball(context: FeatureContext<SnowballNeeds>): FeatureInstance {
+  const onGlobe = context.globe.addLayer(snowballLayer);
+  const load = loadOnce<SnowballSites>({
+    fetch: () => loadSnowballSites(`${context.base}data/snowball.json`, context.fetchJson),
+    what: 'the snowball glaciations’ places',
+    context,
+  });
+  let loadOn = false;
+  let said: string | null = null;
+  let marks: readonly SnowballMark[] = [];
+  let latest: number | null = null;
+  // A place a passage opened before its mark was drawn: its card opens once it is.
+  let pending: string | null = null;
+
+  /** A place's card: whether it opened. */
+  function openCard(id: string): boolean {
+    const mark = pickedMark(marks, id);
+    const data = load.value();
+    if (mark === undefined || data === null || latest === null) return false;
+    context.cards.show(snowballCard(mark, platesFact(data, mark.site, latest)));
+    return true;
+  }
+
+  return {
+    show(state) {
+      const on = snowballOn(state);
+      loadOn = on;
+      latest = state.ma;
+      if (!on || state.ma === null) {
+        pending = null;
+        said = null;
+        marks = [];
+        onGlobe.update(null);
+        return;
+      }
+      const data = load.value();
+      if (data === null) {
+        load.want();
+        said =
+          load.status() === 'failed'
+            ? 'Could not load the snowball glaciations’ places.'
+            : 'Loading the snowball glaciations’ places…';
+        return;
+      }
+      marks = snowballMarks(data, state.ma);
+      onGlobe.update(marks);
+      said = snowballText(marks);
+      if (pending !== null && openCard(pending)) pending = null;
+    },
+    pick(id) {
+      pending = openCard(id) ? null : id;
+    },
+    unpick() {
+      pending = null;
+    },
+    said: () => said,
+    load: () => load.report(loadOn),
+    // Play eases near each glaciation's start and end while the layer is on.
+    finds: (state) => (state.layers.has('snowball') ? snowballMoments() : []),
+  };
+}

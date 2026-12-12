@@ -1,0 +1,38 @@
+/* The snowball glaciations' places (#1547): what is argued to have set one off as an ice-blue
+   ring, where one is read in the rocks as a small white dot, each named beside it. */
+.empire-label.snowball-mark {
+  width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  padding: 0;
+  border: 2px solid rgb(120 190 255);
+  border-radius: 50%;
+  background: rgb(120 190 255 / 0.3);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.empire-label.snowball-mark.is-record {
+  width: 10px;
+  height: 10px;
+  border-color: #fff;
+  background: rgb(255 255 255 / 0.5);
+}
+
+.snowball-mark .snowball-name {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 4px);
+  transform: translateY(-50%);
+  white-space: nowrap;
+  text-shadow: 0 0 3px rgb(0 0 0 / 0.9);
+}
+
+.empire-label.snowball-mark:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
