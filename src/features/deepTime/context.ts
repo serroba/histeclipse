@@ -104,6 +104,8 @@ export interface DeepTimePart {
   readonly land: (target: ZoomTarget) => void;
   readonly setScale: (deepScale: DeepScale) => void;
   readonly stopPlay: () => void;
+  /** A step in the link's history, before a change the reader can go Back from (#1634). */
+  readonly step: () => void;
   /** Held for a while by a feature, and resumed (#1174). */
   readonly held: HeldPlay;
   /** Play from `ma` on the span `deepScale`, at `maPerSecond` (one of its speeds), towards today. */
