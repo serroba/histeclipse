@@ -58,7 +58,9 @@ describe('laying out the page', () => {
     const order = [...root.children].map((child) =>
       child instanceof HTMLElement ? (child.dataset['part'] ?? child.className) : '',
     );
-    expect(order.slice(0, 5)).toEqual(['globe', 'hud', 'notices', 'bottom', 'dialog']);
+    // The tour first, so the first Tab reaches it (#1593); then the page's own.
+    expect(order.slice(0, 3)).toEqual(['tour-ring', 'tour', 'visually-hidden']);
+    expect(order.slice(3, 8)).toEqual(['globe', 'hud', 'notices', 'bottom', 'dialog']);
     expect(named(layout.hud.querySelector('.hud-tools') ?? root, 'explore')).not.toBeNull();
     expect(named(layout.hudActions, 'chips')).not.toBeNull();
     expect(named(layout.bottom.querySelector('.holocene-bar') ?? root, 'years')).not.toBeNull();
