@@ -15,6 +15,7 @@ import {
   type WhyView,
 } from '../sources/registry';
 import type { HereFact } from '../sources/registry';
+import { citedParagraph, citedText } from './citedText';
 import { element } from './dom';
 import { bookIcon, KIND_NAMES } from './icons';
 import { copyFrom, sourceItem, sourceLink, type Content } from './whySources';
@@ -182,8 +183,7 @@ export function createWhySheet(
   function open(loaded: Content, id: WhyId): void {
     const why = loaded.WHYS[id];
     heading.textContent = why.title;
-    // For a reconstruction: the evidence it rests on, how sure each part is, and where to read
-    // on, ahead of the full list of its sources.
+    // A reconstruction's evidence, how sure each part is, and what to read, before its sources.
     const evidence =
       'evidence' in why
         ? [
@@ -198,7 +198,7 @@ export function createWhySheet(
                     {},
                     element('strong', {}, item.name),
                     ' ',
-                    item.says,
+                    ...citedText(item.says),
                     ' ',
                     sourceLink(SOURCES[item.source]),
                   ),
@@ -215,7 +215,7 @@ export function createWhySheet(
               element(
                 'ul',
                 { class: 'why-certainty' },
-                ...why.certainty.map((line) => element('li', {}, line)),
+                ...why.certainty.map((line) => element('li', {}, ...citedText(line))),
               ),
             ),
           ]
@@ -252,11 +252,11 @@ export function createWhySheet(
             ),
           ];
     body.replaceChildren(
-      section('What you see', element('p', {}, why.what)),
+      section('What you see', citedParagraph(why.what)),
       ...then,
       ...evidence,
       ...certainty,
-      ...('others' in why ? [section('Other views', element('p', {}, why.others))] : []),
+      ...('others' in why ? [section('Other views', citedParagraph(why.others))] : []),
       ...reading,
       section(
         'Where it comes from',
@@ -266,7 +266,7 @@ export function createWhySheet(
           ...why.sources.map((source) => sourceItem(loaded, source)),
         ),
       ),
-      ...('how' in why ? [section('How this site used it', element('p', {}, why.how))] : []),
+      ...('how' in why ? [section('How this site used it', citedParagraph(why.how))] : []),
       element(
         'div',
         { class: 'why-actions' },

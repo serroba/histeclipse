@@ -7,6 +7,7 @@ import { PERIOD_EVIDENCE } from './periodEvidence';
 import { CITATIONS, citation, WHYS } from './content';
 import { bibtexUrl, doiOf, SOURCES, WHY_IDS, type SourceId } from './registry';
 import { WHYS_CONTENT } from './whys';
+import NO_DOI from './noDoi.json' with { type: 'json' };
 import { servedCatalogue } from '../../vite.catalog';
 
 /**
@@ -120,6 +121,18 @@ describe('citing a source', () => {
     );
     expect(doiOf(SOURCES.macrostrat)).toBeNull();
     expect(bibtexUrl(SOURCES.macrostrat)).toBeNull();
+  });
+});
+
+describe('the sources without a DOI (#1620)', () => {
+  // A citation links to its DOI where one exists; where none does, noDoi.json says why, so a
+  // missing DOI is a decision written down, not an oversight.
+  it('says why for every source whose link is not a DOI, and for no other', () => {
+    const without = Object.entries(SOURCES)
+      .filter(([, source]) => doiOf(source) === null)
+      .map(([id]) => id);
+    expect(Object.keys(NO_DOI)).toEqual(without);
+    for (const reason of Object.values(NO_DOI)) expect(reason.length).toBeGreaterThan(5);
   });
 });
 

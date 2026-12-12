@@ -26,6 +26,7 @@ import { BODIES, LAST_GLACIAL_MAXIMUM_MA, type Body, type Span } from '../state/
 import type { MoonFacts } from './moonFacts';
 import type { DwarfPlanet } from '../astro/dwarfPlanets';
 import { DWARF_NAMES } from '../globe/dwarfLook';
+import { plainText } from '../sources/cite';
 import type { Why, WhyId } from '../sources/registry';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { column } from '../util/column';
@@ -161,7 +162,10 @@ export function whyPassages(
       id: `why:${id}`,
       kind: 'why',
       title: why.title,
-      text: [why.what, why.how, why.others].filter((part) => part !== undefined).join(' '),
+      text: [why.what, why.how, why.others]
+        .filter((part) => part !== undefined)
+        .map(plainText)
+        .join(' '),
       sources: [...why.sources],
       anchors: [{ body: 'earth', view }],
     };

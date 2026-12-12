@@ -74,6 +74,8 @@ test('the animals’ finder opens the Feathered animals story: the layer on, pla
 test('one story at a time: the feathers end the eclipse of Thales, and fitting Thales brings its eclipse back (#1612) @mobile', async ({
   page,
 }) => {
+  // Two arrivals and a trip to deep time: 20–33 s on CI's phones, past the default 30 s.
+  test.slow();
   const problems = collectProblems(page);
   await test.step('Given the eclipse of Thales arrived at from Explore', async () => {
     await page.goto('./?explore=eclipse-of-thales');
