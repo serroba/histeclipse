@@ -20,7 +20,8 @@ export function mountTour(
   welcome: HTMLElement | null = null,
 ): Tour {
   const tour = createTour(root, undefined, TOUR_STOPS, welcome);
-  root.append(...tour.elements);
+  // First on the page, so the first Tab reaches the bubble, not the rail (#1593).
+  root.prepend(...tour.elements);
   line.append(tour.replay);
   let acted = false;
   const onPress = (event: Event): void => {

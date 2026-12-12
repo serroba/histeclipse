@@ -101,6 +101,8 @@ interface Bubble {
   readonly back: HTMLButtonElement;
   readonly next: HTMLButtonElement;
   readonly close: HTMLButtonElement;
+  /** Said to a screen reader at each stop, as the bubble opens without taking the focus (#1593). */
+  readonly said: HTMLElement;
 }
 
 function bubbleParts(): Bubble {
@@ -131,11 +133,15 @@ function bubbleParts(): Bubble {
     element('div', { class: 'tour-actions' }, count, back, next),
   );
   root.hidden = true;
-  return { root, title, text, tryIt, count, back, next, close };
+  // A polite live region, not a status: the page's notices are its one status.
+  const said = element('p', { class: 'visually-hidden', 'aria-live': 'polite' });
+  return { root, title, text, tryIt, count, back, next, close, said };
 }
 
-/** Put what `stop` says in the bubble. */
-function say(bubble: Bubble, stop: TourStop): void {
+/** Put what `stop` says in the bubble, `count` where it stands, and say it. */
+function say(bubble: Bubble, stop: TourStop, count: string): void {
+  bubble.count.textContent = count;
+  bubble.said.textContent = `Tour, ${count}: ${stop.title}`;
   bubble.title.textContent = stop.title;
   bubble.text.textContent = stop.text;
   bubble.tryIt.textContent = stop.try === undefined ? '' : `Try it: ${stop.try}`;
@@ -312,8 +318,7 @@ export function createTour(
     watch.disconnect();
     at = index;
     target = onScreen(within, current.targets);
-    say(bubble, current);
-    bubble.count.textContent = countOf(within, shown, index);
+    say(bubble, current, countOf(within, shown, index));
     bubble.back.hidden = nextOnScreen(index - 1, -1) === -1;
     bubble.next.textContent = nextOnScreen(index + 1, 1) === -1 ? 'Done' : 'Next';
     if (target !== null) watch.observe(target);
@@ -336,6 +341,7 @@ export function createTour(
     if (!open()) return;
     bubble.root.hidden = true;
     ring.hidden = true;
+    bubble.said.textContent = '';
     watch.disconnect();
     settling.cancel();
     listeners.off();
@@ -349,7 +355,7 @@ export function createTour(
   wire(bubble, replay, { at: () => at, show, stop, start });
 
   return {
-    elements: [ring, bubble.root],
+    elements: [ring, bubble.root, bubble.said],
     replay,
     start,
     stop,
