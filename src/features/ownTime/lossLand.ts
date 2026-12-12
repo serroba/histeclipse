@@ -6,6 +6,7 @@
  * words below say what is argued.
  */
 
+import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 
 /** One study's count of a group on land. */
@@ -57,6 +58,6 @@ export function landView(land: LossLand): HTMLElement {
     { class: 'loss-lands' },
     element('figcaption', { class: 'loss-history-title' }, land.title),
     element('ul', { class: 'loss-land-list' }, ...rows),
-    element('p', { class: 'loss-land-says' }, land.says),
+    element('p', { class: 'loss-land-says' }, ...citedText(land.says)),
   );
 }

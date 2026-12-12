@@ -26,7 +26,7 @@ const OUTSIDE_MA = 0.1;
 /** What a glaciation's clock says it draws. */
 function drawnText(model: SnowballModel): string {
   const choice = SNOWBALL_CHOICES[model];
-  return `Drawn to illustrate: white, the ice, reaching as the “${choice.label}” hypothesis says, chosen under “Snowball ice”. It is drawn spreading over 10,000 years, an assumption, and melting over 2,000, as Hoffman et al. read Hyde et al.’s model; its ridges are painted, and the dust darkening the tropics late in the freeze follows Abbot & Pierrehumbert’s model; the continents held where they were as it began.`;
+  return `Drawn to illustrate: white, the ice, reaching as the “${choice.label}” hypothesis says, chosen under “Snowball ice”. It is drawn spreading over 10,000 years, an assumption, and melting over 2,000, as [Hoffman et al.](hoffman2017) read [Hyde et al.](hyde2000)’s model; its ridges are painted, and the dust darkening the tropics late in the freeze follows [Abbot & Pierrehumbert](abbotPierrehumbert2010)’s model; the continents held where they were as it began.`;
 }
 
 /** Where deep time is held while `id`'s clock is open: just before it began. */
