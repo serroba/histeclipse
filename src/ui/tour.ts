@@ -39,8 +39,11 @@ const TOUR_STOPS: readonly TourStop[] = [
       'All the way to the birth of the Earth. These buttons set how much of the past the bar ' +
       'below covers: Industrial era is the last 270 years; Holocene the 11,700 years since the ' +
       'last ice age ended; Ice ages the last 2.6 million years; 540 Myr (million years) the age ' +
-      'of animals; and 4.6 Gyr (billion years) the whole life of the planet.',
-    try: 'Tap Ice ages, then drag along the bar below to see the ice come and go.',
+      'of animals; and 4.6 Gyr (billion years) the whole life of the planet. That far back, ' +
+      'the bar counts years ago, and Ma means a million years ago.',
+    try:
+      'After the tour, tap Ice ages and drag the bar to near its right end, about 20,000 ' +
+      'years ago, then turn the globe to the north: ice covered much of North America and Europe.',
   },
   {
     targets: ['.history-track:not(.cycle-track)'],
@@ -58,7 +61,7 @@ const TOUR_STOPS: readonly TourStop[] = [
       'Type a year in the box and press Enter. ‹ and › step one year back or forward, and ⇅ ' +
       'opens a wheel to spin to a year. Beside it, CE (the same as AD) switches to BCE for the ' +
       'years before year 1, also called BC.',
-    try: 'Type 1969, the year people first walked on the Moon.',
+    try: 'Type 1900 and press Enter, then press ▶ to watch the world change since then.',
   },
   {
     targets: ['.hud-tools'],
@@ -68,7 +71,9 @@ const TOUR_STOPS: readonly TourStop[] = [
       'people) with the questions each one answers. Layers picks what is drawn on the globe, ' +
       'such as temperatures, ocean currents, volcanoes or empires. Animals follows an animal’s ' +
       'family back through time. Search finds a place, an event or a word.',
-    try: 'Open Explore and pick anything that catches your eye.',
+    try:
+      'Open Explore: each place in it lists the questions it answers, such as “What did an ' +
+      'ancient eclipse look like?”',
   },
   {
     targets: ['.viewpoints'],
@@ -76,8 +81,9 @@ const TOUR_STOPS: readonly TourStop[] = [
     text:
       'Orbit lets you spin the Earth freely, as from space. Moon from Earth shows the Moon as ' +
       'it looked from the ground that day. Earth from Moon and Earthrise put you on the Moon, ' +
-      'looking back home. Sky shows the stars overhead that night, as people saw them then.',
-    try: 'Tap Sky, then drag to look around.',
+      'looking back home. Sky shows the sky above you at that moment, day or night, with the ' +
+      'stars where people saw them then.',
+    try: 'Tap Sky and drag to look around. By day the stars are faint, as they are outside.',
   },
   {
     targets: ['.zoom-parts'],
@@ -94,7 +100,8 @@ const TOUR_STOPS: readonly TourStop[] = [
     text:
       'Each icon here adds something to the view: spacecraft, eclipses, volcanoes, empires, ' +
       'warming, ocean currents and more. Tap one to switch it on, and again to switch it off; ' +
-      'rest the pointer on an icon to read its name. Why here? tells you what is at any spot ' +
+      'rest the pointer on an icon, or open the last one, All layers, to read the names. Why ' +
+      'here? tells you what is at any spot ' +
       'you tap on the globe, and where that information comes from.',
     try: 'Switch on Eclipses: the year’s eclipses appear on the bar; pick one to see where the Moon’s shadow fell.',
   },
@@ -133,6 +140,20 @@ function onScreen(within: ParentNode, selectors: readonly string[]): HTMLElement
     }
   }
   return null;
+}
+
+/** The first of `stops` from `index`, going by `step`, whose control is on screen now; or -1. */
+function firstOnScreen(
+  within: ParentNode,
+  stops: readonly TourStop[],
+  index: number,
+  step: 1 | -1,
+): number {
+  for (let found = index; found >= 0 && found < stops.length; found += step) {
+    const stop = stops[found];
+    if (stop !== undefined && onScreen(within, stop.targets) !== null) return found;
+  }
+  return -1;
 }
 
 const MARGIN = 12;
@@ -215,6 +236,14 @@ function bubbleParts(): Bubble {
   return { root, title, text, tryIt, count, back, next, close };
 }
 
+/** Put what `stop` says in the bubble. */
+function say(bubble: Bubble, stop: TourStop): void {
+  bubble.title.textContent = stop.title;
+  bubble.text.textContent = stop.text;
+  bubble.tryIt.textContent = stop.try === undefined ? '' : `Try it: ${stop.try}`;
+  bubble.tryIt.hidden = stop.try === undefined;
+}
+
 const px = (value: number): string => `${String(value)}px`;
 
 /** Ring `target`, and put the bubble beside it. */
@@ -235,17 +264,6 @@ function pointAt(target: HTMLElement, ring: HTMLElement, bubble: HTMLElement): v
   );
   bubble.style.left = px(spot.left);
   bubble.style.top = px(spot.top);
-}
-
-/** The stops with a control on screen under `within`, each with that control. */
-function stopsOnScreen(
-  within: ParentNode,
-  stops: readonly TourStop[],
-): { stop: TourStop; target: HTMLElement }[] {
-  return stops.flatMap((stop) => {
-    const target = onScreen(within, stop.targets);
-    return target === null ? [] : [{ stop, target }];
-  });
 }
 
 /**
@@ -282,41 +300,43 @@ export function createTour(
   const replay = element('button', { type: 'button', class: 'tour-replay' }, 'Show me around');
   const open = (): boolean => bubble.root.hidden === false;
 
-  // The stops on screen when the tour began; the page may change under it as the visitor tries.
-  let shown: { stop: TourStop; target: HTMLElement }[] = [];
+  // The stops on screen at the start; the page may change as the visitor tries things (another
+  // span hides the date box and the views), so each finds its control again, or is passed over.
+  let shown: readonly TourStop[] = [];
   let at = 0;
+  let target: HTMLElement | null = null;
   const place = (): void => {
-    const current = shown[at];
-    if (current !== undefined && open()) pointAt(current.target, ring, bubble.root);
+    if (target !== null && open()) pointAt(target, ring, bubble.root);
   };
   const settling = follower(place, open);
   const watch = new ResizeObserver(place);
   const onKey = (event: KeyboardEvent): void => {
     if (event.key === 'Escape') stop();
   };
+  const nextOnScreen = (index: number, step: 1 | -1): number =>
+    firstOnScreen(within, shown, index, step);
 
-  function show(index: number): void {
+  function show(wanted: number, step: 1 | -1 = 1): void {
+    const index = nextOnScreen(wanted, step);
     const current = shown[index];
     if (current === undefined) {
-      stop();
+      if (step === 1) stop();
       return;
     }
     watch.disconnect();
     at = index;
-    bubble.title.textContent = current.stop.title;
-    bubble.text.textContent = current.stop.text;
-    bubble.tryIt.textContent = current.stop.try === undefined ? '' : `Try it: ${current.stop.try}`;
-    bubble.tryIt.hidden = current.stop.try === undefined;
+    target = onScreen(within, current.targets);
+    say(bubble, current);
     bubble.count.textContent = `${String(index + 1)} of ${String(shown.length)}`;
-    bubble.back.hidden = index === 0;
-    bubble.next.textContent = index === shown.length - 1 ? 'Done' : 'Next';
-    watch.observe(current.target);
+    bubble.back.hidden = nextOnScreen(index - 1, -1) === -1;
+    bubble.next.textContent = nextOnScreen(index + 1, 1) === -1 ? 'Done' : 'Next';
+    if (target !== null) watch.observe(target);
     place();
     settling.follow();
   }
 
   function start(focus = false): void {
-    shown = stopsOnScreen(within, stops);
+    shown = stops.filter((each) => onScreen(within, each.targets) !== null);
     if (shown.length === 0) return;
     bubble.root.hidden = false;
     document.addEventListener('keydown', onKey);
@@ -340,7 +360,7 @@ export function createTour(
     show(at + 1);
   });
   bubble.back.addEventListener('click', () => {
-    show(at - 1);
+    show(at - 1, -1);
   });
   bubble.close.addEventListener('click', stop);
   replay.addEventListener('click', () => {

@@ -116,6 +116,33 @@ test('the page can be used while the tour shows it @mobile', async ({ page }) =>
   await expect(tour.getByRole('heading')).toHaveText('What did the world look like back then?');
 });
 
+test('a stop whose control went away when the visitor tried something is passed over', async ({
+  page,
+}) => {
+  await page.goto('./');
+  const tour = page.getByTestId('tour');
+  await expect(tour.getByRole('heading')).toHaveText('How far back in time can I go?');
+
+  // Ice ages has no date box or views: those stops are passed over, not pointed at nothing.
+  await page
+    .locator('.time-scale .time-option')
+    .filter({ hasText: 'Ice ages', visible: true })
+    .first()
+    .click();
+  const ring = page.locator('.tour-ring');
+  const titles: string[] = [];
+  const next = tour.locator('.tour-next');
+  // At most one step per stop, so a tour that never ends fails here rather than hanging.
+  while ((await next.textContent()) !== 'Done' && titles.length < STOPS.length) {
+    await next.click();
+    await expect(ring).toBeVisible();
+    titles.push((await tour.getByRole('heading').textContent()) ?? '');
+  }
+  expect(titles).not.toContain('What happened in a particular year?');
+  expect(titles).not.toContain('What would I see from somewhere else?');
+  expect(titles.at(-1)).toBe('What else can I show?');
+});
+
 test('a link to a place opens without the tour', async ({ page }) => {
   await page.goto('./?mode=globe&t=-584-05-28T12:00Z');
   await expect(page.locator('.hud-tools')).toBeVisible();

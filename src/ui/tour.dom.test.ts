@@ -63,6 +63,18 @@ describe('the first visit tour', () => {
     expect(tryIt?.hidden).toBe(true);
   });
 
+  it('Given a control that goes while the tour waits, Then its stop is passed over', () => {
+    const tour = createTour(root, storage(), STOPS);
+    tour.start();
+    const tools = root.querySelector<HTMLElement>('.tools');
+    if (tools === null) throw new Error('No tools');
+    tools.getBoundingClientRect = () => new DOMRect(0, 0, 0, 0);
+    next(tour)?.click();
+    expect(titleOf(tour)).toBe('Rail');
+    expect(next(tour)?.textContent).toBe('Done');
+    expect(bubble(tour).querySelector('.tour-count')?.textContent).toBe('3 of 3');
+  });
+
   it('Given a first, bare visit, Then it starts at the first stop', () => {
     const tour = createTour(root, storage(), STOPS);
     tour.startIfFirstVisit(true);
