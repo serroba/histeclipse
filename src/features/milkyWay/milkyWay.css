@@ -110,3 +110,35 @@
   color: var(--ink-muted);
   font-size: 11px;
 }
+
+/* Deep time: today's arms faded, the Sun's orbit and its place on it then. */
+.galaxy-past {
+  display: none;
+}
+
+.galaxy-panel.is-past .galaxy-past {
+  display: inline;
+}
+
+.galaxy-panel.is-past .galaxy-arm {
+  opacity: 0.35;
+}
+
+.galaxy-orbit {
+  fill: none;
+  stroke: rgb(255 207 74 / 0.45);
+  stroke-dasharray: 3 3;
+}
+
+.galaxy-sun.is-then {
+  fill: #ffcf4a;
+}
+
+.galaxy-panel.is-past .galaxy-sun:not(.is-then) {
+  fill: none;
+  stroke: #ffcf4a;
+}
+
+.galaxy-label.is-then {
+  fill: #ffcf4a;
+}

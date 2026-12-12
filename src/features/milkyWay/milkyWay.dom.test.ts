@@ -47,8 +47,32 @@ describe('the Milky Way beside the globe', () => {
     expect(panel()?.querySelector('.galaxy-bar')).not.toBeNull();
     expect(panel()?.querySelector('.galaxy-sun')).not.toBeNull();
     expect(said()).toMatch(/^The Sun: 26,600 light-years from the centre/);
-    shown.show?.({ ...on, ma: 1 }, JD);
-    expect(panel()?.hidden).toBe(true);
+    expect(panel()?.classList.contains('is-past')).toBe(false);
+  });
+
+  it('Given deep time, Then the Sun’s orbit and its place on it then, the arms today’s; back in the years, gone', () => {
+    const { shown, panel, said } = mounted();
+    shown.show?.({ ...on, ma: 66, deepScale: 'all' }, JD);
+    expect(panel()?.hidden).toBe(false);
+    expect(panel()?.classList.contains('is-past')).toBe(true);
+    expect(said()).toMatch(
+      /^66 million years ago: the Sun was 117° back round its orbit .* drawn as they are today\.$/,
+    );
+    const then = panel()?.querySelector('.galaxy-sun.is-then');
+    const at66 = then?.getAttribute('cx');
+    shown.show?.({ ...on, ma: 100, deepScale: 'all' }, JD);
+    expect(then?.getAttribute('cx')).not.toBe(at66);
+    // An arm picked says itself, in deep time too.
+    panel()?.querySelector('.galaxy-arm[data-arm="perseus"]')?.dispatchEvent(new Event('click'));
+    expect(said()).toMatch(/^Perseus arm:/);
+    panel()?.querySelector('.galaxy-arm[data-arm="perseus"]')?.dispatchEvent(new Event('click'));
+    expect(said()).toMatch(/^100 million years ago:/);
+    shown.show?.(on, JD);
+    expect(panel()?.classList.contains('is-past')).toBe(false);
+    expect(said()).toMatch(/^The Sun:/);
+    // Today in deep time is the Sun where it is.
+    shown.show?.({ ...on, ma: 0, deepScale: 'all' }, JD);
+    expect(panel()?.classList.contains('is-past')).toBe(false);
   });
 
   it('Given an arm’s name picked from the menu, Then it is picked and said; none picked, let go', () => {

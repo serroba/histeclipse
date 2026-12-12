@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ARMS, R0_KPC } from '../../astro/milkyWay';
-import { armText, galaxyMap, MAP_SIZE, onMap, sunText } from './galaxyMap';
+import { armText, galaxyMap, MAP_SIZE, onMap, orbitOnMap, sunText, thenText } from './galaxyMap';
 
 describe('the Milky Way as the panel draws it', () => {
   it('puts the centre in the middle and the Sun straight below it', () => {
@@ -54,5 +54,22 @@ describe('the Milky Way as the panel draws it', () => {
       'Local arm: traced by the parallaxes of young stars.',
     );
     expect(armText({ name: 'Norma arm', extended: 'M0 0' })).toMatch(/carried on \(dashed\)/);
+  });
+
+  it('puts the Sun of a past moment on its orbit, back the way it came: to the right of today’s, on the map', () => {
+    const today = galaxyMap().sun;
+    const orbit = orbitOnMap(0);
+    expect(orbit.then[0]).toBeCloseTo(today[0]);
+    expect(orbit.then[1]).toBeCloseTo(today[1]);
+    expect(orbit.r).toBeCloseTo(today[1] - MAP_SIZE / 2);
+    // The Galaxy turns clockwise, the Sun moving left; earlier, it was to the right.
+    expect(orbitOnMap(20).then[0]).toBeGreaterThan(today[0]);
+  });
+
+  it('says how far back round its orbit the Sun was, and how often it has gone round since', () => {
+    expect(thenText(66, '66 million years ago')).toBe(
+      '66 million years ago: the Sun was 117° back round its orbit from where it is now, and has gone round 0.3 times since, if it kept a steady circle. Where the arms were then is not known: they are drawn as they are today.',
+    );
+    expect(thenText(4568, 'x')).toMatch(/round 22.5 times since/);
   });
 });

@@ -15,6 +15,9 @@ import {
   R0_KPC,
   SUN,
   SUN_SPEED_KM_S,
+  sunAngleBack,
+  sunAt,
+  orbitsSince,
   Z_SUN_PC,
   type Point,
 } from '../../astro/milkyWay';
@@ -107,4 +110,29 @@ export function armText(arm: Pick<ArmOnMap, 'name' | 'extended'>): string {
   return arm.extended === null
     ? `${arm.name}: traced by the parallaxes of young stars.`
     : `${arm.name}: traced by the parallaxes of young stars, then carried on (dashed) to where it is seen edge on from the Sun.`;
+}
+
+/** The Sun's orbit on the map, a circle round the centre, and where on it the Sun was then. */
+export interface OrbitOnMap {
+  readonly r: number;
+  readonly then: Point;
+}
+
+/** The orbit, and where the Sun was `ma` million years ago, on a steady circle. */
+export function orbitOnMap(ma: number): OrbitOnMap {
+  return { r: R0_KPC * SCALE, then: onMap(sunAt(ma)) };
+}
+
+/** How many times round, in words, to a tenth. */
+function timesRound(n: number): string {
+  return `${n.toLocaleString('en', { maximumFractionDigits: 1 })} times`;
+}
+
+/**
+ * What the panel says in deep time: how far back round its orbit the Sun was, `when` being the
+ * moment in words; and that the arms are today's.
+ */
+export function thenText(ma: number, when: string): string {
+  const angle = Math.round(sunAngleBack(ma) % 360);
+  return `${when}: the Sun was ${String(angle)}° back round its orbit from where it is now, and has gone round ${timesRound(orbitsSince(ma))} since, if it kept a steady circle. Where the arms were then is not known: they are drawn as they are today.`;
 }

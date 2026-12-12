@@ -10,7 +10,7 @@ const ids = (span: Parameters<typeof railGroups>[0]): Layer[] =>
 
 describe('the layers on the zoom rail (#1156)', () => {
   it('offers each span only the layers with data in it, leaving the rail’s own buttons to it', () => {
-    expect(ids('eons')).toEqual(['plates', 'snowball', 'temperature', 'sealevel']);
+    expect(ids('eons')).toEqual(['milkyWay', 'plates', 'snowball', 'temperature', 'sealevel']);
     expect(ids('ice')).toContain('humans');
     expect(ids('ice')).not.toContain('fossils');
     expect(ids('all')).toContain('fossils');
@@ -52,11 +52,12 @@ describe('the layers on the zoom rail (#1156)', () => {
     const buttons = [...rail.root.querySelectorAll<HTMLButtonElement>('.rail-layer[data-layer]')];
     expect(buttons.map((button) => button.dataset['layer'])).toEqual([
       'plates',
+      'milkyWay',
       'snowball',
       'temperature',
       'sealevel',
     ]);
-    const [plates, , temperature] = buttons;
+    const [plates, , , temperature] = buttons;
     expect(plates?.getAttribute('aria-pressed')).toBe('true');
     expect(temperature?.getAttribute('aria-pressed')).toBe('false');
     temperature?.click();

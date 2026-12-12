@@ -9,7 +9,15 @@ import type { Point } from '../../astro/milkyWay';
 import type { LayerFactory } from '../../globe/layerHost';
 import { element } from '../../ui/dom';
 import { joinGlobePanels } from '../../ui/globePanels';
-import { armText, galaxyMap, MAP_SIZE, sunText, type GalaxyMap } from './galaxyMap';
+import {
+  armText,
+  galaxyMap,
+  MAP_SIZE,
+  orbitOnMap,
+  sunText,
+  thenText,
+  type GalaxyMap,
+} from './galaxyMap';
 import './milkyWay.css';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -83,9 +91,35 @@ function drawn(map: GalaxyMap): SVGSVGElement {
   return root;
 }
 
-/** Whether the panel shows, and the arm picked, if any. */
+/** The arm picked, if any; and in deep time, the moment shown, in Ma and in words. */
 export interface GalaxyView {
   readonly picked: string | null;
+  readonly past: { readonly ma: number; readonly when: string } | null;
+}
+
+/** The Sun's orbit and where on it the Sun was, drawn over the map in deep time. */
+function pastMarks(map: GalaxyMap) {
+  const centre = at(map.centre);
+  const orbit = svg('circle', {
+    cx: centre.x,
+    cy: centre.y,
+    r: orbitOnMap(0).r.toFixed(1),
+    class: 'galaxy-orbit',
+  });
+  const then = svg('circle', { r: '3', class: 'galaxy-sun is-then' });
+  const label = svg('text', { class: 'galaxy-label is-then' }, 'Sun then');
+  const group = svg('g', { class: 'galaxy-past', 'data-testid': 'galaxy-past' });
+  group.append(orbit, then, label);
+  return {
+    group,
+    show(ma: number): void {
+      const [x, y] = orbitOnMap(ma).then;
+      then.setAttribute('cx', x.toFixed(1));
+      then.setAttribute('cy', y.toFixed(1));
+      label.setAttribute('x', x.toFixed(1));
+      label.setAttribute('y', (y + 12).toFixed(1));
+    },
+  };
 }
 
 /** The panel, made with what a tap on an arm does; null takes it away. */
@@ -93,6 +127,8 @@ export function galaxyPanel(pick: (arm: string | null) => void): LayerFactory<Ga
   return (host) => {
     const map = galaxyMap();
     const picture = drawn(map);
+    const past = pastMarks(map);
+    picture.append(past.group);
     // Every arm by name, to pick without a pointer: one line, where buttons for all seven would
     // push the map off a phone's screen.
     const menu = element(
@@ -127,17 +163,29 @@ export function galaxyPanel(pick: (arm: string | null) => void): LayerFactory<Ga
         choose(group.dataset['arm'] ?? '');
       });
     }
+    let shownFor = '';
     return {
       update(view) {
         root.hidden = view === null;
-        if (view === null || view.picked === picked) return;
+        if (view === null) return;
+        const key = `${view.picked ?? ''}|${view.past === null ? '' : String(view.past.ma)}`;
+        if (key === shownFor) return;
+        shownFor = key;
         picked = view.picked;
         for (const group of picture.querySelectorAll<SVGGElement>('.galaxy-arm')) {
           group.classList.toggle('is-picked', group.dataset['arm'] === picked);
         }
         menu.value = picked ?? '';
+        // In deep time the arms are today's, faded, and the Sun's place then is on its orbit.
+        root.classList.toggle('is-past', view.past !== null);
+        if (view.past !== null) past.show(view.past.ma);
         const arm = map.arms.find((each) => each.id === picked);
-        said.textContent = arm === undefined ? sunText() : armText(arm);
+        said.textContent =
+          arm !== undefined
+            ? armText(arm)
+            : view.past === null
+              ? sunText()
+              : thenText(view.past.ma, view.past.when);
       },
     };
   };

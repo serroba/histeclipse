@@ -232,3 +232,30 @@ export function galacticYearMyr(r0Kpc = R0_KPC, speedKmS = SUN_SPEED_KM_S): numb
   const SECONDS_PER_MYR = 3.155_76e13;
   return (2 * Math.PI * r0Kpc * KM_PER_KPC) / speedKmS / SECONDS_PER_MYR;
 }
+
+/**
+ * The Sun's angular speed round the centre, km/s per kpc: (Θ0 + V☉) / R0 = 30.32 ± 0.27, which
+ * Reid et al. (2019) find the parallaxes constrain more tightly than either part.
+ */
+const ANGULAR_SPEED_KM_S_KPC = 30.32;
+/** Radians a million years per km/s per kpc. */
+const RAD_PER_MYR = 1.0227e-3;
+
+/**
+ * How far back round its orbit the Sun was `ma` million years ago, degrees, on a circle at a
+ * steady angular speed: the reader's idealisation, not its true path.
+ */
+export function sunAngleBack(ma: number): number {
+  return (ma * ANGULAR_SPEED_KM_S_KPC * RAD_PER_MYR * 180) / Math.PI;
+}
+
+/** Where the Sun was `ma` million years ago, in the frame, on that circle. */
+export function sunAt(ma: number): Point {
+  // The Galaxy turns towards +β: back in time is the other way.
+  return placed(R0_KPC, -sunAngleBack(ma));
+}
+
+/** How many times round the Sun has gone in `ma` million years. */
+export function orbitsSince(ma: number): number {
+  return sunAngleBack(ma) / 360;
+}

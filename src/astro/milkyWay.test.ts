@@ -6,6 +6,9 @@ import {
   armsDrawn,
   barEnds,
   galacticYearMyr,
+  orbitsSince,
+  sunAngleBack,
+  sunAt,
   longitudeOf,
   placed,
   R0_KPC,
@@ -79,5 +82,24 @@ describe('the Sun’s place in the Milky Way', () => {
 
   it('takes the Sun round in about 200 million years at 247 km/s and 8.15 kpc', () => {
     expect(galacticYearMyr()).toBeCloseTo(202.7, 0);
+  });
+
+  it('takes the Sun back round its orbit at the paper’s 30.32 km/s/kpc: once in about 203 million years', () => {
+    expect(sunAngleBack(0)).toBe(0);
+    // A full turn back in 2π / (30.32 × 1.0227e-3) million years.
+    const turn = (2 * Math.PI) / (30.32 * 1.0227e-3);
+    expect(turn).toBeCloseTo(202.6, 0);
+    expect(sunAngleBack(turn)).toBeCloseTo(360);
+    expect(orbitsSince(66)).toBeCloseTo(66 / turn);
+    // Since the Sun formed, some 22 times round.
+    expect(Math.floor(orbitsSince(4568))).toBe(22);
+  });
+
+  it('puts the Sun back the other way from the way the Galaxy turns, on its circle', () => {
+    expect(sunAt(0)[0]).toBeCloseTo(SUN[0]);
+    expect(sunAt(0)[1]).toBeCloseTo(SUN[1]);
+    const then = sunAt(20);
+    expect(then[0]).toBeLessThan(0);
+    expect(Math.hypot(...then)).toBeCloseTo(R0_KPC);
   });
 });
