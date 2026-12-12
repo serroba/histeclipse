@@ -28,6 +28,26 @@ export const SCRUB_RANGE_MINUTES = 180;
 const ECLIPSE_SPEEDS = [3, 12, 30, 60] as const;
 const DEFAULT_SPEED = 12;
 
+/** How fast it plays, in simulated minutes a second. */
+function speedSelect(): HTMLSelectElement {
+  const speed = element(
+    'select',
+    { class: 'scrubber-speed', 'aria-label': 'Speed' },
+    ...ECLIPSE_SPEEDS.map((each) =>
+      element('option', { value: String(each) }, `${String(each)} min/s`),
+    ),
+  );
+  speed.value = String(DEFAULT_SPEED);
+  return speed;
+}
+
+/** Paused, ▶ that goes back to the eclipse's start says so before it is pressed (#1613). */
+function namePaused(play: HTMLButtonElement, fromStart: boolean): void {
+  const name = fromStart ? 'Play from the eclipse’s start' : 'Play';
+  play.setAttribute('aria-label', name);
+  play.title = name;
+}
+
 export function createScrubber(onScrub: (offsetMinutes: number) => void): Scrubber {
   const transport = createTransport(
     {
@@ -54,14 +74,7 @@ export function createScrubber(onScrub: (offsetMinutes: number) => void): Scrubb
   );
   const { play, slider } = transport;
   const label = element('output', { class: 'scrubber-time' });
-  const speed = element(
-    'select',
-    { class: 'scrubber-speed', 'aria-label': 'Speed' },
-    ...ECLIPSE_SPEEDS.map((each) =>
-      element('option', { value: String(each) }, `${String(each)} min/s`),
-    ),
-  );
-  speed.value = String(DEFAULT_SPEED);
+  const speed = speedSelect();
   const root = element('div', { class: 'scrubber', hidden: '' }, play, slider, label, speed);
   transport.join(root);
 
@@ -73,6 +86,7 @@ export function createScrubber(onScrub: (offsetMinutes: number) => void): Scrubb
     if (playing !== null) cancelAnimationFrame(playing.frame);
     playing = null;
     transport.render(false);
+    namePaused(play, first.fromStart(offset, SCRUB_RANGE_MINUTES));
   }
 
   function start(): void {
@@ -109,6 +123,7 @@ export function createScrubber(onScrub: (offsetMinutes: number) => void): Scrubb
       first.show(view.key);
       offset = view.offsetMinutes;
       transport.render(playing !== null, view.offsetMinutes);
+      if (playing === null) namePaused(play, first.fromStart(offset, SCRUB_RANGE_MINUTES));
       label.textContent = `${view.timeLabel}, ${fromGreatest(view.offsetMinutes)}`;
     },
   };
