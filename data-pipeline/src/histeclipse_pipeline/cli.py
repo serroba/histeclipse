@@ -123,6 +123,7 @@ from histeclipse_pipeline.sealevel import fetch_sealevel
 from histeclipse_pipeline.sealevel_common_era import fetch_common_era
 from histeclipse_pipeline.sealevel_modern import fetch_budget, fetch_modern
 from histeclipse_pipeline.shelf import fetch_shelf
+from histeclipse_pipeline.sisal import write_caves
 from histeclipse_pipeline.sky import (
     constellations,
     fetch_sources,
@@ -377,6 +378,12 @@ def impacts(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Write impact craters and deposits, and their places when they struck (Impact Earth)."""
     count = fetch_impacts(args.out)
     return _say(f"wrote {count} impact craters and deposits to {args.out}")
+
+
+def caves(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write caves' dated speleothems: their spans and clocks (SISALv3, CC BY 4.0)."""
+    count = write_caves(args.out)
+    return _say(f"wrote {count} caves to {args.out}")
 
 
 def extinctions(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1114,6 +1121,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "impacts": (
         impacts,
         "write impact craters and deposits, and their places when they struck (Impact Earth)",
+        "output JSON file",
+    ),
+    "caves": (
+        caves,
+        "write caves' dated speleothems: their spans and clocks (SISALv3, CC BY 4.0)",
         "output JSON file",
     ),
     "extinctions": (

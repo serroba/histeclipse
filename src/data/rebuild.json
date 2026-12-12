@@ -111,6 +111,11 @@
       "writes": ["public/data/impacts.json"],
       "fetches": ["gws.gplates.org", "impact.uwo.ca"]
     },
+    "histeclipse-pipeline caves": {
+      "what": "write caves' dated speleothems: their spans and clocks (SISALv3, CC BY 4.0)",
+      "writes": ["public/data/caves.json"],
+      "fetches": ["ora.ox.ac.uk"]
+    },
     "histeclipse-pipeline extinctions": {
       "what": "write the great extinctions' places, and where each lay at its time (PALEOMAP)",
       "writes": ["public/data/extinctions.json"],

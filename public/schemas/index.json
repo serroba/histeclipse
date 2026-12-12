@@ -84,6 +84,14 @@
       ]
     },
     {
+      "id": "caves",
+      "title": "Caves and their dated speleothems",
+      "schema": "caves.schema.json",
+      "files": [
+        "caves.json"
+      ]
+    },
+    {
       "id": "cenogrid",
       "title": "The Cenozoic’s isotopes (CENOGRID)",
       "schema": "cenogrid.schema.json",

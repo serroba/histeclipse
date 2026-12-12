@@ -144,6 +144,7 @@ import { RoutesSchema } from './data/humanRoutes';
 import { SpeciesSchema } from './data/humanSpecies';
 import { ExtinctionSitesSchema } from './data/extinctions';
 import { SnowballSitesSchema } from './data/snowball';
+import { CavesSchema } from './data/caves';
 import { FossilsSchema } from './data/fossils';
 import { RocksSchema } from './data/rocks';
 import { VolcanoesSchema, DetailsSchema as VolcanoDetailsSchema } from './data/volcanoes';
@@ -311,6 +312,14 @@ const CONTRACTS: readonly Contract[] = [
       'Where the Cryogenian snowball glaciations are read in the rocks, and the volcanic province argued to have set the Sturtian off; each place with its position every 5 million years back on Cao et al.’s (2024) plate model.',
     schema: SnowballSitesSchema,
     files: ['snowball.json'],
+  },
+  {
+    id: 'caves',
+    title: 'Caves and their dated speleothems',
+    description:
+      'Caves from SISALv3, each with its stalagmites and flowstones: the years each grew over (years before 1950), how many of its dates uranium–thorium and radiocarbon gave, and the publications to cite (#1493).',
+    schema: CavesSchema,
+    files: ['caves.json'],
   },
   {
     id: 'fossils',

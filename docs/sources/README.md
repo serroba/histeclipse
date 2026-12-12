@@ -115,7 +115,7 @@ Papers for the dating-methods epic (#1484). Only open-access papers whose licenc
 - **DOI:** [10.5194/essd-16-1933-2024](https://doi.org/10.5194/essd-16-1933-2024). Data: [10.5287/ora-2nanwp4rk](https://doi.org/10.5287/ora-2nanwp4rk)
 - **Licence:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), paper and data.
 - **Summary:** Cave formations from 365 sites worldwide, most dated by U–Th, with their chronologies standardised.
-- **Used by:** uranium-series (#1493).
+- **Used by:** uranium-series (#1493): the Caves layer (`public/data/caves.json`, the pipeline's `caves` command) marks each cave while its speleothems grew, with how they were dated.
 
 ### Kohn et al. 2024: fission tracks
 

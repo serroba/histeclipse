@@ -3185,6 +3185,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/nature14565"
   },
+  "sisal": {
+    "name": "SISALv3 (Kaushal et al. 2024)",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5287/ora-2nanwp4rk",
+    "licence": "CC BY 4.0"
+  },
   "sitePassages": {
     "name": "The site’s passages",
     "kind": "dataset",
