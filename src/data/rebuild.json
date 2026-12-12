@@ -697,7 +697,7 @@
     "histeclipse-snowball-sites": {
       "what": "write the snowball glaciations' places, and where each lay at its time (Cao et al. 2024)",
       "writes": ["public/data/snowball.json"],
-      "fetches": ["zenodo.org"]
+      "fetches": []
     }
   },
   "kept": {
