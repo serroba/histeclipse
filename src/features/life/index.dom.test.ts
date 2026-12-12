@@ -69,7 +69,7 @@ function mount(over: Served = {}, playing = false, stories: readonly FinderStory
   const fetched: string[] = [];
   const store = createStore<ViewState>(defaultViewState(new Date('2026-01-01T00:00:00Z')));
   const update = vi.fn<(shown: LifeMarks | null) => void>();
-  const [flyTo, playFrom, notify] = [vi.fn(), vi.fn(), vi.fn()];
+  const [flyTo, playFrom, notify, stopPlay] = [vi.fn(), vi.fn(), vi.fn(), vi.fn()];
   const why = vi.fn<(id: string, label: string) => HTMLElement>(() => {
     const mark = document.createElement('button');
     mark.className = 'why-mark';
@@ -94,6 +94,7 @@ function mount(over: Served = {}, playing = false, stories: readonly FinderStory
       },
       playFrom,
       playing: () => playing,
+      stopPlay,
     },
     stories,
   } as unknown as LifeContext;
@@ -115,6 +116,7 @@ function mount(over: Served = {}, playing = false, stories: readonly FinderStory
     update,
     flyTo,
     playFrom,
+    stopPlay,
     notify,
     why,
     one,
@@ -487,6 +489,51 @@ describe('finding an animal and telling its story', () => {
     expect(playFrom).toHaveBeenCalledExactlyOnceWith(30, 'all', 30 / 45);
   });
 
+  it('Given a destination arrived at and the feathers on, When an animal’s story is told, Then the header no longer names the destination and the feathers end (#1612)', async () => {
+    const mounted = mount({}, false, [FEATHERS_STORY]);
+    mounted.store.set((state) => ({
+      ...state,
+      explore: 'eclipse-of-thales',
+      layers: new Set([...state.layers, 'feathers', 'empires'] as const),
+    }));
+    await find(mounted, 'lion');
+    // The stories are listed at once; the animals once their files come.
+    const lion = await vi.waitFor(() => {
+      const item = mounted
+        .all('.life-finder .famous-item')
+        .find((each) => each.textContent.includes('Panthera'));
+      if (item === undefined) throw new Error('no lion yet');
+      return item;
+    });
+    lion.click();
+    const state = mounted.store.get();
+    expect(state.life).toEqual(LION);
+    expect(state.explore).toBeNull();
+    expect(state.layers.has('feathers')).toBe(false);
+    expect(state.layers.has('empires')).toBe(true);
+  });
+
+  it('Given a story told, When it is closed, Then its playing stops and the warmth it turned on goes; warmth the reader had stays (#1612)', async () => {
+    const mounted = mount();
+    const [lion] = await find(mounted, 'lion');
+    vi.useFakeTimers();
+    lion?.click();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(mounted.store.get().layers.has('temperature')).toBe(true);
+    mounted.one('.life-panel .life-close')?.click();
+    expect(mounted.stopPlay).toHaveBeenCalledOnce();
+    expect(mounted.store.get().layers.has('temperature')).toBe(false);
+    mounted.store.set((state) => ({
+      ...state,
+      layers: new Set([...state.layers, 'temperature'] as const),
+    }));
+    const [again] = await find(mounted, 'lion');
+    again?.click();
+    await vi.advanceTimersByTimeAsync(0);
+    mounted.one('.life-panel .life-close')?.click();
+    expect(mounted.store.get().layers.has('temperature')).toBe(true);
+  });
+
   it('does not play a story the reader closed, or left for another moment, meanwhile', async () => {
     const mounted = mount();
     const { store, show, playFrom, one } = mounted;
@@ -543,6 +590,24 @@ describe('a story the finder offers (#1575)', () => {
     expect(state.layers.has('feathers')).toBe(true);
     expect(mounted.playFrom).toHaveBeenCalledExactlyOnceWith(170, 'all', 2);
     expect(mounted.panel()?.hidden).toBe(true);
+  });
+
+  it('Given the flowers told from a destination, When “Feathered animals” is chosen, Then the flowers and the destination end: one story at a time (#1612)', async () => {
+    const mounted = mount({}, false, [FEATHERS_STORY, FLOWERS_STORY]);
+    mounted.store.set((state) => ({
+      ...state,
+      explore: 'eclipse-of-thales',
+      layers: new Set([...state.layers, 'flowers'] as const),
+    }));
+    mounted.part.button.click();
+    await vi.waitFor(() => {
+      expect(mounted.one('.life-finder [data-story="feathers"]')).not.toBeNull();
+    });
+    mounted.one('.life-finder [data-story="feathers"]')?.click();
+    const state = mounted.store.get();
+    expect(state.explore).toBeNull();
+    expect(state.layers.has('flowers')).toBe(false);
+    expect(state.layers.has('feathers')).toBe(true);
   });
 });
 
