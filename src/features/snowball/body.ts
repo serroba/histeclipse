@@ -13,9 +13,11 @@ import type { FeatureContext, FeatureInstance } from '../feature';
 import type { SnowballNeeds } from './needs';
 import { createSnowballClocks } from './clocks';
 import { makganyeneCard } from './makganyene';
+import { iceLayerFor } from './iceLayer';
 import { snowballLayer } from './snowballLayer';
 import {
   pickedMark,
+  playedIce,
   platesFact,
   snowballCard,
   snowballMarks,
@@ -28,6 +30,8 @@ import {
 
 export function mountSnowball(context: FeatureContext<SnowballNeeds>): FeatureInstance {
   const onGlobe = context.globe.addLayer(snowballLayer);
+  // The ice deep time passes through, its skin to zoom into (#1573).
+  const ice = context.globe.addLayer(iceLayerFor('snowballPlayIce', context.base));
   const load = loadOnce<SnowballSites>({
     fetch: () => loadSnowballSites(`${context.base}data/snowball.json`, context.fetchJson),
     what: 'the snowball glaciations’ places',
@@ -72,6 +76,7 @@ export function mountSnowball(context: FeatureContext<SnowballNeeds>): FeatureIn
     show(state) {
       const on = snowballOn(state);
       loadOn = on;
+      ice.update(on ? playedIce(state) : null);
       latest = state.ma;
       chosen = state.snowball;
       clocks.choose(chosen);

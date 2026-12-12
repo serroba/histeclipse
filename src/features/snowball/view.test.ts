@@ -6,6 +6,7 @@ import { defaultViewState, withLayer } from '../../state/viewState';
 import * as v from 'valibot';
 import { GLACIATIONS, glaciationOf, estimateOf, SITE_NOTES } from './glaciations';
 import {
+  playedIce,
   glaciationNear,
   pickedMark,
   platesFact,
@@ -141,5 +142,16 @@ describe('the snowball glaciations', () => {
     for (const site of data.sites) expect(SITE_NOTES[site.id]).toBeDefined();
     for (const glaciation of GLACIATIONS)
       expect(data.sites.some((site) => site.glaciations.includes(glaciation.id))).toBe(true);
+  });
+
+  it('draws the ice deep time passes through, with the layer on, as far as the snowball chosen (#1573)', () => {
+    const base = off;
+    const on = { ...base, layers: withLayer(base.layers, 'snowball', true) };
+    expect(playedIce({ ...on, ma: 700, snowball: 'hard' })).toEqual({ reach: 90, dust: 0 });
+    expect(playedIce({ ...on, ma: 700, snowball: 'slush' })?.reach).toBeLessThan(90);
+    expect(playedIce({ ...on, ma: 659, snowball: 'hard' })?.dust).toBeGreaterThan(0.9);
+    expect(playedIce({ ...on, ma: 653, snowball: 'hard' })).toBeNull();
+    expect(playedIce({ ...on, ma: null, snowball: 'hard' })).toBeNull();
+    expect(playedIce({ ...off, ma: 700, snowball: 'hard' })).toBeNull();
   });
 });
