@@ -315,6 +315,14 @@ const CONTRACTS: readonly Contract[] = [
     files: ['feathers.json'],
   },
   {
+    id: 'flowers',
+    title: 'Places of the flowering plants’ finds',
+    description:
+      'Where each find of a flowering plant, or claim of one, was made, from its paper or the Paleobiology Database; each place with its position every 5 million years back on the PALEOMAP reconstruction.',
+    schema: FeatherSitesSchema,
+    files: ['flowers.json'],
+  },
+  {
     id: 'snowball',
     title: 'Places of the snowball glaciations',
     description:

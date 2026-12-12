@@ -85,14 +85,20 @@ def _flat(position: Position) -> Json:
     return [round(position[0] * 100), round(position[1] * 100)]
 
 
-def feathers_file(
-    sites: tuple[Site, ...], then: dict[str, list[Position]], accessed: str
+def finds_file(
+    sites: tuple[Site, ...],
+    then: dict[str, list[Position]],
+    accessed: str,
+    credit: str = CREDIT,
 ) -> dict[str, Json]:
-    """Build the site's file: each find's place and its places then, x 100."""
+    """Build a story's file of finds: each find's place and its places then, x 100.
+
+    The flowers' story (#1599) writes its finds the same way, with its own credit.
+    """
     return {
         "schemaVersion": 1,
         "sources": ["gplates", "paleodem", "pbdb"],
-        "credit": CREDIT,
+        "credit": credit,
         "source": SOURCE,
         "accessed": accessed,
         "licence": "none stated (GPlates Web Service); CC BY 4.0 (PALEOMAP; PBDB)",
@@ -119,7 +125,7 @@ def fetch_feathers(path: Path) -> int:  # pragma: no cover - needs network acces
     """Carry each find back through time and write the site's file."""
     then = positions_then(SITES, reconstruct_points)
     accessed = dt.datetime.now(tz=dt.UTC).date().isoformat()
-    data = feathers_file(SITES, then, accessed)
+    data = finds_file(SITES, then, accessed)
     path.parent.mkdir(parents=True, exist_ok=True)
     _ = path.write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False) + "\n")
     return len(SITES)

@@ -126,6 +126,11 @@
       "writes": ["public/data/feathers.json"],
       "fetches": ["gws.gplates.org"]
     },
+    "histeclipse-pipeline flowers": {
+      "what": "write the flowering plants' finds' places, and where each lay at its time (PALEOMAP)",
+      "writes": ["public/data/flowers.json"],
+      "fetches": ["gws.gplates.org"]
+    },
     "histeclipse-pipeline timezones": {
       "what": "write each time zone's place, to open the globe over the reader's region",
       "writes": ["public/data/timezones.json"],
