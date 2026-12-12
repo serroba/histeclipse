@@ -30,7 +30,8 @@ test('turning on El Niño fits the Years bar to its years, and the Years preset 
     await expect(spanPreset(page, 'Holocene')).toHaveAttribute('aria-pressed', 'false');
     await expect(page).toHaveURL(/yw=1854,2026/);
     await expect(page).toHaveURL(/t=2026-06-15/);
-    await expect(page.getByRole('slider', { name: 'Year in the Holocene' })).toHaveAttribute(
+    // From 1750, the industrial era's years, and named so (#1615).
+    await expect(page.getByRole('slider', { name: 'Year in the industrial era' })).toHaveAttribute(
       'min',
       '1854',
     );
@@ -65,7 +66,7 @@ test('turning on El Niño fits the Years bar to its years, and the Years preset 
   });
   await test.step('Then the bar spans it, and the link drops the range', async () => {
     await expect(page).not.toHaveURL(/yw=/);
-    await expect(page.getByRole('slider', { name: 'Year in the Holocene' })).not.toHaveAttribute(
+    await expect(page.getByRole('slider', { name: /^Year in the / })).not.toHaveAttribute(
       'min',
       '1854',
     );
@@ -79,7 +80,7 @@ test('zooming out of the years goes on into deep time at the same moment, and zo
   // 16–25 s on CI's passing runs, mobile: a busy runner took it past 30 s (#1216).
   test.slow();
   const problems = collectProblems(page);
-  const years = page.getByRole('slider', { name: 'Year in the Holocene' });
+  const years = page.getByRole('slider', { name: /^Year in the / });
   const deep = page.getByRole('navigation', { name: 'Deep time' });
   await test.step('Given the years since 1854, in 2026', async () => {
     await page.goto('./?t=2026-06-15T12:00Z&cam=0,-150,3&yw=1854,2026');

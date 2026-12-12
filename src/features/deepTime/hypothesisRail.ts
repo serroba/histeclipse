@@ -41,8 +41,13 @@ interface Question {
   readonly options: readonly HypothesisOption[];
 }
 
+/** Everyday words for a label's own (#1615): the rail's tags are read before the sheet is. */
+const PLAIN: Readonly<Record<string, string>> = { Canonical: 'Classic', Intermediate: 'Middle' };
 /** The words before a label's colon: "Hard snowball" of "Hard snowball: frozen over". */
-const before = (label: string): string => label.replace(/:.*$/, '');
+const before = (label: string): string => {
+  const words = label.replace(/:.*$/, '');
+  return PLAIN[words] ?? words;
+};
 /** The first word after it: "Dhuime" of "Steady growth: Dhuime et al. 2012". */
 const after = (label: string): string => label.replace(/^[^:]*:\s*/, '').replace(/ .*$/, '');
 
@@ -64,7 +69,8 @@ export const QUESTIONS: Readonly<Record<SketchQuestion, Question>> = {
     options: IMPACT_MODELS.map((model) => ({
       value: model,
       label: IMPACTS[model].label,
-      tag: IMPACTS[model].ma.toLocaleString('en'),
+      // When, in words: "4,510" alone said nothing to a newcomer (#1615).
+      tag: before(IMPACTS[model].label),
       source: IMPACTS[model].source,
     })),
   },
@@ -84,7 +90,7 @@ export const QUESTIONS: Readonly<Record<SketchQuestion, Question>> = {
     options: WATER_MODELS.map((model) => ({
       value: model,
       label: WATER_CHOICES[model].label,
-      tag: model === 'delivered' ? 'Delivered' : 'Own rock',
+      tag: model === 'delivered' ? 'Comets' : 'Own rock',
       source: WATER_CHOICES[model].source,
     })),
   },
@@ -182,6 +188,8 @@ export function createHypothesisRail(
   const root = element(
     'div',
     { class: 'hypothesis-rail', role: 'group', 'aria-label': 'Hypotheses', hidden: '' },
+    // What the buttons are, said: questions still open, each a tap to see its answers (#1615).
+    element('p', { class: 'hypo-heading', 'aria-hidden': 'true' }, 'Open questions'),
     ...buttons.values(),
     sheet,
   );
