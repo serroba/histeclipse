@@ -16,6 +16,7 @@ import { eclipses } from './eclipses';
 import { extinctions } from './extinctions';
 import { feathers } from './feathers';
 import { flowers } from './flowers';
+import { trees } from './trees';
 import { snowball } from './snowball';
 import { empires } from './empires';
 import { enso } from './enso';
@@ -84,6 +85,7 @@ const ALL = [
   caves,
   feathers,
   flowers,
+  trees,
 ] as const;
 
 export type Layer = (typeof ALL)[number]['id'];
@@ -117,7 +119,7 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
     layers: [eclipses, orbits, spacecraft, asteroids, comets, heliosphere, telescopes],
   },
   { name: 'Earth', layers: [rocks, plates, impacts, volcanoes, snowball, caves] },
-  { name: 'Life', layers: [fossils, extinctions, feathers, flowers] },
+  { name: 'Life', layers: [fossils, extinctions, feathers, flowers, trees] },
   { name: 'People', layers: [empires, ways, periods, dates, genomes, humans] },
   {
     name: 'Climate',

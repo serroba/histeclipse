@@ -1,0 +1,37 @@
+/* "The branches of the tree family" (#1602): what is the trees' own beside every story's figure
+   (`ui/storyFigure.css`): each branch's finds spanned by a faint bar in its colour, the key's
+   dashed bracket, and the branches' list, the story's core, each branch's name leading. */
+.tree-span {
+  fill: color-mix(in srgb, var(--find) 35%, transparent);
+}
+
+.tree-argued-tick {
+  flex: none;
+  width: 18px;
+  height: 10px;
+}
+
+.tree-branches li strong {
+  font-weight: 600;
+}
+
+/* Its branches' names are long and nested deep: the drawing wider, to keep its axis legible. */
+.tree-figure .finds-tree-stage {
+  max-width: 760px;
+}
+
+/* The tree is the story's heart: on a wide bar the key goes above it, not beside, so the tree
+   takes the bar's whole width and its names stay readable. */
+@media (min-width: 900px) {
+  .tree-figure .finds-figure-body {
+    display: block;
+  }
+
+  .tree-figure .finds-key-list {
+    flex-direction: row;
+  }
+
+  .tree-figure .finds-tree {
+    margin-top: 8px;
+  }
+}

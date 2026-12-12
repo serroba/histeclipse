@@ -983,6 +983,14 @@
       ]
     },
     {
+      "id": "trees",
+      "title": "Places of the trees’ finds",
+      "schema": "trees.schema.json",
+      "files": [
+        "trees.json"
+      ]
+    },
+    {
       "id": "volcanic-aod",
       "title": "The volcanoes’ veil through the Holocene",
       "schema": "volcanic-aod.schema.json",

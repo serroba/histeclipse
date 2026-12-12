@@ -1,0 +1,58 @@
+/* The trees' finds' colours (#1602), by the branch of the tree family each belongs to:
+   cladoxylopsids orange, scale trees green, Archaeopteris's kin tan, seed ferns teal,
+   glossopterids blue, conifers violet, ginkgos yellow, flowering trees pink, and a forest of many
+   branches pale grey. The globe's marks, the figure's dots and bars and its key take them. */
+
+.empire-label.tree-mark.is-branch-cladoxylopsids,
+.tree-dot.is-branch-cladoxylopsids,
+.tree-span.is-branch-cladoxylopsids {
+  --find: rgb(240 150 60);
+}
+
+.empire-label.tree-mark.is-branch-lycopsids,
+.tree-dot.is-branch-lycopsids,
+.tree-span.is-branch-lycopsids {
+  --find: rgb(120 205 95);
+}
+
+.empire-label.tree-mark.is-branch-progymnosperms,
+.tree-dot.is-branch-progymnosperms,
+.tree-span.is-branch-progymnosperms {
+  --find: rgb(205 170 120);
+}
+
+.empire-label.tree-mark.is-branch-seed-ferns,
+.tree-dot.is-branch-seed-ferns,
+.tree-span.is-branch-seed-ferns {
+  --find: rgb(70 200 185);
+}
+
+.empire-label.tree-mark.is-branch-glossopterids,
+.tree-dot.is-branch-glossopterids,
+.tree-span.is-branch-glossopterids {
+  --find: rgb(100 170 245);
+}
+
+.empire-label.tree-mark.is-branch-conifers,
+.tree-dot.is-branch-conifers,
+.tree-span.is-branch-conifers {
+  --find: rgb(175 145 250);
+}
+
+.empire-label.tree-mark.is-branch-ginkgos,
+.tree-dot.is-branch-ginkgos,
+.tree-span.is-branch-ginkgos {
+  --find: rgb(245 215 70);
+}
+
+.empire-label.tree-mark.is-branch-flowering,
+.tree-dot.is-branch-flowering,
+.tree-span.is-branch-flowering {
+  --find: rgb(245 120 170);
+}
+
+.empire-label.tree-mark.is-branch-many,
+.tree-dot.is-branch-many,
+.tree-span.is-branch-many {
+  --find: rgb(205 210 220);
+}

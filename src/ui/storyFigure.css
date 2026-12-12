@@ -123,6 +123,10 @@
   stroke-width: 1;
 }
 
+.finds-bracket.is-argued {
+  stroke-dasharray: 3 2;
+}
+
 .finds-row-line {
   stroke: rgb(255 255 255 / 0.12);
 }
