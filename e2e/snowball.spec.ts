@@ -29,5 +29,21 @@ test('the Snowball Earth layer marks the Sturtian’s places, and a card says ho
     await expect(card).toContainText('slushball');
     await expect(card.getByRole('link', { name: 'Cox et al. 2016' })).toBeAttached();
   });
+  await test.step('When they watch it in its own time, Then its clock opens before the ice, and draws the ice as it spreads (#1548)', async () => {
+    const clock = page.getByRole('dialog', { name: 'The Sturtian, in its own time' });
+    await card.getByRole('button', { name: 'Watch it in its own time' }).click();
+    await expect(clock).toBeVisible();
+    await clock.getByRole('button', { name: 'Pause' }).click();
+    await expect(clock.locator('.strike-clock-when')).toHaveText(/before the ice spread$/);
+    await expect(clock).toContainText('Lavas near the equator');
+    await expect(clock).toContainText('Its steps are not alike');
+    await expect(globe).toHaveAttribute('data-snowball-ice', '0');
+    // Into the freeze: the ice over the whole globe, the hard snowball being the default.
+    const slider = clock.getByRole('slider');
+    await slider.focus();
+    for (let step = 0; step < 32; step += 1) await slider.press('ArrowRight');
+    await expect(globe).toHaveAttribute('data-snowball-ice', '90');
+    await expect(clock).toContainText('The long freeze');
+  });
   expect(problems).toEqual([]);
 });

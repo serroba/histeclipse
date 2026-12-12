@@ -1,14 +1,16 @@
 /**
  * The snowball glaciations, the feature's body (#220, #1547): loaded the first time the layer is
  * on in deep time, as its front (`index.ts`) asks. Their places loaded and drawn near each
- * glaciation where the plates had them, a place's card when tapped, and play easing near each
- * glaciation's start and end as deep time runs past.
+ * glaciation where the plates had them, a place's card when tapped, play easing near each
+ * glaciation's start and end as deep time runs past, and each glaciation's own clock (#1548),
+ * handed over to as play reaches its start, or opened from a card.
  */
 
 import { loadSnowballSites, type SnowballSites } from '../../data/snowball';
 import { loadOnce } from '../../state/loadOnce';
 import type { FeatureContext, FeatureInstance } from '../feature';
 import type { SnowballNeeds } from './needs';
+import { createSnowballClocks } from './clocks';
 import { snowballLayer } from './snowballLayer';
 import {
   pickedMark,
@@ -34,13 +36,23 @@ export function mountSnowball(context: FeatureContext<SnowballNeeds>): FeatureIn
   let latest: number | null = null;
   // A place a passage opened before its mark was drawn: its card opens once it is.
   let pending: string | null = null;
+  const clocks = createSnowballClocks(context);
 
-  /** A place's card: whether it opened. */
+  /** A place's card, with its glaciation's clock to watch: whether it opened. */
   function openCard(id: string): boolean {
     const mark = pickedMark(marks, id);
     const data = load.value();
     if (mark === undefined || data === null || latest === null) return false;
-    context.cards.show(snowballCard(mark, platesFact(data, mark.site, latest)));
+    const card = snowballCard(mark, platesFact(data, mark.site, latest));
+    context.cards.show({
+      ...card,
+      action: {
+        label: 'Watch it in its own time',
+        run: () => {
+          clocks.watch(data, mark.glaciation.id);
+        },
+      },
+    });
     return true;
   }
 
@@ -49,7 +61,9 @@ export function mountSnowball(context: FeatureContext<SnowballNeeds>): FeatureIn
       const on = snowballOn(state);
       loadOn = on;
       latest = state.ma;
+      clocks.choose(state.snowball);
       if (!on || state.ma === null) {
+        clocks.played(null, null);
         pending = null;
         said = null;
         marks = [];
@@ -68,6 +82,7 @@ export function mountSnowball(context: FeatureContext<SnowballNeeds>): FeatureIn
       marks = snowballMarks(data, state.ma);
       onGlobe.update(marks);
       said = snowballText(marks);
+      clocks.played(data, state.ma);
       if (pending !== null && openCard(pending)) pending = null;
     },
     pick(id) {

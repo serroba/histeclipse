@@ -1284,6 +1284,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/sciadv.1600983"
   },
+  "hoffmanSchrag2002": {
+    "name": "Hoffman & Schrag 2002",
+    "kind": "paper",
+    "url": "https://doi.org/10.1046/j.1365-3121.2002.00408.x"
+  },
   "hoffmann2018": {
     "name": "Hoffmann et al. 2018",
     "kind": "paper",
@@ -2173,6 +2178,11 @@
     "name": "Muttoni & Kent 2019",
     "kind": "paper",
     "url": "https://doi.org/10.1029/2018JB017199"
+  },
+  "myrow2018": {
+    "name": "Myrow et al. 2018",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.aap8612"
   },
   "naojSubaru": {
     "name": "NAOJ: the Subaru Telescope",
@@ -3509,6 +3519,11 @@
     "kind": "catalogue",
     "url": "https://cdsarc.cds.unistra.fr/viz-bin/cat/V/50",
     "licence": "None stated"
+  },
+  "yang2017": {
+    "name": "Yang et al. 2017",
+    "kind": "paper",
+    "url": "https://doi.org/10.1130/G38920.1"
   },
   "yeomans1981": {
     "name": "Yeomans & Kiang 1981",
