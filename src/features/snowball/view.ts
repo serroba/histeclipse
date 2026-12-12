@@ -3,6 +3,8 @@
  * marked at a moment and where the plates had them, when play eases, and a place's card.
  */
 
+import type { SnowballModel } from '../../deepTime/sketch';
+import { evidenceClaims, evidenceFacts } from './evidence';
 import { snowballSiteThen, type SnowballSite, type SnowballSites } from '../../data/snowball';
 import type { GeoPoint, ViewState } from '../../state/viewState';
 import { SNOWBALL_VIGNETTES } from '../../ui/milestoneVignettes';
@@ -92,7 +94,11 @@ export function platesFact(data: SnowballSites, site: SnowballSite, ma: number):
 }
 
 /** A place's card: its glaciation, how it began, lasted and ended, and what is argued. */
-export function snowballCard(mark: SnowballMark, plates: string | null = null): MarkerCardContent {
+export function snowballCard(
+  mark: SnowballMark,
+  plates: string | null = null,
+  model: SnowballModel = 'hard',
+): MarkerCardContent {
   const { site, glaciation } = mark;
   const note = SITE_NOTES[site.id];
   const vignette = SNOWBALL_VIGNETTES[glaciation.estimate];
@@ -107,6 +113,7 @@ export function snowballCard(mark: SnowballMark, plates: string | null = null): 
       ['Lasted', glaciation.lasted.text],
       ['Ended', glaciation.end.text],
       ['After', glaciation.after.text],
+      ...evidenceFacts(model),
       ...(plates === null ? [] : [['Plates', plates] as const]),
     ],
     links: claimLinks([
@@ -115,6 +122,7 @@ export function snowballCard(mark: SnowballMark, plates: string | null = null): 
       glaciation.lasted,
       glaciation.end,
       glaciation.after,
+      ...evidenceClaims(model),
       HOW_FROZEN,
       ...(plates === null ? [] : [{ text: plates, sources: ['cao2024'] as const }]),
     ]),

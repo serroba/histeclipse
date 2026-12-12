@@ -7,6 +7,7 @@
  */
 
 import { loadSnowballSites, type SnowballSites } from '../../data/snowball';
+import type { SnowballModel } from '../../deepTime/sketch';
 import { loadOnce } from '../../state/loadOnce';
 import type { FeatureContext, FeatureInstance } from '../feature';
 import type { SnowballNeeds } from './needs';
@@ -37,13 +38,15 @@ export function mountSnowball(context: FeatureContext<SnowballNeeds>): FeatureIn
   // A place a passage opened before its mark was drawn: its card opens once it is.
   let pending: string | null = null;
   const clocks = createSnowballClocks(context);
+  // The snowball the reader has chosen, whose evidence a card says.
+  let chosen: SnowballModel = 'hard';
 
   /** A place's card, with its glaciation's clock to watch: whether it opened. */
   function openCard(id: string): boolean {
     const mark = pickedMark(marks, id);
     const data = load.value();
     if (mark === undefined || data === null || latest === null) return false;
-    const card = snowballCard(mark, platesFact(data, mark.site, latest));
+    const card = snowballCard(mark, platesFact(data, mark.site, latest), chosen);
     context.cards.show({
       ...card,
       action: {
@@ -61,7 +64,8 @@ export function mountSnowball(context: FeatureContext<SnowballNeeds>): FeatureIn
       const on = snowballOn(state);
       loadOn = on;
       latest = state.ma;
-      clocks.choose(state.snowball);
+      chosen = state.snowball;
+      clocks.choose(chosen);
       if (!on || state.ma === null) {
         clocks.played(null, null);
         pending = null;
