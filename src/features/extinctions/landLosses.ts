@@ -1,5 +1,5 @@
 /**
- * What the end-Permian and the K-Pg took on land (#1483), beside the sea's counts on their
+ * What each great extinction took on land (#1483, #1512), beside the sea's counts on their
  * gauges: each row a group one study counted, the share lost as it says it, and where. Every
  * figure was read in its paper's own words; where a study gives no share, its row has none.
  *
@@ -16,6 +16,100 @@ import type { LossLand } from '../ownTime';
 const TITLE = 'On land, as each study counted it';
 
 export const LAND_LOSSES: Readonly<Record<string, LossLand>> = {
+  'end-ordovician-extinction': {
+    title: TITLE,
+    rows: [
+      {
+        what: 'Land plants, from their spores',
+        // "no appreciable change from the Late Ordovician into the Early Silurian" (author manuscript, pp. 15–16).
+        said: 'no change, still diversifying',
+        where: 'worldwide',
+        whose: 'Wellman et al. 2023',
+      },
+    ],
+    says: 'The land had little to lose: its life was microbes and the first, most basal plants, known mostly from their spores, and any animals on it were probably only visiting from the water (Wellman et al.). The same spores are found worldwide before, during and after the extinction; it “is simply not recorded” in the plants’ record (Servais et al.).',
+  },
+  'late-devonian-extinction': {
+    title: TITLE,
+    rows: [
+      {
+        what: 'Jawed fishes and four-limbed animals, sea and fresh water together',
+        // "a relatively small 19% loss in genus-level diversity" at the Kellwasser, from 1,019
+        // genera; 32% at the end-Devonian's Hangenberg event, 13 million years later.
+        lost: [0.19, 0.19],
+        said: '19% of genera, and 32% at the end of the Devonian',
+        where: 'worldwide',
+        whose: 'Sallan & Coates 2010',
+      },
+      {
+        what: 'Plant families',
+        said: 'still diversifying, as forests spread',
+        where: 'worldwide',
+        whose: 'Cascales-Miñana et al. 2018',
+      },
+      {
+        what: 'Spores',
+        said: 'no drop in diversity, unlike the sea',
+        where: 'China',
+        whose: 'Shen Z. et al. 2020',
+      },
+    ],
+    says: 'Little was lost on land at this extinction, the Frasnian–Famennian; its four-limbed animals still lived mostly in water, and Sallan & Coates find fresh water no shelter, its animals as likely to die out as the sea’s. The land’s crisis came 13 million years later, at the end of the Devonian. Argued: whether that was a mass extinction of plants. Archaeopteris, the dominant tree, disappeared worldwide (McElwain et al. 2026, a preprint), and in East Greenland major spore groups died out and the large trees vanished for some 7 million years, put down to ultraviolet light as the ozone thinned (Marshall et al. 2020); against that, in Belgium the spores after it show no loss of diversity, only the loss of the emblematic Late Devonian forms (Prestianni et al. 2016).',
+  },
+  'end-triassic-extinction': {
+    title: TITLE,
+    rows: [
+      {
+        what: 'Land animal genera',
+        // "95.9% (± 3.93%) of terrestrial genera go extinct" (§4b), PBDB, subsampled; 70.6% in
+        // the sea by the same count.
+        lost: [0.959, 0.959],
+        said: '96% of genera, against 71% in the sea',
+        where: 'worldwide',
+        whose: 'Cribb et al. 2023',
+      },
+      {
+        what: 'Four-limbed animal genera',
+        // "9 out of 22 genera in the upper Rhaetian (41% loss)" (p. 22).
+        lost: [9 / 22, 9 / 22],
+        said: '9 of the 22 genera of the last Triassic stage',
+        where: 'worldwide',
+        whose: 'Benton et al. 2013',
+      },
+      {
+        what: 'Four-limbed animal families',
+        // "at least 32% of the families are extinct by the Hettangian" (p. 1027): a lower bound,
+        // so no bar.
+        said: 'at least 32% of those at the very end of the Triassic, 45% over its last stages',
+        where: 'worldwide',
+        whose: 'Olsen et al. 1987',
+      },
+      {
+        what: 'Spores and pollen',
+        // "24 of the 40 species ... a 60% regional extinction" (p. 201).
+        lost: [0.6, 0.6],
+        said: '24 of 40 species',
+        where: 'Newark Supergroup, eastern North America',
+        whose: 'Fowell et al. 1994',
+      },
+      {
+        what: 'Footprint genera',
+        lost: [0.5, 0.5],
+        said: 'about half',
+        where: 'Newark basin, eastern North America',
+        whose: 'Fowell et al. 1994',
+      },
+      {
+        what: 'Plant genera',
+        // "over one third to one half of all recorded fossil plant genera went regionally extinct".
+        lost: [1 / 3, 0.5],
+        said: 'a third to a half, gone from the region',
+        where: 'Jameson Land, East Greenland',
+        whose: 'McElwain et al. 2026',
+      },
+    ],
+    says: 'Counted by genus worldwide, the land lost more than the sea (Cribb et al.), who warn that the land’s record, rich in genera known from a single species, may inflate it. In the Newark basins the change came fast, in less than 850,000 years (Olsen et al.), the pollen’s within less than 21,000 (Fowell et al.). Only one order of plants died out worldwide, and earlier counts of over 85% of plant species lost are put down to how fossils were kept and counted; whether the plants had a mass extinction is left open (McElwain et al. 2026, a preprint). Argued: whether the land had a mass extinction at all. Lucas (2021) finds none: no significant loss among plants or insects across the boundary, and the four-limbed animals’ turnover spread in steps through the Late Triassic, a disruption significant but brief.',
+  },
   'end-permian-extinction': {
     title: TITLE,
     rows: [
