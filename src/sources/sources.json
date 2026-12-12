@@ -131,6 +131,18 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41586-019-1590-8"
   },
+  "ambientcgIce004": {
+    "name": "ambientCG, Ice 004",
+    "kind": "imagery",
+    "url": "https://ambientcg.com/view?id=Ice004",
+    "licence": "CC0 1.0"
+  },
+  "ambientcgSnow014": {
+    "name": "ambientCG, Snow 014",
+    "kind": "imagery",
+    "url": "https://ambientcg.com/view?id=Snow014",
+    "licence": "CC0 1.0"
+  },
   "anovitz1999": {
     "name": "Anovitz et al. 1999",
     "kind": "paper",
@@ -2834,6 +2846,12 @@
     "kind": "model",
     "url": "https://doi.org/10.5281/zenodo.5931114",
     "licence": "MIT (repository licence; Zenodo lists “other (open)”)"
+  },
+  "polyHavenSnow02": {
+    "name": "Poly Haven, Snow 02",
+    "kind": "imagery",
+    "url": "https://polyhaven.com/a/snow_02",
+    "licence": "CC0 1.0"
   },
   "postberg2023": {
     "name": "Postberg et al. 2023",

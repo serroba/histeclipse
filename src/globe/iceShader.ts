@@ -156,6 +156,13 @@ export const ICE_SURFACE = /* glsl */ `
     return vec2(1.0 - smoothstep(0.3, 1.1, near), smoothstep(0.9, 1.5, near) * (1.0 - smoothstep(1.5, 3.0, near)));
   }
 
+  // Bare marine ice, 0–1: across the inner tropics, where sublimation exceeds snowfall, the
+  // snow is gone (Hoffman et al. 2017: about 12% of the surface); its edge wanders with the noise.
+  float iceBare(sampler2D detail, vec2 p) {
+    float wander = (texture2D(detail, p * 4.0 + 0.61).g - 0.5) * 8.0;
+    return 1.0 - smoothstep(7.0, 11.0, abs(p.y - 0.5) * 180.0 + wander);
+  }
+
   vec3 iceSurface(sampler2D detail, vec2 p) {
     // Broad swells, softly shaded as if by a low sun from the west: pale grey-blue to white.
     float swell = iceSwell(detail, p);
@@ -173,6 +180,8 @@ export const ICE_SURFACE = /* glsl */ `
     vec2 narrow = iceCrack(vec2(p.x * 64.0, p.y * 32.0) + warp * 4.0 + 0.5, 64.0) * (1.0 - shown);
     ice = mix(ice, sunlit * 1.06, 0.55 * broad.y);
     ice = mix(ice, srgb(vec3(0.56, 0.65, 0.78)), 0.45 * broad.x + 0.18 * narrow.x);
+    // Bare ice is bluer and a little darker than snow.
+    ice = mix(ice, ice * vec3(0.8, 0.9, 1.0), 0.55 * iceBare(detail, p));
     // Late in a glaciation, dust gathers where the ice sublimates, in the tropics, in patches.
     float latitude = abs(p.y - 0.5) * 180.0;
     float tropics = 1.0 - smoothstep(10.0, 30.0, latitude);

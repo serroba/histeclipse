@@ -4,7 +4,7 @@
  */
 
 import type { PlaySpan } from '../../deepTime/playEase';
-import type { SnowballModel } from '../../deepTime/sketch';
+import { dustAt, SNOWBALL_CHOICES, snowballAt, type SnowballModel } from '../../deepTime/sketch';
 import { snowballSiteThen, type SnowballSite, type SnowballSites } from '../../data/snowball';
 import type { GeoPoint, ViewState } from '../../state/viewState';
 import { SNOWBALL_VIGNETTES } from '../../ui/milestoneVignettes';
@@ -18,6 +18,7 @@ import {
   type Glaciation,
 } from './glaciations';
 import { evidenceClaims, evidenceFacts } from './evidence';
+import { capDegrees, type IceMoment } from './iceLayer';
 import { MAKGANYENE, makganyeneMark, type MakganyeneMark } from './makganyene';
 
 /** How far either side of its glaciation a place is marked, Ma. */
@@ -155,4 +156,18 @@ export function snowballCard(
 /** The mark a marker's key names, if it is shown. */
 export function pickedMark(marks: readonly DrawnMark[], key: string): DrawnMark | undefined {
   return marks.find((mark) => mark.site.id === key);
+}
+
+/**
+ * The ice deep time draws as it passes a snowball with the layer on (#1573), its skin to zoom
+ * into: as far as the chosen snowball reaches, dusty late in it; null outside one, or off.
+ */
+export function playedIce(state: Pick<ViewState, 'layers' | 'ma' | 'snowball'>): IceMoment | null {
+  if (!state.layers.has('snowball') || state.ma === null) return null;
+  const episode = snowballAt(state.ma);
+  if (episode === null) return null;
+  return {
+    reach: capDegrees(SNOWBALL_CHOICES[state.snowball].iceEdge, 1),
+    dust: dustAt(episode, state.ma),
+  };
 }

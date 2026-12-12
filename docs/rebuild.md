@@ -59,6 +59,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline heliosphere` | take where the Voyagers crossed the termination shock and heliopause, from JPL Horizons | `public/data/heliosphere.json` | `ssd.jpl.nasa.gov` | none |
 | `histeclipse-pipeline holocene-stacks` | write the Holocene temperature conundrum (Temp12k, LGMR, Bova et al. 2021) | `public/data/holocene-stacks` | `doi.org`<br>`static-content.springer.com`<br>`www.ncei.noaa.gov` | none |
 | `histeclipse-pipeline holocene-temperature` | write temperature from 800 ka to today (EPICA, LGMR, PAGES 2k, HadCRUT5) | `public/data/holocene-temperature.json` | `doi.pangaea.de`<br>`www.metoffice.gov.uk`<br>`www.ncei.noaa.gov` | none |
+| `histeclipse-pipeline ice-skin` | write the snowball ice's skin close up: CC0 snow and ice textures, packed | `public/textures/ice-skin-detail.webp`<br>`public/textures/ice-skin-normals.webp` | `ambientcg.com`<br>`dl.polyhaven.org` | none |
 | `histeclipse-pipeline iceoutlines` | write ice-sheet outlines for 18 Quaternary time slices (Batchelor et al. 2019) | `public/data/icesheets` | `osf.io` | none |
 | `histeclipse-pipeline icesheets` | write ice-sheet thickness every 2,500 years since 80 ka (PaleoMIST 1.0) | `public/data/icesheets` | `doi.org`<br>`hs.pangaea.de` | none |
 | `histeclipse-pipeline ics` | write the International Chronostratigraphic Chart's units (ICS, CC BY 4.0) | `public/data/ics-chart.json` | `data.stratigraphy.org`<br>`github.com`<br>`raw.githubusercontent.com`<br>`stratigraphy.org` | none |

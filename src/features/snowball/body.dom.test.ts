@@ -145,4 +145,15 @@ describe('the snowball layer’s body', () => {
     shown.show?.({ ...on, ma: 717.4 }, JD);
     expect(ownTime.arrive).not.toHaveBeenCalled();
   });
+
+  it('draws the ice deep time passes through, its skin to zoom into, and none once past (#1573)', async () => {
+    const { shown, drawn } = await loaded(on);
+    const ice = () =>
+      drawn.filter((each) => each === null || (typeof each === 'object' && 'reach' in each));
+    expect(ice().at(-1)).toEqual({ reach: 90, dust: 0 });
+    shown.show?.({ ...on, ma: 653 }, JD);
+    expect(ice().at(-1)).toBeNull();
+    shown.show?.({ ...on, layers: new Set() }, JD);
+    expect(ice().at(-1)).toBeNull();
+  });
 });

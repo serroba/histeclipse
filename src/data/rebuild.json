@@ -223,6 +223,11 @@
       "writes": ["public/textures/planets/saturn-rings.png"],
       "fetches": ["assets.science.nasa.gov", "pds-rings.seti.org"]
     },
+    "histeclipse-pipeline ice-skin": {
+      "what": "write the snowball ice's skin close up: CC0 snow and ice textures, packed",
+      "writes": ["public/textures/ice-skin-detail.webp", "public/textures/ice-skin-normals.webp"],
+      "fetches": ["ambientcg.com", "dl.polyhaven.org"]
+    },
     "histeclipse-pipeline planet-keys": {
       "what": "write the height views' colour keys, measured against MOLA and LOLA heights",
       "writes": ["public/data/planet-keys.json"],
