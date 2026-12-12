@@ -489,7 +489,7 @@ test('away from Earth, the bar speaks of the body in view, and Earth’s own par
     );
     await expect(page.getByRole('list', { name: 'Eclipses this year' })).toBeHidden();
     await expect(page.getByTestId('ways-legend')).toBeHidden();
-    await expect(page.getByRole('slider', { name: 'Year in the Holocene' })).toBeHidden();
+    await expect(page.getByRole('slider', { name: /^Year in the / })).toBeHidden();
     await expect(page.getByRole('slider', { name: 'Day in Jupiter’s cycle' })).toBeVisible();
   });
   await test.step('And the date panel leaves out Earth’s spans, its layers and the Moon from Earth', async () => {
@@ -524,7 +524,7 @@ test('away from Earth the bar runs over the body’s own cycle, and Earth’s ye
   test.slow();
   const problems = collectProblems(page);
   const chapters = page.locator('.history-lane').getByRole('group', { name: 'Geological periods' });
-  const years = page.getByRole('slider', { name: 'Year in the Holocene' });
+  const years = page.getByRole('slider', { name: /^Year in the / });
   const cycle = page.getByRole('group', { name: 'Mars’s cycle, as seen from Earth' });
   await test.step('Given Earth in the years', async () => {
     await page.goto('./?t=2025-01-10T12:00');

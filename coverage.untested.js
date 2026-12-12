@@ -32,7 +32,6 @@ export const UNTESTED = [
   'src/features/deepTime/magneticNorthLayer.ts',
   'src/features/eclipses/index.ts',
   'src/features/eclipses/moonView.ts',
-  'src/features/eclipses/scrubber.ts',
   'src/features/eclipses/seen.ts',
   'src/features/empires/empireLayer.ts',
   'src/features/famous/famousPanel.ts',
