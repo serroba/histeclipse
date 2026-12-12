@@ -3299,6 +3299,24 @@
     "url": "https://doi.org/10.5281/zenodo.5931114",
     "licence": "MIT (repository licence; Zenodo lists “other (open)”)"
   },
+  "polyHavenDarkRock02": {
+    "name": "Poly Haven, Dark Rock 02",
+    "kind": "imagery",
+    "url": "https://polyhaven.com/a/dark_rock_02",
+    "licence": "CC0 1.0"
+  },
+  "polyHavenDryGroundRocks": {
+    "name": "Poly Haven, Dry Ground Rocks",
+    "kind": "imagery",
+    "url": "https://polyhaven.com/a/dry_ground_rocks",
+    "licence": "CC0 1.0"
+  },
+  "polyHavenGrayRocks": {
+    "name": "Poly Haven, Gray Rocks",
+    "kind": "imagery",
+    "url": "https://polyhaven.com/a/gray_rocks",
+    "licence": "CC0 1.0"
+  },
   "polyHavenSnow02": {
     "name": "Poly Haven, Snow 02",
     "kind": "imagery",

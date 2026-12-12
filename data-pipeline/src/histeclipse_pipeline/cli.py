@@ -17,6 +17,7 @@ from histeclipse_pipeline.catalog import write_lunar_catalog, write_solar_catalo
 from histeclipse_pipeline.cenogrid import fetch_cenogrid
 from histeclipse_pipeline.cesm import fetch_cesm
 from histeclipse_pipeline.comets import fetch_comets
+from histeclipse_pipeline.crater_skin import fetch_crater_skin
 from histeclipse_pipeline.cryosphere import (
     fetch_glaciers,
     fetch_imbie,
@@ -544,6 +545,12 @@ def ice_skin(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Write the snowball ice's skin close up: CC0 snow and ice, packed (public/textures)."""
     side = fetch_ice_skin(args.out, Path(".cache/ice-skin"))
     return _say(f"wrote the ice skin, {side} pixels a side, to {args.out}")
+
+
+def crater_skin(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write Chicxulub's crater close up: CC0 rock and ground textures, packed (public/textures)."""
+    side = fetch_crater_skin(args.out, Path(".cache/crater-skin"))
+    return _say(f"wrote the crater skin, {side} pixels a side, to {args.out}")
 
 
 def lava_skin(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1271,6 +1278,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "ice-skin": (
         ice_skin,
         "write the snowball ice's skin close up: CC0 snow and ice textures, packed",
+        "output folder (public/textures)",
+    ),
+    "crater-skin": (
+        crater_skin,
+        "write Chicxulub's crater close up: CC0 rock and ground textures, packed",
         "output folder (public/textures)",
     ),
     "lava-skin": (
