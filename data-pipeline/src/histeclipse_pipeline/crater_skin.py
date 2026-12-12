@@ -37,8 +37,12 @@ FILES: dict[str, str] = {
     "dark_rock_02_diff_1k.png": "4249c88b9d6855860322a1c5a2589f2c456439b9191a226858fc351be9d4d669",
     "gray_rocks_diff_1k.png": "1ee89bde82c397cdb098f0fb68bec3b25d206608e5e7fb46e61263a20128a728",
     "gray_rocks_nor_gl_1k.png": "2568c3a25cf0a9b890405bc01aa5c6a4a7d883133ed6d6568d96f710f5096fd2",
-    "dry_ground_rocks_diff_1k.png": "cdd2d7a65ddb048329147596b97dcca5ea9508d3458a1c62400906c24c9eea31",
-    "dry_ground_rocks_nor_gl_1k.png": "8de38381d101458e6500366d5e509d2c4abf5a79c2ff3353dc120554186a7a2e",
+    "dry_ground_rocks_diff_1k.png": (
+        "cdd2d7a65ddb048329147596b97dcca5ea9508d3458a1c62400906c24c9eea31"
+    ),
+    "dry_ground_rocks_nor_gl_1k.png": (
+        "8de38381d101458e6500366d5e509d2c4abf5a79c2ff3353dc120554186a7a2e"
+    ),
 }
 
 

@@ -20,7 +20,7 @@ import { loadSkin, SKIN_GLSL, SKIN_NOISE, SKIN_RADIUS } from '../../globe/skin';
 import { STRIKE_GROUND_PART } from './strikeGroundPart';
 
 /** Drawn after the ground's see-through tiles (0), before the strike's sky. */
-export const CRATER_SKIN_ORDER = 1;
+const CRATER_SKIN_ORDER = 1;
 /** The skin's textures, as the pipeline writes them. */
 export const CRATER_SKIN_FILES = ['crater-skin-detail.webp', 'crater-skin-normals.webp'] as const;
 

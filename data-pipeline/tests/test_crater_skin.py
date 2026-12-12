@@ -16,7 +16,7 @@ if TYPE_CHECKING:
 def test_each_map_is_fetched_from_its_sets_folder() -> None:
     assert url("gray_rocks_nor_gl_1k.png").endswith("/1k/gray_rocks/gray_rocks_nor_gl_1k.png")
     assert url("dark_rock_02_diff_1k.png").endswith("/1k/dark_rock_02/dark_rock_02_diff_1k.png")
-    assert all(len(sha256) == 64 for sha256 in FILES.values())  # noqa: PLR2004
+    assert all(len(sha256) == 64 for sha256 in FILES.values())
 
 
 def test_three_sets_pack_into_a_detail_and_a_normals_texture() -> None:
