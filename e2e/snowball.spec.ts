@@ -38,6 +38,10 @@ test('the Snowball Earth layer marks the Sturtian’s places, and a card says ho
     await expect(clock).toContainText('Lavas near the equator');
     await expect(clock).toContainText('Its steps are not alike');
     await expect(globe).toHaveAttribute('data-snowball-ice', '0');
+    // How much CO₂ it took, by study, the rise drawn as an illustration (#1549).
+    const record = clock.locator('.proxy-chart:visible');
+    await expect(record).toContainText('Carbon dioxide, bar: what it took to melt the ice');
+    await expect(record).toContainText('Illustration, not a record');
     // Into the freeze: the ice over the whole globe, the hard snowball being the default.
     const slider = clock.getByRole('slider');
     await slider.focus();

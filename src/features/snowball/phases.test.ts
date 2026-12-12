@@ -17,19 +17,31 @@ describe('the snowballs’ clocks', () => {
       'runaway',
       'freeze',
       'long',
+      'threshold',
+      'dust',
       'melt',
       'mixing',
+      'caps',
+      'evidence',
+      'after',
       'algae',
+      'again',
     ]);
     expect(phasesOf('marinoan').map((each) => each.id)).toEqual([
       'start',
       'runaway',
       'freeze',
       'long',
+      'threshold',
+      'dust',
       'melt',
       'sea',
       'mixing',
+      'caps',
+      'evidence',
+      'after',
       'oxygen',
+      'never',
     ]);
   });
 

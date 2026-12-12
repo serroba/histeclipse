@@ -10,6 +10,21 @@
     "kind": "paper",
     "url": "https://doi.org/10.1029/2011JD015927"
   },
+  "abbot2012": {
+    "name": "Abbot et al. 2012",
+    "kind": "paper",
+    "url": "https://doi.org/10.1029/2012GL052861"
+  },
+  "abbotHalevy2010": {
+    "name": "Abbot & Halevy 2010",
+    "kind": "paper",
+    "url": "https://doi.org/10.1175/2010JCLI3378.1"
+  },
+  "abbotPierrehumbert2010": {
+    "name": "Abbot & Pierrehumbert 2010",
+    "kind": "paper",
+    "url": "https://doi.org/10.1029/2009JD012007"
+  },
   "abbott2016": {
     "name": "Abbott et al. 2016 (LIGO and Virgo)",
     "kind": "paper",
@@ -208,6 +223,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1146/annurev.earth.33.092203.122654"
   },
+  "bao2008": {
+    "name": "Bao et al. 2008",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature06959"
+  },
   "barber2003": {
     "name": "Barber 2003",
     "kind": "paper",
@@ -324,6 +344,11 @@
     "kind": "imagery",
     "url": "https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/",
     "licence": "NASA, public domain"
+  },
+  "bodiselitsch2005": {
+    "name": "Bodiselitsch et al. 2005",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.1104657"
   },
   "bomEnsoEvents": {
     "name": "Past El Niño and La Niña events (Bureau of Meteorology)",
@@ -1279,6 +1304,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.281.5381.1342"
   },
+  "hoffman2016": {
+    "name": "Hoffman 2016",
+    "kind": "paper",
+    "url": "https://doi.org/10.1111/gbi.12191"
+  },
   "hoffman2017": {
     "name": "Hoffman et al. 2017",
     "kind": "paper",
@@ -1602,6 +1632,16 @@
     "url": "https://global.jaxa.jp/press/2009/02/20090218_kaguya_e.html",
     "licence": "None stated"
   },
+  "kasemann2005": {
+    "name": "Kasemann et al. 2005",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.epsl.2004.12.006"
+  },
+  "kasemann2010": {
+    "name": "Kasemann et al. 2010",
+    "kind": "paper",
+    "url": "https://doi.org/10.1130/G30851.1"
+  },
   "kasen2017": {
     "name": "Kasen et al. 2017, the heavy elements of GW170817",
     "kind": "paper",
@@ -1799,6 +1839,21 @@
     "name": "Lavigne et al. 2013",
     "kind": "paper",
     "url": "https://doi.org/10.1073/pnas.1307520110"
+  },
+  "leHir2008": {
+    "name": "Le Hir et al. 2008",
+    "kind": "paper",
+    "url": "https://doi.org/10.1130/G24124A.1"
+  },
+  "leHir2009": {
+    "name": "Le Hir et al. 2009",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.epsl.2008.11.010"
+  },
+  "leHir2010": {
+    "name": "Le Hir et al. 2010",
+    "kind": "paper",
+    "url": "https://doi.org/10.1007/s00382-010-0748-8"
   },
   "lebrun2013": {
     "name": "Lebrun et al. 2013",
@@ -2063,6 +2118,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1146/annurev-earth-032320-095425",
     "licence": "CC BY 4.0"
+  },
+  "mills2011": {
+    "name": "Mills et al. 2011",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/ngeo1305"
   },
   "mitTess": {
     "name": "MIT: TESS",
@@ -2705,6 +2765,16 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.aba1948"
   },
+  "pierrehumbert2004": {
+    "name": "Pierrehumbert 2004",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature02640"
+  },
+  "pierrehumbert2005": {
+    "name": "Pierrehumbert 2005",
+    "kind": "paper",
+    "url": "https://doi.org/10.1029/2004JD005162"
+  },
   "pilbratt2010Herschel": {
     "name": "Pilbratt et al. (2010), Herschel Space Observatory",
     "kind": "paper",
@@ -3054,6 +3124,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.earscirev.2019.102967"
   },
+  "shields2005": {
+    "name": "Shields 2005",
+    "kind": "paper",
+    "url": "https://doi.org/10.1111/j.1365-3121.2005.00638.x"
+  },
   "shirey1998": {
     "name": "Shirey & Walker 1998",
     "kind": "paper",
@@ -3325,6 +3400,11 @@
     "kind": "dataset",
     "url": "https://www.iana.org/time-zones",
     "licence": "Public domain"
+  },
+  "tziperman2011": {
+    "name": "Tziperman et al. 2011",
+    "kind": "paper",
+    "url": "https://doi.org/10.1073/pnas.1016361108"
   },
   "uchicagoYerkes": {
     "name": "University of Chicago and Yerkes Observatory",
