@@ -39,7 +39,7 @@ export const GLACIATIONS: readonly Glaciation[] = [
     began: 717.5,
     ended: 658.5,
     start: {
-      text: 'It began about 717 million years ago, at the same time on several continents, as the Franklin province erupted near the equator. How that set it off is argued: fresh basalt weathering fast and drawing down CO₂ (Cox et al.); sulfur haze from the eruptions reflecting sunlight (Macdonald & Wordsworth); little CO₂ from the mid-ocean ridges as well (Dutkiewicz et al., who call the trigger still obscure). Past a point the ice runs away: whiter, Earth reflects more sunlight and cools further.',
+      text: 'It began about 717 million years ago, at the same time on several continents, as the Franklin province erupted near the equator. How that set it off is argued: fresh basalt weathering fast and drawing down CO₂ ([Cox et al.](cox2016)); sulfur haze from the eruptions reflecting sunlight ([Macdonald & Wordsworth](macdonaldWordsworth2017)); little CO₂ from the mid-ocean ridges as well ([Dutkiewicz et al.](dutkiewicz2024), who call the trigger still obscure). Past a point the ice runs away: whiter, Earth reflects more sunlight and cools further.',
       sources: [
         'macdonald2010',
         'hoffman2017',
@@ -50,7 +50,7 @@ export const GLACIATIONS: readonly Glaciation[] = [
       ],
     },
     lasted: {
-      text: 'Some 57 to 59 million years, “nearly as long as the entire Cenozoic era” (Hoffman et al.): long and synchronous on three continents (Rooney et al.).',
+      text: 'Some 57 to 59 million years, “nearly as long as the entire Cenozoic era” ([Hoffman et al.](hoffman2017)): long and synchronous on three continents ([Rooney et al.](rooney2015)).',
       sources: ['hoffman2017', 'rooney2015'],
     },
     end: {
@@ -58,7 +58,7 @@ export const GLACIATIONS: readonly Glaciation[] = [
       sources: ['hoffman2017', 'zhou2019', 'rooney2015'],
     },
     after: {
-      text: 'Between it and the Marinoan, 659 to 645 million years ago, algae rose to dominate the seas, perhaps fed by nutrients the melt washed in (Brocks et al.).',
+      text: 'Between it and the Marinoan, 659 to 645 million years ago, algae rose to dominate the seas, perhaps fed by nutrients the melt washed in ([Brocks et al.](brocks2017)).',
       sources: ['brocks2017'],
     },
   },
@@ -69,19 +69,19 @@ export const GLACIATIONS: readonly Glaciation[] = [
     began: 649.9,
     ended: 634.7,
     start: {
-      text: 'Its start is loosely dated: after 651.69 million years ago in Death Valley (Nelson et al.), before an ash bed of 639.29 inside its deposits in Namibia (Prave et al.). What set it off has no answer the studies agree on.',
+      text: 'Its start is loosely dated: after 651.69 million years ago in Death Valley ([Nelson et al.](nelson2020)), before an ash bed of 639.29 inside its deposits in Namibia ([Prave et al.](prave2016)). What set it off has no answer the studies agree on.',
       sources: ['nelson2020', 'prave2016', 'hoffman2017'],
     },
     lasted: {
-      text: 'At least 4 million years, by the ash beds in its deposits (Prave et al.); 3 to 15 million in Hoffman et al.’s reading of the dates.',
+      text: 'At least 4 million years, by the ash beds in its deposits ([Prave et al.](prave2016)); 3 to 15 million in [Hoffman et al.](hoffman2017)’s reading of the dates.',
       sources: ['prave2016', 'hoffman2017'],
     },
     end: {
-      text: 'About 635 million years ago, at the same time in China and Namibia (Condon et al.; Zhou et al.), leaving carbonate laid down in warm water over the glacial deposits worldwide.',
+      text: 'About 635 million years ago, at the same time in China and Namibia ([Condon et al.](condon2005); [Zhou et al.](zhou2019)), leaving carbonate laid down in warm water over the glacial deposits worldwide.',
       sources: ['condon2005', 'zhou2019', 'hoffman1998'],
     },
     after: {
-      text: 'Within a few million years the oceans gained oxygen (Sahoo et al.); the Ediacaran’s large life followed.',
+      text: 'Within a few million years the oceans gained oxygen ([Sahoo et al.](sahoo2012)); the Ediacaran’s large life followed.',
       sources: ['sahoo2012'],
     },
   },
@@ -89,7 +89,7 @@ export const GLACIATIONS: readonly Glaciation[] = [
 
 /** What every card says of the snowballs themselves: how frozen they were is argued. */
 export const HOW_FROZEN: Claim = {
-  text: 'How frozen is argued: a hard snowball, the ocean iced over (Hoffman et al.), or open water near the equator, a slushball (Hyde et al.) or a thin band (Abbot et al.). Glaciers that kept moving need open water somewhere (Allen & Etienne); Hoffman et al. answer that open belts are hard to keep stable for millions of years. The globe sketches each: pick whose under “Snowball ice”.',
+  text: 'How frozen is argued: a hard snowball, the ocean iced over ([Hoffman et al.](hoffman2017)), or open water near the equator, a slushball ([Hyde et al.](hyde2000)) or a thin band ([Abbot et al.](abbot2011)). Glaciers that kept moving need open water somewhere ([Allen & Etienne](allenEtienne2008)); [Hoffman et al.](hoffman2017) answer that open belts are hard to keep stable for millions of years. The globe sketches each: pick whose under “Snowball ice”.',
   sources: ['hoffman2017', 'hyde2000', 'abbot2011', 'allenEtienne2008'],
 };
 
@@ -104,11 +104,11 @@ export const SITE_NOTES: Readonly<Record<string, Claim>> = {
     sources: ['rooney2014', 'rooney2015'],
   },
   otavi: {
-    text: 'The deposits of both glaciations, each capped by carbonate laid down in warm water, carbon isotopes swinging round them (Hoffman et al. 1998). An ash bed inside the Marinoan’s, 639.29 ± 0.26 million years old, shows it lasted at least 4 million years (Prave et al.).',
+    text: 'The deposits of both glaciations, each capped by carbonate laid down in warm water, carbon isotopes swinging round them ([Hoffman et al. 1998](hoffman1998)). An ash bed inside the Marinoan’s, 639.29 ± 0.26 million years old, shows it lasted at least 4 million years ([Prave et al.](prave2016)).',
     sources: ['hoffman1998', 'prave2016'],
   },
   'three-gorges': {
-    text: 'Ash in the carbonate over the Marinoan’s deposits dates its end, about 635 million years ago, as in Namibia (Condon et al.); 634.57 ± 0.88 at the top of the glacial deposits (Zhou et al.).',
+    text: 'Ash in the carbonate over the Marinoan’s deposits dates its end, about 635 million years ago, as in Namibia ([Condon et al.](condon2005)); 634.57 ± 0.88 at the top of the glacial deposits ([Zhou et al.](zhou2019)).',
     sources: ['condon2005', 'zhou2019'],
   },
   elatina: {

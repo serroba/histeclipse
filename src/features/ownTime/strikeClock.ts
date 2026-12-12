@@ -9,6 +9,8 @@
 import type { ClockScale } from '../../deepTime/clockScale';
 import { STRIKE_SCALE } from '../../deepTime/strikeClock';
 import { DEFAULT_PACE, PACE_LABELS, PACES, type Pace } from '../../deepTime/playSpeed';
+import { plainText } from '../../sources/cite';
+import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { setText } from '../../util/pageWrites';
 import { createTransport, type Transport } from '../../ui/transport';
@@ -116,14 +118,17 @@ function datedBand(scale: ClockScale, dated: DatedWindow | undefined): HTMLEleme
   const from = at(dated.from - early);
   const to = at(dated.to + late);
   const span = Math.max(to - from, 1e-6);
-  const band = element('span', { class: 'strike-clock-dated', title: dated.says });
+  const band = element('span', {
+    class: 'strike-clock-dated',
+    title: plainText(dated.says),
+  });
   band.style.left = `${String(100 * from)}%`;
   band.style.width = `${String(100 * span)}%`;
   band.style.setProperty('--in', String((at(dated.from) - from) / span));
   band.style.setProperty('--out', String((at(dated.to) - from) / span));
   return [
     element('div', { class: 'strike-clock-band', 'aria-hidden': 'true' }, band),
-    element('p', { class: 'strike-clock-dated-says' }, dated.says),
+    element('p', { class: 'strike-clock-dated-says' }, ...citedText(dated.says)),
   ];
 }
 
@@ -196,7 +201,9 @@ function clockView(
     ...(says === undefined ? [] : [says]),
     element('p', { class: 'strike-clock-hint' }, scale.hint),
     ...[legendView(legend)].filter((each) => each !== null),
-    ...(drawn === undefined ? [] : [element('p', { class: 'strike-clock-drawn' }, drawn)]),
+    ...(drawn === undefined
+      ? []
+      : [element('p', { class: 'strike-clock-drawn' }, ...citedText(drawn))]),
     element('div', { class: 'strike-clock-controls' }, transport.play, speed),
   );
   const linger = createLinger(lingers.map((seconds) => scale.positionAt(seconds)));
@@ -226,7 +233,7 @@ function showMoment(
   if (view.root.dataset['phase'] === id) return;
   view.root.dataset['phase'] = id;
   setText(view.phaseTitle, phase?.title ?? '');
-  setText(view.phaseText, phase?.text ?? '');
+  view.phaseText.replaceChildren(...citedText(phase?.text ?? ''));
   view.sources.replaceChildren(
     ...(phase?.sources ?? []).flatMap((source, index) => [
       ...(index > 0 ? [' · '] : []),
