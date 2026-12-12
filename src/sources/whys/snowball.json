@@ -1,0 +1,27 @@
+{
+  "title": "Snowball Earth",
+  "what": "The Cryogenian’s snowball glaciations, the Sturtian and the Marinoan: where the rocks record them, when each began and ended, and what the studies say set them off, ended them, and still argue over.",
+  "sources": [
+    "hoffman2017",
+    "hoffman1998",
+    "macdonald2010",
+    "rooney2014",
+    "rooney2015",
+    "zhou2019",
+    "prave2016",
+    "nelson2020",
+    "condon2005",
+    "evans2000",
+    "cox2016",
+    "macdonaldWordsworth2017",
+    "dutkiewicz2024",
+    "budyko1969",
+    "brocks2017",
+    "sahoo2012",
+    "hyde2000",
+    "abbot2011",
+    "allenEtienne2008",
+    "cao2024"
+  ],
+  "how": "Each glaciation is marked from 5 million years before it began to 5 million after it ended, where its record is read: the Franklin province in Arctic Canada, erupting as the Sturtian began and argued to have set it off; the Mackenzie Mountains, whose shales date both glaciations by rhenium–osmium; the Otavi Mountains in Namibia, with both glaciations’ deposits and the carbonates laid down over them; the Yangtze Gorges, where ash dates the Marinoan’s end; and the Flinders Ranges, whose glacial deposits’ magnetism puts them near the equator. The places are approximate, the region of each section or province, compiled for this site, and carried back on Cao et al.’s (2024) plate model with pyGPlates, the same model whose continents the globe draws before the maps reach; each card gives the latitude that model puts it at, and says models differ. Dates are the Snowball Earth milestone’s, from Hoffman et al.’s (2017) review, with later studies where they narrow them: the Marinoan’s start is only loosely dated. Play slows as deep time passes each glaciation’s start and end. Where what set a glaciation off, or how frozen it was, is argued, each card gives each side; the globe sketches a hard snowball, a thin open band (Jormungand) or a slushball, as the reader picks."
+}

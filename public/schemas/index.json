@@ -841,6 +841,14 @@
       ]
     },
     {
+      "id": "snowball",
+      "title": "Places of the snowball glaciations",
+      "schema": "snowball.schema.json",
+      "files": [
+        "snowball.json"
+      ]
+    },
+    {
       "id": "solar-cmip6",
       "title": "Total solar irradiance, 1850 to 2014",
       "schema": "solar-cmip6.schema.json",

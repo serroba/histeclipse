@@ -5,6 +5,11 @@
     "url": "https://doi.org/10.7910/DVN/FFIDCW",
     "licence": "CC0 1.0"
   },
+  "abbot2011": {
+    "name": "Abbot, Voigt & Koll 2011",
+    "kind": "paper",
+    "url": "https://doi.org/10.1029/2011JD015927"
+  },
   "abbott2016": {
     "name": "Abbott et al. 2016 (LIGO and Virgo)",
     "kind": "paper",
@@ -70,6 +75,11 @@
     "name": "Algeo & Scheckler 1998",
     "kind": "paper",
     "url": "https://doi.org/10.1098/rstb.1998.0195"
+  },
+  "allenEtienne2008": {
+    "name": "Allen & Etienne 2008",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/ngeo355"
   },
   "allwood2006": {
     "name": "Allwood et al. 2006",
@@ -378,6 +388,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41467-022-28804-9"
   },
+  "brocks2017": {
+    "name": "Brocks et al. 2017",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature23457"
+  },
   "brown2015": {
     "name": "Brown et al. 2015, GEOMAGIA50.v3",
     "kind": "paper",
@@ -398,6 +413,12 @@
     "name": "Brusatte et al. 2015",
     "kind": "paper",
     "url": "https://doi.org/10.1111/brv.12128"
+  },
+  "budyko1969": {
+    "name": "Budyko 1969",
+    "kind": "paper",
+    "url": "https://doi.org/10.3402/tellusa.v21i5.10109",
+    "licence": "CC BY 4.0"
   },
   "burgess2014": {
     "name": "Burgess, Bowring & Shen 2014",
@@ -607,6 +628,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41467-020-15269-x"
   },
+  "condon2005": {
+    "name": "Condon et al. 2005",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.1107765"
+  },
   "connelly2012": {
     "name": "Connelly et al. 2012",
     "kind": "paper",
@@ -633,6 +659,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1103/RevModPhys.93.015002",
     "licence": "APS default licence (all rights reserved); facts quoted"
+  },
+  "cox2016": {
+    "name": "Cox et al. 2016",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.epsl.2016.04.016"
   },
   "cpcOni": {
     "name": "Oceanic Niño Index (NOAA CPC)",
@@ -784,6 +815,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41586-019-1543-2"
   },
+  "dutkiewicz2024": {
+    "name": "Dutkiewicz et al. 2024",
+    "kind": "paper",
+    "url": "https://doi.org/10.1130/G51669.1"
+  },
   "dutton2015": {
     "name": "Dutton et al. 2015",
     "kind": "paper",
@@ -892,6 +928,11 @@
     "kind": "dataset",
     "url": "https://doi.org/10.25921/fd45-gt74",
     "licence": "NOAA, public domain"
+  },
+  "evans2000": {
+    "name": "Evans 2000",
+    "kind": "paper",
+    "url": "https://doi.org/10.2475/ajs.300.5.347"
   },
   "evans2011": {
     "name": "Evans & Mitchell 2011",
@@ -1306,6 +1347,11 @@
     "url": "https://github.com/serroba/histeclipse/blob/main/public/data/humans/species.json",
     "licence": "Non-commercial use with credit",
     "nonCommercial": true
+  },
+  "hyde2000": {
+    "name": "Hyde et al. 2000",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/35013005"
   },
   "iacGtc": {
     "name": "IAC: the Gran Telescopio Canarias",
@@ -1849,6 +1895,16 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.aay2268"
   },
+  "macdonald2010": {
+    "name": "Macdonald et al. 2010",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.1183325"
+  },
+  "macdonaldWordsworth2017": {
+    "name": "Macdonald & Wordsworth 2017",
+    "kind": "paper",
+    "url": "https://doi.org/10.1002/2016GL072335"
+  },
   "macrostrat": {
     "name": "Macrostrat",
     "kind": "dataset",
@@ -2312,6 +2368,11 @@
     "url": "https://doi.org/10.7289/V53F4MVP",
     "licence": "Public domain (US government work)"
   },
+  "nelson2020": {
+    "name": "Nelson et al. 2020",
+    "kind": "paper",
+    "url": "https://doi.org/10.1130/G47668.1"
+  },
   "neuhauser2016": {
     "name": "Neuhäuser et al. 2016",
     "kind": "paper",
@@ -2637,6 +2698,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41586-023-05987-9"
   },
+  "prave2016": {
+    "name": "Prave et al. 2016",
+    "kind": "paper",
+    "url": "https://doi.org/10.1130/G38089.1"
+  },
   "prsa2016": {
     "name": "Prša et al. 2016",
     "kind": "paper",
@@ -2745,6 +2811,16 @@
     "kind": "paper",
     "url": "https://doi.org/10.1002/jgrg.20018"
   },
+  "rooney2014": {
+    "name": "Rooney et al. 2014",
+    "kind": "paper",
+    "url": "https://doi.org/10.1073/pnas.1317266110"
+  },
+  "rooney2015": {
+    "name": "Rooney et al. 2015",
+    "kind": "paper",
+    "url": "https://doi.org/10.1130/G36511.1"
+  },
   "rubinObservatory": {
     "name": "Vera C. Rubin Observatory",
     "kind": "reference",
@@ -2790,6 +2866,11 @@
     "name": "Sahney & Benton 2008",
     "kind": "paper",
     "url": "https://doi.org/10.1098/rspb.2007.1370"
+  },
+  "sahoo2012": {
+    "name": "Sahoo et al. 2012",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature11445"
   },
   "salmon2012": {
     "name": "Salmon & Canup 2012",
@@ -3418,6 +3499,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.gloplacha.2026.105690",
     "licence": "CC BY 4.0"
+  },
+  "zhou2019": {
+    "name": "Zhou et al. 2019",
+    "kind": "paper",
+    "url": "https://doi.org/10.1130/G45719.1"
   },
   "zi2010": {
     "name": "Zi et al. 2010",
