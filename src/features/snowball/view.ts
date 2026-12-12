@@ -113,7 +113,7 @@ function latitudeWords(latitude: number): string {
 export function platesFact(data: SnowballSites, site: SnowballSite, ma: number): string | null {
   const then = snowballSiteThen(data, site, ma);
   if (then === null) return null;
-  return `Cao et al.’s (2024) plate model, the continents drawn, puts it at ${latitudeWords(then.latitude)} then. The rocks’ magnetism fixes ancient latitudes, not longitudes, and models differ.`;
+  return `[Cao et al.](cao2024)’s (2024) plate model, the continents drawn, puts it at ${latitudeWords(then.latitude)} then. The rocks’ magnetism fixes ancient latitudes, not longitudes, and models differ.`;
 }
 
 /** A place's card: its glaciation, how it began, lasted and ended, and what is argued. */

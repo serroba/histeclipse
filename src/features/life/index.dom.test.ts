@@ -70,6 +70,9 @@ function mount(over: Served = {}, playing = false, stories: readonly FinderStory
   const store = createStore<ViewState>(defaultViewState(new Date('2026-01-01T00:00:00Z')));
   const update = vi.fn<(shown: LifeMarks | null) => void>();
   const [flyTo, playFrom, notify, stopPlay] = [vi.fn(), vi.fn(), vi.fn(), vi.fn()];
+  // The history's step, and what the view was when it was taken: the one Back returns to.
+  const steps: ViewState[] = [];
+  const step = vi.fn(() => steps.push(store.get()));
   const why = vi.fn<(id: string, label: string) => HTMLElement>(() => {
     const mark = document.createElement('button');
     mark.className = 'why-mark';
@@ -95,6 +98,7 @@ function mount(over: Served = {}, playing = false, stories: readonly FinderStory
       playFrom,
       playing: () => playing,
       stopPlay,
+      step,
     },
     stories,
   } as unknown as LifeContext;
@@ -117,6 +121,7 @@ function mount(over: Served = {}, playing = false, stories: readonly FinderStory
     flyTo,
     playFrom,
     stopPlay,
+    steps,
     notify,
     why,
     one,
@@ -608,6 +613,20 @@ describe('a story the finder offers (#1575)', () => {
     expect(state.explore).toBeNull();
     expect(state.layers.has('flowers')).toBe(false);
     expect(state.layers.has('feathers')).toBe(true);
+  });
+});
+
+describe('a story begun is a step Back undoes (#1634)', () => {
+  it('Given the finder, When a story of its own is chosen, Then the view before it is a step in the history', async () => {
+    const mounted = mount({}, false, [FEATHERS_STORY]);
+    mounted.store.set((state) => ({ ...state, explore: 'eclipse-of-thales' }));
+    mounted.part.button.click();
+    await vi.waitFor(() => {
+      expect(mounted.one('.life-finder [data-story="feathers"]')).not.toBeNull();
+    });
+    mounted.one('.life-finder [data-story="feathers"]')?.click();
+    expect(mounted.steps.map((state) => state.explore)).toEqual(['eclipse-of-thales']);
+    expect(mounted.store.get().layers.has('feathers')).toBe(true);
   });
 });
 

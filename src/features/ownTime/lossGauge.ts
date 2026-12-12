@@ -7,6 +7,7 @@
  * the clock does, reduced motion or not.
  */
 
+import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { setText } from '../../util/pageWrites';
 import { groupsView, type LossGroups } from './lossGroups';
@@ -64,7 +65,7 @@ export interface LossView {
 
 /** The gauge for `gauge`, under its clock's words. */
 export function lossView(gauge: LossGauge): LossView {
-  const says = element('p', { class: 'loss-gauge-says' }, gauge.says);
+  const says = element('p', { class: 'loss-gauge-says' }, ...citedText(gauge.says));
   const { lost } = gauge;
   const label = element('p', { class: 'loss-gauge-label', 'aria-live': 'off' });
   const sure = element('span', { class: 'loss-gauge-sure' });

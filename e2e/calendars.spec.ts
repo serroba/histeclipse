@@ -1,6 +1,14 @@
 // Calendars, tablets and borders: the years counted other ways, records checked, states picked.
 
-import { collectProblems, expect, globeRendered, openLayers, openSources, test } from './support';
+import {
+  collectProblems,
+  expect,
+  globeRendered,
+  openLayers,
+  openSources,
+  test,
+  pickView,
+} from './support';
 
 test('with a long calendar picked, every control in the bar stays within it', async ({ page }) => {
   await page.goto('./?t=2024-01-01T00:00&layers=eclipses');
@@ -103,7 +111,7 @@ test('VAT 4956 can be checked against two candidate years, record by record', as
   await expect(page.locator('[data-record="II-18-venus"]')).toBeFocused();
   await page.keyboard.press('Escape');
   // Leaving the sky lets the record go.
-  await page.getByRole('button', { name: 'Orbit' }).click();
+  await pickView(page, 'Orbit');
   await expect(record).toBeHidden();
   expect(problems).toEqual([]);
 });

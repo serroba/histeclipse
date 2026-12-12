@@ -8,6 +8,7 @@ import {
   openLayers,
   skyRendered,
   test,
+  pickView,
 } from './support';
 
 test('picking an eclipse jumps to it and puts it in the link', async ({ page }) => {
@@ -256,7 +257,7 @@ test('a famous solar eclipse opens at its deepest where it was seen, and every v
   // Dallas is in totality from 18:40 to 18:44 UT, not at greatest eclipse (18:17) in Mexico.
   await expect(page).toHaveURL(/t=2024-04-08T18:4[1-4]/);
   await expect(page.locator('.eclipse-observer')).toContainText('total');
-  await page.getByRole('button', { name: 'Sky', exact: true }).click();
+  await pickView(page, 'Sky');
   await skyRendered(page);
   await expect(page.getByTestId('sky-eclipse')).toHaveText(
     'Totality: the Moon hides the whole Sun.',

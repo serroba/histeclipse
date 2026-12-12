@@ -4,6 +4,7 @@
  * picture of its own opened larger (#798) is a dialog within it, over it and gone with it.
  */
 
+import { citedText } from './citedText';
 import { element } from './dom';
 import { eventVignette, type EventVignette } from './eventVignette';
 import { createPictureViewer, pictureStrip, type CardPictures } from './pictureStrip';
@@ -215,11 +216,13 @@ export function createMarkerCard(): MarkerCard {
           { class: 'marker-card-facts' },
           ...facts.flatMap(([label, value]) => [
             element('dt', {}, label),
-            element('dd', {}, value),
+            element('dd', {}, ...citedText(value)),
           ]),
         ),
         ...(pictures === undefined ? [] : [pictureStrip(pictures, viewer)]),
-        ...(note === undefined ? [] : [element('p', { class: 'marker-card-note' }, note)]),
+        ...(note === undefined
+          ? []
+          : [element('p', { class: 'marker-card-note' }, ...citedText(note))]),
         ...(action === undefined
           ? []
           : [

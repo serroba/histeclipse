@@ -134,6 +134,13 @@ const UI_PATHS = {
   ],
   // Four corners pushed out.
   fullView: ['M4 9V4h5 M15 4h5v5 M20 15v5h-5 M9 20H4v-5'],
+  // Three dots: the header's other tools (#1619).
+  more: [
+    'M5 11a1 1 0 1 0 0 2a1 1 0 1 0 0-2z M12 11a1 1 0 1 0 0 2a1 1 0 1 0 0-2z',
+    'M19 11a1 1 0 1 0 0 2a1 1 0 1 0 0-2z',
+  ],
+  // A caret: a picker's choices, folded under it.
+  caret: ['M7 10l5 5 5-5'],
   // The diamond ring: the last bead of sunlight on the Moon's rim, at totality.
   famous: [
     'M11 7a6 6 0 1 0 0 12a6 6 0 1 0 0-12z M16.2 6.3a1.3 1.3 0 1 0 0 .01 M16.2 2.5v1.3',

@@ -84,6 +84,8 @@ jobs:
       - run: pnpm lint
       # Mistakes in the CSS beside each component (#489).
       - run: pnpm lint:css
+      # A study named in the prose links to its DOI (#1620); the coverage run runs it too.
+      - run: pnpm lint:cite
       # Unused files, exports and dependencies (#489).
       - run: pnpm knip
       - run: pnpm typecheck

@@ -4,31 +4,22 @@
  * on the spin axis, shown with it. A layer on the globe's host (#379).
  */
 
-import { Sprite, SpriteMaterial } from 'three';
-
 import type { MagneticNorth } from '../../deepTime/earthState';
+import { AXIS_LABEL_AT, axisLabel } from '../../globe/earthMarks';
 import type { LayerFactory } from '../../globe/layerHost';
-import { labelTexture } from '../../globe/labelTexture';
 
+/** Each label, at its pole: a line beyond the pole's own. */
 const LABELS = {
-  north: ['Magnetic north', 1.62],
-  south: ['Magnetic north', -1.62],
-  either: ['Magnetic north: either pole, reversing often', 1.62],
+  north: ['Magnetic north', AXIS_LABEL_AT],
+  south: ['Magnetic north', -AXIS_LABEL_AT],
+  either: ['Magnetic north: either pole, reversing often', AXIS_LABEL_AT],
 } as const;
 
 /** The pole a compass pointed to; null when not known (or not in deep time). */
 export const magneticNorthLayer: LayerFactory<MagneticNorth | null> = (host) => {
   const labels = new Map(
     Object.entries(LABELS).map(([where, [text, y]]) => {
-      const label = new Sprite(
-        new SpriteMaterial({
-          map: labelTexture(text, 1280, 'rgba(255, 150, 120, 0.95)'),
-          transparent: true,
-          depthWrite: false,
-        }),
-      );
-      label.scale.set(2.25, 2.25 / 10, 1);
-      label.position.set(0, y, 0);
+      const label = axisLabel(text, y, 'rgba(255, 150, 120, 0.95)', 0.6);
       label.visible = false;
       host.spinAxis.add(label);
       return [where, label] as const;

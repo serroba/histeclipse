@@ -10,7 +10,7 @@ import { createViewSwitch, lookBack } from './viewSwitch';
 /** The switch's buttons by their words, with whether each is pressed, hidden and disabled. */
 function buttons(root: HTMLElement): Record<string, [boolean, boolean, boolean]> {
   return Object.fromEntries(
-    [...root.querySelectorAll('button')].map((button) => [
+    [...root.querySelectorAll<HTMLButtonElement>('.view-options button')].map((button) => [
       button.title,
       [button.getAttribute('aria-pressed') === 'true', button.hidden === true, button.disabled],
     ]),
@@ -21,7 +21,7 @@ describe('the viewpoints', () => {
   it('Given Earth in focus, Then all five are offered, each with its icon and word, Earthrise among them (#1464)', () => {
     const view = createViewSwitch(vi.fn());
     view.render('globe', 'earthrise', true, 'earth');
-    expect(view.root.getAttribute('aria-label')).toBe('Viewpoint');
+    expect(view.root.querySelector('[role="group"]')?.getAttribute('aria-label')).toBe('Viewpoint');
     expect(buttons(view.root)).toEqual({
       Orbit: [false, false, false],
       'Moon from Earth': [false, false, false],
@@ -29,7 +29,7 @@ describe('the viewpoints', () => {
       Earthrise: [true, false, false],
       Sky: [false, false, false],
     });
-    for (const button of view.root.querySelectorAll('button')) {
+    for (const button of view.root.querySelectorAll<HTMLButtonElement>('.view-options button')) {
       expect(button.querySelectorAll('svg')).toHaveLength(1);
       expect(button.querySelector('.icon-label')?.textContent).toBe(button.title);
     }
@@ -68,6 +68,30 @@ describe('the viewpoints', () => {
     expect(onSelect).toHaveBeenLastCalledWith('earth-from-here');
     [...view.root.querySelectorAll('button')].find((b) => b.title === 'Earthrise')?.click();
     expect(onSelect).toHaveBeenLastCalledWith('earthrise');
+  });
+
+  it('Given a phone’s picker, Then it names the view shown, opens its choices, and a pick or Escape folds them (#1619)', () => {
+    const onSelect = vi.fn();
+    const view = createViewSwitch(onSelect);
+    document.body.append(view.root);
+    view.render('globe', 'earthrise', true, 'earth');
+    const pick = view.root.querySelector<HTMLButtonElement>('.view-pick');
+    expect(pick?.textContent).toBe('View: Earthrise');
+    expect(pick?.getAttribute('aria-controls')).toBe('view-options');
+    pick?.click();
+    expect(pick?.getAttribute('aria-expanded')).toBe('true');
+    expect(view.root.hasAttribute('data-open')).toBe(true);
+    [...view.root.querySelectorAll('button')].find((b) => b.title === 'Sky')?.click();
+    expect(onSelect).toHaveBeenLastCalledWith('sky');
+    expect(pick?.getAttribute('aria-expanded')).toBe('false');
+    pick?.click();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(view.root.hasAttribute('data-open')).toBe(false);
+    expect(document.activeElement).toBe(pick);
+    pick?.click();
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    expect(view.root.hasAttribute('data-open')).toBe(false);
+    view.root.remove();
   });
 });
 

@@ -151,4 +151,23 @@ describe('the Holocene’s track', () => {
     track.render({ ...VIEW, first: 1700 });
     expect(era?.hidden).toBe(true);
   });
+
+  it('names its slider for the years it shows: the industrial era from 1750 (#1615)', () => {
+    const track = createHistoryTrack(
+      {
+        onPlay: vi.fn(),
+        onYear: vi.fn(),
+        onSpeed: vi.fn(),
+        onEndTravel: vi.fn(),
+        onZoom: vi.fn(),
+        onPan: vi.fn(),
+      },
+      document.createElement('div'),
+    );
+    const slider = track.root.querySelector('.history-slider');
+    track.render({ ...VIEW, first: 1750 });
+    expect(slider?.getAttribute('aria-label')).toBe('Year in the industrial era');
+    track.render({ ...VIEW, first: -9699 });
+    expect(slider?.getAttribute('aria-label')).toBe('Year in the Holocene');
+  });
 });

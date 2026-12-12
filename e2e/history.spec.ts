@@ -198,7 +198,7 @@ test('the track jumps to any year of the Holocene', async ({ page }) => {
     await globeRendered(page);
   });
   await test.step('When they move the bar to 1000 CE', async () => {
-    await bar.getByRole('slider', { name: 'Year in the Holocene' }).fill('1000');
+    await bar.getByRole('slider', { name: /^Year in the / }).fill('1000');
   });
   await test.step('Then the globe shows that year', async () => {
     await expect(page).toHaveURL(/t=1000-/);
@@ -305,7 +305,7 @@ test('the Holocene reaches back to 9700 BCE, its ΔT growing uncertain', async (
     await globeRendered(page);
   });
   await test.step('When they move the bar to its start', async () => {
-    const slider = bar.getByRole('slider', { name: 'Year in the Holocene' });
+    const slider = bar.getByRole('slider', { name: /^Year in the / });
     await expect(slider).toHaveAttribute('min', '-9699');
     await slider.fill('-9699');
   });
