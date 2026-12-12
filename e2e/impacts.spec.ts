@@ -88,6 +88,35 @@ test('a crater’s card says how it was dated: by its paper where known, or that
   expect(problems).toEqual([]);
 });
 
+test('showing only what argon–argon dated, from Chicxulub’s card, leaves the craters it dated (#1485) @acceptance', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const card = page.getByTestId('marker-card');
+  await test.step('Given Chicxulub’s method card, argon–argon', async () => {
+    await page.goto('./?t=2024-04-08T18:17&layers=impacts&cam=20,-90,3');
+    await globeRendered(page);
+    await page.locator('[data-pick^="impact:"]', { hasText: 'Chicxulub' }).first().click({
+      force: true,
+    });
+    await card.getByRole('button', { name: 'How was this dated? Argon–argon' }).click();
+  });
+  await test.step('When they show only what it dated', async () => {
+    await card.getByRole('button', { name: 'Show only what Argon–argon dated' }).click();
+  });
+  await test.step('Then the five craters it dated are marked, said so, with every crater a step away', async () => {
+    await expect(page).toHaveURL(/dated=ar-ar/);
+    await expect(page.getByTestId('globe')).toHaveAttribute('data-impacts', '5');
+    await openLayers(page);
+    const note = page.getByTestId('layer-note-impacts');
+    await expect(note).toContainText('Only the craters dated by Argon–argon: 5 in all.');
+    await page.getByRole('button', { name: 'Show every crater again' }).click();
+    await expect(page).not.toHaveURL(/dated=/);
+    await expect(page.getByTestId('globe')).toHaveAttribute('data-impacts', /^[1-9]\d{2}$/);
+  });
+  expect(problems).toEqual([]);
+});
+
 test('in deep time, impacts show around their time, or all that had struck by then', async ({
   page,
 }) => {

@@ -160,7 +160,14 @@ describe('the impact craters as a feature', () => {
     expect(impactsFeature.picks).toBe('impact');
     expect(impactsFeature.deepChip).toMatchObject({ label: 'Impacts', why: 'impacts' });
     expect(impactsFeature.deepChipOrder).toBe(1);
-    expect(impactsFeature.watches(on)).toEqual([on.layers, on.mode, on.ma, on.deepScale, on.focus]);
+    expect(impactsFeature.watches(on)).toEqual([
+      on.layers,
+      on.mode,
+      on.ma,
+      on.deepScale,
+      on.focus,
+      on.dated,
+    ]);
   });
 
   it('draws and says nothing while its layer is off, and rests while travelling through the years', () => {
@@ -318,10 +325,39 @@ describe('the impact craters as a feature', () => {
     // Its photo coming now leaves the method's card open; back, the crater's has it.
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect((show.mock.lastCall?.[0] as MarkerCardContent).title).toBe(method.title);
-    method.related?.[0]?.run();
+    method.related?.at(-1)?.run();
     const back = show.mock.lastCall?.[0] as MarkerCardContent;
     expect(back.title).toBe(card.title);
     expect(back.image).toBeDefined();
+  });
+
+  it('Given argon–argon picked from Chicxulub’s method card, Then only the craters it dated show, said so, with every crater again (#1485)', async () => {
+    const { shown, show, update, view, setView } = await loaded(on);
+    shown.pick?.(CHICXULUB);
+    (show.mock.lastCall?.[0] as MarkerCardContent).related?.[0]?.run();
+    const only = (show.mock.lastCall?.[0] as MarkerCardContent).related?.[0];
+    expect(only?.label).toBe('Show only what Argon–argon dated');
+    only?.run();
+    expect(view().dated).toBe('ar-ar');
+    // Today: five craters, and the line under the layer.
+    shown.show?.(view(), JD);
+    const today = update.mock.lastCall?.[0] as readonly { impact: { name: string } }[];
+    expect(today.map((mark) => mark.impact.name)).toContain('Chicxulub');
+    expect(today).toHaveLength(5);
+    expect(shown.said?.()).toMatch(/Only the craters dated by Argon–argon: 5 in all\.$/);
+    // In deep time, the chip says so, with the way back.
+    const deep = { ...cretaceous, dated: 'ar-ar' as const };
+    const chip = chipOf(shown, deep);
+    const every = chip.note?.find(
+      (part) => typeof part === 'object' && 'run' in part && part.text === 'Show every crater',
+    );
+    expect(chip.note).toContain(' Only the craters dated by Argon–argon: 5 in all. ');
+    // From the Layers panel too, and so every crater again.
+    setView(view());
+    expect(shown.action?.()?.label).toBe('Show every crater again');
+    if (typeof every !== 'object' || !('run' in every)) throw new Error('no way back');
+    every.run();
+    expect(view().dated).toBeNull();
   });
 
   it('shows a crater’s photo and its page once they come, on the card still open (#1088)', async () => {

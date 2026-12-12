@@ -25,7 +25,9 @@ import { formatMa } from '../../time/format';
 import { errorMessage } from '../../util/errors';
 import { loadOnce } from '../../state/loadOnce';
 import { feature } from '../feature';
+import { showOnly } from '../datedOnly';
 import { fossilDating } from './dating';
+import { onlyDatedFossils } from './datedOnly';
 import { createFinds } from './finds';
 import { findsLayer } from './findsLayer';
 import { fossilLayer } from './fossilLayer';
@@ -108,7 +110,7 @@ export const fossilsFeature = feature({
       // How they were dated (#1485): by the rock each was found in, as the database gives it.
       return withDating(
         content,
-        fossilDating(cell.count, () => cardFor(key) ?? content),
+        { ...fossilDating(cell.count, () => cardFor(key) ?? content), only: showOnly(context) },
         (shown) => {
           aside = shown.title !== content.title;
           context.cards.show(shown);
@@ -150,6 +152,13 @@ export const fossilsFeature = feature({
           };
         }
         at = fossilsAt(fossils, moment.ma);
+        // With a dating method picked (#1485): all of them, or, by any other, none.
+        const dated = onlyDatedFossils(state.dated, showOnly(context));
+        if (dated.hidden) {
+          cellsOnGlobe.update(null);
+          findsOnGlobe.update(null);
+          return { offered, on: true, note: ['Fossils:', ...dated.note] };
+        }
         cellsOnGlobe.update(at.cells);
         const marked = finds.shownAt(state.finds, moment.ma);
         findsOnGlobe.update(marked.finds);
@@ -160,7 +169,7 @@ export const fossilsFeature = feature({
         return {
           offered,
           on: true,
-          note: [...note(at, ma === null ? null : { ma, go }), ...marked.note],
+          note: [...note(at, ma === null ? null : { ma, go }), ...dated.note, ...marked.note],
         };
       },
       pick(key) {
