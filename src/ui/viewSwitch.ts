@@ -4,12 +4,16 @@
  * at the sky. Away from Earth and the Moon, the third looks back at Earth from the body in
  * focus: Earth from Jupiter, Earth from the Sun (#245), and Moon from Earth and Earthrise go
  * (#329).
+ *
+ * On a phone the five are one picker, "View: Orbit ▾" (#1619), its choices folded under it
+ * (`foldAway`); a wider screen shows them side by side and leaves the picker out (switches.css).
  */
 
 import { DWARF_NAMES } from '../globe/dwarfLook';
 import { MOON_NAMES } from '../globe/moonLook';
 import type { Body, Mode, Viewpoint } from '../state/viewState';
 import { element } from './dom';
+import { foldAway } from './foldAway';
 import { uiIcon, type UiIcon } from './icons';
 import './switches.css';
 
@@ -66,11 +70,21 @@ export function createViewSwitch(onSelect: (choice: ViewChoice) => void): ViewSw
     });
     return [button, word] as const;
   });
-  const root = element(
+  const options = element(
     'div',
-    { class: 'view-switch viewpoints', role: 'group', 'aria-label': 'Viewpoint' },
+    { class: 'view-options', id: 'view-options', role: 'group', 'aria-label': 'Viewpoint' },
     ...buttons.map(([button]) => button),
   );
+  const current = element('span', { class: 'view-pick-name' }, 'Orbit');
+  const pick = element(
+    'button',
+    { type: 'button', class: 'view-pick', 'aria-controls': 'view-options' },
+    element('span', { class: 'view-pick-lead' }, 'View: '),
+    current,
+    uiIcon('caret', 16),
+  );
+  const root = element('div', { class: 'view-switch viewpoints' }, pick, options);
+  foldAway(root, pick);
   const [, , [back, backWord] = []] = buttons;
   return {
     root,
@@ -92,6 +106,7 @@ export function createViewSwitch(onSelect: (choice: ViewChoice) => void): ViewSw
           focus !== 'moon';
         // The attached views need the Moon's position, which loads just after the page.
         button.disabled = option !== 'free' && option !== 'sky' && !moonReady;
+        if (pressed) current.textContent = button.title;
       }
     },
   };

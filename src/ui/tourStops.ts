@@ -58,8 +58,9 @@ export const TOUR_STOPS: readonly TourStop[] = [
     text:
       'Explore lists ready-made places to visit, grouped by subject (space, the Earth, life, ' +
       'people) with the questions each one answers. Layers picks what is drawn on the globe, ' +
-      'such as temperatures, ocean currents, volcanoes or empires. Animals follows an animal’s ' +
-      'family back through time. Search finds a place, an event or a word.',
+      'such as temperatures, ocean currents, volcanoes or empires. Search finds a place, an ' +
+      'event or a word. Animals follows an animal’s family back through time; on a phone it ' +
+      'is under ⋯, with Boundaries and Full view.',
     try:
       'After the tour, open Explore: each place in it lists the questions it answers, such as ' +
       '“What did an ' +
@@ -72,7 +73,7 @@ export const TOUR_STOPS: readonly TourStop[] = [
       'Orbit lets you spin the Earth freely, as from space. Moon from Earth shows the Moon as ' +
       'it looked from the ground that day. Earth from Moon and Earthrise put you on the Moon, ' +
       'looking back home. Sky shows the sky above you at that moment, day or night, with the ' +
-      'stars where people saw them then.',
+      'stars where people saw them then. On a phone they are under View.',
     try: 'Tap Sky and drag to look around. By day the stars are faint, as they are outside.',
   },
   {

@@ -52,6 +52,6 @@ export function co2Chart(length: number): ProxyChart {
     high: 0.3,
     series: ['Enough to melt it', 'Still frozen, cloud-free model', 'Illustration, not a record'],
     readings: [...lines, ...rising, ...falling],
-    says: 'Lines across the freeze, the CO₂ studies find enough to melt the ice: 0.01 and 0.1 bar with clouds or dust (Abbot et al. 2012; Abbot & Pierrehumbert 2010), 0.29 bar in Le Hir et al.’s 2008 model. Orange, 0.2 bar: still far from melting in Pierrehumbert’s cloud-free model. Grey: CO₂ rising under the ice and falling over the 10 million years after, drawn to illustrate, not measured; how fast it rose is not known. Today’s air holds about 0.0004 bar.',
+    says: 'Lines across the freeze, the CO₂ studies find enough to melt the ice: 0.01 and 0.1 bar with clouds or dust ([Abbot et al. 2012](abbot2012); [Abbot & Pierrehumbert 2010](abbotPierrehumbert2010)), 0.29 bar in [Le Hir et al.](leHir2008)’s 2008 model. Orange, 0.2 bar: still far from melting in [Pierrehumbert](pierrehumbert2004)’s cloud-free model. Grey: CO₂ rising under the ice and falling over the 10 million years after, drawn to illustrate, not measured; how fast it rose is not known. Today’s air holds about 0.0004 bar.',
   };
 }

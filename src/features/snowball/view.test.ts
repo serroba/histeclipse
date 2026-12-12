@@ -93,7 +93,9 @@ describe('the snowball glaciations', () => {
     const facts = Object.fromEntries(card.facts);
     expect(facts['Here']).toBe('Franklin province, Victoria Island: argued to have set it off');
     expect(facts['Shows']).toContain('716.33 ± 0.54');
-    expect(facts['Plates']).toMatch(/^Cao et al.’s \(2024\) plate model.*puts it at \d+°[NS] then/);
+    expect(facts['Plates']).toMatch(
+      /^\[Cao et al.\]\(cao2024\)’s \(2024\) plate model.*puts it at \d+°[NS] then/,
+    );
     expect(card.note).toContain('slushball');
     const links = card.links.map(({ label }) => label);
     for (const name of [

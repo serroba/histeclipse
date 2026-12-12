@@ -7,7 +7,7 @@
 
 import type { Page } from '@playwright/test';
 
-import { expect, test } from './support';
+import { expect, test, headerTool } from './support';
 
 test.use({ firstVisitTour: true });
 
@@ -162,7 +162,7 @@ test('opening the full view mid-tour sends the tour away, rather than talk of hi
   await page.goto('./');
   const tour = page.getByTestId('tour');
   await expect(tour).toBeVisible();
-  await page.getByRole('button', { name: 'Hide the panels for a full view' }).click();
+  await (await headerTool(page, 'Hide the panels for a full view')).click();
   await expect(tour).toBeHidden();
   await expect(page.locator('.tour-ring')).toBeHidden();
   // It can be had again, from the line under the date.

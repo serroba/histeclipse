@@ -1,6 +1,15 @@
 // The Sun, the Moon and the planets: far out, up close, and the Sun's kinds of light.
 
-import { collectProblems, expect, globeRendered, GPU, openSources, test } from './support';
+import {
+  collectProblems,
+  expect,
+  globeRendered,
+  GPU,
+  openSources,
+  test,
+  pickView,
+  viewpoints,
+} from './support';
 
 test('zooming out shows the Moon and Sun at their true places, labelled', async ({ page }) => {
   // 8 April 2024, mid-eclipse, seen from 150 Earth radii off to the side: the Moon is a dot
@@ -36,17 +45,21 @@ test('far out, the view stays put among the stars while Earth turns', async ({ p
 test('one click stands on Earth facing the Moon, and one click returns', async ({ page }) => {
   await page.goto('./?t=2025-11-05T12:00&cam=20,0,4.5');
   await globeRendered(page);
-  const views = page.getByRole('group', { name: 'Viewpoint' });
+  const views = await viewpoints(page);
   const moonFromEarth = views.getByRole('button', { name: 'Moon from Earth' });
   // Enabled once the Moon's orbit has loaded.
   await expect(moonFromEarth).toBeEnabled();
   await moonFromEarth.click();
-  await expect(moonFromEarth).toHaveAttribute('aria-pressed', 'true');
+  // Pressed, even once a phone's picker has folded it away (#1619).
+  await expect(page.locator('.view-options [aria-pressed="true"]')).toHaveAttribute(
+    'title',
+    'Moon from Earth',
+  );
   await expect(page.getByTestId('globe')).toHaveAttribute('data-view', 'moon-from-earth');
   await expect(page).toHaveURL(/&view=moon-from-earth&/);
   // The orbiting camera is kept, so going back lands where it was.
   await expect(page).toHaveURL(/cam=20\.0000,0\.0000,4\.50/);
-  await views.getByRole('button', { name: 'Orbit' }).click();
+  await pickView(page, 'Orbit');
   await expect(page.getByTestId('globe')).toHaveAttribute('data-view', 'free');
   await expect(page).not.toHaveURL(/view=/);
 });
@@ -55,7 +68,7 @@ test('a link can stand on the Moon looking at Earth', async ({ page }) => {
   await page.goto('./?t=2024-04-08T18:17&sel=solar:2024-04-08&view=earth-from-moon');
   await globeRendered(page);
   await expect(
-    page.getByRole('group', { name: 'Viewpoint' }).getByRole('button', { name: 'Earth from Moon' }),
+    (await viewpoints(page)).getByRole('button', { name: 'Earth from Moon' }),
   ).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByTestId('globe')).toHaveAttribute('data-view', 'earth-from-moon');
   await expect(page.getByTestId('globe')).toHaveAttribute('data-solar-shadow', 'on');
@@ -66,15 +79,20 @@ test('Earthrise: Earth over the Moon’s horizon from lunar orbit, the ground in
 }) => {
   const problems = collectProblems(page);
   const globe = page.getByTestId('globe');
-  const views = page.getByRole('group', { name: 'Viewpoint' });
   await test.step('Given today on the globe', async () => {
     await page.goto('./');
     await globeRendered(page);
   });
   await test.step('When they pick Earthrise and then Apollo 8’s, Then it is Christmas Eve 1968 with the photograph beside the view', async () => {
-    const earthrise = views.getByRole('button', { name: 'Earthrise', exact: true });
+    const earthrise = (await viewpoints(page)).getByRole('button', {
+      name: 'Earthrise',
+      exact: true,
+    });
     await earthrise.click();
-    await expect(earthrise).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.view-options [aria-pressed="true"]')).toHaveAttribute(
+      'title',
+      'Earthrise',
+    );
     await expect(globe).toHaveAttribute('data-view', 'earthrise');
     await expect(page).toHaveURL(/view=earthrise/);
     await page.getByTestId('earthrise-go').click();
@@ -130,7 +148,7 @@ test('Earthrise: Earth over the Moon’s horizon from lunar orbit, the ground in
   });
   await test.step('When they go back to orbiting, Then the Moon’s relief is put away', async () => {
     await page.keyboard.press('Escape');
-    await views.getByRole('button', { name: 'Orbit', exact: true }).click();
+    await pickView(page, 'Orbit');
     await expect(globe).toHaveAttribute('data-view', 'free');
     await expect(globe).toHaveAttribute('data-moon-relief', /^0\//);
   });
@@ -352,7 +370,10 @@ test('a link can centre on Uranus or Neptune, each a plain colour, its rings bri
     await expect(globe).toHaveAttribute('data-planets', 'on');
     await expect(globe).toHaveAttribute('data-focus', planet);
     await expect(page).toHaveURL(new RegExp(`focus=${planet}`));
-    await expect(page.getByRole('button', { name: `Earth from ${name}` })).toBeVisible();
+    await expect(
+      (await viewpoints(page)).getByRole('button', { name: `Earth from ${name}` }),
+    ).toBeVisible();
+    await page.keyboard.press('Escape');
     await expect(page.getByText('No map of the whole planet exists')).toBeVisible();
     await expect(page.getByText('drawn far brighter than they are')).toBeVisible();
   }

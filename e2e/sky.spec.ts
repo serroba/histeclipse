@@ -11,6 +11,7 @@ import {
   GPU,
   skyRendered,
   test,
+  pickView,
 } from './support';
 
 const BABYLON_NIGHT_3000_BCE = './?mode=sky&t=-2999-03-20T19:00&loc=32.5422,44.4209';
@@ -29,7 +30,7 @@ test('the Sky button stands you where the globe is looking, and back again @acce
   const altitude = info.project.name === 'mobile' ? '12' : '30';
   await page.goto('./?t=2025-03-20T19:00Z&cam=32.5,44.4,3');
   await globeRendered(page);
-  await page.getByRole('button', { name: 'Sky', exact: true }).click();
+  await pickView(page, 'Sky');
   await skyRendered(page);
   await expect(page.getByTestId('globe')).toBeHidden();
   await expect(page).toHaveURL(/mode=sky/);
@@ -37,7 +38,7 @@ test('the Sky button stands you where the globe is looking, and back again @acce
   await expect(page).toHaveURL(new RegExp(`look=180\\.0,${altitude}\\.0,90\\.0`));
   await expect(page.getByText('Standing at 32.50° N, 44.40° E, facing S.')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Orbit' }).click();
+  await pickView(page, 'Orbit');
   await expect(page.getByTestId('sky')).toBeHidden();
   await expect(page.getByTestId('globe')).toBeVisible();
   await expect(page).toHaveURL(/mode=globe/);
@@ -146,7 +147,7 @@ test('tapping the globe picks where to stand, and the sky faces the eclipse from
   await expect(page).toHaveURL(/loc=2[0-9]\.\d{4},-10[0-9]\.\d{4}/);
   await expect(page.getByTestId('globe')).toHaveAttribute('data-location', /\d/);
 
-  await page.getByRole('button', { name: 'Sky', exact: true }).click();
+  await pickView(page, 'Sky');
   await skyRendered(page);
   const sky = page.getByTestId('sky');
   // Facing the Sun: the look's altitude matches the Sun's.
@@ -196,7 +197,7 @@ test('on a phone held upright the sky opens low, with the horizon in view @mobil
     await globeRendered(page);
   });
   await test.step('When they open the sky', async () => {
-    await page.getByRole('button', { name: 'Sky', exact: true }).click();
+    await pickView(page, 'Sky');
     await skyRendered(page);
   });
   await test.step('Then it looks low over the horizon, and shows less than a fisheye would', async () => {
@@ -376,7 +377,7 @@ test('tapping a planet in the sky goes to it up close, and the way back faces it
     });
   });
   await test.step('When they go back to the sky', async () => {
-    await page.getByRole('button', { name: 'Sky', exact: true }).click();
+    await pickView(page, 'Sky');
     await skyRendered(page);
   });
   await test.step('Then the sky faces Mars, closed in on it', async () => {
@@ -417,7 +418,7 @@ test('into the sky for a solar eclipse, the Sun close up, what is left of it in 
     './?t=-0584-05-28T16:01Z&cal=julian&loc=39,35&layers=eclipses&sel=solar:-0584-05-28',
   );
   await globeRendered(page);
-  await page.getByRole('button', { name: 'Sky', exact: true }).click();
+  await pickView(page, 'Sky');
   await skyRendered(page);
   await expect(page).toHaveURL(/look=[\d.]+,[\d.]+,3\.0(&|$)/);
   await expect(page.getByTestId('sky-eclipse')).toContainText('97%');

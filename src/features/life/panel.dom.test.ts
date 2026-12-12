@@ -502,6 +502,18 @@ describe('an animal’s story on a narrow screen', () => {
     vi.unstubAllGlobals();
   });
 
+  it('folded and playing, its sign says it plays from the start, not ▶ (#1613)', () => {
+    screen(true);
+    const { panel, one } = opened();
+    panel.render(lion, 10, true);
+    expect(one('.life-play-folded')?.textContent).toBe('↺');
+    expect(one('.life-play-folded')?.getAttribute('aria-label')).toBe('Play from the start');
+    panel.render(lion, 10, false);
+    expect(one('.life-play-folded')?.textContent).toBe('▶');
+    expect(one('.life-play-folded')?.getAttribute('aria-label')).toBe('Play its story');
+    vi.unstubAllGlobals();
+  });
+
   it('stays as the reader left it while the same telling goes on, and folds again for a new one', () => {
     screen(true);
     const { panel, root, one } = opened();

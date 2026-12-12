@@ -4,6 +4,7 @@
  */
 
 import {
+  headerTool,
   collectProblems,
   expect,
   globeRendered,
@@ -11,6 +12,7 @@ import {
   openSources,
   pickSpan,
   test,
+  viewpoints,
 } from './support';
 
 test('the reader finds every layer in one panel, grouped by what it shows', async ({ page }) => {
@@ -271,9 +273,7 @@ test('the viewpoints wear icons: icon and word, on a phone too @mobile', async (
   });
   await test.step('Then each has its icon and keeps its name', async () => {
     for (const name of ['Orbit', 'Moon from Earth', 'Earth from Moon', 'Earthrise', 'Sky']) {
-      const button = page
-        .getByRole('group', { name: 'Viewpoint' })
-        .getByRole('button', { name, exact: true });
+      const button = (await viewpoints(page)).getByRole('button', { name, exact: true });
       await expect(button.locator('svg')).toHaveCount(1);
     }
   });
@@ -298,13 +298,13 @@ test('the Layers rows, Layers, Explore, Full view and Famous eclipses wear icons
       else expect(box?.width ?? 0).toBeGreaterThan(20);
     }
   });
-  await test.step('And Full view wears its icon alone beside Explore, its words for screen readers (#727)', async () => {
-    const button = page.getByRole('button', {
-      name: 'Hide the panels for a full view',
-      exact: true,
-    });
+  await test.step('And Full view wears its icon alone beside Explore, its words for screen readers (#727); on a phone, behind ⋯, its words beside it (#1619)', async () => {
+    const button = await headerTool(page, 'Hide the panels for a full view');
     await expect(button.locator('svg')).toHaveCount(1);
-    expect((await button.locator('.icon-label').boundingBox())?.width ?? 0).toBeLessThanOrEqual(1);
+    const width = (await button.locator('.icon-label').boundingBox())?.width ?? 0;
+    if (phone) expect(width).toBeGreaterThan(20);
+    else expect(width).toBeLessThanOrEqual(1);
+    await page.keyboard.press('Escape');
   });
   await test.step('And Famous eclipses keeps its words everywhere, the icon alone not saying what it is', async () => {
     const famous = page.getByRole('button', { name: 'Famous eclipses', exact: true });

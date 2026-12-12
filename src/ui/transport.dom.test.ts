@@ -229,6 +229,50 @@ describe('a transport and the keys', () => {
     expect(handlers.onSlide).not.toHaveBeenCalled();
   });
 
+  it('put away by full view, Space still plays and the arrows step (#1613)', () => {
+    const { handlers, root } = transport();
+    const app = element('div', { 'data-panels': 'hidden' });
+    const style = element('style', {}, "[data-panels='hidden'] .bottom { display: none; }");
+    const bottom = element('div', { class: 'bottom' }, root);
+    app.append(bottom);
+    document.body.append(style, app);
+    expect(root.checkVisibility()).toBe(false);
+    expect(press(' ')).toBe(true);
+    expect(handlers.onPlay).toHaveBeenCalledWith(true);
+    press('ArrowRight');
+    expect(handlers.onSlide).toHaveBeenLastCalledWith(51);
+  });
+
+  it('put away by full view but hidden in its own right too, it takes no keys', () => {
+    const { handlers, root } = transport();
+    const style = element('style', {}, "[data-panels='hidden'] .bottom { display: none; }");
+    const app = element(
+      'div',
+      { 'data-panels': 'hidden' },
+      element('div', { class: 'bottom' }, root),
+    );
+    document.body.append(style, app);
+    root.style.display = 'none';
+    expect(press(' ')).toBe(false);
+    expect(handlers.onPlay).not.toHaveBeenCalled();
+  });
+
+  it('hidden by a style outside full view’s panels, or with the whole page hidden, it takes no keys', () => {
+    const { handlers, root } = transport();
+    root.style.display = 'none';
+    expect(press(' ')).toBe(false);
+    root.style.display = '';
+    const app = element(
+      'div',
+      { 'data-panels': 'hidden' },
+      element('div', { class: 'bottom' }, root),
+    );
+    const page = element('div', { style: 'display: none' }, app);
+    document.body.append(page);
+    expect(press(' ')).toBe(false);
+    expect(handlers.onPlay).not.toHaveBeenCalled();
+  });
+
   it('of two shown, the keys go to the one holding the focus', () => {
     const first = transport();
     const second = transport();

@@ -197,21 +197,10 @@
 }
 
 /* The narrowest phones (#977), and a phone on its side, whose panel is as narrow (#976): the
-   name and the four tools no longer fit on one row, and the tools were drawn over the name. They
-   take a row of their own, under it; the date is set a little smaller, so its time stays on its
-   line. */
+   date is set a little smaller, so its time stays on its line. The tools share the name's row:
+   the name is a mark there and the rest fold behind ⋯ (#1619). */
 @media (max-width: 360px), (max-height: 500px) {
   .hud-when {
     font-size: 16px;
-  }
-}
-
-/* Six tools and the name need some 460 px of panel: on any phone held upright the tools ran
-   under the name (#1614), so they take their row up to there. */
-@media (max-width: 470px), (max-height: 500px) {
-  .hud-tools {
-    position: static;
-    justify-content: flex-end;
-    margin: -4px 0 4px;
   }
 }

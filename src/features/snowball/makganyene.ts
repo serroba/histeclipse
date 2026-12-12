@@ -58,11 +58,11 @@ const THEN: Claim = {
   sources: ['gumsley2017', 'evans1997'],
 };
 const EARLIER: Claim = {
-  text: 'It was once dated to about 2,200 to 2,300 million years ago, when the lavas were thought younger (Evans et al. 1997; Kopp et al. 2005).',
+  text: 'It was once dated to about 2,200 to 2,300 million years ago, when the lavas were thought younger ([Evans et al. 1997](evans1997); [Kopp et al. 2005](kopp2005)).',
   sources: ['evans1997', 'kopp2005'],
 };
 const CAUSE: Claim = {
-  text: 'Argued: oxygen from cyanobacteria destroying a methane greenhouse, in as little as a million years in a model (Kopp et al.). In Russia, sulfur isotopes show oxygen rising before glacial rocks Warke et al. take to be the same glaciation.',
+  text: 'Argued: oxygen from cyanobacteria destroying a methane greenhouse, in as little as a million years in a model ([Kopp et al.](kopp2005)). In Russia, sulfur isotopes show oxygen rising before glacial rocks [Warke et al.](warke2020) take to be the same glaciation.',
   sources: ['kopp2005', 'warke2020'],
 };
 
