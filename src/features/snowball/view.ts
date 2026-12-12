@@ -63,6 +63,11 @@ export function snowballMoments(): number[] {
   return GLACIATIONS.flatMap((each) => [each.began, each.ended]);
 }
 
+/** The glaciations whose start deep time passed playing from `from` towards today to `to`. */
+export function glaciationsPassed(from: number, to: number): Glaciation[] {
+  return GLACIATIONS.filter((each) => from > each.began && each.began >= to);
+}
+
 /** What the layer says at `ma`: the glaciation near, if any. */
 export function snowballText(marks: readonly SnowballMark[]): string {
   const [first] = marks;

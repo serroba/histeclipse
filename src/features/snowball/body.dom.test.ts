@@ -20,8 +20,14 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function fakeContext(failing = false) {
+function fakeContext(failing = false, lessMotion = false) {
+  vi.stubGlobal('matchMedia', () => ({ matches: lessMotion }));
   const drawn: unknown[] = [];
+  const ownTime = {
+    watch: vi.fn(),
+    arrive: vi.fn<(event: unknown, ma: number) => string>(() => 'clock'),
+  };
+  const timeline = { playing: vi.fn(() => false) };
   const cards: MarkerCardContent[] = [];
   const refresh = vi.fn();
   const context = {
@@ -34,10 +40,22 @@ function fakeContext(failing = false) {
     notify: vi.fn(),
     change: vi.fn(),
     cards: { show: (card: MarkerCardContent) => cards.push(card), open: () => true },
-    timeline: { playing: () => false },
+    timeline,
+    ownTime,
     refresh,
   } as unknown as FeatureContext<Capability>;
-  return { context, drawn, cards, refresh };
+  return { context, drawn, cards, refresh, ownTime, timeline };
+}
+
+async function loaded(state: ViewState, failing = false, lessMotion = false) {
+  const fake = fakeContext(failing, lessMotion);
+  const shown = mountSnowball(fake.context);
+  shown.show?.(state, JD);
+  await vi.waitFor(() => {
+    expect(fake.refresh).toHaveBeenCalled();
+  });
+  shown.show?.(state, JD);
+  return { ...fake, shown };
 }
 
 describe('the snowball layer’s body', () => {
@@ -76,5 +94,42 @@ describe('the snowball layer’s body', () => {
     });
     shown.show?.(on, JD);
     expect(shown.said?.()).toBe('Could not load the snowball glaciations’ places.');
+  });
+
+  it('opens a glaciation’s clock from a card, deep time waiting just before it began', async () => {
+    const { shown, cards, ownTime } = await loaded({ ...on, snowball: 'slush' });
+    shown.pick?.('otavi');
+    const action = cards.at(-1)?.action;
+    expect(action?.label).toBe('Watch it in its own time');
+    action?.run();
+    const [event, ma] = ownTime.watch.mock.calls[0] as unknown as [
+      { key: string; drawn: string; views: { place: { latitude: number } }[] },
+      number,
+    ];
+    expect(event.key).toBe('snowball-sturtian');
+    expect(event.drawn).toContain('Slushball');
+    expect(ma).toBeCloseTo(717.6);
+    // Facing the Franklin province, near the equator then.
+    expect(Math.abs(event.views[0]?.place.latitude ?? 99)).toBeLessThan(10);
+  });
+
+  it('hands over to the clock as play passes a glaciation’s start, not as it passes its end', async () => {
+    const { shown, ownTime, timeline } = await loaded({ ...on, ma: 718 });
+    timeline.playing.mockReturnValue(true);
+    shown.show?.({ ...on, ma: 718 }, JD);
+    shown.show?.({ ...on, ma: 717.4 }, JD);
+    expect(ownTime.arrive).toHaveBeenCalledOnce();
+    expect(ownTime.arrive.mock.calls[0]?.[1]).toBeCloseTo(717.6);
+    shown.show?.({ ...on, ma: 659 }, JD);
+    shown.show?.({ ...on, ma: 658 }, JD);
+    expect(ownTime.arrive).toHaveBeenCalledOnce();
+  });
+
+  it('hands over nothing with reduced motion', async () => {
+    const { shown, ownTime, timeline } = await loaded({ ...on, ma: 718 }, false, true);
+    timeline.playing.mockReturnValue(true);
+    shown.show?.({ ...on, ma: 718 }, JD);
+    shown.show?.({ ...on, ma: 717.4 }, JD);
+    expect(ownTime.arrive).not.toHaveBeenCalled();
   });
 });
