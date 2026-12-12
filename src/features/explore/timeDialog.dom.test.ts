@@ -75,6 +75,12 @@ describe('Go to a time', () => {
     expect(gaps?.hidden).toBe(true);
   });
 
+  it('Given the years bar on the industrial era, Then it says that range, not the Holocene’s (#1615)', () => {
+    const { time } = mount();
+    time.render(at(''));
+    expect(time.dialog.textContent).toContain('in the industrial era, from 1750 to today.');
+  });
+
   it('Given it is open, When Escape or Close are used, Then it closes, Escape returning to the date', () => {
     const { time, trigger } = mount();
     trigger.click();

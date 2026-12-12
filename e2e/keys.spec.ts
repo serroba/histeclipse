@@ -18,7 +18,7 @@ const valueOf = async (slider: Locator): Promise<number> => Number(await slider.
 test('the years travel and stop on Space, and step a year on the arrows', async ({ page }) => {
   const problems = collectProblems(page);
   const bar = page.getByRole('group', { name: 'Holocene' });
-  const slider = bar.getByRole('slider', { name: 'Year in the Holocene' });
+  const slider = bar.getByRole('slider', { name: /^Year in the / });
   await test.step('Given 600 BCE, with nothing focused', async () => {
     await page.goto('./?t=-599-06-01T12:00');
     await globeRendered(page);
@@ -92,7 +92,7 @@ test('a sheet over the page takes the keys: the tree through time, not the years
   const problems = collectProblems(page);
   const slider = page.getByTestId('lineages-slider');
   const play = page.getByTestId('lineages-play');
-  const years = page.getByRole('slider', { name: 'Year in the Holocene' });
+  const years = page.getByRole('slider', { name: /^Year in the / });
   let year = '';
   await test.step('Given the dinosaurs’ tree through time, open', async () => {
     await page.goto('./?lineages=dinosaurs');
