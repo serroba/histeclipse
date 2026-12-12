@@ -118,7 +118,8 @@ export function layOutPage(root: HTMLElement, parts: PageParts): PageLayout {
   root.replaceChildren(...parts.under, hud, ...parts.between, bottom, ...parts.over);
   // A first visit's tour of what was just laid out: the years, the top's tools and views, the
   // rail. The address is still as the visitor came: the page writes its own place only later.
-  mountTour(root, hud.querySelector('.hud-more') ?? hud, window.location.search === '');
+  const welcome = parts.header.welcome instanceof HTMLElement ? parts.header.welcome : null;
+  mountTour(root, hud.querySelector('.hud-more') ?? hud, window.location.search === '', welcome);
   // What a dotted word means, on a tap anywhere on the page (#1571).
   root.append(mountTermTips(root));
   return { hud, hudActions, bottom };
