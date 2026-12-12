@@ -2,12 +2,15 @@
  * Where the feathered finds were made (`public/data/feathers.json`, #1575), by the pipeline's
  * `feathers` command: each find's locality, from its paper or the Paleobiology Database, and its
  * place every 5 million years back on the PALEOMAP reconstruction (the deep-time maps'), to the
- * step past its age. What each find is, and whose it is, is kept with the story's text. The
- * layer that reads it comes next (#1575).
+ * step past its age. What each find is, and whose it is, is kept with the story's text
+ * (`src/features/feathers/finds.ts`).
  */
 
 import * as v from 'valibot';
 
+import type { GeoPoint } from '../core/geo';
+import { getJson, type Fetch } from '../util/fetchJson';
+import { pointThen } from './placesThen';
 import { HEADER_ADDED } from './header';
 import { column } from '../util/column';
 
@@ -40,3 +43,19 @@ export const FeatherSitesSchema = v.strictObject({
     }),
   ),
 });
+
+export type FeatherSites = v.InferOutput<typeof FeatherSitesSchema>;
+export type FeatherSite = FeatherSites['sites'][number];
+
+export async function loadFeatherSites(url: string, fetchJson: Fetch): Promise<FeatherSites> {
+  return getJson(fetchJson, url, FeatherSitesSchema);
+}
+
+/** Where a find lay `ma` million years ago, between the steps around it; null past its steps. */
+export function featherSiteThen(
+  data: FeatherSites,
+  site: FeatherSite,
+  ma: number,
+): GeoPoint | null {
+  return pointThen(site.then, data, ma);
+}

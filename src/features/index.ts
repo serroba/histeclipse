@@ -10,6 +10,7 @@ import { cavesFeature } from './caves';
 import { datesFeature } from './dates';
 import { EXTINCTION_EARTH_PARTS, extinctionsFeature } from './extinctions';
 import { airFeature, platesFeature } from './deepSurfaces';
+import { feathersFeature } from './feathers';
 import { fossilsFeature } from './fossils';
 import { genomesFeature } from './genomes';
 import { humansFeature } from './humans';
@@ -57,6 +58,7 @@ export const FEATURES: readonly Feature[] = [
   empiresFeature,
   impactsFeature,
   extinctionsFeature,
+  feathersFeature,
   snowballFeature,
   spacecraftFeature,
   asteroidsFeature,
