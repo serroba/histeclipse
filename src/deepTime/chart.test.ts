@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { BAND_SYMBOLS, bandsFor, crumbsFor, CHART, INDUSTRIAL_PHASES } from './chart';
+import { BAND_SYMBOLS, bandsFor, bandsMeaning, crumbsFor, CHART, INDUSTRIAL_PHASES } from './chart';
 
 describe('the chronostratigraphic chart', () => {
   it('holds the chart’s units with their colours', () => {
@@ -37,6 +37,14 @@ describe('the chronostratigraphic chart', () => {
     const eras = bandsFor(4567).map((band) => band.unit.name);
     expect(eras[0]).toBe('Hadean');
     expect(eras).toContain('Mesozoic');
+  });
+});
+
+describe('what the bands are, on a tap (#1571)', () => {
+  it('says what the names are, and the one the moment is in', () => {
+    expect(bandsMeaning('Calabrian')).toMatch(/^These are the names geologists give/);
+    expect(bandsMeaning('Calabrian')).toContain('You are in the Calabrian.');
+    expect(bandsMeaning(null)).not.toContain('You are in');
   });
 });
 

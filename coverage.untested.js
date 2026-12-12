@@ -59,7 +59,6 @@ export const UNTESTED = [
   'src/features/shower/sunCore.ts',
   'src/features/shower/sunDiagram.ts',
   'src/features/sky/cultureSwitch.ts',
-  'src/features/sky/figureSwitch.ts',
   'src/features/sky/index.ts',
   'src/features/spacecraft/craftLayer.ts',
   'src/features/texts/index.ts',

@@ -25,4 +25,8 @@ test('a tap on a dotted word says what it means, and a second tap puts it away @
 
   await page.getByTestId('deep-period').click();
   await expect(tip).toBeHidden();
+
+  // The bands' names: a tap on a band goes to it, so the ⓘ beside them says what they are.
+  await page.locator('.period-info').filter({ visible: true }).first().click();
+  await expect(tip).toContainText('names geologists give to stretches of Earth’s past');
 });
