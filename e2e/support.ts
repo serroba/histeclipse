@@ -37,6 +37,8 @@ function liveTelemetry(url: string): boolean {
 export interface DisplayOptions {
   /** Frames per second the display gives, exactly; null for the browser's own. */
   readonly refreshRate: number | null;
+  /** Whether a bare visit opens the first visit's tour; off, but for the tour's own scenarios. */
+  readonly firstVisitTour: boolean;
 }
 
 /**
@@ -45,11 +47,23 @@ export interface DisplayOptions {
  */
 export const test = base.extend<DisplayOptions>({
   refreshRate: [null, { option: true }],
-  page: async ({ page, refreshRate }, use) => {
+  firstVisitTour: [false, { option: true }],
+  page: async ({ page, refreshRate, firstVisitTour }, use) => {
     // The live site exports telemetry; keep test runs out of the real data.
     await page.route('https://api.honeycomb.io/**', (route) =>
       route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }),
     );
+    // A bare visit opens the first visit's tour, whose bubble may sit over what a scenario
+    // taps; it is marked seen unless a scenario is about the tour (tour.spec.ts).
+    if (!firstVisitTour) {
+      await page.addInitScript(() => {
+        try {
+          localStorage.setItem('histeclipse.toured', 'yes');
+        } catch {
+          // No storage: the tour shows, as for a reader in a private window.
+        }
+      });
+    }
     if (refreshRate !== null) {
       await page.addInitScript(installVirtualDisplay, refreshRate);
     }

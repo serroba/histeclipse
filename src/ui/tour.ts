@@ -1,0 +1,336 @@
+/**
+ * A first visit's tour: a few pointers, one at a time, to the controls a newcomer needs
+ * first — the years along the bottom, the tools and views along the top, and the rail at the
+ * right. It never blocks the page: each pointer rings its control and says what it does, and the
+ * visitor can try it while the tour waits.
+ *
+ * That it has been seen is remembered in this browser's own storage (as the welcome is,
+ * #724), never in a cookie: nothing is sent anywhere, and it says nothing about who visited.
+ * Without storage (private windows) it shows again on each bare visit.
+ */
+
+import { element } from './dom';
+import './tour.css';
+
+const KEY = 'histeclipse.toured';
+
+/** One pointer: the first of its targets on screen, and what to say about it. */
+export interface TourStop {
+  /** Selectors, in order of preference; a stop with none on screen is passed over. */
+  readonly targets: readonly string[];
+  readonly title: string;
+  readonly text: string;
+}
+
+/** Dates first, then the top's tools and views, then the rail at the side. */
+const TOUR_STOPS: readonly TourStop[] = [
+  {
+    targets: ['.time-scale'],
+    title: 'How far back',
+    text: 'Pick a span of time: the industrial era, the Holocene, the ice ages, or deep time back to the forming Earth.',
+  },
+  {
+    targets: ['.history-track:not(.cycle-track)'],
+    title: 'Travel through the years',
+    text: 'Drag along the bar to move in time, or press play to watch the years go by.',
+  },
+  {
+    targets: ['.timeline'],
+    title: 'Go to a date',
+    text: 'Type a year, switch between BCE and CE, step with the arrows, and set how fast time plays.',
+  },
+  {
+    targets: ['.hud-tools'],
+    title: 'Find your way in',
+    text: 'Explore opens stories by topic, Layers chooses what the globe shows, and Search finds places, events and texts.',
+  },
+  {
+    targets: ['.viewpoints'],
+    title: 'Where you stand',
+    text: 'See Earth from orbit, the Moon from Earth, Earth from the Moon, or the sky overhead.',
+  },
+  {
+    targets: ['.zoom-parts'],
+    title: 'Zoom out',
+    text: 'Slide, or use + and −, to go out from Earth to the Moon, the planets and the Kuiper belt.',
+  },
+  {
+    targets: ['.rail-icons'],
+    title: 'Switch things on',
+    text: 'Show spacecraft and asteroids, ask why here, or turn on a layer in one tap.',
+  },
+];
+
+function seenBefore(storage: Storage | null): boolean {
+  try {
+    return storage?.getItem(KEY) === 'yes';
+  } catch {
+    return false;
+  }
+}
+
+function remember(storage: Storage | null): void {
+  try {
+    storage?.setItem(KEY, 'yes');
+  } catch {
+    // Storage blocked: the tour offers itself again next time, which is harmless.
+  }
+}
+
+function localStorageOrNull(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+/** The first of `selectors` on screen under `within`, or null. */
+function onScreen(within: ParentNode, selectors: readonly string[]): HTMLElement | null {
+  for (const selector of selectors) {
+    for (const found of within.querySelectorAll<HTMLElement>(selector)) {
+      const box = found.getBoundingClientRect();
+      if (box.width > 0 && box.height > 0) return found;
+    }
+  }
+  return null;
+}
+
+const MARGIN = 12;
+/** How long a stop follows its control after it is shown. */
+const SETTLE_MS = 1000;
+const GAP = 12;
+
+/**
+ * Where the bubble goes beside `target`: under it when there is room, else above it, and
+ * kept inside the window either way.
+ */
+export function placeBubble(
+  target: { top: number; bottom: number; left: number; width: number },
+  bubble: { width: number; height: number },
+  view: { width: number; height: number },
+): { left: number; top: number } {
+  const below = target.bottom + GAP;
+  const above = target.top - GAP - bubble.height;
+  const fitsBelow = below + bubble.height <= view.height - MARGIN;
+  const top =
+    fitsBelow || above < MARGIN ? Math.min(below, view.height - MARGIN - bubble.height) : above;
+  const centred = target.left + target.width / 2 - bubble.width / 2;
+  const left = Math.min(Math.max(centred, MARGIN), view.width - MARGIN - bubble.width);
+  return { left: Math.max(left, MARGIN), top: Math.max(top, MARGIN) };
+}
+
+export interface Tour {
+  /** The ring and the bubble, to put on the page once. */
+  readonly elements: readonly HTMLElement[];
+  /** A button that takes the tour again. */
+  readonly replay: HTMLButtonElement;
+  /** Begin at the first stop; `focus` moves the keyboard to it (when asked for, not on arrival). */
+  start(focus?: boolean): void;
+  /** End it, remembering it has been seen. */
+  stop(): void;
+  /** Start it if this is a first, bare visit never toured before. */
+  startIfFirstVisit(firstVisit: boolean): void;
+}
+
+/** The bubble's parts: what it says, and its buttons. */
+interface Bubble {
+  readonly root: HTMLElement;
+  readonly title: HTMLElement;
+  readonly text: HTMLElement;
+  readonly count: HTMLElement;
+  readonly back: HTMLButtonElement;
+  readonly next: HTMLButtonElement;
+  readonly close: HTMLButtonElement;
+}
+
+function bubbleParts(): Bubble {
+  const title = element('h2', { class: 'tour-title', id: 'tour-title' });
+  const text = element('p', { class: 'tour-text' });
+  const count = element('span', { class: 'tour-count' });
+  const back = element('button', { type: 'button', class: 'tour-back' }, 'Back');
+  const next = element('button', { type: 'button', class: 'tour-next' }, 'Next');
+  const close = element(
+    'button',
+    { type: 'button', class: 'tour-close', 'aria-label': 'End the tour' },
+    '×',
+  );
+  const root = element(
+    'section',
+    {
+      class: 'tour',
+      role: 'dialog',
+      'aria-modal': 'false',
+      'aria-labelledby': 'tour-title',
+      'data-testid': 'tour',
+    },
+    close,
+    title,
+    text,
+    element('div', { class: 'tour-actions' }, count, back, next),
+  );
+  root.hidden = true;
+  return { root, title, text, count, back, next, close };
+}
+
+const px = (value: number): string => `${String(value)}px`;
+
+/** Ring `target`, and put the bubble beside it. */
+function pointAt(target: HTMLElement, ring: HTMLElement, bubble: HTMLElement): void {
+  const box = target.getBoundingClientRect();
+  ring.hidden = box.width === 0 && box.height === 0;
+  // A little round the control, but kept inside the window, as a control at its edge is.
+  const left = Math.max(box.left - 4, 2);
+  const top = Math.max(box.top - 4, 2);
+  ring.style.left = px(left);
+  ring.style.top = px(top);
+  ring.style.width = px(Math.min(box.right + 4, window.innerWidth - 2) - left);
+  ring.style.height = px(Math.min(box.bottom + 4, window.innerHeight - 2) - top);
+  const spot = placeBubble(
+    box,
+    { width: bubble.offsetWidth, height: bubble.offsetHeight },
+    { width: window.innerWidth, height: window.innerHeight },
+  );
+  bubble.style.left = px(spot.left);
+  bubble.style.top = px(spot.top);
+}
+
+/** The stops with a control on screen under `within`, each with that control. */
+function stopsOnScreen(
+  within: ParentNode,
+  stops: readonly TourStop[],
+): { stop: TourStop; target: HTMLElement }[] {
+  return stops.flatMap((stop) => {
+    const target = onScreen(within, stop.targets);
+    return target === null ? [] : [{ stop, target }];
+  });
+}
+
+/**
+ * For a moment after each stop, `place` again each frame while `open`: the control may still be
+ * moving as the page settles (a bar sliding in), which no resize tells of.
+ */
+function follower(place: () => void, open: () => boolean): { follow(): void; cancel(): void } {
+  let frame = 0;
+  const cancel = (): void => {
+    cancelAnimationFrame(frame);
+  };
+  return {
+    follow: () => {
+      const until = performance.now() + SETTLE_MS;
+      const step = (): void => {
+        place();
+        if (open() && performance.now() < until) frame = requestAnimationFrame(step);
+      };
+      cancel();
+      frame = requestAnimationFrame(step);
+    },
+    cancel,
+  };
+}
+
+export function createTour(
+  within: ParentNode,
+  storage: Storage | null = localStorageOrNull(),
+  stops: readonly TourStop[] = TOUR_STOPS,
+): Tour {
+  const ring = element('div', { class: 'tour-ring', 'aria-hidden': 'true' });
+  ring.hidden = true;
+  const bubble = bubbleParts();
+  const replay = element('button', { type: 'button', class: 'tour-replay' }, 'Show me around');
+  const open = (): boolean => bubble.root.hidden === false;
+
+  // The stops on screen when the tour began; the page may change under it as the visitor tries.
+  let shown: { stop: TourStop; target: HTMLElement }[] = [];
+  let at = 0;
+  const place = (): void => {
+    const current = shown[at];
+    if (current !== undefined && open()) pointAt(current.target, ring, bubble.root);
+  };
+  const settling = follower(place, open);
+  const watch = new ResizeObserver(place);
+  const onKey = (event: KeyboardEvent): void => {
+    if (event.key === 'Escape') stop();
+  };
+
+  function show(index: number): void {
+    const current = shown[index];
+    if (current === undefined) {
+      stop();
+      return;
+    }
+    watch.disconnect();
+    at = index;
+    bubble.title.textContent = current.stop.title;
+    bubble.text.textContent = current.stop.text;
+    bubble.count.textContent = `${String(index + 1)} of ${String(shown.length)}`;
+    bubble.back.hidden = index === 0;
+    bubble.next.textContent = index === shown.length - 1 ? 'Done' : 'Next';
+    watch.observe(current.target);
+    place();
+    settling.follow();
+  }
+
+  function start(focus = false): void {
+    shown = stopsOnScreen(within, stops);
+    if (shown.length === 0) return;
+    bubble.root.hidden = false;
+    document.addEventListener('keydown', onKey);
+    window.addEventListener('resize', place);
+    show(0);
+    if (focus) bubble.next.focus();
+  }
+
+  function stop(): void {
+    if (!open()) return;
+    bubble.root.hidden = true;
+    ring.hidden = true;
+    watch.disconnect();
+    settling.cancel();
+    document.removeEventListener('keydown', onKey);
+    window.removeEventListener('resize', place);
+    remember(storage);
+  }
+
+  bubble.next.addEventListener('click', () => {
+    show(at + 1);
+  });
+  bubble.back.addEventListener('click', () => {
+    show(at - 1);
+  });
+  bubble.close.addEventListener('click', stop);
+  replay.addEventListener('click', () => {
+    start(true);
+  });
+
+  return {
+    elements: [ring, bubble.root],
+    replay,
+    start,
+    stop,
+    startIfFirstVisit: (firstVisit) => {
+      if (firstVisit && !seenBefore(storage)) start();
+    },
+  };
+}
+
+/**
+ * Put the tour on the page under `root`, its replay button in `line`, and start it on a first,
+ * bare visit once the page has loaded and drawn: the rail and the bottom bar come in after the
+ * page is laid out, and a stop measured before then would ring the wrong place, or be passed over.
+ */
+export function mountTour(root: HTMLElement, line: HTMLElement, firstVisit: boolean): Tour {
+  const tour = createTour(root);
+  root.append(...tour.elements);
+  line.append(tour.replay);
+  const begin = (): void => {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        tour.startIfFirstVisit(firstVisit);
+      });
+    });
+  };
+  if (document.readyState === 'complete') begin();
+  else window.addEventListener('load', begin, { once: true });
+  return tour;
+}
