@@ -79,7 +79,7 @@ Papers for the dating-methods epic (#1484). Only open-access papers whose licenc
 - **DOI:** [10.5194/essd-13-4951-2021](https://doi.org/10.5194/essd-13-4951-2021). Data: [10.1594/PANGAEA.931493](https://doi.org/10.1594/PANGAEA.931493)
 - **Licence:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), paper and data.
 - **Summary:** Compiles 1,351 sediment cores dated by ²¹⁰Pb and ¹³⁷Cs worldwide. Explains the two half-lives, the 1963 bomb and 1986 Chernobyl markers, and the dating models.
-- **Used by:** lead-210 and caesium-137 (#1502).
+- **Used by:** lead-210 and caesium-137 (#1502); the Sediment cores layer reads its PANGAEA database (doi:10.1594/PANGAEA.931493) through the pipeline's `cores` command.
 
 ### Giaccio et al. 2017: the Campanian Ignimbrite
 

@@ -33,6 +33,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline check-pins` | report which living files (updated in place upstream) no longer match their pins | `a report, for the weekly check-pins issue` | nothing | none |
 | `histeclipse-pipeline co2-archive` | write CO2 estimates by method from the Paleo-CO2 Data Archive (CC BY 4.0) | `public/data/air-co2-archive.json` | `doi.org`<br>`zenodo.org` | none |
 | `histeclipse-pipeline comets` | take each comet's orbit at each return (Halley's back to 240 BCE) from JPL Horizons | `public/data/comets.json`<br>`test-vectors/comets.json` | `ssd.jpl.nasa.gov` | none |
+| `histeclipse-pipeline cores` | write sediment cores dated by lead-210 and caesium-137 (Foucher et al. 2021, CC BY 4.0) | `public/data/cores.json` | `download.pangaea.de` | none |
 | `histeclipse-pipeline deep-air` | write CO2 and O2 over the last 540 million years (Foster 2017; Mills 2023) | `public/data/air-deep.json` | `raw.githubusercontent.com`<br>`static-content.springer.com` | none |
 | `histeclipse-pipeline delta-t` | write the ΔT table the web app uses | `public/data/delta-t.json` | nothing | none |
 | `histeclipse-pipeline dipole` | write the dipole moment of the last 55,000 years (GGF100k) | `public/data/dipole.json` | `doi.org`<br>`earthref.org`<br>`github.com` | none |

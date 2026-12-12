@@ -146,6 +146,7 @@ import { ExtinctionSitesSchema } from './data/extinctions';
 import { FeatherSitesSchema } from './data/feathers';
 import { SnowballSitesSchema } from './data/snowball';
 import { CavesSchema } from './data/caves';
+import { CoresSchema } from './data/cores';
 import { FossilsSchema } from './data/fossils';
 import { RocksSchema } from './data/rocks';
 import { VolcanoesSchema, DetailsSchema as VolcanoDetailsSchema } from './data/volcanoes';
@@ -329,6 +330,14 @@ const CONTRACTS: readonly Contract[] = [
       'Caves from SISALv3, each with its stalagmites and flowstones: the years each grew over (years before 1950), how many of its dates uranium–thorium and radiocarbon gave, and the publications to cite (#1493).',
     schema: CavesSchema,
     files: ['caves.json'],
+  },
+  {
+    id: 'cores',
+    title: 'Sediment cores dated by lead-210 and caesium-137',
+    description:
+      'Cores from Foucher et al.’s (2021) compilation (doi:10.5194/essd-13-4951-2021; data doi:10.1594/PANGAEA.931493), each with its place, the year it was cored, its setting, the depths of its caesium-137 markers, the fallout and local releases found in it, the lead-210 age models used, and its study (#1502).',
+    schema: CoresSchema,
+    files: ['cores.json'],
   },
   {
     id: 'fossils',
