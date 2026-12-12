@@ -144,6 +144,35 @@ export async function globeRendered(page: Page): Promise<void> {
   await expect(page.getByTestId('globe')).toHaveAttribute('data-rendered', 'true');
 }
 
+/**
+ * The viewpoints (#1619): on a phone they fold under one picker, "View: Orbit", opened first
+ * here; a wider screen shows them side by side.
+ */
+export async function viewpoints(page: Page): Promise<Locator> {
+  const pick = page.locator('.view-pick');
+  if ((await pick.isVisible()) && (await pick.getAttribute('aria-expanded')) !== 'true') {
+    await pick.click();
+  }
+  return page.getByRole('group', { name: 'Viewpoint' });
+}
+
+/** Pick a viewpoint by its name (Sky, Orbit, Earthrise…), from a phone's picker too. */
+export async function pickView(page: Page, name: string): Promise<void> {
+  await (await viewpoints(page)).getByRole('button', { name, exact: true }).click();
+}
+
+/**
+ * A header tool by its name: on a phone Animals, Boundaries and Full view fold behind ⋯
+ * (#1619), opened first here.
+ */
+export async function headerTool(page: Page, name: string, exact = true): Promise<Locator> {
+  const more = page.getByRole('button', { name: 'More tools' });
+  if ((await more.isVisible()) && (await more.getAttribute('aria-expanded')) !== 'true') {
+    await more.click();
+  }
+  return page.getByRole('button', { name, exact });
+}
+
 /** Source credits sit under a "Sources" toggle in the date panel: open it. */
 export async function openSources(page: Page): Promise<void> {
   const sources = page.locator('.credits');

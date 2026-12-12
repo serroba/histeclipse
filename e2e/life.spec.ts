@@ -4,7 +4,7 @@
  * continents moved, how warm it was there, and whether land joined the continents it reached.
  */
 
-import { collectProblems, expect, globeRendered, test } from './support';
+import { collectProblems, expect, globeRendered, test, headerTool } from './support';
 
 // A one-pixel image, for PhyloPic's and Wikimedia's pictures: the suite reaches out to neither.
 const PIXEL = Buffer.from(
@@ -107,7 +107,7 @@ test('finding the megalodon tells a story of the sea: its coasts, and no doors o
   await test.step('Given the site, and the animals’ finder open', async () => {
     await page.goto('./');
     await globeRendered(page);
-    await page.getByRole('button', { name: 'Find an animal and follow its story' }).click();
+    await (await headerTool(page, 'Find an animal and follow its story')).click();
   });
   await test.step('When they type "megalodon" and pick it', async () => {
     await page.getByRole('searchbox', { name: 'Find an animal' }).fill('megalodon');
