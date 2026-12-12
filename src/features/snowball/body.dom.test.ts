@@ -78,7 +78,7 @@ describe('the snowball layer’s body', () => {
     shown.show?.({ ...on, ma: 640 }, JD);
     shown.pick?.('elatina');
     expect(fake.cards[1]?.facts[0]?.[1]).toContain('Flinders Ranges');
-    expect(shown.finds?.(on)).toEqual([717.5, 658.5, 649.9, 634.7]);
+    expect(shown.finds?.(on)).toEqual([2426, 717.5, 658.5, 649.9, 634.7]);
     expect(shown.finds?.(off)).toEqual([]);
     shown.show?.(off, JD);
     expect(fake.drawn.at(-1)).toBeNull();
@@ -123,6 +123,13 @@ describe('the snowball layer’s body', () => {
     shown.show?.({ ...on, ma: 659 }, JD);
     shown.show?.({ ...on, ma: 658 }, JD);
     expect(ownTime.arrive).toHaveBeenCalledOnce();
+  });
+
+  it('opens the Makganyene’s card, with no clock to watch (#1551)', async () => {
+    const { shown, cards } = await loaded({ ...on, ma: 2430 });
+    shown.pick?.('griqualand-west');
+    expect(cards.at(-1)?.title).toBe('Makganyene glaciation');
+    expect(cards.at(-1)?.action).toBeUndefined();
   });
 
   it('hands over nothing with reduced motion', async () => {

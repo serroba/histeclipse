@@ -4,7 +4,6 @@
  */
 
 import type { SnowballModel } from '../../deepTime/sketch';
-import { evidenceClaims, evidenceFacts } from './evidence';
 import { snowballSiteThen, type SnowballSite, type SnowballSites } from '../../data/snowball';
 import type { GeoPoint, ViewState } from '../../state/viewState';
 import { SNOWBALL_VIGNETTES } from '../../ui/milestoneVignettes';
@@ -17,6 +16,8 @@ import {
   SITE_NOTES,
   type Glaciation,
 } from './glaciations';
+import { evidenceClaims, evidenceFacts } from './evidence';
+import { MAKGANYENE, makganyeneMark, type MakganyeneMark } from './makganyene';
 
 /** How far either side of its glaciation a place is marked, Ma. */
 const AROUND_MA = 5;
@@ -43,26 +44,35 @@ export function glaciationNear(ma: number): Glaciation | null {
 }
 
 export interface SnowballMark {
+  readonly kind: 'cryogenian';
   readonly site: SnowballSite;
   readonly glaciation: Glaciation;
   readonly point: GeoPoint;
 }
 
-/** The places marked at `ma`: those of the glaciation near it, where the plates had them. */
-export function snowballMarks(data: SnowballSites, ma: number): SnowballMark[] {
+/** A place marked: a Cryogenian glaciation's, where the plates had it, or the Makganyene's. */
+export type DrawnMark = SnowballMark | MakganyeneMark;
+
+/**
+ * The places marked at `ma`: those of the glaciation near it, where the plates had them; near
+ * the Makganyene, its rocks where they are today (#1551).
+ */
+export function snowballMarks(data: SnowballSites, ma: number): DrawnMark[] {
+  const first = makganyeneMark(ma);
+  if (first !== null) return [first];
   const glaciation = glaciationNear(ma);
   if (glaciation === null) return [];
   return data.sites.flatMap((site) => {
     const point = site.glaciations.includes(glaciation.id)
       ? snowballSiteThen(data, site, ma)
       : null;
-    return point === null ? [] : [{ site, glaciation, point }];
+    return point === null ? [] : [{ kind: 'cryogenian' as const, site, glaciation, point }];
   });
 }
 
-/** When the glaciations began and ended, Ma: play eases near each. */
+/** When the glaciations began and ended, Ma, and the Makganyene's dated end: play eases near each. */
 export function snowballMoments(): number[] {
-  return GLACIATIONS.flatMap((each) => [each.began, each.ended]);
+  return [MAKGANYENE.ended, ...GLACIATIONS.flatMap((each) => [each.began, each.ended])];
 }
 
 /** The glaciations whose start deep time passed playing from `from` towards today to `to`. */
@@ -71,7 +81,7 @@ export function glaciationsPassed(from: number, to: number): Glaciation[] {
 }
 
 /** What the layer says at `ma`: the glaciation near, if any. */
-export function snowballText(marks: readonly SnowballMark[]): string {
+export function snowballText(marks: readonly DrawnMark[]): string {
   const [first] = marks;
   return first === undefined ? 'No snowball glaciation near this moment.' : first.glaciation.title;
 }
@@ -131,6 +141,6 @@ export function snowballCard(
 }
 
 /** The mark a marker's key names, if it is shown. */
-export function pickedMark(marks: readonly SnowballMark[], key: string): SnowballMark | undefined {
+export function pickedMark(marks: readonly DrawnMark[], key: string): DrawnMark | undefined {
   return marks.find((mark) => mark.site.id === key);
 }

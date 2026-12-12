@@ -64,12 +64,16 @@ describe('the snowball glaciations', () => {
       'elatina',
     ]);
     expect(snowballMarks(data, 500)).toEqual([]);
+    // The first snowball, at today's place: no plate model reaches back so far (#1551).
+    const [first] = snowballMarks(data, 2430);
+    expect(first?.kind).toBe('makganyene');
+    expect(snowballText(snowballMarks(data, 2430))).toBe('Makganyene glaciation');
     expect(snowballText([])).toBe('No snowball glaciation near this moment.');
     expect(pickedMark(marinoan, 'elatina')?.site.name).toBe('Flinders Ranges, South Australia');
   });
 
   it('eases play at each glaciation’s start and end', () => {
-    expect(snowballMoments()).toEqual([717.5, 658.5, 649.9, 634.7]);
+    expect(snowballMoments()).toEqual([2426, 717.5, 658.5, 649.9, 634.7]);
   });
 
   it('gives each glaciation the Snowball Earth milestone’s dates', () => {
@@ -81,7 +85,7 @@ describe('the snowball glaciations', () => {
 
   it('says on a card how it began, lasted and ended, what is argued, and whose', () => {
     const [franklin] = snowballMarks(data, 716);
-    if (franklin === undefined) throw new Error('no Franklin mark');
+    if (franklin?.kind !== 'cryogenian') throw new Error('no Franklin mark');
     const card = snowballCard(franklin, platesFact(data, franklin.site, 716));
     expect(card.title).toBe('Sturtian glaciation');
     expect(card.vignette?.asset).toBe('sturtian');
@@ -102,7 +106,7 @@ describe('the snowball glaciations', () => {
 
   it('sets the evidence each way on a card, the ice chosen saying whose view it is (#1550)', () => {
     const [mark] = snowballMarks(data, 640);
-    if (mark === undefined) throw new Error('no mark');
+    if (mark?.kind !== 'cryogenian') throw new Error('no mark');
     const slush = snowballCard(mark, null, 'slush');
     const facts = Object.fromEntries(slush.facts);
     expect(facts['Frozen over?']).toMatch(/^Argued: 6 studies .* 4 as open water/);
@@ -120,7 +124,7 @@ describe('the snowball glaciations', () => {
 
   it('leaves out what a card has none of', () => {
     const [mark] = snowballMarks(data, 640);
-    if (mark === undefined) throw new Error('no mark');
+    if (mark?.kind !== 'cryogenian') throw new Error('no mark');
     const bare = snowballCard({ ...mark, site: { ...mark.site, id: 'unnoted' } });
     const labels = bare.facts.map(([label]) => label);
     expect(labels).not.toContain('Shows');

@@ -12,6 +12,7 @@ import { loadOnce } from '../../state/loadOnce';
 import type { FeatureContext, FeatureInstance } from '../feature';
 import type { SnowballNeeds } from './needs';
 import { createSnowballClocks } from './clocks';
+import { makganyeneCard } from './makganyene';
 import { snowballLayer } from './snowballLayer';
 import {
   pickedMark,
@@ -21,7 +22,7 @@ import {
   snowballMoments,
   snowballOn,
   snowballText,
-  type SnowballMark,
+  type DrawnMark,
 } from './view';
 
 export function mountSnowball(context: FeatureContext<SnowballNeeds>): FeatureInstance {
@@ -33,7 +34,7 @@ export function mountSnowball(context: FeatureContext<SnowballNeeds>): FeatureIn
   });
   let loadOn = false;
   let said: string | null = null;
-  let marks: readonly SnowballMark[] = [];
+  let marks: readonly DrawnMark[] = [];
   let latest: number | null = null;
   // A place a passage opened before its mark was drawn: its card opens once it is.
   let pending: string | null = null;
@@ -41,11 +42,18 @@ export function mountSnowball(context: FeatureContext<SnowballNeeds>): FeatureIn
   // The snowball the reader has chosen, whose evidence a card says.
   let chosen: SnowballModel = 'hard';
 
-  /** A place's card, with its glaciation's clock to watch: whether it opened. */
+  /**
+   * A place's card, with its glaciation's clock to watch; the Makganyene's, with none: whether it
+   * opened.
+   */
   function openCard(id: string): boolean {
     const mark = pickedMark(marks, id);
     const data = load.value();
     if (mark === undefined || data === null || latest === null) return false;
+    if (mark.kind === 'makganyene') {
+      context.cards.show(makganyeneCard());
+      return true;
+    }
     const card = snowballCard(mark, platesFact(data, mark.site, latest), chosen);
     context.cards.show({
       ...card,
