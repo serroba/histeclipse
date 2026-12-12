@@ -263,6 +263,8 @@ test('at phone widths the header’s name, tools, date and views keep apart, the
   page,
 }, info) => {
   test.skip(info.project.name !== 'mobile', 'a phone');
+  // Four widths, each a page of its own.
+  test.slow();
   const problems = collectProblems(page);
   const box = async (selector: string) => {
     const found = await page.locator(selector).boundingBox();
@@ -321,10 +323,19 @@ test('at phone widths the header’s name, tools, date and views keep apart, the
       await expect(page.getByRole('button', { name: 'Boundaries', exact: true })).toBeHidden();
     });
   }
-  await test.step('On a phone the views are one picker naming the view shown', async () => {
-    await page.setViewportSize({ width: 412, height: 800 });
+  expect(problems).toEqual([]);
+});
+
+test('on a phone the views are one picker naming the view shown (#1619) @mobile', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'mobile', 'a phone');
+  const problems = collectProblems(page);
+  await test.step('Given today on a phone', async () => {
     await page.goto('./?t=2026-11-20T09:43Z');
     await globeRendered(page);
+  });
+  await test.step('Then one picker names the view, its choices folded; a pick folds them again', async () => {
     const pick = page.getByRole('button', { name: 'View: Orbit' });
     await expect(pick).toBeVisible();
     await expect(page.getByRole('group', { name: 'Viewpoint' })).toBeHidden();
