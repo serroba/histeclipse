@@ -33,20 +33,18 @@ describe('the Berlin Archaeopteryx specimen', () => {
     expect(dialog.querySelector('.marker-card-model-view')?.getAttribute('role')).toBe('group');
   });
 
-  it('loads no external viewer until requested, and keeps one viewer across card refreshes', () => {
+  it('links to the official museum viewer in a separate tab and preserves it across refreshes', () => {
     const card = opened();
-    expect(card.dialog.querySelector('iframe')).toBeNull();
-    card.dialog.querySelector<HTMLButtonElement>('.feather-specimen button')?.click();
-    const frame = card.dialog.querySelector('iframe');
-    expect(frame?.src).toBe('https://sketchfab.com/models/eea4d66eaad34adb80969d9939835d05/embed');
-    expect(frame?.title).toContain('University of Dundee');
-    expect(frame?.getAttribute('sandbox')).toBe(
-      'allow-scripts allow-same-origin allow-pointer-lock',
+    const viewer = card.dialog.querySelector<HTMLAnchorElement>('.feather-specimen-viewer a');
+    expect(viewer?.href).toBe(
+      'https://sketchfab.com/3d-models/archaeopteryx-fossil-cast-eea4d66eaad34adb80969d9939835d05',
     );
-    expect(frame?.getAttribute('referrerpolicy')).toBe('no-referrer');
+    expect(viewer?.target).toBe('_blank');
+    expect(viewer?.rel).toBe('noopener noreferrer');
+    expect(viewer?.textContent).toContain('opens a new tab');
+    expect(card.dialog.querySelector('iframe')).toBeNull();
     card.show({ title: 'Berlin Archaeopteryx', facts: [], links: [], model: BERLIN_SPECIMEN });
-    expect(card.dialog.querySelector('iframe')).toBe(frame);
-    expect(card.dialog.querySelectorAll('iframe')).toHaveLength(1);
+    expect(card.dialog.querySelector('.feather-specimen-viewer a')).toBe(viewer);
   });
 
   it('keeps the source links and card usable when the photo fails', () => {
@@ -54,16 +52,15 @@ describe('the Berlin Archaeopteryx specimen', () => {
     dialog.querySelector('img')?.dispatchEvent(new Event('error'));
     expect(dialog.textContent).toContain('photograph could not be loaded');
     expect(dialog.querySelector('a')?.href).toContain('commons.wikimedia.org');
-    expect(dialog.querySelector('.feather-specimen button')).not.toBeNull();
-    expect(dialog.textContent).toContain('Open the model on Sketchfab');
+    expect(dialog.querySelector('.feather-specimen-viewer a')).not.toBeNull();
+    expect(dialog.textContent).toContain('Explore cast in 3D');
   });
 
-  it('removes the external viewer when the card closes or switches specimens', () => {
+  it('removes the specimen content when the card closes or switches specimens', () => {
     const card = opened();
-    card.dialog.querySelector<HTMLButtonElement>('.feather-specimen button')?.click();
-    const frame = card.dialog.querySelector('iframe');
+    const content = card.dialog.querySelector('.feather-specimen');
     card.dialog.dispatchEvent(new Event('close'));
-    expect(frame?.isConnected).toBe(false);
+    expect(content?.isConnected).toBe(false);
     expect(card.dialog.querySelector('.feather-specimen')).toBeNull();
     card.show({ title: 'Berlin Archaeopteryx', facts: [], links: [], model: BERLIN_SPECIMEN });
     expect(card.dialog.querySelector('iframe')).toBeNull();

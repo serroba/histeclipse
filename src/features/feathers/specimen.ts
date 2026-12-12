@@ -9,7 +9,7 @@ function link(href: string, text: string): HTMLAnchorElement {
   return element('a', { href, target: '_blank', rel: 'noopener noreferrer' }, text);
 }
 
-/** Kept across card refreshes; the external viewer loads only after the reader asks for it. */
+/** Kept across card refreshes; the museum’s own viewer opens in a separate tab. */
 export const BERLIN_SPECIMEN: CardModel = {
   label: 'The Berlin Archaeopteryx fossil and a 3D cast',
   caption:
@@ -41,27 +41,16 @@ export const BERLIN_SPECIMEN: CardModel = {
     image.addEventListener('error', () => {
       image.replaceWith(element('p', {}, 'The fossil photograph could not be loaded.'));
     });
-    const button = element('button', { type: 'button' }, 'Explore cast in 3D');
-    const viewer = element('div', { class: 'feather-specimen-viewer' }, button);
-    const load = () => {
-      const frame = element('iframe', {
-        src: 'https://sketchfab.com/models/eea4d66eaad34adb80969d9939835d05/embed',
-        title: 'Interactive Archaeopteryx fossil cast — University of Dundee',
-        allow: 'fullscreen',
-        allowfullscreen: '',
-        referrerpolicy: 'no-referrer',
-        sandbox: 'allow-scripts allow-same-origin allow-pointer-lock',
-      });
-      viewer.replaceChildren(frame);
-      frame.focus();
-    };
-    button.addEventListener('click', load, { once: true });
     const content = element(
       'section',
       { class: 'feather-specimen' },
       photo,
       element('p', {}, 'Look for the feather impressions around the wings and tail.'),
-      viewer,
+      element(
+        'p',
+        { class: 'feather-specimen-viewer' },
+        link(SOURCES.dundeeArchaeopteryx.url, 'Explore cast in 3D (opens a new tab)'),
+      ),
       element(
         'p',
         { class: 'feather-specimen-credit' },
@@ -69,14 +58,11 @@ export const BERLIN_SPECIMEN: CardModel = {
         link(SOURCES.dundeeArchaeopteryx.url, 'University of Dundee Museum Collections'),
         ', ',
         link('https://creativecommons.org/publicdomain/zero/1.0/', 'CC0'),
-        '. ',
-        link(SOURCES.dundeeArchaeopteryx.url, 'Open the model on Sketchfab'),
-        ' if the viewer is unavailable.',
+        '.',
       ),
     );
     host.append(content);
     return () => {
-      button.removeEventListener('click', load);
       content.remove();
     };
   },

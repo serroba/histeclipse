@@ -9,15 +9,6 @@ test('the Berlin Archaeopteryx has a credited photograph and an optional museum 
   page,
 }) => {
   const problems = collectProblems(page);
-  const requested: string[] = [];
-  // Exercise the real iframe boundary under CSP without depending on Sketchfab's availability.
-  await page.route('https://sketchfab.com/**', (route) => {
-    requested.push(route.request().url());
-    return route.fulfill({
-      contentType: 'text/html',
-      body: '<!doctype html><html lang="en"><title>Museum cast</title><body>Interactive cast test fixture</body></html>',
-    });
-  });
   await page.goto('./?ma=150&scale=all&layers=feathers&cam=42,13,2.2');
   await globeRendered(page);
   await page
@@ -31,16 +22,14 @@ test('the Berlin Archaeopteryx has a credited photograph and an optional museum 
   await expect(photo).toHaveJSProperty('naturalWidth', 740);
   await expect(card.getByRole('link', { name: 'CC BY-SA 3.0' })).toBeVisible();
   await expect(card).toContainText('not a scan of the original');
-  expect(requested).toEqual([]);
+  const model = card.getByRole('link', { name: 'Explore cast in 3D (opens a new tab)' });
+  await expect(model).toHaveAttribute(
+    'href',
+    'https://sketchfab.com/3d-models/archaeopteryx-fossil-cast-eea4d66eaad34adb80969d9939835d05',
+  );
+  await expect(model).toHaveAttribute('target', '_blank');
+  await expect(model).toHaveAttribute('rel', 'noopener noreferrer');
   await expect(card.locator('iframe')).toHaveCount(0);
-  await card.getByRole('button', { name: 'Explore cast in 3D' }).click();
-  await expect(
-    card.frameLocator('iframe').getByText('Interactive cast test fixture'),
-  ).toBeVisible();
-  await expect(card.getByRole('link', { name: 'Open the model on Sketchfab' })).toBeVisible();
-  expect(requested).toEqual([
-    'https://sketchfab.com/models/eea4d66eaad34adb80969d9939835d05/embed',
-  ]);
   await expect.poll(() => card.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
   await card.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(card).toBeHidden();

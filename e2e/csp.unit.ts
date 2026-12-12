@@ -34,16 +34,6 @@ describe('the site’s Content-Security-Policy (#240)', () => {
     );
   });
 
-  it('allows the museum viewer only from Sketchfab, without opening other resource policies', () => {
-    const policy = sitePolicy();
-    expect(policy.split('; ').find((part) => part.startsWith('frame-src '))).toBe(
-      'frame-src https://sketchfab.com',
-    );
-    expect(policy.split('; ').find((part) => part.startsWith('connect-src '))).not.toContain(
-      'sketchfab',
-    );
-  });
-
   it('is never undone by a style attribute: styles go through the style object', () => {
     const src = new URL('../src', import.meta.url).pathname;
     const offenders = sources(src).filter((path) =>
