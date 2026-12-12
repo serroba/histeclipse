@@ -12,8 +12,8 @@ test('the Snowball Earth layer marks the Sturtian’s places, and a card says ho
   const problems = collectProblems(page);
   const card = page.getByTestId('marker-card');
   const globe = page.getByTestId('globe');
-  await test.step('Given deep time 700 million years ago, with the snowballs on', async () => {
-    await page.goto('./?ma=700&scale=eons&layers=snowball');
+  await test.step('Given deep time 700 million years ago, with the snowballs on, facing the Franklin province', async () => {
+    await page.goto('./?ma=700&scale=eons&layers=snowball&cam=5,140,3');
     await globeRendered(page);
   });
   await test.step('Then the Franklin province and the Sturtian’s records are marked', async () => {
