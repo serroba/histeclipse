@@ -1,7 +1,8 @@
 /**
  * Caves on the feature contract (#380, #1493): on the ice-age span, the caves with a stalagmite
  * or flowstone growing at the moment shown (SISALv3), one to tap at each; their chip and note in
- * the deep-time bar; each cave's card, its speleothems and how they were dated (#1485).
+ * the deep-time bar; each cave's card, its speleothems and how they were dated (#1485); and, with
+ * one dating method picked, only the caves it dated.
  */
 
 import { cavesAt, cavesText, loadCaves, type CaveMark, type Caves } from '../../data/caves';
@@ -9,9 +10,11 @@ import { loadOnce } from '../../state/loadOnce';
 import { withDating } from '../../ui/datingSteps';
 import type { DeepNotePart } from '../../ui/deepChips';
 import type { MarkerCardContent } from '../../ui/markerCard';
+import { showOnly } from '../datedOnly';
 import { feature } from '../feature';
 import { caveCard, caveDating } from './card';
 import { caveLayer } from './caveLayer';
+import { onlyDatedCaves } from './datedOnly';
 
 /** The note under the bar: what is marked, and the source. */
 function note(marks: readonly CaveMark[], total: number): DeepNotePart[] {
@@ -45,9 +48,13 @@ export const cavesFeature = feature({
     function cardFor(id: string): MarkerCardContent | null {
       const cave = load.value()?.caves.find((each) => String(each.id) === id);
       if (cave === undefined) return null;
-      return withDating(caveCard(cave, yearsAgo), caveDating(cave), (content) => {
-        context.cards.show(content);
-      });
+      return withDating(
+        caveCard(cave, yearsAgo),
+        { ...caveDating(cave), only: showOnly(context) },
+        (content) => {
+          context.cards.show(content);
+        },
+      );
     }
 
     return {
@@ -74,9 +81,19 @@ export const cavesFeature = feature({
           };
         }
         yearsAgo = moment.ma * 1e6;
-        const marks = cavesAt(caves, yearsAgo);
-        marksOnGlobe.update(marks);
-        return { offered, on: true, note: note(marks, caves.caves.length) };
+        // One dating method's caves only, if the reader asked (#1485).
+        const shown = onlyDatedCaves(
+          caves,
+          cavesAt(caves, yearsAgo),
+          state.dated,
+          showOnly(context),
+        );
+        marksOnGlobe.update(shown.marks);
+        return {
+          offered,
+          on: true,
+          note: [...note(shown.marks, caves.caves.length), ...shown.note],
+        };
       },
       pick(id) {
         const card = cardFor(id);

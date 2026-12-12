@@ -32,7 +32,7 @@
  *   `human-origins`; absent when the reader found their own way. A link with it and no view of
  *   its own (no `t`, `ma` or `cam`) opens that destination.
  * - `dated` names a dating method (#1485), such as `u-th`: the layers that can (the volcanoes,
- *   Humans) show only the records that method dated. Absent shows them all.
+ *   Humans, Caves) show only the records that method dated. Absent shows them all.
  */
 
 import { SKY_CULTURES, type SkyCulture } from '../../data/skyCultures';

@@ -42,5 +42,20 @@ test('the caves growing 64,000 years ago include Hulu, dated by uranium–thoriu
     await card.getByRole('button', { name: 'Back to Hulu cave' }).click();
     await expect(card.getByRole('heading')).toHaveText('Hulu cave');
   });
+  await test.step('When they ask for only what uranium–thorium dated (#1485)', async () => {
+    await card.getByRole('button', { name: 'How was this dated? Uranium-series (U–Th)' }).click();
+    await card.getByRole('button', { name: 'Show only what Uranium-series (U–Th) dated' }).click();
+  });
+  await test.step('Then only the caves it dated are marked, said so, with every cave a step away', async () => {
+    await expect(page).toHaveURL(/dated=u-th/);
+    const note = page.getByTestId('caves-note');
+    await expect(note).toContainText(
+      /Only the caves dated by Uranium-series \(U–Th\): \d+ in all\./,
+    );
+    await expect(page.getByRole('button', { name: 'Hulu cave: its record' })).toBeVisible();
+    await note.getByRole('button', { name: 'Show every cave' }).click();
+    await expect(page).not.toHaveURL(/dated=/);
+    await expect(note).not.toContainText('Only the caves');
+  });
   expect(problems).toEqual([]);
 });
