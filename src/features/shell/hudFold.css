@@ -201,13 +201,17 @@
    take a row of their own, under it; the date is set a little smaller, so its time stays on its
    line. */
 @media (max-width: 360px), (max-height: 500px) {
+  .hud-when {
+    font-size: 16px;
+  }
+}
+
+/* Six tools and the name need some 460 px of panel: on any phone held upright the tools ran
+   under the name (#1614), so they take their row up to there. */
+@media (max-width: 470px), (max-height: 500px) {
   .hud-tools {
     position: static;
     justify-content: flex-end;
     margin: -4px 0 4px;
-  }
-
-  .hud-when {
-    font-size: 16px;
   }
 }

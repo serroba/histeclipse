@@ -478,6 +478,30 @@ describe('an animal’s story on a narrow screen', () => {
     vi.unstubAllGlobals();
   });
 
+  it('folded, it says where it ends, for the rail beside it to start below; open, nothing (#1614)', () => {
+    screen(true);
+    let resized = (): void => undefined;
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          resized = callback;
+        }
+        observe = vi.fn();
+      },
+    );
+    const { panel, root, one } = opened();
+    vi.spyOn(root, 'getBoundingClientRect').mockReturnValue({ bottom: 264 } as DOMRect);
+    panel.render(lion, 10, false);
+    resized();
+    const room = (): string => document.documentElement.style.getPropertyValue('--story-bottom');
+    expect(room()).toBe('264px');
+    one('.life-fold')?.click();
+    resized();
+    expect(room()).toBe('0px');
+    vi.unstubAllGlobals();
+  });
+
   it('stays as the reader left it while the same telling goes on, and folds again for a new one', () => {
     screen(true);
     const { panel, root, one } = opened();

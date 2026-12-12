@@ -506,7 +506,7 @@ body {
   padding: 0;
   border: 1px solid var(--panel-border);
   border-radius: 18px;
-  background: rgb(10 16 32 / 0.94);
+  background: rgb(10 16 32); /* Opaque: words beneath read through (#1614). */
   color: var(--ink);
   overscroll-behavior: contain;
 }
