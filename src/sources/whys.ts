@@ -43,6 +43,7 @@ import moons from './whys/moons.json' with { type: 'json' };
 import dwarfPlanets from './whys/dwarfPlanets.json' with { type: 'json' };
 import comets from './whys/comets.json' with { type: 'json' };
 import heliosphere from './whys/heliosphere.json' with { type: 'json' };
+import milkyWay from './whys/milkyWay.json' with { type: 'json' };
 import neutronStarMerger from './whys/neutronStarMerger.json' with { type: 'json' };
 import oceanCurrents from './whys/oceanCurrents.json' with { type: 'json' };
 import oceanHeat from './whys/oceanHeat.json' with { type: 'json' };
@@ -91,6 +92,7 @@ export const WHYS_CONTENT = {
   asteroids,
   comets,
   heliosphere,
+  milkyWay,
   orbits,
   'deep-surface': deepSurface,
   'deep-evidence': deepEvidence,
