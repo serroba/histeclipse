@@ -1,40 +1,90 @@
 /**
  * Feature: the first visit's tour. A bare first visit is shown, one at a time, the years along
- * the bottom, the tools and views at the top and the rail at the side; each pointer rings a
- * control on screen and stays inside the window. Once seen it stays away, and can be taken again.
+ * the bottom, the tools and views at the top and the rail at the side; each pointer rings its
+ * own control and stays inside the window, and the page can be used while it does. Once seen it
+ * stays away, and can be taken again.
  */
+
+import type { Page } from '@playwright/test';
 
 import { expect, test } from './support';
 
 test.use({ firstVisitTour: true });
 
-test('a first visit is shown around once, and can be shown again @mobile', async ({ page }) => {
+/**
+ * Every stop, in order, with the control it rings: on a desktop and a phone alike, a first visit
+ * shows them all. A control renamed or moved fails here, rather than its stop going unseen.
+ */
+const STOPS: readonly (readonly [title: string, control: string])[] = [
+  ['How far back', '.time-scale'],
+  ['Travel through the years', '.history-track:not(.cycle-track)'],
+  ['Go to a date', '.timeline'],
+  ['Find your way in', '.hud-tools'],
+  ['Where you stand', '.viewpoints'],
+  ['Zoom out', '.zoom-parts'],
+  ['Switch things on', '.rail-icons'],
+];
+
+/**
+ * How far each side of the ring lies from the same side of `control` (a few pixels out, as
+ * drawn), or null when either is missing; and whether the bubble stays inside the window.
+ */
+async function ringAndBubble(
+  page: Page,
+  control: string,
+): Promise<{ sides: number[] | null; bubbleInside: boolean }> {
+  return page.evaluate((selector) => {
+    const target = [...document.querySelectorAll(selector)]
+      .map((each) => each.getBoundingClientRect())
+      .find((box) => box.width > 0 && box.height > 0);
+    const ring = document.querySelector('.tour-ring')?.getBoundingClientRect();
+    const bubble = document.querySelector('.tour')?.getBoundingClientRect();
+    const bubbleInside =
+      bubble !== undefined &&
+      bubble.left >= 0 &&
+      bubble.top >= 0 &&
+      bubble.right <= window.innerWidth &&
+      bubble.bottom <= window.innerHeight;
+    if (target === undefined || ring === undefined) return { sides: null, bubbleInside };
+    // Where the target runs past the window, the ring stops at its edge.
+    const right = Math.min(target.right, window.innerWidth);
+    const bottom = Math.min(target.bottom, window.innerHeight);
+    return {
+      sides: [
+        target.left - ring.left,
+        target.top - ring.top,
+        ring.right - right,
+        ring.bottom - bottom,
+      ].map((gap) => Math.round(gap)),
+      bubbleInside,
+    };
+  }, control);
+}
+
+test('a first visit is shown around every control, once, and can be shown again @mobile', async ({
+  page,
+}) => {
   await page.goto('./');
   const tour = page.getByTestId('tour');
   await expect(tour).toBeVisible();
-  await expect(tour.getByRole('heading')).toHaveText('How far back');
 
-  const count = (await tour.locator('.tour-count').textContent()) ?? '';
-  const stops = Number(count.split(' of ')[1]);
-  expect(stops).toBeGreaterThanOrEqual(3);
-  for (let stop = 1; stop <= stops; stop += 1) {
-    await expect(tour.locator('.tour-count')).toHaveText(`${String(stop)} of ${String(stops)}`);
-    // The bubble stays inside the window, and the ring is round something on screen.
-    const inside = await page.evaluate(() => {
-      const box = document.querySelector('.tour')?.getBoundingClientRect();
-      const ring = document.querySelector('.tour-ring')?.getBoundingClientRect();
-      return (
-        box !== undefined &&
-        ring !== undefined &&
-        box.left >= 0 &&
-        box.top >= 0 &&
-        box.right <= window.innerWidth &&
-        box.bottom <= window.innerHeight &&
-        ring.width > 0
-      );
-    });
-    expect(inside).toBe(true);
-    await tour.getByRole('button', { name: stop === stops ? 'Done' : 'Next' }).click();
+  for (const [index, [title, control]] of STOPS.entries()) {
+    await expect(tour.getByRole('heading')).toHaveText(title);
+    await expect(tour.locator('.tour-count')).toHaveText(
+      `${String(index + 1)} of ${String(STOPS.length)}`,
+    );
+    // The ring goes round this stop's own control, just outside it on every side, once it has
+    // followed the control to where it settles; the bubble stays in the window.
+    await expect
+      .poll(
+        async () => {
+          const { sides, bubbleInside } = await ringAndBubble(page, control);
+          return bubbleInside && sides?.every((gap) => gap >= -1 && gap <= 6) === true;
+        },
+        { message: `the ring round ${control}, the bubble in the window` },
+      )
+      .toBe(true);
+    await tour.getByRole('button', { name: index === STOPS.length - 1 ? 'Done' : 'Next' }).click();
   }
   await expect(tour).toBeHidden();
 
@@ -47,6 +97,23 @@ test('a first visit is shown around once, and can be shown again @mobile', async
   await expect(tour).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(tour).toBeHidden();
+});
+
+test('the page can be used while the tour shows it @mobile', async ({ page }) => {
+  await page.goto('./');
+  const tour = page.getByTestId('tour');
+  await expect(tour.getByRole('heading')).toHaveText('How far back');
+
+  // The control the first stop rings takes a tap through the ring, and the tour stays open.
+  const holocene = page
+    .locator('.time-scale .time-option')
+    .filter({ hasText: 'Holocene', visible: true })
+    .first();
+  await holocene.click();
+  await expect(holocene).toHaveAttribute('aria-pressed', 'true');
+  await expect(tour).toBeVisible();
+  await tour.getByRole('button', { name: 'Next' }).click();
+  await expect(tour.getByRole('heading')).toHaveText('Travel through the years');
 });
 
 test('a link to a place opens without the tour', async ({ page }) => {
