@@ -127,7 +127,20 @@ function frame(actions: PanelActions, why: HTMLElement | null) {
     body,
   );
   root.hidden = true;
+  new ResizeObserver(() => {
+    storyRoom(root);
+  }).observe(root);
   return { ...parts, playFolded, body, root, setFolded };
+}
+
+/**
+ * Where a folded story ends, for the zoom rail beside it to start below it on a phone, where the
+ * heading spans the screen (#1614): `--story-bottom`, 0 when open (a sheet over all) or gone.
+ */
+function storyRoom(root: HTMLElement): void {
+  const folded = root.hidden !== true && root.classList.contains('is-folded');
+  const bottom = folded ? root.getBoundingClientRect().bottom : 0;
+  document.documentElement.style.setProperty('--story-bottom', `${String(bottom)}px`);
 }
 
 /** What the story's parts are drawn with, and what drawing them leaves to keep. */

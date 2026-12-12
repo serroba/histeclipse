@@ -193,7 +193,9 @@
     flex-basis: 150px;
   }
 
+  /* Below a folded story's heading, which spans the screen (#1614, life/panel.ts). */
   .zoom-rail {
+    top: calc(max(var(--free-top, 0px), var(--story-bottom, 0px)) + 8px);
     right: 6px;
   }
 }
