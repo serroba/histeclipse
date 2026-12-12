@@ -28,11 +28,12 @@ const small: AncientGenomes = {
   ],
   groups: ['Italy_BA', 'Russia_Afanasievo'],
   papers: [{ name: 'P', doi: '10.1/p' }],
+  datings: [null, 'radiocarbon on the remains'],
   genomes: [
-    [0, 4450, 1, 0],
-    [0, 4500, 1, 0],
-    [1, 4400, 0, 0],
-    [1, 1000, 0, 0],
+    [0, 4450, 1, 0, 1],
+    [0, 4500, 1, 0, 0],
+    [1, 4400, 0, 0, 1],
+    [1, 1000, 0, 0, 0],
   ],
 };
 
@@ -41,7 +42,7 @@ describe('ancient genomes', () => {
     await expect(loadAncientGenomes('x', serve(small))).resolves.toEqual(small);
     const data = await loadAncientGenomes('aadr.json', serve(aadr));
     expect(data.genomes.length).toBeGreaterThan(10_000);
-    const bad = { ...small, genomes: [[0, -5, 0, 0]] };
+    const bad = { ...small, genomes: [[0, -5, 0, 0, 0]] };
     await expect(loadAncientGenomes('x', serve(bad))).rejects.toThrow();
   });
 
@@ -62,6 +63,19 @@ describe('ancient genomes', () => {
     ]);
     expect(genomesNear(small, 1000).total).toBe(1);
     expect(genomesNear(small, 1900).cells).toEqual([]);
+  });
+
+  it('Given only some datings kept, Then only their genomes are counted, and in a region’s rows (#1485)', () => {
+    const direct = (dating: number) => dating === 1;
+    const near = genomesNear(small, -2499, direct);
+    expect(near.total).toBe(2);
+    expect(near.cells.map((cell) => [cell.cell, cell.count])).toEqual([
+      [0, 1],
+      [1, 1],
+    ]);
+    expect(cellRows(small, 0, -2499, direct)).toEqual([0]);
+    expect(cellRows(small, 0, -2499)).toEqual([0, 1]);
+    expect(genomeCellCard(small, 1, 1000, undefined, direct)).toBeNull();
   });
 
   it('says what is counted', () => {
@@ -89,10 +103,10 @@ describe('genomeCellCard', () => {
     genomes: [
       ...Array.from(
         { length: 10 },
-        (_, i) => [0, 1000 + i, i, 0] as [number, number, number, number],
+        (_, i) => [0, 1000 + i, i, 0, 0] as [number, number, number, number, number],
       ),
-      [0, 1000, 0, 0],
-      [0, 1000, 0, 1],
+      [0, 1000, 0, 0, 0],
+      [0, 1000, 0, 1, 0],
     ],
   };
 

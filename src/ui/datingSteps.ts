@@ -31,7 +31,8 @@ export interface Dating {
 function onlyStep(method: MethodId, only: (method: MethodId) => void): RelatedStep {
   return {
     label: `Show only what ${METHODS[method].name} dated`,
-    explain: 'The eruptions, human finds and caves it dated, alone, until you show them all again.',
+    explain:
+      'The eruptions, human finds, caves, craters, fossils and ancient genomes it dated, alone, until you show them all again.',
     run: () => {
       only(method);
     },

@@ -25,28 +25,18 @@ type LavaFlowsUniforms = Readonly<{
   lavaVents: IUniform<Vector4[]>;
 }>;
 
-export const LAVA_FLOWS_PART: EarthPart<LavaFlowsUniforms> = {
-  name: 'lavaFlows',
-  order: EARTH_PART_ORDER.lavaFlows,
-  // Watched in deep time, where the even light would wash it out.
-  overEvenLight: true,
-  uniforms: () => ({
-    lavaCover: { value: 0 },
-    lavaHeat: { value: 0 },
-    lavaTime: { value: 0 },
-    lavaVents: { value: Array.from({ length: LAVA_VENTS }, () => new Vector4(1, 0, 0, 0)) },
-  }),
-  glsl: /* glsl */ `
+/**
+ * `lavaField(normal)`: where a province's lava lies, how much of it is flowing, and how hot, from
+ * the uniforms LAVA_UNIFORMS declares: x how much is covered, y how hot it glows (its outer front
+ * and its vents). Shared by the Earth part and the close-up skin (#1577), so they agree.
+ */
+export const LAVA_FIELD = /* glsl */ `
   uniform float lavaCover;
   uniform float lavaHeat;
   uniform float lavaTime;
   uniform vec4 lavaVents[${String(LAVA_VENTS)}];
 
-  vec3 lavaFlows(vec3 color, EarthFragment f) {
-    if (lavaCover <= 0.0) return color;
-    float land = 1.0;
-    if (paleoActive > 0.5) land = smoothstep(-20.0, 0.0, paleoHeight(f.uv));
-    if (land <= 0.0) return color;
+  vec2 lavaField(vec3 normal) {
     float flow = 0.0;
     float deep = 0.0;
     float front = 0.0;
@@ -54,10 +44,10 @@ export const LAVA_FLOWS_PART: EarthPart<LavaFlowsUniforms> = {
     for (int i = 0; i < ${String(LAVA_VENTS)}; i++) {
       vec4 vent = lavaVents[i];
       if (vent.w <= 0.0) continue;
-      float angle = acos(clamp(dot(f.normal, vent.xyz), -1.0, 1.0));
+      float angle = acos(clamp(dot(normal, vent.xyz), -1.0, 1.0));
       // Lobed, uneven fronts (#1226): the reach wavers round the vent on three scales,
       // differently for each, so the flood's edge is ragged rather than a ring of scallops.
-      vec3 side = normalize(f.normal - vent.xyz * dot(f.normal, vent.xyz) + 1e-6);
+      vec3 side = normalize(normal - vent.xyz * dot(normal, vent.xyz) + 1e-6);
       float seed = float(i) * 1.7;
       float lobes = 0.8
         + 0.12 * sin(3.0 * side.x + 5.0 * side.y + 2.0 * side.z + seed)
@@ -72,7 +62,32 @@ export const LAVA_FLOWS_PART: EarthPart<LavaFlowsUniforms> = {
       source = max(source, exp(-pow(angle / (0.12 * vent.w + 1e-4), 2.0)));
     }
     // Hot at the flood's outer front, still moving, and by the vents.
-    float hot = max(front * (1.0 - deep), source);
+    return vec2(flow, max(front * (1.0 - deep), source));
+  }
+`;
+
+export const LAVA_FLOWS_PART: EarthPart<LavaFlowsUniforms> = {
+  name: 'lavaFlows',
+  order: EARTH_PART_ORDER.lavaFlows,
+  // Watched in deep time, where the even light would wash it out.
+  overEvenLight: true,
+  uniforms: () => ({
+    lavaCover: { value: 0 },
+    lavaHeat: { value: 0 },
+    lavaTime: { value: 0 },
+    lavaVents: { value: Array.from({ length: LAVA_VENTS }, () => new Vector4(1, 0, 0, 0)) },
+  }),
+  glsl: /* glsl */ `
+  ${LAVA_FIELD}
+
+  vec3 lavaFlows(vec3 color, EarthFragment f) {
+    if (lavaCover <= 0.0) return color;
+    float land = 1.0;
+    if (paleoActive > 0.5) land = smoothstep(-20.0, 0.0, paleoHeight(f.uv));
+    if (land <= 0.0) return color;
+    vec2 field = lavaField(f.normal);
+    float flow = field.x;
+    float hot = field.y;
     // Basalt, a little uneven from flow to flow, as fresh and older lavas are.
     float grain = 0.5 + 0.5 * sin(f.normal.x * 83.0 + f.normal.y * 61.0 - f.normal.z * 47.0);
     vec3 basalt = mix(vec3(0.08, 0.075, 0.07), vec3(0.15, 0.13, 0.12), grain);

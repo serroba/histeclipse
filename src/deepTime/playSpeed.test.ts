@@ -7,6 +7,7 @@ import {
   paceShare,
   paceSpeed,
   deepSpeedText,
+  deepSpeedMeaning,
   deepSpeedWords,
   prefetchFrames,
 } from './playSpeed';
@@ -48,6 +49,14 @@ describe('deep time play speeds', () => {
 
   it('says a speed under a thousand years a second in years', () => {
     expect(deepSpeedText(0.0005)).toBe('500 yr/s');
+  });
+});
+
+describe('deepSpeedMeaning (#1571)', () => {
+  it('says the speed in words and what kyr and Myr mean', () => {
+    expect(deepSpeedMeaning(0.1)).toBe(
+      'Time plays at 100,000 years a second. kyr means a thousand years, Myr a million.',
+    );
   });
 });
 

@@ -96,8 +96,23 @@
         "additionalProperties": false
       }
     },
+    "datings": {
+      "description": "How they were dated, in the AADR's words, null where it does not say (#1485).",
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
     "genomes": {
-      "description": "Each: cell, years before 1950, lab label, paper (indexes into the tables).",
+      "description": "Each: cell, years before 1950, lab label, paper, dating (indexes into the tables).",
       "type": "array",
       "items": {
         "type": "array",
@@ -121,9 +136,14 @@
             "type": "integer",
             "minimum": 0,
             "title": "paper"
+          },
+          {
+            "type": "integer",
+            "minimum": 0,
+            "title": "dating"
           }
         ],
-        "minItems": 4
+        "minItems": 5
       }
     }
   },
@@ -137,6 +157,7 @@
     "cells",
     "groups",
     "papers",
+    "datings",
     "genomes"
   ],
   "additionalProperties": false

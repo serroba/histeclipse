@@ -1,0 +1,114 @@
+import { describe, expect, it } from 'vitest';
+
+import sites from '../../../public/data/feathers.json';
+import type { FeatherSites } from '../../data/feathers';
+import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
+import { FEATHER_FINDS } from './finds';
+import {
+  featherCard,
+  featherMarks,
+  featherMoments,
+  feathersOn,
+  feathersText,
+  pickedMark,
+} from './view';
+
+const DATA = sites as FeatherSites;
+const off = defaultViewState(new Date('2026-01-01T00:00:00Z'));
+const on: ViewState = { ...off, layers: withLayer(off.layers, 'feathers', true), ma: 125 };
+
+function find(id: string) {
+  const found = FEATHER_FINDS.find((each) => each.id === id);
+  const site = DATA.sites.find((each) => each.id === id);
+  if (found === undefined || site === undefined) throw new Error(`no ${id}`);
+  return { found, site };
+}
+
+describe('the feathered animals’ view', () => {
+  it('draws in deep time, on the globe, on the plates’ span only', () => {
+    expect(feathersOn(on)).toBe(true);
+    expect(feathersOn({ ...on, layers: off.layers })).toBe(false);
+    expect(feathersOn({ ...on, ma: null })).toBe(false);
+    expect(feathersOn({ ...on, deepScale: 'eons' })).toBe(false);
+    expect(feathersOn({ ...on, mode: 'sky' })).toBe(false);
+  });
+
+  it('marks the finds near the moment, where the plates had them', () => {
+    expect(featherMarks(DATA, 150).map((mark) => mark.find.id)).toEqual([
+      'sciurumimus',
+      'archaeopteryx-feather',
+      'archaeopteryx-berlin',
+    ]);
+    const [painten] = featherMarks(DATA, 150);
+    // Bavaria lay further south then, about 41°N.
+    expect(painten?.point.latitude).toBeGreaterThan(39);
+    expect(painten?.point.latitude).toBeLessThan(43);
+    expect(featherMarks(DATA, 200)).toEqual([]);
+    expect(featherMarks(DATA, 30)).toEqual([]);
+  });
+
+  it('skips a find the plate model has no place for: the amber', () => {
+    expect(featherMarks(DATA, 98.8)).toEqual([]);
+  });
+
+  it('says what is near, or that nothing is', () => {
+    expect(feathersText(featherMarks(DATA, 150))).toBe('3 feathered finds');
+    expect(feathersText(featherMarks(DATA, 66))).toBe('Nomingia gobiensis');
+    expect(feathersText([])).toBe('No feathered find near this moment.');
+  });
+
+  it('eases play near each find’s age, each once, oldest first', () => {
+    const moments = featherMoments(DATA);
+    expect(moments[0]).toBe(167.2);
+    expect(moments.at(-1)).toBe(71);
+    expect(new Set(moments).size).toBe(moments.length);
+  });
+
+  it('opens a find’s card with its branch, specimen, age, feathers and place, each with its papers', () => {
+    const { found, site } = find('caihong');
+    const card = featherCard(found, site);
+    expect(card.title).toBe('Caihong juji');
+    expect(card.facts.map(([label]) => label)).toEqual([
+      'Branch',
+      'Specimen',
+      'When',
+      'Feathers',
+      'Colour',
+      'Place',
+    ]);
+    expect(card.facts[3]?.[1]).toMatch(/^Asymmetric vanes \(stage V\)\. “Anterior/);
+    expect(card.facts.at(-1)).toEqual(['Place', 'Gangou, Qinglong, Hebei, China']);
+    expect(card.links.map((link) => link.label)).toEqual(['Hu et al. 2018']);
+  });
+
+  it('gives what is argued, where the place comes from, and the amber’s ethics', () => {
+    const amber = find('amber-wings');
+    const card = featherCard(amber.found, amber.site);
+    const labels = card.facts.map(([label]) => label);
+    expect(labels).toContain('Colour');
+    expect(labels.at(-1)).toBe('Ethics');
+    expect(card.facts.find(([label]) => label === 'Place')?.[1]).toMatch(
+      /^Hukawng Valley, Kachin, Myanmar\. Placed at/,
+    );
+    expect(card.links.length).toBeGreaterThan(3);
+    const kulinda = find('kulindadromeus');
+    expect(featherCard(kulinda.found, kulinda.site).facts.map(([label]) => label)).toContain(
+      'Argued',
+    );
+  });
+
+  it('names the Gobi in a Gobi find’s place', () => {
+    for (const id of ['shuvuuia', 'citipati', 'nomingia']) {
+      const { found, site } = find(id);
+      expect(featherCard(found, site).facts.find(([label]) => label === 'Place')?.[1]).toContain(
+        'Gobi',
+      );
+    }
+  });
+
+  it('finds a shown mark by its key, and no other', () => {
+    const marks = featherMarks(DATA, 150);
+    expect(pickedMark(marks, 'sciurumimus')?.site.name).toBe('Painten, Bavaria, Germany');
+    expect(pickedMark(marks, 'caihong')).toBeUndefined();
+  });
+});

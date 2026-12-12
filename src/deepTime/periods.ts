@@ -64,6 +64,21 @@ export function periodWords(period: Period): string {
   }
 }
 
+/**
+ * What the names mean, for a reader who has never met them (#1571): geologists name stretches of
+ * Earth's past from the rocks and fossils laid down in them, eons the longest, then eras, then
+ * periods.
+ */
+export function periodMeaning(period: Period): string {
+  const how =
+    'names geologists give to stretches of Earth’s past, from the rocks and fossils laid down in them.';
+  if (period.rank === 'eon') return `The ${period.name} is an eon, the longest of the ${how}`;
+  if (period.rank === 'era') {
+    return `The ${period.name} is an era of the ${period.era} eon: eons and eras are ${how}`;
+  }
+  return `The ${period.name} is a period of the ${period.era} era: periods and eras are ${how}`;
+}
+
 /** The short form for the bar: "Triassic · Mesozoic", "Neoarchean · Archean", "Hadean". */
 export function periodShort(period: Period): string {
   return period.era === '' ? period.name : `${period.name} · ${period.era}`;

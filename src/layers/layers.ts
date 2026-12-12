@@ -15,6 +15,7 @@ import { carbonMade } from './carbonMade';
 import { dates } from './dates';
 import { eclipses } from './eclipses';
 import { extinctions } from './extinctions';
+import { feathers } from './feathers';
 import { snowball } from './snowball';
 import { empires } from './empires';
 import { enso } from './enso';
@@ -81,6 +82,7 @@ const ALL = [
   heliosphere,
   snowball,
   caves,
+  feathers,
   milkyWay,
 ] as const;
 
@@ -115,7 +117,7 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
     layers: [eclipses, orbits, spacecraft, asteroids, comets, heliosphere, milkyWay, telescopes],
   },
   { name: 'Earth', layers: [rocks, plates, impacts, volcanoes, snowball, caves] },
-  { name: 'Life', layers: [fossils, extinctions] },
+  { name: 'Life', layers: [fossils, extinctions, feathers] },
   { name: 'People', layers: [empires, ways, periods, dates, genomes, humans] },
   {
     name: 'Climate',

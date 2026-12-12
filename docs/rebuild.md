@@ -49,6 +49,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline extinctions` | write the great extinctions' places, and where each lay at its time (PALEOMAP) | `public/data/extinctions.json` | `gws.gplates.org` | none |
 | `histeclipse-pipeline extremes` | write trends in the hottest and wettest day of the year since 1951 (HadEX3) | `public/data/extremes` | `www.metoffice.gov.uk` | none |
 | `histeclipse-pipeline far-planet-vectors` | write DE441 positions of Uranus and Neptune from JPL Horizons for web tests | `test-vectors/far-planets.json` | `ssd.jpl.nasa.gov` | none |
+| `histeclipse-pipeline feathers` | write the feathered finds' places, and where each lay at its time (PALEOMAP) | `public/data/feathers.json` | `gws.gplates.org` | none |
 | `histeclipse-pipeline fetch-ephemeris` | download DE441 excerpts from JPL | `data-pipeline/.cache/de441` | `ssd.jpl.nasa.gov` | none |
 | `histeclipse-pipeline fossils` | write fossil occurrences of animals and plants at their age's places (PBDB, CC BY 4.0) | `public/data/fossils.json` | `paleobiodb.org` | none |
 | `histeclipse-pipeline gbif-aggregate` | count GBIF's occurrence snapshot by class, genus and cell (on a runner near the data) | `an artifact of the GBIF snapshot aggregates workflow, read by life-living` | `api.gbif.org`<br>`doi.org`<br>`gbif-open-data-us-east-1.s3.us-east-1.amazonaws.com`<br>`www.gbif.org` | none |
@@ -59,6 +60,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline heliosphere` | take where the Voyagers crossed the termination shock and heliopause, from JPL Horizons | `public/data/heliosphere.json` | `ssd.jpl.nasa.gov` | none |
 | `histeclipse-pipeline holocene-stacks` | write the Holocene temperature conundrum (Temp12k, LGMR, Bova et al. 2021) | `public/data/holocene-stacks` | `doi.org`<br>`static-content.springer.com`<br>`www.ncei.noaa.gov` | none |
 | `histeclipse-pipeline holocene-temperature` | write temperature from 800 ka to today (EPICA, LGMR, PAGES 2k, HadCRUT5) | `public/data/holocene-temperature.json` | `doi.pangaea.de`<br>`www.metoffice.gov.uk`<br>`www.ncei.noaa.gov` | none |
+| `histeclipse-pipeline ice-skin` | write the snowball ice's skin close up: CC0 snow and ice textures, packed | `public/textures/ice-skin-detail.webp`<br>`public/textures/ice-skin-normals.webp` | `ambientcg.com`<br>`dl.polyhaven.org` | none |
 | `histeclipse-pipeline iceoutlines` | write ice-sheet outlines for 18 Quaternary time slices (Batchelor et al. 2019) | `public/data/icesheets` | `osf.io` | none |
 | `histeclipse-pipeline icesheets` | write ice-sheet thickness every 2,500 years since 80 ka (PaleoMIST 1.0) | `public/data/icesheets` | `doi.org`<br>`hs.pangaea.de` | none |
 | `histeclipse-pipeline ics` | write the International Chronostratigraphic Chart's units (ICS, CC BY 4.0) | `public/data/ics-chart.json` | `data.stratigraphy.org`<br>`github.com`<br>`raw.githubusercontent.com`<br>`stratigraphy.org` | none |
@@ -66,6 +68,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline impact-pictures` | write each impact crater's Wikipedia page and photo, where Commons has a free one | `public/data/impact-pictures.json` | `commons.wikimedia.org`<br>`en.wikipedia.org`<br>`github.com`<br>`query.wikidata.org`<br>`thumb.wikimedia.org`<br>`upload.wikimedia.org` | none |
 | `histeclipse-pipeline impacts` | write impact craters and deposits, and their places when they struck (Impact Earth) | `public/data/impacts.json` | `gws.gplates.org`<br>`impact.uwo.ca` | none |
 | `histeclipse-pipeline krapp` | write land temperature maps for the last 800,000 years (Krapp et al. 2021) | `public/data/krapp` | `zenodo.org` | none |
+| `histeclipse-pipeline lava-skin` | write the flood lavas' skin close up: CC0 lava textures, packed | `public/textures/lava-skin-detail.webp`<br>`public/textures/lava-skin-normals.webp` | `ambientcg.com` | none |
 | `histeclipse-pipeline life-dated` | write when DNA dates each mammal lineage's split and its kinds' first branching | `public/data/life-stories` | `doi.org`<br>`raw.githubusercontent.com` | none |
 | `histeclipse-pipeline life-door-readings` | write the doors between continents as published studies date them, kept by hand | `public/data/life-stories` | nothing | none |
 | `histeclipse-pipeline life-doors` | write when land joined each pair of continents, read from the PaleoDEM maps | `public/data/life-stories` | `zenodo.org` | none |

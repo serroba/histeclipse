@@ -30,13 +30,16 @@ export const GenomesSchema = v.strictObject({
   cells: v.array(v.tuple([column('south', v.number()), column('west', v.number())])),
   groups: v.array(v.string()),
   papers: v.array(v.strictObject({ name: v.string(), doi: v.string() })),
-  /** Each: cell, years before 1950, lab label, paper (indexes into the tables). */
+  /** How they were dated, in the AADR's words, null where it does not say (#1485). */
+  datings: v.array(v.nullable(v.pipe(v.string(), v.minLength(1)))),
+  /** Each: cell, years before 1950, lab label, paper, dating (indexes into the tables). */
   genomes: v.array(
     v.tuple([
       column('cell', index),
       column('yearsBP', v.pipe(v.number(), v.gtValue(0))),
       column('group', index),
       column('paper', index),
+      column('dating', index),
     ]),
   ),
 });
@@ -70,8 +73,17 @@ export interface GenomesNear {
   readonly to: number;
 }
 
+/** Which datings (indexes into the file's table) to count: all, unless one method is picked. */
+export type KeepDating = (dating: number) => boolean;
+
+const EVERY: KeepDating = () => true;
+
 /** The genomes dated within GENOME_WINDOW years of `year` (astronomical), by region. */
-export function genomesNear(data: AncientGenomes, year: number): GenomesNear {
+export function genomesNear(
+  data: AncientGenomes,
+  year: number,
+  keep: KeepDating = EVERY,
+): GenomesNear {
   const from = year - GENOME_WINDOW;
   const to = year + GENOME_WINDOW;
   // Years before 1950, the AADR's count, as a calendar year: 1950 − BP (no year zero aside).
@@ -80,9 +92,9 @@ export function genomesNear(data: AncientGenomes, year: number): GenomesNear {
     { count: number; labels: Map<number, number>; papers: Set<number> }
   >();
   let total = 0;
-  for (const [cell, bp, group, paper] of data.genomes) {
+  for (const [cell, bp, group, paper, dating] of data.genomes) {
     const when = 1950 - bp;
-    if (when < from || when > to) continue;
+    if (when < from || when > to || !keep(dating)) continue;
     total += 1;
     let entry = byCell.get(cell);
     if (entry === undefined) {
@@ -133,11 +145,16 @@ export function genomesNote(near: GenomesNear): string {
 const LISTED = 8;
 
 /** The rows of the genomes file in a region near the year shown (astronomical). */
-export function cellRows(data: AncientGenomes, cell: number, year: number): readonly number[] {
+export function cellRows(
+  data: AncientGenomes,
+  cell: number,
+  year: number,
+  keep: KeepDating = EVERY,
+): readonly number[] {
   const rows: number[] = [];
-  data.genomes.forEach(([at, bp], row) => {
+  data.genomes.forEach(([at, bp, , , dating], row) => {
     const when = 1950 - bp;
-    if (at === cell && Math.abs(when - year) <= GENOME_WINDOW) rows.push(row);
+    if (at === cell && Math.abs(when - year) <= GENOME_WINDOW && keep(dating)) rows.push(row);
   });
   return rows;
 }
@@ -157,6 +174,7 @@ export function genomeCellCard(
   cell: number,
   year: number,
   personAt: PersonAt = () => undefined,
+  keep: KeepDating = EVERY,
 ): {
   readonly title: string;
   readonly facts: readonly (readonly [string, string])[];
@@ -165,7 +183,7 @@ export function genomeCellCard(
 } | null {
   const labels = new Map<number, number>();
   const papers = new Map<number, number>();
-  const rows = cellRows(data, cell, year);
+  const rows = cellRows(data, cell, year, keep);
   const count = rows.length;
   let oldest = Infinity;
   let youngest = -Infinity;

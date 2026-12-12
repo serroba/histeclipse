@@ -17,7 +17,7 @@ import datetime as dt
 import json
 import math
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol
 
 from histeclipse_pipeline.impacts import STEP_MA, Position, Reconstruct, reconstruct_points
 
@@ -196,16 +196,43 @@ SITES: tuple[Site, ...] = (
     ),
 )
 
+
+class Placed(Protocol):
+    """A place carried back through time: its id, where it is today and its age, Ma."""
+
+    @property
+    def id(self) -> str:
+        """Its id, as the file names it."""
+        ...
+
+    @property
+    def latitude(self) -> float:
+        """Where it is today, degrees north."""
+        ...
+
+    @property
+    def longitude(self) -> float:
+        """Where it is today, degrees east."""
+        ...
+
+    @property
+    def ma(self) -> float:
+        """Its age, Ma."""
+        ...
+
+
 #: How far either side of its extinction a site is marked, Ma: its positions reach the step past.
 AROUND_MA = 5
 
 
-def steps_needed(site: Site) -> int:
+def steps_needed(site: Placed) -> int:
     """How many 5-million-year steps back its position is wanted: to the step past its time."""
     return math.ceil((site.ma + AROUND_MA) / STEP_MA) + 1
 
 
-def positions_then(sites: tuple[Site, ...], reconstruct: Reconstruct) -> dict[str, list[Position]]:
+def positions_then(
+    sites: tuple[Placed, ...], reconstruct: Reconstruct
+) -> dict[str, list[Position]]:
     """Each site's place (latitude, longitude) at every step back to the one past its time."""
     then: dict[str, list[Position]] = {site.id: [(site.latitude, site.longitude)] for site in sites}
     last = max(steps_needed(site) for site in sites)
