@@ -42,9 +42,9 @@ describe('“How feathers evolved”, the feathered animals’ figure (#1575)', 
       'Argued to be feathers',
     ]);
     // Drawn in the marks' colours: the key explains the globe.
-    expect(slot.querySelectorAll('.feather-key svg.feather-ink')).toHaveLength(5);
-    expect(slot.querySelector('.feather-key .feather-dot.is-stage-argued')).not.toBeNull();
-    const caption = slot.querySelector('.feather-key-caption');
+    expect(slot.querySelectorAll('.finds-key svg.feather-ink')).toHaveLength(5);
+    expect(slot.querySelector('.finds-key .feather-dot.is-stage-argued')).not.toBeNull();
+    const caption = slot.querySelector('.finds-key-caption');
     expect(caption?.textContent).toContain('Prum’s stages of feather growth');
     expect([...(caption?.querySelectorAll('a') ?? [])].map((link) => link.textContent)).toEqual([
       'Prum 1999',
@@ -67,7 +67,7 @@ describe('“How feathers evolved”, the feathered animals’ figure (#1575)', 
     confuciusornis?.click();
     expect(pick).toHaveBeenCalledWith('confuciusornis');
     // Between the dots: nothing to open.
-    slot.querySelector<HTMLElement>('.feather-tree-dots')?.click();
+    slot.querySelector<HTMLElement>('.finds-tree-dots')?.click();
     expect(pick).toHaveBeenCalledTimes(1);
     // The drawing says the same in words.
     const drawing = slot.querySelector('svg[role="img"]');
@@ -118,7 +118,7 @@ describe('“How feathers evolved”, the feathered animals’ figure (#1575)', 
     expect([...(colour?.querySelectorAll('a') ?? [])].map((link) => link.textContent)).toContain(
       'Lindgren et al. 2015',
     );
-    for (const link of slot.querySelectorAll('.feather-notes a')) {
+    for (const link of slot.querySelectorAll('.finds-notes a')) {
       expect(link.getAttribute('href')).toMatch(/^https:\/\//);
       expect(link.getAttribute('rel')).toBe('noopener noreferrer');
     }
@@ -129,12 +129,12 @@ describe('“How feathers evolved”, the feathered animals’ figure (#1575)', 
 
   it('draws the tree’s branches with their names, for keyboard and reader alike', () => {
     const { slot } = made();
-    const names = [...slot.querySelectorAll('.feather-branch')].map((text) => text.textContent);
+    const names = [...slot.querySelectorAll('.finds-branch')].map((text) => text.textContent);
     expect(names).toContain('Other paravians');
-    expect(slot.querySelector('.feather-tree-note')?.textContent).toBe(
+    expect(slot.querySelector('.finds-tree-note')?.textContent).toBe(
       'A simplified tree: branches as the finds’ papers place them.',
     );
-    expect(slot.querySelector('.feather-figure-body')?.getAttribute('tabindex')).toBe('0');
+    expect(slot.querySelector('.finds-figure-body')?.getAttribute('tabindex')).toBe('0');
   });
 
   it('ends handing over to today’s birds, a button that opens their lineage’s story', () => {

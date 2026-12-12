@@ -6,13 +6,10 @@
  * branch, when it lived and its feathers, in its paper's words.
  */
 
-import type { FeatherSite, FeatherSites } from '../../data/feathers';
-import type { Anchor, Passage } from '../../text/passages';
-import { formatMa } from '../../time/format';
+import type { StoryFinds } from '../../data/storyFinds';
+import type { Passage } from '../../text/passages';
+import { findAnchor } from '../../ui/storyFinds';
 import { FEATHER_FINDS, ORIGINS, STAGES, type FeatherFind } from './finds';
-
-/** How far out a passage's view opens, Earth radii: a site and its surroundings. */
-const DISTANCE = 2.2;
 
 /** Where the story opens: the Jurassic finds of northern China, as the plates had them then. */
 const STORY_VIEW = 'layers=feathers&ma=160&scale=all&cam=42,120,2.2';
@@ -20,37 +17,13 @@ const STORY_VIEW = 'layers=feathers&ma=160&scale=all&cam=42,120,2.2';
 /** The years the finds cover, astronomical: the oldest, 168 million years ago, to the youngest. */
 const STORY_YEARS = { from: -168_000_000, to: -70_000_000 };
 
-/** Where the plates had a find at the file's step nearest its age, degrees; null on no plate. */
-export function placeThen(data: FeatherSites, site: FeatherSite): [number, number] | null {
-  const step = site.then[Math.round(site.ma / data.stepMa)];
-  return step === null || step === undefined ? null : [step[0] / data.scale, step[1] / data.scale];
-}
-
-/** A find's anchor: its moment, the layer on, the globe at its place then if it has one. */
-function findAnchor(data: FeatherSites, find: FeatherFind, site: FeatherSite): Anchor {
-  const at = placeThen(data, site);
-  const moment = `layers=feathers&ma=${String(site.ma)}&scale=all`;
-  const pick = `feather:${find.id}`;
-  const label = `${site.name}, ${formatMa(site.ma)}`;
-  if (at === null) return { body: 'earth', label, view: moment, pick };
-  const lat = at[0].toFixed(4);
-  const lon = at[1].toFixed(4);
-  return {
-    body: 'earth',
-    at: [Number(lat), Number(lon)],
-    label,
-    view: `${moment}&cam=${lat},${lon},${DISTANCE.toFixed(2)}`,
-    pick,
-  };
-}
-
 /** A find as a passage, or null if the places file has no place for it. */
-function findPassage(data: FeatherSites, find: FeatherFind): Passage | null {
+function findPassage(data: StoryFinds, find: FeatherFind): Passage | null {
   const site = data.sites.find((candidate) => candidate.id === find.id);
   if (site === undefined) return null;
   return {
     id: `feather:${find.id}`,
-    kind: 'animal',
+    kind: 'find',
     title: `${find.taxon}: a feathered find`,
     text: [
       `${find.taxon}, ${find.branch}.`,
@@ -59,7 +32,7 @@ function findPassage(data: FeatherSites, find: FeatherFind): Passage | null {
       find.feathers.text,
     ].join(' '),
     sources: [...new Set([...find.when.sources, ...find.feathers.sources])],
-    anchors: [findAnchor(data, find, site)],
+    anchors: [findAnchor(data, site, 'feathers', `feather:${find.id}`)],
   };
 }
 
@@ -93,7 +66,7 @@ function storyPassage(): Passage {
 }
 
 /** The story, then each find with a place, in the story's order. */
-export function featherPassages(data: FeatherSites): Passage[] {
+export function featherPassages(data: StoryFinds): Passage[] {
   return [
     storyPassage(),
     ...FEATHER_FINDS.flatMap((find) => {

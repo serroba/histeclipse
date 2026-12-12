@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { parseLife, type LifeData, type LifeNode } from '../../data/lifeStories';
 import { FEATHERS_STORY } from '../feathers';
+import { FLOWERS_STORY } from '../flowers';
 import type { FinderStory } from '../feature';
 import { createLifeFinder, described, storyAsked } from './finder';
 import { loadLifePictures, type LifePictures } from './lifePictures';
@@ -274,5 +275,44 @@ describe('the stories the finder offers above the animals (#1575)', () => {
     expect(storyAsked(FEATHERS_STORY, '  ')).toBe(true);
     expect(storyAsked(FEATHERS_STORY, 'origin')).toBe(true);
     expect(storyAsked(FEATHERS_STORY, 'bird')).toBe(false);
+  });
+});
+
+describe('the Flowers story beside the feathered animals’ (#1599)', () => {
+  const withBoth = () => opened(undefined, undefined, [FEATHERS_STORY, FLOWERS_STORY]);
+
+  it('offers both before anything is typed, the flowers’ second', async () => {
+    const { finder, stories } = withBoth();
+    finder.open();
+    await settled();
+    expect(stories()).toEqual(['Feathered animals', 'Flowers']);
+  });
+
+  it('offers Flowers for words about flowering plants and their origin, and not for feathers', async () => {
+    const { finder, stories, type } = withBoth();
+    finder.open();
+    await settled();
+    for (const query of [
+      'flower',
+      'Flowers',
+      'flowering plants',
+      'angiosperm',
+      'angiosperms',
+      'pollen',
+      'origin of flowers',
+    ]) {
+      type(query);
+      expect(stories(), query).toEqual(['Flowers']);
+    }
+    type('feathers');
+    expect(stories()).toEqual(['Feathered animals']);
+  });
+
+  it('hands on the Flowers story chosen', async () => {
+    const { finder, dialog, onStory } = withBoth();
+    finder.open();
+    await settled();
+    dialog.querySelector<HTMLButtonElement>('[data-story="flowers"]')?.click();
+    expect(onStory).toHaveBeenCalledExactlyOnceWith(FLOWERS_STORY);
   });
 });

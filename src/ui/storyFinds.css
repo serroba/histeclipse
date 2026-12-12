@@ -1,0 +1,38 @@
+/* A deep-time story's finds on the globe (#1575, #1599): a dot for each, its colour (`--find`)
+   the story's own, named beside it; tap for its card. The globe behind is dark in either theme,
+   as for the extinctions' marks. A hatched dot is argued, in either story, in the story's colour for it. */
+.empire-label.find-mark {
+  --find: rgb(150 160 175);
+
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  padding: 0;
+  border: 2px solid var(--find);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--find) 55%, transparent);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.find-mark .find-name {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 4px);
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+
+.empire-label.find-mark:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.empire-label.find-mark.is-argued,
+.finds-dot.is-argued {
+  background: repeating-linear-gradient(45deg, var(--find) 0 2px, transparent 2px 4px);
+}

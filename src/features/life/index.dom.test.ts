@@ -8,6 +8,7 @@ import { LIFE_GROUPS, parseLife, type LifeData } from '../../data/lifeStories';
 import { createStore } from '../../state/store';
 import { defaultViewState, type LifeStory, type ViewState } from '../../state/viewState';
 import { FEATHERS_STORY } from '../feathers';
+import { FLOWERS_STORY } from '../flowers';
 import type { FinderStory } from '../feature';
 import { marksAt } from './marks';
 import type { LifeMarks } from './marksLayer';
@@ -541,5 +542,20 @@ describe('a story the finder offers (#1575)', () => {
     expect(state.layers.has('feathers')).toBe(true);
     expect(mounted.playFrom).toHaveBeenCalledExactlyOnceWith(170, 'all', 2);
     expect(mounted.panel()?.hidden).toBe(true);
+  });
+});
+
+describe('the Flowers story the finder offers (#1599)', () => {
+  it('Given the finder, When “Flowers” is chosen, Then the flowers are on, and deep time plays from 180 Ma on the whole span at the feathers’ pace', async () => {
+    const mounted = mount({}, false, [FEATHERS_STORY, FLOWERS_STORY]);
+    mounted.part.button.click();
+    await vi.waitFor(() => {
+      expect(mounted.one('.life-finder [data-story="flowers"]')).not.toBeNull();
+    });
+    mounted.one('.life-finder [data-story="flowers"]')?.click();
+    const state = mounted.store.get();
+    expect(state.life).toBeNull();
+    expect(state.layers.has('flowers')).toBe(true);
+    expect(mounted.playFrom).toHaveBeenCalledExactlyOnceWith(180, 'all', 2);
   });
 });
