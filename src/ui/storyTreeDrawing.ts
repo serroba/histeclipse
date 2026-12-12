@@ -1,9 +1,10 @@
 /**
- * A deep-time story's tree through time as SVG (#1575, #1599): the branches' names nested with
- * the brackets that join them, the time axis, what the story draws over it (where feathers or
- * flowers began), the moment's cursor, and the finds' dots, buttons laid over the drawing at
- * their ages, each opening its card. Its text equivalent is the drawing's label. The layout is
- * `storyTree.ts`; the feathered animals' and the flowering plants' figures each draw theirs.
+ * A deep-time story's tree through time as SVG (#1575, #1599, #1602): the branches' names nested
+ * with the brackets that join them, dashed where a branch's place is argued; the time axis; what
+ * the story draws over it (where feathers or flowers began, the span of a branch's finds); the
+ * moment's cursor; and the finds' dots, buttons laid over the drawing at their ages, each opening
+ * its card. Its text equivalent is the drawing's label. The layout is `storyTree.ts`; the
+ * feathered animals', the flowering plants' and the trees' figures each draw theirs.
  */
 
 import { element } from './dom';
@@ -106,7 +107,9 @@ function outline<Id extends string>(
     );
   }
   // A bracket from each branch down to what it holds, and the root's joining its own if asked.
-  const roots = tree.rows.filter((row) => row.parent === undefined).map((row) => row.id);
+  const roots = tree.rows
+    .filter((row) => row.parent === undefined && row.outside !== true)
+    .map((row) => row.id);
   const brackets: [number, number, readonly Id[]][] = [
     ...(options.rootBracket
       ? [[3, Math.min(...roots.map(geometry.yOf)), roots] as [number, number, readonly Id[]]]
@@ -119,10 +122,17 @@ function outline<Id extends string>(
         tree.childrenOf(row.id),
       ]),
   ];
+  // A row whose place is argued is joined by a dashed tick of its own.
+  const argued = new Set(tree.rows.filter((row) => row.argued === true).map((row) => row.id));
   for (const [x, top, children] of brackets) {
     const path = [`M${fixed(x)} ${fixed(top)}V${fixed(Math.max(...children.map(geometry.yOf)))}`];
     for (const child of children) {
-      path.push(`M${fixed(x)} ${fixed(geometry.yOf(child))}H${fixed(labelX(child) - 2)}`);
+      const tick = `M${fixed(x)} ${fixed(geometry.yOf(child))}H${fixed(labelX(child) - 2)}`;
+      if (argued.has(child)) {
+        group.append(
+          svg('path', { d: tick, class: 'finds-bracket is-argued', 'data-argued': child }),
+        );
+      } else path.push(tick);
     }
     group.append(svg('path', { d: path.join(''), class: 'finds-bracket' }));
   }

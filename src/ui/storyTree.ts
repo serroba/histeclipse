@@ -1,5 +1,5 @@
 /**
- * A deep-time story's tree through time, as pure layout (#1575, #1599): the rows of a simplified
+ * A deep-time story's tree through time, as pure layout (#1575, #1599, #1602): the rows of a simplified
  * tree top to bottom, each nested under its parent; a time axis, oldest at the left; and each
  * find on its row at its age, stacked in lanes where two would overlap. The feathered animals'
  * and the flowering plants' figures each give theirs.
@@ -13,6 +13,10 @@ export interface StoryTreeRow<Id extends string> {
   readonly label: string;
   /** The branch it is part of; none for the root's own. */
   readonly parent?: Id;
+  /** Whether its place under its parent is argued: its bracket is dashed. */
+  readonly argued?: boolean;
+  /** Whether it stands outside the tree, as finds of many branches: no root bracket joins it. */
+  readonly outside?: boolean;
 }
 
 /** The time axis, Ma: oldest at the left, a tick every `tickMa`. */

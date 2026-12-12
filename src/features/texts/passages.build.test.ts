@@ -30,6 +30,10 @@ import { featherPassages } from '../feathers/passages';
 import flowerSites from '../../../public/data/flowers.json';
 import { flowerPassages } from '../flowers/passages';
 
+import treeSites from '../../../public/data/trees.json';
+import { TreeFindsSchema } from '../../data/storyFinds';
+import { treePassages } from '../trees/passages';
+
 import eclipses from '../../../public/data/famous-eclipses.json';
 import spacecraft from '../../../public/data/spacecraft.json';
 import { loadFamousEclipses } from '../../data/famousEclipses';
@@ -56,7 +60,7 @@ const lifeGroups = LIFE_GROUPS.map((group) =>
 );
 
 describe('the passages file', () => {
-  it('Given the whys, the moons, the famous eclipses, the missions, the stories, the telescopes, the extinctions, the animals, the feathered finds and the flowering plants’ finds, Then the file kept is what they make', async () => {
+  it('Given the whys, the moons, the famous eclipses, the missions, the stories, the telescopes, the extinctions, the animals, the feathered finds, the flowering plants’ finds and the trees’ finds, Then the file kept is what they make', async () => {
     const famous = await loadFamousEclipses('famous-eclipses.json', serve(eclipses));
     const record = await loadSpacecraft('spacecraft.json', serve(spacecraft));
     const built: Passages = {
@@ -67,7 +71,7 @@ describe('the passages file', () => {
       licence: 'Non-commercial use with credit',
       accessed: '2026-11-29',
       changes:
-        'Written for this site from its whys, moons, famous eclipses, missions, stories, telescopes, extinctions, animals, and the feathered animals’ and flowers’ fossil finds, and rewritten whenever they change; the day given as accessed is the day this header was added',
+        'Written for this site from its whys, moons, famous eclipses, missions, stories, telescopes, extinctions, animals, and the feathered animals’, flowers’ and trees’ finds, and rewritten whenever they change; the day given as accessed is the day this header was added',
       passages: [
         ...whyPassages(
           WHYS,
@@ -85,6 +89,7 @@ describe('the passages file', () => {
         ...animalPassages(lifeGroups),
         ...featherPassages(await loadStoryFinds('feathers.json', serve(featherSites))),
         ...flowerPassages(await loadStoryFinds('flowers.json', serve(flowerSites))),
+        ...treePassages(await loadStoryFinds('trees.json', serve(treeSites), TreeFindsSchema)),
       ],
     };
     const text = `${JSON.stringify(built)}\n`;

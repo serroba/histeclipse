@@ -1,16 +1,16 @@
 /**
- * The body every deep-time story of finds shares (#1575, #1599): the feathered animals' and the
- * flowering plants'. Each story's front loads it with its own parts: its finds' places loaded
+ * The body every deep-time story of finds shares (#1575, #1599, #1602): the feathered animals',
+ * the flowering plants' and the trees'. Each story's front loads it with its own parts: its finds' places loaded
  * once and marked near when each lived where the plates had them, a find's card when tapped (or
  * once its mark is drawn, if named before), play easing near each find, and its figure in deep
  * time's bar, whose dots open their finds' cards.
  *
- * Both figures sit in the same slot above the slider. With both layers on, only one shows, the
+ * Their figures sit in the same slot above the slider. With several layers on, only one shows, the
  * story's whose layer was turned on last; after a reload, the later in a link's list of layers.
  */
 
 import type { FindMark, StoryFinds } from '../data/storyFinds';
-import { findAges, findMoments, loadStoryFinds } from '../data/storyFinds';
+import { findAges, findMoments, loadStoryFinds, type StoryFindsSchema } from '../data/storyFinds';
 import type { LayerFactory } from '../globe/layerHost';
 import type { Layer } from '../layers/layers';
 import { loadOnce } from '../state/loadOnce';
@@ -20,7 +20,7 @@ import type { StoryFigure } from '../ui/storyFigure';
 import type { FeatureContext, FeatureInstance } from './feature';
 
 /** The layers whose figures share deep time's chart slot. */
-const FIGURE_LAYERS: readonly Layer[] = ['feathers', 'flowers'];
+const FIGURE_LAYERS: readonly Layer[] = ['feathers', 'flowers', 'trees'];
 
 /** Whether `layer`'s figure is the one shown: on, and the last of those with figures on. */
 function ownsFigure(state: ViewState, layer: Layer): boolean {
@@ -42,6 +42,8 @@ export interface FindStoryParts<Find> {
   readonly layer: Layer;
   /** Its places' file, under `data/`. */
   readonly file: string;
+  /** Its file's contract, if not every story's: the trees' reach further back. */
+  readonly schema?: typeof StoryFindsSchema;
   /** What is loading, for the notices: "the feathered finds’ places". */
   readonly what: string;
   readonly loading: string;
@@ -67,7 +69,8 @@ export function mountFindStory<Find>(
 ): FeatureInstance {
   const onGlobe = context.globe.addLayer(parts.marksLayer);
   const load = loadOnce<StoryFinds>({
-    fetch: () => loadStoryFinds(`${context.base}data/${parts.file}`, context.fetchJson),
+    fetch: () =>
+      loadStoryFinds(`${context.base}data/${parts.file}`, context.fetchJson, parts.schema),
     what: parts.what,
     context,
   });

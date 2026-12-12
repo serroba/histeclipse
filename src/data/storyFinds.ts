@@ -19,39 +19,54 @@ import { column } from '../util/column';
 
 const integer = v.pipe(v.number(), v.integer());
 
-/** The files' contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
-export const StoryFindsSchema = v.strictObject({
-  schemaVersion: v.literal(1),
-  ...HEADER_ADDED,
-  credit: v.pipe(v.string(), v.minLength(1)),
-  source: v.pipe(v.string(), v.url()),
-  accessed: v.pipe(v.string(), v.regex(/^\d{4}-\d{2}-\d{2}$/)),
-  stepMa: v.pipe(v.number(), v.gtValue(0)),
-  /** How far past its age, Ma, a find's places reach. */
-  aroundMa: v.pipe(v.number(), v.minValue(0)),
-  /** What `then` is multiplied by: a place is latitude and longitude in degrees × scale. */
-  scale: v.pipe(v.number(), v.gtValue(0)),
-  sites: v.array(
-    v.strictObject({
-      /** The find's id, as the story's text names it. */
-      id: v.pipe(v.string(), v.minLength(1)),
-      name: v.pipe(v.string(), v.minLength(1)),
-      /** When it lived, Ma: its paper's age, or the middle of its rocks'. */
-      ma: v.pipe(v.number(), v.minValue(0), v.maxValue(300)),
-      /** Its place at each step back from today, latitude and longitude × scale; null on no plate. */
-      then: v.pipe(
-        v.array(v.nullable(v.tuple([column('latitude', integer), column('longitude', integer)]))),
-        v.minLength(1),
-      ),
-    }),
-  ),
-});
+/** A story's file of finds, its finds no older than `oldestMa`. */
+function storyFindsSchema(oldestMa: number) {
+  return v.strictObject({
+    schemaVersion: v.literal(1),
+    ...HEADER_ADDED,
+    credit: v.pipe(v.string(), v.minLength(1)),
+    source: v.pipe(v.string(), v.url()),
+    accessed: v.pipe(v.string(), v.regex(/^\d{4}-\d{2}-\d{2}$/)),
+    stepMa: v.pipe(v.number(), v.gtValue(0)),
+    /** How far past its age, Ma, a find's places reach. */
+    aroundMa: v.pipe(v.number(), v.minValue(0)),
+    /** What `then` is multiplied by: a place is latitude and longitude in degrees × scale. */
+    scale: v.pipe(v.number(), v.gtValue(0)),
+    sites: v.array(
+      v.strictObject({
+        /** The find's id, as the story's text names it. */
+        id: v.pipe(v.string(), v.minLength(1)),
+        name: v.pipe(v.string(), v.minLength(1)),
+        /** When it lived, Ma: its paper's age, or the middle of its rocks'. */
+        ma: v.pipe(v.number(), v.minValue(0), v.maxValue(oldestMa)),
+        /** Its place at each step back from today, latitude and longitude × scale; null on no plate. */
+        then: v.pipe(
+          v.array(v.nullable(v.tuple([column('latitude', integer), column('longitude', integer)]))),
+          v.minLength(1),
+        ),
+      }),
+    ),
+  });
+}
+
+/**
+ * The files' contract, published as JSON Schema by `dataContracts.test.ts` (#1320): the
+ * feathered animals' and the flowers', finds of the last 300 million years.
+ */
+export const StoryFindsSchema = storyFindsSchema(300);
+
+/** The trees' (#1602), whose first forests are older: finds of the last 541 million years. */
+export const TreeFindsSchema = storyFindsSchema(541);
 
 export type StoryFinds = v.InferOutput<typeof StoryFindsSchema>;
 export type StoryFindSite = StoryFinds['sites'][number];
 
-export async function loadStoryFinds(url: string, fetchJson: Fetch): Promise<StoryFinds> {
-  return getJson(fetchJson, url, StoryFindsSchema);
+export async function loadStoryFinds(
+  url: string,
+  fetchJson: Fetch,
+  schema: typeof StoryFindsSchema = StoryFindsSchema,
+): Promise<StoryFinds> {
+  return getJson(fetchJson, url, schema);
 }
 
 /** A find marked at a moment: what the story says of it, its site, and where it lay then. */

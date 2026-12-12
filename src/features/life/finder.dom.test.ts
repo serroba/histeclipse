@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { parseLife, type LifeData, type LifeNode } from '../../data/lifeStories';
 import { FEATHERS_STORY } from '../feathers';
 import { FLOWERS_STORY } from '../flowers';
+import { TREES_STORY } from '../trees';
 import type { FinderStory } from '../feature';
 import { createLifeFinder, described, storyAsked } from './finder';
 import { loadLifePictures, type LifePictures } from './lifePictures';
@@ -314,5 +315,44 @@ describe('the Flowers story beside the feathered animals’ (#1599)', () => {
     await settled();
     dialog.querySelector<HTMLButtonElement>('[data-story="flowers"]')?.click();
     expect(onStory).toHaveBeenCalledExactlyOnceWith(FLOWERS_STORY);
+  });
+});
+
+describe('the Trees story beside the others (#1602)', () => {
+  const withAll = () => opened(undefined, undefined, [FEATHERS_STORY, FLOWERS_STORY, TREES_STORY]);
+
+  it('offers all three before anything is typed, the trees’ third', async () => {
+    const { finder, stories } = withAll();
+    finder.open();
+    await settled();
+    expect(stories()).toEqual(['Feathered animals', 'Flowers', 'Trees']);
+  });
+
+  it('offers Trees for words about trees, forests and wood, and not for flowers', async () => {
+    const { finder, stories, type } = withAll();
+    finder.open();
+    await settled();
+    for (const query of [
+      'tree',
+      'Trees',
+      'forest',
+      'fossil forest',
+      'wood',
+      'petrified forest',
+      'ginkgo',
+    ]) {
+      type(query);
+      expect(stories(), query).toEqual(['Trees']);
+    }
+    type('flowers');
+    expect(stories()).toEqual(['Flowers']);
+  });
+
+  it('hands on the Trees story chosen', async () => {
+    const { finder, dialog, onStory } = withAll();
+    finder.open();
+    await settled();
+    dialog.querySelector<HTMLButtonElement>('[data-story="trees"]')?.click();
+    expect(onStory).toHaveBeenCalledExactlyOnceWith(TREES_STORY);
   });
 });

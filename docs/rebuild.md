@@ -136,6 +136,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline time-tree` | write each fossil group's genera through time and place (PBDB, CC BY 4.0) | `public/data/time-tree` | `paleobiodb.org` | none |
 | `histeclipse-pipeline timezones` | write each time zone's place, to open the globe over the reader's region | `public/data/timezones.json` | `data.iana.org` | none |
 | `histeclipse-pipeline tree-of-life` | write the tree of life trimmed to what the site shows (Open Tree of Life) | `public/data/tree-of-life.json` | `files.opentreeoflife.org`<br>`github.com`<br>`tree.opentreeoflife.org` | none |
+| `histeclipse-pipeline trees` | write the trees' finds' places, and where each lay at its time (PALEOMAP) | `public/data/trees.json` | `gws.gplates.org` | none |
 | `histeclipse-pipeline volcanic-aod` | write volcanic stratospheric aerosol optical depth at 550 nm, annual (HolVol) | `public/data/natural-forcing` | `doi.org`<br>`download.pangaea.de`<br>`github.com` | none |
 | `histeclipse-pipeline volcanoes` | write Holocene volcanoes and their eruptions (Smithsonian GVP), and their summaries | `public/data/volcanoes.json`<br>`public/data/volcano-details.json` | `volcano.si.edu`<br>`webservices.volcano.si.edu` | none |
 | `histeclipse-pipeline warm-past` | write temperature change at the Last Interglacial and mid-Pliocene (PMIP4, PlioMIP2) | `public/data/warmpast` | `data.ceda.ac.uk`<br>`doi.org`<br>`raw.githubusercontent.com` | none |
