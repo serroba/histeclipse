@@ -79,7 +79,13 @@ describe('the snowball layer’s body', () => {
     shown.pick?.('elatina');
     expect(fake.cards[1]?.facts[0]?.[1]).toContain('Flinders Ranges');
     expect(shown.finds?.(on)).toEqual([2426, 717.5, 658.5, 649.9, 634.7]);
+    expect(shown.spans?.(on)).toEqual([
+      [2460, 2426],
+      [717.5, 658.5],
+      [649.9, 634.7],
+    ]);
     expect(shown.finds?.(off)).toEqual([]);
+    expect(shown.spans?.(off)).toEqual([]);
     shown.show?.(off, JD);
     expect(fake.drawn.at(-1)).toBeNull();
     expect(shown.said?.()).toBeNull();

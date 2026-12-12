@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
-import { EASE_FLOOR, easeAt } from './playEase';
+import { EASE_FLOOR, easeAt, SPAN_SECONDS, spanCap } from './playEase';
 import { playhead } from './playhead';
 
 describe('playing eases near milestones and finds (#1077)', () => {
@@ -57,5 +57,25 @@ describe('playing eases near milestones and finds (#1077)', () => {
     expect(slow.seconds).toBeGreaterThan(3.5);
     expect(slow.nearSeconds).toBeGreaterThan(1.2);
     expect(Math.abs(slow.seconds - fast.seconds)).toBeLessThan(0.2);
+  });
+});
+
+describe('spans play slows through (#1566)', () => {
+  it('caps the speed inside a span so it lasts about six seconds at Normal, less faster', () => {
+    expect(spanCap(700, [[717.5, 658.5]], 1)).toBeCloseTo(59 / SPAN_SECONDS);
+    expect(spanCap(700, [[717.5, 658.5]], 20 / 6)).toBeCloseTo((59 * 20) / 6 / SPAN_SECONDS);
+    expect(spanCap(658.5, [[717.5, 658.5]], 1)).toBe(Number.POSITIVE_INFINITY);
+    expect(spanCap(717.5, [[717.5, 658.5]], 1)).toBeCloseTo(59 / 6);
+    expect(
+      spanCap(
+        640,
+        [
+          [717.5, 658.5],
+          [649.9, 634.7],
+        ],
+        1,
+      ),
+    ).toBeCloseTo(15.2 / 6);
+    expect(spanCap(640, [], 1)).toBe(Number.POSITIVE_INFINITY);
   });
 });

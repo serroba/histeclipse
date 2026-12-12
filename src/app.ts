@@ -270,7 +270,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     off: (state) => {
       features.deepOff(state);
     },
-    finds: (state) => features.finds(state),
+    layers: { finds: (state) => features.finds(state), spans: (state) => features.spans(state) },
     playAxis: (state) => features.playAxis(state),
     platesReach: () => plateMasks.reach(),
     watchFormation: () => features.watchFormation(store.get()),

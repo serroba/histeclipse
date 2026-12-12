@@ -197,7 +197,7 @@ export function mountDeepTime(context: DeepTimeContext): DeepTimePart {
   const play = deepPlaying({
     store,
     shown: (state) => shown(state),
-    finds: (state) => context.finds(state),
+    layers: context.layers,
     axis: (state) => context.playAxis(state),
     loop: (tick) => animationLoop(tick),
     changed: () => {

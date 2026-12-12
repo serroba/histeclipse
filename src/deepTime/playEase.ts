@@ -30,3 +30,24 @@ export function easeAt(ma: number, maPerSecond: number, marks: readonly number[]
   }
   return share;
 }
+
+/**
+ * Seconds a span of a layer's takes to play through at Normal (#1566), whatever its length: long
+ * enough to be watched as it passes, such as a snowball glaciation; a third of that at Fast.
+ */
+export const SPAN_SECONDS = 6;
+
+/** A stretch of time play slows through, Ma: its older end, then its younger. */
+export type PlaySpan = readonly [old: number, young: number];
+
+/**
+ * The fastest play goes at `ma`, Ma a second, inside any of `spans`, playing at `share` of
+ * Normal's pace: each then lasts about `SPAN_SECONDS / share`. Outside them, no limit.
+ */
+export function spanCap(ma: number, spans: readonly PlaySpan[], share: number): number {
+  let cap = Number.POSITIVE_INFINITY;
+  for (const [old, young] of spans) {
+    if (ma <= old && ma > young) cap = Math.min(cap, ((old - young) * share) / SPAN_SECONDS);
+  }
+  return cap;
+}

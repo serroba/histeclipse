@@ -20,6 +20,7 @@ import {
   snowballCard,
   snowballMarks,
   snowballMoments,
+  snowballSpans,
   snowballOn,
   snowballText,
   type DrawnMark,
@@ -107,5 +108,7 @@ export function mountSnowball(context: FeatureContext<SnowballNeeds>): FeatureIn
     load: () => load.report(loadOn),
     // Play eases near each glaciation's start and end while the layer is on.
     finds: (state) => (state.layers.has('snowball') ? snowballMoments() : []),
+    // And slows through each, so it can be watched as it passes (#1566).
+    spans: (state) => (state.layers.has('snowball') ? snowballSpans() : []),
   };
 }
