@@ -1,0 +1,39 @@
+/* The flowering plants' finds' colours (#1599), by the kind of evidence each gives: pollen
+   yellow, flowers pink, fruits and seeds orange, whole plants green, leaves, wood and grass teal,
+   insects carrying pollen violet; hatched where a claim is argued (`ui/storyFinds.css`). The
+   globe's marks, the figure's dots and its key's drawings (`ui/storyFigure.css`) take them. */
+.empire-label.flower-mark.is-kind-pollen,
+.flower-dot.is-kind-pollen,
+.flower-ink.is-kind-pollen {
+  --find: rgb(245 215 80);
+}
+
+.empire-label.flower-mark.is-kind-flower,
+.flower-dot.is-kind-flower,
+.flower-ink.is-kind-flower {
+  --find: rgb(245 125 175);
+}
+
+.empire-label.flower-mark.is-kind-fruit,
+.flower-dot.is-kind-fruit,
+.flower-ink.is-kind-fruit {
+  --find: rgb(245 155 85);
+}
+
+.empire-label.flower-mark.is-kind-plant,
+.flower-dot.is-kind-plant,
+.flower-ink.is-kind-plant {
+  --find: rgb(125 215 120);
+}
+
+.empire-label.flower-mark.is-kind-leaf,
+.flower-dot.is-kind-leaf,
+.flower-ink.is-kind-leaf {
+  --find: rgb(80 195 180);
+}
+
+.empire-label.flower-mark.is-kind-insect,
+.flower-dot.is-kind-insect,
+.flower-ink.is-kind-insect {
+  --find: rgb(165 150 245);
+}

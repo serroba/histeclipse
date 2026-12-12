@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import sites from '../../../public/data/feathers.json';
-import type { FeatherSites } from '../../data/feathers';
+import type { StoryFinds } from '../../data/storyFinds';
 import { SOURCES } from '../../sources/registry';
 import { FEATHER_FINDS, ORIGINS, STAGES, type Claim, type FeatherGroup } from './finds';
 
-const DATA = sites as FeatherSites;
+const DATA = sites as StoryFinds;
 
 function claimsOf(find: (typeof FEATHER_FINDS)[number]): Claim[] {
   return [find.when, find.feathers, find.colour, find.argued, find.placed, find.ethics].filter(

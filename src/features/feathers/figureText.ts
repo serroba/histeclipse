@@ -1,45 +1,14 @@
 /**
  * "How feathers evolved" (#1575), its words: the key to Prum's stages, each feather drawn and
  * coloured as the globe's marks; where feathers began, both ways, each claim with its papers;
- * and the story's notes, each folded.
+ * and the story's notes, each folded (`ui/storyFigure.ts`).
  */
 
-import { SOURCES, type SourceId } from '../../sources/registry';
 import { element } from '../../ui/dom';
-import { ORIGINS, STAGES, type Claim, type FeatherStage } from './finds';
-import { svg } from './figureDrawing';
+import { citations, claimList, figureKey, figureNotes, keyDot } from '../../ui/storyFigure';
+import { svg } from '../../ui/storyTreeDrawing';
+import { ORIGINS, STAGES, type FeatherStage } from './finds';
 import { STORY_NOTES } from './notes';
-
-/** A source's link, opening in a new tab. */
-function sourceLink(id: SourceId): HTMLAnchorElement {
-  const source = SOURCES[id];
-  return element(
-    'a',
-    { href: source.url, target: '_blank', rel: 'noopener noreferrer' },
-    source.name,
-  );
-}
-
-/** Links to `ids`, between brackets, each once; nothing for none. */
-function citations(ids: readonly SourceId[]): (Node | string)[] {
-  const unique = [...new Set(ids)];
-  if (unique.length === 0) return [];
-  return [
-    ' ',
-    element(
-      'span',
-      { class: 'feather-cites' },
-      '(',
-      ...unique.flatMap((id, index) => [...(index === 0 ? [] : ['; ']), sourceLink(id)]),
-      ')',
-    ),
-  ];
-}
-
-/** A claim as a paragraph, its papers linked after it. */
-function claimParagraph(claim: Claim): HTMLParagraphElement {
-  return element('p', {}, claim.text, ...citations(claim.sources));
-}
 
 /** A stage's feather, drawn: I a filament, II a tuft, III branched, IV a closed vane, V asymmetric. */
 const GLYPHS = {
@@ -56,7 +25,7 @@ function glyph(stage: DrawnStage): SVGSVGElement {
   return svg(
     'svg',
     {
-      class: `feather-glyph feather-ink is-stage-${stage}`,
+      class: `finds-glyph feather-ink is-stage-${stage}`,
       viewBox: '0 0 24 24',
       'aria-hidden': 'true',
       focusable: 'false',
@@ -75,27 +44,23 @@ export function stageKey(): HTMLElement {
     ['V', STAGES.V],
   ];
   const marked: readonly FeatherStage[] = ['unclear', 'indirect', 'argued'];
-  return element(
-    'section',
-    { class: 'feather-key', 'aria-label': 'Key' },
-    element(
-      'ul',
-      { class: 'feather-key-list', 'data-testid': 'feather-key' },
-      ...drawn.map(([stage, label]) =>
-        element('li', { 'data-stage': stage }, glyph(stage), element('span', {}, label)),
-      ),
-      ...marked.map((stage) =>
-        element(
-          'li',
-          { 'data-stage': stage },
-          element('span', { class: `feather-dot is-stage-${stage}`, 'aria-hidden': 'true' }),
-          element('span', {}, STAGES[stage]),
-        ),
-      ),
-    ),
+  return figureKey(
+    'feather-key',
+    [
+      ...drawn.map(([stage, label]) => ({
+        data: ['data-stage', stage] as const,
+        mark: glyph(stage),
+        label,
+      })),
+      ...marked.map((stage) => ({
+        data: ['data-stage', stage] as const,
+        mark: keyDot(`feather-dot is-stage-${stage}${stage === 'argued' ? ' is-argued' : ''}`),
+        label: STAGES[stage],
+      })),
+    ],
     element(
       'p',
-      { class: 'feather-key-caption' },
+      { class: 'finds-key-caption' },
       'Prum’s stages of feather growth',
       ...citations(['prum1999', 'prumBrush2002']),
     ),
@@ -124,32 +89,17 @@ export function originKey(): HTMLElement {
 
 /** Where feathers began, as argued, each claim with its papers. */
 export function originClaims(): HTMLElement {
-  return element(
-    'section',
-    { class: 'feather-origins', 'aria-labelledby': 'feather-origins-title' },
-    element('h3', { id: 'feather-origins-title' }, 'Where feathers began, both ways'),
-    element(
-      'ul',
-      { 'data-testid': 'feather-origins' },
-      ...ORIGINS.map((claim) => element('li', {}, claim.text, ...citations(claim.sources))),
-    ),
+  return claimList(
+    'feather-origins-title',
+    'Where feathers began, both ways',
+    'feather-origins',
+    ORIGINS,
   );
 }
 
 /** The story's notes, each folded under its title. */
 export function storyNotes(): HTMLElement {
-  return element(
-    'section',
-    { class: 'feather-notes', 'aria-label': 'Notes' },
-    ...STORY_NOTES.map((note) =>
-      element(
-        'details',
-        { 'data-note': note.id },
-        element('summary', {}, note.title),
-        ...note.claims.map(claimParagraph),
-      ),
-    ),
-  );
+  return figureNotes(STORY_NOTES);
 }
 
 /** The story's last line (#1575): it goes on in today's birds, whose lineage `follow` opens. */

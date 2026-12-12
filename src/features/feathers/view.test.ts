@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import sites from '../../../public/data/feathers.json';
-import type { FeatherSites } from '../../data/feathers';
+import type { StoryFinds } from '../../data/storyFinds';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -20,7 +20,7 @@ import {
   pickedMark,
 } from './view';
 
-const DATA = sites as FeatherSites;
+const DATA = sites as StoryFinds;
 const off = defaultViewState(new Date('2026-01-01T00:00:00Z'));
 const on: ViewState = { ...off, layers: withLayer(off.layers, 'feathers', true), ma: 125 };
 

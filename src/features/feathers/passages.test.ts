@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import sites from '../../../public/data/feathers.json';
-import type { FeatherSites } from '../../data/feathers';
+import { placeAtAge as placeThen, type StoryFinds } from '../../data/storyFinds';
 import { SOURCES } from '../../sources/registry';
 import { FEATHER_FINDS } from './finds';
-import { featherPassages, placeThen } from './passages';
+import { featherPassages } from './passages';
 
-const DATA = sites as FeatherSites;
+const DATA = sites as StoryFinds;
 const passages = featherPassages(DATA);
 const byId = (id: string) => passages.find((passage) => passage.id === id);
 
@@ -17,7 +17,7 @@ describe('the feathered animals as passages for search (#1575)', () => {
     expect(passages.slice(1).map((passage) => passage.id)).toEqual(
       FEATHER_FINDS.map((find) => `feather:${find.id}`),
     );
-    expect(passages.slice(1).every((passage) => passage.kind === 'animal')).toBe(true);
+    expect(passages.slice(1).every((passage) => passage.kind === 'find')).toBe(true);
   });
 
   it('open the story where the Jurassic finds were, the layer on', () => {

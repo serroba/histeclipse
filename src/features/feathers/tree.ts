@@ -7,6 +7,8 @@
  * Pure.
  */
 
+import { storyTree, type StoryTreeRow, type TreeDot as StoryTreeDot } from '../../ui/storyTree';
+
 /** A row of the tree: a branch, nested under its parent. */
 export type TreeRowId =
   | 'pterosaurs'
@@ -24,12 +26,7 @@ export type TreeRowId =
   | 'otherParavians'
   | 'avialans';
 
-export interface TreeRow {
-  readonly id: TreeRowId;
-  readonly label: string;
-  /** The branch it is part of; none for the root's three. */
-  readonly parent?: TreeRowId;
-}
+export type TreeRow = StoryTreeRow<TreeRowId>;
 
 /** The rows, top to bottom: each branch, then what it holds. */
 export const TREE_ROWS: readonly TreeRow[] = [
@@ -84,50 +81,10 @@ export const FIND_ROWS: readonly (readonly [string, TreeRowId])[] = [
   ['nomingia', 'oviraptorosaurs'],
 ];
 
-const ROW_OF: ReadonlyMap<string, TreeRowId> = new Map(FIND_ROWS);
+/** The tree, its finds placed, on an axis from 260 to 60 million years ago. */
+export const TREE = storyTree(TREE_ROWS, FIND_ROWS, { oldestMa: 260, youngestMa: 60, tickMa: 20 });
 
-/** A find's row, if it has one. */
-export function rowOf(id: string): TreeRowId | undefined {
-  return ROW_OF.get(id);
-}
-
-/** Where a row is, top to bottom, from 0. */
-export function rowIndex(id: TreeRowId): number {
-  return TREE_ROWS.findIndex((row) => row.id === id);
-}
-
-/** How deep a row is nested: 0 for the root's three. */
-export function rowDepth(id: TreeRowId): number {
-  const parent = TREE_ROWS.find((row) => row.id === id)?.parent;
-  return parent === undefined ? 0 : rowDepth(parent) + 1;
-}
-
-/** The rows a branch holds directly. */
-export function childrenOf(id: TreeRowId): TreeRowId[] {
-  return TREE_ROWS.filter((row) => row.parent === id).map((row) => row.id);
-}
-
-/** The time axis, Ma: oldest at the left. */
-const OLDEST_MA = 260;
-const YOUNGEST_MA = 60;
-const TICK_STEP_MA = 20;
-
-/** The axis's ticks, Ma, oldest first. */
-export function axisTicks(): number[] {
-  const ticks: number[] = [];
-  for (let ma = OLDEST_MA; ma >= YOUNGEST_MA; ma -= TICK_STEP_MA) ticks.push(ma);
-  return ticks;
-}
-
-/** Where `ma` is along the axis, 0 at the oldest to 1 at the youngest. */
-export function axisFraction(ma: number): number {
-  return (OLDEST_MA - ma) / (OLDEST_MA - YOUNGEST_MA);
-}
-
-/** The moment's cursor, Ma: the moment shown, if the axis reaches it. */
-export function cursorMa(ma: number | null): number | null {
-  return ma !== null && ma <= OLDEST_MA && ma >= YOUNGEST_MA ? ma : null;
-}
+export const { rowOf, rowDepth, childrenOf, axisTicks, axisFraction, cursorMa } = TREE;
 
 /** Where feathers began, as argued: drawn alike, neither preferred. */
 export interface OriginBand {
@@ -163,32 +120,13 @@ export function originBands(): OriginBand[] {
   ];
 }
 
-/** A find's dot: its row, its age, and its lane where dots of a row would overlap. */
-export interface TreeDot {
-  readonly id: string;
-  readonly row: TreeRowId;
-  readonly ma: number;
-  /** 0 on the row's line; 1, 2… stacked off it, alternately above and below. */
-  readonly lane: number;
-}
-
-/** Ages closer than this on a row, Ma, would overlap: the later dot takes the next lane. */
-const CLOSE_MA = 4;
+/** A find's dot on the tree. */
+export type TreeDot = StoryTreeDot<TreeRowId>;
 
 /**
- * The finds' dots, in `ages`' order within each row: each on its row at its age; where two on a
- * row are closer than a dot's width, the younger in the next lane. Finds with no row or no age
- * are left out.
+ * The finds' dots: each on its row at its age; where two on a row are closer than a dot's width,
+ * the younger in the next lane. Finds with no row or no age are left out.
  */
 export function treeDots(ages: ReadonlyMap<string, number>): TreeDot[] {
-  const dots: TreeDot[] = [];
-  for (const [id, ma] of [...ages].sort((a, b) => b[1] - a[1])) {
-    const row = rowOf(id);
-    if (row === undefined) continue;
-    const near = dots.filter((dot) => dot.row === row && Math.abs(dot.ma - ma) < CLOSE_MA);
-    let lane = 0;
-    while (near.some((dot) => dot.lane === lane)) lane += 1;
-    dots.push({ id, row, ma, lane });
-  }
-  return dots;
+  return TREE.treeDots(ages);
 }

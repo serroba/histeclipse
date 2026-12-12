@@ -1,0 +1,149 @@
+/**
+ * The body every deep-time story of finds shares (#1575, #1599): the feathered animals' and the
+ * flowering plants'. Each story's front loads it with its own parts: its finds' places loaded
+ * once and marked near when each lived where the plates had them, a find's card when tapped (or
+ * once its mark is drawn, if named before), play easing near each find, and its figure in deep
+ * time's bar, whose dots open their finds' cards.
+ *
+ * Both figures sit in the same slot above the slider. With both layers on, only one shows, the
+ * story's whose layer was turned on last; after a reload, the later in a link's list of layers.
+ */
+
+import type { FindMark, StoryFinds } from '../data/storyFinds';
+import { findAges, findMoments, loadStoryFinds } from '../data/storyFinds';
+import type { LayerFactory } from '../globe/layerHost';
+import type { Layer } from '../layers/layers';
+import { loadOnce } from '../state/loadOnce';
+import type { ViewState } from '../state/viewState';
+import type { MarkerCardContent } from '../ui/markerCard';
+import type { StoryFigure } from '../ui/storyFigure';
+import type { FeatureContext, FeatureInstance } from './feature';
+
+/** The layers whose figures share deep time's chart slot. */
+const FIGURE_LAYERS: readonly Layer[] = ['feathers', 'flowers'];
+
+/** Whether `layer`'s figure is the one shown: on, and the last of those with figures on. */
+function ownsFigure(state: ViewState, layer: Layer): boolean {
+  return [...state.layers].filter((each) => FIGURE_LAYERS.includes(each)).at(-1) === layer;
+}
+
+/** Whether a story's layer draws: on, on the globe, in deep time on the plates' span. */
+export function findStoryOn(state: ViewState, layer: Layer): boolean {
+  return (
+    state.layers.has(layer) &&
+    state.mode === 'globe' &&
+    state.ma !== null &&
+    state.deepScale === 'all'
+  );
+}
+
+/** A story's own parts. */
+export interface FindStoryParts<Find> {
+  readonly layer: Layer;
+  /** Its places' file, under `data/`. */
+  readonly file: string;
+  /** What is loading, for the notices: "the feathered finds’ places". */
+  readonly what: string;
+  readonly loading: string;
+  readonly failed: string;
+  readonly marksLayer: LayerFactory<readonly FindMark<Find>[] | null>;
+  /** The finds marked at a moment. */
+  marks(data: StoryFinds, ma: number): FindMark<Find>[];
+  /** What the layer says of them. */
+  said(marks: readonly FindMark<Find>[]): string;
+  /** A find's id. */
+  idOf(find: Find): string;
+  /** A marked find's card. */
+  card(mark: FindMark<Find>): MarkerCardContent;
+  /** A find's card by its id, if it lived near `ma`; any age without. */
+  cardOf(data: StoryFinds, id: string, ma?: number): MarkerCardContent | null;
+  /** Its figure, made the first time it shows; `open` opens a find's card by its id. */
+  figure(open: (id: string) => void): StoryFigure;
+}
+
+export function mountFindStory<Find>(
+  context: FeatureContext<'cards' | 'deepTime'>,
+  parts: FindStoryParts<Find>,
+): FeatureInstance {
+  const onGlobe = context.globe.addLayer(parts.marksLayer);
+  const load = loadOnce<StoryFinds>({
+    fetch: () => loadStoryFinds(`${context.base}data/${parts.file}`, context.fetchJson),
+    what: parts.what,
+    context,
+  });
+  let loadOn = false;
+  let said: string | null = null;
+  let marks: readonly FindMark<Find>[] = [];
+  // A find a link or search opened before its mark was drawn: its card opens once it is.
+  let pending: string | null = null;
+  let figure: StoryFigure | null = null;
+  let ages: ReadonlyMap<string, number> = new Map();
+  let agesOf: StoryFinds | null = null;
+  // The moment last shown: a find named near it opens even unmarked.
+  let shownMa: number | null = null;
+
+  /** A find's card, its mark's, or one near the moment shown with none: whether it opened. */
+  function openCard(id: string): boolean {
+    const mark = marks.find((each) => parts.idOf(each.find) === id);
+    if (mark !== undefined) {
+      context.cards.show(parts.card(mark));
+      return true;
+    }
+    const data = load.value();
+    const card = data === null || shownMa === null ? null : parts.cardOf(data, id, shownMa);
+    if (card !== null) context.cards.show(card);
+    return card !== null;
+  }
+
+  /** A find's card from the figure: any age, as its dot is. */
+  function openFromFigure(id: string): void {
+    const card = agesOf === null ? null : parts.cardOf(agesOf, id);
+    if (card !== null) context.cards.show(card);
+  }
+
+  return {
+    show(state) {
+      const on = findStoryOn(state, parts.layer);
+      loadOn = on;
+      if (!on || state.ma === null) {
+        pending = null;
+        said = null;
+        shownMa = null;
+        marks = [];
+        onGlobe.update(null);
+        figure?.update(null);
+        return;
+      }
+      const data = load.value();
+      figure ??= parts.figure(openFromFigure);
+      if (data !== null && data !== agesOf) {
+        agesOf = data;
+        ages = findAges(data);
+      }
+      figure.update(ownsFigure(state, parts.layer) ? { ma: state.ma, ages } : null);
+      if (data === null) {
+        load.want();
+        said = load.status() === 'failed' ? parts.failed : parts.loading;
+        return;
+      }
+      marks = parts.marks(data, state.ma);
+      shownMa = state.ma;
+      onGlobe.update(marks);
+      said = parts.said(marks);
+      if (pending !== null && openCard(pending)) pending = null;
+    },
+    pick(id) {
+      pending = openCard(id) ? null : id;
+    },
+    unpick() {
+      pending = null;
+    },
+    said: () => said,
+    load: () => load.report(loadOn),
+    // Play eases near each find while the layer is on, once their ages are in.
+    finds: (state) => {
+      const data = load.value();
+      return state.layers.has(parts.layer) && data !== null ? findMoments(data) : [];
+    },
+  };
+}

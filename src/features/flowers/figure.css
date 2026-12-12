@@ -1,0 +1,69 @@
+/* "How flowers arose" (#1599): what is the flowers' own beside every story's figure
+   (`ui/storyFigure.css`): the pollen grain and leaf filled, and when flowering plants began
+   drawn both ways, alike, outlined in no kind's colour. */
+.finds-glyph.flower-ink.is-kind-pollen,
+.finds-glyph.flower-ink.is-kind-leaf {
+  fill: color-mix(in srgb, var(--find) 30%, transparent);
+}
+
+.flower-beginning {
+  fill: rgb(255 255 255 / 0.06);
+  stroke: var(--ink-muted);
+  stroke-width: 1;
+}
+
+.flower-beginning.is-clocks,
+.flower-beginning-leader.is-clocks {
+  stroke-dasharray: 4 2;
+}
+
+.flower-beginning-leader {
+  fill: none;
+  stroke: var(--ink-muted);
+}
+
+.flower-beginning-leader.is-pollen {
+  stroke-dasharray: 1 2;
+  stroke-width: 1.5;
+}
+
+.finds-tree-drawing .flower-beginning-label {
+  fill: var(--ink);
+  font-size: 9.5px;
+}
+
+.flower-beginnings-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flower-beginnings-key li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.flower-beginning-swatch {
+  width: 18px;
+  height: 10px;
+  border: 1px dashed var(--ink-muted);
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.06);
+}
+
+.flower-beginning-swatch.is-pollen {
+  width: 0;
+  border-width: 0 0 0 2px;
+  border-style: dotted;
+  border-radius: 0;
+  background: none;
+}
+
+/* Its tree's names are longer than the feathers': the drawing a little wider, to keep its axis. */
+.flower-figure .finds-tree-stage {
+  max-width: 600px;
+}

@@ -590,6 +590,13 @@
       "version": 1,
       "kind": "additive",
       "what": "How each genome was dated: a table of datings in the AADR's words (null where it does not say), and a fifth column on each genome indexing it (#1485)."
+    },
+    {
+      "contract": "passages",
+      "date": "2026-12-12",
+      "version": 5,
+      "kind": "breaking",
+      "what": "A new passage kind, find: a fossil find of a story layer (feathered animals, flowers), placed where its rocks lay; the feathered finds move to it from animal (#1599)."
     }
   ]
 }
