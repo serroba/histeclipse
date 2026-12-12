@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
 import type { Capability, FeatureContext } from '../feature';
-import { feathersFeature } from '.';
+import sites from '../../../public/data/feathers.json';
+import { FEATHERS_STORY, feathersFeature } from '.';
 
 const finds = vi.fn(() => [160, 125]);
 const mountBody = vi.fn(() => ({ show: vi.fn(), finds }));
@@ -18,8 +19,8 @@ function mounted() {
 }
 
 describe('the feathered animals’ front, loaded with the site (#220)', () => {
-  it('asks for the cards and deep time’s chart slot, and is shown again as deep time changes', () => {
-    expect(feathersFeature.needs).toEqual(['cards', 'deepTime']);
+  it('asks for the cards, deep time’s chart slot and the anchors (the birds’ hand-over), and is shown again as deep time changes', () => {
+    expect(feathersFeature.needs).toEqual(['cards', 'deepTime', 'anchors']);
     expect(feathersFeature.picks).toBe('feather');
     expect(feathersFeature.watches(deep)).toEqual([
       deep.layers,
@@ -45,5 +46,22 @@ describe('the feathered animals’ front, loaded with the site (#220)', () => {
       expect(mountBody).toHaveBeenCalledTimes(1);
     });
     expect(shown.finds?.(deep)).toEqual([160, 125]);
+  });
+});
+
+describe('the story as the animals’ finder offers it (#1575)', () => {
+  it('turns its layer on and plays from before the oldest find, at an animal’s story’s pace', () => {
+    expect(FEATHERS_STORY).toMatchObject({
+      id: 'feathers',
+      layer: 'feathers',
+      title: 'Feathered animals',
+      summary: 'How feathers evolved, from the first filaments to early birds',
+      fromMa: 170,
+      maPerSecond: 2,
+    });
+    expect(Math.max(...sites.sites.map((site) => site.ma))).toBeLessThan(FEATHERS_STORY.fromMa);
+    expect(FEATHERS_STORY.words).toEqual(
+      expect.arrayContaining(['feather', 'feathers', 'dinosaur feathers', 'origin of birds']),
+    );
   });
 });

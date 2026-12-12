@@ -22,6 +22,11 @@ import { loadExtinctionSites } from '../../data/extinctions';
 // From its own module: re-exported from the feature's front, it would load with the site (#220).
 import { extinctionPassages } from '../extinctions/passages';
 
+import featherSites from '../../../public/data/feathers.json';
+import { loadFeatherSites } from '../../data/feathers';
+// From its own module, as the extinctions' are.
+import { featherPassages } from '../feathers/passages';
+
 import eclipses from '../../../public/data/famous-eclipses.json';
 import spacecraft from '../../../public/data/spacecraft.json';
 import { loadFamousEclipses } from '../../data/famousEclipses';
@@ -48,7 +53,7 @@ const lifeGroups = LIFE_GROUPS.map((group) =>
 );
 
 describe('the passages file', () => {
-  it('Given the whys, the moons, the famous eclipses, the missions, the stories, the telescopes, the extinctions and the animals, Then the file kept is what they make', async () => {
+  it('Given the whys, the moons, the famous eclipses, the missions, the stories, the telescopes, the extinctions, the animals and the feathered finds, Then the file kept is what they make', async () => {
     const famous = await loadFamousEclipses('famous-eclipses.json', serve(eclipses));
     const record = await loadSpacecraft('spacecraft.json', serve(spacecraft));
     const built: Passages = {
@@ -59,7 +64,7 @@ describe('the passages file', () => {
       licence: 'Non-commercial use with credit',
       accessed: '2026-11-29',
       changes:
-        'Written for this site from its whys, moons, famous eclipses, missions, stories, telescopes, extinctions and animals, and rewritten whenever they change; the day given as accessed is the day this header was added',
+        'Written for this site from its whys, moons, famous eclipses, missions, stories, telescopes, extinctions, animals and feathered finds, and rewritten whenever they change; the day given as accessed is the day this header was added',
       passages: [
         ...whyPassages(
           WHYS,
@@ -75,6 +80,7 @@ describe('the passages file', () => {
           await loadExtinctionSites('extinctions.json', serve(extinctionSites)),
         ),
         ...animalPassages(lifeGroups),
+        ...featherPassages(await loadFeatherSites('feathers.json', serve(featherSites))),
       ],
     };
     const text = `${JSON.stringify(built)}\n`;

@@ -6,8 +6,21 @@
 import { featherSiteThen, type FeatherSite, type FeatherSites } from '../../data/feathers';
 import { SOURCES } from '../../sources/registry';
 import type { GeoPoint, ViewState } from '../../state/viewState';
+import type { Anchor } from '../../text/passages';
 import type { MarkerCardContent } from '../../ui/markerCard';
 import { FEATHER_FINDS, STAGES, type Claim, type FeatherFind } from './finds';
+
+/**
+ * The living birds' story, as the animals' finder and search open it: Avialae (PBDB 53211), the
+ * birds' file's root, told from its oldest finds to today (#1575). Opened as an anchor, so the
+ * feathers ask the life part for it by its link and pick, not by importing it.
+ */
+export const BIRDS_STORY: Anchor = {
+  body: 'earth',
+  label: 'The birds’ story',
+  view: 'life=birds:53211',
+  pick: 'life:birds-53211',
+};
 
 /** Whether the layer draws: on, on the globe, in deep time on the plates' span. */
 export function feathersOn(state: ViewState): boolean {
@@ -99,6 +112,15 @@ export function findCard(data: FeatherSites, id: string): MarkerCardContent | nu
   const find = FINDS.get(id);
   const site = data.sites.find((candidate) => candidate.id === id);
   return find === undefined || site === undefined ? null : featherCard(find, site);
+}
+
+/**
+ * A find's card by its id if it lived within `aroundMa` of `ma`: a search opens it at its moment,
+ * so its card opens there even where the plates have no place to mark it (the amber).
+ */
+export function nearFindCard(data: FeatherSites, id: string, ma: number): MarkerCardContent | null {
+  const site = data.sites.find((candidate) => candidate.id === id);
+  return site === undefined || Math.abs(site.ma - ma) > data.aroundMa ? null : findCard(data, id);
 }
 
 /** The mark a marker's key names, if it is a find's and shown. */

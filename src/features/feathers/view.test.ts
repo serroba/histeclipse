@@ -3,8 +3,15 @@ import { describe, expect, it } from 'vitest';
 import sites from '../../../public/data/feathers.json';
 import type { FeatherSites } from '../../data/feathers';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { parseLife } from '../../data/lifeStories';
+import { pickedLife } from '../life/pick';
 import { FEATHER_FINDS } from './finds';
 import {
+  BIRDS_STORY,
+  nearFindCard,
   featherCard,
   featherMarks,
   featherMoments,
@@ -110,5 +117,36 @@ describe('the feathered animals’ view', () => {
     const marks = featherMarks(DATA, 150);
     expect(pickedMark(marks, 'sciurumimus')?.site.name).toBe('Painten, Bavaria, Germany');
     expect(pickedMark(marks, 'caihong')).toBeUndefined();
+  });
+});
+
+describe('the hand-over to the living birds (#1575)', () => {
+  it('opens the birds’ story at their file’s root, Avialae, as search does', () => {
+    const birds = parseLife(
+      JSON.parse(
+        readFileSync(
+          join(import.meta.dirname, '../../../public/data/life-stories/birds.json'),
+          'utf8',
+        ),
+      ),
+    );
+    const root = birds.nodes.find((node) => node.parent === -1);
+    expect(root?.name).toBe('Avialae');
+    expect(pickedLife(BIRDS_STORY.pick ?? '')).toEqual({
+      group: 'birds',
+      pbdb: root?.pbdb,
+      focus: null,
+    });
+    expect(BIRDS_STORY.view).toBe(`life=birds:${String(root?.pbdb)}`);
+  });
+});
+
+describe('a find’s card near a moment', () => {
+  it('opens within the file’s reach of when it lived, marked or not, and not further', () => {
+    expect(nearFindCard(DATA, 'amber-wings', 98.8)?.title).toBe(
+      'Two enantiornithine wings in amber',
+    );
+    expect(nearFindCard(DATA, 'amber-wings', 120)).toBeNull();
+    expect(nearFindCard(DATA, 'no-such-find', 98.8)).toBeNull();
   });
 });

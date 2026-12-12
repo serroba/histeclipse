@@ -5,7 +5,9 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { parseLife, type LifeData, type LifeNode } from '../../data/lifeStories';
-import { createLifeFinder, described } from './finder';
+import { FEATHERS_STORY } from '../feathers';
+import type { FinderStory } from '../feature';
+import { createLifeFinder, described, storyAsked } from './finder';
 import { loadLifePictures, type LifePictures } from './lifePictures';
 import type { Found } from './names';
 
@@ -29,10 +31,12 @@ const settled = (): Promise<void> => new Promise((resolve) => setTimeout(resolve
 function opened(
   load: () => Promise<readonly LifeData[]> = () => Promise.resolve([mammals, dinosaurs]),
   seen: () => LifePictures | null = () => pictures,
+  list: readonly FinderStory[] = [],
 ) {
   const asked = vi.fn(load);
   const onPick = vi.fn<(found: Found, data: LifeData) => void>();
-  const finder = createLifeFinder(asked, onPick, seen);
+  const onStory = vi.fn<(story: FinderStory) => void>();
+  const finder = createLifeFinder(asked, onPick, seen, { list, open: onStory });
   document.body.append(finder.button, finder.dialog);
   const { dialog } = finder;
   const input = dialog.querySelector('input') ?? document.createElement('input');
@@ -44,7 +48,11 @@ function opened(
     input.value = query;
     input.dispatchEvent(new Event('input'));
   };
-  return { finder, dialog, input, asked, onPick, status, titles, type };
+  const stories = (): (string | null)[] =>
+    [...dialog.querySelectorAll('.life-stories:not([hidden]) .famous-title')].map(
+      (each) => each.textContent,
+    );
+  return { finder, dialog, input, asked, onPick, onStory, status, titles, stories, type };
 }
 
 afterEach(() => {
@@ -199,5 +207,72 @@ describe('finding an animal', () => {
     await settled();
     expect(asked).toHaveBeenCalledTimes(2);
     expect(titles()[0]).toBe('lion');
+  });
+});
+
+describe('the stories the finder offers above the animals (#1575)', () => {
+  const withStory = () => opened(undefined, undefined, [FEATHERS_STORY]);
+
+  it('offers “Feathered animals” above the suggested animals before anything is typed, while they load too', async () => {
+    const { finder, dialog, stories } = withStory();
+    finder.open();
+    expect(stories()).toEqual(['Feathered animals']);
+    await settled();
+    expect(stories()).toEqual(['Feathered animals']);
+    expect(dialog.querySelector('.life-stories-title')?.textContent).toBe('Stories');
+    expect(dialog.querySelector('.life-story .famous-meta')?.textContent).toBe(
+      'How feathers evolved, from the first filaments to early birds',
+    );
+    // Above the animals, marked by its layer's icon.
+    const section = dialog.querySelector('.life-stories');
+    const list = dialog.querySelector('.life-found');
+    expect(section && list && section.compareDocumentPosition(list)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(dialog.querySelector('.life-story-mark svg')).not.toBeNull();
+  });
+
+  it('offers it for words about feathers and the birds’ origin, not for other animals', async () => {
+    const { finder, stories, status, type } = withStory();
+    finder.open();
+    await settled();
+    for (const query of [
+      'feather',
+      'Feathers',
+      'feathered',
+      'dinosaur feathers',
+      'bird origin',
+      'the origin of birds',
+      'feath',
+    ]) {
+      type(query);
+      expect(stories(), query).toEqual(['Feathered animals']);
+    }
+    type('feathered');
+    expect(status()).toBe('No animal of that name; the story above tells of it.');
+    for (const query of ['lion', 'fea', 'horse', 'zzzzzz']) {
+      type(query);
+      expect(stories(), query).toEqual([]);
+    }
+  });
+
+  it('closes and hands on the story chosen', async () => {
+    const { finder, dialog, onStory, onPick } = withStory();
+    finder.open();
+    await settled();
+    dialog.querySelector<HTMLButtonElement>('[data-story="feathers"]')?.click();
+    expect(dialog.open).toBe(false);
+    expect(onStory).toHaveBeenCalledExactlyOnceWith(FEATHERS_STORY);
+    expect(onPick).not.toHaveBeenCalled();
+  });
+
+  it('asks nothing of a finder made without stories', async () => {
+    const { finder, stories } = opened();
+    finder.open();
+    await settled();
+    expect(stories()).toEqual([]);
+    expect(storyAsked(FEATHERS_STORY, '  ')).toBe(true);
+    expect(storyAsked(FEATHERS_STORY, 'origin')).toBe(true);
+    expect(storyAsked(FEATHERS_STORY, 'bird')).toBe(false);
   });
 });

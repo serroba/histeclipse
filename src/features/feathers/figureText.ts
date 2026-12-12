@@ -151,3 +151,19 @@ export function storyNotes(): HTMLElement {
     ),
   );
 }
+
+/** The story's last line (#1575): it goes on in today's birds, whose lineage `follow` opens. */
+export function birdsHandOver(follow: () => void): HTMLElement {
+  const button = element(
+    'button',
+    { type: 'button', class: 'feather-handover-button', 'data-testid': 'feather-birds' },
+    'follow their lineage',
+  );
+  button.addEventListener('click', follow);
+  return element(
+    'p',
+    { class: 'feather-handover' },
+    'The story goes on in today’s birds: ',
+    button,
+  );
+}
