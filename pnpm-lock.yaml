@@ -21,8 +21,8 @@ importers:
         specifier: 0.65.0
         version: 0.65.0(@opentelemetry/api@1.9.1)(zone.js@0.16.3)
       astronomia:
-        specifier: 4.3.0
-        version: 4.3.0
+        specifier: 4.3.1
+        version: 4.3.1
       onnxruntime-web:
         specifier: 1.31.1
         version: 1.31.1
@@ -981,9 +981,9 @@ packages:
   ast-v8-to-istanbul@1.0.8:
     resolution: {integrity: sha512-lPdpagk13ANXV+HClJEpCZM7kUsl5XcvgqKzZhaj6Ve1ZFICcY2sGhAN1n1vT0tML6EclT7bfVgTxqL57Gkpow==}
 
-  astronomia@4.3.0:
-    resolution: {integrity: sha512-kD87oezczQTJYp6SW07l9X/fyssEg4/GSFmxBN1Xk8TRN7h4tkQddRK/VJnlHkbzmK1w16s/7dUtUO4EUKLDpA==}
-    engines: {node: '>=12.0.0'}
+  astronomia@4.3.1:
+    resolution: {integrity: sha512-P8FuwL/SO5P1/o59EY/GRCzuCWo+y5/uhP0gKtSFTiMXWQTtdojJTmqAhus8P+Xpd4a+6bS46Rib7WYfKyaJOQ==}
+    engines: {node: '>=22.0.0'}
 
   balanced-match@4.0.4:
     resolution: {integrity: sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA==}
@@ -2543,7 +2543,7 @@ snapshots:
       estree-walker: 3.0.3
       js-tokens: 10.0.2
 
-  astronomia@4.3.0: {}
+  astronomia@4.3.1: {}
 
   balanced-match@4.0.4: {}
 
