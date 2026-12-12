@@ -170,8 +170,46 @@ describe('the fossils as a feature', () => {
     // The pictures coming now leave the method's card open; back, the cell's has them.
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(cards.at(-1)?.title).toBe(method?.title);
-    method?.related?.[0]?.run();
+    method?.related?.at(-1)?.run();
     expect(cards.at(-1)?.title).toBe(card?.title);
+  });
+
+  it('Given a dating method picked, Then by fossils in their layers every cell shows, by any other none, each said so (#1485)', async () => {
+    const { context, drawn, cards, refresh, change } = fakeContext();
+    const shown = fossilsFeature.mount(context, context);
+    shown.deep?.(on, JURASSIC);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalled();
+    });
+    shown.deep?.(on, JURASSIC);
+    const cell = (
+      drawn.at(-1) as readonly { group: string; latitude: number; longitude: number }[]
+    )[0];
+    if (cell === undefined) throw new Error('no cell');
+    shown.pick?.(`${cell.group}:${String(cell.latitude)}:${String(cell.longitude)}`);
+    cards[0]?.related?.[0]?.run();
+    const only = cards.at(-1)?.related?.[0];
+    expect(only?.label).toBe('Show only what Fossils in their layers dated');
+    only?.run();
+    const update = change.mock.calls[0]?.[0] as (state: typeof on) => typeof on;
+    expect(update(on).dated).toBe('biostratigraphy');
+    const text = (note: readonly unknown[] | null | undefined): string =>
+      (note ?? [])
+        .map((part) =>
+          typeof part === 'string'
+            ? part
+            : typeof part === 'object' && part !== null && 'text' in part
+              ? String(part.text)
+              : '',
+        )
+        .join('');
+    const all = shown.deep?.({ ...on, dated: 'biostratigraphy' }, JURASSIC);
+    expect((drawn.at(-1) as readonly unknown[]).length).toBeGreaterThan(0);
+    expect(text(all?.note)).toMatch(/Every fossil is dated by the rock it lay in/);
+    const none = shown.deep?.({ ...on, dated: 'u-th' }, JURASSIC);
+    expect(drawn.at(-1)).toBeNull();
+    expect(text(none?.note)).toMatch(/^Fossils: None of the fossils is dated by Uranium-series/);
+    expect(text(none?.note)).toMatch(/Show every fossil$/);
   });
 
   it('gives a plant cell no tree to open, and says its finds include spores and pollen (#1522)', async () => {

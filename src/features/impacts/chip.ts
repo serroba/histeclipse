@@ -6,7 +6,7 @@
 
 import { IMPACTS_MODES, type ImpactsMode } from '../../data/impacts';
 import type { DeepScale } from '../../state/viewState';
-import type { DeepChip, DeepChipView, DeepNoteBlock } from '../../ui/deepChips';
+import type { DeepChip, DeepChipView, DeepNoteBlock, DeepNotePart } from '../../ui/deepChips';
 
 /** The chip as deep time's bar offers it; the feature gives it its layer. */
 export const IMPACTS_CHIP: Omit<DeepChip, 'layer'> = {
@@ -15,10 +15,18 @@ export const IMPACTS_CHIP: Omit<DeepChip, 'layer'> = {
   whyLabel: 'Impact craters',
 };
 
-/** How the layer stands: off, or on with what to say (null while the craters load). */
+/**
+ * How the layer stands: off, or on with what to say (null while the craters load), and, with one
+ * dating method picked, the line saying so (#1485).
+ */
 export type ImpactsView =
   | { readonly on: false }
-  | { readonly on: true; readonly text: string | null; readonly mode: ImpactsMode };
+  | {
+      readonly on: true;
+      readonly text: string | null;
+      readonly mode: ImpactsMode;
+      readonly only?: readonly DeepNotePart[];
+    };
 
 const MODE_LABELS: Readonly<Record<ImpactsMode, string>> = {
   around: 'each around its time',
@@ -38,7 +46,11 @@ export function impactsChip(
 }
 
 function impactsNote(
-  view: { readonly text: string | null; readonly mode: ImpactsMode },
+  view: {
+    readonly text: string | null;
+    readonly mode: ImpactsMode;
+    readonly only?: readonly DeepNotePart[];
+  },
   pick: (mode: ImpactsMode) => void,
 ): DeepNoteBlock[] {
   return [
@@ -56,6 +68,7 @@ function impactsNote(
     },
     ' ',
     view.text ?? 'Impacts: loading…',
+    ...(view.only ?? []),
     ' Source: ',
     { text: 'the Impact Earth Database', href: 'https://impact.uwo.ca' },
     '; places then from the PALEOMAP model by the ',

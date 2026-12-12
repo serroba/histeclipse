@@ -28,6 +28,8 @@ import { IMPACTS_CHIP, impactsChip, type ImpactsView } from './chip';
 import type { MarkerCardContent, RelatedStep } from '../../ui/markerCard';
 import { withDating } from '../../ui/datingSteps';
 import { craterDating } from './dating';
+import { onlyCratersText, onlyDatedCraters } from './datedOnly';
+import { showOnly } from '../datedOnly';
 import { whenItStruck } from '../../explore/related';
 import { loadPictures, pictureFor, type Pictures } from '../../data/pictures';
 import { errorMessage } from '../../util/errors';
@@ -83,6 +85,7 @@ function struckFrom(
 
 function mountImpacts(context: ImpactsContext): FeatureInstance {
   const globe = context.strikes;
+  const only = showOnly(context);
   const onGlobe = context.globe.addLayer(impactLayer);
   // The view last shown: what a crater tapped is read against.
   let latest: ViewState | null = null;
@@ -143,19 +146,37 @@ function mountImpacts(context: ImpactsContext): FeatureInstance {
           : 'Loading the impact craters…';
       return { on: true, text: null, mode };
     }
+    // With one dating method picked, only the craters it dated (#1485).
+    const { dated } = state;
     if (ma === null) {
-      const marks = impactsAt(impacts, sinceYear(state), true);
+      const { marks } = onlyDatedCraters(
+        impacts,
+        impactsAt(impacts, sinceYear(state), true),
+        dated,
+        only,
+      );
       onGlobe.update(marks);
       said = impactsText(impacts, marks, null);
+      if (dated !== null) said = `${said} ${onlyCratersText(impacts, dated)}`;
       return { on: true, text: said, mode };
     }
     const placeMa = placeMaFor(scale, ma);
-    const marks = impactsAt(impacts, ma, false, placeMa, mode);
-    onGlobe.update(marks);
+    const shown = onlyDatedCraters(
+      impacts,
+      impactsAt(impacts, ma, false, placeMa, mode),
+      dated,
+      only,
+    );
+    onGlobe.update(shown.marks);
     strikeAsItPasses(state, impacts, ma, placeMa);
     followStrikes(impacts, placeMa);
     said = null;
-    return { on: true, text: impactsText(impacts, marks, ma, mode), mode };
+    return {
+      on: true,
+      text: impactsText(impacts, shown.marks, ma, mode),
+      mode,
+      only: shown.note,
+    };
   }
 
   // As deep time plays, each crater strikes when the time passes it (#242, #314): several at
@@ -203,7 +224,7 @@ function mountImpacts(context: ImpactsContext): FeatureInstance {
     // How it was dated (#1485); back from a method's card, with its photo if it came meanwhile.
     return withDating(
       content,
-      { ...craterDating(impact.name), again: () => cardOf(data, impact) },
+      { ...craterDating(impact.name), again: () => cardOf(data, impact), only },
       (shown) => {
         aside = shown.title !== content.title;
         context.cards.show(shown);
@@ -286,20 +307,36 @@ function mountImpacts(context: ImpactsContext): FeatureInstance {
     unpick() {
       picked = null;
     },
-    // What the Layers panel offers under the layer: the craters' paths through time, in 3D.
-    action: () => ({
-      label: 'Their paths through time, in 3D',
-      run: () => {
-        context.change((state) => ({ ...state, craters: 'all' }));
-      },
-    }),
+    // What the Layers panel offers under the layer: every crater again, while one dating
+    // method's show (#1485); else the craters' paths through time, in 3D.
+    action: () =>
+      (latest?.dated ?? null) === null
+        ? {
+            label: 'Their paths through time, in 3D',
+            run: () => {
+              context.change((state) => ({ ...state, craters: 'all' }));
+            },
+          }
+        : {
+            label: 'Show every crater again',
+            run: () => {
+              only(null);
+            },
+          },
   };
 }
 
 export const impactsFeature = feature({
   id: 'impacts',
   needs: NEEDS,
-  watches: (state) => [state.layers, state.mode, state.ma, state.deepScale, state.focus],
+  watches: (state) => [
+    state.layers,
+    state.mode,
+    state.ma,
+    state.deepScale,
+    state.focus,
+    state.dated,
+  ],
   picks: 'impact',
   deepChip: IMPACTS_CHIP,
   // After the others' chips in deep time's bar, as it was.
