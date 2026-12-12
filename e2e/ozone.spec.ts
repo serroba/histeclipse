@@ -89,7 +89,7 @@ test('the ozone layer is drawn in 3D on a day of its season, and ozone’s own b
     await expect(globe).toHaveAttribute('data-ozone', 'map:2002');
     await expect(globe).toHaveAttribute('data-ozone-shell', 'off');
     await expect(bar).toBeVisible();
-    await expect(page.getByRole('slider', { name: 'Year in the Holocene' })).toBeHidden();
+    await expect(page.getByRole('slider', { name: /^Year in the / })).toBeHidden();
     await expect(bar.getByRole('button', { name: /Montreal Protocol/ })).toBeAttached();
   });
   await test.step('When they play, Then the next step is the first season’s first day, in 3D, and the days go by until they stop', async () => {
@@ -123,7 +123,7 @@ test('the ozone layer is drawn in 3D on a day of its season, and ozone’s own b
       .click();
     await expect(bar).toBeHidden();
     await expect(globe).toHaveAttribute('data-ozone-shell', 'off');
-    await expect(page.getByRole('slider', { name: 'Year in the Holocene' })).toBeVisible();
+    await expect(page.getByRole('slider', { name: /^Year in the / })).toBeVisible();
   });
   expect(problems).toEqual([]);
 });

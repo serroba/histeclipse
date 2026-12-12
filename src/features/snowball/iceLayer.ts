@@ -16,7 +16,7 @@ import { Mesh, ShaderMaterial, SphereGeometry, type Texture } from 'three';
 
 import type { LayerFactory } from '../../globe/layerHost';
 import { ICE_SURFACE, iceDetailTexture } from '../../globe/iceShader';
-import { loadSkin, SKIN_GLSL } from '../../globe/skin';
+import { ICE_SKIN_FILES, loadSkin, SKIN_GLSL, SKIN_NOISE, SKIN_RADIUS } from '../../globe/skin';
 
 /** The ice at a moment: how far each cap reaches from its pole, degrees; and its dust, 0–1. */
 export interface IceMoment {
@@ -29,12 +29,8 @@ export function capDegrees(edge: number, share: number): number {
   return (90 - Math.max(0, edge)) * Math.min(1, Math.max(0, share));
 }
 
-/** How far the rim fades, degrees of latitude. */
-const RIM = 3;
-/** The shell's radius, Earth radii: about 3 km up, clear of the ground's flattest facets. */
-export const SKIN_RADIUS = 1.0005;
-/** The skin's textures, as the pipeline writes them. */
-export const SKIN_FILES = ['ice-skin-detail.webp', 'ice-skin-normals.webp'] as const;
+/** How wide the rim thins, degrees of latitude. */
+const RIM = 12;
 
 const VERTEX = /* glsl */ `
   #include <common>
@@ -66,6 +62,7 @@ const FRAGMENT = /* glsl */ `
   ${ICE_SURFACE}
 
   ${SKIN_GLSL}
+  ${SKIN_NOISE}
 
   void main() {
     #include <logdepthbuf_fragment>
@@ -73,9 +70,15 @@ const FRAGMENT = /* glsl */ `
     float latitude = degrees(asin(clamp(n.y, -1.0, 1.0)));
     float longitude = atan(-n.z, n.x);
     vec2 uv = vec2(longitude / 6.283185307179586 + 0.5, latitude / 180.0 + 0.5);
-    // Covered poleward of the edge, fading over the rim; frozen over, everywhere.
+    // Covered poleward of the edge, thinning toward it over a wide rim into patches, so as it
+    // advances and retreats no line sweeps the globe (#1582); none past the edge, so a
+    // waterbelt stays open. Frozen over, everywhere: the last of the tropics closes over in
+    // the last 2° of reach.
     float edge = 90.0 - reach;
-    float cover = reach >= 89.9 ? 1.0 : smoothstep(edge, edge + ${RIM.toFixed(1)}, abs(latitude));
+    vec3 lobed = n * 6.0;
+    float thin = (abs(latitude) - edge) / ${RIM.toFixed(1)} - 0.3 + 0.6 * lobes(lobed, length(fwidth(lobed)));
+    float cover = abs(latitude) < edge ? 0.0 : smoothstep(0.0, 1.0, thin);
+    cover = max(cover, smoothstep(88.0, 90.0, reach));
     if (cover <= 0.0) discard;
     vec3 ice = iceSurface(iceDetail, uv);
     float facing = max(dot(normalize(vWorldNormal), normalize(cameraPosition - vWorld)), 0.0);
@@ -146,7 +149,7 @@ export function iceLayerFor(key: string, base: string): LayerFactory<IceMoment |
         // The skin is fetched the first time there is ice to draw.
         if (shell.visible && uniforms.skinDetail.value === null) {
           [uniforms.skinDetail.value, uniforms.skinNormals.value] = loadSkin(
-            [`${base}textures/${SKIN_FILES[0]}`, `${base}textures/${SKIN_FILES[1]}`],
+            [`${base}textures/${ICE_SKIN_FILES[0]}`, `${base}textures/${ICE_SKIN_FILES[1]}`],
             () => {
               uniforms.skinReady.value = 1;
               host.requestRender();

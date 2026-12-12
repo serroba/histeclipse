@@ -40,4 +40,26 @@
 [data-hud-capped] .hud {
   max-height: var(--hud-max);
   overflow-y: auto;
+  /* Its foot fades while more lies below, so it shows it scrolls (#1615). A box with nothing
+     to scroll has no scroll timeline, and no fade; a browser without them, none either. */
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--hud-more)), transparent);
+  animation: hud-more linear both;
+  animation-timeline: scroll(self);
+}
+
+@property --hud-more {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes hud-more {
+  0%,
+  92% {
+    --hud-more: 32px;
+  }
+
+  100% {
+    --hud-more: 0;
+  }
 }

@@ -49,4 +49,14 @@ describe('where ▶ plays an eclipse from (#986)', () => {
     first.play(180, 180, goTo);
     expect(goTo).toHaveBeenCalledWith(-180);
   });
+
+  it('Given a fresh eclipse past its start, Then ▶ is named for going to the start; after, not', () => {
+    const first = firstPlay();
+    first.show('a');
+    expect(first.fromStart(95, 180)).toBe(true);
+    expect(first.fromStart(-180, 180)).toBe(false);
+    first.moved();
+    expect(first.fromStart(95, 180)).toBe(false);
+    expect(first.fromStart(180, 180)).toBe(true);
+  });
 });

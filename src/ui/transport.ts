@@ -69,11 +69,31 @@ function createPlayButton(options: PlayButtonOptions, onPlay: (play: boolean) =>
   };
 }
 
-/** Whether `node` is on the page and drawn. */
+/** What full view puts away (style.css, `#app[data-panels='hidden']`). */
+const FULL_VIEW_HIDES = '.hud, .bottom, .notices, .zoom-rail, .globe-panels';
+
+/**
+ * Whether `node` is on the page and drawn, or would be but for full view: what plays in the
+ * panels put away for a clear view still plays and pauses by the keys, as nothing on screen
+ * can then (#1613).
+ */
 function drawn(node: HTMLElement): boolean {
   // Hidden by the attribute, on it or around it, whatever the stylesheet then says of it.
   if (!node.isConnected || node.closest('[hidden]') !== null) return false;
-  return node.checkVisibility({ visibilityProperty: true });
+  return node.checkVisibility({ visibilityProperty: true }) || tucked(node);
+}
+
+/** Whether `node` is hidden by full view alone. */
+function tucked(node: HTMLElement): boolean {
+  const panel = node.closest(`[data-panels='hidden'] :is(${FULL_VIEW_HIDES})`);
+  if (panel === null) return false;
+  if (panel.parentElement?.checkVisibility({ visibilityProperty: true }) !== true) return false;
+  // Below the panel, each element's own style still says whether it would be drawn.
+  for (let at: Element | null = node; at !== null && at !== panel; at = at.parentElement) {
+    const style = getComputedStyle(at);
+    if (style.display === 'none' || style.visibility === 'hidden') return false;
+  }
+  return true;
 }
 
 /** A step back (-1) or on (1); `leap` asks for a longer one. */

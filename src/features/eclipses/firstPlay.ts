@@ -12,6 +12,8 @@ export interface FirstPlay {
   show(key: string): void;
   /** The reader moved the time themselves: ▶ goes on from there. */
   moved(): void;
+  /** Whether ▶ at `offset`, of a range ±`range`, would go to the start: its name says so (#1613). */
+  fromStart(offset: number, range: number): boolean;
   /** ▶ at `offset` minutes from greatest, of a range ±`range`: go to its start, if it should. */
   play(offset: number, range: number, goTo: (offset: number) => void): void;
 }
@@ -27,6 +29,9 @@ export function firstPlay(): FirstPlay {
     },
     moved() {
       fresh = false;
+    },
+    fromStart(offset, range) {
+      return (fresh || offset >= range) && offset > -range;
     },
     play(offset, range, goTo) {
       if (fresh || offset >= range) goTo(-range);

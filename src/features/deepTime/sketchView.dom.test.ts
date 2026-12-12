@@ -11,11 +11,12 @@ const BASE: ViewState = defaultViewState(new Date('2026-06-15T12:00:00Z'));
 describe('the hypotheses’ rail (#1158)', () => {
   it('offers each question’s answers with a short tag and a source', () => {
     expect(QUESTIONS.impact.options.map((option) => option.tag)).toEqual([
-      '4,510',
-      '4,425',
-      '4,350',
+      'Early',
+      'Middle',
+      'Young',
     ]);
-    expect(QUESTIONS.water.options.map((option) => option.tag)).toEqual(['Own rock', 'Delivered']);
+    expect(QUESTIONS.water.options.map((option) => option.tag)).toEqual(['Own rock', 'Comets']);
+    expect(QUESTIONS.theia.options[0]?.tag).toBe('Classic');
     expect(QUESTIONS.land.options[0]?.tag).toBe('Dhuime');
     expect(QUESTIONS.snowball.options[0]?.tag).toBe('Hard snowball');
     for (const question of Object.values(QUESTIONS)) {
@@ -53,7 +54,8 @@ describe('the hypotheses’ rail (#1158)', () => {
     );
     expect(shown.map((button) => button.dataset['question'])).toEqual(['impact', 'water']);
     const [impact] = shown;
-    expect(impact?.textContent).toBe('4,510');
+    expect(impact?.textContent).toBe('Early');
+    expect(rail.root.querySelector('.hypo-heading')?.textContent).toBe('Open questions');
     expect(impact?.getAttribute('aria-label')).toBe(
       'Moon-forming impact: Early: 4,510 million years ago',
     );

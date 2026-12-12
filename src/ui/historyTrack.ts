@@ -260,7 +260,13 @@ export function createHistoryTrack(
       brought.hidden = view.brought === null;
       brought.textContent = view.brought ?? '';
       about.hidden = view.blank === null && view.earth === null && view.brought === null;
-      era.hidden = phasesWhy === undefined || view.first < presetWindow('industrial', 0).first;
+      const industrial = view.first >= presetWindow('industrial', 0).first;
+      era.hidden = phasesWhy === undefined || !industrial;
+      // Named for the years it shows (#1615): from 1750 it is the industrial era's.
+      slider.setAttribute(
+        'aria-label',
+        industrial ? 'Year in the industrial era' : 'Year in the Holocene',
+      );
       // The row goes when it has nothing to say, so the bar is no taller than it needs.
       notes.hidden = changes.hidden && travel.hidden && about.hidden;
     },
