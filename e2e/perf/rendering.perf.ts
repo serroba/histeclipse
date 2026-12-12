@@ -9,6 +9,7 @@ import path from 'node:path';
 
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
+import { pickView } from '../support';
 import { type Run, type Sample, sample, untilQuiet } from './measure';
 import { installProbe, type Probe } from './probe';
 
@@ -211,10 +212,10 @@ const SCENARIOS: Record<string, Scenario> = {
       await rendered(page, 'globe');
     },
     action: async (page) => {
-      await page.getByRole('button', { name: 'Sky', exact: true }).click();
+      await pickView(page, 'Sky');
       await rendered(page, 'sky');
       await page.waitForTimeout(2000);
-      await page.getByRole('button', { name: 'Orbit' }).click();
+      await pickView(page, 'Orbit');
       await expect(page.getByTestId('globe')).toBeVisible();
       await page.waitForTimeout(1000);
     },

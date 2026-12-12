@@ -14,6 +14,8 @@ import {
   pickSpan,
   test,
   spanPreset,
+  pickView,
+  viewpoints,
 } from './support';
 
 test('a newcomer starts exploring, picks a famous eclipse and looks at the sky that day @acceptance @mobile', async ({
@@ -41,11 +43,11 @@ test('a newcomer starts exploring, picks a famous eclipse and looks at the sky t
     await expect(page.locator('.famous-card-debate')).toContainText('Debated');
   });
   await test.step('When they look at the sky from there', async () => {
-    await page.getByRole('button', { name: 'Sky', exact: true }).click();
+    await pickView(page, 'Sky');
   });
   await test.step('Then the sky draws, and Orbit brings the globe back', async () => {
     await expect(page.getByTestId('sky')).toHaveAttribute('data-rendered', 'true');
-    await page.getByRole('button', { name: 'Orbit' }).click();
+    await pickView(page, 'Orbit');
     await globeRendered(page);
     await expect(page).toHaveURL(/sel=solar:-0584-05-28/);
   });
@@ -495,7 +497,7 @@ test('away from Earth, the bar speaks of the body in view, and Earth’s own par
   await test.step('And the date panel leaves out Earth’s spans, its layers and the Moon from Earth', async () => {
     await expect(page.getByRole('group', { name: 'Time range presets' })).toBeHidden();
     await expect(page.getByRole('button', { name: 'Layers', exact: true })).toBeHidden();
-    const views = page.getByRole('group', { name: 'Viewpoint' });
+    const views = await viewpoints(page);
     await expect(views.getByRole('button', { name: 'Moon from Earth' })).toBeHidden();
     await expect(views.getByRole('button', { name: 'Earth from Jupiter' })).toBeVisible();
   });
@@ -510,7 +512,7 @@ test('away from Earth, the bar speaks of the body in view, and Earth’s own par
     // The Moon keeps the year's eclipses, but not Earth's spans.
     await expect(page.getByRole('list', { name: 'Eclipses this year' })).toBeVisible();
     await expect(page.getByRole('group', { name: 'Time range presets' })).toBeHidden();
-    const views = page.getByRole('group', { name: 'Viewpoint' });
+    const views = await viewpoints(page);
     await expect(views.getByRole('button', { name: 'Moon from Earth' })).toBeVisible();
     await body.getByRole('button', { name: 'Why: Sun, Moon and planets' }).click();
     await expect(page.getByRole('dialog', { name: 'Sun, Moon and planets' })).toBeVisible();
@@ -593,18 +595,19 @@ test('from any planet the reader can look back at Earth, and see what it looks l
   page,
 }) => {
   const problems = collectProblems(page);
-  const views = page.getByRole('group', { name: 'Viewpoint' });
   await test.step('Given Earth in focus', async () => {
     await page.goto('./?t=2026-01-10T12:00Z&cam=10,20,3');
     await globeRendered(page);
   });
   await test.step('Then the third viewpoint looks at Earth from the Moon', async () => {
-    await expect(views.getByRole('button', { name: 'Earth from Moon', exact: true })).toBeVisible();
+    await expect(
+      (await viewpoints(page)).getByRole('button', { name: 'Earth from Moon', exact: true }),
+    ).toBeVisible();
   });
   await test.step('When they go to Jupiter, at opposition that day, and look back', async () => {
     await page.goto('./?t=2026-01-10T12:00Z&cam=10,20,3&focus=jupiter');
     await globeRendered(page);
-    await views.getByRole('button', { name: 'Earth from Jupiter', exact: true }).click();
+    await pickView(page, 'Earth from Jupiter');
   });
   await test.step('Then Earth is marked, in front of the Sun, with how it looks from there', async () => {
     await expect(page).toHaveURL(/view=earth-from-here/);
@@ -620,7 +623,7 @@ test('from any planet the reader can look back at Earth, and see what it looks l
     });
   });
   await test.step('When they orbit Jupiter again', async () => {
-    await views.getByRole('button', { name: 'Orbit', exact: true }).click();
+    await pickView(page, 'Orbit');
   });
   await test.step('Then the bar speaks of Jupiter once more', async () => {
     await expect(page).not.toHaveURL(/view=/);

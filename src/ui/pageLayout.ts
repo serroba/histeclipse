@@ -6,13 +6,17 @@
 import { element } from './dom';
 import { bookIcon } from './icons';
 import { mountTermTips } from './terms';
+import { createToolMenu } from './toolMenu';
 import { mountTour } from './tour';
+import './pageLayout.css';
 
 /** The header: the name, the tools, the moment, and the switches between views. */
 interface HeaderParts {
   /** Where the name leads: today on the globe, as a first visit opens. */
   readonly home: string;
   readonly tools: readonly Node[];
+  /** The tools a phone folds behind ⋯ (#1619); a wider header shows them in the row. */
+  readonly moreTools: readonly Node[];
   readonly date: Node;
   readonly time: Node;
   /** Under the date: the destination arrived at, and fitting its time (#729). */
@@ -71,7 +75,7 @@ function header(parts: HeaderParts, hudActions: HTMLElement): HTMLElement {
       {},
       element('a', { class: 'home', href: parts.home, title: 'Back to the start' }, 'histeclipse'),
     ),
-    element('div', { class: 'hud-tools' }, ...parts.tools),
+    element('div', { class: 'hud-tools' }, ...parts.tools, createToolMenu(parts.moreTools)),
     element('p', { class: 'hud-when' }, parts.date, ' ', parts.time),
     parts.context,
     parts.detail,

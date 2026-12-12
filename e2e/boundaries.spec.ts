@@ -6,7 +6,7 @@
  * the table of values and its notes.
  */
 
-import { collectProblems, expect, globeRendered, test } from './support';
+import { collectProblems, expect, globeRendered, test, headerTool } from './support';
 
 // The scene loads with the sheet and plays its chapters; software rendering on CI is slow.
 const PLAYED = { timeout: 45_000 };
@@ -24,7 +24,7 @@ test('the boundaries open on the Holocene, then grow to 2026 and compare with 20
     await globeRendered(page);
   });
   await test.step('When they open the boundaries', async () => {
-    await page.getByRole('button', { name: 'Boundaries', exact: true }).click();
+    await (await headerTool(page, 'Boundaries')).click();
   });
   await test.step('Then the globe follows the chart through the ice ages (#475)', async () => {
     await expect(page).toHaveURL(/boundaries=holocene/);
@@ -222,7 +222,7 @@ test('on a phone the boundaries story lets the reader choose the chart or the gl
   await test.step('Given the story open on the Holocene', async () => {
     await page.goto('./?t=2026-01-01T12:00Z');
     await globeRendered(page);
-    await page.getByRole('button', { name: 'Boundaries', exact: true }).click();
+    await (await headerTool(page, 'Boundaries')).click();
     await expect(sheet.getByTestId('holocene-stage')).toBeVisible();
   });
   await test.step('When they choose the globe, Then the sheet folds to its chapters and the globe shows', async () => {
@@ -253,7 +253,7 @@ test('with the Holocene chapter open, deep time’s bar can be dragged, and the 
   await test.step('Given the story open on the Holocene, its chart playing and driving the globe', async () => {
     await page.goto('./?t=2026-01-01T12:00Z');
     await globeRendered(page);
-    await page.getByRole('button', { name: 'Boundaries', exact: true }).click();
+    await (await headerTool(page, 'Boundaries')).click();
     await expect(chart).toHaveAttribute('data-playing', 'true');
     await expect(page).toHaveURL(/ma=0\.\d+/);
   });

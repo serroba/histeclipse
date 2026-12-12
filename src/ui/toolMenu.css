@@ -1,0 +1,89 @@
+/* The header's ⋯ (#1619). Where the header has room its tools sit in the row as before, and the
+   ⋯ is not drawn; on a phone, or a phone on its side, they fold behind it, each with its word. */
+.tool-menu,
+.tool-menu-list {
+  display: contents;
+}
+
+.tool-menu-toggle {
+  display: none;
+}
+
+@media (max-width: 720px), (max-height: 500px) {
+  .tool-menu {
+    position: relative;
+    display: block;
+  }
+
+  .hud-tools .tool-menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 28px;
+    padding: 0;
+    border: 1px solid var(--panel-border);
+    border-radius: 16px;
+    background: transparent;
+    color: var(--ink-muted);
+    font: inherit;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .tool-menu[data-open] .tool-menu-toggle {
+    border-color: rgb(150 180 255 / 0.6);
+    background: rgb(150 180 255 / 0.16);
+    color: var(--ink);
+  }
+
+  .tool-menu:not([data-open]) .tool-menu-list {
+    display: none;
+  }
+
+  /* Open: a card under the ⋯, over the sky, its tools one to a line with their words. */
+  .tool-menu-list {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 190px;
+    padding: 6px;
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    background: rgb(10 16 32 / 0.96);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
+  }
+
+  .hud-tools .tool-menu-list > button:not([hidden]) {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    color: var(--ink);
+    font-size: 14px;
+    text-align: left;
+  }
+
+  .hud-tools .tool-menu-list > button:hover,
+  .hud-tools .tool-menu-list > button:focus-visible {
+    background: rgb(150 180 255 / 0.12);
+  }
+
+  .hud-tools .tool-menu-list > button > .icon-label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: nowrap;
+  }
+}

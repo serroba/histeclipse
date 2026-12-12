@@ -89,8 +89,20 @@
   background: #1ea5a5;
 }
 
-.view-switch.viewpoints {
+/* The viewpoints side by side; the phone's picker over them is left out (#1619). Deep time
+   hides them all. */
+.view-switch.viewpoints:not([hidden]) {
+  display: block;
+}
+
+.view-options {
+  display: flex;
   flex-wrap: nowrap;
+  gap: 4px;
+}
+
+.view-switch.viewpoints .view-pick {
+  display: none;
 }
 
 .view-switch.viewpoints button {
@@ -191,5 +203,71 @@
     line-height: 1.1;
     text-align: center;
     white-space: normal;
+  }
+}
+
+/* On a phone the viewpoints are one picker, "View: Orbit ▾" (#1619): its choices a card under it,
+   over the sky, one to a line with their words, until one is picked. */
+@media (max-width: 600px) {
+  .view-switch.viewpoints {
+    position: relative;
+  }
+
+  .view-switch.viewpoints .view-pick {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px 0 16px;
+    color: var(--ink);
+    font-size: 14px;
+  }
+
+  .view-pick-lead {
+    color: var(--ink-muted);
+  }
+
+  .view-switch.viewpoints[data-open] .view-pick {
+    border-color: rgb(150 180 255 / 0.6);
+  }
+
+  .view-switch.viewpoints:not([data-open]) .view-options {
+    display: none;
+  }
+
+  .view-switch.viewpoints .view-options {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 5;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 220px;
+    padding: 6px;
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    background: rgb(10 16 32 / 0.96);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
+  }
+
+  .viewpoints .view-options > button:has(> .icon-label):not([hidden]) {
+    flex-direction: row;
+    gap: 10px;
+    justify-content: flex-start;
+    min-height: 44px;
+    padding: 0 12px;
+    border-color: transparent;
+    border-radius: 8px;
+    background: transparent;
+  }
+
+  .view-switch.viewpoints .view-options > button[aria-pressed='true'] {
+    border-color: rgb(150 180 255 / 0.6);
+    background: rgb(150 180 255 / 0.16);
+  }
+
+  body .view-switch.viewpoints .view-options .icon-label {
+    font-size: 14px;
+    white-space: nowrap;
   }
 }
