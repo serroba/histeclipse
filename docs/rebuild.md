@@ -67,6 +67,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline impact-pictures` | write each impact crater's Wikipedia page and photo, where Commons has a free one | `public/data/impact-pictures.json` | `commons.wikimedia.org`<br>`en.wikipedia.org`<br>`github.com`<br>`query.wikidata.org`<br>`thumb.wikimedia.org`<br>`upload.wikimedia.org` | none |
 | `histeclipse-pipeline impacts` | write impact craters and deposits, and their places when they struck (Impact Earth) | `public/data/impacts.json` | `gws.gplates.org`<br>`impact.uwo.ca` | none |
 | `histeclipse-pipeline krapp` | write land temperature maps for the last 800,000 years (Krapp et al. 2021) | `public/data/krapp` | `zenodo.org` | none |
+| `histeclipse-pipeline lava-skin` | write the flood lavas' skin close up: CC0 lava textures, packed | `public/textures/lava-skin-detail.webp`<br>`public/textures/lava-skin-normals.webp` | `ambientcg.com` | none |
 | `histeclipse-pipeline life-dated` | write when DNA dates each mammal lineage's split and its kinds' first branching | `public/data/life-stories` | `doi.org`<br>`raw.githubusercontent.com` | none |
 | `histeclipse-pipeline life-door-readings` | write the doors between continents as published studies date them, kept by hand | `public/data/life-stories` | nothing | none |
 | `histeclipse-pipeline life-doors` | write when land joined each pair of continents, read from the PaleoDEM maps | `public/data/life-stories` | `zenodo.org` | none |
