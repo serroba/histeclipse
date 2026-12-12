@@ -143,6 +143,7 @@ import { GenomesSchema } from './data/humanGenomes';
 import { RoutesSchema } from './data/humanRoutes';
 import { SpeciesSchema } from './data/humanSpecies';
 import { ExtinctionSitesSchema } from './data/extinctions';
+import { FeatherSitesSchema } from './data/feathers';
 import { SnowballSitesSchema } from './data/snowball';
 import { CavesSchema } from './data/caves';
 import { FossilsSchema } from './data/fossils';
@@ -304,6 +305,14 @@ const CONTRACTS: readonly Contract[] = [
       'Where each great extinction was caused, or is held or argued to have been, and where it is dated; each place with its position every 5 million years back on the PALEOMAP reconstruction.',
     schema: ExtinctionSitesSchema,
     files: ['extinctions.json'],
+  },
+  {
+    id: 'feathers',
+    title: 'Places of the feathered finds',
+    description:
+      'Where each fossil with feathers, or with evidence of them, was found, from its paper or the Paleobiology Database; each place with its position every 5 million years back on the PALEOMAP reconstruction.',
+    schema: FeatherSitesSchema,
+    files: ['feathers.json'],
   },
   {
     id: 'snowball',

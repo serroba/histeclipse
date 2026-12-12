@@ -121,6 +121,11 @@
       "writes": ["public/data/extinctions.json"],
       "fetches": ["gws.gplates.org"]
     },
+    "histeclipse-pipeline feathers": {
+      "what": "write the feathered finds' places, and where each lay at its time (PALEOMAP)",
+      "writes": ["public/data/feathers.json"],
+      "fetches": ["gws.gplates.org"]
+    },
     "histeclipse-pipeline timezones": {
       "what": "write each time zone's place, to open the globe over the reader's region",
       "writes": ["public/data/timezones.json"],
