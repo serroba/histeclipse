@@ -6,10 +6,10 @@
  */
 
 import { SURFACE_PRIORITY, type LayerFactory } from '../../globe/layerHost';
-import type { SnowballMark } from './view';
+import type { DrawnMark } from './view';
 import './snowball.css';
 
-export const snowballLayer: LayerFactory<readonly SnowballMark[] | null> = (host) => {
+export const snowballLayer: LayerFactory<readonly DrawnMark[] | null> = (host) => {
   const layer = document.createElement('div');
   layer.className = 'empire-labels snowball-marks';
   host.container.append(layer);
