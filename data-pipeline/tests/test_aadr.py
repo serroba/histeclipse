@@ -7,6 +7,7 @@ from histeclipse_pipeline.aadr_people import Person
 from tests.contracts import breaches
 
 NOBODY = Person("I0", "Somewhere", *([None] * 13))
+DIRECT = replace(NOBODY, dated_by="radiocarbon on the remains")
 
 COLUMNS = 49
 
@@ -98,13 +99,15 @@ def test_assessments_that_pass() -> None:
 def test_the_site_file_indexes_cells_labels_and_papers() -> None:
     genomes = [
         Genome((50, 86), (51.0, 87.0), 4880, "B", "P2", "10.2/b", NOBODY),
-        Genome((10, 20), (11.0, 21.0), 3000, "A", "P1", "10.1/a", NOBODY),
+        Genome((10, 20), (11.0, 21.0), 3000, "A", "P1", "10.1/a", DIRECT),
     ]
     data = genomes_file(genomes)
     assert breaches("genomes-aadr", data) == []
     assert data["cells"] == [[10, 20], [50, 86]]
     assert data["groups"] == ["A", "B"]
     assert data["papers"] == [{"name": "P1", "doi": "10.1/a"}, {"name": "P2", "doi": "10.2/b"}]
-    assert data["genomes"] == [[0, 3000, 0, 0], [1, 4880, 1, 1]]
+    # How each was dated (#1485): the unstated first.
+    assert data["datings"] == [None, "radiocarbon on the remains"]
+    assert data["genomes"] == [[0, 3000, 0, 0, 1], [1, 4880, 1, 1, 0]]
     assert data["cellDegrees"] == 2
     assert data["peopleChunk"] == 1000

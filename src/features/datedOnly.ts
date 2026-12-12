@@ -5,13 +5,29 @@
  */
 
 import { METHODS, type MethodId } from '../sources/datingMethods';
-import type { FeatureCore } from './feature';
+import type { FeatureCore, LayerAction } from './feature';
 
 /** Show only what `method` dated, or, with null, everything again. */
 export function showOnly(context: Pick<FeatureCore, 'change'>) {
   return (method: MethodId | null): void => {
     context.change((now) => ({ ...now, dated: method }));
   };
+}
+
+/** The Layers panel's step back to everything ("Show every genome again"), while one method's show. */
+export function everyAgain(
+  label: string,
+  method: MethodId | null,
+  only: (method: MethodId | null) => void,
+): LayerAction | null {
+  return method === null
+    ? null
+    : {
+        label,
+        run: () => {
+          only(null);
+        },
+      };
 }
 
 /** "dated by uranium–thorium", as a layer says what it shows. */
