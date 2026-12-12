@@ -1,0 +1,35 @@
+/* On a phone, upright or on its side, the site's name is its mark (#1619): the gold ring of the
+   tab's icon, an eclipse's. It still leads home, and still reads "histeclipse" to a screen
+   reader; the tools beside it keep clear of it. */
+@media (max-width: 600px), (max-height: 500px) {
+  .hud h1 {
+    margin-bottom: 6px;
+    line-height: 0;
+  }
+
+  /* A finger's square, its edges reaching into the panel's padding, so the mark takes no more
+     room than its ring; the word is pushed out of the square and clipped. */
+  .hud h1 .home {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 44px;
+    margin: -14px -10px -6px;
+    overflow: hidden;
+    text-indent: 44px;
+    white-space: nowrap;
+    vertical-align: top;
+  }
+
+  .hud h1 .home::before {
+    position: absolute;
+    top: 17px;
+    left: 13px;
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    border: 2.5px solid #ffcf6b;
+    border-radius: 50%;
+    content: '';
+  }
+}

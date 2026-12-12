@@ -35,11 +35,18 @@ export function createPanels(root: HTMLElement): Panels {
     { type: 'button', class: 'show-controls' },
     'Show controls',
   );
+  // Back from the full view, the focus returns to its button, or to the ⋯ it folds behind on a
+  // phone (#1619).
+  function focusFullView(): void {
+    fullView.focus();
+    if (document.activeElement === fullView) return;
+    fullView.closest('.tool-menu')?.querySelector<HTMLElement>('.tool-menu-toggle')?.focus();
+  }
   function toggle(): void {
     const hidden = root.dataset['panels'] !== 'hidden';
     root.dataset['panels'] = hidden ? 'hidden' : 'shown';
-    if (!hidden) fullView.focus();
-    else showControls.focus();
+    if (hidden) showControls.focus();
+    else focusFullView();
   }
   fullView.addEventListener('click', toggle);
   showControls.addEventListener('click', toggle);

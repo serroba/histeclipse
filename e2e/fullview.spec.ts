@@ -4,7 +4,16 @@
  * keeps saying when it is.
  */
 
-import { collectProblems, expect, globeCentre, globeRendered, test } from './support';
+import {
+  collectProblems,
+  expect,
+  globeCentre,
+  globeRendered,
+  headerTool,
+  pickView,
+  test,
+  viewpoints,
+} from './support';
 
 test('in deep time a tap on the globe clears the panels, and the strip says when @mobile', async ({
   page,
@@ -80,7 +89,7 @@ test('in full view with Temperature on, the strip has a small scale of its colou
     await globeRendered(page);
   });
   await test.step('When they clear the panels', async () => {
-    await page.getByRole('button', { name: 'Full view' }).click();
+    await (await headerTool(page, 'Full view', false)).click();
     await expect(glance).toBeVisible();
   });
   await test.step('Then the strip shows the temperature scale, from −40 °C to 45 °C', async () => {
@@ -92,7 +101,7 @@ test('in full view with Temperature on, the strip has a small scale of its colou
   await test.step('And without Temperature, no scale', async () => {
     await page.goto('./?ma=375');
     await globeRendered(page);
-    await page.getByRole('button', { name: 'Full view' }).click();
+    await (await headerTool(page, 'Full view', false)).click();
     await expect(glance).toBeVisible();
     await expect(scale).toBeHidden();
   });
@@ -168,7 +177,9 @@ test('on a short phone the date panel folds, so the globe keeps over half the sc
       'true',
     );
     await expect(hud.getByRole('button', { name: 'Layers', exact: true })).toBeVisible();
-    await expect(hud.getByRole('group', { name: 'Viewpoint' })).toBeVisible();
+    await expect(await viewpoints(page)).toBeVisible();
+    // A phone's view picker, opened to see them, folds again (#1619).
+    await page.keyboard.press('Escape');
   });
   await test.step('When they fold it again, Then the globe has its room back', async () => {
     await hud.getByRole('button', { name: 'Fewer controls' }).click();
@@ -245,6 +256,83 @@ test('on a 320-px phone the date panel’s tools keep clear of the name, and not
       }).length,
   );
   expect(off).toBe(0);
+  expect(problems).toEqual([]);
+});
+
+test('at phone widths the header’s name, tools, date and views keep apart, the rest behind ⋯ and one picker (#1619, #1438) @mobile', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'mobile', 'a phone');
+  const problems = collectProblems(page);
+  const box = async (selector: string) => {
+    const found = await page.locator(selector).boundingBox();
+    if (found === null) throw new Error(`${selector} not laid out`);
+    return found;
+  };
+  interface Box {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  }
+  const apart = (a: Box, b: Box): boolean =>
+    a.x + a.width <= b.x + 0.5 ||
+    b.x + b.width <= a.x + 0.5 ||
+    a.y + a.height <= b.y + 0.5 ||
+    b.y + b.height <= a.y + 0.5;
+  for (const [width, address] of [
+    [360, './?t=2026-11-20T09:43Z'],
+    [390, './?ma=27&life=mammals:41045:41066'],
+    [412, './?t=2026-11-20T09:43Z&layers=eclipses'],
+    [656, './?t=2026-11-20T09:43Z'],
+  ] as const) {
+    await test.step(`At ${String(width)} px, ${address}`, async () => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(address);
+      await globeRendered(page);
+      const name = await box('.hud h1 .home');
+      const when = await box('.hud-when');
+      for (const tool of await page.locator('.hud-tools button').filter({ visible: true }).all()) {
+        const each = await tool.boundingBox();
+        if (each === null) continue;
+        expect(apart(name, each), `a tool over the name at ${String(width)} px`).toBe(true);
+        // The tools' row may reach 2 px into the date line's box, not over its words (#1116).
+        const words = { ...when, y: when.y + 3, height: when.height - 3 };
+        expect(apart(words, each), `a tool over the date at ${String(width)} px`).toBe(true);
+      }
+      const off = await page.evaluate(
+        () =>
+          [...document.querySelectorAll('.hud button, .hud a')].filter((each) => {
+            const shown = each.getBoundingClientRect();
+            return shown.width > 0 && shown.right > window.innerWidth + 1;
+          }).length,
+      );
+      expect(off).toBe(0);
+      // Animals, Boundaries and Full view behind ⋯, each with its word; Escape folds them.
+      await (await headerTool(page, 'Boundaries')).waitFor();
+      for (const tool of ['Boundaries', 'Find an animal and follow its story']) {
+        await expect(page.getByRole('button', { name: tool, exact: true })).toBeVisible();
+      }
+      const more = page.getByRole('button', { name: 'More tools' });
+      await expect(more).toHaveAttribute('aria-expanded', 'true');
+      await page.keyboard.press('Escape');
+      await expect(more).toHaveAttribute('aria-expanded', 'false');
+      await expect(more).toBeFocused();
+      await expect(page.getByRole('button', { name: 'Boundaries', exact: true })).toBeHidden();
+    });
+  }
+  await test.step('On a phone the views are one picker naming the view shown', async () => {
+    await page.setViewportSize({ width: 412, height: 800 });
+    await page.goto('./?t=2026-11-20T09:43Z');
+    await globeRendered(page);
+    const pick = page.getByRole('button', { name: 'View: Orbit' });
+    await expect(pick).toBeVisible();
+    await expect(page.getByRole('group', { name: 'Viewpoint' })).toBeHidden();
+    await pickView(page, 'Sky');
+    await expect(page).toHaveURL(/mode=sky/);
+    await expect(page.getByRole('button', { name: 'View: Sky' })).toBeVisible();
+    await expect(page.getByRole('group', { name: 'Viewpoint' })).toBeHidden();
+  });
   expect(problems).toEqual([]);
 });
 

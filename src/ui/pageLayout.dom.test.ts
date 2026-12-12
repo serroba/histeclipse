@@ -16,6 +16,7 @@ function parts(): PageParts {
     header: {
       home: './',
       tools: [part('explore')],
+      moreTools: [part('fullView')],
       date: part('date'),
       time: part('time'),
       context: part('context'),

@@ -15,6 +15,9 @@ import {
   pickSpan,
   test,
   watchLoads,
+  pickView,
+  viewpoints,
+  headerTool,
 } from './support';
 
 // Commit SHA the deployment is expected to serve. Empty or unset skips the release check.
@@ -230,7 +233,7 @@ test('the panels fold away for a full view and come back @acceptance', async ({ 
   await expect(card.locator('.eclipse-more')).toBeHidden();
   await page.getByRole('button', { name: 'Unfold the eclipse card' }).click();
   // Full view hides every panel; one button brings them back.
-  await page.getByRole('button', { name: 'Hide the panels for a full view' }).click();
+  await (await headerTool(page, 'Hide the panels for a full view')).click();
   await expect(page.locator('.hud')).toBeHidden();
   await expect(page.locator('.bottom')).toBeHidden();
   await page.getByRole('button', { name: 'Show controls' }).click();
@@ -440,7 +443,7 @@ test('a late part that stays missing says so once, without reloading again and a
     const notice = page.getByRole('status').getByText(/^Could not load the stars/);
     await expect(notice).toHaveCount(1, { timeout: 15_000 });
     // Drawing again asks again: still one notice, and no further reload.
-    await page.getByRole('button', { name: 'Sky', exact: true }).click();
+    await pickView(page, 'Sky');
     await expect(notice).toHaveCount(1);
     expect(loads).toBe(2);
   });
@@ -454,7 +457,7 @@ test('empty space beside the globe never hides the panels; Escape brings them ba
   const spot = await freeSpot(page, 8);
   await page.mouse.click(spot.x, spot.y);
   await expect(page.locator('.hud')).toBeVisible();
-  await page.getByRole('button', { name: 'Hide the panels for a full view' }).click();
+  await (await headerTool(page, 'Hide the panels for a full view')).click();
   await expect(page.locator('.hud')).toBeHidden();
   // Tapping Earth itself still picks a place, and does not bring the panels back.
   const globe = await page.getByTestId('globe').boundingBox();
@@ -476,7 +479,7 @@ test('Back and Forward restore the eclipse and view @acceptance @mobile', async 
     .first()
     .click();
   await expect(page).toHaveURL(/sel=solar:2024-04-08/);
-  await page.getByRole('button', { name: 'Sky', exact: true }).click();
+  await pickView(page, 'Sky');
   await expect(page).toHaveURL(/mode=sky/);
   // Back: from the sky to the globe, the eclipse still picked; again: before the pick.
   await page.goBack();
@@ -616,8 +619,7 @@ test('on a phone the views are named (#953) @mobile', async ({ page }, info) => 
   await page.goto('./?cam=-34,151,4.5');
   await globeRendered(page);
   for (const name of ['Orbit', 'Moon from Earth', 'Earth from Moon', 'Earthrise', 'Sky']) {
-    const label = page
-      .getByRole('group', { name: 'Viewpoint' })
+    const label = (await viewpoints(page))
       .getByRole('button', { name, exact: true })
       .locator('.icon-label');
     await expect(label).toBeVisible();
