@@ -100,6 +100,24 @@ describe('the snowball glaciations', () => {
       expect(links).toContain(name);
   });
 
+  it('sets the evidence each way on a card, the ice chosen saying whose view it is (#1550)', () => {
+    const [mark] = snowballMarks(data, 640);
+    if (mark === undefined) throw new Error('no mark');
+    const slush = snowballCard(mark, null, 'slush');
+    const facts = Object.fromEntries(slush.facts);
+    expect(facts['Frozen over?']).toMatch(/^Argued: 6 studies .* 4 as open water/);
+    expect(facts['Drawn']).toContain('slushball');
+    const links = slush.links.map(({ label }) => label);
+    for (const name of [
+      'Allen & Etienne 2008',
+      'Rieu et al. 2007',
+      'Le Heron et al. 2021',
+      'Benn et al. 2015',
+    ])
+      expect(links).toContain(name);
+    expect(Object.fromEntries(snowballCard(mark).facts)['Drawn']).toContain('hard snowball');
+  });
+
   it('leaves out what a card has none of', () => {
     const [mark] = snowballMarks(data, 640);
     if (mark === undefined) throw new Error('no mark');

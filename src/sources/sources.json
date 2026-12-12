@@ -260,6 +260,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1144/jgs2014-082"
   },
+  "benn2015": {
+    "name": "Benn et al. 2015",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/ngeo2502"
+  },
   "bennett2003Map": {
     "name": "Bennett et al. (2003), The Microwave Anisotropy Probe mission",
     "kind": "paper",
@@ -1840,6 +1845,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1073/pnas.1307520110"
   },
+  "leHeron2021": {
+    "name": "Le Heron et al. 2021",
+    "kind": "paper",
+    "url": "https://doi.org/10.1130/G48208.1"
+  },
   "leHir2008": {
     "name": "Le Hir et al. 2008",
     "kind": "paper",
@@ -2922,6 +2932,11 @@
     "name": "Ricker et al. (2015), Transiting Exoplanet Survey Satellite",
     "kind": "paper",
     "url": "https://doi.org/10.1117/1.JATIS.1.1.014003"
+  },
+  "rieu2007": {
+    "name": "Rieu et al. 2007",
+    "kind": "paper",
+    "url": "https://doi.org/10.1130/G23400A.1"
   },
   "rmgHerschel": {
     "name": "Royal Museums Greenwich: Herschel’s 40-foot",

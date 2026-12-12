@@ -28,6 +28,12 @@ test('the Snowball Earth layer marks the Sturtian’s places, and a card says ho
     await expect(card).toContainText('nearly as long as the entire Cenozoic era');
     await expect(card).toContainText('slushball');
     await expect(card.getByRole('link', { name: 'Cox et al. 2016' })).toBeAttached();
+    // The evidence each way, counted, the hard snowball drawn by default (#1550).
+    await expect(card).toContainText(
+      /Argued: \d+ studies read the rocks as ice over the whole sea/,
+    );
+    await expect(card).toContainText('what Hoffman et al. favour');
+    await expect(card.getByRole('link', { name: 'Allen & Etienne 2008' })).toBeAttached();
   });
   await test.step('When they watch it in its own time, Then its clock opens before the ice, and draws the ice as it spreads (#1548)', async () => {
     const clock = page.getByRole('dialog', { name: 'The Sturtian, in its own time' });
