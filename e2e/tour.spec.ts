@@ -16,13 +16,13 @@ test.use({ firstVisitTour: true });
  * shows them all. A control renamed or moved fails here, rather than its stop going unseen.
  */
 const STOPS: readonly (readonly [title: string, control: string])[] = [
-  ['How far back', '.time-scale'],
-  ['Travel through the years', '.history-track:not(.cycle-track)'],
-  ['Go to a date', '.timeline'],
-  ['Find your way in', '.hud-tools'],
-  ['Where you stand', '.viewpoints'],
-  ['Zoom out', '.zoom-parts'],
-  ['Switch things on', '.rail-icons'],
+  ['How far back in time can I go?', '.time-scale'],
+  ['What did the world look like back then?', '.history-track:not(.cycle-track)'],
+  ['What happened in a particular year?', '.timeline'],
+  ['Where do I start?', '.hud-tools'],
+  ['What would I see from somewhere else?', '.viewpoints'],
+  ['How big is our corner of space?', '.zoom-parts'],
+  ['What else can I show?', '.rail-icons'],
 ];
 
 /**
@@ -102,7 +102,7 @@ test('a first visit is shown around every control, once, and can be shown again 
 test('the page can be used while the tour shows it @mobile', async ({ page }) => {
   await page.goto('./');
   const tour = page.getByTestId('tour');
-  await expect(tour.getByRole('heading')).toHaveText('How far back');
+  await expect(tour.getByRole('heading')).toHaveText('How far back in time can I go?');
 
   // The control the first stop rings takes a tap through the ring, and the tour stays open.
   const holocene = page
@@ -113,7 +113,7 @@ test('the page can be used while the tour shows it @mobile', async ({ page }) =>
   await expect(holocene).toHaveAttribute('aria-pressed', 'true');
   await expect(tour).toBeVisible();
   await tour.getByRole('button', { name: 'Next' }).click();
-  await expect(tour.getByRole('heading')).toHaveText('Travel through the years');
+  await expect(tour.getByRole('heading')).toHaveText('What did the world look like back then?');
 });
 
 test('a link to a place opens without the tour', async ({ page }) => {

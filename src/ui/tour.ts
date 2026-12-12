@@ -1,8 +1,9 @@
 /**
  * A first visit's tour: a few pointers, one at a time, to the controls a newcomer needs
  * first — the years along the bottom, the tools and views along the top, and the rail at the
- * right. It never blocks the page: each pointer rings its control and says what it does, and the
- * visitor can try it while the tour waits.
+ * right. Each asks a question a newcomer might have and says, in everyday words, how that control
+ * answers it, with one thing to try (#1568). It never blocks the page: each pointer rings its
+ * control, and the visitor can try it while the tour waits.
  *
  * That it has been seen is remembered in this browser's own storage (as the welcome is,
  * #724), never in a cookie: nothing is sent anywhere, and it says nothing about who visited.
@@ -14,50 +15,88 @@ import './tour.css';
 
 const KEY = 'histeclipse.toured';
 
-/** One pointer: the first of its targets on screen, and what to say about it. */
+/**
+ * One pointer: the first of its targets on screen, a question a newcomer might have, and how
+ * this control answers it, in everyday words rather than the site's or a field's own terms.
+ */
 export interface TourStop {
   /** Selectors, in order of preference; a stop with none on screen is passed over. */
   readonly targets: readonly string[];
+  /** A question the control answers, as a visitor would ask it. */
   readonly title: string;
+  /** How to get the answer, naming the buttons as they read on screen. */
   readonly text: string;
+  /** One thing to do now, to see it work. */
+  readonly try?: string;
 }
 
 /** Dates first, then the top's tools and views, then the rail at the side. */
 const TOUR_STOPS: readonly TourStop[] = [
   {
     targets: ['.time-scale'],
-    title: 'How far back',
-    text: 'Pick a span of time: the industrial era, the Holocene, the ice ages, or deep time back to the forming Earth.',
+    title: 'How far back in time can I go?',
+    text:
+      'All the way to the birth of the Earth. These buttons set how much of the past the bar ' +
+      'below covers: Industrial era is the last 270 years; Holocene the 11,700 years since the ' +
+      'last ice age ended; Ice ages the last 2.6 million years; 540 Myr (million years) the age ' +
+      'of animals; and 4.6 Gyr (billion years) the whole life of the planet.',
+    try: 'Tap Ice ages, then drag along the bar below to see the ice come and go.',
   },
   {
     targets: ['.history-track:not(.cycle-track)'],
-    title: 'Travel through the years',
-    text: 'Drag along the bar to move in time, or press play to watch the years go by.',
+    title: 'What did the world look like back then?',
+    text:
+      'Drag along this bar to move through time: the globe and the notes beside it change to ' +
+      'show that moment. ▶ lets the years run by themselves. − shows more time on the bar and ' +
+      '+ less, for a closer look at a few years.',
+    try: 'Press ▶ and watch the years go by.',
   },
   {
     targets: ['.timeline'],
-    title: 'Go to a date',
-    text: 'Type a year, switch between BCE and CE, step with the arrows, and set how fast time plays.',
+    title: 'What happened in a particular year?',
+    text:
+      'Type a year in the box and press Enter. ‹ and › step one year back or forward, and ⇅ ' +
+      'opens a wheel to spin to a year. Beside it, CE (the same as AD) switches to BCE for the ' +
+      'years before year 1, also called BC.',
+    try: 'Type 1969, the year people first walked on the Moon.',
   },
   {
     targets: ['.hud-tools'],
-    title: 'Find your way in',
-    text: 'Explore opens stories by topic, Layers chooses what the globe shows, and Search finds places, events and texts.',
+    title: 'Where do I start?',
+    text:
+      'Explore lists ready-made places to visit, grouped by subject (space, the Earth, life, ' +
+      'people) with the questions each one answers. Layers picks what is drawn on the globe, ' +
+      'such as temperatures, ocean currents, volcanoes or empires. Animals follows an animal’s ' +
+      'family back through time. Search finds a place, an event or a word.',
+    try: 'Open Explore and pick anything that catches your eye.',
   },
   {
     targets: ['.viewpoints'],
-    title: 'Where you stand',
-    text: 'See Earth from orbit, the Moon from Earth, Earth from the Moon, or the sky overhead.',
+    title: 'What would I see from somewhere else?',
+    text:
+      'Orbit lets you spin the Earth freely, as from space. Moon from Earth shows the Moon as ' +
+      'it looked from the ground that day. Earth from Moon and Earthrise put you on the Moon, ' +
+      'looking back home. Sky shows the stars overhead that night, as people saw them then.',
+    try: 'Tap Sky, then drag to look around.',
   },
   {
     targets: ['.zoom-parts'],
-    title: 'Zoom out',
-    text: 'Slide, or use + and −, to go out from Earth to the Moon, the planets and the Kuiper belt.',
+    title: 'How big is our corner of space?',
+    text:
+      'Slide to move away from the Earth: past the Moon, out to the planets circling the Sun, ' +
+      'and on beyond Neptune to the icy belt at the edge. The names jump straight to each ' +
+      'distance; + and − move in or out a step.',
+    try: 'Tap Planets to see where the Earth is among its neighbours.',
   },
   {
     targets: ['.rail-icons'],
-    title: 'Switch things on',
-    text: 'Show spacecraft and asteroids, ask why here, or turn on a layer in one tap.',
+    title: 'What else can I show?',
+    text:
+      'Each icon here adds something to the view: spacecraft, eclipses, volcanoes, empires, ' +
+      'warming, ocean currents and more. Tap one to switch it on, and again to switch it off; ' +
+      'rest the pointer on an icon to read its name. Why here? tells you what is at any spot ' +
+      'you tap on the globe, and where that information comes from.',
+    try: 'Switch on Eclipses: the year’s eclipses appear on the bar; pick one to see where the Moon’s shadow fell.',
   },
 ];
 
@@ -138,6 +177,7 @@ interface Bubble {
   readonly root: HTMLElement;
   readonly title: HTMLElement;
   readonly text: HTMLElement;
+  readonly tryIt: HTMLElement;
   readonly count: HTMLElement;
   readonly back: HTMLButtonElement;
   readonly next: HTMLButtonElement;
@@ -147,6 +187,7 @@ interface Bubble {
 function bubbleParts(): Bubble {
   const title = element('h2', { class: 'tour-title', id: 'tour-title' });
   const text = element('p', { class: 'tour-text' });
+  const tryIt = element('p', { class: 'tour-try' });
   const count = element('span', { class: 'tour-count' });
   const back = element('button', { type: 'button', class: 'tour-back' }, 'Back');
   const next = element('button', { type: 'button', class: 'tour-next' }, 'Next');
@@ -167,10 +208,11 @@ function bubbleParts(): Bubble {
     close,
     title,
     text,
+    tryIt,
     element('div', { class: 'tour-actions' }, count, back, next),
   );
   root.hidden = true;
-  return { root, title, text, count, back, next, close };
+  return { root, title, text, tryIt, count, back, next, close };
 }
 
 const px = (value: number): string => `${String(value)}px`;
@@ -263,6 +305,8 @@ export function createTour(
     at = index;
     bubble.title.textContent = current.stop.title;
     bubble.text.textContent = current.stop.text;
+    bubble.tryIt.textContent = current.stop.try === undefined ? '' : `Try it: ${current.stop.try}`;
+    bubble.tryIt.hidden = current.stop.try === undefined;
     bubble.count.textContent = `${String(index + 1)} of ${String(shown.length)}`;
     bubble.back.hidden = index === 0;
     bubble.next.textContent = index === shown.length - 1 ? 'Done' : 'Next';
