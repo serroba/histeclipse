@@ -172,6 +172,13 @@ test('a crater’s card estimates its impactor, and Chicxulub plays in its own t
       const marker = page.locator('[data-pick^="impact:"]', { hasText: 'Chicxulub' }).first();
       await marker.click({ force: true });
       await expect(card).toBeVisible();
+      await expect
+        .poll(() =>
+          card
+            .getByRole('img', { name: /A flash and a curtain of ejecta/ })
+            .evaluate((image: HTMLImageElement) => image.naturalWidth),
+        )
+        .toBeGreaterThan(0);
     });
     await test.step('Then it estimates the impactor, saying what is assumed and whose the angle is', async () => {
       await expect(card).toContainText(

@@ -143,6 +143,7 @@ import { GenomesSchema } from './data/humanGenomes';
 import { RoutesSchema } from './data/humanRoutes';
 import { SpeciesSchema } from './data/humanSpecies';
 import { ExtinctionSitesSchema } from './data/extinctions';
+import { SnowballSitesSchema } from './data/snowball';
 import { FossilsSchema } from './data/fossils';
 import { RocksSchema } from './data/rocks';
 import { VolcanoesSchema, DetailsSchema as VolcanoDetailsSchema } from './data/volcanoes';
@@ -304,8 +305,16 @@ const CONTRACTS: readonly Contract[] = [
     files: ['extinctions.json'],
   },
   {
+    id: 'snowball',
+    title: 'Places of the snowball glaciations',
+    description:
+      'Where the Cryogenian snowball glaciations are read in the rocks, and the volcanic province argued to have set the Sturtian off; each place with its position every 5 million years back on Cao et al.’s (2024) plate model.',
+    schema: SnowballSitesSchema,
+    files: ['snowball.json'],
+  },
+  {
     id: 'fossils',
-    title: 'Where groups of animals lived',
+    title: 'Where groups of animals and plants lived',
     description:
       'Fossil occurrences from the Paleobiology Database, counted by 5-million-year step and 5° cell, each at its place at that age on the PALEOMAP reconstruction.',
     schema: FossilsSchema,

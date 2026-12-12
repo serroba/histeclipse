@@ -181,6 +181,24 @@ test('deep time steps through milestones and shows each estimate with its source
   expect(problems).toEqual([]);
 });
 
+test('Snowball Earth illustrates both glaciations in the milestone detail', async ({ page }) => {
+  await page.goto('./?ma=640&scale=all');
+  await globeRendered(page);
+  await showDeepDetails(page);
+  const milestones = page.getByTestId('deep-milestones');
+  await milestones.locator('summary').click();
+  const story = milestones.locator('[data-milestone="snowball-earth"]');
+  for (const scene of [/Sunlight falls across ridged ice/, /Dark water and floating ice/]) {
+    const image = story.getByRole('img', { name: scene });
+    await image.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0);
+  }
+  await expect(story).toContainText('Sturtian glaciation');
+  await expect(story).toContainText('Marinoan glaciation');
+});
+
 test('a milestone’s estimate says how it was dated, each method opening its card (#1485)', async ({
   page,
 }) => {

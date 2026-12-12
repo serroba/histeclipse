@@ -235,7 +235,7 @@
     },
     {
       "id": "fossils",
-      "title": "Where groups of animals lived",
+      "title": "Where groups of animals and plants lived",
       "schema": "fossils.schema.json",
       "files": [
         "fossils.json"
@@ -838,6 +838,14 @@
       "schema": "snow-cover.schema.json",
       "files": [
         "snow-cover/index.json"
+      ]
+    },
+    {
+      "id": "snowball",
+      "title": "Places of the snowball glaciations",
+      "schema": "snowball.schema.json",
+      "files": [
+        "snowball.json"
       ]
     },
     {

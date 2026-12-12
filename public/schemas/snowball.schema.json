@@ -1,0 +1,136 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Places of the snowball glaciations",
+  "description": "Where the Cryogenian snowball glaciations are read in the rocks, and the volcanic province argued to have set the Sturtian off; each place with its position every 5 million years back on Cao et al.’s (2024) plate model.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "format": "uri"
+    },
+    "stepMa": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "scale": {
+      "description": "What `then` is multiplied by: a place is latitude and longitude in degrees × scale.",
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "sites": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "glaciations": {
+            "description": "The glaciations it records, by id.",
+            "type": "array",
+            "items": {
+              "enum": [
+                "sturtian",
+                "marinoan"
+              ],
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "description": "What is argued to have set a glaciation off; or where it is read in the rocks.",
+            "enum": [
+              "cause",
+              "record"
+            ],
+            "type": "string"
+          },
+          "then": {
+            "description": "Its place at each step back from today, latitude and longitude × scale; null on no plate.",
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "integer",
+                      "title": "latitude"
+                    },
+                    {
+                      "type": "integer",
+                      "title": "longitude"
+                    }
+                  ],
+                  "minItems": 2
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "id",
+          "glaciations",
+          "name",
+          "role",
+          "then"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "source",
+    "stepMa",
+    "scale",
+    "sites"
+  ],
+  "additionalProperties": false
+}

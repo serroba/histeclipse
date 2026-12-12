@@ -58,8 +58,13 @@ export interface DeepTimeContext extends PartContext {
   marked(on: boolean): void;
   /** The header says the moment: how long ago, and the period; or the date a story lends. */
   header(ma: number, story: StoryDate | null, when: string): void;
-  /** The date a story lends deep time while it has the globe (#492), if any. */
+  /** The date a story lends deep time while it has the globe (#492), or a clock's (#1222). */
   storyDate(): StoryDate | null;
+  /**
+   * Deep time's Play pressed while a story has the globe (#1541): the story plays instead, as
+   * time has one owner. Whether it took the press; false leaves deep time to play.
+   */
+  storyPlay(play: boolean): boolean;
   /** The layers' and surfaces' part of the bar for the moment, drawing them. */
   bar(state: ViewState, moment: DeepMoment): Gathered;
   /** The finds of the layers on, Ma, that play eases near (#1077). */

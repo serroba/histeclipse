@@ -20,6 +20,7 @@ import {
   SITE_NOTES,
   type Extinction,
 } from './events';
+import { EXTINCTION_VIGNETTES } from './vignettes';
 
 /** How far either side of its extinction a place is marked, Ma. */
 const AROUND_MA = 5;
@@ -114,9 +115,11 @@ export function extinctionCard(
   const { site, extinction } = mark;
   const when = estimatesOf(extinction);
   const note = SITE_NOTES[site.id];
+  const vignette = EXTINCTION_VIGNETTES[extinction.id];
   return {
     ...(watch === null ? {} : { action: { label: 'Watch it in its own time', run: watch } }),
     title: extinction.title,
+    ...(vignette === undefined ? {} : { vignette }),
     facts: [
       ['Here', `${site.name}: ${ROLE[site.role].toLowerCase()}`],
       ...(note === undefined ? [] : [['Shows', note.text] as const]),

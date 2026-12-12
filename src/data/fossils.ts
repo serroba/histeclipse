@@ -1,7 +1,7 @@
 /**
- * Where four groups of animals lived (`public/data/fossils.json`), from the Paleobiology
- * Database (CC BY 4.0) by the pipeline's `fossils` command: occurrences counted by 5-million-
- * year step and 5° cell, each at its place at that age on the PALEOMAP reconstruction, the
+ * Where four groups of animals and three of plants lived (`public/data/fossils.json`), from the
+ * Paleobiology Database (CC BY 4.0) by the pipeline's `fossils` command: occurrences counted by
+ * 5-million-year step and 5° cell, each at its place at that age on the PALEOMAP reconstruction, the
  * model behind the deep-time surface maps; each cell with its most-found genera.
  */
 
@@ -16,7 +16,7 @@ const integer = v.pipe(v.number(), v.integer());
 
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const FossilsSchema = v.strictObject({
-  schemaVersion: v.literal(2),
+  schemaVersion: v.literal(3),
   ...HEADER_ADDED,
   credit: v.pipe(v.string(), v.minLength(1)),
   source: v.pipe(v.string(), v.url()),
@@ -28,7 +28,15 @@ export const FossilsSchema = v.strictObject({
   wikipedia: v.array(v.pipe(v.string(), v.minLength(1))),
   groups: v.array(
     v.strictObject({
-      id: v.picklist(['trilobites', 'ammonoids', 'dinosaurs', 'mammals']),
+      id: v.picklist([
+        'trilobites',
+        'ammonoids',
+        'dinosaurs',
+        'mammals',
+        'spore-plants',
+        'seed-plants',
+        'flowering-plants',
+      ]),
       name: v.pipe(v.string(), v.minLength(1)),
       occurrences: v.pipe(integer, v.minValue(0)),
       /** Each: step's start (Ma), cell's south edge, west edge, count, genera found most. */
@@ -56,6 +64,13 @@ export const FossilsSchema = v.strictObject({
 
 export type Fossils = v.InferOutput<typeof FossilsSchema>;
 type FossilGroup = Fossils['groups'][number]['id'];
+
+/** The plant groups, whose finds include dispersed spores and pollen (PBDB marks only some as form taxa). */
+const PLANT_GROUPS: ReadonlySet<FossilGroup> = new Set([
+  'spore-plants',
+  'seed-plants',
+  'flowering-plants',
+]);
 
 export async function loadFossils(url: string, fetchJson: Fetch): Promise<Fossils> {
   return getJson(fetchJson, url, FossilsSchema);
@@ -134,7 +149,7 @@ export function fossilsText(at: FossilsAt): string {
   const list = found
     .map((total) => `${total.name} ${total.count.toLocaleString('en')}`)
     .join(' · ');
-  return `Fossils, ${step}, where they lay then: ${list}. Counts show where fossils have been found and recorded, not how many animals lived.`;
+  return `Fossils, ${step}, where they lay then: ${list}. Counts show where fossils have been found and recorded, not how many lived.`;
 }
 
 /** A cell's card: its group's finds there then, its most-found genera, and the PBDB. */
@@ -181,6 +196,6 @@ export function fossilCard(
       ...links,
     ],
     ...(image === undefined ? {} : { image }),
-    note: 'Where fossils have been found and recorded, not how many animals lived. Source: the Paleobiology Database (CC BY 4.0).',
+    note: `Where fossils have been found and recorded, not how many lived.${PLANT_GROUPS.has(cell.group) ? ' Plant finds include spores and pollen as well as leaves, wood and seeds.' : ''} Source: the Paleobiology Database (CC BY 4.0).`,
   };
 }

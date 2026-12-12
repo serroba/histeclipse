@@ -47,6 +47,8 @@ export interface BoundariesSheet {
   show(chapter: BoundaryChapter | null): void;
   /** Hold the Holocene chart at `year`, paused (#845): the year it shows, or null if not shown. */
   holdAt(year: number): number | null;
+  /** Play or pause the Holocene chart (#1541): whether it is shown to play. */
+  play(next: boolean): boolean;
 }
 
 const CHAPTER_NAMES: Readonly<Record<BoundaryChapter, string>> = {
@@ -364,6 +366,11 @@ export function createBoundariesSheet(
     dialog,
     button,
     show,
+    play(next) {
+      if (shown !== 'holocene' || chart === null) return false;
+      setPlaying(next);
+      return true;
+    },
     holdAt(year) {
       if (shown !== 'holocene' || chart === null) return null;
       playButton.set(false);

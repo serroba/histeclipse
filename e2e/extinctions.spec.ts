@@ -26,6 +26,13 @@ test('the Mass extinctions layer marks the end-Permian’s places, and plays it 
     await page.locator('[data-pick="extinction:norilsk"]').click({ force: true });
     await expect(card).toBeVisible();
     await expect(card).toContainText('End-Permian mass extinction');
+    await expect
+      .poll(() =>
+        card
+          .getByRole('img', { name: /Brachiopods and crinoids/ })
+          .evaluate((image: HTMLImageElement) => image.naturalWidth),
+      )
+      .toBeGreaterThan(0);
     await expect(card).toContainText('Siberian Traps');
     await expect(card).toContainText('The usual “Big Five”');
   });

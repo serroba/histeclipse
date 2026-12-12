@@ -362,7 +362,7 @@ def rocks(args: Arguments) -> int:  # pragma: no cover - needs network access
 
 
 def fossils(args: Arguments) -> int:  # pragma: no cover - needs network access
-    """Write fossil occurrences of four groups at their age's places (PBDB, CC BY 4.0)."""
+    """Write fossil occurrences of animals and plants at their age's places (PBDB, CC BY 4.0)."""
     count = fetch_fossils(args.out)
     return _say(f"wrote {count} fossil occurrences to {args.out}")
 
@@ -1103,7 +1103,7 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     ),
     "fossils": (
         fossils,
-        "write fossil occurrences of four groups at their age's places (PBDB, CC BY 4.0)",
+        "write fossil occurrences of animals and plants at their age's places (PBDB, CC BY 4.0)",
         "output JSON file",
     ),
     "marine-extinctions": (

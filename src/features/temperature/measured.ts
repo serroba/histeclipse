@@ -33,6 +33,8 @@ export interface Measured {
   surface(state: ViewState): Surface | null;
   /** The latest measured warming, as today (#1289); null until it has loaded. */
   latest(): Surface | null;
+  /** A story's year's measured warming (#1538): from 1850, once it has loaded. */
+  ofYear(year: number): Surface | null;
 }
 
 export function createMeasured(
@@ -61,6 +63,12 @@ export function createMeasured(
         fetched = true;
         context.prefetch(loaded.frames.map((frame) => url(frame.file)));
       }
+    },
+    ofYear(at) {
+      if (at < MAPS_END_YEAR) return null;
+      const loaded = warming.value();
+      if (loaded === null) warming.want();
+      return loaded === null ? null : measuredAt(loaded, at, url);
     },
     latest() {
       const loaded = warming.value();

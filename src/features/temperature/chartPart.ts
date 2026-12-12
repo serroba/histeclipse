@@ -80,6 +80,7 @@ export interface ChartPart {
   deep(
     state: ViewState,
     fields: Fields,
+    storyYear: number | null,
   ): { readonly fields: Fields; readonly surface: Surface | null };
 }
 
@@ -133,12 +134,20 @@ function chartAxis(showAt: (ma: number, drawOn: boolean) => void): PlayAxis {
 /**
  * Today, off the ice ages' chart (#1289): Krapp et al.'s present set beside itself shows no
  * change, so where the colours show the change, the latest measured warming colours the globe.
+ * Not in the boundaries' Holocene chapter (#1537): its chart's years since 1450 are all today
+ * to the thousand years. There, from 1850, the measured warming of the year the story lends
+ * (#1538).
  */
 function measuredNow(
   state: ViewState,
   fields: Fields,
   measured: Measured,
+  storyYear: number | null,
 ): { readonly surface: Surface | null; readonly today: boolean } {
+  if (state.boundaries === 'holocene') {
+    const change = state.temperatureShow === 'change' && storyYear !== null;
+    return { surface: change ? measured.ofYear(storyYear) : null, today: false };
+  }
   const chart = measured.surface(state);
   if (chart !== null || state.ma !== 0 || !fields.temperature.changing || chartShown(state)) {
     return { surface: chart, today: false };
@@ -238,11 +247,11 @@ export function createChartPart(
       panel(data === null || ma === null ? null : { data, year });
     },
     storyDate: () => lender.date() ?? (todayLent ? TODAY_MEASURED : null),
-    deep(state, fields) {
+    deep(state, fields, storyYear) {
       lastState = state;
       // The header read before the bar: what it lends may have changed with the state.
       lender.check();
-      const { surface, today } = measuredNow(state, fields, measured);
+      const { surface, today } = measuredNow(state, fields, measured, storyYear);
       // Recorded before asking: deep time draws again at once, and would ask again.
       const changed = today !== todayLent;
       todayLent = today;

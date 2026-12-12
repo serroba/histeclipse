@@ -18,10 +18,13 @@ import {
   type SeaIceView,
 } from './deepBarModel';
 import { element } from './dom';
+import { eventVignette } from './eventVignette';
+import { GLACIAL_MAXIMUM_VIGNETTE } from './milestoneVignettes';
 import { iceOutlineText } from './iceOutlineText';
 
 /** What the notes show at the moment. */
 export interface DeepIceView {
+  readonly ma: number;
   readonly ice: IceView;
   readonly iceOutlines: IceOutlines | null;
   readonly plateMotion: string | null;
@@ -50,6 +53,15 @@ function pickers(): { seaIcePicker: HTMLSelectElement; coastPicker: HTMLSelectEl
   return { seaIcePicker, coastPicker };
 }
 
+function glacialMaximum(): HTMLDetailsElement {
+  return element(
+    'details',
+    { hidden: '' },
+    element('summary', {}, 'Last Glacial Maximum'),
+    eventVignette(GLACIAL_MAXIMUM_VIGNETTE),
+  );
+}
+
 export function createDeepIceNotes(options: {
   /** The books beside the notes. */
   readonly iceWhy: HTMLElement;
@@ -58,6 +70,7 @@ export function createDeepIceNotes(options: {
   onCoast(coast: CoastSource): void;
 }): DeepIceNotes {
   const coastText = element('span', { 'data-testid': 'coastline' });
+  const maximum = glacialMaximum();
   const iceLine = element('p', { 'data-testid': 'ice-sheets' });
   const outlineLine = element('p', { 'data-testid': 'ice-outlines', hidden: '' });
   const motionLine = element('p', { 'data-testid': 'plate-motion', hidden: '' });
@@ -73,6 +86,7 @@ export function createDeepIceNotes(options: {
       ' ',
       'The last 2.6 million years: today’s land and sea floor, with the coast drawn at the sea level of the time. Sea floor laid dry is sandy; ice sheets are white. The continents are drawn where they are today (how far they have moved is below), and the temperature maps, of land only, are 2,000 years apart.',
     ),
+    maximum,
     iceLine,
     outlineLine,
     motionLine,
@@ -108,6 +122,9 @@ export function createDeepIceNotes(options: {
     coast,
     render(iceShown, view) {
       ice.hidden = !iceShown;
+      // The glacial maximum spans a period around the ice-age preset, 21 ka.
+      maximum.hidden = !iceShown || view.ma < 0.019 || view.ma > 0.0265;
+      if (maximum.hidden) maximum.open = false;
       iceLine.textContent = iceText(view.ice);
       motionLine.hidden = view.plateMotion === null;
       motionLine.textContent = view.plateMotion ?? '';
