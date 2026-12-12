@@ -21,7 +21,6 @@ function parts(): PageParts {
       time: part('time'),
       context: part('context'),
       detail: part('detail'),
-      termNote: part('termNote'),
       welcome: part('welcome'),
       actions: [part('chips')],
       viewSwitch: part('viewSwitch'),

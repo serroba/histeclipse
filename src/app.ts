@@ -429,7 +429,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
       time: moment.timeText,
       context: explore.context,
       detail: moment.detailText,
-      termNote: moment.termNote,
       welcome: welcome.root,
       actions: [layersPanel.chips],
       viewSwitch: viewSwitch.root,
