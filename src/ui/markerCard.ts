@@ -5,11 +5,13 @@
  */
 
 import { element } from './dom';
+import { eventVignette, type EventVignette } from './eventVignette';
 import { createPictureViewer, pictureStrip, type CardPictures } from './pictureStrip';
 import './markerCard.css';
 
 export interface MarkerCardContent {
   readonly title: string;
+  readonly vignette?: EventVignette;
   readonly facts: readonly (readonly [string, string])[];
   readonly links: readonly { readonly label: string; readonly href: string }[];
   /** A thumbnail, with whose it is. */
@@ -200,11 +202,12 @@ export function createMarkerCard(): MarkerCard {
   const models = modelSlot(dialog);
   return {
     dialog,
-    show({ title: text, facts, links, image, pictures, model, note, action, related }) {
+    show({ title: text, facts, links, image, pictures, model, note, action, related, vignette }) {
       // Another card starts at its top; the same one again (its picture loaded) stays put.
       const another = title.textContent !== text;
       title.textContent = text;
       body.replaceChildren(
+        ...(vignette === undefined ? [] : [eventVignette(vignette)]),
         ...(image === undefined || !safeLink(image.src) ? [] : [picture(image)]),
         ...models.figure(model),
         element(

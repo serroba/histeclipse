@@ -164,10 +164,7 @@ export function mountDeepTime(context: DeepTimeContext): DeepTimePart {
         if (jump) context.step();
         store.set((state) => ({ ...state, ma: roundMa(ma) }));
       },
-      onPlay(play) {
-        if (play) startPlay();
-        else pausePlay();
-      },
+      onPlay: pressPlay,
       onPace: (picked) => {
         play.setPace(picked);
       },
@@ -185,16 +182,10 @@ export function mountDeepTime(context: DeepTimeContext): DeepTimePart {
     context.chips,
     historySpan.root,
   );
-  const glance = createDeepGlance(
-    (play) => {
-      if (play) startPlay();
-      else pausePlay();
-    },
-    (ma) => {
-      stopPlay();
-      store.set((state) => ({ ...state, ma: roundMa(ma) }));
-    },
-  );
+  const glance = createDeepGlance(pressPlay, (ma) => {
+    stopPlay();
+    store.set((state) => ({ ...state, ma: roundMa(ma) }));
+  });
   const magneticNorthOnGlobe = globe.addLayer(magneticNorthLayer);
 
   // Deep time: Earth's surface from the elevation maps, which load a few at a time as needed.
@@ -277,6 +268,7 @@ export function mountDeepTime(context: DeepTimeContext): DeepTimePart {
       scale,
       uncharted,
       maPerSecond: play.playing() ? play.speed() : null,
+      storyYear: story?.year ?? null,
     });
     deepBar.render({
       ma,
@@ -350,6 +342,13 @@ export function mountDeepTime(context: DeepTimeContext): DeepTimePart {
   /** The part of the span the bar shows (#1074), as played: from its oldest to its youngest. */
   function shown(state: ViewState): { readonly oldest: number; readonly youngest: number } {
     return barWindow(state.deepWindow, spanOf(state.deepScale), state.ma ?? 0);
+  }
+
+  // Play pressed, on the bar or the glance: a story that has the globe plays instead (#1541).
+  function pressPlay(play: boolean): void {
+    if (context.storyPlay(play)) return;
+    if (play) startPlay();
+    else pausePlay();
   }
 
   function startPlay(): void {

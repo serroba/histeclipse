@@ -16,7 +16,7 @@
 import {
   bandPath,
   chartDateText,
-  completePoints,
+  drawnPoints,
   CORRIDOR_FROM,
   corridorOf,
   DRAW_MS,
@@ -24,6 +24,8 @@ import {
   linePath,
   msAt,
   PANELS,
+  panelLabel,
+  WIDE_CHART,
   reachedAt,
   xOf,
   yearOf,
@@ -149,13 +151,13 @@ export function createHoloceneChart(
         svg(
           'text',
           { class: 'panel-name', x: (left + panel.share / 2) * w, y: -10, 'text-anchor': 'middle' },
-          panel.name,
+          panelLabel(panel, w),
         ),
       );
       left += panel.share;
     }
     for (const [year, name, wide] of TICKS) {
-      if (wide === true && w < 520) continue;
+      if (wide === true && w < WIDE_CHART) continue;
       plot.append(
         svg(
           'text',
@@ -199,7 +201,7 @@ export function createHoloceneChart(
     const lines = svg('g', { 'clip-path': `url(#${clipId})` });
     for (const series of data.series) {
       const { colour } = STYLE[series.id];
-      const points = completePoints(series);
+      const points = drawnPoints(series);
       const band = bandPath(points, w, h);
       if (band !== '') lines.append(svg('path', { class: 'range', d: band, fill: colour }));
       lines.append(

@@ -240,6 +240,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/nature02950"
   },
+  "benton2013": {
+    "name": "Benton et al. 2013",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.palaeo.2012.09.005"
+  },
   "bentonNewell2014": {
     "name": "Benton & Newell 2014",
     "kind": "paper",
@@ -484,6 +489,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1080/08912963.2015.1103237"
   },
+  "cascalesMinana2018": {
+    "name": "Cascales-Miñana et al. 2018",
+    "kind": "paper",
+    "url": "https://doi.org/10.1111/gto.12250"
+  },
   "cassiniJupiter": {
     "name": "Cassini map of Jupiter",
     "kind": "imagery",
@@ -645,6 +655,11 @@
     "name": "Crafts 2011",
     "kind": "paper",
     "url": "https://doi.org/10.1017/S1361491610000201"
+  },
+  "cribb2023": {
+    "name": "Cribb et al. 2023",
+    "kind": "paper",
+    "url": "https://doi.org/10.1098/rspb.2023.2232"
   },
   "crutzen2002": {
     "name": "Crutzen 2002, Geology of mankind",
@@ -958,6 +973,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.5194/essd-13-4951-2021",
     "licence": "CC BY 4.0"
+  },
+  "fowell1994": {
+    "name": "Fowell et al. 1994",
+    "kind": "paper",
+    "url": "https://doi.org/10.1130/SPE288-p197"
   },
   "frederikse2020": {
     "name": "Frederikse et al. 2020",
@@ -1688,6 +1708,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1093/ae/51.1.14"
   },
+  "labandeiraSepkoski1993": {
+    "name": "Labandeira & Sepkoski 1993",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.11536548"
+  },
   "lagabrielle2009": {
     "name": "Lagabrielle et al. 2009",
     "kind": "paper",
@@ -1824,6 +1849,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41586-018-0163-6"
   },
+  "lucas2021": {
+    "name": "Lucas 2021",
+    "kind": "paper",
+    "url": "https://doi.org/10.2517/2021PR004"
+  },
   "lucey2000": {
     "name": "Lucey, Blewett & Jolliff 2000",
     "kind": "paper",
@@ -1862,6 +1892,12 @@
     "url": "https://doi.org/10.1017/RDC.2020.68",
     "licence": "CC BY 4.0"
   },
+  "marshall2020": {
+    "name": "Marshall et al. 2020",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/sciadv.aba0768",
+    "licence": "CC BY-NC 4.0"
+  },
   "marzoli1999": {
     "name": "Marzoli et al. 1999",
     "kind": "paper",
@@ -1884,6 +1920,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/sciadv.aba8949"
   },
+  "maxwell1992": {
+    "name": "Maxwell 1992",
+    "kind": "paper",
+    "url": "https://www.palass.org/publications/palaeontology-journal/archive/35/3/article_pp571-583"
+  },
   "mccomas2013": {
     "name": "McComas et al. 2013",
     "kind": "paper",
@@ -1893,6 +1934,12 @@
     "name": "McComas et al. 2015",
     "kind": "paper",
     "url": "https://doi.org/10.1088/0067-0049/220/2/22"
+  },
+  "mcelwain2026": {
+    "name": "McElwain et al. 2026",
+    "kind": "paper",
+    "url": "https://doi.org/10.21203/rs.3.rs-9282628/v1",
+    "licence": "CC BY 4.0"
   },
   "mcgetchin1973": {
     "name": "McGetchin, Settle & Head 1973",
@@ -2429,6 +2476,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1073/pnas.1813206116"
   },
+  "olsen1987": {
+    "name": "Olsen et al. 1987",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.3616622"
+  },
   "onnxRuntime": {
     "name": "ONNX Runtime Web",
     "kind": "model",
@@ -2622,6 +2674,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41586-023-05987-9"
   },
+  "prestianni2016": {
+    "name": "Prestianni et al. 2016",
+    "kind": "paper",
+    "url": "https://doi.org/10.20341/gb.2016.013"
+  },
   "prsa2016": {
     "name": "Prša et al. 2016",
     "kind": "paper",
@@ -2776,6 +2833,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1098/rspb.2007.1370"
   },
+  "sallanCoates2010": {
+    "name": "Sallan & Coates 2010",
+    "kind": "paper",
+    "url": "https://doi.org/10.1073/pnas.0914000107"
+  },
   "salmon2012": {
     "name": "Salmon & Canup 2012",
     "kind": "paper",
@@ -2854,6 +2916,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.1176233"
   },
+  "servais2019": {
+    "name": "Servais et al. 2019",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.palaeo.2019.109280"
+  },
   "seton2020": {
     "name": "Seton et al. 2020",
     "kind": "dataset",
@@ -2890,6 +2957,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41467-022-35272-8",
     "licence": "CC BY 4.0"
+  },
+  "shenZ2020": {
+    "name": "Shen Z. et al. 2020",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.earscirev.2019.102967"
   },
   "shirey1998": {
     "name": "Shirey & Walker 1998",
@@ -3278,6 +3350,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1017/S0016756818000808",
     "licence": "CC BY 4.0"
+  },
+  "wellman2023": {
+    "name": "Wellman et al. 2023",
+    "kind": "paper",
+    "url": "https://doi.org/10.1144/SP532-2022-92"
   },
   "wells1963": {
     "name": "Wells 1963",

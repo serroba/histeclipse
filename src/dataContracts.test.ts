@@ -305,7 +305,7 @@ const CONTRACTS: readonly Contract[] = [
   },
   {
     id: 'fossils',
-    title: 'Where groups of animals lived',
+    title: 'Where groups of animals and plants lived',
     description:
       'Fossil occurrences from the Paleobiology Database, counted by 5-million-year step and 5° cell, each at its place at that age on the PALEOMAP reconstruction.',
     schema: FossilsSchema,

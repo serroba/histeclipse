@@ -44,9 +44,10 @@ test('the boundaries open on the Holocene, then grow to 2026 and compare with 20
     await expect(chart.getByTestId('holocene-corridor')).toBeVisible();
     await expect(chart).toContainText('2025: +1.4 °C');
     await expect(page.getByTestId('boundary-caption')).toContainText('within about a degree');
-    // Krapp's maps end before industry: from 1850 the globe shows the measured warming (#485).
+    // Krapp's maps end before industry: from 1850 the globe shows the measured warming (#485),
+    // the Temperature layer still on, so its chip says what colours the globe (#1538).
     await expect(page).toHaveURL(/ma=0(&|$)/);
-    await expect(page).not.toHaveURL(/layers=[^&]*temperature/);
+    await expect(page).toHaveURL(/layers=[^&]*temperature/);
     await expect(page.getByTestId('globe')).toHaveAttribute(
       'data-temperature',
       /warming\/2024\.png/,
@@ -79,6 +80,59 @@ test('the boundaries open on the Holocene, then grow to 2026 and compare with 20
     await page.keyboard.press('End');
     await expect(chart).toHaveAttribute('data-year', '2025');
     await expect(page.locator('.hud-date')).toHaveText('2025');
+  });
+  await test.step('When they step back to just before 1850', async () => {
+    const year = async (): Promise<number> => Number(await chart.getAttribute('data-year'));
+    for (let press = 0; press < 80 && (await year()) >= 1850; press += 1) {
+      await page.keyboard.press('ArrowLeft');
+    }
+    const before = await year();
+    expect(before).toBeLessThan(1850);
+    // Still within the last thousand years, where deep time's moment reads today.
+    expect(before).toBeGreaterThan(1450);
+    await expect(page).toHaveURL(/ma=0(&|$)/);
+  });
+  await test.step("Then the globe shows Krapp et al.'s maps, not today's measured warming (#1537)", async () => {
+    await expect(page).toHaveURL(/layers=[^&]*temperature/);
+    const globe = page.getByTestId('globe');
+    await expect(globe).toHaveAttribute('data-temperature', /krapp/, PLAYED);
+    await expect(globe).not.toHaveAttribute('data-temperature', /warming/);
+    await expect(page.locator('.hud-detail')).not.toHaveText(/measured warming/);
+  });
+  await test.step('When they step on to 1850 or just after', async () => {
+    const year = async (): Promise<number> => Number(await chart.getAttribute('data-year'));
+    for (let press = 0; press < 20 && (await year()) < 1850; press += 1) {
+      await page.keyboard.press('ArrowRight');
+    }
+    expect(await year()).toBeGreaterThanOrEqual(1850);
+    expect(await year()).toBeLessThan(1900);
+  });
+  await test.step("Then that year's measured warming colours the globe, the Temperature layer on (#1538)", async () => {
+    const globe = page.getByTestId('globe');
+    await expect(globe).toHaveAttribute('data-temperature', /warming\/18\d\d\.png/, PLAYED);
+    await expect(page).toHaveURL(/layers=[^&]*temperature/);
+    await expect(page.locator('.hud-detail')).toHaveText(
+      'Industrial era · measured warming, 5-year mean',
+    );
+    await page.keyboard.press('End');
+    await expect(chart).toHaveAttribute('data-year', '2025');
+  });
+  await test.step('When they hold the chart in the Holocene and press Play under the globe', async () => {
+    const slider = sheet.getByRole('slider', { name: /Year on a chart of temperature/ });
+    const box = await slider.boundingBox();
+    if (box === null) throw new Error('the chart has no box');
+    await page.mouse.click(box.x + box.width * 0.62, box.y + box.height / 2);
+    await expect(chart).toHaveAttribute('data-chosen', 'true');
+    await expect(chart.getByTestId('holocene-cursor')).toContainText('BCE');
+    await page.locator('.deep-play').click();
+  });
+  await test.step('Then the chart plays on to today, not jumping deep time to 1950 (#1541)', async () => {
+    await expect(chart).toHaveAttribute('data-playing', 'true');
+    await expect(chart).not.toHaveAttribute('data-chosen', 'true');
+    await expect(chart).toHaveAttribute('data-complete', 'true', PLAYED);
+    await expect(chart).toHaveAttribute('data-year', '2025');
+    await expect(page.locator('.hud-date')).toHaveText('2025');
+    await expect(page.locator('.deep-play')).toHaveAccessibleName('Play');
   });
   await test.step('When they turn to the safe space', async () => {
     await sheet.getByRole('button', { name: 'Safe space' }).click();

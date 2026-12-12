@@ -1,0 +1,20 @@
+.event-vignette {
+  max-width: 520px;
+  margin: 0 0 10px;
+}
+
+.event-vignette img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(26vh, 220px);
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.event-vignette figcaption {
+  margin-top: 4px;
+  color: var(--ink-muted);
+  font-size: 12px;
+}

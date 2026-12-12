@@ -1,6 +1,7 @@
 /**
- * Feature: Fossils in deep time. Finds of four groups from the Paleobiology Database, counted
- * by 5 million years, where they lay at the time: on the continents of their own age.
+ * Feature: Fossils in deep time. Finds of four groups of animals and three of plants from the
+ * Paleobiology Database, counted by 5 million years, where they lay at the time: on the
+ * continents of their own age.
  */
 
 import {
@@ -31,6 +32,9 @@ test('the Fossils layer marks finds of the moment on the land of their time', as
     await expect(page.locator('.fossil-cell.is-dinosaurs').first()).toBeAttached();
     await expect(note).toContainText('Fossils, 70–65 million years ago, where they lay then:');
     await expect(note).toContainText('Non-avian dinosaurs');
+    // The land plants beside the animals (#1522).
+    await expect(page.locator('.fossil-cell.is-flowering-plants').first()).toBeAttached();
+    await expect(note).toContainText('Flowering plants');
     await expect(note.getByRole('link', { name: 'the Paleobiology Database' })).toBeVisible();
   });
   await test.step('When they go to the Cambrian, trilobites take their place', async () => {
@@ -73,7 +77,7 @@ test('a cell of fossils opens its card: its genera, linked to the PBDB @acceptan
       'href',
       /^https:\/\/paleobiodb\.org\/classic\/checkTaxonInfo\?taxon_name=/,
     );
-    await expect(card).toContainText('not how many animals lived');
+    await expect(card).toContainText('not how many lived');
   });
   expect(problems).toEqual([]);
 });

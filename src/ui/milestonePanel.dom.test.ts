@@ -124,3 +124,18 @@ describe('the milestone panel', () => {
     expect(panel.root.querySelector('.milestone-watch')).toBeNull();
   });
 });
+
+it('puts the Snowball Earth scenes with their own estimates and retains the evidence', () => {
+  const panel = createMilestonePanel({ onMa: vi.fn(), onWatchFormation: vi.fn(), onCard: vi.fn() });
+  panel.render(640, 4600);
+  const snowball = panel.root.querySelector('[data-milestone="snowball-earth"]');
+  for (const [asset, episode] of [
+    ['sturtian', 'Sturtian glaciation'],
+    ['marinoan', 'Marinoan glaciation'],
+  ] as const) {
+    const estimate = snowball?.querySelector(`img[src$="/${asset}-960.webp"]`)?.closest('li');
+    expect(estimate?.textContent).toContain(episode);
+    expect(estimate?.textContent).toContain('Hoffman et al. 2017');
+  }
+  expect(snowball?.textContent).toContain('slushball');
+});

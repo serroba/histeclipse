@@ -1,7 +1,8 @@
-"""Where four groups of animals lived, from the Paleobiology Database.
+"""Where four groups of animals and three of plants lived, from the Paleobiology Database.
 
 The Paleobiology Database (https://paleobiodb.org), CC BY 4.0: fossil occurrences of trilobites,
-ammonoids, non-avian dinosaurs and mammals, each with its age range and its place at that age
+ammonoids, non-avian dinosaurs, mammals, and land plants in three groups (spore plants, seed
+plants without flowers, flowering plants), each with its age range and its place at that age
 on the PALEOMAP reconstruction (Scotese), the model behind this site's deep-time surface maps,
 so a find sits on the land of its own time. The database grows, so a download is not pinned
 by checksum: the file records when it was accessed and how many occurrences were read.
@@ -10,6 +11,12 @@ Each occurrence is counted at the middle of its age range, in 5-million-year ste
 cells; one dated only to a span wider than 15 million years is left out, as it cannot be
 placed at a moment. With each cell's count go its most-found genera (those identified to a
 genus or finer), for its card.
+
+The plants' finds include dispersed spores and pollen as well as leaves, wood and seeds: PBDB
+marks only some of them as form taxa, so leaving those out would leave a mixture, and the card
+says so instead. PBDB's plant taxonomy hangs many groups straight under Embryophyta, so each
+plant group is a list of its base taxa; the three are disjoint and hold about nine in ten of
+PBDB's land-plant finds.
 """
 
 import csv
@@ -33,12 +40,32 @@ CREDIT = (
     "The Paleobiology Database (paleobiodb.org), CC BY 4.0; places at their age on the "
     "PALEOMAP reconstruction (Scotese); counted by 5 Myr and 5° for this site"
 )
-#: Each group: identifier, name, and the PBDB taxon query (^ excludes: birds are dinosaurs).
-GROUPS: tuple[tuple[str, str, str], ...] = (
-    ("trilobites", "Trilobites", "Trilobita"),
-    ("ammonoids", "Ammonoids", "Ammonoidea"),
-    ("dinosaurs", "Non-avian dinosaurs", "Dinosauria%5EAves"),
-    ("mammals", "Mammals", "Mammalia"),
+#: Each group: identifier, name, the PBDB taxon query (^ excludes: birds are dinosaurs; a comma
+#: joins base taxa), and any further filter.
+GROUPS: tuple[tuple[str, str, str, str], ...] = (
+    ("trilobites", "Trilobites", "Trilobita", ""),
+    ("ammonoids", "Ammonoids", "Ammonoidea", ""),
+    ("dinosaurs", "Non-avian dinosaurs", "Dinosauria%5EAves", ""),
+    ("mammals", "Mammals", "Mammalia", ""),
+    (
+        "spore-plants",
+        "Spore plants",
+        (
+            "Pteridophyta,Equisetophyta,Sphenophyta,Lycopodiophyta,Lycophyta,Rhyniophyta,"
+            "Zosterophyllopsida,Trimerophytopsida,Progymnospermopsida"
+        ),
+        "",
+    ),
+    (
+        "seed-plants",
+        "Seed plants without flowers",
+        (
+            "Gymnospermae,Coniferophyta,Pinophyta,Cycadophyta,Ginkgophyta,Pteridospermophyta,"
+            "Arberiales,Gnetophyta"
+        ),
+        "",
+    ),
+    ("flowering-plants", "Flowering plants", "Angiospermae,Magnoliophyta", ""),
 )
 STEP_MA = 5
 CELL = 5
@@ -131,7 +158,7 @@ def fossils_file(groups: list[Group], accessed: str) -> dict[str, Json]:
     leading = Counter(found[0][0] for *_, top in groups for found in top.values() if found)
     pictured = sorted(name for name, cells in leading.items() if cells >= PICTURED_CELLS)
     return {
-        "schemaVersion": 2,
+        "schemaVersion": 3,
         "sources": ["pbdb", "paleodem"],
         "credit": CREDIT,
         "source": SOURCE,
@@ -175,8 +202,8 @@ def _download(url: str) -> str:  # pragma: no cover - needs network access
 def fetch_fossils(path: Path) -> int:  # pragma: no cover - needs network access
     """Download each group's occurrences and write the site's file."""
     groups: list[Group] = []
-    for group_id, name, taxon in GROUPS:
-        occurrences = parse_occurrences(_download(API.format(taxon=taxon)))
+    for group_id, name, taxon, extra in GROUPS:
+        occurrences = parse_occurrences(_download(API.format(taxon=taxon) + extra))
         groups.append((group_id, name, len(occurrences), counts(occurrences), genera(occurrences)))
     accessed = dt.datetime.now(tz=dt.UTC).date().isoformat()
     path.parent.mkdir(parents=True, exist_ok=True)

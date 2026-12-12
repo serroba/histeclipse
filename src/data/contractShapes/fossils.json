@@ -1,6 +1,6 @@
 {
-  "version": 2,
-  "lines": 0,
+  "version": 3,
+  "lines": 1,
   "shape": {
     "type": "object",
     "properties": {
@@ -64,7 +64,10 @@
                 "trilobites",
                 "ammonoids",
                 "dinosaurs",
-                "mammals"
+                "mammals",
+                "spore-plants",
+                "seed-plants",
+                "flowering-plants"
               ],
               "type": "string"
             },

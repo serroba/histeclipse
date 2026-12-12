@@ -13,6 +13,7 @@ import {
 } from '../../data/impacts';
 import { angularDistance } from '../../eclipses/visibility';
 import type { DeepScale, GeoPoint, ViewState } from '../../state/viewState';
+import { CHICXULUB_VIGNETTE } from '../../ui/eventVignette';
 import type { MarkerCardContent } from '../../ui/markerCard';
 
 /** Degrees from the centre of the globe in view within which a strike is played as time runs. */
@@ -132,7 +133,12 @@ export function impactCard(
   if (craterKm === null)
     return { title: details.title, facts: details.facts, links: [details.link] };
   const facts = [...details.facts, ['Impactor', impactorText(impact.name, craterKm)] as const];
-  const card = { title: details.title, facts, links: [details.link] };
+  const card = {
+    title: details.title,
+    facts,
+    links: [details.link],
+    ...(impact.name === 'Chicxulub' ? { vignette: CHICXULUB_VIGNETTE } : {}),
+  };
   if (place === null) return card;
   return {
     ...card,

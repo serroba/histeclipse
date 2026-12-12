@@ -27,6 +27,15 @@ Papers for the dating-methods epic (#1484). Only open-access papers whose licenc
 - **Summary:** Describes ICE-D, the online databases of cosmogenic-nuclide exposure ages (Antarctica, the Alps, Greenland, the former ice sheets) and how their ages are recalculated as methods improve. The database itself states no data licence.
 - **Used by:** cosmogenic nuclides (#1495).
 
+### Brown et al. 2015: GEOMAGIA50.v3
+
+`Brown2015.pdf`: Brown, M.C., Donadini, F., Korte, M., Nilsson, A., Korhonen, K., Lodge, A., Lengyel, S.N. & Constable, C.G. (2015). GEOMAGIA50.v3: 1. General structure and modifications to the archeological and volcanic database. _Earth, Planets and Space_ 67, 83.
+
+- **DOI:** [10.1186/s40623-015-0232-0](https://doi.org/10.1186/s40623-015-0232-0)
+- **Licence:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- **Summary:** Describes GEOMAGIA50.v3, the online database of palaeomagnetic, rock-magnetic and dating data that record Earth's magnetic field over the last 50,000 years. Its archaeomagnetic and volcanic part held 14,645 declination, inclination and intensity data from 461 studies (1959–2014). The paper reviews the methods behind the data and how they are used.
+- **Used by:** the magnetic field as a clock (#1490).
+
 ### Carter et al. 2020: potassium-40's decay
 
 `Carter2020.pdf`: Carter, J., Ickert, R.B., Mark, D.F., Tremblay, M.M., Cresswell, A.J. & Sanderson, D.C.W. (2020). Production of ⁴⁰Ar by an overlooked mode of ⁴⁰K decay with implications for K-Ar geochronology. _Geochronology_ 2, 355–365.
@@ -81,6 +90,15 @@ Papers for the dating-methods epic (#1484). Only open-access papers whose licenc
 - **Summary:** Dates the Campanian Ignimbrite super-eruption, "the largest known volcanic event in the Mediterranean area", by both argon–argon (39.85 ± 0.14 ka) and radiocarbon. Its widely spread ash is a time line across many records.
 - **Used by:** tephrochronology (#276) and the cross-checks (#1487).
 
+### Granger et al. 2022: Australopithecus at Sterkfontein
+
+`Granger2022.pdf`: Granger, D.E., Stratford, D., Bruxelles, L., Gibbon, R.J., Clarke, R.J. & Kuman, K. (2022). Cosmogenic nuclide dating of _Australopithecus_ at Sterkfontein, South Africa. _PNAS_ 119, e2123516119.
+
+- **DOI:** [10.1073/pnas.2123516119](https://doi.org/10.1073/pnas.2123516119)
+- **Licence:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- **Summary:** Cosmogenic-nuclide burial dates of 3.41 ± 0.11 to 3.61 ± 0.09 million years for Sterkfontein's Member 4 and Jacovec Cavern put nearly all its _Australopithecus_ fossils in the mid-Pliocene, alongside _A. afarensis_ in East Africa. The flowstones once dated at 2.1–2.6 million years are shown to be younger intrusions into the breccia.
+- **Used by:** cosmogenic nuclides (#1495).
+
 ### Ivy-Ochs & Kober 2008: exposure dating
 
 `IvyOchsKober2008.pdf`: Ivy-Ochs, S. & Kober, F. (2008). Surface exposure dating with cosmogenic nuclides. _E&G Quaternary Science Journal_ 57, 179–209.
@@ -117,6 +135,24 @@ Papers for the dating-methods epic (#1484). Only open-access papers whose licenc
 - **Summary:** Wood cut with metal tools at L'Anse aux Meadows, Newfoundland, is dated to 1021 CE by finding the 993 CE cosmic-ray spike in its rings and counting to the bark.
 - **Used by:** tree rings (#1491).
 
+### Kumar et al. 2022: TimeTree 5
+
+`Kumar2022.pdf`: Kumar, S., Suleski, M., Craig, J.M., Kasprowicz, A.E., Sanderford, M., Li, M., Stecher, G. & Hedges, S.B. (2022). TimeTree 5: An expanded resource for species divergence times. _Molecular Biology and Evolution_ 39, msac174.
+
+- **DOI:** [10.1093/molbev/msac174](https://doi.org/10.1093/molbev/msac174)
+- **Licence:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+- **Summary:** The fifth edition of the TimeTree of Life, which gathers published molecular timetrees into divergence times for 137,306 species, 41% more than the previous edition. It is served at timetree.org, with an API.
+- **Used by:** the molecular clock (#1503).
+
+### Penkman et al. 2008: amino acids sealed in shell crystals
+
+`Penkman2008.pdf`: Penkman, K.E.H., Kaufman, D.S., Maddy, D. & Collins, M.J. (2008). Closed-system behaviour of the intra-crystalline fraction of amino acids in mollusc shells. _Quaternary Geochronology_ 3, 2–25.
+
+- **DOI:** [10.1016/j.quageo.2007.07.001](https://doi.org/10.1016/j.quageo.2007.07.001)
+- **Licence:** [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The file is the copy deposited in Newcastle University ePrints (2014), not the publisher's typeset version. Cite the published version.
+- **Summary:** Bleaching mollusc shell powder isolates the amino acids sealed inside its crystals, which behave close to a closed system. In gastropods this halves the scatter of D/L values within a single-age sample, which makes them a better basis for amino acid dating. It does not help for _Corbicula_.
+- **Used by:** amino acid racemization (#1500).
+
 ### Puetz et al. 2024: global zircon databases
 
 `Puetz2024.pdf`: Puetz, S.J., Spencer, C.J., Condie, K.C. & Roberts, N.M.W. (2024). Enhanced U-Pb detrital zircon, Lu-Hf zircon, δ18O zircon, and Sm-Nd whole rock global databases. _Scientific Data_ 11, 56.
@@ -143,12 +179,3 @@ Papers for the dating-methods epic (#1484). Only open-access papers whose licenc
 - **Licence:** [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 - **Summary:** Greenland's ice-core timescale, counted layer by layer back 60,000 years, with an error that grows with each uncertain layer. It is checked against the Hulu Cave speleothems and the Laschamp excursion.
 - **Used by:** counted layers (#1496).
-
-### Open papers still to add by hand
-
-These are CC BY too, but their publishers blocked automated download:
-
-- Granger, D.E. et al. (2022), _PNAS_ 119, e2123516119, [10.1073/pnas.2123516119](https://doi.org/10.1073/pnas.2123516119)
-- Penkman, K.E.H. et al. (2008), _Quat. Geochronol._ 3, 2–25, [10.1016/j.quageo.2007.07.001](https://doi.org/10.1016/j.quageo.2007.07.001)
-- Kumar, S. et al. (2022), TimeTree 5, _Mol. Biol. Evol._ 39, msac174, [10.1093/molbev/msac174](https://doi.org/10.1093/molbev/msac174)
-- Brown, M.C. et al. (2015), GEOMAGIA50.v3, _Earth, Planets and Space_ 67, 83, [10.1186/s40623-015-0232-0](https://doi.org/10.1186/s40623-015-0232-0)

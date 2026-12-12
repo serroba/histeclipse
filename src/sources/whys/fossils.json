@@ -1,6 +1,6 @@
 {
   "title": "Fossils",
-  "what": "Fossils of four groups of animals, counted by 5 million years and 5°, where they lay then.",
+  "what": "Fossils of four groups of animals (trilobites, ammonoids, non-avian dinosaurs, mammals) and three of land plants (spore plants such as ferns, horsetails and clubmosses; seed plants without flowers such as conifers, cycads, ginkgos and seed ferns; flowering plants), counted by 5 million years and 5°, where they lay then. The plants' finds include dispersed spores and pollen as well as leaves, wood and seeds.",
   "sources": ["pbdb", "paleodem"],
   "how": "Places at their age on the PALEOMAP reconstruction."
 }
