@@ -136,12 +136,13 @@ export function mountMoment(context: MomentContext): MomentPart {
     const period = periodAt(story?.ma ?? ma);
     dateText.textContent = story?.when ?? when ?? formatMa(ma);
     timeText.textContent = '';
-    // The period's name explains itself on a tap, as the date line's terms do (#1571).
-    detailText.replaceChildren(
-      story === null && period !== null
-        ? element('abbr', { title: periodMeaning(period), tabindex: '0' }, periodWords(period))
-        : (story?.what ?? 'Deep time'),
-    );
+    // The period's name explains itself on a tap, as the date line's terms do (#1571); a
+    // story's own words, where it has them, come first.
+    const named =
+      period === null
+        ? 'Deep time'
+        : element('abbr', { title: periodMeaning(period), tabindex: '0' }, periodWords(period));
+    detailText.replaceChildren(story?.what ?? named);
   }
 
   return {
