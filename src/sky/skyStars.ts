@@ -2,6 +2,7 @@
  * The stars in the sky view (#603): one point each, coloured by temperature and sized by
  * magnitude, where they were at the moment shown after their proper motion. The planets are
  * drawn by the same shader with these uniforms, and the figures' lines follow these positions.
+ * The Milky Way's band (`milkyWayBand.ts`) is laid with them, for the same moment and place.
  */
 
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Points, ShaderMaterial } from 'three';
@@ -10,6 +11,7 @@ import { starDirection } from '../astro/stars';
 import type { Sky } from '../data/sky';
 import type { JulianDay } from '../time/julianDay';
 import { aberrate, apparentDirection, apparentMagnitude } from './horizon';
+import { SkyBand } from './milkyWayBand';
 import { type ProjectionUniforms, STAR_RADIUS, toScene } from './skyFrame';
 import { STAR_FRAGMENT, STAR_VERTEX } from './skyShaders';
 import { starColor } from './starColor';
@@ -32,6 +34,8 @@ export class SkyStars {
   readonly positions: Float32Array;
   /** What the stars' shader reads: the projection's, the faintest seen, and the zoom. */
   readonly uniforms;
+  /** The Milky Way's band behind them, drawn with them and as dark skies allow. */
+  readonly band: SkyBand;
   readonly #catalogue: Sky['stars'];
   readonly #count: number;
   readonly #positionAttribute: BufferAttribute;
@@ -83,6 +87,9 @@ export class SkyStars {
     );
     this.points.frustumCulled = false;
     this.points.renderOrder = 1;
+    // A child, so it joins the scene with the stars: they sit unturned at its origin.
+    this.band = new SkyBand(world.projection);
+    this.points.add(this.band.mesh);
   }
 
   /** Stars grow a little as the view closes in, up to twice their size. */
@@ -114,6 +121,7 @@ export class SkyStars {
     }
     this.#positionAttribute.needsUpdate = true;
     this.uniforms.limit.value = limit;
+    this.band.place(horizon, limit);
     return seen;
   }
 
