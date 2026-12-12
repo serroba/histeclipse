@@ -250,6 +250,14 @@
       ]
     },
     {
+      "id": "feathers",
+      "title": "Places of the feathered finds",
+      "schema": "feathers.schema.json",
+      "files": [
+        "feathers.json"
+      ]
+    },
+    {
       "id": "fossils",
       "title": "Where groups of animals and plants lived",
       "schema": "fossils.schema.json",

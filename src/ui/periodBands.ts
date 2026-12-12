@@ -8,9 +8,16 @@
  * and what a point on the slider reads in `readingAt`.
  */
 
-import { BAND_SYMBOLS, bandsFor, INDUSTRIAL_PHASES, type Band } from '../deepTime/chart';
+import {
+  BAND_SYMBOLS,
+  bandsFor,
+  bandsMeaning,
+  INDUSTRIAL_PHASES,
+  type Band,
+} from '../deepTime/chart';
 import { formatMa } from '../time/format';
 import { element } from './dom';
+import { markTerm } from './terms';
 import './periodBands.css';
 
 interface AxisView {
@@ -177,7 +184,9 @@ export function createPeriodBands(
     chapter,
     reading,
   );
-  const root = element('div', { class: 'period-axis' }, overlay, row, scale);
+  // What the bands are, on a tap (#1571): a tap on a band itself goes to it.
+  const info = element('span', { class: 'period-info', 'aria-label': 'What these bands are' }, 'ⓘ');
+  const root = element('div', { class: 'period-axis' }, overlay, row, scale, info);
 
   let drawnFor = '';
   let span = { oldest: 1, youngest: 0 };
@@ -328,6 +337,8 @@ export function createPeriodBands(
           current = entry;
         } else entry.button.removeAttribute('aria-current');
       }
+      const phases = root.classList.contains('is-phases');
+      markTerm(info, phases ? null : bandsMeaning(current?.name ?? null));
       // The chapter rides over the thumb while playing, and pulses as a new one begins.
       chapter.hidden = !playing || current === undefined;
       // Playing, the chapter takes the marks' place above the line.

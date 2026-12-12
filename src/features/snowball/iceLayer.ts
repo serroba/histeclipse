@@ -12,19 +12,11 @@
  * (Hoffman et al. 2017). An illustration. A layer on the globe's host: `globe.addLayer(...)`.
  */
 
-import {
-  LinearMipmapLinearFilter,
-  Mesh,
-  NoColorSpace,
-  RepeatWrapping,
-  ShaderMaterial,
-  SphereGeometry,
-  TextureLoader,
-  type Texture,
-} from 'three';
+import { Mesh, ShaderMaterial, SphereGeometry, type Texture } from 'three';
 
 import type { LayerFactory } from '../../globe/layerHost';
 import { ICE_SURFACE, iceDetailTexture } from '../../globe/iceShader';
+import { loadSkin, SKIN_GLSL } from '../../globe/skin';
 
 /** The ice at a moment: how far each cap reaches from its pole, degrees; and its dust, 0–1. */
 export interface IceMoment {
@@ -73,24 +65,7 @@ const FRAGMENT = /* glsl */ `
   vec3 srgb(vec3 c) { return pow(c, vec3(2.2)); }
   ${ICE_SURFACE}
 
-  // A texture seen from three sides, each weighted by how squarely it faces the point.
-  vec4 sides(sampler2D map, vec3 p, vec3 w) {
-    return texture2D(map, p.zy) * w.x + texture2D(map, p.xz) * w.y + texture2D(map, p.xy) * w.z;
-  }
-
-  // The normal maps from three sides, blended onto the sphere's normal (Golus's whiteout blend).
-  vec3 sideNormal(vec3 p, vec3 n, vec3 w, float bare) {
-    vec4 x = texture2D(skinNormals, p.zy);
-    vec4 y = texture2D(skinNormals, p.xz);
-    vec4 z = texture2D(skinNormals, p.xy);
-    vec2 tx = mix(x.rg, x.ba, bare) * 2.0 - 1.0;
-    vec2 ty = mix(y.rg, y.ba, bare) * 2.0 - 1.0;
-    vec2 tz = mix(z.rg, z.ba, bare) * 2.0 - 1.0;
-    vec3 nx = vec3(tx + n.zy, abs(n.x));
-    vec3 ny = vec3(ty + n.xz, abs(n.y));
-    vec3 nz = vec3(tz + n.xy, abs(n.z));
-    return normalize(nx.zyx * w.x + ny.xzy * w.y + nz.xyz * w.z);
-  }
+  ${SKIN_GLSL}
 
   void main() {
     #include <logdepthbuf_fragment>
@@ -110,8 +85,7 @@ const FRAGMENT = /* glsl */ `
     float away = distance(cameraPosition, vWorld);
     float near = skinReady * (1.0 - smoothstep(0.6, 2.0, away));
     if (near > 0.0) {
-      vec3 w = pow(abs(n), vec3(4.0));
-      w /= w.x + w.y + w.z;
+      vec3 w = skinWeights(n);
       float bare = iceBare(iceDetail, uv);
       vec3 coarse = n * 30.0;
       vec3 middle = n * 300.0;
@@ -119,18 +93,16 @@ const FRAGMENT = /* glsl */ `
       float middleIn = 1.0 - smoothstep(0.05, 0.4, away);
       float fineIn = 1.0 - smoothstep(0.004, 0.04, away);
       // Shading of the snow or the bare ice, about mid-grey, each scale over the last.
-      vec4 a = sides(skinDetail, coarse, w);
-      vec4 b = sides(skinDetail, middle, w);
-      vec4 c = sides(skinDetail, fine, w);
+      vec4 a = skinSides(skinDetail, coarse, w);
+      vec4 b = skinSides(skinDetail, middle, w);
+      vec4 c = skinSides(skinDetail, fine, w);
       float shade = mix(a.r, a.g, bare) - 0.5;
       shade += middleIn * (mix(b.r, b.g, bare) - 0.5);
       shade += fineIn * (mix(c.r, c.g, bare) * 0.6 + c.b * 0.4 - 0.5);
       // Relief, from the finest scale shown, lit by a low sun from the north-west as the
       // vignettes are: a grazing light at each point, as a share of what the smooth ice gets.
-      vec3 bumped = sideNormal(fineIn > 0.5 ? fine : middleIn > 0.5 ? middle : coarse, n, w, bare);
-      vec3 east = normalize(cross(vec3(0.0, 1.0, 0.0), n) + vec3(1e-5, 0.0, 0.0));
-      vec3 north = cross(n, east);
-      vec3 sun = normalize(0.35 * n - 0.75 * east + 0.55 * north);
+      vec3 bumped = skinNormal(skinNormals, fineIn > 0.5 ? fine : middleIn > 0.5 ? middle : coarse, n, w, bare);
+      vec3 sun = skinSun(n);
       // Slopes toward the sun brighter, away from it bluer, about a grey-blue as in the vignettes.
       float relief = clamp((dot(bumped, sun) - dot(n, sun)) * 5.0, -1.0, 1.0);
       vec3 skin = ice * vec3(0.9, 0.95, 1.0) * (0.62 + 0.7 * shade + 0.4 * max(relief, 0.0));
@@ -141,26 +113,6 @@ const FRAGMENT = /* glsl */ `
     #include <colorspace_fragment>
   }
 `;
-
-/** Load the skin's textures once, as data, tiling; `ready` runs when both are in. */
-function loadSkin(base: string, ready: () => void): [Texture, Texture] {
-  let waiting = SKIN_FILES.length;
-  const loader = new TextureLoader();
-  const [detail, normals] = SKIN_FILES.map((file) => {
-    const texture = loader.load(`${base}textures/${file}`, () => {
-      waiting -= 1;
-      if (waiting === 0) ready();
-    });
-    texture.colorSpace = NoColorSpace;
-    texture.wrapS = RepeatWrapping;
-    texture.wrapT = RepeatWrapping;
-    texture.minFilter = LinearMipmapLinearFilter;
-    texture.anisotropy = 4;
-    return texture;
-  });
-  if (detail === undefined || normals === undefined) throw new Error('no ice skin');
-  return [detail, normals];
-}
 
 /** A snowball's ice as a layer, its reach written to the globe's `data-<key>` for the tests. */
 export function iceLayerFor(key: string, base: string): LayerFactory<IceMoment | null> {
@@ -193,10 +145,13 @@ export function iceLayerFor(key: string, base: string): LayerFactory<IceMoment |
         shell.visible = reach >= 0.5;
         // The skin is fetched the first time there is ice to draw.
         if (shell.visible && uniforms.skinDetail.value === null) {
-          [uniforms.skinDetail.value, uniforms.skinNormals.value] = loadSkin(base, () => {
-            uniforms.skinReady.value = 1;
-            host.requestRender();
-          });
+          [uniforms.skinDetail.value, uniforms.skinNormals.value] = loadSkin(
+            [`${base}textures/${SKIN_FILES[0]}`, `${base}textures/${SKIN_FILES[1]}`],
+            () => {
+              uniforms.skinReady.value = 1;
+              host.requestRender();
+            },
+          );
         }
         uniforms.reach.value = reach;
         uniforms.iceDust.value = moment?.dust ?? 0;

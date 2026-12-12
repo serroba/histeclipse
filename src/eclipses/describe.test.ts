@@ -108,7 +108,7 @@ describe('describeLunarEclipse', () => {
       'penumbral magnitude 0.01',
     ],
   ])('describes %#', (input, title, depth) => {
-    expect(describeLunarEclipse(input)).toEqual({ title, depth });
+    expect(describeLunarEclipse(input)).toMatchObject({ title, depth });
   });
 });
 
@@ -134,10 +134,16 @@ describe('solar eclipses', () => {
   };
 
   it('describes kind and magnitude', () => {
-    expect(describeSolarEclipse(total)).toEqual({
+    expect(describeSolarEclipse(total)).toMatchObject({
       title: 'Total solar eclipse',
       depth: 'magnitude 1.056 at greatest eclipse',
     });
+  });
+
+  it('says what the kind and its magnitude mean, in everyday words (#1571)', () => {
+    const words = describeSolarEclipse(total);
+    expect(words.meaning).toMatch(/covers the whole Sun/);
+    expect(words.depthMeaning).toMatch(/1 or more means all of it/);
   });
 
   it('is told apart from lunar eclipses and selected as solar', () => {

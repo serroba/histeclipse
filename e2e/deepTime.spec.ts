@@ -65,13 +65,17 @@ test('leaving deep time brings back the date and the eclipse that was picked', a
   await expect(page.locator('.hud-date')).toHaveText('8 April 2024 CE');
   await expect(page).toHaveURL(/sel=solar:2024-04-08/);
   // ΔT and UT explain themselves on hover.
-  await expect(page.locator('.hud-detail abbr')).toHaveAttribute('title', /^ΔT: /);
+  const deltaT = page.locator('.hud-detail abbr', { hasText: 'ΔT' });
+  await expect(deltaT).toHaveAttribute('title', /^ΔT: /);
   await expect(page.locator('.hud-time')).toHaveAttribute('title', /Universal Time/);
   // A tap shows what they mean too, for phones with no hover; another tap hides it.
   const note = page.getByTestId('term-note');
   await expect(note).toBeHidden();
-  await page.locator('.hud-detail abbr').click();
+  await deltaT.click();
   await expect(note).toContainText('Earth’s slowing spin');
+  // So does the calendar the date is written in (#1571).
+  await page.locator('.hud-detail abbr', { hasText: 'calendar' }).click();
+  await expect(note).toContainText('1582');
   await page.locator('.hud-time').click();
   await expect(note).toContainText('Universal Time');
   await page.locator('.hud-time').click();

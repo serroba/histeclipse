@@ -137,6 +137,18 @@
     "url": "https://ambientcg.com/view?id=Ice004",
     "licence": "CC0 1.0"
   },
+  "ambientcgLava001": {
+    "name": "ambientCG, Lava 001",
+    "kind": "imagery",
+    "url": "https://ambientcg.com/view?id=Lava001",
+    "licence": "CC0 1.0"
+  },
+  "ambientcgLava002": {
+    "name": "ambientCG, Lava 002",
+    "kind": "imagery",
+    "url": "https://ambientcg.com/view?id=Lava002",
+    "licence": "CC0 1.0"
+  },
   "ambientcgSnow014": {
     "name": "ambientCG, Snow 014",
     "kind": "imagery",

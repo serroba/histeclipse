@@ -35,6 +35,16 @@ export function formatTimeOfDay(moment: Moment): string {
   return `${hours}:${minutes} UT`;
 }
 
+/**
+ * What the calendar's name means, for a reader who has never thought about it (#1571): which one
+ * a date is written in matters before 1582.
+ */
+export function calendarMeaning(moment: Moment): string {
+  return moment.date.calendar === 'julian'
+    ? 'The calendar of ancient Rome, from 45 BCE, which Europe kept until 1582. Dates before then are written in it, as history books write them.'
+    : 'The calendar most of the world uses today, brought in from 1582 to stop the older Julian calendar drifting against the seasons.';
+}
+
 /** "Julian calendar". */
 export function formatCalendar(moment: Moment): string {
   return `${CALENDAR_NAMES[moment.date.calendar]} calendar`;

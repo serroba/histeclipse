@@ -4,7 +4,7 @@
  */
 
 import { earthFacts } from '../deepTime/earthFacts';
-import { type Period, periodShort } from '../deepTime/periods';
+import { type Period, periodMeaning, periodShort } from '../deepTime/periods';
 import { formatMa } from '../time/format';
 import type { PolarityScale } from '../data/polarity';
 import type { SeaIceModel } from '../data/seaIce';
@@ -23,6 +23,7 @@ import type { TemperatureModel, TemperatureShow } from '../deepTime/temperatureM
 import type { Sketch, SketchChoices } from '../deepTime/sketch';
 import {
   deepSpeedText,
+  deepSpeedMeaning,
   deepSpeedWords,
   PACE_LABELS,
   PACES,
@@ -31,6 +32,7 @@ import {
 import type { DeepScale, Layer } from '../state/viewState';
 import type { WhyId } from '../sources/registry';
 import { element } from './dom';
+import { markTerm } from './terms';
 import { createTransport } from './transport';
 import type { IceOutlines } from '../data/iceOutlines';
 import type { StoryDate } from '../deepTime/storyDate';
@@ -369,6 +371,7 @@ export function createDeepTimeBar(
       slider.setAttribute('aria-valuetext', formatMa(view.ma));
       when.textContent = view.story?.when ?? view.when ?? formatMa(view.ma);
       period.textContent = view.story?.what ?? (view.period && periodShort(view.period)) ?? '';
+      markTerm(period, view.story === null && view.period ? periodMeaning(view.period) : null);
       facts.replaceChildren(
         ...earthFacts(view.ma, view.polarity).flatMap(({ label, text }) => [
           element('dt', {}, label),
@@ -384,7 +387,7 @@ export function createDeepTimeBar(
       zoom.render(view.zoom);
       easing.set(view.easing);
       rate.textContent = `≈ ${deepSpeedText(view.speed)}`;
-      rate.title = deepSpeedWords(view.speed);
+      markTerm(rate, deepSpeedMeaning(view.speed));
       speed.title = `${PACE_LABELS[view.pace]}: ${deepSpeedWords(view.speed)}`;
     },
   };
