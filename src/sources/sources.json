@@ -969,6 +969,11 @@
     "url": "https://doi.org/10.25921/fd45-gt74",
     "licence": "NOAA, public domain"
   },
+  "evans1997": {
+    "name": "Evans et al. 1997",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/386262a0"
+  },
   "evans2000": {
     "name": "Evans 2000",
     "kind": "paper",
@@ -1210,6 +1215,11 @@
     "name": "Gulick et al. 2019",
     "kind": "paper",
     "url": "https://doi.org/10.1073/pnas.1909479116"
+  },
+  "gumsley2017": {
+    "name": "Gumsley et al. 2017",
+    "kind": "paper",
+    "url": "https://doi.org/10.1073/pnas.1608824114"
   },
   "gvp": {
     "name": "Global Volcanism Program",
@@ -1725,6 +1735,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1130/B37245.1",
     "licence": "CC BY 4.0"
+  },
+  "kopp2005": {
+    "name": "Kopp et al. 2005",
+    "kind": "paper",
+    "url": "https://doi.org/10.1073/pnas.0504878102"
   },
   "kopp2016": {
     "name": "Kopp et al. 2016",
@@ -2851,6 +2866,11 @@
     "url": "https://doi.org/10.1051/0004-6361/201629272",
     "licence": "CC BY 4.0"
   },
+  "pu2016": {
+    "name": "Pu et al. 2016",
+    "kind": "paper",
+    "url": "https://doi.org/10.1130/G38284.1"
+  },
   "racki2020": {
     "name": "Racki 2020",
     "kind": "paper",
@@ -3519,6 +3539,11 @@
     "name": "Wang et al. 2017",
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.aaf5043"
+  },
+  "warke2020": {
+    "name": "Warke et al. 2020",
+    "kind": "paper",
+    "url": "https://doi.org/10.1073/pnas.2003090117"
   },
   "waters2016": {
     "name": "Waters et al. 2016",

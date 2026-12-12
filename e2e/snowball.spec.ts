@@ -1,6 +1,7 @@
 /**
  * Feature: Snowball Earth (#1547). The Cryogenian's snowball glaciations marked in deep time
- * where their records lay, and a place's card: how it began, lasted and ended, and whose.
+ * where their records lay, and a place's card: how it began, lasted and ended, and whose; the
+ * Makganyene's rocks where they are today (#1551).
  */
 
 import { collectProblems, expect, globeRendered, test } from './support';
@@ -54,6 +55,14 @@ test('the Snowball Earth layer marks the Sturtian’s places, and a card says ho
     for (let step = 0; step < 32; step += 1) await slider.press('ArrowRight');
     await expect(globe).toHaveAttribute('data-snowball-ice', '90');
     await expect(clock).toContainText('The long freeze');
+  });
+  await test.step('Given the first snowball, 2.43 billion years ago, Then its rocks are marked where they are today, and its card has no clock (#1551)', async () => {
+    await page.goto('./?ma=2430&scale=eons&layers=snowball&cam=-28,23,3');
+    await globeRendered(page);
+    await page.locator('[data-pick="snowball:griqualand-west"]').click({ force: true });
+    await expect(card).toContainText('Makganyene glaciation');
+    await expect(card).toContainText('no plate model drawn here reaches back');
+    await expect(card.getByRole('button', { name: 'Watch it in its own time' })).toHaveCount(0);
   });
   expect(problems).toEqual([]);
 });
