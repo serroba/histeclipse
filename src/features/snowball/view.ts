@@ -3,6 +3,7 @@
  * marked at a moment and where the plates had them, when play eases, and a place's card.
  */
 
+import type { PlaySpan } from '../../deepTime/playEase';
 import type { SnowballModel } from '../../deepTime/sketch';
 import { snowballSiteThen, type SnowballSite, type SnowballSites } from '../../data/snowball';
 import type { GeoPoint, ViewState } from '../../state/viewState';
@@ -73,6 +74,17 @@ export function snowballMarks(data: SnowballSites, ma: number): DrawnMark[] {
 /** When the glaciations began and ended, Ma, and the Makganyene's dated end: play eases near each. */
 export function snowballMoments(): number[] {
   return [MAKGANYENE.ended, ...GLACIATIONS.flatMap((each) => [each.began, each.ended])];
+}
+
+/**
+ * The glaciations as spans play slows through (#1566), older end first, so each can be watched
+ * as it passes: the Makganyene's between its bracketing dates.
+ */
+export function snowballSpans(): PlaySpan[] {
+  return [
+    [MAKGANYENE.began, MAKGANYENE.ended],
+    ...GLACIATIONS.map((each): PlaySpan => [each.began, each.ended]),
+  ];
 }
 
 /** The glaciations whose start deep time passed playing from `from` towards today to `to`. */

@@ -83,6 +83,9 @@ describe('the features as mounted together', () => {
   it('gathers the finds play eases near, none from those that have none (#1077)', () => {
     Object.assign(fossils.shown, { finds: () => [66, 252] });
     expect(features.finds(base)).toEqual([66, 252]);
+    // And the spans it slows through (#1566).
+    Object.assign(fossils.shown, { spans: () => [[717.5, 658.5]] });
+    expect(features.spans(base)).toEqual([[717.5, 658.5]]);
   });
 
   it('plays along the first own timeline a feature offers, or none (#1276)', () => {

@@ -8,6 +8,7 @@ import { changed } from '../state/store';
 import { begin, end } from '../util/frameLedger';
 import type { Brief, LayerLoad } from '../state/activeLayers';
 import type { HereFact } from '../sources/registry';
+import type { PlaySpan } from '../deepTime/playEase';
 import type { PlayAxis } from '../deepTime/playAxis';
 import type { StoryDate } from '../deepTime/storyDate';
 import type { Layer, ViewState } from '../state/viewState';
@@ -36,6 +37,8 @@ export interface Features {
   deepBar(state: ViewState, moment: DeepMoment): Required<DeepBarFields>;
   /** Deep time (#1077): the finds of all the features, Ma, that play eases near. */
   finds(state: ViewState): number[];
+  /** Deep time (#1566): the spans of all the features, that play slows through. */
+  spans(state: ViewState): PlaySpan[];
   /** Deep time (#1276): the first feature's own timeline play follows while it shows, if any. */
   playAxis(state: ViewState): PlayAxis | null;
   /** Deep time left. */
@@ -174,9 +177,8 @@ export function mountFeatures(
       for (const { shown } of mounted) Object.assign(fields, shown.deepBar?.(state, moment));
       return fields;
     },
-    finds(state) {
-      return mounted.flatMap(({ shown }) => shown.finds?.(state) ?? []);
-    },
+    finds: (state) => mounted.flatMap(({ shown }) => shown.finds?.(state) ?? []),
+    spans: (state) => mounted.flatMap(({ shown }) => shown.spans?.(state) ?? []),
     playAxis: (state) => firstAxis(mounted, state),
     deepOff(state) {
       for (const { shown } of mounted) shown.deep?.(state, null);

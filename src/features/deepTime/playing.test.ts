@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import type { PlaySpan } from '../../deepTime/playEase';
 import type { PlayAxis } from '../../deepTime/playAxis';
 import { createStore } from '../../state/store';
 import { defaultViewState, type ViewState } from '../../state/viewState';
@@ -11,6 +12,7 @@ function setUp(
   lessMotion = false,
   finds: readonly number[] = [],
   axis: PlayAxis | null = null,
+  spans: readonly PlaySpan[] = [],
 ) {
   const store = createStore<ViewState>({
     ...defaultViewState(new Date('2026-06-15T12:00:00Z')),
@@ -23,7 +25,7 @@ function setUp(
   const play = deepPlaying({
     store,
     shown: () => ({ oldest: 540, youngest: 0 }),
-    finds: () => finds,
+    layers: { finds: () => finds, spans: () => spans },
     axis: () => axis,
     loop: (each) => {
       tick = each;
@@ -170,6 +172,28 @@ describe('playing deep time (#1076, #1077)', () => {
     };
     expect(through([])).toBeCloseTo(1, 1);
     expect(through([110])).toBeGreaterThan(1.2);
+  });
+
+  it('Given a span of a layer on, Then play slows through it, in about the same time whatever its length (#1566)', () => {
+    // 120 to 100 Ma has no milestone: a second at Normal, six seconds as a span.
+    const through = (
+      spans: readonly PlaySpan[],
+      pace: 'normal' | 'fast' = 'normal',
+      lessMotion = false,
+    ): number => {
+      const { store, play, frames } = setUp({ ma: 120 }, lessMotion, [], null, spans);
+      play.setPace(pace);
+      play.start();
+      let took = 0;
+      while ((store.get().ma ?? 0) > 100 && took < 30) took += frames(1);
+      return took;
+    };
+    expect(through([])).toBeCloseTo(1, 1);
+    expect(through([[120, 100]])).toBeCloseTo(6, 0);
+    expect(through([[120, 100]], 'fast')).toBeCloseTo(1.8, 0);
+    // Not where it does not reach, and not with easing off.
+    expect(through([[300, 200]])).toBeCloseTo(1, 1);
+    expect(through([[120, 100]], 'normal', true)).toBeCloseTo(1, 1);
   });
 
   it('Given deep time left while playing, Then play stops', () => {

@@ -1,13 +1,14 @@
 /**
  * Playing deep time towards the present: at a pace (#1076), or a story's own speed, easing near
- * milestones and finds so they can be read as they pass (#1077), and stopping at the bar's young
+ * milestones and finds so they can be read as they pass (#1077), slowing through layers' spans
+ * so each can be watched (#1566), and stopping at the bar's young
  * end. From there, play starts again at the bar's oldest. Where a part shows its own timeline,
  * such as the temperature chart over the ice ages, play follows its pace instead (#1276).
  */
 
 import { anchorMa, MILESTONES } from '../../deepTime/milestones';
 import { speedAlong, type PlayAxis } from '../../deepTime/playAxis';
-import { easeAt } from '../../deepTime/playEase';
+import { easeAt, spanCap, type PlaySpan } from '../../deepTime/playEase';
 import { axisPlayhead, playhead, type AxisPlayhead } from '../../deepTime/playhead';
 import { DEFAULT_PACE, paceShare, paceSpeed, type Pace } from '../../deepTime/playSpeed';
 import { roundMa } from '../../deepTime/scale';
@@ -15,12 +16,20 @@ import type { Store } from '../../state/store';
 import type { DeepBarWindow } from '../../state/timeZoom';
 import type { ViewState } from '../../state/viewState';
 
+/** What the layers on give play (#1077, #1566). */
+export interface PlayLayers {
+  /** What play eases near besides the milestones, Ma: the finds of the layers on. */
+  finds(state: ViewState): readonly number[];
+  /** What play slows through, each taking about the same time (#1566): the layers' spans. */
+  spans(state: ViewState): readonly PlaySpan[];
+}
+
 export interface PlayingParts {
   readonly store: Pick<Store<ViewState>, 'get' | 'set'>;
   /** The part of the span the bar shows. */
   shown(state: ViewState): DeepBarWindow;
-  /** What play eases near besides the milestones, Ma: the finds of the layers on. */
-  finds(state: ViewState): readonly number[];
+  /** The layers on: their finds play eases near, and their spans it slows through. */
+  readonly layers: PlayLayers;
   /** A part's own timeline play follows while it shows, if any (#1276). */
   axis(state: ViewState): PlayAxis | null;
   /** A loop calling `tick` each frame with the seconds since the last, started and stopped. */
@@ -112,9 +121,13 @@ export function deepPlaying(parts: PlayingParts): Playing {
     const full = speed();
     const share =
       easing && storySpeed === null
-        ? easeAt(ma, full, [...MILESTONE_MARKS, ...parts.finds(state)])
+        ? easeAt(ma, full, [...MILESTONE_MARKS, ...parts.layers.finds(state)])
         : 1;
-    const next = Math.max(youngest, head.step(ma, full * share, seconds));
+    const eased = easing && storySpeed === null;
+    const cap = eased
+      ? spanCap(ma, parts.layers.spans(state), paceShare(pace))
+      : Number.POSITIVE_INFINITY;
+    const next = Math.max(youngest, head.step(ma, Math.min(full * share, cap), seconds));
     store.set((now) => ({ ...now, ma: next }));
     if (next <= youngest) stop();
   }

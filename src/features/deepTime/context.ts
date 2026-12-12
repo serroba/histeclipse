@@ -10,6 +10,7 @@ import type { DeepScale, ViewState } from '../../state/viewState';
 import type { DeepTimeView } from '../../ui/deepTimeBar';
 import type { Span } from '../../ui/spanSwitch';
 import type { PlayAxis } from '../../deepTime/playAxis';
+import type { PlayLayers } from './playing';
 import type { StoryDate } from '../../deepTime/storyDate';
 import type { ZoomTarget } from '../../state/timeZoom';
 
@@ -67,8 +68,8 @@ export interface DeepTimeContext extends PartContext {
   storyPlay(play: boolean): boolean;
   /** The layers' and surfaces' part of the bar for the moment, drawing them. */
   bar(state: ViewState, moment: DeepMoment): Gathered;
-  /** The finds of the layers on, Ma, that play eases near (#1077). */
-  finds(state: ViewState): readonly number[];
+  /** The layers on: their finds play eases near (#1077), and their spans it slows through (#1566). */
+  readonly layers: PlayLayers;
   /** A layer's own timeline play follows while it shows, if any (#1276). */
   playAxis(state: ViewState): PlayAxis | null;
   /** Out of deep time: what its layers and surfaces drew goes. */

@@ -37,6 +37,7 @@ function body(): FeatureInstance & { readonly shows: unknown[]; readonly picks: 
     action: () => ({ label: 'act', run: () => undefined }),
     here: () => ({ title: 'Volcanoes', text: 'here', why: 'volcanoes' }),
     finds: () => [66],
+    spans: () => [[252, 251]],
     load: () => null,
   };
 }
@@ -54,6 +55,7 @@ describe('a feature whose code loads when first wanted (#220)', () => {
     expect(shown.action?.()).toBeNull();
     expect(shown.here?.(base)).toBeNull();
     expect(shown.finds?.(base)).toEqual([]);
+    expect(shown.spans?.(base)).toEqual([]);
     expect(front.watches(on)).toEqual([on.layers]);
     expect(front.picks).toBeUndefined();
   });
@@ -76,6 +78,7 @@ describe('a feature whose code loads when first wanted (#220)', () => {
     expect(shown.action?.()?.label).toBe('act');
     expect(shown.here?.(on)).toEqual({ title: 'Volcanoes', text: 'here', why: 'volcanoes' });
     expect(shown.finds?.(on)).toEqual([66]);
+    expect(shown.spans?.(on)).toEqual([[252, 251]]);
     expect(shown.load?.()).toBeNull();
     // Mounted, picks go straight to it, and loading is not asked again.
     shown.pick?.('8');

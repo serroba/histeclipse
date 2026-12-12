@@ -11,6 +11,7 @@
  * styles a `.css` file in its folder (#382).
  */
 
+import type { PlaySpan } from '../deepTime/playEase';
 import type { PlayAxis } from '../deepTime/playAxis';
 import type { StoryDate } from '../deepTime/storyDate';
 import type { Pace } from '../deepTime/playSpeed';
@@ -256,6 +257,11 @@ export interface FeatureInstance {
   deepBar?(state: ViewState, moment: DeepMoment): DeepBarFields;
   /** Deep time (#1077): the moments, Ma, of the finds its layer shows, that play eases near. */
   finds?(state: ViewState): readonly number[];
+  /**
+   * Deep time (#1566): stretches its layer shows, older end first, Ma, that play slows through,
+   * each taking about the same time, so it can be watched as it passes.
+   */
+  spans?(state: ViewState): readonly PlaySpan[];
   /**
    * Deep time (#1276): its own timeline that play follows while it shows, such as the
    * temperature chart's pace over the ice ages; null while it does not.

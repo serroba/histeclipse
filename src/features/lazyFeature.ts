@@ -96,6 +96,7 @@ export function lazyFeature<const Needs extends Capability>(front: FeatureFront<
         action: () => body?.action?.() ?? null,
         here: (state) => body?.here?.(state) ?? null,
         finds: (state) => body?.finds?.(state) ?? [],
+        spans: (state) => body?.spans?.(state) ?? [],
       };
     },
   });
