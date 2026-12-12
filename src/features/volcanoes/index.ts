@@ -12,8 +12,9 @@ export const volcanoesFeature = lazyFeature({
   id: 'volcanoes',
   needs: NEEDS,
   picks: 'volcano',
-  // On or off with its layer, and only on the globe, in historical time.
-  watches: (state) => [state.layers, state.mode, state.ma],
+  // On or off with its layer, and only on the globe, in historical time; and the one dating
+  // method whose eruptions alone show (#1485).
+  watches: (state) => [state.layers, state.mode, state.ma, state.dated],
   wanted: (state) => state.layers.has('volcanoes') && state.mode === 'globe' && state.ma === null,
   body: () => import('./body').then(({ mountVolcanoes }) => mountVolcanoes),
 });
