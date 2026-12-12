@@ -11,7 +11,9 @@ import { cavesFeature } from './caves';
 import { datesFeature } from './dates';
 import { EXTINCTION_EARTH_PARTS, extinctionsFeature } from './extinctions';
 import { airFeature, platesFeature } from './deepSurfaces';
-import { feathersFeature } from './feathers';
+import { FEATHERS_STORY, feathersFeature } from './feathers';
+import { FLOWERS_STORY, flowersFeature } from './flowers';
+import { TREES_STORY, treesFeature } from './trees';
 import { fossilsFeature } from './fossils';
 import { genomesFeature } from './genomes';
 import { humansFeature } from './humans';
@@ -34,7 +36,7 @@ import { telescopesFeature } from './telescopes';
 import { temperatureFeature } from './temperature';
 import { volcanoesFeature } from './volcanoes';
 import { waysFeature } from './ways';
-import type { Feature } from './feature';
+import type { Feature, FinderStory } from './feature';
 
 /** The features' parts of the Earth shader (#379), built into the globe when it is made. */
 export const FEATURE_EARTH_PARTS: readonly EarthPart[] = [
@@ -54,12 +56,17 @@ export function earthShaderFor(
   return { now, later: FEATURE_EARTH_PARTS, deepTime: start.ma !== null };
 }
 
+/** The features' stories the animals' finder offers above the animals (#1575). */
+export const FINDER_STORIES: readonly FinderStory[] = [FEATHERS_STORY, FLOWERS_STORY, TREES_STORY];
+
 export const FEATURES: readonly Feature[] = [
   // First, in this order: their names and markers go on the globe before the others', as they did.
   empiresFeature,
   impactsFeature,
   extinctionsFeature,
   feathersFeature,
+  flowersFeature,
+  treesFeature,
   snowballFeature,
   spacecraftFeature,
   asteroidsFeature,

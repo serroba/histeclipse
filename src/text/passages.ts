@@ -41,6 +41,8 @@ const PASSAGE_KINDS = [
   'telescope',
   'extinction',
   'animal',
+  // A fossil find of a story layer (feathered animals, flowers): placed where its rocks lay.
+  'find',
 ] as const;
 export type PassageKind = (typeof PASSAGE_KINDS)[number];
 
@@ -80,7 +82,7 @@ export type Passage = v.InferOutput<typeof PassageSchema>;
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const PassagesSchema = v.pipe(
   v.strictObject({
-    schemaVersion: v.literal(4),
+    schemaVersion: v.literal(5),
     ...HEADER_ADDED,
     passages: v.array(PassageSchema),
   }),

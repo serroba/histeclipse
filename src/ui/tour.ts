@@ -12,100 +12,11 @@
 
 import { element } from './dom';
 import './tour.css';
+import { TOUR_STOPS, type TourStop } from './tourStops';
+
+export type { TourStop } from './tourStops';
 
 const KEY = 'histeclipse.toured';
-
-/**
- * One pointer: the first of its targets on screen, a question a newcomer might have, and how
- * this control answers it, in everyday words rather than the site's or a field's own terms.
- */
-export interface TourStop {
-  /** Selectors, in order of preference; a stop with none on screen is passed over. */
-  readonly targets: readonly string[];
-  /** A question the control answers, as a visitor would ask it. */
-  readonly title: string;
-  /** How to get the answer, naming the buttons as they read on screen. */
-  readonly text: string;
-  /** One thing to do now, to see it work. */
-  readonly try?: string;
-}
-
-/** Dates first, then the top's tools and views, then the rail at the side. */
-const TOUR_STOPS: readonly TourStop[] = [
-  {
-    targets: ['.time-scale'],
-    title: 'How far back in time can I go?',
-    text:
-      'All the way to the birth of the Earth. These buttons set how much of the past the bar ' +
-      'below covers: Industrial era is the last 270 years; Holocene the 11,700 years since the ' +
-      'last ice age ended; Ice ages the last 2.6 million years; 540 Myr (million years) the age ' +
-      'of animals; and 4.6 Gyr (billion years) the whole life of the planet. That far back, ' +
-      'the bar counts years ago, and Ma means a million years ago.',
-    try:
-      'After the tour, tap Ice ages and drag the bar to near its right end, about 20,000 ' +
-      'years ago, then turn the globe to the north: ice covered much of North America and Europe.',
-  },
-  {
-    targets: ['.history-track:not(.cycle-track)'],
-    title: 'What did the world look like back then?',
-    text:
-      'Drag along this bar to move through time: the globe and the notes beside it change to ' +
-      'show that moment. ▶ lets the years run by themselves. − shows more time on the bar and ' +
-      '+ less, for a closer look at a few years.',
-    try: 'Press ▶ and watch the years go by.',
-  },
-  {
-    targets: ['.timeline'],
-    title: 'What happened in a particular year?',
-    text:
-      'Type a year in the box and press Enter. ‹ and › step one year back or forward, and ⇅ ' +
-      'opens a wheel to spin to a year. Beside it, CE (the same as AD) switches to BCE for the ' +
-      'years before year 1, also called BC.',
-    try: 'Type 1900 and press Enter, then press ▶ to watch the world change since then.',
-  },
-  {
-    targets: ['.hud-tools'],
-    title: 'Where do I start?',
-    text:
-      'Explore lists ready-made places to visit, grouped by subject (space, the Earth, life, ' +
-      'people) with the questions each one answers. Layers picks what is drawn on the globe, ' +
-      'such as temperatures, ocean currents, volcanoes or empires. Animals follows an animal’s ' +
-      'family back through time. Search finds a place, an event or a word.',
-    try:
-      'Open Explore: each place in it lists the questions it answers, such as “What did an ' +
-      'ancient eclipse look like?”',
-  },
-  {
-    targets: ['.viewpoints'],
-    title: 'What would I see from somewhere else?',
-    text:
-      'Orbit lets you spin the Earth freely, as from space. Moon from Earth shows the Moon as ' +
-      'it looked from the ground that day. Earth from Moon and Earthrise put you on the Moon, ' +
-      'looking back home. Sky shows the sky above you at that moment, day or night, with the ' +
-      'stars where people saw them then.',
-    try: 'Tap Sky and drag to look around. By day the stars are faint, as they are outside.',
-  },
-  {
-    targets: ['.zoom-parts'],
-    title: 'How big is our corner of space?',
-    text:
-      'Slide to move away from the Earth: past the Moon, out to the planets circling the Sun, ' +
-      'and on beyond Neptune to the icy belt at the edge. The names jump straight to each ' +
-      'distance; + and − move in or out a step.',
-    try: 'Tap Planets to see where the Earth is among its neighbours.',
-  },
-  {
-    targets: ['.rail-icons'],
-    title: 'What else can I show?',
-    text:
-      'Each icon here adds something to the view: spacecraft, eclipses, volcanoes, empires, ' +
-      'warming, ocean currents and more. Tap one to switch it on, and again to switch it off; ' +
-      'rest the pointer on an icon, or open the last one, All layers, to read the names. Why ' +
-      'here? tells you what is at any spot ' +
-      'you tap on the globe, and where that information comes from.',
-    try: 'Switch on Eclipses: the year’s eclipses appear on the bar; pick one to see where the Moon’s shadow fell.',
-  },
-];
 
 function seenBefore(storage: Storage | null): boolean {
   try {
@@ -289,10 +200,92 @@ function follower(place: () => void, open: () => boolean): { follow(): void; can
   };
 }
 
+/** The bubble's buttons, and the replay, to what they do: `at`, the stop shown. */
+function wire(
+  bubble: Bubble,
+  replay: HTMLButtonElement,
+  tour: {
+    readonly at: () => number;
+    readonly show: (index: number, step?: 1 | -1) => void;
+    readonly stop: () => void;
+    readonly start: (focus?: boolean) => void;
+  },
+): void {
+  bubble.next.addEventListener('click', () => {
+    tour.show(tour.at() + 1);
+  });
+  bubble.back.addEventListener('click', () => {
+    tour.show(tour.at() - 1, -1);
+  });
+  bubble.close.addEventListener('click', tour.stop);
+  replay.addEventListener('click', () => {
+    tour.start(true);
+  });
+}
+
+/** What a visitor can press. */
+const CONTROLS = 'button, a[href], input, select, summary, [role="button"]';
+
+/**
+ * Whether pressing `control` takes the visitor somewhere of their own (#1593): anything but the
+ * control the tour rings, or one of its buttons that opens a panel or the full view over it. The
+ * tour then steps aside rather than cover what they opened.
+ */
+export function leadsElsewhere(control: Element, ringed: Element | null): boolean {
+  if (ringed?.contains(control) !== true) return true;
+  return (
+    control.hasAttribute('aria-controls') ||
+    control.hasAttribute('aria-haspopup') ||
+    control.classList.contains('full-view')
+  );
+}
+
+/**
+ * The page-wide listeners an open tour keeps, added and taken away together: Escape, a resize,
+ * and a press on any control outside the bubble.
+ */
+function pageListeners(
+  bubble: HTMLElement,
+  on: {
+    readonly escape: () => void;
+    readonly resize: () => void;
+    readonly press: (control: Element) => void;
+  },
+): { on(): void; off(): void } {
+  const onKey = (event: KeyboardEvent): void => {
+    if (event.key === 'Escape') on.escape();
+  };
+  const onResize = (): void => {
+    on.resize();
+  };
+  const onPress = (event: Event): void => {
+    const pressed = event.target instanceof Element ? event.target.closest(CONTROLS) : null;
+    if (pressed !== null && !bubble.contains(pressed)) on.press(pressed);
+  };
+  return {
+    on: () => {
+      document.addEventListener('keydown', onKey);
+      window.addEventListener('resize', onResize);
+      // Before the press acts, so the tour is gone before a panel opens under it.
+      document.addEventListener('click', onPress, true);
+    },
+    off: () => {
+      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', onResize);
+      document.removeEventListener('click', onPress, true);
+    },
+  };
+}
+
+/**
+ * The tour; `welcome`, the first visit's welcome line, waits while it runs and comes back when the
+ * visitor ends it (#1593), rather than two "start here"s at once.
+ */
 export function createTour(
   within: ParentNode,
   storage: Storage | null = localStorageOrNull(),
   stops: readonly TourStop[] = TOUR_STOPS,
+  welcome: HTMLElement | null = null,
 ): Tour {
   const ring = element('div', { class: 'tour-ring', 'aria-hidden': 'true' });
   ring.hidden = true;
@@ -310,9 +303,13 @@ export function createTour(
   };
   const settling = follower(place, open);
   const watch = new ResizeObserver(place);
-  const onKey = (event: KeyboardEvent): void => {
-    if (event.key === 'Escape') stop();
-  };
+  const listeners = pageListeners(bubble.root, {
+    escape: stop,
+    resize: place,
+    press: (control) => {
+      if (leadsElsewhere(control, target)) end(false);
+    },
+  });
   const nextOnScreen = (index: number, step: 1 | -1): number =>
     firstOnScreen(within, shown, index, step);
 
@@ -339,33 +336,28 @@ export function createTour(
     shown = stops.filter((each) => onScreen(within, each.targets) !== null);
     if (shown.length === 0) return;
     bubble.root.hidden = false;
-    document.addEventListener('keydown', onKey);
-    window.addEventListener('resize', place);
+    welcome?.classList.add('tour-waiting');
+    listeners.on();
     show(0);
     if (focus) bubble.next.focus();
   }
 
-  function stop(): void {
+  /** End it, remembered; `welcomeBack` when the visitor ended it, not when they went elsewhere. */
+  function end(welcomeBack: boolean): void {
     if (!open()) return;
     bubble.root.hidden = true;
     ring.hidden = true;
     watch.disconnect();
     settling.cancel();
-    document.removeEventListener('keydown', onKey);
-    window.removeEventListener('resize', place);
+    listeners.off();
+    if (welcomeBack) welcome?.classList.remove('tour-waiting');
     remember(storage);
   }
+  function stop(): void {
+    end(true);
+  }
 
-  bubble.next.addEventListener('click', () => {
-    show(at + 1);
-  });
-  bubble.back.addEventListener('click', () => {
-    show(at - 1, -1);
-  });
-  bubble.close.addEventListener('click', stop);
-  replay.addEventListener('click', () => {
-    start(true);
-  });
+  wire(bubble, replay, { at: () => at, show, stop, start });
 
   return {
     elements: [ring, bubble.root],
@@ -383,8 +375,13 @@ export function createTour(
  * bare visit once the page has loaded and drawn: the rail and the bottom bar come in after the
  * page is laid out, and a stop measured before then would ring the wrong place, or be passed over.
  */
-export function mountTour(root: HTMLElement, line: HTMLElement, firstVisit: boolean): Tour {
-  const tour = createTour(root);
+export function mountTour(
+  root: HTMLElement,
+  line: HTMLElement,
+  firstVisit: boolean,
+  welcome: HTMLElement | null = null,
+): Tour {
+  const tour = createTour(root, undefined, TOUR_STOPS, welcome);
   root.append(...tour.elements);
   line.append(tour.replay);
   const begin = (): void => {

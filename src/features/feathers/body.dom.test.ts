@@ -15,7 +15,10 @@ function fakeContext(options: { failing?: boolean } = {}) {
   const drawn: unknown[] = [];
   const cards: MarkerCardContent[] = [];
   const refresh = vi.fn();
+  const opened: unknown[] = [];
+  const chartSlot = document.createElement('div');
   const context = {
+    deepTime: { chartSlot },
     base: '/',
     fetchJson: () =>
       options.failing === true
@@ -24,9 +27,10 @@ function fakeContext(options: { failing?: boolean } = {}) {
     globe: { addLayer: () => ({ update: (input: unknown) => drawn.push(input) }) },
     notify: vi.fn(),
     cards: { show: (card: MarkerCardContent) => cards.push(card), open: () => true },
+    anchors: { open: (anchor: unknown) => opened.push(anchor) },
     refresh,
   } as unknown as FeatureContext<Capability>;
-  return { context, drawn, cards, refresh };
+  return { context, drawn, cards, refresh, chartSlot, opened };
 }
 
 const marked = (drawn: readonly unknown[]) =>
@@ -95,6 +99,26 @@ describe('the feathered animals, the feature’s body', () => {
     expect(fake.cards).toEqual([]);
   });
 
+  it('shows “How feathers evolved” above the slider while on, its dots opening their cards', async () => {
+    const fake = fakeContext();
+    const shown = mountFeathers(fake.context);
+    shown.show?.(on, JD);
+    const figure = fake.chartSlot.querySelector<HTMLElement>('[data-testid="feather-figure"]');
+    expect(figure?.hidden).toBe(false);
+    // No ages yet: the tree has no dots.
+    expect(fake.chartSlot.querySelectorAll('[data-find]')).toHaveLength(0);
+    await vi.waitFor(() => {
+      expect(fake.refresh).toHaveBeenCalled();
+    });
+    shown.show?.(on, JD);
+    expect(fake.chartSlot.querySelectorAll('[data-find]')).toHaveLength(sites.sites.length);
+    // Nomingia lived far from 150 Ma, unmarked on the globe, yet its dot opens its card.
+    fake.chartSlot.querySelector<HTMLElement>('[data-find="nomingia"]')?.click();
+    expect(fake.cards.map((card) => card.title)).toEqual(['Nomingia gobiensis']);
+    shown.show?.(off, JD);
+    expect(figure?.hidden).toBe(true);
+  });
+
   it('says so when the places cannot be loaded', async () => {
     const fake = fakeContext({ failing: true });
     const shown = mountFeathers(fake.context);
@@ -105,5 +129,38 @@ describe('the feathered animals, the feature’s body', () => {
     shown.show?.(on, JD);
     expect(shown.said?.()).toBe('Could not load the feathered finds’ places.');
     expect(shown.load?.()).toMatchObject({ state: 'failed' });
+  });
+
+  it('opens a find named at its moment though the plates have no place to mark it: the amber', async () => {
+    const fake = fakeContext();
+    const shown = mountFeathers(fake.context);
+    const amber: ViewState = { ...on, ma: 98.8 };
+    shown.show?.(amber, JD);
+    await vi.waitFor(() => {
+      expect(fake.refresh).toHaveBeenCalled();
+    });
+    shown.show?.(amber, JD);
+    expect(marked(fake.drawn)).toEqual([]);
+    shown.pick?.('amber-wings');
+    expect(fake.cards.map((card) => card.title)).toEqual(['Two enantiornithine wings in amber']);
+    // Named before the moment is shown, it opens once it is.
+    shown.show?.({ ...on, ma: 150 }, JD);
+    shown.pick?.('amber-wings');
+    expect(fake.cards).toHaveLength(1);
+    shown.show?.(amber, JD);
+    expect(fake.cards).toHaveLength(2);
+  });
+
+  it('hands over to the living birds: the figure’s last line opens their story as an anchor', async () => {
+    const fake = fakeContext();
+    const shown = mountFeathers(fake.context);
+    shown.show?.(on, JD);
+    await vi.waitFor(() => {
+      expect(fake.refresh).toHaveBeenCalled();
+    });
+    fake.chartSlot.querySelector<HTMLElement>('[data-testid="feather-birds"]')?.click();
+    expect(fake.opened).toEqual([
+      expect.objectContaining({ view: 'life=birds:53211', pick: 'life:birds-53211' }),
+    ]);
   });
 });

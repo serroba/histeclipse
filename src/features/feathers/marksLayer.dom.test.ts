@@ -2,13 +2,13 @@
 import { describe, expect, it } from 'vitest';
 
 import sites from '../../../public/data/feathers.json';
-import type { FeatherSites } from '../../data/feathers';
+import type { StoryFinds } from '../../data/storyFinds';
 import type { GeoPoint } from '../../core/geo';
 import type { LayerHost, SurfacePin } from '../../globe/layerHost';
 import { featherMarksLayer } from './marksLayer';
 import { featherMarks } from './view';
 
-const DATA = sites as FeatherSites;
+const DATA = sites as StoryFinds;
 
 function layer() {
   const shown: (readonly SurfacePin[] | null)[] = [];
@@ -31,9 +31,9 @@ describe('the feathered finds on the globe', () => {
     made.update(featherMarks(DATA, 150));
     const pins = shown.at(-1) ?? [];
     expect(pins.map((pin) => [pin.element.textContent, pin.element.className])).toEqual([
-      ['Sciurumimus albersdoerferi', 'empire-label feather-mark is-stage-I'],
-      ['Archaeopteryx? The isolated feather', 'empire-label feather-mark is-stage-V'],
-      ['Archaeopteryx, the Berlin specimen', 'empire-label feather-mark is-stage-V'],
+      ['Sciurumimus albersdoerferi', 'empire-label find-mark feather-mark is-stage-I'],
+      ['Archaeopteryx? The isolated feather', 'empire-label find-mark feather-mark is-stage-V'],
+      ['Archaeopteryx, the Berlin specimen', 'empire-label find-mark feather-mark is-stage-V'],
     ]);
     expect(pins[0]?.element.dataset['pick']).toBe('feather:sciurumimus');
     expect(pins[0]?.element.getAttribute('aria-label')).toBe('Sciurumimus albersdoerferi: details');
@@ -44,7 +44,7 @@ describe('the feathered finds on the globe', () => {
     const { made, shown } = layer();
     made.update(featherMarks(DATA, 75));
     const classes = (shown.at(-1) ?? []).map((pin) => pin.element.className);
-    expect(classes).toContain('empire-label feather-mark is-stage-indirect');
+    expect(classes).toContain('empire-label find-mark feather-mark is-stage-indirect');
   });
 
   it('Given the same finds as time plays on, Then they are moved with their plates, not laid out again', () => {

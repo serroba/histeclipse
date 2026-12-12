@@ -45,6 +45,7 @@ from histeclipse_pipeline.eruptions import fetch_eruptions
 from histeclipse_pipeline.extinctions import fetch_extinctions
 from histeclipse_pipeline.extremes import fetch_extremes
 from histeclipse_pipeline.feathers import fetch_feathers
+from histeclipse_pipeline.flowers import fetch_flowers
 from histeclipse_pipeline.fossils import fetch_fossils
 from histeclipse_pipeline.gw150914 import fetch_gw150914
 from histeclipse_pipeline.gw170817 import fetch_gw170817
@@ -145,6 +146,7 @@ from histeclipse_pipeline.temperature_records import fetch_temperature_records
 from histeclipse_pipeline.time_tree import fetch_time_trees
 from histeclipse_pipeline.timezones import fetch_timezones
 from histeclipse_pipeline.tree_of_life import fetch_tree_of_life
+from histeclipse_pipeline.trees import fetch_trees
 from histeclipse_pipeline.vectors import moon_vectors, sample_times, sun_vectors, write_vectors
 from histeclipse_pipeline.volcanic_aod import fetch_volcanic_aod
 from histeclipse_pipeline.volcanoes import fetch_volcanoes
@@ -399,6 +401,18 @@ def feathers(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Write the feathered finds' places, and where each lay at its time (PALEOMAP)."""
     count = fetch_feathers(args.out)
     return _say(f"wrote {count} feathered finds' places to {args.out}")
+
+
+def flowers(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the flowering plants' finds' places, and where each lay at its time (PALEOMAP)."""
+    count = fetch_flowers(args.out)
+    return _say(f"wrote {count} flowering plants' finds' places to {args.out}")
+
+
+def trees(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the trees' finds' places, and where each lay at its time (PALEOMAP)."""
+    count = fetch_trees(args.out)
+    return _say(f"wrote {count} trees' finds' places to {args.out}")
 
 
 def volcanoes(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1159,10 +1173,20 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         "write the feathered finds' places, and where each lay at its time (PALEOMAP)",
         "output JSON file",
     ),
+    "flowers": (
+        flowers,
+        "write the flowering plants' finds' places, and where each lay at its time (PALEOMAP)",
+        "output JSON file",
+    ),
     "timezones": (
         timezones,
         "write each time zone's place, to open the globe over the reader's region",
         "output file",
+    ),
+    "trees": (
+        trees,
+        "write the trees' finds' places, and where each lay at its time (PALEOMAP)",
+        "output JSON file",
     ),
     "volcanoes": (
         volcanoes,

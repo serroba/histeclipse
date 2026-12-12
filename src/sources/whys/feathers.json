@@ -47,7 +47,8 @@
     "cockx2026",
     "pbdb",
     "gplates",
-    "paleodem"
+    "paleodem",
+    "lindgren2015"
   ],
   "how": "Feathers are not in the Paleobiology Database, so the finds are kept by hand: each read in its describing paper’s full text, and checked against it a second time; the cards quote the papers’ own words. Each find’s place is the locality its paper gives, or the Paleobiology Database’s where the paper gives none, and the card says which. Each is carried back to when it lived on the PALEOMAP reconstruction (Scotese), the deep-time maps’ model, by the GPlates Web Service, every 5 million years, and marked from 5 million years before its age to 5 million after. Many finds lie close together in north-east China, so their marks overlap. Each find’s feathers are placed on Prum’s stages of feather growth, from a hollow filament (stage I) to the closed vane (IV) and the asymmetric vane of flight feathers (V); where its paper says the feathers are too faint to type, it says so, and some finds give only indirect evidence, such as a fused tail bone that carried a fan of feathers. Where a find is argued, such as the filaments of pterosaurs and plant-eating dinosaurs, or whether a feather is Archaeopteryx’s, the card gives each side with its paper. The two enantiornithine wings in amber come from Myanmar, where amber’s mining and trade are tied to armed conflict; their card says so, with the Society of Vertebrate Paleontology’s position and an answer to it. The plate model has no place for the amber when the birds lived, so it is not marked. What could not be read in full was left out, though it is often cited: Velociraptor’s quill knobs, Yutyrannus, and Unwin & Martill’s case against pterosaur feathers among others; where a card names that case, it says it could not be read."
 }

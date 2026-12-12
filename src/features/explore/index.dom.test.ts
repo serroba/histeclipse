@@ -5,23 +5,25 @@ import { defaultViewState } from '../../state/viewState';
 import { mountExplore } from '.';
 
 describe('Explore on the page', () => {
-  it('Given a destination picked, Then its anchor opens; Search opens Search; the view marks the one arrived at', () => {
-    const openAnchor = vi.fn();
-    const query = vi.fn();
+  it('Given a destination picked, Then its view opens, every other story ended; Search opens Search; the view marks the one arrived at', () => {
+    const query = vi.fn<(change: (current: string) => string) => void>();
     const open = vi.fn();
     const part = mountExplore({
-      opener: { anchor: openAnchor, query },
+      opener: { anchor: vi.fn(), query },
       search: { open },
       famous: document.createElement('button'),
-      animals: document.createElement('button'),
+      animals: { button: document.createElement('button'), storyLayers: ['feathers'] },
       tree: { openTreeAt: vi.fn() },
     });
     document.body.append(part.button, part.dialog);
     part.button.click();
     document.querySelector<HTMLButtonElement>('[data-destination="moon-landings"]')?.click();
-    const [[anchor]] = openAnchor.mock.calls as [[{ body: string; view: string }]];
-    expect(anchor.body).toBe('moon');
-    expect(anchor.view).toContain('explore=moon-landings');
+    const change = query.mock.calls[0]?.[0] ?? ((current: string) => current);
+    // An animal's story and the feathers' end; a layer the reader chose stays (#1612).
+    const opened = new URLSearchParams(change('life=mammals:1:2&layers=feathers,empires&ma=150'));
+    expect(opened.get('explore')).toBe('moon-landings');
+    expect(opened.has('life')).toBe(false);
+    expect(opened.get('layers')).toBe('empires,spacecraft');
     part.show({ ...defaultViewState(new Date()), explore: 'moon-landings' });
     expect(
       document.querySelector('[data-destination="moon-landings"]')?.getAttribute('aria-current'),
@@ -36,7 +38,7 @@ describe('Explore on the page', () => {
       opener: { anchor: vi.fn(), query },
       search: { open: vi.fn() },
       famous: document.createElement('button'),
-      animals: document.createElement('button'),
+      animals: { button: document.createElement('button'), storyLayers: ['feathers'] },
       tree: { openTreeAt: vi.fn() },
     });
     document.body.replaceChildren(part.context);
@@ -51,6 +53,30 @@ describe('Explore on the page', () => {
     );
   });
 
+  it('Given a reader who left the eclipse of Thales for deep time, When they fit the topic, Then its eclipse and its shadow come back, and the animal told meanwhile ends (#1612)', () => {
+    const query = vi.fn<(change: (current: string) => string) => void>();
+    const part = mountExplore({
+      opener: { anchor: vi.fn(), query },
+      search: { open: vi.fn() },
+      famous: document.createElement('button'),
+      animals: { button: document.createElement('button'), storyLayers: ['feathers'] },
+      tree: { openTreeAt: vi.fn() },
+    });
+    document.body.replaceChildren(part.context);
+    part.show({ ...defaultViewState(new Date()), explore: 'eclipse-of-thales', ma: 150 });
+    part.context.querySelector<HTMLButtonElement>('.explore-fit')?.click();
+    const change = query.mock.calls[0]?.[0] ?? ((current: string) => current);
+    const fitted = new URLSearchParams(
+      change('ma=150&scale=all&layers=temperature,feathers&life=mammals:1:2&cam=1,2,3'),
+    );
+    expect(fitted.get('sel')).toBe('solar:-0584-05-28');
+    expect(fitted.get('t')).toBe('-0584-05-28T16:01Z');
+    expect(fitted.get('layers')).toBe('temperature,eclipses');
+    expect(fitted.has('life')).toBe(false);
+    expect(fitted.has('ma')).toBe(false);
+    expect(fitted.get('cam')).toBe('1,2,3');
+  });
+
   it('Given Space, Then Famous eclipses is listed, and picking it opens their list and closes Explore', () => {
     const famous = document.createElement('button');
     const listed = vi.fn();
@@ -59,7 +85,7 @@ describe('Explore on the page', () => {
       opener: { anchor: vi.fn(), query: vi.fn() },
       search: { open: vi.fn() },
       famous,
-      animals: document.createElement('button'),
+      animals: { button: document.createElement('button'), storyLayers: ['feathers'] },
       tree: { openTreeAt: vi.fn() },
     });
     document.body.replaceChildren(part.button, ...part.dialogs);
@@ -75,7 +101,7 @@ describe('Explore on the page', () => {
       opener: { anchor: vi.fn(), query },
       search: { open: vi.fn() },
       famous: document.createElement('button'),
-      animals: document.createElement('button'),
+      animals: { button: document.createElement('button'), storyLayers: ['feathers'] },
       tree: { openTreeAt: vi.fn() },
     });
     document.body.replaceChildren(part.button, ...part.dialogs);
@@ -94,7 +120,7 @@ describe('Explore on the page', () => {
       opener: { anchor: vi.fn(), query: vi.fn() },
       search: { open: vi.fn() },
       famous: document.createElement('button'),
-      animals,
+      animals: { button: animals, storyLayers: [] },
       tree: { openTreeAt: vi.fn() },
     });
     document.body.replaceChildren(part.button, ...part.dialogs);
@@ -110,7 +136,7 @@ describe('Explore on the page', () => {
       opener: { anchor: vi.fn(), query: vi.fn() },
       search: { open: vi.fn() },
       famous: document.createElement('button'),
-      animals: document.createElement('button'),
+      animals: { button: document.createElement('button'), storyLayers: ['feathers'] },
       tree: { openTreeAt },
     });
     document.body.replaceChildren(part.button, ...part.dialogs);

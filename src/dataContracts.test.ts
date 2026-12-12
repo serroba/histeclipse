@@ -143,7 +143,7 @@ import { GenomesSchema } from './data/humanGenomes';
 import { RoutesSchema } from './data/humanRoutes';
 import { SpeciesSchema } from './data/humanSpecies';
 import { ExtinctionSitesSchema } from './data/extinctions';
-import { FeatherSitesSchema } from './data/feathers';
+import { StoryFindsSchema, TreeFindsSchema } from './data/storyFinds';
 import { SnowballSitesSchema } from './data/snowball';
 import { CavesSchema } from './data/caves';
 import { FossilsSchema } from './data/fossils';
@@ -311,8 +311,24 @@ const CONTRACTS: readonly Contract[] = [
     title: 'Places of the feathered finds',
     description:
       'Where each fossil with feathers, or with evidence of them, was found, from its paper or the Paleobiology Database; each place with its position every 5 million years back on the PALEOMAP reconstruction.',
-    schema: FeatherSitesSchema,
+    schema: StoryFindsSchema,
     files: ['feathers.json'],
+  },
+  {
+    id: 'flowers',
+    title: 'Places of the flowering plants’ finds',
+    description:
+      'Where each find of a flowering plant, or claim of one, was made, from its paper or the Paleobiology Database; each place with its position every 5 million years back on the PALEOMAP reconstruction.',
+    schema: StoryFindsSchema,
+    files: ['flowers.json'],
+  },
+  {
+    id: 'trees',
+    title: 'Places of the trees’ finds',
+    description:
+      'Where each fossil forest, trunk, wood or living tree of an old branch was found, from its paper, the Paleobiology Database or, where neither gives one, the town its paper names; each place with its position every 5 million years back on the PALEOMAP reconstruction.',
+    schema: TreeFindsSchema,
+    files: ['trees.json'],
   },
   {
     id: 'snowball',

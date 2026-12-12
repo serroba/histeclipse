@@ -51,6 +51,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline far-planet-vectors` | write DE441 positions of Uranus and Neptune from JPL Horizons for web tests | `test-vectors/far-planets.json` | `ssd.jpl.nasa.gov` | none |
 | `histeclipse-pipeline feathers` | write the feathered finds' places, and where each lay at its time (PALEOMAP) | `public/data/feathers.json` | `gws.gplates.org` | none |
 | `histeclipse-pipeline fetch-ephemeris` | download DE441 excerpts from JPL | `data-pipeline/.cache/de441` | `ssd.jpl.nasa.gov` | none |
+| `histeclipse-pipeline flowers` | write the flowering plants' finds' places, and where each lay at its time (PALEOMAP) | `public/data/flowers.json` | `gws.gplates.org` | none |
 | `histeclipse-pipeline fossils` | write fossil occurrences of animals and plants at their age's places (PBDB, CC BY 4.0) | `public/data/fossils.json` | `paleobiodb.org` | none |
 | `histeclipse-pipeline gbif-aggregate` | count GBIF's occurrence snapshot by class, genus and cell (on a runner near the data) | `an artifact of the GBIF snapshot aggregates workflow, read by life-living` | `api.gbif.org`<br>`doi.org`<br>`gbif-open-data-us-east-1.s3.us-east-1.amazonaws.com`<br>`www.gbif.org` | none |
 | `histeclipse-pipeline genomes` | write dated ancient genomes by 2° cell (Allen Ancient DNA Resource) | `public/data/genomes`<br>`public/data/humans` | `dataverse.harvard.edu`<br>`doi.org` | none |
@@ -135,6 +136,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline time-tree` | write each fossil group's genera through time and place (PBDB, CC BY 4.0) | `public/data/time-tree` | `paleobiodb.org` | none |
 | `histeclipse-pipeline timezones` | write each time zone's place, to open the globe over the reader's region | `public/data/timezones.json` | `data.iana.org` | none |
 | `histeclipse-pipeline tree-of-life` | write the tree of life trimmed to what the site shows (Open Tree of Life) | `public/data/tree-of-life.json` | `files.opentreeoflife.org`<br>`github.com`<br>`tree.opentreeoflife.org` | none |
+| `histeclipse-pipeline trees` | write the trees' finds' places, and where each lay at its time (PALEOMAP) | `public/data/trees.json` | `gws.gplates.org` | none |
 | `histeclipse-pipeline volcanic-aod` | write volcanic stratospheric aerosol optical depth at 550 nm, annual (HolVol) | `public/data/natural-forcing` | `doi.org`<br>`download.pangaea.de`<br>`github.com` | none |
 | `histeclipse-pipeline volcanoes` | write Holocene volcanoes and their eruptions (Smithsonian GVP), and their summaries | `public/data/volcanoes.json`<br>`public/data/volcano-details.json` | `volcano.si.edu`<br>`webservices.volcano.si.edu` | none |
 | `histeclipse-pipeline warm-past` | write temperature change at the Last Interglacial and mid-Pliocene (PMIP4, PlioMIP2) | `public/data/warmpast` | `data.ceda.ac.uk`<br>`doi.org`<br>`raw.githubusercontent.com` | none |
