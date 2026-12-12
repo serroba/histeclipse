@@ -160,6 +160,15 @@ export function crumbsFor(oldest: number, youngest: number, chart: Chart = CHART
     .sort((a, b) => b.base - b.top - (a.base - a.top));
 }
 
+/**
+ * What the bands under deep time's bar are, for a reader who has never met the names (#1571):
+ * `current`, the one the moment is in.
+ */
+export function bandsMeaning(current: string | null): string {
+  const now = current === null ? '' : ` You are in the ${current}.`;
+  return `These are the names geologists give to stretches of Earth’s past, read from the rocks and fossils laid down in them; a band too narrow for its name shows a short form, such as Pg for the Paleogene.${now} Tap a band to go to its start.`;
+}
+
 /** Each band's short name, where its name does not fit: the periods' symbols, the phases'. */
 export const BAND_SYMBOLS: Readonly<Record<string, string>> = {
   Cambrian: 'Є',

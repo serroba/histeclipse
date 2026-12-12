@@ -192,3 +192,29 @@
   opacity: 1;
   z-index: 1;
 }
+
+/* What the bands are (#1571): a small ⓘ past the bands' right end, shown where they are
+   geological (the industrial era's phases have their own note), with a finger-sized tap area. */
+.period-info {
+  position: absolute;
+  top: 3px;
+  right: -9px;
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* A sign, not a word: no dots under it. */
+.period-info.term {
+  text-decoration: none;
+}
+
+.period-info::after {
+  position: absolute;
+  inset: -13px -12px;
+  content: '';
+}
+
+.period-info:not(.term) {
+  display: none;
+}
