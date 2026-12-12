@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Group, Mesh, MeshBasicMaterial, Sprite } from 'three';
+import { Scene, type Group, type Mesh, type MeshBasicMaterial, type Sprite } from 'three';
 
 import type { LayerHost } from '../../globe/layerHost';
 import { fumesLayer } from './fumesLayer';
@@ -21,6 +21,7 @@ function layer(lessMotion = false) {
     requestRender,
     onEarth: { add: (group: Group) => added.push(group) },
     earthPart: () => lava,
+    scene: new Scene(),
   } as unknown as LayerHost);
   const group = added[0];
   if (group === undefined) throw new Error('nothing added');

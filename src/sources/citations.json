@@ -694,5 +694,7 @@
   "pu2016": "Pu, Bowring, Ramezani, Myrow, Raub, Landing, Mills, Hodgin & Macdonald (2016), Dodging snowballs: Geochronology of the Gaskiers glaciation and the first appearance of the Ediacaran biota, Geology 44, 955–958. Our summary: the Gaskiers glaciation in Newfoundland lasted under a million years, one of its deposits at most 340,000 years, too short for a snowball; though ice reached low to middle latitudes, Earth narrowly escaped a third snowball.",
   "ambientcgIce004": "ambientCG: Ice 004, a photographed material set (colour, normal and height maps), CC0 1.0; its shading and normals are the snowball's bare tropical ice close up",
   "ambientcgSnow014": "ambientCG: Snow 014, a photographed material set (colour, normal and height maps), CC0 1.0; its shading and normals are the snowball's snow close up",
-  "polyHavenSnow02": "Poly Haven: Snow 02, a scanned material set, CC0 1.0; its shading is the snowball's finest grain close up"
+  "polyHavenSnow02": "Poly Haven: Snow 02, a scanned material set, CC0 1.0; its shading is the snowball's finest grain close up",
+  "ambientcgLava001": "ambientCG: Lava 001, a material set (colour, normal and height maps), CC0 1.0; its glowing cracks are the flood lavas' hot fronts close up",
+  "ambientcgLava002": "ambientCG: Lava 002, a material set (colour, normal and height maps), CC0 1.0; its ropy crust is the flood lavas' cooled basalt close up"
 }

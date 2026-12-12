@@ -121,6 +121,8 @@ export function createEarthMeshes(
       defines: deepTime ? { PALEO: '' } : {},
     }),
   );
+  // Found by name by a layer's shell that reads the ground's uniforms (#1577).
+  earth.name = 'earth';
   const partUniforms = <Uniforms extends PartUniforms>(part: EarthPart<Uniforms>): Uniforms => {
     const own = parts.byPart.get(part);
     if (own === undefined)

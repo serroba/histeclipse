@@ -5,7 +5,7 @@
  * The puffs move on with the time that passes between the clock's moments, so they rise while
  * it plays and stand still when it is paused; for a reader who asks for less motion, they stand
  * still. Under them, lava fountains at the vents and the lava flowing over the land, by the Earth
- * shader's part (`lavaFlowsPart.ts`, #1212). A layer on the globe's host:
+ * shader's part (`lavaFlowsPart.ts`, #1212), and close up the lava's skin (`lavaSkin.ts`, #1577). A layer on the globe's host:
  * `globe.addLayer(fumesLayer)`.
  *
  * Three.js glue, covered by the Playwright suite.
@@ -30,6 +30,7 @@ import { glowTexture } from '../../globe/glowTexture';
 import type { LayerFactory } from '../../globe/layerHost';
 import { puffAt, spatterAt, ventsAround, type Fuming } from './fumesModel';
 import { LAVA_FLOWS_PART, LAVA_VENTS } from './lavaFlowsPart';
+import { lavaSkinLayer } from './lavaSkin';
 
 /** A province fuming at a moment: its centre then, how far it spreads, and how strongly. */
 export interface FumesMoment {
@@ -227,6 +228,8 @@ export const fumesLayer: LayerFactory<FumesMoment | null> = (host) => {
   const { group, sprites: puffs, glows, drops, haze } = plumes;
   host.onEarth.add(group);
   const lava = host.earthPart(LAVA_FLOWS_PART);
+  // Close up, the lava's skin over the part's drawing (#1577).
+  const skin = lavaSkinLayer(import.meta.env.BASE_URL)(host);
   let frames: readonly VentFrame[] = [];
   let centerKey = '';
   let cycle = 0;
@@ -241,6 +244,7 @@ export const fumesLayer: LayerFactory<FumesMoment | null> = (host) => {
         group.visible = false;
         last = null;
         setLava(lava, frames, null, cycle);
+        skin.update(false);
         host.requestRender();
         return;
       }
@@ -280,10 +284,14 @@ export const fumesLayer: LayerFactory<FumesMoment | null> = (host) => {
       });
       setDrops(drops, frames, cycle, fuming.lava);
       setLava(lava, frames, moment, cycle);
+      skin.update(moment.cover > 0);
       haze.material.opacity = 0.35 * fuming.haze;
       group.visible = strength > 0 || fuming.haze > 0;
       host.requestRender();
     },
-    dispose: plumes.dispose,
+    dispose() {
+      plumes.dispose();
+      skin.dispose?.();
+    },
   };
 };
