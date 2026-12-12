@@ -90,13 +90,22 @@
 
 /* Taking the tour again: a quiet link on the line under the date, with Sources. */
 .tour-replay {
+  position: relative;
   padding: 0;
   border: none;
   background: none;
   color: var(--ink-muted);
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   cursor: pointer;
+}
+
+/* A finger-high tap area round the one line it sits on, without making the panel taller; the
+   line's row gap keeps it clear of a wrapped neighbour's (#979). */
+.tour-replay::after {
+  position: absolute;
+  inset: -15px 0;
+  content: '';
 }
 
 .tour-replay:hover {
