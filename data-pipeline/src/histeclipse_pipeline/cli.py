@@ -44,6 +44,7 @@ from histeclipse_pipeline.ephemeris import Ephemeris, fetch_de441
 from histeclipse_pipeline.eruptions import fetch_eruptions
 from histeclipse_pipeline.extinctions import fetch_extinctions
 from histeclipse_pipeline.extremes import fetch_extremes
+from histeclipse_pipeline.feathers import fetch_feathers
 from histeclipse_pipeline.fossils import fetch_fossils
 from histeclipse_pipeline.gw150914 import fetch_gw150914
 from histeclipse_pipeline.gw170817 import fetch_gw170817
@@ -391,6 +392,12 @@ def extinctions(args: Arguments) -> int:  # pragma: no cover - needs network acc
     """Write the great extinctions' places, and where each lay at its time (PALEOMAP)."""
     count = fetch_extinctions(args.out)
     return _say(f"wrote {count} extinction places to {args.out}")
+
+
+def feathers(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the feathered finds' places, and where each lay at its time (PALEOMAP)."""
+    count = fetch_feathers(args.out)
+    return _say(f"wrote {count} feathered finds' places to {args.out}")
 
 
 def volcanoes(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1138,6 +1145,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "extinctions": (
         extinctions,
         "write the great extinctions' places, and where each lay at its time (PALEOMAP)",
+        "output JSON file",
+    ),
+    "feathers": (
+        feathers,
+        "write the feathered finds' places, and where each lay at its time (PALEOMAP)",
         "output JSON file",
     ),
     "timezones": (
