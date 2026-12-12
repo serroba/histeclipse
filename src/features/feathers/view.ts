@@ -18,6 +18,7 @@ import type { MarkerCardContent } from '../../ui/markerCard';
 import { claimLinks } from '../../ui/storyFinds';
 import { findStoryOn } from '../findStory';
 import { FEATHER_FINDS, STAGES, type Claim, type FeatherFind } from './finds';
+import { BERLIN_SPECIMEN } from './specimen';
 
 /**
  * The living birds' story, as the animals' finder and search open it: Avialae (PBDB 53211), the
@@ -75,6 +76,7 @@ export function featherCard(find: FeatherFind, site: StoryFindSite): MarkerCardC
   ];
   return {
     title: find.taxon,
+    ...(find.id === 'archaeopteryx-berlin' ? { model: BERLIN_SPECIMEN } : {}),
     facts: [
       ['Branch', find.branch],
       ['Specimen', find.specimen],

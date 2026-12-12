@@ -5,6 +5,38 @@
 
 import { collectProblems, expect, globeRendered, test } from './support';
 
+test('the Berlin Archaeopteryx has a credited photograph and an optional museum cast @acceptance @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  await page.goto('./?ma=150&scale=all&layers=feathers&cam=42,13,2.2');
+  await globeRendered(page);
+  await page
+    .getByTestId('feather-figure')
+    .locator('[data-find="archaeopteryx-berlin"]')
+    .click({ force: true });
+  const card = page.getByTestId('marker-card');
+  await expect(card).toBeVisible();
+  const photo = card.getByAltText(/The Berlin Archaeopteryx fossil/);
+  await expect(photo).toBeVisible();
+  await expect(photo).toHaveJSProperty('naturalWidth', 740);
+  await expect(card.getByRole('link', { name: 'CC BY-SA 3.0' })).toBeVisible();
+  await expect(card).toContainText('not a scan of the original');
+  const model = card.getByRole('link', { name: 'Explore cast in 3D (opens a new tab)' });
+  await expect(model).toHaveAttribute(
+    'href',
+    'https://sketchfab.com/3d-models/archaeopteryx-fossil-cast-eea4d66eaad34adb80969d9939835d05',
+  );
+  await expect(model).toHaveAttribute('target', '_blank');
+  await expect(model).toHaveAttribute('rel', 'noopener noreferrer');
+  await expect(card.locator('iframe')).toHaveCount(0);
+  await expect.poll(() => card.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  await card.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(card).toBeHidden();
+  await expect(card.locator('iframe')).toHaveCount(0);
+  expect(problems).toEqual([]);
+});
+
 test('the Feathered animals layer marks the Jehol finds, and a card quotes the paper @acceptance', async ({
   page,
 }) => {
