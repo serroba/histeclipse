@@ -78,6 +78,9 @@ Papers for the dating-methods epic (#1484). Only open-access papers whose licenc
 
 - **DOI:** [10.5194/essd-13-4951-2021](https://doi.org/10.5194/essd-13-4951-2021). Data: [10.1594/PANGAEA.931493](https://doi.org/10.1594/PANGAEA.931493)
 - **Licence:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), paper and data.
+  - The paper's first page: "© Author(s) 2021. This work is distributed under the Creative Commons Attribution 4.0 License."
+  - Its data availability section: "Data are available in the PANGAEA repository at https://doi.org/10.1594/PANGAEA.931493 (Foucher et al., 2021)."
+  - The dataset's DOI record at DataCite ([api.datacite.org/dois/10.1594/PANGAEA.931493](https://api.datacite.org/dois/10.1594/PANGAEA.931493), read 2026-12-12) gives its title as "Global review of 137Cs and 210Pbxs fallout used for dating sediment cores" and its rights as "Creative Commons Attribution 4.0 International" (SPDX `cc-by-4.0`).
 - **Summary:** Compiles 1,351 sediment cores dated by ²¹⁰Pb and ¹³⁷Cs worldwide. Explains the two half-lives, the 1963 bomb and 1986 Chernobyl markers, and the dating models.
 - **Used by:** lead-210 and caesium-137 (#1502); the Sediment cores layer reads its PANGAEA database (doi:10.1594/PANGAEA.931493) through the pipeline's `cores` command.
 
