@@ -1,0 +1,6 @@
+{
+  "title": "Caves",
+  "what": "Caves whose stalagmites and flowstones grew at the moment shown, each dated in the rock it grew, mostly by uranium–thorium.",
+  "sources": ["sisal"],
+  "how": "Each speleothem’s span is the oldest and youngest age of its record in SISALv3; a cave is marked while one of them grew. Its clocks are the dates SISAL marks as used in its age model. Superseded records, and those published nowhere, are left out."
+}

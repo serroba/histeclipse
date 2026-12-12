@@ -143,6 +143,7 @@ import { GenomesSchema } from './data/humanGenomes';
 import { RoutesSchema } from './data/humanRoutes';
 import { SpeciesSchema } from './data/humanSpecies';
 import { ExtinctionSitesSchema } from './data/extinctions';
+import { CavesSchema } from './data/caves';
 import { FossilsSchema } from './data/fossils';
 import { RocksSchema } from './data/rocks';
 import { VolcanoesSchema, DetailsSchema as VolcanoDetailsSchema } from './data/volcanoes';
@@ -302,6 +303,14 @@ const CONTRACTS: readonly Contract[] = [
       'Where each great extinction was caused, or is held or argued to have been, and where it is dated; each place with its position every 5 million years back on the PALEOMAP reconstruction.',
     schema: ExtinctionSitesSchema,
     files: ['extinctions.json'],
+  },
+  {
+    id: 'caves',
+    title: 'Caves and their dated speleothems',
+    description:
+      'Caves from SISALv3, each with its stalagmites and flowstones: the years each grew over (years before 1950), how many of its dates uranium–thorium and radiocarbon gave, and the publications to cite (#1493).',
+    schema: CavesSchema,
+    files: ['caves.json'],
   },
   {
     id: 'fossils',

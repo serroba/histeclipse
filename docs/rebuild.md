@@ -27,6 +27,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline atmosphere` | write CO2 and methane from Antarctic ice cores, and CO2 measured at Mauna Loa (NOAA) | `public/data/atmosphere.json` | `gml.noaa.gov`<br>`www.ncei.noaa.gov` | none |
 | `histeclipse-pipeline calendars` | write Babylonian first-crescent months and Chinese months computed from DE441 | `public/data/calendars`<br>`test-vectors/calendars.json` | `ssd.jpl.nasa.gov` | none |
 | `histeclipse-pipeline carbon-budget` | write the Global Carbon Budget and each country's emissions and warming (CC BY 4.0) | `public/data/carbon-budget` | `data.icos-cp.eu`<br>`doi.org`<br>`zenodo.org` | none |
+| `histeclipse-pipeline caves` | write caves' dated speleothems: their spans and clocks (SISALv3, CC BY 4.0) | `public/data/caves.json` | `ora.ox.ac.uk` | none |
 | `histeclipse-pipeline cenogrid` | write the Cenozoic benthic isotope record, thinned (CENOGRID, CC BY 4.0) | `public/data/cenogrid` | `doi.org`<br>`doi.pangaea.de` | none |
 | `histeclipse-pipeline cesm` | write a second model's surface temperature every 10 Myr since 250 Ma (CESM) | `public/data/cesm` | `doi.org`<br>`zenodo.org` | none |
 | `histeclipse-pipeline check-pins` | report which living files (updated in place upstream) no longer match their pins | `a report, for the weekly check-pins issue` | nothing | none |

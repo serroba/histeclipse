@@ -40,7 +40,7 @@ describe('the layers', () => {
       'asteroids',
       'telescopes',
     ]);
-    // New layers join at the end: the comets (#1329) after the fossils.
-    expect(LAYERS.slice(-3)).toEqual(['fossils', 'comets', 'heliosphere']);
+    // New layers join at the end: the comets (#1329) after the fossils, the caves (#1493) last.
+    expect(LAYERS.slice(-4)).toEqual(['fossils', 'comets', 'heliosphere', 'caves']);
   });
 });

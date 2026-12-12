@@ -16,6 +16,7 @@ import { eclipses } from './eclipses';
 import { extinctions } from './extinctions';
 import { empires } from './empires';
 import { enso } from './enso';
+import { caves } from './caves';
 import { fossils } from './fossils';
 import { genomes } from './genomes';
 import { humans } from './humans';
@@ -76,6 +77,7 @@ const ALL = [
   // Added since: at the end, so links made before read the same.
   comets,
   heliosphere,
+  caves,
 ] as const;
 
 export type Layer = (typeof ALL)[number]['id'];
@@ -108,7 +110,7 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
     name: 'Space',
     layers: [eclipses, orbits, spacecraft, asteroids, comets, heliosphere, telescopes],
   },
-  { name: 'Earth', layers: [rocks, plates, impacts, volcanoes] },
+  { name: 'Earth', layers: [rocks, plates, impacts, volcanoes, caves] },
   { name: 'Life', layers: [fossils, extinctions] },
   { name: 'People', layers: [empires, ways, periods, dates, genomes, humans] },
   {

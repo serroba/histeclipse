@@ -1,0 +1,29 @@
+/* Caves with a speleothem growing (#1493; #382: CSS beside the code it styles): a small pale
+   stalagmite, a rounded spike rising from its base. */
+.empire-label.cave-mark {
+  width: 10px;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.empire-label.cave-mark::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(214 196 160 / 0.95);
+  border-radius: 50% 50% 2px 2px / 70% 70% 2px 2px;
+  box-shadow: 0 0 0 1px rgb(60 45 25 / 0.8);
+}
+
+.empire-label.cave-mark:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.empire-label.cave-mark[hidden] {
+  display: none;
+}
