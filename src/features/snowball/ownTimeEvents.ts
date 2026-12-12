@@ -11,6 +11,7 @@ import { SNOWBALL_CHOICES, type SnowballModel } from '../../deepTime/sketch';
 import { snowballScale } from '../../deepTime/snowballClock';
 import type { OwnTimeEvent } from '../ownTime';
 import { glaciationOf, type GlaciationId } from './glaciations';
+import { co2Chart } from './co2Chart';
 import { capDegrees, iceLayer } from './iceLayer';
 import { iceReach, lasted, lingersOf, phasesOf } from './phases';
 
@@ -55,6 +56,7 @@ export function snowballEvent(
       ['record', 'Where it is read in the rocks'],
       ['ice', 'The ice'],
     ],
+    proxies: [co2Chart(length)],
     lingers: lingersOf(id),
     views: [{ from: -Infinity, place, distance: ICE_DISTANCE }],
     play(tools) {

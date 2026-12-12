@@ -1,5 +1,6 @@
 /**
- * What the Sturtian's and the Marinoan's clocks say happened, and when (#1548): counted from when
+ * What the Sturtian's and the Marinoan's clocks say happened, and when (#1548), and how each
+ * broke (#1549): counted from when
  * the ice began to spread, each phase from the time its studies place it, with those studies;
  * where they disagree, each side. The ice is drawn spreading over 10,000 years, an assumption,
  * and melting over 2,000, as Hoffman et al. (2017) read Hyde et al.'s (2000) model.
@@ -22,12 +23,19 @@ export function lasted(glaciation: Glaciation): number {
   return lastedSeconds(glaciation.began, glaciation.ended);
 }
 
-/** The phases both glaciations share: the runaway, the freeze, the melt, the mixing. */
+/**
+ * The phases both glaciations share: the runaway, the freeze, how much CO₂ it took, the dust, the
+ * melt, the mixing, the cap carbonates, and the hothouse drawn down (#1549).
+ */
 interface Shared {
   readonly runaway: EventPhase;
   readonly freeze: EventPhase;
+  readonly threshold: EventPhase;
+  readonly dust: EventPhase;
   readonly melt: EventPhase;
   readonly mixing: EventPhase;
+  readonly caps: EventPhase;
+  readonly after: EventPhase;
 }
 
 function shared(length: number): Shared {
@@ -46,6 +54,20 @@ function shared(length: number): Shared {
       'With the land frozen and dry, rock barely weathers, and weathering is what takes CO₂ out of the air. Volcanoes go on adding it, over millions to tens of millions of years, until the greenhouse is strong enough to overcome the ice’s brightness.',
       ['hoffman2017', 'hoffmanSchrag2002'],
     ),
+    threshold: phase(
+      'threshold',
+      length * 0.8,
+      'How much CO₂ it took is argued',
+      'Today’s air holds about 0.0004 bar of CO₂. In Pierrehumbert’s model the ice is still nearly 30 °C short of melting at 0.2 bar; Le Hir et al.’s needs 0.29 bar, and the seafloor takes CO₂ up so fast that it might never get there. Clouds the early models missed cut the CO₂ needed 10 to 100 times (Abbot et al.): proxies and models put the end at 0.01 to 0.1 bar, and Hoffman et al. find the melt no longer a puzzle.',
+      ['pierrehumbert2004', 'pierrehumbert2005', 'leHir2008', 'abbot2012', 'hoffman2017'],
+    ),
+    dust: phase(
+      'dust',
+      length - 10 * KYR,
+      'Dust darkens the ice',
+      'As the ice flows, dust and volcanic ash may gather on its surface in the tropics, darkening it so it takes in more sunlight: in models that melts a snowball at 0.01 to 0.1 bar (Abbot & Pierrehumbert; Le Hir et al. 2010), and dust in the air warms it too (Abbot & Halevy). Dark dust may have sunk into pans of meltwater, oases for life (Hoffman 2016).',
+      ['abbotPierrehumbert2010', 'leHir2010', 'abbotHalevy2010', 'hoffman2016'],
+    ),
     melt: phase(
       'melt',
       length,
@@ -57,15 +79,29 @@ function shared(length: number): Shared {
       'mixing',
       length + MELT,
       'A fresh, hot sea over a cold one',
-      'The meltwater lies over the salty, cold deep ocean as a fresh, hot layer; the two take 10,000 to 100,000 years to mix, about 50,000 at best estimate, and as the deep warms the sea rises 40 to 50 metres more. Carbonate settles over the glacial deposits worldwide: a flood of weathering into the sea (Hoffman & Schrag), and formed mostly in fresh water (Yang et al.).',
-      ['yang2017', 'hoffmanSchrag2002'],
+      'The meltwater lies over the salty, cold deep ocean as a fresh, hot layer; the two take 10,000 to 100,000 years to mix, about 50,000 at best estimate, and as the deep warms the sea rises 40 to 50 metres more (Yang et al.).',
+      ['yang2017'],
+    ),
+    caps: phase(
+      'caps',
+      length + 20 * KYR,
+      'Cap carbonates, read two ways',
+      'Worldwide, a layer of carbonate lies straight on the glacial deposits. In one reading, the hothouse weathers the land hard and washes a flood of alkalinity into the sea (Hoffman & Schrag). In another, a fresh plume of meltwater covers the oceans for a thousand years or more and microbes lay the carbonate down in it (Shields); Yang et al. too find it formed mostly in fresh water. Le Hir et al. find weathering of the land alone too slow to supply it all during the melt.',
+      ['hoffmanSchrag2002', 'shields2005', 'yang2017', 'leHir2009'],
+    ),
+    after: phase(
+      'after',
+      length + 300 * KYR,
+      'A hothouse, drawn down slowly',
+      'With the ice gone and the CO₂ still there, the seas warm: about 40 °C at the poles and 60 °C at the equator in the meltwater, in the models Hoffman et al. cite. Weathering then draws the CO₂ down, but slowly: in some 10 million years in their reading, millions at least, as rain and runoff barely rise (Le Hir et al. 2009).',
+      ['hoffman2017', 'leHir2009'],
     ),
   };
 }
 
 /** The Sturtian's phases: the Franklin province erupting as it began, the algae after. */
 function sturtian(length: number): EventPhase[] {
-  const { runaway, freeze, melt, mixing } = shared(length);
+  const { runaway, freeze, threshold, dust, melt, mixing, caps, after } = shared(length);
   return [
     phase(
       'franklin',
@@ -83,8 +119,19 @@ function sturtian(length: number): EventPhase[] {
       'The Sturtian lasts 57 to 59 million years, dated by rhenium–osmium on three continents. Why so long is argued: little CO₂ from the mid-ocean ridges (Dutkiewicz et al.) is one answer.',
       ['hoffman2017', 'rooney2015', 'dutkiewicz2024'],
     ),
+    threshold,
+    dust,
     melt,
     mixing,
+    caps,
+    phase(
+      'evidence',
+      length + 50 * KYR,
+      'What the rocks say of the CO₂',
+      'Less than for the Marinoan: boron isotopes show no sign of very high CO₂ after the Sturtian (Kasemann et al. 2010), and nearly all the evidence for high CO₂ comes from the Marinoan, whose rocks keep it better. Hoffman et al. see no reason the Sturtian needed less to end.',
+      ['kasemann2010', 'hoffman2017'],
+    ),
+    after,
     phase(
       'algae',
       length + MYR,
@@ -92,12 +139,19 @@ function sturtian(length: number): EventPhase[] {
       'Between the Sturtian and the Marinoan, 659 to 645 million years ago, algae rise to dominate the seas, perhaps fed by nutrients the melt washed in: a new food web, a step toward animals.',
       ['brocks2017'],
     ),
+    phase(
+      'again',
+      length + 5 * MYR,
+      'Why it happened again',
+      'Hypotheses only. If weathering is held back by how much fresh rock is exposed, CO₂ takes more than 10 million years to settle, and a model with the ice’s brightness swings in and out of glaciation on that time scale (Mills et al.); the 10 to 20 million years between the Sturtian and the Marinoan match it, Hoffman et al. note.',
+      ['mills2011', 'hoffman2017'],
+    ),
   ];
 }
 
 /** The Marinoan's phases: its loosely dated start, the sea rising fast, the oxygen after. */
 function marinoan(length: number): EventPhase[] {
-  const { runaway, freeze, melt, mixing } = shared(length);
+  const { runaway, freeze, threshold, dust, melt, mixing, caps, after } = shared(length);
   return [
     phase(
       'start',
@@ -115,6 +169,8 @@ function marinoan(length: number): EventPhase[] {
       'Ash beds in its deposits show it lasted at least 4 million years, with at least some open water at times 4 million years before its end (Prave et al.); 3 to 15 million years in Hoffman et al.’s reading of the dates.',
       ['prave2016', 'hoffman2017'],
     ),
+    threshold,
+    dust,
     melt,
     phase(
       'sea',
@@ -124,12 +180,28 @@ function marinoan(length: number): EventPhase[] {
       ['myrow2018'],
     ),
     mixing,
+    caps,
+    phase(
+      'evidence',
+      length + 50 * KYR,
+      'What the rocks say of the CO₂',
+      'Barite in the Marinoan’s cap carbonate points to CO₂ at its highest in 750 million years, or to a large burst of methane (Bao et al.). Boron isotopes show the sea turning acid as it ended (Kasemann et al. 2005, 2010). Iridium from cosmic dust that gathered on the ice says it lasted at least 3 million years, most likely 12 (Bodiselitsch et al.).',
+      ['bao2008', 'kasemann2005', 'kasemann2010', 'bodiselitsch2005'],
+    ),
+    after,
     phase(
       'oxygen',
       length + 2 * MYR,
       'Oxygen in the seas',
       'Soon after the Marinoan, about 635 to 630 million years ago, the oceans gain oxygen; the Ediacaran’s large life follows.',
       ['sahoo2012'],
+    ),
+    phase(
+      'never',
+      length + 6 * MYR,
+      'Why never again',
+      'Why snowballs did not come back after these is unresolved. One proposal: oxygen rising, in the air and in the deep sea, helped keep them from starting (Tziperman et al.).',
+      ['tziperman2011'],
     ),
   ];
 }
