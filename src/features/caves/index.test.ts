@@ -23,6 +23,7 @@ function fakeContext(options: { readonly failing?: boolean } = {}) {
   const cards: MarkerCardContent[] = [];
   const refresh = vi.fn();
   const notify = vi.fn();
+  const change = vi.fn();
   const context = {
     base: '/',
     fetchJson: () =>
@@ -34,9 +35,10 @@ function fakeContext(options: { readonly failing?: boolean } = {}) {
     },
     notify,
     cards: { show: (card: MarkerCardContent) => cards.push(card), open: () => true },
+    change,
     refresh,
   } as unknown as FeatureContext<Capability>;
-  return { context, drawn, cards, refresh, notify };
+  return { context, drawn, cards, refresh, notify, change };
 }
 
 async function loaded() {
@@ -103,6 +105,29 @@ describe('the caves as a feature (#1493)', () => {
     expect(cards.at(-1)?.title).toBe(mark.cave.name);
     shown.pick?.('no-such-cave');
     expect(cards.at(-1)?.title).toBe(mark.cave.name);
+  });
+
+  it('Given only what radiocarbon dated, asked from a cave’s method card, Then only its caves, said so (#1485)', async () => {
+    const { drawn, cards, shown, change } = await loaded();
+    const mark = (drawn.at(-1) ?? [])[0];
+    if (mark === undefined) throw new Error('no cave growing then');
+    shown.pick?.(String(mark.cave.id));
+    cards.at(-1)?.related?.[0]?.run();
+    const only = cards.at(-1)?.related?.[0];
+    expect(only?.label).toMatch(/^Show only what .+ dated$/);
+    only?.run();
+    const ask = change.mock.calls.at(-1)?.[0] as (state: ViewState) => ViewState;
+    const dated = { ...on, dated: 'radiocarbon' as const };
+    expect(ask(on).dated).not.toBeNull();
+    const chip = shown.deep?.(dated, ICE);
+    const marks = drawn.at(-1) ?? [];
+    expect(marks.length).toBeLessThan((drawn.at(-2) ?? []).length);
+    for (const each of marks)
+      for (const speleothem of each.growing) expect(speleothem.dates.radiocarbon).toBeDefined();
+    const words = (chip?.note ?? [])
+      .map((part) => (typeof part === 'string' ? part : 'text' in part ? part.text : ''))
+      .join('');
+    expect(words).toMatch(/Only the caves dated by Radiocarbon: \d+ in all\. Show every cave$/);
   });
 
   it('says so when the caves cannot be loaded', async () => {
