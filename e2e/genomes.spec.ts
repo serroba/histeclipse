@@ -69,6 +69,35 @@ test('a region of genomes opens its card: labels, papers and the source @accepta
   expect(problems).toEqual([]);
 });
 
+test('showing only what radiocarbon dated, from a region’s card, counts only those genomes (#1485) @acceptance', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const card = page.getByTestId('marker-card');
+  const globe = page.getByTestId('globe');
+  await test.step('Given a region’s method card in 2500 BCE, radiocarbon', async () => {
+    await page.goto('./?t=-2499-06-01T12:00&cam=48,15,3&layers=genomes');
+    await globeRendered(page);
+    await expect(globe).toHaveAttribute('data-genomes', /^[1-9]\d*$/);
+    await page.locator('.genome-cell:visible').first().click();
+    await card.getByRole('button', { name: 'How was this dated? Radiocarbon' }).click();
+  });
+  await test.step('When they show only what it dated', async () => {
+    await card.getByRole('button', { name: 'Show only what Radiocarbon dated' }).click();
+  });
+  await test.step('Then only those genomes are counted, said so, with every genome a step away', async () => {
+    await expect(page).toHaveURL(/dated=radiocarbon/);
+    await expect(globe).toHaveAttribute('data-genomes', /^[1-9]\d*$/);
+    await openLayers(page);
+    const note = page.getByTestId('layer-note-genomes');
+    await expect(note).toContainText(/Only the genomes dated by Radiocarbon: [\d,]+ in all\.$/);
+    await page.getByRole('button', { name: 'Show every genome again' }).click();
+    await expect(page).not.toHaveURL(/dated=/);
+    await expect(note).not.toContainText('Only the genomes');
+  });
+  expect(problems).toEqual([]);
+});
+
 test('ancient genomes and radiocarbon dates stay on the globe while the years play, not resting', async ({
   page,
 }) => {
