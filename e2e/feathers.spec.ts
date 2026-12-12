@@ -27,5 +27,16 @@ test('the Feathered animals layer marks the Jehol finds, and a card quotes the p
     await expect(card).toContainText('a thin outer vane and a much wider inner vane');
     await expect(card).toContainText('Chiappe et al. 1999');
   });
+  await test.step('And “How feathers evolved” shows above the slider, its key and a note that opens', async () => {
+    await page.keyboard.press('Escape');
+    const figure = page.getByTestId('feather-figure');
+    await expect(figure).toBeVisible();
+    await expect(figure.getByTestId('feather-key')).toContainText('Asymmetric vanes (stage V)');
+    await expect(figure.locator('[data-find="confuciusornis"]')).toBeAttached();
+    const note = figure.locator('details[data-note="colour"]');
+    await note.locator('summary').click();
+    await expect(note).toHaveAttribute('open', '');
+    await expect(note.getByRole('link', { name: 'Lindgren et al. 2015' })).toBeVisible();
+  });
   expect(problems).toEqual([]);
 });

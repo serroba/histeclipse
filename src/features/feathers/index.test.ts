@@ -18,8 +18,8 @@ function mounted() {
 }
 
 describe('the feathered animals’ front, loaded with the site (#220)', () => {
-  it('asks for the cards, and is shown again as deep time changes', () => {
-    expect(feathersFeature.needs).toEqual(['cards']);
+  it('asks for the cards and deep time’s chart slot, and is shown again as deep time changes', () => {
+    expect(feathersFeature.needs).toEqual(['cards', 'deepTime']);
     expect(feathersFeature.picks).toBe('feather');
     expect(feathersFeature.watches(deep)).toEqual([
       deep.layers,

@@ -1,15 +1,19 @@
 /**
  * Feathered animals, the feature's body (#1575): loaded the first time the layer is on in deep
  * time, as its front (`index.ts`) asks. The finds' places loaded once and marked near when each
- * lived where the plates had them, a find's card when tapped, and play easing near each find.
+ * lived where the plates had them, a find's card when tapped, and play easing near each find;
+ * and "How feathers evolved", the figure in deep time's bar above the slider (`figure.ts`).
  */
 
 import { loadFeatherSites, type FeatherSites } from '../../data/feathers';
 import { loadOnce } from '../../state/loadOnce';
 import type { FeatureContext, FeatureInstance } from '../feature';
+import { createFeatherFigure, type FeatherFigure } from './figure';
 import { featherMarksLayer } from './marksLayer';
 import {
   featherCard,
+  findAges,
+  findCard,
   featherMarks,
   featherMoments,
   feathersOn,
@@ -32,6 +36,10 @@ export function mountFeathers(context: FeatureContext<FeathersNeeds>): FeatureIn
   let marks: readonly FeatherMark[] = [];
   // A find a link or search opened before its mark was drawn: its card opens once it is.
   let pending: string | null = null;
+  // Made the first time it shows; each find's age once the places are in.
+  let figure: FeatherFigure | null = null;
+  let ages: ReadonlyMap<string, number> = new Map();
+  let agesOf: FeatherSites | null = null;
 
   /** A find's card: whether it opened. */
   function openCard(id: string): boolean {
@@ -50,9 +58,19 @@ export function mountFeathers(context: FeatureContext<FeathersNeeds>): FeatureIn
         said = null;
         marks = [];
         onGlobe.update(null);
+        figure?.update(null);
         return;
       }
       const data = load.value();
+      figure ??= createFeatherFigure(context.deepTime.chartSlot, (id) => {
+        const card = agesOf === null ? null : findCard(agesOf, id);
+        if (card !== null) context.cards.show(card);
+      });
+      if (data !== null && data !== agesOf) {
+        agesOf = data;
+        ages = findAges(data);
+      }
+      figure.update({ ma: state.ma, ages });
       if (data === null) {
         load.want();
         said =
