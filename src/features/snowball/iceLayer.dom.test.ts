@@ -3,7 +3,8 @@ import { Group, Mesh, ShaderMaterial, Texture, TextureLoader } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { LayerHost } from '../../globe/layerHost';
-import { capDegrees, iceLayer, iceLayerFor, SKIN_FILES, SKIN_RADIUS } from './iceLayer';
+import { ICE_SKIN_FILES, SKIN_RADIUS } from '../../globe/skin';
+import { capDegrees, iceLayer, iceLayerFor } from './iceLayer';
 
 function layer(factory = iceLayer) {
   const onEarth = new Group();
@@ -62,7 +63,7 @@ describe('a snowball’s ice on the globe', () => {
     expect(urls).toEqual([]);
     made.update({ reach: 90, dust: 0 });
     made.update({ reach: 90, dust: 0.5 });
-    expect(urls).toEqual(SKIN_FILES.map((file) => `/base/textures/${file}`));
+    expect(urls).toEqual(ICE_SKIN_FILES.map((file) => `/base/textures/${file}`));
     expect(uniforms['skinDetail']?.value).toBeInstanceOf(Texture);
     expect(uniforms['skinReady']?.value).toBe(0);
     loaded[0]?.();
