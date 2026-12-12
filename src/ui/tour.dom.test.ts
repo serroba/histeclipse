@@ -1,0 +1,145 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import { createTour, placeBubble, type TourStop } from './tour';
+
+function storage(toured = false): Storage {
+  const items = new Map<string, string>(toured ? [['histeclipse.toured', 'yes']] : []);
+  return {
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      items.set(key, value);
+    },
+  } as unknown as Storage;
+}
+
+const STOPS: readonly TourStop[] = [
+  { targets: ['.years'], title: 'Years', text: 'Move through time.' },
+  { targets: ['.gone', '.tools'], title: 'Tools', text: 'Find your way in.' },
+  { targets: ['.nowhere'], title: 'Missing', text: 'Never shown.' },
+  { targets: ['.rail'], title: 'Rail', text: 'Zoom out.' },
+];
+
+/** A page whose controls have a size, as laid out ones do; `.gone` is folded away. */
+function page(): HTMLElement {
+  const root = document.createElement('div');
+  for (const name of ['years', 'tools', 'rail', 'gone']) {
+    const part = document.createElement('div');
+    part.className = name;
+    part.getBoundingClientRect = () =>
+      name === 'gone' ? new DOMRect(0, 0, 0, 0) : new DOMRect(10, 10, 100, 30);
+    root.append(part);
+  }
+  document.body.append(root);
+  return root;
+}
+
+function bubble(tour: ReturnType<typeof createTour>): HTMLElement {
+  const found = tour.elements.find((each) => each.classList.contains('tour'));
+  if (found === undefined) throw new Error('The tour has no bubble');
+  return found;
+}
+const titleOf = (tour: ReturnType<typeof createTour>) =>
+  bubble(tour).querySelector('.tour-title')?.textContent;
+const next = (tour: ReturnType<typeof createTour>) =>
+  bubble(tour).querySelector<HTMLButtonElement>('.tour-next');
+
+describe('the first visit tour', () => {
+  let root: HTMLElement;
+  beforeEach(() => {
+    root = page();
+  });
+  afterEach(() => {
+    document.body.replaceChildren();
+  });
+
+  it('Given a first, bare visit, Then it starts at the first stop', () => {
+    const tour = createTour(root, storage(), STOPS);
+    tour.startIfFirstVisit(true);
+    expect(bubble(tour).hidden).toBe(false);
+    expect(titleOf(tour)).toBe('Years');
+    expect(bubble(tour).querySelector('.tour-count')?.textContent).toBe('1 of 3');
+  });
+
+  it('Given a link to follow, or a visitor toured before, Then it stays away', () => {
+    const linked = createTour(root, storage(), STOPS);
+    linked.startIfFirstVisit(false);
+    expect(bubble(linked).hidden).toBe(true);
+    const back = createTour(root, storage(true), STOPS);
+    back.startIfFirstVisit(true);
+    expect(bubble(back).hidden).toBe(true);
+  });
+
+  it('Then it passes over controls not on screen, and takes the next on screen instead', () => {
+    const tour = createTour(root, storage(), STOPS);
+    tour.start();
+    next(tour)?.click();
+    expect(titleOf(tour)).toBe('Tools');
+    next(tour)?.click();
+    expect(titleOf(tour)).toBe('Rail');
+    expect(next(tour)?.textContent).toBe('Done');
+  });
+
+  it('When Done, Then it ends and is remembered', () => {
+    const kept = storage();
+    const tour = createTour(root, kept, STOPS);
+    tour.start();
+    for (let i = 0; i < 3; i += 1) next(tour)?.click();
+    expect(bubble(tour).hidden).toBe(true);
+    const again = createTour(root, kept, STOPS);
+    again.startIfFirstVisit(true);
+    expect(bubble(again).hidden).toBe(true);
+  });
+
+  it('When closed, or Escape is pressed, Then it ends', () => {
+    const tour = createTour(root, storage(), STOPS);
+    tour.start();
+    bubble(tour).querySelector<HTMLButtonElement>('.tour-close')?.click();
+    expect(bubble(tour).hidden).toBe(true);
+    tour.start();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    expect(bubble(tour).hidden).toBe(true);
+  });
+
+  it('When Back is pressed, Then it returns a stop; the first has no Back', () => {
+    const tour = createTour(root, storage(), STOPS);
+    tour.start();
+    const back = bubble(tour).querySelector<HTMLButtonElement>('.tour-back');
+    expect(back?.hidden).toBe(true);
+    next(tour)?.click();
+    back?.click();
+    expect(titleOf(tour)).toBe('Years');
+  });
+
+  it('When Show me around is pressed after it was seen, Then it starts again', () => {
+    const tour = createTour(root, storage(true), STOPS);
+    document.body.append(...tour.elements);
+    tour.replay.click();
+    expect(bubble(tour).hidden).toBe(false);
+    expect(document.activeElement).toBe(next(tour));
+  });
+});
+
+describe('where the bubble goes', () => {
+  const view = { width: 400, height: 800 };
+  const size = { width: 200, height: 100 };
+
+  it('Under its control when there is room, centred on it', () => {
+    expect(placeBubble({ top: 50, bottom: 80, left: 100, width: 200 }, size, view)).toEqual({
+      left: 100,
+      top: 92,
+    });
+  });
+
+  it('Above its control near the bottom of the window', () => {
+    expect(placeBubble({ top: 700, bottom: 760, left: 100, width: 200 }, size, view)).toEqual({
+      left: 100,
+      top: 588,
+    });
+  });
+
+  it('Inside the window at either side', () => {
+    expect(placeBubble({ top: 50, bottom: 80, left: 380, width: 20 }, size, view).left).toBe(188);
+    expect(placeBubble({ top: 50, bottom: 80, left: 0, width: 20 }, size, view).left).toBe(12);
+  });
+});

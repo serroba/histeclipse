@@ -90,4 +90,32 @@ describe('"How was this dated?" on a record’s card (#1485)', () => {
     shown[0]?.related?.[0]?.run();
     expect(shown[1]).toBe(now);
   });
+
+  it('Given the paper the record’s date comes from, Then it is first among the method card’s links', () => {
+    const { shown, show } = opened();
+    const paper = {
+      label: 'Renne et al. 2013, Science 339',
+      href: 'https://doi.org/10.1126/science.1230492',
+    };
+    withDating(
+      card,
+      { each: [['ar-ar']], of: () => 'This crater', paper },
+      show,
+    ).related?.[0]?.run();
+    expect(shown[0]?.links[0]).toEqual(paper);
+    expect(shown[0]?.links.length).toBeGreaterThan(1);
+  });
+
+  it('Given a way to show only what a method dated, Then its card offers it before the way back (#1485)', () => {
+    const { shown, show } = opened();
+    const only = vi.fn();
+    withDating(card, { each: [['u-th']], of: () => 'This find', only }, show).related?.[0]?.run();
+    const steps = shown[0]?.related ?? [];
+    expect(steps.map((step) => step.label)).toEqual([
+      'Show only what Uranium-series (U–Th) dated',
+      'Back to Somewhere',
+    ]);
+    steps[0]?.run();
+    expect(only).toHaveBeenCalledWith('u-th');
+  });
 });

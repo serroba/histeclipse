@@ -17,10 +17,10 @@ function mounted() {
 }
 
 describe('the volcanoes’ front, loaded with the site (#220)', () => {
-  it('asks for cards, the timeline and radiocarbon’s card (#1485), picks volcanoes, and watches the layers, the view and deep time', () => {
+  it('asks for cards, the timeline and radiocarbon’s card (#1485), picks volcanoes, and watches the layers, the view, deep time and the one dating method shown (#1485)', () => {
     expect(volcanoesFeature.needs).toEqual(['cards', 'timeline', 'radiocarbon', 'datingCard']);
     expect(volcanoesFeature.picks).toBe('volcano');
-    expect(volcanoesFeature.watches(on)).toEqual([on.layers, on.mode, on.ma]);
+    expect(volcanoesFeature.watches(on)).toEqual([on.layers, on.mode, on.ma, on.dated]);
   });
 
   it('Given the layer off, in the sky or in deep time, Then the eruptions’ code is not loaded', async () => {

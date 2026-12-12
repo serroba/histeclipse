@@ -18,12 +18,14 @@ import { isLineageGroup } from '../../data/lineages';
 import { loadPictures, type Pictures } from '../../data/pictures';
 import type { DeepNotePart } from '../../ui/deepChips';
 import type { MarkerCardContent } from '../../ui/markerCard';
+import { withDating } from '../../ui/datingSteps';
 import { fromAFossil } from '../../explore/related';
 import { layerTurned, roundMa } from '../../state/viewState';
 import { formatMa } from '../../time/format';
 import { errorMessage } from '../../util/errors';
 import { loadOnce } from '../../state/loadOnce';
 import { feature } from '../feature';
+import { fossilDating } from './dating';
 import { createFinds } from './finds';
 import { findsLayer } from './findsLayer';
 import { fossilLayer } from './fossilLayer';
@@ -69,6 +71,8 @@ export const fossilsFeature = feature({
     let pictures: Pictures | null = null;
     let picturesLoading = false;
     let shown: string | null = null;
+    // Whether a cell's card has opened a dating method's: pictures coming leave it be.
+    let aside = false;
     let temperatureOn = false;
 
     function cardFor(key: string): MarkerCardContent | null {
@@ -81,7 +85,7 @@ export const fossilsFeature = feature({
       const genus = cell.genera[0]?.[0];
       // Only the animal groups have a tree through time (#1522: the plants have none yet).
       const lineage = isLineageGroup(cell.group) ? cell.group : null;
-      return {
+      const content: MarkerCardContent = {
         ...fossilCard(fossils, cell, at, pictures),
         // The climate of its time (#731), at the same moment.
         related: fromAFossil(temperatureOn).map((step) => ({
@@ -101,6 +105,15 @@ export const fossilsFeature = feature({
               },
             }),
       };
+      // How they were dated (#1485): by the rock each was found in, as the database gives it.
+      return withDating(
+        content,
+        fossilDating(cell.count, () => cardFor(key) ?? content),
+        (shown) => {
+          aside = shown.title !== content.title;
+          context.cards.show(shown);
+        },
+      );
     }
 
     return {
@@ -154,6 +167,7 @@ export const fossilsFeature = feature({
         const card = cardFor(key);
         if (card === null) return;
         shown = key;
+        aside = false;
         context.cards.show(card);
         if (pictures !== null || picturesLoading) return;
         picturesLoading = true;
@@ -162,7 +176,7 @@ export const fossilsFeature = feature({
             pictures = loaded;
             // Its picture, if its card is still the one open.
             const again = shown === null ? null : cardFor(shown);
-            if (context.cards.open() && again !== null) context.cards.show(again);
+            if (context.cards.open() && !aside && again !== null) context.cards.show(again);
           },
           (error: unknown) => {
             picturesLoading = false;

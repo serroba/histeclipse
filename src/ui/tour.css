@@ -1,0 +1,119 @@
+/* The first visit's tour: a ring round one control and a bubble saying what it does. Neither
+   blocks the page; the ring lets taps through to the control it rings. */
+.tour-ring {
+  position: fixed;
+  z-index: 30;
+  border: 2px solid var(--accent);
+  border-radius: 14px;
+  box-shadow: 0 0 0 4px rgb(255 183 94 / 0.22);
+  pointer-events: none;
+  transition:
+    left 0.25s ease,
+    top 0.25s ease,
+    width 0.25s ease,
+    height 0.25s ease;
+}
+
+.tour {
+  position: fixed;
+  z-index: 31;
+  box-sizing: border-box;
+  width: min(320px, calc(100vw - 24px));
+  padding: 14px 16px 12px;
+  border: 1px solid rgb(255 183 94 / 0.45);
+  border-radius: 14px;
+  background: rgb(10 16 32 / 0.94);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.45);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.tour-ring[hidden],
+.tour[hidden],
+.tour [hidden] {
+  display: none;
+}
+
+.tour-title {
+  margin: 0 28px 4px 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tour-text {
+  margin: 0 0 10px;
+}
+
+.tour-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tour-count {
+  margin-right: auto;
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.tour-back,
+.tour-next {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--panel-border);
+  border-radius: 18px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.tour-next {
+  border-color: rgb(247 201 90 / 0.6);
+  background: rgb(247 201 90 / 0.18);
+}
+
+.tour-close {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* Taking the tour again: a quiet link on the line under the date, with Sources. */
+.tour-replay {
+  position: relative;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* A finger-high tap area round the one line it sits on, without making the panel taller; the
+   line's row gap keeps it clear of a wrapped neighbour's (#979). */
+.tour-replay::after {
+  position: absolute;
+  inset: -15px 0;
+  content: '';
+}
+
+.tour-replay:hover {
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-ring {
+    transition: none;
+  }
+}

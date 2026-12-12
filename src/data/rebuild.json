@@ -698,6 +698,11 @@
       "what": "write where the plates met: ridges, trenches and transforms",
       "writes": ["public/data/plate-boundaries"],
       "fetches": []
+    },
+    "histeclipse-snowball-sites": {
+      "what": "write the snowball glaciations' places, and where each lay at its time (Cao et al. 2024)",
+      "writes": ["public/data/snowball.json"],
+      "fetches": []
     }
   },
   "kept": {

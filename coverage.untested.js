@@ -103,7 +103,6 @@ export const UNTESTED = [
   'src/ui/deepTimeBar.ts',
   'src/ui/foldingSheet.ts',
   'src/ui/impactPathsSheet.ts',
-  'src/ui/pageLayout.ts',
   'src/ui/periodBands.ts',
   'src/ui/seaLevelChart.ts',
   'src/ui/temperatureLegend.ts',

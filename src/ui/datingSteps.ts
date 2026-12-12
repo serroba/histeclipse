@@ -21,6 +21,21 @@ export interface Dating {
    * (a summary, a photo) shows. Without it, the card as it was.
    */
   readonly again?: () => MarkerCardContent;
+  /** The paper the record's date comes from, first among the method's card's links. */
+  readonly paper?: { readonly label: string; readonly href: string };
+  /** Show only what a method dated, on the layers that can (#1485), where the feature can. */
+  readonly only?: (method: MethodId) => void;
+}
+
+/** The step on a method’s card to show only what it dated, on the layers that can. */
+function onlyStep(method: MethodId, only: (method: MethodId) => void): RelatedStep {
+  return {
+    label: `Show only what ${METHODS[method].name} dated`,
+    explain: 'The eruptions and the human finds it dated, alone, until you show them all again.',
+    run: () => {
+      only(method);
+    },
+  };
 }
 
 /** The record's card with a step for each method that dated it, opening on `show`. */
@@ -44,8 +59,10 @@ export function withDating(
       label: `How was this dated? ${METHODS[method].name}`,
       explain: of,
       run: () => {
+        const methodsCard = methodCard(method, of, dating.said?.(method));
         show({
-          ...methodCard(method, of, dating.said?.(method)),
+          ...methodsCard,
+          links: [...(dating.paper === undefined ? [] : [dating.paper]), ...methodsCard.links],
           ...(method === 'radiocarbon' && dating.calibrate !== undefined
             ? {
                 action: {
@@ -54,7 +71,7 @@ export function withDating(
                 },
               }
             : {}),
-          related: [back],
+          related: [...(dating.only === undefined ? [] : [onlyStep(method, dating.only)]), back],
         });
       },
     };

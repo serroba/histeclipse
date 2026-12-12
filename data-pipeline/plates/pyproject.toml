@@ -16,6 +16,7 @@ dependencies = [
 histeclipse-plates = "histeclipse_plates.masks:main"
 histeclipse-plate-motion = "histeclipse_plates.motion:main"
 histeclipse-plate-boundaries = "histeclipse_plates.boundaries:main"
+histeclipse-snowball-sites = "histeclipse_plates.snowball:main"
 
 [dependency-groups]
 dev = [

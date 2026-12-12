@@ -14,6 +14,7 @@ import { carbonMade } from './carbonMade';
 import { dates } from './dates';
 import { eclipses } from './eclipses';
 import { extinctions } from './extinctions';
+import { snowball } from './snowball';
 import { empires } from './empires';
 import { enso } from './enso';
 import { caves } from './caves';
@@ -77,6 +78,7 @@ const ALL = [
   // Added since: at the end, so links made before read the same.
   comets,
   heliosphere,
+  snowball,
   caves,
 ] as const;
 
@@ -110,7 +112,7 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
     name: 'Space',
     layers: [eclipses, orbits, spacecraft, asteroids, comets, heliosphere, telescopes],
   },
-  { name: 'Earth', layers: [rocks, plates, impacts, volcanoes, caves] },
+  { name: 'Earth', layers: [rocks, plates, impacts, volcanoes, snowball, caves] },
   { name: 'Life', layers: [fossils, extinctions] },
   { name: 'People', layers: [empires, ways, periods, dates, genomes, humans] },
   {

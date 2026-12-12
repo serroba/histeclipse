@@ -6,6 +6,7 @@ import impactPictures from '../../../public/data/impact-pictures.json';
 import { loadPictures } from '../../data/pictures';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
 import type { DeepChipView } from '../../ui/deepChips';
+import type { MarkerCardContent } from '../../ui/markerCard';
 import { RESTING, type Capability, type FeatureContext, type FeatureInstance } from '../feature';
 import { createOwnTime } from '../ownTime';
 import { impactsFeature } from '.';
@@ -295,9 +296,32 @@ describe('the impact craters as a feature', () => {
       readonly related: readonly { readonly run: () => void }[];
     };
     expect(card.title).toContain('Chicxulub');
-    expect(card.related).toHaveLength(1);
-    card.related[0]?.run();
+    // How it was dated (#1485), then the way to when it struck.
+    expect(card.related).toHaveLength(2);
+    card.related[1]?.run();
     expect(goTo).toHaveBeenCalledWith(expect.any(Number), 'impacts', expect.any(Object));
+  });
+
+  it('Given Chicxulub, Then its card says it was dated by argon–argon, with the paper its age comes from (#1485)', async () => {
+    const { shown, show } = await loaded(on);
+    shown.pick?.(CHICXULUB);
+    const card = show.mock.lastCall?.[0] as MarkerCardContent;
+    const step = card.related?.[0];
+    expect(step?.label).toBe('How was this dated? Argon–argon');
+    step?.run();
+    const method = show.mock.lastCall?.[0] as MarkerCardContent;
+    expect(method.title).toBe('How was this dated? Argon–argon');
+    expect(method.links[0]).toEqual({
+      label: 'Renne et al. 2013, Science 339',
+      href: 'https://doi.org/10.1126/science.1230492',
+    });
+    // Its photo coming now leaves the method's card open; back, the crater's has it.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect((show.mock.lastCall?.[0] as MarkerCardContent).title).toBe(method.title);
+    method.related?.[0]?.run();
+    const back = show.mock.lastCall?.[0] as MarkerCardContent;
+    expect(back.title).toBe(card.title);
+    expect(back.image).toBeDefined();
   });
 
   it('shows a crater’s photo and its page once they come, on the card still open (#1088)', async () => {

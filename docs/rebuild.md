@@ -140,6 +140,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-plate-boundaries` | write where the plates met: ridges, trenches and transforms | `public/data/plate-boundaries` | nothing | none |
 | `histeclipse-plate-motion` | write how far the plates have moved through the ice ages | `public/data/plates-motion.json` | nothing | none |
 | `histeclipse-plates` | write where the continents were, every 5 Myr back to 1.8 Ga (Merdith et al. 2021) | `public/data/plates` | `doi.org`<br>`zenodo.org` | none |
+| `histeclipse-snowball-sites` | write the snowball glaciations' places, and where each lay at its time (Cao et al. 2024) | `public/data/snowball.json` | nothing | none |
 
 ## Kept without a command
 

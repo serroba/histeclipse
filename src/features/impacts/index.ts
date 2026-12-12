@@ -25,7 +25,9 @@ import { strikeEvent } from './strikeEvent';
 import { strikePhasesOf } from './strikePhases';
 import type { ViewState } from '../../state/viewState';
 import { IMPACTS_CHIP, impactsChip, type ImpactsView } from './chip';
-import type { RelatedStep } from '../../ui/markerCard';
+import type { MarkerCardContent, RelatedStep } from '../../ui/markerCard';
+import { withDating } from '../../ui/datingSteps';
+import { craterDating } from './dating';
 import { whenItStruck } from '../../explore/related';
 import { loadPictures, pictureFor, type Pictures } from '../../data/pictures';
 import { errorMessage } from '../../util/errors';
@@ -94,6 +96,8 @@ function mountImpacts(context: ImpactsContext): FeatureInstance {
   let pictures: Pictures | null = null;
   let picturesAsked = false;
   let picked: Impact | null = null;
+  // Whether the crater's card has opened a dating method's (#1485): photos coming leave it be.
+  let aside = false;
   // The strikes still playing, by crater, and until when (ms): they follow their crater as the
   // plates carry it, deep time running on while they play.
   const following = new Map<string, { readonly playing: PlayingImpact; readonly until: number }>();
@@ -186,16 +190,30 @@ function mountImpacts(context: ImpactsContext): FeatureInstance {
   }
 
   /** A crater's card, with its photo and Wikipedia page once they have come (#1088). */
-  function showCard(data: Impacts, impact: Impact): void {
+  function cardOf(data: Impacts, impact: Impact): MarkerCardContent {
     const shownMa = latest?.ma ?? null;
     const card = impactCard(data, impact, shownMa ?? 0, play);
     const photo = pictureFor(pictures, String(impact.id), `The ${impact.name} impact structure`);
-    context.cards.show({
+    const content = {
       ...card,
       ...(photo.image === undefined ? {} : { image: photo.image }),
       links: [...card.links, ...photo.links],
       related: struckFrom(data, impact, shownMa, context.deepTime),
-    });
+    };
+    // How it was dated (#1485); back from a method's card, with its photo if it came meanwhile.
+    return withDating(
+      content,
+      { ...craterDating(impact.name), again: () => cardOf(data, impact) },
+      (shown) => {
+        aside = shown.title !== content.title;
+        context.cards.show(shown);
+      },
+    );
+  }
+
+  function showCard(data: Impacts, impact: Impact): void {
+    aside = false;
+    context.cards.show(cardOf(data, impact));
   }
 
   /** Load the photos once; the card still open shows its photo when they come. */
@@ -205,7 +223,8 @@ function mountImpacts(context: ImpactsContext): FeatureInstance {
     loadPictures(`${context.base}data/impact-pictures.json`, context.fetchJson).then(
       (loaded) => {
         pictures = loaded;
-        if (impacts !== null && picked !== null && context.cards.open()) showCard(impacts, picked);
+        if (impacts !== null && picked !== null && !aside && context.cards.open())
+          showCard(impacts, picked);
       },
       (error: unknown) => {
         picturesAsked = false;

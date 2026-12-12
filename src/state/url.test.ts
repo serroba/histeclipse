@@ -1,6 +1,7 @@
 import { GROWTH_MODELS } from '../deepTime/growth';
 import { THEIA_MODELS } from '../deepTime/theia';
 import { HUMAN_SPECIES } from '../data/humanClaims';
+import { METHOD_IDS } from '../sources/datingMethods';
 import { WHY_VIEWS } from '../sources/registry';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
@@ -88,6 +89,7 @@ describe('parseViewState', () => {
       waveChapter: 'source',
       explore: null,
       stand: 'orbit',
+      dated: null,
       borders: 'cliopatria',
       seenIn: null,
       yearsWindow: null,
@@ -174,6 +176,14 @@ describe('parseViewState', () => {
     expect(serializeViewState(state)).toContain('&stand=smythii');
     expect(serializeViewState({ ...state, stand: 'orbit' })).not.toContain('stand=');
     expect(parseViewState('stand=tycho', NOW).warnings[0]).toContain('stand');
+  });
+
+  it('reads and writes the one dating method whose records alone show (#1485)', () => {
+    const { state } = parseViewState('dated=u-th', NOW);
+    expect(state.dated).toBe('u-th');
+    expect(serializeViewState(state)).toContain('dated=u-th');
+    expect(serializeViewState({ ...state, dated: null })).not.toContain('dated=');
+    expect(parseViewState('dated=astrology', NOW).warnings[0]).toContain('dated');
   });
 
   it('leaves the free view out of links, so older links read the same', () => {
@@ -579,6 +589,7 @@ describe('parseViewState', () => {
             'chapter',
             'explore',
             'stand',
+            'dated',
             'borders',
             'seen',
             'ma',
@@ -683,6 +694,7 @@ describe('serializeViewState', () => {
     waveChapter: fc.constantFrom(...WAVE_CHAPTERS),
     explore: fc.option(fc.constantFrom('human-origins', 'moon-landings', 'a1'), { nil: null }),
     stand: fc.constantFrom(...MOON_STANDS),
+    dated: fc.option(fc.constantFrom(...METHOD_IDS), { nil: null }),
     borders: fc.constantFrom(...BORDER_SOURCES),
     seenIn: fc.option(
       fc.string({ minLength: 1, maxLength: 120 }).filter((name) => name.trim() === name),

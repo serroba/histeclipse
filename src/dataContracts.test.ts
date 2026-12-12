@@ -143,6 +143,7 @@ import { GenomesSchema } from './data/humanGenomes';
 import { RoutesSchema } from './data/humanRoutes';
 import { SpeciesSchema } from './data/humanSpecies';
 import { ExtinctionSitesSchema } from './data/extinctions';
+import { SnowballSitesSchema } from './data/snowball';
 import { CavesSchema } from './data/caves';
 import { FossilsSchema } from './data/fossils';
 import { RocksSchema } from './data/rocks';
@@ -303,6 +304,14 @@ const CONTRACTS: readonly Contract[] = [
       'Where each great extinction was caused, or is held or argued to have been, and where it is dated; each place with its position every 5 million years back on the PALEOMAP reconstruction.',
     schema: ExtinctionSitesSchema,
     files: ['extinctions.json'],
+  },
+  {
+    id: 'snowball',
+    title: 'Places of the snowball glaciations',
+    description:
+      'Where the Cryogenian snowball glaciations are read in the rocks, and the volcanic province argued to have set the Sturtian off; each place with its position every 5 million years back on Cao et al.’s (2024) plate model.',
+    schema: SnowballSitesSchema,
+    files: ['snowball.json'],
   },
   {
     id: 'caves',

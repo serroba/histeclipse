@@ -5,6 +5,26 @@
     "url": "https://doi.org/10.7910/DVN/FFIDCW",
     "licence": "CC0 1.0"
   },
+  "abbot2011": {
+    "name": "Abbot, Voigt & Koll 2011",
+    "kind": "paper",
+    "url": "https://doi.org/10.1029/2011JD015927"
+  },
+  "abbot2012": {
+    "name": "Abbot et al. 2012",
+    "kind": "paper",
+    "url": "https://doi.org/10.1029/2012GL052861"
+  },
+  "abbotHalevy2010": {
+    "name": "Abbot & Halevy 2010",
+    "kind": "paper",
+    "url": "https://doi.org/10.1175/2010JCLI3378.1"
+  },
+  "abbotPierrehumbert2010": {
+    "name": "Abbot & Pierrehumbert 2010",
+    "kind": "paper",
+    "url": "https://doi.org/10.1029/2009JD012007"
+  },
   "abbott2016": {
     "name": "Abbott et al. 2016 (LIGO and Virgo)",
     "kind": "paper",
@@ -70,6 +90,11 @@
     "name": "Algeo & Scheckler 1998",
     "kind": "paper",
     "url": "https://doi.org/10.1098/rstb.1998.0195"
+  },
+  "allenEtienne2008": {
+    "name": "Allen & Etienne 2008",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/ngeo355"
   },
   "allwood2006": {
     "name": "Allwood et al. 2006",
@@ -198,6 +223,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1146/annurev.earth.33.092203.122654"
   },
+  "bao2008": {
+    "name": "Bao et al. 2008",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature06959"
+  },
   "barber2003": {
     "name": "Barber 2003",
     "kind": "paper",
@@ -229,6 +259,11 @@
     "name": "Belcher et al. 2015",
     "kind": "paper",
     "url": "https://doi.org/10.1144/jgs2014-082"
+  },
+  "benn2015": {
+    "name": "Benn et al. 2015",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/ngeo2502"
   },
   "bennett2003Map": {
     "name": "Bennett et al. (2003), The Microwave Anisotropy Probe mission",
@@ -315,6 +350,11 @@
     "url": "https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/",
     "licence": "NASA, public domain"
   },
+  "bodiselitsch2005": {
+    "name": "Bodiselitsch et al. 2005",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.1104657"
+  },
   "bomEnsoEvents": {
     "name": "Past El Niño and La Niña events (Bureau of Meteorology)",
     "kind": "reference",
@@ -378,6 +418,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41467-022-28804-9"
   },
+  "brocks2017": {
+    "name": "Brocks et al. 2017",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature23457"
+  },
   "brown2015": {
     "name": "Brown et al. 2015, GEOMAGIA50.v3",
     "kind": "paper",
@@ -398,6 +443,12 @@
     "name": "Brusatte et al. 2015",
     "kind": "paper",
     "url": "https://doi.org/10.1111/brv.12128"
+  },
+  "budyko1969": {
+    "name": "Budyko 1969",
+    "kind": "paper",
+    "url": "https://doi.org/10.3402/tellusa.v21i5.10109",
+    "licence": "CC BY 4.0"
   },
   "burgess2014": {
     "name": "Burgess, Bowring & Shen 2014",
@@ -612,6 +663,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41467-020-15269-x"
   },
+  "condon2005": {
+    "name": "Condon et al. 2005",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.1107765"
+  },
   "connelly2012": {
     "name": "Connelly et al. 2012",
     "kind": "paper",
@@ -638,6 +694,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1103/RevModPhys.93.015002",
     "licence": "APS default licence (all rights reserved); facts quoted"
+  },
+  "cox2016": {
+    "name": "Cox et al. 2016",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.epsl.2016.04.016"
   },
   "cpcOni": {
     "name": "Oceanic Niño Index (NOAA CPC)",
@@ -794,6 +855,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41586-019-1543-2"
   },
+  "dutkiewicz2024": {
+    "name": "Dutkiewicz et al. 2024",
+    "kind": "paper",
+    "url": "https://doi.org/10.1130/G51669.1"
+  },
   "dutton2015": {
     "name": "Dutton et al. 2015",
     "kind": "paper",
@@ -902,6 +968,11 @@
     "kind": "dataset",
     "url": "https://doi.org/10.25921/fd45-gt74",
     "licence": "NOAA, public domain"
+  },
+  "evans2000": {
+    "name": "Evans 2000",
+    "kind": "paper",
+    "url": "https://doi.org/10.2475/ajs.300.5.347"
   },
   "evans2011": {
     "name": "Evans & Mitchell 2011",
@@ -1238,10 +1309,20 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.281.5381.1342"
   },
+  "hoffman2016": {
+    "name": "Hoffman 2016",
+    "kind": "paper",
+    "url": "https://doi.org/10.1111/gbi.12191"
+  },
   "hoffman2017": {
     "name": "Hoffman et al. 2017",
     "kind": "paper",
     "url": "https://doi.org/10.1126/sciadv.1600983"
+  },
+  "hoffmanSchrag2002": {
+    "name": "Hoffman & Schrag 2002",
+    "kind": "paper",
+    "url": "https://doi.org/10.1046/j.1365-3121.2002.00408.x"
   },
   "hoffmann2018": {
     "name": "Hoffmann et al. 2018",
@@ -1321,6 +1402,11 @@
     "url": "https://github.com/serroba/histeclipse/blob/main/public/data/humans/species.json",
     "licence": "Non-commercial use with credit",
     "nonCommercial": true
+  },
+  "hyde2000": {
+    "name": "Hyde et al. 2000",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/35013005"
   },
   "iacGtc": {
     "name": "IAC: the Gran Telescopio Canarias",
@@ -1551,6 +1637,16 @@
     "url": "https://global.jaxa.jp/press/2009/02/20090218_kaguya_e.html",
     "licence": "None stated"
   },
+  "kasemann2005": {
+    "name": "Kasemann et al. 2005",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.epsl.2004.12.006"
+  },
+  "kasemann2010": {
+    "name": "Kasemann et al. 2010",
+    "kind": "paper",
+    "url": "https://doi.org/10.1130/G30851.1"
+  },
   "kasen2017": {
     "name": "Kasen et al. 2017, the heavy elements of GW170817",
     "kind": "paper",
@@ -1749,6 +1845,26 @@
     "kind": "paper",
     "url": "https://doi.org/10.1073/pnas.1307520110"
   },
+  "leHeron2021": {
+    "name": "Le Heron et al. 2021",
+    "kind": "paper",
+    "url": "https://doi.org/10.1130/G48208.1"
+  },
+  "leHir2008": {
+    "name": "Le Hir et al. 2008",
+    "kind": "paper",
+    "url": "https://doi.org/10.1130/G24124A.1"
+  },
+  "leHir2009": {
+    "name": "Le Hir et al. 2009",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.epsl.2008.11.010"
+  },
+  "leHir2010": {
+    "name": "Le Hir et al. 2010",
+    "kind": "paper",
+    "url": "https://doi.org/10.1007/s00382-010-0748-8"
+  },
   "lebrun2013": {
     "name": "Lebrun et al. 2013",
     "kind": "paper",
@@ -1868,6 +1984,16 @@
     "name": "Lyson et al. 2019",
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.aay2268"
+  },
+  "macdonald2010": {
+    "name": "Macdonald et al. 2010",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.1183325"
+  },
+  "macdonaldWordsworth2017": {
+    "name": "Macdonald & Wordsworth 2017",
+    "kind": "paper",
+    "url": "https://doi.org/10.1002/2016GL072335"
   },
   "macrostrat": {
     "name": "Macrostrat",
@@ -2003,6 +2129,11 @@
     "url": "https://doi.org/10.1146/annurev-earth-032320-095425",
     "licence": "CC BY 4.0"
   },
+  "mills2011": {
+    "name": "Mills et al. 2011",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/ngeo1305"
+  },
   "mitTess": {
     "name": "MIT: TESS",
     "kind": "reference",
@@ -2117,6 +2248,11 @@
     "name": "Muttoni & Kent 2019",
     "kind": "paper",
     "url": "https://doi.org/10.1029/2018JB017199"
+  },
+  "myrow2018": {
+    "name": "Myrow et al. 2018",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.aap8612"
   },
   "naojSubaru": {
     "name": "NAOJ: the Subaru Telescope",
@@ -2343,6 +2479,11 @@
     "kind": "dataset",
     "url": "https://doi.org/10.7289/V53F4MVP",
     "licence": "Public domain (US government work)"
+  },
+  "nelson2020": {
+    "name": "Nelson et al. 2020",
+    "kind": "paper",
+    "url": "https://doi.org/10.1130/G47668.1"
   },
   "neuhauser2016": {
     "name": "Neuhäuser et al. 2016",
@@ -2634,6 +2775,16 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.aba1948"
   },
+  "pierrehumbert2004": {
+    "name": "Pierrehumbert 2004",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature02640"
+  },
+  "pierrehumbert2005": {
+    "name": "Pierrehumbert 2005",
+    "kind": "paper",
+    "url": "https://doi.org/10.1029/2004JD005162"
+  },
   "pilbratt2010Herschel": {
     "name": "Pilbratt et al. (2010), Herschel Space Observatory",
     "kind": "paper",
@@ -2673,6 +2824,11 @@
     "name": "Postberg et al. 2023",
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41586-023-05987-9"
+  },
+  "prave2016": {
+    "name": "Prave et al. 2016",
+    "kind": "paper",
+    "url": "https://doi.org/10.1130/G38089.1"
   },
   "prestianni2016": {
     "name": "Prestianni et al. 2016",
@@ -2777,6 +2933,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1117/1.JATIS.1.1.014003"
   },
+  "rieu2007": {
+    "name": "Rieu et al. 2007",
+    "kind": "paper",
+    "url": "https://doi.org/10.1130/G23400A.1"
+  },
   "rmgHerschel": {
     "name": "Royal Museums Greenwich: Herschel’s 40-foot",
     "kind": "reference",
@@ -2786,6 +2947,16 @@
     "name": "Robertson et al. 2013",
     "kind": "paper",
     "url": "https://doi.org/10.1002/jgrg.20018"
+  },
+  "rooney2014": {
+    "name": "Rooney et al. 2014",
+    "kind": "paper",
+    "url": "https://doi.org/10.1073/pnas.1317266110"
+  },
+  "rooney2015": {
+    "name": "Rooney et al. 2015",
+    "kind": "paper",
+    "url": "https://doi.org/10.1130/G36511.1"
   },
   "rubinObservatory": {
     "name": "Vera C. Rubin Observatory",
@@ -2832,6 +3003,11 @@
     "name": "Sahney & Benton 2008",
     "kind": "paper",
     "url": "https://doi.org/10.1098/rspb.2007.1370"
+  },
+  "sahoo2012": {
+    "name": "Sahoo et al. 2012",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature11445"
   },
   "sallanCoates2010": {
     "name": "Sallan & Coates 2010",
@@ -2962,6 +3138,11 @@
     "name": "Shen Z. et al. 2020",
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.earscirev.2019.102967"
+  },
+  "shields2005": {
+    "name": "Shields 2005",
+    "kind": "paper",
+    "url": "https://doi.org/10.1111/j.1365-3121.2005.00638.x"
   },
   "shirey1998": {
     "name": "Shirey & Walker 1998",
@@ -3241,6 +3422,11 @@
     "url": "https://www.iana.org/time-zones",
     "licence": "Public domain"
   },
+  "tziperman2011": {
+    "name": "Tziperman et al. 2011",
+    "kind": "paper",
+    "url": "https://doi.org/10.1073/pnas.1016361108"
+  },
   "uchicagoYerkes": {
     "name": "University of Chicago and Yerkes Observatory",
     "kind": "reference",
@@ -3435,6 +3621,11 @@
     "url": "https://cdsarc.cds.unistra.fr/viz-bin/cat/V/50",
     "licence": "None stated"
   },
+  "yang2017": {
+    "name": "Yang et al. 2017",
+    "kind": "paper",
+    "url": "https://doi.org/10.1130/G38920.1"
+  },
   "yeomans1981": {
     "name": "Yeomans & Kiang 1981",
     "kind": "paper",
@@ -3486,6 +3677,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.gloplacha.2026.105690",
     "licence": "CC BY 4.0"
+  },
+  "zhou2019": {
+    "name": "Zhou et al. 2019",
+    "kind": "paper",
+    "url": "https://doi.org/10.1130/G45719.1"
   },
   "zi2010": {
     "name": "Zi et al. 2010",
