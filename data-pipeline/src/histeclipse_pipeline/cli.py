@@ -59,6 +59,7 @@ from histeclipse_pipeline.impact_pictures import fetch_impact_pictures
 from histeclipse_pipeline.impacts import fetch_impacts
 from histeclipse_pipeline.julian_day import Calendar, CalendarDate, julian_day
 from histeclipse_pipeline.krapp import fetch_krapp
+from histeclipse_pipeline.lava_skin import fetch_lava_skin
 from histeclipse_pipeline.life_dated import write_life_dated
 from histeclipse_pipeline.life_door_readings import write_life_door_readings
 from histeclipse_pipeline.life_doors import write_life_doors
@@ -529,6 +530,12 @@ def ice_skin(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Write the snowball ice's skin close up: CC0 snow and ice, packed (public/textures)."""
     side = fetch_ice_skin(args.out, Path(".cache/ice-skin"))
     return _say(f"wrote the ice skin, {side} pixels a side, to {args.out}")
+
+
+def lava_skin(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the flood lavas' skin close up: CC0 lava textures, packed (public/textures)."""
+    side = fetch_lava_skin(args.out, Path(".cache/lava-skin"))
+    return _say(f"wrote the lava skin, {side} pixels a side, to {args.out}")
 
 
 def planet_keys(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1240,6 +1247,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "ice-skin": (
         ice_skin,
         "write the snowball ice's skin close up: CC0 snow and ice textures, packed",
+        "output folder (public/textures)",
+    ),
+    "lava-skin": (
+        lava_skin,
+        "write the flood lavas' skin close up: CC0 lava textures, packed",
         "output folder (public/textures)",
     ),
     "planet-keys": (

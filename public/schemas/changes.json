@@ -583,6 +583,13 @@
       "version": 3,
       "kind": "breaking",
       "what": "Three new group ids, the land plants: spore-plants, seed-plants and flowering-plants, beside the four animal groups (#1522)."
+    },
+    {
+      "contract": "genomes-aadr",
+      "date": "2026-12-12",
+      "version": 1,
+      "kind": "additive",
+      "what": "How each genome was dated: a table of datings in the AADR's words (null where it does not say), and a fifth column on each genome indexing it (#1485)."
     }
   ]
 }

@@ -14,6 +14,7 @@ import { BODY_RADIUS } from '../globe/bodyRadius';
 import { EARTH_RADIUS_KM } from '../globe/spaceFrame';
 import { CAMERA_DISTANCE_RANGE, nearestDistance, type Body } from '../state/viewState';
 import { element } from './dom';
+import { markTerm } from './terms';
 import { createZoomStops } from './zoomStops';
 import { railColumn, railIcons } from './zoomRailIcons';
 import './zoomRail.css';
@@ -125,6 +126,9 @@ export function distanceAt(position: number, scale: RailScale): number {
 }
 
 const AU_KM = 149_597_870.7;
+/** What the readout's AU means, on a tap (#1571). */
+const AU_MEANING =
+  'AU, an astronomical unit: the distance from the Earth to the Sun, about 150 million km.';
 
 /** How far from the body's centre, in words: kilometres nearby, astronomical units far out. */
 export function distanceText(distance: number, scale: RailScale): string {
@@ -316,6 +320,7 @@ export function createZoomRail(
       const words = distanceText(view.distance, scale);
       slider.setAttribute('aria-valuetext', words);
       readout.textContent = words.replace(` ${fromWords(view.body)}`, '');
+      markTerm(readout, words.includes(' AU ') ? AU_MEANING : null);
       stops.mark(view.distance);
     },
   };

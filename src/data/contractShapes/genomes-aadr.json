@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lines": 0,
+  "lines": 1,
   "shape": {
     "type": "object",
     "properties": {
@@ -84,6 +84,20 @@
           "additionalProperties": false
         }
       },
+      "datings": {
+        "type": "array",
+        "items": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
       "genomes": {
         "type": "array",
         "items": {
@@ -104,9 +118,13 @@
             {
               "type": "integer",
               "minimum": 0
+            },
+            {
+              "type": "integer",
+              "minimum": 0
             }
           ],
-          "minItems": 4
+          "minItems": 5
         }
       }
     },
@@ -120,6 +138,7 @@
       "cells",
       "groups",
       "papers",
+      "datings",
       "genomes"
     ],
     "additionalProperties": false

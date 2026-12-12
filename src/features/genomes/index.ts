@@ -15,10 +15,13 @@ import {
 import type { Person } from '../../data/genomePeople';
 import { loadOnce } from '../../state/loadOnce';
 import { withDating } from '../../ui/datingSteps';
+import type { MethodId } from '../../sources/datingMethods';
 import type { MarkerCardContent } from '../../ui/markerCard';
 import { calibrateFor } from '../calibrate';
+import { everyAgain, showOnly } from '../datedOnly';
 import { feature, travelPace } from '../feature';
 import { genomeDating } from './dating';
+import { keepDated, onlyGenomesText } from './datedOnly';
 import { genomeLayer } from './genomeLayer';
 import { peopleLoader } from './people';
 import './genomes.css';
@@ -27,8 +30,8 @@ export const genomesFeature = feature({
   id: 'genomes',
   needs: ['cards', 'timeline', 'radiocarbon', 'datingCard'],
   picks: 'genome',
-  // On or off with its layer, in historical time.
-  watches: (state) => [state.layers, state.ma],
+  // On or off with its layer, in historical time; one dating method's alone (#1485).
+  watches: (state) => [state.layers, state.ma, state.dated],
   mount(context) {
     const cellsOnGlobe = context.globe.addLayer(genomeLayer);
     const genomesLoad = loadOnce<AncientGenomes>({
@@ -39,6 +42,9 @@ export const genomesFeature = feature({
     let loadOn = false;
     let said: string | null = null;
     let year = 0;
+    // The dating method whose genomes alone show (#1485), or null for all.
+    let dated: MethodId | null = null;
+    const only = showOnly(context);
     // What was last drawn, so the moments of one year (many a second as time plays) cost nothing.
     let drawnFor = '';
     // While the years play, drawn a couple of times a second, not every frame (and not rested).
@@ -55,7 +61,8 @@ export const genomesFeature = feature({
         loadOn = on;
         const travelling = context.timeline.travelling();
         year = state.time.date.year;
-        const key = `${String(on)}:${String(travelling)}:${genomesLoad.status()}:${String(year)}`;
+        dated = state.dated;
+        const key = `${String(on)}:${String(travelling)}:${genomesLoad.status()}:${String(year)}:${String(dated)}`;
         if (key === drawnFor) return;
         if (!on) {
           drawnFor = key;
@@ -74,20 +81,22 @@ export const genomesFeature = feature({
         }
         if (!pace.due(travelling)) return;
         drawnFor = key;
-        const near = genomesNear(genomes, year);
+        const near = genomesNear(genomes, year, keepDated(genomes, dated));
         said = genomesNote(near);
+        if (dated !== null) said = `${said} ${onlyGenomesText(genomes, dated)}`;
         cellsOnGlobe.update(near.cells);
       },
       pick(cell) {
         const data = genomesLoad.value();
         if (data === null) return;
         const at = year;
-        const rows = cellRows(data, Number(cell), at);
+        const keep = keepDated(data, dated);
+        const rows = cellRows(data, Number(cell), at, keep);
         if (rows.length === 0) return;
         picked += 1;
         const ticket = picked;
         void peopleFor(data, rows).then((personAt) => {
-          const card = genomeCellCard(data, Number(cell), at, personAt);
+          const card = genomeCellCard(data, Number(cell), at, personAt, keep);
           if (ticket !== picked || card === null) return;
           const people = rows.map(personAt).filter((person): person is Person => !!person);
           const south = (data.cells[Number(cell)]?.[0] ?? 0) < 0;
@@ -97,13 +106,15 @@ export const genomesFeature = feature({
           show(
             withDating(
               card,
-              { ...genomeDating(people), calibrate: calibrateFor(context, south) },
+              { ...genomeDating(people), calibrate: calibrateFor(context, south), only },
               show,
             ),
           );
         });
       },
       said: () => said,
+      // Every genome again, from the Layers panel, while one method's alone show.
+      action: () => everyAgain('Show every genome again', dated, only),
       load: () => genomesLoad.report(loadOn),
     };
   },

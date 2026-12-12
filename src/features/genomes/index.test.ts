@@ -29,6 +29,10 @@ function fakeContext(
   const refresh = vi.fn();
   const notify = vi.fn();
   const calibrated = vi.fn();
+  let view: ViewState = on;
+  const change = vi.fn((next: (state: ViewState) => ViewState) => {
+    view = next(view);
+  });
   const context = {
     base: '/',
     fetchJson: (url: string) => {
@@ -48,13 +52,14 @@ function fakeContext(
     },
     datingCard: { open: calibrated },
     refresh,
+    change,
   } as unknown as FeatureContext<Capability>;
-  return { context, drawn, cards, refresh, notify, calibrated };
+  return { context, drawn, cards, refresh, notify, calibrated, view: () => view };
 }
 
 describe('the ancient genomes as a feature', () => {
   it('is shown again when the layers or deep time change', () => {
-    expect(genomesFeature.watches(on)).toEqual([on.layers, on.ma]);
+    expect(genomesFeature.watches(on)).toEqual([on.layers, on.ma, on.dated]);
   });
 
   it('draws nothing and says nothing while its layer is off, or in deep time', () => {
@@ -148,6 +153,50 @@ describe('the ancient genomes as a feature', () => {
     await vi.waitFor(() => {
       expect(calibrated).toHaveBeenCalledOnce();
     });
+  });
+
+  it('Given radiocarbon picked from a method card, Then only the genomes it dated are counted and carded, said so, with every genome again (#1485)', async () => {
+    const { context, drawn, cards, refresh, view } = fakeContext();
+    const shown = genomesFeature.mount(context, context);
+    shown.show?.(bronzeAge, JD);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(1);
+    });
+    shown.show?.(bronzeAge, JD);
+    const every = drawn.at(-1) as readonly { cell: number; count: number }[];
+    expect(shown.action?.()).toBeNull();
+    // From a region's card, radiocarbon's method card, and its step.
+    const top = [...every].sort((a, b) => b.count - a.count)[0];
+    shown.pick?.(String(top?.cell));
+    await vi.waitFor(() => {
+      expect(cards).toHaveLength(1);
+    });
+    cards[0]?.related?.find((step) => step.label.endsWith('Radiocarbon'))?.run();
+    const only = cards.at(-1)?.related?.[0];
+    expect(only?.label).toBe('Show only what Radiocarbon dated');
+    only?.run();
+    expect(view().dated).toBe('radiocarbon');
+    shown.show?.({ ...bronzeAge, dated: 'radiocarbon' }, JD);
+    const dated = drawn.at(-1) as readonly { cell: number; count: number }[];
+    const total = (cells: readonly { count: number }[]) =>
+      cells.reduce((sum, cell) => sum + cell.count, 0);
+    expect(total(dated)).toBeGreaterThan(0);
+    expect(total(dated)).toBeLessThan(total(every));
+    expect(shown.said?.()).toMatch(/ Only the genomes dated by Radiocarbon: [\d,]+ in all\.$/);
+    // A region's card then holds only the people radiocarbon dated.
+    shown.pick?.(String(dated[0]?.cell));
+    await vi.waitFor(() => {
+      expect(cards.at(-1)?.title).toMatch(/^Ancient genomes/);
+    });
+    const steps = cards.at(-1)?.related ?? [];
+    expect(steps.map((step) => step.label)).not.toContain(
+      'How was this dated? Archaeological context',
+    );
+    // And every genome again, from the Layers panel.
+    const again = shown.action?.();
+    expect(again?.label).toBe('Show every genome again');
+    again?.run();
+    expect(view().dated).toBeNull();
   });
 
   it('opens a region’s card without its people when they cannot be had', async () => {

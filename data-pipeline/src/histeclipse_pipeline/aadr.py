@@ -152,13 +152,19 @@ def in_order(genomes: list[Genome]) -> list[Genome]:
 
 
 def genomes_file(genomes: list[Genome]) -> dict[str, Json]:
-    """Build the site's file: tables of cells, labels and papers, then a row per individual."""
+    """Build the site's file: tables of cells, labels, papers and datings, then a row each."""
     cells = sorted({genome.cell for genome in genomes})
     groups = sorted({genome.group for genome in genomes})
     papers = sorted({(genome.publication, genome.doi) for genome in genomes})
+    # How each was dated, in the AADR's words (#1485): unstated first, then as text sorts.
+    datings = sorted(
+        {genome.person.dated_by for genome in genomes},
+        key=lambda dating: (dating is not None, dating or ""),
+    )
     cell_index = {cell: index for index, cell in enumerate(cells)}
     group_index = {group: index for index, group in enumerate(groups)}
     paper_index = {paper: index for index, paper in enumerate(papers)}
+    dating_index = {dating: index for index, dating in enumerate(datings)}
     ordered = in_order(genomes)
     return {
         "schemaVersion": 1,
@@ -178,13 +184,15 @@ def genomes_file(genomes: list[Genome]) -> dict[str, Json]:
         "cells": [[latitude, longitude] for latitude, longitude in cells],
         "groups": list(groups),
         "papers": [{"name": name, "doi": doi} for name, doi in papers],
-        # Each: cell, years before 1950, lab label, paper.
+        "datings": list(datings),
+        # Each: cell, years before 1950, lab label, paper, how it was dated.
         "genomes": [
             [
                 cell_index[genome.cell],
                 genome.bp,
                 group_index[genome.group],
                 paper_index[genome.publication, genome.doi],
+                dating_index[genome.person.dated_by],
             ]
             for genome in ordered
         ],
