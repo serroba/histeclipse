@@ -1,89 +1,101 @@
 /**
- * A snowball's ice on the globe as its clock plays (#1548): a white cap from each pole, softly
- * edged, reaching toward the equator as far as the moment says, out to the edge of the snowball
- * the reader has chosen (frozen over, a thin open band, or open tropics). An illustration. A layer
- * on the globe's host: `globe.addLayer(iceLayer)`.
+ * A snowball's ice on the globe as its clock plays (#1548): ice from each pole, softly edged,
+ * reaching toward the equator as far as the moment says, out to the edge of the snowball the
+ * reader has chosen (frozen over, a thin open band, or open tropics). It is drawn as deep time's
+ * sketch draws it, as the vignettes paint it (#1567): ridged and sunlit, blue in the troughs,
+ * dusty in the tropics late in the freeze. An illustration. A layer on the globe's host:
+ * `globe.addLayer(iceLayer)`.
  */
 
-import { CanvasTexture, Color, Group, Mesh, MeshBasicMaterial, SphereGeometry } from 'three';
+import { Mesh, ShaderMaterial, SphereGeometry } from 'three';
 
 import type { LayerFactory } from '../../globe/layerHost';
+import { ICE_SURFACE, iceDetailTexture } from '../../globe/iceShader';
 
-/** The ice at a moment: how far each cap reaches from its pole, degrees; 0 draws none. */
+/** The ice at a moment: how far each cap reaches from its pole, degrees; and its dust, 0–1. */
 export interface IceMoment {
   readonly reach: number;
+  readonly dust: number;
 }
-
-const ICE = new Color(0.94, 0.97, 1);
 
 /** The degrees from its pole a snowball's ice reaches, its edge at `edge` latitude (<0: none). */
 export function capDegrees(edge: number, share: number): number {
   return (90 - Math.max(0, edge)) * Math.min(1, Math.max(0, share));
 }
 
-/** A cap `degrees` across from its pole on +Y, made once a degree and kept. */
-function capGeometry(cache: Map<number, SphereGeometry>, degrees: number): SphereGeometry {
-  const whole = Math.min(90, Math.max(1, Math.round(degrees)));
-  const made =
-    cache.get(whole) ??
-    new SphereGeometry(1.004, 64, 16, 0, Math.PI * 2, 0, (whole * Math.PI) / 180);
-  cache.set(whole, made);
-  return made;
-}
+/** How far the rim fades, degrees of latitude. */
+const RIM = 3;
 
-/** Opaque over a cap's middle, fading out to its rim, so it has no hard edge. */
-function softEdge(): CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 1;
-  canvas.height = 64;
-  const context = canvas.getContext('2d');
-  if (context !== null) {
-    const gradient = context.createLinearGradient(0, 0, 0, 64);
-    gradient.addColorStop(0, '#fff');
-    gradient.addColorStop(0.8, '#fff');
-    gradient.addColorStop(1, '#000');
-    context.fillStyle = gradient;
-    context.fillRect(0, 0, 1, 64);
+const VERTEX = /* glsl */ `
+  #include <common>
+  #include <logdepthbuf_pars_vertex>
+  varying vec3 vLocal;
+  varying vec3 vWorldNormal;
+  void main() {
+    vLocal = position;
+    vWorldNormal = normalize(mat3(modelMatrix) * normal);
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    #include <logdepthbuf_vertex>
   }
-  return new CanvasTexture(canvas);
-}
+`;
+
+const FRAGMENT = /* glsl */ `
+  #include <logdepthbuf_pars_fragment>
+  uniform float reach;
+  uniform sampler2D iceDetail;
+  varying vec3 vLocal;
+  varying vec3 vWorldNormal;
+  vec3 srgb(vec3 c) { return pow(c, vec3(2.2)); }
+  ${ICE_SURFACE}
+  void main() {
+    #include <logdepthbuf_fragment>
+    vec3 n = normalize(vLocal);
+    float latitude = degrees(asin(clamp(n.y, -1.0, 1.0)));
+    float longitude = atan(-n.z, n.x);
+    vec2 uv = vec2(longitude / 6.283185307179586 + 0.5, latitude / 180.0 + 0.5);
+    // Covered poleward of the edge, fading over the rim; frozen over, everywhere.
+    float edge = 90.0 - reach;
+    float cover = reach >= 89.9 ? 1.0 : smoothstep(edge, edge + ${RIM.toFixed(1)}, abs(latitude));
+    if (cover <= 0.0) discard;
+    // Lit as deep time lights the globe: softly, from the viewer.
+    float facing = max(dot(normalize(vWorldNormal), normalize(cameraPosition)), 0.0);
+    gl_FragColor = vec4(iceSurface(iceDetail, uv) * (0.6 + 0.45 * facing), cover);
+    #include <colorspace_fragment>
+  }
+`;
 
 export const iceLayer: LayerFactory<IceMoment | null> = (host) => {
-  const cache = new Map<number, SphereGeometry>();
-  const edge = softEdge();
-  const material = new MeshBasicMaterial({
-    color: ICE,
-    alphaMap: edge,
+  const uniforms = {
+    reach: { value: 0 },
+    iceDust: { value: 0 },
+    iceDetail: { value: iceDetailTexture() },
+  };
+  const material = new ShaderMaterial({
+    uniforms,
+    vertexShader: VERTEX,
+    fragmentShader: FRAGMENT,
     transparent: true,
     depthWrite: false,
-    opacity: 0.9,
   });
-  const north = new Mesh(capGeometry(cache, 1), material);
-  const south = new Mesh(capGeometry(cache, 1), material);
-  // The south's cap is the north's turned over.
-  south.rotation.x = Math.PI;
-  const group = new Group();
-  group.visible = false;
-  group.add(north, south);
-  host.onEarth.add(group);
+  const geometry = new SphereGeometry(1.004, 128, 64);
+  const shell = new Mesh(geometry, material);
+  shell.name = 'snowball-ice';
+  shell.visible = false;
+  host.onEarth.add(shell);
 
   return {
     update(moment) {
       const reach = moment?.reach ?? 0;
       host.container.dataset['snowballIce'] = moment === null ? 'off' : String(Math.round(reach));
-      group.visible = reach >= 0.5;
-      if (group.visible) {
-        const geometry = capGeometry(cache, reach);
-        north.geometry = geometry;
-        south.geometry = geometry;
-      }
+      shell.visible = reach >= 0.5;
+      uniforms.reach.value = reach;
+      uniforms.iceDust.value = moment?.dust ?? 0;
       host.requestRender();
     },
     dispose() {
-      for (const geometry of cache.values()) geometry.dispose();
-      edge.dispose();
+      geometry.dispose();
       material.dispose();
-      group.removeFromParent();
+      shell.removeFromParent();
     },
   };
 };

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { SPREAD } from '../../deepTime/snowballClock';
 import { glaciationOf } from './glaciations';
-import { iceReach, lasted, lingersOf, phasesOf, RETREAT } from './phases';
+import { iceDust, iceReach, lasted, lingersOf, phasesOf, RETREAT } from './phases';
 
 describe('the snowballs’ clocks', () => {
   it('give each phase in order, every one with its sources', () => {
@@ -57,5 +57,13 @@ describe('the snowballs’ clocks', () => {
     expect(iceReach(length, length / 2)).toBe(1);
     expect(iceReach(length, length + RETREAT / 4)).toBeCloseTo(0.75);
     expect(iceReach(length, length + 2 * RETREAT)).toBe(0);
+  });
+
+  it('darken the ice with dust only in the freeze’s second half, rising to the melt (#1567)', () => {
+    const length = lasted(glaciationOf('sturtian'));
+    expect(iceDust(length, 0)).toBe(0);
+    expect(iceDust(length, length / 2)).toBe(0);
+    expect(iceDust(length, length * 0.75)).toBeCloseTo(0.5);
+    expect(iceDust(length, length)).toBe(1);
   });
 });
