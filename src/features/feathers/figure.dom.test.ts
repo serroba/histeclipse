@@ -1,0 +1,138 @@
+// @vitest-environment happy-dom
+import { describe, expect, it, vi } from 'vitest';
+
+import sites from '../../../public/data/feathers.json';
+import { FEATHER_FINDS, ORIGINS } from './finds';
+import { createFeatherFigure } from './figure';
+import { STORY_NOTES } from './notes';
+
+const AGES: ReadonlyMap<string, number> = new Map(sites.sites.map((site) => [site.id, site.ma]));
+
+function made() {
+  const slot = document.createElement('div');
+  const pick = vi.fn();
+  const figure = createFeatherFigure(slot, pick);
+  const cursor = (): Element | null => slot.querySelector('[data-testid="feather-cursor"]');
+  return { slot, pick, figure, cursor };
+}
+
+describe('“How feathers evolved”, the feathered animals’ figure (#1575)', () => {
+  it('Given no view, Then it is hidden; Given one, Then it shows, captioned', () => {
+    const { slot, figure } = made();
+    expect(figure.root.hidden).toBe(true);
+    figure.update({ ma: 124, ages: AGES });
+    expect(figure.root.hidden).toBe(false);
+    expect(slot.querySelector('figcaption')?.textContent).toBe('How feathers evolved');
+    figure.update(null);
+    expect(figure.root.hidden).toBe(true);
+  });
+
+  it('keys the five stages, drawn, and the marks for faint, indirect and argued evidence', () => {
+    const { slot } = made();
+    const entries = [...slot.querySelectorAll('[data-testid="feather-key"] li')];
+    expect(entries.map((entry) => entry.textContent)).toEqual([
+      'Filaments (stage I)',
+      'Tuft (stage II)',
+      'Branched (stage III)',
+      'Closed vanes (stage IV)',
+      'Asymmetric vanes (stage V)',
+      'Feathers, too faint to type',
+      'Indirect evidence',
+      'Argued to be feathers',
+    ]);
+    // Drawn in the marks' colours: the key explains the globe.
+    expect(slot.querySelectorAll('.feather-key svg.feather-ink')).toHaveLength(5);
+    expect(slot.querySelector('.feather-key .feather-dot.is-stage-argued')).not.toBeNull();
+    const caption = slot.querySelector('.feather-key-caption');
+    expect(caption?.textContent).toContain('Prum’s stages of feather growth');
+    expect([...(caption?.querySelectorAll('a') ?? [])].map((link) => link.textContent)).toEqual([
+      'Prum 1999',
+      'Prum & Brush 2002',
+    ]);
+  });
+
+  it('gives every find a dot, a button that opens its card, coloured by its stage', () => {
+    const { slot, figure, pick } = made();
+    figure.update({ ma: 124, ages: AGES });
+    const dots = [...slot.querySelectorAll<HTMLButtonElement>('button[data-find]')];
+    expect(dots.map((dot) => dot.dataset['find']).sort()).toEqual(
+      FEATHER_FINDS.map((find) => find.id).sort(),
+    );
+    const confuciusornis = dots.find((dot) => dot.dataset['find'] === 'confuciusornis');
+    expect(confuciusornis?.classList.contains('is-stage-V')).toBe(true);
+    expect(confuciusornis?.getAttribute('aria-label')).toBe(
+      'Confuciusornis sanctus, 124 million years ago: details',
+    );
+    confuciusornis?.click();
+    expect(pick).toHaveBeenCalledWith('confuciusornis');
+    // Between the dots: nothing to open.
+    slot.querySelector<HTMLElement>('.feather-tree-dots')?.click();
+    expect(pick).toHaveBeenCalledTimes(1);
+    // The drawing says the same in words.
+    const drawing = slot.querySelector('svg[role="img"]');
+    expect(drawing?.getAttribute('aria-label')).toContain('Avialans: ');
+    expect(drawing?.getAttribute('aria-label')).toContain('Confuciusornis sanctus, 124');
+  });
+
+  it('moves the cursor with the moment, and hides it past the axis', () => {
+    const { figure, cursor } = made();
+    figure.update({ ma: 160, ages: AGES });
+    const at160 = cursor()?.getAttribute('x1');
+    figure.update({ ma: 124, ages: AGES });
+    const at124 = cursor()?.getAttribute('x1');
+    expect(Number(at124)).toBeGreaterThan(Number(at160));
+    expect(cursor()?.getAttribute('display')).toBeNull();
+    figure.update({ ma: 30, ages: AGES });
+    expect(cursor()?.getAttribute('display')).toBe('none');
+  });
+
+  it('shows where feathers began both ways, drawn alike, and says each with its papers', () => {
+    const { slot } = made();
+    const one = slot.querySelectorAll('[data-origin="one"]');
+    const several = slot.querySelectorAll('[data-origin="several"]');
+    expect(one).toHaveLength(1);
+    expect(one[0]?.getAttribute('data-rows')).toBe('pterosaurs ornithischians theropods');
+    expect([...several].map((band) => band.getAttribute('data-rows'))).toEqual([
+      'pterosaurs',
+      'ornithischians',
+      'theropods',
+    ]);
+    const labels = [...slot.querySelectorAll('.feather-origin-label')].map((t) => t.textContent);
+    expect(labels).toEqual(['One origin, ~250–245 Ma?', 'Separate origins, 212–190 Ma?']);
+    const claims = [...slot.querySelectorAll('[data-testid="feather-origins"] li')];
+    expect(claims).toHaveLength(ORIGINS.length);
+    claims.forEach((claim, index) => {
+      expect(claim.textContent).toContain(ORIGINS[index]?.text);
+      expect(claim.querySelectorAll('a')).toHaveLength(ORIGINS[index]?.sources.length ?? -1);
+    });
+  });
+
+  it('folds each of the story’s notes, its papers linked, the unread note with none', () => {
+    const { slot } = made();
+    const notes = [...slot.querySelectorAll('details[data-note]')];
+    expect(notes.map((note) => note.querySelector('summary')?.textContent)).toEqual(
+      STORY_NOTES.map((note) => note.title),
+    );
+    const colour = slot.querySelector('details[data-note="colour"]');
+    expect([...(colour?.querySelectorAll('a') ?? [])].map((link) => link.textContent)).toContain(
+      'Lindgren et al. 2015',
+    );
+    for (const link of slot.querySelectorAll('.feather-notes a')) {
+      expect(link.getAttribute('href')).toMatch(/^https:\/\//);
+      expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+    }
+    const unread = slot.querySelector('details[data-note="unread"]');
+    expect(unread?.querySelectorAll('a')).toHaveLength(0);
+    expect(unread?.textContent).toContain('Velociraptor’s quill knobs');
+  });
+
+  it('draws the tree’s branches with their names, for keyboard and reader alike', () => {
+    const { slot } = made();
+    const names = [...slot.querySelectorAll('.feather-branch')].map((text) => text.textContent);
+    expect(names).toContain('Other paravians');
+    expect(slot.querySelector('.feather-tree-note')?.textContent).toBe(
+      'A simplified tree: branches as the finds’ papers place them.',
+    );
+    expect(slot.querySelector('.feather-figure-body')?.getAttribute('tabindex')).toBe('0');
+  });
+});

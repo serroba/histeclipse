@@ -89,6 +89,18 @@ export function featherCard(find: FeatherFind, site: FeatherSite): MarkerCardCon
   };
 }
 
+/** When each find lived, Ma, by its id: the figure's tree puts each at its age. */
+export function findAges(data: FeatherSites): ReadonlyMap<string, number> {
+  return new Map(data.sites.map((site) => [site.id, site.ma]));
+}
+
+/** A find's card by its id, from the places file, shown or not: the figure's dots open it. */
+export function findCard(data: FeatherSites, id: string): MarkerCardContent | null {
+  const find = FINDS.get(id);
+  const site = data.sites.find((candidate) => candidate.id === id);
+  return find === undefined || site === undefined ? null : featherCard(find, site);
+}
+
 /** The mark a marker's key names, if it is a find's and shown. */
 export function pickedMark(marks: readonly FeatherMark[], key: string): FeatherMark | undefined {
   return marks.find((mark) => mark.find.id === key);

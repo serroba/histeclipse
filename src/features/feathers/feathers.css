@@ -1,7 +1,8 @@
 /* The feathered finds (#1575): a dot for each, its colour by its feathers' stage, from pale teal
    filaments (I) through blue closed vanes (IV) to violet flight feathers (V); grey where too
    faint to type, a dashed ring for indirect evidence, a hatched dot where argued to be feathers.
-   Each named beside it; tap for its card. The globe behind is dark in either theme, as for the
+   Each named beside it; tap for its card. The figure's dots and key (`figure.css`) take the same
+   colours. The globe behind is dark in either theme, as for the
    extinctions' marks. */
 .empire-label.feather-mark {
   --feather: rgb(150 160 175);
@@ -21,24 +22,41 @@
   pointer-events: auto;
 }
 
-.empire-label.feather-mark.is-stage-I {
+.empire-label.feather-mark.is-stage-I,
+.feather-dot.is-stage-I,
+.feather-ink.is-stage-I {
   --feather: rgb(140 230 210);
 }
 
-.empire-label.feather-mark.is-stage-IV {
+/* Tufts (II) and branched barbs (III): no find carries them, but the figure's key draws them. */
+.feather-ink.is-stage-II {
+  --feather: rgb(120 210 228);
+}
+
+.feather-ink.is-stage-III {
+  --feather: rgb(100 186 236);
+}
+
+.empire-label.feather-mark.is-stage-IV,
+.feather-dot.is-stage-IV,
+.feather-ink.is-stage-IV {
   --feather: rgb(80 160 240);
 }
 
-.empire-label.feather-mark.is-stage-V {
+.empire-label.feather-mark.is-stage-V,
+.feather-dot.is-stage-V,
+.feather-ink.is-stage-V {
   --feather: rgb(175 110 245);
 }
 
-.empire-label.feather-mark.is-stage-indirect {
+.empire-label.feather-mark.is-stage-indirect,
+.feather-dot.is-stage-indirect {
   border-style: dashed;
   background: transparent;
 }
 
-.empire-label.feather-mark.is-stage-argued {
+.empire-label.feather-mark.is-stage-argued,
+.feather-dot.is-stage-argued {
   --feather: rgb(240 200 110);
 
   background: repeating-linear-gradient(45deg, var(--feather) 0 2px, transparent 2px 4px);
