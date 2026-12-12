@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { explainInNote, markTerm, mountTermTips, term } from './terms';
+import { markTerm, mountTermTips, term } from './terms';
 
 function page(): { root: HTMLElement; tip: HTMLElement; word: HTMLElement; other: HTMLElement } {
   const root = document.createElement('div');
@@ -55,22 +55,39 @@ describe('words explained on a tap', () => {
     expect(tip.hidden).toBe(true);
   });
 
-  it('Given a line with its own note, When a word in it is tapped, Then the note says it', () => {
-    const line = document.createElement('p');
-    const word = document.createElement('abbr');
-    word.title = 'Universal Time';
-    word.textContent = 'UT';
-    line.append(word, ' and more');
-    const note = document.createElement('p');
-    note.hidden = true;
-    explainInNote([line], note, 'abbr[title]');
+  it('Given a meaning shown, Then the word’s own tooltip is held back until it goes (#1593)', () => {
+    const { tip, word, other } = page();
     word.click();
-    expect(note.hidden).toBe(false);
-    expect(note.textContent).toBe('Universal Time');
+    expect(word.hasAttribute('title')).toBe(false);
+    expect(tip.textContent).toBe('The distance from the Earth to the Sun.');
+    other.click();
+    expect(word.title).toBe('The distance from the Earth to the Sun.');
+  });
+
+  it('Given one meaning shown, When another term is tapped, Then only the new one shows', () => {
+    const { tip, word, root } = page();
+    const second = term('UT', 'Universal Time');
+    root.append(second);
+    word.click();
+    second.click();
+    expect(tip.textContent).toBe('Universal Time');
+    expect(word.title).toBe('The distance from the Earth to the Sun.');
+    expect(second.hasAttribute('title')).toBe(false);
+  });
+
+  it('Given a meaning shown, When Enter is pressed on its word again, Then it goes', () => {
+    const { tip, word } = page();
     word.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-    expect(note.hidden).toBe(true);
-    line.click();
-    expect(note.hidden).toBe(true);
+    word.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(tip.hidden).toBe(true);
+  });
+
+  it('Given a readout that writes a new meaning while shown, Then it keeps the new one', () => {
+    const { word, other } = page();
+    word.click();
+    word.title = 'A newer meaning.';
+    other.click();
+    expect(word.title).toBe('A newer meaning.');
   });
 
   it('Given the keyboard on a term, When Enter is pressed, Then its meaning shows', () => {

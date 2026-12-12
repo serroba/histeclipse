@@ -22,7 +22,6 @@ interface HeaderParts {
   /** Under the date: the destination arrived at, and fitting its time (#729). */
   readonly context: Node;
   readonly detail: Node;
-  readonly termNote: Node;
   readonly welcome: Node;
   /** Earth's spans and its map's layers; away from Earth they rest (#329). */
   readonly actions: readonly Node[];
@@ -79,7 +78,6 @@ function header(parts: HeaderParts, hudActions: HTMLElement): HTMLElement {
     element('p', { class: 'hud-when' }, parts.date, ' ', parts.time),
     parts.context,
     parts.detail,
-    parts.termNote,
     parts.welcome,
     hudActions,
     parts.viewSwitch,
