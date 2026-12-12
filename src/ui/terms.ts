@@ -9,7 +9,7 @@
  */
 
 import { element } from './dom';
-import { placeBubble } from './tour';
+import { placeBubble } from './tourPlace';
 import './terms.css';
 
 /** Mark `target` as a term meaning `meaning`; null unmarks it (a readout that needs none now). */

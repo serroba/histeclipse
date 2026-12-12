@@ -7,7 +7,7 @@ import { element } from './dom';
 import { bookIcon } from './icons';
 import { mountTermTips } from './terms';
 import { createToolMenu } from './toolMenu';
-import { mountTour } from './tour';
+import { mountTour } from './tourMount';
 import './pageLayout.css';
 
 /** The header: the name, the tools, the moment, and the switches between views. */
