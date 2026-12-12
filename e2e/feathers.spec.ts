@@ -70,3 +70,42 @@ test('the animals’ finder opens the Feathered animals story: the layer on, pla
   });
   expect(problems).toEqual([]);
 });
+
+test('one story at a time: the feathers end the eclipse of Thales, and fitting Thales brings its eclipse back (#1612) @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  await test.step('Given the eclipse of Thales arrived at from Explore', async () => {
+    await page.goto('./?explore=eclipse-of-thales');
+    await globeRendered(page);
+    await expect(page.locator('.explore-context')).toContainText('The eclipse of Thales');
+  });
+  await test.step('When they open the Feathered animals story', async () => {
+    const finder = page.getByRole('button', { name: 'Find an animal and follow its story' });
+    if (await finder.isVisible()) {
+      await finder.click();
+    } else {
+      await page.getByRole('button', { name: 'Explore' }).click();
+      await page.getByRole('tab', { name: 'Life' }).click();
+      await page.getByRole('button', { name: /An animal’s story/ }).click();
+    }
+    await page.locator('.life-stories [data-story="feathers"]').click();
+  });
+  await test.step('Then the header no longer names Thales', async () => {
+    await expect(page).toHaveURL(/layers=[a-z,]*feathers/);
+    await expect(page).not.toHaveURL(/explore=/);
+    await expect(page.locator('.explore-context')).toBeHidden();
+  });
+  await test.step('When they return to Thales, go to deep time and fit Thales, Then its eclipse is picked again', async () => {
+    await page.goto('./?explore=eclipse-of-thales');
+    await globeRendered(page);
+    await page.locator('.hud-date-button').click();
+    await page.getByRole('textbox', { name: 'A year or an age' }).fill('250 Ma');
+    await page.getByRole('button', { name: 'Go', exact: true }).click();
+    await expect(page.locator('.hud-date')).toHaveText('250 million years ago');
+    await page.getByRole('button', { name: /^Fit this topic/ }).click();
+    await expect(page).toHaveURL(/sel=solar:-0584-05-28/);
+    await expect(page.locator('.hud-date')).toContainText('585 BCE');
+  });
+  expect(problems).toEqual([]);
+});

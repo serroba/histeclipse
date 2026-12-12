@@ -5,6 +5,9 @@
  */
 
 import { destinationAnchor } from '../../explore/destinations';
+import { storyless } from '../../explore/storyless';
+import type { Layer } from '../../layers/layers';
+import { anchorQuery } from '../../text/anchors';
 import { fitQuery } from '../../explore/frame';
 import type { ViewOpener } from '../../explore/open';
 import { subjectQuery } from '../../explore/subjects';
@@ -23,8 +26,11 @@ export interface ExploreContext {
   readonly search: { open(): void };
   /** The famous eclipses' button: Explore lists them under Space (#724). */
   readonly famous: HTMLElement;
-  /** The animals' finder's button: Explore lists an animal's story under Life. */
-  readonly animals: HTMLElement;
+  /**
+   * The animals' finder: its button, as Explore lists an animal's story under Life; and the
+   * layers its stories are told through, which end as a destination begins (#1612).
+   */
+  readonly animals: { readonly button: HTMLElement; readonly storyLayers: readonly Layer[] };
   /** The tree of life, opened whole: Explore lists it under Life (#750). */
   readonly tree: { openTreeAt(pick: () => undefined): void };
 }
@@ -45,9 +51,13 @@ export interface ExplorePart {
 const NARROW = '(max-width: 600px)';
 
 export function mountExplore(context: ExploreContext): ExplorePart {
+  const stories = context.animals.storyLayers;
   const panel = createExplorePanel({
+    // The destination's view, every other story ended (#1612).
     onDestination: (destination) => {
-      context.opener.anchor(destinationAnchor(destination));
+      context.opener.query((current) =>
+        storyless(anchorQuery(destinationAnchor(destination), current), stories, destination.view),
+      );
     },
     onSearch: () => {
       context.search.open();
@@ -76,7 +86,7 @@ export function mountExplore(context: ExploreContext): ExplorePart {
           'Find an animal, and follow its line through the fossil record on the globe: where its kind was found as the continents moved, how warm it was there, and which kinds ended.',
         questions: ['Where did the lion’s family come from?', 'When did elephants leave Africa?'],
         open: () => {
-          context.animals.click();
+          context.animals.button.click();
         },
       },
       {
@@ -93,7 +103,9 @@ export function mountExplore(context: ExploreContext): ExplorePart {
     ],
   });
   const fit = createFitLine((destination) => {
-    context.opener.query((current) => fitQuery(destination.view, current, destination.frame));
+    context.opener.query((current) =>
+      storyless(fitQuery(destination.view, current, destination.frame), stories, destination.view),
+    );
   });
   const time = createTimeDialog((entry) => {
     context.opener.query((current) => jumpQuery(entry, current, PRESENT_YEAR));

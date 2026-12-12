@@ -9,7 +9,9 @@
 
 import type { GeoPoint } from '../../core/geo';
 import type { Globe } from '../../globe/globe';
+import type { Layer } from '../../layers/layers';
 import type { Watch } from '../../state/redraws';
+import { storyBegins } from '../../state/stories';
 import { layerTurned, type DeepScale, type LifeStory, type ViewState } from '../../state/viewState';
 import type { FinderStory } from '../feature';
 import type { MountedPart, PartContext } from '../part';
@@ -36,6 +38,7 @@ export interface LifeContext extends PartContext {
     readonly enterDeepTime: (ma: number, deepScale?: DeepScale) => void;
     readonly playFrom: (ma: number, deepScale: DeepScale, maPerSecond: number) => void;
     readonly playing: () => boolean;
+    readonly stopPlay: () => void;
   };
   /** Stories the finder offers above the animals (#1575), each a layer played through deep time. */
   readonly stories?: readonly FinderStory[];
@@ -45,6 +48,8 @@ export interface LifePart extends MountedPart {
   readonly button: HTMLElement;
   /** A pick from an opened anchor: a search's animal tells its story (#1436). */
   readonly pick: (key: string) => void;
+  /** The layers the finder's stories are told through, which end as another story begins. */
+  readonly storyLayers: readonly Layer[];
 }
 
 const WATCHES: Watch = (state) => [state.life, state.ma];
@@ -56,19 +61,23 @@ interface Hub {
   readonly telling: Telling;
   /** The mark whose card is open. */
   picked: Mark | null;
+  /** Whether the story turned the temperature on, to turn it off again when it ends (#1612). */
+  warmed: boolean;
   /** Where a story's living kinds are recorded today, once that has loaded; the same for the same story. */
   readonly living: (story: Story) => LivingShown | null;
   /** The story the view asks for now, once its group's file has loaded. */
   readonly story: () => Story | null | 'loading' | 'failed';
   /** Tell a lineage's story from its start. */
   readonly tell: (life: LifeStory) => void;
+  /** The view as the story ends: no story, and the temperature off if the story turned it on. */
+  readonly ended: (state: ViewState) => ViewState;
   /** Go to a moment, the globe turned to a place if one is given. */
   readonly goTo: (ma: number, where: GeoPoint | null) => void;
   /** Show what the view asks for again. */
   readonly again: () => void;
 }
 
-function tellingOf({ store, globe, deepTime }: LifeContext): Telling {
+function tellingOf({ store, globe, deepTime }: LifeContext, warmed: () => void): Telling {
   return createTelling({
     enter: (ma) => {
       deepTime.enterDeepTime(ma, 'all');
@@ -81,6 +90,7 @@ function tellingOf({ store, globe, deepTime }: LifeContext): Telling {
       globe.flyTo(where);
     },
     warmth: () => {
+      if (!store.get().layers.has('temperature')) warmed();
       store.set((state) => layerTurned(state, 'temperature', true));
     },
     now: () => ({ ma: store.get().ma, pbdb: store.get().life?.pbdb ?? null }),
@@ -126,12 +136,16 @@ function hubOf(context: LifeContext, again: () => void): Hub {
   const { store, globe, deepTime } = context;
   const files = createLifeFiles({ ...context, arrived: again });
   const keeper = storyKeeper(files);
-  const telling = tellingOf(context);
+  const storyLayers = (context.stories ?? []).map((story) => story.layer);
+  const telling = tellingOf(context, () => {
+    hub.warmed = true;
+  });
   const hub: Hub = {
     context,
     files,
     telling,
     picked: null,
+    warmed: false,
     again,
     living: livingKeeper(files),
     story() {
@@ -140,7 +154,7 @@ function hubOf(context: LifeContext, again: () => void): Hub {
     },
     tell(life) {
       hub.picked = null;
-      store.set((state) => ({ ...state, life }));
+      store.set((state) => ({ ...storyBegins(state, 'life', storyLayers), life }));
       void files.load(life.group).then((data) => {
         const story = storyOf(data, life.pbdb, life.focus);
         if (story !== null) {
@@ -150,6 +164,12 @@ function hubOf(context: LifeContext, again: () => void): Hub {
         context.notify('That lineage has no placed finds to tell a story from.');
         store.set((state) => ({ ...state, life: null }));
       });
+    },
+    ended(state) {
+      const warm = hub.warmed;
+      hub.warmed = false;
+      const told = { ...state, life: null };
+      return warm ? layerTurned(told, 'temperature', false) : told;
     },
     goTo(ma, where) {
       hub.picked = null;
@@ -174,8 +194,10 @@ function panelOf(hub: Hub, find: () => void): LifePanel {
       if (story !== null && typeof story !== 'string') hub.telling.play(story);
     },
     find,
+    // The story ends: its playing, and the temperature it turned on (#1612).
     close() {
-      store.set((state) => ({ ...state, life: null }));
+      hub.context.deepTime.stopPlay();
+      store.set(hub.ended);
     },
   };
   return createLifePanel(actions, hub.context.why('life', 'An animal’s story'));
@@ -208,10 +230,14 @@ function finderOf(hub: Hub): LifeFinder {
     hub.files.pictures,
     {
       list: stories,
-      // A story of its own: no animal's told beside it, its layer on, played from its start.
+      // A story of its own: no animal's told beside it, nor another story, its layer on, played
+      // from its start (#1612).
       open(story) {
         hub.picked = null;
-        store.set((state) => layerTurned({ ...state, life: null }, story.layer, true));
+        const layers = stories.map((each) => each.layer);
+        store.set((state) =>
+          layerTurned(storyBegins(hub.ended(state), story.layer, layers), story.layer, true),
+        );
         deepTime.playFrom(story.fromMa, 'all', story.maPerSecond);
       },
     },
@@ -309,6 +335,7 @@ export function mountLife(context: LifeContext): LifePart {
     elements: [panel.root, card.root, finder.dialog],
     render,
     button: finder.button,
+    storyLayers: (context.stories ?? []).map((story) => story.layer),
     pick(key) {
       const asked = pickedLife(key);
       if (asked !== null) hub.tell(asked);

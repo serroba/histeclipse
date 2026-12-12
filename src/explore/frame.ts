@@ -95,8 +95,11 @@ export function frameWords(frame: TimeFrame): string {
   return from === to ? from : `${from} – ${to}`;
 }
 
-/** What fitting changes in a link: when, on which span, and the bar's window; nothing else. */
-const TIMED = ['t', 'cal', 'ma', 'scale', 'mission', 'dw', 'yw'];
+/**
+ * What fitting changes in a link: when, on which span, and the bar's window; and the eclipse
+ * picked, which is a moment's too: back at the eclipse of Thales, its shadow is back (#1612).
+ */
+const TIMED = ['t', 'cal', 'ma', 'scale', 'mission', 'dw', 'yw', 'sel'];
 
 /**
  * The bar's window a frame is fitted to (#749, #1078), as a link has it: the frame and a tenth
@@ -140,6 +143,11 @@ export function fitQuery(
   }
   if (frame !== undefined) {
     for (const [key, value] of Object.entries(frameWindow(frame, present))) params.set(key, value);
+  }
+  // An eclipse picked is drawn by the eclipses' layer.
+  const layers = (params.get('layers') ?? '').split(',').filter((layer) => layer !== '');
+  if (params.has('sel') && !layers.includes('eclipses')) {
+    params.set('layers', [...layers, 'eclipses'].join(','));
   }
   return params.toString().replaceAll('%2C', ',').replaceAll('%3A', ':');
 }

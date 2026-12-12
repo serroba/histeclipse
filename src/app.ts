@@ -350,7 +350,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     opener,
     search: texts.search,
     famous: famous.button,
-    animals: life.button,
+    animals: life,
     tree: treeOfLife,
   });
   // Carbon-14 in the air under the years' slider (#270), its curves loaded once the layer is on.
