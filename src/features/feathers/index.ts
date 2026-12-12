@@ -5,6 +5,7 @@
  */
 
 import { lazyFeature } from '../lazyFeature';
+import type { FinderStory } from '../feature';
 import { NEEDS } from './needs';
 
 export const feathersFeature = lazyFeature({
@@ -16,3 +17,31 @@ export const feathersFeature = lazyFeature({
   wanted: (state) => state.layers.has('feathers') && state.ma !== null,
   body: () => import('./body').then(({ mountFeathers }) => mountFeathers),
 });
+
+/**
+ * The story as the animals' finder offers it (#1575): the layer on, played on the whole span
+ * from before the first finds towards today. At 2 million years a second, as an animal's story
+ * of about a hundred million years plays (`life/telling.ts`), the finds take about a minute.
+ */
+export const FEATHERS_STORY: FinderStory = {
+  id: 'feathers',
+  layer: 'feathers',
+  title: 'Feathered animals',
+  summary: 'How feathers evolved, from the first filaments to early birds',
+  words: [
+    'feather',
+    'feathers',
+    'feathered',
+    'feathered animals',
+    'feathered dinosaurs',
+    'dinosaur feathers',
+    'how feathers evolved',
+    'bird origin',
+    'origin of birds',
+    'birds origin',
+    'first birds',
+    'early birds',
+  ],
+  fromMa: 170,
+  maPerSecond: 2,
+};

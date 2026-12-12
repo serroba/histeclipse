@@ -3,14 +3,14 @@
  * to Prum's stages, drawn as the feathers look and coloured as the globe's marks; the finds on a
  * simplified tree through time, the moment shown marked, each a button to open its card; where
  * feathers began, one origin or several, drawn alike and said with their papers; and the story's
- * notes, each folded. It sits above the slider, as Temperature's chart does (#434), and scrolls
+ * notes, each folded; and a last line handing over to the living birds' story. It sits above the slider, as Temperature's chart does (#434), and scrolls
  * inside itself so the bar never grows over the globe. The tree is `figureDrawing.ts`, the words
  * `figureText.ts`.
  */
 
 import { element } from '../../ui/dom';
 import { treeDrawing } from './figureDrawing';
-import { originClaims, originKey, stageKey, storyNotes } from './figureText';
+import { birdsHandOver, originClaims, originKey, stageKey, storyNotes } from './figureText';
 import './feathers.css';
 import './figure.css';
 
@@ -27,8 +27,12 @@ export interface FeatherFigure {
   update(view: FeatherFigureView | null): void;
 }
 
-/** The figure, made once into `slot`; `pick` opens a find's card. */
-export function createFeatherFigure(slot: HTMLElement, pick: (id: string) => void): FeatherFigure {
+/** The figure, made once into `slot`; `pick` opens a find's card, `birds` the living birds' story. */
+export function createFeatherFigure(
+  slot: HTMLElement,
+  pick: (id: string) => void,
+  birds: () => void,
+): FeatherFigure {
   const tree = treeDrawing(pick);
   const body = element(
     'div',
@@ -53,6 +57,7 @@ export function createFeatherFigure(slot: HTMLElement, pick: (id: string) => voi
     ),
     originClaims(),
     storyNotes(),
+    birdsHandOver(birds),
   );
   const root = element(
     'figure',

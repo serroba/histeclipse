@@ -11,6 +11,7 @@ import type { FeatureContext, FeatureInstance } from '../feature';
 import { createFeatherFigure, type FeatherFigure } from './figure';
 import { featherMarksLayer } from './marksLayer';
 import {
+  BIRDS_STORY,
   featherCard,
   findAges,
   findCard,
@@ -18,11 +19,30 @@ import {
   featherMoments,
   feathersOn,
   feathersText,
+  nearFindCard,
   pickedMark,
   type FeatherMark,
 } from './view';
 
 import type { FeathersNeeds } from './needs';
+
+/** "How feathers evolved": its dots open their finds' cards, its last line the birds' story. */
+function figureOf(
+  context: FeatureContext<FeathersNeeds>,
+  places: () => FeatherSites | null,
+): FeatherFigure {
+  return createFeatherFigure(
+    context.deepTime.chartSlot,
+    (id) => {
+      const data = places();
+      const card = data === null ? null : findCard(data, id);
+      if (card !== null) context.cards.show(card);
+    },
+    () => {
+      context.anchors.open(BIRDS_STORY);
+    },
+  );
+}
 
 export function mountFeathers(context: FeatureContext<FeathersNeeds>): FeatureInstance {
   const onGlobe = context.globe.addLayer(featherMarksLayer);
@@ -40,13 +60,20 @@ export function mountFeathers(context: FeatureContext<FeathersNeeds>): FeatureIn
   let figure: FeatherFigure | null = null;
   let ages: ReadonlyMap<string, number> = new Map();
   let agesOf: FeatherSites | null = null;
+  // The moment last shown: a find named near it opens even unmarked.
+  let shownMa: number | null = null;
 
-  /** A find's card: whether it opened. */
+  /** A find's card, its mark's, or one near the moment shown with none: whether it opened. */
   function openCard(id: string): boolean {
     const mark = pickedMark(marks, id);
-    if (mark === undefined) return false;
-    context.cards.show(featherCard(mark.find, mark.site));
-    return true;
+    if (mark !== undefined) {
+      context.cards.show(featherCard(mark.find, mark.site));
+      return true;
+    }
+    const data = load.value();
+    const card = data === null || shownMa === null ? null : nearFindCard(data, id, shownMa);
+    if (card !== null) context.cards.show(card);
+    return card !== null;
   }
 
   return {
@@ -56,16 +83,14 @@ export function mountFeathers(context: FeatureContext<FeathersNeeds>): FeatureIn
       if (!on || state.ma === null) {
         pending = null;
         said = null;
+        shownMa = null;
         marks = [];
         onGlobe.update(null);
         figure?.update(null);
         return;
       }
       const data = load.value();
-      figure ??= createFeatherFigure(context.deepTime.chartSlot, (id) => {
-        const card = agesOf === null ? null : findCard(agesOf, id);
-        if (card !== null) context.cards.show(card);
-      });
+      figure ??= figureOf(context, () => agesOf);
       if (data !== null && data !== agesOf) {
         agesOf = data;
         ages = findAges(data);
@@ -80,6 +105,7 @@ export function mountFeathers(context: FeatureContext<FeathersNeeds>): FeatureIn
         return;
       }
       marks = featherMarks(data, state.ma);
+      shownMa = state.ma;
       onGlobe.update(marks);
       said = feathersText(marks);
       if (pending !== null && openCard(pending)) pending = null;

@@ -7,6 +7,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LIFE_GROUPS, parseLife, type LifeData } from '../../data/lifeStories';
 import { createStore } from '../../state/store';
 import { defaultViewState, type LifeStory, type ViewState } from '../../state/viewState';
+import { FEATHERS_STORY } from '../feathers';
+import type { FinderStory } from '../feature';
 import { marksAt } from './marks';
 import type { LifeMarks } from './marksLayer';
 import { storyOf } from './story';
@@ -60,7 +62,7 @@ const BARE = JSON.stringify({
   globe: [[5, 15]],
 });
 
-function mount(over: Served = {}, playing = false) {
+function mount(over: Served = {}, playing = false, stories: readonly FinderStory[] = []) {
   const files: Served = { ...REAL, ...over };
   const fetched: string[] = [];
   const store = createStore<ViewState>(defaultViewState(new Date('2026-01-01T00:00:00Z')));
@@ -91,6 +93,7 @@ function mount(over: Served = {}, playing = false) {
       playFrom,
       playing: () => playing,
     },
+    stories,
   } as unknown as LifeContext;
   const part = mountLife(context);
   // As the app does: the part is shown again when the view changes.
@@ -521,5 +524,22 @@ describe('finding an animal and telling its story', () => {
     });
     expect(store.get().life).toBeNull();
     expect(panel()?.hidden).toBe(true);
+  });
+});
+
+describe('a story the finder offers (#1575)', () => {
+  it('Given an animal’s story told, When “Feathered animals” is chosen, Then no animal’s story is told, the layer is on, and deep time plays from 170 Ma on the whole span', async () => {
+    const mounted = mount({}, false, [FEATHERS_STORY]);
+    await mounted.told(LION, 10, 'Lion');
+    mounted.part.button.click();
+    await vi.waitFor(() => {
+      expect(mounted.one('.life-finder [data-story="feathers"]')).not.toBeNull();
+    });
+    mounted.one('.life-finder [data-story="feathers"]')?.click();
+    const state = mounted.store.get();
+    expect(state.life).toBeNull();
+    expect(state.layers.has('feathers')).toBe(true);
+    expect(mounted.playFrom).toHaveBeenCalledExactlyOnceWith(170, 'all', 2);
+    expect(mounted.panel()?.hidden).toBe(true);
   });
 });

@@ -11,6 +11,7 @@ import type { GeoPoint } from '../../core/geo';
 import type { Globe } from '../../globe/globe';
 import type { Watch } from '../../state/redraws';
 import { layerTurned, type DeepScale, type LifeStory, type ViewState } from '../../state/viewState';
+import type { FinderStory } from '../feature';
 import type { MountedPart, PartContext } from '../part';
 import { createLifeCard, type LifeCard } from './card';
 import { withDoors } from './doors';
@@ -36,6 +37,8 @@ export interface LifeContext extends PartContext {
     readonly playFrom: (ma: number, deepScale: DeepScale, maPerSecond: number) => void;
     readonly playing: () => boolean;
   };
+  /** Stories the finder offers above the animals (#1575), each a layer played through deep time. */
+  readonly stories?: readonly FinderStory[];
 }
 
 export interface LifePart extends MountedPart {
@@ -196,12 +199,22 @@ function cardOf(hub: Hub): LifeCard {
 }
 
 function finderOf(hub: Hub): LifeFinder {
+  const { store, deepTime, stories = [] } = hub.context;
   return createLifeFinder(
     hub.files.all,
     (found, data) => {
       hub.tell({ group: found.group, ...storyFor(data, found.node) });
     },
     hub.files.pictures,
+    {
+      list: stories,
+      // A story of its own: no animal's told beside it, its layer on, played from its start.
+      open(story) {
+        hub.picked = null;
+        store.set((state) => layerTurned({ ...state, life: null }, story.layer, true));
+        deepTime.playFrom(story.fromMa, 'all', story.maPerSecond);
+      },
+    },
   );
 }
 

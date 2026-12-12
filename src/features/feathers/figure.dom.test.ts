@@ -11,9 +11,10 @@ const AGES: ReadonlyMap<string, number> = new Map(sites.sites.map((site) => [sit
 function made() {
   const slot = document.createElement('div');
   const pick = vi.fn();
-  const figure = createFeatherFigure(slot, pick);
+  const birds = vi.fn();
+  const figure = createFeatherFigure(slot, pick, birds);
   const cursor = (): Element | null => slot.querySelector('[data-testid="feather-cursor"]');
-  return { slot, pick, figure, cursor };
+  return { slot, pick, birds, figure, cursor };
 }
 
 describe('“How feathers evolved”, the feathered animals’ figure (#1575)', () => {
@@ -134,5 +135,15 @@ describe('“How feathers evolved”, the feathered animals’ figure (#1575)', 
       'A simplified tree: branches as the finds’ papers place them.',
     );
     expect(slot.querySelector('.feather-figure-body')?.getAttribute('tabindex')).toBe('0');
+  });
+
+  it('ends handing over to today’s birds, a button that opens their lineage’s story', () => {
+    const { slot, birds } = made();
+    const line = slot.querySelector('.feather-handover');
+    expect(line?.textContent).toBe('The story goes on in today’s birds: follow their lineage');
+    // The last thing in the figure, after the notes.
+    expect(line?.parentElement?.lastElementChild).toBe(line);
+    slot.querySelector<HTMLButtonElement>('[data-testid="feather-birds"]')?.click();
+    expect(birds).toHaveBeenCalledOnce();
   });
 });

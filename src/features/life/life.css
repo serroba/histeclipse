@@ -887,3 +887,26 @@
   font-size: 12px;
   line-height: 1.45;
 }
+
+/* The finder's stories (#1575): above the animals, each marked by its layer's icon. */
+.life-stories-title {
+  margin: 4px 18px 0;
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.life-stories .famous-list {
+  padding-bottom: 4px;
+}
+
+.life-story-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--accent);
+}

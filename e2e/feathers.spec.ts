@@ -40,3 +40,33 @@ test('the Feathered animals layer marks the Jehol finds, and a card quotes the p
   });
   expect(problems).toEqual([]);
 });
+
+test('the animals’ finder opens the Feathered animals story: the layer on, played from the Jurassic', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  await test.step('Given the site, and the animals’ finder open', async () => {
+    await page.goto('./');
+    await globeRendered(page);
+    // The header offers the finder where it has room; on a phone, Explore does, under Life.
+    const finder = page.getByRole('button', { name: 'Find an animal and follow its story' });
+    if (await finder.isVisible()) {
+      await finder.click();
+    } else {
+      await page.getByRole('button', { name: 'Explore' }).click();
+      await page.getByRole('tab', { name: 'Life' }).click();
+      await page.getByRole('button', { name: /An animal’s story/ }).click();
+    }
+  });
+  await test.step('When they choose “Feathered animals” among the stories', async () => {
+    const story = page.locator('.life-stories [data-story="feathers"]');
+    await expect(story).toContainText('How feathers evolved');
+    await story.click();
+  });
+  await test.step('Then the feathered animals are on in deep time', async () => {
+    await expect(page).toHaveURL(/layers=[a-z,]*feathers/);
+    await expect(page.getByTestId('globe')).not.toHaveAttribute('data-feathers', 'off');
+    await expect(page.getByTestId('feather-figure')).toBeVisible();
+  });
+  expect(problems).toEqual([]);
+});

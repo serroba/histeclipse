@@ -32,7 +32,7 @@ import { awayFromEarth, toggledLayer, withLayer, type ViewState } from './state/
 import { DeltaT } from './time/deltaT';
 import { element } from './ui/dom';
 import { layOutPage } from './ui/pageLayout';
-import { earthShaderFor, FEATURES } from './features';
+import { earthShaderFor, FEATURES, FINDER_STORIES } from './features';
 import { deepChipsOf, mountFeatures } from './features/mounted';
 import type { AppCapabilities, FeatureCore } from './features/feature';
 import { arrivalSearch, welcomeAnchor } from './explore/destinations';
@@ -279,7 +279,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
       co2Archive.load();
     },
   });
-  const life = mountLife({ ...partContext, globe, deepTime });
+  const life = mountLife({ ...partContext, globe, deepTime, stories: FINDER_STORIES });
   // A passage's or a destination's view laid over the reader's, as a step back can undo.
   const opener = viewOpener({ store, deepTime, sync: () => sync, globe });
   const openAnchor = opener.anchor;

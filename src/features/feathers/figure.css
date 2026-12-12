@@ -309,3 +309,19 @@
     min-height: 44px;
   }
 }
+
+/* The story's last line: it goes on in today's birds (#1575). */
+.feather-handover {
+  margin: 10px 0 2px;
+}
+
+.feather-handover-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
