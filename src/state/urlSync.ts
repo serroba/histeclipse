@@ -75,6 +75,12 @@ export function createUrlSync(writer: UrlWriter, intervalMs = 500): UrlSync {
   let latest: ViewState | null = null;
   /** Whether the next update was asked to be a step. */
   let stepNext = false;
+  /**
+   * Whether a step was pushed in the task still running: further steps in it are the same one
+   * reader's action (a story turning its layer on, then deep time going to its start), so they
+   * share its entry and Back undoes them together (#1634).
+   */
+  let pushedNow = false;
 
   function flush(): void {
     if (timer !== null) clearTimeout(timer);
@@ -100,7 +106,14 @@ export function createUrlSync(writer: UrlWriter, intervalMs = 500): UrlSync {
         const query = serializeViewState(state);
         if (query !== written) {
           written = query;
-          writer.push(query);
+          if (pushedNow) writer.replace(query);
+          else {
+            writer.push(query);
+            pushedNow = true;
+            queueMicrotask(() => {
+              pushedNow = false;
+            });
+          }
         }
         return;
       }

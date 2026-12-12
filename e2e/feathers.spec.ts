@@ -98,9 +98,13 @@ test('one story at a time: the feathers end the eclipse of Thales, and fitting T
     await expect(page).not.toHaveURL(/explore=/);
     await expect(page.locator('.explore-context')).toBeHidden();
   });
-  await test.step('When they return to Thales, go to deep time and fit Thales, Then its eclipse is picked again', async () => {
-    await page.goto('./?explore=eclipse-of-thales');
-    await globeRendered(page);
+  await test.step('When they go Back, Then Thales is shown again, the feathers gone (#1634)', async () => {
+    await page.goBack();
+    await expect(page).toHaveURL(/explore=eclipse-of-thales/);
+    await expect(page).not.toHaveURL(/layers=[a-z,]*feathers/);
+    await expect(page.locator('.explore-context')).toContainText('The eclipse of Thales');
+  });
+  await test.step('When they go to deep time and fit Thales, Then its eclipse is picked again', async () => {
     await page.locator('.hud-date-button').click();
     await page.getByRole('textbox', { name: 'A year or an age' }).fill('250 Ma');
     await page.getByRole('button', { name: 'Go', exact: true }).click();

@@ -39,6 +39,8 @@ export interface LifeContext extends PartContext {
     readonly playFrom: (ma: number, deepScale: DeepScale, maPerSecond: number) => void;
     readonly playing: () => boolean;
     readonly stopPlay: () => void;
+    /** A step in the link's history: a finder's story begun is one Back undoes (#1634). */
+    readonly step: () => void;
   };
   /** Stories the finder offers above the animals (#1575), each a layer played through deep time. */
   readonly stories?: readonly FinderStory[];
@@ -235,6 +237,7 @@ function finderOf(hub: Hub): LifeFinder {
       open(story) {
         hub.picked = null;
         const layers = stories.map((each) => each.layer);
+        deepTime.step();
         store.set((state) =>
           layerTurned(storyBegins(hub.ended(state), story.layer, layers), story.layer, true),
         );
