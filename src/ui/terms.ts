@@ -34,42 +34,10 @@ export function term(word: string, meaning: string): HTMLElement {
 
 const px = (value: number): string => `${String(value)}px`;
 
-/** The term under `target`, if it is in one. */
-function termAt(target: EventTarget | null): HTMLElement | null {
-  return target instanceof Element ? target.closest<HTMLElement>('.term[title]') : null;
-}
-
-/**
- * Terms under `holders` (matching `selector`) explained in `note`, a line of its own beside them,
- * as the header's date line does. Known by its text, since the line is rebuilt as time moves.
- */
-export function explainInNote(
-  holders: readonly HTMLElement[],
-  note: HTMLElement,
-  selector: string,
-): void {
-  let shown: string | null = null;
-  function explain(word: Element): void {
-    const text = word.getAttribute('title');
-    shown = text === null || text === shown ? null : text;
-    note.textContent = shown ?? '';
-    note.hidden = shown === null;
-  }
-  const wordAt = (target: EventTarget | null): Element | null =>
-    target instanceof Element ? target.closest(selector) : null;
-  for (const holder of holders) {
-    holder.addEventListener('click', (event) => {
-      const word = wordAt(event.target);
-      if (word !== null) explain(word);
-    });
-    holder.addEventListener('keydown', (event) => {
-      const word = wordAt(event.target);
-      if (word !== null && (event.key === 'Enter' || event.key === ' ')) {
-        event.preventDefault();
-        explain(word);
-      }
-    });
-  }
+/** The term under `target`, if it is in one: one with a meaning, or `shown`, its meaning held. */
+function termAt(target: EventTarget | null, shown: HTMLElement | null): HTMLElement | null {
+  const word = target instanceof Element ? target.closest<HTMLElement>('.term') : null;
+  return word !== null && (word === shown || word.hasAttribute('title')) ? word : null;
 }
 
 /**
@@ -81,7 +49,12 @@ export function mountTermTips(within: Document | HTMLElement = document): HTMLEl
   tip.hidden = true;
   let shown: HTMLElement | null = null;
 
+  // While its tip is open, a word's title is held back: a mouse would show its meaning twice,
+  // in the browser's own tooltip too (#1593).
+  let heldTitle = '';
   function hide(): void {
+    // A readout that wrote a new meaning meanwhile keeps it.
+    if (shown !== null && !shown.hasAttribute('title')) shown.title = heldTitle;
     shown = null;
     tip.hidden = true;
   }
@@ -90,8 +63,11 @@ export function mountTermTips(within: Document | HTMLElement = document): HTMLEl
       hide();
       return;
     }
+    hide();
     shown = word;
-    tip.textContent = word.title;
+    heldTitle = word.title;
+    word.removeAttribute('title');
+    tip.textContent = heldTitle;
     tip.hidden = false;
     const spot = placeBubble(
       word.getBoundingClientRect(),
@@ -103,7 +79,7 @@ export function mountTermTips(within: Document | HTMLElement = document): HTMLEl
   }
 
   within.addEventListener('click', (event) => {
-    const word = termAt(event.target);
+    const word = termAt(event.target, shown);
     if (word !== null) show(word);
     else if (shown !== null) hide();
   });
@@ -113,7 +89,7 @@ export function mountTermTips(within: Document | HTMLElement = document): HTMLEl
       hide();
       return;
     }
-    const word = termAt(event.target);
+    const word = termAt(event.target, shown);
     if (word !== null && word === event.target && (event.key === 'Enter' || event.key === ' ')) {
       event.preventDefault();
       show(word);

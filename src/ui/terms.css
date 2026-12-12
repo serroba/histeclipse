@@ -17,7 +17,8 @@
   border: 1px solid var(--panel-border);
   border-left: 2px solid var(--accent);
   border-radius: 10px;
-  background: rgb(10 16 32 / 0.96);
+  /* Opaque: words beneath read through it (#1614). */
+  background: rgb(10 16 32);
   box-shadow: 0 6px 20px rgb(0 0 0 / 0.4);
   color: var(--ink);
   font-size: 13px;
