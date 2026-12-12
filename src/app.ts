@@ -410,7 +410,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
   eclipses.timeline.append(days.root);
 
   // The page's frame (#442): each part's elements, where they go.
-  const headerTools = [life.button, boundaries.button, texts.search.button, panels.fullView];
   const { hud, hudActions, bottom } = layOutPage(root, {
     under: [
       globeContainer,
@@ -424,7 +423,8 @@ export async function startApp(root: HTMLElement): Promise<void> {
     ],
     header: {
       home: base,
-      tools: [explore.button, layersPanel.button, ...headerTools],
+      tools: [explore.button, layersPanel.button, texts.search.button],
+      moreTools: [life.button, boundaries.button, panels.fullView],
       date: explore.timeTrigger(moment.dateText),
       time: moment.timeText,
       context: explore.context,
