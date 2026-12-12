@@ -15,6 +15,11 @@ import {
   type Texture,
 } from 'three';
 
+/** A skin shell's radius, Earth radii: about 3 km up, clear of the ground's flattest facets. */
+export const SKIN_RADIUS = 1.0005;
+/** The ice skin's textures (snow and bare ice), as `histeclipse-pipeline ice-skin` writes them. */
+export const ICE_SKIN_FILES = ['ice-skin-detail.webp', 'ice-skin-normals.webp'] as const;
+
 /** Load a skin's two textures once, as data, tiling; `ready` runs when both are in. */
 export function loadSkin(
   urls: readonly [detail: string, normals: string],
@@ -71,5 +76,40 @@ export const SKIN_GLSL = /* glsl */ `
     vec3 east = normalize(cross(vec3(0.0, 1.0, 0.0), n) + vec3(1e-5, 0.0, 0.0));
     vec3 north = cross(n, east);
     return normalize(0.35 * n - 0.75 * east + 0.55 * north);
+  }
+`;
+
+/**
+ * GLSL: `lobes(p, footprint)`, smooth value noise in 3D summed over seven octaves, about ±0.5,
+ * each octave fading out once finer than a few pixels (`footprint`, a pixel's size in p, from
+ * `fwidth`): soft, patchy edges for ice that grows and melts (#1582), never a hard line.
+ */
+export const SKIN_NOISE = /* glsl */ `
+  float skinHash(vec3 p) {
+    p = fract(p * 0.3183099 + 0.1);
+    p *= 17.0;
+    return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+  }
+  float skinValue(vec3 p) {
+    vec3 i = floor(p);
+    vec3 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(mix(skinHash(i), skinHash(i + vec3(1, 0, 0)), f.x), mix(skinHash(i + vec3(0, 1, 0)), skinHash(i + vec3(1, 1, 0)), f.x), f.y),
+      mix(mix(skinHash(i + vec3(0, 0, 1)), skinHash(i + vec3(1, 0, 1)), f.x), mix(skinHash(i + vec3(0, 1, 1)), skinHash(i + vec3(1, 1, 1)), f.x), f.y),
+      f.z);
+  }
+  // Each octave fades out once it is finer than a few pixels (\`footprint\`, a pixel in p), so
+  // the edge never sparkles.
+  float lobes(vec3 p, float footprint) {
+    float sum = 0.0;
+    float size = 0.5;
+    for (int octave = 0; octave < 7; octave++) {
+      sum += size * (skinValue(p) - 0.5) * (1.0 - smoothstep(0.15, 0.4, footprint));
+      p *= 2.7;
+      footprint *= 2.7;
+      size *= 0.5;
+    }
+    return sum;
   }
 `;

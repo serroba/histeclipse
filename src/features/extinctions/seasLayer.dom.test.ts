@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest';
-import { Mesh, type Group } from 'three';
+import { Mesh, Texture, TextureLoader, type Group, type ShaderMaterial, type Vector3 } from 'three';
 
 import type { LayerHost } from '../../globe/layerHost';
 import { ANOXIC_SEAS_PART } from './anoxicSeasPart';
@@ -33,8 +33,10 @@ describe('the cold and the suffocating seas on the globe (#1202)', () => {
     expect(group.visible).toBe(true);
     expect(container.dataset['seas']).toBe('on');
     expect(ice.visible).toBe(true);
-    const reach = (ice.geometry as unknown as { parameters: { thetaLength: number } }).parameters;
-    expect(reach.thetaLength).toBeCloseTo((30 * Math.PI) / 180);
+    const sheet = ice.material as ShaderMaterial;
+    expect(sheet.uniforms['iceReach']?.value).toBeCloseTo((30 * Math.PI) / 180);
+    // Centred on the place, near the South Pole.
+    expect((sheet.uniforms['iceCentre']?.value as Vector3).y).toBeLessThan(-0.98);
     expect(uniforms.anoxiaStrength.value).toBe(0.5);
     // Its patches round the place, each reaching a few degrees.
     const [first] = uniforms.anoxiaPatches.value;
@@ -61,22 +63,31 @@ describe('the cold and the suffocating seas on the globe (#1202)', () => {
   });
 });
 
-describe('the seas’ soft edge (#1202)', () => {
-  it('fades the caps out to their rim where the page can draw it', () => {
-    const stops: string[] = [];
-    const context = {
-      createLinearGradient: () => ({
-        addColorStop: (_: number, colour: string) => stops.push(colour),
-      }),
-      fillRect: vi.fn(),
-      fillStyle: '',
-    };
-    const getContext = vi
-      .spyOn(HTMLCanvasElement.prototype, 'getContext')
-      .mockReturnValue(context as unknown as CanvasRenderingContext2D);
-    layer();
-    expect(stops).toEqual(['#fff', '#fff', '#000']);
-    expect(context.fillRect).toHaveBeenCalledWith(0, 0, 1, 64);
-    getContext.mockRestore();
+describe('the ice sheet close up (#1582)', () => {
+  it('fetches the ice skin once, the first time the sheet shows, and draws it once both are in', () => {
+    const urls: string[] = [];
+    const loaded: (() => void)[] = [];
+    const load = vi.spyOn(TextureLoader.prototype, 'load').mockImplementation((url, onLoad) => {
+      urls.push(url);
+      loaded.push(() => onLoad?.(new Texture()));
+      return new Texture();
+    });
+    const { made, ice } = layer();
+    const { uniforms } = ice.material as ShaderMaterial;
+    const pole = { latitude: -80, longitude: 0 };
+    made.update({ ice: pole, patches: [], seas: { ice: 0, anoxia: 0 } });
+    expect(urls).toEqual([]);
+    made.update({ ice: pole, patches: [], seas: { ice: 14, anoxia: 0 } });
+    made.update({ ice: pole, patches: [], seas: { ice: 30, anoxia: 0 } });
+    expect(urls).toEqual([
+      `${import.meta.env.BASE_URL}textures/ice-skin-detail.webp`,
+      `${import.meta.env.BASE_URL}textures/ice-skin-normals.webp`,
+    ]);
+    expect(uniforms['skinReady']?.value).toBe(0);
+    for (const done of loaded) done();
+    expect(uniforms['skinReady']?.value).toBe(1);
+    made.dispose?.();
+    expect(ice.parent).toBeNull();
+    load.mockRestore();
   });
 });
