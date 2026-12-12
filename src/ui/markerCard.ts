@@ -156,7 +156,7 @@ function modelSlot(dialog: HTMLDialogElement): {
       if (model === undefined) return [];
       const host = element('div', {
         class: 'marker-card-model-view',
-        role: 'group',
+        role: 'img',
         'aria-label': model.label,
       });
       const figure = element(

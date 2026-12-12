@@ -15,6 +15,8 @@ export const BERLIN_SPECIMEN: CardModel = {
   caption:
     'The photograph shows the original fossil, MB.Av.101, in Berlin. The 3D scan shows a cast of it, DUNUC 2704, in Dundee; it is not a scan of the original.',
   mount(host) {
+    // This specimen includes links: expose them rather than treating the whole box as an image.
+    host.setAttribute('role', 'group');
     const image = element('img', {
       src: `${import.meta.env.BASE_URL}pictures/feathers/archaeopteryx-berlin.webp`,
       alt: 'The Berlin Archaeopteryx fossil on a pale limestone slab, with feather impressions spreading from both wings and along its long bony tail.',
