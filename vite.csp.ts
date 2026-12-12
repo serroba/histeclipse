@@ -58,6 +58,8 @@ export function contentSecurityPolicy(html: string): string {
     // Telemetry to Honeycomb, and the beacon's reports to Cloudflare.
     'connect-src': ["'self'", 'https://api.honeycomb.io', 'https://cloudflareinsights.com'],
     'object-src': ["'none'"],
+    // The feather story's museum cast, loaded only when the reader asks to explore it.
+    'frame-src': ['https://sketchfab.com'],
     'base-uri': ["'self'"],
     'form-action': ["'self'"],
     'frame-ancestors': ["'self'"],

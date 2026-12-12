@@ -32,6 +32,14 @@ function find(id: string) {
 }
 
 describe('the feathered animals’ view', () => {
+  it('offers the photograph and museum cast only for the Berlin specimen', () => {
+    for (const found of FEATHER_FINDS) {
+      const site = DATA.sites.find((each) => each.id === found.id);
+      if (site === undefined) throw new Error(`no site for ${found.id}`);
+      const card = featherCard(found, site);
+      expect(card.model !== undefined).toBe(found.id === 'archaeopteryx-berlin');
+    }
+  });
   it('draws in deep time, on the globe, on the plates’ span only', () => {
     expect(feathersOn(on)).toBe(true);
     expect(feathersOn({ ...on, layers: off.layers })).toBe(false);

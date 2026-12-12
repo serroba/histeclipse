@@ -206,6 +206,12 @@
     "url": "https://doi.org/10.1126/science.aax1192",
     "licence": "CC0 1.0"
   },
+  "archaeopteryxBerlinPhoto": {
+    "name": "Berlin Archaeopteryx photograph (H. Raab)",
+    "kind": "imagery",
+    "url": "https://commons.wikimedia.org/wiki/File:Archaeopteryx_lithographica_(Berlin_specimen).jpg",
+    "licence": "CC BY-SA 3.0"
+  },
   "archibaldBryant1988": {
     "name": "Archibald & Bryant 1988",
     "kind": "paper",
@@ -1022,6 +1028,12 @@
     "name": "Dumitru et al. 2019",
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41586-019-1543-2"
+  },
+  "dundeeArchaeopteryx": {
+    "name": "Archaeopteryx fossil cast (University of Dundee)",
+    "kind": "model",
+    "url": "https://sketchfab.com/3d-models/archaeopteryx-fossil-cast-eea4d66eaad34adb80969d9939835d05",
+    "licence": "CC0 1.0"
   },
   "dunlop2016": {
     "name": "Dunlop et al. 2016",

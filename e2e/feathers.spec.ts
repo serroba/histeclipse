@@ -5,6 +5,49 @@
 
 import { collectProblems, expect, globeRendered, test } from './support';
 
+test('the Berlin Archaeopteryx has a credited photograph and an optional museum cast @acceptance @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const requested: string[] = [];
+  // Exercise the real iframe boundary under CSP without depending on Sketchfab's availability.
+  await page.route('https://sketchfab.com/**', (route) => {
+    requested.push(route.request().url());
+    return route.fulfill({
+      contentType: 'text/html',
+      body: '<!doctype html><html lang="en"><title>Museum cast</title><body>Interactive cast test fixture</body></html>',
+    });
+  });
+  await page.goto('./?ma=150&scale=all&layers=feathers&cam=42,13,2.2');
+  await globeRendered(page);
+  await page
+    .getByTestId('feather-figure')
+    .locator('[data-find="archaeopteryx-berlin"]')
+    .click({ force: true });
+  const card = page.getByTestId('marker-card');
+  await expect(card).toBeVisible();
+  const photo = card.getByAltText(/The Berlin Archaeopteryx fossil/);
+  await expect(photo).toBeVisible();
+  await expect(photo).toHaveJSProperty('naturalWidth', 740);
+  await expect(card.getByRole('link', { name: 'CC BY-SA 3.0' })).toBeVisible();
+  await expect(card).toContainText('not a scan of the original');
+  expect(requested).toEqual([]);
+  await expect(card.locator('iframe')).toHaveCount(0);
+  await card.getByRole('button', { name: 'Explore cast in 3D' }).click();
+  await expect(
+    card.frameLocator('iframe').getByText('Interactive cast test fixture'),
+  ).toBeVisible();
+  await expect(card.getByRole('link', { name: 'Open the model on Sketchfab' })).toBeVisible();
+  expect(requested).toEqual([
+    'https://sketchfab.com/models/eea4d66eaad34adb80969d9939835d05/embed',
+  ]);
+  await expect.poll(() => card.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  await card.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(card).toBeHidden();
+  await expect(card.locator('iframe')).toHaveCount(0);
+  expect(problems).toEqual([]);
+});
+
 test('the Feathered animals layer marks the Jehol finds, and a card quotes the paper @acceptance', async ({
   page,
 }) => {
