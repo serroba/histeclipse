@@ -7,6 +7,7 @@
 
 import type { Point } from '../../astro/milkyWay';
 import type { LayerFactory } from '../../globe/layerHost';
+import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { joinGlobePanels } from '../../ui/globePanels';
 import {
@@ -147,7 +148,9 @@ export function galaxyPanel(pick: (arm: string | null) => void): LayerFactory<Ga
       element(
         'p',
         { class: 'galaxy-credit' },
-        'Arms: Reid et al. 2019; dashed where carried on, none mapped beyond the centre. Bar: Wegg et al. 2015. From the north Galactic pole, turning clockwise.',
+        ...citedText(
+          'Arms: [Reid et al. 2019](reid2019); dashed where carried on, none mapped beyond the centre. Bar: [Wegg et al. 2015](wegg2015). From the north Galactic pole, turning clockwise.',
+        ),
       ),
     );
     joinGlobePanels(host.container, root, 6);
