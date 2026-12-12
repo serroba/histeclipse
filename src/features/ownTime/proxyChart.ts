@@ -7,6 +7,7 @@
  */
 
 import type { ClockScale } from '../../deepTime/clockScale';
+import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 
 /** One reading: when, seconds since the clock's zero, and its value. */
@@ -82,7 +83,7 @@ function chartView(chart: ProxyChart, scale: ClockScale): ProxyView {
     element('figcaption', { class: 'proxy-title' }, chart.title),
     plot,
     key,
-    element('p', { class: 'proxy-says' }, chart.says),
+    element('p', { class: 'proxy-says' }, ...citedText(chart.says)),
   );
   return {
     root,
