@@ -143,6 +143,34 @@ test('a stop whose control went away when the visitor tried something is passed 
   expect(titles.at(-1)).toBe('What else can I show?');
 });
 
+test('a first visit sees the tour first, and the welcome after it, never both at once (#1593) @mobile', async ({
+  page,
+}) => {
+  await page.goto('./');
+  const tour = page.getByTestId('tour');
+  const welcome = page.getByTestId('welcome');
+  await expect(tour).toBeVisible();
+  await expect(welcome).toBeHidden();
+  await tour.getByRole('button', { name: 'End the tour' }).click();
+  await expect(welcome).toBeVisible();
+  await expect(welcome.getByRole('button', { name: 'See the eclipse of Thales' })).toBeVisible();
+});
+
+test('opening the full view mid-tour sends the tour away, rather than talk of hidden controls (#1593)', async ({
+  page,
+}) => {
+  await page.goto('./');
+  const tour = page.getByTestId('tour');
+  await expect(tour).toBeVisible();
+  await page.getByRole('button', { name: 'Hide the panels for a full view' }).click();
+  await expect(tour).toBeHidden();
+  await expect(page.locator('.tour-ring')).toBeHidden();
+  // It can be had again, from the line under the date.
+  await page.getByRole('button', { name: 'Show controls' }).click();
+  await page.getByRole('button', { name: 'Show me around' }).click();
+  await expect(tour).toBeVisible();
+});
+
 test('a link to a place opens without the tour', async ({ page }) => {
   await page.goto('./?mode=globe&t=-584-05-28T12:00Z');
   await expect(page.locator('.hud-tools')).toBeVisible();

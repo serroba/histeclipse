@@ -126,3 +126,8 @@
     transition: none;
   }
 }
+
+/* The first visit's welcome waits while the tour runs, and comes back when it ends (#1593). */
+.welcome.tour-waiting {
+  display: none;
+}

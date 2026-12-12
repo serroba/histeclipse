@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { createTour, placeBubble, type TourStop } from './tour';
+import { createTour, leadsElsewhere, placeBubble, type TourStop } from './tour';
 
 function storage(toured = false): Storage {
   const items = new Map<string, string>(toured ? [['histeclipse.toured', 'yes']] : []);
@@ -73,6 +73,51 @@ describe('the first visit tour', () => {
     expect(titleOf(tour)).toBe('Rail');
     expect(next(tour)?.textContent).toBe('Done');
     expect(bubble(tour).querySelector('.tour-count')?.textContent).toBe('3 of 3');
+  });
+
+  it('Given the welcome, Then it waits while the tour runs and comes back when it ends', () => {
+    const welcome = document.createElement('p');
+    const tour = createTour(root, storage(), STOPS, welcome);
+    tour.start();
+    expect(welcome.classList.contains('tour-waiting')).toBe(true);
+    bubble(tour).querySelector<HTMLButtonElement>('.tour-close')?.click();
+    expect(welcome.classList.contains('tour-waiting')).toBe(false);
+  });
+
+  it('Given a press on a control elsewhere, Then the tour steps aside, the welcome kept away', () => {
+    const welcome = document.createElement('p');
+    const elsewhere = document.createElement('button');
+    root.append(elsewhere);
+    const saved = storage();
+    const tour = createTour(root, saved, STOPS, welcome);
+    tour.start();
+    elsewhere.click();
+    expect(bubble(tour).hidden).toBe(true);
+    expect(welcome.classList.contains('tour-waiting')).toBe(true);
+    expect(saved.getItem('histeclipse.toured')).toBe('yes');
+  });
+
+  it('Given a press on the ringed control itself, Then the tour stays to be followed', () => {
+    const inRing = document.createElement('button');
+    root.querySelector('.years')?.append(inRing);
+    const tour = createTour(root, storage(), STOPS);
+    tour.start();
+    inRing.click();
+    expect(bubble(tour).hidden).toBe(false);
+  });
+
+  it('Given a press on a ringed button that opens a panel or the full view, Then it steps aside', () => {
+    const ringed = document.createElement('div');
+    const plain = document.createElement('button');
+    const panel = document.createElement('button');
+    panel.setAttribute('aria-controls', 'explore-panel');
+    const full = document.createElement('button');
+    full.className = 'full-view';
+    ringed.append(plain, panel, full);
+    expect(leadsElsewhere(plain, ringed)).toBe(false);
+    expect(leadsElsewhere(panel, ringed)).toBe(true);
+    expect(leadsElsewhere(full, ringed)).toBe(true);
+    expect(leadsElsewhere(plain, null)).toBe(true);
   });
 
   it('Given a first, bare visit, Then it starts at the first stop', () => {
