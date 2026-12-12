@@ -257,6 +257,22 @@ describe('a transport and the keys', () => {
     expect(handlers.onPlay).not.toHaveBeenCalled();
   });
 
+  it('hidden by a style outside full view’s panels, or with the whole page hidden, it takes no keys', () => {
+    const { handlers, root } = transport();
+    root.style.display = 'none';
+    expect(press(' ')).toBe(false);
+    root.style.display = '';
+    const app = element(
+      'div',
+      { 'data-panels': 'hidden' },
+      element('div', { class: 'bottom' }, root),
+    );
+    const page = element('div', { style: 'display: none' }, app);
+    document.body.append(page);
+    expect(press(' ')).toBe(false);
+    expect(handlers.onPlay).not.toHaveBeenCalled();
+  });
+
   it('of two shown, the keys go to the one holding the focus', () => {
     const first = transport();
     const second = transport();

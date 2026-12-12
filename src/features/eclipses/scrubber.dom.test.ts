@@ -98,6 +98,17 @@ describe('the eclipse’s time (#986, #1613)', () => {
     expect(waiting).not.toBeNull();
   });
 
+  it('a frame already asked for does nothing once paused', () => {
+    const { play, onScrub, scrubber, view } = opened();
+    play.click();
+    scrubber.render(view(0));
+    const late = waiting;
+    play.click();
+    onScrub.mockClear();
+    late?.(5000);
+    expect(onScrub).not.toHaveBeenCalled();
+  });
+
   it('with no eclipse, it hides and stops', () => {
     const { play, scrubber } = opened();
     play.click();
