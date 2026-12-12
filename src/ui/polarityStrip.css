@@ -61,3 +61,14 @@
 .polarity-span.is-unknown {
   background: rgb(255 255 255 / 0.08);
 }
+
+/* The strip explains itself on a tap (#1571): its words carry the terms' dots, as a block's
+   own text does not take them from the strip. */
+.polarity-strip.term {
+  text-decoration: none;
+}
+
+.polarity-strip.term .polarity-label {
+  text-decoration: underline dotted rgb(255 255 255 / 0.4);
+  text-underline-offset: 3px;
+}

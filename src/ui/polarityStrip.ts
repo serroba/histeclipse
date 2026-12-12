@@ -12,6 +12,7 @@
 import type { PolarityScale } from '../data/polarity';
 import { polaritySpans, type PolaritySpan } from '../deepTime/earthState';
 import { element } from './dom';
+import { markTerm } from './terms';
 import './polarityStrip.css';
 
 export interface PolarityStrip {
@@ -38,7 +39,6 @@ export function createPolarityStrip(): PolarityStrip {
       class: 'polarity-strip',
       'data-testid': 'polarity-strip',
       role: 'img',
-      title: 'Magnetic polarity: black as today, white reversed, striped reversing often',
     },
     element(
       'span',
@@ -48,6 +48,11 @@ export function createPolarityStrip(): PolarityStrip {
       'white reversed',
     ),
     bar,
+  );
+  // What it shows, on a tap: few readers know the field flips (#1571).
+  markTerm(
+    root,
+    'Earth’s magnetic field flips now and then, so a compass would point south. Black: the field as it is today; white: reversed; stripes: flipping often.',
   );
   // The scale and span last drawn.
   let drawnScale: PolarityScale | null = null;

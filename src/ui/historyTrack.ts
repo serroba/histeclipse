@@ -10,6 +10,7 @@ import { astronomicalYear, formatYear } from '../time/year';
 import type { Coastline } from '../deepTime/coastline';
 import { SPEED_LEVELS, type PlaySpeed, type SpeedLevel } from '../time/playSpeeds';
 import { element } from './dom';
+import { term } from './terms';
 import { createTimeZoom } from './timeZoom';
 import { presetWindow } from '../state/timeAxis';
 import { createTransport } from './transport';
@@ -201,7 +202,11 @@ export function createHistoryTrack(
   const era = element(
     'p',
     { class: 'history-era', 'data-testid': 'history-era', hidden: '' },
-    'Phases approximate ',
+    term(
+      'Phases approximate',
+      'The industrial era’s phases (the First and Second Industrial Revolutions, and the Great Acceleration since 1950) have no agreed start or end: their dates here are a rough guide.',
+    ),
+    ' ',
     ...(phasesWhy === undefined ? [] : [phasesWhy]),
   );
   const notes = element('div', { class: 'history-notes' }, changes, about, travel);

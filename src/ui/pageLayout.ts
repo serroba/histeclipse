@@ -5,6 +5,7 @@
 
 import { element } from './dom';
 import { bookIcon } from './icons';
+import { mountTermTips } from './terms';
 import { mountTour } from './tour';
 
 /** The header: the name, the tools, the moment, and the switches between views. */
@@ -118,5 +119,7 @@ export function layOutPage(root: HTMLElement, parts: PageParts): PageLayout {
   // A first visit's tour of what was just laid out: the years, the top's tools and views, the
   // rail. The address is still as the visitor came: the page writes its own place only later.
   mountTour(root, hud.querySelector('.hud-more') ?? hud, window.location.search === '');
+  // What a dotted word means, on a tap anywhere on the page (#1571).
+  root.append(mountTermTips(root));
   return { hud, hudActions, bottom };
 }
