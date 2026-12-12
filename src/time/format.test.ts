@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Moment } from './moment';
-import { formatCalendar, formatDate, formatDuration, formatTimeOfDay } from './format';
+import {
+  calendarMeaning,
+  formatCalendar,
+  formatDate,
+  formatDuration,
+  formatTimeOfDay,
+} from './format';
 import { calendarDateOf } from './julianDay';
 import { astronomicalYear } from './year';
 
@@ -24,6 +30,15 @@ describe('formatting', () => {
   it('writes the time of day in UT', () => {
     expect(formatTimeOfDay(babylon)).toBe('07:05 UT');
     expect(formatTimeOfDay({ ...babylon, minuteOfDay: 1439 })).toBe('23:59 UT');
+  });
+
+  it('says what each calendar is, in everyday words (#1571)', () => {
+    expect(calendarMeaning(babylon)).toMatch(/ancient Rome/);
+    const today = {
+      date: calendarDateOf(astronomicalYear(2025), 12, 1, 'gregorian'),
+      minuteOfDay: 0,
+    };
+    expect(calendarMeaning(today)).toMatch(/most of the world uses today/);
   });
 
   it('names the calendar', () => {

@@ -53,6 +53,11 @@ export function deepSpeedWords(maPerSecond: number): string {
     : `${maPerSecond.toLocaleString('en')} million years a second`;
 }
 
+/** The speed's short form explained, on a tap (#1571): few readers know kyr and Myr. */
+export function deepSpeedMeaning(maPerSecond: number): string {
+  return `Time plays at ${deepSpeedWords(maPerSecond)}. kyr means a thousand years, Myr a million.`;
+}
+
 /**
  * Maps loaded ahead while deep time plays: at 20 Myr a second, about a second's worth; more at
  * a faster speed, so the globe keeps up.

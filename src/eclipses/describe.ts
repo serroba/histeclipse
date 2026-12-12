@@ -80,11 +80,34 @@ const SOLAR_KIND_NAMES = {
   partial: 'Partial solar eclipse',
 } as const;
 
+/** What each kind means, for a reader who has never seen one (#1571). */
+const SOLAR_KIND_MEANINGS = {
+  total:
+    'The Moon covers the whole Sun. Along a narrow path, day turns to dusk for a few minutes; either side of it, people see the Sun only partly covered.',
+  annular:
+    'The Moon is a little too far from Earth to cover the whole Sun, so along its path a bright ring of Sun is left round it (annulus is Latin for ring).',
+  hybrid:
+    'Total along part of its path, and annular (a ring of Sun round the Moon) along the rest: the Moon’s shadow only just reaches the ground.',
+  partial:
+    'The Moon covers only part of the Sun: its dark central shadow misses the Earth, so nowhere sees the Sun fully covered.',
+} as const;
+
+/** A described eclipse: its kind, how deep, and what each of those means in everyday words. */
+export interface EclipseWords {
+  readonly title: string;
+  readonly depth: string;
+  readonly meaning: string;
+  readonly depthMeaning: string;
+}
+
 /** "Total solar eclipse", plus the magnitude at greatest eclipse. */
-export function describeSolarEclipse(eclipse: SolarEclipse): { title: string; depth: string } {
+export function describeSolarEclipse(eclipse: SolarEclipse): EclipseWords {
   return {
     title: SOLAR_KIND_NAMES[eclipse.kind],
     depth: `magnitude ${eclipse.magnitude.toFixed(3)} at greatest eclipse`,
+    meaning: SOLAR_KIND_MEANINGS[eclipse.kind],
+    depthMeaning:
+      'Magnitude: how much of the Sun’s width the Moon covers at the eclipse’s height; 1 or more means all of it.',
   };
 }
 
@@ -94,13 +117,27 @@ const KIND_NAMES = {
   penumbral: 'Penumbral lunar eclipse',
 } as const;
 
+const LUNAR_KIND_MEANINGS = {
+  total:
+    'The Earth’s shadow covers the whole Moon. It does not go black but turns a dull copper red, lit by sunlight bent through the Earth’s air.',
+  partial: 'Part of the Moon goes into the Earth’s dark shadow, so a bite seems taken out of it.',
+  penumbral:
+    'The Moon passes only through the Earth’s faint outer shadow: it dims so little that many people never notice.',
+} as const;
+
 /** "Total lunar eclipse", plus how deep: umbral magnitude, or penumbral for faint ones. */
-export function describeLunarEclipse(eclipse: LunarEclipse): { title: string; depth: string } {
-  const depth =
-    eclipse.kind === 'penumbral'
+export function describeLunarEclipse(eclipse: LunarEclipse): EclipseWords {
+  const penumbral = eclipse.kind === 'penumbral';
+  return {
+    title: KIND_NAMES[eclipse.kind],
+    depth: penumbral
       ? `penumbral magnitude ${eclipse.penumbralMagnitude.toFixed(2)}`
-      : `umbral magnitude ${eclipse.umbralMagnitude.toFixed(2)}`;
-  return { title: KIND_NAMES[eclipse.kind], depth };
+      : `umbral magnitude ${eclipse.umbralMagnitude.toFixed(2)}`,
+    meaning: LUNAR_KIND_MEANINGS[eclipse.kind],
+    depthMeaning: penumbral
+      ? 'Penumbral magnitude: how much of the Moon’s width is in the Earth’s faint outer shadow.'
+      : 'Umbral magnitude: how much of the Moon’s width is in the Earth’s dark shadow; 1 or more means all of it.',
+  };
 }
 
 /** How far a moment is from greatest eclipse, in words (#954): "83 min before greatest". */

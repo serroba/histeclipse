@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { formatMa, formatMaPlaying } from '../time/format';
-import { PERIODS, periodAt, periodShort, periodWords } from './periods';
+import { PERIODS, periodAt, periodMeaning, periodShort, periodWords } from './periods';
 
 describe('geological periods', () => {
   it('run youngest to oldest without gaps', () => {
@@ -48,6 +48,25 @@ describe('geological periods', () => {
     expect(formatMaPlaying(0.0213, 0.02)).toBe('20,000 years ago');
     expect(formatMaPlaying(1, 20)).toBe('Today');
     expect(formatMaPlaying(250, 0)).toBe('250 million years ago');
+  });
+});
+
+describe('what the names mean (#1571)', () => {
+  const named = (name: string) => {
+    const found = PERIODS.find((each) => each.name === name);
+    if (found === undefined) throw new Error(`No ${name}`);
+    return found;
+  };
+  it('says a period belongs to its era, and what such names are', () => {
+    expect(periodMeaning(named('Triassic'))).toBe(
+      'The Triassic is a period of the Mesozoic era: periods and eras are names geologists give to stretches of Earth’s past, from the rocks and fossils laid down in them.',
+    );
+  });
+  it('says the same for an era and an eon', () => {
+    expect(periodMeaning(named('Neoarchean'))).toMatch(
+      /^The Neoarchean is an era of the Archean eon/,
+    );
+    expect(periodMeaning(named('Hadean'))).toMatch(/^The Hadean is an eon, the longest/);
   });
 });
 

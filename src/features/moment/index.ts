@@ -10,11 +10,18 @@ import { earthFixedToJ2000, sunPositionJ2000 } from '../../astro/precession';
 import { subsolarPoint } from '../../astro/sun';
 import { geoToVector } from '../../globe/geo';
 import { defaultViewState, momentJulianDay, type ViewState } from '../../state/viewState';
-import { formatCalendar, formatDate, formatDuration, formatTimeOfDay } from '../../time/format';
+import {
+  calendarMeaning,
+  formatCalendar,
+  formatDate,
+  formatDuration,
+  formatTimeOfDay,
+} from '../../time/format';
 import { julianDayNumber, type JulianDay } from '../../time/julianDay';
 import { formatInCalendar } from '../../time/calendars';
 import { element } from '../../ui/dom';
-import { periodAt, periodWords } from '../../deepTime/periods';
+import { explainInNote } from '../../ui/terms';
+import { periodAt, periodMeaning, periodWords } from '../../deepTime/periods';
 import { formatMa } from '../../time/format';
 import type { StoryDate } from '../../deepTime/storyDate';
 import { errorMessage } from '../../util/errors';
@@ -59,34 +66,7 @@ export function mountMoment(context: MomentContext): MomentPart {
   const detailText = element('p', { class: 'hud-detail' });
   // A tap (or Enter) on a term with an explanation shows it here: phones have no hover.
   const termNote = element('p', { class: 'term-note', 'data-testid': 'term-note', hidden: '' });
-  // By its text, since the line is rebuilt as time moves.
-  let termShown: string | null = null;
-  function explain(term: Element): void {
-    const text = term.getAttribute('title');
-    if (text === null || text === termShown) {
-      termShown = null;
-      termNote.hidden = true;
-      return;
-    }
-    termShown = text;
-    termNote.textContent = text;
-    termNote.hidden = false;
-  }
-  const termOf = (target: EventTarget | null): Element | null =>
-    target instanceof Element ? target.closest('.hud-detail abbr[title], .hud-time[title]') : null;
-  for (const holder of [timeText, detailText]) {
-    holder.addEventListener('click', (event) => {
-      const term = termOf(event.target);
-      if (term !== null) explain(term);
-    });
-    holder.addEventListener('keydown', (event) => {
-      const term = termOf(event.target);
-      if (term !== null && (event.key === 'Enter' || event.key === ' ')) {
-        event.preventDefault();
-        explain(term);
-      }
-    });
-  }
+  explainInNote([timeText, detailText], termNote, '.hud-detail abbr[title], .hud-time[title]');
   // The moment last shown (TT), for the body bar: it works out only the body in view.
   let bodiesAt: JulianDay | null = null;
 
@@ -127,7 +107,12 @@ export function mountMoment(context: MomentContext): MomentPart {
     const other = state.years === 'western' ? '' : ` · ${formatInCalendar(state.years, universal)}`;
     // ΔT is a term few readers know: it explains itself on hover, or on a tap.
     detailText.replaceChildren(
-      `${formatCalendar(state.time)}${other} · `,
+      element(
+        'abbr',
+        { title: calendarMeaning(state.time), tabindex: '0' },
+        formatCalendar(state.time),
+      ),
+      `${other} · `,
       element(
         'abbr',
         { title: DELTA_T_MEANING, tabindex: '0' },
@@ -151,7 +136,12 @@ export function mountMoment(context: MomentContext): MomentPart {
     const period = periodAt(story?.ma ?? ma);
     dateText.textContent = story?.when ?? when ?? formatMa(ma);
     timeText.textContent = '';
-    detailText.textContent = story?.what ?? (period === null ? 'Deep time' : periodWords(period));
+    // The period's name explains itself on a tap, as the date line's terms do (#1571).
+    detailText.replaceChildren(
+      story === null && period !== null
+        ? element('abbr', { title: periodMeaning(period), tabindex: '0' }, periodWords(period))
+        : (story?.what ?? 'Deep time'),
+    );
   }
 
   return {

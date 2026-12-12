@@ -6,6 +6,7 @@ import type { SolarEclipse } from '../../data/solarCatalog';
 import {
   describeLunarEclipse,
   describeSolarEclipse,
+  type EclipseWords,
   eclipseMoment,
   isSolar,
 } from '../../eclipses/describe';
@@ -16,6 +17,7 @@ import { longitudeUncertainty, moonVisibility } from '../../eclipses/visibility'
 import type { GeoPoint } from '../../state/viewState';
 import { formatDate, formatDuration, formatTimeOfDay } from '../../time/format';
 import { element } from '../../ui/dom';
+import { term } from '../../ui/terms';
 import { createMoonView } from './moonView';
 import './eclipseCard.css';
 
@@ -86,14 +88,13 @@ function lunarLines(
   observer: Observer | null,
   offsetMinutes: number,
 ): HTMLElement[] {
-  const { title, depth } = describeLunarEclipse(eclipse);
+  const words = describeLunarEclipse(eclipse);
   const moment = eclipseMoment(eclipse);
   const [latitude, longitude] = eclipse.sublunar;
   const sublunar = { latitude, longitude };
   const shift = longitudeUncertainty(uncertaintySeconds);
   const lines: HTMLElement[] = [
-    element('h2', {}, title),
-    element('p', { class: 'eclipse-depth' }, depth),
+    ...kindLines(words),
     element(
       'p',
       {},
@@ -121,18 +122,25 @@ function lunarLines(
   return lines;
 }
 
+/** The eclipse's kind and depth, each explained on a tap (#1571). */
+function kindLines(words: EclipseWords): HTMLElement[] {
+  return [
+    element('h2', {}, term(words.title, words.meaning)),
+    element('p', { class: 'eclipse-depth' }, term(words.depth, words.depthMeaning)),
+  ];
+}
+
 function solarLines(
   eclipse: SolarEclipse,
   uncertaintySeconds: number,
   observer: Observer | null,
 ): HTMLElement[] {
-  const { title, depth } = describeSolarEclipse(eclipse);
+  const words = describeSolarEclipse(eclipse);
   const moment = eclipseMoment(eclipse);
   const [latitude, longitude] = eclipse.greatest;
   const shift = longitudeUncertainty(uncertaintySeconds);
   const lines: HTMLElement[] = [
-    element('h2', {}, title),
-    element('p', { class: 'eclipse-depth' }, depth),
+    ...kindLines(words),
     element(
       'p',
       {},
