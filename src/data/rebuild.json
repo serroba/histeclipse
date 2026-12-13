@@ -151,6 +151,14 @@
       "writes": ["public/data/volcanoes.json", "public/data/volcano-details.json"],
       "fetches": ["volcano.si.edu", "webservices.volcano.si.edu"]
     },
+    "histeclipse-pipeline volcano-citations": {
+      "what": "link the studies the volcano summaries name to their DOIs, where Crossref is certain",
+      "writes": [
+        "public/data/volcano-details.json",
+        "data-pipeline/src/histeclipse_pipeline/volcano_citations.json"
+      ],
+      "fetches": ["api.crossref.org"]
+    },
     "histeclipse-pipeline planet-maps": {
       "what": "write the bodies' maps from their missions (MESSENGER, Viking, Cassini, BMNG, LRO)",
       "writes": ["public/textures"],
