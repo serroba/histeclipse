@@ -2,12 +2,13 @@
  * Before the elevation maps on the Earth shader: the plain globe and its grid, a second
  * reconstruction's continents (outlined for the Plates layer, or as a sketch's land, #1149), and
  * the sketch of a hypothesis: molten, or ocean with land, ice poleward of an edge, drawn as the
- * vignettes paint it (#1567). Needs srgb and overlayMap defined before it.
+ * vignettes paint it (#1567). Needs srgb, overlayMap and vNormal defined before it.
  */
 import type { DataTexture } from 'three';
 
 import { LAND_NOISE_GRID, landNoise, shareAtOrAbove } from '../deepTime/landScheme';
 import { ICE_SURFACE, iceGridTexture, iceNoise, redGreen } from './iceShader';
+import { SKIN_NOISE } from './skin';
 
 /** The sketch's noise fields as a texture, made once, wrapping both ways. */
 export function sketchTexture(): { readonly texture: DataTexture; readonly shares: Float64Array } {
@@ -32,6 +33,16 @@ export const SKETCH = /* glsl */ `
   uniform float sketchLevel;
   uniform float sketchIceEdge;
   ${ICE_SURFACE}
+  ${SKIN_NOISE}
+
+  // Close up, open water is not one flat blue (#1695): a faint swell, brighter and darker in
+  // patches tens of kilometres across down to a few, on the globe's own frame. Each octave
+  // fades out once finer than a pixel, so from orbit the sea is as it was.
+  vec3 withSwell(vec3 color, float sea) {
+    vec3 q = normalize(vNormal) * 300.0;
+    float swell = lobes(q, length(fwidth(q)));
+    return color * (1.0 + 0.35 * swell * sea);
+  }
 
   // No map before the elevation maps reach: a plain globe, with a graticule every 30 degrees so
   // it still reads as a sphere turning.
@@ -125,6 +136,7 @@ export const SKETCH = /* glsl */ `
     float land = smoothstep(sketchLevel - blur, sketchLevel + blur, noise);
     // Bare rock: there were no plants on land.
     vec3 ocean = mix(srgb(vec3(0.12, 0.25, 0.36)), srgb(vec3(0.50, 0.45, 0.38)), land);
+    float sea = 1.0 - land;
     // Where the plates reach, their continents, not invented land (#1149): continental crust,
     // flooded or not, so drawn as the maps draw their shallows, which they then become.
     if (sketchPlates > 0.5) {
@@ -132,7 +144,9 @@ export const SKETCH = /* glsl */ `
       float edge = max(1.5 * fwidth(inside), 0.06);
       float crust = plateActive > 0.5 ? smoothstep(0.5 - edge, 0.5 + edge, inside) : 0.0;
       ocean = mix(srgb(vec3(0.12, 0.25, 0.36)), srgb(vec3(0.36, 0.64, 0.78)), crust);
+      sea = 1.0 - crust;
     }
+    ocean = withSwell(ocean, sea);
     // The one cross-faded into the other (#1140): the change itself is within a frame of play.
     vec3 color = mix(ocean, molten, sketchMolten);
     float ice = sketchIce(uv);
