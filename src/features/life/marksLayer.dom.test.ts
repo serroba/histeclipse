@@ -96,10 +96,17 @@ function fakeHost() {
 }
 
 function marksOf(marks: readonly Mark[], over: Partial<LifeMarks> = {}): LifeMarks {
+  const silhouette =
+    over.silhouette ?? ((name: string) => pictures.names[name]?.silhouette ?? null);
   return {
     key: 'cats:10',
     marks,
-    silhouette: (name) => pictures.names[name]?.silhouette ?? null,
+    silhouette,
+    // A dot's own silhouette, as the kind's: a relative's is tested on its own.
+    kin: (mark) => {
+      const own = silhouette(mark.node.name);
+      return own === null ? null : { silhouette: own, name: mark.node.name, own: true };
+    },
     pick: vi.fn(),
     picked: null,
     routes: [],
@@ -115,7 +122,8 @@ afterEach(() => {
 describe('the dots of an animal’s story on the globe', () => {
   it('puts a button at each site, larger with more finds, saying what was found there', () => {
     const { layer, container, shown, requestRender } = fakeHost();
-    layer.update(marksOf(lions));
+    // Plain dots: the silhouettes on them are tested on their own below.
+    layer.update(marksOf(lions, { silhouette: () => null }));
     const [pins] = shown;
     expect(pins).toHaveLength(lions.length);
     const [first] = pins ?? [];
@@ -142,7 +150,7 @@ describe('the dots of an animal’s story on the globe', () => {
     const { layer, shown } = fakeHost();
     const [lead] = lions;
     if (lead === undefined) throw new Error('no marks');
-    layer.update(marksOf([{ ...lead, finds: 900 }]));
+    layer.update(marksOf([{ ...lead, finds: 900 }], { silhouette: () => null }));
     expect(shown[0]?.[0]?.anchor).toBe(13);
   });
 
@@ -251,6 +259,59 @@ describe('where its living kinds are recorded, on the map of today', () => {
     layer.update(marksOf(lions));
     expect(painted).toEqual([]);
     expect(container.dataset['lifeLiving']).toBe('off');
+  });
+});
+
+describe('the silhouettes on the dots (#1662)', () => {
+  it('puts a kind’s silhouette in the dot of the site it was found at most, a disc wide enough', () => {
+    const { layer, all } = fakeHost();
+    layer.update(marksOf(lions));
+    const dots = all<HTMLButtonElement>('.life-mark');
+    const lead = dots.find((dot) => dot.classList.contains('has-silhouette'));
+    const image = lead?.querySelector<HTMLImageElement>('i.life-dot > img.life-silhouette');
+    expect(image?.src).toBe(pictures.names['Panthera']?.silhouette?.src);
+    expect(image?.alt).toBe('');
+    expect(image?.referrerPolicy).toBe('no-referrer');
+    expect(lead?.querySelector<HTMLElement>('i.life-dot')?.style.width).toBe('28px');
+    // Its other sites stay plain dots.
+    expect(dots.filter((dot) => dot.classList.contains('has-silhouette'))).toHaveLength(1);
+    expect(dots.filter((dot) => dot.querySelector('img') === null).length).toBe(dots.length - 1);
+  });
+
+  it('shows a relative’s shape where the kind has none, and says so', () => {
+    const { layer, all } = fakeHost();
+    const shape = pictures.names['Panthera']?.silhouette;
+    if (shape === undefined || shape === null) throw new Error('no silhouette');
+    layer.update(
+      marksOf(lions, { kin: () => ({ silhouette: shape, name: 'Felidae', own: false }) }),
+    );
+    const [lead] = all<HTMLButtonElement>('.life-mark.has-silhouette');
+    expect(lead?.classList.contains('is-kin')).toBe(true);
+    expect(lead?.title).toBe('Panthera: 16 finds (shape of its relatives, Felidae)');
+    expect(lead?.getAttribute('aria-label')).toBe('Panthera: 16 finds');
+  });
+
+  it('leaves a kind with no silhouette a plain dot', () => {
+    const { layer, all } = fakeHost();
+    layer.update(marksOf(lions, { silhouette: () => null }));
+    expect(all('.life-mark.has-silhouette')).toHaveLength(0);
+    expect(all('.life-mark img')).toHaveLength(0);
+  });
+
+  it('gives at most 24 dots a silhouette, the most telling first, and picks from each', () => {
+    const { layer, all } = fakeHost();
+    const many = Array.from({ length: 40 }, (_, at) =>
+      cats.map((mark) => ({ ...mark, title: `${mark.title} ${String(at)}` })),
+    ).flat();
+    const drawn = marksOf(many, {
+      silhouette: () => pictures.names['Panthera']?.silhouette ?? null,
+    });
+    layer.update(drawn);
+    const badged = all<HTMLButtonElement>('.life-mark.has-silhouette');
+    expect(badged).toHaveLength(24);
+    expect(badged[0]?.title).toBe(many.find((mark) => mark.lead)?.title);
+    badged[0]?.click();
+    expect(drawn.pick).toHaveBeenCalledOnce();
   });
 });
 

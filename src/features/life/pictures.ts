@@ -17,6 +17,31 @@ export function pictureOf(pictures: LifePictures | null, name: string): LifePict
   return pictures?.names[name] ?? null;
 }
 
+/** A silhouette for a kind's dot: its own, or else its nearest ancestor's, said whose. */
+export interface KinSilhouette {
+  readonly silhouette: Silhouette;
+  /** The name it is the silhouette of: the kind's own, or its ancestor's. */
+  readonly name: string;
+  readonly own: boolean;
+}
+
+/**
+ * The silhouette a kind's dot carries (#1662): its own where PhyloPic has one; else its nearest
+ * ancestor's, as a relative's shape, so a kind few have drawn still shows what it was like.
+ */
+export function kinSilhouette(
+  pictures: LifePictures | null,
+  nodes: readonly LifeNode[],
+  node: LifeNode,
+): KinSilhouette | null {
+  for (let at: LifeNode | undefined = node; at !== undefined; at = nodes[at.parent]) {
+    const silhouette = pictureOf(pictures, at.name)?.silhouette ?? null;
+    if (silhouette !== null) return { silhouette, name: at.name, own: at === node };
+    if (at.parent < 0) break;
+  }
+  return null;
+}
+
 /** A silhouette, drawn light on the dark panel; its credit is its tooltip. */
 export function silhouetteImage(silhouette: Silhouette, size: number): HTMLImageElement {
   const image = element('img', {

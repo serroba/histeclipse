@@ -6,7 +6,14 @@ import { describe, expect, it } from 'vitest';
 
 import type { LifeNode } from '../../data/lifeStories';
 import { loadLifePictures, type LifePictures, type Silhouette } from './lifePictures';
-import { kindChip, leadPicture, pictureOf, silhouetteCredits, silhouetteImage } from './pictures';
+import {
+  kindChip,
+  kinSilhouette,
+  leadPicture,
+  pictureOf,
+  silhouetteCredits,
+  silhouetteImage,
+} from './pictures';
 
 const FILE = join(import.meta.dirname, '../../../public/data/life-stories/pictures.json');
 const real = await loadLifePictures('pictures.json', () =>
@@ -75,6 +82,37 @@ describe('a name’s picture', () => {
     );
     expect(pictureOf(real, 'No such animal')).toBeNull();
     expect(pictureOf(null, 'Panthera')).toBeNull();
+  });
+});
+
+describe('the silhouette a kind’s dot carries (#1662)', () => {
+  // Machairodontinae (no silhouette) › Smilodon (its own) and Dinofelis (none).
+  const tree: LifeNode[] = [
+    { ...node('Homotherium'), index: 0, parent: -1, rank: 'subfamily' },
+    { ...node('Machairodontinae'), index: 1, parent: 0, rank: 'tribe' },
+    { ...node('Smilodon'), index: 2, parent: 1 },
+    { ...node('Dinofelis'), index: 3, parent: 1 },
+    { ...node('Nothing'), index: 4, parent: -1 },
+  ];
+  it('is its own where it has one', () => {
+    expect(kinSilhouette(made, tree, tree[2] ?? node(''))).toEqual({
+      silhouette: silhouette('Smilodon'),
+      name: 'Smilodon',
+      own: true,
+    });
+  });
+
+  it('is its nearest pictured ancestor’s where it has none, said not its own', () => {
+    expect(kinSilhouette(made, tree, tree[3] ?? node(''))).toEqual({
+      silhouette: silhouette('Homotherium'),
+      name: 'Homotherium',
+      own: false,
+    });
+  });
+
+  it('is none where no ancestor has one, or without the file', () => {
+    expect(kinSilhouette(made, tree, tree[4] ?? node(''))).toBeNull();
+    expect(kinSilhouette(null, tree, tree[2] ?? node(''))).toBeNull();
   });
 });
 
