@@ -7,6 +7,7 @@
  */
 
 import type { MarkerCardContent } from '../../ui/markerCard';
+import type { CardPictures } from '../../ui/pictureStrip';
 
 /** Where the card's steps go. */
 export interface CentreGoes {
@@ -22,10 +23,12 @@ export interface CentreGoes {
   readonly leave: () => void;
 }
 
-/** What the card shows as it is: whether the stars are playing, the picture laid over. */
+/** What the card shows as it is: whether the stars are playing, the picture laid over; and the
+ * black hole's pictures, the telescope's first, once had. */
 export interface CentreShown {
   readonly playing: boolean;
   readonly withPhoto: boolean;
+  readonly pictures?: CardPictures | undefined;
 }
 
 /** The picture laid over the black hole, as the card says it compares. */
@@ -34,8 +37,12 @@ const PICTURE: readonly [string, string] = [
   'The Event Horizon Telescope’s, from 2017, laid over it as seen from Earth, at its own size on the sky: its ring 51.8 ± 2.3 microarcseconds across. The shadow drawn here, from the mass and distance the stars give, is 52.8: the two agree.',
 ];
 
-export function centreCard(go: CentreGoes, { playing, withPhoto }: CentreShown): MarkerCardContent {
+export function centreCard(
+  go: CentreGoes,
+  { playing, withPhoto, pictures }: CentreShown,
+): MarkerCardContent {
   return {
+    ...(pictures === undefined ? {} : { pictures }),
     title: 'The stars round Sagittarius A*',
     facts: [
       [
