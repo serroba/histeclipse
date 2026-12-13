@@ -35,21 +35,21 @@ export const IMPACTS: Readonly<Record<ImpactModel, Choice<ImpactModel> & { reado
       id: 'early',
       label: 'Early: 4,510 million years ago',
       ma: 4510,
-      source: 'Barboni et al. 2017, Science Advances 3',
+      source: '[Barboni et al. 2017](barboni2017), Science Advances 3',
       url: 'https://doi.org/10.1126/sciadv.1602365',
     },
     intermediate: {
       id: 'intermediate',
       label: 'Intermediate: 4,400–4,450 million years ago',
       ma: 4425,
-      source: 'Maurice et al. 2020, Science Advances 6',
+      source: '[Maurice et al. 2020](maurice2020), Science Advances 6',
       url: 'https://doi.org/10.1126/sciadv.aba8949',
     },
     young: {
       id: 'young',
       label: 'Young: about 4,350 million years ago',
       ma: 4350,
-      source: 'Borg & Carlson 2023, Annual Review of Earth and Planetary Sciences 51',
+      source: '[Borg & Carlson 2023](borg2023), Annual Review of Earth and Planetary Sciences 51',
       url: 'https://doi.org/10.1146/annurev-earth-031621-060538',
     },
   };
@@ -92,42 +92,42 @@ const DHUIME = curve([0.07, 0.25, 0.45, 0.63, 0.75, 0.82, 0.88, 0.93, 0.97, 1]);
 export const LAND_CHOICES: Readonly<Record<LandModel, LandChoice>> = {
   dhuime: {
     id: 'dhuime',
-    label: 'Steady growth: Dhuime et al. 2012',
+    label: 'Steady growth: [Dhuime et al. 2012](dhuime2012)',
     crust: DHUIME,
     note: 'About 65% of today’s crust by 3 billion years ago, from the ages of zircons.',
-    source: 'Dhuime et al. 2012, Science 335',
+    source: '[Dhuime et al. 2012](dhuime2012), Science 335',
     url: 'https://doi.org/10.1126/science.1216066',
   },
   taylor: {
     id: 'taylor',
-    label: 'Late burst: McLennan & Taylor 1982',
+    label: 'Late burst: [McLennan & Taylor 1982](mclennanTaylor1982)',
     crust: curve([0, 0, 0.09, 0.34, 0.78, 0.84, 0.88, 0.92, 0.96, 1]),
     note: 'Little crust before 3 billion years ago, then a burst at the end of the Archean.',
-    source: 'McLennan & Taylor 1982, Journal of Geology 90',
+    source: '[McLennan & Taylor 1982](mclennanTaylor1982), Journal of Geology 90',
     url: 'https://doi.org/10.1086/628690',
   },
   korenaga: {
     id: 'korenaga',
-    label: 'Slow, a lower bound: Korenaga 2018',
+    label: 'Slow, a lower bound: [Korenaga 2018](korenaga2018)',
     crust: curve([0.01, 0.05, 0.13, 0.24, 0.4, 0.52, 0.65, 0.75, 0.88, 1]),
     note: 'The ages of crust that survives: a lower bound, since older crust was recycled. Its author favours early growth.',
-    source: 'Korenaga 2018, Earth and Planetary Science Letters 482',
+    source: '[Korenaga 2018](korenaga2018), Earth and Planetary Science Letters 482',
     url: 'https://doi.org/10.1016/j.epsl.2017.11.039',
   },
   armstrong: {
     id: 'armstrong',
-    label: 'Early and steady: Armstrong 1981',
+    label: 'Early and steady: [Armstrong 1981](armstrong1981)',
     crust: curve([0.25, 0.73, 1, 1, 1, 1, 1, 1, 1, 1]),
-    note: 'Nearly today’s crust by 3.5 billion years ago, recycled as fast as it formed since; Rosas & Korenaga 2018 reach it even earlier.',
-    source: 'Armstrong 1981, Phil. Trans. R. Soc. A 301',
+    note: 'Nearly today’s crust by 3.5 billion years ago, recycled as fast as it formed since; [Rosas & Korenaga 2018](rosasKorenaga2018) reach it even earlier.',
+    source: '[Armstrong 1981](armstrong1981), Phil. Trans. R. Soc. A 301',
     url: 'https://doi.org/10.1098/rsta.1981.0122',
   },
   flooded: {
     id: 'flooded',
-    label: 'Mostly flooded: Flament et al. 2008',
+    label: 'Mostly flooded: [Flament et al. 2008](flament2008)',
     crust: DHUIME,
-    note: 'Hotter mantle, flatter continents: only 2–3% of the surface above the sea until about 2.5 billion years ago, when land rose quickly (Bindeman et al. 2018). Later, Dhuime’s curve.',
-    source: 'Flament, Coltice & Rey 2008, Earth and Planetary Science Letters 275',
+    note: 'Hotter mantle, flatter continents: only 2–3% of the surface above the sea until about 2.5 billion years ago, when land rose quickly ([Bindeman et al. 2018](bindeman2018)). Later, Dhuime’s curve.',
+    source: '[Flament, Coltice & Rey 2008](flament2008), Earth and Planetary Science Letters 275',
     url: 'https://doi.org/10.1016/j.epsl.2008.08.029',
   },
 };
@@ -171,7 +171,8 @@ export const SNOWBALL_CHOICES: Readonly<Record<SnowballModel, SnowballChoice>> =
     label: 'Hard snowball: frozen over',
     iceEdge: -1,
     note: 'The whole ocean frozen, the ice roughly a kilometre thick, hundreds of metres in the tropics.',
-    source: 'Pierrehumbert et al. 2011, Annual Review of Earth and Planetary Sciences 39',
+    source:
+      '[Pierrehumbert et al. 2011](pierrehumbert2011), Annual Review of Earth and Planetary Sciences 39',
     url: 'https://doi.org/10.1146/annurev-earth-040809-152447',
   },
   jormungand: {
@@ -179,7 +180,7 @@ export const SNOWBALL_CHOICES: Readonly<Record<SnowballModel, SnowballChoice>> =
     label: 'Jormungand: a thin open band',
     iceEdge: 10,
     note: 'Sea ice stops 5–15° from the equator, leaving a narrow strip of open water.',
-    source: 'Abbot, Voigt & Koll 2011, Journal of Geophysical Research 116',
+    source: '[Abbot, Voigt & Koll 2011](abbot2011), Journal of Geophysical Research 116',
     url: 'https://doi.org/10.1029/2011JD015927',
   },
   slush: {
@@ -187,7 +188,7 @@ export const SNOWBALL_CHOICES: Readonly<Record<SnowballModel, SnowballChoice>> =
     label: 'Slushball: open tropics',
     iceEdge: 25,
     note: 'In a coupled climate model, sea ice reached only about 25° latitude, leaving the tropical ocean open.',
-    source: 'Hyde et al. 2000, Nature 405',
+    source: '[Hyde et al. 2000](hyde2000), Nature 405',
     url: 'https://doi.org/10.1038/35013005',
   },
 };
@@ -201,13 +202,14 @@ export interface SnowballEpisode {
 
 /** The glaciations argued to have reached the tropics, youngest first. */
 export const SNOWBALL_EPISODES: readonly SnowballEpisode[] = [
-  { name: 'Marinoan', young: 634.7, old: 649.9, source: 'Hoffman et al. 2017' },
-  { name: 'Sturtian', young: 658.5, old: 717.5, source: 'Hoffman et al. 2017' },
+  { name: 'Marinoan', young: 634.7, old: 649.9, source: '[Hoffman et al. 2017](hoffman2017)' },
+  { name: 'Sturtian', young: 658.5, old: 717.5, source: '[Hoffman et al. 2017](hoffman2017)' },
   {
     name: 'Makganyene',
     young: 2426,
     old: 2460,
-    source: 'Gumsley et al. 2017; redated from about 2,220 million years (Cornell et al. 1996)',
+    source:
+      '[Gumsley et al. 2017](gumsley2017); redated from about 2,220 million years ([Cornell et al. 1996](cornell1996))',
   },
 ];
 
@@ -230,15 +232,15 @@ export const WATER_CHOICES: Readonly<
   inherited: {
     id: 'inherited',
     label: 'From Earth’s own building blocks',
-    note: 'Rock like the enstatite chondrites, which formed near the Sun, held enough hydrogen for several oceans, with Earth’s own isotopes (Piani et al. 2020); a hydrogen atmosphere over the magma ocean could have made water too (Young et al. 2023). The oceans condense from the steam as the surface cools.',
-    source: 'Piani et al. 2020, Science 369',
+    note: 'Rock like the enstatite chondrites, which formed near the Sun, held enough hydrogen for several oceans, with Earth’s own isotopes ([Piani et al. 2020](piani2020)); a hydrogen atmosphere over the magma ocean could have made water too ([Young et al. 2023](young2023)). The oceans condense from the steam as the surface cools.',
+    source: '[Piani et al. 2020](piani2020), Science 369',
     url: 'https://doi.org/10.1126/science.aba1948',
   },
   delivered: {
     id: 'delivered',
     label: 'Delivered by icy asteroids and comets',
-    note: 'Water-rich asteroids like the carbonaceous chondrites, whose hydrogen and nitrogen best match Earth’s (Alexander et al. 2012), with comets a small share at most: most carry more deuterium than the oceans (Altwegg et al. 2015), though Hartley 2 matches them (Hartogh et al. 2011). Drawn as icy impactors landing while Earth grew, until the oldest sign of liquid water; how many, how large and where are invented.',
-    source: 'Alexander et al. 2012, Science 337',
+    note: 'Water-rich asteroids like the carbonaceous chondrites, whose hydrogen and nitrogen best match Earth’s ([Alexander et al. 2012](alexander2012)), with comets a small share at most: most carry more deuterium than the oceans ([Altwegg et al. 2015](altwegg2015)), though Hartley 2 matches them ([Hartogh et al. 2011](hartogh2011)). Drawn as icy impactors landing while Earth grew, until the oldest sign of liquid water; how many, how large and where are invented.',
+    source: '[Alexander et al. 2012](alexander2012), Science 337',
     url: 'https://doi.org/10.1126/science.1223474',
   },
 };
