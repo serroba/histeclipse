@@ -54,10 +54,15 @@ export function createWelcome(
   ways: WelcomeWays,
   storage: Storage | null = localStorageOrNull(),
 ): Welcome {
+  // What it is, in words a newcomer has: few know Thales; the name is kept for those who do.
   const eclipse = element(
     'button',
-    { type: 'button', class: 'welcome-start' },
-    'See the eclipse of Thales',
+    {
+      type: 'button',
+      class: 'welcome-start',
+      title: 'The eclipse of Thales, 28 May 585 BCE, said to have stopped a battle',
+    },
+    'See a 2,600-year-old eclipse',
   );
   const start = element('button', { type: 'button', class: 'welcome-start' }, 'Start exploring');
   const close = element(
