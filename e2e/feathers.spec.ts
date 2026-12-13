@@ -68,7 +68,10 @@ test('the Feathered animals layer marks the Jehol finds, and a card quotes the p
     const note = figure.locator('details[data-note="colour"]');
     await note.locator('summary').click();
     await expect(note).toHaveAttribute('open', '');
-    await expect(note.getByRole('link', { name: 'Lindgren et al. 2015' })).toBeVisible();
+    // Named in the note's words and listed after them, each a link (#1625).
+    const lindgren = 'Lindgren et al. 2015';
+    await expect(note.getByRole('link', { name: lindgren })).toHaveCount(2);
+    await expect(note.locator('a.cite', { hasText: lindgren })).toBeVisible();
   });
   expect(problems).toEqual([]);
 });

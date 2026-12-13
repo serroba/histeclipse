@@ -2,6 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import sites from '../../../public/data/feathers.json';
+import { citedIds, plainText } from '../../sources/cite';
 import { FEATHER_FINDS, ORIGINS } from './finds';
 import { createFeatherFigure } from './figure';
 import { STORY_NOTES } from './notes';
@@ -103,12 +104,15 @@ describe('“How feathers evolved”, the feathered animals’ figure (#1575)', 
     const claims = [...slot.querySelectorAll('[data-testid="feather-origins"] li')];
     expect(claims).toHaveLength(ORIGINS.length);
     claims.forEach((claim, index) => {
-      expect(claim.textContent).toContain(ORIGINS[index]?.text);
-      expect(claim.querySelectorAll('a')).toHaveLength(ORIGINS[index]?.sources.length ?? -1);
+      const said = ORIGINS[index]?.text ?? '';
+      expect(claim.textContent).toContain(plainText(said));
+      expect(claim.querySelectorAll('a')).toHaveLength(
+        (ORIGINS[index]?.sources.length ?? -1) + citedIds(said).length,
+      );
     });
   });
 
-  it('folds each of the story’s notes, its papers linked, the unread note with none', () => {
+  it('folds each of the story’s notes, its papers linked, the unread note with none of its own', () => {
     const { slot } = made();
     const notes = [...slot.querySelectorAll('details[data-note]')];
     expect(notes.map((note) => note.querySelector('summary')?.textContent)).toEqual(
@@ -123,7 +127,12 @@ describe('“How feathers evolved”, the feathered animals’ figure (#1575)', 
       expect(link.getAttribute('rel')).toBe('noopener noreferrer');
     }
     const unread = slot.querySelector('details[data-note="unread"]');
-    expect(unread?.querySelectorAll('a')).toHaveLength(0);
+    // It has no papers of its own: only the studies it names link, each to its DOI (#1625).
+    expect(unread?.querySelector('.finds-cites')).toBeNull();
+    expect(unread?.querySelectorAll('a').length).toBeGreaterThan(0);
+    for (const link of unread?.querySelectorAll('a') ?? []) {
+      expect(link.getAttribute('href')).toMatch(/^https:\/\/doi\.org\//);
+    }
     expect(unread?.textContent).toContain('Velociraptor’s quill knobs');
   });
 

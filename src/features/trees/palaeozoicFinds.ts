@@ -26,11 +26,11 @@ export const PALAEOZOIC_FINDS: readonly TreeFind[] = [
       sources: ['davies2024'],
     },
     size: {
-      text: '“at least 17 trunks of cladoxylopsid trees of 5–10 cm diameter, and up to 1.4 metres in length”; Calamophyton grew “up to at least 2-4 metres” (after Giesen & Berry 2013).',
+      text: '“at least 17 trunks of cladoxylopsid trees of 5–10 cm diameter, and up to 1.4 metres in length”; Calamophyton grew “up to at least 2-4 metres” (after [Giesen & Berry 2013](doi:10.1086/669913)).',
       sources: ['davies2024'],
     },
     argued: {
-      text: 'Which forest is oldest: this, of the Eifelian, or Cairo’s, “the oldest forest (mid Givetian) yet identified worldwide” when it was published (Stein et al. 2020). At one of its sites, “there is some uncertainty as to the tree species”.',
+      text: 'Which forest is oldest: this, of the Eifelian, or Cairo’s, “the oldest forest (mid Givetian) yet identified worldwide” when it was published ([Stein et al. 2020](stein2020)). At one of its sites, “there is some uncertainty as to the tree species”.',
       sources: ['davies2024', 'stein2020'],
     },
   },
@@ -99,7 +99,7 @@ export const PALAEOZOIC_FINDS: readonly TreeFind[] = [
     branch: 'lycopsids',
     trees: 'Scale trees, Sigillaria and Lepidodendron, with cordaites',
     when: {
-      text: 'Pennsylvanian, probably Langsettian (Davies et al. 2005); “about 310 to 315 Ma” (Grey & Finkel 2011).',
+      text: 'Pennsylvanian, probably Langsettian ([Davies et al. 2005](davies2005)); “about 310 to 315 Ma” ([Grey & Finkel 2011](grey2011)).',
       sources: ['davies2005', 'grey2011'],
     },
     what: {
@@ -120,11 +120,11 @@ export const PALAEOZOIC_FINDS: readonly TreeFind[] = [
     trees: 'Cordaites, seed ferns and walchian conifers',
     when: { text: 'Middle Pennsylvanian (Moscovian), Illinois Basin.', sources: ['looy2014'] },
     what: {
-      text: 'Leaves of a flora “composed mostly of cordaitaleans together with pteridosperms, walchian conifers”, conifers earlier than the usual first, as Looy et al. (2014) describe the find of Falcon-Lang et al. (2009), whose own paper could not be read here.',
+      text: 'Leaves of a flora “composed mostly of cordaitaleans together with pteridosperms, walchian conifers”, conifers earlier than the usual first, as [Looy et al. (2014)](looy2014) describe the find of [Falcon-Lang et al. (2009)](doi:10.1130/G30117A.1), whose own paper could not be read here.',
       sources: ['looy2014'],
     },
     argued: {
-      text: 'That it was a dry-land flora without scale trees is “incompatible with our palynological data”: scale trees’ spores make most of one sample (Looy et al. 2014).',
+      text: 'That it was a dry-land flora without scale trees is “incompatible with our palynological data”: scale trees’ spores make most of one sample ([Looy et al. 2014](looy2014)).',
       sources: ['looy2014'],
     },
   },
@@ -145,7 +145,7 @@ export const PALAEOZOIC_FINDS: readonly TreeFind[] = [
       sources: ['wang2012'],
     },
     argued: {
-      text: 'Its Noeggerathiales were “of uncertain systematic position”; their stems now place them among the progymnosperms, Archaeopteris’s kin (Yang et al. 2023).',
+      text: 'Its Noeggerathiales were “of uncertain systematic position”; their stems now place them among the progymnosperms, Archaeopteris’s kin ([Yang et al. 2023](yang2023)).',
       sources: ['wang2012', 'yang2023'],
     },
   },
@@ -160,7 +160,7 @@ export const PALAEOZOIC_FINDS: readonly TreeFind[] = [
       sources: ['luthardt2021'],
     },
     what: {
-      text: '“Fifty-three trunk bases, still standing upright in their places of growth” (Dunlop et al. 2016), seed ferns growing “together with large cordaitalean trees, psaroniaceous tree ferns, arborescent calamitaleans and probably walchian conifers” (Luthardt et al. 2021).',
+      text: '“Fifty-three trunk bases, still standing upright in their places of growth” ([Dunlop et al. 2016](dunlop2016)), seed ferns growing “together with large cordaitalean trees, psaroniaceous tree ferns, arborescent calamitaleans and probably walchian conifers” ([Luthardt et al. 2021](luthardt2021)).',
       sources: ['dunlop2016', 'luthardt2021'],
     },
     size: {
