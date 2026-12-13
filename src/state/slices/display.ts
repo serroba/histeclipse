@@ -34,7 +34,8 @@
  * - `constellation` is a figure of the sky's culture shown in 3D, in space among its stars, by
  *   the end of its id: `Ori` (Orion, modern), or `001` with `culture=chinese`. Absent shows none.
  * - `centre` is `sgra` to go in to Sagittarius A*, the black hole at the Galaxy's centre, with
- *   the stars seen going round it. Absent goes nowhere near it.
+ *   the stars seen going round it; `eht` the same with the Event Horizon Telescope's picture of it
+ *   laid over it, as seen from Earth. Absent goes nowhere near it.
  * - `dated` names a dating method (#1485), such as `u-th`: the layers that can (the volcanoes,
  *   Humans, Caves, Impacts, Fossils, Ancient genomes) show only the records that method dated.
  *   Absent shows them all.
@@ -75,8 +76,9 @@ interface CameraOn {
   readonly id: string;
 }
 
-/** What can be gone in to at the Galaxy's centre: Sagittarius A*, the black hole. */
-const CENTRES = ['sgra'] as const;
+/** What can be gone in to at the Galaxy's centre: Sagittarius A*, the black hole; and the same
+ * with the Event Horizon Telescope's picture over it. */
+const CENTRES = ['sgra', 'eht'] as const;
 type Centre = (typeof CENTRES)[number];
 
 /** The end of a sky culture's figure id: `Ori`, `UMa`, `001`. */
@@ -217,7 +219,8 @@ export const DISPLAY_PARAMS: Params<DisplayState> = {
     key: 'centre',
     parse: (raw) => {
       const centre = CENTRES.find((name) => name === raw.toLowerCase());
-      if (centre === undefined) throw new Error('expected sgra, the black hole at the centre');
+      if (centre === undefined)
+        throw new Error('expected sgra, the black hole at the centre, or eht, with its picture');
       return centre;
     },
     format: (centre) => centre,

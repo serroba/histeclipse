@@ -2,13 +2,14 @@
 import { PerspectiveCamera, Scene, type Group } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 
+import pictures from '../../../public/data/galactic-centre-pictures.json' with { type: 'json' };
 import sStars from '../../../public/data/s-stars.json' with { type: 'json' };
 import type { LayerHost } from '../../globe/layerHost';
 import { defaultViewState, type GlobeCamera, type ViewState } from '../../state/viewState';
 import type { MarkerCardContent } from '../../ui/markerCard';
 import type { AnimationScheduler } from '../../util/animationLoop';
 import type { FeatureContext } from '../feature';
-import { centreVantage, centreView } from './centreView';
+import { centreVantage, centreView, fromEarth } from './centreView';
 
 type Triple = readonly [number, number, number];
 const SUN_KM: Triple = [1.2e8, -8e7, -3.5e7];
@@ -46,7 +47,9 @@ function mounted() {
   const change = vi.fn<(update: (state: ViewState) => ViewState) => void>();
   const context = {
     base: '/',
-    fetchJson: vi.fn(() => Promise.resolve(Response.json(sStars))),
+    fetchJson: vi.fn((url: string) =>
+      Promise.resolve(Response.json(url.includes('pictures') ? pictures : sStars)),
+    ),
     globe: {
       addLayer: (factory: (host: LayerHost) => unknown) =>
         factory({
@@ -59,6 +62,7 @@ function mounted() {
           requestRender: () => undefined,
           spaceToScene: () => (km: Triple) => [km[0] / 6378, km[1] / 6378, km[2] / 6378],
           holdPoint: () => undefined,
+          captureAround: () => undefined,
         } as unknown as LayerHost),
     },
     notify: vi.fn(),
@@ -70,7 +74,7 @@ function mounted() {
   const view = centreView(context, clock.scheduler);
   const group = () => scene.getObjectByName('galactic-centre') as Group;
   const s2 = () => {
-    const points = group().children.at(-1) as unknown as {
+    const points = group().children[2] as unknown as {
       geometry: { getAttribute(name: string): { getX(i: number): number } };
     };
     return points.geometry.getAttribute('position').getX(0);
@@ -96,6 +100,8 @@ describe('the stars going round the black hole', () => {
     const card = show.mock.calls.at(-1)?.[0];
     expect(card?.related?.map(({ label }) => label)).toEqual([
       'Pause the stars',
+      'Lay the telescope’s picture over it',
+      'See it as from Earth',
       'Stand back to see the orbits',
       'Back to Earth',
     ]);
@@ -125,8 +131,33 @@ describe('the stars going round the black hole', () => {
     view.show(inside, JD, SUN_KM, false);
     expect(group().visible).toBe(true);
     expect(clock.running()).toBe(true);
-    card?.related?.[1]?.run();
+    card?.related?.[3]?.run();
     expect(setCamera).toHaveBeenCalledTimes(2);
+  });
+
+  it('lays the telescope’s picture over the black hole, seen as from Earth, and takes it away', async () => {
+    const { view, setCamera, change, group, show } = mounted();
+    const photo = () => group().children[4];
+    view.show({ ...inside, centre: 'eht' }, JD, SUN_KM, false);
+    await vi.waitFor(() => {
+      expect(photo()?.visible).toBe(true);
+    });
+    expect(setCamera).toHaveBeenLastCalledWith(fromEarth());
+    const card = show.mock.calls.at(-1)?.[0];
+    expect(card?.facts.map(([label]) => label)).toContain('The picture');
+    // Taken away from the card: the view goes back to the black hole alone.
+    card?.related?.[1]?.run();
+    const update = change.mock.calls.at(-1)?.[0];
+    expect(update?.({ ...inside, centre: 'eht' }).centre).toBe('sgra');
+    view.show(inside, JD, SUN_KM, false);
+    expect(photo()?.visible).toBe(false);
+    expect(show.mock.calls.at(-1)?.[0].related?.[1]?.label).toBe(
+      'Lay the telescope’s picture over it',
+    );
+    // Laid over again, once in: flown to see it as from Earth.
+    setCamera.mockClear();
+    view.show({ ...inside, centre: 'eht' }, JD, SUN_KM, false);
+    expect(setCamera).toHaveBeenCalledWith(fromEarth());
   });
 
   it('gone out before the orbits arrive, draws nothing', async () => {

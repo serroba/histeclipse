@@ -52,10 +52,9 @@ describe('the Galaxy’s cards', () => {
     expect(card?.links.map((link) => link.href)).toContain(
       'https://doi.org/10.3847/2041-8213/ac6674',
     );
-    card?.related?.[0]?.run();
-    card?.related?.[1]?.run();
-    card?.related?.[2]?.run();
+    for (const step of card?.related ?? []) step.run();
     expect(go.goInside).toHaveBeenCalled();
+    expect(go.goInside).toHaveBeenCalledWith('eht');
     expect(go.towardsCentre).toHaveBeenCalled();
     expect(go.faceOn).toHaveBeenCalled();
   });

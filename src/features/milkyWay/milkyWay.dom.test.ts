@@ -160,8 +160,8 @@ describe('the Milky Way beside the globe', () => {
     expect(centre?.title).toBe('Sagittarius A*, the Milky Way’s black hole');
     expect(centre?.pictures?.pictures).toHaveLength(4);
     // Its steps fly the camera: towards the centre, and face on (after going in to it).
-    centre?.related?.[1]?.run();
     centre?.related?.[2]?.run();
+    centre?.related?.[3]?.run();
     const viewed = change.mock.calls.map(([update]) => update(on));
     expect(viewed.map((state) => state.camera.distance > 1e13)).toEqual([true, true]);
     // The globe's camera, which follows the store only when told, glides there too.
@@ -196,7 +196,7 @@ describe('the Milky Way beside the globe', () => {
     });
     expect(show.mock.calls[0]?.[0].pictures).toBeUndefined();
     // Before any moment is shown there is no turned Earth to fly past: the step waits.
-    show.mock.calls[0]?.[0].related?.[1]?.run();
+    show.mock.calls[0]?.[0].related?.[2]?.run();
     expect(change).not.toHaveBeenCalled();
   });
 });
@@ -314,6 +314,11 @@ describe('going in to the black hole', () => {
     goIn?.run();
     const next = change.mock.calls.at(-1)?.[0]({ ...off, focus: 'mars', ma: 66 });
     expect(next).toMatchObject({ mode: 'globe', focus: 'earth', centre: 'sgra', ma: null });
+    // Or in with the telescope's picture over it.
+    show.mock.calls[0]?.[0].related
+      ?.find(({ label }) => label === 'Its picture over the model')
+      ?.run();
+    expect(change.mock.calls.at(-1)?.[0](off).centre).toBe('eht');
     shown.show?.(inside, JD);
     await vi.waitFor(() => {
       expect(titles(show).at(-1)).toBe('The stars round Sagittarius A*');

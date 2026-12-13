@@ -22,8 +22,9 @@ import type { MarkerCardContent } from '../../ui/markerCard';
 
 /** Where a card's steps go: each changes the view, the card closing first. */
 export interface GalaxyGoes {
-  /** In to the black hole, its stars going round it. */
-  readonly goInside: () => void;
+  /** In to the black hole, its stars going round it; for `eht`, the Event Horizon Telescope's
+   * picture laid over it. */
+  readonly goInside: (centre?: 'sgra' | 'eht') => void;
   /** From behind the Sun towards the centre. */
   readonly towardsCentre: () => void;
   /** The whole Galaxy face on. */
@@ -99,7 +100,16 @@ function centreCard(pictures: CraftPictureSet | undefined, go: GalaxyGoes): Mark
       {
         label: 'Go in to the black hole',
         explain: 'Close up, the stars going round it on their measured orbits',
-        run: go.goInside,
+        run: () => {
+          go.goInside();
+        },
+      },
+      {
+        label: 'Its picture over the model',
+        explain: 'The Event Horizon Telescope’s, laid over the black hole as seen from Earth',
+        run: () => {
+          go.goInside('eht');
+        },
       },
       {
         label: 'Look towards the centre',

@@ -1,44 +1,55 @@
 /**
  * Sagittarius A* close up, in the globe's own space at the Galaxy's centre: the black hole and
  * the stars seen going round it (`astro/starOrbits.ts`), each on its orbit, where it is in the
- * year given. The black hole is drawn to scale: its horizon a black ball 2GM/c² across its radius,
- * and round it its shadow and the ring of light bent about it, 2.6 times the horizon's radius, as
- * the Event Horizon Telescope saw it; from far off, where that is too small to see, a glow marks
- * it. Its name, and the nearest stars', are buttons.
+ * year given. The black hole is drawn to scale, by the light it bends (`lensing.ts`): the sky
+ * all round it is taken from where it is, and each ray from the camera that passes near it is
+ * followed past it, so what is behind it is seen bent into arcs and rings, and the rays that pass
+ * within 2.6 times its horizon's radius fall in: its black shadow, ringed with light as the Event
+ * Horizon Telescope saw it. From far off, where that is too small to see, a glow marks it. The
+ * telescope's picture can be laid over it, as seen from Earth, at its own scale on the sky. Its
+ * name, and the nearest stars', are buttons.
  */
 
 import {
   AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
+  CubeCamera,
   DataTexture,
+  DoubleSide,
   LinearFilter,
   Group,
   LineBasicMaterial,
   LineSegments,
   Mesh,
   MeshBasicMaterial,
+  PlaneGeometry,
   Points,
   PointsMaterial,
   SphereGeometry,
-  Sprite,
-  SpriteMaterial,
   Vector3,
+  WebGLCubeRenderTarget,
 } from 'three';
 import { horizonAu, KM_PER_AU, orbitPath, skyAxes, starAt } from '../../astro/starOrbits';
 import type { SStars } from '../../data/sStars';
 import { needing } from '../../globe/layerCapabilities';
-import type { GlobeLayer } from '../../globe/layerHost';
+import type { GlobeLayer, LayerHost } from '../../globe/layerHost';
 import { placementMatrix, sunInModel } from './galaxyPlacement';
+import { photoMatrix, pictureOnce } from './ehtPicture';
+import { lensMaterial, placeLens } from './lensing';
 import { spaceLabels } from './spaceLabels';
 
 type Triple = readonly [number, number, number];
 
-/** The black hole and its stars in a year, with the Sun's J2000 km from Earth at the moment. */
+/**
+ * The black hole and its stars in a year, with the Sun's J2000 km from Earth at the moment; and
+ * the Event Horizon Telescope's picture to lay over it, its address, or none.
+ */
 export interface CentreInput {
   readonly stars: SStars;
   readonly year: number;
   readonly sunKm: Triple;
+  readonly photo?: string | null;
 }
 
 /** The three.js layer the Galaxy's view draws alone (`galaxyLayer.ts`). */
@@ -55,8 +66,12 @@ const UNKNOWN: Triple = [0.9, 0.9, 0.9];
 const colourOf = (type: 'e' | 'l' | null): Triple =>
   type === 'e' ? EARLY : type === 'l' ? LATE : UNKNOWN;
 
-/** The shadow's radius in the horizon's: √27 / 2, the photon sphere seen from afar. */
-export const SHADOW = Math.sqrt(27) / 2;
+/** How far out, in the horizon's radius, the bent light is drawn, faded out over its outer
+ * third: past it, light bent by less than 2° is drawn straight, sharper than the sky taken. */
+const REACH = 60;
+
+/** The least time between takings of the sky round the black hole, ms. */
+const RETAKE_MS = 1000;
 
 /**
  * The matrix, as three.js keeps a Matrix4, carrying AU on the sky's axes at Sagittarius A*
@@ -113,36 +128,28 @@ function radialTexture(
   return texture;
 }
 
-/**
- * The black hole's picture, reaching twice its shadow's radius either way: the shadow black, and
- * round its edge the ring of light bent about the black hole, brightest just outside it and
- * fading outward, as the Event Horizon Telescope's picture shows it.
- */
-export function ringTexture(size = 256): DataTexture {
-  // Smoothed over a few texels, so the shadow's edge is round however near the camera comes.
-  const step = (x: number): number => Math.min(1, Math.max(0, x));
-  return radialTexture(size, (r) => {
-    const out = r * 2;
-    const shadow = 1 - step((out - 0.96) / 0.08);
-    const ring =
-      Math.exp(-(((out - 1.04) / 0.07) ** 2)) + 0.25 * Math.exp(-Math.max(0, out - 1) * 3);
-    const light = ring * (1 - shadow);
-    return [light, light * 0.6, light * 0.25, Math.max(shadow, Math.min(1, light * 1.5))];
-  });
-}
-
 /** A round dot, soft at its edge, for the stars and the black hole's glow from afar. */
 export function dotTexture(size = 32): DataTexture {
   return radialTexture(size, (r) => [1, 1, 1, 1 - Math.max(0, (r - 0.6) / 0.4)]);
 }
 
-function onGalaxyLayer<T extends Mesh | Points | LineSegments | Sprite>(object: T): T {
+function onGalaxyLayer<T extends Mesh | Points | LineSegments>(object: T): T {
   object.frustumCulled = false;
   object.layers.enable(GALAXY_ONLY);
   return object;
 }
 
-/** The layer's things: the orbits, the stars, and the black hole's glow, horizon and ring. */
+/** The sky all round the black hole, taken from where it is: what its light bends. */
+function skyAround(): CubeCamera {
+  // Fine enough that the stars, seen through it across the whole view up close, stay points.
+  const cube = new CubeCamera(1e4, 1e16, new WebGLCubeRenderTarget(1024));
+  // Only what the Galaxy's view draws: its stars and the black hole's, not the Solar System's.
+  for (const camera of cube.children) camera.layers.set(GALAXY_ONLY);
+  return cube;
+}
+
+/** The layer's things: the orbits, the stars, the black hole's glow, its bent light, and the
+ * telescope's picture. */
 function centreObjects() {
   const blend = { transparent: true, depthWrite: false, blending: AdditiveBlending };
   const orbits = onGalaxyLayer(
@@ -175,90 +182,181 @@ function centreObjects() {
       }),
     ),
   );
-  const horizon = onGalaxyLayer(
-    new Mesh(new SphereGeometry(1, 48, 24), new MeshBasicMaterial({ color: 0x000000 })),
+  const cube = skyAround();
+  const lens = onGalaxyLayer(
+    new Mesh(new SphereGeometry(1, 48, 24), lensMaterial(cube.renderTarget.texture, REACH)),
   );
-  const ring = onGalaxyLayer(
-    new Sprite(new SpriteMaterial({ map: ringTexture(), transparent: true, depthWrite: false })),
+  // Over everything else the layer draws: it shows what is behind the black hole, bent.
+  lens.renderOrder = 10;
+  const photo = onGalaxyLayer(
+    new Mesh(
+      new PlaneGeometry(1, 1),
+      new MeshBasicMaterial({
+        transparent: true,
+        // Added to the light under it: the picture's black is no light, so the model shows there.
+        blending: AdditiveBlending,
+        opacity: 0.9,
+        side: DoubleSide,
+        depthTest: false,
+        depthWrite: false,
+      }),
+    ),
   );
-  return { orbits, starGeometry, stars, glow, horizon, ring };
+  photo.renderOrder = 11;
+  photo.matrixAutoUpdate = false;
+  photo.visible = false;
+  return { orbits, starGeometry, stars, glow, cube, lens, photo };
 }
 
-export const centreLayer = needing(['holdPoint'], (host): GlobeLayer<CentreInput | null> => {
-  const group = new Group();
-  group.name = 'galactic-centre';
-  group.matrixAutoUpdate = false;
-  group.visible = false;
-  group.layers.enable(GALAXY_ONLY);
-  host.scene.add(group);
-  const labels = spaceLabels(host, {
-    className: 'centre-labels',
-    labelClass: 'centre-space-name',
-    testId: 'centre-labels',
-    pickPrefix: 'galaxy',
-  });
-  const { orbits, starGeometry, stars, glow, horizon, ring } = centreObjects();
-  group.add(orbits, glow, ring, horizon, stars);
-  let built: SStars | null = null;
+type CentreObjects = ReturnType<typeof centreObjects>;
 
-  function build(next: SStars): void {
-    built = next;
-    const lines = orbitLines(next);
-    orbits.geometry.setAttribute(
-      'position',
-      new BufferAttribute(new Float32Array(lines.positions), 3),
-    );
-    orbits.geometry.setAttribute('color', new BufferAttribute(new Float32Array(lines.colours), 3));
-    starGeometry.setAttribute(
-      'position',
-      new BufferAttribute(new Float32Array(next.stars.length * 3), 3),
-    );
-    starGeometry.setAttribute(
-      'color',
-      new BufferAttribute(new Float32Array(next.stars.flatMap((s) => [...colourOf(s.type)])), 3),
-    );
-    const radius = horizonAu(next.massMillionSuns);
-    horizon.scale.setScalar(radius);
-    // The sprite's picture reaches twice the shadow's radius either way.
-    ring.scale.setScalar(radius * SHADOW * 4);
-  }
-
-  return {
-    update(next) {
-      const toScene = host.spaceToScene();
-      if (next === null || toScene === null) {
-        // Already hidden: nothing to let go of, and nothing to draw again.
-        if (!group.visible) return;
-        group.visible = false;
-        labels.show(null, group.matrix);
-        host.holdPoint('centre', null);
+/**
+ * Takes the sky round the black hole again after it changes, once the frame is drawn: no more
+ * than once a second while the stars play, the Galaxy's stars drawn six times each time;
+ * the last change is always taken. Its own light is left out of it.
+ */
+function skyTaker(
+  host: LayerHost<'captureAround'>,
+  group: Group,
+  { cube, lens, glow, photo }: CentreObjects,
+): { changed(): void } {
+  let stale = false;
+  let taken = -Infinity;
+  let later: ReturnType<typeof setTimeout> | null = null;
+  host.afterRender(() => {
+    if (!stale || !group.visible) return;
+    const wait = taken + RETAKE_MS - performance.now();
+    if (wait > 0) {
+      later ??= setTimeout(() => {
+        later = null;
         host.requestRender();
-        return;
-      }
-      if (built !== next.stars) build(next.stars);
-      const { distanceKpc, massMillionSuns } = next.stars;
-      const at = next.stars.stars.map((star) =>
-        starAt(star, next.year, distanceKpc, massMillionSuns),
-      );
-      const positions = starGeometry.getAttribute('position') as BufferAttribute;
-      at.forEach((point, index) => positions.setXYZ(index, ...point));
-      positions.needsUpdate = true;
-      group.matrix.fromArray(centreMatrix(toScene, next.sunKm));
-      group.matrixWorldNeedsUpdate = true;
-      group.visible = true;
-      labels.show(
-        [
-          { key: 'centre-sgra', name: 'Sagittarius A*', at: [0, 0, 0] },
-          ...next.stars.stars.flatMap((star, index) =>
-            NAMED.has(star.name)
-              ? [{ key: `centre-${star.name}`, name: star.name, at: at[index] ?? [0, 0, 0] }]
-              : [],
-          ),
-        ],
-        group.matrix,
-      );
-      host.holdPoint('centre', new Vector3().applyMatrix4(group.matrix));
-      host.requestRender();
+      }, wait);
+      return;
+    }
+    stale = false;
+    taken = performance.now();
+    const shown = photo.visible;
+    [lens.visible, glow.visible, photo.visible] = [false, false, false];
+    cube.position.setFromMatrixPosition(group.matrix);
+    cube.updateMatrixWorld();
+    host.captureAround(cube);
+    [lens.visible, glow.visible, photo.visible] = [true, true, shown];
+    host.requestRender();
+  });
+  return {
+    changed() {
+      stale = true;
     },
   };
-});
+}
+
+/** The orbits and stars of `stars` made, the bent light and picture sized for them. */
+function build(
+  { orbits, starGeometry, lens, photo }: CentreObjects,
+  group: Group,
+  stars: SStars,
+): void {
+  const lines = orbitLines(stars);
+  orbits.geometry.setAttribute(
+    'position',
+    new BufferAttribute(new Float32Array(lines.positions), 3),
+  );
+  orbits.geometry.setAttribute('color', new BufferAttribute(new Float32Array(lines.colours), 3));
+  starGeometry.setAttribute(
+    'position',
+    new BufferAttribute(new Float32Array(stars.stars.length * 3), 3),
+  );
+  starGeometry.setAttribute(
+    'color',
+    new BufferAttribute(new Float32Array(stars.stars.flatMap((s) => [...colourOf(s.type)])), 3),
+  );
+  const horizon = horizonAu(stars.massMillionSuns);
+  lens.scale.setScalar(horizon * REACH);
+  // Where the black hole is from the camera, worked out as each frame is drawn.
+  lens.onBeforeRender = (_renderer, _scene, camera) => {
+    placeLens(lens.material, group.matrix, horizon, camera);
+  };
+  photo.matrix.copy(photoMatrix(stars.distanceKpc));
+}
+
+export const centreLayer = needing(
+  ['holdPoint', 'captureAround'],
+  (host): GlobeLayer<CentreInput | null> => {
+    const group = new Group();
+    group.name = 'galactic-centre';
+    group.matrixAutoUpdate = false;
+    group.visible = false;
+    group.layers.enable(GALAXY_ONLY);
+    host.scene.add(group);
+    const labels = spaceLabels(host, {
+      className: 'centre-labels',
+      labelClass: 'centre-space-name',
+      testId: 'centre-labels',
+      pickPrefix: 'galaxy',
+    });
+    const objects = centreObjects();
+    const { orbits, starGeometry, stars, glow, lens, photo } = objects;
+    group.add(orbits, glow, stars, lens, photo);
+    const picture = pictureOnce(photo);
+    let built: SStars | null = null;
+    const sky = skyTaker(host, group, objects);
+
+    function showPhoto(address: string | null | undefined): void {
+      const shown = address !== null && address !== undefined;
+      photo.visible = shown;
+      if (shown) {
+        picture(address, () => {
+          host.requestRender();
+        });
+      }
+    }
+
+    function hide(): void {
+      // Already hidden: nothing to let go of, and nothing to draw again.
+      if (!group.visible) return;
+      group.visible = false;
+      labels.show(null, group.matrix);
+      host.holdPoint('centre', null);
+      host.requestRender();
+    }
+
+    return {
+      update(next) {
+        const toScene = host.spaceToScene();
+        if (next === null || toScene === null) {
+          hide();
+          return;
+        }
+        if (built !== next.stars) {
+          built = next.stars;
+          build(objects, group, next.stars);
+        }
+        const { distanceKpc, massMillionSuns } = next.stars;
+        const at = next.stars.stars.map((star) =>
+          starAt(star, next.year, distanceKpc, massMillionSuns),
+        );
+        const positions = starGeometry.getAttribute('position') as BufferAttribute;
+        at.forEach((point, index) => positions.setXYZ(index, ...point));
+        positions.needsUpdate = true;
+        group.matrix.fromArray(centreMatrix(toScene, next.sunKm));
+        group.matrixWorldNeedsUpdate = true;
+        group.visible = true;
+        showPhoto(next.photo);
+        sky.changed();
+        labels.show(
+          [
+            { key: 'centre-sgra', name: 'Sagittarius A*', at: [0, 0, 0] },
+            ...next.stars.stars.flatMap((star, index) =>
+              NAMED.has(star.name)
+                ? [{ key: `centre-${star.name}`, name: star.name, at: at[index] ?? [0, 0, 0] }]
+                : [],
+            ),
+          ],
+          group.matrix,
+        );
+        host.holdPoint('centre', new Vector3().applyMatrix4(group.matrix));
+        host.requestRender();
+      },
+    };
+  },
+);
