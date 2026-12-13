@@ -23,9 +23,9 @@ describe('what the extinctions took on land (#1483)', () => {
 
   it('shows the end-Triassic’s land both ways, and the plants’ record of the older two', () => {
     const triassic = LAND_LOSSES['end-triassic-extinction'];
-    expect(triassic?.rows.find(({ whose }) => plainText(whose) === 'Cribb et al. 2023')?.lost).toEqual([
-      0.959, 0.959,
-    ]);
+    expect(
+      triassic?.rows.find(({ whose }) => plainText(whose) === 'Cribb et al. 2023')?.lost,
+    ).toEqual([0.959, 0.959]);
     expect(plainText(triassic?.says ?? '')).toMatch(/Lucas \(2021\) finds none/);
     expect(LAND_LOSSES['late-devonian-extinction']?.says).toMatch(/Prestianni/);
     expect(LAND_LOSSES['end-ordovician-extinction']?.rows.every(({ lost }) => !lost)).toBe(true);
