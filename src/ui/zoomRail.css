@@ -217,6 +217,59 @@
   }
 }
 
+/* On a wide screen with a mouse, each icon's name written beside it: a newcomer cannot guess
+   what a bare icon does, and there is room to the globe's right to say. The column keeps the
+   names inside its own box (it scrolls, and would clip them), and lets taps beside them through
+   to the globe; a name is its button's, so a click on it presses the button. */
+@media (min-width: 1200px) and (pointer: fine) {
+  .zoom-rail .rail-icons {
+    padding-left: 184px;
+    pointer-events: none;
+  }
+
+  /* Low in weight, so All layers stays sticky at the column's foot (layerRail.css): a sticky box
+     holds its name as well as a relative one. */
+  .zoom-rail .rail-icons :where(button[data-name]) {
+    position: relative;
+    pointer-events: auto;
+  }
+
+  .zoom-rail .rail-icons button[data-name]::before {
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 8px);
+    max-width: 176px;
+    overflow: hidden;
+    color: var(--ink-muted);
+    font-size: 12px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    /* Readable over the globe as well as over space, as the zoom's stops are. */
+    text-shadow:
+      0 0 4px #000,
+      0 0 2px #000;
+    transform: translateY(-50%);
+    content: attr(data-name);
+  }
+
+  .zoom-rail .rail-icons button[data-name]:is(:hover, [aria-pressed='true'])::before {
+    color: var(--ink);
+  }
+
+  /* All layers, held at the column's foot as the rest scroll under it: its name on the dark of
+     space, its button's height, so the names passing under it never show through. */
+  .zoom-rail .rail-icons button.rail-all::before {
+    top: -6px;
+    bottom: -6px;
+    display: flex;
+    align-items: center;
+    padding-left: 12px;
+    background: var(--space);
+    box-shadow: 0 0 8px 4px var(--space);
+    transform: none;
+  }
+}
+
 /* "Why here?": the rail's toggle. */
 .zoom-why-here {
   display: grid;
