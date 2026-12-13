@@ -55,6 +55,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline fetch-ephemeris` | download DE441 excerpts from JPL | `data-pipeline/.cache/de441` | `ssd.jpl.nasa.gov` | none |
 | `histeclipse-pipeline flowers` | write the flowering plants' finds' places, and where each lay at its time (PALEOMAP) | `public/data/flowers.json` | `gws.gplates.org` | none |
 | `histeclipse-pipeline fossils` | write fossil occurrences of animals and plants at their age's places (PBDB, CC BY 4.0) | `public/data/fossils.json` | `paleobiodb.org` | none |
+| `histeclipse-pipeline galactic-centre-pictures` | download ESO's pictures of the Milky Way's black hole (CC BY 4.0) for its card | `public/data/galactic-centre-pictures.json`<br>`public/pictures` | `cdn.eso.org`<br>`www.eso.org` | none |
 | `histeclipse-pipeline gbif-aggregate` | count GBIF's occurrence snapshot by class, genus and cell (on a runner near the data) | `an artifact of the GBIF snapshot aggregates workflow, read by life-living` | `api.gbif.org`<br>`doi.org`<br>`gbif-open-data-us-east-1.s3.us-east-1.amazonaws.com`<br>`www.gbif.org` | none |
 | `histeclipse-pipeline genomes` | write dated ancient genomes by 2° cell (Allen Ancient DNA Resource) | `public/data/genomes`<br>`public/data/humans` | `dataverse.harvard.edu`<br>`doi.org` | none |
 | `histeclipse-pipeline glaciers` | write glacier mass change by region 2000-2023 (GlaMBIE, Hugonnet et al. 2021) | `public/data/glaciers` | `climate.rutgers.edu`<br>`doi.org`<br>`noaadata.apps.nsidc.org`<br>`ramadda.data.bas.ac.uk`<br>`wgms.ch` | none |
@@ -87,6 +88,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline moon-vectors` | write Moon reference values for web tests | `test-vectors/moon.json` | `ssd.jpl.nasa.gov` | none |
 | `histeclipse-pipeline natural-forcing` | write solar irradiance (CMIP6, Steinhilber 2012) and volcanic sulfur (eVolv2k v4) | `public/data/natural-forcing` | `cloud.iaa.es`<br>`doi.org`<br>`doi.pangaea.de`<br>`github.com`<br>`www.ncei.noaa.gov`<br>`www.solarisheppa.kit.edu` | none |
 | `histeclipse-pipeline near-earth` | fit Apophis, Bennu and Ryugu piece by piece, as their close passes turn their orbits | `public/data/near-earth.json`<br>`test-vectors/near-earth.json` | `ssd.jpl.nasa.gov` | none |
+| `histeclipse-pipeline nearby-stars` | write the Hipparcos stars with well-measured distances, to draw them in 3D round the Sun | `public/data/nearby-stars.json` | `heasarc.gsfc.nasa.gov` | none |
 | `histeclipse-pipeline ocean-currents` | write the ocean's currents near the surface and at 1,500 m each month since 1940 (IAP) | `public/data/ocean-currents` | `doi.org`<br>`www.ocean.iap.ac.cn` | none |
 | `histeclipse-pipeline ocean-deep` | write the deep ocean's temperature at 2,000-5,000 m each year since 1940 (IAP v4.2) | `public/data/ocean-temperature` | nothing | none |
 | `histeclipse-pipeline ocean-heat` | write ocean heat content since 1955 (IAP, NCEI) and the heat inventory (IGCC 2025) | `public/data/ocean-heat` | `doi.org`<br>`www.ncei.noaa.gov`<br>`www.ocean.iap.ac.cn`<br>`zenodo.org` | none |

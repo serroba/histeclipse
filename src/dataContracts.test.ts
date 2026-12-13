@@ -97,6 +97,8 @@ import { IndexSchema as ShelfSchema } from './data/shelf';
 import { SkySchema } from './data/sky';
 import { SpacecraftSchema } from './data/spacecraft';
 import { TelescopePicturesSchema } from './data/telescopePictures';
+import { GalacticCentrePicturesSchema } from './data/galacticCentrePictures';
+import { NearbyStarsSchema } from './data/nearbyStars';
 import { TelescopesSchema } from './data/telescopes';
 import { PassagesSchema } from './text/passages';
 import { AsteroidsSchema } from './features/asteroids/orbits';
@@ -850,6 +852,22 @@ const CONTRACTS: readonly Contract[] = [
       'Every craft sent beyond Earth orbit with the phases of its journey, the craft about Earth the site also shows, and those that set out but never left.',
     schema: SpacecraftSchema,
     files: ['spacecraft.json'],
+  },
+  {
+    id: 'galactic-centre-pictures',
+    title: 'Pictures of the Milky Way’s black hole',
+    description:
+      'The evidence for Sagittarius A* in pictures, from ESO: their source and licence, and the pictures themselves, served by the site.',
+    schema: GalacticCentrePicturesSchema,
+    files: ['galactic-centre-pictures.json'],
+  },
+  {
+    id: 'nearby-stars',
+    title: 'The stars round the Sun in 3D',
+    description:
+      'The Hipparcos stars whose parallax is at least five times its error: each one’s direction, parallax, V magnitude and B−V colour, a row each, brightest first.',
+    schema: NearbyStarsSchema,
+    files: ['nearby-stars.json'],
   },
   {
     id: 'telescope-pictures',

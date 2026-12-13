@@ -1,0 +1,128 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "The stars round the Sun in 3D",
+  "description": "The Hipparcos stars whose parallax is at least five times its error: each one’s direction, parallax, V magnitude and B−V colour, a row each, brightest first.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "epoch": {
+      "const": 2000
+    },
+    "minParallaxOverError": {
+      "type": "number",
+      "minimum": 1
+    },
+    "columns": {
+      "type": "array",
+      "items": [
+        {
+          "const": "ra"
+        },
+        {
+          "const": "dec"
+        },
+        {
+          "const": "parallax"
+        },
+        {
+          "const": "vmag"
+        },
+        {
+          "const": "bv"
+        }
+      ],
+      "minItems": 5
+    },
+    "stars": {
+      "description": "A row per star, brightest first: degrees, degrees, mas, magnitudes, magnitudes or null.",
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": [
+          {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 360,
+            "title": "ra"
+          },
+          {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "title": "dec"
+          },
+          {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "title": "parallax"
+          },
+          {
+            "type": "number",
+            "title": "vmag"
+          },
+          {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "bv"
+          }
+        ],
+        "minItems": 5
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "units",
+    "epoch",
+    "minParallaxOverError",
+    "columns",
+    "stars"
+  ],
+  "additionalProperties": false
+}

@@ -61,6 +61,11 @@
       "writes": ["public/skycultures", "public/data/hip-stars.json"],
       "fetches": ["heasarc.gsfc.nasa.gov", "raw.githubusercontent.com"]
     },
+    "histeclipse-pipeline nearby-stars": {
+      "what": "write the Hipparcos stars with well-measured distances, to draw them in 3D round the Sun",
+      "writes": ["public/data/nearby-stars.json"],
+      "fetches": ["heasarc.gsfc.nasa.gov"]
+    },
     "histeclipse-pipeline ohm-borders": {
       "what": "write OpenHistoricalMap's country borders, one file per century",
       "writes": ["public/data/ohm"],
@@ -711,6 +716,11 @@
       "what": "write Babylonian first-crescent months and Chinese months computed from DE441",
       "writes": ["public/data/calendars", "test-vectors/calendars.json"],
       "fetches": ["ssd.jpl.nasa.gov"]
+    },
+    "histeclipse-pipeline galactic-centre-pictures": {
+      "what": "download ESO's pictures of the Milky Way's black hole (CC BY 4.0) for its card",
+      "writes": ["public/data/galactic-centre-pictures.json", "public/pictures"],
+      "fetches": ["cdn.eso.org", "www.eso.org"]
     },
     "histeclipse-pipeline sun-images": {
       "what": "download SDO images of the Sun for the space view",
