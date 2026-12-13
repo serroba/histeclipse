@@ -5,6 +5,7 @@
  * the site holds, on what terms, and where its files are. Nothing in the app imports it.
  */
 
+import { citeParts } from '../util/citeMarkup.ts';
 import type { Catalogue, Reuse } from './servedCatalog';
 
 /** A source as the page names it: from the registry, by its id. */
@@ -31,6 +32,22 @@ function escaped(text: string): string {
 
 function link(href: string, text: string): string {
   return `<a href="${escaped(href)}">${escaped(text)}</a>`;
+}
+
+/**
+ * A credit as the page shows it: its words, and each study it names as the site's prose does,
+ * `[Jakobsson et al. 2017](jakobsson2017)`, a link to the source, or to the DOI it gives (#1646).
+ */
+function creditHtml(text: string, sources: Readonly<Record<string, PageSource>>): string {
+  return citeParts(text)
+    .map((part) => {
+      if (typeof part === 'string') return escaped(part);
+      if (part.id.startsWith('doi:'))
+        return link(`https://doi.org/${part.id.slice(4)}`, part.label);
+      const source = sources[part.id];
+      return source === undefined ? escaped(part.label) : link(source.url, part.label);
+    })
+    .join('');
 }
 
 /** A size in the unit that reads best: kB under a megabyte, MB above. */
@@ -67,7 +84,8 @@ function row(
     })
     .join(', ');
   const credits = [...new Set(dataset.parts.flatMap((part) => part.credit ?? []))];
-  const by = credited === '' ? escaped(credits.join('; ')) : credited;
+  const by =
+    credited === '' ? credits.map((credit) => creditHtml(credit, sources)).join('; ') : credited;
   const licences = [...new Set(dataset.parts.flatMap((part) => part.licence ?? []))];
   const files = Object.values(dataset.files).reduce((sum, count) => sum + count, 0);
   const entries = dataset.parts.map((part) => {

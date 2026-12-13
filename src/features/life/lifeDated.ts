@@ -27,7 +27,7 @@ const Dating = v.pipe(
 
 const ViewSchema = v.pipe(
   v.strictObject({
-    /** Whose dating, in a few words: "Upham et al. 2019, node-dated". */
+    /** Whose dating, in a few words, a link to the study: "[Upham et al. 2019, node-dated](upham2019)". */
     name: v.pipe(v.string(), v.minLength(1)),
     /** What was dated and how, in a sentence. */
     how: v.pipe(v.string(), v.minLength(1)),

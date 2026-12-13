@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, cast
 
 from histeclipse_pipeline.fossils import STEP_MA
-from histeclipse_pipeline.header import header
+from histeclipse_pipeline.header import cited, header
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -202,8 +202,9 @@ SPREADS: tuple[Spread, ...] = (
                         "in an Australia that stood alone."
                     ),
                     (
-                        "Its dates are younger than Oliveros et al.'s, by 2 to 7 million years as "
-                        "those authors count it, and about half the age of most earlier estimates."
+                        "Its dates are younger than [Oliveros et al.](oliveros2019)'s, by 2 to 7 "
+                        "million years as those authors count it, and about half the age of most "
+                        "earlier estimates."
                     ),
                     (
                         "It too doubts a crossing straight from Australia to Africa over the "
@@ -377,10 +378,12 @@ def spread_file(numbers: dict[str, dict[str, int]], seeds: Seeds, accessed: str)
                 "gplates",
             ],
             credit=(
-                "What each study found, in our own words: Oliveros et al. (2019), Earth "
-                "history and the passerine superradiation; Moyle et al. (2016), Tectonic "
+                "What each study found, in our own words: "
+                f"{cited('Oliveros et al. (2019)', 'oliveros2019')}, Earth history and the "
+                f"passerine superradiation; {cited('Moyle et al. (2016)', 'moyle2016')}, Tectonic "
                 "collision and uplift of Wallacea triggered the global songbird radiation; "
-                "Wright et al. (2008), A multilocus molecular phylogeny of the parrots. "
+                f"{cited('Wright et al. (2008)', 'wright2008')}, A multilocus molecular phylogeny "
+                "of the parrots. "
                 "Places carried back on the PALEOMAP model by the GPlates Web Service"
             ),
             licence=(
@@ -402,7 +405,7 @@ def spread_file(numbers: dict[str, dict[str, int]], seeds: Seeds, accessed: str)
                 "views": [
                     {
                         "source": view.source,
-                        "name": typeset(view.name),
+                        "name": cited(typeset(view.name), view.source),
                         "how": typeset(view.how),
                         "moments": [
                             _moment(moment, numbers[spread.group], seeds) for moment in view.moments

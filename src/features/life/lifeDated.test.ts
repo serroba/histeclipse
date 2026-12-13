@@ -46,9 +46,10 @@ function made(view: Record<string, unknown>): unknown {
 
 describe('when DNA dates the mammals’ lineages', () => {
   it('reads the served file: two datings of the same tree, each of over a thousand lineages', () => {
+    // Each named as the site's prose names a study, a link to it (#1646).
     expect(served.views.map((view) => view.name)).toEqual([
-      'Upham et al. 2019, node-dated',
-      'Upham et al. 2019, tip-dated',
+      '[Upham et al. 2019, node-dated](upham2019)',
+      '[Upham et al. 2019, tip-dated](upham2019)',
     ]);
     expect(served.views.every((view) => view.pbdb.length > 1000)).toBe(true);
   });

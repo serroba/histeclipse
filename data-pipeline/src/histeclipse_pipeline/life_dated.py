@@ -35,7 +35,7 @@ import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, cast
 
-from histeclipse_pipeline.header import header
+from histeclipse_pipeline.header import cited, header
 from histeclipse_pipeline.sky import verified
 
 if TYPE_CHECKING:
@@ -322,7 +322,7 @@ def view(stories: Stories, dating: Dating, nodes: list[Branching]) -> dict[str, 
     """Build one dating's part of the file: the lineages it dates, by their numbers."""
     dated = date_lineages(stories, nodes)
     return {
-        "name": dating.name,
+        "name": cited(dating.name, "upham2019"),
         "how": dating.how,
         "pbdb": [stories.pbdb[each.node] for each in dated],
         "sister": [None if each.sister is None else stories.pbdb[each.sister] for each in dated],

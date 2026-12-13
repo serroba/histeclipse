@@ -38,3 +38,13 @@ def header(  # noqa: PLR0913 - one argument for each field of the header
     if units is not None:
         made["units"] = dict(units) if isinstance(units, dict) else units
     return made
+
+
+def cited(name: str, source: str) -> str:
+    """Name a study as the site's prose names one (#1620): its words linked to its source's id.
+
+    ``[Jakobsson et al. 2017](jakobsson2017)``: the site shows the words as a link to the
+    source's DOI (``src/sources/cite.ts``); a reader of the file alone finds the id among the
+    header's ``sources`` and in the site's registry.
+    """
+    return f"[{name}]({source})"

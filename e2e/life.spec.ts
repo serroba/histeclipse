@@ -151,6 +151,11 @@ test('the songbirds’ story tells what DNA says beside the fossils, and draws t
       'Oliveros et al. 2019',
       'Moyle et al. 2016',
     ]);
+    // Each study's name links to its DOI (#1646).
+    await expect(panel.locator('.life-spread .life-spread-view h4 a').first()).toHaveAttribute(
+      'href',
+      /^https:\/\/doi\.org\//,
+    );
     await expect(panel.locator('.life-spread .life-spread-moments > li.is-now')).toHaveCount(3);
   });
   await test.step('And the globe draws the one way they left by then, from Australia to Asia', async () => {
