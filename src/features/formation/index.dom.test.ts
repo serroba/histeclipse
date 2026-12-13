@@ -3,7 +3,14 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { defaultViewState, type ViewState } from '../../state/viewState';
 import type { Capabilities } from '../feature';
-import { createFormation, formationEvent, opensFormation } from '.';
+import {
+  COOLING_CLOSE,
+  COOLING_DISTANCE,
+  createFormation,
+  formationEvent,
+  opensFormation,
+} from '.';
+import { coolingSkin } from './coolingSkin';
 import { discLayer } from './discLayer';
 import { THEIA_CHOICES } from '../../deepTime/theia';
 
@@ -99,12 +106,20 @@ describe('the aeons begin with Earth and the Moon forming (#1218)', () => {
     const update = vi.fn();
     const sized = vi.fn();
     const disc = vi.fn();
+    const cooling = vi.fn();
     const zoomTo = vi.fn();
     const flyTo = vi.fn();
     const tools = {
       strikes: { on, zoomTo, flyTo, setInsets: vi.fn() },
       layer: (factory: object) => ({
-        update: factory === discLayer ? disc : 'needs' in factory ? sized : update,
+        update:
+          factory === discLayer
+            ? disc
+            : factory === coolingSkin
+              ? cooling
+              : 'needs' in factory
+                ? sized
+                : update,
       }),
     } as unknown as Parameters<ReturnType<typeof formationEvent>['play']>[0];
     const played = formationEvent('intermediate').play(tools);
@@ -126,8 +141,17 @@ describe('the aeons begin with Earth and the Moon forming (#1218)', () => {
     // Drawn back once more as Theia comes in, not each moment.
     expect(zoomTo).toHaveBeenCalledTimes(2);
     expect(flyTo).toHaveBeenCalledTimes(1);
+    // Earth's surface cooling is drawn from the impact on (#1730), the camera coming back in
+    // close to watch it once the Moon has drawn away.
+    expect(cooling).toHaveBeenLastCalledWith(null);
+    played.at(COOLING_CLOSE);
+    expect(zoomTo).toHaveBeenLastCalledWith(COOLING_DISTANCE);
+    const [drawn] = cooling.mock.lastCall as [{ surface: { stage: string }; land: number }];
+    expect(drawn.surface.stage).toBe('crust');
+    expect(drawn.land).toBeGreaterThan(0);
     played.end();
     expect(update).toHaveBeenLastCalledWith(null);
+    expect(cooling).toHaveBeenLastCalledWith(null);
     expect(on.dataset['formationClock']).toBeUndefined();
     expect(on.dataset['formationGrowth']).toBeUndefined();
   });

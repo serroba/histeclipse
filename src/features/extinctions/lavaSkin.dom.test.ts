@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { LayerHost } from '../../globe/layerHost';
 import { LAVA_FLOWS_PART } from './lavaFlowsPart';
-import { LAVA_SKIN_FILES, LAVA_SKIN_RADIUS, lavaSkinLayer } from './lavaSkin';
+import { LAVA_SKIN_FILES } from '../../globe/skin';
+import { LAVA_SKIN_RADIUS, lavaSkinLayer } from './lavaSkin';
 
 afterEach(() => {
   vi.restoreAllMocks();

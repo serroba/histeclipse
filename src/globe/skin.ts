@@ -19,6 +19,11 @@ import {
 export const SKIN_RADIUS = 1.0005;
 /** The ice skin's textures (snow and bare ice), as `histeclipse-pipeline ice-skin` writes them. */
 export const ICE_SKIN_FILES = ['ice-skin-detail.webp', 'ice-skin-normals.webp'] as const;
+/**
+ * The lava skin's textures (#1577), as `histeclipse-pipeline lava-skin` writes them: the flood
+ * lavas' and, its basalt, the cooling Earth's (#1730).
+ */
+export const LAVA_SKIN_FILES = ['lava-skin-detail.webp', 'lava-skin-normals.webp'] as const;
 
 /** Load a skin's two textures once, as data, tiling; `ready` runs when both are in. */
 export function loadSkin(

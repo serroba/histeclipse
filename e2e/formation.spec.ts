@@ -222,3 +222,42 @@ test('on a phone the formation clock opens folded, the globe showing above it, i
   });
   expect(problems).toEqual([]);
 });
+
+test('after the impact the clock comes in close to watch Earth cool: melt, crust, then the first ocean (#1730)', async ({
+  page,
+}) => {
+  test.slow();
+  const problems = collectProblems(page);
+  const globe = page.getByTestId('globe');
+  const clock = page.getByRole('dialog', { name: 'Earth and the Moon forming, in their own time' });
+  await page.goto('./?ma=4568&scale=eons');
+  await globeRendered(page);
+  await page
+    .getByRole('navigation', { name: 'Deep time' })
+    .getByRole('button', { name: 'Play', exact: true })
+    .click();
+  await expect(clock).toBeVisible();
+  // Moving the slider holds the clock there, however slowly the runner plays.
+  const range = clock.locator('.strike-clock-range');
+  await test.step('A thousand years after the impact the surface is still open melt', async () => {
+    await range.fill('11.7');
+    await expect(clock.locator('.strike-clock-when')).toHaveText(/years after the impact$/);
+    await expect(globe).toHaveAttribute('data-cooling-skin', 'magma');
+  });
+  await test.step('Hundreds of thousands of years on, crust closes over it', async () => {
+    await range.fill('14.5');
+    await expect(globe).toHaveAttribute('data-cooling-skin', 'crust');
+  });
+  await test.step('Once the surface has frozen, the steam has rained out into an ocean', async () => {
+    await range.fill('15.6');
+    await expect(globe).toHaveAttribute('data-cooling-skin', 'ocean');
+    await expect(clock.locator('.strike-clock-drawn')).toContainText(
+      'Earth’s cooling is drawn close up',
+    );
+  });
+  await test.step('Closed, the cooling is taken away', async () => {
+    await clock.getByRole('button', { name: 'Close' }).click();
+    await expect(globe).toHaveAttribute('data-cooling-skin', 'off');
+  });
+  expect(problems).toEqual([]);
+});
