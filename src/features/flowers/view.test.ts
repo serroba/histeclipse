@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
+import { withFigure } from '../findFigures';
 import sites from '../../../public/data/flowers.json';
 import type { StoryFinds } from '../../data/storyFinds';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
 import { FLOWER_FIGURES } from './figures';
-import { FLOWER_FINDS } from './finds';
+import { FLOWER_FINDS, type FlowerId } from './finds';
 import { findCard, findClass, flowerMarks, flowersOn, flowersText } from './view';
 
 const DATA = sites as StoryFinds;
@@ -94,20 +95,21 @@ describe('the flowers’ view (#1599)', () => {
 });
 
 describe('the pictures on the flowers’ cards (#1687)', () => {
+  /** A find's card as the kit shows it, with its picture (#1689). */
+  const pictured = (id: FlowerId) => {
+    const card = findCard(DATA, id);
+    return card === null ? null : withFigure(card, FLOWER_FIGURES[id], '/');
+  };
+
   it('shows a Commons photo, a crop from an open paper, or links a closed paper’s figure', () => {
-    const archaefructus = findCard(DATA, 'archaefructus');
+    const archaefructus = pictured('archaefructus');
     expect(archaefructus?.image?.src).toMatch(/^https:\/\/(upload|thumb)\.wikimedia\.org\//);
     expect(archaefructus?.image?.credit).toMatch(/, CC BY 4\.0, via Wikimedia Commons$/);
-    const beetle = findCard(DATA, 'angimordella');
+    const beetle = pictured('angimordella');
     expect(beetle?.image?.src).toMatch(/pictures\/finds\/flowers\/angimordella\.webp$/);
     expect(beetle?.image?.credit).toMatch(/^Fig\. 1A, .+ 2019, CC BY 4\.0; cropped$/);
-    const canrightiopsis = findCard(DATA, 'canrightiopsis');
+    const canrightiopsis = pictured('canrightiopsis');
     expect(canrightiopsis?.image).toBeUndefined();
     expect(canrightiopsis?.links[0]?.label).toMatch(/^Fig\. 1 in .+ 2015$/);
-  });
-
-  it('names only finds the story has', () => {
-    const ids = new Set(FLOWER_FINDS.map((each) => each.id));
-    expect(Object.keys(FLOWER_FIGURES).filter((id) => !ids.has(id))).toEqual([]);
   });
 });

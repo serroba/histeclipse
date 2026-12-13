@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { withFigure } from '../findFigures';
+import { FEATHER_FIGURES } from './figures';
 import sites from '../../../public/data/feathers.json';
 import type { StoryFinds } from '../../data/storyFinds';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
@@ -81,7 +83,8 @@ describe('the feathered animals’ view', () => {
 
   it('opens a find’s card with its branch, specimen, age, feathers and place, each with its papers', () => {
     const { found, site } = find('caihong');
-    const card = featherCard(found, site);
+    // As the kit shows it, with its picture (#1689).
+    const card = withFigure(featherCard(found, site), FEATHER_FIGURES.caihong, '/');
     expect(card.title).toBe('Caihong juji');
     expect(card.facts.map(([label]) => label)).toEqual([
       'Branch',
@@ -111,11 +114,19 @@ describe('the feathered animals’ view', () => {
 
   it('shows a panel cropped from an open paper, and links a closed paper’s figure (#1686)', () => {
     const amber = find('amber-wings');
-    const card = featherCard(amber.found, amber.site);
+    const card = withFigure(
+      featherCard(amber.found, amber.site),
+      FEATHER_FIGURES['amber-wings'],
+      '/',
+    );
     expect(card.image?.src).toMatch(/pictures\/finds\/feathers\/amber-wings\.webp$/);
     expect(card.image?.credit).toMatch(/^Fig\. 2a, Xing et al\. 2016, CC BY 4\.0; cropped$/);
     const changyuraptor = find('changyuraptor');
-    const closed = featherCard(changyuraptor.found, changyuraptor.site);
+    const closed = withFigure(
+      featherCard(changyuraptor.found, changyuraptor.site),
+      FEATHER_FIGURES.changyuraptor,
+      '/',
+    );
     expect(closed.image).toBeUndefined();
     expect(closed.links[0]).toEqual({
       label: 'Fig. 2 in Han et al. 2014',

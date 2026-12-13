@@ -10,7 +10,7 @@ export const PBDB: Claim = {
   sources: ['pbdb'],
 };
 
-export const PALAEOZOIC_FINDS: readonly TreeFind[] = [
+export const PALAEOZOIC_FINDS = [
   {
     id: 'hangman',
     name: 'The Hangman Sandstone forest',
@@ -199,4 +199,4 @@ export const PALAEOZOIC_FINDS: readonly TreeFind[] = [
       sources: ['gulbranson2022'],
     },
   },
-];
+] as const satisfies readonly TreeFind[];

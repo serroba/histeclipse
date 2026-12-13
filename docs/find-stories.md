@@ -1,0 +1,51 @@
+# Stories of finds and their pictures
+
+A story of finds (the feathered animals, the flowering plants, the trees) marks each find on the globe at its moment, and opens a card for it. Every story is built on the same kit, `src/features/findStory.ts`, and keeps the same rules for its pictures (#1689). The compiler enforces most of them, and `src/features/findFigures.rules.test.ts` checks the rest, for every story, including the ones still to come.
+
+## What a new story needs
+
+1. **Its finds, with literal ids.** Write them `as const satisfies readonly MyFind[]` in a private array, and export the ids' type and the typed list:
+
+   ```ts
+   const FINDS = [/* … */] as const satisfies readonly MyFind[];
+   export type MyId = (typeof FINDS)[number]['id'];
+   export const MY_FINDS: readonly MyFind[] = FINDS;
+   ```
+
+2. **Its pictures, in `src/features/<story>/figures.ts`,** one entry per find:
+
+   ```ts
+   export const MY_FIGURES: StoryFigures<MyId> = {
+     'some-find': { commons: 'File name on Commons.jpg', shows: 'What it shows, for alt text.' },
+     'other-find': {
+       none: 'Why it has none: its paper is CC BY-NC-ND, and Commons has nothing of it.',
+     },
+   };
+   ```
+
+   A find with no entry, or an entry for a find that does not exist, does not compile. A story whose ids are plain `string` is refused, because `StoryFigures<string>` is `never`.
+
+3. **Pass them to the kit:** `mountFindStory(context, { figures: MY_FIGURES, … })`. The kit puts each find's picture on every card it opens, so the story's card code doesn't handle pictures.
+
+## Choosing a picture
+
+Prefer, in this order:
+
+1. **A Wikimedia Commons file of the card's own specimen.** Read the file's description on Commons, and look at the image when the description doesn't settle it. If the file shows another specimen of the same animal or plant, `shows` must say which one. Drawings and life reconstructions are not specimens: leave them out.
+2. **A panel cropped from the find's own paper,** only when the paper is CC BY, CC BY-SA, CC BY-NC (on this non-commercial site, with credit) or CC0. Check the licence printed in the PDF itself, because Crossref and Europe PMC are often wrong; for example, Nature Communications papers before about 2015 are "all rights reserved". Never crop from a no-derivatives (ND) paper: a crop is a change. The `licence` type refuses ND anyway.
+
+   Extract with `pdfimages -j -f <page> -l <page> paper.pdf out`, crop and convert with `cwebp -q 82 -crop x y w h in.jpg -o public/pictures/finds/<story>/<id>.webp` (add `-resize 900 0` for big panels), and add a line to the folder's `README.md`: the file in backticks, the figure, the paper linked to its DOI, and the licence.
+
+3. **A link to the figure in a closed paper** (`{ paper, figure }`), when the figure number is certain.
+4. **`{ none: '…' }`,** saying why, in a sentence.
+
+Then run `uv run histeclipse-pipeline find-figures --out ../src/features/findFigures.json` from `data-pipeline/` (on a machine where IPv6 hangs, run it with IPv4 forced). It looks up each Commons file's thumbnail, author and licence, and leaves out any file that is not free.
+
+## What the rules test checks
+
+- Every feature that mounts the kit has a `figures.ts`, and every `figures.ts` is checked.
+- Every Commons file named has been looked up into `findFigures.json`.
+- Every crop exists, and its folder's README names it with its licence and its paper's address.
+- No crop is left that no find shows.
+- Every `shows` and every `none` is a sentence (at least 30 characters, ending in a full stop).
+- Every figure links to its paper on the web.

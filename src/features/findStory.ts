@@ -18,6 +18,7 @@ import type { ViewState } from '../state/viewState';
 import type { MarkerCardContent } from '../ui/markerCard';
 import type { StoryFigure } from '../ui/storyFigure';
 import type { FeatureContext, FeatureInstance } from './feature';
+import { withFigure, type FindFigure, type StoryFigures } from './findFigures';
 
 /** The layers whose figures share deep time's chart slot. */
 const FIGURE_LAYERS: readonly Layer[] = ['feathers', 'flowers', 'trees'];
@@ -38,8 +39,10 @@ export function findStoryOn(state: ViewState, layer: Layer): boolean {
 }
 
 /** A story's own parts. */
-export interface FindStoryParts<Find> {
+export interface FindStoryParts<Find, Id extends string> {
   readonly layer: Layer;
+  /** Its pictures: one for every find, or why it has none (#1689); the kit puts them on the cards. */
+  readonly figures: StoryFigures<Id>;
   /** Its places' file, under `data/`. */
   readonly file: string;
   /** Its file's contract, if not every story's: the trees' reach further back. */
@@ -63,10 +66,28 @@ export interface FindStoryParts<Find> {
   figure(open: (id: string) => void): StoryFigure;
 }
 
-export function mountFindStory<Find>(
+/** A find's picture by its id, if the story has one by that id. */
+function figureOf<Id extends string>(
+  figures: StoryFigures<Id>,
+  id: string,
+): FindFigure | undefined {
+  const all: Readonly<Record<string, FindFigure>> = figures;
+  return Object.hasOwn(all, id) ? all[id] : undefined;
+}
+
+/** A find's card with its picture, by the find's id: every card the story opens has it. */
+function picturing<Id extends string>(
+  figures: StoryFigures<Id>,
+  base: string,
+): (card: MarkerCardContent, id: string) => MarkerCardContent {
+  return (card, id) => withFigure(card, figureOf(figures, id), base);
+}
+
+export function mountFindStory<Find, Id extends string>(
   context: FeatureContext<'cards' | 'deepTime'>,
-  parts: FindStoryParts<Find>,
+  parts: FindStoryParts<Find, Id>,
 ): FeatureInstance {
+  const pictured = picturing(parts.figures, context.base);
   const onGlobe = context.globe.addLayer(parts.marksLayer);
   const load = loadOnce<StoryFinds>({
     fetch: () =>
@@ -89,19 +110,19 @@ export function mountFindStory<Find>(
   function openCard(id: string): boolean {
     const mark = marks.find((each) => parts.idOf(each.find) === id);
     if (mark !== undefined) {
-      context.cards.show(parts.card(mark));
+      context.cards.show(pictured(parts.card(mark), id));
       return true;
     }
     const data = load.value();
     const card = data === null || shownMa === null ? null : parts.cardOf(data, id, shownMa);
-    if (card !== null) context.cards.show(card);
+    if (card !== null) context.cards.show(pictured(card, id));
     return card !== null;
   }
 
   /** A find's card from the figure: any age, as its dot is. */
   function openFromFigure(id: string): void {
     const card = agesOf === null ? null : parts.cardOf(agesOf, id);
-    if (card !== null) context.cards.show(card);
+    if (card !== null) context.cards.show(pictured(card, id));
   }
 
   return {
