@@ -20,7 +20,7 @@ export const BRANCHES: readonly Branch[] = [
     id: 'cladoxylopsids',
     name: 'Cladoxylopsids',
     how: {
-      text: '“The first plants to evolve arboreous growth habits”, by the Middle Devonian, trunks 2 to more than 10 m tall; extinct “sometime during the early Carboniferous”. Their place in the family is argued: at the origin of ferns and horsetails, or nearer the horsetails and the seed plants (Durieux et al. 2026).',
+      text: '“The first plants to evolve arboreous growth habits”, by the Middle Devonian, trunks 2 to more than 10 m tall; extinct “sometime during the early Carboniferous”. Their place in the family is argued: at the origin of ferns and horsetails, or nearer the horsetails and the seed plants ([Durieux et al. 2026](durieux2026)).',
       sources: ['durieux2026', 'xu2017trees'],
     },
   },
@@ -60,7 +60,7 @@ export const BRANCHES: readonly Branch[] = [
     id: 'seed-ferns',
     name: 'Seed ferns',
     how: {
-      text: 'The first seed plants; for more than 225 million years all seed plants were “woody trees, shrubs or lianas” (Fazan et al. 2020). Medullosa’s trunk was held up by its leaf bases. The medullosans ended with the Permian; the corystosperms, Dicroidium’s plants, made forests in the Triassic.',
+      text: 'The first seed plants; for more than 225 million years all seed plants were “woody trees, shrubs or lianas” ([Fazan et al. 2020](fazan2020)). Medullosa’s trunk was held up by its leaf bases. The medullosans ended with the Permian; the corystosperms, Dicroidium’s plants, made forests in the Triassic.',
       sources: ['fazan2020', 'bateman2026', 'rothNebelsick2021', 'artabe2007'],
     },
   },
@@ -76,7 +76,7 @@ export const BRANCHES: readonly Branch[] = [
     id: 'glossopterids',
     name: 'Glossopterids',
     how: {
-      text: 'The trees of Gondwana’s Permian forests, to the far south; first found, by the conventional wisdom, in the earliest Permian, though the tree of seed plants may make them older (Bateman et al. 2026); whether they outlived the Permian the Antarctic beds leave open.',
+      text: 'The trees of Gondwana’s Permian forests, to the far south; first found, by the conventional wisdom, in the earliest Permian, though the tree of seed plants may make them older ([Bateman et al. 2026](bateman2026)); whether they outlived the Permian the Antarctic beds leave open.',
       sources: ['bateman2026', 'gulbranson2022'],
     },
   },
@@ -84,7 +84,7 @@ export const BRANCHES: readonly Branch[] = [
     id: 'conifers',
     name: 'Conifers',
     how: {
-      text: 'First found in the latest Pennsylvanian by convention (as Bateman et al. 2026 report it), though walchian conifers are described earlier, in the Middle Pennsylvanian of Illinois (Looy et al. 2014); no gymnosperm, living or fossil, is known as a herb (Fazan et al. 2020); their trunks “a massive column of secondary wood, as in conifers and dicot trees”.',
+      text: 'First found in the latest Pennsylvanian by convention (as [Bateman et al. 2026](bateman2026) report it), though walchian conifers are described earlier, in the Middle Pennsylvanian of Illinois ([Looy et al. 2014](looy2014)); no gymnosperm, living or fossil, is known as a herb ([Fazan et al. 2020](fazan2020)); their trunks “a massive column of secondary wood, as in conifers and dicot trees”.',
       sources: ['bateman2026', 'looy2014', 'fazan2020', 'rothNebelsick2021'],
     },
   },
@@ -92,7 +92,7 @@ export const BRANCHES: readonly Branch[] = [
     id: 'ginkgos',
     name: 'Ginkgos',
     how: {
-      text: 'A once diverse order with one living species, Ginkgo biloba, which “has survived glaciations as a relic in China, has no current living relatives”; its wood “may have been derived separately from that of conifers”. Ginkgo has shown “almost no morphological change for at least 200 million years”, as Zhao et al. (2019) report others; the oldest Ginkgo wood, very probably, is 153–165 million years old (Jiang et al. 2016).',
+      text: 'A once diverse order with one living species, Ginkgo biloba, which “has survived glaciations as a relic in China, has no current living relatives”; its wood “may have been derived separately from that of conifers”. Ginkgo has shown “almost no morphological change for at least 200 million years”, as [Zhao et al. (2019)](zhao2019) report others; the oldest Ginkgo wood, very probably, is 153–165 million years old ([Jiang et al. 2016](jiang2016)).',
       sources: ['yang2024', 'zhao2019', 'jiang2016'],
     },
   },
@@ -109,7 +109,7 @@ export const BRANCHES: readonly Branch[] = [
 /** What the branches show, and what is argued about them. */
 export const ABOUT_BRANCHES: readonly Claim[] = [
   {
-    text: '“The fossil record strongly indicates that the origin of trees was not a solitary evolutionary innovation confined to a single clade.” Cladoxylopsids came first, then Archaeopteris’s kin and the scale trees (Xu et al. 2017).',
+    text: '“The fossil record strongly indicates that the origin of trees was not a solitary evolutionary innovation confined to a single clade.” Cladoxylopsids came first, then Archaeopteris’s kin and the scale trees ([Xu et al. 2017](xu2017trees)).',
     sources: ['xu2017trees'],
   },
   {
@@ -117,13 +117,13 @@ export const ABOUT_BRANCHES: readonly Claim[] = [
     sources: ['oneKp2019'],
   },
   {
-    text: 'Argued: whether the giant clubmosses, horsetails and ferns, with their short-lived trunks, were trees or “giant herbs”, as some call them and the palms too (Fazan et al. 2020); and how many times wood itself arose, separately in several branches or from a growth program shared by them all (Tomescu & Rothwell 2022).',
+    text: 'Argued: whether the giant clubmosses, horsetails and ferns, with their short-lived trunks, were trees or “giant herbs”, as some call them and the palms too ([Fazan et al. 2020](fazan2020)); and how many times wood itself arose, separately in several branches or from a growth program shared by them all ([Tomescu & Rothwell 2022](tomescuRothwell2022)).',
     sources: ['fazan2020', 'tomescuRothwell2022'],
   },
 ];
 
 /** What could not be read in full here, so is not on the globe. */
 export const UNREAD: Claim = {
-  text: 'Some often-cited papers could not be read in full here, so their finds and figures are not used: the Gilboa forest of New York (Stein et al. 2007, 2012), whose trees’ height is given differently at second hand; Archaeopteris’s trunks from Morocco (Meyer-Berthaud et al. 1999); the Svalbard scale-tree forest (Berry & Marshall 2015); the Xinhang forest’s first description (Wang et al. 2019); the Chemnitz forest’s own description (Rößler et al. 2012); the Joggins trees’ (Calder et al. 2006); the Cottage Grove conifers’ (Falcon-Lang et al. 2009); Antarctica’s Triassic forest in place (Cúneo et al. 2003); and fossil cycads and bennettites as trees.',
+  text: 'Some often-cited papers could not be read in full here, so their finds and figures are not used: the Gilboa forest of New York ([Stein et al. 2007](doi:10.1038/nature05705), [2012](doi:10.1038/nature10819)), whose trees’ height is given differently at second hand; Archaeopteris’s trunks from Morocco ([Meyer-Berthaud et al. 1999](doi:10.1038/19516)); the Svalbard scale-tree forest ([Berry & Marshall 2015](doi:10.1130/G37000.1)); the Xinhang forest’s first description ([Wang et al. 2019](doi:10.1016/j.cub.2019.06.053)); the Chemnitz forest’s own description ([Rößler et al. 2012](doi:10.2110/palo.2011.p11-112r)); the Joggins trees’ ([Calder et al. 2006](doi:10.1130/2006.2399(09))); the Cottage Grove conifers’ ([Falcon-Lang et al. 2009](doi:10.1130/G30117A.1)); Antarctica’s Triassic forest in place ([Cúneo et al. 2003](doi:10.1016/S0031-0182(03)00468-1)); and fossil cycads and bennettites as trees.',
   sources: [],
 };

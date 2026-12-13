@@ -9,6 +9,7 @@
  */
 
 import type { StoryFinds } from '../../data/storyFinds';
+import { plainText } from '../../sources/cite';
 import type { Passage } from '../../text/passages';
 import { findAnchor } from '../../ui/storyFinds';
 import { BEGINNINGS, FLOWER_FINDS, KINDS, type FlowerFind } from './finds';
@@ -27,7 +28,7 @@ function findPassage(data: StoryFinds, find: FlowerFind): Passage | null {
     id: `flower:${find.id}`,
     kind: 'find',
     title: `${find.name}: a flowering-plant find`,
-    text: [`${find.name}. ${find.placed}.`, find.when.text, find.what.text].join(' '),
+    text: plainText([`${find.name}. ${find.placed}.`, find.when.text, find.what.text].join(' ')),
     sources: [...new Set([...find.when.sources, ...find.what.sources])],
     anchors: [findAnchor(data, site, 'flowers', `flower:${find.id}`)],
   };
@@ -39,12 +40,14 @@ function storyPassage(): Passage {
     id: 'story:flowers',
     kind: 'story',
     title: 'Flowers: how flowering plants arose, from the first pollen to the first grasses',
-    text: [
-      'Finds of flowering plants, and claims of them, from the Jurassic flowers argued in China to the first grasses at the end of the Cretaceous, marked in deep time where the plates had them when they lived; each find’s card says what its paper says, and what is argued.',
-      `The finds are ${Object.values(KINDS).join(', ').toLowerCase()}.`,
-      'When and where flowering plants began, as argued:',
-      ...BEGINNINGS.map((claim) => claim.text),
-    ].join(' '),
+    text: plainText(
+      [
+        'Finds of flowering plants, and claims of them, from the Jurassic flowers argued in China to the first grasses at the end of the Cretaceous, marked in deep time where the plates had them when they lived; each find’s card says what its paper says, and what is argued.',
+        `The finds are ${Object.values(KINDS).join(', ').toLowerCase()}.`,
+        'When and where flowering plants began, as argued:',
+        ...BEGINNINGS.map((claim) => claim.text),
+      ].join(' '),
+    ),
     sources: [...new Set(BEGINNINGS.flatMap((claim) => claim.sources))],
     anchors: [
       {

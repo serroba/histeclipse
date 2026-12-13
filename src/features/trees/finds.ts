@@ -79,7 +79,7 @@ export const TREE_FINDS: readonly TreeFind[] = [
     },
     size: { text: 'Up to 136 rings in the corystosperm wood.', sources: ['rybergTaylor2007'] },
     argued: {
-      text: 'Trunks nearby were first compared with the podocarps, then, with Dicroidium leaves beside them, assigned to the corystosperms (as Decombeix et al. 2010 tell it).',
+      text: 'Trunks nearby were first compared with the podocarps, then, with Dicroidium leaves beside them, assigned to the corystosperms (as [Decombeix et al. 2010](decombeix2010) tell it).',
       sources: ['decombeix2010'],
     },
   },
@@ -121,7 +121,7 @@ export const TREE_FINDS: readonly TreeFind[] = [
       sources: ['savidge2007'],
     },
     argued: {
-      text: 'One species, “the dominant species in this widespread Triassic forest”, as Daugherty (1941) put it, or several: Savidge (2007) splits the old name among new genera, “an old scientific controversy … ‘lumping’ versus ‘splitting’”.',
+      text: 'One species, “the dominant species in this widespread Triassic forest”, as Daugherty (1941) put it, or several: [Savidge (2007)](savidge2007) splits the old name among new genera, “an old scientific controversy … ‘lumping’ versus ‘splitting’”.',
       sources: ['savidge2007'],
     },
     where: PBDB,
@@ -137,7 +137,7 @@ export const TREE_FINDS: readonly TreeFind[] = [
       sources: ['falaschi2011'],
     },
     what: {
-      text: 'Stumps in place, fallen trunks and cones in Patagonia, where the cones of Araucaria mirabilis keep their seeds and embryos (Stockey 1975).',
+      text: 'Stumps in place, fallen trunks and cones in Patagonia, where the cones of Araucaria mirabilis keep their seeds and embryos ([Stockey 1975](stockey1975)).',
       sources: ['falaschi2011', 'stockey1975'],
     },
     size: {
@@ -231,7 +231,7 @@ export const TREE_FINDS: readonly TreeFind[] = [
     trees: 'Wollemia nobilis, of the monkey-puzzle family',
     when: { text: 'Living; collected in 1994, described in 1995.', sources: ['jones1995'] },
     what: {
-      text: '“Known from a single population of about 20 mature trees and a similar number of juvenile plants”, near Sydney; the closest kin of the kauris, Agathis (Gilmore & Hill 1997).',
+      text: '“Known from a single population of about 20 mature trees and a similar number of juvenile plants”, near Sydney; the closest kin of the kauris, Agathis ([Gilmore & Hill 1997](gilmoreHill1997)).',
       sources: ['jones1995', 'gilmoreHill1997'],
     },
     size: { text: '“Trees to 40 m tall … trunks to 1.2 m diam.”', sources: ['jones1995'] },

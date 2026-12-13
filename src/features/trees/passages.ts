@@ -9,6 +9,7 @@
  */
 
 import type { StoryFinds } from '../../data/storyFinds';
+import { plainText } from '../../sources/cite';
 import type { Passage } from '../../text/passages';
 import { findAnchor } from '../../ui/storyFinds';
 import { ABOUT_BRANCHES, BRANCHES } from './branches';
@@ -31,7 +32,7 @@ function findPassage(data: StoryFinds, find: TreeFind): Passage | null {
     id: `tree:${find.id}`,
     kind: 'find',
     title: `${find.name}: a tree find`,
-    text: [`${find.name}. ${find.trees}.`, find.when.text, find.what.text].join(' '),
+    text: plainText([`${find.name}. ${find.trees}.`, find.when.text, find.what.text].join(' ')),
     sources: [...new Set([...find.when.sources, ...find.what.sources])],
     anchors: [findAnchor(data, site, 'trees', `tree:${find.id}`)],
   };
@@ -43,12 +44,14 @@ function storyPassage(): Passage {
     id: 'story:trees',
     kind: 'story',
     title: 'Trees: the branches of the tree family, from the first forests to living trees',
-    text: [
-      'Fossil forests, trunks and woods, from the first forests of the Devonian to living trees of old branches, marked in deep time where the plates had them when they grew and coloured by their branch of the tree family; each find’s card says what its paper says, and what is argued.',
-      `The finds are ${Object.values(KINDS).join(', ').toLowerCase()}.`,
-      `The branches that grew trees: ${BRANCHES.map((branch) => branch.name).join(', ')}.`,
-      ...ABOUT_BRANCHES.map((claim) => claim.text),
-    ].join(' '),
+    text: plainText(
+      [
+        'Fossil forests, trunks and woods, from the first forests of the Devonian to living trees of old branches, marked in deep time where the plates had them when they grew and coloured by their branch of the tree family; each find’s card says what its paper says, and what is argued.',
+        `The finds are ${Object.values(KINDS).join(', ').toLowerCase()}.`,
+        `The branches that grew trees: ${BRANCHES.map((branch) => branch.name).join(', ')}.`,
+        ...ABOUT_BRANCHES.map((claim) => claim.text),
+      ].join(' '),
+    ),
     sources: [...new Set(ABOUT_BRANCHES.flatMap((claim) => claim.sources))],
     anchors: [
       {

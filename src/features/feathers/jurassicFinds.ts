@@ -27,7 +27,7 @@ export const JURASSIC_FINDS: readonly FeatherFind[] = [
       sources: ['godefroit2014'],
     },
     argued: {
-      text: 'Its describers take them for kin of the theropods’ protofeathers, perhaps widespread in dinosaurs, and most likely grown from the skin, not collagen; whether they belong to the lineage of feathers or arose on their own “remains unclear” (Godefroit et al. 2020). Some, filaments rising from a basal plate, “are less securely” feathers (Xu & Barrett 2025).',
+      text: 'Its describers take them for kin of the theropods’ protofeathers, perhaps widespread in dinosaurs, and most likely grown from the skin, not collagen; whether they belong to the lineage of feathers or arose on their own “remains unclear” ([Godefroit et al. 2020](godefroit2020)). Some, filaments rising from a basal plate, “are less securely” feathers ([Xu & Barrett 2025](xuBarrett2025)).',
       sources: ['godefroit2014', 'godefroit2020', 'xuBarrett2025'],
     },
   },
@@ -44,7 +44,7 @@ export const JURASSIC_FINDS: readonly FeatherFind[] = [
       sources: ['yang2019'],
     },
     argued: {
-      text: 'Feathers, say Yang et al., which “could imply that feathers had deep evolutionary origins in ancestral archosaurs, or that these structures arose independently in pterosaurs”. Unwin & Martill answered that they are decayed wing fibres, contamination, or not shown to be kin of feathers; Yang et al. replied that feathers remain the most parsimonious reading. Unwin & Martill’s own paper could not be read here.',
+      text: 'Feathers, say [Yang et al.](yang2019), which “could imply that feathers had deep evolutionary origins in ancestral archosaurs, or that these structures arose independently in pterosaurs”. [Unwin & Martill](doi:10.1038/s41559-020-01308-9) answered that they are decayed wing fibres, contamination, or not shown to be kin of feathers; [Yang et al.](yang2020) replied that feathers remain the most parsimonious reading. [Unwin & Martill’s](doi:10.1038/s41559-020-01308-9) own paper could not be read here.',
       sources: ['yang2019', 'yang2020'],
     },
   },
@@ -57,7 +57,7 @@ export const JURASSIC_FINDS: readonly FeatherFind[] = [
     when: { text: 'Yanliao Biota, ca. 165–160 million years ago.', sources: ['yang2019'] },
     stage: 'argued',
     feathers: {
-      text: 'The second of Yang et al.’s two anurognathids, with the same kinds of filaments, some branched.',
+      text: 'The second of [Yang et al.’s](yang2019) two anurognathids, with the same kinds of filaments, some branched.',
       sources: ['yang2019'],
     },
     argued: {
@@ -125,7 +125,7 @@ export const JURASSIC_FINDS: readonly FeatherFind[] = [
       sources: ['godefroit2013b'],
     },
     argued: {
-      text: '“Aurornis xui, is likely a junior synonym of Anchiornis huxleyi”: the same animal (Pei et al. 2017).',
+      text: '“Aurornis xui, is likely a junior synonym of Anchiornis huxleyi”: the same animal ([Pei et al. 2017](pei2017)).',
       sources: ['pei2017'],
     },
     placed: PBDB,
@@ -189,11 +189,11 @@ export const JURASSIC_FINDS: readonly FeatherFind[] = [
       sources: ['carney2020'],
     },
     colour: {
-      text: 'Black with 95% probability (Carney et al. 2012); reconstructed again as “matte black, with 90% probability” (Carney et al. 2020).',
+      text: 'Black with 95% probability ([Carney et al. 2012](carney2012)); reconstructed again as “matte black, with 90% probability” ([Carney et al. 2020](carney2020)).',
       sources: ['carney2012', 'carney2020'],
     },
     argued: {
-      text: 'Its lost quill, shown by laser fluorescence, fits no Archaeopteryx feather: “we caution against the isolated feather’s association with Archaeopteryx” (Kaye et al. 2019). Carney et al. (2020) answer that the evidence corroborates it.',
+      text: 'Its lost quill, shown by laser fluorescence, fits no Archaeopteryx feather: “we caution against the isolated feather’s association with Archaeopteryx” ([Kaye et al. 2019](kaye2019)). [Carney et al. (2020)](carney2020) answer that the evidence corroborates it.',
       sources: ['kaye2019', 'carney2020'],
     },
   },

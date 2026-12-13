@@ -82,7 +82,7 @@ export const FEATHER_FINDS: readonly FeatherFind[] = [
       sources: ['pan2016'],
     },
     argued: {
-      text: 'Such bodies were argued to be more parsimoniously microbes (Moyer et al. 2014); this later paper, with Moyer among its authors, concludes they are melanosomes.',
+      text: 'Such bodies were argued to be more parsimoniously microbes ([Moyer et al. 2014](moyer2014)); this later paper, with Moyer among its authors, concludes they are melanosomes.',
       sources: ['moyer2014', 'pan2016'],
     },
   },
@@ -106,7 +106,7 @@ export const FEATHER_FINDS: readonly FeatherFind[] = [
       sources: ['zhang2010'],
     },
     argued: {
-      text: 'The filaments are “the remains of structural fibres”, like the skin’s collagen, and not protofeathers, argue Lingham-Soliar et al. (2007); the melanosomes in them argue for feathers (Zhang et al. 2010).',
+      text: 'The filaments are “the remains of structural fibres”, like the skin’s collagen, and not protofeathers, argue [Lingham-Soliar et al. (2007)](linghamSoliar2007); the melanosomes in them argue for feathers ([Zhang et al. 2010](zhang2010)).',
       sources: ['linghamSoliar2007', 'zhang2010'],
     },
   },
@@ -201,7 +201,7 @@ export const FEATHER_FINDS: readonly FeatherFind[] = [
       sources: ['mayr2016'],
     },
     argued: {
-      text: 'Dinosaurs’ common ancestor may have been able to grow such appendages, yet “we recommend reservation in calling the appendages of Psittacosaurus and other ornithischians “feathers”” (Mayr et al. 2016).',
+      text: 'Dinosaurs’ common ancestor may have been able to grow such appendages, yet “we recommend reservation in calling the appendages of Psittacosaurus and other ornithischians “feathers”” ([Mayr et al. 2016](mayr2016)).',
       sources: ['mayr2016'],
     },
     placed: {
@@ -218,7 +218,7 @@ export const FEATHER_FINDS: readonly FeatherFind[] = [
     when: { text: 'Early Cretaceous, Jiufotang Formation.', sources: ['pei2014', 'pbdb'] },
     stage: 'V',
     feathers: {
-      text: '“The asymmetrically vaned hind limb feathers are about 80% of the length of the asymmetrically vaned primary wing feathers”; feathers all along the hind limb but the toes (Chotard et al. 2025).',
+      text: '“The asymmetrically vaned hind limb feathers are about 80% of the length of the asymmetrically vaned primary wing feathers”; feathers all along the hind limb but the toes ([Chotard et al. 2025](chotard2025)).',
       sources: ['pei2014', 'chotard2025'],
     },
     placed: PBDB,
@@ -250,7 +250,7 @@ export const FEATHER_FINDS: readonly FeatherFind[] = [
       sources: ['cincotta2022'],
     },
     argued: {
-      text: 'The authors find one origin of feathers in pterosaurs’ and dinosaurs’ common ancestor the more parsimonious reading, separate origins “not inconsistent”; they think a third kind of outgrowth unlikely. Unwin & Martill’s case against pterosaur feathers could not be read here.',
+      text: 'The authors find one origin of feathers in pterosaurs’ and dinosaurs’ common ancestor the more parsimonious reading, separate origins “not inconsistent”; they think a third kind of outgrowth unlikely. [Unwin & Martill’s](doi:10.1038/s41559-020-01308-9) case against pterosaur feathers could not be read here.',
       sources: ['cincotta2022'],
     },
     placed: PBDB,
@@ -272,7 +272,7 @@ export const FEATHER_FINDS: readonly FeatherFind[] = [
       sources: ['xing2016'],
     },
     ethics: {
-      text: 'Kachin amber is mined in hazardous conditions and its trade is tied to armed conflict in Myanmar; the Society of Vertebrate Paleontology asks journals to publish only amber acquired before that conflict (these pieces were collected in 2015). Others answer that its suggestions would hamper palaeontology’s practice and ethics (Haug et al. 2020).',
+      text: 'Kachin amber is mined in hazardous conditions and its trade is tied to armed conflict in Myanmar; the Society of Vertebrate Paleontology asks journals to publish only amber acquired before that conflict (these pieces were collected in 2015). Others answer that its suggestions would hamper palaeontology’s practice and ethics ([Haug et al. 2020](haug2020)).',
       sources: ['svp2020', 'xing2016', 'haug2020'],
     },
     placed: {
@@ -289,11 +289,11 @@ export const FEATHER_FINDS: readonly FeatherFind[] = [
     when: { text: 'Late Cretaceous (Campanian), Djadokhta Formation.', sources: ['pbdb'] },
     stage: 'indirect',
     feathers: {
-      text: 'Fibres whose tapering shape suggests they “derive from feathers” (Saitta et al. 2018); antibodies to beta-keratin, the feather protein, bind them (Moyer et al. 2016).',
+      text: 'Fibres whose tapering shape suggests they “derive from feathers” ([Saitta et al. 2018](saitta2018)); antibodies to beta-keratin, the feather protein, bind them ([Moyer et al. 2016](moyer2016)).',
       sources: ['saitta2018', 'moyer2016'],
     },
     argued: {
-      text: 'Whether protein survives: the fibre is calcium phosphate, “inconsistent with any protein or other original organic substance preservation”, and a glue used on it may explain the positive tests (Saitta et al. 2018).',
+      text: 'Whether protein survives: the fibre is calcium phosphate, “inconsistent with any protein or other original organic substance preservation”, and a glue used on it may explain the positive tests ([Saitta et al. 2018](saitta2018)).',
       sources: ['saitta2018'],
     },
     gobi: true,
@@ -311,7 +311,7 @@ export const FEATHER_FINDS: readonly FeatherFind[] = [
     },
     stage: 'indirect',
     feathers: {
-      text: 'An oviraptorid on its nest, “its arms spread out around the nest perimeter” like a brooding bird, though “there is no evidence of quill knobs” (Clark et al. 1999); in Citipati the tail’s last vertebrae “are fused into a pygostyle”, a sign of a fan of tail feathers (Persons et al. 2014).',
+      text: 'An oviraptorid on its nest, “its arms spread out around the nest perimeter” like a brooding bird, though “there is no evidence of quill knobs” ([Clark et al. 1999](clark1999)); in Citipati the tail’s last vertebrae “are fused into a pygostyle”, a sign of a fan of tail feathers ([Persons et al. 2014](persons2014)).',
       sources: ['clark1999', 'persons2014'],
     },
     gobi: true,
@@ -329,7 +329,7 @@ export const FEATHER_FINDS: readonly FeatherFind[] = [
     },
     stage: 'indirect',
     feathers: {
-      text: 'The first dinosaur found with a pygostyle: its tail “ends in a dagger-like pygostyle”. “The presence of a pygostyle can be taken as a reasonable indicator that a tail-feather fan was also present” (Persons et al. 2014).',
+      text: 'The first dinosaur found with a pygostyle: its tail “ends in a dagger-like pygostyle”. “The presence of a pygostyle can be taken as a reasonable indicator that a tail-feather fan was also present” ([Persons et al. 2014](persons2014)).',
       sources: ['barsbold2000', 'persons2014'],
     },
     argued: {
@@ -347,15 +347,15 @@ export const ORIGINS: readonly Claim[] = [
     sources: ['prum1999', 'prumBrush2002'],
   },
   {
-    text: 'One origin, early: if feathers occur across dinosaurs and pterosaurs, they began “minimally in the Early Triassic, some 250 Ma” (Benton et al. 2019); filaments in their common ancestor are “the more parsimonious interpretation” (Cincotta et al. 2022), feather-like structures arising “in the Early or Middle Triassic”, a model presented “with caution” (Yang et al. 2019).',
+    text: 'One origin, early: if feathers occur across dinosaurs and pterosaurs, they began “minimally in the Early Triassic, some 250 Ma” ([Benton et al. 2019](benton2019)); filaments in their common ancestor are “the more parsimonious interpretation” ([Cincotta et al. 2022](cincotta2022)), feather-like structures arising “in the Early or Middle Triassic”, a model presented “with caution” ([Yang et al. 2019](yang2019)).',
     sources: ['benton2019', 'cincotta2022', 'yang2019'],
   },
   {
-    text: 'Several origins, later: scales were dinosaurs’ first skin and filaments probably theropods’ own (Barrett et al. 2015); most models put separate origins in pterosaurs and dinosaurs, at least three, and if so feathers began between 212 and 190 million years ago (Cockx et al. 2026).',
+    text: 'Several origins, later: scales were dinosaurs’ first skin and filaments probably theropods’ own ([Barrett et al. 2015](barrett2015)); most models put separate origins in pterosaurs and dinosaurs, at least three, and if so feathers began between 212 and 190 million years ago ([Cockx et al. 2026](cockx2026)).',
     sources: ['barrett2015', 'cockx2026'],
   },
   {
-    text: 'Still open: “it remains unknown if ‘true’ feathers originated at the base of Avemetatarsalia or within Theropoda” (Xu & Barrett 2025).',
+    text: 'Still open: “it remains unknown if ‘true’ feathers originated at the base of Avemetatarsalia or within Theropoda” ([Xu & Barrett 2025](xuBarrett2025)).',
     sources: ['xuBarrett2025'],
   },
 ];
