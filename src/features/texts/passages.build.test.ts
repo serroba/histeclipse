@@ -53,6 +53,9 @@ import { flightPassages } from '../flight/passages';
 import firstLifeSites from '../../../public/data/first-life.json';
 import { lifePassages } from '../firstLife/passages';
 
+import dinosaurSites from '../../../public/data/dinosaurs.json';
+import { dinosaurPassages } from '../dinosaurs/passages';
+
 import eclipses from '../../../public/data/famous-eclipses.json';
 import spacecraft from '../../../public/data/spacecraft.json';
 import { loadFamousEclipses } from '../../data/famousEclipses';
@@ -79,7 +82,7 @@ const lifeGroups = LIFE_GROUPS.map((group) =>
 );
 
 describe('the passages file', () => {
-  it('Given the whys, the moons, the famous eclipses, the missions, the stories, the telescopes, the extinctions, the animals, the feathered finds, the flowering plants’ finds, the trees’ finds, the four-limbed animals’ finds, the finds of those that went back to the sea, the first animals’ finds, the road to mammals’ finds, flight’s finds and first life’s finds, Then the file kept is what they make', async () => {
+  it('Given the whys, the moons, the famous eclipses, the missions, the stories, the telescopes, the extinctions, the animals, the feathered finds, the flowering plants’ finds, the trees’ finds, the four-limbed animals’ finds, the finds of those that went back to the sea, the first animals’ finds, the road to mammals’ finds, flight’s finds, first life’s finds and the dinosaurs’ finds, Then the file kept is what they make', async () => {
     const famous = await loadFamousEclipses('famous-eclipses.json', serve(eclipses));
     const record = await loadSpacecraft('spacecraft.json', serve(spacecraft));
     const built: Passages = {
@@ -90,7 +93,7 @@ describe('the passages file', () => {
       licence: 'Non-commercial use with credit',
       accessed: '2026-11-29',
       changes:
-        'Written for this site from its whys, moons, famous eclipses, missions, stories, telescopes, extinctions, animals, and the feathered animals’, flowers’, trees’, four-limbed animals’, sea returns’, first animals’, the road to mammals’, flight’s and first life’s finds, and rewritten whenever they change; the day given as accessed is the day this header was added',
+        'Written for this site from its whys, moons, famous eclipses, missions, stories, telescopes, extinctions, animals, and the feathered animals’, flowers’, trees’, four-limbed animals’, sea returns’, first animals’, the road to mammals’, flight’s, first life’s and the dinosaurs’ finds, and rewritten whenever they change; the day given as accessed is the day this header was added',
       passages: [
         ...whyPassages(
           WHYS,
@@ -127,6 +130,7 @@ describe('the passages file', () => {
         ...lifePassages(
           await loadStoryFinds('first-life.json', serve(firstLifeSites), FirstLifeFindsSchema),
         ),
+        ...dinosaurPassages(await loadStoryFinds('dinosaurs.json', serve(dinosaurSites))),
       ],
     };
     const text = `${JSON.stringify(built)}\n`;

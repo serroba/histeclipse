@@ -23,11 +23,11 @@ export const SHOWN: readonly Claim[] = [
     sources: ['bernardi2018'],
   },
   {
-    text: 'Not better, perhaps luckier. For their first 30 million years the dinosaurs shared the land with the crocodile line, which was more varied and evolved as fast; “It is likely that dinosaurs were the beneficiaries of two mass extinction events—and some good luck”, its authors preferring that of two readings ([Brusatte et al. 2008](brusatte2008), p. 1486). Not everyone agrees: at Ischigualasto, dinosaurs did not grow more diverse as the old plant-eaters died out ([Martinez et al. 2011](martinez2011), p. 206).',
+    text: 'Not better, perhaps luckier. For their first 30 million years the dinosaurs shared the land with the crocodile line, which was more varied and evolved as fast; of two readings, its authors prefer that the dinosaurs profited from two mass dyings and some good luck ([Brusatte et al. 2008](brusatte2008), p. 1486); see the rise, in the notes. Not everyone agrees: at Ischigualasto, dinosaurs did not grow more diverse as the old plant-eaters died out ([Martinez et al. 2011](martinez2011), p. 206).',
     sources: ['brusatte2008', 'martinez2011'],
   },
   {
-    text: 'Were they already fading before the asteroid? One study finds new species stopped keeping pace with extinctions “tens of millions of years before the K-Pg boundary” ([Sakamoto, Benton & Venditti 2016](sakamoto2016), Abstract); another dates a decline from about 76 million years ago ([Condamine et al. 2021](condamine2021), p. 1). Others find no global decline, and suspect the latest rocks are poorly sampled ([Brusatte et al. 2015](brusatte2015), p. 628; [Chiarenza et al. 2019](chiarenza2019), p. 1; [Bonsor et al. 2020](bonsor2020), p. 1).',
+    text: 'Were they already fading before the asteroid? One study finds new species stopped keeping pace with the species lost “tens of millions of years before the K-Pg boundary” ([Sakamoto, Benton & Venditti 2016](sakamoto2016), Abstract); another dates a decline from about 76 million years ago ([Condamine et al. 2021](condamine2021), p. 1). Others find no global decline, and suspect the latest rocks are poorly sampled ([Brusatte et al. 2015](brusatte2015), p. 628; [Chiarenza et al. 2019](chiarenza2019), p. 1; [Bonsor et al. 2020](bonsor2020), p. 1).',
     sources: ['sakamoto2016', 'condamine2021', 'brusatte2015', 'chiarenza2019', 'bonsor2020'],
   },
   {
