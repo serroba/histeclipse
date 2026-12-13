@@ -64,6 +64,17 @@ describe('the first visit tour', () => {
     expect(tryIt?.hidden).toBe(true);
   });
 
+  it('Given each stop, Then a screen reader is told where the tour is, and nothing once it ends (#1593)', () => {
+    const tour = createTour(root, storage(), STOPS);
+    const said = tour.elements.find((each) => each.getAttribute('aria-live') === 'polite');
+    tour.start();
+    expect(said?.textContent).toBe('Tour, 1 of 3: Years');
+    next(tour)?.click();
+    expect(said?.textContent).toBe('Tour, 2 of 3: Tools');
+    tour.stop();
+    expect(said?.textContent).toBe('');
+  });
+
   it('Given a control that goes while the tour waits, Then its stop is passed over', () => {
     const tour = createTour(root, storage(), STOPS);
     tour.start();

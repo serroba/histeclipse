@@ -52,6 +52,13 @@ describe('where and when the tour starts (#1556, #1593)', () => {
     expect(line.querySelector('.tour-replay')).not.toBeNull();
   });
 
+  it('Given the page, Then the tour comes first in it, so the first Tab reaches the bubble', () => {
+    const { root, line } = page();
+    mountTour(root, line, true);
+    expect(root.firstElementChild?.classList.contains('tour-ring')).toBe(true);
+    expect(root.children[1]?.classList.contains('tour')).toBe(true);
+  });
+
   it('Given the visitor pressed something before then, Then it leaves them to it, unseen', () => {
     const { root, line, button } = page();
     mountTour(root, line, true);
