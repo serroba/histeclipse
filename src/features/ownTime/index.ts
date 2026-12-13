@@ -14,28 +14,22 @@
  */
 
 import type { ClockScale } from '../../deepTime/clockScale';
-import { roundMa } from '../../deepTime/scale';
 import type { StoryDate } from '../../deepTime/storyDate';
-import { formatMa } from '../../time/format';
 import type { Pace } from '../../deepTime/playSpeed';
 import type { LayerCapability } from '../../globe/layerCapabilities';
+import type { Layer } from '../../layers/layers';
 import type { GlobeLayer, LayerFactory } from '../../globe/layerHost';
 import type { Capabilities, FeatureCore } from '../feature';
 import type { LossGauge } from './lossGauge';
-import { createGuide, type GuideView } from './guide';
+import type { GuideView } from './guide';
 import type { LegendItem } from './legend';
 import type { ProxyChart } from './proxyChart';
 import type { EventPhase } from './phases';
-import {
-  createStrikeClock,
-  createStrikeOffer,
-  OFFER_MS,
-  type DatedWindow,
-  type StrikeClock,
-} from './strikeClock';
+import { createLender, openClock, type Lent } from './opening';
+import { createStrikeOffer, OFFER_MS, type DatedWindow, type StrikeClock } from './strikeClock';
 
 /** What an event playing on its clock is given to draw with. */
-interface OwnTimeTools {
+export interface OwnTimeTools {
   readonly strikes: Capabilities['strikes'];
   /** A layer on the globe, added the first time it is asked for and kept for the next. */
   layer<Input, Needs extends LayerCapability = never>(
@@ -121,12 +115,17 @@ export interface OwnTime {
   lent(): StoryDate | null;
   /** Whether a clock is open: it has the camera, and nothing else should turn it. */
   watching(): boolean;
+  /**
+   * The same clock, as the layer `layer` reaches it (#1676): what that layer opens or is offered
+   * is its, so it closes when every layer that reached it is turned off.
+   */
+  from(layer: Layer): OwnTime;
+  /**
+   * The layers on now: a clock opened, or offered, only by layers that are off closes (#1676).
+   * One opened by none, deep time's own story, stays.
+   */
+  keep(layers: ReadonlySet<Layer>): void;
 }
-
-/** Seconds in a million years. */
-const MYR = 1e6 * 365.25 * 86_400;
-/** How often the header may be written again as a clock plays, ms: four times a second. */
-const LEND_MS = 250;
 
 /**
  * How deep time hands an event over to its clock (#1174): at Slow, on its own; faster, a reader
@@ -134,110 +133,6 @@ const LEND_MS = 250;
  */
 export function handover(pace: Pace): 'clock' | 'offer' {
   return pace === 'slow' ? 'clock' : 'offer';
-}
-
-type Lent = Pick<Capabilities, 'strikes' | 'deepTime' | 'overPage'>;
-
-/** A clock starting further right than this share of the page sits beside the globe (#1266). */
-const BESIDE = 0.35;
-
-/**
- * Keep the globe centred in the space left of `root` while it sits beside it, as the boundaries'
- * sheet does, so what the camera turns to is not behind it (#1266). Returns how to stop.
- */
-function keepClear(
-  root: HTMLElement,
-  globe: Pick<Capabilities['strikes'], 'setInsets'>,
-): () => void {
-  const inset = (): void => {
-    const box = root.getBoundingClientRect();
-    const beside = box.width > 0 && box.left > window.innerWidth * BESIDE;
-    globe.setInsets({ right: beside ? window.innerWidth - box.left : 0 });
-  };
-  const observer = new ResizeObserver(inset);
-  observer.observe(root);
-  window.addEventListener('resize', inset);
-  return () => {
-    observer.disconnect();
-    window.removeEventListener('resize', inset);
-    globe.setInsets({ right: 0 });
-  };
-}
-
-/**
- * The moment lent deep time's header (#1222): the header is written again only when its words
- * change, and at most every `LEND_MS` as a clock plays; at once when the clock closes.
- */
-function createLender(core: Pick<FeatureCore, 'refresh'>): {
-  lend(next: StoryDate | null): void;
-  readonly lent: () => StoryDate | null;
-} {
-  let lending: StoryDate | null = null;
-  let writing: ReturnType<typeof setTimeout> | null = null;
-  return {
-    lend(next) {
-      if (next?.when === lending?.when) return;
-      lending = next;
-      if (next === null) {
-        if (writing !== null) clearTimeout(writing);
-        writing = null;
-        core.refresh();
-        return;
-      }
-      writing ??= setTimeout(() => {
-        writing = null;
-        core.refresh();
-      }, LEND_MS);
-    },
-    lent: () => lending,
-  };
-}
-
-/**
- * Deep time carried along by the clock of its own story (#1218): moved to the clock's moment, and
- * handed back at its end. For any other event, nothing.
- */
-function carried(
-  core: Pick<FeatureCore, 'change'>,
-  event: OwnTimeEvent,
-): { at(seconds: number): void; handBack(): void; from(ma: number | null): number | undefined } {
-  const { deep } = event;
-  const move = (ma: number): void => {
-    const to = roundMa(ma);
-    core.change((state) => (state.ma === null || state.ma === to ? state : { ...state, ma: to }));
-  };
-  return {
-    at(seconds) {
-      if (deep !== undefined) move(deep.maAt(seconds));
-    },
-    // Whether played to its end or skipped, from its end.
-    handBack() {
-      if (deep !== undefined) move(deep.maAt(event.scale.secondsAt(event.scale.end)));
-    },
-    from: (ma) => (deep === undefined || ma === null ? undefined : deep.secondsAt(ma)),
-  };
-}
-
-/**
- * An event's dated window, what it draws to illustrate and what it took, for its clock, where it
- * has them.
- */
-function marked(event: OwnTimeEvent): {
-  dated?: DatedWindow;
-  drawn?: string;
-  loss?: LossGauge;
-  proxies?: readonly ProxyChart[];
-  lingers?: readonly number[];
-  legend?: readonly LegendItem[];
-} {
-  return {
-    ...(event.proxies === undefined ? {} : { proxies: event.proxies }),
-    ...(event.lingers === undefined ? {} : { lingers: event.lingers }),
-    ...(event.legend === undefined ? {} : { legend: event.legend }),
-    ...(event.dated === undefined ? {} : { dated: event.dated }),
-    ...(event.drawn === undefined ? {} : { drawn: event.drawn }),
-    ...(event.loss === undefined ? {} : { loss: event.loss }),
-  };
 }
 
 /** What an event's drawing is lent: the strikes, and its layers, each added once and kept. */
@@ -256,6 +151,10 @@ function drawingTools(core: Pick<FeatureCore, 'globe'>, lent: Lent): OwnTimeTool
   };
 }
 
+/** Whether `by`, the layers that reached a clock, are all off now: none is deep time's own. */
+const left = (by: ReadonlySet<Layer>, layers: ReadonlySet<Layer>): boolean =>
+  by.size > 0 && ![...by].some((layer) => layers.has(layer));
+
 export function createOwnTime(
   core: Pick<FeatureCore, 'globe' | 'change' | 'refresh'>,
   lent: Lent,
@@ -266,77 +165,76 @@ export function createOwnTime(
   });
   let clock: StrikeClock | null = null;
   // The event open, and the event offered last and until when (ms): it goes after a while.
-  let open: { readonly key: string; readonly rank: number } | null = null;
-  let offered: { readonly key: string; readonly rank: number; readonly until: number } | null =
-    null;
+  // Each with the layers that reached it, none for deep time's own story (#1676).
+  let open: { readonly key: string; readonly rank: number; readonly by: Set<Layer> } | null = null;
+  let offered: {
+    readonly key: string;
+    readonly rank: number;
+    readonly until: number;
+    readonly by: Set<Layer>;
+  } | null = null;
   const lender = createLender(core);
-  let stopClear = (): void => undefined;
 
-  function watch(event: OwnTimeEvent, ma: number | null): void {
+  function watch(event: OwnTimeEvent, ma: number | null, by: Layer | null = null): void {
+    // The same event drawn more fully keeps the layers that reached it already.
+    const reached = new Set(open?.key === event.key ? open.by : []);
+    if (by !== null) reached.add(by);
     offer.hide();
     offered = null;
     // One at a time: closing the last ends what it drew.
     clock?.close();
     clock?.root.remove();
-    const held = ma !== null && lent.deepTime.hold();
-    if (ma !== null) core.change((state) => (state.ma === null ? state : { ...state, ma }));
-    const playing = event.play(tools);
-    const guide = createGuide(event.views ?? [], { camera: lent.strikes, input: lent.strikes.on });
-    const deep = carried(core, event);
-    open = { key: event.key, rank: event.rank ?? 0 };
-    const zero = event.ma ?? ma;
-    document.documentElement.toggleAttribute('data-own-time', true);
-    clock = createStrikeClock({
-      title: event.title,
-      phases: event.phases,
-      scale: event.scale,
-      ...marked(event),
-      onMoment: (seconds) => {
-        playing.at(seconds);
-        guide.at(seconds);
-        deep.at(seconds);
-        if (zero === null) return;
-        const at = zero - seconds / MYR;
-        lender.lend({ when: formatMa(at), what: null, ma: at });
-      },
-      onClose: () => {
-        playing.end();
-        guide.end();
-        stopClear();
-        open = null;
-        document.documentElement.toggleAttribute('data-own-time', false);
-        lender.lend(null);
-        deep.handBack();
-        if (held) lent.deepTime.resume();
-      },
-      closeAtEnd: event.deep !== undefined,
+    open = { key: event.key, rank: event.rank ?? 0, by: reached };
+    clock = openClock({ core, lent, tools, lender }, event, ma, () => {
+      open = null;
     });
-    lent.overPage.add(clock.root);
-    stopClear = keepClear(clock.root, lent.strikes);
-    clock.open(deep.from(ma));
   }
 
-  return {
+  function arrive(
+    event: OwnTimeEvent,
+    ma: number,
+    by: Layer | null = null,
+  ): 'clock' | 'offer' | 'already' {
+    const now = performance.now();
+    const rank = event.rank ?? 0;
+    const live = offered !== null && now < offered.until ? offered : null;
+    // Open or offered already, as fully drawn: left as it is, this layer reaching it too.
+    const same = [open, live].filter((each) => each?.key === event.key && each.rank >= rank);
+    if (same.length > 0) {
+      if (by !== null) for (const each of same) each?.by.add(by);
+      return 'already';
+    }
+    const handing = handover(lent.deepTime.pace());
+    if (handing === 'clock') {
+      watch(event, ma, by);
+      return 'clock';
+    }
+    offered = { key: event.key, rank, until: now + OFFER_MS, by: new Set(by === null ? [] : [by]) };
+    offer.show(event.offer, () => {
+      watch(event, ma, by);
+    });
+    return 'offer';
+  }
+
+  const ownTime: OwnTime = {
     watch,
-    arrive(event, ma) {
-      const now = performance.now();
-      const rank = event.rank ?? 0;
-      const live = offered !== null && now < offered.until ? offered : null;
-      // Open or offered already, as fully drawn: left as it is.
-      if ([open, live].some((each) => each?.key === event.key && each.rank >= rank))
-        return 'already';
-      const handing = handover(lent.deepTime.pace());
-      if (handing === 'clock') {
-        watch(event, ma);
-        return 'clock';
-      }
-      offered = { key: event.key, rank, until: now + OFFER_MS };
-      offer.show(event.offer, () => {
-        watch(event, ma);
-      });
-      return 'offer';
-    },
+    arrive,
     lent: lender.lent,
     watching: () => open !== null,
+    from: (layer) => ({
+      ...ownTime,
+      watch: (event, ma) => {
+        watch(event, ma, layer);
+      },
+      arrive: (event, ma) => arrive(event, ma, layer),
+    }),
+    keep(layers) {
+      if (offered !== null && left(offered.by, layers)) {
+        offer.hide();
+        offered = null;
+      }
+      if (open !== null && left(open.by, layers)) clock?.close();
+    },
   };
+  return ownTime;
 }
