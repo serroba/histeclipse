@@ -69,6 +69,16 @@ describe('the zoom rail’s stops', () => {
     Object.defineProperty(track, 'clientHeight', { value: 80 });
     createZoomStops(track, vi.fn()).place(STOPS);
     expect(track.hasAttribute('data-crowded')).toBe(true);
-    expect(track.querySelectorAll('.zoom-stop')).toHaveLength(4);
+    expect(track.querySelectorAll('.zoom-stop:not([hidden])')).toHaveLength(4);
+  });
+
+  it('Given a track one name short of room, Then the farthest name is left out and the rest show', () => {
+    const track = document.createElement('div');
+    Object.defineProperty(track, 'clientHeight', { value: 100 });
+    createZoomStops(track, vi.fn()).place(STOPS);
+    expect(track.hasAttribute('data-crowded')).toBe(false);
+    const buttons = [...track.querySelectorAll<HTMLButtonElement>('.zoom-stop')];
+    expect(buttons.map((button) => button.hidden)).toEqual([false, false, false, true]);
+    expect(buttons.slice(0, 3).map((button) => button.style.top)).toEqual(['5px', '45px', '86px']);
   });
 });

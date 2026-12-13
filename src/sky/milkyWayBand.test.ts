@@ -1,16 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
+import { J2000_TO_GALACTIC } from '../astro/galactic';
 import { apply, type Vector3 } from '../astro/matrix';
 import { julianDayNumber, type JulianDay } from '../time/julianDay';
 import { horizonMatrix } from './horizon';
-import {
-  bandGlow,
-  bandVisibility,
-  galacticOf,
-  J2000_TO_GALACTIC,
-  sceneToGalactic,
-  SkyBand,
-} from './milkyWayBand';
+import { bandGlow, bandVisibility, galacticOf, sceneToGalactic, SkyBand } from './milkyWayBand';
 import { toScene } from './skyFrame';
 
 const RAD = Math.PI / 180;

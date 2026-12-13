@@ -21,6 +21,8 @@ describe('the orbit controls’ speeds', () => {
     expect(controlSpeeds(3, 1).zoom).toBe(0.8);
     expect(controlSpeeds(1.5, 1).zoom).toBe(0.8);
     expect(controlSpeeds(100, 1).zoom).toBe(2.5);
+    // Out among the stars, a step covers far more, so the Galaxy is a few dozen steps away.
+    expect(controlSpeeds(1e9, 1).zoom).toBe(6);
     // In the body's own radii: the Sun's is 109 Earth radii.
     expect(controlSpeeds(300, 109).zoom).toBe(0.8);
   });

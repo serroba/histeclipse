@@ -1,0 +1,117 @@
+// @vitest-environment happy-dom
+import { PerspectiveCamera, Points, Scene, type Vector3 as ThreeVector } from 'three';
+import { describe, expect, it, vi } from 'vitest';
+
+import type { LayerHost } from '../../globe/layerHost';
+import { galaxyLayer } from './galaxyLayer';
+
+type Triple = readonly [number, number, number];
+
+/** A globe's host, as much of it as the layer reads: its hooks run by `frame`. */
+function host(
+  toScene: ((km: Triple) => Triple) | null = (km) => [km[0] / 6378, km[1] / 6378, km[2] / 6378],
+) {
+  const scene = new Scene();
+  const camera = new PerspectiveCamera(35, 1, 1e-4, 2e15);
+  const container = document.createElement('div');
+  const hooks: (() => void)[] = [];
+  const laidOut: { scene: ThreeVector }[][] = [];
+  const requestRender = vi.fn();
+  const fake = {
+    scene,
+    camera,
+    container,
+    pickable: vi.fn(),
+    afterRender: (place: () => void) => hooks.push(place),
+    layOutNames: (names: { scene: ThreeVector }[]) => {
+      laidOut.push(names);
+    },
+    requestRender,
+    spaceToScene: () => toScene,
+  } as unknown as LayerHost;
+  return {
+    fake,
+    scene,
+    camera,
+    container,
+    laidOut,
+    requestRender,
+    frame: () => {
+      for (const hook of hooks) hook();
+    },
+  };
+}
+
+const SUN_KM: Triple = [1.2e8, -8e7, -3.5e7];
+const galaxyOf = (scene: Scene) => scene.getObjectByName('galaxy');
+
+describe('the Galaxy in the globe’s own space', () => {
+  it('adds itself hidden, and shows nothing until there is a moment to place it at', () => {
+    const { fake, scene } = host(null);
+    const layer = galaxyLayer(fake);
+    expect(galaxyOf(scene)?.visible).toBe(false);
+    layer.update({ ma: 0, sunKm: SUN_KM });
+    expect(galaxyOf(scene)?.visible).toBe(false);
+  });
+
+  it('shows as the camera leaves the nearby stars, names its parts, and hides the Solar System’s markers', () => {
+    const { fake, scene, camera, container, laidOut, frame } = host();
+    const layer = galaxyLayer(fake);
+    camera.position.set(0, 0, 1e7);
+    layer.update({ ma: 0, sunKm: SUN_KM });
+    const galaxy = galaxyOf(scene);
+    expect(galaxy?.visible).toBe(false);
+    expect(container.dataset['galactic']).toBeUndefined();
+    // Out past the Galaxy.
+    camera.position.set(0, 0, 3.6e14);
+    frame();
+    expect(galaxy?.visible).toBe(true);
+    expect(container.dataset['galactic']).toBe('true');
+    // Out there the camera draws the Galaxy alone.
+    expect(camera.layers.mask).toBe(1 << 1);
+    expect(galaxy?.layers.isEnabled(1)).toBe(true);
+    const clouds = galaxy?.children.filter((child): child is Points => child instanceof Points);
+    expect(clouds).toHaveLength(2);
+    const opacity = (points: Points | undefined) =>
+      (points?.material as { opacity: number } | undefined)?.opacity;
+    expect(opacity(clouds?.[0])).toBe(1);
+    expect(opacity(clouds?.[1])).toBe(1);
+    const labels = [...container.querySelectorAll('[data-testid="galaxy-labels"] button')];
+    expect(labels.map((label) => label.textContent)).toContain('Sagittarius A*');
+    // Each name laid out at a stand-in a million radii from the camera, on its line of sight.
+    frame();
+    const last = laidOut.at(-1) ?? [];
+    expect(last.length).toBe(labels.length);
+    for (const { scene: at } of last) {
+      expect(at.distanceTo(camera.position)).toBeCloseTo(1e6, 0);
+    }
+    // Back in, among the planets: gone, and the markers back.
+    camera.position.set(0, 0, 1e5);
+    frame();
+    expect(galaxy?.visible).toBe(false);
+    expect(container.dataset['galactic']).toBeUndefined();
+    expect(camera.layers.mask).toBe(1);
+  });
+
+  it('turns back in deep time: the stars moved, the patterns fading past 50 million years', () => {
+    const { fake, scene, camera, frame } = host();
+    const layer = galaxyLayer(fake);
+    camera.position.set(0, 0, 3.6e14);
+    layer.update({ ma: 0, sunKm: SUN_KM });
+    frame();
+    const clouds = galaxyOf(scene)?.children as Points[];
+    const first = Array.from(
+      (clouds[0]?.geometry.getAttribute('position').array ?? []) as Float32Array,
+    ).slice(0, 3);
+    layer.update({ ma: 125, sunKm: SUN_KM });
+    frame();
+    const then = Array.from(
+      (clouds[0]?.geometry.getAttribute('position').array ?? []) as Float32Array,
+    ).slice(0, 3);
+    expect(then).not.toEqual(first);
+    expect((clouds[1]?.material as { opacity: number }).opacity).toBeCloseTo(0.5);
+    // Without a moment, nothing.
+    layer.update(null);
+    expect(galaxyOf(scene)?.visible).toBe(false);
+  });
+});

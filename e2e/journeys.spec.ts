@@ -1096,7 +1096,8 @@ test('with the heliosphere on, the Voyagers’ four crossings of its edges are m
   const globe = page.getByTestId('globe');
   const names = page.getByTestId('heliosphere-names');
   await test.step('Given the Sun seen from some 300 AU, the heliosphere on', async () => {
-    await page.goto('./?t=2020-01-01T12:00&cam=20,-100,6500000&focus=sun&layers=heliosphere');
+    // In the Sun's radii: 65,000 of them are some 300 AU.
+    await page.goto('./?t=2020-01-01T12:00&cam=20,-100,65000&focus=sun&layers=heliosphere');
     await expect(globe).toHaveAttribute('data-focus', 'sun', { timeout: 30_000 });
   });
   await test.step('Then the four crossings are marked', async () => {
