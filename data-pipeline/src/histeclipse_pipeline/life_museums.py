@@ -161,6 +161,11 @@ def specimens(
     return [shown[at] for at in order[:MOST]]
 
 
+def _credited(specimen: dict[str, Json]) -> dict[str, Json]:
+    """Write two photographers as "A and B": "A & B" reads as a study left uncited (#1643)."""
+    return {**specimen, "by": str(specimen["by"]).replace(" & ", " and ")}
+
+
 def museums_file(found: dict[str, list[dict[str, Json]]], made: str) -> dict[str, Json]:
     """Build the site's file: each genus's photographed fossils, where it has any."""
     return {
@@ -182,7 +187,14 @@ def museums_file(found: dict[str, list[dict[str, Json]]], made: str) -> dict[str
                 "open licence that allows a thumbnail are kept"
             ),
         ),
-        "names": cast("Json", {name: kept for name, kept in sorted(found.items()) if kept}),
+        "names": cast(
+            "Json",
+            {
+                name: [_credited(each) for each in kept]
+                for name, kept in sorted(found.items())
+                if kept
+            },
+        ),
     }
 
 

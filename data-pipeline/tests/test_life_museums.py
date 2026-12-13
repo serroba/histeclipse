@@ -168,6 +168,21 @@ def test_writes_the_file_from_the_cache_keeping_the_contract(tmp_path: Path) -> 
     assert _kept(tmp_path / "absent.jsonl") == {}
 
 
+def test_the_file_names_two_photographers_with_and() -> None:
+    found = specimen(record(1, "yale"), "Smilodon", holder)
+    assert found is not None
+    made = museums_file(
+        {"Smilodon": [{**found, "by": "J. Falconnet & P. Massicard"}]}, "2026-12-13"
+    )
+    names = made["names"]
+    assert isinstance(names, dict)
+    smilodon = names["Smilodon"]
+    assert isinstance(smilodon, list)
+    first = smilodon[0]
+    assert isinstance(first, dict)
+    assert first["by"] == "J. Falconnet and P. Massicard"
+
+
 def test_the_file_keeps_only_names_with_a_photo() -> None:
     made = museums_file({"Smilodon": [], "Lynx": []}, "2026-12-13")
     assert made["names"] == {}
