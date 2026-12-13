@@ -21,10 +21,10 @@ import { TREE } from './tree';
 import { findClass } from './view';
 
 /** The Carnian Pluvial Episode, Ma: "dated to 234–232 Ma" (Bernardi et al. 2018, p. 1). */
-export const PLUVIAL_MA = { from: 234, to: 232 } as const;
+const PLUVIAL_MA = { from: 234, to: 232 } as const;
 
 /** The Cretaceous–Paleogene boundary, Ma, on the ICS chart. */
-export const K_PG_MA = 66.0;
+const K_PG_MA = 66.0;
 
 const fixed = (value: number): string => value.toFixed(1);
 

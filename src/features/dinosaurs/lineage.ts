@@ -76,7 +76,7 @@ export function lineageName(lineage: Lineage): string {
 }
 
 /** What a dashed outline says, by what is argued. */
-export const STANDINGS: Readonly<Record<Standing, string>> = {
+const STANDINGS: Readonly<Record<Standing, string>> = {
   placement: 'its place on the tree is argued',
   claim: 'what it is claimed to show is argued',
 };
