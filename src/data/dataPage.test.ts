@@ -77,14 +77,14 @@ describe('the data page', () => {
               file: 'cited.json',
               reuse: 'source',
               credit:
-                'After [Jakobsson et al. 2017](noaa), [Sharp <et al.>](doi:10.1038/16446) and [Nobody](gone)',
+                'After [the first study](noaa), [the <second>](doi:10.1038/16446) and [Nobody](gone)',
             },
           ],
         },
       ],
     };
     expect(dataPage(credit, { noaa: { name: 'NOAA', url: 'https://doi.org/10.2/y' } })).toContain(
-      'After <a href="https://doi.org/10.2/y">Jakobsson et al. 2017</a>, <a href="https://doi.org/10.1038/16446">Sharp &lt;et al.&gt;</a> and Nobody',
+      'After <a href="https://doi.org/10.2/y">the first study</a>, <a href="https://doi.org/10.1038/16446">the &lt;second&gt;</a> and Nobody',
     );
   });
 

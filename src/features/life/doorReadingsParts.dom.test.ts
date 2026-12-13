@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { parseLife } from '../../data/lifeStories';
+import { plainText } from '../../util/citeMarkup';
 import { besideMaps, doorReadingsSection } from './doorReadingsParts';
 import { doorRows } from './doors';
 import { loadLifeDoors } from './lifeDoors';
@@ -111,7 +112,7 @@ describe('doors in the literature, in a story’s panel', () => {
       ),
     );
     const link = told.querySelector<HTMLAnchorElement>('.life-chapter-cite a');
-    expect(link?.textContent).toBe('Marincovich & Gladenkov 1999');
+    expect(link?.textContent).toBe(plainText(cited.name));
     expect(link?.href).toMatch(/^https:\/\/doi\.org\//);
     expect(link?.closest('button')).toBeNull();
     expect(root.querySelectorAll('.life-chapter-cite a')).toHaveLength(0);
