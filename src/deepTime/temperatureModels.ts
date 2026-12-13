@@ -20,9 +20,9 @@ export type TemperatureShow = (typeof TEMPERATURE_SHOWS)[number];
 export const DEFAULT_TEMPERATURE_SHOW: TemperatureShow = 'change';
 
 export const TEMPERATURE_MODEL_LABELS: Readonly<Record<TemperatureModel, string>> = {
-  krapp: 'Krapp et al. 2021',
+  krapp: '[Krapp et al. 2021](krapp2021)',
   scotese: 'Scotese 2022',
-  cesm: 'CESM, Li et al. 2023',
+  cesm: 'CESM, [Li et al. 2023](cesm)',
 };
 
 /** Where each model's maps live under `public/data/`. */

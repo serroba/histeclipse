@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { plainText } from '../util/citeMarkup';
 import { sketchAt } from './sketch';
 import { sketchHeadline, sketchLines } from './sketchText';
 
@@ -62,7 +63,8 @@ describe('the sketch’s wording', () => {
     const flooded = { ...choices, land: 'flooded' } as const;
     const [share] = sketchLines(sketchAt(3000, flooded, false), flooded, 3000);
     expect(share).toContain('2.5% of the surface');
-    expect(share).toContain('above the sea in Flament');
+    expect(plainText(share ?? '')).toContain('above the sea in Flament');
+    expect(share).toContain('[Flament, Coltice & Rey 2008](flament2008)');
   });
 
   it('names the glaciation and how far the chosen model takes the ice', () => {
@@ -81,7 +83,7 @@ describe('the sketch’s wording', () => {
       'Sketch, not a map: 22% of the surface land, its shapes and places invented · Makganyene snowball.',
     );
     expect(sketchHeadline(sketchAt(700, choices, true))).toBe(
-      'Sketch, not a map: the continents from Cao et al. 2024, flooded or not · Sturtian snowball.',
+      'Sketch, not a map: the continents from [Cao et al. 2024](cao2024), flooded or not · Sturtian snowball.',
     );
   });
 

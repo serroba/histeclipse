@@ -26,7 +26,8 @@ export function sketchHeadline(sketch: Sketch): string {
   if (sketch.questions.includes('land')) {
     parts.push(`${percent(sketch.land)} of the surface land, its shapes and places invented`);
   }
-  if (sketch.reconstructed) parts.push('the continents from Cao et al. 2024, flooded or not');
+  if (sketch.reconstructed)
+    parts.push('the continents from [Cao et al. 2024](cao2024), flooded or not');
   if (sketch.episode !== null) parts.push(`${sketch.episode.name} snowball`);
   return `Sketch, not a map: ${parts.join(' · ')}.`;
 }
@@ -57,11 +58,11 @@ export function sketchLines(sketch: Sketch, choices: SketchChoices, ma: number):
   if (sketch.kind === 'magma') {
     const impact = IMPACTS[choices.impact];
     const lines = [
-      `Molten: the surface until about 1.5 million years after the Moon-forming impact, when steam condensed into an ocean (Lebrun et al. 2013). Impact ${formatRange(impact.ma, impact.ma)} (${impact.source}). Before it, the proto-Earth is drawn molten too, though its surface is not known.`,
+      `Molten: the surface until about 1.5 million years after the Moon-forming impact, when steam condensed into an ocean ([Lebrun et al. 2013](lebrun2013)). Impact ${formatRange(impact.ma, impact.ma)} (${impact.source}). Before it, the proto-Earth is drawn molten too, though its surface is not known.`,
     ];
     if (impact.ma < OLDEST_WATER_ZIRCON_MA) {
       lines.push(
-        `This impact comes after the ${OLDEST_WATER_ZIRCON_MA.toLocaleString('en')}-million-year-old zircon that already shows liquid water (Wilde et al. 2001): the camps disagree on what the dates measure.`,
+        `This impact comes after the ${OLDEST_WATER_ZIRCON_MA.toLocaleString('en')}-million-year-old zircon that already shows liquid water ([Wilde et al. 2001](wilde2001)): the camps disagree on what the dates measure.`,
       );
     }
     return [
@@ -91,7 +92,7 @@ export function sketchLines(sketch: Sketch, choices: SketchChoices, ma: number):
   }
   if (sketch.reconstructed) {
     lines.push(
-      'The continents are Cao et al. 2024’s reconstruction: where continental crust lay, drawn as shallow sea, since how much of it stood above the sea is not known. The elevation maps from 540 million years ago show most of it flooded.',
+      'The continents are [Cao et al. 2024](cao2024)’s reconstruction: where continental crust lay, drawn as shallow sea, since how much of it stood above the sea is not known. The elevation maps from 540 million years ago show most of it flooded.',
     );
   }
   if (sketch.episode !== null) {

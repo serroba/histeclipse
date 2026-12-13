@@ -2,9 +2,15 @@ import { describe, expect, it } from 'vitest';
 
 import polarity from '../../public/data/polarity.json';
 import type { PolarityScale } from '../data/polarity';
+import { plainText } from '../util/citeMarkup';
 import { earthFacts } from './earthFacts';
 
+/** A fact's words as read; the studies it names are links (#1623). */
 function fact(ma: number, label: string): string {
+  return plainText(rawFact(ma, label));
+}
+
+function rawFact(ma: number, label: string): string {
   return earthFacts(ma).find((entry) => entry.label === label)?.text ?? '';
 }
 
@@ -61,9 +67,16 @@ describe('earthFacts', () => {
   it('names the chron from the polarity time scale once it has loaded', () => {
     const scale = polarity as PolarityScale;
     const field = (ma: number): string =>
-      earthFacts(ma, scale).find(({ label }) => label === 'Magnetic field')?.text ?? '';
+      plainText(earthFacts(ma, scale).find(({ label }) => label === 'Magnetic field')?.text ?? '');
     expect(field(66.04)).toContain('Reversed polarity (chron C29r, GTS 2020)');
     expect(field(0.5)).toContain('Normal polarity, as today (chron C1n, GTS 2020)');
     expect(field(150)).toContain('Reversing often');
+  });
+
+  it('links each study it names to its source (#1623)', () => {
+    expect(rawFact(2000, 'Magnetic field')).toContain('([Weiss et al. 2018](weiss2018))');
+    expect(rawFact(2000, 'Tilt')).toContain('[Williams 1993](williams1993)');
+    expect(rawFact(250, 'Sun')).toContain('[Gough 1981](gough1981)');
+    expect(rawFact(250, 'Day')).toContain('[de Winter et al. 2020](deWinter2020)');
   });
 });

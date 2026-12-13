@@ -4,7 +4,7 @@
  * Makganyene's rocks where they are today (#1551).
  */
 
-import { collectProblems, expect, globeRendered, test } from './support';
+import { collectProblems, expect, globeRendered, openLayers, test } from './support';
 
 test('the Snowball Earth layer marks the Sturtian’s places, and a card says how it began and ended @acceptance', async ({
   page,
@@ -65,6 +65,15 @@ test('the Snowball Earth layer marks the Sturtian’s places, and a card says ho
       'href',
       /^https:\/\/doi\.org\//,
     );
+  });
+  await test.step('When they turn Snowball Earth off with its clock open, Then the clock closes with it (#1676)', async () => {
+    const clock = page.getByRole('dialog', { name: 'The Sturtian, in its own time' });
+    // From its chip by the date, as a reader watching the clock would; on a phone, the chips
+    // are in Layers.
+    const chip = page.getByRole('button', { name: 'Turn off Snowball Earth' }).first();
+    if (!(await chip.isVisible())) await openLayers(page);
+    await page.getByRole('button', { name: 'Turn off Snowball Earth' }).first().click();
+    await expect(clock).toBeHidden();
   });
   await test.step('Given the first snowball, 2.43 billion years ago, Then its rocks are marked where they are today, and its card has no clock (#1551)', async () => {
     await page.goto('./?ma=2430&scale=eons&layers=snowball&cam=-28,23,3');

@@ -1,7 +1,21 @@
 {
   "title": "How do we know what Earth looked like?",
   "what": "The globe is a reconstruction: a model of where land and sea, mountains and shelves were, built from evidence that survives in rocks. Some of it is measured, some inferred, some the map-maker’s judgement. This is what it rests on.",
-  "sources": ["paleodem", "torsvik2012", "torsvikCocks", "cao2024", "merdith2021", "muller2019"],
+  "sources": [
+    "paleodem",
+    "torsvik2012",
+    "torsvikCocks",
+    "cao2024",
+    "merdith2021",
+    "muller2019",
+    "dhuime2012",
+    "mclennanTaylor1982",
+    "korenaga2018",
+    "armstrong1981",
+    "flament2008",
+    "rosasKorenaga2018",
+    "bindeman2018"
+  ],
   "evidence": [
     {
       "name": "Rock magnetism",
