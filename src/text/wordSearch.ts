@@ -161,6 +161,9 @@ export function searchWords(index: WordIndex, query: string, limit = 20): Hit[] 
         : index.postings.has(word)
           ? [word]
           : [];
+    // Each word typed counts once a passage, by the best of the words it begins: "wave" is not
+    // worth more for "wavelength", "waveform" and "wavefront" besides (#1731).
+    const best = new Map<number, number>();
     for (const term of terms) {
       const posting = index.postings.get(term) ?? new Map<number, number>();
       const idf = Math.log(1 + (count - posting.size + 0.5) / (posting.size + 0.5));
@@ -169,11 +172,12 @@ export function searchWords(index: WordIndex, query: string, limit = 20): Hit[] 
         const norm = frequency + K1 * (1 - B + (B * length) / (index.meanLengths[at] ?? length));
         // A word typed in full outranks one it only begins.
         const exact = term === word ? 1 : 0.6;
-        scores.set(at, (scores.get(at) ?? 0) + (exact * idf * frequency * (K1 + 1)) / norm);
+        best.set(at, Math.max(best.get(at) ?? 0, (exact * idf * frequency * (K1 + 1)) / norm));
         matched.set(at, (matched.get(at) ?? new Set<string>()).add(term));
         covered.set(at, (covered.get(at) ?? new Set<number>()).add(position));
       }
     }
+    for (const [at, score] of best) scores.set(at, (scores.get(at) ?? 0) + score);
   });
   // A few words are a name, looked up: weigh how many of them a passage holds, and its title. A
   // longer question is in the reader's own words, left to plain ranking and search by meaning.

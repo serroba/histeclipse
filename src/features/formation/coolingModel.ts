@@ -24,7 +24,8 @@ export const FREEZE_YEARS = 1.5e6;
 export const RAIN_YEARS = 3e3;
 /**
  * When the ocean has cooled to mild temperatures, years after the impact, as the carbon dioxide
- * is drawn down into the mantle: tens of millions of years (Sleep et al. 2001; Zahnle et al. 2007).
+ * is drawn down into the mantle: argued, from about ten to over a hundred million years (Zahnle et
+ * al. 2007; Sleep 2010); drawn at twenty.
  */
 export const MILD_YEARS = 2e7;
 

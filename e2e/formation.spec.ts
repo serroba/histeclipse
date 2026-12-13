@@ -52,13 +52,21 @@ test('playing the aeons from their oldest moment opens on Earth and the Moon for
     await expect(globe).toHaveAttribute('data-formation-impact', 'moon', { timeout: 30_000 });
     await expect(clock.locator('.strike-clock-drawn')).toContainText('Illustration:');
   });
+  await test.step('When they move it on to near the Hadean’s end, the clock now running there, and play (#1731)', async () => {
+    const range = clock.locator('.strike-clock-range');
+    const end = Number(await range.getAttribute('max'));
+    await range.fill(String(end * 0.995));
+    await expect(clock.locator('.strike-clock-when')).toHaveText(/million years after/);
+    // Moving it holds the clock; play goes on from there.
+    await clock.getByRole('button', { name: 'Play', exact: true }).click();
+  });
   await test.step('Then at its end it hands back to deep time, which plays on through the aeons', async () => {
     await expect(clock).toBeHidden({ timeout: 30_000 });
     await expect(globe).not.toHaveAttribute('data-formation-clock');
     await expect(globe).toHaveAttribute('data-formation-impact', 'off');
     await expect(globe).toHaveAttribute('data-formation-disc', 'off');
     await expect(bar.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
-    await expect.poll(() => maOf(page.url()), { timeout: 30_000 }).toBeLessThan(4500);
+    await expect.poll(() => maOf(page.url()), { timeout: 30_000 }).toBeLessThan(4031);
   });
   expect(problems).toEqual([]);
 });
@@ -80,11 +88,11 @@ test('closing the formation clock skips to after it, and deep time plays on (#12
     await expect(clock).toHaveAttribute('data-phase', 'theia', { timeout: 20_000 });
     await expect(page.getByTestId('globe')).toHaveAttribute('data-formation-impact', 'theia');
   });
-  await test.step('When they close the clock, Then deep time plays on from 10 million years after the impact', async () => {
+  await test.step('When they close the clock, Then deep time plays on from the Hadean’s end (#1731)', async () => {
     await clock.getByRole('button', { name: 'Close' }).click();
     await expect(clock).toBeHidden();
     await expect(bar.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
-    await expect.poll(() => maOf(page.url())).toBeLessThanOrEqual(4340);
+    await expect.poll(() => maOf(page.url())).toBeLessThanOrEqual(4031);
   });
   expect(problems).toEqual([]);
 });
