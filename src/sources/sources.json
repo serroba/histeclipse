@@ -427,6 +427,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.1234204"
   },
+  "blandHawthornGerhard2016": {
+    "name": "Bland-Hawthorn & Gerhard 2016",
+    "kind": "paper",
+    "url": "https://doi.org/10.1146/annurev-astro-081915-023441"
+  },
   "bleeker2003": {
     "name": "Bleeker 2003",
     "kind": "paper",
@@ -996,6 +1001,11 @@
     "name": "Dialynas et al. 2017",
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41550-017-0115"
+  },
+  "dias2019": {
+    "name": "Dias et al. 2019",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/stz1196"
   },
   "dirks2017": {
     "name": "Dirks et al. 2017",

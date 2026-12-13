@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { PerspectiveCamera, Scene } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { LayerHost } from '../../globe/layerHost';
@@ -17,8 +18,18 @@ function mounted() {
     base: '/',
     fetchJson: vi.fn(),
     globe: {
+      // A globe's host: the panel's container, and the 3D Galaxy's scene, camera and hooks.
       addLayer: (factory: (host: LayerHost) => unknown) =>
-        factory({ container } as unknown as LayerHost),
+        factory({
+          container,
+          scene: new Scene(),
+          camera: new PerspectiveCamera(),
+          afterRender: () => undefined,
+          pickable: () => undefined,
+          layOutNames: () => undefined,
+          requestRender: () => undefined,
+          spaceToScene: () => null,
+        } as unknown as LayerHost),
     },
     notify: vi.fn(),
     refresh: vi.fn(),
@@ -109,5 +120,12 @@ describe('the Milky Way beside the globe', () => {
     // Back on, the arm last picked shows.
     shown.show?.(on, JD);
     expect(said()).toMatch(/^Perseus arm:/);
+  });
+
+  it('Given an arm tapped before anything is shown, or the sky view, Then the panel stays hidden', () => {
+    const { shown, panel } = mounted();
+    panel()?.querySelector('.galaxy-arm[data-arm="norma"]')?.dispatchEvent(new Event('click'));
+    shown.show?.({ ...on, mode: 'sky' }, JD);
+    expect(panel()?.hidden).toBe(true);
   });
 });

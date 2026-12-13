@@ -8,12 +8,13 @@ import {
 } from '../state/viewState';
 import {
   distanceAt,
+  distanceMeaning,
   distanceText,
   railPosition,
   railScale,
   snappedDistance,
   stopsFor,
-} from './zoomRail';
+} from './railScale';
 import { railView } from './railView';
 
 /** The rail for `body` on a device that takes on Earth's tiles. */
@@ -30,7 +31,7 @@ describe('the zoom rail', () => {
     ).toBeCloseTo(0.5);
     // Beyond the ends, it stays at the ends.
     expect(railPosition(0.5, earth)).toBe(0);
-    expect(railPosition(1e9, earth)).toBe(1);
+    expect(railPosition(1e16, earth)).toBe(1);
   });
 
   it('finds the distance at a place on the rail, the other way round', () => {
@@ -41,10 +42,10 @@ describe('the zoom rail', () => {
   });
 
   it('reaches as far round each body as the camera does, in that body’s radii', () => {
-    // The scene caps the camera at 10 million Earth radii, whatever the body.
+    // The scene caps the camera at 5 × 10¹⁴ Earth radii, whatever the body.
     const sun = rail('sun');
     expect(sun.far * sun.radiusKm).toBeCloseTo(earth.far * earth.radiusKm, -3);
-    // A body smaller than Earth reaches 10 million of its own radii.
+    // A body smaller than Earth reaches as many of its own radii.
     expect(rail('moon').far).toBe(CAMERA_DISTANCE_RANGE.max);
   });
 
@@ -66,12 +67,14 @@ describe('the zoom rail', () => {
 
   it('gives each body the stops within reach, its own first', () => {
     const labels = (body: Body): string[] => stopsFor(rail(body)).map((stop) => stop.label);
-    const far = ['Planets', 'Saturn', 'Kuiper belt'];
+    const far = ['Planets', 'Saturn', 'Kuiper belt', 'Milky Way'];
     expect(labels('earth')).toEqual(['Earth', 'Moon', ...far]);
     expect(labels('sun')).toEqual(['Sun', ...far]);
-    // The Moon's rail reaches 10 million of its own radii: 116 AU, short of the Kuiper belt's stop.
-    expect(labels('moon')).toEqual(['Moon', 'With Earth', 'Planets', 'Saturn']);
-    expect(labels('mars')).toEqual(['Mars', ...far]);
+    // The Moon's rail reaches 5 × 10¹⁴ of its own radii: about 90,000 light-years, short of the
+    // Milky Way's stop.
+    expect(labels('moon')).toEqual(['Moon', 'With Earth', 'Planets', 'Saturn', 'Kuiper belt']);
+    // Mars too, smaller than Earth, stops short of it.
+    expect(labels('mars')).toEqual(['Mars', 'Planets', 'Saturn', 'Kuiper belt']);
     for (const body of ['earth', 'sun', 'moon', 'jupiter'] as const) {
       const distances = stopsFor(rail(body)).map((stop) => stop.distance);
       expect([...distances].sort((a, b) => a - b)).toEqual(distances);
@@ -83,9 +86,18 @@ describe('the zoom rail', () => {
     expect(distanceText(150, earth)).toBe('960,000 km from Earth');
     expect(distanceText(60_000, earth)).toBe('2.6 AU from Earth');
     expect(distanceText(300_000, earth)).toBe('13 AU from Earth');
-    // The Kuiper belt's stop, and the farthest the camera goes.
+    // The Kuiper belt's stop; past 10,000 AU, light-years: the Milky Way's stop, and the farthest.
     expect(distanceText(3_750_000, earth)).toBe('160 AU from Earth');
     expect(distanceText(10_000_000, earth)).toBe('426 AU from Earth');
+    expect(distanceText(5e9, earth)).toBe('3.4 light-years from Earth');
+    expect(distanceText(3.6e14, earth)).toBe('240,000 light-years from Earth');
+    expect(distanceText(CAMERA_DISTANCE_RANGE.max, earth)).toBe('340,000 light-years from Earth');
+  });
+
+  it('explains the readout’s units on a tap: AU and light-years, not kilometres', () => {
+    expect(distanceMeaning('426 AU from Earth')).toMatch(/^AU, an astronomical unit/);
+    expect(distanceMeaning('3.4 light-years from Earth')).toMatch(/^A light-year/);
+    expect(distanceMeaning('19,000 km from Earth')).toBeNull();
     expect(distanceText(3, rail('sun'))).toBe('2,100,000 km from the Sun');
     expect(distanceText(3, rail('mars'))).toBe('10,000 km from Mars');
   });

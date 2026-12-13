@@ -14,6 +14,9 @@
  * it always did.
  */
 
+/** Past this many radii, ten times the heliosphere, the wheel takes the Galaxy's bigger steps. */
+const FAR_OUT = 1e8;
+
 /** Half a turn for a drag the screen's height: the fastest a drag turns. */
 const FASTEST_TURN = 0.5;
 
@@ -30,6 +33,8 @@ export function controlSpeeds(
   const height = Math.max(ratio - 1, 0);
   const halfView = Math.tan((fovDegrees * Math.PI) / 360);
   const rotate = Math.min(FASTEST_TURN, (height * halfView) / Math.PI);
+  // Past the Solar System the Galaxy is seven powers of ten farther: bigger steps there still.
+  if (ratio >= FAR_OUT) return { zoom: 6, rotate };
   if (ratio >= 10) return { zoom: 2.5, rotate };
   return { zoom: 0.8 * Math.min(1, (3 * height) / ratio), rotate };
 }
