@@ -5,7 +5,8 @@
   inset: 16px 16px auto auto;
   z-index: 3;
   width: min(380px, calc(100% - 32px));
-  max-height: calc(100vh - 32px);
+  /* Above the cards and the time bar, which it covered where they share columns (#1614). */
+  max-height: calc(100vh - 40px - var(--free-bottom, 0px));
   margin: 0;
   overflow: auto;
   /* Opaque: labels and the year bar would read through a see-through sheet. */

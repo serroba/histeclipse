@@ -1,6 +1,6 @@
 """Tests for the feathered finds' places (#1575)."""
 
-from histeclipse_pipeline.feathers import SITES, Site, feathers_file
+from histeclipse_pipeline.feathers import SITES, Site, finds_file
 from tests.contracts import breaches
 
 NOMINGIA = Site("nomingia", "Bugin Tsav, Gobi, Mongolia", 43.87, 100.01, 71.0)
@@ -8,7 +8,7 @@ NOMINGIA = Site("nomingia", "Bugin Tsav, Gobi, Mongolia", 43.87, 100.01, 71.0)
 
 def test_the_file_keeps_each_find_with_its_age_and_places_in_hundredths() -> None:
     then = {"nomingia": [(43.87, 100.01), None, (40.123, 95.0)]}
-    data = feathers_file((NOMINGIA,), then, "2026-12-12")
+    data = finds_file((NOMINGIA,), then, "2026-12-12")
     assert breaches("feathers", data) == []
     assert data["stepMa"] == 5
     assert data["aroundMa"] == 5

@@ -258,6 +258,14 @@
       ]
     },
     {
+      "id": "flowers",
+      "title": "Places of the flowering plants’ finds",
+      "schema": "flowers.schema.json",
+      "files": [
+        "flowers.json"
+      ]
+    },
+    {
       "id": "fossils",
       "title": "Where groups of animals and plants lived",
       "schema": "fossils.schema.json",
@@ -980,6 +988,14 @@
       "schema": "tree-of-life.schema.json",
       "files": [
         "tree-of-life.json"
+      ]
+    },
+    {
+      "id": "trees",
+      "title": "Places of the trees’ finds",
+      "schema": "trees.schema.json",
+      "files": [
+        "trees.json"
       ]
     },
     {

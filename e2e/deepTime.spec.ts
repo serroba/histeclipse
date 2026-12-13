@@ -68,8 +68,9 @@ test('leaving deep time brings back the date and the eclipse that was picked', a
   const deltaT = page.locator('.hud-detail abbr', { hasText: 'ΔT' });
   await expect(deltaT).toHaveAttribute('title', /^ΔT: /);
   await expect(page.locator('.hud-time')).toHaveAttribute('title', /Universal Time/);
-  // A tap shows what they mean too, for phones with no hover; another tap hides it.
-  const note = page.getByTestId('term-note');
+  // A tap shows what they mean too, for phones with no hover, in the page's one tip (#1593);
+  // another tap hides it.
+  const note = page.getByTestId('term-tip');
   await expect(note).toBeHidden();
   await deltaT.click();
   await expect(note).toContainText('Earth’s slowing spin');

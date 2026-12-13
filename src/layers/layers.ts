@@ -9,11 +9,15 @@ import { amoc } from './amoc';
 import { asteroids } from './asteroids';
 import { comets } from './comets';
 import { heliosphere } from './heliosphere';
+import { milkyWay } from './milkyWay';
 import { boundaries } from './boundaries';
 import { carbonMade } from './carbonMade';
 import { dates } from './dates';
 import { eclipses } from './eclipses';
 import { extinctions } from './extinctions';
+import { feathers } from './feathers';
+import { flowers } from './flowers';
+import { trees } from './trees';
 import { snowball } from './snowball';
 import { empires } from './empires';
 import { enso } from './enso';
@@ -81,6 +85,10 @@ const ALL = [
   heliosphere,
   snowball,
   caves,
+  feathers,
+  flowers,
+  trees,
+  milkyWay,
   cores,
 ] as const;
 
@@ -112,10 +120,10 @@ export interface LayerGroup {
 export const LAYER_GROUPS: readonly LayerGroup[] = [
   {
     name: 'Space',
-    layers: [eclipses, orbits, spacecraft, asteroids, comets, heliosphere, telescopes],
+    layers: [eclipses, orbits, spacecraft, asteroids, comets, heliosphere, milkyWay, telescopes],
   },
   { name: 'Earth', layers: [rocks, plates, impacts, volcanoes, snowball, caves, cores] },
-  { name: 'Life', layers: [fossils, extinctions] },
+  { name: 'Life', layers: [fossils, extinctions, feathers, flowers, trees] },
   { name: 'People', layers: [empires, ways, periods, dates, genomes, humans] },
   {
     name: 'Climate',

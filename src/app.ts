@@ -32,7 +32,7 @@ import { awayFromEarth, toggledLayer, withLayer, type ViewState } from './state/
 import { DeltaT } from './time/deltaT';
 import { element } from './ui/dom';
 import { layOutPage } from './ui/pageLayout';
-import { earthShaderFor, FEATURES } from './features';
+import { earthShaderFor, FEATURES, FINDER_STORIES } from './features';
 import { deepChipsOf, mountFeatures } from './features/mounted';
 import type { AppCapabilities, FeatureCore } from './features/feature';
 import { arrivalSearch, welcomeAnchor } from './explore/destinations';
@@ -279,7 +279,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
       co2Archive.load();
     },
   });
-  const life = mountLife({ ...partContext, globe, deepTime });
+  const life = mountLife({ ...partContext, globe, deepTime, stories: FINDER_STORIES });
   // A passage's or a destination's view laid over the reader's, as a step back can undo.
   const opener = viewOpener({ store, deepTime, sync: () => sync, globe });
   const openAnchor = opener.anchor;
@@ -350,7 +350,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     opener,
     search: texts.search,
     famous: famous.button,
-    animals: life.button,
+    animals: life,
     tree: treeOfLife,
   });
   // Carbon-14 in the air under the years' slider (#270), its curves loaded once the layer is on.
@@ -410,7 +410,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
   eclipses.timeline.append(days.root);
 
   // The page's frame (#442): each part's elements, where they go.
-  const headerTools = [life.button, boundaries.button, texts.search.button, panels.fullView];
   const { hud, hudActions, bottom } = layOutPage(root, {
     under: [
       globeContainer,
@@ -424,12 +423,12 @@ export async function startApp(root: HTMLElement): Promise<void> {
     ],
     header: {
       home: base,
-      tools: [explore.button, layersPanel.button, ...headerTools],
+      tools: [explore.button, layersPanel.button, texts.search.button],
+      moreTools: [life.button, boundaries.button, panels.fullView],
       date: explore.timeTrigger(moment.dateText),
       time: moment.timeText,
       context: explore.context,
       detail: moment.detailText,
-      termNote: moment.termNote,
       welcome: welcome.root,
       actions: [layersPanel.chips],
       viewSwitch: viewSwitch.root,

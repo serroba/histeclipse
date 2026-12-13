@@ -113,9 +113,35 @@ interface Plumes {
   readonly dispose: () => void;
 }
 
+/** Sprite sizes off the camera at which a sprite is gone, and from which it is drawn in full. */
+const NEAR_GONE = 3;
+const NEAR_FULL = 6;
+const cameraAt = new Vector3();
+const spriteAt = new Vector3();
+
+/**
+ * Fade `sprite` as the camera comes near it (#1578): close up, a puff or a vent's glow would fill
+ * the view and hide the lava's skin under it. Its opacity is scaled only while it is drawn, so
+ * what the layer sets stays as it is.
+ */
+export function fadeNear(sprite: Sprite): void {
+  let set = 0;
+  sprite.onBeforeRender = (_renderer, _scene, camera) => {
+    set = sprite.material.opacity;
+    const size = Math.max(sprite.scale.x, 1e-6);
+    const away = camera.getWorldPosition(cameraAt).distanceTo(sprite.getWorldPosition(spriteAt));
+    const t = Math.min(1, Math.max(0, (away / size - NEAR_GONE) / (NEAR_FULL - NEAR_GONE)));
+    sprite.material.opacity = set * t * t * (3 - 2 * t);
+  };
+  sprite.onAfterRender = () => {
+    sprite.material.opacity = set;
+  };
+}
+
 function sprites(count: number, material: () => SpriteMaterial, group: Group): Sprite[] {
   return Array.from({ length: count }, () => {
     const sprite = new Sprite(material());
+    fadeNear(sprite);
     group.add(sprite);
     return sprite;
   });

@@ -1,0 +1,40 @@
+/* The feathered finds' colours (#1575), by their feathers' stage, from pale teal filaments (I)
+   through blue closed vanes (IV) to violet flight feathers (V); grey where too faint to type, a
+   dashed ring for indirect evidence, hatched where argued to be feathers (`ui/storyFinds.css`).
+   The globe's marks, the figure's dots and its key's drawings (`ui/storyFigure.css`) take them. */
+.empire-label.feather-mark.is-stage-I,
+.feather-dot.is-stage-I,
+.feather-ink.is-stage-I {
+  --find: rgb(140 230 210);
+}
+
+/* Tufts (II) and branched barbs (III): no find carries them, but the figure's key draws them. */
+.feather-ink.is-stage-II {
+  --find: rgb(120 210 228);
+}
+
+.feather-ink.is-stage-III {
+  --find: rgb(100 186 236);
+}
+
+.empire-label.feather-mark.is-stage-IV,
+.feather-dot.is-stage-IV,
+.feather-ink.is-stage-IV {
+  --find: rgb(80 160 240);
+}
+
+.empire-label.feather-mark.is-stage-V,
+.feather-dot.is-stage-V,
+.feather-ink.is-stage-V {
+  --find: rgb(175 110 245);
+}
+
+.empire-label.feather-mark.is-stage-indirect,
+.feather-dot.is-stage-indirect {
+  border-style: dashed;
+  background: transparent;
+}
+.empire-label.feather-mark.is-stage-argued,
+.feather-dot.is-stage-argued {
+  --find: rgb(240 200 110);
+}

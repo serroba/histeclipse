@@ -131,6 +131,16 @@
       "writes": ["public/data/feathers.json"],
       "fetches": ["gws.gplates.org"]
     },
+    "histeclipse-pipeline flowers": {
+      "what": "write the flowering plants' finds' places, and where each lay at its time (PALEOMAP)",
+      "writes": ["public/data/flowers.json"],
+      "fetches": ["gws.gplates.org"]
+    },
+    "histeclipse-pipeline trees": {
+      "what": "write the trees' finds' places, and where each lay at its time (PALEOMAP)",
+      "writes": ["public/data/trees.json"],
+      "fetches": ["gws.gplates.org"]
+    },
     "histeclipse-pipeline timezones": {
       "what": "write each time zone's place, to open the globe over the reader's region",
       "writes": ["public/data/timezones.json"],
@@ -237,6 +247,14 @@
       "what": "write the snowball ice's skin close up: CC0 snow and ice textures, packed",
       "writes": ["public/textures/ice-skin-detail.webp", "public/textures/ice-skin-normals.webp"],
       "fetches": ["ambientcg.com", "dl.polyhaven.org"]
+    },
+    "histeclipse-pipeline crater-skin": {
+      "what": "write Chicxulub's crater close up: CC0 rock and ground textures, packed",
+      "writes": [
+        "public/textures/crater-skin-detail.webp",
+        "public/textures/crater-skin-normals.webp"
+      ],
+      "fetches": ["dl.polyhaven.org"]
     },
     "histeclipse-pipeline lava-skin": {
       "what": "write the flood lavas' skin close up: CC0 lava textures, packed",

@@ -6,6 +6,7 @@
  */
 
 import { activeLayers, spanShown } from '../../state/activeLayers';
+import { yearsPreset } from '../../state/timeAxis';
 import type { Span, ViewState } from '../../state/viewState';
 import { formatDate, formatMa } from '../../time/format';
 import { parseTimeEntry, type TimeEntry } from '../../time/timeEntry';
@@ -18,6 +19,17 @@ const RANGES: Readonly<Record<Span, string>> = {
   all: 'the last 540 million years',
   eons: 'all of Earth’s history, 4.6 billion years',
 };
+
+/** The industrial era, as the dialog says it, when the years bar shows it (#1615). */
+const INDUSTRIAL = 'the industrial era, from 1750 to today';
+
+/** The range shown, in words. */
+function rangeWords(state: ViewState, present: number): string {
+  const span = spanShown(state);
+  if (span === 'years' && yearsPreset(state.yearsWindow, present) === 'industrial')
+    return INDUSTRIAL;
+  return RANGES[span];
+}
 
 /** The other panels on its side, closed when it opens. */
 const SAME_SIDE = 'dialog.layers-dialog[open], dialog.explore-dialog[open]';
@@ -144,7 +156,7 @@ export function createTimeDialog(onEntry: (entry: TimeEntry) => void, present: n
     },
     render(state) {
       const date = state.ma === null ? formatDate(state.time) : formatMa(state.ma);
-      showing.textContent = `Showing ${date}, in ${RANGES[spanShown(state)]}.`;
+      showing.textContent = `Showing ${date}, in ${rangeWords(state, present)}.`;
       const missing = activeLayers(state).flatMap((layer) =>
         layer.why === null ? [] : [`${layer.label}: ${layer.why}. ${layer.reach}`],
       );

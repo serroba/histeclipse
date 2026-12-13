@@ -146,6 +146,25 @@ describe('createUrlSync', () => {
     ]);
   });
 
+  it('takes steps made in one go as one, so Back undoes them together (#1634)', async () => {
+    const writes: string[] = [];
+    const sync = createUrlSync(replacing(writes), 100);
+    sync.update(base);
+    // A story: its layer on (a step), then deep time at its start (another), in one press.
+    const story = { ...base, layers: new Set([...base.layers, 'feathers'] as const) };
+    sync.update(story);
+    sync.update({ ...story, ma: 170 });
+    expect(writes).toEqual([
+      serializeViewState(base),
+      `push ${serializeViewState(story)}`,
+      serializeViewState({ ...story, ma: 170 }),
+    ]);
+    // A later press is a step of its own again.
+    await Promise.resolve();
+    sync.update({ ...story, ma: 170, mode: 'sky' });
+    expect(writes.at(-1)).toBe(`push ${serializeViewState({ ...story, ma: 170, mode: 'sky' })}`);
+  });
+
   it('drops pending writes when disposed', () => {
     const writes: string[] = [];
     const sync = createUrlSync(replacing(writes));

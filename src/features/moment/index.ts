@@ -20,7 +20,6 @@ import {
 import { julianDayNumber, type JulianDay } from '../../time/julianDay';
 import { formatInCalendar } from '../../time/calendars';
 import { element } from '../../ui/dom';
-import { explainInNote } from '../../ui/terms';
 import { periodAt, periodMeaning, periodWords } from '../../deepTime/periods';
 import { formatMa } from '../../time/format';
 import type { StoryDate } from '../../deepTime/storyDate';
@@ -46,7 +45,6 @@ export interface MomentPart {
   readonly dateText: HTMLElement;
   readonly timeText: HTMLElement;
   readonly detailText: HTMLElement;
-  readonly termNote: HTMLElement;
   /** Show the moment, the header and what is placed by it. */
   readonly show: (state: ViewState) => void;
   /** The header in deep time, with the date a story lends, if any. */
@@ -58,15 +56,13 @@ export interface MomentPart {
 export function mountMoment(context: MomentContext): MomentPart {
   const { store, globe } = context;
   const dateText = element('time', { class: 'hud-date' });
+  // Its meaning, and the date line's terms', in the page's one term tip (#1571, #1593).
   const timeText = element('span', {
-    class: 'hud-time',
+    class: 'hud-time term',
     title: 'UT: Universal Time, the time of day at Greenwich, England',
     tabindex: '0',
   });
   const detailText = element('p', { class: 'hud-detail' });
-  // A tap (or Enter) on a term with an explanation shows it here: phones have no hover.
-  const termNote = element('p', { class: 'term-note', 'data-testid': 'term-note', hidden: '' });
-  explainInNote([timeText, detailText], termNote, '.hud-detail abbr[title], .hud-time[title]');
   // The moment last shown (TT), for the body bar: it works out only the body in view.
   let bodiesAt: JulianDay | null = null;
 
@@ -109,13 +105,13 @@ export function mountMoment(context: MomentContext): MomentPart {
     detailText.replaceChildren(
       element(
         'abbr',
-        { title: calendarMeaning(state.time), tabindex: '0' },
+        { class: 'term', title: calendarMeaning(state.time), tabindex: '0' },
         formatCalendar(state.time),
       ),
       `${other} · `,
       element(
         'abbr',
-        { title: DELTA_T_MEANING, tabindex: '0' },
+        { class: 'term', title: DELTA_T_MEANING, tabindex: '0' },
         `ΔT ${formatDuration(seconds)} ± ${formatDuration(uncertainty)}`,
       ),
       ' ',
@@ -141,7 +137,11 @@ export function mountMoment(context: MomentContext): MomentPart {
     const named =
       period === null
         ? 'Deep time'
-        : element('abbr', { title: periodMeaning(period), tabindex: '0' }, periodWords(period));
+        : element(
+            'abbr',
+            { class: 'term', title: periodMeaning(period), tabindex: '0' },
+            periodWords(period),
+          );
     detailText.replaceChildren(story?.what ?? named);
   }
 
@@ -149,7 +149,6 @@ export function mountMoment(context: MomentContext): MomentPart {
     dateText,
     timeText,
     detailText,
-    termNote,
     show: showTime,
     deepHeader: showDeepTimeText,
     terrestrial: () => bodiesAt,

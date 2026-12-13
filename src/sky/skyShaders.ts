@@ -71,7 +71,7 @@ export const DOME_VERTEX = /* glsl */ `
 
 // The direction under this fragment, in the scene's axes (the dome and ground sit at the
 // origin unturned, so undoing the view's rotation is enough).
-const FRAGMENT_DIRECTION = /* glsl */ `
+export const FRAGMENT_DIRECTION = /* glsl */ `
   ${SKY_UNPROJECTION}
   vec3 fragmentDirection() {
     return normalize(transpose(mat3(viewMatrix)) * skyViewDirection());

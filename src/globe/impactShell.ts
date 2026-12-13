@@ -124,6 +124,8 @@ export function createImpactShell(center: Vector3, icy: boolean): ImpactShell {
     }),
   );
   mesh.name = 'impact-worldwide';
+  // A sky: drawn after whatever is drawn on the ground, such as a crater's skin (#1583).
+  mesh.renderOrder = 2;
   mesh.visible = false;
   return {
     mesh,

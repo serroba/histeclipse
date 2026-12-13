@@ -1,0 +1,44 @@
+/* A single fossil's photograph and optional museum viewer, sized for a phone's card. */
+.feather-specimen {
+  padding: 12px;
+}
+
+.feather-specimen figure {
+  margin: 0;
+}
+
+.feather-specimen img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 280px;
+  object-fit: contain;
+}
+
+.feather-specimen p {
+  margin: 8px 0;
+}
+
+.feather-specimen figcaption,
+.feather-specimen-credit {
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+.feather-specimen a {
+  color: var(--accent);
+}
+
+.feather-specimen-viewer a {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}

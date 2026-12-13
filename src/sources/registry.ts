@@ -85,6 +85,7 @@ export const WHY_IDS = [
   'asteroids',
   'comets',
   'heliosphere',
+  'milkyWay',
   'orbits',
   'deep-surface',
   'deep-evidence',
@@ -116,6 +117,9 @@ export const WHY_IDS = [
   'dating',
   'snowball',
   'caves',
+  'feathers',
+  'flowers',
+  'trees',
   'cores',
 ] as const satisfies readonly WhyId[];
 

@@ -35,6 +35,12 @@ test('the Snowball Earth layer marks the Sturtian’s places, and a card says ho
     );
     await expect(card).toContainText('what Hoffman et al. favour');
     await expect(card.getByRole('link', { name: 'Allen & Etienne 2008' })).toBeAttached();
+    // A study named in a sentence links to its DOI where it is named (#1620).
+    await expect(
+      card
+        .locator('.marker-card-facts')
+        .getByRole('link', { name: 'Allen & Etienne', exact: true }),
+    ).toHaveAttribute('href', 'https://doi.org/10.1038/ngeo355');
   });
   await test.step('When they watch it in its own time, Then its clock opens before the ice, and draws the ice as it spreads (#1548)', async () => {
     const clock = page.getByRole('dialog', { name: 'The Sturtian, in its own time' });
@@ -55,6 +61,10 @@ test('the Snowball Earth layer marks the Sturtian’s places, and a card says ho
     for (let step = 0; step < 32; step += 1) await slider.press('ArrowRight');
     await expect(globe).toHaveAttribute('data-snowball-ice', '90');
     await expect(clock).toContainText('The long freeze');
+    await expect(clock.locator('.strike-clock-drawn a.cite').first()).toHaveAttribute(
+      'href',
+      /^https:\/\/doi\.org\//,
+    );
   });
   await test.step('Given the first snowball, 2.43 billion years ago, Then its rocks are marked where they are today, and its card has no clock (#1551)', async () => {
     await page.goto('./?ma=2430&scale=eons&layers=snowball&cam=-28,23,3');

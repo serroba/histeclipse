@@ -26,6 +26,7 @@ import { BODIES, LAST_GLACIAL_MAXIMUM_MA, type Body, type Span } from '../state/
 import type { MoonFacts } from './moonFacts';
 import type { DwarfPlanet } from '../astro/dwarfPlanets';
 import { DWARF_NAMES } from '../globe/dwarfLook';
+import { plainText } from '../sources/cite';
 import type { Why, WhyId } from '../sources/registry';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { column } from '../util/column';
@@ -41,6 +42,8 @@ const PASSAGE_KINDS = [
   'telescope',
   'extinction',
   'animal',
+  // A fossil find of a story layer (feathered animals, flowers): placed where its rocks lay.
+  'find',
 ] as const;
 export type PassageKind = (typeof PASSAGE_KINDS)[number];
 
@@ -80,7 +83,7 @@ export type Passage = v.InferOutput<typeof PassageSchema>;
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const PassagesSchema = v.pipe(
   v.strictObject({
-    schemaVersion: v.literal(4),
+    schemaVersion: v.literal(5),
     ...HEADER_ADDED,
     passages: v.array(PassageSchema),
   }),
@@ -159,7 +162,10 @@ export function whyPassages(
       id: `why:${id}`,
       kind: 'why',
       title: why.title,
-      text: [why.what, why.how, why.others].filter((part) => part !== undefined).join(' '),
+      text: [why.what, why.how, why.others]
+        .filter((part) => part !== undefined)
+        .map(plainText)
+        .join(' '),
       sources: [...why.sources],
       anchors: [{ body: 'earth', view }],
     };

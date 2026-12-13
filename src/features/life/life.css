@@ -792,13 +792,6 @@
   }
 }
 
-/* On a phone the header has no room for one more tool: Explore offers the finder there. */
-@media (max-width: 600px) {
-  .life-open {
-    display: none;
-  }
-}
-
 /* The groups the fossils layer has no colour for, in the finder's list. */
 .fossil-key.is-birds {
   --fossil: rgb(137 104 205 / 0.85);
@@ -886,4 +879,27 @@
   color: var(--ink-muted);
   font-size: 12px;
   line-height: 1.45;
+}
+
+/* The finder's stories (#1575): above the animals, each marked by its layer's icon. */
+.life-stories-title {
+  margin: 4px 18px 0;
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.life-stories .famous-list {
+  padding-bottom: 4px;
+}
+
+.life-story-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--accent);
 }

@@ -34,6 +34,9 @@ import humans from './whys/humans.json' with { type: 'json' };
 import industrial from './whys/industrial.json' with { type: 'json' };
 import iceSurface from './whys/ice-surface.json' with { type: 'json' };
 import extinctions from './whys/extinctions.json' with { type: 'json' };
+import feathers from './whys/feathers.json' with { type: 'json' };
+import flowers from './whys/flowers.json' with { type: 'json' };
+import trees from './whys/trees.json' with { type: 'json' };
 import snowball from './whys/snowball.json' with { type: 'json' };
 import formation from './whys/formation.json' with { type: 'json' };
 import impacts from './whys/impacts.json' with { type: 'json' };
@@ -43,6 +46,7 @@ import moons from './whys/moons.json' with { type: 'json' };
 import dwarfPlanets from './whys/dwarfPlanets.json' with { type: 'json' };
 import comets from './whys/comets.json' with { type: 'json' };
 import heliosphere from './whys/heliosphere.json' with { type: 'json' };
+import milkyWay from './whys/milkyWay.json' with { type: 'json' };
 import neutronStarMerger from './whys/neutronStarMerger.json' with { type: 'json' };
 import oceanCurrents from './whys/oceanCurrents.json' with { type: 'json' };
 import oceanHeat from './whys/oceanHeat.json' with { type: 'json' };
@@ -91,6 +95,7 @@ export const WHYS_CONTENT = {
   asteroids,
   comets,
   heliosphere,
+  milkyWay,
   orbits,
   'deep-surface': deepSurface,
   'deep-evidence': deepEvidence,
@@ -122,5 +127,8 @@ export const WHYS_CONTENT = {
   dating,
   snowball,
   caves,
+  feathers,
+  flowers,
+  trees,
   cores,
 };

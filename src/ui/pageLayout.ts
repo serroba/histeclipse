@@ -6,19 +6,22 @@
 import { element } from './dom';
 import { bookIcon } from './icons';
 import { mountTermTips } from './terms';
-import { mountTour } from './tour';
+import { createToolMenu } from './toolMenu';
+import { mountTour } from './tourMount';
+import './pageLayout.css';
 
 /** The header: the name, the tools, the moment, and the switches between views. */
 interface HeaderParts {
   /** Where the name leads: today on the globe, as a first visit opens. */
   readonly home: string;
   readonly tools: readonly Node[];
+  /** The tools a phone folds behind ⋯ (#1619); a wider header shows them in the row. */
+  readonly moreTools: readonly Node[];
   readonly date: Node;
   readonly time: Node;
   /** Under the date: the destination arrived at, and fitting its time (#729). */
   readonly context: Node;
   readonly detail: Node;
-  readonly termNote: Node;
   readonly welcome: Node;
   /** Earth's spans and its map's layers; away from Earth they rest (#329). */
   readonly actions: readonly Node[];
@@ -71,11 +74,10 @@ function header(parts: HeaderParts, hudActions: HTMLElement): HTMLElement {
       {},
       element('a', { class: 'home', href: parts.home, title: 'Back to the start' }, 'histeclipse'),
     ),
-    element('div', { class: 'hud-tools' }, ...parts.tools),
+    element('div', { class: 'hud-tools' }, ...parts.tools, createToolMenu(parts.moreTools)),
     element('p', { class: 'hud-when' }, parts.date, ' ', parts.time),
     parts.context,
     parts.detail,
-    parts.termNote,
     parts.welcome,
     hudActions,
     parts.viewSwitch,
@@ -118,7 +120,8 @@ export function layOutPage(root: HTMLElement, parts: PageParts): PageLayout {
   root.replaceChildren(...parts.under, hud, ...parts.between, bottom, ...parts.over);
   // A first visit's tour of what was just laid out: the years, the top's tools and views, the
   // rail. The address is still as the visitor came: the page writes its own place only later.
-  mountTour(root, hud.querySelector('.hud-more') ?? hud, window.location.search === '');
+  const welcome = parts.header.welcome instanceof HTMLElement ? parts.header.welcome : null;
+  mountTour(root, hud.querySelector('.hud-more') ?? hud, window.location.search === '', welcome);
   // What a dotted word means, on a tap anywhere on the page (#1571).
   root.append(mountTermTips(root));
   return { hud, hudActions, bottom };

@@ -328,3 +328,22 @@ export function feature<const Needs extends Capability>(
     },
   };
 }
+
+/**
+ * A story the finder offers above the animals (#1575): a layer told through deep time, played
+ * from a moment towards today. Given by whoever makes the finder, so it imports no story's body.
+ */
+export interface FinderStory {
+  readonly id: string;
+  /** The layer the story turns on; its icon marks the entry. */
+  readonly layer: Layer;
+  readonly title: string;
+  /** What it tells, under its title. */
+  readonly summary: string;
+  /** What a reader might type to find it: "feathers", "origin of birds". */
+  readonly words: readonly string[];
+  /** Where it starts playing, Ma, on the whole span. */
+  readonly fromMa: number;
+  /** How fast it plays, millions of years a second. */
+  readonly maPerSecond: number;
+}
