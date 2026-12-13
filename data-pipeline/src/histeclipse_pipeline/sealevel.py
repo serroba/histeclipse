@@ -208,14 +208,19 @@ def write_sealevel(series: list[Series], folder: Path) -> int:
                 version=1,
                 sources=["vanDerMeer", "miller", "bintanja", "spratt"],
                 credit=(
-                    "van der Meer et al. 2022; Miller et al. 2020; Bintanja & van de Wal 2008; "
-                    "Spratt & Lisiecki 2016; each series carries its own source and licence"
+                    "van der Meer et al. 2022, doi:10.1016/j.gr.2022.07.014; "
+                    "Miller et al. 2020, doi:10.1126/sciadv.aaz1346; "
+                    "Bintanja & van de Wal 2008, doi:10.1038/nature07158; "
+                    "Spratt & Lisiecki 2016, doi:10.5194/cp-12-1079-2016; "
+                    "each series carries its own source and licence"
                 ),
                 licence=(
-                    "CC BY 4.0 (van der Meer et al. 2022); CC BY 4.0 (Miller et al. 2020); "
-                    "none stated, NOAA asks that the publication be cited (Bintanja & van de Wal "
-                    "2008); none stated, NOAA asks that the publication be cited (Spratt & "
-                    "Lisiecki 2016)"
+                    "CC BY 4.0 (van der Meer et al. 2022, doi:10.1016/j.gr.2022.07.014); "
+                    "CC BY 4.0 (Miller et al. 2020, doi:10.1126/sciadv.aaz1346); "
+                    "none stated, NOAA asks that the publication be cited "
+                    "(Bintanja & van de Wal 2008, doi:10.1038/nature07158); "
+                    "none stated, NOAA asks that the publication be cited "
+                    "(Spratt & Lisiecki 2016, doi:10.5194/cp-12-1079-2016)"
                 ),
                 accessed=ACCESSED,
                 changes=(
@@ -247,10 +252,10 @@ def fetch_sealevel(folder: Path) -> int:  # pragma: no cover - needs network acc
     """Download the four sources (each checked against its pinned checksum) and write them."""
     return write_sealevel(
         [
-            van_der_meer(_download(VAN_DER_MEER, "van der Meer et al. 2022 table")),
-            miller(_download(MILLER, "Miller et al. 2020 curve").decode()),
-            bintanja(_download(BINTANJA, "Bintanja & van de Wal 2008 file").decode()),
-            spratt(_download(SPRATT, "Spratt & Lisiecki 2016 file").decode()),
+            van_der_meer(_download(VAN_DER_MEER, "van der Meer's supplementary table")),
+            miller(_download(MILLER, "Miller's sea-level curve").decode()),
+            bintanja(_download(BINTANJA, "Bintanja and van de Wal's file").decode()),
+            spratt(_download(SPRATT, "Spratt and Lisiecki's file").decode()),
         ],
         folder,
     )

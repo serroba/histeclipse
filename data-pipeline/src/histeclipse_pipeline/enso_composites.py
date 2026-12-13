@@ -122,8 +122,8 @@ RAIN = Variable(
     years=(1979, 2025),
     source_id="gpcp",
     credit=(
-        "GPCP v2.3 monthly precipitation (Adler et al. 2018), NOAA PSL; composites computed "
-        "for this site"
+        "GPCP v2.3 monthly precipitation (Adler et al. 2018, doi:10.3390/atmos9040138), "
+        "NOAA PSL; composites computed for this site"
     ),
     source="https://psl.noaa.gov/data/gridded/data.gpcp.html",
     licence="none stated (NOAA Climate Data Record); credited to NOAA PSL and GPCP",
@@ -136,8 +136,9 @@ TEMPERATURE = Variable(
     years=(1950, 2024),
     source_id="berkeleyEarth",
     credit=(
-        "Berkeley Earth land and ocean (Rohde & Hausfather 2020), CC BY-NC 4.0; composites "
-        "computed for this site"
+        "Berkeley Earth land and ocean "
+        "(Rohde & Hausfather 2020, doi:10.5194/essd-12-3469-2020), CC BY-NC 4.0; "
+        "composites computed for this site"
     ),
     source="https://berkeleyearth.org/data/",
     licence="CC BY-NC 4.0",
@@ -316,9 +317,10 @@ def write_composites(
         "schemaVersion": 1,
         "sources": ["gpcpV23", "berkeleyEarth", "cpcOni", "cpcRoni"],
         "credit": (
-            "GPCP v2.3 monthly precipitation (Adler et al. 2018) and Berkeley Earth land and ocean "
-            "temperature (Rohde & Hausfather 2020); El Niño and La Niña as NOAA CPC's two indices "
-            "name them"
+            "GPCP v2.3 monthly precipitation (Adler et al. 2018, doi:10.3390/atmos9040138) "
+            "and Berkeley Earth land and ocean temperature "
+            "(Rohde & Hausfather 2020, doi:10.5194/essd-12-3469-2020); "
+            "El Niño and La Niña as NOAA CPC's two indices name them"
         ),
         "licence": (
             "public, no restrictions on use (GPCP); CC BY-NC 4.0 (Berkeley Earth); none stated, a "
