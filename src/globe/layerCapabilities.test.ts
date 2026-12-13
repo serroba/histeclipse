@@ -6,6 +6,7 @@ function host(): { requestRender: () => void } & LayerCapabilities {
   return {
     requestRender: () => undefined,
     holdCraft: () => undefined,
+    holdFigure: () => undefined,
     showSunImage: () => undefined,
     earthSize: () => undefined,
   };

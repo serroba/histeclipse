@@ -15,10 +15,12 @@ import {
   LineSegments,
   Points,
   PointsMaterial,
+  Vector3,
 } from 'three';
 import type { DepthStar } from '../../data/figureDepths';
-import type { LayerFactory } from '../../globe/layerHost';
-import type { FigureInSpace } from './figureInSpace';
+import { needing } from '../../globe/layerCapabilities';
+import type { GlobeLayer } from '../../globe/layerHost';
+import { middleOf, type FigureInSpace } from './figureInSpace';
 import { spaceLabels } from './spaceLabels';
 import { starsMatrix } from './starsLayer';
 
@@ -94,7 +96,7 @@ function segments(positions: number[], material: LineBasicMaterial, colours?: nu
   return new LineSegments(geometry, material);
 }
 
-export const figureLayer: LayerFactory<FigureInput | null> = (host) => {
+export const figureLayer = needing(['holdFigure'], (host): GlobeLayer<FigureInput | null> => {
   const group = new Group();
   group.name = 'constellation-in-space';
   group.matrixAutoUpdate = false;
@@ -150,6 +152,7 @@ export const figureLayer: LayerFactory<FigureInput | null> = (host) => {
       if (next === null || toScene === null) {
         group.visible = false;
         labels.show(null, group.matrix);
+        host.holdFigure(null);
         host.requestRender();
         return;
       }
@@ -161,13 +164,11 @@ export const figureLayer: LayerFactory<FigureInput | null> = (host) => {
       group.matrixWorldNeedsUpdate = true;
       group.visible = true;
       // Named by its stars' middle.
-      const count = next.figure.stars.length;
-      const middle = next.figure.stars.reduce<Triple>(
-        ([x, y, z], { position: [px, py, pz] }) => [x + px / count, y + py / count, z + pz / count],
-        [0, 0, 0],
-      );
+      const middle = middleOf(next.figure);
       labels.show([{ key: 'figure', name: next.figure.name, at: middle }], group.matrix);
+      // The camera orbits its middle.
+      host.holdFigure(new Vector3(...middle).applyMatrix4(group.matrix));
       host.requestRender();
     },
   };
-};
+});

@@ -60,26 +60,47 @@ export function certainties(figure: FigureInSpace): Record<DepthStar['certainty'
   return count;
 }
 
-/** How far the camera stands back, in the figure's own depth: the Sun and all of it in view. */
-const STAND_BACK = 4;
-/** How far it rises from the figure's line of sight, towards the Galaxy's north. */
-const RISE_DEGREES = 35;
+/** How far the camera stands back, in the farthest of the figure and the Sun from its middle. */
+const STAND_BACK = 4.5;
+/** How far it rises from beside the figure towards the Galaxy's north. */
+const RISE_DEGREES = 30;
 
 const [, , NORTH_POLE] = J2000_TO_GALACTIC;
+const J2000: Matrix3 = [
+  [1, 0, 0],
+  [0, 1, 0],
+  [0, 0, 1],
+];
+
+type Triple = readonly [number, number, number];
+
+/** The middle of the figure's stars, light-years from the Sun (J2000): where the camera looks. */
+export function middleOf(figure: FigureInSpace): Triple {
+  const count = figure.stars.length;
+  return figure.stars.reduce<Triple>(
+    ([x, y, z], { position: [px, py, pz] }) => [x + px / count, y + py / count, z + pz / count],
+    [0, 0, 0],
+  );
+}
 
 /**
- * Where to see the figure from: out beside it and above the Galaxy's plane, looking back at the
- * Sun, so the figure's stars are seen spread out in depth, the Sun among them in the middle of
- * the view. Its depth is its farthest star with a measured distance (all its stars if none).
+ * Where to see the figure from, relative to its middle in J2000 axes (the camera orbits it): out
+ * beside it and above the Galaxy's plane, so its stars are seen spread out in depth along their
+ * lines of sight, the Sun at one side. Far enough back for the Sun and its stars with measured
+ * distances to be in view (a star known only as at least so far is not waited for).
  */
-export function vantage(figure: FigureInSpace, earthFixedToJ2000: Matrix3): GlobeCamera {
+export function vantage(figure: FigureInSpace): GlobeCamera {
+  const middle = middleOf(figure);
   const measured = figure.stars.filter(({ certainty }) => certainty !== 'least');
-  const depth = Math.max(
-    ...(measured.length > 0 ? measured : figure.stars).map((s) => s.lightYears),
+  const reach = Math.max(
+    Math.hypot(...middle),
+    ...(measured.length > 0 ? measured : figure.stars).map(({ position }) =>
+      Math.hypot(position[0] - middle[0], position[1] - middle[1], position[2] - middle[2]),
+    ),
   );
   // Towards the figure: the mean of its stars' directions.
   const along = unit(
-    figure.stars.reduce<readonly [number, number, number]>(
+    figure.stars.reduce<Triple>(
       ([x, y, z], { position: [px, py, pz], lightYears }) => [
         x + px / lightYears,
         y + py / lightYears,
@@ -89,17 +110,22 @@ export function vantage(figure: FigureInSpace, earthFixedToJ2000: Matrix3): Glob
     ),
   );
   // Up: the Galaxy's north, less any part along the figure; if the figure is at the pole, a way
-  // across it (never naught there: the pole is not J2000's own).
+  // across it (never naught there: the pole is not J2000's own). Beside: across both.
   const [n0, n1, n2] = NORTH_POLE;
   const dot = n0 * along[0] + n1 * along[1] + n2 * along[2];
   const across = [n0 - dot * along[0], n1 - dot * along[1], n2 - dot * along[2]];
   const up = Math.hypot(...across) > 1e-6 ? unit(across) : unit([along[1], -along[0], 0]);
+  const beside = unit([
+    along[1] * up[2] - along[2] * up[1],
+    along[2] * up[0] - along[0] * up[2],
+    along[0] * up[1] - along[1] * up[0],
+  ]);
   const rise = (RISE_DEGREES * Math.PI) / 180;
   const [c, s] = [Math.cos(rise), Math.sin(rise)];
   return cameraAlong(
-    [c * along[0] + s * up[0], c * along[1] + s * up[1], c * along[2] + s * up[2]],
-    STAND_BACK * depth,
-    earthFixedToJ2000,
+    [c * beside[0] + s * up[0], c * beside[1] + s * up[1], c * beside[2] + s * up[2]],
+    STAND_BACK * reach,
+    J2000,
   );
 }
 
