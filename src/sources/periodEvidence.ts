@@ -106,7 +106,7 @@ export const PERIOD_EVIDENCE: Readonly<Record<string, PeriodEvidence>> = {
     map: `Rodinia holds most continents together, and begins to rift. ${OUTLINED}`,
     evidence:
       'Mountain belts of the same age and palaeomagnetic poles are the evidence; reconstructions of Rodinia differ over which pieces sat where.',
-    sources: ['li2008'],
+    sources: ['li2008', 'evans2009'],
   },
   Cryogenian: {
     map: `Rodinia breaks up, and ice reaches the tropics twice. ${OUTLINED}`,
@@ -184,7 +184,7 @@ export const PERIOD_EVIDENCE: Readonly<Record<string, PeriodEvidence>> = {
     map: 'The continents near their places today; the Himalaya and Tibet rise; the Isthmus of Panama forms.',
     evidence:
       'Plate motions are well measured by now. When Panama closed is argued over: about 3 million years ago, the classic date, or millions of years earlier.',
-    sources: ['odea2016', 'muller2019'],
+    sources: ['odea2016', 'jaramillo2017', 'muller2019'],
   },
   Quaternary: {
     map: 'The continents as today, as ice sheets grow and melt again and again.',

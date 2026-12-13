@@ -26,9 +26,9 @@ export const POLAR_WANDER: readonly PolarWanderEpisode[] = [
     young: 78,
     old: 86,
     found:
-      'Seamount poles of the Pacific plate fall into two groups 16–21° apart, both about 84 Ma (Sager & Koppers 2000); limestones in Italy record a ~12° swing and back between 86 and 78 Ma (Mitchell et al. 2021).',
+      'Seamount poles of the Pacific plate fall into two groups 16–21° apart, both about 84 Ma ([Sager & Koppers 2000](sagerKoppers2000)); limestones in Italy record a ~12° swing and back between 86 and 78 Ma ([Mitchell et al. 2021](mitchell2021)).',
     questioned:
-      'Long debated: classic records from the same Italian limestone, the Scaglia Rossa, were the main argument against it (as Mitchell et al. 2021 note).',
+      'Long debated: classic records from the same Italian limestone, the Scaglia Rossa, were the main argument against it (as [Mitchell et al. 2021](mitchell2021) note).',
     sources: ['sagerKoppers2000', 'mitchell2021'],
   },
   {
@@ -36,9 +36,9 @@ export const POLAR_WANDER: readonly PolarWanderEpisode[] = [
     young: 145,
     old: 160,
     found:
-      'About 30° between roughly 160 and 145 Ma, at ~2.5° per million years: as fast as true polar wander is thought able to go (Kent et al. 2015; Muttoni & Kent 2019).',
+      'About 30° between roughly 160 and 145 Ma, at ~2.5° per million years: as fast as true polar wander is thought able to go ([Kent et al. 2015](kent2015); [Muttoni & Kent 2019](muttoniKent2019)).',
     questioned:
-      'Some compilations of poles show a smooth path instead of a jump; how much is true polar wander rather than plate motion is argued (Kent et al. 2015 call it “apparent (or true)”).',
+      'Some compilations of poles show a smooth path instead of a jump; how much is true polar wander rather than plate motion is argued ([Kent et al. 2015](kent2015) call it “apparent (or true)”).',
     sources: ['kent2015', 'muttoniKent2019'],
   },
   {
@@ -46,9 +46,9 @@ export const POLAR_WANDER: readonly PolarWanderEpisode[] = [
     young: 497,
     old: 538.8,
     found:
-      'All the continents turning about 90° together in the Early to Middle Cambrian, proposed from fast continental motions (Kirschvink et al. 1997).',
+      'All the continents turning about 90° together in the Early to Middle Cambrian, proposed from fast continental motions ([Kirschvink et al. 1997](kirschvink1997)).',
     questioned:
-      'Questioned at once in a published comment (Torsvik, Meert & Smethurst 1998); the data are sparse and still argued over.',
+      'Questioned at once in a published comment ([Torsvik, Meert & Smethurst 1998](torsvik1998)); the data are sparse and still argued over.',
     sources: ['kirschvink1997', 'torsvik1998'],
   },
 ];

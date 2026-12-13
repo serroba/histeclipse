@@ -14,6 +14,7 @@ import {
   nextMilestone,
 } from '../deepTime/milestones';
 import { knownMethods, methodCard, METHODS } from '../sources/datingMethods';
+import { citedText } from './citedText';
 import { element } from './dom';
 import { eventVignette } from './eventVignette';
 import { MOON_IMPACT_VIGNETTE, SNOWBALL_VIGNETTES } from './milestoneVignettes';
@@ -100,7 +101,9 @@ function card(
     { class: `milestone milestone-${milestone.kind}`, 'data-milestone': milestone.id },
     element('h3', {}, milestone.title),
     element('p', {}, milestone.description),
-    milestone.note === undefined ? '' : element('p', { class: 'milestone-note' }, milestone.note),
+    milestone.note === undefined
+      ? ''
+      : element('p', { class: 'milestone-note' }, ...citedText(milestone.note)),
     milestone.id === 'moon-forming-impact' ? eventVignette(MOON_IMPACT_VIGNETTE) : '',
     estimates,
     FORMATION_MILESTONES.has(milestone.id) ? watch : '',

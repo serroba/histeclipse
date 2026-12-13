@@ -21,6 +21,8 @@ import {
 import { GROWTH_CHOICES, GROWTH_MODELS } from '../deepTime/growth';
 import { THEIA_CHOICES, THEIA_MODELS } from '../deepTime/theia';
 import { sketchHeadline, sketchLines } from '../deepTime/sketchText';
+import { plainText } from '../sources/cite';
+import { citedParagraph, citedText } from './citedText';
 import { element } from './dom';
 
 const SKETCH_QUESTIONS: readonly SketchQuestion[] = [
@@ -51,38 +53,42 @@ function sketchPickers(): Readonly<Record<SketchQuestion, HTMLSelectElement>> {
       'select',
       { class: 'deep-coast', 'aria-label': 'How fast Earth grew' },
       ...GROWTH_MODELS.map((model) =>
-        element('option', { value: model }, GROWTH_CHOICES[model].label),
+        element('option', { value: model }, plainText(GROWTH_CHOICES[model].label)),
       ),
     ),
     impact: element(
       'select',
       { class: 'deep-coast', 'aria-label': 'Moon-forming impact' },
-      ...IMPACT_MODELS.map((model) => element('option', { value: model }, IMPACTS[model].label)),
+      ...IMPACT_MODELS.map((model) =>
+        element('option', { value: model }, plainText(IMPACTS[model].label)),
+      ),
     ),
     theia: element(
       'select',
       { class: 'deep-coast', 'aria-label': 'How the impact went' },
       ...THEIA_MODELS.map((model) =>
-        element('option', { value: model }, THEIA_CHOICES[model].label),
+        element('option', { value: model }, plainText(THEIA_CHOICES[model].label)),
       ),
     ),
     land: element(
       'select',
       { class: 'deep-coast', 'aria-label': 'How much land' },
-      ...LAND_MODELS.map((model) => element('option', { value: model }, LAND_CHOICES[model].label)),
+      ...LAND_MODELS.map((model) =>
+        element('option', { value: model }, plainText(LAND_CHOICES[model].label)),
+      ),
     ),
     water: element(
       'select',
       { class: 'deep-coast', 'aria-label': 'Where the water came from' },
       ...WATER_MODELS.map((model) =>
-        element('option', { value: model }, WATER_CHOICES[model].label),
+        element('option', { value: model }, plainText(WATER_CHOICES[model].label)),
       ),
     ),
     snowball: element(
       'select',
       { class: 'deep-coast', 'aria-label': 'Snowball ice' },
       ...SNOWBALL_MODELS.map((model) =>
-        element('option', { value: model }, SNOWBALL_CHOICES[model].label),
+        element('option', { value: model }, plainText(SNOWBALL_CHOICES[model].label)),
       ),
     ),
   };
@@ -158,9 +164,9 @@ export function createDeepSketchNote(
       sources.hidden = !shown;
       if (view === null) return;
       const { sketch, choices } = view;
-      head.textContent = sketchHeadline(sketch);
+      head.replaceChildren(...citedText(sketchHeadline(sketch)));
       words.replaceChildren(
-        ...sketchLines(sketch, choices, ma).map((line) => element('p', {}, line)),
+        ...sketchLines(sketch, choices, ma).map((line) => citedParagraph(line)),
       );
       for (const question of SKETCH_QUESTIONS) {
         rows[question].hidden = !sketch.questions.includes(question);

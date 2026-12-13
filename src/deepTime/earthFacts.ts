@@ -39,11 +39,11 @@ const SPARSE_FIELD_MA = 540;
 
 function field(ma: number, scale: PolarityScale | null): string {
   if (ma > SPARSE_FIELD_MA) {
-    return 'Too far back to say which way it pointed: the record is sparse. A magnetic field existed by 3.45–3.4 billion years ago (Tarduno et al. 2010); one recorded in 4.2-billion-year-old zircons (Tarduno et al. 2015) has been questioned (Weiss et al. 2018).';
+    return 'Too far back to say which way it pointed: the record is sparse. A magnetic field existed by 3.45–3.4 billion years ago ([Tarduno et al. 2010](tarduno2010)); one recorded in 4.2-billion-year-old zircons ([Tarduno et al. 2015](tarduno2015)) has been questioned ([Weiss et al. 2018](weiss2018)).';
   }
   const { polarity, interval, landRecord } = fieldAt(ma, scale);
   const chron = scale === null ? null : chronAt(scale, ma);
-  const named = chron === null ? '' : ` (chron ${chron}, GTS 2020)`;
+  const named = chron === null ? '' : ` (chron ${chron}, [GTS 2020](gts2020Polarity))`;
   const state = {
     normal: `Normal polarity, as today${named}: a compass would point north.`,
     reversed: `Reversed polarity${named}: a compass would point south.`,
@@ -70,14 +70,14 @@ function day(ma: number): string {
 const FAINT_SUN_MA = 2500;
 
 function sun(ma: number): string {
-  const brightness = `About ${(sunBrightness(ma) * 100).toFixed(0)}% as bright as today (Gough 1981): the Sun brightens as it ages.`;
+  const brightness = `About ${(sunBrightness(ma) * 100).toFixed(0)}% as bright as today ([Gough 1981](gough1981)): the Sun brightens as it ages.`;
   if (ma <= FAINT_SUN_MA) return brightness;
-  return `${brightness} With today’s air the ocean would have frozen, yet there is evidence of liquid water: the faint young Sun paradox (Sagan & Mullen 1972). Stronger greenhouse gases are the usual answer; how much of which is argued over.`;
+  return `${brightness} With today’s air the ocean would have frozen, yet there is evidence of liquid water: the faint young Sun paradox ([Sagan & Mullen 1972](saganMullen1972)). Stronger greenhouse gases are the usual answer; how much of which is argued over.`;
 }
 
 /** The Precambrian tilt is argued over. */
 const PRECAMBRIAN_TILT =
-  'A much larger tilt has been proposed for these times (Williams 1993) and argued to be unlikely (Néron de Surgy & Laskar 1997). Today: ';
+  'A much larger tilt has been proposed for these times ([Williams 1993](williams1993)) and argued to be unlikely ([Néron de Surgy & Laskar 1997](neronDeSurgyLaskar1997)). Today: ';
 
 export function earthFacts(ma: number, scale: PolarityScale | null = null): readonly EarthFact[] {
   return [

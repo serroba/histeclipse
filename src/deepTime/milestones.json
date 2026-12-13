@@ -210,7 +210,7 @@
     "title": "Earliest sign of liquid water",
     "description": "Heavy oxygen in Hadean zircons suggests their magmas melted crust that had met liquid water at the surface.",
     "kind": "climate",
-    "note": "Indirect: read from zircons’ oxygen, not from preserved sediments. The oldest Jack Hills zircon, about 4,404 million years old, already carries it (Wilde et al. 2001).",
+    "note": "Indirect: read from zircons’ oxygen, not from preserved sediments. The oldest Jack Hills zircon, about 4,404 million years old, already carries it ([Wilde et al. 2001](wilde2001)).",
     "estimates": [
       {
         "label": "Water at the surface by",
@@ -453,7 +453,7 @@
     "title": "Supercontinent Rodinia",
     "description": "A supercontinent assembled about 1.3 to 0.9 billion years ago that began to rift apart about 750 million years ago.",
     "kind": "continents",
-    "note": "Its layout is still debated: a consensus model (Li et al. 2008) and a different, long-lived fit (Evans 2009).",
+    "note": "Its layout is still debated: a consensus model ([Li et al. 2008](li2008)) and a different, long-lived fit ([Evans 2009](evans2009)).",
     "estimates": [
       {
         "label": "Assembled",
@@ -525,7 +525,7 @@
     "title": "First large complex life",
     "description": "A brief ice age about 580 million years ago, followed within some 10 million years by the oldest large, complex fossils.",
     "kind": "life",
-    "note": "The Gaskiers ice age was short, under 340,000 years where measured: not a snowball. Ice reached low to middle latitudes, yet Earth “narrowly escaped a third Neoproterozoic snowball”, Pu et al. say.",
+    "note": "The Gaskiers ice age was short, under 340,000 years where measured: not a snowball. Ice reached low to middle latitudes, yet Earth “narrowly escaped a third Neoproterozoic snowball”, [Pu et al.](pu2016) say.",
     "estimates": [
       {
         "label": "Gaskiers glaciation",
@@ -950,7 +950,7 @@
     "title": "Isthmus of Panama",
     "description": "A land bridge joins the Americas and parts the Atlantic from the Pacific.",
     "kind": "continents",
-    "note": "A seaway closed to deep water is not yet a continuous land bridge; the camps date different things (see also Jaramillo et al. 2017, Science Advances).",
+    "note": "A seaway closed to deep water is not yet a continuous land bridge; the camps date different things (see also [Jaramillo et al. 2017](jaramillo2017), Science Advances).",
     "estimates": [
       {
         "label": "Animals cross in waves (molecules and fossils)",

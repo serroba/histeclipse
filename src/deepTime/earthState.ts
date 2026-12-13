@@ -33,7 +33,7 @@ export const SUPERCHRONS: readonly PolarityInterval[] = [
     name: 'Cretaceous Normal Superchron',
     young: 83,
     old: 121,
-    note: 'No reversals for about 38 million years. Its start is dated 121 Ma (GTS 2020) or near 120 Ma (Li et al. 2023).',
+    note: 'No reversals for about 38 million years. Its start is dated 121 Ma ([GTS 2020](gts2020Polarity)) or near 120 Ma ([Li et al. 2023](li2023)).',
   },
   {
     polarity: 'reversed',
@@ -167,7 +167,7 @@ export const DAY_MEASUREMENTS: readonly DayMeasurement[] = [
     uncertainty: null,
     daysPerYear: 372,
     evidence: 'daily layers in a rudist shell (Oman)',
-    source: 'de Winter et al. 2020, Paleoceanography and Paleoclimatology 35',
+    source: '[de Winter et al. 2020](deWinter2020), Paleoceanography and Paleoclimatology 35',
   },
   {
     ma: 390,
@@ -175,7 +175,7 @@ export const DAY_MEASUREMENTS: readonly DayMeasurement[] = [
     uncertainty: null,
     daysPerYear: 400,
     evidence: 'daily growth lines on Devonian corals',
-    source: 'Wells 1963, Nature 197',
+    source: '[Wells 1963](wells1963), Nature 197',
   },
   {
     ma: 620,
@@ -183,7 +183,7 @@ export const DAY_MEASUREMENTS: readonly DayMeasurement[] = [
     uncertainty: 0.4,
     daysPerYear: 400,
     evidence: 'tidal rhythmites (South Australia)',
-    source: 'Williams 2000, Reviews of Geophysics 38',
+    source: '[Williams 2000](williams2000), Reviews of Geophysics 38',
   },
 ];
 
@@ -209,5 +209,5 @@ export const TILT = {
   max: 24.5,
   /** Years per cycle today; the cycle was shorter when the Moon was nearer. */
   periodYears: 41_000,
-  source: 'Laskar et al. 2004; Laskar, Joutel & Robutel 1993',
+  source: '[Laskar et al. 2004](laskar2004); [Laskar, Joutel & Robutel 1993](laskar1993)',
 } as const;
