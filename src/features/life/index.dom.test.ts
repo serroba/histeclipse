@@ -11,6 +11,7 @@ import { FEATHERS_STORY } from '../feathers';
 import { FLOWERS_STORY } from '../flowers';
 import { TREES_STORY } from '../trees';
 import { TETRAPODS_STORY } from '../tetrapods';
+import { SEA_RETURNS_STORY } from '../seaReturns';
 import type { FinderStory } from '../feature';
 import { marksAt } from './marks';
 import type { LifeMarks } from './marksLayer';
@@ -733,5 +734,27 @@ describe('the Four-limbed animals story the finder offers (#1728)', () => {
     expect(state.life).toBeNull();
     expect(state.layers.has('tetrapods')).toBe(true);
     expect(mounted.playFrom).toHaveBeenCalledExactlyOnceWith(415, 'all', 2);
+  });
+});
+
+describe('the Back to the water story the finder offers (#1753)', () => {
+  it('Given an animal’s story told, When “Back to the water” is chosen, Then no animal’s story is told, the layer is on, and deep time plays from 255 Ma on the whole span at the stories’ pace', async () => {
+    const mounted = mount({}, false, [
+      FEATHERS_STORY,
+      FLOWERS_STORY,
+      TREES_STORY,
+      TETRAPODS_STORY,
+      SEA_RETURNS_STORY,
+    ]);
+    await mounted.told(LION, 10, 'Lion');
+    mounted.part.button.click();
+    await vi.waitFor(() => {
+      expect(mounted.one('.life-finder [data-story="seaReturns"]')).not.toBeNull();
+    });
+    mounted.one('.life-finder [data-story="seaReturns"]')?.click();
+    const state = mounted.store.get();
+    expect(state.life).toBeNull();
+    expect(state.layers.has('seaReturns')).toBe(true);
+    expect(mounted.playFrom).toHaveBeenCalledExactlyOnceWith(255, 'all', 2);
   });
 });

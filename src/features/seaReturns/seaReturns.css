@@ -1,0 +1,34 @@
+/* Back to the water's colours (#1753), by how far back to the sea each find went: from the land's
+   sand, through green for legs that swam and teal for the shore, to blue for fully at sea and
+   violet for born at sea; grey where it is not known. The globe's marks, the figure's dots and its
+   key take them. */
+
+.empire-label.sea-return-mark.is-stage-land,
+.sea-return-dot.is-stage-land {
+  --find: rgb(215 175 110);
+}
+
+.empire-label.sea-return-mark.is-stage-both,
+.sea-return-dot.is-stage-both {
+  --find: rgb(130 205 110);
+}
+
+.empire-label.sea-return-mark.is-stage-shore,
+.sea-return-dot.is-stage-shore {
+  --find: rgb(70 200 185);
+}
+
+.empire-label.sea-return-mark.is-stage-sea,
+.sea-return-dot.is-stage-sea {
+  --find: rgb(90 150 245);
+}
+
+.empire-label.sea-return-mark.is-stage-born-at-sea,
+.sea-return-dot.is-stage-born-at-sea {
+  --find: rgb(185 140 250);
+}
+
+.empire-label.sea-return-mark.is-stage-unknown,
+.sea-return-dot.is-stage-unknown {
+  --find: rgb(170 178 190);
+}

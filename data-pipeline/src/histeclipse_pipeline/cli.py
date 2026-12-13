@@ -132,6 +132,7 @@ from histeclipse_pipeline.rebuild_proof import report as proof_report
 from histeclipse_pipeline.relief_tiles import fetch_relief_tiles
 from histeclipse_pipeline.s_stars import fetch_s_stars
 from histeclipse_pipeline.saturn_rings import fetch_saturn_rings
+from histeclipse_pipeline.sea_returns import fetch_sea_returns
 from histeclipse_pipeline.seaice import fetch_seaice
 from histeclipse_pipeline.sealevel import fetch_sealevel
 from histeclipse_pipeline.sealevel_common_era import fetch_common_era
@@ -435,6 +436,12 @@ def flowers(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Write the flowering plants' finds' places, and where each lay at its time (PALEOMAP)."""
     count = fetch_flowers(args.out)
     return _say(f"wrote {count} flowering plants' finds' places to {args.out}")
+
+
+def sea_returns(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the finds of the animals that went back to the sea, and where each lay then."""
+    count = fetch_sea_returns(args.out)
+    return _say(f"wrote {count} sea returns' finds' places to {args.out}")
 
 
 def tetrapods(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1290,6 +1297,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "tetrapods": (
         tetrapods,
         "write the four-limbed animals' finds' places, and where each lay at its time (PALEOMAP)",
+        "output JSON file",
+    ),
+    "sea-returns": (
+        sea_returns,
+        "write the sea returns' finds' places, and where each lay at its time (PALEOMAP)",
         "output JSON file",
     ),
     "volcanoes": (
