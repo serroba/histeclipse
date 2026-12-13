@@ -27,6 +27,7 @@ from histeclipse_pipeline.cryosphere import (
 )
 from histeclipse_pipeline.deep_air import fetch_deep_air
 from histeclipse_pipeline.delta_t import delta_t_table, write_delta_t_table
+from histeclipse_pipeline.dinosaurs import fetch_dinosaurs
 from histeclipse_pipeline.dipole import fetch_dipole
 from histeclipse_pipeline.dispersal import fetch_dispersal
 from histeclipse_pipeline.drought import fetch_drought
@@ -452,6 +453,12 @@ def first_life(args: Arguments) -> int:  # pragma: no cover - writes the site's 
     """Write First life's finds' places, each where it lies today (no plate model reaches)."""
     count = write_first_life(args.out)
     return _say(f"wrote {count} first life finds' places to {args.out}")
+
+
+def dinosaurs(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the dinosaurs' finds' places, and where each lay at its time (PALEOMAP)."""
+    count = fetch_dinosaurs(args.out)
+    return _say(f"wrote {count} dinosaur finds' places to {args.out}")
 
 
 def flight(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1340,6 +1347,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "synapsids": (
         synapsids,
         "write the road to mammals' finds' places, and where each lay at its time (PALEOMAP)",
+        "output JSON file",
+    ),
+    "dinosaurs": (
+        dinosaurs,
+        "write the dinosaurs' finds' places, and where each lay at its time (PALEOMAP)",
         "output JSON file",
     ),
     "flight": (
