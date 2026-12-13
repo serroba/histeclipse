@@ -76,6 +76,8 @@ export const fossilsFeature = feature({
     // Whether a cell's card has opened a dating method's: pictures coming leave it be.
     let aside = false;
     let temperatureOn = false;
+    // The moment shown, millions of years ago, for the time ladder.
+    let shownMa = 0;
 
     function cardFor(key: string): MarkerCardContent | null {
       const fossils = load.value();
@@ -110,7 +112,11 @@ export const fossilsFeature = feature({
       // How they were dated (#1485): by the rock each was found in, as the database gives it.
       return withDating(
         content,
-        { ...fossilDating(cell.count, () => cardFor(key) ?? content), only: showOnly(context) },
+        {
+          ...fossilDating(cell.count, () => cardFor(key) ?? content),
+          only: showOnly(context),
+          now: () => shownMa * 1e6,
+        },
         (shown) => {
           aside = shown.title !== content.title;
           context.cards.show(shown);
@@ -151,6 +157,7 @@ export const fossilsFeature = feature({
             note: [failed ? 'Fossils: could not load.' : 'Fossils: loading…'],
           };
         }
+        shownMa = moment.ma;
         at = fossilsAt(fossils, moment.ma);
         // With a dating method picked (#1485): all of them, or, by any other, none.
         const dated = onlyDatedFossils(state.dated, showOnly(context));
