@@ -263,6 +263,20 @@ test('after the impact the clock comes in close to watch Earth cool: melt, crust
       'Earth’s cooling is drawn close up',
     );
   });
+  await test.step('Above the slider, the surface temperature: the models, and what the zircons say (#1733)', async () => {
+    // On a phone the clock opens folded: its words and records a tap away (#1243).
+    const more = clock.getByRole('button', { name: 'More' });
+    if (await more.isVisible()) await more.click();
+    const picks = clock.getByRole('group', { name: 'Measured record' });
+    await expect(picks.getByRole('button', { name: 'Magma to ice' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await picks.getByRole('button', { name: 'The ocean' }).click();
+    await expect(
+      clock.getByText('Earth’s surface temperature once the ocean is down'),
+    ).toBeVisible();
+  });
   await test.step('Closed, the cooling is taken away', async () => {
     await clock.getByRole('button', { name: 'Close' }).click();
     await expect(globe).toHaveAttribute('data-cooling-skin', 'off');
