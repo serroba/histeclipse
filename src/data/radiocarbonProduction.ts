@@ -164,25 +164,25 @@ export const FIELD_CHOICES: readonly FieldChoice[] = [
     id: 'today',
     label: 'Today',
     dipole: DIPOLE_TODAY,
-    note: 'Today’s field, 7.8 × 10²² A m² (Kovaltsov et al. 2012).',
+    note: 'Today’s field, 7.8 × 10²² A m² ([Kovaltsov et al. 2012](kovaltsov2012)).',
   },
   {
     id: 'holocene-strong',
     label: 'Strongest since the ice age',
     dipole: 10,
-    note: 'About 10 × 10²² A m², the strongest of the last 10,000 years (Korte et al. 2011, as Kovaltsov et al. 2012 take it).',
+    note: 'About 10 × 10²² A m², the strongest of the last 10,000 years ([Korte et al. 2011](korte2011), as [Kovaltsov et al. 2012](kovaltsov2012) take it).',
   },
   {
     id: 'holocene-weak',
     label: 'Weakest since the ice age',
     dipole: 6,
-    note: 'About 6 × 10²² A m², the weakest of the last 10,000 years (Korte et al. 2011, as Kovaltsov et al. 2012 take it).',
+    note: 'About 6 × 10²² A m², the weakest of the last 10,000 years ([Korte et al. 2011](korte2011), as [Kovaltsov et al. 2012](kovaltsov2012) take it).',
   },
   {
     id: 'laschamp',
     label: 'Laschamp excursion, 41,000 years ago',
     dipole: 0.3,
-    note: 'Most field models put the dipole below 0.4 × 10²² A m², under a twentieth of today’s; smoother ones, such as GGF100k, put it higher (Korte et al. 2019). Drawn at 0.3.',
+    note: 'Most field models put the dipole below 0.4 × 10²² A m², under a twentieth of today’s; smoother ones, such as GGF100k, put it higher ([Korte et al. 2019](korte2019)). Drawn at 0.3.',
   },
   {
     id: 'none',
@@ -197,7 +197,7 @@ export const SUN_CHOICES: readonly SunChoice[] = [
     id: 'cycle',
     label: 'An average solar cycle',
     phis: [300, 1200],
-    note: 'Halfway between a quiet Sun and an active one: the Sun’s modulation potential swings between about 300 and 1200 MV over a cycle of about 11 years (Kovaltsov et al. 2012).',
+    note: 'Halfway between a quiet Sun and an active one: the Sun’s modulation potential swings between about 300 and 1200 MV over a cycle of about 11 years ([Kovaltsov et al. 2012](kovaltsov2012)).',
   },
   {
     id: 'quiet',
@@ -215,7 +215,7 @@ export const SUN_CHOICES: readonly SunChoice[] = [
     id: 'maunder',
     label: 'Maunder Minimum, 1645–1715',
     phis: [100],
-    note: 'Decades with almost no sunspots, modulation potential as low as about 100 MV (Kovaltsov et al. 2012).',
+    note: 'Decades with almost no sunspots, modulation potential as low as about 100 MV ([Kovaltsov et al. 2012](kovaltsov2012)).',
   },
 ];
 

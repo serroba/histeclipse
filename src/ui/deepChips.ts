@@ -6,6 +6,7 @@
 
 import type { WhyId } from '../sources/registry';
 import type { Layer } from '../state/viewState';
+import { citedText } from './citedText';
 import { element } from './dom';
 import './deepChips.css';
 
@@ -92,6 +93,15 @@ function createPicker(choice: DeepChoice): Picker {
   return picker;
 }
 
+/** Words that may cite a study (#1626): the study a link, in one node to go where words go. */
+function cited(text: string): Node | string {
+  const nodes = citedText(text);
+  if (nodes.length === 1 && typeof nodes[0] === 'string') return nodes[0];
+  const fragment = document.createDocumentFragment();
+  fragment.append(...nodes);
+  return fragment;
+}
+
 export function createDeepChips(
   chips: readonly DeepChip[],
   why: (id: WhyId, label: string) => HTMLElement,
@@ -99,7 +109,7 @@ export function createDeepChips(
   const pickers = new Map<string, Picker>();
 
   function part(layer: Layer, shown: DeepNotePart): Node | string {
-    if (typeof shown === 'string') return shown;
+    if (typeof shown === 'string') return cited(shown);
     if ('key' in shown) return element('span', { class: shown.key, 'aria-hidden': 'true' });
     if ('href' in shown) return element('a', { href: shown.href }, shown.text);
     if ('testId' in shown) return element('span', { 'data-testid': shown.testId }, shown.text);

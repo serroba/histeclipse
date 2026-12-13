@@ -20,6 +20,7 @@ import {
   type CalibrationCurve,
   type CalRange,
 } from '../data/radiocarbon';
+import { citedText } from './citedText';
 import { element } from './dom';
 import './datingCard.css';
 
@@ -45,13 +46,13 @@ const REAL_EXAMPLES: readonly {
     label: 'Thera (Santorini), Bronze Age: 3350 ± 10 BP',
     age: 3350,
     sigma: 10,
-    note: 'The average of many dates from sites the eruption buried: Akrotiri, on Santorini, and Palaikastro, on Crete. It falls on a plateau of the curve, so it fits several stretches, most likely 1645–1608 BCE as the paper calibrates it. Radiocarbon has long put the eruption 100 to 150 years earlier than the traditional archaeological dating, and the two are still debated; a later stretch, in the 1500s BCE, keeps about a sixth of the probability (van der Plicht et al. 2020, the IntCal20 companion).',
+    note: 'The average of many dates from sites the eruption buried: Akrotiri, on Santorini, and Palaikastro, on Crete. It falls on a plateau of the curve, so it fits several stretches, most likely 1645–1608 BCE as the paper calibrates it. Radiocarbon has long put the eruption 100 to 150 years earlier than the traditional archaeological dating, and the two are still debated; a later stretch, in the 1500s BCE, keeps about a sixth of the probability ([van der Plicht et al.](vanDerPlicht2020) 2020, the IntCal20 companion).',
   },
   {
     label: 'Changbaishan, the Millennium Eruption: dated by a spike',
     age: null,
     sigma: 0,
-    note: 'A larch engulfed and killed by the eruption’s first pyroclastic flows, on the China–North Korea border, was found in its deposits. Its rings carry the sudden carbon-14 rise of 775 CE, a Miyake event; counting outward from that ring to the bark gives the year the tree died, 946 CE, and ice-core evidence from Greenland puts the eruption late that year (Oppenheimer et al. 2017). No calibration curve is needed: the spike is a fixed point in time.',
+    note: 'A larch engulfed and killed by the eruption’s first pyroclastic flows, on the China–North Korea border, was found in its deposits. Its rings carry the sudden carbon-14 rise of 775 CE, a Miyake event; counting outward from that ring to the bark gives the year the tree died, 946 CE, and ice-core evidence from Greenland puts the eruption late that year ([Oppenheimer et al.](oppenheimer2017) 2017). No calibration curve is needed: the spike is a fixed point in time.',
   },
 ];
 
@@ -129,7 +130,7 @@ export function createDatingCard(): DatingCard {
       const pick = element('button', { type: 'button', class: 'dating-example' }, example.label);
       pick.addEventListener('click', () => {
         note.hidden = false;
-        note.textContent = example.note;
+        note.replaceChildren(...citedText(example.note));
         if (example.age === null) {
           showSpike();
           return;

@@ -33,6 +33,7 @@ import type { BoundaryWheel, createBoundaryWheel } from './boundaryWheel';
 import type { createHoloceneChart } from '../../story/holoceneChart';
 import type { StoryScene } from '../../story/storyScene';
 import { errorMessage } from '../../util/errors';
+import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { uiIcon } from '../../ui/icons';
 import { createStoryPlay } from '../../ui/transport';
@@ -65,7 +66,7 @@ const CAPTIONS: Readonly<Record<BoundaryChapter, string>> = {
   pressure:
     'Each wedge grows to its value in the Planetary Health Check 2026. Past the dark green ring a boundary is crossed, and the risk grows (amber); past the orange line it is high (red). Seven of the nine are crossed; only aerosols, globally, and the ozone layer are within.',
   compare:
-    'Pale bars: the same variables in Richardson et al. (2023), six of nine crossed. Ocean acidification has crossed since, by a hair. Where the two disagree, or the report says a change is one of method, a “!” marks it: see the notes in the table.',
+    'Pale bars: the same variables in [Richardson et al. (2023)](richardson2023), six of nine crossed. Ocean acidification has crossed since, by a hair. Where the two disagree, or the report says a change is one of method, a “!” marks it: see the notes in the table.',
 };
 
 const ZONE_WORDS: Readonly<Record<Zone, string>> = {
@@ -342,7 +343,7 @@ export function createBoundariesSheet(
     }
     for (const { chapter: each, tab } of tabs)
       tab.setAttribute('aria-pressed', String(each === chapter));
-    caption.textContent = CAPTIONS[chapter];
+    caption.replaceChildren(...citedText(CAPTIONS[chapter]));
     // Not modal: the globe stays in reach, as the other sheets leave it.
     if (!dialog.open) dialog.show();
     if (loaded !== null) {

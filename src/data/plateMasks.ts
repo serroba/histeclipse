@@ -60,13 +60,13 @@ export type PlateFrame = PlateMaskIndex['frames'][number];
 
 /** Beyond the oldest mask: nothing is outlined, and the bar says how far the masks reach. */
 export function platesBeyondText(reachMa: number): string {
-  return `The continent outlines (Cao et al. 2024) reach back ${reachMa.toLocaleString('en')} million years; none are drawn before.`;
+  return `The continent outlines ([Cao et al. 2024](cao2024)) reach back ${reachMa.toLocaleString('en')} million years; none are drawn before.`;
 }
 
 /** What the bar says about the outlines at a frame: how they were lined up, and how well. */
 export function plateText(frame: PlateFrame): string {
   const credit =
-    'Outlined: the continents in a second reconstruction, Cao et al. 2024 (CC BY 4.0).';
+    'Outlined: the continents in a second reconstruction, [Cao et al. 2024](cao2024) (CC BY 4.0).';
   if (frame.turn === undefined || frame.landInside === undefined) {
     return `${credit} No surface map reaches this far to compare with; only crust that survives today is carried back.`;
   }
