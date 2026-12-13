@@ -373,6 +373,26 @@ test('a phone on its side shows the globe beside a narrow date panel, not under 
   expect(problems).toEqual([]);
 });
 
+test('a phone on its side folds an eclipse’s card to one line, what the place sees kept (#1614) @mobile', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'mobile', 'a phone');
+  const problems = collectProblems(page);
+  await page.setViewportSize({ width: 915, height: 412 });
+  await page.goto('./?explore=eclipse-of-thales');
+  await globeRendered(page);
+  const card = page.locator('.eclipse-card');
+  await expect(card.locator('.famous-card-title')).toHaveText('The eclipse of Thales');
+  await expect(card.locator('.eclipse-observer')).toBeVisible();
+  // The kind gives way to the famous name, which says it.
+  await expect(card.locator('h2')).toBeHidden();
+  const folded = await card.boundingBox();
+  expect(folded?.height).toBeLessThan(64);
+  await card.getByRole('button', { name: 'Unfold the eclipse card' }).click();
+  await expect(card.locator('h2')).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
 test('on a phone every control is a finger wide, and the panels’ words 12 px at least (#979) @mobile', async ({
   page,
 }, info) => {

@@ -127,3 +127,39 @@
   font-size: 13px;
   cursor: pointer;
 }
+
+/* A short screen, a phone on its side (#1614): folded, the card is one line, its name and what
+   the reader's place sees, cut short with … where it runs out; unfolding shows it all. The
+   kind of eclipse gives way to a famous one's name, which says it. */
+@media (max-height: 500px) {
+  .eclipse-card:not([data-folded='false']) {
+    padding: 6px 12px;
+  }
+
+  .eclipse-card:not([data-folded='false']) .eclipse-fold {
+    margin: -4px -6px 0 8px;
+  }
+
+  .eclipse-card:not([data-folded='false']) .eclipse-text {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .eclipse-card:not([data-folded='false']) .eclipse-text > * {
+    flex: none;
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  .eclipse-card:not([data-folded='false']) .eclipse-text > .famous-card-title + h2 {
+    display: none;
+  }
+
+  .eclipse-card:not([data-folded='false']) .eclipse-text > :is(.eclipse-observer, .eclipse-hint) {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
