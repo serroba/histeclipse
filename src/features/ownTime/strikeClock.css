@@ -270,6 +270,12 @@
   cursor: pointer;
 }
 
+/* While Layers is open, the clock and its offer go under the sheet: an unfolded clock lay over
+   it, taking the taps meant for its chips (#1700). */
+:root[data-layers-open] :is(.strike-clock, .strike-offer) {
+  z-index: 2;
+}
+
 /* The offer to watch a strike in its own time (#1174), while deep time plays on. */
 .strike-offer {
   position: fixed;
