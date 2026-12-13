@@ -202,7 +202,7 @@ export function lensMaterial(sky: Texture, reach: number): ShaderMaterial {
 /**
  * Tell the material where the black hole is from `camera`, as the frame is drawn, `matrix`
  * carrying AU at it to the scene; and its horizon's radius there. The table of rays is followed
- * again when the camera's distance has changed.
+ * again when the camera's distance has changed by more than 1%.
  */
 export function placeLens(
   material: ShaderMaterial,
@@ -223,7 +223,7 @@ export function placeLens(
   if (top === undefined) return;
   (uniforms['horizon'] ?? { value: 0 }).value = horizon;
   const r0Then = tableOf.userData['r0'] as number | undefined;
-  if (r0Then !== undefined && Math.abs(r0Then - r0) < 1e-3 * r0) return;
+  if (r0Then !== undefined && Math.abs(r0Then - r0) < 0.01 * r0) return;
   tableOf.image.data = sweepTable(r0, tableTop(r0, reach));
   tableOf.userData['r0'] = r0;
   tableOf.needsUpdate = true;

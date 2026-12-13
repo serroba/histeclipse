@@ -158,7 +158,7 @@ describe('the black hole and its stars', () => {
     expect(cube?.children.every((camera) => camera.layers.mask === 2)).toBe(true);
   });
 
-  it('takes the sky again no more than four times a second, the last change always', () => {
+  it('takes the sky again no more than once a second, the last change always', () => {
     vi.useFakeTimers();
     try {
       const { fake, captureAround, requestRender, drawn } = host(toScene);
@@ -169,7 +169,7 @@ describe('the black hole and its stars', () => {
       drawn();
       expect(captureAround).toHaveBeenCalledOnce();
       requestRender.mockClear();
-      vi.advanceTimersByTime(300);
+      vi.advanceTimersByTime(1100);
       expect(requestRender).toHaveBeenCalledOnce();
       drawn();
       expect(captureAround).toHaveBeenCalledTimes(2);

@@ -71,7 +71,7 @@ const colourOf = (type: 'e' | 'l' | null): Triple =>
 const REACH = 60;
 
 /** The least time between takings of the sky round the black hole, ms. */
-const RETAKE_MS = 250;
+const RETAKE_MS = 1000;
 
 /**
  * The matrix, as three.js keeps a Matrix4, carrying AU on the sky's axes at Sagittarius A*
@@ -212,7 +212,7 @@ type CentreObjects = ReturnType<typeof centreObjects>;
 
 /**
  * Takes the sky round the black hole again after it changes, once the frame is drawn: no more
- * than four times a second while the stars play, the Galaxy's stars drawn six times each time;
+ * than once a second while the stars play, the Galaxy's stars drawn six times each time;
  * the last change is always taken. Its own light is left out of it.
  */
 function skyTaker(

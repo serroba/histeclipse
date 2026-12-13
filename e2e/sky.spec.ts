@@ -354,6 +354,8 @@ test('a constellation’s name in the sky goes out to its stars in 3D, and back'
 test('a link goes in to Sagittarius A*, its stars going round it, and its card goes back to Earth @acceptance', async ({
   page,
 }) => {
+  // The black hole's bent light is drawn by the GPU, in software on CI: slow.
+  test.slow();
   const problems = collectProblems(page);
   const globe = page.getByTestId('globe');
   await test.step('Given a link gone in to the black hole at the Galaxy’s centre', async () => {
