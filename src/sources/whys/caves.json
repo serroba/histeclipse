@@ -1,6 +1,6 @@
 {
   "title": "Caves",
   "what": "Caves whose stalagmites and flowstones grew at the moment shown, each dated in the rock it grew, mostly by uranium–thorium.",
-  "sources": ["sisal"],
-  "how": "Each speleothem’s span is the oldest and youngest age of its record in SISALv3; a cave is marked while one of them grew. Its clocks are the dates SISAL marks as used in its age model. Superseded records, and those published nowhere, are left out."
+  "sources": ["sisal", "cheng2013"],
+  "how": "Each speleothem’s span is the oldest and youngest age of its record in SISALv3; a cave is marked while one of them grew. Its clocks are the dates SISAL marks as used in its age model. Superseded records, and those published nowhere, are left out. A cave’s uranium–thorium measurements are its dates’ thorium-230 to uranium-238 and uranium-234 to uranium-238 activity ratios, shown only where they give the database’s own uncorrected age by the age equation with the half-lives of [Cheng et al.](cheng2013); the uranium and thorium contents are left out, their units not given."
 }

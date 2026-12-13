@@ -129,7 +129,8 @@ from histeclipse_pipeline.sealevel_common_era import fetch_common_era
 from histeclipse_pipeline.sealevel_modern import fetch_budget, fetch_modern
 from histeclipse_pipeline.sediment_cores import write_cores
 from histeclipse_pipeline.shelf import fetch_shelf
-from histeclipse_pipeline.sisal import write_caves
+from histeclipse_pipeline.sisal import fetch_archive as fetch_sisal
+from histeclipse_pipeline.sisal_dates import write_caves_and_dates
 from histeclipse_pipeline.sky import (
     constellations,
     fetch_sources,
@@ -198,7 +199,7 @@ class Arguments(argparse.Namespace):
     must_mention: str | None = None
     # The one map the planet-maps command makes, by its stem, if not all.
     only: str | None = None
-    # A copy of a source's archive fetched by hand, where its host refuses scripts (cores).
+    # A copy of a source's archive fetched by hand, where its host refuses scripts.
     archive: Path | None = None
 
 
@@ -396,9 +397,9 @@ def cores(args: Arguments) -> int:  # pragma: no cover - needs network access
 
 
 def caves(args: Arguments) -> int:  # pragma: no cover - needs network access
-    """Write caves' dated speleothems: their spans and clocks (SISALv3, CC BY 4.0)."""
-    count = write_caves(args.out)
-    return _say(f"wrote {count} caves to {args.out}")
+    """Write caves' dated speleothems and their U-Th measurements (SISALv3, CC BY 4.0)."""
+    count, dated = write_caves_and_dates(args.out, fetch_sisal, source=args.archive)
+    return _say(f"wrote {count} caves to {args.out}, {dated} speleothems' dates beside it")
 
 
 def extinctions(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1181,7 +1182,7 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     ),
     "caves": (
         caves,
-        "write caves' dated speleothems: their spans and clocks (SISALv3, CC BY 4.0)",
+        "write caves' dated speleothems and their U-Th measurements (SISALv3, CC BY 4.0)",
         "output JSON file",
     ),
     "extinctions": (
@@ -1694,6 +1695,11 @@ SOURCE_HELP: dict[str, str] = {
     "impact-pictures": "the site's impact craters file",
     "pictures": "data file naming Wikipedia titles",
 }
+#: The commands whose source's host may refuse scripts, and the zip each reads instead.
+ARCHIVE_HELP: dict[str, str] = {
+    "cores": "the database's zip fetched by hand, if PANGAEA refuses the download",
+    "caves": "SISALv3's zip fetched by hand, if the Oxford archive refuses the download",
+}
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -1721,13 +1727,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 default=None,
                 help="fit only these planets' moons (uranus,neptune), keeping the rest as filed",
             )
-        if name == "cores":
-            _ = command.add_argument(
-                "--archive",
-                type=Path,
-                default=None,
-                help="the database's zip fetched by hand, if PANGAEA refuses the download",
-            )
+        if name in ARCHIVE_HELP:
+            _ = command.add_argument("--archive", type=Path, default=None, help=ARCHIVE_HELP[name])
         if name in SOURCE_HELP:
             _ = command.add_argument("--source", type=Path, required=True, help=SOURCE_HELP[name])
         if name == "pictures":

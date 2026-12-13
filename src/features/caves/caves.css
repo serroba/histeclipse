@@ -27,3 +27,51 @@
 .empire-label.cave-mark[hidden] {
   display: none;
 }
+
+/* A cave's uranium–thorium dates drawn in their card (#1656): each date's thorium-230 to
+   uranium-238 against its age, over the curves of that ratio growing in towards 1. */
+.uth-drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-size: 10px;
+}
+
+.uth-drawing .uth-axis {
+  stroke: rgb(220 225 235 / 0.6);
+}
+
+.uth-drawing .uth-equilibrium {
+  stroke: rgb(220 225 235 / 0.35);
+  stroke-dasharray: 2 3;
+}
+
+.uth-drawing .uth-label,
+.uth-drawing .uth-tick-label {
+  fill: rgb(220 225 235 / 0.8);
+}
+
+.uth-drawing .is-end {
+  text-anchor: end;
+}
+
+.uth-drawing .is-middle {
+  text-anchor: middle;
+}
+
+.uth-drawing .uth-curve {
+  fill: none;
+  stroke: rgb(140 200 255);
+  stroke-width: 1.5;
+}
+
+.uth-drawing .uth-curve.is-none-spare {
+  stroke-dasharray: 4 3;
+  stroke: rgb(140 200 255 / 0.6);
+}
+
+.uth-drawing .uth-date {
+  fill: rgb(214 196 160);
+  stroke: rgb(60 45 25 / 0.8);
+  stroke-width: 0.5;
+}

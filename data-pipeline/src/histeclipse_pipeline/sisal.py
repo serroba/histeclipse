@@ -236,7 +236,8 @@ def caves_file(found: list[Cave], accessed: str) -> dict[str, Json]:
     }
 
 
-def _download(url: str) -> bytes:  # pragma: no cover - needs network access
+def fetch_archive(url: str) -> bytes:  # pragma: no cover - needs network access
+    """Download the database's zip; it is checked by its checksum after."""
     # urlopen is typed loosely; the body is checked below.
     with urllib.request.urlopen(url, timeout=300) as response:  # noqa: S310  # pyright: ignore[reportAny]
         body: object = response.read()  # pyright: ignore[reportAny]
@@ -247,7 +248,7 @@ def _download(url: str) -> bytes:  # pragma: no cover - needs network access
 
 
 def write_caves(
-    out: Path, download: Callable[[str], bytes] = _download, today: dt.date | None = None
+    out: Path, download: Callable[[str], bytes] = fetch_archive, today: dt.date | None = None
 ) -> int:
     """Fetch the database, check it, and write the site's file; the number of caves."""
     archive = verified(download(ZIP_URL), ZIP_SHA256, "SISALv3")
