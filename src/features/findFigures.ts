@@ -41,8 +41,11 @@ export type FindFigures = v.InferOutput<typeof FindFiguresSchema>;
 /** The files the finds name, as the pipeline last wrote them. */
 export const FIND_FIGURES: FindFigures = v.parse(FindFiguresSchema, FILES);
 
-/** The open licences a paper's figure may be cropped under: a crop is a change. */
-type OpenLicence = 'CC BY 4.0' | 'CC BY 3.0' | 'CC BY-SA 4.0' | 'CC0 1.0';
+/**
+ * The open licences a paper's figure may be cropped under: a crop is a change, so never ND; NC
+ * is kept to this non-commercial site, with credit.
+ */
+type OpenLicence = 'CC BY 4.0' | 'CC BY 3.0' | 'CC BY-SA 4.0' | 'CC BY-NC 4.0' | 'CC0 1.0';
 
 /** What a find's card shows of it. */
 export type FindFigure =

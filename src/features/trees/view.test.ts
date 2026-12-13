@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import sites from '../../../public/data/trees.json';
 import type { StoryFinds } from '../../data/storyFinds';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
+import { TREE_FIGURES } from './figures';
 import { TREE_FINDS } from './finds';
 import { branchName, findCard, findClass, treeMarks, treesOn, treesText } from './view';
 
@@ -67,7 +68,7 @@ describe('the trees’ view (#1602)', () => {
     expect(card?.facts.find(([label]) => label === 'Branch')?.[1]).toBe('Many branches');
     expect(card?.facts.find(([label]) => label === 'Kept')?.[1]).toBe('A forest in place');
     expect(card?.links).toContainEqual({
-      label: 'Wang et al. 2012',
+      label: 'Fig. 4 in Wang et al. 2012',
       href: 'https://doi.org/10.1073/pnas.1115076109',
     });
   });
@@ -92,5 +93,23 @@ describe('the trees’ view (#1602)', () => {
     expect(findCard(DATA, 'hangman', 390)).not.toBeNull();
     expect(findCard(DATA, 'hangman', 300)).toBeNull();
     expect(findCard(DATA, 'nope')).toBeNull();
+  });
+});
+
+describe('the pictures on the trees’ cards (#1688)', () => {
+  it('shows a Commons photo, a crop from an open paper, or links a closed paper’s figure', () => {
+    const wollemi = findCard(DATA, 'wollemi');
+    expect(wollemi?.image?.src).toMatch(/^https:\/\/(upload|thumb)\.wikimedia\.org\//);
+    const log = findCard(DATA, 'ferron-log');
+    expect(log?.image?.src).toMatch(/pictures\/finds\/trees\/ferron-log\.webp$/);
+    expect(log?.image?.credit).toMatch(/^Fig\. 2A, .+ 2018, CC BY-NC 4\.0; cropped$/);
+    const wuda = findCard(DATA, 'wuda');
+    expect(wuda?.image).toBeUndefined();
+    expect(wuda?.links[0]?.label).toMatch(/^Fig\. 4 in .+ 2012$/);
+  });
+
+  it('names only finds the story has', () => {
+    const ids = new Set(TREE_FINDS.map((each) => each.id));
+    expect(Object.keys(TREE_FIGURES).filter((id) => !ids.has(id))).toEqual([]);
   });
 });
