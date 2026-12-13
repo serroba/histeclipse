@@ -193,6 +193,23 @@
     flex-basis: 150px;
   }
 
+  /* The stops' names lie over the globe's own labels, the craters' and the places', on a narrow
+     screen (#1692): each on its own backing, so it reads clear of what is under it. */
+  .zoom-stop {
+    background: rgb(10 16 32);
+    text-shadow: none;
+  }
+
+  .zoom-stop[aria-pressed='true'] {
+    background: rgb(28 38 62);
+  }
+
+  /* And its buttons, which the names showed through. */
+  .zoom-step,
+  .zoom-rail .rail-icons > button:not([aria-pressed='true']) {
+    background: rgb(10 16 32);
+  }
+
   /* Below a folded story's heading, which spans the screen (#1614, life/panel.ts). */
   .zoom-rail {
     top: calc(max(var(--free-top, 0px), var(--story-bottom, 0px)) + 8px);

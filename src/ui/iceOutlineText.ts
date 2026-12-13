@@ -15,7 +15,7 @@ function kaSpan(fromKa: number, toKa: number): string {
 /** What the bar says about Batchelor et al.'s outlines of the time slice shown, if any. */
 export function iceOutlineText(outlines: IceOutlines | null): string | null {
   if (outlines === null) return null;
-  const credit = 'Batchelor et al. (2019)';
+  const credit = '[Batchelor et al. (2019)](batchelor)';
   const compare = 'Where the white ice and the outlines differ, the reconstructions disagree.';
   if (outlines.min.length === 0 && outlines.max.length === 0) {
     return `Outlines: ${credit}’s best estimate for the Last Glacial Maximum, about 26,500 years ago. ${compare}`;

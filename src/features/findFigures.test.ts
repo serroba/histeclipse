@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { FIND_FIGURES, figureContent, type FindFigures } from './findFigures';
+import { FIND_FIGURES, figureContent, withFigureLinks, type FindFigures } from './findFigures';
 
 const files: FindFigures = {
   ...FIND_FIGURES,
@@ -83,5 +83,20 @@ describe('the picture on a find’s card (#1685)', () => {
     expect(shown.image).toBeUndefined();
     expect(shown.links).toHaveLength(1);
     expect(shown.links[0]?.label).toMatch(/^Fig\. 2 in /);
+  });
+});
+
+describe('a find card’s links with its figure’s (#1686)', () => {
+  it('puts the figure’s first and gives each address once', () => {
+    const paper = { label: 'Fig. 1a in Smith et al. 2020', href: 'https://doi.org/10.1/x' };
+    expect(
+      withFigureLinks(
+        [paper],
+        [
+          { label: 'Smith et al. 2020', href: 'https://doi.org/10.1/x' },
+          { label: 'Jones 2019', href: 'https://doi.org/10.1/y' },
+        ],
+      ).map((link) => link.label),
+    ).toEqual(['Fig. 1a in Smith et al. 2020', 'Jones 2019']);
   });
 });

@@ -126,12 +126,12 @@ export function createDeepIceNotes(options: {
       // The glacial maximum spans a period around the ice-age preset, 21 ka.
       maximum.hidden = !iceShown || view.ma < 0.019 || view.ma > 0.0265;
       if (maximum.hidden) maximum.open = false;
-      iceLine.textContent = iceText(view.ice);
+      iceLine.replaceChildren(...citedText(iceText(view.ice)));
       motionLine.hidden = view.plateMotion === null;
       motionLine.replaceChildren(...citedText(view.plateMotion ?? ''));
       const outlines = iceOutlineText(view.iceOutlines);
       outlineLine.hidden = outlines === null;
-      outlineLine.textContent = outlines ?? '';
+      outlineLine.replaceChildren(...citedText(outlines ?? ''));
       if (view.seaIce !== null) {
         seaIceWords.textContent = seaIceText(view.seaIce);
         seaIcePicker.value = view.seaIce.model;

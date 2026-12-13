@@ -74,7 +74,9 @@ describe('an animal’s story beside the globe', () => {
     expect(one('.life-chart-slot .life-chart .life-strip')).not.toBeNull();
     expect(all('.life-chapters > li')).toHaveLength(lion.chapters.length);
     expect(all('.life-branches .life-branch')).toHaveLength(10);
-    expect(one('.life-body > .life-note a')?.textContent).toBe('the Paleobiology Database');
+    expect(one('.life-body > .life-note a[rel="noopener"]')?.textContent).toBe(
+      'the Paleobiology Database',
+    );
     expect(one('.life-play')?.textContent).toBe('Play its story');
     // With no pictures yet: no emblem, no lead picture, no credits.
     expect(one('.life-emblem')?.children).toHaveLength(0);
