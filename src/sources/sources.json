@@ -798,6 +798,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.aaa0193"
   },
+  "clarkson2017": {
+    "name": "Clarkson et al. 2017",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature22968"
+  },
   "clementineMoon": {
     "name": "Clementine colour-ratio map of the Moon",
     "kind": "imagery",
@@ -3389,6 +3394,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1073/pnas.1120499109"
   },
+  "penkman2022": {
+    "name": "Penkman et al. 2022",
+    "kind": "paper",
+    "url": "https://doi.org/10.1073/pnas.2109324119",
+    "licence": "CC BY-NC-ND"
+  },
   "penn2018": {
     "name": "Penn, Deutsch & Payne 2018",
     "kind": "paper",
@@ -3656,6 +3667,11 @@
     "url": "https://doi.org/10.1126/sciadv.adh2458",
     "licence": "CC BY-NC 4.0",
     "nonCommercial": true
+  },
+  "richter2017": {
+    "name": "Richter et al. 2017",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature22335"
   },
   "ricker2015Tess": {
     "name": "Ricker et al. (2015), Transiting Exoplanet Survey Satellite",
