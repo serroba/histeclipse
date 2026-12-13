@@ -6,7 +6,7 @@ export const cores = layer({
   label: 'Sediment cores',
   summary: 'Lake and sea mud cored and dated by lead-210 and caesium-137.',
   about:
-    'Cores of lake, river and sea mud whose layers reach back to the year shown, from Foucher et al.’s worldwide compilation; tap one for where its fallout peaks lie and how it was dated.',
+    'Cores of lake, river and sea mud whose layers reach back to the year shown, from the worldwide compilation by Foucher and colleagues; tap one for where its fallout peaks lie and how it was dated.',
   spans: ['years'],
   reach: 'Mud of the last 100 to 150 years before each core was taken, back to the 1820s.',
   // A core: a tube of mud in layers, one band darker.

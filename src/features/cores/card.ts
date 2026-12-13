@@ -25,7 +25,7 @@ const SETTING_WORDS: Readonly<Record<Setting, string>> = {
 };
 
 /**
- * The lead-210 age models, as Foucher et al. 2021 name them (section 3.3); those it names as
+ * The lead-210 age models, as [Foucher et al.](foucher2021) 2021 name them (section 3.3); those it names as
  * another's variants, by that one's name. Any other is shown as its study abbreviates it.
  */
 const MODEL_NAMES: Readonly<Record<string, string>> = {
@@ -45,7 +45,8 @@ const MODEL_NAMES: Readonly<Record<string, string>> = {
 };
 
 const FOUCHER_PAPER = {
-  label: 'Foucher et al. 2021, Earth System Science Data 13 (doi:10.5194/essd-13-4951-2021)',
+  label:
+    'Foucher, Chaboche, Sabatier and Evrard 2021, Earth System Science Data 13 (doi:10.5194/essd-13-4951-2021)',
   href: 'https://doi.org/10.5194/essd-13-4951-2021',
 };
 const FOUCHER_DATA = {
@@ -133,7 +134,7 @@ export function coreDating(data: Cores, core: Core): Dating {
   return {
     each: [['pb210-cs137']],
     of: () => 'This core',
-    ...(said === '' ? {} : { said: () => `${said} (Foucher et al. 2021)` }),
+    ...(said === '' ? {} : { said: () => `${said} (from Foucher’s 2021 compilation)` }),
     ...(paper === undefined ? {} : { paper: studyLink(paper)[0] ?? FOUCHER_PAPER }),
   };
 }

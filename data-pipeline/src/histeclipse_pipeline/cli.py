@@ -390,7 +390,7 @@ def impacts(args: Arguments) -> int:  # pragma: no cover - needs network access
 
 
 def cores(args: Arguments) -> int:  # pragma: no cover - needs network access
-    """Write sediment cores dated by lead-210 and caesium-137 (Foucher et al. 2021, CC BY 4.0)."""
+    """Write sediment cores dated by lead-210 and caesium-137 (the Foucher 2021 compilation, CC BY 4.0)."""
     count = write_cores(args.out, source=args.archive)
     return _say(f"wrote {count} sediment cores to {args.out}")
 
@@ -1176,7 +1176,7 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     ),
     "cores": (
         cores,
-        "write sediment cores dated by lead-210 and caesium-137 (Foucher et al. 2021, CC BY 4.0)",
+        "write sediment cores dated by lead-210 and caesium-137 (the Foucher 2021 compilation, CC BY 4.0)",
         "output JSON file",
     ),
     "caves": (

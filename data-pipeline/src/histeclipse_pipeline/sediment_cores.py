@@ -1,6 +1,6 @@
-"""Sediment cores dated by lead-210 and caesium-137: Foucher et al. 2021 (#1502).
+"""Sediment cores dated by lead-210 and caesium-137: [Foucher et al.](doi:10.5194/essd-13-4951-2021) 2021 (#1502).
 
-Foucher, A., Chaboche, P.-A., Sabatier, P. & Evrard, O. (2021), *A worldwide meta-analysis
+Foucher, A., Chaboche, P.-A., Sabatier, P. and Evrard, O. (2021), *A worldwide meta-analysis
 (1977-2020) of sediment core dating using fallout radionuclides including 137Cs and 210Pbxs*,
 Earth System Science Data 13, 4951-4966 (doi:10.5194/essd-13-4951-2021). Its database is on
 PANGAEA (doi:10.1594/PANGAEA.931493), CC BY 4.0: one spreadsheet, a row per dated core from 573
@@ -44,7 +44,7 @@ SHEET = "137CS_210Pb_Foucher-etal_2021.xlsx"
 DATASET_DOI = "10.1594/PANGAEA.931493"
 PAPER_DOI = "10.5194/essd-13-4951-2021"
 CREDIT = (
-    "Foucher, Chaboche, Sabatier & Evrard 2021, Earth System Science Data 13, 4951-4966 "
+    "Foucher, Chaboche, Sabatier and Evrard 2021, Earth System Science Data 13, 4951-4966 "
     f"(doi:{PAPER_DOI}); data on PANGAEA (doi:{DATASET_DOI}), CC BY 4.0"
 )
 CHANGES = (
@@ -256,7 +256,7 @@ def write_cores(
 ) -> int:
     """Fetch the database (or read `source`), check it, and write the site's file; how many."""
     body = source.read_bytes() if source is not None else download(ZIP_URL)
-    archive = verified(body, ZIP_SHA256, "Foucher et al. 2021 cores")
+    archive = verified(body, ZIP_SHA256, "the Foucher 2021 cores")
     with zipfile.ZipFile(io.BytesIO(archive)) as zipped:
         found = read_cores(zipped.read(SHEET))
     accessed = (today or dt.datetime.now(tz=dt.UTC).date()).isoformat()

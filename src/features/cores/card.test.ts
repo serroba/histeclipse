@@ -94,7 +94,7 @@ describe('a sediment core’s card (#1502)', () => {
     expect(dating.each).toEqual([['pb210-cs137']]);
     expect(dating.of(1, 1)).toBe('This core');
     expect(dating.said?.('pb210-cs137')).toBe(
-      '1963 at 15.5 cm down; 1986 at 10.25 cm down; age model CRS, SIT (Foucher et al. 2021)',
+      '1963 at 15.5 cm down; 1986 at 10.25 cm down; age model CRS, SIT (from Foucher’s 2021 compilation)',
     );
     expect(dating.paper?.href).toBe('https://doi.org/10.1016/j.quascirev.2015.10.043');
     const bare = coreDating(data, core({ peaks: {}, models: [], paper: 4 }));

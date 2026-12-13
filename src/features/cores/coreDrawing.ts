@@ -8,7 +8,7 @@
 
 import { MARKER_YEARS, type Core, type MarkerYear } from '../../data/cores';
 
-/** Lead-210's half-life, years (Foucher et al. 2021). */
+/** Lead-210's half-life, years ([Foucher et al.](foucher2021) 2021). */
 export const LEAD_HALF_LIFE = 22.3;
 /** Years down the core drawn at its average rate, with no marker to fit: as far as lead-210 dates. */
 const YEARS_DRAWN = 150;

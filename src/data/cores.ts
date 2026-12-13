@@ -1,6 +1,6 @@
 /**
- * Sediment cores dated by lead-210 and caesium-137 (`public/data/cores.json`, #1502), from Foucher
- * et al. 2021 (Earth System Science Data 13, 4951–4966, doi:10.5194/essd-13-4951-2021; data
+ * Sediment cores dated by lead-210 and caesium-137 (`public/data/cores.json`, #1502), from
+ * [Foucher et al.](foucher2021) 2021 (Earth System Science Data 13, 4951–4966, doi:10.5194/essd-13-4951-2021; data
  * doi:10.1594/PANGAEA.931493, CC BY 4.0), by the pipeline's `cores` command: each core's place,
  * when it was cored, where, the depths of its caesium-137 peaks, the fallout it records, the
  * lead-210 age models its study used, and the study.
@@ -83,7 +83,7 @@ export async function loadCores(url: string, fetchJson: Fetch): Promise<Cores> {
   return getJson(fetchJson, url, CoresSchema);
 }
 
-/** How far back lead-210 dates a core's mud from its top, at most (Foucher et al. 2021). */
+/** How far back lead-210 dates a core's mud from its top, at most ([Foucher et al.](foucher2021) 2021). */
 const RECORD_YEARS = 150;
 
 /** A core marked at the year shown, and the marker year it holds a peak of then, if any. */

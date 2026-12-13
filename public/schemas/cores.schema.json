@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Sediment cores dated by lead-210 and caesium-137",
-  "description": "Cores from Foucher et al.’s (2021) compilation (doi:10.5194/essd-13-4951-2021; data doi:10.1594/PANGAEA.931493), each with its place, the year it was cored, its setting, the depths of its caesium-137 markers, the fallout and local releases found in it, the lead-210 age models used, and its study (#1502).",
+  "description": "Cores from the worldwide compilation by Foucher and colleagues, 2021 (doi:10.5194/essd-13-4951-2021; data doi:10.1594/PANGAEA.931493), each with its place, the year it was cored, its setting, the depths of its caesium-137 markers, the fallout and local releases found in it, the lead-210 age models used, and its study (#1502).",
   "type": "object",
   "properties": {
     "sources": {

@@ -1,6 +1,6 @@
 /**
  * Sediment cores on the feature contract (#380, #1502): in historical time, the cores whose mud
- * holds the year shown (Foucher et al. 2021, doi:10.1594/PANGAEA.931493), one to tap at each,
+ * holds the year shown ([Foucher et al.](foucher2021) 2021, doi:10.1594/PANGAEA.931493), one to tap at each,
  * ringed in a year whose caesium-137 they mark; each core's card, its drawing, and how it was
  * dated (#1485); and, with one dating method picked, all of them or none.
  */

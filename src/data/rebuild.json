@@ -117,7 +117,7 @@
       "fetches": ["ora.ox.ac.uk"]
     },
     "histeclipse-pipeline cores": {
-      "what": "write sediment cores dated by lead-210 and caesium-137 (Foucher et al. 2021, CC BY 4.0)",
+      "what": "write sediment cores dated by lead-210 and caesium-137 (the Foucher 2021 compilation, CC BY 4.0)",
       "writes": ["public/data/cores.json"],
       "fetches": ["download.pangaea.de"]
     },
