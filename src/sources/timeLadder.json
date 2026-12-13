@@ -1,0 +1,70 @@
+{
+  "earth": {
+    "years": 4550000000,
+    "source": "patterson1956",
+    "quote": "It is therefore believed that the age for the earth is the same as for meteorites.",
+    "read": "full text"
+  },
+  "spans": {
+    "pb210-cs137": {
+      "from": 1,
+      "to": 150,
+      "source": "foucher2021",
+      "quote": "to reconstruct sedimentation rates for the last 100 to 150 years",
+      "read": "full text"
+    },
+    "dendro": {
+      "from": 1,
+      "to": 12460,
+      "source": "friedrich2004",
+      "quote": "The 12,460-Year Hohenheim Oak and Pine Tree-Ring Chronology",
+      "read": "title"
+    },
+    "radiocarbon": {
+      "from": 1,
+      "to": 55000,
+      "source": "intcal20",
+      "quote": "The IntCal20 Northern Hemisphere Radiocarbon Age Calibration Curve (0–55 cal kBP)",
+      "read": "title"
+    },
+    "ice-layers": {
+      "from": 1,
+      "to": 60000,
+      "source": "svensson2008",
+      "quote": "GICC05 continuously covers the past 60 ka",
+      "read": "full text"
+    },
+    "osl": {
+      "from": 1,
+      "to": 300000,
+      "rough": true,
+      "source": "rhodes2011",
+      "quote": "The technique is well suited to the dating of deposits as young as one year to several hundred thousand years.",
+      "read": "abstract"
+    },
+    "u-th": {
+      "from": null,
+      "to": 500000,
+      "source": "edwards1987",
+      "quote": "the precise measurement of time over the past 500,000 years",
+      "read": "title"
+    },
+    "aar": {
+      "from": null,
+      "to": 1000000,
+      "rough": true,
+      "source": "bada1999",
+      "quote": "the racemization of amino acids which produces totally racemized amino acids in 10⁵–10⁶ years in most environments on the Earth",
+      "read": "abstract"
+    },
+    "fission-track": {
+      "from": 30,
+      "to": 1000000000,
+      "rough": true,
+      "beyond": true,
+      "source": "kohn2024",
+      "quote": "ages from several tens of years to older than 1 Ga are reported",
+      "read": "full text"
+    }
+  }
+}

@@ -8,6 +8,7 @@
 import { coresAt, coresText, loadCores, type Cores } from '../../data/cores';
 import type { MethodId } from '../../sources/datingMethods';
 import { loadOnce } from '../../state/loadOnce';
+import { yearsAgo } from '../../sources/timeLadder';
 import { withDating } from '../../ui/datingSteps';
 import type { MarkerCardContent } from '../../ui/markerCard';
 import { datedByText, everyAgain, showOnly } from '../datedOnly';
@@ -36,12 +37,13 @@ function coreContent(
   index: number,
   only: (method: MethodId | null) => void,
   show: (content: MarkerCardContent) => void,
+  year: number,
 ): MarkerCardContent | null {
   const core = data.cores[index];
   if (core === undefined) return null;
   const model = coreModel(core);
   const card = { ...coreCard(data, core), ...(model === undefined ? {} : { model }) };
-  return withDating(card, { ...coreDating(data, core), only }, show);
+  return withDating(card, { ...coreDating(data, core), only, now: () => yearsAgo(year) }, show);
 }
 
 export const coresFeature = feature({
@@ -61,6 +63,8 @@ export const coresFeature = feature({
     let loadOn = false;
     let said: string | null = null;
     let dated: MethodId | null = null;
+    // The year shown, for the time ladder.
+    let shownYear = 0;
     // What was last drawn, so the moments of one year cost nothing.
     let drawnFor = '';
     const pace = travelPace(() => {
@@ -74,6 +78,7 @@ export const coresFeature = feature({
         dated = state.dated;
         const travelling = context.timeline.travelling();
         const year = state.time.date.year;
+        shownYear = year;
         const key = `${String(on)}:${String(travelling)}:${load.status()}:${String(year)}:${String(dated)}`;
         if (key === drawnFor) return;
         if (!on) {
@@ -106,7 +111,7 @@ export const coresFeature = feature({
         const show = (content: MarkerCardContent): void => {
           context.cards.show(content);
         };
-        const card = coreContent(cores, Number(id), only, show);
+        const card = coreContent(cores, Number(id), only, show, shownYear);
         if (card !== null) show(card);
       },
       said: () => said,
