@@ -23,13 +23,11 @@ import {
 } from 'three';
 
 import type { LayerFactory } from '../../globe/layerHost';
-import { loadSkin, SKIN_GLSL, SKIN_NOISE } from '../../globe/skin';
+import { LAVA_SKIN_FILES, loadSkin, SKIN_GLSL, SKIN_NOISE } from '../../globe/skin';
 import { LAVA_FIELD, LAVA_FLOWS_PART } from './lavaFlowsPart';
 
 /** The shell's radius, Earth radii: as the ice's, about 3 km up. */
 export const LAVA_SKIN_RADIUS = 1.0005;
-/** The skin's textures, as the pipeline writes them. */
-export const LAVA_SKIN_FILES = ['lava-skin-detail.webp', 'lava-skin-normals.webp'] as const;
 
 const VERTEX = /* glsl */ `
   #include <common>

@@ -17,12 +17,20 @@ import {
   formationScale,
   formationSeconds,
 } from '../../deepTime/formationClock';
-import { IMPACTS, type ImpactModel } from '../../deepTime/sketch';
+import {
+  DEFAULT_LAND_MODEL,
+  IMPACTS,
+  landShare,
+  type ImpactModel,
+  type LandModel,
+} from '../../deepTime/sketch';
 import { EARTH_AGE_MA, type ViewState } from '../../state/viewState';
 import type { Capabilities } from '../feature';
 import type { OwnTimeEvent } from '../ownTime';
 import { DEFAULT_THEIA_MODEL, THEIA_CHOICES, type TheiaModel } from '../../deepTime/theia';
 import { DEFAULT_GROWTH_MODEL, earthRadius, type GrowthModel } from '../../deepTime/growth';
+import { surfaceAt } from './coolingModel';
+import { coolingSkin } from './coolingSkin';
 import { discLayer } from './discLayer';
 import { growthLayer } from './growthLayer';
 import { impactLayer } from './impactLayer';
@@ -35,8 +43,17 @@ const FORMATION_KEY = 'formation';
 /** How far out the camera stands while Earth grows, Earth radii: room for it to fill. */
 const GROWTH_DISTANCE = 7;
 
-/** Seconds in a million years. */
-const MYR = 1e6 * 365.25 * 86_400;
+/** Seconds in a year, and in a million. */
+const YEAR = 365.25 * 86_400;
+const MYR = 1e6 * YEAR;
+
+/**
+ * When the camera comes back in to watch Earth's surface cool (#1730), seconds after the impact:
+ * once the Moon has been seen drawing away, before the crust closes over the melt.
+ */
+export const COOLING_CLOSE = 3e5 * YEAR;
+/** How far out it stands then, Earth radii: the surface filling the view, the globe's edge in it. */
+export const COOLING_DISTANCE = 3.4;
 
 /**
  * Earth and the Moon forming, for an impact as `model` dates it, Earth growing before it as
@@ -46,6 +63,7 @@ export function formationEvent(
   model: ImpactModel,
   growth: GrowthModel = DEFAULT_GROWTH_MODEL,
   theia: TheiaModel = DEFAULT_THEIA_MODEL,
+  land: LandModel = DEFAULT_LAND_MODEL,
 ): OwnTimeEvent {
   const impactMa = IMPACTS[model].ma;
   const { hit } = THEIA_CHOICES[theia];
@@ -58,7 +76,7 @@ export function formationEvent(
     scale: formationScale(impactMa),
     offer: 'Watch Earth and the Moon form',
     drawn:
-      'Illustration: Earth grows as the model on the rail has it, thinning the swarm round it, whose pieces are drawn far larger than they were; the impact goes as the scenario on the rail has it, its sizes, speed and distances from the papers, the paths, glow and turning invented. The faint circle is the Roche limit, inside which Earth’s tides kept the leftover disc from gathering into a moon. White is hottest; the Moon greys as it crusts.',
+      'Illustration: Earth grows as the model on the rail has it, thinning the swarm round it, whose pieces are drawn far larger than they were; the impact goes as the scenario on the rail has it, its sizes, speed and distances from the papers, the paths, glow and turning invented. The faint circle is the Roche limit, inside which Earth’s tides kept the leftover disc from gathering into a moon. White is hottest; the Moon greys as it crusts. Earth’s cooling is drawn close up: the melt, its crust, the steam and the ocean’s patches are invented in shape, its stages timed from the papers; the rain, a few thousand years, is drawn over a second or so.',
     // Its zero, the impact: the header counts from it, not from where play started.
     ma: impactMa,
     deep: {
@@ -73,6 +91,7 @@ export function formationEvent(
       const impact = tools.layer(impactLayer);
       const size = tools.layer(growthLayer);
       const disc = tools.layer(discLayer);
+      const cooling = tools.layer(coolingSkin);
       // Drawn back once, as Theia comes in, to see the Moon's orbit whole.
       let framed = false;
       let standing: number | null = null;
@@ -85,8 +104,14 @@ export function formationEvent(
           const drawn = seconds >= -APPROACH;
           if (drawn && !framed) tools.strikes.flyTo(IMPACT_VIEW);
           framed ||= drawn;
-          // Close enough to see the Moon gather; back again once it has drawn away.
-          const distance = seconds < RECEDED ? IMPACT_DISTANCE : RECEDED_DISTANCE;
+          // Close enough to see the Moon gather; back again once it has drawn away; then in close
+          // to Earth to watch it cool.
+          const distance =
+            seconds < RECEDED
+              ? IMPACT_DISTANCE
+              : seconds < COOLING_CLOSE
+                ? RECEDED_DISTANCE
+                : COOLING_DISTANCE;
           if (drawn && distance !== standing) tools.strikes.zoomTo(distance);
           if (drawn) standing = distance;
           impact.update(drawn ? { seconds, hit } : null);
@@ -95,11 +120,19 @@ export function formationEvent(
           size.update(seconds < 0 ? earthRadius(growth, myr, hit.protoEarth) : null);
           // The disc round it until Theia comes in.
           disc.update(drawn ? null : { myr, growth });
+          // Earth's surface cooling, once the impact has struck.
+          const surface = surfaceAt(seconds / YEAR);
+          cooling.update(
+            surface === null
+              ? null
+              : { surface, land: landShare(land, formationMa(impactMa, seconds)) },
+          );
         },
         end() {
           impact.update(null);
           size.update(null);
           disc.update(null);
+          cooling.update(null);
           delete on.dataset['formationClock'];
           delete on.dataset['formationGrowth'];
           delete on.dataset['formationTheia'];
@@ -148,12 +181,15 @@ export function createFormation(
         !was && playing && opensFormation(was, playing, state.ma, state.impact, lessMotion());
       was = playing;
       if (opens && state.ma !== null)
-        lent.ownTime.watch(formationEvent(state.impact, state.growth, state.theia), state.ma);
+        lent.ownTime.watch(
+          formationEvent(state.impact, state.growth, state.theia, state.land),
+          state.ma,
+        );
     },
     watch(state) {
       if (state.ma === null) return false;
       const ma = state.ma > IMPACTS[state.impact].ma ? state.ma : EARTH_AGE_MA;
-      lent.ownTime.watch(formationEvent(state.impact, state.growth, state.theia), ma);
+      lent.ownTime.watch(formationEvent(state.impact, state.growth, state.theia, state.land), ma);
       return true;
     },
   };
