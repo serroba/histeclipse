@@ -96,7 +96,10 @@ def wanted(
     for path in sorted(stories.glob("*.json")):
         if path.name in NOT_STORIES:
             continue
-        file = cast("_Story", json.loads(path.read_text()))
+        raw = cast("dict[str, object]", json.loads(path.read_text()))
+        if "names" not in raw or "sites" not in raw:
+            continue  # A file beside the stories that is not one (living kinds, spread, ...).
+        file = cast("_Story", cast("object", raw))
         enough = (
             ENOUGH_FOR_A_SILHOUETTE.get(file["id"], 1)
             if every_kind

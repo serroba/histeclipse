@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { LayerHost } from '../../globe/layerHost';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
+import pictures from '../../../public/data/galactic-centre-pictures.json' with { type: 'json' };
+import type { MarkerCardContent } from '../../ui/markerCard';
 import type { Capability, FeatureContext } from '../feature';
 import { milkyWayFeature } from '.';
 
@@ -12,6 +14,8 @@ const on: ViewState = { ...off, layers: withLayer(off.layers, 'milkyWay', true) 
 const JD = 2451545;
 
 function mounted() {
+  const change = vi.fn<(update: (state: ViewState) => ViewState) => void>();
+  const show = vi.fn<(card: MarkerCardContent) => void>();
   const container = document.createElement('div');
   document.body.replaceChildren(container);
   const context = {
@@ -33,12 +37,13 @@ function mounted() {
     },
     notify: vi.fn(),
     refresh: vi.fn(),
-    change: vi.fn(),
+    change,
+    cards: { show, open: () => false },
   } as unknown as FeatureContext<Capability>;
   const shown = milkyWayFeature.mount(context, context);
   const panel = () => container.querySelector<HTMLElement>('.galaxy-panel');
   const said = () => container.querySelector('.galaxy-said')?.textContent ?? '';
-  return { shown, panel, said, context };
+  return { shown, panel, said, context, change, show };
 }
 
 describe('the Milky Way beside the globe', () => {
@@ -127,5 +132,52 @@ describe('the Milky Way beside the globe', () => {
     panel()?.querySelector('.galaxy-arm[data-arm="norma"]')?.dispatchEvent(new Event('click'));
     shown.show?.({ ...on, mode: 'sky' }, JD);
     expect(panel()?.hidden).toBe(true);
+  });
+
+  it('Given a Galaxy name tapped, Then its card opens, the black hole’s with its pictures', async () => {
+    const { shown, context, change, show } = mounted();
+    vi.mocked(context.fetchJson).mockResolvedValue(Response.json(pictures));
+    shown.show?.(on, JD);
+    shown.pick?.('centre');
+    await vi.waitFor(() => {
+      expect(show).toHaveBeenCalledTimes(1);
+    });
+    const centre = show.mock.calls[0]?.[0];
+    expect(centre?.title).toBe('Sagittarius A*, the Milky Way’s black hole');
+    expect(centre?.pictures?.pictures).toHaveLength(4);
+    // Its steps fly the camera: towards the centre, and face on.
+    centre?.related?.[0]?.run();
+    centre?.related?.[1]?.run();
+    const viewed = change.mock.calls.map(([update]) => update(on));
+    expect(viewed.map((state) => state.camera.distance > 1e13)).toEqual([true, true]);
+    // The Sun's card goes back to the Solar System; an arm's picks it on the map.
+    shown.pick?.('sun');
+    await vi.waitFor(() => {
+      expect(show).toHaveBeenCalledTimes(2);
+    });
+    show.mock.calls[1]?.[0].related?.[0]?.run();
+    expect(change.mock.calls.at(-1)?.[0](on).camera.distance).toBe(3_750_000);
+    shown.pick?.('norma');
+    await vi.waitFor(() => {
+      expect(show).toHaveBeenCalledTimes(3);
+    });
+    show.mock.calls[2]?.[0].related?.[0]?.run();
+    expect(change.mock.calls.at(-1)?.[0](off).layers.has('milkyWay')).toBe(true);
+    shown.pick?.('nowhere');
+    await Promise.resolve();
+    expect(show).toHaveBeenCalledTimes(3);
+  });
+
+  it('Given the pictures not loading, Then the black hole’s card shows without them', async () => {
+    const { shown, context, change, show } = mounted();
+    vi.mocked(context.fetchJson).mockRejectedValue(new Error('offline'));
+    shown.pick?.('centre');
+    await vi.waitFor(() => {
+      expect(show).toHaveBeenCalledTimes(1);
+    });
+    expect(show.mock.calls[0]?.[0].pictures).toBeUndefined();
+    // Before any moment is shown there is no turned Earth to fly past: the step waits.
+    show.mock.calls[0]?.[0].related?.[0]?.run();
+    expect(change).not.toHaveBeenCalled();
   });
 });

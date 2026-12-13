@@ -12,6 +12,7 @@ import { DATED_GROUPS, loadLifeDated, type LifeDated } from './lifeDated';
 import { loadLifeDoorReadings, type LifeDoorReadings } from './lifeDoorReadings';
 import { loadLifeDoors, type LifeDoors } from './lifeDoors';
 import { LIVING_GROUPS, loadLifeLiving, type LifeLiving } from './lifeLiving';
+import { loadLifeMuseums, type LifeMuseums } from './lifeMuseums';
 import { loadLifePictures, type LifePictures } from './lifePictures';
 import { loadLifeSpread, type LifeSpread } from './lifeSpread';
 
@@ -23,6 +24,8 @@ export interface LifeFiles {
   /** Every group's file that loads, for finding an animal in any; a failed one is told of. */
   readonly all: () => Promise<readonly LifeData[]>;
   readonly pictures: () => LifePictures | null;
+  /** Photos of the kinds' fossils from the museums holding them, asked for on first call (#1664). */
+  readonly museums: () => LifeMuseums | null;
   readonly doors: () => LifeDoors | null;
   /** The doors as the literature dates them, once loaded. */
   readonly doorReadings: () => LifeDoorReadings | null;
@@ -103,6 +106,8 @@ function datedOf(
 /** The files every story is told with, asked for together with the first group, once. */
 function extrasOf(folder: string, fetchJson: Fetch, keep: ReturnType<typeof keeper>) {
   let pictures: LifePictures | null = null;
+  let museums: LifeMuseums | null = null;
+  let museumsAsked = false;
   let doors: LifeDoors | null = null;
   let doorReadings: LifeDoorReadings | null = null;
   let spread: LifeSpread | null = null;
@@ -137,6 +142,20 @@ function extrasOf(folder: string, fetchJson: Fetch, keep: ReturnType<typeof keep
       );
     },
     pictures: () => pictures,
+    // Asked for only when a card first opens: no story needs them until then (#1664).
+    museums: () => {
+      if (!museumsAsked) {
+        museumsAsked = true;
+        keep(
+          loadLifeMuseums(`${folder}museums.json`, fetchJson),
+          'the fossils’ photos from their museums',
+          (found) => {
+            museums = found;
+          },
+        );
+      }
+      return museums;
+    },
     doors: () => doors,
     doorReadings: () => doorReadings,
     spread: () => spread,
@@ -191,6 +210,7 @@ export function createLifeFiles(context: {
       return settled.flatMap((each) => (each.status === 'fulfilled' ? [each.value] : []));
     },
     pictures: extras.pictures,
+    museums: extras.museums,
     doors: extras.doors,
     doorReadings: extras.doorReadings,
     spread: extras.spread,

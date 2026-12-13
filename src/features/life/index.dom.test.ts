@@ -22,6 +22,7 @@ type Served = Readonly<Record<string, string | Error>>;
 const REAL: Served = {
   ...Object.fromEntries(LIFE_GROUPS.map((group) => [`${group}.json`, text(group)])),
   'pictures.json': text('pictures'),
+  'museums.json': text('museums'),
   'doors.json': text('doors'),
   'door-readings.json': text('door-readings'),
   'spread.json': text('spread'),
@@ -355,6 +356,31 @@ describe('a site’s card in the story', () => {
     if (mark === undefined) throw new Error('no marks');
     marks()?.pick(mark);
     expect(stopPlay).not.toHaveBeenCalled();
+  });
+
+  it('shows the fossils of the kind picked as their museums photograph them (#1664)', async () => {
+    const photo = {
+      photo: 'https://api.gbif.org/v1/image/cache/480x/occurrence/9/media/abc',
+      of: 'Panthera leo',
+      holder: 'Natural History Museum (London)',
+      catalogue: 'PV M 1',
+      by: 'A. Photographer',
+      licence: 'CC BY 4.0',
+      licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
+      record: 'https://www.gbif.org/occurrence/9',
+    };
+    const museums = { ...JSON.parse(text('museums')), names: { Panthera: [photo] } } as unknown;
+    const { told, marks, all } = mount({ 'museums.json': JSON.stringify(museums) });
+    await told(LION, 10, 'Lion');
+    const mark = marks()?.marks.find((each) => each.node.name === 'Panthera');
+    if (mark === undefined) throw new Error('no Panthera');
+    marks()?.pick(mark);
+    await vi.waitFor(() => {
+      expect(all('.life-card .life-museum img')).toHaveLength(1);
+    });
+    expect(all('.life-card .life-museum-held')[0]?.textContent).toBe(
+      'Natural History Museum (London), PV M 1',
+    );
   });
 
   it('closes when the story moves to a step its site is not in', async () => {

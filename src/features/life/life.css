@@ -517,6 +517,50 @@
   color: inherit;
 }
 
+/* A kind's fossils in museums (#1664): small photos side by side, each with whose it is. */
+.life-museum-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+
+.life-museum {
+  margin: 0;
+  min-width: 0;
+}
+
+.life-museum-photo {
+  display: block;
+}
+
+.life-museum img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  object-fit: cover;
+  background: rgb(255 255 255 / 0.05);
+}
+
+.life-museum figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-top: 4px;
+  color: var(--ink-muted);
+  font-size: 10.5px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.life-museum figcaption em {
+  color: var(--ink);
+}
+
+.life-museum-credit {
+  color: inherit;
+}
+
 .life-kind {
   display: inline-flex;
   gap: 4px;

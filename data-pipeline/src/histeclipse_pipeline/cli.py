@@ -48,6 +48,9 @@ from histeclipse_pipeline.extremes import fetch_extremes
 from histeclipse_pipeline.feathers import fetch_feathers
 from histeclipse_pipeline.flowers import fetch_flowers
 from histeclipse_pipeline.fossils import fetch_fossils
+from histeclipse_pipeline.galactic_centre_pictures import (
+    fetch_pictures as fetch_galactic_centre_pictures,
+)
 from histeclipse_pipeline.gw150914 import fetch_gw150914
 from histeclipse_pipeline.gw170817 import fetch_gw170817
 from histeclipse_pipeline.heliosphere import fetch_heliosphere
@@ -66,6 +69,7 @@ from histeclipse_pipeline.life_dated import write_life_dated
 from histeclipse_pipeline.life_door_readings import write_life_door_readings
 from histeclipse_pipeline.life_doors import write_life_doors
 from histeclipse_pipeline.life_living import aggregate, write_life_living
+from histeclipse_pipeline.life_museums import fetch_life_museums, write_life_museums
 from histeclipse_pipeline.life_pictures import fetch_life_pictures, write_life_pictures
 from histeclipse_pipeline.life_spread import write_life_spread
 from histeclipse_pipeline.life_stories import write_life_stories
@@ -79,6 +83,7 @@ from histeclipse_pipeline.moon_orbits import fetch_dwarf_planets, fetch_moon_orb
 from histeclipse_pipeline.moon_relief_tiles import fetch_moon_relief_tiles
 from histeclipse_pipeline.natural_forcing import fetch_natural_forcing
 from histeclipse_pipeline.near_earth import fetch_near_earth
+from histeclipse_pipeline.nearby_stars import fetch_nearby_stars
 from histeclipse_pipeline.ocean_currents import fetch_ocean_currents
 from histeclipse_pipeline.ocean_deep import fetch_ocean_deep
 from histeclipse_pipeline.ocean_heat import fetch_ocean_heat
@@ -665,6 +670,14 @@ def life_pictures(args: Arguments) -> int:  # pragma: no cover - needs network a
     return _say(f"wrote {count} silhouettes to {args.out}")
 
 
+def life_museums(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write photos of the stories' fossils from the museums that hold them (GBIF)."""
+    cache = Path(".cache/life-museums")
+    _ = fetch_life_museums(Path("../public/data/life-stories"), cache)
+    count = write_life_museums(cache, args.out)
+    return _say(f"wrote photographed fossils of {count} genera to {args.out}")
+
+
 def gbif_aggregate(args: Arguments) -> int:  # pragma: no cover - reads GBIF's snapshot
     """Count GBIF's snapshot by class, genus and cell (run on a runner near the data).
 
@@ -1095,6 +1108,18 @@ def sun_images(args: Arguments) -> int:  # pragma: no cover - needs network acce
     return _say(f"wrote {len(result['layers'])} layers of the Sun to {args.out}")
 
 
+def nearby_stars(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the Hipparcos stars with well-measured distances, to place them in 3D."""
+    result = fetch_nearby_stars(args.out, args.kernels.parent / "hipparcos")
+    return _say(f"wrote {len(result['stars'])} nearby stars to {args.out}")
+
+
+def galactic_centre_pictures(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Fetch the pictures of Sagittarius A* into ``public/pictures`` and write their manifest."""
+    result = fetch_galactic_centre_pictures(args.out, args.kernels.parent / "galactic-centre")
+    return _say(f"wrote {len(result['pictures'])} pictures of the Galaxy's centre to {args.out}")
+
+
 def telescope_pictures(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Fetch the telescopes' pictures into ``public/pictures`` and write their manifest."""
     result = fetch_telescope_pictures(args.out, args.kernels.parent / "telescope-pictures")
@@ -1383,6 +1408,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "life-pictures": (
         life_pictures,
         "write the stories' silhouettes (PhyloPic) and Wikipedia pages and pictures",
+        "output JSON file",
+    ),
+    "life-museums": (
+        life_museums,
+        "write photos of the stories' fossils from the museums that hold them (GBIF)",
         "output JSON file",
     ),
     "gbif-aggregate": (
@@ -1693,6 +1723,16 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "sun-images": (
         sun_images,
         "download SDO images of the Sun for the space view",
+        "the web app's public directory",
+    ),
+    "nearby-stars": (
+        nearby_stars,
+        "write the Hipparcos stars with well-measured distances, to draw them in 3D round the Sun",
+        "the web app's public directory",
+    ),
+    "galactic-centre-pictures": (
+        galactic_centre_pictures,
+        "download ESO's pictures of the Milky Way's black hole (CC BY 4.0) for its card",
         "the web app's public directory",
     ),
     "telescope-pictures": (

@@ -282,6 +282,14 @@
       ]
     },
     {
+      "id": "galactic-centre-pictures",
+      "title": "Pictures of the Milky Way’s black hole",
+      "schema": "galactic-centre-pictures.schema.json",
+      "files": [
+        "galactic-centre-pictures.json"
+      ]
+    },
+    {
       "id": "genomes-aadr",
       "title": "Dated ancient genomes",
       "schema": "genomes-aadr.schema.json",
@@ -481,6 +489,14 @@
       ]
     },
     {
+      "id": "life-museums",
+      "title": "Photos of the animals’ fossils from their museums",
+      "schema": "life-museums.schema.json",
+      "files": [
+        "life-stories/museums.json"
+      ]
+    },
+    {
       "id": "life-pictures",
       "title": "Pictures for the animals’ stories",
       "schema": "life-pictures.schema.json",
@@ -537,6 +553,14 @@
       "schema": "near-earth.schema.json",
       "files": [
         "near-earth.json"
+      ]
+    },
+    {
+      "id": "nearby-stars",
+      "title": "The stars round the Sun in 3D",
+      "schema": "nearby-stars.schema.json",
+      "files": [
+        "nearby-stars.json"
       ]
     },
     {
