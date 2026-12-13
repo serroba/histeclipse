@@ -290,6 +290,14 @@
       ]
     },
     {
+      "id": "flight",
+      "title": "Places of Flight, four times’ finds",
+      "schema": "flight.schema.json",
+      "files": [
+        "flight.json"
+      ]
+    },
+    {
       "id": "flowers",
       "title": "Places of the flowering plants’ finds",
       "schema": "flowers.schema.json",

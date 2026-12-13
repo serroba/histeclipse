@@ -161,6 +161,11 @@
       "writes": ["public/data/first-animals.json"],
       "fetches": ["gws.gplates.org"]
     },
+    "histeclipse-pipeline flight": {
+      "what": "write Flight, four times' finds' places, and where each lay at its time (PALEOMAP)",
+      "writes": ["public/data/flight.json"],
+      "fetches": ["gws.gplates.org"]
+    },
     "histeclipse-pipeline synapsids": {
       "what": "write the road to mammals' finds' places, and where each lay at its time (PALEOMAP)",
       "writes": ["public/data/synapsids.json"],

@@ -371,6 +371,14 @@ const CONTRACTS: readonly Contract[] = [
     files: ['synapsids.json'],
   },
   {
+    id: 'flight',
+    title: 'Places of Flight, four times’ finds',
+    description:
+      'Where each find of the Flight, four times story was made, from the argued Devonian jaws of Rhyniognatha and the first winged insects to the bats of the Eocene: from its paper or the Paleobiology Database; each place with its position every 5 million years back on the PALEOMAP reconstruction.',
+    schema: PalaeozoicFindsSchema,
+    files: ['flight.json'],
+  },
+  {
     id: 'snowball',
     title: 'Places of the snowball glaciations',
     description:

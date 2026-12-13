@@ -50,6 +50,7 @@ from histeclipse_pipeline.feathers import fetch_feathers
 from histeclipse_pipeline.figure_depths import fetch_figure_depths
 from histeclipse_pipeline.find_figures import write_find_figures
 from histeclipse_pipeline.first_animals import fetch_first_animals
+from histeclipse_pipeline.flight import fetch_flight
 from histeclipse_pipeline.flowers import fetch_flowers
 from histeclipse_pipeline.fossils import fetch_fossils
 from histeclipse_pipeline.galactic_centre_pictures import (
@@ -444,6 +445,12 @@ def first_animals(args: Arguments) -> int:  # pragma: no cover - needs network a
     """Write the first animals' finds' places, and where each lay at its time (PALEOMAP)."""
     count = fetch_first_animals(args.out)
     return _say(f"wrote {count} first animals' finds' places to {args.out}")
+
+
+def flight(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write Flight, four times' finds' places, and where each lay at its time (PALEOMAP)."""
+    count = fetch_flight(args.out)
+    return _say(f"wrote {count} flight finds' places to {args.out}")
 
 
 def synapsids(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1321,6 +1328,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "synapsids": (
         synapsids,
         "write the road to mammals' finds' places, and where each lay at its time (PALEOMAP)",
+        "output JSON file",
+    ),
+    "flight": (
+        flight,
+        "write Flight, four times' finds' places, and where each lay at its time (PALEOMAP)",
         "output JSON file",
     ),
     "sea-returns": (
