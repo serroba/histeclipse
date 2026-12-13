@@ -83,7 +83,7 @@ export function figureCard(figure: FigureInSpace, go: FigureGoes): MarkerCardCon
         explain: 'Out beside the figure, its stars spread in depth',
         run: go.beside,
       },
-      { label: 'Put it away', explain: 'Stay here, without the figure', run: go.close },
+      { label: 'Put it away', explain: 'Back to Earth, without the figure', run: go.close },
     ],
   };
 }

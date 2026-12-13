@@ -44,6 +44,7 @@ function mounted() {
           layOutNames: () => undefined,
           requestRender: () => undefined,
           spaceToScene: () => null,
+          holdFigure: () => undefined,
         } as unknown as LayerHost),
     },
     notify,
