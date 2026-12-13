@@ -10,9 +10,9 @@ import * as v from 'valibot';
 
 import { getJson, type Fetch } from '../util/fetchJson';
 import { HEADER_ADDED } from './header';
+import { citedSource, words } from './humanText';
 import { HUMAN_SPECIES, kaRange, MethodIds } from './humanClaims';
 
-const words = (most: number) => v.pipe(v.string(), v.minLength(1), v.maxLength(most));
 const ka = v.pipe(v.number(), v.minValue(0));
 const Source = v.strictObject({
   citation: words(120),
@@ -34,7 +34,7 @@ const DNA_NAMES: Readonly<Record<DnaKind, string>> = {
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const GenomesSchema = v.pipe(
   v.strictObject({
-    schemaVersion: v.literal(1),
+    schemaVersion: v.literal(2),
     ...HEADER_ADDED,
     about: words(800),
     genomes: v.array(
@@ -128,7 +128,7 @@ function genomeLine(genome: Genome): string {
   ].filter((part) => part !== null);
   const dating = genome.dating === undefined ? '' : ` Dated: ${genome.dating}`;
   const note = genome.note === undefined ? '' : ` ${genome.note}`;
-  return `${read} (${details.join(', ')}). ${genome.showed} (${genome.source.citation})${dating}${note}`;
+  return `${read} (${details.join(', ')}). ${genome.showed} (${citedSource(genome.source)})${dating}${note}`;
 }
 
 /** A site card's rows for its genomes, and their papers and data as links. */
@@ -156,7 +156,7 @@ export function genomeRows(
           (item) =>
             [
               `${item.stance === 'supports' ? 'Supports' : 'Challenges'} (${genome.label})`,
-              `${item.text} (${item.source.citation})`,
+              `${item.text} (${citedSource(item.source)})`,
             ] as const,
         ),
       ]),

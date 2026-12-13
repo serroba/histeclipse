@@ -141,10 +141,10 @@ test('a find opens its card: its claim, its source, its rivals and a picture @ac
   await test.step('Then its card gives the claim with its source, and the rival date', async () => {
     await expect(card).toBeVisible();
     await expect(card.getByRole('heading', { name: 'Madjedbebe' })).toBeVisible();
-    await expect(card.getByRole('link', { name: 'Clarkson et al. 2017, Nature' })).toHaveAttribute(
-      'href',
-      /^https:\/\/doi\.org\/10\./,
-    );
+    // The paper is linked where the card names it (#1644) and again among its links.
+    await expect(
+      card.getByRole('link', { name: 'Clarkson et al. 2017, Nature' }).first(),
+    ).toHaveAttribute('href', /^https:\/\/doi\.org\/10\./);
     await expect(card).toContainText('One answer to “When did people first reach Australia?”');
     await expect(card).toContainText('O’Connell et al. 2018, PNAS');
     await expect(card.getByRole('link', { name: 'Wikipedia' })).toBeVisible();
@@ -262,10 +262,10 @@ test('routes argued for are drawn side by side, each opening its card with its s
   });
   await test.step('Then its card gives whose argument it is, and the other answer', async () => {
     await expect(card.getByRole('heading', { name: 'Southern route' })).toBeVisible();
-    await expect(card.getByRole('link', { name: 'Macaulay et al. 2005, Science' })).toHaveAttribute(
-      'href',
-      'https://doi.org/10.1126/science.1109792',
-    );
+    // Linked where the card names it (#1644), in its evidence too, and among its links: the last.
+    await expect(
+      card.getByRole('link', { name: 'Macaulay et al. 2005, Science' }).last(),
+    ).toHaveAttribute('href', 'https://doi.org/10.1126/science.1109792');
     await expect(card).toContainText('Northern route (Pagani et al. 2015, AJHG)');
     await expect(card).toContainText('Drawn approximately');
   });
@@ -273,7 +273,9 @@ test('routes argued for are drawn side by side, each opening its card with its s
     await expect(card).toContainText('Genetic evidence');
     await expect(card).toContainText('Archaeology');
     await expect(card).toContainText('Against');
-    await expect(card.getByRole('link', { name: 'Malaspinas et al. 2016, Nature' })).toBeVisible();
+    await expect(
+      card.getByRole('link', { name: 'Malaspinas et al. 2016, Nature' }).last(),
+    ).toBeVisible();
   });
   await test.step('When they go to 5,000 years ago, no route is drawn', async () => {
     await page.goto('./?ma=0.005&scale=ice&layers=humans');

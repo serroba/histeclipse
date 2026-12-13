@@ -151,6 +151,14 @@
       "writes": ["public/data/volcanoes.json", "public/data/volcano-details.json"],
       "fetches": ["volcano.si.edu", "webservices.volcano.si.edu"]
     },
+    "histeclipse-pipeline volcano-citations": {
+      "what": "link the studies the volcano summaries name to their DOIs, where Crossref is certain",
+      "writes": [
+        "public/data/volcano-details.json",
+        "data-pipeline/src/histeclipse_pipeline/volcano_citations.json"
+      ],
+      "fetches": ["api.crossref.org"]
+    },
     "histeclipse-pipeline planet-maps": {
       "what": "write the bodies' maps from their missions (MESSENGER, Viking, Cassini, BMNG, LRO)",
       "writes": ["public/textures"],
@@ -175,7 +183,7 @@
       "fetches": ["asc-pds-services.s3.us-west-2.amazonaws.com", "astrogeology.usgs.gov"]
     },
     "histeclipse-pipeline relief-tiles": {
-      "what": "cut today's heights (ETOPO 2022, 2' and 4') into tiles for the ice-age globe close up",
+      "what": "cut today's heights ([ETOPO 2022](doi:10.25921/fd45-gt74), 2' and 4') into tiles for the ice-age globe close up",
       "writes": ["public/textures/relief-tiles"],
       "fetches": ["doi.org", "naciscdn.org", "www.ngdc.noaa.gov"]
     },
@@ -280,7 +288,7 @@
       ]
     },
     "histeclipse-pipeline polarity": {
-      "what": "write the geomagnetic polarity time scale (GTS 2020, via PmagPy)",
+      "what": "write the geomagnetic polarity time scale ([GTS 2020](doi:10.1016/B978-0-12-824360-2.00005-X), via [PmagPy](doi:10.1002/2016GC006307))",
       "writes": ["public/data/polarity.json"],
       "fetches": ["github.com", "raw.githubusercontent.com"]
     },
@@ -410,7 +418,7 @@
       ]
     },
     "histeclipse-pipeline deep-air": {
-      "what": "write CO2 and O2 over the last 540 million years (Foster 2017; Mills 2023)",
+      "what": "write CO2 and O2 over the last 540 million years ([Foster 2017](doi:10.1038/ncomms14845); [Mills 2023](doi:10.1146/annurev-earth-032320-095425))",
       "writes": ["public/data/air-deep.json"],
       "fetches": ["raw.githubusercontent.com", "static-content.springer.com"]
     },
@@ -430,7 +438,7 @@
       "fetches": ["doi.org", "doi.pangaea.de"]
     },
     "histeclipse-pipeline phanda": {
-      "what": "write Phanerozoic GMST by stage with its percentiles (PhanDA, Judd et al. 2024)",
+      "what": "write Phanerozoic GMST by stage with its percentiles (PhanDA, [Judd et al. 2024](doi:10.1126/science.adk3705))",
       "writes": ["public/data/phanda"],
       "fetches": ["doi.org", "github.com", "raw.githubusercontent.com"]
     },
@@ -455,12 +463,12 @@
       "fetches": ["dataverse.harvard.edu", "doi.org"]
     },
     "histeclipse-pipeline dispersal": {
-      "what": "write a dispersal model's arrival times (Timmermann & Friedrich 2016, CC BY-NC)",
+      "what": "write a dispersal model's arrival times ([Timmermann & Friedrich 2016](doi:10.1038/nature19365), CC BY-NC)",
       "writes": ["public/data/dispersal"],
       "fetches": ["climatedata.ibs.re.kr"]
     },
     "histeclipse-pipeline iceoutlines": {
-      "what": "write ice-sheet outlines for 18 Quaternary time slices (Batchelor et al. 2019)",
+      "what": "write ice-sheet outlines for 18 Quaternary time slices ([Batchelor et al. 2019](doi:10.1038/s41467-019-11601-2))",
       "writes": ["public/data/icesheets"],
       "fetches": ["osf.io"]
     },
@@ -485,12 +493,12 @@
       "fetches": ["dap.ceda.ac.uk", "doi.org", "www.star.nesdis.noaa.gov", "zenodo.org"]
     },
     "histeclipse-pipeline sealevel-2000y": {
-      "what": "write global sea level over the last 3,000 years (Kopp et al. 2016)",
+      "what": "write global sea level over the last 3,000 years ([Kopp et al. 2016](doi:10.1073/pnas.1517056113))",
       "writes": ["public/data/sealevel-2000y"],
       "fetches": ["doi.org", "github.com", "raw.githubusercontent.com"]
     },
     "histeclipse-pipeline sealevel-budget": {
-      "what": "write Frederikse et al. 2020's budget (all rights reserved: keep it out of public/)",
+      "what": "write [Frederikse et al. 2020](doi:10.1038/s41586-020-2591-3)'s budget (all rights reserved: keep it out of public/)",
       "writes": ["data-pipeline/.cache (all rights reserved: for checking, never served)"],
       "fetches": ["dap.ceda.ac.uk", "doi.org", "www.star.nesdis.noaa.gov", "zenodo.org"]
     },
@@ -500,17 +508,17 @@
       "fetches": ["doi.pangaea.de", "www.metoffice.gov.uk", "www.ncei.noaa.gov"]
     },
     "histeclipse-pipeline holocene-stacks": {
-      "what": "write the Holocene temperature conundrum (Temp12k, LGMR, Bova et al. 2021)",
+      "what": "write the Holocene temperature conundrum (Temp12k, LGMR, [Bova et al. 2021](doi:10.1038/s41586-020-03155-x))",
       "writes": ["public/data/holocene-stacks"],
       "fetches": ["doi.org", "static-content.springer.com", "www.ncei.noaa.gov"]
     },
     "histeclipse-pipeline paleotemp": {
-      "what": "write surface temperature maps for 100 steps since 540 Ma (Scotese 2022)",
+      "what": "write surface temperature maps for 100 steps since 540 Ma ([Scotese 2022](doi:10.5281/zenodo.5718392))",
       "writes": ["public/data/paleotemp"],
       "fetches": ["zenodo.org"]
     },
     "histeclipse-pipeline krapp": {
-      "what": "write land temperature maps for the last 800,000 years (Krapp et al. 2021)",
+      "what": "write land temperature maps for the last 800,000 years ([Krapp et al. 2021](doi:10.1038/s41597-021-01009-3))",
       "writes": ["public/data/krapp"],
       "fetches": ["zenodo.org"]
     },
@@ -597,7 +605,7 @@
       "fetches": ["digital.csic.es", "doi.org"]
     },
     "histeclipse-pipeline ar6-sealevel": {
-      "what": "write sea level projected to 2150 by SSP (IPCC AR6, Garner et al. 2021)",
+      "what": "write sea level projected to 2150 by SSP (IPCC AR6, [Garner et al. 2021](doi:10.5281/zenodo.5914709))",
       "writes": ["public/data/sealevel-projections"],
       "fetches": ["doi.org", "zenodo.org"]
     },
@@ -612,7 +620,7 @@
       "fetches": ["dap.ceda.ac.uk", "doi.org"]
     },
     "histeclipse-pipeline ocean-heat": {
-      "what": "write ocean heat content since 1955 (IAP, NCEI) and the heat inventory (IGCC 2025)",
+      "what": "write ocean heat content since 1955 (IAP, NCEI) and the heat inventory ([IGCC 2025](doi:10.5281/zenodo.21494229))",
       "writes": ["public/data/ocean-heat"],
       "fetches": ["doi.org", "www.ncei.noaa.gov", "www.ocean.iap.ac.cn", "zenodo.org"]
     },
@@ -628,7 +636,7 @@
       ]
     },
     "histeclipse-pipeline glaciers": {
-      "what": "write glacier mass change by region 2000-2023 (GlaMBIE, Hugonnet et al. 2021)",
+      "what": "write glacier mass change by region 2000-2023 (GlaMBIE, [Hugonnet et al. 2021](doi:10.1038/s41586-021-03436-z))",
       "writes": ["public/data/glaciers"],
       "fetches": [
         "climate.rutgers.edu",
@@ -728,7 +736,7 @@
       "fetches": ["cdn.esahubble.org", "cdn.esawebb.org", "esahubble.org", "esawebb.org"]
     },
     "histeclipse-plates": {
-      "what": "write where the continents were, every 5 Myr back to 1.8 Ga (Merdith et al. 2021)",
+      "what": "write where the continents were, every 5 Myr back to 1.8 Ga ([Merdith et al. 2021](doi:10.1016/j.earscirev.2020.103477))",
       "writes": ["public/data/plates"],
       "fetches": ["doi.org", "zenodo.org"]
     },
@@ -743,7 +751,7 @@
       "fetches": []
     },
     "histeclipse-snowball-sites": {
-      "what": "write the snowball glaciations' places, and where each lay at its time (Cao et al. 2024)",
+      "what": "write the snowball glaciations' places, and where each lay at its time ([Cao et al. 2024](doi:10.1016/j.gsf.2024.101922))",
       "writes": ["public/data/snowball.json"],
       "fetches": []
     }
