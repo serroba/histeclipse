@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Cave } from '../../data/caves';
 import { ingrown, type CaveDates } from '../../data/caveDates';
 import type { MarkerCardContent } from '../../ui/markerCard';
-import { caveDatesLoader, chemistryStep } from './chemistryStep';
+import { chemistryStep } from './chemistryStep';
 
 const cave: Cave = {
   id: 1,
@@ -95,19 +95,5 @@ describe('the step from a cave’s card to its uranium–thorium measurements (#
     await vi.waitFor(() => {
       expect(notify).toHaveBeenCalledWith('Could not load the caves’ dates: offline');
     });
-  });
-});
-
-describe('the dates’ file, read once', () => {
-  it('reads it once, and again only after a failure', async () => {
-    const load = vi
-      .fn<() => Promise<CaveDates>>()
-      .mockRejectedValueOnce(new Error('offline'))
-      .mockResolvedValue(data);
-    const dates = caveDatesLoader(load);
-    await expect(dates()).rejects.toThrow('offline');
-    await expect(dates()).resolves.toBe(data);
-    await expect(dates()).resolves.toBe(data);
-    expect(load).toHaveBeenCalledTimes(2);
   });
 });

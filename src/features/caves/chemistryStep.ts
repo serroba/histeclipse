@@ -11,21 +11,6 @@ import { errorMessage } from '../../util/errors';
 import { caveDatesOf, chemistryCard, chemistryDrawing } from './chemistry';
 import { chemistryModel } from './chemistryModel';
 
-/** The dates' file, read once and kept; asked again only after a failure. */
-export function caveDatesLoader(load: () => Promise<CaveDates>): () => Promise<CaveDates> {
-  let loading: Promise<CaveDates> | null = null;
-  return () => {
-    if (loading === null) {
-      const started = load();
-      loading = started;
-      started.catch(() => {
-        loading = null;
-      });
-    }
-    return loading;
-  };
-}
-
 export interface ChemistryOptions {
   readonly dates: () => Promise<CaveDates>;
   readonly show: (content: MarkerCardContent) => void;

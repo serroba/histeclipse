@@ -33,6 +33,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline check-pins` | report which living files (updated in place upstream) no longer match their pins | `a report, for the weekly check-pins issue` | nothing | none |
 | `histeclipse-pipeline co2-archive` | write CO2 estimates by method from the Paleo-CO2 Data Archive (CC BY 4.0) | `public/data/air-co2-archive.json` | `doi.org`<br>`zenodo.org` | none |
 | `histeclipse-pipeline comets` | take each comet's orbit at each return (Halley's back to 240 BCE) from JPL Horizons | `public/data/comets.json`<br>`test-vectors/comets.json` | `ssd.jpl.nasa.gov` | none |
+| `histeclipse-pipeline core-profiles` | write five cores' measured lead-210 and caesium-137 profiles (CC BY 3.0 and 4.0) | `public/data/core-profiles.json` | `doi.pangaea.de` | none |
 | `histeclipse-pipeline cores` | write cores dated by lead-210 and caesium-137 (the Foucher 2021 compilation, CC BY 4.0) | `public/data/cores.json` | `download.pangaea.de` | none |
 | `histeclipse-pipeline crater-skin` | write Chicxulub's crater close up: CC0 rock and ground textures, packed | `public/textures/crater-skin-detail.webp`<br>`public/textures/crater-skin-normals.webp` | `dl.polyhaven.org` | none |
 | `histeclipse-pipeline deep-air` | write CO2 and O2 over the last 540 million years ([Foster 2017](https://doi.org/10.1038/ncomms14845); [Mills 2023](https://doi.org/10.1146/annurev-earth-032320-095425)) | `public/data/air-deep.json` | `raw.githubusercontent.com`<br>`static-content.springer.com` | none |

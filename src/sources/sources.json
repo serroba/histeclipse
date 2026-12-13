@@ -61,6 +61,12 @@
     "url": "https://doi.org/10.1103/PhysRevX.9.031040",
     "licence": "CC BY 4.0"
   },
+  "affouriBl1210": {
+    "name": "Radionuclides of core BL12-10, El Bibane Lagoon (Affouri et al. 2017, PANGAEA)",
+    "kind": "dataset",
+    "url": "https://doi.org/10.1594/PANGAEA.876042",
+    "licence": "CC BY 3.0"
+  },
   "aitken1964": {
     "name": "Aitken, Tite & Reid 1964",
     "kind": "paper",
@@ -80,6 +86,12 @@
     "name": "Alexander et al. 2012",
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.1223474"
+  },
+  "alexandrin2018": {
+    "name": "Alexandrin et al. 2018",
+    "kind": "paper",
+    "url": "https://doi.org/10.3389/feart.2018.00158",
+    "licence": "CC BY 4.0"
   },
   "algeo2007": {
     "name": "Algeo et al. 2007",
@@ -431,6 +443,12 @@
     "name": "Black et al. 2012",
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.epsl.2011.12.001"
+  },
+  "black2014": {
+    "name": "Black & Buesseler 2014",
+    "kind": "paper",
+    "url": "https://doi.org/10.5194/bg-11-5123-2014",
+    "licence": "CC BY 3.0"
   },
   "blackburn2013": {
     "name": "Blackburn et al. 2013",
@@ -2667,6 +2685,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/ngeo1305"
   },
+  "milzer2014": {
+    "name": "Milzer et al. 2014",
+    "kind": "paper",
+    "url": "https://doi.org/10.5194/cp-10-305-2014",
+    "licence": "CC BY 3.0"
+  },
   "mitTess": {
     "name": "MIT: TESS",
     "kind": "reference",
@@ -3672,6 +3696,12 @@
     "name": "Ryberg & Taylor 2007",
     "kind": "paper",
     "url": "https://doi.org/10.3133/ofr20071047SRP080"
+  },
+  "sabatierSan11p1": {
+    "name": "Radionuclides of core SAN11P1, Lake Saint-André (Sabatier et al. 2014, PANGAEA)",
+    "kind": "dataset",
+    "url": "https://doi.org/10.1594/PANGAEA.836158",
+    "licence": "CC BY 3.0"
   },
   "saganMullen1972": {
     "name": "Sagan & Mullen 1972",

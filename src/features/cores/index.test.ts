@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import served from '../../../public/data/cores.json';
+import profiles from '../../../public/data/core-profiles.json';
 import type { CoreMark } from '../../data/cores';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
 import { astronomicalYear } from '../../time/year';
@@ -16,7 +17,7 @@ const bombs: ViewState = { ...on, time: moveToYear(on.time, astronomicalYear(196
 const JD = 2451545;
 
 /** A context that records what the feature asks of the app (#380): no globe, no page. */
-function fakeContext(options: { readonly failing?: boolean } = {}) {
+function fakeContext(options: { readonly failing?: boolean; readonly noProfiles?: boolean } = {}) {
   const drawn: (readonly CoreMark[] | null)[] = [];
   const cards: MarkerCardContent[] = [];
   const refresh = vi.fn();
@@ -26,10 +27,13 @@ function fakeContext(options: { readonly failing?: boolean } = {}) {
   });
   const context = {
     base: '/',
-    fetchJson: () =>
-      options.failing === true
+    fetchJson: (url: string) =>
+      options.failing === true ||
+      (options.noProfiles === true && url.endsWith('core-profiles.json'))
         ? Promise.reject(new Error('offline'))
-        : Promise.resolve(new Response(JSON.stringify(served))),
+        : Promise.resolve(
+            new Response(JSON.stringify(url.endsWith('core-profiles.json') ? profiles : served)),
+          ),
     globe: {
       addLayer: () => ({ update: (marks: readonly CoreMark[] | null) => drawn.push(marks) }),
     },
@@ -42,8 +46,8 @@ function fakeContext(options: { readonly failing?: boolean } = {}) {
   return { context, drawn, cards, refresh, view: () => view };
 }
 
-async function loaded(state: ViewState) {
-  const fake = fakeContext();
+async function loaded(state: ViewState, options: { readonly noProfiles?: boolean } = {}) {
+  const fake = fakeContext(options);
   const shown = coresFeature.mount(fake.context, fake.context);
   shown.show?.(state, JD);
   await vi.waitFor(() => {
@@ -95,6 +99,9 @@ describe('the sediment cores as a feature (#1502)', () => {
     );
     if (butrint === undefined) throw new Error('no core with a marker and a rate');
     shown.pick?.(String(butrint.index));
+    await vi.waitFor(() => {
+      expect(cards).toHaveLength(1);
+    });
     const card = cards.at(-1);
     expect(card?.title).toBe(butrint.core.name);
     expect(card?.model?.caption).toMatch(/not the measured profile/);
@@ -107,7 +114,34 @@ describe('the sediment cores as a feature (#1502)', () => {
     method?.related?.[0]?.run();
     expect(view().dated).toBe('pb210-cs137');
     shown.pick?.('99999');
+    await Promise.resolve();
     expect(cards.at(-1)).toBe(method);
+  });
+
+  it('Given a core with a measured profile, Then its card says what was measured and draws it (#1657)', async () => {
+    const { shown, cards } = await loaded(bombs);
+    const index = served.cores.findIndex((core) => core.name === 'Trondheimsfjord');
+    shown.pick?.(String(index));
+    await vi.waitFor(() => {
+      expect(cards).toHaveLength(1);
+    });
+    const card = cards.at(-1);
+    expect(card?.facts.find(([name]) => name === 'Measured')?.[1]).toMatch(
+      /^17 depths: excess lead-210 as the table gives it, and caesium-137, in Bq\/kg, with their errors \(.+, the supplement's table, core MC 99-1\)$/,
+    );
+    expect(card?.links[0]?.href).toBe('https://doi.org/10.5194/cp-10-305-2014');
+    expect(card?.model?.caption).toMatch(/The dots are measured/);
+    expect(card?.model?.caption).not.toMatch(/not the measured profile/);
+  });
+
+  it('Given the profiles cannot be loaded, Then the core’s card opens without them', async () => {
+    const { shown, cards } = await loaded(bombs, { noProfiles: true });
+    const index = served.cores.findIndex((core) => core.name === 'Trondheimsfjord');
+    shown.pick?.(String(index));
+    await vi.waitFor(() => {
+      expect(cards).toHaveLength(1);
+    });
+    expect(cards[0]?.facts.some(([name]) => name === 'Measured')).toBe(false);
   });
 
   it('Given a dating method picked, Then by lead-210 and caesium-137 every core, by another none, said so, and every core again', async () => {
