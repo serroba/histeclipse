@@ -372,6 +372,14 @@ test('a link goes in to Sagittarius A*, its stars going round it, and its card g
     await expect(card).toBeVisible();
     await expect(card).toContainText('S2 goes round in 16 seconds');
   });
+  await test.step('And it lays the telescope’s picture over the black hole, and takes it away', async () => {
+    await page.getByRole('button', { name: 'Lay the telescope’s picture over it' }).click();
+    await expect(page).toHaveURL(/centre=eht/);
+    const card = page.getByRole('dialog', { name: 'The stars round Sagittarius A*' });
+    await expect(card).toContainText('51.8 ± 2.3 microarcseconds');
+    await page.getByRole('button', { name: 'Take the picture away' }).click();
+    await expect(page).toHaveURL(/centre=sgra/);
+  });
   await test.step('And it stands back to see the orbits, then goes back to Earth', async () => {
     await page.getByRole('button', { name: 'Stand back to see the orbits' }).click();
     await expect(page).toHaveURL(/cam=[\d.-]+,[\d.-]+,1\d{8}/);

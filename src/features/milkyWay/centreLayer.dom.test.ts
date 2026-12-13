@@ -1,19 +1,20 @@
 // @vitest-environment happy-dom
-import { type BufferAttribute, Matrix4, PerspectiveCamera, Scene, Vector3 } from 'three';
+import {
+  type BufferAttribute,
+  type CubeCamera,
+  Matrix4,
+  PerspectiveCamera,
+  Scene,
+  Vector3,
+} from 'three';
 import { describe, expect, it, vi } from 'vitest';
 
 import { auOf, KM_PER_AU, skyAxes, starAt } from '../../astro/starOrbits';
 import type { SStar, SStars } from '../../data/sStars';
 import type { LayerHost } from '../../globe/layerHost';
 import { placementMatrix, sunInModel } from './galaxyPlacement';
-import {
-  centreLayer,
-  centreMatrix,
-  dotTexture,
-  orbitLines,
-  ringTexture,
-  SHADOW,
-} from './centreLayer';
+import { centreLayer, centreMatrix, dotTexture, orbitLines } from './centreLayer';
+import { photoMatrix } from './ehtPicture';
 
 type Triple = readonly [number, number, number];
 
@@ -64,6 +65,7 @@ function host(toScene: ((km: Triple) => Triple) | null) {
   const hooks: (() => void)[] = [];
   const holdPoint = vi.fn<(focus: string, at: Vector3 | null) => void>();
   const requestRender = vi.fn();
+  const captureAround = vi.fn<(camera: CubeCamera) => void>();
   const fake = {
     scene,
     camera: new PerspectiveCamera(35, 1, 1e-4, 2e15),
@@ -74,8 +76,12 @@ function host(toScene: ((km: Triple) => Triple) | null) {
     requestRender,
     spaceToScene: () => toScene,
     holdPoint,
-  } as unknown as LayerHost<'holdPoint'>;
-  return { fake, scene, container, holdPoint, requestRender };
+    captureAround,
+  } as unknown as LayerHost<'holdPoint' | 'captureAround'>;
+  const drawn = () => {
+    for (const hook of hooks) hook();
+  };
+  return { fake, scene, container, holdPoint, requestRender, captureAround, drawn };
 }
 
 const SUN_KM: Triple = [1.2e8, -8e7, -3.5e7];
@@ -109,17 +115,79 @@ describe('the black hole and its stars', () => {
     expect(s2[0]).toBeGreaterThan(s39[0] ?? 1);
   });
 
-  it('pictures the shadow black, the ring bright round it, and the stars as soft dots', () => {
-    const ring = ringTexture(64).image.data as Uint8Array;
-    const at = (x: number, y: number) => ring.slice((y * 64 + x) * 4, (y * 64 + x) * 4 + 4);
-    // The middle: black and solid. The shadow's edge is at a quarter of the width from the middle.
-    expect([...at(32, 32)]).toEqual([0, 0, 0, 255]);
-    expect(Math.max(...[16, 17, 18].map((r) => at(32 + r, 32)[0] ?? 0))).toBeGreaterThan(200);
-    expect(at(63, 32)[3]).toBeLessThan(120);
+  it('pictures the stars as soft dots', () => {
     const dot = dotTexture(32).image.data as Uint8Array;
     expect(dot[(16 * 32 + 16) * 4 + 3]).toBe(255);
     expect(dot[3]).toBe(0);
-    expect(SHADOW).toBeCloseTo(2.598, 3);
+  });
+
+  it('lays the telescope’s picture north up, east left, its ring 51.8 µas across', () => {
+    const matrix = photoMatrix(8.32);
+    const right = new Vector3(0.5, 0, 0).applyMatrix4(matrix);
+    const up = new Vector3(0, 0.5, 0).applyMatrix4(matrix);
+    // Up is north (the sky's first axis), right is west (against its second).
+    expect(up.y).toBe(0);
+    expect(up.x).toBeGreaterThan(0);
+    expect(right.y).toBeLessThan(0);
+    // The ring, 234 of the picture's 640 pixels from its middle, 25.9 µas at 8.32 kpc: 0.2155 AU.
+    expect((up.x * 234) / 640).toBeCloseTo(25.9e-6 * 8320, 6);
+  });
+
+  it('takes the sky round the black hole once it is drawn, without its own light in it', () => {
+    const { fake, scene, captureAround, drawn } = host(toScene);
+    const layer = centreLayer(fake);
+    drawn();
+    expect(captureAround).not.toHaveBeenCalled();
+    let lensSeen: boolean | null = null;
+    captureAround.mockImplementation(() => {
+      const group = scene.getObjectByName('galactic-centre');
+      lensSeen = group?.children[3]?.visible ?? null;
+    });
+    layer.update({ stars: STARS, year: 2020, sunKm: SUN_KM });
+    drawn();
+    drawn();
+    expect(captureAround).toHaveBeenCalledOnce();
+    expect(lensSeen).toBe(false);
+    const group = scene.getObjectByName('galactic-centre');
+    expect(group?.children[3]?.visible).toBe(true);
+    // Taken from the black hole.
+    const cube = captureAround.mock.calls[0]?.[0];
+    expect(cube?.position.toArray()).toEqual(
+      new Vector3().applyMatrix4(group?.matrix ?? new Matrix4()).toArray(),
+    );
+    expect(cube?.children.every((camera) => camera.layers.mask === 2)).toBe(true);
+  });
+
+  it('takes the sky again no more than four times a second, the last change always', () => {
+    vi.useFakeTimers();
+    try {
+      const { fake, captureAround, requestRender, drawn } = host(toScene);
+      const layer = centreLayer(fake);
+      layer.update({ stars: STARS, year: 2020, sunKm: SUN_KM });
+      drawn();
+      layer.update({ stars: STARS, year: 2020.01, sunKm: SUN_KM });
+      drawn();
+      expect(captureAround).toHaveBeenCalledOnce();
+      requestRender.mockClear();
+      vi.advanceTimersByTime(300);
+      expect(requestRender).toHaveBeenCalledOnce();
+      drawn();
+      expect(captureAround).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('shows the telescope’s picture when it is asked for, and not otherwise', () => {
+    const { fake, scene } = host(toScene);
+    const layer = centreLayer(fake);
+    const photo = () => scene.getObjectByName('galactic-centre')?.children[4];
+    layer.update({ stars: STARS, year: 2020, sunKm: SUN_KM });
+    expect(photo()?.visible).toBe(false);
+    layer.update({ stars: STARS, year: 2020, sunKm: SUN_KM, photo: 'eht.webp' });
+    expect(photo()?.visible).toBe(true);
+    layer.update({ stars: STARS, year: 2020, sunKm: SUN_KM, photo: null });
+    expect(photo()?.visible).toBe(false);
   });
 
   it('moves its stars to where they are in the year, names them, and holds the black hole', () => {
@@ -130,7 +198,7 @@ describe('the black hole and its stars', () => {
     layer.update({ stars: STARS, year: 2018.33, sunKm: SUN_KM });
     expect(group?.visible).toBe(true);
     expect(group?.children.every((child) => child.layers.isEnabled(1))).toBe(true);
-    const points = group?.children.at(-1) as unknown as {
+    const points = group?.children[2] as unknown as {
       geometry: { getAttribute(n: string): BufferAttribute };
     };
     const position = points.geometry.getAttribute('position');
