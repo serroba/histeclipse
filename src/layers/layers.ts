@@ -22,6 +22,7 @@ import { snowball } from './snowball';
 import { empires } from './empires';
 import { enso } from './enso';
 import { caves } from './caves';
+import { cores } from './cores';
 import { fossils } from './fossils';
 import { genomes } from './genomes';
 import { humans } from './humans';
@@ -88,6 +89,7 @@ const ALL = [
   flowers,
   trees,
   milkyWay,
+  cores,
 ] as const;
 
 export type Layer = (typeof ALL)[number]['id'];
@@ -120,7 +122,7 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
     name: 'Space',
     layers: [eclipses, orbits, spacecraft, asteroids, comets, heliosphere, milkyWay, telescopes],
   },
-  { name: 'Earth', layers: [rocks, plates, impacts, volcanoes, snowball, caves] },
+  { name: 'Earth', layers: [rocks, plates, impacts, volcanoes, snowball, caves, cores] },
   { name: 'Life', layers: [fossils, extinctions, feathers, flowers, trees] },
   { name: 'People', layers: [empires, ways, periods, dates, genomes, humans] },
   {
