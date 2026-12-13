@@ -14,6 +14,7 @@ import {
 } from '../../data/ancientGenomes';
 import type { Person } from '../../data/genomePeople';
 import { loadOnce } from '../../state/loadOnce';
+import { yearsAgo } from '../../sources/timeLadder';
 import { withDating, type Dating } from '../../ui/datingSteps';
 import type { MethodId } from '../../sources/datingMethods';
 import type { MarkerCardContent } from '../../ui/markerCard';
@@ -119,7 +120,13 @@ export const genomesFeature = feature({
           const show = (content: MarkerCardContent): void => {
             context.cards.show(content);
           };
-          show(withDating(card, { ...cardDating(context, people, south), only }, show));
+          show(
+            withDating(
+              card,
+              { ...cardDating(context, people, south), only, now: () => yearsAgo(at) },
+              show,
+            ),
+          );
         });
       },
       said: () => said,

@@ -15,6 +15,7 @@ import {
 } from '../../globe/layerHost';
 import { CALLOUT, globeOnScreen, ringPlaces, type Point } from './callouts';
 import type { Silhouette } from './lifePictures';
+import type { KinSilhouette } from './pictures';
 import { paintLiving, type LivingShown } from './lifeLiving';
 import { along, type Route } from './lifeSpread';
 import type { Mark } from './marks';
@@ -26,6 +27,8 @@ export interface LifeMarks {
   readonly marks: readonly Mark[];
   /** A kind's silhouette by its name, if it has one. */
   readonly silhouette: (name: string) => Silhouette | null;
+  /** The silhouette a kind's dot carries: its own, or its nearest ancestor's (#1662). */
+  readonly kin: (mark: Mark) => KinSilhouette | null;
   /** A dot, or a kind's picture, was tapped. */
   readonly pick: (mark: Mark) => void;
   /** The mark whose card is open, to show which it is. */
@@ -39,6 +42,10 @@ export interface LifeMarks {
 const SVG = 'http://www.w3.org/2000/svg';
 /** The most pictures round the globe at once. */
 const MOST_CALLOUTS = 16;
+/** The most dots that carry their kind's silhouette at once: the most telling marks' (#1662). */
+const MOST_BADGES = 24;
+/** A dot with its kind's silhouette is at least this wide, for the shape to read. */
+const BADGE_SIZE = 28;
 
 interface Callout {
   readonly dot: HTMLElement;
@@ -46,18 +53,39 @@ interface Callout {
   readonly line: SVGElement;
 }
 
-/** A site's dot: a button, larger with more finds. */
-function dotOf(mark: Mark, picked: boolean, pick: () => void): SurfacePin {
+/**
+ * A site's dot: a button, larger with more finds; with a silhouette, a disc wide enough to
+ * show the kind's shape in it.
+ */
+function dotOf(
+  mark: Mark,
+  picked: boolean,
+  kin: KinSilhouette | null,
+  pick: () => void,
+): SurfacePin {
   const element = document.createElement('button');
   element.type = 'button';
-  element.className = `empire-label life-mark is-${mark.kind}${picked ? ' is-picked' : ''}`;
-  element.title = mark.title;
+  const badge = kin === null ? '' : ` has-silhouette${kin.own ? '' : ' is-kin'}`;
+  element.className = `empire-label life-mark is-${mark.kind}${picked ? ' is-picked' : ''}${badge}`;
+  element.title =
+    kin === null || kin.own ? mark.title : `${mark.title} (shape of its relatives, ${kin.name})`;
   element.setAttribute('aria-label', mark.title);
-  const size = Math.round(Math.min(26, 9 + 3.2 * Math.sqrt(mark.finds)));
+  const silhouette = kin?.silhouette ?? null;
+  const finds = Math.round(Math.min(26, 9 + 3.2 * Math.sqrt(mark.finds)));
+  const size = silhouette === null ? finds : Math.max(BADGE_SIZE, finds);
   const dot = document.createElement('i');
   dot.className = 'life-dot';
   dot.style.width = `${String(size)}px`;
   dot.style.height = `${String(size)}px`;
+  if (silhouette !== null) {
+    const image = document.createElement('img');
+    image.className = 'life-silhouette';
+    image.src = silhouette.src;
+    image.alt = '';
+    image.decoding = 'async';
+    image.referrerPolicy = 'no-referrer';
+    dot.append(image);
+  }
   element.append(dot);
   element.addEventListener('click', (event) => {
     event.stopPropagation();
@@ -218,13 +246,16 @@ export const lifeMarksLayer: LayerFactory<LifeMarks | null> = (host) => {
       if (key === shownKey) return;
       shownKey = key;
       const dots = new Map<Mark, HTMLElement>();
+      let badges = 0;
       pins.show(
         shown === null
           ? null
           : [
               ...shown.marks.map((mark) => {
                 const picked = shown.picked?.node === mark.node && shown.picked.site === mark.site;
-                const pin = dotOf(mark, picked, () => {
+                const kin = mark.lead && badges < MOST_BADGES ? shown.kin(mark) : null;
+                if (kin !== null) badges++;
+                const pin = dotOf(mark, picked, kin, () => {
                   shown.pick(mark);
                 });
                 dots.set(mark, pin.element);

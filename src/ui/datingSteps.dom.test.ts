@@ -60,10 +60,34 @@ describe('"How was this dated?" on a record’s card (#1485)', () => {
       'Correlation: Tephrochronology',
     ]);
     expect(method?.action).toBeUndefined();
-    expect(method?.related?.map((step) => step.label)).toEqual(['Back to Somewhere']);
-    method?.related?.[0]?.run();
+    expect(method?.related?.map((step) => step.label)).toEqual([
+      'The time ladder: which clock reaches which years',
+      'Back to Somewhere',
+    ]);
+    method?.related?.at(-1)?.run();
     expect(shown[1]?.title).toBe('Somewhere');
     expect(shown[1]?.related?.[0]?.label).toBe('How was this dated? Tephrochronology');
+  });
+
+  it('Given a method’s card, Then the time ladder, marking the method and the moment shown, each clock a card that leads back (#1486)', () => {
+    const { shown, show } = opened();
+    withDating(
+      card,
+      { each: [['radiocarbon']], of: () => 'This eruption', now: () => 3_000 },
+      show,
+    ).related?.[0]?.run();
+    shown[0]?.related?.find((step) => step.label.startsWith('The time ladder'))?.run();
+    const ladder = shown[1];
+    expect(ladder?.title).toBe('The time ladder: which clock reaches which years');
+    expect(ladder?.model?.label).toMatch(
+      /At the moment shown, 3,000 years ago, \d+ of them reach it\.$/,
+    );
+    ladder?.related?.find((step) => step.label.startsWith('Tree rings'))?.run();
+    expect(shown[2]?.title).toBe('Tree rings: how it dates');
+    shown[2]?.related?.[0]?.run();
+    expect(shown[3]?.title).toBe(ladder?.title);
+    shown[3]?.related?.at(-1)?.run();
+    expect(shown[4]?.title).toBe('How was this dated? Radiocarbon');
   });
 
   it('Given radiocarbon and a way to calibrate, Then its card offers to carry an age across the curve', () => {
@@ -90,10 +114,14 @@ describe('"How was this dated?" on a record’s card (#1485)', () => {
     dated.related?.[0]?.run();
     expect(shown[0]?.related?.map((step) => step.label)).toEqual([
       'Carry VK1’s age across the curve',
+      'The time ladder: which clock reaches which years',
       'Back to Somewhere',
     ]);
     dated.related?.[1]?.run();
-    expect(shown[1]?.related?.map((step) => step.label)).toEqual(['Back to Somewhere']);
+    expect(shown[1]?.related?.map((step) => step.label)).toEqual([
+      'The time ladder: which clock reaches which years',
+      'Back to Somewhere',
+    ]);
   });
 
   it('Given the record’s card as it is now, Then the way back shows that, not the card as it was', () => {
@@ -104,7 +132,7 @@ describe('"How was this dated?" on a record’s card (#1485)', () => {
       { each: [['tephra']], of: () => 'This eruption', again: () => now },
       show,
     ).related?.[0]?.run();
-    shown[0]?.related?.[0]?.run();
+    shown[0]?.related?.at(-1)?.run();
     expect(shown[1]).toBe(now);
   });
 
@@ -130,6 +158,7 @@ describe('"How was this dated?" on a record’s card (#1485)', () => {
     const steps = shown[0]?.related ?? [];
     expect(steps.map((step) => step.label)).toEqual([
       'Show only what Uranium-series (U–Th) dated',
+      'The time ladder: which clock reaches which years',
       'Back to Somewhere',
     ]);
     steps[0]?.run();

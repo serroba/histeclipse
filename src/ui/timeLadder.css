@@ -1,0 +1,64 @@
+/* The time ladder (#1486; #382: CSS beside the code it styles): a bar for each clock across the
+   years it dates, on a scale of powers of ten, the moment shown across them. */
+.ladder-drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-size: 9px;
+}
+
+.ladder-drawing .ladder-grid {
+  stroke: rgb(220 225 235 / 0.15);
+}
+
+.ladder-drawing .ladder-mark,
+.ladder-drawing .ladder-axis {
+  fill: rgb(220 225 235 / 0.7);
+  text-anchor: middle;
+}
+
+.ladder-drawing .ladder-axis {
+  text-anchor: end;
+}
+
+.ladder-drawing .ladder-rung {
+  cursor: pointer;
+}
+
+.ladder-drawing .ladder-bar {
+  fill: rgb(140 200 255 / 0.55);
+  stroke: rgb(140 200 255 / 0.9);
+  stroke-width: 0.75;
+}
+
+.ladder-drawing .ladder-bar.is-open-young {
+  stroke-dasharray: 3 2;
+}
+
+.ladder-drawing .ladder-bar.is-open-old {
+  fill: rgb(140 200 255 / 0.35);
+}
+
+.ladder-drawing .ladder-rung.is-picked .ladder-bar {
+  fill: rgb(255 214 90 / 0.7);
+  stroke: rgb(255 228 150);
+}
+
+.ladder-drawing .ladder-rung.is-out .ladder-bar {
+  fill: rgb(140 150 170 / 0.25);
+  stroke: rgb(140 150 170 / 0.5);
+}
+
+.ladder-drawing .ladder-name {
+  fill: rgb(240 244 250);
+}
+
+.ladder-drawing .ladder-now {
+  stroke: rgb(255 120 120);
+  stroke-width: 1.5;
+}
+
+.ladder-drawing .ladder-now-label {
+  fill: rgb(255 160 160);
+  text-anchor: middle;
+}

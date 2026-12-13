@@ -338,6 +338,25 @@ describe('a site’s card in the story', () => {
     expect(marks()?.picked).toBeNull();
   });
 
+  it('pauses a story playing when a dot is picked, so its card stays (#1663)', async () => {
+    const { told, marks, card, stopPlay } = mount({}, true);
+    await told(LION, 10, 'Lion');
+    const [mark] = marks()?.marks ?? [];
+    if (mark === undefined) throw new Error('no marks');
+    marks()?.pick(mark);
+    expect(stopPlay).toHaveBeenCalledOnce();
+    expect(card()?.hidden).toBe(false);
+  });
+
+  it('does not stop what is not playing when a dot is picked', async () => {
+    const { told, marks, stopPlay } = mount();
+    await told(LION, 10, 'Lion');
+    const [mark] = marks()?.marks ?? [];
+    if (mark === undefined) throw new Error('no marks');
+    marks()?.pick(mark);
+    expect(stopPlay).not.toHaveBeenCalled();
+  });
+
   it('closes when the story moves to a step its site is not in', async () => {
     const { told, show, marks, card } = mount();
     await told(LION, 10, 'Lion');

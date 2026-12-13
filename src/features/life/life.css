@@ -614,6 +614,48 @@
   box-shadow: 0 0 0 3px rgb(255 255 255 / 0.35);
 }
 
+/* A kind's main dot carries its silhouette (#1662): a dark disc, ringed as its state is. */
+.life-mark.has-silhouette .life-dot {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-width: 2px;
+  background: rgb(16 24 40 / 0.88);
+}
+
+.life-mark.has-silhouette .life-silhouette {
+  width: 78%;
+  height: 78%;
+}
+
+.life-mark.is-focus.has-silhouette .life-dot {
+  background: #ffc53d;
+}
+
+/* On the yellow of the story's own animal, the silhouette stays dark. */
+.life-mark.is-focus.has-silhouette .life-silhouette {
+  filter: none;
+  opacity: 0.85;
+}
+
+.life-mark.is-began.has-silhouette .life-dot {
+  border-color: #fff;
+  background: rgb(16 24 40 / 0.88);
+}
+
+/* A relative's shape, not the kind's own: fainter, so it is not taken for a drawing of it. */
+.life-mark.is-kin .life-silhouette {
+  opacity: 0.6;
+}
+
+.life-mark.is-ended.has-silhouette .life-dot {
+  background: rgb(0 0 0 / 0.55);
+}
+
+.life-mark.is-ended.has-silhouette .life-silhouette {
+  opacity: 0.6;
+}
+
 .life-mark.is-picked .life-dot {
   box-shadow:
     0 0 0 3px #fff,

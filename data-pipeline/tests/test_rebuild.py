@@ -182,6 +182,11 @@ def _cell(items: list[str]) -> str:
     return "<br>".join(f"`{item}`" for item in items) if items else "nothing"
 
 
+def _links(text: str) -> str:
+    """The map's citations, ``[Kopp et al. 2016](doi:10.…)`` (#1642), as links Markdown follows."""
+    return text.replace("](doi:", "](https://doi.org/")
+
+
 def render_table(rebuild: RebuildMap) -> str:
     """The docs page, from the map."""
     rows = [
@@ -190,7 +195,12 @@ def render_table(rebuild: RebuildMap) -> str:
     ]
     for name, command in sorted(rebuild["commands"].items()):
         account = command.get("account", "none")
-        cells = [f"`{name}`", command["what"], _cell(command["writes"]), _cell(command["fetches"])]
+        cells = [
+            f"`{name}`",
+            _links(command["what"]),
+            _cell(command["writes"]),
+            _cell(command["fetches"]),
+        ]
         rows.append("| " + " | ".join([*cells, account]) + " |")
     kept = [f"- `{path}`: {who}" for path, who in sorted(rebuild["kept"].items())]
     return "\n".join(

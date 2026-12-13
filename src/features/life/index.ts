@@ -24,6 +24,7 @@ import { createLifeFiles, type LifeFiles } from './files';
 import { createLifeFinder, type LifeFinder } from './finder';
 import { marksAt, type Mark } from './marks';
 import { lifeMarksLayer, type LifeMarks } from './marksLayer';
+import { kinSilhouette } from './pictures';
 import { storyFor } from './names';
 import { pickedLife } from './pick';
 import { createLifePanel, type LifePanel, type PanelActions } from './panel';
@@ -308,9 +309,12 @@ function marksOf(hub: Hub, story: Story, ma: number): LifeMarks {
     routes,
     living,
     silhouette: (name) => pictures?.names[name]?.silhouette ?? null,
+    kin: (mark) => kinSilhouette(pictures, story.data.nodes, mark.node),
     picked: hub.picked,
     pick(mark) {
       hub.picked = mark;
+      // A card is read standing still: the story waits on it, and Play goes on from here (#1663).
+      if (hub.context.deepTime.playing()) hub.context.deepTime.stopPlay();
       hub.again();
     },
   };

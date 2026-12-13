@@ -63,6 +63,19 @@ describe('a card’s 3D model (#797)', () => {
     shown.dialog.dispatchEvent(new Event('close'));
     expect(webb.stopped).toBe(2);
   });
+
+  it('Given a step that closes the card and shows another with a model, When the late close event comes, Then that model is kept', () => {
+    const shown = createMarkerCard();
+    document.body.append(shown.dialog);
+    const ladder = model();
+    shown.show(card);
+    // A related step: the card closes, the next is shown, and only then the close event arrives.
+    shown.dialog.close();
+    shown.show({ ...card, title: 'The ladder', model: ladder });
+    shown.dialog.dispatchEvent(new Event('close'));
+    expect(ladder.mounted).toHaveLength(1);
+    expect(ladder.stopped).toBe(0);
+  });
 });
 
 describe('a marker’s card', () => {
