@@ -16,6 +16,7 @@ import { solarOutlook, type LocalPhase } from '../../eclipses/solar';
 import { longitudeUncertainty, moonVisibility } from '../../eclipses/visibility';
 import type { GeoPoint } from '../../state/viewState';
 import { formatDate, formatDuration, formatTimeOfDay } from '../../time/format';
+import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { term } from '../../ui/terms';
 import { createMoonView } from './moonView';
@@ -218,7 +219,7 @@ function famousLines(famous: FamousEclipse): HTMLElement[] {
   return [
     element('p', { class: 'famous-card-title' }, famous.title),
     element('p', { class: 'famous-card-summary' }, famous.summary),
-    element('p', { class: 'famous-card-source' }, `Source: ${famous.source}`),
+    element('p', { class: 'famous-card-source' }, 'Source: ', ...citedText(famous.source)),
     element(
       'p',
       { class: 'famous-card-confidence', 'data-confidence': famous.confidence },

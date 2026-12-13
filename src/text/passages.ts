@@ -260,7 +260,7 @@ export function eclipsePassages(eclipses: readonly FamousEclipse[]): Passage[] {
       title: eclipse.title,
       text: [eclipse.summary, eclipse.debateNote].filter((part) => part !== undefined).join(' '),
       sources: [],
-      cite: eclipse.source,
+      cite: plainText(eclipse.source),
       anchors: [
         {
           body: 'earth',

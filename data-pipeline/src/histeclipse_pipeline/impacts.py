@@ -37,10 +37,17 @@ DATABASE_URL = "https://impact.uwo.ca/wp-admin/admin-ajax.php"
 GWS_URL = "https://gws.gplates.org/reconstruct/reconstruct_points/"
 SOURCE = "https://impact.uwo.ca"
 CREDIT = (
-    "Impact Earth Database (Western University; Osinski et al. 2022, Earth-Science Reviews 232, "
-    "104112); places when they struck from the PALEOMAP model (Scotese) by the GPlates Web "
+    "Impact Earth Database (Western University; "
+    "Osinski et al. 2022, Earth-Science Reviews 232, 104112, doi:10.1016/j.earscirev.2022.104112); "
+    "places when they struck from the PALEOMAP model (Scotese) by the GPlates Web "
     "Service (EarthByte)"
 )
+#: The studies the database names in an age, with the DOI Crossref gives each (#1646): written
+#: after the name, so the age stays the database's words.
+AGE_DOIS = {
+    "Hassler et al., 2011": "10.1130/g31526.1",
+    "Lowe et al., 2014": "10.1130/g35743.1",
+}
 #: The database's kinds: its category, and the identifier kept here.
 KINDS: tuple[tuple[str, str], ...] = (
     ("hypervelocity", "hypervelocity"),
@@ -115,6 +122,13 @@ def _text(value: object) -> str:
     return ", ".join(part.strip() for part in value.split(",") if part.strip())
 
 
+def with_dois(age: str) -> str:
+    """Follow each study an age names with its DOI, where one is known; the words stay."""
+    for study, doi in AGE_DOIS.items():
+        age = age.replace(study, f"{study}, doi:{doi}")
+    return age
+
+
 def read_impacts(kind: str, listing: dict[str, object]) -> list[Impact]:
     """Each crater or deposit of one kind, from the database's listing."""
     found: list[Impact] = []
@@ -133,7 +147,7 @@ def read_impacts(kind: str, listing: dict[str, object]) -> list[Impact]:
                 target=f"{target} ({rock})" if rock and target else target,
                 latitude=float(str(raw["lat"])),
                 longitude=float(str(raw["lng"])),
-                age=age,
+                age=with_dois(age),
                 older_ma=None if ages is None else ages[0],
                 younger_ma=None if ages is None else ages[1],
                 diameter_km=diameter(_text(raw.get("radius"))),
