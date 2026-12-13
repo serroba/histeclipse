@@ -23,7 +23,14 @@ import type { FeatureContext, FeatureInstance } from './feature';
 import { withFigure, type FindFigure, type StoryFigures } from './findFigures';
 
 /** The layers whose figures share deep time's chart slot. */
-const FIGURE_LAYERS: readonly Layer[] = ['feathers', 'flowers', 'trees', 'tetrapods', 'seaReturns'];
+const FIGURE_LAYERS: readonly Layer[] = [
+  'feathers',
+  'flowers',
+  'trees',
+  'tetrapods',
+  'seaReturns',
+  'firstAnimals',
+];
 
 /** Whether `layer`'s figure is the one shown: on, and the last of those with figures on. */
 function ownsFigure(state: ViewState, layer: Layer): boolean {

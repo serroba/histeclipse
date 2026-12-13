@@ -75,11 +75,7 @@ export const ANIMAL_FIGURES: StoryFigures<AnimalId> = {
     shows:
       'An upright Namacalathus cup on museum specimen F1547 seen from above, its central opening labelled, with a 2 mm scale bar.',
   },
-  'shibantan-biota': {
-    commons: 'Wutubus fossil Dunn et Liu2017.png',
-    shows:
-      'Another Wutubus annularis tube, with faint rings, on a bedding surface; Commons names neither the specimen nor the site.',
-  },
+  'shibantan-biota': { paper: 'chen2014', figure: 'Fig. 5' },
   'shibantan-trackways': {
     paper: 'chen2018',
     figure: 'Fig. 2A',
