@@ -1949,6 +1949,11 @@
     "url": "https://doi.org/10.3285/eg.57.1-2.7",
     "licence": "CC BY 3.0"
   },
+  "jaffey1971": {
+    "name": "Jaffey et al. 1971",
+    "kind": "paper",
+    "url": "https://doi.org/10.1103/PhysRevC.4.1889"
+  },
   "jakobsson2017": {
     "name": "Jakobsson et al. 2017",
     "kind": "paper",
@@ -3329,6 +3334,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1073/pnas.1617168113"
   },
+  "parlea2026": {
+    "name": "Pârlea et al. 2026",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.mex.2026.104014",
+    "licence": "CC BY"
+  },
   "pasachoff1996": {
     "name": "Pasachoff, Olson & Hazen 1996",
     "kind": "paper",
@@ -4261,6 +4272,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.crte.2019.10.002"
   },
+  "vermeesch2018": {
+    "name": "Vermeesch 2018",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.gsf.2018.04.001",
+    "licence": "CC BY-NC-ND"
+  },
   "viglietti2021": {
     "name": "Viglietti et al. 2021",
     "kind": "paper",
@@ -4384,6 +4401,11 @@
     "kind": "dataset",
     "url": "https://doi.org/10.1594/PANGAEA.917717",
     "licence": "CC BY 4.0"
+  },
+  "wetherill1956": {
+    "name": "Wetherill 1956",
+    "kind": "paper",
+    "url": "https://doi.org/10.1029/TR037i003p00320"
   },
   "white2018": {
     "name": "White et al. 2018",

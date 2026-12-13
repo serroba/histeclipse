@@ -87,7 +87,47 @@
     "name": "Uranium–lead",
     "kind": "clock",
     "how": "Zircon crystals take in uranium as they grow but reject lead. Two uranium isotopes decay to two lead isotopes at different rates, so each crystal carries two clocks that must agree. It dates the oldest minerals on Earth, 4.4 billion years old, and, from meteorites, the Earth itself.",
-    "sources": ["patterson1956", "wilde2001"]
+    "sources": [
+      "parlea2026",
+      "jaffey1971",
+      "vermeesch2018",
+      "wetherill1956",
+      "wilde2001",
+      "patterson1956"
+    ],
+    "reaches": "To the oldest piece of the Earth, a Jack Hills zircon 4,404 million years old ([Wilde et al. 2001](wilde2001)), and, read from meteorites, to the Earth’s formation 4.55 billion years ago ([Patterson 1956](patterson1956)).",
+    "explainer": {
+      "starts": {
+        "text": "The clock starts when a zircon crystal grows. It takes uranium into its structure but keeps lead out, so it starts with almost none, and the lead found in it later was made inside it.",
+        "source": "parlea2026",
+        "quote": "During crystallization, the zircon lattice effectively excludes common lead (²⁰⁴Pb) due to charge and ionic radius incompatibilities, while substituting significant concentrations of uranium (U) and thorium (Th)",
+        "read": "full text"
+      },
+      "ticks": {
+        "text": "Two clocks tick in one crystal: uranium-238 decays to lead-206, half of it gone in 4.47 billion years, and uranium-235 to lead-207, half gone in 704 million years ([Jaffey et al. 1971](jaffey1971)).",
+        "source": "vermeesch2018",
+        "quote": "The great power of the U-Pb method lies in the fact that it is based on the simultaneous decay of two isotopes of the same radioactive parent (U) to two isotopes of the same stable daughter (Pb).",
+        "read": "full text"
+      },
+      "measured": {
+        "text": "The laboratory measures both in each crystal, lead-206 to uranium-238 and lead-207 to uranium-235, and plots one against the other. Crystals whose two clocks agree fall on one curve, the concordia, drawn by [Wetherill 1956](wetherill1956).",
+        "source": "vermeesch2018",
+        "quote": "The subspace of all compositions that yield consistent ages between both clocks is called the ‘concordia line’. Samples that plot on or near this line represent the gold standard in geochronological reliability",
+        "read": "full text"
+      },
+      "wrong": {
+        "text": "A crystal that loses lead in later heat reads too young on both clocks, by different amounts, and leaves the curve. It leaves along a straight line, which still crosses the curve at the crystal’s true age, and again when the heat came.",
+        "source": "vermeesch2018",
+        "quote": "a second reason for U-Pb discordance is radiogenic Pb-loss during igneous and metamorphic activity. This moves the data away from the concordia line along a linear array, forming an isochron or ‘discordia’ line.",
+        "read": "full text"
+      },
+      "example": {
+        "text": "At Jack Hills, Western Australia, a zircon grain worn out of older rock and laid down in younger sediment gave 4,404 million years: the oldest piece of the Earth, a milestone in deep time.",
+        "source": "wilde2001",
+        "quote": "Here we report, based on a detailed micro-analytical study of Jack Hills zircons, the discovery of a detrital zircon with an age as old as 4,404+/-8 Myr",
+        "read": "abstract"
+      }
+    }
   },
   "u-th": {
     "name": "Uranium-series (U–Th)",

@@ -49,6 +49,13 @@
       "quote": "the precise measurement of time over the past 500,000 years",
       "read": "title"
     },
+    "u-pb": {
+      "from": null,
+      "to": 4404000000,
+      "source": "wilde2001",
+      "quote": "a detrital zircon with an age as old as 4,404+/-8 Myr",
+      "read": "abstract"
+    },
     "ar-ar": {
       "from": null,
       "to": 4550000000,
