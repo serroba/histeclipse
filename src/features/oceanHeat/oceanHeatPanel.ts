@@ -6,6 +6,7 @@
 
 import type { OceanHeatMap } from '../../data/oceanHeat';
 import type { LayerFactory } from '../../globe/layerHost';
+import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { joinGlobePanels } from '../../ui/globePanels';
 import './oceanHeat.css';
@@ -45,12 +46,12 @@ export function oceanHeatPanel(pick: (id: string) => void): LayerFactory<OceanHe
       element(
         'p',
         { class: 'ocean-heat-note' },
-        'Heat content, not temperature. Faded where the trend is not significant at 10%. Before Argo (2005) the deep layer and the Southern Ocean are filled from model covariances; 0–2000 m includes 0–700 m.',
+        'Heat content, not temperature. Faded where the trend is not significant at 10%. Before the Argo floats (from 2005) the deep layer and the Southern Ocean are filled from model covariances; 0–2000 m includes 0–700 m.',
       ),
       element(
         'p',
         { class: 'ocean-heat-credit' },
-        'IAP v4.2 (Cheng et al. 2024), Institute of Atmospheric Physics.',
+        ...citedText('IAP v4.2 ([Cheng et al. 2024](iap2024)), Institute of Atmospheric Physics.'),
       ),
     );
     joinGlobePanels(host.container, root, 3);

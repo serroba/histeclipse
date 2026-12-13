@@ -6,7 +6,7 @@ import { iceOutlineText } from './iceOutlineText';
 describe('iceText', () => {
   it('credits the ice maps where they reach, and says where they do not', () => {
     expect(iceText({ drawn: true, oldestKa: 80, standIn: null })).toBe(
-      'Ice sheets: PaleoMIST 1.0 (Gowan et al. 2021), every 2,500 years over the last 80,000 years, with today’s ice to the coast (Natural Earth).',
+      'Ice sheets: PaleoMIST 1.0 ([Gowan et al. 2021](paleomist)), every 2,500 years over the last 80,000 years, with today’s ice to the coast (Natural Earth).',
     );
     expect(iceText({ drawn: false, oldestKa: 80, standIn: null })).toMatch(
       /^Ice sheets: no openly licensed maps reach back beyond 80,000 years;/,
@@ -56,10 +56,10 @@ describe('iceOutlineText', () => {
 
   it('names the time slice and how each hypothesis is drawn', () => {
     expect(iceOutlineText(slice)).toBe(
-      'Outlines: Batchelor et al. (2019), MIS 6 (132,000–190,000 years ago): their best estimate (solid gold), minimum (dotted blue) and maximum (dashed red) of the ice sheets at their largest. Where the white ice and the outlines differ, the reconstructions disagree.',
+      'Outlines: [Batchelor et al. (2019)](batchelor), MIS 6 (132,000–190,000 years ago): their best estimate (solid gold), minimum (dotted blue) and maximum (dashed red) of the ice sheets at their largest. Where the white ice and the outlines differ, the reconstructions disagree.',
     );
     expect(iceOutlineText({ ...slice, name: '30 ka', fromKa: 27.5, toKa: 32.5 })).toContain(
-      'Batchelor et al. (2019), about 30,000 years ago:',
+      '[Batchelor et al. (2019)](batchelor), about 30,000 years ago:',
     );
     expect(
       iceOutlineText({ ...slice, name: 'Early Matuyama Chron', fromKa: 1780, toKa: 2600 }),
@@ -68,7 +68,7 @@ describe('iceOutlineText', () => {
 
   it('says the Last Glacial Maximum has a best estimate only, and nothing between slices', () => {
     expect(iceOutlineText({ ...slice, name: 'LGM', min: [], max: [] })).toMatch(
-      /^Outlines: Batchelor et al\. \(2019\)’s best estimate for the Last Glacial Maximum/,
+      /^Outlines: \[Batchelor et al\. \(2019\)\]\(batchelor\)’s best estimate for the Last Glacial Maximum/,
     );
     expect(iceOutlineText(null)).toBeNull();
   });

@@ -48,6 +48,6 @@
     "Less sure: longitudes; the outlines of small blocks and of oceans now lost; anything before about 180 million years that would rest on sea floor.",
     "Illustrative: mountain heights and exact coastlines, drawn by the map-maker from rock types and sea-level estimates."
   ],
-  "others": "Other reconstructions place the continents differently, the more so further back: Cao et al. 2024 (turn on Plates to outline it over this map), Merdith et al. 2021, Müller et al. 2019 (from the Triassic).",
+  "others": "Other reconstructions place the continents differently, the more so further back: [Cao et al. 2024](cao2024) (turn on Plates to outline it over this map), [Merdith et al. 2021](merdith2021), [Müller et al. 2019](muller2019) (from the Triassic).",
   "reading": ["torsvikCocks", "torsvik2012", "gplatesPortal", "montanez2013"]
 }

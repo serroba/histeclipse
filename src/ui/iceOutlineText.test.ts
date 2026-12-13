@@ -23,7 +23,9 @@ describe('ice outline explanation', () => {
   });
   it('names the reconstruction, age span, range styles and disagreement', () => {
     const text = iceOutlineText(outlines);
-    expect(text).toContain('Batchelor et al. (2019), MIS 6 (132,000–190,000 years ago)');
+    expect(text).toContain(
+      '[Batchelor et al. (2019)](batchelor), MIS 6 (132,000–190,000 years ago)',
+    );
     expect(text).toContain('solid gold');
     expect(text).toContain('dotted blue');
     expect(text).toContain('dashed red');

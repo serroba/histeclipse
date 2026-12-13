@@ -1,0 +1,35 @@
+{
+  "src/data/eruptions.ts": {
+    "(Lavigne et al. 2013)": "Shown only as the radiocarbon strip's tooltip (an SVG title), which holds no link; the Radiocarbon why lists Lavigne et al. 2013 with its DOI."
+  },
+  "src/features/boundaries/boundariesLayer.ts": {
+    "Richardson et al. (2023)": "The name of an assessment in a heading and a picker, plain text; the boundaries' credits link Richardson et al. 2023."
+  },
+  "src/layers/boundaries.ts": {
+    "Richardson et al. (2023)": "The layer chip's tooltip (a title attribute), plain text; the Boundaries why links Richardson et al. 2023."
+  },
+  "src/story/holoceneChart.ts": {
+    "Global (Osman 2021)": "A chart legend's label, plain text; the Boundaries why links Osman et al. 2021."
+  },
+  "src/ui/deepAirNote.ts": {
+    "Foster et al. 2017 compilation": "A dropdown option, plain text; the CO₂ line under it links Foster, Royer & Lunt 2017."
+  },
+  "src/ui/deepBarModel.ts": {
+    "Spratt & Lisiecki 2016": "The name of a sea-level series in a dropdown, plain text; the coastline line beside it and the Sea level why link Spratt & Lisiecki 2016."
+  },
+  "src/features/records/tabletPanel.ts": {
+    "Sachs & Hunger": "Sachs & Hunger, Astronomical Diaries and Related Texts from Babylonia I (1988): a printed book with no DOI or open copy found."
+  },
+  "src/time/calendars.ts": {
+    "Parker & Dubberstein": "Parker & Dubberstein, Babylonian Chronology 626 B.C.–A.D. 75 (1956, SAOC 24): a book with no DOI; named in a calendar note, which no why covers yet."
+  },
+  "src/features/extinctions/permianCarbonIsotopes.ts": {
+    "Ji et al. 2018": "Ji et al. 2018, Acta Geologica Sinica (the Wenbudangsang section): no DOI found on Crossref or OpenAlex."
+  },
+  "src/features/extinctions/provinceExtents.ts": {
+    "Kiselev et al. 2006": "Cited as Kravchinsky (2012) gives it, and that paper is linked; no DOI found for Kiselev et al. 2006 on Crossref or OpenAlex."
+  },
+  "src/features/trees/finds.ts": {
+    "Daugherty (1941)": "Daugherty 1941, The Upper Triassic flora of Arizona (Carnegie Institution of Washington Publication 526): a monograph with no DOI."
+  }
+}

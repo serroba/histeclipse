@@ -9,6 +9,7 @@
 import { astronomicalYear, formatYear } from '../time/year';
 import type { Coastline } from '../deepTime/coastline';
 import { SPEED_LEVELS, type PlaySpeed, type SpeedLevel } from '../time/playSpeeds';
+import { citedText } from './citedText';
 import { element } from './dom';
 import { term } from './terms';
 import { createTimeZoom } from './timeZoom';
@@ -117,7 +118,7 @@ export function earthText(coastline: Coastline): string {
       : `${String(Math.abs(metres))} m ${metres < 0 ? 'below' : 'above'} today’s`;
   const instead =
     coastline.instead === null ? '' : `, as ${coastline.instead.label} does not reach`;
-  return `Sea level ${level} (${coastline.series.label}${instead}); shelf it left bare is tinted sand. White: ice of the year where today has none (PaleoMIST, Gowan et al. 2021); today’s glaciers are in the photo.`;
+  return `Sea level ${level} (${coastline.series.label}${instead}); shelf it left bare is tinted sand. White: ice of the year where today has none (PaleoMIST, [Gowan et al. 2021](paleomist)); today’s glaciers are in the photo.`;
 }
 
 /** Why land may have no state on it: the sources draw states, not every people. */
@@ -256,7 +257,7 @@ export function createHistoryTrack(
       blank.hidden = view.blank === null;
       blank.textContent = view.blank ?? '';
       earth.hidden = view.earth === null;
-      earth.textContent = view.earth ?? '';
+      earth.replaceChildren(...citedText(view.earth ?? ''));
       brought.hidden = view.brought === null;
       brought.textContent = view.brought ?? '';
       about.hidden = view.blank === null && view.earth === null && view.brought === null;

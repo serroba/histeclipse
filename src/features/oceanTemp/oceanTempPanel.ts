@@ -4,6 +4,7 @@
  */
 
 import type { LayerFactory } from '../../globe/layerHost';
+import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { joinGlobePanels } from '../../ui/globePanels';
 import './oceanTemp.css';
@@ -41,7 +42,7 @@ export function oceanTempPanel(pick: (depth: string) => void): LayerFactory<Ocea
       element(
         'p',
         { class: 'ocean-temp-credit' },
-        'IAP v4.2 (Cheng et al. 2024), Institute of Atmospheric Physics.',
+        ...citedText('IAP v4.2 ([Cheng et al. 2024](iap2024)), Institute of Atmospheric Physics.'),
       ),
     );
     joinGlobePanels(host.container, root, 3);

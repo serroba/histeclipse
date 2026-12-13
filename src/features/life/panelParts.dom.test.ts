@@ -354,7 +354,7 @@ describe('the note under a story', () => {
     expect(note.textContent).toMatch(/^Each dot is a place fossils were found, where it lay then/);
     expect(note.textContent).toContain('A kind is a genus.');
     expect(note.textContent).toContain(`(CC BY 4.0), read ${mammals.accessed}.`);
-    const link = note.querySelector('a');
+    const link = note.querySelector('a[rel="noopener"]');
     expect(link?.textContent).toBe('the Paleobiology Database');
     expect(link?.getAttribute('href')).toBe(mammals.source);
     expect(link?.getAttribute('rel')).toBe('noopener');
