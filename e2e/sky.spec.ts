@@ -339,6 +339,9 @@ test('a constellation’s name in the sky goes out to its stars in 3D, and back'
     await expect(card).toBeVisible();
     await expect(card).toContainText(/Its \d+ stars lie from \d+ to [\d,]+ light-years/);
     await expect(page.getByTestId('figure-labels').getByText('Orion')).toBeAttached();
+    // Centred on the figure, not on Earth: the camera orbits its stars' middle.
+    await expect(page.getByTestId('globe')).toHaveAttribute('data-focus', 'figure');
+    await expect(page.getByTestId('globe')).toHaveAttribute('data-framed', 'figure');
   });
   await test.step('And its card goes back to the sky', async () => {
     await page.getByRole('button', { name: 'Back to the sky' }).click();

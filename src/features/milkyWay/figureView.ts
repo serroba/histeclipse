@@ -74,7 +74,7 @@ export function figureView(
   let flownTo: string | null = null;
   let wanted: string | null = null;
   const goes = (shown: FigureInSpace): FigureGoes => ({
-    beside: fly((turned) => vantage(shown, turned)),
+    beside: fly(() => vantage(shown)),
     sky: () => {
       context.change((state) => ({ ...state, mode: 'sky', constellation: null }));
     },
