@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { plainText } from '../../sources/cite';
+
 import { placed, TRIASSIC_CARBON_ISOTOPES } from './triassicCarbonIsotopes';
 
 const KYR = 1000 * 365.25 * 86_400;
@@ -42,8 +44,8 @@ describe('St Audrie’s Bay’s carbon isotopes, three ways in time (#1229)', ()
         chart.readings.every((each) => each.value > chart.low && each.value < chart.high),
       ).toBe(true);
     }
-    expect(NEWARK?.says).toMatch(/Kent et al\. 2017/);
-    expect(HOUNSLOW?.says).toMatch(/Hounslow & Andrews 2024/);
-    expect(WEEDON?.says).toMatch(/Weedon et al\.’s \(2018\)/);
+    expect(plainText(NEWARK?.says ?? '')).toMatch(/Kent et al\. 2017/);
+    expect(plainText(HOUNSLOW?.says ?? '')).toMatch(/Hounslow & Andrews 2024/);
+    expect(plainText(WEEDON?.says ?? '')).toMatch(/Weedon et al\.’s \(2018\)/);
   });
 });

@@ -115,7 +115,7 @@ const PROVINCES: readonly Province[] = [
       from: 0,
       to: 61 * KYR,
       plusMinus: [37 * KYR, 31 * KYR],
-      says: 'The extinction as dated at Meishan: 251.941 ± 0.037 to 251.880 ± 0.031 million years ago (Burgess, Bowring & Shen 2014).',
+      says: 'The extinction as dated at Meishan: 251.941 ± 0.037 to 251.880 ± 0.031 million years ago ([Burgess, Bowring & Shen 2014](burgess2014)).',
     },
     // Its start at Meishan (Burgess, Bowring & Shen 2014), before the boundary at 251.902.
     zero: 251.941,
@@ -146,7 +146,7 @@ const PROVINCES: readonly Province[] = [
       to: 100 * KYR,
       // Its start is the clock's zero; the uncertainty is of how long it lasted.
       plusMinus: [0, 40 * KYR],
-      says: 'The extinction as Blackburn et al. (2013) date it: 100,000 ± 40,000 years from 201.564 million years ago. On land, cyclostratigraphy gives it 20,000 to 40,000 years (Deenen et al. 2010); in the sea, ash beds date it between 201.51 ± 0.15 and 201.36 ± 0.17 million years ago (as Lindström et al. 2021 review).',
+      says: 'The extinction as [Blackburn et al. (2013)](blackburn2013) date it: 100,000 ± 40,000 years from 201.564 million years ago. On land, cyclostratigraphy gives it 20,000 to 40,000 years ([Deenen et al. 2010](deenen2010)); in the sea, ash beds date it between 201.51 ± 0.15 and 201.36 ± 0.17 million years ago (as [Lindström et al. 2021](lindstrom2021) review).',
     },
     proxies: [CAMP_CARBON_DIOXIDE, ...TRIASSIC_CARBON_ISOTOPES],
     keys: ['eruptions', 'carbon', 'pulses', 'jurassic'],
@@ -330,7 +330,7 @@ function withDeccan(strike: OwnTimeEvent, deccan: GeoPoint): OwnTimeEvent {
   return {
     ...strike,
     rank: 1,
-    drawn: `The Deccan Traps’ smoke and lava are drawn to illustrate, not measured, and held steady through the million years: whether most erupted before or after the impact is argued. ${EXTENTS.deccan.says} No oxygen-poor seas are drawn: no study gives the K-Pg a share of the seafloor without oxygen, as uranium isotopes give the other four; the low-oxygen water found was local, and the deep sea’s bottom-dwelling foraminifera came through the impact without an extinction (Alegret et al. 2021).`,
+    drawn: `The Deccan Traps’ smoke and lava are drawn to illustrate, not measured, and held steady through the million years: whether most erupted before or after the impact is argued. ${EXTENTS.deccan.says} No oxygen-poor seas are drawn: no study gives the K-Pg a share of the seafloor without oxygen, as uranium isotopes give the other four; the low-oxygen water found was local, and the deep sea’s bottom-dwelling foraminifera came through the impact without an extinction ([Alegret et al. 2021](alegret2021)).`,
     play(tools) {
       const struck = strike.play(tools);
       const fumes = tools.layer(fumesLayer);

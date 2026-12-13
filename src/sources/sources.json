@@ -2540,6 +2540,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/0012-821X(73)90162-3"
   },
+  "mcghee2013": {
+    "name": "McGhee et al. 2013",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.palaeo.2012.12.019"
+  },
   "meeus": {
     "name": "Meeus, Astronomical Algorithms",
     "kind": "paper",

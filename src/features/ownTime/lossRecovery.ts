@@ -5,6 +5,7 @@
  * each as its study does rather than settling on one.
  */
 
+import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 
 /** One study's recovery: what it measured, how long it took, as it says it, and whose. */
@@ -28,7 +29,7 @@ export function recoveryView(recovery: LossRecovery): HTMLElement {
       { class: 'loss-recovery' },
       element('span', { class: 'loss-recovery-what' }, `${what}: `),
       element('span', { class: 'loss-recovery-took' }, took),
-      element('span', { class: 'loss-recovery-whose' }, ` (${whose})`),
+      element('span', { class: 'loss-recovery-whose' }, ' (', ...citedText(whose), ')'),
     ),
   );
   return element(

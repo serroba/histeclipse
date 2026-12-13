@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { plainText } from '../../sources/cite';
+
 import { EXTINCTIONS } from './events';
 import { LOSSES } from './losses';
 import {
@@ -44,7 +46,7 @@ describe('each extinction against every stage’s losses (#1269)', () => {
   });
 
   it('says each count of a stage, and how long it was', () => {
-    expect(stageSays('Changhsingian')).toMatch(
+    expect(plainText(stageSays('Changhsingian'))).toMatch(
       /^the Changhsingian, 2 million years long, lost \d+% \(gap-filler rate, Alroy 2014\), \d+% \(three-timer, Alroy 2008\), \d+% last found$/,
     );
     expect(stageSays('Nowhere')).toBe('');

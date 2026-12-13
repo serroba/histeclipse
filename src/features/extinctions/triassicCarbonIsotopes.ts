@@ -85,7 +85,7 @@ function readingsBy(ties: Ties) {
 }
 
 const SAID =
-  'The share of heavy carbon in the organic matter of the cliff at St Audrie’s Bay, Somerset (Hesselbo et al. 2002; heights as logged by Hesselbo et al. 2004): it falls sharply at the extinction, the “initial” excursion, recovers briefly, then stays light through the earliest Jurassic. Its heights are put in time by an age model assembled for this site from published work, not taken from one paper; switch models to see how far the same rocks move. The rocks below a gap in the record are not dated.';
+  'The share of heavy carbon in the organic matter of the cliff at St Audrie’s Bay, Somerset ([Hesselbo et al. 2002](hesselbo2002); heights as logged by [Hesselbo et al. 2004](hesselbo2004)): it falls sharply at the extinction, the “initial” excursion, recovers briefly, then stays light through the earliest Jurassic. Its heights are put in time by an age model assembled for this site from published work, not taken from one paper; switch models to see how far the same rocks move. The rocks below a gap in the record are not dated.';
 
 function chartOf(name: string, ties: Ties, how: string): ProxyChart {
   return {
@@ -103,16 +103,16 @@ export const TRIASSIC_CARBON_ISOTOPES: readonly ProxyChart[] = [
   chartOf(
     'δ¹³C, Newark ages',
     NEWARK,
-    'This model: the sharp drop set at the extinction and first lavas, as Hesselbo et al. (2002), Deenen et al. (2010) and Ruhl et al. (2010) correlate it; the first Jurassic ammonites 144,000 years later by the Newark astrochronology (Kent et al. 2017); the Planorbis Zone about 250,000 years (Ruhl et al. 2010).',
+    'This model: the sharp drop set at the extinction and first lavas, as [Hesselbo et al. (2002)](hesselbo2002), [Deenen et al. (2010)](deenen2010) and [Ruhl et al. (2010)](ruhl2010) correlate it; the first Jurassic ammonites 144,000 years later by the Newark astrochronology ([Kent et al. 2017](kent2017)); the Planorbis Zone about 250,000 years ([Ruhl et al. 2010](ruhl2010)).',
   ),
   chartOf(
     'δ¹³C, Hounslow',
     HOUNSLOW,
-    'This model: the first lavas set a metre lower, at the base of the Cotham Member, and the reverse zone SA5r 210,000 years later (Hounslow & Andrews 2024); then the Tilmanni and Planorbis Zones 110,000 and 220,000 years (Zhao et al. 2026).',
+    'This model: the first lavas set a metre lower, at the base of the Cotham Member, and the reverse zone SA5r 210,000 years later ([Hounslow & Andrews 2024](hounslowAndrews2024)); then the Tilmanni and Planorbis Zones 110,000 and 220,000 years ([Zhao et al. 2026](zhao2026)).',
   ),
   chartOf(
     'δ¹³C, Weedon',
     WEEDON,
-    'This model: Weedon et al.’s (2018) tuned time for the Blue Lias, which gives the same rocks up to four times as long, set so their base of the Jurassic meets 201.36 Ma; it cannot place the rocks below. Lindström et al. (2017) go further, tying the extinction to an earlier drop, in the Westbury Formation.',
+    'This model: [Weedon et al.](weedon2018)’s (2018) tuned time for the Blue Lias, which gives the same rocks up to four times as long, set so their base of the Jurassic meets 201.36 Ma; it cannot place the rocks below. [Lindström et al. (2017)](lindstrom2017) go further, tying the extinction to an earlier drop, in the Westbury Formation.',
   ),
 ];

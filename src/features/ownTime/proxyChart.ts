@@ -74,7 +74,11 @@ function chartView(chart: ProxyChart, scale: ClockScale): ProxyView {
     'p',
     { class: 'proxy-key' },
     ...chart.series.map((name, index) =>
-      element('span', { class: `proxy-key-item proxy-series-${String(index)}` }, name),
+      element(
+        'span',
+        { class: `proxy-key-item proxy-series-${String(index)}` },
+        ...citedText(name),
+      ),
     ),
   );
   const root = element(

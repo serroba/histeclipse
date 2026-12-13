@@ -126,5 +126,5 @@ export const MEISHAN_TEMPERATURES: ProxyChart = {
   high: 36,
   series: ['Clarkina', 'Hindeodus', 'Other elements'],
   readings: readings(),
-  says: 'Oxygen isotopes of conodonts, tiny teeth, as temperature with seawater at −1‰ (Joachimski et al. 2012): Hindeodus warms by about 8 °C, Clarkina, perhaps living deeper, by 4–5. Dated by the ash beds of Burgess et al. (2014); samples between dated beds are spaced evenly, an approximation, and the last, above bed 28, is drawn across its span.',
+  says: 'Oxygen isotopes of conodonts, tiny teeth, as temperature with seawater at −1‰ ([Joachimski et al. 2012](joachimski2012)): Hindeodus warms by about 8 °C, Clarkina, perhaps living deeper, by 4–5. Dated by the ash beds of [Burgess et al. (2014)](burgess2014); samples between dated beds are spaced evenly, an approximation, and the last, above bed 28, is drawn across its span.',
 };
