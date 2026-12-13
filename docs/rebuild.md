@@ -124,6 +124,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline rocks` | write the rocks at the surface and their ages (Macrostrat, CC BY 4.0) | `public/data/rocks.json` | `macrostrat.org`<br>`tiles.macrostrat.org` | none |
 | `histeclipse-pipeline s-stars` | write the measured orbits of the 40 stars seen going round Sagittarius A* | `public/data/s-stars.json` | `arxiv.org` | none |
 | `histeclipse-pipeline saturn-rings` | write Saturn's rings' texture: Voyager's optical depth, Cassini's colour | `public/textures/planets/saturn-rings.png` | `assets.science.nasa.gov`<br>`pds-rings.seti.org` | none |
+| `histeclipse-pipeline sea-returns` | write the finds of the animals that went back to the sea, and where each lay then (PALEOMAP) | `public/data/sea-returns.json` | `gws.gplates.org` | none |
 | `histeclipse-pipeline seaice` | write sea ice today (NSIDC) and at the Last Glacial Maximum (PMIP4 models) | `public/data/seaice` | `esgf.ceda.ac.uk`<br>`noaadata.apps.nsidc.org` | none |
 | `histeclipse-pipeline seaice-trend` | write sea-ice extent by year in each pole's months of most and least ice (NSIDC) | `public/data/seaice-trend` | `climate.rutgers.edu`<br>`doi.org`<br>`noaadata.apps.nsidc.org`<br>`ramadda.data.bas.ac.uk`<br>`wgms.ch` | none |
 | `histeclipse-pipeline sealevel` | write global sea level through time from four reconstructions | `public/data/sealevel` | `ars.els-cdn.com`<br>`doi.org`<br>`doi.pangaea.de`<br>`www.ncei.noaa.gov` | none |

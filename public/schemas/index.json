@@ -857,6 +857,14 @@
       ]
     },
     {
+      "id": "sea-returns",
+      "title": "Places of the finds of the animals that went back to the sea",
+      "schema": "sea-returns.schema.json",
+      "files": [
+        "sea-returns.json"
+      ]
+    },
+    {
       "id": "seaice",
       "title": "Sea ice today and at the Last Glacial Maximum",
       "schema": "seaice.schema.json",

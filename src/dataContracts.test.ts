@@ -347,6 +347,14 @@ const CONTRACTS: readonly Contract[] = [
     files: ['tetrapods.json'],
   },
   {
+    id: 'sea-returns',
+    title: 'Places of the finds of the animals that went back to the sea',
+    description:
+      'Where each find of the Back to the water story was made, from the sea reptiles of the Triassic to the whales, sea cows, seals and sea birds: from its paper, the Paleobiology Database or, for one whose paper names two places but keeps its point with the museum, OpenStreetMap; each place with its position every 5 million years back on the PALEOMAP reconstruction.',
+    schema: StoryFindsSchema,
+    files: ['sea-returns.json'],
+  },
+  {
     id: 'snowball',
     title: 'Places of the snowball glaciations',
     description:

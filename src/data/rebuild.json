@@ -156,6 +156,11 @@
       "writes": ["public/data/tetrapods.json"],
       "fetches": ["gws.gplates.org"]
     },
+    "histeclipse-pipeline sea-returns": {
+      "what": "write the finds of the animals that went back to the sea, and where each lay then (PALEOMAP)",
+      "writes": ["public/data/sea-returns.json"],
+      "fetches": ["gws.gplates.org"]
+    },
     "histeclipse-pipeline timezones": {
       "what": "write each time zone's place, to open the globe over the reader's region",
       "writes": ["public/data/timezones.json"],
