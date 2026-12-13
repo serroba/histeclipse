@@ -17,6 +17,7 @@ import { FLOWERS_STORY, flowersFeature } from './flowers';
 import { TREES_STORY, treesFeature } from './trees';
 import { TETRAPODS_STORY, tetrapodsFeature } from './tetrapods';
 import { SEA_RETURNS_STORY, seaReturnsFeature } from './seaReturns';
+import { FIRST_ANIMALS_STORY, firstAnimalsFeature } from './firstAnimals';
 import { fossilsFeature } from './fossils';
 import { genomesFeature } from './genomes';
 import { humansFeature } from './humans';
@@ -66,6 +67,7 @@ export const FINDER_STORIES: readonly FinderStory[] = [
   TREES_STORY,
   TETRAPODS_STORY,
   SEA_RETURNS_STORY,
+  FIRST_ANIMALS_STORY,
 ];
 
 export const FEATURES: readonly Feature[] = [
@@ -78,6 +80,7 @@ export const FEATURES: readonly Feature[] = [
   treesFeature,
   tetrapodsFeature,
   seaReturnsFeature,
+  firstAnimalsFeature,
   snowballFeature,
   spacecraftFeature,
   asteroidsFeature,

@@ -12,6 +12,7 @@ import { FLOWERS_STORY } from '../flowers';
 import { TREES_STORY } from '../trees';
 import { TETRAPODS_STORY } from '../tetrapods';
 import { SEA_RETURNS_STORY } from '../seaReturns';
+import { FIRST_ANIMALS_STORY } from '../firstAnimals';
 import type { FinderStory } from '../feature';
 import { marksAt } from './marks';
 import type { LifeMarks } from './marksLayer';
@@ -756,5 +757,21 @@ describe('the Back to the water story the finder offers (#1753)', () => {
     expect(state.life).toBeNull();
     expect(state.layers.has('seaReturns')).toBe(true);
     expect(mounted.playFrom).toHaveBeenCalledExactlyOnceWith(255, 'all', 2);
+  });
+});
+
+describe('the First animals story the finder offers (#1757)', () => {
+  it('Given an animal’s story told, When “First animals” is chosen, Then the layer is on, and deep time plays from 612 Ma on all of Earth’s history, its oldest finds being older than the 540 Myr span', async () => {
+    const mounted = mount({}, false, [SEA_RETURNS_STORY, FIRST_ANIMALS_STORY]);
+    await mounted.told(LION, 10, 'Lion');
+    mounted.part.button.click();
+    await vi.waitFor(() => {
+      expect(mounted.one('.life-finder [data-story="firstAnimals"]')).not.toBeNull();
+    });
+    mounted.one('.life-finder [data-story="firstAnimals"]')?.click();
+    const state = mounted.store.get();
+    expect(state.life).toBeNull();
+    expect(state.layers.has('firstAnimals')).toBe(true);
+    expect(mounted.playFrom).toHaveBeenCalledExactlyOnceWith(612, 'eons', 2);
   });
 });

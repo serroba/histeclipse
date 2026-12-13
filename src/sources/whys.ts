@@ -39,6 +39,7 @@ import flowers from './whys/flowers.json' with { type: 'json' };
 import trees from './whys/trees.json' with { type: 'json' };
 import tetrapods from './whys/tetrapods.json' with { type: 'json' };
 import seaReturns from './whys/seaReturns.json' with { type: 'json' };
+import firstAnimals from './whys/firstAnimals.json' with { type: 'json' };
 import snowball from './whys/snowball.json' with { type: 'json' };
 import formation from './whys/formation.json' with { type: 'json' };
 import impacts from './whys/impacts.json' with { type: 'json' };
@@ -135,4 +136,5 @@ export const WHYS_CONTENT = {
   cores,
   tetrapods,
   seaReturns,
+  firstAnimals,
 };

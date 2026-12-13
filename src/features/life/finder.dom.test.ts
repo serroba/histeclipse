@@ -10,6 +10,7 @@ import { FLOWERS_STORY } from '../flowers';
 import { TREES_STORY } from '../trees';
 import { TETRAPODS_STORY } from '../tetrapods';
 import { SEA_RETURNS_STORY } from '../seaReturns';
+import { FIRST_ANIMALS_STORY } from '../firstAnimals';
 import type { FinderStory } from '../feature';
 import { createLifeFinder, described, storyAsked } from './finder';
 import { loadLifePictures, type LifePictures } from './lifePictures';
@@ -432,5 +433,51 @@ describe('the Back to the water story beside the others (#1753)', () => {
     await settled();
     dialog.querySelector<HTMLButtonElement>('[data-story="seaReturns"]')?.click();
     expect(onStory).toHaveBeenCalledExactlyOnceWith(SEA_RETURNS_STORY);
+  });
+});
+
+describe('the First animals story beside the others (#1757)', () => {
+  const withAll = () =>
+    opened(undefined, undefined, [
+      FEATHERS_STORY,
+      FLOWERS_STORY,
+      TREES_STORY,
+      TETRAPODS_STORY,
+      SEA_RETURNS_STORY,
+      FIRST_ANIMALS_STORY,
+    ]);
+
+  it('offers all six before anything is typed, First animals last', async () => {
+    const { finder, stories } = withAll();
+    finder.open();
+    await settled();
+    expect(stories()).toEqual([
+      'Feathered animals',
+      'Flowers',
+      'Trees',
+      'Four-limbed animals',
+      'Back to the water',
+      'First animals',
+    ]);
+  });
+
+  it('offers First animals for words about the first animals, and not for whales', async () => {
+    const { finder, stories, type } = withAll();
+    finder.open();
+    await settled();
+    for (const query of ['Cambrian explosion', 'Dickinsonia', 'ediacaran', 'Burgess Shale']) {
+      type(query);
+      expect(stories(), query).toEqual(['First animals']);
+    }
+    type('whale');
+    expect(stories()).toEqual(['Back to the water']);
+  });
+
+  it('hands on the First animals story chosen', async () => {
+    const { finder, dialog, onStory } = withAll();
+    finder.open();
+    await settled();
+    dialog.querySelector<HTMLButtonElement>('[data-story="firstAnimals"]')?.click();
+    expect(onStory).toHaveBeenCalledExactlyOnceWith(FIRST_ANIMALS_STORY);
   });
 });
