@@ -184,6 +184,15 @@ For the cores layer's measured lead-210 and caesium-137 (#1657, `public/data/cor
 - **Summary:** The calibration curve the site already draws (#270). Here it is kept for how it is built: tree rings back to about 13,900 cal BP, then lake varves, speleothems, corals and marine sediments, each dated a different way.
 - **Used by:** the cross-checks (#1487) and radiocarbon (#268).
 
+### [Schaen et al. 2021](https://doi.org/10.1130/B35560.1): interpreting argon–argon dates
+
+`Schaen2021.pdf`: Schaen, A.J., Jicha, B.R., Hodges, K.V., Vermeesch, P., Stelten, M.E. et al. (2021). Interpreting and reporting ⁴⁰Ar/³⁹Ar geochronologic data. _GSA Bulletin_ 133, 461–487.
+
+- **DOI:** [10.1130/B35560.1](https://doi.org/10.1130/B35560.1)
+- **Licence:** CC BY. The paper states: "© 2020 The Authors. Gold Open Access: This paper is published under the terms of the CC-BY license." The file is the publisher's PDF as deposited in HAL (hal-02903663), with HAL's cover page.
+- **Summary:** The community's guide to argon–argon dating, the sister of [Kohn et al. 2024](https://doi.org/10.1130/B37245.1) for fission tracks. It covers how potassium–argon and argon–argon differ, what a date means for each kind of rock, how argon lost or trapped shows when a sample is heated in steps, and how results should be reported.
+- **Used by:** potassium–argon and argon–argon (#1488): what starts the clock, what is measured, what can go wrong, and the ladder's reach.
+
 ### [Svensson et al. 2008](https://doi.org/10.5194/cp-4-47-2008): GICC05
 
 `Svensson2008.pdf`: Svensson, A. et al. (2008). A 60 000 year Greenland stratigraphic ice core chronology. _Climate of the Past_ 4, 47–57.

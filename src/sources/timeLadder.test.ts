@@ -24,7 +24,8 @@ describe('the time ladder’s ranges (#1486)', () => {
     const tos = rungs().map((rung) => rung.span.to);
     expect(tos).toEqual([...tos].sort((a, b) => a - b));
     expect(rungs()[0]?.method).toBe('pb210-cs137');
-    expect(rungs().at(-1)?.method).toBe('fission-track');
+    // Argon–argon reaches the Earth's formation (#1488).
+    expect(rungs().at(-1)?.method).toBe('ar-ar');
   });
 });
 
