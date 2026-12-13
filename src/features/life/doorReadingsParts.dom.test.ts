@@ -93,6 +93,30 @@ describe('doors in the literature, in a story’s panel', () => {
     );
   });
 
+  it('links a study named as the served file names it, to its DOI, outside the button (#1646)', () => {
+    const { root } = drawn();
+    const cited = {
+      ...closing,
+      source: 'marincovich1999',
+      name: '[Marincovich & Gladenkov 1999](marincovich1999)',
+    };
+    const [panama] = named;
+    if (panama === undefined) throw new Error('no named door');
+    const told = document.createElement('div');
+    told.append(
+      ...doorReadingsSection(
+        [{ ...panama, door: { ...panama.door, readings: [cited] } }],
+        doors,
+        vi.fn(),
+      ),
+    );
+    const link = told.querySelector<HTMLAnchorElement>('.life-chapter-cite a');
+    expect(link?.textContent).toBe('Marincovich & Gladenkov 1999');
+    expect(link?.href).toMatch(/^https:\/\/doi\.org\//);
+    expect(link?.closest('button')).toBeNull();
+    expect(root.querySelectorAll('.life-chapter-cite a')).toHaveLength(0);
+  });
+
   it('goes to a study’s date, the middle of its span', () => {
     const { all, goTo } = drawn();
     all('.life-door-told .life-chapter')[1]?.click();

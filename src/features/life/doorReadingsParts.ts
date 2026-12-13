@@ -5,6 +5,7 @@
  * maps and the studies are told side by side; a difference is said, not settled.
  */
 
+import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import type { DoorRow } from './doors';
 import { doorAt, type LifeDoors } from './lifeDoors';
@@ -74,14 +75,24 @@ export function doorReadingsSection(
               goTo(middle, null);
             });
             go.append(
-              element('span', { class: 'life-chapter-title' }, reading.name),
               element(
                 'span',
                 { class: 'life-chapter-text' },
                 `${reading.text} (${when(reading)}) ${besideMaps(doors, row, reading)}`,
               ),
             );
-            return element('li', { 'data-ma': String(middle) }, go);
+            // The study's name links to it (#1646), so it stands above the button that moves
+            // the years, not inside it: a link cannot sit in a button.
+            return element(
+              'li',
+              { 'data-ma': String(middle) },
+              element(
+                'p',
+                { class: 'life-chapter-title life-chapter-cite' },
+                ...citedText(reading.name),
+              ),
+              go,
+            );
           }),
         ),
       ),

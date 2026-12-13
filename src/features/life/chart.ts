@@ -7,6 +7,7 @@
  */
 
 import { element } from '../../ui/dom';
+import { plainText } from '../../util/citeMarkup';
 import { elementAt } from '../../util/arrays';
 import type { DoorRow } from './doors';
 import { LAND, SHELF, type DoorState } from './lifeDoors';
@@ -147,7 +148,7 @@ function doorRowsOf(
           const readings = named === undefined ? [] : readingsAt(named, ma, story.data.stepMa);
           if (readings.length > 0) {
             cell.classList.add('is-told');
-            cell.title += `; ${named?.name ?? ''} in the literature: ${readings.map((reading) => reading.name).join(', ')}`;
+            cell.title += `; ${named?.name ?? ''} in the literature: ${readings.map((reading) => plainText(reading.name)).join(', ')}`;
           }
           return cell;
         }),
