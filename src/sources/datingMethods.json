@@ -190,7 +190,39 @@
     "kind": "clock",
     "how": "A tree grows one ring a year, wide in good years and narrow in bad. Overlapping the pattern of living trees with older beams and bog oaks builds a chain back through time, to the year. Sudden carbon-14 spikes in the rings, such as that of 774/775 CE, fix single years anywhere in the world.",
     "reaches": "Back to 12,410 years before 1950 in central Europe ([Friedrich et al. 2004](friedrich2004)).",
-    "sources": ["friedrich2004", "kuitems2022", "miyake2012"]
+    "sources": ["friedrich2004", "kuitems2022", "miyake2012"],
+    "explainer": {
+      "starts": {
+        "text": "The clock is read from the outside in: the last ring under the bark grew in the year the tree was felled or died. Where that edge survives, each ring inward is a year earlier.",
+        "source": "kuitems2022",
+        "quote": "if the bark edge (or more specifically, the waney edge) is also present, it becomes possible to determine the exact felling year of the tree",
+        "read": "full text"
+      },
+      "ticks": {
+        "text": "A tree adds one ring a year, so each ring can be measured on its own, year by year: its width, or what it took from the air, such as its carbon-14.",
+        "source": "miyake2012",
+        "quote": "Here we report (14)C measurements in annual rings of Japanese cedar trees from AD 750 to AD 820 (the remaining period), with 1- and 2-year resolution.",
+        "read": "abstract"
+      },
+      "measured": {
+        "text": "The laboratory measures a sample’s rings and slides their pattern along a master chronology, built from trees whose lives overlap, until the patterns agree: crossdating. Then every ring in it has its year.",
+        "source": "friedrich2004",
+        "quote": "A pine chronology from Avenches and Zürich, Switzerland, and another from the Younger Dryas forest of Cottbus, eastern Germany, could be crossdated and dendrochronologically matched to the PPC.",
+        "read": "abstract"
+      },
+      "wrong": {
+        "text": "Something other than the year’s weather can mark the rings: oaks eaten by cockchafer beetles grow a pattern of their own, so such trees are found and left out of the chronology. And without the bark edge, the year it was felled cannot be read exactly.",
+        "source": "friedrich2004",
+        "quote": "Oaks affected by cockchafer have been identified and discarded from the chronology.",
+        "read": "abstract"
+      },
+      "example": {
+        "text": "At L’Anse aux Meadows, Newfoundland, three pieces of wood cut with metal tools, which the people living there did not make, carry the carbon-14 spike of 993 CE in their rings. Counting from that ring to the bark edge gives the year they were cut: 1021 CE, Vikings in the Americas.",
+        "source": "kuitems2022",
+        "quote": "Here we provide evidence that the Vikings were present in Newfoundland in AD 1021.",
+        "read": "full text"
+      }
+    }
   },
   "ice-layers": {
     "name": "Ice-core layers",
