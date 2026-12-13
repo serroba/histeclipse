@@ -6,8 +6,8 @@ import { citedSource, words } from './humanText';
 describe('the human-origins lists’ texts (#1644)', () => {
   it('Given a paper with its DOI, When it is named, Then it links to the DOI', () => {
     expect(
-      citedSource({ citation: 'DiMaggio et al. 2015, Science', doi: '10.1126/science.aaa1415' }),
-    ).toBe('[DiMaggio et al. 2015, Science](doi:10.1126/science.aaa1415)');
+      citedSource({ citation: 'DiMaggio 2015, Science', doi: '10.1126/science.aaa1415' }),
+    ).toBe('[DiMaggio 2015, Science](doi:10.1126/science.aaa1415)');
   });
 
   it('Given a DOI the markup cannot hold, When it is named, Then the name stands alone', () => {

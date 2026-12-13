@@ -13,7 +13,7 @@ describe('the Humans note (#1644)', () => {
         others: [
           {
             text: '2.8 million years ago: dated after [DiMaggio et al.](doi:10.1126/science.aaa1415)',
-            citation: 'Villmoare et al. 2015, Science',
+            citation: 'Villmoare 2015, Science',
             doi: '10.1126/science.aaa1343',
             reached: true,
           },
@@ -35,7 +35,7 @@ describe('the Humans note (#1644)', () => {
       href: 'https://doi.org/10.1126/science.aaa1415',
     });
     expect(parts).toContainEqual({
-      text: 'Villmoare et al. 2015, Science',
+      text: 'Villmoare 2015, Science',
       href: 'https://doi.org/10.1126/science.aaa1343',
     });
     expect(parts.filter((part) => typeof part === 'string').join('')).not.toContain('](');
