@@ -1014,6 +1014,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.epsl.2010.01.003"
   },
+  "deino2012": {
+    "name": "Deino 2012",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.jhevol.2012.05.004"
+  },
   "deltaTLongTerm": {
     "name": "Stephenson et al. 2016",
     "kind": "paper",
@@ -2342,6 +2347,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1007/s00382-010-0748-8"
   },
+  "leakey1961": {
+    "name": "Leakey, Evernden & Curtis 1961",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/191478a0"
+  },
   "lebrun2013": {
     "name": "Lebrun et al. 2013",
     "kind": "paper",
@@ -3592,6 +3602,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.3847/1538-4357/ab4a11"
   },
+  "renne1997": {
+    "name": "Renne et al. 1997",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.277.5330.1279"
+  },
   "rhodes2011": {
     "name": "Rhodes 2011",
     "kind": "paper",
@@ -3753,6 +3768,12 @@
     "name": "Savidge 2007",
     "kind": "paper",
     "url": "https://doi.org/10.3140/bull.geosci.2007.04.301"
+  },
+  "schaen2021": {
+    "name": "Schaen et al. 2021",
+    "kind": "paper",
+    "url": "https://doi.org/10.1130/B35560.1",
+    "licence": "CC BY"
   },
   "schaller2011": {
     "name": "Schaller, Wright & Kent 2011",

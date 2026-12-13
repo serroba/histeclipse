@@ -6,6 +6,7 @@
  */
 
 import type { MethodId } from '../sources/datingMethods';
+import { readText } from '../sources/quoted';
 import { SOURCES } from '../sources/registry';
 import {
   EARTH,
@@ -157,10 +158,6 @@ function rungFact(rung: Rung): [string, string] {
     rung.name,
     `${spanText(span)}: “${span.quote}” (${SOURCES[span.source].name}, ${readText(span.read)})`,
   ];
-}
-
-function readText(read: Rung['span']['read']): string {
-  return read === 'title' ? 'its title' : read === 'abstract' ? 'its abstract' : 'its text';
 }
 
 /** The ladder's card. */

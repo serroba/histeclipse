@@ -7,10 +7,8 @@
 
 import ladderJson from './timeLadder.json' with { type: 'json' };
 import { METHODS, type MethodId } from './datingMethods';
+import type { Read } from './quoted';
 import type { SourceId } from './registry';
-
-/** How a quotation was read: the paper's full text, its abstract, or its title. */
-type Read = 'full text' | 'abstract' | 'title';
 
 export interface Span {
   /** The youngest age it dates, years; null where its source does not say. */
