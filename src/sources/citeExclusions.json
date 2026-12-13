@@ -7,5 +7,7 @@
   "src/sources/citeScan.test.ts": "Tests of the lint's own reading: they name studies bare on purpose.",
   "public/data/passages.json": "The search index, written from the site's own prose as plain text (src/text/passages.ts strips the links): its studies are counted where that prose is written, and a linked study would be counted here again as bare.",
   "public/skycultures/": "Stellarium's sky cultures, vendored as published (GPL/CC BY-SA): their text is not the site's to rewrite.",
-  "licenses/": "Licence texts of the software and data the site uses, kept verbatim."
+  "licenses/": "Licence texts of the software and data the site uses, kept verbatim.",
+  "data-pipeline/src/histeclipse_pipeline/galactic_centre_pictures.py": "ESO's credit line for each of its pictures, kept as ESO gives it, as its CC BY 4.0 licence asks.",
+  "public/data/galactic-centre-pictures.json": "ESO's credit line for each of its pictures, kept as ESO gives it, as its CC BY 4.0 licence asks."
 }

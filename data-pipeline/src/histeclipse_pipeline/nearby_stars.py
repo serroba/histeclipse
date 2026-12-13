@@ -1,12 +1,12 @@
 """The stars round the Sun in 3D, for zooming out between the Solar System and the Galaxy.
 
-Hipparcos measured the parallaxes of some 118,000 stars (ESA 1997): the table NASA's HEASARC
-serves at https://heasarc.gsfc.nasa.gov, pinned in ``skycultures``. Every star whose parallax is
-at least five times its error, its distance known to 20% or better, is kept: some 49,000, out to
-about 1,600 light-years. Each is moved to J2000 by its proper motion as the figures' stars are,
-and given with its magnitude and B-V colour, so the app can draw it as bright and as coloured as
-it would look from anywhere near the Sun. Brightest first, so a weak device may take only the
-first part.
+Hipparcos measured the parallaxes of some 118,000 stars, published by ESA in 1997: the table
+NASA's HEASARC serves at https://heasarc.gsfc.nasa.gov, pinned in ``skycultures``. Every star
+whose parallax is at least five times its error, its distance known to 20% or better, is kept:
+some 49,000, out to about 1,600 light-years. Each is moved to J2000 by its proper motion as the
+figures' stars are, and given with its magnitude and B-V colour, so the app can draw it as
+bright and as coloured as it would look from anywhere near the Sun. Brightest first, so a weak
+device may take only the first part.
 """
 
 import gzip
@@ -16,7 +16,6 @@ from typing import TYPE_CHECKING, TypedDict
 
 from histeclipse_pipeline.sky import verified
 from histeclipse_pipeline.skycultures import (
-    HIPPARCOS_CREDIT,
     HIPPARCOS_SHA256,
     HIPPARCOS_SOURCES,
     HIPPARCOS_URL,
@@ -28,6 +27,8 @@ from histeclipse_pipeline.skycultures import (
 if TYPE_CHECKING:
     from pathlib import Path
 
+#: The credit, in words: the catalogue's paper is linked from the site's registry of sources.
+CREDIT = "Hipparcos main catalogue, published by ESA in 1997, via NASA's HEASARC"
 #: A parallax at least this many times its error: the distance known to 20% or better.
 MIN_PARALLAX_OVER_ERROR = 5.0
 ACCESSED = "2026-12-13"
@@ -112,7 +113,7 @@ def manifest(stars: list[NearStar]) -> Manifest:
     return {
         "schemaVersion": 1,
         "sources": list(HIPPARCOS_SOURCES),
-        "credit": HIPPARCOS_CREDIT,
+        "credit": CREDIT,
         "licence": "none stated",
         "accessed": ACCESSED,
         "changes": CHANGES,

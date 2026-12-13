@@ -79,8 +79,14 @@ function centreCard(pictures: CraftPictureSet | undefined, go: GalaxyGoes): Mark
     ],
     links: [
       doi('The shadow (Event Horizon Telescope, 2022)', '10.3847/2041-8213/ac6674'),
-      doi('Its distance from S2 (GRAVITY, 2019)', '10.1051/0004-6361/201935656'),
-      doi('S2’s orbit turning (GRAVITY, 2020)', '10.1051/0004-6361/202037813'),
+      doi(
+        'Its distance, from S2’s orbit: the GRAVITY Collaboration',
+        '10.1051/0004-6361/201935656',
+      ),
+      doi(
+        'S2’s orbit turning, as relativity says: the GRAVITY Collaboration',
+        '10.1051/0004-6361/202037813',
+      ),
     ],
     ...(shadow === undefined
       ? {}
