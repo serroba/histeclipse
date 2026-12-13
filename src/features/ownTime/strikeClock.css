@@ -132,6 +132,12 @@
   .strike-clock-when {
     font-size: 18px;
   }
+
+  /* Over the rail's buttons, which showed through its edge (#1692): opaque, as the cards are
+     (#1614). */
+  .strike-clock {
+    background: rgb(10 16 32 / 0.96);
+  }
 }
 
 /* A short screen, as the first iPhone SE's (#1301): folded, the globe's key waits behind More and
