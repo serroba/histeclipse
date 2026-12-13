@@ -143,6 +143,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline ssp-pathways` | write the SSP pathways to 2100: CO2 emissions, CO2 and forcing (RCMIP; IPCC AR6) | `public/data/ssp-pathways` | `doi.org`<br>`zenodo.org` | none |
 | `histeclipse-pipeline sun-images` | download SDO images of the Sun for the space view | `public/data/sun-images.json`<br>`public/textures/sun` | `api.helioviewer.org` | none |
 | `histeclipse-pipeline sun-vectors` | write Sun reference values for web tests | `test-vectors/sun.json` | nothing | none |
+| `histeclipse-pipeline synapsids` | write the road to mammals' finds' places, and where each lay at its time (PALEOMAP) | `public/data/synapsids.json` | `gws.gplates.org` | none |
 | `histeclipse-pipeline telescope-pictures` | download the space telescopes' famous pictures (ESA, CC BY 4.0) for their cards | `public/data/telescope-pictures.json`<br>`public/pictures` | `cdn.esahubble.org`<br>`cdn.esawebb.org`<br>`esahubble.org`<br>`esawebb.org` | none |
 | `histeclipse-pipeline temperature-records` | write global temperature since 1850 (GISTEMP, NOAA, ERA5, JRA-3Q, HadCRUT5, Berkeley) | `public/data/temperature-records` | `berkeley-earth-temperature.s3.us-west-1.amazonaws.com`<br>`climate.copernicus.eu`<br>`data.giss.nasa.gov`<br>`sites.ecmwf.int`<br>`www.ncei.noaa.gov` | none |
 | `histeclipse-pipeline tetrapods` | write the four-limbed animals' finds' places, and where each lay at its time (PALEOMAP) | `public/data/tetrapods.json` | `gws.gplates.org` | none |

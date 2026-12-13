@@ -1012,6 +1012,14 @@
       ]
     },
     {
+      "id": "synapsids",
+      "title": "Places of the road to mammals’ finds",
+      "schema": "synapsids.schema.json",
+      "files": [
+        "synapsids.json"
+      ]
+    },
+    {
       "id": "telescope-pictures",
       "title": "Famous pictures by the space telescopes",
       "schema": "telescope-pictures.schema.json",
