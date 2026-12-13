@@ -9,7 +9,8 @@
 
 import { cameraAlong } from './galaxyViews';
 import { yearOf } from '../../astro/starOrbits';
-import { loadGalacticCentrePictures } from '../../data/galacticCentrePictures';
+import { evidencePictures, loadGalacticCentrePictures } from '../../data/galacticCentrePictures';
+import type { CraftPictureSet } from '../../data/telescopePictures';
 import { loadSStars, type SStars } from '../../data/sStars';
 import type { GlobeCamera, ViewState } from '../../state/viewState';
 import { animationLoop, type AnimationScheduler } from '../../util/animationLoop';
@@ -24,6 +25,12 @@ const YEARS_PER_SECOND = 1;
 
 /** Light-years in an AU. */
 const LY_PER_AU = 1 / 63_241.077;
+
+/** The black hole's pictures, as its card shows them; and the telescope's, to lay over it. */
+interface Pictures {
+  readonly set: CraftPictureSet;
+  readonly photo: string | null;
+}
 
 /** The Event Horizon Telescope's picture of the black hole, in ESO's pictures of it. */
 const EHT_PICTURE = 'eso2208-eht-mwa';
@@ -99,18 +106,19 @@ export function goInside(
   };
 }
 
-/** The telescope's picture's address, fetched the first time it is wanted; null if it cannot be
- * had. */
-function photoOnce(context: Pick<FeatureContext, 'base' | 'fetchJson'>) {
-  let photo: Promise<string | null> | null = null;
+/** The black hole's pictures, for its card, and the telescope's picture's address, to lay over
+ * it: fetched the first time they are wanted; null if they cannot be had. */
+function picturesOnce(context: Pick<FeatureContext, 'base' | 'fetchJson'>) {
+  let pictures: Promise<Pictures | null> | null = null;
   return () =>
-    (photo ??= loadGalacticCentrePictures(
+    (pictures ??= loadGalacticCentrePictures(
       `${context.base}data/galactic-centre-pictures.json`,
       context.fetchJson,
     ).then(
       (all) => {
         const found = all.pictures.find((picture) => picture.key === EHT_PICTURE);
-        return found === undefined ? null : `${context.base}${found.large}`;
+        const photo = found === undefined ? null : `${context.base}${found.large}`;
+        return { set: evidencePictures(all, context.base), photo };
       },
       () => null,
     ));
@@ -136,6 +144,7 @@ interface Held {
   flown: boolean;
   withPhoto: boolean;
   photo: string | null;
+  pictures: CraftPictureSet | undefined;
 }
 
 /** Where the card's steps go, flying the camera and changing the view. */
@@ -179,7 +188,7 @@ function photoShower(
   context: Pick<FeatureContext, 'notify'>,
   held: Held,
   then: {
-    picture: () => Promise<string | null>;
+    picture: () => Promise<Pictures | null>;
     draw: () => void;
     goes: CentreGoes;
     card: () => void;
@@ -189,7 +198,8 @@ function photoShower(
     if (wanted === held.withPhoto) return;
     held.withPhoto = wanted;
     if (wanted) {
-      void then.picture().then((address) => {
+      void then.picture().then((found) => {
+        const address = found?.photo ?? null;
         held.photo = address;
         if (address === null) context.notify('The telescope’s picture could not be loaded');
         then.draw();
@@ -207,7 +217,7 @@ export function centreView(
 ): CentreView {
   const layer = context.globe.addLayer(centreLayer);
   const orbits = orbitsOnce(context);
-  const picture = photoOnce(context);
+  const picture = picturesOnce(context);
   const held: Held = {
     stars: null,
     shown: null,
@@ -216,6 +226,7 @@ export function centreView(
     flown: false,
     withPhoto: false,
     photo: null,
+    pictures: undefined,
   };
   const draw = () => {
     const { shown, stars } = held;
@@ -254,7 +265,8 @@ export function centreView(
         if (held.playing) loop.start();
         return;
       }
-      void orbits().then((found) => {
+      void Promise.all([orbits(), picture()]).then(([found, pictures]) => {
+        held.pictures = pictures?.set;
         if (held.shown === null) return;
         if (found === null) {
           context.notify('The stars round the black hole could not be loaded');

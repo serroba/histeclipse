@@ -47,4 +47,18 @@ describe('the card of the stars round Sagittarius A*', () => {
     expect(card.note).toContain('EHT Collaboration, via ESO, CC BY 4.0');
     expect(card.related?.[1]?.label).toBe('Take the picture away');
   });
+
+  it('shows the black hole’s pictures once had, and none before', () => {
+    const pictures = {
+      heading: 'The evidence, in pictures',
+      source: 'ESO',
+      licence: 'CC BY 4.0',
+      licenceUrl: '',
+      pictures: [],
+    };
+    expect(centreCard(goes(), { playing: true, withPhoto: false, pictures }).pictures).toBe(
+      pictures,
+    );
+    expect('pictures' in centreCard(goes(), { playing: true, withPhoto: false })).toBe(false);
+  });
 });
