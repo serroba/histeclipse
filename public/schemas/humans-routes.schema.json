@@ -5,7 +5,7 @@
   "type": "object",
   "properties": {
     "schemaVersion": {
-      "const": 1
+      "const": 2
     },
     "sources": {
       "description": "The ids, in the site's registry of sources, of what the file is made from.",
@@ -38,8 +38,7 @@
     },
     "about": {
       "type": "string",
-      "minLength": 1,
-      "maxLength": 600
+      "minLength": 1
     },
     "questions": {
       "type": "array",
@@ -52,8 +51,7 @@
           },
           "title": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 120
+            "minLength": 1
           }
         },
         "required": [
@@ -78,8 +76,7 @@
           "label": {
             "description": "A few words for the map.",
             "type": "string",
-            "minLength": 1,
-            "maxLength": 40
+            "minLength": 1
           },
           "fromKa": {
             "description": "When the study has people taking it, thousands of years ago: oldest, then youngest.",
@@ -115,16 +112,14 @@
           },
           "says": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 320
+            "minLength": 1
           },
           "source": {
             "type": "object",
             "properties": {
               "citation": {
                 "type": "string",
-                "minLength": 1,
-                "maxLength": 120
+                "minLength": 1
               },
               "doi": {
                 "type": "string",
@@ -144,8 +139,7 @@
               "properties": {
                 "citation": {
                   "type": "string",
-                  "minLength": 1,
-                  "maxLength": 120
+                  "minLength": 1
                 },
                 "doi": {
                   "type": "string",
@@ -178,16 +172,14 @@
                 },
                 "text": {
                   "type": "string",
-                  "minLength": 1,
-                  "maxLength": 260
+                  "minLength": 1
                 },
                 "source": {
                   "type": "object",
                   "properties": {
                     "citation": {
                       "type": "string",
-                      "minLength": 1,
-                      "maxLength": 120
+                      "minLength": 1
                     },
                     "doi": {
                       "type": "string",
@@ -229,16 +221,14 @@
                 },
                 "text": {
                   "type": "string",
-                  "minLength": 1,
-                  "maxLength": 260
+                  "minLength": 1
                 },
                 "source": {
                   "type": "object",
                   "properties": {
                     "citation": {
                       "type": "string",
-                      "minLength": 1,
-                      "maxLength": 120
+                      "minLength": 1
                     },
                     "doi": {
                       "type": "string",

@@ -8,10 +8,10 @@ import * as v from 'valibot';
 
 import { getJson, type Fetch } from '../util/fetchJson';
 import { HEADER_ADDED } from './header';
+import { citedSource, words } from './humanText';
 import { HUMAN_SPECIES, type HumanSpecies } from './humanClaims';
 import { pictureFor, type Pictures } from './pictures';
 
-const words = (most: number) => v.pipe(v.string(), v.minLength(1), v.maxLength(most));
 const ka = v.pipe(v.number(), v.minValue(0));
 
 const Fact = v.strictObject({
@@ -26,7 +26,7 @@ type Fact = v.InferOutput<typeof Fact>;
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const SpeciesSchema = v.pipe(
   v.strictObject({
-    schemaVersion: v.literal(1),
+    schemaVersion: v.literal(2),
     ...HEADER_ADDED,
     species: v.array(
       v.pipe(
@@ -87,7 +87,7 @@ export function spanWords(firstKa: number, lastKa: number): string {
 
 /** Facts as one line, each with whose it is. */
 const said = (facts: readonly Fact[]): string =>
-  facts.map((fact) => `${fact.text} (${fact.source.citation})`).join(' ');
+  facts.map((fact) => `${fact.text} (${citedSource(fact.source)})`).join(' ');
 
 /** A species' card: what it was, its span, body, tools, range and DNA, and what is argued. */
 export function speciesCard(

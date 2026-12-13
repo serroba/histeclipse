@@ -5,7 +5,7 @@
   "type": "object",
   "properties": {
     "schemaVersion": {
-      "const": 1
+      "const": 2
     },
     "sources": {
       "description": "The ids, in the site's registry of sources, of what the file is made from.",
@@ -38,8 +38,7 @@
     },
     "about": {
       "type": "string",
-      "minLength": 1,
-      "maxLength": 800
+      "minLength": 1
     },
     "genomes": {
       "type": "array",
@@ -52,8 +51,7 @@
           },
           "label": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 100
+            "minLength": 1
           },
           "species": {
             "enum": [
@@ -104,8 +102,7 @@
           "dating": {
             "description": "How it was dated, and any caveat, such as an uncalibrated radiocarbon age.",
             "type": "string",
-            "minLength": 1,
-            "maxLength": 400
+            "minLength": 1
           },
           "methods": {
             "description": "The same as method ids (#1485), wherever `dating` is given.",
@@ -134,8 +131,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "minLength": 1,
-                "maxLength": 120
+                "minLength": 1
               },
               {
                 "type": "null"
@@ -160,8 +156,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "minLength": 1,
-                "maxLength": 120
+                "minLength": 1
               },
               {
                 "type": "null"
@@ -172,8 +167,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "minLength": 1,
-                "maxLength": 120
+                "minLength": 1
               },
               {
                 "type": "null"
@@ -182,22 +176,19 @@
           },
           "showed": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 320
+            "minLength": 1
           },
           "note": {
             "description": "Anything a reader should know besides: a preprint, a date in conflict, a merge.",
             "type": "string",
-            "minLength": 1,
-            "maxLength": 400
+            "minLength": 1
           },
           "source": {
             "type": "object",
             "properties": {
               "citation": {
                 "type": "string",
-                "minLength": 1,
-                "maxLength": 120
+                "minLength": 1
               },
               "doi": {
                 "type": "string",
@@ -248,16 +239,14 @@
                 },
                 "text": {
                   "type": "string",
-                  "minLength": 1,
-                  "maxLength": 260
+                  "minLength": 1
                 },
                 "source": {
                   "type": "object",
                   "properties": {
                     "citation": {
                       "type": "string",
-                      "minLength": 1,
-                      "maxLength": 120
+                      "minLength": 1
                     },
                     "doi": {
                       "type": "string",

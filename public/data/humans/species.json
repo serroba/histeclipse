@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "sources": ["humanSpecies"],
   "credit": "Compiled by hand for histeclipse; each fact and each side of a debate with the paper it comes from",
   "licence": "Non-commercial use with credit",
@@ -19,7 +19,7 @@
       "facts": {
         "span": [
           {
-            "text": "Richter et al. 2017 dated the Jebel Irhoud fossils in Morocco to about 315,000 years ago, the oldest assigned to our species.",
+            "text": "[Richter et al.](doi:10.1038/nature22335) 2017 dated the Jebel Irhoud fossils in Morocco to about 315,000 years ago, the oldest assigned to our species.",
             "source": {
               "citation": "Richter et al. 2017, Nature",
               "doi": "10.1038/nature22335"
@@ -33,7 +33,7 @@
             }
           },
           {
-            "text": "McDougall et al. 2005 had dated the Omo Kibish fossils to about 195,000 years ago.",
+            "text": "[McDougall et al.](doi:10.1038/nature03258) 2005 had dated the Omo Kibish fossils to about 195,000 years ago.",
             "source": {
               "citation": "McDougall et al. 2005, Nature",
               "doi": "10.1038/nature03258"
@@ -81,7 +81,7 @@
         ],
         "range": [
           {
-            "text": "Hublin et al. 2017 argue that early Homo sapiens was spread across Africa, from Morocco to the south and east, by about 300,000 years ago.",
+            "text": "[Hublin et al.](doi:10.1038/nature22336) 2017 argue that early Homo sapiens was spread across Africa, from Morocco to the south and east, by about 300,000 years ago.",
             "source": {
               "citation": "Hublin et al. 2017, Nature",
               "doi": "10.1038/nature22336"
@@ -111,7 +111,7 @@
         ],
         "dna": [
           {
-            "text": "People living outside Africa today carry roughly 1–4% Neanderthal DNA, Green et al. 2010 estimate.",
+            "text": "People living outside Africa today carry roughly 1–4% Neanderthal DNA, [Green et al.](doi:10.1126/science.1188021) 2010 estimate.",
             "source": {
               "citation": "Green et al. 2010, Science",
               "doi": "10.1126/science.1188021"
@@ -125,14 +125,14 @@
             }
           },
           {
-            "text": "Reich et al. 2010 found that people in Melanesia carry about 4–6% DNA from Denisovans.",
+            "text": "[Reich et al.](doi:10.1038/nature09710) 2010 found that people in Melanesia carry about 4–6% DNA from Denisovans.",
             "source": {
               "citation": "Reich et al. 2010, Nature",
               "doi": "10.1038/nature09710"
             }
           },
           {
-            "text": "Ragsdale et al. 2023 model our ancestry as coming from several weakly linked African populations, rather than one source.",
+            "text": "[Ragsdale et al.](doi:10.1038/s41586-023-06055-y) 2023 model our ancestry as coming from several weakly linked African populations, rather than one source.",
             "source": {
               "citation": "Ragsdale et al. 2023, Nature",
               "doi": "10.1038/s41586-023-06055-y"
@@ -145,21 +145,21 @@
           "question": "Did our species arise in one region of Africa or across the continent?",
           "views": [
             {
-              "text": "Hublin et al. 2017 read the Jebel Irhoud fossils as evidence of a pan-African origin of our species.",
+              "text": "[Hublin et al.](doi:10.1038/nature22336) 2017 read the Jebel Irhoud fossils as evidence of a pan-African origin of our species.",
               "source": {
                 "citation": "Hublin et al. 2017, Nature",
                 "doi": "10.1038/nature22336"
               }
             },
             {
-              "text": "Scerri et al. 2018 argue our species evolved in subdivided populations across Africa, linked by gene flow.",
+              "text": "[Scerri et al.](doi:10.1016/j.tree.2018.05.005) 2018 argue our species evolved in subdivided populations across Africa, linked by gene flow.",
               "source": {
                 "citation": "Scerri et al. 2018, Trends in Ecology & Evolution",
                 "doi": "10.1016/j.tree.2018.05.005"
               }
             },
             {
-              "text": "Ragsdale et al. 2023 favour a weakly structured stem of African populations, over a single source with mixing from an unknown archaic group.",
+              "text": "[Ragsdale et al.](doi:10.1038/s41586-023-06055-y) 2023 favour a weakly structured stem of African populations, over a single source with mixing from an unknown archaic group.",
               "source": {
                 "citation": "Ragsdale et al. 2023, Nature",
                 "doi": "10.1038/s41586-023-06055-y"
@@ -171,14 +171,14 @@
           "question": "When did our species first leave Africa?",
           "views": [
             {
-              "text": "Hershkovitz et al. 2018 report a modern human jaw at Misliya, Israel, 177,000 to 194,000 years old.",
+              "text": "[Hershkovitz et al.](doi:10.1126/science.aap8369) 2018 report a modern human jaw at Misliya, Israel, 177,000 to 194,000 years old.",
               "source": {
                 "citation": "Hershkovitz et al. 2018, Science",
                 "doi": "10.1126/science.aap8369"
               }
             },
             {
-              "text": "Harvati et al. 2019 read the Apidima 1 skull fragment from Greece, over 210,000 years old, as Homo sapiens; the reading is disputed.",
+              "text": "[Harvati et al.](doi:10.1038/s41586-019-1376-z) 2019 read the Apidima 1 skull fragment from Greece, over 210,000 years old, as Homo sapiens; the reading is disputed.",
               "source": {
                 "citation": "Harvati et al. 2019, Nature",
                 "doi": "10.1038/s41586-019-1376-z"
@@ -190,14 +190,14 @@
           "question": "When did people first reach Australia?",
           "views": [
             {
-              "text": "Clarkson et al. 2017 date tools and pigments at Madjedbebe to about 65,000 years ago.",
+              "text": "[Clarkson et al.](doi:10.1038/nature22968) 2017 date tools and pigments at Madjedbebe to about 65,000 years ago.",
               "source": {
                 "citation": "Clarkson et al. 2017, Nature",
                 "doi": "10.1038/nature22968"
               }
             },
             {
-              "text": "O’Connell et al. 2018 review the sites and place first arrival about 47,000 to 50,000 years ago.",
+              "text": "[O’Connell et al.](doi:10.1073/pnas.1808385115) 2018 review the sites and place first arrival about 47,000 to 50,000 years ago.",
               "source": {
                 "citation": "O’Connell et al. 2018, PNAS",
                 "doi": "10.1073/pnas.1808385115"
@@ -222,14 +222,14 @@
       "facts": {
         "span": [
           {
-            "text": "The Sima de los Huesos fossils from Spain, about 430,000 years old, already show Neanderthal traits, Arsuaga et al. 2014 report.",
+            "text": "The Sima de los Huesos fossils from Spain, about 430,000 years old, already show Neanderthal traits, [Arsuaga et al.](doi:10.1126/science.1253958) 2014 report.",
             "source": {
               "citation": "Arsuaga et al. 2014, Science",
               "doi": "10.1126/science.1253958"
             }
           },
           {
-            "text": "Higham et al. 2014 find that Neanderthals disappeared across Europe between about 41,000 and 39,000 years ago.",
+            "text": "[Higham et al.](doi:10.1038/nature13621) 2014 find that Neanderthals disappeared across Europe between about 41,000 and 39,000 years ago.",
             "source": {
               "citation": "Higham et al. 2014, Nature",
               "doi": "10.1038/nature13621"
@@ -238,7 +238,7 @@
         ],
         "body": [
           {
-            "text": "Neanderthal brains were as large as ours but longer and lower in shape, Neubauer et al. 2018 find.",
+            "text": "Neanderthal brains were as large as ours but longer and lower in shape, [Neubauer et al.](doi:10.1126/sciadv.aao5961) 2018 find.",
             "source": {
               "citation": "Neubauer et al. 2018, Science Advances",
               "doi": "10.1126/sciadv.aao5961"
@@ -254,21 +254,21 @@
             }
           },
           {
-            "text": "Rendu et al. 2014 argue that the La Chapelle-aux-Saints Neanderthal in France was deliberately buried.",
+            "text": "[Rendu et al.](doi:10.1073/pnas.1316780110) 2014 argue that the La Chapelle-aux-Saints Neanderthal in France was deliberately buried.",
             "source": {
               "citation": "Rendu et al. 2014, PNAS",
               "doi": "10.1073/pnas.1316780110"
             }
           },
           {
-            "text": "Cut-marked eagle talons from Krapina, Croatia, about 130,000 years old, are read as jewellery by Radovčić et al. 2015.",
+            "text": "Cut-marked eagle talons from Krapina, Croatia, about 130,000 years old, are read as jewellery by [Radovčić et al.](doi:10.1371/journal.pone.0119802) 2015.",
             "source": {
               "citation": "Radovčić et al. 2015, PLOS ONE",
               "doi": "10.1371/journal.pone.0119802"
             }
           },
           {
-            "text": "A cross-hatched engraving in Gorham’s Cave, Gibraltar, over 39,000 years old, was made by Neanderthals, Rodríguez-Vidal et al. 2014 argue.",
+            "text": "A cross-hatched engraving in Gorham’s Cave, Gibraltar, over 39,000 years old, was made by Neanderthals, [Rodríguez-Vidal et al.](doi:10.1073/pnas.1411529111) 2014 argue.",
             "source": {
               "citation": "Rodríguez-Vidal et al. 2014, PNAS",
               "doi": "10.1073/pnas.1411529111"
@@ -293,14 +293,14 @@
         ],
         "dna": [
           {
-            "text": "Green et al. 2010 published a draft Neanderthal genome and found that Neanderthals mixed with the ancestors of non-Africans.",
+            "text": "[Green et al.](doi:10.1126/science.1188021) 2010 published a draft Neanderthal genome and found that Neanderthals mixed with the ancestors of non-Africans.",
             "source": {
               "citation": "Green et al. 2010, Science",
               "doi": "10.1126/science.1188021"
             }
           },
           {
-            "text": "The Altai Neanderthal’s parents were closely related, Prüfer et al. 2014 found.",
+            "text": "The Altai Neanderthal’s parents were closely related, [Prüfer et al.](doi:10.1038/nature12886) 2014 found.",
             "source": {
               "citation": "Prüfer et al. 2014, Nature",
               "doi": "10.1038/nature12886"
@@ -321,7 +321,7 @@
             }
           },
           {
-            "text": "Iasi et al. 2024 find one long period of mixing with our species, about 50,500 to 43,500 years ago.",
+            "text": "[Iasi et al.](doi:10.1126/science.adq3010) 2024 find one long period of mixing with our species, about 50,500 to 43,500 years ago.",
             "source": {
               "citation": "Iasi et al. 2024, Science",
               "doi": "10.1126/science.adq3010"
@@ -334,14 +334,14 @@
           "question": "When did the last Neanderthals live in southern Iberia?",
           "views": [
             {
-              "text": "Zilhão et al. 2017 date Mousterian layers in Murcia, Spain, to about 37,000 years ago, supporting late survival in the south.",
+              "text": "[Zilhão et al.](doi:10.1016/j.heliyon.2017.e00435) 2017 date Mousterian layers in Murcia, Spain, to about 37,000 years ago, supporting late survival in the south.",
               "source": {
                 "citation": "Zilhão et al. 2017, Heliyon",
                 "doi": "10.1016/j.heliyon.2017.e00435"
               }
             },
             {
-              "text": "Wood et al. 2013 found no reliable southern Iberian Neanderthal dates younger than about 45,000–50,000 years.",
+              "text": "[Wood et al.](doi:10.1073/pnas.1207656110) 2013 found no reliable southern Iberian Neanderthal dates younger than about 45,000–50,000 years.",
               "source": {
                 "citation": "Wood et al. 2013, PNAS",
                 "doi": "10.1073/pnas.1207656110"
@@ -353,14 +353,14 @@
           "question": "Did Neanderthals make cave art?",
           "views": [
             {
-              "text": "Hoffmann et al. 2018 date crusts over red markings in three Spanish caves to over 64,000 years, before our species arrived.",
+              "text": "[Hoffmann et al.](hoffmann2018) 2018 date crusts over red markings in three Spanish caves to over 64,000 years, before our species arrived.",
               "source": {
                 "citation": "Hoffmann et al. 2018, Science",
                 "doi": "10.1126/science.aap7778"
               }
             },
             {
-              "text": "White et al. 2020 argue the dates and markings do not show that Neanderthals made the art.",
+              "text": "[White et al.](doi:10.1016/j.jhevol.2019.102640) 2020 argue the dates and markings do not show that Neanderthals made the art.",
               "source": {
                 "citation": "White et al. 2020, Journal of Human Evolution",
                 "doi": "10.1016/j.jhevol.2019.102640"
@@ -383,7 +383,7 @@
       "facts": {
         "span": [
           {
-            "text": "Douka et al. 2019 date Denisovans at Denisova Cave from at least 200,000 years ago to about 50,000 years ago.",
+            "text": "[Douka et al.](doi:10.1038/s41586-018-0870-z) 2019 date Denisovans at Denisova Cave from at least 200,000 years ago to about 50,000 years ago.",
             "source": {
               "citation": "Douka et al. 2019, Nature",
               "doi": "10.1038/s41586-018-0870-z"
@@ -404,7 +404,7 @@
             }
           },
           {
-            "text": "The Harbin cranium, which Fu et al. 2025 identify as Denisovan from its proteins, is over 146,000 years old.",
+            "text": "The Harbin cranium, which [Fu et al.](doi:10.1126/science.adu9677) 2025 identify as Denisovan from its proteins, is over 146,000 years old.",
             "source": {
               "citation": "Fu et al. 2025, Science",
               "doi": "10.1126/science.adu9677"
@@ -413,14 +413,14 @@
         ],
         "body": [
           {
-            "text": "The Xiahe jaw is robust, with large molars, Chen et al. 2019 report.",
+            "text": "The Xiahe jaw is robust, with large molars, [Chen et al.](doi:10.1038/s41586-019-1139-x) 2019 report.",
             "source": {
               "citation": "Chen et al. 2019, Nature",
               "doi": "10.1038/s41586-019-1139-x"
             }
           },
           {
-            "text": "Tsutaya et al. 2025 find Denisovan jaws and teeth robust, in marked contrast to Neanderthals.",
+            "text": "[Tsutaya et al.](doi:10.1126/science.ads3888) 2025 find Denisovan jaws and teeth robust, in marked contrast to Neanderthals.",
             "source": {
               "citation": "Tsutaya et al. 2025, Science",
               "doi": "10.1126/science.ads3888"
@@ -481,7 +481,7 @@
             }
           },
           {
-            "text": "Reich et al. 2010 found Denisovans were a sister group to Neanderthals, and that Melanesians carry about 4–6% Denisovan DNA.",
+            "text": "[Reich et al.](doi:10.1038/nature09710) 2010 found Denisovans were a sister group to Neanderthals, and that Melanesians carry about 4–6% Denisovan DNA.",
             "source": {
               "citation": "Reich et al. 2010, Nature",
               "doi": "10.1038/nature09710"
@@ -502,7 +502,7 @@
             }
           },
           {
-            "text": "Papuans carry DNA from at least two deeply divergent Denisovan populations, Jacobs et al. 2019 find.",
+            "text": "Papuans carry DNA from at least two deeply divergent Denisovan populations, [Jacobs et al.](doi:10.1016/j.cell.2019.02.035) 2019 find.",
             "source": {
               "citation": "Jacobs et al. 2019, Cell",
               "doi": "10.1016/j.cell.2019.02.035"
@@ -522,28 +522,28 @@
           "question": "Are the Denisovans the same group as Homo longi?",
           "views": [
             {
-              "text": "Ji et al. 2021 named the Harbin cranium as a new species, Homo longi.",
+              "text": "[Ji et al.](doi:10.1016/j.xinn.2021.100132) 2021 named the Harbin cranium as a new species, Homo longi.",
               "source": {
                 "citation": "Ji et al. 2021, The Innovation",
                 "doi": "10.1016/j.xinn.2021.100132"
               }
             },
             {
-              "text": "Fu et al. 2025 found Denisovan protein variants in the Harbin cranium, which clusters with Denisova 3.",
+              "text": "[Fu et al.](doi:10.1126/science.adu9677) 2025 found Denisovan protein variants in the Harbin cranium, which clusters with Denisova 3.",
               "source": {
                 "citation": "Fu et al. 2025, Science",
                 "doi": "10.1126/science.adu9677"
               }
             },
             {
-              "text": "Fu et al. 2025 recovered Denisovan mitochondrial DNA from the Harbin cranium’s dental calculus.",
+              "text": "[Fu et al.](doi:10.1016/j.cell.2025.05.040) 2025 recovered Denisovan mitochondrial DNA from the Harbin cranium’s dental calculus.",
               "source": {
                 "citation": "Fu et al. 2025, Cell",
                 "doi": "10.1016/j.cell.2025.05.040"
               }
             },
             {
-              "text": "Feng et al. 2025 place the Denisovans within an Asian Homo longi clade, sister to our own.",
+              "text": "[Feng et al.](doi:10.1126/science.ado9202) 2025 place the Denisovans within an Asian Homo longi clade, sister to our own.",
               "source": {
                 "citation": "Feng et al. 2025, Science",
                 "doi": "10.1126/science.ado9202"
@@ -584,7 +584,7 @@
             }
           },
           {
-            "text": "Swisher et al. 1994 dated Homo erectus fossils in Java to about 1.8 and 1.6 million years ago.",
+            "text": "[Swisher et al.](doi:10.1126/science.8108729) 1994 dated Homo erectus fossils in Java to about 1.8 and 1.6 million years ago.",
             "source": {
               "citation": "Swisher et al. 1994, Science",
               "doi": "10.1126/science.8108729"
@@ -593,7 +593,7 @@
         ],
         "body": [
           {
-            "text": "Skull 5 from Dmanisi, Georgia, held a brain of only about 546 cm³, Lordkipanidze et al. 2013 report.",
+            "text": "Skull 5 from Dmanisi, Georgia, held a brain of only about 546 cm³, [Lordkipanidze et al.](doi:10.1126/science.1238484) 2013 report.",
             "source": {
               "citation": "Lordkipanidze et al. 2013, Science",
               "doi": "10.1126/science.1238484"
@@ -616,7 +616,7 @@
         ],
         "tools": [
           {
-            "text": "The Acheulean handaxe industry appears in Kenya by about 1.76 million years ago, Lepre et al. 2011 report.",
+            "text": "The Acheulean handaxe industry appears in Kenya by about 1.76 million years ago, [Lepre et al.](doi:10.1038/nature10372) 2011 report.",
             "source": {
               "citation": "Lepre et al. 2011, Nature",
               "doi": "10.1038/nature10372"
@@ -667,14 +667,14 @@
               }
             },
             {
-              "text": "Lordkipanidze et al. 2013 argue the variation at Dmanisi means early Homo forms, ergaster included, belong to one evolving lineage.",
+              "text": "[Lordkipanidze et al.](doi:10.1126/science.1238484) 2013 argue the variation at Dmanisi means early Homo forms, ergaster included, belong to one evolving lineage.",
               "source": {
                 "citation": "Lordkipanidze et al. 2013, Science",
                 "doi": "10.1126/science.1238484"
               }
             },
             {
-              "text": "Spoor et al. 2007 find Homo erectus varied widely in size and lived alongside Homo habilis for nearly half a million years.",
+              "text": "[Spoor et al.](doi:10.1038/nature05986) 2007 find Homo erectus varied widely in size and lived alongside Homo habilis for nearly half a million years.",
               "source": {
                 "citation": "Spoor et al. 2007, Nature",
                 "doi": "10.1038/nature05986"
@@ -699,7 +699,7 @@
       "facts": {
         "span": [
           {
-            "text": "Leakey et al. 1964 named Homo habilis from fossils at Olduvai Gorge, Tanzania.",
+            "text": "[Leakey et al.](doi:10.1038/202007a0) 1964 named Homo habilis from fossils at Olduvai Gorge, Tanzania.",
             "source": {
               "citation": "Leakey et al. 1964, Nature",
               "doi": "10.1038/202007a0"
@@ -713,7 +713,7 @@
             }
           },
           {
-            "text": "Kimbel et al. 1996 assign a 2.33-million-year-old jaw from Hadar, Ethiopia, to Homo close to H. habilis.",
+            "text": "[Kimbel et al.](doi:10.1006/jhev.1996.0079) 1996 assign a 2.33-million-year-old jaw from Hadar, Ethiopia, to Homo close to H. habilis.",
             "source": {
               "citation": "Kimbel et al. 1996, Journal of Human Evolution",
               "doi": "10.1006/jhev.1996.0079"
@@ -729,7 +729,7 @@
         ],
         "body": [
           {
-            "text": "Spoor et al. 2015 estimate the OH 7 brain at about 729–824 cm³, larger than earlier estimates.",
+            "text": "[Spoor et al.](doi:10.1038/nature14224) 2015 estimate the OH 7 brain at about 729–824 cm³, larger than earlier estimates.",
             "source": {
               "citation": "Spoor et al. 2015, Nature",
               "doi": "10.1038/nature14224"
@@ -738,7 +738,7 @@
         ],
         "tools": [
           {
-            "text": "Leakey et al. 1964 linked the species to the Oldowan stone tools found at Olduvai.",
+            "text": "[Leakey et al.](doi:10.1038/202007a0) 1964 linked the species to the Oldowan stone tools found at Olduvai.",
             "source": {
               "citation": "Leakey et al. 1964, Nature",
               "doi": "10.1038/202007a0"
@@ -775,14 +775,14 @@
           "question": "Does Homo habilis belong in the genus Homo?",
           "views": [
             {
-              "text": "Leakey et al. 1964 placed the new species in Homo.",
+              "text": "[Leakey et al.](doi:10.1038/202007a0) 1964 placed the new species in Homo.",
               "source": {
                 "citation": "Leakey et al. 1964, Nature",
                 "doi": "10.1038/202007a0"
               }
             },
             {
-              "text": "Wood & Collard 1999 argue H. habilis and H. rudolfensis fit Australopithecus better than Homo.",
+              "text": "[Wood & Collard](doi:10.1126/science.284.5411.65) 1999 argue H. habilis and H. rudolfensis fit Australopithecus better than Homo.",
               "source": {
                 "citation": "Wood & Collard 1999, Science",
                 "doi": "10.1126/science.284.5411.65"
@@ -794,14 +794,14 @@
           "question": "Was early Homo one variable species or several?",
           "views": [
             {
-              "text": "Spoor et al. 2015 find the reconstructed OH 7 jaw too different from others for a single species of early Homo.",
+              "text": "[Spoor et al.](doi:10.1038/nature14224) 2015 find the reconstructed OH 7 jaw too different from others for a single species of early Homo.",
               "source": {
                 "citation": "Spoor et al. 2015, Nature",
                 "doi": "10.1038/nature14224"
               }
             },
             {
-              "text": "Lordkipanidze et al. 2013 argue the variation at Dmanisi means habilis, rudolfensis and erectus forms may be one lineage.",
+              "text": "[Lordkipanidze et al.](doi:10.1126/science.1238484) 2013 argue the variation at Dmanisi means habilis, rudolfensis and erectus forms may be one lineage.",
               "source": {
                 "citation": "Lordkipanidze et al. 2013, Science",
                 "doi": "10.1126/science.1238484"
@@ -841,7 +841,7 @@
             }
           },
           {
-            "text": "Wood & Collard 1999 argue it fits Australopithecus better than Homo.",
+            "text": "[Wood & Collard](doi:10.1126/science.284.5411.65) 1999 argue it fits Australopithecus better than Homo.",
             "source": {
               "citation": "Wood & Collard 1999, Science",
               "doi": "10.1126/science.284.5411.65"
@@ -850,7 +850,7 @@
         ],
         "body": [
           {
-            "text": "KNM-ER 1470 stands out among early Homo for its large size and flat face, Leakey et al. 2012 note.",
+            "text": "KNM-ER 1470 stands out among early Homo for its large size and flat face, [Leakey et al.](doi:10.1038/nature11322) 2012 note.",
             "source": {
               "citation": "Leakey et al. 2012, Nature",
               "doi": "10.1038/nature11322"
@@ -895,14 +895,14 @@
               }
             },
             {
-              "text": "Leakey et al. 2012 say new Koobi Fora fossils confirm two species of early Homo besides H. erectus.",
+              "text": "[Leakey et al.](doi:10.1038/nature11322) 2012 say new Koobi Fora fossils confirm two species of early Homo besides H. erectus.",
               "source": {
                 "citation": "Leakey et al. 2012, Nature",
                 "doi": "10.1038/nature11322"
               }
             },
             {
-              "text": "Lordkipanidze et al. 2013 argue the variation at Dmanisi means early Homo forms may be one lineage.",
+              "text": "[Lordkipanidze et al.](doi:10.1126/science.1238484) 2013 argue the variation at Dmanisi means early Homo forms may be one lineage.",
               "source": {
                 "citation": "Lordkipanidze et al. 2013, Science",
                 "doi": "10.1126/science.1238484"
@@ -925,14 +925,14 @@
       "facts": {
         "span": [
           {
-            "text": "Bermúdez de Castro et al. 1997 named Homo antecessor from fossils in level TD6 of Gran Dolina, Atapuerca.",
+            "text": "[Bermúdez de Castro et al.](doi:10.1126/science.276.5317.1392) 1997 named Homo antecessor from fossils in level TD6 of Gran Dolina, Atapuerca.",
             "source": {
               "citation": "Bermúdez de Castro et al. 1997, Science",
               "doi": "10.1126/science.276.5317.1392"
             }
           },
           {
-            "text": "Parés & Pérez-González 1995 found the TD6 fossils to be older than about 780,000 years, from palaeomagnetism.",
+            "text": "[Parés & Pérez-González](doi:10.1126/science.7638599) 1995 found the TD6 fossils to be older than about 780,000 years, from palaeomagnetism.",
             "source": {
               "citation": "Parés & Pérez-González 1995, Science",
               "doi": "10.1126/science.7638599"
@@ -946,7 +946,7 @@
             }
           },
           {
-            "text": "Huguet et al. 2025 give the Gran Dolina fossils an age of 900,000 to 800,000 years.",
+            "text": "[Huguet et al.](doi:10.1038/s41586-025-08681-0) 2025 give the Gran Dolina fossils an age of 900,000 to 800,000 years.",
             "source": {
               "citation": "Huguet et al. 2025, Nature",
               "doi": "10.1038/s41586-025-08681-0"
@@ -980,7 +980,7 @@
             }
           },
           {
-            "text": "Footprints at Happisburgh, England, over 780,000 years old, may have been made by H. antecessor, Ashton et al. 2014 suggest.",
+            "text": "Footprints at Happisburgh, England, over 780,000 years old, may have been made by H. antecessor, [Ashton et al.](doi:10.1371/journal.pone.0088329) 2014 suggest.",
             "source": {
               "citation": "Ashton et al. 2014, PLOS ONE",
               "doi": "10.1371/journal.pone.0088329"
@@ -996,7 +996,7 @@
         ],
         "dna": [
           {
-            "text": "Proteins from tooth enamel show H. antecessor as a close sister lineage to Neanderthals, Denisovans and us, Welker et al. 2020 find.",
+            "text": "Proteins from tooth enamel show H. antecessor as a close sister lineage to Neanderthals, Denisovans and us, [Welker et al.](doi:10.1038/s41586-020-2153-8) 2020 find.",
             "source": {
               "citation": "Welker et al. 2020, Nature",
               "doi": "10.1038/s41586-020-2153-8"
@@ -1009,14 +1009,14 @@
           "question": "Was Homo antecessor ancestral to Neanderthals and our species?",
           "views": [
             {
-              "text": "Bermúdez de Castro et al. 1997 proposed it may be the last common ancestor of Neanderthals and modern humans.",
+              "text": "[Bermúdez de Castro et al.](doi:10.1126/science.276.5317.1392) 1997 proposed it may be the last common ancestor of Neanderthals and modern humans.",
               "source": {
                 "citation": "Bermúdez de Castro et al. 1997, Science",
                 "doi": "10.1126/science.276.5317.1392"
               }
             },
             {
-              "text": "Welker et al. 2020 place it as a close sister lineage to that common ancestor, from enamel proteins.",
+              "text": "[Welker et al.](doi:10.1038/s41586-020-2153-8) 2020 place it as a close sister lineage to that common ancestor, from enamel proteins.",
               "source": {
                 "citation": "Welker et al. 2020, Nature",
                 "doi": "10.1038/s41586-020-2153-8"
@@ -1028,14 +1028,14 @@
           "question": "Who were the first people in western Europe?",
           "views": [
             {
-              "text": "Carbonell et al. 2008 report a jaw from Sima del Elefante, about 1.2–1.1 million years old, and link it to the Atapuerca lineage that led to H. antecessor.",
+              "text": "[Carbonell et al.](doi:10.1038/nature06815) 2008 report a jaw from Sima del Elefante, about 1.2–1.1 million years old, and link it to the Atapuerca lineage that led to H. antecessor.",
               "source": {
                 "citation": "Carbonell et al. 2008, Nature",
                 "doi": "10.1038/nature06815"
               }
             },
             {
-              "text": "Huguet et al. 2025 assign a face from Sima del Elefante, 1.4–1.1 million years old, to Homo aff. erectus, not H. antecessor.",
+              "text": "[Huguet et al.](doi:10.1038/s41586-025-08681-0) 2025 assign a face from Sima del Elefante, 1.4–1.1 million years old, to Homo aff. erectus, not H. antecessor.",
               "source": {
                 "citation": "Huguet et al. 2025, Nature",
                 "doi": "10.1038/s41586-025-08681-0"
@@ -1068,7 +1068,7 @@
             }
           },
           {
-            "text": "The Bodo cranium from Ethiopia comes from deposits about 600,000 years old, Clark et al. 1994 report.",
+            "text": "The Bodo cranium from Ethiopia comes from deposits about 600,000 years old, [Clark et al.](doi:10.1126/science.8009220) 1994 report.",
             "source": {
               "citation": "Clark et al. 1994, Science",
               "doi": "10.1126/science.8009220"
@@ -1084,7 +1084,7 @@
         ],
         "body": [
           {
-            "text": "Mounier et al. 2009 find the Mauer jaw distinct enough to support H. heidelbergensis as a species.",
+            "text": "[Mounier et al.](doi:10.1016/j.jhevol.2008.12.006) 2009 find the Mauer jaw distinct enough to support H. heidelbergensis as a species.",
             "source": {
               "citation": "Mounier et al. 2009, Journal of Human Evolution",
               "doi": "10.1016/j.jhevol.2008.12.006"
@@ -1108,7 +1108,7 @@
             }
           },
           {
-            "text": "Roksandic et al. 2022 place the Bodo cranium in a population spread across Africa into the eastern Mediterranean.",
+            "text": "[Roksandic et al.](doi:10.1002/evan.21929) 2022 place the Bodo cranium in a population spread across Africa into the eastern Mediterranean.",
             "source": {
               "citation": "Roksandic et al. 2022, Evolutionary Anthropology",
               "doi": "10.1002/evan.21929"
@@ -1137,21 +1137,21 @@
               }
             },
             {
-              "text": "Arsuaga et al. 2014 exclude the Sima de los Huesos fossils from H. heidelbergensis, as early Neanderthals.",
+              "text": "[Arsuaga et al.](doi:10.1126/science.1253958) 2014 exclude the Sima de los Huesos fossils from H. heidelbergensis, as early Neanderthals.",
               "source": {
                 "citation": "Arsuaga et al. 2014, Science",
                 "doi": "10.1126/science.1253958"
               }
             },
             {
-              "text": "Roksandic et al. 2022 propose dropping H. heidelbergensis and H. rhodesiensis and naming a new species, H. bodoensis.",
+              "text": "[Roksandic et al.](doi:10.1002/evan.21929) 2022 propose dropping H. heidelbergensis and H. rhodesiensis and naming a new species, H. bodoensis.",
               "source": {
                 "citation": "Roksandic et al. 2022, Evolutionary Anthropology",
                 "doi": "10.1002/evan.21929"
               }
             },
             {
-              "text": "Delson & Stringer 2022 argue the name H. bodoensis does not resolve the problems of Middle Pleistocene taxonomy.",
+              "text": "[Delson & Stringer](doi:10.1002/evan.21950) 2022 argue the name H. bodoensis does not resolve the problems of Middle Pleistocene taxonomy.",
               "source": {
                 "citation": "Delson & Stringer 2022, Evolutionary Anthropology",
                 "doi": "10.1002/evan.21950"
@@ -1163,14 +1163,14 @@
           "question": "Was it the ancestor of our species?",
           "views": [
             {
-              "text": "Grün et al. 2020 say the young age of Kabwe raises the question of whether H. heidelbergensis/rhodesiensis was our direct ancestor.",
+              "text": "[Grün et al.](doi:10.1038/s41586-020-2165-4) 2020 say the young age of Kabwe raises the question of whether H. heidelbergensis/rhodesiensis was our direct ancestor.",
               "source": {
                 "citation": "Grün et al. 2020, Nature",
                 "doi": "10.1038/s41586-020-2165-4"
               }
             },
             {
-              "text": "Roksandic et al. 2022 propose H. bodoensis as an early ancestor of the Homo sapiens lineage.",
+              "text": "[Roksandic et al.](doi:10.1002/evan.21929) 2022 propose H. bodoensis as an early ancestor of the Homo sapiens lineage.",
               "source": {
                 "citation": "Roksandic et al. 2022, Evolutionary Anthropology",
                 "doi": "10.1002/evan.21929"
@@ -1193,7 +1193,7 @@
       "facts": {
         "span": [
           {
-            "text": "Dirks et al. 2017 date the Dinaledi Chamber fossils to between 335,000 and 236,000 years ago.",
+            "text": "[Dirks et al.](dirks2017) 2017 date the Dinaledi Chamber fossils to between 335,000 and 236,000 years ago.",
             "source": {
               "citation": "Dirks et al. 2017, eLife",
               "doi": "10.7554/eLife.24231"
@@ -1209,14 +1209,14 @@
             }
           },
           {
-            "text": "A skull from the Lesedi Chamber held a brain of about 610 cm³, Hawks et al. 2017 report.",
+            "text": "A skull from the Lesedi Chamber held a brain of about 610 cm³, [Hawks et al.](doi:10.7554/eLife.24232) 2017 report.",
             "source": {
               "citation": "Hawks et al. 2017, eLife",
               "doi": "10.7554/eLife.24232"
             }
           },
           {
-            "text": "Its small brain shares some features of organisation with other Homo, Holloway et al. 2018 find.",
+            "text": "Its small brain shares some features of organisation with other Homo, [Holloway et al.](doi:10.1073/pnas.1720842115) 2018 find.",
             "source": {
               "citation": "Holloway et al. 2018, PNAS",
               "doi": "10.1073/pnas.1720842115"
@@ -1247,14 +1247,14 @@
           "question": "Did Homo naledi bury its dead?",
           "views": [
             {
-              "text": "Berger et al. 2025 argue that bodies in the Rising Star caves were deliberately buried.",
+              "text": "[Berger et al.](doi:10.7554/eLife.89106) 2025 argue that bodies in the Rising Star caves were deliberately buried.",
               "source": {
                 "citation": "Berger et al. 2025, eLife",
                 "doi": "10.7554/eLife.89106"
               }
             },
             {
-              "text": "Martinón-Torres et al. 2024 argue there is no scientific evidence that H. naledi buried its dead.",
+              "text": "[Martinón-Torres et al.](doi:10.1016/j.jhevol.2023.103464) 2024 argue there is no scientific evidence that H. naledi buried its dead.",
               "source": {
                 "citation": "Martinón-Torres et al. 2024, Journal of Human Evolution",
                 "doi": "10.1016/j.jhevol.2023.103464"
@@ -1277,7 +1277,7 @@
       "facts": {
         "span": [
           {
-            "text": "Sutikna et al. 2016 date the skeletal remains at Liang Bua to between about 100,000 and 60,000 years ago.",
+            "text": "[Sutikna et al.](doi:10.1038/nature17179) 2016 date the skeletal remains at Liang Bua to between about 100,000 and 60,000 years ago.",
             "source": {
               "citation": "Sutikna et al. 2016, Nature",
               "doi": "10.1038/nature17179"
@@ -1293,21 +1293,21 @@
         ],
         "body": [
           {
-            "text": "The LB1 skeleton stood about 1 m tall, Brown et al. 2004 report.",
+            "text": "The LB1 skeleton stood about 1 m tall, [Brown et al.](doi:10.1038/nature02999) 2004 report.",
             "source": {
               "citation": "Brown et al. 2004, Nature",
               "doi": "10.1038/nature02999"
             }
           },
           {
-            "text": "Kubo et al. 2013 measured LB1’s brain at about 426 cm³ by micro-CT, larger than the often-cited 400 cm³.",
+            "text": "[Kubo et al.](doi:10.1098/rspb.2013.0338) 2013 measured LB1’s brain at about 426 cm³ by micro-CT, larger than the often-cited 400 cm³.",
             "source": {
               "citation": "Kubo et al. 2013, Proceedings of the Royal Society B",
               "doi": "10.1098/rspb.2013.0338"
             }
           },
           {
-            "text": "Its feet were long and primitive in several ways, Jungers et al. 2009 find.",
+            "text": "Its feet were long and primitive in several ways, [Jungers et al.](doi:10.1038/nature07989) 2009 find.",
             "source": {
               "citation": "Jungers et al. 2009, Nature",
               "doi": "10.1038/nature07989"
@@ -1339,21 +1339,21 @@
           "question": "Where did Homo floresiensis come from?",
           "views": [
             {
-              "text": "van den Bergh et al. 2016 find the Mata Menge fossils fit a dwarfed descendant of early Asian H. erectus.",
+              "text": "[van den Bergh et al.](doi:10.1038/nature17999) 2016 find the Mata Menge fossils fit a dwarfed descendant of early Asian H. erectus.",
               "source": {
                 "citation": "van den Bergh et al. 2016, Nature",
                 "doi": "10.1038/nature17999"
               }
             },
             {
-              "text": "Kubo et al. 2013 find its brain could have shrunk from H. erectus size with body dwarfing on the island.",
+              "text": "[Kubo et al.](doi:10.1098/rspb.2013.0338) 2013 find its brain could have shrunk from H. erectus size with body dwarfing on the island.",
               "source": {
                 "citation": "Kubo et al. 2013, Proceedings of the Royal Society B",
                 "doi": "10.1098/rspb.2013.0338"
               }
             },
             {
-              "text": "Argue et al. 2017 find it descends from an early Homo lineage, close to H. habilis, not from H. erectus.",
+              "text": "[Argue et al.](doi:10.1016/j.jhevol.2017.02.006) 2017 find it descends from an early Homo lineage, close to H. habilis, not from H. erectus.",
               "source": {
                 "citation": "Argue et al. 2017, Journal of Human Evolution",
                 "doi": "10.1016/j.jhevol.2017.02.006"
@@ -1365,21 +1365,21 @@
           "question": "Was LB1 a distinct species or a diseased modern human?",
           "views": [
             {
-              "text": "Henneberg et al. 2014 argue LB1 was a modern human with Down syndrome.",
+              "text": "[Henneberg et al.](doi:10.1073/pnas.1407382111) 2014 argue LB1 was a modern human with Down syndrome.",
               "source": {
                 "citation": "Henneberg et al. 2014, PNAS",
                 "doi": "10.1073/pnas.1407382111"
               }
             },
             {
-              "text": "Falk et al. 2005 find LB1’s brain unlike those of microcephalic humans.",
+              "text": "[Falk et al.](doi:10.1126/science.1109727) 2005 find LB1’s brain unlike those of microcephalic humans.",
               "source": {
                 "citation": "Falk et al. 2005, Science",
                 "doi": "10.1126/science.1109727"
               }
             },
             {
-              "text": "Jungers et al. 2009 find its feet primitive, unlike those of modern humans.",
+              "text": "[Jungers et al.](doi:10.1038/nature07989) 2009 find its feet primitive, unlike those of modern humans.",
               "source": {
                 "citation": "Jungers et al. 2009, Nature",
                 "doi": "10.1038/nature07989"
@@ -1409,7 +1409,7 @@
             }
           },
           {
-            "text": "Détroit et al. 2019 report twelve more bones and teeth from the same layer, from at least three individuals.",
+            "text": "[Détroit et al.](doi:10.1038/s41586-019-1067-9) 2019 report twelve more bones and teeth from the same layer, from at least three individuals.",
             "source": {
               "citation": "Détroit et al. 2019, Nature",
               "doi": "10.1038/s41586-019-1067-9"
@@ -1467,7 +1467,7 @@
             }
           },
           {
-            "text": "Feng et al. 2025 read the Yunxian 2 skull from China, about 1 million years old, as an early member of the H. longi clade.",
+            "text": "[Feng et al.](doi:10.1126/science.ado9202) 2025 read the Yunxian 2 skull from China, about 1 million years old, as an early member of the H. longi clade.",
             "source": {
               "citation": "Feng et al. 2025, Science",
               "doi": "10.1126/science.ado9202"
@@ -1500,7 +1500,7 @@
             }
           },
           {
-            "text": "Ni et al. 2021 group it with other Chinese fossils, such as Dali and Xiahe, in a third East Asian lineage.",
+            "text": "[Ni et al.](doi:10.1016/j.xinn.2021.100130) 2021 group it with other Chinese fossils, such as Dali and Xiahe, in a third East Asian lineage.",
             "source": {
               "citation": "Ni et al. 2021, The Innovation",
               "doi": "10.1016/j.xinn.2021.100130"
@@ -1529,35 +1529,35 @@
           "question": "Is Homo longi its own species, or the Denisovans?",
           "views": [
             {
-              "text": "Ji et al. 2021 named the Harbin cranium as a new species, Homo longi.",
+              "text": "[Ji et al.](doi:10.1016/j.xinn.2021.100132) 2021 named the Harbin cranium as a new species, Homo longi.",
               "source": {
                 "citation": "Ji et al. 2021, The Innovation",
                 "doi": "10.1016/j.xinn.2021.100132"
               }
             },
             {
-              "text": "Ni et al. 2021 place it in a lineage that is part of the sister group to Homo sapiens.",
+              "text": "[Ni et al.](doi:10.1016/j.xinn.2021.100130) 2021 place it in a lineage that is part of the sister group to Homo sapiens.",
               "source": {
                 "citation": "Ni et al. 2021, The Innovation",
                 "doi": "10.1016/j.xinn.2021.100130"
               }
             },
             {
-              "text": "Fu et al. 2025 identify the Harbin individual as Denisovan from its proteins.",
+              "text": "[Fu et al.](doi:10.1126/science.adu9677) 2025 identify the Harbin individual as Denisovan from its proteins.",
               "source": {
                 "citation": "Fu et al. 2025, Science",
                 "doi": "10.1126/science.adu9677"
               }
             },
             {
-              "text": "Fu et al. 2025 identify Denisovan mitochondrial DNA in the Harbin individual’s dental calculus.",
+              "text": "[Fu et al.](doi:10.1016/j.cell.2025.05.040) 2025 identify Denisovan mitochondrial DNA in the Harbin individual’s dental calculus.",
               "source": {
                 "citation": "Fu et al. 2025, Cell",
                 "doi": "10.1016/j.cell.2025.05.040"
               }
             },
             {
-              "text": "Feng et al. 2025 treat H. longi as a clade that includes the Denisovans.",
+              "text": "[Feng et al.](doi:10.1126/science.ado9202) 2025 treat H. longi as a clade that includes the Denisovans.",
               "source": {
                 "citation": "Feng et al. 2025, Science",
                 "doi": "10.1126/science.ado9202"
@@ -1587,7 +1587,7 @@
             }
           },
           {
-            "text": "Villmoare et al. 2025 report Homo teeth at Ledi-Geraru 2.78 and 2.59 million years old, and Australopithecus at 2.63.",
+            "text": "[Villmoare et al.](doi:10.1038/s41586-025-09390-4) 2025 report Homo teeth at Ledi-Geraru 2.78 and 2.59 million years old, and Australopithecus at 2.63.",
             "source": {
               "citation": "Villmoare et al. 2025, Nature",
               "doi": "10.1038/s41586-025-09390-4"
@@ -1596,7 +1596,7 @@
         ],
         "body": [
           {
-            "text": "LD 350-1 mixes primitive Australopithecus traits with derived traits of later Homo, Villmoare et al. 2015 report.",
+            "text": "LD 350-1 mixes primitive Australopithecus traits with derived traits of later Homo, [Villmoare et al.](doi:10.1126/science.aaa1343) 2015 report.",
             "source": {
               "citation": "Villmoare et al. 2015, Science",
               "doi": "10.1126/science.aaa1343"
@@ -1605,7 +1605,7 @@
         ],
         "tools": [
           {
-            "text": "Oldowan tools at Ledi-Geraru are over 2.58 million years old, the earliest known, Braun et al. 2019 report.",
+            "text": "Oldowan tools at Ledi-Geraru are over 2.58 million years old, the earliest known, [Braun et al.](doi:10.1073/pnas.1820177116) 2019 report.",
             "source": {
               "citation": "Braun et al. 2019, PNAS",
               "doi": "10.1073/pnas.1820177116"
@@ -1628,7 +1628,7 @@
             }
           },
           {
-            "text": "The area was open and dry around 2.8 million years ago, DiMaggio et al. 2015 find.",
+            "text": "The area was open and dry around 2.8 million years ago, [DiMaggio et al.](doi:10.1126/science.aaa1415) 2015 find.",
             "source": {
               "citation": "DiMaggio et al. 2015, Science",
               "doi": "10.1126/science.aaa1415"
@@ -1642,21 +1642,21 @@
           "question": "Is LD 350-1 a member of Homo?",
           "views": [
             {
-              "text": "Villmoare et al. 2015 assign the jaw to Homo.",
+              "text": "[Villmoare et al.](doi:10.1126/science.aaa1343) 2015 assign the jaw to Homo.",
               "source": {
                 "citation": "Villmoare et al. 2015, Science",
                 "doi": "10.1126/science.aaa1343"
               }
             },
             {
-              "text": "Hawks et al. 2015 argue its traits do not clearly set it apart from Australopithecus.",
+              "text": "[Hawks et al.](doi:10.1126/science.aab0591) 2015 argue its traits do not clearly set it apart from Australopithecus.",
               "source": {
                 "citation": "Hawks et al. 2015, Science",
                 "doi": "10.1126/science.aab0591"
               }
             },
             {
-              "text": "Villmoare et al. 2015 reply that its traits support placing it in Homo.",
+              "text": "[Villmoare et al.](doi:10.1126/science.aab1122) 2015 reply that its traits support placing it in Homo.",
               "source": {
                 "citation": "Villmoare et al. 2015, Science",
                 "doi": "10.1126/science.aab1122"
@@ -1668,14 +1668,14 @@
           "question": "Did the first stone tools come before Homo?",
           "views": [
             {
-              "text": "Harmand et al. 2015 report stone tools at Lomekwi, Kenya, 3.3 million years old, older than any known Homo.",
+              "text": "[Harmand et al.](doi:10.1038/nature14464) 2015 report stone tools at Lomekwi, Kenya, 3.3 million years old, older than any known Homo.",
               "source": {
                 "citation": "Harmand et al. 2015, Nature",
                 "doi": "10.1038/nature14464"
               }
             },
             {
-              "text": "Braun et al. 2019 date the earliest Oldowan tools to over 2.58 million years ago, soon after the first Homo.",
+              "text": "[Braun et al.](doi:10.1073/pnas.1820177116) 2019 date the earliest Oldowan tools to over 2.58 million years ago, soon after the first Homo.",
               "source": {
                 "citation": "Braun et al. 2019, PNAS",
                 "doi": "10.1073/pnas.1820177116"

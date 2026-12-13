@@ -78,7 +78,7 @@ describe('ancient DNA (#1047)', () => {
       repository: null,
     };
     const data = {
-      schemaVersion: 1 as const,
+      schemaVersion: 2 as const,
       about: 'Test',
       genomes: [
         base,
