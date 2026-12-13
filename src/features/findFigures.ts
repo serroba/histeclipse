@@ -103,3 +103,16 @@ export function figureContent(
     links: [inPaper],
   };
 }
+
+/** A card's links with its figure's first, each address once: "Fig. 2 in X" stands for "X". */
+export function withFigureLinks(
+  figureLinks: MarkerCardContent['links'],
+  links: MarkerCardContent['links'],
+): MarkerCardContent['links'] {
+  const seen = new Set<string>();
+  return [...figureLinks, ...links].filter((link) => {
+    if (seen.has(link.href)) return false;
+    seen.add(link.href);
+    return true;
+  });
+}

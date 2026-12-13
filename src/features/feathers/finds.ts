@@ -15,7 +15,6 @@
  * Pure.
  */
 
-import type { FindFigure } from '../findFigures';
 import type { SourceId } from '../../sources/registry';
 import { JURASSIC_FINDS, PBDB } from './jurassicFinds';
 
@@ -31,8 +30,6 @@ export type FeatherStage = 'I' | 'IV' | 'V' | 'unclear' | 'indirect' | 'argued';
 export type FeatherGroup = 'pterosaur' | 'ornithischian' | 'theropod' | 'avialan';
 
 export interface FeatherFind {
-  /** The picture its card shows, chosen by hand (#1685). */
-  readonly figure?: FindFigure;
   /** As `feathers.json` names its place. */
   readonly id: string;
   readonly taxon: string;
@@ -72,11 +69,6 @@ export const FEATHER_FINDS: readonly FeatherFind[] = [
   {
     id: 'eoconfuciusornis',
     taxon: 'Eoconfuciusornis',
-    figure: {
-      commons: 'Eoconfuciusornis STM7-144.jpg',
-      shows:
-        'The fossil STM 7-144 on its slab, beside microscope images of the dark melanosomes in its wing coverts and crown feathers.',
-    },
     group: 'avialan',
     branch: 'Confuciusornithidae',
     specimen: 'STM 7-144',

@@ -9,7 +9,6 @@
  * Pure.
  */
 
-import type { FindFigure } from '../findFigures';
 import type { SourceId } from '../../sources/registry';
 import { PALAEOZOIC_FINDS, PBDB } from './palaeozoicFinds';
 
@@ -34,8 +33,6 @@ export type TreeBranch =
   | 'many';
 
 export interface TreeFind {
-  /** The picture its card shows, chosen by hand (#1685). */
-  readonly figure?: FindFigure;
   /** As `trees.json` names its place. */
   readonly id: string;
   readonly name: string;
