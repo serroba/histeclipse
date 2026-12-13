@@ -46,6 +46,11 @@ test('the Mass extinctions layer marks the end-Permian’s places, and plays it 
     // Paused to read it: playing, each frame of the fuming globe takes CI's software graphics
     // so long that every step waits seconds. How it plays is the unit tests'.
     await clock.getByRole('button', { name: 'Pause' }).click();
+    // Taller than the room, its body scrolls under its header, kept in sight (#1677).
+    await clock.locator('.strike-clock-body').evaluate((body) => {
+      body.scrollTop = body.scrollHeight;
+    });
+    await expect(clock.getByRole('button', { name: 'Close' })).toBeInViewport();
     // Nothing lost yet (#1223).
     await expect(clock.locator('.loss-gauge-label')).toHaveText('Marine genera left: 100%');
     // Against every stage since the Cambrian, its own marked (#1269).

@@ -10,7 +10,7 @@
   box-sizing: border-box;
   width: min(460px, calc(100vw - 32px));
   max-height: calc(100vh - 32px);
-  overflow-y: auto;
+  overflow: hidden;
   padding: 12px 14px;
   border: 1px solid var(--panel-border);
   border-radius: 16px;
@@ -23,9 +23,22 @@
   display: none;
 }
 
-/* Taller than room is left, the panel scrolls: its parts keep their height, never squeezed to
-   overlap one another. */
-.strike-clock > * {
+/* Taller than room is left, the panel's body scrolls under its header, which stays in sight
+   (#1677): the body's parts keep their height, never squeezed to overlap one another. */
+.strike-clock > header {
+  flex-shrink: 0;
+}
+
+.strike-clock-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.strike-clock-body > * {
   flex-shrink: 0;
 }
 
