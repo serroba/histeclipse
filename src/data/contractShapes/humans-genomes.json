@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "lines": 1,
+  "version": 2,
+  "lines": 2,
   "shape": {
     "type": "object",
     "properties": {
@@ -30,8 +30,7 @@
       },
       "about": {
         "type": "string",
-        "minLength": 1,
-        "maxLength": 800
+        "minLength": 1
       },
       "genomes": {
         "type": "array",
@@ -44,8 +43,7 @@
             },
             "label": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 100
+              "minLength": 1
             },
             "species": {
               "enum": [
@@ -93,8 +91,7 @@
             },
             "dating": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 400
+              "minLength": 1
             },
             "methods": {
               "type": "array",
@@ -122,8 +119,7 @@
               "anyOf": [
                 {
                   "type": "string",
-                  "minLength": 1,
-                  "maxLength": 120
+                  "minLength": 1
                 },
                 {
                   "type": "null"
@@ -148,8 +144,7 @@
               "anyOf": [
                 {
                   "type": "string",
-                  "minLength": 1,
-                  "maxLength": 120
+                  "minLength": 1
                 },
                 {
                   "type": "null"
@@ -160,8 +155,7 @@
               "anyOf": [
                 {
                   "type": "string",
-                  "minLength": 1,
-                  "maxLength": 120
+                  "minLength": 1
                 },
                 {
                   "type": "null"
@@ -170,21 +164,18 @@
             },
             "showed": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 320
+              "minLength": 1
             },
             "note": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 400
+              "minLength": 1
             },
             "source": {
               "type": "object",
               "properties": {
                 "citation": {
                   "type": "string",
-                  "minLength": 1,
-                  "maxLength": 120
+                  "minLength": 1
                 },
                 "doi": {
                   "type": "string",
@@ -233,16 +224,14 @@
                   },
                   "text": {
                     "type": "string",
-                    "minLength": 1,
-                    "maxLength": 260
+                    "minLength": 1
                   },
                   "source": {
                     "type": "object",
                     "properties": {
                       "citation": {
                         "type": "string",
-                        "minLength": 1,
-                        "maxLength": 120
+                        "minLength": 1
                       },
                       "doi": {
                         "type": "string",
