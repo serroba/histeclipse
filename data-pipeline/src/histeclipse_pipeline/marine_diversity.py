@@ -52,8 +52,9 @@ STAGES = (
 )
 CREDIT = (
     "The Paleobiology Database (paleobiodb.org): marine animal occurrences identified to genus, "
-    "counted by stage for this site; extinction by three-timer (Alroy 2008) and gap-filler "
-    "(Alroy 2014) rates"
+    "counted by stage for this site; extinction by three-timer (Alroy 2008, "
+    "doi:10.1073/pnas.0802597105) and gap-filler "
+    "(Alroy 2014, doi:10.1666/13036) rates"
 )
 #: Leeway, Myr, in matching an occurrence's range to a stage's bounds (rounding in the data).
 LEEWAY = 0.01

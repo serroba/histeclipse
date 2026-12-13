@@ -44,7 +44,9 @@ ARCHIVE_URL = (
 ARCHIVE_SHA256 = "53f969e1bf8a75a7ac23067a032f846614b1340849ddc53de2e551d9dd894ff6"
 CREDIT = (
     "Scotese (2022), Global Mean Surface Temperatures for 100 Phanerozoic Time Intervals, "
-    "CC BY 4.0, after Scotese et al. (2021) and Valdes, Scotese & Lunt (2021); colour-scale "
+    "doi:10.5281/zenodo.5718392, CC BY 4.0, after Scotese et al. (2021, "
+    "doi:10.1016/j.earscirev.2021.103503) and Valdes, Scotese & Lunt (2021, "
+    "doi:10.5194/cp-17-1483-2021); colour-scale "
     "anchors removed, packed into 8-bit images for this site"
 )
 COLUMNS = 361

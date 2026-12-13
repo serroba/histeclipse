@@ -64,7 +64,9 @@ BASE_URL = "https://dap.ceda.ac.uk/badc/ar6_wg1/data/ch_04/ch4_fig{figure}/v2023
 FILE_NAME = "Data_shown_in_figure_panel_{panel}.nc"
 CREDIT = (
     "IPCC AR6 WGI Chapter 4 (Lee et al. 2021, Future Global Climate: Scenario-Based Projections "
-    "and Near-Term Information), data for Figures 4.31 and 4.32 (Fischer 2023, CEDA, v20230531), "
+    "and Near-Term Information, doi:10.1017/9781009157896.006), data for Figures 4.31 and 4.32 "
+    "(Fischer 2023, CEDA, v20230531, doi:10.5285/8fa708d0474d4a3caa5c9f645a89d282 and "
+    "doi:10.5285/0192ae3037794e0eb93b022c5140f399), "
     "CC BY 4.0: CMIP6 multi-model mean change at each global warming level against 1850-1900, "
     "with the report's robustness categories; averaged onto a 1° grid and packed into 8-bit "
     "images for this site"

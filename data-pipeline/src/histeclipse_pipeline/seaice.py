@@ -364,7 +364,8 @@ def write_index(folder: Path, sources: list[Json]) -> None:
         "schemaVersion": SCHEMA_VERSION,
         "sources": ["nsidcSeaIce", "pmip4Lgm"],
         "credit": (
-            "NSIDC Sea Ice Index, version 4 (Fetterer et al.), for today; the PMIP4/CMIP6 lgm "
+            "NSIDC Sea Ice Index, version 4 (Fetterer et al., doi:10.7265/a98x-0f50), for today; "
+            "the PMIP4/CMIP6 lgm "
             "runs of MPI-ESM1-2-LR, MIROC-ES2L and AWI-ESM-1-1-LR, for the Last Glacial Maximum"
         ),
         "licence": "none stated, free to use on condition of citing it (NSIDC); CC BY 4.0 (PMIP4)",

@@ -111,7 +111,8 @@ GPCP_URL = "https://downloads.psl.noaa.gov/Datasets/gpcp/precip.mon.mean.nc"
 GPCP_SHA256 = "f82d867432102665f9203ba01ef367c68463a37b81c23917f940dd1d8ccb8027"
 GPCP_CREDIT = (
     "GPCP Monthly Precipitation Climate Data Record, version 2.3 (Adler et al. 2018, Atmosphere "
-    "9, 138; NOAA NCEI, doi:10.7289/V56971M6), as provided by NOAA PSL; public, no restrictions "
+    "9, 138, doi:10.3390/atmos9040138; NOAA NCEI, doi:10.7289/V56971M6), as provided by NOAA PSL; "
+    "public, no restrictions "
     "on use; yearly totals, trends and means computed for this site"
 )
 

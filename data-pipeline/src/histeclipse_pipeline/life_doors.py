@@ -166,6 +166,7 @@ def doors_file(by_step: dict[int, dict[tuple[str, str], int]], accessed: str) ->
             sources=["paleodem", "gplates"],
             credit=(
                 "Read for this site from the PALEOMAP PaleoDEMs (Scotese & Wright 2018, "
+                "doi:10.5281/zenodo.5460860, "
                 "CC BY 4.0), with places carried back on the PALEOMAP model by the GPlates "
                 "Web Service"
             ),

@@ -152,9 +152,10 @@ def deep_air_file(
         "schemaVersion": 1,
         "sources": ["foster", "mills"],
         "credit": (
-            "CO2: Foster, Royer & Lunt 2017, Nature Communications 8, 14845; O2: Mills, "
+            "CO2: Foster, Royer & Lunt 2017, Nature Communications 8, 14845, "
+            "doi:10.1038/ncomms14845; O2: Mills, "
             "Krause, Jarvis & Cramer 2023, Annual Review of Earth and Planetary Sciences 51, "
-            "253-276"
+            "253-276, doi:10.1146/annurev-earth-032320-095425"
         ),
         "licence": "CC BY 4.0",
         "accessed": "2026-11-03",

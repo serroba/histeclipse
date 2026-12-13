@@ -45,7 +45,8 @@ SCENARIOS: dict[Scenario, str] = {
 }
 SOURCE = "https://climatedata.ibs.re.kr/data/human-dispersal-simulation/arrival-time"
 CREDIT = (
-    "Timmermann & Friedrich (2016), Nature 538, 92; ICCP climate data server, CC BY-NC 4.0 "
+    "Timmermann & Friedrich (2016), Nature 538, 92, doi:10.1038/nature19365; ICCP climate data "
+    "server, CC BY-NC 4.0 "
     "(non-commercial use only); arrival times packed into 8-bit images for this site"
 )
 ROWS = 180

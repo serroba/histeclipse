@@ -81,7 +81,8 @@ def eruptions_file(rows: list[dict[str, Json]], accessed: str) -> dict[str, Json
             version=1,
             sources=["holvol"],
             credit=(
-                "HolVol v1.0 (Sigl, Toohey, McConnell, Cole-Dai & Severi 2021), PANGAEA, CC BY 4.0"
+                "HolVol v1.0 (Sigl, Toohey, McConnell, Cole-Dai & Severi 2021, "
+                "doi:10.1594/PANGAEA.928646), PANGAEA, CC BY 4.0"
             ),
             licence="CC BY 4.0",
             accessed=accessed,

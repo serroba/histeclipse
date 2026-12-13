@@ -60,7 +60,8 @@ STEP_DEGREES = 1.0
 #: A tenth of a degree, about 11 km: finer than the lines are drawn.
 DECIMALS = 1
 CREDIT = (
-    "Cao et al. (2024), Geoscience Frontiers 15, 101922, 1.8 Ga plate model; Zenodo, CC BY 4.0; "
+    "Cao et al. (2024), Geoscience Frontiers 15, 101922, doi:10.1016/j.gsf.2024.101922, 1.8 Ga "
+    "plate model; Zenodo, CC BY 4.0; "
     "plate boundaries resolved with pyGPlates, in the model's paleomagnetic frame"
 )
 
@@ -166,6 +167,6 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - needs netw
     if not isinstance(body, bytes):
         msg = f"{ARCHIVE_URL}: expected bytes"
         raise TypeError(msg)
-    count = build(verified(body, ARCHIVE_SHA256, "Cao et al. 2024 model"), folder)
+    count = build(verified(body, ARCHIVE_SHA256, "the Cao 2024 plate model"), folder)
     print(f"wrote {count} frames of plate boundaries to {folder}")  # noqa: T201
     return 0

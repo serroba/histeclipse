@@ -75,7 +75,7 @@ const DOI_AFTER = /^[^;]*?(?:\bdoi:\s?10\.|doi\.org\/10\.)/u;
  */
 const NOT_STUDIES = [
   /^\((?:January|February|March|April|May|June|July|August|September|October|November|December|Spring|Summer|Autumn|Fall|Winter),? \d{4}/u,
-  /^(?:Fish & Wildlife|Research & Development|Science & Technology|Arts & Sciences|Atmospheric & Space|Earth & Planetary|Ecology & Evolution|Marine & Freshwater|Kangaroo & Ech[in]+a|Marcellino & Pietro|Day & Haghe|(?:Mercury|Venus|Earth|Mars|Jupiter|Saturn|Uranus|Neptune) & (?:Mercury|Venus|Earth|Mars|Jupiter|Saturn|Uranus|Neptune|the Moon)\b)/u,
+  /^(?:Fish & Wildlife|Research & Development|Science & Technology|Arts & Sciences|Atmospheric & Space|Earth & Planetary|Ecology & Evolution|Marine & Freshwater|Kangaroo & Ech[a-z]+|NASA & (?:CSA|ESA)|Marcellino & Pietro|Day & Haghe|(?:Mercury|Venus|Earth|Mars|Jupiter|Saturn|Uranus|Neptune) & (?:Mercury|Venus|Earth|Mars|Jupiter|Saturn|Uranus|Neptune|the Moon)\b)/u,
   /^(?:Tarn|Chala|Galaxy|Universe|Centre|Quaoar|Dictionary|Interior|Map) \(/u,
 ];
 

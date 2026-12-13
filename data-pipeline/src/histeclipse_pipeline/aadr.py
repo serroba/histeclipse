@@ -36,7 +36,8 @@ ANNO_URL = "https://dataverse.harvard.edu/api/access/datafile/13994515"
 ANNO_SHA256 = "4a8e15d0b8d5a8bd6c929ccab7ff83a17091dc91b5e0d8015d9896dd9a5f7f7a"
 SOURCE = "https://doi.org/10.7910/DVN/FFIDCW"
 CREDIT = (
-    f"Allen Ancient DNA Resource {VERSION} (Mallick et al. 2024, Scientific Data 11, 182; "
+    f"Allen Ancient DNA Resource {VERSION} (Mallick et al. 2024, Scientific Data 11, 182, "
+    f"doi:10.1038/s41597-024-03031-7; "
     "Reich lab), CC0 1.0; ancient individuals that pass its assessment, by 2° cell"
 )
 #: Cells are this many degrees on a side: a region, not a site.
