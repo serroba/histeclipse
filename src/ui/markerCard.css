@@ -116,3 +116,12 @@
   color: var(--ink-muted);
   font-size: 12px;
 }
+
+/* Where the card and the bar (760 px, centred) cannot sit side by side, the card sits above the
+   bar rather than over its end, as the event clock does (#1693). */
+@media (min-width: 700px) and (max-width: 1727px) {
+  .famous-dialog.marker-card {
+    margin-bottom: calc(var(--free-bottom, 0px) + 8px);
+    max-height: min(760px, calc(100dvh - var(--free-bottom, 0px) - var(--free-top, 0px) - 24px));
+  }
+}
