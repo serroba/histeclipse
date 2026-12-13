@@ -43,6 +43,7 @@ import firstAnimals from './whys/firstAnimals.json' with { type: 'json' };
 import synapsids from './whys/synapsids.json' with { type: 'json' };
 import flight from './whys/flight.json' with { type: 'json' };
 import firstLife from './whys/firstLife.json' with { type: 'json' };
+import dinosaurs from './whys/dinosaurs.json' with { type: 'json' };
 import snowball from './whys/snowball.json' with { type: 'json' };
 import formation from './whys/formation.json' with { type: 'json' };
 import impacts from './whys/impacts.json' with { type: 'json' };
@@ -143,4 +144,5 @@ export const WHYS_CONTENT = {
   synapsids,
   flight,
   firstLife,
+  dinosaurs,
 };
