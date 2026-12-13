@@ -36,6 +36,11 @@ export interface MarkerCardContent {
 export interface CardModel {
   readonly label: string;
   readonly caption: string;
+  /**
+   * It holds controls of its own, such as a slider (#1489): a group named by its label, not a
+   * picture, so the controls can be reached.
+   */
+  readonly controls?: boolean;
   mount(host: HTMLElement): () => void;
 }
 
@@ -170,7 +175,7 @@ function modelSlot(dialog: HTMLDialogElement): {
       if (model === undefined) return [];
       const host = element('div', {
         class: 'marker-card-model-view',
-        role: 'img',
+        role: model.controls === true ? 'group' : 'img',
         'aria-label': model.label,
       });
       const figure = element(

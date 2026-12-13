@@ -1,0 +1,70 @@
+/* Uranium–lead's concordia (#1489; #382: CSS beside the code it styles): the curve of crystals
+   whose two clocks agree, the Jack Hills zircon on it, and a slider that takes its lead. */
+.concordia-drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-size: 9px;
+}
+
+.concordia-drawing .concordia-axis {
+  stroke: rgb(220 225 235 / 0.4);
+}
+
+.concordia-drawing .concordia-axis-label,
+.concordia-drawing .concordia-tick-label {
+  fill: rgb(220 225 235 / 0.7);
+}
+
+.concordia-drawing .concordia-axis-label.is-x {
+  text-anchor: end;
+}
+
+.concordia-drawing .concordia-curve {
+  fill: none;
+  stroke: rgb(140 200 255 / 0.9);
+  stroke-width: 1.5;
+}
+
+.concordia-drawing .concordia-tick {
+  fill: rgb(140 200 255);
+}
+
+.concordia-drawing .concordia-discordia {
+  stroke: rgb(255 214 90 / 0.7);
+  stroke-dasharray: 4 3;
+}
+
+.concordia-drawing .concordia-truth {
+  fill: none;
+  stroke: rgb(255 228 150);
+  stroke-width: 1.5;
+}
+
+.concordia-drawing .concordia-truth-label {
+  fill: rgb(255 228 150);
+  text-anchor: end;
+}
+
+.concordia-drawing .concordia-crystal {
+  fill: rgb(255 120 120);
+  stroke: rgb(255 255 255 / 0.8);
+}
+
+.concordia-control {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 10px 0;
+  font-size: 13px;
+}
+
+.concordia-slider {
+  flex: 1;
+  min-height: 32px;
+}
+
+.concordia-reading {
+  margin: 4px 10px 8px;
+  font-size: 13px;
+}
