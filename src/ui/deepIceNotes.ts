@@ -17,6 +17,7 @@ import {
   seaIceText,
   type SeaIceView,
 } from './deepBarModel';
+import { citedText } from './citedText';
 import { element } from './dom';
 import { eventVignette } from './eventVignette';
 import { GLACIAL_MAXIMUM_VIGNETTE } from './milestoneVignettes';
@@ -127,7 +128,7 @@ export function createDeepIceNotes(options: {
       if (maximum.hidden) maximum.open = false;
       iceLine.textContent = iceText(view.ice);
       motionLine.hidden = view.plateMotion === null;
-      motionLine.textContent = view.plateMotion ?? '';
+      motionLine.replaceChildren(...citedText(view.plateMotion ?? ''));
       const outlines = iceOutlineText(view.iceOutlines);
       outlineLine.hidden = outlines === null;
       outlineLine.textContent = outlines ?? '';

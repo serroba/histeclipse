@@ -240,7 +240,7 @@ export function createWhySheet(
         : [
             section(
               now.title,
-              ...now.lines.map((line) => element('p', {}, line)),
+              ...now.lines.map((line) => citedParagraph(line)),
               element(
                 'p',
                 { class: 'why-then-sources' },

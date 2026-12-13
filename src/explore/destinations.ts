@@ -247,7 +247,7 @@ export const DESTINATIONS: readonly Destination[] = [
     label: 'Planetary boundaries',
     topics: ['climate'],
     description:
-      'The nine Earth-system processes that keep the planet in a Holocene-like state, as a wheel beside the globe: seven of nine crossed in the Planetary Health Check 2026, six in Richardson et al. (2023). Pick one to see its values and the layers that draw it.',
+      'The nine Earth-system processes that keep the planet in a Holocene-like state, as a wheel beside the globe: seven of nine crossed in the Planetary Health Check 2026, six in [Richardson et al. (2023)](richardson2023). Pick one to see its values and the layers that draw it.',
     questions: ['How many planetary boundaries have we crossed?', 'Is the ozone layer recovering?'],
     body: 'earth',
     frame: { kind: 'years', from: 2023, to: 2026 },

@@ -17,6 +17,7 @@ import {
   type Layer,
   type Span,
 } from '../../state/viewState';
+import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { layerIcon, uiIcon } from '../../ui/icons';
 import './layersPanel.css';
@@ -269,7 +270,11 @@ export function createLayersPanel(
               layerNote(layer, year, borders, present) ??
               (gone === undefined ? null : `Nothing here: ${gone.why}.`));
         note.hidden = text === null;
-        note.textContent = text ?? '';
+        // A note may cite a study, as a link (#1626): built again only when its words change.
+        if (note.dataset['text'] !== (text ?? '')) {
+          note.dataset['text'] = text ?? '';
+          note.replaceChildren(...citedText(text ?? ''));
+        }
       }
       source.hidden = !layers.has('empires') || !here('empires');
       source.value = borders;

@@ -52,7 +52,7 @@
     "name": "Optically stimulated luminescence",
     "kind": "clock",
     "how": "Grains of quartz and feldspar store energy from natural radiation. Daylight empties the store; buried, they fill again. Stimulated with light in the laboratory, they glow in proportion to the dose received since they last saw daylight.",
-    "reaches": "From about one year to several hundred thousand years (Rhodes 2011).",
+    "reaches": "From about one year to several hundred thousand years ([Rhodes 2011](rhodes2011)).",
     "sources": ["rhodes2011"]
   },
   "tl": {
@@ -77,21 +77,21 @@
     "name": "Fission tracks",
     "kind": "clock",
     "how": "About once in two million decays, a uranium-238 atom splits, and its halves tear a trail through the crystal that can be etched and counted. Heat erases the trails, so the age usually records when a rock cooled.",
-    "reaches": "From several tens of years to over a billion years (Kohn et al. 2024).",
+    "reaches": "From several tens of years to over a billion years ([Kohn et al. 2024](kohn2024)).",
     "sources": ["kohn2024"]
   },
   "dendro": {
     "name": "Tree rings",
     "kind": "clock",
     "how": "A tree grows one ring a year, wide in good years and narrow in bad. Overlapping the pattern of living trees with older beams and bog oaks builds a chain back through time, to the year. Sudden carbon-14 spikes in the rings, such as that of 774/775 CE, fix single years anywhere in the world.",
-    "reaches": "Back to 12,410 years before 1950 in central Europe (Friedrich et al. 2004).",
+    "reaches": "Back to 12,410 years before 1950 in central Europe ([Friedrich et al. 2004](friedrich2004)).",
     "sources": ["friedrich2004", "kuitems2022", "miyake2012"]
   },
   "ice-layers": {
     "name": "Ice-core layers",
     "kind": "clock",
     "how": "Snow on the ice sheets changes in dust, chemistry and isotopes from summer to winter, leaving one layer a year. They are counted down the core, with an error that grows with every uncertain layer; volcanic ash and sulphate in them line ice up with other records.",
-    "reaches": "Counted back 60,000 years in Greenland (Svensson et al. 2008).",
+    "reaches": "Counted back 60,000 years in Greenland ([Svensson et al. 2008](svensson2008)).",
     "sources": ["svensson2008"]
   },
   "varves": {
@@ -122,7 +122,7 @@
     "name": "Amino acid racemization",
     "kind": "clock",
     "how": "Living things build proteins from left-handed amino acids; after death they slowly turn into their mirror image until the two balance. The rate depends strongly on temperature, so it is calibrated against other clocks; proteins sealed inside shell crystals keep it most reliably.",
-    "reaches": "Amino acids are fully racemized in 100,000 to 1,000,000 years in most environments (Bada et al. 1999).",
+    "reaches": "Amino acids are fully racemized in 100,000 to 1,000,000 years in most environments ([Bada et al. 1999](bada1999)).",
     "sources": ["bada1999", "demarchi2016"]
   },
   "obsidian": {
@@ -135,7 +135,7 @@
     "name": "Lead-210 and caesium-137",
     "kind": "clock",
     "how": "Lead-210 falls from the air onto lakes and seas and decays in the mud with a half-life of 22.3 years. Caesium-137 did not exist before nuclear weapons; its peaks mark 1963, the height of atmospheric testing, and in Europe 1986, Chernobyl.",
-    "reaches": "The last 100 to 150 years (Foucher et al. 2021).",
+    "reaches": "The last 100 to 150 years ([Foucher et al. 2021](foucher2021)).",
     "sources": ["foucher2021"]
   },
   "molecular-clock": {

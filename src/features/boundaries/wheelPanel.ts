@@ -9,6 +9,7 @@
 import type { LayerFactory } from '../../globe/layerHost';
 import type { BoundaryId, Status } from '../../data/planetaryBoundaries';
 import type { Layer } from '../../state/viewState';
+import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { joinGlobePanels } from '../../ui/globePanels';
 import { WHEEL_SIZE, type Wheel } from './wheelModel';
@@ -179,7 +180,9 @@ export function boundariesPanel(actions: BoundariesActions): LayerFactory<Bounda
       element(
         'p',
         { class: 'boundaries-credit' },
-        'Planetary Health Check 2026, Table 7.1; Richardson et al. (2023). Rings: the boundary (green) and the high-risk line (orange); eased past it, not to scale.',
+        ...citedText(
+          '[Planetary Health Check 2026](planetaryHealthCheck2026), Table 7.1; [Richardson et al. (2023)](richardson2023). Rings: the boundary (green) and the high-risk line (orange); eased past it, not to scale.',
+        ),
       ),
     );
     joinGlobePanels(host.container, root, 0);
