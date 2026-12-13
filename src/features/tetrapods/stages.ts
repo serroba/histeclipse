@@ -59,7 +59,7 @@ export const STAGES: readonly Stage[] = [
   },
   {
     id: 'not-preserved',
-    name: 'Limbs not preserved',
+    name: 'No limbs in the find or paper read',
     defined: {
       text: 'No limb bones in the fossil, or none in the paper read: a jaw, a skull. Where a girdle is kept, its paper may infer limbs: Parmastega’s “strongly suggests that Parmastega possessed limbs rather than paired fins” ([Beznosov et al. 2019](beznosov2019), MS p. 7).',
       sources: ['beznosov2019'],
