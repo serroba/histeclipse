@@ -1,0 +1,109 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  areaOf,
+  codeStrings,
+  isExcluded,
+  jsonStrings,
+  kindOf,
+  pythonStrings,
+  withoutDoiLinks,
+  wordsOf,
+} from './citeScan';
+
+describe('what the citation lint reads (#1643)', () => {
+  it('Given a path, Then it is counted in the first area it belongs to', () => {
+    expect(areaOf('src/features/snowball/view.test.ts')).toBe('src-tests');
+    expect(areaOf('src/features/snowball/view.ts')).toBe('src');
+    expect(areaOf('e2e/snowball.spec.ts')).toBe('e2e');
+    expect(areaOf('public/data/humans/claims.json')).toBe('public-humans');
+    expect(areaOf('public/data/volcano-details.json')).toBe('public-volcanoes');
+    expect(areaOf('public/data/passages.json')).toBe('public-passages');
+    expect(areaOf('public/data/periods.json')).toBe('public');
+    expect(areaOf('data-pipeline/src/histeclipse_pipeline/amoc.py')).toBe('data-pipeline');
+    expect(areaOf('docs/rebuild.md')).toBe('docs');
+    expect(areaOf('README.md')).toBe('docs');
+    expect(areaOf('index.html')).toBe('other');
+  });
+
+  it('Given the exclusions, Then a folder leaves out what is under it and a file only itself', () => {
+    const exclusions = ['public/skycultures/', 'src/sources/sources.json'];
+    expect(isExcluded('public/skycultures/greek/description.md', exclusions)).toBe(true);
+    expect(isExcluded('src/sources/sources.json', exclusions)).toBe(true);
+    expect(isExcluded('src/sources/sources.json.bak', exclusions)).toBe(false);
+    expect(isExcluded('public/skyculture.md', exclusions)).toBe(false);
+  });
+
+  it('Given a file, Then its kind comes from its extension, and lockfiles and pictures are not read', () => {
+    expect(kindOf('src/a.ts')).toBe('code');
+    expect(kindOf('src/a.d.ts')).toBeNull();
+    expect(kindOf('public/data/a.json')).toBe('json');
+    expect(kindOf('models.lock.json')).toBeNull();
+    expect(kindOf('data-pipeline/a.py')).toBe('python');
+    expect(kindOf('README.md')).toBe('text');
+    expect(kindOf('public/a.png')).toBeNull();
+    expect(kindOf('Makefile')).toBeNull();
+  });
+
+  it('Given code, Then its strings are read and its comments are not', () => {
+    const code =
+      "// Hoffman et al. say\nconst a = 'Allen & Etienne';\nconst b = `x ${a} Cox et al.`;";
+    expect(codeStrings(code)).toEqual(['Allen & Etienne', 'x ', ' Cox et al.']);
+  });
+
+  it('Given JSON, Then a study named beside its DOI and a picture’s maker are not read', () => {
+    const value = {
+      claim: 'A jaw (Villmoare et al.)',
+      source: { citation: 'Villmoare et al. 2015', doi: '10.1126/science.aaa1343' },
+      other: { label: 'Cox et al.', url: 'https://doi.org/10.1/x', note: 'Hoffman et al.' },
+      plain: { citation: 'Evans 2000' },
+      picture: { artist: 'Art Sowls, U.S. Fish & Wildlife', by: 'Romano & Palombo' },
+      list: ['Rooney et al.', 3, null],
+    };
+    expect(jsonStrings(value)).toEqual([
+      'A jaw (Villmoare et al.)',
+      '10.1126/science.aaa1343',
+      'https://doi.org/10.1/x',
+      'Hoffman et al.',
+      'Evans 2000',
+      'Romano & Palombo',
+      'Rooney et al.',
+    ]);
+  });
+
+  it('Given JSON with comments, Then it is read as text', () => {
+    expect(wordsOf('json', '{ // Cox et al.\n "a": 1 }')).toEqual(['{ // Cox et al.\n "a": 1 }']);
+    expect(wordsOf('json', '{"a": "Cox et al."}')).toEqual(['Cox et al.']);
+  });
+
+  it('Given Python, Then its strings are read, and its comments and docstrings are not', () => {
+    const python = [
+      'def f():',
+      '    """Built from Hoffman et al. (2017)."""',
+      '    # Allen & Etienne said so',
+      "    credit = f'Cox et al. {year}'  # Rooney et al.",
+      '    note = "it\'s #1 (Evans 2000)"',
+      "    text = r'''Spans",
+      "    lines'''.strip()",
+      '    return ("a" \'b\')',
+    ].join('\n');
+    expect(pythonStrings(python)).toEqual([
+      'Cox et al. {year}',
+      "it's #1 (Evans 2000)",
+      'Spans\n    lines',
+      'a',
+      'b',
+    ]);
+    // A docstring that ends the file, with no newline after it.
+    expect(pythonStrings('x = 1\n"""Cox et al."""')).toEqual([]);
+  });
+
+  it('Given Markdown, Then a study linked to doi.org is taken out, and other links stay', () => {
+    expect(
+      withoutDoiLinks(
+        'See [Allen & Etienne 2008](https://doi.org/10.1038/ngeo355), [Cox et al.](https://example.org) and [B](https://doi.org/10.1016/0012-821X(78)90089-9).',
+      ),
+    ).toBe('See  , [Cox et al.](https://example.org) and  .');
+    expect(wordsOf('text', 'Hoffman et al.')).toEqual(['Hoffman et al.']);
+  });
+});

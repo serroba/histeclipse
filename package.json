@@ -17,7 +17,7 @@
     "typecheck": "tsc -b",
     "lint": "eslint . --max-warnings=0",
     "lint:css": "stylelint \"src/**/*.css\"",
-    "lint:cite": "vitest run src/sources/cite.lint.test.ts",
+    "lint:cite": "CITE_LINT=1 vitest run src/sources/cite.lint.test.ts",
     "knip": "knip --no-progress",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

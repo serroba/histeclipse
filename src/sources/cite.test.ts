@@ -30,6 +30,34 @@ describe('citations in prose (#1620)', () => {
     expect(citeHref('toString')).toBeNull();
   });
 
+  it('Given a study cited by its DOI, Then it splits, reads and leads like a source, and names none', () => {
+    const doi =
+      'A jaw ([Villmoare et al.](doi:10.1126/science.aaa1343)); [B](doi:10.1016/0012-821X(78)90089-9).';
+    expect(citeParts(doi)).toEqual([
+      'A jaw (',
+      { label: 'Villmoare et al.', id: 'doi:10.1126/science.aaa1343' },
+      '); ',
+      { label: 'B', id: 'doi:10.1016/0012-821X(78)90089-9' },
+      '.',
+    ]);
+    expect(plainText(doi)).toBe('A jaw (Villmoare et al.); B.');
+    expect(citedIds(doi)).toEqual([]);
+    expect(bareCitations(doi)).toEqual([]);
+    expect(citeHref('doi:10.1126/science.aaa1343')).toBe('https://doi.org/10.1126/science.aaa1343');
+    // Not a DOI: left as words.
+    expect(citeParts('[x](doi:nope)')).toEqual(['[x](doi:nope)']);
+  });
+
+  it('Given a month or a body named with "&", Then it is not taken for a study', () => {
+    expect(
+      bareCitations('launched (January 1986), seen (Summer 1989); U.S. Fish & Wildlife Service'),
+    ).toEqual([]);
+    expect(bareCitations('(Evans 2000) and Raup & Sepkoski')).toEqual([
+      '(Evans 2000)',
+      'Raup & Sepkoski',
+    ]);
+  });
+
   it('Given prose, Then it finds the studies named without a link, and not the linked ones', () => {
     expect(
       bareCitations(

@@ -1,0 +1,10 @@
+{
+  "src/sources/sources.json": "The registry itself: each source's name is what a citation links to.",
+  "src/sources/citations.json": "The registry's full references: they are the citations.",
+  "src/sources/noDoi.json": "The registry's reasons for sources without a DOI.",
+  "src/sources/cite.lint.test.ts": "The lint itself: its messages show the markup.",
+  "src/sources/cite.test.ts": "Tests of the lint's own pattern: they name studies bare on purpose.",
+  "src/sources/citeScan.test.ts": "Tests of the lint's own reading: they name studies bare on purpose.",
+  "public/skycultures/": "Stellarium's sky cultures, vendored as published (GPL/CC BY-SA): their text is not the site's to rewrite.",
+  "licenses/": "Licence texts of the software and data the site uses, kept verbatim."
+}
