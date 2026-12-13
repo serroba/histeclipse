@@ -418,8 +418,9 @@ test('a link can centre on Pluto, Charon going round it, or on Charon (#1329)', 
   await page.goto('./?t=2015-07-14T11:50&focus=pluto&cam=20,0,2');
   await globeRendered(page);
   await expect(globe).toHaveAttribute('data-moon-map', 'pluto', { timeout: 30_000 });
-  // With the Sun in view, Pluto's path round it, named among the planets.
-  await page.goto('./?t=2015-07-14T11:50&focus=sun&cam=60,0,1500000');
+  // With the Sun in view, Pluto's path round it, named among the planets: some 420 AU out, in
+  // the Sun's radii (the camera reached no farther before it could go out to the Galaxy).
+  await page.goto('./?t=2015-07-14T11:50&focus=sun&cam=60,0,90000');
   await globeRendered(page);
   await expect(globe).toHaveAttribute('data-dwarf-paths', '1', { timeout: 30_000 });
   await expect(page.locator('.space-markers').getByText('Pluto')).toBeVisible();
@@ -460,8 +461,10 @@ test('on a short phone the zoom rail’s stops keep their names apart (#980) @mo
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('./?t=2026-11-20T09:43Z');
   await globeRendered(page);
-  const stops = page.locator('.zoom-stop');
-  // Earth, Moon, Planets, Saturn, and the Kuiper belt (#1329).
+  // Earth, Moon, Planets, Saturn and the Kuiper belt (#1329): the Milky Way's name, one too
+  // many for this track, is left out, the track's far end going there.
+  await expect(page.locator('.zoom-stop')).toHaveCount(6);
+  const stops = page.locator('.zoom-stop:not([hidden])');
   await expect(stops).toHaveCount(5);
   const boxes = await stops.evaluateAll((all) =>
     all.map((each) => {

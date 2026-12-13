@@ -77,8 +77,8 @@ export function createGlobe(
   setUpRenderer(renderer, window.devicePixelRatio, import.meta.env.DEV || navigator.webdriver);
   const stage = new Stage(container, {
     renderer,
-    // With a logarithmic depth buffer one camera spans metres above the ground to past the Sun.
-    camera: new PerspectiveCamera(35, 1, 1e-4, 4e7),
+    // With a logarithmic depth buffer one camera spans metres above the ground to the Galaxy.
+    camera: new PerspectiveCamera(35, 1, 1e-4, 2e15),
     styleSize: false,
   });
   const { scene, camera } = stage;

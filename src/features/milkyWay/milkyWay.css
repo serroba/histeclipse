@@ -142,3 +142,12 @@
 .galaxy-label.is-then {
   fill: #ffcf4a;
 }
+
+/* Out at the Galaxy's scale the Solar System's markers would all sit on one point. */
+[data-galactic='true'] .space-markers {
+  display: none;
+}
+
+.galaxy-space-name {
+  color: #ffd678;
+}

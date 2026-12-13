@@ -94,11 +94,17 @@ export const DESTINATIONS: readonly Destination[] = [
     label: 'The Sun in the Milky Way',
     topics: ['space'],
     description:
-      'Our Galaxy face on beside the globe: the spiral arms where the parallaxes of young stars trace them, the bar across the centre, and the Sun some 26,600 light-years out, going round once in about 200 million years.',
-    questions: ['Where is the Sun in the Milky Way?', 'How far are we from the Galaxy’s centre?'],
+      'Out of our Galaxy, 240,000 light-years from Earth, looking down on it from its north pole: its discs, bulge and bar, the young stars along its arms, and the Sun some 26,600 light-years from the centre, going round once in about 200 million years. Turn it round, zoom back in to Earth, or go back in deep time and watch it turn.',
+    questions: [
+      'Where is the Sun in the Milky Way?',
+      'How far are we from the Galaxy’s centre?',
+      'What does the Milky Way look like from outside?',
+    ],
     body: 'earth',
     frame: { kind: 'years', from: 2026, to: 2026 },
-    view: 'cam=20.0000,-60.0000,3.40&t=2026-06-01T12:00Z&layers=milkyWay',
+    // From the north Galactic pole (RA 192.86°, Dec 27.13°): at this moment, above longitude
+    // 122.87°E, Greenwich sidereal time being 4.67 h.
+    view: 'cam=27.1300,122.8700,360000000000000.00&t=2026-06-01T12:00Z&layers=milkyWay',
   },
   {
     id: 'moon-landings',
