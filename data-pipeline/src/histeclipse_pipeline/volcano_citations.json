@@ -272,6 +272,18 @@
         "tier": "strict"
       }
     ],
+    "234030": [
+      {
+        "citation": "LeMasurier and Thomson, 1990",
+        "doi": "10.1029/ar048",
+        "title": "Volcanoes of the Antarctic Plate and Southern Oceans",
+        "authors": "LeMasurier, Thomson (editors)",
+        "venue": "Antarctic Research Series 48, American Geophysical Union",
+        "year": 1990,
+        "tier": "reviewed",
+        "why": "The edited volume these two compiled on the volcanoes of the Antarctic Plate and the Southern Ocean, the region this volcano is in; GVP cites it, as a whole, for the volcano's age or activity."
+      }
+    ],
     "241020": [
       {
         "citation": "Hopkins et al., 2017",
@@ -929,6 +941,30 @@
         "tier": "strict"
       }
     ],
+    "390021": [
+      {
+        "citation": "LeMasurier and Thomson, 1990",
+        "doi": "10.1029/ar048",
+        "title": "Volcanoes of the Antarctic Plate and Southern Oceans",
+        "authors": "LeMasurier, Thomson (editors)",
+        "venue": "Antarctic Research Series 48, American Geophysical Union",
+        "year": 1990,
+        "tier": "reviewed",
+        "why": "The edited volume these two compiled on the volcanoes of the Antarctic Plate and the Southern Ocean, the region this volcano is in; GVP cites it, as a whole, for the volcano's age or activity."
+      }
+    ],
+    "390023": [
+      {
+        "citation": "LeMasurier and Thomson 1990",
+        "doi": "10.1029/ar048",
+        "title": "Volcanoes of the Antarctic Plate and Southern Oceans",
+        "authors": "LeMasurier, Thomson (editors)",
+        "venue": "Antarctic Research Series 48, American Geophysical Union",
+        "year": 1990,
+        "tier": "reviewed",
+        "why": "The edited volume these two compiled on the volcanoes of the Antarctic Plate and the Southern Ocean, the region this volcano is in; GVP cites it, as a whole, for the volcano's age or activity."
+      }
+    ],
     "390027": [
       {
         "citation": "Palais et al., 1988",
@@ -940,6 +976,30 @@
         "tier": "strict"
       }
     ],
+    "390028": [
+      {
+        "citation": "LeMasurier and Thomson, 1990",
+        "doi": "10.1029/ar048",
+        "title": "Volcanoes of the Antarctic Plate and Southern Oceans",
+        "authors": "LeMasurier, Thomson (editors)",
+        "venue": "Antarctic Research Series 48, American Geophysical Union",
+        "year": 1990,
+        "tier": "reviewed",
+        "why": "The edited volume these two compiled on the volcanoes of the Antarctic Plate and the Southern Ocean, the region this volcano is in; GVP cites it, as a whole, for the volcano's age or activity."
+      }
+    ],
+    "390041": [
+      {
+        "citation": "LeMasurier and Thomson, 1990",
+        "doi": "10.1029/ar048",
+        "title": "Volcanoes of the Antarctic Plate and Southern Oceans",
+        "authors": "LeMasurier, Thomson (editors)",
+        "venue": "Antarctic Research Series 48, American Geophysical Union",
+        "year": 1990,
+        "tier": "reviewed",
+        "why": "The edited volume these two compiled on the volcanoes of the Antarctic Plate and the Southern Ocean, the region this volcano is in; GVP cites it, as a whole, for the volcano's age or activity."
+      }
+    ],
     "390090": [
       {
         "citation": "Gray et al., 2019",
@@ -949,6 +1009,52 @@
         "venue": "Journal of Volcanology and Geothermal Research",
         "year": 2019,
         "tier": "strict"
+      },
+      {
+        "citation": "LeMasurier and Thomson, 1990",
+        "doi": "10.1029/ar048",
+        "title": "Volcanoes of the Antarctic Plate and Southern Oceans",
+        "authors": "LeMasurier, Thomson (editors)",
+        "venue": "Antarctic Research Series 48, American Geophysical Union",
+        "year": 1990,
+        "tier": "reviewed",
+        "why": "The edited volume these two compiled on the volcanoes of the Antarctic Plate and the Southern Ocean, the region this volcano is in; GVP cites it, as a whole, for the volcano's age or activity."
+      }
+    ],
+    "390100": [
+      {
+        "citation": "LeMasurier and Thomson, 1990",
+        "doi": "10.1029/ar048",
+        "title": "Volcanoes of the Antarctic Plate and Southern Oceans",
+        "authors": "LeMasurier, Thomson (editors)",
+        "venue": "Antarctic Research Series 48, American Geophysical Union",
+        "year": 1990,
+        "tier": "reviewed",
+        "why": "The edited volume these two compiled on the volcanoes of the Antarctic Plate and the Southern Ocean, the region this volcano is in; GVP cites it, as a whole, for the volcano's age or activity."
+      }
+    ],
+    "390110": [
+      {
+        "citation": "LeMasurier and Thomson, 1990",
+        "doi": "10.1029/ar048",
+        "title": "Volcanoes of the Antarctic Plate and Southern Oceans",
+        "authors": "LeMasurier, Thomson (editors)",
+        "venue": "Antarctic Research Series 48, American Geophysical Union",
+        "year": 1990,
+        "tier": "reviewed",
+        "why": "The edited volume these two compiled on the volcanoes of the Antarctic Plate and the Southern Ocean, the region this volcano is in; GVP cites it, as a whole, for the volcano's age or activity."
+      }
+    ],
+    "390120": [
+      {
+        "citation": "LeMasurier and Thomson, 1990",
+        "doi": "10.1029/ar048",
+        "title": "Volcanoes of the Antarctic Plate and Southern Oceans",
+        "authors": "LeMasurier, Thomson (editors)",
+        "venue": "Antarctic Research Series 48, American Geophysical Union",
+        "year": 1990,
+        "tier": "reviewed",
+        "why": "The edited volume these two compiled on the volcanoes of the Antarctic Plate and the Southern Ocean, the region this volcano is in; GVP cites it, as a whole, for the volcano's age or activity."
       }
     ]
   }

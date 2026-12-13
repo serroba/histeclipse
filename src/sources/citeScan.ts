@@ -312,19 +312,21 @@ function readString(
 /**
  * An f-string's words without its replacement fields: `{year}`, `{cited('Moyle et al.', 'moyle2016')}`
  * are code, whose value the served file shows (a link, where `cited` writes one); `{{` is a brace.
+ * A field naming a DOI, `(doi:{PAPER_DOI})`, reads as one, as the served file does (#1725).
  */
 function withoutFields(body: string): string {
-  let words = '';
-  let depth = 0;
+  let [words, field, depth] = ['', '', 0];
   for (let at = 0; at < body.length; at += 1) {
     const char = body[at] ?? '';
-    const next = body[at + 1] ?? '';
-    if (depth === 0 && (char === '{' || char === '}') && next === char) {
+    if (depth === 0 && (char === '{' || char === '}') && body[at + 1] === char) {
       words += char; // A doubled brace is the brace itself.
       at += 1;
-    } else if (char === '{') depth += 1;
-    else if (char === '}' && depth > 0) depth -= 1;
-    else if (depth === 0) words += char;
+    } else if (char === '{') [depth, field] = [depth + 1, depth === 0 ? '' : field];
+    else if (char === '}' && depth > 0) {
+      depth -= 1;
+      if (depth === 0 && /doi/iu.test(field)) words += '10.0/field';
+    } else if (depth === 0) words += char;
+    else field += char;
   }
   return words;
 }
