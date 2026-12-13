@@ -18,7 +18,7 @@ export const END_PERMIAN: readonly EventPhase[] = [
     'land',
     -400 * KYR,
     'On land, earlier? It is argued',
-    'Pangaea, late in the Permian. In Australia the Glossopteris forests collapsed before 252.3 million years ago, some 370,000 years before the sea’s extinction (Fielding et al.); in South Africa’s Karoo the change of animals long held to mark it is over 300,000 years older too (Gastaldo et al.). The usual view had land and sea dying together.',
+    'Pangaea, late in the Permian. In Australia the Glossopteris forests collapsed before 252.3 million years ago, some 370,000 years before the sea’s extinction ([Fielding et al.](fielding2019)); in South Africa’s Karoo the change of animals long held to mark it is over 300,000 years older too ([Gastaldo et al.](gastaldo2020)). The usual view had land and sea dying together.',
     ['fielding2019', 'gastaldo2020'],
   ),
   phase(
@@ -60,7 +60,7 @@ export const END_PERMIAN: readonly EventPhase[] = [
     'carbon',
     75 * KYR,
     'Six times the carbon dioxide, or thirteen? It is argued',
-    'From fossil plants, carbon dioxide rises from some 430 to some 2,500 ppm within about 75,000 years, and the volcanoes’ own gas was probably not enough: carbon from organic matter and methane, which the Siberian Traps released, was likely needed too (Wu et al.). From an Earth-system model fitted to carbon isotopes, ocean pH and temperatures, it rises from some 440 to some 7,390 ppm, about 36,000 billion tonnes of carbon, mostly the volcanoes’ own (Cui et al.).',
+    'From fossil plants, carbon dioxide rises from some 430 to some 2,500 ppm within about 75,000 years, and the volcanoes’ own gas was probably not enough: carbon from organic matter and methane, which the Siberian Traps released, was likely needed too ([Wu et al.](wu2021)). From an Earth-system model fitted to carbon isotopes, ocean pH and temperatures, it rises from some 440 to some 7,390 ppm, about 36,000 billion tonnes of carbon, mostly the volcanoes’ own ([Cui et al.](cui2021)).',
     ['wu2021', 'cui2021'],
   ),
   phase(

@@ -59,7 +59,7 @@ export const SITE_NOTES: Readonly<Record<string, Claim>> = {
 
 /** What every card says of the list itself. */
 export const ABOUT_THE_LIST: Claim = {
-  text: 'The usual “Big Five” come from Raup & Sepkoski (1982), who found the Devonian’s stands out but not significantly. Bambach (2006) finds only three stand apart from the rest; Rampino & Shen (2019) add the end-Guadalupian as a sixth.',
+  text: 'The usual “Big Five” come from [Raup & Sepkoski (1982)](raupSepkoski1982), who found the Devonian’s stands out but not significantly. [Bambach (2006)](bambach2006) finds only three stand apart from the rest; [Rampino & Shen (2019)](rampinoShen2019) add the end-Guadalupian as a sixth.',
   sources: ['raupSepkoski1982', 'bambach2006', 'rampinoShen2019'],
 };
 
@@ -88,7 +88,7 @@ export const EXTINCTIONS: readonly Extinction[] = [
       sources: ['algeoScheckler1998', 'joachimskiBuggisch2002'],
     },
     causes: {
-      text: 'Argued. Pulses of oxygen-poor seas, the Kellwasser black shales (Bond & Wignall); tropical seas cooling by 5–7 °C (Joachimski & Buggisch); the new forests’ soils feeding the seas with nutrients (Algeo & Scheckler); the Viluy Traps, erupting in Siberia near the time (Ricci et al.).',
+      text: 'Argued. Pulses of oxygen-poor seas, the Kellwasser black shales ([Bond & Wignall](bondWignall2008)); tropical seas cooling by 5–7 °C ([Joachimski & Buggisch](joachimskiBuggisch2002)); the new forests’ soils feeding the seas with nutrients ([Algeo & Scheckler](algeoScheckler1998)); the Viluy Traps, erupting in Siberia near the time ([Ricci et al.](ricci2013)).',
       sources: ['bondWignall2008', 'joachimskiBuggisch2002', 'algeoScheckler1998', 'ricci2013'],
     },
   },
@@ -113,7 +113,7 @@ export const EXTINCTIONS: readonly Extinction[] = [
     ma: 251.9,
     counted: 'five',
     lost: {
-      text: 'The most severe known, in at most 61,000 ± 48,000 years: more than 90% of the sea’s species and 75% of the land’s, as usually quoted (Burgess & Bowring); some 81% of the sea’s once the extinction already under way before it is counted apart (Stanley).',
+      text: 'The most severe known, in at most 61,000 ± 48,000 years: more than 90% of the sea’s species and 75% of the land’s, as usually quoted ([Burgess & Bowring](burgessBowring2015)); some 81% of the sea’s once the extinction already under way before it is counted apart (Stanley).',
       sources: ['burgessBowring2015', 'stanley2016', 'burgess2014'],
     },
     causes: {
@@ -146,7 +146,7 @@ export const EXTINCTIONS: readonly Extinction[] = [
       sources: ['schulte2010'],
     },
     causes: {
-      text: 'The Chicxulub impact, widely held the main cause (Schulte et al.; Hull et al.). The Deccan Traps were erupting in India too: mostly before the impact (Schoene et al.) or after it (Sprain et al.), and how much that added is argued.',
+      text: 'The Chicxulub impact, widely held the main cause ([Schulte et al.](schulte2010); [Hull et al.](hull2020)). The Deccan Traps were erupting in India too: mostly before the impact ([Schoene et al.](schoene2019)) or after it ([Sprain et al.](sprain2019)), and how much that added is argued.',
       sources: ['schulte2010', 'hull2020', 'schoene2019', 'sprain2019'],
     },
   },

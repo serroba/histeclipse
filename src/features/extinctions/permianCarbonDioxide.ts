@@ -97,11 +97,11 @@ export const PERMIAN_CARBON_DIOXIDE: ProxyChart = {
   title: 'Carbon dioxide, ppm, worked out from fossil plants',
   low: 0,
   high: 3000,
-  series: ['Median (Wu et al. 2021)'],
+  series: ['Median ([Wu et al. 2021](wu2021))'],
   readings: CURVE.map(([ma, ppm]) => ({
     seconds: (ZERO - ma) * 1000 * KYR,
     value: ppm,
     series: 0,
   })),
-  says: 'From the carbon isotopes of fossil plants in southwest China, against the sea’s (Wu et al. 2021): some 430 ppm before, about 2,500 at the peak, 47,000 years after the extinction began, then near 2,000 again some 340,000 years on. Each is a median: at the peak, there are two chances in three it lay between about 1,300 and 7,300. An Earth-system model fitted to other records gives far more, some 7,400 ppm (Cui et al. 2021). Dated by matching the plants’ carbon-isotope shift to the sea’s at Meishan.',
+  says: 'From the carbon isotopes of fossil plants in southwest China, against the sea’s ([Wu et al. 2021](wu2021)): some 430 ppm before, about 2,500 at the peak, 47,000 years after the extinction began, then near 2,000 again some 340,000 years on. Each is a median: at the peak, there are two chances in three it lay between about 1,300 and 7,300. An Earth-system model fitted to other records gives far more, some 7,400 ppm ([Cui et al. 2021](cui2021)). Dated by matching the plants’ carbon-isotope shift to the sea’s at Meishan.',
 };

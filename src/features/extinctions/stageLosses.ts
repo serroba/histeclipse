@@ -106,7 +106,7 @@ export function stageSays(name: string): string {
   const stage = stageNamed(name);
   if (stage === undefined) return '';
   const years = Math.round(stage.base - stage.top);
-  return `the ${name}, ${String(years)} million years long, lost ${percent(stage.gapFiller)} (gap-filler rate, Alroy 2014), ${percent(stage.threeTimer)} (three-timer, Alroy 2008), ${percent(stage.lastFound)} last found`;
+  return `the ${name}, ${String(years)} million years long, lost ${percent(stage.gapFiller)} (gap-filler rate, [Alroy 2014](alroy2014)), ${percent(stage.threeTimer)} (three-timer, [Alroy 2008](alroy2008)), ${percent(stage.lastFound)} last found`;
 }
 
 /** `gauge` with its extinction drawn against every stage, and the record's counts said. */

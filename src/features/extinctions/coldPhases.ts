@@ -22,7 +22,7 @@ export const END_ORDOVICIAN: readonly EventPhase[] = [
     'first',
     0,
     'The first pulse: the ice at its greatest? It is argued',
-    'The tropics cool by about 5 °C, the ice grows at least as large as in the last ice age, and the seas fall; many groups lose their habitats and die out (Finnegan et al.; Harper et al.). Bond & Grasby read it otherwise: mercury from an unknown large volcanic province, warming and oxygen-poor water, not the cold, drove both pulses.',
+    'The tropics cool by about 5 °C, the ice grows at least as large as in the last ice age, and the seas fall; many groups lose their habitats and die out ([Finnegan et al. 2011](finnegan2011), [2012](finnegan2012); [Harper et al.](harper2014)). [Bond & Grasby](bondGrasby2020) read it otherwise: mercury from an unknown large volcanic province, warming and oxygen-poor water, not the cold, drove both pulses.',
     ['finnegan2011', 'finnegan2012', 'harper2014', 'bondGrasby2020'],
   ),
   phase(
