@@ -217,8 +217,9 @@ test('a reader searches for an animal and its story opens (#1436) @acceptance', 
   test.slow();
   const problems = collectProblems(page);
   const dialog = page.getByRole('dialog', { name: 'Search' });
-  await page.route(/^https:\/\/(images\.phylopic\.org|(upload|thumb)\.wikimedia\.org)\//, (route) =>
-    route.fulfill({ contentType: 'image/png', body: PIXEL }),
+  await page.route(
+    /^https:\/\/(images\.phylopic\.org|api\.gbif\.org|(upload|thumb)\.wikimedia\.org)\//,
+    (route) => route.fulfill({ contentType: 'image/png', body: PIXEL }),
   );
   await test.step('Given the globe today', async () => {
     await page.goto('./?cam=0,0,3');

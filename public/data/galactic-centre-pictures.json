@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    "esoPictures"
+  ],
+  "credit": "ESO: each picture with its own credit",
+  "licence": "CC BY 4.0",
+  "accessed": "2026-12-13",
+  "changes": "Each picture copied to the site in two sizes, a square for the card and a larger one; the day given as accessed is the day this file was last written",
+  "source": "ESO",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "pictures": [
+    {
+      "key": "eso2208-eht-mwa",
+      "title": "The shadow of Sagittarius A*",
+      "released": "2022-05-12",
+      "about": "The first image of the black hole at the centre of the Milky Way, made by the Event Horizon Telescope: eight radio observatories across the planet linked into one telescope the size of Earth, observing in 2017. Light from hot gas, bent by the black hole's gravity, rings a dark centre, the shadow, some 52 microarcseconds across. The light changes within the hour, so the picture is an average of many.",
+      "alt": "A blurred ring of orange light with three brighter knots around a dark centre.",
+      "credit": "EHT Collaboration",
+      "page": "https://www.eso.org/public/images/eso2208-eht-mwa/",
+      "thumb": "pictures/eso/eso2208-eht-mwa-thumb.webp",
+      "large": "pictures/eso/eso2208-eht-mwa.webp",
+      "width": 1280,
+      "height": 1280
+    },
+    {
+      "key": "eso2406a",
+      "title": "Sagittarius A* in polarised light",
+      "released": "2024-03-27",
+      "about": "The same ring seen by the Event Horizon Telescope in polarised light. The lines drawn over it show which way the light is polarised, which follows the magnetic field: it spirals round the edge of the black hole.",
+      "alt": "The orange ring around a dark centre, overlaid with fine bright lines that spiral round it.",
+      "credit": "EHT Collaboration",
+      "page": "https://www.eso.org/public/images/eso2406a/",
+      "thumb": "pictures/eso/eso2406a-thumb.webp",
+      "large": "pictures/eso/eso2406a.webp",
+      "width": 1280,
+      "height": 1280
+    },
+    {
+      "key": "eso1825c",
+      "title": "The orbit of the star S2",
+      "released": "2018-07-26",
+      "about": "Where the star S2 was seen round the black hole over more than 25 years, from ESO's telescopes: it goes round once every 16 years, passing within some 20 billion km of it in May 2018. Only a mass of some 4 million Suns, in a space far smaller than the orbit, can swing it so: the black hole. The sizes of star and black hole are not to scale.",
+      "alt": "A chart: a tall ellipse of coloured dots, one for each year's position of the star, with the black hole marked as a black dot near its lower end.",
+      "credit": "ESO/MPE/GRAVITY Collaboration",
+      "page": "https://www.eso.org/public/images/eso1825c/",
+      "thumb": "pictures/eso/eso1825c-thumb.webp",
+      "large": "pictures/eso/eso1825c.webp",
+      "width": 1280,
+      "height": 1892
+    },
+    {
+      "key": "eso0846a",
+      "title": "The stars at the centre of the Milky Way",
+      "released": "2008-12-10",
+      "about": "The heart of the Galaxy in near-infrared light, which passes through the dust that hides it from the eye, from ESO's Very Large Telescope. Following the motions of the stars nearest its centre for more than 16 years gave the mass of the black hole they go round.",
+      "alt": "A crowded field of blue-white stars, with a few larger orange and red ones and wisps of red gas.",
+      "credit": "ESO/S. Gillessen et al.",
+      "page": "https://www.eso.org/public/images/eso0846a/",
+      "thumb": "pictures/eso/eso0846a-thumb.webp",
+      "large": "pictures/eso/eso0846a.webp",
+      "width": 1280,
+      "height": 1280
+    }
+  ]
+}

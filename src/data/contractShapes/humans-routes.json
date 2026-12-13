@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "lines": 0,
+  "version": 2,
+  "lines": 1,
   "shape": {
     "type": "object",
     "properties": {
@@ -30,8 +30,7 @@
       },
       "about": {
         "type": "string",
-        "minLength": 1,
-        "maxLength": 600
+        "minLength": 1
       },
       "questions": {
         "type": "array",
@@ -64,8 +63,7 @@
             },
             "label": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 40
+              "minLength": 1
             },
             "fromKa": {
               "type": "number",
@@ -97,16 +95,14 @@
             },
             "says": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 320
+              "minLength": 1
             },
             "source": {
               "type": "object",
               "properties": {
                 "citation": {
                   "type": "string",
-                  "minLength": 1,
-                  "maxLength": 120
+                  "minLength": 1
                 },
                 "doi": {
                   "type": "string",
@@ -126,8 +122,7 @@
                 "properties": {
                   "citation": {
                     "type": "string",
-                    "minLength": 1,
-                    "maxLength": 120
+                    "minLength": 1
                   },
                   "doi": {
                     "type": "string",
@@ -159,16 +154,14 @@
                   },
                   "text": {
                     "type": "string",
-                    "minLength": 1,
-                    "maxLength": 260
+                    "minLength": 1
                   },
                   "source": {
                     "type": "object",
                     "properties": {
                       "citation": {
                         "type": "string",
-                        "minLength": 1,
-                        "maxLength": 120
+                        "minLength": 1
                       },
                       "doi": {
                         "type": "string",
@@ -209,16 +202,14 @@
                   },
                   "text": {
                     "type": "string",
-                    "minLength": 1,
-                    "maxLength": 260
+                    "minLength": 1
                   },
                   "source": {
                     "type": "object",
                     "properties": {
                       "citation": {
                         "type": "string",
-                        "minLength": 1,
-                        "maxLength": 120
+                        "minLength": 1
                       },
                       "doi": {
                         "type": "string",

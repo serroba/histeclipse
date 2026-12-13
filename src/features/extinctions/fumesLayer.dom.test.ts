@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  AdditiveBlending,
   PerspectiveCamera,
   Scene,
   Sprite,
@@ -149,5 +150,20 @@ describe('a plume close up (#1578)', () => {
     expect(drawn(0.065)).toBeGreaterThan(0);
     expect(drawn(0.065)).toBeLessThan(0.6);
     expect(sprite.material.opacity).toBe(0.6);
+  });
+
+  it('fades a vent glow from further off, so the molten vent shows under it (#1667)', () => {
+    const { sprites } = layer();
+    const glow = sprites.find((sprite) => sprite.material.blending === AdditiveBlending);
+    if (glow === undefined) throw new Error('no glow');
+    glow.material.opacity = 0.8;
+    glow.scale.setScalar(0.01);
+    const camera = new PerspectiveCamera();
+    const renderer = Object.create(null) as WebGLRenderer;
+    camera.position.set(0, 0, 0.06);
+    camera.updateMatrixWorld();
+    glow.onBeforeRender(renderer, new Scene(), camera, glow.geometry, glow.material, new Group());
+    // Six sizes off: a puff would be drawn in full, a vent's glow is still fading.
+    expect(glow.material.opacity).toBe(0);
   });
 });

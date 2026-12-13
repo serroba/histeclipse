@@ -141,11 +141,11 @@ const PERMIAN = { most: 0.18, after: 0.078 } as const;
 export const ANOXIC_EXTENTS: Readonly<Record<string, AnoxicExtent>> = {
   'end-ordovician-extinction': {
     share: () => 0.15,
-    says: `Oxygen-poor water drawn over 15% of the seafloor, as Bartlett et al. (2018) estimate from uranium isotopes for the Hirnantian ocean anoxic event, up from near none; most of it, they find, in deeper water beyond the shelves. ${WHERE}`,
+    says: `Oxygen-poor water drawn over 15% of the seafloor, as [Bartlett et al. (2018)](bartlett2018) estimate from uranium isotopes for the Hirnantian ocean anoxic event, up from near none; most of it, they find, in deeper water beyond the shelves. ${WHERE}`,
   },
   'late-devonian-extinction': {
     share: () => 0.1,
-    says: `Oxygen-poor water drawn over 10% of the seafloor, the middle of the 5–15% increase White et al. (2018) estimate from uranium isotopes for two shifts: one in the late Frasnian, with the lower Kellwasser, and one in the early Famennian, after the upper. ${WHERE}`,
+    says: `Oxygen-poor water drawn over 10% of the seafloor, the middle of the 5–15% increase [White et al. (2018)](white2018) estimate from uranium isotopes for two shifts: one in the late Frasnian, with the lower Kellwasser, and one in the early Famennian, after the upper. ${WHERE}`,
   },
   'end-permian-extinction': {
     site: 'meishan',
@@ -153,11 +153,11 @@ export const ANOXIC_EXTENTS: Readonly<Record<string, AnoxicExtent>> = {
       PERMIAN.most * ramp(seconds, 0, 61 * KYR) -
       (PERMIAN.most - PERMIAN.after) * ramp(seconds, 200 * KYR, 1200 * KYR) -
       PERMIAN.after * ramp(seconds, 1700 * KYR, 2000 * KYR),
-    says: `Oxygen-poor water drawn rising over the extinction to 18% of the seafloor, as Pimentel-Galvan et al. (2022) best fit their uranium isotopes (95% interval 11–47%, lasting 20,000 years to 1.2 million), then easing to the 7.8% of its aftermath; Zhang et al. (2018) give 17–60%, from about 0.2% before. Beyond the 1.7 million years their study spans, it is not drawn. ${WHERE} Drawn round Meishan, where many of its records are.`,
+    says: `Oxygen-poor water drawn rising over the extinction to 18% of the seafloor, as [Pimentel-Galvan et al. (2022)](pimentelGalvan2022) best fit their uranium isotopes (95% interval 11–47%, lasting 20,000 years to 1.2 million), then easing to the 7.8% of its aftermath; [Zhang et al. (2018)](zhang2018) give 17–60%, from about 0.2% before. Beyond the 1.7 million years their study spans, it is not drawn. ${WHERE} Drawn round Meishan, where many of its records are.`,
   },
   'end-triassic-extinction': {
     site: 'kuhjoch',
     share: (seconds) => along(seconds, TRIASSIC),
-    says: `Oxygen-poor water drawn as Somlyay et al. (2023) model it from uranium isotopes in Hungary: 1–3% of the seafloor as the extinction strikes, 13% some 200,000–250,000 years later, then 1–6% through the earliest Jurassic; their simpler uranium model gives 11%. Bond et al. (2023), from molybdenum isotopes, find the sulfide-rich kind severe on shallow shelves but, worldwide, no more widespread than today, with little sign of the open ocean losing its oxygen. ${WHERE} Drawn round Kuhjoch, in the western Tethys, where it is best recorded.`,
+    says: `Oxygen-poor water drawn as [Somlyay et al. (2023)](somlyay2023) model it from uranium isotopes in Hungary: 1–3% of the seafloor as the extinction strikes, 13% some 200,000–250,000 years later, then 1–6% through the earliest Jurassic; their simpler uranium model gives 11%. [Bond et al. (2023)](bond2023), from molybdenum isotopes, find the sulfide-rich kind severe on shallow shelves but, worldwide, no more widespread than today, with little sign of the open ocean losing its oxygen. ${WHERE} Drawn round Kuhjoch, in the western Tethys, where it is best recorded.`,
   },
 };

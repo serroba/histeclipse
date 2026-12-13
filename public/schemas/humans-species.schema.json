@@ -5,7 +5,7 @@
   "type": "object",
   "properties": {
     "schemaVersion": {
-      "const": 1
+      "const": 2
     },
     "sources": {
       "description": "The ids, in the site's registry of sources, of what the file is made from.",
@@ -61,16 +61,14 @@
           },
           "name": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 60
+            "minLength": 1
           },
           "called": {
             "description": "Its name in plain English, such as \"Neanderthals\", if it has one.",
             "anyOf": [
               {
                 "type": "string",
-                "minLength": 1,
-                "maxLength": 60
+                "minLength": 1
               },
               {
                 "type": "null"
@@ -82,14 +80,12 @@
             "type": "array",
             "items": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 60
+              "minLength": 1
             }
           },
           "summary": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 500
+            "minLength": 1
           },
           "firstKa": {
             "description": "The span its accepted finds cover, thousands of years ago: oldest, then youngest.",
@@ -110,16 +106,14 @@
                   "properties": {
                     "text": {
                       "type": "string",
-                      "minLength": 1,
-                      "maxLength": 260
+                      "minLength": 1
                     },
                     "source": {
                       "type": "object",
                       "properties": {
                         "citation": {
                           "type": "string",
-                          "minLength": 1,
-                          "maxLength": 120
+                          "minLength": 1
                         },
                         "doi": {
                           "type": "string",
@@ -147,16 +141,14 @@
                   "properties": {
                     "text": {
                       "type": "string",
-                      "minLength": 1,
-                      "maxLength": 260
+                      "minLength": 1
                     },
                     "source": {
                       "type": "object",
                       "properties": {
                         "citation": {
                           "type": "string",
-                          "minLength": 1,
-                          "maxLength": 120
+                          "minLength": 1
                         },
                         "doi": {
                           "type": "string",
@@ -184,16 +176,14 @@
                   "properties": {
                     "text": {
                       "type": "string",
-                      "minLength": 1,
-                      "maxLength": 260
+                      "minLength": 1
                     },
                     "source": {
                       "type": "object",
                       "properties": {
                         "citation": {
                           "type": "string",
-                          "minLength": 1,
-                          "maxLength": 120
+                          "minLength": 1
                         },
                         "doi": {
                           "type": "string",
@@ -221,16 +211,14 @@
                   "properties": {
                     "text": {
                       "type": "string",
-                      "minLength": 1,
-                      "maxLength": 260
+                      "minLength": 1
                     },
                     "source": {
                       "type": "object",
                       "properties": {
                         "citation": {
                           "type": "string",
-                          "minLength": 1,
-                          "maxLength": 120
+                          "minLength": 1
                         },
                         "doi": {
                           "type": "string",
@@ -258,16 +246,14 @@
                   "properties": {
                     "text": {
                       "type": "string",
-                      "minLength": 1,
-                      "maxLength": 260
+                      "minLength": 1
                     },
                     "source": {
                       "type": "object",
                       "properties": {
                         "citation": {
                           "type": "string",
-                          "minLength": 1,
-                          "maxLength": 120
+                          "minLength": 1
                         },
                         "doi": {
                           "type": "string",
@@ -306,8 +292,7 @@
               "properties": {
                 "question": {
                   "type": "string",
-                  "minLength": 1,
-                  "maxLength": 160
+                  "minLength": 1
                 },
                 "views": {
                   "type": "array",
@@ -316,16 +301,14 @@
                     "properties": {
                       "text": {
                         "type": "string",
-                        "minLength": 1,
-                        "maxLength": 260
+                        "minLength": 1
                       },
                       "source": {
                         "type": "object",
                         "properties": {
                           "citation": {
                             "type": "string",
-                            "minLength": 1,
-                            "maxLength": 120
+                            "minLength": 1
                           },
                           "doi": {
                             "type": "string",
@@ -360,8 +343,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "minLength": 1,
-                "maxLength": 160
+                "minLength": 1
               },
               {
                 "type": "null"
@@ -371,8 +353,7 @@
           "wikipedia": {
             "description": "The English Wikipedia page about it, for its card's picture and link.",
             "type": "string",
-            "minLength": 1,
-            "maxLength": 80
+            "minLength": 1
           }
         },
         "required": [

@@ -61,6 +61,11 @@
       "writes": ["public/skycultures", "public/data/hip-stars.json"],
       "fetches": ["heasarc.gsfc.nasa.gov", "raw.githubusercontent.com"]
     },
+    "histeclipse-pipeline nearby-stars": {
+      "what": "write the Hipparcos stars with well-measured distances, to draw them in 3D round the Sun",
+      "writes": ["public/data/nearby-stars.json"],
+      "fetches": ["heasarc.gsfc.nasa.gov"]
+    },
     "histeclipse-pipeline ohm-borders": {
       "what": "write OpenHistoricalMap's country borders, one file per century",
       "writes": ["public/data/ohm"],
@@ -155,6 +160,14 @@
       "what": "write Holocene volcanoes and their eruptions (Smithsonian GVP), and their summaries",
       "writes": ["public/data/volcanoes.json", "public/data/volcano-details.json"],
       "fetches": ["volcano.si.edu", "webservices.volcano.si.edu"]
+    },
+    "histeclipse-pipeline volcano-citations": {
+      "what": "link the studies the volcano summaries name to their DOIs, where Crossref is certain",
+      "writes": [
+        "public/data/volcano-details.json",
+        "data-pipeline/src/histeclipse_pipeline/volcano_citations.json"
+      ],
+      "fetches": ["api.crossref.org"]
     },
     "histeclipse-pipeline planet-maps": {
       "what": "write the bodies' maps from their missions (MESSENGER, Viking, Cassini, BMNG, LRO)",
@@ -345,6 +358,11 @@
       "what": "write the stories' silhouettes (PhyloPic) and Wikipedia pages and pictures",
       "writes": ["public/data/life-stories"],
       "fetches": ["api.phylopic.org", "www.phylopic.org"]
+    },
+    "histeclipse-pipeline life-museums": {
+      "what": "write photos of the stories' fossils from the museums that hold them (GBIF)",
+      "writes": ["public/data/life-stories"],
+      "fetches": ["api.gbif.org", "www.gbif.org"]
     },
     "histeclipse-pipeline gbif-aggregate": {
       "what": "count GBIF's occurrence snapshot by class, genus and cell (on a runner near the data)",
@@ -716,6 +734,11 @@
       "what": "write Babylonian first-crescent months and Chinese months computed from DE441",
       "writes": ["public/data/calendars", "test-vectors/calendars.json"],
       "fetches": ["ssd.jpl.nasa.gov"]
+    },
+    "histeclipse-pipeline galactic-centre-pictures": {
+      "what": "download ESO's pictures of the Milky Way's black hole (CC BY 4.0) for its card",
+      "writes": ["public/data/galactic-centre-pictures.json", "public/pictures"],
+      "fetches": ["cdn.eso.org", "www.eso.org"]
     },
     "histeclipse-pipeline sun-images": {
       "what": "download SDO images of the Sun for the space view",

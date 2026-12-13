@@ -9,10 +9,10 @@ import * as v from 'valibot';
 import type { GeoPoint } from '../core/geo';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { HEADER_ADDED } from './header';
+import { citedSource, words } from './humanText';
 import { pictureFor, type Pictures } from './pictures';
 
 const ka = v.pipe(v.number(), v.minValue(0));
-const words = (most: number) => v.pipe(v.string(), v.minLength(1), v.maxLength(most));
 
 /** The Homo species the finds are of, from the earliest Homo on. */
 export const HUMAN_SPECIES = [
@@ -49,7 +49,7 @@ const Source = v.strictObject({
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const ClaimsSchema = v.pipe(
   v.strictObject({
-    schemaVersion: v.literal(2),
+    schemaVersion: v.literal(3),
     ...HEADER_ADDED,
     about: v.pipe(v.string(), v.minLength(1)),
     questions: v.array(
@@ -286,7 +286,7 @@ export const SPECIES_NAMES: Readonly<Record<HumanSpecies, string>> = {
 /** Who it was, and who else it has been read as. */
 function who(claim: Claim): string {
   const others = (claim.alsoRead ?? []).map(
-    (reading) => `${SPECIES_NAMES[reading.species]} (${reading.source.citation})`,
+    (reading) => `${SPECIES_NAMES[reading.species]} (${citedSource(reading.source)})`,
   );
   const name = SPECIES_NAMES[claim.species];
   return others.length === 0 ? name : `${name}; also read as ${others.join('; ')}`;
@@ -351,13 +351,13 @@ export function claimCard(
       ['Dated by', claim.dating],
       ...(claim.discovered === null ? [] : [['Discovered', claim.discovered] as const]),
       ['Why it matters', claim.matters],
-      ['Source', claim.source.citation],
+      ['Source', citedSource(claim.source)],
       ['Other studies', weighed(claim)],
       ...(claim.evidence ?? []).map(
         (item) =>
           [
             `${item.stance === 'supports' ? 'Supports' : 'Challenges'} (${item.kind})`,
-            `${item.text} (${item.source.citation})`,
+            `${item.text} (${citedSource(item.source)})`,
           ] as const,
       ),
     ],
@@ -378,7 +378,7 @@ export function claimCard(
       ? {}
       : {
           note: `One answer to “${question.title}” Others: ${rivals
-            .map((rival) => `${dateOf(rival)}, ${rival.source.citation}`)
+            .map((rival) => `${dateOf(rival)}, ${citedSource(rival.source)}`)
             .join('; ')}.`,
         }),
   };

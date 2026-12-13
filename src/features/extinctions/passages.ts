@@ -7,6 +7,7 @@
  */
 
 import { siteThen, type ExtinctionSites } from '../../data/extinctions';
+import { plainText } from '../../sources/cite';
 import { SOURCES, type SourceId } from '../../sources/registry';
 import type { Passage } from '../../text/passages';
 import { formatMa } from '../../time/format';
@@ -64,7 +65,9 @@ function extinctionPassage(data: ExtinctionSites, extinction: Extinction): Passa
       extinction.causes.text,
       ABOUT_THE_LIST.text,
       ...phases.map((phase) => `${phase.title}. ${phase.text}`),
-    ].join(' '),
+    ]
+      .map(plainText)
+      .join(' '),
     sources: [...sources],
     anchors,
   };

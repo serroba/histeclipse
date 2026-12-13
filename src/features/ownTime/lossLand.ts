@@ -29,9 +29,9 @@ export interface LossLand {
   readonly says: string;
 }
 
-/** "Lizards and snakes: 83% of species, western North America (Longrich et al. 2012)". */
-function landText({ what, said, where, whose }: LandLoss): string {
-  return `${what}: ${said}, ${where} (${whose})`;
+/** "Lizards and snakes: 83% of species, western North America (Longrich et al. 2012)", the study a link. */
+function landText({ what, said, where, whose }: LandLoss): (string | Node)[] {
+  return [`${what}: ${said}, ${where} (`, ...citedText(whose), ')'];
 }
 
 /** The share lost as a bar, the range lighter. No share, no bar: an empty one would read as none lost. */
@@ -49,7 +49,7 @@ export function landView(land: LossLand): HTMLElement {
     element(
       'li',
       { class: 'loss-land' },
-      element('span', { class: 'loss-land-text' }, landText(row)),
+      element('span', { class: 'loss-land-text' }, ...landText(row)),
       ...(row.lost === undefined ? [] : [track(row.lost)]),
     ),
   );

@@ -30,6 +30,7 @@ import {
   type Population,
 } from '../../astro/galaxyModel';
 import { createNameLabels, type LayerFactory, type LayerHost } from '../../globe/layerHost';
+import { centreGlow } from './galaxyGlow';
 import {
   galaxyNames,
   galaxyShown,
@@ -191,8 +192,10 @@ export const galaxyLayer: LayerFactory<GalaxyInput | null> = (host) => {
   group.name = 'galaxy';
   group.matrixAutoUpdate = false;
   group.visible = false;
-  group.add(old.points, patterns.points);
-  for (const object of [group, old.points, patterns.points]) object.layers.enable(GALAXY_ONLY);
+  const glow = centreGlow();
+  group.add(old.points, patterns.points, glow);
+  for (const object of [group, old.points, patterns.points, glow])
+    object.layers.enable(GALAXY_ONLY);
   host.scene.add(group);
   const labels = galaxyLabels(host);
   const galactic = galacticView(host);
@@ -208,6 +211,7 @@ export const galaxyLayer: LayerFactory<GalaxyInput | null> = (host) => {
     group.visible = now > 0;
     galactic(now >= 0.9);
     old.material.opacity = now;
+    glow.material.opacity = now * 0.8;
     patterns.material.opacity = now * (input === null ? 0 : patternsShown(input.ma));
     // Named once all but whole in view.
     labels.show(

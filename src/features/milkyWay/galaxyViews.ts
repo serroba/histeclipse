@@ -1,0 +1,55 @@
+/**
+ * Where the camera goes from the Galaxy's cards: the orbiting camera looks at Earth, so a view
+ * of the Galaxy is a direction in space from Earth, as Earth is turned at the moment, and a
+ * distance. Out there Earth and the Sun are one point, a light-week apart at most.
+ *
+ * Pure: no DOM.
+ */
+
+import { J2000_TO_GALACTIC } from '../../astro/galactic';
+import { apply, transpose, type Matrix3, type Vector3 } from '../../astro/matrix';
+import type { GlobeCamera } from '../../state/viewState';
+
+/** Earth radii in a light-year. */
+const RADII_PER_LIGHT_YEAR = 9_460_730_472_580.8 / 6378.137;
+
+/** The camera `lightYears` out from Earth along `direction` (J2000), with Earth turned so. */
+export function cameraAlong(
+  direction: Vector3,
+  lightYears: number,
+  earthFixedToJ2000: Matrix3,
+): GlobeCamera {
+  const [x, y, z] = apply(transpose(earthFixedToJ2000), direction);
+  const length = Math.hypot(x, y, z);
+  return {
+    target: {
+      latitude: (Math.asin(z / length) * 180) / Math.PI,
+      longitude: (Math.atan2(y, x) * 180) / Math.PI,
+    },
+    distance: lightYears * RADII_PER_LIGHT_YEAR,
+  };
+}
+
+const [TOWARDS_CENTRE, , NORTH_POLE] = J2000_TO_GALACTIC;
+
+/** The whole Galaxy face on, from above its north pole, as the rail's Milky Way stop. */
+export function faceOn(earthFixedToJ2000: Matrix3): GlobeCamera {
+  return cameraAlong(NORTH_POLE, 240_000, earthFixedToJ2000);
+}
+
+/**
+ * Towards the centre past the Sun: from behind the Sun and above the plane, the Sun in the
+ * middle of the view and the centre beyond it, 26,700 light-years on.
+ */
+export function towardsCentre(earthFixedToJ2000: Matrix3): GlobeCamera {
+  const [c0, c1, c2] = TOWARDS_CENTRE;
+  const [n0, n1, n2] = NORTH_POLE;
+  // Behind the Sun (away from the centre), raised 35° above the plane.
+  const back = Math.cos((35 * Math.PI) / 180);
+  const up = Math.sin((35 * Math.PI) / 180);
+  return cameraAlong(
+    [-c0 * back + n0 * up, -c1 * back + n1 * up, -c2 * back + n2 * up],
+    40_000,
+    earthFixedToJ2000,
+  );
+}

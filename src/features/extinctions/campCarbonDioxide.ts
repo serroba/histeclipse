@@ -74,5 +74,5 @@ export const CAMP_CARBON_DIOXIDE: ProxyChart = {
   high: 6000,
   series: ['Below the first lava', 'Between and above the lavas'],
   readings: readings(),
-  says: 'From soil carbonates in New Jersey (Schaller, Wright & Kent 2011): some 2,000 ppm before the eruptions, about 4,400 just after the basin’s first lava, then falling back over some 300,000 years, a pattern repeated after the next two flows. Each value is uncertain by about a third. Samples are dated by lake-level cycles counted from that lava, which is put at 201.52 million years ago (Blackburn et al. 2013, as Schaller et al. 2015 place it).',
+  says: 'From soil carbonates in New Jersey ([Schaller, Wright & Kent 2011](schaller2011)): some 2,000 ppm before the eruptions, about 4,400 just after the basin’s first lava, then falling back over some 300,000 years, a pattern repeated after the next two flows. Each value is uncertain by about a third. Samples are dated by lake-level cycles counted from that lava, which is put at 201.52 million years ago ([Blackburn et al. 2013](blackburn2013), as [Schaller et al. 2015](schaller2015) place it).',
 };

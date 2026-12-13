@@ -1,5 +1,5 @@
 {
-  "credit": "The Paleobiology Database (paleobiodb.org): marine animal occurrences identified to genus, counted by stage for this site; extinction by three-timer (Alroy 2008) and gap-filler (Alroy 2014) rates",
+  "credit": "The Paleobiology Database (paleobiodb.org): marine animal occurrences identified to genus, counted by stage for this site; extinction by three-timer ([Alroy 2008](alroy2008)) and gap-filler ([Alroy 2014](alroy2014)) rates",
   "source": "https://paleobiodb.org",
   "licence": "CC0, as the PBDB data service states it",
   "accessed": "2026-11-28",

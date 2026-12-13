@@ -22,8 +22,9 @@ test('finding the lion tells the cats’ story on the globe, and a dot opens its
   const globe = page.getByTestId('globe');
   const panel = page.getByTestId('life-panel');
   const card = page.getByTestId('life-card');
-  await page.route(/^https:\/\/(images\.phylopic\.org|(upload|thumb)\.wikimedia\.org)\//, (route) =>
-    route.fulfill({ contentType: 'image/png', body: PIXEL }),
+  await page.route(
+    /^https:\/\/(images\.phylopic\.org|api\.gbif\.org|(upload|thumb)\.wikimedia\.org)\//,
+    (route) => route.fulfill({ contentType: 'image/png', body: PIXEL }),
   );
   await test.step('Given the site, and the animals’ finder open', async () => {
     await page.goto('./');
@@ -101,8 +102,9 @@ test('finding the megalodon tells a story of the sea: its coasts, and no doors o
 }) => {
   const problems = collectProblems(page);
   const panel = page.getByTestId('life-panel');
-  await page.route(/^https:\/\/(images\.phylopic\.org|(upload|thumb)\.wikimedia\.org)\//, (route) =>
-    route.fulfill({ contentType: 'image/png', body: PIXEL }),
+  await page.route(
+    /^https:\/\/(images\.phylopic\.org|api\.gbif\.org|(upload|thumb)\.wikimedia\.org)\//,
+    (route) => route.fulfill({ contentType: 'image/png', body: PIXEL }),
   );
   await test.step('Given the site, and the animals’ finder open', async () => {
     await page.goto('./');
@@ -132,8 +134,9 @@ test('the songbirds’ story tells what DNA says beside the fossils, and draws t
   const problems = collectProblems(page);
   const globe = page.getByTestId('globe');
   const panel = page.getByTestId('life-panel');
-  await page.route(/^https:\/\/(images\.phylopic\.org|(upload|thumb)\.wikimedia\.org)\//, (route) =>
-    route.fulfill({ contentType: 'image/png', body: PIXEL }),
+  await page.route(
+    /^https:\/\/(images\.phylopic\.org|api\.gbif\.org|(upload|thumb)\.wikimedia\.org)\//,
+    (route) => route.fulfill({ contentType: 'image/png', body: PIXEL }),
   );
   await test.step('Given the songbirds’ story 25 million years ago', async () => {
     await page.goto('./?ma=25&life=birds:99138&cam=-5,115,3.6');
@@ -163,8 +166,9 @@ test('the emu’s story ends on where it is recorded today, across Australia @ac
   const problems = collectProblems(page);
   const globe = page.getByTestId('globe');
   const panel = page.getByTestId('life-panel');
-  await page.route(/^https:\/\/(images\.phylopic\.org|(upload|thumb)\.wikimedia\.org)\//, (route) =>
-    route.fulfill({ contentType: 'image/png', body: PIXEL }),
+  await page.route(
+    /^https:\/\/(images\.phylopic\.org|api\.gbif\.org|(upload|thumb)\.wikimedia\.org)\//,
+    (route) => route.fulfill({ contentType: 'image/png', body: PIXEL }),
   );
   await test.step('Given the emu’s story 10 million years ago', async () => {
     await page.goto('./?ma=10&life=birds:39286:173845&cam=-25,134,2.4');

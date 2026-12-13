@@ -96,7 +96,9 @@ describe('the routes people are argued to have taken', () => {
     const labels = card?.facts.map(([label]) => label) ?? [];
     expect(labels.slice(0, 4)).toEqual(['Question', 'Argued by', 'The way', 'When']);
     expect(labels.at(-1)).toBe('Other answers');
-    expect(card?.facts.at(-1)?.[1]).toBe('Pacific coast (Braje et al. 2017, Science)');
+    expect(card?.facts.at(-1)?.[1]).toBe(
+      'Pacific coast ([Braje et al. 2017, Science](doi:10.1126/science.aao5473))',
+    );
     // Every study for it and against it, each with its paper.
     const against = card?.facts.filter(([label]) => label === 'Against') ?? [];
     expect(against.length).toBeGreaterThan(0);

@@ -10,9 +10,9 @@ import * as v from 'valibot';
 
 import { getJson, type Fetch } from '../util/fetchJson';
 import { HEADER_ADDED } from './header';
+import { citedSource, words } from './humanText';
 import { kaRange, SPECIES_NAMES, type HumanSpecies } from './humanClaims';
 
-const words = (most: number) => v.pipe(v.string(), v.minLength(1), v.maxLength(most));
 const ka = v.pipe(v.number(), v.minValue(0));
 const Source = v.strictObject({
   citation: words(120),
@@ -30,7 +30,7 @@ const id = v.pipe(v.string(), v.regex(/^[a-z0-9-]+$/));
 
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const AdmixtureSchema = v.strictObject({
-  schemaVersion: v.literal(1),
+  schemaVersion: v.literal(2),
   ...HEADER_ADDED,
   about: words(800),
   episodes: v.array(
@@ -81,7 +81,7 @@ export function episodesAt(data: HumanAdmixture, shownKa: number): readonly Epis
   return data.episodes.filter((episode) => episode.fromKa === null || shownKa <= episode.fromKa);
 }
 
-const said = (item: Evidence): string => `${item.text} (${item.source.citation})`;
+const said = (item: Evidence): string => `${item.text} (${citedSource(item.source)})`;
 const doiLink = (source: { citation: string; doi: string }) => ({
   label: source.citation,
   href: `https://doi.org/${source.doi}`,

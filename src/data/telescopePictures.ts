@@ -15,6 +15,24 @@ const own = v.pipe(v.string(), v.regex(/^pictures\/[a-z]+\/[a-z0-9-]+\.webp$/));
 const web = v.pipe(v.string(), v.url(), v.startsWith('https://'));
 const size = v.pipe(v.number(), v.integer(), v.gtValue(0));
 
+/** One picture, served by the site in two sizes, with its source's words of credit. */
+export const PictureSchema = v.strictObject({
+  key: words,
+  title: words,
+  released: v.pipe(v.string(), v.regex(/^\d{4}-\d{2}-\d{2}$/)),
+  about: words,
+  alt: words,
+  credit: words,
+  page: web,
+  thumb: own,
+  large: own,
+  width: size,
+  height: size,
+});
+
+/** Who publishes a set of pictures, and under what terms. */
+export const PUBLISHER = { source: words, licence: words, licenceUrl: web } as const;
+
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const TelescopePicturesSchema = v.strictObject({
   schemaVersion: v.literal(1),
@@ -24,27 +42,8 @@ export const TelescopePicturesSchema = v.strictObject({
     v.string(),
     v.strictObject({
       name: words,
-      source: words,
-      licence: words,
-      licenceUrl: web,
-      pictures: v.pipe(
-        v.array(
-          v.strictObject({
-            key: words,
-            title: words,
-            released: v.pipe(v.string(), v.regex(/^\d{4}-\d{2}-\d{2}$/)),
-            about: words,
-            alt: words,
-            credit: words,
-            page: web,
-            thumb: own,
-            large: own,
-            width: size,
-            height: size,
-          }),
-        ),
-        v.minLength(1),
-      ),
+      ...PUBLISHER,
+      pictures: v.pipe(v.array(PictureSchema), v.minLength(1)),
     }),
   ),
 });
@@ -91,17 +90,25 @@ export function picturesOf(
     source: telescope.source,
     licence: telescope.licence,
     licenceUrl: telescope.licenceUrl,
-    pictures: telescope.pictures.map((picture) => ({
-      title: picture.title,
-      released: writtenDate(picture.released),
-      about: picture.about,
-      alt: picture.alt,
-      credit: picture.credit,
-      page: picture.page,
-      thumb: `${base}${picture.thumb}`,
-      large: `${base}${picture.large}`,
-      width: picture.width,
-      height: picture.height,
-    })),
+    pictures: telescope.pictures.map((picture) => shownPicture(picture, base)),
+  };
+}
+
+/** A picture as a card shows it: its date as written, its files from the site's `base`. */
+export function shownPicture(
+  picture: v.InferOutput<typeof PictureSchema>,
+  base: string,
+): CraftPictureSet['pictures'][number] {
+  return {
+    title: picture.title,
+    released: writtenDate(picture.released),
+    about: picture.about,
+    alt: picture.alt,
+    credit: picture.credit,
+    page: picture.page,
+    thumb: `${base}${picture.thumb}`,
+    large: `${base}${picture.large}`,
+    width: picture.width,
+    height: picture.height,
   };
 }

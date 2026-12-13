@@ -7,8 +7,10 @@
 
 import type { LifeData, LifeNode } from '../../data/lifeStories';
 import { element } from '../../ui/dom';
+import type { LifeMuseums } from './lifeMuseums';
 import { silhouetteCredit, type LifePictures } from './lifePictures';
 import type { Mark } from './marks';
+import { museumPhotos } from './museumParts';
 import { button } from './panelParts';
 import { leadPicture, pictureOf, silhouetteImage } from './pictures';
 import { counted, listed, plainName } from './words';
@@ -16,7 +18,12 @@ import { counted, listed, plainName } from './words';
 export interface LifeCard {
   readonly root: HTMLElement;
   /** Show a mark's card, or with null, none. */
-  show(mark: Mark | null, data: LifeData | null, pictures: LifePictures | null): void;
+  show(
+    mark: Mark | null,
+    data: LifeData | null,
+    pictures: LifePictures | null,
+    museums?: LifeMuseums | null,
+  ): void;
 }
 
 export interface CardActions {
@@ -182,7 +189,7 @@ export function createLifeCard(actions: CardActions): LifeCard {
 
   return {
     root,
-    show(mark, data, pictures) {
+    show(mark, data, pictures, museums = null) {
       root.hidden = mark === null || data === null;
       if (mark === null || data === null) {
         root.replaceChildren();
@@ -191,6 +198,7 @@ export function createLifeCard(actions: CardActions): LifeCard {
       const { node } = mark;
       const [oldest] = node.sites;
       const lead = leadPicture(pictures, node.name);
+      const held = museumPhotos(museums, node.name);
       root.replaceChildren(
         header(mark, data, pictures, actions.close),
         element(
@@ -201,6 +209,7 @@ export function createLifeCard(actions: CardActions): LifeCard {
           siteFacts(mark, data),
           element('h3', {}, `All of ${node.name}’s finds`),
           kindFacts(node, data),
+          ...(held === null ? [] : [held]),
           element(
             'div',
             { class: 'life-actions' },

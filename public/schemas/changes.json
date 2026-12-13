@@ -597,6 +597,41 @@
       "version": 5,
       "kind": "breaking",
       "what": "A new passage kind, find: a fossil find of a story layer (feathered animals, flowers), placed where its rocks lay; the feathered finds move to it from animal (#1599)."
+    },
+    {
+      "contract": "humans-claims",
+      "date": "2026-12-13",
+      "version": 3,
+      "kind": "breaking",
+      "what": "A study its texts name is written as a link to the study's DOI, [DiMaggio et al.](doi:10.1126/science.aaa1415), or to its id in the site's registry; a text's length is held as it reads, without the links, so the published maxLength goes (#1644)."
+    },
+    {
+      "contract": "humans-genomes",
+      "date": "2026-12-13",
+      "version": 2,
+      "kind": "breaking",
+      "what": "A study its texts name is written as a link to the study's DOI, [DiMaggio et al.](doi:10.1126/science.aaa1415), or to its id in the site's registry; a text's length is held as it reads, without the links, so the published maxLength goes (#1644)."
+    },
+    {
+      "contract": "humans-species",
+      "date": "2026-12-13",
+      "version": 2,
+      "kind": "breaking",
+      "what": "A study its texts name is written as a link to the study's DOI, [DiMaggio et al.](doi:10.1126/science.aaa1415), or to its id in the site's registry; a text's length is held as it reads, without the links, so the published maxLength goes (#1644)."
+    },
+    {
+      "contract": "humans-admixture",
+      "date": "2026-12-13",
+      "version": 2,
+      "kind": "breaking",
+      "what": "A study its texts name is written as a link to the study's DOI, [DiMaggio et al.](doi:10.1126/science.aaa1415), or to its id in the site's registry; a text's length is held as it reads, without the links, so the published maxLength goes (#1644)."
+    },
+    {
+      "contract": "humans-routes",
+      "date": "2026-12-13",
+      "version": 2,
+      "kind": "breaking",
+      "what": "A study its texts name is written as a link to the study's DOI, [DiMaggio et al.](doi:10.1126/science.aaa1415), or to its id in the site's registry; a text's length is held as it reads, without the links, so the published maxLength goes (#1644)."
     }
   ]
 }

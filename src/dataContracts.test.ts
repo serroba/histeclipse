@@ -84,6 +84,7 @@ import { IndexSchema as IceSheetsSchema } from './data/iceSheets';
 import { ImpactsSchema } from './data/impacts';
 import { LifeSchema as LifeStoriesSchema } from './data/lifeStories';
 import { DoorsSchema as LifeDoorsSchema } from './features/life/lifeDoors';
+import { MuseumsSchema as LifeMuseumsSchema } from './features/life/lifeMuseums';
 import { PicturesSchema as LifePicturesSchema } from './features/life/lifePictures';
 import { CurrentsSchema as OceanCurrentsSchema } from './data/oceanCurrents';
 import { OceanHeatSchema } from './data/oceanHeat';
@@ -97,6 +98,8 @@ import { IndexSchema as ShelfSchema } from './data/shelf';
 import { SkySchema } from './data/sky';
 import { SpacecraftSchema } from './data/spacecraft';
 import { TelescopePicturesSchema } from './data/telescopePictures';
+import { GalacticCentrePicturesSchema } from './data/galacticCentrePictures';
+import { NearbyStarsSchema } from './data/nearbyStars';
 import { TelescopesSchema } from './data/telescopes';
 import { PassagesSchema } from './text/passages';
 import { AsteroidsSchema } from './features/asteroids/orbits';
@@ -797,6 +800,14 @@ const CONTRACTS: readonly Contract[] = [
     files: ['life-stories/pictures.json'],
   },
   {
+    id: 'life-museums',
+    title: 'Photos of the animals’ fossils from their museums',
+    description:
+      'For a genus by name: up to three fossil specimens its holders publish to GBIF with a photo under an open licence, each with the museum holding it, its catalogue number, the photo’s author and licence, and its GBIF record.',
+    schema: LifeMuseumsSchema,
+    files: ['life-stories/museums.json'],
+  },
+  {
     id: 'ocean-currents',
     title: 'The ocean’s currents each month since 1940',
     description:
@@ -859,6 +870,22 @@ const CONTRACTS: readonly Contract[] = [
       'Every craft sent beyond Earth orbit with the phases of its journey, the craft about Earth the site also shows, and those that set out but never left.',
     schema: SpacecraftSchema,
     files: ['spacecraft.json'],
+  },
+  {
+    id: 'galactic-centre-pictures',
+    title: 'Pictures of the Milky Way’s black hole',
+    description:
+      'The evidence for Sagittarius A* in pictures, from ESO: their source and licence, and the pictures themselves, served by the site.',
+    schema: GalacticCentrePicturesSchema,
+    files: ['galactic-centre-pictures.json'],
+  },
+  {
+    id: 'nearby-stars',
+    title: 'The stars round the Sun in 3D',
+    description:
+      'The Hipparcos stars whose parallax is at least five times its error: each one’s direction, parallax, V magnitude and B−V colour, a row each, brightest first.',
+    schema: NearbyStarsSchema,
+    files: ['nearby-stars.json'],
   },
   {
     id: 'telescope-pictures',

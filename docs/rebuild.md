@@ -56,6 +56,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline fetch-ephemeris` | download DE441 excerpts from JPL | `data-pipeline/.cache/de441` | `ssd.jpl.nasa.gov` | none |
 | `histeclipse-pipeline flowers` | write the flowering plants' finds' places, and where each lay at its time (PALEOMAP) | `public/data/flowers.json` | `gws.gplates.org` | none |
 | `histeclipse-pipeline fossils` | write fossil occurrences of animals and plants at their age's places (PBDB, CC BY 4.0) | `public/data/fossils.json` | `paleobiodb.org` | none |
+| `histeclipse-pipeline galactic-centre-pictures` | download ESO's pictures of the Milky Way's black hole (CC BY 4.0) for its card | `public/data/galactic-centre-pictures.json`<br>`public/pictures` | `cdn.eso.org`<br>`www.eso.org` | none |
 | `histeclipse-pipeline gbif-aggregate` | count GBIF's occurrence snapshot by class, genus and cell (on a runner near the data) | `an artifact of the GBIF snapshot aggregates workflow, read by life-living` | `api.gbif.org`<br>`doi.org`<br>`gbif-open-data-us-east-1.s3.us-east-1.amazonaws.com`<br>`www.gbif.org` | none |
 | `histeclipse-pipeline genomes` | write dated ancient genomes by 2° cell (Allen Ancient DNA Resource) | `public/data/genomes`<br>`public/data/humans` | `dataverse.harvard.edu`<br>`doi.org` | none |
 | `histeclipse-pipeline glaciers` | write glacier mass change by region 2000-2023 (GlaMBIE, [Hugonnet et al. 2021](https://doi.org/10.1038/s41586-021-03436-z)) | `public/data/glaciers` | `climate.rutgers.edu`<br>`doi.org`<br>`noaadata.apps.nsidc.org`<br>`ramadda.data.bas.ac.uk`<br>`wgms.ch` | none |
@@ -77,6 +78,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline life-door-readings` | write the doors between continents as published studies date them, kept by hand | `public/data/life-stories` | nothing | none |
 | `histeclipse-pipeline life-doors` | write when land joined each pair of continents, read from the PaleoDEM maps | `public/data/life-stories` | `zenodo.org` | none |
 | `histeclipse-pipeline life-living` | write where each group's living genera are recorded today, from GBIF's snapshot counts | `public/data/life-stories` | `api.gbif.org`<br>`doi.org`<br>`gbif-open-data-us-east-1.s3.us-east-1.amazonaws.com`<br>`www.gbif.org` | none |
+| `histeclipse-pipeline life-museums` | write photos of the stories' fossils from the museums that hold them (GBIF) | `public/data/life-stories` | `api.gbif.org`<br>`www.gbif.org` | none |
 | `histeclipse-pipeline life-pictures` | write the stories' silhouettes (PhyloPic) and Wikipedia pages and pictures | `public/data/life-stories` | `api.phylopic.org`<br>`www.phylopic.org` | none |
 | `histeclipse-pipeline life-spread` | write what DNA says of where lineages arose and when they reached other lands | `public/data/life-stories` | nothing | none |
 | `histeclipse-pipeline life-stories` | write each fossil group's story: its genera's sites with region and temperature (PBDB) | `public/data/life-stories` | nothing | none |
@@ -88,6 +90,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline moon-vectors` | write Moon reference values for web tests | `test-vectors/moon.json` | `ssd.jpl.nasa.gov` | none |
 | `histeclipse-pipeline natural-forcing` | write solar irradiance (CMIP6, Steinhilber 2012) and volcanic sulfur (eVolv2k v4) | `public/data/natural-forcing` | `cloud.iaa.es`<br>`doi.org`<br>`doi.pangaea.de`<br>`github.com`<br>`www.ncei.noaa.gov`<br>`www.solarisheppa.kit.edu` | none |
 | `histeclipse-pipeline near-earth` | fit Apophis, Bennu and Ryugu piece by piece, as their close passes turn their orbits | `public/data/near-earth.json`<br>`test-vectors/near-earth.json` | `ssd.jpl.nasa.gov` | none |
+| `histeclipse-pipeline nearby-stars` | write the Hipparcos stars with well-measured distances, to draw them in 3D round the Sun | `public/data/nearby-stars.json` | `heasarc.gsfc.nasa.gov` | none |
 | `histeclipse-pipeline ocean-currents` | write the ocean's currents near the surface and at 1,500 m each month since 1940 (IAP) | `public/data/ocean-currents` | `doi.org`<br>`www.ocean.iap.ac.cn` | none |
 | `histeclipse-pipeline ocean-deep` | write the deep ocean's temperature at 2,000-5,000 m each year since 1940 (IAP v4.2) | `public/data/ocean-temperature` | nothing | none |
 | `histeclipse-pipeline ocean-heat` | write ocean heat content since 1955 (IAP, NCEI) and the heat inventory ([IGCC 2025](https://doi.org/10.5281/zenodo.21494229)) | `public/data/ocean-heat` | `doi.org`<br>`www.ncei.noaa.gov`<br>`www.ocean.iap.ac.cn`<br>`zenodo.org` | none |
@@ -141,6 +144,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline tree-of-life` | write the tree of life trimmed to what the site shows (Open Tree of Life) | `public/data/tree-of-life.json` | `files.opentreeoflife.org`<br>`github.com`<br>`tree.opentreeoflife.org` | none |
 | `histeclipse-pipeline trees` | write the trees' finds' places, and where each lay at its time (PALEOMAP) | `public/data/trees.json` | `gws.gplates.org` | none |
 | `histeclipse-pipeline volcanic-aod` | write volcanic stratospheric aerosol optical depth at 550 nm, annual (HolVol) | `public/data/natural-forcing` | `doi.org`<br>`download.pangaea.de`<br>`github.com` | none |
+| `histeclipse-pipeline volcano-citations` | link the studies the volcano summaries name to their DOIs, where Crossref is certain | `public/data/volcano-details.json`<br>`data-pipeline/src/histeclipse_pipeline/volcano_citations.json` | `api.crossref.org` | none |
 | `histeclipse-pipeline volcanoes` | write Holocene volcanoes and their eruptions (Smithsonian GVP), and their summaries | `public/data/volcanoes.json`<br>`public/data/volcano-details.json` | `volcano.si.edu`<br>`webservices.volcano.si.edu` | none |
 | `histeclipse-pipeline warm-past` | write temperature change at the Last Interglacial and mid-Pliocene (PMIP4, PlioMIP2) | `public/data/warmpast` | `data.ceda.ac.uk`<br>`doi.org`<br>`raw.githubusercontent.com` | none |
 | `histeclipse-pipeline warming-levels` | write projected temperature and rain change at 1.5-4 °C of warming (IPCC AR6) | `public/data/warming-levels` | `dap.ceda.ac.uk`<br>`doi.org` | none |

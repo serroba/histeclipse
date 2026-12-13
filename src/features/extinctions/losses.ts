@@ -23,11 +23,11 @@ const WHAT = 'Marine genera';
 
 /** Whose estimate the gauge draws, and how it is counted. */
 const STANLEY =
-  'as Stanley (2016) estimates it, the extinction already under way before the crisis counted apart';
+  'as [Stanley (2016)](stanley2016) estimates it, the extinction already under way before the crisis counted apart';
 
 /** The other counts of genera lost, Sepkoski's, Bambach et al.'s and McGhee et al.'s, percent. */
 function others(sepkoski: number, bambach: number, mcghee: number): string {
-  return `other counts give ${String(sepkoski)}% (Sepkoski), ${String(bambach)}% (Bambach et al.) and ${String(mcghee)}% (McGhee et al.), as Bond & Grasby set them side by side`;
+  return `other counts give ${String(sepkoski)}% (Sepkoski), ${String(bambach)}% ([Bambach et al.](bambach2006)) and ${String(mcghee)}% ([McGhee et al.](mcghee2013)), as [Bond & Grasby](bondGrasby2017) set them side by side`;
 }
 
 /** What each extinction took, as the studies estimate it. */
@@ -69,7 +69,7 @@ const STATED: Readonly<Record<string, LossGauge>> = {
     what: WHAT,
     lost: [0.33, 0.73],
     pulses: [{ from: 0, to: 20 * KYR, share: 1 }],
-    says: `Lost: 33% (Bambach et al.), 40% (Sepkoski) or 73% (McGhee et al.), as Bond & Grasby set them side by side, the counts far apart; Stanley (2016) left it out, its timing and marine victims too controversial. Drawn falling over the first 20,000 years, with the burst of carbon: the timing is drawn.`,
+    says: `Lost: 33% ([Bambach et al.](bambach2006)), 40% (Sepkoski) or 73% ([McGhee et al.](mcghee2013)), as [Bond & Grasby](bondGrasby2017) set them side by side, the counts far apart; [Stanley (2016)](stanley2016) left it out, its timing and marine victims too controversial. Drawn falling over the first 20,000 years, with the burst of carbon: the timing is drawn.`,
   },
   'k-pg-extinction': {
     what: WHAT,
