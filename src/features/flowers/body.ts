@@ -5,6 +5,7 @@
  * above the slider (`figure.ts`).
  */
 
+import { FLOWER_FIGURES } from './figures';
 import type { FeatureContext, FeatureInstance } from '../feature';
 import { mountFindStory } from '../findStory';
 import { createFlowerFigure } from './figure';
@@ -24,6 +25,7 @@ export function mountFlowers(context: FeatureContext<FlowersNeeds>): FeatureInst
     marks: flowerMarks,
     said: flowersText,
     idOf: (find) => find.id,
+    figures: FLOWER_FIGURES,
     card: (mark) => flowerCard(mark.find, mark.site),
     cardOf: findCard,
     figure: (open) => createFlowerFigure(context.deepTime.chartSlot, open),

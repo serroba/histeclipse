@@ -53,12 +53,15 @@
   fill: rgb(240 244 250);
 }
 
+/* The moment shown is a mark, not a target: a tap through it reaches the bar beneath. */
 .ladder-drawing .ladder-now {
   stroke: rgb(255 120 120);
   stroke-width: 1.5;
+  pointer-events: none;
 }
 
 .ladder-drawing .ladder-now-label {
   fill: rgb(255 160 160);
   text-anchor: middle;
+  pointer-events: none;
 }

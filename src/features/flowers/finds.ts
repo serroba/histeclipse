@@ -70,7 +70,8 @@ const NO_PLATE: Claim = {
 };
 
 // The argued Jurassic claims are in `jurassicClaims.ts`, for length; the Cretaceous's finds follow.
-export const FLOWER_FINDS: readonly FlowerFind[] = [
+/** The finds as written, their ids kept literal for `FlowerId`. */
+const FINDS = [
   ...JURASSIC_CLAIMS,
   {
     id: 'kingsclere-pollen',
@@ -315,7 +316,12 @@ export const FLOWER_FINDS: readonly FlowerFind[] = [
       sources: ['pbdb'],
     },
   },
-];
+] as const satisfies readonly FlowerFind[];
+
+/** Each find's id: a story's pictures name every one (#1689). */
+export type FlowerId = (typeof FINDS)[number]['id'];
+
+export const FLOWER_FINDS: readonly FlowerFind[] = FINDS;
 
 /** When and where flowering plants began, as argued. */
 export const BEGINNINGS: readonly Claim[] = [

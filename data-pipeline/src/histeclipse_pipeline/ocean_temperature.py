@@ -61,7 +61,8 @@ SOURCE = "http://www.ocean.iap.ac.cn/pages/dataService/dataService.html"
 PAPER = "https://doi.org/10.5194/essd-16-3517-2024"
 CREDIT = (
     "IAP v4.2 gridded ocean temperature anomalies (Cheng et al. 2024, IAPv4 ocean temperature "
-    "and ocean heat content gridded dataset, Earth System Science Data 16, 3517), Institute of "
+    "and ocean heat content gridded dataset, Earth System Science Data 16, 3517, "
+    "doi:10.5194/essd-16-3517-2024), Institute of "
     "Atmospheric Physics, Chinese Academy of Sciences, no licence stated; anomalies against "
     "1991-2020 computed for this site, averaged onto a 1° grid and packed into 8-bit images"
 )

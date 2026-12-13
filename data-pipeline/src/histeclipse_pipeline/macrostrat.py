@@ -26,7 +26,8 @@ if TYPE_CHECKING:
 TILE_URL = "https://tiles.macrostrat.org/carto/0/0/0.mvt"
 SOURCE = "https://macrostrat.org"
 CREDIT = (
-    "Macrostrat (Peters et al., macrostrat.org), CC BY 4.0; world map units, simplified for "
+    "Macrostrat (Peters et al., macrostrat.org, doi:10.1029/2018GC007467), CC BY 4.0; world map "
+    "units, simplified for "
     "this site"
 )
 TOLERANCE = 0.1

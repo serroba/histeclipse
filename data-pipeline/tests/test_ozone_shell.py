@@ -239,7 +239,10 @@ def test_the_seasons_are_written_with_an_index_that_credits_them(tmp_path: Path)
     index = json.loads((tmp_path / "ozone" / "shell.json").read_text())  # pyright: ignore[reportAny]
     assert index == json.loads(json.dumps(index_file(index["seasons"])))  # pyright: ignore[reportAny]
     assert index["licence"] == "CC BY 4.0"
-    assert "Inness et al. 2019" in index["credit"]
+    assert (
+        "Inness et al. 2019, Atmos. Chem. Phys. 19, 3515, doi:10.5194/acp-19-3515-2019"
+        in (index["credit"])
+    )
     assert "Copernicus Atmosphere Monitoring Service" in index["credit"]
     assert index["surfaceMPa"] == 12.0
     assert index["grid"] == {"rows": 61, "columns": 120, "stepDeg": 3.0, "north": 90.0, "west": 0.0}

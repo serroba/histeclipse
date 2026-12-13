@@ -10,13 +10,78 @@
     "name": "Potassium–argon",
     "kind": "clock",
     "how": "Potassium-40 decays, partly to argon-40, with a half-life of about 1.3 billion years. Argon is a gas and escapes molten rock, so the clock starts when lava or ash cools and its crystals begin to trap the argon made.",
-    "sources": ["carter2020"]
+    "sources": ["carter2020", "schaen2021", "leakey1961", "deino2012"],
+    "explainer": {
+      "starts": {
+        "text": "The clock starts when a crystal begins to keep the argon made inside it. In lava or ash that cooled fast, that is when it erupted.",
+        "source": "schaen2021",
+        "quote": "In rapidly cooled, unaltered volcanic rocks, ⁴⁰Ar/³⁹Ar dates are commonly interpreted as the eruption age.",
+        "read": "full text"
+      },
+      "ticks": {
+        "text": "Potassium-40 decays, partly to argon-40 and partly to calcium-40; half of it is gone in about 1.3 billion years.",
+        "source": "carter2020",
+        "quote": "⁴⁰K undergoes a branched decay to ⁴⁰Ar and ⁴⁰Ca with a total half-life of ca. 1.3 Ga",
+        "read": "full text"
+      },
+      "measured": {
+        "text": "Potassium and argon are measured separately, in two portions of the sample on different instruments; how much argon there is for the potassium gives the age.",
+        "source": "schaen2021",
+        "quote": "K-Ar geochronology is a first-order dating technique that relies on the quantitative isotopic analysis of separate sample aliquots for potassium and argon using different instruments/techniques.",
+        "read": "full text"
+      },
+      "wrong": {
+        "text": "Heat lets argon out: if the rock is heated again, some escapes and the date comes out too young. Argon caught as the crystals formed makes it too old.",
+        "source": "schaen2021",
+        "quote": "⁴⁰Ar* may diffuse out of crystal structures during cooling or prograde reheating events; … nonradiogenic ⁴⁰Ar may be incorporated into minerals and glasses during their formation",
+        "read": "full text"
+      },
+      "example": {
+        "text": "Potassium–argon dated Bed I at Olduvai Gorge, where early humans were found, in 1961; argon–argon dates have since replaced it.",
+        "source": "leakey1961",
+        "quote": "Age of Bed I, Olduvai Gorge, Tanganyika",
+        "read": "title"
+      }
+    }
   },
   "ar-ar": {
     "name": "Argon–argon",
     "kind": "clock",
     "how": "The modern form of potassium–argon. The sample is irradiated so that some potassium becomes argon-39, and only argon is measured, against a standard of known age. Heating it in steps shows whether argon was lost or inherited.",
-    "sources": ["merrihue1966", "carter2020"]
+    "sources": ["merrihue1966", "carter2020", "schaen2021", "renne1997", "deino2012"],
+    "reaches": "From the eruption of Vesuvius in 79 CE, dated to 1,925 ± 94 years ago against the calendar’s 1,918 ([Renne et al. 1997](renne1997)), to the Earth’s formation ([Schaen et al. 2021](schaen2021)).",
+    "explainer": {
+      "starts": {
+        "text": "The clock starts when a crystal begins to keep the argon made inside it. In lava or ash that cooled fast, that is when it erupted.",
+        "source": "schaen2021",
+        "quote": "In rapidly cooled, unaltered volcanic rocks, ⁴⁰Ar/³⁹Ar dates are commonly interpreted as the eruption age.",
+        "read": "full text"
+      },
+      "ticks": {
+        "text": "Potassium-40 decays, partly to argon-40 and partly to calcium-40; half of it is gone in about 1.3 billion years.",
+        "source": "carter2020",
+        "quote": "⁴⁰K undergoes a branched decay to ⁴⁰Ar and ⁴⁰Ca with a total half-life of ca. 1.3 Ga",
+        "read": "full text"
+      },
+      "measured": {
+        "text": "The sample goes into a reactor beside a mineral of known age. Neutrons turn some of its potassium into argon-39, so one instrument measures only argon, and the mineral of known age turns the ratio into years.",
+        "source": "schaen2021",
+        "quote": "the ⁴⁰Ar/³⁹Ar dating technique is a relative geochronometer that requires the neutron irradiation of samples along with a “known age” fluence monitor",
+        "read": "full text"
+      },
+      "wrong": {
+        "text": "Argon lost to later heat makes a date too young, argon trapped at the start too old. Argon–argon tests for both: the sample is heated in steps, and if it kept its argon every step gives the same age, a plateau.",
+        "source": "schaen2021",
+        "quote": "The validity of the closed system of a sample is typically evaluated by conducting an incremental heating experiment, whereby Ar is degassed in a stepwise fashion from low to higher temperatures. … known as an age plateau.",
+        "read": "full text"
+      },
+      "example": {
+        "text": "At Olduvai Gorge, in the Humans layer, argon–argon dates the ash beds of Bed I, and with them OH 7, the type fossil of Homo habilis.",
+        "source": "deino2012",
+        "quote": "Bed I extends from immediately above the Naabi Ignimbrite at 2.038 ± 0.005 Ma to Tuff IF at 1.803 ± 0.002 Ma.",
+        "read": "abstract"
+      }
+    }
   },
   "u-pb": {
     "name": "Uranium–lead",

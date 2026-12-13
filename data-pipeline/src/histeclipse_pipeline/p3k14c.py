@@ -44,7 +44,8 @@ CSV_URL = (
 )
 CSV_SHA256 = "5c92b7ae96959bc2924409cf66a8919aac955a4abac5545fad26f3fb209eca0c"
 CREDIT = (
-    f"p3k14c {RELEASE} (Bird et al. 2022, Scientific Data 9, 27), CC0 1.0; calibrated here "
+    f"p3k14c {RELEASE} (Bird et al. 2022, Scientific Data 9, 27, doi:10.1038/s41597-022-01118-7), "
+    f"CC0 1.0; calibrated here "
     "with IntCal20 or SHCal20, counted by 1° cell and 250 years"
 )
 SOURCE = "https://doi.org/10.1038/s41597-022-01118-7"

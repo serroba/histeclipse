@@ -32,7 +32,8 @@ OLDEST_MA = 725
 SCALE = 100
 CREDIT = (
     "Places compiled for this site from the studies each glaciation's card cites; where each lay "
-    "from Cao et al. (2024), Geoscience Frontiers 15, 101922, 1.8 Ga plate model; Zenodo, "
+    "from Cao et al. (2024), Geoscience Frontiers 15, 101922, doi:10.1016/j.gsf.2024.101922, 1.8 "
+    "Ga plate model; Zenodo, "
     "CC BY 4.0; carried back with pyGPlates, in the model's paleomagnetic frame"
 )
 
@@ -120,7 +121,7 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - needs netw
     if not isinstance(body, bytes):
         msg = f"{ARCHIVE_URL}: expected bytes"
         raise TypeError(msg)
-    archive = verified(body, ARCHIVE_SHA256, "Cao et al. 2024 model")
+    archive = verified(body, ARCHIVE_SHA256, "the Cao 2024 plate model")
     accessed = dt.datetime.now(tz=dt.UTC).date().isoformat()
     with tempfile.TemporaryDirectory() as unpacked:
         with zipfile.ZipFile(io.BytesIO(archive)) as zipped:

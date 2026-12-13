@@ -48,7 +48,8 @@ MEMBER = "ice_reconstruction/global_grid/reconstruction_0.25_degree.nc"
 MEMBER_SHA256 = "b062ca18cf87dd86f1d266bc453c0e719eb42798cc3a87edeb4d98df82c68db1"
 SOURCE = "https://doi.org/10.1594/PANGAEA.905800"
 CREDIT = (
-    "PaleoMIST 1.0, Gowan et al. (2021), Nature Communications 12, 1199; PANGAEA, CC BY 4.0; "
+    "PaleoMIST 1.0, Gowan et al. (2021), Nature Communications 12, 1199, "
+    "doi:10.1038/s41467-021-21469-w; PANGAEA, CC BY 4.0; "
     "ice thickness from the 0.25° global grid, packed into 8-bit images for this site; "
     f"{TODAY_ICE_CREDIT}"
 )

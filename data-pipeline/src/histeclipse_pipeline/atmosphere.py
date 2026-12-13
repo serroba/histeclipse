@@ -109,8 +109,10 @@ def atmosphere_file(co2: list[Point], ch4: list[Point], mlo: list[Year]) -> dict
         "schemaVersion": 1,
         "sources": ["bereiter", "loulergue", "maunaLoa"],
         "credit": (
-            "CO2: Bereiter et al. 2015, the Antarctic composite, with EPICA Dome C (Lüthi et "
-            "al. 2008); CH4: Loulergue et al. 2008, EPICA Dome C; both from NOAA's World Data "
+            "CO2: Bereiter et al. 2015, doi:10.1002/2014GL061957, the Antarctic composite, with "
+            "EPICA Dome C (Lüthi et "
+            "al. 2008, doi:10.1038/nature06949); CH4: Loulergue et al. 2008, "
+            "doi:10.1038/nature06950, EPICA Dome C; both from NOAA's World Data "
             "Center for Paleoclimatology. CO2 in the air from 1959: Mauna Loa, NOAA GML "
             "(Dr. Xin Lan) and Scripps (Dr. Ralph Keeling)"
         ),

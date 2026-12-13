@@ -36,7 +36,8 @@ STEP_MA = 0.05
 OLDEST_MA = 2.6
 STATIC_POLYGONS = "static_polygons.gpmlz"
 CREDIT = (
-    "Cao et al. (2024), Geoscience Frontiers 15, 101922, 1.8 Ga plate model; Zenodo, CC BY 4.0; "
+    "Cao et al. (2024), Geoscience Frontiers 15, 101922, doi:10.1016/j.gsf.2024.101922, 1.8 Ga "
+    "plate model; Zenodo, CC BY 4.0; "
     "points carried back with pyGPlates, in the model's paleomagnetic frame"
 )
 #: A point on each main plate, by its name, as latitude and longitude.
@@ -133,7 +134,7 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - needs netw
     if not isinstance(body, bytes):
         msg = f"{ARCHIVE_URL}: expected bytes"
         raise TypeError(msg)
-    archive = verified(body, ARCHIVE_SHA256, "Cao et al. 2024 model")
+    archive = verified(body, ARCHIVE_SHA256, "the Cao 2024 plate model")
     with tempfile.TemporaryDirectory() as unpacked:
         with zipfile.ZipFile(io.BytesIO(archive)) as zipped:
             zipped.extractall(unpacked)

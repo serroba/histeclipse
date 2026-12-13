@@ -6,9 +6,28 @@
  */
 
 import methodsJson from './datingMethods.json' with { type: 'json' };
+import { quotedText, type Quoted } from './quoted';
 import { SOURCES, type SourceId } from './registry';
 
 export type MethodId = keyof typeof methodsJson;
+
+/** One part of a clock's explainer (#1484): a claim in the site's words, and its source's own. */
+export interface ExplainerPart extends Quoted {
+  readonly text: string;
+}
+
+/**
+ * A clock told the same way as every other (#1484): what starts it, what ticks, what the
+ * laboratory measures, what can go wrong, and a place on the globe it dated. Its reach is the
+ * method's `reaches`, and its sources the method's `sources`, which hold every part's.
+ */
+interface Explainer {
+  readonly starts: ExplainerPart;
+  readonly ticks: ExplainerPart;
+  readonly measured: ExplainerPart;
+  readonly wrong: ExplainerPart;
+  readonly example: ExplainerPart;
+}
 
 export interface DatingMethod {
   readonly name: string;
@@ -18,6 +37,8 @@ export interface DatingMethod {
   /** How far back it reaches, as a source states it; absent where none has been checked. */
   readonly reaches?: string;
   readonly sources: readonly SourceId[];
+  /** The clock told part by part, each part quoted from its source; absent until it is. */
+  readonly explainer?: Explainer;
 }
 
 // Content in datingMethods.json; datingMethods.test.ts checks every entry's shape and sources.
@@ -115,12 +136,33 @@ export interface MethodCard {
   readonly note: string;
 }
 
+type Fact = readonly [string, string];
+
+const part = (label: string, { text, ...quoted }: ExplainerPart): Fact => [
+  label,
+  `${text} ${quotedText(quoted)}`,
+];
+
+/** What the method's card says of it: its explainer's parts, with its reach among them, or its reach alone. */
+function methodFacts({ reaches, explainer }: DatingMethod): readonly Fact[] {
+  const reach: readonly Fact[] = reaches === undefined ? [] : [['Reaches', reaches]];
+  if (explainer === undefined) return reach;
+  return [
+    part('What starts the clock', explainer.starts),
+    part('What ticks', explainer.ticks),
+    part('What is measured', explainer.measured),
+    ...reach,
+    part('What can go wrong', explainer.wrong),
+    part('On the globe', explainer.example),
+  ];
+}
+
 /** A method's card on its own, opened from the time ladder (#1486): what it counts, and where to read. */
 export function aboutMethod(method: MethodId): MethodCard {
-  const { name, how, reaches, sources } = METHODS[method];
+  const { name, how, sources } = METHODS[method];
   return {
     title: `${name}: how it dates`,
-    facts: reaches === undefined ? [] : [['Reaches', reaches]],
+    facts: methodFacts(METHODS[method]),
     links: sources.map((id) => ({ label: SOURCES[id].name, href: SOURCES[id].url })),
     note: how,
   };
@@ -131,13 +173,13 @@ export function aboutMethod(method: MethodId): MethodCard {
  * own source put it, `of` what it dated ("3 of these eruptions").
  */
 export function methodCard(method: MethodId, of: string, said?: string): MethodCard {
-  const { name, how, reaches, sources } = METHODS[method];
+  const { name, how, sources } = METHODS[method];
   return {
     title: `How was this dated? ${name}`,
     facts: [
       ['Dated', of],
       ...(said === undefined ? [] : [['As the source puts it', said] as const]),
-      ...(reaches === undefined ? [] : [['Reaches', reaches] as const]),
+      ...methodFacts(METHODS[method]),
     ],
     links: sources.map((id) => ({ label: SOURCES[id].name, href: SOURCES[id].url })),
     note: how,

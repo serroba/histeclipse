@@ -41,9 +41,11 @@ ZIP_URL = "https://ora.ox.ac.uk/objects/uuid:1e91e2ac-ca9f-46e5-85f3-8d82d4d3cfd
 ZIP_SHA256 = "3878aeab8d5a0e46a53cc54f6c886c241a449a4f2a3c01bc27b1f435b96b8e2e"
 FOLDER = "sisalv3_database_mysql_csv/sisalv3_csv/"
 CREDIT = (
-    "SISALv3 (Kaushal et al. 2024, Earth System Science Data 16, 1933-1963; data "
-    "doi:10.5287/ora-2nanwp4rk), building on Atsawawaranunt et al. 2018, Comas-Bru et al. 2019 "
-    "and 2020"
+    "SISALv3 (Kaushal et al. 2024, Earth System Science Data 16, 1933-1963, "
+    "doi:10.5194/essd-16-1933-2024; data "
+    "doi:10.5287/ora-2nanwp4rk), building on Atsawawaranunt et al. 2018 "
+    "(doi:10.5194/essd-10-1687-2018), Comas-Bru et al. 2019 (doi:10.5194/cp-15-1557-2019) and "
+    "2020 (doi:10.5194/essd-12-2579-2020)"
 )
 CHANGES = (
     "For each cave, its speleothems' spans from their age models and the clocks that dated them, "

@@ -108,9 +108,11 @@ CCI_SHA256: dict[int, str] = {
 SOURCE = "https://doi.org/10.1594/PANGAEA.884711"
 CREDIT = (
     "Permafrost temperature: GTN-P boreholes (Biskaborn et al. 2019, Nature Communications 10, "
-    "264; data GTN-P 2018, PANGAEA, CC BY 3.0). Permafrost extent: ESA Climate Change "
+    "264, doi:10.1038/s41467-018-08240-4; data GTN-P 2018, PANGAEA, CC BY 3.0). Permafrost extent: "
+    "ESA Climate Change "
     "Initiative, Permafrost_cci, extent for the Northern Hemisphere v5.0 (Westermann et al. 2025, "
-    "NERC EDS CEDA). Borehole trends, areas and the 0.5° map computed for this site"
+    "NERC EDS CEDA, doi:10.5285/d235665772ec4b558e9a89ac85595e71). Borehole trends, areas and the "
+    "0.5° map computed for this site"
 )
 #: The borehole table's first and last years.
 FIRST_YEAR, LAST_YEAR = 2007, 2016

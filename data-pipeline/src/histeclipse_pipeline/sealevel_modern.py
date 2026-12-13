@@ -170,7 +170,10 @@ def ar6_series(text: str, *, kind: str) -> Series:
             if tide
             else "the assessment's ensemble of satellite-altimetry records"
         ),
-        source="IPCC AR6 WG1, Cross-Chapter Box 9.1 Figure 1 (Palmer et al. 2023, CEDA)",
+        source=(
+            "IPCC AR6 WG1, Cross-Chapter Box 9.1 Figure 1 (Palmer et al. 2023, CEDA, "
+            "doi:10.5285/c622adfeb4cc4ae181dc4cca82c2311c)"
+        ),
         url=SOURCE,
         licence=AR6_LICENCE,
         note="Annual means, plotted mid-year.",

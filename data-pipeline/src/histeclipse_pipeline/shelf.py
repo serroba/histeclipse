@@ -1,9 +1,9 @@
 """Today's coasts and continental shelves, for drawing coastlines at past sea levels.
 
-ETOPO1 (Amante & Eakins 2009, NOAA NGDC): land and sea-floor heights, 1 arc-minute, here every
-sixth node (0.1°), from NOAA's ERDDAP server as an ESRI ASCII grid. NOAA's terms: the data may be
-used and redistributed for free. It is the ice-surface version: Antarctica and Greenland at the
-top of their ice.
+ETOPO1 (Amante & Eakins 2009, NOAA NGDC, doi:10.7289/V5C8276M): land and sea-floor heights, 1
+arc-minute, here every sixth node (0.1°), from NOAA's ERDDAP server as an ESRI ASCII grid.
+NOAA's terms: the data may be used and redistributed for free. It is the ice-surface version:
+Antarctica and Greenland at the top of their ice.
 
 Only the band where glacial sea level moves the coast matters, so heights are packed into a byte
 one metre a step, from 200 m below today's sea level (byte 0, and everything deeper) to 55 m
@@ -43,7 +43,8 @@ GRID_URL = (
 GRID_SHA256 = "a2f17d6f9586b6a63df832abad300c95bd9ee83191aaab8f25243e7d71a58734"
 SOURCE = "https://www.ncei.noaa.gov/products/etopo-global-relief-model"
 CREDIT = (
-    "ETOPO1 (Amante & Eakins 2009, NOAA NGDC), every sixth node (0.1°), via NOAA ERDDAP; "
+    "ETOPO1 (Amante & Eakins 2009, NOAA NGDC, doi:10.7289/V5C8276M), every sixth node (0.1°), via "
+    "NOAA ERDDAP; "
     "packed into an 8-bit image from 200 m below to 55 m above today's sea level"
 )
 COLUMNS = 3601
