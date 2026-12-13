@@ -110,11 +110,11 @@ _NOT_A_STUDY = re.compile(
 )
 
 #: Matches read by hand and refused: the record fits the rule, but is not the study the summary
-#: means (by volcano number and the citation's words).
+#: means (by volcano number and the refused record's DOI).
 REFUSED = frozenset(
     {
         # A three-author chapter; the summary means the Science paper on the rift's springs.
-        ("334070", "Corliss et al., 1979"),
+        ("334070", "10.1029/me002p0391"),
     }
 )
 
@@ -362,7 +362,10 @@ def resolve_volcano_citations(
             looked += 1
             print(f"{looked}: {name}: {citation.text}", flush=True)  # noqa: T201
             match = match_of(citation, _crossref(citation, name, cache), name)
-            if match is not None and (number, citation.text) not in REFUSED:
+            if (
+                match is not None
+                and (number, str(cast("dict[str, Json]", match)["doi"])) not in REFUSED
+            ):
                 kept.setdefault(number, []).append(match)
     matched = sum(len(entries) for entries in kept.values())
     _ = MAPPING.write_text(
