@@ -78,8 +78,13 @@ describe('the feathered animals, the feature’s body', () => {
     });
     shown.show?.(on, JD);
     expect(fake.cards.map((card) => card.title)).toEqual(['Sciurumimus albersdoerferi']);
+    // The kit puts each find's picture on its card (#1689): the fossil, on Wikimedia Commons.
+    expect(fake.cards[0]?.image?.src).toMatch(/^https:\/\/(upload|thumb)\.wikimedia\.org\//);
+    expect(fake.cards[0]?.links[0]?.label).toBe('The picture on Wikimedia Commons');
     shown.pick?.('archaeopteryx-berlin');
     expect(fake.cards.at(-1)?.title).toBe('Archaeopteryx, the Berlin specimen');
+    // One with none, and why, has its card as it was.
+    expect(fake.cards.at(-1)?.image).toBeUndefined();
   });
 
   it('forgets a find named before its mark if another is tapped or the layer goes', async () => {
@@ -115,6 +120,7 @@ describe('the feathered animals, the feature’s body', () => {
     // Nomingia lived far from 150 Ma, unmarked on the globe, yet its dot opens its card.
     fake.chartSlot.querySelector<HTMLElement>('[data-find="nomingia"]')?.click();
     expect(fake.cards.map((card) => card.title)).toEqual(['Nomingia gobiensis']);
+    expect(fake.cards[0]?.image?.alt).toMatch(/GIN 100\/119/);
     shown.show?.(off, JD);
     expect(figure?.hidden).toBe(true);
   });

@@ -10,7 +10,7 @@ export const PBDB: Claim = {
   sources: ['pbdb'],
 };
 
-export const JURASSIC_FINDS: readonly FeatherFind[] = [
+export const JURASSIC_FINDS = [
   {
     id: 'kulindadromeus',
     taxon: 'Kulindadromeus zabaikalicus',
@@ -211,4 +211,4 @@ export const JURASSIC_FINDS: readonly FeatherFind[] = [
     },
     placed: PBDB,
   },
-];
+] as const satisfies readonly FeatherFind[];

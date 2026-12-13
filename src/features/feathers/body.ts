@@ -5,6 +5,7 @@
  * time's bar above the slider (`figure.ts`), whose last line opens the living birds' story.
  */
 
+import { FEATHER_FIGURES } from './figures';
 import type { FeatureContext, FeatureInstance } from '../feature';
 import { mountFindStory } from '../findStory';
 import { createFeatherFigure } from './figure';
@@ -24,6 +25,7 @@ export function mountFeathers(context: FeatureContext<FeathersNeeds>): FeatureIn
     marks: featherMarks,
     said: feathersText,
     idOf: (find) => find.id,
+    figures: FEATHER_FIGURES,
     card: (mark) => featherCard(mark.find, mark.site),
     cardOf: findCard,
     figure: (open) =>

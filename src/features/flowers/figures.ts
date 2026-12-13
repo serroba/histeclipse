@@ -5,9 +5,10 @@
  * scanned without a licence or figure we could read show none.
  */
 
-import type { FindFigure } from '../findFigures';
+import type { StoryFigures } from '../findFigures';
+import type { FlowerId } from './finds';
 
-export const FLOWER_FIGURES: Readonly<Record<string, FindFigure>> = {
+export const FLOWER_FIGURES: StoryFigures<FlowerId> = {
   'kingsclere-pollen': { paper: 'hughes1991', figure: 'Plate 1' },
   montsechia: {
     commons: 'Montsechia vidalii 20170317.jpg',
@@ -48,4 +49,20 @@ export const FLOWER_FIGURES: Readonly<Record<string, FindFigure>> = {
       'The slab of Schmeissneria sinensis from its description: two female structures, a leaf and a short shoot.',
   },
   juraherba: { paper: 'han2016', figure: 'Fig. 2' },
+  gastonispermum: {
+    none: 'Its paper (Fossil Imprint) is a scan with no licence printed, and Commons has nothing of it.',
+  },
+  'torres-vedras': {
+    none: 'Its paper (Fossil Imprint) is a scan with no licence printed, and Commons has nothing of it.',
+  },
+  cratosmilax: {
+    none: 'Its paper is a scan with no licence printed, and Commons has nothing of it.',
+  },
+  'tricolpate-portugal': {
+    none: 'Its paper is CC BY-NC-ND (no crops), and Commons has nothing of it.',
+  },
+  euanthus: { none: 'Its paper is CC BY-NC-ND (no crops), and Commons has nothing of it.' },
+  'seymour-wood': {
+    none: 'Its paper is closed and its plates show other woods; Commons has nothing of it.',
+  },
 };
