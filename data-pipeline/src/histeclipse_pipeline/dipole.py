@@ -59,7 +59,8 @@ def dipole_file(rows: list[tuple[float, float]], accessed: str) -> dict[str, Jso
             version=1,
             sources=["ggf100k"],
             credit=(
-                "GGF100k (Panovska, Constable & Korte 2018), dipole moment every 50 years, "
+                "GGF100k (Panovska, Constable & Korte 2018, doi:10.1029/2018GC007966), dipole "
+                "moment every 50 years, "
                 "EarthRef ERDA 2382; no licence stated, cited as the published result"
             ),
             licence="none stated",

@@ -32,7 +32,8 @@ type Hypothesis = Literal["min", "best", "max"]
 
 SOURCE = "https://osf.io/7jen3/"
 CREDIT = (
-    "Batchelor et al. (2019), Nature Communications 10, 3713; shapefiles on OSF (no licence "
+    "Batchelor et al. (2019), Nature Communications 10, 3713, doi:10.1038/s41467-019-11601-2; "
+    "shapefiles on OSF (no licence "
     "stated); reprojected to longitude and latitude and simplified for this site"
 )
 #: Simplified to about 10 km; rings under about 0.15 square degrees are dropped.

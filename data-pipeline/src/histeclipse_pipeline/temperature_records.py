@@ -185,7 +185,8 @@ def gistemp(text: str, ci_text: str) -> Record:
         own_baseline="1951-1980",
         rows=_complete(rows),
         note=(
-            "Starts in 1880. 95% range from Lenssen et al. 2019, held at its last value after 2018."
+            "Starts in 1880. 95% range from Lenssen et al. 2019 (doi:10.1029/2018JD029522), held "
+            "at its last value after 2018."
         ),
     )
 

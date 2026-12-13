@@ -234,9 +234,14 @@ const PYTHON_PART = new RegExp(
 /** A string the scanner found: where it is, its words, and the field it fills, if any. */
 interface PythonString {
   readonly at: number;
-  readonly body: string;
+  /** Where its last literal ends: a literal right after it, `"…" "…"`, continues it. */
+  end: number;
+  body: string;
   readonly key: string | null;
 }
+
+/** Only space and comments between two literals: Python reads them as one string. */
+const BETWEEN_LITERALS = /^(?:\s|#[^\n]*)*$/u;
 
 /** A call, a dict or a bracket: the fields given in it, and the strings that fill them. */
 interface Group {
@@ -278,11 +283,14 @@ function readString(
   text: string,
   match: RegExpExecArray,
   quote: string,
-  body: string,
+  literal: string,
   here: Group,
 ): void {
+  let body = literal;
   const end = match.index + match[0].length;
   if (quote.length === 3 && isDocstring(text, match.index, end)) return;
+  const prefix = match[0].slice(0, match[0].indexOf(quote));
+  body = /f/iu.test(prefix) ? withoutFields(body) : body;
   // A dict's key, `"url": …`, names the field the next value fills.
   if (text.slice(end).trimStart().startsWith(':')) {
     here.pending = body;
@@ -291,7 +299,34 @@ function readString(
   const key = here.pending ?? here.key;
   const owner = ownerOf(here);
   if (key !== null && linksDoi(key, body, false)) owner.linked = true;
-  owner.strings.push({ at: match.index, body, key });
+  // Literals side by side are one string, as Python joins them, and as the served file reads.
+  const last = owner.strings[owner.strings.length - 1];
+  if (last !== undefined && BETWEEN_LITERALS.test(text.slice(last.end, match.index))) {
+    last.body += body;
+    last.end = end;
+    return;
+  }
+  owner.strings.push({ at: match.index, end, body, key });
+}
+
+/**
+ * An f-string's words without its replacement fields: `{year}`, `{cited('Moyle et al.', 'moyle2016')}`
+ * are code, whose value the served file shows (a link, where `cited` writes one); `{{` is a brace.
+ */
+function withoutFields(body: string): string {
+  let words = '';
+  let depth = 0;
+  for (let at = 0; at < body.length; at += 1) {
+    const char = body[at] ?? '';
+    const next = body[at + 1] ?? '';
+    if (depth === 0 && (char === '{' || char === '}') && next === char) {
+      words += char; // A doubled brace is the brace itself.
+      at += 1;
+    } else if (char === '{') depth += 1;
+    else if (char === '}' && depth > 0) depth -= 1;
+    else if (depth === 0) words += char;
+  }
+  return words;
 }
 
 /** A name: it may hold a DOI; a call or a name is the value, so `x = Series(…)` keeps its own. */

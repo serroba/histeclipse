@@ -30,7 +30,7 @@ if TYPE_CHECKING:
 CREDIT = (
     "Places compiled for this site from the studies each extinction's card cites; places when "
     "they formed from the PALEOMAP model (Scotese) by the GPlates Web Service (EarthByte), "
-    "compared at each extinction with Merdith et al. (2021)"
+    "compared at each extinction with Merdith et al. (2021, doi:10.1016/j.earscirev.2020.103477)"
 )
 
 #: The second plate model each site is placed on at its extinction (#1231), and its name.
@@ -280,7 +280,8 @@ def extinctions_file(
         "source": SOURCE,
         "accessed": accessed,
         "licence": (
-            "none stated (GPlates Web Service); none stated (Merdith et al. 2021); CC BY 4.0 "
+            "none stated (GPlates Web Service); none stated (Merdith et al. 2021, "
+            "doi:10.1016/j.earscirev.2020.103477); CC BY 4.0 "
             "(PALEOMAP)"
         ),
         "changes": (

@@ -55,7 +55,8 @@ CMIP6_SHA256 = "2afd5ed359d4c2d5416c60e37982d7d27db6ada05402b5a93158fb8a8533f05d
 CMIP6_SOURCE = "https://doi.org/10.5194/gmd-10-2247-2017"
 CMIP6_PAGE = "https://www.solarisheppa.kit.edu/85.php"
 CMIP6_CREDIT = (
-    "CMIP6 solar forcing v3.2 (Matthes et al. 2017, Geosci. Model Dev.), SOLARIS-HEPPA, "
+    "CMIP6 solar forcing v3.2 (Matthes et al. 2017, Geosci. Model Dev., "
+    "doi:10.5194/gmd-10-2247-2017), SOLARIS-HEPPA, "
     "CC BY-SA 4.0; these annual means are shared under the same licence"
 )
 #: The historical reconstruction; later years are the forecast "reference scenario".
@@ -68,7 +69,8 @@ STEINHILBER_URL = (
 STEINHILBER_SHA256 = "c78606de34f07811c0896dc96226a2e994372723891fa5734b2dddc9a1167f98"
 STEINHILBER_SOURCE = "https://www.ncei.noaa.gov/access/paleo-search/study/12894"
 STEINHILBER_CREDIT = (
-    "Steinhilber et al. 2012 (PNAS), NOAA NCEI Paleoclimatology study 12894; "
+    "Steinhilber et al. 2012 (PNAS, doi:10.1073/pnas.1118965109), NOAA NCEI Paleoclimatology study "
+    "12894; "
     "no licence stated, cite the publication"
 )
 #: The PMOD composite's TSI at the 1986 solar minimum, which Steinhilber's values differ from.
@@ -78,7 +80,8 @@ EVOLV2K_URL = "https://doi.pangaea.de/10.1594/PANGAEA.971968?format=textfile"
 EVOLV2K_SHA256 = "468deb97903816df90f1fd6bc810afdcb928d3ef463ba4a341318932d09f8b40"
 EVOLV2K_SOURCE = "https://doi.org/10.1594/PANGAEA.971968"
 EVOLV2K_CREDIT = (
-    "eVolv2k v4 (Sigl & Toohey 2024, PANGAEA; Toohey & Sigl 2017, Earth Syst. Sci. Data), CC BY 4.0"
+    "eVolv2k v4 (Sigl & Toohey 2024, PANGAEA, doi:10.1594/PANGAEA.971968; Toohey & Sigl 2017, "
+    "Earth Syst. Sci. Data, doi:10.5194/essd-9-809-2017), CC BY 4.0"
 )
 _EVOLV2K_COLUMNS = 13
 

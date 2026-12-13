@@ -1,7 +1,7 @@
 """The International Chronostratigraphic Chart, from its official machine-readable form.
 
 International Commission on Stratigraphy, chart v2026-06 (Cohen, Harper, Gibbard & Car 2025,
-updated, Episodes 48: 105-115), as RDF (SKOS/Turtle) in https://github.com/i-c-stratigraphy/chart,
+updated, Episodes 48: 105-115, doi:10.18814/epiiugs/2025/025001), as RDF (SKOS/Turtle) in https://github.com/i-c-stratigraphy/chart,
 CC BY 4.0. Each unit (eon, era, period, epoch, age) is kept with its English name, rank, parent,
 start and end in millions of years ago with their margins of error, whether its start is marked
 uncertain, and the chart's own colour.
@@ -32,7 +32,8 @@ CHART_SHA256 = "8548707d66c383460b3bddc20afb7070cb5f3ea187ea1262418dc3a6f2d6e9f7
 SOURCE = "https://stratigraphy.org/chart"
 CREDIT = (
     f"International Chronostratigraphic Chart v{VERSION}, International Commission on "
-    "Stratigraphy (Cohen et al. 2025, Episodes 48: 105-115), CC BY 4.0"
+    "Stratigraphy (Cohen et al. 2025, Episodes 48: 105-115, doi:10.18814/epiiugs/2025/025001), CC "
+    "BY 4.0"
 )
 RANKS = ("Super-Eon", "Eon", "Era", "Period", "Sub-Period", "Epoch", "Age")
 

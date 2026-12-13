@@ -63,7 +63,8 @@ FILE_URL = (
 FILE_SHA256 = "ac5d960eab0868472f43a50362d325e1a2200005936b6c123d78f5180c86e468"
 CREDIT = (
     "Berkeley Earth (Rohde & Hausfather 2020, The Berkeley Earth Land/Ocean Temperature "
-    "Record, Earth System Science Data 12, 3469), gridded land and ocean temperatures, air "
+    "Record, Earth System Science Data 12, 3469, doi:10.5194/essd-12-3469-2020), gridded land and "
+    "ocean temperatures, air "
     "temperature over sea ice, release of 9 January 2025, CC BY-NC 4.0; 5-year means against "
     "1850-1900, averaged onto a 1° grid and packed into 8-bit images for this site"
 )

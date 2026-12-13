@@ -90,7 +90,8 @@ IMBIE_SOURCE = "https://doi.org/10.5285/128c5e33-5224-4197-82f0-19dcc95b80a0"
 IMBIE_LICENCE = "Open Government Licence v3.0"
 IMBIE_CREDIT = (
     "IMBIE (Otosaka et al. 2026, Mass balance of the Greenland and Antarctic ice sheets from "
-    "the 1970s to 2023, Scientific Data 13, 1301; data: NERC EDS UK Polar Data Centre, "
+    "the 1970s to 2023, Scientific Data 13, 1301, doi:10.1038/s41597-026-08088-0; data: NERC EDS "
+    "UK Polar Data Centre, "
     "doi:10.5285/128c5e33-5224-4197-82f0-19dcc95b80a0, version 1.0), Open Government Licence "
     "v3.0; yearly from the monthly series, with one-sigma uncertainties"
 )
@@ -214,7 +215,8 @@ GLAMBIE_LICENCE = "None stated; open access on condition of correct citation (WG
 GLAMBIE_CREDIT = (
     "GlaMBIE (The GlaMBIE Team 2025, Community estimate of global glacier mass changes from "
     "2000 to 2023, Nature 639, 382; dataset 1.0.0, WGMS, doi:10.5904/wgms-glambie-2024-07), open "
-    "access with citation; with Hugonnet et al. 2021 (Nature 592, 726) by region, as submitted "
+    "access with citation; with Hugonnet et al. 2021 (Nature 592, 726, "
+    "doi:10.1038/s41586-021-03436-z) by region, as submitted "
     "to GlaMBIE"
 )
 _RESULTS = "glambie_results_20240716/"
@@ -282,7 +284,7 @@ def glacier_methods(rows: Sequence[dict[str, str]]) -> dict[str, Json]:
 def hugonnet(rows: Sequence[dict[str, str]]) -> dict[str, Json]:
     """Hugonnet et al.'s change in surface elevation (m) over each period, with its error."""
     if any(row["unit"] != "m" for row in rows):
-        msg = "Hugonnet et al.: expected changes in metres"
+        msg = "elevation changes by region: expected metres"
         raise ValueError(msg)
     return {
         "periods": [[float(row["start_dates"]), float(row["end_dates"])] for row in rows],
@@ -338,7 +340,8 @@ def glaciers_index(world: dict[str, Json], regions: list[Json]) -> dict[str, Jso
         "accessed": "2026-11-12",
         "changes": (
             "Each region's yearly mass change, combined and by kind of observation, and the "
-            "world's total, as curves; Hugonnet et al.'s five-year elevation changes by "
+            "world's total, as curves; Hugonnet et al.'s (doi:10.1038/s41586-021-03436-z) "
+            "five-year elevation changes by "
             "region kept beside them; the day given as accessed is the day this file was last "
             "written"
         ),
@@ -499,7 +502,7 @@ SNOW_CREDIT = (
     "Rutgers University Global Snow Lab, Northern Hemisphere snow-cover extent over land "
     "(Robinson, Estilow & NOAA CDR Program 2012, NOAA Climate Data Record of Northern "
     "Hemisphere Snow Cover Extent, version 1, doi:10.7289/V5N014G9; Estilow et al. 2015, "
-    "Earth System Science Data 7, 137): monthly, Greenland included"
+    "Earth System Science Data 7, 137, doi:10.5194/essd-7-137-2015): monthly, Greenland included"
 )
 MONTHS = 12
 _KM2_PER_MILLION = 1e6

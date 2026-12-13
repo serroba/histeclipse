@@ -169,7 +169,7 @@ def built(strains: dict[str, NDArray[np.float64]]) -> dict[str, object]:
         "sources": ["gwoscGw170817", "abbott2017Gw170817"],
         "credit": (
             "LIGO Scientific Collaboration and Virgo Collaboration, via GWOSC: the strain around "
-            "GW170817 (Abbott et al. 2017)"
+            "GW170817 (Abbott et al. 2017, doi:10.1103/PhysRevLett.119.161101)"
         ),
         "licence": "CC BY 4.0",
         "accessed": "2026-11-20",

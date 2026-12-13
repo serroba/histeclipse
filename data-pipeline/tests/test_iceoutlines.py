@@ -128,7 +128,9 @@ def test_every_file_belongs_to_a_slice_and_slices_run_older() -> None:
     starts = [time_slice.from_ka for time_slice in SLICES]
     assert starts == sorted(starts)
     assert all(math.isfinite(t.to_ka) and t.to_ka > t.from_ka for t in SLICES)
-    assert iceoutlines.CREDIT.startswith("Batchelor et al. (2019)")
+    assert iceoutlines.CREDIT.startswith(
+        "Batchelor et al. (2019), Nature Communications 10, 3713, doi:10.1038/s41467-019-11601-2;"
+    )
 
 
 def test_a_published_file_is_reencoded_without_change_to_its_outlines() -> None:

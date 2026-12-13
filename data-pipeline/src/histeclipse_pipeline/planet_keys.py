@@ -133,7 +133,10 @@ SWATCH_KEYS = (
     SwatchKey(
         body="moon",
         texture="moon-minerals-2048.jpg",
-        credit=f"{READ_AT_PLACE}; the kinds as Lucey et al. (2000) describe them",
+        credit=(
+            f"{READ_AT_PLACE}; the kinds as Lucey et al. (2000, doi:10.1029/1999JE001117) describe "
+            f"them"
+        ),
         source="https://doi.org/10.1029/1999JE001117",
         swatches=(
             Swatch("Highlands, poor in iron and titanium", "the far side", 0, 180, 25),
@@ -298,11 +301,13 @@ def fetch_planet_keys(  # pragma: no cover - needs network access
         "credit": (
             "Colour keys for the planets' maps, measured for this site against MOLA and LOLA "
             "heights, read off USGS Astrogeology's Venus legend, and read off the Clementine "
-            "and MESSENGER colour maps with the kinds of rock as Lucey et al. (2000) and the "
+            "and MESSENGER colour maps with the kinds of rock as Lucey et al. (2000, "
+            "doi:10.1029/1999JE001117) and the "
             "MESSENGER team describe them"
         ),
         "licence": (
-            "NASA/USGS, public domain (the maps and heights); none stated (Lucey et al. 2000)"
+            "NASA/USGS, public domain (the maps and heights); none stated (Lucey et al. 2000, "
+            "doi:10.1029/1999JE001117)"
         ),
         "accessed": "2026-11-09",
         "changes": (

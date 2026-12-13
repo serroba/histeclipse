@@ -51,4 +51,10 @@ describe('each telescope as a passage (#851)', () => {
     const xrays = searchWords(index, 'X-ray').map((hit) => hit.passage.id);
     expect(xrays).toEqual(expect.arrayContaining(['telescope:chandra', 'telescope:xmm-newton']));
   });
+
+  it('reads a result that cites its study as words, the link left to the card (#1646)', () => {
+    expect(named('arecibo')?.text).toContain('Discovery of millisecond pulsars (Backer 1982).');
+    expect(named('hooker')?.text).toContain('measured by Pease and Michelson (1920).');
+    expect(passages.some((passage) => passage.text.includes('doi:'))).toBe(false);
+  });
 });

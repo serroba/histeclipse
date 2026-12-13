@@ -68,6 +68,8 @@ describe('citations in prose (#1620)', () => {
       [],
     );
     expect(bareCitations('Jupiter & Saturn, Earth & the Moon')).toEqual([]);
+    // Agencies credited for a picture, and a site's name spelt as its record gives it.
+    expect(bareCitations('ESA/Webb, NASA & CSA; NASA & ESA; Kangaroo & Echnida')).toEqual([]);
     // An author's name before a year is still one, whatever comes before it in lower case.
     expect(
       bareCitations('by Schoch (1926), by Pease and Michelson (1920), Heiri & Davis 2020'),

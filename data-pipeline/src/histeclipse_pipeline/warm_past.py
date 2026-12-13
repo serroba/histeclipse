@@ -77,9 +77,11 @@ PLIOMIP2_MODELS = 17
 SOURCE = ATLAS_RECORD
 CREDIT = (
     "Last Interglacial: CMIP6-PMIP4 lig127k runs (Otto-Bliesner et al. 2021, Climate of the "
-    "Past 17, 63), as collated by Brierley & Zhao (2022), PMIP for AR6 Interactive Atlas v1.0, "
+    "Past 17, 63, doi:10.5194/cp-17-63-2021), as collated by Brierley & Zhao (2022, "
+    "doi:10.5281/zenodo.5931114), PMIP for AR6 Interactive Atlas v1.0, "
     "Zenodo, MIT licence. Mid-Pliocene: PlioMIP2 ensemble mean (Haywood et al. 2020, Climate of "
-    "the Past 16, 2095) from IPCC AR6 WG1 Figure 7.13 input data (Lunt 2023, CEDA, CC BY 4.0), "
+    "the Past 16, 2095, doi:10.5194/cp-16-2095-2020) from IPCC AR6 WG1 Figure 7.13 input data "
+    "(Lunt 2023, CEDA, doi:10.5285/4dbd3ccb85d747188586735133f1d3d9, CC BY 4.0), "
     "and CMIP6 midPliocene-eoi400 runs from the same atlas. Change from each model's "
     "pre-industrial control; regridded to 1° and packed into 8-bit images for this site"
 )

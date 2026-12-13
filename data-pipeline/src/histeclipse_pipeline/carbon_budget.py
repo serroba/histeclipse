@@ -59,7 +59,7 @@ BUDGET_SHA256 = "b46051d3f255eb39f74c60f3c1a20450d36795a34865bb2dfb90949c0bf3e4a
 BUDGET_SOURCE = "https://doi.org/10.18160/GCP-2026"
 BUDGET_CREDIT = (
     "Global Carbon Project, Global Carbon Budget 2026 (Friedlingstein et al. 2026, Earth System "
-    "Science Data), data supplement v0.1, ICOS Carbon Portal, CC BY 4.0"
+    "Science Data), data supplement v0.1, ICOS Carbon Portal, doi:10.18160/GCP-2026, CC BY 4.0"
 )
 #: The year the budget was published in: its value for this year is a projection.
 BUDGET_YEAR = 2026
@@ -72,8 +72,9 @@ WARMING_SHA256 = "84f6cee695abf6a522de77b9899b094a982356ceb421e1c18c109530596de2
 NATIONAL_SOURCE = "https://doi.org/10.5281/zenodo.16640595"
 NATIONAL_CREDIT = (
     "Jones et al., National contributions to climate change due to historical emissions of "
-    "carbon dioxide, methane and nitrous oxide, version 2025.1 (Zenodo; Jones et al. 2023, "
-    "Scientific Data 10, 155), CC BY 4.0"
+    "carbon dioxide, methane and nitrous oxide, version 2025.1 (Zenodo, "
+    "doi:10.5281/zenodo.16640595; Jones et al. 2023, "
+    "Scientific Data 10, 155, doi:10.1038/s41597-023-02041-1), CC BY 4.0"
 )
 
 USER_AGENT = "histeclipse-pipeline"

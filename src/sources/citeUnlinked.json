@@ -193,5 +193,156 @@
     "Schoch (1926)": "Schoch's 1926 dating of the Odyssey's eclipse, in a book with no DOI found on Crossref.",
     "Janssen (1868)": "Janssen's 1868 report of the eclipse, in the Comptes rendus, which Crossref gives no DOI for.",
     "Lockyer (1868)": "Lockyer's 1868 observation of the prominences' spectrum; Crossref's records of his 1868-69 notes do not match it with confidence."
+  },
+  "data-pipeline/src/histeclipse_pipeline/bird_backbone.py": {
+    "(Seeley 1880)": "A taxon's naming authority as the Paleobiology Database gives it, not a study the story rests on; Seeley's 1880 description has no DOI.",
+    "(Lambrecht 1931)": "A taxon's naming authority as the Paleobiology Database gives it, not a study the story rests on; Lambrecht's 1931 description has no DOI.",
+    "(Shufeldt 1913)": "A taxon's naming authority as the Paleobiology Database gives it, not a study the story rests on; Shufeldt published several papers on fossil birds in 1913, so which one is meant is not certain."
+  },
+  "data-pipeline/src/histeclipse_pipeline/cryosphere.py": {
+    "as GlaMBIE and Hugonnet et al. give them": "The uncertainty field's note; the credit beside it names Hugonnet et al. 2021 with its DOI."
+  },
+  "public/data/glaciers/index.json": {
+    "as GlaMBIE and Hugonnet et al. give them": "The uncertainty field's note; the credit beside it names Hugonnet et al. 2021 with its DOI."
+  },
+  "data-pipeline/src/histeclipse_pipeline/extinctions.py": {
+    "Merdith et al. 2021": "The compared plate model's name, a label; the credit names Merdith et al. (2021) with its DOI."
+  },
+  "public/data/extinctions.json": {
+    "Merdith et al. 2021": "The compared plate model's name, a label; the credit names Merdith et al. (2021) with its DOI."
+  },
+  "data-pipeline/tests/test_extinctions.py": {
+    "Merdith et al. 2021": "A test of the compared model's label; the credit names Merdith et al. (2021) with its DOI."
+  },
+  "data-pipeline/src/histeclipse_pipeline/life_dated.py": {
+    "Upham et al. 2019, node-dated": "A tree's name; the served file (life-stories/dated-mammals.json) writes it as a link to upham2019.",
+    "Upham et al. 2019, tip-dated": "A tree's name; the served file (life-stories/dated-mammals.json) writes it as a link to upham2019.",
+    "after Zhou et al. (2013)": "The tip-dating set-up Upham et al. 2019 follow, as their tree's file names it (FBDasZhouEtAl); which Zhou et al. 2013 paper is meant is not stated, so no DOI is given."
+  },
+  "public/data/life-stories/dated-mammals.json": {
+    "after Zhou et al. (2013)": "The tip-dating set-up Upham et al. 2019 follow, as their tree's file names it (FBDasZhouEtAl); which Zhou et al. 2013 paper is meant is not stated, so no DOI is given."
+  },
+  "data-pipeline/src/histeclipse_pipeline/life_spread.py": {
+    "Oliveros et al. 2019": "A view's name, given beside the study's registry id in the same call (View's first field); the served file links it.",
+    "Moyle et al. 2016": "A view's name, given beside the study's registry id in the same call (View's first field); the served file links it.",
+    "Wright et al. 2008, dated from New Zealand's parting": "A view's name, given beside the study's registry id in the same call (View's first field); the served file links it.",
+    "Wright et al. 2008, dated from the oldest fossils": "A view's name, given beside the study's registry id in the same call (View's first field); the served file links it."
+  },
+  "data-pipeline/src/histeclipse_pipeline/lunisolar.py": {
+    "Reingold & Dershowitz": "Calendrical Calculations, a book in several editions: the edition followed is not recorded, and each has its own DOI, so none is given."
+  },
+  "public/data/calendars/chinese.json": {
+    "Reingold & Dershowitz": "Calendrical Calculations, a book in several editions: the edition followed is not recorded, and each has its own DOI, so none is given."
+  },
+  "data-pipeline/src/histeclipse_pipeline/ozone.py": {
+    "(Montzka, Dutton & Vimont)": "The authors of NOAA's Ozone Depleting Gas Index, a web page with no DOI."
+  },
+  "public/data/ozone/history.json": {
+    "(Montzka, Dutton & Vimont)": "The authors of NOAA's Ozone Depleting Gas Index, a web page with no DOI."
+  },
+  "data-pipeline/src/histeclipse_pipeline/polarity.py": {
+    "(GTS 2020)": "The Geologic Time Scale 2020's name, not an author; the credit beside it links Ogg 2020."
+  },
+  "public/data/polarity.json": {
+    "(GTS 2020)": "The Geologic Time Scale 2020's name, not an author; the credit beside it links Ogg 2020."
+  },
+  "data-pipeline/src/histeclipse_pipeline/sky.py": {
+    "Hoffleit & Warren": "The Yale Bright Star Catalogue, 5th revised edition (1991), a catalogue distributed by NASA's Astronomical Data Center with no DOI."
+  },
+  "public/data/sky.json": {
+    "Hoffleit & Warren": "The Yale Bright Star Catalogue, 5th revised edition (1991), a catalogue distributed by NASA's Astronomical Data Center with no DOI."
+  },
+  "data-pipeline/src/histeclipse_pipeline/skycultures.py": {
+    "(ESA 1997, Perryman et al.)": "The Hipparcos Catalogue (ESA SP-1200, 1997) and Perryman et al. 1997 (Astronomy & Astrophysics 323, L49), from before the journal gave DOIs; neither has one."
+  },
+  "public/data/hip-stars.json": {
+    "(ESA 1997, Perryman et al.)": "The Hipparcos Catalogue (ESA SP-1200, 1997) and Perryman et al. 1997 (Astronomy & Astrophysics 323, L49), from before the journal gave DOIs; neither has one."
+  },
+  "README.md": {
+    "(Espenak & Meeus)": "NASA's Five Millennium Canon of Solar Eclipses (NASA TP-2006-214141), a technical publication with no DOI.",
+    "Reingold & Dershowitz": "Calendrical Calculations, a book in several editions: the edition followed is not recorded, and each has its own DOI, so none is given.",
+    "Hoffleit & Warren": "The Yale Bright Star Catalogue, 5th revised edition (1991), a catalogue distributed by NASA's Astronomical Data Center with no DOI.",
+    "(ESA 1997, Perryman et al.)": "The Hipparcos Catalogue (ESA SP-1200, 1997) and Perryman et al. 1997 (Astronomy & Astrophysics 323, L49), from before the journal gave DOIs; neither has one.",
+    "(Bretagnon & Francou 1988)": "VSOP87 (Astronomy & Astrophysics 202, 309, 1988), from before the journal gave DOIs; it has none."
+  },
+  "docs/sources/README.md": {
+    "Newcastle University ePrints (2014)": "A repository's name and the year of the deposit, not a study."
+  },
+  "data-pipeline/tests/test_cenogrid.py": {
+    "Westerhold, Thomas (2020)": "A sample of PANGAEA's file header, as the test feeds it to the reader."
+  },
+  "data-pipeline/tests/test_cryosphere.py": {
+    "m,Hugonnet et al.": "A sample row of the GlaMBIE file, whose author column names the study, as the test feeds it to the reader."
+  },
+  "data-pipeline/tests/test_holocene_temperature.py": {
+    "Cowtan & Way": "Column names of the upstream file, as the test feeds them to the reader."
+  },
+  "data-pipeline/tests/test_impacts.py": {
+    "(Kruener et al., 1991)": "A sample age as the Earth Impact Database writes it, as the test feeds it to the reader.",
+    "(Krull Davatzes et al., 2015)": "A sample age as the Earth Impact Database writes it, as the test feeds it to the reader.",
+    "(Lowe et al., 2014)": "A sample age as the Earth Impact Database writes it, as the test feeds it to the reader."
+  },
+  "data-pipeline/tests/test_natural_forcing.py": {
+    "Toohey, Matthew (2024)": "A sample of PANGAEA's file header, as the test feeds it to the reader."
+  },
+  "data-pipeline/tests/test_periodo.py": {
+    "King & Stager 2001": "PeriodO's own citation text in a sample period, as the test feeds it to the reader."
+  },
+  "data-pipeline/tests/test_permafrost.py": {
+    "GTN-P (2018)": "A sample of PANGAEA's file header, as the test feeds it to the reader."
+  },
+  "public/data/life-stories/pictures.json": {
+    "Maria Rita Palombo (2023)": "A picture's credit as Wikimedia Commons gives it: the figure's authors, not a citation.",
+    "(modified from Hodnett et al., 2021)": "A picture's credit as Wikimedia Commons gives it: the artist's note of the figure it was drawn from."
+  },
+  "public/data/ohm/1700.json": {
+    "Parthenopean Republic (1799)": "A state's name with its year, not a study."
+  },
+  "public/data/radiocarbon-dates/tiles/35_-80.json": {
+    "Ashcomb Quarter & Awapantop": "A site's name as its radiocarbon record gives it."
+  },
+  "public/data/radiocarbon-dates/tiles/50_5.json": {
+    "Eext Gemeinde Anlo (1937)": "A site's name as its radiocarbon record gives it."
+  },
+  "public/pictures/feathers/README.md": {
+    "Soerfm (2013)": "A Wikimedia Commons user's name and the year of their edit, not a study."
+  },
+  "public/data/planetary-boundaries.json": {
+    "Richardson et al. (2023)": "An assessment's name as a label; the file's credit names Richardson et al. 2023 with its DOI."
+  },
+  "public/schemas/air-deep.schema.json": {
+    "Foster, Royer & Lunt’s (2017)": "A served file's description in its JSON Schema, plain text for any reader of the schema; the file's header names the study beside its DOI.",
+    "Mills et al.’s (2023)": "A served file's description in its JSON Schema, plain text for any reader of the schema; the file's header names the study beside its DOI."
+  },
+  "public/schemas/dispersal.schema.json": {
+    "Timmermann & Friedrich’s (2016)": "A served file's description in its JSON Schema, plain text for any reader of the schema; the file's header names the study beside its DOI."
+  },
+  "public/schemas/glaciers.schema.json": {
+    "Hugonnet et al.'s": "A served file's description in its JSON Schema, plain text for any reader of the schema; the file's header names the study beside its DOI."
+  },
+  "public/schemas/icesheets-batchelor.schema.json": {
+    "Batchelor et al.’s (2019)": "A served file's description in its JSON Schema, plain text for any reader of the schema; the file's header names the study beside its DOI."
+  },
+  "public/schemas/paleotemp.schema.json": {
+    "Krapp et al.’s": "A served file's description in its JSON Schema, plain text for any reader of the schema; the file's header names the study beside its DOI."
+  },
+  "public/schemas/planetary-boundaries.schema.json": {
+    "Richardson et al. (2023)": "A served file's description in its JSON Schema, plain text for any reader of the schema; the file's header names the study beside its DOI."
+  },
+  "public/schemas/plate-boundaries.schema.json": {
+    "Cao et al. (2024)": "A served file's description in its JSON Schema, plain text for any reader of the schema; the file's header names the study beside its DOI."
+  },
+  "public/schemas/plates.schema.json": {
+    "Cao et al. (2024)": "A served file's description in its JSON Schema, plain text for any reader of the schema; the file's header names the study beside its DOI."
+  },
+  "public/schemas/snowball.schema.json": {
+    "Cao et al.’s (2024)": "A served file's description in its JSON Schema, plain text for any reader of the schema; the file's header names the study beside its DOI."
+  },
+  "public/schemas/solar-holocene.schema.json": {
+    "Steinhilber et al.’s": "A served file's description in its JSON Schema, plain text for any reader of the schema; the file's header names the study beside its DOI."
+  },
+  "src/text/telescopePassages.test.ts": {
+    "(Backer 1982)": "A test that search reads a cited result as plain words; the telescope card and telescopes.json link the study.",
+    "Pease and Michelson (1920)": "A test that search reads a cited result as plain words; the telescope card and telescopes.json link the study."
   }
 }

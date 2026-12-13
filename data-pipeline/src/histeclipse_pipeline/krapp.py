@@ -64,7 +64,8 @@ FILE_SHA256 = "d32e3ad17ec5fb1cdb07ce811c15c9821f8b51df5e6f6823e459c29e4749c712"
 CREDIT = (
     "Krapp, Beyer, Edmundson, Valdes & Manica (2021), A statistics-based reconstruction of "
     "high-resolution global terrestrial climate for the last 800,000 years, Scientific Data 8, "
-    "228, CC BY 4.0, via the pastclim release (Zenodo 8415273); land only, ice sheets left out; "
+    "228, doi:10.1038/s41597-021-01009-3, CC BY 4.0, via the pastclim release (Zenodo 8415273); "
+    "land only, ice sheets left out; "
     "averaged onto a 1° grid and packed into 8-bit images for this site"
 )
 #: Keep every this many thousand years. The source has every 1,000 (800 steps, 0-799 ka), but
@@ -293,7 +294,7 @@ def fetch_krapp(folder: Path) -> int:  # pragma: no cover - needs network access
     if not isinstance(body, bytes):
         msg = f"{FILE_URL}: expected bytes"
         raise TypeError(msg)
-    return build(verified(body, FILE_SHA256, "Krapp et al. bio01 file"), folder)
+    return build(verified(body, FILE_SHA256, "the Krapp 2021 bio01 file"), folder)
 
 
 def file_name(ka: int) -> str:

@@ -1001,7 +1001,7 @@
       "dating": "Uranium-series on the skull (over 146,000 years) and geochemical matching to a layer dated 138,000–309,000 by OSL.",
       "methods": ["u-th", "osl", "context"],
       "discovered": "Found in 1933 by a labourer building a bridge in Harbin; hidden in a well and handed over in 2018.",
-      "matters": "[Ji et al.](doi:10.1016/j.xinn.2021.100132) (2021) named it Homo longi; ancient proteins and mitochondrial DNA (Fu et al. 2025) place it among the Denisovans.",
+      "matters": "[Ji et al.](doi:10.1016/j.xinn.2021.100132) (2021) named it Homo longi; ancient proteins ([Fu et al. 2025](doi:10.1126/science.adu9677)) and mitochondrial DNA ([Fu et al. 2025](doi:10.1016/j.cell.2025.05.040)) place it among the Denisovans.",
       "alsoRead": [
         {
           "species": "denisovan",
@@ -1180,7 +1180,7 @@
       "dating": "U-series on travertine: apparent ages from over 350,000 to 200,000 years; the best estimate is about 230,000 years (MIS 7).",
       "methods": ["u-th"],
       "discovered": null,
-      "matters": "Blackwell & Schwarcz’s dates moved the lower travertine from the last interglacial to MIS 7. [Urciuoli et al.](doi:10.1002/ar.70081) call Ehringsdorf one of the earliest Neanderthals, whose affinities are still argued.",
+      "matters": "[Blackwell & Schwarcz](doi:10.1016/0033-5894(86)90058-x)’s dates moved the lower travertine from the last interglacial to MIS 7. [Urciuoli et al.](doi:10.1002/ar.70081) call Ehringsdorf one of the earliest Neanderthals, whose affinities are still argued.",
       "evidence": [
         {
           "stance": "supports",
@@ -4738,8 +4738,8 @@
         "citation": "Hajdinjak et al. 2018, Nature",
         "doi": "10.1038/nature26151"
       },
-      "found": "Neanderthal remains from a site with a complete Middle-to-Upper Palaeolithic transitional sequence (Talamo et al. 2012).",
-      "dating": "[Hajdinjak et al.](doi:10.1038/nature26151) give 47,000–39,000 years for the five late Neanderthals; the site has its own radiocarbon sequence (Talamo et al. 2012).",
+      "found": "Neanderthal remains from a site with a complete Middle-to-Upper Palaeolithic transitional sequence ([Talamo et al. 2012](doi:10.1016/j.jas.2011.09.019)).",
+      "dating": "[Hajdinjak et al.](doi:10.1038/nature26151) give 47,000–39,000 years for the five late Neanderthals; the site has its own radiocarbon sequence ([Talamo et al. 2012](doi:10.1016/j.jas.2011.09.019)).",
       "methods": ["radiocarbon"],
       "discovered": null,
       "matters": "[Hajdinjak et al.](doi:10.1038/nature26151) found that genetic similarity among late Neanderthals follows geography. The site is one of the few with an unbroken Middle-to-Upper Palaeolithic sequence.",
@@ -5791,7 +5791,7 @@
       "dating": "Direct radiocarbon dates: 39,732–39,076 cal BP for the adult and 36,117–35,387 cal BP for the child, as quoted by [Pálfi et al.](doi:10.1016/j.tube.2023.102419)",
       "methods": ["radiocarbon"],
       "discovered": "Uncovered in 1932 near Cserépfalu, northern Hungary.",
-      "matters": "[Mester et al.](doi:10.1127/anthranz/2023/1716) place these among the last Neanderthals of Central Europe. The child’s date is younger than the 39,000–41,000-year end that Higham et al. give for Neanderthals in Europe.",
+      "matters": "[Mester et al.](doi:10.1127/anthranz/2023/1716) place these among the last Neanderthals of Central Europe. The child’s date is younger than the 39,000–41,000-year end that [Higham et al.](doi:10.1038/nature13621) give for Neanderthals in Europe.",
       "evidence": [
         {
           "stance": "supports",
@@ -6330,7 +6330,7 @@
       "dating": "Direct radiocarbon on human teeth, ancient DNA, OSL of sediments and radiocarbon of charcoal and animal teeth.",
       "methods": ["radiocarbon", "osl"],
       "discovered": null,
-      "matters": "[Sun et al.](doi:10.1073/pnas.2019158118) place our species in southern China within 45,000–50,000 years ago; Martinón-Torres et al. (2021) reply that the teeth dated were misidentified and of unreliable context.",
+      "matters": "[Sun et al.](doi:10.1073/pnas.2019158118) place our species in southern China within 45,000–50,000 years ago; [Martinón-Torres et al. (2021)](doi:10.1073/pnas.2102961118) reply that the teeth dated were misidentified and of unreliable context.",
       "evidence": [
         {
           "stance": "challenges",

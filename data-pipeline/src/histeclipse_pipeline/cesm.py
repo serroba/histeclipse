@@ -41,7 +41,8 @@ ARCHIVE_SHA256 = "b9ab82e5ef5ce468e7f1cf66cc9162820cb30961823257e581f3d8d70df557
 MEMBER = "data_climate_250Myr_20221115/CLIM_DATA_PP.nc"
 SOURCE = "https://doi.org/10.5281/zenodo.7322003"
 CREDIT = (
-    "Li, Hu et al. (2023), Paleoceanography and Paleoclimatology 38, CESM1.2.2 Control runs; "
+    "Li, Hu et al. (2023), Paleoceanography and Paleoclimatology 38, doi:10.1029/2022PA004503, "
+    "CESM1.2.2 Control runs; "
     "Zenodo, CC BY 4.0; regridded from about 3.75° to 1° and packed into 8-bit images"
 )
 #: The "Control" group: CO2 as reconstructed.

@@ -90,7 +90,10 @@ def polarity_file(scale: PolarityScale, accessed: str) -> dict[str, Json]:
         **header(
             version=1,
             sources=["gts2020Polarity", "pmagpy"],
-            credit="Geomagnetic polarity time scale of GTS 2020 (Ogg 2020), as carried by PmagPy",
+            credit=(
+                "Geomagnetic polarity time scale of GTS 2020 (Ogg 2020, "
+                "doi:10.1016/B978-0-12-824360-2.00005-X), as carried by PmagPy"
+            ),
             licence="none stated (GTS 2020); BSD-3-Clause (PmagPy, which carries it)",
             accessed=accessed,
             changes="The reversal ages and chron names as PmagPy's source lists them",

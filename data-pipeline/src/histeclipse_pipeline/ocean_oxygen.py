@@ -90,7 +90,8 @@ LICENCE = "CC0 1.0"
 CREDIT = (
     "GOBAI-O₂ v2.3 (Sharp, Fassbender, Carter, Johnson, Schultz & Dunne, NOAA NCEI "
     "Accession 0259304, doi:10.25921/z72m-yz67; method: Sharp et al. 2023, Earth System Science "
-    "Data 15, 4481), CC0 1.0; inventories, trends and the trend map computed for this site"
+    "Data 15, 4481, doi:10.5194/essd-15-4481-2023), CC0 1.0; inventories, trends and the trend map "
+    "computed for this site"
 )
 #: The bottom of the deepest layer, dbar: the product reaches 2 km (its last level is 1975).
 BOTTOM = 2000.0
@@ -304,7 +305,8 @@ def index_file(summary: Summary, maps: list[Json], accessed: str) -> dict[str, J
         ),
         "caveat": (
             "Starts in 2004 with the Argo era: the recent decline, not the loss since the "
-            "1960s (Schmidtko et al. 2017 estimate some 2%). A machine-learning reconstruction "
+            "1960s (Schmidtko et al. 2017, doi:10.1038/nature21399, estimate some 2%). A "
+            "machine-learning reconstruction "
             "from temperature and salinity, trained on ship and float oxygen."
         ),
         "years": list[Json](summary.years),
