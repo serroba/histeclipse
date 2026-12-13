@@ -6,6 +6,7 @@
  */
 
 import { elementAt } from '../util/arrays';
+import { freezeMyr, type CoolingModel } from './cooling';
 import type { GrowthModel } from './growth';
 import type { TheiaModel } from './theia';
 
@@ -54,11 +55,8 @@ export const IMPACTS: Readonly<Record<ImpactModel, Choice<ImpactModel> & { reado
     },
   };
 
-/**
- * After the impact, a steam atmosphere keeps the surface molten until water condenses into an
- * ocean, after about 1.5 million years (Lebrun et al. 2013, JGR Planets 118).
- */
-export const MAGMA_AFTER_IMPACT_MA = 1.5;
+// After the impact the surface stays molten until the water condenses into an ocean: how long
+// is argued (#1731), the reader's choice in `cooling.ts`.
 
 /** The oldest zircon, 4,404 ± 8 million years, carries signs of liquid water (Wilde et al. 2001). */
 export const OLDEST_WATER_ZIRCON_MA = 4404;
@@ -293,13 +291,16 @@ export interface SketchChoices {
   readonly impact: ImpactModel;
   /** How the impact went (#1220), drawn on the formation clock. */
   readonly theia: TheiaModel;
+  /** How fast the magma ocean froze after the impact (#1731). */
+  readonly cooling: CoolingModel;
   readonly land: LandModel;
   readonly snowball: SnowballModel;
   readonly water: WaterModel;
 }
 
 /** Which question the sketch at a moment answers, so only its choice is offered. */
-export type SketchQuestion = 'growth' | 'impact' | 'theia' | 'land' | 'snowball' | 'water';
+export type SketchQuestion =
+  'growth' | 'impact' | 'theia' | 'cooling' | 'land' | 'snowball' | 'water';
 
 export interface Sketch {
   readonly kind: 'magma' | 'ocean';
@@ -335,7 +336,8 @@ export function sketchAt(ma: number, choices: SketchChoices, continentsDrawn: bo
   const iceEdge = episode === null ? 90 : SNOWBALL_CHOICES[choices.snowball].iceEdge;
   // Where the water came from, while it is arriving.
   const water: SketchQuestion[] = ma >= OLDEST_WATER_ZIRCON_MA ? ['water'] : [];
-  if (ma > IMPACTS[choices.impact].ma - MAGMA_AFTER_IMPACT_MA) {
+  const molten = freezeMyr(choices.cooling);
+  if (ma > IMPACTS[choices.impact].ma - molten) {
     return {
       kind: 'magma',
       land: 0,
@@ -347,6 +349,8 @@ export function sketchAt(ma: number, choices: SketchChoices, continentsDrawn: bo
         ...(ma > IMPACTS[choices.impact].ma ? (['growth'] as const) : []),
         'impact',
         'theia',
+        // After it, how fast the melt froze (#1731).
+        ...(ma > IMPACTS[choices.impact].ma ? [] : (['cooling'] as const)),
         ...water,
       ],
       episode: null,
@@ -354,8 +358,7 @@ export function sketchAt(ma: number, choices: SketchChoices, continentsDrawn: bo
   }
   // While any camp's impact is still to come, which camp is a question here too.
   const youngest = Math.min(...IMPACT_MODELS.map((model) => IMPACTS[model].ma));
-  const questions: SketchQuestion[] =
-    ma > youngest - MAGMA_AFTER_IMPACT_MA ? ['impact', 'theia'] : [];
+  const questions: SketchQuestion[] = ma > youngest - molten ? ['impact', 'theia'] : [];
   questions.push(...water);
   if (!continentsDrawn) questions.push('land');
   if (episode !== null) questions.push('snowball');

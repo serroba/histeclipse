@@ -88,6 +88,31 @@ describe('word search', () => {
     expect(searchWords(small, 'great dyi')[0]?.passage.id).toBe('story:titled');
   });
 
+  it('Given a word still being typed, Then it counts once, by the best word it begins, however many it begins (#1731)', () => {
+    const made = (id: string, text: string): Passage => ({
+      id: `why:${id}`,
+      kind: 'why',
+      title: id,
+      text,
+      sources: [],
+      anchors: [],
+    });
+    const small = indexPassages([
+      made('wave', 'a wave passing, and other things said at about the same length here'),
+      made('many', 'a wavelength, a waveform and a wavefront, and other things said here'),
+      made('none', 'nothing of the kind, only other things said at about this same length'),
+    ]);
+    const [first, second] = searchWords(small, 'wave');
+    expect(first?.passage.id).toBe('why:wave');
+    // The one only beginning it scores as its best such word: no more than one.
+    const one = indexPassages([
+      made('wave', 'a wave passing, and other things said at about the same length here'),
+      made('many', 'a wavelength, and other things said here, at about the same length too'),
+      made('none', 'nothing of the kind, only other things said at about this same length'),
+    ]);
+    expect(second?.score).toBeCloseTo(searchWords(one, 'wave')[1]?.score ?? NaN, 0);
+  });
+
   it('Given nothing, or only common words, Then nothing is found', () => {
     expect(searchWords(index, '')).toEqual([]);
     expect(searchWords(index, 'the of and ')).toEqual([]);

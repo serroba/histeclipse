@@ -17,7 +17,7 @@
  * - `story=humans` plays the human story once on opening (#177): the link a reader shares, or
  *   Explore's, to watch it; it leaves the address as soon as it starts.
  * - `growth` picks how fast Earth grew before the Moon-forming impact (#1219), `theia` how that
- *   impact went (#1220).
+ *   impact went (#1220), `cooling` how fast the magma ocean froze after it (#1731).
  * - `impact`, `water`, `land` and `snowball` pick the hypotheses the deep-time globe sketches
  *   before the reconstructions reach: when the Moon-forming impact struck, where the oceans'
  *   water came from (#1142), how much of the surface was land, and how far a snowball's ice
@@ -32,6 +32,7 @@
 import { COAST_SOURCES, DEFAULT_COAST, type CoastSource } from '../../deepTime/coastline';
 import { DEFAULT_SEA_ICE_MODEL, SEA_ICE_MODELS, type SeaIceModel } from '../../data/seaIce';
 import { DEEP_SCALES, EARTH_AGE_MA, roundMa, type DeepScale } from '../../deepTime/scale';
+import { COOLING_MODELS, DEFAULT_COOLING_MODEL, type CoolingModel } from '../../deepTime/cooling';
 import { DEFAULT_GROWTH_MODEL, GROWTH_MODELS, type GrowthModel } from '../../deepTime/growth';
 import { DEFAULT_THEIA_MODEL, THEIA_MODELS, type TheiaModel } from '../../deepTime/theia';
 import {
@@ -117,6 +118,8 @@ export interface DeepState {
   readonly growth: GrowthModel;
   /** How the impact went (#1220). */
   readonly theia: TheiaModel;
+  /** How fast the magma ocean froze after it (#1731). */
+  readonly cooling: CoolingModel;
   /** Whose finds Fossils marks on the globe (#309); null for none. */
   readonly finds: FossilFinds | null;
   /** The animal's story told on the globe; null for none. */
@@ -140,6 +143,7 @@ export const DEEP_DEFAULTS: DeepState = {
   impact: DEFAULT_IMPACT_MODEL,
   growth: DEFAULT_GROWTH_MODEL,
   theia: DEFAULT_THEIA_MODEL,
+  cooling: DEFAULT_COOLING_MODEL,
   finds: null,
   life: null,
   land: DEFAULT_LAND_MODEL,
@@ -184,6 +188,7 @@ export const DEEP_PARAMS: Params<DeepState> = {
   impact: choice('impact', IMPACT_MODELS, DEEP_DEFAULTS.impact),
   growth: choice('growth', GROWTH_MODELS, DEEP_DEFAULTS.growth),
   theia: choice('theia', THEIA_MODELS, DEEP_DEFAULTS.theia),
+  cooling: choice('cooling', COOLING_MODELS, DEEP_DEFAULTS.cooling),
   finds: {
     key: 'finds',
     parse: parseFinds,

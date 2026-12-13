@@ -8,6 +8,7 @@ const choices = {
   growth: 'slow',
   impact: 'early',
   theia: 'canonical',
+  cooling: 'steam',
   land: 'dhuime',
   snowball: 'hard',
   water: 'inherited',

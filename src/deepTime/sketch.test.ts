@@ -11,7 +11,6 @@ import {
   LAND_MODELS,
   LAND_TODAY,
   landShare,
-  MAGMA_AFTER_IMPACT_MA,
   sketchAt,
   SNOWBALL_CHOICES,
   SNOWBALL_EPISODES,
@@ -29,6 +28,7 @@ const choices = {
   growth: 'slow',
   impact: DEFAULT_IMPACT_MODEL,
   theia: 'canonical',
+  cooling: 'steam',
   land: DEFAULT_LAND_MODEL,
   snowball: DEFAULT_SNOWBALL_MODEL,
   water: DEFAULT_WATER_MODEL,
@@ -66,7 +66,7 @@ describe('crust growth', () => {
 describe('the sketch', () => {
   it('is molten until shortly after the chosen impact', () => {
     for (const impact of ['early', 'intermediate', 'young'] as const) {
-      const after = IMPACTS[impact].ma - MAGMA_AFTER_IMPACT_MA;
+      const after = IMPACTS[impact].ma - 1.5;
       const molten = sketchAt(after + 0.1, { ...choices, impact }, false);
       expect(molten.kind).toBe('magma');
       expect(molten.questions[0]).toBe('impact');
@@ -74,14 +74,25 @@ describe('the sketch', () => {
     }
   });
 
-  it('asks how fast Earth grew only before the impact (#1219)', () => {
+  it('asks how fast Earth grew only before the impact, how fast it froze after (#1219, #1731)', () => {
     expect(sketchAt(4520, choices, false).questions).toEqual([
       'growth',
       'impact',
       'theia',
       'water',
     ]);
-    expect(sketchAt(4509.5, choices, false).questions).toEqual(['impact', 'theia', 'water']);
+    expect(sketchAt(4509.5, choices, false).questions).toEqual([
+      'impact',
+      'theia',
+      'cooling',
+      'water',
+    ]);
+  });
+
+  it('stays molten as long as the cooling model chosen has it (#1731)', () => {
+    expect(sketchAt(4509.5, { ...choices, cooling: 'thin' }, false).kind).toBe('ocean');
+    expect(sketchAt(4507, { ...choices, cooling: 'thick' }, false).kind).toBe('magma');
+    expect(sketchAt(4507, choices, false).kind).toBe('ocean');
   });
 
   it('keeps the impact question open until the youngest camp’s impact is past', () => {

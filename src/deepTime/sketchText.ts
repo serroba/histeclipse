@@ -1,5 +1,6 @@
 /** Wording for the sketched surface: what is drawn, on whose say-so, and what is invented. */
 
+import { COOLING_CHOICES } from './cooling';
 import { GROWTH_CHOICES } from './growth';
 import { THEIA_CHOICES } from './theia';
 import { formatRange } from './milestoneText';
@@ -58,7 +59,7 @@ export function sketchLines(sketch: Sketch, choices: SketchChoices, ma: number):
   if (sketch.kind === 'magma') {
     const impact = IMPACTS[choices.impact];
     const lines = [
-      `Molten: the surface until about 1.5 million years after the Moon-forming impact, when steam condensed into an ocean ([Lebrun et al. 2013](lebrun2013)). Impact ${formatRange(impact.ma, impact.ma)} (${impact.source}). Before it, the proto-Earth is drawn molten too, though its surface is not known.`,
+      `Molten: the surface after the Moon-forming impact, until it freezes and the steam rains out into an ocean. How long that took is argued: ${COOLING_CHOICES[choices.cooling].note} Impact ${formatRange(impact.ma, impact.ma)} (${impact.source}). Before it, the proto-Earth is drawn molten too, though its surface is not known.`,
     ];
     if (impact.ma < OLDEST_WATER_ZIRCON_MA) {
       lines.push(

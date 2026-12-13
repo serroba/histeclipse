@@ -378,6 +378,12 @@
     "url": "https://doi.org/10.1002/brv.70134",
     "licence": "CC BY 4.0"
   },
+  "bekaert2020": {
+    "name": "Bekaert et al. 2020",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41598-020-62650-3",
+    "licence": "CC BY 4.0"
+  },
   "belcher2015": {
     "name": "Belcher et al. 2015",
     "kind": "paper",
@@ -505,6 +511,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.1104657"
   },
+  "boehnkeHarrison2016": {
+    "name": "Boehnke & Harrison 2016",
+    "kind": "paper",
+    "url": "https://doi.org/10.1073/pnas.1611535113"
+  },
   "boisvert2008": {
     "name": "Boisvert et al. 2008",
     "kind": "paper",
@@ -542,6 +553,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1146/annurev-earth-031621-060538"
   },
+  "bottkeNorman2017": {
+    "name": "Bottke & Norman 2017",
+    "kind": "paper",
+    "url": "https://doi.org/10.1146/annurev-earth-063016-020131"
+  },
   "boucot2013": {
     "name": "Boucot, Chen & Scotese 2013",
     "kind": "paper",
@@ -554,6 +570,11 @@
     "licence": "None stated for the Source Data; NOAA NCEI asks users to cite the publication, the online resource and the date accessed"
   },
   "bowring1999": {
+    "name": "Bowring & Williams 1999",
+    "kind": "paper",
+    "url": "https://doi.org/10.1007/s004100050465"
+  },
+  "bowringWilliams1999": {
     "name": "Bowring & Williams 1999",
     "kind": "paper",
     "url": "https://doi.org/10.1007/s004100050465"
@@ -740,6 +761,13 @@
     "kind": "imagery",
     "url": "https://astrogeology.usgs.gov/search/map/titan_cassini_sar_hisar_global_mosaic_351m",
     "licence": "NASA/JPL-Caltech/ASI/USGS; no use constraints, cite its authors"
+  },
+  "catlingZahnle2020": {
+    "name": "Catling & Zahnle 2020",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/sciadv.aax1420",
+    "licence": "CC BY-NC 4.0",
+    "nonCommercial": true
   },
   "ceresEbaf": {
     "name": "CERES EBAF top-of-atmosphere fluxes (NASA)",
@@ -1196,6 +1224,11 @@
     "name": "Event Horizon Telescope Collaboration 2022",
     "kind": "paper",
     "url": "https://doi.org/10.3847/2041-8213/ac6674"
+  },
+  "elkinsTanton2008": {
+    "name": "Elkins-Tanton 2008",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.epsl.2008.03.062"
   },
   "elkinsTanton2011": {
     "name": "Elkins-Tanton et al. 2011",
@@ -1668,6 +1701,13 @@
     "kind": "paper",
     "url": "https://doi.org/10.1051/0004-6361/202037813"
   },
+  "greenwood2018": {
+    "name": "Greenwood et al. 2018",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/sciadv.aao5928",
+    "licence": "CC BY-NC 4.0",
+    "nonCommercial": true
+  },
   "grey2011": {
     "name": "Grey & Finkel 2011",
     "kind": "paper",
@@ -1746,6 +1786,11 @@
     "name": "Hale (1897), The Yerkes Observatory of the University of Chicago",
     "kind": "paper",
     "url": "https://doi.org/10.1086/140373"
+  },
+  "hamano2013": {
+    "name": "Hamano et al. 2013",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature12163"
   },
   "han2014": {
     "name": "Han et al. 2014",
@@ -2203,6 +2248,12 @@
     "kind": "model",
     "url": "https://doi.org/10.1126/science.adk3705"
   },
+  "kadoya2020": {
+    "name": "Kadoya et al. 2020",
+    "kind": "paper",
+    "url": "https://doi.org/10.1029/2019GC008734",
+    "licence": "CC BY 4.0"
+  },
   "kaguyaEclipse": {
     "name": "JAXA: Kaguya films Earth eclipsing the Sun (2009)",
     "kind": "reference",
@@ -2336,6 +2387,12 @@
     "name": "Korenaga 2018",
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.epsl.2017.11.039"
+  },
+  "korenaga2021": {
+    "name": "Korenaga 2021",
+    "kind": "paper",
+    "url": "https://doi.org/10.3390/life11111142",
+    "licence": "CC BY 4.0"
   },
   "korenaga2023": {
     "name": "Korenaga 2023",
@@ -2523,6 +2580,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1130/G50873.1"
   },
+  "lichtenberg2021": {
+    "name": "Lichtenberg et al. 2021",
+    "kind": "paper",
+    "url": "https://doi.org/10.1029/2020JE006711",
+    "licence": "CC BY 4.0"
+  },
   "lima2014": {
     "name": "Lima et al. 2014",
     "kind": "paper",
@@ -2688,6 +2751,11 @@
     "url": "https://astrogeology.usgs.gov/search/map/venus_magellan_c3_mdir_colorized_topographic_mosaic_6600m",
     "licence": "NASA/USGS, public domain"
   },
+  "marchi2014": {
+    "name": "Marchi et al. 2014",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature13539"
+  },
   "marincovich1999": {
     "name": "Marincovich & Gladenkov 1999",
     "kind": "paper",
@@ -2710,6 +2778,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/sciadv.aba0768",
     "licence": "CC BY-NC 4.0"
+  },
+  "marty2012": {
+    "name": "Marty 2012",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.epsl.2011.10.040"
   },
   "marzoli1999": {
     "name": "Marzoli et al. 1999",
@@ -2877,6 +2950,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/ncomms2783"
   },
+  "mojzsis2001": {
+    "name": "Mojzsis et al. 2001",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/35051557"
+  },
   "mokyr1999": {
     "name": "Mokyr 1999, The Second Industrial Revolution",
     "kind": "paper",
@@ -2910,6 +2988,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.aaa2815"
   },
+  "monteux2016": {
+    "name": "Monteux et al. 2016",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.epsl.2016.05.010"
+  },
   "moonKit": {
     "name": "NASA CGI Moon Kit",
     "kind": "imagery",
@@ -2920,6 +3003,16 @@
     "name": "Moore et al. 2016",
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.aad7055"
+  },
+  "morbidelli2000": {
+    "name": "Morbidelli et al. 2000",
+    "kind": "paper",
+    "url": "https://doi.org/10.1111/j.1945-5100.2000.tb01518.x"
+  },
+  "morbidelli2018": {
+    "name": "Morbidelli et al. 2018",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.icarus.2017.12.046"
   },
   "morgan2013": {
     "name": "Morgan, Artemieva & Goldin 2013",
@@ -4170,6 +4263,26 @@
     "url": "https://rhodesmill.org/skyfield/",
     "licence": "MIT"
   },
+  "sleep1989": {
+    "name": "Sleep et al. 1989",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/342139a0"
+  },
+  "sleep2001": {
+    "name": "Sleep et al. 2001",
+    "kind": "paper",
+    "url": "https://doi.org/10.1073/pnas.071045698"
+  },
+  "sleep2010": {
+    "name": "Sleep 2010",
+    "kind": "paper",
+    "url": "https://doi.org/10.1101/cshperspect.a002527"
+  },
+  "sleepZahnle2001": {
+    "name": "Sleep & Zahnle 2001",
+    "kind": "paper",
+    "url": "https://doi.org/10.1029/2000JE001247"
+  },
   "smith1816": {
     "name": "Smith 1816, Strata Identified by Organized Fossils",
     "kind": "reference",
@@ -4502,6 +4615,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1029/2005JA011250"
   },
+  "valley2002": {
+    "name": "Valley et al. 2002",
+    "kind": "paper",
+    "url": "https://doi.org/10.1130/0091-7613(2002)030<0351:ACEE>2.0.CO;2"
+  },
   "vanDerMeer": {
     "name": "van der Meer et al. 2022",
     "kind": "paper",
@@ -4606,6 +4724,11 @@
     "name": "Wang et al. 2017",
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.aaf5043"
+  },
+  "wangBecker2013": {
+    "name": "Wang & Becker 2013",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature12285"
   },
   "ward2006": {
     "name": "Ward et al. 2006",
@@ -4828,6 +4951,11 @@
     "name": "Zahnle et al. 2007",
     "kind": "paper",
     "url": "https://doi.org/10.1007/s11214-007-9225-z"
+  },
+  "zahnle2010": {
+    "name": "Zahnle et al. 2010",
+    "kind": "paper",
+    "url": "https://doi.org/10.1101/cshperspect.a004895"
   },
   "zahnle2015": {
     "name": "Zahnle et al. 2015",

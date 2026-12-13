@@ -1,6 +1,6 @@
 {
   "title": "Earth and the Moon forming",
-  "what": "As the aeons begin, a clock in their own time: the Solar System’s first solids, dust gathering into planetesimals and embryos, Earth growing, Theia’s strike, the Moon gathering from the debris, and Earth’s magma ocean cooling to the first ocean.",
+  "what": "As the aeons begin, a clock in their own time, running to the Hadean’s end: the Solar System’s first solids, dust gathering into planetesimals and embryos, Earth growing, Theia’s strike, the Moon gathering from the debris, Earth’s magma ocean freezing under its steam, the steam raining out into the first ocean, the water arriving, and the oldest evidence of each, from the zircons to the oldest rocks.",
   "sources": [
     "connelly2012",
     "kruijer2017",
@@ -29,8 +29,32 @@
     "maurice2020",
     "zahnle2015",
     "farhat2025",
-    "korenaga2023"
+    "korenaga2023",
+    "sleep2001",
+    "sleep2010",
+    "zahnle2010",
+    "hamano2013",
+    "elkinsTanton2008",
+    "monteux2016",
+    "lichtenberg2021",
+    "sleepZahnle2001",
+    "kadoya2020",
+    "catlingZahnle2020",
+    "valley2002",
+    "mojzsis2001",
+    "morbidelli2000",
+    "marty2012",
+    "greenwood2018",
+    "wangBecker2013",
+    "bekaert2020",
+    "sleep1989",
+    "marchi2014",
+    "bottkeNorman2017",
+    "boehnkeHarrison2016",
+    "morbidelli2018",
+    "bowringWilliams1999",
+    "korenaga2021"
   ],
-  "how": "The clock counts tenfolds of time since the first solids up to the impact, then since the impact, so hours and millions of years each get their share. The impact’s date is the one chosen on the rail, and the phases before it are timed from the first solids. Each phase’s words follow its studies; where they disagree, each side is named. From Theia’s approach the globe draws the canonical case (#180): Theia about 0.53 Earth radii in radius, about Mars’s size, coming in at about 9.3 km/s on a grazing path; debris settling within a day into a disc, half inside the Roche limit (about 2.9 Earth radii); the Moon gathering about 3.8 Earth radii out, most of it within a year and the rest over a century, then drawing away to about 15 Earth radii by ten million years, between the estimates, which range from 7 to 40; molten, crusting over in ten million years. The paths of single pieces, the glow and the turning, which follows the time played rather than the years, are illustration. Deep time’s moment moves with the clock, so the sketched globe turns from molten to the first ocean as it passes.",
-  "others": "How fast Earth grew, how the impact went, how fast the Moon gathered and when it all happened are argued, and the clock names the camps rather than choosing between them."
+  "how": "The clock counts tenfolds of time since the first solids up to the impact, then since the impact, so hours and millions of years each get their share. The impact’s date is the one chosen on the rail, and the phases before it are timed from the first solids. Each phase’s words follow its studies; where they disagree, each side is named. From Theia’s approach the globe draws the canonical case (#180): Theia about 0.53 Earth radii in radius, about Mars’s size, coming in at about 9.3 km/s on a grazing path; debris settling within a day into a disc, half inside the Roche limit (about 2.9 Earth radii); the Moon gathering about 3.8 Earth radii out, most of it within a year and the rest over a century, then drawing away to about 15 Earth radii by ten million years, between the estimates, which range from 7 to 40; molten, crusting over in ten million years. The paths of single pieces, the glow and the turning, which follows the time played rather than the years, are illustration. After the impact the camera comes in close to watch Earth cool (#1730): the rock vapour condenses within about a thousand years; the magma ocean freezes under a thick steam atmosphere in a time chosen on the rail, about ten thousand years for a thin, fast-cooling one, about a million and a half for the steam blanket, or about four million for a thick one; and the steam, about 2.7 km of water, rains out at about a metre a year, a few thousand years, leaving a hot ocean that cools to mild within some twenty million years. The shapes of the melt, crust, cloud and water are invented; the stages are timed from the papers. Where the water was delivered, icy impactors strike the ocean as the clock passes them, drawn, not counted. The clock lingers at its key moments, from the crust to the oldest rocks, so their words can be read; the slider and the dates keep their true scale. Deep time’s moment moves with the clock, and the clock hands back to deep time at the Hadean’s end, about 4,031 million years ago, the age of the Acasta Gneiss.",
+  "others": "How fast Earth grew, how the impact went, how fast the Moon gathered, how long the magma ocean lasted, where the water came from, how hot the young ocean was, how heavy the bombardment was, and when it all happened are argued, and the clock names the camps rather than choosing between them."
 }

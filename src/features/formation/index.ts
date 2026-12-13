@@ -16,32 +16,42 @@ import {
   formationMa,
   formationScale,
   formationSeconds,
+  HADEAN_END_MA,
 } from '../../deepTime/formationClock';
 import {
   DEFAULT_LAND_MODEL,
+  DEFAULT_WATER_MODEL,
   IMPACTS,
   landShare,
+  waterStrikesPassed,
   type ImpactModel,
   type LandModel,
+  type WaterModel,
 } from '../../deepTime/sketch';
 import { EARTH_AGE_MA, type ViewState } from '../../state/viewState';
 import type { Capabilities } from '../feature';
 import type { OwnTimeEvent } from '../ownTime';
 import { DEFAULT_THEIA_MODEL, THEIA_CHOICES, type TheiaModel } from '../../deepTime/theia';
+import { COOLING_CHOICES, DEFAULT_COOLING_MODEL, type CoolingModel } from '../../deepTime/cooling';
 import { DEFAULT_GROWTH_MODEL, earthRadius, type GrowthModel } from '../../deepTime/growth';
-import { surfaceAt } from './coolingModel';
+import { RAIN_YEARS, surfaceAt } from './coolingModel';
+import { inView, strikeSpec } from '../../deepTime/waterStrike';
+import type { ImpactSpec } from '../../globe/impactAnimation';
 import { coolingSkin } from './coolingSkin';
 import { discLayer } from './discLayer';
 import { growthLayer } from './growthLayer';
 import { impactLayer } from './impactLayer';
 import { IMPACT_DISTANCE, IMPACT_VIEW, RECEDED, RECEDED_DISTANCE } from './impactModel';
-import { formationPhases } from './phases';
+import { formationLingers, formationPhases } from './phases';
 
 /** The formation clock's key, the one it is watched by. */
 const FORMATION_KEY = 'formation';
 
 /** How far out the camera stands while Earth grows, Earth radii: room for it to fill. */
 const GROWTH_DISTANCE = 7;
+
+/** At most this many icy strikes in a frame: a fast pace passes many at once. */
+const STRIKES_PER_FRAME = 3;
 
 /** Seconds in a year, and in a million. */
 const YEAR = 365.25 * 86_400;
@@ -55,6 +65,55 @@ export const COOLING_CLOSE = 3e5 * YEAR;
 /** How far out it stands then, Earth radii: the surface filling the view, the globe's edge in it. */
 export const COOLING_DISTANCE = 3.4;
 
+/** What the clock draws to illustrate, not measure. */
+const DRAWN =
+  'Illustration: Earth grows as the model on the rail has it, thinning the swarm round it, whose pieces are drawn far larger than they were; the impact goes as the scenario on the rail has it, its sizes, speed and distances from the papers, the paths, glow and turning invented. The faint circle is the Roche limit, inside which Earth’s tides kept the leftover disc from gathering into a moon. White is hottest; the Moon greys as it crusts. Earth’s cooling is drawn close up: the melt, its crust, the steam and the ocean’s patches are invented in shape, its stages timed from the papers; the rain, a few thousand years, is drawn over a second or so. The clock slows at its key moments to be read; the slider and dates keep their true scale.';
+
+/**
+ * Where the camera stands, Earth radii, `seconds` after the impact: close enough to see the Moon
+ * gather; back again once it has drawn away; then in close to Earth to watch it cool (#1730).
+ */
+export function standOff(seconds: number): number {
+  if (seconds < RECEDED) return IMPACT_DISTANCE;
+  return seconds < COOLING_CLOSE ? RECEDED_DISTANCE : COOLING_DISTANCE;
+}
+
+/**
+ * The delivered water's icy strikes on the clock (#1731), played by `play` as the clock passes
+ * them, once the ocean has rained out, on the side in view: deep time no longer plays through
+ * them, the clock running to the Hadean's end. None for Earth's own water, or less motion.
+ */
+export function icyStrikes(
+  impactMa: number,
+  cool: CoolingModel,
+  water: WaterModel,
+  play: (spec: ImpactSpec) => void,
+  lessMotion: boolean,
+): (seconds: number) => void {
+  // Once the ocean has rained out, Ma.
+  const oceanMa = formationMa(impactMa, (COOLING_CHOICES[cool].years + RAIN_YEARS) * YEAR);
+  // Deep time's moment at the frame before: the strikes since are passed.
+  let last: number | null = null;
+  return (seconds) => {
+    const ma = formationMa(impactMa, seconds);
+    const from = last;
+    last = ma;
+    if (water !== 'delivered' || lessMotion || from === null || ma >= from) return;
+    const passed = waterStrikesPassed(from, ma).filter(
+      (strike) => strike.ma < oceanMa && inView(strike, IMPACT_VIEW),
+    );
+    for (const strike of passed.slice(-STRIKES_PER_FRAME)) play(strikeSpec(strike));
+  };
+}
+
+/** Earth's surface cooling `seconds` after an impact at `impactMa`, and its land; none before. */
+function coolingAt(impactMa: number, cool: CoolingModel, land: LandModel, seconds: number) {
+  const surface = surfaceAt(seconds / YEAR, COOLING_CHOICES[cool].years);
+  return surface === null
+    ? null
+    : { surface, land: landShare(land, formationMa(impactMa, seconds)) };
+}
+
 /**
  * Earth and the Moon forming, for an impact as `model` dates it, Earth growing before it as
  * `growth` has it (#1219).
@@ -64,19 +123,22 @@ export function formationEvent(
   growth: GrowthModel = DEFAULT_GROWTH_MODEL,
   theia: TheiaModel = DEFAULT_THEIA_MODEL,
   land: LandModel = DEFAULT_LAND_MODEL,
+  cool: CoolingModel = DEFAULT_COOLING_MODEL,
+  water: WaterModel = DEFAULT_WATER_MODEL,
 ): OwnTimeEvent {
   const impactMa = IMPACTS[model].ma;
   const { hit } = THEIA_CHOICES[theia];
   // Millions of years from the first solids to the impact.
   const before = FIRST_SOLIDS_MA - impactMa;
+  const phases = formationPhases(impactMa, theia, cool);
   return {
     key: FORMATION_KEY,
     title: 'Earth and the Moon forming, in their own time',
-    phases: formationPhases(impactMa, theia),
+    phases,
+    lingers: formationLingers(phases),
     scale: formationScale(impactMa),
     offer: 'Watch Earth and the Moon form',
-    drawn:
-      'Illustration: Earth grows as the model on the rail has it, thinning the swarm round it, whose pieces are drawn far larger than they were; the impact goes as the scenario on the rail has it, its sizes, speed and distances from the papers, the paths, glow and turning invented. The faint circle is the Roche limit, inside which Earth’s tides kept the leftover disc from gathering into a moon. White is hottest; the Moon greys as it crusts. Earth’s cooling is drawn close up: the melt, its crust, the steam and the ocean’s patches are invented in shape, its stages timed from the papers; the rain, a few thousand years, is drawn over a second or so.',
+    drawn: DRAWN,
     // Its zero, the impact: the header counts from it, not from where play started.
     ma: impactMa,
     deep: {
@@ -88,6 +150,7 @@ export function formationEvent(
       on.dataset['formationClock'] = model;
       on.dataset['formationGrowth'] = growth;
       on.dataset['formationTheia'] = theia;
+      on.dataset['formationCooling'] = cool;
       const impact = tools.layer(impactLayer);
       const size = tools.layer(growthLayer);
       const disc = tools.layer(discLayer);
@@ -97,6 +160,13 @@ export function formationEvent(
       let standing: number | null = null;
       // Opened before it, stood back so Earth is seen to grow against a still frame (#1219).
       let opened = false;
+      const strikes = icyStrikes(
+        impactMa,
+        cool,
+        water,
+        (spec) => tools.strikes.playImpact(spec),
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      );
       return {
         at(seconds) {
           if (!opened && seconds < -APPROACH) tools.strikes.zoomTo(GROWTH_DISTANCE);
@@ -104,14 +174,7 @@ export function formationEvent(
           const drawn = seconds >= -APPROACH;
           if (drawn && !framed) tools.strikes.flyTo(IMPACT_VIEW);
           framed ||= drawn;
-          // Close enough to see the Moon gather; back again once it has drawn away; then in close
-          // to Earth to watch it cool.
-          const distance =
-            seconds < RECEDED
-              ? IMPACT_DISTANCE
-              : seconds < COOLING_CLOSE
-                ? RECEDED_DISTANCE
-                : COOLING_DISTANCE;
+          const distance = standOff(seconds);
           if (drawn && distance !== standing) tools.strikes.zoomTo(distance);
           if (drawn) standing = distance;
           impact.update(drawn ? { seconds, hit } : null);
@@ -120,13 +183,8 @@ export function formationEvent(
           size.update(seconds < 0 ? earthRadius(growth, myr, hit.protoEarth) : null);
           // The disc round it until Theia comes in.
           disc.update(drawn ? null : { myr, growth });
-          // Earth's surface cooling, once the impact has struck.
-          const surface = surfaceAt(seconds / YEAR);
-          cooling.update(
-            surface === null
-              ? null
-              : { surface, land: landShare(land, formationMa(impactMa, seconds)) },
-          );
+          strikes(seconds);
+          cooling.update(coolingAt(impactMa, cool, land, seconds));
         },
         end() {
           impact.update(null);
@@ -136,6 +194,7 @@ export function formationEvent(
           delete on.dataset['formationClock'];
           delete on.dataset['formationGrowth'];
           delete on.dataset['formationTheia'];
+          delete on.dataset['formationCooling'];
         },
       };
     },
@@ -144,17 +203,16 @@ export function formationEvent(
 
 /**
  * Whether the formation clock opens now: deep time has just started playing (it was not a moment
- * before), from before the impact as `model` dates it, and the reader has not asked for less
- * motion.
+ * before), from anywhere in the Hadean, which the clock now runs to (#1731), and the reader has
+ * not asked for less motion. From after the impact it opens where play started.
  */
 export function opensFormation(
   was: boolean,
   playing: boolean,
   ma: number | null,
-  model: ImpactModel,
   lessMotion: boolean,
 ): boolean {
-  return !was && playing && !lessMotion && ma !== null && ma > IMPACTS[model].ma;
+  return !was && playing && !lessMotion && ma !== null && ma > HADEAN_END_MA;
 }
 
 export interface Formation {
@@ -177,19 +235,35 @@ export function createFormation(
     show(state) {
       const playing = lent.timeline.playing();
       // Less motion is asked only as play starts.
-      const opens =
-        !was && playing && opensFormation(was, playing, state.ma, state.impact, lessMotion());
+      const opens = !was && playing && opensFormation(was, playing, state.ma, lessMotion());
       was = playing;
       if (opens && state.ma !== null)
         lent.ownTime.watch(
-          formationEvent(state.impact, state.growth, state.theia, state.land),
+          formationEvent(
+            state.impact,
+            state.growth,
+            state.theia,
+            state.land,
+            state.cooling,
+            state.water,
+          ),
           state.ma,
         );
     },
     watch(state) {
       if (state.ma === null) return false;
       const ma = state.ma > IMPACTS[state.impact].ma ? state.ma : EARTH_AGE_MA;
-      lent.ownTime.watch(formationEvent(state.impact, state.growth, state.theia, state.land), ma);
+      lent.ownTime.watch(
+        formationEvent(
+          state.impact,
+          state.growth,
+          state.theia,
+          state.land,
+          state.cooling,
+          state.water,
+        ),
+        ma,
+      );
       return true;
     },
   };

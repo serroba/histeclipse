@@ -5,39 +5,13 @@
  * for a reader who asks for less motion.
  */
 
-import { waterStrikesPassed, type WaterStrike } from '../../deepTime/sketch';
+import { waterStrikesPassed } from '../../deepTime/sketch';
+import { inView, strikeSpec } from '../../deepTime/waterStrike';
 import type { ImpactSpec } from '../../globe/impactAnimation';
-import type { GeoPoint, ViewState } from '../../state/viewState';
+import type { ViewState } from '../../state/viewState';
 
-/** How far from where the camera looks a strike still plays, degrees: the side in view. */
-const IN_VIEW_DEGREES = 70;
 /** At most this many in a frame: a fast pace passes many at once. */
 const PER_FRAME = 3;
-/** Drawn at this crater width, km: large enough to see from afar, as an illustration. */
-const DRAWN_KM = 150;
-
-/** Whether `strike` lies within `degrees` of `target` on the globe. */
-export function inView(strike: WaterStrike, target: GeoPoint, degrees = IN_VIEW_DEGREES): boolean {
-  const rad = Math.PI / 180;
-  const cos =
-    Math.sin(strike.lat * rad) * Math.sin(target.latitude * rad) +
-    Math.cos(strike.lat * rad) *
-      Math.cos(target.latitude * rad) *
-      Math.cos((strike.lon - target.longitude) * rad);
-  return cos >= Math.cos(degrees * rad);
-}
-
-/** A strike as the globe plays it: icy, from its own way in. */
-export function strikeSpec(strike: WaterStrike): ImpactSpec {
-  return {
-    place: { latitude: strike.lat, longitude: strike.lon },
-    craterKm: DRAWN_KM,
-    fromAzimuth: strike.fromAzimuth,
-    angleDegrees: strike.angleDegrees,
-    icy: true,
-  };
-}
-
 export interface WaterStrikes {
   /** The moment shown, `ma` (null outside deep time), and whether time is playing. */
   show(state: ViewState, ma: number | null, playing: boolean): void;

@@ -5,8 +5,8 @@
  *   the giant impact;
  * - Theia coming in, the last two hours before it, a unit, played at half pace with the
  *   first day after;
- * - log time since the impact, a unit each tenfold, from an hour to 10 million years, by when the
- *   first ocean has formed and the Moon's magma ocean is mostly crust.
+ * - log time since the impact, a unit each tenfold, from an hour to the end of the Hadean: the
+ *   Moon gathering and drawing away, then Earth cooling and getting its oceans (#1731).
  *
  * When the impact struck is argued, so the clock is made for the date the reader has chosen.
  * Like the other clocks, it counts seconds since its event, the impact; deep time's moment at
@@ -31,8 +31,13 @@ const FIRST = 1e4 * YEAR;
 export const APPROACH = 2 * HOUR;
 /** Played at half pace, from the approach to a day after: Theia, the strike and the debris. */
 const SLOWER_UNTIL = 86_400;
-/** The clock's end, after the impact. */
-export const AFTER = 10 * MYR;
+/** The end of the Hadean, Ma, as the site's chart has it (ICS), where the clock ends (#1731). */
+export const HADEAN_END_MA = 4031;
+
+/** The clock's end, seconds after an impact at `impactMa`: the end of the Hadean. */
+export function after(impactMa: number): number {
+  return (impactMa - HADEAN_END_MA) * MYR;
+}
 
 /** Slider units a second at each pace: the whole in about a minute, 21 s or 8 s. */
 const UNITS_PER_SECOND: Readonly<Record<Pace, number>> = { slow: 0.25, normal: 0.75, fast: 2 };
@@ -62,7 +67,7 @@ export function formationScale(impactMa: number): ClockScale {
   // Where the approach begins and where the impact is, on the slider.
   const approachAt = Math.log10((before - APPROACH) / FIRST);
   const impactAt = approachAt + 1;
-  const end = impactAt + Math.log10(AFTER / HOUR + 1);
+  const end = impactAt + Math.log10(after(impactMa) / HOUR + 1);
   const secondsAt = (position: number): number => {
     const at = Math.min(end, Math.max(0, position));
     if (at < approachAt) return FIRST * 10 ** at - before;
@@ -91,10 +96,10 @@ export function formationScale(impactMa: number): ClockScale {
       [secondsAt(0), 'First solids'],
       [0, 'Impact'],
       [1000 * YEAR, '1,000 years'],
-      [AFTER, '10 Myr'],
+      [after(impactMa), 'Hadean ends'],
     ],
     text: (seconds) => text(seconds, seconds + before),
     label: 'Time since the first solids, then since the giant impact: tenfolds',
-    hint: 'Each step is ten times longer than the one before: up to the impact counted from the first solids, then from the impact, hours to millions of years.',
+    hint: 'Each step is ten times longer than the one before: up to the impact counted from the first solids, then from the impact, hours to hundreds of millions of years.',
   };
 }

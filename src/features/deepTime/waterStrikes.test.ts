@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { WATER_STRIKE_LIST } from '../../deepTime/sketch';
 import type { ImpactSpec } from '../../globe/impactAnimation';
 import { defaultViewState, type ViewState } from '../../state/viewState';
-import { createWaterStrikes, inView, strikeSpec } from './waterStrikes';
+import { inView, strikeSpec } from '../../deepTime/waterStrike';
+import { createWaterStrikes } from './waterStrikes';
 
 const BASE = defaultViewState(new Date('2026-06-15T12:00:00Z'));
 

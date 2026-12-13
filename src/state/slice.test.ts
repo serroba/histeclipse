@@ -80,6 +80,7 @@ describe("deep time's slice", () => {
     story: 'humans',
     growth: 'fast',
     theia: 'immediate',
+    cooling: 'thick',
     humanSpecies: 'neanderthal',
     seaIce: DEEP_DEFAULTS.seaIce,
     temperatureModel: DEEP_DEFAULTS.temperatureModel,
@@ -95,7 +96,7 @@ describe("deep time's slice", () => {
   it('reads back what it writes', () => {
     const query = written(DEEP_PARAMS, away);
     expect(query).toBe(
-      'ma=66.04&scale=eons&dw=124%2C76&dispersal=b&species=neanderthal&story=humans&growth=fast&theia=immediate&finds=dinosaurs%3A38613&life=mammals%3A41045%3A41066&water=inherited',
+      'ma=66.04&scale=eons&dw=124%2C76&dispersal=b&species=neanderthal&story=humans&growth=fast&theia=immediate&cooling=thick&finds=dinosaurs%3A38613&life=mammals%3A41045%3A41066&water=inherited',
     );
     expect(readSlice(DEEP_PARAMS, DEEP_DEFAULTS, readerOf(query))).toEqual(away);
   });
