@@ -1,0 +1,48 @@
+/* "From jaw to ear" (#1759): what is the story's own beside every story's figure
+   (`ui/storyFigure.css`): the end-Permian's line and note, the key's lines, and the
+   named lists (the jaw stages and the branches), each name leading. */
+.synapsid-key-line {
+  flex: none;
+  width: 18px;
+  height: 10px;
+}
+
+.synapsid-extinction-line {
+  fill: none;
+  stroke: var(--ink-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+  opacity: 0.8;
+}
+
+.synapsid-extinction-label {
+  fill: var(--ink-muted);
+  font-size: 9px;
+  text-anchor: middle;
+}
+
+.synapsid-named li strong {
+  font-weight: 600;
+}
+
+/* Its rows' names are long: the drawing wider, to keep its axis legible. */
+.synapsid-figure .finds-tree-stage {
+  max-width: 760px;
+}
+
+/* The tree is the story's heart: on a wide bar the key goes above it, not beside, so the tree
+   takes the bar's whole width and its names stay readable. */
+@media (min-width: 900px) {
+  .synapsid-figure .finds-figure-body {
+    display: block;
+  }
+
+  .synapsid-figure .finds-key-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .synapsid-figure .finds-tree {
+    margin-top: 8px;
+  }
+}

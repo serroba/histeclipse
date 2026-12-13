@@ -21,6 +21,7 @@ import { trees } from './trees';
 import { tetrapods } from './tetrapods';
 import { seaReturns } from './seaReturns';
 import { firstAnimals } from './firstAnimals';
+import { synapsids } from './synapsids';
 import { snowball } from './snowball';
 import { empires } from './empires';
 import { enso } from './enso';
@@ -96,6 +97,7 @@ const ALL = [
   tetrapods,
   seaReturns,
   firstAnimals,
+  synapsids,
 ] as const;
 
 export type Layer = (typeof ALL)[number]['id'];
@@ -131,7 +133,17 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
   { name: 'Earth', layers: [rocks, plates, impacts, volcanoes, snowball, caves, cores] },
   {
     name: 'Life',
-    layers: [fossils, extinctions, feathers, flowers, trees, tetrapods, seaReturns, firstAnimals],
+    layers: [
+      fossils,
+      extinctions,
+      feathers,
+      flowers,
+      trees,
+      tetrapods,
+      seaReturns,
+      firstAnimals,
+      synapsids,
+    ],
   },
   { name: 'People', layers: [empires, ways, periods, dates, genomes, humans] },
   {

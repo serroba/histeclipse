@@ -11,6 +11,7 @@ import { TREES_STORY } from '../trees';
 import { TETRAPODS_STORY } from '../tetrapods';
 import { SEA_RETURNS_STORY } from '../seaReturns';
 import { FIRST_ANIMALS_STORY } from '../firstAnimals';
+import { SYNAPSIDS_STORY } from '../synapsids';
 import type { FinderStory } from '../feature';
 import { createLifeFinder, described, storyAsked } from './finder';
 import { loadLifePictures, type LifePictures } from './lifePictures';
@@ -479,5 +480,53 @@ describe('the First animals story beside the others (#1757)', () => {
     await settled();
     dialog.querySelector<HTMLButtonElement>('[data-story="firstAnimals"]')?.click();
     expect(onStory).toHaveBeenCalledExactlyOnceWith(FIRST_ANIMALS_STORY);
+  });
+});
+
+describe('The road to mammals beside the others (#1759)', () => {
+  const withAll = () =>
+    opened(undefined, undefined, [
+      FEATHERS_STORY,
+      FLOWERS_STORY,
+      TREES_STORY,
+      TETRAPODS_STORY,
+      SEA_RETURNS_STORY,
+      FIRST_ANIMALS_STORY,
+      SYNAPSIDS_STORY,
+    ]);
+
+  it('offers all seven before anything is typed, The road to mammals last', async () => {
+    const { finder, stories } = withAll();
+    finder.open();
+    await settled();
+    expect(stories()).toEqual([
+      'Feathered animals',
+      'Flowers',
+      'Trees',
+      'Four-limbed animals',
+      'Back to the water',
+      'First animals',
+      'The road to mammals',
+    ]);
+  });
+
+  it('offers The road to mammals for words about synapsids and their ears, and not for tetrapods', async () => {
+    const { finder, stories, type } = withAll();
+    finder.open();
+    await settled();
+    for (const query of ['synapsid', 'Dimetrodon', 'Lystrosaurus', 'middle ear', 'Morganucodon']) {
+      type(query);
+      expect(stories(), query).toEqual(['The road to mammals']);
+    }
+    type('tetrapod');
+    expect(stories()).toEqual(['Four-limbed animals']);
+  });
+
+  it('hands on The road to mammals chosen', async () => {
+    const { finder, dialog, onStory } = withAll();
+    finder.open();
+    await settled();
+    dialog.querySelector<HTMLButtonElement>('[data-story="synapsids"]')?.click();
+    expect(onStory).toHaveBeenCalledExactlyOnceWith(SYNAPSIDS_STORY);
   });
 });
