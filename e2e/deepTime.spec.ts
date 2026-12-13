@@ -175,9 +175,12 @@ test('deep time steps through milestones and shows each estimate with its source
 
   await page.getByRole('button', { name: 'Earlier milestone' }).click();
   await expect(page).toHaveURL(/&ma=251\.978(&|$)/);
-  await expect(milestones.locator('[data-milestone="end-permian-extinction"]')).toContainText(
-    'Burgess, Bowring & Shen 2014',
-  );
+  await expect(
+    milestones
+      .locator('[data-milestone="end-permian-extinction"]')
+      .getByRole('link', { name: 'Burgess, Bowring & Shen 2014' })
+      .first(),
+  ).toBeAttached();
   // From a milestone, the next one is the next, not the same again.
   await page.getByRole('button', { name: 'Later milestone' }).click();
   await expect(page).toHaveURL(/&ma=245(&|$)/);
@@ -502,7 +505,9 @@ test('deep time outlines a second reconstruction’s continents', GPU, async ({ 
   await turnOnLayer(page, 'Plates');
   await expect(page).toHaveURL(/layers=[^&]*plates/);
   await expect(globe).toHaveAttribute('data-plates', /plates\/250\.png .*plates\/255\.png$/);
-  await expect(page.getByTestId('plates-note')).toContainText('Cao et al. 2024');
+  await expect(
+    page.getByTestId('plates-note').getByRole('link', { name: 'Cao et al. 2024' }),
+  ).toBeVisible();
   // Lined up with the surface map in longitude, and the bar says by how much.
   await expect(page.getByTestId('plates-note')).toContainText('Turned 2° west');
   await turnOnLayer(page, 'Plates', false);
@@ -530,7 +535,7 @@ test('before the reconstructions, the reader picks whose hypotheses the globe sk
   // What it rests on is folded away, with its sources.
   const sources = page.getByTestId('sketch-sources');
   await sources.locator('summary').click();
-  await expect(sources).toContainText('Flament, Coltice & Rey 2008');
+  await expect(sources.getByRole('link', { name: 'Flament, Coltice & Rey 2008' })).toBeVisible();
 
   // Where the plates reach, their continents are the sketch's, Plates on or not (#1149): as
   // shallow sea, flooded or not; the layer adds its outlines.
@@ -539,7 +544,9 @@ test('before the reconstructions, the reader picks whose hypotheses the globe sk
   await expect(globe).toHaveAttribute('data-sketch', 'ocean 0.000 90');
   await expect(globe).toHaveAttribute('data-plate-land', /plates\/.+\.png .*plates\/.+\.png$/);
   await expect(globe).toHaveAttribute('data-plates', 'off');
-  await expect(page.getByTestId('sketch-headline')).toContainText('Cao et al. 2024');
+  await expect(
+    page.getByTestId('sketch-headline').getByRole('link', { name: 'Cao et al. 2024' }),
+  ).toBeVisible();
   await expect(page.getByRole('combobox', { name: 'How much land' })).toBeHidden();
   await page.goto('./?ma=1596&scale=eons&layers=plates');
   await globeRendered(page);
@@ -602,7 +609,7 @@ test('in the Hadean the water arrives as icy impactors by default, and the hypot
     await globeRendered(page);
     await rail.getByRole('button', { name: /^Where the water came from/ }).click();
     const sheet = page.getByRole('dialog', { name: 'Where the water came from' });
-    await expect(sheet).toContainText('Piani et al. 2020');
+    await expect(sheet.getByRole('link', { name: 'Piani et al. 2020' })).toBeVisible();
     await sheet.getByRole('button', { name: /^From Earth’s own building blocks/ }).click();
     await expect(sheet).toBeHidden();
     await expect(page).toHaveURL(/water=inherited/);
@@ -640,9 +647,12 @@ test(
     await expect(page).toHaveURL(/&ma=4200(&|$)/);
     const milestones = page.getByTestId('deep-milestones');
     await milestones.locator('summary').click();
-    await expect(milestones.locator('[data-milestone="late-heavy-bombardment"]')).toContainText(
-      'Boehnke & Harrison 2016',
-    );
+    await expect(
+      milestones
+        .locator('[data-milestone="late-heavy-bombardment"]')
+        .getByRole('link', { name: 'Boehnke & Harrison 2016' })
+        .first(),
+    ).toBeAttached();
 
     // Back to the 540 Myr scale: it opens at the elevation maps' oldest.
     // The Plates layer fills in one reconstruction's continents where the masks reach, 1.8 Gyr.

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { lossView } from './lossGauge';
 import { landView, type LossLand } from './lossLand';
+import { plainText } from '../../sources/cite';
 
 const LAND: LossLand = {
   title: 'On land, study by study',
@@ -12,16 +13,21 @@ const LAND: LossLand = {
       lost: [0.83, 0.83],
       said: '83% of species',
       where: 'western North America',
-      whose: 'Longrich et al. 2012',
+      whose: '[Longrich et al. 2012](longrich2012)',
     },
     {
       what: 'Leaf fossils',
       lost: [0.5, 0.6],
       said: '50–60% of species',
       where: 'North Dakota',
-      whose: 'Someone 2004',
+      whose: '[Someone 2004](someone2004)',
     },
-    { what: 'Birds', said: 'only ground-dwellers', where: 'worldwide', whose: 'Field et al. 2018' },
+    {
+      what: 'Birds',
+      said: 'only ground-dwellers',
+      where: 'worldwide',
+      whose: '[Field et al. 2018](field2018)',
+    },
   ],
   says: 'Regional counts.',
 };
@@ -33,9 +39,11 @@ describe('landView', () => {
   it('says each study’s figure, where it was counted and whose', () => {
     expect(root.querySelector('figcaption')?.textContent).toBe(LAND.title);
     expect(rows.map((row) => row.querySelector('.loss-land-text')?.textContent)).toEqual([
-      'Lizards and snakes: 83% of species, western North America (Longrich et al. 2012)',
-      'Leaf fossils: 50–60% of species, North Dakota (Someone 2004)',
-      'Birds: only ground-dwellers, worldwide (Field et al. 2018)',
+      plainText(
+        'Lizards and snakes: 83% of species, western North America ([Longrich et al. 2012](longrich2012))',
+      ),
+      plainText('Leaf fossils: 50–60% of species, North Dakota ([Someone 2004](someone2004))'),
+      plainText('Birds: only ground-dwellers, worldwide ([Field et al. 2018](field2018))'),
     ]);
     expect(root.querySelector('.loss-land-says')?.textContent).toBe('Regional counts.');
   });

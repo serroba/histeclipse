@@ -67,6 +67,7 @@ describe('citations in prose (#1620)', () => {
     expect(bareCitations('Kangaroo & Echidna Shelter, Marcellino & Pietro, Day & Haghe')).toEqual(
       [],
     );
+    expect(bareCitations('Jupiter & Saturn, Earth & the Moon')).toEqual([]);
     // An author's name before a year is still one, whatever comes before it in lower case.
     expect(
       bareCitations('by Schoch (1926), by Pease and Michelson (1920), Heiri & Davis 2020'),

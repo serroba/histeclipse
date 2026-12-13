@@ -60,6 +60,9 @@ describe('the formation clock’s phases (#1218)', () => {
       formationPhases(4510, model).find((each) => each.id === 'theia');
     expect(theia('canonical')?.text).toContain('size of Mars');
     expect(theia('halfEarths')?.text).toContain('as large as the proto-Earth');
-    expect(theia('fastSpin')?.sources[0]?.name).toBe('Ćuk & Stewart 2012');
+    expect(theia('fastSpin')?.sources[0]).toMatchObject({
+      name: 'Ćuk & Stewart 2012',
+      url: 'https://doi.org/10.1126/science.1225542',
+    });
   });
 });

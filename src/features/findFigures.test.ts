@@ -96,7 +96,7 @@ describe('a find card’s links with its figure’s (#1686)', () => {
           { label: 'Smith et al. 2020', href: 'https://doi.org/10.1/x' },
           { label: 'Jones 2019', href: 'https://doi.org/10.1/y' },
         ],
-      ).map((link) => link.label),
-    ).toEqual(['Fig. 1a in Smith et al. 2020', 'Jones 2019']);
+      ),
+    ).toEqual([paper, { label: 'Jones 2019', href: 'https://doi.org/10.1/y' }]);
   });
 });

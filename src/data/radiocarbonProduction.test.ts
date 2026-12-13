@@ -18,7 +18,7 @@ const choice = <T extends { id: string }>(all: readonly T[], id: string): T => {
   return found;
 };
 
-describe('carbon-14 made by cosmic rays (Kovaltsov et al. 2012)', () => {
+describe('carbon-14 made by cosmic rays ([Kovaltsov et al. 2012](kovaltsov2012))', () => {
   it('matches the paper’s own rates for today’s field', () => {
     // The paper: 2.2 at the 2010 solar minimum, 1.1 at the 1990 maximum, 1.64 on average
     // for 1951–2010 (with the real field's shape, not a dipole's; a few % apart).

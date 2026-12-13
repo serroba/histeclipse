@@ -24,7 +24,7 @@ describe('what the extinctions took on land (#1483)', () => {
   it('shows the end-Triassic’s land both ways, and the plants’ record of the older two', () => {
     const triassic = LAND_LOSSES['end-triassic-extinction'];
     expect(
-      triassic?.rows.find(({ whose }) => plainText(whose) === 'Cribb et al. 2023')?.lost,
+      triassic?.rows.find(({ whose }) => whose === '[Cribb et al. 2023](cribb2023)')?.lost,
     ).toEqual([0.959, 0.959]);
     expect(plainText(triassic?.says ?? '')).toMatch(/Lucas \(2021\) finds none/);
     expect(LAND_LOSSES['late-devonian-extinction']?.says).toMatch(/Prestianni/);
@@ -57,22 +57,22 @@ describe('what the extinctions took on land (#1483)', () => {
     const plants = (LAND_LOSSES['end-permian-extinction']?.rows ?? []).filter(({ what }) =>
       /plant/i.test(what),
     );
-    expect(plants.map(({ whose }) => plainText(whose))).toEqual([
-      'Nowak et al. 2019',
-      'Cascales-Miñana et al. 2016',
+    expect(plants.map(({ whose }) => whose)).toEqual([
+      '[Nowak et al. 2019](nowak2019)',
+      '[Cascales-Miñana et al. 2016](cascalesMinana2016)',
     ]);
   });
 
   it('gives the K-Pg’s land and fresh water from the same rocks', () => {
     const montana = (LAND_LOSSES['k-pg-extinction']?.rows ?? []).filter(
-      ({ whose }) => plainText(whose) === 'Sheehan & Fastovsky 1992',
+      ({ whose }) => whose === '[Sheehan & Fastovsky 1992](sheehanFastovsky1992)',
     );
     expect(montana.map(({ lost }) => lost?.[0])).toEqual([0.88, 0.1]);
   });
 
   it('draws the insect orders the end-Permian took, from their paper (#1511)', () => {
     const orders = (LAND_LOSSES['end-permian-extinction']?.rows ?? []).find(
-      ({ whose }) => plainText(whose) === 'Labandeira & Sepkoski 1993',
+      ({ whose }) => whose === '[Labandeira & Sepkoski 1993](labandeiraSepkoski1993)',
     );
     expect(orders?.what).toBe('Insect orders');
     expect(orders?.lost).toEqual([8 / 27, 8 / 27]);
@@ -80,7 +80,7 @@ describe('what the extinctions took on land (#1483)', () => {
 
   it('draws the end-Permian’s four-limbed genera, with the doubt beside them (#1510)', () => {
     const permian = LAND_LOSSES['end-permian-extinction'];
-    const genera = permian?.rows.find(({ whose }) => plainText(whose) === 'Benton et al. 2013');
+    const genera = permian?.rows.find(({ whose }) => whose === '[Benton et al. 2013](benton2013)');
     expect(genera?.lost).toEqual([84 / 94, 84 / 94]);
     expect(permian?.says).toMatch(/Maxwell/);
   });

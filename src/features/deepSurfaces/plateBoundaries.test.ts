@@ -7,7 +7,7 @@ import type { BoundariesShown } from './plateBoundaryLayer';
 
 const INDEX = {
   schemaVersion: 1,
-  credit: 'Cao et al. (2024), CC BY 4.0',
+  credit: 'Cao et al. (2024), doi:10.5281/zenodo.13628813, CC BY 4.0',
   source: 'https://doi.org/10.5281/zenodo.13628813',
   stepMa: 5,
   oldestMa: 10,

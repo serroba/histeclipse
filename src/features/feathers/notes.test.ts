@@ -17,7 +17,7 @@ describe('the feathered animals’ notes (#1575)', () => {
     expect(unread?.claims.flatMap((claim) => claim.sources)).toEqual([]);
   });
 
-  it('lists in the layer’s why every source its notes, origins and finds cite (Lindgren et al. 2015 among them)', () => {
+  it('lists in the layer’s why every source its notes, origins and finds cite ([Lindgren et al. 2015](lindgren2015) among them)', () => {
     const cited = new Set([
       ...STORY_NOTES.flatMap((note) => note.claims.flatMap((claim) => claim.sources)),
       ...ORIGINS.flatMap((claim) => claim.sources),

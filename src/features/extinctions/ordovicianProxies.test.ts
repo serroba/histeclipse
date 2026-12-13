@@ -7,7 +7,7 @@ const MYR = 1e6 * 365.25 * 86_400;
 const inHirnantian = (seconds: number) => seconds > 0 && seconds < 1.4 * MYR;
 
 describe('the end-Ordovician’s tropical sea, measured (#1229)', () => {
-  it('keeps Finnegan et al.’s 38 unaltered samples from a million years before to ten after', () => {
+  it('keeps [Finnegan et al.](finnegan2011)’s 38 unaltered samples from a million years before to ten after', () => {
     for (const chart of [ORDOVICIAN_TEMPERATURES, ORDOVICIAN_CARBON_ISOTOPES]) {
       expect(chart.readings).toHaveLength(38);
       for (const each of chart.readings) {

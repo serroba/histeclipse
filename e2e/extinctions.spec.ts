@@ -66,8 +66,14 @@ test('the Mass extinctions layer marks the end-Permian’s places, and plays it 
     await expect(groups.filter({ hasText: 'Trilobites' })).toContainText('the last of them');
     // And the land beside the sea, study by study, the plants argued both ways (#1483).
     const land = clock.locator('.loss-land');
-    await expect(land.filter({ hasText: 'Plant fossils' })).toContainText('Nowak et al. 2019');
-    await expect(land.filter({ hasText: 'Plants:' })).toContainText('Cascales-Miñana et al. 2016');
+    await expect(
+      land.filter({ hasText: 'Plant fossils' }).getByRole('link', { name: 'Nowak et al. 2019' }),
+    ).toBeVisible();
+    await expect(
+      land
+        .filter({ hasText: 'Plants:' })
+        .getByRole('link', { name: 'Cascales-Miñana et al. 2016' }),
+    ).toBeVisible();
     // Each study is a link to its paper (#1622).
     await expect(land.filter({ hasText: 'Plant fossils' }).locator('a.cite')).toHaveAttribute(
       'href',
