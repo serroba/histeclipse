@@ -340,5 +340,9 @@
   },
   "public/schemas/solar-holocene.schema.json": {
     "Steinhilber et al.’s": "A served file's description in its JSON Schema, plain text for any reader of the schema; the file's header names the study beside its DOI."
+  },
+  "src/text/telescopePassages.test.ts": {
+    "(Backer 1982)": "A test that search reads a cited result as plain words; the telescope card and telescopes.json link the study.",
+    "Pease and Michelson (1920)": "A test that search reads a cited result as plain words; the telescope card and telescopes.json link the study."
   }
 }
