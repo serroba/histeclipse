@@ -349,5 +349,12 @@
   },
   "data-pipeline/tests/test_sediment_cores.py": {
     "Lu and Matsumoto 2005": "An upstream row fed to the pipeline's test, as the core database writes its authors, with no DOI."
+  },
+  "public/data/volcano-details.json": {
+    "Wood and Kienle, 1990": "Wood and Kienle's Volcanoes of North America (Cambridge University Press, 1990), a regional book quoted by GVP; it has no DOI on Crossref, and three DOI searches (#1671, #1711, #1724) found none.",
+    "Wood and Kienle 1990": "Wood and Kienle's Volcanoes of North America (Cambridge University Press, 1990), a regional book quoted by GVP; it has no DOI on Crossref, and three DOI searches (#1671, #1711, #1724) found none.",
+    "Wood and Kienle (1990)": "Wood and Kienle's Volcanoes of North America (Cambridge University Press, 1990), a regional book quoted by GVP; it has no DOI on Crossref, and three DOI searches (#1671, #1711, #1724) found none.",
+    "de Silva and Francis, 1991": "de Silva and Francis's Volcanoes of the Central Andes (Springer, 1991), a regional book quoted by GVP; no DOI for it was found on Crossref in three searches (#1671, #1711, #1724).",
+    "de Silva and Francis (1991)": "de Silva and Francis's Volcanoes of the Central Andes (Springer, 1991), a regional book quoted by GVP; no DOI for it was found on Crossref in three searches (#1671, #1711, #1724)."
   }
 }
