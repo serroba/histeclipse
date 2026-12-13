@@ -227,6 +227,8 @@ export const centreLayer = needing(['holdPoint'], (host): GlobeLayer<CentreInput
     update(next) {
       const toScene = host.spaceToScene();
       if (next === null || toScene === null) {
+        // Already hidden: nothing to let go of, and nothing to draw again.
+        if (!group.visible) return;
         group.visible = false;
         labels.show(null, group.matrix);
         host.holdPoint('centre', null);
