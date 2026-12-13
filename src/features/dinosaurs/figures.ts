@@ -57,7 +57,9 @@ export const DINOSAUR_FIGURES: StoryFigures<DinosaurId> = {
   herrerasaurus: {
     none: 'No photograph of the holotype, PVL 2566, was found: the Commons photographs show replicas and casts, and the papers read have no figure of it.',
   },
-  eodromaeus: { paper: 'martinez2011', figure: 'Fig. 2' },
+  eodromaeus: {
+    none: 'Its paper’s figure is drawn from casts and pencil drawings, not photographs of the bones, and Commons has only casts.',
+  },
   buriolestes: { paper: 'cabreira2016', figure: 'Fig. 1' },
   pisanosaurus: { paper: 'agnolinRozadilla2018', figure: 'Fig. 1' },
   'plateosaurus-trossingen': {

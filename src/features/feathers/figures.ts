@@ -40,9 +40,9 @@ export const FEATHER_FIGURES: StoryFigures<FeatherId> = {
     shows: 'The holotype, DLXH 1218, the whole skeleton on its slab with its feathers.',
   },
   psittacosaurus: {
-    commons: 'Psittacosaurus mongoliensis - Naturmuseum Senckenberg - DSC02251.JPG',
+    commons: 'Psittacosaurus SMF R 4970.jpg',
     shows:
-      'The Senckenberg Psittacosaurus, the original slab on display in Frankfurt, with the bristles of its tail.',
+      'The specimen SMF R 4970 under cross-polarised light, beside a drawing of it, from the colour study’s figure.',
   },
   microraptor: {
     commons: 'Microraptor gui holotype.png',
