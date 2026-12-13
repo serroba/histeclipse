@@ -24,7 +24,7 @@ import type {
   LayerAction,
 } from './feature';
 import { createFormation } from './formation';
-import { createOwnTime } from './ownTime';
+import { createOwnTime, type OwnTime } from './ownTime';
 
 export interface Features {
   /** The moment shown: `jdTT` in Terrestrial Time, or null before it is known. */
@@ -122,6 +122,21 @@ function firstDate(mounted: readonly { readonly shown: FeatureInstance }[]): Sto
   return null;
 }
 
+/** Each feature mounted, its clocks its own so they close with its layer (#1676). */
+function mountEach(
+  features: readonly Feature[],
+  core: FeatureCore,
+  capabilities: Capabilities,
+  ownTime: OwnTime,
+) {
+  return features.map((feature) => ({
+    feature,
+    shown: feature.mount(core, { ...capabilities, ownTime: ownTime.from(feature.id) }),
+    // Its names in the frame ledger (#1196), made once.
+    ledger: { show: `feature.${feature.id}`, deep: `feature.${feature.id}.deep` },
+  }));
+}
+
 export function mountFeatures(
   features: readonly Feature[],
   core: FeatureCore,
@@ -132,15 +147,11 @@ export function mountFeatures(
   const capabilities: Capabilities = { ...lent, ownTime };
   // The aeons begin with Earth and the Moon forming (#1218), on that clock.
   const formation = createFormation(capabilities, lessMotion);
-  const mounted = features.map((feature) => ({
-    feature,
-    shown: feature.mount(core, capabilities),
-    // Its names in the frame ledger (#1196), made once.
-    ledger: { show: `feature.${feature.id}`, deep: `feature.${feature.id}.deep` },
-  }));
+  const mounted = mountEach(features, core, capabilities, ownTime);
   return {
     show(state, jdTT) {
       if (jdTT === null) return;
+      ownTime.keep(state.layers);
       formation.show(state);
       for (const { shown, ledger } of mounted) {
         if (shown.show === undefined) continue;
@@ -152,6 +163,7 @@ export function mountFeatures(
     },
     redraw(state, previous, jdTT) {
       if (previous === null || jdTT === null) return;
+      ownTime.keep(state.layers);
       formation.show(state);
       for (const { feature, shown, ledger } of mounted) {
         if (shown.show === undefined) continue;
