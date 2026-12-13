@@ -206,6 +206,7 @@ const EARTH_BODY = /* glsl */ `
     float coast = ground.coast;
     float blur = ground.blur;
     vec3 color = ground.color;
+    color = withSwell(color, 1.0 - smoothstep(-blur, blur, coast));
     vec3 normal = normalize(vec3(-ground.steeper * ground.slope, 1.0));
     vec3 light = normalize(vec3(-1.0, 1.0, 1.4));
     float shade = dot(normal, light) / light.z;
