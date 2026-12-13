@@ -15,6 +15,7 @@ describe('the layers on the zoom rail (#1156)', () => {
       'plates',
       'snowball',
       'firstAnimals',
+      'firstLife',
       'temperature',
       'sealevel',
     ]);
@@ -62,10 +63,11 @@ describe('the layers on the zoom rail (#1156)', () => {
       'milkyWay',
       'snowball',
       'firstAnimals',
+      'firstLife',
       'temperature',
       'sealevel',
     ]);
-    const [plates, , , , temperature] = buttons;
+    const [plates, , , , , temperature] = buttons;
     expect(plates?.getAttribute('aria-pressed')).toBe('true');
     expect(temperature?.getAttribute('aria-pressed')).toBe('false');
     temperature?.click();

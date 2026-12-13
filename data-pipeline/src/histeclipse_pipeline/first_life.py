@@ -6,9 +6,9 @@ words and sources kept on the site's side (``src/features/firstLife/finds.ts``).
 each was found and its age.
 
 A place is the one its paper prints (Akilia's, the BASE 2A drill hole's, the WRL-1 and ABDP-9
-cores'), the one a paper on the same rocks prints (Isua, from the Author Correction to Allwood et
-al. 2018), the Paleobiology Database collection the find or its rocks are entered under (col:N),
-the middle of a map's frame (the White Mfolozi inlier, from Siahi 2017's Fig. 1), or, where none
+cores'), the one a paper on the same rocks prints (Isua, from an Author Correction,
+doi:10.1038/s41586-018-0759-x), the Paleobiology Database collection the find or its rocks are entered under (col:N),
+the middle of a map's frame (the White Mfolozi inlier, from a thesis's Fig. 1), or, where none
 gives a point, the place its paper names, from OpenStreetMap (Jack Hills, Inukjuak, Saglek Bay,
 Barberton, Kubuta, Meentheena, Boetsap). Some are a region's or a town's, and the cards say which.
 

@@ -1,0 +1,29 @@
+/* First life's colours (#1765), by the kind of evidence: carbon chemistry's charcoal blue, mats
+   and mounds' green, microfossils' amber, biomarkers' violet, the signs of oxygen's sky blue. A
+   dashed outline is disputed, a hollow one withdrawn (`ui/storyFinds.css`). The globe's marks,
+   the figure's dots and its key take them. */
+
+.empire-label.first-life-mark.is-evidence-carbon,
+.first-life-dot.is-evidence-carbon {
+  --find: rgb(150 165 200);
+}
+
+.empire-label.first-life-mark.is-evidence-mats,
+.first-life-dot.is-evidence-mats {
+  --find: rgb(90 195 130);
+}
+
+.empire-label.first-life-mark.is-evidence-microfossils,
+.first-life-dot.is-evidence-microfossils {
+  --find: rgb(235 175 80);
+}
+
+.empire-label.first-life-mark.is-evidence-biomarkers,
+.first-life-dot.is-evidence-biomarkers {
+  --find: rgb(195 130 235);
+}
+
+.empire-label.first-life-mark.is-evidence-oxygen,
+.first-life-dot.is-evidence-oxygen {
+  --find: rgb(90 190 240);
+}

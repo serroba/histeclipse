@@ -44,8 +44,8 @@ describe('the layers', () => {
     // (#1547), the caves (#1493), the feathered animals (#1575), the flowers (#1599), the
     // trees (#1602), the Milky Way, the sediment cores (#1502), the four-limbed animals (#1728),
     // those that went back to the sea (#1753), the first animals (#1757), the road to mammals
-    // (#1759) and flight (#1763).
-    expect(LAYERS.slice(-15)).toEqual([
+    // (#1759), flight (#1763) and first life (#1765).
+    expect(LAYERS.slice(-16)).toEqual([
       'fossils',
       'comets',
       'heliosphere',
@@ -61,6 +61,7 @@ describe('the layers', () => {
       'firstAnimals',
       'synapsids',
       'flight',
+      'firstLife',
     ]);
   });
 });
