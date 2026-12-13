@@ -9,6 +9,7 @@ import { amoc } from './amoc';
 import { asteroids } from './asteroids';
 import { comets } from './comets';
 import { heliosphere } from './heliosphere';
+import { milkyWay } from './milkyWay';
 import { boundaries } from './boundaries';
 import { carbonMade } from './carbonMade';
 import { dates } from './dates';
@@ -86,6 +87,7 @@ const ALL = [
   feathers,
   flowers,
   trees,
+  milkyWay,
 ] as const;
 
 export type Layer = (typeof ALL)[number]['id'];
@@ -116,7 +118,7 @@ export interface LayerGroup {
 export const LAYER_GROUPS: readonly LayerGroup[] = [
   {
     name: 'Space',
-    layers: [eclipses, orbits, spacecraft, asteroids, comets, heliosphere, telescopes],
+    layers: [eclipses, orbits, spacecraft, asteroids, comets, heliosphere, milkyWay, telescopes],
   },
   { name: 'Earth', layers: [rocks, plates, impacts, volcanoes, snowball, caves] },
   { name: 'Life', layers: [fossils, extinctions, feathers, flowers, trees] },
