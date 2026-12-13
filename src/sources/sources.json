@@ -329,7 +329,7 @@
   "batchelor": {
     "name": "Batchelor et al. 2019",
     "kind": "paper",
-    "url": "https://osf.io/7jen3/",
+    "url": "https://doi.org/10.17605/OSF.IO/7JEN3",
     "licence": "No licence stated"
   },
   "bateman2026": {
@@ -769,7 +769,7 @@
   "cliopatria": {
     "name": "Cliopatria",
     "kind": "dataset",
-    "url": "https://github.com/Seshat-Global-History-Databank/cliopatria",
+    "url": "https://doi.org/10.5281/zenodo.23128623",
     "licence": "CC BY 4.0"
   },
   "co2pip": {
@@ -1152,7 +1152,7 @@
   "etopo1": {
     "name": "ETOPO1",
     "kind": "dataset",
-    "url": "https://www.ncei.noaa.gov/products/etopo-global-relief-model",
+    "url": "https://doi.org/10.7289/V5C8276M",
     "licence": "NOAA, public domain"
   },
   "etopo2022": {
@@ -1207,7 +1207,7 @@
   "fashi2026": {
     "name": "FASHI DR2 (FAST Collaboration, 2026)",
     "kind": "paper",
-    "url": "https://arxiv.org/abs/2606.31539"
+    "url": "https://doi.org/10.48550/arXiv.2606.31539"
   },
   "fazan2020": {
     "name": "Fazan et al. 2020",
@@ -1520,7 +1520,7 @@
   "gwoscGw150914": {
     "name": "GWOSC: GW150914 (Figure 1 data)",
     "kind": "dataset",
-    "url": "https://gwosc.org/events/GW150914/",
+    "url": "https://doi.org/10.7935/K5MW2F23",
     "licence": "CC BY 4.0"
   },
   "gwoscGw170817": {
@@ -2324,7 +2324,7 @@
   "lolaHeights": {
     "name": "LOLA heights of the Moon (LDEM)",
     "kind": "dataset",
-    "url": "https://pds-geosciences.wustl.edu/missions/lro/lola.htm",
+    "url": "https://doi.org/10.17189/1520642",
     "licence": "NASA, public domain"
   },
   "lolaMoon": {
@@ -2598,7 +2598,7 @@
   "molaHeights": {
     "name": "MOLA heights of Mars (MEGDR)",
     "kind": "dataset",
-    "url": "https://pds-geosciences.wustl.edu/missions/mgs/megdr.html",
+    "url": "https://doi.org/10.17189/1519460",
     "licence": "NASA, public domain"
   },
   "molaMars": {
