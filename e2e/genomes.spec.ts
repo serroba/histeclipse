@@ -98,6 +98,35 @@ test('showing only what radiocarbon dated, from a region’s card, counts only t
   expect(problems).toEqual([]);
 });
 
+test('a person’s own radiocarbon measurement, from a region’s card, is carried across the curve (#1655) @acceptance', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const card = page.getByTestId('marker-card');
+  const globe = page.getByTestId('globe');
+  await test.step('Given a region’s radiocarbon card in 2500 BCE', async () => {
+    await page.goto('./?t=-2499-06-01T12:00&cam=48,15,3&layers=genomes');
+    await globeRendered(page);
+    await expect(globe).toHaveAttribute('data-genomes', /^[1-9]\d*$/);
+    await page.locator('.genome-cell:visible').first().click();
+    await card.getByRole('button', { name: 'How was this dated? Radiocarbon' }).click();
+  });
+  await test.step('When they carry one person’s age across the curve', async () => {
+    await card
+      .getByRole('button', { name: /^Carry .+’s age across the curve$/ })
+      .first()
+      .click();
+  });
+  await test.step('Then the curve’s card says whose measurement it is and how much carbon-14 was left', async () => {
+    const dating = page.getByRole('dialog', { name: 'How was this dated?' });
+    await expect(dating.getByTestId('dating-note')).toContainText(
+      /radiocarbon years.*(carbon-14 left|modern carbon measured).*Allen Ancient DNA Resource/,
+    );
+    await expect(dating.getByTestId('dating-result')).toContainText('IntCal20');
+  });
+  expect(problems).toEqual([]);
+});
+
 test('ancient genomes and radiocarbon dates stay on the globe while the years play, not resting', async ({
   page,
 }) => {

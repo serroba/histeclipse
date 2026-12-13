@@ -16,6 +16,8 @@ export interface Dating {
   readonly said?: (method: MethodId) => string | undefined;
   /** Open the radiocarbon calibration card, where the feature can. */
   readonly calibrate?: () => void;
+  /** Steps carrying the record's own radiocarbon measurements across the curve (#1655). */
+  readonly measured?: readonly RelatedStep[];
   /**
    * The record's card as it is now, for the way back: what loaded while a method's card was open
    * (a summary, a photo) shows. Without it, the card as it was.
@@ -72,7 +74,11 @@ export function withDating(
                 },
               }
             : {}),
-          related: [...(dating.only === undefined ? [] : [onlyStep(method, dating.only)]), back],
+          related: [
+            ...(method === 'radiocarbon' ? (dating.measured ?? []) : []),
+            ...(dating.only === undefined ? [] : [onlyStep(method, dating.only)]),
+            back,
+          ],
         });
       },
     };
