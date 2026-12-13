@@ -63,8 +63,10 @@
   cursor: pointer;
 }
 
-/* Folded (#1243), the panel keeps the moment, the phase's title, the slider and the controls: on
-   a phone it opens so, and the globe it draws shows above it. */
+/* Folded (#1243), the panel keeps the moment, the phase's title, what is left, the slider and the
+   controls: on a phone it opens so, and the globe it draws shows above it. The records, the
+   stages compared and the key wait behind More too (#1691), or on a phone the clock hid most of
+   the event it is about. */
 .strike-clock-fold {
   min-width: 44px;
   height: 44px;
@@ -89,7 +91,10 @@
     .loss-groups,
     .loss-lands,
     .loss-recoveries,
-    .proxy-says
+    .loss-history,
+    .proxy-charts,
+    .proxy-chart,
+    .strike-clock-legend
   ) {
   display: none;
 }
@@ -118,18 +123,6 @@
 @media (max-width: 600px) {
   .strike-clock-when {
     font-size: 18px;
-  }
-}
-
-/* A short screen, as the first iPhone SE's (#1301): folded, the globe's key waits behind More and
-   the record's plot is lower, so the moment, its losses, the record and the slider fit unscrolled. */
-@media (max-height: 600px) {
-  .strike-clock[data-folded] .strike-clock-legend {
-    display: none;
-  }
-
-  .strike-clock[data-folded] .proxy-plot {
-    height: 40px;
   }
 }
 
