@@ -18,7 +18,7 @@ export interface PeriodEvidence {
 
 /** What the globe is before the surface maps: outlines back to 1.8 billion years, then sketches. */
 const OUTLINED =
-  'There are no surface maps this far back: the globe sketches competing hypotheses, and Plates outlines Cao et al.’s continents.';
+  'There are no surface maps this far back: the globe sketches competing hypotheses, and Plates outlines [Cao et al.](cao2024)’s continents.';
 const SKETCHED =
   'No reconstruction reaches this far back: the globe sketches what competing hypotheses say.';
 
@@ -82,7 +82,7 @@ export const PERIOD_EVIDENCE: Readonly<Record<string, PeriodEvidence>> = {
   Statherian: {
     map: `Nuna (Columbia) stands assembled. ${OUTLINED}`,
     evidence:
-      'Its core, of Laurentia, Baltica and Siberia, is pinned together by palaeomagnetism; Cao et al.’s plate model, the one Plates outlines, begins at 1.8 billion years.',
+      'Its core, of Laurentia, Baltica and Siberia, is pinned together by palaeomagnetism; [Cao et al.](cao2024)’s plate model, the one Plates outlines, begins at 1.8 billion years.',
     sources: ['evans2011', 'zhao2002', 'cao2024'],
   },
   Calymmian: {

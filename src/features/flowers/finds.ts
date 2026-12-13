@@ -9,6 +9,7 @@
  * Pure.
  */
 
+import type { FindFigure } from '../findFigures';
 import type { SourceId } from '../../sources/registry';
 import { JURASSIC_CLAIMS } from './jurassicClaims';
 
@@ -33,6 +34,8 @@ export type FlowerBranch =
   | 'gymnosperms';
 
 export interface FlowerFind {
+  /** The picture its card shows, chosen by hand (#1685). */
+  readonly figure?: FindFigure;
   /** As `flowers.json` names its place. */
   readonly id: string;
   readonly name: string;

@@ -209,6 +209,48 @@ describe('the camera rig', () => {
     expect(fromMoon).toBeCloseTo(5 * BODY_RADIUS.moon);
   });
 
+  it('Given a figure tapped in the sky, Then the camera waits for it, then flies, not jumps, to orbit its middle', () => {
+    const { rig, camera, frames, controls } = setUp();
+    rig.place({ target: { latitude: 0, longitude: 0 }, distance: 3 });
+    rig.setFocus('figure');
+    const before = camera.position.clone();
+    rig.glideTo({ target: { latitude: 0, longitude: 90 }, distance: 2e9 });
+    const middle = new Vector3(5e8, 0, 0);
+    frames.holdFigure(middle);
+    rig.settleFocus();
+    // Still near Earth: the flight starts on the next frame.
+    expect(camera.position.distanceTo(before)).toBeLessThan(1e-9);
+    settle(rig);
+    expect(camera.position.distanceTo(middle)).toBeCloseTo(2e9, -2);
+    expect(controls.target.distanceTo(middle)).toBeLessThan(1e-6);
+    // Asked again, held: flown again.
+    rig.glideTo({ target: { latitude: 0, longitude: 0 }, distance: 3e9 });
+    expect(camera.position.distanceTo(middle)).toBeCloseTo(2e9, -2);
+    settle(rig);
+    expect(camera.position.distanceTo(middle)).toBeCloseTo(3e9, -2);
+  });
+
+  it('Given a figure already held, When it is focused, Then the camera turns to it from where it is', () => {
+    const { rig, camera, frames } = setUp();
+    rig.place({ target: { latitude: 0, longitude: 0 }, distance: 3 });
+    const middle = new Vector3(0, 0, 400);
+    frames.holdFigure(middle);
+    const from = camera.position.distanceTo(middle);
+    rig.setFocus('figure');
+    settle(rig);
+    expect(camera.position.distanceTo(middle)).toBeCloseTo(from, 6);
+  });
+
+  it('Given a link to a figure, Then once it is held the camera is placed at once', () => {
+    const { rig, camera, frames } = setUp({
+      focus: 'figure',
+      start: { target: { latitude: 0, longitude: 0 }, distance: 1e9 },
+    });
+    frames.holdFigure(new Vector3(1e8, 0, 0));
+    rig.settleFocus();
+    expect(camera.position.distanceTo(new Vector3(1e8, 0, 0))).toBeCloseTo(1e9, -2);
+  });
+
   it('Given a grab, Then an automatic flight stops where it is', () => {
     const { rig, camera, controls } = setUp();
     rig.place({ target: { latitude: 0, longitude: 0 }, distance: 3 });

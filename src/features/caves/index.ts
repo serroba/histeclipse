@@ -21,12 +21,7 @@ import { onlyDatedCaves } from './datedOnly';
 
 /** The note under the bar: what is marked, and the source. */
 function note(marks: readonly CaveMark[], total: number): DeepNotePart[] {
-  return [
-    cavesText(marks, total),
-    ' Source: ',
-    { text: 'SISALv3', href: 'https://doi.org/10.5287/ora-2nanwp4rk' },
-    ' (Kaushal et al. 2024, CC BY 4.0).',
-  ];
+  return [cavesText(marks, total), ' Source: [SISALv3 (Kaushal et al. 2024)](sisal) (CC BY 4.0).'];
 }
 
 export const cavesFeature = feature({

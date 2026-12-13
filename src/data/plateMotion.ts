@@ -96,5 +96,5 @@ export function motionText(data: PlateMotion, ma: number): string | null {
   const list = moves
     .map((move) => `${move.name} ${String(Math.round(move.km))} km ${compass(move.bearing)}`)
     .join(', ');
-  return `Since then the plates have moved, relative to Earth’s spin axis in Cao et al.’s (2024) model: ${list}. Too little to see on the whole globe; the map is today’s.`;
+  return `Since then the plates have moved, relative to Earth’s spin axis in [Cao et al.’s (2024)](cao2024) model: ${list}. Too little to see on the whole globe; the map is today’s.`;
 }

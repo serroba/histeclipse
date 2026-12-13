@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { type LineSegments, PerspectiveCamera, Scene, type Vector3 as ThreeVector } from 'three';
+import { type LineSegments, Matrix4, PerspectiveCamera, Scene, Vector3 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { DepthStar } from '../../data/figureDepths';
@@ -50,23 +50,25 @@ function host(toScene: ((km: Triple) => Triple) | null) {
   const scene = new Scene();
   const container = document.createElement('div');
   const hooks: (() => void)[] = [];
-  const laidOut: { scene: ThreeVector }[][] = [];
+  const holdFigure = vi.fn<(middle: Vector3 | null) => void>();
+  const laidOut: { scene: Vector3 }[][] = [];
   const fake = {
     scene,
     camera: new PerspectiveCamera(35, 1, 1e-4, 2e15),
     container,
     pickable: vi.fn(),
     afterRender: (hook: () => void) => hooks.push(hook),
-    layOutNames: (names: { scene: ThreeVector }[]) => {
+    layOutNames: (names: { scene: Vector3 }[]) => {
       laidOut.push(names);
     },
     requestRender: vi.fn(),
     spaceToScene: () => toScene,
-  } as unknown as LayerHost;
+    holdFigure,
+  } as unknown as LayerHost<'holdFigure'>;
   const frame = () => {
     for (const hook of hooks) hook();
   };
-  return { fake, scene, container, laidOut, frame };
+  return { fake, scene, container, laidOut, frame, holdFigure };
 }
 
 const SUN_KM: Triple = [1.2e8, -8e7, -3.5e7];
@@ -74,7 +76,7 @@ const toScene = (km: Triple): Triple => [km[0] / 6378, km[1] / 6378, km[2] / 637
 
 describe('a figure in the globe’s own space', () => {
   it('draws it on the Galaxy’s layer, placed about the Sun, named at its middle', () => {
-    const { fake, scene, container, laidOut, frame } = host(toScene);
+    const { fake, scene, container, laidOut, frame, holdFigure } = host(toScene);
     const layer = figureLayer(fake);
     const group = scene.getObjectByName('constellation-in-space');
     expect(group?.visible).toBe(false);
@@ -87,6 +89,12 @@ describe('a figure in the globe’s own space', () => {
     const lines = group?.children[0] as LineSegments | undefined;
     expect(lines?.geometry.getAttribute('position').count).toBe(4);
     expect(laidOut.at(-1)).toHaveLength(1);
+    // The camera orbits its middle, 100 ly along each axis from the Sun, through the matrix.
+    const middle = new Vector3(10 / 3, 100 / 3, 200 / 3).applyMatrix4(
+      group?.matrix ?? new Matrix4(),
+    );
+    const held = holdFigure.mock.calls.at(-1)?.[0];
+    expect(held?.distanceTo(middle)).toBeLessThan(1e-6 * middle.length());
     const name = () => container.querySelector<HTMLElement>('.figure-space-name');
     expect([name()?.textContent, name()?.dataset['pick']]).toEqual(['Test', 'galaxy:figure']);
     // The same figure again is moved, not built again; another is built afresh.
@@ -102,6 +110,7 @@ describe('a figure in the globe’s own space', () => {
     // None: hidden, its name gone.
     layer.update(null);
     expect(group?.visible).toBe(false);
+    expect(holdFigure).toHaveBeenLastCalledWith(null);
   });
 
   it('waits for the scene’s map of space', () => {

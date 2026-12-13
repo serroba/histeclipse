@@ -11,7 +11,7 @@ export const boundaries = layer({
   label: 'Planetary boundaries',
   summary: 'The nine planetary boundaries, and how far each is crossed.',
   about:
-    'The nine Earth-system processes that keep the planet in a Holocene-like state, each with a boundary to human pressure, as a wheel beside the globe: where each control variable stood in the latest assessment of the year shown, inside its safe space, in the zone of increasing risk, or in the high-risk zone. From 2026 the Planetary Health Check 2026, with Richardson et al. (2023) beside it to compare; from 2023 to 2025, Richardson et al. alone.',
+    'The nine Earth-system processes that keep the planet in a Holocene-like state, each with a boundary to human pressure, as a wheel beside the globe: where each control variable stood in the latest assessment of the year shown, inside its safe space, in the zone of increasing risk, or in the high-risk zone. From 2026 the Planetary Health Check 2026, with [Richardson et al. (2023)](richardson2023) beside it to compare; from 2023 to 2025, [Richardson et al.](richardson2023) alone.',
   spans: ['years'],
   reach: `Two assessments, not a record through time: Richardson et al. (2023), shown from 2023, and the Planetary Health Check 2026, from 2026 to ${String(PRESENT_YEAR)}.`,
   covers: { years: [2023, PRESENT_YEAR] },
