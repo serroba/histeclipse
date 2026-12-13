@@ -27,6 +27,7 @@ import {
   type ImpactModel,
   type LandModel,
   type WaterModel,
+  type WaterStrike,
 } from '../../deepTime/sketch';
 import { EARTH_AGE_MA, type ViewState } from '../../state/viewState';
 import type { Capabilities } from '../feature';
@@ -34,7 +35,8 @@ import type { OwnTimeEvent } from '../ownTime';
 import { DEFAULT_THEIA_MODEL, THEIA_CHOICES, type TheiaModel } from '../../deepTime/theia';
 import { COOLING_CHOICES, DEFAULT_COOLING_MODEL, type CoolingModel } from '../../deepTime/cooling';
 import { DEFAULT_GROWTH_MODEL, earthRadius, type GrowthModel } from '../../deepTime/growth';
-import { RAIN_YEARS, surfaceAt } from './coolingModel';
+import { outgassing, RAIN_YEARS, surfaceAt, type Surface } from './coolingModel';
+import { boilingStrike, BOILINGS } from './oceanBoiling';
 import { inView, strikeSpec } from '../../deepTime/waterStrike';
 import type { ImpactSpec } from '../../globe/impactAnimation';
 import { coolingSkin } from './coolingSkin';
@@ -67,7 +69,7 @@ export const COOLING_DISTANCE = 3.4;
 
 /** What the clock draws to illustrate, not measure. */
 const DRAWN =
-  'Illustration: Earth grows as the model on the rail has it, thinning the swarm round it, whose pieces are drawn far larger than they were; the impact goes as the scenario on the rail has it, its sizes, speed and distances from the papers, the paths, glow and turning invented. The faint circle is the Roche limit, inside which Earth’s tides kept the leftover disc from gathering into a moon. White is hottest; the Moon greys as it crusts. Earth’s cooling is drawn close up: the melt, its crust, the steam and the ocean’s patches are invented in shape, its stages timed from the papers; the rain, a few thousand years, is drawn over a second or so. The clock slows at its key moments to be read; the slider and dates keep their true scale.';
+  'Illustration: Earth grows as the model on the rail has it, thinning the swarm round it, whose pieces are drawn far larger than they were; the impact goes as the scenario on the rail has it, its sizes, speed and distances from the papers, the paths, glow and turning invented. The faint circle is the Roche limit, inside which Earth’s tides kept the leftover disc from gathering into a moon. White is hottest; the Moon greys as it crusts. Earth’s cooling is drawn close up: the melt, its crust, the steam and the ocean’s patches are invented in shape, its stages timed from the papers; the rain, a few thousand years, is drawn over a second or so. Where the water is Earth’s own, steam vents from the melt in plumes; where delivered, icy bodies land on the ocean in puffs of steam, as many as drawn, not counted. Two impacts boil the ocean away, at invented dates, each played over a few seconds as the clock passes it. The clock slows at its key moments to be read; the slider and dates keep their true scale.';
 
 /**
  * Where the camera stands, Earth radii, `seconds` after the impact: close enough to see the Moon
@@ -78,10 +80,33 @@ export function standOff(seconds: number): number {
   return seconds < COOLING_CLOSE ? RECEDED_DISTANCE : COOLING_DISTANCE;
 }
 
+/** Once the ocean has first rained out, Ma, for an impact at `impactMa` freezing as `cool` has it. */
+function oceanMa(impactMa: number, cool: CoolingModel): number {
+  return formationMa(impactMa, (COOLING_CHOICES[cool].years + RAIN_YEARS) * YEAR);
+}
+
+/** The delivered water's icy strikes the clock plays: after the ocean, on the side in view. */
+function icyPassed(from: number, to: number, ocean: number): readonly WaterStrike[] {
+  return waterStrikesPassed(from, to).filter(
+    (strike) => strike.ma < ocean && inView(strike, IMPACT_VIEW),
+  );
+}
+
 /**
- * The delivered water's icy strikes on the clock (#1731), played by `play` as the clock passes
- * them, once the ocean has rained out, on the side in view: deep time no longer plays through
- * them, the clock running to the Hadean's end. None for Earth's own water, or less motion.
+ * When the first icy strike lands on the ocean, seconds after an impact at `impactMa`, for the
+ * clock to linger at (#1732); null if none does.
+ */
+export function firstIcyStrike(impactMa: number, cool: CoolingModel): number | null {
+  const [first] = icyPassed(impactMa, HADEAN_END_MA, oceanMa(impactMa, cool));
+  return first === undefined ? null : formationSeconds(impactMa, first.ma);
+}
+
+/**
+ * The strikes on the clock, played by `play` as the clock passes them: the delivered water's
+ * icy strikes once the ocean has rained out, on the side in view (#1731), deep time no longer
+ * playing through them; and the impacts that boil the ocean, whatever the water (#1732). None
+ * played backwards, or for a reader who asks for less motion. Each frame it says which boiling
+ * impact was last passed, for the skin to boil the ocean: none once moved back before it.
  */
 export function icyStrikes(
   impactMa: number,
@@ -89,29 +114,46 @@ export function icyStrikes(
   water: WaterModel,
   play: (spec: ImpactSpec) => void,
   lessMotion: boolean,
-): (seconds: number) => void {
-  // Once the ocean has rained out, Ma.
-  const oceanMa = formationMa(impactMa, (COOLING_CHOICES[cool].years + RAIN_YEARS) * YEAR);
+): (seconds: number) => number | null {
+  const ocean = oceanMa(impactMa, cool);
   // Deep time's moment at the frame before: the strikes since are passed.
   let last: number | null = null;
+  // The boiling impact last passed, while the clock stays after it.
+  let boil: number | null = null;
+  const strike = (from: number, ma: number): void => {
+    BOILINGS.forEach((boiling, index) => {
+      if (boiling.ma > from || boiling.ma <= ma) return;
+      play(boilingStrike(boiling));
+      boil = index;
+    });
+    if (water !== 'delivered') return;
+    const passed = icyPassed(from, ma, ocean);
+    for (const icy of passed.slice(-STRIKES_PER_FRAME)) play(strikeSpec(icy));
+  };
   return (seconds) => {
     const ma = formationMa(impactMa, seconds);
     const from = last;
     last = ma;
-    if (water !== 'delivered' || lessMotion || from === null || ma >= from) return;
-    const passed = waterStrikesPassed(from, ma).filter(
-      (strike) => strike.ma < oceanMa && inView(strike, IMPACT_VIEW),
-    );
-    for (const strike of passed.slice(-STRIKES_PER_FRAME)) play(strikeSpec(strike));
+    // Moved back before it, it is undone.
+    if (boil !== null && ma > (BOILINGS[boil]?.ma ?? 0)) boil = null;
+    if (!lessMotion && from !== null && ma < from) strike(from, ma);
+    return boil;
   };
 }
 
-/** Earth's surface cooling `seconds` after an impact at `impactMa`, and its land; none before. */
-function coolingAt(impactMa: number, cool: CoolingModel, land: LandModel, seconds: number) {
-  const surface = surfaceAt(seconds / YEAR, COOLING_CHOICES[cool].years);
-  return surface === null
-    ? null
-    : { surface, land: landShare(land, formationMa(impactMa, seconds)) };
+/**
+ * Earth's surface `seconds` after an impact at `impactMa`, as the rail's answers have it, and
+ * its land; none before. Earth's own water vents from it (#1732).
+ */
+export function coolingAt(
+  impactMa: number,
+  answers: { readonly cool: CoolingModel; readonly land: LandModel; readonly water: WaterModel },
+  seconds: number,
+): { readonly surface: Surface; readonly land: number } | null {
+  const cooled = surfaceAt(seconds / YEAR, COOLING_CHOICES[answers.cool].years);
+  if (cooled === null) return null;
+  const vented = answers.water === 'inherited' ? outgassing(cooled) : cooled;
+  return { surface: vented, land: landShare(answers.land, formationMa(impactMa, seconds)) };
 }
 
 /**
@@ -135,7 +177,10 @@ export function formationEvent(
     key: FORMATION_KEY,
     title: 'Earth and the Moon forming, in their own time',
     phases,
-    lingers: formationLingers(phases),
+    lingers: formationLingers(
+      phases,
+      water === 'delivered' ? firstIcyStrike(impactMa, cool) : null,
+    ),
     scale: formationScale(impactMa),
     offer: 'Watch Earth and the Moon form',
     drawn: DRAWN,
@@ -183,8 +228,9 @@ export function formationEvent(
           size.update(seconds < 0 ? earthRadius(growth, myr, hit.protoEarth) : null);
           // The disc round it until Theia comes in.
           disc.update(drawn ? null : { myr, growth });
-          strikes(seconds);
-          cooling.update(coolingAt(impactMa, cool, land, seconds));
+          const boil = strikes(seconds);
+          const surface = coolingAt(impactMa, { cool, land, water }, seconds);
+          cooling.update(surface === null ? null : { ...surface, boil });
         },
         end() {
           impact.update(null);

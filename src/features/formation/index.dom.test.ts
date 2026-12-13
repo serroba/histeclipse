@@ -7,6 +7,8 @@ import {
   COOLING_CLOSE,
   COOLING_DISTANCE,
   createFormation,
+  coolingAt,
+  firstIcyStrike,
   formationEvent,
   icyStrikes,
   opensFormation,
@@ -222,6 +224,50 @@ describe('the water arriving on the clock (#1731)', () => {
     rewind(110 * MYR);
     rewind(2 * MYR);
     expect(back).not.toHaveBeenCalled();
+  });
+
+  it('lingers at the first icy strike to land on the ocean, after the ocean has rained out (#1732)', () => {
+    const first = firstIcyStrike(4510, 'steam');
+    expect(first).not.toBeNull();
+    expect(first ?? 0).toBeGreaterThan(1.5 * MYR);
+    expect(
+      formationEvent('early', 'slow', 'canonical', 'dhuime', 'steam', 'delivered').lingers,
+    ).toContain(first);
+    expect(
+      formationEvent('early', 'slow', 'canonical', 'dhuime', 'steam', 'inherited').lingers,
+    ).not.toContain(first);
+  });
+
+  it('plays the ocean-boiling impacts as the clock passes them, whatever the water (#1732)', () => {
+    for (const water of ['inherited', 'delivered'] as const) {
+      const play = vi.fn();
+      const at = icyStrikes(4510, 'steam', water, play, false);
+      at((4510 - 4201) * MYR);
+      at((4510 - 4199) * MYR);
+      expect(play).toHaveBeenCalledWith(expect.objectContaining({ worldwide: 1 }));
+    }
+  });
+
+  it('says which boiling impact was last passed, none once moved back before it (#1732)', () => {
+    const at = icyStrikes(4510, 'steam', 'inherited', vi.fn(), false);
+    expect(at((4510 - 4201) * MYR)).toBeNull();
+    expect(at((4510 - 4199) * MYR)).toBe(0);
+    expect(at((4510 - 4150) * MYR)).toBe(0);
+    expect(at((4510 - 4099) * MYR)).toBe(1);
+    expect(at((4510 - 4300) * MYR)).toBeNull();
+    // Not for a reader who asks for less motion.
+    const still = icyStrikes(4510, 'steam', 'inherited', vi.fn(), true);
+    still((4510 - 4201) * MYR);
+    expect(still((4510 - 4199) * MYR)).toBeNull();
+  });
+
+  it('draws Earth’s own water venting from the melt, not the delivered water (#1732)', () => {
+    const answers = { cool: 'steam', land: 'dhuime' } as const;
+    expect(
+      coolingAt(4510, { ...answers, water: 'inherited' }, 100 * YEAR)?.surface.outgas,
+    ).toBeGreaterThan(0.5);
+    expect(coolingAt(4510, { ...answers, water: 'delivered' }, 100 * YEAR)?.surface.outgas).toBe(0);
+    expect(coolingAt(4510, { ...answers, water: 'inherited' }, -1)).toBeNull();
   });
 
   it('plays none for Earth’s own water, or for a reader who asks for less motion', () => {

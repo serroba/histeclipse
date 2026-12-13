@@ -25,6 +25,7 @@
 import { Mesh, ShaderMaterial, SphereGeometry, type IUniform, type Texture } from 'three';
 
 import type { LayerFactory } from '../../globe/layerHost';
+import { boiled } from './oceanBoiling';
 import { LAVA_SKIN_FILES, loadSkin, SKIN_GLSL, SKIN_NOISE, SKIN_RADIUS } from '../../globe/skin';
 import type { Surface } from './coolingModel';
 
@@ -33,10 +34,18 @@ export const CLOUD_RADIUS = 1.015;
 /** How long the drawing takes to reach a new moment, seconds of real time: about this, eased. */
 const SETTLE_SECONDS = 0.8;
 
-/** What the skin is given: the surface, and the share of it that is land once it is ocean. */
+/** How long an ocean-boiling impact plays on the skin, seconds of real time (#1732). */
+const BOIL_SECONDS = 5;
+
+/**
+ * What the skin is given: the surface, the share of it that is land once it is ocean, and the
+ * ocean-boiling impact last passed, by its number (#1732): a new one plays its boiling and rain
+ * back over `BOIL_SECONDS` of real time, a few thousand years being a sliver of the clock.
+ */
 export interface Cooling {
   readonly surface: Surface;
   readonly land: number;
+  readonly boil?: number | null;
 }
 
 const VERTEX = /* glsl */ `
@@ -174,6 +183,7 @@ const CLOUD = /* glsl */ `
   uniform float steam;
   uniform float heat;
   uniform float melt;
+  uniform float outgas;
   uniform float churn;
   varying vec3 vLocal;
   varying vec3 vWorld;
@@ -188,25 +198,38 @@ const CLOUD = /* glsl */ `
     // Covered where the puffs stand above a level the steam sets: thick steam, nearly all.
     float level = mix(0.7, -0.05, steam);
     float cover = smoothstep(level - 0.15, level + 0.2, puffs);
+    // Steam venting from the melt and young crust in plumes, Earth's own water (#1732): scattered
+    // vents, each a puff that swells and fades as the melt churns, patchy rather than a sheet.
+    float plumes = 0.0;
+    if (outgas > 0.0) {
+      vec3 ventAt = n * 30.0 + vec3(0.0, churn * 0.12, 0.0);
+      float vents = smoothstep(0.1, 0.22, octaves(ventAt, 2));
+      float pulse = 0.6 + 0.4 * sin(churn * 1.7 + 40.0 * octaves(n * 5.0, 1));
+      plumes = vents * pulse * outgas;
+      cover = max(cover, plumes);
+    }
     vec3 view = normalize(cameraPosition - vWorld);
     float edge = pow(1.0 - abs(dot(normalize(vWorld), view)), 3.0);
     // Close down, the cloud clears so the ground can be seen.
     float away = distance(cameraPosition, vWorld);
     float near = smoothstep(0.02, 0.25, away);
-    float alpha = clamp(cover * mix(0.3, 0.75, steam) + edge * 0.35 * steam, 0.0, 0.85) * near;
+    float alpha =
+      clamp(cover * mix(0.3, 0.75, steam) + edge * 0.35 * steam + 0.5 * plumes, 0.0, 0.9) * near;
     if (alpha < 0.01) discard;
     // Steam over the melt is warmed by it, orange-grey; white once the melt has crusted over.
     vec3 white = mix(vec3(0.86, 0.85, 0.83), vec3(0.62, 0.36, 0.24), heat * 0.7) * (0.75 + 0.4 * puffs);
     // Lit from below by the melt where the cloud is thin.
     vec3 under = vec3(0.95, 0.38, 0.1) * heat * (0.4 + 0.6 * melt);
     vec3 color = mix(white, under, 0.6 * (1.0 - cover) * min(1.0, heat * 1.5));
+    // The plumes white, lit hot at their feet.
+    color = mix(color, vec3(1.0, 0.98, 0.95), 0.8 * plumes);
     gl_FragColor = vec4(color, alpha);
     #include <colorspace_fragment>
   }
 `;
 
 /** The values the skin draws, eased towards each new moment's. */
-const DRAWN = ['melt', 'heat', 'steam', 'ocean', 'warmth'] as const;
+const DRAWN = ['melt', 'heat', 'steam', 'ocean', 'warmth', 'outgas'] as const;
 type Drawn = (typeof DRAWN)[number];
 
 /** The two shells, the ground's and the cloud's, drawn with `uniforms`. */
@@ -244,9 +267,11 @@ function createEasing(
   values: Record<Drawn, IUniform<number>>,
   churn: IUniform<number>,
   lessMotion: MediaQueryList,
-  drawn: () => void,
-): { toward(surface: Surface | null): void; stop(): void } {
+  drawn: (boiling: boolean) => void,
+): { toward(surface: Surface | null, boil?: number | null): void; stop(): void } {
   let target: Surface | null = null;
+  // The boiling playing: which, and when it began, ms.
+  let boil: { readonly id: number; readonly start: number } | null = null;
   let last: number | null = null;
   let frame: number | null = null;
   const settle = (now: number): void => {
@@ -256,14 +281,16 @@ function createEasing(
     last = now;
     if (!lessMotion.matches) churn.value += seconds;
     const keep = lessMotion.matches ? 0 : Math.exp(-seconds / (SETTLE_SECONDS / 3));
-    let moving = false;
+    const through = boil === null ? 1 : (now - boil.start) / (BOIL_SECONDS * 1000);
+    const toward = through < 1 ? boiled(target, Math.max(0, through)) : target;
+    let moving = through < 1;
     for (const name of DRAWN) {
-      const to = target[name];
+      const to = toward[name];
       const at = values[name].value;
       values[name].value = Math.abs(to - at) < 1e-3 ? to : to + (at - to) * keep;
       moving ||= values[name].value !== to;
     }
-    drawn();
+    drawn(through < 1);
     if (moving) frame = requestAnimationFrame(settle);
   };
   const stop = (): void => {
@@ -271,13 +298,17 @@ function createEasing(
     frame = null;
   };
   return {
-    toward(surface) {
+    toward(surface, passed = null) {
       if (surface === null) {
         target = null;
         last = null;
+        boil = null;
         stop();
         return;
       }
+      // A boiling newly passed plays; moved back before it, it stops. Never with less motion.
+      if (passed === null || lessMotion.matches) boil = null;
+      else if (boil?.id !== passed) boil = { id: passed, start: performance.now() };
       // Shown afresh: straight to the moment, not eased in from the last time it was shown.
       if (target === null) for (const name of DRAWN) values[name].value = surface[name];
       target = surface;
@@ -312,7 +343,8 @@ export function coolingSkinLayer(base: string): LayerFactory<Cooling | null> {
       values,
       churn,
       window.matchMedia('(prefers-reduced-motion: reduce)'),
-      () => {
+      (boiling) => {
+        host.container.dataset['coolingBoil'] = boiling ? 'on' : 'off';
         host.requestRender();
       },
     );
@@ -322,6 +354,7 @@ export function coolingSkinLayer(base: string): LayerFactory<Cooling | null> {
         ground.visible = cooling !== null;
         cloud.visible = cooling !== null;
         host.container.dataset['coolingSkin'] = cooling?.surface.stage ?? 'off';
+        if (cooling === null) host.container.dataset['coolingBoil'] = 'off';
         if (cooling !== null) land.value = cooling.land;
         // The skin is fetched the first time there is a surface to draw.
         if (cooling !== null && lavaDetail.value === null) {
@@ -335,7 +368,7 @@ export function coolingSkinLayer(base: string): LayerFactory<Cooling | null> {
           lavaDetail.value = detail;
           lavaNormals.value = normals;
         }
-        easing.toward(cooling?.surface ?? null);
+        easing.toward(cooling?.surface ?? null, cooling?.boil ?? null);
         host.requestRender();
       },
       dispose() {

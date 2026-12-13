@@ -269,3 +269,30 @@ test('after the impact the clock comes in close to watch Earth cool: melt, crust
   });
   expect(problems).toEqual([]);
 });
+
+test('late in the Hadean an impact boils the ocean away, and it rains back (#1732)', async ({
+  page,
+}) => {
+  test.slow();
+  const problems = collectProblems(page);
+  const globe = page.getByTestId('globe');
+  const clock = page.getByRole('dialog', { name: 'Earth and the Moon forming, in their own time' });
+  await test.step('Given deep time playing from just before the first boiling drawn', async () => {
+    await page.goto('./?ma=4215&scale=eons');
+    await globeRendered(page);
+    await page
+      .getByRole('navigation', { name: 'Deep time' })
+      .getByRole('button', { name: 'Play', exact: true })
+      .click();
+    await expect(clock).toBeVisible();
+    await expect(clock.locator('.strike-clock-drawn')).toContainText('Two impacts boil the ocean');
+  });
+  await test.step('Then the impact strikes, the clock slows, and the ocean boils into steam', async () => {
+    await expect(globe).toHaveAttribute('data-impact-worldwide', 'true', { timeout: 30_000 });
+    await expect(globe).toHaveAttribute('data-cooling-boil', 'on', { timeout: 30_000 });
+  });
+  await test.step('Then it rains back into the ocean', async () => {
+    await expect(globe).toHaveAttribute('data-cooling-boil', 'off', { timeout: 30_000 });
+  });
+  expect(problems).toEqual([]);
+});

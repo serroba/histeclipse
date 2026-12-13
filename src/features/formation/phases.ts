@@ -16,6 +16,7 @@ import { COOLING_CHOICES, DEFAULT_COOLING_MODEL, type CoolingModel } from '../..
 import { OLDEST_WATER_ZIRCON_MA } from '../../deepTime/sketch';
 import { DEFAULT_THEIA_MODEL, type TheiaModel } from '../../deepTime/theia';
 import { RAIN_YEARS } from './coolingModel';
+import { BOILINGS } from './oceanBoiling';
 import type { SourceId } from '../../sources/registry';
 import { phase, type EventPhase } from '../ownTime';
 
@@ -188,7 +189,7 @@ function evidence(impactMa: number, afterOcean: number): readonly EventPhase[] {
       'bombardment',
       at(4200),
       'The impacts keep coming: how many is argued',
-      'Bodies over 400 to 500 km across would boil the whole ocean, which then rains back over a few thousand years ([Sleep](sleep2010); [Sleep et al.](sleep1989)): from none to four such, before about 3,800 million years ago ([Zahnle et al.](zahnle2007)); oceans boiled again and again until about 4,000 million ([Marchi et al.](marchi2014)). Whether a late spike of impacts came 4,200 to 3,500 million years ago ([Bottke & Norman](bottkeNorman2017)) or the impacts only waned ([Boehnke & Harrison](boehnkeHarrison2016); [Morbidelli et al.](morbidelli2018)) is argued.',
+      'Bodies over 400 to 500 km across would boil the whole ocean, which then rains back over a few thousand years ([Sleep](sleep2010); [Sleep et al.](sleep1989)): from none to four such, before about 3,800 million years ago ([Zahnle et al.](zahnle2007)); oceans boiled again and again until about 4,000 million ([Marchi et al.](marchi2014)). Whether a late spike of impacts came 4,200 to 3,500 million years ago ([Bottke & Norman](bottkeNorman2017)) or the impacts only waned ([Boehnke & Harrison](boehnkeHarrison2016); [Morbidelli et al.](morbidelli2018)) is argued. Drawn: an impact boiling the ocean here, and another later, at dates invented.',
       [
         'sleep2010',
         'sleep1989',
@@ -198,6 +199,13 @@ function evidence(impactMa: number, afterOcean: number): readonly EventPhase[] {
         'boehnkeHarrison2016',
         'morbidelli2018',
       ],
+    ),
+    phase(
+      'ocean-boils-again',
+      at(BOILINGS[1]?.ma ?? 4100),
+      'The ocean boiled away, and raining back',
+      'Another body some 400 to 500 km across strikes: the ocean boils off into steam, the rock under it bared and hot, and the steam then rains back at about a metre a year, as hot rain near 350 °C, the surface clement again in a few thousand years ([Sleep](sleep2010)). Any life then would have had to survive deep in the rock ([Sleep et al.](sleep1989)). Oceans boiled like this until about 4,000 million years ago ([Marchi et al.](marchi2014)). The date is invented; the boiling, a few thousand years, is drawn over a few seconds.',
+      ['sleep2010', 'sleep1989', 'marchi2014'],
     ),
     phase(
       'oldest-rocks',
@@ -237,7 +245,10 @@ export function formationPhases(
  * The moments its play lingers at to be read (#1731), seconds since the impact: from the crust
  * closing over the melt to the oldest rocks.
  */
-export function formationLingers(phases: readonly EventPhase[]): readonly number[] {
+export function formationLingers(
+  phases: readonly EventPhase[],
+  firstIcyStrike: number | null = null,
+): readonly number[] {
   const keys = new Set([
     'crust',
     'rain',
@@ -247,9 +258,12 @@ export function formationLingers(phases: readonly EventPhase[]): readonly number
     'oldest-water',
     'hydrosphere',
     'bombardment',
+    'ocean-boils-again',
     'oldest-rocks',
   ]);
-  return phases.filter((each) => keys.has(each.id)).map((each) => each.from);
+  const at = phases.filter((each) => keys.has(each.id)).map((each) => each.from);
+  // The delivered water's first icy strike on the ocean (#1732).
+  return (firstIcyStrike === null ? at : [...at, firstIcyStrike]).sort((a, b) => a - b);
 }
 
 /** How Theia comes in, in the scenario chosen (#1220). */
