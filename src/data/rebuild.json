@@ -166,6 +166,11 @@
       "writes": ["public/data/flight.json"],
       "fetches": ["gws.gplates.org"]
     },
+    "histeclipse-pipeline first-life": {
+      "what": "write First life's finds' places, each where it lies today (no plate model reaches)",
+      "writes": ["public/data/first-life.json"],
+      "fetches": []
+    },
     "histeclipse-pipeline synapsids": {
       "what": "write the road to mammals' finds' places, and where each lay at its time (PALEOMAP)",
       "writes": ["public/data/synapsids.json"],

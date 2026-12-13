@@ -148,7 +148,12 @@ import { GenomesSchema } from './data/humanGenomes';
 import { RoutesSchema } from './data/humanRoutes';
 import { SpeciesSchema } from './data/humanSpecies';
 import { ExtinctionSitesSchema } from './data/extinctions';
-import { EdiacaranFindsSchema, StoryFindsSchema, PalaeozoicFindsSchema } from './data/storyFinds';
+import {
+  EdiacaranFindsSchema,
+  FirstLifeFindsSchema,
+  StoryFindsSchema,
+  PalaeozoicFindsSchema,
+} from './data/storyFinds';
 import { SnowballSitesSchema } from './data/snowball';
 import { CaveDatesSchema } from './data/caveDates';
 import { CavesSchema } from './data/caves';
@@ -377,6 +382,14 @@ const CONTRACTS: readonly Contract[] = [
       'Where each find of the Flight, four times story was made, from the argued Devonian jaws of Rhyniognatha and the first winged insects to the bats of the Eocene: from its paper or the Paleobiology Database; each place with its position every 5 million years back on the PALEOMAP reconstruction.',
     schema: PalaeozoicFindsSchema,
     files: ['flight.json'],
+  },
+  {
+    id: 'first-life',
+    title: 'Places of First life’s finds',
+    description:
+      'Where each find of the First life story was made, the earliest traces of life from the Jack Hills graphite, about 4,100 million years ago, to the whiff of oxygen before the Great Oxidation: from its paper, a paper on the same rocks, the Paleobiology Database or OpenStreetMap; each place where it lies today, unmoved at every step back, since no plate model reaches this far back.',
+    schema: FirstLifeFindsSchema,
+    files: ['first-life.json'],
   },
   {
     id: 'snowball',

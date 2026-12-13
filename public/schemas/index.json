@@ -290,6 +290,14 @@
       ]
     },
     {
+      "id": "first-life",
+      "title": "Places of First life’s finds",
+      "schema": "first-life.schema.json",
+      "files": [
+        "first-life.json"
+      ]
+    },
+    {
       "id": "flight",
       "title": "Places of Flight, four times’ finds",
       "schema": "flight.schema.json",
