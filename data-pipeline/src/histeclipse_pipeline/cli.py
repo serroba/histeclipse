@@ -155,6 +155,7 @@ from histeclipse_pipeline.spacecraft_paths import fetch_spacecraft_paths
 from histeclipse_pipeline.ssp_pathways import fetch_pathways
 from histeclipse_pipeline.telescope_pictures import fetch_pictures as fetch_telescope_pictures
 from histeclipse_pipeline.temperature_records import fetch_temperature_records
+from histeclipse_pipeline.tetrapods import fetch_tetrapods
 from histeclipse_pipeline.time_tree import fetch_time_trees
 from histeclipse_pipeline.timezones import fetch_timezones
 from histeclipse_pipeline.tree_of_life import fetch_tree_of_life
@@ -434,6 +435,12 @@ def flowers(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Write the flowering plants' finds' places, and where each lay at its time (PALEOMAP)."""
     count = fetch_flowers(args.out)
     return _say(f"wrote {count} flowering plants' finds' places to {args.out}")
+
+
+def tetrapods(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the four-limbed animals' finds' places, and where each lay at its time (PALEOMAP)."""
+    count = fetch_tetrapods(args.out)
+    return _say(f"wrote {count} four-limbed animals' finds' places to {args.out}")
 
 
 def trees(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1278,6 +1285,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "trees": (
         trees,
         "write the trees' finds' places, and where each lay at its time (PALEOMAP)",
+        "output JSON file",
+    ),
+    "tetrapods": (
+        tetrapods,
+        "write the four-limbed animals' finds' places, and where each lay at its time (PALEOMAP)",
         "output JSON file",
     ),
     "volcanoes": (

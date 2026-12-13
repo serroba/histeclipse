@@ -15,6 +15,7 @@ import { airFeature, platesFeature } from './deepSurfaces';
 import { FEATHERS_STORY, feathersFeature } from './feathers';
 import { FLOWERS_STORY, flowersFeature } from './flowers';
 import { TREES_STORY, treesFeature } from './trees';
+import { TETRAPODS_STORY, tetrapodsFeature } from './tetrapods';
 import { fossilsFeature } from './fossils';
 import { genomesFeature } from './genomes';
 import { humansFeature } from './humans';
@@ -58,7 +59,12 @@ export function earthShaderFor(
 }
 
 /** The features' stories the animals' finder offers above the animals (#1575). */
-export const FINDER_STORIES: readonly FinderStory[] = [FEATHERS_STORY, FLOWERS_STORY, TREES_STORY];
+export const FINDER_STORIES: readonly FinderStory[] = [
+  FEATHERS_STORY,
+  FLOWERS_STORY,
+  TREES_STORY,
+  TETRAPODS_STORY,
+];
 
 export const FEATURES: readonly Feature[] = [
   // First, in this order: their names and markers go on the globe before the others', as they did.
@@ -68,6 +74,7 @@ export const FEATURES: readonly Feature[] = [
   feathersFeature,
   flowersFeature,
   treesFeature,
+  tetrapodsFeature,
   snowballFeature,
   spacecraftFeature,
   asteroidsFeature,

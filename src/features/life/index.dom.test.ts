@@ -10,6 +10,7 @@ import { defaultViewState, type LifeStory, type ViewState } from '../../state/vi
 import { FEATHERS_STORY } from '../feathers';
 import { FLOWERS_STORY } from '../flowers';
 import { TREES_STORY } from '../trees';
+import { TETRAPODS_STORY } from '../tetrapods';
 import type { FinderStory } from '../feature';
 import { marksAt } from './marks';
 import type { LifeMarks } from './marksLayer';
@@ -716,5 +717,21 @@ describe('the Trees story the finder offers (#1602)', () => {
     expect(state.life).toBeNull();
     expect(state.layers.has('trees')).toBe(true);
     expect(mounted.playFrom).toHaveBeenCalledExactlyOnceWith(400, 'all', 2);
+  });
+});
+
+describe('the Four-limbed animals story the finder offers (#1728)', () => {
+  it('Given an animal’s story told, When “Four-limbed animals” is chosen, Then no animal’s story is told, the layer is on, and deep time plays from 415 Ma on the whole span at the stories’ pace', async () => {
+    const mounted = mount({}, false, [FEATHERS_STORY, FLOWERS_STORY, TREES_STORY, TETRAPODS_STORY]);
+    await mounted.told(LION, 10, 'Lion');
+    mounted.part.button.click();
+    await vi.waitFor(() => {
+      expect(mounted.one('.life-finder [data-story="tetrapods"]')).not.toBeNull();
+    });
+    mounted.one('.life-finder [data-story="tetrapods"]')?.click();
+    const state = mounted.store.get();
+    expect(state.life).toBeNull();
+    expect(state.layers.has('tetrapods')).toBe(true);
+    expect(mounted.playFrom).toHaveBeenCalledExactlyOnceWith(415, 'all', 2);
   });
 });

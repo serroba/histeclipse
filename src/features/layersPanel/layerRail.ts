@@ -62,6 +62,20 @@ export interface LayerRail {
   ): void;
 }
 
+/** All layers, last on the rail: it opens the panel. Its name, written beside it on a wide screen. */
+function allLayersButton(): HTMLButtonElement {
+  return element(
+    'button',
+    {
+      type: 'button',
+      class: 'zoom-step rail-layer rail-all',
+      'aria-label': 'All layers',
+      'data-name': 'All layers',
+    },
+    uiIcon('layers'),
+  );
+}
+
 export function createLayerRail(handlers: LayerRailHandlers): LayerRail {
   const buttons = new Map<Layer, HTMLButtonElement>();
   const button = (id: Layer, label: string): HTMLButtonElement => {
@@ -86,11 +100,7 @@ export function createLayerRail(handlers: LayerRailHandlers): LayerRail {
     }
     return made;
   };
-  const all = element(
-    'button',
-    { type: 'button', class: 'zoom-step rail-layer rail-all', 'aria-label': 'All layers' },
-    uiIcon('layers'),
-  );
+  const all = allLayersButton();
   all.addEventListener('click', () => {
     handlers.onAll(all);
   });

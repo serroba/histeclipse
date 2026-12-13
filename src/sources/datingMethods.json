@@ -190,7 +190,39 @@
     "kind": "clock",
     "how": "A tree grows one ring a year, wide in good years and narrow in bad. Overlapping the pattern of living trees with older beams and bog oaks builds a chain back through time, to the year. Sudden carbon-14 spikes in the rings, such as that of 774/775 CE, fix single years anywhere in the world.",
     "reaches": "Back to 12,410 years before 1950 in central Europe ([Friedrich et al. 2004](friedrich2004)).",
-    "sources": ["friedrich2004", "kuitems2022", "miyake2012"]
+    "sources": ["friedrich2004", "kuitems2022", "miyake2012"],
+    "explainer": {
+      "starts": {
+        "text": "The clock is read from the outside in: the last ring under the bark grew in the year the tree was felled or died. Where that edge survives, each ring inward is a year earlier.",
+        "source": "kuitems2022",
+        "quote": "if the bark edge (or more specifically, the waney edge) is also present, it becomes possible to determine the exact felling year of the tree",
+        "read": "full text"
+      },
+      "ticks": {
+        "text": "A tree adds one ring a year, so each ring can be measured on its own, year by year: its width, or what it took from the air, such as its carbon-14.",
+        "source": "miyake2012",
+        "quote": "Here we report (14)C measurements in annual rings of Japanese cedar trees from AD 750 to AD 820 (the remaining period), with 1- and 2-year resolution.",
+        "read": "abstract"
+      },
+      "measured": {
+        "text": "The laboratory measures a sample’s rings and slides their pattern along a master chronology, built from trees whose lives overlap, until the patterns agree: crossdating. Then every ring in it has its year.",
+        "source": "friedrich2004",
+        "quote": "A pine chronology from Avenches and Zürich, Switzerland, and another from the Younger Dryas forest of Cottbus, eastern Germany, could be crossdated and dendrochronologically matched to the PPC.",
+        "read": "abstract"
+      },
+      "wrong": {
+        "text": "Something other than the year’s weather can mark the rings: oaks eaten by cockchafer beetles grow a pattern of their own, so such trees are found and left out of the chronology. And without the bark edge, the year it was felled cannot be read exactly.",
+        "source": "friedrich2004",
+        "quote": "Oaks affected by cockchafer have been identified and discarded from the chronology.",
+        "read": "abstract"
+      },
+      "example": {
+        "text": "At L’Anse aux Meadows, Newfoundland, three pieces of wood cut with metal tools, which the people living there did not make, carry the carbon-14 spike of 993 CE in their rings. Counting from that ring to the bark edge gives the year they were cut: 1021 CE, Vikings in the Americas.",
+        "source": "kuitems2022",
+        "quote": "Here we provide evidence that the Vikings were present in Newfoundland in AD 1021.",
+        "read": "full text"
+      }
+    }
   },
   "ice-layers": {
     "name": "Ice-core layers",
@@ -215,13 +247,79 @@
     "name": "Magnetic polarity",
     "kind": "clock",
     "how": "Magnetic minerals in lava and sediment line up with Earth's field as rock forms. The field has reversed many times, so a section of rock holds a barcode of normal and reversed stretches; matched to the global barcode, pinned by radiometric dates, it gives an age.",
-    "sources": ["gts2020Polarity"]
+    "sources": ["kono2024", "gts2020Polarity", "vine1963"],
+    "reaches": "Every reversal of the last 83 million years is drawn on deep time’s bar ([GTS 2020](gts2020Polarity)); the latest, from the reversed Matuyama to today’s Brunhes, was 773,000 years ago ([Kono 2024](kono2024)).",
+    "explainer": {
+      "starts": {
+        "text": "The clock is set as rock forms: lava that cools, or sediment that settles, freezes the magnetism of its minerals along the field of the time, normal as today or reversed.",
+        "source": "kono2024",
+        "quote": "The rocks forming the seafloor erupt at the ridge with high temperature and cool to an ambient temperature. Through this process, the rocks acquire TRM; however, its direction is either normal or reversed depending on the polarity of the geomagnetic field at that time.",
+        "read": "full text"
+      },
+      "ticks": {
+        "text": "Nothing decays. The field flips now and then, everywhere at once and within a few thousand years, so each flip is a line drawn across the whole Earth at one moment, and the flips together make a barcode.",
+        "source": "kono2024",
+        "quote": "The important properties of magnetic reversals … are (1) that they are worldwide phenomena and (2) they are almost instantaneous.",
+        "read": "full text"
+      },
+      "measured": {
+        "text": "The laboratory reads which way each sample’s magnetism points, up a section of rock, for its own barcode of normal and reversed. The global barcode’s flips were dated by potassium–argon on lavas in the 1960s, so where a section’s barcode fits, it takes their ages.",
+        "source": "kono2024",
+        "quote": "In 1963, the two groups started to report the paleomagnetic results of volcanic rocks with ages determined by the K–Ar method.",
+        "read": "full text"
+      },
+      "wrong": {
+        "text": "Now and then a rock magnetises itself backwards as it cools, and a false flip creeps in. Telling it from a real one is hard, which is why flips were trusted only once rocks of the same age all over the world agreed.",
+        "source": "kono2024",
+        "quote": "One of the remaining problems was the self-reversal of the TRM, which is a phenomenon where the direction of the TRM acquired is exactly opposite to that of the magnetic field in which the rock is cooled.",
+        "read": "full text"
+      },
+      "example": {
+        "text": "On the ocean floor, the barcode lies in stripes on both sides of every mid-ocean ridge, where new crust cools and spreads apart ([Vine & Matthews 1963](vine1963)). Matched to the dated flips, the stripes gave the seafloor its age, and showed that the plates move, as the globe draws them in deep time.",
+        "source": "kono2024",
+        "quote": "The biggest application of the magnetic reversal chronology was the dating of the seafloor itself.",
+        "read": "full text"
+      }
+    }
   },
   "archaeomagnetism": {
     "name": "Archaeomagnetism",
     "kind": "clock",
     "how": "Between reversals, the field's direction and strength drift. A hearth, kiln or lava flow records the field as it last cooled, and a regional record of that drift, built from dated finds, gives its date.",
-    "sources": ["brown2015"]
+    "sources": ["brown2015", "mukhopadhyay2025", "svensson2008"],
+    "reaches": "The last 50,000 years, the span of the GEOMAGIA50 database of the field recorded in finds, lavas and sediments ([Brown et al. 2015](brown2015)).",
+    "explainer": {
+      "starts": {
+        "text": "The clock is set when a hearth, a kiln or a lava last cooled: its magnetic minerals froze the field’s direction and strength at that place and time.",
+        "source": "brown2015",
+        "quote": "Archeological and volcanic materials have the potential to acquire a natural remanent magnetization (NRM) that is thermal in origin (termed a thermal remanent magnetization or TRM). TRM is obtained on cooling through a material’s Curie-temperature (Néel temperature) to room temperature",
+        "read": "full text"
+      },
+      "ticks": {
+        "text": "Between reversals the field never keeps still: its direction wanders and its strength rises and falls. Today it is tilting and weakening, and a region’s record of that drift, built from finds dated other ways, is the clock’s face.",
+        "source": "mukhopadhyay2025",
+        "quote": "the geomagnetic dipole field has been tilting in recent years … and has steadily declined by 1% every two decades for the past 180 years",
+        "read": "full text"
+      },
+      "measured": {
+        "text": "The laboratory heats the sample in steps with no field around it, stripping its magnetism layer by layer, and reads the direction and strength it froze in. Matched to the regional curve, that gives the time it last cooled.",
+        "source": "brown2015",
+        "quote": "By repeatedly heating a material carrying a TRM in a zero-field to increasing temperature steps, pTRMs can be demagnetized and the magnetization history of the material can be recovered.",
+        "read": "full text"
+      },
+      "wrong": {
+        "text": "A curve holds for its own region: the field differs from place to place, so a curve carried far from where it was built can give the wrong date.",
+        "source": "brown2015",
+        "quote": "caution must be taken when relocating reference curves to eruption locations when the distance between the two is large",
+        "read": "full text"
+      },
+      "example": {
+        "text": "The field’s drift also marks moments the whole Earth shares. About 41,000 years ago it weakened to a near-flip, the Laschamp excursion ([Mukhopadhyay et al. 2025](mukhopadhyay2025)), and it links the Greenland and Antarctic ice cores. The layers counted in Greenland’s ice agree with radiometric ages for it.",
+        "source": "svensson2008",
+        "quote": "GICC05 agrees within error estimates with independent radiometric ages of the Laschamp event",
+        "read": "full text"
+      }
+    }
   },
   "aar": {
     "name": "Amino acid racemization",

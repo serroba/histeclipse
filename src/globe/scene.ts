@@ -22,7 +22,7 @@ import type { Body, GlobeCamera } from '../state/viewState';
 import { ORBITING } from '../astro/planets';
 import { isMoonBody, moonsInView } from './moonLook';
 import type { GlobeLayer, LayerCore } from './layerHost';
-import { type LayerCapabilities, lend, needsOf } from './layerCapabilities';
+import { capturing, type LayerCapabilities, lend, needsOf } from './layerCapabilities';
 import { createMoonMeshes } from './moonMeshes';
 import { createDwarfMeshes } from './dwarfMeshes';
 import { isDwarfPlanet, type DwarfOrbits } from '../astro/dwarfPlanets';
@@ -347,6 +347,7 @@ export function createGlobe(
     requestBody,
     holdCraft: frames.hold,
     holdPoint: frames.holdPoint,
+    captureAround: capturing(renderer, scene),
     holdToSun: space.holdToSun,
     spaceToScene: () => space.spaceToScene(),
     requestRender() {

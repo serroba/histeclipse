@@ -1,0 +1,60 @@
+/* The magnetic barcode as a clock (#1490; #382: CSS beside the code it styles): the time scale,
+   and a section of rock to slide along it until it fits. Black as today, white reversed, as the
+   polarity strip on deep time's bar. */
+.section-drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-size: 9px;
+}
+
+.section-drawing .section-stretch.is-normal {
+  fill: rgb(20 22 28);
+}
+
+.section-drawing .section-stretch.is-reversed {
+  fill: rgb(240 244 250);
+}
+
+.section-drawing .section-frame {
+  fill: none;
+  stroke: rgb(220 225 235 / 0.6);
+}
+
+.section-drawing .section-rock.is-fit .section-frame {
+  stroke: rgb(255 214 90);
+  stroke-width: 2;
+}
+
+.section-drawing .section-label,
+.section-drawing .section-tick,
+.section-drawing .section-name {
+  fill: rgb(220 225 235 / 0.8);
+}
+
+.section-drawing .section-name,
+.section-drawing .section-tick {
+  text-anchor: middle;
+}
+
+.section-drawing .section-tick.is-start {
+  text-anchor: start;
+}
+
+.section-control {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 10px 0;
+  font-size: 13px;
+}
+
+.section-slider {
+  flex: 1;
+  min-height: 32px;
+}
+
+.section-reading {
+  margin: 4px 10px 8px;
+  font-size: 13px;
+}

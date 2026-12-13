@@ -4,7 +4,7 @@
  * layers need of the globe is a capability here, not a field of `LayerCore`.
  */
 
-import type { Vector3 } from 'three';
+import type { CubeCamera, Scene, Vector3, WebGLRenderer } from 'three';
 import type { CraftFrame, PointFocus } from './focus';
 import type { GlobeLayer, LayerFactory, LayerHost } from './layerHost';
 import type { SunImageTextures } from './surfaces';
@@ -15,6 +15,9 @@ export interface LayerCapabilities {
   /** Hold a point where it is now, in the scene, for the camera to orbit: a constellation's
    * middle, or the black hole at the Galaxy's centre; null for none. */
   holdPoint(focus: PointFocus, at: Vector3 | null): void;
+  /** Draw the scene all round `camera`, from where it is, into its cube map now: the sky as seen
+   * from a point, for light bent there (the black hole's, `milkyWay/lensing.ts`). */
+  captureAround(camera: CubeCamera): void;
   /** Show these images on the Sun, and the corona from its newest frame; null shows it plain. */
   showSunImage(image: SunImageTextures | null): void;
   /** Draw Earth at `share` of its radius, its air with it: 1 as it is (#1219, Earth growing). */
@@ -27,9 +30,17 @@ export type LayerCapability = keyof LayerCapabilities;
 const CAPABILITIES: Readonly<Record<LayerCapability, true>> = {
   holdCraft: true,
   holdPoint: true,
+  captureAround: true,
   showSunImage: true,
   earthSize: true,
 };
+
+/** `captureAround`, as the globe does it: `scene` drawn by `renderer` round the camera. */
+export function capturing(renderer: WebGLRenderer, scene: Scene): (camera: CubeCamera) => void {
+  return (camera) => {
+    camera.update(renderer, scene);
+  };
+}
 
 /**
  * What a layer asking for `needs` is given of `host`: all of it but the capabilities it did not

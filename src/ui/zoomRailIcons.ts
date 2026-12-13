@@ -61,6 +61,8 @@ function iconButton(
     type: 'button',
     class: `zoom-step zoom-${name}`,
     'aria-label': label,
+    // Its name, written beside it on a wide screen (zoomRail.css).
+    'data-name': label,
     'aria-pressed': 'false',
     title,
     hidden: '',

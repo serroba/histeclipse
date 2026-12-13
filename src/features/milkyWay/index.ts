@@ -102,9 +102,8 @@ export const milkyWayFeature = feature({
         if (last !== null) panel.update(viewOf(last));
       },
     };
-    // A constellation's figure in 3D, among its stars (`figureView.ts`).
+    // A constellation's figure in 3D (`figureView.ts`); Sagittarius A* close up (`centreView.ts`).
     const figures = figureView(context, fly);
-    // Sagittarius A* close up, its stars going round it (`centreView.ts`).
     const centre = centreView(context);
     const evidence = evidenceOnce(context.base, context.fetchJson);
     return {

@@ -354,6 +354,8 @@ test('a constellation’s name in the sky goes out to its stars in 3D, and back'
 test('a link goes in to Sagittarius A*, its stars going round it, and its card goes back to Earth @acceptance', async ({
   page,
 }) => {
+  // The black hole's bent light is drawn by the GPU, in software on CI: slow.
+  test.slow();
   const problems = collectProblems(page);
   const globe = page.getByTestId('globe');
   await test.step('Given a link gone in to the black hole at the Galaxy’s centre', async () => {
@@ -371,6 +373,14 @@ test('a link goes in to Sagittarius A*, its stars going round it, and its card g
     const card = page.getByRole('dialog', { name: 'The stars round Sagittarius A*' });
     await expect(card).toBeVisible();
     await expect(card).toContainText('S2 goes round in 16 seconds');
+  });
+  await test.step('And it lays the telescope’s picture over the black hole, and takes it away', async () => {
+    await page.getByRole('button', { name: 'Lay the telescope’s picture over it' }).click();
+    await expect(page).toHaveURL(/centre=eht/);
+    const card = page.getByRole('dialog', { name: 'The stars round Sagittarius A*' });
+    await expect(card).toContainText('51.8 ± 2.3 microarcseconds');
+    await page.getByRole('button', { name: 'Take the picture away' }).click();
+    await expect(page).toHaveURL(/centre=sgra/);
   });
   await test.step('And it stands back to see the orbits, then goes back to Earth', async () => {
     await page.getByRole('button', { name: 'Stand back to see the orbits' }).click();

@@ -1020,6 +1020,14 @@
       ]
     },
     {
+      "id": "tetrapods",
+      "title": "Places of the four-limbed animals’ finds",
+      "schema": "tetrapods.schema.json",
+      "files": [
+        "tetrapods.json"
+      ]
+    },
+    {
       "id": "time-tree",
       "title": "A fossil group’s genera through time and place",
       "schema": "time-tree.schema.json",

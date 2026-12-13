@@ -6,7 +6,6 @@
  * gives that age. The drawing in words follows the slider, for those who cannot see it.
  */
 
-import type { MethodId } from '../sources/datingMethods';
 import {
   afterLeadLoss,
   clockAges,
@@ -15,7 +14,7 @@ import {
   type Ratios,
 } from '../sources/concordia';
 import { element } from './dom';
-import type { CardModel, MarkerCardContent } from './markerCard';
+import type { CardModel } from './markerCard';
 import './concordia.css';
 
 /** The Jack Hills zircon's age, years ([Wilde et al. 2001](wilde2001)). */
@@ -127,7 +126,7 @@ function drawing(): { readonly root: SVGSVGElement; readonly move: (lost: number
 }
 
 /** The concordia in a card: the drawing, the slider and the drawing in words. */
-const CONCORDIA: CardModel = {
+export const CONCORDIA: CardModel = {
   label: 'The concordia, with the Jack Hills zircon: move the slider to take lead from it.',
   caption:
     'Each point on the curve is a crystal whose two clocks agree, ticked in billions of years. Take lead from the Jack Hills zircon and it leaves the curve along the dashed line, which still points back to its true age ([Wetherill 1956](wetherill1956); [Vermeesch 2018](vermeesch2018)).',
@@ -167,8 +166,3 @@ const CONCORDIA: CardModel = {
     };
   },
 };
-
-/** A method's card with its drawing to move, where it has one: uranium–lead's concordia. */
-export function withMethodModel(method: MethodId, card: MarkerCardContent): MarkerCardContent {
-  return method === 'u-pb' ? { ...card, model: CONCORDIA } : card;
-}
