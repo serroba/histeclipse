@@ -23,6 +23,7 @@ import {
 } from '../../deepTime/sketch';
 import { GROWTH_CHOICES, GROWTH_MODELS } from '../../deepTime/growth';
 import { THEIA_CHOICES, THEIA_MODELS } from '../../deepTime/theia';
+import { plainText } from '../../sources/cite';
 import { element } from '../../ui/dom';
 import { layerIcon, spanIcon, uiIcon } from '../../ui/icons';
 import './hypothesisRail.css';
@@ -58,9 +59,9 @@ export const QUESTIONS: Readonly<Record<SketchQuestion, Question>> = {
     icon: () => layerIcon('rocks', 20),
     options: GROWTH_MODELS.map((model) => ({
       value: model,
-      label: GROWTH_CHOICES[model].label,
-      tag: before(GROWTH_CHOICES[model].label),
-      source: GROWTH_CHOICES[model].source,
+      label: plainText(GROWTH_CHOICES[model].label),
+      tag: before(plainText(GROWTH_CHOICES[model].label)),
+      source: plainText(GROWTH_CHOICES[model].source),
     })),
   },
   impact: {
@@ -68,10 +69,10 @@ export const QUESTIONS: Readonly<Record<SketchQuestion, Question>> = {
     icon: () => layerIcon('impacts', 20),
     options: IMPACT_MODELS.map((model) => ({
       value: model,
-      label: IMPACTS[model].label,
+      label: plainText(IMPACTS[model].label),
       // When, in words: "4,510" alone said nothing to a newcomer (#1615).
-      tag: before(IMPACTS[model].label),
-      source: IMPACTS[model].source,
+      tag: before(plainText(IMPACTS[model].label)),
+      source: plainText(IMPACTS[model].source),
     })),
   },
   theia: {
@@ -79,9 +80,9 @@ export const QUESTIONS: Readonly<Record<SketchQuestion, Question>> = {
     icon: () => uiIcon('lunar', 20),
     options: THEIA_MODELS.map((model) => ({
       value: model,
-      label: THEIA_CHOICES[model].label,
-      tag: before(THEIA_CHOICES[model].label),
-      source: THEIA_CHOICES[model].source,
+      label: plainText(THEIA_CHOICES[model].label),
+      tag: before(plainText(THEIA_CHOICES[model].label)),
+      source: plainText(THEIA_CHOICES[model].source),
     })),
   },
   water: {
@@ -89,9 +90,9 @@ export const QUESTIONS: Readonly<Record<SketchQuestion, Question>> = {
     icon: () => layerIcon('sealevel', 20),
     options: WATER_MODELS.map((model) => ({
       value: model,
-      label: WATER_CHOICES[model].label,
+      label: plainText(WATER_CHOICES[model].label),
       tag: model === 'delivered' ? 'Comets' : 'Own rock',
-      source: WATER_CHOICES[model].source,
+      source: plainText(WATER_CHOICES[model].source),
     })),
   },
   land: {
@@ -99,9 +100,9 @@ export const QUESTIONS: Readonly<Record<SketchQuestion, Question>> = {
     icon: () => layerIcon('plates', 20),
     options: LAND_MODELS.map((model) => ({
       value: model,
-      label: LAND_CHOICES[model].label,
-      tag: after(LAND_CHOICES[model].label),
-      source: LAND_CHOICES[model].source,
+      label: plainText(LAND_CHOICES[model].label),
+      tag: after(plainText(LAND_CHOICES[model].label)),
+      source: plainText(LAND_CHOICES[model].source),
     })),
   },
   snowball: {
@@ -109,9 +110,9 @@ export const QUESTIONS: Readonly<Record<SketchQuestion, Question>> = {
     icon: () => spanIcon('ice', 20),
     options: SNOWBALL_MODELS.map((model) => ({
       value: model,
-      label: SNOWBALL_CHOICES[model].label,
-      tag: before(SNOWBALL_CHOICES[model].label),
-      source: SNOWBALL_CHOICES[model].source,
+      label: plainText(SNOWBALL_CHOICES[model].label),
+      tag: before(plainText(SNOWBALL_CHOICES[model].label)),
+      source: plainText(SNOWBALL_CHOICES[model].source),
     })),
   },
 };

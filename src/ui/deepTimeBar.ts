@@ -31,6 +31,7 @@ import {
 } from '../deepTime/playSpeed';
 import type { DeepScale, Layer } from '../state/viewState';
 import type { WhyId } from '../sources/registry';
+import { citedText } from './citedText';
 import { element } from './dom';
 import { markTerm } from './terms';
 import { createTransport } from './transport';
@@ -375,7 +376,7 @@ export function createDeepTimeBar(
       facts.replaceChildren(
         ...earthFacts(view.ma, view.polarity).flatMap(({ label, text }) => [
           element('dt', {}, label),
-          element('dd', {}, text),
+          element('dd', {}, ...citedText(text)),
         ]),
       );
       milestones.render(view.ma, oldest, youngest);
