@@ -764,6 +764,11 @@
       "what": "write the snowball glaciations' places, and where each lay at its time ([Cao et al. 2024](doi:10.1016/j.gsf.2024.101922))",
       "writes": ["public/data/snowball.json"],
       "fetches": []
+    },
+    "histeclipse-pipeline figure-depths": {
+      "what": "write the Hipparcos distance of every star the constellation figures use, for 3D",
+      "writes": ["public/data/figure-depths.json"],
+      "fetches": ["heasarc.gsfc.nasa.gov"]
     }
   },
   "kept": {

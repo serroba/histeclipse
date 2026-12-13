@@ -2,6 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import sites from '../../../public/data/trees.json';
+import { citedIds, plainText } from '../../sources/cite';
 import { ABOUT_BRANCHES, BRANCHES, UNREAD } from './branches';
 import { TREE_FINDS } from './finds';
 import { createTreeFigure } from './figure';
@@ -125,22 +126,30 @@ describe('“The branches of the tree family”, the trees’ figure (#1602)', (
     branches.forEach((item, index) => {
       const branch = BRANCHES[index];
       expect(item.querySelector('strong')?.textContent).toBe(branch?.name);
-      expect(item.textContent).toContain(branch?.how.text);
-      expect(item.querySelectorAll('a')).toHaveLength(branch?.how.sources.length ?? -1);
+      const said = branch?.how.text ?? '';
+      expect(item.textContent).toContain(plainText(said));
+      expect(item.querySelectorAll('a')).toHaveLength(
+        (branch?.how.sources.length ?? -1) + citedIds(said).length,
+      );
     });
     const about = [...slot.querySelectorAll('[data-testid="tree-about"] li')];
     expect(about).toHaveLength(ABOUT_BRANCHES.length);
     about.forEach((item, index) => {
-      expect(item.textContent).toContain(ABOUT_BRANCHES[index]?.text);
+      expect(item.textContent).toContain(plainText(ABOUT_BRANCHES[index]?.text ?? ''));
     });
   });
 
-  it('folds what could not be checked, last, with no papers', () => {
+  it('folds what could not be checked, last, with no papers of its own', () => {
     const { slot } = made();
     const unread = slot.querySelector('details[data-note="unread"]');
     expect(unread?.querySelector('summary')?.textContent).toBe('What could not be checked');
-    expect(unread?.textContent).toContain(UNREAD.text);
-    expect(unread?.querySelectorAll('a')).toHaveLength(0);
+    expect(unread?.textContent).toContain(plainText(UNREAD.text));
+    // It has no papers of its own: only the studies it names link, each to its DOI (#1625).
+    expect(unread?.querySelector('.finds-cites')).toBeNull();
+    expect(unread?.querySelectorAll('a').length).toBeGreaterThan(0);
+    for (const link of unread?.querySelectorAll('a') ?? []) {
+      expect(link.getAttribute('href')).toMatch(/^https:\/\/doi\.org\//);
+    }
     expect(slot.querySelector('.finds-figure-body')?.lastElementChild?.contains(unread)).toBe(true);
     for (const link of slot.querySelectorAll('.finds-claims a')) {
       expect(link.getAttribute('rel')).toBe('noopener noreferrer');

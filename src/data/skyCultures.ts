@@ -134,6 +134,8 @@ export type HipStars = v.InferOutput<typeof HipStarsSchema>;
 
 /** A figure ready to draw: its runs of stars as indices into the sky's star columns. */
 export interface CultureFigure {
+  /** The end of its id in the culture's file: `001` of `CON chinese 001`. */
+  readonly id: string;
   readonly name: string;
   /** The name in the culture's own language and script, when the file gives one. */
   readonly native: string;
@@ -216,6 +218,7 @@ export function cultureFigures(
     }
     const native = constellation.common_name.native ?? '';
     return {
+      id: constellation.id.slice(constellation.id.lastIndexOf(' ') + 1),
       name: constellation.common_name.english ?? constellation.id,
       native,
       // The Chinese sky has over 300 asterisms; the 28 lunar mansions (宿) are its best known.

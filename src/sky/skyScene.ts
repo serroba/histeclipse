@@ -89,7 +89,10 @@ export interface SkyScene {
 
 export function createSkyScene(
   container: HTMLElement,
-  options: { sky: Sky; look: SkyLook; figures: Figures; moonTextureUrl: string },
+  // `pickFigure`: a figure's name tapped, to see it in 3D.
+  options: { sky: Sky; look: SkyLook; figures: Figures; moonTextureUrl: string } & {
+    pickFigure: (figure: Figure) => void;
+  },
 ): SkyScene {
   const { sky } = options;
 
@@ -146,6 +149,7 @@ export function createSkyScene(
     invalidate: () => {
       stage.invalidate();
     },
+    pick: options.pickFigure,
   });
   const everything: Object3D[] = [
     dome,

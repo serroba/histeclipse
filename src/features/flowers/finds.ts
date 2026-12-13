@@ -60,7 +60,7 @@ export const KINDS: Readonly<Record<FlowerKind, string>> = {
 };
 
 const KACHIN: Claim = {
-  text: 'Kachin amber is mined in hazardous conditions and its trade is tied to armed conflict in Myanmar; the Society of Vertebrate Paleontology asks journals to publish only amber acquired before that conflict. When this piece was acquired, its paper does not say. Others answer that the society’s suggestions would hamper palaeontology’s practice and ethics (Haug et al. 2020).',
+  text: 'Kachin amber is mined in hazardous conditions and its trade is tied to armed conflict in Myanmar; the Society of Vertebrate Paleontology asks journals to publish only amber acquired before that conflict. When this piece was acquired, its paper does not say. Others answer that the society’s suggestions would hamper palaeontology’s practice and ethics ([Haug et al. 2020](haug2020)).',
   sources: ['svp2020', 'haug2020'],
 };
 
@@ -81,7 +81,7 @@ export const FLOWER_FINDS: readonly FlowerFind[] = [
     specimen: 'Sample KCE 777, ten grains',
     when: { text: 'Apparently Hauterivian, Early Cretaceous.', sources: ['hughes1991'] },
     what: {
-      text: 'Reticulate monosulcate pollen, “the earliest known with generally accepted angiospermid characters” when published (1991). Hauterivian pollen gives evidence of flowering plants “with lower confidence” than the tricolpate pollen that follows (Herendeen et al. 2017); older, Valanginian pollen is reported from Israel and Italy, its documentation questioned.',
+      text: 'Reticulate monosulcate pollen, “the earliest known with generally accepted angiospermid characters” when published (1991). Hauterivian pollen gives evidence of flowering plants “with lower confidence” than the tricolpate pollen that follows ([Herendeen et al. 2017](herendeen2017)); older, Valanginian pollen is reported from Israel and Italy, its documentation questioned.',
       sources: ['hughes1991', 'herendeen2017', 'coiro2019', 'friis2010'],
     },
     where: {
@@ -105,7 +105,7 @@ export const FLOWER_FINDS: readonly FlowerFind[] = [
       sources: ['gomez2015'],
     },
     argued: {
-      text: 'Its pollen “is unknown” (Coiro et al. 2019); earlier it had been read as a liverwort, a horsetail or a conifer.',
+      text: 'Its pollen “is unknown” ([Coiro et al. 2019](coiro2019)); earlier it had been read as a liverwort, a horsetail or a conifer.',
       sources: ['coiro2019', 'gomez2015'],
     },
     where: {
@@ -121,15 +121,15 @@ export const FLOWER_FINDS: readonly FlowerFind[] = [
     placed: 'Argued: below all living flowering plants, or within them',
     specimen: 'A. liaoningensis and A. sinensis',
     when: {
-      text: 'Its beds were thought Late Jurassic but “have been redated radiometrically as Barremian or Aptian” (Doyle 2012).',
+      text: 'Its beds were thought Late Jurassic but “have been redated radiometrically as Barremian or Aptian” ([Doyle 2012](doyle2012)).',
       sources: ['doyle2012'],
     },
     what: {
-      text: 'A whole water plant from the Yixian Formation. Sun et al. (2002) “placed Archaefructus below all living angiosperms”; Friis et al. (2003) read “the reproductive axes” as “inflorescences of reduced unisexual flowers”, and later analyses put it within the living groups (as Doyle 2012 reports them). Its describers’ papers could not be read here.',
+      text: 'A whole water plant from the Yixian Formation. [Sun et al. (2002)](doi:10.1126/science.1069439) “placed Archaefructus below all living angiosperms”; [Friis et al. (2003)](doi:10.1016/S1360-1385(03)00161-4) read “the reproductive axes” as “inflorescences of reduced unisexual flowers”, and later analyses put it within the living groups (as Doyle 2012 reports them). Its describers’ papers could not be read here.',
       sources: ['doyle2012'],
     },
     argued: {
-      text: '“Its position remains highly uncertain” (Coiro et al. 2019).',
+      text: '“Its position remains highly uncertain” ([Coiro et al. 2019](coiro2019)).',
       sources: ['coiro2019'],
     },
     where: {
@@ -269,7 +269,7 @@ export const FLOWER_FINDS: readonly FlowerFind[] = [
       sources: ['bao2019'],
     },
     argued: {
-      text: 'Its description “can be improved and some characters may be corrected” (Peris et al. 2020), a point of detail, not of pollination.',
+      text: 'Its description “can be improved and some characters may be corrected” ([Peris et al. 2020](peris2020)), a point of detail, not of pollination.',
       sources: ['peris2020'],
     },
     where: NO_PLATE,
@@ -307,7 +307,7 @@ export const FLOWER_FINDS: readonly FlowerFind[] = [
       sources: ['prasad2011'],
     },
     argued: {
-      text: 'In the absence of fossil constraints within the grasses, genetic dates are incompatible with the rice tribe in the Late Cretaceous; with the phytoliths as a calibration, compatible dates can be obtained, though the traits they rest on may have evolved more than once (Christin et al. 2014).',
+      text: 'In the absence of fossil constraints within the grasses, genetic dates are incompatible with the rice tribe in the Late Cretaceous; with the phytoliths as a calibration, compatible dates can be obtained, though the traits they rest on may have evolved more than once ([Christin et al. 2014](christin2014)).',
       sources: ['christin2014'],
     },
     where: {
@@ -324,15 +324,15 @@ export const BEGINNINGS: readonly Claim[] = [
     sources: ['darwin1879'],
   },
   {
-    text: 'From the fossils: millions of pollen records “have so far failed to document unequivocal angiosperm pollen prior to the Early Cretaceous”, and the claimed earlier flowers “so far none of them withstand careful scrutiny”; yet “it is therefore possible that crown-group angiosperms existed before the Early Cretaceous” (Herendeen et al. 2017).',
+    text: 'From the fossils: millions of pollen records “have so far failed to document unequivocal angiosperm pollen prior to the Early Cretaceous”, and the claimed earlier flowers “so far none of them withstand careful scrutiny”; yet “it is therefore possible that crown-group angiosperms existed before the Early Cretaceous” ([Herendeen et al. 2017](herendeen2017)).',
     sources: ['herendeen2017'],
   },
   {
-    text: 'From molecular clocks: living flowering plants “originated within the late Permian–latest Jurassic interval (256–149 Ma)”, the clocks rejecting a later origin; the rejection of an earlier one “is based on an absence of conclusive evidence of presence” (Barba-Montoya et al. 2018).',
+    text: 'From molecular clocks: living flowering plants “originated within the late Permian–latest Jurassic interval (256–149 Ma)”, the clocks rejecting a later origin; the rejection of an earlier one “is based on an absence of conclusive evidence of presence” ([Barba-Montoya et al. 2018](barbaMontoya2018)).',
     sources: ['barbaMontoya2018'],
   },
   {
-    text: 'Where: the earliest pollen is from the Valanginian of Israel and Italy, “at the northern edge of Gondwana” (Coiro et al. 2019), and the oldest well-dated eudicot pollen is from Portugal (Gravendyck et al. 2025).',
+    text: 'Where: the earliest pollen is from the Valanginian of Israel and Italy, “at the northern edge of Gondwana” ([Coiro et al. 2019](coiro2019)), and the oldest well-dated eudicot pollen is from Portugal ([Gravendyck et al. 2025](gravendyck2025)).',
     sources: ['coiro2019', 'gravendyck2025'],
   },
 ];

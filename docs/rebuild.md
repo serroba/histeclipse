@@ -53,6 +53,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline far-planet-vectors` | write DE441 positions of Uranus and Neptune from JPL Horizons for web tests | `test-vectors/far-planets.json` | `ssd.jpl.nasa.gov` | none |
 | `histeclipse-pipeline feathers` | write the feathered finds' places, and where each lay at its time (PALEOMAP) | `public/data/feathers.json` | `gws.gplates.org` | none |
 | `histeclipse-pipeline fetch-ephemeris` | download DE441 excerpts from JPL | `data-pipeline/.cache/de441` | `ssd.jpl.nasa.gov` | none |
+| `histeclipse-pipeline figure-depths` | write the Hipparcos distance of every star the constellation figures use, for 3D | `public/data/figure-depths.json` | `heasarc.gsfc.nasa.gov` | none |
 | `histeclipse-pipeline flowers` | write the flowering plants' finds' places, and where each lay at its time (PALEOMAP) | `public/data/flowers.json` | `gws.gplates.org` | none |
 | `histeclipse-pipeline fossils` | write fossil occurrences of animals and plants at their age's places (PBDB, CC BY 4.0) | `public/data/fossils.json` | `paleobiodb.org` | none |
 | `histeclipse-pipeline galactic-centre-pictures` | download ESO's pictures of the Milky Way's black hole (CC BY 4.0) for its card | `public/data/galactic-centre-pictures.json`<br>`public/pictures` | `cdn.eso.org`<br>`www.eso.org` | none |

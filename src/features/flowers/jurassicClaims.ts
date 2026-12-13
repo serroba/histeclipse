@@ -24,7 +24,7 @@ export const JURASSIC_CLAIMS: readonly FlowerFind[] = [
       sources: ['fu2018'],
     },
     argued: {
-      text: 'An anonymous reviewer of its first, rejected version: “These fossils can easily be conifer shoots preserved in different positions”. Coiro et al. (2019): it “recalls the male cones of some conifers”, and its supposed ovary is obscure “because of poor preservation”. Taylor & Li (2018), two of its reviewers, find that “the evidence suggests that it is a Jurassic flowering plant”, but more must be documented.',
+      text: 'An anonymous reviewer of its first, rejected version: “These fossils can easily be conifer shoots preserved in different positions”. [Coiro et al. (2019)](coiro2019): it “recalls the male cones of some conifers”, and its supposed ovary is obscure “because of poor preservation”. [Taylor & Li (2018)](taylorLi2018), two of its reviewers, find that “the evidence suggests that it is a Jurassic flowering plant”, but more must be documented.',
       sources: ['fu2018', 'coiro2019', 'taylorLi2018'],
     },
   },
@@ -44,7 +44,7 @@ export const JURASSIC_CLAIMS: readonly FlowerFind[] = [
       sources: ['wang2007'],
     },
     argued: {
-      text: 'Herendeen et al. (2017) find its supposed flowering-plant features “unconvincing”; in Germany the organs linked with Schmeissneria were interpreted as related to the Ginkgo order.',
+      text: '[Herendeen et al. (2017)](herendeen2017) find its supposed flowering-plant features “unconvincing”; in Germany the organs linked with Schmeissneria were interpreted as related to the Ginkgo order.',
       sources: ['herendeen2017'],
     },
   },
@@ -64,7 +64,7 @@ export const JURASSIC_CLAIMS: readonly FlowerFind[] = [
       sources: ['han2016'],
     },
     argued: {
-      text: 'Its leaves seem “extremely thin and, in our opinion, the preservation is inadequate for critical assessment of relationships” (Herendeen et al. 2017).',
+      text: 'Its leaves seem “extremely thin and, in our opinion, the preservation is inadequate for critical assessment of relationships” ([Herendeen et al. 2017](herendeen2017)).',
       sources: ['herendeen2017'],
     },
   },
@@ -84,7 +84,7 @@ export const JURASSIC_CLAIMS: readonly FlowerFind[] = [
       sources: ['liuWang2016'],
     },
     argued: {
-      text: 'In Herendeen et al.’s (2017) view it is “more probably a fragment of slightly disintegrated conifer cone”.',
+      text: 'In [Herendeen et al.’s (2017)](herendeen2017) view it is “more probably a fragment of slightly disintegrated conifer cone”.',
       sources: ['herendeen2017'],
     },
   },

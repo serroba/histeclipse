@@ -2,6 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import sites from '../../../public/data/flowers.json';
+import { citedIds, plainText } from '../../sources/cite';
 import { BEGINNINGS, FLOWER_FINDS } from './finds';
 import { createFlowerFigure } from './figure';
 import { STORY_NOTES } from './notes';
@@ -99,19 +100,27 @@ describe('“How flowers arose”, the flowers’ figure (#1599)', () => {
     const claims = [...slot.querySelectorAll('[data-testid="flower-beginnings"] li')];
     expect(claims).toHaveLength(BEGINNINGS.length);
     claims.forEach((claim, index) => {
-      expect(claim.textContent).toContain(BEGINNINGS[index]?.text);
-      expect(claim.querySelectorAll('a')).toHaveLength(BEGINNINGS[index]?.sources.length ?? -1);
+      const said = BEGINNINGS[index]?.text ?? '';
+      expect(claim.textContent).toContain(plainText(said));
+      expect(claim.querySelectorAll('a')).toHaveLength(
+        (BEGINNINGS[index]?.sources.length ?? -1) + citedIds(said).length,
+      );
     });
   });
 
-  it('folds each of the story’s notes, its papers linked, the unread note with none, last', () => {
+  it('folds each of the story’s notes, its papers linked, the unread note with none of its own, last', () => {
     const { slot } = made();
     const notes = [...slot.querySelectorAll('details[data-note]')];
     expect(notes.map((note) => note.querySelector('summary')?.textContent)).toEqual(
       STORY_NOTES.map((note) => note.title),
     );
     const unread = slot.querySelector('details[data-note="unread"]');
-    expect(unread?.querySelectorAll('a')).toHaveLength(0);
+    // It has no papers of its own: only the studies it names link, each to its DOI (#1625).
+    expect(unread?.querySelector('.finds-cites')).toBeNull();
+    expect(unread?.querySelectorAll('a').length).toBeGreaterThan(0);
+    for (const link of unread?.querySelectorAll('a') ?? []) {
+      expect(link.getAttribute('href')).toMatch(/^https:\/\/doi\.org\//);
+    }
     for (const link of slot.querySelectorAll('.finds-notes a')) {
       expect(link.getAttribute('rel')).toBe('noopener noreferrer');
     }
