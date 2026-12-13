@@ -122,6 +122,21 @@ describe('a marker’s card', () => {
     expect(shown.dialog.querySelector('.marker-card-image')).toBeNull();
   });
 
+  it('Given a picture kept on the site itself, Then it is shown; one from anywhere else is not (#1685)', () => {
+    const shown = opened();
+    shown.show({
+      ...card,
+      image: { src: '/pictures/finds/feathers/a.webp', alt: 'A fossil', credit: 'Fig. 1' },
+    });
+    expect(shown.dialog.querySelector('.marker-card-image img')?.getAttribute('src')).toBe(
+      '/pictures/finds/feathers/a.webp',
+    );
+    shown.show({ ...card, image: { src: 'http://elsewhere.example/a.jpg', alt: '', credit: '' } });
+    expect(shown.dialog.querySelector('.marker-card-image')).toBeNull();
+    shown.show({ ...card, image: { src: 'http://[bad', alt: '', credit: '' } });
+    expect(shown.dialog.querySelector('.marker-card-image')).toBeNull();
+  });
+
   it('Given links, Then only web links are offered, each opening apart', () => {
     const shown = opened();
     shown.show({

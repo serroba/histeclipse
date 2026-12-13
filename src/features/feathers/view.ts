@@ -15,6 +15,7 @@ import {
 import type { ViewState } from '../../state/viewState';
 import type { Anchor } from '../../text/passages';
 import type { MarkerCardContent } from '../../ui/markerCard';
+import { figureContent } from '../findFigures';
 import { claimLinks } from '../../ui/storyFinds';
 import { findStoryOn } from '../findStory';
 import { FEATHER_FINDS, STAGES, type Claim, type FeatherFind } from './finds';
@@ -74,6 +75,7 @@ export function featherCard(find: FeatherFind, site: StoryFindSite): MarkerCardC
     ...(find.placed === undefined ? [] : [find.placed]),
     ...(find.ethics === undefined ? [] : [find.ethics]),
   ];
+  const figure = figureContent(find.figure, import.meta.env.BASE_URL);
   return {
     title: find.taxon,
     ...(find.id === 'archaeopteryx-berlin' ? { model: BERLIN_SPECIMEN } : {}),
@@ -87,7 +89,8 @@ export function featherCard(find: FeatherFind, site: StoryFindSite): MarkerCardC
       ['Place', find.placed === undefined ? place : `${place}. ${find.placed.text}`],
       ...(find.ethics === undefined ? [] : [['Ethics', find.ethics.text] as const]),
     ],
-    links: claimLinks(claims),
+    ...(figure.image === undefined ? {} : { image: figure.image }),
+    links: [...figure.links, ...claimLinks(claims)],
   };
 }
 
