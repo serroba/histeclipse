@@ -349,6 +349,11 @@
       "writes": ["public/data/life-stories"],
       "fetches": []
     },
+    "histeclipse-pipeline find-figures": {
+      "what": "write the pictures the find stories' cards show: each Commons file a find names",
+      "writes": ["src/features/findFigures.json"],
+      "fetches": ["commons.wikimedia.org"]
+    },
     "histeclipse-pipeline life-pictures": {
       "what": "write the stories' silhouettes (PhyloPic) and Wikipedia pages and pictures",
       "writes": ["public/data/life-stories"],

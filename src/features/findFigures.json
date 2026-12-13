@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "sources": ["wikimediaCommons"],
+  "credit": "Wikimedia Commons; each picture by its author, under its licence",
+  "licence": "Each picture under its own free licence, stated with it: public domain, CC0, CC BY or CC BY-SA",
+  "accessed": "2026-12-13",
+  "changes": "Nothing of the pictures is copied: each file's thumbnail address at 640 pixels, its size, author, licence and file page; a file without a free licence is left out",
+  "files": {
+    "Eoconfuciusornis STM7-144.jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Eoconfuciusornis_STM7-144.jpg/960px-Eoconfuciusornis_STM7-144.jpg",
+      "width": 640,
+      "height": 738,
+      "artist": "Zheng, X., O’Connor, J. K., Wang, X., Pan, Y., Wang, Y., Wang, M., & Zhou, Z",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Eoconfuciusornis_STM7-144.jpg"
+    }
+  }
+}

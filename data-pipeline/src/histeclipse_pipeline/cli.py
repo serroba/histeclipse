@@ -47,6 +47,7 @@ from histeclipse_pipeline.extinctions import fetch_extinctions
 from histeclipse_pipeline.extremes import fetch_extremes
 from histeclipse_pipeline.feathers import fetch_feathers
 from histeclipse_pipeline.figure_depths import fetch_figure_depths
+from histeclipse_pipeline.find_figures import write_find_figures
 from histeclipse_pipeline.flowers import fetch_flowers
 from histeclipse_pipeline.fossils import fetch_fossils
 from histeclipse_pipeline.galactic_centre_pictures import (
@@ -658,6 +659,14 @@ def life_stories(args: Arguments) -> int:  # pragma: no cover - needs the cached
     maps = Path("../public/data/paleotemp")
     count = write_life_stories(Path(".cache/pbdb/life"), maps, args.out)
     return _say(f"wrote {count} genera's stories to {args.out}")
+
+
+def find_figures(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the pictures the find stories' cards show: each Commons file a find names (#1685)."""
+    from histeclipse_pipeline.pictures import wikimedia_fetch  # noqa: PLC0415
+
+    count = write_find_figures(Path("../src/features"), args.out, wikimedia_fetch)
+    return _say(f"wrote {count} find pictures to {args.out}")
 
 
 def life_pictures(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1411,6 +1420,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         life_stories,
         "write each fossil group's story: its genera's sites with region and temperature (PBDB)",
         "output directory",
+    ),
+    "find-figures": (
+        find_figures,
+        "write the pictures the find stories' cards show: each Commons file a find names",
+        "output JSON file",
     ),
     "life-pictures": (
         life_pictures,
