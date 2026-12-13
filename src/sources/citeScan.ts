@@ -238,9 +238,16 @@ function ownerOf(group: Group): Group {
   return group.key === null || group.parent === null ? group : ownerOf(group.parent);
 }
 
-/** Whether a field's value links a DOI; a name holding it counts when the name says DOI. */
+/** A registry id of a study, its first author and year: `jakobsson2017`, `odea2016b`. */
+const STUDY_ID = /^[a-z][A-Za-z]*\d{4}[a-z]?$/u;
+
+/**
+ * Whether a field's value links the study: a DOI, a name holding one when the name says DOI, or
+ * the study's registry id as its `source` (the hand-kept door readings, written out linked).
+ */
 function linksDoi(key: string, value: string, isName: boolean): boolean {
   if (key === 'doi') return true;
+  if (key === 'source') return !isName && STUDY_ID.test(value);
   if (key !== 'url' && key !== 'href') return false;
   return isName ? /doi/iu.test(value) : value.includes('doi.org/');
 }

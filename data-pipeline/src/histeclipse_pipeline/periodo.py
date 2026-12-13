@@ -19,6 +19,7 @@ from typing import TYPE_CHECKING
 
 from histeclipse_pipeline.archaeoglobe import dbf_rows, read_regions, rings_by_record
 from histeclipse_pipeline.empires import simplify
+from histeclipse_pipeline.header import cited_doi, doi_in
 from histeclipse_pipeline.iceoutlines import unwrapped
 from histeclipse_pipeline.sky import Json, parse_json, verified
 
@@ -64,8 +65,37 @@ def _year(bound: Json) -> int | None:
     return None
 
 
+def source_doi(authority: Json) -> str | None:
+    """Find the DOI PeriodO gives for an authority's source, in its id, link or reference."""
+    source = _get(authority, "source")
+    for part in (source, _get(source, "partOf")):
+        for key in ("id", "url", "citation"):
+            value = _get(part, key)
+            found = doi_in(value) if isinstance(value, str) else None
+            if found is not None:
+                return found
+    return None
+
+
+#: DOIs PeriodO does not give, found on Crossref by the source's exact title and year (#1646).
+FOUND_DOIS = {
+    # "The Greek Neolithic: A New Review", Journal of World Prehistory 7, 1993.
+    "Jean-Paul Demoule & Catherine Perlès 1993": "10.1007/bf00997801",
+}
+
+
 def citation(authority: Json) -> str:
-    """Cite an authority's source shortly: "King & Stager 2001", or its title."""
+    """Cite an authority's source shortly, "King & Stager 2001" or its title.
+
+    Linked to its DOI where PeriodO gives one, or one was found (#1646): ``[Levy 1995](doi:…)``.
+    """
+    short = _short(authority)
+    doi = source_doi(authority) or FOUND_DOIS.get(short)
+    return short if doi is None else cited_doi(short, doi)
+
+
+def _short(authority: Json) -> str:
+    """Name an authority's source: "King & Stager 2001", "Levy et al. 1995", or its title."""
     source = _get(authority, "source")
     whole = _get(source, "partOf") or source
     names = [

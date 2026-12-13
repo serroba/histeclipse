@@ -11,6 +11,7 @@ from histeclipse_pipeline.impacts import (
     positions_then,
     read_impacts,
     steps_needed,
+    with_dois,
 )
 from tests.contracts import breaches
 
@@ -155,3 +156,10 @@ def test_the_site_file_keeps_ages_as_written_and_says_what_was_left_out() -> Non
             "why": "its place (40.76, 73.98) is not in South Africa, the country it names",
         }
     ]
+
+
+def test_an_age_names_its_study_with_the_doi_found_for_it() -> None:
+    assert with_dois("3234 ± 5 Ma (Lowe et al., 2014)") == (
+        "3234 ± 5 Ma (Lowe et al., 2014, doi:10.1130/g35743.1)"
+    )
+    assert with_dois("66.038 ± 0.098") == "66.038 ± 0.098"

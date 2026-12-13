@@ -124,6 +124,8 @@ describe('what the citation lint reads (#1643)', () => {
       '{"source": "Bova et al. 2021", "doi": "10.1038/s41586-020-03155-x"}',
       'Series(label="Cox et al. 2020", url="https://example.org")',
       'x = {"label": "Smith et al. 2014"}',
+      'Reading(source="jakobsson2017", name="Jakobsson et al. 2017")',
+      'Reading(source="NOAA", name="Levitus et al. 2012")',
     ].join('\n');
     // A note is not a study's name, so it is read even beside a DOI; so are the links.
     expect(pythonStrings(python)).toEqual([
@@ -133,6 +135,8 @@ describe('what the citation lint reads (#1643)', () => {
       'Cox et al. 2020',
       'https://example.org',
       'Smith et al. 2014',
+      'NOAA',
+      'Levitus et al. 2012',
     ]);
   });
 
