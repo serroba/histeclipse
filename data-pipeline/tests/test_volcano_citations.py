@@ -1,11 +1,14 @@
 """Tests for linking the studies the GVP's volcano summaries name to their DOIs (#1645)."""
 
+import json
 from typing import TYPE_CHECKING, cast
 
 from histeclipse_pipeline.volcano_citations import (
+    MAPPING,
     Citation,
     citations_in,
     distinctive_words,
+    keep_reviewed,
     link_details,
     link_summary,
     match_of,
@@ -154,3 +157,41 @@ def test_matches_refuses_reviews_and_corrections() -> None:
 
 def test_a_common_word_of_a_name_does_not_show_a_title_is_about_it() -> None:
     assert distinctive_words("Heart Peaks") == []
+
+
+def test_match_of_marks_its_matches_strict() -> None:
+    kept = match_of(SIANI, [record()], "Palinuro")
+    assert kept is not None
+    assert cast("dict[str, Json]", kept)["tier"] == "strict"
+
+
+def test_a_rebuild_keeps_the_reviewed_matches_unless_a_strict_one_replaces_them() -> None:
+    reviewed: dict[str, object] = {
+        "citation": "Yilmaz, 1990",
+        "doi": "10.1000/y",
+        "tier": "reviewed",
+    }
+    stale: dict[str, object] = {
+        "citation": "Siani et al., 2004",
+        "doi": "10.1000/s",
+        "tier": "strict",
+    }
+    replaced: dict[str, object] = {
+        "citation": "Siani et al., 2004",
+        "doi": "10.1000/r",
+        "tier": "reviewed",
+    }
+    fresh: Json = {"citation": "Siani et al., 2004", "doi": "10.1000/palinuro", "tier": "strict"}
+    merged = keep_reviewed({"1": [fresh]}, {"1": [reviewed, stale, replaced], "2": [reviewed]})
+    assert merged == {"1": [fresh, cast("Json", reviewed)], "2": [cast("Json", reviewed)]}
+
+
+def test_every_kept_match_has_a_tier_and_each_reviewed_one_says_why() -> None:
+    volcanoes = cast(
+        "dict[str, list[dict[str, object]]]", json.loads(MAPPING.read_text())["volcanoes"]
+    )
+    entries = [each for found in volcanoes.values() for each in found]
+    assert all(each.get("tier") in {"strict", "reviewed"} for each in entries)
+    reviewed = [each for each in entries if each["tier"] == "reviewed"]
+    assert reviewed
+    assert all(isinstance(each.get("why"), str) and each["why"] for each in reviewed)
