@@ -351,6 +351,38 @@ test('a constellation’s name in the sky goes out to its stars in 3D, and back'
   expect(problems).toEqual([]);
 });
 
+test('a link goes in to Sagittarius A*, its stars going round it, and its card goes back to Earth @acceptance', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const globe = page.getByTestId('globe');
+  await test.step('Given a link gone in to the black hole at the Galaxy’s centre', async () => {
+    await page.goto('./?centre=sgra');
+    await globeRendered(page);
+  });
+  await test.step('Then the camera is on the black hole, named, its quickest star too', async () => {
+    await expect(globe).toHaveAttribute('data-focus', 'centre');
+    await expect(globe).toHaveAttribute('data-framed', 'centre');
+    await expect(page.getByTestId('centre-labels').getByText('Sagittarius A*')).toBeAttached();
+    await expect(page.getByTestId('centre-labels').getByText('S2', { exact: true })).toBeAttached();
+  });
+  await test.step('When they tap its name, its card says what is seen', async () => {
+    await page.getByTestId('centre-labels').getByText('Sagittarius A*').click();
+    const card = page.getByRole('dialog', { name: 'The stars round Sagittarius A*' });
+    await expect(card).toBeVisible();
+    await expect(card).toContainText('S2 goes round in 16 seconds');
+  });
+  await test.step('And it stands back to see the orbits, then goes back to Earth', async () => {
+    await page.getByRole('button', { name: 'Stand back to see the orbits' }).click();
+    await expect(page).toHaveURL(/cam=[\d.-]+,[\d.-]+,1\d{8}/);
+    await page.getByTestId('centre-labels').getByText('Sagittarius A*').click();
+    await page.getByRole('button', { name: 'Back to Earth' }).click();
+    await expect(page).not.toHaveURL(/centre=/);
+    await expect(globe).toHaveAttribute('data-focus', 'earth');
+  });
+  expect(problems).toEqual([]);
+});
+
 test('tapping the Sun in the sky closes in on it, then goes to it up close', async ({ page }) => {
   const problems = collectProblems(page);
   const sky = page.getByTestId('sky');

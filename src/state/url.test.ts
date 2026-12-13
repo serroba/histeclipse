@@ -91,6 +91,7 @@ describe('parseViewState', () => {
       stand: 'orbit',
       dated: null,
       constellation: null,
+      centre: null,
       borders: 'cliopatria',
       seenIn: null,
       yearsWindow: null,
@@ -194,6 +195,9 @@ describe('parseViewState', () => {
     expect(serializeViewState(state)).toContain('constellation=001');
     expect(serializeViewState({ ...state, constellation: null })).not.toContain('constellation=');
     expect(parseViewState('constellation=a%20b', NOW).warnings[0]).toContain('constellation');
+    expect(parseViewState('centre=SgrA', NOW).state.centre).toBe('sgra');
+    expect(serializeViewState(parseViewState('centre=sgra', NOW).state)).toContain('centre=sgra');
+    expect(parseViewState('centre=m87', NOW).warnings[0]).toContain('centre');
   });
 
   it('leaves the free view out of links, so older links read the same', () => {
@@ -706,6 +710,7 @@ describe('serializeViewState', () => {
     stand: fc.constantFrom(...MOON_STANDS),
     dated: fc.option(fc.constantFrom(...METHOD_IDS), { nil: null }),
     constellation: fc.option(fc.constantFrom('Ori', 'UMa', '001'), { nil: null }),
+    centre: fc.option(fc.constantFrom('sgra' as const), { nil: null }),
     borders: fc.constantFrom(...BORDER_SOURCES),
     seenIn: fc.option(
       fc.string({ minLength: 1, maxLength: 120 }).filter((name) => name.trim() === name),

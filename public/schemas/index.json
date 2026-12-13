@@ -841,6 +841,14 @@
       ]
     },
     {
+      "id": "s-stars",
+      "title": "The stars going round Sagittarius A*",
+      "schema": "s-stars.schema.json",
+      "files": [
+        "s-stars.json"
+      ]
+    },
+    {
       "id": "seaice",
       "title": "Sea ice today and at the Last Glacial Maximum",
       "schema": "seaice.schema.json",

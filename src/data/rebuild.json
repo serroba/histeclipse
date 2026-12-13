@@ -774,6 +774,11 @@
       "what": "write the Hipparcos distance of every star the constellation figures use, for 3D",
       "writes": ["public/data/figure-depths.json"],
       "fetches": ["heasarc.gsfc.nasa.gov"]
+    },
+    "histeclipse-pipeline s-stars": {
+      "what": "write the measured orbits of the 40 stars seen going round Sagittarius A*",
+      "writes": ["public/data/s-stars.json"],
+      "fetches": ["arxiv.org"]
     }
   },
   "kept": {

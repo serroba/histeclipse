@@ -216,7 +216,7 @@ describe('the camera rig', () => {
     const before = camera.position.clone();
     rig.glideTo({ target: { latitude: 0, longitude: 90 }, distance: 2e9 });
     const middle = new Vector3(5e8, 0, 0);
-    frames.holdFigure(middle);
+    frames.holdPoint('figure', middle);
     rig.settleFocus();
     // Still near Earth: the flight starts on the next frame.
     expect(camera.position.distanceTo(before)).toBeLessThan(1e-9);
@@ -234,7 +234,7 @@ describe('the camera rig', () => {
     const { rig, camera, frames } = setUp();
     rig.place({ target: { latitude: 0, longitude: 0 }, distance: 3 });
     const middle = new Vector3(0, 0, 400);
-    frames.holdFigure(middle);
+    frames.holdPoint('figure', middle);
     const from = camera.position.distanceTo(middle);
     rig.setFocus('figure');
     settle(rig);
@@ -246,7 +246,7 @@ describe('the camera rig', () => {
       focus: 'figure',
       start: { target: { latitude: 0, longitude: 0 }, distance: 1e9 },
     });
-    frames.holdFigure(new Vector3(1e8, 0, 0));
+    frames.holdPoint('figure', new Vector3(1e8, 0, 0));
     rig.settleFocus();
     expect(camera.position.distanceTo(new Vector3(1e8, 0, 0))).toBeCloseTo(1e9, -2);
   });

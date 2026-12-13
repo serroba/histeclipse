@@ -101,6 +101,7 @@ import { TelescopePicturesSchema } from './data/telescopePictures';
 import { GalacticCentrePicturesSchema } from './data/galacticCentrePictures';
 import { NearbyStarsSchema } from './data/nearbyStars';
 import { FigureDepthsSchema } from './data/figureDepths';
+import { SStarsSchema } from './data/sStars';
 import { TelescopesSchema } from './data/telescopes';
 import { PassagesSchema } from './text/passages';
 import { AsteroidsSchema } from './features/asteroids/orbits';
@@ -878,6 +879,14 @@ const CONTRACTS: readonly Contract[] = [
       'Every star the constellation figures use, modern and each sky culture’s: its Hipparcos and Bright Star numbers, position, V magnitude, and its parallax with that parallax’s error, so the figures can be drawn in 3D.',
     schema: FigureDepthsSchema,
     files: ['figure-depths.json'],
+  },
+  {
+    id: 's-stars',
+    title: 'The stars going round Sagittarius A*',
+    description:
+      'The orbits of the 40 stars Gillessen and others (2017) fitted round the Galaxy’s black hole: each one’s elements with their errors, and the black hole’s mass and distance from the same fit.',
+    schema: SStarsSchema,
+    files: ['s-stars.json'],
   },
   {
     id: 'nearby-stars',

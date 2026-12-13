@@ -4,7 +4,13 @@ import type { CraftPictureSet } from '../../data/telescopePictures';
 import { galaxyCard, type GalaxyGoes } from './galaxyCards';
 
 function goes(): GalaxyGoes {
-  return { towardsCentre: vi.fn(), faceOn: vi.fn(), solarSystem: vi.fn(), pickArm: vi.fn() };
+  return {
+    goInside: vi.fn(),
+    towardsCentre: vi.fn(),
+    faceOn: vi.fn(),
+    solarSystem: vi.fn(),
+    pickArm: vi.fn(),
+  };
 }
 
 const PICTURES: CraftPictureSet = {
@@ -48,6 +54,8 @@ describe('the Galaxy’s cards', () => {
     );
     card?.related?.[0]?.run();
     card?.related?.[1]?.run();
+    card?.related?.[2]?.run();
+    expect(go.goInside).toHaveBeenCalled();
     expect(go.towardsCentre).toHaveBeenCalled();
     expect(go.faceOn).toHaveBeenCalled();
   });

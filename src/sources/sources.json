@@ -1437,6 +1437,11 @@
     "url": "https://doi.org/10.1093/mnras/stab1861",
     "licence": "CC BY 4.0"
   },
+  "gillessen2017": {
+    "name": "Gillessen et al. 2017",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/aa5c41"
+  },
   "gilmoreHill1997": {
     "name": "Gilmore & Hill 1997",
     "kind": "paper",

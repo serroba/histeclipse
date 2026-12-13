@@ -104,7 +104,7 @@ const WATCHES: Record<string, { watch: Watch; fields: readonly (keyof ViewState)
   },
   'the body, craft or figure in focus': {
     watch: FOCUS,
-    fields: ['focus', 'on', 'constellation', 'ma'],
+    fields: ['focus', 'on', 'constellation', 'centre', 'ma'],
   },
   'the viewpoint': { watch: VIEWPOINT, fields: ['view', 'stand'] },
   'the place': { watch: LOCATION, fields: ['location'] },
