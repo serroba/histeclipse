@@ -71,8 +71,9 @@ DECADES: tuple[tuple[str, str], ...] = (
 TAIL_YEARS = (2020, 2025)
 TAIL_SHA256 = "58cd1a2625a24103cff4c7d48afc955d44cbf46b75c3bd98fdfddc70dedeb721"
 CREDIT = (
-    "IAP v4.2 gridded ocean heat content anomalies (Cheng et al. 2024, IAPv4 ocean temperature "
-    "and ocean heat content gridded dataset, Earth System Science Data 16, 3517), Institute of "
+    "IAP v4.2 gridded ocean heat content anomalies "
+    "(Cheng et al. 2024, IAPv4 ocean temperature and ocean heat content gridded dataset, "
+    "Earth System Science Data 16, 3517, doi:10.5194/essd-16-3517-2024), Institute of "
     "Atmospheric Physics, Chinese Academy of Sciences, release of November 2026, no licence "
     "stated; yearly means, trends in W/m² and their significance computed for this site, "
     "averaged onto a 1° grid and packed into 8-bit images"

@@ -216,18 +216,127 @@ export function jsonStrings(value: unknown): string[] {
 const PYTHON_TOKEN =
   /#[^\n]*|(?:\b[rRbBuUfF]{1,2})?(?<quote>"""|'''|"|')(?<body>(?:\\[\s\S]|(?!\k<quote>)[^\\])*?)\k<quote>/gu;
 
-/** The strings a Python file holds: not its comments, nor its docstrings. */
-export function pythonStrings(text: string): string[] {
-  const found: string[] = [];
-  for (const match of text.matchAll(PYTHON_TOKEN)) {
-    const { quote, body } = match.groups ?? {};
-    if (quote === undefined || body === undefined) continue;
-    if (quote.length === 3 && isDocstring(text, match.index, match.index + match[0].length)) {
-      continue;
-    }
-    found.push(body);
+/**
+ * What the Python scanner steps through: a comment or a string (as PYTHON_TOKEN), a keyword
+ * argument's name, any other name, a bracket or a comma.
+ */
+const PYTHON_PART = new RegExp(
+  [
+    PYTHON_TOKEN.source,
+    String.raw`(?<keyword>\b[A-Za-z_]\w*)\s*=(?!=)`,
+    String.raw`(?<name>\b[A-Za-z_]\w*)`,
+    String.raw`(?<bracket>[()[\]{}])`,
+    String.raw`(?<comma>,)`,
+  ].join('|'),
+  'gu',
+);
+
+/** A string the scanner found: where it is, its words, and the field it fills, if any. */
+interface PythonString {
+  readonly at: number;
+  readonly body: string;
+  readonly key: string | null;
+}
+
+/** A call, a dict or a bracket: the fields given in it, and the strings that fill them. */
+interface Group {
+  readonly parent: Group | null;
+  /** The field this bracket is the value of, `source=("…" "…")`: its strings fill that field. */
+  readonly key: string | null;
+  /** The field the next value fills: a keyword argument's name, or a dict's key. */
+  pending: string | null;
+  readonly strings: PythonString[];
+  /** Whether a field in it links a DOI: `url="https://doi.org/…"`, `url=RAPID_DOI`. */
+  linked: boolean;
+}
+
+function newGroup(parent: Group | null, key: string | null): Group {
+  return { parent, key, pending: null, strings: [], linked: false };
+}
+
+/** The group a string's field is named in: a bracket that is a field's value hands up. */
+function ownerOf(group: Group): Group {
+  return group.key === null || group.parent === null ? group : ownerOf(group.parent);
+}
+
+/** Whether a field's value links a DOI; a name holding it counts when the name says DOI. */
+function linksDoi(key: string, value: string, isName: boolean): boolean {
+  if (key === 'doi') return true;
+  if (key !== 'url' && key !== 'href') return false;
+  return isName ? /doi/iu.test(value) : value.includes('doi.org/');
+}
+
+/** A string: a docstring is skipped, a dict's key names a field, any other fills one. */
+function readString(
+  text: string,
+  match: RegExpExecArray,
+  quote: string,
+  body: string,
+  here: Group,
+): void {
+  const end = match.index + match[0].length;
+  if (quote.length === 3 && isDocstring(text, match.index, end)) return;
+  // A dict's key, `"url": …`, names the field the next value fills.
+  if (text.slice(end).trimStart().startsWith(':')) {
+    here.pending = body;
+    return;
   }
-  return found;
+  const key = here.pending ?? here.key;
+  const owner = ownerOf(here);
+  if (key !== null && linksDoi(key, body, false)) owner.linked = true;
+  owner.strings.push({ at: match.index, body, key });
+}
+
+/** A name: it may hold a DOI; a call or a name is the value, so `x = Series(…)` keeps its own. */
+function readName(name: string, here: Group): void {
+  const key = here.pending ?? here.key;
+  if (key !== null && linksDoi(key, name, true)) ownerOf(here).linked = true;
+  here.pending = null;
+}
+
+/** A bracket opens a group, or closes one; a bracket that fills a field hands up its strings. */
+function readBracket(bracket: string, stack: Group[], close: (group: Group) => void): void {
+  const here = stack[stack.length - 1];
+  if (here === undefined) return;
+  if ('([{'.includes(bracket)) {
+    stack.push(newGroup(here, here.pending));
+    return;
+  }
+  if (stack.length === 1) return;
+  stack.pop();
+  if (ownerOf(here) === here) close(here);
+  const outer = stack[stack.length - 1];
+  if (outer !== undefined) outer.pending = null;
+}
+
+/**
+ * The strings a Python file holds: not its comments, nor its docstrings, nor a study's name given
+ * beside its DOI in the same call or dict, as for TypeScript and JSON (#1646):
+ * `Series(label="Caesar et al. 2018", url="https://doi.org/…")`,
+ * `{"source": "Bova et al. 2021", "doi": "…"}`, `Series(label="Moat et al. 2026", url=RAPID_DOI)`.
+ */
+export function pythonStrings(text: string): string[] {
+  const found: PythonString[] = [];
+  const stack: Group[] = [newGroup(null, null)];
+  const close = (group: Group): void => {
+    found.push(
+      ...(group.linked
+        ? group.strings.filter((each) => each.key === null || !NAMES_A_STUDY.has(each.key))
+        : group.strings),
+    );
+  };
+  for (const match of text.matchAll(PYTHON_PART)) {
+    const here = stack[stack.length - 1];
+    if (here === undefined) break;
+    const { quote, body, keyword, name, bracket, comma } = match.groups ?? {};
+    if (quote !== undefined && body !== undefined) readString(text, match, quote, body, here);
+    else if (keyword !== undefined) here.pending = keyword;
+    else if (name !== undefined) readName(name, here);
+    else if (bracket !== undefined) readBracket(bracket, stack, close);
+    else if (comma !== undefined) here.pending = null;
+  }
+  for (const group of stack) if (ownerOf(group) === group) close(group);
+  return found.sort((a, b) => a.at - b.at).map((each) => each.body);
 }
 
 /** A triple-quoted string alone on its lines, a statement of its own: a docstring. */

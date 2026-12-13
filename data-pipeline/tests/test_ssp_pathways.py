@@ -103,8 +103,10 @@ def _inputs() -> Inputs:
 def test_builds_history_and_a_fan_of_scenarios_with_their_credits() -> None:
     body = pathways(_inputs())
     assert (body["schemaVersion"], body["licence"], body["historyEnd"]) == (1, "CC BY 4.0", 2014)
-    assert "Gidden et al. 2019" in str(body["credit"])
-    assert "Meinshausen et al. 2020" in str(body["credit"])
+    assert "Gidden et al. 2019 (Geoscientific Model Development 12, 1443, doi:" in str(
+        body["credit"]
+    )
+    assert "Meinshausen et al. 2020 (doi:10.5194/gmd-13-3571-2020" in str(body["credit"])
     history = body["history"]
     assert isinstance(history, dict)
     assert history["co2Emissions"] == [[1750, 9.0], [2014, 18.0]]

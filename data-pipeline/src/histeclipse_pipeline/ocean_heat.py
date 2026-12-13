@@ -82,12 +82,15 @@ IGCC_TABLE = "data/base/earth_energy_imbalance/earth_energy_imbalance.csv"
 
 SOURCE = "https://www.ncei.noaa.gov/access/global-ocean-heat-content/"
 CREDIT = (
-    "Ocean heat content: IAP v4.2 (Cheng et al. 2024, Earth System Science Data 16, 3517), "
-    "update of January 2026; NOAA NCEI (Levitus et al. 2012, Geophysical Research Letters 39, "
-    "L10603), public domain. Earth heat inventory: Indicators of Global Climate Change 2025 "
-    "(Forster et al. 2026, Earth System Science Data 18, 3889; Smith et al. 2026, Zenodo, "
-    "CC BY 4.0), after von Schuckmann et al. 2023. Ocean heat content put in ZJ and measured "
-    "from each series' 2006-2015 mean for this site"
+    "Ocean heat content: IAP v4.2 "
+    "(Cheng et al. 2024, Earth System Science Data 16, 3517, doi:10.5194/essd-16-3517-2024), "
+    "update of January 2026; NOAA NCEI "
+    "(Levitus et al. 2012, Geophysical Research Letters 39, L10603, doi:10.1029/2012GL051106), "
+    "public domain. Earth heat inventory: Indicators of Global Climate Change 2025 "
+    "(Forster et al. 2026, Earth System Science Data 18, 3889, doi:10.5194/essd-18-3889-2026; "
+    "Smith et al. 2026, Zenodo, doi:10.5281/zenodo.21494229, CC BY 4.0), "
+    "after von Schuckmann et al. 2023, doi:10.5194/essd-15-1675-2023. "
+    "Ocean heat content put in ZJ and measured from each series' 2006-2015 mean for this site"
 )
 #: The period every ocean-heat-content series is measured from here.
 BASELINE = (2006, 2015)

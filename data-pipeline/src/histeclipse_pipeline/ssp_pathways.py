@@ -44,21 +44,26 @@ _RCMIP_FILES = "https://zenodo.org/records/4589727/files"
 _AR6_FILES = "https://zenodo.org/records/5705391/files"
 
 RCMIP_CREDIT = (
-    "RCMIP protocol v4.0.0 (Nicholls & Lewis 2021, doi:10.5281/zenodo.4589727; Nicholls et al. "
-    "2020, Geoscientific Model Development 13, 5175), CC BY 4.0"
+    "RCMIP protocol v4.0.0 (Nicholls & Lewis 2021, doi:10.5281/zenodo.4589727; "
+    "Nicholls et al. 2020, doi:10.5194/gmd-13-5175-2020, "
+    "Geoscientific Model Development 13, 5175), CC BY 4.0"
 )
 EMISSIONS_ORIGIN = (
-    "SSP emissions harmonised for CMIP6 by Gidden et al. 2019 (Geoscientific Model Development "
-    "12, 1443) from the SSP database (Riahi et al. 2017, Global Environmental Change 42, 153)"
+    "SSP emissions harmonised for CMIP6 by "
+    "Gidden et al. 2019 (Geoscientific Model Development 12, 1443, doi:10.5194/gmd-12-1443-2019) "
+    "from the SSP database "
+    "(Riahi et al. 2017, Global Environmental Change 42, 153, doi:10.1016/j.gloenvcha.2016.05.009)"
 )
 CONCENTRATION_ORIGIN = (
-    "CMIP6 concentrations of Meinshausen et al. 2020 (Geoscientific Model Development 13, 3571)"
+    "CMIP6 concentrations of "
+    "Meinshausen et al. 2020 (doi:10.5194/gmd-13-3571-2020, "
+    "Geoscientific Model Development 13, 3571)"
 )
 EMISSIONS_CREDIT = f"{RCMIP_CREDIT}; {EMISSIONS_ORIGIN}"
 CONCENTRATION_CREDIT = f"{RCMIP_CREDIT}; {CONCENTRATION_ORIGIN}"
 AR6_CREDIT = (
-    "IPCC AR6 WG1 Annex III extended data (Smith, Hall, Dentener et al. 2021, "
-    "doi:10.5281/zenodo.5705391), CC BY 4.0"
+    "IPCC AR6 WG1 Annex III extended data "
+    "(Smith, Hall, Dentener et al. 2021, doi:10.5281/zenodo.5705391), CC BY 4.0"
 )
 LICENCE = "CC BY 4.0"
 #: The last year of history; the scenarios start the year after.

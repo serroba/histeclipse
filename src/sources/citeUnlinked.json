@@ -131,5 +131,18 @@
   },
   "src/features/deepSurfaces/platesChip.test.ts": {
     "Cao et al. 2024": "Shown on the page as plain text, not yet a link (a gap left in the site for #1642): the plates chip's note is the plain words it is given."
+  },
+  "data-pipeline/src/histeclipse_pipeline/amoc.py": {
+    "Caesar et al. (2018)": "The name of a sheet in Caesar et al. 2021's workbook, used only to read it and never shown; the served file credits the study with its DOI.",
+    "Rahmstorf et al. (2015)": "The name of a sheet in Caesar et al. 2021's workbook, used only to read it and never shown; the served file credits the study with its DOI.",
+    "Thornalley et al. (2018), Tsub": "The name of a sheet in Caesar et al. 2021's workbook, used only to read it and never shown; the served file credits the study with its DOI."
+  },
+  "data-pipeline/src/histeclipse_pipeline/holocene_stacks.py": {
+    "Bova et al. 2021, mean annual sea surface": "A chart legend's name for the series, plain text; the series' credit beside it gives Bova et al. 2021's DOI.",
+    "Bova et al. 2021, proxies' own season": "A chart legend's name for the series, plain text; the series' credit beside it gives Bova et al. 2021's DOI."
+  },
+  "public/data/holocene-stacks/index.json": {
+    "Bova et al. 2021, mean annual sea surface": "A chart legend's name for the series, plain text; the series' credit beside it gives Bova et al. 2021's DOI.",
+    "Bova et al. 2021, proxies' own season": "A chart legend's name for the series, plain text; the series' credit beside it gives Bova et al. 2021's DOI."
   }
 }
