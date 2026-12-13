@@ -86,6 +86,17 @@ export function findMarksLayer<Find>(
   };
 }
 
+/**
+ * How argued a find is, where its mark and its dot show it (#1765): a dashed outline for one
+ * disputed, a hollow, dashed one for one withdrawn; nothing for the rest.
+ */
+export type FindStanding = 'disputed' | 'withdrawn';
+
+/** A find's standing as a class beside its colour: `is-disputed`, `is-withdrawn` or none. */
+export function standingClass(standing: FindStanding | undefined): string {
+  return standing === undefined ? '' : `is-${standing}`;
+}
+
 /** How far out a find's passage opens, Earth radii: a site and its surroundings. */
 const DISTANCE = 2.2;
 

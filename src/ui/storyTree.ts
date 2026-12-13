@@ -24,6 +24,11 @@ export interface StoryAxis {
   readonly oldestMa: number;
   readonly youngestMa: number;
   readonly tickMa: number;
+  /**
+   * Ages closer than this on a row, Ma, would overlap: `CLOSE_MA` unless a story's axis is long,
+   * as First life's, two billion years across (#1765).
+   */
+  readonly closeMa?: number;
 }
 
 /** A find's dot: its row, its age, and its lane where dots of a row would overlap. */
@@ -92,7 +97,9 @@ export function storyTree<Id extends string>(
       for (const [id, ma] of [...ages].sort((a, b) => b[1] - a[1])) {
         const row = rowOf(id);
         if (row === undefined) continue;
-        const near = dots.filter((dot) => dot.row === row && Math.abs(dot.ma - ma) < CLOSE_MA);
+        const near = dots.filter(
+          (dot) => dot.row === row && Math.abs(dot.ma - ma) < (axis.closeMa ?? CLOSE_MA),
+        );
         let lane = 0;
         while (near.some((dot) => dot.lane === lane)) lane += 1;
         dots.push({ id, row, ma, lane });
