@@ -87,10 +87,13 @@ TERHAAR = Download(
 
 SOURCE = "https://rapid.ac.uk/"
 CREDIT = (
-    "RAPID-MOCHA-WBTS (Moat et al. 2026, BODC, Open Government Licence; funded by NERC, NSF "
-    "and NOAA, freely available from rapid.ac.uk); Caesar et al. 2018, Rahmstorf et al. 2015 "
-    "and Thornalley et al. 2018 as compiled by Caesar et al. 2021 (no licence stated); "
-    "Terhaar et al. 2025 source data (CC BY-NC-ND 4.0)"
+    "RAPID-MOCHA-WBTS (Moat et al. 2026, doi:10.5285/48d0bf43-0598-ceb2-e063-7086abc062f1, "
+    "BODC, Open Government Licence; funded by NERC, NSF and NOAA, freely available from "
+    "rapid.ac.uk); Caesar et al. 2018 (doi:10.1038/s41586-018-0006-5), "
+    "Rahmstorf et al. 2015 (doi:10.1038/nclimate2554) and "
+    "Thornalley et al. 2018 (doi:10.1038/s41586-018-0007-4) as compiled by "
+    "Caesar et al. 2021 (doi:10.1038/s41561-021-00699-z; no licence stated); "
+    "Terhaar et al. 2025 source data (doi:10.1038/s41467-024-55297-5; CC BY-NC-ND 4.0)"
 )
 RAPID_DOI = "https://doi.org/10.5285/48d0bf43-0598-ceb2-e063-7086abc062f1"
 #: RAPID's time axis starts here.
@@ -348,9 +351,10 @@ def index_file(series: list[Series], accessed: str) -> dict[str, Json]:
         "source": SOURCE,
         "accessed": accessed,
         "licence": (
-            "Open Government Licence v3.0 (RAPID); none stated (Caesar et al. 2021's "
-            "compilation of Caesar 2018, Rahmstorf 2015 and Thornalley 2018); CC BY-NC-ND 4.0 "
-            "(Terhaar et al. 2025)"
+            "Open Government Licence v3.0 (RAPID); none stated (the compilation by "
+            "Caesar et al. 2021, doi:10.1038/s41561-021-00699-z, of Caesar 2018, Rahmstorf 2015 "
+            "and Thornalley 2018); CC BY-NC-ND 4.0 "
+            "(Terhaar et al. 2025, doi:10.1038/s41467-024-55297-5)"
         ),
         "changes": (
             "Each source kept apart, in its own units: RAPID as monthly means, the proxy and "
@@ -358,10 +362,11 @@ def index_file(series: list[Series], accessed: str) -> dict[str, Json]:
         ),
         "disputed": (
             "Whether the AMOC has already weakened is disputed: the temperature indices "
-            "(Caesar 2018, Rahmstorf 2015) and Thornalley 2018 read a decline since the 19th or "
-            "mid-20th century; Terhaar 2025's heat-flux reconstruction finds none since 1963; "
-            "Kilbourne et al. 2022 argue the proxies leave it uncertain. RAPID has measured it "
-            "directly only since 2004."
+            "([Caesar 2018](caesar2018), [Rahmstorf 2015](rahmstorf2015)) and "
+            "[Thornalley 2018](thornalley2018) read a decline since the 19th or mid-20th "
+            "century; [Terhaar 2025](terhaar2025)'s heat-flux reconstruction finds none "
+            "since 1963; [Kilbourne et al. 2022](kilbourne2022) argue the proxies leave it "
+            "uncertain. RAPID has measured it directly only since 2004."
         ),
         "series": [series_json(each) for each in series],
     }
@@ -391,7 +396,7 @@ def fetch_amoc(folder: Path) -> int:  # pragma: no cover - needs network access
     accessed = dt.datetime.now(tz=dt.UTC).date().isoformat()
     series = [
         rapid(_download(RAPID, "RAPID moc_transports.nc")),
-        *compilation(_download(COMPILATION, "Caesar et al. 2021 compilation")),
-        *terhaar(_download(TERHAAR, "Terhaar et al. 2025 source data")),
+        *compilation(_download(COMPILATION, "Caesar's 2021 compilation")),
+        *terhaar(_download(TERHAAR, "Terhaar's source data")),
     ]
     return write_amoc(series, folder, accessed)

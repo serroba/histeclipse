@@ -247,7 +247,7 @@ def bova_rows(data: bytes) -> list[tuple[float, float, float, float, float]]:
         col = names.index(BOVA_SSTSN)
         expected = [BOVA_AGE, BOVA_SSTSN, BOVA_ERROR, BOVA_MASST, BOVA_ERROR]
         if names[col - 1 : col + 4] != expected:
-            msg = f"Bova et al. 2021: unexpected columns {names[col - 1 : col + 4]}"
+            msg = f"Bova's source data: unexpected columns {names[col - 1 : col + 4]}"
             raise ValueError(msg)
         out: list[tuple[float, float, float, float, float]] = []
         for row in rows[at + 1 :]:
@@ -257,7 +257,7 @@ def bova_rows(data: bytes) -> list[tuple[float, float, float, float, float]]:
             age, sstsn, sstsn_error, masst, masst_error = (float(str(each)) for each in cells)
             out.append((age, sstsn, sstsn_error, masst, masst_error))
         return out
-    msg = f"Bova et al. 2021: no column {BOVA_SSTSN!r}"
+    msg = f"Bova's source data: no column {BOVA_SSTSN!r}"
     raise ValueError(msg)
 
 
@@ -344,8 +344,9 @@ def write_holocene_stacks(series: list[Series], path: Path) -> int:
             "credit": CREDIT,
             "source": SOURCE,
             "licence": (
-                "CC0 1.0 (Kaufman et al. 2020); none stated (Osman et al. 2021); none stated "
-                "(Bova et al. 2021)"
+                "CC0 1.0 (Kaufman et al. 2020, doi:10.1038/s41597-020-0530-7); "
+                "none stated (Osman et al. 2021, doi:10.1038/s41586-021-03984-4); "
+                "none stated (Bova et al. 2021, doi:10.1038/s41586-020-03155-x)"
             ),
             "accessed": ACCESSED,
             "changes": (
@@ -358,7 +359,8 @@ def write_holocene_stacks(series: list[Series], path: Path) -> int:
             "baseline": (
                 "each series' own, written with it: the global series are against about the "
                 "19th century (1800-1900 or the 1850 bin), close to holocene-temperature.json's "
-                "1850-1900; Bova et al.'s sea surface is against 0-1 ka"
+                "1850-1900; "
+                "Bova et al.'s sea surface (doi:10.1038/s41586-020-03155-x) is against 0-1 ka"
             ),
             "series": [series_json(each) for each in series],
         },
@@ -385,8 +387,8 @@ def fetch_holocene_stacks(path: Path) -> int:  # pragma: no cover - needs networ
     return write_holocene_stacks(
         [
             *temp12k(_download(TEMP12K, "Temperature 12k ensembles")),
-            lgmr_holocene(_download(LGMR, "Osman et al. 2021 LGMR ensemble")),
-            *bova(bova_rows(_download(BOVA, "Bova et al. 2021 Fig. 3 source data"))),
+            lgmr_holocene(_download(LGMR, "the LGMR ensemble")),
+            *bova(bova_rows(_download(BOVA, "Bova's Fig. 3 source data"))),
         ],
         path,
     )

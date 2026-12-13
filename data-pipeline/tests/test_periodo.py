@@ -59,6 +59,27 @@ def test_cites_sources_shortly() -> None:
     assert citation(None) == "PeriodO"
 
 
+def test_links_a_source_to_its_doi_where_one_is_given_or_found() -> None:
+    # PeriodO gives the DOI in the source's id, its link or its reference.
+    given: Json = {
+        "source": {
+            "title": "Levant",
+            "yearPublished": 1995,
+            "id": "http://dx.doi.org/10.2307/501728",
+        }
+    }
+    assert citation(given) == "[Levant 1995](doi:10.2307/501728)"
+    part: Json = {"source": {"partOf": {"title": "Atlas", "url": "https://doi.org/10.1017/x(1)2."}}}
+    assert citation(part) == "[Atlas](doi:10.1017/x(1)2)"
+    found: Json = {
+        "source": {
+            "creators": [{"name": "Jean-Paul Demoule"}, {"name": "Catherine Perlès"}],
+            "yearPublished": 1993,
+        }
+    }
+    assert citation(found) == "[Jean-Paul Demoule & Catherine Perlès 1993](doi:10.1007/bf00997801)"
+
+
 def test_keeps_dated_periods_that_cover_a_known_country() -> None:
     citations, periods = periods_of(DUMP, {"Q801": 0})
     assert citations == ["King & Stager 2001"]

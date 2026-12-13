@@ -216,7 +216,7 @@ def _download() -> bytes:  # pragma: no cover - needs network access
     if not isinstance(body, bytes):
         msg = f"{URL}: expected bytes"
         raise TypeError(msg)
-    return verified(body, SHA256, "Kopp et al. 2016 global sea level (GLMW-1ts.mat)")
+    return verified(body, SHA256, "Kopp's global sea level (GLMW-1ts.mat)")
 
 
 def fetch_common_era(folder: Path) -> int:  # pragma: no cover - needs network access

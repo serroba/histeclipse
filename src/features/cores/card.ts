@@ -12,6 +12,8 @@ import {
   type Cores,
   type Setting,
 } from '../../data/cores';
+import type { CoreProfile } from '../../data/coreProfiles';
+import { SOURCES, type SourceId } from '../../sources/registry';
 import type { Dating } from '../../ui/datingSteps';
 import type { MarkerCardContent } from '../../ui/markerCard';
 
@@ -136,5 +138,51 @@ export function coreDating(data: Cores, core: Core): Dating {
     of: () => 'This core',
     ...(said === '' ? {} : { said: () => `${said} (from Foucher’s 2021 compilation)` }),
     ...(paper === undefined ? {} : { paper: studyLink(paper)[0] ?? FOUCHER_PAPER }),
+  };
+}
+
+/** How a profile's excess lead-210 was had, in words. */
+const EXCESS_WORDS: Readonly<Record<CoreProfile['excess'], string>> = {
+  given: 'excess lead-210 as the table gives it',
+  computed: 'excess lead-210 worked out here as its total lead-210 less radium-226',
+  'as labelled':
+    'lead-210 as the table gives it, labelled only “210Pb”: it falls below the radium-226 at depth, so it reads as the excess the study plots',
+};
+
+/**
+ * A core's card with its measured profile (#1657): what was measured, where it was read, and how
+ * its excess lead-210 was had; caesium-137 from 2011 said to be from Fukushima Daiichi.
+ */
+export function withProfile(
+  card: MarkerCardContent,
+  core: Core,
+  profile: CoreProfile,
+): MarkerCardContent {
+  const source = Object.hasOwn(SOURCES, profile.source)
+    ? SOURCES[profile.source as SourceId]
+    : undefined;
+  const errors = profile.rows.some((row) => row[2] !== null)
+    ? ', with their errors'
+    : ', the table giving no errors';
+  const fukushima =
+    core.peaks['2011'] === undefined
+      ? ''
+      : ' Its caesium-137 is mostly from the 2011 Fukushima Daiichi accident, not the bombs.';
+  return {
+    ...card,
+    facts: [
+      ...card.facts,
+      [
+        'Measured',
+        `${String(profile.rows.length)} depths: ${EXCESS_WORDS[profile.excess]}, and caesium-137, in Bq/kg${errors} (${source?.name ?? profile.source}, ${profile.table})`,
+      ],
+    ],
+    links: [
+      ...(source === undefined
+        ? []
+        : [{ label: `${source.name}: the measured profile`, href: source.url }]),
+      ...card.links,
+    ],
+    ...(fukushima === '' ? {} : { note: `${card.note ?? ''}${fukushima}` }),
   };
 }

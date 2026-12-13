@@ -84,6 +84,16 @@ Papers for the dating-methods epic (#1484). Only open-access papers whose licenc
 - **Summary:** Compiles 1,351 sediment cores dated by ²¹⁰Pb and ¹³⁷Cs worldwide. Explains the two half-lives, the 1963 bomb and 1986 Chernobyl markers, and the dating models.
 - **Used by:** lead-210 and caesium-137 (#1502); the Sediment cores layer reads its PANGAEA database (doi:10.1594/PANGAEA.931493) through the pipeline's `cores` command.
 
+### Measured profiles of five sediment cores
+
+For the cores layer's measured lead-210 and caesium-137 (#1657, `public/data/core-profiles.json`, the pipeline's `core-profiles` command). The files are not kept here: the PDF tables were typed from them, and the PANGAEA tables are fetched pinned by checksum. Each core is matched to its entry in `cores.json` by name and study DOI.
+
+- **Trondheimsfjord, core MC 99-1:** [Milzer et al. 2014](https://doi.org/10.5194/cp-10-305-2014), _Climate of the Past_ 10, 305–323, the supplement's table of ²¹⁰Pbxs and ¹³⁷Cs (mBq/g, ±1 SD). Licence, from the paper's first page: "© Author(s) 2014. CC Attribution 3.0 License."
+- **Lake Saint-André, core SAN11P1:** the data of [Sabatier et al. 2014](https://doi.org/10.1073/pnas.1411512111) on PANGAEA, [doi:10.1594/PANGAEA.836158](https://doi.org/10.1594/PANGAEA.836158). Licence, from the dataset: "Creative Commons Attribution 3.0 Unported (CC-BY-3.0)". The paper (PNAS) is not open; only the data is used. The excess ²¹⁰Pb is worked out here as total ²¹⁰Pb less ²²⁶Ra, the errors added in quadrature.
+- **El Bibane Lagoon, core BL12-10:** Table 4 of [Affouri et al. 2017](https://doi.org/10.5194/cp-13-711-2017) on PANGAEA, [doi:10.1594/PANGAEA.876042](https://doi.org/10.1594/PANGAEA.876042). Licence, from the dataset: "Creative Commons Attribution 3.0 Unported (CC-BY-3.0)"; from the paper's first page: "This work is distributed under the Creative Commons Attribution 3.0 License." Its ²¹⁰Pb column is labelled only "210Pb (mbq g−1)" and is kept as given: it falls below the ²²⁶Ra at 40 cm, so it reads as the excess the paper's Figure 10 plots ("²¹⁰Pbex and ¹³⁷Cs activity–depth profiles").
+- **Off Fukushima, core 14:** [Black & Buesseler 2014](https://doi.org/10.5194/bg-11-5123-2014), _Biogeosciences_ 11, 5123–5137, the supplement's Table S6. Licence, from the supplement's first page: "© Author(s) 2014. CC Attribution 3.0 License." Its caesium is mostly from the 2011 accident.
+- **Lake Donguz-Orun:** [Alexandrin et al. 2018](https://doi.org/10.3389/feart.2018.00158), _Frontiers in Earth Science_ 6, 158, Table 1 (unsupported ²¹⁰Pb and ¹³⁷Cs, Bq/kg, no errors). Licence, from the article: "This is an open-access article distributed under the terms of the Creative Commons Attribution License (CC BY)."; Crossref gives CC BY 4.0.
+
 ### [Giaccio et al. 2017](https://doi.org/10.1038/srep45940): the Campanian Ignimbrite
 
 `Giaccio2017.pdf`: Giaccio, B. et al. (2017). High-precision ¹⁴C and ⁴⁰Ar/³⁹Ar dating of the Campanian Ignimbrite (Y-5) reconciles the time-scales of climatic-cultural processes at 40 ka. _Scientific Reports_ 7, 45940.
@@ -173,6 +183,15 @@ Papers for the dating-methods epic (#1484). Only open-access papers whose licenc
 - **Licence:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - **Summary:** The calibration curve the site already draws (#270). Here it is kept for how it is built: tree rings back to about 13,900 cal BP, then lake varves, speleothems, corals and marine sediments, each dated a different way.
 - **Used by:** the cross-checks (#1487) and radiocarbon (#268).
+
+### [Schaen et al. 2021](https://doi.org/10.1130/B35560.1): interpreting argon–argon dates
+
+`Schaen2021.pdf`: Schaen, A.J., Jicha, B.R., Hodges, K.V., Vermeesch, P., Stelten, M.E. et al. (2021). Interpreting and reporting ⁴⁰Ar/³⁹Ar geochronologic data. _GSA Bulletin_ 133, 461–487.
+
+- **DOI:** [10.1130/B35560.1](https://doi.org/10.1130/B35560.1)
+- **Licence:** CC BY. The paper states: "© 2020 The Authors. Gold Open Access: This paper is published under the terms of the CC-BY license." The file is the publisher's PDF as deposited in HAL (hal-02903663), with HAL's cover page.
+- **Summary:** The community's guide to argon–argon dating, the sister of [Kohn et al. 2024](https://doi.org/10.1130/B37245.1) for fission tracks. It covers how potassium–argon and argon–argon differ, what a date means for each kind of rock, how argon lost or trapped shows when a sample is heated in steps, and how results should be reported.
+- **Used by:** potassium–argon and argon–argon (#1488): what starts the clock, what is measured, what can go wrong, and the ladder's reach.
 
 ### [Svensson et al. 2008](https://doi.org/10.5194/cp-4-47-2008): GICC05
 

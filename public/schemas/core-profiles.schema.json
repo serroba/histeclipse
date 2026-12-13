@@ -1,0 +1,167 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Measured lead-210 and caesium-137 down five sediment cores",
+  "description": "For five of the cores in cores.json, matched by the core’s name and its study’s DOI, the excess lead-210 and caesium-137 measured at each depth (Bq/kg, with errors where given), from their studies’ open tables: how each excess lead-210 was had is stated (#1657).",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "const": "depths in centimetres below the core's top; activities in Bq/kg"
+    },
+    "columns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "profiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "core": {
+            "description": "The core's name in cores.json, and its study's DOI there.",
+            "type": "string",
+            "minLength": 1
+          },
+          "doi": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "description": "The registry's source for the table.",
+            "type": "string",
+            "minLength": 1
+          },
+          "table": {
+            "description": "Which table of the source.",
+            "type": "string",
+            "minLength": 1
+          },
+          "excess": {
+            "description": "How its excess lead-210 was had: as the table gives it; worked out here as total lead-210 less radium-226; or a column labelled only \"210Pb\", kept as given.",
+            "enum": [
+              "given",
+              "computed",
+              "as labelled"
+            ],
+            "type": "string"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "title": "depth"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "excessLead"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "excessLeadError"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "caesium"
+                },
+                {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "caesiumError"
+                }
+              ],
+              "minItems": 5
+            },
+            "minItems": 2
+          }
+        },
+        "required": [
+          "core",
+          "doi",
+          "source",
+          "table",
+          "excess",
+          "rows"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "units",
+    "columns",
+    "profiles"
+  ],
+  "additionalProperties": false
+}

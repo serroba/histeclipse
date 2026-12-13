@@ -61,7 +61,8 @@ export const KINDS: Readonly<Record<TreeKind, string>> = {
 };
 
 // The Palaeozoic's finds are in `palaeozoicFinds.ts`, for length; the Triassic's and after follow.
-export const TREE_FINDS: readonly TreeFind[] = [
+/** The finds as written, their ids kept literal for `TreeId`. */
+const FINDS = [
   ...PALAEOZOIC_FINDS,
   {
     id: 'fremouw',
@@ -240,4 +241,9 @@ export const TREE_FINDS: readonly TreeFind[] = [
       sources: ['jones1995', 'sydneyWikidata'],
     },
   },
-];
+] as const satisfies readonly TreeFind[];
+
+/** Each find's id: a story's pictures name every one (#1689). */
+export type TreeId = (typeof FINDS)[number]['id'];
+
+export const TREE_FINDS: readonly TreeFind[] = FINDS;

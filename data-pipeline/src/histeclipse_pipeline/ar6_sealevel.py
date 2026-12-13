@@ -67,9 +67,11 @@ REGIONAL_URL = "https://zenodo.org/api/records/6382554/files/ar6-regional-confid
 LICENCE = "CC BY 4.0"
 CREDIT = (
     "IPCC AR6 Sea Level Projections (Garner et al. 2021, version 20210809, Zenodo, "
-    "doi:10.5281/zenodo.5914709), CC BY 4.0; Fox-Kemper et al. 2021, Ocean, Cryosphere and Sea "
-    "Level Change, IPCC AR6 WGI chapter 9; Kopp et al. 2023, FACTS v1.0, Geoscientific Model "
-    "Development 16, 7461; quantiles of the total sea-level change against 1995-2014, the "
+    "doi:10.5281/zenodo.5914709), CC BY 4.0; "
+    "Fox-Kemper et al. 2021, Ocean, Cryosphere and Sea Level Change, IPCC AR6 WGI chapter 9, "
+    "doi:10.1017/9781009157896.011; "
+    "Kopp et al. 2023, FACTS v1.0, Geoscientific Model Development 16, 7461, "
+    "doi:10.5194/gmd-16-7461-2023; quantiles of the total sea-level change against 1995-2014, the "
     "regional maps packed into 8-bit images for this site"
 )
 BASELINE = "1995\u20132014"

@@ -13,7 +13,7 @@
       "date": "-1222-03-05",
       "title": "The Ugarit eclipse",
       "summary": "A clay tablet from the city of Ugarit on the Syrian coast describes the day the Sun was put to shame. It is one of the oldest records proposed to describe a solar eclipse.",
-      "source": "Tablet KTU 1.78; date proposed by de Jong & van Soldt (1989)",
+      "source": "Tablet KTU 1.78; date proposed by [de Jong & van Soldt (1989)](doi:10.1038/338238a0)",
       "debated": true,
       "debateNote": "Both the reading of the tablet and the date are disputed; 1375 BCE May 3 has also been proposed. With this site's ΔT model, Ugarit sees about 94% of the Sun covered, not totality, even allowing for ΔT's uncertainty.",
       "place": {
@@ -30,7 +30,7 @@
       "date": "-1177-04-16",
       "title": "The eclipse proposed for the Odyssey",
       "summary": "As Odysseus returns to Ithaca, the seer Theoclymenus says the Sun has perished from the sky. Astronomers have proposed that the line remembers a real total eclipse, in 1178 BCE.",
-      "source": "Homer, Odyssey 20.356–357; date proposed by Schoch (1926) and by Baikouzis & Magnasco (2008, PNAS 105, 8823)",
+      "source": "Homer, Odyssey 20.356–357; date proposed by Schoch (1926) and by [Baikouzis & Magnasco (2008, PNAS 105, 8823)](doi:10.1073/pnas.0803317105)",
       "debated": true,
       "confidence": "debated",
       "debateNote": "Most classicists read the line as poetry, not a record; the proposed date rests on other astronomical hints in the poem, which are themselves disputed.",
@@ -327,7 +327,7 @@
       "date": "1919-05-29",
       "title": "Eddington's eclipse",
       "summary": "Expeditions to Príncipe and Sobral measured how the Sun's gravity bent starlight during this total eclipse, the first test of Einstein's general relativity.",
-      "source": "Dyson, Eddington & Davidson (1920)",
+      "source": "[Dyson, Eddington & Davidson (1920)](doi:10.1098/rsta.1920.0009)",
       "debated": false,
       "place": {
         "name": "Príncipe",

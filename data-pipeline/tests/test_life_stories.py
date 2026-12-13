@@ -237,7 +237,7 @@ def test_a_groups_file_lines_its_columns_up_with_the_classification(tmp_path: Pa
     ]
     # The map that stands out is left out of the globe's means too.
     assert built["globe"] == [[0, 14.6], [5, 15.4]]
-    assert "Scotese (2022)" in str(built["credit"])
+    assert "Scotese (2022, doi:10.5281/zenodo.5718392)" in str(built["credit"])
     ranks = built["ranks"]
     assert isinstance(ranks, list)
     assert [ranks[index] for index in (0, 8, 12, 12)] == ["class", "family", "genus", "genus"]
@@ -314,4 +314,4 @@ def test_the_birds_are_hung_on_their_backbone_with_its_common_names(
     # The studies its tree is hung after are named in its credit; its data are still PBDB's.
     assert birds["sources"] == ["pbdb", "scotese2022", "paleodem"]
     assert isinstance(birds["credit"], str)
-    assert "Oliveros et al. (2019)" in birds["credit"]
+    assert "Oliveros et al. (2019, doi:10.1073/pnas.1813206116)" in birds["credit"]

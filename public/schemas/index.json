@@ -116,6 +116,14 @@
       ]
     },
     {
+      "id": "core-profiles",
+      "title": "Measured lead-210 and caesium-137 down five sediment cores",
+      "schema": "core-profiles.schema.json",
+      "files": [
+        "core-profiles.json"
+      ]
+    },
+    {
       "id": "cores",
       "title": "Sediment cores dated by lead-210 and caesium-137",
       "schema": "cores.schema.json",

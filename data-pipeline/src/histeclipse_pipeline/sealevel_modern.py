@@ -59,7 +59,8 @@ if TYPE_CHECKING:
 SOURCE = "https://doi.org/10.5285/c622adfeb4cc4ae181dc4cca82c2311c"
 CREDIT = (
     "IPCC AR6 WG1 assessed global mean sea level from tide gauges and satellite altimetry "
-    "(Palmer et al. 2023, data for Cross-Chapter Box 9.1 Figure 1, CEDA, CC BY 4.0); "
+    "(Palmer et al. 2023, data for Cross-Chapter Box 9.1 Figure 1, CEDA, "
+    "doi:10.5285/c622adfeb4cc4ae181dc4cca82c2311c, CC BY 4.0); "
     "altimetry data are provided by NOAA Laboratory for Satellite Altimetry (global mean and "
     "trend map from TOPEX/Poseidon, Jason-1, -2, -3 and Sentinel-6MF, public domain); "
     "against the 1995-2014 mean, the trend map averaged onto a 1° grid and packed into an "
@@ -348,7 +349,8 @@ def budget(data: bytes) -> dict[str, Json]:
     return {
         "schemaVersion": 1,
         "credit": (
-            "Frederikse et al. 2020, The causes of sea-level rise since 1900, Nature 584, 393; "
+            "Frederikse et al. 2020, The causes of sea-level rise since 1900, Nature 584, 393, "
+            "doi:10.1038/s41586-020-2591-3; "
             "data supplement, Zenodo 3862995, (c) 2020 All Rights Reserved"
         ),
         "source": "https://doi.org/10.5281/zenodo.3862995",
@@ -392,7 +394,7 @@ def fetch_modern(folder: Path) -> int:  # pragma: no cover - needs network acces
 
 def fetch_budget(path: Path) -> int:  # pragma: no cover - needs network access
     """Write Frederikse et al.'s budget to ``path``; not for the site (all rights reserved)."""
-    body = budget(_download(FREDERIKSE, "Frederikse et al. 2020 supplement"))
+    body = budget(_download(FREDERIKSE, "Frederikse's supplement"))
     path.parent.mkdir(parents=True, exist_ok=True)
     _ = path.write_text(json.dumps(body, separators=(",", ":")) + "\n")
     years = body["years"]

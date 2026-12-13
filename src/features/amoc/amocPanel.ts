@@ -101,7 +101,7 @@ export const amocPanel: LayerFactory<AmocView | null> = (host) => {
     update(view) {
       root.hidden = view === null;
       if (view === null) return;
-      disputed.textContent = view.disputed;
+      disputed.replaceChildren(...citedText(view.disputed));
       const { chart } = view;
       const key = `${String(chart.first)}:${String(chart.last)}:${String(chart.cursorX)}`;
       if (key === drawnFor) return;

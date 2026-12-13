@@ -152,6 +152,7 @@ import { StoryFindsSchema, TreeFindsSchema } from './data/storyFinds';
 import { SnowballSitesSchema } from './data/snowball';
 import { CaveDatesSchema } from './data/caveDates';
 import { CavesSchema } from './data/caves';
+import { CoreProfilesSchema } from './data/coreProfiles';
 import { CoresSchema } from './data/cores';
 import { FossilsSchema } from './data/fossils';
 import { RocksSchema } from './data/rocks';
@@ -368,6 +369,14 @@ const CONTRACTS: readonly Contract[] = [
       'Cores from the worldwide compilation by Foucher and colleagues, 2021 (doi:10.5194/essd-13-4951-2021; data doi:10.1594/PANGAEA.931493), each with its place, the year it was cored, its setting, the depths of its caesium-137 markers, the fallout and local releases found in it, the lead-210 age models used, and its study (#1502).',
     schema: CoresSchema,
     files: ['cores.json'],
+  },
+  {
+    id: 'core-profiles',
+    title: 'Measured lead-210 and caesium-137 down five sediment cores',
+    description:
+      'For five of the cores in cores.json, matched by the core’s name and its study’s DOI, the excess lead-210 and caesium-137 measured at each depth (Bq/kg, with errors where given), from their studies’ open tables: how each excess lead-210 was had is stated (#1657).',
+    schema: CoreProfilesSchema,
+    files: ['core-profiles.json'],
   },
   {
     id: 'fossils',

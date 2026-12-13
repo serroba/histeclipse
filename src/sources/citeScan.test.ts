@@ -121,6 +121,34 @@ describe('what the citation lint reads (#1643)', () => {
     expect(pythonStrings('x = 1\n"""Cox et al."""')).toEqual([]);
   });
 
+  it('Given a study named beside its DOI in a Python call or dict, Then it is not read (#1646)', () => {
+    const python = [
+      'Series(',
+      '    label="Caesar et al. 2018",',
+      '    source=("Caesar et al. 2018, Nature 556, " "via Caesar et al. 2021"),',
+      '    url="https://doi.org/10.1038/s41586-018-0006-5",',
+      '    note="Calibrated (Rahmstorf et al. 2015)",',
+      ')',
+      'Series(label="Moat et al. 2026", url=RAPID_DOI)',
+      '{"source": "Bova et al. 2021", "doi": "10.1038/s41586-020-03155-x"}',
+      'Series(label="Cox et al. 2020", url="https://example.org")',
+      'x = {"label": "Smith et al. 2014"}',
+      'Reading(source="jakobsson2017", name="Jakobsson et al. 2017")',
+      'Reading(source="NOAA", name="Levitus et al. 2012")',
+    ].join('\n');
+    // A note is not a study's name, so it is read even beside a DOI; so are the links.
+    expect(pythonStrings(python)).toEqual([
+      'https://doi.org/10.1038/s41586-018-0006-5',
+      'Calibrated (Rahmstorf et al. 2015)',
+      '10.1038/s41586-020-03155-x',
+      'Cox et al. 2020',
+      'https://example.org',
+      'Smith et al. 2014',
+      'NOAA',
+      'Levitus et al. 2012',
+    ]);
+  });
+
   it('Given Markdown, Then a study linked to doi.org is taken out, and other links stay', () => {
     expect(
       withoutDoiLinks(

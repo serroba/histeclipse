@@ -131,5 +131,67 @@
   },
   "src/features/deepSurfaces/platesChip.test.ts": {
     "Cao et al. 2024": "Shown on the page as plain text, not yet a link (a gap left in the site for #1642): the plates chip's note is the plain words it is given."
+  },
+  "data-pipeline/src/histeclipse_pipeline/amoc.py": {
+    "Caesar et al. (2018)": "The name of a sheet in Caesar et al. 2021's workbook, used only to read it and never shown; the served file credits the study with its DOI.",
+    "Rahmstorf et al. (2015)": "The name of a sheet in Caesar et al. 2021's workbook, used only to read it and never shown; the served file credits the study with its DOI.",
+    "Thornalley et al. (2018), Tsub": "The name of a sheet in Caesar et al. 2021's workbook, used only to read it and never shown; the served file credits the study with its DOI."
+  },
+  "data-pipeline/src/histeclipse_pipeline/holocene_stacks.py": {
+    "Bova et al. 2021, mean annual sea surface": "A chart legend's name for the series, plain text; the series' credit beside it gives Bova et al. 2021's DOI.",
+    "Bova et al. 2021, proxies' own season": "A chart legend's name for the series, plain text; the series' credit beside it gives Bova et al. 2021's DOI."
+  },
+  "public/data/holocene-stacks/index.json": {
+    "Bova et al. 2021, mean annual sea surface": "A chart legend's name for the series, plain text; the series' credit beside it gives Bova et al. 2021's DOI.",
+    "Bova et al. 2021, proxies' own season": "A chart legend's name for the series, plain text; the series' credit beside it gives Bova et al. 2021's DOI."
+  },
+  "public/data/periods.json": {
+    "King & Stager 2001": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "AIAC & L - P : Archaeology 2004": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "Alessandro Bausi et al. 2017": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "W. A. McDonald & W. D. E. Coulson": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "MUD - Museernes Udgravningsdata Danmark & Fund og Fortidsminder (Slots og Kulturstyrelsen)": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "César Parcero Oubiña & Isabel Cobas Fernández 2005": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "ADS & Stewart Waller 2004": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "Roger Bagnall et al. 2025": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "L. Clare & B. Weninger 2014": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "Institut für Orientalische und Europäische Archäologie (OREA) & Austrian Academy of Sciences (ÖAW) 2017": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "U.-D. Schoop & B. A. Greiner 2005": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "Berberián  E.E. et al. 2008": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "Berberián  E.E & Roldán  F 2003": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "Berberián  E.E et al. 2008": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "Rocchietti & Ribero 2017": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "Pastor et al. 2012": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "Olga F. Linares & Anthony James Ranere 1980": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "Verena Gassner et al. 2002–2003": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "Robert Englund et al. 2016": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "García Alejandro & Riveros Oscar 2017": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "Neme Gustavo Adolfo et al. 2006": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "Chiavazza Horacio et al. 2009": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "Ots María José et al. 2015": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "Ots María José & Cahiza Pablo Andrés 2013": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "Carosio Sebastián & Ots María José 2020": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "Cahiza Pablo Andrés & Ots María José 2002": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "Durán Víctor et al. 2020": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "Durán Víctor et al. 2018": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "Durán Víctor et al. 2011": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "Prieto Olavarría Cristina et al. 2016": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "Prieto Olavarría Cristina & Castro de Machuca Brígida 2015": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "Stefan Eichert & Nina Richards 2022": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "Boucharlat & Lombard 1991": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "Conrad Schmidt et al. 2021": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "Cleuziou & Tosi 1989": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "University of Oxford & University of Southampton 2021": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue.",
+    "J. Kostrzewski et al. 1965": "A PeriodO authority's source as PeriodO cites it, in the Layers panel's periods note; neither PeriodO nor Crossref (by its exact title and year) gives it a DOI: mostly a book, a report or a museum catalogue."
+  },
+  "public/data/impacts.json": {
+    "Krull Davatzes et al., 2015": "An age as the Impact Earth Database gives it, naming the study it rests on; Crossref gives no DOI that matches it with confidence.",
+    "Kruener et al., 1991": "An age as the Impact Earth Database gives it, naming the study it rests on; Crossref gives no DOI that matches it with confidence.",
+    "Kroener et al., 1991": "An age as the Impact Earth Database gives it, naming the study it rests on; Crossref gives no DOI that matches it with confidence."
+  },
+  "public/data/famous-eclipses.json": {
+    "Schoch (1926)": "Schoch's 1926 dating of the Odyssey's eclipse, in a book with no DOI found on Crossref.",
+    "Janssen (1868)": "Janssen's 1868 report of the eclipse, in the Comptes rendus, which Crossref gives no DOI for.",
+    "Lockyer (1868)": "Lockyer's 1868 observation of the prominences' spectrum; Crossref's records of his 1868-69 notes do not match it with confidence."
   }
 }

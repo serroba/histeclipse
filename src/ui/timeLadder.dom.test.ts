@@ -32,7 +32,7 @@ describe('the time ladder drawn (#1486)', () => {
 
   it('says what it shows', () => {
     expect(ladderLabel(undefined)).toBe(
-      `${String(rungs().length)} clocks on a scale from one year to the age of the Earth, from Lead-210 and caesium-137 to Fission tracks.`,
+      `${String(rungs().length)} clocks on a scale from one year to the age of the Earth, from Lead-210 and caesium-137 to Argon–argon.`,
     );
     expect(ladderLabel(3_000)).toMatch(
       /At the moment shown, 3,000 years ago, \d+ of them reach it\.$/,

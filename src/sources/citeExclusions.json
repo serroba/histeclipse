@@ -12,5 +12,6 @@
   "data-pipeline/src/histeclipse_pipeline/galactic_centre_pictures.py": "ESO's credit line for each of its pictures, kept as ESO gives it, as its CC BY 4.0 licence asks.",
   "public/data/galactic-centre-pictures.json": "ESO's credit line for each of its pictures, kept as ESO gives it, as its CC BY 4.0 licence asks.",
   "src/sources/citeUnlinked.json": "The registry of studies named without a link and why: its keys are those names.",
-  "src/ui/citedText.dom.test.ts": "Tests of drawing the markup as links: they check the words a citation reads as, bare on purpose."
+  "src/ui/citedText.dom.test.ts": "Tests of drawing the markup as links: they check the words a citation reads as, bare on purpose.",
+  "data-pipeline/src/histeclipse_pipeline/cli.py": "The pipeline's command line: its strings are each command's help and its options, read only by whoever runs it; no served file takes its words."
 }

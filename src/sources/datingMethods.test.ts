@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import volcanoes from '../../public/data/volcanoes.json';
 import {
+  aboutMethod,
   METHOD_IDS,
   METHODS,
   VOLCANO_EVIDENCE_KNOWN,
@@ -10,6 +11,7 @@ import {
   methodsOfGenomeDating,
   methodsOfVolcanoEvidence,
   tallyMethods,
+  type ExplainerPart,
 } from './datingMethods';
 import { SOURCES } from './registry';
 import dating from './whys/dating.json';
@@ -39,6 +41,22 @@ describe('the dating methods (#1485)', () => {
       if (reaches === undefined) continue;
       const names = sources.map((source) => SOURCES[source].name.split(/[ ,]/)[0] ?? '');
       expect(names.some((name) => reaches.includes(name))).toBe(true);
+    }
+  });
+
+  it('Given a clock told part by part (#1484), Then each part quotes a source the method links to', () => {
+    const told = METHOD_IDS.filter((id) => METHODS[id].explainer !== undefined);
+    expect(told).toEqual(expect.arrayContaining(['k-ar', 'ar-ar']));
+    for (const id of told) {
+      const { explainer, sources } = METHODS[id];
+      const parts: readonly ExplainerPart[] =
+        explainer === undefined ? [] : Object.values(explainer);
+      for (const part of parts) {
+        expect(part.text.length).toBeGreaterThan(40);
+        expect(part.quote.length).toBeGreaterThan(20);
+        expect(['full text', 'abstract', 'title']).toContain(part.read);
+        expect(sources).toContain(part.source);
+      }
     }
   });
 
@@ -123,6 +141,50 @@ describe('counting and telling the methods', () => {
     expect(card.links).toEqual([
       { label: 'Svensson et al. 2008, GICC05', href: 'https://doi.org/10.5194/cp-4-47-2008' },
     ]);
+  });
+
+  it('Given a clock told part by part (#1488), Then its card gives each part in order, its reach among them, each with its source’s words', () => {
+    const card = methodCard('ar-ar', 'This find', 'Argon–argon dates for the Bed I tuffs');
+    expect(card.facts.map(([label]) => label)).toEqual([
+      'Dated',
+      'As the source puts it',
+      'What starts the clock',
+      'What ticks',
+      'What is measured',
+      'Reaches',
+      'What can go wrong',
+      'On the globe',
+    ]);
+    expect(card.facts[3]?.[1]).toBe(
+      'Potassium-40 decays, partly to argon-40 and partly to calcium-40; half of it is gone in about 1.3 billion years. “⁴⁰K undergoes a branched decay to ⁴⁰Ar and ⁴⁰Ca with a total half-life of ca. 1.3 Ga” ([Carter et al. 2020](carter2020), its text)',
+    );
+    expect(card.facts[7]?.[1]).toContain('Olduvai Gorge');
+    expect(card.facts[7]?.[1]).toContain('([Deino 2012](deino2012), its abstract)');
+    expect(card.links).toEqual([
+      {
+        label: 'Merrihue & Turner 1966',
+        href: 'https://doi.org/10.1029/JZ071i011p02852',
+      },
+      { label: 'Carter et al. 2020', href: 'https://doi.org/10.5194/gchron-2-355-2020' },
+      { label: 'Schaen et al. 2021', href: 'https://doi.org/10.1130/B35560.1' },
+      { label: 'Renne et al. 1997', href: 'https://doi.org/10.1126/science.277.5330.1279' },
+      { label: 'Deino 2012', href: 'https://doi.org/10.1016/j.jhevol.2012.05.004' },
+    ]);
+  });
+
+  it('Given a clock on its own, Then its card gives the same parts, with no record', () => {
+    const card = aboutMethod('k-ar');
+    expect(card.title).toBe('Potassium–argon: how it dates');
+    expect(card.facts.map(([label]) => label)).toEqual([
+      'What starts the clock',
+      'What ticks',
+      'What is measured',
+      'What can go wrong',
+      'On the globe',
+    ]);
+    expect(card.facts[4]?.[1]).toContain(
+      '([Leakey, Evernden & Curtis 1961](leakey1961), its title)',
+    );
   });
 
   it('Given a method with no sources and no reach, Then its card has neither', () => {

@@ -7,7 +7,7 @@
 
 import type { FlowerFind } from './finds';
 
-export const JURASSIC_CLAIMS: readonly FlowerFind[] = [
+export const JURASSIC_CLAIMS = [
   {
     id: 'nanjinganthus',
     name: 'Nanjinganthus dendrostyla',
@@ -88,4 +88,4 @@ export const JURASSIC_CLAIMS: readonly FlowerFind[] = [
       sources: ['herendeen2017'],
     },
   },
-];
+] as const satisfies readonly FlowerFind[];

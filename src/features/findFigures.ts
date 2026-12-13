@@ -41,8 +41,11 @@ export type FindFigures = v.InferOutput<typeof FindFiguresSchema>;
 /** The files the finds name, as the pipeline last wrote them. */
 export const FIND_FIGURES: FindFigures = v.parse(FindFiguresSchema, FILES);
 
-/** The open licences a paper's figure may be cropped under: a crop is a change. */
-type OpenLicence = 'CC BY 4.0' | 'CC BY 3.0' | 'CC BY-SA 4.0' | 'CC0 1.0';
+/**
+ * The open licences a paper's figure may be cropped under: a crop is a change, so never ND; NC
+ * is kept to this non-commercial site, with credit.
+ */
+type OpenLicence = 'CC BY 4.0' | 'CC BY 3.0' | 'CC BY-SA 4.0' | 'CC BY-NC 4.0' | 'CC0 1.0';
 
 /** What a find's card shows of it. */
 export type FindFigure =
@@ -65,7 +68,21 @@ export type FindFigure =
       /** No free picture: the figure in its paper, linked. */
       readonly paper: SourceId;
       readonly figure: string;
+    }
+  | {
+      /** No picture at all, and why: a closed paper with no figure to link, no free photo. */
+      readonly none: string;
     };
+
+/**
+ * A story's pictures (#1689): one for every find, by its id, or why it has none. Its ids must be
+ * the story's own literal ids (`(typeof FINDS)[number]['id']`), so that a find added without a
+ * picture, or a picture for a find that is not there, does not compile; a story typed with
+ * plain `string` ids is refused.
+ */
+export type StoryFigures<Id extends string> = string extends Id
+  ? never
+  : Readonly<Record<Id, FindFigure>>;
 
 /** An author's credit as Commons gives it, cut where it runs to a paragraph. */
 function shortened(artist: string): string {
@@ -78,7 +95,7 @@ export function figureContent(
   base: string,
   files: FindFigures = FIND_FIGURES,
 ): Pick<MarkerCardContent, 'image'> & { readonly links: MarkerCardContent['links'] } {
-  if (figure === undefined) return { links: [] };
+  if (figure === undefined || 'none' in figure) return { links: [] };
   if ('commons' in figure) {
     const file = files.files[figure.commons];
     if (file === undefined) return { links: [] };
@@ -115,4 +132,19 @@ export function withFigureLinks(
     seen.add(link.href);
     return true;
   });
+}
+
+/** A find's card with its picture (#1689): its image, and its figure's links first. */
+export function withFigure(
+  card: MarkerCardContent,
+  figure: FindFigure | undefined,
+  base: string,
+  files: FindFigures = FIND_FIGURES,
+): MarkerCardContent {
+  const { image, links } = figureContent(figure, base, files);
+  return {
+    ...card,
+    ...(image === undefined ? {} : { image }),
+    links: withFigureLinks(links, card.links),
+  };
 }
