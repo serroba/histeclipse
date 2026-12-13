@@ -1,0 +1,33 @@
+/* First animals' colours (#1757), by body plan: the fronds' sea green, the quilted forms' amber,
+   the movers' coral, the shells' and skeletons' bone, today's groups' blue; grey for the argued,
+   outside the key. The globe's marks, the figure's dots and its key take them. */
+
+.empire-label.first-animal-mark.is-stage-fixed,
+.first-animal-dot.is-stage-fixed {
+  --find: rgb(90 195 150);
+}
+
+.empire-label.first-animal-mark.is-stage-quilted,
+.first-animal-dot.is-stage-quilted {
+  --find: rgb(225 180 90);
+}
+
+.empire-label.first-animal-mark.is-stage-moved,
+.first-animal-dot.is-stage-moved {
+  --find: rgb(240 125 105);
+}
+
+.empire-label.first-animal-mark.is-stage-skeletons,
+.first-animal-dot.is-stage-skeletons {
+  --find: rgb(225 215 190);
+}
+
+.empire-label.first-animal-mark.is-stage-today,
+.first-animal-dot.is-stage-today {
+  --find: rgb(100 160 245);
+}
+
+.empire-label.first-animal-mark.is-stage-argued,
+.first-animal-dot.is-stage-argued {
+  --find: rgb(170 178 190);
+}

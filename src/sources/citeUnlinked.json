@@ -359,5 +359,8 @@
   },
   "src/features/seaReturns/figures.ts": {
     "Gingerich et al. 2019.png": "The name of a Wikimedia Commons file, which must be written as Commons names it; the Aegicetus card cites Gingerich et al. 2019 with its DOI."
+  },
+  "src/features/firstAnimals/figures.ts": {
+    "Yin et al. 2022 S7.jpg": "The name of a Wikimedia Commons file, which must be written as Commons names it; the Weng’an card cites Yin et al. 2022 with its DOI."
   }
 }

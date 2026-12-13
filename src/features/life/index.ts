@@ -260,7 +260,7 @@ function finderOf(hub: Hub): LifeFinder {
         store.set((state) =>
           layerTurned(storyBegins(hub.ended(state), story.layer, layers), story.layer, true),
         );
-        deepTime.playFrom(story.fromMa, 'all', story.maPerSecond);
+        deepTime.playFrom(story.fromMa, story.scale ?? 'all', story.maPerSecond);
       },
     },
   );

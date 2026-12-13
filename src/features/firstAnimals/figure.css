@@ -1,0 +1,48 @@
+/* "The early animal tree" (#1757): what is the story's own beside every story's figure
+   (`ui/storyFigure.css`): the end-Ediacaran extinction's lines and note, the key's lines, and the
+   named lists (the body plans and the branches), each name leading. */
+.first-animal-key-line {
+  flex: none;
+  width: 18px;
+  height: 10px;
+}
+
+.first-animal-extinction-line {
+  fill: none;
+  stroke: var(--ink-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+  opacity: 0.8;
+}
+
+.first-animal-extinction-label {
+  fill: var(--ink-muted);
+  font-size: 9px;
+  text-anchor: middle;
+}
+
+.first-animal-named li strong {
+  font-weight: 600;
+}
+
+/* Its rows' names are long: the drawing wider, to keep its axis legible. */
+.first-animal-figure .finds-tree-stage {
+  max-width: 760px;
+}
+
+/* The tree is the story's heart: on a wide bar the key goes above it, not beside, so the tree
+   takes the bar's whole width and its names stay readable. */
+@media (min-width: 900px) {
+  .first-animal-figure .finds-figure-body {
+    display: block;
+  }
+
+  .first-animal-figure .finds-key-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .first-animal-figure .finds-tree {
+    margin-top: 8px;
+  }
+}

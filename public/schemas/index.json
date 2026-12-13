@@ -282,6 +282,14 @@
       ]
     },
     {
+      "id": "first-animals",
+      "title": "Places of the first animals’ finds",
+      "schema": "first-animals.schema.json",
+      "files": [
+        "first-animals.json"
+      ]
+    },
+    {
       "id": "flowers",
       "title": "Places of the flowering plants’ finds",
       "schema": "flowers.schema.json",

@@ -346,6 +346,8 @@ export interface FinderStory {
   readonly words: readonly string[];
   /** Where it starts playing, Ma, on the whole span. */
   readonly fromMa: number;
+  /** The span it plays on, if not the plates' (540 Myr): the first animals' starts before it. */
+  readonly scale?: DeepScale;
   /** How fast it plays, millions of years a second. */
   readonly maPerSecond: number;
 }
