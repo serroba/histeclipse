@@ -1,0 +1,20 @@
+/**
+ * The drawings to move on a clock's card (#1484): uranium–lead's concordia (#1489), and the
+ * magnetic barcode with a section of rock to match against it (#1490).
+ */
+
+import type { MethodId } from '../sources/datingMethods';
+import { CONCORDIA } from './concordia';
+import type { CardModel, MarkerCardContent } from './markerCard';
+import { MATCHED_SECTION } from './matchedSection';
+
+const MODELS: Partial<Record<MethodId, CardModel>> = {
+  'u-pb': CONCORDIA,
+  magnetostratigraphy: MATCHED_SECTION,
+};
+
+/** A method's card with its drawing to move, where it has one. */
+export function withMethodModel(method: MethodId, card: MarkerCardContent): MarkerCardContent {
+  const model = MODELS[method];
+  return model === undefined ? card : { ...card, model };
+}

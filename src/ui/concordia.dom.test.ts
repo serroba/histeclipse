@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { aboutMethod } from '../sources/datingMethods';
-import { concordiaReading, withMethodModel } from './concordia';
+import { concordiaReading } from './concordia';
+import { withMethodModel } from './methodModels';
 
 describe('uranium–lead’s concordia, to move (#1489)', () => {
   it('says what it shows: on the curve with all its lead, off it but still pointing back with some lost', () => {

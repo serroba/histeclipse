@@ -2208,6 +2208,12 @@
     "url": "https://doi.org/10.1130/B37245.1",
     "licence": "CC BY 4.0"
   },
+  "kono2024": {
+    "name": "Kono 2024",
+    "kind": "paper",
+    "url": "https://doi.org/10.2183/pjab.100.031",
+    "licence": "CC BY-NC"
+  },
   "kopp2005": {
     "name": "Kopp et al. 2005",
     "kind": "paper",
@@ -2827,6 +2833,12 @@
     "name": "Mount Wilson Observatory: building the 100-inch telescope",
     "kind": "reference",
     "url": "https://www.mtwilson.edu/building-the-100-inch-telescope/"
+  },
+  "mukhopadhyay2025": {
+    "name": "Mukhopadhyay et al. 2025",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/sciadv.adq7275",
+    "licence": "CC BY"
   },
   "muller2019": {
     "name": "Müller et al. 2019",
@@ -4299,6 +4311,11 @@
     "name": "Villa et al. 2015",
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.gca.2015.05.025"
+  },
+  "vine1963": {
+    "name": "Vine & Matthews 1963",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/199947a0"
   },
   "vondrak": {
     "name": "Vondrák et al. 2011",
