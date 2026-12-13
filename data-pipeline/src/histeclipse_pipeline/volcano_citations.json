@@ -35,6 +35,54 @@
         "tier": "strict"
       }
     ],
+    "213000": [
+      {
+        "citation": "Borsi et al., 1972",
+        "doi": "10.1007/bf02597122",
+        "title": "Geochronology and petrology of recent volcanics in the eastern Aegean Sea (West Anatolia and Lesvos Island)",
+        "authors": "Borsi, Ferrara, Innocenti, Mazzuoli",
+        "venue": "Bulletin Volcanologique",
+        "year": 1972,
+        "tier": "reviewed",
+        "why": "Geochronology of recent volcanics in West Anatolia, where Kula is; cited for activity lasting almost to historical times."
+      }
+    ],
+    "213002": [
+      {
+        "citation": "Friedrichs et al., 2020",
+        "doi": "10.1016/j.jvolgeores.2020.107007",
+        "title": "Late Pleistocene eruptive recurrence in the post-collisional Mt. Hasan stratovolcanic complex (Central Anatolia) revealed by zircon double-dating",
+        "authors": "Friedrichs, Atıcı, Danisik, Atakay, Cobankaya, Harvey, Yurteri, Schmitt",
+        "venue": "Journal of Volcanology and Geothermal Research",
+        "year": 2020,
+        "tier": "reviewed",
+        "why": "Zircon dating of Late Pleistocene eruptions at the Mt. Hasan complex, named in the title; the summary cites it for the young lava dome."
+      }
+    ],
+    "221050": [
+      {
+        "citation": "Barberi and Varet, 1970",
+        "doi": "10.1007/bf02596805",
+        "title": "The Erta Ale volcanic range (Danakil depression, northern afar, ethiopia)",
+        "authors": "Barberi, Varet",
+        "venue": "Bulletin Volcanologique",
+        "year": 1970,
+        "tier": "reviewed",
+        "why": "The study of the Erta Ale volcanic range, which the summary names as the range Gada Ale belongs to."
+      }
+    ],
+    "221091": [
+      {
+        "citation": "Barberi and Varet (1970)",
+        "doi": "10.1007/bf02596805",
+        "title": "The Erta Ale volcanic range (Danakil depression, northern afar, ethiopia)",
+        "authors": "Barberi, Varet",
+        "venue": "Bulletin Volcanologique",
+        "year": 1970,
+        "tier": "reviewed",
+        "why": "The same study of the Erta Ale range, whose southern end Hayli Gubbi is."
+      }
+    ],
     "221190": [
       {
         "citation": "Temtime et al. (2020)",
@@ -82,6 +130,30 @@
         "venue": "Journal of Volcanology and Geothermal Research",
         "year": 2016,
         "tier": "strict"
+      }
+    ],
+    "221330": [
+      {
+        "citation": "Franceschini et al. (2020)",
+        "doi": "10.1016/j.jvolgeores.2020.106989",
+        "title": "Recent volcano-tectonic activity of the Ririba rift and the evolution of rifting in South Ethiopia",
+        "authors": "Franceschini, Cioni, Scaillet, Corti, Sani, Isola, Mazzarini, Duval, Erbello, Muluneh, Brune",
+        "venue": "Journal of Volcanology and Geothermal Research",
+        "year": 2020,
+        "tier": "reviewed",
+        "why": "The abstract presents new data on the Dilo and Mega volcanic fields; the summary calls it a review of the Mega field."
+      }
+    ],
+    "222052": [
+      {
+        "citation": "Williams et al. 1984",
+        "doi": "10.1029/jb089ib10p08553",
+        "title": "Late Quaternary caldera volcanoes of the Kenya Rift Valley",
+        "authors": "Williams, Macdonald, Chapman",
+        "venue": "Journal of Geophysical Research: Solid Earth",
+        "year": 1984,
+        "tier": "reviewed",
+        "why": "The Kenya Rift's late Quaternary caldera volcanoes; the abstract lists Silali among the seven, and the summary cites it for the youngest flows' age."
       }
     ],
     "222160": [
@@ -135,6 +207,18 @@
         "venue": "Geological Society of America Bulletin",
         "year": 1991,
         "tier": "strict"
+      }
+    ],
+    "231160": [
+      {
+        "citation": "Cox et al., 1977",
+        "doi": "10.1016/0024-4937(77)90046-9",
+        "title": "The western part of the Shuqra volcanic field, South Yemen",
+        "authors": "Cox, Gass, Mallick",
+        "venue": "Lithos",
+        "year": 1977,
+        "tier": "reviewed",
+        "why": "The western part of the Shuqra volcanic field, which is the field west of Shuqra that this summary describes."
       }
     ],
     "233005": [
@@ -275,6 +359,18 @@
         "why": "Stearns's only 1944 paper on Samoa, the GSA Bulletin's 'Geology of the Samoan Islands'; its abstract names Tutuila, though its title names only the islands."
       }
     ],
+    "244021": [
+      {
+        "citation": "Sims et al. (2008)",
+        "doi": "10.1029/2007gc001651",
+        "title": "238U‐230Th‐226Ra‐210Pb‐210Po, 232Th‐228Ra, and 235U‐231Pa constraints on the ages and petrogenesis of Vailulu'u and Malumalu Lavas, Samoa",
+        "authors": "Sims, Hart, Reagan, Blusztajn, Staudigel, Sohn, Layne, Ball, Andrews",
+        "venue": "Geochemistry, Geophysics, Geosystems",
+        "year": 2008,
+        "tier": "reviewed",
+        "why": "The U-series study of Vailulu'u and Malumalu lavas, Malumalu named in the title; the summary quotes its 230Th/238U and 231Pa/235U results."
+      }
+    ],
     "244030": [
       {
         "citation": "Stearns, 1944",
@@ -285,6 +381,18 @@
         "year": 1944,
         "tier": "reviewed",
         "why": "Stearns's only 1944 paper on Samoa, the GSA Bulletin's 'Geology of the Samoan Islands'; its abstract names Upolu, though its title names only the islands."
+      }
+    ],
+    "257060": [
+      {
+        "citation": "Beier et al. (2018)",
+        "doi": "10.1016/j.lithos.2018.05.011",
+        "title": "Tectonic control on the genesis of magmas in the New Hebrides arc (Vanuatu)",
+        "authors": "Beier, Brandl, Lima, Haase",
+        "venue": "Lithos",
+        "year": 2018,
+        "tier": "reviewed",
+        "why": "The abstract is about the submarine Epi volcano and argues its cones follow shear zones, not a caldera rim: the alternative the summary mentions."
       }
     ],
     "261080": [
@@ -364,6 +472,30 @@
         "tier": "strict"
       }
     ],
+    "290180": [
+      {
+        "citation": "Hutchison et al. (2024)",
+        "doi": "10.1073/pnas.2416699122",
+        "title": "The 1831 CE mystery eruption identified as Zavaritskii caldera, Simushir Island (Kurils)",
+        "authors": "Hutchison, Sugden, Burke, Abbott, Ponomareva, Dirksen, Portnyagin, Macinnes, Bourgeois, Fitzhugh, Verkerk, Aubry, Engwell, Svensson, Chellman, Mcconnell, Davies, Sigl, Plunkett",
+        "venue": "Proceedings of the National Academy of Sciences",
+        "year": 2024,
+        "tier": "reviewed",
+        "why": "Identifies the 1831 CE eruption as Zavaritskii caldera's, named in the title (published online in 2024)."
+      }
+    ],
+    "300121": [
+      {
+        "citation": "Krijanovsky (1934)",
+        "doi": "10.1130/gsab-45-529",
+        "title": "Volcanoes of Kamchatka: Compiled and Translated from Russian Sources",
+        "authors": "Krijanovsky",
+        "venue": "Geological Society of America Bulletin",
+        "year": 1934,
+        "tier": "reviewed",
+        "why": "The GSA Bulletin compilation of Kamchatka's volcanoes from Russian sources, where the summary says an 1856 eruption of Veer was listed."
+      }
+    ],
     "300520": [
       {
         "citation": "Nekrylov et al., 2015",
@@ -407,6 +539,16 @@
         "venue": "",
         "year": 1989,
         "tier": "strict"
+      },
+      {
+        "citation": "Jackson and Stevens, 1992",
+        "doi": "10.4095/132784",
+        "title": "A recent eruptive history of Volcano Mountain, Yukon Territory",
+        "authors": "Jackson, Stevens",
+        "venue": "",
+        "year": 1992,
+        "tier": "reviewed",
+        "why": "The eruptive history of Volcano Mountain, the Fort Selkirk field's youngest cone, whose flows the summary's sentence dates."
       }
     ],
     "320030": [
@@ -418,6 +560,18 @@
         "venue": "",
         "year": 1996,
         "tier": "strict"
+      }
+    ],
+    "320100": [
+      {
+        "citation": "Hickson and Edwards, 2001",
+        "doi": "10.4095/212217",
+        "title": "Volcanoes and volcanic hazards",
+        "authors": "Hickson, Edwards",
+        "venue": "",
+        "year": 2001,
+        "tier": "reviewed",
+        "why": "Their chapter on volcanoes and volcanic hazards in the Geological Survey of Canada's synthesis of hazards, cited for Canadian volcanoes."
       }
     ],
     "320110": [
@@ -451,6 +605,28 @@
         "venue": "Canadian Journal of Earth Sciences",
         "year": 1984,
         "tier": "strict"
+      },
+      {
+        "citation": "Hickson and Edwards, 2001",
+        "doi": "10.4095/212217",
+        "title": "Volcanoes and volcanic hazards",
+        "authors": "Hickson, Edwards",
+        "venue": "",
+        "year": 2001,
+        "tier": "reviewed",
+        "why": "The same Geological Survey of Canada chapter."
+      }
+    ],
+    "320160": [
+      {
+        "citation": "Hickson and Edwards, 2001",
+        "doi": "10.4095/212217",
+        "title": "Volcanoes and volcanic hazards",
+        "authors": "Hickson, Edwards",
+        "venue": "",
+        "year": 2001,
+        "tier": "reviewed",
+        "why": "The same Geological Survey of Canada chapter."
       }
     ],
     "320200": [
@@ -506,6 +682,18 @@
         "venue": "Geological Society of America Bulletin",
         "year": 1949,
         "tier": "strict"
+      }
+    ],
+    "327812": [
+      {
+        "citation": "Onken and Forman (2017)",
+        "doi": "10.1007/s00445-016-1089-1",
+        "title": "Terminal Pleistocene to early Holocene volcanic eruptions at Zuni Salt Lake, west-central New Mexico, USA",
+        "authors": "Onken, Forman",
+        "venue": "Bulletin of Volcanology",
+        "year": 2017,
+        "tier": "reviewed",
+        "why": "Dating of the eruptions at Zuni Salt Lake, a maar of the Red Hill-Quemado field; the summary cites its dates for three eruptive events."
       }
     ],
     "331021": [
@@ -583,6 +771,18 @@
         "tier": "strict"
       }
     ],
+    "341082": [
+      {
+        "citation": "Nixon (1989)",
+        "doi": "10.1130/spe219-p1",
+        "title": "The Geology of Iztaccíhuatl Volcano and Adjacent Areas of The Sierra Nevada and Valley of Mexico",
+        "authors": "Nixon",
+        "venue": "Geological Society of America Special Papers",
+        "year": 1989,
+        "tier": "reviewed",
+        "why": "Nixon's GSA Special Paper on the geology of Iztaccíhuatl, named in its title; the summary cites his view of the summit lavas."
+      }
+    ],
     "343150": [
       {
         "citation": "Mehringer et al. (2005)",
@@ -592,6 +792,18 @@
         "venue": "Quaternary Research",
         "year": 2005,
         "tier": "strict"
+      }
+    ],
+    "353070": [
+      {
+        "citation": "McBirney and Williams, 1969",
+        "doi": "10.1130/mem118-p1",
+        "title": "Geology and Petrology of the Galápagos Islands",
+        "authors": "Mcbirney, Williams",
+        "venue": "Geological Society of America Memoirs",
+        "year": 1969,
+        "tier": "reviewed",
+        "why": "GSA Memoir 118, the geology and petrology of the Galápagos Islands, Pinta among them."
       }
     ],
     "354040": [
@@ -627,6 +839,30 @@
         "tier": "strict"
       }
     ],
+    "355210": [
+      {
+        "citation": "Pritchard and Simons, 2002",
+        "doi": "10.1038/nature00872",
+        "title": "A satellite geodetic survey of large-scale deformation of volcanic centres in the central Andes",
+        "authors": "Pritchard, Simons",
+        "venue": "Nature",
+        "year": 2002,
+        "tier": "reviewed",
+        "why": "The title is the summary's own words: a satellite geodetic survey of deforming volcanic centres in the central Andes."
+      }
+    ],
+    "358055": [
+      {
+        "citation": "Naranjo and Stern (2004)",
+        "doi": "10.4067/s0716-02082004000200003",
+        "title": "Holocene tephrochronology of the southernmost part (42°30'-45°S) of the Andean Southern Volcanic Zone",
+        "authors": "Naranjo, Stern",
+        "venue": "Revista geológica de Chile",
+        "year": 2004,
+        "tier": "reviewed",
+        "why": "Holocene tephra of the Southern Volcanic Zone's southern end; the abstract finds tephra from seven of its eight stratovolcanoes, Cay being the one without, as the summary says."
+      }
+    ],
     "358080": [
       {
         "citation": "Skewes and Stern, 1979",
@@ -636,6 +872,30 @@
         "venue": "Journal of Volcanology and Geothermal Research",
         "year": 1979,
         "tier": "strict"
+      }
+    ],
+    "372040": [
+      {
+        "citation": "Moles et al. (2019)",
+        "doi": "10.1130/g46004.1",
+        "title": "Widespread tephra dispersal and ignimbrite emplacement from a subglacial volcano (Torfajökull, Iceland)",
+        "authors": "Moles, Mcgarvie, Stevenson, Sherlock, Abbott, Jenner, Halton",
+        "venue": "Geology",
+        "year": 2019,
+        "tier": "reviewed",
+        "why": "The same Geology paper: its abstract traces the Thórsmörk Ignimbrite to Torfajökull, which is what the summary credits it with showing; the authors' 2018 map of Tindfjallajökull is not the study meant."
+      }
+    ],
+    "372050": [
+      {
+        "citation": "Moles et al. (2019)",
+        "doi": "10.1130/g46004.1",
+        "title": "Widespread tephra dispersal and ignimbrite emplacement from a subglacial volcano (Torfajökull, Iceland)",
+        "authors": "Moles, Mcgarvie, Stevenson, Sherlock, Abbott, Jenner, Halton",
+        "venue": "Geology",
+        "year": 2019,
+        "tier": "reviewed",
+        "why": "Torfajökull named in the title; the abstract ties the Thórsmörk Ignimbrite and II-RHY-1 tephra to its rhyolites, as the summary says."
       }
     ],
     "377020": [
