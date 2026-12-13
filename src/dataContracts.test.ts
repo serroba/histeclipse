@@ -100,6 +100,7 @@ import { SpacecraftSchema } from './data/spacecraft';
 import { TelescopePicturesSchema } from './data/telescopePictures';
 import { GalacticCentrePicturesSchema } from './data/galacticCentrePictures';
 import { NearbyStarsSchema } from './data/nearbyStars';
+import { FigureDepthsSchema } from './data/figureDepths';
 import { TelescopesSchema } from './data/telescopes';
 import { PassagesSchema } from './text/passages';
 import { AsteroidsSchema } from './features/asteroids/orbits';
@@ -869,6 +870,14 @@ const CONTRACTS: readonly Contract[] = [
       'The evidence for Sagittarius A* in pictures, from ESO: their source and licence, and the pictures themselves, served by the site.',
     schema: GalacticCentrePicturesSchema,
     files: ['galactic-centre-pictures.json'],
+  },
+  {
+    id: 'figure-depths',
+    title: 'How far away the constellations’ stars are',
+    description:
+      'Every star the constellation figures use, modern and each sky culture’s: its Hipparcos and Bright Star numbers, position, V magnitude, and its parallax with that parallax’s error, so the figures can be drawn in 3D.',
+    schema: FigureDepthsSchema,
+    files: ['figure-depths.json'],
   },
   {
     id: 'nearby-stars',

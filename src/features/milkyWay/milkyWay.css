@@ -151,3 +151,8 @@
 .galaxy-space-name {
   color: #ffd678;
 }
+
+/* A constellation's name out among its stars: the sky's figure blue. */
+.figure-space-name {
+  color: #a9c3ff;
+}

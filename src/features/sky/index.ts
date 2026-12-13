@@ -137,6 +137,16 @@ export function mountSky(context: SkyContext): SkyPart {
       look: state.look,
       figures: state.figures,
       moonTextureUrl: `${base}textures/moon-lroc-1k.jpg`,
+      // A figure's name tapped: out into space, to see it among its stars (milkyWay's figure).
+      pickFigure: (figure) => {
+        store.set((current) => ({
+          ...current,
+          mode: 'globe',
+          focus: 'earth',
+          view: 'free',
+          constellation: figure.id,
+        }));
+      },
     });
     scene.setInsets(insets.top, insets.bottom);
     scene.onTap((tapped) => {
