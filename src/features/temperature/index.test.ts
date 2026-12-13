@@ -263,7 +263,7 @@ describe('the temperature maps as a feature', () => {
     expect(shown.storyDate?.()).toBeNull();
   });
 
-  it("in the boundaries story before 1850, leaves Krapp et al.'s maps, not today's warming, though the moment reads today (#1537)", async () => {
+  it("in the boundaries story before 1850, leaves [Krapp et al.](krapp2021)'s maps, not today's warming, though the moment reads today (#1537)", async () => {
     const { context, setTemperature } = fakeContext();
     const shown = temperatureFeature.mount(context, context);
     const reader: ViewState = { ...on, boundaries: 'holocene' };

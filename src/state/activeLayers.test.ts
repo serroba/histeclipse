@@ -126,7 +126,10 @@ describe('the Layers panel’s rows say what the chips say (#751)', () => {
 });
 
 describe('what a layer says beside its name (#1159)', () => {
-  const brief = { short: '82% agree', full: 'Cao et al. 2024 and PALEOMAP agree on 82%.' };
+  const brief = {
+    short: '82% agree',
+    full: '[Cao et al. 2024](cao2024) and PALEOMAP agree on 82%.',
+  };
 
   it('is said where the layer draws', () => {
     const [plates] = activeLayers(at('ma=440&scale=all&layers=plates'), [], [['plates', brief]]);

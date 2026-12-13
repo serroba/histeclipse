@@ -6,6 +6,7 @@ import { citedIds, plainText } from '../../sources/cite';
 import { FEATHER_FINDS, ORIGINS } from './finds';
 import { createFeatherFigure } from './figure';
 import { STORY_NOTES } from './notes';
+import { linksIn } from '../../test/links';
 
 const AGES: ReadonlyMap<string, number> = new Map(sites.sites.map((site) => [site.id, site.ma]));
 
@@ -47,9 +48,12 @@ describe('“How feathers evolved”, the feathered animals’ figure (#1575)', 
     expect(slot.querySelector('.finds-key .feather-dot.is-stage-argued')).not.toBeNull();
     const caption = slot.querySelector('.finds-key-caption');
     expect(caption?.textContent).toContain('Prum’s stages of feather growth');
-    expect([...(caption?.querySelectorAll('a') ?? [])].map((link) => link.textContent)).toEqual([
-      'Prum 1999',
-      'Prum & Brush 2002',
+    expect(linksIn(caption)).toEqual([
+      {
+        label: 'Prum 1999',
+        href: 'https://doi.org/10.1002/(SICI)1097-010X(19991215)285:4%3C291::AID-JEZ1%3E3.0.CO;2-9',
+      },
+      { label: 'Prum & Brush 2002', href: 'https://doi.org/10.1086/341993' },
     ]);
   });
 
@@ -119,9 +123,10 @@ describe('“How feathers evolved”, the feathered animals’ figure (#1575)', 
       STORY_NOTES.map((note) => note.title),
     );
     const colour = slot.querySelector('details[data-note="colour"]');
-    expect([...(colour?.querySelectorAll('a') ?? [])].map((link) => link.textContent)).toContain(
-      'Lindgren et al. 2015',
-    );
+    expect(linksIn(colour)).toContainEqual({
+      label: 'Lindgren et al. 2015',
+      href: 'https://doi.org/10.1098/rspb.2015.0614',
+    });
     for (const link of slot.querySelectorAll('.finds-notes a')) {
       expect(link.getAttribute('href')).toMatch(/^https:\/\//);
       expect(link.getAttribute('rel')).toBe('noopener noreferrer');

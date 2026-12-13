@@ -33,7 +33,10 @@ test('the Snowball Earth layer marks the Sturtian’s places, and a card says ho
     await expect(card).toContainText(
       /Argued: \d+ studies read the rocks as ice over the whole sea/,
     );
-    await expect(card).toContainText('what Hoffman et al. favour');
+    await expect(card).toContainText(/what .+ favour/);
+    await expect(
+      card.getByRole('link', { name: 'Hoffman et al.', exact: true }).first(),
+    ).toBeAttached();
     await expect(card.getByRole('link', { name: 'Allen & Etienne 2008' })).toBeAttached();
     // A study named in a sentence links to its DOI where it is named (#1620).
     await expect(

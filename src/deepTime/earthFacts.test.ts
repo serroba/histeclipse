@@ -51,14 +51,18 @@ describe('earthFacts', () => {
     expect(fact(0, 'Day')).toBe('24.0 h today.');
     expect(fact(30, 'Day')).toMatch(/^Measured 24\.0 h today, and 23\.5 h 70 Ma/);
     expect(fact(250, 'Day')).toBe(
-      'Measured 23.5 h 70 Ma, from daily layers in a rudist shell (Oman) (de Winter et al. 2020, Paleoceanography and Paleoclimatology 35), and 21.9 h 390 Ma, from daily growth lines on Devonian corals (Wells 1963, Nature 197).',
+      plainText(
+        'Measured 23.5 h 70 Ma, from daily layers in a rudist shell (Oman) ([de Winter et al. 2020](deWinter2020), Paleoceanography and Paleoclimatology 35), and 21.9 h 390 Ma, from daily growth lines on Devonian corals ([Wells 1963](wells1963), Nature 197).',
+      ),
     );
     expect(fact(700, 'Day')).toMatch(/^Shorter than 21\.9 ± 0\.4 h: 21\.9 ± 0\.4 h 620 Ma/);
   });
 
   it('gives the young Sun’s brightness, and the paradox where it bites', () => {
     expect(fact(250, 'Sun')).toBe(
-      'About 98% as bright as today (Gough 1981): the Sun brightens as it ages.',
+      plainText(
+        'About 98% as bright as today ([Gough 1981](gough1981)): the Sun brightens as it ages.',
+      ),
     );
     expect(fact(3500, 'Sun')).toContain('About 77% as bright');
     expect(fact(3500, 'Sun')).toContain('faint young Sun paradox');

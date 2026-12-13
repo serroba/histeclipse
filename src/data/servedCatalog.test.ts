@@ -30,7 +30,7 @@ describe('reuseOf', () => {
     ['none stated; freely available from the IAP, credited', 'source'],
     ['shapefiles on OSF (no licence stated)', 'source'],
     ['CC BY-ND 4.0', 'unstated'],
-    ['Smith et al. (2020), Nature 1, 2', 'unstated'],
+    ['Smith et al. (2020), Nature 1, 2, doi:10.1/x', 'unstated'],
   ] as const)('%s is %s', (licence, reuse) => {
     expect(reuseOf(licence)).toBe(reuse);
   });

@@ -29,10 +29,10 @@ describe('true polar wander', () => {
 
   it('is named in the poles’ fact with who found it and who questions it', () => {
     expect(poles(150)).toContain('Jurassic “monster” polar shift');
-    expect(poles(150)).toContain('Muttoni & Kent 2019');
+    expect(poles(150)).toContain('[Muttoni & Kent 2019](muttoniKent2019)');
     expect(poles(150)).toContain('apparent (or true)');
-    expect(poles(520)).toContain('Torsvik, Meert & Smethurst 1998');
-    expect(poles(84)).toContain('Mitchell et al. 2021');
+    expect(poles(520)).toContain('[Torsvik, Meert & Smethurst 1998](torsvik1998)');
+    expect(poles(84)).toContain('[Mitchell et al. 2021](mitchell2021)');
     expect(poles(66)).not.toContain('True polar wander then');
   });
 });
