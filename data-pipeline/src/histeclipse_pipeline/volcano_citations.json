@@ -1,0 +1,565 @@
+{
+  "about": "Studies the GVP's volcano summaries name, each matched on Crossref to its DOI by year, authors in order and the volcano named in the title (volcano_citations.py); by volcano number",
+  "volcanoes": {
+    "212042": [
+      {
+        "citation": "Klaver et al. (2016)",
+        "doi": "10.1002/2016gc006398",
+        "title": "A distinct source and differentiation history for Kolumbo submarine volcano, Santorini volcanic field, Aegean arc",
+        "authors": "Klaver, Carey, Nomikou, Smet, Godelitsas, Vroon",
+        "venue": "Geochemistry, Geophysics, Geosystems",
+        "year": 2016
+      }
+    ],
+    "212050": [
+      {
+        "citation": "Limburg and Varekamp, 1991",
+        "doi": "10.1007/bf00278207",
+        "title": "Young pumice deposits on Nisyros, Greece",
+        "authors": "Limburg, Varekamp",
+        "venue": "Bulletin of Volcanology",
+        "year": 1991
+      }
+    ],
+    "221190": [
+      {
+        "citation": "Temtime et al. (2020)",
+        "doi": "10.1029/2019gc008550",
+        "title": "Evidence for Active Rhyolitic dike Intrusion in the Northern Main Ethiopian Rift from the 2015 Fentale Seismic Swarm",
+        "authors": "Temtime, Biggs, Lewi, Ayele",
+        "venue": "Geochemistry, Geophysics, Geosystems",
+        "year": 2020
+      }
+    ],
+    "221290": [
+      {
+        "citation": "Rapprich et al., 2016",
+        "doi": "10.1016/j.jvolgeores.2015.12.008",
+        "title": "Wendo Koshe Pumice: The latest Holocene silicic explosive eruption product of the Corbetti Volcanic System (Southern Ethiopia)",
+        "authors": "Rapprich, Zacek, Verner, Erban, Goslar, Bekele, Legesa, Hroch, Hejtmankova",
+        "venue": "Journal of Volcanology and Geothermal Research",
+        "year": 2016
+      },
+      {
+        "citation": "Colby et al., 2022",
+        "doi": "10.1016/j.jvolgeores.2022.107580",
+        "title": "Stratigraphy and eruptive history of Corbetti Caldera in the Main Ethiopian Rift",
+        "authors": "Colby, Pyle, Fontijn, Mather, Melaku, Mengesha, Yirgu",
+        "venue": "Journal of Volcanology and Geothermal Research",
+        "year": 2022
+      },
+      {
+        "citation": "Colby et al. (2022)",
+        "doi": "10.1016/j.jvolgeores.2022.107580",
+        "title": "Stratigraphy and eruptive history of Corbetti Caldera in the Main Ethiopian Rift",
+        "authors": "Colby, Pyle, Fontijn, Mather, Melaku, Mengesha, Yirgu",
+        "venue": "Journal of Volcanology and Geothermal Research",
+        "year": 2022
+      },
+      {
+        "citation": "Rapprich et al. (2016)",
+        "doi": "10.1016/j.jvolgeores.2015.12.008",
+        "title": "Wendo Koshe Pumice: The latest Holocene silicic explosive eruption product of the Corbetti Volcanic System (Southern Ethiopia)",
+        "authors": "Rapprich, Zacek, Verner, Erban, Goslar, Bekele, Legesa, Hroch, Hejtmankova",
+        "venue": "Journal of Volcanology and Geothermal Research",
+        "year": 2016
+      }
+    ],
+    "222160": [
+      {
+        "citation": "Kisaka et al. (2021)",
+        "doi": "10.1016/j.jvolgeores.2021.107314",
+        "title": "The late Quaternary eruptive history of Meru volcano, northern Tanzania",
+        "authors": "Kisaka, Fontijn, Shemsanga, Tomasek, Gaduputi, Debaille, Delcamp, Kervyn",
+        "venue": "Journal of Volcanology and Geothermal Research",
+        "year": 2021
+      }
+    ],
+    "223045": [
+      {
+        "citation": "Condomines et al. (2015)",
+        "doi": "10.1007/s00410-015-1124-9",
+        "title": "Extreme radium deficit in the 1957 AD Mugogo lava (Virunga volcanic field, Africa): its bearing on olivine-melilitite genesis",
+        "authors": "Condomines, Carpentier, Ongendangenda",
+        "venue": "Contributions to Mineralogy and Petrology",
+        "year": 2015
+      }
+    ],
+    "224011": [
+      {
+        "citation": "Nkouathio et al., 2002",
+        "doi": "10.1016/s0899-5362(02)00031-3",
+        "title": "The Tombel graben (West Cameroon): a recent monogenetic volcanic field of the Cameroon Line",
+        "authors": "Nkouathio, Menard, Wandji, Bardintzeff",
+        "venue": "Journal of African Earth Sciences",
+        "year": 2002
+      },
+      {
+        "citation": "Nkouathio et al., 2008",
+        "doi": "10.1007/s00710-008-0018-1",
+        "title": "Evolution of volcanism in graben and horst structures along the Cenozoic Cameroon Line (Africa): implications for tectonic evolution and mantle source composition",
+        "authors": "Nkouathio, Kagou Dongmo, Bardintzeff, Wandji, Bellon, Pouclet",
+        "venue": "Mineralogy and Petrology",
+        "year": 2008
+      }
+    ],
+    "231050": [
+      {
+        "citation": "Camp et al. (1991)",
+        "doi": "10.1130/0016-7606(1991)103<0363:tacabp>2.3.co;2",
+        "title": "The Arabian continental alkali basalt province: Part II. Evolution of Harrats Khaybar, Ithnayn, and Kura, Kingdom of Saudi Arabia",
+        "authors": "Camp, Roobol, Hooper",
+        "venue": "Geological Society of America Bulletin",
+        "year": 1991
+      }
+    ],
+    "233005": [
+      {
+        "citation": "Zinke et al., 2005",
+        "doi": "10.1007/s10347-004-0040-7",
+        "title": "Facies and faunal assemblage changes in response to the Holocene transgression in the Lagoon of Mayotte (Comoro Archipelago, SW Indian Ocean)",
+        "authors": "Zinke, Reijmer, Taviani, Dullo, Thomassin",
+        "venue": "Facies",
+        "year": 2005
+      },
+      {
+        "citation": "Pelleter et al., 2014",
+        "doi": "10.1016/j.lithos.2014.09.012",
+        "title": "Melilite-bearing lavas in Mayotte (France): An insight into the mantle source below the Comores",
+        "authors": "Pelleter, Caroff, Cordier, Bachelery, Nehlig, Debeuf, Arnaud",
+        "venue": "Lithos",
+        "year": 2014
+      }
+    ],
+    "234000": [
+      {
+        "citation": "Johnson et al., 2000",
+        "doi": "10.1016/s0012-821x(00)00279-x",
+        "title": "Boomerang Seamount: the active expression of the Amsterdam–St. Paul hotspot, Southeast Indian Ridge",
+        "authors": "Johnson, Graham, Rubin, Nicolaysen, Scheirer, Forsyth, Baker, Douglas Priebe",
+        "venue": "Earth and Planetary Science Letters",
+        "year": 2000
+      }
+    ],
+    "234020": [
+      {
+        "citation": "Ballestracci and Nougier, 1984",
+        "doi": "10.1016/0377-0273(84)90067-2",
+        "title": "Detection by infrared thermography and modelling of an icecapped geothermal system in Kerguelen archipelago",
+        "authors": "Ballestracci, Nougier",
+        "venue": "Journal of Volcanology and Geothermal Research",
+        "year": 1984
+      },
+      {
+        "citation": "Gagnevin et al. (2003)",
+        "doi": "10.1016/s0377-0273(02)00509-7",
+        "title": "Open-system processes in the genesis of silica-oversaturated alkaline rocks of the Rallier-du-Baty Peninsula, Kerguelen Archipelago (Indian Ocean)",
+        "authors": "Gagnevin, Ethien, Bonin, Moine, Feraud, Gerbe, Cottin, Michon, Tourpin, Mamias, Perrache, Giret",
+        "venue": "Journal of Volcanology and Geothermal Research",
+        "year": 2003
+      }
+    ],
+    "241020": [
+      {
+        "citation": "Hopkins et al., 2017",
+        "doi": "10.1007/s00445-017-1131-y",
+        "title": "Multi-criteria correlation of tephra deposits to source centres applied in the Auckland Volcanic Field, New Zealand",
+        "authors": "Hopkins, Wilson, Millet, Leonard, Timm, Mcgee, Smith, Smith",
+        "venue": "Bulletin of Volcanology",
+        "year": 2017
+      },
+      {
+        "citation": "Needham et al., 2011",
+        "doi": "10.1016/j.jvolgeores.2010.07.017",
+        "title": "Sequential eruption of alkaline and sub-alkaline magmas from a small monogenetic volcano in the Auckland Volcanic Field, New Zealand",
+        "authors": "Needham, Lindsay, Smith, Augustinus, Shane",
+        "venue": "Journal of Volcanology and Geothermal Research",
+        "year": 2011
+      }
+    ],
+    "241021": [
+      {
+        "citation": "Houghton et al. (1992)",
+        "doi": "10.1016/0377-0273(92)90124-v",
+        "title": "Evolution of a Quaternary peralkaline volcano: Mayor Island, New Zealand",
+        "authors": "Houghton, Weaver, Wilson, Lanphere",
+        "venue": "Journal of Volcanology and Geothermal Research",
+        "year": 1992
+      }
+    ],
+    "241120": [
+      {
+        "citation": "Hall, 1985",
+        "doi": "10.1080/00288306.1985.10421209",
+        "title": "Rumble IV seamount—no rumble?",
+        "authors": "Hall",
+        "venue": "New Zealand Journal of Geology and Geophysics",
+        "year": 1985
+      }
+    ],
+    "242010": [
+      {
+        "citation": "Doyle et al., 1979",
+        "doi": "10.1080/03036758.1979.10418159",
+        "title": "Volcanic activity and recent uplift on Curtis and Cheeseman Islands, Kermadec Group, Southwest Pacific",
+        "authors": "Doyle, Singleton, Yaldwyn",
+        "venue": "Journal of the Royal Society of New Zealand",
+        "year": 1979
+      }
+    ],
+    "242021": [
+      {
+        "citation": "Lloyd et al., 1996",
+        "doi": "10.1080/00288306.1996.9514713",
+        "title": "Volcanic history of Macauley Island, Kermadec Ridge, New Zealand",
+        "authors": "Lloyd, Nathan, Smith, Stewart",
+        "venue": "New Zealand Journal of Geology and Geophysics",
+        "year": 1996
+      }
+    ],
+    "243040": [
+      {
+        "citation": "Brenna et al. 2022",
+        "doi": "10.1016/j.lithos.2022.106614",
+        "title": "Post-caldera volcanism reveals shallow priming of an intra-ocean arc andesitic caldera: Hunga volcano, Tonga, SW Pacific",
+        "authors": "Brenna, Cronin, Smith, Pontesilli, Tost, Barker, Tonga Onevai, Kula, Vaiomounga",
+        "venue": "Lithos",
+        "year": 2022
+      }
+    ],
+    "261080": [
+      {
+        "citation": "Hendrasto et al. (2012)",
+        "doi": "10.20965/jdr.2012.p0037",
+        "title": "Evaluation of Volcanic Activity at Sinabung Volcano, After More Than 400 Years of Quiet",
+        "authors": "Hendrasto, , Surono, Budianto, Kristianto, Triastuty, Haerani, Basuki, Suparman, Primulyana, Prambada, Loeqman, Indrastuti, Andreas, Rosadi, Adi, Iguchi, Ohkura, Nakada, Yoshimoto, , , , ",
+        "venue": "Journal of Disaster Research",
+        "year": 2012
+      }
+    ],
+    "275080": [
+      {
+        "citation": "Belousov et al., 2018",
+        "doi": "10.1016/j.jvolgeores.2018.06.010",
+        "title": "Holocene eruptions of Mt. Popa, Myanmar: Volcanological evidence of the ongoing subduction of Indian Plate along Arakan Trench",
+        "authors": "Belousov, Belousova, Zaw, Streck, Bindeman, Meffre, Vasconcelos",
+        "venue": "Journal of Volcanology and Geothermal Research",
+        "year": 2018
+      },
+      {
+        "citation": "Belousov et al. (2018)",
+        "doi": "10.1016/j.jvolgeores.2018.06.010",
+        "title": "Holocene eruptions of Mt. Popa, Myanmar: Volcanological evidence of the ongoing subduction of Indian Plate along Arakan Trench",
+        "authors": "Belousov, Belousova, Zaw, Streck, Bindeman, Meffre, Vasconcelos",
+        "venue": "Journal of Volcanology and Geothermal Research",
+        "year": 2018
+      }
+    ],
+    "284135": [
+      {
+        "citation": "Fryer et al., 1997",
+        "doi": "10.1016/s0377-0273(97)00013-9",
+        "title": "Volcanologic and tectonic evolution of the Kasuga seamounts, northern Mariana Trough: Alvin submersible investigations",
+        "authors": "Fryer, Gill, Jackson",
+        "venue": "Journal of Volcanology and Geothermal Research",
+        "year": 1997
+      }
+    ],
+    "284192": [
+      {
+        "citation": "Meijer and Reagan (1981)",
+        "doi": "10.1007/bf00371563",
+        "title": "Petrology and geochemistry of the island of Sarigan in the Mariana arc; calc-alkaline volcanism in an oceanic setting",
+        "authors": "Meijer, Reagan",
+        "venue": "Contributions to Mineralogy and Petrology",
+        "year": 1981
+      }
+    ],
+    "300520": [
+      {
+        "citation": "Nekrylov et al., 2015",
+        "doi": "10.3103/s0145875215030060",
+        "title": "Parental melts of the last volcanic pulse in the Sedanka field, Sredinny Range, Kamchatka",
+        "authors": "Nekrylov, Plechov, Bychkov, Perepelov, Puzankov, Shur, Dirksen, Bazanova",
+        "venue": "Moscow University Geology Bulletin",
+        "year": 2015
+      }
+    ],
+    "302060": [
+      {
+        "citation": "Arzhannikov et al. (2016)",
+        "doi": "10.1016/j.jseaes.2016.05.017",
+        "title": "The most recent (682–792 CE) volcanic eruption in the Jombolok lava field, East Sayan, Central Asia triggered exodus of Mongolian pre-Chinggis Khaan tribes (778–786 CE)",
+        "authors": "Arzhannikov, Ivanov, Arzhannikova, Demonterova, Jolivet, Buyantuev, Oskolkov, Voronin",
+        "venue": "Journal of Asian Earth Sciences",
+        "year": 2016
+      }
+    ],
+    "320010": [
+      {
+        "citation": "Jackson, 1989",
+        "doi": "10.4095/127498",
+        "title": "Pleistocene Subglacial Volcanism near Fort Selkirk, Yukon Territory",
+        "authors": "Jackson",
+        "venue": "",
+        "year": 1989
+      }
+    ],
+    "320030": [
+      {
+        "citation": "Edwards et al., 1996",
+        "doi": "10.4095/207406",
+        "title": "Late Tertiary to Quaternary volcanism in the Atlin area, northwestern British Columbia",
+        "authors": "Edwards, Hamilton, Nicholls, Stout, Russell, Simpson",
+        "venue": "",
+        "year": 1996
+      }
+    ],
+    "320110": [
+      {
+        "citation": "Souther and Weiland, 1993",
+        "doi": "10.4095/134191",
+        "title": "Crow Lagoon tephra - new evidence of recent volcanism in west-central British Columbia",
+        "authors": "Souther, Weiland",
+        "venue": "",
+        "year": 1993
+      }
+    ],
+    "320140": [
+      {
+        "citation": "Souther et al., 1987",
+        "doi": "10.1139/e87-232",
+        "title": "Nazko cone: a Quaternary volcano in the eastern Anahim Belt",
+        "authors": "Souther, Clague, Mathewes",
+        "venue": "Canadian Journal of Earth Sciences",
+        "year": 1987
+      }
+    ],
+    "320150": [
+      {
+        "citation": "Hickson and Souther, 1984",
+        "doi": "10.1139/e84-029",
+        "title": "Late Cenozoic volcanic rocks of the Clearwater – Wells Gray area, British Columbia",
+        "authors": "Hickson, Souther",
+        "venue": "Canadian Journal of Earth Sciences",
+        "year": 1984
+      }
+    ],
+    "320200": [
+      {
+        "citation": "Brooks and Friele, 1992",
+        "doi": "10.1139/e92-190",
+        "title": "Bracketing ages for the formation of the Ring Creek lava flow, Mount Garibaldi volcanic field, southwestern British Columbia",
+        "authors": "Brooks, Friele",
+        "venue": "Canadian Journal of Earth Sciences",
+        "year": 1992
+      }
+    ],
+    "322170": [
+      {
+        "citation": "Sherrod et al., 2012",
+        "doi": "10.1016/j.jvolgeores.2012.08.008",
+        "title": "Age and duration of volcanic activity at Diamond Craters, southeastern Oregon",
+        "authors": "Sherrod, Champion, Mcgeehin",
+        "venue": "Journal of Volcanology and Geothermal Research",
+        "year": 2012
+      }
+    ],
+    "323110": [
+      {
+        "citation": "Bailey et al., 1989",
+        "doi": "10.1029/ft313",
+        "title": "Quaternary Volcanism of Long Valley Caldera and Mono‐Inyo Craters, Eastern California: Long Valley Caldera, California July 20–27, 1989",
+        "authors": "Bailey, Dan Miller, Sieh",
+        "venue": "Field Trip Guidebooks",
+        "year": 1989
+      }
+    ],
+    "323150": [
+      {
+        "citation": "Hildreth, 2004",
+        "doi": "10.1016/j.jvolgeores.2004.05.019",
+        "title": "Volcanological perspectives on Long Valley, Mammoth Mountain, and Mono Craters: several contiguous but discrete systems",
+        "authors": "Hildreth",
+        "venue": "Journal of Volcanology and Geothermal Research",
+        "year": 2004
+      }
+    ],
+    "327040": [
+      {
+        "citation": "Gregory, 1949",
+        "doi": "10.1130/0016-7606(1949)60[969:gagroe]2.0.co;2",
+        "title": "GEOLOGIC AND GEOGRAPHIC RECONNAISSANCE OF EASTERN MARKAGUNT PLATEAU, UTAH",
+        "authors": "Gregory",
+        "venue": "Geological Society of America Bulletin",
+        "year": 1949
+      }
+    ],
+    "331021": [
+      {
+        "citation": "Clague et al., 2013",
+        "doi": "10.1002/ggge.20240",
+        "title": "Geologic history of the summit of Axial Seamount, Juan de Fuca Ridge",
+        "authors": "Clague, Dreyer, Paduan, Martin, Chadwick, Caress, Portner, Guilderson, Mcgann, Thomas, Butterfield, Embley",
+        "venue": "Geochemistry, Geophysics, Geosystems",
+        "year": 2013
+      }
+    ],
+    "331060": [
+      {
+        "citation": "Dziak et al., 1996",
+        "doi": "10.1029/96gl00240",
+        "title": "Detection of and response to a probable volcanogenic T‐wave event swarm on the Western Blanco Transform Fault Zone",
+        "authors": "Dziak, Fox, Embley, Lupton, Johnson, Chadwick, Koshi",
+        "venue": "Geophysical Research Letters",
+        "year": 1996
+      },
+      {
+        "citation": "Dziak et al. (1996)",
+        "doi": "10.1029/96gl00240",
+        "title": "Detection of and response to a probable volcanogenic T‐wave event swarm on the Western Blanco Transform Fault Zone",
+        "authors": "Dziak, Fox, Embley, Lupton, Johnson, Chadwick, Koshi",
+        "venue": "Geophysical Research Letters",
+        "year": 1996
+      }
+    ],
+    "333040": [
+      {
+        "citation": "Binard et al., 1993",
+        "doi": "10.1016/0377-0273(93)90040-x",
+        "title": "Mehetia Island, South Pacific: geology and petrology of the emerged part of the Society hot spot",
+        "authors": "Binard, Maury, Guille, Talandier, Gillot, Cotten",
+        "venue": "Journal of Volcanology and Geothermal Research",
+        "year": 1993
+      }
+    ],
+    "334070": [
+      {
+        "citation": "Macdonald and Mudie, 1974",
+        "doi": "10.1111/j.1365-246x.1974.tb03636.x",
+        "title": "Microearthquakes on the Galapagos Spreading Centre and the Seismicity of Fast-Spreading Ridges",
+        "authors": "Macdonald, Mudie",
+        "venue": "Geophysical Journal International",
+        "year": 1974
+      }
+    ],
+    "341022": [
+      {
+        "citation": "Aranda-Gómez et al. (1992)",
+        "doi": "10.1007/bf00312321",
+        "title": "The La Breña — El Jagüey Maar Complex, Durango, México: I. Geological evolution",
+        "authors": "Aranda Gomez, Luhr, Pier",
+        "venue": "Bulletin of Volcanology",
+        "year": 1992
+      }
+    ],
+    "341031": [
+      {
+        "citation": "Carmichael et al., 1996",
+        "doi": "10.1007/s004100050193",
+        "title": "Quaternary minettes and associated volcanic rocks of Mascota, western Mexico: a consequence of plate extension above a subduction modified mantle wedge",
+        "authors": "Carmichael, Lange, Luhr",
+        "venue": "Contributions to Mineralogy and Petrology",
+        "year": 1996
+      }
+    ],
+    "343150": [
+      {
+        "citation": "Mehringer et al. (2005)",
+        "doi": "10.1016/j.yqres.2004.09.011",
+        "title": "Age and extent of the Ilopango TBJ Tephra inferred from a Holocene chronostratigraphic reference section, Lago De Yojoa, Honduras",
+        "authors": "Mehringer, Sarna Wojcicki, Wollwage, Sheets",
+        "venue": "Quaternary Research",
+        "year": 2005
+      }
+    ],
+    "354040": [
+      {
+        "citation": "Samaniego et al. (2015)",
+        "doi": "10.1007/s00445-015-0937-8",
+        "title": "The historical (218 ± 14 aBP) explosive eruption of Tutupaca volcano (Southern Peru)",
+        "authors": "Samaniego, Valderrama, Marino, Van Wyk De Vries, Roche, Manrique, Chedeville, Liorzou, Fidel, Malnati",
+        "venue": "Bulletin of Volcanology",
+        "year": 2015
+      }
+    ],
+    "355110": [
+      {
+        "citation": "Richards and Villeneuve, 2001",
+        "doi": "10.1016/s0377-0273(00)00245-6",
+        "title": "The Llullaillaco volcano, northwest Argentina: construction by Pleistocene volcanism and destruction by sector collapse",
+        "authors": "Richards, Villeneuve",
+        "venue": "Journal of Volcanology and Geothermal Research",
+        "year": 2001
+      }
+    ],
+    "355112": [
+      {
+        "citation": "Richards and Villeneuve (2002)",
+        "doi": "10.1016/s0377-0273(01)00329-8",
+        "title": "Characteristics of late Cenozoic volcanism along the Archibarca lineament from Cerro Llullaillaco to Corrida de Cori, northwest Argentina",
+        "authors": "Richards, Villeneuve",
+        "venue": "Journal of Volcanology and Geothermal Research",
+        "year": 2002
+      }
+    ],
+    "358080": [
+      {
+        "citation": "Skewes and Stern, 1979",
+        "doi": "10.1016/0377-0273(79)90044-1",
+        "title": "Petrology and geochemistry of alkali basalts and ultramafic inclusions from the palei-aike volcanic field in Southern Chile and the origin of the patagonian plateau lavas",
+        "authors": "Skewes, Stern",
+        "venue": "Journal of Volcanology and Geothermal Research",
+        "year": 1979
+      }
+    ],
+    "377020": [
+      {
+        "citation": "Edwards et al., 2001",
+        "doi": "10.1038/35057258",
+        "title": "Evidence of recent volcanic activity on the ultraslow-spreading Gakkel ridge",
+        "authors": "Edwards, Kurras, Tolstoy, Bohnenstiehl, Coakley, Cochran",
+        "venue": "Nature",
+        "year": 2001
+      },
+      {
+        "citation": "Sohn et al., 2008",
+        "doi": "10.1038/nature07075",
+        "title": "Explosive volcanism on the ultraslow-spreading Gakkel ridge, Arctic Ocean",
+        "authors": "Sohn, Willis, Humphris, Shank, Singh, Edmonds, Kunz, Hedman, Helmke, Jakuba, Liljebladh, Linder, Murphy, Nakamura, Sato, Schlindwein, Stranne, Tausenfreund, Upchurch, Winsor, Jakobsson, Soule",
+        "venue": "Nature",
+        "year": 2008
+      }
+    ],
+    "385052": [
+      {
+        "citation": "Haxel and Dziak, 2005",
+        "doi": "10.1029/2005gl023205",
+        "title": "Evidence of explosive seafloor volcanic activity from the Walvis Ridge, South Atlantic Ocean",
+        "authors": "Haxel, Dziak",
+        "venue": "Geophysical Research Letters",
+        "year": 2005
+      }
+    ],
+    "390027": [
+      {
+        "citation": "Palais et al., 1988",
+        "doi": "10.1016/0377-0273(88)90025-x",
+        "title": "Magmatic and phreatomagmatic volcanic activity at Mt. Takahe, West Antarctica, based on tephra layers in the Byrd ice core and field observations at Mt. Takahe",
+        "authors": "Palais, Kyle, Mcintosh, Seward",
+        "venue": "Journal of Volcanology and Geothermal Research",
+        "year": 1988
+      }
+    ],
+    "390090": [
+      {
+        "citation": "Gray et al., 2019",
+        "doi": "10.1016/j.jvolgeores.2019.05.002",
+        "title": "Evidence for a lava lake on Mt. Michael volcano, Saunders Island (South Sandwich Islands) from Landsat, Sentinel-2 and ASTER satellite imagery",
+        "authors": "Gray, Burton Johnson, Fretwell",
+        "venue": "Journal of Volcanology and Geothermal Research",
+        "year": 2019
+      }
+    ]
+  }
+}

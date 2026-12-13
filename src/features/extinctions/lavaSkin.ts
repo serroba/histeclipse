@@ -3,8 +3,10 @@
  * from ambientCG (`histeclipse-pipeline lava-skin`), drawn on a shell over the ground where the
  * Earth shader's part (`lavaFlowsPart.ts`) draws the province's lava, fading in as the camera
  * comes down. Cooled basalt, ropy and dark, behind the fronts; crust split by glowing cracks at
- * the fronts and by the vents, as hot as the part says. Far away the part's own drawing shows
- * through, unchanged. An illustration.
+ * the fronts and by the vents, as hot as the part says. At the vents themselves the crust is
+ * open (#1667): molten lava with dark plates riding on it, breaking up outward into patches of
+ * red-cracked crust over a wide band, then basalt. Far away the part's own drawing shows through,
+ * unchanged. An illustration.
  *
  * The shell reads the part's uniforms (the same objects the part's layer sets) and, for where the
  * sea of the moment is, the ground's own uniforms: its material's are their prototype, looked up
@@ -21,7 +23,7 @@ import {
 } from 'three';
 
 import type { LayerFactory } from '../../globe/layerHost';
-import { loadSkin, SKIN_GLSL } from '../../globe/skin';
+import { loadSkin, SKIN_GLSL, SKIN_NOISE } from '../../globe/skin';
 import { LAVA_FIELD, LAVA_FLOWS_PART } from './lavaFlowsPart';
 
 /** The shell's radius, Earth radii: as the ice's, about 3 km up. */
@@ -63,6 +65,7 @@ const FRAGMENT = /* glsl */ `
   varying vec3 vWorld;
   ${LAVA_FIELD}
   ${SKIN_GLSL}
+  ${SKIN_NOISE}
 
   float lavaElevation(sampler2D map, vec2 uv) {
     vec2 at = (uv * (paleoGrid - 1.0) + 0.5) / paleoGrid;
@@ -114,7 +117,16 @@ const FRAGMENT = /* glsl */ `
     float cracks = mix(a.g, middleIn > 0.5 ? b.g : a.g, 0.6);
     vec3 glow = mix(vec3(0.6, 0.1, 0.03), vec3(0.95, 0.5, 0.12), heat * heat);
     float glowing = smoothstep(1.0 - 0.8 * strength, 1.0, cracks) * min(1.0, 2.5 * strength);
-    vec3 color = mix(basalt, glow, glowing);
+    // At the vents the crust is open (#1667): molten lava between dark plates, where the part's
+    // heat is near its full, the edge broken into patches over a wide band, never a ring. Only
+    // here is close up brighter than the far view, as a lava lake is beside its crust.
+    vec3 q = n * 120.0;
+    float patches = lobes(q, length(fwidth(q)));
+    float molten = smoothstep(0.25, 0.8, heat + 0.6 * patches);
+    float open = smoothstep(0.2, 0.55, cracks + 0.3 * molten);
+    vec3 melt = mix(vec3(0.6, 0.08, 0.02), vec3(1.0, 0.5, 0.1), smoothstep(0.35, 0.8, cracks) * heat);
+    vec3 plates = basalt * vec3(1.6, 0.9, 0.7);
+    vec3 color = mix(mix(basalt, glow, glowing), mix(plates, melt, open), molten);
     gl_FragColor = vec4(color, cover);
     #include <colorspace_fragment>
   }
