@@ -6,7 +6,7 @@
  */
 
 import { TREE_FIGURES } from './figures';
-import { TreeFindsSchema } from '../../data/storyFinds';
+import { PalaeozoicFindsSchema } from '../../data/storyFinds';
 import type { FeatureContext, FeatureInstance } from '../feature';
 import { mountFindStory } from '../findStory';
 import { createTreeFigure } from './figure';
@@ -19,7 +19,7 @@ export function mountTrees(context: FeatureContext<TreesNeeds>): FeatureInstance
   return mountFindStory(context, {
     layer: 'trees',
     file: 'trees.json',
-    schema: TreeFindsSchema,
+    schema: PalaeozoicFindsSchema,
     what: 'the trees’ finds’ places',
     loading: 'Loading the trees’ finds…',
     failed: 'Could not load the trees’ finds.',

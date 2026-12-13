@@ -148,7 +148,7 @@ import { GenomesSchema } from './data/humanGenomes';
 import { RoutesSchema } from './data/humanRoutes';
 import { SpeciesSchema } from './data/humanSpecies';
 import { ExtinctionSitesSchema } from './data/extinctions';
-import { StoryFindsSchema, TreeFindsSchema } from './data/storyFinds';
+import { StoryFindsSchema, PalaeozoicFindsSchema } from './data/storyFinds';
 import { SnowballSitesSchema } from './data/snowball';
 import { CaveDatesSchema } from './data/caveDates';
 import { CavesSchema } from './data/caves';
@@ -335,8 +335,16 @@ const CONTRACTS: readonly Contract[] = [
     title: 'Places of the trees’ finds',
     description:
       'Where each fossil forest, trunk, wood or living tree of an old branch was found, from its paper, the Paleobiology Database or, where neither gives one, the town its paper names; each place with its position every 5 million years back on the PALEOMAP reconstruction.',
-    schema: TreeFindsSchema,
+    schema: PalaeozoicFindsSchema,
     files: ['trees.json'],
+  },
+  {
+    id: 'tetrapods',
+    title: 'Places of the four-limbed animals’ finds',
+    description:
+      'Where each find of the four-limbed animals’ story was made, from the fishes on their line to the first egg-layers on land: from its paper, the Paleobiology Database or, where neither gives the place its paper names, OpenStreetMap or a geotagged photograph of the site; each place with its position every 5 million years back on the PALEOMAP reconstruction.',
+    schema: PalaeozoicFindsSchema,
+    files: ['tetrapods.json'],
   },
   {
     id: 'snowball',

@@ -31,7 +31,7 @@ import flowerSites from '../../../public/data/flowers.json';
 import { flowerPassages } from '../flowers/passages';
 
 import treeSites from '../../../public/data/trees.json';
-import { TreeFindsSchema } from '../../data/storyFinds';
+import { PalaeozoicFindsSchema } from '../../data/storyFinds';
 import { treePassages } from '../trees/passages';
 
 import eclipses from '../../../public/data/famous-eclipses.json';
@@ -89,7 +89,9 @@ describe('the passages file', () => {
         ...animalPassages(lifeGroups),
         ...featherPassages(await loadStoryFinds('feathers.json', serve(featherSites))),
         ...flowerPassages(await loadStoryFinds('flowers.json', serve(flowerSites))),
-        ...treePassages(await loadStoryFinds('trees.json', serve(treeSites), TreeFindsSchema)),
+        ...treePassages(
+          await loadStoryFinds('trees.json', serve(treeSites), PalaeozoicFindsSchema),
+        ),
       ],
     };
     const text = `${JSON.stringify(built)}\n`;

@@ -142,6 +142,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline sun-vectors` | write Sun reference values for web tests | `test-vectors/sun.json` | nothing | none |
 | `histeclipse-pipeline telescope-pictures` | download the space telescopes' famous pictures (ESA, CC BY 4.0) for their cards | `public/data/telescope-pictures.json`<br>`public/pictures` | `cdn.esahubble.org`<br>`cdn.esawebb.org`<br>`esahubble.org`<br>`esawebb.org` | none |
 | `histeclipse-pipeline temperature-records` | write global temperature since 1850 (GISTEMP, NOAA, ERA5, JRA-3Q, HadCRUT5, Berkeley) | `public/data/temperature-records` | `berkeley-earth-temperature.s3.us-west-1.amazonaws.com`<br>`climate.copernicus.eu`<br>`data.giss.nasa.gov`<br>`sites.ecmwf.int`<br>`www.ncei.noaa.gov` | none |
+| `histeclipse-pipeline tetrapods` | write the four-limbed animals' finds' places, and where each lay at its time (PALEOMAP) | `public/data/tetrapods.json` | `gws.gplates.org` | none |
 | `histeclipse-pipeline time-tree` | write each fossil group's genera through time and place (PBDB, CC BY 4.0) | `public/data/time-tree` | `paleobiodb.org` | none |
 | `histeclipse-pipeline timezones` | write each time zone's place, to open the globe over the reader's region | `public/data/timezones.json` | `data.iana.org` | none |
 | `histeclipse-pipeline tree-of-life` | write the tree of life trimmed to what the site shows (Open Tree of Life) | `public/data/tree-of-life.json` | `files.opentreeoflife.org`<br>`github.com`<br>`tree.opentreeoflife.org` | none |
