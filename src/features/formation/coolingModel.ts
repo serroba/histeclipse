@@ -16,8 +16,12 @@
 
 /** When the surface has frozen, years after the impact, by default: Lebrun et al. (2013). */
 export const FREEZE_YEARS = 1.5e6;
-/** How long the steam takes to rain out once the surface has frozen, years (Sleep et al. 2001). */
-export const RAIN_YEARS = 1e3;
+/**
+ * How long the steam takes to rain out once the surface has frozen, years: about 2.7 km of water
+ * (the oceans, 270 bar of steam: Zahnle et al. 2010) at about a metre a year (Zahnle et al. 2007),
+ * a few thousand years, as after an ocean-boiling impact (Sleep 2010).
+ */
+export const RAIN_YEARS = 3e3;
 /**
  * When the ocean has cooled to mild temperatures, years after the impact, as the carbon dioxide
  * is drawn down into the mantle: tens of millions of years (Sleep et al. 2001; Zahnle et al. 2007).

@@ -13,7 +13,7 @@
  *   haze, and breaks up as the carbon dioxide is drawn down.
  *
  * The values move to each new moment over about a second of real time, so a stage that takes a
- * sliver of the clock (the rain, a thousand years) is still seen to happen; at once for a reader
+ * sliver of the clock (the rain, a few thousand years) is still seen to happen; at once for a reader
  * who asks for less motion, for whom the melt and the clouds stand still too. An illustration.
  *
  * A layer on the globe's host: `globe.addLayer(coolingSkin)`, given the surface and
@@ -53,6 +53,26 @@ const VERTEX = /* glsl */ `
   }
 `;
 
+/**
+ * GLSL: `octaves(p, count)`, the skins' value noise (`SKIN_NOISE`) summed over a few octaves, about
+ * ±0.5. Fewer than `lobes`' seven, and no fading below a pixel: this skin fills the screen, and
+ * software-drawn GPUs (and slow phones) slowed the clock with seven (#1730). Its octaves stay
+ * coarse enough not to sparkle at the clock's distances.
+ */
+const FEW_OCTAVES = /* glsl */ `
+  float octaves(vec3 p, int count) {
+    float sum = 0.0;
+    float size = 0.5;
+    for (int octave = 0; octave < 3; octave++) {
+      if (octave >= count) break;
+      sum += size * (skinValue(p) - 0.5);
+      p *= 2.7;
+      size *= 0.5;
+    }
+    return sum;
+  }
+`;
+
 const SURFACE = /* glsl */ `
   #include <logdepthbuf_pars_fragment>
   uniform sampler2D lavaDetail;
@@ -69,10 +89,7 @@ const SURFACE = /* glsl */ `
   ${SKIN_GLSL}
   ${SKIN_NOISE}
 
-  // A noise field about ±0.5, its octaves fading below a pixel.
-  float field(vec3 q) {
-    return lobes(q, length(fwidth(q)));
-  }
+  ${FEW_OCTAVES}
 
   void main() {
     #include <logdepthbuf_fragment>
@@ -91,16 +108,17 @@ const SURFACE = /* glsl */ `
 
     // The melt churning: cells drifting, slowly turning over.
     vec3 drift = vec3(churn * 0.021, churn * 0.013, -churn * 0.017);
-    float cells = field(n * 4.0 + drift);
-    float swirl = field(n * 14.0 - drift * 2.0);
+    float cells = octaves(n * 4.0 + drift, 3);
+    float swirl = octaves(n * 14.0 - drift * 2.0, 3);
     float rafts = cells + 0.5 * swirl;
     // Crust where the field stands above a level set by how much is still melt: a wide band, so
     // rafts appear as patches, grow, and join.
     float level = mix(-0.4, 0.4, melt);
     float crust = smoothstep(level - 0.12, level + 0.12, rafts);
 
-    vec3 streakAt = n * 60.0 + drift * 4.0;
-    float streaks = lobes(streakAt, length(fwidth(streakAt)));
+    // Only while there is melt to streak: the noise is the costly part, on a slow GPU.
+    float streaks = 0.0;
+    if (melt > 0.0) streaks = octaves(n * 60.0 + drift * 4.0, 2);
     vec3 hotMelt = mix(vec3(0.5, 0.06, 0.01), vec3(1.0, 0.6, 0.14), smoothstep(-0.3, 0.35, swirl + 0.6 * streaks));
     // The melt dulls as it cools, but stays brighter than any crust.
     vec3 molten = hotMelt * mix(0.55, 1.0, heat);
@@ -119,19 +137,23 @@ const SURFACE = /* glsl */ `
     vec3 color = mix(molten, rock, crust);
 
     // The ocean: it gathers first where the ground lies lowest, in patches that spread and join.
-    float low = 0.5 + field(n * 7.0 + 3.1) + 0.35 * field(n * 23.0 + 7.7);
-    float isle = field(n * 5.0 + 11.3);
-    // A few islands, as large a share as the land model gives (about this, from the noise).
-    float islands = smoothstep(0.42 - 2.0 * land, 0.47 - 2.0 * land, isle);
-    float wet = smoothstep(-0.12, 0.12, ocean * 1.3 - low) * (1.0 - islands);
-    vec3 swellAt = n * 300.0;
-    float swell = lobes(swellAt, length(fwidth(swellAt)));
-    vec3 deep = mix(vec3(0.008, 0.03, 0.085), vec3(0.035, 0.045, 0.04), warmth);
-    vec3 water = deep * (1.0 + 0.35 * swell);
-    // Steam off the hot water, in wisps that drift.
-    vec3 wispAt = n * 12.0 + drift * 3.0;
-    float wisps = smoothstep(0.0, 0.5, lobes(wispAt, length(fwidth(wispAt)))) * warmth;
-    water = mix(water, vec3(0.5, 0.5, 0.48), 0.3 * wisps);
+    // Only once there is water.
+    float wet = 0.0;
+    float swell = 0.0;
+    vec3 water = vec3(0.0);
+    if (ocean > 0.0) {
+      float low = 0.5 + octaves(n * 7.0 + 3.1, 3) + 0.35 * octaves(n * 23.0 + 7.7, 2);
+      float isle = octaves(n * 5.0 + 11.3, 2);
+      // A few islands, as large a share as the land model gives (about this, from the noise).
+      float islands = smoothstep(0.42 - 2.0 * land, 0.47 - 2.0 * land, isle);
+      wet = smoothstep(-0.12, 0.12, ocean * 1.3 - low) * (1.0 - islands);
+      swell = octaves(n * 120.0, 2);
+      vec3 deep = mix(vec3(0.008, 0.03, 0.085), vec3(0.035, 0.045, 0.04), warmth);
+      water = deep * (1.0 + 0.35 * swell);
+      // Steam off the hot water, in wisps that drift.
+      float wisps = smoothstep(0.0, 0.5, octaves(n * 12.0 + drift * 3.0, 2)) * warmth;
+      water = mix(water, vec3(0.5, 0.5, 0.48), 0.3 * wisps);
+    }
     // Lit from over the reader's shoulder: rock and water shaded, the water glinting; the melt
     // glows by itself.
     vec3 up = normalize(vWorld);
@@ -156,14 +178,13 @@ const CLOUD = /* glsl */ `
   varying vec3 vLocal;
   varying vec3 vWorld;
   ${SKIN_NOISE}
+  ${FEW_OCTAVES}
 
   void main() {
     #include <logdepthbuf_fragment>
     vec3 n = normalize(vLocal);
     vec3 drift = vec3(churn * 0.05, 0.0, churn * 0.03);
-    vec3 big = n * 3.0 + drift;
-    vec3 small = n * 9.0 - drift * 1.7;
-    float puffs = lobes(big, length(fwidth(big))) + 0.5 * lobes(small, length(fwidth(small)));
+    float puffs = octaves(n * 3.0 + drift, 3) + 0.5 * octaves(n * 9.0 - drift * 1.7, 2);
     // Covered where the puffs stand above a level the steam sets: thick steam, nearly all.
     float level = mix(0.7, -0.05, steam);
     float cover = smoothstep(level - 0.15, level + 0.2, puffs);

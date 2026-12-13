@@ -32,7 +32,7 @@ describe('Earth’s surface cooling after the impact (#1730)', () => {
     expect(at(FREEZE_YEARS).heat).toBeLessThan(crusting.heat);
   });
 
-  it('rains out into an ocean over about a thousand years once the surface has frozen', () => {
+  it('rains out into an ocean over a few thousand years once the surface has frozen', () => {
     const raining = at(FREEZE_YEARS + RAIN_YEARS / 2);
     expect(raining.stage).toBe('rain');
     expect(raining.ocean).toBeCloseTo(0.5);
