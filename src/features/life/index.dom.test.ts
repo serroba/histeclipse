@@ -13,6 +13,7 @@ import { TREES_STORY } from '../trees';
 import { TETRAPODS_STORY } from '../tetrapods';
 import { SEA_RETURNS_STORY } from '../seaReturns';
 import { FIRST_ANIMALS_STORY } from '../firstAnimals';
+import { SYNAPSIDS_STORY } from '../synapsids';
 import type { FinderStory } from '../feature';
 import { marksAt } from './marks';
 import type { LifeMarks } from './marksLayer';
@@ -773,5 +774,21 @@ describe('the First animals story the finder offers (#1757)', () => {
     expect(state.life).toBeNull();
     expect(state.layers.has('firstAnimals')).toBe(true);
     expect(mounted.playFrom).toHaveBeenCalledExactlyOnceWith(612, 'eons', 2);
+  });
+});
+
+describe('The road to mammals the finder offers (#1759)', () => {
+  it('Given an animal’s story told, When “The road to mammals” is chosen, Then the layer is on, and deep time plays from 315 Ma on the whole span at the stories’ pace', async () => {
+    const mounted = mount({}, false, [FIRST_ANIMALS_STORY, SYNAPSIDS_STORY]);
+    await mounted.told(LION, 10, 'Lion');
+    mounted.part.button.click();
+    await vi.waitFor(() => {
+      expect(mounted.one('.life-finder [data-story="synapsids"]')).not.toBeNull();
+    });
+    mounted.one('.life-finder [data-story="synapsids"]')?.click();
+    const state = mounted.store.get();
+    expect(state.life).toBeNull();
+    expect(state.layers.has('synapsids')).toBe(true);
+    expect(mounted.playFrom).toHaveBeenCalledExactlyOnceWith(315, 'all', 2);
   });
 });

@@ -1,8 +1,9 @@
 """The pictures on the find stories' cards (#1685): each Wikimedia Commons file a find names.
 
 A find in a story of finds (the feathered animals', the flowers', the trees', the four-limbed
-animals', the animals that went back to the sea, the first animals) names the picture its card
-shows, chosen by hand: a Commons file (``commons: 'Sinosauropteryx GMV 2124.jpg'``),
+animals', the animals that went back to the sea, the first animals, the road to mammals) names
+the picture its card shows, chosen by hand: a Commons file
+(``commons: 'Sinosauropteryx GMV 2124.jpg'``),
 or a figure of its own paper, cropped into the repository when the paper is open (CC BY). For
 each Commons file named, this looks up its thumbnail, size, author, licence and file page, and
 writes them beside the stories' code (``src/features/findFigures.json``), which the cards import.
@@ -32,7 +33,15 @@ COMMONS = (
 #: How a find names its Commons file in a story's code.
 NAMED = re.compile(r"commons:\s*'([^']+)'")
 #: The stories of finds whose cards show pictures.
-STORIES = ("feathers", "flowers", "trees", "tetrapods", "seaReturns", "firstAnimals")
+STORIES = (
+    "feathers",
+    "flowers",
+    "trees",
+    "tetrapods",
+    "seaReturns",
+    "firstAnimals",
+    "synapsids",
+)
 
 type Fetch = Callable[[str], object]
 

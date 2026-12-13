@@ -363,6 +363,14 @@ const CONTRACTS: readonly Contract[] = [
     files: ['first-animals.json'],
   },
   {
+    id: 'synapsids',
+    title: 'Places of the road to mammals’ finds',
+    description:
+      'Where each find of The road to mammals story was made, from the first synapsids of the coal forests to the Early Cretaceous mammals: from its paper, the Paleobiology Database or, where neither gives a point, the town its paper names from OpenStreetMap; each place with its position every 5 million years back on the PALEOMAP reconstruction.',
+    schema: PalaeozoicFindsSchema,
+    files: ['synapsids.json'],
+  },
+  {
     id: 'snowball',
     title: 'Places of the snowball glaciations',
     description:
