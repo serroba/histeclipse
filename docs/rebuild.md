@@ -21,6 +21,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 
 | Command | What it does | Writes | Fetches from | Account |
 | --- | --- | --- | --- | --- |
+| `histeclipse-first-animals-before-maps` | carry the first animals' finds older than the elevation maps on the continents drawn there ([Cao et al. 2024](https://doi.org/10.1016/j.gsf.2024.101922)) | `public/data/first-animals.json` | nothing | none |
 | `histeclipse-pipeline amoc` | write the AMOC measured at 26.5°N (RAPID) beside reconstructions that disagree | `public/data/amoc` | `doi.org`<br>`rapid.ac.uk`<br>`raw.githubusercontent.com`<br>`static-content.springer.com` | none |
 | `histeclipse-pipeline ar6-sealevel` | write sea level projected to 2150 by SSP (IPCC AR6, [Garner et al. 2021](https://doi.org/10.5281/zenodo.5914709)) | `public/data/sealevel-projections` | `doi.org`<br>`zenodo.org` | none |
 | `histeclipse-pipeline asteroids` | fit the orbits of the main belt's asteroids 100 km across or more to JPL Horizons | `public/data/asteroids.json`<br>`test-vectors/asteroids.json` | `ssd-api.jpl.nasa.gov`<br>`ssd.jpl.nasa.gov` | none |
@@ -56,6 +57,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline fetch-ephemeris` | download DE441 excerpts from JPL | `data-pipeline/.cache/de441` | `ssd.jpl.nasa.gov` | none |
 | `histeclipse-pipeline figure-depths` | write the Hipparcos distance of every star the constellation figures use, for 3D | `public/data/figure-depths.json` | `heasarc.gsfc.nasa.gov` | none |
 | `histeclipse-pipeline find-figures` | write the pictures the find stories' cards show: each Commons file a find names | `src/features/findFigures.json` | `commons.wikimedia.org` | none |
+| `histeclipse-pipeline first-animals` | write the first animals' finds' places, and where each lay at its time (PALEOMAP) | `public/data/first-animals.json` | `gws.gplates.org` | none |
 | `histeclipse-pipeline flowers` | write the flowering plants' finds' places, and where each lay at its time (PALEOMAP) | `public/data/flowers.json` | `gws.gplates.org` | none |
 | `histeclipse-pipeline fossils` | write fossil occurrences of animals and plants at their age's places (PBDB, CC BY 4.0) | `public/data/fossils.json` | `paleobiodb.org` | none |
 | `histeclipse-pipeline galactic-centre-pictures` | download ESO's pictures of the Milky Way's black hole (CC BY 4.0) for its card | `public/data/galactic-centre-pictures.json`<br>`public/pictures` | `cdn.eso.org`<br>`www.eso.org` | none |

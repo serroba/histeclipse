@@ -148,7 +148,7 @@ import { GenomesSchema } from './data/humanGenomes';
 import { RoutesSchema } from './data/humanRoutes';
 import { SpeciesSchema } from './data/humanSpecies';
 import { ExtinctionSitesSchema } from './data/extinctions';
-import { StoryFindsSchema, PalaeozoicFindsSchema } from './data/storyFinds';
+import { EdiacaranFindsSchema, StoryFindsSchema, PalaeozoicFindsSchema } from './data/storyFinds';
 import { SnowballSitesSchema } from './data/snowball';
 import { CaveDatesSchema } from './data/caveDates';
 import { CavesSchema } from './data/caves';
@@ -353,6 +353,14 @@ const CONTRACTS: readonly Contract[] = [
       'Where each find of the Back to the water story was made, from the sea reptiles of the Triassic to the whales, sea cows, seals and sea birds: from its paper, the Paleobiology Database or, for one whose paper names two places but keeps its point with the museum, OpenStreetMap; each place with its position every 5 million years back on the PALEOMAP reconstruction.',
     schema: StoryFindsSchema,
     files: ['sea-returns.json'],
+  },
+  {
+    id: 'first-animals',
+    title: 'Places of the first animals’ finds',
+    description:
+      'Where each find of the First animals story was made, from the Ediacaran’s fronds and embryo-like fossils to the Cambrian explosion’s lagerstätten: from its paper, a later paper or the Paleobiology Database; each place with its position every 5 million years back on the PALEOMAP reconstruction, and, older than the elevation maps (540 Ma), on the Cao 2024 plate model, the continents the globe draws there.',
+    schema: EdiacaranFindsSchema,
+    files: ['first-animals.json'],
   },
   {
     id: 'snowball',
