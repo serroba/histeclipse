@@ -62,6 +62,32 @@ describe('the data page', () => {
     expect(maps).toContain('<a href="../data/maps/index.json">index.json</a>');
   });
 
+  it('links a study a credit names as the site’s prose does, to its source or its DOI (#1646)', () => {
+    const credit: Catalogue = {
+      ...catalogue,
+      datasets: [
+        {
+          id: 'cited',
+          path: 'data/cited.json',
+          reuse: 'source',
+          files: { json: 1 },
+          bytes: 10,
+          parts: [
+            {
+              file: 'cited.json',
+              reuse: 'source',
+              credit:
+                'After [the first study](noaa), [the <second>](doi:10.1038/16446) and [Nobody](gone)',
+            },
+          ],
+        },
+      ],
+    };
+    expect(dataPage(credit, { noaa: { name: 'NOAA', url: 'https://doi.org/10.2/y' } })).toContain(
+      'After <a href="https://doi.org/10.2/y">the first study</a>, <a href="https://doi.org/10.1038/16446">the &lt;second&gt;</a> and Nobody',
+    );
+  });
+
   it('leaves a cell empty where a part states nothing, and shows a title without its sentence', () => {
     const bare: Catalogue = {
       ...catalogue,

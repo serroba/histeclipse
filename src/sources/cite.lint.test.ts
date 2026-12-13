@@ -76,8 +76,9 @@ function readAll(): Read[] {
       return []; // Tracked, but deleted in the working tree.
     }
     const area = areaOf(path);
-    // Tests feed the renderer unknown ids on purpose.
-    const markup = kind !== 'text' && area !== 'src-tests';
+    // Tests feed the renderer, and the pipeline's writers, made-up ids on purpose.
+    const markup =
+      kind !== 'text' && area !== 'src-tests' && !path.startsWith('data-pipeline/tests/');
     return [{ path, area, markup, words: wordsOf(kind, text) }];
   });
 }

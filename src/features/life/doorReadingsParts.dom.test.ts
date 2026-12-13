@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { parseLife } from '../../data/lifeStories';
+import { plainText } from '../../util/citeMarkup';
 import { besideMaps, doorReadingsSection } from './doorReadingsParts';
 import { doorRows } from './doors';
 import { loadLifeDoors } from './lifeDoors';
@@ -91,6 +92,30 @@ describe('doors in the literature, in a story’s panel', () => {
     expect(second?.textContent).toMatch(
       /\(15 to 10 million years ago\) The maps show the join between 10 and 5 million years ago: they meet\.$/,
     );
+  });
+
+  it('links a study named as the served file names it, to its DOI, outside the button (#1646)', () => {
+    const { root } = drawn();
+    const cited = {
+      ...closing,
+      source: 'marincovich1999',
+      name: '[Marincovich & Gladenkov 1999](marincovich1999)',
+    };
+    const [panama] = named;
+    if (panama === undefined) throw new Error('no named door');
+    const told = document.createElement('div');
+    told.append(
+      ...doorReadingsSection(
+        [{ ...panama, door: { ...panama.door, readings: [cited] } }],
+        doors,
+        vi.fn(),
+      ),
+    );
+    const link = told.querySelector<HTMLAnchorElement>('.life-chapter-cite a');
+    expect(link?.textContent).toBe(plainText(cited.name));
+    expect(link?.href).toMatch(/^https:\/\/doi\.org\//);
+    expect(link?.closest('button')).toBeNull();
+    expect(root.querySelectorAll('.life-chapter-cite a')).toHaveLength(0);
   });
 
   it('goes to a study’s date, the middle of its span', () => {
