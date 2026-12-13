@@ -39,6 +39,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline crater-skin` | write Chicxulub's crater close up: CC0 rock and ground textures, packed | `public/textures/crater-skin-detail.webp`<br>`public/textures/crater-skin-normals.webp` | `dl.polyhaven.org` | none |
 | `histeclipse-pipeline deep-air` | write CO2 and O2 over the last 540 million years ([Foster 2017](https://doi.org/10.1038/ncomms14845); [Mills 2023](https://doi.org/10.1146/annurev-earth-032320-095425)) | `public/data/air-deep.json` | `raw.githubusercontent.com`<br>`static-content.springer.com` | none |
 | `histeclipse-pipeline delta-t` | write the ΔT table the web app uses | `public/data/delta-t.json` | nothing | none |
+| `histeclipse-pipeline dinosaurs` | write the dinosaurs' finds' places, and where each lay at its time (PALEOMAP) | `public/data/dinosaurs.json` | `gws.gplates.org` | none |
 | `histeclipse-pipeline dipole` | write the dipole moment of the last 55,000 years (GGF100k) | `public/data/dipole.json` | `doi.org`<br>`earthref.org`<br>`github.com` | none |
 | `histeclipse-pipeline dispersal` | write a dispersal model's arrival times ([Timmermann & Friedrich 2016](https://doi.org/10.1038/nature19365), CC BY-NC) | `public/data/dispersal` | `climatedata.ibs.re.kr` | none |
 | `histeclipse-pipeline drought` | write the 12-month drought index's trend since 1951 and land means (SPEIbase) | `public/data/drought` | `digital.csic.es`<br>`doi.org` | none |

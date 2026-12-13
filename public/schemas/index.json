@@ -140,6 +140,14 @@
       ]
     },
     {
+      "id": "dinosaurs",
+      "title": "Places of the dinosaurs’ finds",
+      "schema": "dinosaurs.schema.json",
+      "files": [
+        "dinosaurs.json"
+      ]
+    },
+    {
       "id": "dipole",
       "title": "Strength of Earth’s magnetic dipole",
       "schema": "dipole.schema.json",

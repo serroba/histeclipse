@@ -1,8 +1,8 @@
 /**
  * The body every deep-time story of finds shares (#1575, #1599, #1602, #1728, #1753, #1757,
- * #1759, #1763, #1765): the feathered animals', the flowering plants', the trees', the
+ * #1759, #1763, #1765, #1767): the feathered animals', the flowering plants', the trees', the
  * four-limbed animals', those that went back to the sea, the first animals', the road to
- * mammals', flight's and first life's. Each story's front
+ * mammals', flight's, first life's and the dinosaurs'. Each story's front
  * loads it with its own parts: its finds' places loaded once and marked near when each lived where
  * the plates had them, a find's card when tapped (or once its mark is drawn, if named before),
  * play easing near each find, and its figure in deep time's bar, whose dots open their finds'
@@ -34,6 +34,7 @@ const FIGURE_LAYERS: readonly Layer[] = [
   'synapsids',
   'flight',
   'firstLife',
+  'dinosaurs',
 ];
 
 /** Whether `layer`'s figure is the one shown: on, and the last of those with figures on. */

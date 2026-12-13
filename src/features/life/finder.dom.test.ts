@@ -14,6 +14,7 @@ import { FIRST_ANIMALS_STORY } from '../firstAnimals';
 import { SYNAPSIDS_STORY } from '../synapsids';
 import { FLIGHT_STORY } from '../flight';
 import { FIRST_LIFE_STORY } from '../firstLife';
+import { DINOSAURS_STORY } from '../dinosaurs';
 import type { FinderStory } from '../feature';
 import { createLifeFinder, described, storyAsked } from './finder';
 import { loadLifePictures, type LifePictures } from './lifePictures';
@@ -623,5 +624,49 @@ describe('First life beside the others (#1765)', () => {
     await settled();
     dialog.querySelector<HTMLButtonElement>('[data-story="firstLife"]')?.click();
     expect(onStory).toHaveBeenCalledExactlyOnceWith(FIRST_LIFE_STORY);
+  });
+});
+
+describe('The dinosaurs beside the others (#1767)', () => {
+  const withAll = () =>
+    opened(undefined, undefined, [
+      FEATHERS_STORY,
+      FLOWERS_STORY,
+      TREES_STORY,
+      TETRAPODS_STORY,
+      SEA_RETURNS_STORY,
+      FIRST_ANIMALS_STORY,
+      SYNAPSIDS_STORY,
+      FLIGHT_STORY,
+      FIRST_LIFE_STORY,
+      DINOSAURS_STORY,
+    ]);
+
+  it('offers all ten before anything is typed, the dinosaurs last', async () => {
+    const { finder, stories } = withAll();
+    finder.open();
+    await settled();
+    expect(stories().at(-1)).toBe('The dinosaurs');
+    expect(stories()).toHaveLength(10);
+  });
+
+  it('offers the dinosaurs for words about them, and not for feathers', async () => {
+    const { finder, stories, type } = withAll();
+    finder.open();
+    await settled();
+    for (const query of ['Triceratops', 'Ornithoscelida', 'Ischigualasto', 'sauropod', 'Tanis']) {
+      type(query);
+      expect(stories(), query).toEqual(['The dinosaurs']);
+    }
+    type('feathered');
+    expect(stories()).toEqual(['Feathered animals']);
+  });
+
+  it('hands on the dinosaurs chosen', async () => {
+    const { finder, dialog, onStory } = withAll();
+    finder.open();
+    await settled();
+    dialog.querySelector<HTMLButtonElement>('[data-story="dinosaurs"]')?.click();
+    expect(onStory).toHaveBeenCalledExactlyOnceWith(DINOSAURS_STORY);
   });
 });

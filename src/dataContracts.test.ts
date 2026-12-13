@@ -392,6 +392,14 @@ const CONTRACTS: readonly Contract[] = [
     files: ['first-life.json'],
   },
   {
+    id: 'dinosaurs',
+    title: 'Places of the dinosaurs’ finds',
+    description:
+      'Where each find of the dinosaurs story was made, from the footprints of their first kin in the Early Triassic to the impact’s day at Tanis: from its paper, the Paleobiology Database or OpenStreetMap; each place with its position every 5 million years back on the PALEOMAP reconstruction.',
+    schema: StoryFindsSchema,
+    files: ['dinosaurs.json'],
+  },
+  {
     id: 'snowball',
     title: 'Places of the snowball glaciations',
     description:
