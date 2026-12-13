@@ -2,8 +2,9 @@
 
 For 25 years the Max Planck Institute for Extraterrestrial Physics followed the stars nearest
 the centre, the S-stars, with the telescopes of ESO in Chile, and fitted each one's path with an
-orbit about one point: 40 of them. Gillessen et al. (2017, ApJ 837, 30) list each orbit's
-elements, with their errors, in a table, "Orbital elements for the stellar orbits". This takes
+orbit about one point: 40 of them. Gillessen et al. (2017, ApJ 837, 30,
+doi:10.3847/1538-4357/aa5c41) list each orbit's elements, with their errors, in a table,
+"Orbital elements for the stellar orbits". This takes
 that table as the authors' own LaTeX gives it, from the source arXiv serves of the paper
 (arXiv:1611.09144), pinned by its SHA-256, and writes ``s-stars.json`` for the app to move the
 stars by. The numbers are the paper's; nothing is fitted again here.
@@ -30,7 +31,7 @@ SOURCE_SHA256 = "b0fa83df09dfb6f0923bc6ee9dd2e26fcec2a8401517d74e379d5b7ec820f85
 SOURCES = ("gillessen2017",)
 CREDIT = (
     "Gillessen, S. et al. (2017), An Update on Monitoring Stellar Orbits in the Galactic Center, "
-    "ApJ 837, 30"
+    "ApJ 837, 30, doi:10.3847/1538-4357/aa5c41"
 )
 ACCESSED = "2026-12-13"
 CHANGES = (
@@ -176,7 +177,7 @@ def fetch_s_stars(public: Path, cache: Path) -> Manifest:  # pragma: no cover - 
     kept = cache / "arxiv-1611.09144.tar.gz"
     if not kept.exists():
         _ = kept.write_bytes(_download(SOURCE_URL))
-    archive = verified(kept.read_bytes(), SOURCE_SHA256, "Gillessen et al. 2017")
+    archive = verified(kept.read_bytes(), SOURCE_SHA256, "the S-stars paper's source")
     result = manifest(parse_orbits(paper_tex(archive)))
     path = public / "data" / "s-stars.json"
     _ = path.write_text(json.dumps(result, separators=(",", ":"), ensure_ascii=False) + "\n")
