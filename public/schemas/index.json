@@ -481,6 +481,14 @@
       ]
     },
     {
+      "id": "life-museums",
+      "title": "Photos of the animals’ fossils from their museums",
+      "schema": "life-museums.schema.json",
+      "files": [
+        "life-stories/museums.json"
+      ]
+    },
+    {
       "id": "life-pictures",
       "title": "Pictures for the animals’ stories",
       "schema": "life-pictures.schema.json",

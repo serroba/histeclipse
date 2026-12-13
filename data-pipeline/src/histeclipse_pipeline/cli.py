@@ -66,6 +66,7 @@ from histeclipse_pipeline.life_dated import write_life_dated
 from histeclipse_pipeline.life_door_readings import write_life_door_readings
 from histeclipse_pipeline.life_doors import write_life_doors
 from histeclipse_pipeline.life_living import aggregate, write_life_living
+from histeclipse_pipeline.life_museums import fetch_life_museums, write_life_museums
 from histeclipse_pipeline.life_pictures import fetch_life_pictures, write_life_pictures
 from histeclipse_pipeline.life_spread import write_life_spread
 from histeclipse_pipeline.life_stories import write_life_stories
@@ -653,6 +654,14 @@ def life_pictures(args: Arguments) -> int:  # pragma: no cover - needs network a
         _ = fetch_life_pictures(stories, names_ts, cache, which)
     count = write_life_pictures(cache, args.out)
     return _say(f"wrote {count} silhouettes to {args.out}")
+
+
+def life_museums(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write photos of the stories' fossils from the museums that hold them (GBIF)."""
+    cache = Path(".cache/life-museums")
+    _ = fetch_life_museums(Path("../public/data/life-stories"), cache)
+    count = write_life_museums(cache, args.out)
+    return _say(f"wrote photographed fossils of {count} genera to {args.out}")
 
 
 def gbif_aggregate(args: Arguments) -> int:  # pragma: no cover - reads GBIF's snapshot
@@ -1368,6 +1377,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "life-pictures": (
         life_pictures,
         "write the stories' silhouettes (PhyloPic) and Wikipedia pages and pictures",
+        "output JSON file",
+    ),
+    "life-museums": (
+        life_museums,
+        "write photos of the stories' fossils from the museums that hold them (GBIF)",
         "output JSON file",
     ),
     "gbif-aggregate": (

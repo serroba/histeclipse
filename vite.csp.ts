@@ -45,7 +45,8 @@ export function contentSecurityPolicy(html: string): string {
     // through the style object, which a policy does not govern).
     'style-src': ["'self'", ...PHORIA_STYLES],
     // Maps and textures are the site's own; pictures are Wikimedia Commons thumbnails, and the
-    // Smithsonian's photographs of volcanoes; the animals' silhouettes are PhyloPic's.
+    // Smithsonian's photographs of volcanoes; the animals' silhouettes are PhyloPic's; and the
+    // photos of fossils their museums publish to GBIF, through GBIF's image cache (#1664).
     'img-src': [
       "'self'",
       'data:',
@@ -54,6 +55,7 @@ export function contentSecurityPolicy(html: string): string {
       'https://thumb.wikimedia.org',
       'https://volcano.si.edu',
       'https://images.phylopic.org',
+      'https://api.gbif.org',
     ],
     // Telemetry to Honeycomb, and the beacon's reports to Cloudflare.
     'connect-src': ["'self'", 'https://api.honeycomb.io', 'https://cloudflareinsights.com'],
