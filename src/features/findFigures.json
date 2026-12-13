@@ -168,6 +168,15 @@
       "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
       "filePage": "https://commons.wikimedia.org/wiki/File:Beipiaosaurus_holotype_fossil.png"
     },
+    "Brachiosaurus Field Museum Archive dorsal.jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/a/ac/Brachiosaurus_Field_Museum_Archive_dorsal.jpg",
+      "width": 640,
+      "height": 840,
+      "artist": "Charles H. Carpenter (d 1947)",
+      "licence": "Public domain",
+      "licenceUrl": null,
+      "filePage": "https://commons.wikimedia.org/wiki/File:Brachiosaurus_Field_Museum_Archive_dorsal.jpg"
+    },
     "Caihong feathers.jpg": {
       "src": "https://upload.wikimedia.org/wikipedia/commons/f/f8/Caihong_feathers.jpg",
       "width": 640,
@@ -212,6 +221,15 @@
       "licence": "CC BY-SA 2.0",
       "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
       "filePage": "https://commons.wikimedia.org/wiki/File:Citipati_IGM_100_979_(2).jpg"
+    },
+    "Coelophysis neotype skull.jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Coelophysis_neotype_skull.jpg/960px-Coelophysis_neotype_skull.jpg",
+      "width": 640,
+      "height": 387,
+      "artist": "Skye McDavid",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Coelophysis_neotype_skull.jpg"
     },
     "Coleopsis fossil.jpg": {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Coleopsis_fossil.jpg/960px-Coleopsis_fossil.jpg",
@@ -411,6 +429,15 @@
       "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
       "filePage": "https://commons.wikimedia.org/wiki/File:Ichthyostega_skull_in_Copenhagen.jpg"
     },
+    "Ingentia prima Holotype PVSJ 1086.jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Ingentia_prima_Holotype_PVSJ_1086.jpg/960px-Ingentia_prima_Holotype_PVSJ_1086.jpg",
+      "width": 640,
+      "height": 223,
+      "artist": "Diego Pol",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Ingentia_prima_Holotype_PVSJ_1086.jpg"
+    },
     "Jack Hills detrital zircons BSE micrographs.jpg": {
       "src": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Jack_Hills_detrital_zircons_BSE_micrographs.jpg",
       "width": 640,
@@ -446,6 +473,15 @@
       "licence": "CC BY 4.0",
       "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
       "filePage": "https://commons.wikimedia.org/wiki/File:Jianianhualong_tengi_holotype_fossil.jpg"
+    },
+    "Kenneth J. Lacovara and Dreadnoughtus.jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Kenneth_J._Lacovara_and_Dreadnoughtus.jpg/960px-Kenneth_J._Lacovara_and_Dreadnoughtus.jpg",
+      "width": 640,
+      "height": 959,
+      "artist": "ArcaneHalveKnot",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Kenneth_J._Lacovara_and_Dreadnoughtus.jpg"
     },
     "Kulindadromeus elements.jpg": {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Kulindadromeus_elements.jpg/960px-Kulindadromeus_elements.jpg",
@@ -636,6 +672,15 @@
       "licenceUrl": "https://creativecommons.org/licenses/by/2.5",
       "filePage": "https://commons.wikimedia.org/wiki/File:Parahupehsuchus.png"
     },
+    "Plateosaurus Skelett 1.jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Plateosaurus_Skelett_1.jpg/960px-Plateosaurus_Skelett_1.jpg",
+      "width": 640,
+      "height": 304,
+      "artist": "FunkMonk",
+      "licence": "CC BY-SA 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Plateosaurus_Skelett_1.jpg"
+    },
     "Polycotylus with fetus LACM.jpg": {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Polycotylus_with_fetus_LACM.jpg/960px-Polycotylus_with_fetus_LACM.jpg",
       "width": 640,
@@ -653,6 +698,15 @@
       "licence": "CC BY 4.0",
       "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
       "filePage": "https://commons.wikimedia.org/wiki/File:Prosphex_anthophilos_holotype.jpg"
+    },
+    "Psittacosaurus SMF R 4970.jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Psittacosaurus_SMF_R_4970.jpg/960px-Psittacosaurus_SMF_R_4970.jpg",
+      "width": 640,
+      "height": 600,
+      "artist": "Vinther et al.",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Psittacosaurus_SMF_R_4970.jpg"
     },
     "Psittacosaurus mongoliensis - Naturmuseum Senckenberg - DSC02251.JPG": {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Psittacosaurus_mongoliensis_-_Naturmuseum_Senckenberg_-_DSC02251.JPG/960px-Psittacosaurus_mongoliensis_-_Naturmuseum_Senckenberg_-_DSC02251.JPG",
@@ -815,6 +869,15 @@
       "licence": "CC BY-SA 3.0",
       "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
       "filePage": "https://commons.wikimedia.org/wiki/File:Tiktaalik_Chicago.JPG"
+    },
+    "Triceratops MOR 1120.jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Triceratops_MOR_1120.jpg/960px-Triceratops_MOR_1120.jpg",
+      "width": 640,
+      "height": 566,
+      "artist": "James St. John",
+      "licence": "CC BY 2.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Triceratops_MOR_1120.jpg"
     },
     "Type specimen of Hylonomus lyelli.png": {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Type_specimen_of_Hylonomus_lyelli.png/960px-Type_specimen_of_Hylonomus_lyelli.png",

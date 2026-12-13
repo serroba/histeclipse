@@ -1,0 +1,34 @@
+/* The dinosaurs' colours (#1767), by lineage: the early dinosaurs and their kin amber, the
+   sauropodomorphs green, the ornithischians blue, the non-avian theropods coral, the birds, a
+   hand-over, sky; the end, Tanis, grey. The globe's marks, the figure's dots and its key take
+   them; a dashed outline is argued (`ui/storyFinds.css`). */
+
+.empire-label.dinosaur-mark.is-lineage-early,
+.dinosaur-dot.is-lineage-early {
+  --find: rgb(232 176 70);
+}
+
+.empire-label.dinosaur-mark.is-lineage-sauropodomorphs,
+.dinosaur-dot.is-lineage-sauropodomorphs {
+  --find: rgb(100 195 120);
+}
+
+.empire-label.dinosaur-mark.is-lineage-ornithischians,
+.dinosaur-dot.is-lineage-ornithischians {
+  --find: rgb(110 150 245);
+}
+
+.empire-label.dinosaur-mark.is-lineage-theropods,
+.dinosaur-dot.is-lineage-theropods {
+  --find: rgb(240 120 100);
+}
+
+.empire-label.dinosaur-mark.is-lineage-birds,
+.dinosaur-dot.is-lineage-birds {
+  --find: rgb(80 190 215);
+}
+
+.empire-label.dinosaur-mark.is-lineage-end,
+.dinosaur-dot.is-lineage-end {
+  --find: rgb(170 178 190);
+}
