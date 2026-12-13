@@ -25,6 +25,17 @@ describe('the short illustration, in its own milliseconds (#314, #1167)', () => 
     expect(illustratedLook(illustratedEnd(sizes), sizes).crater).toBe(0);
   });
 
+  it('lets steam rise from the strike until it ends (#1732)', () => {
+    expect(illustratedLook(0, sizes).steaming).toBeNull();
+    const rising = illustratedLook(APPROACH + 100, sizes).steaming ?? NaN;
+    expect(rising).toBeGreaterThan(0);
+    expect(illustratedLook(APPROACH + 4000, sizes).steaming).toBeGreaterThan(rising);
+    expect(illustratedLook(illustratedEnd(sizes), sizes).steaming).toBeNull();
+    expect(strikeLook(-1, 0).steaming).toBeNull();
+    expect(strikeLook(60, 0).steaming).toBeGreaterThan(0);
+    expect(strikeLook(2 * HOUR, 0).steaming).toBeNull();
+  });
+
   it('plays a smaller impact sooner', () => {
     expect(illustratedEnd(impactSizes(24))).toBeLessThan(illustratedEnd(sizes));
   });

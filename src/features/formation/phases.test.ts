@@ -99,7 +99,10 @@ describe('the formation clock’s phases (#1218)', () => {
 
   it('lingers at the moments that matter, from the crust to the oldest rocks (#1731)', () => {
     const lingers = formationLingers(early);
-    expect(lingers).toHaveLength(9);
+    expect(lingers).toHaveLength(10);
+    // With the delivered water, the first icy strike too (#1732).
+    expect(formationLingers(early, 200 * MYR)).toHaveLength(11);
+    expect(formationLingers(early, 200 * MYR)).toContain(200 * MYR);
     expect(lingers[0]).toBeCloseTo(0.15 * MYR);
     expect(lingers.at(-1)).toBeCloseTo((4510 - 4035) * MYR, -6);
     expect(lingers).toEqual([...lingers].sort((a, b) => a - b));

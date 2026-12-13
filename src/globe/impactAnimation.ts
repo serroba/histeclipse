@@ -144,7 +144,22 @@ export function createImpactAnimation(spec: ImpactSpec): ImpactAnimation {
   const crater = ring(0.88, rimColor);
   crater.scale.setScalar(craterRadius);
 
+  // An icy body landing in the ocean: a plume of steam rising off it (#1732).
+  const plume = icy
+    ? new Sprite(
+        new SpriteMaterial({
+          map: glow,
+          color: new Color(0.92, 0.95, 1),
+          transparent: true,
+          opacity: 0,
+          depthWrite: false,
+        }),
+      )
+    : null;
+  if (plume !== null) plume.visible = false;
+
   group.add(trail, head, flash, blast, crater);
+  if (plume !== null) group.add(plume);
 
   // For a worldwide impact, a shell over the whole globe: the ejecta's front and the veil.
   const shell = worldwide > 0 ? createImpactShell(up, icy) : null;
@@ -174,7 +189,16 @@ export function createImpactAnimation(spec: ImpactSpec): ImpactAnimation {
     blast.scale.setScalar(Math.max(0.001, blastRadius * easeOut(spreading ?? 0)));
     blast.material.opacity = 0.9 * (1 - (spreading ?? 1));
     crater.material.opacity = 0.95 * look.crater;
+    if (plume !== null) showPlume(plume, look.steaming);
     shell?.show(look.shell);
+  }
+  /** The plume `steaming` through its rise: billowing up and out, thinning as it goes. */
+  function showPlume(sprite: Sprite, steaming: number | null): void {
+    sprite.visible = steaming !== null;
+    const s = steaming ?? 0;
+    sprite.position.copy(ground).addScaledVector(up, 0.004 + 0.05 * easeOut(s));
+    sprite.scale.setScalar(sizes.flash * (0.25 + 1.1 * easeOut(s)));
+    sprite.material.opacity = 0.75 * Math.min(1, s * 8) * (1 - s);
   }
   // Driven by the strike clock, it shows the moment it is given, until it is ended.
   const driven = spec.driven === true;
@@ -221,6 +245,7 @@ export function createImpactAnimation(spec: ImpactSpec): ImpactAnimation {
       }
       head.material.dispose();
       flash.material.dispose();
+      plume?.material.dispose();
       shell?.dispose();
     },
   };

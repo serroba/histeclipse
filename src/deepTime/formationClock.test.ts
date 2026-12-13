@@ -84,3 +84,26 @@ describe('the formation clock (#1218)', () => {
     expect(formationSeconds(4510, formationMa(4510, 123 * YEAR))).toBeCloseTo(123 * YEAR, -2);
   });
 });
+
+describe('the formation clock’s last stretch, in even steps (#1732)', () => {
+  const scale = formationScale(4510);
+  const MYR_SECONDS = 1e6 * 365.25 * 86_400;
+  const hundred = scale.positionAt(100 * MYR_SECONDS);
+
+  it('gives the Hadean’s last few hundred million years two units, evenly', () => {
+    expect(scale.end - hundred).toBeCloseTo(2);
+    const quarter = scale.positionAt((100 + (479 - 100) / 4) * MYR_SECONDS);
+    expect(quarter - hundred).toBeCloseTo(0.5);
+    expect(scale.secondsAt(scale.end) / MYR_SECONDS).toBeCloseTo(479);
+  });
+
+  it('turns each moment there into its place and back, and never goes past the end', () => {
+    for (const myr of [150, 310, 450, 478]) {
+      const at = scale.positionAt(myr * MYR_SECONDS);
+      expect(scale.secondsAt(at) / MYR_SECONDS).toBeCloseTo(myr);
+    }
+    expect(scale.positionAt(900 * MYR_SECONDS)).toBe(scale.end);
+    // Just before a hundred million years, still in tenfolds, and joined without a jump.
+    expect(scale.positionAt(99.99 * MYR_SECONDS)).toBeCloseTo(hundred, 3);
+  });
+});

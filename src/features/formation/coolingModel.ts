@@ -40,8 +40,13 @@ export interface Surface {
   readonly ocean: number;
   /** How hot that ocean still is, 0–1: 1 just rained out, 0 mild. */
   readonly warmth: number;
-  /** Which stage it is in, to be told by. */
-  readonly stage: 'magma' | 'crust' | 'rain' | 'ocean';
+  /**
+   * How strongly steam vents from the melt and the young crust, 0–1: the water outgassing from
+   * Earth's own rock (#1732). Drawn only where the water is Earth's own; 0 from `surfaceAt`.
+   */
+  readonly outgas: number;
+  /** Which stage it is in, to be told by: `boiled` while an impact has boiled the ocean away. */
+  readonly stage: 'magma' | 'crust' | 'rain' | 'ocean' | 'boiled';
 }
 
 /** 0 before `from`, 1 after `to`, eased between, both in log years. */
@@ -76,6 +81,16 @@ export function surfaceAt(years: number, freezeYears = FREEZE_YEARS): Surface | 
     steam,
     ocean,
     warmth: 1 - ease(years, rainEnd, MILD_YEARS),
+    outgas: 0,
     stage,
   };
+}
+
+/**
+ * `surface` with Earth's own water venting from it (#1732): as strong as the melt and the young
+ * crust's heat, while the steam has yet to rain out. The magma ocean releases its water as it
+ * freezes (Elkins-Tanton 2008; Hamano et al. 2013).
+ */
+export function outgassing(surface: Surface): Surface {
+  return { ...surface, outgas: (1 - surface.ocean) * Math.max(surface.melt, 0.6 * surface.heat) };
 }
