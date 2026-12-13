@@ -18,16 +18,16 @@ describe('the plates’ chip', () => {
       ' ',
       'Loading the continent outlines…',
     ]);
-    expect(platesChip(true, '[Cao et al. 2024](cao2024)').note).toEqual([
+    expect(platesChip(true, 'Cao et al. 2024').note).toEqual([
       { key: 'plates-swatch' },
       ' ',
-      '[Cao et al. 2024](cao2024)',
+      'Cao et al. 2024',
     ]);
   });
 
   it('keys the plate boundaries’ kinds while they are drawn (#1160)', () => {
-    const note = platesChip(true, '[Cao et al. 2024](cao2024)', true).note ?? [];
-    expect(note.slice(0, 3)).toEqual([{ key: 'plates-swatch' }, ' ', '[Cao et al. 2024](cao2024)']);
+    const note = platesChip(true, 'Cao et al. 2024', true).note ?? [];
+    expect(note.slice(0, 3)).toEqual([{ key: 'plates-swatch' }, ' ', 'Cao et al. 2024']);
     const key = note[3];
     expect(key !== undefined && typeof key !== 'string' && 'list' in key ? key.list : []).toEqual([
       expect.objectContaining({

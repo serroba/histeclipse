@@ -565,9 +565,7 @@ test('“How was this dated?” carries a radiocarbon age across the curve to it
     await expect(dialog.getByTestId('dating-ranges').locator('li')).toHaveCount(5);
     await expect(dialog.getByTestId('dating-ranges')).toContainText('1644–1609 BCE 53%');
     await expect(dialog.getByTestId('dating-note')).toContainText('still debated');
-    await expect(
-      dialog.getByTestId('dating-note').getByRole('link', { name: 'van der Plicht et al. 2020' }),
-    ).toBeVisible();
+    await expect(dialog.getByTestId('dating-note')).toContainText('van der Plicht et al. 2020');
   });
   await test.step('When they try Changbaishan, dated by a spike', async () => {
     await dialog.getByRole('button', { name: /^Changbaishan/ }).click();

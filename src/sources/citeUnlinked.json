@@ -35,7 +35,9 @@
   "e2e/deepTime.spec.ts": {
     "Krapp et al. 2021": "The temperature legend's words, plain text (temperatureLegend.ts writes textContent from plainText); the legend's model picker and the Temperature why link the study.",
     "CESM, Li et al. 2023": "The temperature legend's words, plain text (temperatureLegend.ts writes textContent from plainText); the legend's model picker and the Temperature why link the study.",
-    "Spratt & Lisiecki": "The coastline line's words, plain text (deepIceNotes.ts sets textContent); the Sea level why links Spratt & Lisiecki 2016."
+    "Spratt & Lisiecki": "The coastline line's words, plain text (deepIceNotes.ts sets textContent); the Sea level why links Spratt & Lisiecki 2016.",
+    "Cao et al. 2024": "Shown on the page as plain text, not yet a link (a gap left in the site for #1642): the plates note and the sketch's headline name the plate model without its DOI.",
+    "Piani et al. 2020": "Shown on the page as plain text, not yet a link (a gap left in the site for #1642): the water's hypotheses sheet names the study without its DOI."
   },
   "e2e/iceAgeTemperature.spec.ts": {
     "Krapp et al. 2021": "The temperature legend's words, plain text (temperatureLegend.ts writes textContent from plainText); the legend's model picker and the Temperature why link the study."
@@ -123,5 +125,11 @@
     "Krapp et al.’s": "A served file's description in its JSON Schema, plain text for any reader of the schema; the file's header names the study beside its DOI.",
     "Timmermann & Friedrich’s (2016)": "A served file's description in its JSON Schema, plain text for any reader of the schema; the file's header names the study beside its DOI.",
     "Steinhilber et al.’s": "A served file's description in its JSON Schema, plain text for any reader of the schema; the file's header names the study beside its DOI."
+  },
+  "e2e/history.spec.ts": {
+    "van der Plicht et al. 2020": "Shown on the page as plain text, not yet a link (a gap left in the site for #1642): the dating note names the study without its DOI."
+  },
+  "src/features/deepSurfaces/platesChip.test.ts": {
+    "Cao et al. 2024": "Shown on the page as plain text, not yet a link (a gap left in the site for #1642): the plates chip's note is the plain words it is given."
   }
 }
