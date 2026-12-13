@@ -219,7 +219,8 @@ test('a crater’s card estimates its impactor, and Chicxulub plays in its own t
       await expect(card).toContainText(
         /About 1\d km across, by the crater-scaling laws of Collins et al\. \(2005\)/,
       );
-      await expect(card).toContainText('60° from the north-east, as Collins et al. (2020) found');
+      await expect(card).toContainText('60° from the north-east, as');
+      await expect(card.getByRole('link', { name: 'Collins et al. (2020)' })).toBeVisible();
       await expect(card).toContainText('An estimate');
     });
     await test.step('When they play the impact', async () => {

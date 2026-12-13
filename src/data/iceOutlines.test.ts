@@ -6,7 +6,7 @@ import { iceOutlinesAt, loadIceOutlines, type IceOutlineIndex } from './iceOutli
 const ring = [-10000, 5000, 4000, 0, 0, 2000];
 const index: IceOutlineIndex = {
   schemaVersion: 2,
-  credit: 'Batchelor et al. (2019)',
+  credit: 'Batchelor et al. (2019), doi:10.17605/OSF.IO/7JEN3',
   source: 'https://osf.io/7jen3/',
   scale: 100,
   slices: [

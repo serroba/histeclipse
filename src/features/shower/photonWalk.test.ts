@@ -55,6 +55,6 @@ describe("a photon's way out of the Sun", () => {
     expect(yearsAt(walk, 0)).toBe(0);
     expect(yearsAt(walk, walk.convectionFrom - 1)).toBe(ESCAPE_YEARS);
     expect(yearsAt(walk, walk.points.length - 1)).toBe(ESCAPE_YEARS);
-    expect(BANDS[1]?.about).toContain('Mitalas & Sills 1992');
+    expect(BANDS[1]?.about).toContain('[Mitalas & Sills 1992](mitalasSills1992)');
   });
 });

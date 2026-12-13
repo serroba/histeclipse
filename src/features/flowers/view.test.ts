@@ -65,7 +65,9 @@ describe('the flowers’ view (#1599)', () => {
       'Place',
     ]);
     expect(card?.facts.find(([label]) => label === 'When')?.[1]).toContain('122.97 Ma');
-    expect(card?.links.map((link) => link.label)).toEqual(['Gravendyck et al. 2025']);
+    expect(card?.links).toEqual([
+      { label: 'Gravendyck et al. 2025', href: 'https://doi.org/10.1073/pnas.2421470122' },
+    ]);
   });
 
   it('gives an argued claim its Argued row, and the amber its place’s note and ethics', () => {
@@ -77,7 +79,10 @@ describe('the flowers’ view (#1599)', () => {
     expect(amber?.facts.find(([label]) => label === 'Place')?.[1]).toContain(
       'The plate model has no place for it',
     );
-    expect(amber?.links.map((link) => link.label)).toContain('Haug et al. 2020');
+    expect(amber?.links).toContainEqual({
+      label: 'Haug et al. 2020',
+      href: 'https://doi.org/10.1007/s12542-020-00522-x',
+    });
   });
 
   it('opens a card at its moment only near it, any age without a moment', () => {

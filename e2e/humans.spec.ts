@@ -35,8 +35,8 @@ test('the Humans layer marks dated finds, and gives competing dates side by side
   });
   await test.step('And the note gives both dates for reaching Australia, with sources', async () => {
     await expect(note).toContainText('When did people first reach Australia?');
-    await expect(note).toContainText('Clarkson et al. 2017');
-    await expect(note).toContainText('O’Connell et al. 2018');
+    await expect(note.getByRole('link', { name: /^Clarkson et al\. 2017/ }).first()).toBeVisible();
+    await expect(note.getByRole('link', { name: /^O’Connell et al\. 2018/ }).first()).toBeVisible();
   });
   await test.step('When they go back to 100,000 years ago', async () => {
     await page.goto('./?ma=0.1&scale=ice&layers=humans');
@@ -146,7 +146,9 @@ test('a find opens its card: its claim, its source, its rivals and a picture @ac
       card.getByRole('link', { name: 'Clarkson et al. 2017, Nature' }).first(),
     ).toHaveAttribute('href', /^https:\/\/doi\.org\/10\./);
     await expect(card).toContainText('One answer to “When did people first reach Australia?”');
-    await expect(card).toContainText('O’Connell et al. 2018, PNAS');
+    await expect(
+      card.getByRole('link', { name: 'O’Connell et al. 2018, PNAS' }).first(),
+    ).toBeVisible();
     await expect(card.getByRole('link', { name: 'Wikipedia' })).toBeVisible();
   });
   await test.step('When they open a find with a picture, it shows with its credit', async () => {
@@ -266,7 +268,10 @@ test('routes argued for are drawn side by side, each opening its card with its s
     await expect(
       card.getByRole('link', { name: 'Macaulay et al. 2005, Science' }).last(),
     ).toHaveAttribute('href', 'https://doi.org/10.1126/science.1109792');
-    await expect(card).toContainText('Northern route (Pagani et al. 2015, AJHG)');
+    await expect(card).toContainText('Northern route (');
+    await expect(
+      card.getByRole('link', { name: 'Pagani et al. 2015, AJHG' }).first(),
+    ).toBeVisible();
     await expect(card).toContainText('Drawn approximately');
   });
   await test.step('And it gives the studies for it, by kind, and those against it', async () => {

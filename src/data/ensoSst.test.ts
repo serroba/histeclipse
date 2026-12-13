@@ -13,7 +13,7 @@ import {
 
 const MAPS: EnsoSst = {
   schemaVersion: 1,
-  credit: 'NOAA OISST v2.1 (Huang et al. 2021)',
+  credit: 'NOAA OISST v2.1 (Huang et al. 2021, doi:10.1175/JCLI-D-20-0166.1)',
   source: 'https://example.org/',
   paper: 'https://example.org/paper',
   licence: 'l',
@@ -91,7 +91,7 @@ describe('the sea surface temperature maps', () => {
   it('Given ERSST’s 2° maps before OISST’s, Then named, with their grid (#894)', () => {
     const early = {
       ...MAPS,
-      credit: 'NOAA ERSST v6 (Huang et al. 2025)',
+      credit: 'NOAA ERSST v6 (Huang et al. 2025, doi:10.1175/JCLI-D-23-0707.1)',
       columns: 181,
       rows: 91,
       first: '1854-01',

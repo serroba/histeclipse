@@ -67,7 +67,7 @@ describe('the planetary boundaries', () => {
     }
   });
 
-  it('find seven of nine transgressed in 2026, and six in Richardson et al. (2023)', () => {
+  it('find seven of nine transgressed in 2026, and six in [Richardson et al. (2023)](richardson2023)', () => {
     expect(transgressedCount(data, 'phc2026')).toBe(7);
     expect(transgressedCount(data, 'richardson2023')).toBe(6);
     const ocean = data.boundaries.find((each) => each.id === 'ocean');

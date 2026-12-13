@@ -7,7 +7,7 @@ const serve = (body: unknown) => (): Promise<Response> => Promise.resolve(Respon
 
 const small: PlateMotion = {
   schemaVersion: 1,
-  credit: 'Cao et al. (2024)',
+  credit: 'Cao et al. (2024), doi:10.5281/zenodo.13628813',
   source: 'https://doi.org/10.5281/zenodo.13628813',
   frame: 'paleomagnetic',
   stepMa: 0.05,

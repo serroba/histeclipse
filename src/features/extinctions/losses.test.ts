@@ -25,7 +25,7 @@ describe('LOSSES', () => {
     }
   });
 
-  it('says the end-Permian took some 62% of marine genera, as Stanley (2016) estimates', () => {
+  it('says the end-Permian took some 62% of marine genera, as [Stanley (2016)](stanley2016) estimates', () => {
     expect(LOSSES['end-permian-extinction']?.lost).toEqual([0.618, 0.624]);
   });
 });

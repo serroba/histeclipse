@@ -22,7 +22,7 @@ test('the Flowers layer marks Portugal’s eudicot pollen, and its card quotes t
     await page.locator('[data-pick="flower:tricolpate-portugal"]').click({ force: true });
     await expect(card).toBeVisible();
     await expect(card).toContainText('122.97 Ma');
-    await expect(card).toContainText('Gravendyck et al. 2025');
+    await expect(card.getByRole('link', { name: 'Gravendyck et al. 2025' })).toBeVisible();
   });
   await test.step('And “How flowers arose” shows above the slider, its key and its tree', async () => {
     await page.keyboard.press('Escape');
