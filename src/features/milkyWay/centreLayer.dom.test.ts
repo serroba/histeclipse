@@ -63,6 +63,7 @@ function host(toScene: ((km: Triple) => Triple) | null) {
   const container = document.createElement('div');
   const hooks: (() => void)[] = [];
   const holdPoint = vi.fn<(focus: string, at: Vector3 | null) => void>();
+  const requestRender = vi.fn();
   const fake = {
     scene,
     camera: new PerspectiveCamera(35, 1, 1e-4, 2e15),
@@ -70,11 +71,11 @@ function host(toScene: ((km: Triple) => Triple) | null) {
     pickable: vi.fn(),
     afterRender: (hook: () => void) => hooks.push(hook),
     layOutNames: vi.fn(),
-    requestRender: vi.fn(),
+    requestRender,
     spaceToScene: () => toScene,
     holdPoint,
   } as unknown as LayerHost<'holdPoint'>;
-  return { fake, scene, container, holdPoint };
+  return { fake, scene, container, holdPoint, requestRender };
 }
 
 const SUN_KM: Triple = [1.2e8, -8e7, -3.5e7];
@@ -162,10 +163,13 @@ describe('the black hole and its stars', () => {
   });
 
   it('waits for the scene’s map of space', () => {
-    const { fake, scene, holdPoint } = host(null);
+    const { fake, scene, holdPoint, requestRender } = host(null);
     const layer = centreLayer(fake);
     layer.update({ stars: STARS, year: 2020, sunKm: SUN_KM });
     expect(scene.getObjectByName('galactic-centre')?.visible).toBe(false);
-    expect(holdPoint).toHaveBeenLastCalledWith('centre', null);
+    // Hidden already: nothing let go of or drawn again.
+    layer.update(null);
+    expect(holdPoint).not.toHaveBeenCalled();
+    expect(requestRender).not.toHaveBeenCalled();
   });
 });
