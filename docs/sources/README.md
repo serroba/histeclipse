@@ -118,7 +118,7 @@ Papers for the dating-methods epic (#1484). Only open-access papers whose licenc
 - **DOI:** [10.5194/essd-16-1933-2024](https://doi.org/10.5194/essd-16-1933-2024). Data: [10.5287/ora-2nanwp4rk](https://doi.org/10.5287/ora-2nanwp4rk)
 - **Licence:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), paper and data.
 - **Summary:** Cave formations from 365 sites worldwide, most dated by U–Th, with their chronologies standardised.
-- **Used by:** uranium-series (#1493): the Caves layer (`public/data/caves.json`, the pipeline's `caves` command) marks each cave while its speleothems grew, with how they were dated.
+- **Used by:** uranium-series (#1493): the Caves layer (`public/data/caves.json`, the pipeline's `caves` command) marks each cave while its speleothems grew, with how they were dated. Each cave's card also opens its uranium–thorium measurements (#1656, `public/data/cave-dates.json`). That file holds the ²³⁰Th/²³⁸U and ²³⁴U/²³⁸U activity ratios, kept only where they give the database's own uncorrected age by the ²³⁰Th age equation, with the half-lives of [Cheng et al. 2013](https://doi.org/10.1016/j.epsl.2013.04.006) (paywalled). The uranium and thorium contents and the ²³⁰Th/²³²Th ratio are left out: neither this paper, SISALv1 ([doi:10.5194/essd-10-1687-2018](https://doi.org/10.5194/essd-10-1687-2018)), SISALv2 ([doi:10.5194/essd-12-2579-2020](https://doi.org/10.5194/essd-12-2579-2020)) nor the database's schema gives their units.
 
 ### Kohn et al. 2024: fission tracks
 

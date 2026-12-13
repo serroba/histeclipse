@@ -112,8 +112,8 @@
       "fetches": ["gws.gplates.org", "impact.uwo.ca"]
     },
     "histeclipse-pipeline caves": {
-      "what": "write caves' dated speleothems: their spans and clocks (SISALv3, CC BY 4.0)",
-      "writes": ["public/data/caves.json"],
+      "what": "write caves' dated speleothems and their U-Th measurements (SISALv3, CC BY 4.0)",
+      "writes": ["public/data/caves.json", "public/data/cave-dates.json"],
       "fetches": ["ora.ox.ac.uk"]
     },
     "histeclipse-pipeline cores": {

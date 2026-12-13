@@ -145,6 +145,7 @@ import { SpeciesSchema } from './data/humanSpecies';
 import { ExtinctionSitesSchema } from './data/extinctions';
 import { StoryFindsSchema, TreeFindsSchema } from './data/storyFinds';
 import { SnowballSitesSchema } from './data/snowball';
+import { CaveDatesSchema } from './data/caveDates';
 import { CavesSchema } from './data/caves';
 import { CoresSchema } from './data/cores';
 import { FossilsSchema } from './data/fossils';
@@ -346,6 +347,14 @@ const CONTRACTS: readonly Contract[] = [
       'Caves from SISALv3, each with its stalagmites and flowstones: the years each grew over (years before 1950), how many of its dates uranium–thorium and radiocarbon gave, and the publications to cite (#1493).',
     schema: CavesSchema,
     files: ['caves.json'],
+  },
+  {
+    id: 'cave-dates',
+    title: 'The uranium–thorium measurements behind the caves’ dates',
+    description:
+      'For each speleothem in caves.json, by SISAL’s entity id, its uranium–thorium dates from SISALv3, the youngest first: the corrected age and its uncertainty, the uncorrected age, and the thorium-230/uranium-238 and uranium-234/uranium-238 activity ratios with theirs, the ratios only where they give the uncorrected age (#1656).',
+    schema: CaveDatesSchema,
+    files: ['cave-dates.json'],
   },
   {
     id: 'cores',

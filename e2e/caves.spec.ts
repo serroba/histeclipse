@@ -59,3 +59,33 @@ test('the caves growing 64,000 years ago include Hulu, dated by uranium–thoriu
   });
   expect(problems).toEqual([]);
 });
+
+test('a cave’s uranium–thorium measurements: each date’s thorium-230 against its age (#1656) @acceptance', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const card = page.getByTestId('marker-card');
+  await test.step('Given Hulu Cave’s card, 64,000 years ago', async () => {
+    await page.goto('./?ma=0.064&scale=ice&cam=30,112,3&layers=caves');
+    await globeRendered(page);
+    await page.getByRole('button', { name: 'Hulu cave: its record' }).click();
+    await expect(card.getByRole('heading')).toHaveText('Hulu cave');
+  });
+  await test.step('When they open its uranium–thorium measurements', async () => {
+    await card.getByRole('button', { name: 'Its uranium–thorium measurements' }).click();
+  });
+  await test.step('Then each speleothem’s dates and ratios, drawn against the ingrowth curves, with the way back', async () => {
+    await expect(card.getByRole('heading')).toHaveText('Hulu cave: its uranium–thorium dates');
+    await expect(card).toContainText(
+      /\d+ dates, [\d,]+ to [\d,]+ years ago; \d+ with their ratios/,
+    );
+    await expect(card.locator('svg.uth-drawing .uth-date').first()).toBeAttached();
+    await expect(card.getByRole('img')).toHaveAccessibleName(/thorium-230 to uranium-238/);
+    await expect(
+      card.getByRole('link', { name: /Cheng et al\. 2013, the half-lives/ }),
+    ).toHaveAttribute('href', 'https://doi.org/10.1016/j.epsl.2013.04.006');
+    await card.getByRole('button', { name: 'Back to Hulu cave' }).click();
+    await expect(card.getByRole('heading')).toHaveText('Hulu cave');
+  });
+  expect(problems).toEqual([]);
+});

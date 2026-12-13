@@ -84,6 +84,14 @@
       ]
     },
     {
+      "id": "cave-dates",
+      "title": "The uranium–thorium measurements behind the caves’ dates",
+      "schema": "cave-dates.schema.json",
+      "files": [
+        "cave-dates.json"
+      ]
+    },
+    {
       "id": "caves",
       "title": "Caves and their dated speleothems",
       "schema": "caves.schema.json",

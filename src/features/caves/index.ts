@@ -6,6 +6,7 @@
  */
 
 import { cavesAt, cavesText, loadCaves, type CaveMark, type Caves } from '../../data/caves';
+import { loadCaveDates } from '../../data/caveDates';
 import { loadOnce } from '../../state/loadOnce';
 import { withDating } from '../../ui/datingSteps';
 import type { DeepNotePart } from '../../ui/deepChips';
@@ -14,6 +15,7 @@ import { showOnly } from '../datedOnly';
 import { feature } from '../feature';
 import { caveCard, caveDating } from './card';
 import { caveLayer } from './caveLayer';
+import { caveDatesLoader, chemistryStep } from './chemistryStep';
 import { onlyDatedCaves } from './datedOnly';
 
 /** The note under the bar: what is marked, and the source. */
@@ -44,16 +46,30 @@ export const cavesFeature = feature({
     // The moment shown, years before 1950, for a card's "growing then".
     let yearsAgo = 0;
 
-    /** A cave's card, with how its speleothems were dated. */
+    const dates = caveDatesLoader(() =>
+      loadCaveDates(`${context.base}data/cave-dates.json`, context.fetchJson),
+    );
+    const show = (content: MarkerCardContent): void => {
+      context.cards.show(content);
+    };
+
+    /** A cave's card, with how its speleothems were dated and the step to their measurements. */
     function cardFor(id: string): MarkerCardContent | null {
       const cave = load.value()?.caves.find((each) => String(each.id) === id);
       if (cave === undefined) return null;
-      return withDating(
-        caveCard(cave, yearsAgo),
-        { ...caveDating(cave), only: showOnly(context) },
-        (content) => {
-          context.cards.show(content);
+      const measurements = chemistryStep(cave, {
+        dates,
+        show,
+        back: () => cardFor(id) ?? caveCard(cave, yearsAgo),
+        notify: (message) => {
+          context.notify(message);
         },
+      });
+      const card = caveCard(cave, yearsAgo);
+      return withDating(
+        measurements === null ? card : { ...card, related: [measurements] },
+        { ...caveDating(cave), only: showOnly(context) },
+        show,
       );
     }
 
