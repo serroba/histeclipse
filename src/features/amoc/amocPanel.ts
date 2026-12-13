@@ -5,6 +5,7 @@
  */
 
 import type { LayerFactory } from '../../globe/layerHost';
+import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { joinGlobePanels } from '../../ui/globePanels';
 import { ROW_HEIGHT, ROW_WIDTH, type AmocChart, type AmocRow } from './chartModel';
@@ -89,7 +90,9 @@ export const amocPanel: LayerFactory<AmocView | null> = (host) => {
     element(
       'p',
       { class: 'amoc-credit' },
-      'RAPID-MOCHA-WBTS (NERC, NSF, NOAA); Caesar et al. 2018; Rahmstorf et al. 2015; Thornalley et al. 2018; Terhaar et al. 2025. Each on its own scale.',
+      ...citedText(
+        'RAPID-MOCHA-WBTS (NERC, NSF, NOAA); [Caesar et al. 2018](caesar2018); [Rahmstorf et al. 2015](rahmstorf2015); [Thornalley et al. 2018](thornalley2018); [Terhaar et al. 2025](terhaar2025). Each on its own scale.',
+      ),
     ),
   );
   joinGlobePanels(host.container, root, 5);

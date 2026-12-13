@@ -18,6 +18,7 @@ import {
 import type { DeepScale } from '../state/viewState';
 import { createBandChart } from './bandChart';
 import type { AirView } from './deepBarChips';
+import { citedNodes } from '../sources/citedNodes';
 import { element } from './dom';
 import { createGasChart } from './gasChart';
 
@@ -44,7 +45,7 @@ function createCo2Dots(parts: { onCo2Archive(): void; redraw(): void }) {
     'select',
     { class: 'deep-coast', 'aria-label': 'CO₂ estimates from' },
     element('option', { value: 'foster' }, 'Foster et al. 2017 compilation'),
-    element('option', { value: 'archive' }, 'Paleo-CO₂ Data Archive (2025)'),
+    element('option', { value: 'archive' }, 'Paleo-CO₂ Data Archive, 2025'),
   );
   const method = element('select', { class: 'deep-coast', 'aria-label': 'CO₂ method' });
   const methods = element('label', { hidden: '' }, ' Method ', method);
@@ -171,7 +172,7 @@ function co2Line(deep: DeepAir, ma: number): HTMLElement {
     'p',
     { 'data-testid': 'deep-co2' },
     `${co2Text(deep, ma)} `,
-    element('a', { href: `https://doi.org/${deep.co2.doi}` }, 'Foster, Royer & Lunt 2017'),
+    ...citedNodes('[Foster, Royer & Lunt 2017](foster)'),
   );
 }
 
@@ -181,7 +182,7 @@ function o2Line(deep: DeepAir, ma: number): HTMLElement {
     'p',
     { 'data-testid': 'deep-o2' },
     `${o2Text(deep, ma)} `,
-    element('a', { href: `https://doi.org/${deep.o2.doi}` }, 'Mills et al. 2023'),
+    ...citedNodes('[Mills et al. 2023](mills)'),
   );
 }
 

@@ -112,7 +112,8 @@ export function createDeepChips(
     if (typeof shown === 'string') return cited(shown);
     if ('key' in shown) return element('span', { class: shown.key, 'aria-hidden': 'true' });
     if ('href' in shown) return element('a', { href: shown.href }, shown.text);
-    if ('testId' in shown) return element('span', { 'data-testid': shown.testId }, shown.text);
+    if ('testId' in shown)
+      return element('span', { 'data-testid': shown.testId }, cited(shown.text));
     if ('run' in shown) return actionButton(shown.text, shown.run);
     const id = `${layer}:${shown.choose.name}`;
     const picker = pickers.get(id) ?? createPicker(shown.choose);
