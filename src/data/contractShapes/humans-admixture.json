@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "lines": 0,
+  "version": 2,
+  "lines": 1,
   "shape": {
     "type": "object",
     "properties": {
@@ -30,8 +30,7 @@
       },
       "about": {
         "type": "string",
-        "minLength": 1,
-        "maxLength": 800
+        "minLength": 1
       },
       "episodes": {
         "type": "array",
@@ -84,8 +83,7 @@
               "anyOf": [
                 {
                   "type": "string",
-                  "minLength": 1,
-                  "maxLength": 200
+                  "minLength": 1
                 },
                 {
                   "type": "null"
@@ -94,8 +92,7 @@
             },
             "summary": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 400
+              "minLength": 1
             },
             "estimates": {
               "type": "array",
@@ -104,16 +101,14 @@
                 "properties": {
                   "text": {
                     "type": "string",
-                    "minLength": 1,
-                    "maxLength": 260
+                    "minLength": 1
                   },
                   "source": {
                     "type": "object",
                     "properties": {
                       "citation": {
                         "type": "string",
-                        "minLength": 1,
-                        "maxLength": 120
+                        "minLength": 1
                       },
                       "doi": {
                         "type": "string",
@@ -159,16 +154,14 @@
                   },
                   "text": {
                     "type": "string",
-                    "minLength": 1,
-                    "maxLength": 260
+                    "minLength": 1
                   },
                   "source": {
                     "type": "object",
                     "properties": {
                       "citation": {
                         "type": "string",
-                        "minLength": 1,
-                        "maxLength": 120
+                        "minLength": 1
                       },
                       "doi": {
                         "type": "string",
@@ -195,8 +188,7 @@
               "type": "array",
               "items": {
                 "type": "string",
-                "minLength": 1,
-                "maxLength": 80
+                "minLength": 1
               }
             },
             "finds": {
@@ -235,8 +227,7 @@
             },
             "summary": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 320
+              "minLength": 1
             },
             "evidence": {
               "type": "array",
@@ -262,16 +253,14 @@
                   },
                   "text": {
                     "type": "string",
-                    "minLength": 1,
-                    "maxLength": 260
+                    "minLength": 1
                   },
                   "source": {
                     "type": "object",
                     "properties": {
                       "citation": {
                         "type": "string",
-                        "minLength": 1,
-                        "maxLength": 120
+                        "minLength": 1
                       },
                       "doi": {
                         "type": "string",

@@ -12,7 +12,7 @@ const fact = (text: string, citation: string, doi: string) => ({
 });
 
 const few: HumanSpeciesData = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   species: [
     {
       id: 'erectus',
