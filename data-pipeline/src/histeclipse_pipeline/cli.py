@@ -1301,7 +1301,7 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     ),
     "sea-returns": (
         sea_returns,
-        "write the finds of the animals that went back to the sea, and where each lay then (PALEOMAP)",
+        "write the sea returns' finds' places, and where each lay at its time (PALEOMAP)",
         "output JSON file",
     ),
     "volcanoes": (

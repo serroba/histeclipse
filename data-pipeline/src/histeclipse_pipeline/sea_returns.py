@@ -45,7 +45,7 @@ SOURCE = "https://gws.gplates.org"
 #: South Majiashan quarry, Chaohu (col:155584), Cartorhynchus's and Sclerocormus's.
 MAJIASHAN_SOUTH = (31.62, 117.82)
 
-#: Flowerdalen, Marmierfjellet: "78°19′28.5″N, 16°32′37.1″E" (Kear et al. 2026).
+#: Flowerdalen, Marmierfjellet, as Kear et al. 2026 give it (p. 680), in decimal degrees.
 FLOWERDALEN = (78.3246, 16.5436)
 
 #: Dawazi, Luoping (col:189035 and col:97946, the same point).
