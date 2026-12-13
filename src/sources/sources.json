@@ -1077,6 +1077,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/0012-821X(87)90154-3"
   },
+  "ehtSgrA2022": {
+    "name": "Event Horizon Telescope Collaboration 2022",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/ac6674"
+  },
   "elkinsTanton2011": {
     "name": "Elkins-Tanton et al. 2011",
     "kind": "paper",
@@ -1155,6 +1160,12 @@
     "name": "ESO: the Extremely Large Telescope",
     "kind": "reference",
     "url": "https://elt.eso.org/telescope/structure/",
+    "licence": "CC BY 4.0"
+  },
+  "esoPictures": {
+    "name": "ESO: pictures of the Galactic centre and its black hole",
+    "kind": "imagery",
+    "url": "https://www.eso.org/public/images/",
     "licence": "CC BY 4.0"
   },
   "esoTelescopes": {
@@ -1499,6 +1510,16 @@
     "kind": "paper",
     "url": "https://doi.org/10.1073/pnas.2421470122",
     "licence": "CC BY-NC-ND 4.0"
+  },
+  "gravity2019": {
+    "name": "GRAVITY Collaboration 2019",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/201935656"
+  },
+  "gravity2020": {
+    "name": "GRAVITY Collaboration 2020",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/202037813"
   },
   "grey2011": {
     "name": "Grey & Finkel 2011",
