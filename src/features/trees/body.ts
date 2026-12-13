@@ -5,6 +5,7 @@
  * bar above the slider (`figure.ts`). Their file reaches further back than the other stories'.
  */
 
+import { TREE_FIGURES } from './figures';
 import { TreeFindsSchema } from '../../data/storyFinds';
 import type { FeatureContext, FeatureInstance } from '../feature';
 import { mountFindStory } from '../findStory';
@@ -26,6 +27,7 @@ export function mountTrees(context: FeatureContext<TreesNeeds>): FeatureInstance
     marks: treeMarks,
     said: treesText,
     idOf: (find) => find.id,
+    figures: TREE_FIGURES,
     card: (mark) => treeCard(mark.find, mark.site),
     cardOf: findCard,
     figure: (open) => createTreeFigure(context.deepTime.chartSlot, open),

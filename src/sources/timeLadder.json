@@ -49,6 +49,14 @@
       "quote": "the precise measurement of time over the past 500,000 years",
       "read": "title"
     },
+    "ar-ar": {
+      "from": null,
+      "to": 4550000000,
+      "rough": true,
+      "source": "schaen2021",
+      "quote": "having the potential to date a broad variety of K-bearing materials spanning from the time of Earth’s formation into the historical realm",
+      "read": "full text"
+    },
     "aar": {
       "from": null,
       "to": 1000000,

@@ -5,9 +5,10 @@
  * the same plant from elsewhere, what it shows says so.
  */
 
-import type { FindFigure } from '../findFigures';
+import type { StoryFigures } from '../findFigures';
+import type { TreeId } from './finds';
 
-export const TREE_FIGURES: Readonly<Record<string, FindFigure>> = {
+export const TREE_FIGURES: StoryFigures<TreeId> = {
   'la-elcha': {
     commons: 'Dicroidium odontopteroides.jpg',
     shows:
@@ -63,5 +64,23 @@ export const TREE_FIGURES: Readonly<Record<string, FindFigure>> = {
     commons: 'Glossopteris sp. (fossil leaf) (Permian; Antarctica) 1 (49063572172).jpg',
     shows:
       'A Glossopteris leaf from the Permian of Antarctica, at Ohio State University’s Orton Geology Museum: the leaves of these trees, not from Lamping Peak itself.',
+  },
+  fremouw: {
+    none: 'Its paper prints no licence and shows cells, not the trees; Commons has nothing of them.',
+  },
+  'la-matilde': { none: 'Its paper is closed, and Commons has only a map of the site.' },
+  'axel-heiberg': { none: 'Its papers are closed, and Commons has nothing of the forests.' },
+  hangman: {
+    none: 'Its paper is a preprint whose figures could not be read, and Commons has nothing of it.',
+  },
+  cairo: { none: 'Its paper is CC BY-NC-ND (no crops), and Commons has nothing of it.' },
+  joggins: {
+    none: "Its paper's figures are maps and charts, and Commons has nothing of the trees.",
+  },
+  'cottage-grove': {
+    none: 'Its open paper shows the pollen, not the conifers, and Commons has nothing of them.',
+  },
+  'collinson-ridge': {
+    none: "Its open paper's figures are graphs, and Commons has nothing of the trees.",
   },
 };

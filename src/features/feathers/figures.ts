@@ -5,9 +5,10 @@
  * another specimen, what it shows says which.
  */
 
-import type { FindFigure } from '../findFigures';
+import type { StoryFigures } from '../findFigures';
+import type { FeatherId } from './finds';
 
-export const FEATHER_FIGURES: Readonly<Record<string, FindFigure>> = {
+export const FEATHER_FIGURES: StoryFigures<FeatherId> = {
   eoconfuciusornis: {
     commons: 'Eoconfuciusornis STM7-144.jpg',
     shows:
@@ -111,4 +112,6 @@ export const FEATHER_FIGURES: Readonly<Record<string, FindFigure>> = {
     commons: 'Archaeopteryx isolated feather MB.Av.100 Kaye et al 2019 SciRep 9-1182 fig 1.png',
     shows: 'The isolated feather, MB.Av.100, as it looks today, beside its first drawing.',
   },
+  'archaeopteryx-berlin': { none: 'Its card has its own photograph and 3D cast (specimen.ts).' },
+  shuvuuia: { none: 'Its paper is closed and Commons has only drawings and reconstructions.' },
 };

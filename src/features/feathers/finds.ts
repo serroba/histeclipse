@@ -64,7 +64,8 @@ export const STAGES: Readonly<Record<FeatherStage, string>> = {
 };
 
 // The Jurassic's finds are in `jurassicFinds.ts`, for length; the Cretaceous's follow.
-export const FEATHER_FINDS: readonly FeatherFind[] = [
+/** The finds as written, their ids kept literal for `FeatherId`. */
+const FINDS = [
   ...JURASSIC_FINDS,
   {
     id: 'eoconfuciusornis',
@@ -338,7 +339,12 @@ export const FEATHER_FINDS: readonly FeatherFind[] = [
     },
     gobi: true,
   },
-];
+] as const satisfies readonly FeatherFind[];
+
+/** Each find's id: a story's pictures name every one (#1689). */
+export type FeatherId = (typeof FINDS)[number]['id'];
+
+export const FEATHER_FINDS: readonly FeatherFind[] = FINDS;
 
 /** Where feathers began, as argued: one origin deep in the Triassic, or several later ones. */
 export const ORIGINS: readonly Claim[] = [
