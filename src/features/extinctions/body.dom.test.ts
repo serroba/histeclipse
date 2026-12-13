@@ -142,14 +142,14 @@ describe('the extinctions, the feature’s body', () => {
     expect(fake.cards).toHaveLength(1);
   });
 
-  it('watches the end-Cretaceous from a card as Chicxulub’s strike, on its clock', async () => {
+  it('watches the end-Cretaceous from a card as Chicxulub’s strike, on a clock named for the extinction', async () => {
     const { shown, cards, strikes } = await loaded(on);
     shown.pick?.('nowhere');
     shown.pick?.('deccan-traps');
     const card = cards.at(-1);
     expect(card?.title).toBe('End-Cretaceous extinction');
     card?.action?.run();
-    expect(clockTitle()).toBe('Chicxulub, in its own time');
+    expect(clockTitle()).toBe('The end-Cretaceous, in its own time');
     expect(strikes.playImpact).toHaveBeenCalledWith(expect.objectContaining({ driven: true }));
     expect(strikes.zoomTo).toHaveBeenCalledWith(3.4);
   });
