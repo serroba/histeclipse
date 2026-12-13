@@ -111,7 +111,8 @@ describe('the heavy elements card (#992)', () => {
   });
 
   it('gives both readings of where most gold is made', () => {
-    expect(HEAVY_ELEMENTS_CARD.note).toContain('Kasen et al. (2017)');
+    expect(HEAVY_ELEMENTS_CARD.note).toContain('[Kasen et al. (2017)](kasen2017)');
+    expect(HEAVY_ELEMENTS_CARD.note).toContain('[Siegel et al. (2019)](siegel2019)');
     expect(HEAVY_ELEMENTS_CARD.note).toContain('collapsars');
     expect(HEAVY_ELEMENTS_CARD.links.length).toBe(7);
   });

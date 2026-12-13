@@ -28,6 +28,7 @@ import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
 import { LineMaterial, type LineMaterialParameters } from 'three/addons/lines/LineMaterial.js';
 import { CSS2DObject, CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 
+import { citedNodes } from '../sources/citedNodes';
 import { Stage } from '../stage/stage';
 import { css, PALETTE } from './palette';
 import './storyScene.css';
@@ -238,12 +239,13 @@ export function createStoryScene<Chapter extends string>(
         // Numbered by its place, so the one a phone shows alone keeps its number.
         if (ordered) item.value = index + 1;
         if (typeof entry === 'string') {
-          item.textContent = entry;
+          item.append(...citedNodes(entry));
         } else {
           const strong = document.createElement('strong');
           strong.textContent = entry.name;
           if (entry.colour !== undefined) strong.style.color = css(entry.colour);
-          item.append(strong, document.createTextNode(`: ${entry.about}`));
+          // What it is may cite a study, linked as the panels link theirs (#1626).
+          item.append(strong, ': ', ...citedNodes(entry.about));
         }
         list.append(item);
         return item;

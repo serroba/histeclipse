@@ -4,6 +4,8 @@
  * the tropics, where models gather it (Abbot & Pierrehumbert 2010; Hoffman 2016). Drawn from
  * one small tileable noise texture, so it costs a few lookups and no new pass. Shared by deep
  * time's sketch and a glaciation's clock, so the ice looks the same in both. An illustration.
+ *
+ * Bare ice across the inner tropics, about 12% of the surface, is Hoffman et al.'s (2017).
  */
 
 import {
@@ -157,7 +159,7 @@ export const ICE_SURFACE = /* glsl */ `
   }
 
   // Bare marine ice, 0–1: across the inner tropics, where sublimation exceeds snowfall, the
-  // snow is gone (Hoffman et al. 2017: about 12% of the surface); its edge wanders with the noise.
+  // snow is gone (about 12% of the surface, as the file's head says); its edge wanders with the noise.
   float iceBare(sampler2D detail, vec2 p) {
     float wander = (texture2D(detail, p * 4.0 + 0.61).g - 0.5) * 8.0;
     return 1.0 - smoothstep(7.0, 11.0, abs(p.y - 0.5) * 180.0 + wander);

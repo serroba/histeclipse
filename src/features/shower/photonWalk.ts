@@ -47,7 +47,7 @@ export const BANDS: readonly BandInfo[] = [
     band: 'xray',
     label: 'X-rays, about 1 keV',
     about:
-      'at once absorbed and given off again as X-rays, about 1 keV at the core: a random walk, about 170,000 years across the radiative zone (Mitalas & Sills 1992; quick estimates give ten times less)',
+      'at once absorbed and given off again as X-rays, about 1 keV at the core: a random walk, about 170,000 years across the radiative zone ([Mitalas & Sills 1992](mitalasSills1992); quick estimates give ten times less)',
   },
   {
     band: 'convection',

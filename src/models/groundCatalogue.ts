@@ -152,7 +152,7 @@ export const GROUND_CATALOGUE: readonly GroundEntry[] = [
     id: 'rubin',
     name: 'The Vera C. Rubin Observatory',
     caption:
-      'its 8.4 m mirror with its 5 m hole, the tertiary in its middle, on a 15 m pier in a 30 m dome, from the Rubin Observatory and Ivezić et al. (2019), cut away to show it. The mount, the building round the pier and the dome’s height are by eye.',
+      'its 8.4 m mirror with its 5 m hole, the tertiary in its middle, on a 15 m pier in a 30 m dome, from the Rubin Observatory and [Ivezić et al. (2019)](ivezic2019Lsst), cut away to show it. The mount, the building round the pier and the dome’s height are by eye.',
     build: from(optical, (m) => m.buildRubin),
   },
   {
