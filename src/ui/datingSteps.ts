@@ -13,6 +13,7 @@ import {
   tallyMethods,
   type MethodId,
 } from '../sources/datingMethods';
+import { withMethodModel } from './methodModels';
 import type { MarkerCardContent, RelatedStep } from './markerCard';
 import { ladderCard } from './timeLadder';
 
@@ -68,7 +69,7 @@ function ladderStep(
       ...(now === undefined ? {} : { now }),
       open: (picked) => {
         show({
-          ...aboutMethod(picked),
+          ...withMethodModel(picked, aboutMethod(picked)),
           related: [
             {
               label: 'Back to the time ladder',
@@ -118,7 +119,7 @@ export function withDating(
         },
       };
       return {
-        ...methodsCard,
+        ...withMethodModel(method, methodsCard),
         links: [...(dating.paper === undefined ? [] : [dating.paper]), ...methodsCard.links],
         ...(method === 'radiocarbon' && dating.calibrate !== undefined
           ? {

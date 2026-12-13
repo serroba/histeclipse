@@ -49,6 +49,21 @@
       "quote": "the precise measurement of time over the past 500,000 years",
       "read": "title"
     },
+    "magnetostratigraphy": {
+      "from": null,
+      "to": 66000000,
+      "rough": true,
+      "source": "kono2024",
+      "quote": "They could extend the reversal timescale to the entire Cenozoic using these analyses",
+      "read": "full text"
+    },
+    "u-pb": {
+      "from": null,
+      "to": 4404000000,
+      "source": "wilde2001",
+      "quote": "a detrital zircon with an age as old as 4,404+/-8 Myr",
+      "read": "abstract"
+    },
     "ar-ar": {
       "from": null,
       "to": 4550000000,

@@ -46,7 +46,9 @@ describe('the dating methods (#1485)', () => {
 
   it('Given a clock told part by part (#1484), Then each part quotes a source the method links to', () => {
     const told = METHOD_IDS.filter((id) => METHODS[id].explainer !== undefined);
-    expect(told).toEqual(expect.arrayContaining(['k-ar', 'ar-ar']));
+    expect(told).toEqual(
+      expect.arrayContaining(['k-ar', 'ar-ar', 'u-pb', 'magnetostratigraphy', 'archaeomagnetism']),
+    );
     for (const id of told) {
       const { explainer, sources } = METHODS[id];
       const parts: readonly ExplainerPart[] =
@@ -185,6 +187,54 @@ describe('counting and telling the methods', () => {
     expect(card.facts[4]?.[1]).toContain(
       '([Leakey, Evernden & Curtis 1961](leakey1961), its title)',
     );
+  });
+
+  it('Given uranium–lead from the Jack Hills zircon (#1489), Then its two clocks, the concordia, lead loss and Jack Hills, each quoted', () => {
+    const card = methodCard('u-pb', 'Jack Hills zircon');
+    const fact = (label: string) => card.facts.find(([each]) => each === label)?.[1] ?? '';
+    expect(fact('What starts the clock')).toContain(
+      'the zircon lattice effectively excludes common lead',
+    );
+    expect(fact('What ticks')).toContain('[Jaffey et al. 1971](jaffey1971)');
+    expect(fact('What ticks')).toContain('([Vermeesch 2018](vermeesch2018), its text)');
+    expect(fact('What is measured')).toContain('[Wetherill 1956](wetherill1956)');
+    expect(fact('Reaches')).toContain('4,404 million years');
+    expect(fact('Reaches')).toContain('[Patterson 1956](patterson1956)');
+    expect(fact('What can go wrong')).toContain('‘discordia’ line');
+    expect(fact('On the globe')).toContain('([Wilde et al. 2001](wilde2001), its abstract)');
+    expect(card.links).toEqual([
+      { label: 'Pârlea et al. 2026', href: 'https://doi.org/10.1016/j.mex.2026.104014' },
+      { label: 'Jaffey et al. 1971', href: 'https://doi.org/10.1103/PhysRevC.4.1889' },
+      { label: 'Vermeesch 2018', href: 'https://doi.org/10.1016/j.gsf.2018.04.001' },
+      { label: 'Wetherill 1956', href: 'https://doi.org/10.1029/TR037i003p00320' },
+      { label: 'Wilde et al. 2001', href: 'https://doi.org/10.1038/35051550' },
+      { label: 'Patterson 1956', href: 'https://doi.org/10.1016/0016-7037(56)90036-9' },
+    ]);
+  });
+
+  it('Given the magnetic field as a clock (#1490), Then polarity reads flips dated by potassium–argon, and archaeomagnetism a hearth’s last cooling', () => {
+    const polarity = aboutMethod('magnetostratigraphy');
+    const fact = (card: typeof polarity, label: string) =>
+      card.facts.find(([each]) => each === label)?.[1] ?? '';
+    expect(fact(polarity, 'What ticks')).toContain('they are worldwide phenomena');
+    expect(fact(polarity, 'What is measured')).toContain('determined by the K–Ar method');
+    expect(fact(polarity, 'Reaches')).toContain('773,000 years ago ([Kono 2024](kono2024))');
+    expect(fact(polarity, 'On the globe')).toContain('[Vine & Matthews 1963](vine1963)');
+    expect(polarity.links).toEqual([
+      { label: 'Kono 2024', href: 'https://doi.org/10.2183/pjab.100.031' },
+      {
+        label: 'GTS 2020: Geomagnetic Polarity Time Scale',
+        href: 'https://doi.org/10.1016/B978-0-12-824360-2.00005-X',
+      },
+      { label: 'Vine & Matthews 1963', href: 'https://doi.org/10.1038/199947a0' },
+    ]);
+    const hearth = aboutMethod('archaeomagnetism');
+    expect(fact(hearth, 'What starts the clock')).toContain('TRM is obtained on cooling');
+    expect(fact(hearth, 'What ticks')).toContain(
+      '([Mukhopadhyay et al. 2025](mukhopadhyay2025), its text)',
+    );
+    expect(fact(hearth, 'On the globe')).toContain('Laschamp');
+    expect(fact(hearth, 'Reaches')).toContain('50,000 years');
   });
 
   it('Given a method with no sources and no reach, Then its card has neither', () => {

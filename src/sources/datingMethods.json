@@ -87,7 +87,47 @@
     "name": "Uranium–lead",
     "kind": "clock",
     "how": "Zircon crystals take in uranium as they grow but reject lead. Two uranium isotopes decay to two lead isotopes at different rates, so each crystal carries two clocks that must agree. It dates the oldest minerals on Earth, 4.4 billion years old, and, from meteorites, the Earth itself.",
-    "sources": ["patterson1956", "wilde2001"]
+    "sources": [
+      "parlea2026",
+      "jaffey1971",
+      "vermeesch2018",
+      "wetherill1956",
+      "wilde2001",
+      "patterson1956"
+    ],
+    "reaches": "To the oldest piece of the Earth, a Jack Hills zircon 4,404 million years old ([Wilde et al. 2001](wilde2001)), and, read from meteorites, to the Earth’s formation 4.55 billion years ago ([Patterson 1956](patterson1956)).",
+    "explainer": {
+      "starts": {
+        "text": "The clock starts when a zircon crystal grows. It takes uranium into its structure but keeps lead out, so it starts with almost none, and the lead found in it later was made inside it.",
+        "source": "parlea2026",
+        "quote": "During crystallization, the zircon lattice effectively excludes common lead (²⁰⁴Pb) due to charge and ionic radius incompatibilities, while substituting significant concentrations of uranium (U) and thorium (Th)",
+        "read": "full text"
+      },
+      "ticks": {
+        "text": "Two clocks tick in one crystal: uranium-238 decays to lead-206, half of it gone in 4.47 billion years, and uranium-235 to lead-207, half gone in 704 million years ([Jaffey et al. 1971](jaffey1971)).",
+        "source": "vermeesch2018",
+        "quote": "The great power of the U-Pb method lies in the fact that it is based on the simultaneous decay of two isotopes of the same radioactive parent (U) to two isotopes of the same stable daughter (Pb).",
+        "read": "full text"
+      },
+      "measured": {
+        "text": "The laboratory measures both in each crystal, lead-206 to uranium-238 and lead-207 to uranium-235, and plots one against the other. Crystals whose two clocks agree fall on one curve, the concordia, drawn by [Wetherill 1956](wetherill1956).",
+        "source": "vermeesch2018",
+        "quote": "The subspace of all compositions that yield consistent ages between both clocks is called the ‘concordia line’. Samples that plot on or near this line represent the gold standard in geochronological reliability",
+        "read": "full text"
+      },
+      "wrong": {
+        "text": "A crystal that loses lead in later heat reads too young on both clocks, by different amounts, and leaves the curve. It leaves along a straight line, which still crosses the curve at the crystal’s true age, and again when the heat came.",
+        "source": "vermeesch2018",
+        "quote": "a second reason for U-Pb discordance is radiogenic Pb-loss during igneous and metamorphic activity. This moves the data away from the concordia line along a linear array, forming an isochron or ‘discordia’ line.",
+        "read": "full text"
+      },
+      "example": {
+        "text": "At Jack Hills, Western Australia, a zircon grain worn out of older rock and laid down in younger sediment gave 4,404 million years: the oldest piece of the Earth, a milestone in deep time.",
+        "source": "wilde2001",
+        "quote": "Here we report, based on a detailed micro-analytical study of Jack Hills zircons, the discovery of a detrital zircon with an age as old as 4,404+/-8 Myr",
+        "read": "abstract"
+      }
+    }
   },
   "u-th": {
     "name": "Uranium-series (U–Th)",
@@ -175,13 +215,79 @@
     "name": "Magnetic polarity",
     "kind": "clock",
     "how": "Magnetic minerals in lava and sediment line up with Earth's field as rock forms. The field has reversed many times, so a section of rock holds a barcode of normal and reversed stretches; matched to the global barcode, pinned by radiometric dates, it gives an age.",
-    "sources": ["gts2020Polarity"]
+    "sources": ["kono2024", "gts2020Polarity", "vine1963"],
+    "reaches": "Every reversal of the last 83 million years is drawn on deep time’s bar ([GTS 2020](gts2020Polarity)); the latest, from the reversed Matuyama to today’s Brunhes, was 773,000 years ago ([Kono 2024](kono2024)).",
+    "explainer": {
+      "starts": {
+        "text": "The clock is set as rock forms: lava that cools, or sediment that settles, freezes the magnetism of its minerals along the field of the time, normal as today or reversed.",
+        "source": "kono2024",
+        "quote": "The rocks forming the seafloor erupt at the ridge with high temperature and cool to an ambient temperature. Through this process, the rocks acquire TRM; however, its direction is either normal or reversed depending on the polarity of the geomagnetic field at that time.",
+        "read": "full text"
+      },
+      "ticks": {
+        "text": "Nothing decays. The field flips now and then, everywhere at once and within a few thousand years, so each flip is a line drawn across the whole Earth at one moment, and the flips together make a barcode.",
+        "source": "kono2024",
+        "quote": "The important properties of magnetic reversals … are (1) that they are worldwide phenomena and (2) they are almost instantaneous.",
+        "read": "full text"
+      },
+      "measured": {
+        "text": "The laboratory reads which way each sample’s magnetism points, up a section of rock, for its own barcode of normal and reversed. The global barcode’s flips were dated by potassium–argon on lavas in the 1960s, so where a section’s barcode fits, it takes their ages.",
+        "source": "kono2024",
+        "quote": "In 1963, the two groups started to report the paleomagnetic results of volcanic rocks with ages determined by the K–Ar method.",
+        "read": "full text"
+      },
+      "wrong": {
+        "text": "Now and then a rock magnetises itself backwards as it cools, and a false flip creeps in. Telling it from a real one is hard, which is why flips were trusted only once rocks of the same age all over the world agreed.",
+        "source": "kono2024",
+        "quote": "One of the remaining problems was the self-reversal of the TRM, which is a phenomenon where the direction of the TRM acquired is exactly opposite to that of the magnetic field in which the rock is cooled.",
+        "read": "full text"
+      },
+      "example": {
+        "text": "On the ocean floor, the barcode lies in stripes on both sides of every mid-ocean ridge, where new crust cools and spreads apart ([Vine & Matthews 1963](vine1963)). Matched to the dated flips, the stripes gave the seafloor its age, and showed that the plates move, as the globe draws them in deep time.",
+        "source": "kono2024",
+        "quote": "The biggest application of the magnetic reversal chronology was the dating of the seafloor itself.",
+        "read": "full text"
+      }
+    }
   },
   "archaeomagnetism": {
     "name": "Archaeomagnetism",
     "kind": "clock",
     "how": "Between reversals, the field's direction and strength drift. A hearth, kiln or lava flow records the field as it last cooled, and a regional record of that drift, built from dated finds, gives its date.",
-    "sources": ["brown2015"]
+    "sources": ["brown2015", "mukhopadhyay2025", "svensson2008"],
+    "reaches": "The last 50,000 years, the span of the GEOMAGIA50 database of the field recorded in finds, lavas and sediments ([Brown et al. 2015](brown2015)).",
+    "explainer": {
+      "starts": {
+        "text": "The clock is set when a hearth, a kiln or a lava last cooled: its magnetic minerals froze the field’s direction and strength at that place and time.",
+        "source": "brown2015",
+        "quote": "Archeological and volcanic materials have the potential to acquire a natural remanent magnetization (NRM) that is thermal in origin (termed a thermal remanent magnetization or TRM). TRM is obtained on cooling through a material’s Curie-temperature (Néel temperature) to room temperature",
+        "read": "full text"
+      },
+      "ticks": {
+        "text": "Between reversals the field never keeps still: its direction wanders and its strength rises and falls. Today it is tilting and weakening, and a region’s record of that drift, built from finds dated other ways, is the clock’s face.",
+        "source": "mukhopadhyay2025",
+        "quote": "the geomagnetic dipole field has been tilting in recent years … and has steadily declined by 1% every two decades for the past 180 years",
+        "read": "full text"
+      },
+      "measured": {
+        "text": "The laboratory heats the sample in steps with no field around it, stripping its magnetism layer by layer, and reads the direction and strength it froze in. Matched to the regional curve, that gives the time it last cooled.",
+        "source": "brown2015",
+        "quote": "By repeatedly heating a material carrying a TRM in a zero-field to increasing temperature steps, pTRMs can be demagnetized and the magnetization history of the material can be recovered.",
+        "read": "full text"
+      },
+      "wrong": {
+        "text": "A curve holds for its own region: the field differs from place to place, so a curve carried far from where it was built can give the wrong date.",
+        "source": "brown2015",
+        "quote": "caution must be taken when relocating reference curves to eruption locations when the distance between the two is large",
+        "read": "full text"
+      },
+      "example": {
+        "text": "The field’s drift also marks moments the whole Earth shares. About 41,000 years ago it weakened to a near-flip, the Laschamp excursion ([Mukhopadhyay et al. 2025](mukhopadhyay2025)), and it links the Greenland and Antarctic ice cores. The layers counted in Greenland’s ice agree with radiometric ages for it.",
+        "source": "svensson2008",
+        "quote": "GICC05 agrees within error estimates with independent radiometric ages of the Laschamp event",
+        "read": "full text"
+      }
+    }
   },
   "aar": {
     "name": "Amino acid racemization",

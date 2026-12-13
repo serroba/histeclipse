@@ -1,0 +1,147 @@
+// @vitest-environment happy-dom
+import { Group, Mesh, ShaderMaterial, Texture, TextureLoader } from 'three';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import type { LayerHost } from '../../globe/layerHost';
+import { LAVA_SKIN_FILES, SKIN_RADIUS } from '../../globe/skin';
+import { FREEZE_YEARS, RAIN_YEARS, surfaceAt, type Surface } from './coolingModel';
+import { CLOUD_RADIUS, coolingSkinLayer } from './coolingSkin';
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+function surface(years: number): Surface {
+  const found = surfaceAt(years);
+  if (found === null) throw new Error('no surface');
+  return found;
+}
+
+/** The layer, its frames run by hand, and reduced motion as `lessMotion` says. */
+function layer(lessMotion = false) {
+  const urls: string[] = [];
+  const loaded: (() => void)[] = [];
+  vi.spyOn(TextureLoader.prototype, 'load').mockImplementation((url, onLoad) => {
+    urls.push(url);
+    loaded.push(() => onLoad?.(new Texture()));
+    return new Texture();
+  });
+  vi.stubGlobal('matchMedia', () => ({ matches: lessMotion }));
+  const frames: FrameRequestCallback[] = [];
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+    frames.push(callback);
+    return frames.length;
+  });
+  vi.stubGlobal('cancelAnimationFrame', vi.fn());
+  let now = 0;
+  vi.spyOn(performance, 'now').mockImplementation(() => now);
+  const onEarth = new Group();
+  const container = document.createElement('div');
+  const requestRender = vi.fn();
+  const made = coolingSkinLayer('/base/')({
+    onEarth,
+    container,
+    requestRender,
+  } as unknown as LayerHost);
+  const [ground, cloud] = onEarth.children;
+  if (
+    !(ground instanceof Mesh) ||
+    !(ground.material instanceof ShaderMaterial) ||
+    !(cloud instanceof Mesh) ||
+    !(cloud.material instanceof ShaderMaterial)
+  )
+    throw new Error('no shells');
+  /** Run the frames asked for, `ms` apart, until none is asked. */
+  const run = (ms: number): number => {
+    let ran = 0;
+    while (frames.length > 0 && ran < 200) {
+      now += ms;
+      frames.shift()?.(now);
+      ran += 1;
+    }
+    return ran;
+  };
+  return {
+    made,
+    ground,
+    cloud,
+    uniforms: ground.material.uniforms,
+    cloudUniforms: cloud.material.uniforms,
+    urls,
+    loaded,
+    container,
+    requestRender,
+    onEarth,
+    run,
+  };
+}
+
+describe('Earth cooling, close up (#1730)', () => {
+  it('draws the surface on a shell just above the ground and the steam on one above it', () => {
+    const { ground, cloud, uniforms, cloudUniforms } = layer();
+    expect(ground.geometry).toMatchObject({ parameters: { radius: SKIN_RADIUS } });
+    expect(cloud.geometry).toMatchObject({ parameters: { radius: CLOUD_RADIUS } });
+    expect(ground.visible).toBe(false);
+    expect(cloud.visible).toBe(false);
+    // The cloud reads the same steam, heat and melt as the ground's.
+    expect(cloudUniforms['steam']).toBe(uniforms['steam']);
+  });
+
+  it('shows a moment straight away, fetching the lava’s basalt once, saying its stage', () => {
+    const { made, ground, cloud, uniforms, urls, loaded, container, requestRender } = layer();
+    made.update({ surface: surface(10), land: 0.02 });
+    made.update({ surface: surface(10), land: 0.02 });
+    expect(ground.visible).toBe(true);
+    expect(cloud.visible).toBe(true);
+    expect(container.dataset['coolingSkin']).toBe('magma');
+    expect(uniforms['melt']?.value).toBe(1);
+    expect(uniforms['land']?.value).toBe(0.02);
+    expect(urls).toEqual(LAVA_SKIN_FILES.map((file) => `/base/textures/${file}`));
+    loaded.forEach((load) => {
+      load();
+    });
+    expect(uniforms['skinReady']?.value).toBe(1);
+    expect(requestRender).toHaveBeenCalled();
+  });
+
+  it('eases to a new moment over frames, so the rain is seen to fall, and churns as it goes', () => {
+    const { made, uniforms, container, run } = layer();
+    made.update({ surface: surface(FREEZE_YEARS), land: 0 });
+    run(16);
+    made.update({ surface: surface(FREEZE_YEARS + RAIN_YEARS), land: 0 });
+    expect(container.dataset['coolingSkin']).toBe('ocean');
+    // Not there at once.
+    expect(uniforms['ocean']?.value).toBeLessThan(0.2);
+    const frames = run(16);
+    expect(frames).toBeGreaterThan(10);
+    expect(uniforms['ocean']?.value).toBe(1);
+    expect(uniforms['churn']?.value).toBeGreaterThan(0);
+  });
+
+  it('for a reader who asks for less motion, goes straight there and stands still', () => {
+    const { made, uniforms, run } = layer(true);
+    made.update({ surface: surface(FREEZE_YEARS), land: 0 });
+    made.update({ surface: surface(FREEZE_YEARS + RAIN_YEARS), land: 0 });
+    run(16);
+    expect(uniforms['ocean']?.value).toBe(1);
+    expect(uniforms['churn']?.value).toBe(0);
+  });
+
+  it('is taken away with none, and shown afresh at the next moment, not eased in', () => {
+    const { made, ground, uniforms, container } = layer();
+    made.update({ surface: surface(10), land: 0 });
+    made.update(null);
+    expect(ground.visible).toBe(false);
+    expect(container.dataset['coolingSkin']).toBe('off');
+    made.update({ surface: surface(FREEZE_YEARS + RAIN_YEARS), land: 0 });
+    expect(uniforms['ocean']?.value).toBe(1);
+  });
+
+  it('lets go of everything when disposed', () => {
+    const { made, onEarth } = layer();
+    made.update({ surface: surface(10), land: 0 });
+    made.dispose?.();
+    expect(onEarth.children).toHaveLength(0);
+  });
+});

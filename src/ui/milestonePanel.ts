@@ -15,6 +15,7 @@ import {
 } from '../deepTime/milestones';
 import { knownMethods, methodCard, METHODS } from '../sources/datingMethods';
 import { citedText } from './citedText';
+import { withMethodModel } from './methodModels';
 import { element } from './dom';
 import { eventVignette } from './eventVignette';
 import { MOON_IMPACT_VIGNETTE, SNOWBALL_VIGNETTES } from './milestoneVignettes';
@@ -49,7 +50,12 @@ function datedBy(estimate: Estimate, onCard: (card: MarkerCardContent) => void):
     );
     button.addEventListener('click', () => {
       const card = methodCard(method, `${estimate.label} (${estimate.source})`);
-      onCard({ ...card, links: [{ label: estimate.source, href: estimate.url }, ...card.links] });
+      onCard(
+        withMethodModel(method, {
+          ...card,
+          links: [{ label: estimate.source, href: estimate.url }, ...card.links],
+        }),
+      );
     });
     return button;
   });

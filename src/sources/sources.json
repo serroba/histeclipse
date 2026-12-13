@@ -2044,6 +2044,11 @@
     "url": "https://doi.org/10.3285/eg.57.1-2.7",
     "licence": "CC BY 3.0"
   },
+  "jaffey1971": {
+    "name": "Jaffey et al. 1971",
+    "kind": "paper",
+    "url": "https://doi.org/10.1103/PhysRevC.4.1889"
+  },
   "jakobsson2017": {
     "name": "Jakobsson et al. 2017",
     "kind": "paper",
@@ -2309,6 +2314,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1130/B37245.1",
     "licence": "CC BY 4.0"
+  },
+  "kono2024": {
+    "name": "Kono 2024",
+    "kind": "paper",
+    "url": "https://doi.org/10.2183/pjab.100.031",
+    "licence": "CC BY-NC"
   },
   "kopp2005": {
     "name": "Kopp et al. 2005",
@@ -2964,6 +2975,12 @@
     "kind": "reference",
     "url": "https://www.mtwilson.edu/building-the-100-inch-telescope/"
   },
+  "mukhopadhyay2025": {
+    "name": "Mukhopadhyay et al. 2025",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/sciadv.adq7275",
+    "licence": "CC BY"
+  },
   "muller2019": {
     "name": "Müller et al. 2019",
     "kind": "model",
@@ -3491,6 +3508,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.3389/fgene.2020.506749",
     "licence": "CC BY 4.0"
+  },
+  "parlea2026": {
+    "name": "Pârlea et al. 2026",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.mex.2026.104014",
+    "licence": "CC BY"
   },
   "pasachoff1996": {
     "name": "Pasachoff, Olson & Hazen 1996",
@@ -4502,6 +4525,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.crte.2019.10.002"
   },
+  "vermeesch2018": {
+    "name": "Vermeesch 2018",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.gsf.2018.04.001",
+    "licence": "CC BY-NC-ND"
+  },
   "viglietti2021": {
     "name": "Viglietti et al. 2021",
     "kind": "paper",
@@ -4523,6 +4552,11 @@
     "name": "Villa et al. 2015",
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.gca.2015.05.025"
+  },
+  "vine1963": {
+    "name": "Vine & Matthews 1963",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/199947a0"
   },
   "vondrak": {
     "name": "Vondrák et al. 2011",
@@ -4630,6 +4664,11 @@
     "kind": "dataset",
     "url": "https://doi.org/10.1594/PANGAEA.917717",
     "licence": "CC BY 4.0"
+  },
+  "wetherill1956": {
+    "name": "Wetherill 1956",
+    "kind": "paper",
+    "url": "https://doi.org/10.1029/TR037i003p00320"
   },
   "white2018": {
     "name": "White et al. 2018",

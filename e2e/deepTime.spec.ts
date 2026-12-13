@@ -591,11 +591,17 @@ test('in the Hadean the water arrives as icy impactors by default, and the hypot
       rail.getByRole('button', { name: /^Where the water came from: Delivered/ }),
     ).toBeVisible();
   });
-  await test.step('When they play', async () => {
+  await test.step('When they play, past the formation clock that opens first (#1218)', async () => {
     await page
       .getByRole('navigation', { name: 'Deep time' })
       .getByRole('button', { name: 'Play', exact: true })
       .click();
+    // Closed, it skips to its end and deep time plays on: the strikes are deep time's.
+    const clock = page.getByRole('dialog', {
+      name: 'Earth and the Moon forming, in their own time',
+    });
+    await clock.getByRole('button', { name: 'Close' }).click();
+    await expect(clock).toBeHidden();
   });
   await test.step('Then icy impactors strike as the time passes them', async () => {
     await expect(globe).toHaveAttribute('data-impacts-played', /^[1-9]/, { timeout: 60_000 });
