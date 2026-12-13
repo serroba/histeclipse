@@ -49,7 +49,7 @@ export const DISPUTES: readonly Dispute[] = [
         sources: ['clarkHachtelTomoyasu2016', 'brucePatel2018'],
       },
       {
-        text: 'From both: “we were able to visualize both of these two tissues (of tergal and pleural nature) contributing to form a complete wing. These results support the idea that the presence of two distinct sets of wing serial homologs per segment represents an ancestral state … and can therefore further support a dual evolutionary origin of insect wings” ([Linz & Tomoyasu 2018](linzTomoyasu2018), Abstract). The fossil case for it, Prokop et al. 2017, could not be read.',
+        text: 'From both: “we were able to visualize both of these two tissues (of tergal and pleural nature) contributing to form a complete wing. These results support the idea that the presence of two distinct sets of wing serial homologs per segment represents an ancestral state … and can therefore further support a dual evolutionary origin of insect wings” ([Linz & Tomoyasu 2018](linzTomoyasu2018), Abstract). The fossil case for it, [Prokop et al. 2017](doi:10.1016/j.cub.2016.11.021), could not be read.',
         sources: ['linzTomoyasu2018'],
       },
       {
@@ -117,7 +117,7 @@ export const DISPUTES: readonly Dispute[] = [
         sources: ['habib2008', 'wittonHabib2010'],
       },
       {
-        text: 'On two legs, read here second-hand only, through Habib, Witton and Griffin, its own papers unread: “The bipedal launch hypothesis draws on the launches of birds where the hindlimbs are used to propel the pterosaur leaving the wings free to assume a flight pose and generate lift (Padian 1983; Earls 2000; Chatterjee & Templin 2004; …)” ([Griffin 2022](griffin2022), p. 16); Chatterjee & Templin and Sato et al., as Witton & Habib give them, “assume a bipedal running start” ([Witton & Habib 2010](wittonHabib2010), pp. 11–12); Chatterjee & Templin used “a running, hindlimb dominated launch cycle” ([Habib 2008](habib2008), p. 165).',
+        text: 'On two legs, read here second-hand only, through Habib, Witton and Griffin, its own papers unread: “The bipedal launch hypothesis draws on the launches of birds where the hindlimbs are used to propel the pterosaur leaving the wings free to assume a flight pose and generate lift …” ([Griffin 2022](griffin2022), p. 16), citing among others [Chatterjee & Templin 2004](doi:10.1130/0-8137-2376-0.1); [Chatterjee & Templin 2004](doi:10.1130/0-8137-2376-0.1) and [Sato et al. 2009](doi:10.1371/journal.pone.0005400), as [Witton & Habib 2010](wittonHabib2010) give them, “assume a bipedal running start” (pp. 11–12); [Chatterjee & Templin 2004](doi:10.1130/0-8137-2376-0.1) used “a running, hindlimb dominated launch cycle” ([Habib 2008](habib2008), p. 165).',
         sources: ['griffin2022', 'wittonHabib2010', 'habib2008'],
       },
       {
@@ -131,7 +131,7 @@ export const DISPUTES: readonly Dispute[] = [
     title: 'Could the giant pterosaurs fly?',
     claims: [
       {
-        text: 'No, or barely, as Witton & Habib report three studies, none read here: Henderson “suggested that Q. northropi was completely incapable of flight due to its mass, which he predicted to be 544 kg”; Sato et al. “conclude that the largest pterosaurs were probably flightless without constant, strong winds”; Chatterjee & Templin let giants fly “only if they were extremely lightweight (16 kg for a 7 m span form; 70 kg for 10 m)” ([Witton & Habib 2010](wittonHabib2010), pp. 1–2).',
+        text: 'No, or barely, as [Witton & Habib 2010](wittonHabib2010) report three studies, none read here: Henderson “suggested that Q. northropi was completely incapable of flight due to its mass, which he predicted to be 544 kg”; [Sato et al. 2009](doi:10.1371/journal.pone.0005400) “conclude that the largest pterosaurs were probably flightless without constant, strong winds”; [Chatterjee & Templin 2004](doi:10.1130/0-8137-2376-0.1) let giants fly “only if they were extremely lightweight (16 kg for a 7 m span form; 70 kg for 10 m)” ([Witton & Habib 2010](wittonHabib2010), pp. 1–2).',
         sources: ['wittonHabib2010'],
       },
       {
@@ -163,7 +163,7 @@ export const DISPUTES: readonly Dispute[] = [
         sources: ['chatterjeeTemplin2007', 'dudley2007', 'dececchi2016'],
       },
       {
-        text: 'From the ground, by “wing assisted incline running or WAIR (Dial, 2003)” ([Dececchi et al. 2016](dececchi2016), p. 2), in which “forewing-generated aerodynamic forces facilitated hindlimb traction during running ascent on inclined or vertical surfaces” ([Dudley et al. 2007](dudley2007), p. 190); and the earliest birds’ legs were runners’: “nearly all stem avians have hindlimb morphologies that compare most closely to extant cursorial tetrapods” ([Dececchi et al. 2016](dececchi2016), p. 2). Dial’s own paper could not be read.',
+        text: 'From the ground, by “wing assisted incline running or WAIR ([Dial, 2003](doi:10.1126/science.1078237))” ([Dececchi et al. 2016](dececchi2016), p. 2), in which “forewing-generated aerodynamic forces facilitated hindlimb traction during running ascent on inclined or vertical surfaces” ([Dudley et al. 2007](dudley2007), p. 190); and the earliest birds’ legs were runners’: “nearly all stem avians have hindlimb morphologies that compare most closely to extant cursorial tetrapods” ([Dececchi et al. 2016](dececchi2016), p. 2). [Dial’s own paper](doi:10.1126/science.1078237) could not be read.',
         sources: ['dececchi2016', 'dudley2007'],
       },
       {
@@ -177,11 +177,11 @@ export const DISPUTES: readonly Dispute[] = [
     title: 'Bats: flight first, or echolocation first?',
     claims: [
       {
-        text: 'The question, “which came first, echolocation or flight?” ([Anderson & Ruxton 2020](andersonRuxton2020), early-view p. 3), turns on Onychonycteris. Its ear points both ways: “several mammal taxa possess stylohyal-tympanic articulation … but do not echolocate”, and “the animal’s cochlear size does not fall entirely outside the size range in extant echolocating bats (Simmons et al. 2008), so no definitive answer emerges” (early-view p. 4).',
+        text: 'The question, “which came first, echolocation or flight?” ([Anderson & Ruxton 2020](andersonRuxton2020), early-view p. 3), turns on Onychonycteris. Its ear points both ways: “several mammal taxa possess stylohyal-tympanic articulation … but do not echolocate”, and “the animal’s cochlear size does not fall entirely outside the size range in extant echolocating bats ([Simmons et al. 2008](doi:10.1038/nature06549)), so no definitive answer emerges” (early-view p. 4).',
         sources: ['andersonRuxton2020'],
       },
       {
-        text: 'Not yet echolocating, then: views run “from the absence of laryngeal echolocation in the 52 mya Onychonycteris finneyi (but see Veselka et al.)” ([Hand et al. 2023](hand2023), p. 2), “In non-echolocating pteropodids and Onychonycteris, the petrosal is instead fused or sutured to the basicranium, as in other eutherians” (p. 8).',
+        text: 'Not yet echolocating, then: views run “from the absence of laryngeal echolocation in the 52 mya Onychonycteris finneyi (but see [Veselka et al.](doi:10.1038/nature08737))” ([Hand et al. 2023](hand2023), p. 2), “In non-echolocating pteropodids and Onychonycteris, the petrosal is instead fused or sutured to the basicranium, as in other eutherians” (p. 8).',
         sources: ['hand2023'],
       },
       {
@@ -217,7 +217,7 @@ export const DISPUTES: readonly Dispute[] = [
     title: 'Rhyniognatha: the oldest flying insect, or a myriapod?',
     claims: [
       {
-        text: 'A winged insect, as its 2004 describers had it, given here as a later paper reports them: “Engel & Grimaldi (2004) argued that Rhynignatha [sic] hirsti is an insect ("hexapod") with certainty, most likely a representative of Pterygota” ([Haug & Haug 2017](haugHaug2017), p. 8).',
+        text: 'A winged insect, as its 2004 describers had it, given here as a later paper reports them: “[Engel & Grimaldi (2004)](doi:10.1038/nature02291) argued that Rhynignatha [sic] hirsti is an insect ("hexapod") with certainty, most likely a representative of Pterygota” ([Haug & Haug 2017](haugHaug2017), p. 8).',
         sources: ['haugHaug2017'],
       },
       {
@@ -235,7 +235,7 @@ export const DISPUTES: readonly Dispute[] = [
     title: 'How wide Meganeura’s wings were: every figure, with its source',
     claims: [
       {
-        text: 'About 63 cm: “Meganeura monyi, from Commentry, France (Fig. 33), had a wingspan of about 63 cm, according to Carpenter (1960), and Meganeuropsis permiana reached 71 cm, probably at or near the limit of arthropod body form suitable for flight” ([Shear & Kukalová-Peck 1990](shearKukalovaPeck1990), p. 1820).',
+        text: 'About 63 cm: “Meganeura monyi, from Commentry, France (Fig. 33), had a wingspan of about 63 cm, according to [Carpenter (1960)](doi:10.1155/1960/35196), and Meganeuropsis permiana reached 71 cm, probably at or near the limit of arthropod body form suitable for flight” ([Shear & Kukalová-Peck 1990](shearKukalovaPeck1990), p. 1820).',
         sources: ['shearKukalovaPeck1990'],
       },
       {

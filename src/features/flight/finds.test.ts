@@ -115,7 +115,7 @@ describe('Flight, four times’ finds’ text (#1763)', () => {
     expect(allText('darwinopterus-modularis')).toContain('no count is claimed');
     expect(allText('darwinopterus-modularis')).not.toMatch(/\ban egg\b/);
     expect(allText('quetzalcoatlus-giants-launch')).toContain('anteroposterior diaphysis');
-    expect(allText('meganeura-monyi')).toContain('according to Carpenter (1960)');
+    expect(allText('meganeura-monyi')).toMatch(/according to \[Carpenter \(1960\)\]\(doi:/);
     expect(allText('hamipterus-eggs-embryos')).not.toMatch(/p\. 1198/);
     expect(allText('delitzschala-bitterfeldensis')).not.toMatch(/the oldest winged insect/i);
     expect(find('srokalarva-berthei').size?.sources).toEqual(['haug2016Erratum']);
@@ -178,12 +178,18 @@ describe('Flight, four times’ finds’ text (#1763)', () => {
     expect(rhyniognatha?.claims.at(-1)?.text).toContain('used here for bats only');
   });
 
-  it('names the unread papers only as unread, linked by DOI, never quoted', () => {
-    for (const claim of ALL_CLAIMS) {
-      if (claim.text.includes('](doi:')) {
-        expect(claim.text, claim.text).toMatch(/could not be read|^Not read in full/);
-      }
-    }
+  it('names the unread papers only as unread, linked by DOI: each one said not read somewhere', () => {
+    const doi = /\]\(doi:([^)]+)\)/g;
+    const saidUnread = new Set(
+      ALL_CLAIMS.filter((claim) => /could not be read|^Not read in full/.test(claim.text)).flatMap(
+        (claim) => [...claim.text.matchAll(doi)].map((match) => match[1]),
+      ),
+    );
+    const linked = ALL_CLAIMS.flatMap((claim) =>
+      [...claim.text.matchAll(doi)].map((match) => match[1]),
+    );
+    expect(linked.length).toBeGreaterThan(0);
+    for (const each of linked) expect(saidUnread, each).toContain(each);
   });
 
   it('lists in the layer’s why every source its finds and notes cite, and the places’ own', () => {

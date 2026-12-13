@@ -43,7 +43,7 @@ export const PALAEOZOIC_FINDS = [
       sources: ['long2026'],
     },
     argued: {
-      text: 'What it is, three ways: an insect, “Engel & Grimaldi (2004) argued that Rhynignatha [sic] hirsti is an insect ("hexapod") with certainty, most likely a representative of Pterygota” ([Haug & Haug 2017](haugHaug2017), p. 8); probably a myriapod, “Instead they make the interpretation as a myriapod more likely, possibly as a centipede” (p. 1), though “we cannot fully exclude an insect affinity of R. hirsti” (p. 10); or neither shown, its reading “places Rhyniognatha outside crown-group Dicondylia, but does not unambiguously resolve its affinity between early hexapods and myriapods” ([Long et al. 2026](long2026), p. 8).',
+      text: 'What it is, three ways: an insect, “[Engel & Grimaldi (2004)](doi:10.1038/nature02291) argued that Rhynignatha [sic] hirsti is an insect ("hexapod") with certainty, most likely a representative of Pterygota” ([Haug & Haug 2017](haugHaug2017), p. 8); probably a myriapod, “Instead they make the interpretation as a myriapod more likely, possibly as a centipede” (p. 1), though “we cannot fully exclude an insect affinity of R. hirsti” (p. 10); or neither shown, its reading “places Rhyniognatha outside crown-group Dicondylia, but does not unambiguously resolve its affinity between early hexapods and myriapods” ([Long et al. 2026](long2026), p. 8).',
       sources: ['haugHaug2017', 'long2026'],
     },
     unread: {
@@ -227,11 +227,11 @@ export const PALAEOZOIC_FINDS = [
       sources: ['yangRenBethoux2023', 'nel2018'],
     },
     size: {
-      text: 'Its wingspan is given three ways, each in the disputes: “about 63 cm, according to Carpenter (1960)” ([Shear & Kukalová-Peck 1990](shearKukalovaPeck1990), p. 1820), “exceeding 70 cm” ([Harrison et al. 2010](harrison2010), p. 1937) and “ca. 700 mm” ([Nel et al. 2018](nel2018), p. 3).',
+      text: 'Its wingspan is given three ways, each in the disputes: “about 63 cm, according to [Carpenter (1960)](doi:10.1155/1960/35196)” ([Shear & Kukalová-Peck 1990](shearKukalovaPeck1990), p. 1820), “exceeding 70 cm” ([Harrison et al. 2010](harrison2010), p. 1937) and “ca. 700 mm” ([Nel et al. 2018](nel2018), p. 3).',
       sources: ['shearKukalovaPeck1990', 'harrison2010', 'nel2018'],
     },
     unread: {
-      text: 'Its first description (Brongniart 1884) and the revision of the griffinflies (Nel et al. 2009) could not be read: later papers stand in.',
+      text: 'Its first description, of 1884, and the revision of the griffinflies, [Nel et al. 2009](doi:10.1127/pala/289/2009/89), could not be read: later papers stand in.',
       sources: ['nel2018'],
     },
     where: pbdb('collection 103635, Commentry, set “based on nearby landmark”'),
@@ -292,7 +292,7 @@ export const PALAEOZOIC_FINDS = [
       sources: ['schadel2022'],
     },
     argued: {
-      text: 'Rearrangements of the stem beetles by others “are not based on shared derived features”, so “they are irrelevant in a phylogenetic and evolutionary context” ([Schädel et al. 2022](schadel2022), p. 495); the length of its hind wings was “clearly underestimated” before (p. 505). Its first description (Kirejtshuk et al. 2014) could not be read: this redescription stands in.',
+      text: 'Rearrangements of the stem beetles by others “are not based on shared derived features”, so “they are irrelevant in a phylogenetic and evolutionary context” ([Schädel et al. 2022](schadel2022), p. 495); the length of its hind wings was “clearly underestimated” before (p. 505). Its first description, [Kirejtshuk et al. 2014](doi:10.1080/14772019.2013.821530), could not be read: this redescription stands in.',
       sources: ['schadel2022'],
     },
     where: pbdb('collection 156248, Grügelborn'),

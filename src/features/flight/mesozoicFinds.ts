@@ -100,11 +100,11 @@ export const MESOZOIC_FINDS = [
       sources: ['kellner2010'],
     },
     size: {
-      text: '“a rather large anurognathid with a wing span of 90 cm (Wang et al. 2002)” ([Kellner et al. 2010](kellner2010), Introduction), after its first description.',
+      text: '“a rather large anurognathid with a wing span of 90 cm …” ([Kellner et al. 2010](kellner2010), Introduction), after its first description, which was not read.',
       sources: ['kellner2010'],
     },
     argued: {
-      text: 'How far the wing reached: Peters “argued that the wing membrane in the Chinese taxon did not reach the ankle but extended only to the elbow”; Kellner et al. answer that the tenopatagium “extends up to the ankle” ([Kellner et al. 2010](kellner2010), Discussion).',
+      text: 'How far the wing reached: Peters “argued that the wing membrane in the Chinese taxon did not reach the ankle but extended only to the elbow”; [Kellner et al. 2010](kellner2010) answer that the tenopatagium “extends up to the ankle” (Discussion).',
       sources: ['kellner2010'],
     },
     where: pbdb('collection 27891, Daohugou, whose point is “stated in text”'),
@@ -205,7 +205,7 @@ export const MESOZOIC_FINDS = [
       sources: ['xu2015'],
     },
     argued: {
-      text: 'The membrane read again: “Enhanced white light and LSF images do not reveal the parallel striations reported by Xu et al. (2015)”, the membranes “covered with closely spaced, elongate feather filaments” ([Dececchi et al. 2020](dececchi2020), p. 10). Its branch: its “phylogenetic position within Pennaraptora is uncertain” (p. 1).',
+      text: 'The membrane read again: “Enhanced white light and LSF images do not reveal the parallel striations reported by [Xu et al. (2015)](xu2015)”, the membranes “covered with closely spaced, elongate feather filaments” ([Dececchi et al. 2020](dececchi2020), p. 10). Its branch: its “phylogenetic position within Pennaraptora is uncertain” (p. 1).',
       sources: ['dececchi2020'],
     },
     where: pbdb('collection 168798, Mutoudeng'),
@@ -305,7 +305,7 @@ export const MESOZOIC_FINDS = [
       sources: ['elgin2011'],
     },
     argued: {
-      text: 'A narrow wing or one to the ankle? Padian held that Rhamphorhynchus fossils “clearly show that the hind limb was free of the wing and that the wing extended no further back along the body wall than the pelvis” (quoted by [Elgin, Hone & Frey 2011](elgin2011), p. 102). Elgin et al. find “the trailing edge of the wing extended down to the lower leg or ankle in all specimens where the brachiopatagium is completely preserved”, the other readings “based on several specimens where the wing membrane is either incomplete or has undergone post−mortem contraction” (p. 99).',
+      text: 'A narrow wing or one to the ankle? Padian held that Rhamphorhynchus fossils “clearly show that the hind limb was free of the wing and that the wing extended no further back along the body wall than the pelvis” (quoted by [Elgin, Hone & Frey 2011](elgin2011), p. 102). [Elgin, Hone & Frey](elgin2011) find “the trailing edge of the wing extended down to the lower leg or ankle in all specimens where the brachiopatagium is completely preserved”, the other readings “based on several specimens where the wing membrane is either incomplete or has undergone post−mortem contraction” (p. 99).',
       sources: ['elgin2011'],
     },
     where: pbdb(

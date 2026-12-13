@@ -37,7 +37,7 @@ export const BAT_FINDS = [
     },
     flew: BATS_FLY,
     when: {
-      text: 'About 52 million years ago: “(~52.5 mya)” ([Thiagavel et al. 2018](thiagavel2018), p. 6), “the 52 mya Onychonycteris finneyi” ([Hand et al. 2023](hand2023), p. 2). Both specimens “were found in the American Fossil Quarry”, the ROM one “16.5 cm below the Tri-ash layers” ([Rietbergen et al. 2023](rietbergen2023), p. 16). 52 Ma here, Hand et al.’s.',
+      text: 'About 52 million years ago: “(~52.5 mya)” ([Thiagavel et al. 2018](thiagavel2018), p. 6), “the 52 mya Onychonycteris finneyi” ([Hand et al. 2023](hand2023), p. 2). Both specimens “were found in the American Fossil Quarry”, the ROM one “16.5 cm below the Tri-ash layers” ([Rietbergen et al. 2023](rietbergen2023), p. 16). 52 Ma here, as [Hand et al. 2023](hand2023) give it.',
       sources: ['thiagavel2018', 'hand2023', 'rietbergen2023'],
     },
     what: {
@@ -153,7 +153,7 @@ export const BAT_FINDS = [
     stage: 'hand',
     row: 'bats',
     wing: {
-      text: 'Its family, “the smallest and most common bats from Messel … (wingspan 245–298 mm, radius length 38.6–48.7 mm; Habersetzer and Storch 1987)” ([Smith, Rabenstein & O’Keefe 2024](smithRabensteinOKeefe2024), p. 980), figures quoted from an older paper.',
+      text: 'Its family, “the smallest and most common bats from Messel … (wingspan 245–298 mm, radius length 38.6–48.7 mm …)” ([Smith, Rabenstein & O’Keefe 2024](smithRabensteinOKeefe2024), p. 980), figures the paper takes from an older study, not read here.',
       sources: ['smithRabensteinOKeefe2024'],
     },
     flew: {

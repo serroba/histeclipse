@@ -41,11 +41,11 @@ export const CRETACEOUS_FINDS = [
       sources: ['wang2017Hamipterus'],
     },
     argued: {
-      text: 'Colonies? Wang et al. read “colonial nesting behavior and potential nesting site fidelity” ([Wang et al. 2017](wang2017Hamipterus), p. 1197); Unwin & Deeming suggest the site “may have attracted Hamipterus … because it provided a suitable substrate … a better analogy might be turtle nesting sites” ([Unwin & Deeming 2019](unwinDeeming2019), Discussion).',
+      text: 'Colonies? [Wang et al. 2017](wang2017Hamipterus) read “colonial nesting behavior and potential nesting site fidelity” ([Wang et al. 2017](wang2017Hamipterus), p. 1197); [Unwin & Deeming 2019](unwinDeeming2019) suggest the site “may have attracted Hamipterus … because it provided a suitable substrate … a better analogy might be turtle nesting sites” ([Unwin & Deeming 2019](unwinDeeming2019), Discussion).',
       sources: ['wang2017Hamipterus', 'unwinDeeming2019'],
     },
     unread: {
-      text: 'Its first description (Wang et al. 2014, in Current Biology), which gives the site’s age, could not be read.',
+      text: 'Its first description, [Wang et al. 2014](doi:10.1016/j.cub.2014.04.054), which gives the site’s age, could not be read.',
       sources: ['wang2017Hamipterus'],
     },
     where: pbdb('collection 58103, in the Turpan-Hami Basin; the paper gives no coordinates'),
@@ -169,7 +169,7 @@ export const CRETACEOUS_FINDS = [
       sources: ['wittonHabib2010'],
     },
     unread: {
-      text: 'Its first description (Lawson 1975) and the monograph on it (Andres & Langston 2021) could not be read: later papers stand in.',
+      text: 'Its first description, [Lawson 1975](doi:10.1126/science.187.4180.947), and the monograph on it, [Andres & Langston 2021](doi:10.1080/02724634.2021.1907587), could not be read: later papers stand in.',
       sources: ['wittonHabib2010'],
     },
     where: pbdb('collection 85190, TMM 41047 at Tornillo Flat'),
