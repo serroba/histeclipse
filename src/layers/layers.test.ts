@@ -43,9 +43,9 @@ describe('the layers', () => {
     // New layers join at the end: the comets (#1329) after the fossils, then the snowballs
     // (#1547), the caves (#1493), the feathered animals (#1575), the flowers (#1599), the
     // trees (#1602), the Milky Way, the sediment cores (#1502), the four-limbed animals (#1728),
-    // those that went back to the sea (#1753), the first animals (#1757) and the road to mammals
-    // (#1759).
-    expect(LAYERS.slice(-14)).toEqual([
+    // those that went back to the sea (#1753), the first animals (#1757), the road to mammals
+    // (#1759) and flight (#1763).
+    expect(LAYERS.slice(-15)).toEqual([
       'fossils',
       'comets',
       'heliosphere',
@@ -60,6 +60,7 @@ describe('the layers', () => {
       'seaReturns',
       'firstAnimals',
       'synapsids',
+      'flight',
     ]);
   });
 });

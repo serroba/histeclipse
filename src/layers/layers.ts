@@ -22,6 +22,7 @@ import { tetrapods } from './tetrapods';
 import { seaReturns } from './seaReturns';
 import { firstAnimals } from './firstAnimals';
 import { synapsids } from './synapsids';
+import { flight } from './flight';
 import { snowball } from './snowball';
 import { empires } from './empires';
 import { enso } from './enso';
@@ -98,6 +99,7 @@ const ALL = [
   seaReturns,
   firstAnimals,
   synapsids,
+  flight,
 ] as const;
 
 export type Layer = (typeof ALL)[number]['id'];
@@ -143,6 +145,7 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
       seaReturns,
       firstAnimals,
       synapsids,
+      flight,
     ],
   },
   { name: 'People', layers: [empires, ways, periods, dates, genomes, humans] },

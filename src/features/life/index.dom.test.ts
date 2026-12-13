@@ -14,6 +14,7 @@ import { TETRAPODS_STORY } from '../tetrapods';
 import { SEA_RETURNS_STORY } from '../seaReturns';
 import { FIRST_ANIMALS_STORY } from '../firstAnimals';
 import { SYNAPSIDS_STORY } from '../synapsids';
+import { FLIGHT_STORY } from '../flight';
 import type { FinderStory } from '../feature';
 import { marksAt } from './marks';
 import type { LifeMarks } from './marksLayer';
@@ -790,5 +791,21 @@ describe('The road to mammals the finder offers (#1759)', () => {
     expect(state.life).toBeNull();
     expect(state.layers.has('synapsids')).toBe(true);
     expect(mounted.playFrom).toHaveBeenCalledExactlyOnceWith(315, 'all', 2);
+  });
+});
+
+describe('Flight, four times the finder offers (#1763)', () => {
+  it('Given an animal’s story told, When “Flight, four times” is chosen, Then the layer is on, and deep time plays from 330 Ma on the whole span at the stories’ pace', async () => {
+    const mounted = mount({}, false, [SYNAPSIDS_STORY, FLIGHT_STORY]);
+    await mounted.told(LION, 10, 'Lion');
+    mounted.part.button.click();
+    await vi.waitFor(() => {
+      expect(mounted.one('.life-finder [data-story="flight"]')).not.toBeNull();
+    });
+    mounted.one('.life-finder [data-story="flight"]')?.click();
+    const state = mounted.store.get();
+    expect(state.life).toBeNull();
+    expect(state.layers.has('flight')).toBe(true);
+    expect(mounted.playFrom).toHaveBeenCalledExactlyOnceWith(330, 'all', 2);
   });
 });
