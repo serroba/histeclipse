@@ -15,6 +15,7 @@ import {
   pieceAt,
   pieces,
   ROCHE,
+  spiralled,
   STRIKE_ANGLE,
   THEIA_RADIUS,
   theiaAt,
@@ -234,6 +235,24 @@ describe('the Moon drawing away (#180)', () => {
     expect(moonOrbit(1e5 * YEAR)).toBeGreaterThan(6);
     expect(moonOrbit(1e7 * YEAR)).toBeCloseTo(15, 0);
     expect(moonAt(1e7 * YEAR, 0)?.place[0] ?? 0).not.toBe(0);
+  });
+  it('spirals out round Earth as it draws away, not straight out', () => {
+    const angleAt = (seconds: number): number => {
+      const [x, , z] = moonAt(seconds, 0)?.place ?? [0, 0, 0];
+      return Math.atan2(-z, x);
+    };
+    // Unwound across small steps, the angle climbs steadily as the Moon recedes.
+    let wound = 0;
+    let last = angleAt(1300 * YEAR);
+    for (let k = 1; k <= 400; k++) {
+      const now = angleAt(1300 * YEAR * (1e7 / 1300) ** (k / 400));
+      const step = now - last;
+      wound += step - 2 * Math.PI * Math.round(step / (2 * Math.PI));
+      last = now;
+    }
+    expect(wound).toBeCloseTo(spiralled(moonOrbit(1e7 * YEAR), MOON_ORBIT), 5);
+    expect(wound).toBeGreaterThan(2 * 2 * Math.PI);
+    expect(spiralled(MOON_ORBIT, MOON_ORBIT)).toBe(0);
   });
   it('thrown out whole, it starts at its wider orbit and draws away from there', () => {
     expect(moonOrbit(YEAR, IMMEDIATE_ORBIT)).toBe(IMMEDIATE_ORBIT);
