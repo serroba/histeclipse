@@ -84,3 +84,26 @@
   stroke: rgb(140 200 255);
   stroke-width: 1.5;
 }
+
+/* A core's measured profile (#1657): excess lead-210 as circles with their errors, caesium-137
+   as squares, each as a share of its highest down the core. */
+.core-drawing .core-measured-lead {
+  fill: rgb(140 200 255);
+  stroke: rgb(20 40 70);
+  stroke-width: 0.5;
+}
+
+.core-drawing .core-measured-error {
+  stroke: rgb(140 200 255 / 0.6);
+  stroke-width: 1;
+}
+
+.core-drawing .core-measured-caesium {
+  fill: rgb(255 214 90);
+  stroke: rgb(70 50 10);
+  stroke-width: 0.5;
+}
+
+.core-drawing .core-caesium-label {
+  fill: rgb(255 228 150);
+}

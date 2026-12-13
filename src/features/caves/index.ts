@@ -8,6 +8,7 @@
 import { cavesAt, cavesText, loadCaves, type CaveMark, type Caves } from '../../data/caves';
 import { loadCaveDates } from '../../data/caveDates';
 import { loadOnce } from '../../state/loadOnce';
+import { readOnce } from '../../util/readOnce';
 import { yearsAgo as ladderYearsAgo } from '../../sources/timeLadder';
 import { withDating } from '../../ui/datingSteps';
 import type { DeepNotePart } from '../../ui/deepChips';
@@ -16,7 +17,7 @@ import { showOnly } from '../datedOnly';
 import { feature } from '../feature';
 import { caveCard, caveDating } from './card';
 import { caveLayer } from './caveLayer';
-import { caveDatesLoader, chemistryStep } from './chemistryStep';
+import { chemistryStep } from './chemistryStep';
 import { onlyDatedCaves } from './datedOnly';
 
 /** The note under the bar: what is marked, and the source. */
@@ -47,7 +48,7 @@ export const cavesFeature = feature({
     // The moment shown, years before 1950, for a card's "growing then".
     let yearsAgo = 0;
 
-    const dates = caveDatesLoader(() =>
+    const dates = readOnce(() =>
       loadCaveDates(`${context.base}data/cave-dates.json`, context.fetchJson),
     );
     const show = (content: MarkerCardContent): void => {

@@ -84,6 +84,16 @@ Papers for the dating-methods epic (#1484). Only open-access papers whose licenc
 - **Summary:** Compiles 1,351 sediment cores dated by ²¹⁰Pb and ¹³⁷Cs worldwide. Explains the two half-lives, the 1963 bomb and 1986 Chernobyl markers, and the dating models.
 - **Used by:** lead-210 and caesium-137 (#1502); the Sediment cores layer reads its PANGAEA database (doi:10.1594/PANGAEA.931493) through the pipeline's `cores` command.
 
+### Measured profiles of five sediment cores
+
+For the cores layer's measured lead-210 and caesium-137 (#1657, `public/data/core-profiles.json`, the pipeline's `core-profiles` command). The files are not kept here: the PDF tables were typed from them, and the PANGAEA tables are fetched pinned by checksum. Each core is matched to its entry in `cores.json` by name and study DOI.
+
+- **Trondheimsfjord, core MC 99-1:** [Milzer et al. 2014](https://doi.org/10.5194/cp-10-305-2014), _Climate of the Past_ 10, 305–323, the supplement's table of ²¹⁰Pbxs and ¹³⁷Cs (mBq/g, ±1 SD). Licence, from the paper's first page: "© Author(s) 2014. CC Attribution 3.0 License."
+- **Lake Saint-André, core SAN11P1:** the data of [Sabatier et al. 2014](https://doi.org/10.1073/pnas.1411512111) on PANGAEA, [doi:10.1594/PANGAEA.836158](https://doi.org/10.1594/PANGAEA.836158). Licence, from the dataset: "Creative Commons Attribution 3.0 Unported (CC-BY-3.0)". The paper (PNAS) is not open; only the data is used. The excess ²¹⁰Pb is worked out here as total ²¹⁰Pb less ²²⁶Ra, the errors added in quadrature.
+- **El Bibane Lagoon, core BL12-10:** Table 4 of [Affouri et al. 2017](https://doi.org/10.5194/cp-13-711-2017) on PANGAEA, [doi:10.1594/PANGAEA.876042](https://doi.org/10.1594/PANGAEA.876042). Licence, from the dataset: "Creative Commons Attribution 3.0 Unported (CC-BY-3.0)"; from the paper's first page: "This work is distributed under the Creative Commons Attribution 3.0 License." Its ²¹⁰Pb column is labelled only "210Pb (mbq g−1)" and is kept as given: it falls below the ²²⁶Ra at 40 cm, so it reads as the excess the paper's Figure 10 plots ("²¹⁰Pbex and ¹³⁷Cs activity–depth profiles").
+- **Off Fukushima, core 14:** [Black & Buesseler 2014](https://doi.org/10.5194/bg-11-5123-2014), _Biogeosciences_ 11, 5123–5137, the supplement's Table S6. Licence, from the supplement's first page: "© Author(s) 2014. CC Attribution 3.0 License." Its caesium is mostly from the 2011 accident.
+- **Lake Donguz-Orun:** [Alexandrin et al. 2018](https://doi.org/10.3389/feart.2018.00158), _Frontiers in Earth Science_ 6, 158, Table 1 (unsupported ²¹⁰Pb and ¹³⁷Cs, Bq/kg, no errors). Licence, from the article: "This is an open-access article distributed under the terms of the Creative Commons Attribution License (CC BY)."; Crossref gives CC BY 4.0.
+
 ### [Giaccio et al. 2017](https://doi.org/10.1038/srep45940): the Campanian Ignimbrite
 
 `Giaccio2017.pdf`: Giaccio, B. et al. (2017). High-precision ¹⁴C and ⁴⁰Ar/³⁹Ar dating of the Campanian Ignimbrite (Y-5) reconciles the time-scales of climatic-cultural processes at 40 ka. _Scientific Reports_ 7, 45940.

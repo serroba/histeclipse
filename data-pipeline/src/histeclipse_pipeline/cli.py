@@ -17,6 +17,7 @@ from histeclipse_pipeline.catalog import write_lunar_catalog, write_solar_catalo
 from histeclipse_pipeline.cenogrid import fetch_cenogrid
 from histeclipse_pipeline.cesm import fetch_cesm
 from histeclipse_pipeline.comets import fetch_comets
+from histeclipse_pipeline.core_profiles import write_profiles
 from histeclipse_pipeline.crater_skin import fetch_crater_skin
 from histeclipse_pipeline.cryosphere import (
     fetch_glaciers,
@@ -394,6 +395,12 @@ def cores(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Write cores dated by lead-210 and caesium-137 (the Foucher 2021 compilation, CC BY 4.0)."""
     count = write_cores(args.out, source=args.archive)
     return _say(f"wrote {count} sediment cores to {args.out}")
+
+
+def core_profiles(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write five cores' measured lead-210 and caesium-137 profiles (CC BY 3.0 and 4.0)."""
+    count = write_profiles(args.out)
+    return _say(f"wrote {count} measured core profiles to {args.out}")
 
 
 def caves(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1178,6 +1185,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "cores": (
         cores,
         "write cores dated by lead-210 and caesium-137 (the Foucher 2021 compilation, CC BY 4.0)",
+        "output JSON file",
+    ),
+    "core-profiles": (
+        core_profiles,
+        "write five cores' measured lead-210 and caesium-137 profiles (CC BY 3.0 and 4.0)",
         "output JSON file",
     ),
     "caves": (

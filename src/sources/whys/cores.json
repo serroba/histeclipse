@@ -1,6 +1,14 @@
 {
   "title": "Sediment cores",
   "what": "Cores of lake, river and sea mud dated by lead-210, which falls from the air and decays in the mud, and caesium-137, whose fallout peaks mark known years: 1963, the height of the bomb tests, and 1986, Chernobyl.",
-  "sources": ["foucher2021", "foucherCores"],
-  "how": "Each core is marked in the years its mud could hold: up to 150 years before it was cored (or, where the study gives no year, before it was published). The depths of its caesium-137 markers, the fallout found in it, its lead-210 age models and its study are as the database of [Foucher et al.](foucherCores) gives them (doi:10.1594/PANGAEA.931493). Over half the places were estimated by the compilers from the study’s map, and the card says so; cores with no place are left out."
+  "sources": [
+    "foucher2021",
+    "foucherCores",
+    "milzer2014",
+    "sabatierSan11p1",
+    "affouriBl1210",
+    "black2014",
+    "alexandrin2018"
+  ],
+  "how": "Each core is marked in the years its mud could hold: up to 150 years before it was cored (or, where the study gives no year, before it was published). The depths of its caesium-137 markers, the fallout found in it, its lead-210 age models and its study are as the database of [Foucher et al.](foucherCores) gives them (doi:10.1594/PANGAEA.931493). Over half the places were estimated by the compilers from the study’s map, and the card says so; cores with no place are left out. Five cores also show what was measured down them, from their studies’ open tables: Trondheimsfjord ([Milzer et al.](milzer2014)), Lake Saint-André ([Sabatier et al.](sabatierSan11p1), its excess lead-210 worked out here as total lead-210 less radium-226), El Bibane Lagoon ([Affouri et al.](affouriBl1210)), core 14 off Fukushima ([Black & Buesseler](black2014)) and Lake Donguz-Orun ([Alexandrin et al.](alexandrin2018))."
 }

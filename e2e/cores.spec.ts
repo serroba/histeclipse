@@ -50,7 +50,14 @@ test('a sediment core opens its card: its markers, the core drawn, its study and
     await expect(
       card.getByRole('img', { name: /^The core, .* the 1963 marker 23\.5 cm down/ }),
     ).toBeVisible();
-    await expect(card).toContainText('not the measured profile');
+    // Its study's table gives what was measured down it (#1657): drawn, and said where it is from.
+    await expect(card).toContainText(/17 depths: excess lead-210 as the table gives it/);
+    await expect(card).toContainText('The dots are measured');
+    await expect(card.locator('svg.core-drawing .core-measured-lead')).toHaveCount(17);
+    await expect(card.getByRole('link', { name: /: the measured profile$/ })).toHaveAttribute(
+      'href',
+      'https://doi.org/10.5194/cp-10-305-2014',
+    );
     await expect(
       card.getByRole('link', {
         name: 'Milzer et al 2014, Climate of the past (doi:10.5194/cp-10-305-2014)',

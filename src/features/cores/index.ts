@@ -5,15 +5,17 @@
  * dated (#1485); and, with one dating method picked, all of them or none.
  */
 
+import { loadCoreProfiles, profileOf, type CoreProfiles } from '../../data/coreProfiles';
 import { coresAt, coresText, loadCores, type Cores } from '../../data/cores';
 import type { MethodId } from '../../sources/datingMethods';
 import { loadOnce } from '../../state/loadOnce';
+import { readOnce } from '../../util/readOnce';
 import { yearsAgo } from '../../sources/timeLadder';
 import { withDating } from '../../ui/datingSteps';
 import type { MarkerCardContent } from '../../ui/markerCard';
 import { datedByText, everyAgain, showOnly } from '../datedOnly';
 import { feature, travelPace } from '../feature';
-import { coreCard, coreDating } from './card';
+import { coreCard, coreDating, withProfile } from './card';
 import { coreLayer } from './coreLayer';
 import { coreModel } from './coreModel';
 
@@ -31,18 +33,21 @@ export function coresDated(method: MethodId | null): { show: boolean; said: stri
   };
 }
 
-/** A core's card: its facts, its drawing, and how it was dated. */
+/** A core's card: its facts, its drawing, any measured profile (#1657), and how it was dated. */
 function coreContent(
   data: Cores,
   index: number,
   only: (method: MethodId | null) => void,
   show: (content: MarkerCardContent) => void,
   year: number,
+  profiles: CoreProfiles | null,
 ): MarkerCardContent | null {
   const core = data.cores[index];
   if (core === undefined) return null;
-  const model = coreModel(core);
-  const card = { ...coreCard(data, core), ...(model === undefined ? {} : { model }) };
+  const profile = profiles === null ? undefined : profileOf(profiles, data, core);
+  const model = coreModel(core, profile);
+  const plain = { ...coreCard(data, core), ...(model === undefined ? {} : { model }) };
+  const card = profile === undefined ? plain : withProfile(plain, core, profile);
   return withDating(card, { ...coreDating(data, core), only, now: () => yearsAgo(year) }, show);
 }
 
@@ -60,6 +65,10 @@ export const coresFeature = feature({
       context,
     });
     const only = showOnly(context);
+    // The measured profiles, read the first time a core is tapped.
+    const profiles = readOnce(() =>
+      loadCoreProfiles(`${context.base}data/core-profiles.json`, context.fetchJson),
+    );
     let loadOn = false;
     let said: string | null = null;
     let dated: MethodId | null = null;
@@ -111,8 +120,15 @@ export const coresFeature = feature({
         const show = (content: MarkerCardContent): void => {
           context.cards.show(content);
         };
-        const card = coreContent(cores, Number(id), only, show, shownYear);
-        if (card !== null) show(card);
+        const year = shownYear;
+        const open = (found: CoreProfiles | null): void => {
+          const card = coreContent(cores, Number(id), only, show, year, found);
+          if (card !== null) show(card);
+        };
+        // Without the profiles, the card still opens, as it was before them.
+        profiles().then(open, () => {
+          open(null);
+        });
       },
       said: () => said,
       action: () => everyAgain('Show every core again', dated, only),
