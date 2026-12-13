@@ -15,9 +15,11 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 DELTA_T_MODEL = (
-    "Skyfield: Morrison, Stephenson, Hohenkerk & Zawilski (2021, doi:10.1098/rspa.2020.0776) splines for "
-    "720 BCE-2015 CE; Stephenson, Morrison & Hohenkerk (2016, doi:10.1098/rspa.2016.0404) long-term "
-    "parabola outside that range"
+    "Skyfield: "
+    "Morrison, Stephenson, Hohenkerk & Zawilski (2021, doi:10.1098/rspa.2020.0776) "
+    "splines for 720 BCE-2015 CE; "
+    "Stephenson, Morrison & Hohenkerk (2016, doi:10.1098/rspa.2016.0404) "
+    "long-term parabola outside that range"
 )
 UNCERTAINTY_MODEL = (
     "Approximate standard error 0.8 t^2 seconds, t in centuries from 1820 "
@@ -28,7 +30,8 @@ SCHEMA_VERSION = 1
 SOURCES = ["skyfield", "deltaTSplines", "deltaTLongTerm", "morrison2004"]
 CREDIT = (
     "Morrison, Stephenson, Hohenkerk & Zawilski (2021, doi:10.1098/rspa.2020.0776) and "
-    "Stephenson, Morrison & Hohenkerk (2016, doi:10.1098/rspa.2016.0404), as Skyfield computes them; "
+    "Stephenson, Morrison & Hohenkerk (2016, doi:10.1098/rspa.2016.0404), "
+    "as Skyfield computes them; "
     "the uncertainty after Morrison & Stephenson (2004, doi:10.1177/002182860403500305)"
 )
 LICENCE = "Skyfield: MIT; the papers: none stated"

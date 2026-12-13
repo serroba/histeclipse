@@ -88,5 +88,10 @@
     "Krull Davatzes et al., 2015": "An age as the Impact Earth Database gives it, naming the study it rests on; Crossref gives no DOI that matches it with confidence.",
     "Kruener et al., 1991": "An age as the Impact Earth Database gives it, naming the study it rests on; Crossref gives no DOI that matches it with confidence.",
     "Kroener et al., 1991": "An age as the Impact Earth Database gives it, naming the study it rests on; Crossref gives no DOI that matches it with confidence."
+  },
+  "public/data/famous-eclipses.json": {
+    "Schoch (1926)": "Schoch's 1926 dating of the Odyssey's eclipse, in a book with no DOI found on Crossref.",
+    "Janssen (1868)": "Janssen's 1868 report of the eclipse, in the Comptes rendus, which Crossref gives no DOI for.",
+    "Lockyer (1868)": "Lockyer's 1868 observation of the prominences' spectrum; Crossref's records of his 1868-69 notes do not match it with confidence."
   }
 }

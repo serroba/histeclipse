@@ -78,8 +78,8 @@ GROUPS: tuple[tuple[str, str, str], ...] = (
 )
 #: A story file's credit, and what was done to its sources' data.
 STORY_CREDIT = (
-    f"{CREDIT}; temperatures from Scotese (2022), Global Mean Surface Temperatures "
-    "for 100 Phanerozoic Time Intervals, CC BY 4.0"
+    f"{CREDIT}; temperatures from Scotese (2022, doi:10.5281/zenodo.5718392), "
+    "Global Mean Surface Temperatures for 100 Phanerozoic Time Intervals, CC BY 4.0"
 )
 STORY_CHANGES = (
     "Each genus's finds grouped into sites every 5 million years (finds within "
@@ -91,8 +91,10 @@ STORY_CHANGES = (
 #: the credit, not among the file's sources: the finds and the names are PBDB's, and which
 #: order holds which family is a fact the studies found, not data taken from them.
 BIRD_CREDIT = (
-    "; the orders of birds hung after Stiller et al. (2024) and Prum et al. (2015), the "
-    "perching birds after Oliveros et al. (2019), the parrots after Joseph et al. (2012)"
+    "; the orders of birds hung after Stiller et al. (2024, doi:10.1038/s41586-024-07323-1) "
+    "and Prum et al. (2015, doi:10.1038/nature15697), the perching birds after "
+    "Oliveros et al. (2019, doi:10.1073/pnas.1813206116), the parrots after "
+    "Joseph et al. (2012, doi:10.11646/zootaxa.3205.1.2)"
 )
 BIRD_CHANGES = (
     "; PBDB's orders and families of birds hung on a tree after those studies, under names "

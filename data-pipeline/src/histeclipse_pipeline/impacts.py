@@ -123,7 +123,7 @@ def _text(value: object) -> str:
 
 
 def with_dois(age: str) -> str:
-    """An age as the database gives it, each study it names that has a known DOI followed by it."""
+    """Follow each study an age names with its DOI, where one is known; the words stay."""
     for study, doi in AGE_DOIS.items():
         age = age.replace(study, f"{study}, doi:{doi}")
     return age
