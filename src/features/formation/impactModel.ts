@@ -57,6 +57,15 @@ export function moonOrbit(seconds: number, start = MOON_ORBIT): number {
   return Math.max(start, MOON_ORBIT * (seconds / RECEDES_FROM) ** (2 / 13));
 }
 
+/**
+ * How far round Earth the Moon has gone, radians, drawing away from `start` to `r` Earth radii: it
+ * orbits as it recedes, so it spirals out, a turn every 4 radii, not straight out. Tied to distance,
+ * not time played, so scrubbing spirals too; the winding is illustration (the true count: billions).
+ */
+export function spiralled(r: number, start: number): number {
+  return (2 * Math.PI * Math.max(0, r - start)) / 4;
+}
+
 /** The canonical hit, drawn unless another is chosen. */
 export const CANONICAL: Hit = THEIA_CHOICES.canonical.hit;
 
@@ -267,9 +276,10 @@ export function moonAt(
     // Thrown out of the arm whole within hours, out to a wide orbit; little to gather after.
     if (seconds < 3 * HOUR) return null;
     const out = smooth(logShare(seconds, 3 * HOUR, 12 * HOUR));
-    const r = moonOrbit(seconds, 2 + (IMMEDIATE_ORBIT - 2) * out);
+    const start = 2 + (IMMEDIATE_ORBIT - 2) * out;
+    const r = moonOrbit(seconds, start);
     return {
-      place: onDisc(r, angle + 2 + turned(r, played)),
+      place: onDisc(r, angle + 2 + turned(r, played) + spiralled(r, start)),
       radius: MOON_RADIUS * Math.cbrt(0.85 + 0.15 * out),
       heat: 1 - logShare(seconds, 1000 * YEAR, 1e7 * YEAR),
     };
@@ -278,7 +288,7 @@ export function moonAt(
   const mass = moonMass(seconds, hit);
   const r = moonOrbit(seconds);
   return {
-    place: onDisc(r, angle + Math.PI + turned(r, played)),
+    place: onDisc(r, angle + Math.PI + turned(r, played) + spiralled(r, MOON_ORBIT)),
     radius: MOON_RADIUS * Math.cbrt(Math.max(0.05, mass)),
     // Molten, then crusting over in its first ten million years.
     heat: 1 - logShare(seconds, 1000 * YEAR, 1e7 * YEAR),
