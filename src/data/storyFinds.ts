@@ -62,6 +62,13 @@ export const StoryFindsSchema = storyFindsSchema(300);
  */
 export const PalaeozoicFindsSchema = storyFindsSchema(541);
 
+/**
+ * The first animals' (#1757), from the Ediacaran on: finds back to the period's start, 635 Ma,
+ * the Weng'an embryo-like fossils (about 609 Ma) the oldest. The same contract as the others',
+ * reaching further back; theirs are unchanged.
+ */
+export const EdiacaranFindsSchema = storyFindsSchema(635);
+
 export type StoryFinds = v.InferOutput<typeof StoryFindsSchema>;
 export type StoryFindSite = StoryFinds['sites'][number];
 

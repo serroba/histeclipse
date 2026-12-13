@@ -9,6 +9,7 @@ import type { FindMark, StoryFinds, StoryFindSite } from '../data/storyFinds';
 import { placeAtAge } from '../data/storyFinds';
 import { SURFACE_PRIORITY, type LayerFactory } from '../globe/layerHost';
 import { SOURCES, type SourceId } from '../sources/registry';
+import { MAPS_REACH_MA } from '../state/timeAxis';
 import type { Anchor } from '../text/passages';
 import { formatMa } from '../time/format';
 import './storyFinds.css';
@@ -99,7 +100,9 @@ export function findAnchor(
   pick: string,
 ): Anchor {
   const at = placeAtAge(data, site);
-  const moment = `layers=${layer}&ma=${String(site.ma)}&scale=all`;
+  // Older than the elevation maps, on all of Earth's history: the 540 Myr span stops at them.
+  const scale = site.ma > MAPS_REACH_MA ? 'eons' : 'all';
+  const moment = `layers=${layer}&ma=${String(site.ma)}&scale=${scale}`;
   const label = `${site.name}, ${formatMa(site.ma)}`;
   if (at === null) return { body: 'earth', label, view: moment, pick };
   const lat = at[0].toFixed(4);
