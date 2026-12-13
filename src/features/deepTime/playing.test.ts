@@ -142,6 +142,14 @@ describe('playing deep time (#1076, #1077)', () => {
     expect(play.speed()).toBe(100);
   });
 
+  it('Given a story’s tempo, Then its speed follows the moment shown (#1648)', () => {
+    const { store, play } = setUp({ ma: 300 });
+    play.story((ma) => ma / 100);
+    expect(play.speed()).toBe(3);
+    store.set((state) => ({ ...state, ma: 100 }));
+    expect(play.speed()).toBe(1);
+  });
+
   it('Given easing, Then play lingers near the end-Cretaceous milestone; turned off, it does not', () => {
     // From 80 to 50 Ma at 20 Myr/s: a second and a half unslowed, the K–Pg boundary at 66 Ma.
     const through = (easing: boolean): number => {

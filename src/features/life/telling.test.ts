@@ -9,6 +9,7 @@ import {
   createTelling,
   STORY_SECONDS,
   storySpeed,
+  tempoOf,
   type TellingContext,
 } from './telling';
 
@@ -26,15 +27,21 @@ function story(name: string): Story {
 const cats = story('Felidae');
 
 /** A page as the telling sees it: where it is, whether it plays, and what was asked of it. */
-function page(start: { ma: number | null; pbdb: number | null; playing?: boolean }) {
+function page(start: {
+  ma: number | null;
+  pbdb: number | null;
+  playing?: boolean;
+  even?: boolean;
+}) {
   const now = { ...start };
   const waiting: { run: () => void; ms: number }[] = [];
   const context = {
     enter: vi.fn((ma: number) => {
       now.ma = ma;
     }),
-    play: vi.fn<(ma: number, maPerSecond: number) => void>(),
+    play: vi.fn<TellingContext['play']>(),
     playing: () => start.playing === true,
+    even: () => start.even === true,
     flyTo: vi.fn<TellingContext['flyTo']>(),
     warmth: vi.fn<() => void>(),
     now: () => now,
@@ -66,7 +73,7 @@ describe('telling an animal’s story', () => {
     telling.begin(cats);
     expect(waiting.map((each) => each.ms)).toEqual([BEGIN_PAUSE_MS]);
     waiting[0]?.run();
-    expect(context.play).toHaveBeenCalledWith(30, storySpeed(cats));
+    expect(context.play).toHaveBeenCalledWith(30, tempoOf(cats).speedAt);
   });
 
   it('does not play if the reader went elsewhere meanwhile, in time or to another story', () => {
@@ -86,18 +93,33 @@ describe('telling an animal’s story', () => {
   it('plays on from where the reader is inside the story, else from its start', () => {
     const inside = page({ ma: 12, pbdb: cats.clade.pbdb });
     inside.telling.play(cats);
-    expect(inside.context.play).toHaveBeenCalledWith(12, storySpeed(cats));
+    expect(inside.context.play).toHaveBeenCalledWith(12, tempoOf(cats).speedAt);
     for (const ma of [null, 0, 200]) {
       const outside = page({ ma, pbdb: cats.clade.pbdb });
       outside.telling.play(cats);
-      expect(outside.context.play).toHaveBeenCalledWith(30, storySpeed(cats));
+      expect(outside.context.play).toHaveBeenCalledWith(30, tempoOf(cats).speedAt);
     }
   });
 
   it('plays from the start when asked while it plays', () => {
     const { context, telling } = page({ ma: 12, pbdb: cats.clade.pbdb, playing: true });
     telling.play(cats);
-    expect(context.play).toHaveBeenCalledWith(30, storySpeed(cats));
+    expect(context.play).toHaveBeenCalledWith(30, tempoOf(cats).speedAt);
+  });
+
+  it('plays at its own tempo, or in even time when the reader asks', () => {
+    const even = page({ ma: 12, pbdb: cats.clade.pbdb, even: true });
+    even.telling.play(cats);
+    expect(even.context.play).toHaveBeenCalledWith(12, storySpeed(cats));
+  });
+
+  it('plays on from here at the new speed when even time is turned, only while it plays', () => {
+    const playing = page({ ma: 12, pbdb: cats.clade.pbdb, playing: true, even: true });
+    playing.telling.repace(cats);
+    expect(playing.context.play).toHaveBeenCalledWith(12, storySpeed(cats));
+    const standing = page({ ma: 12, pbdb: cats.clade.pbdb });
+    standing.telling.repace(cats);
+    expect(standing.context.play).not.toHaveBeenCalled();
   });
 
   it('turns the globe to each moment’s place as its step comes, once, while it plays', () => {

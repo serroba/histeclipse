@@ -10,7 +10,14 @@ import { anchorMa, MILESTONES } from '../../deepTime/milestones';
 import { speedAlong, type PlayAxis } from '../../deepTime/playAxis';
 import { easeAt, spanCap, type PlaySpan } from '../../deepTime/playEase';
 import { axisPlayhead, playhead, type AxisPlayhead } from '../../deepTime/playhead';
-import { DEFAULT_PACE, paceShare, paceSpeed, type Pace } from '../../deepTime/playSpeed';
+import {
+  DEFAULT_PACE,
+  paceShare,
+  paceSpeed,
+  type Pace,
+  storySpeedAt,
+  type StorySpeed,
+} from '../../deepTime/playSpeed';
 import { roundMa } from '../../deepTime/scale';
 import type { Store } from '../../state/store';
 import type { DeepBarWindow } from '../../state/timeZoom';
@@ -48,8 +55,8 @@ export interface Playing {
   readonly speed: () => number;
   readonly pace: () => Pace;
   readonly setPace: (pace: Pace) => void;
-  /** A story plays at its own speed (#177), not eased, until it stops. */
-  readonly story: (maPerSecond: number) => void;
+  /** A story plays at its own speed (#177), or its own tempo (#1648), not eased, until it stops. */
+  readonly story: (speed: StorySpeed) => void;
   /** Whether play eases near milestones and finds (#1077). */
   readonly easing: () => boolean;
   readonly setEasing: (on: boolean) => void;
@@ -86,7 +93,7 @@ export function deepPlaying(parts: PlayingParts): Playing {
   const { store } = parts;
   let playing = false;
   let pace: Pace = DEFAULT_PACE;
-  let storySpeed: number | null = null;
+  let storySpeed: StorySpeed | null = null;
   let easing = !parts.lessMotion;
   let head = playhead();
   let along = axisPlayhead();
@@ -95,7 +102,7 @@ export function deepPlaying(parts: PlayingParts): Playing {
     const axis = storySpeed === null && state.ma !== null ? parts.axis(state) : null;
     if (axis !== null && state.ma !== null) return speedAlong(axis, state.ma, paceShare(pace));
     const { oldest, youngest } = parts.shown(state);
-    return storySpeed ?? paceSpeed(oldest - youngest, pace);
+    return storySpeedAt(storySpeed, state.ma ?? oldest) ?? paceSpeed(oldest - youngest, pace);
   };
   function stop(): void {
     if (!playing) return;
@@ -152,8 +159,8 @@ export function deepPlaying(parts: PlayingParts): Playing {
       storySpeed = null;
       parts.changed();
     },
-    story(maPerSecond) {
-      storySpeed = maPerSecond;
+    story(speed) {
+      storySpeed = speed;
     },
     easing: () => easing,
     setEasing(on) {
