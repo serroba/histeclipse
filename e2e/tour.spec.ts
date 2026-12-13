@@ -153,7 +153,7 @@ test('a first visit sees the tour first, and the welcome after it, never both at
   await expect(welcome).toBeHidden();
   await tour.getByRole('button', { name: 'End the tour' }).click();
   await expect(welcome).toBeVisible();
-  await expect(welcome.getByRole('button', { name: 'See the eclipse of Thales' })).toBeVisible();
+  await expect(welcome.getByRole('button', { name: 'See a 2,600-year-old eclipse' })).toBeVisible();
 });
 
 test('opening the full view mid-tour sends the tour away, rather than talk of hidden controls (#1593)', async ({

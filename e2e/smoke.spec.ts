@@ -604,7 +604,7 @@ test('a first visit can go straight to an eclipse, its clock in words (#954) @ac
   await globeRendered(page);
   await page
     .getByTestId('welcome')
-    .getByRole('button', { name: 'See the eclipse of Thales' })
+    .getByRole('button', { name: 'See a 2,600-year-old eclipse' })
     .click();
   await expect(page).toHaveURL(/sel=solar:-0584-05-28/);
   await expect(page.getByTestId('welcome')).toBeHidden();

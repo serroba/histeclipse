@@ -20,9 +20,13 @@ describe('the welcome (#724, #954)', () => {
     const welcome = createWelcome(true, ways(), storage());
     expect(welcome.root.hidden).toBe(false);
     expect([...welcome.root.querySelectorAll('.welcome-start')].map((b) => b.textContent)).toEqual([
-      'See the eclipse of Thales',
+      'See a 2,600-year-old eclipse',
       'Start exploring',
     ]);
+    // In plain words, the eclipse's own name kept on hover.
+    expect(welcome.root.querySelector('.welcome-start')?.getAttribute('title')).toMatch(
+      /^The eclipse of Thales, 28 May 585 BCE/,
+    );
   });
 
   it('Given a link to follow, or a visitor welcomed before, Then it stays hidden', () => {
