@@ -8,6 +8,7 @@
 import { cavesAt, cavesText, loadCaves, type CaveMark, type Caves } from '../../data/caves';
 import { loadCaveDates } from '../../data/caveDates';
 import { loadOnce } from '../../state/loadOnce';
+import { yearsAgo as ladderYearsAgo } from '../../sources/timeLadder';
 import { withDating } from '../../ui/datingSteps';
 import type { DeepNotePart } from '../../ui/deepChips';
 import type { MarkerCardContent } from '../../ui/markerCard';
@@ -68,7 +69,12 @@ export const cavesFeature = feature({
       const card = caveCard(cave, yearsAgo);
       return withDating(
         measurements === null ? card : { ...card, related: [measurements] },
-        { ...caveDating(cave), only: showOnly(context) },
+        {
+          ...caveDating(cave),
+          only: showOnly(context),
+          // Before 1950, as the caves count, and the years since.
+          now: () => yearsAgo + ladderYearsAgo(1950),
+        },
         show,
       );
     }

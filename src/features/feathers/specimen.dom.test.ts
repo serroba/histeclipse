@@ -59,6 +59,7 @@ describe('the Berlin Archaeopteryx specimen', () => {
   it('removes the specimen content when the card closes or switches specimens', () => {
     const card = opened();
     const content = card.dialog.querySelector('.feather-specimen');
+    card.dialog.close();
     card.dialog.dispatchEvent(new Event('close'));
     expect(content?.isConnected).toBe(false);
     expect(card.dialog.querySelector('.feather-specimen')).toBeNull();

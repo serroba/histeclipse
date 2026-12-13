@@ -1072,6 +1072,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.aaa4019"
   },
+  "edwards1987": {
+    "name": "Edwards, Chen & Wasserburg 1987",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/0012-821X(87)90154-3"
+  },
   "ehtSgrA2022": {
     "name": "Event Horizon Telescope Collaboration 2022",
     "kind": "paper",

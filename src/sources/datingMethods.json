@@ -28,7 +28,7 @@
     "name": "Uranium-series (U–Th)",
     "kind": "clock",
     "how": "Water carries dissolved uranium but almost no thorium, so a coral, stalagmite or crust grown from it starts with none. Uranium-234 decays to thorium-230, which builds up over hundreds of thousands of years. A crust grown over a painting gives a minimum age for the paint.",
-    "sources": ["hoffmann2018"]
+    "sources": ["edwards1987", "hoffmann2018"]
   },
   "rb-sr": {
     "name": "Rubidium–strontium",

@@ -148,7 +148,11 @@ function modelSlot(dialog: HTMLDialogElement): {
     drawn?.stop?.();
     drawn = null;
   }
-  dialog.addEventListener('close', stop);
+  // The close event comes a task late: a step that closes the card and shows the next one has
+  // opened it again by then, its model drawn, which must not be stopped.
+  dialog.addEventListener('close', () => {
+    if (!dialog.open) stop();
+  });
   return {
     figure(model) {
       if (model !== undefined && drawn?.model === model) return [drawn.figure];

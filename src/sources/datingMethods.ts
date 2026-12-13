@@ -115,6 +115,17 @@ export interface MethodCard {
   readonly note: string;
 }
 
+/** A method's card on its own, opened from the time ladder (#1486): what it counts, and where to read. */
+export function aboutMethod(method: MethodId): MethodCard {
+  const { name, how, reaches, sources } = METHODS[method];
+  return {
+    title: `${name}: how it dates`,
+    facts: reaches === undefined ? [] : [['Reaches', reaches]],
+    links: sources.map((id) => ({ label: SOURCES[id].name, href: SOURCES[id].url })),
+    note: how,
+  };
+}
+
 /**
  * The card "How was this dated?" for a method, opened from a record: `said` is how the record's
  * own source put it, `of` what it dated ("3 of these eruptions").
