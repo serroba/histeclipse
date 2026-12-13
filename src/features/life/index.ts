@@ -351,7 +351,12 @@ export function mountLife(context: LifeContext): LifePart {
       return;
     }
     const shown = marksOf(hub, story, state.ma);
-    card.show(shown.picked, story.data, pictures);
+    card.show(
+      shown.picked,
+      story.data,
+      pictures,
+      shown.picked === null ? null : hub.files.museums(),
+    );
     marks.update(shown);
   }
 

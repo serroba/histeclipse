@@ -84,6 +84,7 @@ import { IndexSchema as IceSheetsSchema } from './data/iceSheets';
 import { ImpactsSchema } from './data/impacts';
 import { LifeSchema as LifeStoriesSchema } from './data/lifeStories';
 import { DoorsSchema as LifeDoorsSchema } from './features/life/lifeDoors';
+import { MuseumsSchema as LifeMuseumsSchema } from './features/life/lifeMuseums';
 import { PicturesSchema as LifePicturesSchema } from './features/life/lifePictures';
 import { CurrentsSchema as OceanCurrentsSchema } from './data/oceanCurrents';
 import { OceanHeatSchema } from './data/oceanHeat';
@@ -786,6 +787,14 @@ const CONTRACTS: readonly Contract[] = [
       'For a kind or a lineage by name: a silhouette from PhyloPic, and its Wikipedia page with the page’s lead picture where Wikimedia Commons has it, each with its author and licence.',
     schema: LifePicturesSchema,
     files: ['life-stories/pictures.json'],
+  },
+  {
+    id: 'life-museums',
+    title: 'Photos of the animals’ fossils from their museums',
+    description:
+      'For a genus by name: up to three fossil specimens its holders publish to GBIF with a photo under an open licence, each with the museum holding it, its catalogue number, the photo’s author and licence, and its GBIF record.',
+    schema: LifeMuseumsSchema,
+    files: ['life-stories/museums.json'],
   },
   {
     id: 'ocean-currents',

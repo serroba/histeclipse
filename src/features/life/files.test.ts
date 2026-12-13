@@ -55,6 +55,17 @@ describe('the files an animal’s story is told from', () => {
     expect(asked.filter((url) => url.endsWith('doors.json'))).toHaveLength(1);
   });
 
+  it('asks for the fossils’ photos from their museums only when first wanted, once (#1664)', async () => {
+    const { files, asked } = site();
+    await files.load('mammals');
+    expect(asked.filter((url) => url.endsWith('museums.json'))).toHaveLength(0);
+    expect(files.museums()).toBeNull();
+    await vi.waitFor(() => {
+      expect(files.museums()).not.toBeNull();
+    });
+    expect(asked.filter((url) => url.endsWith('museums.json'))).toHaveLength(1);
+  });
+
   it('asks with them for what DNA says of the lineages’ spread', async () => {
     const { files, asked } = site();
     expect(files.spread()).toBeNull();
