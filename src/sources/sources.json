@@ -67,6 +67,23 @@
     "url": "https://doi.org/10.1594/PANGAEA.876042",
     "licence": "CC BY 3.0"
   },
+  "ahlberg2008": {
+    "name": "Ahlberg et al. 2008",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature06991"
+  },
+  "ahlberg2018": {
+    "name": "Ahlberg 2018",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/S1755691018000695",
+    "licence": "CC BY 4.0"
+  },
+  "ahlbergClack2020": {
+    "name": "Ahlberg & Clack 2020",
+    "kind": "paper",
+    "url": "https://doi.org/10.1098/rsos.192117",
+    "licence": "CC BY 4.0"
+  },
   "aitken1964": {
     "name": "Aitken, Tite & Reid 1964",
     "kind": "paper",
@@ -171,6 +188,12 @@
     "name": "Amborella Genome Project 2013",
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.1241089"
+  },
+  "anderson2015": {
+    "name": "Anderson et al. 2015",
+    "kind": "paper",
+    "url": "https://doi.org/10.1371/journal.pone.0125446",
+    "licence": "CC BY 4.0 (the PDF prints CC BY with no version; 4.0 per Crossref)"
   },
   "anovitz1999": {
     "name": "Anovitz et al. 1999",
@@ -401,6 +424,12 @@
     "url": "https://doi.org/10.5194/essd-12-3469-2020",
     "licence": "CC BY-NC 4.0"
   },
+  "beznosov2019": {
+    "name": "Beznosov et al. 2019",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41586-019-1636-y",
+    "licence": "CC BY 4.0 (the authors’ accepted manuscript, as its repository record states)"
+  },
   "bgeSmall": {
     "name": "bge-small-en-v1.5",
     "kind": "model",
@@ -475,6 +504,11 @@
     "name": "Bodiselitsch et al. 2005",
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.1104657"
+  },
+  "boisvert2008": {
+    "name": "Boisvert et al. 2008",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature07339"
   },
   "bomEnsoEvents": {
     "name": "Past El Niño and La Niña events (Bureau of Meteorology)",
@@ -783,6 +817,29 @@
     "url": "https://doi.org/10.1038/s41586-022-04622-3",
     "licence": "CC BY 4.0"
   },
+  "clack2016": {
+    "name": "Clack et al. 2016",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41559-016-0002"
+  },
+  "clack2019": {
+    "name": "Clack et al. 2019a",
+    "kind": "paper",
+    "url": "https://doi.org/10.1098/rsos.182087",
+    "licence": "CC BY 4.0"
+  },
+  "clack2019b": {
+    "name": "Clack et al. 2019b",
+    "kind": "paper",
+    "url": "https://doi.org/10.7717/peerj.5972",
+    "licence": "CC BY 4.0"
+  },
+  "clack2022": {
+    "name": "Clack et al. 2022",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s42003-022-03199-x",
+    "licence": "CC BY 4.0"
+  },
   "clark1999": {
     "name": "Clark et al. 1999",
     "kind": "paper",
@@ -810,11 +867,21 @@
     "url": "https://doi.org/10.5281/zenodo.23128623",
     "licence": "CC BY 4.0"
   },
+  "cloutier2013": {
+    "name": "Cloutier 2013",
+    "kind": "paper",
+    "url": "https://doi.org/10.12789/geocanj.2013.40.008"
+  },
   "co2pip": {
     "name": "Paleo-CO₂ Data Archive",
     "kind": "dataset",
     "url": "https://doi.org/10.5281/zenodo.15546408",
     "licence": "CC BY 4.0"
+  },
+  "coates2002": {
+    "name": "Coates et al. 2002",
+    "kind": "paper",
+    "url": "https://doi.org/10.1046/j.1525-142X.2002.02026.x"
   },
   "cockx2026": {
     "name": "Cockx et al. 2026",
@@ -944,6 +1011,11 @@
     "kind": "catalogue",
     "url": "https://github.com/ofrohn/d3-celestial",
     "licence": "BSD 3-Clause"
+  },
+  "daeschler2006": {
+    "name": "Daeschler et al. 2006",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature04639"
   },
   "dai2023": {
     "name": "Dai et al. 2023",
@@ -1266,6 +1338,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.palaeo.2010.12.005"
   },
+  "falkingham2016": {
+    "name": "Falkingham & Horner 2016",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/srep33734",
+    "licence": "CC BY 4.0"
+  },
   "famousEclipses": {
     "name": "The site’s list of famous eclipses",
     "kind": "dataset",
@@ -1359,6 +1437,11 @@
     "url": "https://doi.org/10.1038/s41586-020-2591-3",
     "licence": "Data supplement: (c) 2020 All Rights Reserved; not redistributed by this site"
   },
+  "friedmanBrazeau2011": {
+    "name": "Friedman & Brazeau 2011",
+    "kind": "paper",
+    "url": "https://doi.org/10.1098/rspb.2010.1321"
+  },
   "friedrich2004": {
     "name": "Friedrich et al. 2004",
     "kind": "paper",
@@ -1419,6 +1502,12 @@
     "kind": "dataset",
     "url": "https://doi.org/10.5281/zenodo.5914709",
     "licence": "CC BY 4.0"
+  },
+  "garza2025": {
+    "name": "Garza et al. 2025",
+    "kind": "paper",
+    "url": "https://doi.org/10.1371/journal.pone.0321714",
+    "licence": "CC BY 4.0 (the PDF prints CC BY with no version; 4.0 per Crossref)"
   },
   "gastaldo2020": {
     "name": "Gastaldo et al. 2020",
@@ -1614,6 +1703,12 @@
     "name": "Gumsley et al. 2017",
     "kind": "paper",
     "url": "https://doi.org/10.1073/pnas.1608824114"
+  },
+  "guo2023": {
+    "name": "Guo et al. 2023",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41598-023-47728-y",
+    "licence": "CC BY 4.0"
   },
   "gvp": {
     "name": "Global Volcanism Program",
@@ -1970,6 +2065,13 @@
     "kind": "reference",
     "url": "https://www.mmx.jaxa.jp/en/"
   },
+  "jeffery2018": {
+    "name": "Jeffery et al. 2018",
+    "kind": "paper",
+    "url": "https://doi.org/10.1073/pnas.1810845115",
+    "licence": "CC BY-NC-ND 4.0",
+    "nonCommercial": true
+  },
   "jenniskens2007": {
     "name": "Jenniskens & Vaubaillon 2007",
     "kind": "paper",
@@ -2175,6 +2277,11 @@
     "name": "Kilbourne et al. 2022",
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41561-022-00896-4"
+  },
+  "king2011": {
+    "name": "King et al. 2011",
+    "kind": "paper",
+    "url": "https://doi.org/10.1073/pnas.1118669109"
   },
   "kingsclereWikidata": {
     "name": "Wikidata: Kingsclere",
@@ -2389,6 +2496,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1007/s11207-011-9776-8"
   },
+  "lennie2021": {
+    "name": "Lennie et al. 2021",
+    "kind": "paper",
+    "url": "https://doi.org/10.1098/rsos.210281",
+    "licence": "CC BY 4.0"
+  },
   "levan2024": {
     "name": "Levan et al. 2024, tellurium seen by JWST",
     "kind": "paper",
@@ -2457,6 +2570,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1002/2017JE005333"
   },
+  "lodeSitePhoto": {
+    "name": "Lode quarry photograph (M. Porietis)",
+    "kind": "imagery",
+    "url": "https://commons.wikimedia.org/wiki/File:Lodes_bru%C5%86uzivju_iegula,_protected_Latvian_geological_and_geomorphological_natural_monument.jpg",
+    "licence": "CC BY-SA 4.0"
+  },
   "lolaHeights": {
     "name": "LOLA heights of the Moon (LDEM)",
     "kind": "dataset",
@@ -2500,6 +2619,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41586-018-0163-6"
   },
+  "lu2012": {
+    "name": "Lu et al. 2012",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/ncomms2170"
+  },
   "luBrusatte2015": {
     "name": "Lü & Brusatte 2015",
     "kind": "paper",
@@ -2541,6 +2665,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1002/2016GL072335"
   },
+  "maciver2017": {
+    "name": "MacIver et al. 2017",
+    "kind": "paper",
+    "url": "https://doi.org/10.1073/pnas.1615563114"
+  },
   "macphail2013": {
     "name": "Macphail et al. 2013",
     "kind": "paper",
@@ -2568,6 +2697,12 @@
     "name": "Marine20",
     "kind": "dataset",
     "url": "https://doi.org/10.1017/RDC.2020.68",
+    "licence": "CC BY 4.0"
+  },
+  "marjanovicLaurin2019": {
+    "name": "Marjanović & Laurin 2019",
+    "kind": "paper",
+    "url": "https://doi.org/10.7717/peerj.5565",
     "licence": "CC BY 4.0"
   },
   "marshall2020": {
@@ -2758,6 +2893,12 @@
     "kind": "imagery",
     "url": "https://astrogeology.usgs.gov/search/map/mars_mgs_mola_global_color_shaded_relief_463m",
     "licence": "NASA/USGS, public domain"
+  },
+  "molnar2021": {
+    "name": "Molnar et al. 2021",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/sciadv.abd7457",
+    "licence": "CC BY 4.0"
   },
   "montanez2013": {
     "name": "Montañez & Poulsen 2013",
@@ -3223,6 +3364,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/ngeo2095"
   },
+  "olive2016": {
+    "name": "Olive et al. 2016",
+    "kind": "paper",
+    "url": "https://doi.org/10.1111/pala.12261"
+  },
   "oliveros2019": {
     "name": "Oliveros et al. 2019",
     "kind": "paper",
@@ -3250,6 +3396,12 @@
     "kind": "imagery",
     "url": "https://archive.stsci.edu/hlsp/opal",
     "licence": "CC BY 4.0"
+  },
+  "openStreetMap": {
+    "name": "OpenStreetMap",
+    "kind": "catalogue",
+    "url": "https://www.openstreetmap.org/",
+    "licence": "ODbL 1.0"
   },
   "openTree": {
     "name": "Open Tree of Life",
@@ -3345,6 +3497,17 @@
     "name": "Pan et al. 2016",
     "kind": "paper",
     "url": "https://doi.org/10.1073/pnas.1617168113"
+  },
+  "pardo2017": {
+    "name": "Pardo et al. 2017",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature22966"
+  },
+  "pardo2020": {
+    "name": "Pardo et al. 2020",
+    "kind": "paper",
+    "url": "https://doi.org/10.3389/fgene.2020.506749",
+    "licence": "CC BY 4.0"
   },
   "parlea2026": {
     "name": "Pârlea et al. 2026",
@@ -3514,6 +3677,18 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/S0034-6667(02)00244-0"
   },
+  "porro2015": {
+    "name": "Porro et al. 2015",
+    "kind": "paper",
+    "url": "https://doi.org/10.1371/journal.pone.0118882",
+    "licence": "CC BY 4.0 (the PDF prints CC BY with no version; 4.0 per Crossref)"
+  },
+  "porro2023": {
+    "name": "Porro et al. 2023",
+    "kind": "paper",
+    "url": "https://doi.org/10.1080/02724634.2023.2183134",
+    "licence": "CC BY 4.0"
+  },
   "postberg2023": {
     "name": "Postberg et al. 2023",
     "kind": "paper",
@@ -3564,6 +3739,12 @@
     "name": "Pu et al. 2016",
     "kind": "paper",
     "url": "https://doi.org/10.1130/G38284.1"
+  },
+  "qvarnstrom2018": {
+    "name": "Qvarnström et al. 2018",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41598-018-19220-5",
+    "licence": "CC BY 4.0"
   },
   "racki2020": {
     "name": "Racki 2020",
@@ -3781,6 +3962,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1088/0004-637X/760/1/83"
   },
+  "sanchez2016": {
+    "name": "Sanchez et al. 2016",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature19354"
+  },
   "sauquet2017": {
     "name": "Sauquet et al. 2017",
     "kind": "paper",
@@ -3833,6 +4019,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.5194/cp-13-1635-2017",
     "licence": "CC BY 3.0"
+  },
+  "schoch2019": {
+    "name": "Schoch 2019",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/jpa.2018.67",
+    "licence": "CC BY 4.0"
   },
   "schoene2019": {
     "name": "Schoene et al. 2019",
@@ -3928,6 +4120,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1146/annurev.earth.26.1.423"
   },
+  "shubin2014": {
+    "name": "Shubin et al. 2014",
+    "kind": "paper",
+    "url": "https://doi.org/10.1073/pnas.1322559111"
+  },
   "sicardy2011": {
     "name": "Sicardy et al. 2011",
     "kind": "paper",
@@ -3983,6 +4180,17 @@
     "name": "Smith et al. 2014",
     "kind": "paper",
     "url": "https://doi.org/10.1111/let.12058"
+  },
+  "smithson2012": {
+    "name": "Smithson et al. 2012",
+    "kind": "paper",
+    "url": "https://doi.org/10.1073/pnas.1117332109"
+  },
+  "smithson2024": {
+    "name": "Smithson et al. 2024",
+    "kind": "paper",
+    "url": "https://doi.org/10.3897/fr.27.126410",
+    "licence": "CC BY 4.0"
   },
   "somlyay2023": {
     "name": "Somlyay et al. 2023",
@@ -4060,6 +4268,19 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.aad1815"
   },
+  "stewart2020": {
+    "name": "Stewart et al. 2020",
+    "kind": "paper",
+    "url": "https://doi.org/10.1073/pnas.1915983117",
+    "licence": "CC BY-NC-ND 4.0",
+    "nonCommercial": true
+  },
+  "stewart2022": {
+    "name": "Stewart et al. 2022",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41586-022-04990-w",
+    "licence": "CC BY 4.0"
+  },
   "stickley2004": {
     "name": "Stickley et al. 2004",
     "kind": "paper",
@@ -4111,6 +4332,13 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s43017-025-00653-2"
   },
+  "strong2025": {
+    "name": "Strong et al. 2025",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.isci.2025.112486",
+    "licence": "CC BY-NC-ND 4.0",
+    "nonCommercial": true
+  },
   "stuiverPolach1977": {
     "name": "Stuiver & Polach 1977",
     "kind": "paper",
@@ -4155,11 +4383,24 @@
     "url": "https://svs.gsfc.nasa.gov/4593",
     "licence": "NASA, public domain"
   },
+  "swartz2012": {
+    "name": "Swartz 2012",
+    "kind": "paper",
+    "url": "https://doi.org/10.1371/journal.pone.0033683",
+    "licence": "CC BY 4.0 (the PDF prints CC BY with no version; 4.0 per Crossref)"
+  },
   "sydneyWikidata": {
     "name": "Wikidata: Sydney",
     "kind": "reference",
     "url": "https://www.wikidata.org/wiki/Q3130",
     "licence": "CC0 1.0"
+  },
+  "szrek2025": {
+    "name": "Szrek et al. 2025",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41598-025-14541-8",
+    "licence": "CC BY-NC-ND 4.0",
+    "nonCommercial": true
   },
   "tabor2020": {
     "name": "Tabor et al. 2020",
@@ -4365,6 +4606,11 @@
     "name": "Wang et al. 2017",
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.aaf5043"
+  },
+  "ward2006": {
+    "name": "Ward et al. 2006",
+    "kind": "paper",
+    "url": "https://doi.org/10.1073/pnas.0607824103"
   },
   "warke2020": {
     "name": "Warke et al. 2020",

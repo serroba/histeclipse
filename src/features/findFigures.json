@@ -6,6 +6,24 @@
   "accessed": "2026-12-13",
   "changes": "Nothing of the pictures is copied: each file's thumbnail address at 640 pixels, its size, author, licence and file page; a file without a free licence is left out",
   "files": {
+    "Acanthostega gunnari (Journal.pone.0118882.g001).TIF": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Acanthostega_gunnari_%28Journal.pone.0118882.g001%29.TIF/lossy-page1-960px-Acanthostega_gunnari_%28Journal.pone.0118882.g001%29.TIF.jpg",
+      "width": 640,
+      "height": 981,
+      "artist": "Porro LB, Rayfield EJ, Clack JA (2015) Descriptive Anatomy and Three-Dimensional Reconstruction of the Skull of the Early Tetrapod Acanthostega gunnari Jarvik, 1952. PLoS ONE 10(3): e0118882. doi:10.1371/journal.pone.0118882",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Acanthostega_gunnari_(Journal.pone.0118882.g001).TIF"
+    },
+    "Acherontiscus fossil and CT.jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Acherontiscus_fossil_and_CT.jpg/960px-Acherontiscus_fossil_and_CT.jpg",
+      "width": 640,
+      "height": 516,
+      "artist": "Jennifer A. Clack , Marcello Ruta , Andrew R. Milner , John E. A. Marshall , Timothy R. Smithson and Keturah Z. Smithson",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Acherontiscus_fossil_and_CT.jpg"
+    },
     "Anchiornis feathers.jpg": {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Anchiornis_feathers.jpg/960px-Anchiornis_feathers.jpg",
       "width": 640,
@@ -69,6 +87,15 @@
       "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
       "filePage": "https://commons.wikimedia.org/wiki/File:Confuciusornis_sanctus_(Vogel_des_heiligen_Konfuzius)_im_Senckenberg-Naturmuseum_01.jpg"
     },
+    "Crassigyrinus isosurfaces.jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Crassigyrinus_isosurfaces.jpg/960px-Crassigyrinus_isosurfaces.jpg",
+      "width": 640,
+      "height": 377,
+      "artist": "Porro, L. B.; Rayfield, E. J.; Clack, J. A.",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Crassigyrinus_isosurfaces.jpg"
+    },
     "Dicroidium odontopteroides.jpg": {
       "src": "https://upload.wikimedia.org/wikipedia/commons/7/70/Dicroidium_odontopteroides.jpg",
       "width": 640,
@@ -96,6 +123,15 @@
       "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
       "filePage": "https://commons.wikimedia.org/wiki/File:Epidexipteryx_hui_Holotype_IVPP.jpg"
     },
+    "Eusthenopteron foordi (fossil lobe-finned fish).jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Eusthenopteron_foordi_%28fossil_lobe-finned_fish%29.jpg/960px-Eusthenopteron_foordi_%28fossil_lobe-finned_fish%29.jpg",
+      "width": 640,
+      "height": 305,
+      "artist": "Bloopityboop",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Eusthenopteron_foordi_(fossil_lobe-finned_fish).jpg"
+    },
     "Glossopteris sp. (fossil leaf) (Permian; Antarctica) 1 (49063572172).jpg": {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Glossopteris_sp._%28fossil_leaf%29_%28Permian%3B_Antarctica%29_1_%2849063572172%29.jpg/960px-Glossopteris_sp._%28fossil_leaf%29_%28Permian%3B_Antarctica%29_1_%2849063572172%29.jpg",
       "width": 640,
@@ -104,6 +140,24 @@
       "licence": "CC BY 2.0",
       "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
       "filePage": "https://commons.wikimedia.org/wiki/File:Glossopteris_sp._(fossil_leaf)_(Permian;_Antarctica)_1_(49063572172).jpg"
+    },
+    "Holotype of Brittagnathus minutus.png": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/2/26/Holotype_of_Brittagnathus_minutus.png",
+      "width": 640,
+      "height": 427,
+      "artist": "Ahlberg and Clack (2020)",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Holotype_of_Brittagnathus_minutus.png"
+    },
+    "Ichthyostega skull in Copenhagen.jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Ichthyostega_skull_in_Copenhagen.jpg/960px-Ichthyostega_skull_in_Copenhagen.jpg",
+      "width": 640,
+      "height": 381,
+      "artist": "FunkMonk",
+      "licence": "CC BY-SA 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Ichthyostega_skull_in_Copenhagen.jpg"
     },
     "Jeholornis prima Holotype IVPP.jpg": {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Jeholornis_prima_Holotype_IVPP.jpg/960px-Jeholornis_prima_Holotype_IVPP.jpg",
@@ -168,6 +222,15 @@
       "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
       "filePage": "https://commons.wikimedia.org/wiki/File:Nomingia.jpg"
     },
+    "Ossirarus holotype UMZC 2016.3.png": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/4/44/Ossirarus_holotype_UMZC_2016.3.png",
+      "width": 640,
+      "height": 887,
+      "artist": "Timothy R. Smithson, Marcello Ruta, Jennifer A. Clack",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Ossirarus_holotype_UMZC_2016.3.png"
+    },
     "Psittacosaurus mongoliensis - Naturmuseum Senckenberg - DSC02251.JPG": {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Psittacosaurus_mongoliensis_-_Naturmuseum_Senckenberg_-_DSC02251.JPG/960px-Psittacosaurus_mongoliensis_-_Naturmuseum_Senckenberg_-_DSC02251.JPG",
       "width": 640,
@@ -176,6 +239,15 @@
       "licence": "CC0",
       "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
       "filePage": "https://commons.wikimedia.org/wiki/File:Psittacosaurus_mongoliensis_-_Naturmuseum_Senckenberg_-_DSC02251.JPG"
+    },
+    "Qikiqtania fossil material.webp": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Qikiqtania_fossil_material.webp/960px-Qikiqtania_fossil_material.webp",
+      "width": 640,
+      "height": 684,
+      "artist": "T. A. Stewart, J. B. Lemberg, A. Daly, E. B. Daeschler, & N. H. Shubin",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Qikiqtania_fossil_material.webp"
     },
     "Schmeissneria sinensis 2.jpg": {
       "src": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Schmeissneria_sinensis_2.jpg",
@@ -203,6 +275,24 @@
       "licence": "CC BY 4.0",
       "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
       "filePage": "https://commons.wikimedia.org/wiki/File:Sinosauropteryx_plumage_fossils.jpg"
+    },
+    "Tiktaalik Chicago.JPG": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Tiktaalik_Chicago.JPG/960px-Tiktaalik_Chicago.JPG",
+      "width": 640,
+      "height": 302,
+      "artist": "Eduard Solà",
+      "licence": "CC BY-SA 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Tiktaalik_Chicago.JPG"
+    },
+    "Type specimen of Hylonomus lyelli.png": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Type_specimen_of_Hylonomus_lyelli.png/960px-Type_specimen_of_Hylonomus_lyelli.png",
+      "width": 640,
+      "height": 482,
+      "artist": "Natural History Museum, London, modified by Jason D. Pardo, Kendra Lennie & Jason S. Anderson (2020)",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Type_specimen_of_Hylonomus_lyelli.png"
     },
     "USA 09788 Petrified Forest Luca Galuzzi 2007.jpg": {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/USA_09788_Petrified_Forest_Luca_Galuzzi_2007.jpg/960px-USA_09788_Petrified_Forest_Luca_Galuzzi_2007.jpg",

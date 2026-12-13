@@ -55,8 +55,12 @@ function storyFindsSchema(oldestMa: number) {
  */
 export const StoryFindsSchema = storyFindsSchema(300);
 
-/** The trees' (#1602), whose first forests are older: finds of the last 541 million years. */
-export const TreeFindsSchema = storyFindsSchema(541);
+/**
+ * The stories whose finds reach into the Palaeozoic, past 300 Ma: the trees' (#1602), from the
+ * first forests, and the four-limbed animals' (#1728), from the first fishes on their line. Finds
+ * of the last 541 million years; the published contracts are the same as when it was the trees'.
+ */
+export const PalaeozoicFindsSchema = storyFindsSchema(541);
 
 export type StoryFinds = v.InferOutput<typeof StoryFindsSchema>;
 export type StoryFindSite = StoryFinds['sites'][number];

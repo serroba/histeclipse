@@ -8,6 +8,7 @@ import { parseLife, type LifeData, type LifeNode } from '../../data/lifeStories'
 import { FEATHERS_STORY } from '../feathers';
 import { FLOWERS_STORY } from '../flowers';
 import { TREES_STORY } from '../trees';
+import { TETRAPODS_STORY } from '../tetrapods';
 import type { FinderStory } from '../feature';
 import { createLifeFinder, described, storyAsked } from './finder';
 import { loadLifePictures, type LifePictures } from './lifePictures';
@@ -354,5 +355,37 @@ describe('the Trees story beside the others (#1602)', () => {
     await settled();
     dialog.querySelector<HTMLButtonElement>('[data-story="trees"]')?.click();
     expect(onStory).toHaveBeenCalledExactlyOnceWith(TREES_STORY);
+  });
+});
+
+describe('the Four-limbed animals story beside the others (#1728)', () => {
+  const withAll = () =>
+    opened(undefined, undefined, [FEATHERS_STORY, FLOWERS_STORY, TREES_STORY, TETRAPODS_STORY]);
+
+  it('offers all four before anything is typed, the four-limbed animals’ last', async () => {
+    const { finder, stories } = withAll();
+    finder.open();
+    await settled();
+    expect(stories()).toEqual(['Feathered animals', 'Flowers', 'Trees', 'Four-limbed animals']);
+  });
+
+  it('offers Four-limbed animals for words about tetrapods and limbs, and not for trees', async () => {
+    const { finder, stories, type } = withAll();
+    finder.open();
+    await settled();
+    for (const query of ['tetrapod', 'Tetrapods', 'four-limbed', 'fins to limbs', 'Tiktaalik']) {
+      type(query);
+      expect(stories(), query).toEqual(['Four-limbed animals']);
+    }
+    type('forest');
+    expect(stories()).toEqual(['Trees']);
+  });
+
+  it('hands on the Four-limbed animals story chosen', async () => {
+    const { finder, dialog, onStory } = withAll();
+    finder.open();
+    await settled();
+    dialog.querySelector<HTMLButtonElement>('[data-story="tetrapods"]')?.click();
+    expect(onStory).toHaveBeenCalledExactlyOnceWith(TETRAPODS_STORY);
   });
 });
