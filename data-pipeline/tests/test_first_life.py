@@ -1,6 +1,5 @@
 """Tests for First life's finds, the earliest traces of life (#1765)."""
 
-import json
 from typing import TYPE_CHECKING
 
 from histeclipse_pipeline.first_life import (
@@ -13,6 +12,7 @@ from histeclipse_pipeline.first_life import (
     write_first_life,
 )
 from tests.contracts import breaches
+from tests.json_values import read_json
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -58,6 +58,9 @@ def test_the_file_says_its_places_are_today_s_and_keeps_its_contract() -> None:
 def test_writes_the_file_offline_with_every_find(tmp_path: Path) -> None:
     path = tmp_path / "data" / "first-life.json"
     assert write_first_life(path) == len(SITES)
-    written = json.loads(path.read_text())
-    assert [site["id"] for site in written["sites"]] == [site.id for site in SITES]
+    written = read_json(path)
+    assert isinstance(written, dict)
+    sites = written["sites"]
+    assert isinstance(sites, list)
+    assert [site["id"] for site in sites if isinstance(site, dict)] == [site.id for site in SITES]
     assert breaches("first-life", written) == []
