@@ -45,6 +45,7 @@ import { growthLayer } from './growthLayer';
 import { impactLayer } from './impactLayer';
 import { IMPACT_DISTANCE, IMPACT_VIEW, RECEDED, RECEDED_DISTANCE } from './impactModel';
 import { formationLingers, formationPhases } from './phases';
+import { temperatureCharts } from './temperatureChart';
 
 /** The formation clock's key, the one it is watched by. */
 const FORMATION_KEY = 'formation';
@@ -173,14 +174,13 @@ export function formationEvent(
   // Millions of years from the first solids to the impact.
   const before = FIRST_SOLIDS_MA - impactMa;
   const phases = formationPhases(impactMa, theia, cool);
+  const icy = water === 'delivered' ? firstIcyStrike(impactMa, cool) : null;
   return {
     key: FORMATION_KEY,
     title: 'Earth and the Moon forming, in their own time',
     phases,
-    lingers: formationLingers(
-      phases,
-      water === 'delivered' ? firstIcyStrike(impactMa, cool) : null,
-    ),
+    proxies: temperatureCharts(impactMa),
+    lingers: formationLingers(phases, icy),
     scale: formationScale(impactMa),
     offer: 'Watch Earth and the Moon form',
     drawn: DRAWN,
