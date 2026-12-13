@@ -187,7 +187,8 @@
   "public/data/impacts.json": {
     "Krull Davatzes et al., 2015": "An age as the Impact Earth Database gives it, naming the study it rests on; Crossref gives no DOI that matches it with confidence.",
     "Kruener et al., 1991": "An age as the Impact Earth Database gives it, naming the study it rests on; Crossref gives no DOI that matches it with confidence.",
-    "Kroener et al., 1991": "An age as the Impact Earth Database gives it, naming the study it rests on; Crossref gives no DOI that matches it with confidence."
+    "Kroener et al., 1991": "An age as the Impact Earth Database gives it, naming the study it rests on; Crossref gives no DOI that matches it with confidence.",
+    "Glass and Simonson, 2012": "The Impact Earth Database's age reference, kept as it writes it: Glass and Simonson published both an Elements paper (doi:10.2113/gselements.8.1.43) and their Springer book on distal ejecta layers in 2012, and the database does not say which."
   },
   "public/data/famous-eclipses.json": {
     "Schoch (1926)": "Schoch's 1926 dating of the Odyssey's eclipse, in a book with no DOI found on Crossref.",
@@ -293,7 +294,8 @@
   },
   "public/data/life-stories/pictures.json": {
     "Maria Rita Palombo (2023)": "A picture's credit as Wikimedia Commons gives it: the figure's authors, not a citation.",
-    "(modified from Hodnett et al., 2021)": "A picture's credit as Wikimedia Commons gives it: the artist's note of the figure it was drawn from."
+    "(modified from Hodnett et al., 2021)": "A picture's credit as Wikimedia Commons gives it: the artist's note of the figure it was drawn from.",
+    "Montoya and Morales 1984": "A picture's credit, as PhyloPic gives it: where the drawing was first printed, not a study the story rests on."
   },
   "public/data/ohm/1700.json": {
     "Parthenopean Republic (1799)": "A state's name with its year, not a study."
@@ -344,5 +346,8 @@
   "src/text/telescopePassages.test.ts": {
     "(Backer 1982)": "A test that search reads a cited result as plain words; the telescope card and telescopes.json link the study.",
     "Pease and Michelson (1920)": "A test that search reads a cited result as plain words; the telescope card and telescopes.json link the study."
+  },
+  "data-pipeline/tests/test_sediment_cores.py": {
+    "Lu and Matsumoto 2005": "An upstream row fed to the pipeline's test, as the core database writes its authors, with no DOI."
   }
 }

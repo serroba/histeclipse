@@ -47,10 +47,13 @@ const YEAR = String.raw`(?:1[6-9]|20)\d\d[a-z]?`;
  * (2017)", "(Evans 2000)". A single name with no year, "(Evans)", reads like any other word in
  * brackets, so it is not counted. Nor are people listed by their whole names, "Patricia Pilatti &
  * Diego Astúa" (a picture's makers, #1646): a capitalised word after the second name makes it a
- * person's, or a body's, "Geological & Geophysical Surveys".
+ * person's, or a body's, "Geological & Geophysical Surveys". Two names joined by "and" are a
+ * study only with a year (#1725): "Hildreth and Fierstein, 2000", "(Barberi and Varet 1970)";
+ * without one, "Africa and Asia" is just two places.
  */
 const BARE = new RegExp(
   [
+    String.raw`${NAME} and ${NAME}(?:’s)?,? \(?${YEAR}(?![\d\p{L}])`,
     String.raw`${NAME} et al\.`,
     String.raw`${NAME} & ${NAME}(?![\p{L}'’-]| \p{Lu})`,
     String.raw`${NAME}(?:’s)? \(${YEAR}\)`,
@@ -77,6 +80,9 @@ const NOT_STUDIES = [
   /^\((?:January|February|March|April|May|June|July|August|September|October|November|December|Spring|Summer|Autumn|Fall|Winter),? \d{4}/u,
   /^(?:Fish & Wildlife|Research & Development|Science & Technology|Arts & Sciences|Atmospheric & Space|Earth & Planetary|Ecology & Evolution|Marine & Freshwater|Kangaroo & Ech[a-z]+|NASA & (?:CSA|ESA)|Marcellino & Pietro|Day & Haghe|(?:Mercury|Venus|Earth|Mars|Jupiter|Saturn|Uranus|Neptune) & (?:Mercury|Venus|Earth|Mars|Jupiter|Saturn|Uranus|Neptune|the Moon)\b)/u,
   /^(?:Tarn|Chala|Galaxy|Universe|Centre|Quaoar|Dictionary|Interior|Map) \(/u,
+  // Two months, "in February and March 1974", and a journal's name, "Volcanology and Seismology (2004)" (#1725).
+  /^(?:January|February|March|April|May|June|July|August|September|October|November|December) and /u,
+  /^Volcanology and Seismology\b/u,
 ];
 
 /** The studies the prose names without linking them. */

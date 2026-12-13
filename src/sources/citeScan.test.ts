@@ -127,6 +127,11 @@ describe('what the citation lint reads (#1643)', () => {
     expect(pythonStrings(python)).toEqual(['Found by , in {braces} ']);
   });
 
+  it('Given an f-string field naming a DOI, Then it reads as a DOI (#1725)', () => {
+    const python = 'CREDIT = f"Sabatier and Evrard 2021, ESSD 13 (doi:{PAPER_DOI}); {year}"';
+    expect(pythonStrings(python)).toEqual(['Sabatier and Evrard 2021, ESSD 13 (doi:10.0/field); ']);
+  });
+
   it('Given literals side by side, Then they are read as the one string Python makes of them (#1646)', () => {
     const python = [
       'CREDIT = (',

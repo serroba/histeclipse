@@ -5,6 +5,7 @@
  */
 
 import type { LayerFactory } from '../../globe/layerHost';
+import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { joinGlobePanels } from '../../ui/globePanels';
 import './oceanCurrents.css';
@@ -39,7 +40,9 @@ export function oceanCurrentsPanel(
       element(
         'p',
         { class: 'ocean-currents-credit' },
-        'IAP geostrophic currents (Cheng and Zhu 2016), Institute of Atmospheric Physics.',
+        ...citedText(
+          'IAP geostrophic currents ([Cheng and Zhu 2016](iapCurrents)), Institute of Atmospheric Physics.',
+        ),
       ),
     );
     joinGlobePanels(host.container, root, 3);

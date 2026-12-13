@@ -73,7 +73,32 @@ describe('citations in prose (#1620)', () => {
     // An author's name before a year is still one, whatever comes before it in lower case.
     expect(
       bareCitations('by Schoch (1926), by Pease and Michelson (1920), Heiri & Davis 2020'),
-    ).toEqual(['Schoch (1926)', 'Michelson (1920)', 'Heiri & Davis']);
+    ).toEqual(['Schoch (1926)', 'Pease and Michelson (1920', 'Heiri & Davis']);
+  });
+
+  it('Given two names joined by "and" with a year, Then they are a study (#1725)', () => {
+    expect(
+      bareCitations(
+        '(Hildreth and Fierstein, 2000); Barberi and Varet (1970); (Wood and Kienle 1990); Taylor and Ewart’s 1997',
+      ),
+    ).toEqual([
+      'Hildreth and Fierstein, 2000',
+      'Barberi and Varet (1970',
+      'Wood and Kienle 1990',
+      'Taylor and Ewart’s 1997',
+    ]);
+    // Without a year, or with no names, it is not one.
+    expect(
+      bareCitations(
+        'Africa and Asia; Lewis and Clark; between 1990 and 2000; in February and March 1974; Volcanology and Seismology (2004)',
+      ),
+    ).toEqual([]);
+    // Linked, or a DOI after it, it is not bare.
+    expect(
+      bareCitations(
+        '[Hildreth and Fierstein, 2000](doi:10.1130/x); Cheng and Zhu 2016, doi:10.1175/x',
+      ),
+    ).toEqual([]);
   });
 
   it('Given a DOI written right after a study, Then the study is not bare', () => {

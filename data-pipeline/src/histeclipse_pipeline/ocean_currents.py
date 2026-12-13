@@ -65,7 +65,8 @@ EQUATOR = 3.0
 _MISSING_FROM = 50.0
 CREDIT = (
     "IAP gridded geostrophic currents, 0-2000 m (Cheng and Zhu 2016, Journal of Climate 29, "
-    "5393; Institute of Atmospheric Physics, Chinese Academy of Sciences), no licence stated; "
+    "5393, doi:10.1175/JCLI-D-15-0730.1; Institute of Atmospheric Physics, Chinese Academy of "
+    "Sciences), no licence stated; "
     "two depths kept, left out near the equator, averaged onto a 1° grid and packed into 8-bit "
     "images for this site"
 )
