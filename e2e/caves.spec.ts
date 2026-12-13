@@ -82,7 +82,7 @@ test('a cave’s uranium–thorium measurements: each date’s thorium-230 again
     await expect(card.locator('svg.uth-drawing .uth-date').first()).toBeAttached();
     await expect(card.getByRole('img')).toHaveAccessibleName(/thorium-230 to uranium-238/);
     await expect(
-      card.getByRole('link', { name: /Cheng et al\. 2013, the half-lives/ }),
+      card.getByRole('link', { name: /The half-lives, Cheng and others 2013/ }),
     ).toHaveAttribute('href', 'https://doi.org/10.1016/j.epsl.2013.04.006');
     await card.getByRole('button', { name: 'Back to Hulu cave' }).click();
     await expect(card.getByRole('heading')).toHaveText('Hulu cave');

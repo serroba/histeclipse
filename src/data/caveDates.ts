@@ -5,7 +5,7 @@
  * its uncorrected age, and its ²³⁰Th/²³⁸U and ²³⁴U/²³⁸U activity ratios with theirs, the ratios
  * only where they give the uncorrected age. Read when a cave's card asks for them.
  *
- * And the ²³⁰Th age equation the drawing follows, with Cheng et al.'s (2013) half-lives.
+ * And the ²³⁰Th age equation the drawing follows, with the half-lives of [Cheng et al.](cheng2013) 2013.
  */
 
 import * as v from 'valibot';

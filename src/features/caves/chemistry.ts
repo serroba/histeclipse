@@ -15,7 +15,7 @@ const SISAL = {
   href: 'https://doi.org/10.5287/ora-2nanwp4rk',
 };
 const CHENG = {
-  label: 'Cheng et al. 2013, the half-lives (doi:10.1016/j.epsl.2013.04.006)',
+  label: 'The half-lives, Cheng and others 2013 (doi:10.1016/j.epsl.2013.04.006)',
   href: 'https://doi.org/10.1016/j.epsl.2013.04.006',
 };
 /** Points along each curve drawn. */

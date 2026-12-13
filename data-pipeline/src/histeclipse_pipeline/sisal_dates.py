@@ -21,7 +21,7 @@ from typing import TYPE_CHECKING
 
 from histeclipse_pipeline import sisal
 from histeclipse_pipeline.header import header
-from histeclipse_pipeline.sisal import CLOCKS, CREDIT, NOT_A_NUMBER, Rows, caves, caves_file
+from histeclipse_pipeline.sisal import CLOCKS, NOT_A_NUMBER, Rows, caves, caves_file
 from histeclipse_pipeline.sky import verified
 
 if TYPE_CHECKING:
@@ -33,6 +33,11 @@ if TYPE_CHECKING:
 
 #: The dates' file, written beside caves.json.
 DATES_FILE = "cave-dates.json"
+#: Its credit: the database, by its paper's DOI and its own (caves.json names the papers).
+DATES_CREDIT = (
+    "SISALv3, Earth System Science Data 16, 1933-1963 (doi:10.5194/essd-16-1933-2024); "
+    "data doi:10.5287/ora-2nanwp4rk"
+)
 #: Half-lives, years: 230Th 75,584 and 234U 245,620 (Cheng et al. 2013, EPSL 371-372, 82-91).
 LAMBDA_230 = math.log(2) / 75_584
 LAMBDA_234 = math.log(2) / 245_620
@@ -179,7 +184,7 @@ def cave_dates_file(found: list[Cave], dating: Rows, accessed: str) -> dict[str,
         **header(
             version=1,
             sources=["sisal"],
-            credit=CREDIT,
+            credit=DATES_CREDIT,
             licence="CC BY 4.0",
             accessed=accessed,
             changes=CHANGES,
