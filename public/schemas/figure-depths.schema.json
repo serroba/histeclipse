@@ -1,0 +1,150 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "How far away the constellations’ stars are",
+  "description": "Every star the constellation figures use, modern and each sky culture’s: its Hipparcos and Bright Star numbers, position, V magnitude, and its parallax with that parallax’s error, so the figures can be drawn in 3D.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "units": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "columns": {
+      "type": "array",
+      "items": [
+        {
+          "const": "hip"
+        },
+        {
+          "const": "hr"
+        },
+        {
+          "const": "ra"
+        },
+        {
+          "const": "dec"
+        },
+        {
+          "const": "vmag"
+        },
+        {
+          "const": "parallax"
+        },
+        {
+          "const": "parallaxError"
+        }
+      ],
+      "minItems": 7
+    },
+    "stars": {
+      "description": "A row per star, in Hipparcos order.",
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": [
+          {
+            "type": "integer",
+            "minimum": 1,
+            "title": "hip"
+          },
+          {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "hr"
+          },
+          {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 360,
+            "title": "ra"
+          },
+          {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "title": "dec"
+          },
+          {
+            "type": "number",
+            "title": "vmag"
+          },
+          {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "parallax"
+          },
+          {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "parallaxError"
+          }
+        ],
+        "minItems": 7
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "units",
+    "columns",
+    "stars"
+  ],
+  "additionalProperties": false
+}

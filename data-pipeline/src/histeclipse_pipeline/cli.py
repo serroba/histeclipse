@@ -46,6 +46,7 @@ from histeclipse_pipeline.eruptions import fetch_eruptions
 from histeclipse_pipeline.extinctions import fetch_extinctions
 from histeclipse_pipeline.extremes import fetch_extremes
 from histeclipse_pipeline.feathers import fetch_feathers
+from histeclipse_pipeline.figure_depths import fetch_figure_depths
 from histeclipse_pipeline.flowers import fetch_flowers
 from histeclipse_pipeline.fossils import fetch_fossils
 from histeclipse_pipeline.galactic_centre_pictures import (
@@ -1114,6 +1115,12 @@ def nearby_stars(args: Arguments) -> int:  # pragma: no cover - needs network ac
     return _say(f"wrote {len(result['stars'])} nearby stars to {args.out}")
 
 
+def figure_depths(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write how far away each constellation's stars are, to draw the figures in 3D."""
+    result = fetch_figure_depths(args.out, args.kernels.parent / "hipparcos")
+    return _say(f"wrote the distances of {len(result['stars'])} figure stars to {args.out}")
+
+
 def galactic_centre_pictures(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Fetch the pictures of Sagittarius A* into ``public/pictures`` and write their manifest."""
     result = fetch_galactic_centre_pictures(args.out, args.kernels.parent / "galactic-centre")
@@ -1728,6 +1735,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "nearby-stars": (
         nearby_stars,
         "write the Hipparcos stars with well-measured distances, to draw them in 3D round the Sun",
+        "the web app's public directory",
+    ),
+    "figure-depths": (
+        figure_depths,
+        "write the Hipparcos distance of every star the constellation figures use, for 3D",
         "the web app's public directory",
     ),
     "galactic-centre-pictures": (
