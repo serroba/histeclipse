@@ -12,6 +12,7 @@ import {
 import pictures from '../../../public/data/galactic-centre-pictures.json' with { type: 'json' };
 import depths from '../../../public/data/figure-depths.json' with { type: 'json' };
 import sky from '../../../public/data/sky.json' with { type: 'json' };
+import sStars from '../../../public/data/s-stars.json' with { type: 'json' };
 import chinese from '../../../public/skycultures/chinese/index.json' with { type: 'json' };
 import type { SkyCulture } from '../../data/skyCultures';
 import type { MarkerCardContent } from '../../ui/markerCard';
@@ -44,7 +45,7 @@ function mounted() {
           layOutNames: () => undefined,
           requestRender: () => undefined,
           spaceToScene: () => null,
-          holdFigure: () => undefined,
+          holdPoint: () => undefined,
         } as unknown as LayerHost),
     },
     notify,
@@ -158,9 +159,9 @@ describe('the Milky Way beside the globe', () => {
     const centre = show.mock.calls[0]?.[0];
     expect(centre?.title).toBe('Sagittarius A*, the Milky Way’s black hole');
     expect(centre?.pictures?.pictures).toHaveLength(4);
-    // Its steps fly the camera: towards the centre, and face on.
-    centre?.related?.[0]?.run();
+    // Its steps fly the camera: towards the centre, and face on (after going in to it).
     centre?.related?.[1]?.run();
+    centre?.related?.[2]?.run();
     const viewed = change.mock.calls.map(([update]) => update(on));
     expect(viewed.map((state) => state.camera.distance > 1e13)).toEqual([true, true]);
     // The globe's camera, which follows the store only when told, glides there too.
@@ -195,7 +196,7 @@ describe('the Milky Way beside the globe', () => {
     });
     expect(show.mock.calls[0]?.[0].pictures).toBeUndefined();
     // Before any moment is shown there is no turned Earth to fly past: the step waits.
-    show.mock.calls[0]?.[0].related?.[0]?.run();
+    show.mock.calls[0]?.[0].related?.[1]?.run();
     expect(change).not.toHaveBeenCalled();
   });
 });
@@ -287,5 +288,65 @@ describe('a constellation in 3D', () => {
       expect(notify).toHaveBeenCalledWith('No figure 001 to show in 3D');
     });
     expect(show).not.toHaveBeenCalled();
+  });
+});
+
+describe('going in to the black hole', () => {
+  const serve = (url: string) =>
+    url === '/data/s-stars.json'
+      ? Promise.resolve(Response.json(sStars))
+      : Promise.reject(new Error('offline'));
+  const inside: ViewState = { ...off, mode: 'globe', centre: 'sgra' };
+  const titles = (show: { mock: { calls: [MarkerCardContent][] } }) =>
+    show.mock.calls.map(([card]) => card.title);
+
+  it('Given the black hole’s card, Then going in flies there among its stars and opens their card', async () => {
+    const { shown, context, change, show, setCamera } = mounted();
+    vi.mocked(context.fetchJson).mockImplementation(serve);
+    shown.show?.(off, JD);
+    shown.pick?.('centre');
+    await vi.waitFor(() => {
+      expect(titles(show)).toEqual(['Sagittarius A*, the Milky Way’s black hole']);
+    });
+    const goIn = show.mock.calls[0]?.[0].related?.find(
+      ({ label }) => label === 'Go in to the black hole',
+    );
+    goIn?.run();
+    const next = change.mock.calls.at(-1)?.[0]({ ...off, focus: 'mars', ma: 66 });
+    expect(next).toMatchObject({ mode: 'globe', focus: 'earth', centre: 'sgra', ma: null });
+    shown.show?.(inside, JD);
+    await vi.waitFor(() => {
+      expect(titles(show).at(-1)).toBe('The stars round Sagittarius A*');
+    });
+    expect(setCamera).toHaveBeenCalledOnce();
+    // A star's name tapped: their card again. Back to Earth: gone in no more.
+    shown.pick?.('centre-S2');
+    expect(titles(show).at(-1)).toBe('The stars round Sagittarius A*');
+    const leave = show.mock.calls.at(-1)?.[0].related?.at(-1);
+    leave?.run();
+    expect(change.mock.calls.at(-1)?.[0](inside).centre).toBeNull();
+    shown.show?.(off, JD);
+  });
+
+  it('Given a link gone in, Then it stays where the link put the camera; unloadable, the reader is told', async () => {
+    const first = mounted();
+    vi.mocked(first.context.fetchJson).mockImplementation(serve);
+    first.shown.show?.(inside, JD);
+    await vi.waitFor(() => {
+      expect(vi.mocked(first.context.fetchJson)).toHaveBeenCalled();
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(first.setCamera).not.toHaveBeenCalled();
+    expect(first.show).not.toHaveBeenCalled();
+    first.shown.show?.(off, JD);
+    const offline = mounted();
+    vi.mocked(offline.context.fetchJson).mockRejectedValue(new Error('offline'));
+    offline.shown.show?.(inside, JD);
+    await vi.waitFor(() => {
+      expect(offline.notify).toHaveBeenCalledWith(
+        'The stars round the black hole could not be loaded',
+      );
+    });
+    offline.shown.show?.(off, JD);
   });
 });

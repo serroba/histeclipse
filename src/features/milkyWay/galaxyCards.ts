@@ -22,6 +22,8 @@ import type { MarkerCardContent } from '../../ui/markerCard';
 
 /** Where a card's steps go: each changes the view, the card closing first. */
 export interface GalaxyGoes {
+  /** In to the black hole, its stars going round it. */
+  readonly goInside: () => void;
   /** From behind the Sun towards the centre. */
   readonly towardsCentre: () => void;
   /** The whole Galaxy face on. */
@@ -92,8 +94,13 @@ function centreCard(pictures: CraftPictureSet | undefined, go: GalaxyGoes): Mark
       ? {}
       : { image: { src: shadow.thumb, alt: shadow.alt, credit: shadow.credit } }),
     ...(pictures === undefined ? {} : { pictures }),
-    note: 'In the Galaxy drawn here the black hole is a point: its shadow is less than half the Earth–Sun distance across, far too small to see at this scale. The pictures are the evidence.',
+    note: 'In the Galaxy drawn here the black hole is a point: its shadow is less than half the Earth–Sun distance across, far too small to see at this scale. Go in to it to see it to scale, with its stars. The pictures are the evidence.',
     related: [
+      {
+        label: 'Go in to the black hole',
+        explain: 'Close up, the stars going round it on their measured orbits',
+        run: go.goInside,
+      },
       {
         label: 'Look towards the centre',
         explain: 'From behind the Sun, the centre 26,700 light-years beyond it',

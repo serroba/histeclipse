@@ -5,7 +5,7 @@
  */
 
 import { type PerspectiveCamera, Quaternion, Vector3 } from 'three';
-import { isCraft, nearest, nearPlane, type Focus } from './focus';
+import { isCraft, isPoint, nearest, nearPlane, type Focus } from './focus';
 import {
   aimCamera,
   arrival,
@@ -172,13 +172,13 @@ export class CameraRig implements StagePart {
     this.#world.invalidate();
   }
 
-  /** Glide to `state` (#581): on Earth turn and zoom, to a figure fly, else placed; see `place`. */
+  /** Glide to `state` (#581): on Earth turn and zoom, to a held point fly, else placed (`place`). */
   glideTo(state: GlobeCamera): void {
     if (this.#viewpoint !== 'free') return;
     if (this.#view !== null || this.#pendingFocus) {
       this.#focusCamera = state;
-      this.#glideOnSettle = this.#focus === 'figure';
-    } else if (this.#focus === 'figure') this.#flyTo(state);
+      this.#glideOnSettle = isPoint(this.#focus);
+    } else if (isPoint(this.#focus)) this.#flyTo(state);
     else if (this.#focus !== 'earth') this.place(state);
     else {
       this.flyTo(state.target);

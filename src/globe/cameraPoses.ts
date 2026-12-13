@@ -117,8 +117,8 @@ const FOCUS_DISTANCE = 4;
 
 /**
  * Where the camera arrives at `focus` from `eye`: on the side facing it (for the Sun, Earth's,
- * the side SDO saw last), at Earth the usual distance, at a body a few radii out; a figure, many
- * light-years across, is turned to from where the camera is.
+ * the side SDO saw last), at Earth the usual distance, at a body a few radii out; a held point,
+ * a figure light-years across or the black hole's stars, is turned to from where the camera is.
  */
 export function arrival(world: CameraWorld, focus: Focus, eye: Vector3): GlobeCamera {
   const { position, rotation } = world.frame(focus);
@@ -128,6 +128,7 @@ export function arrival(world: CameraWorld, focus: Focus, eye: Vector3): GlobeCa
   const distances: Partial<Record<Focus, number>> = {
     earth: DEFAULT_CAMERA.distance,
     figure: toward.length() / world.radius(focus),
+    centre: toward.length() / world.radius(focus),
   };
   return {
     target: cameraFromPosition([toward.x, toward.y, toward.z]).target,

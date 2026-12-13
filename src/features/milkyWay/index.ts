@@ -26,6 +26,7 @@ import {
 } from '../../state/viewState';
 import { starColor } from '../../sky/starColor';
 import { feature } from '../feature';
+import { centreView, goInside } from './centreView';
 import { figureView } from './figureView';
 import { galaxyCard, type GalaxyGoes } from './galaxyCards';
 import { galaxyLayer } from './galaxyLayer';
@@ -40,7 +41,14 @@ export const milkyWayFeature = feature({
   id: 'milkyWay',
   needs: ['cards', 'camera'],
   picks: 'galaxy',
-  watches: (state) => [state.layers, state.mode, state.ma, state.culture, state.constellation],
+  watches: (state) => [
+    state.layers,
+    state.mode,
+    state.ma,
+    state.culture,
+    state.constellation,
+    state.centre,
+  ],
   mount(context) {
     let picked: string | null = null;
     let last: ViewState | null = null;
@@ -75,6 +83,7 @@ export const milkyWayFeature = feature({
       context.camera.setCamera(to);
     };
     const go: GalaxyGoes = {
+      goInside: goInside(context),
       towardsCentre: fly(towardsCentre),
       faceOn: fly(faceOn),
       solarSystem: () => {
@@ -95,6 +104,8 @@ export const milkyWayFeature = feature({
     };
     // A constellation's figure in 3D, among its stars (`figureView.ts`).
     const figures = figureView(context, fly);
+    // Sagittarius A* close up, its stars going round it (`centreView.ts`).
+    const centre = centreView(context);
     const evidence = evidenceOnce(context.base, context.fetchJson);
     return {
       show(state, jdTT) {
@@ -106,14 +117,16 @@ export const milkyWayFeature = feature({
         // The Galaxy in space: on the globe, at the moment shown, deep time's or today's.
         const sunKm = sunPositionJ2000(jdTT as JulianDay);
         const globe = state.mode === 'globe';
-        galaxy.update(globe ? { ma: state.ma ?? 0, sunKm } : null);
+        galaxy.update(globe ? { ma: state.ma ?? 0, sunKm, atCentre: state.centre !== null } : null);
         // The stars as they are now: not in deep time.
         stars.update(globe && (state.ma ?? 0) === 0 ? { sunKm } : null);
         figures.show(state, sunKm, before === null);
+        centre.show(state, jdTT, sunKm, before === null);
       },
       pick(id) {
-        if (id === 'figure') {
-          figures.pick();
+        // A figure's name, or a name among the black hole's stars.
+        if (id === 'figure' || id.startsWith('centre-')) {
+          (id === 'figure' ? figures : centre).pick();
           return;
         }
         // The black hole's card waits for its pictures; without them, it shows all the same.

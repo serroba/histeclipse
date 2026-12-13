@@ -85,6 +85,15 @@ describe('the Galaxy in the globe’s own space', () => {
     for (const { scene: at } of last) {
       expect(at.distanceTo(camera.position)).toBeCloseTo(1e6, 0);
     }
+    // At the black hole: its glow and the names left out, the stars kept.
+    layer.update({ ma: 0, sunKm: SUN_KM, atCentre: true });
+    const named = [
+      ...container.querySelectorAll<HTMLElement>('[data-testid="galaxy-labels"] button'),
+    ];
+    expect(named.every((label) => label.hidden === true)).toBe(true);
+    expect(galaxy?.children.find((child) => !(child instanceof Points))?.visible).toBe(false);
+    expect(galaxy?.visible).toBe(true);
+    layer.update({ ma: 0, sunKm: SUN_KM });
     // Back in, among the planets: gone, and the markers back.
     camera.position.set(0, 0, 1e5);
     frame();

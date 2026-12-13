@@ -38,6 +38,9 @@ type Triple = readonly [number, number, number];
 export interface GalaxyInput {
   readonly ma: number;
   readonly sunKm: Triple;
+  /** The camera is at the black hole (`centreLayer.ts`): its glow, blown up there, and the
+   * Galaxy's names are left out, the stars kept round about. */
+  readonly atCentre?: boolean;
 }
 
 /** Each population's colour, linear RGB, and how bright its points are drawn. */
@@ -164,10 +167,13 @@ export const galaxyLayer: LayerFactory<GalaxyInput | null> = (host) => {
     galactic(now >= 0.9);
     old.material.opacity = now;
     glow.material.opacity = now * 0.8;
+    glow.visible = input?.atCentre !== true;
     patterns.material.opacity = now * (input === null ? 0 : patternsShown(input.ma));
     // Named once all but whole in view.
     labels.show(
-      input === null || now < 0.9 ? null : galaxyNames(input.ma, patternsShown(input.ma) > 0.5),
+      input === null || now < 0.9 || input.atCentre === true
+        ? null
+        : galaxyNames(input.ma, patternsShown(input.ma) > 0.5),
       group.matrix,
     );
     host.requestRender();

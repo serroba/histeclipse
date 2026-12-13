@@ -33,6 +33,8 @@
  *   its own (no `t`, `ma` or `cam`) opens that destination.
  * - `constellation` is a figure of the sky's culture shown in 3D, in space among its stars, by
  *   the end of its id: `Ori` (Orion, modern), or `001` with `culture=chinese`. Absent shows none.
+ * - `centre` is `sgra` to go in to Sagittarius A*, the black hole at the Galaxy's centre, with
+ *   the stars seen going round it. Absent goes nowhere near it.
  * - `dated` names a dating method (#1485), such as `u-th`: the layers that can (the volcanoes,
  *   Humans, Caves, Impacts, Fossils, Ancient genomes) show only the records that method dated.
  *   Absent shows them all.
@@ -72,6 +74,10 @@ interface CameraOn {
   /** A craft's GCAT id, or a telescope's id in the record; lower case. */
   readonly id: string;
 }
+
+/** What can be gone in to at the Galaxy's centre: Sagittarius A*, the black hole. */
+const CENTRES = ['sgra'] as const;
+type Centre = (typeof CENTRES)[number];
 
 /** The end of a sky culture's figure id: `Ori`, `UMa`, `001`. */
 const FIGURE_ID = /^[A-Za-z0-9_-]{1,16}$/;
@@ -123,6 +129,8 @@ export interface DisplayState {
   readonly dated: MethodId | null;
   /** The culture's figure shown in 3D among its stars, by the end of its id; null for none. */
   readonly constellation: string | null;
+  /** The black hole at the Galaxy's centre, gone in to with its stars; null for not. */
+  readonly centre: Centre | null;
 }
 
 export const DISPLAY_DEFAULTS: DisplayState = {
@@ -139,6 +147,7 @@ export const DISPLAY_DEFAULTS: DisplayState = {
   stand: 'orbit',
   dated: null,
   constellation: null,
+  centre: null,
 };
 
 export const DISPLAY_PARAMS: Params<DisplayState> = {
@@ -203,5 +212,14 @@ export const DISPLAY_PARAMS: Params<DisplayState> = {
       return raw;
     },
     format: (id) => id,
+  },
+  centre: {
+    key: 'centre',
+    parse: (raw) => {
+      const centre = CENTRES.find((name) => name === raw.toLowerCase());
+      if (centre === undefined) throw new Error('expected sgra, the black hole at the centre');
+      return centre;
+    },
+    format: (centre) => centre,
   },
 };

@@ -96,7 +96,7 @@ function segments(positions: number[], material: LineBasicMaterial, colours?: nu
   return new LineSegments(geometry, material);
 }
 
-export const figureLayer = needing(['holdFigure'], (host): GlobeLayer<FigureInput | null> => {
+export const figureLayer = needing(['holdPoint'], (host): GlobeLayer<FigureInput | null> => {
   const group = new Group();
   group.name = 'constellation-in-space';
   group.matrixAutoUpdate = false;
@@ -152,7 +152,7 @@ export const figureLayer = needing(['holdFigure'], (host): GlobeLayer<FigureInpu
       if (next === null || toScene === null) {
         group.visible = false;
         labels.show(null, group.matrix);
-        host.holdFigure(null);
+        host.holdPoint('figure', null);
         host.requestRender();
         return;
       }
@@ -167,7 +167,7 @@ export const figureLayer = needing(['holdFigure'], (host): GlobeLayer<FigureInpu
       const middle = middleOf(next.figure);
       labels.show([{ key: 'figure', name: next.figure.name, at: middle }], group.matrix);
       // The camera orbits its middle.
-      host.holdFigure(new Vector3(...middle).applyMatrix4(group.matrix));
+      host.holdPoint('figure', new Vector3(...middle).applyMatrix4(group.matrix));
       host.requestRender();
     },
   };

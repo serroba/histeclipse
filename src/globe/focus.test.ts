@@ -2,7 +2,7 @@ import { PerspectiveCamera, Quaternion, Vector3 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 
 import { BODY_RADIUS } from './bodyRadius';
-import { craftFocus, focusFrames, focusOf, isCraft, nearest, nearPlane } from './focus';
+import { craftFocus, focusFrames, focusOf, isCraft, isPoint, nearest, nearPlane } from './focus';
 
 const moon = { position: new Vector3(60, 0, 0), rotation: new Quaternion() };
 const webb = {
@@ -26,7 +26,7 @@ function frames(moved?: (move: () => void) => void) {
 
 describe('what the camera centres on (#796)', () => {
   it('Given a view, Then its focus is the craft named, else the body', () => {
-    const none = { on: null, constellation: null, ma: null };
+    const none = { on: null, constellation: null, centre: null, ma: null };
     expect(focusOf({ ...none, focus: 'moon' })).toBe('moon');
     expect(
       focusOf({
@@ -41,6 +41,12 @@ describe('what the camera centres on (#796)', () => {
     expect(focusOf({ ...none, focus: 'earth', constellation: 'Ori', ma: 0 })).toBe('figure');
     expect(focusOf({ ...none, focus: 'earth', constellation: 'Ori', ma: 66 })).toBe('earth');
     expect(focusOf({ ...none, focus: 'mars', constellation: 'Ori' })).toBe('mars');
+    // The black hole gone in to, from Earth, today: it, before any figure.
+    expect(focusOf({ ...none, focus: 'earth', centre: 'sgra', constellation: 'Ori' })).toBe(
+      'centre',
+    );
+    expect(focusOf({ ...none, focus: 'earth', centre: 'sgra', ma: 66 })).toBe('earth');
+    expect(focusOf({ ...none, focus: 'earth' })).toBe('earth');
     expect(craftFocus('S20580')).toBe('craft:s20580');
     expect(isCraft('craft:d01093')).toBe(true);
     expect(isCraft('mars')).toBe(false);
@@ -85,7 +91,7 @@ describe('what the camera centres on (#796)', () => {
     expect(all.ready('figure')).toBe(false);
     expect(all.frame('figure').position.length()).toBe(0);
     const middle = new Vector3(1e10, 0, 0);
-    all.holdFigure(middle);
+    all.holdPoint('figure', middle);
     expect(moved).toHaveBeenCalledOnce();
     expect(all.ready('figure')).toBe(true);
     expect(all.frame('figure').position).toBe(middle);
@@ -93,8 +99,15 @@ describe('what the camera centres on (#796)', () => {
     expect(all.radius('figure')).toBe(BODY_RADIUS.earth);
     expect(all.body('figure')).toBe('earth');
     expect(nearest('figure', false)).toBe(1e7);
-    all.holdFigure(null);
+    all.holdPoint('figure', null);
     expect(all.ready('figure')).toBe(false);
+    // The black hole is held apart from the figure, and come nearer.
+    all.holdPoint('centre', middle);
+    expect(all.ready('centre')).toBe(true);
+    expect(all.ready('figure')).toBe(false);
+    expect(isPoint('centre')).toBe(true);
+    expect(isPoint('earth')).toBe(false);
+    expect(nearest('centre', false)).toBe(2.5e4);
   });
 
   it('Given a craft, Then the camera comes just clear of it; Earth with tiles, nearest of the bodies', () => {

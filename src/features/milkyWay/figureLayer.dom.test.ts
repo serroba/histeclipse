@@ -50,7 +50,7 @@ function host(toScene: ((km: Triple) => Triple) | null) {
   const scene = new Scene();
   const container = document.createElement('div');
   const hooks: (() => void)[] = [];
-  const holdFigure = vi.fn<(middle: Vector3 | null) => void>();
+  const holdPoint = vi.fn<(focus: string, at: Vector3 | null) => void>();
   const laidOut: { scene: Vector3 }[][] = [];
   const fake = {
     scene,
@@ -63,12 +63,12 @@ function host(toScene: ((km: Triple) => Triple) | null) {
     },
     requestRender: vi.fn(),
     spaceToScene: () => toScene,
-    holdFigure,
-  } as unknown as LayerHost<'holdFigure'>;
+    holdPoint,
+  } as unknown as LayerHost<'holdPoint'>;
   const frame = () => {
     for (const hook of hooks) hook();
   };
-  return { fake, scene, container, laidOut, frame, holdFigure };
+  return { fake, scene, container, laidOut, frame, holdPoint };
 }
 
 const SUN_KM: Triple = [1.2e8, -8e7, -3.5e7];
@@ -76,7 +76,7 @@ const toScene = (km: Triple): Triple => [km[0] / 6378, km[1] / 6378, km[2] / 637
 
 describe('a figure in the globe’s own space', () => {
   it('draws it on the Galaxy’s layer, placed about the Sun, named at its middle', () => {
-    const { fake, scene, container, laidOut, frame, holdFigure } = host(toScene);
+    const { fake, scene, container, laidOut, frame, holdPoint } = host(toScene);
     const layer = figureLayer(fake);
     const group = scene.getObjectByName('constellation-in-space');
     expect(group?.visible).toBe(false);
@@ -93,7 +93,7 @@ describe('a figure in the globe’s own space', () => {
     const middle = new Vector3(10 / 3, 100 / 3, 200 / 3).applyMatrix4(
       group?.matrix ?? new Matrix4(),
     );
-    const held = holdFigure.mock.calls.at(-1)?.[0];
+    const held = holdPoint.mock.calls.at(-1)?.[1];
     expect(held?.distanceTo(middle)).toBeLessThan(1e-6 * middle.length());
     const name = () => container.querySelector<HTMLElement>('.figure-space-name');
     expect([name()?.textContent, name()?.dataset['pick']]).toEqual(['Test', 'galaxy:figure']);
@@ -110,7 +110,7 @@ describe('a figure in the globe’s own space', () => {
     // None: hidden, its name gone.
     layer.update(null);
     expect(group?.visible).toBe(false);
-    expect(holdFigure).toHaveBeenLastCalledWith(null);
+    expect(holdPoint).toHaveBeenLastCalledWith('figure', null);
   });
 
   it('waits for the scene’s map of space', () => {
