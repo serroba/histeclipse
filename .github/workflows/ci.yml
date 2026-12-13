@@ -84,7 +84,8 @@ jobs:
       - run: pnpm lint
       # Mistakes in the CSS beside each component (#489).
       - run: pnpm lint:css
-      # A study named in the prose links to its DOI (#1620); the coverage run runs it too.
+      # A study named anywhere in the project links to its DOI (#1620, #1643): every tracked file,
+      # a baseline per area (src/sources/citeBaseline.json). Only here, not in the coverage run.
       - run: pnpm lint:cite
       # Unused files, exports and dependencies (#489).
       - run: pnpm knip
