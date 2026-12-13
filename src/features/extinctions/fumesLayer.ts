@@ -113,9 +113,13 @@ interface Plumes {
   readonly dispose: () => void;
 }
 
-/** Sprite sizes off the camera at which a sprite is gone, and from which it is drawn in full. */
+/** Sprite sizes off the camera at which a sprite is gone; from twice that it is drawn in full. */
 const NEAR_GONE = 3;
-const NEAR_FULL = 6;
+/**
+ * A vent's glow is gone sooner (#1667): the molten lava at the vent shows under it, so close up
+ * it would only blur that.
+ */
+const GLOW_GONE = 8;
 const cameraAt = new Vector3();
 const spriteAt = new Vector3();
 
@@ -124,13 +128,13 @@ const spriteAt = new Vector3();
  * the view and hide the lava's skin under it. Its opacity is scaled only while it is drawn, so
  * what the layer sets stays as it is.
  */
-export function fadeNear(sprite: Sprite): void {
+export function fadeNear(sprite: Sprite, gone = NEAR_GONE): void {
   let set = 0;
   sprite.onBeforeRender = (_renderer, _scene, camera) => {
     set = sprite.material.opacity;
     const size = Math.max(sprite.scale.x, 1e-6);
     const away = camera.getWorldPosition(cameraAt).distanceTo(sprite.getWorldPosition(spriteAt));
-    const t = Math.min(1, Math.max(0, (away / size - NEAR_GONE) / (NEAR_FULL - NEAR_GONE)));
+    const t = Math.min(1, Math.max(0, (away / size - gone) / gone));
     sprite.material.opacity = set * t * t * (3 - 2 * t);
   };
   sprite.onAfterRender = () => {
@@ -138,10 +142,15 @@ export function fadeNear(sprite: Sprite): void {
   };
 }
 
-function sprites(count: number, material: () => SpriteMaterial, group: Group): Sprite[] {
+function sprites(
+  count: number,
+  material: () => SpriteMaterial,
+  group: Group,
+  gone = NEAR_GONE,
+): Sprite[] {
   return Array.from({ length: count }, () => {
     const sprite = new Sprite(material());
-    fadeNear(sprite);
+    fadeNear(sprite, gone);
     group.add(sprite);
     return sprite;
   });
@@ -169,6 +178,7 @@ function makePlumes(): Plumes {
         opacity: 0,
       }),
     group,
+    GLOW_GONE,
   );
   const drops = sprites(
     VENTS * DROPS,
