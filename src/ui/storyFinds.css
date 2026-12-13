@@ -1,6 +1,7 @@
 /* A deep-time story's finds on the globe (#1575, #1599): a dot for each, its colour (`--find`)
    the story's own, named beside it; tap for its card. The globe behind is dark in either theme,
-   as for the extinctions' marks. A hatched dot is argued, in either story, in the story's colour for it. */
+   as for the extinctions' marks. A hatched dot is argued, in either story, in the story's colour for it.
+   A dashed outline is disputed; hollow and dashed, withdrawn (#1765). */
 .empire-label.find-mark {
   --find: rgb(150 160 175);
 
@@ -35,4 +36,15 @@
 .empire-label.find-mark.is-argued,
 .finds-dot.is-argued {
   background: repeating-linear-gradient(45deg, var(--find) 0 2px, transparent 2px 4px);
+}
+
+.empire-label.find-mark.is-disputed,
+.finds-dot.is-disputed {
+  border-style: dashed;
+}
+
+.empire-label.find-mark.is-withdrawn,
+.finds-dot.is-withdrawn {
+  border-style: dashed;
+  background: transparent;
 }

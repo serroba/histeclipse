@@ -69,6 +69,14 @@ export const PalaeozoicFindsSchema = storyFindsSchema(541);
  */
 export const EdiacaranFindsSchema = storyFindsSchema(635);
 
+/**
+ * First life's (#1765), the earliest traces of life: finds back to about 4,400 Ma, the oldest
+ * zircons', the Jack Hills graphite (about 4,100 Ma) the oldest. No plate model reaches so far,
+ * so each place is today's at every step. The same contract as the others', reaching further
+ * back; theirs are unchanged.
+ */
+export const FirstLifeFindsSchema = storyFindsSchema(4400);
+
 export type StoryFinds = v.InferOutput<typeof StoryFindsSchema>;
 export type StoryFindSite = StoryFinds['sites'][number];
 

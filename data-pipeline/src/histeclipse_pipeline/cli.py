@@ -50,6 +50,7 @@ from histeclipse_pipeline.feathers import fetch_feathers
 from histeclipse_pipeline.figure_depths import fetch_figure_depths
 from histeclipse_pipeline.find_figures import write_find_figures
 from histeclipse_pipeline.first_animals import fetch_first_animals
+from histeclipse_pipeline.first_life import write_first_life
 from histeclipse_pipeline.flight import fetch_flight
 from histeclipse_pipeline.flowers import fetch_flowers
 from histeclipse_pipeline.fossils import fetch_fossils
@@ -445,6 +446,12 @@ def first_animals(args: Arguments) -> int:  # pragma: no cover - needs network a
     """Write the first animals' finds' places, and where each lay at its time (PALEOMAP)."""
     count = fetch_first_animals(args.out)
     return _say(f"wrote {count} first animals' finds' places to {args.out}")
+
+
+def first_life(args: Arguments) -> int:  # pragma: no cover - writes the site's file
+    """Write First life's finds' places, each where it lies today (no plate model reaches)."""
+    count = write_first_life(args.out)
+    return _say(f"wrote {count} first life finds' places to {args.out}")
 
 
 def flight(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1323,6 +1330,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "first-animals": (
         first_animals,
         "write the first animals' finds' places, and where each lay at its time (PALEOMAP)",
+        "output JSON file",
+    ),
+    "first-life": (
+        first_life,
+        "write First life's finds' places, each where it lies today (no plate model reaches)",
         "output JSON file",
     ),
     "synapsids": (

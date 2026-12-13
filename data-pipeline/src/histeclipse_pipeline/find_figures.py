@@ -2,7 +2,7 @@
 
 A find in a story of finds (the feathered animals', the flowers', the trees', the four-limbed
 animals', the animals that went back to the sea, the first animals, the road to mammals, flight,
-four times) names the picture its card shows, chosen by hand: a Commons file
+four times, first life) names the picture its card shows, chosen by hand: a Commons file
 (``commons: 'Sinosauropteryx GMV 2124.jpg'``),
 or a figure of its own paper, cropped into the repository when the paper is open (CC BY). For
 each Commons file named, this looks up its thumbnail, size, author, licence and file page, and
@@ -42,6 +42,7 @@ STORIES = (
     "firstAnimals",
     "synapsids",
     "flight",
+    "firstLife",
 )
 
 type Fetch = Callable[[str], object]

@@ -15,6 +15,7 @@ import { SEA_RETURNS_STORY } from '../seaReturns';
 import { FIRST_ANIMALS_STORY } from '../firstAnimals';
 import { SYNAPSIDS_STORY } from '../synapsids';
 import { FLIGHT_STORY } from '../flight';
+import { FIRST_LIFE_STORY } from '../firstLife';
 import type { FinderStory } from '../feature';
 import { marksAt } from './marks';
 import type { LifeMarks } from './marksLayer';
@@ -807,5 +808,21 @@ describe('Flight, four times the finder offers (#1763)', () => {
     expect(state.life).toBeNull();
     expect(state.layers.has('flight')).toBe(true);
     expect(mounted.playFrom).toHaveBeenCalledExactlyOnceWith(330, 'all', 2);
+  });
+});
+
+describe('First life the finder offers (#1765)', () => {
+  it('Given an animal’s story told, When “First life” is chosen, Then the layer is on, and deep time plays from 4,150 Ma on all of Earth’s history, faster than the others', async () => {
+    const mounted = mount({}, false, [FLIGHT_STORY, FIRST_LIFE_STORY]);
+    await mounted.told(LION, 10, 'Lion');
+    mounted.part.button.click();
+    await vi.waitFor(() => {
+      expect(mounted.one('.life-finder [data-story="firstLife"]')).not.toBeNull();
+    });
+    mounted.one('.life-finder [data-story="firstLife"]')?.click();
+    const state = mounted.store.get();
+    expect(state.life).toBeNull();
+    expect(state.layers.has('firstLife')).toBe(true);
+    expect(mounted.playFrom).toHaveBeenCalledExactlyOnceWith(4150, 'eons', 20);
   });
 });

@@ -20,6 +20,7 @@ import { SEA_RETURNS_STORY, seaReturnsFeature } from './seaReturns';
 import { FIRST_ANIMALS_STORY, firstAnimalsFeature } from './firstAnimals';
 import { SYNAPSIDS_STORY, synapsidsFeature } from './synapsids';
 import { FLIGHT_STORY, flightFeature } from './flight';
+import { FIRST_LIFE_STORY, firstLifeFeature } from './firstLife';
 import { fossilsFeature } from './fossils';
 import { genomesFeature } from './genomes';
 import { humansFeature } from './humans';
@@ -72,6 +73,7 @@ export const FINDER_STORIES: readonly FinderStory[] = [
   FIRST_ANIMALS_STORY,
   SYNAPSIDS_STORY,
   FLIGHT_STORY,
+  FIRST_LIFE_STORY,
 ];
 
 export const FEATURES: readonly Feature[] = [
@@ -87,6 +89,7 @@ export const FEATURES: readonly Feature[] = [
   firstAnimalsFeature,
   synapsidsFeature,
   flightFeature,
+  firstLifeFeature,
   snowballFeature,
   spacecraftFeature,
   asteroidsFeature,

@@ -13,6 +13,7 @@ import { SEA_RETURNS_STORY } from '../seaReturns';
 import { FIRST_ANIMALS_STORY } from '../firstAnimals';
 import { SYNAPSIDS_STORY } from '../synapsids';
 import { FLIGHT_STORY } from '../flight';
+import { FIRST_LIFE_STORY } from '../firstLife';
 import type { FinderStory } from '../feature';
 import { createLifeFinder, described, storyAsked } from './finder';
 import { loadLifePictures, type LifePictures } from './lifePictures';
@@ -579,5 +580,48 @@ describe('Flight, four times beside the others (#1763)', () => {
     await settled();
     dialog.querySelector<HTMLButtonElement>('[data-story="flight"]')?.click();
     expect(onStory).toHaveBeenCalledExactlyOnceWith(FLIGHT_STORY);
+  });
+});
+
+describe('First life beside the others (#1765)', () => {
+  const withAll = () =>
+    opened(undefined, undefined, [
+      FEATHERS_STORY,
+      FLOWERS_STORY,
+      TREES_STORY,
+      TETRAPODS_STORY,
+      SEA_RETURNS_STORY,
+      FIRST_ANIMALS_STORY,
+      SYNAPSIDS_STORY,
+      FLIGHT_STORY,
+      FIRST_LIFE_STORY,
+    ]);
+
+  it('offers all nine before anything is typed, First life last', async () => {
+    const { finder, stories } = withAll();
+    finder.open();
+    await settled();
+    expect(stories().at(-1)).toBe('First life');
+    expect(stories()).toHaveLength(9);
+  });
+
+  it('offers First life for words about the earliest life, and not for flight', async () => {
+    const { finder, stories, type } = withAll();
+    finder.open();
+    await settled();
+    for (const query of ['first life', 'stromatolite', 'LUCA', 'Strelley Pool', 'Apex chert']) {
+      type(query);
+      expect(stories(), query).toEqual(['First life']);
+    }
+    type('pterosaur');
+    expect(stories()).toEqual(['Flight, four times']);
+  });
+
+  it('hands on First life chosen', async () => {
+    const { finder, dialog, onStory } = withAll();
+    finder.open();
+    await settled();
+    dialog.querySelector<HTMLButtonElement>('[data-story="firstLife"]')?.click();
+    expect(onStory).toHaveBeenCalledExactlyOnceWith(FIRST_LIFE_STORY);
   });
 });
