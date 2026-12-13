@@ -8,6 +8,7 @@
  * DOM glue; the part (`index.ts`) says what each control does.
  */
 
+import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { createStoryPlay, type StoryPlay } from '../../ui/transport';
 import type { WaveEvent } from './events';
@@ -153,7 +154,7 @@ export function createWaveStage(why: HTMLElement, controls: StageControls): Wave
     moment,
     play,
     showChapter(shown) {
-      about.textContent = told?.about[shown] ?? '';
+      about.replaceChildren(...citedText(told?.about[shown] ?? ''));
       for (const { chapter, made } of chapters) {
         made.setAttribute('aria-pressed', String(chapter === shown));
       }

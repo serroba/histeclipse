@@ -50,6 +50,21 @@ describe('what the citation lint reads (#1643)', () => {
     expect(codeStrings(code)).toEqual(['Allen & Etienne', 'x ', ' Cox et al.']);
   });
 
+  it('Given code, Then a link’s label beside its DOI is not read, and one beside another link is', () => {
+    const code = [
+      "const a = { label: 'Kasen et al. 2017', href: 'https://doi.org/10.1038/nature24453' };",
+      "const b = { label: 'Cox et al.', href: 'https://example.org' };",
+      "const c = { note: 'Hoffman et al.', href: 'https://doi.org/10.1/x' };",
+    ].join('\n');
+    expect(codeStrings(code)).toEqual([
+      'https://doi.org/10.1038/nature24453',
+      'Cox et al.',
+      'https://example.org',
+      'Hoffman et al.',
+      'https://doi.org/10.1/x',
+    ]);
+  });
+
   it('Given JSON, Then a study named beside its DOI and a picture’s maker are not read', () => {
     const value = {
       claim: 'A jaw (Villmoare et al.)',

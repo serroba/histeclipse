@@ -185,19 +185,19 @@ export const PLANET_PICTURES: Readonly<Record<AnyPlanet, PlanetPicture>> = {
     map: 'textures/planets/saturn-2048.jpg',
     sharp: 'textures/planets/saturn-3600.jpg',
     caption:
-      'Pictured: Cassini’s map of the cloud tops on 11 August 2011, the great northern storm of 2010–11 trailing round the planet; the poles and the strip in the rings’ shadow, not imaged, are filled with the colour of the nearest latitude. NASA/JPL/Space Science Institute; Li, West, Jiang & Knowles (NASA PDS, 2023). The rings: how much light gets through each, as Voyager 2 measured it watching a star pass behind them (1981), in the colours Cassini saw them (2004). NASA/JPL/Space Science Institute.',
+      'Pictured: Cassini’s map of the cloud tops on 11 August 2011, the great northern storm of 2010–11 trailing round the planet; the poles and the strip in the rings’ shadow, not imaged, are filled with the colour of the nearest latitude. NASA/JPL/Space Science Institute; [Li, West, Jiang & Knowles (NASA PDS, 2023)](cassiniSaturn). The rings: how much light gets through each, as Voyager 2 measured it watching a star pass behind them (1981), in the colours Cassini saw them (2004). NASA/JPL/Space Science Institute.',
   },
   uranus: {
     map: null,
     sharp: null,
     caption:
-      'Pictured: a plain colour, the pale greenish blue of its haze as the eye would see it, worked out from Hubble’s and the Very Large Telescope’s spectra. No map of the whole planet exists: only Voyager 2 has been (1986), and saw the side then in sunlight. Irwin et al. (2024), MNRAS 527, 11521, CC BY 4.0. The rings: its ten narrow ones, each a line at its measured distance, drawn far brighter than they are: the widest is under 100 km across, and they are as dark as coal. NASA’s Uranus Rings Fact Sheet.',
+      'Pictured: a plain colour, the pale greenish blue of its haze as the eye would see it, worked out from Hubble’s and the Very Large Telescope’s spectra. No map of the whole planet exists: only Voyager 2 has been (1986), and saw the side then in sunlight. [Irwin et al. (2024)](irwin2024), MNRAS 527, 11521, CC BY 4.0. The rings: its ten narrow ones, each a line at its measured distance, drawn far brighter than they are: the widest is under 100 km across, and they are as dark as coal. NASA’s Uranus Rings Fact Sheet.',
   },
   neptune: {
     map: null,
     sharp: null,
     caption:
-      'Pictured: a plain colour, as the eye would see it: nearly Uranus’s, a little bluer. The deep blue of Voyager 2’s pictures (1989) was stretched to show its clouds. No map of the whole planet exists. Irwin et al. (2024), MNRAS 527, 11521, CC BY 4.0. The rings: three narrow ones as lines and two faint sheets of dust as bands, each at its measured distance, drawn far brighter than they are; the arcs in the outermost, Adams, are not shown. NASA’s Neptunian Rings Fact Sheet.',
+      'Pictured: a plain colour, as the eye would see it: nearly Uranus’s, a little bluer. The deep blue of Voyager 2’s pictures (1989) was stretched to show its clouds. No map of the whole planet exists. [Irwin et al. (2024)](irwin2024), MNRAS 527, 11521, CC BY 4.0. The rings: three narrow ones as lines and two faint sheets of dust as bands, each at its measured distance, drawn far brighter than they are; the arcs in the outermost, Adams, are not shown. NASA’s Neptunian Rings Fact Sheet.',
   },
 };
 
@@ -317,7 +317,7 @@ export const PLANET_VIEWS: Readonly<Record<AnyPlanet | 'moon', readonly PlanetVi
       map: 'textures/moon-minerals-2048.jpg',
       sharp: 'textures/moon-minerals-4096.jpg',
       caption:
-        'Pictured: Clementine’s colour-ratio map (1994). Not true colour: each colour is a ratio of light in three filters (415, 750 and 1000 nm), chosen to tell the Moon’s rocks apart, as the key shows. Black strips are gaps in the coverage. NASA/DoD/USGS; Lucey, Blewett & Jolliff (2000).',
+        'Pictured: Clementine’s colour-ratio map (1994). Not true colour: each colour is a ratio of light in three filters (415, 750 and 1000 nm), chosen to tell the Moon’s rocks apart, as the key shows. Black strips are gaps in the coverage. NASA/DoD/USGS; [Lucey, Blewett & Jolliff (2000)](lucey2000).',
       rockKey: 'moon',
     },
   ],

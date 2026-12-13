@@ -167,7 +167,7 @@ function modelSlot(dialog: HTMLDialogElement): {
         'figure',
         { class: 'marker-card-model' },
         host,
-        element('figcaption', {}, model.caption),
+        element('figcaption', {}, ...citedText(model.caption)),
       );
       drawn = { model, figure, host, stop: null };
       return [figure];

@@ -8,6 +8,7 @@
  */
 
 import type { ShowerStep } from '../../globe/showerSteps';
+import { plainText } from '../../sources/cite';
 import './sunDiagram.css';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -126,7 +127,8 @@ export function sunDiagram(step: ShowerStep): SVGElement | null {
       svg(
         'text',
         { x: '420', y: '122', class: 'sun-note' },
-        'Mitalas & Sills 1992; quick estimates give ten times less',
+        // A picture (role img) holds no link: the step's caption beside it links the study.
+        plainText('[Mitalas & Sills 1992](mitalasSills1992); quick estimates give ten times less'),
       ),
     );
     return root;

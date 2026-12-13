@@ -96,7 +96,7 @@ export function impactorText(crater: string, finalKm: number): string {
   });
   const rounded = size < 1 ? `${String(Math.round(size * 1000))} m` : `${size.toPrecision(2)} km`;
   const angle = approach.studied
-    ? `coming in at ${String(approach.angleDegrees)}° from the north-east, as Collins et al. (2020) found`
+    ? `coming in at ${String(approach.angleDegrees)}° from the north-east, as [Collins et al. (2020)](collins2020) found`
     : `assuming the most likely angle, ${String(approach.angleDegrees)}°`;
-  return `About ${rounded} across, by the crater-scaling laws of Collins et al. (2005), for a stony body at ${String(TYPICAL_IMPACT.speedKmS)} km/s ${angle}. An estimate: the real size, speed and angle are rarely known.`;
+  return `About ${rounded} across, by the crater-scaling laws of [Collins et al. (2005)](collins2005), for a stony body at ${String(TYPICAL_IMPACT.speedKmS)} km/s ${angle}. An estimate: the real size, speed and angle are rarely known.`;
 }

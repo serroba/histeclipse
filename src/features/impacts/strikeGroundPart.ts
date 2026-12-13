@@ -4,6 +4,8 @@
  * land and the tsunami's crests over the sea. The tsunami needs deep time's heights to know sea
  * from land, so it is drawn only where they are (`paleoActive`). Its uniforms are set from
  * `strikeGround` by `strikeGroundLayer.ts`.
+ *
+ * The ejecta blanket thins as the cube of distance from the rim (McGetchin, Settle & Head 1973).
  */
 
 import { Vector3, type IUniform } from 'three';
@@ -50,7 +52,7 @@ export const STRIKE_GROUND_PART: EarthPart<StrikeGroundUniforms> = {
     float close = 1.0 - smoothstep(1.3, 1.7, away);
     if (middle <= 0.0) return color;
 
-    // The ejecta blanket: thinning as the cube of distance from the rim (McGetchin et al. 1973),
+    // The ejecta blanket: thinning as the cube of distance from the rim (see the file's head),
     // drawn by the logarithm of its thickness, a centimetre to a kilometre.
     float r = max(km, 100.0) / 100.0;
     float metres = 0.14 * pow(100000.0, 0.74) / (r * r * r);

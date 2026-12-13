@@ -267,7 +267,7 @@ export const MOON_VIEWS: Readonly<Partial<Record<MoonName, readonly PlanetView[]
       map: 'textures/moons/titan-radar-2048.jpg',
       sharp: 'textures/moons/titan-radar-4096.jpg',
       caption:
-        'Pictured: the ground as Cassini’s radar imaged it, through haze and cloud, from 2004 to its flyby T104 (2014), mosaicked by the Cassini SAR Team and USGS Astrogeology (2015), a preliminary map. The radar saw about three-fifths of Titan; black where it never looked. Rough or tilted ground is bright; smooth ground dark: the seas and lakes of liquid methane and ethane near the north pole, and the long dunes near the equator. NASA/JPL-Caltech/ASI/USGS.',
+        'Pictured: the ground as Cassini’s radar imaged it, through haze and cloud, from 2004 to its flyby T104 (2014), mosaicked by the Cassini SAR Team and [USGS Astrogeology (2015)](cassiniTitanRadar), a preliminary map. The radar saw about three-fifths of Titan; black where it never looked. Rough or tilted ground is bright; smooth ground dark: the seas and lakes of liquid methane and ethane near the north pole, and the long dunes near the equator. NASA/JPL-Caltech/ASI/USGS.',
     },
     {
       key: 'haze',

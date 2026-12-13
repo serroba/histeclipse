@@ -14,6 +14,7 @@ import {
   type StepStart,
   type Story,
 } from '../../globe/showerSteps';
+import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { createStoryPlay } from '../../ui/transport';
 import { reactionDiagram } from './reactionDiagram';
@@ -139,7 +140,7 @@ export function createShowerStage(
       return !root.hasAttribute('hidden');
     },
     render(state, text) {
-      caption.textContent = text;
+      caption.replaceChildren(...citedText(text));
       if (drawnFor !== state.step) {
         drawnFor = state.step;
         const drawn = drawnIn3d.has(state.step)

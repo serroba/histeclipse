@@ -49,7 +49,7 @@ function beforeImpact(fromSolids: (myr: number) => number): readonly EventPhase[
       'earth-grows',
       fromSolids(2),
       'Earth grows: how fast is argued',
-      'Fast: Earth sweeps up pebbles drifting through the gas, and has most of its mass within a few million years (Johansen et al.; Schiller et al., from calcium isotopes). Slow: embryos collide in giant impacts over tens of millions of years (Chambers & Wetherill), as the tungsten isotopes of Earth’s core suggest (Kleine et al.).',
+      'Fast: Earth sweeps up pebbles drifting through the gas, and has most of its mass within a few million years ([Johansen et al.](johansen2021); [Schiller et al.](schiller2018), from calcium isotopes). Slow: embryos collide in giant impacts over tens of millions of years ([Chambers & Wetherill](chambersWetherill1998)), as the tungsten isotopes of Earth’s core suggest ([Kleine et al.](kleine2009)).',
       ['johansen2021', 'schiller2018', 'chambersWetherill1998', 'kleine2009'],
     ),
     phase(
@@ -68,21 +68,21 @@ const FROM_IMPACT: readonly EventPhase[] = [
     'impact',
     0,
     'The giant impact: how it went is argued',
-    'In the canonical case, Theia strikes a glancing blow; its core sinks into Earth’s, and molten and vaporised rock is thrown into orbit (Canup & Asphaug). The Moon’s isotopes match Earth’s too closely for that, so others are argued: a fast-spinning Earth (Ćuk & Stewart), two half-Earths (Canup), a vaporised, doughnut-shaped synestia (Lock et al.), or many smaller hits (Rufu et al.).',
+    'In the canonical case, Theia strikes a glancing blow; its core sinks into Earth’s, and molten and vaporised rock is thrown into orbit ([Canup & Asphaug](canup2001)). The Moon’s isotopes match Earth’s too closely for that, so others are argued: a fast-spinning Earth ([Ćuk & Stewart](cuk2012)), two half-Earths ([Canup](canup2012)), a vaporised, doughnut-shaped synestia ([Lock et al.](lock2018)), or many smaller hits ([Rufu et al.](rufu2017)).',
     ['canup2001', 'zhang2012', 'cuk2012', 'canup2012', 'lock2018', 'rufu2017'],
   ),
   phase(
     'disc',
     2 * HOUR,
     'A disc of debris',
-    'What stays in orbit settles into a disc of molten and vaporised rock within a few Earth radii, inside the distance where Earth’s tides would pull a moon apart. Earth spins in about five hours. Some of Theia may still lie at the base of Earth’s mantle, as its two large low-velocity provinces (Yuan et al.).',
+    'What stays in orbit settles into a disc of molten and vaporised rock within a few Earth radii, inside the distance where Earth’s tides would pull a moon apart. Earth spins in about five hours. Some of Theia may still lie at the base of Earth’s mantle, as its two large low-velocity provinces ([Yuan et al.](yuan2023)).',
     ['canup2004', 'yuan2023'],
   ),
   phase(
     'moon-gathers',
     DAY,
     'The Moon gathers: how fast is argued',
-    'Within hours, thrown straight into orbit (Kegerreis et al.); over a month to a year, from the disc (Ida, Canup & Stewart); or over about a century, as the disc inside the tidal limit spreads out (Salmon & Canup). It forms close, a few Earth radii away, so it fills many times as much of the sky as today, and moves outward as its tides slow Earth’s spin.',
+    'Within hours, thrown straight into orbit ([Kegerreis et al.](kegerreis2022)); over a month to a year, from the disc ([Ida, Canup & Stewart](ida1997)); or over about a century, as the disc inside the tidal limit spreads out ([Salmon & Canup](salmon2012)). It forms close, a few Earth radii away, so it fills many times as much of the sky as today, and moves outward as its tides slow Earth’s spin.',
     ['kegerreis2022', 'ida1997', 'salmon2012', 'canup2004'],
   ),
   phase(
@@ -96,7 +96,7 @@ const FROM_IMPACT: readonly EventPhase[] = [
     'moon-recedes',
     1e4 * YEAR,
     'The Moon draws away: how fast is argued',
-    'The tides the Moon raises on Earth slow Earth’s spin and push the Moon outward. With Earth’s mantle molten, the tides were strong: some put the Moon 30 to 40 Earth radii out within millions of years (Zahnle et al.; Farhat et al.), others only 7 to 9 by the time the magma ocean froze (Korenaga). Drawn between them, about 15 by ten million years; today it is 60.',
+    'The tides the Moon raises on Earth slow Earth’s spin and push the Moon outward. With Earth’s mantle molten, the tides were strong: some put the Moon 30 to 40 Earth radii out within millions of years ([Zahnle et al.](zahnle2015); [Farhat et al.](farhat2025)), others only 7 to 9 by the time the magma ocean froze ([Korenaga](korenaga2023)). Drawn between them, about 15 by ten million years; today it is 60.',
     ['zahnle2015', 'farhat2025', 'korenaga2023'],
   ),
   phase(
@@ -110,7 +110,7 @@ const FROM_IMPACT: readonly EventPhase[] = [
     'moon-crust',
     3 * MYR,
     'The Moon’s crust: how long it took is argued',
-    'The Moon is molten too. As its magma ocean cools, light rock floats up into the pale crust of its highlands. Mostly solid within about ten million years (Elkins-Tanton et al.), or, under an insulating crust, about two hundred million (Maurice et al.).',
+    'The Moon is molten too. As its magma ocean cools, light rock floats up into the pale crust of its highlands. Mostly solid within about ten million years ([Elkins-Tanton et al.](elkinsTanton2011)), or, under an insulating crust, about two hundred million ([Maurice et al.](maurice2020)).',
     ['elkinsTanton2011', 'maurice2020'],
   ),
 ];
@@ -164,7 +164,7 @@ function coming(theia: TheiaModel): EventPhase {
     'theia',
     -APPROACH,
     'Theia comes in',
-    `${words} When is argued: 4,510 million years ago, from the Moon’s oldest zircons (Barboni et al.), or nearer 4,350 million, from many lunar rocks (Borg & Carlson). The clock follows the date and the scenario chosen on the rail.`,
+    `${words} When is argued: 4,510 million years ago, from the Moon’s oldest zircons ([Barboni et al.](barboni2017)), or nearer 4,350 million, from many lunar rocks ([Borg & Carlson](borg2023)). The clock follows the date and the scenario chosen on the rail.`,
     [source, 'barboni2017', 'borg2023'],
   );
 }
