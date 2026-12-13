@@ -9,6 +9,7 @@ import { FEATHERS_STORY } from '../feathers';
 import { FLOWERS_STORY } from '../flowers';
 import { TREES_STORY } from '../trees';
 import { TETRAPODS_STORY } from '../tetrapods';
+import { SEA_RETURNS_STORY } from '../seaReturns';
 import type { FinderStory } from '../feature';
 import { createLifeFinder, described, storyAsked } from './finder';
 import { loadLifePictures, type LifePictures } from './lifePictures';
@@ -387,5 +388,49 @@ describe('the Four-limbed animals story beside the others (#1728)', () => {
     await settled();
     dialog.querySelector<HTMLButtonElement>('[data-story="tetrapods"]')?.click();
     expect(onStory).toHaveBeenCalledExactlyOnceWith(TETRAPODS_STORY);
+  });
+});
+
+describe('the Back to the water story beside the others (#1753)', () => {
+  const withAll = () =>
+    opened(undefined, undefined, [
+      FEATHERS_STORY,
+      FLOWERS_STORY,
+      TREES_STORY,
+      TETRAPODS_STORY,
+      SEA_RETURNS_STORY,
+    ]);
+
+  it('offers all five before anything is typed, Back to the water last', async () => {
+    const { finder, stories } = withAll();
+    finder.open();
+    await settled();
+    expect(stories()).toEqual([
+      'Feathered animals',
+      'Flowers',
+      'Trees',
+      'Four-limbed animals',
+      'Back to the water',
+    ]);
+  });
+
+  it('offers Back to the water for words about the sea’s returns, and not for tetrapods', async () => {
+    const { finder, stories, type } = withAll();
+    finder.open();
+    await settled();
+    for (const query of ['back to the sea', 'Ichthyosaur', 'whale', 'plesiosaur', 'Mosasaur']) {
+      type(query);
+      expect(stories(), query).toEqual(['Back to the water']);
+    }
+    type('tetrapod');
+    expect(stories()).toEqual(['Four-limbed animals']);
+  });
+
+  it('hands on the Back to the water story chosen', async () => {
+    const { finder, dialog, onStory } = withAll();
+    finder.open();
+    await settled();
+    dialog.querySelector<HTMLButtonElement>('[data-story="seaReturns"]')?.click();
+    expect(onStory).toHaveBeenCalledExactlyOnceWith(SEA_RETURNS_STORY);
   });
 });

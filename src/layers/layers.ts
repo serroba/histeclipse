@@ -19,6 +19,7 @@ import { feathers } from './feathers';
 import { flowers } from './flowers';
 import { trees } from './trees';
 import { tetrapods } from './tetrapods';
+import { seaReturns } from './seaReturns';
 import { snowball } from './snowball';
 import { empires } from './empires';
 import { enso } from './enso';
@@ -92,6 +93,7 @@ const ALL = [
   milkyWay,
   cores,
   tetrapods,
+  seaReturns,
 ] as const;
 
 export type Layer = (typeof ALL)[number]['id'];
@@ -125,7 +127,7 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
     layers: [eclipses, orbits, spacecraft, asteroids, comets, heliosphere, milkyWay, telescopes],
   },
   { name: 'Earth', layers: [rocks, plates, impacts, volcanoes, snowball, caves, cores] },
-  { name: 'Life', layers: [fossils, extinctions, feathers, flowers, trees, tetrapods] },
+  { name: 'Life', layers: [fossils, extinctions, feathers, flowers, trees, tetrapods, seaReturns] },
   { name: 'People', layers: [empires, ways, periods, dates, genomes, humans] },
   {
     name: 'Climate',

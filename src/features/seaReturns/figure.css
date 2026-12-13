@@ -1,0 +1,41 @@
+/* "Returns to the sea" (#1753): what is the story's own beside every story's figure
+   (`ui/storyFigure.css`): the tick on each row where it went back, the key's lines, and the named
+   lists (the stages and the returns), each name leading. */
+.sea-return-key-line {
+  flex: none;
+  width: 18px;
+  height: 10px;
+}
+
+.sea-return-tick {
+  fill: none;
+  stroke: var(--ink-muted);
+  stroke-width: 2;
+  opacity: 0.75;
+}
+
+.sea-return-named li strong {
+  font-weight: 600;
+}
+
+/* Its rows' names are long: the drawing wider, to keep its axis legible. */
+.sea-return-figure .finds-tree-stage {
+  max-width: 760px;
+}
+
+/* The tree is the story's heart: on a wide bar the key goes above it, not beside, so the tree
+   takes the bar's whole width and its names stay readable. */
+@media (min-width: 900px) {
+  .sea-return-figure .finds-figure-body {
+    display: block;
+  }
+
+  .sea-return-figure .finds-key-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .sea-return-figure .finds-tree {
+    margin-top: 8px;
+  }
+}
