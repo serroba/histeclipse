@@ -206,6 +206,8 @@ export function createLayersPanel(
     document.querySelector<HTMLDialogElement>('dialog.explore-dialog[open]')?.close();
     opener = from;
     dialog.show();
+    // Marked on the page, so an event's clock gives way while the sheet is open (#1700).
+    document.documentElement.dataset['layersOpen'] = '';
     button.setAttribute('aria-expanded', 'true');
   }
   button.addEventListener('click', () => {
@@ -214,6 +216,7 @@ export function createLayersPanel(
   });
   close.addEventListener('click', shut);
   dialog.addEventListener('close', () => {
+    delete document.documentElement.dataset['layersOpen'];
     button.setAttribute('aria-expanded', 'false');
     // Back to the opener, unless the reader has gone on elsewhere.
     const at = document.activeElement;

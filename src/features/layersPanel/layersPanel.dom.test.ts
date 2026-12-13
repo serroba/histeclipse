@@ -43,6 +43,20 @@ describe('the Layers panel opened from elsewhere (#752)', () => {
   });
 });
 
+describe('the Layers panel and an event’s clock (#1700)', () => {
+  it('Given the panel opens, Then the page is marked so the clock gives way, until it closes', () => {
+    const panel = createLayersPanel(nothing, nothing, nothing);
+    document.body.append(panel.button, panel.dialog);
+    panel.button.click();
+    expect(document.documentElement.dataset['layersOpen']).toBe('');
+    panel.dialog.close();
+    panel.dialog.dispatchEvent(new Event('close'));
+    expect(document.documentElement.dataset['layersOpen']).toBeUndefined();
+    panel.button.remove();
+    panel.dialog.remove();
+  });
+});
+
 describe('a row with nothing here says what its chip says (#751)', () => {
   it('Given ozone on in 1977, a gap in its record, Then its row is greyed, says so, and goes to 1979', () => {
     const panel = createLayersPanel(nothing, nothing, nothing);

@@ -76,8 +76,7 @@ test('the Snowball Earth layer marks the Sturtian’s places, and a card says ho
     const clock = page.getByRole('dialog', { name: 'The Sturtian, in its own time' });
     // From its chip by the date, as a reader watching the clock would; on a phone, the chips
     // are in Layers.
-    const less = clock.getByRole('button', { name: 'Less' });
-    if (test.info().project.name === 'mobile' && (await less.isVisible())) await less.click();
+    // Unfolded, as it is after More, the clock gives way to the Layers sheet (#1700).
     const chip = page.getByRole('button', { name: 'Turn off Snowball Earth' }).first();
     if (!(await chip.isVisible())) await openLayers(page);
     await page.getByRole('button', { name: 'Turn off Snowball Earth' }).first().click();
