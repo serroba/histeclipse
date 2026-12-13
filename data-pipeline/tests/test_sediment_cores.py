@@ -1,4 +1,4 @@
-"""Tests for the sediment cores dated by lead-210 and caesium-137 ([Foucher et al.](doi:10.5194/essd-13-4951-2021) 2021)."""
+"""Tests for the sediment cores dated by lead-210 and caesium-137 (#1502)."""
 
 import datetime as dt
 import hashlib

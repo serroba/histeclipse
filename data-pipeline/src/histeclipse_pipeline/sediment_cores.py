@@ -1,4 +1,4 @@
-"""Sediment cores dated by lead-210 and caesium-137: [Foucher et al.](doi:10.5194/essd-13-4951-2021) 2021 (#1502).
+"""Sediment cores dated by lead-210 and caesium-137, from a worldwide compilation (#1502).
 
 Foucher, A., Chaboche, P.-A., Sabatier, P. and Evrard, O. (2021), *A worldwide meta-analysis
 (1977-2020) of sediment core dating using fallout radionuclides including 137Cs and 210Pbxs*,
