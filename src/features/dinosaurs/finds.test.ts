@@ -161,7 +161,7 @@ describe('the dinosaurs’ finds’ text (#1767)', () => {
     expect(ALL_TEXT).not.toMatch(/12 unambiguous|11 unambiguous/);
   });
 
-  it('cites Brusatte et al. 2008 only as against superiority, never as evidence of competition', () => {
+  it('cites the 2008 superiority study only as against superiority, never as evidence of competition', () => {
     for (const claim of ALL_CLAIMS.filter((each) => each.sources.includes('brusatte2008'))) {
       expect(claim.text).not.toMatch(/out-?compet/i);
       expect(claim.text).toMatch(/luck|contingency/);
