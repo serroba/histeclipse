@@ -65,6 +65,15 @@ describe('what the citation lint reads (#1643)', () => {
     ]);
   });
 
+  it('Given a test, Then a link it finds by its name is not read, and other names are', () => {
+    const code = [
+      "page.getByRole('link', { name: 'Lemen et al. 2012', exact: true });",
+      "page.getByRole('button', { name: 'Cox et al.' });",
+      "page.getByText('Hoffman et al.');",
+    ].join('\n');
+    expect(codeStrings(code)).toEqual(['link', 'button', 'Cox et al.', 'Hoffman et al.']);
+  });
+
   it('Given JSON, Then a study named beside its DOI and a picture’s maker are not read', () => {
     const value = {
       claim: 'A jaw (Villmoare et al.)',

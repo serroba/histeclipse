@@ -92,7 +92,7 @@ test('the boundaries open on the Holocene, then grow to 2026 and compare with 20
     expect(before).toBeGreaterThan(1450);
     await expect(page).toHaveURL(/ma=0(&|$)/);
   });
-  await test.step("Then the globe shows Krapp et al.'s maps, not today's measured warming (#1537)", async () => {
+  await test.step("Then the globe shows [Krapp et al.](krapp2021)'s maps, not today's measured warming (#1537)", async () => {
     await expect(page).toHaveURL(/layers=[^&]*temperature/);
     const globe = page.getByTestId('globe');
     await expect(globe).toHaveAttribute('data-temperature', /krapp/, PLAYED);

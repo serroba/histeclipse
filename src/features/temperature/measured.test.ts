@@ -27,7 +27,7 @@ function setUp(shown = true) {
 }
 
 describe('the measured warming on the ice-age globe, from 1850 on the chart (#1283)', () => {
-  it('Given the chart before 1850, Then Krapp et al.’s maps stay, and nothing is fetched', () => {
+  it('Given the chart before 1850, Then [Krapp et al.](krapp2021)’s maps stay, and nothing is fetched', () => {
     const { measured, fetchJson } = setUp();
     measured.at(-9000);
     expect(measured.surface(ice)).toBeNull();

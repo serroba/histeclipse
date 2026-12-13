@@ -5,7 +5,8 @@
  * (citeBaseline.json); files left out on purpose are in citeExclusions.json, each with why.
  *
  * - TypeScript: its strings, not its comments, except those that name a study beside its DOI: a
- *   link's `{ label, href: 'https://doi.org/…' }`.
+ *   link's `{ label, href: 'https://doi.org/…' }`; and a test's `getByRole('link', { name })`,
+ *   which finds the study as a link, so checks that it is one (#1710).
  * - JSON: its strings, except those that name a study beside its DOI: `{ citation, doi }`.
  * - Python: its strings, not its comments or docstrings. Its strings become the served files'
  *   words (credits, notes, labels); a docstring is read only by whoever reads the pipeline.
@@ -124,6 +125,7 @@ export function codeStrings(text: string): string[] {
  */
 function namesALinkedStudy(node: ts.Node): boolean {
   if (!ts.isPropertyAssignment(node) || !ts.isObjectLiteralExpression(node.parent)) return false;
+  if (findsALink(node)) return true;
   if (!ts.isStringLiteralLike(node.initializer) || !NAMES_A_STUDY.has(keyOf(node) ?? '')) {
     return false;
   }
@@ -136,6 +138,24 @@ function namesALinkedStudy(node: ts.Node): boolean {
     }
   }
   return hasDoi(fields);
+}
+
+/**
+ * A link's name as a test looks it up, `getByRole('link', { name: 'Lemen et al. 2012' })`: the
+ * test finds the study only as a link, so it checks the study is linked where it is named.
+ */
+function findsALink(property: ts.PropertyAssignment): boolean {
+  const call = property.parent.parent;
+  return (
+    keyOf(property) === 'name' &&
+    ts.isStringLiteralLike(property.initializer) &&
+    ts.isCallExpression(call) &&
+    ts.isPropertyAccessExpression(call.expression) &&
+    call.expression.name.text === 'getByRole' &&
+    call.arguments[0] !== undefined &&
+    ts.isStringLiteralLike(call.arguments[0]) &&
+    call.arguments[0].text === 'link'
+  );
 }
 
 function keyOf(property: ts.PropertyAssignment): string | null {
@@ -156,6 +176,7 @@ const NAMES_A_STUDY = new Set([
   'author',
   'authors',
   'credit',
+  'text',
 ]);
 
 function hasDoi(object: Readonly<Record<string, unknown>>): boolean {

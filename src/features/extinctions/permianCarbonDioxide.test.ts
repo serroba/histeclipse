@@ -7,7 +7,7 @@ const KYR = 1000 * 365.25 * 86_400;
 describe('carbon dioxide through the end-Permian extinction (#1229)', () => {
   const readings = PERMIAN_CARBON_DIOXIDE.readings;
 
-  it('keeps Wu et al.’s curve every 10,000 years, from 252.104 to 251.4 Ma', () => {
+  it('keeps [Wu et al.](wu2021)’s curve every 10,000 years, from 252.104 to 251.4 Ma', () => {
     expect(readings).toHaveLength(72);
     expect(readings[0]?.seconds).toBeCloseTo(-163 * KYR, -10);
     expect(readings.at(-1)?.seconds).toBeCloseTo(541 * KYR, -10);

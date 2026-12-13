@@ -7,6 +7,7 @@ import { parseLife } from '../../data/lifeStories';
 import { datedSection, fossilsBeside, oldestFinds } from './datedParts';
 import { loadLifeDated, readingsOf } from './lifeDated';
 import { storyOf, type Story } from './story';
+import { plainText } from '../../sources/cite';
 
 const body = readFileSync('public/data/life-stories/dated-mammals.json', 'utf8');
 const served = await loadLifeDated('dated-mammals.json', () => Promise.resolve(new Response(body)));
@@ -38,8 +39,8 @@ describe('when DNA dates it, in a story’s panel', () => {
     const { root, all } = drawn(told('Equidae'));
     expect(root.querySelector('h3')?.textContent).toBe('When DNA dates it');
     expect(all('.life-dated-view h4').map((each) => each.textContent)).toEqual([
-      'Upham et al. 2019, node-dated',
-      'Upham et al. 2019, tip-dated',
+      plainText('[Upham et al. 2019](upham2019), node-dated'),
+      plainText('[Upham et al. 2019](upham2019), tip-dated'),
     ]);
     expect(all('.life-dated-view')[0]?.querySelectorAll('li[data-ma]')).toHaveLength(2);
   });

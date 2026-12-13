@@ -8,7 +8,7 @@ describe('the temperature after the K-Pg impact (#1229)', () => {
   const readings = KPG_TEMPERATURES.readings;
   const median = (values: number[]) => [...values].sort((a, b) => a - b)[values.length >> 1] ?? 0;
 
-  it('keeps Hull et al.’s 663 readings of the million years after, most from the deep sea', () => {
+  it('keeps [Hull et al.](hull2020)’s 663 readings of the million years after, most from the deep sea', () => {
     expect(readings).toHaveLength(663);
     expect(readings.filter((each) => each.series === 0)).toHaveLength(543);
   });

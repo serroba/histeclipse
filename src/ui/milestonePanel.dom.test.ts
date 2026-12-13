@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { anchorMa, MILESTONES, nextMilestone } from '../deepTime/milestones';
 import type { MarkerCardContent } from './markerCard';
 import { createMilestonePanel } from './milestonePanel';
+import { linksIn } from '../test/links';
 
 const [first] = MILESTONES;
 if (first === undefined) throw new Error('no milestones');
@@ -135,7 +136,10 @@ it('puts the Snowball Earth scenes with their own estimates and retains the evid
   ] as const) {
     const estimate = snowball?.querySelector(`img[src$="/${asset}-960.webp"]`)?.closest('li');
     expect(estimate?.textContent).toContain(episode);
-    expect(estimate?.textContent).toContain('Hoffman et al. 2017');
+    expect(linksIn(estimate)).toContainEqual({
+      label: 'Hoffman et al. 2017, Science Advances 3',
+      href: 'https://doi.org/10.1126/sciadv.1600983',
+    });
   }
   expect(snowball?.textContent).toContain('slushball');
 });

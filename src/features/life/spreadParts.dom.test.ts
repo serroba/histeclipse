@@ -5,6 +5,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { loadLifeSpread, type SpreadLineage } from './lifeSpread';
 import { markSpread, spreadSection } from './spreadParts';
+import { linksIn } from '../../test/links';
+import { plainText } from '../../sources/cite';
 
 const body = readFileSync('public/data/life-stories/spread.json', 'utf8');
 const spread = await loadLifeSpread('spread.json', () => Promise.resolve(new Response(body)));
@@ -28,9 +30,9 @@ describe('what DNA says, in a story’s panel', () => {
       'Out of Australia: the perching birds and the songbirds',
     );
     expect(root.querySelector('.life-note')?.textContent).toMatch(/^The fossils above are where/);
-    expect(all('.life-spread-view h4').map((each) => each.textContent)).toEqual([
-      'Oliveros et al. 2019',
-      'Moyle et al. 2016',
+    expect(all('.life-spread-view h4').flatMap((each) => linksIn(each))).toEqual([
+      { label: 'Oliveros et al. 2019', href: 'https://doi.org/10.1073/pnas.1813206116' },
+      { label: 'Moyle et al. 2016', href: 'https://doi.org/10.1038/ncomms12709' },
     ]);
     expect(all('.life-spread-view')[0]?.querySelectorAll('li[data-ma]')).toHaveLength(6);
     expect(all('.life-spread-notes')[0]?.children).toHaveLength(3);
@@ -39,8 +41,8 @@ describe('what DNA says, in a story’s panel', () => {
   it('has one study’s two datings apart, and no list of notes where a view has none', () => {
     const { all } = drawn(parrots);
     expect(all('.life-spread-view h4').map((each) => each.textContent)).toEqual([
-      'Wright et al. 2008, dated from New Zealand’s parting',
-      'Wright et al. 2008, dated from the oldest fossils',
+      plainText('[Wright et al. 2008](wright2008), dated from New Zealand’s parting'),
+      plainText('[Wright et al. 2008](wright2008), dated from the oldest fossils'),
     ]);
     expect(all('.life-spread-view')[1]?.querySelector('.life-spread-notes')).toBeNull();
   });

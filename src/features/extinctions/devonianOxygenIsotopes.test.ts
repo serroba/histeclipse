@@ -12,7 +12,7 @@ describe('the Late Devonian’s conodonts, measured (#1229)', () => {
       .filter((each) => each.seconds >= from * MYR && each.seconds < to * MYR)
       .map((each) => each.value);
 
-  it('keeps Joachimski et al.’s 179 samples from a million years before to ten after', () => {
+  it('keeps [Joachimski et al.](joachimski2009)’s 179 samples from a million years before to ten after', () => {
     expect(readings).toHaveLength(179);
     for (const each of readings) {
       expect(each.seconds).toBeGreaterThanOrEqual(-1 * MYR);

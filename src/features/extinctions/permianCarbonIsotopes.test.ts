@@ -8,7 +8,7 @@ describe('the sea’s carbon isotopes through the end-Permian extinction (#1229)
   const readings = PERMIAN_CARBON_ISOTOPES.readings;
   const meishan = readings.filter((each) => each.series === 0);
 
-  it('keeps all 707 measurements of Cui et al.’s Dataset S02, 199 of them at Meishan', () => {
+  it('keeps all 707 measurements of [Cui et al.](cui2021)’s Dataset S02, 199 of them at Meishan', () => {
     expect(readings).toHaveLength(707);
     expect(meishan).toHaveLength(199);
   });

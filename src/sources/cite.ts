@@ -70,12 +70,12 @@ const DOI_AFTER = /^[^;]*?(?:\bdoi:\s?10\.|doi\.org\/10\.)/u;
  * Words the pattern takes for a study and are not one: a month before a year, "(January 1986)";
  * a body named with "&", "U.S. Fish & Wildlife"; places named with "&", "Kangaroo & Echidna
  * Shelter" (a radiocarbon site), "Marcellino & Pietro" (a burial in Italy); "Day & Haghe", the
- * lithographers of a picture; things named with a year, "Hausberg Tarn (1986)", "the Andromeda
+ * lithographers of a picture; two planets together, "Jupiter & Saturn"; things named with a year, "Hausberg Tarn (1986)", "the Andromeda
  * Galaxy (1923)", "The Century Dictionary (1911)". Each match is checked against these whole.
  */
 const NOT_STUDIES = [
   /^\((?:January|February|March|April|May|June|July|August|September|October|November|December|Spring|Summer|Autumn|Fall|Winter),? \d{4}/u,
-  /^(?:Fish & Wildlife|Research & Development|Science & Technology|Arts & Sciences|Atmospheric & Space|Earth & Planetary|Ecology & Evolution|Marine & Freshwater|Kangaroo & Ech[in]+a|Marcellino & Pietro|Day & Haghe)/u,
+  /^(?:Fish & Wildlife|Research & Development|Science & Technology|Arts & Sciences|Atmospheric & Space|Earth & Planetary|Ecology & Evolution|Marine & Freshwater|Kangaroo & Ech[in]+a|Marcellino & Pietro|Day & Haghe|(?:Mercury|Venus|Earth|Mars|Jupiter|Saturn|Uranus|Neptune) & (?:Mercury|Venus|Earth|Mars|Jupiter|Saturn|Uranus|Neptune|the Moon)\b)/u,
   /^(?:Tarn|Chala|Galaxy|Universe|Centre|Quaoar|Dictionary|Interior|Map) \(/u,
 ];
 

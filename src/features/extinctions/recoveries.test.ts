@@ -32,7 +32,7 @@ describe('how long life took to come back (#1269)', () => {
 
   it('shows the end-Permian’s spread, from ammonoids in under 2 Myr to ecosystems in about 50', () => {
     const rows = RECOVERIES['end-permian-extinction']?.rows ?? [];
-    expect(rows.map(({ whose }) => plainText(whose))).toContain('Brayard et al. 2009');
+    expect(rows.map(({ whose }) => whose)).toContain('[Brayard et al. 2009](brayard2009)');
     expect(rows.at(-1)?.took).toBe('about 50 million years');
   });
 

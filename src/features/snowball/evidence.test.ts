@@ -28,7 +28,7 @@ describe('hard snowball or not: the evidence each way', () => {
     const drawn = (model: 'hard' | 'jormungand' | 'slush') =>
       evidenceFacts(model).find(([label]) => label === 'Drawn')?.[1];
     expect(drawn('hard')).toContain('[Hoffman et al.](hoffman2017) favour');
-    expect(drawn('jormungand')).toContain('Abbot et al.');
+    expect(drawn('jormungand')).toContain('[Abbot et al.](abbot2011)');
     expect(drawn('slush')).toContain('a tall order');
     expect(evidenceClaims('slush').flatMap((claim) => claim.sources)).toContain('hyde2000');
   });
