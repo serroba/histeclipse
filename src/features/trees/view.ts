@@ -13,7 +13,8 @@ import {
 } from '../../data/storyFinds';
 import type { ViewState } from '../../state/viewState';
 import type { MarkerCardContent } from '../../ui/markerCard';
-import { figureContent } from '../findFigures';
+import { figureContent, withFigureLinks } from '../findFigures';
+import { TREE_FIGURES } from './figures';
 import { claimLinks } from '../../ui/storyFinds';
 import { findStoryOn } from '../findStory';
 import { BRANCHES } from './branches';
@@ -63,7 +64,7 @@ export function treeCard(find: TreeFind, site: StoryFindSite): MarkerCardContent
     ...(find.argued === undefined ? [] : [find.argued]),
     ...(find.where === undefined ? [] : [find.where]),
   ];
-  const figure = figureContent(find.figure, import.meta.env.BASE_URL);
+  const figure = figureContent(TREE_FIGURES[find.id], import.meta.env.BASE_URL);
   return {
     title: find.name,
     facts: [
@@ -77,7 +78,7 @@ export function treeCard(find: TreeFind, site: StoryFindSite): MarkerCardContent
       ['Place', find.where === undefined ? site.name : `${site.name}. ${find.where.text}`],
     ],
     ...(figure.image === undefined ? {} : { image: figure.image }),
-    links: [...figure.links, ...claimLinks(claims)],
+    links: withFigureLinks(figure.links, claimLinks(claims)),
   };
 }
 
