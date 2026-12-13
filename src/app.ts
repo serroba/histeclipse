@@ -495,6 +495,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
   const capabilities: AppCapabilities = {
     cards: { show: markerCard.show, open: () => markerCard.dialog.open },
     anchors: { open: openAnchor },
+    camera: globe,
     ephemerides: ephemerides.ephemerides,
     timeline: time.timeline,
     zoomRail,

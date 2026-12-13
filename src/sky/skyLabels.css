@@ -63,3 +63,18 @@
   letter-spacing: 0.04em;
   text-shadow: 0 0 3px #000;
 }
+
+/* A figure's name is a button: a tap shows the figure in 3D, among its stars. */
+.sky-label.is-constellation.is-pickable {
+  padding: 4px 6px;
+  margin: calc(-0.6em - 4px) 0 0 calc(-1em - 6px);
+  cursor: pointer;
+  pointer-events: auto;
+  border-radius: 4px;
+}
+
+.sky-label.is-constellation.is-pickable:hover,
+.sky-label.is-constellation.is-pickable:focus-visible {
+  color: rgb(190 210 255 / 0.95);
+  outline: 1px solid rgb(150 180 255 / 0.5);
+}

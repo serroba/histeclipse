@@ -16,11 +16,9 @@ import {
   BufferAttribute,
   BufferGeometry,
   Group,
-  type Matrix4,
   NormalBlending,
   Points,
   PointsMaterial,
-  Vector3,
 } from 'three';
 import {
   galaxyModel,
@@ -29,15 +27,10 @@ import {
   type GalaxyModel,
   type Population,
 } from '../../astro/galaxyModel';
-import { createNameLabels, type LayerFactory, type LayerHost } from '../../globe/layerHost';
+import type { LayerFactory, LayerHost } from '../../globe/layerHost';
 import { centreGlow } from './galaxyGlow';
-import {
-  galaxyNames,
-  galaxyShown,
-  placementMatrix,
-  sunInModel,
-  type GalaxyName,
-} from './galaxyPlacement';
+import { spaceLabels } from './spaceLabels';
+import { galaxyNames, galaxyShown, placementMatrix, sunInModel } from './galaxyPlacement';
 
 type Triple = readonly [number, number, number];
 
@@ -71,9 +64,6 @@ const BRIGHTNESS: Readonly<Record<Population, number>> = {
  * which smears them across the view.
  */
 const GALAXY_ONLY = 1;
-
-/** How far from the camera, Earth radii, a name's stand-in lies: near enough to project. */
-const NAMED_AT = 1e6;
 
 /** Which points go in which cloud: the patterns are the young stars and the bar. */
 const PATTERNS = new Set<Population>(['young', 'bar']);
@@ -121,49 +111,6 @@ function cloud(model: GalaxyModel, holds: (kind: Population) => boolean, additiv
 }
 
 /**
- * The Galaxy's names: far out they project to a depth of 1 (the scene's near plane is a
- * ten-thousandth of an Earth radius, the Galaxy 10¹⁴ away), where the label layout drops them,
- * so each is named at a stand-in on the same line of sight a million radii from the camera, the
- * same place on screen, moved there before every layout (made before the labels, so its hook
- * runs first).
- */
-function galaxyLabels(host: LayerHost) {
-  let named: { readonly at: Vector3; readonly stand: Vector3 }[] = [];
-  host.afterRender(() => {
-    const eye = host.camera.position;
-    for (const { at, stand } of named) stand.copy(at).sub(eye).setLength(NAMED_AT).add(eye);
-  });
-  const names = createNameLabels(host, {
-    className: 'galaxy-labels',
-    labelClass: 'galaxy-space-name',
-    testId: 'galaxy-labels',
-  });
-  return {
-    /** Name these model points, through the Galaxy's matrix; null names none. */
-    show(found: readonly GalaxyName[] | null, matrix: Matrix4): void {
-      if (found === null) {
-        named = [];
-        names.show(null);
-        return;
-      }
-      const eye = host.camera.position;
-      named = found.map(({ at }) => {
-        const point = new Vector3(...at).applyMatrix4(matrix);
-        return { at: point, stand: point.clone().sub(eye).setLength(NAMED_AT).add(eye) };
-      });
-      names.show(
-        found.map(({ key, name }, index) => ({
-          key,
-          name,
-          pick: `galaxy:${key}`,
-          scene: named[index]?.stand ?? new Vector3(),
-        })),
-      );
-    },
-  };
-}
-
-/**
  * Out at the Galaxy's scale: the camera draws the Galaxy alone, and the Solar System's markers,
  * all on one point there, give way to its names (spaceMarkers' rule in milkyWay.css). Coming
  * back in, the camera draws what it did before.
@@ -197,7 +144,12 @@ export const galaxyLayer: LayerFactory<GalaxyInput | null> = (host) => {
   for (const object of [group, old.points, patterns.points, glow])
     object.layers.enable(GALAXY_ONLY);
   host.scene.add(group);
-  const labels = galaxyLabels(host);
+  const labels = spaceLabels(host, {
+    className: 'galaxy-labels',
+    labelClass: 'galaxy-space-name',
+    testId: 'galaxy-labels',
+    pickPrefix: 'galaxy',
+  });
   const galactic = galacticView(host);
   let input: GalaxyInput | null = null;
   let placedMa: number | null = null;
