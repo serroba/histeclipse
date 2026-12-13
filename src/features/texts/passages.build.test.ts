@@ -40,6 +40,10 @@ import { tetrapodPassages } from '../tetrapods/passages';
 import seaSites from '../../../public/data/sea-returns.json';
 import { seaPassages } from '../seaReturns/passages';
 
+import firstAnimalSites from '../../../public/data/first-animals.json';
+import { EdiacaranFindsSchema } from '../../data/storyFinds';
+import { animalPassages as firstAnimalPassages } from '../firstAnimals/passages';
+
 import eclipses from '../../../public/data/famous-eclipses.json';
 import spacecraft from '../../../public/data/spacecraft.json';
 import { loadFamousEclipses } from '../../data/famousEclipses';
@@ -66,7 +70,7 @@ const lifeGroups = LIFE_GROUPS.map((group) =>
 );
 
 describe('the passages file', () => {
-  it('Given the whys, the moons, the famous eclipses, the missions, the stories, the telescopes, the extinctions, the animals, the feathered finds, the flowering plants’ finds, the trees’ finds, the four-limbed animals’ finds and the finds of those that went back to the sea, Then the file kept is what they make', async () => {
+  it('Given the whys, the moons, the famous eclipses, the missions, the stories, the telescopes, the extinctions, the animals, the feathered finds, the flowering plants’ finds, the trees’ finds, the four-limbed animals’ finds, the finds of those that went back to the sea and the first animals’ finds, Then the file kept is what they make', async () => {
     const famous = await loadFamousEclipses('famous-eclipses.json', serve(eclipses));
     const record = await loadSpacecraft('spacecraft.json', serve(spacecraft));
     const built: Passages = {
@@ -77,7 +81,7 @@ describe('the passages file', () => {
       licence: 'Non-commercial use with credit',
       accessed: '2026-11-29',
       changes:
-        'Written for this site from its whys, moons, famous eclipses, missions, stories, telescopes, extinctions, animals, and the feathered animals’, flowers’, trees’, four-limbed animals’ and sea returns’ finds, and rewritten whenever they change; the day given as accessed is the day this header was added',
+        'Written for this site from its whys, moons, famous eclipses, missions, stories, telescopes, extinctions, animals, and the feathered animals’, flowers’, trees’, four-limbed animals’, sea returns’ and first animals’ finds, and rewritten whenever they change; the day given as accessed is the day this header was added',
       passages: [
         ...whyPassages(
           WHYS,
@@ -102,6 +106,9 @@ describe('the passages file', () => {
           await loadStoryFinds('tetrapods.json', serve(tetrapodSites), PalaeozoicFindsSchema),
         ),
         ...seaPassages(await loadStoryFinds('sea-returns.json', serve(seaSites))),
+        ...firstAnimalPassages(
+          await loadStoryFinds('first-animals.json', serve(firstAnimalSites), EdiacaranFindsSchema),
+        ),
       ],
     };
     const text = `${JSON.stringify(built)}\n`;
