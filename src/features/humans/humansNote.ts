@@ -12,6 +12,7 @@ import {
   type HumansView,
 } from '../../data/humanClaims';
 import type { RouteShown } from '../../data/humanRoutes';
+import { citeHref, citeParts } from '../../sources/cite';
 import type { DeepNoteBlock, DeepNotePart } from '../../ui/deepChips';
 import { dispersalText, type DispersalShown } from './dispersal';
 
@@ -21,10 +22,22 @@ const MODELS = [
   { value: 'b', label: 'Late exit from Africa' },
 ] as const;
 
+/** Prose as the note's parts: a study it names is a link to its DOI (#1644). */
+function cited(text: string): DeepNotePart[] {
+  return citeParts(text).map((part) => {
+    if (typeof part === 'string') return part;
+    const href = citeHref(part.id);
+    return href === null ? part.label : { text: part.label, href };
+  });
+}
+
 function claim(line: ClaimLine): { class: string; parts: DeepNotePart[] } {
   return {
     class: line.reached ? 'is-reached' : 'is-later',
-    parts: [`${line.text} `, { text: line.citation, href: `https://doi.org/${line.doi}` }],
+    parts: [
+      ...cited(`${line.text} `),
+      { text: line.citation, href: `https://doi.org/${line.doi}` },
+    ],
   };
 }
 

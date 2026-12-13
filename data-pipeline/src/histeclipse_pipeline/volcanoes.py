@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, cast
 
 from histeclipse_pipeline.sky import Json
+from histeclipse_pipeline.volcano_citations import link_details, read_mapping
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -243,8 +244,8 @@ def fetch_volcanoes(path: Path) -> int:  # pragma: no cover - needs network acce
         + "\n"
     )
     details = path.with_name("volcano-details.json")
-    _ = details.write_text(
-        json.dumps(details_file(volcanoes, accessed), separators=(",", ":"), ensure_ascii=False)
-        + "\n"
-    )
+    # The studies the summaries name, linked to the DOIs kept for them (#1645).
+    summaries = details_file(volcanoes, accessed)
+    _ = link_details(summaries, read_mapping())
+    _ = details.write_text(json.dumps(summaries, separators=(",", ":"), ensure_ascii=False) + "\n")
     return len(eruptions)

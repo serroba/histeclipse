@@ -10,9 +10,9 @@ import * as v from 'valibot';
 import type { GeoPoint } from '../core/geo';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { HEADER_ADDED } from './header';
+import { citedSource, words } from './humanText';
 import { column } from '../util/column';
 
-const words = (most: number) => v.pipe(v.string(), v.minLength(1), v.maxLength(most));
 const ka = v.pipe(v.number(), v.minValue(0));
 const Source = v.strictObject({
   citation: words(120),
@@ -50,7 +50,7 @@ const Point = v.tuple([
 /** The file's contract, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const RoutesSchema = v.pipe(
   v.strictObject({
-    schemaVersion: v.literal(1),
+    schemaVersion: v.literal(2),
     ...HEADER_ADDED,
     about: words(600),
     questions: v.array(
@@ -187,7 +187,7 @@ const span = (route: Route) =>
   `${(route.fromKa * 1000).toLocaleString('en')} to ${(route.toKa * 1000).toLocaleString('en')} years ago`;
 
 /** What a study found, with whose it is. */
-const said = (item: Evidence): string => `${item.text} (${item.source.citation})`;
+const said = (item: Evidence): string => `${item.text} (${citedSource(item.source)})`;
 
 /** Each paper once, in the order first named. */
 function once<T extends { readonly doi: string }>(sources: readonly T[]): T[] {
@@ -216,7 +216,7 @@ export function routeCard(
     title: route.label,
     facts: [
       ...(question === undefined ? [] : [['Question', question.title] as const]),
-      ['Argued by', route.source.citation],
+      ['Argued by', citedSource(route.source)],
       ['The way', route.says],
       ['When', span(route)],
       ...route.evidence.map((item) => [KIND_NAMES[item.kind], said(item)] as const),
@@ -226,7 +226,7 @@ export function routeCard(
         : [
             [
               'Other answers',
-              rivals.map((rival) => `${rival.label} (${rival.source.citation})`).join('; '),
+              rivals.map((rival) => `${rival.label} (${citedSource(rival.source)})`).join('; '),
             ] as const,
           ]),
     ],

@@ -4,6 +4,7 @@ import claims from '../../public/data/humans/claims.json';
 import pictures from '../../public/data/humans/pictures.json';
 import { claimCard, humansAt, kaRange, loadHumanClaims, type HumanClaims } from './humanClaims';
 import { loadPictures, pictureFor, type Pictures } from './pictures';
+import { plainText } from '../util/citeMarkup';
 
 const serve = (body: unknown) => (): Promise<Response> => Promise.resolve(Response.json(body));
 
@@ -202,7 +203,10 @@ describe('claimCard', () => {
     expect(facts.get('Other studies')).toMatch(
       /^\d+ stud(y|ies) supports? it; 1 study challenges it\.$/,
     );
-    expect(facts.get('Challenges (dating)')).toMatch(/\(Bischoff et al\. 2007, .+\)$/);
+    // Its paper is named as it reads, and links to its DOI (#1644).
+    const challenge = facts.get('Challenges (dating)') ?? '';
+    expect(plainText(challenge)).toMatch(/\(Bischoff et al\. 2007, .+\)$/);
+    expect(challenge).toContain('(doi:10.1016/j.jas.2006.08.003)');
     expect(card?.links.map((link) => link.label)).toContain('Meyer et al. 2016, Nature');
     // A find no other study has weighed says so.
     expect(new Map(claimCard(data, 'mandrin', null)?.facts).get('Other studies')).toMatch(

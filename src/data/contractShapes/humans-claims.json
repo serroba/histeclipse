@@ -1,6 +1,6 @@
 {
-  "version": 2,
-  "lines": 1,
+  "version": 3,
+  "lines": 2,
   "shape": {
     "type": "object",
     "properties": {
@@ -163,13 +163,11 @@
             },
             "found": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 200
+              "minLength": 1
             },
             "dating": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 200
+              "minLength": 1
             },
             "methods": {
               "type": "array",
@@ -183,8 +181,7 @@
               "anyOf": [
                 {
                   "type": "string",
-                  "minLength": 1,
-                  "maxLength": 200
+                  "minLength": 1
                 },
                 {
                   "type": "null"
@@ -193,8 +190,7 @@
             },
             "matters": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 320
+              "minLength": 1
             },
             "alsoRead": {
               "type": "array",
@@ -290,8 +286,7 @@
                   },
                   "text": {
                     "type": "string",
-                    "minLength": 1,
-                    "maxLength": 260
+                    "minLength": 1
                   },
                   "source": {
                     "type": "object",

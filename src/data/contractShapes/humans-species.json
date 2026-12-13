@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "lines": 0,
+  "version": 2,
+  "lines": 1,
   "shape": {
     "type": "object",
     "properties": {
@@ -53,15 +53,13 @@
             },
             "name": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 60
+              "minLength": 1
             },
             "called": {
               "anyOf": [
                 {
                   "type": "string",
-                  "minLength": 1,
-                  "maxLength": 60
+                  "minLength": 1
                 },
                 {
                   "type": "null"
@@ -72,14 +70,12 @@
               "type": "array",
               "items": {
                 "type": "string",
-                "minLength": 1,
-                "maxLength": 60
+                "minLength": 1
               }
             },
             "summary": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 500
+              "minLength": 1
             },
             "firstKa": {
               "type": "number",
@@ -99,16 +95,14 @@
                     "properties": {
                       "text": {
                         "type": "string",
-                        "minLength": 1,
-                        "maxLength": 260
+                        "minLength": 1
                       },
                       "source": {
                         "type": "object",
                         "properties": {
                           "citation": {
                             "type": "string",
-                            "minLength": 1,
-                            "maxLength": 120
+                            "minLength": 1
                           },
                           "doi": {
                             "type": "string",
@@ -136,16 +130,14 @@
                     "properties": {
                       "text": {
                         "type": "string",
-                        "minLength": 1,
-                        "maxLength": 260
+                        "minLength": 1
                       },
                       "source": {
                         "type": "object",
                         "properties": {
                           "citation": {
                             "type": "string",
-                            "minLength": 1,
-                            "maxLength": 120
+                            "minLength": 1
                           },
                           "doi": {
                             "type": "string",
@@ -173,16 +165,14 @@
                     "properties": {
                       "text": {
                         "type": "string",
-                        "minLength": 1,
-                        "maxLength": 260
+                        "minLength": 1
                       },
                       "source": {
                         "type": "object",
                         "properties": {
                           "citation": {
                             "type": "string",
-                            "minLength": 1,
-                            "maxLength": 120
+                            "minLength": 1
                           },
                           "doi": {
                             "type": "string",
@@ -210,16 +200,14 @@
                     "properties": {
                       "text": {
                         "type": "string",
-                        "minLength": 1,
-                        "maxLength": 260
+                        "minLength": 1
                       },
                       "source": {
                         "type": "object",
                         "properties": {
                           "citation": {
                             "type": "string",
-                            "minLength": 1,
-                            "maxLength": 120
+                            "minLength": 1
                           },
                           "doi": {
                             "type": "string",
@@ -247,16 +235,14 @@
                     "properties": {
                       "text": {
                         "type": "string",
-                        "minLength": 1,
-                        "maxLength": 260
+                        "minLength": 1
                       },
                       "source": {
                         "type": "object",
                         "properties": {
                           "citation": {
                             "type": "string",
-                            "minLength": 1,
-                            "maxLength": 120
+                            "minLength": 1
                           },
                           "doi": {
                             "type": "string",
@@ -294,8 +280,7 @@
                 "properties": {
                   "question": {
                     "type": "string",
-                    "minLength": 1,
-                    "maxLength": 160
+                    "minLength": 1
                   },
                   "views": {
                     "type": "array",
@@ -304,16 +289,14 @@
                       "properties": {
                         "text": {
                           "type": "string",
-                          "minLength": 1,
-                          "maxLength": 260
+                          "minLength": 1
                         },
                         "source": {
                           "type": "object",
                           "properties": {
                             "citation": {
                               "type": "string",
-                              "minLength": 1,
-                              "maxLength": 120
+                              "minLength": 1
                             },
                             "doi": {
                               "type": "string",
@@ -347,8 +330,7 @@
               "anyOf": [
                 {
                   "type": "string",
-                  "minLength": 1,
-                  "maxLength": 160
+                  "minLength": 1
                 },
                 {
                   "type": "null"
@@ -357,8 +339,7 @@
             },
             "wikipedia": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 80
+              "minLength": 1
             }
           },
           "required": [
