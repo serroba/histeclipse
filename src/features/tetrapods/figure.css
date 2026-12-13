@@ -1,0 +1,34 @@
+/* "From fins to limbs" (#1728): what is the four-limbed animals' own beside every story's figure
+   (`ui/storyFigure.css`): the key's dashed bracket, and the named lists (the limbs' stages and the
+   tree's rows), each name leading. */
+.tetrapod-argued-tick {
+  flex: none;
+  width: 18px;
+  height: 10px;
+}
+
+.tetrapod-named li strong {
+  font-weight: 600;
+}
+
+/* Its rows' names are long and nested: the drawing wider, to keep its axis legible. */
+.tetrapod-figure .finds-tree-stage {
+  max-width: 760px;
+}
+
+/* The tree is the story's heart: on a wide bar the key goes above it, not beside, so the tree
+   takes the bar's whole width and its names stay readable. */
+@media (min-width: 900px) {
+  .tetrapod-figure .finds-figure-body {
+    display: block;
+  }
+
+  .tetrapod-figure .finds-key-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .tetrapod-figure .finds-tree {
+    margin-top: 8px;
+  }
+}

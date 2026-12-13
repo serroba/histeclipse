@@ -1,0 +1,45 @@
+/* The four-limbed animals' finds' colours (#1728), by what their limbs were: from the fishes'
+   cool colours (lobe fin teal, fin with wrist-like bones blue) to the limbed animals' warm ones
+   (many digits violet, five or fewer orange, digits unknown pale gold), and greys for what the
+   fossils do not tell (limbs not preserved), lost (rose) or left only as tracks (sand). The
+   globe's marks, the figure's dots and its key take them. */
+
+.empire-label.tetrapod-mark.is-stage-lobe-fin,
+.tetrapod-dot.is-stage-lobe-fin {
+  --find: rgb(70 200 185);
+}
+
+.empire-label.tetrapod-mark.is-stage-wrist-fin,
+.tetrapod-dot.is-stage-wrist-fin {
+  --find: rgb(100 170 245);
+}
+
+.empire-label.tetrapod-mark.is-stage-many-digits,
+.tetrapod-dot.is-stage-many-digits {
+  --find: rgb(175 145 250);
+}
+
+.empire-label.tetrapod-mark.is-stage-five-digits,
+.tetrapod-dot.is-stage-five-digits {
+  --find: rgb(240 150 60);
+}
+
+.empire-label.tetrapod-mark.is-stage-digits-unknown,
+.tetrapod-dot.is-stage-digits-unknown {
+  --find: rgb(245 215 70);
+}
+
+.empire-label.tetrapod-mark.is-stage-not-preserved,
+.tetrapod-dot.is-stage-not-preserved {
+  --find: rgb(170 178 190);
+}
+
+.empire-label.tetrapod-mark.is-stage-lost,
+.tetrapod-dot.is-stage-lost {
+  --find: rgb(245 120 170);
+}
+
+.empire-label.tetrapod-mark.is-stage-tracks,
+.tetrapod-dot.is-stage-tracks {
+  --find: rgb(225 200 160);
+}

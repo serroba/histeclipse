@@ -1,9 +1,10 @@
 /**
- * The body every deep-time story of finds shares (#1575, #1599, #1602): the feathered animals',
- * the flowering plants' and the trees'. Each story's front loads it with its own parts: its finds' places loaded
- * once and marked near when each lived where the plates had them, a find's card when tapped (or
- * once its mark is drawn, if named before), play easing near each find, and its figure in deep
- * time's bar, whose dots open their finds' cards.
+ * The body every deep-time story of finds shares (#1575, #1599, #1602, #1728): the feathered
+ * animals', the flowering plants', the trees' and the four-limbed animals'. Each story's front
+ * loads it with its own parts: its finds' places loaded once and marked near when each lived where
+ * the plates had them, a find's card when tapped (or once its mark is drawn, if named before),
+ * play easing near each find, and its figure in deep time's bar, whose dots open their finds'
+ * cards.
  *
  * Their figures sit in the same slot above the slider. With several layers on, only one shows, the
  * story's whose layer was turned on last; after a reload, the later in a link's list of layers.
@@ -21,7 +22,7 @@ import type { FeatureContext, FeatureInstance } from './feature';
 import { withFigure, type FindFigure, type StoryFigures } from './findFigures';
 
 /** The layers whose figures share deep time's chart slot. */
-const FIGURE_LAYERS: readonly Layer[] = ['feathers', 'flowers', 'trees'];
+const FIGURE_LAYERS: readonly Layer[] = ['feathers', 'flowers', 'trees', 'tetrapods'];
 
 /** Whether `layer`'s figure is the one shown: on, and the last of those with figures on. */
 function ownsFigure(state: ViewState, layer: Layer): boolean {
