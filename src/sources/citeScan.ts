@@ -25,9 +25,6 @@ export const AREAS = [
     area: 'public-volcanoes',
     test: (path: string) => path === 'public/data/volcano-details.json',
   },
-  // The search index: the site's prose as plain text (src/text/passages.ts), so its count falls
-  // only as far as the index keeps the links.
-  { area: 'public-passages', test: (path: string) => path === 'public/data/passages.json' },
   { area: 'public', test: (path: string) => path.startsWith('public/') },
   { area: 'data-pipeline', test: (path: string) => path.startsWith('data-pipeline/') },
   {

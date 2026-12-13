@@ -18,7 +18,6 @@ describe('what the citation lint reads (#1643)', () => {
     expect(areaOf('e2e/snowball.spec.ts')).toBe('e2e');
     expect(areaOf('public/data/humans/claims.json')).toBe('public-humans');
     expect(areaOf('public/data/volcano-details.json')).toBe('public-volcanoes');
-    expect(areaOf('public/data/passages.json')).toBe('public-passages');
     expect(areaOf('public/data/periods.json')).toBe('public');
     expect(areaOf('data-pipeline/src/histeclipse_pipeline/amoc.py')).toBe('data-pipeline');
     expect(areaOf('docs/rebuild.md')).toBe('docs');
