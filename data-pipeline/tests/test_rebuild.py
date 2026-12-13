@@ -195,7 +195,12 @@ def render_table(rebuild: RebuildMap) -> str:
     ]
     for name, command in sorted(rebuild["commands"].items()):
         account = command.get("account", "none")
-        cells = [f"`{name}`", _links(command["what"]), _cell(command["writes"]), _cell(command["fetches"])]
+        cells = [
+            f"`{name}`",
+            _links(command["what"]),
+            _cell(command["writes"]),
+            _cell(command["fetches"]),
+        ]
         rows.append("| " + " | ".join([*cells, account]) + " |")
     kept = [f"- `{path}`: {who}" for path, who in sorted(rebuild["kept"].items())]
     return "\n".join(
