@@ -26,8 +26,21 @@ function frames(moved?: (move: () => void) => void) {
 
 describe('what the camera centres on (#796)', () => {
   it('Given a view, Then its focus is the craft named, else the body', () => {
-    expect(focusOf({ focus: 'moon', on: null })).toBe('moon');
-    expect(focusOf({ focus: 'earth', on: { kind: 'craft', id: 'd01093' } })).toBe('craft:d01093');
+    const none = { on: null, constellation: null, ma: null };
+    expect(focusOf({ ...none, focus: 'moon' })).toBe('moon');
+    expect(
+      focusOf({
+        ...none,
+        focus: 'earth',
+        on: { kind: 'craft', id: 'd01093' },
+        constellation: 'Ori',
+      }),
+    ).toBe('craft:d01093');
+    // A constellation in 3D, from Earth, today: its figure; in deep time, or from Mars, not.
+    expect(focusOf({ ...none, focus: 'earth', constellation: 'Ori' })).toBe('figure');
+    expect(focusOf({ ...none, focus: 'earth', constellation: 'Ori', ma: 0 })).toBe('figure');
+    expect(focusOf({ ...none, focus: 'earth', constellation: 'Ori', ma: 66 })).toBe('earth');
+    expect(focusOf({ ...none, focus: 'mars', constellation: 'Ori' })).toBe('mars');
     expect(craftFocus('S20580')).toBe('craft:s20580');
     expect(isCraft('craft:d01093')).toBe(true);
     expect(isCraft('mars')).toBe(false);
@@ -62,6 +75,26 @@ describe('what the camera centres on (#796)', () => {
     expect(all.ready('craft:s20580')).toBe(false);
     all.hold(null);
     expect(all.ready('craft:d01093')).toBe(false);
+  });
+
+  it('Given a figure held, Then the camera orbits its middle in the Sun’s axes, in Earth radii', () => {
+    const moved = vi.fn((move: () => void) => {
+      move();
+    });
+    const all = frames(moved);
+    expect(all.ready('figure')).toBe(false);
+    expect(all.frame('figure').position.length()).toBe(0);
+    const middle = new Vector3(1e10, 0, 0);
+    all.holdFigure(middle);
+    expect(moved).toHaveBeenCalledOnce();
+    expect(all.ready('figure')).toBe(true);
+    expect(all.frame('figure').position).toBe(middle);
+    expect(all.frame('figure').rotation).toEqual(new Quaternion());
+    expect(all.radius('figure')).toBe(BODY_RADIUS.earth);
+    expect(all.body('figure')).toBe('earth');
+    expect(nearest('figure', false)).toBe(1e7);
+    all.holdFigure(null);
+    expect(all.ready('figure')).toBe(false);
   });
 
   it('Given a craft, Then the camera comes just clear of it; Earth with tiles, nearest of the bodies', () => {
