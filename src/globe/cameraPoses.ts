@@ -3,9 +3,9 @@
  * viewpoint that the bodies place. The scene says where the bodies are through a `CameraWorld`.
  */
 
-import { type PerspectiveCamera, type Quaternion, Vector3 } from 'three';
+import { type PerspectiveCamera, Quaternion, Vector3 } from 'three';
 import type { Focus, FocusFrame } from './focus';
-import { cameraPosition, geoToVector } from './geo';
+import { cameraFromPosition, cameraPosition, geoToVector } from './geo';
 import { EYE_METRES, MOON_SITES } from './moonSites';
 import {
   attachedPose,
@@ -19,6 +19,7 @@ import {
 import type { MoonStand } from '../state/slices/display';
 import {
   CAMERA_DISTANCE_RANGE,
+  DEFAULT_CAMERA,
   type Body,
   type GlobeCamera,
   type Viewpoint,
@@ -78,6 +79,19 @@ export interface TurnFlight {
   readonly rotation: Quaternion;
   readonly start: number;
 }
+/** A turn of the globe to face a place takes this long. */
+const TURN_MS = 900;
+
+/** Move `camera` along a turn at `now`, keeping its distance: whether the turn has landed. */
+export function turnStep(camera: PerspectiveCamera, flight: TurnFlight, now: number): boolean {
+  const progress = Math.min(1, (now - flight.start) / TURN_MS);
+  const eased = 1 - (1 - progress) ** 3;
+  const distance = camera.position.length();
+  const step = new Quaternion().slerp(flight.rotation, eased);
+  camera.position.copy(flight.from).applyQuaternion(step).setLength(distance);
+  return progress === 1;
+}
+
 /** A flight between viewpoints runs from a fixed pose to a live one, as the bodies keep moving. */
 export interface ViewFlight {
   readonly from: CameraPose;
@@ -96,6 +110,29 @@ export interface ZoomFlight {
 /** Ease in and out: a gentle start and landing, fast through the long middle. */
 export function easeInOut(progress: number): number {
   return progress < 0.5 ? 4 * progress ** 3 : 1 - (-2 * progress + 2) ** 3 / 2;
+}
+
+/** Arriving at a body, the camera stops this many of its radii from the centre. */
+const FOCUS_DISTANCE = 4;
+
+/**
+ * Where the camera arrives at `focus` from `eye`: on the side facing it (for the Sun, Earth's,
+ * the side SDO saw last), at Earth the usual distance, at a body a few radii out; a figure, many
+ * light-years across, is turned to from where the camera is.
+ */
+export function arrival(world: CameraWorld, focus: Focus, eye: Vector3): GlobeCamera {
+  const { position, rotation } = world.frame(focus);
+  const toward = (focus === 'sun' ? new Vector3() : eye.clone())
+    .sub(position)
+    .applyQuaternion(rotation.clone().invert());
+  const distances: Partial<Record<Focus, number>> = {
+    earth: DEFAULT_CAMERA.distance,
+    figure: toward.length() / world.radius(focus),
+  };
+  return {
+    target: cameraFromPosition([toward.x, toward.y, toward.z]).target,
+    distance: distances[focus] ?? FOCUS_DISTANCE,
+  };
 }
 
 /** The pose orbiting `focus` from `state`, which is in its radii and its own axes. */

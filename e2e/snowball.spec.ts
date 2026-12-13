@@ -51,7 +51,10 @@ test('the Snowball Earth layer marks the Sturtian’s places, and a card says ho
     await expect(clock).toContainText('Lavas near the equator');
     await expect(clock).toContainText('Its steps are not alike');
     await expect(globe).toHaveAttribute('data-snowball-ice', '0');
-    // How much CO₂ it took, by study, the rise drawn as an illustration (#1549).
+    // How much CO₂ it took, by study, the rise drawn as an illustration (#1549); folded, as on a
+    // phone, behind More (#1691).
+    const more = clock.getByRole('button', { name: 'More' });
+    if (await more.isVisible()) await more.click();
     const record = clock.locator('.proxy-chart:visible');
     await expect(record).toContainText('Carbon dioxide, bar: what it took to melt the ice');
     await expect(record).toContainText('Illustration, not a record');
@@ -70,6 +73,8 @@ test('the Snowball Earth layer marks the Sturtian’s places, and a card says ho
     const clock = page.getByRole('dialog', { name: 'The Sturtian, in its own time' });
     // From its chip by the date, as a reader watching the clock would; on a phone, the chips
     // are in Layers.
+    const less = clock.getByRole('button', { name: 'Less' });
+    if (test.info().project.name === 'mobile' && (await less.isVisible())) await less.click();
     const chip = page.getByRole('button', { name: 'Turn off Snowball Earth' }).first();
     if (!(await chip.isVisible())) await openLayers(page);
     await page.getByRole('button', { name: 'Turn off Snowball Earth' }).first().click();

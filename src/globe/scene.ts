@@ -346,6 +346,7 @@ export function createGlobe(
     moonPosition: (moon, target) => moonSystems.meshes[moon].getWorldPosition(target),
     requestBody,
     holdCraft: frames.hold,
+    holdFigure: frames.holdFigure,
     holdToSun: space.holdToSun,
     spaceToScene: () => space.spaceToScene(),
     requestRender() {
