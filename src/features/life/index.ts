@@ -13,6 +13,7 @@ import type { Layer } from '../../layers/layers';
 import type { Watch } from '../../state/redraws';
 import { storyBegins } from '../../state/stories';
 import { layerTurned, type DeepScale, type LifeStory, type ViewState } from '../../state/viewState';
+import type { StorySpeed } from '../../deepTime/playSpeed';
 import type { FinderStory } from '../feature';
 import type { MountedPart, PartContext } from '../part';
 import { createLifeCard, type LifeCard } from './card';
@@ -36,7 +37,7 @@ export interface LifeContext extends PartContext {
   /** Deep time, as its part offers it: go to a moment on a span, play from one, whether it plays. */
   readonly deepTime: {
     readonly enterDeepTime: (ma: number, deepScale?: DeepScale) => void;
-    readonly playFrom: (ma: number, deepScale: DeepScale, maPerSecond: number) => void;
+    readonly playFrom: (ma: number, deepScale: DeepScale, speed: StorySpeed) => void;
     readonly playing: () => boolean;
     readonly stopPlay: () => void;
     /** A step in the link's history: a finder's story begun is one Back undoes (#1634). */
@@ -65,6 +66,8 @@ interface Hub {
   picked: Mark | null;
   /** Whether the story turned the temperature on, to turn it off again when it ends (#1612). */
   warmed: boolean;
+  /** Whether stories play in even time rather than at their own tempo (#1648). */
+  even: boolean;
   /** Where a story's living kinds are recorded today, once that has loaded; the same for the same story. */
   readonly living: (story: Story) => LivingShown | null;
   /** The story the view asks for now, once its group's file has loaded. */
@@ -79,15 +82,20 @@ interface Hub {
   readonly again: () => void;
 }
 
-function tellingOf({ store, globe, deepTime }: LifeContext, warmed: () => void): Telling {
+function tellingOf(
+  { store, globe, deepTime }: LifeContext,
+  warmed: () => void,
+  even: () => boolean,
+): Telling {
   return createTelling({
     enter: (ma) => {
       deepTime.enterDeepTime(ma, 'all');
     },
-    play: (ma, maPerSecond) => {
-      deepTime.playFrom(ma, 'all', maPerSecond);
+    play: (ma, speed) => {
+      deepTime.playFrom(ma, 'all', speed);
     },
     playing: () => deepTime.playing(),
+    even,
     flyTo: (where) => {
       globe.flyTo(where);
     },
@@ -139,15 +147,20 @@ function hubOf(context: LifeContext, again: () => void): Hub {
   const files = createLifeFiles({ ...context, arrived: again });
   const keeper = storyKeeper(files);
   const storyLayers = (context.stories ?? []).map((story) => story.layer);
-  const telling = tellingOf(context, () => {
-    hub.warmed = true;
-  });
+  const telling = tellingOf(
+    context,
+    () => {
+      hub.warmed = true;
+    },
+    () => hub.even,
+  );
   const hub: Hub = {
     context,
     files,
     telling,
     picked: null,
     warmed: false,
+    even: false,
     again,
     living: livingKeeper(files),
     story() {
@@ -194,6 +207,11 @@ function panelOf(hub: Hub, find: () => void): LifePanel {
     play() {
       const story = hub.story();
       if (story !== null && typeof story !== 'string') hub.telling.play(story);
+    },
+    even(on) {
+      hub.even = on;
+      const story = hub.story();
+      if (story !== null && typeof story !== 'string') hub.telling.repace(story);
     },
     find,
     // The story ends: its playing, and the temperature it turned on (#1612).

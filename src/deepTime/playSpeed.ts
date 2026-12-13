@@ -8,6 +8,14 @@
 export const PACES = ['slow', 'normal', 'fast'] as const;
 export type Pace = (typeof PACES)[number];
 
+/** A story's speed, Ma a second: one for all its moments, or by the moment (#1648). */
+export type StorySpeed = number | ((ma: number) => number);
+
+/** A story's speed at a moment, Ma a second; null with no story playing. */
+export function storySpeedAt(speed: StorySpeed | null, ma: number): number | null {
+  return typeof speed === 'function' ? speed(ma) : speed;
+}
+
 /** The pace play starts at. */
 export const DEFAULT_PACE: Pace = 'normal';
 

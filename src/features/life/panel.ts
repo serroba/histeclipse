@@ -10,7 +10,17 @@ import { storyChart, type StoryChart } from './chart';
 import { doorRows, type DoorRow } from './doors';
 import type { LifeDoors } from './lifeDoors';
 import type { LifePictures, Silhouette } from './lifePictures';
-import { branchChips, button, chapterList, headingOf, noteOf, nowBox, trailOf } from './panelParts';
+import {
+  branchChips,
+  button,
+  chapterList,
+  evenSwitch,
+  headingOf,
+  noteOf,
+  nowBox,
+  quietLine,
+  trailOf,
+} from './panelParts';
 import { livingCredit, livingSaid, type LifeLiving, type LivingShown } from './lifeLiving';
 import { readingsOf, type LifeDated } from './lifeDated';
 import { spreadOf, type LifeSpread } from './lifeSpread';
@@ -20,6 +30,7 @@ import { doorReadingsSection } from './doorReadingsParts';
 import { leadPicture, pictureOf, silhouetteCredits, silhouetteImage } from './pictures';
 import { markSpread, spreadSection } from './spreadParts';
 import { stepAt, type Story } from './story';
+import { tempoOf } from './telling';
 
 /** A screen too narrow for the panel to stand beside the globe. */
 const NARROW = '(max-width: 600px)';
@@ -30,6 +41,8 @@ export interface PanelActions {
   /** Tell the story of another lineage of the same group, a kind picked out in it or not. */
   readonly open: (pbdb: number, focus: number | null) => void;
   readonly play: () => void;
+  /** Play in even time, or at the story's own tempo (#1648). */
+  readonly even: (on: boolean) => void;
   readonly find: () => void;
   readonly close: () => void;
 }
@@ -72,6 +85,7 @@ function frame(actions: PanelActions, why: HTMLElement | null) {
     note: element('p', { class: 'life-note' }),
     credits: element('div', { class: 'life-credits-slot' }),
     play: button('life-play', 'Play its story', actions.play),
+    even: evenSwitch(actions.even),
   };
   const body = element(
     'div',
@@ -82,6 +96,7 @@ function frame(actions: PanelActions, why: HTMLElement | null) {
       'div',
       { class: 'life-actions' },
       parts.play,
+      parts.even,
       button('life-other', 'Another animal', actions.find),
     ),
     parts.chart,
@@ -221,6 +236,7 @@ function drawStory(
       actions.goTo(ma, null);
     },
     new Map(named.map(({ door, row }) => [row, door])),
+    tempoOf(story),
   );
   made.chart.replaceChildren(chart.root);
   made.chapters.replaceChildren(...chapterList(story, actions.goTo));
@@ -303,6 +319,7 @@ function drawMoment(
     const step = stepAt(told, ma);
     drawn.chart.mark(told.steps.findIndex((each) => each.ma === step));
     made.now.replaceChildren(
+      ...quietLine(told, ma, made.even),
       ...nowBox(told, step, ma, { pictures, doors: drawn.doorRows, shown: ofMoment }),
     );
     markChapters(made.chapters, step);

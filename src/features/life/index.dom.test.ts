@@ -408,14 +408,27 @@ describe('the ways on from the story’s panel', () => {
     const still = mount();
     await still.told(LION, 10, 'Lion');
     still.one('.life-play')?.click();
-    // Thirty million years in about 45 seconds.
-    expect(still.playFrom).toHaveBeenCalledExactlyOnceWith(10, 'all', 30 / 45);
+    // At the story's own tempo (#1648).
+    expect(still.playFrom).toHaveBeenCalledExactlyOnceWith(10, 'all', expect.any(Function));
     document.body.replaceChildren();
     const playing = mount({}, true);
     await playing.told(LION, 10, 'Lion');
     expect(playing.one('.life-play')?.textContent).toBe('Play from the start');
     playing.one('.life-play')?.click();
-    expect(playing.playFrom).toHaveBeenCalledExactlyOnceWith(30, 'all', 30 / 45);
+    expect(playing.playFrom).toHaveBeenCalledExactlyOnceWith(30, 'all', expect.any(Function));
+  });
+
+  it('plays in even time when asked, from where it is if it plays (#1648)', async () => {
+    const { told, one, playFrom } = mount({}, true);
+    await told(LION, 10, 'Lion');
+    const even = one('.life-even');
+    expect(even?.getAttribute('aria-pressed')).toBe('false');
+    even?.click();
+    expect(even?.getAttribute('aria-pressed')).toBe('true');
+    // Thirty million years in about 45 seconds, every million alike.
+    expect(playFrom).toHaveBeenLastCalledWith(10, 'all', 30 / 45);
+    even?.click();
+    expect(playFrom).toHaveBeenLastCalledWith(10, 'all', expect.any(Function));
   });
 
   it('turns the globe to each moment’s place as the story plays', async () => {
@@ -491,7 +504,7 @@ describe('finding an animal and telling its story', () => {
     await vi.advanceTimersByTimeAsync(2499);
     expect(playFrom).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(1);
-    expect(playFrom).toHaveBeenCalledExactlyOnceWith(30, 'all', 30 / 45);
+    expect(playFrom).toHaveBeenCalledExactlyOnceWith(30, 'all', expect.any(Function));
   });
 
   it('Given a destination arrived at and the feathers on, When an animal’s story is told, Then the header no longer names the destination and the feathers end (#1612)', async () => {

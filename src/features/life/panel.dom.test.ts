@@ -46,6 +46,7 @@ function opened() {
     goTo: vi.fn(),
     open: vi.fn(),
     play: vi.fn(),
+    even: vi.fn(),
     find: vi.fn(),
     close: vi.fn(),
   };
@@ -131,7 +132,7 @@ describe('where the story comes from', () => {
   it('has the mark that opens its sources after its note, when given one, and none otherwise', () => {
     const why = document.createElement('button');
     const panel = createLifePanel(
-      { goTo: vi.fn(), open: vi.fn(), play: vi.fn(), find: vi.fn(), close: vi.fn() },
+      { goTo: vi.fn(), open: vi.fn(), play: vi.fn(), even: vi.fn(), find: vi.fn(), close: vi.fn() },
       why,
     );
     const slot = panel.root.querySelector('p.life-why');
@@ -536,5 +537,31 @@ describe('an animal’s story on a narrow screen', () => {
     panel.render(lion, 10, false);
     expect(root.classList.contains('is-folded')).toBe(false);
     vi.unstubAllGlobals();
+  });
+});
+
+describe('the story’s tempo (#1648)', () => {
+  const mammalia = told('Mammalia');
+
+  it('draws how long each step plays, its quiet stretches told apart', () => {
+    const { panel, all } = opened();
+    panel.render(mammalia, 50, false);
+    const bars = all('.life-row.is-pace .life-bar');
+    expect(bars).toHaveLength(mammalia.steps.length);
+    const gap = bars.find((bar) => bar.title.startsWith('220 Ma'));
+    expect(gap?.classList.contains('is-quiet')).toBe(true);
+    expect(gap?.title).toBe('220 Ma: No finds for 20 Myr');
+  });
+
+  it('says so in a quiet stretch, at its tempo but not in even time', () => {
+    const { panel, one, actions } = opened();
+    panel.render(mammalia, 218, false);
+    expect(one('.life-now .life-quiet')?.textContent).toBe('⌇ No finds for 20 Myr');
+    panel.render(mammalia, 50, false);
+    expect(one('.life-now .life-quiet')).toBeNull();
+    one('.life-even')?.click();
+    expect(actions.even).toHaveBeenCalledWith(true);
+    panel.render(mammalia, 218, false);
+    expect(one('.life-now .life-quiet')).toBeNull();
   });
 });

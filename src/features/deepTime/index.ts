@@ -33,7 +33,7 @@ import {
   type PaleoDemIndex,
 } from '../../data/paleoDem';
 import { HOLOCENE_MA, maOfYear, yearOfMa } from '../../data/iceSheets';
-import { prefetchFrames } from '../../deepTime/playSpeed';
+import { prefetchFrames, type StorySpeed } from '../../deepTime/playSpeed';
 import { deepPlaying, heldPlay } from './playing';
 import { animationLoop } from '../../util/animationLoop';
 import { PLATES_REACH_MA } from '../../deepTime/sketch';
@@ -363,10 +363,10 @@ export function mountDeepTime(context: DeepTimeContext): DeepTimePart {
   }
 
   /** Play from a moment, at one of its span's speeds: a story told by playing (#177). */
-  function playFrom(ma: number, deepScale: DeepScale, maPerSecond: number): void {
+  function playFrom(ma: number, deepScale: DeepScale, speed: StorySpeed): void {
     stopPlay();
     enterDeepTime(ma, deepScale);
-    play.story(maPerSecond);
+    play.story(speed);
     startPlay();
   }
 
