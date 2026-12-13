@@ -38,7 +38,8 @@ CONTINENTS = "shapes_continents.gpmlz"
 ROTATIONS = ("1000_0_rotfile.rot", "1800_1000_rotfile.rot")
 SOURCE = "https://doi.org/10.5281/zenodo.13628813"
 CREDIT = (
-    "Cao et al. (2024), Geoscience Frontiers 15, 101922, 1.8 Ga plate model; Zenodo, CC BY 4.0; "
+    "Cao et al. (2024), Geoscience Frontiers 15, 101922, doi:10.1016/j.gsf.2024.101922, 1.8 Ga "
+    "plate model; Zenodo, CC BY 4.0; "
     "continent outlines reconstructed with pyGPlates and drawn as 0.25° masks"
 )
 OLDEST_MA = 1800
@@ -303,7 +304,7 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - needs netw
     if not isinstance(body, bytes):
         msg = f"{ARCHIVE_URL}: expected bytes"
         raise TypeError(msg)
-    count = build(verified(body, ARCHIVE_SHA256, "Cao et al. 2024 model"), folder)
+    count = build(verified(body, ARCHIVE_SHA256, "the Cao 2024 plate model"), folder)
     print(f"wrote {count} continent masks to {folder}")  # noqa: T201
     if len(arguments) > 1:
         lined_up = aligned(folder, Path(arguments[1]))

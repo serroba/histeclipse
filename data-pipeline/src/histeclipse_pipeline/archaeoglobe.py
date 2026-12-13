@@ -32,7 +32,8 @@ REGIONS_URL = "https://dataverse.harvard.edu/api/access/datafile/3354433"
 REGIONS_SHA256 = "b6a2889f04f484bbe63b77e7fe1de50bc8dbc3d609dfe1806e0ccde60f94dae5"
 SOURCE = "https://doi.org/10.1126/science.aax1192"
 CREDIT = (
-    "ArchaeoGLOBE Project (2019), Science 365, 897; Harvard Dataverse, CC0 1.0; consensus "
+    "ArchaeoGLOBE Project (2019), Science 365, 897, doi:10.1126/science.aax1192; Harvard "
+    "Dataverse, CC0 1.0; consensus "
     "assessments, with region outlines simplified for this site"
 )
 #: The moments rated, as calendar years (BP is before 1950).

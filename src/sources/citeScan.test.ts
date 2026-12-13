@@ -111,14 +111,38 @@ describe('what the citation lint reads (#1643)', () => {
       '    return ("a" \'b\')',
     ].join('\n');
     expect(pythonStrings(python)).toEqual([
-      'Cox et al. {year}',
+      'Cox et al. ',
       "it's #1 (Evans 2000)",
       'Spans\n    lines',
-      'a',
-      'b',
+      'ab',
     ]);
     // A docstring that ends the file, with no newline after it.
     expect(pythonStrings('x = 1\n"""Cox et al."""')).toEqual([]);
+  });
+
+  it('Given an f-string, Then its fields are code, not words (#1646)', () => {
+    const python = [
+      "NOTE = f\"Found by {cited('Moyle et al. (2016)', 'moyle2016')}, in {{braces}} {year:{width}}\"",
+    ].join('\n');
+    expect(pythonStrings(python)).toEqual(['Found by , in {braces} ']);
+  });
+
+  it('Given literals side by side, Then they are read as the one string Python makes of them (#1646)', () => {
+    const python = [
+      'CREDIT = (',
+      '    "IPCC AR6 Sea Level Projections (Garner et al. 2021, Zenodo, "',
+      '    # the dataset',
+      '    "doi:10.5281/zenodo.5914709), CC BY 4.0"',
+      ')',
+      'OTHER = "Kopp et al. 2023"',
+      'PAIR = ["Huang et al. 2021", "doi:10.1175/JCLI-D-20-0166.1"]',
+    ].join('\n');
+    expect(pythonStrings(python)).toEqual([
+      'IPCC AR6 Sea Level Projections (Garner et al. 2021, Zenodo, doi:10.5281/zenodo.5914709), CC BY 4.0',
+      'Kopp et al. 2023',
+      'Huang et al. 2021',
+      'doi:10.1175/JCLI-D-20-0166.1',
+    ]);
   });
 
   it('Given a study named beside its DOI in a Python call or dict, Then it is not read (#1646)', () => {

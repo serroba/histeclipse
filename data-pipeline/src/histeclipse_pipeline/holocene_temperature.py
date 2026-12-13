@@ -326,12 +326,14 @@ def write_holocene_temperature(series: list[Series], path: Path) -> int:
             "schemaVersion": 1,
             "sources": ["jouzel2007", "osman2021", "pages2k2019", "hadcrut5"],
             "credit": (
-                "Jouzel et al. 2007 (EPICA Dome C); Osman et al. 2021 (Last Glacial Maximum "
-                "Reanalysis); PAGES 2k Consortium 2019; Morice et al. 2021 (HadCRUT5); each "
+                "Jouzel et al. 2007 (EPICA Dome C, doi:10.1126/science.1141038); Osman et al. 2021 "
+                "(Last Glacial Maximum Reanalysis, doi:10.1038/s41586-021-03984-4); PAGES 2k "
+                "Consortium 2019; Morice et al. 2021 (HadCRUT5, doi:10.1029/2019JD032361); each "
                 "series carries its own credit"
             ),
             "licence": (
-                "CC BY 3.0 (EPICA Dome C); none stated (Osman et al. 2021); none stated "
+                "CC BY 3.0 (EPICA Dome C); none stated (Osman et al. 2021, "
+                "doi:10.1038/s41586-021-03984-4); none stated "
                 "(PAGES 2k Consortium 2019); Open Government Licence v3 (HadCRUT5)"
             ),
             "accessed": ACCESSED,
@@ -367,7 +369,7 @@ def fetch_holocene_temperature(path: Path) -> int:  # pragma: no cover - needs n
     return write_holocene_temperature(
         [
             epica(_download(EPICA, "EPICA Dome C temperature").decode()),
-            lgmr(_download(LGMR, "Osman et al. 2021 LGMR ensemble")),
+            lgmr(_download(LGMR, "the Osman 2021 LGMR ensemble")),
             pages2k(_download(PAGES2K, "PAGES 2k 2019 reconstruction").decode(), offset),
             hadcrut5(rows, offset),
         ],

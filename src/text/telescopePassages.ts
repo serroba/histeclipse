@@ -7,6 +7,7 @@
  */
 
 import { endYear, yearOf, type Telescope, type Telescopes } from '../data/telescopes';
+import { plainText } from '../sources/cite';
 import { PRESENT_YEAR } from '../time/present';
 import type { Anchor, Passage } from './passages';
 
@@ -79,7 +80,8 @@ export function telescopePassages(record: Telescopes): Passage[] {
       title: `${telescope.name}, ${years(telescope)}`,
       text: [
         `${where} It sees ${sees}. ${telescope.why}`,
-        ...telescope.results.map((result) => `${result}.`),
+        // A result may cite its study as a link (#1646); search reads its words.
+        ...telescope.results.map((result) => `${plainText(result)}.`),
         `Operated by ${telescope.operators.join('; ')}.`,
       ].join(' '),
       sources: [...telescope.sources],

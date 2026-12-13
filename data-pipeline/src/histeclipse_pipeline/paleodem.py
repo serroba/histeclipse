@@ -50,7 +50,8 @@ ARCHIVE_URL = (
 )
 ARCHIVE_SHA256 = "ab360184d8260a815ef5ed6b8b4e0abdbf99ef5ee8aa87dfd070af323ceb42da"
 CREDIT = (
-    "PALEOMAP PaleoDEMs, Scotese & Wright (2018), CC BY 4.0; 0.1° grids smoothed to 0.2°, "
+    "PALEOMAP PaleoDEMs, Scotese & Wright (2018), doi:10.5281/zenodo.5460860, CC BY 4.0; 0.1° "
+    "grids smoothed to 0.2°, "
     "spikes and seams repaired, packed into 8-bit images for this site"
 )
 #: The source grids, 0.1° apart.

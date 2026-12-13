@@ -51,7 +51,8 @@ HOLVOL_URL = "https://download.pangaea.de/dataset/928646/files/HolVol_SAOD_-9500
 HOLVOL_SHA256 = "affdcdb20129ebbfe15b7991f86953524b6f597a920a245ce09f7bda8f4ea4e3"
 HOLVOL_SOURCE = "https://doi.org/10.1594/PANGAEA.928646"
 HOLVOL_CREDIT = (
-    "HolVol v1.0 stratospheric aerosol optical depth (Sigl et al. 2022, Earth Syst. Sci. Data), "
+    "HolVol v1.0 stratospheric aerosol optical depth (Sigl et al. 2022, Earth Syst. Sci. Data, "
+    "doi:10.5194/essd-14-3167-2022), "
     "PANGAEA, CC BY 4.0"
 )
 

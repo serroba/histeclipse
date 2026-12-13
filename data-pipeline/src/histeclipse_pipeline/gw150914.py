@@ -119,9 +119,11 @@ def built(texts: dict[tuple[str, str], str]) -> dict[str, object]:
         "sources": ["gwoscGw150914", "abbott2016"],
         "credit": (
             "LIGO Scientific Collaboration and Virgo Collaboration, via GWOSC: the data of Figure "
-            "1 of Abbott et al. 2016"
+            "1 of Abbott et al. 2016, doi:10.1103/PhysRevLett.116.061102"
         ),
-        "licence": "CC BY 4.0 (GWOSC); CC BY 3.0 (Abbott et al. 2016)",
+        "licence": (
+            "CC BY 4.0 (GWOSC); CC BY 3.0 (Abbott et al. 2016, doi:10.1103/PhysRevLett.116.061102)"
+        ),
         "accessed": "2026-11-17",
         "changes": (
             "The measured strain and the best-fit waveform resampled for this site, and the wave's "

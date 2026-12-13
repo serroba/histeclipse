@@ -107,7 +107,8 @@ def radiocarbon_file(
         "schemaVersion": 1,
         "sources": ["intcal20", "shcal20"],
         "credit": (
-            "IntCal20 (Reimer et al. 2020) and SHCal20 (Hogg et al. 2020), as the IntCal "
+            "IntCal20 (Reimer et al. 2020, doi:10.1017/RDC.2020.41) and SHCal20 (Hogg et al. 2020, "
+            "doi:10.1017/RDC.2020.59), as the IntCal "
             "group publishes them"
         ),
         "accessed": accessed,

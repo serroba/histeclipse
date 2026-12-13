@@ -234,8 +234,9 @@ def early_file(indices: list[Json], accessed: str) -> dict[str, Json]:
         "sources": ["huang2025ersst6", "rayner2003hadisst", "cpcRoni"],
         "credit": (
             "Computed for this site by NOAA CPC's RONI method from NOAA ERSST v6 (Huang et al. "
-            "2025; NOAA PSL) and the Met Office Hadley Centre's HadISST 1.1 (Rayner et al. "
-            "2003; Open Government Licence)"
+            "2025, doi:10.1175/JCLI-D-23-0707.1; NOAA PSL) and the Met Office Hadley Centre's "
+            "HadISST 1.1 (Rayner et al. "
+            "2003, doi:10.1029/2002JD002670; Open Government Licence)"
         ),
         "source": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/",
         "licence": "ERSST: none stated (US Government work); HadISST: Open Government Licence v3",
@@ -299,7 +300,8 @@ def sea_maps(record: Record, folder: Path, accessed: str) -> int:
         "schemaVersion": 1,
         "sources": ["huang2025ersst6"],
         "credit": (
-            "NOAA ERSST v6 (Huang et al. 2025), from NOAA PSL; anomalies computed for this site"
+            "NOAA ERSST v6 (Huang et al. 2025, doi:10.1175/JCLI-D-23-0707.1), from NOAA PSL; "
+            "anomalies computed for this site"
         ),
         "source": "https://psl.noaa.gov/data/gridded/data.noaa.ersst.v6.html",
         "paper": "https://doi.org/10.1175/JCLI-D-23-0707.1",

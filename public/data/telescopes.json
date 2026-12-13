@@ -828,7 +828,7 @@
    "results": [
     "Hubble finds a Cepheid variable in the Andromeda Galaxy (1923), showing galaxies exist beyond the Milky Way",
     "Hubble correlates galaxy distance with recession velocity, confirming the expanding Universe (1929)",
-    "First stellar diameter (Betelgeuse) measured by Pease and Michelson (1920)"
+    "First stellar diameter (Betelgeuse) measured by [Pease and Michelson (1920)](doi:10.1086/142603)"
    ],
    "sources": [
     "carnegieMtWilson",
@@ -871,7 +871,7 @@
    "results": [
     "Demonstration of gravitational waves from a binary pulsar (Hulse and Taylor, Nobel 1993)",
     "First discovery of extrasolar planets (around a pulsar, Wolszczan 1992-93)",
-    "Discovery of millisecond pulsars (Backer 1982)"
+    "Discovery of millisecond pulsars ([Backer 1982](doi:10.1038/300615a0))"
    ],
    "sources": [
     "nsfArecibo",

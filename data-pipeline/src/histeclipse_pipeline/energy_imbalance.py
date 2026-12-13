@@ -62,7 +62,8 @@ CERES = Source(
 SOURCE = "https://ceres.larc.nasa.gov/data/"
 CREDIT = (
     "CERES EBAF Edition 4.2.1 top-of-atmosphere net flux, NASA Langley Research Center "
-    "(Loeb et al. 2018, Journal of Climate 31, 895; doi:10.5067/TERRA-AQUA-NOAA20/CERES/"
+    "(Loeb et al. 2018, Journal of Climate 31, 895, doi:10.1175/JCLI-D-17-0208.1; "
+    "doi:10.5067/TERRA-AQUA-NOAA20/CERES/"
     "EBAF-TOA_L3B004.2.1), CC BY 4.0, read from the obs4MIPs copy prepared by NASA GISS; "
     "global and yearly means for this site"
 )
