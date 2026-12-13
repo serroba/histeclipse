@@ -172,7 +172,7 @@ describe('the ancient genomes as a feature', () => {
       expect(cards).toHaveLength(1);
     });
     cards[0]?.related?.find((step) => step.label.endsWith('Radiocarbon'))?.run();
-    const only = cards.at(-1)?.related?.[0];
+    const only = cards.at(-1)?.related?.find((step) => step.label.startsWith('Show only'));
     expect(only?.label).toBe('Show only what Radiocarbon dated');
     only?.run();
     expect(view().dated).toBe('radiocarbon');

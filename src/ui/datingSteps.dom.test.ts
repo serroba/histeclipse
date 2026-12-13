@@ -79,6 +79,23 @@ describe('"How was this dated?" on a record’s card (#1485)', () => {
     expect(calibrate).toHaveBeenCalledOnce();
   });
 
+  it('Given the record’s own measurements, Then the radiocarbon card offers each first, the way back last (#1655)', () => {
+    const { shown, show } = opened();
+    const measured = [{ label: 'Carry VK1’s age across the curve', explain: '…', run: vi.fn() }];
+    const dated = withDating(
+      card,
+      { each: [['radiocarbon'], ['tephra']], of: () => 'One', measured },
+      show,
+    );
+    dated.related?.[0]?.run();
+    expect(shown[0]?.related?.map((step) => step.label)).toEqual([
+      'Carry VK1’s age across the curve',
+      'Back to Somewhere',
+    ]);
+    dated.related?.[1]?.run();
+    expect(shown[1]?.related?.map((step) => step.label)).toEqual(['Back to Somewhere']);
+  });
+
   it('Given the record’s card as it is now, Then the way back shows that, not the card as it was', () => {
     const { shown, show } = opened();
     const now: MarkerCardContent = { ...card, note: 'Its summary, loaded meanwhile.' };

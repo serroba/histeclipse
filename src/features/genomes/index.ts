@@ -14,17 +14,33 @@ import {
 } from '../../data/ancientGenomes';
 import type { Person } from '../../data/genomePeople';
 import { loadOnce } from '../../state/loadOnce';
-import { withDating } from '../../ui/datingSteps';
+import { withDating, type Dating } from '../../ui/datingSteps';
 import type { MethodId } from '../../sources/datingMethods';
 import type { MarkerCardContent } from '../../ui/markerCard';
 import { calibrateFor } from '../calibrate';
 import { everyAgain, showOnly } from '../datedOnly';
-import { feature, travelPace } from '../feature';
+import { feature, travelPace, type FeatureContext } from '../feature';
 import { genomeDating } from './dating';
 import { keepDated, onlyGenomesText } from './datedOnly';
+import { measuredSteps } from './measured';
 import { genomeLayer } from './genomeLayer';
 import { peopleLoader } from './people';
 import './genomes.css';
+
+/** How a region's people were dated, the curve for its hemisphere, and their own measurements. */
+function cardDating(
+  context: FeatureContext<'radiocarbon' | 'datingCard'>,
+  people: readonly Person[],
+  south: boolean,
+): Omit<Dating, 'only'> {
+  return {
+    ...genomeDating(people),
+    calibrate: calibrateFor(context, south),
+    measured: measuredSteps(people, (sample) => {
+      calibrateFor(context, south, sample)();
+    }),
+  };
+}
 
 export const genomesFeature = feature({
   id: 'genomes',
@@ -103,13 +119,7 @@ export const genomesFeature = feature({
           const show = (content: MarkerCardContent): void => {
             context.cards.show(content);
           };
-          show(
-            withDating(
-              card,
-              { ...genomeDating(people), calibrate: calibrateFor(context, south), only },
-              show,
-            ),
-          );
+          show(withDating(card, { ...cardDating(context, people, south), only }, show));
         });
       },
       said: () => said,
