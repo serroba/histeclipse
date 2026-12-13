@@ -13,7 +13,7 @@ import {
   tallyMethods,
   type MethodId,
 } from '../sources/datingMethods';
-import { withMethodModel } from './concordia';
+import { withMethodModel } from './methodModels';
 import type { MarkerCardContent, RelatedStep } from './markerCard';
 import { ladderCard } from './timeLadder';
 

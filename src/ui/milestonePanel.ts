@@ -15,7 +15,7 @@ import {
 } from '../deepTime/milestones';
 import { knownMethods, methodCard, METHODS } from '../sources/datingMethods';
 import { citedText } from './citedText';
-import { withMethodModel } from './concordia';
+import { withMethodModel } from './methodModels';
 import { element } from './dom';
 import { eventVignette } from './eventVignette';
 import { MOON_IMPACT_VIGNETTE, SNOWBALL_VIGNETTES } from './milestoneVignettes';

@@ -52,7 +52,7 @@ export function createPolarityStrip(): PolarityStrip {
   // What it shows, on a tap: few readers know the field flips (#1571).
   markTerm(
     root,
-    'Earth’s magnetic field flips now and then, so a compass would point south. Black: the field as it is today; white: reversed; stripes: flipping often.',
+    'Earth’s magnetic field flips now and then, so a compass would point south. Black: the field as it is today; white: reversed; stripes: flipping often. It is a clock too: rock keeps the field it formed in, so a section of rock carries the same barcode, and where it fits, it takes the barcode’s ages.',
   );
   // The scale and span last drawn.
   let drawnScale: PolarityScale | null = null;
