@@ -43,6 +43,9 @@ def test_the_file_keeps_its_contract_and_sets_apostrophes(monkeypatch: pytest.Mo
     built = readings_file(LANDS, "2026-11-29")
     assert breaches("life-door-readings", built) == []
     assert built["sources"] == ["study2016"]
+    assert built["credit"] == (
+        "What each study found, in our own words: [Study et al. 2016](study2016)"
+    )
     doors = built["doors"]
     assert isinstance(doors, list)
     first = doors[0]
@@ -51,7 +54,8 @@ def test_the_file_keeps_its_contract_and_sets_apostrophes(monkeypatch: pytest.Mo
     assert isinstance(kept, list)
     assert kept[1] == {
         "source": "study2016",
-        "name": "Study et al. 2016",
+        # Named as the site's prose names a study, a link to its source (#1646).
+        "name": "[Study et al. 2016](study2016)",
         "event": "joined",
         "from": 15,
         "to": 10,

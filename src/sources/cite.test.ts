@@ -58,6 +58,39 @@ describe('citations in prose (#1620)', () => {
     ]);
   });
 
+  it('Given people listed by their whole names, or a thing with a year, Then they are not studies', () => {
+    expect(
+      bareCitations(
+        'Milena Cavalcanti, Patricia Pilatti & Diego Astúa; Hausberg Tarn (1986); the Andromeda Galaxy (1923)',
+      ),
+    ).toEqual([]);
+    expect(bareCitations('Kangaroo & Echidna Shelter, Marcellino & Pietro, Day & Haghe')).toEqual(
+      [],
+    );
+    expect(bareCitations('Jupiter & Saturn, Earth & the Moon')).toEqual([]);
+    // An author's name before a year is still one, whatever comes before it in lower case.
+    expect(
+      bareCitations('by Schoch (1926), by Pease and Michelson (1920), Heiri & Davis 2020'),
+    ).toEqual(['Schoch (1926)', 'Michelson (1920)', 'Heiri & Davis']);
+  });
+
+  it('Given a DOI written right after a study, Then the study is not bare', () => {
+    expect(
+      bareCitations(
+        'Osman et al. 2021, Nature 599: 239, doi:10.1038/s41586-021-03984-4; NOAA NCEI, accessed 2026-11-12',
+      ),
+    ).toEqual([]);
+    expect(
+      bareCitations(
+        'RCMIP (Nicholls & Lewis 2021, doi:10.5281/zenodo.4589727; Nicholls et al. 2020, GMD 13)',
+      ),
+    ).toEqual(['Nicholls et al.']);
+    // A DOI past the next study, or past a semicolon, belongs to something else.
+    expect(
+      bareCitations('Jouzel et al. 2007; data https://doi.org/10.1594/PANGAEA.683655'),
+    ).toEqual(['Jouzel et al.']);
+  });
+
   it('Given prose, Then it finds the studies named without a link, and not the linked ones', () => {
     expect(
       bareCitations(

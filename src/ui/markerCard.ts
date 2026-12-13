@@ -51,6 +51,16 @@ export interface MarkerCard {
   readonly show: (content: MarkerCardContent) => void;
 }
 
+/** A picture is drawn from the web or from the site itself (#1685), never from anything else. */
+function safeImage(src: string): boolean {
+  try {
+    const url = new URL(src, window.location.href);
+    return url.protocol === 'https:' || url.origin === window.location.origin;
+  } catch {
+    return false;
+  }
+}
+
 /** Only web links leave the page: anything else in a data file is not followed. */
 function safeLink(href: string): boolean {
   try {
@@ -167,7 +177,7 @@ function modelSlot(dialog: HTMLDialogElement): {
         'figure',
         { class: 'marker-card-model' },
         host,
-        element('figcaption', {}, model.caption),
+        element('figcaption', {}, ...citedText(model.caption)),
       );
       drawn = { model, figure, host, stop: null };
       return [figure];
@@ -213,7 +223,7 @@ export function createMarkerCard(): MarkerCard {
       title.textContent = text;
       body.replaceChildren(
         ...(vignette === undefined ? [] : [eventVignette(vignette)]),
-        ...(image === undefined || !safeLink(image.src) ? [] : [picture(image)]),
+        ...(image === undefined || !safeImage(image.src) ? [] : [picture(image)]),
         ...models.figure(model),
         element(
           'dl',

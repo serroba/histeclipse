@@ -117,7 +117,7 @@ describe('counting and telling the methods', () => {
     expect(card.facts).toEqual([
       ['Dated', 'This eruption'],
       ['As the source puts it', 'Sidereal: Ice Core'],
-      ['Reaches', 'Counted back 60,000 years in Greenland (Svensson et al. 2008).'],
+      ['Reaches', 'Counted back 60,000 years in Greenland ([Svensson et al. 2008](svensson2008)).'],
     ]);
     expect(card.note).toBe(METHODS['ice-layers'].how);
     expect(card.links).toEqual([

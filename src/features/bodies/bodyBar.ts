@@ -7,6 +7,7 @@
  * DOM glue, covered by the Playwright suite; what it says is worked out in `astro/bodyFacts.ts`.
  */
 
+import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import './bodyBar.css';
 
@@ -85,7 +86,7 @@ export function createBodyBar(why: HTMLElement): BodyBar {
       if (view === null) return;
       name.textContent = view.name;
       text.textContent = view.text;
-      picture.textContent = view.picture ?? '';
+      picture.replaceChildren(...citedText(view.picture ?? ''));
       picture.hidden = view.picture === undefined;
       about.textContent = view.about ?? '';
       about.hidden = view.about === undefined;

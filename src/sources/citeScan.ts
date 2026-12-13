@@ -4,7 +4,9 @@
  * and holds each area's count of studies named without a link to its baseline
  * (citeBaseline.json); files left out on purpose are in citeExclusions.json, each with why.
  *
- * - TypeScript: its strings, not its comments.
+ * - TypeScript: its strings, not its comments, except those that name a study beside its DOI: a
+ *   link's `{ label, href: 'https://doi.org/…' }`; and a test's `getByRole('link', { name })`,
+ *   which finds the study as a link, so checks that it is one (#1710).
  * - JSON: its strings, except those that name a study beside its DOI: `{ citation, doi }`.
  * - Python: its strings, not its comments or docstrings. Its strings become the served files'
  *   words (credits, notes, labels); a docstring is read only by whoever reads the pipeline.
@@ -95,11 +97,13 @@ function jsonOrText(text: string): string[] {
   return jsonStrings(value);
 }
 
-/** The strings a code file holds, comments aside. */
+/** The strings a code file holds, comments aside, and a study's name given beside its DOI. */
 export function codeStrings(text: string): string[] {
-  const source = ts.createSourceFile('file.ts', text, ts.ScriptTarget.Latest, false);
+  // With its nodes' parents, to see a label's sibling link.
+  const source = ts.createSourceFile('file.ts', text, ts.ScriptTarget.Latest, true);
   const found: string[] = [];
   const visit = (node: ts.Node): void => {
+    if (namesALinkedStudy(node)) return;
     if (
       ts.isStringLiteral(node) ||
       ts.isNoSubstitutionTemplateLiteral(node) ||
@@ -115,6 +119,50 @@ export function codeStrings(text: string): string[] {
   return found;
 }
 
+/**
+ * A string that names a study in an object literal that also links its DOI, as a link's
+ * `{ label: 'Kasen et al. 2017', href: 'https://doi.org/…' }`: the label is the link.
+ */
+function namesALinkedStudy(node: ts.Node): boolean {
+  if (!ts.isPropertyAssignment(node) || !ts.isObjectLiteralExpression(node.parent)) return false;
+  if (findsALink(node)) return true;
+  if (!ts.isStringLiteralLike(node.initializer) || !NAMES_A_STUDY.has(keyOf(node) ?? '')) {
+    return false;
+  }
+  const fields: Record<string, unknown> = {};
+  for (const property of node.parent.properties) {
+    if (!ts.isPropertyAssignment(property)) continue;
+    const key = keyOf(property);
+    if (key !== null && ts.isStringLiteralLike(property.initializer)) {
+      fields[key] = property.initializer.text;
+    }
+  }
+  return hasDoi(fields);
+}
+
+/**
+ * A link's name as a test looks it up, `getByRole('link', { name: 'Lemen et al. 2012' })`: the
+ * test finds the study only as a link, so it checks the study is linked where it is named.
+ */
+function findsALink(property: ts.PropertyAssignment): boolean {
+  const call = property.parent.parent;
+  return (
+    keyOf(property) === 'name' &&
+    ts.isStringLiteralLike(property.initializer) &&
+    ts.isCallExpression(call) &&
+    ts.isPropertyAccessExpression(call.expression) &&
+    call.expression.name.text === 'getByRole' &&
+    call.arguments[0] !== undefined &&
+    ts.isStringLiteralLike(call.arguments[0]) &&
+    call.arguments[0].text === 'link'
+  );
+}
+
+function keyOf(property: ts.PropertyAssignment): string | null {
+  const { name } = property;
+  return ts.isIdentifier(name) || ts.isStringLiteral(name) ? name.text : null;
+}
+
 /** The fields that name a study, when the same object gives its DOI. */
 const NAMES_A_STUDY = new Set([
   'citation',
@@ -128,11 +176,15 @@ const NAMES_A_STUDY = new Set([
   'author',
   'authors',
   'credit',
+  'text',
 ]);
 
 function hasDoi(object: Readonly<Record<string, unknown>>): boolean {
-  const { doi, url } = object;
-  return typeof doi === 'string' || (typeof url === 'string' && url.includes('doi.org/'));
+  const { doi, url, href } = object;
+  return (
+    typeof doi === 'string' ||
+    [url, href].some((link) => typeof link === 'string' && link.includes('doi.org/'))
+  );
 }
 
 /** The fields that credit a picture's maker, a photographer or an artist, not a study. */

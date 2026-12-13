@@ -46,7 +46,7 @@ export const MOON_FACTS: Readonly<Record<MoonName, MoonFacts>> = {
   ganymede: {
     found: 'Galileo Galilei, January 1610',
     about:
-      'The largest moon in the solar system, larger than Mercury, and the only moon known to make its own magnetic field (Galileo, 1996). Hubble watched its aurorae rock less than they would over solid ground, a sign of a salty ocean beneath the ice. ESA’s JUICE, launched in 2023, is to orbit it from 2034: the first spacecraft to orbit a moon other than our own.',
+      'The largest moon in the solar system, larger than Mercury, and the only moon known to make its own magnetic field, found by the Galileo probe in 1996. Hubble watched its aurorae rock less than they would over solid ground, a sign of a salty ocean beneath the ice. ESA’s JUICE, launched in 2023, is to orbit it from 2034: the first spacecraft to orbit a moon other than our own.',
     sources: ['nasaGanymede', 'saur2015', 'esaJuice'],
   },
   callisto: {

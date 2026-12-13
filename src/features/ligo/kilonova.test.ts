@@ -19,7 +19,7 @@ import {
 const [BLUE, RED] = EJECTA;
 
 describe('the kilonova AT 2017gfo, as modelled (#992)', () => {
-  it('flings out Kasen et al.’s two components: 0.025 Suns at 0.3c, and 0.04 at 0.1c, some 20,000 Earths', () => {
+  it('flings out [Kasen et al.](kasen2017)’s two components: 0.025 Suns at 0.3c, and 0.04 at 0.1c, some 20,000 Earths', () => {
     expect(BLUE).toMatchObject({ name: 'blue', suns: 0.025, speed: 0.3 });
     expect(RED).toMatchObject({ name: 'red', suns: 0.04, speed: 0.1 });
     expect((BLUE.suns + RED.suns) * EARTHS_PER_SUN).toBeCloseTo(21_600, -2);
@@ -111,7 +111,8 @@ describe('the heavy elements card (#992)', () => {
   });
 
   it('gives both readings of where most gold is made', () => {
-    expect(HEAVY_ELEMENTS_CARD.note).toContain('Kasen et al. (2017)');
+    expect(HEAVY_ELEMENTS_CARD.note).toContain('[Kasen et al. (2017)](kasen2017)');
+    expect(HEAVY_ELEMENTS_CARD.note).toContain('[Siegel et al. (2019)](siegel2019)');
     expect(HEAVY_ELEMENTS_CARD.note).toContain('collapsars');
     expect(HEAVY_ELEMENTS_CARD.links.length).toBe(7);
   });

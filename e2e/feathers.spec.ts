@@ -57,7 +57,7 @@ test('the Feathered animals layer marks the Jehol finds, and a card quotes the p
     await expect(card).toContainText('Confuciusornis sanctus');
     await expect(card).toContainText('Asymmetric vanes (stage V)');
     await expect(card).toContainText('a thin outer vane and a much wider inner vane');
-    await expect(card).toContainText('Chiappe et al. 1999');
+    await expect(card.getByRole('link', { name: 'Chiappe et al. 1999' })).toBeVisible();
   });
   await test.step('And “How feathers evolved” shows above the slider, its key and a note that opens', async () => {
     await page.keyboard.press('Escape');
@@ -68,7 +68,10 @@ test('the Feathered animals layer marks the Jehol finds, and a card quotes the p
     const note = figure.locator('details[data-note="colour"]');
     await note.locator('summary').click();
     await expect(note).toHaveAttribute('open', '');
-    await expect(note.getByRole('link', { name: 'Lindgren et al. 2015' })).toBeVisible();
+    // Named in the note's words and listed after them, each a link (#1625).
+    const lindgren = note.getByRole('link', { name: 'Lindgren et al. 2015' });
+    await expect(lindgren).toHaveCount(2);
+    await expect(note.locator('a.cite').and(lindgren)).toBeVisible();
   });
   expect(problems).toEqual([]);
 });

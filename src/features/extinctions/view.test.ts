@@ -59,7 +59,10 @@ describe('the extinctions’ view', () => {
     expect(fact).toMatch(/, 9\d0 km away and 8\.\d° apart in latitude\./);
     const card = extinctionCard(siberia, null, fact);
     expect(card.facts.at(-1)).toEqual(['Plates', fact]);
-    expect(card.links.map((link) => link.label)).toContain('Merdith et al. 2021');
+    expect(card.links).toContainEqual({
+      label: 'Merdith et al. 2021',
+      href: 'https://doi.org/10.1016/j.earscirev.2020.103477',
+    });
     expect(extinctionCard(siberia).facts.map(([label]) => label)).not.toContain('Plates');
     // No plate under it on the second model: nothing to compare.
     const offPlate = { ...siberia.site, other: null };
@@ -75,7 +78,10 @@ describe('the extinctions’ view', () => {
     const card = extinctionCard(karoo);
     expect(card.facts[1]?.[0]).toBe('Shows');
     expect(card.facts[1]?.[1]).toContain('more than 300,000 years before the sea’s');
-    expect(card.links[0]?.label).toBe('Gastaldo et al. 2020');
+    expect(card.links[0]).toEqual({
+      label: 'Gastaldo et al. 2020',
+      href: 'https://doi.org/10.1038/s41467-020-15243-7',
+    });
     const meishan = pickedMark(extinctionMarks(DATA, 252), 'meishan');
     expect(meishan && extinctionCard(meishan).facts.map(([label]) => label)).not.toContain('Shows');
   });
@@ -95,7 +101,10 @@ describe('the extinctions’ view', () => {
       'Siberian Traps, Norilsk: its cause, or one held or argued',
     ]);
     expect(card.facts[1]?.[1]).toContain('251.978–251.849 Ma');
-    expect(card.links.map((link) => link.label)).toContain('Svensen et al. 2009');
+    expect(card.links).toContainEqual({
+      label: 'Svensen et al. 2009',
+      href: 'https://doi.org/10.1016/j.epsl.2008.11.015',
+    });
     expect(card.note).toMatch(/^The usual “Big Five”/);
     expect(pickedMark(marks, 'chicxulub')).toBeUndefined();
   });

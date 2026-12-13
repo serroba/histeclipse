@@ -2,9 +2,15 @@ import { describe, expect, it } from 'vitest';
 
 import polarity from '../../public/data/polarity.json';
 import type { PolarityScale } from '../data/polarity';
+import { plainText } from '../util/citeMarkup';
 import { earthFacts } from './earthFacts';
 
+/** A fact's words as read; the studies it names are links (#1623). */
 function fact(ma: number, label: string): string {
+  return plainText(rawFact(ma, label));
+}
+
+function rawFact(ma: number, label: string): string {
   return earthFacts(ma).find((entry) => entry.label === label)?.text ?? '';
 }
 
@@ -45,14 +51,18 @@ describe('earthFacts', () => {
     expect(fact(0, 'Day')).toBe('24.0 h today.');
     expect(fact(30, 'Day')).toMatch(/^Measured 24\.0 h today, and 23\.5 h 70 Ma/);
     expect(fact(250, 'Day')).toBe(
-      'Measured 23.5 h 70 Ma, from daily layers in a rudist shell (Oman) (de Winter et al. 2020, Paleoceanography and Paleoclimatology 35), and 21.9 h 390 Ma, from daily growth lines on Devonian corals (Wells 1963, Nature 197).',
+      plainText(
+        'Measured 23.5 h 70 Ma, from daily layers in a rudist shell (Oman) ([de Winter et al. 2020](deWinter2020), Paleoceanography and Paleoclimatology 35), and 21.9 h 390 Ma, from daily growth lines on Devonian corals ([Wells 1963](wells1963), Nature 197).',
+      ),
     );
     expect(fact(700, 'Day')).toMatch(/^Shorter than 21\.9 ± 0\.4 h: 21\.9 ± 0\.4 h 620 Ma/);
   });
 
   it('gives the young Sun’s brightness, and the paradox where it bites', () => {
     expect(fact(250, 'Sun')).toBe(
-      'About 98% as bright as today (Gough 1981): the Sun brightens as it ages.',
+      plainText(
+        'About 98% as bright as today ([Gough 1981](gough1981)): the Sun brightens as it ages.',
+      ),
     );
     expect(fact(3500, 'Sun')).toContain('About 77% as bright');
     expect(fact(3500, 'Sun')).toContain('faint young Sun paradox');
@@ -61,9 +71,16 @@ describe('earthFacts', () => {
   it('names the chron from the polarity time scale once it has loaded', () => {
     const scale = polarity as PolarityScale;
     const field = (ma: number): string =>
-      earthFacts(ma, scale).find(({ label }) => label === 'Magnetic field')?.text ?? '';
+      plainText(earthFacts(ma, scale).find(({ label }) => label === 'Magnetic field')?.text ?? '');
     expect(field(66.04)).toContain('Reversed polarity (chron C29r, GTS 2020)');
     expect(field(0.5)).toContain('Normal polarity, as today (chron C1n, GTS 2020)');
     expect(field(150)).toContain('Reversing often');
+  });
+
+  it('links each study it names to its source (#1623)', () => {
+    expect(rawFact(2000, 'Magnetic field')).toContain('([Weiss et al. 2018](weiss2018))');
+    expect(rawFact(2000, 'Tilt')).toContain('[Williams 1993](williams1993)');
+    expect(rawFact(250, 'Sun')).toContain('[Gough 1981](gough1981)');
+    expect(rawFact(250, 'Day')).toContain('[de Winter et al. 2020](deWinter2020)');
   });
 });

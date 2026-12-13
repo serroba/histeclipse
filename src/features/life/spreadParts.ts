@@ -3,6 +3,7 @@
  * its time, and what it says that has no one date. Beside the fossils, not instead of them.
  */
 
+import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { stepOf, type SpreadLineage, type SpreadMoment } from './lifeSpread';
 import { button } from './panelParts';
@@ -33,8 +34,8 @@ export function spreadSection(
       element(
         'section',
         { class: 'life-spread-view' },
-        element('h4', {}, view.name),
-        element('p', { class: 'life-note' }, view.how),
+        element('h4', {}, ...citedText(view.name)),
+        element('p', { class: 'life-note' }, ...citedText(view.how)),
         element(
           'ol',
           { class: 'life-chapters life-spread-moments' },
@@ -61,7 +62,7 @@ export function spreadSection(
               element(
                 'ul',
                 { class: 'life-spread-notes' },
-                ...view.notes.map((note) => element('li', {}, note)),
+                ...view.notes.map((note) => element('li', {}, ...citedText(note))),
               ),
             ]),
       ),

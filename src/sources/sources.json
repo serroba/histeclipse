@@ -234,6 +234,11 @@
     "kind": "model",
     "url": "https://doi.org/10.1007/s10569-017-9805-5"
   },
+  "armstrong1981": {
+    "name": "Armstrong 1981",
+    "kind": "paper",
+    "url": "https://doi.org/10.1098/rsta.1981.0122"
+  },
   "artabe2007": {
     "name": "Artabe et al. 2007",
     "kind": "paper",
@@ -412,6 +417,11 @@
     "name": "Bijl et al. 2013",
     "kind": "paper",
     "url": "https://doi.org/10.1073/pnas.1220872110"
+  },
+  "bindeman2018": {
+    "name": "Bindeman et al. 2018",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41586-018-0131-1"
   },
   "bintanja": {
     "name": "Bintanja & van de Wal 2008",
@@ -849,6 +859,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.1226919"
   },
+  "cornell1996": {
+    "name": "Cornell, Schütte & Eglington 1996",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/0301-9268(95)00090-9"
+  },
   "cornellArecibo": {
     "name": "Cornell Chronicle: the Arecibo telescope",
     "kind": "reference",
@@ -1019,6 +1034,11 @@
     "name": "DePaolo & Wasserburg 1976",
     "kind": "paper",
     "url": "https://doi.org/10.1029/GL003i005p00249"
+  },
+  "dhuime2012": {
+    "name": "Dhuime et al. 2012",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.1216066"
   },
   "dialynas2017": {
     "name": "Dialynas et al. 2017",
@@ -1220,6 +1240,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.2475/ajs.300.5.347"
   },
+  "evans2009": {
+    "name": "Evans 2009",
+    "kind": "paper",
+    "url": "https://doi.org/10.1144/SP327.16"
+  },
   "evans2011": {
     "name": "Evans & Mitchell 2011",
     "kind": "paper",
@@ -1283,6 +1308,11 @@
     "name": "Finnegan et al. 2012",
     "kind": "paper",
     "url": "https://doi.org/10.1073/pnas.1117039109"
+  },
+  "flament2008": {
+    "name": "Flament, Coltice & Rey 2008",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.epsl.2008.08.029"
   },
   "foster": {
     "name": "Foster, Royer & Lunt 2017",
@@ -1915,6 +1945,11 @@
     "url": "https://doi.org/10.5194/cp-13-991-2017",
     "licence": "CC BY 3.0"
   },
+  "jaramillo2017": {
+    "name": "Jaramillo et al. 2017",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/sciadv.1602321"
+  },
   "jaxaMmx": {
     "name": "JAXA: Martian Moons eXploration (MMX)",
     "kind": "reference",
@@ -2169,6 +2204,11 @@
     "url": "https://doi.org/10.1073/pnas.1517056113",
     "licence": "GPL-3.0 (the SESL repository’s licence); our series derived from it is shared under the same licence"
   },
+  "korenaga2018": {
+    "name": "Korenaga 2018",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.epsl.2017.11.039"
+  },
   "korenaga2023": {
     "name": "Korenaga 2023",
     "kind": "paper",
@@ -2338,6 +2378,11 @@
     "name": "Li et al. 2008",
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.precamres.2007.04.021"
+  },
+  "li2023": {
+    "name": "Li et al. 2023",
+    "kind": "paper",
+    "url": "https://doi.org/10.1130/G50873.1"
   },
   "lima2014": {
     "name": "Lima et al. 2014",
@@ -2562,6 +2607,11 @@
     "name": "McGhee et al. 2013",
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.palaeo.2012.12.019"
+  },
+  "mclennanTaylor1982": {
+    "name": "McLennan & Taylor 1982",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/628690"
   },
   "meeus": {
     "name": "Meeus, Astronomical Algorithms",
@@ -3004,6 +3054,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1130/G47668.1"
   },
+  "neronDeSurgyLaskar1997": {
+    "name": "Néron de Surgy & Laskar 1997",
+    "kind": "paper",
+    "url": "https://ui.adsabs.harvard.edu/abs/1997A&A...318..975N"
+  },
   "neuhauser2016": {
     "name": "Neuhäuser et al. 2016",
     "kind": "paper",
@@ -3352,6 +3407,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1029/2004JD005162"
   },
+  "pierrehumbert2011": {
+    "name": "Pierrehumbert et al. 2011",
+    "kind": "paper",
+    "url": "https://doi.org/10.1146/annurev-earth-040809-152447"
+  },
   "pilbratt2010Herschel": {
     "name": "Pilbratt et al. (2010), Herschel Space Observatory",
     "kind": "paper",
@@ -3589,6 +3649,11 @@
     "name": "Rooney et al. 2015",
     "kind": "paper",
     "url": "https://doi.org/10.1130/G36511.1"
+  },
+  "rosasKorenaga2018": {
+    "name": "Rosas & Korenaga 2018",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.epsl.2018.04.051"
   },
   "rothNebelsick2021": {
     "name": "Roth-Nebelsick et al. 2021",
@@ -4131,6 +4196,11 @@
     "kind": "reference",
     "url": "https://yerkesobservatory.org/"
   },
+  "unwinMartill2020": {
+    "name": "Unwin & Martill 2020",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41559-020-01308-9"
+  },
   "upham2019": {
     "name": "Upham et al. 2019",
     "kind": "dataset",
@@ -4263,6 +4333,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1093/mnras/stv745"
   },
+  "weiss2018": {
+    "name": "Weiss et al. 2018",
+    "kind": "paper",
+    "url": "https://doi.org/10.1130/G39938.1"
+  },
   "wellman2023": {
     "name": "Wellman et al. 2023",
     "kind": "paper",
@@ -4309,6 +4384,11 @@
     "name": "Wilf & Johnson 2004",
     "kind": "paper",
     "url": "https://doi.org/10.1666/0094-8373(2004)030<0347:LPEATE>2.0.CO;2"
+  },
+  "williams1993": {
+    "name": "Williams 1993",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/0012-8252(93)90004-Q"
   },
   "williams2000": {
     "name": "Williams 2000",

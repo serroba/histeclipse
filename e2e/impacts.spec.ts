@@ -201,6 +201,12 @@ test('a crater’s card estimates its impactor, and Chicxulub plays in its own t
       const marker = page.locator('[data-pick^="impact:"]', { hasText: 'Chicxulub' }).first();
       await marker.click({ force: true });
       await expect(card).toBeVisible();
+      // Above the bar where they cannot sit side by side, not over its end (#1693).
+      if (test.info().project.name === 'desktop') {
+        const cardBox = await card.boundingBox();
+        const barBox = await page.locator('.bottom').boundingBox();
+        expect((cardBox?.y ?? 0) + (cardBox?.height ?? 0)).toBeLessThanOrEqual(barBox?.y ?? 0);
+      }
       await expect
         .poll(() =>
           card
@@ -213,7 +219,8 @@ test('a crater’s card estimates its impactor, and Chicxulub plays in its own t
       await expect(card).toContainText(
         /About 1\d km across, by the crater-scaling laws of Collins et al\. \(2005\)/,
       );
-      await expect(card).toContainText('60° from the north-east, as Collins et al. (2020) found');
+      await expect(card).toContainText('60° from the north-east, as');
+      await expect(card.getByRole('link', { name: 'Collins et al. (2020)' })).toBeVisible();
       await expect(card).toContainText('An estimate');
     });
     await test.step('When they play the impact', async () => {

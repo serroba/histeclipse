@@ -93,7 +93,35 @@ describe('the feathered animals’ view', () => {
     ]);
     expect(card.facts[3]?.[1]).toMatch(/^Asymmetric vanes \(stage V\)\. “Anterior/);
     expect(card.facts.at(-1)).toEqual(['Place', 'Gangou, Qinglong, Hebei, China']);
-    expect(card.links.map((link) => link.label)).toEqual(['Hu et al. 2018']);
+    expect(card.links.map((link) => link.label)).toEqual([
+      'The picture on Wikimedia Commons',
+      expect.any(String),
+    ]);
+    expect(card.links[1]).toEqual({
+      label: 'Hu et al. 2018',
+      href: 'https://doi.org/10.1038/s41467-017-02515-y',
+    });
+    // Its picture: the holotype's feathers, from its paper, on Wikimedia Commons (#1686).
+    expect(card.image?.src).toMatch(
+      /^https:\/\/(upload|thumb)\.wikimedia\.org\/.+Caihong_feathers/,
+    );
+    expect(card.image?.alt).toMatch(/PMoL-B00175/);
+    expect(card.image?.credit).toMatch(/, CC BY 4\.0, via Wikimedia Commons$/);
+  });
+
+  it('shows a panel cropped from an open paper, and links a closed paper’s figure (#1686)', () => {
+    const amber = find('amber-wings');
+    const card = featherCard(amber.found, amber.site);
+    expect(card.image?.src).toMatch(/pictures\/finds\/feathers\/amber-wings\.webp$/);
+    expect(card.image?.credit).toMatch(/^Fig\. 2a, Xing et al\. 2016, CC BY 4\.0; cropped$/);
+    const changyuraptor = find('changyuraptor');
+    const closed = featherCard(changyuraptor.found, changyuraptor.site);
+    expect(closed.image).toBeUndefined();
+    expect(closed.links[0]).toEqual({
+      label: 'Fig. 2 in Han et al. 2014',
+      href: 'https://doi.org/10.1038/ncomms5382',
+    });
+    expect(closed.links.filter((link) => link.href === closed.links[0]?.href)).toHaveLength(1);
   });
 
   it('gives what is argued, where the place comes from, and the amber’s ethics', () => {

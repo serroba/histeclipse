@@ -143,7 +143,7 @@ export function captionOf(
     case 'fusion':
       return 'In the Sun’s core, at about 15 million degrees, hydrogen nuclei fuse into helium. Each positron the chain makes meets an electron and becomes gamma rays: light of 0.511 MeV, 1.2 × 10²⁰ Hz.';
     case 'escape':
-      return 'That light cannot fly out. It is absorbed and given off again countless times, a random walk, softening from X-rays to visible light. About 170,000 years to reach the surface (Mitalas & Sills 1992); quick estimates give ten times less.';
+      return 'That light cannot fly out. It is absorbed and given off again countless times, a random walk, softening from X-rays to visible light. About 170,000 years to reach the surface ([Mitalas & Sills 1992](mitalasSills1992)); quick estimates give ten times less.';
     case 'journey':
       return 'From the surface, at 5,772 K, sunlight crosses 150 million km to Earth in 8 minutes 19 seconds. One photon is red light, 680 nm: 441 THz, 1.8 eV.';
     case 'rays':

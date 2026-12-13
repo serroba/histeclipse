@@ -51,7 +51,7 @@ describe('the continent masks', () => {
 
   it('say how far back they reach, beyond the oldest', () => {
     expect(platesBeyondText(1800)).toBe(
-      'The continent outlines (Cao et al. 2024) reach back 1,800 million years; none are drawn before.',
+      'The continent outlines ([Cao et al. 2024](cao2024)) reach back 1,800 million years; none are drawn before.',
     );
   });
 

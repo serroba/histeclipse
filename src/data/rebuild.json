@@ -354,6 +354,11 @@
       "writes": ["public/data/life-stories"],
       "fetches": []
     },
+    "histeclipse-pipeline find-figures": {
+      "what": "write the pictures the find stories' cards show: each Commons file a find names",
+      "writes": ["src/features/findFigures.json"],
+      "fetches": ["commons.wikimedia.org"]
+    },
     "histeclipse-pipeline life-pictures": {
       "what": "write the stories' silhouettes (PhyloPic) and Wikipedia pages and pictures",
       "writes": ["public/data/life-stories"],
@@ -769,6 +774,11 @@
       "what": "write the snowball glaciations' places, and where each lay at its time ([Cao et al. 2024](doi:10.1016/j.gsf.2024.101922))",
       "writes": ["public/data/snowball.json"],
       "fetches": []
+    },
+    "histeclipse-pipeline figure-depths": {
+      "what": "write the Hipparcos distance of every star the constellation figures use, for 3D",
+      "writes": ["public/data/figure-depths.json"],
+      "fetches": ["heasarc.gsfc.nasa.gov"]
     }
   },
   "kept": {

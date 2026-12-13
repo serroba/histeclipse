@@ -46,8 +46,16 @@ test('the Mass extinctions layer marks the end-Permian’s places, and plays it 
     // Paused to read it: playing, each frame of the fuming globe takes CI's software graphics
     // so long that every step waits seconds. How it plays is the unit tests'.
     await clock.getByRole('button', { name: 'Pause' }).click();
+    // Taller than the room, its body scrolls under its header, kept in sight (#1677).
+    await clock.locator('.strike-clock-body').evaluate((body) => {
+      body.scrollTop = body.scrollHeight;
+    });
+    await expect(clock.getByRole('button', { name: 'Close' })).toBeInViewport();
     // Nothing lost yet (#1223).
     await expect(clock.locator('.loss-gauge-label')).toHaveText('Marine genera left: 100%');
+    // Folded, as on a phone, the records wait behind More (#1691).
+    const more = clock.getByRole('button', { name: 'More' });
+    if (await more.isVisible()) await more.click();
     // Against every stage since the Cambrian, its own marked (#1269).
     const history = clock.locator('.loss-history');
     await expect(history).toContainText(/here \d+%, an ordinary stage \d+%/);
@@ -58,8 +66,14 @@ test('the Mass extinctions layer marks the end-Permian’s places, and plays it 
     await expect(groups.filter({ hasText: 'Trilobites' })).toContainText('the last of them');
     // And the land beside the sea, study by study, the plants argued both ways (#1483).
     const land = clock.locator('.loss-land');
-    await expect(land.filter({ hasText: 'Plant fossils' })).toContainText('Nowak et al. 2019');
-    await expect(land.filter({ hasText: 'Plants:' })).toContainText('Cascales-Miñana et al. 2016');
+    await expect(
+      land.filter({ hasText: 'Plant fossils' }).getByRole('link', { name: 'Nowak et al. 2019' }),
+    ).toBeVisible();
+    await expect(
+      land
+        .filter({ hasText: 'Plants:' })
+        .getByRole('link', { name: 'Cascales-Miñana et al. 2016' }),
+    ).toBeVisible();
     // Each study is a link to its paper (#1622).
     await expect(land.filter({ hasText: 'Plant fossils' }).locator('a.cite')).toHaveAttribute(
       'href',

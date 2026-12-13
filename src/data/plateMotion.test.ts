@@ -7,7 +7,7 @@ const serve = (body: unknown) => (): Promise<Response> => Promise.resolve(Respon
 
 const small: PlateMotion = {
   schemaVersion: 1,
-  credit: 'Cao et al. (2024)',
+  credit: 'Cao et al. (2024), doi:10.5281/zenodo.13628813',
   source: 'https://doi.org/10.5281/zenodo.13628813',
   frame: 'paleomagnetic',
   stepMa: 0.05,
@@ -54,7 +54,7 @@ describe('plate motion', () => {
 
   it('says how far each plate moved, or nothing when none has', () => {
     expect(motionText(small, 0.1)).toBe(
-      'Since then the plates have moved, relative to Earth’s spin axis in Cao et al.’s (2024) model: Australian 4 km north. Too little to see on the whole globe; the map is today’s.',
+      'Since then the plates have moved, relative to Earth’s spin axis in [Cao et al.’s (2024)](cao2024) model: Australian 4 km north. Too little to see on the whole globe; the map is today’s.',
     );
     expect(motionText(small, 0)).toBeNull();
   });

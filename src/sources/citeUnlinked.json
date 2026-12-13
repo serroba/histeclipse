@@ -1,0 +1,135 @@
+{
+  "src/data/eruptions.ts": {
+    "(Lavigne et al. 2013)": "Shown only as the radiocarbon strip's tooltip (an SVG title), which holds no link; the Radiocarbon why lists Lavigne et al. 2013 with its DOI."
+  },
+  "src/features/boundaries/boundariesLayer.ts": {
+    "Richardson et al. (2023)": "The name of an assessment in a heading and a picker, plain text; the boundaries' credits link Richardson et al. 2023."
+  },
+  "src/layers/boundaries.ts": {
+    "Richardson et al. (2023)": "The layer chip's tooltip (a title attribute), plain text; the Boundaries why links Richardson et al. 2023."
+  },
+  "src/story/holoceneChart.ts": {
+    "Global (Osman 2021)": "A chart legend's label, plain text; the Boundaries why links Osman et al. 2021."
+  },
+  "src/ui/deepAirNote.ts": {
+    "Foster et al. 2017 compilation": "A dropdown option, plain text; the CO₂ line under it links Foster, Royer & Lunt 2017."
+  },
+  "src/ui/deepBarModel.ts": {
+    "Spratt & Lisiecki 2016": "The name of a sea-level series in a dropdown, plain text; the coastline line beside it and the Sea level why link Spratt & Lisiecki 2016."
+  },
+  "src/features/records/tabletPanel.ts": {
+    "Sachs & Hunger": "Sachs & Hunger, Astronomical Diaries and Related Texts from Babylonia I (1988): a printed book with no DOI or open copy found."
+  },
+  "src/time/calendars.ts": {
+    "Parker & Dubberstein": "Parker & Dubberstein, Babylonian Chronology 626 B.C.–A.D. 75 (1956, SAOC 24): a book with no DOI; named in a calendar note, which no why covers yet."
+  },
+  "src/features/extinctions/permianCarbonIsotopes.ts": {
+    "Ji et al. 2018": "Ji et al. 2018, Acta Geologica Sinica (the Wenbudangsang section): no DOI found on Crossref or OpenAlex."
+  },
+  "src/features/extinctions/provinceExtents.ts": {
+    "Kiselev et al. 2006": "Cited as Kravchinsky (2012) gives it, and that paper is linked; no DOI found for Kiselev et al. 2006 on Crossref or OpenAlex."
+  },
+  "src/features/trees/finds.ts": {
+    "Daugherty (1941)": "Daugherty 1941, The Upper Triassic flora of Arizona (Carnegie Institution of Washington Publication 526): a monograph with no DOI."
+  },
+  "e2e/deepTime.spec.ts": {
+    "Krapp et al. 2021": "The temperature legend's words, plain text (temperatureLegend.ts writes textContent from plainText); the legend's model picker and the Temperature why link the study.",
+    "CESM, Li et al. 2023": "The temperature legend's words, plain text (temperatureLegend.ts writes textContent from plainText); the legend's model picker and the Temperature why link the study.",
+    "Spratt & Lisiecki": "The coastline line's words, plain text (deepIceNotes.ts sets textContent); the Sea level why links Spratt & Lisiecki 2016.",
+    "Cao et al. 2024": "Shown on the page as plain text, not yet a link (a gap left in the site for #1642): the plates note and the sketch's headline name the plate model without its DOI.",
+    "Piani et al. 2020": "Shown on the page as plain text, not yet a link (a gap left in the site for #1642): the water's hypotheses sheet names the study without its DOI."
+  },
+  "e2e/iceAgeTemperature.spec.ts": {
+    "Krapp et al. 2021": "The temperature legend's words, plain text (temperatureLegend.ts writes textContent from plainText); the legend's model picker and the Temperature why link the study."
+  },
+  "src/ui/temperatureLegend.test.ts": {
+    "Krapp et al. 2021": "The temperature legend's words, plain text (temperatureLegend.ts writes textContent from plainText); the legend's model picker and the Temperature why link the study.",
+    "CESM, Li et al. 2023": "The temperature legend's words, plain text (temperatureLegend.ts writes textContent from plainText); the legend's model picker and the Temperature why link the study."
+  },
+  "src/features/temperature/temperatureLayer.test.ts": {
+    "CESM, Li et al. 2023": "A notice that a model's maps failed to load, plain text; the Temperature why links the study."
+  },
+  "src/ui/coastlineText.test.ts": {
+    "Spratt & Lisiecki 2016": "The coastline line's words, plain text (deepBarModel.ts); the Sea level why links Spratt & Lisiecki 2016."
+  },
+  "src/ui/deepIceNotes.dom.test.ts": {
+    "Spratt & Lisiecki 2016": "The name of a sea-level series in a dropdown, plain text, as in deepBarModel.ts."
+  },
+  "e2e/sources.spec.ts": {
+    "ArchaeoGLOBE Project (2019)": "The reference the Sources panel copies, as citations.json gives it: plain text, its DOI after the dataset's name."
+  },
+  "src/sources/registry.test.ts": {
+    "ArchaeoGLOBE Project (2019)": "A full reference as citations.json gives it, plain text, its DOI after the dataset's name."
+  },
+  "src/features/boundaries/boundariesLayer.test.ts": {
+    "Richardson et al. (2023)": "The layer's plain-text summary, read out (as in boundariesLayer.ts); the boundaries' credits link Richardson et al. 2023."
+  },
+  "src/features/boundaries/boundariesLayer.dom.test.ts": {
+    "Richardson et al. (2023)": "The layer's plain-text summary, read out (as in boundariesLayer.ts); the boundaries' credits link Richardson et al. 2023."
+  },
+  "src/time/babylonianHistory.test.ts": {
+    "Parker & Dubberstein": "Parker & Dubberstein, Babylonian Chronology (1956, SAOC 24): a book with no DOI, as in calendars.ts."
+  },
+  "src/data/namedPeriods.test.ts": {
+    "King & Stager 2001": "PeriodO's citations for these periods are books with no DOI (King & Stager, Life in Biblical Israel; Levy, The Archaeology of Society in the Holy Land), shown as PeriodO gives them.",
+    "Levy 1995": "PeriodO's citation of a book with no DOI (Levy, The Archaeology of Society in the Holy Land), shown as PeriodO gives it."
+  },
+  "src/features/life/marksLayer.dom.test.ts": {
+    "Oliveros et al. 2019": "A way's title on the globe (a title attribute), plain text; the panel's What DNA says links the study."
+  },
+  "src/features/life/lifeSpread.test.ts": {
+    "Oliveros et al. 2019": "A way's views and title on the globe (a title attribute), plain text; the panel's What DNA says links the study.",
+    "Moyle et al. 2016": "A way's views and title on the globe (a title attribute), plain text; the panel's What DNA says links the study."
+  },
+  "src/features/humans/index.test.ts": {
+    "Macaulay et al. 2005, Science": "The routes line of the humans note gives a route's citation as plain text (humansNote.ts); the route's card links it to its DOI."
+  },
+  "src/data/humanRoutes.test.ts": {
+    "Macaulay et al. 2005, Science": "A route's citation as the routes file gives it; the route's card links it to its DOI."
+  },
+  "src/features/snowball/view.test.ts": {
+    "Hoffman et al. 2017, Science Advances 3": "The glaciation's dates as the Snowball Earth milestone gives them, plain text; the card's links give Hoffman et al. 2017 with its DOI."
+  },
+  "src/features/extinctions/keyFacts.test.ts": {
+    "Marzoli et al. 1999; Lindström et al. 2021": "A fact's sources by the registry's names, made from their ids: the pin on the globe is plain text."
+  },
+  "src/features/extinctions/factsLayer.dom.test.ts": {
+    "Joachimski et al. 2012": "A fact's source by the registry's name, as the pin on the globe shows it: plain text."
+  },
+  "src/features/extinctions/ownTimeEvents.test.ts": {
+    "Burgess & Bowring 2015; Stanley 2016": "A fact's sources by the registry's names, as the pin on the globe shows them: plain text."
+  },
+  "src/features/extinctions/view.test.ts": {
+    "Merdith et al. 2021 at": "The Plates fact names the plate model in plain text; the card's links give Merdith et al. 2021 with its DOI."
+  },
+  "src/features/amoc/amocPanel.dom.test.ts": {
+    "Thornalley et al. 2018": "A row's name as the served AMOC index gives the series, plain text."
+  },
+  "src/sources/datingWords.test.ts": {
+    "Harvati et al.": "A sentence the test gives to show that a study's name is not a dating method."
+  },
+  "src/features/life/lifeDoorReadings.test.ts": {
+    "Study et al. 2020": "A made-up study in the test's fixture: there is no paper."
+  },
+  "src/features/life/doorReadingsParts.dom.test.ts": {
+    "Study et al. 2016": "A made-up study in the test's fixture: there is no paper.",
+    "Early et al. 2015": "A made-up study in the test's fixture: there is no paper."
+  },
+  "src/dataContracts.test.ts": {
+    "Cao et al.’s (2024)": "A served file's description in its JSON Schema, plain text for any reader of the schema; the file's header names the study beside its DOI.",
+    "Cao et al. (2024)": "A served file's description in its JSON Schema, plain text for any reader of the schema; the file's header names the study beside its DOI.",
+    "Richardson et al. (2023)": "A served file's description in its JSON Schema, plain text for any reader of the schema; the file's header names the study beside its DOI.",
+    "Foster, Royer & Lunt’s (2017)": "A served file's description in its JSON Schema, plain text for any reader of the schema; the file's header names the study beside its DOI.",
+    "Mills et al.’s (2023)": "A served file's description in its JSON Schema, plain text for any reader of the schema; the file's header names the study beside its DOI.",
+    "Batchelor et al.’s (2019)": "A served file's description in its JSON Schema, plain text for any reader of the schema; the file's header names the study beside its DOI.",
+    "Krapp et al.’s": "A served file's description in its JSON Schema, plain text for any reader of the schema; the file's header names the study beside its DOI.",
+    "Timmermann & Friedrich’s (2016)": "A served file's description in its JSON Schema, plain text for any reader of the schema; the file's header names the study beside its DOI.",
+    "Steinhilber et al.’s": "A served file's description in its JSON Schema, plain text for any reader of the schema; the file's header names the study beside its DOI."
+  },
+  "e2e/history.spec.ts": {
+    "van der Plicht et al. 2020": "Shown on the page as plain text, not yet a link (a gap left in the site for #1642): the dating note names the study without its DOI."
+  },
+  "src/features/deepSurfaces/platesChip.test.ts": {
+    "Cao et al. 2024": "Shown on the page as plain text, not yet a link (a gap left in the site for #1642): the plates chip's note is the plain words it is given."
+  }
+}

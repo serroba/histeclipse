@@ -4,7 +4,7 @@
  * Makganyene's rocks where they are today (#1551).
  */
 
-import { collectProblems, expect, globeRendered, test } from './support';
+import { collectProblems, expect, globeRendered, openLayers, test } from './support';
 
 test('the Snowball Earth layer marks the Sturtian’s places, and a card says how it began and ended @acceptance', async ({
   page,
@@ -33,7 +33,10 @@ test('the Snowball Earth layer marks the Sturtian’s places, and a card says ho
     await expect(card).toContainText(
       /Argued: \d+ studies read the rocks as ice over the whole sea/,
     );
-    await expect(card).toContainText('what Hoffman et al. favour');
+    await expect(card).toContainText(/what .+ favour/);
+    await expect(
+      card.getByRole('link', { name: 'Hoffman et al.', exact: true }).first(),
+    ).toBeAttached();
     await expect(card.getByRole('link', { name: 'Allen & Etienne 2008' })).toBeAttached();
     // A study named in a sentence links to its DOI where it is named (#1620).
     await expect(
@@ -51,7 +54,10 @@ test('the Snowball Earth layer marks the Sturtian’s places, and a card says ho
     await expect(clock).toContainText('Lavas near the equator');
     await expect(clock).toContainText('Its steps are not alike');
     await expect(globe).toHaveAttribute('data-snowball-ice', '0');
-    // How much CO₂ it took, by study, the rise drawn as an illustration (#1549).
+    // How much CO₂ it took, by study, the rise drawn as an illustration (#1549); folded, as on a
+    // phone, behind More (#1691).
+    const more = clock.getByRole('button', { name: 'More' });
+    if (await more.isVisible()) await more.click();
     const record = clock.locator('.proxy-chart:visible');
     await expect(record).toContainText('Carbon dioxide, bar: what it took to melt the ice');
     await expect(record).toContainText('Illustration, not a record');
@@ -65,6 +71,17 @@ test('the Snowball Earth layer marks the Sturtian’s places, and a card says ho
       'href',
       /^https:\/\/doi\.org\//,
     );
+  });
+  await test.step('When they turn Snowball Earth off with its clock open, Then the clock closes with it (#1676)', async () => {
+    const clock = page.getByRole('dialog', { name: 'The Sturtian, in its own time' });
+    // From its chip by the date, as a reader watching the clock would; on a phone, the chips
+    // are in Layers.
+    const less = clock.getByRole('button', { name: 'Less' });
+    if (test.info().project.name === 'mobile' && (await less.isVisible())) await less.click();
+    const chip = page.getByRole('button', { name: 'Turn off Snowball Earth' }).first();
+    if (!(await chip.isVisible())) await openLayers(page);
+    await page.getByRole('button', { name: 'Turn off Snowball Earth' }).first().click();
+    await expect(clock).toBeHidden();
   });
   await test.step('Given the first snowball, 2.43 billion years ago, Then its rocks are marked where they are today, and its card has no clock (#1551)', async () => {
     await page.goto('./?ma=2430&scale=eons&layers=snowball&cam=-28,23,3');

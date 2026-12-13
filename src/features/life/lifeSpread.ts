@@ -7,6 +7,7 @@
  */
 
 import * as v from 'valibot';
+import { plainText } from '../../util/citeMarkup';
 
 import { HEADER } from '../../data/header';
 import type { LifeData, LifeGroup, LifeNode } from '../../data/lifeStories';
@@ -123,18 +124,18 @@ export function routesAt(lineage: SpreadLineage, ma: number, stepMa: number): Ro
       if (place === null || stepOf(moment.ma, stepMa) !== step) continue;
       for (const to of moment.to) {
         const key = [...place, ...to.place].join(',');
-        const title = `${moment.title} (${view.name})`;
+        const title = `${moment.title} (${plainText(view.name)})`;
         const before = ways.get(key);
         ways.set(
           key,
           before === undefined
-            ? { from: place, to: to.place, land: to.land, title, views: [view.name] }
+            ? { from: place, to: to.place, land: to.land, title, views: [plainText(view.name)] }
             : {
                 ...before,
                 title: `${before.title}; ${title}`,
-                views: before.views.includes(view.name)
+                views: before.views.includes(plainText(view.name))
                   ? before.views
-                  : [...before.views, view.name],
+                  : [...before.views, plainText(view.name)],
               },
         );
       }

@@ -20,6 +20,15 @@ export interface FakeElement {
   readonly append: (...children: FakeElement[]) => void;
   readonly remove: () => void;
   readonly getBoundingClientRect: () => DOMRect;
+  tabIndex: number;
+  title: string;
+  readonly classList: { readonly add: (...names: string[]) => void };
+  /** Its attributes, as set. */
+  readonly attributes: Record<string, string>;
+  readonly setAttribute: (name: string, value: string) => void;
+  readonly addEventListener: (type: string, listener: (event: unknown) => void) => void;
+  /** Call its listeners for `type`, as the browser would. */
+  readonly fire: (type: string, event?: unknown) => void;
 }
 
 /** An element nothing has been done to yet. */
@@ -37,7 +46,25 @@ export function fakeElement(): FakeElement {
     },
     remove: vi.fn(),
     getBoundingClientRect: () => ({ ...element.box }) as DOMRect,
+    tabIndex: -1,
+    title: '',
+    classList: {
+      add: (...names) => {
+        element.className = [element.className, ...names].filter(Boolean).join(' ');
+      },
+    },
+    attributes: {},
+    setAttribute: (name, value) => {
+      element.attributes[name] = value;
+    },
+    addEventListener: (type, listener) => {
+      (listeners[type] ??= []).push(listener);
+    },
+    fire: (type, event) => {
+      for (const listener of listeners[type] ?? []) listener(event);
+    },
   };
+  const listeners: Record<string, ((event: unknown) => void)[]> = {};
   return element;
 }
 

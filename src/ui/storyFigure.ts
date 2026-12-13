@@ -3,10 +3,11 @@
  * flowers arose". Its scaffolding is shared: a caption; a body that scrolls inside itself, so the
  * bar never grows over the globe, holding a key, the tree through time (`storyTreeDrawing.ts`)
  * with a note under it, then what the story says beside it: claims with their papers linked, and
- * its notes, each folded. It sits above the slider, as Temperature's chart does (#434).
+ * its notes, each folded. A study a claim names links where it is named (`citedText`, #1625). It sits above the slider, as Temperature's chart does (#434).
  */
 
 import { SOURCES, type SourceId } from '../sources/registry';
+import { citedText } from './citedText';
 import { element } from './dom';
 import type { StoryClaim } from './storyFinds';
 import type { TreeDrawing } from './storyTreeDrawing';
@@ -85,7 +86,9 @@ export function claimList(
     element(
       'ul',
       { 'data-testid': testId },
-      ...claims.map((claim) => element('li', {}, claim.text, ...citations(claim.sources))),
+      ...claims.map((claim) =>
+        element('li', {}, ...citedText(claim.text), ...citations(claim.sources)),
+      ),
     ),
   );
 }
@@ -107,7 +110,9 @@ export function figureNotes(notes: readonly FigureNote[]): HTMLElement {
         'details',
         { 'data-note': note.id },
         element('summary', {}, note.title),
-        ...note.claims.map((claim) => element('p', {}, claim.text, ...citations(claim.sources))),
+        ...note.claims.map((claim) =>
+          element('p', {}, ...citedText(claim.text), ...citations(claim.sources)),
+        ),
       ),
     ),
   );

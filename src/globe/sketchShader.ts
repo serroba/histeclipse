@@ -2,12 +2,13 @@
  * Before the elevation maps on the Earth shader: the plain globe and its grid, a second
  * reconstruction's continents (outlined for the Plates layer, or as a sketch's land, #1149), and
  * the sketch of a hypothesis: molten, or ocean with land, ice poleward of an edge, drawn as the
- * vignettes paint it (#1567). Needs srgb and overlayMap defined before it.
+ * vignettes paint it (#1567). Needs srgb, overlayMap and vNormal defined before it.
  */
 import type { DataTexture } from 'three';
 
 import { LAND_NOISE_GRID, landNoise, shareAtOrAbove } from '../deepTime/landScheme';
 import { ICE_SURFACE, iceGridTexture, iceNoise, redGreen } from './iceShader';
+import { SKIN_NOISE } from './skin';
 
 /** The sketch's noise fields as a texture, made once, wrapping both ways. */
 export function sketchTexture(): { readonly texture: DataTexture; readonly shares: Float64Array } {
@@ -32,6 +33,16 @@ export const SKETCH = /* glsl */ `
   uniform float sketchLevel;
   uniform float sketchIceEdge;
   ${ICE_SURFACE}
+  ${SKIN_NOISE}
+
+  // Close up, open water is not one flat blue (#1695): a faint swell, brighter and darker in
+  // patches tens of kilometres across down to a few, on the globe's own frame. Each octave
+  // fades out once finer than a pixel, so from orbit the sea is as it was.
+  vec3 withSwell(vec3 color, float sea) {
+    vec3 q = normalize(vNormal) * 300.0;
+    float swell = lobes(q, length(fwidth(q)));
+    return color * (1.0 + 0.35 * swell * sea);
+  }
 
   // No map before the elevation maps reach: a plain globe, with a graticule every 30 degrees so
   // it still reads as a sphere turning.
@@ -49,11 +60,46 @@ export const SKETCH = /* glsl */ `
   // A second reconstruction's continents as a thin magenta line, a pixel or two wide at any
   // zoom, where its mask crosses one half. On the blank globe, before the elevation maps reach,
   // they are filled in too: the only continents drawn there.
+  // A mask is all or nothing, cell by cell: four taps half a cell apart, a 3x3 tent, round its
+  // corners off, so a coast close up is not a staircase of quarter-degree cells (#1694).
+  float plateTent(sampler2D mask, vec2 at) {
+    vec2 half_ = 0.5 / plateGrid;
+    return 0.25 * (texture2D(mask, at + vec2(-half_.x, -half_.y)).r + texture2D(mask, at + vec2(half_.x, -half_.y)).r
+      + texture2D(mask, at + vec2(-half_.x, half_.y)).r + texture2D(mask, at + vec2(half_.x, half_.y)).r);
+  }
+
   float plateInside(vec2 uv) {
     // Each mask turned east by its own amount: sampled that far west.
     vec2 atYounger = (vec2(fract(uv.x - plateTurn.x / 360.0), uv.y) * (plateGrid - 1.0) + 0.5) / plateGrid;
     vec2 atOlder = (vec2(fract(uv.x - plateTurn.y / 360.0), uv.y) * (plateGrid - 1.0) + 0.5) / plateGrid;
-    return mix(texture2D(plateYounger, atYounger).r, texture2D(plateOlder, atOlder).r, plateMix);
+    return mix(plateTent(plateYounger, atYounger), plateTent(plateOlder, atOlder), plateMix);
+  }
+
+  // Value noise on the masks' own cells, wrapping where the globe does (period cells across).
+  float coastHash(vec2 cell, float period) {
+    cell.x = mod(cell.x, period);
+    return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
+  }
+
+  float coastNoise(vec2 at, float period) {
+    vec2 cell = floor(at);
+    vec2 f = fract(at);
+    f = f * f * (3.0 - 2.0 * f);
+    float a = coastHash(cell, period);
+    float b = coastHash(cell + vec2(1.0, 0.0), period);
+    float c = coastHash(cell + vec2(0.0, 1.0), period);
+    float d = coastHash(cell + vec2(1.0, 1.0), period);
+    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+  }
+
+  // How far inside a sketch's continent, its coast frayed below a cell's width, so it does not
+  // follow the masks' grid (#1694); the outline (withPlates) keeps the masks' own line.
+  float plateLand(vec2 uv) {
+    float cells = plateGrid.x - 1.0;
+    // On the younger mask's own frame, so the fray moves with its continents as they turn.
+    vec2 at = vec2(fract(uv.x - plateTurn.x / 360.0), uv.y) * (plateGrid - 1.0);
+    float fray = 0.7 * coastNoise(at * 1.5, cells * 1.5) + 0.3 * coastNoise(at * 4.0, cells * 4.0) - 0.5;
+    return plateInside(uv) + 0.35 * fray;
   }
 
   vec3 withPlates(vec3 color, vec2 uv, float filled) {
@@ -90,14 +136,17 @@ export const SKETCH = /* glsl */ `
     float land = smoothstep(sketchLevel - blur, sketchLevel + blur, noise);
     // Bare rock: there were no plants on land.
     vec3 ocean = mix(srgb(vec3(0.12, 0.25, 0.36)), srgb(vec3(0.50, 0.45, 0.38)), land);
+    float sea = 1.0 - land;
     // Where the plates reach, their continents, not invented land (#1149): continental crust,
     // flooded or not, so drawn as the maps draw their shallows, which they then become.
     if (sketchPlates > 0.5) {
-      float inside = plateInside(uv);
-      float edge = 1.5 * max(fwidth(inside), 1e-4);
+      float inside = plateLand(uv);
+      float edge = max(1.5 * fwidth(inside), 0.06);
       float crust = plateActive > 0.5 ? smoothstep(0.5 - edge, 0.5 + edge, inside) : 0.0;
       ocean = mix(srgb(vec3(0.12, 0.25, 0.36)), srgb(vec3(0.36, 0.64, 0.78)), crust);
+      sea = 1.0 - crust;
     }
+    ocean = withSwell(ocean, sea);
     // The one cross-faded into the other (#1140): the change itself is within a frame of play.
     vec3 color = mix(ocean, molten, sketchMolten);
     float ice = sketchIce(uv);

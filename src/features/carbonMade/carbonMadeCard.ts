@@ -17,6 +17,7 @@ import {
   type SunChoice,
 } from '../../data/radiocarbonProduction';
 import { elementAt } from '../../util/arrays';
+import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import '../../ui/datingCard.css';
 import './carbonMadeCard.css';
@@ -56,13 +57,13 @@ export const THEN_UNKNOWN: FieldChoice = {
 export function thenField(dipole: number): FieldChoice {
   const weak =
     dipole < 4
-      ? ' A smooth model: those fitted to the Laschamp excursion put its low far lower, under 0.4 (Korte et al. 2019).'
+      ? ' A smooth model: those fitted to the Laschamp excursion put its low far lower, under 0.4 ([Korte et al. 2019](korte2019)).'
       : '';
   return {
     id: THEN_ID,
     label: 'At the moment shown',
     dipole,
-    note: `GGF100k puts the dipole at ${dipole.toFixed(1)} × 10²² A m² then (Panovska et al. 2018; today’s is 7.8).${weak}`,
+    note: `GGF100k puts the dipole at ${dipole.toFixed(1)} × 10²² A m² then ([Panovska et al. 2018](ggf100k); today’s is 7.8).${weak}`,
   };
 }
 
@@ -236,7 +237,7 @@ export function createCarbonMadeCard(
 
   function draw(): void {
     const { field: chosenField, sun: chosenSun, profile } = reckon();
-    notes.textContent = `${chosenField.note} ${chosenSun.note}`;
+    notes.replaceChildren(...citedText(`${chosenField.note} ${chosenSun.note}`));
     const global = globalFor(chosenField, chosenSun);
     const equator = profile[0] ?? 0;
     const pole = profile.at(-1) ?? 0;

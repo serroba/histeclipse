@@ -5,6 +5,7 @@
  * the last 800,000 years where the geography is today's, its change from today.
  */
 
+import { plainText } from '../sources/cite';
 import {
   TEMPERATURE_MODEL_LABELS,
   TEMPERATURE_MODELS,
@@ -120,7 +121,7 @@ export function legendGradient(stops: Stops): string {
 export function temperatureText(view: TemperatureView): string {
   if (view.readings.length === 0) return 'Loading temperature maps…';
   const each = view.readings.map(({ model, mean, today, reach, coverage }) => {
-    const label = `${TEMPERATURE_MODEL_LABELS[model]}${coverage === 'land' ? ', land' : ''}`;
+    const label = `${plainText(TEMPERATURE_MODEL_LABELS[model])}${coverage === 'land' ? ', land' : ''}`;
     if (mean === null) return `${label} — covers the last ${reachText(reach)}`;
     const now = today === null ? '' : ` (today ${today.toFixed(1)} °C)`;
     return `${label} ${mean.toFixed(1)} °C${now}`;
@@ -142,11 +143,11 @@ const LIMITS: Readonly<Record<TemperatureModel, string>> = {
 /** Which model colours the globe, any stand-in, its limits, and what the colours show. */
 export function temperatureMapText(view: TemperatureView): string {
   if (view.shown === null) return '';
-  const shown = TEMPERATURE_MODEL_LABELS[view.shown];
+  const shown = plainText(TEMPERATURE_MODEL_LABELS[view.shown]);
   const stand =
     view.shown === view.wanted
       ? ''
-      : ` ${TEMPERATURE_MODEL_LABELS[view.wanted]} does not reach this far.`;
+      : ` ${plainText(TEMPERATURE_MODEL_LABELS[view.wanted])} does not reach this far.`;
   const change = view.changing ? ' Coloured by the change from today’s map.' : '';
   return `The globe shows ${shown}.${stand}${LIMITS[view.shown]}${change}`;
 }
@@ -240,7 +241,7 @@ export function createTemperatureLegend(
     'select',
     { class: 'deep-coast', 'aria-label': 'Temperature model' },
     ...TEMPERATURE_MODELS.map((model) =>
-      element('option', { value: model }, TEMPERATURE_MODEL_LABELS[model]),
+      element('option', { value: model }, plainText(TEMPERATURE_MODEL_LABELS[model])),
     ),
   );
   const showPicker = element(

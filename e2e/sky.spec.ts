@@ -319,6 +319,38 @@ test('picking a culture puts you where its sky-watchers stood', async ({ page })
   await expect(page.locator('.sky-caption')).toContainText('Standing in Babylon');
 });
 
+test('a constellation’s name in the sky goes out to its stars in 3D, and back', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  await test.step('Given Orion high in the south on a January night', async () => {
+    await page.goto('./?mode=sky&t=2026-01-15T21:00Z&loc=40,-3&look=180,35,90');
+    await skyRendered(page);
+  });
+  await test.step('When they pick its name', async () => {
+    const orion = page.locator('.sky-label.is-pickable', { hasText: /^Orion$/ });
+    await orion.focus();
+    await page.keyboard.press('Enter');
+  });
+  await test.step('Then the globe flies out beside it, its card says how far its stars are', async () => {
+    await expect(page).toHaveURL(/mode=globe/);
+    await expect(page).toHaveURL(/constellation=Ori/);
+    const card = page.getByRole('dialog', { name: 'Orion in 3D' });
+    await expect(card).toBeVisible();
+    await expect(card).toContainText(/Its \d+ stars lie from \d+ to [\d,]+ light-years/);
+    await expect(page.getByTestId('figure-labels').getByText('Orion')).toBeAttached();
+    // Centred on the figure, not on Earth: the camera orbits its stars' middle.
+    await expect(page.getByTestId('globe')).toHaveAttribute('data-focus', 'figure');
+    await expect(page.getByTestId('globe')).toHaveAttribute('data-framed', 'figure');
+  });
+  await test.step('And its card goes back to the sky', async () => {
+    await page.getByRole('button', { name: 'Back to the sky' }).click();
+    await expect(page).toHaveURL(/mode=sky/);
+    await expect(page).not.toHaveURL(/constellation=/);
+  });
+  expect(problems).toEqual([]);
+});
+
 test('tapping the Sun in the sky closes in on it, then goes to it up close', async ({ page }) => {
   const problems = collectProblems(page);
   const sky = page.getByTestId('sky');

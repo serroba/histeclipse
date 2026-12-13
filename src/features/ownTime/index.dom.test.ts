@@ -106,6 +106,51 @@ describe('events in their own time (#1191)', () => {
     expect(own.arrive(chicxulub.made, 66)).toBe('clock');
   });
 
+  it('closes a clock once every layer that reached it is off, and keeps deep time’s own (#1676)', () => {
+    const { own, resume } = service('slow');
+    const chicxulub = event('Chicxulub', layer);
+    const impacts = own.from('impacts');
+    const extinctions = own.from('extinctions');
+    expect(impacts.arrive(chicxulub.made, 66)).toBe('clock');
+    // Reached by a second layer too: it stays while either is on.
+    expect(extinctions.arrive(chicxulub.made, 66)).toBe('already');
+    own.keep(new Set(['extinctions']));
+    expect(chicxulub.end).not.toHaveBeenCalled();
+    own.keep(new Set());
+    expect(chicxulub.end).toHaveBeenCalledTimes(1);
+    expect(resume).toHaveBeenCalledTimes(1);
+    expect(own.watching()).toBe(false);
+    // Opened by no layer, deep time's own story: no layer closes it.
+    const forming = event('Formation', layer);
+    own.watch(forming.made, 4500);
+    own.keep(new Set());
+    expect(forming.end).not.toHaveBeenCalled();
+    close();
+  });
+
+  it('takes an offer away once the layer that made it is off (#1676)', () => {
+    const { own } = service('normal');
+    const snowball = event('Sturtian', layer);
+    expect(own.from('snowball').arrive(snowball.made, 717)).toBe('offer');
+    expect(document.querySelector('.strike-offer:not([hidden])')).not.toBeNull();
+    own.keep(new Set(['impacts']));
+    expect(document.querySelector('.strike-offer:not([hidden])')).toBeNull();
+    // Gone, the same event can be offered again.
+    expect(own.from('snowball').arrive(snowball.made, 717)).toBe('offer');
+  });
+
+  it('keeps the layers that reached an event when one draws it more fully (#1206, #1676)', () => {
+    const { own } = service('slow');
+    const strike = event('Chicxulub', layer);
+    own.from('impacts').arrive(strike.made, 66);
+    const fuller = event('Chicxulub', layer);
+    expect(own.from('extinctions').arrive({ ...fuller.made, rank: 1 }, 66)).toBe('clock');
+    own.keep(new Set(['impacts']));
+    expect(fuller.end).not.toHaveBeenCalled();
+    own.keep(new Set());
+    expect(fuller.end).toHaveBeenCalledTimes(1);
+  });
+
   it('guides the camera as its clock plays, the globe kept clear of the clock beside it (#1266)', () => {
     const { own, strikes } = service('slow');
     const place = { latitude: 60, longitude: 90 };

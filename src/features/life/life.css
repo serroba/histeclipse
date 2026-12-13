@@ -1015,3 +1015,24 @@
   height: 28px;
   color: var(--accent);
 }
+
+/* A door reading's study, a link to it, above the button that moves the years (#1646): it
+   carries the button's left rule, so the two read as one. */
+.life-chapter-cite {
+  margin: 0;
+  padding: 7px 10px 0;
+  border-left: 2px solid rgb(255 255 255 / 0.15);
+}
+
+.life-chapter-cite + .life-chapter {
+  padding-top: 2px;
+}
+
+.life-chapters .is-past .life-chapter-cite {
+  border-left-color: rgb(255 197 61 / 0.5);
+}
+
+.life-chapters .is-now .life-chapter-cite {
+  border-left-color: #ffc53d;
+  background: rgb(255 197 61 / 0.1);
+}

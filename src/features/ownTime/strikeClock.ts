@@ -18,6 +18,7 @@ import { framePacer } from './frames';
 import { legendView, type LegendItem } from './legend';
 import { createLinger, type Linger } from './linger';
 import { lossView, type LossGauge, type LossView } from './lossGauge';
+import { marksView } from './marks';
 import { phaseAt, type EventPhase } from './phases';
 import { proxyView, type ProxyChart, type ProxyView } from './proxyChart';
 import './strikeClock.css';
@@ -158,15 +159,7 @@ function clockView(
     ...PACES.map((each) => element('option', { value: each }, PACE_LABELS[each])),
   );
   speed.value = DEFAULT_PACE;
-  const marks = element(
-    'ol',
-    { class: 'strike-clock-marks', 'aria-hidden': 'true' },
-    ...scale.marks.map(([seconds, label]) => {
-      const mark = element('li', {}, label);
-      mark.style.left = `${String((100 * scale.positionAt(seconds)) / scale.end)}%`;
-      return mark;
-    }),
-  );
+  const marks = marksView(scale);
   const closeButton = element(
     'button',
     { type: 'button', class: 'strike-clock-close', 'aria-label': 'Close' },
@@ -184,27 +177,32 @@ function clockView(
     'section',
     { class: 'strike-clock', role: 'dialog', 'aria-label': title, hidden: '' },
     element('header', {}, element('h2', {}, title), foldButton, closeButton),
-    view.when,
-    view.slowed,
-    view.phaseTitle,
-    view.phaseText,
-    view.sources,
-    ...(loss === null ? [] : [loss.root]),
-    ...(proxy === null ? [] : [proxy.root]),
+    // Below the header, what scrolls when the clock is taller than the room (#1677).
     element(
       'div',
-      { class: 'strike-clock-track' },
-      ...(band === undefined ? [] : [band]),
-      transport.slider,
-      marks,
+      { class: 'strike-clock-body' },
+      view.when,
+      view.slowed,
+      view.phaseTitle,
+      view.phaseText,
+      view.sources,
+      ...(loss === null ? [] : [loss.root]),
+      ...(proxy === null ? [] : [proxy.root]),
+      element(
+        'div',
+        { class: 'strike-clock-track' },
+        ...(band === undefined ? [] : [band]),
+        transport.slider,
+        marks,
+      ),
+      ...(says === undefined ? [] : [says]),
+      element('p', { class: 'strike-clock-hint' }, scale.hint),
+      ...[legendView(legend)].filter((each) => each !== null),
+      ...(drawn === undefined
+        ? []
+        : [element('p', { class: 'strike-clock-drawn' }, ...citedText(drawn))]),
+      element('div', { class: 'strike-clock-controls' }, transport.play, speed),
     ),
-    ...(says === undefined ? [] : [says]),
-    element('p', { class: 'strike-clock-hint' }, scale.hint),
-    ...[legendView(legend)].filter((each) => each !== null),
-    ...(drawn === undefined
-      ? []
-      : [element('p', { class: 'strike-clock-drawn' }, ...citedText(drawn))]),
-    element('div', { class: 'strike-clock-controls' }, transport.play, speed),
   );
   const linger = createLinger(lingers.map((seconds) => scale.positionAt(seconds)));
   const made = { root, speed, closeButton, foldButton, loss, proxy, linger, ...view };

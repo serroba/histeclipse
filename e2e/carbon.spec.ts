@@ -110,7 +110,7 @@ test('the glow follows the field through the ice ages, and beyond 50,000 years n
   });
   await test.step('Then the field is weak, more is made nearer the equator, and other models are named', async () => {
     await expect(note).toContainText('is weak, 2.');
-    await expect(note).toContainText('Korte et al. 2019');
+    await expect(note.getByRole('link', { name: 'Korte et al. 2019' })).toBeVisible();
     await expect.poll(async () => (await glow(page))[0] ?? 0).toBeGreaterThan(equatorThen * 1.5);
   });
   await test.step('When they go back 100,000 years', async () => {
@@ -445,7 +445,7 @@ test(
       await next('escape');
       const story = page.getByTestId('story-3d');
       await expect(story).toHaveAttribute('data-chapter', 'escape');
-      await expect(caption).toContainText('Mitalas & Sills 1992');
+      await expect(caption.getByRole('link', { name: 'Mitalas & Sills 1992' })).toBeVisible();
       const way = story.getByRole('list', { name: 'A photon’s way out' });
       await expect(way).toContainText('X-rays, about 1 keV');
       await expect(way).toContainText('about 170,000 years across the radiative zone');

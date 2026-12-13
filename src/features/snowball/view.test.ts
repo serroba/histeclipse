@@ -97,14 +97,13 @@ describe('the snowball glaciations', () => {
       /^\[Cao et al.\]\(cao2024\)’s \(2024\) plate model.*puts it at \d+°[NS] then/,
     );
     expect(card.note).toContain('slushball');
-    const links = card.links.map(({ label }) => label);
-    for (const name of [
-      'Macdonald et al. 2010',
-      'Cox et al. 2016',
-      'Hyde et al. 2000',
-      'Cao et al. 2024',
+    for (const link of [
+      { label: 'Macdonald et al. 2010', href: 'https://doi.org/10.1126/science.1183325' },
+      { label: 'Cox et al. 2016', href: 'https://doi.org/10.1016/j.epsl.2016.04.016' },
+      { label: 'Hyde et al. 2000', href: 'https://doi.org/10.1038/35013005' },
+      { label: 'Cao et al. 2024', href: 'https://doi.org/10.5281/zenodo.13628813' },
     ])
-      expect(links).toContain(name);
+      expect(card.links).toContainEqual(link);
   });
 
   it('sets the evidence each way on a card, the ice chosen saying whose view it is (#1550)', () => {
@@ -114,14 +113,13 @@ describe('the snowball glaciations', () => {
     const facts = Object.fromEntries(slush.facts);
     expect(facts['Frozen over?']).toMatch(/^Argued: 6 studies .* 4 as open water/);
     expect(facts['Drawn']).toContain('slushball');
-    const links = slush.links.map(({ label }) => label);
-    for (const name of [
-      'Allen & Etienne 2008',
-      'Rieu et al. 2007',
-      'Le Heron et al. 2021',
-      'Benn et al. 2015',
+    for (const link of [
+      { label: 'Allen & Etienne 2008', href: 'https://doi.org/10.1038/ngeo355' },
+      { label: 'Rieu et al. 2007', href: 'https://doi.org/10.1130/G23400A.1' },
+      { label: 'Le Heron et al. 2021', href: 'https://doi.org/10.1130/G48208.1' },
+      { label: 'Benn et al. 2015', href: 'https://doi.org/10.1038/ngeo2502' },
     ])
-      expect(links).toContain(name);
+      expect(slush.links).toContainEqual(link);
     expect(Object.fromEntries(snowballCard(mark).facts)['Drawn']).toContain('hard snowball');
   });
 

@@ -17,6 +17,7 @@ import { loadNearbyStars, starPoints } from '../../data/nearbyStars';
 import type { CraftPictureSet } from '../../data/telescopePictures';
 import type { JulianDay } from '../../time/julianDay';
 import { formatMa } from '../../time/format';
+import type { Fetch } from '../../util/fetchJson';
 import {
   momentJulianDay,
   withLayer,
@@ -25,6 +26,7 @@ import {
 } from '../../state/viewState';
 import { starColor } from '../../sky/starColor';
 import { feature } from '../feature';
+import { figureView } from './figureView';
 import { galaxyCard, type GalaxyGoes } from './galaxyCards';
 import { galaxyLayer } from './galaxyLayer';
 import { galaxyPanel } from './galaxyPanel';
@@ -36,9 +38,9 @@ const SOLAR_SYSTEM = 3_750_000;
 
 export const milkyWayFeature = feature({
   id: 'milkyWay',
-  needs: ['cards'],
+  needs: ['cards', 'camera'],
   picks: 'galaxy',
-  watches: (state) => [state.layers, state.mode, state.ma],
+  watches: (state) => [state.layers, state.mode, state.ma, state.culture, state.constellation],
   mount(context) {
     let picked: string | null = null;
     let last: ViewState | null = null;
@@ -70,15 +72,17 @@ export const milkyWayFeature = feature({
       if (turned === null) return;
       const to = camera(turned);
       context.change((state) => ({ ...state, mode: 'globe', focus: 'earth', camera: to }));
+      context.camera.setCamera(to);
     };
     const go: GalaxyGoes = {
       towardsCentre: fly(towardsCentre),
       faceOn: fly(faceOn),
       solarSystem: () => {
-        context.change((state) => ({
-          ...state,
-          camera: { ...state.camera, distance: SOLAR_SYSTEM },
-        }));
+        context.change((state) => {
+          const to = { ...state.camera, distance: SOLAR_SYSTEM };
+          context.camera.setCamera(to);
+          return { ...state, camera: to };
+        });
       },
       pickArm: (id) => {
         picked = id;
@@ -89,17 +93,12 @@ export const milkyWayFeature = feature({
         if (last !== null) panel.update(viewOf(last));
       },
     };
-    let pictures: Promise<CraftPictureSet | undefined> | null = null;
-    const evidence = () =>
-      (pictures ??= loadGalacticCentrePictures(
-        `${context.base}data/galactic-centre-pictures.json`,
-        context.fetchJson,
-      ).then(
-        (all) => evidencePictures(all, context.base),
-        () => undefined,
-      ));
+    // A constellation's figure in 3D, among its stars (`figureView.ts`).
+    const figures = figureView(context, fly);
+    const evidence = evidenceOnce(context.base, context.fetchJson);
     return {
       show(state, jdTT) {
+        const before = last;
         last = state;
         turned = earthFixedToJ2000(momentJulianDay(state.time), jdTT as JulianDay);
         // The panel itself draws again only when what it shows changes.
@@ -110,8 +109,13 @@ export const milkyWayFeature = feature({
         galaxy.update(globe ? { ma: state.ma ?? 0, sunKm } : null);
         // The stars as they are now: not in deep time.
         stars.update(globe && (state.ma ?? 0) === 0 ? { sunKm } : null);
+        figures.show(state, sunKm, before === null);
       },
       pick(id) {
+        if (id === 'figure') {
+          figures.pick();
+          return;
+        }
         // The black hole's card waits for its pictures; without them, it shows all the same.
         const shown = id === 'centre' ? evidence() : Promise.resolve(undefined);
         void shown.then((set) => {
@@ -122,3 +126,16 @@ export const milkyWayFeature = feature({
     };
   },
 });
+
+/** The black hole's pictures, fetched the first time they are wanted; undefined if they fail. */
+function evidenceOnce(base: string, fetchJson: Fetch): () => Promise<CraftPictureSet | undefined> {
+  let pictures: Promise<CraftPictureSet | undefined> | null = null;
+  return () =>
+    (pictures ??= loadGalacticCentrePictures(
+      `${base}data/galactic-centre-pictures.json`,
+      fetchJson,
+    ).then(
+      (all) => evidencePictures(all, base),
+      () => undefined,
+    ));
+}

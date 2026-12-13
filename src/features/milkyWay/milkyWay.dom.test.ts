@@ -3,8 +3,17 @@ import { PerspectiveCamera, Scene } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { LayerHost } from '../../globe/layerHost';
-import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
+import {
+  defaultViewState,
+  withLayer,
+  type GlobeCamera,
+  type ViewState,
+} from '../../state/viewState';
 import pictures from '../../../public/data/galactic-centre-pictures.json' with { type: 'json' };
+import depths from '../../../public/data/figure-depths.json' with { type: 'json' };
+import sky from '../../../public/data/sky.json' with { type: 'json' };
+import chinese from '../../../public/skycultures/chinese/index.json' with { type: 'json' };
+import type { SkyCulture } from '../../data/skyCultures';
 import type { MarkerCardContent } from '../../ui/markerCard';
 import type { Capability, FeatureContext } from '../feature';
 import { milkyWayFeature } from '.';
@@ -16,6 +25,8 @@ const JD = 2451545;
 function mounted() {
   const change = vi.fn<(update: (state: ViewState) => ViewState) => void>();
   const show = vi.fn<(card: MarkerCardContent) => void>();
+  const setCamera = vi.fn<(camera: GlobeCamera) => void>();
+  const notify = vi.fn<(message: string) => void>();
   const container = document.createElement('div');
   document.body.replaceChildren(container);
   const context = {
@@ -33,17 +44,19 @@ function mounted() {
           layOutNames: () => undefined,
           requestRender: () => undefined,
           spaceToScene: () => null,
+          holdFigure: () => undefined,
         } as unknown as LayerHost),
     },
-    notify: vi.fn(),
+    notify,
     refresh: vi.fn(),
     change,
     cards: { show, open: () => false },
+    camera: { setCamera },
   } as unknown as FeatureContext<Capability>;
   const shown = milkyWayFeature.mount(context, context);
   const panel = () => container.querySelector<HTMLElement>('.galaxy-panel');
   const said = () => container.querySelector('.galaxy-said')?.textContent ?? '';
-  return { shown, panel, said, context, change, show };
+  return { shown, panel, said, context, change, show, setCamera, notify };
 }
 
 describe('the Milky Way beside the globe', () => {
@@ -135,7 +148,7 @@ describe('the Milky Way beside the globe', () => {
   });
 
   it('Given a Galaxy name tapped, Then its card opens, the black hole’s with its pictures', async () => {
-    const { shown, context, change, show } = mounted();
+    const { shown, context, change, show, setCamera } = mounted();
     vi.mocked(context.fetchJson).mockResolvedValue(Response.json(pictures));
     shown.show?.(on, JD);
     shown.pick?.('centre');
@@ -150,6 +163,10 @@ describe('the Milky Way beside the globe', () => {
     centre?.related?.[1]?.run();
     const viewed = change.mock.calls.map(([update]) => update(on));
     expect(viewed.map((state) => state.camera.distance > 1e13)).toEqual([true, true]);
+    // The globe's camera, which follows the store only when told, glides there too.
+    expect(setCamera.mock.calls.map(([camera]) => camera)).toEqual(
+      viewed.map((state) => state.camera),
+    );
     // The Sun's card goes back to the Solar System; an arm's picks it on the map.
     shown.pick?.('sun');
     await vi.waitFor(() => {
@@ -157,6 +174,7 @@ describe('the Milky Way beside the globe', () => {
     });
     show.mock.calls[1]?.[0].related?.[0]?.run();
     expect(change.mock.calls.at(-1)?.[0](on).camera.distance).toBe(3_750_000);
+    expect(setCamera.mock.calls.at(-1)?.[0].distance).toBe(3_750_000);
     shown.pick?.('norma');
     await vi.waitFor(() => {
       expect(show).toHaveBeenCalledTimes(3);
@@ -179,5 +197,95 @@ describe('the Milky Way beside the globe', () => {
     // Before any moment is shown there is no turned Earth to fly past: the step waits.
     show.mock.calls[0]?.[0].related?.[0]?.run();
     expect(change).not.toHaveBeenCalled();
+  });
+});
+
+describe('a constellation in 3D', () => {
+  const files: Record<string, unknown> = {
+    '/data/figure-depths.json': depths,
+    '/data/sky.json': sky,
+    '/skycultures/chinese/index.json': chinese,
+  };
+  const serve = (url: string) =>
+    url in files
+      ? Promise.resolve(Response.json(files[url]))
+      : Promise.reject(new Error('offline'));
+  const globe = (constellation: string | null, culture: SkyCulture = 'modern'): ViewState => ({
+    ...off,
+    mode: 'globe',
+    culture,
+    constellation,
+  });
+  const titles = (show: { mock: { calls: [MarkerCardContent][] } }) =>
+    show.mock.calls.map(([card]) => card.title);
+
+  it('Given a link to one, Then it is drawn where the link put the camera; one asked for after is flown to, its card opened', async () => {
+    const { shown, context, change, show, setCamera } = mounted();
+    vi.mocked(context.fetchJson).mockImplementation(serve);
+    // Nothing yet to open a card for.
+    shown.pick?.('figure');
+    shown.show?.(globe('Ori'), JD);
+    // Found, but not flown to: its name, tapped, opens its card.
+    await vi.waitFor(() => {
+      shown.pick?.('figure');
+      expect(titles(show)).toEqual(['Orion in 3D']);
+    });
+    expect(setCamera).not.toHaveBeenCalled();
+    // Another culture's, tapped in the sky: flown to, and its card opened.
+    shown.show?.(globe('001', 'chinese'), JD);
+    await vi.waitFor(() => {
+      expect(titles(show)).toEqual(['Orion in 3D', 'Net in 3D']);
+    });
+    expect(setCamera).toHaveBeenCalledOnce();
+    expect(change.mock.calls.at(-1)?.[0](on).camera).toEqual(setCamera.mock.calls[0]?.[0]);
+    // Its steps: back to the sky, and put away.
+    const [toSky, beside, away] = show.mock.calls[1]?.[0].related ?? [];
+    toSky?.run();
+    expect(change.mock.calls.at(-1)?.[0](globe('001', 'chinese'))).toMatchObject({
+      mode: 'sky',
+      constellation: null,
+    });
+    away?.run();
+    expect(change.mock.calls.at(-1)?.[0](globe('001', 'chinese')).constellation).toBeNull();
+    beside?.run();
+    expect(setCamera).toHaveBeenCalledTimes(2);
+    // Shown again, as time passes: drawn, not fetched or flown to again.
+    const fetched = vi.mocked(context.fetchJson).mock.calls.length;
+    shown.show?.(globe('001', 'chinese'), JD);
+    expect(vi.mocked(context.fetchJson).mock.calls.length).toBe(fetched);
+    // Put away and back, or in deep time: not flown to twice.
+    shown.show?.(globe(null), JD);
+    shown.show?.({ ...globe('001', 'chinese'), ma: 66, deepScale: 'all' }, JD);
+    shown.show?.(globe('001', 'chinese'), JD);
+    await vi.waitFor(() => {
+      shown.pick?.('figure');
+      expect(titles(show)).toHaveLength(3);
+    });
+    expect(setCamera).toHaveBeenCalledTimes(2);
+  });
+
+  it('Given one asked for and another before it is found, Then only the last is flown to', async () => {
+    const { shown, context, show } = mounted();
+    vi.mocked(context.fetchJson).mockImplementation(serve);
+    shown.show?.(off, JD);
+    shown.show?.(globe('Cyg'), JD);
+    shown.show?.(globe('Lyr'), JD);
+    await vi.waitFor(() => {
+      expect(titles(show)).toEqual(['Lyra in 3D']);
+    });
+  });
+
+  it('Given one that is not there, or whose file cannot be had, Then the reader is told', async () => {
+    const { shown, context, show, notify } = mounted();
+    vi.mocked(context.fetchJson).mockImplementation(serve);
+    shown.show?.(globe('Nope'), JD);
+    await vi.waitFor(() => {
+      expect(notify).toHaveBeenCalledWith('No figure Nope to show in 3D');
+    });
+    shown.show?.(globe('001', 'egyptian'), JD);
+    await vi.waitFor(() => {
+      expect(notify).toHaveBeenCalledWith('No figure 001 to show in 3D');
+    });
+    expect(show).not.toHaveBeenCalled();
   });
 });

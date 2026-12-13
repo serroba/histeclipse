@@ -139,7 +139,7 @@ describe('planet pictures', () => {
     for (const planet of FAR_PLANETS) {
       expect(PLANET_PICTURES[planet].map).toBeNull();
       expect(PLANET_PICTURES[planet].caption).toContain('No map of the whole planet exists');
-      expect(PLANET_PICTURES[planet].caption).toContain('Irwin et al. (2024)');
+      expect(PLANET_PICTURES[planet].caption).toContain('[Irwin et al. (2024)](irwin2024)');
       expect(PLANET_VIEWS[planet]).toHaveLength(1);
       // One colour at every latitude.
       expect(colourAt(planet, 80)).toBe(colourAt(planet, -10));

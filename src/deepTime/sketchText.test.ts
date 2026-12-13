@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { plainText } from '../util/citeMarkup';
 import { sketchAt } from './sketch';
 import { sketchHeadline, sketchLines } from './sketchText';
 
@@ -19,13 +20,13 @@ describe('the sketch’s wording', () => {
     expect(early[0]).toContain('4,510 Ma');
     // How the impact went, on the scenario's say-so (#1220).
     expect(early[1]).toContain('How the impact went, argued over');
-    expect(early[1]).toContain('Canup & Asphaug 2001');
+    expect(early[1]).toContain('[Canup & Asphaug 2001](canup2001)');
     // And, while it arrives, where the water came from, on the choice's say-so (#1142).
     expect(early[2]).toContain('Where the water came from');
-    expect(early[2]).toContain('Piani et al. 2020');
+    expect(early[2]).toContain('[Piani et al. 2020](piani2020)');
     const delivered = { ...choices, water: 'delivered' } as const;
     expect(sketchLines(sketchAt(4509, delivered, false), delivered, 4509)[2]).toContain(
-      'Alexander et al. 2012',
+      '[Alexander et al. 2012](alexander2012)',
     );
     const young = { ...choices, impact: 'young' } as const;
     const lines = sketchLines(sketchAt(4380, young, false), young, 4380);
@@ -35,7 +36,9 @@ describe('the sketch’s wording', () => {
 
   it('says how the impact went as the scenario chosen has it, after the molten years too (#1220)', () => {
     const spin = { ...choices, theia: 'fastSpin' } as const;
-    expect(sketchLines(sketchAt(4509, spin, false), spin, 4509)[1]).toContain('Ćuk & Stewart 2012');
+    expect(sketchLines(sketchAt(4509, spin, false), spin, 4509)[1]).toContain(
+      '[Ćuk & Stewart 2012](cuk2012)',
+    );
     const ocean = sketchLines(sketchAt(4450, spin, false), spin, 4450);
     expect(ocean.some((line) => line.includes('How the impact went'))).toBe(true);
   });
@@ -43,10 +46,10 @@ describe('the sketch’s wording', () => {
   it('says, before the impact, how fast Earth grew on the choice’s say-so (#1219)', () => {
     const before = sketchLines(sketchAt(4520, choices, false), choices, 4520);
     expect(before[0]).toContain('How fast Earth grew, argued over');
-    expect(before[0]).toContain('Kleine et al. 2009');
+    expect(before[0]).toContain('[Kleine et al. 2009](kleine2009)');
     const fast = { ...choices, growth: 'fast' } as const;
     expect(sketchLines(sketchAt(4520, fast, false), fast, 4520)[0]).toContain(
-      'Johansen et al. 2021',
+      '[Johansen et al. 2021](johansen2021)',
     );
   });
 
@@ -62,7 +65,8 @@ describe('the sketch’s wording', () => {
     const flooded = { ...choices, land: 'flooded' } as const;
     const [share] = sketchLines(sketchAt(3000, flooded, false), flooded, 3000);
     expect(share).toContain('2.5% of the surface');
-    expect(share).toContain('above the sea in Flament');
+    expect(plainText(share ?? '')).toContain('above the sea in Flament');
+    expect(share).toContain('[Flament, Coltice & Rey 2008](flament2008)');
   });
 
   it('names the glaciation and how far the chosen model takes the ice', () => {
@@ -81,14 +85,14 @@ describe('the sketch’s wording', () => {
       'Sketch, not a map: 22% of the surface land, its shapes and places invented · Makganyene snowball.',
     );
     expect(sketchHeadline(sketchAt(700, choices, true))).toBe(
-      'Sketch, not a map: the continents from Cao et al. 2024, flooded or not · Sturtian snowball.',
+      'Sketch, not a map: the continents from [Cao et al. 2024](cao2024), flooded or not · Sturtian snowball.',
     );
   });
 
   it('says where a reconstruction draws the continents that they are its, flooded or not (#1149)', () => {
     const lines = sketchLines(sketchAt(1000, choices, true), choices, 1000);
     expect(lines).toHaveLength(1);
-    expect(lines[0]).toContain('Cao et al. 2024');
+    expect(lines[0]).toContain('[Cao et al. 2024](cao2024)');
     expect(lines[0]).toContain('shallow sea');
   });
 });

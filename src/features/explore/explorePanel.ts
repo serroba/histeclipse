@@ -16,6 +16,7 @@ import {
 } from '../../explore/destinations';
 import { subjectsIn, type Subject } from '../../explore/subjects';
 import type { Layer } from '../../state/viewState';
+import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { uiIcon } from '../../ui/icons';
 import './explorePanel.css';
@@ -99,7 +100,7 @@ function destinationCard(
     'li',
     { class: 'explore-item' },
     go,
-    element('p', { class: 'explore-about' }, destination.description),
+    element('p', { class: 'explore-about' }, ...citedText(destination.description)),
     element(
       'ul',
       { class: 'explore-questions', 'aria-label': 'Questions it answers' },

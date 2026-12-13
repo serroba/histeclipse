@@ -51,7 +51,7 @@ export function roundLook({ azimuth, altitude, fov }: SkyLook): SkyLook {
 
 /** The constellations whose figures and names are drawn. */
 /** What drawing a figure needs: its rank (1 = best known) and its runs of star indices. */
-export type Figure = Pick<Constellation, 'name'> & {
+export type Figure = Pick<Constellation, 'name' | 'id'> & {
   readonly rank: number;
   readonly lines: readonly (readonly number[])[];
   /** The name in the culture's own script, if any. */

@@ -16,12 +16,13 @@ function layOut(at: Record<string, number>): void {
 
 // Three stars up high, and one star that is below the horizon.
 const STARS = new Float32Array([0, 100, 0, 10, 100, 0, 0, 100, 10, 0, -100, 0]);
-const BIG: Figure = { name: 'Orion', rank: 1, lines: [[0, 1, 2]] };
-const SMALL: Figure = { name: 'Lyra', rank: 2, lines: [[0, 1]], native: 'Lyre' };
-const LOW: Figure = { name: 'Crux', rank: 1, lines: [[3, 3]] };
+const BIG: Figure = { id: 'Ori', name: 'Orion', rank: 1, lines: [[0, 1, 2]] };
+const SMALL: Figure = { id: 'Lyr', name: 'Lyra', rank: 2, lines: [[0, 1]], native: 'Lyre' };
+const LOW: Figure = { id: 'Cru', name: 'Crux', rank: 1, lines: [[3, 3]] };
 
 function figures(start: 'famous' | 'all' | 'none' = 'all') {
   const invalidate = vi.fn();
+  const pick = vi.fn();
   const sky = new SkyFigures({
     projection: projectionUniforms(),
     labelLayer: fakeContainer(),
@@ -29,8 +30,9 @@ function figures(start: 'famous' | 'all' | 'none' = 'all') {
     modern: [BIG, SMALL, LOW],
     figures: start,
     invalidate,
+    pick,
   });
-  return { sky, invalidate };
+  return { sky, invalidate, pick };
 }
 
 const positions = (sky: SkyFigures): number =>
@@ -45,6 +47,25 @@ describe('SkyFigures', () => {
     expect(invalidate).toHaveBeenCalled();
   });
 
+  it('makes each name a button that shows its figure in 3D, by a tap or a key', () => {
+    const { pick } = figures();
+    const orion = page.byText('Orion');
+    expect(orion?.attributes['role']).toBe('button');
+    expect(orion?.tabIndex).toBe(0);
+    expect(orion?.className).toContain('is-pickable');
+    expect(orion?.title).toContain('3D');
+    orion?.fire('click');
+    expect(pick).toHaveBeenLastCalledWith(BIG);
+    const preventDefault = vi.fn();
+    page.byText('Crux')?.fire('keydown', { key: 'Enter', preventDefault });
+    expect(pick).toHaveBeenLastCalledWith(LOW);
+    page.byText('Crux')?.fire('keydown', { key: ' ', preventDefault });
+    expect(preventDefault).toHaveBeenCalledTimes(2);
+    // Other keys pass by.
+    page.byText('Crux')?.fire('keydown', { key: 'Tab', preventDefault });
+    expect(pick).toHaveBeenCalledTimes(3);
+  });
+
   it('draws the famous figures alone, or none, and says which names are shown', () => {
     const { sky } = figures('famous');
     expect(positions(sky)).toBe(3 * 8 * 2);
@@ -56,7 +77,7 @@ describe('SkyFigures', () => {
 
   it('turns to another culture and back, its names made anew', () => {
     const { sky } = figures();
-    const other: Figure[] = [{ name: 'Plough', rank: 1, lines: [[0, 2]] }];
+    const other: Figure[] = [{ id: '001', name: 'Plough', rank: 1, lines: [[0, 2]] }];
     sky.setCulture(other);
     sky.setCulture(other);
     expect(made.slice(0, 3).every(({ remove }) => vi.mocked(remove).mock.calls.length === 1)).toBe(
@@ -73,9 +94,10 @@ describe('SkyFigures', () => {
       projection: projectionUniforms(),
       labelLayer: fakeContainer(),
       stars: STARS,
-      modern: [{ name: 'Lost', rank: 1, lines: [[1, 99]] }],
+      modern: [{ id: 'Lst', name: 'Lost', rank: 1, lines: [[1, 99]] }],
       figures: 'all',
       invalidate,
+      pick: vi.fn(),
     });
     const line = (sky.lines.geometry.getAttribute('position') as BufferAttribute).array;
     // The last piece ends at the missing star, taken as the centre.

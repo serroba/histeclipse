@@ -55,9 +55,9 @@ describe('humansAt', () => {
   it('gives a question with every competing claim, once one is reached', async () => {
     const data = await load();
     const australia = humansAt(data, 60).questions.find((q) => q.title.includes('Australia'));
-    expect(australia?.claims.map((claim) => claim.citation)).toEqual([
-      'Clarkson et al. 2017, Nature',
-      'O’Connell et al. 2018, PNAS',
+    expect(australia?.claims.map(({ citation, doi }) => ({ citation, doi }))).toEqual([
+      { citation: 'Clarkson et al. 2017, Nature', doi: '10.1038/nature22968' },
+      { citation: 'O’Connell et al. 2018, PNAS', doi: '10.1073/pnas.1808385115' },
     ]);
     expect(australia?.claims.map((claim) => claim.reached)).toEqual([true, false]);
     expect(humansAt(data, 80).questions.some((q) => q.title.includes('Australia'))).toBe(false);
@@ -68,8 +68,8 @@ describe('humansAt', () => {
     const end = data.claims.find((claim) => claim.id === 'neanderthal-end');
     if (end === undefined) throw new Error('no claim');
     const one = { ...data, claims: [{ ...end, question: undefined }] };
-    expect(humansAt(one, 30).others.map((claim) => claim.citation)).toEqual([
-      'Higham et al. 2014, Nature',
+    expect(humansAt(one, 30).others.map(({ citation, doi }) => ({ citation, doi }))).toEqual([
+      { citation: 'Higham et al. 2014, Nature', doi: '10.1038/nature13621' },
     ]);
     expect(humansAt(one, 50).others).toEqual([]);
   });
@@ -78,9 +78,10 @@ describe('humansAt', () => {
     const extinction = humansAt(await load(), 30).questions.find((q) =>
       q.title.includes('Neanderthals die out'),
     );
-    expect(extinction?.claims.map((claim) => claim.citation)).toContain(
-      'Higham et al. 2014, Nature',
-    );
+    expect(extinction?.claims.map(({ citation, doi }) => ({ citation, doi }))).toContainEqual({
+      citation: 'Higham et al. 2014, Nature',
+      doi: '10.1038/nature13621',
+    });
   });
 });
 
@@ -207,7 +208,10 @@ describe('claimCard', () => {
     const challenge = facts.get('Challenges (dating)') ?? '';
     expect(plainText(challenge)).toMatch(/\(Bischoff et al\. 2007, .+\)$/);
     expect(challenge).toContain('(doi:10.1016/j.jas.2006.08.003)');
-    expect(card?.links.map((link) => link.label)).toContain('Meyer et al. 2016, Nature');
+    expect(card?.links).toContainEqual({
+      label: 'Meyer et al. 2016, Nature',
+      href: 'https://doi.org/10.1038/nature17405',
+    });
     // A find no other study has weighed says so.
     expect(new Map(claimCard(data, 'mandrin', null)?.facts).get('Other studies')).toMatch(
       /^None found yet beyond the paper that dates it/,
@@ -239,10 +243,16 @@ describe('claimCard', () => {
   it('gives the other side of a dispute as a link, and other species it was read as', async () => {
     const data = await load();
     const card = claimCard(data, 'apidima', null);
-    expect(card?.links.map((link) => link.label)).toEqual([
-      'Harvati et al. 2019, Nature',
-      'de Lumley et al. 2020, L’Anthropologie',
-      'Bartsiokas et al. 2017, Journal of Human Evolution',
+    expect(card?.links).toEqual([
+      { label: 'Harvati et al. 2019, Nature', href: 'https://doi.org/10.1038/s41586-019-1376-z' },
+      {
+        label: 'de Lumley et al. 2020, L’Anthropologie',
+        href: 'https://doi.org/10.1016/j.anthro.2019.102743',
+      },
+      {
+        label: 'Bartsiokas et al. 2017, Journal of Human Evolution',
+        href: 'https://doi.org/10.1016/j.jhevol.2017.04.008',
+      },
     ]);
     const read = {
       ...data,

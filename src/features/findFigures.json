@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "sources": ["wikimediaCommons"],
+  "credit": "Wikimedia Commons; each picture by its author, under its licence",
+  "licence": "Each picture under its own free licence, stated with it: public domain, CC0, CC BY or CC BY-SA",
+  "accessed": "2026-12-13",
+  "changes": "Nothing of the pictures is copied: each file's thumbnail address at 640 pixels, its size, author, licence and file page; a file without a free licence is left out",
+  "files": {
+    "Anchiornis feathers.jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Anchiornis_feathers.jpg/960px-Anchiornis_feathers.jpg",
+      "width": 640,
+      "height": 590,
+      "artist": "★Kumiko★ from Tokyo, Japan",
+      "licence": "CC BY-SA 2.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Anchiornis_feathers.jpg"
+    },
+    "Archaeopteryx isolated feather MB.Av.100 Kaye et al 2019 SciRep 9-1182 fig 1.png": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Archaeopteryx_isolated_feather_MB.Av.100_Kaye_et_al_2019_SciRep_9-1182_fig_1.png/960px-Archaeopteryx_isolated_feather_MB.Av.100_Kaye_et_al_2019_SciRep_9-1182_fig_1.png",
+      "width": 640,
+      "height": 767,
+      "artist": "Thomas G. Kaye, Michael Pittman, Gerald Mayr, Daniela Schwarz, Xing Xu",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Archaeopteryx_isolated_feather_MB.Av.100_Kaye_et_al_2019_SciRep_9-1182_fig_1.png"
+    },
+    "Beipiaosaurus holotype fossil.png": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Beipiaosaurus_holotype_fossil.png/960px-Beipiaosaurus_holotype_fossil.png",
+      "width": 640,
+      "height": 426,
+      "artist": "Maria E. McNamara, Fucheng Zhang, Stuart L. Kearns, Patrick J. Orr, André Toulouse, Tara Foley, David W. E. Hone, Chris S. Rogers, Michael J. Benton, Diane Johnson, Xing Xu & Zhonghe Zhou",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Beipiaosaurus_holotype_fossil.png"
+    },
+    "Caihong feathers.jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/f/f8/Caihong_feathers.jpg",
+      "width": 640,
+      "height": 1121,
+      "artist": "Dongyu Hu, Julia A. Clarke, Chad M. Eliason, Rui Qiu, Quanguo Li, Matthew D. Shawkey, Cuilin Zhao, Liliana D’Alba, Jinkai Jiang & Xing Xu",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Caihong_feathers.jpg"
+    },
+    "Citipati IGM 100 979 (2).jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Citipati_IGM_100_979_%282%29.jpg/960px-Citipati_IGM_100_979_%282%29.jpg",
+      "width": 640,
+      "height": 427,
+      "artist": "Ryan Somma",
+      "licence": "CC BY-SA 2.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Citipati_IGM_100_979_(2).jpg"
+    },
+    "Confuciusornis sanctus (Vogel des heiligen Konfuzius) im Senckenberg-Naturmuseum 01.jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Confuciusornis_sanctus_%28Vogel_des_heiligen_Konfuzius%29_im_Senckenberg-Naturmuseum_01.jpg/960px-Confuciusornis_sanctus_%28Vogel_des_heiligen_Konfuzius%29_im_Senckenberg-Naturmuseum_01.jpg",
+      "width": 640,
+      "height": 785,
+      "artist": "JensKunstfreund",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Confuciusornis_sanctus_(Vogel_des_heiligen_Konfuzius)_im_Senckenberg-Naturmuseum_01.jpg"
+    },
+    "Eoconfuciusornis STM7-144.jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Eoconfuciusornis_STM7-144.jpg/960px-Eoconfuciusornis_STM7-144.jpg",
+      "width": 640,
+      "height": 738,
+      "artist": "Zheng, X., O’Connor, J. K., Wang, X., Pan, Y., Wang, Y., Wang, M., & Zhou, Z",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Eoconfuciusornis_STM7-144.jpg"
+    },
+    "Epidexipteryx hui Holotype IVPP.jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Epidexipteryx_hui_Holotype_IVPP.jpg/960px-Epidexipteryx_hui_Holotype_IVPP.jpg",
+      "width": 640,
+      "height": 427,
+      "artist": "Jonathan Chen",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Epidexipteryx_hui_Holotype_IVPP.jpg"
+    },
+    "Jeholornis prima Holotype IVPP.jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Jeholornis_prima_Holotype_IVPP.jpg/960px-Jeholornis_prima_Holotype_IVPP.jpg",
+      "width": 640,
+      "height": 385,
+      "artist": "Jonathan Chen",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Jeholornis_prima_Holotype_IVPP.jpg"
+    },
+    "Jianianhualong tengi holotype fossil.jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/1/16/Jianianhualong_tengi_holotype_fossil.jpg",
+      "width": 640,
+      "height": 755,
+      "artist": "Xing Xu, Philip Currie, Michael Pittman, Lida Xing, Qingjin Meng, Junchang Lü, Dongyu Hu & Congyu Yu",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Jianianhualong_tengi_holotype_fossil.jpg"
+    },
+    "Kulindadromeus elements.jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Kulindadromeus_elements.jpg/960px-Kulindadromeus_elements.jpg",
+      "width": 640,
+      "height": 427,
+      "artist": "★Kumiko★",
+      "licence": "CC BY-SA 2.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Kulindadromeus_elements.jpg"
+    },
+    "Microraptor gui holotype.png": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Microraptor_gui_holotype.png/960px-Microraptor_gui_holotype.png",
+      "width": 640,
+      "height": 328,
+      "artist": "David W. E. Hone, Helmut Tischlinger, Xing Xu, Fucheng Zhang",
+      "licence": "CC BY 2.5",
+      "licenceUrl": "https://creativecommons.org/licenses/by/2.5",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Microraptor_gui_holotype.png"
+    },
+    "Nomingia.jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Nomingia.jpg/960px-Nomingia.jpg",
+      "width": 640,
+      "height": 750,
+      "artist": "Rinchen Barsbold, Halszka Osmólska, Mahito Watabe, Philip J. Currie, and Khishigjaw Tsogtbaatar",
+      "licence": "CC BY 2.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Nomingia.jpg"
+    },
+    "Psittacosaurus mongoliensis - Naturmuseum Senckenberg - DSC02251.JPG": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Psittacosaurus_mongoliensis_-_Naturmuseum_Senckenberg_-_DSC02251.JPG/960px-Psittacosaurus_mongoliensis_-_Naturmuseum_Senckenberg_-_DSC02251.JPG",
+      "width": 640,
+      "height": 468,
+      "artist": "Daderot",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Psittacosaurus_mongoliensis_-_Naturmuseum_Senckenberg_-_DSC02251.JPG"
+    },
+    "Sciurumimus albersdoerfi 38.jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Sciurumimus_albersdoerfi_38.jpg/960px-Sciurumimus_albersdoerfi_38.jpg",
+      "width": 640,
+      "height": 358,
+      "artist": "Ghedoghedo",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Sciurumimus_albersdoerfi_38.jpg"
+    },
+    "Sinosauropteryx plumage fossils.jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Sinosauropteryx_plumage_fossils.jpg/960px-Sinosauropteryx_plumage_fossils.jpg",
+      "width": 640,
+      "height": 867,
+      "artist": "Fiann M. Smithwick, Robert Nicholls, Innes C. Cuthill, Jakob Vinther",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Sinosauropteryx_plumage_fossils.jpg"
+    },
+    "Xiaotingia fossil.jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Xiaotingia_fossil.jpg/960px-Xiaotingia_fossil.jpg",
+      "width": 640,
+      "height": 330,
+      "artist": "Bruce McAdam",
+      "licence": "CC BY-SA 2.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Xiaotingia_fossil.jpg"
+    },
+    "Zhenyuanlong feathers.jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/d/d7/Zhenyuanlong_feathers.jpg",
+      "width": 640,
+      "height": 616,
+      "artist": "Junchang Lü & Stephen L. Brusatte",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Zhenyuanlong_feathers.jpg"
+    }
+  }
+}

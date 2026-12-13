@@ -274,6 +274,14 @@
       ]
     },
     {
+      "id": "figure-depths",
+      "title": "How far away the constellations’ stars are",
+      "schema": "figure-depths.schema.json",
+      "files": [
+        "figure-depths.json"
+      ]
+    },
+    {
       "id": "flowers",
       "title": "Places of the flowering plants’ finds",
       "schema": "flowers.schema.json",

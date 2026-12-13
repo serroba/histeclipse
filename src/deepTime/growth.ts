@@ -29,15 +29,15 @@ export const GROWTH_CHOICES: Readonly<
   slow: {
     id: 'slow',
     label: 'Slow: embryos colliding over tens of millions of years',
-    note: 'Planetary embryos collide in giant impacts long after the gas has gone, as N-body runs give (Chambers & Wetherill 1998) and the tungsten isotopes of Earth’s core suggest (Kleine et al. 2009). Drawn as an exponential: the share still to come falls by e every 11 million years.',
-    source: 'Kleine et al. 2009, Geochimica et Cosmochimica Acta 73',
+    note: 'Planetary embryos collide in giant impacts long after the gas has gone, as N-body runs give ([Chambers & Wetherill 1998](chambersWetherill1998)) and the tungsten isotopes of Earth’s core suggest ([Kleine et al. 2009](kleine2009)). Drawn as an exponential: the share still to come falls by e every 11 million years.',
+    source: '[Kleine et al. 2009](kleine2009), Geochimica et Cosmochimica Acta 73',
     url: 'https://doi.org/10.1016/j.gca.2008.11.047',
   },
   fast: {
     id: 'fast',
     label: 'Fast: pebbles swept up while the gas lasted',
-    note: 'Earth sweeps up pebbles drifting through the gas disc and has most of its mass within a few million years (Johansen et al. 2021), as calcium isotopes suggest (Schiller et al. 2018). Drawn growing ever faster to 80% of the proto-Earth by about 4 million years, when the gas had gone, the rest by collisions after.',
-    source: 'Johansen et al. 2021, Science Advances 7',
+    note: 'Earth sweeps up pebbles drifting through the gas disc and has most of its mass within a few million years ([Johansen et al. 2021](johansen2021)), as calcium isotopes suggest ([Schiller et al. 2018](schiller2018)). Drawn growing ever faster to 80% of the proto-Earth by about 4 million years, when the gas had gone, the rest by collisions after.',
+    source: '[Johansen et al. 2021](johansen2021), Science Advances 7',
     url: 'https://doi.org/10.1126/sciadv.abc0444',
   },
 };

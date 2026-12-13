@@ -58,8 +58,8 @@ def test_each_lineage_has_its_views_apart_and_each_moment_its_place() -> None:
     views = songbirds["views"]
     assert isinstance(views, list)
     assert [view["name"] for view in views if isinstance(view, dict)] == [
-        "Oliveros et al. 2019",
-        "Moyle et al. 2016",
+        "[Oliveros et al. 2019](oliveros2019)",
+        "[Moyle et al. 2016](moyle2016)",
     ]
     first = views[0]
     assert isinstance(first, dict)

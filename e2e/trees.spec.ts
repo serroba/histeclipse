@@ -23,7 +23,7 @@ test('the Trees layer marks Wuda’s forest buried in ash, and its card quotes t
     await page.locator('[data-pick="tree:wuda"]').click({ force: true });
     await expect(card).toBeVisible();
     await expect(card).toContainText('298.34');
-    await expect(card).toContainText('Wang et al. 2012');
+    await expect(card.getByRole('link', { name: 'Wang et al. 2012' })).toBeVisible();
   });
   await test.step('And “The branches of the tree family” shows above the slider, its key, its tree and its branches', async () => {
     await page.keyboard.press('Escape');

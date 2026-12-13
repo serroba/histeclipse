@@ -10,5 +10,7 @@
   "licenses/": "Licence texts of the software and data the site uses, kept verbatim.",
   "data-pipeline/tests/test_volcano_citations.py": "Tests of matching the GVP's citations to DOIs: they name studies bare on purpose (#1645).",
   "data-pipeline/src/histeclipse_pipeline/galactic_centre_pictures.py": "ESO's credit line for each of its pictures, kept as ESO gives it, as its CC BY 4.0 licence asks.",
-  "public/data/galactic-centre-pictures.json": "ESO's credit line for each of its pictures, kept as ESO gives it, as its CC BY 4.0 licence asks."
+  "public/data/galactic-centre-pictures.json": "ESO's credit line for each of its pictures, kept as ESO gives it, as its CC BY 4.0 licence asks.",
+  "src/sources/citeUnlinked.json": "The registry of studies named without a link and why: its keys are those names.",
+  "src/ui/citedText.dom.test.ts": "Tests of drawing the markup as links: they check the words a citation reads as, bare on purpose."
 }

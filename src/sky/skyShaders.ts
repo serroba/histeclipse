@@ -1,6 +1,8 @@
 /**
  * The sky's shaders: stars and planets, the figures' lines, the dome, the Sun and its glow,
  * the ground and the Moon. Each projects as the sky does (see projection.ts).
+ *
+ * The stars' air mass, dimming them toward the horizon, is Kasten & Young's (1989) formula.
  */
 
 import { SKY_PROJECTION, SKY_UNPROJECTION } from './projection';
@@ -18,7 +20,7 @@ export const STAR_VERTEX = /* glsl */ `
   void main() {
     vec3 direction = normalize(position);
     float altitude = degrees(asin(clamp(direction.y, -1.0, 1.0)));
-    // Extinction: the air dims stars toward the horizon (Kasten & Young air mass).
+    // Extinction: the air dims stars toward the horizon (the air mass of the file's head).
     float h = max(altitude, 0.0);
     float airmass = 1.0 / (sin(radians(h)) + 0.50572 * pow(h + 6.07995, -1.6364));
     float seen = magnitude + 0.2 * (airmass - 1.0);

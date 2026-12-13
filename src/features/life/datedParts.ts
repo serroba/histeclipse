@@ -6,6 +6,7 @@
  */
 
 import type { LifeNode } from '../../data/lifeStories';
+import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { holds, said, standingOf, type DatedRange, type Reading } from './lifeDated';
 import { button } from './panelParts';
@@ -105,8 +106,8 @@ export function datedSection(
       return element(
         'section',
         { class: 'life-spread-view life-dated-view' },
-        element('h4', {}, reading.name),
-        element('p', { class: 'life-note' }, reading.how),
+        element('h4', {}, ...citedText(reading.name)),
+        element('p', { class: 'life-note' }, ...citedText(reading.how)),
         element('ol', { class: 'life-chapters life-spread-moments' }, ...moments),
         ...(reading.stem === null || oldest === null
           ? []

@@ -5,6 +5,7 @@
  * and what could not be checked, folded (`ui/storyFigure.ts`).
  */
 
+import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { citations, claimList, figureKey, figureNotes, keyDot } from '../../ui/storyFigure';
 import { svg } from '../../ui/storyTreeDrawing';
@@ -65,7 +66,7 @@ export function branchClaims(): HTMLElement {
           { 'data-branch': branch.id },
           element('strong', {}, branch.name),
           '. ',
-          branch.how.text,
+          ...citedText(branch.how.text),
           ...citations(branch.how.sources),
         ),
       ),

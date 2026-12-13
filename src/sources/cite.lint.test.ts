@@ -18,6 +18,7 @@ import { describe, expect, it } from 'vitest';
 import { bareCitations, citedIds } from './cite';
 import baselineJson from './citeBaseline.json' with { type: 'json' };
 import exclusionsJson from './citeExclusions.json' with { type: 'json' };
+import unlinkedJson from './citeUnlinked.json' with { type: 'json' };
 import { AREAS, type Area, areaOf, isExcluded, kindOf, wordsOf } from './citeScan';
 import { SOURCES } from './registry';
 
@@ -28,6 +29,21 @@ import { SOURCES } from './registry';
  */
 const BASELINE: Readonly<Record<Area, number>> = baselineJson;
 const SLACK = 25;
+
+/**
+ * Studies named without a link on purpose, in each file, each with its reason (#1626): a book
+ * with no DOI, or words that can only be plain text (a dropdown option, a tooltip, a legend).
+ * Their words are taken out before counting; each must still be in its file.
+ */
+const UNLINKED: Readonly<Record<string, Readonly<Record<string, string>>>> = unlinkedJson;
+
+/** A file's words with the studies it names unlinked on purpose taken out. */
+function counted(path: string, words: readonly string[]): string[] {
+  const phrases = Object.keys(UNLINKED[path] ?? {});
+  return words.map((words) =>
+    phrases.reduce((left, phrase) => left.split(phrase).join(' '), words),
+  );
+}
 
 const ROOT = join(import.meta.dirname, '..', '..');
 
@@ -60,8 +76,9 @@ function readAll(): Read[] {
       return []; // Tracked, but deleted in the working tree.
     }
     const area = areaOf(path);
-    // Tests feed the renderer unknown ids on purpose.
-    const markup = kind !== 'text' && area !== 'src-tests';
+    // Tests feed the renderer, and the pipeline's writers, made-up ids on purpose.
+    const markup =
+      kind !== 'text' && area !== 'src-tests' && !path.startsWith('data-pipeline/tests/');
     return [{ path, area, markup, words: wordsOf(kind, text) }];
   });
 }
@@ -83,7 +100,11 @@ describe.runIf(process.env['CITE_LINT'] === '1')('citations across the project (
 
   it('Given the studies named without a link, Then no area has more than its baseline', () => {
     const counts = files
-      .map(({ path, area, words }) => ({ path, area, bare: words.flatMap(bareCitations).length }))
+      .map(({ path, area, words }) => ({
+        path,
+        area,
+        bare: counted(path, words).flatMap(bareCitations).length,
+      }))
       .filter((each) => each.bare > 0);
     const report = AREAS.map(({ area }) => {
       const mine = counts.filter((each) => each.area === area);
@@ -113,5 +134,17 @@ describe.runIf(process.env['CITE_LINT'] === '1')('citations across the project (
       .filter(({ total, baseline }) => baseline - total >= SLACK)
       .map(({ area, total }) => `${area}: lower it to ${String(total)}`);
     expect(stale, 'lower citeBaseline.json').toEqual([]);
+  });
+
+  it('Given a study named unlinked on purpose, Then its file still names it, for a reason', () => {
+    const byPath = new Map(files.map((each) => [each.path, each.words.join('\n')]));
+    const gone = Object.entries(UNLINKED).flatMap(([path, phrases]) =>
+      Object.entries(phrases)
+        .filter(
+          ([phrase, reason]) => reason.trim() === '' || !(byPath.get(path) ?? '').includes(phrase),
+        )
+        .map(([phrase]) => `${path}: ${phrase}`),
+    );
+    expect(gone, 'remove it from citeUnlinked.json, or give its reason').toEqual([]);
   });
 });

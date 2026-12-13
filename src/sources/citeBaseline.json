@@ -1,11 +1,11 @@
 {
-  "src-tests": 165,
-  "src": 379,
-  "e2e": 59,
+  "src-tests": 0,
+  "src": 0,
+  "e2e": 0,
   "public-humans": 9,
-  "public-volcanoes": 378,
-  "public": 386,
-  "data-pipeline": 290,
+  "public-volcanoes": 354,
+  "public": 231,
+  "data-pipeline": 276,
   "docs": 9,
   "other": 0
 }

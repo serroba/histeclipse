@@ -90,6 +90,7 @@ describe('parseViewState', () => {
       explore: null,
       stand: 'orbit',
       dated: null,
+      constellation: null,
       borders: 'cliopatria',
       seenIn: null,
       yearsWindow: null,
@@ -184,6 +185,15 @@ describe('parseViewState', () => {
     expect(serializeViewState(state)).toContain('dated=u-th');
     expect(serializeViewState({ ...state, dated: null })).not.toContain('dated=');
     expect(parseViewState('dated=astrology', NOW).warnings[0]).toContain('dated');
+  });
+
+  it('reads and writes the figure shown in 3D among its stars, with its culture', () => {
+    const { state } = parseViewState('constellation=001&culture=chinese', NOW);
+    expect(state.constellation).toBe('001');
+    expect(state.culture).toBe('chinese');
+    expect(serializeViewState(state)).toContain('constellation=001');
+    expect(serializeViewState({ ...state, constellation: null })).not.toContain('constellation=');
+    expect(parseViewState('constellation=a%20b', NOW).warnings[0]).toContain('constellation');
   });
 
   it('leaves the free view out of links, so older links read the same', () => {
@@ -695,6 +705,7 @@ describe('serializeViewState', () => {
     explore: fc.option(fc.constantFrom('human-origins', 'moon-landings', 'a1'), { nil: null }),
     stand: fc.constantFrom(...MOON_STANDS),
     dated: fc.option(fc.constantFrom(...METHOD_IDS), { nil: null }),
+    constellation: fc.option(fc.constantFrom('Ori', 'UMa', '001'), { nil: null }),
     borders: fc.constantFrom(...BORDER_SOURCES),
     seenIn: fc.option(
       fc.string({ minLength: 1, maxLength: 120 }).filter((name) => name.trim() === name),

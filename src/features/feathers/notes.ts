@@ -56,11 +56,11 @@ export const STORY_NOTES: readonly StoryNote[] = [
     title: 'How a fossil’s colour is read',
     claims: [
       {
-        text: 'Melanosomes, tiny bodies that hold the pigment melanin, keep their shape in some fossil feathers: elongate ones held eumelanin, “responsible for black-grey colours”, ovoid ones the reddish-brown phaeomelanin (Zhang et al. 2010); flat platelets make iridescence in living birds (Hu et al. 2018). Sinosauropteryx’s suggest a reddish-brown striped tail, the isolated Archaeopteryx feather black.',
+        text: 'Melanosomes, tiny bodies that hold the pigment melanin, keep their shape in some fossil feathers: elongate ones held eumelanin, “responsible for black-grey colours”, ovoid ones the reddish-brown phaeomelanin ([Zhang et al. 2010](zhang2010)); flat platelets make iridescence in living birds ([Hu et al. 2018](hu2018)). Sinosauropteryx’s suggest a reddish-brown striped tail, the isolated Archaeopteryx feather black.',
         sources: ['zhang2010', 'carney2012', 'hu2018'],
       },
       {
-        text: 'Argued: such bodies may more parsimoniously be microbes (Moyer et al. 2014), and colour should not rest on their shape alone (Lindgren et al. 2015); later work on Eoconfuciusornis found feather protein with them and concluded they are melanosomes (Pan et al. 2016).',
+        text: 'Argued: such bodies may more parsimoniously be microbes ([Moyer et al. 2014](moyer2014)), and colour should not rest on their shape alone ([Lindgren et al. 2015](lindgren2015)); later work on Eoconfuciusornis found feather protein with them and concluded they are melanosomes ([Pan et al. 2016](pan2016)).',
         sources: ['moyer2014', 'lindgren2015', 'pan2016'],
       },
     ],
@@ -70,7 +70,7 @@ export const STORY_NOTES: readonly StoryNote[] = [
     title: 'What could not be checked',
     claims: [
       {
-        text: 'Some often-cited finds are not on the globe because their papers could not be read in full here: Velociraptor’s quill knobs (Turner et al. 2007), Yutyrannus (Xu et al. 2012), Sinosauropteryx’s first description (Chen et al. 1998), Caudipteryx (Ji et al. 1998), Tianyulong (Zheng et al. 2009), and Unwin & Martill’s case against pterosaur feathers (2020).',
+        text: 'Some often-cited finds are not on the globe because their papers could not be read in full here: Velociraptor’s quill knobs ([Turner et al. 2007](doi:10.1126/science.1145076)), Yutyrannus ([Xu et al. 2012](doi:10.1038/nature10906)), Sinosauropteryx’s first description ([Chen et al. 1998](doi:10.1038/34356)), Caudipteryx ([Ji et al. 1998](doi:10.1038/31635)), Tianyulong ([Zheng et al. 2009](doi:10.1038/nature07856)), and [Unwin & Martill’s](doi:10.1038/s41559-020-01308-9) case against pterosaur feathers (2020).',
         sources: [],
       },
     ],

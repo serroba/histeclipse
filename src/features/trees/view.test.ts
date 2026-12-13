@@ -66,7 +66,10 @@ describe('the trees’ view (#1602)', () => {
     expect(card?.facts.find(([label]) => label === 'When')?.[1]).toContain('298.34');
     expect(card?.facts.find(([label]) => label === 'Branch')?.[1]).toBe('Many branches');
     expect(card?.facts.find(([label]) => label === 'Kept')?.[1]).toBe('A forest in place');
-    expect(card?.links.map((link) => link.label)).toContain('Wang et al. 2012');
+    expect(card?.links).toContainEqual({
+      label: 'Wang et al. 2012',
+      href: 'https://doi.org/10.1073/pnas.1115076109',
+    });
   });
 
   it('gives a place from elsewhere its note: the Wollemi pine’s withheld', () => {

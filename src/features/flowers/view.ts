@@ -13,6 +13,8 @@ import {
 } from '../../data/storyFinds';
 import type { ViewState } from '../../state/viewState';
 import type { MarkerCardContent } from '../../ui/markerCard';
+import { figureContent, withFigureLinks } from '../findFigures';
+import { FLOWER_FIGURES } from './figures';
 import { claimLinks } from '../../ui/storyFinds';
 import { findStoryOn } from '../findStory';
 import { FLOWER_FINDS, type Claim, type FlowerFind } from './finds';
@@ -61,6 +63,7 @@ export function flowerCard(find: FlowerFind, site: StoryFindSite): MarkerCardCon
     ...(find.where === undefined ? [] : [find.where]),
     ...(find.ethics === undefined ? [] : [find.ethics]),
   ];
+  const figure = figureContent(FLOWER_FIGURES[find.id], import.meta.env.BASE_URL);
   return {
     title: find.name,
     facts: [
@@ -72,7 +75,8 @@ export function flowerCard(find: FlowerFind, site: StoryFindSite): MarkerCardCon
       ['Place', find.where === undefined ? site.name : `${site.name}. ${find.where.text}`],
       ...(find.ethics === undefined ? [] : [['Ethics', find.ethics.text] as const]),
     ],
-    links: claimLinks(claims),
+    ...(figure.image === undefined ? {} : { image: figure.image }),
+    links: withFigureLinks(figure.links, claimLinks(claims)),
   };
 }
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { plainText } from '../util/citeMarkup';
 import {
   approachOf,
   impactorDiameterKm,
@@ -39,7 +40,7 @@ describe('the impactor a crater speaks of', () => {
   });
 
   it('says what is estimated and what assumed', () => {
-    expect(impactorText('Chicxulub', 180)).toMatch(
+    expect(plainText(impactorText('Chicxulub', 180))).toMatch(
       /^About 1\d km across, by the crater-scaling laws of Collins et al\. \(2005\).*60° from the north-east, as Collins et al\. \(2020\) found\. An estimate/,
     );
     expect(impactorText('Meteor Crater', 1.2)).toMatch(

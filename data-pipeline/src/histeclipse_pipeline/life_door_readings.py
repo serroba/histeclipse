@@ -16,7 +16,7 @@ import json
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal, cast
 
-from histeclipse_pipeline.header import header
+from histeclipse_pipeline.header import cited, header
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -342,7 +342,12 @@ def readings_file(lands: list[str], accessed: str) -> dict[str, Json]:
                 | ({"ics"} if any(r.staged for door in DOORS for r in door.readings) else set())
             ),
             credit="What each study found, in our own words: "
-            + "; ".join(sorted({reading.name for door in DOORS for reading in door.readings})),
+            + "; ".join(
+                cited(name, source)
+                for name, source in sorted(
+                    {(reading.name, reading.source) for door in DOORS for reading in door.readings}
+                )
+            ),
             licence=(
                 "The studies' texts and figures are under their own terms and none is copied here"
             ),
@@ -361,7 +366,7 @@ def readings_file(lands: list[str], accessed: str) -> dict[str, Json]:
                 "readings": [
                     {
                         "source": reading.source,
-                        "name": typeset(reading.name),
+                        "name": cited(typeset(reading.name), reading.source),
                         "event": reading.event,
                         "from": reading.older,
                         "to": reading.younger,

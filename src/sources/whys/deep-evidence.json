@@ -1,7 +1,21 @@
 {
   "title": "How do we know what Earth looked like?",
   "what": "The globe is a reconstruction: a model of where land and sea, mountains and shelves were, built from evidence that survives in rocks. Some of it is measured, some inferred, some the map-maker’s judgement. This is what it rests on.",
-  "sources": ["paleodem", "torsvik2012", "torsvikCocks", "cao2024", "merdith2021", "muller2019"],
+  "sources": [
+    "paleodem",
+    "torsvik2012",
+    "torsvikCocks",
+    "cao2024",
+    "merdith2021",
+    "muller2019",
+    "dhuime2012",
+    "mclennanTaylor1982",
+    "korenaga2018",
+    "armstrong1981",
+    "flament2008",
+    "rosasKorenaga2018",
+    "bindeman2018"
+  ],
   "evidence": [
     {
       "name": "Rock magnetism",
@@ -34,6 +48,6 @@
     "Less sure: longitudes; the outlines of small blocks and of oceans now lost; anything before about 180 million years that would rest on sea floor.",
     "Illustrative: mountain heights and exact coastlines, drawn by the map-maker from rock types and sea-level estimates."
   ],
-  "others": "Other reconstructions place the continents differently, the more so further back: Cao et al. 2024 (turn on Plates to outline it over this map), Merdith et al. 2021, Müller et al. 2019 (from the Triassic).",
+  "others": "Other reconstructions place the continents differently, the more so further back: [Cao et al. 2024](cao2024) (turn on Plates to outline it over this map), [Merdith et al. 2021](merdith2021), [Müller et al. 2019](muller2019) (from the Triassic).",
   "reading": ["torsvikCocks", "torsvik2012", "gplatesPortal", "montanez2013"]
 }

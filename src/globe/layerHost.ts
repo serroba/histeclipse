@@ -256,7 +256,15 @@ export function createNameLabels(
       shown = names ?? [];
       const fresh: { key: string; element: HTMLButtonElement }[] = [];
       for (const { key, name, pick } of shown) {
-        if (labels.has(key)) continue;
+        const had = labels.get(key)?.element;
+        if (had !== undefined) {
+          // Renamed (another figure, say): measured again.
+          if (had.textContent !== name) {
+            had.textContent = name;
+            fresh.push({ key, element: had });
+          }
+          continue;
+        }
         const element = document.createElement('button');
         element.type = 'button';
         element.className = `space-name ${options.labelClass}`;

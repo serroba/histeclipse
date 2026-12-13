@@ -4,6 +4,7 @@
  */
 
 import { BOUNDARY_NAMES, type BoundaryId } from '../../data/planetaryBoundaries';
+import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 
 /** A row's words: the plain line, then the full account, folded. */
@@ -14,7 +15,7 @@ export function layerAbout(layer: { readonly summary: string; readonly about: st
       'details',
       { class: 'layer-more' },
       element('summary', {}, 'More'),
-      element('p', {}, layer.about),
+      element('p', {}, ...citedText(layer.about)),
     ),
   ];
 }

@@ -71,9 +71,11 @@ test('finding the lion tells the cats’ story on the globe, and a dot opens its
       'Land joined it to North America',
     );
     // Beside the maps' doors, what published studies date of the doors the cats crossed.
-    await expect(panel.locator('.life-door-told[data-door="panama"]')).toContainText(
-      'O’Dea et al. 2016',
-    );
+    await expect(
+      panel
+        .locator('.life-door-told[data-door="panama"]')
+        .getByRole('link', { name: 'O’Dea et al. 2016' }),
+    ).toBeVisible();
     await expect(page.locator('.life-callout:visible').first()).toBeVisible();
     // Beside the fossils, when DNA dates the lion's genus: each of the study's two datings.
     await expect(panel.locator('.life-dated-view')).toHaveCount(2);
@@ -147,10 +149,15 @@ test('the songbirds’ story tells what DNA says beside the fossils, and draws t
     await expect(panel.locator('.life-title')).toHaveText('Songbirds');
     await expect(panel.locator('.life-spread h3')).toHaveText('What DNA says');
     // Within what DNA says: the doors in the literature are told in a section of their own.
-    await expect(panel.locator('.life-spread .life-spread-view h4')).toHaveText([
-      'Oliveros et al. 2019',
-      'Moyle et al. 2016',
-    ]);
+    const studies = panel.locator('.life-spread .life-spread-view h4');
+    await expect(studies).toHaveCount(2);
+    await expect(studies.nth(0).getByRole('link', { name: 'Oliveros et al. 2019' })).toBeAttached();
+    await expect(studies.nth(1).getByRole('link', { name: 'Moyle et al. 2016' })).toBeAttached();
+    // Each study's name links to its DOI (#1646).
+    await expect(panel.locator('.life-spread .life-spread-view h4 a').first()).toHaveAttribute(
+      'href',
+      /^https:\/\/doi\.org\//,
+    );
     await expect(panel.locator('.life-spread .life-spread-moments > li.is-now')).toHaveCount(3);
   });
   await test.step('And the globe draws the one way they left by then, from Australia to Asia', async () => {

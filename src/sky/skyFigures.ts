@@ -25,6 +25,24 @@ interface FigureName {
 /** Shows a label at a scene position, or hides it: the sky's own projection places it. */
 export type PlaceLabel = (label: HTMLElement, position: Vector3, show: boolean) => void;
 
+/**
+ * A figure's name made a button: a tap or a key takes the reader to it in 3D. It sits over the
+ * sky's own canvas, so a press on it is not a tap on the sky.
+ */
+function pickable(label: HTMLElement, name: string, pick: () => void): HTMLElement {
+  label.classList.add('is-pickable');
+  label.setAttribute('role', 'button');
+  label.tabIndex = 0;
+  label.title = `See ${name} in 3D, among its stars`;
+  label.addEventListener('click', pick);
+  label.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    pick();
+  });
+  return label;
+}
+
 export class SkyFigures {
   readonly lines: LineSegments;
   readonly #geometry = new BufferGeometry();
@@ -35,6 +53,7 @@ export class SkyFigures {
   readonly #stars: Float32Array;
   readonly #modern: readonly Figure[];
   readonly #invalidate: () => void;
+  readonly #pick: (figure: Figure) => void;
   #catalogue: readonly Figure[];
   #figures: Figures;
   #shown: readonly Figure[] = [];
@@ -50,6 +69,8 @@ export class SkyFigures {
     readonly modern: readonly Figure[];
     readonly figures: Figures;
     readonly invalidate: () => void;
+    /** Called when a figure's name is tapped: to see it in 3D, among its stars. */
+    readonly pick: (figure: Figure) => void;
   }) {
     this.#labelLayer = world.labelLayer;
     this.#stars = world.stars;
@@ -57,6 +78,7 @@ export class SkyFigures {
     this.#catalogue = world.modern;
     this.#figures = world.figures;
     this.#invalidate = world.invalidate;
+    this.#pick = world.pick;
     this.lines = new LineSegments(
       this.#geometry,
       new ShaderMaterial({
@@ -180,12 +202,18 @@ export class SkyFigures {
         index,
         {
           figure,
-          label: skyLabel(
-            this.#labelLayer,
-            figure.native === undefined || figure.native === ''
-              ? figure.name
-              : `${figure.name} · ${figure.native}`,
-            'is-constellation',
+          label: pickable(
+            skyLabel(
+              this.#labelLayer,
+              figure.native === undefined || figure.native === ''
+                ? figure.name
+                : `${figure.name} · ${figure.native}`,
+              'is-constellation',
+            ),
+            figure.name,
+            () => {
+              this.#pick(figure);
+            },
           ),
           position: new Vector3(),
         },

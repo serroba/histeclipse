@@ -14,7 +14,7 @@ import {
 } from './support';
 
 test(
-  'the ice ages outline Batchelor et al.’s ice sheets, with their range @acceptance',
+  'the ice ages outline [Batchelor et al.](batchelor)’s ice sheets, with their range @acceptance',
   GPU,
   async ({ page }) => {
     const problems = collectProblems(page);
@@ -40,7 +40,9 @@ test(
   },
 );
 
-test('between Batchelor et al.’s time slices, no outlines are drawn', async ({ page }) => {
+test('between [Batchelor et al.](batchelor)’s time slices, no outlines are drawn', async ({
+  page,
+}) => {
   await test.step('Given the ice ages 120,000 years ago, between time slices', async () => {
     await page.goto('./?ma=0.12&scale=ice');
     await globeRendered(page);

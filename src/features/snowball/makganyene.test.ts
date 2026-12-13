@@ -22,11 +22,11 @@ describe('the Makganyene, the first snowball', () => {
     expect(facts['Lasted']).toMatch(/^Not known/);
     expect(card.note).toContain('Huronian');
     expect(card.action).toBeUndefined();
-    expect(card.links.map(({ label }) => label)).toEqual([
-      'Gumsley et al. 2017',
-      'Evans et al. 1997',
-      'Kopp et al. 2005',
-      'Warke et al. 2020',
+    expect(card.links).toEqual([
+      { label: 'Gumsley et al. 2017', href: 'https://doi.org/10.1073/pnas.1608824114' },
+      { label: 'Evans et al. 1997', href: 'https://doi.org/10.1038/386262a0' },
+      { label: 'Kopp et al. 2005', href: 'https://doi.org/10.1073/pnas.0504878102' },
+      { label: 'Warke et al. 2020', href: 'https://doi.org/10.1073/pnas.2003090117' },
     ]);
   });
 });

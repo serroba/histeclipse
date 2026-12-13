@@ -57,7 +57,7 @@ const CHICXULUB: readonly EventPhase[] = [
     'fires',
     8 * HOUR,
     'Fires: how far they spread is disputed',
-    'Charcoal in the crater shows fires the impact set. Whether the heat lit fires worldwide is argued: yes, it was enough (Robertson et al.); no, the falling droplets shielded the ground (Goldin & Melosh), and live plants mostly would not ignite (Belcher et al.); in between, enough several thousand kilometres downrange (Morgan et al.).',
+    'Charcoal in the crater shows fires the impact set. Whether the heat lit fires worldwide is argued: yes, it was enough ([Robertson et al.](robertson2013)); no, the falling droplets shielded the ground ([Goldin & Melosh](goldinMelosh2009)), and live plants mostly would not ignite ([Belcher et al.](belcher2015)); in between, enough several thousand kilometres downrange ([Morgan et al.](morgan2013)).',
     ['gulick2019', 'robertson2013', 'goldinMelosh2009', 'belcher2015', 'morgan2013'],
   ),
   phase(
@@ -71,7 +71,7 @@ const CHICXULUB: readonly EventPhase[] = [
     'darkness',
     2 * 7 * DAY,
     'Darkness',
-    'Soot, dust and sulfate spread round the globe and block the sunlight: little or none reaches the surface for over a year, and photosynthesis all but stops for one to two. Which of them mattered most is disputed: soot (Bardeen et al.; Tabor et al.), fine silicate dust (Senel et al.), or sulfate (Brugger et al.).',
+    'Soot, dust and sulfate spread round the globe and block the sunlight: little or none reaches the surface for over a year, and photosynthesis all but stops for one to two. Which of them mattered most is disputed: soot ([Bardeen et al.](bardeen2017); [Tabor et al.](tabor2020)), fine silicate dust ([Senel et al.](senel2023)), or sulfate ([Brugger et al.](brugger2017)).',
     ['bardeen2017', 'tabor2020', 'senel2023', 'brugger2017'],
   ),
   phase(
@@ -92,7 +92,7 @@ const CHICXULUB: readonly EventPhase[] = [
     'extinction',
     100 * YEAR,
     'A mass extinction',
-    'The non-avian dinosaurs, the ammonites and most species of the time are gone. The impact is widely held the main cause (Schulte et al.; Hull et al.). The Deccan Traps were erupting in India too: whether mostly before the impact (Schoene et al.) or after it (Sprain et al.), and how much that added, is argued.',
+    'The non-avian dinosaurs, the ammonites and most species of the time are gone. The impact is widely held the main cause ([Schulte et al.](schulte2010); [Hull et al.](hull2020)). The Deccan Traps were erupting in India too: whether mostly before the impact ([Schoene et al.](schoene2019)) or after it ([Sprain et al.](sprain2019)), and how much that added, is argued.',
     ['schulte2010', 'hull2020', 'schoene2019', 'sprain2019'],
   ),
   phase(

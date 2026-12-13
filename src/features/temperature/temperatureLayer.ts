@@ -10,6 +10,7 @@
  * maps ahead.
  */
 
+import { plainText } from '../../sources/cite';
 import type { LayerLoad } from '../../state/activeLayers';
 import { loadOnce, reportAll, type LoadOnce } from '../../state/loadOnce';
 import { framesAhead, framesAround } from '../../data/paleoDem';
@@ -97,7 +98,7 @@ export function createTemperatureLayer(context: TemperatureLayerContext): Temper
       loadOnce<PaleoTempIndex>({
         fetch: () =>
           loadPaleoTempIndex(dataUrl(`${TEMPERATURE_MODEL_FOLDERS[model]}/index.json`), fetchJson),
-        what: `the ${TEMPERATURE_MODEL_LABELS[model]} temperature maps`,
+        what: `the ${plainText(TEMPERATURE_MODEL_LABELS[model])} temperature maps`,
         context: { notify, refresh: arrived },
       }),
     ]),
