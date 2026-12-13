@@ -58,6 +58,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline figure-depths` | write the Hipparcos distance of every star the constellation figures use, for 3D | `public/data/figure-depths.json` | `heasarc.gsfc.nasa.gov` | none |
 | `histeclipse-pipeline find-figures` | write the pictures the find stories' cards show: each Commons file a find names | `src/features/findFigures.json` | `commons.wikimedia.org` | none |
 | `histeclipse-pipeline first-animals` | write the first animals' finds' places, and where each lay at its time (PALEOMAP) | `public/data/first-animals.json` | `gws.gplates.org` | none |
+| `histeclipse-pipeline flight` | write Flight, four times' finds' places, and where each lay at its time (PALEOMAP) | `public/data/flight.json` | `gws.gplates.org` | none |
 | `histeclipse-pipeline flowers` | write the flowering plants' finds' places, and where each lay at its time (PALEOMAP) | `public/data/flowers.json` | `gws.gplates.org` | none |
 | `histeclipse-pipeline fossils` | write fossil occurrences of animals and plants at their age's places (PBDB, CC BY 4.0) | `public/data/fossils.json` | `paleobiodb.org` | none |
 | `histeclipse-pipeline galactic-centre-pictures` | download ESO's pictures of the Milky Way's black hole (CC BY 4.0) for its card | `public/data/galactic-centre-pictures.json`<br>`public/pictures` | `cdn.eso.org`<br>`www.eso.org` | none |

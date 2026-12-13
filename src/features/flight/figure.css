@@ -1,0 +1,41 @@
+/* "Four wings" (#1763): what is the story's own beside every story's figure
+   (`ui/storyFigure.css`): the tick at each row's first age, the key's lines, and the named lists
+   (the wings and the rows), each name leading. */
+.flight-key-line {
+  flex: none;
+  width: 18px;
+  height: 10px;
+}
+
+.flight-first-tick {
+  fill: none;
+  stroke: var(--ink-muted);
+  stroke-width: 2;
+  opacity: 0.85;
+}
+
+.flight-named li strong {
+  font-weight: 600;
+}
+
+/* Its rows' names are long: the drawing wider, to keep its axis legible. */
+.flight-figure .finds-tree-stage {
+  max-width: 760px;
+}
+
+/* The tree is the story's heart: on a wide bar the key goes above it, not beside, so the tree
+   takes the bar's whole width and its names stay readable. */
+@media (min-width: 900px) {
+  .flight-figure .finds-figure-body {
+    display: block;
+  }
+
+  .flight-figure .finds-key-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .flight-figure .finds-tree {
+    margin-top: 8px;
+  }
+}

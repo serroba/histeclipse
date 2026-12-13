@@ -12,6 +12,7 @@ import { TETRAPODS_STORY } from '../tetrapods';
 import { SEA_RETURNS_STORY } from '../seaReturns';
 import { FIRST_ANIMALS_STORY } from '../firstAnimals';
 import { SYNAPSIDS_STORY } from '../synapsids';
+import { FLIGHT_STORY } from '../flight';
 import type { FinderStory } from '../feature';
 import { createLifeFinder, described, storyAsked } from './finder';
 import { loadLifePictures, type LifePictures } from './lifePictures';
@@ -528,5 +529,55 @@ describe('The road to mammals beside the others (#1759)', () => {
     await settled();
     dialog.querySelector<HTMLButtonElement>('[data-story="synapsids"]')?.click();
     expect(onStory).toHaveBeenCalledExactlyOnceWith(SYNAPSIDS_STORY);
+  });
+});
+
+describe('Flight, four times beside the others (#1763)', () => {
+  const withAll = () =>
+    opened(undefined, undefined, [
+      FEATHERS_STORY,
+      FLOWERS_STORY,
+      TREES_STORY,
+      TETRAPODS_STORY,
+      SEA_RETURNS_STORY,
+      FIRST_ANIMALS_STORY,
+      SYNAPSIDS_STORY,
+      FLIGHT_STORY,
+    ]);
+
+  it('offers all eight before anything is typed, Flight, four times last', async () => {
+    const { finder, stories } = withAll();
+    finder.open();
+    await settled();
+    expect(stories()).toEqual([
+      'Feathered animals',
+      'Flowers',
+      'Trees',
+      'Four-limbed animals',
+      'Back to the water',
+      'First animals',
+      'The road to mammals',
+      'Flight, four times',
+    ]);
+  });
+
+  it('offers Flight, four times for words about flight, pterosaurs and bats, and not for flowers', async () => {
+    const { finder, stories, type } = withAll();
+    finder.open();
+    await settled();
+    for (const query of ['flight', 'pterosaur', 'Meganeura', 'echolocation', 'Quetzalcoatlus']) {
+      type(query);
+      expect(stories(), query).toEqual(['Flight, four times']);
+    }
+    type('flowering');
+    expect(stories()).toEqual(['Flowers']);
+  });
+
+  it('hands on Flight, four times chosen', async () => {
+    const { finder, dialog, onStory } = withAll();
+    finder.open();
+    await settled();
+    dialog.querySelector<HTMLButtonElement>('[data-story="flight"]')?.click();
+    expect(onStory).toHaveBeenCalledExactlyOnceWith(FLIGHT_STORY);
   });
 });
