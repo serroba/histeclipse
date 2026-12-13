@@ -18,6 +18,12 @@ worse than none. A record matches a citation when all of these hold:
 The matches are kept in `volcano_citations.json` beside this module, each with the record's
 title, authors and venue, so the links can be read and checked, and rebuilt without the network.
 Citations that do not match stay as they are, plain words; the citation lint still counts them.
+
+Each kept match has a `tier`. "strict" ones pass every test above and are rebuilt by
+`resolve_volcano_citations`. "reviewed" ones failed one test narrowly (the volcano named in the
+abstract rather than the title, a paper dated a year from the citation, as an "in press" one can
+be) and were each read and accepted by hand, with a `why`; a rebuild keeps them as they are
+(#1645's second pass).
 """
 
 import json
@@ -257,7 +263,26 @@ def match_of(citation: Citation, records: list[dict[str, object]], volcano: str)
         if isinstance(venue, list) and venue and isinstance(venue[0], str)
         else "",
         "year": citation.year,
+        "tier": "strict",
     }
+
+
+def keep_reviewed(
+    kept: dict[str, list[Json]], previous: dict[str, list[dict[str, object]]]
+) -> dict[str, list[Json]]:
+    """Add the hand-reviewed matches of the previous mapping to a rebuild's strict ones.
+
+    A reviewed match is dropped only when the rebuild found a strict one for the same words.
+    """
+    merged = {number: list(entries) for number, entries in kept.items()}
+    for number, entries in previous.items():
+        strict = {
+            str(cast("dict[str, object]", each)["citation"]) for each in merged.get(number, [])
+        }
+        for each in entries:
+            if each.get("tier") == "reviewed" and str(each["citation"]) not in strict:
+                merged.setdefault(number, []).append(cast("Json", each))
+    return merged
 
 
 def link_summary(summary: str, links: dict[str, str]) -> str:
@@ -367,13 +392,23 @@ def resolve_volcano_citations(
                 and (number, str(cast("dict[str, Json]", match)["doi"])) not in REFUSED
             ):
                 kept.setdefault(number, []).append(match)
+    previous = (
+        cast(
+            "dict[str, list[dict[str, object]]]",
+            cast("dict[str, object]", json.loads(MAPPING.read_text())).get("volcanoes", {}),
+        )
+        if MAPPING.exists()
+        else {}
+    )
+    kept = keep_reviewed(kept, previous)
     matched = sum(len(entries) for entries in kept.values())
     _ = MAPPING.write_text(
         json.dumps(
             {
                 "about": (
                     "Studies the GVP's volcano summaries name, each matched on Crossref to its "
-                    "DOI by year, authors in order and the volcano named in the title "
+                    "DOI by year, authors in order and the volcano named in the title (tier "
+                    "strict), or read and accepted by hand (tier reviewed, with why) "
                     "(volcano_citations.py); by volcano number"
                 ),
                 "volcanoes": dict(sorted(kept.items())),
