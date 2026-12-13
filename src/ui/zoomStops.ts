@@ -44,19 +44,27 @@ export function createZoomStops(track: HTMLElement, onZoom: (distance: number) =
   /** Lay the labels out for the track's height: spread where they would overlap. */
   function layOut(): void {
     const height = track.clientHeight;
+    // One name short of room (the Milky Way's, on a phone): the farthest is left out, the
+    // track's far end going there, so the others keep their names, each near its place.
+    const room = Math.floor(height / LABEL_GAP);
+    const left = room === shown.length - 1 ? 1 : 0;
+    const named = shown.slice(0, shown.length - left);
+    shown.forEach(({ button }, k) => {
+      button.hidden = k >= named.length;
+    });
     // Unmeasured (not yet laid out), each at its share of the track.
     const tops =
       height > 0
         ? spreadTops(
-            shown.map(({ stop }) => stop.at * height),
+            named.map(({ stop }) => stop.at * height),
             LABEL_GAP,
             height,
           )
         : [];
-    // Too short a track for every name apart, or none at all: the names fade, still there for
-    // a screen reader (on a touch screen they are labels, not targets); the buttons stay.
-    track.toggleAttribute('data-crowded', height < LABEL_GAP * shown.length);
-    for (const [k, { stop, button }] of shown.entries()) {
+    // Too short a track for the names apart even so, or none at all: the names fade, still
+    // there for a screen reader (on a touch screen they are labels, not targets); the buttons stay.
+    track.toggleAttribute('data-crowded', height < LABEL_GAP * named.length);
+    for (const [k, { stop, button }] of named.entries()) {
       const top = tops.at(k);
       button.style.top = top === undefined ? `${String(stop.at * 100)}%` : `${String(top)}px`;
     }

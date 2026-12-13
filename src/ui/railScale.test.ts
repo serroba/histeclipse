@@ -23,20 +23,23 @@ const rail = (body: Body): ReturnType<typeof railScale> =>
 const earth = rail('earth');
 
 describe('the zoom rail', () => {
-  it('runs from the nearest the camera goes to the farthest, by the logarithm', () => {
+  it('runs from the nearest the camera goes to the farthest, by the logarithm in two stretches', () => {
     expect(railPosition(CAMERA_DISTANCE_RANGE.min, earth)).toBe(0);
     expect(railPosition(CAMERA_DISTANCE_RANGE.max, earth)).toBe(1);
-    expect(
-      railPosition(Math.sqrt(CAMERA_DISTANCE_RANGE.min * CAMERA_DISTANCE_RANGE.max), earth),
-    ).toBeCloseTo(0.5);
+    // Out to 10 million radii, the Solar System's stops, on 85% of the rail; the Galaxy beyond.
+    expect(railPosition(10_000_000, earth)).toBeCloseTo(0.85);
+    expect(railPosition(Math.sqrt(1.008 * 10_000_000), earth)).toBeCloseTo(0.425);
+    expect(railPosition(Math.sqrt(10_000_000 * CAMERA_DISTANCE_RANGE.max), earth)).toBeCloseTo(
+      0.925,
+    );
     // Beyond the ends, it stays at the ends.
     expect(railPosition(0.5, earth)).toBe(0);
     expect(railPosition(1e16, earth)).toBe(1);
   });
 
   it('finds the distance at a place on the rail, the other way round', () => {
-    for (const distance of [2, 60, 1000, 100_000]) {
-      expect(distanceAt(railPosition(distance, earth), earth)).toBeCloseTo(distance, 6);
+    for (const distance of [2, 60, 1000, 100_000, 1e9, 1e13]) {
+      expect(distanceAt(railPosition(distance, earth), earth) / distance).toBeCloseTo(1, 9);
     }
     expect(distanceAt(-1, earth)).toBeCloseTo(CAMERA_DISTANCE_RANGE.min);
   });
@@ -108,7 +111,7 @@ describe('the zoom rail', () => {
     const at = railPosition(planets.distance, earth);
     expect(snappedDistance(at + 0.05, earth)).toBe(planets.distance);
     expect(snappedDistance(at - 0.05, earth)).toBe(planets.distance);
-    expect(snappedDistance(0.6, earth)).toBeCloseTo(distanceAt(0.6, earth));
+    expect(snappedDistance(0.4, earth)).toBeCloseTo(distanceAt(0.4, earth));
   });
 });
 

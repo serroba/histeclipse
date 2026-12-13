@@ -1,6 +1,6 @@
 /**
  * The zoom rail's scale for the body in focus (#1156): how far it reaches, its named stops out
- * to the Solar System and the Milky Way, where a distance sits on it by its logarithm, and the
+ * to the Solar System and the Milky Way, where a distance sits on it by its logarithm (in two stretches), and the
  * distance in words. Pure: the rail itself is `zoomRail.ts`.
  */
 
@@ -16,8 +16,19 @@ export interface RailScale {
   /** The body's radius in kilometres. */
   readonly radiusKm: number;
   readonly near: number;
+  /** As far as the Solar System's stops go: past it, the rail's last stretch, out to the Galaxy. */
+  readonly solar: number;
   readonly far: number;
 }
+
+/**
+ * Ten million Earth radii, some 430 AU: the heliosphere in view, as far as the rail reached before
+ * the Galaxy. The rail keeps most of its length for the way out to here, where its stops are
+ * close together, and gives the 14 powers of ten beyond, to the Galaxy, its last stretch.
+ */
+const SOLAR_REACH = 10_000_000;
+/** The share of the rail out to `SOLAR_REACH`. */
+const SOLAR_SHARE = 0.85;
 
 /** The rail for `body`, over the distances the camera allows round it, from `near` on this device. */
 export function railScale(body: Body, near: number): RailScale {
@@ -26,6 +37,7 @@ export function railScale(body: Body, near: number): RailScale {
     body,
     radiusKm: radius * EARTH_RADIUS_KM,
     near,
+    solar: Math.min(SOLAR_REACH, SOLAR_REACH / radius),
     // The scene caps the distance at the same number of Earth radii, whatever the body.
     far: Math.min(CAMERA_DISTANCE_RANGE.max, CAMERA_DISTANCE_RANGE.max / radius),
   };
@@ -115,16 +127,32 @@ export function stopsFor(scale: RailScale): ZoomStop[] {
 
 /** Where `distance` lies on the rail, from 0 (nearest) to 1 (farthest), by its logarithm. */
 export function railPosition(distance: number, scale: RailScale): number {
-  const near = Math.log(scale.near);
-  const far = Math.log(scale.far);
-  return Math.min(1, Math.max(0, (Math.log(distance) - near) / (far - near)));
+  const [near, solar, far] = [scale.near, scale.solar, scale.far].map(Math.log) as [
+    number,
+    number,
+    number,
+  ];
+  const at = Math.log(distance);
+  const position =
+    at <= solar
+      ? ((at - near) / (solar - near)) * SOLAR_SHARE
+      : SOLAR_SHARE + ((at - solar) / (far - solar)) * (1 - SOLAR_SHARE);
+  return Math.min(1, Math.max(0, position));
 }
 
 /** The distance at `position` on the rail. */
 export function distanceAt(position: number, scale: RailScale): number {
-  const near = Math.log(scale.near);
-  const far = Math.log(scale.far);
-  return Math.exp(near + Math.min(1, Math.max(0, position)) * (far - near));
+  const [near, solar, far] = [scale.near, scale.solar, scale.far].map(Math.log) as [
+    number,
+    number,
+    number,
+  ];
+  const at = Math.min(1, Math.max(0, position));
+  return Math.exp(
+    at <= SOLAR_SHARE
+      ? near + (at / SOLAR_SHARE) * (solar - near)
+      : solar + ((at - SOLAR_SHARE) / (1 - SOLAR_SHARE)) * (far - solar),
+  );
 }
 
 const AU_KM = 149_597_870.7;
