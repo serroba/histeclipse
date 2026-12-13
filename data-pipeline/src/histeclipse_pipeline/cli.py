@@ -152,6 +152,7 @@ from histeclipse_pipeline.tree_of_life import fetch_tree_of_life
 from histeclipse_pipeline.trees import fetch_trees
 from histeclipse_pipeline.vectors import moon_vectors, sample_times, sun_vectors, write_vectors
 from histeclipse_pipeline.volcanic_aod import fetch_volcanic_aod
+from histeclipse_pipeline.volcano_citations import resolve_volcano_citations
 from histeclipse_pipeline.volcanoes import fetch_volcanoes
 from histeclipse_pipeline.warm_past import fetch_warm_past
 from histeclipse_pipeline.warming_levels import fetch_warming_levels
@@ -430,6 +431,15 @@ def volcanoes(args: Arguments) -> int:  # pragma: no cover - needs network acces
     """Write Holocene volcanoes and their eruptions (Smithsonian GVP), and their summaries."""
     count = fetch_volcanoes(args.out)
     return _say(f"wrote {count} eruptions to {args.out}")
+
+
+def volcano_citations(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Link the studies the volcano summaries name to their DOIs, where Crossref is certain."""
+    details = args.out / "volcano-details.json"
+    matched, looked = resolve_volcano_citations(
+        details, args.out / "volcanoes.json", Path(".cache/volcano-citations")
+    )
+    return _say(f"linked {matched} of {looked} studies named in {details}")
 
 
 def timezones(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1214,6 +1224,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         volcanoes,
         "write Holocene volcanoes and their eruptions (Smithsonian GVP), and their summaries",
         "output JSON file",
+    ),
+    "volcano-citations": (
+        volcano_citations,
+        "link the studies the volcano summaries name to their DOIs, where Crossref is certain",
+        "data folder (public/data), holding volcanoes.json and volcano-details.json",
     ),
     "planet-maps": (
         planet_maps,
