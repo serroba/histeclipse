@@ -10,7 +10,7 @@
 import { EVIDENCE } from './evidence';
 import type { Evidence } from './finds';
 
-export type ContextRow = 'earth' | 'impacts' | 'luca' | 'cyanobacteria';
+type ContextRow = 'earth' | 'impacts' | 'luca' | 'cyanobacteria';
 export type RowId = ContextRow | Evidence;
 
 export interface Row {
