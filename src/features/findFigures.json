@@ -6,6 +6,15 @@
   "accessed": "2026-12-13",
   "changes": "Nothing of the pictures is copied: each file's thumbnail address at 640 pixels, its size, author, licence and file page; a file without a free licence is left out",
   "files": {
+    "2014-07-28 13 05 39 View from the east into the fossil shelter in Berlin–Ichthyosaur State Park, Nevada.JPG": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/2014-07-28_13_05_39_View_from_the_east_into_the_fossil_shelter_in_Berlin%E2%80%93Ichthyosaur_State_Park%2C_Nevada.JPG/960px-2014-07-28_13_05_39_View_from_the_east_into_the_fossil_shelter_in_Berlin%E2%80%93Ichthyosaur_State_Park%2C_Nevada.JPG",
+      "width": 640,
+      "height": 480,
+      "artist": "Famartin",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:2014-07-28_13_05_39_View_from_the_east_into_the_fossil_shelter_in_Berlin%E2%80%93Ichthyosaur_State_Park,_Nevada.JPG"
+    },
     "Acanthostega gunnari (Journal.pone.0118882.g001).TIF": {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Acanthostega_gunnari_%28Journal.pone.0118882.g001%29.TIF/lossy-page1-960px-Acanthostega_gunnari_%28Journal.pone.0118882.g001%29.TIF.jpg",
       "width": 640,
@@ -23,6 +32,24 @@
       "licence": "CC BY 4.0",
       "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
       "filePage": "https://commons.wikimedia.org/wiki/File:Acherontiscus_fossil_and_CT.jpg"
+    },
+    "Adult female and fetal Maiacetus.jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Adult_female_and_fetal_Maiacetus.jpg/960px-Adult_female_and_fetal_Maiacetus.jpg",
+      "width": 640,
+      "height": 405,
+      "artist": "Gingerich PD, ul-Haq M, von Koenigswald W, Sanders WJ, Smith BH, et al",
+      "licence": "CC BY 2.5",
+      "licenceUrl": "https://creativecommons.org/licenses/by/2.5",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Adult_female_and_fetal_Maiacetus.jpg"
+    },
+    "Aegicetus - Gingerich et al. 2019.png": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Aegicetus_-_Gingerich_et_al._2019.png/960px-Aegicetus_-_Gingerich_et_al._2019.png",
+      "width": 640,
+      "height": 633,
+      "artist": "Philip D. Gingerich, Mohammed Sameh M. Antar and Iyad S. Zalmot",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Aegicetus_-_Gingerich_et_al._2019.png"
     },
     "Anchiornis feathers.jpg": {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Anchiornis_feathers.jpg/960px-Anchiornis_feathers.jpg",
@@ -51,6 +78,24 @@
       "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
       "filePage": "https://commons.wikimedia.org/wiki/File:Archaeopteryx_isolated_feather_MB.Av.100_Kaye_et_al_2019_SciRep_9-1182_fig_1.png"
     },
+    "Archelon ischyros (YPM VP 003000) 3.jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Archelon_ischyros_%28YPM_VP_003000%29_3.jpg/960px-Archelon_ischyros_%28YPM_VP_003000%29_3.jpg",
+      "width": 640,
+      "height": 801,
+      "artist": "Division of Vertebrate Paleontology, Yale Peabody Museum",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Archelon_ischyros_(YPM_VP_003000)_3.jpg"
+    },
+    "Atopodentatus unicus (IVPP V20291).png": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/f/fc/Atopodentatus_unicus_%28IVPP_V20291%29.png",
+      "width": 640,
+      "height": 387,
+      "artist": "S. N. F. Spiekman & M. D. Ezcurra",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Atopodentatus_unicus_(IVPP_V20291).png"
+    },
     "Beipiaosaurus holotype fossil.png": {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Beipiaosaurus_holotype_fossil.png/960px-Beipiaosaurus_holotype_fossil.png",
       "width": 640,
@@ -68,6 +113,15 @@
       "licence": "CC BY 4.0",
       "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
       "filePage": "https://commons.wikimedia.org/wiki/File:Caihong_feathers.jpg"
+    },
+    "Cartorhynchus lenticarpus (holotype, AGB6257).png": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Cartorhynchus_lenticarpus_%28holotype%2C_AGB6257%29.png",
+      "width": 640,
+      "height": 320,
+      "artist": "S. N. F. Spiekman & M. D. Ezcurra",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Cartorhynchus_lenticarpus_(holotype,_AGB6257).png"
     },
     "Citipati IGM 100 979 (2).jpg": {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Citipati_IGM_100_979_%282%29.jpg/960px-Citipati_IGM_100_979_%282%29.jpg",
@@ -105,6 +159,15 @@
       "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
       "filePage": "https://commons.wikimedia.org/wiki/File:Dicroidium_odontopteroides.jpg"
     },
+    "Dorudon atrox Fossil Skeleton in Egypt.jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Dorudon_atrox_Fossil_Skeleton_in_Egypt.jpg",
+      "width": 640,
+      "height": 480,
+      "artist": "Arlette Maréchal (https://www.geodiversite.net/auteur121)",
+      "licence": "CC BY-SA 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Dorudon_atrox_Fossil_Skeleton_in_Egypt.jpg"
+    },
     "Eoconfuciusornis STM7-144.jpg": {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Eoconfuciusornis_STM7-144.jpg/960px-Eoconfuciusornis_STM7-144.jpg",
       "width": 640,
@@ -131,6 +194,15 @@
       "licence": "CC BY-SA 4.0",
       "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
       "filePage": "https://commons.wikimedia.org/wiki/File:Eusthenopteron_foordi_(fossil_lobe-finned_fish).jpg"
+    },
+    "Fossils at the Geological Museum, Tsukuba 9.jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Fossils_at_the_Geological_Museum%2C_Tsukuba_9.jpg/960px-Fossils_at_the_Geological_Museum%2C_Tsukuba_9.jpg",
+      "width": 640,
+      "height": 482,
+      "artist": "Syced",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Fossils_at_the_Geological_Museum,_Tsukuba_9.jpg"
     },
     "Glossopteris sp. (fossil leaf) (Permian; Antarctica) 1 (49063572172).jpg": {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Glossopteris_sp._%28fossil_leaf%29_%28Permian%3B_Antarctica%29_1_%2849063572172%29.jpg/960px-Glossopteris_sp._%28fossil_leaf%29_%28Permian%3B_Antarctica%29_1_%2849063572172%29.jpg",
@@ -186,6 +258,15 @@
       "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
       "filePage": "https://commons.wikimedia.org/wiki/File:Kulindadromeus_elements.jpg"
     },
+    "Leviathanochelys.png": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Leviathanochelys.png/960px-Leviathanochelys.png",
+      "width": 640,
+      "height": 863,
+      "artist": "Castillo-Visa, O., Luján, À.H., Galobart, À. et al.",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Leviathanochelys.png"
+    },
     "Microraptor gui holotype.png": {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Microraptor_gui_holotype.png/960px-Microraptor_gui_holotype.png",
       "width": 640,
@@ -222,6 +303,24 @@
       "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
       "filePage": "https://commons.wikimedia.org/wiki/File:Nomingia.jpg"
     },
+    "Odontochelys-Paleozoological Museum of China.jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Odontochelys-Paleozoological_Museum_of_China.jpg/960px-Odontochelys-Paleozoological_Museum_of_China.jpg",
+      "width": 640,
+      "height": 379,
+      "artist": "Jonathan Chen",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Odontochelys-Paleozoological_Museum_of_China.jpg"
+    },
+    "Olympicetus thalassodon skull (1).png": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Olympicetus_thalassodon_skull_%281%29.png/960px-Olympicetus_thalassodon_skull_%281%29.png",
+      "width": 640,
+      "height": 458,
+      "artist": "Jorge Velez-Juarbe​",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Olympicetus_thalassodon_skull_(1).png"
+    },
     "Ossirarus holotype UMZC 2016.3.png": {
       "src": "https://upload.wikimedia.org/wikipedia/commons/4/44/Ossirarus_holotype_UMZC_2016.3.png",
       "width": 640,
@@ -230,6 +329,33 @@
       "licence": "CC BY 4.0",
       "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
       "filePage": "https://commons.wikimedia.org/wiki/File:Ossirarus_holotype_UMZC_2016.3.png"
+    },
+    "Parahesperornis alexi.jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/1/16/Parahesperornis_alexi.jpg",
+      "width": 640,
+      "height": 374,
+      "artist": "S. W. Williston",
+      "licence": "Public domain",
+      "licenceUrl": null,
+      "filePage": "https://commons.wikimedia.org/wiki/File:Parahesperornis_alexi.jpg"
+    },
+    "Parahupehsuchus.png": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Parahupehsuchus.png/960px-Parahupehsuchus.png",
+      "width": 640,
+      "height": 144,
+      "artist": "Xiao-hong Chen, Ryosuke Motani, Long Cheng, Da-yong Jiang, Olivier Rieppel",
+      "licence": "CC BY 2.5",
+      "licenceUrl": "https://creativecommons.org/licenses/by/2.5",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Parahupehsuchus.png"
+    },
+    "Polycotylus with fetus LACM.jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Polycotylus_with_fetus_LACM.jpg/960px-Polycotylus_with_fetus_LACM.jpg",
+      "width": 640,
+      "height": 437,
+      "artist": "Jonathan Chen",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Polycotylus_with_fetus_LACM.jpg"
     },
     "Psittacosaurus mongoliensis - Naturmuseum Senckenberg - DSC02251.JPG": {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Psittacosaurus_mongoliensis_-_Naturmuseum_Senckenberg_-_DSC02251.JPG/960px-Psittacosaurus_mongoliensis_-_Naturmuseum_Senckenberg_-_DSC02251.JPG",
@@ -240,6 +366,15 @@
       "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
       "filePage": "https://commons.wikimedia.org/wiki/File:Psittacosaurus_mongoliensis_-_Naturmuseum_Senckenberg_-_DSC02251.JPG"
     },
+    "Puijila darwini (fossil).jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Puijila_darwini_%28fossil%29.jpg/960px-Puijila_darwini_%28fossil%29.jpg",
+      "width": 640,
+      "height": 489,
+      "artist": "Kevin Guertin from Ottawa, Canada",
+      "licence": "CC BY-SA 2.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Puijila_darwini_(fossil).jpg"
+    },
     "Qikiqtania fossil material.webp": {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Qikiqtania_fossil_material.webp/960px-Qikiqtania_fossil_material.webp",
       "width": 640,
@@ -248,6 +383,15 @@
       "licence": "CC BY 4.0",
       "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
       "filePage": "https://commons.wikimedia.org/wiki/File:Qikiqtania_fossil_material.webp"
+    },
+    "Rodhocetus (fossil whale) (Middle Eocene; Pakistan) 5 (31498488174).jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Rodhocetus_%28fossil_whale%29_%28Middle_Eocene%3B_Pakistan%29_5_%2831498488174%29.jpg/960px-Rodhocetus_%28fossil_whale%29_%28Middle_Eocene%3B_Pakistan%29_5_%2831498488174%29.jpg",
+      "width": 640,
+      "height": 820,
+      "artist": "James St. John",
+      "licence": "CC BY 2.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Rodhocetus_(fossil_whale)_(Middle_Eocene;_Pakistan)_5_(31498488174).jpg"
     },
     "Schmeissneria sinensis 2.jpg": {
       "src": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Schmeissneria_sinensis_2.jpg",
@@ -267,6 +411,15 @@
       "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
       "filePage": "https://commons.wikimedia.org/wiki/File:Sciurumimus_albersdoerfi_38.jpg"
     },
+    "Sclerocormus.jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Sclerocormus.jpg",
+      "width": 640,
+      "height": 617,
+      "artist": "Da-Yong Jiang, Ryosuke Motani, Jian-Dong Huang, Andrea Tintori, Yuan-Chao Hu, Olivier Rieppel, Nicholas C. Fraser, Cheng Ji, Neil P. Kelley, Wan-Lu Fu & Rong Zhang",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Sclerocormus.jpg"
+    },
     "Sinosauropteryx plumage fossils.jpg": {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Sinosauropteryx_plumage_fossils.jpg/960px-Sinosauropteryx_plumage_fossils.jpg",
       "width": 640,
@@ -275,6 +428,24 @@
       "licence": "CC BY 4.0",
       "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
       "filePage": "https://commons.wikimedia.org/wiki/File:Sinosauropteryx_plumage_fossils.jpg"
+    },
+    "Soft tissue structures in Platecarpus.png": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Soft_tissue_structures_in_Platecarpus.png/960px-Soft_tissue_structures_in_Platecarpus.png",
+      "width": 640,
+      "height": 504,
+      "artist": "Johan Lindgren, Michael W. Caldwell, Takuya Konishi, Luis M. Chiappe",
+      "licence": "CC BY 2.5",
+      "licenceUrl": "https://creativecommons.org/licenses/by/2.5",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Soft_tissue_structures_in_Platecarpus.png"
+    },
+    "Thalassocnus skull.jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Thalassocnus_skull.jpg/960px-Thalassocnus_skull.jpg",
+      "width": 640,
+      "height": 384,
+      "artist": "Ghedoghedo",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Thalassocnus_skull.jpg"
     },
     "Tiktaalik Chicago.JPG": {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Tiktaalik_Chicago.JPG/960px-Tiktaalik_Chicago.JPG",
