@@ -125,19 +125,18 @@ describe('the pictures on First life’s cards (#1765)', () => {
   });
 
   it('says a same-rock or same-place photo is not the find, and never crops a closed paper', () => {
-    for (const id of [
-      'saglek-graphite',
-      'akilia-apatite-graphite',
-      'isua-turbidite-graphite',
-      'nuvvuagittuq-haematite-tubes',
-      'nuvvuagittuq-pectinate-filaments',
-    ] as const) {
+    for (const id of ['akilia-apatite-graphite', 'nuvvuagittuq-haematite-tubes'] as const) {
       const figure = LIFE_FIGURES[id];
       expect('shows' in figure && figure.shows, id).toMatch(/^The (place|rock type), not the find/);
     }
     for (const figure of Object.values(LIFE_FIGURES)) {
       if ('commons' in figure) expect(figure.shows).not.toMatch(/cyanobacteria|definite fossil/iu);
     }
+    expect(pictured('nuvvuagittuq-pectinate-filaments')?.image?.src).toMatch(
+      /first-life\/nuvvuagittuq-pectinate-filaments\.webp$/,
+    );
+    const saglek = LIFE_FIGURES['saglek-graphite'];
+    expect('shows' in saglek && saglek.shows).toContain('not Tashiro’s claimed graphite');
     const closed = ['nutman2016', 'brasier2015', 'homann2018', 'brocks1999', 'flannery2016'];
     for (const figure of Object.values(LIFE_FIGURES)) {
       if ('paper' in figure && closed.includes(figure.paper)) expect('crop' in figure).toBe(false);

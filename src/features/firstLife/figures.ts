@@ -1,8 +1,8 @@
 /**
  * The picture each card of First life shows (#1765), chosen by hand, by the find's id, in this
  * order: a Wikimedia Commons photograph of the find's own specimen (only the Apex chert has one);
- * else a Commons photograph of the same rock or place, said plainly to be that and not the find;
- * else a panel cropped from an open paper on the find; else a link to the figure in its closed
+ * else a panel cropped from an open paper showing the find's own material; else a Commons
+ * photograph of the same rock or place, said plainly to be that and not the find; else a link to the figure in its closed
  * paper; else none, and why. The Commons descriptions' own words are not reused where the papers
  * dispute them.
  */
@@ -17,9 +17,12 @@ export const LIFE_FIGURES: StoryFigures<LifeId> = {
       'Other Jack Hills zircons in backscattered-electron images: the same population of grains, not zircon RSES 61-18.8 with its graphite.',
   },
   'saglek-graphite': {
-    commons: 'Saglek Fjord Labrador 2008.JPG',
+    paper: 'guo2024',
+    figure: 'Fig. 1a',
+    crop: 'first-life/saglek-graphite.webp',
+    licence: 'CC BY 4.0',
     shows:
-      'The place, not the find: folded rocks near the mouth of Saglek Fjord, Labrador, in a landscape photograph.',
+      'A thin-section scan of Guo’s sample SG-274, banded iron formation from the Saglek Block, with the paper’s marked spots and a 1 cm scale bar: the same block’s rock, not Tashiro’s claimed graphite.',
   },
   'akilia-apatite-graphite': {
     commons: 'Estonian Museum of Natural History Specimen No 175780 photo (g308 g308-1 1 jpg).jpg',
@@ -27,10 +30,12 @@ export const LIFE_FIGURES: StoryFigures<LifeId> = {
       'The rock type, not the find: a museum specimen of fine-grained quartz-pyroxene rock from Akilia island, not the sample whose apatite was measured.',
   },
   'isua-turbidite-graphite': {
-    commons:
-      'Graphitic BIF (meta-BIF) (Eoarchean, 3.8 Ga; Isua Supracrustal Belt, southwestern Greenland) (15056531391).jpg',
+    paper: 'harding2025',
+    figure: 'Fig. 2a',
+    crop: 'first-life/isua-turbidite-graphite.webp',
+    licence: 'CC BY 4.0',
     shows:
-      'The place, not the find: a museum specimen of graphite-bearing banded iron formation from the Isua belt, a different rock from the turbidites holding this graphite.',
+      'A thin section of the paper’s own Isua metasediment in transmitted light, graphite trails as black bands running through a garnet, marked by red arrows, with a 200 µm scale bar.',
   },
   'nuvvuagittuq-haematite-tubes': {
     commons: 'Nuvvuagittuq belt rocks.jpg',
@@ -38,10 +43,12 @@ export const LIFE_FIGURES: StoryFigures<LifeId> = {
       'The place, not the find: an outcrop of the belt’s altered volcanic and sedimentary rocks at Porpoise Cove, Nuvvuagittuq.',
   },
   'nuvvuagittuq-pectinate-filaments': {
-    commons:
-      'Porpoise Cove (Nuvvuagittuq) banded iron formation, northern Quebec, metamorphosed 3.8 billion years ago, magnetite and quartz - Redpath Museum - McGill University - Montreal, Canada - DSC07889.jpg',
+    paper: 'papineau2022',
+    figure: 'Fig. 1A',
+    crop: 'first-life/nuvvuagittuq-pectinate-filaments.webp',
+    licence: 'CC BY-NC 4.0',
     shows:
-      'The rock type, not the find: a museum specimen of the banded iron formation of Porpoise Cove, magnetite and quartz, not the jasper holding the filaments.',
+      'The find itself in transmitted light: a bundle of pectinate-branching haematite filaments in Nuvvuagittuq jasper, with a 1 mm scale bar.',
   },
   'isua-stromatolites': { paper: 'nutman2016', figure: 'Fig. 1a' },
   'dresser-stromatolites-drill-core': {
