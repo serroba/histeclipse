@@ -1,0 +1,59 @@
+/* Crossdating, to try (#1491; #382: CSS beside the code it styles): a master chronology's rings
+   and an old beam's, a bar a ring, to slide until they agree. */
+.crossdating-drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-size: 9px;
+}
+
+.crossdating-drawing .crossdating-ring {
+  fill: rgb(214 170 110);
+}
+
+.crossdating-drawing .crossdating-beam .crossdating-ring {
+  fill: rgb(170 130 85);
+}
+
+.crossdating-drawing .crossdating-beam.is-match .crossdating-ring {
+  fill: rgb(255 214 90);
+}
+
+.crossdating-drawing .crossdating-axis {
+  stroke: rgb(220 225 235 / 0.5);
+}
+
+.crossdating-drawing .crossdating-label,
+.crossdating-drawing .crossdating-year {
+  fill: rgb(220 225 235 / 0.8);
+}
+
+.crossdating-drawing .crossdating-year {
+  text-anchor: middle;
+}
+
+.crossdating-drawing .crossdating-year.is-start {
+  text-anchor: start;
+}
+
+.crossdating-drawing .crossdating-year.is-end {
+  text-anchor: end;
+}
+
+.crossdating-control {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 10px 0;
+  font-size: 13px;
+}
+
+.crossdating-slider {
+  flex: 1;
+  min-height: 32px;
+}
+
+.crossdating-reading {
+  margin: 4px 10px 8px;
+  font-size: 13px;
+}

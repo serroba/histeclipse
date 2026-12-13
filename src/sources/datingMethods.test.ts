@@ -47,7 +47,14 @@ describe('the dating methods (#1485)', () => {
   it('Given a clock told part by part (#1484), Then each part quotes a source the method links to', () => {
     const told = METHOD_IDS.filter((id) => METHODS[id].explainer !== undefined);
     expect(told).toEqual(
-      expect.arrayContaining(['k-ar', 'ar-ar', 'u-pb', 'magnetostratigraphy', 'archaeomagnetism']),
+      expect.arrayContaining([
+        'k-ar',
+        'ar-ar',
+        'u-pb',
+        'magnetostratigraphy',
+        'archaeomagnetism',
+        'dendro',
+      ]),
     );
     for (const id of told) {
       const { explainer, sources } = METHODS[id];
@@ -235,6 +242,17 @@ describe('counting and telling the methods', () => {
     );
     expect(fact(hearth, 'On the globe')).toContain('Laschamp');
     expect(fact(hearth, 'Reaches')).toContain('50,000 years');
+  });
+
+  it('Given tree rings (#1491), Then the bark edge, annual rings, crossdating, cockchafer and the Vikings in 1021, each quoted', () => {
+    const card = aboutMethod('dendro');
+    const fact = (label: string) => card.facts.find(([each]) => each === label)?.[1] ?? '';
+    expect(fact('What starts the clock')).toContain('the exact felling year of the tree');
+    expect(fact('What ticks')).toContain('([Miyake et al. 2012](miyake2012), its abstract)');
+    expect(fact('What is measured')).toContain('could be crossdated');
+    expect(fact('What can go wrong')).toContain('cockchafer');
+    expect(fact('On the globe')).toContain('L’Anse aux Meadows');
+    expect(fact('On the globe')).toContain('([Kuitems et al. 2022](kuitems2022), its text)');
   });
 
   it('Given a method with no sources and no reach, Then its card has neither', () => {
