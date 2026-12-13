@@ -201,6 +201,12 @@ test('a crater’s card estimates its impactor, and Chicxulub plays in its own t
       const marker = page.locator('[data-pick^="impact:"]', { hasText: 'Chicxulub' }).first();
       await marker.click({ force: true });
       await expect(card).toBeVisible();
+      // Above the bar where they cannot sit side by side, not over its end (#1693).
+      if (test.info().project.name === 'desktop') {
+        const cardBox = await card.boundingBox();
+        const barBox = await page.locator('.bottom').boundingBox();
+        expect((cardBox?.y ?? 0) + (cardBox?.height ?? 0)).toBeLessThanOrEqual(barBox?.y ?? 0);
+      }
       await expect
         .poll(() =>
           card
