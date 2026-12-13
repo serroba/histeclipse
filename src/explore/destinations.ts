@@ -90,6 +90,17 @@ export const DESTINATIONS: readonly Destination[] = [
     view: 'layers=telescopes&list=telescopes&t=2026-01-01T12:00Z&cam=20.0000,-60.0000,3.40',
   },
   {
+    id: 'milky-way',
+    label: 'The Sun in the Milky Way',
+    topics: ['space'],
+    description:
+      'Our Galaxy face on beside the globe: the spiral arms where the parallaxes of young stars trace them, the bar across the centre, and the Sun some 26,600 light-years out, going round once in about 200 million years.',
+    questions: ['Where is the Sun in the Milky Way?', 'How far are we from the Galaxy’s centre?'],
+    body: 'earth',
+    frame: { kind: 'years', from: 2026, to: 2026 },
+    view: 'cam=20.0000,-60.0000,3.40&t=2026-06-01T12:00Z&layers=milkyWay',
+  },
+  {
     id: 'moon-landings',
     label: 'Moon landings',
     topics: ['space'],
