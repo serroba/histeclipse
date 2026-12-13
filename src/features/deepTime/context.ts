@@ -1,6 +1,7 @@
 /** What deep time asks of the rest of the page, and what it gives it (#445). */
 
 import type { HeldPlay } from './playing';
+import type { StorySpeed } from '../../deepTime/playSpeed';
 import type { Globe } from '../../globe/globe';
 import type { PartContext } from '../part';
 import type { DeepMoment } from '../feature';
@@ -108,8 +109,8 @@ export interface DeepTimePart {
   readonly step: () => void;
   /** Held for a while by a feature, and resumed (#1174). */
   readonly held: HeldPlay;
-  /** Play from `ma` on the span `deepScale`, at `maPerSecond` (one of its speeds), towards today. */
-  readonly playFrom: (ma: number, deepScale: DeepScale, maPerSecond: number) => void;
+  /** Play from `ma` on the span `deepScale`, at a story's speed or tempo (#1648), towards today. */
+  readonly playFrom: (ma: number, deepScale: DeepScale, speed: StorySpeed) => void;
   readonly playing: () => boolean;
   /** Whether the reader paused it as it played (#807). */
   readonly paused: () => boolean;

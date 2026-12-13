@@ -20,4 +20,12 @@ describe('prose with its citations as links (#1620)', () => {
     expect(p.textContent).toBe('As Nobody said.');
     expect(p.querySelector('a')).toBeNull();
   });
+
+  it('Given a study cited by its DOI (#1643), Then its words link to that DOI', () => {
+    const p = citedParagraph('A jaw ([Villmoare et al.](doi:10.1126/science.aaa1343)).');
+    expect(p.textContent).toBe('A jaw (Villmoare et al.).');
+    expect(p.querySelector('a')?.getAttribute('href')).toBe(
+      'https://doi.org/10.1126/science.aaa1343',
+    );
+  });
 });

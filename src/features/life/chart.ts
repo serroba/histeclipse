@@ -7,10 +7,12 @@
  */
 
 import { element } from '../../ui/dom';
+import { elementAt } from '../../util/arrays';
 import type { DoorRow } from './doors';
 import { LAND, SHELF, type DoorState } from './lifeDoors';
 import { readingsAt, type NamedDoor } from './lifeDoorReadings';
 import type { Story, StoryStep } from './story';
+import { quietAt, type StoryTempo } from './tempo';
 import { counted } from './words';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -169,6 +171,24 @@ function kindsRow(story: Story): HTMLElement {
   );
 }
 
+/**
+ * How much play time each step gets at the story's tempo (#1648), as bars: tall where much
+ * changed, low through quiet stretches, which say so.
+ */
+function paceRow(story: Story, tempo: StoryTempo): HTMLElement {
+  return element(
+    'span',
+    { class: 'life-row is-pace' },
+    ...story.steps.map((step, at) => {
+      const quiet = quietAt(tempo, step.ma);
+      const bar = element('i', { class: quiet === null ? 'life-bar' : 'life-bar is-quiet' });
+      bar.style.height = `${String(Math.round(elementAt(tempo.weights, at) * 100))}%`;
+      bar.title = `${String(step.ma)} Ma: ${quiet === null ? 'played slower, as more changed' : quiet.text}`;
+      return bar;
+    }),
+  );
+}
+
 /** The step a tap at `clientX` falls on, given where the rows lie; null outside them. */
 export function stepUnder(
   clientX: number,
@@ -185,6 +205,7 @@ export function storyChart(
   doors: readonly DoorRow[],
   goTo: (ma: number) => void,
   told: ReadonlyMap<DoorRow, NamedDoor> = new Map(),
+  tempo: StoryTempo | null = null,
 ): StoryChart {
   const temperatures = element('span', { class: 'life-row is-temperature' });
   temperatures.append(temperatureChart(story.steps));
@@ -204,6 +225,9 @@ export function storyChart(
     temperatures,
     element('span', { class: 'life-row-name' }, 'Kinds'),
     kindsRow(story),
+    ...(tempo === null
+      ? []
+      : [element('span', { class: 'life-row-name' }, 'Pace'), paceRow(story, tempo)]),
     element('span', {}),
     element(
       'span',

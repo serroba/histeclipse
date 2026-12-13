@@ -11,6 +11,8 @@ import type { LifePictures, Silhouette } from './lifePictures';
 import { everydayNames } from './names';
 import { kindChip, pictureOf, silhouetteImage } from './pictures';
 import { branches, type Story, type StoryStep } from './story';
+import { tempoOf } from './telling';
+import { quietAt } from './tempo';
 import { capitalised, counted, listed, plainName } from './words';
 
 /** The ranks of ancestors the trail names: the unranked clades between would be a page of names. */
@@ -27,6 +29,29 @@ export function button(className: string, label: string, run: () => void): HTMLB
   const made = element('button', { type: 'button', class: className }, label);
   made.addEventListener('click', run);
   return made;
+}
+
+/** Even time, on or off (#1648): every million years alike, or the story's own tempo. */
+export function evenSwitch(set: (on: boolean) => void): HTMLButtonElement {
+  const made = element(
+    'button',
+    { type: 'button', class: 'life-even', 'aria-pressed': 'false' },
+    'Even time',
+  );
+  made.title = 'Play every million years alike, rather than quickly through quiet stretches';
+  made.addEventListener('click', () => {
+    const on = made.getAttribute('aria-pressed') !== 'true';
+    made.setAttribute('aria-pressed', String(on));
+    set(on);
+  });
+  return made;
+}
+
+/** At its tempo, a quiet stretch says time passes quickly there (#1648); in even time, nothing. */
+export function quietLine(story: Story, ma: number, even: HTMLElement): HTMLElement[] {
+  if (even.getAttribute('aria-pressed') === 'true') return [];
+  const quiet = quietAt(tempoOf(story), ma);
+  return quiet === null ? [] : [element('p', { class: 'life-quiet' }, `⌇ ${quiet.text}`)];
 }
 
 /** Whose story it is: its everyday name where it has one, and what it is among its kin. */
