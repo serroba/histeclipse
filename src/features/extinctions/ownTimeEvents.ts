@@ -316,8 +316,13 @@ function drawnOf(data: ExtinctionSites, id: string, ma: number): OwnTimeEvent | 
   if (place === null) return null;
   const strike = strikeEvent(impactPlay('Chicxulub', place, CHICXULUB_KM), phases);
   const deccan = placeOf(data, 'deccan-traps', ma);
-  // The temperature after the impact, measured (#1229).
-  const charted = { ...strike, proxies: [KPG_TEMPERATURES] };
+  // The temperature after the impact, measured (#1229). Named for the extinction, as the other
+  // four are: picked from the Deccan Traps, a clock called Chicxulub's read as the wrong one.
+  const charted = {
+    ...strike,
+    title: 'The end-Cretaceous, in its own time',
+    proxies: [KPG_TEMPERATURES],
+  };
   return facing(deccan === null ? charted : withDeccan(charted, deccan), place, STRIKE_DISTANCE);
 }
 
