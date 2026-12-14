@@ -3,7 +3,7 @@
   "sources": ["wikimediaCommons"],
   "credit": "Wikimedia Commons; each picture by its author, under its licence",
   "licence": "Each picture under its own free licence, stated with it: public domain, CC0, CC BY or CC BY-SA",
-  "accessed": "2026-12-13",
+  "accessed": "2026-12-14",
   "changes": "Nothing of the pictures is copied: each file's thumbnail address at 640 pixels, its size, author, licence and file page; a file without a free licence is left out",
   "files": {
     "2014-07-28 13 05 39 View from the east into the fossil shelter in Berlin–Ichthyosaur State Park, Nevada.JPG": {
@@ -186,6 +186,15 @@
       "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
       "filePage": "https://commons.wikimedia.org/wiki/File:Caihong_feathers.jpg"
     },
+    "Capitan Reef.jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Capitan_Reef.jpg/960px-Capitan_Reef.jpg",
+      "width": 640,
+      "height": 427,
+      "artist": "Bathtub brainstormer",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Capitan_Reef.jpg"
+    },
     "Cartorhynchus lenticarpus (holotype, AGB6257).png": {
       "src": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Cartorhynchus_lenticarpus_%28holotype%2C_AGB6257%29.png",
       "width": 640,
@@ -366,6 +375,15 @@
       "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
       "filePage": "https://commons.wikimedia.org/wiki/File:Eusthenopteron_foordi_(fossil_lobe-finned_fish).jpg"
     },
+    "Extensive bleaching in the Great Barrier Reef (Copernicus 2024-03-05).jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Extensive_bleaching_in_the_Great_Barrier_Reef_%28Copernicus_2024-03-05%29.jpg/960px-Extensive_bleaching_in_the_Great_Barrier_Reef_%28Copernicus_2024-03-05%29.jpg",
+      "width": 640,
+      "height": 453,
+      "artist": "European Union, Copernicus Sentinel-2 imagery",
+      "licence": "Attribution",
+      "licenceUrl": null,
+      "filePage": "https://commons.wikimedia.org/wiki/File:Extensive_bleaching_in_the_Great_Barrier_Reef_(Copernicus_2024-03-05).jpg"
+    },
     "Fossils at the Geological Museum, Tsukuba 9.jpg": {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Fossils_at_the_Geological_Museum%2C_Tsukuba_9.jpg/960px-Fossils_at_the_Geological_Museum%2C_Tsukuba_9.jpg",
       "width": 640,
@@ -393,6 +411,15 @@
       "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
       "filePage": "https://commons.wikimedia.org/wiki/File:Glossopteris_sp._(fossil_leaf)_(Permian;_Antarctica)_1_(49063572172).jpg"
     },
+    "Gosaukamm from Gosausee.jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Gosaukamm_from_Gosausee.jpg/960px-Gosaukamm_from_Gosausee.jpg",
+      "width": 640,
+      "height": 278,
+      "artist": "Draceane",
+      "licence": "CC BY-SA 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Gosaukamm_from_Gosausee.jpg"
+    },
     "Hadrocodium wui lower jaw 1.png": {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Hadrocodium_wui_lower_jaw_1.png/960px-Hadrocodium_wui_lower_jaw_1.png",
       "width": 640,
@@ -419,6 +446,15 @@
       "licence": "CC BY 4.0",
       "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
       "filePage": "https://commons.wikimedia.org/wiki/File:Holotype_of_Brittagnathus_minutus.png"
+    },
+    "Högklint 2019.jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/H%C3%B6gklint_2019.jpg/960px-H%C3%B6gklint_2019.jpg",
+      "width": 640,
+      "height": 480,
+      "artist": "Tulipasylvestris",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:H%C3%B6gklint_2019.jpg"
     },
     "Ichthyostega skull in Copenhagen.jpg": {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Ichthyostega_skull_in_Copenhagen.jpg/960px-Ichthyostega_skull_in_Copenhagen.jpg",
@@ -816,6 +852,15 @@
       "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
       "filePage": "https://commons.wikimedia.org/wiki/File:Sinosauropteryx_plumage_fossils.jpg"
     },
+    "Site du Murdjadjo Site Naturel (Oran).JPG": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Site_du_Murdjadjo_Site_Naturel_%28Oran%29.JPG/960px-Site_du_Murdjadjo_Site_Naturel_%28Oran%29.JPG",
+      "width": 640,
+      "height": 480,
+      "artist": "Bachounda",
+      "licence": "CC BY-SA 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Site_du_Murdjadjo_Site_Naturel_(Oran).JPG"
+    },
     "Soft tissue structures in Platecarpus.png": {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Soft_tissue_structures_in_Platecarpus.png/960px-Soft_tissue_structures_in_Platecarpus.png",
       "width": 640,
@@ -905,6 +950,15 @@
       "licence": "CC BY 4.0",
       "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
       "filePage": "https://commons.wikimedia.org/wiki/File:WDC_-_Icaronycteris_index.jpg"
+    },
+    "Windjana Gorge - an ancient reef in the Kimberley Western Australia.jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Windjana_Gorge_-_an_ancient_reef_in_the_Kimberley_Western_Australia.jpg/960px-Windjana_Gorge_-_an_ancient_reef_in_the_Kimberley_Western_Australia.jpg",
+      "width": 640,
+      "height": 480,
+      "artist": "Naturlinareginea",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Windjana_Gorge_-_an_ancient_reef_in_the_Kimberley_Western_Australia.jpg"
     },
     "Wollemia nobilis (Jan 18, 2022) 01.jpg": {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Wollemia_nobilis_%28Jan_18%2C_2022%29_01.jpg/960px-Wollemia_nobilis_%28Jan_18%2C_2022%29_01.jpg",
