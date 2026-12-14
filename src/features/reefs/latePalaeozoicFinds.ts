@@ -4,7 +4,7 @@
  * its standing as a reef argued; the Jabłonna Reef, bryozoans then microbes, known only from
  * boreholes; and, after the end-Permian extinction, the microbialites on the dead Permian reefs
  * of South China, the stromatolite and sponge mounds of central Iran, and the microbial–sponge
- * limestones of Rock Canyon, standing in for the unread Brayard et al. 2011. The second part of
+ * limestones of Rock Canyon, standing in for the unread 2011 report of Brayard and colleagues. The second part of
  * `REEF_FINDS`: see `finds.ts`. Pure.
  */
 
@@ -131,7 +131,7 @@ export const LATE_PALAEOZOIC_FINDS = [
       sources: ['tang2017', 'kershaw2021'],
     },
     argued: {
-      text: 'Signs of a poisoned sea? Such microbialites “are thus generally regarded as indicators of anoxic, severe environments” ([Tang et al. 2017](tang2017), p. 3); at Yudongzi the authors find that they “developed in oxic seawater. We thus dispute the previous view” (Abstract), while at another site, Cili, “Wang et al. (2016) reinterpreted Cili PTBMs (China) to form in dysoxic conditions” (p. 17). And what Calcilobes was is open: its describers leave “uncertainty as to whether C. wangshenghaii should be considered a calcimicrobe or a microbial sediment structure” ([Kershaw, Zhang & Li 2021](kershaw2021), p. 14); small areas between its branches “may instead be evidence of sponges interpreted by some authors (e.g. Baud et al. 2021 …)” (p. 6).',
+      text: 'Signs of a poisoned sea? Such microbialites “are thus generally regarded as indicators of anoxic, severe environments” ([Tang et al. 2017](tang2017), p. 3); at Yudongzi the authors find that they “developed in oxic seawater. We thus dispute the previous view” (Abstract), while at another site, Cili, “Wang et al. (2016) reinterpreted Cili PTBMs (China) to form in dysoxic conditions” (p. 17). And what Calcilobes was is open: its describers leave “uncertainty as to whether C. wangshenghaii should be considered a calcimicrobe or a microbial sediment structure” ([Kershaw, Zhang & Li 2021](kershaw2021), p. 14); small areas between its branches “may instead be evidence of sponges interpreted by some authors (e.g. [Baud et al. 2021](baud2021) …)” (p. 6).',
       sources: ['tang2017', 'kershaw2021'],
     },
     where: {
