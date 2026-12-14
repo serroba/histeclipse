@@ -71,6 +71,49 @@ describe('a kind’s fossils in museums (#1664)', () => {
     );
   });
 
+  it('opens the specimen’s page at its museum, says where the museum is and links its home', () => {
+    const section = museumPhotos(
+      {
+        ...museums({
+          Smilodon: [
+            specimen({ source: 'https://collections.peabody.yale.edu/search/Record/YPM-1' }),
+            specimen({ holder: 'Field Museum', catalogue: null }),
+          ],
+        }),
+        museums: {
+          'Yale University Peabody Museum': {
+            city: 'New Haven',
+            country: 'US',
+            homepage: 'https://peabody.yale.edu/',
+          },
+          'Field Museum': { city: null, country: null, homepage: null },
+        },
+      },
+      'Smilodon',
+    );
+    const [yale, field] = [...(section?.querySelectorAll('figure.life-museum') ?? [])];
+    expect(yale?.querySelector('a.life-museum-photo')?.getAttribute('href')).toBe(
+      'https://collections.peabody.yale.edu/search/Record/YPM-1',
+    );
+    expect(yale?.querySelector('a.life-museum-photo')?.getAttribute('title')).toBe(
+      'Its page at Yale University Peabody Museum',
+    );
+    expect(yale?.querySelector('.life-museum-held a')?.getAttribute('href')).toBe(
+      'https://peabody.yale.edu/',
+    );
+    expect(yale?.querySelector('.life-museum-place')?.textContent).toBe('New Haven, United States');
+    expect(yale?.querySelector('a.life-museum-record')?.getAttribute('href')).toBe(
+      'https://www.gbif.org/occurrence/1',
+    );
+    // Without a page, a home or a place: the GBIF record, the name alone, no place line.
+    expect(field?.querySelector('a.life-museum-photo')?.getAttribute('title')).toBe(
+      'Its record at GBIF',
+    );
+    expect(field?.querySelector('.life-museum-held a')).toBeNull();
+    expect(field?.querySelector('.life-museum-place')).toBeNull();
+    expect(field?.querySelector('.life-museum-record')).toBeNull();
+  });
+
   it('is nothing for a kind no museum has published a photo of, or without the file', () => {
     expect(museumPhotos(museums({ Smilodon: [specimen()] }), 'Lynx')).toBeNull();
     expect(museumPhotos(null, 'Smilodon')).toBeNull();
