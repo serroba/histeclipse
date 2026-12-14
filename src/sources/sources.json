@@ -184,6 +184,16 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41586-019-1590-8"
   },
+  "amBirdLikeDinosaurs": {
+    "name": "Australian Museum: bird-like dinosaurs",
+    "kind": "reference",
+    "url": "https://australian.museum/learn/dinosaurs/bird-like-dinosaurs/"
+  },
+  "amMcGrathsFlat": {
+    "name": "Australian Museum: McGraths Flat feather",
+    "kind": "reference",
+    "url": "https://australian.museum/blog/amri-news/discovery-of-new-Australian-fossil/"
+  },
   "ambientcgIce004": {
     "name": "ambientCG, Ice 004",
     "kind": "imagery",
@@ -3648,8 +3658,7 @@
   "kundrat2020": {
     "name": "Kundrát et al. 2020",
     "kind": "paper",
-    "url": "https://doi.org/10.1016/j.cub.2020.07.091",
-    "licence": "© 2020 Elsevier Inc., as printed; cited only"
+    "url": "https://doi.org/10.1016/j.gr.2019.10.004"
   },
   "labandeira2002": {
     "name": "Labandeira et al. 2002",
@@ -4318,6 +4327,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1088/0067-0049/220/2/22"
   },
+  "mccurry2022": {
+    "name": "McCurry et al. 2022",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/sciadv.abm1406",
+    "licence": "CC BY 4.0"
+  },
   "mcelwain2026": {
     "name": "McElwain et al. 2026",
     "kind": "paper",
@@ -4677,6 +4692,18 @@
     "name": "Muttoni & Kent 2019",
     "kind": "paper",
     "url": "https://doi.org/10.1029/2018JB017199"
+  },
+  "mvKoonwarra": {
+    "name": "Museums Victoria: feathers in polar Australia",
+    "kind": "reference",
+    "url": "https://collections.museumsvictoria.com.au/articles/16825",
+    "licence": "CC BY 4.0 (text; images licensed separately)"
+  },
+  "mvKoonwarraSpecimen": {
+    "name": "Explore specimen P 250624 — Museums Victoria",
+    "kind": "catalogue",
+    "url": "https://collections.museumsvictoria.com.au/specimens/2086969",
+    "licence": "CC0 (catalogue data); photograph © Martin Kundrat, CC BY 4.0"
   },
   "myhrvold2024": {
     "name": "Myhrvold et al. 2024",
@@ -6881,6 +6908,11 @@
     "name": "Usoskin et al. 2005",
     "kind": "paper",
     "url": "https://doi.org/10.1029/2005JA011250"
+  },
+  "uuPolarFeathers": {
+    "name": "Uppsala University: feathered polar dinosaurs",
+    "kind": "reference",
+    "url": "https://www.uu.se/en/news/2019/2019-11-12-first-evidence-of-feathered-polar-dinosaurs-found"
   },
   "valley2002": {
     "name": "Valley et al. 2002",

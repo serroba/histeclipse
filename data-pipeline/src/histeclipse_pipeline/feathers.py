@@ -26,8 +26,9 @@ if TYPE_CHECKING:
     from histeclipse_pipeline.sky import Json
 
 CREDIT = (
-    "Finds compiled for this site from the papers each find's card cites, placed at the "
-    "locality the paper or the Paleobiology Database gives; places when they lived from the "
+    "Finds compiled for this site from the papers and museum records each find's card cites, "
+    "placed at the locality the paper, museum record or the Paleobiology Database gives; "
+    "places when they lived from the "
     "PALEOMAP model (Scotese) by the GPlates Web Service (EarthByte)"
 )
 SOURCE = "https://gws.gplates.org"
@@ -70,8 +71,12 @@ SITES: tuple[Site, ...] = (
     Site("psittacosaurus", "western Liaoning, China", 41.80, 120.73, 122.7),  # col:25835
     Site("microraptor", "Qianyang, Liaoning, China", 41.50, 121.22, 117.3),  # col:55426
     Site("jeholornis", "Dapingfang, Chaoyang, Liaoning, China", 41.42, 120.18, 117.3),
+    # Approximate town location, not a field collecting coordinate (Museums Victoria P 250624).
+    Site("koonwarra", "Koonwarra, Victoria, Australia", -38.55, 145.95, 118.0),
     Site("tupandactylus", "Crato Formation, Ceará, Brazil", -7.13, -39.70, 116.4),
     Site("amber-wings", "Hukawng Valley, Kachin, Myanmar", 26.36, 96.72, 98.8),  # col:111688
+    # Approximate Gulgong area: the fossil site is on private property (McCurry et al. 2022).
+    Site("mcgraths-flat", "McGraths Flat, near Gulgong, NSW, Australia", -32.25, 149.53, 13.5),
     Site("shuvuuia", "Ukhaa Tolgod, Gobi, Mongolia", 43.66, 100.90, 78.0),  # col:37184
     Site("citipati", "Ukhaa Tolgod, Gobi, Mongolia", 43.66, 100.90, 75.0),  # col:37211
     # The paper gives the place itself: 43°52' N, 100°00' E (Barsbold et al. 2000).
@@ -126,6 +131,14 @@ def fetch_feathers(path: Path) -> int:  # pragma: no cover - needs network acces
     then = positions_then(SITES, reconstruct_points)
     accessed = dt.datetime.now(tz=dt.UTC).date().isoformat()
     data = finds_file(SITES, then, accessed)
+    data["sources"] = [
+        "gplates",
+        "paleodem",
+        "pbdb",
+        "mvKoonwarraSpecimen",
+        "uuPolarFeathers",
+        "mccurry2022",
+    ]
     path.parent.mkdir(parents=True, exist_ok=True)
     _ = path.write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False) + "\n")
     return len(SITES)

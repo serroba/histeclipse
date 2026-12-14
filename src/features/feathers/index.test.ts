@@ -55,7 +55,7 @@ describe('the story as the animals’ finder offers it (#1575)', () => {
       id: 'feathers',
       layer: 'feathers',
       title: 'Feathered animals',
-      summary: 'How feathers evolved, from the first filaments to early birds',
+      summary: 'How feathers evolved, from Jurassic fossils to Australian museum specimens',
       fromMa: 170,
       maPerSecond: 2,
     });

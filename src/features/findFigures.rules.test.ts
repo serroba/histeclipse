@@ -73,7 +73,8 @@ describe('the pictures of every story of finds (#1689)', () => {
         const said = existsSync(readme) ? readFileSync(readme, 'utf8') : '';
         const line = said.split('\n').find((each) => each.includes(`\`${basename(file)}\``));
         if (line === undefined) return [`${story}/${id}: ${figure.crop} not in its README`];
-        return line.includes(figure.licence) && line.includes(SOURCES[figure.paper].url)
+        return line.includes(figure.licence) &&
+          line.includes(SOURCES['collection' in figure ? figure.collection : figure.paper].url)
           ? []
           : [`${story}/${id}: its README line lacks its licence or its paper's address`];
       }),

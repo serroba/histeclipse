@@ -43,7 +43,7 @@ export function stageKey(): HTMLElement {
     ['IV', STAGES.IV],
     ['V', STAGES.V],
   ];
-  const marked: readonly FeatherStage[] = ['unclear', 'indirect', 'argued'];
+  const marked: readonly FeatherStage[] = ['unclear', 'unassigned', 'indirect', 'argued'];
   return figureKey(
     'feather-key',
     [

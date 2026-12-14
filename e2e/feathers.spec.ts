@@ -150,3 +150,45 @@ test('one story at a time: the feathers end the eclipse of Thales, and fitting T
   });
   expect(problems).toEqual([]);
 });
+
+test('Australian museum feathers have credited images and collection references @acceptance @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  for (const specimen of [
+    {
+      id: 'koonwarra',
+      ma: 118,
+      credit: 'Martin Kundrat',
+      imageWidth: 878,
+      collection: 'Museums Victoria',
+    },
+    {
+      id: 'mcgraths-flat',
+      ma: 13.5,
+      credit: 'CC BY 4.0; cropped',
+      imageWidth: 750,
+      collection: 'Australian Museum, Sydney',
+    },
+  ]) {
+    await page.goto(`./?ma=${String(specimen.ma)}&scale=all&layers=feathers`);
+    await globeRendered(page);
+    await page
+      .getByTestId('feather-figure')
+      .locator(`[data-find="${specimen.id}"]`)
+      .click({ force: true });
+    const card = page.getByTestId('marker-card');
+    await expect(card).toBeVisible();
+    await expect(card).toContainText(specimen.collection);
+    await expect(card).toContainText(specimen.credit);
+    await expect(card).toContainText('CC BY 4.0');
+    await expect(card.locator('.marker-card-image img')).toHaveJSProperty(
+      'naturalWidth',
+      specimen.imageWidth,
+    );
+    await expect
+      .poll(() => card.evaluate((node) => node.scrollWidth <= node.clientWidth))
+      .toBe(true);
+  }
+  expect(problems).toEqual([]);
+});
