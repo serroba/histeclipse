@@ -15,6 +15,7 @@ import { SYNAPSIDS_STORY } from '../synapsids';
 import { FLIGHT_STORY } from '../flight';
 import { FIRST_LIFE_STORY } from '../firstLife';
 import { DINOSAURS_STORY } from '../dinosaurs';
+import { REEFS_STORY } from '../reefs';
 import type { FinderStory } from '../feature';
 import { createLifeFinder, described, storyAsked } from './finder';
 import { loadLifePictures, type LifePictures } from './lifePictures';
@@ -668,5 +669,50 @@ describe('The dinosaurs beside the others (#1767)', () => {
     await settled();
     dialog.querySelector<HTMLButtonElement>('[data-story="dinosaurs"]')?.click();
     expect(onStory).toHaveBeenCalledExactlyOnceWith(DINOSAURS_STORY);
+  });
+});
+
+describe('The reef builders beside the others (#1770)', () => {
+  const withAll = () =>
+    opened(undefined, undefined, [
+      FEATHERS_STORY,
+      FLOWERS_STORY,
+      TREES_STORY,
+      TETRAPODS_STORY,
+      SEA_RETURNS_STORY,
+      FIRST_ANIMALS_STORY,
+      SYNAPSIDS_STORY,
+      FLIGHT_STORY,
+      FIRST_LIFE_STORY,
+      DINOSAURS_STORY,
+      REEFS_STORY,
+    ]);
+
+  it('offers all eleven before anything is typed, the reef builders last', async () => {
+    const { finder, stories } = withAll();
+    finder.open();
+    await settled();
+    expect(stories().at(-1)).toBe('Reef builders');
+    expect(stories()).toHaveLength(11);
+  });
+
+  it('offers the reef builders for words about them, and not for dinosaurs', async () => {
+    const { finder, stories, type } = withAll();
+    finder.open();
+    await settled();
+    for (const query of ['coral reef', 'rudist', 'archaeocyath', 'Capitan', 'stromatoporoid']) {
+      type(query);
+      expect(stories(), query).toEqual(['Reef builders']);
+    }
+    type('Triceratops');
+    expect(stories()).toEqual(['The dinosaurs']);
+  });
+
+  it('hands on the reef builders chosen', async () => {
+    const { finder, dialog, onStory } = withAll();
+    finder.open();
+    await settled();
+    dialog.querySelector<HTMLButtonElement>('[data-story="reefs"]')?.click();
+    expect(onStory).toHaveBeenCalledExactlyOnceWith(REEFS_STORY);
   });
 });
