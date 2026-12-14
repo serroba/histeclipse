@@ -19,7 +19,8 @@ const countries = new Intl.DisplayNames(['en'], { type: 'region' });
 
 /** "New Haven, United States"; null where GBIF knows neither. */
 function placeSaid(place: MuseumPlace | undefined): string | null {
-  const country = place?.country == null ? null : (countries.of(place.country) ?? place.country);
+  const code = place?.country ?? null;
+  const country = code === null ? null : (countries.of(code) ?? code);
   const said = [place?.city ?? null, country].filter((part) => part !== null);
   return said.length === 0 ? null : said.join(', ');
 }
