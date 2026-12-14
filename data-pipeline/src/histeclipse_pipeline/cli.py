@@ -76,6 +76,8 @@ from histeclipse_pipeline.life_dated import write_life_dated
 from histeclipse_pipeline.life_door_readings import write_life_door_readings
 from histeclipse_pipeline.life_doors import write_life_doors
 from histeclipse_pipeline.life_living import aggregate, write_life_living
+from histeclipse_pipeline.life_museum_links import link_life_museums
+from histeclipse_pipeline.life_museums import _fetch as gbif_fetch  # pyright: ignore[reportPrivateUsage]
 from histeclipse_pipeline.life_museums import fetch_life_museums, write_life_museums
 from histeclipse_pipeline.life_pictures import fetch_life_pictures, write_life_pictures
 from histeclipse_pipeline.life_spread import write_life_spread
@@ -743,6 +745,12 @@ def life_museums(args: Arguments) -> int:  # pragma: no cover - needs network ac
     _ = fetch_life_museums(Path("../public/data/life-stories"), cache)
     count = write_life_museums(cache, args.out)
     return _say(f"wrote photographed fossils of {count} genera to {args.out}")
+
+
+def life_museum_links(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write each museum photo's page at its museum, and each museum's place, into the file."""
+    count = link_life_museums(args.out, gbif_fetch)
+    return _say(f"linked {count} photos to their museums' pages in {args.out}")
 
 
 def gbif_aggregate(args: Arguments) -> int:  # pragma: no cover - reads GBIF's snapshot
@@ -1538,6 +1546,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         life_museums,
         "write photos of the stories' fossils from the museums that hold them (GBIF)",
         "output JSON file",
+    ),
+    "life-museum-links": (
+        life_museum_links,
+        "write each museum photo's page at its museum, and each museum's place (GBIF)",
+        "the museums JSON file, written in place",
     ),
     "gbif-aggregate": (
         gbif_aggregate,

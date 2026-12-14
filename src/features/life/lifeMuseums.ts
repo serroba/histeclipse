@@ -17,6 +17,17 @@ const https = v.pipe(v.string(), v.url(), v.startsWith('https://'));
 export const MuseumsSchema = v.strictObject({
   schemaVersion: v.literal(1),
   ...HEADER,
+  /** Each holder's city, country (ISO 3166 two-letter code) and home page, as GBIF knows them. */
+  museums: v.optional(
+    v.record(
+      v.string(),
+      v.strictObject({
+        city: v.nullable(v.pipe(v.string(), v.minLength(1))),
+        country: v.nullable(v.pipe(v.string(), v.regex(/^[A-Z]{2}$/))),
+        homepage: v.nullable(https),
+      }),
+    ),
+  ),
   names: v.record(
     v.string(),
     v.pipe(
@@ -32,6 +43,8 @@ export const MuseumsSchema = v.strictObject({
           licence: v.pipe(v.string(), v.minLength(1)),
           licenceUrl: v.pipe(https, v.startsWith('https://creativecommons.org/')),
           record: v.pipe(https, v.startsWith('https://www.gbif.org/occurrence/')),
+          /** The specimen's own page at its museum, where GBIF passes one on. */
+          source: v.optional(https),
         }),
       ),
       v.minLength(1),
@@ -42,6 +55,7 @@ export const MuseumsSchema = v.strictObject({
 
 export type LifeMuseums = v.InferOutput<typeof MuseumsSchema>;
 export type MuseumSpecimen = LifeMuseums['names'][string][number];
+export type MuseumPlace = NonNullable<LifeMuseums['museums']>[string];
 
 export async function loadLifeMuseums(url: string, fetchJson: Fetch): Promise<LifeMuseums> {
   return getJson(fetchJson, url, MuseumsSchema);

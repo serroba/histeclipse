@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lines": 0,
+  "lines": 1,
   "shape": {
     "type": "object",
     "properties": {
@@ -27,6 +27,57 @@
       "changes": {
         "type": "string",
         "minLength": 1
+      },
+      "museums": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "country": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Z]{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "homepage": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uri",
+                  "pattern": "^https://"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "city",
+            "country",
+            "homepage"
+          ],
+          "additionalProperties": false
+        }
       },
       "names": {
         "type": "object",
@@ -76,6 +127,11 @@
                 "pattern": "^https://"
               },
               "record": {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https://"
+              },
+              "source": {
                 "type": "string",
                 "format": "uri",
                 "pattern": "^https://"
