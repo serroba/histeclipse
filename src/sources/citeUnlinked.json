@@ -406,5 +406,42 @@
     "Peltier and Fairbanks 2006": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
     "Isopora & Acropora": "Two coral genera in a quoted figure legend, not a study.",
     "Seriatopora & Acropora": "Two coral genera in a quoted figure legend, not a study."
+  },
+  "src/features/horses/disputes.ts": {
+    "(Simpson, 1951;": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the horses story did not read it, and its card cites the paper quoted.",
+    "Strömberg (2006)": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the horses story did not read it, and its card cites the paper quoted."
+  },
+  "src/features/horses/earlyFinds.ts": {
+    "(Franzen 1985;": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked.",
+    "(Laurillard 1849)": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the horses story did not read it, and its card cites the paper quoted.",
+    "(Marsh, 1871)": "A species’ author and year, its zoological authority, not a study cited.",
+    "(Stirton, 1940)": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the horses story did not read it, and its card cites the paper quoted.",
+    "Escarguel et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the horses story did not read it, and its card cites the paper quoted.",
+    "Hanson (1996)": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the horses story did not read it, and its card cites the paper quoted.",
+    "Secord et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the horses story did not read it, and its card cites the paper quoted."
+  },
+  "src/features/horses/equusFinds.ts": {
+    "Bernor et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the horses story did not read it, and its card cites the paper quoted.",
+    "McDonald (1996)": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the horses story did not read it, and its card cites the paper quoted.",
+    "Wang & Rook": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked.",
+    "Weinstock et al.": "Named as the paper read reports it, linked to that paper beside it; the horses story did not read it."
+  },
+  "src/features/horses/mioceneFinds.ts": {
+    "(Swisher, 1996)": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the horses story did not read it, and its card cites the paper quoted.",
+    "Bader (1956)": "Named as the paper read reports it, linked to that paper beside it; the horses story did not read it.",
+    "Bernor et al.": "Named as the paper read reports it, linked to that paper beside it; the horses story did not read it.",
+    "Radinsky (1984)": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the horses story did not read it, and its card cites the paper quoted.",
+    "Tucker et al.": "Named as the paper read reports it, linked to that paper beside it; the horses story did not read it."
+  },
+  "src/features/horses/notes.ts": {
+    "(Franzen 1985;": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked.",
+    "(Ruez 2009)": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked.",
+    "(Voorhies 1994;": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked.",
+    "Bernor et al.": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked.",
+    "Tucker et al.": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked.",
+    "Wang & Rook": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked."
+  },
+  "src/features/horses/view.test.ts": {
+    "Aurich & Habersetzer": "A test’s expected link label, the registry’s own name for Franzen, Aurich & Habersetzer 2015, split by the scan."
   }
 }

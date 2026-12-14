@@ -639,6 +639,13 @@
       "version": 1,
       "kind": "additive",
       "what": "Each photo may carry source, the specimen's own page at its museum, and the file may carry museums, each holder's city, country (ISO 3166 two-letter code) and home page, as GBIF has them (#1773)."
+    },
+    {
+      "contract": "horses",
+      "date": "2026-12-14",
+      "version": 1,
+      "kind": "additive",
+      "what": "The contract is first published, for the places of the horses’ finds (#1772): the story finds’ shape, every find no older than 300 million years."
     }
   ]
 }

@@ -70,6 +70,7 @@
   "heasarcCgro": "maker's web page or document",
   "helioviewer": "image or texture",
   "hipparcos": "catalogue published by ESA in 1997 in print and on CD-ROM, without a DOI",
+  "hulbertMacFadden1991": "American Museum Novitates 3000 (1991), with no DOI; linked to the AMNH Digital Library copy.",
   "humanAdmixture": "this site's own data",
   "humanFinds": "this site's own data",
   "humanGenomes": "this site's own data",
@@ -96,6 +97,7 @@
   "kaguyaEclipse": "maker's web page or document",
   "keckGuide": "maker's web page or document",
   "keckObservatory": "maker's web page or document",
+  "kellyMurphey2016": "A Paludicola paper (2016), published without a DOI; linked to the journal’s PDF.",
   "keplerPressKit": "maker's web page or document",
   "kingsclereWikidata": "Wikidata item",
   "krystyn2009": "Austrian Journal of Earth Sciences, 2009, published without a DOI; linked to the journal’s PDF.",
@@ -222,6 +224,7 @@
   "voyagerTritonMap": "image or texture",
   "voyagerUranusMoonMaps": "image or texture",
   "vsop87": "journal article from 1988 (A&A), published without a DOI",
+  "ward2023": "An MSc thesis (University of Cincinnati, 2023) with no DOI; linked to its OhioLINK record.",
   "wikimediaCommons": "image or texture",
   "xinhangWikidata": "Wikidata item",
   "yaleBrightStar": "catalogue from 1991, distributed by CDS without a DOI"

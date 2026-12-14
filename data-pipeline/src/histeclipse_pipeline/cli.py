@@ -63,6 +63,7 @@ from histeclipse_pipeline.gw170817 import fetch_gw170817
 from histeclipse_pipeline.heliosphere import fetch_heliosphere
 from histeclipse_pipeline.holocene_stacks import fetch_holocene_stacks
 from histeclipse_pipeline.holocene_temperature import fetch_holocene_temperature
+from histeclipse_pipeline.horses import fetch_horses
 from histeclipse_pipeline.ice_skin import fetch_ice_skin
 from histeclipse_pipeline.iceoutlines import fetch_outlines
 from histeclipse_pipeline.icesheets import fetch_icesheets
@@ -468,6 +469,12 @@ def reefs(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Write Reef builders' finds' places, and where each lay at its time (PALEOMAP)."""
     count = fetch_reefs(args.out)
     return _say(f"wrote {count} reef finds' places to {args.out}")
+
+
+def horses(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write Horses, not a straight line's finds' places, and where each lay at its time."""
+    count = fetch_horses(args.out)
+    return _say(f"wrote {count} horse finds' places to {args.out}")
 
 
 def flight(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1372,6 +1379,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "reefs": (
         reefs,
         "write Reef builders' finds' places, and where each lay at its time (PALEOMAP)",
+        "output JSON file",
+    ),
+    "horses": (
+        horses,
+        "write Horses, not a straight line's finds' places, and where each lay then (PALEOMAP)",
         "output JSON file",
     ),
     "flight": (

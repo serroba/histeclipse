@@ -412,6 +412,14 @@
       ]
     },
     {
+      "id": "horses",
+      "title": "Places of the horses’ finds",
+      "schema": "horses.schema.json",
+      "files": [
+        "horses.json"
+      ]
+    },
+    {
       "id": "humans-admixture",
       "title": "Interbreeding among human groups",
       "schema": "humans-admixture.schema.json",

@@ -26,6 +26,7 @@ import { flight } from './flight';
 import { firstLife } from './firstLife';
 import { dinosaurs } from './dinosaurs';
 import { reefs } from './reefs';
+import { horses } from './horses';
 import { snowball } from './snowball';
 import { empires } from './empires';
 import { enso } from './enso';
@@ -106,6 +107,7 @@ const ALL = [
   firstLife,
   dinosaurs,
   reefs,
+  horses,
 ] as const;
 
 export type Layer = (typeof ALL)[number]['id'];
@@ -155,6 +157,7 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
       firstLife,
       dinosaurs,
       reefs,
+      horses,
     ],
   },
   { name: 'People', layers: [empires, ways, periods, dates, genomes, humans] },

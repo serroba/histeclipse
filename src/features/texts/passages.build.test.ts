@@ -59,6 +59,9 @@ import { dinosaurPassages } from '../dinosaurs/passages';
 import reefSites from '../../../public/data/reefs.json';
 import { reefPassages } from '../reefs/passages';
 
+import horseSites from '../../../public/data/horses.json';
+import { horsePassages } from '../horses/passages';
+
 import eclipses from '../../../public/data/famous-eclipses.json';
 import spacecraft from '../../../public/data/spacecraft.json';
 import { loadFamousEclipses } from '../../data/famousEclipses';
@@ -85,7 +88,7 @@ const lifeGroups = LIFE_GROUPS.map((group) =>
 );
 
 describe('the passages file', () => {
-  it('Given the whys, the moons, the famous eclipses, the missions, the stories, the telescopes, the extinctions, the animals, the feathered finds, the flowering plants’ finds, the trees’ finds, the four-limbed animals’ finds, the finds of those that went back to the sea, the first animals’ finds, the road to mammals’ finds, flight’s finds, first life’s finds, the dinosaurs’ finds and the reef builders’ finds, Then the file kept is what they make', async () => {
+  it('Given the whys, the moons, the famous eclipses, the missions, the stories, the telescopes, the extinctions, the animals, the feathered finds, the flowering plants’ finds, the trees’ finds, the four-limbed animals’ finds, the finds of those that went back to the sea, the first animals’ finds, the road to mammals’ finds, flight’s finds, first life’s finds, the dinosaurs’ finds, the reef builders’ finds and the horses’ finds, Then the file kept is what they make', async () => {
     const famous = await loadFamousEclipses('famous-eclipses.json', serve(eclipses));
     const record = await loadSpacecraft('spacecraft.json', serve(spacecraft));
     const built: Passages = {
@@ -96,7 +99,7 @@ describe('the passages file', () => {
       licence: 'Non-commercial use with credit',
       accessed: '2026-11-29',
       changes:
-        'Written for this site from its whys, moons, famous eclipses, missions, stories, telescopes, extinctions, animals, and the feathered animals’, flowers’, trees’, four-limbed animals’, sea returns’, first animals’, the road to mammals’, flight’s, first life’s, the dinosaurs’ and the reef builders’ finds, and rewritten whenever they change; the day given as accessed is the day this header was added',
+        'Written for this site from its whys, moons, famous eclipses, missions, stories, telescopes, extinctions, animals, and the feathered animals’, flowers’, trees’, four-limbed animals’, sea returns’, first animals’, the road to mammals’, flight’s, first life’s, the dinosaurs’, the reef builders’ and the horses’ finds, and rewritten whenever they change; the day given as accessed is the day this header was added',
       passages: [
         ...whyPassages(
           WHYS,
@@ -137,6 +140,7 @@ describe('the passages file', () => {
         ...reefPassages(
           await loadStoryFinds('reefs.json', serve(reefSites), PalaeozoicFindsSchema),
         ),
+        ...horsePassages(await loadStoryFinds('horses.json', serve(horseSites))),
       ],
     };
     const text = `${JSON.stringify(built)}\n`;
