@@ -29,10 +29,7 @@ export interface Crisis {
 }
 
 /** The span of the chart's stages from `oldest` to `youngest`, Ma. */
-function stageSpan(
-  oldest: string,
-  youngest: string = oldest,
-): { fromMa: number; toMa: number } {
+function stageSpan(oldest: string, youngest: string = oldest): { fromMa: number; toMa: number } {
   const stage = (name: string) => {
     const unit = CHART.units.find((each) => each.rank === 'Age' && each.name === name);
     if (unit === undefined) throw new Error(`No stage ${name} on the chart`);
