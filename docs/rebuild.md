@@ -85,7 +85,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline life-door-readings` | write the doors between continents as published studies date them, kept by hand | `public/data/life-stories` | nothing | none |
 | `histeclipse-pipeline life-doors` | write when land joined each pair of continents, read from the PaleoDEM maps | `public/data/life-stories` | `zenodo.org` | none |
 | `histeclipse-pipeline life-living` | write where each group's living genera are recorded today, from GBIF's snapshot counts | `public/data/life-stories` | `api.gbif.org`<br>`doi.org`<br>`gbif-open-data-us-east-1.s3.us-east-1.amazonaws.com`<br>`www.gbif.org` | none |
-| `histeclipse-pipeline life-museum-links` | write each museum photo's page at its museum, and each museum's place (GBIF) | `public/data/life-stories` | `api.gbif.org` | none |
+| `histeclipse-pipeline life-museum-links` | write each museum photo's page at its museum, and each museum's place (GBIF) | `public/data/life-stories` | `api.gbif.org`<br>`www.gbif.org` | none |
 | `histeclipse-pipeline life-museums` | write photos of the stories' fossils from the museums that hold them (GBIF) | `public/data/life-stories` | `api.gbif.org`<br>`www.gbif.org` | none |
 | `histeclipse-pipeline life-pictures` | write the stories' silhouettes (PhyloPic) and Wikipedia pages and pictures | `public/data/life-stories` | `api.phylopic.org`<br>`www.phylopic.org` | none |
 | `histeclipse-pipeline life-spread` | write what DNA says of where lineages arose and when they reached other lands | `public/data/life-stories` | nothing | none |
