@@ -632,6 +632,13 @@
       "version": 2,
       "kind": "breaking",
       "what": "A study its texts name is written as a link to the study's DOI, [DiMaggio et al.](doi:10.1126/science.aaa1415), or to its id in the site's registry; a text's length is held as it reads, without the links, so the published maxLength goes (#1644)."
+    },
+    {
+      "contract": "life-museums",
+      "date": "2026-12-14",
+      "version": 1,
+      "kind": "additive",
+      "what": "Each photo may carry source, the specimen's own page at its museum, and the file may carry museums, each holder's city, country (ISO 3166 two-letter code) and home page, as GBIF has them (#1773)."
     }
   ]
 }

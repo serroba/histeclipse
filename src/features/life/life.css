@@ -557,8 +557,14 @@
   color: var(--ink);
 }
 
-.life-museum-credit {
+.life-museum-credit,
+.life-museum-record,
+.life-museum-held a {
   color: inherit;
+}
+
+.life-museum-held a {
+  color: var(--ink);
 }
 
 .life-kind {
