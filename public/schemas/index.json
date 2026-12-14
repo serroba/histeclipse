@@ -873,6 +873,14 @@
       ]
     },
     {
+      "id": "reefs",
+      "title": "Places of the reef builders’ finds",
+      "schema": "reefs.schema.json",
+      "files": [
+        "reefs.json"
+      ]
+    },
+    {
       "id": "rocks",
       "title": "Rocks at Earth’s surface and their ages",
       "schema": "rocks.schema.json",

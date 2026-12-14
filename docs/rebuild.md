@@ -126,6 +126,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline precipitation` | write precipitation trends since 1951 and 1980 and land means (GPCC, GPCP) | `public/data/precipitation` | `doi.org`<br>`downloads.psl.noaa.gov`<br>`opendata.dwd.de`<br>`www.dwd.de` | none |
 | `histeclipse-pipeline radiocarbon` | write the radiocarbon calibration curves (IntCal20, SHCal20) | `public/data/radiocarbon.json` | `intcal.org` | none |
 | `histeclipse-pipeline rebuild-proof` | rebuild a few datasets from their public sources and compare them with the served | `a report, for the weekly rebuild-proof issue` | nothing | none |
+| `histeclipse-pipeline reefs` | write Reef builders' finds' places, and where each lay at its time (PALEOMAP) | `public/data/reefs.json` | `gws.gplates.org` | none |
 | `histeclipse-pipeline relief-tiles` | cut today's heights ([ETOPO 2022](https://doi.org/10.25921/fd45-gt74), 2' and 4') into tiles for the ice-age globe close up | `public/textures/relief-tiles` | `doi.org`<br>`naciscdn.org`<br>`www.ngdc.noaa.gov` | none |
 | `histeclipse-pipeline rocks` | write the rocks at the surface and their ages (Macrostrat, CC BY 4.0) | `public/data/rocks.json` | `macrostrat.org`<br>`tiles.macrostrat.org` | none |
 | `histeclipse-pipeline s-stars` | write the measured orbits of the 40 stars seen going round Sagittarius A* | `public/data/s-stars.json` | `arxiv.org` | none |

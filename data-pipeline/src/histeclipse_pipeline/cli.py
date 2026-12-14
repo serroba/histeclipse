@@ -135,6 +135,7 @@ from histeclipse_pipeline.precipitation import fetch_precipitation
 from histeclipse_pipeline.radiocarbon import fetch_radiocarbon
 from histeclipse_pipeline.rebuild_proof import PROVED, Outcome, outcome
 from histeclipse_pipeline.rebuild_proof import report as proof_report
+from histeclipse_pipeline.reefs import fetch_reefs
 from histeclipse_pipeline.relief_tiles import fetch_relief_tiles
 from histeclipse_pipeline.s_stars import fetch_s_stars
 from histeclipse_pipeline.saturn_rings import fetch_saturn_rings
@@ -461,6 +462,12 @@ def dinosaurs(args: Arguments) -> int:  # pragma: no cover - needs network acces
     """Write the dinosaurs' finds' places, and where each lay at its time (PALEOMAP)."""
     count = fetch_dinosaurs(args.out)
     return _say(f"wrote {count} dinosaur finds' places to {args.out}")
+
+
+def reefs(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write Reef builders' finds' places, and where each lay at its time (PALEOMAP)."""
+    count = fetch_reefs(args.out)
+    return _say(f"wrote {count} reef finds' places to {args.out}")
 
 
 def flight(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1360,6 +1367,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "dinosaurs": (
         dinosaurs,
         "write the dinosaurs' finds' places, and where each lay at its time (PALEOMAP)",
+        "output JSON file",
+    ),
+    "reefs": (
+        reefs,
+        "write Reef builders' finds' places, and where each lay at its time (PALEOMAP)",
         "output JSON file",
     ),
     "flight": (

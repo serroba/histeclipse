@@ -128,6 +128,7 @@ export const WHY_IDS = [
   'flight',
   'firstLife',
   'dinosaurs',
+  'reefs',
 ] as const satisfies readonly WhyId[];
 
 /**

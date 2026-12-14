@@ -1,0 +1,52 @@
+/* "Who built the reefs" (#1770): what is the story's own beside every story's figure
+   (`ui/storyFigure.css`): the crises' bands and labels, the extinctions with no reef crisis, the
+   key's shapes, and the named lists, each name leading. */
+.reef-key-shape {
+  flex: none;
+  width: 18px;
+  height: 10px;
+}
+
+.reef-crisis-band {
+  fill: color-mix(in srgb, var(--accent) 18%, transparent);
+  stroke: none;
+}
+
+.reef-crisis-label {
+  fill: var(--ink-muted);
+  font-size: 8px;
+  text-anchor: middle;
+}
+
+.reef-no-crisis {
+  fill: none;
+  stroke: var(--ink-muted);
+  stroke-width: 1;
+  stroke-dasharray: 1 3;
+  opacity: 0.8;
+}
+
+.reef-named li strong {
+  font-weight: 600;
+}
+
+/* Its rows' names are long: the drawing wider, to keep its axis legible. */
+.reef-figure .finds-tree-stage {
+  max-width: 760px;
+}
+
+/* On a wide bar the key goes above the rows, not beside, so the rows take the bar's whole width. */
+@media (min-width: 900px) {
+  .reef-figure .finds-figure-body {
+    display: block;
+  }
+
+  .reef-figure .finds-key-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .reef-figure .finds-tree {
+    margin-top: 8px;
+  }
+}

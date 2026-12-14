@@ -365,5 +365,46 @@
   },
   "src/features/synapsids/figures.ts": {
     "Anteosaurus & Moschognathus": "The name of a Wikimedia Commons file, which must be written as Commons names it: two animals' names, not a study."
+  },
+  "src/features/reefs/mesozoicFinds.ts": {
+    "(Senowbari-Daryan, 2013)": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Payne et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Lehrmann et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "(ZAWIDZKA, 1975)": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "SENOWBARI-DARYAN et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "(STANLEY, 1988)": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "(Wurm, 1982)": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "(Mandl, 2001)": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Kiessling et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Kiessling and Aberhan (2007": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "(Hautmann 2004;": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Hautmann et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Hamon (2004)": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "KOCH et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Nose and Leinfelder 1997": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted."
+  },
+  "src/features/reefs/latePalaeozoicFinds.ts": {
+    "Brayard et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Zhang et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Paul (2010)": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Wang et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Lee and Hong (2019": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Heydari et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Foster et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Marenco et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Dickson & Kirkland-George": "Named only as papers on the Capitan’s ecology that could not be read; no DOI was confirmed for them, so they are named, not linked.",
+    "Fagerstrom & Weidlich": "Named only as papers on the Capitan’s ecology that could not be read; no DOI was confirmed for them, so they are named, not linked.",
+    "Neuweiler et al.": "Named as the quoted paper cites it, inside and beside its quote, on p. 11; the story did not read it."
+  },
+  "src/features/reefs/cenozoicFinds.ts": {
+    "Kennedy et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Steenwinkel (2018)": "A thesis named as Skelton & Gili report it, linked to them beside it; it was not read here.",
+    "Schumann (2000)": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "(Taylor, 1978)": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Thompson & Walton": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Bard et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Peltier and Fairbanks 2006": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Isopora & Acropora": "Two coral genera in a quoted figure legend, not a study.",
+    "Seriatopora & Acropora": "Two coral genera in a quoted figure legend, not a study."
   }
 }

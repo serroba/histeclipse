@@ -17,6 +17,7 @@ import { SYNAPSIDS_STORY } from '../synapsids';
 import { FLIGHT_STORY } from '../flight';
 import { FIRST_LIFE_STORY } from '../firstLife';
 import { DINOSAURS_STORY } from '../dinosaurs';
+import { REEFS_STORY } from '../reefs';
 import type { FinderStory } from '../feature';
 import { marksAt } from './marks';
 import type { LifeMarks } from './marksLayer';
@@ -841,5 +842,21 @@ describe('The dinosaurs the finder offers (#1767)', () => {
     expect(state.life).toBeNull();
     expect(state.layers.has('dinosaurs')).toBe(true);
     expect(mounted.playFrom).toHaveBeenCalledExactlyOnceWith(255, 'all', 2);
+  });
+});
+
+describe('The reef builders the finder offers (#1770)', () => {
+  it('Given an animal’s story told, When “Reef builders” is chosen, Then the layer is on, and deep time plays from 525 Ma on the whole span, faster than the others', async () => {
+    const mounted = mount({}, false, [DINOSAURS_STORY, REEFS_STORY]);
+    await mounted.told(LION, 10, 'Lion');
+    mounted.part.button.click();
+    await vi.waitFor(() => {
+      expect(mounted.one('.life-finder [data-story="reefs"]')).not.toBeNull();
+    });
+    mounted.one('.life-finder [data-story="reefs"]')?.click();
+    const state = mounted.store.get();
+    expect(state.life).toBeNull();
+    expect(state.layers.has('reefs')).toBe(true);
+    expect(mounted.playFrom).toHaveBeenCalledExactlyOnceWith(525, 'all', 5);
   });
 });

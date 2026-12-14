@@ -400,6 +400,14 @@ const CONTRACTS: readonly Contract[] = [
     files: ['dinosaurs.json'],
   },
   {
+    id: 'reefs',
+    title: 'Places of the reef builders’ finds',
+    description:
+      'Where each find of the Reef builders story was made, from the Cambrian archaeocyath reefs of Siberia to the bleaching of today’s corals: from its paper, the Paleobiology Database or OpenStreetMap; each place with its position every 5 million years back on the PALEOMAP reconstruction.',
+    schema: PalaeozoicFindsSchema,
+    files: ['reefs.json'],
+  },
+  {
     id: 'snowball',
     title: 'Places of the snowball glaciations',
     description:
