@@ -12,8 +12,8 @@ import { BUILDERS } from './builders';
 import { REEF_FINDS, type Builder } from './finds';
 
 /** The axis, Ma: oldest at the left. */
-export const OLDEST_MA = 540;
-export const YOUNGEST_MA = 0;
+const OLDEST_MA = 540;
+const YOUNGEST_MA = 0;
 
 /** The rows, top to bottom: the builder groups in the key's order. */
 export const TREE_ROWS: readonly StoryTreeRow<Builder>[] = BUILDERS.map((group) => ({

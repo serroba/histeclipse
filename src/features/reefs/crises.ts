@@ -29,7 +29,7 @@ export interface Crisis {
 }
 
 /** The span of the chart's stages from `oldest` to `youngest`, Ma. */
-export function stageSpan(
+function stageSpan(
   oldest: string,
   youngest: string = oldest,
 ): { fromMa: number; toMa: number } {
