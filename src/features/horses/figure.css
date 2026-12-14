@@ -1,0 +1,34 @@
+/* "The horse bush" (#1772): what is the story's own beside every story's figure
+   (`ui/storyFigure.css`): the key's marks, and the named lists (the stages and the branches), each
+   name leading. */
+.horse-key-line {
+  flex: none;
+  width: 18px;
+  height: 10px;
+}
+
+.horse-named li strong {
+  font-weight: 600;
+}
+
+/* Its rows' names are long: the drawing wider, to keep its axis legible. */
+.horse-figure .finds-tree-stage {
+  max-width: 760px;
+}
+
+/* The bush is the story's heart: on a wide bar the key goes above it, not beside, so the bush
+   takes the bar's whole width and its names stay readable. */
+@media (min-width: 900px) {
+  .horse-figure .finds-figure-body {
+    display: block;
+  }
+
+  .horse-figure .finds-key-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .horse-figure .finds-tree {
+    margin-top: 8px;
+  }
+}

@@ -408,6 +408,14 @@ const CONTRACTS: readonly Contract[] = [
     files: ['reefs.json'],
   },
   {
+    id: 'horses',
+    title: 'Places of the horses’ finds',
+    description:
+      'Where each find of the Horses, not a straight line story was made, from the PETM to the horses of the Plains in the 17th century: from its paper, the Paleobiology Database or OpenStreetMap; each place with its position every 5 million years back on the PALEOMAP reconstruction.',
+    schema: StoryFindsSchema,
+    files: ['horses.json'],
+  },
+  {
     id: 'snowball',
     title: 'Places of the snowball glaciations',
     description:
