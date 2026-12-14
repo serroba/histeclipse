@@ -17,7 +17,7 @@ export const EQUUS_FINDS = [
     id: 'equus-simplicidens-hagerman',
     name: 'The Hagerman horse: the first Equus, or Plesippus',
     animal:
-      'Equus simplicidens to Cirilli et al. and Bernor et al.; Plesippus to Barrón-Ortiz et al. and the Paleobiology Database; described by Gazin as Plesippus shoshonensis',
+      'Equus simplicidens, or Plesippus simplicidens, as papers disagree; first described from Hagerman as Plesippus shoshonensis',
     stage: 4,
     stageSaid: {
       text: 'Stage 4, quoted in part. Gazin, of the Hagerman feet: “The feet are comparatively small, and the splint bones are reduced but with their average length relatively greater than in Equus” ([Gazin 1936](gazin1936), p. 290). Its crowns: the skull’s “infraorbital foramen is placed high on the maxilla reflecting the horses great cheek tooth crown height” ([Bernor et al. 2019](bernor2019), p. 2). One toe and long crowns are also in Matthew’s diagnosis of Plesippus, from the Blanco of Texas, as Gazin quotes it (p. 290).',
@@ -26,7 +26,7 @@ export const EQUUS_FINDS = [
     row: 'equus',
     standing: 'placement',
     when: {
-      text: 'About 3.2–3.3 Ma: Bernor et al. give the quarry “3.3 Ma” (p. 2) and “roughly 3.19 Ma” (p. 13) without a source ([Bernor et al. 2019](bernor2019)); the only sourced figure is the beds’, which “range from 4.18 to 3.11 Ma (Ruez Jr., 2009a)” (p. 13). 3.25 Ma here, the middle of 3.2–3.3.',
+      text: 'About 3.2–3.3 Ma: [Bernor et al.](bernor2019) give the quarry “3.3 Ma” (p. 2) and “roughly 3.19 Ma” (p. 13) without a source ([Bernor et al. 2019](bernor2019)); the only sourced figure is the beds’, which “range from 4.18 to 3.11 Ma (Ruez Jr., 2009a)” (p. 13). 3.25 Ma here, the middle of 3.2–3.3.',
       sources: ['bernor2019'],
     },
     what: {
@@ -38,7 +38,7 @@ export const EQUUS_FINDS = [
       sources: ['gazin1936'],
     },
     argued: {
-      text: 'Inside Equus or outside. “North American Pliocene Equus simplicidens represents the likely ancestral stock for the origin of Eurasian stenonine horses … Our results do not support Plesippus and Allohippus at either the generic or subgeneric ranks” ([Cirilli et al. 2021](cirilli2021), p. 8); against, “E. idahoensis, E. simplicidens, and E. stenonis lie outside of crown group Equus” ([Barrón-Ortiz et al. 2019](barronOrtiz2019), p. 5). A zebra? “McDonald (1996) was justified in referring to Hagerman horse Equus simplicidens as a zebra”, from “an initial evaluation of a restricted sample” ([Bernor et al. 2019](bernor2019), p. 16); others, as Cirilli et al. report them, held that the likeness to Grévy’s zebra “might be allometrically related to the large skull size” ([Cirilli et al. 2022](cirilli2022), p. 6). How the herd died: they “accumulated naturally around a water hole, aided possibly by bog trapping” ([Gazin 1936](gazin1936), p. 284), or a flood, or drought then a flash flood, the later views Bernor et al. report (p. 13).',
+      text: 'Inside Equus or outside. “North American Pliocene Equus simplicidens represents the likely ancestral stock for the origin of Eurasian stenonine horses … Our results do not support Plesippus and Allohippus at either the generic or subgeneric ranks” ([Cirilli et al. 2021](cirilli2021), p. 8); against, “E. idahoensis, E. simplicidens, and E. stenonis lie outside of crown group Equus” ([Barrón-Ortiz et al. 2019](barronOrtiz2019), p. 5). A zebra? “McDonald (1996) was justified in referring to Hagerman horse Equus simplicidens as a zebra”, from “an initial evaluation of a restricted sample” ([Bernor et al. 2019](bernor2019), p. 16); others, as [Cirilli et al.](cirilli2022) report them, held that the likeness to Grévy’s zebra “might be allometrically related to the large skull size” ([Cirilli et al. 2022](cirilli2022), p. 6). How the herd died: they “accumulated naturally around a water hole, aided possibly by bog trapping” ([Gazin 1936](gazin1936), p. 284), or a flood, or drought then a flash flood, the later views [Bernor et al.](bernor2019) report (p. 13).',
       sources: ['cirilli2021', 'barronOrtiz2019', 'bernor2019', 'cirilli2022', 'gazin1936'],
     },
     where: pbdb('collection 19808, Hagerman (Gidley Horse Quarry), Twin Falls County'),
@@ -78,7 +78,7 @@ export const EQUUS_FINDS = [
     id: 'haringtonhippus-stilt-legged',
     name: 'The stilt-legged horse: its own genus, or Equus',
     animal:
-      'Haringtonhippus francisci, as Heintzman et al. name it; Equus francisci to others; first named in 1915',
+      'Haringtonhippus francisci, as its genus’s describers name it, or Equus francisci; first named in 1915',
     stage: 4,
     stageSaid: {
       text: 'Stage 4, inferred: its paper describes “slender, stilt-like distal limb bones with narrow hooves reminiscent of extant Eurasian hemionines” ([Heintzman et al. 2017](heintzman2017), p. 2), but no toe count or crown height.',
@@ -87,7 +87,7 @@ export const EQUUS_FINDS = [
     row: 'haringtonhippus',
     standing: 'placement',
     when: {
-      text: 'Its holotype, from the Lissie Formation of Wharton County, Texas, is “~125–780 ka BP” ([Heintzman et al. 2017](heintzman2017), p. 9), and “has no direct date” (p. 9); 0.4525 Ma here, the middle of that range. Its last records are uncalibrated radiocarbon ages, so not on this story’s axis: “~14.4 14C ka BP” from a Yukon metacarpal, YG 401.235, Heintzman et al.’s own date, and “~13.1 14C ka BP from Gypsum Cave, Nevada”, Weinstock et al. 2005’s, as they report it (p. 8).',
+      text: 'Its holotype, from the Lissie Formation of Wharton County, Texas, is “~125–780 ka BP” ([Heintzman et al. 2017](heintzman2017), p. 9), and “has no direct date” (p. 9); 0.4525 Ma here, the middle of that range. Its last records are uncalibrated radiocarbon ages, so not on this story’s axis: “~14.4 14C ka BP” from a Yukon metacarpal, YG 401.235, [Heintzman et al.’s](heintzman2017) own date, and “~13.1 14C ka BP from Gypsum Cave, Nevada”, Weinstock et al. 2005’s, as they report it (p. 8).',
       sources: ['heintzman2017'],
     },
     what: {
@@ -95,7 +95,7 @@ export const EQUUS_FINDS = [
       sources: ['heintzman2017'],
     },
     argued: {
-      text: 'Its own genus: it “falls outside of crown group Equus. We therefore propose a new genus, Haringtonhippus” ([Heintzman et al. 2017](heintzman2017), p. 1), “the sister genus to Equus” (p. 8). Or inside Equus: “our results suggest that Haringtonhippus should be considered a synonym of Equus” ([Barrón-Ortiz et al. 2019](barronOrtiz2019), p. 10), a rejection Cirilli et al. report as “not accepted by other authors on philosophical grounds” ([Cirilli et al. 2022](cirilli2022), p. 45). Earlier anatomists put it with the Asian wild asses: “That the cues of morphology have turned out to be misleading in this case underlines a recurrent problem” ([Heintzman et al. 2017](heintzman2017), p. 10). Drawn beside Equus, a dashed bracket into it.',
+      text: 'Its own genus: it “falls outside of crown group Equus. We therefore propose a new genus, Haringtonhippus” ([Heintzman et al. 2017](heintzman2017), p. 1), “the sister genus to Equus” (p. 8). Or inside Equus: “our results suggest that Haringtonhippus should be considered a synonym of Equus” ([Barrón-Ortiz et al. 2019](barronOrtiz2019), p. 10), a rejection [Cirilli et al.](cirilli2022) report as “not accepted by other authors on philosophical grounds” ([Cirilli et al. 2022](cirilli2022), p. 45). Earlier anatomists put it with the Asian wild asses: “That the cues of morphology have turned out to be misleading in this case underlines a recurrent problem” ([Heintzman et al. 2017](heintzman2017), p. 10). Drawn beside Equus, a dashed bracket into it.',
       sources: ['heintzman2017', 'barronOrtiz2019', 'cirilli2022'],
     },
     where: mapped(
@@ -206,7 +206,7 @@ export const EQUUS_FINDS = [
       sources: ['librado2021', 'librado2024'],
     },
     argued: {
-      text: 'Did horses carry the Yamnaya into Europe? “Our results reject the commonly held association between horseback riding and the massive expansion of Yamnaya steppe pastoralists into Europe around 3000 bc” ([Librado et al. 2021](librado2021), p. 634); “Yamnaya-related steppe migrations and the spread of DOM2 horses are, thus, chronologically incompatible” ([Librado et al. 2024](librado2024), p. 821). The other side, horses of the Corded Ware culture with about a fifth DOM2 ancestry and signs of riding in about one in twenty Carpathian skeletons, is known here only as Librado et al. report it (p. 819). Chariots or riding first: the profiles’ rise “before the earliest evidence for chariots supports horseback riding fuelling the initial dispersal of DOM2 horses” ([Librado et al. 2021](librado2021), p. 636).',
+      text: 'Did horses carry the Yamnaya into Europe? “Our results reject the commonly held association between horseback riding and the massive expansion of Yamnaya steppe pastoralists into Europe around 3000 bc” ([Librado et al. 2021](librado2021), p. 634); “Yamnaya-related steppe migrations and the spread of DOM2 horses are, thus, chronologically incompatible” ([Librado et al. 2024](librado2024), p. 821). The other side, horses of the Corded Ware culture with about a fifth DOM2 ancestry and signs of riding in about one in twenty Carpathian skeletons, is known here only as [Librado et al.](librado2024) report it (p. 819). Chariots or riding first: the profiles’ rise “before the earliest evidence for chariots supports horseback riding fuelling the initial dispersal of DOM2 horses” ([Librado et al. 2021](librado2021), p. 636).',
       sources: ['librado2021', 'librado2024'],
     },
     where: mapped(

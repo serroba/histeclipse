@@ -2,9 +2,9 @@
  * The rows of the horses' figure (#1772): the horse family as a bush, coarse, from the early
  * horse-like perissodactyls of the PETM to today. Its base row is dashed, as argued: where the
  * horses begin among the odd-toed hoofed mammals is disputed. The Eocene equids are dashed, a grade
- * and argued, with a dashed second bracket to the base, as Tissier & Smith place Sifrhippus and
+ * and argued, with a dashed second bracket to the base, as [Tissier & Smith](tissierSmith2026) place Sifrhippus and
  * Arenahippus; the merychippines are dashed, a grade; and the stilt-legged horse is dashed, beside
- * Equus as its describers place it, with a dashed second bracket into Equus as Barrón-Ortiz et al.
+ * Equus as its describers place it, with a dashed second bracket into Equus as [Barrón-Ortiz et al.](barronOrtiz2019)
  * place it. The rows that end before today, the palaeotheres, the anchitheriines, the
  * hipparionines, Hippidion and the stilt-legged horse, are the bush's side branches; the ladder
  * drew none of them.
@@ -43,7 +43,7 @@ export const ROWS: readonly Row[] = [
     name: 'Palaeotheres: the horses’ European cousins',
     parent: 'perissodactyls',
     about: {
-      text: '“their sister taxon, Palaeotheriidae, was entirely European” ([Janis & Bernor 2019](janisBernor2019), p. 2); “Palaeotheriidae are endemic to Europe (except some very rare exceptions)” ([Tissier & Smith 2026](tissierSmith2026), p. 6), and “may be paraphyletic” (p. 4). The Messel horses are drawn here, as Smith et al. 2024 and Remy et al. 2019 place them; Franzen et al. call the mare an equoid.',
+      text: '“their sister taxon, Palaeotheriidae, was entirely European” ([Janis & Bernor 2019](janisBernor2019), p. 2); “Palaeotheriidae are endemic to Europe (except some very rare exceptions)” ([Tissier & Smith 2026](tissierSmith2026), p. 6), and “may be paraphyletic” (p. 4). The Messel horses are drawn here, as [Smith et al. 2024](smith2024Messel) and [Remy et al. 2019](remy2019) place them; [Franzen et al.](franzen2015) call the mare an equoid.',
       sources: ['janisBernor2019', 'tissierSmith2026'],
     },
   },
@@ -63,7 +63,7 @@ export const ROWS: readonly Row[] = [
     altParent: 'perissodactyls',
     argued: true,
     about: {
-      text: '“Recent work reveals that Eocene ‘hyracothere’ horses, previously known as ‘eohippus’ or Hyracotherium, include an early diversification of a half-dozen genera that existed between 55 and 52 Ma in North America and Europe” ([MacFadden 2005](macfadden2005), p. 1729), with “low crowned teeth (i.e., are brachydont)” ([Semprebon, Rivals & Janis 2019](semprebon2019), p. 5). A grade, dashed; to Tissier & Smith, Sifrhippus and Arenahippus are stem perissodactyls, the dashed second bracket to the base ([Tissier & Smith 2026](tissierSmith2026), p. 4). Epihippus, of the middle Eocene, is drawn here too.',
+      text: '“Recent work reveals that Eocene ‘hyracothere’ horses, previously known as ‘eohippus’ or Hyracotherium, include an early diversification of a half-dozen genera that existed between 55 and 52 Ma in North America and Europe” ([MacFadden 2005](macfadden2005), p. 1729), with “low crowned teeth (i.e., are brachydont)” ([Semprebon, Rivals & Janis 2019](semprebon2019), p. 5). A grade, dashed; to [Tissier & Smith](tissierSmith2026), Sifrhippus and Arenahippus are stem perissodactyls, the dashed second bracket to the base ([Tissier & Smith 2026](tissierSmith2026), p. 4). Epihippus, of the middle Eocene, is drawn here too.',
       sources: ['macfadden2005', 'semprebon2019', 'tissierSmith2026'],
     },
   },
@@ -72,7 +72,7 @@ export const ROWS: readonly Row[] = [
     name: 'Mesohippus and Miohippus',
     parent: 'equids',
     about: {
-      text: 'The basal anchitheres, “Mesohippus, Miohippus” in Damuth & Janis’s key ([Damuth & Janis 2011](damuthJanis2011), p. 752, Fig. 2); “Miohippus (not shown) is crownward of Mesohippus and basal to the Anchitheriini” ([Janis & Bernor 2019](janisBernor2019), p. 3). Three toes: “Mesohippus where the digits are reduced to three” ([Solounias et al. 2018](solounias2018), p. 2). Mesohippus has no card: no paper on its White River fossils was read.',
+      text: 'The basal anchitheres, “Mesohippus, Miohippus” in [Damuth & Janis’s](damuthJanis2011) key ([Damuth & Janis 2011](damuthJanis2011), p. 752, Fig. 2); “Miohippus (not shown) is crownward of Mesohippus and basal to the Anchitheriini” ([Janis & Bernor 2019](janisBernor2019), p. 3). Three toes: “Mesohippus where the digits are reduced to three” ([Solounias et al. 2018](solounias2018), p. 2). Mesohippus has no card: no paper on its White River fossils was read.',
       sources: ['damuthJanis2011', 'janisBernor2019', 'solounias2018'],
     },
   },
@@ -90,7 +90,7 @@ export const ROWS: readonly Row[] = [
     name: 'Parahippus and kin',
     parent: 'basal-anchitheres',
     about: {
-      text: 'The stem equine anchitheres, “Archaeohippus, Desmatippus, Parahippus” in Damuth & Janis’s key ([Damuth & Janis 2011](damuthJanis2011), p. 752, Fig. 2): “A slight increase in crown height (i.e., mesodonty) is observed in the early Miocene in some parahippine-grade taxa” ([Semprebon, Rivals & Janis 2019](semprebon2019), p. 5).',
+      text: 'The stem equine anchitheres, “Archaeohippus, Desmatippus, Parahippus” in [Damuth & Janis’s](damuthJanis2011) key ([Damuth & Janis 2011](damuthJanis2011), p. 752, Fig. 2): “A slight increase in crown height (i.e., mesodonty) is observed in the early Miocene in some parahippine-grade taxa” ([Semprebon, Rivals & Janis 2019](semprebon2019), p. 5).',
       sources: ['damuthJanis2011', 'semprebon2019'],
     },
   },
@@ -118,7 +118,7 @@ export const ROWS: readonly Row[] = [
     name: 'Hipparionines: three toes to the end',
     parent: 'equines',
     about: {
-      text: '“Hipparionini was by far the richest tribe for most of the Neogene … but hipparionins remained persistently tridactyl over their duration (17–1 Ma)” ([Janis & Bernor 2019](janisBernor2019), p. 1); “Tridactyl equines became extinct in North America at ca. 2 Ma, and at <1 Ma in southern Asia and Africa” (p. 15). Janis & Bernor count the protohippines with them (p. 5).',
+      text: '“Hipparionini was by far the richest tribe for most of the Neogene … but hipparionins remained persistently tridactyl over their duration (17–1 Ma)” ([Janis & Bernor 2019](janisBernor2019), p. 1); “Tridactyl equines became extinct in North America at ca. 2 Ma, and at <1 Ma in southern Asia and Africa” (p. 15). [Janis & Bernor](janisBernor2019) count the protohippines with them (p. 5).',
       sources: ['janisBernor2019'],
     },
   },
@@ -136,7 +136,7 @@ export const ROWS: readonly Row[] = [
     name: 'Hippidion, South America’s horse',
     parent: 'equins',
     about: {
-      text: '“Hippidion is shown by mitochondrial DNA to be the likely sister taxon to Equus” ([Janis & Bernor 2019](janisBernor2019), p. 4), “the latter taxon surviving until the end of the Pleistocene in South America” (p. 5). When it first appears has no date in the papers read; Janis & Bernor count it among the Miocene taxa that survived into the Pliocene (p. 5). No find here.',
+      text: '“Hippidion is shown by mitochondrial DNA to be the likely sister taxon to Equus” ([Janis & Bernor 2019](janisBernor2019), p. 4), “the latter taxon surviving until the end of the Pleistocene in South America” (p. 5). When it first appears has no date in the papers read; [Janis & Bernor](janisBernor2019) count it among the Miocene taxa that survived into the Pliocene (p. 5). No find here.',
       sources: ['janisBernor2019'],
     },
   },
@@ -147,7 +147,7 @@ export const ROWS: readonly Row[] = [
     altParent: 'equus',
     argued: true,
     about: {
-      text: 'Its own genus, “the sister genus to Equus” ([Heintzman et al. 2017](heintzman2017), p. 8), drawn beside Equus; or, as Barrón-Ortiz et al. find, “a synonym of Equus” ([Barrón-Ortiz et al. 2019](barronOrtiz2019), p. 10), the dashed bracket into Equus. Its last records are radiocarbon ages, about 13,100 radiocarbon years at Gypsum Cave (Heintzman et al., p. 8), not calendar years.',
+      text: 'Its own genus, “the sister genus to Equus” ([Heintzman et al. 2017](heintzman2017), p. 8), drawn beside Equus; or, as [Barrón-Ortiz et al.](barronOrtiz2019) find, “a synonym of Equus” ([Barrón-Ortiz et al. 2019](barronOrtiz2019), p. 10), the dashed bracket into Equus. Its last records are radiocarbon ages, about 13,100 radiocarbon years at Gypsum Cave ([Heintzman et al.](heintzman2017), p. 8), not calendar years.',
       sources: ['heintzman2017', 'barronOrtiz2019'],
     },
   },
@@ -156,7 +156,7 @@ export const ROWS: readonly Row[] = [
     name: 'Equus',
     parent: 'equins',
     about: {
-      text: '“The genus Equus is first known from the earliest Pliocene” ([Janis & Bernor 2019](janisBernor2019), p. 5); from a genome, Orlando et al. 2013 placed its last common ancestor at about 4.5–4.0 Ma in North America, as Cirilli et al. report it ([Cirilli et al. 2022](cirilli2022), p. 45). “Equus was first known in the Old World in Eurasia at 2.6 Ma … The genus first appeared in Africa at around 2.3 Ma” ([Janis & Bernor 2019](janisBernor2019), p. 5). “Equus became extinct in the New World ~10,000 years ago” ([MacFadden 2005](macfadden2005), p. 1729), and came back with people.',
+      text: '“The genus Equus is first known from the earliest Pliocene” ([Janis & Bernor 2019](janisBernor2019), p. 5); from a genome, [Orlando et al. 2013](doi:10.1038/nature12323) placed its last common ancestor at about 4.5–4.0 Ma in North America, as [Cirilli et al.](cirilli2022) report it ([Cirilli et al. 2022](cirilli2022), p. 45). “Equus was first known in the Old World in Eurasia at 2.6 Ma … The genus first appeared in Africa at around 2.3 Ma” ([Janis & Bernor 2019](janisBernor2019), p. 5). “Equus became extinct in the New World ~10,000 years ago” ([MacFadden 2005](macfadden2005), p. 1729), and came back with people.',
       sources: ['janisBernor2019', 'cirilli2022', 'macfadden2005'],
     },
   },

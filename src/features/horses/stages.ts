@@ -31,7 +31,7 @@ export const STAGES: readonly StageEntry[] = [
     id: 2,
     name: '2. Three toes, low-crowned',
     defined: {
-      text: '“The common subsequent main taxon is Mesohippus where the digits are reduced to three” ([Solounias et al. 2018](solounias2018), p. 2), on a foot that, from earlier work McHorse et al. report, “has been reconstructed as subunguligrade with a digital pad that helps absorb forces” ([McHorse, Biewener & Pierce 2017](mchorse2017), MS p. 4, l. 59–60). Crowns low, or a little higher: “A slight increase in crown height (i.e., mesodonty) is observed in the early Miocene in some parahippine-grade taxa” ([Semprebon, Rivals & Janis 2019](semprebon2019), p. 5).',
+      text: '“The common subsequent main taxon is Mesohippus where the digits are reduced to three” ([Solounias et al. 2018](solounias2018), p. 2), on a foot that, from earlier work [McHorse et al.](mchorse2017) report, “has been reconstructed as subunguligrade with a digital pad that helps absorb forces” ([McHorse, Biewener & Pierce 2017](mchorse2017), MS p. 4, l. 59–60). Crowns low, or a little higher: “A slight increase in crown height (i.e., mesodonty) is observed in the early Miocene in some parahippine-grade taxa” ([Semprebon, Rivals & Janis 2019](semprebon2019), p. 5).',
       sources: ['solounias2018', 'mchorse2017', 'semprebon2019'],
     },
   },

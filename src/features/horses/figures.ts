@@ -90,7 +90,7 @@ export const HORSE_FIGURES: StoryFigures<HorseId> = {
   'haringtonhippus-stilt-legged': {
     commons: 'Metatarsus horses.jpg',
     shows:
-      'Three Yukon foot bones side by side, from Heintzman et al. 2017: the slender metatarsal of the stilt-legged Haringtonhippus beside the stouter ones of two caballine horses.',
+      'Three Yukon foot bones side by side, a figure of the paper that named the genus: the slender metatarsal of the stilt-legged Haringtonhippus beside the stouter ones of two caballine horses.',
   },
   'klondike-sedadna': {
     none: 'It is DNA in frozen silt: its paper has charts of reads and no photograph of a specimen.',

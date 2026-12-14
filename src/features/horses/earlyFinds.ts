@@ -15,7 +15,7 @@ export const EARLY_FINDS = [
     id: 'sifrhippus-sandrae-petm',
     name: 'Sifrhippus, the horse that shrank in the PETM',
     animal:
-      'Sifrhippus sandrae, first named Hyracotherium sandrae; Pliolophus sandrae to Tissier & Smith 2026',
+      'Sifrhippus sandrae, first named Hyracotherium sandrae; Pliolophus sandrae in a 2026 analysis',
     stage: 1,
     stageSaid: {
       text: 'Stage 1, inferred: no paper read gives its toes or the height of its tooth crowns, and the paper on early horses’ limbs could not be read.',
@@ -28,15 +28,15 @@ export const EARLY_FINDS = [
       sources: ['dambrosia2017'],
     },
     what: {
-      text: 'Teeth, measured through the PETM. The study that measured them could not be read, and D’Ambrosia et al. stand in for it: “A high-resolution study focusing on the earliest equid Sifrhippus demonstrated a decrease of at least 30% in body size during the first 130,000 years of the PETM, followed by a 76% rebound in body size during the recovery phase of the PETM” ([D’Ambrosia et al. 2017](dambrosia2017), p. 2). Only “Assuming pre- and post-PETM environmental conditions were equal” does the shrinking reach “~44%” (p. 2). Why: “Secord et al. (10) suggested that temperature change might have been the strongest driver of body size change in equids during the PETM” (p. 5).',
+      text: 'Teeth, measured through the PETM. The study that measured them could not be read, and [D’Ambrosia et al.](dambrosia2017) stand in for it: “A high-resolution study focusing on the earliest equid Sifrhippus demonstrated a decrease of at least 30% in body size during the first 130,000 years of the PETM, followed by a 76% rebound in body size during the recovery phase of the PETM” ([D’Ambrosia et al. 2017](dambrosia2017), p. 2). Only “Assuming pre- and post-PETM environmental conditions were equal” does the shrinking reach “~44%” (p. 2). Why: “Secord et al. (10) suggested that temperature change might have been the strongest driver of body size change in equids during the PETM” (p. 5).',
       sources: ['dambrosia2017'],
     },
     argued: {
-      text: 'Is it a horse? To Bronnert & Métais it is in the horse family, under “Family Equidae Gray, 1821 / Genus Sifrhippus Froehlich, 2002” ([Bronnert & Métais 2023](bronnertMetais2023), p. 289). To Tissier & Smith, Sifrhippus is a junior synonym of Pliolophus, and “Pliolophus, senior synonym of Sifrhippus and Arenahippus, is now considered as a stem-perissodactyl instead” ([Tissier & Smith 2026](tissierSmith2026), p. 4): an early odd-toed hoofed mammal, not a horse. Its name is kept here as its own papers give it. The Paleobiology Database files these teeth under Sifrhippus index.',
+      text: 'Is it a horse? To [Bronnert & Métais](bronnertMetais2023) it is in the horse family, under “Family Equidae Gray, 1821 / Genus Sifrhippus Froehlich, 2002” ([Bronnert & Métais 2023](bronnertMetais2023), p. 289). To [Tissier & Smith](tissierSmith2026), Sifrhippus is a junior synonym of Pliolophus, and “Pliolophus, senior synonym of Sifrhippus and Arenahippus, is now considered as a stem-perissodactyl instead” ([Tissier & Smith 2026](tissierSmith2026), p. 4): an early odd-toed hoofed mammal, not a horse. Its name is kept here as its own papers give it. The Paleobiology Database files these teeth under Sifrhippus index.',
       sources: ['bronnertMetais2023', 'tissierSmith2026', 'pbdb'],
     },
     unread: {
-      text: 'The PETM study itself ([Secord et al. 2012](doi:10.1126/science.1213859)), D’Ambrosia et al. standing in for its figures; and the early horses’ limbs ([Wood et al. 2011](doi:10.1007/s10914-010-9145-7)), so its toes are not known here.',
+      text: 'The PETM study itself ([Secord et al. 2012](doi:10.1126/science.1213859)), [D’Ambrosia et al.](dambrosia2017) standing in for its figures; and the early horses’ limbs ([Wood et al. 2011](doi:10.1007/s10914-010-9145-7)), so its toes are not known here.',
       sources: ['dambrosia2017'],
     },
     where: pbdb(
@@ -46,7 +46,7 @@ export const EARLY_FINDS = [
   {
     id: 'arenahippus-etm2-dwarfing',
     name: 'Arenahippus, shrinking again at ETM2',
-    animal: 'Arenahippus pernix; Pliolophus pernix to Tissier & Smith 2026',
+    animal: 'Arenahippus pernix; Pliolophus pernix in a 2026 analysis',
     stage: 1,
     stageSaid: {
       text: 'Stage 1, inferred: its paper does not mention its toes, and its “relatively high molar crowns” are said beside the other mammals sampled, for enough enamel to sample, not as high-crowned teeth ([D’Ambrosia et al. 2017](dambrosia2017), pp. 6–7).',
@@ -67,7 +67,7 @@ export const EARLY_FINDS = [
       sources: ['dambrosia2017'],
     },
     argued: {
-      text: 'Why it shrank is open: the authors weigh warmth (Bergmann’s rule), smaller animals moving in against change within one lineage, and nutrients or drought (p. 5), and “use the term ‘dwarfing’ to simply describe an observed size decrease, whether it be an evolutionary response or a response that involves other processes as well (for example, migration and ecophenotypic change)” ([D’Ambrosia et al. 2017](dambrosia2017), p. 1). Its name too: “Some disagreement exists over the best taxonomy to use for some of these taxa” (p. 6), and Tissier & Smith take Arenahippus out of the horses with Sifrhippus ([Tissier & Smith 2026](tissierSmith2026), p. 4).',
+      text: 'Why it shrank is open: the authors weigh warmth (Bergmann’s rule), smaller animals moving in against change within one lineage, and nutrients or drought (p. 5), and “use the term ‘dwarfing’ to simply describe an observed size decrease, whether it be an evolutionary response or a response that involves other processes as well (for example, migration and ecophenotypic change)” ([D’Ambrosia et al. 2017](dambrosia2017), p. 1). Its name too: “Some disagreement exists over the best taxonomy to use for some of these taxa” (p. 6), and [Tissier & Smith](tissierSmith2026) take Arenahippus out of the horses with Sifrhippus ([Tissier & Smith 2026](tissierSmith2026), p. 4).',
       sources: ['dambrosia2017', 'tissierSmith2026'],
     },
     where: {
@@ -96,7 +96,7 @@ export const EARLY_FINDS = [
       sources: ['bronnertMetais2023', 'tissierSmith2026'],
     },
     argued: {
-      text: 'Three positions in the papers read. Froehlich 2002, as Bronnert & Métais report it, “suggested that Hyracotherium leporinum from the MP8-9 of England may be the most basal paleotheriid” ([Bronnert & Métais 2023](bronnertMetais2023), p. 313). Bronnert & Métais place it as an equoid of uncertain family (Equoidea, Family incertae sedis), possibly a North American equid: its P2 “lacks the lingual cusps as in most basal equids in North America, suggesting that this taxon might be a North American equid not closely related to European paleotheriids” (p. 313). Tissier & Smith: “Hyracotherium and many taxa previously referred to as Hyracotherium must be excluded from Equoidea, and even from Hippomorpha (even in the strict consensus tree)” ([Tissier & Smith 2026](tissierSmith2026), p. 4); “The earliest hippomorphs appear slightly later in the Wasatchian with Systemodon or Xenicohippus in North America” (p. 1).',
+      text: 'Three positions in the papers read. Froehlich 2002, as [Bronnert & Métais](bronnertMetais2023) report it, “suggested that Hyracotherium leporinum from the MP8-9 of England may be the most basal paleotheriid” ([Bronnert & Métais 2023](bronnertMetais2023), p. 313). [Bronnert & Métais](bronnertMetais2023) place it as an equoid of uncertain family (Equoidea, Family incertae sedis), possibly a North American equid: its P2 “lacks the lingual cusps as in most basal equids in North America, suggesting that this taxon might be a North American equid not closely related to European paleotheriids” (p. 313). [Tissier & Smith](tissierSmith2026): “Hyracotherium and many taxa previously referred to as Hyracotherium must be excluded from Equoidea, and even from Hippomorpha (even in the strict consensus tree)” ([Tissier & Smith 2026](tissierSmith2026), p. 4); “The earliest hippomorphs appear slightly later in the Wasatchian with Systemodon or Xenicohippus in North America” (p. 1).',
       sources: ['bronnertMetais2023', 'tissierSmith2026'],
     },
     unread: {
@@ -129,7 +129,7 @@ export const EARLY_FINDS = [
       sources: ['franzen2015'],
     },
     argued: {
-      text: 'Its name and its family. Franzen et al. call it a “European Eocene equoid” (title); Smith et al. list it among the palaeotheres, and note that “E. messelensis is sometimes alternatively considered a sub-species of E. parvulus (Laurillard 1849)” ([Smith et al. 2024](smith2024Messel), p. 933); Remy et al. head the Messel sample “Eurohippus parvulus messelensis” ([Remy et al. 2019](remy2019), p. 568). The palaeotheres themselves “may be paraphyletic” ([Tissier & Smith 2026](tissierSmith2026), p. 4).',
+      text: 'Its name and its family. [Franzen et al.](franzen2015) call it a “European Eocene equoid” (title); [Smith et al.](smith2024Messel) list it among the palaeotheres, and note that “E. messelensis is sometimes alternatively considered a sub-species of E. parvulus (Laurillard 1849)” ([Smith et al. 2024](smith2024Messel), p. 933); [Remy et al.](remy2019) head the Messel sample “Eurohippus parvulus messelensis” ([Remy et al. 2019](remy2019), p. 568). The palaeotheres themselves “may be paraphyletic” ([Tissier & Smith 2026](tissierSmith2026), p. 4).',
       sources: ['franzen2015', 'smith2024Messel', 'remy2019', 'tissierSmith2026'],
     },
     where: pbdb('collection 22701, Messel'),
@@ -140,7 +140,7 @@ export const EARLY_FINDS = [
     animal: 'Propalaeotherium hassiacum Haupt, 1925, a palaeothere',
     stage: 1,
     stageSaid: {
-      text: 'Stage 1, inferred: its toes are not described in the papers read; its genus’s teeth are low-crowned, “brachylophodont” (the genus’s diagnosis, after Remy et al. 2016, in [Remy et al. 2019](remy2019), p. 528).',
+      text: 'Stage 1, inferred: its toes are not described in the papers read; its genus’s teeth are low-crowned, “brachylophodont” (the genus’s diagnosis, emended in 2016, in [Remy et al. 2019](remy2019), p. 528).',
       sources: ['remy2019'],
     },
     row: 'palaeotheres',
@@ -183,7 +183,7 @@ export const EARLY_FINDS = [
       sources: ['kellyMurphey2016'],
     },
     argued: {
-      text: 'The ladder in one sentence, Kelly & Murphey summarising MacFadden 1998: “Orohippus gave rise to Epihippus in the earliest Uintan and the latter gave rise to Duchesnehippus Peterson, 1931, in the Duchesnean. During the late Duchesnean Duchesnehippus gave rise to Mesohippus Marsh, 1875” ([Kelly & Murphey 2016](kellyMurphey2016), p. 8). One species or two: “Hanson (1996) also regarded E. uintensis as a junior synonym of E. gracilis”, but “we follow MacFadden (1980, 1998) and tentatively recognize E. uintensis as specifically distinct from E. gracilis” (p. 18).',
+      text: 'The ladder in one sentence, [Kelly & Murphey](kellyMurphey2016) summarising MacFadden 1998: “Orohippus gave rise to Epihippus in the earliest Uintan and the latter gave rise to Duchesnehippus Peterson, 1931, in the Duchesnean. During the late Duchesnean Duchesnehippus gave rise to Mesohippus Marsh, 1875” ([Kelly & Murphey 2016](kellyMurphey2016), p. 8). One species or two: “Hanson (1996) also regarded E. uintensis as a junior synonym of E. gracilis”, but “we follow MacFadden (1980, 1998) and tentatively recognize E. uintensis as specifically distinct from E. gracilis” (p. 18).',
       sources: ['kellyMurphey2016'],
     },
     where: mapped(
@@ -193,7 +193,7 @@ export const EARLY_FINDS = [
   {
     id: 'propalaeotherium-sudrei-aumelas',
     name: 'The palaeotheres of Aumelas, Europe’s side branch',
-    animal: 'Propalaeotherium sudrei Remy, Krasovec & Marandat, 2016, a palaeothere',
+    animal: 'Propalaeotherium sudrei, named in 2016, a palaeothere',
     stage: 'unknown',
     stageSaid: {
       text: 'Not shown: its teeth are low-crowned, “brachylophodont” (the genus’s diagnosis, [Remy et al. 2019](remy2019), p. 528), but “The post-cranial skeleton is not documented” (p. 555), so whether it had four front toes or three is not known.',

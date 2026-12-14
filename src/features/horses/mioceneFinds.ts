@@ -70,7 +70,7 @@ export const MIOCENE_FINDS = [
       sources: ['hulbertMacFadden1991'],
     },
     argued: {
-      text: 'Ancestor, or side twig? In Stirton’s scheme “‘M.’ primus was regarded as the most primitive species of the subgenus Protohippus (and thus broadly ancestral to Calippus, Pliohippus, and Equus)”; Hulbert & MacFadden’s cladogram “tends to falsify the hypotheses of Stirton and Quinn”, and its own traits “diminish the likelihood that ‘M.’ primus was directly ancestral to any younger clade of horses” ([Hulbert & MacFadden 1991](hulbertMacFadden1991), p. 41). How high-crowned: “Merychippus represents the first hypsodont horse” ([Semprebon, Rivals & Janis 2019](semprebon2019), p. 2), though “the microwear of the various species of Merychippus indicates that they were mixed feeders at best, not specialized grazers” ([Damuth & Janis 2011](damuthJanis2011), p. 753).',
+      text: 'Ancestor, or side twig? In Stirton’s scheme “‘M.’ primus was regarded as the most primitive species of the subgenus Protohippus (and thus broadly ancestral to Calippus, Pliohippus, and Equus)”; [Hulbert & MacFadden’s](hulbertMacFadden1991) cladogram “tends to falsify the hypotheses of Stirton and Quinn”, and its own traits “diminish the likelihood that ‘M.’ primus was directly ancestral to any younger clade of horses” ([Hulbert & MacFadden 1991](hulbertMacFadden1991), p. 41). How high-crowned: “Merychippus represents the first hypsodont horse” ([Semprebon, Rivals & Janis 2019](semprebon2019), p. 2), though “the microwear of the various species of Merychippus indicates that they were mixed feeders at best, not specialized grazers” ([Damuth & Janis 2011](damuthJanis2011), p. 753).',
       sources: ['hulbertMacFadden1991', 'semprebon2019', 'damuthJanis2011'],
     },
     where: pbdb('collection 17920, Greenside Quarry, Sioux County'),
@@ -138,7 +138,7 @@ export const MIOCENE_FINDS = [
     standing: 'stage',
     when: ASHFALL_AGE,
     what: {
-      text: 'A herd died at the waterhole: “individuals of a single death assemblage of Pliohippus pernix from the Ashfall Fossil Beds in Nebraska … although the limb morphology of these fossils has not been studied in a quantitative fashion” ([Janis & Bernor 2019](janisBernor2019), p. 9). McHorse et al.’s specimen, UNSM 52297, is “presumably one of the tridactyl individuals as its recorded TRI is barely less than the included hipparionins” (p. 12). Elsewhere, F:AM 60803, of the “earliest Clarendonian, Cl-1, ca. 13 Ma”, “is quite definitely tridactyl, even though the medial and lateral digits are small” (p. 10), by Janis & Bernor’s own observation.',
+      text: 'A herd died at the waterhole: “individuals of a single death assemblage of Pliohippus pernix from the Ashfall Fossil Beds in Nebraska … although the limb morphology of these fossils has not been studied in a quantitative fashion” ([Janis & Bernor 2019](janisBernor2019), p. 9). [McHorse et al.’s](mchorse2017) specimen, UNSM 52297, is “presumably one of the tridactyl individuals as its recorded TRI is barely less than the included hipparionins” (p. 12). Elsewhere, F:AM 60803, of the “earliest Clarendonian, Cl-1, ca. 13 Ma”, “is quite definitely tridactyl, even though the medial and lateral digits are small” (p. 10), by [Janis & Bernor’s](janisBernor2019) own observation.',
       sources: ['janisBernor2019'],
     },
     size: {
@@ -175,7 +175,7 @@ export const MIOCENE_FINDS = [
       sources: ['sun2022'],
     },
     argued: {
-      text: 'When and where the three-toed horses reached the Old World, three ways. Sun et al.: “According to the current dating of its occurrence in East Asia, Hippotherium weihoense represents the earliest hipparionine in the Old World” ([Sun et al. 2022](sun2022), p. 7), the genus “likely in East Asia (not, as traditionally considered, Europe)” (p. 6). Janis & Bernor: Hippotherium is “known from ca. 11.2Ma in Europe and China” ([Janis & Bernor 2019](janisBernor2019), p. 5), the Old World’s “oldest occurrence being in the Pannonian Basin Zone C between 11.4 and 11.0 Ma” (p. 4). Sun et al. set them side by side: “Vienna Basin Pannonian C: 11.3 Ma; 11.4–11 Ma; Guonigou fauna: 11.5 Ma” (p. 5). How they came is uncertain: “due to the scarcity of occurrences of these earliest Old World hipparionines, particularly along the possible dispersal routes via Northern Eurasia, this scenario should be seen as hypothetical” (p. 7).',
+      text: 'When and where the three-toed horses reached the Old World, three ways. [Sun et al.](sun2022): “According to the current dating of its occurrence in East Asia, Hippotherium weihoense represents the earliest hipparionine in the Old World” ([Sun et al. 2022](sun2022), p. 7), the genus “likely in East Asia (not, as traditionally considered, Europe)” (p. 6). [Janis & Bernor](janisBernor2019): Hippotherium is “known from ca. 11.2Ma in Europe and China” ([Janis & Bernor 2019](janisBernor2019), p. 5), the Old World’s “oldest occurrence being in the Pannonian Basin Zone C between 11.4 and 11.0 Ma” (p. 4). [Sun et al.](sun2022) set them side by side: “Vienna Basin Pannonian C: 11.3 Ma; 11.4–11 Ma; Guonigou fauna: 11.5 Ma” (p. 5). How they came is uncertain: “due to the scarcity of occurrences of these earliest Old World hipparionines, particularly along the possible dispersal routes via Northern Eurasia, this scenario should be seen as hypothetical” (p. 7).',
       sources: ['sun2022', 'janisBernor2019'],
     },
     where: mapped(
@@ -201,7 +201,7 @@ export const MIOCENE_FINDS = [
       sources: ['wolf2012'],
     },
     size: {
-      text: 'From Bernor et al. 1997, as Janis & Bernor report it: “Hippotherium primigenium, a basal Old World hipparionin from Höwenegg (late Miocene of Germany), was of a similar size (BM ∼295kg) to a common zebra (Equus quagga burchelli)” ([Janis & Bernor 2019](janisBernor2019), p. 13).',
+      text: 'From Bernor et al. 1997, as [Janis & Bernor](janisBernor2019) report it: “Hippotherium primigenium, a basal Old World hipparionin from Höwenegg (late Miocene of Germany), was of a similar size (BM ∼295kg) to a common zebra (Equus quagga burchelli)” ([Janis & Bernor 2019](janisBernor2019), p. 13).',
       sources: ['janisBernor2019'],
     },
     argued: {
@@ -216,7 +216,7 @@ export const MIOCENE_FINDS = [
     animal: 'Dinohippus mexicanus, an equin, named in 1950',
     stage: 4,
     stageSaid: {
-      text: 'Stage 4, argued. Its teeth, quoted: “The height of the crown in upper and lower molars is greater than 82.34 mm … Always the cement covers the crown” ([Carranza-Castañeda 2019](carranza2019), p. 14). No toes are known from Dinohippus mexicanus itself; for the genus, one toe in Solounias et al.’s specimen, “There is one dominant central digit III and two lateral splint bones” ([Solounias et al. 2018](solounias2018), p. 6), against “some evidence for the retention of side toes in Dinohippus” ([Janis & Bernor 2019](janisBernor2019), p. 10).',
+      text: 'Stage 4, argued. Its teeth, quoted: “The height of the crown in upper and lower molars is greater than 82.34 mm … Always the cement covers the crown” ([Carranza-Castañeda 2019](carranza2019), p. 14). No toes are known from Dinohippus mexicanus itself; for the genus, one toe in [Solounias et al.’s](solounias2018) specimen, “There is one dominant central digit III and two lateral splint bones” ([Solounias et al. 2018](solounias2018), p. 6), against “some evidence for the retention of side toes in Dinohippus” ([Janis & Bernor 2019](janisBernor2019), p. 10).',
       sources: ['carranza2019', 'solounias2018', 'janisBernor2019'],
     },
     row: 'equins',
@@ -234,7 +234,7 @@ export const MIOCENE_FINDS = [
       sources: ['janisBernor2019', 'carranza2019'],
     },
     argued: {
-      text: 'Ancestor or grade, and its toes. “Dinohippus represents the direct ancestor of Equus” ([Solounias et al. 2018](solounias2018), p. 3), the ladder’s wording; “Dinohippus (paraphyletic with respect to Equus)” ([Janis & Bernor 2019](janisBernor2019), p. 4). Its side toes: “A UNSM specimen (27855) definitively referred to as Dinohippus evidences lateral and medial first phalanges”, and F:AM 116128 “evidences complete (but very slender) medial and lateral metapodials”, though “From its age, it seems more likely that this individual would represent a specimen of Pliohippus” (p. 10). And its genus: Barrón-Ortiz et al. would have “‘Dinohippus’ mexicanus assigned to a new genus” ([Barrón-Ortiz et al. 2019](barronOrtiz2019), p. 10).',
+      text: 'Ancestor or grade, and its toes. “Dinohippus represents the direct ancestor of Equus” ([Solounias et al. 2018](solounias2018), p. 3), the ladder’s wording; “Dinohippus (paraphyletic with respect to Equus)” ([Janis & Bernor 2019](janisBernor2019), p. 4). Its side toes: “A UNSM specimen (27855) definitively referred to as Dinohippus evidences lateral and medial first phalanges”, and F:AM 116128 “evidences complete (but very slender) medial and lateral metapodials”, though “From its age, it seems more likely that this individual would represent a specimen of Pliohippus” (p. 10). And its genus: [Barrón-Ortiz et al.](barronOrtiz2019) would have “‘Dinohippus’ mexicanus assigned to a new genus” ([Barrón-Ortiz et al. 2019](barronOrtiz2019), p. 10).',
       sources: ['solounias2018', 'janisBernor2019', 'barronOrtiz2019'],
     },
     where: pbdb('collection 18737, Rancho El Ocote (Basal), the Rhino layer'),
@@ -260,7 +260,7 @@ export const MIOCENE_FINDS = [
       sources: ['vincelette2023', 'janisBernor2019'],
     },
     argued: {
-      text: 'What the side marks are, argued in print. Solounias et al.: “We propose an alternative interpretation of the Laetoli footprints, where the side impressions represent expansions of the wings of the distal phalanx (our proposed digits I and V)”, the rear impression “was created by a posterior paw” ([Solounias et al. 2018](solounias2018), p. 18). Answered by Vincelette et al.: “we argue that the apparent side hoof impressions in the Laetoli equid trackway do indeed represent digits II and IV” ([Vincelette et al. 2023](vincelette2023), p. 6), and the rear impression “may relate to the particular substrate of Laetoli (soft ash)” (p. 7). C. M. Janis is an author of both that answer and Janis & Bernor 2019; E. Renders, another of its authors, described the Laetoli horse prints in 1984.',
+      text: 'What the side marks are, argued in print. [Solounias et al.](solounias2018): “We propose an alternative interpretation of the Laetoli footprints, where the side impressions represent expansions of the wings of the distal phalanx (our proposed digits I and V)”, the rear impression “was created by a posterior paw” ([Solounias et al. 2018](solounias2018), p. 18). Answered by [Vincelette et al.](vincelette2023): “we argue that the apparent side hoof impressions in the Laetoli equid trackway do indeed represent digits II and IV” ([Vincelette et al. 2023](vincelette2023), p. 6), and the rear impression “may relate to the particular substrate of Laetoli (soft ash)” (p. 7). C. M. Janis is an author of both that answer and [Janis & Bernor 2019](janisBernor2019); E. Renders, another of its authors, described the Laetoli horse prints in 1984.',
       sources: ['solounias2018', 'vincelette2023'],
     },
     where: pbdb(

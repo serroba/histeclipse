@@ -3,8 +3,8 @@
  * the first "horse" a horse; grass or grit, why the crowns grew tall; why the side toes were lost;
  * whether all five fingers are still there; what Equus is; why horses vanished from the Americas;
  * and Botai, herded or hunted. Each side in its own papers' words. The ladder is Marsh's, Matthew's
- * and Stirton's; no paper read calls Simpson's scheme a ladder, and Janis & Bernor and MacFadden
- * put him with the bush. Strömberg 2006 was not read: it is given only as Damuth & Janis give it.
+ * and Stirton's; no paper read calls Simpson's scheme a ladder, and [Janis & Bernor](janisBernor2019) and MacFadden
+ * put him with the bush. Strömberg 2006 was not read: it is given only as [Damuth & Janis](damuthJanis2011) give it.
  *
  * Pure.
  */
@@ -49,11 +49,11 @@ export const DISPUTES: readonly Dispute[] = [
     title: 'Is the first “horse” a horse?',
     claims: [
       {
-        text: 'A palaeothere. Froehlich 2002, as Bronnert & Métais report it, “suggested that Hyracotherium leporinum from the MP8-9 of England may be the most basal paleotheriid that diversified subsequently and exclusively in Europe, whereas equids would have originated and diversified in North America during the early Eocene” ([Bronnert & Métais 2023](bronnertMetais2023), p. 313).',
+        text: 'A palaeothere. Froehlich 2002, as [Bronnert & Métais](bronnertMetais2023) report it, “suggested that Hyracotherium leporinum from the MP8-9 of England may be the most basal paleotheriid that diversified subsequently and exclusively in Europe, whereas equids would have originated and diversified in North America during the early Eocene” ([Bronnert & Métais 2023](bronnertMetais2023), p. 313).',
         sources: ['bronnertMetais2023'],
       },
       {
-        text: 'An equoid, possibly a horse. Bronnert & Métais place Hyracotherium as an equoid of uncertain family, “suggesting that this taxon might be a North American equid not closely related to European paleotheriids” ([Bronnert & Métais 2023](bronnertMetais2023), p. 313), and keep Sifrhippus in the horse family (p. 289).',
+        text: 'An equoid, possibly a horse. [Bronnert & Métais](bronnertMetais2023) place Hyracotherium as an equoid of uncertain family, “suggesting that this taxon might be a North American equid not closely related to European paleotheriids” ([Bronnert & Métais 2023](bronnertMetais2023), p. 313), and keep Sifrhippus in the horse family (p. 289).',
         sources: ['bronnertMetais2023'],
       },
       {
@@ -71,7 +71,7 @@ export const DISPUTES: readonly Dispute[] = [
         sources: ['macfadden2005'],
       },
       {
-        text: 'The timing. Strömberg 2006, not read here, as Damuth & Janis give it: “Strömberg (2006) provides palaeobotanical evidence from plant phytoliths for the presence of extensive grasslands in North America considerably earlier in the Miocene, at around 22 Ma. This discovery resulted in a perceived problem … an apparent ‘adaptive lag’” ([Damuth & Janis 2011](damuthJanis2011), p. 752). They answer that “moderate hypsodonty in equids is indeed coincident with the appearance of grasslands, but the acquisition of a greater degree of hypsodonty occurs considerably later than the initial radiation of the Equinae” (p. 753), and that “soil consumption, rather than the consumption of grass plants per se, may be the missing piece of the puzzle” (p. 733).',
+        text: 'The timing. Strömberg 2006, not read here, as [Damuth & Janis](damuthJanis2011) give it: “Strömberg (2006) provides palaeobotanical evidence from plant phytoliths for the presence of extensive grasslands in North America considerably earlier in the Miocene, at around 22 Ma. This discovery resulted in a perceived problem … an apparent ‘adaptive lag’” ([Damuth & Janis 2011](damuthJanis2011), p. 752). They answer that “moderate hypsodonty in equids is indeed coincident with the appearance of grasslands, but the acquisition of a greater degree of hypsodonty occurs considerably later than the initial radiation of the Equinae” (p. 753), and that “soil consumption, rather than the consumption of grass plants per se, may be the missing piece of the puzzle” (p. 733).',
         sources: ['damuthJanis2011'],
       },
       {
@@ -107,7 +107,7 @@ export const DISPUTES: readonly Dispute[] = [
     title: 'Are all five fingers still there?',
     claims: [
       {
-        text: 'A claim: Solounias et al. “propose that all five digits are partially present in the modern adult forelimb”: “Metacarpals II and IV each exhibit a ventral ridge, which we suggest represents the undifferentiated digits I and V” ([Solounias et al. 2018](solounias2018), p. 1), in “an hourglass pattern of reduction where the proximal- and distal-most parts of the digits are retained” (p. 2).',
+        text: 'A claim: [Solounias et al.](solounias2018) “propose that all five digits are partially present in the modern adult forelimb”: “Metacarpals II and IV each exhibit a ventral ridge, which we suggest represents the undifferentiated digits I and V” ([Solounias et al. 2018](solounias2018), p. 1), in “an hourglass pattern of reduction where the proximal- and distal-most parts of the digits are retained” (p. 2).',
         sources: ['solounias2018'],
       },
       {
