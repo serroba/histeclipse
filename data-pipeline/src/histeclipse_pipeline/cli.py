@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 
 from histeclipse_pipeline.aadr import fetch_genomes
 from histeclipse_pipeline.amoc import fetch_amoc
+from histeclipse_pipeline.apes import fetch_apes
 from histeclipse_pipeline.ar6_sealevel import fetch_ar6_sealevel
 from histeclipse_pipeline.archaeoglobe import fetch_ways
 from histeclipse_pipeline.asteroids import fetch_asteroids
@@ -482,6 +483,12 @@ def grasslands(args: Arguments) -> int:  # pragma: no cover - needs network acce
     """Write Grasses and grasslands' finds' places, and where each lay at its time (PALEOMAP)."""
     count = fetch_grasslands(args.out)
     return _say(f"wrote {count} grassland finds' places to {args.out}")
+
+
+def apes(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write Our ape ancestors before Homo's finds' places, and where each lay then (PALEOMAP)."""
+    count = fetch_apes(args.out)
+    return _say(f"wrote {count} ape finds' places to {args.out}")
 
 
 def flight(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1396,6 +1403,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "grasslands": (
         grasslands,
         "write Grasses and grasslands' finds' places, and where each lay then (PALEOMAP)",
+        "output JSON file",
+    ),
+    "apes": (
+        apes,
+        "write Our ape ancestors before Homo's finds' places, and where each lay then (PALEOMAP)",
         "output JSON file",
     ),
     "flight": (

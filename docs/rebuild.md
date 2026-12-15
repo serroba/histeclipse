@@ -23,6 +23,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | --- | --- | --- | --- | --- |
 | `histeclipse-first-animals-before-maps` | carry the first animals' finds older than the elevation maps on the continents drawn there ([Cao et al. 2024](https://doi.org/10.1016/j.gsf.2024.101922)) | `public/data/first-animals.json` | nothing | none |
 | `histeclipse-pipeline amoc` | write the AMOC measured at 26.5°N (RAPID) beside reconstructions that disagree | `public/data/amoc` | `doi.org`<br>`rapid.ac.uk`<br>`raw.githubusercontent.com`<br>`static-content.springer.com` | none |
+| `histeclipse-pipeline apes` | write Our ape ancestors before Homo's finds' places, and where each lay then (PALEOMAP) | `public/data/apes.json` | `gws.gplates.org` | none |
 | `histeclipse-pipeline ar6-sealevel` | write sea level projected to 2150 by SSP (IPCC AR6, [Garner et al. 2021](https://doi.org/10.5281/zenodo.5914709)) | `public/data/sealevel-projections` | `doi.org`<br>`zenodo.org` | none |
 | `histeclipse-pipeline asteroids` | fit the orbits of the main belt's asteroids 100 km across or more to JPL Horizons | `public/data/asteroids.json`<br>`test-vectors/asteroids.json` | `ssd-api.jpl.nasa.gov`<br>`ssd.jpl.nasa.gov` | none |
 | `histeclipse-pipeline atmosphere` | write CO2 and methane from Antarctic ice cores, and CO2 measured at Mauna Loa (NOAA) | `public/data/atmosphere.json` | `gml.noaa.gov`<br>`www.ncei.noaa.gov` | none |

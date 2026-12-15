@@ -424,6 +424,14 @@ const CONTRACTS: readonly Contract[] = [
     files: ['grasslands.json'],
   },
   {
+    id: 'apes',
+    title: 'Places of the apes before Homo’s finds',
+    description:
+      'Where each find of the Our ape ancestors before Homo story was made, from Danuvius, an ape outside the hominins, about 12 million years ago, through Toumaï, Orrorin, Ardi, the Laetoli footprints, Lucy and Little Foot, to Australopithecus sediba about 2 million years ago: from Smith & Reynolds 2026, the papers, the Paleobiology Database or the World Heritage list; each place with its position every 5 million years back on the PALEOMAP reconstruction.',
+    schema: StoryFindsSchema,
+    files: ['apes.json'],
+  },
+  {
     id: 'snowball',
     title: 'Places of the snowball glaciations',
     description:
