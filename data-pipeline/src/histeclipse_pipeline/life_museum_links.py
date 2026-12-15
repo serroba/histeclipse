@@ -9,10 +9,14 @@ museum has a page for it, and `museums`, each holder's place and home page.
 
 Nothing is fetched from the museums themselves: their addresses are as GBIF gives them, with
 `http://` written as `https://`, and an address to a machine of the museum's own (`localhost`)
-left out.
+left out. One museum is the exception: the Natural History Museum, London, gives GBIF only the
+bare identifier of each specimen, and publishes each specimen's page at
+`https://data.nhm.ac.uk/object/<identifier>`, so for its collection dataset the page is said
+from the identifier (#1773).
 """
 
 import json
+import re
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from typing import TYPE_CHECKING, cast
@@ -37,9 +41,19 @@ def web_address(said: object) -> str | None:
     return parts._replace(scheme="https").geturl()
 
 
+NHM_SPECIMENS = "7e380070-f762-11e1-a439-00145eb45e9a"
+"""The Natural History Museum (London) collection specimens dataset at GBIF."""
+
+_UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+
+
 def source_of(record: dict[str, object]) -> str | None:
     """Find the specimen's own page at its museum, where GBIF's record gives one."""
-    return web_address(record.get("references")) or web_address(record.get("occurrenceID"))
+    said = record.get("occurrenceID")
+    found = web_address(record.get("references")) or web_address(said)
+    if found or record.get("datasetKey") != NHM_SPECIMENS or not isinstance(said, str):
+        return found
+    return f"https://data.nhm.ac.uk/object/{said}" if _UUID.fullmatch(said) else None
 
 
 def place_of(organisation: dict[str, object]) -> dict[str, Json]:
