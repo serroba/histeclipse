@@ -18,7 +18,7 @@ import { SHOWN } from './notes';
 import { STAGES, stageLine } from './stages';
 
 /** Where the story opens: Messel, about 47.6 million years ago, as the plates had it. */
-const STORY_VIEW = 'layers=horses&ma=47.64&scale=all&cam=4.8,47.2,2.4';
+const STORY_VIEW = 'layers=horses&ma=47.64&scale=all&cam=47.2,4.8,2.4';
 
 /**
  * The years the finds cover, astronomical: the PETM, about 56 million years ago, to the horses of
