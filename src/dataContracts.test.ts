@@ -416,6 +416,14 @@ const CONTRACTS: readonly Contract[] = [
     files: ['horses.json'],
   },
   {
+    id: 'grasslands',
+    title: 'Places of the grasslands’ finds',
+    description:
+      'Where each find of the Grasses and grasslands story was made, from grass on a dinosaur’s teeth in the Early Cretaceous to C4 grasses on the Great Plains since the last glaciation: from its paper, PANGAEA, the Paleobiology Database or Wikidata; each place with its position every 5 million years back on the PALEOMAP reconstruction, a drilling site carried with the coast it lies off.',
+    schema: StoryFindsSchema,
+    files: ['grasslands.json'],
+  },
+  {
     id: 'snowball',
     title: 'Places of the snowball glaciations',
     description:

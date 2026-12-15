@@ -58,6 +58,7 @@ from histeclipse_pipeline.fossils import fetch_fossils
 from histeclipse_pipeline.galactic_centre_pictures import (
     fetch_pictures as fetch_galactic_centre_pictures,
 )
+from histeclipse_pipeline.grasslands import fetch_grasslands
 from histeclipse_pipeline.gw150914 import fetch_gw150914
 from histeclipse_pipeline.gw170817 import fetch_gw170817
 from histeclipse_pipeline.heliosphere import fetch_heliosphere
@@ -475,6 +476,12 @@ def horses(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Write Horses, not a straight line's finds' places, and where each lay at its time."""
     count = fetch_horses(args.out)
     return _say(f"wrote {count} horse finds' places to {args.out}")
+
+
+def grasslands(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write Grasses and grasslands' finds' places, and where each lay at its time (PALEOMAP)."""
+    count = fetch_grasslands(args.out)
+    return _say(f"wrote {count} grassland finds' places to {args.out}")
 
 
 def flight(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1384,6 +1391,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     "horses": (
         horses,
         "write Horses, not a straight line's finds' places, and where each lay then (PALEOMAP)",
+        "output JSON file",
+    ),
+    "grasslands": (
+        grasslands,
+        "write Grasses and grasslands' finds' places, and where each lay then (PALEOMAP)",
         "output JSON file",
     ),
     "flight": (

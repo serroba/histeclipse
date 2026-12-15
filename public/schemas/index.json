@@ -364,6 +364,14 @@
       ]
     },
     {
+      "id": "grasslands",
+      "title": "Places of the grasslands’ finds",
+      "schema": "grasslands.schema.json",
+      "files": [
+        "grasslands.json"
+      ]
+    },
+    {
       "id": "gw150914",
       "title": "GW150914 as LIGO measured it",
       "schema": "gw150914.schema.json",
