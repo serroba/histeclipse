@@ -10,6 +10,7 @@
   "archibaldBryant1988": "NASA technical report, no DOI issued",
   "bajpaiThewissen2000": "A Current Science article from 2000 with no DOI assigned; linked through its JSTOR record.",
   "barsbold2000": "journal article from 2000, published without a DOI",
+  "beauvilain2008": "A South African Journal of Science commentary (2008), with no DOI; linked to its page on SciELO South Africa.",
   "bessedik2023": "Bulletin du Service Géologique de l’Algérie (2023), published without a DOI; linked to its HAL record.",
   "bgeSmall": "software or web service",
   "birrCastle": "maker's web page or document",
@@ -102,6 +103,7 @@
   "keplerPressKit": "maker's web page or document",
   "kingsclereWikidata": "Wikidata item",
   "krystyn2009": "Austrian Journal of Earth Sciences, 2009, published without a DOI; linked to the journal’s PDF.",
+  "kuhn2016": "A Palaeontologia africana paper (2016), published without a DOI; linked to its handle in the University of the Witwatersrand’s repository.",
   "lalDetectors": "maker's web page or document",
   "leinfelder1997": "Proceedings of the 8th International Coral Reef Symposium (1997), published without a DOI; linked to the author’s copy.",
   "lodeSitePhoto": "A photograph published on Wikimedia Commons; no DOI is assigned.",
@@ -217,6 +219,7 @@
   "svp2020": "maker's web page or document",
   "svsEarthrise": "maker's web page or document",
   "sydneyWikidata": "Wikidata item",
+  "taungWikidata": "Wikidata item",
   "thomasson1979": "A Kansas Geological Survey Bulletin (1979), published without a DOI; linked to the Survey’s web edition.",
   "timmermann": "data server for a model run; no DOI for the data (the paper: doi:10.1038/nature19365)",
   "tzdb": "public-domain database distributed by IANA; no DOI issued",
@@ -229,6 +232,7 @@
   "vsop87": "journal article from 1988 (A&A), published without a DOI",
   "ward2023": "An MSc thesis (University of Cincinnati, 2023) with no DOI; linked to its OhioLINK record.",
   "wikimediaCommons": "image or texture",
+  "wolpoff2006": "A PaleoAnthropology paper (2006), published without a DOI; linked to its page at the journal.",
   "xinhangWikidata": "Wikidata item",
   "yaleBrightStar": "catalogue from 1991, distributed by CDS without a DOI"
 }

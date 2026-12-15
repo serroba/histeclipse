@@ -1,0 +1,18 @@
+/* The apes' colours (#1786), by how each walked: upright on the ground amber, upright with
+   climbing green, argued violet with a dashed outline (`ui/storyFinds.css`). The globe's marks,
+   the figure's dots and its key take them. */
+
+.empire-label.ape-mark.is-walk-ground,
+.ape-dot.is-walk-ground {
+  --find: rgb(232 176 70);
+}
+
+.empire-label.ape-mark.is-walk-climbing,
+.ape-dot.is-walk-climbing {
+  --find: rgb(100 195 120);
+}
+
+.empire-label.ape-mark.is-walk-argued,
+.ape-dot.is-walk-argued {
+  --find: rgb(190 130 230);
+}
