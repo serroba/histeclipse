@@ -474,5 +474,9 @@
   },
   "src/features/grasslands/view.test.ts": {
     "Marino & Hill": "A test’s expected link label, the registry’s own name for Kingston, Marino & Hill 1994, split by the scan."
+  },
+  "src/features/apes/view.test.ts": {
+    "Daver et al.": "A test’s expected link label, the registry’s own name for Daver et al. 2022, split by the scan.",
+    "Macchiarelli et al.": "A test’s expected link label, the registry’s own name for Macchiarelli et al. 2020, split by the scan."
   }
 }

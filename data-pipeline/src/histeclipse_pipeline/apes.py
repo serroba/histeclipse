@@ -7,7 +7,7 @@ full text (or in a later paper that stands in for an unreadable first descriptio
 sources kept on the site's side (``src/features/apes/finds.ts``). Here only where each was found and
 its age.
 
-A place is the one Smith & Reynolds 2026 audit from its papers (Kapsomin, Aramis ARA-VP-6), the one
+A place is the one [Smith & Reynolds 2026](doi:10.5334/joad.239) audit from its papers (Kapsomin, Aramis ARA-VP-6), the one
 its field leader gives inside the range its describers published (TM 266, Beauvilain 2008, as
 Macchiarelli et al. 2020 cite it), a point converted from its paper's UTM grid (the Burtele foot),
 the Paleobiology Database collection it is entered under (col:N), or, for the Taung child, the
@@ -38,7 +38,8 @@ if TYPE_CHECKING:
 
 CREDIT = (
     "Our ape ancestors before Homo: the finds compiled for this site from the papers each find's "
-    "card cites, placed where Smith & Reynolds 2026, the papers, the Paleobiology Database or the "
+    "card cites, placed where an audited dataset of hominin localities, the papers, the "
+    "Paleobiology Database or the "
     "World Heritage list give; places when they lived from the PALEOMAP model (Scotese) by the "
     "GPlates Web Service (EarthByte)"
 )
@@ -79,14 +80,14 @@ SITES: tuple[Site, ...] = (
         0.752917,
         35.874972,
         5.9,
-    ),  # Smith & Reynolds 2026 row 14d; 5.83 or 5.89 Ma (Pickford 2002)
+    ),  # the audited dataset, row 14d; 5.83 or 5.89 Ma (Pickford 2002)
     Site(
         "ardi-aramis",
         "Aramis, locality ARA-VP-6, Middle Awash, Afar, Ethiopia",
         10.479,
         40.43767,
         4.4,
-    ),  # Smith & Reynolds 2026 row 4b; 4.4 Ma
+    ),  # the audited dataset, row 4b; 4.4 Ma
     Site(
         "little-foot",
         "Silberberg Grotto, Sterkfontein, South Africa",

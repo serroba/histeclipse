@@ -31,7 +31,7 @@ export const EARLIEST_FINDS = [
       sources: ['almecija2021', 'daver2022', 'williams2026'],
     },
     who: {
-      text: 'The “for” side is its describers’, unread here, and their reply, [Böhme et al. 2020](doi:10.1038/s41586-020-2737-3), unread too; so its own words are not on this card. Williams et al. 2020 and 2026 share authors (Williams, Meyer).',
+      text: 'The “for” side is its describers’, unread here, and their reply, [Böhme et al. 2020](doi:10.1038/s41586-020-2737-3), unread too; so its own words are not on this card. [Williams et al. 2020](doi:10.1038/s41586-020-2736-4) and [2026](williams2026) share authors (Williams, Meyer).',
       sources: ['williams2026'],
     },
     when: {
@@ -127,7 +127,7 @@ export const EARLIEST_FINDS = [
       sources: ['almecija2013', 'harcourtSmith2010', 'macchiarelli2020'],
     },
     who: {
-      text: 'The human-like reading and the climbing are its describers’ ([Pickford et al. 2002](pickford2002), [Senut 2020](senut2020)); the readings that differ are other teams’ ([Almécija et al. 2013](almecija2013); Richmond & Jungers, as reported). That it walked upright is widely accepted; how is argued, so it is dashed, as ruled.',
+      text: 'The human-like reading and the climbing are its describers’ ([Pickford et al. 2002](pickford2002), [Senut 2020](senut2020)); the readings that differ are other teams’ ([Almécija et al. 2013](almecija2013); [Richmond & Jungers 2008](doi:10.1126/science.1154197), as reported). That it walked upright is widely accepted; how is argued, so it is dashed, as ruled.',
       sources: ['pickford2002', 'senut2020', 'almecija2013'],
     },
     when: {

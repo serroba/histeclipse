@@ -65,7 +65,7 @@ export const SOUTH_FINDS = [
       sources: ['crompton2024'],
     },
     unread: {
-      text: 'The first cosmogenic date, [Granger et al. 2015](doi:10.1038/nature14268); its skull’s description, [Clarke & Kuman 2019](doi:10.1016/j.jhevol.2019.06.005); the first report of its foot, of 1995; and the reply to Kramers & Dirks.',
+      text: 'The first cosmogenic date, [Granger et al. 2015](doi:10.1038/nature14268); its skull’s description, [Clarke & Kuman 2019](doi:10.1016/j.jhevol.2019.06.005); the first report of its foot, of 1995; and the reply to [Kramers & Dirks 2017](kramersDirks2017).',
       sources: ['granger2022', 'crompton2024'],
     },
     where: STERKFONTEIN,

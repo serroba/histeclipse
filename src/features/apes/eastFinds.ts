@@ -72,7 +72,7 @@ export const EAST_FINDS = [
       sources: ['masao2016'],
     },
     where: LAETOLI(
-      '“The new Site S (situated within Locality 8) is located about 150 m to the south of Site G” (Masao et al. 2016, p. 4)',
+      '“The new Site S (situated within Locality 8) is located about 150 m to the south of Site G” as [Masao et al. 2016](masao2016) put it (p. 4)',
     ),
   },
   {
