@@ -25,6 +25,7 @@ import { DINOSAURS_STORY, dinosaursFeature } from './dinosaurs';
 import { REEFS_STORY, reefsFeature } from './reefs';
 import { HORSES_STORY, horsesFeature } from './horses';
 import { GRASSLANDS_STORY, grasslandsFeature } from './grasslands';
+import { APES_STORY, apesFeature } from './apes';
 import { fossilsFeature } from './fossils';
 import { genomesFeature } from './genomes';
 import { humansFeature } from './humans';
@@ -82,6 +83,7 @@ export const FINDER_STORIES: readonly FinderStory[] = [
   REEFS_STORY,
   HORSES_STORY,
   GRASSLANDS_STORY,
+  APES_STORY,
 ];
 
 export const FEATURES: readonly Feature[] = [
@@ -102,6 +104,7 @@ export const FEATURES: readonly Feature[] = [
   reefsFeature,
   horsesFeature,
   grasslandsFeature,
+  apesFeature,
   snowballFeature,
   spacecraftFeature,
   asteroidsFeature,
