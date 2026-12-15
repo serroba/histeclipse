@@ -7,8 +7,8 @@ full text (or in a later paper that stands in for an unreadable first descriptio
 sources kept on the site's side (``src/features/apes/finds.ts``). Here only where each was found and
 its age.
 
-A place is the one [Smith & Reynolds 2026](doi:10.5334/joad.239) audit from its papers (Kapsomin, Aramis ARA-VP-6), the one
-its field leader gives inside the range its describers published (TM 266, Beauvilain 2008, as
+A place is the one [Smith & Reynolds 2026](doi:10.5334/joad.239) audit from its papers
+(Kapsomin, Aramis ARA-VP-6), the one its field leader gives inside the range its describers published (TM 266, Beauvilain 2008, as
 Macchiarelli et al. 2020 cite it), a point converted from its paper's UTM grid (the Burtele foot),
 the Paleobiology Database collection it is entered under (col:N), or, for the Taung child, the
 point of the World Heritage component for its site, which agrees with Kuhn et al. 2016's map; the
