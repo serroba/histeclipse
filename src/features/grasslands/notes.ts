@@ -2,7 +2,7 @@
  * What the grasslands story says beside its finds (#1781): what the finds show, the story's plain
  * points, each with its backing; and what could not be read. The disputes, both ways, are
  * `disputes.ts`'s. Three papers whose copies were found only on third-party hosts are cited by
- * their DOIs, never quoted: Cerling et al. 1997, Herbert et al. 2016 and Bond 2008.
+ * their DOIs, never quoted, as `UNREAD` says.
  *
  * Pure.
  */
