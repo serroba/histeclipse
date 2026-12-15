@@ -47,6 +47,7 @@ import dinosaurs from './whys/dinosaurs.json' with { type: 'json' };
 import reefs from './whys/reefs.json' with { type: 'json' };
 import horses from './whys/horses.json' with { type: 'json' };
 import grasslands from './whys/grasslands.json' with { type: 'json' };
+import apes from './whys/apes.json' with { type: 'json' };
 import snowball from './whys/snowball.json' with { type: 'json' };
 import formation from './whys/formation.json' with { type: 'json' };
 import impacts from './whys/impacts.json' with { type: 'json' };
@@ -151,4 +152,5 @@ export const WHYS_CONTENT = {
   reefs,
   horses,
   grasslands,
+  apes,
 };
