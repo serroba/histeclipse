@@ -3,7 +3,7 @@
   "sources": ["wikimediaCommons"],
   "credit": "Wikimedia Commons; each picture by its author, under its licence",
   "licence": "Each picture under its own free licence, stated with it: public domain, CC0, CC BY or CC BY-SA",
-  "accessed": "2026-12-14",
+  "accessed": "2026-12-15",
   "changes": "Nothing of the pictures is copied: each file's thumbnail address at 640 pixels, its size, author, licence and file page; a file without a free licence is left out",
   "files": {
     "2014-07-28 13 05 39 View from the east into the fossil shelter in Berlin–Ichthyosaur State Park, Nevada.JPG": {
@@ -366,6 +366,15 @@
       "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
       "filePage": "https://commons.wikimedia.org/wiki/File:Epidexipteryx_hui_Holotype_IVPP.jpg"
     },
+    "Equijubus maxilla.jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Equijubus_maxilla.jpg/960px-Equijubus_maxilla.jpg",
+      "width": 640,
+      "height": 347,
+      "artist": "Michael Pittman​, Xing Xu, Jason R Ali, Rui Pei, Waisum Ma, Jin Meng, Shundong Bi",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Equijubus_maxilla.jpg"
+    },
     "Estonian Museum of Natural History Specimen No 175780 photo (g308 g308-1 1 jpg).jpg": {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Estonian_Museum_of_Natural_History_Specimen_No_175780_photo_%28g308_g308-1_1_jpg%29.jpg/960px-Estonian_Museum_of_Natural_History_Specimen_No_175780_photo_%28g308_g308-1_1_jpg%29.jpg",
       "width": 640,
@@ -528,6 +537,15 @@
       "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
       "filePage": "https://commons.wikimedia.org/wiki/File:Jianianhualong_tengi_holotype_fossil.jpg"
     },
+    "John Day River, Kimberly - DPLA - a8c1cb1d0dee91aa8e4e7c420acc9693.jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/John_Day_River%2C_Kimberly_-_DPLA_-_a8c1cb1d0dee91aa8e4e7c420acc9693.jpg/960px-John_Day_River%2C_Kimberly_-_DPLA_-_a8c1cb1d0dee91aa8e4e7c420acc9693.jpg",
+      "width": 640,
+      "height": 956,
+      "artist": "Gary Halvorson, Oregon State Archives",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:John_Day_River,_Kimberly_-_DPLA_-_a8c1cb1d0dee91aa8e4e7c420acc9693.jpg"
+    },
     "Kenneth J. Lacovara and Dreadnoughtus.jpg": {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Kenneth_J._Lacovara_and_Dreadnoughtus.jpg/960px-Kenneth_J._Lacovara_and_Dreadnoughtus.jpg",
       "width": 640,
@@ -545,6 +563,15 @@
       "licence": "CC BY-SA 2.0",
       "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
       "filePage": "https://commons.wikimedia.org/wiki/File:Kulindadromeus_elements.jpg"
+    },
+    "Lameta Formation at Bara Simla (GeoDIL number - 85).jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Lameta_Formation_at_Bara_Simla_%28GeoDIL_number_-_85%29.jpg/960px-Lameta_Formation_at_Bara_Simla_%28GeoDIL_number_-_85%29.jpg",
+      "width": 640,
+      "height": 427,
+      "artist": "Joseph H. Hartman",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Lameta_Formation_at_Bara_Simla_(GeoDIL_number_-_85).jpg"
     },
     "Leviathanochelys.png": {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Leviathanochelys.png/960px-Leviathanochelys.png",
@@ -708,6 +735,15 @@
       "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
       "filePage": "https://commons.wikimedia.org/wiki/File:Ophiacodon_FMNH.jpg"
     },
+    "Orrorin localities.jpg": {
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Orrorin_localities.jpg/960px-Orrorin_localities.jpg",
+      "width": 640,
+      "height": 685,
+      "artist": "Chartep",
+      "licence": "CC BY-SA 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Orrorin_localities.jpg"
+    },
     "Ossirarus holotype UMZC 2016.3.png": {
       "src": "https://upload.wikimedia.org/wikipedia/commons/4/44/Ossirarus_holotype_UMZC_2016.3.png",
       "width": 640,
@@ -815,6 +851,15 @@
       "licence": "CC BY 4.0",
       "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
       "filePage": "https://commons.wikimedia.org/wiki/File:Rhamphorhynchus_YPM.jpg"
+    },
+    "Rhynchippus equinus - upper palate and dentition - Sarmiento Formation, Argentina.jpg": {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Rhynchippus_equinus_-_upper_palate_and_dentition_-_Sarmiento_Formation%2C_Argentina.jpg",
+      "width": 640,
+      "height": 524,
+      "artist": "Martínez et al. 2016",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "filePage": "https://commons.wikimedia.org/wiki/File:Rhynchippus_equinus_-_upper_palate_and_dentition_-_Sarmiento_Formation,_Argentina.jpg"
     },
     "Rhyniognatha hirsti BMNH IN. 38234.png": {
       "src": "https://upload.wikimedia.org/wikipedia/commons/3/31/Rhyniognatha_hirsti_BMNH_IN._38234.png",
