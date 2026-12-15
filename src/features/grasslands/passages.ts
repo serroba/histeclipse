@@ -18,7 +18,7 @@ import { GRASS_FINDS, type GrassFind } from './finds';
 import { SHOWN } from './notes';
 
 /** Where the story opens: Nebraska, about 23.5 million years ago, as the plates had it. */
-const STORY_VIEW = 'layers=grasslands&ma=23.5&scale=all&cam=43.6,-97.1,2.4';
+const STORY_VIEW = 'layers=grasslands&ma=23.5&scale=all&cam=43.6,-98.4,2.4';
 
 /**
  * The years the finds cover, astronomical: the Albian, about 113 million years ago, to today's
@@ -64,7 +64,7 @@ function storyPassage(): Passage {
       {
         body: 'earth',
         // Where the plates had Monroe Creek Canyon, not a place of today's map.
-        at: [43.6, -97.1],
+        at: [43.6, -98.4],
         // The years the finds cover, astronomical: what is written about a place today is not.
         when: [STORY_YEARS.from, STORY_YEARS.to],
         label: 'Monroe Creek Canyon, Nebraska',

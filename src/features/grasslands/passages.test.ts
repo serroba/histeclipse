@@ -23,7 +23,7 @@ describe('the grasslands as passages for search (#1781)', () => {
   it('open the story over Nebraska on the whole span, the layer on, and name the key', () => {
     expect(passages[0]?.anchors).toEqual([
       expect.objectContaining({
-        view: 'layers=grasslands&ma=23.5&scale=all&cam=43.6,-97.1,2.4',
+        view: 'layers=grasslands&ma=23.5&scale=all&cam=43.6,-98.4,2.4',
       }),
     ]);
     expect(passages[0]?.text).toContain('fossil soils');
