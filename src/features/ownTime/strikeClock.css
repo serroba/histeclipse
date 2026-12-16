@@ -51,6 +51,14 @@
   }
 }
 
+/* On a phone the clock unfolded (after More) stops under the top bar, so Layers stays in reach
+   and comes above it (#1700, #1459). */
+@media (max-width: 699px) {
+  .strike-clock {
+    max-height: calc(100dvh - var(--free-top, 0px) - 24px);
+  }
+}
+
 .strike-clock header {
   display: flex;
   align-items: center;
