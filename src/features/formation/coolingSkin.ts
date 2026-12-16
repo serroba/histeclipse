@@ -34,7 +34,11 @@ export const CLOUD_RADIUS = 1.015;
 /** How long the drawing takes to reach a new moment, seconds of real time: about this, eased. */
 const SETTLE_SECONDS = 0.8;
 
-/** How long an ocean-boiling impact plays on the skin, seconds of real time (#1732). */
+/**
+ * How long an ocean-boiling impact plays on the skin, seconds of real time (#1732), a late frame
+ * counted as a fifth of a second: a stall as the impact strikes (a slow machine compiling its
+ * effect) would otherwise end the boiling before it is ever drawn (#1459).
+ */
 const BOIL_SECONDS = 5;
 
 /**
@@ -270,8 +274,8 @@ function createEasing(
   drawn: (boiling: boolean) => void,
 ): { toward(surface: Surface | null, boil?: number | null): void; stop(): void } {
   let target: Surface | null = null;
-  // The boiling playing: which, and when it began, ms.
-  let boil: { readonly id: number; readonly start: number } | null = null;
+  // The boiling playing: which, and how far through it the frames have come, seconds.
+  let boil: { readonly id: number; played: number } | null = null;
   let last: number | null = null;
   let frame: number | null = null;
   const settle = (now: number): void => {
@@ -281,7 +285,8 @@ function createEasing(
     last = now;
     if (!lessMotion.matches) churn.value += seconds;
     const keep = lessMotion.matches ? 0 : Math.exp(-seconds / (SETTLE_SECONDS / 3));
-    const through = boil === null ? 1 : (now - boil.start) / (BOIL_SECONDS * 1000);
+    if (boil !== null) boil.played += seconds;
+    const through = boil === null ? 1 : boil.played / BOIL_SECONDS;
     const toward = through < 1 ? boiled(target, Math.max(0, through)) : target;
     let moving = through < 1;
     for (const name of DRAWN) {
@@ -308,7 +313,7 @@ function createEasing(
       }
       // A boiling newly passed plays; moved back before it, it stops. Never with less motion.
       if (passed === null || lessMotion.matches) boil = null;
-      else if (boil?.id !== passed) boil = { id: passed, start: performance.now() };
+      else if (boil?.id !== passed) boil = { id: passed, played: 0 };
       // Shown afresh: straight to the moment, not eased in from the last time it was shown.
       if (target === null) for (const name of DRAWN) values[name].value = surface[name];
       target = surface;
