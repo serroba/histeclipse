@@ -151,8 +151,13 @@ test('the songbirds’ story tells what DNA says beside the fossils, and draws t
     // Within what DNA says: the doors in the literature are told in a section of their own.
     const studies = panel.locator('.life-spread .life-spread-view h4');
     await expect(studies).toHaveCount(2);
-    await expect(studies.nth(0).getByRole('link', { name: 'Oliveros et al. 2019' })).toBeAttached();
-    await expect(studies.nth(1).getByRole('link', { name: 'Moyle et al. 2016' })).toBeAttached();
+    // Folded on a phone, the links are hidden, so they are looked for among hidden ones too.
+    await expect(
+      studies.nth(0).getByRole('link', { name: 'Oliveros et al. 2019', includeHidden: true }),
+    ).toBeAttached();
+    await expect(
+      studies.nth(1).getByRole('link', { name: 'Moyle et al. 2016', includeHidden: true }),
+    ).toBeAttached();
     // Each study's name links to its DOI (#1646).
     await expect(panel.locator('.life-spread .life-spread-view h4 a').first()).toHaveAttribute(
       'href',

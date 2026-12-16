@@ -28,10 +28,18 @@ export const LIVE_TELEMETRY_HOSTS: readonly string[] = [
   'static.cloudflareinsights.com',
 ];
 
-/** Whether `url` is the live site's telemetry: to Honeycomb, Cloudflare's beacon or its posts. */
+/**
+ * Whether `url` is the live site's telemetry: to Honeycomb, Cloudflare's beacon or its posts, or
+ * the edge's trace that names the reader's country (src/telemetry/edge.ts), which a page left
+ * mid-request aborts.
+ */
 function liveTelemetry(url: string): boolean {
   const { host, pathname } = new URL(url);
-  return LIVE_TELEMETRY_HOSTS.includes(host) || pathname.startsWith('/cdn-cgi/rum');
+  return (
+    LIVE_TELEMETRY_HOSTS.includes(host) ||
+    pathname.startsWith('/cdn-cgi/rum') ||
+    pathname === '/cdn-cgi/trace'
+  );
 }
 
 export interface DisplayOptions {
