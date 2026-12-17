@@ -59,3 +59,26 @@
 .tablet-mark.misses {
   color: var(--accent);
 }
+
+.tablet-notes {
+  margin: 8px 18px 12px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.tablet-notes summary {
+  cursor: pointer;
+}
+
+.tablet-notes a,
+.tablet-notes summary {
+  color: var(--accent);
+}
+
+.tablet-controls label:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+}

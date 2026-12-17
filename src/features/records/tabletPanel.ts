@@ -4,13 +4,13 @@
  */
 
 import type { Verdict } from './check';
-import { civilDateText, computedText, recordedText } from './verdictText';
+import { type Investigation, investigation } from './investigation';
+import { civilDateText, computedText, recordedText, reasonText } from './verdictText';
 import { element } from '../../ui/dom';
 import './tabletPanel.css';
 
 export interface TabletHandlers {
-  /** Check every record against the year beginning in spring of `bce`, Nisannu moved `shift`. */
-  check(bce: number, shift: number): Promise<readonly Verdict[]>;
+  check(study: Investigation): Promise<readonly Verdict[]>;
   /** Show the sky of one record. */
   go(verdict: Verdict): void;
 }
@@ -53,6 +53,24 @@ export function createTabletPanel(handlers: TabletHandlers): TabletPanel {
     { class: 'tablet-shift', 'aria-label': 'Nisannu begins' },
     ...SHIFTS.map(([value, label]) => element('option', { value }, label)),
   );
+  const customYear = element('label', {}, 'Year 37 began in spring of ', year, ' BCE');
+  const customShift = element('label', {}, 'Nisannu ', shift);
+  const anchors = element('input', { type: 'checkbox' });
+  const eighth = element('input', { type: 'checkbox' });
+  const filter = element(
+    'select',
+    { class: 'tablet-shift', 'aria-label': 'Evidence' },
+    ...(
+      [
+        ['all', 'All records'],
+        ['moon', 'Lunar positions'],
+        ['planet', 'Planetary positions'],
+        ['lunar six', 'Lunar timings'],
+        ['leap', 'Calendar'],
+      ] as const
+    ).map(([value, label]) => element('option', { value }, label)),
+  );
+  const dates = element('p', { class: 'famous-intro' });
   const presets = [568, 588].map((bce) => {
     const preset = element(
       'button',
@@ -60,6 +78,7 @@ export function createTabletPanel(handlers: TabletHandlers): TabletPanel {
       `${String(bce)} BCE`,
     );
     preset.addEventListener('click', () => {
+      anchors.checked = false;
       year.value = String(bce);
       shift.value = '0';
       run();
@@ -84,27 +103,103 @@ export function createTabletPanel(handlers: TabletHandlers): TabletPanel {
     element(
       'p',
       { class: 'famous-intro' },
-      'An astronomical diary from Babylon (Sachs & Hunger, Astronomical Diaries I, No. −567). Pick the year its year 37 began in, and each record is set beside the sky computed for that date, seen from Babylon. A position fits when its direction is right and, where a distance is given, within a cubit (2.2°); a timing fits within 2 UŠ (8 minutes) or a fifth. The Moon alone repeats every 19 years; the planets tell years apart. A Babylonian day began at sunset, so an evening record of “the 18th” shows on the 17th in the date line, which counts from midnight.',
+      'Which year fits the diary from Babylon? Choose a spring, then open a record to see the sky. Dates use the Julian calendar. Each night begins at the previous sunset.',
+    ),
+    element(
+      'details',
+      { class: 'tablet-notes' },
+      element('summary', {}, 'How do these records compare with the 13 lunar sets?'),
+      element(
+        'p',
+        {},
+        element(
+          'a',
+          {
+            href: 'https://wol.jw.org/en/wol/d/r1/lp-e/2011810',
+            target: '_blank',
+            rel: 'noopener noreferrer',
+          },
+          'The Watchtower (2011), notes 17–21',
+        ),
+        ' reports 13 lunar matches for 588/587 BCE. It gives no complete scoring table. This checker tests six Moon positions separately from timings. Counts depend on the chosen rules and are not probabilities.',
+      ),
+      element(
+        'p',
+        {},
+        element(
+          'a',
+          {
+            href: 'https://www.caeno.org/pdf/F019_Translation.pdf',
+            target: '_blank',
+            rel: 'noopener noreferrer',
+          },
+          'Sachs & Hunger, diary −567 (PDF)',
+        ),
+        ' prints night 9 on line 3 and suggests 8. Try both. On line 8 we test only direction, though the translation gives four cubits. On line 11 the linked translation places Venus below Regulus, while the baseline tests above. For reverse 7′ we take the closest result across nights 7–15.',
+      ),
+      element(
+        'p',
+        {},
+        'Positions test the stated axis only. Positive values point the way the text says. Δ is computed minus recorded. A fit requires the right direction and a difference within one cubit (2.2°). Timings allow 2 UŠ (8 minutes) or 20%, whichever is larger. These are scoring limits, not measured errors.',
+      ),
+      element(
+        'p',
+        {},
+        'We use 30 minutes after sunset at dusk, 90 minutes for evening and 30 minutes before sunrise for morning positions. Line 12 pairs Mars and Mercury against a partly restored star name. Line 17 calls the eclipse omitted. We do not count it as an observed position.',
+      ),
+      element(
+        'p',
+        {},
+        'The diary dates year 37. Connecting it to Jerusalem’s destruction requires separate historical evidence.',
+      ),
     ),
     element(
       'div',
       { class: 'tablet-controls' },
-      element('label', {}, 'Year 37 began in spring of ', year, ' BCE'),
-      element('label', {}, 'Nisannu ', shift),
+      customYear,
+      customShift,
       element('span', { class: 'tablet-presets' }, ...presets),
     ),
+    element(
+      'div',
+      { class: 'tablet-controls' },
+      element('label', {}, anchors, ' Use the 588 BCE dates in note 17'),
+      element('label', {}, eighth, ' Try night 8 instead of 9 on line 3'),
+      element('label', {}, 'Evidence ', filter),
+    ),
+    dates,
     summary,
     list,
   );
 
   let asked = 0;
   function run(): void {
-    const bce = Number(year.value);
-    if (!Number.isInteger(bce)) return;
     const ask = ++asked;
-    summary.textContent = 'Computing the sky…';
+    customYear.hidden = customShift.hidden = anchors.checked;
+    const bce = anchors.checked ? 588 : Number(year.value);
     list.replaceChildren();
-    handlers.check(bce, Number(shift.value)).then(
+    dates.textContent = '';
+    if (!Number.isInteger(bce) || bce < 540 || bce > 620) {
+      summary.textContent = 'Enter a year from 620 to 540 BCE.';
+      return;
+    }
+    const study = investigation(bce, Number(shift.value), {
+      anchors: anchors.checked,
+      eighth: eighth.checked,
+      filter: filter.value,
+    });
+    const starts = study.candidate.months
+      .filter((m) => m.name === 'Nisannu' || m.name === 'Simanu')
+      .map((m) => m.name + ' ' + civilDateText(m.start - 1))
+      .join(' · ');
+    dates.textContent =
+      'At sunset · ' +
+      starts +
+      (anchors.checked
+        ? ' · Only these two months are dated in note 17. The leap month is assumed and excluded.'
+        : '');
+    summary.textContent = 'Computing the sky…';
+    handlers.check(study).then(
       (verdicts) => {
         if (ask !== asked) return;
         show(bce, verdicts);
@@ -117,6 +212,10 @@ export function createTabletPanel(handlers: TabletHandlers): TabletPanel {
   }
 
   function show(bce: number, verdicts: readonly Verdict[]): void {
+    if (verdicts.length === 0) {
+      summary.textContent = 'No records of this kind for these dates.';
+      return;
+    }
     const fitting = verdicts.filter(({ fits }) => fits).length;
     summary.textContent = `${String(fitting)} of ${String(verdicts.length)} records fit ${String(bce)}/${String(bce - 1)} BCE.`;
     list.replaceChildren(
@@ -138,7 +237,7 @@ export function createTabletPanel(handlers: TabletHandlers): TabletPanel {
             element(
               'span',
               { class: 'famous-meta' },
-              `${observation.line} · ${when}recorded ${recordedText(verdict)} · computed ${computedText(verdict)} · `,
+              `${observation.line} · ${when}recorded ${recordedText(verdict)} · computed ${computedText(verdict)} · ${reasonText(verdict)} · `,
               mark,
             ),
           ),
@@ -158,6 +257,9 @@ export function createTabletPanel(handlers: TabletHandlers): TabletPanel {
     if (asked === 0) run();
   }
   button.addEventListener('click', open);
+  anchors.addEventListener('change', run);
+  eighth.addEventListener('change', run);
+  filter.addEventListener('change', run);
   year.addEventListener('change', run);
   shift.addEventListener('change', run);
   close.addEventListener('click', () => {

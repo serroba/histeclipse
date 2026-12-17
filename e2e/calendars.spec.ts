@@ -82,8 +82,6 @@ test('the Babylonian calendar dates Jerusalem’s capture to 2 Addaru, 16 March 
 
 test('VAT 4956 can be checked against two candidate years, record by record', async ({ page }) => {
   const problems = collectProblems(page);
-  await page.goto('./?t=-567-04-23T12:00&years=babylonian&layers=eclipses');
-  await globeRendered(page);
   // The check shows with the Babylonian calendar only.
   await page.goto('./?t=-567-04-23T12:00&layers=eclipses');
   await globeRendered(page);
@@ -96,6 +94,22 @@ test('VAT 4956 can be checked against two candidate years, record by record', as
   await expect(summary).toHaveText('10 of 21 records fit 588/587 BCE.', { timeout: 30_000 });
   await page.getByRole('button', { name: '568 BCE' }).click();
   await expect(summary).toHaveText('20 of 21 records fit 568/567 BCE.', { timeout: 30_000 });
+  const evidence = page.getByLabel('Evidence', { exact: true });
+  await evidence.selectOption('moon');
+  await expect(summary).toHaveText('5 of 6 records fit 568/567 BCE.');
+  const correction = page.getByLabel('Try night 8', { exact: false });
+  await correction.check();
+  await expect(summary).toHaveText('6 of 6 records fit 568/567 BCE.');
+  await correction.uncheck();
+  await page.getByLabel('Use the 588 BCE dates in note 17').check();
+  const moon = page.locator('[data-record="I-9-moon"]');
+  await expect(moon).toContainText('10 May 588 BCE');
+  await expect(moon).toContainText('Direction disagrees');
+  await evidence.selectOption('planet');
+  await expect(page.locator('[data-record="III-1-mars"]')).toContainText('30 Jun 588 BCE');
+  await evidence.selectOption('all');
+  await page.getByRole('button', { name: '568 BCE' }).click();
+  await expect(summary).toHaveText('20 of 21 records fit 568/567 BCE.');
   // A record opens the sky over Babylon that evening.
   await page.locator('[data-record="II-18-venus"]').click();
   await expect(page).toHaveURL(/mode=sky/);

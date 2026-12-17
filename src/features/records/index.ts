@@ -12,10 +12,9 @@ import { LOWEST_LOOK, roundLook } from '../../sky/look';
 import type { SkyMark } from '../../sky/skyScene';
 import { momentAt } from '../../eclipses/describe';
 import { momentJulianDay, type ViewState } from '../../state/viewState';
-import { candidateYear, checkAll, type Verdict, verdictMoment } from './check';
+import { type Verdict, verdictMoment } from './check';
 import { BABYLON, directionOf, starsByNumber, type TabletSky } from '../../tablets/tabletSky';
 import { bodyName, computedText, recordBodies } from './verdictText';
-import { VAT_4956 } from './vat4956';
 import { julianDayNumber } from '../../time/julianDay';
 import { element } from '../../ui/dom';
 import { createTabletPanel } from './tabletPanel';
@@ -67,15 +66,11 @@ export function mountRecords(context: RecordsContext): RecordsPart {
   }
 
   const panel = createTabletPanel({
-    async check(bce, shift) {
+    async check(study) {
       const sky = await tabletSky();
-      const candidate = candidateYear(bce, shift);
-      if (candidate === null) {
-        throw new Error(`No Babylonian months are computed for ${String(bce)} BCE.`);
-      }
       // Let "Computing the sky…" show before the work starts.
       await new Promise((resolve) => setTimeout(resolve, 0));
-      return checkAll(sky, VAT_4956, candidate);
+      return study.check(sky);
     },
     go(verdict) {
       void goTo(verdict);

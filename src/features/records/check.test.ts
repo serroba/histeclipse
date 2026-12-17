@@ -19,7 +19,7 @@ const misses = (verdicts: ReturnType<typeof fitted>) =>
   verdicts.filter(({ fits }) => !fits).map(({ observation }) => observation.id);
 
 describe('VAT 4956 against candidate years', () => {
-  it('fits 568/567 BCE in all but the Moon by β Virginis, a known slip', () => {
+  it('fits 568/567 BCE in all but the Moon by β Virginis, a disputed reading', () => {
     expect(misses(fitted(568))).toEqual(['I-9-moon']);
   });
 
