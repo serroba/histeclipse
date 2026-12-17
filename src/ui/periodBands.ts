@@ -16,6 +16,8 @@ import {
   type Band,
 } from '../deepTime/chart';
 import { formatMa } from '../time/format';
+import { deepTicks, type Tick } from './axisMarks';
+import { chapterShown, chapterText, chipSpan, underChip } from './chapterChip';
 import { element } from './dom';
 import { markTerm } from './terms';
 import './periodBands.css';
@@ -33,51 +35,6 @@ interface AxisView {
 export interface PeriodBands {
   readonly root: HTMLElement;
   render(view: AxisView): void;
-}
-
-/** A round mark between the slider's ends, at `ma`, and what it says. */
-export interface Tick {
-  readonly ma: number;
-  readonly label: string;
-}
-
-/** The roundest step (1, 2 or 5 times a power of ten) giving about `count` marks over `range`. */
-export function roundStep(range: number, count: number): number {
-  const rough = range / count;
-  const power = 10 ** Math.floor(Math.log10(rough));
-  const step = [1, 2, 5, 10].map((each) => each * power).find((each) => each >= rough);
-  return step ?? 10 * power;
-}
-
-/** No closer to an end than this share of the slider, where the end's own name is. */
-export const END_ROOM = 0.16;
-
-/** Deep time's round marks: in Ma, or ka under a million years. */
-export function deepTicks(oldest: number, youngest: number): Tick[] {
-  const step = roundStep(oldest - youngest, 5);
-  const ticks: Tick[] = [];
-  for (let ma = step; ma < oldest; ma += step) {
-    const share = (oldest - ma) / (oldest - youngest);
-    if (share < END_ROOM || share > 1 - END_ROOM) continue;
-    // Rounded to the step, so sums of 0.1 do not show as 0.30000000000000004.
-    const value = Number(ma.toPrecision(6));
-    ticks.push({
-      ma: value,
-      label:
-        value >= 1
-          ? `${value.toLocaleString('en')} Ma`
-          : `${Math.round(value * 1000).toLocaleString('en')} ka`,
-    });
-  }
-  return ticks;
-}
-
-/** How long a unit from `base` to `top` Ma lasted, in words that suit its length. */
-export function lengthText(base: number, top: number): string {
-  const ma = base - top;
-  if (ma >= 1) return `${Number(ma.toPrecision(3)).toLocaleString('en')} Myr`;
-  const years = Number((ma * 1e6).toPrecision(3));
-  return `${years.toLocaleString('en')} years`;
 }
 
 /** Each band's name if it fits, else its symbol (or first two letters), else its colour only. */
@@ -167,7 +124,8 @@ export function createPeriodBands(
   });
   // The round marks between the ends, above the line.
   const rounds = element('div', { class: 'period-rounds' });
-  // While playing: the chapter over the thumb, its name and how long it lasted.
+  // The chapter over the thumb, its full name and how long it lasted: while playing, and at rest
+  // where its band is too narrow for its name (#1742).
   const chapter = element('div', {
     class: 'period-chapter',
     'data-testid': 'scale-chapter',
@@ -222,6 +180,9 @@ export function createPeriodBands(
   new ResizeObserver(() => {
     fit(buttons);
     measure();
+    // A name that fitted may not now, or the other way about (#1742).
+    chipWidth = 0;
+    place();
   }).observe(row);
 
   // Under the pointer anywhere over the slider and its bands: the moment and its chapter, on a
@@ -258,6 +219,63 @@ export function createPeriodBands(
           reading.hidden = true;
         }, 1200);
       }
+    });
+  }
+
+  // The moment shown and its chapter, kept so the chip and the labels are placed again when the
+  // bands' names are refitted to a new width.
+  let moment = { share: 0, playing: false };
+  let current: (typeof buttons)[number] | undefined;
+  let chipWidth = 0;
+  /**
+   * The chapter over the thumb, while playing, and at rest where its band shows a short form or
+   * nothing (#1742): a phone has no hover to give "GA" or "Me" its name. It pulses as a new one
+   * begins. Then no label under the thumb or the chip: an end's name, or a mark's value, steps
+   * aside while either is near.
+   */
+  function place(): void {
+    const here = current;
+    const shown =
+      here !== undefined && chapterShown(moment.playing, here.name, here.button.textContent);
+    chapter.hidden = !shown;
+    if (shown) {
+      const text = chapterText(here.name, here.base, here.top, span.youngest);
+      if (chapter.textContent !== text) {
+        chapter.textContent = text;
+        chipWidth = 0;
+        // A short rise, unless the reader asks for less motion.
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          chapter.animate(
+            [
+              { opacity: 0.3, translate: '0 6px' },
+              { opacity: 1, translate: '0 0' },
+            ],
+            { duration: 350, easing: 'ease-out' },
+          );
+        }
+      }
+      // Measured once per name and width, not every frame.
+      if (chipWidth === 0) chipWidth = chapter.getBoundingClientRect().width;
+      chapter.style.setProperty('--at', String(moment.share));
+    }
+    const chip = shown ? chipSpan(moment.share, rowWidth, chipWidth) : null;
+    const thumb = moment.share * rowWidth;
+    start.classList.toggle(
+      'is-covered',
+      thumb < labelWidths.start + THUMB_ROOM || underChip(chip, 0, labelWidths.start),
+    );
+    end.classList.toggle(
+      'is-covered',
+      rowWidth - thumb < labelWidths.end + THUMB_ROOM ||
+        underChip(chip, rowWidth - labelWidths.end, rowWidth),
+    );
+    [...rounds.children].forEach((mark, index) => {
+      const at = Number((mark as HTMLElement).dataset['share']) * rowWidth;
+      const half = (labelWidths.marks[index] ?? 0) / 2;
+      mark.classList.toggle(
+        'is-covered',
+        Math.abs(at - thumb) < half + THUMB_ROOM || underChip(chip, at - half, at + half),
+      );
     });
   }
 
@@ -329,7 +347,7 @@ export function createPeriodBands(
         fit(buttons);
         measure();
       }
-      let current: (typeof buttons)[number] | undefined;
+      current = undefined;
       for (const entry of buttons) {
         const here = within(ma, entry.base, entry.top);
         if (here) {
@@ -339,37 +357,10 @@ export function createPeriodBands(
       }
       const phases = root.classList.contains('is-phases');
       markTerm(info, phases ? null : bandsMeaning(current?.name ?? null));
-      // The chapter rides over the thumb while playing, and pulses as a new one begins.
-      chapter.hidden = !playing || current === undefined;
       // Playing, the chapter takes the marks' place above the line.
       root.classList.toggle('is-playing', playing);
-      if (playing && current !== undefined) {
-        const text = `${current.name} · ${lengthText(current.base, current.top)}`;
-        if (chapter.textContent !== text) {
-          chapter.textContent = text;
-          // A short rise, unless the reader asks for less motion.
-          if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            chapter.animate(
-              [
-                { opacity: 0.3, translate: '0 6px' },
-                { opacity: 1, translate: '0 0' },
-              ],
-              { duration: 350, easing: 'ease-out' },
-            );
-          }
-        }
-        const share = Math.min(1, Math.max(0, (oldest - ma) / (oldest - youngest)));
-        chapter.style.setProperty('--at', String(share));
-      }
-      // No label under the thumb: an end's name, or a mark's value, steps aside while it is near.
-      const thumb = Math.min(1, Math.max(0, (oldest - ma) / (oldest - youngest))) * rowWidth;
-      start.classList.toggle('is-covered', thumb < labelWidths.start + THUMB_ROOM);
-      end.classList.toggle('is-covered', rowWidth - thumb < labelWidths.end + THUMB_ROOM);
-      [...rounds.children].forEach((mark, index) => {
-        const at = Number((mark as HTMLElement).dataset['share']) * rowWidth;
-        const half = (labelWidths.marks[index] ?? 0) / 2;
-        mark.classList.toggle('is-covered', Math.abs(at - thumb) < half + THUMB_ROOM);
-      });
+      moment = { share: Math.min(1, Math.max(0, (oldest - ma) / (oldest - youngest))), playing };
+      place();
       bracket.hidden = current === undefined;
       if (current !== undefined) {
         bracket.style.left = `${String(current.left * 100)}%`;

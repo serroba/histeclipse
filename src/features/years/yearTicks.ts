@@ -4,7 +4,7 @@
  */
 
 import { astronomicalYear, formatYear } from '../../time/year';
-import { END_ROOM, roundStep, type Tick } from '../../ui/periodBands';
+import { END_ROOM, roundStep, type Tick } from '../../ui/axisMarks';
 
 /**
  * The years' round marks: round historical years (8000 BCE, 6000 BCE… 2000 CE), which have no

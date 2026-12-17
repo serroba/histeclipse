@@ -4,7 +4,28 @@
  * history. Going deeper is zooming out, to the same moment; famous eclipses belong to the years.
  */
 
+import type { Locator } from '@playwright/test';
+
 import { collectProblems, globeRendered, expect, pickSpan, test, spanPreset } from './support';
+
+/**
+ * The band the moment is in has its full name on screen (#1742): in the band, where it fits;
+ * else in the chapter over the thumb, as a phone has no hover for the band's tooltip. Says
+ * whether the band showed a short form.
+ */
+async function bandNamedInFull(axis: Locator): Promise<boolean> {
+  const band = axis.locator('.period-band[aria-current="true"]');
+  const chapter = axis.getByTestId('scale-chapter');
+  const name = ((await band.getAttribute('aria-label')) ?? '').split(',')[0] ?? '';
+  expect(name).not.toBe('');
+  if ((await band.textContent()) === name) {
+    await expect(band).toBeInViewport();
+    return false;
+  }
+  await expect(chapter).toBeInViewport();
+  await expect(chapter).toHaveText(new RegExp(`^${name} · `));
+  return true;
+}
 
 test('the top row picks how far back time reaches; famous eclipses sit with the years', async ({
   page,
@@ -177,9 +198,9 @@ test('playing, the chapter rides over the thumb with how long it lasted; at rest
     await page.goto('./?ma=500&scale=all');
     await globeRendered(page);
   });
-  await test.step('Then round marks stand between the ends, and no chapter rides the thumb', async () => {
+  await test.step('Then round marks stand between the ends, and the chapter rides the thumb only where its band’s name is cut short (#1742)', async () => {
     await expect(bar.locator('.period-round')).toHaveCount(2);
-    await expect(chapter).toBeHidden();
+    if (!(await bandNamedInFull(bar))) await expect(chapter).toBeHidden();
   });
   await test.step('When they play', async () => {
     await bar.getByRole('button', { name: 'Play', exact: true }).click();
@@ -188,10 +209,49 @@ test('playing, the chapter rides over the thumb with how long it lasted; at rest
     await expect(chapter).toBeVisible();
     await expect(chapter).toHaveText(/^[A-Z][a-z]+ · [\d.,]+ Myr$/);
   });
-  await test.step('When they pause, it goes', async () => {
+  await test.step('When they pause, it goes, unless the band’s name is cut short (#1742)', async () => {
     await bar.getByRole('button', { name: 'Pause', exact: true }).click();
-    await expect(chapter).toBeHidden();
+    if (!(await bandNamedInFull(bar))) await expect(chapter).toBeHidden();
   });
+});
+
+test('a band cut short under the bar is named in full above it, on a phone too (#1742) @acceptance @mobile', async ({
+  page,
+}, info) => {
+  const problems = collectProblems(page);
+  const years = page.getByRole('group', { name: 'Holocene' });
+  const deep = page.getByRole('navigation', { name: 'Deep time' });
+  // Pixel 7 and a small phone on the mobile project, a laptop's screen on the desktop one.
+  const sizes =
+    info.project.name === 'mobile'
+      ? [
+          { width: 412, height: 915 },
+          { width: 360, height: 780 },
+        ]
+      : [{ width: 1440, height: 900 }];
+  await test.step('Given the industrial era’s years, in 2000, in the Great Acceleration', async () => {
+    await page.goto('./?t=2000-06-01T12:00Z&yw=1750,2026&layers=');
+    await globeRendered(page);
+  });
+  await test.step('Then at each size its band’s full name is on screen, its short form GA explained on a small phone', async () => {
+    for (const size of sizes) {
+      await page.setViewportSize(size);
+      const short = await bandNamedInFull(years);
+      if (size.width === 360) expect(short).toBe(true);
+    }
+  });
+  await test.step('Given all of Earth’s history, 3,000 million years ago, in the Mesoarchean', async () => {
+    await page.goto('./?ma=3000&scale=eons');
+    await globeRendered(page);
+  });
+  await test.step('Then at each size its band’s full name is on screen, its short form Me explained on a phone', async () => {
+    for (const size of sizes) {
+      await page.setViewportSize(size);
+      const short = await bandNamedInFull(deep);
+      if (size.width <= 412) expect(short).toBe(true);
+    }
+  });
+  expect(problems).toEqual([]);
 });
 
 test('at a span’s oldest moment, the thumb covers no label', async ({ page }) => {
