@@ -262,16 +262,33 @@ function horizon(
   );
 }
 
-function projection(globe: EntryGlobe, draw: (host: LayerCore) => void) {
+// A flat map owns its projection. Panning it or moving its marker needs no
+// WebGL frame, and while fully covered Earth's camera can keep stepping.
+function projection(
+  root: HTMLElement,
+  globe: EntryGlobe,
+  motion: Motion,
+  point: () => TrackPoint | undefined,
+  draw: (frame: Frame) => void,
+) {
   return globe.addLayer(
-    needing<number | null, 'setHorizon'>(['setHorizon'], (host) => {
+    needing<number | null, 'setHorizon' | 'coverEarth'>(['setHorizon', 'coverEarth'], (host) => {
+      let covered = false;
       host.afterRender(() => {
-        draw(host);
+        const site = point();
+        if (site) draw(projected(host, site, motion.depth()));
       });
       return {
         update(value) {
-          if (value === null) host.requestRender();
-          else host.setHorizon(value);
+          const flat = root.classList.contains('has-wallpaper') && motion.depth() === 1;
+          if (flat !== covered) {
+            covered = flat;
+            host.coverEarth(flat);
+          }
+          if (value !== null) host.setHorizon(value);
+          if (flat && point())
+            draw({ width: root.clientWidth, height: root.clientHeight, depth: 1, site: null });
+          else if (value === null) host.requestRender();
         },
       };
     }),
@@ -322,9 +339,11 @@ export function unfoldTree(
     focusSite,
   );
   const view = treeView(sites, motion, follow);
-  const layer = projection(globe, (host) => {
-    if (current) view.draw(wallpaper.project(projected(host, current.point, motion.depth())));
-  });
+  const site = () => current?.point;
+  const draw = (frame: Frame) => {
+    view.draw(wallpaper.project(frame));
+  };
+  const layer = projection(root, globe, motion, site, draw);
   navigation(root, motion, () => {
     sky.stop();
     onPlanet?.();
@@ -351,12 +370,9 @@ export function unfoldTree(
     clear,
     show(lines, finds, ma, open) {
       const node = lines.nodes.find((n) => n.pbdb === finds.pbdb);
-      if (!node) {
-        clear();
-        return;
-      }
-      current = locate(lines, node, finds, ma);
-      if (!current && !motion.depth() && !open) {
+      const previous = current;
+      current = node ? locate(lines, node, finds, ma) : null;
+      if (!node || (!current && !motion.depth() && !open)) {
         clear();
         return;
       }
@@ -365,7 +381,8 @@ export function unfoldTree(
       if (current) view.show(current);
       wallpaper.show(ma, current?.point ?? null);
       sky.show(lines, node, ma, !!current);
-      layer.update(null);
+      if (previous?.point !== current?.point || !root.classList.contains('has-wallpaper'))
+        layer.update(null);
       if (open) motion.travel(1);
     },
   };

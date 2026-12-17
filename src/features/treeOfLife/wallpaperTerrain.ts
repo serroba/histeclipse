@@ -2,11 +2,34 @@ import { mapDetail } from './lineageDetail';
 import { reliefCache } from './lineageRelief';
 import { terrainPainter } from './lineageWorld';
 import { reliefTransition, terrainGrids } from './reliefTransition';
+import { scrubTerrain } from './scrubTerrain';
 
 // The CSS canvas is a complete 2:1 world even when only a strip is on screen.
-// Limit each of the terrain and blend buffers to about 16 MiB on dense displays.
-const MAX_HEIGHT = 1440;
+// Match the native 3,601 by 1,801 nodes (3,600 by 1,800 cells) at rest.
+const MAX_HEIGHT = 1800;
 const flat = { flat: 1, longitude: 0 };
+
+function displaySize(canvas: HTMLCanvasElement, resize: () => void) {
+  const observer = new ResizeObserver(resize);
+  let display: MediaQueryList | undefined;
+  function watch() {
+    display = window.matchMedia('(resolution: ' + String(window.devicePixelRatio) + 'dppx)');
+    display.addEventListener('change', watch, { once: true });
+    resize();
+  }
+  return {
+    start() {
+      if (display) return;
+      observer.observe(canvas);
+      watch();
+    },
+    reset() {
+      observer.disconnect();
+      display?.removeEventListener('change', watch);
+      display = undefined;
+    },
+  };
+}
 
 /** Feed the same dated PALEOMAP grids as the atlas to a stationary flat map.
  * The owner positions this surface and draws the tree and sites separately. */
@@ -19,9 +42,21 @@ export function createWallpaperTerrain(
   const terrain = terrainPainter();
   const blend = reliefTransition(canvas, draw);
   const detail = mapDetail(canvas, floorUrl, blend, draw);
-  const grids = terrainGrids(canvas, floorUrl, loaded, blend, reliefCache());
-  const observer = new ResizeObserver(resize);
-  let display: MediaQueryList | undefined;
+  const maps = reliefCache();
+  const grids = terrainGrids(canvas, floorUrl, loaded, blend, maps);
+  const scrub = scrubTerrain(
+    canvas,
+    (ma) => maps(floorUrl(ma)),
+    () => {
+      detail.reset();
+      grids.reset(true);
+    },
+    (ma) => {
+      blend.capture(String(height));
+      grids.load(ma);
+    },
+  );
+  const display = displaySize(canvas, resize);
   let height = 0;
   let painted: HTMLCanvasElement | null = null;
 
@@ -40,20 +75,15 @@ export function createWallpaperTerrain(
     }
   }
   function resize() {
-    const next = Math.min(MAX_HEIGHT, Math.round(canvas.clientHeight * window.devicePixelRatio));
+    const ratio = Math.max(window.devicePixelRatio, canvas.clientHeight >= 600 ? 1.5 : 1);
+    const next = Math.min(MAX_HEIGHT, Math.round(canvas.clientHeight * ratio));
     if (next === height) return;
     height = next;
     draw();
   }
-  function watchDisplay() {
-    display = window.matchMedia('(resolution: ' + String(window.devicePixelRatio) + 'dppx)');
-    display.addEventListener('change', watchDisplay, { once: true });
-    resize();
-  }
   function reset() {
-    observer.disconnect();
-    display?.removeEventListener('change', watchDisplay);
-    display = undefined;
+    scrub.reset();
+    display.reset();
     painted = null;
     height = 0;
     detail.reset();
@@ -72,11 +102,8 @@ export function createWallpaperTerrain(
         onStatus('failed');
         return;
       }
-      if (!display) {
-        observer.observe(canvas);
-        watchDisplay();
-      }
-      grids.load(ma);
+      display.start();
+      if (!painted || !scrub.seek(ma)) grids.load(ma);
     },
     reset,
   };

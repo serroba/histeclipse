@@ -129,3 +129,37 @@ test('the site stays registered to the map when panning and rotating a phone @mo
   await expect(tree).not.toHaveClass(/in-flight|has-wallpaper/);
   await expect(tree.getByRole('button', { name: 'Unfold Tyrannosaurus' })).toBeVisible();
 });
+
+test('a continuous scrub moves both the tree and the terrain before release @mobile', async ({
+  page,
+}) => {
+  test.slow();
+  const { tree, clock, crown, terrain } = await openTree(page);
+  await tree.getByRole('button', { name: '2D map', exact: true }).click();
+  await expect(tree).toHaveClass(/has-wallpaper/);
+  const slider = clock.getByRole('slider');
+  await slider.fill('-100');
+  await expect(terrain).toHaveAttribute('data-terrain-ma', '100');
+  const result = await slider.evaluate(async (input: HTMLInputElement) => {
+    const tree = document.querySelector<HTMLElement>('[data-testid="sky-depth-canvas"]');
+    const map = document.querySelector<HTMLElement>('[data-testid="fossil-wallpaper"]');
+    const seen = new Set<string>();
+    let treeUpdates = 0;
+    for (let i = 0; i < 105; i++) {
+      await new Promise(requestAnimationFrame);
+      const ma = 100 + Math.min(i, 120 - i) / 2;
+      input.value = String(-ma);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      if (tree?.dataset['ma'] === ma.toFixed(1)) treeUpdates++;
+      const at = map?.dataset['terrainMa'];
+      if (at !== undefined) seen.add(at);
+    }
+    return { treeUpdates, steps: seen.size };
+  });
+  expect(result.treeUpdates).toBeGreaterThan(90);
+  expect(result.steps).toBeGreaterThan(2);
+  await expect(crown).toHaveAttribute('data-ma', '108.0');
+  await expect(terrain).not.toHaveAttribute('data-scrubbing', 'true');
+  await expect(terrain).toHaveAttribute('data-terrain-ma', '110');
+  await expect(terrain).toHaveAttribute('data-detail-grid', '3601×1801');
+});

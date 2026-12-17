@@ -369,6 +369,7 @@ export function createGlobe(
       stage.invalidate();
     },
     setHorizon: horizon.setHorizon,
+    coverEarth: stage.coverFor('tree'),
     earthSize: earthSizer([earth, atmosphere], stage),
     drawOver(drawn, seenBy) {
       renderer.autoClear = false;

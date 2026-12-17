@@ -5,7 +5,7 @@ export function reliefTransition(
   canvas: HTMLCanvasElement,
   redraw: () => void,
 ): {
-  capture: () => void;
+  capture: (displayedView?: string) => void;
   composite: (ctx: CanvasRenderingContext2D, view: string) => void;
   reset: () => void;
 } {
@@ -32,8 +32,16 @@ export function reliefTransition(
   }
   return {
     reset,
-    capture() {
+    capture(displayedView) {
       if (!pen || motion.matches) return;
+      if (displayedView !== undefined) {
+        saved.width = canvas.width;
+        saved.height = canvas.height;
+        pen.drawImage(canvas, 0, 0);
+        viewKey = displayedView;
+        start = performance.now();
+        return;
+      }
       // Redraw once with the old grid while it is still current. The callback
       // may be skipped if the sheet has closed since the request began.
       capture = true;
@@ -53,7 +61,7 @@ export function reliefTransition(
           ctx.save();
           ctx.setTransform(1, 0, 0, 1, 0, 0);
           ctx.globalAlpha = 1 - t * t * (3 - 2 * t);
-          ctx.drawImage(saved, 0, 0);
+          ctx.drawImage(saved, 0, 0, canvas.width, canvas.height);
           ctx.restore();
           if (!capture) schedule();
         } else viewKey = '';
@@ -70,8 +78,8 @@ export function reliefTransition(
 }
 
 /** The elevation maps' step and reach (Ma), as `public/data/paleodem/` holds them. */
-const MAP_STEP_MA = 5;
-const MAP_REACH_MA = 540;
+export const MAP_STEP_MA = 5;
+export const MAP_REACH_MA = 540;
 
 // A cache hit still settles asynchronously. Keep painting the current surface
 // until the requested one is ready, including when the user reverses direction.
@@ -81,25 +89,30 @@ export function terrainGrids(
   refresh: () => void,
   blend: ReturnType<typeof reliefTransition>,
   maps: (url: string) => Promise<HTMLCanvasElement>,
-): { current: () => HTMLCanvasElement | null; reset: () => void; load: (ma: number) => void } {
+): {
+  current: () => HTMLCanvasElement | null;
+  reset: (keepPixels?: boolean) => void;
+  load: (ma: number) => void;
+} {
   let image: HTMLCanvasElement | null = null;
   let step = -1;
   let generation = 0;
   let warm = 0;
-  function clear() {
+  function clear(keepPixels = false) {
     blend.reset();
     canvas.removeAttribute('aria-busy');
+    image = null;
+    if (keepPixels) return;
     delete canvas.dataset['grid'];
     delete canvas.dataset['terrainMa'];
-    image = null;
   }
   return {
     current: () => image,
-    reset() {
+    reset(keepPixels) {
       ++generation;
       clearTimeout(warm);
       step = -1;
-      clear();
+      clear(keepPixels);
     },
     load(ma: number) {
       const wanted = Math.min(

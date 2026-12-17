@@ -222,6 +222,22 @@ describe('Stage', () => {
     expect(frames.pending()).toBe(false);
   });
 
+  it('resumes drawing only when all opaque views have uncovered the scene', () => {
+    const { made, renderer } = stage();
+    made.start(true);
+    const tree = made.coverFor('tree');
+    tree(true);
+    made.cover(true);
+    made.cover(false);
+    made.cover(false);
+    made.invalidate();
+    next(1);
+    expect(renderer.render).toHaveBeenCalledOnce();
+    tree(false);
+    next(2);
+    expect(renderer.render).toHaveBeenCalledTimes(2);
+  });
+
   it('sizes the canvas to its container and tells the parts', () => {
     const { made, renderer } = stage(false, 640, 480);
     const resize = vi.fn();
