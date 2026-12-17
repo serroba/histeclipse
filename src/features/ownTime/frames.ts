@@ -20,6 +20,8 @@ export interface FramePacer {
    * do, #927). Returns how to cancel it.
    */
   ask(tick: FrameRequestCallback): () => void;
+  /** Play stops: whatever was asked and has not come yet, the wait or the frame, is called off. */
+  stop(): void;
   /** Play starts again: no frame before it. */
   reset(): void;
 }
@@ -29,11 +31,20 @@ export interface FramePacer {
  * with the wait counted in, one hitch made every frame after it look slow, and play stayed at two
  * frames a second for good (#1309). Each frame moves the clock on by at most a fifth of a second
  * of play, so a struggling device plays it slower, never skipping.
+ *
+ * The pacer keeps the one request it has out, so asking again, or stopping, calls it off: a wait
+ * left running asked for a frame after its page had gone, as when a test's page was torn down
+ * with its clock still playing (#1762).
  */
 export function framePacer(): FramePacer {
   let last: number | null = null;
   let gap = 0;
   let waited = 0;
+  let pending: (() => void) | null = null;
+  function stop(): void {
+    pending?.();
+    pending = null;
+  }
   return {
     gap(now) {
       gap = last === null ? 0 : now - last;
@@ -41,19 +52,31 @@ export function framePacer(): FramePacer {
       return gap;
     },
     ask(tick) {
+      stop();
       const cost = gap - waited;
       waited = cost > SLOW_FRAME ? Math.min(LONGEST_WAIT, cost) : 0;
       let id: number | null = null;
+      let timer: ReturnType<typeof setTimeout> | null = null;
       const ask = (): void => {
-        id = requestAnimationFrame(tick);
+        timer = null;
+        id = requestAnimationFrame((now) => {
+          id = null;
+          tick(now);
+        });
       };
       if (waited === 0) ask();
-      const timer = waited > 0 ? setTimeout(ask, waited) : null;
-      return () => {
+      else timer = setTimeout(ask, waited);
+      const cancel = (): void => {
         if (timer !== null) clearTimeout(timer);
         if (id !== null) cancelAnimationFrame(id);
+        timer = null;
+        id = null;
+        if (pending === cancel) pending = null;
       };
+      pending = cancel;
+      return cancel;
     },
+    stop,
     reset() {
       last = null;
       gap = 0;
