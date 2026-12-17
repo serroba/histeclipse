@@ -147,8 +147,8 @@ export function createGlobe(
   });
   const reliefTiles = createReliefTileLayer(earth, tileOptions('reliefTiles'));
 
-  // Deep time: Earth's spin axis, its ends marked as the poles of the time shown.
-  const spinAxis = createSpinAxis();
+  // Deep time: Earth's spin axis, its poles' labels clear of the panels (#1743).
+  const spinAxis = createSpinAxis(() => rig.insets);
   scene.add(spinAxis);
 
   // The chosen place: a small pin standing on the ground.

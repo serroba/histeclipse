@@ -1,6 +1,6 @@
-import { PerspectiveCamera, Sprite, Texture, Vector3 } from 'three';
+import { PerspectiveCamera, Sprite, Texture, type Vector2, Vector3 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
-import { axisLabel, behindGlobe, createSpinAxis, PlacePin } from './earthMarks';
+import { axisLabel, behindGlobe, clearPlace, createSpinAxis, PlacePin } from './earthMarks';
 
 // The poles' labels are drawn on a canvas: not in unit tests.
 vi.mock('./labelTexture', () => ({ labelTexture: () => new Texture() }));
@@ -101,5 +101,70 @@ describe('an axis label on its own', () => {
       {} as never,
     );
     expect(label.material.opacity).toBe(1);
+  });
+});
+
+describe('clearPlace (#1743)', () => {
+  const free = { top: 0, bottom: 666 };
+  it('keeps a label where it was made to sit while its letters show', () => {
+    expect(clearPlace(1, 500, 60, free)).toBe(1);
+  });
+  it('moves a label that would run under the bar to the far side of its point', () => {
+    expect(clearPlace(1, 650, 60, free)).toBe(0);
+  });
+  it('moves one past the top of the view below its point, its stack kept', () => {
+    expect(clearPlace(-0.6, 20, 60, free)).toBeCloseTo(1.6);
+  });
+  it('gives no place where neither side fits', () => {
+    expect(clearPlace(1, 700, 60, free)).toBeNull();
+  });
+});
+
+describe('an axis label beside the time bar (#1743)', () => {
+  // Desktop, 1440 by 900, the bar covering the bottom 234 px; the globe centred above it as the
+  // projection does it, and seen from the side.
+  const [width, height, bar] = [1440, 900, 234];
+  const renderer = { getSize: (size: Vector2) => size.set(width, height) };
+  const southAt = (distance: number, bottom = bar) => {
+    const axis = createSpinAxis(() => ({ top: 0, bottom }));
+    const [, south] = axis.children.filter((child) => child instanceof Sprite);
+    if (south === undefined) throw new Error('no label');
+    axis.updateMatrixWorld();
+    const camera = new PerspectiveCamera(40, width / height);
+    camera.setViewOffset(width, height, 0, bottom / 2, width, height);
+    camera.position.set(0, 0, distance);
+    camera.updateMatrixWorld();
+    south.onBeforeRender(
+      renderer as never,
+      {} as never,
+      camera,
+      {} as never,
+      south.material,
+      {} as never,
+    );
+    // The label's letters, in pixels down from the top, as drawn.
+    const ndc = new Vector3().setFromMatrixPosition(south.matrixWorld).project(camera).y;
+    const tall = camera.projectionMatrix.elements[5] * south.scale.y * (height / 2);
+    const middle = ((1 - ndc) * height) / 2 + (south.center.y - 0.5) * tall;
+    return { south, letters: [middle - tall / 4, middle + tall / 4] as const };
+  };
+
+  it('sits below the south pole with room for it', () => {
+    const { south } = southAt(6, 0);
+    expect(south.center.y).toBe(1);
+    expect(south.material.opacity).toBe(1);
+  });
+
+  it('never shows its letters under the bar: above its point instead, or hidden', () => {
+    for (const distance of [2.6, 3, 3.5, 4, 5, 6, 8]) {
+      const { south, letters } = southAt(distance);
+      if (south.material.opacity > 0) expect(letters[1]).toBeLessThanOrEqual(height - bar);
+    }
+    // Its point just above the bar, it moves above its point; nearer, its point under the bar
+    // too, it hides.
+    const above = southAt(4);
+    expect(above.south.center.y).toBe(0);
+    expect(above.south.material.opacity).toBe(1);
+    expect(southAt(3).south.material.opacity).toBe(0);
   });
 });
