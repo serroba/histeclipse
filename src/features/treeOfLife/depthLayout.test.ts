@@ -34,3 +34,11 @@ describe('3D fossil tree', () => {
     expect(nearestHit(hits, 2, 1)).toBeUndefined();
   });
 });
+
+it('retains a selected genus without a family in the sampled group overview', () => {
+  const genus = tree.nodes.findIndex((n) => n.name === 'Nyasasaurus');
+  const crown = crownOf(tree, genus);
+  expect(crown.root.name).toBe('Dinosauria');
+  expect(crown.tips).toHaveLength(48);
+  expect(crown.tips.some((t) => t.node.index === genus)).toBe(true);
+});

@@ -20,7 +20,7 @@ const on: ViewState = {
 const JURASSIC = { ma: 150, scale: 'all' } as const;
 
 /** A context that records what the feature asks of the app (#380): no globe, no page. */
-function fakeContext(options: { readonly failing?: boolean } = {}) {
+function fakeContext(options: { readonly failing?: boolean; data?: unknown } = {}) {
   const drawn: unknown[] = [];
   // The second layer: one genus's finds, ringed (#309).
   const ringed: unknown[] = [];
@@ -50,7 +50,7 @@ function fakeContext(options: { readonly failing?: boolean } = {}) {
                   ? pictures
                   : url.includes('time-tree')
                     ? dinosaurs
-                    : fossils,
+                    : (options.data ?? fossils),
               ),
             ),
           ),
@@ -249,6 +249,9 @@ describe('the fossils as a feature', () => {
     expect(cards[0]?.action?.label).toContain('classification tree (undated)');
     cards[0]?.action?.run();
     expect(openTree).toHaveBeenCalledOnce();
+    const lookup = openTree.mock.calls[0]?.[0] as (tree: { name: string[] }) => number | undefined;
+    expect(lookup({ name: ['Life', 'Embryophyta'] })).toBe(1);
+    expect(lookup({ name: ['Life'] })).toBeUndefined();
     expect(cards[0]?.note).toMatch(/spores and pollen/);
   });
 
@@ -334,3 +337,43 @@ describe('the fossils as a feature', () => {
     });
   });
 });
+
+it.each([true, false])(
+  'handles an empty interval and only offers a jump if there are records elsewhere (%s)',
+  async (hasFinds) => {
+    const group = fossils.groups.find((g) => g.id === 'dinosaurs');
+    const data = {
+      ...fossils,
+      groups: [{ ...group, counts: hasFinds ? [[70, 10, 20, 1, []]] : [] }],
+    };
+    const { context, refresh, cards, change, drawn } = fakeContext({ data });
+    const shown = fossilsFeature.mount(context, context);
+    shown.pick?.('dinosaurs:12.5:22.5');
+    expect(cards).toHaveLength(0);
+    shown.deep?.(on, JURASSIC);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalled();
+    });
+    const note = shown.deep?.(on, JURASSIC)?.note;
+    const jump = note?.find(
+      (p) => typeof p === 'object' && 'run' in p && p.text.startsWith('Go to the nearest'),
+    );
+    if (!hasFinds) {
+      expect(jump).toBeUndefined();
+      return;
+    }
+    if (typeof jump !== 'object' || !('run' in jump)) throw new Error('Missing nearest find');
+    jump.run();
+    const update = change.mock.calls[0]?.[0] as (state: ViewState) => ViewState;
+    expect(update(on).ma).toBe(72.5);
+    shown.deep?.(on, { ...JURASSIC, ma: 72.5 });
+    const [cell] = drawn.at(-1) as { latitude: number; longitude: number }[];
+    if (!cell) throw new Error('Missing fossil cell');
+    const key = 'dinosaurs:' + String(cell.latitude) + ':' + String(cell.longitude);
+    shown.pick?.(key);
+    shown.pick?.(key);
+    expect(cards).toHaveLength(2);
+    expect(cards[0]?.action).toBeUndefined();
+    shown.unpick?.();
+  },
+);

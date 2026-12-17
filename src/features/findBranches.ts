@@ -61,7 +61,7 @@ export const branchLinks: readonly BranchLink[] = [
     pbdb: 223567,
     match: 'synonym proposed',
     evidence:
-      'The database keeps Sifrhippus. Tissier and Smith (2026) place it under Pliolophus and dispute its placement among horses.',
+      'The database keeps Sifrhippus. [Tissier and Smith (2026)](tissierSmith2026) place it under Pliolophus and dispute its placement among horses.',
   },
 ];
 
