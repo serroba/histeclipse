@@ -100,6 +100,28 @@ describe('the feathered animals, the feature’s body', () => {
     expect(fake.cards.at(-1)?.image).toBeUndefined();
   });
 
+  it('restores an off-cursor chart choice after loading and offers its flight question', async () => {
+    const fake = fakeContext();
+    const cross = vi.fn();
+    const shown = mountFeathers({ ...fake.context, cards: { ...fake.context.cards, cross } });
+    const earlier = { ...on, ma: 161 };
+    shown.show?.(earlier, JD);
+    shown.pick?.('chart:archaeopteryx-berlin');
+    await vi.waitFor(() => {
+      expect(fake.refresh).toHaveBeenCalled();
+    });
+    shown.show?.(earlier, JD);
+    const card = fake.cards.at(-1);
+    expect(card?.title).toContain('Berlin specimen');
+    expect(card?.related?.[0]?.explain).toContain('Go to 150 Ma');
+    card?.related?.[0]?.run();
+    expect(cross).toHaveBeenCalledWith(expect.objectContaining({ ma: 150 }));
+    shown.show?.(on, JD);
+    shown.pick?.('sciurumimus');
+    expect(fake.cards.at(-1)?.title).toContain('Sciurumimus');
+    expect(fake.cards.at(-1)?.related).toBeUndefined();
+  });
+
   it('forgets a find named before its mark if another is tapped or the layer goes', async () => {
     const fake = fakeContext();
     const shown = mountFeathers(fake.context);

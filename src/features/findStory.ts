@@ -13,6 +13,7 @@
  * story's whose layer was turned on last; after a reload, the later in a link's list of layers.
  */
 
+import { findQuestions } from './findCrossings';
 import type { FindMark, StoryFinds } from '../data/storyFinds';
 import { findAges, findMoments, loadStoryFinds, type StoryFindsSchema } from '../data/storyFinds';
 import type { LayerFactory } from '../globe/layerHost';
@@ -112,6 +113,25 @@ function picturing<Id extends string>(
   return (card, id) => withFigure(card, figureOf(figures, id), base);
 }
 
+function withQuestions(
+  card: MarkerCardContent,
+  layer: Layer,
+  id: string,
+  ma: number | null,
+  cards: FeatureContext<'cards'>['cards'],
+): MarkerCardContent {
+  if (!cards.cross) return card;
+  const questions = findQuestions(layer, id, ma, cards.cross);
+  return questions.length === 0
+    ? card
+    : { ...card, related: [...(card.related ?? []), ...questions] };
+}
+
+// A chart dot can be opened even when the time cursor is far from the find.
+function openPick(key: string, open: (id: string, anyAge?: boolean) => boolean): boolean {
+  return key.startsWith('chart:') ? open(key.slice(6), true) : open(key);
+}
+
 function mapMarks<Find, Id extends string>(
   parts: FindStoryParts<Find, Id>,
   marks: readonly FindMark<Find>[],
@@ -176,7 +196,7 @@ export function mountFindStory<Find, Id extends string>(
     if (!card) return false;
     context.cards.atlas?.select(parts.layer + ':' + id);
     context.cards.show({
-      ...pictured(card, id),
+      ...withQuestions(pictured(card, id), parts.layer, id, shownMa, context.cards),
       fossilAge: String(ages.get(id) ?? mark?.site.ma ?? shownMa) + ' Ma',
     });
     return true;
@@ -215,10 +235,10 @@ export function mountFindStory<Find, Id extends string>(
       onGlobe.update(marks);
       context.cards.atlas?.offer(parts.layer, () => mapMarks(parts, marks, openCard));
       said = parts.said(marks);
-      if (pending !== null && openCard(pending)) pending = null;
+      if (pending !== null && openPick(pending, openCard)) pending = null;
     },
     pick(id) {
-      pending = openCard(id) ? null : id;
+      pending = openPick(id, openCard) ? null : id;
     },
     unpick() {
       pending = null;

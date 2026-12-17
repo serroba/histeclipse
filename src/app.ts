@@ -1,4 +1,5 @@
 /** The page's wiring (#442): builds each part and lends it what it needs; e2e covers it. */
+import { crossFind, followFindHistory } from './features/findHistory';
 import { retryingFetch } from './util/fetchJson';
 import { LunarCatalog } from './data/lunarCatalog';
 import { SolarCatalog } from './data/solarCatalog';
@@ -491,6 +492,9 @@ export async function startApp(root: HTMLElement): Promise<void> {
   const capabilities: AppCapabilities = {
     cards: {
       show: markerCard.show,
+      cross(journey) {
+        crossFind(window.history, opener, features.pick, journey);
+      },
       open: () => markerCard.dialog.open,
       atlas: mountAtlas(store, deepTime, earth, base),
     },
@@ -553,14 +557,11 @@ export async function startApp(root: HTMLElement): Promise<void> {
   ]);
   clock.bind(deltaT);
   const sync = createUrlSync(browserUrlWriter(window.location, window.history));
-
-  // The famous list is a convenience: if it fails to load, everything else still works.
   famous.load();
 
   // A marker tapped, or named by a passage opened (#1233): a feature's, or a crater's.
   globe.onMarkerPick(features.pick);
   opener.onPick(features.pick);
-  // A search's animal tells its story (#1436).
   opener.onPick(life.pick);
 
   /** Away from Earth (or at Earthrise, #1465): Earth's own bits rest, and the body in view shows. */
@@ -724,9 +725,8 @@ export async function startApp(root: HTMLElement): Promise<void> {
     base,
     fetchJson,
     store,
-    flyTo: (place) => {
-      globe.flyTo(place);
-    },
+    flyTo: globe.flyTo.bind(globe),
   });
   followHistory({ window, store, sync, globe });
+  followFindHistory(window, markerCard.dialog, features.pick);
 }
