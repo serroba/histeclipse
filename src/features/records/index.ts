@@ -17,6 +17,7 @@ import { BABYLON, directionOf, starsByNumber, type TabletSky } from '../../table
 import { bodyName, computedText, recordBodies } from './verdictText';
 import { julianDayNumber } from '../../time/julianDay';
 import { element } from '../../ui/dom';
+import type { TimeSample } from './lineThree';
 import { createTabletPanel } from './tabletPanel';
 import type { PartContext } from '../part';
 import './records.css';
@@ -66,14 +67,14 @@ export function mountRecords(context: RecordsContext): RecordsPart {
   }
 
   const panel = createTabletPanel({
-    async check(study) {
+    async sky() {
       const sky = await tabletSky();
       // Let "Computing the sky…" show before the work starts.
       await new Promise((resolve) => setTimeout(resolve, 0));
-      return study.check(sky);
+      return sky;
     },
-    go(verdict) {
-      void goTo(verdict);
+    go(verdict, sample) {
+      void goTo(verdict, sample);
     },
   });
 
@@ -118,17 +119,22 @@ export function mountRecords(context: RecordsContext): RecordsPart {
   }
 
   /** Stand in Babylon at the moment of a tablet's record, facing what it describes. */
-  async function goTo(verdict: Verdict): Promise<void> {
+  async function goTo(verdict: Verdict, sample?: TimeSample): Promise<void> {
     const sky = await tabletSky();
-    const moment = verdictMoment(sky, verdict);
+    const moment = sample?.moment ?? verdictMoment(sky, verdict);
     if (moment === null) return;
     const { observation } = verdict;
     shown = { verdict, sky };
     text.textContent = `${observation.line}: ${observation.text}`;
-    mark.className = `tablet-mark ${verdict.fits ? 'fits' : 'misses'}`;
-    mark.textContent = verdict.fits
-      ? `✓ fits: computed ${computedText(verdict)}`
-      : `✗ does not fit: computed ${computedText(verdict)}`;
+    if (sample) {
+      mark.className = 'tablet-mark';
+      mark.textContent = sample.description;
+    } else {
+      mark.className = `tablet-mark ${verdict.fits ? 'fits' : 'misses'}`;
+      mark.textContent = verdict.fits
+        ? `✓ fits: computed ${computedText(verdict)}`
+        : `✗ does not fit: computed ${computedText(verdict)}`;
+    }
     banner.hidden = false;
     const body = observation.kind === 'position' ? observation.body : 'moon';
     const jdTT = julianDayNumber(moment + context.deltaT().seconds(moment) / 86_400);

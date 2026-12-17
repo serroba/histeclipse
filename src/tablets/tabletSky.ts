@@ -110,8 +110,8 @@ export function offsetBetween(
   return { along, across: latitude(a) - latitude(b) };
 }
 
-/** Altitude (degrees) of the Sun or Moon's centre above the observer's horizon. */
-function altitudeOf(sky: TabletSky, body: 'sun' | 'moon', jdUT: JulianDay): number {
+/** Geometric altitude (degrees) of a body's centre above the observer's horizon. */
+export function altitudeOf(sky: TabletSky, body: Body, jdUT: JulianDay): number {
   const jdTT = terrestrial(sky, jdUT);
   const [, , up] = apply(horizonMatrix(sky.place, jdUT, jdTT), directionOf(sky, body, jdUT));
   return Math.asin(up) / RADIANS;

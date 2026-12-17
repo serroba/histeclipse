@@ -82,3 +82,23 @@
   gap: 4px;
   min-height: 36px;
 }
+
+.tablet-time {
+  margin: 0 10px 12px;
+}
+
+.tablet-time input,
+.tablet-time output {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+  accent-color: var(--accent);
+}
+
+.tablet-time input {
+  min-height: 36px;
+}
+
+.tablet-time .tablet-presets {
+  flex-wrap: wrap;
+}

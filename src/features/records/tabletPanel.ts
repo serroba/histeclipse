@@ -4,15 +4,17 @@
  */
 
 import type { Verdict } from './check';
-import { type Investigation, investigation } from './investigation';
+import type { TabletSky } from '../../tablets/tabletSky';
+import { lineThree, type TimeSample } from './lineThree';
+import { investigation } from './investigation';
 import { civilDateText, computedText, recordedText, reasonText } from './verdictText';
 import { element } from '../../ui/dom';
 import './tabletPanel.css';
 
 export interface TabletHandlers {
-  check(study: Investigation): Promise<readonly Verdict[]>;
+  sky(): Promise<TabletSky>;
   /** Show the sky of one record. */
-  go(verdict: Verdict): void;
+  go(verdict: Verdict, sample?: TimeSample): void;
 }
 
 export interface TabletPanel {
@@ -199,19 +201,19 @@ export function createTabletPanel(handlers: TabletHandlers): TabletPanel {
         ? ' · Only these two months are dated in note 17. The leap month is assumed and excluded.'
         : '');
     summary.textContent = 'Computing the sky…';
-    handlers.check(study).then(
-      (verdicts) => {
+    handlers
+      .sky()
+      .then((sky) => {
         if (ask !== asked) return;
-        show(bce, verdicts);
-      },
-      (error: unknown) => {
+        show(bce, study.check(sky), sky);
+      })
+      .catch((error: unknown) => {
         if (ask !== asked) return;
         summary.textContent = error instanceof Error ? error.message : String(error);
-      },
-    );
+      });
   }
 
-  function show(bce: number, verdicts: readonly Verdict[]): void {
+  function show(bce: number, verdicts: readonly Verdict[], sky: TabletSky): void {
     if (verdicts.length === 0) {
       summary.textContent = 'No records of this kind for these dates.';
       return;
@@ -247,7 +249,20 @@ export function createTabletPanel(handlers: TabletHandlers): TabletPanel {
           dialog.close();
           handlers.go(verdict);
         });
-        return element('li', {}, pick);
+        const row = element('li', {}, pick);
+        if (
+          observation.id === 'I-9-moon' &&
+          observation.kind === 'position' &&
+          verdict.date !== null
+        ) {
+          row.append(
+            lineThree(sky, verdict.date, observation.reference, (sample) => {
+              dialog.close();
+              handlers.go(verdict, sample);
+            }),
+          );
+        }
+        return row;
       }),
     );
   }
