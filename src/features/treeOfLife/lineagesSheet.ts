@@ -1,25 +1,15 @@
 /**
  * Life through time (#358): a fossil group's genera as a radial tree of time, after the
- * fan-shaped trees of life (Hug et al. 2016). The group starts at the centre; time runs out to
- * the rim, the geological periods as rings. Each genus is a spoke from its first fossil to its
- * last, branches join it to its family and order, and each large group is a fan of its own
- * colour, named at the rim. A playhead ring sweeps outward: inside it, what had happened by
- * then; on it, the genera living then; and beside the tree, the map of that moment with those
- * genera where their finds lay. Picking a genus or a group lights its line back to the centre.
+ * fan-shaped trees of life (Hug et al. 2016). Time runs from the centre to the rim. The
+ * ring marks the same moment as the map beside it. Picking a genus or a group lights
+ * its line back to the centre.
  * Drawn on 2D canvases. DOM glue, covered by the Playwright suite; the layout and the placing in
  * time and space are in `data/lineages.ts`.
  */
 
-import {
-  aliveAt,
-  ancestry,
-  LINEAGE_GROUPS,
-  type LineageGroup,
-  type Lineages,
-  type Place,
-} from '../../data/lineages';
-import { findsOf, oldestFinds } from '../../data/fossilFinds';
-import type { FossilFinds, LineagesView } from '../../state/viewState';
+import { aliveAt, LINEAGE_GROUPS, type LineageGroup, type Lineages } from '../../data/lineages';
+import { describeLineage, showLegend, type OpenGlobe } from './lineagesFocus';
+import { roundMa, type LineagesView } from '../../state/viewState';
 import { elementAt } from '../../util/arrays';
 import { errorMessage } from '../../util/errors';
 import { element } from '../../ui/dom';
@@ -29,19 +19,20 @@ import { createMomentMap } from './lineagesMap';
 import { arrange, type Loaded, type Moment } from './lineagesTree';
 import {
   capital,
-  momentWords,
-  pickedKind,
-  playStep,
   span,
+  momentWords,
+  playStep,
   tipKind,
   zoomAbout as zoomedAbout,
 } from './lineagesWords';
 import '../../ui/stageSheet.css';
 
+type View = LineagesView & { readonly resume?: boolean };
+
 export interface LineagesSheet {
   readonly dialog: HTMLDialogElement;
   /** Open at a group, perhaps one of its names picked out, or close (null). */
-  show(view: LineagesView | null): void;
+  show(view: View | null): void;
 }
 
 const GROUP_NAMES: Readonly<Record<LineageGroup, string>> = {
@@ -65,7 +56,7 @@ export function createLineagesSheet(
   /** The elevation map's url for a moment (Ma, a multiple of 5 up to 540). */
   floorUrl: (ma: number) => string,
   /** Go to deep time at a moment, facing a place, with the fossils showing and its finds ringed. */
-  onGlobe: (ma: number, where: Place, finds: FossilFinds) => void,
+  onGlobe: OpenGlobe,
   /** The book that says where the lines come from. */
   why: HTMLElement,
 ): LineagesSheet {
@@ -112,10 +103,12 @@ export function createLineagesSheet(
         if (play && at <= current.youngest + 0.01) at = current.oldest;
         playing = play;
         setMoment(at);
+        if (!play) remember();
       },
       onSlide(value) {
         playing = false;
         setMoment(-value);
+        remember();
       },
     },
   );
@@ -195,7 +188,7 @@ export function createLineagesSheet(
   });
 
   const groups = new Map<LineageGroup, Promise<Loaded>>();
-  let wanted: LineagesView | null = null;
+  let wanted: View | null = null;
   let shown = '';
   let current: Loaded | null = null;
   /** The picked node, -1 for none; and its lines, lit. */
@@ -220,6 +213,18 @@ export function createLineagesSheet(
     if (now !== null) map.draw(now);
   });
 
+  // Update the share link without treating our own clock as an incoming navigation.
+  let lastSaved = 0;
+  function remember(): void {
+    if (!wanted || current?.lineages.id !== wanted.group) return;
+    const { group, pick, site } = wanted;
+    const view = { group, pick, at: roundMa(at), ...(site === undefined ? {} : { site }) };
+    if (wanted.at === view.at) return;
+    wanted = view;
+    shown = keyOf(view);
+    onRequest(view);
+  }
+
   function tick(time: number): void {
     frameRequest = 0;
     if (!playing || current === null || !dialog.open) {
@@ -231,18 +236,25 @@ export function createLineagesSheet(
     const step = playStep(at, current.oldest, current.youngest, seconds);
     playing = step.playing;
     setMoment(step.at);
+    if (!playing || time - lastSaved >= 500) {
+      lastSaved = time;
+      remember();
+    }
   }
 
   function setMoment(ma: number): void {
     if (current === null) return;
-    at = Math.min(current.oldest, Math.max(current.youngest, ma));
+    at = Math.min(-Number(slider.min), Math.max(-Number(slider.max), ma));
     transport.render(playing, -at);
     const data = current;
     living = data.genera.filter((index) => aliveAt(elementAt(data.lineages.nodes, index), at));
     const words = momentWords(at, living.length);
     moment.textContent = words.line;
     canvas.dataset['ma'] = at.toFixed(1);
-    mapCaption.textContent = words.caption;
+    mapCaption.textContent =
+      at > data.oldest || at < data.youngest
+        ? 'This moment is outside the group’s fossil record. Return to the globe or move the slider into its range.'
+        : words.caption;
     map.load(at);
     draw();
     if (playing && frameRequest === 0) frameRequest = requestAnimationFrame(tick);
@@ -261,7 +273,9 @@ export function createLineagesSheet(
 
   /** The tree at the playhead, once a group has loaded. */
   function momentNow(): Moment | null {
-    return current === null ? null : { data: current, at, picked, pickedPath, living };
+    return current === null
+      ? null
+      : { data: current, at, picked, pickedPath, living, site: wanted?.site };
   }
 
   function draw(): void {
@@ -280,7 +294,7 @@ export function createLineagesSheet(
   }
 
   /** The living genus at a point on the map, if near enough. */
-  function mapAt(x: number, y: number): number | undefined {
+  function mapAt(x: number, y: number) {
     const now = momentNow();
     return now === null ? undefined : map.genusAt(now, x, y);
   }
@@ -395,7 +409,7 @@ export function createLineagesSheet(
   });
   mapCanvas.addEventListener('pointermove', (event) => {
     const point = local(event, mapCanvas);
-    const index = mapAt(point.x, point.y);
+    const index = mapAt(point.x, point.y)?.index;
     mapHover = index === undefined ? null : { ...point, index };
     mapCanvas.style.cursor = index === undefined ? 'default' : 'pointer';
     placeTip();
@@ -406,61 +420,37 @@ export function createLineagesSheet(
   });
   mapCanvas.addEventListener('click', (event) => {
     const point = local(event, mapCanvas);
-    pickAt(mapAt(point.x, point.y));
+    const hit = mapAt(point.x, point.y);
+    if (hit && current) {
+      playing = false;
+      setMoment(at);
+      onRequest({
+        group: current.lineages.id,
+        pick: elementAt(current.lineages.nodes, hit.index).pbdb,
+        at: roundMa(at),
+        site: hit.site,
+      });
+    }
   });
   new ResizeObserver(() => {
     if (dialog.open) draw();
   }).observe(stage);
 
-  // ---- The words under the tree ----
-
-  function describe(data: Loaded, index: number | undefined): void {
-    if (index === undefined) {
-      focus.replaceChildren(
-        element(
-          'p',
-          { class: 'stage-note' },
-          `${data.lineages.name}: ${data.genera.length.toLocaleString('en')} genera, ${span(data.oldest, data.youngest)}. Pick a spoke, a dot or a name round the rim to follow it.`,
-        ),
-      );
-      return;
+  function positionClock(data: Loaded, view: View, index: number | undefined): void {
+    slider.min = String(-Math.max(data.oldest, view.at ?? data.oldest));
+    slider.max = String(-Math.min(data.youngest, view.at ?? data.youngest));
+    if (view.at !== undefined) {
+      at = view.at;
+      playing =
+        Boolean(view.resume) &&
+        at <= data.oldest &&
+        at > data.youngest &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    } else if (index !== undefined && index !== lastPick) {
+      // A newly picked name's line shows whole: the playhead at its last appearance.
+      playing = false;
+      at = elementAt(data.lineages.nodes, index).last;
     }
-    const node = elementAt(data.lineages.nodes, index);
-    const line = ancestry(data.lineages, index);
-    const crumbs = element(
-      'ol',
-      { class: 'tree-lineage', 'aria-label': 'Its line back to the group' },
-      ...line.map((each) => {
-        const button = element('button', { type: 'button', class: 'tree-crumb' }, each.name);
-        button.addEventListener('click', () => {
-          onRequest({ group: data.lineages.id, pick: each.pbdb });
-        });
-        return element('li', {}, button);
-      }),
-    );
-    const start = oldestFinds(findsOf(data.lineages, index)) ?? elementAt(data.starts, index);
-    const label = `See its fossils on the globe, ${String(Math.round(start.ma))} million years ago`;
-    const globe = element('button', { type: 'button', class: 'why-all' }, label);
-    globe.addEventListener('click', () => {
-      onGlobe(start.ma, start, { group: data.lineages.id, pbdb: node.pbdb });
-    });
-    const more = element(
-      'a',
-      {
-        class: 'why-all',
-        href: `https://paleobiodb.org/classic/basicTaxonInfo?taxon_no=${String(node.pbdb)}`,
-        target: '_blank',
-        rel: 'noopener',
-      },
-      'Its page in the Paleobiology Database',
-    );
-    const kind = pickedKind(data.lineages, data.genera, node);
-    focus.replaceChildren(
-      element('h3', {}, node.name),
-      element('p', { class: 'stage-note' }, `${kind}. ${capital(span(node.first, node.last))}.`),
-      crumbs,
-      element('div', { class: 'why-actions' }, globe, more),
-    );
   }
 
   function render(): void {
@@ -478,17 +468,8 @@ export function createLineagesSheet(
           map.reset();
           canvas.dataset['genera'] = String(data.genera.length);
           canvas.dataset['group'] = data.lineages.id;
-          slider.min = String(-data.oldest);
-          slider.max = String(-data.youngest);
-          legend.replaceChildren(
-            ...data.heads.flatMap((head, colour) => [
-              element('span', { class: `stage-key-swatch lineage-swatch-${String(colour)}` }),
-              elementAt(data.lineages.nodes, head).name,
-            ]),
-            ...(data.colour.some((colour, index) => colour === -1 && index > 0)
-              ? [element('span', { class: 'stage-key-swatch lineage-swatch-other' }), 'Others']
-              : []),
-          );
+          lastPick = undefined;
+          showLegend(legend, data);
           // A new group grows from its start, unless motion is unwelcome or a name is picked
           // (then its whole line shows, below).
           const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -498,16 +479,23 @@ export function createLineagesSheet(
         const index = view.pick === null ? undefined : data.byPbdb.get(view.pick);
         picked = index ?? -1;
         pickedPath = index === undefined ? null : litPath(data, index);
-        if (index !== undefined && index !== lastPick) {
-          // A newly picked name's line shows whole: the playhead at its last appearance.
-          playing = false;
-          at = elementAt(data.lineages.nodes, index).last;
-        }
+        positionClock(data, view, index);
         lastPick = index;
         setMoment(at);
-        describe(data, index);
+        describeLineage(
+          focus,
+          data,
+          index,
+          onRequest,
+          () => {
+            remember();
+            return { at: roundMa(at), site: wanted?.site, playing };
+          },
+          onGlobe,
+        );
       },
       (error: unknown) => {
+        if (wanted !== view) return;
         shown = '';
         status.hidden = false;
         status.textContent = `Could not draw the tree: ${errorMessage(error)}`;
@@ -515,8 +503,8 @@ export function createLineagesSheet(
     );
   }
 
-  function show(view: LineagesView | null): void {
-    const key = view === null ? '' : `${view.group}:${String(view.pick)}`;
+  function show(view: View | null): void {
+    const key = keyOf(view);
     if (key === shown) return;
     shown = key;
     if (view === null) {
@@ -524,6 +512,14 @@ export function createLineagesSheet(
       playing = false;
       if (dialog.open) dialog.close();
       return;
+    }
+    if (current?.lineages.id !== view.group) {
+      playing = false;
+      current = null;
+      hover = mapHover = null;
+      tip.hidden = true;
+      focus.replaceChildren();
+      status.textContent = 'Loading the tree…';
     }
     wanted = view;
     for (const [group, button] of groupButtons) {
@@ -540,4 +536,8 @@ export function createLineagesSheet(
 function local(event: MouseEvent, target: HTMLElement): { x: number; y: number } {
   const box = target.getBoundingClientRect();
   return { x: event.clientX - box.left, y: event.clientY - box.top };
+}
+
+function keyOf(view: View | null): string {
+  return view === null ? '' : [view.group, view.pick, view.at, view.site].join(':');
 }

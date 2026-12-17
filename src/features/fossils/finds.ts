@@ -25,6 +25,7 @@ function findsNote(
   name: string,
   shown: { readonly sites: number; readonly nearest: number | null; readonly within: number },
   go: (ma: number) => void,
+  map: () => void,
   stop: () => void,
 ): DeepNotePart[] {
   const around = `within ${String(shown.within)} million years of this moment`;
@@ -47,6 +48,8 @@ function findsNote(
             },
           },
         ]),
+    ' ',
+    { text: 'View on the map through time', run: map },
     ' ',
     { text: `Stop marking ${name}`, run: stop },
   ];
@@ -110,6 +113,17 @@ export function createFinds(context: FeatureCore): {
           { sites: at.sites.length, nearest: at.nearest, within: lineages.stepMa / 2 },
           (to) => {
             context.change((state) => ({ ...state, ma: roundMa(to) }));
+          },
+          () => {
+            context.change((state) => ({
+              ...state,
+              lineages: {
+                group: finds.group,
+                pick: finds.pbdb,
+                at: roundMa(state.ma ?? ma),
+                ...(finds.site === undefined ? {} : { site: finds.site }),
+              },
+            }));
           },
           stop,
         ),
