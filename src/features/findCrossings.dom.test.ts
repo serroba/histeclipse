@@ -25,7 +25,7 @@ describe('Questions between stories', () => {
         }
       }
     }
-    expect(journeys).toHaveLength(6);
+    expect(journeys).toHaveLength(10);
     for (const { from, to } of journeys) {
       const file = data[to.layer as keyof typeof data];
       const site = file.sites.find((s) => s.id === to.pick.split(':')[1]);
@@ -36,6 +36,25 @@ describe('Questions between stories', () => {
       ).toBe(to.centre);
       expect(journeys.some((j) => j.from.pick === to.pick && j.to.pick === from.pick)).toBe(true);
     }
+  });
+  it('limits the French trackway to its interval, even with the marker still visible', () => {
+    const questions = (ma: number) =>
+      findQuestions('feathers', 'archaeopteryx-berlin', ma, vi.fn()).filter((q) =>
+        q.label.includes('France'),
+      );
+    expect(questions(145.06)[0]?.explain).toContain('Stay at 145.06 Ma');
+    expect(questions(149.2)).toHaveLength(1);
+    expect(questions(150)).toHaveLength(0);
+    expect(questions(145)).toHaveLength(0);
+  });
+  it('uses the dated alternative even if the cursor is near Blue Beach', () => {
+    const go = vi.fn();
+    const next = findQuestions('tetrapods', 'acanthostega', 355, go).find((q) =>
+      q.label.includes('Romer'),
+    );
+    expect(next?.explain).toContain('Go to 352.8 Ma');
+    next?.run();
+    expect(go).toHaveBeenCalledWith(expect.objectContaining({ ma: 352.8 }));
   });
   it('restores the source even if the new pick never opens', async () => {
     const store = createStore<ViewState>({

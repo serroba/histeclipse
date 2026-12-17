@@ -61,3 +61,40 @@ test('Back restores the feather evidence when wing data is unavailable @mobile',
   await page.goBack();
   await expect(card).toContainText('Berlin specimen');
 });
+
+test('A landing elsewhere in the Tithonian keeps the cursor and a way back @mobile @acceptance', async ({
+  page,
+}) => {
+  await page.goto('./?ma=147.1&scale=all&layers=feathers');
+  await globeRendered(page);
+  await page
+    .getByTestId('feather-figure')
+    .locator('[data-find="archaeopteryx-berlin"]')
+    .click({ force: true });
+  const card = page.getByTestId('marker-card');
+  await card.getByRole('button', { name: /Meanwhile in France/ }).click();
+  await expect(card).toContainText('Crayssac: a pterosaur lands');
+  await expect(page).toHaveURL(/ma=147\.1/);
+  await expect(card).toContainText('Mazin et al.');
+  await page.goBack();
+  await expect(card).toContainText('Berlin specimen');
+});
+
+test('A dated visit to Blue Beach and Back within the same story @mobile @acceptance', async ({
+  page,
+}) => {
+  await page.goto('./?ma=361.1&scale=all&layers=tetrapods');
+  await globeRendered(page);
+  await page
+    .getByTestId('tetrapod-figure')
+    .locator('[data-find="acanthostega"]')
+    .click({ force: true });
+  const card = page.getByTestId('marker-card');
+  await expect(card).toContainText('Go to 352.8 Ma');
+  await card.getByRole('button', { name: /What survives in Romer/ }).click();
+  await expect(card).toContainText('Limb bones, but no digits counted');
+  await expect(page).toHaveURL(/ma=352\.8/);
+  await page.goBack();
+  await expect(page).toHaveURL(/ma=361\.1/);
+  await expect(card).toContainText('Eight digits');
+});
