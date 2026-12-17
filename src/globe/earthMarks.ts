@@ -9,9 +9,11 @@ import {
   Group,
   Mesh,
   MeshBasicMaterial,
+  type Object3D,
   SphereGeometry,
   Sprite,
   SpriteMaterial,
+  Vector2,
   Vector3,
 } from 'three';
 import type { GeoPoint } from '../state/viewState';
@@ -59,6 +61,37 @@ const AXIS_LABEL_HEIGHT = 0.05;
 /** The camera, in the axis's frame: kept, not made each frame. */
 const EYE = new Vector3();
 const TOWARDS = new Vector3();
+const ON_SCREEN = new Vector3();
+const SIZE = new Vector2();
+
+/** The share of a label's height its letters fill, about its middle; the rest is clear canvas. */
+const INK = 0.5;
+
+/** Pixels the panels cover at the top and the bottom of the view, which labels keep clear of. */
+export type Covered = () => { readonly top: number; readonly bottom: number };
+
+/** What each spin axis's labels keep clear of: its own, and the labels layers add to it. */
+const COVERED = new WeakMap<Object3D, Covered>();
+
+/**
+ * Where on a label its anchor sits (`center.y`, as three.js has it) so that its letters show
+ * between the panels: where it was made to sit, or else on the far side of its point, towards
+ * the globe; null when neither fits. `point` is the label's point on screen, in pixels down from
+ * the top, and `tall` its height in pixels.
+ */
+export function clearPlace(
+  home: number,
+  point: number,
+  tall: number,
+  free: { readonly top: number; readonly bottom: number },
+): number | null {
+  const fits = (anchor: number): boolean => {
+    const middle = point + (anchor - 0.5) * tall;
+    return middle - (INK * tall) / 2 >= free.top && middle + (INK * tall) / 2 <= free.bottom;
+  };
+  if (fits(home)) return home;
+  return fits(1 - home) ? 1 - home : null;
+}
 
 /**
  * Whether `point` lies behind the globe (radius 1 about the origin) seen from `eye`: the line
@@ -93,14 +126,33 @@ export function axisLabel(text: string, y: number, colour?: string, stack = 0): 
       sizeAttenuation: false,
     }),
   );
-  label.onBeforeRender = (_renderer, _scene, camera) => {
+  // Its left edge a little right of the axis; out from the globe by a label's height a stack.
+  const home = y > 0 ? -stack : 1 + stack;
+  label.onBeforeRender = (renderer, _scene, camera) => {
     if (label.parent === null) return;
     const from = label.parent.worldToLocal(EYE.setFromMatrixPosition(camera.matrixWorld));
-    label.material.opacity = behindGlobe(label.position, from) ? 0 : 1;
+    let shown = !behindGlobe(label.position, from);
+    // A label that would run under the time bar showed only the tops of its letters above the
+    // bar's edge (#1743), and one past the top of the view only their feet: it moves to the far
+    // side of its point, towards the globe, and where that does not fit either, it hides.
+    const covered = COVERED.get(label.parent);
+    if (shown && covered !== undefined) {
+      const height = renderer.getSize(SIZE).y;
+      const ndc = ON_SCREEN.setFromMatrixPosition(label.matrixWorld).project(camera).y;
+      // Drawn the same size at any distance: its height on screen is the projection's alone.
+      const tall = camera.projectionMatrix.elements[5] * label.scale.y * (height / 2);
+      const { top, bottom } = covered();
+      const anchor = clearPlace(home, ((1 - ndc) * height) / 2, tall, {
+        top,
+        bottom: height - bottom,
+      });
+      label.center.y = anchor ?? home;
+      shown = anchor !== null;
+    }
+    label.material.opacity = shown ? 1 : 0;
   };
   label.scale.set((AXIS_LABEL_HEIGHT * width) / 128, AXIS_LABEL_HEIGHT, 1);
-  // Its left edge a little right of the axis; out from the globe by a label's height a stack.
-  label.center.set(-0.02, y > 0 ? -stack : 1 + stack);
+  label.center.set(-0.02, home);
   label.position.set(0, y, 0);
   return label;
 }
@@ -108,10 +160,12 @@ export function axisLabel(text: string, y: number, colour?: string, stack = 0): 
 /**
  * Earth's spin axis, hidden until deep time: the maps put the poles of their time at the top and
  * bottom, so the axis is the globe's own, and its poles are fixed by the reconstruction while
- * the continents move beneath them.
+ * the continents move beneath them. Its labels keep clear of what `covered` says the panels cover
+ * (#1743).
  */
-export function createSpinAxis(): Group {
+export function createSpinAxis(covered?: Covered): Group {
   const spinAxis = new Group();
+  if (covered !== undefined) COVERED.set(spinAxis, covered);
   spinAxis.add(
     new Mesh(
       new CylinderGeometry(0.004, 0.004, 2.6, 8),
