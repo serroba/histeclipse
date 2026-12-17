@@ -6,6 +6,7 @@
  * and listed, with a way to its fossils on the globe.
  */
 
+import { capturePreview } from './capturePreview';
 import { colourGroups, fanLayout, isGenus, parseLineages, sitesAt } from '../src/data/lineages';
 import { fanFrame } from '../src/features/treeOfLife/fanPicking';
 import { PALETTE, rOf } from '../src/features/treeOfLife/lineagesTree';
@@ -216,6 +217,7 @@ test('a fossil keeps its moment between map and globe, across Back and reload @a
   await page.getByTestId('lineages-slider').fill('-75');
   await page.getByTestId('lineages-slider').fill('-70.5');
   await expect(canvas).toHaveAttribute('data-ma', '70.5');
+  await capturePreview(page, 'tyrannosaurus-map');
   await focus.getByRole('button', { name: 'Show this moment on the globe' }).click();
   await expect(page).toHaveURL(/finds=dinosaurs:38613/);
   await expect(page).toHaveURL(/ma=70\.5(&|$)/);
@@ -225,6 +227,7 @@ test('a fossil keeps its moment between map and globe, across Back and reload @a
     DRAWN,
   );
   await showDeepDetails(page);
+  await capturePreview(page, 'tyrannosaurus-globe');
   await page.getByRole('button', { name: 'View on the map through time' }).click();
   await expect(focus.getByRole('heading')).toHaveText('Tyrannosaurus');
   await expect(canvas).toHaveAttribute('data-ma', '70.5');

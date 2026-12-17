@@ -4,6 +4,7 @@
  * continents moved, how warm it was there, and whether land joined the continents it reached.
  */
 
+import { capturePreview } from './capturePreview';
 import {
   collectProblems,
   expect,
@@ -37,6 +38,7 @@ test('finding the lion tells the cats’ story on the globe, and a dot opens its
     await page.goto('./');
     await globeRendered(page);
     await openLifeCatalogue(page);
+    await capturePreview(page, 'life-catalogue');
   });
   await test.step('When they type "lion" and pick it', async () => {
     await page.getByRole('searchbox', { name: 'Find an animal' }).fill('lion');
