@@ -80,3 +80,11 @@ Try moving Tyrannosaurus from 80 to 75 to 70 Ma. Its gold line crosses the blue 
 The map covers the full group. The 3D view focuses on a family when possible and samples up to 48 genera in tree order, keeping the selected genus. Its count covers only the displayed genera. **2D fan** keeps the age and selection and shows the full group.
 
 Keep 3D optional while evaluating it. The browser checks verify navigation and selection across both views. A reader trial still needs to establish whether people can identify the record gap and find a relative at the same age more easily in 3D. Try both tasks in each view, alternating which view comes first.
+
+## Following the same finds from map to globe
+
+In **Life through time**, use **Map** and **Globe** above the geography panel. The tree, clock, playback and selected site stay in place as the geography changes. Drag the globe sideways or use the left and right arrows to turn it. **Recenter** or Home faces the selected site’s longitude. The far side is hidden until you rotate it into view.
+
+Open `?lineages=globe:3d:mammals:40675@24` and move the clock to 10 Ma. At 24 Ma the selected bat genus Lasiurus has no find in the interval. Its gold points show locations from across its record. At 10 Ma a filled marker shows the recorded site. Tap that marker and switch to Map to locate the same site on the flat projection. The count beside the tree refers to the displayed genera, while the geography covers the full group.
+
+The link saves the choice of map or globe, the tree style, age, taxon and selected site. Manual rotation lasts while switching between projections. Reopening a link faces the selected locality again.

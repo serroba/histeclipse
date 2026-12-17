@@ -287,6 +287,18 @@ describe('parseViewState', () => {
       expect(read.state.lineages).toBeNull();
       expect(read.warnings).toHaveLength(1);
     }
+    const globeTree = parseViewState('lineages=globe:3d:mammals:40675@10~0', NOW).state;
+    expect(globeTree.lineages).toEqual({
+      depth: true,
+      globe: true,
+      group: 'mammals',
+      pick: 40675,
+      at: 10,
+      site: 0,
+    });
+    expect(parseViewState(serializeViewState(globeTree), NOW).state.lineages).toEqual(
+      globeTree.lineages,
+    );
     const depth = parseViewState('lineages=3d:dinosaurs:38613@70.5~0', NOW).state;
     expect(depth.lineages).toEqual({
       depth: true,

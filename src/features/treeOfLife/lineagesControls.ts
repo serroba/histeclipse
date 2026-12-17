@@ -61,3 +61,39 @@ export function treeControls(
   );
   return { toggle, close, groupButtons, bar };
 }
+
+export function treeStage(): {
+  legend: HTMLElement;
+  canvas: HTMLCanvasElement;
+  mapCanvas: HTMLCanvasElement;
+  mapCaption: HTMLElement;
+  tip: HTMLElement;
+  fanFrame: HTMLElement;
+  stage: HTMLElement;
+} {
+  const legend = element('div', { class: 'stage-legend stage-key' });
+  const canvas = element('canvas', {
+    class: 'lineages-fan',
+    'data-testid': 'lineages-canvas',
+    'aria-label':
+      'The tree through time: the group starts at the centre and time runs outward, the ring is the slider’s moment. Drag to move, scroll or pinch to zoom, double-click to fit',
+  });
+  const mapCanvas = element('canvas', {
+    class: 'lineages-map',
+    'data-testid': 'lineages-map',
+    'aria-label':
+      'The world at the slider’s moment, with the genera then living where their finds lay',
+  });
+  const mapCaption = element('p', { class: 'lineages-map-caption' });
+  const tip = element('div', { class: 'lineages-tip', role: 'tooltip', hidden: '' });
+  const fanFrame = element('div', { class: 'lineages-fan-frame' }, canvas);
+  const side = element(
+    'div',
+    { class: 'lineages-side' },
+    element('div', { class: 'lineages-map-frame' }, mapCanvas),
+    mapCaption,
+    legend,
+  );
+  const stage = element('div', { class: 'lineages-stage' }, fanFrame, side, tip);
+  return { legend, canvas, mapCanvas, mapCaption, tip, fanFrame, stage };
+}

@@ -15,9 +15,10 @@ import { errorMessage } from '../../util/errors';
 import { element } from '../../ui/dom';
 import { createTransport } from '../../ui/transport';
 import { drawFan, genusAtFan, litPath } from './lineagesFan';
-import { treeControls } from './lineagesControls';
+import { treeControls, treeStage } from './lineagesControls';
 import { gestures } from './lineagesInput';
 import type { DepthView } from './depthView';
+import { worldControls, bindMap, worldCaption } from './lineageWorldControls';
 import { createMomentMap } from './lineagesMap';
 import { arrange, type Loaded, type Moment } from './lineagesTree';
 import {
@@ -59,7 +60,13 @@ export function createLineagesSheet(
 ): LineagesSheet {
   let depth: DepthView | undefined;
   function onRequest(view: LineagesView | null): void {
-    request(view && wanted?.depth ? { ...view, depth: true } : view);
+    request(
+      view && {
+        ...view,
+        ...(wanted?.depth ? { depth: true } : {}),
+        ...(wanted?.globe ? { globe: true } : {}),
+      },
+    );
   }
   const { toggle, close, groupButtons, bar } = treeControls(
     (group) => {
@@ -108,30 +115,7 @@ export function createLineagesSheet(
   const { play, slider } = transport;
   const clock = element('div', { class: 'lineages-clock' }, play, slider, moment);
   const status = element('p', { class: 'stage-status', role: 'status' }, 'Loading the tree…');
-  const legend = element('div', { class: 'stage-legend stage-key' });
-  const canvas = element('canvas', {
-    class: 'lineages-fan',
-    'data-testid': 'lineages-canvas',
-    'aria-label':
-      'The tree through time: the group starts at the centre and time runs outward, the ring is the slider’s moment. Drag to move, scroll or pinch to zoom, double-click to fit',
-  });
-  const mapCanvas = element('canvas', {
-    class: 'lineages-map',
-    'data-testid': 'lineages-map',
-    'aria-label':
-      'The world at the slider’s moment, with the genera then living where their finds lay',
-  });
-  const mapCaption = element('p', { class: 'lineages-map-caption' });
-  const tip = element('div', { class: 'lineages-tip', role: 'tooltip', hidden: '' });
-  const fanFrame = element('div', { class: 'lineages-fan-frame' }, canvas);
-  const side = element(
-    'div',
-    { class: 'lineages-side' },
-    element('div', { class: 'lineages-map-frame' }, mapCanvas),
-    mapCaption,
-    legend,
-  );
-  const stage = element('div', { class: 'lineages-stage' }, fanFrame, side, tip);
+  const { legend, canvas, mapCanvas, mapCaption, tip, fanFrame, stage } = treeStage();
   const focus = element('div', { class: 'stage-focus', 'data-testid': 'lineages-focus' });
   const whole = element('button', { type: 'button', class: 'why-all' }, 'The whole group');
   const dialog = element(
@@ -198,10 +182,27 @@ export function createLineagesSheet(
   let hover: Hover | null = null;
   let mapHover: Hover | null = null;
   let living: number[] = [];
-  const map = createMomentMap(mapCanvas, floorUrl, () => {
+  const world = worldControls(
+    mapCanvas,
+    (globe) => {
+      const now = momentNow();
+      if (!wanted || !now) return;
+      const next = { ...wanted, at: roundMa(at) };
+      if (globe) next.globe = true;
+      else delete next.globe;
+      wanted = next;
+      shown = keyOf(next);
+      world.show(globe, now);
+      request(next);
+    },
+    redrawMap,
+    momentNow,
+  );
+  const map = createMomentMap(mapCanvas, floorUrl, redrawMap, world.camera);
+  function redrawMap() {
     const now = momentNow();
-    if (now !== null) map.draw(now);
-  });
+    if (now !== null && dialog.open) map.draw(now);
+  }
 
   // Update the share link without treating our own clock as an incoming navigation.
   let lastSaved = 0;
@@ -209,6 +210,7 @@ export function createLineagesSheet(
     if (!wanted || current?.lineages.id !== wanted.group) return;
     const { group, pick, site } = wanted;
     const view: LineagesView = {
+      ...(wanted.globe ? { globe: true } : {}),
       ...(wanted.depth ? { depth: true } : {}),
       group,
       pick,
@@ -249,10 +251,11 @@ export function createLineagesSheet(
       ? words.line.replace(' living', ' across the full group')
       : words.line;
     canvas.dataset['ma'] = at.toFixed(1);
+    mapCanvas.dataset['ma'] = at.toFixed(1);
     mapCaption.textContent =
       at > data.oldest || at < data.youngest
         ? 'This moment is outside the group’s fossil record. Return to the globe or move the slider into its range.'
-        : words.caption;
+        : worldCaption(data, picked, at, words.caption);
     updateEvidence?.(at);
     map.load(at);
     draw();
@@ -368,29 +371,24 @@ export function createLineagesSheet(
       draw();
     },
   });
-  mapCanvas.addEventListener('pointermove', (event) => {
-    const point = local(event, mapCanvas);
-    const index = mapAt(point.x, point.y)?.index;
-    mapHover = index === undefined ? null : { ...point, index };
-    mapCanvas.style.cursor = index === undefined ? 'default' : 'pointer';
-    placeTip();
-  });
-  mapCanvas.addEventListener('pointerleave', () => {
-    mapHover = null;
-    placeTip();
-  });
-  mapCanvas.addEventListener('click', (event) => {
-    const point = local(event, mapCanvas);
-    const hit = mapAt(point.x, point.y);
-    if (hit && current) {
+  bindMap(
+    mapCanvas,
+    mapAt,
+    (over) => {
+      mapHover = over;
+      placeTip();
+    },
+    (hit) => {
+      if (!current) return;
       playing = false;
       setMoment(at);
       pickAt(hit.index, hit.site);
-    }
-  });
+    },
+  );
   new ResizeObserver(() => {
     if (dialog.open) draw();
-  }).observe(stage);
+  }).observe(fanFrame);
+  new ResizeObserver(redrawMap).observe(mapCanvas);
 
   function positionClock(data: Loaded, view: View, index: number | undefined): void {
     slider.min = String(-Math.max(data.oldest, view.at ?? data.oldest));
@@ -418,6 +416,7 @@ export function createLineagesSheet(
     hover = null;
     if (depth) depth.root.hidden = !active;
     const now = momentNow();
+    if (now) world.show(Boolean(view.globe), now);
     if (active && depth && now) {
       const crown = depth.prepare(now);
       slider.min = String(-Math.max(crown.oldest, at));
@@ -532,11 +531,8 @@ export function createLineagesSheet(
   return { dialog, show };
 }
 
-function local(event: MouseEvent, target: HTMLElement): { x: number; y: number } {
-  const box = target.getBoundingClientRect();
-  return { x: event.clientX - box.left, y: event.clientY - box.top };
-}
-
 function keyOf(view: View | null): string {
-  return view === null ? '' : [view.group, view.pick, view.at, view.site, view.depth].join(':');
+  return view === null
+    ? ''
+    : [view.group, view.pick, view.at, view.site, view.depth, view.globe].join(':');
 }

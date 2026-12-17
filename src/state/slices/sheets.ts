@@ -24,6 +24,7 @@ type List = (typeof LISTS)[number];
 /** What the lineages through time show: a fossil group, and one of its names picked out. */
 export interface LineagesView {
   readonly depth?: true;
+  readonly globe?: true;
   readonly group: LineageGroup;
   readonly pick: number | null;
   readonly at?: number;
@@ -98,6 +99,7 @@ export const SHEETS_PARAMS: Params<SheetsState> = {
     format: (view) => {
       if (view === null) return null;
       const name =
+        (view.globe ? 'globe:' : '') +
         (view.depth ? '3d:' : '') +
         (view.pick === null ? view.group : `${view.group}:${String(view.pick)}`);
       if (view.at === undefined) return name;
@@ -127,6 +129,8 @@ function parseCraters(raw: string): CratersView {
 
 /** `lineages=` and a fossil group, then `:` and a PBDB number to pick one of its names out. */
 function parseLineagesView(raw: string): LineagesView {
+  const globe = raw.startsWith('globe:');
+  if (globe) raw = raw.slice(6);
   const depth = raw.startsWith('3d:');
   const [name = '', moment, extra] = (depth ? raw.slice(3) : raw).split('@');
   const [group, pick, ...rest] = name.split(':');
@@ -137,6 +141,7 @@ function parseLineagesView(raw: string): LineagesView {
     );
   }
   const view = {
+    ...(globe ? { globe: true as const } : {}),
     ...(depth ? { depth: true as const } : {}),
     group: known,
     pick: pick === undefined ? null : Number(pick),

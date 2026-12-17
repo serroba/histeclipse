@@ -54,6 +54,7 @@ export function isStep(before: ViewState, after: ViewState): boolean {
     !sameLayers(before.layers, after.layers) ||
     !sameTree(before.tree, after.tree) ||
     !sameCraters(before.craters, after.craters) ||
+    before.lineages?.globe !== after.lineages?.globe ||
     before.lineages?.depth !== after.lineages?.depth ||
     before.lineages?.group !== after.lineages?.group ||
     before.lineages?.pick !== after.lineages?.pick
