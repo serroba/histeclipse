@@ -143,7 +143,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     },
   };
   // The tree of life and life through time: their sheets, and the ways to open them.
-  const treeOfLife = mountTreeOfLife(partContext);
+  const treeOfLife = mountTreeOfLife(partContext, () => deepTime.held);
   // The sky view (#448): loaded the first time it is opened.
   const sky = mountSky({
     ...partContext,

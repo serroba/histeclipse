@@ -271,11 +271,32 @@ describe('parseViewState', () => {
       group: 'mammals',
       pick: 41020,
     });
-    for (const wrong of ['birds', 'dinosaurs:rex', 'dinosaurs:1:2']) {
+    for (const wrong of [
+      'birds',
+      'dinosaurs:rex',
+      'dinosaurs:1:2',
+      'dinosaurs@',
+      'dinosaurs@-2',
+      'dinosaurs@541',
+      'dinosaurs@2@3',
+      'dinosaurs@1~0',
+      'dinosaurs:4@1~2~3',
+    ]) {
       const read = parseViewState(`lineages=${wrong}`, NOW);
       expect(read.state.lineages).toBeNull();
       expect(read.warnings).toHaveLength(1);
     }
+    const moment = parseViewState('lineages=dinosaurs:38613@70.5~0', NOW).state;
+    expect(moment.lineages).toEqual({ group: 'dinosaurs', pick: 38613, at: 70.5, site: 0 });
+    expect(parseViewState(serializeViewState(moment), NOW).state.lineages).toEqual(moment.lineages);
+    expect(parseViewState('lineages=mammals@0', NOW).state.lineages).toEqual({
+      group: 'mammals',
+      pick: null,
+      at: 0,
+    });
+    const globe = parseViewState('ma=70.5&finds=dinosaurs:38613~0', NOW).state;
+    expect(globe.finds).toEqual({ group: 'dinosaurs', pbdb: 38613, site: 0 });
+    expect(parseViewState(serializeViewState(globe), NOW).state.finds).toEqual(globe.finds);
     const bad = parseViewState('craters=chicxulub', NOW);
     expect(bad.state.craters).toBeNull();
     expect(bad.warnings.join(' ')).toMatch(/craters/);

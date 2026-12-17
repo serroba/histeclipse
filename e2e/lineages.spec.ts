@@ -10,7 +10,14 @@ import { colourGroups, fanLayout, isGenus, parseLineages, sitesAt } from '../src
 import { fanFrame } from '../src/features/treeOfLife/fanPicking';
 import { PALETTE, rOf } from '../src/features/treeOfLife/lineagesTree';
 
-import { collectProblems, expect, globeRendered, openLayers, test } from './support';
+import {
+  collectProblems,
+  expect,
+  globeRendered,
+  openLayers,
+  showDeepDetails,
+  test,
+} from './support';
 
 const GENERA = /^[1-9]\d{3,}$/;
 // Drawing thousands of lines beside the globe takes seconds on runners that render in software.
@@ -98,7 +105,7 @@ test('a link picks out Tyrannosaurus, its line back to Dinosauria, and leads to 
     await expect(page).toHaveURL(/lineages=dinosaurs:\d+/);
   });
   await test.step('When they go to see its fossils on the globe', async () => {
-    await focus.getByRole('button', { name: /See its fossils on the globe/ }).click();
+    await focus.getByRole('button', { name: /Oldest finds on the globe/ }).click();
   });
   await test.step('Then deep time opens at its oldest finds with Fossils on, the lines closed', async () => {
     await expect(page).toHaveURL(/ma=\d+/);
@@ -193,5 +200,40 @@ test('a known genus can be pointed to and picked on the fan and found on the map
     map.y + ((90 - site.latitude) / 180) * map.height,
   );
   await expect(page.locator('.lineages-tip')).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test('a fossil keeps its moment between map and globe, across Back and reload @acceptance @mobile', async ({
+  page,
+}) => {
+  test.slow();
+  const problems = collectProblems(page);
+  await page.goto('./?lineages=dinosaurs:38613');
+  await globeRendered(page);
+  const focus = page.getByTestId('lineages-focus');
+  const canvas = page.getByTestId('lineages-canvas');
+  await expect(focus.getByRole('heading')).toHaveText('Tyrannosaurus', DRAWN);
+  await page.getByTestId('lineages-slider').fill('-75');
+  await page.getByTestId('lineages-slider').fill('-70.5');
+  await expect(canvas).toHaveAttribute('data-ma', '70.5');
+  await focus.getByRole('button', { name: 'Show this moment on the globe' }).click();
+  await expect(page).toHaveURL(/finds=dinosaurs:38613/);
+  await expect(page).toHaveURL(/ma=70\.5(&|$)/);
+  await expect(page.getByTestId('globe')).toHaveAttribute(
+    'data-fossil-finds',
+    /^[1-9][0-9]*$/,
+    DRAWN,
+  );
+  await showDeepDetails(page);
+  await page.getByRole('button', { name: 'View on the map through time' }).click();
+  await expect(focus.getByRole('heading')).toHaveText('Tyrannosaurus');
+  await expect(canvas).toHaveAttribute('data-ma', '70.5');
+  await page.goBack();
+  await expect(focus).toBeHidden();
+  await page.goBack();
+  await expect(focus).toBeVisible();
+  await page.reload();
+  await expect(canvas).toHaveAttribute('data-ma', '70.5', DRAWN);
+  await expect(focus.getByRole('heading')).toHaveText('Tyrannosaurus');
   expect(problems).toEqual([]);
 });

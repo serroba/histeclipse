@@ -63,6 +63,7 @@ export interface Moment {
   readonly data: Loaded;
   readonly at: number;
   readonly picked: number;
+  readonly site: number | undefined;
   readonly pickedPath: Path2D | null;
   readonly living: readonly number[];
 }
