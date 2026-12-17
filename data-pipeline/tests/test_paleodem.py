@@ -22,6 +22,7 @@ from histeclipse_pipeline.paleodem import (
     fill,
     halve,
     land_fraction,
+    native_relief,
     read_archive,
     read_grid,
     repair,
@@ -133,6 +134,9 @@ def test_writes_greyscale_images_and_an_index(tmp_path: Path) -> None:
     assert index["frames"][0]["file"] == "0.png"
     assert index["frames"][0]["land"] == pytest.approx(0.5, abs=0.01)
     assert index["seaDepth"] == SEA_DEPTH
+    with Image.open(tmp_path / "native" / "5.webp") as detail:
+        assert detail.size == (SOURCE_COLUMNS, SOURCE_ROWS)
+        assert detail.mode == "RGB"
     with Image.open(tmp_path / "5.png") as written:
         assert written.size == (COLUMNS, ROWS)
 
@@ -146,3 +150,12 @@ def test_reads_every_grid_in_the_archive_youngest_first() -> None:
         archive.writestr("__MACOSX/nc/._Map01_PALEOMAP_6min_Holocene_0Ma.nc", b"\0")
         archive.writestr("nc/.DS_Store", b"\0")
     assert [grid.ma for grid in read_archive(out.getvalue())] == [0, 10]
+
+
+def test_shades_original_samples_before_halving_or_packing() -> None:
+    values = np.full((9, 17), 200.0)
+    values[4, 8] += 18  # Within one 51 m land byte.
+    rgb = np.asarray(native_relief(values))
+    assert np.array_equal(rgb[:, 0], rgb[:, -1])
+    assert rgb[4, 7, 1] > rgb[4, 9, 1]
+    assert rgb.shape == (9, 17, 3)

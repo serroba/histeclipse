@@ -1,3 +1,4 @@
+import type { momentWords } from './lineagesWords';
 import { LINEAGE_GROUPS, type LineageGroup } from '../../data/lineages';
 import { element } from '../../ui/dom';
 const GROUP_NAMES: Readonly<Record<LineageGroup, string>> = {
@@ -6,6 +7,34 @@ const GROUP_NAMES: Readonly<Record<LineageGroup, string>> = {
   dinosaurs: 'Dinosaurs',
   mammals: 'Mammals',
 };
+/** Keep each numeric field in place as its neighbour changes digit count. */
+export function momentReadout(): {
+  root: HTMLElement;
+  show: (words: ReturnType<typeof momentWords>, depth: boolean) => void;
+} {
+  const when = element('span', { class: 'moment-age' });
+  const count = element('span', { class: 'moment-count' });
+  const label = element('span');
+  const root = element(
+    'span',
+    { class: 'lineages-moment', 'aria-live': 'off' },
+    when,
+    ' · ',
+    count,
+    ' ',
+    label,
+  );
+  return {
+    root,
+    show({ when: age, count: value, noun }, depth) {
+      const description = noun + (depth ? ' across the full group' : ' living');
+      if (when.textContent !== age) when.textContent = age;
+      if (count.textContent !== value) count.textContent = value;
+      if (label.textContent !== description) label.textContent = description;
+    },
+  };
+}
+
 export function treeControls(
   choose: (group: LineageGroup) => void,
   change: () => void,
@@ -23,8 +52,9 @@ export function treeControls(
   toggle.addEventListener('click', change);
   const close = element(
     'button',
-    { type: 'button', class: 'famous-close', 'aria-label': 'Close' },
-    '×',
+    { type: 'button', class: 'life-back', 'aria-label': 'Back to previous view' },
+    element('span', { 'aria-hidden': 'true' }, '←'),
+    element('span', {}, 'Back'),
   );
   const groupButtons = new Map<LineageGroup, HTMLButtonElement>(
     LINEAGE_GROUPS.map((group) => {
@@ -51,12 +81,12 @@ export function treeControls(
     element(
       'p',
       { class: 'depth-how' },
-      'Time runs up. Drag to turn or tilt. The blue plane follows the slider. Tap a branch to select it or a bead to visit its fossil interval.',
+      'Time runs up. Drag to turn or tilt. The blue plane follows the slider. Tap a hollow node to explore its group, a branch to select it or a bead to visit its fossil interval.',
     ),
     element(
       'p',
       { class: 'stage-how' },
-      'The group starts at the centre; time runs outward, ring by geological period. Each spoke is a genus, from its first fossil to its last; branches join it to its family and order, and each colour is a branch of the tree. The bright ring is the moment: the dots on it are the genera then living, and the map shows where. Play to watch the tree grow.',
+      'Time runs from the centre out. Each spoke spans the fossil record of one genus. Move the bright ring to see where they lived.',
     ),
   );
   return { toggle, close, groupButtons, bar };
@@ -96,4 +126,48 @@ export function treeStage(): {
   );
   const stage = element('div', { class: 'lineages-stage' }, fanFrame, side, tip);
   return { legend, canvas, mapCanvas, mapCaption, tip, fanFrame, stage };
+}
+
+export function treeWorkspace(
+  why: HTMLElement,
+  toggle: HTMLElement,
+  close: HTMLElement,
+  bar: HTMLElement,
+  stage: HTMLElement,
+  clock: HTMLElement,
+  status: HTMLElement,
+  focus: HTMLElement,
+  whole: HTMLElement,
+): HTMLElement {
+  return element(
+    'section',
+    { class: 'stage-sheet lineages-sheet', 'aria-labelledby': 'lineages-title', hidden: '' },
+    element(
+      'header',
+      { class: 'famous-header' },
+      close,
+      element('h2', { id: 'lineages-title' }, 'Life through time ', why),
+      toggle,
+    ),
+    element(
+      'div',
+      { class: 'stage-body' },
+      bar,
+      clock,
+      stage,
+      element(
+        'p',
+        { class: 'depth-note' },
+        'Beads mark recorded finds. Rings show where a genus’s fossil span crosses the plane, including gaps. Branches show classification. First and last finds alone cannot date a split or extinction.',
+      ),
+      status,
+      focus,
+      element(
+        'p',
+        { class: 'stage-note' },
+        'From the Paleobiology Database’s classification and finds. A family or order branches when its oldest member first appears: an estimate from the fossils found, not a moment anyone saw. On the map a genus stands where it was found in each 5 million years, at each place apart (finds within 500 km are one), and nothing is drawn between: a genus found in Asia then in North America was found in both, not seen crossing. Footprints and eggs are left out.',
+      ),
+      element('div', { class: 'why-actions' }, whole),
+    ),
+  );
 }

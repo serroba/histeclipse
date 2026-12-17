@@ -162,15 +162,44 @@
     min-height: 37px;
     min-width: 37px;
   }
+}
 
-  dialog.stage-sheet.lineages-sheet.is-depth[open] {
-    position: fixed;
-    width: 100%;
-    inset: 0;
-    height: 100dvh;
-    max-height: 100dvh;
-    margin: 0;
-    z-index: 12;
-    border-radius: 0;
-  }
+.depth-preview {
+  position: absolute;
+  top: 34px;
+  left: 10px;
+  max-width: calc(100% - 40px);
+  padding: 9px 12px;
+  background: rgb(6 15 30 / 96%);
+  border: 1px solid #40617b;
+  border-radius: 10px;
+  pointer-events: none;
+}
+.depth-preview.at-right {
+  left: auto;
+  right: 10px;
+}
+.depth-portrait {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.depth-portrait svg {
+  width: 84px;
+  flex: none;
+  color: #94f3ee;
+}
+.depth-portrait small {
+  display: block;
+  margin-top: 3px;
+  color: #adc3db;
+  font-variant-numeric: tabular-nums;
+}
+.depth-selection {
+  width: 100%;
+}
+.depth-selection svg {
+  color: #ffd078;
 }

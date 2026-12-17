@@ -190,7 +190,7 @@ function drawPlayhead(
 function drawWords(
   context: CanvasRenderingContext2D,
   { data, at, picked }: Moment,
-  { scale, cx, cy }: FanFrame,
+  { scale, cx, cy, width, height }: FanFrame,
 ): void {
   const now = rOf(data, at);
   context.textBaseline = 'middle';
@@ -202,7 +202,10 @@ function drawWords(
     if ((outer - inner) * scale < 11 || Math.abs(y - (now * scale + 9)) < 12) continue;
     halo(context, name, cx, cy - y, 'rgba(190, 205, 235, 0.75)');
   }
-  context.font = '600 12px system-ui, sans-serif';
+  context.font =
+    Math.min(width, height) < 500
+      ? '600 10.5px system-ui, sans-serif'
+      : '600 12px system-ui, sans-serif';
   data.heads.forEach((head, colour) => {
     const angle = valueAt(data.middles, colour);
     const reach = 1.03 * scale;
@@ -214,7 +217,14 @@ function drawWords(
     const related =
       picked < 0 || isWithin(data.lineages, head, picked) || isWithin(data.lineages, picked, head);
     context.fillStyle = related ? (PALETTE[colour] ?? OTHERS) : 'rgba(160, 170, 190, 0.5)';
-    context.fillText(elementAt(data.lineages.nodes, head).name, 0, 0);
+    const edge =
+      Math.min(width / Math.abs(Math.cos(angle)), height / Math.abs(Math.sin(angle))) / 2;
+    context.fillText(
+      elementAt(data.lineages.nodes, head).name,
+      0,
+      0,
+      Math.max(45, edge - reach - 5),
+    );
     context.restore();
   });
   // The moment, at the top of its ring.

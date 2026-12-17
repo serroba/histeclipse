@@ -15,10 +15,11 @@ import { errorMessage } from '../../util/errors';
 import { element } from '../../ui/dom';
 import { createTransport } from '../../ui/transport';
 import { drawFan, genusAtFan, litPath } from './lineagesFan';
-import { treeControls, treeStage } from './lineagesControls';
+import { momentReadout, treeWorkspace, treeControls, treeStage } from './lineagesControls';
 import { gestures } from './lineagesInput';
 import type { DepthView } from './depthView';
 import { worldControls, bindMap, worldCaption } from './lineageWorldControls';
+import { comparisonControl } from './pairPanel';
 import { createMomentMap } from './lineagesMap';
 import { arrange, type Loaded, type Moment } from './lineagesTree';
 import {
@@ -30,11 +31,12 @@ import {
   zoomAbout as zoomedAbout,
 } from './lineagesWords';
 import '../../ui/stageSheet.css';
+import './lifeWorkspace.css';
 
 type View = LineagesView & { readonly resume?: boolean };
 
 export interface LineagesSheet {
-  readonly dialog: HTMLDialogElement;
+  readonly dialog: HTMLElement;
   /** Open at a group, perhaps one of its names picked out, or close (null). */
   show(view: View | null): void;
 }
@@ -111,53 +113,46 @@ export function createLineagesSheet(
       },
     },
   );
-  const moment = element('span', { class: 'lineages-moment', 'aria-live': 'off' });
+  const moment = momentReadout();
   const { play, slider } = transport;
-  const clock = element('div', { class: 'lineages-clock' }, play, slider, moment);
+  const clock = element('div', { class: 'lineages-clock' }, play, slider, moment.root);
   const status = element('p', { class: 'stage-status', role: 'status' }, 'Loading the tree…');
   const { legend, canvas, mapCanvas, mapCaption, tip, fanFrame, stage } = treeStage();
   const focus = element('div', { class: 'stage-focus', 'data-testid': 'lineages-focus' });
   const whole = element('button', { type: 'button', class: 'why-all' }, 'The whole group');
-  const dialog = element(
-    'dialog',
-    { class: 'famous-dialog stage-sheet lineages-sheet', 'aria-labelledby': 'lineages-title' },
-    element(
-      'header',
-      { class: 'famous-header' },
-      element('h2', { id: 'lineages-title' }, 'Life through time ', why),
-      toggle,
-      close,
-    ),
-    element(
-      'div',
-      { class: 'stage-body' },
-      bar,
-      stage,
-      clock,
-      element(
-        'p',
-        { class: 'depth-note' },
-        'Beads mark recorded finds. Rings show where a genus’s fossil span crosses the plane, including gaps. Branches show classification. First and last finds alone cannot date a split or extinction.',
-      ),
-      status,
-      focus,
-      element(
-        'p',
-        { class: 'stage-note' },
-        'From the Paleobiology Database’s classification and finds. A family or order branches when its oldest member first appears: an estimate from the fossils found, not a moment anyone saw. On the map a genus stands where it was found in each 5 million years, at each place apart (finds within 500 km are one), and nothing is drawn between: a genus found in Asia then in North America was found in both, not seen crossing. Footprints and eggs are left out.',
-      ),
-      element('div', { class: 'why-actions' }, whole),
-    ),
+  let origin: HTMLElement | null = null;
+  const dialog = treeWorkspace(why, toggle, close, bar, stage, clock, status, focus, whole);
+  const compare = comparisonControl(
+    dialog,
+    prepare,
+    floorUrl,
+    () => {
+      if (!current) return null;
+      playing = false;
+      setMoment(at);
+      remember();
+      return momentNow();
+    },
+    (view) => {
+      request({ ...view, ...(wanted?.depth ? { depth: true } : {}) });
+    },
   );
+  bar.querySelector('.stage-switch')?.after(compare.launch);
   transport.join(dialog);
   close.addEventListener('click', () => {
-    onRequest(null);
+    if (!compare.back()) onRequest(null);
   });
   whole.addEventListener('click', () => {
     if (wanted !== null) onRequest({ group: wanted.group, pick: null, at: roundMa(at) });
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && dialog.open) onRequest(null);
+    if (
+      event.key === 'Escape' &&
+      dialog.hidden === false &&
+      !document.querySelector('dialog:modal, .why-dialog[open]') &&
+      !compare.back()
+    )
+      onRequest(null);
   });
 
   const groups = new Map<LineageGroup, Promise<Loaded>>();
@@ -201,7 +196,7 @@ export function createLineagesSheet(
   const map = createMomentMap(mapCanvas, floorUrl, redrawMap, world.camera);
   function redrawMap() {
     const now = momentNow();
-    if (now !== null && dialog.open) map.draw(now);
+    if (now !== null && dialog.hidden === false) map.draw(now);
   }
 
   // Update the share link without treating our own clock as an incoming navigation.
@@ -225,7 +220,7 @@ export function createLineagesSheet(
 
   function tick(time: number): void {
     frameRequest = 0;
-    if (!playing || current === null || !dialog.open) {
+    if (!playing || current === null || dialog.hidden === true) {
       lastFrame = 0;
       return;
     }
@@ -233,29 +228,32 @@ export function createLineagesSheet(
     lastFrame = time;
     const step = playStep(at, -Number(slider.min), -Number(slider.max), seconds);
     playing = step.playing;
-    setMoment(step.at);
+    setMoment(step.at, time);
     if (!playing || time - lastSaved >= 500) {
       lastSaved = time;
       remember();
     }
   }
 
-  function setMoment(ma: number): void {
+  // Sample the text four times a second. Scrubs, pauses and the final frame are immediate.
+  let nextReadout = 0;
+  function setMoment(ma: number, frame?: number): void {
     if (current === null) return;
     at = Math.min(-Number(slider.min), Math.max(-Number(slider.max), ma));
     transport.render(playing, -at);
     const data = current;
     living = data.genera.filter((index) => aliveAt(elementAt(data.lineages.nodes, index), at));
-    const words = momentWords(at, living.length);
-    moment.textContent = wanted?.depth
-      ? words.line.replace(' living', ' across the full group')
-      : words.line;
     canvas.dataset['ma'] = at.toFixed(1);
     mapCanvas.dataset['ma'] = at.toFixed(1);
-    mapCaption.textContent =
-      at > data.oldest || at < data.youngest
-        ? 'This moment is outside the group’s fossil record. Return to the globe or move the slider into its range.'
-        : worldCaption(data, picked, at, words.caption);
+    if (!playing || frame === undefined || frame >= nextReadout) {
+      nextReadout = (frame ?? performance.now()) + 250;
+      const words = momentWords(at, living.length, playing);
+      moment.show(words, wanted?.depth === true);
+      mapCaption.textContent =
+        at > data.oldest || at < data.youngest
+          ? 'This moment is outside the group’s fossil record. Return to the globe or move the slider into its range.'
+          : worldCaption(data, picked, at, words.caption);
+    }
     updateEvidence?.(at);
     map.load(at);
     draw();
@@ -386,7 +384,7 @@ export function createLineagesSheet(
     },
   );
   new ResizeObserver(() => {
-    if (dialog.open) draw();
+    if (dialog.hidden === false) draw();
   }).observe(fanFrame);
   new ResizeObserver(redrawMap).observe(mapCanvas);
 
@@ -503,11 +501,14 @@ export function createLineagesSheet(
   function show(view: View | null): void {
     const key = keyOf(view);
     if (key === shown) return;
+    compare.reset();
     shown = key;
     if (view === null) {
       wanted = null;
       playing = false;
-      if (dialog.open) dialog.close();
+      dialog.hidden = true;
+      origin?.focus({ preventScroll: true });
+      origin = null;
       return;
     }
     if (current?.lineages.id !== view.group) {
@@ -523,7 +524,12 @@ export function createLineagesSheet(
     for (const [group, button] of groupButtons) {
       button.setAttribute('aria-pressed', String(group === view.group));
     }
-    if (!dialog.open) dialog.show();
+    if (dialog.hidden === true) {
+      origin = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      dialog.hidden = false;
+      dialog.scrollTop = 0;
+      close.focus({ preventScroll: true });
+    }
     if (current?.lineages.id !== view.group) status.hidden = false;
     render();
   }

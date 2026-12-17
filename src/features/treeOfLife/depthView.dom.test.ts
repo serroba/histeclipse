@@ -82,6 +82,14 @@ it('projects finds, exposes dates without a pointer and distinguishes a gap from
   picker.value = String(picked);
   picker.dispatchEvent(new Event('change'));
   expect(select).toHaveBeenCalledWith(picked);
+  const relative = data.lineages.nodes.findIndex((n) => n.name === 'Albertosaurus');
+  const other = { ...now, picked: relative };
+  view.prepare(other);
+  view.draw(other);
+  expect(view.root.querySelector('.depth-selection strong')?.textContent).toBe('Albertosaurus');
+  expect(view.root.querySelector('.depth-selection svg')).not.toBeNull();
+  expect(view.root.querySelectorAll('.depth-records [aria-pressed]').length).toBeGreaterThan(0);
+  view.prepare(now);
   view.draw({ ...now, at: 150 });
   expect(view.root.textContent).toContain('Outside');
   canvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home' }));

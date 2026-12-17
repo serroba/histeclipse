@@ -261,9 +261,6 @@
 }
 
 /* The tree as a fan (#358): wide, the fan beside the map of the moment, stacked on a phone. */
-.famous-dialog.lineages-sheet {
-  width: min(1080px, calc(100% - 32px));
-}
 
 .lineages-stage {
   position: relative;

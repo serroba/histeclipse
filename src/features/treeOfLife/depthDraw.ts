@@ -6,6 +6,7 @@ export interface Hit {
   y: number;
   index: number;
   ma?: number;
+  node?: boolean;
 }
 type Pen = CanvasRenderingContext2D;
 type Frame = ReturnType<typeof projection>;
@@ -105,10 +106,22 @@ function limb(c: Pen, f: Frame, b: Branch, scene: Scene, hits: Hit[]) {
     c.moveTo(parent.x, parent.y);
     const dy = (p.y - parent.y) * 0.54;
     c.bezierCurveTo(parent.x, parent.y + dy, p.x, p.y - dy, p.x, p.y);
+    // Follow the same cubic as the ink, leaving priority to visible nodes.
+    const steps = Math.ceil(Math.hypot(p.x - parent.x, p.y - parent.y) / 6);
+    for (let i = 1; i < steps; i++) {
+      const t = i / steps;
+      const u = t * t * (3 - 2 * t);
+      hits.push({
+        index,
+        x: parent.x + (p.x - parent.x) * u,
+        y: parent.y + (p.y - parent.y) * u + 3 * t * (1 - t) * (1 - 2 * t) * dy,
+      });
+    }
     c.stroke();
   }
   c.globalAlpha = 1;
   if (!b.bins.length) {
+    hits.push({ ...p, index, node: true });
     c.beginPath();
     c.arc(p.x, p.y, lit ? 4 : 2.5, 0, 2 * Math.PI);
     c.fillStyle = '#071322';
@@ -203,7 +216,8 @@ export function nearestHit(hits: readonly Hit[], x: number, y: number): Hit | un
   let best: Hit | undefined;
   let distance = 13;
   for (const hit of hits) {
-    const score = Math.hypot(hit.x - x, hit.y - y) - (hit.ma === undefined ? 0 : 4);
+    const score =
+      Math.hypot(hit.x - x, hit.y - y) - (hit.node === true || hit.ma !== undefined ? 4 : 0);
     if (score <= distance) {
       distance = score;
       best = hit;
