@@ -47,3 +47,43 @@ test('a lineage stays at the chosen age over the nearest geography @acceptance @
   await expect(page.getByTestId('marker-card')).toContainText('Reconstructed latitude');
   expect(problems).toEqual([]);
 });
+
+test('a selected fossil stays in sight through the fold and an instant return @acceptance @mobile', async ({
+  page,
+}) => {
+  test.slow();
+  const problems = collectProblems(page);
+  const start = Date.UTC(2026, 0, 1);
+  await page.clock.install({ time: start });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./?ma=124&scale=all&layers=feathers&cam=43,122,2.2');
+  await globeRendered(page);
+  const open = page.getByRole('button', { name: 'Fossil map', exact: true });
+  const map = page.getByRole('dialog', { name: 'Fossil map' });
+  await open.click();
+  await expect(map).toContainText('PALEOMAP');
+  await expect(map.locator('.atlas-fold')).toHaveCount(0);
+  const site = map.locator('[data-record]').first();
+  const selected = await site.getAttribute('data-record');
+  if (selected === null) throw Error('Missing fossil id');
+  await site.click();
+  await page.getByTestId('marker-card').getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(site).toHaveAttribute('aria-pressed', 'true');
+  await capturePreview(page, 'selected-find');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  // Hold the real projection between endpoints, independently of runner frame rate.
+  await page.clock.pauseAt(start + 120000);
+  await map.getByRole('button', { name: 'Return to globe' }).dispatchEvent('click');
+  await page.clock.runFor(320);
+  await expect(map.locator('.atlas-fold')).toBeVisible();
+  await capturePreview(page, 'folding-earth');
+  await page.clock.runFor(380);
+  await page.clock.resume();
+  await expect(map).toBeHidden();
+  await expect(page.locator('.atlas-selected')).toHaveAttribute('data-atlas-id', selected);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open.click();
+  await expect(map.locator('[aria-pressed=true]')).toHaveAttribute('data-record', selected);
+  await expect(map.locator('.atlas-fold')).toHaveCount(0);
+  expect(problems).toEqual([]);
+});
