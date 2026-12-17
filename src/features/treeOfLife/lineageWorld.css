@@ -1,0 +1,208 @@
+.world-switch,
+.world-turn {
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  background: #0a1428;
+}
+.world-turn[hidden] {
+  display: none;
+}
+.world-switch button,
+.world-turn button {
+  flex: 1;
+  min-height: 38px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink-muted);
+  border: 1px solid transparent;
+  border-radius: 9px;
+  cursor: pointer;
+  background: #111f34;
+}
+.world-switch button[aria-pressed='true'] {
+  color: #a2f2ef;
+}
+.world-turn button {
+  min-height: 40px;
+  color: var(--ink);
+}
+.lineages-map.is-globe {
+  touch-action: pan-y;
+  cursor: grab;
+}
+.lineages-map.is-globe:active {
+  cursor: grabbing;
+}
+.lineages-sheet .famous-header {
+  z-index: 4;
+  background: #0a1020;
+}
+@media (max-width: 760px) {
+  .lineages-sheet.is-depth .lineages-clock {
+    position: sticky;
+    top: 62px;
+    z-index: 3;
+    background: #0a1020;
+    padding: 5px 0;
+  }
+  .world-switch button,
+  .world-turn button {
+    min-height: 44px;
+  }
+}
+
+.lineages-map-frame:has(.is-globe)::after {
+  content: 'Drag sideways to rotate. Tap a site to select it.';
+}
+.lineages-map-frame::after {
+  content: 'Pinch or scroll to zoom. Tap a site to select it.';
+  display: block;
+  padding: 4px 8px 10px;
+  font-size: 12px;
+  text-align: center;
+  color: var(--ink-muted);
+  background: #0a1428;
+}
+
+.map-tools {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px;
+  background: #0a1428;
+}
+.map-tools[hidden] {
+  display: none;
+}
+.map-tools span {
+  min-width: 37px;
+  text-align: center;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: #a5eeef;
+}
+.map-tools button {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 4px 10px;
+  border: 1px solid #30435b;
+  border-radius: 9px;
+  background: #101f34;
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.map-tools button:disabled {
+  opacity: 0.45;
+}
+.map-tools button:is(:first-child, :nth-child(3)) {
+  font-size: 20px;
+}
+.map-tools button:last-child {
+  margin-left: auto;
+}
+.map-tools button:hover,
+.map-tools button[aria-pressed='true'] {
+  background: #15394a;
+  color: #9bf0ef;
+  border-color: #397a8a;
+}
+.lineages-map:not(.is-globe) {
+  touch-action: none;
+  cursor: grab;
+}
+.lineages-map:not(.is-globe):active {
+  cursor: grabbing;
+}
+.lineages-map:focus-visible {
+  outline: 2px solid #8febf0;
+  outline-offset: -2px;
+}
+.map-large {
+  grid-template-columns: minmax(0, 1fr);
+}
+.lineages-map-frame {
+  container-type: inline-size;
+  scroll-margin-top: 135px;
+}
+@media (min-width: 761px) {
+  .map-large .lineages-map {
+    height: 50cqw;
+  }
+  .map-large .lineages-side {
+    grid-row: 1;
+  }
+}
+@media (max-width: 760px) {
+  .map-large .lineages-map {
+    height: min(96vw, 52dvh);
+  }
+  .map-tools button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (min-width: 761px) {
+  .map-large .lineages-side {
+    width: min(100%, max(560px, 200dvh - 586px));
+    justify-self: center;
+  }
+  .lineages-sheet.is-depth:has(.map-large) .lineages-clock {
+    position: sticky;
+    top: 62px;
+    z-index: 3;
+    background: #0a1020;
+    padding: 5px 0;
+  }
+}
+
+.world-switch {
+  scroll-margin-top: 134px;
+  position: relative;
+  isolation: isolate;
+  background: #0b1629;
+}
+.world-switch::before {
+  content: '';
+  position: absolute;
+  inset: 5px auto 5px 5px;
+  box-sizing: border-box;
+  width: calc(50% - 7px);
+  border-radius: 9px;
+  border: 1px solid #448495;
+  background: linear-gradient(120deg, #163f50, #123044);
+  box-shadow:
+    inset 0 1px 0 #ffffff12,
+    0 2px 8px #0003;
+  transform: translateX(calc(var(--fold, 0) * (100% + 4px)));
+  z-index: -1;
+}
+.world-switch button {
+  background: transparent;
+}
+.world-turn {
+  padding: 6px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .world-switch button {
+    transition: color 240ms ease;
+  }
+  .world-turn:not([hidden]),
+  .map-tools:not([hidden]) {
+    animation: world-arrive 320ms ease-out both;
+  }
+  @keyframes world-arrive {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}

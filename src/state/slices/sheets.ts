@@ -23,6 +23,8 @@ type List = (typeof LISTS)[number];
 
 /** What the lineages through time show: a fossil group, and one of its names picked out. */
 export interface LineagesView {
+  readonly depth?: true;
+  readonly globe?: true;
   readonly group: LineageGroup;
   readonly pick: number | null;
   readonly at?: number;
@@ -96,7 +98,10 @@ export const SHEETS_PARAMS: Params<SheetsState> = {
     parse: parseLineagesView,
     format: (view) => {
       if (view === null) return null;
-      const name = view.pick === null ? view.group : `${view.group}:${String(view.pick)}`;
+      const name =
+        (view.globe ? 'globe:' : '') +
+        (view.depth ? '3d:' : '') +
+        (view.pick === null ? view.group : `${view.group}:${String(view.pick)}`);
       if (view.at === undefined) return name;
       const site = view.site === undefined ? '' : `~${String(view.site)}`;
       return `${name}@${String(roundMa(view.at))}${site}`;
@@ -124,7 +129,10 @@ function parseCraters(raw: string): CratersView {
 
 /** `lineages=` and a fossil group, then `:` and a PBDB number to pick one of its names out. */
 function parseLineagesView(raw: string): LineagesView {
-  const [name = '', moment, extra] = raw.split('@');
+  const globe = raw.startsWith('globe:');
+  if (globe) raw = raw.slice(6);
+  const depth = raw.startsWith('3d:');
+  const [name = '', moment, extra] = (depth ? raw.slice(3) : raw).split('@');
   const [group, pick, ...rest] = name.split(':');
   const known = LINEAGE_GROUPS.find((each) => each === group);
   if (known === undefined || rest.length > 0 || (pick !== undefined && !/^\d{1,7}$/.test(pick))) {
@@ -132,7 +140,12 @@ function parseLineagesView(raw: string): LineagesView {
       `expected ${LINEAGE_GROUPS.join(', ')}, then perhaps : and a PBDB number, such as dinosaurs:38613`,
     );
   }
-  const view = { group: known, pick: pick === undefined ? null : Number(pick) };
+  const view = {
+    ...(globe ? { globe: true as const } : {}),
+    ...(depth ? { depth: true as const } : {}),
+    group: known,
+    pick: pick === undefined ? null : Number(pick),
+  };
   if (extra !== undefined) throw new Error('expected a single map age');
   if (moment === undefined) return view;
   return timed(view, moment);

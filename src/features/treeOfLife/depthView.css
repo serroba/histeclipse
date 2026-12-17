@@ -1,0 +1,176 @@
+.depth-root {
+  min-width: 0;
+  background: #060d1a;
+  border: 1px solid #273950;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.depth-how,
+.depth-note {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+  margin: 5px 0;
+}
+
+.depth-how {
+  flex: 1 1 265px;
+}
+
+.depth-caption,
+.depth-foot,
+.depth-records,
+.depth-orbit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.depth-caption,
+.depth-foot {
+  padding: 8px 12px;
+  justify-content: space-between;
+}
+
+.depth-caption strong {
+  font-size: 15px;
+}
+
+.depth-caption span,
+.depth-records span {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.depth-scene {
+  position: relative;
+}
+
+.depth-canvas {
+  display: block;
+  width: 100%;
+  height: clamp(305px, 50dvh, 590px);
+  touch-action: none;
+  cursor: grab;
+}
+
+.depth-canvas:active {
+  cursor: grabbing;
+}
+
+.depth-canvas:focus-visible {
+  outline: 2px solid #68e4e9;
+  outline-offset: -2px;
+}
+
+.depth-readout {
+  position: absolute;
+  top: 6px;
+  left: 10px;
+  color: #95edea;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  text-shadow: 0 1px 3px black;
+}
+
+.depth-orbit {
+  position: absolute;
+  bottom: 6px;
+  right: 8px;
+  gap: 3px;
+}
+
+.depth-root :is(select, button) {
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  border: 1px solid #33465f;
+  border-radius: 8px;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 4px 8px;
+  background: rgb(12 25 43 / 94%);
+  color: var(--ink);
+}
+
+.depth-orbit button:not(:last-child) {
+  font-size: 18px;
+}
+
+.depth-root select {
+  max-width: 100%;
+  color: var(--accent);
+}
+
+.depth-records {
+  max-height: 80px;
+  overflow: auto;
+}
+
+.depth-root button:hover,
+.depth-records button[aria-pressed='true'] {
+  color: #94f3ee;
+  background: #153a4a;
+  border-color: #407882;
+}
+
+.lineages-sheet.is-depth .lineages-clock {
+  margin: 6px 0;
+  order: -1;
+}
+
+.lineages-sheet.is-depth .stage-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.lineages-sheet.is-depth .stage-bar {
+  order: -2;
+}
+
+@media (max-width: 760px) {
+  .lineages-sheet.is-depth .stage-body {
+    padding: 0 10px 12px;
+  }
+
+  .lineages-sheet.is-depth .stage-switch-option {
+    padding: 8px 6px;
+    font-size: 12px;
+  }
+
+  .lineages-sheet.is-depth .stage-bar {
+    gap: 2px;
+    margin: 0;
+  }
+
+  .depth-canvas {
+    height: clamp(290px, 43dvh, 425px);
+  }
+
+  .depth-foot select {
+    flex: 1 0 100%;
+  }
+
+  .depth-readout {
+    font-size: 11px;
+  }
+
+  .depth-root button {
+    min-height: 37px;
+    min-width: 37px;
+  }
+
+  dialog.stage-sheet.lineages-sheet.is-depth[open] {
+    position: fixed;
+    width: 100%;
+    inset: 0;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    z-index: 12;
+    border-radius: 0;
+  }
+}

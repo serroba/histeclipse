@@ -6,6 +6,7 @@
  * - `ma` switches the globe to deep time: Earth's surface that many million years ago (0 to
  *   4,568, to a thousandth). Absent means historical time, given by `t`.
  * - `scale` is the span the bar runs over: `all` (absent), `ice` or `eons`.
+ * - `compare` keeps story order and the optional highlighted find (tracks:story:id).
  * - `dw` is the part of it the bar shows (#1074), `oldest,youngest` in Ma to a thousandth
  *   (`124,76`). Absent means the whole span.
  * - `coast`, `seaice`, `temp` and `tshow` pick whose sea level, sea ice and temperature maps the
@@ -30,6 +31,7 @@
  *   remember the chosen map site when returning to the lines through time.
  */
 
+import { comparisonParam, type Comparison } from '../comparison';
 import { COAST_SOURCES, DEFAULT_COAST, type CoastSource } from '../../deepTime/coastline';
 import { DEFAULT_SEA_ICE_MODEL, SEA_ICE_MODELS, type SeaIceModel } from '../../data/seaIce';
 import { DEEP_SCALES, EARTH_AGE_MA, roundMa, type DeepScale } from '../../deepTime/scale';
@@ -94,6 +96,7 @@ export interface LifeStory {
 }
 
 export interface DeepState {
+  readonly comparison: Comparison | null;
   /** Deep time: millions of years ago the globe shows Earth's surface for; null for history. */
   readonly ma: number | null;
   /** Which span the deep-time bar runs over. */
@@ -132,6 +135,7 @@ export interface DeepState {
 }
 
 export const DEEP_DEFAULTS: DeepState = {
+  comparison: null,
   ma: null,
   deepScale: 'all',
   deepWindow: null,
@@ -154,6 +158,7 @@ export const DEEP_DEFAULTS: DeepState = {
 };
 
 export const DEEP_PARAMS: Params<DeepState> = {
+  comparison: comparisonParam,
   ma: {
     key: 'ma',
     parse: parseMa,

@@ -8,6 +8,7 @@
 export function storyless(query: string, storyLayers: readonly string[], view: string): string {
   const params = new URLSearchParams(query);
   params.delete('life');
+  params.delete('compare');
   const named = new Set((new URLSearchParams(view).get('layers') ?? '').split(','));
   const layers = (params.get('layers') ?? '')
     .split(',')

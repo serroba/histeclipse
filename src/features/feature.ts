@@ -105,6 +105,7 @@ export interface Capabilities {
   /** A marker's card: open one, and whether one is open. */
   readonly cards: {
     readonly atlas?: Atlas;
+    readonly branch?: (pick: string, group: LineageGroup, pbdb: number) => void;
     readonly cross?: (journey: FindJourney) => void;
     show(card: MarkerCardContent): void;
     open(): boolean;
@@ -145,6 +146,7 @@ export interface Capabilities {
     pace(): Pace;
     /** Above the bar's slider: where a layer's chart of the moment goes (#434). */
     readonly chartSlot: HTMLElement;
+    readonly reportStory?: (layer: Layer, records: readonly TimelineRecord[] | null) => void;
   };
   /**
    * The ice ages' Earth on the globe: the shelf the sea left bare, the ice sheets, the sea ice,
@@ -333,6 +335,14 @@ export function feature<const Needs extends Capability>(
       return definition.mount({ ...core, ...(lent as Pick<Capabilities, Needs>) });
     },
   };
+}
+
+export interface TimelineRecord {
+  readonly id: string;
+  readonly ma: number;
+  readonly place: string;
+  readonly title: string;
+  readonly inspect: () => void;
 }
 
 /**

@@ -240,3 +240,53 @@ test('a fossil keeps its moment between map and globe, across Back and reload @a
   await expect(focus.getByRole('heading')).toHaveText('Tyrannosaurus');
   expect(problems).toEqual([]);
 });
+
+test('follow a family to a relative at the same age and retrace it @acceptance @mobile', async ({
+  page,
+}) => {
+  test.slow();
+  await page.goto('./?ma=68&layers=fossils&lineages=dinosaurs:38613@68');
+  await globeRendered(page);
+  const focus = page.getByTestId('lineages-focus');
+  await expect(focus.getByRole('heading')).toHaveText('Tyrannosaurus', DRAWN);
+  await page.getByTestId('lineages-slider').fill('-70.5');
+  await focus.getByRole('button', { name: 'Tyrannosauridae' }).click();
+  await focus
+    .getByRole('combobox', { name: 'Explore genera in Tyrannosauridae' })
+    .selectOption({ label: 'Albertosaurus' });
+  await expect(focus.getByRole('heading')).toHaveText('Albertosaurus');
+  await expect(page.getByTestId('lineage-evidence')).toContainText('2 mapped sites');
+  await expect(page.getByTestId('lineages-canvas')).toHaveAttribute('data-ma', '70.5');
+  await page.reload();
+  await expect(focus.getByRole('heading')).toHaveText('Albertosaurus', DRAWN);
+  await focus.getByRole('button', { name: 'Show this moment on the globe' }).click();
+  await expect(page).toHaveURL(/finds=dinosaurs:38607/);
+  await expect(page).toHaveURL(/ma=70\.5(&|$)/);
+  await page.goBack();
+  await expect(focus.getByRole('heading')).toHaveText('Albertosaurus');
+  await page.goBack();
+  await expect(focus.getByRole('heading')).toHaveText('Tyrannosauridae');
+  await expect(page.getByTestId('lineages-canvas')).toHaveAttribute('data-ma', '70.5');
+});
+
+test('inspect a specimen’s genus and return to the original evidence @mobile @acceptance', async ({
+  page,
+}) => {
+  test.slow();
+  await page.goto('./?ma=147.1&scale=all&layers=feathers&cam=42,13,2.2');
+  await globeRendered(page);
+  await page
+    .getByTestId('feather-figure')
+    .locator('[data-find="archaeopteryx-berlin"]')
+    .click({ force: true });
+  const card = page.getByTestId('marker-card');
+  await card.getByRole('button', { name: 'Explore Archaeopteryx on the time tree' }).click();
+  await expect(page.getByTestId('lineages-focus').getByRole('heading')).toHaveText(
+    'Archaeopteryx',
+    DRAWN,
+  );
+  await expect(page.getByTestId('lineages-canvas')).toHaveAttribute('data-ma', '147.1');
+  await page.goBack();
+  await expect(card).toContainText('Berlin specimen');
+  await expect(card).toBeVisible();
+});

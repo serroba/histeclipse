@@ -4,7 +4,8 @@
  * faint. Also which genus is under a point of it. Drawn on a 2D canvas.
  */
 
-import { paint } from '../../atlas/relief';
+import { coordinates, terrainPainter, type Camera, type Project } from './lineageWorld';
+import { reliefCache } from './lineageRelief';
 import { isWithin, sitesAt, type Place } from '../../data/lineages';
 import { elementAt } from '../../util/arrays';
 import { colourOf, fit, NEAR, type Moment } from './lineagesTree';
@@ -29,19 +30,16 @@ export function createMomentMap(
   floorUrl: (ma: number) => string,
   /** A map has loaded: draw it. */
   loaded: () => void,
+  camera: Camera,
 ): MomentMap {
   /** The maps of each moment, coloured, as they load; and the step shown. */
-  const maps = new Map<number, Promise<HTMLCanvasElement>>();
+  const maps = reliefCache();
   let image: HTMLCanvasElement | null = null;
   let step = -1;
 
-  function xy(place: Place): readonly [number, number] {
-    return [
-      ((place.longitude + 180) / 360) * canvas.clientWidth,
-      ((90 - place.latitude) / 180) * canvas.clientHeight,
-    ];
-  }
-
+  let previous: Moment | undefined;
+  let size = '';
+  const terrain = terrainPainter();
   return {
     load(ma) {
       const wanted = Math.min(
@@ -49,18 +47,16 @@ export function createMomentMap(
         Math.max(0, Math.round(ma / MAP_STEP_MA) * MAP_STEP_MA),
       );
       if (wanted === step) return;
+      previous = undefined;
       step = wanted;
+      delete canvas.dataset['grid'];
       image = null;
-      let made = maps.get(wanted);
-      if (made === undefined) {
-        made = paint(floorUrl(wanted), 720, 360);
-        made.catch(() => maps.delete(wanted));
-        maps.set(wanted, made);
-      }
-      made.then(
+      maps(floorUrl(wanted)).then(
         (painted) => {
           if (step !== wanted) return;
+          previous = undefined;
           image = painted;
+          canvas.dataset['grid'] = String(painted.width) + '×' + String(painted.height);
           loaded();
         },
         () => {
@@ -69,6 +65,7 @@ export function createMomentMap(
       );
     },
     reset() {
+      previous = undefined;
       step = -1;
       image = null;
     },
@@ -77,26 +74,26 @@ export function createMomentMap(
       if (context === null) return;
       const width = canvas.clientWidth;
       const height = canvas.clientHeight;
-      context.fillStyle = '#0a1428';
-      context.fillRect(0, 0, width, height);
-      if (image !== null) context.drawImage(image, 0, 0, width, height);
-      drawSites(context, moment, xy);
+      const nextSize = [
+        width,
+        height,
+        canvas.width,
+        canvas.height,
+        window.devicePixelRatio,
+        camera.longitude,
+        camera.flat,
+        camera.crop?.x,
+        camera.crop?.y,
+        camera.crop?.zoom,
+      ].join(':');
+      if (size === nextSize && previous && sameSites(previous, moment)) return;
+      previous = moment;
+      size = nextSize;
+      terrain(context, image, camera, width, height);
+      drawSites(context, moment, coordinates(width, height, camera));
     },
-    genusAt({ data, at, living }, x, y) {
-      let best: { index: number; site: number } | undefined;
-      let nearest = NEAR;
-      for (const index of living) {
-        const { track } = elementAt(data.lineages.nodes, index);
-        for (const site of sitesAt(track, at, data.lineages.stepMa).sites) {
-          const [dx, dy] = xy(site);
-          const away = Math.hypot(dx - x, dy - y);
-          if (away < nearest) {
-            nearest = away;
-            best = { index, site: track.indexOf(site) };
-          }
-        }
-      }
-      return best;
+    genusAt(moment, x, y) {
+      return nearest(moment, x, y, coordinates(canvas.clientWidth, canvas.clientHeight, camera));
     },
   };
 }
@@ -105,30 +102,25 @@ export function createMomentMap(
 function drawSites(
   context: CanvasRenderingContext2D,
   { data, at, picked, living, site: selected }: Moment,
-  xy: (place: Place) => readonly [number, number],
+  xy: Project,
 ): void {
   // Every site the picked genus was found at, faint, each where its plate carried it then.
   const node = picked >= 0 ? elementAt(data.lineages.nodes, picked) : null;
-  if (node !== null) {
-    context.fillStyle = 'rgba(255, 255, 255, 0.45)';
-    for (const site of node.track) {
-      const [x, y] = xy(site);
-      context.beginPath();
-      context.arc(x, y, 1.6, 0, 2 * Math.PI);
-      context.fill();
-    }
-  }
+  if (node) historySites(context, node.track, xy);
   const chosenSite = selected === undefined ? undefined : node?.track[selected];
-  for (const index of living) {
+  const order = paintOrder(living, picked);
+  for (const index of order) {
     const { sites, found } = sitesAt(
       elementAt(data.lineages.nodes, index).track,
       at,
       data.lineages.stepMa,
     );
     const dimmed = picked >= 0 && !isWithin(data.lineages, index, picked);
-    const colour = dimmed ? 'rgba(70, 85, 115, 0.8)' : colourOf(data, index);
+    const colour = dimmed ? 'rgba(140, 163, 193, 0.74)' : colourOf(data, index);
     for (const site of sites) {
-      const [x, y] = xy(site);
+      const pixel = xy(site);
+      if (!pixel) continue;
+      const [x, y] = pixel;
       context.beginPath();
       context.arc(x, y, index === picked ? 4.5 : found ? 2.4 : 2, 0, 2 * Math.PI);
       // Found in this step: filled. Not found then: a ring where it was last found.
@@ -151,4 +143,56 @@ function outline(context: CanvasRenderingContext2D, chosen: boolean): void {
   context.lineWidth = chosen ? 3 : 1.5;
   context.strokeStyle = chosen ? '#ffc53d' : '#ffffff';
   context.stroke();
+}
+
+/** Within a fossil interval only changes in membership or selection move the markers. */
+function sameSites(a: Moment, b: Moment): boolean {
+  const step = a.data.lineages.stepMa;
+  return (
+    a.data === b.data &&
+    a.picked === b.picked &&
+    a.site === b.site &&
+    Math.round(a.at / step) === Math.round(b.at / step) &&
+    a.living.length === b.living.length &&
+    a.living.every((index, i) => index === b.living[i])
+  );
+}
+
+function nearest({ data, at, living, picked }: Moment, x: number, y: number, xy: Project) {
+  let best: { index: number; site: number } | undefined;
+  let nearest = NEAR;
+
+  for (const index of living) {
+    const { track } = elementAt(data.lineages.nodes, index);
+    for (const site of sitesAt(track, at, data.lineages.stepMa).sites) {
+      const pixel = xy(site);
+      if (!pixel) continue;
+      const [dx, dy] = pixel;
+      // The selected marker is painted on top. Its visible disc wins over denser sites below.
+      const distance = Math.hypot(dx - x, dy - y);
+      const away = index === picked && distance <= 4.5 ? distance - 5 : distance;
+      if (away < nearest) {
+        nearest = away;
+        best = { index, site: track.indexOf(site) };
+      }
+    }
+  }
+  return best;
+}
+
+function historySites(context: CanvasRenderingContext2D, track: readonly Place[], xy: Project) {
+  context.fillStyle = 'rgba(255, 217, 143, 0.85)';
+  for (const site of track) {
+    const pixel = xy(site);
+    if (!pixel) continue;
+    const [x, y] = pixel;
+    context.beginPath();
+    context.arc(x, y, 1.6, 0, 2 * Math.PI);
+    context.fill();
+  }
+}
+
+function paintOrder(living: readonly number[], picked: number) {
+  const order = living.includes(picked) ? [...living.filter((i) => i !== picked), picked] : living;
+  return order;
 }

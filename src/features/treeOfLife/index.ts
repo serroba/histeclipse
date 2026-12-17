@@ -68,7 +68,19 @@ function genusWays(
     loadGroupLineages(group).then(
       (lineages) => {
         const pick = lineages.nodes.find((node) => node.name === genus)?.pbdb ?? null;
-        store.set((state) => ({ ...state, tree: null, lineages: { group, pick } }));
+        if (pick === null)
+          context.notify(
+            `${genus} has no named branch in this fossil tree. Showing the whole group.`,
+          );
+        store.set((state) => ({
+          ...state,
+          tree: null,
+          lineages: {
+            group,
+            pick,
+            ...(state.ma !== null && state.ma <= 540 ? { at: state.ma } : {}),
+          },
+        }));
       },
       (error: unknown) => {
         context.notify(`Could not load the lines through time: ${errorMessage(error)}`);

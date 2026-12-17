@@ -49,3 +49,48 @@ Then run `uv run histeclipse-pipeline find-figures --out ../src/features/findFig
 - No crop is left that no find shows.
 - Every `shows` and every `none` is a sentence (at least 30 characters, ending in a full stop).
 - Every figure links to its paper on the web.
+
+## Linking finds to the time tree
+
+Each entry in `src/features/findBranches.ts` pairs a story pick with a Paleobiology Database (PBDB) genus number. Check both against the bundled snapshots. Keep the card’s original names, specimen identifiers, papers and alternative interpretations. The branch groups fossil occurrences by age and place. Its first and last appearances do not date a divergence or establish continuous occupation.
+
+| Find                                      | What the link supports                                                                                                                                                      |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Berlin Archaeopteryx and the flight study | The Berlin fossil MB.Av.101 and cast DUNUC 2704 represent one specimen. The three wing-study specimens share its genus. See the Berlin specimen viewer and the Flight card. |
+| Isolated feather                          | Attribution remains disputed. Compare the proposed genus without adding an occurrence.                                                                                      |
+| Ambulocetus                               | The story uses 49 Ma and the PBDB snapshot starts at 48.07 Ma. Keep the reader’s age even when the two dates fall in the same map interval.                                 |
+| Sifrhippus sandrae                        | Follow the database’s genus while reporting the proposed synonym Pliolophus. See [horse research decisions](../research/horses/decisions.md).                               |
+
+A genus match alone cannot identify a species, a museum object or a particular collection. Leave unresolved names such as Haringtonhippus unlinked. The land-plant route opens the broader undated classification. A story diagram can also present competing hypotheses that the fossil tree does not encode.
+
+## Comparing stories on the deep-time bar
+
+Open Life and choose **Compare stories**. Horses and grasslands opens the last 60 million years at 18.5 Ma. Mammals and dinosaurs opens 80–55 Ma at the end-Cretaceous boundary. The shared slider and Play control drive every row. Add another story, reorder the rows with the arrows, or expand a title to reach every record, including overlapping dates and finds outside the window. Choosing a record pauses playback. Done returns to the ordinary single figure and keeps the active story layers.
+
+The comparison uses the 540-million-year scale. The story layers supply plotted ages and the original evidence cards, which retain published ranges and disagreements. Dots are local records. The mammal row instead sums worldwide PBDB occurrences from the fossil layer in five-million-year intervals. A blank interval has no records in this snapshot. A shared date alone does not establish a causal link.
+
+The URL keeps the active layers, the ordered `compare` tracks and optional `:story:find-id`, the shared age and the time window. For example, `?ma=18.5&dw=60,0&layers=horses,grasslands&compare=horses,grasslands:horses:parahippus-leonensis-thomas-farm` opens the horse record alongside grasses.
+
+## Exploring the fossil tree in 3D (#1810)
+
+Choose **Life → 3D fossil tree** or switch from the fan with **3D tree**. Start at `?lineages=3d:dinosaurs:38613@70.5` for Tyrannosaurus or `?lineages=3d:mammals:41066@10` for Panthera. Drag to orbit, pinch or scroll to zoom, and tap a bead to visit a five-million-year interval. With the canvas focused, use the arrow keys, plus, minus and Home. The genus menu and date buttons offer another way to select finds.
+
+Try moving Tyrannosaurus from 80 to 75 to 70 Ma. Its gold line crosses the blue plane at 75 Ma, but the snapshot has no bead for that interval. The line spans the first and last records. The gap alone cannot establish absence. Branches follow PBDB classification, and their heights reflect earliest records. They cannot establish exact evolutionary split dates.
+
+The map covers the full group. The 3D view focuses on a family when possible and samples up to 48 genera in tree order, keeping the selected genus. Its count covers only the displayed genera. **2D fan** keeps the age and selection and shows the full group.
+
+Keep 3D optional while evaluating it. The browser checks verify navigation and selection across both views. A reader trial still needs to establish whether people can identify the record gap and find a relative at the same age more easily in 3D. Try both tasks in each view, alternating which view comes first.
+
+## Following the same finds from map to globe
+
+In **Life through time**, use **Map** and **Globe** above the geography panel. The tree, clock, playback and selected site stay in place as the geography changes. Drag the globe sideways or use the left and right arrows to turn it. **Recenter** or Home faces the selected site’s longitude. The far side is hidden until you rotate it into view.
+
+Open `?lineages=globe:3d:mammals:40675@24` and move the clock to 10 Ma. At 24 Ma the selected bat genus Lasiurus has no find in the interval. Its gold points show locations from across its record. At 10 Ma a filled marker shows the recorded site. Tap that marker and switch to Map to locate the same site on the flat projection. The count beside the tree refers to the displayed genera, while the geography covers the full group.
+
+The link saves the choice of map or globe, the tree style, age, taxon and selected site. Manual rotation lasts while switching between projections. Reopening a link faces the selected locality again.
+
+### Inspecting the terrain
+
+Choose **Expand** to give the map more space. On a phone this opens a taller regional view. The first **+** zoom uses the selected fossil locality when available. Pinch or scroll over a point to zoom there, drag to pan, and tap **Fit** to restore the world view. Keyboard controls include the arrow keys, plus, minus and Home.
+
+The shading uses the elevation differences between neighbouring cells in the site's 1,801 × 901 PALEOMAP grid. Colours show elevation and depth. The 8× zoom makes nearby sites easier to distinguish. The underlying geography still has 0.2° spacing and five-million-year intervals.
