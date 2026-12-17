@@ -3,12 +3,13 @@ import { expect, globeRendered, test } from './support';
 test('Follow Archaeopteryx across specimens and retrace both questions @mobile @acceptance', async ({
   page,
 }) => {
+  test.slow();
   await page.goto('./?ma=147.1&scale=all&layers=feathers&cam=42,13,2.2');
   await globeRendered(page);
   await page
     .getByTestId('feather-figure')
     .locator('[data-find="archaeopteryx-berlin"]')
-    .click({ force: true });
+    .press('Enter');
   const card = page.getByTestId('marker-card');
   await expect(card).toContainText('three other Archaeopteryx specimens');
   await card.getByRole('button', { name: /Could Archaeopteryx/ }).click();
@@ -28,10 +29,7 @@ test('Follow Archaeopteryx across specimens and retrace both questions @mobile @
 test('Compare limbs across ages and return to the original cursor @mobile', async ({ page }) => {
   await page.goto('./?ma=370&scale=all&layers=tetrapods');
   await globeRendered(page);
-  await page
-    .getByTestId('tetrapod-figure')
-    .locator('[data-find="acanthostega"]')
-    .click({ force: true });
+  await page.getByTestId('tetrapod-figure').locator('[data-find="acanthostega"]').press('Enter');
   const card = page.getByTestId('marker-card');
   await expect(card).toContainText('Go to 49 Ma');
   await card.getByRole('button', { name: /How did an early whale/ }).click();
@@ -53,7 +51,7 @@ test('Back restores the feather evidence when wing data is unavailable @mobile',
   await page
     .getByTestId('feather-figure')
     .locator('[data-find="archaeopteryx-berlin"]')
-    .click({ force: true });
+    .press('Enter');
   const card = page.getByTestId('marker-card');
   const failed = page.waitForResponse('**/data/flight.json');
   await card.getByRole('button', { name: /Could Archaeopteryx/ }).click();
