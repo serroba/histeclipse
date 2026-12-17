@@ -22,9 +22,16 @@ describe('the feathered animals’ notes (#1575)', () => {
       ...STORY_NOTES.flatMap((note) => note.claims.flatMap((claim) => claim.sources)),
       ...ORIGINS.flatMap((claim) => claim.sources),
       ...FEATHER_FINDS.flatMap((find) =>
-        [find.when, find.feathers, find.colour, find.argued, find.placed, find.ethics].flatMap(
-          (claim) => claim?.sources ?? [],
-        ),
+        [
+          find.when,
+          find.feathers,
+          find.colour,
+          find.argued,
+          find.placed,
+          find.ethics,
+          find.context,
+          find.collection,
+        ].flatMap((claim) => claim?.sources ?? []),
       ),
     ]);
     expect(cited).toContain('lindgren2015');

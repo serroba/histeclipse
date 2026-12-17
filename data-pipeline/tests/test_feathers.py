@@ -27,8 +27,8 @@ def test_every_find_has_a_unique_id_a_place_on_the_globe_and_an_age_with_feather
     for site in SITES:
         assert -90 <= site.latitude <= 90
         assert -180 <= site.longitude <= 180
-        # From the oldest argued feathers' time (~250 Ma) to the last non-avian dinosaurs.
-        assert 66 <= site.ma <= 250
+        # From the oldest argued feathers (~250 Ma) to the Miocene bird feather.
+        assert 0 <= site.ma <= 250
 
 
 def test_the_gobi_is_in_it() -> None:

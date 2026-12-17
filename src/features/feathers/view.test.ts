@@ -77,7 +77,7 @@ describe('the feathered animals’ view', () => {
   it('eases play near each find’s age, each once, oldest first', () => {
     const moments = featherMoments(DATA);
     expect(moments[0]).toBe(167.2);
-    expect(moments.at(-1)).toBe(71);
+    expect(moments.at(-1)).toBe(13.5);
     expect(new Set(moments).size).toBe(moments.length);
   });
 

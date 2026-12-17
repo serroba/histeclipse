@@ -27,7 +27,7 @@ export const FEATHERS_STORY: FinderStory = {
   id: 'feathers',
   layer: 'feathers',
   title: 'Feathered animals',
-  summary: 'How feathers evolved, from the first filaments to early birds',
+  summary: 'How feathers evolved, from Jurassic fossils to Australian museum specimens',
   words: [
     'feather',
     'feathers',
