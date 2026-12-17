@@ -1,0 +1,200 @@
+import { element } from '../../ui/dom';
+import type { Moment } from './lineagesTree';
+import { gestures } from './lineagesInput';
+import { drawDepth, nearestHit, type Hit } from './depthDraw';
+import { crownOf, pathTo, type Camera, type Crown } from './depthLayout';
+import './depthView.css';
+
+type Select = (index: number, ma?: number) => void;
+export interface DepthView {
+  root: HTMLElement;
+  prepare: (now: Moment) => Crown;
+  draw: (now: Moment) => void;
+}
+
+function control(label: string, text: string, action: () => void) {
+  const button = element('button', { type: 'button', 'aria-label': label, title: label }, text);
+  button.addEventListener('click', action);
+  return button;
+}
+function bindOrbit(
+  canvas: HTMLCanvasElement,
+  camera: Camera,
+  redraw: () => void,
+  hover: (index: number) => void,
+  hit: (x: number, y: number) => Hit | undefined,
+  select: Select,
+) {
+  function rotate(dx: number, dy: number) {
+    camera.yaw += dx;
+    camera.tilt = Math.max(0.06, Math.min(0.95, camera.tilt + dy));
+    redraw();
+  }
+  function zoom(factor: number) {
+    camera.zoom = Math.min(3, Math.max(0.65, camera.zoom * factor));
+    redraw();
+  }
+  function reset() {
+    Object.assign(camera, initial());
+    redraw();
+  }
+  const keys: Record<string, () => void> = {
+    ArrowLeft: rotate.bind(null, -0.2, 0),
+    ArrowRight: rotate.bind(null, 0.2, 0),
+    ArrowUp: rotate.bind(null, 0, 0.08),
+    ArrowDown: rotate.bind(null, 0, -0.08),
+    '+': zoom.bind(null, 1.2),
+    '=': zoom.bind(null, 1.2),
+    '-': zoom.bind(null, 1 / 1.2),
+    Home: reset,
+  };
+  canvas.addEventListener('keydown', (e) => {
+    const action = keys[e.key];
+    if (!action) return;
+    e.preventDefault();
+    e.stopPropagation();
+    action();
+  });
+  gestures(canvas, {
+    hover(p) {
+      const h = p ? hit(p.x, p.y) : undefined;
+      canvas.style.cursor = h ? 'pointer' : 'grab';
+      hover(h?.index ?? -1);
+    },
+    drag(dx, dy) {
+      rotate(dx * 0.009, dy * 0.005);
+    },
+    zoom(_, factor) {
+      zoom(factor);
+    },
+    tap(p) {
+      const h = hit(p.x, p.y);
+      if (h) select(h.index, h.ma);
+    },
+    reset,
+  });
+  return element(
+    'div',
+    { class: 'depth-orbit' },
+    control('Rotate left', '↶', rotate.bind(null, -0.35, 0)),
+    control('Rotate right', '↷', rotate.bind(null, 0.35, 0)),
+    control('Zoom out', '−', zoom.bind(null, 1 / 1.2)),
+    control('Zoom in', '+', zoom.bind(null, 1.2)),
+    control('Reset 3D view', 'Reset', reset),
+  );
+}
+function initial(): Camera {
+  return { yaw: -0.7, tilt: 0.35, zoom: 1 };
+}
+
+function recordButtons(now: Moment, select: Select) {
+  const group = element('div', { class: 'depth-records' });
+  const node = now.data.lineages.nodes[now.picked];
+  if (!node || node.track.length === 0) return group;
+  group.append(element('span', {}, 'Finds · 5 Myr bins'));
+  for (const ma of new Set(node.track.map((p) => p.ma))) {
+    const sites = node.track.filter((p) => p.ma === ma).length;
+    const label = String(ma) + ' Ma';
+    const button = control(`${node.name} · ${label} · ${String(sites)} sites`, label, () => {
+      select(node.index, ma);
+    });
+    button.dataset['bin'] = String(ma);
+    group.append(button);
+  }
+  return group;
+}
+
+function controls(select: Select) {
+  const canvas = element('canvas', {
+    class: 'depth-canvas',
+    tabindex: '0',
+    'data-testid': 'depth-canvas',
+    'aria-label':
+      '3D fossil tree. Drag or use arrow keys to rotate and tilt. Plus and minus zoom. Home resets.',
+  });
+  const title = element('strong');
+  const count = element('span');
+  const readout = element('span', { class: 'depth-readout' });
+  const picker = element('select', { 'aria-label': 'Select a genus in 3D' });
+  picker.addEventListener('change', () => {
+    if (picker.value) select(Number(picker.value));
+  });
+  const records = element('div');
+  return { canvas, title, count, readout, picker, records };
+}
+export function createDepthView(select: Select): DepthView {
+  const { canvas, title, count, readout, picker, records } = controls(select);
+  let now: Moment | null = null,
+    crown: Crown | null = null,
+    hover = -1,
+    hits: Hit[] = [];
+  let path = new Set<number>();
+  const camera = initial();
+  function redraw() {
+    if (!now || !crown) return;
+    hits = drawDepth(canvas, { crown, camera, at: now.at, path, picked: now.picked, hover });
+    const step = now.data.lineages.stepMa;
+    const bin = Math.round(now.at / step) * step;
+    const n = crown.tips.filter((b) => b.bins.includes(bin)).length;
+    readout.textContent =
+      now.at > crown.oldest || now.at < crown.youngest
+        ? 'Outside this group’s fossil range. Move the slider into range.'
+        : `${String(Math.round(now.at * 10) / 10)} Ma · ${String(n)} of ${String(crown.tips.length)} genera with finds in this interval`;
+    for (const b of records.querySelectorAll('button'))
+      b.setAttribute('aria-pressed', String(Number(b.dataset['bin']) === bin));
+    canvas.dataset['ma'] = now.at.toFixed(1);
+    canvas.dataset['yaw'] = camera.yaw.toFixed(3);
+  }
+  const orbit = bindOrbit(
+    canvas,
+    camera,
+    redraw,
+    (index) => {
+      if (hover !== index) {
+        hover = index;
+        redraw();
+      }
+    },
+    (x, y) => nearestHit(hits, x, y),
+    select,
+  );
+  const root = element(
+    'div',
+    { class: 'depth-root', hidden: '' },
+    element('div', { class: 'depth-caption' }, title, count),
+    element('div', { class: 'depth-scene' }, canvas, readout, orbit),
+    element('div', { class: 'depth-foot' }, picker, records),
+  );
+  function prepare(next: Moment): Crown {
+    if (crown && now?.data === next.data && now.picked === next.picked) return crown;
+    now = next;
+    hover = -1;
+    const tree = now.data.lineages;
+    const previous = crown?.root;
+    crown = crownOf(tree, now.picked);
+    if (previous !== crown.root) Object.assign(camera, initial());
+    path = pathTo(tree, now.picked);
+    title.textContent = crown.root.name;
+    count.textContent =
+      crown.total === crown.tips.length
+        ? `${String(crown.total)} genera`
+        : `Sample · ${String(crown.tips.length)} of ${String(crown.total)} genera`;
+    picker.replaceChildren(
+      element('option', { value: '' }, 'Choose a genus…'),
+      ...[...crown.tips]
+        .sort((a, b) => a.node.name.localeCompare(b.node.name))
+        .map((b) => element('option', { value: String(b.node.index) }, b.node.name)),
+    );
+    picker.value = (tree.nodes[now.picked]?.track.length ?? 0) > 0 ? String(now.picked) : '';
+    records.replaceChildren(recordButtons(now, select));
+    return crown;
+  }
+  return {
+    root,
+    prepare,
+    draw(next) {
+      now = next;
+      redraw();
+    },
+  };
+}

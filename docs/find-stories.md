@@ -70,3 +70,13 @@ Open Life and choose **Compare stories**. Horses and grasslands opens the last 6
 The comparison uses the 540-million-year scale. The story layers supply plotted ages and the original evidence cards, which retain published ranges and disagreements. Dots are local records. The mammal row instead sums worldwide PBDB occurrences from the fossil layer in five-million-year intervals. A blank interval has no records in this snapshot. A shared date alone does not establish a causal link.
 
 The URL keeps the active layers, the ordered `compare` tracks and optional `:story:find-id`, the shared age and the time window. For example, `?ma=18.5&dw=60,0&layers=horses,grasslands&compare=horses,grasslands:horses:parahippus-leonensis-thomas-farm` opens the horse record alongside grasses.
+
+## Exploring the fossil tree in 3D (#1810)
+
+Choose **Life → 3D fossil tree** or switch from the fan with **3D tree**. Start at `?lineages=3d:dinosaurs:38613@70.5` for Tyrannosaurus or `?lineages=3d:mammals:41066@10` for Panthera. Drag to orbit, pinch or scroll to zoom, and tap a bead to visit a five-million-year interval. With the canvas focused, use the arrow keys, plus, minus and Home. The genus menu and date buttons offer another way to select finds.
+
+Try moving Tyrannosaurus from 80 to 75 to 70 Ma. Its gold line crosses the blue plane at 75 Ma, but the snapshot has no bead for that interval. The line spans the first and last records. The gap alone cannot establish absence. Branches follow PBDB classification, and their heights reflect earliest records. They cannot establish exact evolutionary split dates.
+
+The map covers the full group. The 3D view focuses on a family when possible and samples up to 48 genera in tree order, keeping the selected genus. Its count covers only the displayed genera. **2D fan** keeps the age and selection and shows the full group.
+
+Keep 3D optional while evaluating it. The browser checks verify navigation and selection across both views. A reader trial still needs to establish whether people can identify the record gap and find a relative at the same age more easily in 3D. Try both tasks in each view, alternating which view comes first.

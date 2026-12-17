@@ -23,7 +23,7 @@ export interface LifeFinder {
 /** The stories offered, and what choosing one does. */
 export interface FinderStories {
   readonly compare?: (preset: 'grass' | 'boundary') => void;
-  readonly openTree?: () => void;
+  readonly openTree?: (view: 'all' | 'fossils') => void;
   readonly list: readonly FinderStory[];
   readonly open: (story: FinderStory) => void;
 }
@@ -260,9 +260,9 @@ export function createLifeFinder(
       refresh();
     },
     stories.openTree &&
-      (() => {
+      ((view) => {
         made.dialog.close();
-        stories.openTree?.();
+        stories.openTree?.(view);
       }),
   );
   if (stories.list.length > 0) made.results.before(browse.root);

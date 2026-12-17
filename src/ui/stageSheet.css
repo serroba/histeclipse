@@ -398,3 +398,22 @@
   color: var(--accent);
   font: inherit;
 }
+
+.depth-toggle {
+  margin-right: 8px;
+  padding: 8px 13px;
+  border-radius: 18px;
+  border: 1px solid #467b87;
+  color: #94f3ee;
+  background: #133143;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.lineages-fan[hidden],
+.lineages-sheet:not(.is-depth) :is(.depth-how, .depth-note),
+.lineages-sheet.is-depth .stage-how {
+  display: none;
+}

@@ -28,7 +28,7 @@ export type Shelf = 'Stories' | 'By age' | 'Animals';
 /** Keep the browse controls available while the reader scrolls through a long catalogue. */
 export function catalogueControls(
   choose: (shelf: Shelf) => void,
-  openTree: (() => void) | undefined,
+  openTree: ((view: 'all' | 'fossils') => void) | undefined,
 ): { root: HTMLElement; select(active: Shelf | null): void } {
   const root = element('div', { class: 'life-browse', role: 'group', 'aria-label': 'Browse life' });
   const buttons = new Map<Shelf, HTMLButtonElement>();
@@ -42,8 +42,14 @@ export function catalogueControls(
   }
   if (openTree !== undefined) {
     const tree = element('button', { type: 'button', 'aria-label': 'Tree of life' }, 'Tree');
-    tree.addEventListener('click', openTree);
-    root.append(tree);
+    tree.addEventListener('click', () => {
+      openTree('all');
+    });
+    const fossils = element('button', { type: 'button' }, '3D fossil tree');
+    fossils.addEventListener('click', () => {
+      openTree('fossils');
+    });
+    root.append(tree, fossils);
   }
   return {
     root,

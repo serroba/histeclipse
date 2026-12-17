@@ -287,6 +287,15 @@ describe('parseViewState', () => {
       expect(read.state.lineages).toBeNull();
       expect(read.warnings).toHaveLength(1);
     }
+    const depth = parseViewState('lineages=3d:dinosaurs:38613@70.5~0', NOW).state;
+    expect(depth.lineages).toEqual({
+      depth: true,
+      group: 'dinosaurs',
+      pick: 38613,
+      at: 70.5,
+      site: 0,
+    });
+    expect(parseViewState(serializeViewState(depth), NOW).state.lineages).toEqual(depth.lineages);
     const moment = parseViewState('lineages=dinosaurs:38613@70.5~0', NOW).state;
     expect(moment.lineages).toEqual({ group: 'dinosaurs', pick: 38613, at: 70.5, site: 0 });
     expect(parseViewState(serializeViewState(moment), NOW).state.lineages).toEqual(moment.lineages);
