@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import sites from '../../../public/data/feathers.json';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
+import type { RecordPin } from '../../atlas/world';
 import type { MarkerCardContent } from '../../ui/markerCard';
 import type { Capability, FeatureContext } from '../feature';
 import { mountFeathers } from './body';
@@ -17,6 +18,13 @@ function fakeContext(options: { failing?: boolean } = {}) {
   const refresh = vi.fn();
   const opened: unknown[] = [];
   const chartSlot = document.createElement('div');
+  let records: RecordPin[] = [];
+  const atlas = {
+    select: vi.fn(),
+    offer: (_layer: string, read: (() => RecordPin[]) | null) => {
+      records = read?.() ?? [];
+    },
+  };
   const context = {
     deepTime: { chartSlot },
     base: '/',
@@ -26,11 +34,11 @@ function fakeContext(options: { failing?: boolean } = {}) {
         : Promise.resolve(new Response(JSON.stringify(sites))),
     globe: { addLayer: () => ({ update: (input: unknown) => drawn.push(input) }) },
     notify: vi.fn(),
-    cards: { show: (card: MarkerCardContent) => cards.push(card), open: () => true },
+    cards: { atlas, show: (card: MarkerCardContent) => cards.push(card), open: () => true },
     anchors: { open: (anchor: unknown) => opened.push(anchor) },
     refresh,
   } as unknown as FeatureContext<Capability>;
-  return { context, drawn, cards, refresh, chartSlot, opened };
+  return { atlas, records: () => records, context, drawn, cards, refresh, chartSlot, opened };
 }
 
 const marked = (drawn: readonly unknown[]) =>
@@ -65,6 +73,11 @@ describe('the feathered animals, the feature’s body', () => {
     ]);
     expect(shown.load?.()).toBeNull();
     expect(shown.finds?.(on)).toContain(150);
+    const records = fake.records();
+    const berlin = records.find((pin) => pin.id === 'feathers:archaeopteryx-berlin');
+    berlin?.inspect();
+    expect(fake.cards.at(-1)?.title).toContain('Berlin');
+    expect(fake.atlas.select).toHaveBeenCalledWith('feathers:archaeopteryx-berlin');
   });
 
   it('opens a find’s card when tapped, and one named before its mark is drawn once it is', async () => {

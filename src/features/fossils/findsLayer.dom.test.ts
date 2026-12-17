@@ -44,3 +44,12 @@ describe('one genus’s finds on the globe (#309)', () => {
     expect(container.dataset['fossilFinds']).toBe('off');
   });
 });
+
+it('routes keyed rings to the same record as the flat map', () => {
+  const { host, shown, pickable } = fakeHost();
+  const layer = findsLayer(host);
+  layer.update({ group: 'dinosaurs', sites: [site(40, 1)], keys: ['a'] });
+  layer.update({ group: 'dinosaurs', sites: [site(40, 1)], keys: ['b'] });
+  expect(pickable).toHaveBeenCalledOnce();
+  expect(shown.at(-1)?.[0]?.element.dataset).toMatchObject({ pick: 'fossil:b', atlasId: 'b' });
+});

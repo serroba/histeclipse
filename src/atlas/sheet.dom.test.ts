@@ -119,3 +119,72 @@ it('opens lazily, marks a globe selection and withdraws the last layer', async (
   expect(document.querySelector('dialog')?.open).toBe(false);
   document.querySelector('dialog')?.remove();
 });
+
+it('paints sea and land and ignores stale terrain responses', async () => {
+  const bytes = new Uint8ClampedArray([0, 0, 0, 255, 255, 0, 0, 255]);
+  const ctx = {
+    drawImage: vi.fn(),
+    scale: vi.fn(),
+    beginPath: vi.fn(),
+    rect: vi.fn(),
+    clip: vi.fn(),
+    fillRect: vi.fn(),
+    moveTo: vi.fn(),
+    lineTo: vi.fn(),
+    stroke: vi.fn(),
+    getImageData: () => ({ data: bytes }),
+    putImageData: vi.fn(),
+  };
+  const context = vi
+    .spyOn(HTMLCanvasElement.prototype, 'getContext')
+    .mockReturnValue(ctx as unknown as CanvasRenderingContext2D);
+  const decode = vi.spyOn(HTMLImageElement.prototype, 'decode').mockResolvedValue(undefined);
+  const { sheet, dialog } = setup();
+  try {
+    sheet.render(state, [first], null);
+    sheet.render({ ...state, ma: 0 }, [first], null);
+    await vi.waitFor(() => {
+      expect(dialog.textContent).toContain('present day');
+    });
+    expect(ctx.putImageData).toHaveBeenCalled();
+    expect(bytes[2]).toBeGreaterThan(bytes[0] ?? 0);
+    expect(bytes[4]).toBeGreaterThan(bytes[6] ?? 0);
+    sheet.render(state, [first], null);
+    await vi.waitFor(() => {
+      expect(dialog.textContent).toContain('70 Ma');
+    });
+    decode.mockRejectedValueOnce(new Error('offline'));
+    sheet.render({ ...state, ma: 90 }, [], null);
+    await vi.waitFor(() => {
+      expect(dialog.textContent).toContain('Geography unavailable');
+    });
+  } finally {
+    dialog.remove();
+    context.mockRestore();
+    decode.mockRestore();
+  }
+});
+
+it('only pans during captured drags and does not drag from a pin', () => {
+  const { stage, sheet, dialog, button } = setup();
+  sheet.render(state, [first], null);
+  const capture = vi.fn();
+  Object.assign(stage, { setPointerCapture: capture, hasPointerCapture: (id: number) => id === 1 });
+  const drag = (type: string, x: number, id = 1) =>
+    new PointerEvent(type, { pointerId: id, clientX: x, bubbles: true });
+  stage.querySelector('button')?.dispatchEvent(drag('pointerdown', 0));
+  expect(capture).not.toHaveBeenCalled();
+  const left = () => stage.querySelector('button')?.style.left;
+  const start = left();
+  stage.dispatchEvent(drag('pointermove', 20));
+  stage.dispatchEvent(drag('pointerdown', 0));
+  stage.dispatchEvent(drag('pointermove', 30, 2));
+  expect(left()).toBe(start);
+  stage.dispatchEvent(drag('pointermove', 30));
+  expect(left()).not.toBe(start);
+  stage.dispatchEvent(drag('lostpointercapture', 30));
+  stage.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
+  stage.dispatchEvent(new WheelEvent('wheel', { deltaY: -1 }));
+  button('Zoom out');
+  dialog.remove();
+});
