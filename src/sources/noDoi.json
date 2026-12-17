@@ -62,6 +62,7 @@
   "galileoMoonMaps": "image or texture",
   "gbif": "website of a data network; a GBIF download DOI would name the exact records (#1401)",
   "gcat": "catalogue kept on its maker's website, updated in place; no DOI issued",
+  "geomagia50": "database kept on GFZ's website, updated in place; no DOI issued (its paper, Brown et al. 2015, has one)",
   "gplates": "software or web service",
   "gplatesPortal": "software or web service",
   "griffin2022": "A University of Bristol PhD thesis (2022) with no DOI assigned; linked through the university’s research portal, as the thesis prints it.",
