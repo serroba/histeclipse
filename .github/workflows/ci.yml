@@ -165,6 +165,14 @@ jobs:
         env:
           SHARD: ${{ matrix.shard }}
           E2E_SCOPE: acceptance
+      # Reviewers can inspect the public demo views even when every assertion passes.
+      - if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots-${{ matrix.shard }}
+          path: test-results/previews/*.jpg
+          retention-days: 14
+          if-no-files-found: ignore
       # Timings survive passing and failing runs; traces remain failure-only.
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
