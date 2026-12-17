@@ -17,9 +17,23 @@ test('My journey restores a specimen and shares only chosen stops @mobile', asyn
   await expect(card).toContainText('Berlin specimen');
   await card.getByRole('button', { name: /Could Archaeopteryx/ }).click();
   await expect(card).toContainText('wing bones built for flapping');
-  await page.goto('./?lineages=3d:dinosaurs:38613@70.5');
   const slider = page.getByTestId('lineages-slider');
-  await expect(slider).toBeVisible();
+  let release: () => void = () => undefined;
+  const loading = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/data/time-tree/dinosaurs.json*', async (route) => {
+    await loading;
+    await route.continue();
+  });
+  await page.goto('./?lineages=3d:dinosaurs:38613@70.5');
+  try {
+    await expect(slider).toBeDisabled();
+    await expect(page.getByTestId('lineages-play')).toBeDisabled();
+  } finally {
+    release();
+  }
+  await expect(slider).toBeEnabled();
   await slider.fill('-75');
   await slider.fill('-80');
   await page.getByRole('button', { name: 'My journey' }).click();

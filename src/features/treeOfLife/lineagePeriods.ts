@@ -51,7 +51,7 @@ function periodButton() {
 }
 
 interface Clock {
-  root: HTMLElement;
+  root: HTMLFieldSetElement;
   close: () => void;
   show: (at: number, words: ReturnType<typeof momentWords>, depth: boolean) => void;
 }
@@ -97,8 +97,8 @@ export function lineageClock(
     current.setAttribute('aria-expanded', 'true');
   });
   const root = element(
-    'div',
-    { class: 'lineages-clock' },
+    'fieldset',
+    { class: 'lineages-clock', 'aria-label': 'Tree timeline', disabled: '' },
     play,
     lane,
     element('div', { class: 'life-when' }, current, moment.root),

@@ -454,7 +454,6 @@ export function createLineagesSheet(
     void prepare(view.group).then(
       (data) => {
         if (wanted !== view) return;
-        status.hidden = true;
         if (current !== data) {
           current = data;
           zoom = 1;
@@ -465,7 +464,6 @@ export function createLineagesSheet(
           canvas.dataset['group'] = data.lineages.id;
           lastPick = undefined;
           showLegend(legend, data);
-          // A new group grows unless motion is unwelcome or a name is picked.
           const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           playing = !still && view.pick === null;
           at = playing ? data.oldest : data.youngest;
@@ -488,11 +486,12 @@ export function createLineagesSheet(
           onGlobe,
         );
         setMoment(at);
+        clock.root.disabled = false;
+        status.hidden = true;
       },
       (error: unknown) => {
         if (wanted !== view) return;
         shown = '';
-        status.hidden = false;
         status.textContent = `Could not draw the tree: ${errorMessage(error)}`;
       },
     );
@@ -519,6 +518,8 @@ export function createLineagesSheet(
       tip.hidden = true;
       updateEvidence = undefined;
       focus.replaceChildren();
+      clock.root.disabled = true;
+      status.hidden = false;
       status.textContent = 'Loading the tree…';
     }
     wanted = view;
@@ -531,7 +532,6 @@ export function createLineagesSheet(
       dialog.scrollTop = 0;
       close.focus({ preventScroll: true });
     }
-    if (current?.lineages.id !== view.group) status.hidden = false;
     render();
   }
 
