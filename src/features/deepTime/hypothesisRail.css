@@ -67,6 +67,107 @@
   white-space: nowrap;
 }
 
+/* The question, written only on a wide screen (below); a phone keeps the tag, the sheet the
+   question. */
+.hypo-question {
+  display: none;
+}
+
+/* On a wide screen with a mouse, as the layers' rail names its icons (#1737), each button's
+   question written beside it, the answer chosen under it (#1744): "Comets" alone read as a
+   button that shows comets. The round disc keeps only the icon; the words are the button's, so a
+   click on them presses it. */
+@media (min-width: 1200px) and (pointer: fine) {
+  .hypo-button {
+    position: relative;
+    /* Its own layer, so the disc drawn behind the icon stays above what is behind the rail. */
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 52px auto;
+    grid-template-rows: 1fr 1fr;
+    column-gap: 8px;
+    align-items: center;
+    justify-items: start;
+    min-height: 52px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    backdrop-filter: none;
+    text-align: left;
+  }
+
+  /* The disc, drawn behind the icon as the button's own was. */
+  .hypo-button::before {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    width: 52px;
+    height: 52px;
+    box-sizing: border-box;
+    border: 1px solid var(--panel-border);
+    border-radius: 26px;
+    background: var(--panel);
+    backdrop-filter: blur(14px);
+    content: '';
+  }
+
+  .hypo-button[aria-expanded='true'] {
+    border: 0;
+    background: none;
+  }
+
+  .hypo-button[aria-expanded='true']::before {
+    border-color: rgb(143 180 255 / 0.6);
+    background: rgb(143 180 255 / 0.2);
+  }
+
+  .hypo-button > svg {
+    grid-row: 1 / span 2;
+    grid-column: 1;
+    justify-self: center;
+  }
+
+  .hypo-question,
+  .hypo-tag {
+    display: block;
+    grid-column: 2;
+    max-width: 200px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    /* Readable over the globe as well as over space, as the layers' names are. */
+    text-shadow:
+      0 0 4px #000,
+      0 0 2px #000;
+  }
+
+  .hypo-question {
+    align-self: end;
+    color: var(--ink-muted);
+    font-size: 12px;
+    line-height: 1.2;
+  }
+
+  .hypo-tag {
+    align-self: start;
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 1.3;
+  }
+
+  .hypo-button:is(:hover, [aria-expanded='true']) .hypo-question {
+    color: var(--ink);
+  }
+
+  /* Over the words now, rather than centred on the discs alone. */
+  .hypo-heading {
+    max-width: none;
+    text-align: left;
+  }
+}
+
 /* The answers, beside the button that asked: each with its source under it. */
 .hypo-sheet {
   position: absolute;

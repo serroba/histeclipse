@@ -55,7 +55,9 @@ describe('the hypotheses’ rail (#1158)', () => {
     );
     expect(shown.map((button) => button.dataset['question'])).toEqual(['impact', 'water']);
     const [impact] = shown;
-    expect(impact?.textContent).toBe('Early');
+    // The answer as a tag, the question beside it, written out on a wide screen (#1744).
+    expect(impact?.querySelector('.hypo-tag')?.textContent).toBe('Early');
+    expect(impact?.querySelector('.hypo-question')?.textContent).toBe('Moon-forming impact');
     expect(rail.root.querySelector('.hypo-heading')?.textContent).toBe('Open questions');
     expect(impact?.getAttribute('aria-label')).toBe(
       'Moon-forming impact: Early: 4,510 million years ago',
@@ -70,6 +72,9 @@ describe('the hypotheses’ rail (#1158)', () => {
       'false',
       'false',
     ]);
+    // The sheet carries the question, which a phone does not write beside the tag.
+    expect(sheet?.getAttribute('aria-label')).toBe('Moon-forming impact');
+    expect(sheet?.querySelector('.hypo-title')?.textContent).toBe('Moon-forming impact');
     options[2]?.click();
     expect(onSketch).toHaveBeenCalledWith({ impact: 'young' });
     expect(sheet?.hidden).toBe(true);
@@ -166,7 +171,7 @@ describe('the hypotheses’ rail, its edges', () => {
     const rail = createHypothesisRail(vi.fn());
     rail.render({ ...asking(['land']), choices: { ...choices, land: 'unknown' as never } });
     const land = rail.root.querySelector<HTMLButtonElement>('[data-question="land"]');
-    expect(land?.textContent).toBe('');
+    expect(land?.querySelector('.hypo-tag')?.textContent).toBe('');
     expect(land?.getAttribute('aria-label')).toBe('How much land: ');
   });
 });
