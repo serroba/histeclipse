@@ -75,7 +75,7 @@ test('A landing elsewhere in the Tithonian keeps the cursor and a way back @mobi
   await card.getByRole('button', { name: /Meanwhile in France/ }).click();
   await expect(card).toContainText('Crayssac: a pterosaur lands');
   await expect(page).toHaveURL(/ma=147\.1/);
-  await expect(card).toContainText('Mazin et al.');
+  await expect(card.getByRole('link', { name: /Mazin/ }).first()).toBeVisible();
   await page.goBack();
   await expect(card).toContainText('Berlin specimen');
 });
