@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { bandsFor } from '../deepTime/chart';
-import { deepShort, deepTicks, lengthText, readingAt, roundStep } from './periodBands';
+import { deepTicks, roundStep } from './axisMarks';
+import { deepShort, readingAt } from './periodBands';
 
 describe('what a point on a time slider reads', () => {
   const phanerozoic = bandsFor(540);
@@ -53,15 +54,6 @@ describe('the round marks between a slider’s ends', () => {
     ]);
     expect(deepTicks(2.6, 0).map(({ label }) => label)).toEqual(['1 Ma', '2 Ma']);
     expect(deepTicks(0.6, 0).map(({ label }) => label)).toEqual(['200 ka', '400 ka']);
-  });
-});
-
-describe('how long a chapter lasted', () => {
-  it('says millions of years for long ones, years for short ones', () => {
-    expect(lengthText(251.902, 201.4)).toBe('50.5 Myr');
-    expect(lengthText(4567, 4031)).toBe('536 Myr');
-    expect(lengthText(0.0042, 0)).toBe('4,200 years');
-    expect(lengthText(0.0117, 0.0082)).toBe('3,500 years');
   });
 });
 
