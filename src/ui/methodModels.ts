@@ -1,10 +1,11 @@
 /**
  * The drawings to move on a clock's card (#1484): uranium–lead's concordia (#1489), and the
  * magnetic barcode with a section of rock to match against it (#1490), and tree rings' crossdating
- * (#1491).
+ * (#1491), and luminescence's store, emptied and filling (#1492).
  */
 
 import type { MethodId } from '../sources/datingMethods';
+import { BLEACH_DAYLIGHT, BLEACH_FIRE } from './bleachRefill';
 import { CONCORDIA } from './concordia';
 import { CROSSDATING } from './crossdating';
 import type { CardModel, MarkerCardContent } from './markerCard';
@@ -14,6 +15,8 @@ const MODELS: Partial<Record<MethodId, CardModel>> = {
   'u-pb': CONCORDIA,
   magnetostratigraphy: MATCHED_SECTION,
   dendro: CROSSDATING,
+  osl: BLEACH_DAYLIGHT,
+  tl: BLEACH_FIRE,
 };
 
 /** A method's card with its drawing to move, where it has one. */

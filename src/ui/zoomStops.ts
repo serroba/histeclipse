@@ -32,6 +32,20 @@ export function spreadTops(tops: readonly number[], gap: number, height: number)
     .reverse();
 }
 
+/**
+ * Of places along the track (nearest first), the one between the nearest neighbours: never the
+ * first or the last, which say where the track begins and ends. -1 with none between.
+ */
+export function mostCrowded(places: readonly number[]): number {
+  let crowded = -1;
+  let narrowest = Infinity;
+  for (let k = 1; k < places.length - 1; k += 1) {
+    const span = (places[k + 1] ?? 0) - (places[k - 1] ?? 0);
+    if (span < narrowest) [crowded, narrowest] = [k, span];
+  }
+  return crowded;
+}
+
 export interface ZoomStops {
   /** Draw these stops, for the body in focus. */
   place(stops: readonly PlacedStop[]): void;
@@ -44,13 +58,14 @@ export function createZoomStops(track: HTMLElement, onZoom: (distance: number) =
   /** Lay the labels out for the track's height: spread where they would overlap. */
   function layOut(): void {
     const height = track.clientHeight;
-    // One name short of room (the Milky Way's, on a phone): the farthest is left out, the
-    // track's far end going there, so the others keep their names, each near its place.
+    // One name short of room (on a phone, or a laptop whose rail gives way to its layers'
+    // icons): the name in the most crowded place is left out, so the others keep theirs, each
+    // near its place, and the track's far end still says how far it goes (the Milky Way).
     const room = Math.floor(height / LABEL_GAP);
-    const left = room === shown.length - 1 ? 1 : 0;
-    const named = shown.slice(0, shown.length - left);
+    const left = room === shown.length - 1 ? mostCrowded(shown.map(({ stop }) => stop.at)) : -1;
+    const named = shown.filter((_, k) => k !== left);
     shown.forEach(({ button }, k) => {
-      button.hidden = k >= named.length;
+      button.hidden = k === left;
     });
     // Unmeasured (not yet laid out), each at its share of the track.
     const tops =

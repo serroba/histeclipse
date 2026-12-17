@@ -461,11 +461,12 @@ test('on a short phone the zoom rail’s stops keep their names apart (#980) @mo
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('./?t=2026-11-20T09:43Z');
   await globeRendered(page);
-  // Earth, Moon, Planets, Saturn and the Kuiper belt (#1329): the Milky Way's name, one too
-  // many for this track, is left out, the track's far end going there.
+  // Six stops, out to the Milky Way, one too many names for this track: the most crowded is
+  // left out, never the farthest, which says how far the track goes.
   await expect(page.locator('.zoom-stop')).toHaveCount(6);
   const stops = page.locator('.zoom-stop:not([hidden])');
   await expect(stops).toHaveCount(5);
+  await expect(stops.last()).toHaveText('Milky Way');
   const boxes = await stops.evaluateAll((all) =>
     all.map((each) => {
       const box = each.getBoundingClientRect();

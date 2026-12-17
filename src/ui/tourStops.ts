@@ -60,8 +60,8 @@ export const TOUR_STOPS: readonly TourStop[] = [
       'Explore, the compass, lists ready-made places to visit, grouped by subject (space, the ' +
       'Earth, life, people) with the questions each one answers. Layers, the stack of sheets, ' +
       'picks what is drawn on the globe, such as temperatures, ocean currents, volcanoes or ' +
-      'empires. Search, the magnifying glass, finds a place, an event or a word. Animals, the ' +
-      'bone, follows an animal’s family back through time; on a phone it is under ⋯, with ' +
+      'empires. Search, the magnifying glass, finds a place, an event or a word. Life, the ' +
+      'bone, opens stories of animals and plants. On a phone it is under ⋯, with ' +
       'Boundaries and Full view.',
     try:
       'After the tour, open Explore (the compass): each place in it lists the questions it ' +

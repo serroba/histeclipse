@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest';
 
-import { createZoomStops, spreadTops, type PlacedStop } from './zoomStops';
+import { createZoomStops, mostCrowded, spreadTops, type PlacedStop } from './zoomStops';
 
 const STOPS: PlacedStop[] = [
   { distance: 3, label: 'Earth', title: 'The whole Earth', at: 0.05 },
@@ -72,13 +72,23 @@ describe('the zoom rail’s stops', () => {
     expect(track.querySelectorAll('.zoom-stop:not([hidden])')).toHaveLength(4);
   });
 
-  it('Given a track one name short of room, Then the farthest name is left out and the rest show', () => {
+  it('Given a track one name short of room, Then the most crowded name is left out, the farthest kept', () => {
     const track = document.createElement('div');
     Object.defineProperty(track, 'clientHeight', { value: 100 });
     createZoomStops(track, vi.fn()).place(STOPS);
     expect(track.hasAttribute('data-crowded')).toBe(false);
     const buttons = [...track.querySelectorAll<HTMLButtonElement>('.zoom-stop')];
-    expect(buttons.map((button) => button.hidden)).toEqual([false, false, false, true]);
-    expect(buttons.slice(0, 3).map((button) => button.style.top)).toEqual(['5px', '45px', '86px']);
+    // Planets, between Moon and Saturn, has the nearest neighbours; Saturn names the far end.
+    expect(buttons.map((button) => button.hidden)).toEqual([false, false, true, false]);
+    expect(
+      buttons.filter((button) => button.hidden !== true).map((button) => button.style.top),
+    ).toEqual(['5px', '45px', '99px']);
+  });
+
+  it('Given places along the track, Then the most crowded is the one between the nearest neighbours', () => {
+    expect(mostCrowded([0.05, 0.45, 0.86, 0.99])).toBe(2);
+    expect(mostCrowded([0.05, 0.4, 0.6, 0.7, 0.8, 1])).toBe(3);
+    // Never the first or the last, which say where the track begins and ends.
+    expect(mostCrowded([0, 1])).toBe(-1);
   });
 });

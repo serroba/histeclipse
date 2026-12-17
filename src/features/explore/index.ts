@@ -81,10 +81,10 @@ export function mountExplore(context: ExploreContext): ExplorePart {
       {
         id: 'animal-story',
         topic: 'life',
-        label: 'An animal’s story',
+        label: 'Life through time',
         description:
-          'Find an animal, and follow its line through the fossil record on the globe: where its kind was found as the continents moved, how warm it was there, and which kinds ended.',
-        questions: ['Where did the lion’s family come from?', 'When did elephants leave Africa?'],
+          'An animal’s story, the first forests or the origins of flight. Browse by question or starting age, or search for an animal.',
+        questions: ['Where did the lion’s family come from?', 'What grew in the first forests?'],
         open: () => {
           context.animals.button.click();
         },

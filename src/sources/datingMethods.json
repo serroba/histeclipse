@@ -158,13 +158,78 @@
     "kind": "clock",
     "how": "Grains of quartz and feldspar store energy from natural radiation. Daylight empties the store; buried, they fill again. Stimulated with light in the laboratory, they glow in proportion to the dose received since they last saw daylight.",
     "reaches": "From about one year to several hundred thousand years ([Rhodes 2011](rhodes2011)).",
-    "sources": ["rhodes2011"]
+    "sources": ["rhodes2011", "penkman2022", "clarkson2017"],
+    "explainer": {
+      "starts": {
+        "text": "Daylight sets the clock to zero: less than a minute of sunshine empties the energy a quartz grain has stored. Once the grain is buried, out of the light, the store starts filling again.",
+        "source": "penkman2022",
+        "quote": "An additional advantage of this signal is that it is reset by exposure to daylight in a short period of time (typically less than a minute in sunlight).",
+        "read": "full text"
+      },
+      "ticks": {
+        "text": "Radiation from potassium, uranium and thorium in the ground around it, and cosmic rays, knock charge into traps in the grain’s crystal, a little every year.",
+        "source": "penkman2022",
+        "quote": "ESR and luminescence are trapped charge dating methods that use the ability of many naturally occurring crystalline materials to trap energy absorbed during exposure to ionizing radiation from the decay of potassium (K), uranium (U), and thorium (Th) and cosmic rays.",
+        "read": "full text"
+      },
+      "measured": {
+        "text": "In the laboratory, light frees the trapped charge and the grains glow: the dose they stored since burial. The radioactivity of the sand around them gives the dose they took each year, and one divided by the other gives the years.",
+        "source": "penkman2022",
+        "quote": "dividing the De by the dose rate (gray per kiloannum [ka]), where the dose rate is the ionizing radiation dose received per unit time by the sample",
+        "read": "full text"
+      },
+      "wrong": {
+        "text": "A grain the daylight did not fully empty before burial reads too old; measured one at a time, such grains show up. And the traps fill: once full, the store stops growing, which usually ends the clock at about 150,000 years.",
+        "source": "penkman2022",
+        "quote": "single-grain analysis can assess whether sediments have been heterogeneously bleached at deposition … The main limitation is saturation of the OSL signal, which typically limits the application to the last ∼150 ka",
+        "read": "full text"
+      },
+      "example": {
+        "text": "At Madjedbebe, a rock shelter in northern Australia, in the Humans layer, optical dating of the sand around stone tools, grindstones and ground ochre puts people there by about 65,000 years ago.",
+        "source": "clarkson2017",
+        "quote": "Human occupation began around 65,000 years ago, with a distinctive stone tool assemblage including grinding stones, ground ochres, reflective additives and ground-edge hatchet heads.",
+        "read": "abstract"
+      }
+    }
   },
   "tl": {
     "name": "Thermoluminescence",
     "kind": "clock",
     "how": "Like optical luminescence, but the store is emptied by heat: firing a pot or burning a flint sets the clock to zero, and heating it again in the laboratory releases light in proportion to the radiation it has received since.",
-    "sources": ["aitken1964"]
+    "sources": ["aitken1964", "penkman2022", "richter2017"],
+    "reaches": "It has dated flints burnt 315,000 years ago, at Jebel Irhoud ([Richter et al. 2017](richter2017)).",
+    "explainer": {
+      "starts": {
+        "text": "Heat sets the clock to zero: firing a pot, or a flint dropped in a fire, empties the energy its crystals stored. From then the store fills again.",
+        "source": "penkman2022",
+        "quote": "At some event of archaeological significance, the trapped charge within the crystal was set to zero or some defined level. … or being heated to high temperatures in a fire in the case of TL of burnt lithics.",
+        "read": "full text"
+      },
+      "ticks": {
+        "text": "Natural radiation knocks charge into traps in the crystals, a little every year, as it does in buried sand.",
+        "source": "penkman2022",
+        "quote": "The concentration of trapped charge increases with exposure to ionizing radiation over the dating time period.",
+        "read": "full text"
+      },
+      "measured": {
+        "text": "In the laboratory the sample is heated again, to about 500 °C, and the light it gives off measures the dose it stored since the fire. Divided by the dose it took each year, it gives the years.",
+        "source": "penkman2022",
+        "quote": "The trapped charge may be stimulated in the laboratory by heating the sample (typically to about 500 °C) giving TL or by light at a particular wavelength.",
+        "read": "full text"
+      },
+      "wrong": {
+        "text": "The yearly dose must have stayed the same since the fire, or be modelled: radioactive minerals close by make a hot spot, many times the average, and an age read with the average dose comes out wrong.",
+        "source": "penkman2022",
+        "quote": "The ionizing radiation dose rate has remained constant through time or can be modeled. … These high levels of radionuclides may produce radiation hot spots, where dose rate is many times the average value.",
+        "read": "full text"
+      },
+      "example": {
+        "text": "At Jebel Irhoud, Morocco, in the Humans layer, flints that fell into fires beside the oldest known fossils of our species give 315,000 years.",
+        "source": "richter2017",
+        "quote": "A weighted average age places these Middle Stone Age artefacts and fossils at 315 ± 34 thousand years ago.",
+        "read": "abstract"
+      }
+    }
   },
   "esr": {
     "name": "Electron spin resonance",

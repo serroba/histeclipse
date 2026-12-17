@@ -264,6 +264,22 @@ describe('counting and telling the methods', () => {
     expect(fact('On the globe')).toContain('([Kuitems et al. 2022](kuitems2022), its text)');
   });
 
+  it('Given luminescence (#1492), Then daylight or fire empties the store, radiation fills it, and Madjedbebe and Jebel Irhoud show it', () => {
+    const optical = aboutMethod('osl');
+    const fact = (card: typeof optical, label: string) =>
+      card.facts.find(([each]) => each === label)?.[1] ?? '';
+    expect(fact(optical, 'What starts the clock')).toContain('less than a minute in sunlight');
+    expect(fact(optical, 'What is measured')).toContain('dividing the De by the dose rate');
+    expect(fact(optical, 'What can go wrong')).toContain('saturation of the OSL signal');
+    expect(fact(optical, 'On the globe')).toContain(
+      '([Clarkson et al. 2017](clarkson2017), its abstract)',
+    );
+    const heat = aboutMethod('tl');
+    expect(fact(heat, 'What starts the clock')).toContain('heated to high temperatures in a fire');
+    expect(fact(heat, 'Reaches')).toContain('[Richter et al. 2017](richter2017)');
+    expect(fact(heat, 'On the globe')).toContain('315 ± 34 thousand years ago');
+  });
+
   it('Given a method with no sources and no reach, Then its card has neither', () => {
     const card = methodCard('record', 'All 3 of these eruptions');
     expect(card.facts).toEqual([['Dated', 'All 3 of these eruptions']]);

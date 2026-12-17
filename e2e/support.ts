@@ -170,7 +170,7 @@ export async function pickView(page: Page, name: string): Promise<void> {
 }
 
 /**
- * A header tool by its name: on a phone Animals, Boundaries and Full view fold behind ⋯
+ * A header tool by its name: on a phone Life, Boundaries and Full view fold behind ⋯
  * (#1619), opened first here.
  */
 export async function headerTool(page: Page, name: string, exact = true): Promise<Locator> {
@@ -272,4 +272,16 @@ export async function freeSpot(page: Page, x?: number): Promise<{ x: number; y: 
   // On wide screens the date panel sits at the left, so aim between it and the right edge.
   const left = narrow ? 0 : top.x + top.width;
   return { x: x ?? (left + viewport.width) / 2, y: (from + bottom.y) / 2 };
+}
+
+/** Follow the visible Life entry on a wide screen, or Explore on a phone. */
+export async function openLifeCatalogue(page: Page): Promise<void> {
+  const finder = page.getByRole('button', { name: 'Life · Browse stories and animals' });
+  if (await finder.isVisible()) {
+    await finder.click();
+    return;
+  }
+  await page.getByRole('button', { name: 'Explore' }).click();
+  await page.getByRole('tab', { name: 'Life' }).click();
+  await page.getByRole('button', { name: 'Life through time', exact: true }).click();
 }

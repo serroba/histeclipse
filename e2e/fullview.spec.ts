@@ -310,9 +310,9 @@ test('at phone widths the header’s name, tools, date and views keep apart, the
           }).length,
       );
       expect(off).toBe(0);
-      // Animals, Boundaries and Full view behind ⋯, each with its word; Escape folds them.
+      // Life, Boundaries and Full view behind ⋯, each with its word; Escape folds them.
       await (await headerTool(page, 'Boundaries')).waitFor();
-      for (const tool of ['Boundaries', 'Find an animal and follow its story']) {
+      for (const tool of ['Boundaries', 'Life · Browse stories and animals']) {
         await expect(page.getByRole('button', { name: tool, exact: true })).toBeVisible();
       }
       const more = page.getByRole('button', { name: 'More tools' });
