@@ -9,7 +9,7 @@ function rememberFind(history: History, pick: string): void {
 }
 
 /** Keep chart selections on their own history entries, even if the destination never loads. */
-export function crossFind(
+function crossFind(
   history: History,
   opener: ViewOpener,
   pick: (key: string) => boolean,
