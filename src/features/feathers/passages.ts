@@ -16,7 +16,7 @@ import { FEATHER_FINDS, ORIGINS, STAGES, type FeatherFind } from './finds';
 const STORY_VIEW = 'layers=feathers&ma=160&scale=all&cam=42,120,2.2';
 
 /** The years the finds cover, astronomical: the oldest, 168 million years ago, to the youngest. */
-const STORY_YEARS = { from: -168_000_000, to: -70_000_000 };
+const STORY_YEARS = { from: -168_000_000, to: -11_000_000 };
 
 /** A find as a passage, or null if the places file has no place for it. */
 function findPassage(data: StoryFinds, find: FeatherFind): Passage | null {
@@ -32,9 +32,19 @@ function findPassage(data: StoryFinds, find: FeatherFind): Passage | null {
         find.when.text,
         `${STAGES[find.stage]}.`,
         find.feathers.text,
+        find.specimen,
+        find.context?.text ?? '',
+        find.collection?.text ?? '',
       ].join(' '),
     ),
-    sources: [...new Set([...find.when.sources, ...find.feathers.sources])],
+    sources: [
+      ...new Set([
+        ...find.when.sources,
+        ...find.feathers.sources,
+        ...(find.context?.sources ?? []),
+        ...(find.collection?.sources ?? []),
+      ]),
+    ],
     anchors: [findAnchor(data, site, 'feathers', `feather:${find.id}`)],
   };
 }
@@ -47,7 +57,7 @@ function storyPassage(): Passage {
     title: 'Feathered animals: how feathers evolved, from the first filaments to early birds',
     text: plainText(
       [
-        'Fossils with feathers, or with evidence of them, from the first filaments argued in the Jurassic to the birds of the Cretaceous, marked in deep time where the plates had them when they lived; each find’s card says what its paper says of its feathers, and what is argued.',
+        'Fossils with feathers, or with evidence of them, from the first filaments argued in the Jurassic to the birds of the Cretaceous and Miocene Australia, marked in deep time where the plates had them when they lived; each find’s card says what its paper says of its feathers, and what is argued.',
         `Their feathers are placed on Prum’s stages of feather growth: ${[STAGES.I, 'tuft (stage II)', 'branched (stage III)', STAGES.IV, STAGES.V].join(', ').toLowerCase()}.`,
         'Where feathers began, both ways:',
         ...ORIGINS.map((claim) => claim.text),

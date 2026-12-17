@@ -41,8 +41,12 @@ export interface LifeContext extends PartContext {
     readonly playFrom: (ma: number, deepScale: DeepScale, speed: StorySpeed) => void;
     readonly playing: () => boolean;
     readonly stopPlay: () => void;
-    /** A step in the link's history: a finder's story begun is one Back undoes (#1634). */
-    readonly step: () => void;
+    /**
+     * A step in the link's history: a story begun is one Back undoes (#1634). `joined`: the steps
+     * made now share the entry the last one added, as an animal's story entering deep time once
+     * its lineage's file has come.
+     */
+    readonly step: (joined?: boolean) => void;
   };
   /** Stories the finder offers above the animals (#1575), each a layer played through deep time. */
   readonly stories?: readonly FinderStory[];
@@ -170,10 +174,14 @@ function hubOf(context: LifeContext, again: () => void): Hub {
     },
     tell(life) {
       hub.picked = null;
+      // A story begun is a step Back undoes, as an Explore destination is (#1634); entering deep
+      // time at its start, once its file has come, joins that step rather than adding another.
+      deepTime.step();
       store.set((state) => ({ ...storyBegins(state, 'life', storyLayers), life }));
       void files.load(life.group).then((data) => {
         const story = storyOf(data, life.pbdb, life.focus);
         if (story !== null) {
+          if (store.get().life === life) deepTime.step(true);
           telling.begin(story);
           return;
         }

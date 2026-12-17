@@ -1,9 +1,10 @@
 /**
  * Feathered animals (#1575): fossils with feathers, or with evidence of them, from the first
  * filaments argued in the Jurassic to the birds of the Cretaceous, and where feathers began, as
- * argued. Feathers are not in the Paleobiology Database, so the finds are kept by hand: each read
- * in its describing paper's full text and checked against it a second time, its words its paper's,
- * what is argued shown both ways. Where each was found, and where the plates had it, is the
+ * argued. Feathers are not in the Paleobiology Database, so the finds are kept by hand: the original finds read
+ * in their describing papers’ full text and checked against them a second time, its words its paper's,
+ * what is argued shown both ways. Australian museum entries add catalogue-based evidence and
+ * collection photographs, with their provenance on each card. Where each was found, and where the plates had it, is the
  * pipeline's (`public/data/feathers.json`), under the same ids.
  *
  * Each find's feathers are placed on Prum's developmental stages (Prum 1999; Prum & Brush 2002):
@@ -16,6 +17,7 @@
  */
 
 import type { SourceId } from '../../sources/registry';
+import { AUSTRALIAN_FINDS } from './australianFinds';
 import { JURASSIC_FINDS, PBDB } from './jurassicFinds';
 
 /** A claim and whose papers make it. */
@@ -25,7 +27,7 @@ export interface Claim {
 }
 
 /** Where a find's feathers sit on Prum's stages, or what kind of evidence it gives instead. */
-export type FeatherStage = 'I' | 'IV' | 'V' | 'unclear' | 'indirect' | 'argued';
+export type FeatherStage = 'I' | 'IV' | 'V' | 'unclear' | 'unassigned' | 'indirect' | 'argued';
 
 export type FeatherGroup = 'pterosaur' | 'ornithischian' | 'theropod' | 'avialan';
 
@@ -46,6 +48,10 @@ export interface FeatherFind {
   readonly colour?: Claim;
   /** What is argued against it, or for another reading. */
   readonly argued?: Claim;
+  /** Environmental context, kept distinct from the photographed specimen’s anatomy. */
+  readonly context?: Claim;
+  /** The collection holding the fossil today, not its ancient place. */
+  readonly collection?: Claim;
   /** Found in the Gobi. */
   readonly gobi?: true;
   /** Where its place and age come from when not its paper: the Paleobiology Database. */
@@ -59,6 +65,7 @@ export const STAGES: Readonly<Record<FeatherStage, string>> = {
   IV: 'Closed vanes (stage IV)',
   V: 'Asymmetric vanes (stage V)',
   unclear: 'Feathers, too faint to type',
+  unassigned: 'Feathers, stage not assigned',
   indirect: 'Indirect evidence',
   argued: 'Argued to be feathers',
 };
@@ -339,6 +346,7 @@ const FINDS = [
     },
     gobi: true,
   },
+  ...AUSTRALIAN_FINDS,
 ] as const satisfies readonly FeatherFind[];
 
 /** Each find's id: a story's pictures name every one (#1689). */

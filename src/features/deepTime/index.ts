@@ -388,8 +388,8 @@ export function mountDeepTime(context: DeepTimeContext): DeepTimePart {
     land,
     setScale,
     stopPlay,
-    step: () => {
-      context.step();
+    step: (joined) => {
+      context.step(joined);
     },
     held: heldPlay(play),
     playing: play.playing,

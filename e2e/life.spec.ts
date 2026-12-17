@@ -126,6 +126,14 @@ test('finding the megalodon tells a story of the sea: its coasts, and no doors o
     await expect(panel.locator('.life-row.is-door')).toHaveCount(0);
     await expect(panel.locator('.life-note').last()).toContainText('These lived in water');
   });
+  await test.step('When they go Back, Then the view before the story returns, in one step (#1634)', async () => {
+    // Deep time at the story's start joins the story's step, so one Back undoes both.
+    await expect(page).toHaveURL(/[?&]ma=/);
+    await page.goBack();
+    await expect(page).not.toHaveURL(/life=/);
+    await expect(page).not.toHaveURL(/[?&]ma=/);
+    await expect(panel).toBeHidden();
+  });
   expect(problems).toEqual([]);
 });
 

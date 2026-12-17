@@ -62,6 +62,10 @@ export function feathersText(marks: readonly FeatherMark[]): string {
     : `${String(marks.length)} feathered finds`;
 }
 
+function claimFact(label: string, claim: Claim | undefined): [string, string][] {
+  return claim === undefined ? [] : [[label, claim.text]];
+}
+
 /** A find's card: what it is, when it lived, its feathers, and what is argued, each with its papers. */
 export function featherCard(find: FeatherFind, site: StoryFindSite): MarkerCardContent {
   const place =
@@ -69,6 +73,8 @@ export function featherCard(find: FeatherFind, site: StoryFindSite): MarkerCardC
   const claims: Claim[] = [
     find.when,
     find.feathers,
+    ...(find.context === undefined ? [] : [find.context]),
+    ...(find.collection === undefined ? [] : [find.collection]),
     ...(find.colour === undefined ? [] : [find.colour]),
     ...(find.argued === undefined ? [] : [find.argued]),
     ...(find.placed === undefined ? [] : [find.placed]),
@@ -82,6 +88,8 @@ export function featherCard(find: FeatherFind, site: StoryFindSite): MarkerCardC
       ['Specimen', find.specimen],
       ['When', find.when.text],
       ['Feathers', `${STAGES[find.stage]}. ${find.feathers.text}`],
+      ...claimFact('Context', find.context),
+      ...claimFact('Collection', find.collection),
       ...(find.colour === undefined ? [] : [['Colour', find.colour.text] as const]),
       ...(find.argued === undefined ? [] : [['Argued', find.argued.text] as const]),
       ['Place', find.placed === undefined ? place : `${place}. ${find.placed.text}`],

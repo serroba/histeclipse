@@ -1,7 +1,7 @@
 /**
  * The feathered animals' figure, "How feathers evolved" (#1575), as pure layout: a simplified
  * tree of the branches the finds sit on, its rows top to bottom, each find on its row at its age,
- * on a time axis from 260 to 60 million years ago, and where feathers began, both ways argued:
+ * on a time axis from 260 to 0 million years ago, and where feathers began, both ways argued:
  * one origin at the root, or separate ones on each of its three branches.
  *
  * Pure.
@@ -74,15 +74,17 @@ export const FIND_ROWS: readonly (readonly [string, TreeRowId])[] = [
   ['psittacosaurus', 'ornithischians'],
   ['microraptor', 'dromaeosaurs'],
   ['jeholornis', 'avialans'],
+  ['koonwarra', 'avialans'],
   ['tupandactylus', 'pterosaurs'],
   ['amber-wings', 'avialans'],
   ['shuvuuia', 'alvarezsaurs'],
   ['citipati', 'oviraptorosaurs'],
   ['nomingia', 'oviraptorosaurs'],
+  ['mcgraths-flat', 'avialans'],
 ];
 
-/** The tree, its finds placed, on an axis from 260 to 60 million years ago. */
-export const TREE = storyTree(TREE_ROWS, FIND_ROWS, { oldestMa: 260, youngestMa: 60, tickMa: 20 });
+/** The tree, its finds placed, on an axis from 260 to 0 million years ago. */
+export const TREE = storyTree(TREE_ROWS, FIND_ROWS, { oldestMa: 260, youngestMa: 0, tickMa: 20 });
 
 export const { rowOf, rowDepth, childrenOf, axisTicks, axisFraction, cursorMa } = TREE;
 

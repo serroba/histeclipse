@@ -54,6 +54,17 @@ export const FEATHER_FIGURES: StoryFigures<FeatherId> = {
     shows:
       'Another specimen, the holotype of Jeholornis prima (IVPP V13274), on display in Beijing.',
   },
+  koonwarra: {
+    collection: 'mvKoonwarraSpecimen',
+    institution: 'Museums Victoria',
+    licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    crop: 'feathers/koonwarra-p250624.jpg',
+    creator: 'Martin Kundrat',
+    licence: 'CC BY 4.0',
+    original: 'https://collections.museumsvictoria.com.au/content/media/4/1295604-large.jpg',
+    shows:
+      'Isolated fossil feather P 250624 from Koonwarra, its dark shaft and branching barbs preserved against the pale rock matrix.',
+  },
   tupandactylus: {
     paper: 'cincotta2022',
     figure: 'Fig. 1a',
@@ -113,5 +124,13 @@ export const FEATHER_FIGURES: StoryFigures<FeatherId> = {
     shows: 'The isolated feather, MB.Av.100, as it looks today, beside its first drawing.',
   },
   'archaeopteryx-berlin': { none: 'Its card has its own photograph and 3D cast (specimen.ts).' },
+  'mcgraths-flat': {
+    paper: 'mccurry2022',
+    figure: 'Fig. 4A',
+    crop: 'feathers/mcgraths-flat.webp',
+    licence: 'CC BY 4.0',
+    shows:
+      'Australian Museum feather AM F.145096, a pale feather impression in reddish iron-rich rock from McGraths Flat; the white scale bar represents 1 mm.',
+  },
   shuvuuia: { none: 'Its paper is closed and Commons has only drawings and reconstructions.' },
 };

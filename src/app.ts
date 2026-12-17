@@ -252,8 +252,8 @@ export async function startApp(root: HTMLElement): Promise<void> {
     ...partContext,
     globe,
     chips: deepChipsOf(FEATURES),
-    step: () => {
-      sync.step();
+    step: (joined) => {
+      sync.step(joined);
     },
     marked: (on) => {
       bottom.dataset['deep'] = on ? 'on' : 'off';

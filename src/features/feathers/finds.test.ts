@@ -8,9 +8,16 @@ import { FEATHER_FINDS, ORIGINS, STAGES, type Claim, type FeatherGroup } from '.
 const DATA = sites as StoryFinds;
 
 function claimsOf(find: (typeof FEATHER_FINDS)[number]): Claim[] {
-  return [find.when, find.feathers, find.colour, find.argued, find.placed, find.ethics].filter(
-    (claim): claim is Claim => claim !== undefined,
-  );
+  return [
+    find.when,
+    find.feathers,
+    find.colour,
+    find.argued,
+    find.placed,
+    find.ethics,
+    find.context,
+    find.collection,
+  ].filter((claim): claim is Claim => claim !== undefined);
 }
 
 describe('the feathered finds’ text', () => {
