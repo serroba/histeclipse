@@ -12,6 +12,7 @@ import './markerCard.css';
 
 export interface MarkerCardContent {
   readonly title: string;
+  readonly fossilAge?: string;
   readonly vignette?: EventVignette;
   readonly facts: readonly (readonly [string, string])[];
   readonly links: readonly { readonly label: string; readonly href: string }[];
@@ -193,7 +194,36 @@ function modelSlot(dialog: HTMLDialogElement): {
   };
 }
 
-export function createMarkerCard(): MarkerCard {
+function fossilReader(dialog: HTMLDialogElement, body: HTMLElement) {
+  const date = element('small', { class: 'fossil-age' });
+  const expand = element('button', { type: 'button', 'aria-controls': 'fossil-reading' });
+  const resume = element('button', { type: 'button' }, 'Resume');
+  const footer = element('footer', { class: 'fossil-actions', hidden: '' }, expand, resume);
+  dialog.querySelector('header')?.prepend(date);
+  body.after(footer);
+  body.id = 'fossil-reading';
+  function set(open: boolean): void {
+    dialog.classList.toggle('is-expanded', open);
+    expand.setAttribute('aria-expanded', String(open));
+    expand.textContent = open ? 'Collapse' : 'Expand evidence';
+  }
+  expand.addEventListener('click', () => {
+    set(!dialog.classList.contains('is-expanded'));
+  });
+  resume.addEventListener('click', () => {
+    dialog.close();
+  });
+  return (age: string | undefined, another: boolean) => {
+    const reading = age !== undefined;
+    if (another || !dialog.open || reading !== dialog.classList.contains('is-fossil')) set(false);
+    dialog.classList.toggle('is-fossil', reading);
+    footer.hidden = !reading;
+    date.hidden = !reading;
+    date.textContent = age ?? '';
+  };
+}
+
+function cardShell() {
   const close = element(
     'button',
     { type: 'button', class: 'famous-close', 'aria-label': 'Close' },
@@ -219,12 +249,30 @@ export function createMarkerCard(): MarkerCard {
   dialog.addEventListener('click', (event) => {
     if (event.target === dialog) dialog.close();
   });
+  return { dialog, title, body, viewer };
+}
+export function createMarkerCard(): MarkerCard {
+  const { dialog, title, body, viewer } = cardShell();
   const models = modelSlot(dialog);
+  const reader = fossilReader(dialog, body);
   return {
     dialog,
-    show({ title: text, facts, links, image, pictures, model, note, action, related, vignette }) {
+    show({
+      title: text,
+      fossilAge,
+      facts,
+      links,
+      image,
+      pictures,
+      model,
+      note,
+      action,
+      related,
+      vignette,
+    }) {
       // Another card starts at its top; the same one again (its picture loaded) stays put.
       const another = title.textContent !== text;
+      reader(fossilAge, another);
       title.textContent = text;
       body.replaceChildren(
         ...(vignette === undefined ? [] : [eventVignette(vignette)]),
@@ -258,7 +306,7 @@ export function createMarkerCard(): MarkerCard {
             ]),
         ...readMore(links.filter((link) => safeLink(link.href))),
       );
-      if (another) {
+      if (another || !dialog.open) {
         dialog.scrollTop = 0;
         body.scrollTop = 0;
       }

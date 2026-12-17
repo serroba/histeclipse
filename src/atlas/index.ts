@@ -1,7 +1,7 @@
 /** Keep the full map and its geography out of the initial download. */
 import type { Store } from '../state/store';
 import type { Layer, ViewState } from '../state/viewState';
-import type { Globe } from '../globe/globe';
+import type { Earth } from './earth';
 
 import { element } from '../ui/dom';
 import type { RecordPin } from './world';
@@ -16,7 +16,7 @@ export interface Atlas {
 export function mountAtlas(
   store: Store<ViewState>,
   time: Clock & { bar: HTMLElement },
-  globe: Pick<Globe, 'flyTo'>,
+  globe: Earth,
   base: string,
 ): Atlas {
   const button = element(
@@ -25,10 +25,10 @@ export function mountAtlas(
       type: 'button',
       class: 'atlas-open',
       'aria-haspopup': 'dialog',
-      'aria-label': 'Fossil map',
+      'aria-label': 'Explore fossils in 2D and 3D',
       hidden: '',
     },
-    'Map',
+    '2D / 3D',
   );
   time.bar.querySelector('.deep-controls')?.append(button);
   const sources = new Map<Layer, () => RecordPin[]>();
@@ -63,12 +63,14 @@ export function mountAtlas(
           selected = id;
         });
         if (!sheet.dialog.isConnected) document.body.append(sheet.dialog);
+        button.focus({ preventScroll: true });
         sheet.dialog.showModal();
         refresh();
+        sheet.start();
       },
       () => {
         button.disabled = false;
-        button.textContent = 'Retry fossil map';
+        button.textContent = 'Retry explorer';
       },
     );
   });
@@ -80,6 +82,7 @@ export function mountAtlas(
     },
     select(id) {
       selected = id;
+      if (sheet?.dialog.open === true) schedule();
     },
   };
 }

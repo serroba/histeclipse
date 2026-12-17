@@ -1,22 +1,18 @@
 import type { Store } from '../state/store';
 import type { ViewState } from '../state/viewState';
-import type { Globe } from '../globe/globe';
+import type { Earth } from './earth';
+import { action, views, highlight } from './views';
 
 import { element } from '../ui/dom';
 import type { RecordPin } from './world';
 import { EARTH_AGE_MA } from '../deepTime/scale';
-import { surface, type Surface } from './surface';
+import { surface } from './surface';
 import './sheet.css';
 
 export interface MapSheet {
   dialog: HTMLDialogElement;
+  start: () => void;
   render(state: ViewState, records: RecordPin[], selected: string | null): void;
-}
-
-function action(label: string, run: () => void, text = label) {
-  const button = element('button', { type: 'button', 'aria-label': label }, text);
-  button.addEventListener('click', run);
-  return button;
 }
 
 export interface Clock {
@@ -61,30 +57,7 @@ function timeline(time: Clock, store: Store<ViewState>) {
   };
 }
 
-function toolbar(map: Surface, back: HTMLButtonElement) {
-  return element(
-    'header',
-    {},
-    element('strong', {}, 'Fossil map'),
-    action(
-      'Zoom out',
-      () => {
-        map.zoom(0.5);
-      },
-      '−',
-    ),
-    action(
-      'Zoom in',
-      () => {
-        map.zoom(2);
-      },
-      '+',
-    ),
-    action('Fit world', map.reset, 'Fit'),
-    back,
-  );
-}
-function recordsPanel(inspect: (pin: RecordPin) => void) {
+function makePanel() {
   const filter = element('input', {
     type: 'search',
     placeholder: 'Search finds or sites',
@@ -92,7 +65,28 @@ function recordsPanel(inspect: (pin: RecordPin) => void) {
   });
   const list = element('div', { class: 'atlas-records' });
   const count = element('strong', {});
+  const toggle = action('Browse finds', () => {
+    expand(toggle.getAttribute('aria-expanded') !== 'true');
+  });
+  const panel = element(
+    'aside',
+    {},
+    toggle,
+    element('div', { class: 'atlas-count' }, count),
+    filter,
+    list,
+  );
+  function expand(open: boolean): void {
+    toggle.setAttribute('aria-expanded', String(open));
+    panel.classList.toggle('is-open', open);
+  }
+  expand(false);
+  return { panel, filter, toggle, list, count, expand };
+}
+function recordsPanel(inspect: (pin: RecordPin) => void) {
+  const { panel, filter, toggle, list, count, expand } = makePanel();
   const all = action('All finds', reset);
+  count.after(all);
   let pins: RecordPin[] = [];
   let chosen: RecordPin | undefined;
   let subset: RecordPin[] | null = null;
@@ -106,6 +100,10 @@ function recordsPanel(inspect: (pin: RecordPin) => void) {
     const results = (subset ?? pins).filter((pin) =>
       (pin.name + ' ' + pin.detail).toLowerCase().includes(query),
     );
+    toggle.textContent =
+      chosen?.name ??
+      (pins.length === 0 ? 'No finds at this age' : String(pins.length) + ' finds · Browse');
+    toggle.setAttribute('aria-label', 'Browse finds · ' + toggle.textContent);
     all.hidden = subset === null;
     count.textContent = String(results.length) + (subset === null ? ' records' : ' here');
     if (!results.length) {
@@ -114,6 +112,8 @@ function recordsPanel(inspect: (pin: RecordPin) => void) {
         : 'No finds at this age. Try another time.';
       return;
     }
+    const focused = document.activeElement;
+    const id = focused instanceof HTMLElement ? focused.dataset['record'] : undefined;
     list.replaceChildren(
       ...results.map((pin) => {
         const row = action(pin.name, () => {
@@ -126,18 +126,33 @@ function recordsPanel(inspect: (pin: RecordPin) => void) {
         return row;
       }),
     );
+    if (id !== undefined)
+      list
+        .querySelector<HTMLElement>('[data-record="' + CSS.escape(id) + '"]')
+        ?.focus({ preventScroll: true });
   }
   filter.addEventListener('input', populate);
   return {
-    panel: element('aside', {}, element('div', {}, count, all), filter, list),
-    reset,
+    panel,
+    reset() {
+      reset();
+      expand(false);
+    },
     cluster(group: RecordPin[]) {
+      expand(true);
       subset = group;
       filter.value = '';
       populate();
       list.querySelector('button')?.focus();
     },
     update(records: RecordPin[], selected: RecordPin | undefined, changed: boolean) {
+      if (
+        !changed &&
+        pins.length === records.length &&
+        pins.every((pin, i) => pin.id === records[i]?.id && pin.detail === records[i].detail) &&
+        chosen?.id === selected?.id
+      )
+        return;
       if (changed) subset = null;
       pins = records;
       chosen = selected;
@@ -149,10 +164,10 @@ export function createMapSheet(
   base: string,
   time: Clock,
   store: Store<ViewState>,
-  globe: Pick<Globe, 'flyTo'>,
+  globe: Earth,
   select: (id: string) => void,
 ): MapSheet {
-  const dialog = element('dialog', { class: 'atlas-sheet', 'aria-label': 'Fossil map' });
+  const dialog = element('dialog', { class: 'atlas-sheet', 'aria-label': 'Fossil explorer' });
   const caption = element('small', { class: 'atlas-caption' });
   const rows = recordsPanel(inspect);
   const clock = timeline(time, store);
@@ -160,7 +175,7 @@ export function createMapSheet(
   let chosen: RecordPin | undefined;
 
   let age = 0;
-  let entering = true;
+
   const map = surface(base, caption, (group) => {
     time.stopPlay();
     if (group.length === 1 && group[0]) inspect(group[0]);
@@ -174,50 +189,35 @@ export function createMapSheet(
     select(pin.id);
     map.show(age, pins, pin.id);
     map.locate(pin);
+    if (dialog.dataset['view'] === 'globe') globe.flyTo(pin.point);
     rows.update(pins, chosen, false);
     clock.update(age, store.get().deepScale === 'all' ? 540 : EARTH_AGE_MA);
     pin.inspect();
   }
-  const back = action(
-    'Return to globe',
-    () => {
-      if (time.playing()) dialog.close();
-      else
-        map.leave(() => {
-          dialog.close();
-        });
-    },
-    'Globe',
-  );
+  const controls = views(dialog, map, globe, store, time, () => chosen);
   dialog.addEventListener('close', () => {
-    for (const marker of document.querySelectorAll<HTMLElement>('[data-atlas-id]')) {
-      marker.classList.toggle('atlas-selected', marker.dataset['atlasId'] === chosen?.id);
-    }
-    if (chosen) globe.flyTo(chosen.point);
-    entering = true;
     rows.reset();
     map.reset();
   });
   dialog.addEventListener('input', map.cancel);
   dialog.append(
-    toolbar(map, back),
-    element('section', {}, map.stage, caption),
+    controls.toolbar,
+    element('section', { class: 'atlas-world' }, map.stage, controls.tools, caption),
     rows.panel,
     clock.bar,
   );
   return {
     dialog,
+    start: controls.reveal,
     render(state, records, selected) {
       if (state.ma === null) return;
       const changed = age !== state.ma;
       age = state.ma;
       pins = records;
       chosen = pins.find((pin) => pin.id === selected);
+      if (dialog.dataset['view'] === 'globe') highlight(chosen);
       map.show(age, pins, selected);
-      if (entering) {
-        entering = false;
-        map.enter(state.camera.target.longitude, !time.playing());
-      }
+
       clock.update(age, state.deepScale === 'all' ? 540 : EARTH_AGE_MA);
       rows.update(pins, chosen, changed);
     },
