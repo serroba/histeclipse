@@ -27,6 +27,7 @@ import type { PlateMaskIndex } from '../data/plateMasks';
 import type { DeepTimeView } from '../ui/deepTimeBar';
 import type { TreeOfLife } from '../data/treeOfLife';
 import type { DeepChip, DeepChipView } from '../ui/deepChips';
+import type { FindJourney } from './findCrossings';
 import type { MarkerCardContent } from '../ui/markerCard';
 import type { Ephemerides, Timeline } from './part';
 import type { Anchor } from '../text/passages';
@@ -104,6 +105,7 @@ export interface Capabilities {
   /** A marker's card: open one, and whether one is open. */
   readonly cards: {
     readonly atlas?: Atlas;
+    readonly cross?: (journey: FindJourney) => void;
     show(card: MarkerCardContent): void;
     open(): boolean;
   };

@@ -1,0 +1,74 @@
+// @vitest-environment happy-dom
+import { describe, it, expect, vi } from 'vitest';
+import { findQuestions, type FindJourney } from './findCrossings';
+import { crossFind, followFindHistory } from './findHistory';
+import { viewOpener } from '../explore/open';
+import { createStore } from '../state/store';
+import { defaultViewState, type ViewState } from '../state/viewState';
+import { browserUrlWriter, createUrlSync } from '../state/urlSync';
+import { followHistory } from './shell/history';
+import feathers from '../../public/data/feathers.json';
+import flight from '../../public/data/flight.json';
+import tetrapods from '../../public/data/tetrapods.json';
+import seaReturns from '../../public/data/sea-returns.json';
+
+describe('Questions between stories', () => {
+  it('checks both directions against the dated sites and their reconstructed positions', () => {
+    const data = { feathers, flight, tetrapods, seaReturns };
+    const journeys: FindJourney[] = [];
+    for (const layer of ['feathers', 'flight', 'tetrapods', 'seaReturns'] as const) {
+      for (const site of data[layer].sites) {
+        for (const q of findQuestions(layer, site.id, site.ma, (j) => {
+          journeys.push(j);
+        })) {
+          q.run();
+        }
+      }
+    }
+    expect(journeys).toHaveLength(6);
+    for (const { from, to } of journeys) {
+      const file = data[to.layer as keyof typeof data];
+      const site = file.sites.find((s) => s.id === to.pick.split(':')[1]);
+      expect(site?.ma).toBe(to.ma);
+      expect(file.aroundMa).toBe(5);
+      expect(
+        site?.then[Math.round(to.ma / file.stepMa)]?.map((n) => n / file.scale).join(','),
+      ).toBe(to.centre);
+      expect(journeys.some((j) => j.from.pick === to.pick && j.to.pick === from.pick)).toBe(true);
+    }
+  });
+  it('restores the source even if the new pick never opens', async () => {
+    const store = createStore<ViewState>({
+      ...defaultViewState(new Date()),
+      ma: 147.1,
+      layers: new Set(['feathers', 'impacts'] as const),
+    });
+    const sync = createUrlSync(browserUrlWriter(location, history));
+    sync.update(store.get());
+    sync.flush();
+    const globe = { setCamera: vi.fn() };
+    const opener = viewOpener({ store, sync: () => sync, globe, deepTime: { stopPlay: vi.fn() } });
+    store.subscribe((state) => {
+      sync.update(state);
+    });
+    const pick = vi.fn(() => false);
+    followHistory({ window, store, sync, globe });
+    const dialog = document.createElement('dialog');
+    dialog.close = vi.fn();
+    followFindHistory(window, dialog, pick);
+    const [q] = findQuestions('feathers', 'archaeopteryx-berlin', 147.1, (j) => {
+      crossFind(history, opener, pick, j);
+    });
+    expect(q?.explain).toContain('Stay at 147.1 Ma');
+    q?.run();
+    expect(pick).toHaveBeenCalledWith('flight:archaeopteryx-flight');
+    expect(store.get().layers).toEqual(new Set(['impacts', 'flight']));
+    expect(store.get().ma).toBe(147.1);
+    history.back();
+    await vi.waitFor(() => {
+      expect(pick).toHaveBeenCalledWith('feather:chart:archaeopteryx-berlin');
+    });
+    expect(store.get().layers).toEqual(new Set(['feathers', 'impacts']));
+    sync.dispose();
+  });
+});
