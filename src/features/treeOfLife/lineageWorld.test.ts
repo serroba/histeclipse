@@ -35,3 +35,15 @@ it('folds from the current crop and brings it back from the same side of the dat
   expect(end.latitude).toBe(0);
   expect(end.radius).toBeCloseTo(388 * 0.46);
 });
+
+it('rotates the far pole into sight and keeps zoom centred on the camera target', () => {
+  const view = { flat: 0, longitude: 170, latitude: 75, zoom: 2 };
+  const project = coordinates(500, 500, view);
+  expect(project({ longitude: 170, latitude: 75 })).toEqual([250, 250]);
+  expect(project({ longitude: -10, latitude: 70 })?.[1]).toBeLessThan(250);
+  expect(project({ longitude: 170, latitude: -30 })).toBeNull();
+  expect(project({ longitude: 170, latitude: 90 })?.[1]).toBeCloseTo(
+    250 - 460 * Math.sin(Math.PI / 12),
+  );
+  expect(worldFrame(500, 500, { ...view, flat: 0.1 }).pitch).toBeCloseTo(45);
+});

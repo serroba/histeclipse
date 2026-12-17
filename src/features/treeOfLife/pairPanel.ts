@@ -248,7 +248,7 @@ function explorer(
     }
   }
   const description = element('div');
-  const back = button('← Back to tree', () => {
+  const back = button('Single tree', () => {
     exit();
   });
   const root = element(

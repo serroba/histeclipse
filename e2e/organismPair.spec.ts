@@ -26,7 +26,7 @@ test('compare recorded intervals, switch geography and resume either branch @mob
   await expect(pair.getByTestId('pair-map')).toHaveCSS('aspect-ratio', '1 / 1');
   await click('Swap');
   await expect(pair.locator('.pair-branch').first()).toContainText('Icaronycteris');
-  await click('← Back to tree');
+  await click('Single tree');
   await expect(tree).toHaveAttribute('data-ma', '24.0');
   await expect(page).toHaveURL(/mammals:40675(?:%40|@)24/);
   await open.click();

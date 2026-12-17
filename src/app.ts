@@ -143,9 +143,10 @@ export async function startApp(root: HTMLElement): Promise<void> {
       globe.flyTo(where);
     },
   };
-  // The tree of life and life through time: their sheets, and the ways to open them.
-  const treeOfLife = mountTreeOfLife(partContext, () => deepTime.held);
-  // The sky view (#448): loaded the first time it is opened.
+  function zoomTo(distance: number) {
+    globe.zoomTo(distance);
+  }
+  const treeOfLife = mountTreeOfLife(partContext, () => deepTime.held, zoomTo);
   const sky = mountSky({
     ...partContext,
     bodiesSeen: (state) =>
@@ -204,9 +205,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
   // in focus, in the years (deep time leaves the Sun, Moon and planets out).
   const zoomRail = createZoomRail(
     {
-      onZoom(distance) {
-        globe.zoomTo(distance);
-      },
+      onZoom: zoomTo,
       onWhyHere() {
         asking.toggle();
       },
@@ -431,7 +430,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
       actions: [layersPanel.chips],
       viewSwitch: viewSwitch.root,
       skyControls: sky.controls,
-      bodySwitches: bodies.switches,
+      bodySwitches: [treeOfLife.perspective, ...bodies.switches],
       skyCaptions: sky.captions,
       recordsBanner: records.banner,
       sources: sources.list,

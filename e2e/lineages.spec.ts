@@ -70,7 +70,7 @@ test('Layers opens the dinosaurs through time, which grow as the playhead moves'
     await expect(canvas).toHaveAttribute('data-group', 'mammals', DRAWN);
   });
   await test.step('When they close it', async () => {
-    await sheet.getByRole('button', { name: 'Back to previous view' }).click();
+    await sheet.getByRole('button', { name: 'Earth', exact: true }).click();
   });
   await test.step('Then the globe is back, and the link no longer names the lines', async () => {
     await expect(sheet).toBeHidden();

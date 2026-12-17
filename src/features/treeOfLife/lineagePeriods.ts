@@ -33,7 +33,7 @@ function icePanel(info: HTMLElement, guide: HTMLElement, visit: (ma: number) => 
       element(
         'p',
         {},
-        'The last of these glaciations ended about 635 million years ago. Visit the earlier globe to explore the ice and the evidence. Back returns to this tree.',
+        'The last of these glaciations ended about 635 million years ago. Visit the earlier globe to explore the ice and the evidence. Use the dated Life switch to resume this tree.',
       ),
       links,
       info,

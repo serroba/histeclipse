@@ -93,15 +93,17 @@ In 3D, the rings mark period boundaries and the ends of the displayed age range.
 
 Choose the period name to pause and see climate, continental and extinction records. An event appears at the current age only when a published estimate includes it. The next jump goes to the older edge of an estimate within the timeline. Open **Dating evidence** for the source, or use **Return** to retrace a series of jumps while the panel is open.
 
-The same panel offers two trips to Snowball Earth. Both Cryogenian visits predate these fossil trees. They open the early Earth reconstruction with the Snowball Earth layer, where the ice model can be changed. Browser Back returns to the tree, age and selected branch.
+The same panel offers two trips to Snowball Earth. Both Cryogenian visits predate these fossil trees. They open the early Earth reconstruction with the Snowball Earth layer, where the ice model can be changed. The Life switch shows the fossil age you will resume.
 
 ## Following the same finds from map to globe
 
-In **Life through time**, use **Map** and **Globe** above the geography panel. The tree, clock, playback and selected site stay in place as the geography changes. Drag the globe sideways or use the left and right arrows to turn it. **Recenter** or Home faces the selected site’s longitude. The far side is hidden until you rotate it into view.
+On the 540 Myr timeline, switch between **Earth** and **Life** to carry the current age and camera target into the fossil tree. A selected fossil group or genus follows the switch. With no selection or previous tree, the age determines the initial group. On phones the globe comes first when entering from Earth.
+
+In **Life through time**, use **Map** and **Globe** above the geography panel. The tree, clock, playback and selected site stay in place as the geography changes. Drag the globe in either direction or use the four arrow keys to turn and tilt. Pinch, scroll or use plus and minus to zoom. **Recenter** or Home faces the selected site and fits the globe. The far side is hidden until you rotate it into view.
 
 Open `?lineages=globe:3d:mammals:40675@24` and move the clock to 10 Ma. At 24 Ma the selected bat genus Lasiurus has no find in the interval. Its gold points show locations from across its record. At 10 Ma a filled marker shows the recorded site. Tap that marker and switch to Map to locate the same site on the flat projection. The count beside the tree refers to the displayed genera, while the geography covers the full group.
 
-The link saves the choice of map or globe, the tree style, age, taxon and selected site. Manual rotation lasts while switching between projections. Reopening a link faces the selected locality again.
+The link saves the choice of map or globe, the tree style, age, taxon and selected site. After turning the globe, switching to the map opens a crop around the same location. Near the poles and date line the map stops at its outer edge. Reopening a link faces the selected locality again.
 
 ### Inspecting the terrain
 

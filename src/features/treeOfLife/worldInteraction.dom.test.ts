@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from 'vitest';
 import dinosaurs from '../../../public/data/time-tree/dinosaurs.json';
-import { parseLineages } from '../../data/lineages';
+import { parseLineages, type Place } from '../../data/lineages';
 import { treeStage } from './lineagesControls';
 import { arrange, type Moment } from './lineagesTree';
 import { bindMap, worldControls, worldCaption } from './lineageWorldControls';
@@ -297,5 +297,78 @@ it('retries a grid after temporary canvas unavailability', async () => {
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValueOnce(null);
   await expect(load('grid')).rejects.toThrow('Relief unavailable');
   await load('grid');
+  expect(pen.putImageData).toHaveBeenCalledOnce();
+});
+
+it('turns through both poles, zooms by pinch and resets to the selected fossil', () => {
+  const { view, now, canvas, key, click, pointer } = setup();
+  vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
+  view.show(true, now);
+  const initial = view.camera.latitude;
+  for (let n = 0; n < 14; n++) key('ArrowUp');
+  expect(view.camera.latitude).toBe(90);
+  for (let n = 0; n < 14; n++) key('ArrowDown');
+  expect(view.camera.latitude).toBe(-90);
+  click('[aria-label="Rotate globe north"]');
+  expect(view.camera.latitude).toBe(-75);
+  pointer('pointerdown', 100);
+  pointer('pointerdown', 150, 2);
+  pointer('pointermove', 200, 2);
+  pointer('pointerup', 100);
+  pointer('pointerup', 200, 2);
+  expect(view.camera.zoom).toBe(2);
+  key('-');
+  key('=');
+  expect(view.camera.zoom).toBeCloseTo(2);
+  key('Home');
+  expect(view.camera.zoom).toBe(1);
+  expect(view.camera.latitude).toBe(initial);
+  canvas.dispatchEvent(new MouseEvent('dblclick'));
+});
+
+it('keeps the main camera target through map, globe, and a second visit', () => {
+  vi.useFakeTimers();
+  vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
+  const { canvas, now } = setup();
+  const incoming = vi
+    .fn<() => (Place & { zoom: number }) | undefined>()
+    .mockReturnValueOnce({ latitude: 63, longitude: 120, zoom: 2 });
+  const current = vi.fn<() => Moment | null>(() => now);
+  const view = worldControls(canvas, vi.fn(), vi.fn(), current, incoming);
+  view.show(true, now);
+  expect(view.target()).toEqual({ latitude: 63, longitude: 120, zoom: 2 });
+  view.show(false, now);
+  expect(view.camera.crop?.zoom).toBeCloseTo(5.78, 1);
+  expect(view.target()?.latitude).toBeCloseTo(63);
+  view.show(true, now);
+  expect(view.target()?.longitude).toBeCloseTo(120);
+  expect(view.camera.zoom).toBeCloseTo(2);
+  view.show(false, now);
+  delete view.camera.crop;
+  expect(view.target()?.longitude).toBe(focusLongitude(now));
+  current.mockReturnValue(null);
+  expect(view.target()).toBeUndefined();
+  view.show(true, { ...now, picked: -1 });
+  expect(view.target()?.latitude).toBe(0);
+});
+it('restores full resolution after vertical dragging and samples detailed globe relief', () => {
+  vi.useFakeTimers();
+  vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
+  const { canvas, view, now, pointer } = setup();
+  view.show(true, now);
+  const before = view.camera.latitude ?? 0;
+  pointer('pointerdown', 140);
+  canvas.dispatchEvent(
+    new PointerEvent('pointermove', { pointerId: 1, clientX: 140, clientY: 45 }),
+  );
+  pointer('pointerup', 140);
+  expect(view.camera.latitude).toBeLessThan(before);
+  expect(view.camera.moving).toBe(true);
+  const pen = mockTerrain();
+  const paint = terrainPainter();
+  const image = new Image();
+  paint(pen as unknown as CanvasRenderingContext2D, canvas, view.camera, 80, 80, image);
+  vi.advanceTimersByTime(160);
+  expect(view.camera.moving).toBe(false);
   expect(pen.putImageData).toHaveBeenCalledOnce();
 });

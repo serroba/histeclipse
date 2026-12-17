@@ -51,10 +51,9 @@ export function mapDetail(
     reset,
     read(camera) {
       const step = canvas.dataset['terrainMa'];
-      const zoom = camera.crop?.zoom ?? 1;
-      const pixels = Math.max(canvas.width, 2 * canvas.height) * zoom;
+      const pixels = detailPixels(camera, canvas);
       if (age !== undefined && age !== step) reset();
-      if (camera.flat !== 1 || pixels < 1800 || step === undefined) {
+      if ((camera.flat !== 1 && camera.flat !== 0) || pixels < 1800 || step === undefined) {
         if (age !== undefined && !ready) reset();
         return undefined;
       }
@@ -66,4 +65,9 @@ export function mapDetail(
       return ready;
     },
   };
+}
+
+function detailPixels(camera: Camera, canvas: HTMLCanvasElement) {
+  const zoom = camera.flat === 0 ? (camera.zoom ?? 1) * 1.45 : (camera.crop?.zoom ?? 1);
+  return Math.max(canvas.width, 2 * canvas.height) * zoom;
 }

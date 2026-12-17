@@ -41,7 +41,7 @@ test('switching geography keeps the bat family, timeline and evidence in place @
   const point = await world.evaluate((el) => {
     el.scrollIntoView({ block: 'center' });
     const rect = el.getBoundingClientRect();
-    return { x: rect.width / 2, y: rect.height * (0.5 - 0.46 * Math.sin((43.1 * Math.PI) / 180)) };
+    return { x: rect.width / 2, y: rect.height / 2 };
   });
   if (isMobile) await world.tap({ position: point });
   else await world.click({ position: point });
@@ -89,4 +89,36 @@ test('the shared clock plays through projection changes and dragging leaves the 
   expect(await world.getAttribute('data-ma')).toBe(paused);
   await expect(page.getByTestId('lineages-focus').getByRole('heading')).toHaveText('Tyrannosaurus');
   await expect(page).toHaveURL(/38613%40[\d.]+%7E0/);
+});
+
+test('Earth and Life share a place and time across a polar orbit @mobile', async ({ page }) => {
+  test.slow();
+  const problems = collectProblems(page);
+  await page.goto('./?ma=70.5&scale=all&layers=fossils&cam=50,-80,3&finds=dinosaurs:38613');
+  await globeRendered(page);
+  const mode = page.getByRole('group', { name: 'Perspective', exact: true });
+  const earth = page.getByTestId('globe');
+  const local = page.getByTestId('lineages-map');
+  await expect(earth).toHaveAttribute('data-target', '50.0,-80.0');
+  await capturePreview(page, 'earth-perspective');
+  await mode.getByRole('button', { name: 'Life', exact: true }).click();
+  await expect(local).toHaveAttribute('data-target', '50.0,-80.0');
+  await expect(local).toHaveAttribute('data-terrain-ma', '70');
+  await local.press('ArrowUp');
+  await expect(local).toHaveAttribute('data-target', '65.0,-80.0');
+  await local.press('+');
+  await expect(local).toHaveAttribute('data-zoom', /^1\.47/);
+  await expect(local).toHaveAttribute('data-detail-grid', '3601×1801');
+  await local.evaluate((el) => {
+    el.scrollIntoView({ block: 'center' });
+  });
+  await capturePreview(page, 'life-north');
+  await mode.getByRole('button', { name: 'Earth', exact: true }).click();
+  await expect(earth).toHaveAttribute('data-target', '65.0,-80.0');
+  await expect(page).toHaveURL(/ma=70\.5/);
+  await expect(earth).toHaveAttribute('data-distance', /^2\.2/);
+  await mode.getByRole('button', { name: 'Life', exact: true }).click();
+  await expect(local).toHaveAttribute('data-target', '65.0,-80.0');
+  await expect(page.getByTestId('lineages-focus').getByRole('heading')).toHaveText('Tyrannosaurus');
+  expect(problems).toEqual([]);
 });

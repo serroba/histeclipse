@@ -25,25 +25,6 @@
   border-bottom: 1px solid var(--panel-border);
   gap: 18px;
 }
-.lineages-sheet .life-back {
-  background: none;
-  color: #a6c1d6;
-  border: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font: inherit;
-  font-size: 14px;
-  min-height: 44px;
-  cursor: pointer;
-  padding: 0 14px 0 0;
-}
-.lineages-sheet .life-back span:first-child {
-  font-size: 22px;
-}
-.lineages-sheet .life-back:hover {
-  color: white;
-}
 .lineages-sheet .famous-header h2 {
   border-left: 1px solid #30415b;
   padding-left: 18px;
@@ -139,15 +120,9 @@
     gap: 8px;
   }
   .lineages-sheet .famous-header h2 {
-    font-size: 16px;
-    padding-left: 9px;
-  }
-  .lineages-sheet .life-back {
-    padding: 0;
-    min-width: 34px;
-  }
-  .lineages-sheet .life-back span:last-child {
-    display: none;
+    font-size: 0;
+    padding-left: 0;
+    border: 0;
   }
   .lineages-sheet .stage-body .lineages-stage:not(.map-large) {
     grid-template-columns: minmax(0, 1fr);
@@ -368,5 +343,11 @@
   }
   .earth-guide h4 {
     margin-top: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .lineages-stage:has(.earth-entry) .lineages-side {
+    grid-row: 1;
   }
 }
