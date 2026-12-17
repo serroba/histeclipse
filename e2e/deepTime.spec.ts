@@ -622,6 +622,51 @@ test('in the Hadean the water arrives as icy impactors by default, and the hypot
   expect(problems).toEqual([]);
 });
 
+test('the hypotheses’ rail writes each question beside its button on a wide screen, and keeps the tag on a phone (#1744) @mobile', async ({
+  page,
+}, info) => {
+  const problems = collectProblems(page);
+  const rail = page.getByRole('group', { name: 'Hypotheses' });
+  const water = rail.getByRole('button', { name: /^Where the water came from: Delivered/ });
+  const question = water.locator('.hypo-question');
+  const tag = water.locator('.hypo-tag');
+  await page.goto('./?ma=4540&scale=eons');
+  await globeRendered(page);
+  // Its name holds the question and the answer, whatever the width.
+  await expect(water).toBeVisible();
+  await expect(tag).toHaveText('Comets');
+  if (info.project.name === 'mobile') {
+    await test.step('On a phone, the tag alone; the sheet it opens asks the question', async () => {
+      await expect(question).toBeHidden();
+      await water.click();
+      const sheet = page.getByRole('dialog', { name: 'Where the water came from' });
+      await expect(sheet).toContainText('Where the water came from');
+    });
+  } else {
+    for (const width of [1440, 1200]) {
+      await test.step(`At ${String(width)} px, the question beside the disc, the answer under it`, async () => {
+        await page.setViewportSize({ width, height: 900 });
+        await expect(question).toHaveText('Where the water came from');
+        await expect(question).toBeVisible();
+        const icon = await water.locator('svg').boundingBox();
+        const asked = await question.boundingBox();
+        const answer = await tag.boundingBox();
+        if (icon === null || asked === null || answer === null) throw new Error('no boxes');
+        expect(asked.x).toBeGreaterThan(icon.x + icon.width);
+        expect(answer.x).toBeGreaterThan(icon.x + icon.width);
+        expect(answer.y).toBeGreaterThanOrEqual(asked.y + asked.height - 0.5);
+        expect(asked.x + asked.width).toBeLessThan(width);
+      });
+    }
+    await test.step('Just under the layers’ rail’s threshold, the tag alone under the icon', async () => {
+      await page.setViewportSize({ width: 1199, height: 900 });
+      await expect(question).toBeHidden();
+      await expect(tag).toBeVisible();
+    });
+  }
+  expect(problems).toEqual([]);
+});
+
 test(
   'deep time reaches back 4.6 billion years, sketching hypotheses before the maps',
   GPU,

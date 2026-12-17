@@ -143,7 +143,11 @@ export interface HypothesisRail {
   render(view: { readonly sketch: Sketch; readonly choices: SketchChoices } | null): void;
 }
 
-/** A question's button: its icon over the answer chosen, which `label` names in full. */
+/**
+ * A question's button: its icon over the answer chosen, which `label` names in full. On a wide
+ * screen its question is written beside it, the answer under that (#1744): "Comets" alone read
+ * as a button that shows comets. The words are the button's, so a click on them presses it.
+ */
 function questionButton(question: SketchQuestion): HTMLButtonElement {
   return element(
     'button',
@@ -157,6 +161,7 @@ function questionButton(question: SketchQuestion): HTMLButtonElement {
       hidden: '',
     },
     QUESTIONS[question].icon(),
+    element('span', { class: 'hypo-question' }, QUESTIONS[question].title),
     element('span', { class: 'hypo-tag' }),
   );
 }
