@@ -27,7 +27,7 @@ export function momentReadout(): {
   return {
     root,
     show({ when: age, count: value, noun }, depth) {
-      const description = noun + (depth ? ' across the full group' : ' living');
+      const description = noun + (depth ? ' in the full group' : ' living');
       if (when.textContent !== age) when.textContent = age;
       if (count.textContent !== value) count.textContent = value;
       if (label.textContent !== description) label.textContent = description;

@@ -81,6 +81,12 @@ The map covers the full group. The 3D view focuses on a family when possible and
 
 Keep 3D optional while evaluating it. The browser checks verify navigation and selection across both views. A reader trial still needs to establish whether people can identify the record gap and find a relative at the same age more easily in 3D. Try both tasks in each view, alternating which view comes first.
 
+## Reading geological time in the fossil tree
+
+The coloured bands use the main geological chart. Choose a band to move to its start within the displayed range. The period and era follow the cursor in both the fan and the 3D tree. A fossil interval rounds to the nearest five million years, so its label can differ from the cursor age.
+
+Choose the period name to explore Snowball Earth. Both Cryogenian visits predate these fossil trees. They open the early Earth reconstruction with the Snowball Earth layer, where the ice model can be changed. Browser Back returns to the tree, age and selected branch.
+
 ## Following the same finds from map to globe
 
 In **Life through time**, use **Map** and **Globe** above the geography panel. The tree, clock, playback and selected site stay in place as the geography changes. Drag the globe sideways or use the left and right arrows to turn it. **Recenter** or Home faces the selected site’s longitude. The far side is hidden until you rotate it into view.
@@ -93,4 +99,4 @@ The link saves the choice of map or globe, the tree style, age, taxon and select
 
 Choose **Expand** to give the map more space. On a phone this opens a taller regional view. The first **+** zoom uses the selected fossil locality when available. Pinch or scroll over a point to zoom there, drag to pan, and tap **Fit** to restore the world view. Keyboard controls include the arrow keys, plus, minus and Home.
 
-The shading uses the elevation differences between neighbouring cells in the site's 1,801 × 901 PALEOMAP grid. Colours show elevation and depth. The 8× zoom makes nearby sites easier to distinguish. The underlying geography still has 0.2° spacing and five-million-year intervals.
+The globe and the moving map use a 1,801 × 901 PALEOMAP grid at 0.2° spacing. A magnified flat map loads shaded relief at the original 3,601 × 1,801 resolution (0.1°) once the age settles. Both use the same five-million-year intervals. Zooming closer separates sites without adding evidence between those intervals.

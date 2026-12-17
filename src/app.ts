@@ -135,8 +135,8 @@ export async function startApp(root: HTMLElement): Promise<void> {
     ephemerides: ephemerides.ephemerides,
     deltaT: clock.deltaT,
     why: (id, label) => whySheet.mark(id, label),
-    goToDeepTime(ma, layer, where) {
-      deepTime.enterDeepTime(ma, 'all');
+    goToDeepTime(ma, layer, where, scale = 'all') {
+      deepTime.enterDeepTime(ma, scale);
       // The layer on to mark it, and the globe turned to face it where it lay then.
       store.set((state) => ({ ...state, layers: withLayer(state.layers, layer, true) }));
       globe.flyTo(where);
