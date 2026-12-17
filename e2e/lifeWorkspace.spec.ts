@@ -23,7 +23,7 @@ test('Life takes the whole page and sharpens the zoomed terrain at the same age 
   await expect(map).toHaveAttribute('data-ma', '50.0');
   await expect(map).not.toHaveAttribute('data-blending', 'true');
   await capturePreview(page, 'life-detail');
-  await scene.getByRole('button', { name: 'Back to previous view' }).click();
+  await scene.getByRole('button', { name: 'Earth', exact: true }).click();
   await expect(scene).toBeHidden();
   await expect(page.locator('.hud').first()).toBeVisible();
   await expect(page).not.toHaveURL(/lineages=/);

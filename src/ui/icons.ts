@@ -80,6 +80,11 @@ export const KIND_NAMES: Readonly<Record<SourceKind, string>> = {
 
 /** The site's control icons, by what they stand for. */
 const UI_PATHS = {
+  globe: [
+    'M12 2.5a9.5 9.5 0 1 0 0 19a9.5 9.5 0 1 0 0-19 M2.5 12h19',
+    'M12 2.5c-5.5 4.5-5.5 14.5 0 19 5.5-4.5 5.5-14.5 0-19z',
+  ],
+  map: ['M2.5 5.5 9 3l6 2.5L21.5 3v15.5L15 21l-6-2.5L2.5 21z M9 3v15.5 M15 5.5V21'],
   // A globe with an arrow going round it.
   orbit: [
     'M12 7.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9z M4 9.5a9 9 0 0 1 15-3.8 M19 3.5v2.4h-2.4',

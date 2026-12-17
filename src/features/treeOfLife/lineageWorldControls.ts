@@ -1,13 +1,15 @@
 import { mapTools } from './lineageMapView';
-import { wrap } from '../../atlas/world';
+import { globeNavigation } from './globeNavigation';
+import type { Place } from '../../data/lineages';
 import { element } from '../../ui/dom';
-import { focusLongitude, focusPlace, type Camera } from './lineageWorld';
+import { focusPlace, type Camera } from './lineageWorld';
 import { sitesAt } from '../../data/lineages';
 import type { Moment, Loaded } from './lineagesTree';
 import './lineageWorld.css';
 
 interface WorldControls {
   camera: Camera;
+  target: () => (Place & { zoom?: number }) | undefined;
   show: (globe: boolean, now: Moment) => void;
 }
 export function worldControls(
@@ -15,10 +17,10 @@ export function worldControls(
   change: (globe: boolean) => void,
   redraw: () => void,
   current: () => Moment | null,
+  entry?: () => (Place & { zoom: number }) | undefined,
 ): WorldControls {
-  const camera = { flat: 1, longitude: 0 };
+  const camera: Camera = { flat: 1, longitude: 0, latitude: 0, zoom: 1 };
   let globe = false,
-    longitude = 0,
     now: Moment | undefined;
   const map = element('button', { type: 'button' }, 'Map');
   const sphere = element('button', { type: 'button' }, 'Globe');
@@ -28,25 +30,16 @@ export function worldControls(
     map,
     sphere,
   );
-  let rotated = false;
   const animation = fold(camera, paint);
-  const spin = (dx: number) => {
-    if (!globe || animation.active()) return;
-    rotated = true;
-    longitude = wrap(longitude + dx);
-    camera.longitude = longitude;
-    redraw();
-  };
-  const turn = turnControls(canvas, spin, () => {
-    const live = current();
-    if (live) spin(focusLongitude(live) - longitude);
-  });
-  canvas.before(root);
-  canvas.after(turn);
-  const tools = mapTools(canvas, camera, redraw, () => {
+  const focus = () => {
     const live = current();
     return live ? focusPlace(live) : undefined;
-  });
+  };
+  const ready = () => globe && !animation.active();
+  const turn = globeNavigation(canvas, camera, ready, redraw, focus);
+  canvas.before(root);
+  canvas.after(turn);
+  const tools = mapTools(canvas, camera, redraw, focus);
   map.addEventListener('click', () => {
     if (globe) change(false);
   });
@@ -58,28 +51,37 @@ export function worldControls(
   });
   function paint(flat: number) {
     camera.flat = flat;
-    camera.longitude = longitude;
     canvas.style.aspectRatio = String(1 / (1 - flat / 2));
     root.style.setProperty('--fold', String(1 - flat));
     redraw();
   }
   return {
     camera,
+    target: () =>
+      globe
+        ? { latitude: camera.latitude ?? 0, longitude: camera.longitude, zoom: camera.zoom ?? 1 }
+        : (cropTarget(camera) ?? focus()),
     show(next, moment) {
       const fresh =
         now?.data !== moment.data || now.picked !== moment.picked || now.site !== moment.site;
-      if (fresh) rotated = false;
-      if (!rotated) longitude = focusLongitude(moment);
+      const incoming = entry?.();
+      aim(camera, moment, fresh, incoming, next && !globe);
+      if (incoming) {
+        camera.orbited = true;
+        camera.zoom = incoming.zoom;
+        canvas.classList.add('earth-entry');
+      }
       const first = !now;
       now = moment;
       map.setAttribute('aria-pressed', String(!next));
       sphere.setAttribute('aria-pressed', String(next));
       turn.hidden = !next;
-      tools.hidden = next;
+      tools.root.hidden = next;
+      if (!next) tools.sync();
       canvas.classList.toggle('is-globe', next);
       canvas.tabIndex = 0;
       labelProjection(canvas, next);
-      if (first) {
+      if (first || incoming) {
         globe = next;
         paint(next ? 0 : 1);
       } else if (next !== globe) {
@@ -88,56 +90,6 @@ export function worldControls(
       } else if (fresh && globe && !animation.active()) paint(0);
     },
   };
-}
-
-function turnControls(canvas: HTMLCanvasElement, spin: (dx: number) => void, centre: () => void) {
-  const left = element('button', { type: 'button', 'aria-label': 'Rotate globe west' }, '←');
-  const right = element('button', { type: 'button', 'aria-label': 'Rotate globe east' }, '→');
-  const home = element('button', { type: 'button' }, 'Recenter');
-  const turn = element('div', { class: 'world-turn', hidden: '' }, left, home, right);
-  left.addEventListener('click', () => {
-    spin(-35);
-  });
-  right.addEventListener('click', () => {
-    spin(35);
-  });
-  home.addEventListener('click', centre);
-  canvas.addEventListener('keydown', (e) => {
-    if (turn.hidden === true || !['ArrowLeft', 'ArrowRight', 'Home'].includes(e.key)) return;
-    e.preventDefault();
-    e.stopPropagation();
-    if (e.key === 'Home') centre();
-    else spin(e.key === 'ArrowLeft' ? -15 : 15);
-  });
-  let start = 0,
-    last = 0,
-    drag = false,
-    id: number | undefined;
-  canvas.addEventListener('pointerdown', (e) => {
-    drag = false;
-    if (turn.hidden === true) return;
-    id = e.pointerId;
-    start = last = e.clientX;
-    canvas.setPointerCapture(id);
-  });
-  canvas.addEventListener('pointermove', (e) => {
-    if (id !== e.pointerId) return;
-    if (!drag && Math.abs(start - e.clientX) < 4) return;
-    drag = true;
-    spin(((last - e.clientX) * 150) / canvas.clientWidth);
-    last = e.clientX;
-  });
-  canvas.addEventListener('lostpointercapture', () => {
-    id = undefined;
-  });
-  canvas.addEventListener(
-    'click',
-    (e) => {
-      if (drag) e.stopImmediatePropagation();
-    },
-    true,
-  );
-  return turn;
 }
 
 interface Hit {
@@ -229,7 +181,27 @@ function labelProjection(canvas: HTMLCanvasElement, next: boolean) {
   canvas.setAttribute(
     'aria-label',
     next
-      ? 'Fossil globe. Drag sideways or use the left and right arrows to rotate. Home centres the selection.'
+      ? 'Fossil globe. Drag or use arrow keys to turn and tilt. Pinch, scroll or use plus and minus to zoom. Home centres the selection.'
       : 'Fossil map. Pinch or use plus and minus to zoom. Drag or use arrow keys to pan. Home fits the map.',
   );
+}
+
+function cropTarget({ crop }: Camera) {
+  if (crop && crop.zoom > 1) return { longitude: 360 * crop.x - 180, latitude: 90 - 180 * crop.y };
+  return undefined;
+}
+function aim(
+  camera: Camera,
+  moment: Moment,
+  fresh: boolean,
+  incoming: Place | undefined,
+  folding: boolean,
+) {
+  const crop = folding ? cropTarget(camera) : undefined;
+  if (crop && camera.crop) camera.zoom = Math.max(1, camera.crop.zoom / (Math.PI * 0.92));
+  const point = incoming ?? crop ?? (fresh ? focusPlace(moment) : undefined);
+  if (point || fresh) {
+    camera.longitude = point?.longitude ?? 0;
+    camera.latitude = point?.latitude ?? 0;
+  }
 }

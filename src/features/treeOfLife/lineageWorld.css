@@ -24,11 +24,14 @@
   color: #a2f2ef;
 }
 .world-turn button {
+  min-width: 34px;
+  padding: 0;
+  font-size: 18px;
   min-height: 40px;
   color: var(--ink);
 }
 .lineages-map.is-globe {
-  touch-action: pan-y;
+  touch-action: none;
   cursor: grab;
 }
 .lineages-map.is-globe:active {
@@ -53,7 +56,7 @@
 }
 
 .lineages-map-frame:has(.is-globe)::after {
-  content: 'Drag sideways to rotate. Tap a site to select it.';
+  content: 'Drag to turn and tilt. Pinch or scroll to zoom.';
 }
 .lineages-map-frame::after {
   content: 'Pinch or scroll to zoom. Tap a site to select it.';
@@ -185,6 +188,7 @@
 }
 .world-turn {
   padding: 6px;
+  flex-wrap: wrap;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -204,5 +208,34 @@
       opacity: 1;
       transform: translateY(0);
     }
+  }
+}
+
+.lineages-map-frame:has(.is-globe) {
+  border-color: transparent;
+  background: #080f1e;
+}
+.lineages-map-frame:has(.is-globe)::after,
+.lineages-map-frame:has(.is-globe) .world-switch,
+.lineages-map.is-globe,
+.world-turn {
+  background: #080f1e;
+}
+.lineages-map.is-globe:focus:not(:focus-visible) {
+  outline: none;
+}
+.world-turn:not([hidden]) {
+  max-width: 382px;
+  margin: 0 auto;
+  gap: 6px;
+}
+.world-turn button:hover {
+  color: #9bf0ef;
+  background: #16384b;
+}
+@media (max-width: 380px) {
+  .world-turn:not([hidden]) {
+    gap: 3px;
+    padding-inline: 0;
   }
 }

@@ -1,3 +1,4 @@
+import { perspectives } from './perspective';
 import { journeyButton } from '../lifeJourney';
 import type { momentWords } from './lineagesWords';
 import { LINEAGE_GROUPS, type LineageGroup } from '../../data/lineages';
@@ -42,6 +43,7 @@ export function treeControls(
 ): {
   toggle: HTMLButtonElement;
   close: HTMLButtonElement;
+  modes: HTMLElement;
   groupButtons: Map<LineageGroup, HTMLButtonElement>;
   bar: HTMLElement;
 } {
@@ -51,12 +53,7 @@ export function treeControls(
     '3D tree',
   );
   toggle.addEventListener('click', change);
-  const close = element(
-    'button',
-    { type: 'button', class: 'life-back', 'aria-label': 'Back to previous view' },
-    element('span', { 'aria-hidden': 'true' }, '←'),
-    element('span', {}, 'Back'),
-  );
+  const { change: close, root: modes } = perspectives(true);
   const groupButtons = new Map<LineageGroup, HTMLButtonElement>(
     LINEAGE_GROUPS.map((group) => {
       const button = element(
@@ -90,7 +87,7 @@ export function treeControls(
       'Time runs from the centre out. Each spoke spans the fossil record of one genus. Move the bright ring to see where they lived.',
     ),
   );
-  return { toggle, close, groupButtons, bar };
+  return { toggle, close, modes, groupButtons, bar };
 }
 
 export function treeStage(): {
@@ -132,7 +129,7 @@ export function treeStage(): {
 export function treeWorkspace(
   why: HTMLElement,
   toggle: HTMLElement,
-  close: HTMLElement,
+  modes: HTMLElement,
   bar: HTMLElement,
   stage: HTMLElement,
   clock: HTMLElement,
@@ -146,7 +143,7 @@ export function treeWorkspace(
     element(
       'header',
       { class: 'famous-header' },
-      close,
+      modes,
       element('h2', { id: 'lineages-title' }, 'Life through time ', why),
       journeyButton(),
       toggle,
@@ -172,4 +169,10 @@ export function treeWorkspace(
       element('div', { class: 'why-actions' }, whole),
     ),
   );
+}
+
+export interface Hover {
+  x: number;
+  y: number;
+  index: number;
 }

@@ -139,7 +139,7 @@ it('keeps the tree available during failed or superseded example requests', asyn
   click('Follow Icaronycteris');
   expect(follow).toHaveBeenCalledWith({ group: 'mammals', pick: 40632, at: 55 });
   control.launch.click();
-  click('← Back to tree');
+  click('Single tree');
   expect(follow).toHaveBeenCalledOnce();
 });
 it('filters both slots without allowing a duplicate genus and cancels without navigating', () => {

@@ -1,0 +1,291 @@
+/* The labels of the tree live in the same viewport as the Earth and its marks.
+   Keep the normal HUD in layout so the camera's resting insets never change. */
+[id='app']:has(> .fossil-entry.in-flight) > :not(.globe, .fossil-entry, :modal, [role='tooltip']),
+[id='app']:has(> .fossil-entry.in-flight) > .globe > :not(canvas) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 230ms,
+    visibility 0s 230ms;
+}
+.fossil-entry {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  color: var(--ink);
+  --unfold: 0;
+  --through-time: 0;
+  --rise: clamp(0, calc((var(--unfold) - 0.18) * 3), 1);
+  --amber: #ffcd82;
+  --mist: #9ae1da;
+}
+.fossil-entry.in-flight {
+  z-index: 4;
+}
+.fossil-entry::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 50%, rgb(32 86 118 / 0.35), transparent 66%),
+    linear-gradient(transparent 71%, rgb(5 12 25 / 0.95) 99%);
+  opacity: var(--unfold);
+}
+.fossil-diagram {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-width: 1.7;
+  stroke: var(--mist);
+}
+.fossil-diagram .fossil-plane {
+  fill: rgb(81 230 218 / 0.045);
+  stroke: rgb(111 223 221 / 0.25);
+  stroke-width: 1;
+}
+.fossil-diagram .lit {
+  stroke: var(--amber);
+  stroke-width: 2.7;
+}
+.fossil-diagram text {
+  stroke: none;
+  fill: #c6d7e8;
+  font-size: clamp(11px, 1.3vw, 15px);
+}
+.fossil-diagram circle {
+  fill: #071526;
+}
+.fossil-thread {
+  stroke: var(--amber);
+  stroke-width: 1.45;
+}
+.fossil-thread path {
+  stroke-dasharray: 2 4;
+}
+.unfold-sites button,
+.unfold-sites select {
+  background: none;
+  color: inherit;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  pointer-events: auto;
+  cursor: pointer;
+  min-height: 44px;
+}
+.fossil-entry .unfold-bead {
+  position: absolute;
+  transform: translate(-50%, calc(-100% + 22px));
+  color: var(--mist);
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  max-width: 31vw;
+  line-height: 1.25;
+  font-size: clamp(12px, 1.7vw, 17px);
+  text-shadow:
+    0 1px 5px #030813,
+    0 0 8px #030813;
+}
+.fossil-entry .unfold-bead[hidden] {
+  display: none;
+}
+.unfold-bead em {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.unfold-bead .unfold-animal {
+  display: block;
+  width: min(
+    calc(78px + 56px * var(--unfold) - 62px * var(--through-time)),
+    21vw,
+    calc(19dvh - 11dvh * var(--through-time))
+  );
+  aspect-ratio: 2.2;
+  filter: drop-shadow(0 2px 3px #030916);
+}
+.fossil-entry .unfold-bead.is-focus {
+  color: var(--amber);
+  cursor: grab;
+  z-index: 1;
+}
+.unfold-bead .unfold-handle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.unfold-handle::before {
+  content: '';
+  background: currentColor;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 12px currentColor,
+    0 0 0 5px #0a1b2d,
+    0 0 0 6px currentColor;
+}
+.is-focus .unfold-handle::before {
+  width: 12px;
+  height: 12px;
+  box-shadow:
+    0 0 16px currentColor,
+    0 0 0 9px #101d2d,
+    0 0 0 10px currentColor,
+    0 0 0 16px rgb(255 191 103 / 0.18);
+}
+.unfold-bead:hover .unfold-handle::before {
+  transform: scale(1.12);
+}
+.is-focus .unfold-handle::after {
+  position: absolute;
+  top: 100%;
+  content: '↑  Pull or tap';
+  width: max-content;
+  border-radius: 18px;
+  padding: 5px 11px;
+  color: var(--amber);
+  background: rgb(5 13 27 / 0.9);
+  font-size: 12px;
+  font-weight: 550;
+}
+.in-flight .is-focus .unfold-handle::after {
+  content: none;
+}
+.fossil-entry:not(.in-flight) .unfold-bead {
+  font-size: 14px;
+  font-weight: 650;
+}
+.unfold-heading,
+.unfold-foot {
+  position: absolute;
+  color: #c1d3e7;
+  opacity: var(--rise);
+  visibility: hidden;
+}
+.is-raised .unfold-heading,
+.is-raised .unfold-foot {
+  visibility: visible;
+}
+.unfold-heading {
+  top: max(env(safe-area-inset-top), 4%);
+  left: 5%;
+  right: 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.unfold-heading span {
+  display: block;
+  letter-spacing: 0.14em;
+  font-size: 10px;
+  margin-bottom: 6px;
+}
+.unfold-heading strong {
+  color: var(--ink);
+  font-weight: 580;
+  font-size: clamp(14px, 2.3vw, 22px);
+}
+.unfold-heading select {
+  color: var(--amber);
+  max-width: 40%;
+  width: auto;
+  font-style: italic;
+  font-size: 16px;
+}
+.unfold-heading option {
+  background: #0c1829;
+}
+.unfold-foot {
+  bottom: max(3%, env(safe-area-inset-bottom));
+  text-align: center;
+  width: 100%;
+  font-size: 13px;
+  text-shadow: 0 1px 4px #040918;
+}
+.unfold-foot button {
+  color: #f3f7ff;
+  padding: 0 8px;
+  font-size: 14px;
+  text-shadow: inherit;
+}
+.unfold-foot .unfold-next {
+  color: var(--amber);
+}
+.unfold-foot::after {
+  content: 'Pull down or tap the gold fossil to land';
+  display: block;
+  margin-top: 7px;
+  color: var(--amber);
+}
+@media (max-height: 660px) {
+  .unfold-foot::after,
+  .unfold-heading span {
+    display: none;
+  }
+  .unfold-foot {
+    bottom: 1%;
+  }
+  .unfold-heading {
+    top: 1%;
+  }
+  .unfold-bead .unfold-animal {
+    width: min(13dvh, 16vw);
+  }
+}
+@media (max-height: 450px) {
+  .unfold-foot span {
+    display: none;
+  }
+  .unfold-heading select {
+    max-width: 28%;
+  }
+  .fossil-entry .unfold-bead {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [id='app']:has(> .fossil-entry.in-flight) > :not(.globe, .fossil-entry, :modal, [role='tooltip']),
+  [id='app']:has(> .fossil-entry.in-flight) > .globe > :not(canvas) {
+    transition: none;
+  }
+}
+
+/* Keep nearby counts available without letting them drown out the active find. */
+:where([id='app']:has(> .fossil-entry:not([hidden])))
+  > .globe
+  .fossil-cell:not(:hover, :focus-visible) {
+  opacity: 0.42;
+}
+.fossil-entry:not(.in-flight) .unfold-bead em {
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: rgb(7 14 27 / 0.85);
+}
+.fossil-entry.in-flight::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: var(--unfold);
+  background:
+    radial-gradient(circle at 21% 32%, #acc8f27a 0.65px, transparent 1px) 0 0/123px 193px,
+    radial-gradient(circle at 75% 17%, #bad5f64f 0.7px, transparent 1.1px) 0 0/181px 137px,
+    radial-gradient(circle at 43% 70%, #ccedff80 0.6px, transparent 1px) 0 0/221px 169px;
+  mask-image: linear-gradient(#000 30%, transparent 65%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where([id='app']:has(> .fossil-entry:not([hidden], .in-flight)))
+    :is(.hud, .globe > .empire-labels) {
+    transition: opacity 260ms;
+  }
+}

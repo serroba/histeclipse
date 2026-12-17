@@ -129,11 +129,11 @@ test('a sheet over the page takes the keys: the tree through time, not the years
     });
     year = await years.inputValue();
   });
-  await test.step('And the workspace Back control has focus', async () => {
+  await test.step('And the Earth perspective control has focus', async () => {
     await page.locator('#lineages-title').click({ position: { x: 4, y: 4 } });
     await page
       .getByRole('region', { name: /Life through time/ })
-      .getByRole('button', { name: 'Back to previous view' })
+      .getByRole('button', { name: 'Earth', exact: true })
       .focus();
   });
   await test.step('When they press Space, it pauses or plays the tree', async () => {

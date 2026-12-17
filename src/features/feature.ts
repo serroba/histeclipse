@@ -21,7 +21,7 @@ import type { Globe } from '../globe/globe';
 import type { Brief, LayerLoad } from '../state/activeLayers';
 import type { DeepScale, GeoPoint, Layer, ViewState } from '../state/viewState';
 import type { EmpireCentury, Territory } from '../data/empires';
-import type { LineageGroup } from '../data/lineages';
+import type { LineageGroup, Lineages } from '../data/lineages';
 import type { Co2Archive } from '../data/co2Archive';
 import type { PlateMaskIndex } from '../data/plateMasks';
 import type { DeepTimeView } from '../ui/deepTimeBar';
@@ -105,6 +105,7 @@ export interface Capabilities {
   /** A marker's card: open one, and whether one is open. */
   readonly cards: {
     readonly atlas?: Atlas;
+    readonly unfold?: (group: LineageGroup, genus: string, where: GeoPoint) => void;
     readonly branch?: (pick: string, group: LineageGroup, pbdb: number) => void;
     readonly cross?: (journey: FindJourney) => void;
     show(card: MarkerCardContent): void;
@@ -122,6 +123,7 @@ export interface Capabilities {
   readonly zoomRail: ZoomRail;
   /** The tree of life: open it through time at a genus (#358), or at the node `pick` finds. */
   readonly tree: {
+    loadGroup(group: LineageGroup): Promise<Lineages>;
     openLineages(group: LineageGroup, genus: string): void;
     openTree(pick: (tree: TreeOfLife) => number | undefined): void;
   };

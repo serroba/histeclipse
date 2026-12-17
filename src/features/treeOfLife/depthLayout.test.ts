@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import dinosaurs from '../../../public/data/time-tree/dinosaurs.json';
+import mammals from '../../../public/data/time-tree/mammals.json';
 import { parseLineages } from '../../data/lineages';
 import { crownOf, pathTo, projection } from './depthLayout';
 import { nearestHit } from './depthDraw';
@@ -18,6 +19,14 @@ describe('3D fossil tree', () => {
     expect(overview.total).toBeGreaterThan(1000);
     expect(new Set(overview.tips.map((t) => t.node.index)).size).toBe(48);
     for (const tip of overview.tips) expect(tip.parent).not.toBeNull();
+  });
+  it('keeps an unevenly spaced overview stable when a sampled genus is selected', () => {
+    const lines = parseLineages(mammals);
+    const shown = crownOf(lines, -1).tips.map((t) => t.node.index);
+    const picked = shown[1];
+    if (picked === undefined) throw new Error('Missing mammal');
+    const next = crownOf(lines, picked, true);
+    expect(next.tips.map((t) => t.node.index)).toEqual(shown);
   });
   it('projects older finds below younger ones and rotates depth into horizontal distance', () => {
     const frame = (yaw: number) =>

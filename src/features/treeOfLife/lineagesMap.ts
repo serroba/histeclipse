@@ -55,6 +55,11 @@ export function createMomentMap(
       if (context === null) return;
       const width = canvas.clientWidth;
       const height = canvas.clientHeight;
+      if (camera.flat === 0) {
+        canvas.dataset['target'] =
+          (camera.latitude ?? 0).toFixed(1) + ',' + camera.longitude.toFixed(1);
+        canvas.dataset['zoom'] = String(camera.zoom ?? 1);
+      }
       const nextSize = [
         width,
         height,
@@ -62,6 +67,9 @@ export function createMomentMap(
         canvas.height,
         window.devicePixelRatio,
         camera.longitude,
+        camera.latitude,
+        camera.zoom,
+        camera.moving,
         camera.flat,
         camera.crop?.x,
         camera.crop?.y,

@@ -21,6 +21,7 @@ import {
   CAMERA_DISTANCE_RANGE,
   DEFAULT_CAMERA,
   type Body,
+  type GeoPoint,
   type GlobeCamera,
   type Viewpoint,
 } from '../state/viewState';
@@ -81,6 +82,32 @@ export interface TurnFlight {
 }
 /** A turn of the globe to face a place takes this long. */
 const TURN_MS = 900;
+
+/** Consume any angular inertia before taking over from a drag. OrbitControls clears
+ * its deltas on an undamped update. Keep that intermediate pose off screen and
+ * out of camera change events, then start the flight from the last visible pose. */
+export function stopOrbit(camera: PerspectiveCamera, controls: OrbitLike): void {
+  if (!controls.enabled) return;
+  const position = camera.position.clone();
+  const orientation = camera.quaternion.clone();
+  controls.enableDamping = false;
+  controls.update();
+  controls.enableDamping = true;
+  camera.position.copy(position);
+  camera.quaternion.copy(orientation);
+}
+
+export function startTurn(
+  camera: PerspectiveCamera,
+  controls: OrbitLike,
+  target: GeoPoint,
+): TurnFlight {
+  stopOrbit(camera, controls);
+  const from = camera.position.clone().normalize();
+  const to = new Vector3(...geoToVector(target)).normalize();
+  const rotation = new Quaternion().setFromUnitVectors(from, to);
+  return { from, rotation, start: performance.now() };
+}
 
 /** Move `camera` along a turn at `now`, keeping its distance: whether the turn has landed. */
 export function turnStep(camera: PerspectiveCamera, flight: TurnFlight, now: number): boolean {

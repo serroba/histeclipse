@@ -2,12 +2,14 @@ import type { FossilsAt } from '../../data/fossils';
 import type { FossilFinds } from '../../state/viewState';
 import type { MarkerCardContent } from '../../ui/markerCard';
 import type { RecordPin } from '../../atlas/world';
+import type { Capabilities } from '../feature';
 import type { FindsShown } from './finds';
 
 export function lineageRecords(
   marked: FindsShown,
   finds: FossilFinds | null,
   show: (card: MarkerCardContent) => void,
+  unfold?: Capabilities['cards']['unfold'],
 ): RecordPin[] {
   if (!marked.finds || !finds) return [];
   const name = marked.name ?? finds.group;
@@ -23,6 +25,16 @@ export function lineageRecords(
       inspect() {
         show({
           title: name,
+          ...(unfold && marked.genus === true
+            ? {
+                action: {
+                  label: 'Enter the tree through ' + name,
+                  run: () => {
+                    unfold(finds.group, name, point);
+                  },
+                },
+              }
+            : {}),
           fossilAge: String(point.ma) + ' Ma · interval centre',
           facts: [
             ['Fossil record', count],

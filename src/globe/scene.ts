@@ -50,6 +50,7 @@ import {
 } from './earthMesh';
 import { EarthOverlays } from './earthOverlays';
 import { CameraRig } from './cameraRig';
+import { horizonPart } from './horizon';
 import { delegate } from './delegate';
 import { focusFrames, type Focus } from './focus';
 import { Stage } from '../stage/stage';
@@ -82,6 +83,7 @@ export function createGlobe(
     styleSize: false,
   });
   const { scene, camera } = stage;
+  const invalidate = stage.invalidate.bind(stage);
 
   // The maps are the largest downloads; the globe draws at once in plain colours and takes
   // each map as it arrives, so nothing else waits on them. Both load side by side.
@@ -99,9 +101,7 @@ export function createGlobe(
   // The maps painted over Earth's surface: history's and deep time's (#379).
   const overlays = new EarthOverlays({
     uniforms: (): Record<string, IUniform> => earth.material.uniforms,
-    invalidate: () => {
-      stage.invalidate();
-    },
+    invalidate,
     dataset: container.dataset,
   });
   const { earth, atmosphere, plainMap, partUniforms, buildDeepTime } = createEarthMeshes(
@@ -124,9 +124,7 @@ export function createGlobe(
         loaded.generateMipmaps = false;
         return loaded;
       }),
-    invalidate: () => {
-      stage.invalidate();
-    },
+    invalidate,
     buildDeepTime,
   });
   // Close up, Earth's full-size map in tiles over its own (#568), or today's heights (#1016), as
@@ -221,9 +219,7 @@ export function createGlobe(
     insets: () => rig.insets,
     requestBody,
     place: () => pin.place(),
-    invalidate: () => {
-      stage.invalidate();
-    },
+    invalidate,
   });
   // The layers added (#379), and what they lay out after each frame: declared before the first.
   const afterRenders: (() => void)[] = [];
@@ -232,7 +228,9 @@ export function createGlobe(
   // Picking with the pointer: before the orbit controls, which listen to the same events.
   const picking = new Picking({
     canvas: renderer.domElement,
-    camera,
+    get camera() {
+      return horizon.pickCamera;
+    },
     meshes: bodyMeshes,
     deepTime: () => surfaces.deepTime,
     focus: () => rig.focus,
@@ -280,9 +278,7 @@ export function createGlobe(
     pin: pin.mesh.material,
     dataset: container.dataset,
     resolution: () => renderer.getSize(new Vector2()),
-    invalidate: () => {
-      stage.invalidate();
-    },
+    invalidate,
     cover: stage.cover.bind(stage),
   });
 
@@ -303,6 +299,7 @@ export function createGlobe(
       // In deep time the Sun, Moon and planets are where they are today, which says nothing
       // about then: they are left out, markers too.
       hidden = surfaces.deepTime ? hiddenInDeepTime().filter((object) => object.visible) : [];
+      if (horizon.active && spinAxis.visible) hidden.push(spinAxis);
       for (const object of hidden) object.visible = false;
       return more;
     },
@@ -315,6 +312,7 @@ export function createGlobe(
       if (maps.earthMapped) container.dataset['rendered'] = 'true';
     },
   });
+  const horizon = stage.add(horizonPart(stage));
 
   /** What places a body that is placed with others (#1329): the moons', the dwarf planets'. */
   function systemOf(body: Body): { ready(): boolean } | null {
@@ -370,6 +368,7 @@ export function createGlobe(
       sunMeshes.showImage(image);
       stage.invalidate();
     },
+    setHorizon: horizon.setHorizon,
     earthSize: earthSizer([earth, atmosphere], stage),
     drawOver(drawn, seenBy) {
       renderer.autoClear = false;

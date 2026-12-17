@@ -1,3 +1,4 @@
+import type { Handoff } from './perspective';
 import { visitLife } from '../lifeJourney';
 /** Life through time (#358). The fan, 3D tree and fossil geography share a playhead.
  * The radial tree follows the tree of life by Hug et al. (2016). Time runs outward,
@@ -10,7 +11,7 @@ import { errorMessage } from '../../util/errors';
 import { element } from '../../ui/dom';
 import { createTransport } from '../../ui/transport';
 import { drawFan, genusAtFan, litPath } from './lineagesFan';
-import { treeWorkspace, treeControls, treeStage } from './lineagesControls';
+import { type Hover, treeWorkspace, treeControls, treeStage } from './lineagesControls';
 import { gestures } from './lineagesInput';
 import type { DepthView } from './depthView';
 import { worldControls, bindMap, worldCaption } from './lineageWorldControls';
@@ -37,17 +38,8 @@ export interface LineagesSheet {
   show(view: View | null): void;
 }
 
-/** Where the pointer is over a canvas, and the genus under it, for the tooltip. */
-interface Hover {
-  readonly x: number;
-  readonly y: number;
-  readonly index: number;
-}
-
 export function createLineagesSheet(
-  /** Asked to open at a group, perhaps a name picked out, or to close: the view decides. */
   request: (view: LineagesView | null) => void,
-  /** A group's lines, loaded the first time it is shown. */
   load: (group: LineageGroup) => Promise<Lineages>,
   floorUrl: (ma: number) => string,
   /** Go to deep time at a moment, facing a place, with the fossils showing and its finds ringed. */
@@ -55,6 +47,7 @@ export function createLineagesSheet(
   /** The book that says where the lines come from. */
   why: HTMLElement,
   visitIce: (ma: number) => void,
+  handoff: Handoff,
 ): LineagesSheet {
   let depth: DepthView | undefined;
   function onRequest(view: LineagesView | null): void {
@@ -66,7 +59,7 @@ export function createLineagesSheet(
       },
     );
   }
-  const { toggle, close, groupButtons, bar } = treeControls(
+  const { toggle, close, modes, groupButtons, bar } = treeControls(
     (group) => {
       onRequest({ group, pick: null, at: roundMa(at) });
     },
@@ -125,7 +118,7 @@ export function createLineagesSheet(
   const focus = element('div', { class: 'stage-focus', 'data-testid': 'lineages-focus' });
   const whole = element('button', { type: 'button', class: 'why-all' }, 'The whole group');
   let origin: HTMLElement | null = null;
-  const dialog = treeWorkspace(why, toggle, close, bar, stage, clock.root, status, focus, whole);
+  const dialog = treeWorkspace(why, toggle, modes, bar, stage, clock.root, status, focus, whole);
   dialog.querySelector('.journey-button')?.addEventListener('click', pause);
   const compare = comparisonControl(
     dialog,
@@ -143,7 +136,12 @@ export function createLineagesSheet(
   bar.querySelector('.stage-switch')?.after(compare.launch);
   transport.join(dialog);
   close.addEventListener('click', () => {
-    if (!compare.back()) onRequest(null);
+    if (!wanted || !current) {
+      onRequest(null);
+      return;
+    }
+    pause();
+    handoff.earth({ ...wanted, at: roundMa(at) }, world.target());
   });
   whole.addEventListener('click', () => {
     if (wanted !== null) onRequest({ group: wanted.group, pick: null, at: roundMa(at) });
@@ -195,6 +193,7 @@ export function createLineagesSheet(
     },
     redrawMap,
     momentNow,
+    handoff.enter,
   );
   const map = createMomentMap(mapCanvas, floorUrl, redrawMap, world.camera);
   function redrawMap() {

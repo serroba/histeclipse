@@ -1,0 +1,60 @@
+.earth-life:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  border: 1px solid #31465e;
+  border-radius: 24px;
+  padding: 3px;
+  background: #070f1e;
+  gap: 2px;
+}
+.hud .earth-life:not([hidden]) {
+  margin-top: 7px;
+}
+.earth-life button {
+  background: transparent;
+  color: #afc3dc;
+  font: 600 13px/1 system-ui;
+  padding: 0 14px;
+  min-height: 32px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: 20px;
+}
+.earth-life button:disabled {
+  opacity: 1;
+  background: #14384a;
+  color: #a2f2ef;
+  border-color: #397a8a;
+  cursor: default;
+}
+.earth-life button:enabled:hover {
+  color: #fff;
+  background: #19293f;
+}
+@media (max-width: 760px) {
+  .earth-life button {
+    padding: 0 10px;
+    min-height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .changing-perspective :where([id='app']:not(:has(> .lineages-sheet:not([hidden])))) > .globe,
+  .changing-perspective :where(.lineages-sheet:not([hidden])) .lineages-map.is-globe {
+    view-transition-name: life-earth;
+  }
+  .changing-perspective .lineages-sheet {
+    transition: none;
+  }
+  .changing-perspective::view-transition-group(life-earth) {
+    animation-duration: 540ms;
+    animation-timing-function: cubic-bezier(0.24, 0.72, 0.23, 1);
+  }
+  .changing-perspective::view-transition-old(life-earth),
+  .changing-perspective::view-transition-new(life-earth) {
+    height: 100%;
+    object-fit: cover;
+    animation-duration: 460ms;
+  }
+}

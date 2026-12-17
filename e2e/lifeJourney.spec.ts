@@ -58,7 +58,7 @@ test('My journey restores a specimen and shares only chosen stops @mobile', asyn
   await expect(card).toContainText('Berlin specimen');
   await page.goBack();
   await expect(page.getByTestId('depth-canvas')).toHaveAttribute('data-ma', '80.0');
-  await page.getByRole('button', { name: 'Back to previous view' }).click();
+  await page.getByRole('button', { name: 'Earth', exact: true }).click();
   await openLifeCatalogue(page);
   await page.getByRole('button', { name: 'My journey' }).click();
   await view.getByText('Clear journey').click();

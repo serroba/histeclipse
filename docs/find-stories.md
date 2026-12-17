@@ -93,15 +93,33 @@ In 3D, the rings mark period boundaries and the ends of the displayed age range.
 
 Choose the period name to pause and see climate, continental and extinction records. An event appears at the current age only when a published estimate includes it. The next jump goes to the older edge of an estimate within the timeline. Open **Dating evidence** for the source, or use **Return** to retrace a series of jumps while the panel is open.
 
-The same panel offers two trips to Snowball Earth. Both Cryogenian visits predate these fossil trees. They open the early Earth reconstruction with the Snowball Earth layer, where the ice model can be changed. Browser Back returns to the tree, age and selected branch.
+The same panel offers two trips to Snowball Earth. Both Cryogenian visits predate these fossil trees. They open the early Earth reconstruction with the Snowball Earth layer, where the ice model can be changed. The Life switch shows the fossil age you will resume.
+
+## Entering the tree through a fossil
+
+Open `?ma=69.1&scale=all&layers=fossils&cam=53,-77.8,3&finds=dinosaurs:38613`. Tap the gold Tyrannosaurus or pull it up to unfold the 3D tree above the globe. Release halfway to see the relationship between up to three genera with mapped finds in this interval. Their branching heights in this intermediate view are schematic. Choose **3D through time** to finish unfolding.
+
+Choose **2D map** to see the continents behind the 3D tree. Play or scrub the timeline to move through the same PALEOMAP reconstructions as the atlas, spaced five million years apart. The gold dotted line leads to the selected fossil site. It disappears in intervals with no mapped finds. On narrow screens, swipe the map below the tree to see other regions and tap the coordinates to centre the site. **Globe** restores the curved horizon without changing the age, fossil or angle of the tree.
+
+Choose **Whole planet** at any point in the journey to fit the entire globe on screen at the current age and orientation. Choose **Life** to unfold the same tree again, even at a time with no mapped finds for the selected fossil.
+
+To land at a specific site, select Carnotaurus at the horizon, then tap the gold fossil or pull it down. Earth turns to Patagonia at 69.1 Ma. Enter or Space activates a focused fossil and Escape lowers the tree. With reduced motion, taps move directly to the destination.
+
+Drag the 3D tree to turn or tilt it. Time runs up. Play or scrub the timeline to move the blue plane through the geological periods and watch the continents change below. The overview samples up to 48 genera and keeps the selected genus in view. Choose **Family** for a closer look or tap a bead to visit a dated find.
+
+The dotted thread connects the selected genus to a reconstructed site and disappears when Earth hides that site. Tap the coordinates to face it again. When several sites are known, the site counter cycles through them. In a gap, the tree stays open and the site markers disappear. Use the dated **Visit** button to jump to the nearest interval with a mapped find. Most silhouettes represent a broader group.
+
+The Fossils grid counts records in five-million-year ranges. The genus tracks use bins centred on multiples of five million years. A cell or specimen can lead to the nearest mapped site of its genus in the current track interval. It need not be the exact specimen locality. If no such record exists, the clock stays put. The shared link retains the selected genus, site, age and camera, and opens on the globe with the tree folded.
 
 ## Following the same finds from map to globe
 
-In **Life through time**, use **Map** and **Globe** above the geography panel. The tree, clock, playback and selected site stay in place as the geography changes. Drag the globe sideways or use the left and right arrows to turn it. **Recenter** or Home faces the selected site’s longitude. The far side is hidden until you rotate it into view.
+On the 540 Myr timeline, switch between **Earth** and **Life** to carry the current age and camera target into the fossil tree. A selected fossil group or genus follows the switch. With no selection or previous tree, the age determines the initial group. On phones the globe comes first when entering from Earth.
+
+In **Life through time**, use **Map** and **Globe** above the geography panel. The tree, clock, playback and selected site stay in place as the geography changes. Drag the globe in either direction or use the four arrow keys to turn and tilt. Pinch, scroll or use plus and minus to zoom. **Recenter** or Home faces the selected site and fits the globe. The far side is hidden until you rotate it into view.
 
 Open `?lineages=globe:3d:mammals:40675@24` and move the clock to 10 Ma. At 24 Ma the selected bat genus Lasiurus has no find in the interval. Its gold points show locations from across its record. At 10 Ma a filled marker shows the recorded site. Tap that marker and switch to Map to locate the same site on the flat projection. The count beside the tree refers to the displayed genera, while the geography covers the full group.
 
-The link saves the choice of map or globe, the tree style, age, taxon and selected site. Manual rotation lasts while switching between projections. Reopening a link faces the selected locality again.
+The link saves the choice of map or globe, the tree style, age, taxon and selected site. After turning the globe, switching to the map opens a crop around the same location. Near the poles and date line the map stops at its outer edge. Reopening a link faces the selected locality again.
 
 ### Inspecting the terrain
 

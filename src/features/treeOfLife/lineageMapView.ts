@@ -49,7 +49,7 @@ export function mapTools(
   camera: Camera,
   redraw: () => void,
   focus: () => Place | undefined,
-): HTMLElement {
+): { root: HTMLElement; sync: () => void } {
   const less = element('button', { type: 'button', 'aria-label': 'Zoom map out' }, '−');
   const more = element('button', { type: 'button', 'aria-label': 'Zoom map in' }, '+');
   const fit = element('button', { type: 'button' }, 'Fit');
@@ -109,7 +109,19 @@ export function mapTools(
     redraw();
   };
   bindNavigation(canvas, move, reset);
-  return root;
+  return {
+    root,
+    sync() {
+      if (camera.orbited !== true) return;
+      camera.orbited = false;
+      // Match the scale at the centre of the orthographic disc, subject to the map limits.
+      update({
+        x: (camera.longitude + 180) / 360,
+        y: (90 - (camera.latitude ?? 0)) / 180,
+        zoom: Math.min(8, Math.PI * 0.92 * (camera.zoom ?? 1)),
+      });
+    },
+  };
 }
 type Move = (dx: number, dy: number, factor: number, x?: number, y?: number) => void;
 function bindNavigation(canvas: HTMLCanvasElement, move: Move, fit: () => void) {

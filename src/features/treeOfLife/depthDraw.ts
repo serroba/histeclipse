@@ -18,6 +18,7 @@ interface Scene {
   path: Set<number>;
   picked: number;
   hover: number;
+  sky: boolean;
 }
 const gold = '#ffd078';
 function ink(b: Branch, scene: Scene) {
@@ -89,7 +90,7 @@ function geology(c: Pen, f: Frame, scene: Scene, width: number, height: number) 
   }
 }
 
-function scaffold(c: Pen, f: Frame, scene: Scene, width: number, height: number) {
+function backdrop(c: Pen, width: number, height: number) {
   const wash = c.createRadialGradient(
     width / 2,
     height * 0.48,
@@ -102,8 +103,6 @@ function scaffold(c: Pen, f: Frame, scene: Scene, width: number, height: number)
   wash.addColorStop(1, '#040914');
   c.fillStyle = wash;
   c.fillRect(0, 0, width, height);
-  c.font = '11px system-ui';
-  geology(c, f, scene, width, height);
 }
 
 function bead(c: Pen, p: Pixel, r: number, colour: string) {
@@ -130,7 +129,7 @@ function limb(c: Pen, f: Frame, b: Branch, scene: Scene, hits: Hit[]) {
   c.lineCap = 'round';
   if (b.parent) {
     const parent = f.project(b.parent);
-    c.globalAlpha = lit ? 1 : 0.48;
+    c.globalAlpha = lit ? 1 : scene.sky ? 0.72 : 0.48;
     c.lineWidth = lit ? 3 : 1.25;
     c.beginPath();
     c.moveTo(parent.x, parent.y);
@@ -230,7 +229,10 @@ export function drawDepth(canvas: HTMLCanvasElement, scene: Scene): Hit[] {
     height = canvas.clientHeight;
   const f = projection(scene.crown, scene.camera, width, height);
   const hits: Hit[] = [];
-  scaffold(c, f, scene, width, height);
+  if (scene.sky) c.clearRect(0, 0, width, height);
+  else backdrop(c, width, height);
+  c.font = '11px system-ui';
+  geology(c, f, scene, width, height);
   const order = scene.crown.branches.map((b) => ({ b, depth: f.project(b).depth }));
   order.sort(
     (a, b) =>

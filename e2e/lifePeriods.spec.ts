@@ -45,6 +45,7 @@ test('geological bands follow the tree and Snowball Earth is a separate earlier 
   await clock.getByRole('button', { name: /Sturtian/ }).click();
   await expect(page).toHaveURL(/scale=eons/);
   await expect(page.getByTestId('globe').first()).toHaveAttribute('data-sketch', 'ocean 0.000 -1');
+  await expect(page.getByRole('button', { name: 'Life · 70.5 Ma' })).toBeVisible();
   await capturePreview(page, 'life-snowball');
   await page.goBack();
   await expect(page.getByTestId('depth-canvas')).toHaveAttribute('data-ma', '70.5');

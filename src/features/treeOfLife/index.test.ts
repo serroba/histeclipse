@@ -139,7 +139,7 @@ describe('the tree of life part', () => {
     page.append(...part.elements);
     expect(part.elements.every((element) => element.hidden === true)).toBe(true);
     const state = { ...store.get(), tree: 'all' as const };
-    expect(part.watches(state)).toEqual(['all', null]);
+    expect(part.watches(state)).toEqual(['all', null, true, false, 'globe', 'all', null, null]);
     part.render(state);
     await vi.waitFor(() => {
       expect(sheets.tree.show).toHaveBeenCalledWith('all');

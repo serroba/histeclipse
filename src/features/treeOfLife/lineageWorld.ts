@@ -1,3 +1,4 @@
+import { globeProject, paintSphere } from './globeSurface';
 import { windowOf, type Crop } from './lineageMapView';
 import { parallel, paintProjection, type Bend } from '../../atlas/projection';
 import { wrap } from '../../atlas/world';
@@ -6,6 +7,10 @@ import type { Moment } from './lineagesTree';
 
 export interface Camera {
   crop?: Crop;
+  latitude?: number;
+  zoom?: number;
+  moving?: boolean;
+  orbited?: boolean;
   expanded?: boolean;
   flat: number;
   longitude: number;
@@ -28,17 +33,21 @@ export function worldFrame(
   width: number,
   height: number,
   camera: Camera,
-): Bend & { centre: number } {
+): Bend & { centre: number; pitch: number } {
   const mapHeight = camera.expanded === true ? height : width / 2;
   const { left, top, w, h } = windowOf(width, mapHeight, camera.crop);
   const start = (left + w / 2) * 360 - 180;
   const latitude = (0.5 - top - h / 2) * 180;
-  const k = 1 - camera.flat;
+  // Finish bending before tipping the poles toward the reader.
+  const tilt = camera.latitude ?? 0;
+  const pivot = Math.abs(tilt) / 300;
+  const k = Math.min(1, (1 - camera.flat) / (1 - pivot));
+  const pitch = pivot === 0 ? 0 : tilt * Math.max(0, 1 - camera.flat / pivot);
   const centre = wrap(start + wrap(camera.longitude - start) * k);
   const plane = width / (2 * Math.PI);
-  const sphere = 0.46 * Math.min(width, height);
+  const sphere = 0.46 * Math.min(width, height) * (camera.zoom ?? 1);
   const radius = plane * Math.pow(sphere / plane, k ** 1.35) * Math.pow(1 / w, camera.flat ** 2);
-  return { width, height, curvature: k, latitude: latitude * camera.flat ** 2, radius, centre };
+  return { width, height, curvature: k, latitude: latitude * (1 - k) ** 2, radius, centre, pitch };
 }
 
 /** Project a find with the same parallel and horizon used by the atlas terrain sampler. */
@@ -53,6 +62,7 @@ export function coordinates(width: number, height: number, camera: Camera): Proj
   }
   const bend = worldFrame(width, height, camera);
   const k = bend.curvature;
+  if (k === 1) return globeProject(bend);
   return (p) => {
     const angle = (wrap(p.longitude - bend.centre) * Math.PI) / 180;
     if (Math.abs(angle * k) > Math.PI / 2 || Math.abs(p.latitude - bend.latitude) * k > 90)
@@ -73,12 +83,12 @@ export function terrainPainter(): (
 ) => void {
   const surface = document.createElement('canvas');
   const pen = surface.getContext('2d');
-  let original: HTMLCanvasElement | null = null,
+  let original: HTMLCanvasElement | HTMLImageElement | null = null,
     source: ImageData | undefined,
     output: ImageData | undefined;
   let last = '';
   return (ctx, image, camera, width, height, detail) => {
-    ctx.fillStyle = '#070f20';
+    ctx.fillStyle = '#080f1e';
     ctx.fillRect(0, 0, width, height);
     if (!image) return;
     if (camera.flat === 1) {
@@ -86,33 +96,32 @@ export function terrainPainter(): (
       return;
     }
     if (!pen) return;
-    if (original !== image) {
-      original = image;
-      source = image.getContext('2d')?.getImageData(0, 0, image.width, image.height);
+    const grid = detail ?? image;
+    if (original !== grid) {
+      original = grid;
+      source = terrainPixels(grid);
       last = '';
     }
     if (!source) return;
-    const ratio = Math.min(
-      camera.flat === 0 ? 2 : 1.1,
-      window.devicePixelRatio || 1,
-      Math.sqrt(900000 / (width * height)),
-    );
+    const ratio = resolution(camera, width, height);
     const w = Math.round(width * ratio),
       h = Math.round(height * ratio);
     const bend = worldFrame(width, height, camera);
-    const key = [w, h, camera.flat, bend.centre, bend.latitude, bend.radius].join('/');
+    const key = [w, h, camera.flat, bend.centre, bend.latitude, bend.pitch, bend.radius].join('/');
     if (last !== key) {
       if (surface.width !== w || surface.height !== h || !output) {
         surface.width = w;
         surface.height = h;
         output = pen.createImageData(w, h);
       }
-      paintProjection(source, output, bend.centre, {
-        ...bend,
-        width: w,
-        height: h,
-        radius: bend.radius * ratio,
-      });
+      if (bend.curvature === 1) paintSphere(source, output, bend);
+      else
+        paintProjection(source, output, bend.centre, {
+          ...bend,
+          width: w,
+          height: h,
+          radius: bend.radius * ratio,
+        });
       pen.putImageData(output, 0, 0);
       last = key;
     }
@@ -120,6 +129,17 @@ export function terrainPainter(): (
     ctx.drawImage(surface, 0, 0, width, height);
     if (camera.flat < 0.35) lightGlobe(ctx, bend);
   };
+}
+
+function terrainPixels(grid: HTMLCanvasElement | HTMLImageElement) {
+  if (grid instanceof HTMLCanvasElement)
+    return grid.getContext('2d')?.getImageData(0, 0, grid.width, grid.height);
+  const buffer = document.createElement('canvas');
+  buffer.width = grid.naturalWidth;
+  buffer.height = grid.naturalHeight;
+  const ctx = buffer.getContext('2d');
+  ctx?.drawImage(grid, 0, 0);
+  return ctx?.getImageData(0, 0, buffer.width, buffer.height);
 }
 
 function drawFlat(
@@ -186,4 +206,12 @@ function lightGlobe(ctx: CanvasRenderingContext2D, bend: Bend) {
   ctx.shadowBlur = curvature > 0.94 ? (8 * (curvature - 0.94)) / 0.06 : 0;
   ctx.stroke();
   ctx.restore();
+}
+
+function resolution(camera: Camera, width: number, height: number) {
+  return Math.min(
+    camera.flat === 0 ? 2 : 1.1,
+    window.devicePixelRatio || 1,
+    Math.sqrt((camera.moving === true ? 145000 : 900000) / (width * height)),
+  );
 }

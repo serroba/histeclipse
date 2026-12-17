@@ -77,3 +77,16 @@ it('discards stale decodes, keeps the overview on failure and recovers on a new 
   await vi.advanceTimersByTimeAsync(250);
   expect(read(flat)?.src).toBe('/maps/native/20.webp');
 });
+it('loads native relief for a zoomed globe and retains it across a fold', async () => {
+  const { canvas, read, decode } = setup();
+  canvas.width = canvas.height = 500;
+  canvas.dataset['terrainMa'] = '70';
+  read({ flat: 0, longitude: 15, zoom: 2 });
+  await vi.advanceTimersByTimeAsync(250);
+  expect(read({ flat: 0, longitude: 0, zoom: 2 })?.naturalWidth).toBe(3601);
+  expect(read({ flat: 0.5, longitude: 0 })).toBeUndefined();
+  expect(read({ flat: 1, longitude: 0, crop: { x: 0.5, y: 0.5, zoom: 3 } })?.naturalWidth).toBe(
+    3601,
+  );
+  expect(decode).toHaveBeenCalledOnce();
+});
