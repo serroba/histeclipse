@@ -4,7 +4,7 @@
  * says what its paper says, a glider and a wing by lineage only flagged, and what is argued.
  */
 
-import { collectProblems, expect, globeRendered, test } from './support';
+import { collectProblems, expect, globeRendered, openLifeCatalogue, test } from './support';
 
 test('Flight, four times marks Archaeopteryx at Solnhofen, and its card gives its wing in its paper’s words @acceptance', async ({
   page,
@@ -59,22 +59,14 @@ test('in the Jurassic, Flight, four times marks Yi qi, and its card, a glider’
   expect(problems).toEqual([]);
 });
 
-test('the animals’ finder opens Flight, four times: the layer on, played from before the first winged insects', async ({
+test('the Life catalogue opens Flight, four times: the layer on, played from before the first winged insects', async ({
   page,
 }) => {
   const problems = collectProblems(page);
-  await test.step('Given the site, and the animals’ finder open', async () => {
+  await test.step('Given the site, and the Life catalogue open', async () => {
     await page.goto('./');
     await globeRendered(page);
-    // The header offers the finder where it has room; on a phone, Explore does, under Life.
-    const finder = page.getByRole('button', { name: 'Find an animal and follow its story' });
-    if (await finder.isVisible()) {
-      await finder.click();
-    } else {
-      await page.getByRole('button', { name: 'Explore' }).click();
-      await page.getByRole('tab', { name: 'Life' }).click();
-      await page.getByRole('button', { name: /An animal’s story/ }).click();
-    }
+    await openLifeCatalogue(page);
   });
   await test.step('When they choose “Flight, four times” among the stories', async () => {
     const story = page.locator('.life-stories [data-story="flight"]');

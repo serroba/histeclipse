@@ -1,10 +1,12 @@
 /**
  * Find an animal: a box that takes the name a reader knows, and the animals in the fossil
- * groups it finds, each opening its story. The groups' files load when it first opens.
+ * groups it finds, each opening its story. The groups load when the reader searches or asks for animals.
  */
 
 import type { LifeData } from '../../data/lifeStories';
 import type { FinderStory } from '../feature';
+import { formatMa } from '../../time/format';
+import { catalogueControls, questionFor, type Shelf } from './catalogue';
 import { element } from '../../ui/dom';
 import { layerIcon } from '../../ui/icons';
 import type { LifePictures } from './lifePictures';
@@ -19,6 +21,7 @@ export interface LifeFinder {
 
 /** The stories offered, and what choosing one does. */
 export interface FinderStories {
+  readonly openTree?: () => void;
   readonly list: readonly FinderStory[];
   readonly open: (story: FinderStory) => void;
 }
@@ -35,6 +38,13 @@ const STORY_PREFIX = 5;
 export function storyAsked(story: FinderStory, query: string): boolean {
   const asked = query.trim().toLowerCase().replace(/\s+/g, ' ');
   if (asked === '') return true;
+  if (
+    asked.length >= STORY_PREFIX &&
+    [story.title, story.summary, questionFor(story)].some((text) =>
+      text.toLowerCase().includes(asked),
+    )
+  )
+    return true;
   return story.words.some((word) => {
     const said = word.toLowerCase();
     return asked.includes(said) || (asked.length >= STORY_PREFIX && said.startsWith(asked));
@@ -42,7 +52,8 @@ export function storyAsked(story: FinderStory, query: string): boolean {
 }
 
 /** A story in the finder: its layer's icon, its title and what it tells. */
-function storyItem(story: FinderStory, pick: () => void): HTMLElement {
+function storyItem(story: FinderStory, byAge: boolean, pick: () => void): HTMLElement {
+  const question = questionFor(story);
   const row = element(
     'button',
     { type: 'button', class: 'famous-item life-story', 'data-story': story.id },
@@ -54,7 +65,11 @@ function storyItem(story: FinderStory, pick: () => void): HTMLElement {
     element(
       'span',
       { class: 'famous-text' },
+      byAge ? element('span', { class: 'life-story-age' }, `Starts ${formatMa(story.fromMa)}`) : '',
       element('span', { class: 'famous-title' }, story.title),
+      byAge || question === story.summary
+        ? ''
+        : element('span', { class: 'life-question' }, question),
       element('span', { class: 'famous-meta' }, story.summary),
     ),
   );
@@ -63,9 +78,9 @@ function storyItem(story: FinderStory, pick: () => void): HTMLElement {
 }
 
 const INTRO =
-  'Follow an animal’s line back through the fossil record: where its kind was found as the continents moved, and how warm the world was. Mammals, dinosaurs, birds, reptiles, amphibians, fishes, trilobites and ammonoids. Try:';
+  'Follow an animal’s line back through the fossil record. Try a familiar name or choose one below.';
 const NONE =
-  'No such animal among the fossil groups told here. Insects, shellfish, corals and plants are not in yet.';
+  'No matching story or animal. Try a group such as mammals, or a topic such as feathers or flowers.';
 
 /** What a found animal is, under its name: a kind or a lineage, in what, living or not. */
 export function described(found: Found, data: LifeData): string {
@@ -109,23 +124,31 @@ function item(
   return element('li', {}, row);
 }
 
-/** The stories the query asks for, above the animals, offered while they load too: how many. */
+/** The stories the query asks for, above the animals, offered while they load too. */
 function showStories(
   made: ReturnType<typeof frame>,
   stories: FinderStories,
   query: string,
-): number {
+  shelf: Shelf,
+): void {
+  if (shelf === 'Animals' && query === '') {
+    made.stories.hidden = true;
+    made.storyList.replaceChildren();
+    return;
+  }
   const asked = stories.list.filter((story) => storyAsked(story, query));
+  const byAge = shelf === 'By age' && query === '';
+  if (byAge) asked.sort((a, b) => b.fromMa - a.fromMa);
+  made.heading.textContent = byAge ? 'Story openings · oldest first' : 'Stories';
   made.stories.hidden = asked.length === 0;
   made.storyList.replaceChildren(
     ...asked.map((story) =>
-      storyItem(story, () => {
+      storyItem(story, byAge, () => {
         made.dialog.close();
         stories.open(story);
       }),
     ),
   );
-  return asked.length;
 }
 
 /** The finder's elements, made once. */
@@ -135,27 +158,32 @@ function frame() {
     {
       type: 'button',
       class: 'search-open life-open',
-      'aria-label': 'Find an animal and follow its story',
-      title: 'An animal’s story',
+      'aria-label': 'Life · Browse stories and animals',
+      title: 'Life through time',
     },
     element('span', { class: 'life-open-mark', 'aria-hidden': 'true' }, '🦴'),
-    element('span', { class: 'icon-label' }, 'Animals'),
+    element('span', { class: 'icon-label' }, 'Life'),
   );
   const input = element('input', {
     type: 'search',
     class: 'search-input',
-    placeholder: 'Lion, horse, mammoth, Tyrannosaurus…',
-    'aria-label': 'Find an animal',
+    placeholder: 'Search stories and animals…',
+    'aria-label': 'Find an animal or story',
     autocomplete: 'off',
     spellcheck: 'false',
   });
   const status = element('p', { class: 'famous-intro', role: 'status' });
   const list = element('ul', { class: 'famous-list life-found' });
   const storyList = element('ul', { class: 'famous-list' });
+  const heading = element(
+    'h3',
+    { id: 'life-stories-title', class: 'life-stories-title' },
+    'Stories',
+  );
   const stories = element(
     'section',
     { class: 'life-stories', 'aria-labelledby': 'life-stories-title', hidden: '' },
-    element('h3', { id: 'life-stories-title', class: 'life-stories-title' }, 'Stories'),
+    heading,
     storyList,
   );
   const close = element(
@@ -163,21 +191,53 @@ function frame() {
     { type: 'button', class: 'famous-close', 'aria-label': 'Close' },
     '×',
   );
+  const results = element('div', { class: 'life-results' }, stories, status, list);
   const dialog = element(
     'dialog',
     { class: 'famous-dialog life-finder', 'aria-labelledby': 'life-finder-title' },
     element(
       'header',
       { class: 'famous-header' },
-      element('h2', { id: 'life-finder-title' }, 'An animal’s story'),
+      element('h2', { id: 'life-finder-title' }, 'Life through time'),
       close,
     ),
     element('div', { class: 'search-box' }, input),
-    stories,
-    status,
-    list,
+    results,
   );
-  return { button, input, status, list, stories, storyList, close, dialog };
+  return { button, input, status, list, stories, storyList, close, dialog, heading, results };
+}
+
+function resultText(query: string, count: number, stories: number): string {
+  if (!query) return INTRO;
+  if (count > 0) return `${String(count)} found`;
+  return stories === 0 ? NONE : 'See the matching stories above.';
+}
+
+function populateAnimals(
+  made: ReturnType<typeof frame>,
+  groups: readonly LifeData[],
+  query: string,
+  storiesFound: number,
+  pictures: () => LifePictures | null,
+  onPick: (found: Found, data: LifeData) => void,
+): void {
+  const found =
+    query === ''
+      ? SUGGESTED.flatMap((name) => findAnimals(groups, name, 1))
+      : findAnimals(groups, query);
+  made.status.textContent = resultText(query, found.length, storiesFound);
+  made.list.replaceChildren(
+    ...found.flatMap((each) => {
+      const data = groups.find((group) => group.id === each.group);
+      if (!data) return [];
+      return [
+        item(each, data, pictures(), () => {
+          made.dialog.close();
+          onPick(each, data);
+        }),
+      ];
+    }),
+  );
 }
 
 export function createLifeFinder(
@@ -190,68 +250,72 @@ export function createLifeFinder(
   let groups: readonly LifeData[] | null = null;
   let state: 'idle' | 'loading' | 'failed' = 'idle';
 
-  function show(found: readonly { readonly found: Found; readonly data: LifeData }[]): void {
-    made.list.replaceChildren(
-      ...found.map(({ found: each, data }) =>
-        item(each, data, pictures(), () => {
-          made.dialog.close();
-          onPick(each, data);
-        }),
-      ),
-    );
-  }
+  let shelf: Shelf = stories.list.length ? 'Stories' : 'Animals';
+  const browse = catalogueControls(
+    (choice) => {
+      shelf = choice;
+      made.input.value = '';
+      refresh();
+    },
+    stories.openTree &&
+      (() => {
+        made.dialog.close();
+        stories.openTree?.();
+      }),
+  );
+  if (stories.list.length > 0) made.results.before(browse.root);
 
-  function render(): void {
-    const query = made.input.value.trim();
-    const storiesFound = showStories(made, stories, query);
-    if (groups === null) {
-      made.status.textContent =
-        state === 'failed' ? 'Could not load the animals. Try again later.' : 'Loading…';
-      made.list.replaceChildren();
-      return;
-    }
-    const all = groups;
-    const found = (
-      query === ''
-        ? SUGGESTED.flatMap((name) => findAnimals(all, name, 1))
-        : findAnimals(all, query)
-    ).flatMap((each) =>
-      all.flatMap((data) => (data.id === each.group ? [{ found: each, data }] : [])),
-    );
-    made.status.textContent =
-      query === ''
-        ? INTRO
-        : found.length === 0
-          ? storiesFound === 0
-            ? NONE
-            : 'No animal of that name; the story above tells of it.'
-          : `${String(found.length)} found`;
-    show(found);
-  }
-
-  function open(): void {
-    if (!made.dialog.open) made.dialog.showModal();
-    made.input.focus();
-    made.input.select();
-    if (groups === null && state !== 'loading') {
+  function showAnimals(): void {
+    if (made.status.hidden === true) return;
+    if (groups === null && state === 'idle') {
       state = 'loading';
       load().then(
         (loaded) => {
           groups = loaded;
           state = 'idle';
-          render();
+          showAnimals();
         },
         () => {
           state = 'failed';
-          render();
+          showAnimals();
         },
       );
     }
+    if (groups === null) {
+      made.status.textContent =
+        state === 'failed' ? 'Could not load the animals. Try again later.' : 'Loading…';
+      return;
+    }
+    const query = made.input.value.trim();
+    const count = made.storyList.childElementCount;
+    populateAnimals(made, groups, query, count, pictures, onPick);
+  }
+
+  function render(): void {
+    const query = made.input.value.trim();
+    browse.select(query ? null : shelf);
+    showStories(made, stories, query, shelf);
+    made.list.replaceChildren();
+    made.status.hidden = !query && shelf !== 'Animals';
+    showAnimals();
+  }
+
+  function refresh(): void {
+    made.results.scrollTop = 0;
     render();
   }
 
+  function open(): void {
+    if (!made.dialog.open) made.dialog.showModal();
+    const top = made.results.scrollTop;
+    if (!stories.list.length) made.input.focus();
+    if (state === 'failed') state = 'idle';
+    render();
+    made.results.scrollTop = top;
+  }
+
   made.button.addEventListener('click', open);
-  made.input.addEventListener('input', render);
+  made.input.addEventListener('input', refresh);
   made.close.addEventListener('click', () => {
     made.dialog.close();
   });

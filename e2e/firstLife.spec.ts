@@ -4,7 +4,7 @@
  * back, coloured by the kind of evidence, dashed where disputed; on all of Earth's history.
  */
 
-import { collectProblems, expect, globeRendered, test } from './support';
+import { collectProblems, expect, globeRendered, openLifeCatalogue, test } from './support';
 
 test('the First life layer marks the Apex chert, dashed, and its card quotes both sides @acceptance', async ({
   page,
@@ -60,21 +60,14 @@ test('First life draws only on all of Earth’s history, not on the 540 Myr span
   expect(problems).toEqual([]);
 });
 
-test('the animals’ finder opens the First life story: the layer on, played on all of Earth’s history', async ({
+test('the Life catalogue opens the First life story: the layer on, played on all of Earth’s history', async ({
   page,
 }) => {
   const problems = collectProblems(page);
-  await test.step('Given the site, and the animals’ finder open', async () => {
+  await test.step('Given the site, and the Life catalogue open', async () => {
     await page.goto('./');
     await globeRendered(page);
-    const finder = page.getByRole('button', { name: 'Find an animal and follow its story' });
-    if (await finder.isVisible()) {
-      await finder.click();
-    } else {
-      await page.getByRole('button', { name: 'Explore' }).click();
-      await page.getByRole('tab', { name: 'Life' }).click();
-      await page.getByRole('button', { name: /An animal’s story/ }).click();
-    }
+    await openLifeCatalogue(page);
   });
   await test.step('When they choose “First life” among the stories', async () => {
     const story = page.locator('.life-stories [data-story="firstLife"]');

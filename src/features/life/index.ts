@@ -251,6 +251,10 @@ function finderOf(hub: Hub): LifeFinder {
     hub.files.pictures,
     {
       list: stories,
+      openTree() {
+        deepTime.step();
+        store.set((state) => ({ ...state, tree: 'all' }));
+      },
       // A story of its own: no animal's told beside it, nor another story, its layer on, played
       // from its start (#1612).
       open(story) {

@@ -4,7 +4,14 @@
  * continents moved, how warm it was there, and whether land joined the continents it reached.
  */
 
-import { collectProblems, expect, globeRendered, test, headerTool } from './support';
+import {
+  collectProblems,
+  expect,
+  globeRendered,
+  openLifeCatalogue,
+  test,
+  headerTool,
+} from './support';
 
 // A one-pixel image, for PhyloPic's and Wikimedia's pictures: the suite reaches out to neither.
 const PIXEL = Buffer.from(
@@ -26,18 +33,10 @@ test('finding the lion tells the cats’ story on the globe, and a dot opens its
     /^https:\/\/(images\.phylopic\.org|api\.gbif\.org|(upload|thumb)\.wikimedia\.org)\//,
     (route) => route.fulfill({ contentType: 'image/png', body: PIXEL }),
   );
-  await test.step('Given the site, and the animals’ finder open', async () => {
+  await test.step('Given the site, and the Life catalogue open', async () => {
     await page.goto('./');
     await globeRendered(page);
-    // The header offers the finder where it has room; on a phone, Explore does, under Life.
-    const finder = page.getByRole('button', { name: 'Find an animal and follow its story' });
-    if (await finder.isVisible()) {
-      await finder.click();
-    } else {
-      await page.getByRole('button', { name: 'Explore' }).click();
-      await page.getByRole('tab', { name: 'Life' }).click();
-      await page.getByRole('button', { name: /An animal’s story/ }).click();
-    }
+    await openLifeCatalogue(page);
   });
   await test.step('When they type "lion" and pick it', async () => {
     await page.getByRole('searchbox', { name: 'Find an animal' }).fill('lion');
@@ -108,10 +107,10 @@ test('finding the megalodon tells a story of the sea: its coasts, and no doors o
     /^https:\/\/(images\.phylopic\.org|api\.gbif\.org|(upload|thumb)\.wikimedia\.org)\//,
     (route) => route.fulfill({ contentType: 'image/png', body: PIXEL }),
   );
-  await test.step('Given the site, and the animals’ finder open', async () => {
+  await test.step('Given the site, and the Life catalogue open', async () => {
     await page.goto('./');
     await globeRendered(page);
-    await (await headerTool(page, 'Find an animal and follow its story')).click();
+    await (await headerTool(page, 'Life · Browse stories and animals')).click();
   });
   await test.step('When they type "megalodon" and pick it', async () => {
     await page.getByRole('searchbox', { name: 'Find an animal' }).fill('megalodon');
@@ -206,4 +205,32 @@ test('the emu’s story ends on where it is recorded today, across Australia @ac
     await expect(panel.locator('.life-living')).toContainText('GBIF Occurrence Download doi:');
   });
   expect(problems).toEqual([]);
+});
+
+test('Life keeps the story shelf in place and opens a plant story by age @mobile', async ({
+  page,
+}) => {
+  await page.goto('./?ma=120');
+  await globeRendered(page);
+  const openLife = async (): Promise<void> => {
+    await (await headerTool(page, 'Life · Browse stories and animals')).click();
+  };
+  await openLife();
+  const catalogue = page.getByRole('dialog', { name: 'Life through time' });
+  await catalogue.getByRole('button', { name: 'By age' }).click();
+  const stories = catalogue.locator('.life-story');
+  await expect(stories.first()).toContainText('First life');
+  const grasses = catalogue.locator('[data-story="grasslands"]');
+  await grasses.scrollIntoViewIfNeeded();
+  await expect(grasses).toBeInViewport();
+  await catalogue.getByRole('button', { name: 'Close' }).click();
+  await openLife();
+  await expect(catalogue.getByRole('button', { name: 'By age' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(grasses).toBeInViewport();
+  await grasses.click();
+  await expect(catalogue).toBeHidden();
+  await expect(page).toHaveURL(/layers=[^&]*grasslands/);
 });

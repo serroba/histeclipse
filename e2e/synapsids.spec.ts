@@ -4,7 +4,7 @@
  * says, its stage stated, inferred or unknown, and what is argued.
  */
 
-import { collectProblems, expect, globeRendered, test } from './support';
+import { collectProblems, expect, globeRendered, openLifeCatalogue, test } from './support';
 
 test('The road to mammals marks Morganucodon, and its card gives its two jaw joints in its paper’s words @acceptance', async ({
   page,
@@ -66,22 +66,14 @@ test('just after the end-Permian, The road to mammals marks the Lystrosaurus emb
   expect(problems).toEqual([]);
 });
 
-test('the animals’ finder opens The road to mammals: the layer on, played from the first synapsids', async ({
+test('the Life catalogue opens The road to mammals: the layer on, played from the first synapsids', async ({
   page,
 }) => {
   const problems = collectProblems(page);
-  await test.step('Given the site, and the animals’ finder open', async () => {
+  await test.step('Given the site, and the Life catalogue open', async () => {
     await page.goto('./');
     await globeRendered(page);
-    // The header offers the finder where it has room; on a phone, Explore does, under Life.
-    const finder = page.getByRole('button', { name: 'Find an animal and follow its story' });
-    if (await finder.isVisible()) {
-      await finder.click();
-    } else {
-      await page.getByRole('button', { name: 'Explore' }).click();
-      await page.getByRole('tab', { name: 'Life' }).click();
-      await page.getByRole('button', { name: /An animal’s story/ }).click();
-    }
+    await openLifeCatalogue(page);
   });
   await test.step('When they choose “The road to mammals” among the stories', async () => {
     const story = page.locator('.life-stories [data-story="synapsids"]');

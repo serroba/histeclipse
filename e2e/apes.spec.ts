@@ -5,7 +5,7 @@
  * quoting both readings; the figure sets the finds on their branches through time.
  */
 
-import { collectProblems, expect, globeRendered, test } from './support';
+import { collectProblems, expect, globeRendered, openLifeCatalogue, test } from './support';
 
 test('the apes before Homo mark Lucy, her card with her bones cropped from their paper, and set the finds on their branches @acceptance', async ({
   page,
@@ -64,22 +64,14 @@ test('at 7 million years ago, the apes mark the TM 266 femur, dashed, its card g
   expect(problems).toEqual([]);
 });
 
-test('the animals’ finder opens the apes before Homo: the layer on, played from before Danuvius', async ({
+test('the Life catalogue opens the apes before Homo: the layer on, played from before Danuvius', async ({
   page,
 }) => {
   const problems = collectProblems(page);
-  await test.step('Given the site, and the animals’ finder open', async () => {
+  await test.step('Given the site, and the Life catalogue open', async () => {
     await page.goto('./');
     await globeRendered(page);
-    // The header offers the finder where it has room; on a phone, Explore does, under Life.
-    const finder = page.getByRole('button', { name: 'Find an animal and follow its story' });
-    if (await finder.isVisible()) {
-      await finder.click();
-    } else {
-      await page.getByRole('button', { name: 'Explore' }).click();
-      await page.getByRole('tab', { name: 'Life' }).click();
-      await page.getByRole('button', { name: /An animal’s story/ }).click();
-    }
+    await openLifeCatalogue(page);
   });
   await test.step('When they choose “Our ape ancestors before Homo” among the stories', async () => {
     const story = page.locator('.life-stories [data-story="apes"]');

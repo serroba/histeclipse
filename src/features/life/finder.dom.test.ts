@@ -107,7 +107,7 @@ describe('what a found animal is, under its name', () => {
 describe('finding an animal', () => {
   it('opens from its button, loads the groups once, and offers well-known animals meanwhile', async () => {
     const { finder, dialog, input, asked, status, titles } = opened();
-    expect(finder.button.getAttribute('aria-label')).toBe('Find an animal and follow its story');
+    expect(finder.button.getAttribute('aria-label')).toBe('Life · Browse stories and animals');
     expect(dialog.open).toBe(false);
     finder.button.click();
     expect(dialog.open).toBe(true);
@@ -168,7 +168,7 @@ describe('finding an animal', () => {
     await settled();
     type('zzzzzz');
     expect(status()).toBe(
-      'No such animal among the fossil groups told here. Insects, shellfish, corals and plants are not in yet.',
+      'No matching story or animal. Try a group such as mammals, or a topic such as feathers or flowers.',
     );
     expect(titles()).toEqual([]);
     type('');
@@ -233,8 +233,8 @@ describe('the stories the finder offers above the animals (#1575)', () => {
     await settled();
     expect(stories()).toEqual(['Feathered animals']);
     expect(dialog.querySelector('.life-stories-title')?.textContent).toBe('Stories');
-    expect(dialog.querySelector('.life-story .famous-meta')?.textContent).toBe(
-      'How feathers evolved, from the first filaments to early birds',
+    expect(dialog.querySelector('.life-story .life-question')?.textContent).toBe(
+      'What did feathers look like before birds?',
     );
     // Above the animals, marked by its layer's icon.
     const section = dialog.querySelector('.life-stories');
@@ -262,7 +262,8 @@ describe('the stories the finder offers above the animals (#1575)', () => {
       expect(stories(), query).toEqual(['Feathered animals']);
     }
     type('feathered');
-    expect(status()).toBe('No animal of that name; the story above tells of it.');
+    await settled();
+    expect(status()).toBe('See the matching stories above.');
     for (const query of ['lion', 'fea', 'horse', 'zzzzzz']) {
       type(query);
       expect(stories(), query).toEqual([]);
@@ -858,5 +859,41 @@ describe('The apes before Homo beside the others (#1786)', () => {
     await settled();
     dialog.querySelector<HTMLButtonElement>('[data-story="apes"]')?.click();
     expect(onStory).toHaveBeenCalledExactlyOnceWith(APES_STORY);
+  });
+});
+
+describe('Life through time catalogue', () => {
+  it('browses by start age without fetching animal data and remembers the chosen shelf', async () => {
+    const { finder, dialog, asked, stories, type, titles } = opened(undefined, undefined, [
+      FEATHERS_STORY,
+      FIRST_LIFE_STORY,
+      FLOWERS_STORY,
+    ]);
+    finder.open();
+    const choose = (name: string) => {
+      const button = [...dialog.querySelectorAll('button')].find(
+        (each) => each.textContent === name,
+      );
+      if (!button) throw new Error(name);
+      button.click();
+    };
+    choose('By age');
+    expect(stories()).toEqual(['First life', 'Flowers', 'Feathered animals']);
+    expect(dialog.querySelector('.life-story-age')?.textContent).toContain(
+      '4,150 million years ago',
+    );
+    dialog.close();
+    finder.open();
+    expect(stories()[0]).toBe('First life');
+    expect(asked).not.toHaveBeenCalled();
+    choose('Animals');
+    expect(stories()).toEqual([]);
+    await settled();
+    expect(titles()[0]).toBe('lion');
+    type('first flowers');
+    expect(stories()).toContain('Flowers');
+    choose('Stories');
+    expect(stories()[0]).toBe('Feathered animals');
+    expect(asked).toHaveBeenCalledOnce();
   });
 });
