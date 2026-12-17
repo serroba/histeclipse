@@ -5,8 +5,11 @@
  *   the giant impact;
  * - Theia coming in, the last two hours before it, a unit, played at half pace with the
  *   first day after;
- * - log time since the impact, a unit each tenfold, from an hour to 10 million years, by when the
- *   first ocean has formed and the Moon's magma ocean is mostly crust.
+ * - log time since the impact, a unit each tenfold, from an hour to a hundred million years:
+ *   the Moon gathering and drawing away, then Earth cooling and getting its oceans (#1731);
+ * - then even time to the end of the Hadean, over `LATE_UNITS`: its last few hundred million
+ *   years, the zircons, the impacts that boiled the ocean and the oldest rocks, would otherwise
+ *   pass in a fifth of a unit, a moment of play (#1732).
  *
  * When the impact struck is argued, so the clock is made for the date the reader has chosen.
  * Like the other clocks, it counts seconds since its event, the impact; deep time's moment at
@@ -31,8 +34,18 @@ const FIRST = 1e4 * YEAR;
 export const APPROACH = 2 * HOUR;
 /** Played at half pace, from the approach to a day after: Theia, the strike and the debris. */
 const SLOWER_UNTIL = 86_400;
-/** The clock's end, after the impact. */
-export const AFTER = 10 * MYR;
+/** The end of the Hadean, Ma, as the site's chart has it (ICS), where the clock ends (#1731). */
+export const HADEAN_END_MA = 4031;
+
+/** The clock's end, seconds after an impact at `impactMa`: the end of the Hadean. */
+export function after(impactMa: number): number {
+  return (impactMa - HADEAN_END_MA) * MYR;
+}
+
+/** Where the clock turns from tenfolds to even time, seconds after the impact: 100 Myr. */
+const LOG_UNTIL = 100 * MYR;
+/** How many slider units the even time after that takes, to the Hadean's end. */
+const LATE_UNITS = 2;
 
 /** Slider units a second at each pace: the whole in about a minute, 21 s or 8 s. */
 const UNITS_PER_SECOND: Readonly<Record<Pace, number>> = { slow: 0.25, normal: 0.75, fast: 2 };
@@ -62,15 +75,20 @@ export function formationScale(impactMa: number): ClockScale {
   // Where the approach begins and where the impact is, on the slider.
   const approachAt = Math.log10((before - APPROACH) / FIRST);
   const impactAt = approachAt + 1;
-  const end = impactAt + Math.log10(AFTER / HOUR + 1);
+  const logEnd = impactAt + Math.log10(LOG_UNTIL / HOUR + 1);
+  const end = logEnd + LATE_UNITS;
+  const late = after(impactMa) - LOG_UNTIL;
   const secondsAt = (position: number): number => {
     const at = Math.min(end, Math.max(0, position));
     if (at < approachAt) return FIRST * 10 ** at - before;
     if (at < impactAt) return -APPROACH * (impactAt - at);
+    if (at > logEnd) return LOG_UNTIL + ((at - logEnd) / LATE_UNITS) * late;
     return HOUR * (10 ** (at - impactAt) - 1);
   };
   const positionAt = (seconds: number): number => {
-    if (seconds > 0) return Math.min(end, impactAt + Math.log10(seconds / HOUR + 1));
+    if (seconds > LOG_UNTIL)
+      return Math.min(end, logEnd + ((seconds - LOG_UNTIL) / late) * LATE_UNITS);
+    if (seconds > 0) return impactAt + Math.log10(seconds / HOUR + 1);
     if (seconds >= -APPROACH) return impactAt + seconds / APPROACH;
     // Before the clock's start, even before the first solids (deep time begins at 4,568 Ma): 0.
     const since = seconds + before;
@@ -91,10 +109,10 @@ export function formationScale(impactMa: number): ClockScale {
       [secondsAt(0), 'First solids'],
       [0, 'Impact'],
       [1000 * YEAR, '1,000 years'],
-      [AFTER, '10 Myr'],
+      [after(impactMa), 'Hadean ends'],
     ],
     text: (seconds) => text(seconds, seconds + before),
-    label: 'Time since the first solids, then since the giant impact: tenfolds',
-    hint: 'Each step is ten times longer than the one before: up to the impact counted from the first solids, then from the impact, hours to millions of years.',
+    label: 'Time since the first solids, then since the giant impact: tenfolds, then even steps',
+    hint: 'Each step is ten times longer than the one before: up to the impact counted from the first solids, then from the impact, hours to a hundred million years. From there on to the Hadean’s end, the steps are even.',
   };
 }

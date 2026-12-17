@@ -55,8 +55,27 @@ function storyFindsSchema(oldestMa: number) {
  */
 export const StoryFindsSchema = storyFindsSchema(300);
 
-/** The trees' (#1602), whose first forests are older: finds of the last 541 million years. */
-export const TreeFindsSchema = storyFindsSchema(541);
+/**
+ * The stories whose finds reach into the Palaeozoic, past 300 Ma: the trees' (#1602), from the
+ * first forests, and the four-limbed animals' (#1728), from the first fishes on their line. Finds
+ * of the last 541 million years; the published contracts are the same as when it was the trees'.
+ */
+export const PalaeozoicFindsSchema = storyFindsSchema(541);
+
+/**
+ * The first animals' (#1757), from the Ediacaran on: finds back to the period's start, 635 Ma,
+ * the Weng'an embryo-like fossils (about 609 Ma) the oldest. The same contract as the others',
+ * reaching further back; theirs are unchanged.
+ */
+export const EdiacaranFindsSchema = storyFindsSchema(635);
+
+/**
+ * First life's (#1765), the earliest traces of life: finds back to about 4,400 Ma, the oldest
+ * zircons', the Jack Hills graphite (about 4,100 Ma) the oldest. No plate model reaches so far,
+ * so each place is today's at every step. The same contract as the others', reaching further
+ * back; theirs are unchanged.
+ */
+export const FirstLifeFindsSchema = storyFindsSchema(4400);
 
 export type StoryFinds = v.InferOutput<typeof StoryFindsSchema>;
 export type StoryFindSite = StoryFinds['sites'][number];

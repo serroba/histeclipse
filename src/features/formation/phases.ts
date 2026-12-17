@@ -1,6 +1,7 @@
 /**
  * What the formation clock says happened, and when (#1218): from the Solar System's first solids,
- * through Earth growing and Theia's strike, to the first ocean and the Moon's crust. Where the
+ * through Earth growing and Theia's strike, the Moon gathering, Earth cooling and getting its
+ * ocean (#1731), to the oldest evidence and the Hadean's end. Where the
  * studies disagree (how fast Earth grew, how the impact went, how fast the Moon gathered, how long
  * its magma ocean lasted), it says so and cites each side.
  *
@@ -11,7 +12,11 @@
  */
 
 import { APPROACH, FIRST_SOLIDS_MA } from '../../deepTime/formationClock';
+import { COOLING_CHOICES, DEFAULT_COOLING_MODEL, type CoolingModel } from '../../deepTime/cooling';
+import { OLDEST_WATER_ZIRCON_MA } from '../../deepTime/sketch';
 import { DEFAULT_THEIA_MODEL, type TheiaModel } from '../../deepTime/theia';
+import { RAIN_YEARS } from './coolingModel';
+import { BOILINGS } from './oceanBoiling';
 import type { SourceId } from '../../sources/registry';
 import { phase, type EventPhase } from '../ownTime';
 
@@ -62,7 +67,7 @@ function beforeImpact(fromSolids: (myr: number) => number): readonly EventPhase[
   ];
 }
 
-/** Theia coming in, the impact, and after: timed from the impact. */
+/** Theia's strike and the Moon gathering: timed from the impact. */
 const FROM_IMPACT: readonly EventPhase[] = [
   phase(
     'impact',
@@ -86,11 +91,18 @@ const FROM_IMPACT: readonly EventPhase[] = [
     ['kegerreis2022', 'ida1997', 'salmon2012', 'canup2004'],
   ),
   phase(
+    'rock-vapour',
+    100 * YEAR,
+    'Clouds of rock',
+    'Earth is wrapped in an atmosphere of vaporised rock, its clouds at about 2,500 K raining molten rock at about a metre a day; it cools and condenses within about a thousand years ([Zahnle et al.](zahnle2007)), under two thousand ([Sleep et al.](sleep2001)). Earth keeps its water through the impact, as steam ([Zahnle et al.](zahnle2007)).',
+    ['zahnle2007', 'sleep2001'],
+  ),
+  phase(
     'magma-ocean',
     1000 * YEAR,
-    'Earth’s magma ocean, under steam',
-    'Earth is molten to a great depth, wrapped in an atmosphere of steam and carbon dioxide that holds the heat in.',
-    ['zahnle2007', 'lebrun2013'],
+    'Earth’s magma ocean, under steam: how long it lasts is argued',
+    'Earth is molten to a great depth, its surface at about 1,800 to 2,000 K ([Sleep](sleep2010)), under steam and carbon dioxide that hold the heat in. With little air over it, the melt freezes in about ten thousand years ([Lichtenberg et al.](lichtenberg2021); [Monteux et al.](monteux2016)); under steam, in about a million and a half ([Lebrun et al.](lebrun2013)) or two ([Zahnle et al.](zahnle2007)); under thick steam, about four ([Hamano et al.](hamano2013)). The clock follows the choice on the rail.',
+    ['lebrun2013', 'zahnle2007', 'hamano2013', 'lichtenberg2021', 'monteux2016', 'sleep2010'],
   ),
   phase(
     'moon-recedes',
@@ -98,13 +110,6 @@ const FROM_IMPACT: readonly EventPhase[] = [
     'The Moon draws away: how fast is argued',
     'The tides the Moon raises on Earth slow Earth’s spin and push the Moon outward. With Earth’s mantle molten, the tides were strong: some put the Moon 30 to 40 Earth radii out within millions of years ([Zahnle et al.](zahnle2015); [Farhat et al.](farhat2025)), others only 7 to 9 by the time the magma ocean froze ([Korenaga](korenaga2023)). Drawn between them, about 15 by ten million years; today it is 60.',
     ['zahnle2015', 'farhat2025', 'korenaga2023'],
-  ),
-  phase(
-    'first-ocean',
-    1.5 * MYR,
-    'The first ocean',
-    'As the surface cools and solidifies, the steam rains out into an ocean, about a million and a half years after the impact in one model; a hot ocean under thick carbon dioxide.',
-    ['lebrun2013', 'zahnle2007'],
   ),
   phase(
     'moon-crust',
@@ -115,13 +120,150 @@ const FROM_IMPACT: readonly EventPhase[] = [
   ),
 ];
 
-/** The phases for an impact at `impactMa`; those before it are timed from the first solids. */
+/** Earth cooling, timed from when its surface freezes, `freeze` seconds after the impact. */
+function cooling(freeze: number): readonly EventPhase[] {
+  return [
+    phase(
+      'crust',
+      freeze / 10,
+      'A crust closes over the melt',
+      'As the melt cools, a thin crust forms at about 2,000 K ([Sleep et al.](sleep2001)), breaking up and sinking at first, until it holds. Drawn as rafts that grow and join; their shapes are invented.',
+      ['sleep2001'],
+    ),
+    phase(
+      'rain',
+      freeze,
+      'The steam rains out',
+      'With the surface frozen, the steam condenses (below about 1,800 K under that much water) and rains at about a metre a year until the oceans are back ([Zahnle et al.](zahnle2007)). Today’s oceans are 270 bar of steam ([Zahnle et al.](zahnle2010)), so about 2.7 kilometres of rain: a few thousand years, as after an impact that boils the ocean ([Sleep](sleep2010)).',
+      ['zahnle2007', 'zahnle2010', 'sleep2010'],
+    ),
+    phase(
+      'hot-ocean',
+      freeze + RAIN_SECONDS,
+      'A hot ocean under carbon dioxide',
+      'The ocean lies under about a hundred bar of carbon dioxide that holds it near 500 K, about 230 °C, liquid under that pressure ([Zahnle et al.](zahnle2007); [Sleep et al.](sleep2001)); salty, from the salt the steam had carried ([Zahnle et al.](zahnle2010)). It may have been larger than today’s ([Korenaga](korenaga2021)).',
+      ['zahnle2007', 'sleep2001', 'zahnle2010', 'korenaga2021'],
+    ),
+  ];
+}
+
+/** Where the water came from, and the ocean turning mild: timed from the impact. */
+const WATER_AND_MILD: readonly EventPhase[] = [
+  phase(
+    'water-source',
+    10 * MYR,
+    'Where the water came from: argued',
+    'Most of it, many say, came while Earth grew, in water-rich bodies from the outer asteroid belt ([Morbidelli et al.](morbidelli2000)), about 2% of Earth in carbonaceous-chondrite rock ([Marty](marty2012)), most of it before the giant impact ([Greenwood et al.](greenwood2018)). Others give a late veneer, about half a percent of Earth’s mass added after its core formed, much of its hydrogen ([Wang & Becker](wangBecker2013)); or Earth’s own rock ([Piani et al.](piani2020)). Comets brought at most about 5%, likely far less ([Bekaert et al.](bekaert2020)).',
+    ['morbidelli2000', 'marty2012', 'greenwood2018', 'wangBecker2013', 'piani2020', 'bekaert2020'],
+  ),
+  phase(
+    'mild',
+    20 * MYR,
+    'The ocean cools: how fast is argued',
+    'Carbon dioxide goes into the sea floor and down into the mantle, and the ocean cools: within about ten million years if the sea floor sinks fast, many tens of millions if not ([Zahnle et al.](zahnle2007)); over 20 to 120 million ([Sleep](sleep2010)). Under a Sun only about 70% as bright as today’s, some models then freeze it over, near 259 K by 4.3 billion years ago ([Kadoya et al.](kadoya2020); [Sleep & Zahnle](sleepZahnle2001)). Drawn mild by twenty million years.',
+    ['zahnle2007', 'sleep2010', 'kadoya2020', 'sleepZahnle2001'],
+  ),
+];
+
+/** The oldest evidence, and the impacts that kept coming: dated, timed from an impact at `impactMa`. */
+function evidence(impactMa: number, afterOcean: number): readonly EventPhase[] {
+  const at = (ma: number): number => (impactMa - ma) * MYR;
+  const zircon = at(OLDEST_WATER_ZIRCON_MA);
+  return [
+    phase(
+      'oldest-water',
+      // A zircon older than the impact (the young date) is said as the ocean forms.
+      Math.max(zircon, afterOcean),
+      'The oldest sign of water',
+      `A zircon from the Jack Hills of Western Australia, 4,404 million years old, grew from rock altered by liquid water near the surface ([Wilde et al.](wilde2001)); zircons through to 4,000 million suggest a temperate surface ([Valley et al.](valley2002)), though not how warm ([Sleep](sleep2010)).${zircon < afterOcean ? ' With the impact dated as on the rail, this zircon is older than the impact: the camps disagree on what the dates measure.' : ''}`,
+      ['wilde2001', 'valley2002', 'sleep2010', 'catlingZahnle2020'],
+    ),
+    phase(
+      'hydrosphere',
+      at(4300),
+      'Water at the surface',
+      'Zircons from 4,280 to 3,910 million years old keep oxygen from rock altered by liquid water near the surface: a hydrosphere by 4,300 million years ago ([Mojzsis et al.](mojzsis2001)).',
+      ['mojzsis2001'],
+    ),
+    phase(
+      'bombardment',
+      at(4200),
+      'The impacts keep coming: how many is argued',
+      'Bodies over 400 to 500 km across would boil the whole ocean, which then rains back over a few thousand years ([Sleep](sleep2010); [Sleep et al.](sleep1989)): from none to four such, before about 3,800 million years ago ([Zahnle et al.](zahnle2007)); oceans boiled again and again until about 4,000 million ([Marchi et al.](marchi2014)). Whether a late spike of impacts came 4,200 to 3,500 million years ago ([Bottke & Norman](bottkeNorman2017)) or the impacts only waned ([Boehnke & Harrison](boehnkeHarrison2016); [Morbidelli et al.](morbidelli2018)) is argued. Drawn: an impact boiling the ocean here, and another later, at dates invented.',
+      [
+        'sleep2010',
+        'sleep1989',
+        'zahnle2007',
+        'marchi2014',
+        'bottkeNorman2017',
+        'boehnkeHarrison2016',
+        'morbidelli2018',
+      ],
+    ),
+    phase(
+      'ocean-boils-again',
+      at(BOILINGS[1]?.ma ?? 4100),
+      'The ocean boiled away, and raining back',
+      'Another body some 400 to 500 km across strikes: the ocean boils off into steam, the rock under it bared and hot, and the steam then rains back at about a metre a year, as hot rain near 350 °C, the surface clement again in a few thousand years ([Sleep](sleep2010)). Any life then would have had to survive deep in the rock ([Sleep et al.](sleep1989)). Oceans boiled like this until about 4,000 million years ago ([Marchi et al.](marchi2014)). The date is invented; the boiling, a few thousand years, is drawn over a few seconds.',
+      ['sleep2010', 'sleep1989', 'marchi2014'],
+    ),
+    phase(
+      'oldest-rocks',
+      at(4035),
+      'The oldest rocks, and the Hadean’s end',
+      'The Acasta Gneiss of northwestern Canada, 4,000 to 4,030 million years old, is the oldest rock known ([Bowring & Williams](bowringWilliams1999)); the Hadean ends 4,031 million years ago ([Cohen et al.](cohen2013)). Land stood above the ocean perhaps only as islands ([Korenaga](korenaga2021)).',
+      ['bowringWilliams1999', 'cohen2013', 'korenaga2021'],
+    ),
+  ];
+}
+
+/** Seconds the steam takes to rain out. */
+const RAIN_SECONDS = RAIN_YEARS * YEAR;
+
+/**
+ * The phases for an impact at `impactMa`, Earth's surface freezing as `cool` has it; those before
+ * the impact are timed from the first solids, the oldest evidence by its date. In time order.
+ */
 export function formationPhases(
   impactMa: number,
   theia: TheiaModel = DEFAULT_THEIA_MODEL,
+  cool: CoolingModel = DEFAULT_COOLING_MODEL,
 ): readonly EventPhase[] {
   const before = FIRST_SOLIDS_MA - impactMa;
-  return [...beforeImpact((myr) => (myr - before) * MYR), coming(theia), ...FROM_IMPACT];
+  const freeze = COOLING_CHOICES[cool].years * YEAR;
+  return [
+    ...beforeImpact((myr) => (myr - before) * MYR),
+    coming(theia),
+    ...FROM_IMPACT,
+    ...cooling(freeze),
+    ...WATER_AND_MILD,
+    ...evidence(impactMa, freeze + RAIN_SECONDS),
+  ].sort((a, b) => a.from - b.from);
+}
+
+/**
+ * The moments its play lingers at to be read (#1731), seconds since the impact: from the crust
+ * closing over the melt to the oldest rocks.
+ */
+export function formationLingers(
+  phases: readonly EventPhase[],
+  firstIcyStrike: number | null = null,
+): readonly number[] {
+  const keys = new Set([
+    'crust',
+    'rain',
+    'hot-ocean',
+    'water-source',
+    'mild',
+    'oldest-water',
+    'hydrosphere',
+    'bombardment',
+    'ocean-boils-again',
+    'oldest-rocks',
+  ]);
+  const at = phases.filter((each) => keys.has(each.id)).map((each) => each.from);
+  // The delivered water's first icy strike on the ocean (#1732).
+  return (firstIcyStrike === null ? at : [...at, firstIcyStrike]).sort((a, b) => a - b);
 }
 
 /** How Theia comes in, in the scenario chosen (#1220). */

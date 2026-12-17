@@ -15,6 +15,17 @@ import { airFeature, platesFeature } from './deepSurfaces';
 import { FEATHERS_STORY, feathersFeature } from './feathers';
 import { FLOWERS_STORY, flowersFeature } from './flowers';
 import { TREES_STORY, treesFeature } from './trees';
+import { TETRAPODS_STORY, tetrapodsFeature } from './tetrapods';
+import { SEA_RETURNS_STORY, seaReturnsFeature } from './seaReturns';
+import { FIRST_ANIMALS_STORY, firstAnimalsFeature } from './firstAnimals';
+import { SYNAPSIDS_STORY, synapsidsFeature } from './synapsids';
+import { FLIGHT_STORY, flightFeature } from './flight';
+import { FIRST_LIFE_STORY, firstLifeFeature } from './firstLife';
+import { DINOSAURS_STORY, dinosaursFeature } from './dinosaurs';
+import { REEFS_STORY, reefsFeature } from './reefs';
+import { HORSES_STORY, horsesFeature } from './horses';
+import { GRASSLANDS_STORY, grasslandsFeature } from './grasslands';
+import { APES_STORY, apesFeature } from './apes';
 import { fossilsFeature } from './fossils';
 import { genomesFeature } from './genomes';
 import { humansFeature } from './humans';
@@ -58,7 +69,22 @@ export function earthShaderFor(
 }
 
 /** The features' stories the animals' finder offers above the animals (#1575). */
-export const FINDER_STORIES: readonly FinderStory[] = [FEATHERS_STORY, FLOWERS_STORY, TREES_STORY];
+export const FINDER_STORIES: readonly FinderStory[] = [
+  FEATHERS_STORY,
+  FLOWERS_STORY,
+  TREES_STORY,
+  TETRAPODS_STORY,
+  SEA_RETURNS_STORY,
+  FIRST_ANIMALS_STORY,
+  SYNAPSIDS_STORY,
+  FLIGHT_STORY,
+  FIRST_LIFE_STORY,
+  DINOSAURS_STORY,
+  REEFS_STORY,
+  HORSES_STORY,
+  GRASSLANDS_STORY,
+  APES_STORY,
+];
 
 export const FEATURES: readonly Feature[] = [
   // First, in this order: their names and markers go on the globe before the others', as they did.
@@ -68,6 +94,17 @@ export const FEATURES: readonly Feature[] = [
   feathersFeature,
   flowersFeature,
   treesFeature,
+  tetrapodsFeature,
+  seaReturnsFeature,
+  firstAnimalsFeature,
+  synapsidsFeature,
+  flightFeature,
+  firstLifeFeature,
+  dinosaursFeature,
+  reefsFeature,
+  horsesFeature,
+  grasslandsFeature,
+  apesFeature,
   snowballFeature,
   spacecraftFeature,
   asteroidsFeature,

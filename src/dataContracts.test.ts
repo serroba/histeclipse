@@ -148,7 +148,12 @@ import { GenomesSchema } from './data/humanGenomes';
 import { RoutesSchema } from './data/humanRoutes';
 import { SpeciesSchema } from './data/humanSpecies';
 import { ExtinctionSitesSchema } from './data/extinctions';
-import { StoryFindsSchema, TreeFindsSchema } from './data/storyFinds';
+import {
+  EdiacaranFindsSchema,
+  FirstLifeFindsSchema,
+  StoryFindsSchema,
+  PalaeozoicFindsSchema,
+} from './data/storyFinds';
 import { SnowballSitesSchema } from './data/snowball';
 import { CaveDatesSchema } from './data/caveDates';
 import { CavesSchema } from './data/caves';
@@ -335,8 +340,96 @@ const CONTRACTS: readonly Contract[] = [
     title: 'Places of the trees’ finds',
     description:
       'Where each fossil forest, trunk, wood or living tree of an old branch was found, from its paper, the Paleobiology Database or, where neither gives one, the town its paper names; each place with its position every 5 million years back on the PALEOMAP reconstruction.',
-    schema: TreeFindsSchema,
+    schema: PalaeozoicFindsSchema,
     files: ['trees.json'],
+  },
+  {
+    id: 'tetrapods',
+    title: 'Places of the four-limbed animals’ finds',
+    description:
+      'Where each find of the four-limbed animals’ story was made, from the fishes on their line to the first egg-layers on land: from its paper, the Paleobiology Database or, where neither gives the place its paper names, OpenStreetMap or a geotagged photograph of the site; each place with its position every 5 million years back on the PALEOMAP reconstruction.',
+    schema: PalaeozoicFindsSchema,
+    files: ['tetrapods.json'],
+  },
+  {
+    id: 'sea-returns',
+    title: 'Places of the finds of the animals that went back to the sea',
+    description:
+      'Where each find of the Back to the water story was made, from the sea reptiles of the Triassic to the whales, sea cows, seals and sea birds: from its paper, the Paleobiology Database or, for one whose paper names two places but keeps its point with the museum, OpenStreetMap; each place with its position every 5 million years back on the PALEOMAP reconstruction.',
+    schema: StoryFindsSchema,
+    files: ['sea-returns.json'],
+  },
+  {
+    id: 'first-animals',
+    title: 'Places of the first animals’ finds',
+    description:
+      'Where each find of the First animals story was made, from the Ediacaran’s fronds and embryo-like fossils to the Cambrian explosion’s lagerstätten: from its paper, a later paper or the Paleobiology Database; each place with its position every 5 million years back on the PALEOMAP reconstruction, and, older than the elevation maps (540 Ma), on the Cao 2024 plate model, the continents the globe draws there.',
+    schema: EdiacaranFindsSchema,
+    files: ['first-animals.json'],
+  },
+  {
+    id: 'synapsids',
+    title: 'Places of the road to mammals’ finds',
+    description:
+      'Where each find of The road to mammals story was made, from the first synapsids of the coal forests to the Early Cretaceous mammals: from its paper, the Paleobiology Database or, where neither gives a point, the town its paper names from OpenStreetMap; each place with its position every 5 million years back on the PALEOMAP reconstruction.',
+    schema: PalaeozoicFindsSchema,
+    files: ['synapsids.json'],
+  },
+  {
+    id: 'flight',
+    title: 'Places of Flight, four times’ finds',
+    description:
+      'Where each find of the Flight, four times story was made, from the argued Devonian jaws of Rhyniognatha and the first winged insects to the bats of the Eocene: from its paper or the Paleobiology Database; each place with its position every 5 million years back on the PALEOMAP reconstruction.',
+    schema: PalaeozoicFindsSchema,
+    files: ['flight.json'],
+  },
+  {
+    id: 'first-life',
+    title: 'Places of First life’s finds',
+    description:
+      'Where each find of the First life story was made, the earliest traces of life from the Jack Hills graphite, about 4,100 million years ago, to the whiff of oxygen before the Great Oxidation: from its paper, a paper on the same rocks, the Paleobiology Database or OpenStreetMap; each place where it lies today, unmoved at every step back, since no plate model reaches this far back.',
+    schema: FirstLifeFindsSchema,
+    files: ['first-life.json'],
+  },
+  {
+    id: 'dinosaurs',
+    title: 'Places of the dinosaurs’ finds',
+    description:
+      'Where each find of the dinosaurs story was made, from the footprints of their first kin in the Early Triassic to the impact’s day at Tanis: from its paper, the Paleobiology Database or OpenStreetMap; each place with its position every 5 million years back on the PALEOMAP reconstruction.',
+    schema: StoryFindsSchema,
+    files: ['dinosaurs.json'],
+  },
+  {
+    id: 'reefs',
+    title: 'Places of the reef builders’ finds',
+    description:
+      'Where each find of the Reef builders story was made, from the Cambrian archaeocyath reefs of Siberia to the bleaching of today’s corals: from its paper, the Paleobiology Database or OpenStreetMap; each place with its position every 5 million years back on the PALEOMAP reconstruction.',
+    schema: PalaeozoicFindsSchema,
+    files: ['reefs.json'],
+  },
+  {
+    id: 'horses',
+    title: 'Places of the horses’ finds',
+    description:
+      'Where each find of the Horses, not a straight line story was made, from the PETM to the horses of the Plains in the 17th century: from its paper, the Paleobiology Database or OpenStreetMap; each place with its position every 5 million years back on the PALEOMAP reconstruction.',
+    schema: StoryFindsSchema,
+    files: ['horses.json'],
+  },
+  {
+    id: 'grasslands',
+    title: 'Places of the grasslands’ finds',
+    description:
+      'Where each find of the Grasses and grasslands story was made, from grass on a dinosaur’s teeth in the Early Cretaceous to C4 grasses on the Great Plains since the last glaciation: from its paper, PANGAEA, the Paleobiology Database or Wikidata; each place with its position every 5 million years back on the PALEOMAP reconstruction, a drilling site carried with the coast it lies off.',
+    schema: StoryFindsSchema,
+    files: ['grasslands.json'],
+  },
+  {
+    id: 'apes',
+    title: 'Places of the apes before Homo’s finds',
+    description:
+      'Where each find of the Our ape ancestors before Homo story was made, from Danuvius, an ape outside the hominins, about 12 million years ago, through Toumaï, Orrorin, Ardi, the Laetoli footprints, Lucy and Little Foot, to Australopithecus sediba about 2 million years ago: from an audited dataset of hominin localities, the papers, the Paleobiology Database or the World Heritage list; each place with its position every 5 million years back on the PALEOMAP reconstruction.',
+    schema: StoryFindsSchema,
+    files: ['apes.json'],
   },
   {
     id: 'snowball',

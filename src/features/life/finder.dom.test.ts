@@ -8,6 +8,17 @@ import { parseLife, type LifeData, type LifeNode } from '../../data/lifeStories'
 import { FEATHERS_STORY } from '../feathers';
 import { FLOWERS_STORY } from '../flowers';
 import { TREES_STORY } from '../trees';
+import { TETRAPODS_STORY } from '../tetrapods';
+import { SEA_RETURNS_STORY } from '../seaReturns';
+import { FIRST_ANIMALS_STORY } from '../firstAnimals';
+import { SYNAPSIDS_STORY } from '../synapsids';
+import { FLIGHT_STORY } from '../flight';
+import { FIRST_LIFE_STORY } from '../firstLife';
+import { DINOSAURS_STORY } from '../dinosaurs';
+import { REEFS_STORY } from '../reefs';
+import { HORSES_STORY } from '../horses';
+import { GRASSLANDS_STORY } from '../grasslands';
+import { APES_STORY } from '../apes';
 import type { FinderStory } from '../feature';
 import { createLifeFinder, described, storyAsked } from './finder';
 import { loadLifePictures, type LifePictures } from './lifePictures';
@@ -354,5 +365,498 @@ describe('the Trees story beside the others (#1602)', () => {
     await settled();
     dialog.querySelector<HTMLButtonElement>('[data-story="trees"]')?.click();
     expect(onStory).toHaveBeenCalledExactlyOnceWith(TREES_STORY);
+  });
+});
+
+describe('the Four-limbed animals story beside the others (#1728)', () => {
+  const withAll = () =>
+    opened(undefined, undefined, [FEATHERS_STORY, FLOWERS_STORY, TREES_STORY, TETRAPODS_STORY]);
+
+  it('offers all four before anything is typed, the four-limbed animals’ last', async () => {
+    const { finder, stories } = withAll();
+    finder.open();
+    await settled();
+    expect(stories()).toEqual(['Feathered animals', 'Flowers', 'Trees', 'Four-limbed animals']);
+  });
+
+  it('offers Four-limbed animals for words about tetrapods and limbs, and not for trees', async () => {
+    const { finder, stories, type } = withAll();
+    finder.open();
+    await settled();
+    for (const query of ['tetrapod', 'Tetrapods', 'four-limbed', 'fins to limbs', 'Tiktaalik']) {
+      type(query);
+      expect(stories(), query).toEqual(['Four-limbed animals']);
+    }
+    type('forest');
+    expect(stories()).toEqual(['Trees']);
+  });
+
+  it('hands on the Four-limbed animals story chosen', async () => {
+    const { finder, dialog, onStory } = withAll();
+    finder.open();
+    await settled();
+    dialog.querySelector<HTMLButtonElement>('[data-story="tetrapods"]')?.click();
+    expect(onStory).toHaveBeenCalledExactlyOnceWith(TETRAPODS_STORY);
+  });
+});
+
+describe('the Back to the water story beside the others (#1753)', () => {
+  const withAll = () =>
+    opened(undefined, undefined, [
+      FEATHERS_STORY,
+      FLOWERS_STORY,
+      TREES_STORY,
+      TETRAPODS_STORY,
+      SEA_RETURNS_STORY,
+    ]);
+
+  it('offers all five before anything is typed, Back to the water last', async () => {
+    const { finder, stories } = withAll();
+    finder.open();
+    await settled();
+    expect(stories()).toEqual([
+      'Feathered animals',
+      'Flowers',
+      'Trees',
+      'Four-limbed animals',
+      'Back to the water',
+    ]);
+  });
+
+  it('offers Back to the water for words about the sea’s returns, and not for tetrapods', async () => {
+    const { finder, stories, type } = withAll();
+    finder.open();
+    await settled();
+    for (const query of ['back to the sea', 'Ichthyosaur', 'whale', 'plesiosaur', 'Mosasaur']) {
+      type(query);
+      expect(stories(), query).toEqual(['Back to the water']);
+    }
+    type('tetrapod');
+    expect(stories()).toEqual(['Four-limbed animals']);
+  });
+
+  it('hands on the Back to the water story chosen', async () => {
+    const { finder, dialog, onStory } = withAll();
+    finder.open();
+    await settled();
+    dialog.querySelector<HTMLButtonElement>('[data-story="seaReturns"]')?.click();
+    expect(onStory).toHaveBeenCalledExactlyOnceWith(SEA_RETURNS_STORY);
+  });
+});
+
+describe('the First animals story beside the others (#1757)', () => {
+  const withAll = () =>
+    opened(undefined, undefined, [
+      FEATHERS_STORY,
+      FLOWERS_STORY,
+      TREES_STORY,
+      TETRAPODS_STORY,
+      SEA_RETURNS_STORY,
+      FIRST_ANIMALS_STORY,
+    ]);
+
+  it('offers all six before anything is typed, First animals last', async () => {
+    const { finder, stories } = withAll();
+    finder.open();
+    await settled();
+    expect(stories()).toEqual([
+      'Feathered animals',
+      'Flowers',
+      'Trees',
+      'Four-limbed animals',
+      'Back to the water',
+      'First animals',
+    ]);
+  });
+
+  it('offers First animals for words about the first animals, and not for whales', async () => {
+    const { finder, stories, type } = withAll();
+    finder.open();
+    await settled();
+    for (const query of ['Cambrian explosion', 'Dickinsonia', 'ediacaran', 'Burgess Shale']) {
+      type(query);
+      expect(stories(), query).toEqual(['First animals']);
+    }
+    type('whale');
+    expect(stories()).toEqual(['Back to the water']);
+  });
+
+  it('hands on the First animals story chosen', async () => {
+    const { finder, dialog, onStory } = withAll();
+    finder.open();
+    await settled();
+    dialog.querySelector<HTMLButtonElement>('[data-story="firstAnimals"]')?.click();
+    expect(onStory).toHaveBeenCalledExactlyOnceWith(FIRST_ANIMALS_STORY);
+  });
+});
+
+describe('The road to mammals beside the others (#1759)', () => {
+  const withAll = () =>
+    opened(undefined, undefined, [
+      FEATHERS_STORY,
+      FLOWERS_STORY,
+      TREES_STORY,
+      TETRAPODS_STORY,
+      SEA_RETURNS_STORY,
+      FIRST_ANIMALS_STORY,
+      SYNAPSIDS_STORY,
+    ]);
+
+  it('offers all seven before anything is typed, The road to mammals last', async () => {
+    const { finder, stories } = withAll();
+    finder.open();
+    await settled();
+    expect(stories()).toEqual([
+      'Feathered animals',
+      'Flowers',
+      'Trees',
+      'Four-limbed animals',
+      'Back to the water',
+      'First animals',
+      'The road to mammals',
+    ]);
+  });
+
+  it('offers The road to mammals for words about synapsids and their ears, and not for tetrapods', async () => {
+    const { finder, stories, type } = withAll();
+    finder.open();
+    await settled();
+    for (const query of ['synapsid', 'Dimetrodon', 'Lystrosaurus', 'middle ear', 'Morganucodon']) {
+      type(query);
+      expect(stories(), query).toEqual(['The road to mammals']);
+    }
+    type('tetrapod');
+    expect(stories()).toEqual(['Four-limbed animals']);
+  });
+
+  it('hands on The road to mammals chosen', async () => {
+    const { finder, dialog, onStory } = withAll();
+    finder.open();
+    await settled();
+    dialog.querySelector<HTMLButtonElement>('[data-story="synapsids"]')?.click();
+    expect(onStory).toHaveBeenCalledExactlyOnceWith(SYNAPSIDS_STORY);
+  });
+});
+
+describe('Flight, four times beside the others (#1763)', () => {
+  const withAll = () =>
+    opened(undefined, undefined, [
+      FEATHERS_STORY,
+      FLOWERS_STORY,
+      TREES_STORY,
+      TETRAPODS_STORY,
+      SEA_RETURNS_STORY,
+      FIRST_ANIMALS_STORY,
+      SYNAPSIDS_STORY,
+      FLIGHT_STORY,
+    ]);
+
+  it('offers all eight before anything is typed, Flight, four times last', async () => {
+    const { finder, stories } = withAll();
+    finder.open();
+    await settled();
+    expect(stories()).toEqual([
+      'Feathered animals',
+      'Flowers',
+      'Trees',
+      'Four-limbed animals',
+      'Back to the water',
+      'First animals',
+      'The road to mammals',
+      'Flight, four times',
+    ]);
+  });
+
+  it('offers Flight, four times for words about flight, pterosaurs and bats, and not for flowers', async () => {
+    const { finder, stories, type } = withAll();
+    finder.open();
+    await settled();
+    for (const query of ['flight', 'pterosaur', 'Meganeura', 'echolocation', 'Quetzalcoatlus']) {
+      type(query);
+      expect(stories(), query).toEqual(['Flight, four times']);
+    }
+    type('flowering');
+    expect(stories()).toEqual(['Flowers']);
+  });
+
+  it('hands on Flight, four times chosen', async () => {
+    const { finder, dialog, onStory } = withAll();
+    finder.open();
+    await settled();
+    dialog.querySelector<HTMLButtonElement>('[data-story="flight"]')?.click();
+    expect(onStory).toHaveBeenCalledExactlyOnceWith(FLIGHT_STORY);
+  });
+});
+
+describe('First life beside the others (#1765)', () => {
+  const withAll = () =>
+    opened(undefined, undefined, [
+      FEATHERS_STORY,
+      FLOWERS_STORY,
+      TREES_STORY,
+      TETRAPODS_STORY,
+      SEA_RETURNS_STORY,
+      FIRST_ANIMALS_STORY,
+      SYNAPSIDS_STORY,
+      FLIGHT_STORY,
+      FIRST_LIFE_STORY,
+    ]);
+
+  it('offers all nine before anything is typed, First life last', async () => {
+    const { finder, stories } = withAll();
+    finder.open();
+    await settled();
+    expect(stories().at(-1)).toBe('First life');
+    expect(stories()).toHaveLength(9);
+  });
+
+  it('offers First life for words about the earliest life, and not for flight', async () => {
+    const { finder, stories, type } = withAll();
+    finder.open();
+    await settled();
+    for (const query of ['first life', 'stromatolite', 'LUCA', 'Strelley Pool', 'Apex chert']) {
+      type(query);
+      expect(stories(), query).toEqual(['First life']);
+    }
+    type('pterosaur');
+    expect(stories()).toEqual(['Flight, four times']);
+  });
+
+  it('hands on First life chosen', async () => {
+    const { finder, dialog, onStory } = withAll();
+    finder.open();
+    await settled();
+    dialog.querySelector<HTMLButtonElement>('[data-story="firstLife"]')?.click();
+    expect(onStory).toHaveBeenCalledExactlyOnceWith(FIRST_LIFE_STORY);
+  });
+});
+
+describe('The dinosaurs beside the others (#1767)', () => {
+  const withAll = () =>
+    opened(undefined, undefined, [
+      FEATHERS_STORY,
+      FLOWERS_STORY,
+      TREES_STORY,
+      TETRAPODS_STORY,
+      SEA_RETURNS_STORY,
+      FIRST_ANIMALS_STORY,
+      SYNAPSIDS_STORY,
+      FLIGHT_STORY,
+      FIRST_LIFE_STORY,
+      DINOSAURS_STORY,
+    ]);
+
+  it('offers all ten before anything is typed, the dinosaurs last', async () => {
+    const { finder, stories } = withAll();
+    finder.open();
+    await settled();
+    expect(stories().at(-1)).toBe('The dinosaurs');
+    expect(stories()).toHaveLength(10);
+  });
+
+  it('offers the dinosaurs for words about them, and not for feathers', async () => {
+    const { finder, stories, type } = withAll();
+    finder.open();
+    await settled();
+    for (const query of ['Triceratops', 'Ornithoscelida', 'Ischigualasto', 'sauropod', 'Tanis']) {
+      type(query);
+      expect(stories(), query).toEqual(['The dinosaurs']);
+    }
+    type('feathered');
+    expect(stories()).toEqual(['Feathered animals']);
+  });
+
+  it('hands on the dinosaurs chosen', async () => {
+    const { finder, dialog, onStory } = withAll();
+    finder.open();
+    await settled();
+    dialog.querySelector<HTMLButtonElement>('[data-story="dinosaurs"]')?.click();
+    expect(onStory).toHaveBeenCalledExactlyOnceWith(DINOSAURS_STORY);
+  });
+});
+
+describe('The reef builders beside the others (#1770)', () => {
+  const withAll = () =>
+    opened(undefined, undefined, [
+      FEATHERS_STORY,
+      FLOWERS_STORY,
+      TREES_STORY,
+      TETRAPODS_STORY,
+      SEA_RETURNS_STORY,
+      FIRST_ANIMALS_STORY,
+      SYNAPSIDS_STORY,
+      FLIGHT_STORY,
+      FIRST_LIFE_STORY,
+      DINOSAURS_STORY,
+      REEFS_STORY,
+    ]);
+
+  it('offers all eleven before anything is typed, the reef builders last', async () => {
+    const { finder, stories } = withAll();
+    finder.open();
+    await settled();
+    expect(stories().at(-1)).toBe('Reef builders');
+    expect(stories()).toHaveLength(11);
+  });
+
+  it('offers the reef builders for words about them, and not for dinosaurs', async () => {
+    const { finder, stories, type } = withAll();
+    finder.open();
+    await settled();
+    for (const query of ['coral reef', 'rudist', 'archaeocyath', 'Capitan', 'stromatoporoid']) {
+      type(query);
+      expect(stories(), query).toEqual(['Reef builders']);
+    }
+    type('Triceratops');
+    expect(stories()).toEqual(['The dinosaurs']);
+  });
+
+  it('hands on the reef builders chosen', async () => {
+    const { finder, dialog, onStory } = withAll();
+    finder.open();
+    await settled();
+    dialog.querySelector<HTMLButtonElement>('[data-story="reefs"]')?.click();
+    expect(onStory).toHaveBeenCalledExactlyOnceWith(REEFS_STORY);
+  });
+});
+
+describe('The horses beside the others (#1772)', () => {
+  const withAll = () =>
+    opened(undefined, undefined, [
+      FEATHERS_STORY,
+      FLOWERS_STORY,
+      TREES_STORY,
+      TETRAPODS_STORY,
+      SEA_RETURNS_STORY,
+      FIRST_ANIMALS_STORY,
+      SYNAPSIDS_STORY,
+      FLIGHT_STORY,
+      FIRST_LIFE_STORY,
+      DINOSAURS_STORY,
+      REEFS_STORY,
+      HORSES_STORY,
+    ]);
+
+  it('offers all twelve before anything is typed, the horses last', async () => {
+    const { finder, stories } = withAll();
+    finder.open();
+    await settled();
+    expect(stories().at(-1)).toBe('Horses, not a straight line');
+    expect(stories()).toHaveLength(12);
+  });
+
+  it('offers the horses for words about them, and not for reefs', async () => {
+    const { finder, stories, type } = withAll();
+    finder.open();
+    await settled();
+    for (const query of ['Eohippus', 'Hipparion', 'Botai', 'Przewalski', 'horse domestication']) {
+      type(query);
+      expect(stories(), query).toEqual(['Horses, not a straight line']);
+    }
+    type('rudist');
+    expect(stories()).toEqual(['Reef builders']);
+  });
+
+  it('hands on the horses chosen', async () => {
+    const { finder, dialog, onStory } = withAll();
+    finder.open();
+    await settled();
+    dialog.querySelector<HTMLButtonElement>('[data-story="horses"]')?.click();
+    expect(onStory).toHaveBeenCalledExactlyOnceWith(HORSES_STORY);
+  });
+});
+
+describe('The grasslands beside the others (#1781)', () => {
+  const withAll = () =>
+    opened(undefined, undefined, [
+      FEATHERS_STORY,
+      FLOWERS_STORY,
+      TREES_STORY,
+      TETRAPODS_STORY,
+      SEA_RETURNS_STORY,
+      FIRST_ANIMALS_STORY,
+      SYNAPSIDS_STORY,
+      FLIGHT_STORY,
+      FIRST_LIFE_STORY,
+      DINOSAURS_STORY,
+      REEFS_STORY,
+      HORSES_STORY,
+      GRASSLANDS_STORY,
+    ]);
+
+  it('offers all thirteen before anything is typed, the grasslands last', async () => {
+    const { finder, stories } = withAll();
+    finder.open();
+    await settled();
+    expect(stories().at(-1)).toBe('Grasses and grasslands');
+    expect(stories()).toHaveLength(13);
+  });
+
+  it('offers the grasslands for words about them, and not for horses', async () => {
+    const { finder, stories, type } = withAll();
+    finder.open();
+    await settled();
+    for (const query of ['grassland', 'phytoliths', 'savanna', 'C4 grasses', 'Pikermi']) {
+      type(query);
+      expect(stories(), query).toEqual(['Grasses and grasslands']);
+    }
+    type('Botai');
+    expect(stories()).toEqual(['Horses, not a straight line']);
+  });
+
+  it('hands on the grasslands chosen', async () => {
+    const { finder, dialog, onStory } = withAll();
+    finder.open();
+    await settled();
+    dialog.querySelector<HTMLButtonElement>('[data-story="grasslands"]')?.click();
+    expect(onStory).toHaveBeenCalledExactlyOnceWith(GRASSLANDS_STORY);
+  });
+});
+
+describe('The apes before Homo beside the others (#1786)', () => {
+  const withAll = () =>
+    opened(undefined, undefined, [
+      FEATHERS_STORY,
+      FLOWERS_STORY,
+      TREES_STORY,
+      TETRAPODS_STORY,
+      SEA_RETURNS_STORY,
+      FIRST_ANIMALS_STORY,
+      SYNAPSIDS_STORY,
+      FLIGHT_STORY,
+      FIRST_LIFE_STORY,
+      DINOSAURS_STORY,
+      REEFS_STORY,
+      HORSES_STORY,
+      GRASSLANDS_STORY,
+      APES_STORY,
+    ]);
+
+  it('offers all fourteen before anything is typed, the apes last', async () => {
+    const { finder, stories } = withAll();
+    finder.open();
+    await settled();
+    expect(stories().at(-1)).toBe('Our ape ancestors before Homo');
+    expect(stories()).toHaveLength(14);
+  });
+
+  it('offers the apes for words about them, and not for grass', async () => {
+    const { finder, stories, type } = withAll();
+    finder.open();
+    await settled();
+    for (const query of ['Lucy', 'Laetoli', 'bipedalism', 'Australopithecus', 'Toumai']) {
+      type(query);
+      expect(stories(), query).toEqual(['Our ape ancestors before Homo']);
+    }
+    type('phytoliths');
+    expect(stories()).toEqual(['Grasses and grasslands']);
+  });
+
+  it('hands on the apes chosen', async () => {
+    const { finder, dialog, onStory } = withAll();
+    finder.open();
+    await settled();
+    dialog.querySelector<HTMLButtonElement>('[data-story="apes"]')?.click();
+    expect(onStory).toHaveBeenCalledExactlyOnceWith(APES_STORY);
   });
 });

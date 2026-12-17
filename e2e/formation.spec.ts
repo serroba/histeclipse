@@ -52,13 +52,21 @@ test('playing the aeons from their oldest moment opens on Earth and the Moon for
     await expect(globe).toHaveAttribute('data-formation-impact', 'moon', { timeout: 30_000 });
     await expect(clock.locator('.strike-clock-drawn')).toContainText('Illustration:');
   });
+  await test.step('When they move it on to near the Hadean’s end, the clock now running there, and play (#1731)', async () => {
+    const range = clock.locator('.strike-clock-range');
+    const end = Number(await range.getAttribute('max'));
+    await range.fill(String(end * 0.995));
+    await expect(clock.locator('.strike-clock-when')).toHaveText(/million years after/);
+    // Moving it holds the clock; play goes on from there.
+    await clock.getByRole('button', { name: 'Play', exact: true }).click();
+  });
   await test.step('Then at its end it hands back to deep time, which plays on through the aeons', async () => {
     await expect(clock).toBeHidden({ timeout: 30_000 });
     await expect(globe).not.toHaveAttribute('data-formation-clock');
     await expect(globe).toHaveAttribute('data-formation-impact', 'off');
     await expect(globe).toHaveAttribute('data-formation-disc', 'off');
     await expect(bar.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
-    await expect.poll(() => maOf(page.url()), { timeout: 30_000 }).toBeLessThan(4500);
+    await expect.poll(() => maOf(page.url()), { timeout: 30_000 }).toBeLessThan(4031);
   });
   expect(problems).toEqual([]);
 });
@@ -80,11 +88,11 @@ test('closing the formation clock skips to after it, and deep time plays on (#12
     await expect(clock).toHaveAttribute('data-phase', 'theia', { timeout: 20_000 });
     await expect(page.getByTestId('globe')).toHaveAttribute('data-formation-impact', 'theia');
   });
-  await test.step('When they close the clock, Then deep time plays on from 10 million years after the impact', async () => {
+  await test.step('When they close the clock, Then deep time plays on from the Hadean’s end (#1731)', async () => {
     await clock.getByRole('button', { name: 'Close' }).click();
     await expect(clock).toBeHidden();
     await expect(bar.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
-    await expect.poll(() => maOf(page.url())).toBeLessThanOrEqual(4340);
+    await expect.poll(() => maOf(page.url())).toBeLessThanOrEqual(4031);
   });
   expect(problems).toEqual([]);
 });
@@ -255,9 +263,50 @@ test('after the impact the clock comes in close to watch Earth cool: melt, crust
       'Earth’s cooling is drawn close up',
     );
   });
+  await test.step('Above the slider, the surface temperature: the models, and what the zircons say (#1733)', async () => {
+    // On a phone the clock opens folded: its words and records a tap away (#1243).
+    const more = clock.getByRole('button', { name: 'More' });
+    if (await more.isVisible()) await more.click();
+    const picks = clock.getByRole('group', { name: 'Measured record' });
+    await expect(picks.getByRole('button', { name: 'Magma to ice' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await picks.getByRole('button', { name: 'The ocean' }).click();
+    await expect(
+      clock.getByText('Earth’s surface temperature once the ocean is down'),
+    ).toBeVisible();
+  });
   await test.step('Closed, the cooling is taken away', async () => {
     await clock.getByRole('button', { name: 'Close' }).click();
     await expect(globe).toHaveAttribute('data-cooling-skin', 'off');
+  });
+  expect(problems).toEqual([]);
+});
+
+test('late in the Hadean an impact boils the ocean away, and it rains back (#1732)', async ({
+  page,
+}) => {
+  test.slow();
+  const problems = collectProblems(page);
+  const globe = page.getByTestId('globe');
+  const clock = page.getByRole('dialog', { name: 'Earth and the Moon forming, in their own time' });
+  await test.step('Given deep time playing from just before the first boiling drawn', async () => {
+    await page.goto('./?ma=4215&scale=eons');
+    await globeRendered(page);
+    await page
+      .getByRole('navigation', { name: 'Deep time' })
+      .getByRole('button', { name: 'Play', exact: true })
+      .click();
+    await expect(clock).toBeVisible();
+    await expect(clock.locator('.strike-clock-drawn')).toContainText('Two impacts boil the ocean');
+  });
+  await test.step('Then the impact strikes, the clock slows, and the ocean boils into steam', async () => {
+    await expect(globe).toHaveAttribute('data-impact-worldwide', 'true', { timeout: 30_000 });
+    await expect(globe).toHaveAttribute('data-cooling-boil', 'on', { timeout: 30_000 });
+  });
+  await test.step('Then it rains back into the ocean', async () => {
+    await expect(globe).toHaveAttribute('data-cooling-boil', 'off', { timeout: 30_000 });
   });
   expect(problems).toEqual([]);
 });

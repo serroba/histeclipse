@@ -329,7 +329,7 @@ export function createStrikeClock(options: StrikeClockOptions): StrikeClock {
   }
 
   function stop(): void {
-    frame?.();
+    frames.stop();
     frame = null;
     root.dataset['playing'] = 'false';
     transport.render(false, position);

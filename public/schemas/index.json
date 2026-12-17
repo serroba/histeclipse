@@ -28,6 +28,14 @@
       ]
     },
     {
+      "id": "apes",
+      "title": "Places of the apes before Homo’s finds",
+      "schema": "apes.schema.json",
+      "files": [
+        "apes.json"
+      ]
+    },
+    {
       "id": "asteroids",
       "title": "Asteroids and dwarf planets",
       "schema": "asteroids.schema.json",
@@ -137,6 +145,14 @@
       "schema": "delta-t.schema.json",
       "files": [
         "delta-t.json"
+      ]
+    },
+    {
+      "id": "dinosaurs",
+      "title": "Places of the dinosaurs’ finds",
+      "schema": "dinosaurs.schema.json",
+      "files": [
+        "dinosaurs.json"
       ]
     },
     {
@@ -282,6 +298,30 @@
       ]
     },
     {
+      "id": "first-animals",
+      "title": "Places of the first animals’ finds",
+      "schema": "first-animals.schema.json",
+      "files": [
+        "first-animals.json"
+      ]
+    },
+    {
+      "id": "first-life",
+      "title": "Places of First life’s finds",
+      "schema": "first-life.schema.json",
+      "files": [
+        "first-life.json"
+      ]
+    },
+    {
+      "id": "flight",
+      "title": "Places of Flight, four times’ finds",
+      "schema": "flight.schema.json",
+      "files": [
+        "flight.json"
+      ]
+    },
+    {
       "id": "flowers",
       "title": "Places of the flowering plants’ finds",
       "schema": "flowers.schema.json",
@@ -332,6 +372,14 @@
       ]
     },
     {
+      "id": "grasslands",
+      "title": "Places of the grasslands’ finds",
+      "schema": "grasslands.schema.json",
+      "files": [
+        "grasslands.json"
+      ]
+    },
+    {
       "id": "gw150914",
       "title": "GW150914 as LIGO measured it",
       "schema": "gw150914.schema.json",
@@ -377,6 +425,14 @@
       "schema": "holocene-temperature.schema.json",
       "files": [
         "holocene-temperature.json"
+      ]
+    },
+    {
+      "id": "horses",
+      "title": "Places of the horses’ finds",
+      "schema": "horses.schema.json",
+      "files": [
+        "horses.json"
       ]
     },
     {
@@ -841,6 +897,14 @@
       ]
     },
     {
+      "id": "reefs",
+      "title": "Places of the reef builders’ finds",
+      "schema": "reefs.schema.json",
+      "files": [
+        "reefs.json"
+      ]
+    },
+    {
       "id": "rocks",
       "title": "Rocks at Earth’s surface and their ages",
       "schema": "rocks.schema.json",
@@ -854,6 +918,14 @@
       "schema": "s-stars.schema.json",
       "files": [
         "s-stars.json"
+      ]
+    },
+    {
+      "id": "sea-returns",
+      "title": "Places of the finds of the animals that went back to the sea",
+      "schema": "sea-returns.schema.json",
+      "files": [
+        "sea-returns.json"
       ]
     },
     {
@@ -996,6 +1068,14 @@
       ]
     },
     {
+      "id": "synapsids",
+      "title": "Places of the road to mammals’ finds",
+      "schema": "synapsids.schema.json",
+      "files": [
+        "synapsids.json"
+      ]
+    },
+    {
       "id": "telescope-pictures",
       "title": "Famous pictures by the space telescopes",
       "schema": "telescope-pictures.schema.json",
@@ -1017,6 +1097,14 @@
       "schema": "temperature-records.schema.json",
       "files": [
         "temperature-records/index.json"
+      ]
+    },
+    {
+      "id": "tetrapods",
+      "title": "Places of the four-limbed animals’ finds",
+      "schema": "tetrapods.schema.json",
+      "files": [
+        "tetrapods.json"
       ]
     },
     {

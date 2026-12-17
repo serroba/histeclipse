@@ -21,6 +21,7 @@ import {
   WATER_CHOICES,
   WATER_MODELS,
 } from '../../deepTime/sketch';
+import { COOLING_CHOICES, COOLING_MODELS } from '../../deepTime/cooling';
 import { GROWTH_CHOICES, GROWTH_MODELS } from '../../deepTime/growth';
 import { THEIA_CHOICES, THEIA_MODELS } from '../../deepTime/theia';
 import { plainText } from '../../sources/cite';
@@ -85,6 +86,16 @@ export const QUESTIONS: Readonly<Record<SketchQuestion, Question>> = {
       source: plainText(THEIA_CHOICES[model].source),
     })),
   },
+  cooling: {
+    title: 'How fast the magma ocean froze',
+    icon: () => layerIcon('volcanoes', 20),
+    options: COOLING_MODELS.map((model) => ({
+      value: model,
+      label: plainText(COOLING_CHOICES[model].label),
+      tag: before(plainText(COOLING_CHOICES[model].label)),
+      source: plainText(COOLING_CHOICES[model].source),
+    })),
+  },
   water: {
     title: 'Where the water came from',
     icon: () => layerIcon('sealevel', 20),
@@ -117,7 +128,15 @@ export const QUESTIONS: Readonly<Record<SketchQuestion, Question>> = {
   },
 };
 
-const ORDER: readonly SketchQuestion[] = ['growth', 'impact', 'theia', 'water', 'land', 'snowball'];
+const ORDER: readonly SketchQuestion[] = [
+  'growth',
+  'impact',
+  'theia',
+  'cooling',
+  'water',
+  'land',
+  'snowball',
+];
 
 export interface HypothesisRail {
   readonly root: HTMLElement;

@@ -1,0 +1,83 @@
+/* "Traces of first life" (#1765): what is the story's own beside every story's figure
+   (`ui/storyFigure.css`): the context it draws over the axis (the Great Oxidation's band, the
+   eons' boundaries, Earth's events, the impacts' readings and the clocks' bars), the key's
+   shapes, and the named lists, each name leading. */
+.first-life-key-shape {
+  flex: none;
+  width: 18px;
+  height: 10px;
+}
+
+.first-life-oxidation-band {
+  fill: color-mix(in srgb, var(--accent) 16%, transparent);
+  stroke: none;
+}
+
+.first-life-oxidation-label {
+  fill: var(--ink-muted);
+  font-size: 9px;
+  text-anchor: end;
+}
+
+.first-life-eon-line {
+  fill: none;
+  stroke: var(--ink-muted);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+  opacity: 0.7;
+}
+
+.first-life-earth-mark {
+  fill: var(--ink-muted);
+}
+
+.first-life-impact {
+  fill: color-mix(in srgb, var(--ink-muted) 55%, transparent);
+  stroke: var(--ink-muted);
+  stroke-width: 1;
+}
+
+.first-life-impact.is-spike {
+  fill: none;
+  stroke-width: 2;
+}
+
+.first-life-clock rect,
+rect.first-life-clock {
+  fill: var(--ink-muted);
+}
+
+.first-life-clock.is-faint rect {
+  opacity: 0.35;
+}
+
+.first-life-best {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.first-life-named li strong {
+  font-weight: 600;
+}
+
+/* Its rows' names are long: the drawing wider, to keep its axis legible. */
+.first-life-figure .finds-tree-stage {
+  max-width: 760px;
+}
+
+/* On a wide bar the key goes above the rows, not beside, so the rows take the bar's whole width. */
+@media (min-width: 900px) {
+  .first-life-figure .finds-figure-body {
+    display: block;
+  }
+
+  .first-life-figure .finds-key-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .first-life-figure .finds-tree {
+    margin-top: 8px;
+  }
+}

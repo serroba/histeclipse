@@ -3,7 +3,7 @@
   "sources": ["humanFinds"],
   "credit": "Compiled by hand for histeclipse; each find as the paper it names reports it",
   "licence": "Non-commercial use with credit",
-  "accessed": "2026-11-21",
+  "accessed": "2026-12-14",
   "changes": "Each find put in the site's words with its paper beside it: dates as thousands of years ago, places rounded to 0.1°, and competing claims set under one question; the day given as accessed is the day this file was last changed",
   "about": "Dated finds of Homo sapiens and its relatives, each as its source reports it, hand-curated for histeclipse. Dates are thousands of years ago; places are rounded to 0.1°. Where finds are argued over, competing claims share a question.",
   "questions": [
@@ -34,6 +34,10 @@
     {
       "id": "neanderthal-extinction",
       "title": "When did Neanderthals die out?"
+    },
+    {
+      "id": "neanderthal-why",
+      "title": "Why did Neanderthals die out?"
     },
     {
       "id": "east-asia",
@@ -6520,6 +6524,408 @@
       "methods": ["unknown"],
       "discovered": null,
       "matters": "More mtDNA diversity than at single late sites ([Fotiadou et al.](doi:10.1073/pnas.2520565123))."
+    },
+    {
+      "id": "why-mandrin-isolation",
+      "species": "neanderthal",
+      "question": "neanderthal-why",
+      "place": {
+        "name": "Grotte Mandrin",
+        "region": "France",
+        "latitude": 44.4,
+        "longitude": 4.8
+      },
+      "fromKa": 52,
+      "toKa": 42,
+      "claim": "Small groups kept apart: Thorin’s line shows no gene flow with other sampled late Neanderthals, possibly for some 50,000 years.",
+      "source": {
+        "citation": "Slimak et al. 2024, Cell Genomics",
+        "doi": "10.1016/j.xgen.2024.100593"
+      },
+      "wikipedia": "Grotte Mandrin",
+      "found": "Teeth and bones of one Neanderthal man, ‘Thorin’, whose genome was read at low coverage (1.3×)",
+      "dating": "A Bayesian model of radiocarbon, OSL, uranium-series and ESR dates gives about 52,900–48,050 years; the authors argue about 42,000 is more likely",
+      "methods": ["radiocarbon", "osl", "u-th", "esr", "model"],
+      "discovered": null,
+      "matters": "[Slimak et al.](doi:10.1016/j.xgen.2024.100593) find long runs of identical DNA and suggest long isolation may have left Neanderthals fragile beside larger sapiens networks. They do not claim it as the cause, and warn the low coverage can skew the runs.",
+      "evidence": [
+        {
+          "stance": "supports",
+          "kind": "genetic",
+          "text": "[Skov et al.](doi:10.1038/s41586-022-05283-y) found 11 Neanderthals from Chagyrskaya Cave, Siberia, about 59,000–51,000 years ago, to be one community with long runs of identical DNA, as high as in mountain gorillas: a small community (about 20 in their best-fitting models).",
+          "source": {
+            "citation": "Skov et al. 2022, Nature",
+            "doi": "10.1038/s41586-022-05283-y"
+          }
+        },
+        {
+          "stance": "supports",
+          "kind": "fossil",
+          "text": "[Ríos et al.](doi:10.1038/s41598-019-38571-1) found 17 inborn anomalies among 13 related Neanderthals at El Sidrón, Spain, strong evidence of inbreeding in a small group.",
+          "source": {
+            "citation": "Ríos et al. 2019, Scientific Reports",
+            "doi": "10.1038/s41598-019-38571-1"
+          }
+        },
+        {
+          "stance": "supports",
+          "kind": "genetic",
+          "text": "[Li et al.](doi:10.1126/science.adi1768) found that modern human DNA inside Neanderthal genomes had inflated estimates of their long-term effective population size; corrected, it is about 20% smaller.",
+          "source": {
+            "citation": "Li et al. 2024, Science",
+            "doi": "10.1126/science.adi1768"
+          }
+        },
+        {
+          "stance": "challenges",
+          "kind": "genetic",
+          "text": "[Bossoms Mesa et al.](doi:10.1038/s41586-026-10625-1) found no close kin among the late Neanderthals tested in Belgium and France, and the one high-coverage genome (Goyet) lacks the long runs of identical DNA left by related parents: larger or better-connected groups.",
+          "source": {
+            "citation": "Bossoms Mesa et al. 2026, Nature",
+            "doi": "10.1038/s41586-026-10625-1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "why-el-sidron-inbreeding",
+      "species": "neanderthal",
+      "question": "neanderthal-why",
+      "place": {
+        "name": "El Sidrón",
+        "region": "Asturias, Spain",
+        "latitude": 43.4,
+        "longitude": -5.3
+      },
+      "fromKa": 49,
+      "toKa": 49,
+      "claim": "Inbreeding: a related group of 13 Neanderthals shows 17 inborn skeletal anomalies.",
+      "source": {
+        "citation": "Ríos et al. 2019, Scientific Reports",
+        "doi": "10.1038/s41598-019-38571-1"
+      },
+      "wikipedia": "Sidrón Cave",
+      "found": "About 1,700 identified bones of 13 Neanderthals, a kin group, with clefts in the spine, a retained milk canine and other rare anomalies",
+      "dating": "The paper gives the group as about 49,000 years old, from the site’s earlier dating",
+      "methods": ["context"],
+      "discovered": null,
+      "matters": "[Ríos et al.](doi:10.1038/s41598-019-38571-1) read the anomalies as strong evidence of inbreeding, perhaps the start of a demographic collapse. They call extinction a process of several factors, low population density one of them.",
+      "evidence": [
+        {
+          "stance": "supports",
+          "kind": "genetic",
+          "text": "[Skov et al.](doi:10.1038/s41586-022-05283-y) found long runs of identical DNA in the Chagyrskaya Neanderthals, as high as in mountain gorillas: a small community.",
+          "source": {
+            "citation": "Skov et al. 2022, Nature",
+            "doi": "10.1038/s41586-022-05283-y"
+          }
+        },
+        {
+          "stance": "challenges",
+          "kind": "archaeological",
+          "text": "[Vaesen et al.](doi:10.1371/journal.pone.0225117) modelled a population as small as the Neanderthals’: too few to breed and cooperate (Allee effects), with chance, could alone have ended it within 10,000 years; inbreeding alone was unlikely to.",
+          "source": {
+            "citation": "Vaesen et al. 2019, PLOS ONE",
+            "doi": "10.1371/journal.pone.0225117"
+          }
+        },
+        {
+          "stance": "challenges",
+          "kind": "genetic",
+          "text": "[Bossoms Mesa et al.](doi:10.1038/s41586-026-10625-1) found no close kin among the late Neanderthals tested in Belgium and France, and the one high-coverage genome (Goyet) lacks the long runs of identical DNA left by related parents: larger or better-connected groups.",
+          "source": {
+            "citation": "Bossoms Mesa et al. 2026, Nature",
+            "doi": "10.1038/s41586-026-10625-1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "why-goyet-connected",
+      "species": "neanderthal",
+      "question": "neanderthal-why",
+      "place": {
+        "name": "Goyet, Troisième caverne",
+        "region": "Namur, Belgium",
+        "latitude": 50.4,
+        "longitude": 5.0
+      },
+      "fromKa": 49.8,
+      "toKa": 40,
+      "claim": "In northwestern Europe, no sign of isolation or genetic decay: late Neanderthals there were well connected, and harmful mutations did not build up.",
+      "source": {
+        "citation": "Bossoms Mesa et al. 2026, Nature",
+        "doi": "10.1038/s41586-026-10625-1"
+      },
+      "wikipedia": "Goyet Caves",
+      "found": "DNA from 27 Neanderthals at ten sites in Belgium and France, with a high-coverage genome of a woman from Goyet",
+      "dating": "Radiocarbon dates and genetic ages put them at about 49,800–40,000 years ago",
+      "methods": ["radiocarbon", "molecular-clock"],
+      "discovered": null,
+      "matters": "[Bossoms Mesa et al.](doi:10.1038/s41586-026-10625-1) find no close relatives mating and no rising genetic load, against genetic decline as the main cause. A Couvin Neanderthal carries Thorin’s maternal line, so it was perhaps widespread. More data are needed to know if this region was typical.",
+      "evidence": [
+        {
+          "stance": "challenges",
+          "kind": "genetic",
+          "text": "[Slimak et al.](doi:10.1016/j.xgen.2024.100593) found Thorin, in southern France, from a small group with no gene flow from other sampled late Neanderthals, possibly for some 50,000 years.",
+          "source": {
+            "citation": "Slimak et al. 2024, Cell Genomics",
+            "doi": "10.1016/j.xgen.2024.100593"
+          }
+        },
+        {
+          "stance": "challenges",
+          "kind": "genetic",
+          "text": "[Skov et al.](doi:10.1038/s41586-022-05283-y) found the Chagyrskaya Neanderthals in Siberia a small community with long runs of identical DNA, while asking whether that reflects their remote place at the eastern edge of the range.",
+          "source": {
+            "citation": "Skov et al. 2022, Nature",
+            "doi": "10.1038/s41586-022-05283-y"
+          }
+        }
+      ]
+    },
+    {
+      "id": "why-demography",
+      "species": "neanderthal",
+      "question": "neanderthal-why",
+      "place": null,
+      "fromKa": 50,
+      "toKa": 40,
+      "claim": "Too few to last: a population as small as the Neanderthals’ could have died out on its own, with no catastrophe needed.",
+      "source": {
+        "citation": "Vaesen et al. 2019, PLOS ONE",
+        "doi": "10.1371/journal.pone.0225117"
+      },
+      "wikipedia": "Neanderthal extinction",
+      "found": "No find: population models of mating, births and deaths, each run over a 10,000-year span",
+      "dating": "No date of its own: the models run over 10,000-year spans, set against a disappearance about 40,000 years ago",
+      "methods": ["model"],
+      "discovered": null,
+      "matters": "[Vaesen et al.](doi:10.1371/journal.pone.0225117) offer small numbers as the null hypothesis: our species may have contributed but need not have caused it. Any explanation must, they say, include demography.",
+      "evidence": [
+        {
+          "stance": "supports",
+          "kind": "archaeological",
+          "text": "[Degioanni et al.](doi:10.1371/journal.pone.0216742) modelled Neanderthal Europe: a fall of under 4% in young women’s fertility, or 0.4% in infant survival, ends them within 10,000 years.",
+          "source": {
+            "citation": "Degioanni et al. 2019, PLOS ONE",
+            "doi": "10.1371/journal.pone.0216742"
+          }
+        },
+        {
+          "stance": "supports",
+          "kind": "archaeological",
+          "text": "[Kolodny & Feldman](doi:10.1038/s41467-017-01043-z) showed that repeated arrivals from Africa plus chance alone replace Neanderthals in a model, with no advantage needed for our species (though it needs our species’ arrivals).",
+          "source": {
+            "citation": "Kolodny & Feldman 2017, Nature Communications",
+            "doi": "10.1038/s41467-017-01043-z"
+          }
+        },
+        {
+          "stance": "challenges",
+          "kind": "environmental",
+          "text": "[Timmermann](doi:10.1016/j.quascirev.2020.106331) simulated both species spreading through the ice-age world: a realistic extinction came only when our species was much better at using scarce glacial food; abrupt climate shifts mattered regionally.",
+          "source": {
+            "citation": "Timmermann 2020, Quaternary Science Reviews",
+            "doi": "10.1016/j.quascirev.2020.106331"
+          }
+        },
+        {
+          "stance": "challenges",
+          "kind": "genetic",
+          "text": "[Bossoms Mesa et al.](doi:10.1038/s41586-026-10625-1) found late Neanderthals in Belgium and France in larger or better-connected groups than the Altai ones, weakening the small-population premise there.",
+          "source": {
+            "citation": "Bossoms Mesa et al. 2026, Nature",
+            "doi": "10.1038/s41586-026-10625-1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "why-competition",
+      "species": "neanderthal",
+      "question": "neanderthal-why",
+      "place": null,
+      "fromKa": 43.3,
+      "toKa": 36.5,
+      "claim": "Competition with our species: as modern humans spread, the Neanderthals’ range shrank even where the climate still suited them.",
+      "source": {
+        "citation": "Banks et al. 2008, PLOS ONE",
+        "doi": "10.1371/journal.pone.0003972"
+      },
+      "wikipedia": "Neanderthal extinction",
+      "found": "No single find: dated Neanderthal and modern human sites in western Europe, mapped against simulated climate",
+      "dating": "Radiocarbon-dated sites over three climate phases, about 43,300–36,500 years ago, fitted to a niche model",
+      "methods": ["radiocarbon", "model"],
+      "discovered": null,
+      "matters": "[Banks et al.](doi:10.1371/journal.pone.0003972) find the range shrank in a warmer phase that should have widened it, and contend competition was the cause, not climate.",
+      "evidence": [
+        {
+          "stance": "supports",
+          "kind": "environmental",
+          "text": "[Timmermann](doi:10.1016/j.quascirev.2020.106331) simulated both species spreading through the ice-age world: a realistic extinction came only when our species was much better at using scarce glacial food; abrupt climate shifts mattered regionally.",
+          "source": {
+            "citation": "Timmermann 2020, Quaternary Science Reviews",
+            "doi": "10.1016/j.quascirev.2020.106331"
+          }
+        },
+        {
+          "stance": "supports",
+          "kind": "environmental",
+          "text": "[Lowe et al.](doi:10.1073/pnas.1204579109) found an eruption and severe cooling had no lasting impact, and infer that modern humans were a greater threat than natural disasters.",
+          "source": {
+            "citation": "Lowe et al. 2012, PNAS",
+            "doi": "10.1073/pnas.1204579109"
+          }
+        },
+        {
+          "stance": "challenges",
+          "kind": "archaeological",
+          "text": "[Kolodny & Feldman](doi:10.1038/s41467-017-01043-z) showed replacement in a model where neither species had an advantage, so no competitive advantage is needed to explain it.",
+          "source": {
+            "citation": "Kolodny & Feldman 2017, Nature Communications",
+            "doi": "10.1038/s41467-017-01043-z"
+          }
+        },
+        {
+          "stance": "challenges",
+          "kind": "environmental",
+          "text": "[Staubwasser et al.](doi:10.1073/pnas.1808647115) argue that gaps in Neanderthal sites during cold spells point to vulnerability to climate, not direct displacement by our species.",
+          "source": {
+            "citation": "Staubwasser et al. 2018, PNAS",
+            "doi": "10.1073/pnas.1808647115"
+          }
+        },
+        {
+          "stance": "challenges",
+          "kind": "archaeological",
+          "text": "[Vaesen et al.](doi:10.1371/journal.pone.0225117) suggest small numbers alone might have ended the Neanderthals, with modern humans at most a contributing factor.",
+          "source": {
+            "citation": "Vaesen et al. 2019, PLOS ONE",
+            "doi": "10.1371/journal.pone.0225117"
+          }
+        }
+      ]
+    },
+    {
+      "id": "why-cold-spells",
+      "species": "neanderthal",
+      "question": "neanderthal-why",
+      "place": null,
+      "fromKa": 44.3,
+      "toKa": 40.2,
+      "claim": "Cold, dry spells: two harsh stadials, 44,300–43,300 and 40,800–40,200 years ago, appear to have emptied regions of Neanderthals, and modern humans moved in after.",
+      "source": {
+        "citation": "Staubwasser et al. 2018, PNAS",
+        "doi": "10.1073/pnas.1808647115"
+      },
+      "wikipedia": "Neanderthal extinction",
+      "found": "No single find: two Romanian stalagmites as a climate record, matched to empty layers at sites from Germany to Spain",
+      "dating": "Uranium–thorium dating of stalagmites from Ascunsă and Tăușoare caves, Romania",
+      "methods": ["u-th"],
+      "discovered": null,
+      "matters": "[Staubwasser et al.](doi:10.1073/pnas.1808647115) test timing, not cause: the cold spells line up with gaps in occupation, so climate may have set the pace, though it does not by itself prove cause.",
+      "evidence": [
+        {
+          "stance": "supports",
+          "kind": "environmental",
+          "text": "[Timmermann](doi:10.1016/j.quascirev.2020.106331) found abrupt climate shifts were not the main driver overall but played an important part regionally, especially in northern Europe.",
+          "source": {
+            "citation": "Timmermann 2020, Quaternary Science Reviews",
+            "doi": "10.1016/j.quascirev.2020.106331"
+          }
+        },
+        {
+          "stance": "challenges",
+          "kind": "archaeological",
+          "text": "[Banks et al.](doi:10.1371/journal.pone.0003972) found the Neanderthal range shrank in a warm phase that should have widened it, and reject climate as the cause of that shrinking.",
+          "source": {
+            "citation": "Banks et al. 2008, PLOS ONE",
+            "doi": "10.1371/journal.pone.0003972"
+          }
+        },
+        {
+          "stance": "challenges",
+          "kind": "environmental",
+          "text": "[Lowe et al.](doi:10.1073/pnas.1204579109) traced the ash of the Campanian Ignimbrite eruption, about 40,000 years ago, through cave layers: eruption and cooling together had no lasting impact on Neanderthals or early modern humans.",
+          "source": {
+            "citation": "Lowe et al. 2012, PNAS",
+            "doi": "10.1073/pnas.1204579109"
+          }
+        },
+        {
+          "stance": "challenges",
+          "kind": "environmental",
+          "text": "[Black et al.](doi:10.1130/G36514.1) modelled the eruption’s cooling: its peak lasted one to two years and its most intense cooling missed western Europe’s population centres, too little alone to end the Neanderthals, though it could have strained fragile groups.",
+          "source": {
+            "citation": "Black et al. 2015, Geology",
+            "doi": "10.1130/G36514.1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "why-one-way-mixing",
+      "species": "neanderthal",
+      "question": "neanderthal-why",
+      "place": null,
+      "fromKa": 47,
+      "toKa": 39,
+      "claim": "Mixing ran one way: early modern humans had recent Neanderthal ancestors, but no late Neanderthal yet read has recent ancestry from our species.",
+      "source": {
+        "citation": "Hajdinjak et al. 2018, Nature",
+        "doi": "10.1038/nature26151"
+      },
+      "wikipedia": "Neanderthal extinction",
+      "found": "Genomes of five late Neanderthals from Belgium, France, Croatia and the Caucasus",
+      "dating": "Radiocarbon dates of the bones, about 47,000–39,000 years old",
+      "methods": ["radiocarbon"],
+      "discovered": null,
+      "matters": "[Hajdinjak et al.](doi:10.1038/nature26151) suggest gene flow changed modern humans more than Neanderthals, while warning that five genomes cannot rule it out. Possible reasons, as [Bossoms Mesa et al.](doi:10.1038/s41586-026-10625-1) list them: when mixing happened, numbers, mate choice, mixed children raised among modern humans, or less fit hybrids.",
+      "extraSources": [
+        {
+          "citation": "Bossoms Mesa et al. 2026, Nature",
+          "doi": "10.1038/s41586-026-10625-1"
+        }
+      ],
+      "evidence": [
+        {
+          "stance": "supports",
+          "kind": "genetic",
+          "text": "[Bossoms Mesa et al.](doi:10.1038/s41586-026-10625-1) found no recent modern human ancestry in the ten late Neanderthals from Belgium and France with enough data; of 16 Neanderthals read who lived after 50,000 years ago, none has any.",
+          "source": {
+            "citation": "Bossoms Mesa et al. 2026, Nature",
+            "doi": "10.1038/s41586-026-10625-1"
+          }
+        },
+        {
+          "stance": "supports",
+          "kind": "genetic",
+          "text": "[Slimak et al.](doi:10.1016/j.xgen.2024.100593) found no recent interbreeding with early modern humans in Thorin at Grotte Mandrin, though our species had been there about 54,000 years ago.",
+          "source": {
+            "citation": "Slimak et al. 2024, Cell Genomics",
+            "doi": "10.1016/j.xgen.2024.100593"
+          }
+        },
+        {
+          "stance": "supports",
+          "kind": "genetic",
+          "text": "[Iasi et al.](doi:10.1126/science.adq3010) traced most Neanderthal ancestry in people to one long period of mixing, 50,500–43,500 years ago.",
+          "source": {
+            "citation": "Iasi et al. 2024, Science",
+            "doi": "10.1126/science.adq3010"
+          }
+        },
+        {
+          "stance": "challenges",
+          "kind": "genetic",
+          "text": "[Li et al.](doi:10.1126/science.adi1768) found 2.5–3.7% modern human ancestry in three Neanderthal genomes, from waves about 250,000–200,000 and (more tentatively) 120,000–100,000 years ago: mixing into Neanderthals did happen, earlier.",
+          "source": {
+            "citation": "Li et al. 2024, Science",
+            "doi": "10.1126/science.adi1768"
+          }
+        }
+      ]
     }
   ]
 }

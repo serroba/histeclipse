@@ -31,8 +31,42 @@ import flowerSites from '../../../public/data/flowers.json';
 import { flowerPassages } from '../flowers/passages';
 
 import treeSites from '../../../public/data/trees.json';
-import { TreeFindsSchema } from '../../data/storyFinds';
+import { PalaeozoicFindsSchema } from '../../data/storyFinds';
 import { treePassages } from '../trees/passages';
+
+import tetrapodSites from '../../../public/data/tetrapods.json';
+import { tetrapodPassages } from '../tetrapods/passages';
+
+import seaSites from '../../../public/data/sea-returns.json';
+import { seaPassages } from '../seaReturns/passages';
+
+import firstAnimalSites from '../../../public/data/first-animals.json';
+import { EdiacaranFindsSchema, FirstLifeFindsSchema } from '../../data/storyFinds';
+import { animalPassages as firstAnimalPassages } from '../firstAnimals/passages';
+
+import synapsidSites from '../../../public/data/synapsids.json';
+import { synapsidPassages } from '../synapsids/passages';
+
+import flightSites from '../../../public/data/flight.json';
+import { flightPassages } from '../flight/passages';
+
+import firstLifeSites from '../../../public/data/first-life.json';
+import { lifePassages } from '../firstLife/passages';
+
+import dinosaurSites from '../../../public/data/dinosaurs.json';
+import { dinosaurPassages } from '../dinosaurs/passages';
+
+import reefSites from '../../../public/data/reefs.json';
+import { reefPassages } from '../reefs/passages';
+
+import horseSites from '../../../public/data/horses.json';
+import { horsePassages } from '../horses/passages';
+
+import grassSites from '../../../public/data/grasslands.json';
+import { grassPassages } from '../grasslands/passages';
+
+import apeSites from '../../../public/data/apes.json';
+import { apePassages } from '../apes/passages';
 
 import eclipses from '../../../public/data/famous-eclipses.json';
 import spacecraft from '../../../public/data/spacecraft.json';
@@ -60,7 +94,7 @@ const lifeGroups = LIFE_GROUPS.map((group) =>
 );
 
 describe('the passages file', () => {
-  it('Given the whys, the moons, the famous eclipses, the missions, the stories, the telescopes, the extinctions, the animals, the feathered finds, the flowering plants’ finds and the trees’ finds, Then the file kept is what they make', async () => {
+  it('Given the whys, the moons, the famous eclipses, the missions, the stories, the telescopes, the extinctions, the animals, the feathered finds, the flowering plants’ finds, the trees’ finds, the four-limbed animals’ finds, the finds of those that went back to the sea, the first animals’ finds, the road to mammals’ finds, flight’s finds, first life’s finds, the dinosaurs’ finds, the reef builders’ finds, the horses’ finds, the grasslands’ finds and the apes before Homo’s finds, Then the file kept is what they make', async () => {
     const famous = await loadFamousEclipses('famous-eclipses.json', serve(eclipses));
     const record = await loadSpacecraft('spacecraft.json', serve(spacecraft));
     const built: Passages = {
@@ -71,7 +105,7 @@ describe('the passages file', () => {
       licence: 'Non-commercial use with credit',
       accessed: '2026-11-29',
       changes:
-        'Written for this site from its whys, moons, famous eclipses, missions, stories, telescopes, extinctions, animals, and the feathered animals’, flowers’ and trees’ finds, and rewritten whenever they change; the day given as accessed is the day this header was added',
+        'Written for this site from its whys, moons, famous eclipses, missions, stories, telescopes, extinctions, animals, and the feathered animals’, flowers’, trees’, four-limbed animals’, sea returns’, first animals’, the road to mammals’, flight’s, first life’s, the dinosaurs’, the reef builders’, the horses’, the grasslands’ and the apes before Homo’s finds, and rewritten whenever they change; the day given as accessed is the day this header was added',
       passages: [
         ...whyPassages(
           WHYS,
@@ -89,7 +123,32 @@ describe('the passages file', () => {
         ...animalPassages(lifeGroups),
         ...featherPassages(await loadStoryFinds('feathers.json', serve(featherSites))),
         ...flowerPassages(await loadStoryFinds('flowers.json', serve(flowerSites))),
-        ...treePassages(await loadStoryFinds('trees.json', serve(treeSites), TreeFindsSchema)),
+        ...treePassages(
+          await loadStoryFinds('trees.json', serve(treeSites), PalaeozoicFindsSchema),
+        ),
+        ...tetrapodPassages(
+          await loadStoryFinds('tetrapods.json', serve(tetrapodSites), PalaeozoicFindsSchema),
+        ),
+        ...seaPassages(await loadStoryFinds('sea-returns.json', serve(seaSites))),
+        ...firstAnimalPassages(
+          await loadStoryFinds('first-animals.json', serve(firstAnimalSites), EdiacaranFindsSchema),
+        ),
+        ...synapsidPassages(
+          await loadStoryFinds('synapsids.json', serve(synapsidSites), PalaeozoicFindsSchema),
+        ),
+        ...flightPassages(
+          await loadStoryFinds('flight.json', serve(flightSites), PalaeozoicFindsSchema),
+        ),
+        ...lifePassages(
+          await loadStoryFinds('first-life.json', serve(firstLifeSites), FirstLifeFindsSchema),
+        ),
+        ...dinosaurPassages(await loadStoryFinds('dinosaurs.json', serve(dinosaurSites))),
+        ...reefPassages(
+          await loadStoryFinds('reefs.json', serve(reefSites), PalaeozoicFindsSchema),
+        ),
+        ...horsePassages(await loadStoryFinds('horses.json', serve(horseSites))),
+        ...grassPassages(await loadStoryFinds('grasslands.json', serve(grassSites))),
+        ...apePassages(await loadStoryFinds('apes.json', serve(apeSites))),
       ],
     };
     const text = `${JSON.stringify(built)}\n`;

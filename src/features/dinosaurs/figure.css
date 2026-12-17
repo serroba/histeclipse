@@ -1,0 +1,56 @@
+/* "The dinosaur tree" (#1767): what is the story's own beside every story's figure
+   (`ui/storyFigure.css`): the Carnian rains' band and the impact's line with their notes, the
+   key's marks, and the named lists (the lineages and the branches), each name leading. */
+.dinosaur-key-line {
+  flex: none;
+  width: 18px;
+  height: 10px;
+}
+
+.dinosaur-pluvial {
+  fill: rgb(80 190 215 / 0.22);
+  stroke: none;
+}
+
+.dinosaur-impact-line {
+  fill: none;
+  stroke: var(--ink-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+  opacity: 0.8;
+}
+
+.dinosaur-moment-label {
+  fill: var(--ink-muted);
+  font-size: 9px;
+}
+
+.dinosaur-moment-label.is-end {
+  text-anchor: end;
+}
+
+.dinosaur-named li strong {
+  font-weight: 600;
+}
+
+/* Its rows' names are long: the drawing wider, to keep its axis legible. */
+.dinosaur-figure .finds-tree-stage {
+  max-width: 760px;
+}
+
+/* The tree is the story's heart: on a wide bar the key goes above it, not beside, so the tree
+   takes the bar's whole width and its names stay readable. */
+@media (min-width: 900px) {
+  .dinosaur-figure .finds-figure-body {
+    display: block;
+  }
+
+  .dinosaur-figure .finds-key-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .dinosaur-figure .finds-tree {
+    margin-top: 8px;
+  }
+}

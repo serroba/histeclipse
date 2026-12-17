@@ -1,0 +1,34 @@
+/* The horses' colours (#1772), by key stage, toes and tooth crowns: four front toes amber, three
+   toes and low crowns green, three toes and high crowns blue, one toe coral, domestic violet, not
+   shown grey. The globe's marks, the figure's dots and its key take them; a dashed outline is
+   argued (`ui/storyFinds.css`). */
+
+.empire-label.horse-mark.is-stage-1,
+.horse-dot.is-stage-1 {
+  --find: rgb(232 176 70);
+}
+
+.empire-label.horse-mark.is-stage-2,
+.horse-dot.is-stage-2 {
+  --find: rgb(100 195 120);
+}
+
+.empire-label.horse-mark.is-stage-3,
+.horse-dot.is-stage-3 {
+  --find: rgb(110 150 245);
+}
+
+.empire-label.horse-mark.is-stage-4,
+.horse-dot.is-stage-4 {
+  --find: rgb(240 120 100);
+}
+
+.empire-label.horse-mark.is-stage-5,
+.horse-dot.is-stage-5 {
+  --find: rgb(190 130 230);
+}
+
+.empire-label.horse-mark.is-stage-unknown,
+.horse-dot.is-stage-unknown {
+  --find: rgb(170 178 190);
+}

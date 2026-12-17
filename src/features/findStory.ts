@@ -1,9 +1,13 @@
 /**
- * The body every deep-time story of finds shares (#1575, #1599, #1602): the feathered animals',
- * the flowering plants' and the trees'. Each story's front loads it with its own parts: its finds' places loaded
- * once and marked near when each lived where the plates had them, a find's card when tapped (or
- * once its mark is drawn, if named before), play easing near each find, and its figure in deep
- * time's bar, whose dots open their finds' cards.
+ * The body every deep-time story of finds shares (#1575, #1599, #1602, #1728, #1753, #1757,
+ * #1759, #1763, #1765, #1767, #1770, #1772, #1781, #1786): the feathered animals', the
+ * flowering plants', the trees', the four-limbed animals', those that went back to the sea, the
+ * first animals', the road to mammals', flight's, first life's, the dinosaurs', the reef
+ * builders', the horses', the grasslands' and the apes' before Homo. Each story's front
+ * loads it with its own parts: its finds' places loaded once and marked near when each lived where
+ * the plates had them, a find's card when tapped (or once its mark is drawn, if named before),
+ * play easing near each find, and its figure in deep time's bar, whose dots open their finds'
+ * cards.
  *
  * Their figures sit in the same slot above the slider. With several layers on, only one shows, the
  * story's whose layer was turned on last; after a reload, the later in a link's list of layers.
@@ -14,27 +18,50 @@ import { findAges, findMoments, loadStoryFinds, type StoryFindsSchema } from '..
 import type { LayerFactory } from '../globe/layerHost';
 import type { Layer } from '../layers/layers';
 import { loadOnce } from '../state/loadOnce';
-import type { ViewState } from '../state/viewState';
+import type { DeepScale, ViewState } from '../state/viewState';
 import type { MarkerCardContent } from '../ui/markerCard';
 import type { StoryFigure } from '../ui/storyFigure';
 import type { FeatureContext, FeatureInstance } from './feature';
 import { withFigure, type FindFigure, type StoryFigures } from './findFigures';
 
 /** The layers whose figures share deep time's chart slot. */
-const FIGURE_LAYERS: readonly Layer[] = ['feathers', 'flowers', 'trees'];
+const FIGURE_LAYERS: readonly Layer[] = [
+  'feathers',
+  'flowers',
+  'trees',
+  'tetrapods',
+  'seaReturns',
+  'firstAnimals',
+  'synapsids',
+  'flight',
+  'firstLife',
+  'dinosaurs',
+  'reefs',
+  'horses',
+  'grasslands',
+  'apes',
+];
 
 /** Whether `layer`'s figure is the one shown: on, and the last of those with figures on. */
 function ownsFigure(state: ViewState, layer: Layer): boolean {
   return [...state.layers].filter((each) => FIGURE_LAYERS.includes(each)).at(-1) === layer;
 }
 
-/** Whether a story's layer draws: on, on the globe, in deep time on the plates' span. */
-export function findStoryOn(state: ViewState, layer: Layer): boolean {
+/**
+ * Whether a story's layer draws: on, on the globe, in deep time on the plates' span, or on the
+ * spans its finds reach (`scales`): the first animals', older than the elevation maps, on all of
+ * Earth's history too.
+ */
+export function findStoryOn(
+  state: ViewState,
+  layer: Layer,
+  scales: readonly DeepScale[] = ['all'],
+): boolean {
   return (
     state.layers.has(layer) &&
     state.mode === 'globe' &&
     state.ma !== null &&
-    state.deepScale === 'all'
+    scales.includes(state.deepScale)
   );
 }
 
@@ -47,6 +74,8 @@ export interface FindStoryParts<Find, Id extends string> {
   readonly file: string;
   /** Its file's contract, if not every story's: the trees' reach further back. */
   readonly schema?: typeof StoryFindsSchema;
+  /** The spans it draws on, if not the plates' alone: as its view's own `…On` says. */
+  readonly scales?: readonly DeepScale[];
   /** What is loading, for the notices: "the feathered finds’ places". */
   readonly what: string;
   readonly loading: string;
@@ -127,7 +156,7 @@ export function mountFindStory<Find, Id extends string>(
 
   return {
     show(state) {
-      const on = findStoryOn(state, parts.layer);
+      const on = findStoryOn(state, parts.layer, parts.scales);
       loadOn = on;
       if (!on || state.ma === null) {
         pending = null;

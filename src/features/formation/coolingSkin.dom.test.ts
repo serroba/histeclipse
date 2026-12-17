@@ -62,8 +62,14 @@ function layer(lessMotion = false) {
     }
     return ran;
   };
+  /** Run the one frame asked for, `ms` after the last. */
+  const frame = (ms: number): void => {
+    now += ms;
+    frames.shift()?.(now);
+  };
   return {
     made,
+    frame,
     ground,
     cloud,
     uniforms: ground.material.uniforms,
@@ -126,6 +132,64 @@ describe('Earth cooling, close up (#1730)', () => {
     run(16);
     expect(uniforms['ocean']?.value).toBe(1);
     expect(uniforms['churn']?.value).toBe(0);
+  });
+
+  it('plays an ocean-boiling impact over a few seconds: the ocean gone to steam, then back (#1732)', () => {
+    const { made, uniforms, container, requestRender, run } = layer();
+    const ocean = { surface: surface(3e8), land: 0 };
+    made.update(ocean);
+    run(100);
+    const seen: { ocean: number; steam: number; boiling: string | undefined }[] = [];
+    requestRender.mockImplementation(() => {
+      seen.push({
+        ocean: Number(uniforms['ocean']?.value),
+        steam: Number(uniforms['steam']?.value),
+        boiling: container.dataset['coolingBoil'],
+      });
+    });
+    made.update({ ...ocean, boil: 0 });
+    const frames = run(100);
+    // About seven seconds of frames a tenth of a second apart.
+    expect(frames).toBeGreaterThan(60);
+    expect(Math.min(...seen.map((each) => each.ocean))).toBeLessThan(0.05);
+    expect(Math.max(...seen.map((each) => each.steam))).toBeGreaterThan(0.95);
+    expect(seen.some((each) => each.boiling === 'on')).toBe(true);
+    // Rained back, it stands as it was.
+    expect(uniforms['ocean']?.value).toBe(1);
+    expect(container.dataset['coolingBoil']).toBe('off');
+    // The same boiling again does not replay; moved back before it, none.
+    made.update({ ...ocean, boil: 0 });
+    expect(run(100)).toBeLessThan(5);
+    made.update({ ...ocean, boil: null });
+    expect(uniforms['ocean']?.value).toBe(1);
+    // Taken away while boiling, it says so.
+    made.update({ ...ocean, boil: 1 });
+    run(16);
+    made.update(null);
+    expect(container.dataset['coolingBoil']).toBe('off');
+  });
+
+  it('plays the boiling in full though the frame after the impact comes late (#1459)', () => {
+    const { made, container, requestRender, run, frame } = layer();
+    const ocean = { surface: surface(3e8), land: 0 };
+    made.update(ocean);
+    run(100);
+    const boiling: (string | undefined)[] = [];
+    requestRender.mockImplementation(() => boiling.push(container.dataset['coolingBoil']));
+    made.update({ ...ocean, boil: 0 });
+    // A slow machine stalls for six seconds as the impact strikes: more than the boiling lasts.
+    frame(6000);
+    expect(container.dataset['coolingBoil']).toBe('on');
+    run(100);
+    expect(boiling.filter((each) => each === 'on').length).toBeGreaterThan(20);
+    expect(container.dataset['coolingBoil']).toBe('off');
+  });
+
+  it('for a reader who asks for less motion, plays no boiling', () => {
+    const { made, uniforms, run } = layer(true);
+    made.update({ surface: surface(3e8), land: 0, boil: 1 });
+    run(100);
+    expect(uniforms['ocean']?.value).toBe(1);
   });
 
   it('is taken away with none, and shown afresh at the next moment, not eased in', () => {

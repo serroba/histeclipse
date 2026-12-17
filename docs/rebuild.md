@@ -21,7 +21,9 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 
 | Command | What it does | Writes | Fetches from | Account |
 | --- | --- | --- | --- | --- |
+| `histeclipse-first-animals-before-maps` | carry the first animals' finds older than the elevation maps on the continents drawn there ([Cao et al. 2024](https://doi.org/10.1016/j.gsf.2024.101922)) | `public/data/first-animals.json` | nothing | none |
 | `histeclipse-pipeline amoc` | write the AMOC measured at 26.5°N (RAPID) beside reconstructions that disagree | `public/data/amoc` | `doi.org`<br>`rapid.ac.uk`<br>`raw.githubusercontent.com`<br>`static-content.springer.com` | none |
+| `histeclipse-pipeline apes` | write Our ape ancestors before Homo's finds' places, and where each lay then (PALEOMAP) | `public/data/apes.json` | `gws.gplates.org` | none |
 | `histeclipse-pipeline ar6-sealevel` | write sea level projected to 2150 by SSP (IPCC AR6, [Garner et al. 2021](https://doi.org/10.5281/zenodo.5914709)) | `public/data/sealevel-projections` | `doi.org`<br>`zenodo.org` | none |
 | `histeclipse-pipeline asteroids` | fit the orbits of the main belt's asteroids 100 km across or more to JPL Horizons | `public/data/asteroids.json`<br>`test-vectors/asteroids.json` | `ssd-api.jpl.nasa.gov`<br>`ssd.jpl.nasa.gov` | none |
 | `histeclipse-pipeline atmosphere` | write CO2 and methane from Antarctic ice cores, and CO2 measured at Mauna Loa (NOAA) | `public/data/atmosphere.json` | `gml.noaa.gov`<br>`www.ncei.noaa.gov` | none |
@@ -38,6 +40,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline crater-skin` | write Chicxulub's crater close up: CC0 rock and ground textures, packed | `public/textures/crater-skin-detail.webp`<br>`public/textures/crater-skin-normals.webp` | `dl.polyhaven.org` | none |
 | `histeclipse-pipeline deep-air` | write CO2 and O2 over the last 540 million years ([Foster 2017](https://doi.org/10.1038/ncomms14845); [Mills 2023](https://doi.org/10.1146/annurev-earth-032320-095425)) | `public/data/air-deep.json` | `raw.githubusercontent.com`<br>`static-content.springer.com` | none |
 | `histeclipse-pipeline delta-t` | write the ΔT table the web app uses | `public/data/delta-t.json` | nothing | none |
+| `histeclipse-pipeline dinosaurs` | write the dinosaurs' finds' places, and where each lay at its time (PALEOMAP) | `public/data/dinosaurs.json` | `gws.gplates.org` | none |
 | `histeclipse-pipeline dipole` | write the dipole moment of the last 55,000 years (GGF100k) | `public/data/dipole.json` | `doi.org`<br>`earthref.org`<br>`github.com` | none |
 | `histeclipse-pipeline dispersal` | write a dispersal model's arrival times ([Timmermann & Friedrich 2016](https://doi.org/10.1038/nature19365), CC BY-NC) | `public/data/dispersal` | `climatedata.ibs.re.kr` | none |
 | `histeclipse-pipeline drought` | write the 12-month drought index's trend since 1951 and land means (SPEIbase) | `public/data/drought` | `digital.csic.es`<br>`doi.org` | none |
@@ -56,17 +59,22 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline fetch-ephemeris` | download DE441 excerpts from JPL | `data-pipeline/.cache/de441` | `ssd.jpl.nasa.gov` | none |
 | `histeclipse-pipeline figure-depths` | write the Hipparcos distance of every star the constellation figures use, for 3D | `public/data/figure-depths.json` | `heasarc.gsfc.nasa.gov` | none |
 | `histeclipse-pipeline find-figures` | write the pictures the find stories' cards show: each Commons file a find names | `src/features/findFigures.json` | `commons.wikimedia.org` | none |
+| `histeclipse-pipeline first-animals` | write the first animals' finds' places, and where each lay at its time (PALEOMAP) | `public/data/first-animals.json` | `gws.gplates.org` | none |
+| `histeclipse-pipeline first-life` | write First life's finds' places, each where it lies today (no plate model reaches) | `public/data/first-life.json` | nothing | none |
+| `histeclipse-pipeline flight` | write Flight, four times' finds' places, and where each lay at its time (PALEOMAP) | `public/data/flight.json` | `gws.gplates.org` | none |
 | `histeclipse-pipeline flowers` | write the flowering plants' finds' places, and where each lay at its time (PALEOMAP) | `public/data/flowers.json` | `gws.gplates.org` | none |
 | `histeclipse-pipeline fossils` | write fossil occurrences of animals and plants at their age's places (PBDB, CC BY 4.0) | `public/data/fossils.json` | `paleobiodb.org` | none |
 | `histeclipse-pipeline galactic-centre-pictures` | download ESO's pictures of the Milky Way's black hole (CC BY 4.0) for its card | `public/data/galactic-centre-pictures.json`<br>`public/pictures` | `cdn.eso.org`<br>`www.eso.org` | none |
 | `histeclipse-pipeline gbif-aggregate` | count GBIF's occurrence snapshot by class, genus and cell (on a runner near the data) | `an artifact of the GBIF snapshot aggregates workflow, read by life-living` | `api.gbif.org`<br>`doi.org`<br>`gbif-open-data-us-east-1.s3.us-east-1.amazonaws.com`<br>`www.gbif.org` | none |
 | `histeclipse-pipeline genomes` | write dated ancient genomes by 2° cell (Allen Ancient DNA Resource) | `public/data/genomes`<br>`public/data/humans` | `dataverse.harvard.edu`<br>`doi.org` | none |
 | `histeclipse-pipeline glaciers` | write glacier mass change by region 2000-2023 (GlaMBIE, [Hugonnet et al. 2021](https://doi.org/10.1038/s41586-021-03436-z)) | `public/data/glaciers` | `climate.rutgers.edu`<br>`doi.org`<br>`noaadata.apps.nsidc.org`<br>`ramadda.data.bas.ac.uk`<br>`wgms.ch` | none |
+| `histeclipse-pipeline grasslands` | write Grasses and grasslands' finds' places, and where each lay then (PALEOMAP) | `public/data/grasslands.json` | `gws.gplates.org` | none |
 | `histeclipse-pipeline gw150914` | write GW150914 as LIGO measured it, and its best-fit waveform (GWOSC, Figure 1) | `public/data/gw150914.json` | `gwosc.org` | none |
 | `histeclipse-pipeline gw170817` | write GW170817 as LIGO and Virgo recorded it: each detector's time-frequency map | `public/data/gw170817.json` | `gwosc.org` | none |
 | `histeclipse-pipeline heliosphere` | take where the Voyagers crossed the termination shock and heliopause, from JPL Horizons | `public/data/heliosphere.json` | `ssd.jpl.nasa.gov` | none |
 | `histeclipse-pipeline holocene-stacks` | write the Holocene temperature conundrum (Temp12k, LGMR, [Bova et al. 2021](https://doi.org/10.1038/s41586-020-03155-x)) | `public/data/holocene-stacks` | `doi.org`<br>`static-content.springer.com`<br>`www.ncei.noaa.gov` | none |
 | `histeclipse-pipeline holocene-temperature` | write temperature from 800 ka to today (EPICA, LGMR, PAGES 2k, HadCRUT5) | `public/data/holocene-temperature.json` | `doi.pangaea.de`<br>`www.metoffice.gov.uk`<br>`www.ncei.noaa.gov` | none |
+| `histeclipse-pipeline horses` | write Horses, not a straight line's finds' places, and where each lay then (PALEOMAP) | `public/data/horses.json` | `gws.gplates.org` | none |
 | `histeclipse-pipeline ice-skin` | write the snowball ice's skin close up: CC0 snow and ice textures, packed | `public/textures/ice-skin-detail.webp`<br>`public/textures/ice-skin-normals.webp` | `ambientcg.com`<br>`dl.polyhaven.org` | none |
 | `histeclipse-pipeline iceoutlines` | write ice-sheet outlines for 18 Quaternary time slices ([Batchelor et al. 2019](https://doi.org/10.1038/s41467-019-11601-2)) | `public/data/icesheets` | `osf.io` | none |
 | `histeclipse-pipeline icesheets` | write ice-sheet thickness every 2,500 years since 80 ka (PaleoMIST 1.0) | `public/data/icesheets` | `doi.org`<br>`hs.pangaea.de` | none |
@@ -80,6 +88,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline life-door-readings` | write the doors between continents as published studies date them, kept by hand | `public/data/life-stories` | nothing | none |
 | `histeclipse-pipeline life-doors` | write when land joined each pair of continents, read from the PaleoDEM maps | `public/data/life-stories` | `zenodo.org` | none |
 | `histeclipse-pipeline life-living` | write where each group's living genera are recorded today, from GBIF's snapshot counts | `public/data/life-stories` | `api.gbif.org`<br>`doi.org`<br>`gbif-open-data-us-east-1.s3.us-east-1.amazonaws.com`<br>`www.gbif.org` | none |
+| `histeclipse-pipeline life-museum-links` | write each museum photo's page at its museum, and each museum's place (GBIF) | `public/data/life-stories` | `api.gbif.org`<br>`data.nhm.ac.uk`<br>`www.gbif.org` | none |
 | `histeclipse-pipeline life-museums` | write photos of the stories' fossils from the museums that hold them (GBIF) | `public/data/life-stories` | `api.gbif.org`<br>`www.gbif.org` | none |
 | `histeclipse-pipeline life-pictures` | write the stories' silhouettes (PhyloPic) and Wikipedia pages and pictures | `public/data/life-stories` | `api.phylopic.org`<br>`www.phylopic.org` | none |
 | `histeclipse-pipeline life-spread` | write what DNA says of where lineages arose and when they reached other lands | `public/data/life-stories` | nothing | none |
@@ -120,10 +129,12 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline precipitation` | write precipitation trends since 1951 and 1980 and land means (GPCC, GPCP) | `public/data/precipitation` | `doi.org`<br>`downloads.psl.noaa.gov`<br>`opendata.dwd.de`<br>`www.dwd.de` | none |
 | `histeclipse-pipeline radiocarbon` | write the radiocarbon calibration curves (IntCal20, SHCal20) | `public/data/radiocarbon.json` | `intcal.org` | none |
 | `histeclipse-pipeline rebuild-proof` | rebuild a few datasets from their public sources and compare them with the served | `a report, for the weekly rebuild-proof issue` | nothing | none |
+| `histeclipse-pipeline reefs` | write Reef builders' finds' places, and where each lay at its time (PALEOMAP) | `public/data/reefs.json` | `gws.gplates.org` | none |
 | `histeclipse-pipeline relief-tiles` | cut today's heights ([ETOPO 2022](https://doi.org/10.25921/fd45-gt74), 2' and 4') into tiles for the ice-age globe close up | `public/textures/relief-tiles` | `doi.org`<br>`naciscdn.org`<br>`www.ngdc.noaa.gov` | none |
 | `histeclipse-pipeline rocks` | write the rocks at the surface and their ages (Macrostrat, CC BY 4.0) | `public/data/rocks.json` | `macrostrat.org`<br>`tiles.macrostrat.org` | none |
 | `histeclipse-pipeline s-stars` | write the measured orbits of the 40 stars seen going round Sagittarius A* | `public/data/s-stars.json` | `arxiv.org` | none |
 | `histeclipse-pipeline saturn-rings` | write Saturn's rings' texture: Voyager's optical depth, Cassini's colour | `public/textures/planets/saturn-rings.png` | `assets.science.nasa.gov`<br>`pds-rings.seti.org` | none |
+| `histeclipse-pipeline sea-returns` | write the sea returns' finds' places, and where each lay at its time (PALEOMAP) | `public/data/sea-returns.json` | `gws.gplates.org` | none |
 | `histeclipse-pipeline seaice` | write sea ice today (NSIDC) and at the Last Glacial Maximum (PMIP4 models) | `public/data/seaice` | `esgf.ceda.ac.uk`<br>`noaadata.apps.nsidc.org` | none |
 | `histeclipse-pipeline seaice-trend` | write sea-ice extent by year in each pole's months of most and least ice (NSIDC) | `public/data/seaice-trend` | `climate.rutgers.edu`<br>`doi.org`<br>`noaadata.apps.nsidc.org`<br>`ramadda.data.bas.ac.uk`<br>`wgms.ch` | none |
 | `histeclipse-pipeline sealevel` | write global sea level through time from four reconstructions | `public/data/sealevel` | `ars.els-cdn.com`<br>`doi.org`<br>`doi.pangaea.de`<br>`www.ncei.noaa.gov` | none |
@@ -140,8 +151,10 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline ssp-pathways` | write the SSP pathways to 2100: CO2 emissions, CO2 and forcing (RCMIP; IPCC AR6) | `public/data/ssp-pathways` | `doi.org`<br>`zenodo.org` | none |
 | `histeclipse-pipeline sun-images` | download SDO images of the Sun for the space view | `public/data/sun-images.json`<br>`public/textures/sun` | `api.helioviewer.org` | none |
 | `histeclipse-pipeline sun-vectors` | write Sun reference values for web tests | `test-vectors/sun.json` | nothing | none |
+| `histeclipse-pipeline synapsids` | write the road to mammals' finds' places, and where each lay at its time (PALEOMAP) | `public/data/synapsids.json` | `gws.gplates.org` | none |
 | `histeclipse-pipeline telescope-pictures` | download the space telescopes' famous pictures (ESA, CC BY 4.0) for their cards | `public/data/telescope-pictures.json`<br>`public/pictures` | `cdn.esahubble.org`<br>`cdn.esawebb.org`<br>`esahubble.org`<br>`esawebb.org` | none |
 | `histeclipse-pipeline temperature-records` | write global temperature since 1850 (GISTEMP, NOAA, ERA5, JRA-3Q, HadCRUT5, Berkeley) | `public/data/temperature-records` | `berkeley-earth-temperature.s3.us-west-1.amazonaws.com`<br>`climate.copernicus.eu`<br>`data.giss.nasa.gov`<br>`sites.ecmwf.int`<br>`www.ncei.noaa.gov` | none |
+| `histeclipse-pipeline tetrapods` | write the four-limbed animals' finds' places, and where each lay at its time (PALEOMAP) | `public/data/tetrapods.json` | `gws.gplates.org` | none |
 | `histeclipse-pipeline time-tree` | write each fossil group's genera through time and place (PBDB, CC BY 4.0) | `public/data/time-tree` | `paleobiodb.org` | none |
 | `histeclipse-pipeline timezones` | write each time zone's place, to open the globe over the reader's region | `public/data/timezones.json` | `data.iana.org` | none |
 | `histeclipse-pipeline tree-of-life` | write the tree of life trimmed to what the site shows (Open Tree of Life) | `public/data/tree-of-life.json` | `files.opentreeoflife.org`<br>`github.com`<br>`tree.opentreeoflife.org` | none |

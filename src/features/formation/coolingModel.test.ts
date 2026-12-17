@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { FREEZE_YEARS, MILD_YEARS, RAIN_YEARS, surfaceAt } from './coolingModel';
+import { FREEZE_YEARS, MILD_YEARS, outgassing, RAIN_YEARS, surfaceAt } from './coolingModel';
 
 function at(years: number, freeze?: number) {
   const surface = surfaceAt(years, freeze);
@@ -53,5 +53,20 @@ describe('Earth’s surface cooling after the impact (#1730)', () => {
   it('follows another model’s moment the surface freezes', () => {
     expect(at(2e4, 1e4).stage).toBe('ocean');
     expect(at(2e4).stage).toBe('magma');
+  });
+});
+
+describe('Earth’s own water venting (#1732)', () => {
+  it('vents strongest from the melt, less from the young crust, none once the ocean is down', () => {
+    const at = (years: number) => {
+      const surface = surfaceAt(years);
+      if (surface === null) throw new Error('no surface');
+      return outgassing(surface).outgas;
+    };
+    expect(surfaceAt(10)?.outgas).toBe(0);
+    expect(at(10)).toBeCloseTo(1);
+    expect(at(FREEZE_YEARS)).toBeGreaterThan(0);
+    expect(at(FREEZE_YEARS)).toBeLessThan(at(10));
+    expect(at(FREEZE_YEARS + RAIN_YEARS)).toBe(0);
   });
 });

@@ -10,6 +10,17 @@ import { defaultViewState, type LifeStory, type ViewState } from '../../state/vi
 import { FEATHERS_STORY } from '../feathers';
 import { FLOWERS_STORY } from '../flowers';
 import { TREES_STORY } from '../trees';
+import { TETRAPODS_STORY } from '../tetrapods';
+import { SEA_RETURNS_STORY } from '../seaReturns';
+import { FIRST_ANIMALS_STORY } from '../firstAnimals';
+import { SYNAPSIDS_STORY } from '../synapsids';
+import { FLIGHT_STORY } from '../flight';
+import { FIRST_LIFE_STORY } from '../firstLife';
+import { DINOSAURS_STORY } from '../dinosaurs';
+import { REEFS_STORY } from '../reefs';
+import { HORSES_STORY } from '../horses';
+import { GRASSLANDS_STORY } from '../grasslands';
+import { APES_STORY } from '../apes';
 import type { FinderStory } from '../feature';
 import { marksAt } from './marks';
 import type { LifeMarks } from './marksLayer';
@@ -716,5 +727,187 @@ describe('the Trees story the finder offers (#1602)', () => {
     expect(state.life).toBeNull();
     expect(state.layers.has('trees')).toBe(true);
     expect(mounted.playFrom).toHaveBeenCalledExactlyOnceWith(400, 'all', 2);
+  });
+});
+
+describe('the Four-limbed animals story the finder offers (#1728)', () => {
+  it('Given an animal’s story told, When “Four-limbed animals” is chosen, Then no animal’s story is told, the layer is on, and deep time plays from 415 Ma on the whole span at the stories’ pace', async () => {
+    const mounted = mount({}, false, [FEATHERS_STORY, FLOWERS_STORY, TREES_STORY, TETRAPODS_STORY]);
+    await mounted.told(LION, 10, 'Lion');
+    mounted.part.button.click();
+    await vi.waitFor(() => {
+      expect(mounted.one('.life-finder [data-story="tetrapods"]')).not.toBeNull();
+    });
+    mounted.one('.life-finder [data-story="tetrapods"]')?.click();
+    const state = mounted.store.get();
+    expect(state.life).toBeNull();
+    expect(state.layers.has('tetrapods')).toBe(true);
+    expect(mounted.playFrom).toHaveBeenCalledExactlyOnceWith(415, 'all', 2);
+  });
+});
+
+describe('the Back to the water story the finder offers (#1753)', () => {
+  it('Given an animal’s story told, When “Back to the water” is chosen, Then no animal’s story is told, the layer is on, and deep time plays from 255 Ma on the whole span at the stories’ pace', async () => {
+    const mounted = mount({}, false, [
+      FEATHERS_STORY,
+      FLOWERS_STORY,
+      TREES_STORY,
+      TETRAPODS_STORY,
+      SEA_RETURNS_STORY,
+    ]);
+    await mounted.told(LION, 10, 'Lion');
+    mounted.part.button.click();
+    await vi.waitFor(() => {
+      expect(mounted.one('.life-finder [data-story="seaReturns"]')).not.toBeNull();
+    });
+    mounted.one('.life-finder [data-story="seaReturns"]')?.click();
+    const state = mounted.store.get();
+    expect(state.life).toBeNull();
+    expect(state.layers.has('seaReturns')).toBe(true);
+    expect(mounted.playFrom).toHaveBeenCalledExactlyOnceWith(255, 'all', 2);
+  });
+});
+
+describe('the First animals story the finder offers (#1757)', () => {
+  it('Given an animal’s story told, When “First animals” is chosen, Then the layer is on, and deep time plays from 612 Ma on all of Earth’s history, its oldest finds being older than the 540 Myr span', async () => {
+    const mounted = mount({}, false, [SEA_RETURNS_STORY, FIRST_ANIMALS_STORY]);
+    await mounted.told(LION, 10, 'Lion');
+    mounted.part.button.click();
+    await vi.waitFor(() => {
+      expect(mounted.one('.life-finder [data-story="firstAnimals"]')).not.toBeNull();
+    });
+    mounted.one('.life-finder [data-story="firstAnimals"]')?.click();
+    const state = mounted.store.get();
+    expect(state.life).toBeNull();
+    expect(state.layers.has('firstAnimals')).toBe(true);
+    expect(mounted.playFrom).toHaveBeenCalledExactlyOnceWith(612, 'eons', 2);
+  });
+});
+
+describe('The road to mammals the finder offers (#1759)', () => {
+  it('Given an animal’s story told, When “The road to mammals” is chosen, Then the layer is on, and deep time plays from 315 Ma on the whole span at the stories’ pace', async () => {
+    const mounted = mount({}, false, [FIRST_ANIMALS_STORY, SYNAPSIDS_STORY]);
+    await mounted.told(LION, 10, 'Lion');
+    mounted.part.button.click();
+    await vi.waitFor(() => {
+      expect(mounted.one('.life-finder [data-story="synapsids"]')).not.toBeNull();
+    });
+    mounted.one('.life-finder [data-story="synapsids"]')?.click();
+    const state = mounted.store.get();
+    expect(state.life).toBeNull();
+    expect(state.layers.has('synapsids')).toBe(true);
+    expect(mounted.playFrom).toHaveBeenCalledExactlyOnceWith(315, 'all', 2);
+  });
+});
+
+describe('Flight, four times the finder offers (#1763)', () => {
+  it('Given an animal’s story told, When “Flight, four times” is chosen, Then the layer is on, and deep time plays from 330 Ma on the whole span at the stories’ pace', async () => {
+    const mounted = mount({}, false, [SYNAPSIDS_STORY, FLIGHT_STORY]);
+    await mounted.told(LION, 10, 'Lion');
+    mounted.part.button.click();
+    await vi.waitFor(() => {
+      expect(mounted.one('.life-finder [data-story="flight"]')).not.toBeNull();
+    });
+    mounted.one('.life-finder [data-story="flight"]')?.click();
+    const state = mounted.store.get();
+    expect(state.life).toBeNull();
+    expect(state.layers.has('flight')).toBe(true);
+    expect(mounted.playFrom).toHaveBeenCalledExactlyOnceWith(330, 'all', 2);
+  });
+});
+
+describe('First life the finder offers (#1765)', () => {
+  it('Given an animal’s story told, When “First life” is chosen, Then the layer is on, and deep time plays from 4,150 Ma on all of Earth’s history, faster than the others', async () => {
+    const mounted = mount({}, false, [FLIGHT_STORY, FIRST_LIFE_STORY]);
+    await mounted.told(LION, 10, 'Lion');
+    mounted.part.button.click();
+    await vi.waitFor(() => {
+      expect(mounted.one('.life-finder [data-story="firstLife"]')).not.toBeNull();
+    });
+    mounted.one('.life-finder [data-story="firstLife"]')?.click();
+    const state = mounted.store.get();
+    expect(state.life).toBeNull();
+    expect(state.layers.has('firstLife')).toBe(true);
+    expect(mounted.playFrom).toHaveBeenCalledExactlyOnceWith(4150, 'eons', 20);
+  });
+});
+
+describe('The dinosaurs the finder offers (#1767)', () => {
+  it('Given an animal’s story told, When “The dinosaurs” is chosen, Then the layer is on, and deep time plays from 255 Ma on the whole span at the stories’ pace', async () => {
+    const mounted = mount({}, false, [FIRST_LIFE_STORY, DINOSAURS_STORY]);
+    await mounted.told(LION, 10, 'Lion');
+    mounted.part.button.click();
+    await vi.waitFor(() => {
+      expect(mounted.one('.life-finder [data-story="dinosaurs"]')).not.toBeNull();
+    });
+    mounted.one('.life-finder [data-story="dinosaurs"]')?.click();
+    const state = mounted.store.get();
+    expect(state.life).toBeNull();
+    expect(state.layers.has('dinosaurs')).toBe(true);
+    expect(mounted.playFrom).toHaveBeenCalledExactlyOnceWith(255, 'all', 2);
+  });
+});
+
+describe('The reef builders the finder offers (#1770)', () => {
+  it('Given an animal’s story told, When “Reef builders” is chosen, Then the layer is on, and deep time plays from 525 Ma on the whole span, faster than the others', async () => {
+    const mounted = mount({}, false, [DINOSAURS_STORY, REEFS_STORY]);
+    await mounted.told(LION, 10, 'Lion');
+    mounted.part.button.click();
+    await vi.waitFor(() => {
+      expect(mounted.one('.life-finder [data-story="reefs"]')).not.toBeNull();
+    });
+    mounted.one('.life-finder [data-story="reefs"]')?.click();
+    const state = mounted.store.get();
+    expect(state.life).toBeNull();
+    expect(state.layers.has('reefs')).toBe(true);
+    expect(mounted.playFrom).toHaveBeenCalledExactlyOnceWith(525, 'all', 5);
+  });
+});
+
+describe('The horses the finder offers (#1772)', () => {
+  it('Given an animal’s story told, When “Horses, not a straight line” is chosen, Then the layer is on, and deep time plays from 57 Ma on the whole span, slower than the others', async () => {
+    const mounted = mount({}, false, [REEFS_STORY, HORSES_STORY]);
+    await mounted.told(LION, 10, 'Lion');
+    mounted.part.button.click();
+    await vi.waitFor(() => {
+      expect(mounted.one('.life-finder [data-story="horses"]')).not.toBeNull();
+    });
+    mounted.one('.life-finder [data-story="horses"]')?.click();
+    const state = mounted.store.get();
+    expect(state.life).toBeNull();
+    expect(state.layers.has('horses')).toBe(true);
+    expect(mounted.playFrom).toHaveBeenCalledExactlyOnceWith(57, 'all', 1);
+  });
+});
+
+describe('The grasslands the finder offers (#1781)', () => {
+  it('Given an animal’s story told, When “Grasses and grasslands” is chosen, Then the layer is on, and deep time plays from 115 Ma on the whole span', async () => {
+    const mounted = mount({}, false, [HORSES_STORY, GRASSLANDS_STORY]);
+    await mounted.told(LION, 10, 'Lion');
+    mounted.part.button.click();
+    await vi.waitFor(() => {
+      expect(mounted.one('.life-finder [data-story="grasslands"]')).not.toBeNull();
+    });
+    mounted.one('.life-finder [data-story="grasslands"]')?.click();
+    const state = mounted.store.get();
+    expect(state.life).toBeNull();
+    expect(state.layers.has('grasslands')).toBe(true);
+    expect(mounted.playFrom).toHaveBeenCalledExactlyOnceWith(115, 'all', 2);
+  });
+});
+
+describe('The apes before Homo the finder offers (#1786)', () => {
+  it('Given an animal’s story told, When “Our ape ancestors before Homo” is chosen, Then the layer is on, and deep time plays from 12.5 Ma on the whole span', async () => {
+    const mounted = mount({}, false, [GRASSLANDS_STORY, APES_STORY]);
+    await mounted.told(LION, 10, 'Lion');
+    mounted.part.button.click();
+    await vi.waitFor(() => {
+      expect(mounted.one('.life-finder [data-story="apes"]')).not.toBeNull();
+    });
+    mounted.one('.life-finder [data-story="apes"]')?.click();
+    const state = mounted.store.get();
+    expect(state.life).toBeNull();
+    expect(state.layers.has('apes')).toBe(true);
+    expect(mounted.playFrom).toHaveBeenCalledExactlyOnceWith(12.5, 'all', 0.25);
   });
 });

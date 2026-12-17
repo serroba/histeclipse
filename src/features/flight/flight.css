@@ -1,0 +1,39 @@
+/* Flight, four times' colours (#1763), by what the wing is made of: the insects' body wall
+   amber, the pterosaurs' finger coral, the birds' feathers sky blue, the bats' hand violet, the
+   dead end's rod of bone teal; outside the wings, Rhyniognatha grey and the lagerpetids, the
+   pterosaurs' kin, a dun. The globe's marks, the figure's dots and its key take them. */
+
+.empire-label.flight-mark.is-stage-body-wall,
+.flight-dot.is-stage-body-wall {
+  --find: rgb(232 176 70);
+}
+
+.empire-label.flight-mark.is-stage-one-finger,
+.flight-dot.is-stage-one-finger {
+  --find: rgb(240 120 100);
+}
+
+.empire-label.flight-mark.is-stage-feathers,
+.flight-dot.is-stage-feathers {
+  --find: rgb(95 170 240);
+}
+
+.empire-label.flight-mark.is-stage-hand,
+.flight-dot.is-stage-hand {
+  --find: rgb(175 130 235);
+}
+
+.empire-label.flight-mark.is-stage-rod,
+.flight-dot.is-stage-rod {
+  --find: rgb(70 195 175);
+}
+
+.empire-label.flight-mark.is-stage-not-flier,
+.flight-dot.is-stage-not-flier {
+  --find: rgb(170 178 190);
+}
+
+.empire-label.flight-mark.is-stage-kin,
+.flight-dot.is-stage-kin {
+  --find: rgb(190 165 130);
+}

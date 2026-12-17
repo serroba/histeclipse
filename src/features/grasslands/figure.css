@@ -1,0 +1,26 @@
+/* "Where the grass spread" (#1781): what is the story's own beside every story's figure
+   (`ui/storyFigure.css`): the named list of the kinds of evidence, each name leading. */
+.grass-named li strong {
+  font-weight: 600;
+}
+
+/* Many finds crowd the last ten million years: the drawing wider, to keep them apart. */
+.grass-figure .finds-tree-stage {
+  max-width: 760px;
+}
+
+/* On a wide bar the key goes above the rows, not beside, so the rows take the bar's whole width. */
+@media (min-width: 900px) {
+  .grass-figure .finds-figure-body {
+    display: block;
+  }
+
+  .grass-figure .finds-key-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .grass-figure .finds-tree {
+    margin-top: 8px;
+  }
+}

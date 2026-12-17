@@ -17,8 +17,11 @@ const on: ViewState = { ...off, layers: withLayer(off.layers, 'impacts', true) }
 const cretaceous: ViewState = { ...on, ma: 66, deepScale: 'all' };
 const JD = 2451545;
 
-// Whatever a test laid over the page, the clock or the offer, goes with it.
+// Whatever a test laid over the page, the clock or the offer, goes with it. A clock still playing
+// is closed first, so no wait of its asks for a frame once the page has gone (#1762).
 afterEach(() => {
+  for (const close of document.querySelectorAll<HTMLButtonElement>('.strike-clock-close'))
+    close.click();
   document.body.replaceChildren();
 });
 const CHICXULUB = '26';

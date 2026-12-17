@@ -36,6 +36,58 @@
       "type": "string",
       "minLength": 1
     },
+    "museums": {
+      "description": "Each holder's city, country (ISO 3166 two-letter code) and home page, as GBIF knows them.",
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Z]{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "homepage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https://"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "city",
+          "country",
+          "homepage"
+        ],
+        "additionalProperties": false
+      }
+    },
     "names": {
       "type": "object",
       "propertyNames": {
@@ -86,6 +138,12 @@
               "pattern": "^https://"
             },
             "record": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://"
+            },
+            "source": {
+              "description": "The specimen's own page at its museum, where GBIF passes one on.",
               "type": "string",
               "format": "uri",
               "pattern": "^https://"

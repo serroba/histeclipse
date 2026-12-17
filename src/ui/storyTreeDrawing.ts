@@ -71,6 +71,12 @@ export interface TreeDrawingOptions<Id extends string> {
 const ROW = 20;
 const AXIS = 22;
 const INDENT = 10;
+/**
+ * How far below a row's line an alternative tree's dashed tick joins it, so it is not drawn over
+ * the solid tick of its parent; and how far left of its alternative parent's name its bracket runs.
+ */
+const ALT_DROP = 3;
+const ALT_LEFT = 4;
 /** How far each lane out sits off its row's line, alternately above and below. */
 const LANE_STEP = 6;
 
@@ -93,13 +99,19 @@ function outline<Id extends string>(
   const group = svg('g', { class: 'finds-outline' });
   const labelX = (row: Id): number => 8 + tree.rowDepth(row) * INDENT;
   for (const row of tree.rows) {
+    const clade = tree.childrenOf(row.id).length > 0 || tree.altChildrenOf(row.id).length > 0;
+    const classes = [
+      'finds-branch',
+      ...(clade ? ['is-clade'] : []),
+      ...(row.alternative === true ? ['is-alternative'] : []),
+    ];
     group.append(
       svg(
         'text',
         {
           x: String(labelX(row.id)),
           y: fixed(geometry.yOf(row.id)),
-          class: tree.childrenOf(row.id).length > 0 ? 'finds-branch is-clade' : 'finds-branch',
+          class: classes.join(' '),
           'dominant-baseline': 'central',
         },
         row.label,
@@ -136,7 +148,40 @@ function outline<Id extends string>(
     }
     group.append(svg('path', { d: path.join(''), class: 'finds-bracket' }));
   }
+  for (const row of tree.rows) group.append(...altBracket(tree, geometry, labelX, row.id));
   return group;
+}
+
+/**
+ * An alternative tree's bracket (#1767), dashed: from just left of `parent`'s name to each row it
+ * would hold instead, joining each a little below its line, past its solid tick; none if it holds
+ * none.
+ */
+function altBracket<Id extends string>(
+  tree: StoryTree<Id>,
+  geometry: TreeGeometry<Id>,
+  labelX: (row: Id) => number,
+  parent: Id,
+): SVGPathElement[] {
+  const children = tree.altChildrenOf(parent);
+  if (children.length === 0) return [];
+  const x = labelX(parent) - ALT_LEFT;
+  const ys = [geometry.yOf(parent), ...children.map((child) => geometry.yOf(child) + ALT_DROP)];
+  const path = [
+    `M${fixed(x)} ${fixed(Math.min(...ys))}V${fixed(Math.max(...ys))}`,
+    `M${fixed(x)} ${fixed(geometry.yOf(parent))}H${fixed(labelX(parent) - 2)}`,
+  ];
+  for (const child of children) {
+    const y = fixed(geometry.yOf(child) + ALT_DROP);
+    path.push(`M${fixed(x)} ${y}H${fixed(Math.max(labelX(child) - 2, x))}`);
+  }
+  return [
+    svg('path', {
+      d: path.join(''),
+      class: 'finds-bracket is-argued is-alternative',
+      'data-alt-parent': parent,
+    }),
+  ];
 }
 
 /** The axis: a faint line along each row, a tick at each step, labelled. */

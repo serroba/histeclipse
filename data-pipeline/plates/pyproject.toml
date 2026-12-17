@@ -17,6 +17,7 @@ histeclipse-plates = "histeclipse_plates.masks:main"
 histeclipse-plate-motion = "histeclipse_plates.motion:main"
 histeclipse-plate-boundaries = "histeclipse_plates.boundaries:main"
 histeclipse-snowball-sites = "histeclipse_plates.snowball:main"
+histeclipse-first-animals-before-maps = "histeclipse_plates.before_maps:main"
 
 [dependency-groups]
 dev = [

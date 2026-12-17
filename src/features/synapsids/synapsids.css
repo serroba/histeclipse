@@ -1,0 +1,34 @@
+/* The road to mammals' colours (#1759), by the jaw joint and ear: the reptile-like joint's coral,
+   the double joint's amber, the mammal joint's sea green, the ear held by cartilage's teal, the
+   free ear's blue; grey where no joint is kept. The globe's marks, the figure's dots and its key
+   take them. */
+
+.empire-label.synapsid-mark.is-stage-reptile,
+.synapsid-dot.is-stage-reptile {
+  --find: rgb(240 125 105);
+}
+
+.empire-label.synapsid-mark.is-stage-double,
+.synapsid-dot.is-stage-double {
+  --find: rgb(225 180 90);
+}
+
+.empire-label.synapsid-mark.is-stage-mammal-joint,
+.synapsid-dot.is-stage-mammal-joint {
+  --find: rgb(90 195 150);
+}
+
+.empire-label.synapsid-mark.is-stage-cartilage,
+.synapsid-dot.is-stage-cartilage {
+  --find: rgb(80 190 215);
+}
+
+.empire-label.synapsid-mark.is-stage-free,
+.synapsid-dot.is-stage-free {
+  --find: rgb(110 150 245);
+}
+
+.empire-label.synapsid-mark.is-stage-unknown,
+.synapsid-dot.is-stage-unknown {
+  --find: rgb(170 178 190);
+}

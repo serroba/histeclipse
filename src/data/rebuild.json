@@ -151,6 +151,61 @@
       "writes": ["public/data/trees.json"],
       "fetches": ["gws.gplates.org"]
     },
+    "histeclipse-pipeline tetrapods": {
+      "what": "write the four-limbed animals' finds' places, and where each lay at its time (PALEOMAP)",
+      "writes": ["public/data/tetrapods.json"],
+      "fetches": ["gws.gplates.org"]
+    },
+    "histeclipse-pipeline first-animals": {
+      "what": "write the first animals' finds' places, and where each lay at its time (PALEOMAP)",
+      "writes": ["public/data/first-animals.json"],
+      "fetches": ["gws.gplates.org"]
+    },
+    "histeclipse-pipeline dinosaurs": {
+      "what": "write the dinosaurs' finds' places, and where each lay at its time (PALEOMAP)",
+      "writes": ["public/data/dinosaurs.json"],
+      "fetches": ["gws.gplates.org"]
+    },
+    "histeclipse-pipeline reefs": {
+      "what": "write Reef builders' finds' places, and where each lay at its time (PALEOMAP)",
+      "writes": ["public/data/reefs.json"],
+      "fetches": ["gws.gplates.org"]
+    },
+    "histeclipse-pipeline horses": {
+      "what": "write Horses, not a straight line's finds' places, and where each lay then (PALEOMAP)",
+      "writes": ["public/data/horses.json"],
+      "fetches": ["gws.gplates.org"]
+    },
+    "histeclipse-pipeline apes": {
+      "what": "write Our ape ancestors before Homo's finds' places, and where each lay then (PALEOMAP)",
+      "writes": ["public/data/apes.json"],
+      "fetches": ["gws.gplates.org"]
+    },
+    "histeclipse-pipeline grasslands": {
+      "what": "write Grasses and grasslands' finds' places, and where each lay then (PALEOMAP)",
+      "writes": ["public/data/grasslands.json"],
+      "fetches": ["gws.gplates.org"]
+    },
+    "histeclipse-pipeline flight": {
+      "what": "write Flight, four times' finds' places, and where each lay at its time (PALEOMAP)",
+      "writes": ["public/data/flight.json"],
+      "fetches": ["gws.gplates.org"]
+    },
+    "histeclipse-pipeline first-life": {
+      "what": "write First life's finds' places, each where it lies today (no plate model reaches)",
+      "writes": ["public/data/first-life.json"],
+      "fetches": []
+    },
+    "histeclipse-pipeline synapsids": {
+      "what": "write the road to mammals' finds' places, and where each lay at its time (PALEOMAP)",
+      "writes": ["public/data/synapsids.json"],
+      "fetches": ["gws.gplates.org"]
+    },
+    "histeclipse-pipeline sea-returns": {
+      "what": "write the sea returns' finds' places, and where each lay at its time (PALEOMAP)",
+      "writes": ["public/data/sea-returns.json"],
+      "fetches": ["gws.gplates.org"]
+    },
     "histeclipse-pipeline timezones": {
       "what": "write each time zone's place, to open the globe over the reader's region",
       "writes": ["public/data/timezones.json"],
@@ -368,6 +423,11 @@
       "what": "write photos of the stories' fossils from the museums that hold them (GBIF)",
       "writes": ["public/data/life-stories"],
       "fetches": ["api.gbif.org", "www.gbif.org"]
+    },
+    "histeclipse-pipeline life-museum-links": {
+      "what": "write each museum photo's page at its museum, and each museum's place (GBIF)",
+      "writes": ["public/data/life-stories"],
+      "fetches": ["api.gbif.org", "data.nhm.ac.uk", "www.gbif.org"]
     },
     "histeclipse-pipeline gbif-aggregate": {
       "what": "count GBIF's occurrence snapshot by class, genus and cell (on a runner near the data)",
@@ -768,6 +828,11 @@
     "histeclipse-plate-boundaries": {
       "what": "write where the plates met: ridges, trenches and transforms",
       "writes": ["public/data/plate-boundaries"],
+      "fetches": []
+    },
+    "histeclipse-first-animals-before-maps": {
+      "what": "carry the first animals' finds older than the elevation maps on the continents drawn there ([Cao et al. 2024](doi:10.1016/j.gsf.2024.101922))",
+      "writes": ["public/data/first-animals.json"],
       "fetches": []
     },
     "histeclipse-snowball-sites": {

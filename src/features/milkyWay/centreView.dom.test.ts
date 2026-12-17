@@ -145,6 +145,8 @@ describe('the stars going round the black hole', () => {
     expect(setCamera).toHaveBeenLastCalledWith(fromEarth());
     const card = show.mock.calls.at(-1)?.[0];
     expect(card?.facts.map(([label]) => label)).toContain('The picture');
+    // The pictures on the card, the telescope's first.
+    expect(card?.pictures?.pictures[0]?.title).toBe('The shadow of Sagittarius A*');
     // Taken away from the card: the view goes back to the black hole alone.
     card?.related?.[1]?.run();
     const update = change.mock.calls.at(-1)?.[0];

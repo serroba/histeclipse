@@ -18,6 +18,7 @@ import {
   WATER_CHOICES,
   WATER_MODELS,
 } from '../deepTime/sketch';
+import { COOLING_CHOICES, COOLING_MODELS } from '../deepTime/cooling';
 import { GROWTH_CHOICES, GROWTH_MODELS } from '../deepTime/growth';
 import { THEIA_CHOICES, THEIA_MODELS } from '../deepTime/theia';
 import { sketchHeadline, sketchLines } from '../deepTime/sketchText';
@@ -29,6 +30,7 @@ const SKETCH_QUESTIONS: readonly SketchQuestion[] = [
   'growth',
   'impact',
   'theia',
+  'cooling',
   'water',
   'land',
   'snowball',
@@ -70,6 +72,13 @@ function sketchPickers(): Readonly<Record<SketchQuestion, HTMLSelectElement>> {
         element('option', { value: model }, plainText(THEIA_CHOICES[model].label)),
       ),
     ),
+    cooling: element(
+      'select',
+      { class: 'deep-coast', 'aria-label': 'How fast the magma ocean froze' },
+      ...COOLING_MODELS.map((model) =>
+        element('option', { value: model }, plainText(COOLING_CHOICES[model].label)),
+      ),
+    ),
     land: element(
       'select',
       { class: 'deep-coast', 'aria-label': 'How much land' },
@@ -94,6 +103,29 @@ function sketchPickers(): Readonly<Record<SketchQuestion, HTMLSelectElement>> {
   };
 }
 
+/** Each question's answers, to tell a picker's value is one. */
+const ANSWERS: { readonly [Q in SketchQuestion]: readonly SketchChoices[Q][] } = {
+  growth: GROWTH_MODELS,
+  impact: IMPACT_MODELS,
+  theia: THEIA_MODELS,
+  cooling: COOLING_MODELS,
+  water: WATER_MODELS,
+  land: LAND_MODELS,
+  snowball: SNOWBALL_MODELS,
+};
+
+/** Tell `onSketch` of each answer picked for `question`: one of its own, nothing else. */
+function reportChange(
+  question: SketchQuestion,
+  picker: HTMLSelectElement,
+  onSketch: (choice: Partial<SketchChoices>) => void,
+): void {
+  picker.addEventListener('change', () => {
+    const answer = ANSWERS[question].find((option) => option === picker.value);
+    if (answer !== undefined) onSketch({ [question]: answer });
+  });
+}
+
 export function createDeepSketchNote(
   onSketch: (choice: Partial<SketchChoices>) => void,
 ): DeepSketchNote {
@@ -104,6 +136,7 @@ export function createDeepSketchNote(
     growth: row('growth', 'How fast Earth grew '),
     impact: row('impact', 'Moon-forming impact '),
     theia: row('theia', 'How the impact went '),
+    cooling: row('cooling', 'How fast the magma ocean froze '),
     water: row('water', 'Where the water came from '),
     land: row('land', 'How much land '),
     snowball: row('snowball', 'Snowball ice '),
@@ -132,30 +165,7 @@ export function createDeepSketchNote(
       words,
     ),
   );
-  pickers.growth.addEventListener('change', () => {
-    const growth = GROWTH_MODELS.find((option) => option === pickers.growth.value);
-    if (growth !== undefined) onSketch({ growth });
-  });
-  pickers.impact.addEventListener('change', () => {
-    const impact = IMPACT_MODELS.find((option) => option === pickers.impact.value);
-    if (impact !== undefined) onSketch({ impact });
-  });
-  pickers.theia.addEventListener('change', () => {
-    const theia = THEIA_MODELS.find((option) => option === pickers.theia.value);
-    if (theia !== undefined) onSketch({ theia });
-  });
-  pickers.land.addEventListener('change', () => {
-    const land = LAND_MODELS.find((option) => option === pickers.land.value);
-    if (land !== undefined) onSketch({ land });
-  });
-  pickers.water.addEventListener('change', () => {
-    const water = WATER_MODELS.find((option) => option === pickers.water.value);
-    if (water !== undefined) onSketch({ water });
-  });
-  pickers.snowball.addEventListener('change', () => {
-    const snowball = SNOWBALL_MODELS.find((option) => option === pickers.snowball.value);
-    if (snowball !== undefined) onSketch({ snowball });
-  });
+  for (const question of SKETCH_QUESTIONS) reportChange(question, pickers[question], onSketch);
   return {
     note,
     sources,

@@ -356,5 +356,127 @@
     "Wood and Kienle (1990)": "Wood and Kienle's Volcanoes of North America (Cambridge University Press, 1990), a regional book quoted by GVP; it has no DOI on Crossref, and three DOI searches (#1671, #1711, #1724) found none.",
     "de Silva and Francis, 1991": "de Silva and Francis's Volcanoes of the Central Andes (Springer, 1991), a regional book quoted by GVP; no DOI for it was found on Crossref in three searches (#1671, #1711, #1724).",
     "de Silva and Francis (1991)": "de Silva and Francis's Volcanoes of the Central Andes (Springer, 1991), a regional book quoted by GVP; no DOI for it was found on Crossref in three searches (#1671, #1711, #1724)."
+  },
+  "src/features/seaReturns/figures.ts": {
+    "Gingerich et al. 2019.png": "The name of a Wikimedia Commons file, which must be written as Commons names it; the Aegicetus card cites Gingerich et al. 2019 with its DOI."
+  },
+  "src/features/firstAnimals/figures.ts": {
+    "Yin et al. 2022 S7.jpg": "The name of a Wikimedia Commons file, which must be written as Commons names it; the Weng’an card cites Yin et al. 2022 with its DOI."
+  },
+  "src/features/synapsids/figures.ts": {
+    "Anteosaurus & Moschognathus": "The name of a Wikimedia Commons file, which must be written as Commons names it: two animals' names, not a study."
+  },
+  "src/features/reefs/mesozoicFinds.ts": {
+    "(Senowbari-Daryan, 2013)": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Payne et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Lehrmann et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "(ZAWIDZKA, 1975)": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "SENOWBARI-DARYAN et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "(STANLEY, 1988)": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "(Wurm, 1982)": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "(Mandl, 2001)": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Kiessling et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Kiessling and Aberhan (2007": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "(Hautmann 2004;": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Hautmann et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Hamon (2004)": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "KOCH et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Nose and Leinfelder 1997": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted."
+  },
+  "src/features/reefs/latePalaeozoicFinds.ts": {
+    "Brayard et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Zhang et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Paul (2010)": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Wang et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Lee and Hong (2019": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Heydari et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Foster et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Marenco et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Dickson & Kirkland-George": "Named only as papers on the Capitan’s ecology that could not be read; no DOI was confirmed for them, so they are named, not linked.",
+    "Fagerstrom & Weidlich": "Named only as papers on the Capitan’s ecology that could not be read; no DOI was confirmed for them, so they are named, not linked.",
+    "Neuweiler et al.": "Named as the quoted paper cites it, inside and beside its quote, on p. 11; the story did not read it."
+  },
+  "src/features/reefs/cenozoicFinds.ts": {
+    "Kennedy et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Steenwinkel (2018)": "A thesis named as Skelton & Gili report it, linked to them beside it; it was not read here.",
+    "Schumann (2000)": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "(Taylor, 1978)": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Thompson & Walton": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Bard et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Peltier and Fairbanks 2006": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the reef builders’ story did not read it, and its card cites the paper quoted.",
+    "Isopora & Acropora": "Two coral genera in a quoted figure legend, not a study.",
+    "Seriatopora & Acropora": "Two coral genera in a quoted figure legend, not a study."
+  },
+  "src/features/horses/disputes.ts": {
+    "(Simpson, 1951;": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the horses story did not read it, and its card cites the paper quoted.",
+    "Strömberg (2006)": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the horses story did not read it, and its card cites the paper quoted."
+  },
+  "src/features/horses/earlyFinds.ts": {
+    "(Franzen 1985;": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked.",
+    "(Laurillard 1849)": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the horses story did not read it, and its card cites the paper quoted.",
+    "(Marsh, 1871)": "A species’ author and year, its zoological authority, not a study cited.",
+    "(Stirton, 1940)": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the horses story did not read it, and its card cites the paper quoted.",
+    "Escarguel et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the horses story did not read it, and its card cites the paper quoted.",
+    "Hanson (1996)": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the horses story did not read it, and its card cites the paper quoted.",
+    "Secord et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the horses story did not read it, and its card cites the paper quoted."
+  },
+  "src/features/horses/equusFinds.ts": {
+    "Bernor et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the horses story did not read it, and its card cites the paper quoted.",
+    "McDonald (1996)": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the horses story did not read it, and its card cites the paper quoted.",
+    "Wang & Rook": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked.",
+    "Weinstock et al.": "Named as the paper read reports it, linked to that paper beside it; the horses story did not read it."
+  },
+  "src/features/horses/mioceneFinds.ts": {
+    "(Swisher, 1996)": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the horses story did not read it, and its card cites the paper quoted.",
+    "Bader (1956)": "Named as the paper read reports it, linked to that paper beside it; the horses story did not read it.",
+    "Bernor et al.": "Named as the paper read reports it, linked to that paper beside it; the horses story did not read it.",
+    "Radinsky (1984)": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the horses story did not read it, and its card cites the paper quoted.",
+    "Tucker et al.": "Named as the paper read reports it, linked to that paper beside it; the horses story did not read it."
+  },
+  "src/features/horses/notes.ts": {
+    "(Franzen 1985;": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked.",
+    "(Ruez 2009)": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked.",
+    "(Voorhies 1994;": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked.",
+    "Bernor et al.": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked.",
+    "Tucker et al.": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked.",
+    "Wang & Rook": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked."
+  },
+  "src/features/horses/view.test.ts": {
+    "Aurich & Habersetzer": "A test’s expected link label, the registry’s own name for Franzen, Aurich & Habersetzer 2015, split by the scan."
+  },
+  "src/features/grasslands/earlyFinds.ts": {
+    "(Strömberg, 2004,": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the grasslands story did not read it, and its card cites the paper quoted."
+  },
+  "src/features/grasslands/lateFinds.ts": {
+    "Andrae et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the grasslands story did not read it, and its card cites the paper quoted.",
+    "Fox et al.": "Named as the paper read reports it, linked to that paper beside it; the grasslands story did not read it."
+  },
+  "src/features/grasslands/mioceneFinds.ts": {
+    "Fraser and Theodor (2013": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the grasslands story did not read it, and its card cites the paper quoted."
+  },
+  "src/features/grasslands/notes.ts": {
+    "Badgley et al.": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked.",
+    "Barry et al.": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked.",
+    "Cerling & Bowman": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked.",
+    "Chen et al.": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked.",
+    "Fox & Koch": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked.",
+    "Fox et al.": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked.",
+    "Fraser & Theodor": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked.",
+    "Freeman & Colarusso": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked.",
+    "Quade & Cerling": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked.",
+    "Strömberg & McInerney": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked.",
+    "Tipple & Pagani": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked."
+  },
+  "src/features/grasslands/finds.test.ts": {
+    "Andrae et al.": "A test’s expected text: a study the story names as unread, linked by its DOI there.",
+    "Crepet & Feldman": "A test’s expected text: a study the story names as unread, linked by its DOI there.",
+    "Fox et al.": "A test’s expected text: a study the story names as the paper read reports it."
+  },
+  "src/features/grasslands/view.test.ts": {
+    "Marino & Hill": "A test’s expected link label, the registry’s own name for Kingston, Marino & Hill 1994, split by the scan."
+  },
+  "src/features/apes/view.test.ts": {
+    "Daver et al.": "A test’s expected link label, the registry’s own name for Daver et al. 2022, split by the scan.",
+    "Macchiarelli et al.": "A test’s expected link label, the registry’s own name for Macchiarelli et al. 2020, split by the scan."
   }
 }

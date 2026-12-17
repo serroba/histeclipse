@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      repair:
+        description: 'A redeploy started by the empty-files guard (#1775): purge the whole host, and fail rather than redeploy again'
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -37,6 +42,14 @@ jobs:
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: dist
+      # The page and every built script and style that is not empty, for the empty-files guard.
+      - name: List the built files
+        run: (cd dist && { echo index.html; find assets -type f -size +0c; }) > built-files.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: built-files
+          path: built-files.txt
+          retention-days: 7
 
   deploy:
     name: Deploy to GitHub Pages
@@ -97,9 +110,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          REPAIR: ${{ inputs.repair }}
         run: |
           previous=$(gh api "repos/$GH_REPO/actions/workflows/deploy.yml/runs?branch=main&status=success&per_page=1" \
             --jq '.workflow_runs[0].head_sha // empty')
+          if [ "$REPAIR" = "true" ]; then
+            echo "A repair after empty files (#1775): purging the whole host"
+            echo "whole" > purge-scope
+            exit 0
+          fi
           if [ -z "$previous" ] || ! git cat-file -e "$previous^{commit}" 2>/dev/null; then
             echo "No last good deploy in the history: purging the whole host"
             echo "whole" > purge-scope
@@ -140,9 +159,83 @@ jobs:
           sleep 60
           purge_all
 
+  # On 2026-12-14 GitHub Pages answered some built files with HTTP 200 and no body when asked as
+  # Cloudflare asks (gzip only), Cloudflare cached them, and the site was a white page (#1775).
+  # Ask for each built file both ways, GitHub's origin and the edge, before the smoke test.
+  empty-files:
+    name: Check no built file comes back empty
+    needs: purge-cache
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      origin: ${{ steps.check.outputs.origin }}
+      edge: ${{ steps.check.outputs.edge }}
+      empty: ${{ steps.check.outputs.empty }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: built-files
+      # A repair run fails here rather than redeploy again.
+      - id: check
+        env:
+          STRICT: ${{ inputs.repair && '--strict' || '' }}
+        run: python .github/scripts/empty_files.py built-files.txt --host histeclipse.limits.world --output "$GITHUB_OUTPUT" $STRICT
+
+  # Empty only at the edge: drop the whole host's copies and ask again. Empty at GitHub: a purge
+  # only lets the edge fetch the empty files again, so start one fresh deploy (it purges the whole
+  # host), and fail this one.
+  repair-empty:
+    name: Repair empty files
+    needs: empty-files
+    if: needs.empty-files.outputs.empty == 'true' && !inputs.repair
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: write # start the fresh deploy
+    env:
+      HOST: histeclipse.limits.world
+      ZONE_ID: 6343df74544be96ed2cb0d02349a7d46 # limits.world
+    steps:
+      - name: Redeploy when GitHub serves empty files
+        if: needs.empty-files.outputs.origin == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh workflow run deploy.yml --ref main -f repair=true
+          echo "::error::GitHub served empty files: started a fresh deploy that purges the whole host"
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: built-files
+      - name: Purge the whole host and ask the edge again
+        env:
+          # Scoped to Cache Purge on limits.world only.
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          curl -fsS -X POST "https://api.cloudflare.com/client/v4/zones/$ZONE_ID/purge_cache" \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            -H 'Content-Type: application/json' \
+            --data "{\"hosts\":[\"$HOST\"]}" | grep -q '"success":true'
+          echo "Purged $HOST"
+          sleep 30
+          python .github/scripts/empty_files.py built-files.txt --host "$HOST" --edge-only --strict
+
   live-smoke:
     name: Verify live site
-    needs: purge-cache
+    needs: [empty-files, repair-empty]
+    if: ${{ !cancelled() && needs.empty-files.result == 'success' && needs.repair-empty.result != 'failure' }}
     # A called workflow may ask for no more than this. Its report job (issues: write) runs only on
     # the nightly schedule, never after a deploy, but is checked here all the same: without it the
     # deploy failed to start (#1447). Its test jobs keep contents: read.

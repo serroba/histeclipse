@@ -1,4 +1,5 @@
 import { GROWTH_MODELS } from '../deepTime/growth';
+import { COOLING_MODELS } from '../deepTime/cooling';
 import { THEIA_MODELS } from '../deepTime/theia';
 import { HUMAN_SPECIES } from '../data/humanClaims';
 import { METHOD_IDS } from '../sources/datingMethods';
@@ -108,6 +109,7 @@ describe('parseViewState', () => {
       impact: 'early',
       growth: 'slow',
       theia: 'canonical',
+      cooling: 'steam',
       land: 'dhuime',
       snowball: 'hard',
       water: 'delivered',
@@ -747,6 +749,7 @@ describe('serializeViewState', () => {
     impact: fc.constantFrom(...IMPACT_MODELS),
     growth: fc.constantFrom(...GROWTH_MODELS),
     theia: fc.constantFrom(...THEIA_MODELS),
+    cooling: fc.constantFrom(...COOLING_MODELS),
     land: fc.constantFrom(...LAND_MODELS),
     snowball: fc.constantFrom(...SNOWBALL_MODELS),
     water: fc.constantFrom(...WATER_MODELS),

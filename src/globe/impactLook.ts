@@ -22,6 +22,11 @@ export interface ImpactLook {
   readonly spreading: number | null;
   /** How plain the crater is, 0 to 1. */
   readonly crater: number;
+  /**
+   * How far through the steam rising off the strike, 0 to 1; null before it strikes or once
+   * gone. Drawn for an icy body landing in the ocean (#1732).
+   */
+  readonly steaming: number | null;
   /** The worldwide shell: its front, its glow, its veil. */
   readonly shell: ShellMoment;
 }
@@ -48,6 +53,7 @@ export function illustratedLook(t: number, sizes: ImpactSizes): ImpactLook {
     flashing: t >= APPROACH && flashing < 1 ? flashing : null,
     spreading: t >= APPROACH && spreading < 1 ? spreading : null,
     crater: settled * (1 - leaving),
+    steaming: t >= APPROACH && t < end ? clamp01((t - APPROACH) / (end - APPROACH)) : null,
     shell: shellAt(t - APPROACH, end - APPROACH, sizes.worldwide),
   };
 }
@@ -81,6 +87,8 @@ export function strikeLook(seconds: number, worldwide: number): ImpactLook {
     spreading: struck && t < 10 * MINUTE ? logThrough(t, 1, 10 * MINUTE) : null,
     // The crater settles into its final shape within minutes, and stays.
     crater: logThrough(t, MINUTE, 10 * MINUTE),
+    // Steam rising off it over the first hour.
+    steaming: struck && t < HOUR ? logThrough(t, 1, HOUR) : null,
     shell: {
       visible: struck && worldwide > 0,
       // The ejecta fall back in round the whole globe within the first hours.

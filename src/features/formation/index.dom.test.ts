@@ -7,8 +7,12 @@ import {
   COOLING_CLOSE,
   COOLING_DISTANCE,
   createFormation,
+  coolingAt,
+  firstIcyStrike,
   formationEvent,
+  icyStrikes,
   opensFormation,
+  standOff,
 } from '.';
 import { coolingSkin } from './coolingSkin';
 import { discLayer } from './discLayer';
@@ -18,17 +22,17 @@ const YEAR = 365.25 * 86_400;
 const MYR = 1e6 * YEAR;
 
 describe('the aeons begin with Earth and the Moon forming (#1218)', () => {
-  it('opens as deep time starts playing from before the impact, unless less motion is asked', () => {
-    expect(opensFormation(false, true, 4568, 'early', false)).toBe(true);
-    expect(opensFormation(false, true, 4520, 'early', false)).toBe(true);
-    // After the impact as dated, not before it in another model.
-    expect(opensFormation(false, true, 4500, 'early', false)).toBe(false);
-    expect(opensFormation(false, true, 4400, 'young', false)).toBe(true);
+  it('opens as deep time starts playing anywhere in the Hadean, unless less motion is asked (#1731)', () => {
+    expect(opensFormation(false, true, 4568, false)).toBe(true);
+    expect(opensFormation(false, true, 4520, false)).toBe(true);
+    // After the impact too: the clock runs on to the Hadean's end.
+    expect(opensFormation(false, true, 4400, false)).toBe(true);
+    expect(opensFormation(false, true, 4031, false)).toBe(false);
     // Only as play starts, not as it goes on or while paused.
-    expect(opensFormation(true, true, 4568, 'early', false)).toBe(false);
-    expect(opensFormation(false, false, 4568, 'early', false)).toBe(false);
-    expect(opensFormation(false, true, null, 'early', false)).toBe(false);
-    expect(opensFormation(false, true, 4568, 'early', true)).toBe(false);
+    expect(opensFormation(true, true, 4568, false)).toBe(false);
+    expect(opensFormation(false, false, 4568, false)).toBe(false);
+    expect(opensFormation(false, true, null, false)).toBe(false);
+    expect(opensFormation(false, true, 4568, true)).toBe(false);
   });
 
   it('watches the event once each time play starts', () => {
@@ -58,11 +62,19 @@ describe('the aeons begin with Earth and the Moon forming (#1218)', () => {
     formation.show(at(4567.8));
     expect(watch).toHaveBeenCalledTimes(1);
     expect(watch).toHaveBeenCalledWith(expect.objectContaining({ key: 'formation' }), 4567.9);
+    // Played again after the impact, still in the Hadean: it opens there (#1731).
     playing = false;
     formation.show(at(4500));
     playing = true;
     formation.show(at(4499));
-    expect(watch).toHaveBeenCalledTimes(1);
+    expect(watch).toHaveBeenCalledTimes(2);
+    expect(watch).toHaveBeenLastCalledWith(expect.objectContaining({ key: 'formation' }), 4499);
+    // Past the Hadean, not.
+    playing = false;
+    formation.show(at(4000));
+    playing = true;
+    formation.show(at(3999));
+    expect(watch).toHaveBeenCalledTimes(2);
   });
 
   it('opens from the moment shown before the impact, else from the start, when a card asks (#1218)', () => {
@@ -179,5 +191,94 @@ describe('the aeons begin with Earth and the Moon forming (#1218)', () => {
     expect(slowSize).toBeLessThan(1);
     slow.at(0);
     expect(sized).toHaveBeenLastCalledWith(null);
+  });
+});
+
+describe('the water arriving on the clock (#1731)', () => {
+  it('stands the camera close for the Moon, back for its orbit, then in to watch Earth cool', () => {
+    expect(standOff(3600)).toBe(22);
+    expect(standOff(1e5 * YEAR)).toBe(64);
+    expect(standOff(COOLING_CLOSE)).toBe(COOLING_DISTANCE);
+  });
+
+  it('plays the delivered water’s icy strikes as the clock passes them, once the ocean is there', () => {
+    const play = vi.fn();
+    const at = icyStrikes(4510, 'steam', 'delivered', play, false);
+    // Before the ocean has rained out: none, however many are passed.
+    at(0);
+    at(1 * MYR);
+    expect(play).not.toHaveBeenCalled();
+    // From the ocean to the oldest water zircon: some, at most three a frame.
+    at(2 * MYR);
+    for (let myr = 2; myr <= 106; myr += 1) at(myr * MYR);
+    expect(play).toHaveBeenCalled();
+    for (const [spec] of play.mock.calls as [{ icy: boolean }][]) expect(spec.icy).toBe(true);
+    const many = vi.fn();
+    const leap = icyStrikes(4510, 'steam', 'delivered', many, false);
+    leap(2 * MYR);
+    leap(110 * MYR);
+    expect(many.mock.calls.length).toBeLessThanOrEqual(3);
+    // Played backwards, none.
+    const back = vi.fn();
+    const rewind = icyStrikes(4510, 'steam', 'delivered', back, false);
+    rewind(110 * MYR);
+    rewind(2 * MYR);
+    expect(back).not.toHaveBeenCalled();
+  });
+
+  it('lingers at the first icy strike to land on the ocean, after the ocean has rained out (#1732)', () => {
+    const first = firstIcyStrike(4510, 'steam');
+    expect(first).not.toBeNull();
+    expect(first ?? 0).toBeGreaterThan(1.5 * MYR);
+    expect(
+      formationEvent('early', 'slow', 'canonical', 'dhuime', 'steam', 'delivered').lingers,
+    ).toContain(first);
+    expect(
+      formationEvent('early', 'slow', 'canonical', 'dhuime', 'steam', 'inherited').lingers,
+    ).not.toContain(first);
+  });
+
+  it('plays the ocean-boiling impacts as the clock passes them, whatever the water (#1732)', () => {
+    for (const water of ['inherited', 'delivered'] as const) {
+      const play = vi.fn();
+      const at = icyStrikes(4510, 'steam', water, play, false);
+      at((4510 - 4201) * MYR);
+      at((4510 - 4199) * MYR);
+      expect(play).toHaveBeenCalledWith(expect.objectContaining({ worldwide: 1 }));
+    }
+  });
+
+  it('says which boiling impact was last passed, none once moved back before it (#1732)', () => {
+    const at = icyStrikes(4510, 'steam', 'inherited', vi.fn(), false);
+    expect(at((4510 - 4201) * MYR)).toBeNull();
+    expect(at((4510 - 4199) * MYR)).toBe(0);
+    expect(at((4510 - 4150) * MYR)).toBe(0);
+    expect(at((4510 - 4099) * MYR)).toBe(1);
+    expect(at((4510 - 4300) * MYR)).toBeNull();
+    // Not for a reader who asks for less motion.
+    const still = icyStrikes(4510, 'steam', 'inherited', vi.fn(), true);
+    still((4510 - 4201) * MYR);
+    expect(still((4510 - 4199) * MYR)).toBeNull();
+  });
+
+  it('draws Earth’s own water venting from the melt, not the delivered water (#1732)', () => {
+    const answers = { cool: 'steam', land: 'dhuime' } as const;
+    expect(
+      coolingAt(4510, { ...answers, water: 'inherited' }, 100 * YEAR)?.surface.outgas,
+    ).toBeGreaterThan(0.5);
+    expect(coolingAt(4510, { ...answers, water: 'delivered' }, 100 * YEAR)?.surface.outgas).toBe(0);
+    expect(coolingAt(4510, { ...answers, water: 'inherited' }, -1)).toBeNull();
+  });
+
+  it('plays none for Earth’s own water, or for a reader who asks for less motion', () => {
+    for (const [water, less] of [
+      ['inherited', false],
+      ['delivered', true],
+    ] as const) {
+      const play = vi.fn();
+      const at = icyStrikes(4510, 'steam', water, play, less);
+      for (let myr = 2; myr <= 106; myr += 1) at(myr * MYR);
+      expect(play).not.toHaveBeenCalled();
+    }
   });
 });

@@ -632,6 +632,34 @@
       "version": 2,
       "kind": "breaking",
       "what": "A study its texts name is written as a link to the study's DOI, [DiMaggio et al.](doi:10.1126/science.aaa1415), or to its id in the site's registry; a text's length is held as it reads, without the links, so the published maxLength goes (#1644)."
+    },
+    {
+      "contract": "life-museums",
+      "date": "2026-12-14",
+      "version": 1,
+      "kind": "additive",
+      "what": "Each photo may carry source, the specimen's own page at its museum, and the file may carry museums, each holder's city, country (ISO 3166 two-letter code) and home page, as GBIF has them (#1773)."
+    },
+    {
+      "contract": "horses",
+      "date": "2026-12-14",
+      "version": 1,
+      "kind": "additive",
+      "what": "The contract is first published, for the places of the horses’ finds (#1772): the story finds’ shape, every find no older than 300 million years."
+    },
+    {
+      "contract": "grasslands",
+      "date": "2026-12-15",
+      "version": 1,
+      "kind": "additive",
+      "what": "The contract is first published, for the places of the grasslands’ finds (#1781): the story finds’ shape, every find no older than 300 million years."
+    },
+    {
+      "contract": "apes",
+      "date": "2026-12-15",
+      "version": 1,
+      "kind": "additive",
+      "what": "The contract is first published, for the places of the apes before Homo’s finds (#1786): the story finds’ shape, every find no older than 300 million years."
     }
   ]
 }

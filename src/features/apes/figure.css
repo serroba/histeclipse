@@ -1,0 +1,33 @@
+/* "How they walked" (#1786): what is the story's own beside every story's figure
+   (`ui/storyFigure.css`): the key's marks, and the named lists (the key and the branches), each
+   name leading. */
+.ape-key-line {
+  flex: none;
+  width: 18px;
+  height: 10px;
+}
+
+.ape-named li strong {
+  font-weight: 600;
+}
+
+/* Its rows' names are long: the drawing wider, to keep its axis legible. */
+.ape-figure .finds-tree-stage {
+  max-width: 760px;
+}
+
+/* On a wide bar the key goes above the bush, not beside, so the bush takes the bar's whole width. */
+@media (min-width: 900px) {
+  .ape-figure .finds-figure-body {
+    display: block;
+  }
+
+  .ape-figure .finds-key-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .ape-figure .finds-tree {
+    margin-top: 8px;
+  }
+}

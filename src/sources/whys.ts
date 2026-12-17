@@ -37,6 +37,17 @@ import extinctions from './whys/extinctions.json' with { type: 'json' };
 import feathers from './whys/feathers.json' with { type: 'json' };
 import flowers from './whys/flowers.json' with { type: 'json' };
 import trees from './whys/trees.json' with { type: 'json' };
+import tetrapods from './whys/tetrapods.json' with { type: 'json' };
+import seaReturns from './whys/seaReturns.json' with { type: 'json' };
+import firstAnimals from './whys/firstAnimals.json' with { type: 'json' };
+import synapsids from './whys/synapsids.json' with { type: 'json' };
+import flight from './whys/flight.json' with { type: 'json' };
+import firstLife from './whys/firstLife.json' with { type: 'json' };
+import dinosaurs from './whys/dinosaurs.json' with { type: 'json' };
+import reefs from './whys/reefs.json' with { type: 'json' };
+import horses from './whys/horses.json' with { type: 'json' };
+import grasslands from './whys/grasslands.json' with { type: 'json' };
+import apes from './whys/apes.json' with { type: 'json' };
 import snowball from './whys/snowball.json' with { type: 'json' };
 import formation from './whys/formation.json' with { type: 'json' };
 import impacts from './whys/impacts.json' with { type: 'json' };
@@ -131,4 +142,15 @@ export const WHYS_CONTENT = {
   flowers,
   trees,
   cores,
+  tetrapods,
+  seaReturns,
+  firstAnimals,
+  synapsids,
+  flight,
+  firstLife,
+  dinosaurs,
+  reefs,
+  horses,
+  grasslands,
+  apes,
 };

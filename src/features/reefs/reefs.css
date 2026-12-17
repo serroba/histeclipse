@@ -1,0 +1,29 @@
+/* The reef builders' colours (#1770), by builder group: the microbes green, the sponges amber,
+   the Palaeozoic corals coral red, the scleractinian corals sky blue, the rudists and others
+   violet. The globe's marks, the figure's dots and its key take them; a dashed outline is argued
+   (`ui/storyFinds.css`). */
+
+.empire-label.reef-mark.is-builders-microbes,
+.reef-dot.is-builders-microbes {
+  --find: rgb(90 195 130);
+}
+
+.empire-label.reef-mark.is-builders-sponges,
+.reef-dot.is-builders-sponges {
+  --find: rgb(232 176 70);
+}
+
+.empire-label.reef-mark.is-builders-palaeozoic-corals,
+.reef-dot.is-builders-palaeozoic-corals {
+  --find: rgb(240 120 100);
+}
+
+.empire-label.reef-mark.is-builders-scleractinians,
+.reef-dot.is-builders-scleractinians {
+  --find: rgb(80 190 235);
+}
+
+.empire-label.reef-mark.is-builders-others,
+.reef-dot.is-builders-others {
+  --find: rgb(195 130 235);
+}

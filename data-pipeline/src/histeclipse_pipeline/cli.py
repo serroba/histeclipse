@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 
 from histeclipse_pipeline.aadr import fetch_genomes
 from histeclipse_pipeline.amoc import fetch_amoc
+from histeclipse_pipeline.apes import fetch_apes
 from histeclipse_pipeline.ar6_sealevel import fetch_ar6_sealevel
 from histeclipse_pipeline.archaeoglobe import fetch_ways
 from histeclipse_pipeline.asteroids import fetch_asteroids
@@ -27,6 +28,7 @@ from histeclipse_pipeline.cryosphere import (
 )
 from histeclipse_pipeline.deep_air import fetch_deep_air
 from histeclipse_pipeline.delta_t import delta_t_table, write_delta_t_table
+from histeclipse_pipeline.dinosaurs import fetch_dinosaurs
 from histeclipse_pipeline.dipole import fetch_dipole
 from histeclipse_pipeline.dispersal import fetch_dispersal
 from histeclipse_pipeline.drought import fetch_drought
@@ -49,16 +51,21 @@ from histeclipse_pipeline.extremes import fetch_extremes
 from histeclipse_pipeline.feathers import fetch_feathers
 from histeclipse_pipeline.figure_depths import fetch_figure_depths
 from histeclipse_pipeline.find_figures import write_find_figures
+from histeclipse_pipeline.first_animals import fetch_first_animals
+from histeclipse_pipeline.first_life import write_first_life
+from histeclipse_pipeline.flight import fetch_flight
 from histeclipse_pipeline.flowers import fetch_flowers
 from histeclipse_pipeline.fossils import fetch_fossils
 from histeclipse_pipeline.galactic_centre_pictures import (
     fetch_pictures as fetch_galactic_centre_pictures,
 )
+from histeclipse_pipeline.grasslands import fetch_grasslands
 from histeclipse_pipeline.gw150914 import fetch_gw150914
 from histeclipse_pipeline.gw170817 import fetch_gw170817
 from histeclipse_pipeline.heliosphere import fetch_heliosphere
 from histeclipse_pipeline.holocene_stacks import fetch_holocene_stacks
 from histeclipse_pipeline.holocene_temperature import fetch_holocene_temperature
+from histeclipse_pipeline.horses import fetch_horses
 from histeclipse_pipeline.ice_skin import fetch_ice_skin
 from histeclipse_pipeline.iceoutlines import fetch_outlines
 from histeclipse_pipeline.icesheets import fetch_icesheets
@@ -72,6 +79,8 @@ from histeclipse_pipeline.life_dated import write_life_dated
 from histeclipse_pipeline.life_door_readings import write_life_door_readings
 from histeclipse_pipeline.life_doors import write_life_doors
 from histeclipse_pipeline.life_living import aggregate, write_life_living
+from histeclipse_pipeline.life_museum_links import link_life_museums
+from histeclipse_pipeline.life_museums import _fetch as gbif_fetch  # pyright: ignore[reportPrivateUsage]
 from histeclipse_pipeline.life_museums import fetch_life_museums, write_life_museums
 from histeclipse_pipeline.life_pictures import fetch_life_pictures, write_life_pictures
 from histeclipse_pipeline.life_spread import write_life_spread
@@ -129,9 +138,11 @@ from histeclipse_pipeline.precipitation import fetch_precipitation
 from histeclipse_pipeline.radiocarbon import fetch_radiocarbon
 from histeclipse_pipeline.rebuild_proof import PROVED, Outcome, outcome
 from histeclipse_pipeline.rebuild_proof import report as proof_report
+from histeclipse_pipeline.reefs import fetch_reefs
 from histeclipse_pipeline.relief_tiles import fetch_relief_tiles
 from histeclipse_pipeline.s_stars import fetch_s_stars
 from histeclipse_pipeline.saturn_rings import fetch_saturn_rings
+from histeclipse_pipeline.sea_returns import fetch_sea_returns
 from histeclipse_pipeline.seaice import fetch_seaice
 from histeclipse_pipeline.sealevel import fetch_sealevel
 from histeclipse_pipeline.sealevel_common_era import fetch_common_era
@@ -153,8 +164,10 @@ from histeclipse_pipeline.solar_images import fetch_images
 from histeclipse_pipeline.spacecraft import fetch_spacecraft
 from histeclipse_pipeline.spacecraft_paths import fetch_spacecraft_paths
 from histeclipse_pipeline.ssp_pathways import fetch_pathways
+from histeclipse_pipeline.synapsids import fetch_synapsids
 from histeclipse_pipeline.telescope_pictures import fetch_pictures as fetch_telescope_pictures
 from histeclipse_pipeline.temperature_records import fetch_temperature_records
+from histeclipse_pipeline.tetrapods import fetch_tetrapods
 from histeclipse_pipeline.time_tree import fetch_time_trees
 from histeclipse_pipeline.timezones import fetch_timezones
 from histeclipse_pipeline.tree_of_life import fetch_tree_of_life
@@ -436,6 +449,72 @@ def flowers(args: Arguments) -> int:  # pragma: no cover - needs network access
     return _say(f"wrote {count} flowering plants' finds' places to {args.out}")
 
 
+def first_animals(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the first animals' finds' places, and where each lay at its time (PALEOMAP)."""
+    count = fetch_first_animals(args.out)
+    return _say(f"wrote {count} first animals' finds' places to {args.out}")
+
+
+def first_life(args: Arguments) -> int:  # pragma: no cover - writes the site's file
+    """Write First life's finds' places, each where it lies today (no plate model reaches)."""
+    count = write_first_life(args.out)
+    return _say(f"wrote {count} first life finds' places to {args.out}")
+
+
+def dinosaurs(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the dinosaurs' finds' places, and where each lay at its time (PALEOMAP)."""
+    count = fetch_dinosaurs(args.out)
+    return _say(f"wrote {count} dinosaur finds' places to {args.out}")
+
+
+def reefs(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write Reef builders' finds' places, and where each lay at its time (PALEOMAP)."""
+    count = fetch_reefs(args.out)
+    return _say(f"wrote {count} reef finds' places to {args.out}")
+
+
+def horses(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write Horses, not a straight line's finds' places, and where each lay at its time."""
+    count = fetch_horses(args.out)
+    return _say(f"wrote {count} horse finds' places to {args.out}")
+
+
+def grasslands(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write Grasses and grasslands' finds' places, and where each lay at its time (PALEOMAP)."""
+    count = fetch_grasslands(args.out)
+    return _say(f"wrote {count} grassland finds' places to {args.out}")
+
+
+def apes(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write Our ape ancestors before Homo's finds' places, and where each lay then (PALEOMAP)."""
+    count = fetch_apes(args.out)
+    return _say(f"wrote {count} ape finds' places to {args.out}")
+
+
+def flight(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write Flight, four times' finds' places, and where each lay at its time (PALEOMAP)."""
+    count = fetch_flight(args.out)
+    return _say(f"wrote {count} flight finds' places to {args.out}")
+
+
+def synapsids(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the road to mammals' finds' places, and where each lay at its time (PALEOMAP)."""
+    count = fetch_synapsids(args.out)
+    return _say(f"wrote {count} road to mammals' finds' places to {args.out}")
+
+
+def sea_returns(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the finds of the animals that went back to the sea, and where each lay then."""
+    count = fetch_sea_returns(args.out)
+    return _say(f"wrote {count} sea returns' finds' places to {args.out}")
+
+
+def tetrapods(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the four-limbed animals' finds' places, and where each lay at its time (PALEOMAP)."""
+    count = fetch_tetrapods(args.out)
+    return _say(f"wrote {count} four-limbed animals' finds' places to {args.out}")
+
+
 def trees(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Write the trees' finds' places, and where each lay at its time (PALEOMAP)."""
     count = fetch_trees(args.out)
@@ -694,6 +773,12 @@ def life_museums(args: Arguments) -> int:  # pragma: no cover - needs network ac
     _ = fetch_life_museums(Path("../public/data/life-stories"), cache)
     count = write_life_museums(cache, args.out)
     return _say(f"wrote photographed fossils of {count} genera to {args.out}")
+
+
+def life_museum_links(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write each museum photo's page at its museum, and each museum's place, into the file."""
+    count = link_life_museums(args.out, gbif_fetch)
+    return _say(f"linked {count} photos to their museums' pages in {args.out}")
 
 
 def gbif_aggregate(args: Arguments) -> int:  # pragma: no cover - reads GBIF's snapshot
@@ -1280,6 +1365,61 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         "write the trees' finds' places, and where each lay at its time (PALEOMAP)",
         "output JSON file",
     ),
+    "tetrapods": (
+        tetrapods,
+        "write the four-limbed animals' finds' places, and where each lay at its time (PALEOMAP)",
+        "output JSON file",
+    ),
+    "first-animals": (
+        first_animals,
+        "write the first animals' finds' places, and where each lay at its time (PALEOMAP)",
+        "output JSON file",
+    ),
+    "first-life": (
+        first_life,
+        "write First life's finds' places, each where it lies today (no plate model reaches)",
+        "output JSON file",
+    ),
+    "synapsids": (
+        synapsids,
+        "write the road to mammals' finds' places, and where each lay at its time (PALEOMAP)",
+        "output JSON file",
+    ),
+    "dinosaurs": (
+        dinosaurs,
+        "write the dinosaurs' finds' places, and where each lay at its time (PALEOMAP)",
+        "output JSON file",
+    ),
+    "reefs": (
+        reefs,
+        "write Reef builders' finds' places, and where each lay at its time (PALEOMAP)",
+        "output JSON file",
+    ),
+    "horses": (
+        horses,
+        "write Horses, not a straight line's finds' places, and where each lay then (PALEOMAP)",
+        "output JSON file",
+    ),
+    "grasslands": (
+        grasslands,
+        "write Grasses and grasslands' finds' places, and where each lay then (PALEOMAP)",
+        "output JSON file",
+    ),
+    "apes": (
+        apes,
+        "write Our ape ancestors before Homo's finds' places, and where each lay then (PALEOMAP)",
+        "output JSON file",
+    ),
+    "flight": (
+        flight,
+        "write Flight, four times' finds' places, and where each lay at its time (PALEOMAP)",
+        "output JSON file",
+    ),
+    "sea-returns": (
+        sea_returns,
+        "write the sea returns' finds' places, and where each lay at its time (PALEOMAP)",
+        "output JSON file",
+    ),
     "volcanoes": (
         volcanoes,
         "write Holocene volcanoes and their eruptions (Smithsonian GVP), and their summaries",
@@ -1454,6 +1594,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         life_museums,
         "write photos of the stories' fossils from the museums that hold them (GBIF)",
         "output JSON file",
+    ),
+    "life-museum-links": (
+        life_museum_links,
+        "write each museum photo's page at its museum, and each museum's place (GBIF)",
+        "the museums JSON file, written in place",
     ),
     "gbif-aggregate": (
         gbif_aggregate,
