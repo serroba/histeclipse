@@ -1,0 +1,17 @@
+.atlas-open {
+  align-self: center;
+  min-height: 40px;
+  padding: 0 9px;
+  background: rgb(108 202 232 / 0.1);
+  border: 1px solid rgb(108 202 232 / 0.45);
+  border-radius: 22px;
+  color: #b3ebff;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.empire-label.atlas-selected {
+  outline: 3px solid #ffca68;
+  outline-offset: 4px;
+}

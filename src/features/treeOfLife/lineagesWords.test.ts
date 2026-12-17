@@ -79,9 +79,9 @@ describe('a name’s place in the tree', () => {
 describe('momentWords', () => {
   it('says the moment and the genera living, beside the slider and under the map', () => {
     expect(momentWords(66.4, 120)).toEqual({
-      line: '66 million years ago · 120 genera living',
+      line: '66.4 million years ago · 120 genera living',
       caption:
-        'The world 66 million years ago, and where the 120 genera then living were found: filled in these 5 million years, a ring where last found',
+        'The world 66.4 million years ago, and where the 120 genera then living were found: filled in these 5 million years, a ring where last found',
     });
     expect(momentWords(0.2, 1).line).toBe('Today · 1 genus living');
     expect(momentWords(0.2, 1).caption).toMatch(/^The world today, and where the 1 genus/);

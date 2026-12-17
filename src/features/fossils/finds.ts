@@ -15,6 +15,7 @@ import type { FeatureCore } from '../feature';
 import type { Finds } from './findsLayer';
 
 export interface FindsShown {
+  readonly name?: string;
   readonly finds: Finds | null;
   /** What the note adds: its sites, or where the nearest are, and a way to stop marking it. */
   readonly note: readonly DeepNotePart[];
@@ -107,6 +108,7 @@ export function createFinds(context: FeatureCore): {
       }
       const at = findsAt(findsOf(lineages, node.index), ma, lineages.stepMa);
       return {
+        name: node.name,
         finds: { group: finds.group, sites: at.sites },
         note: findsNote(
           node.name,

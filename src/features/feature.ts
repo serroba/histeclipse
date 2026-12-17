@@ -11,6 +11,7 @@
  * styles a `.css` file in its folder (#382).
  */
 
+import type { Atlas } from '../atlas/index';
 import type { PlaySpan } from '../deepTime/playEase';
 import type { PlayAxis } from '../deepTime/playAxis';
 import type { StoryDate } from '../deepTime/storyDate';
@@ -102,6 +103,7 @@ export interface FeatureCore {
 export interface Capabilities {
   /** A marker's card: open one, and whether one is open. */
   readonly cards: {
+    readonly atlas?: Atlas;
     show(card: MarkerCardContent): void;
     open(): boolean;
   };

@@ -112,18 +112,48 @@ function picturing<Id extends string>(
   return (card, id) => withFigure(card, figureOf(figures, id), base);
 }
 
+function mapMarks<Find, Id extends string>(
+  parts: FindStoryParts<Find, Id>,
+  marks: readonly FindMark<Find>[],
+  openCard: (id: string) => boolean,
+) {
+  return marks.map((mark) => {
+    const id = parts.idOf(mark.find);
+    return {
+      id: parts.layer + ':' + id,
+      name: parts.card(mark).title,
+      detail:
+        mark.site.name +
+        ' · ' +
+        String(mark.site.ma) +
+        ' Ma' +
+        (parts.layer === 'firstLife' ? ' · modern location' : ' · reconstructed'),
+      point: mark.point,
+      inspect() {
+        openCard(id);
+      },
+    };
+  });
+}
+
+function loadStory<Find, Id extends string>(
+  context: FeatureContext<'cards' | 'deepTime'>,
+  parts: FindStoryParts<Find, Id>,
+) {
+  return loadOnce<StoryFinds>({
+    fetch: () =>
+      loadStoryFinds(`${context.base}data/${parts.file}`, context.fetchJson, parts.schema),
+    what: parts.what,
+    context,
+  });
+}
 export function mountFindStory<Find, Id extends string>(
   context: FeatureContext<'cards' | 'deepTime'>,
   parts: FindStoryParts<Find, Id>,
 ): FeatureInstance {
   const pictured = picturing(parts.figures, context.base);
   const onGlobe = context.globe.addLayer(parts.marksLayer);
-  const load = loadOnce<StoryFinds>({
-    fetch: () =>
-      loadStoryFinds(`${context.base}data/${parts.file}`, context.fetchJson, parts.schema),
-    what: parts.what,
-    context,
-  });
+  const load = loadStory(context, parts);
   let loadOn = false;
   let said: string | null = null;
   let marks: readonly FindMark<Find>[] = [];
@@ -135,23 +165,18 @@ export function mountFindStory<Find, Id extends string>(
   // The moment last shown: a find named near it opens even unmarked.
   let shownMa: number | null = null;
 
-  /** A find's card, its mark's, or one near the moment shown with none: whether it opened. */
-  function openCard(id: string): boolean {
-    const mark = marks.find((each) => parts.idOf(each.find) === id);
-    if (mark !== undefined) {
-      context.cards.show(pictured(parts.card(mark), id));
-      return true;
-    }
+  function openCard(id: string, anyAge = false): boolean {
+    const mark = anyAge ? undefined : marks.find((each) => parts.idOf(each.find) === id);
     const data = load.value();
-    const card = data === null || shownMa === null ? null : parts.cardOf(data, id, shownMa);
-    if (card !== null) context.cards.show(pictured(card, id));
-    return card !== null;
-  }
-
-  /** A find's card from the figure: any age, as its dot is. */
-  function openFromFigure(id: string): void {
-    const card = agesOf === null ? null : parts.cardOf(agesOf, id);
-    if (card !== null) context.cards.show(pictured(card, id));
+    const card = mark
+      ? parts.card(mark)
+      : data === null || (!anyAge && shownMa === null)
+        ? null
+        : parts.cardOf(data, id, anyAge ? undefined : (shownMa ?? undefined));
+    if (!card) return false;
+    context.cards.atlas?.select(parts.layer + ':' + id);
+    context.cards.show(pictured(card, id));
+    return true;
   }
 
   return {
@@ -163,12 +188,15 @@ export function mountFindStory<Find, Id extends string>(
         said = null;
         shownMa = null;
         marks = [];
+        context.cards.atlas?.offer(parts.layer, null);
         onGlobe.update(null);
         figure?.update(null);
         return;
       }
       const data = load.value();
-      figure ??= parts.figure(openFromFigure);
+      figure ??= parts.figure((id) => {
+        openCard(id, true);
+      });
       if (data !== null && data !== agesOf) {
         agesOf = data;
         ages = findAges(data);
@@ -182,6 +210,7 @@ export function mountFindStory<Find, Id extends string>(
       marks = parts.marks(data, state.ma);
       shownMa = state.ma;
       onGlobe.update(marks);
+      context.cards.atlas?.offer(parts.layer, () => mapMarks(parts, marks, openCard));
       said = parts.said(marks);
       if (pending !== null && openCard(pending)) pending = null;
     },

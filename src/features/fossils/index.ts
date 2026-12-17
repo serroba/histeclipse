@@ -29,6 +29,7 @@ import { showOnly } from '../datedOnly';
 import { fossilDating } from './dating';
 import { onlyDatedFossils } from './datedOnly';
 import { createFinds } from './finds';
+import { lineageRecords, cellRecords } from './mapRecords';
 import { findsLayer } from './findsLayer';
 import { fossilLayer } from './fossilLayer';
 import './fossils.css';
@@ -124,6 +125,36 @@ export const fossilsFeature = feature({
       );
     }
 
+    let sites: ReturnType<typeof lineageRecords> = [];
+    function pick(key: string): void {
+      const site = sites.find((pin) => pin.id === key);
+      if (site) {
+        shown = null;
+        context.cards.atlas?.select(key);
+        site.inspect();
+        return;
+      }
+      const card = cardFor(key);
+      if (card === null) return;
+      shown = key;
+      context.cards.atlas?.select(key);
+      aside = false;
+      context.cards.show(card);
+      if (pictures !== null || picturesLoading) return;
+      picturesLoading = true;
+      loadPictures(`${context.base}data/fossil-pictures.json`, context.fetchJson).then(
+        (loaded) => {
+          pictures = loaded;
+          // Its picture, if its card is still the one open.
+          const again = shown === null ? null : cardFor(shown);
+          if (context.cards.open() && !aside && again !== null) context.cards.show(again);
+        },
+        (error: unknown) => {
+          picturesLoading = false;
+          context.notify(`Could not load the fossils’ pictures: ${errorMessage(error)}`);
+        },
+      );
+    }
     return {
       load: () => load.report(loadOn),
       // The dinosaurs' lines through time, from the layer's row in the Layers panel.
@@ -140,6 +171,8 @@ export const fossilsFeature = feature({
         loadOn = on && moment !== null;
         if (moment === null || !on) {
           at = null;
+          sites = [];
+          context.cards.atlas?.offer('fossils', null);
           cellsOnGlobe.update(null);
           findsOnGlobe.update(null);
           return moment === null
@@ -162,13 +195,24 @@ export const fossilsFeature = feature({
         // With a dating method picked (#1485): all of them, or, by any other, none.
         const dated = onlyDatedFossils(state.dated, showOnly(context));
         if (dated.hidden) {
+          sites = [];
+          context.cards.atlas?.offer('fossils', null);
           cellsOnGlobe.update(null);
           findsOnGlobe.update(null);
           return { offered, on: true, note: ['Fossils:', ...dated.note] };
         }
         cellsOnGlobe.update(at.cells);
         const marked = finds.shownAt(state.finds, moment.ma);
-        findsOnGlobe.update(marked.finds);
+        sites = lineageRecords(marked, state.finds, (card) => {
+          context.cards.show(card);
+        });
+        findsOnGlobe.update(
+          marked.finds && sites.length
+            ? { ...marked.finds, keys: sites.map((pin) => pin.id) }
+            : marked.finds,
+        );
+        const cells = at.cells;
+        context.cards.atlas?.offer('fossils', () => [...sites, ...cellRecords(cells, pick)]);
         const ma = nearestFinds(fossils, moment.ma);
         const go = (): void => {
           if (ma !== null) context.change((state) => ({ ...state, ma: roundMa(ma) }));
@@ -179,27 +223,7 @@ export const fossilsFeature = feature({
           note: [...note(at, ma === null ? null : { ma, go }), ...dated.note, ...marked.note],
         };
       },
-      pick(key) {
-        const card = cardFor(key);
-        if (card === null) return;
-        shown = key;
-        aside = false;
-        context.cards.show(card);
-        if (pictures !== null || picturesLoading) return;
-        picturesLoading = true;
-        loadPictures(`${context.base}data/fossil-pictures.json`, context.fetchJson).then(
-          (loaded) => {
-            pictures = loaded;
-            // Its picture, if its card is still the one open.
-            const again = shown === null ? null : cardFor(shown);
-            if (context.cards.open() && !aside && again !== null) context.cards.show(again);
-          },
-          (error: unknown) => {
-            picturesLoading = false;
-            context.notify(`Could not load the fossils’ pictures: ${errorMessage(error)}`);
-          },
-        );
-      },
+      pick,
       unpick() {
         shown = null;
       },
