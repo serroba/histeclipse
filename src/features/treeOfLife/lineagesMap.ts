@@ -35,13 +35,8 @@ export function createMomentMap(
   let image: HTMLCanvasElement | null = null;
   let step = -1;
 
-  function xy(place: Place): readonly [number, number] {
-    return [
-      ((place.longitude + 180) / 360) * canvas.clientWidth,
-      ((90 - place.latitude) / 180) * canvas.clientHeight,
-    ];
-  }
-
+  let previous: Moment | undefined;
+  let size = '';
   return {
     load(ma) {
       const wanted = Math.min(
@@ -49,6 +44,7 @@ export function createMomentMap(
         Math.max(0, Math.round(ma / MAP_STEP_MA) * MAP_STEP_MA),
       );
       if (wanted === step) return;
+      previous = undefined;
       step = wanted;
       image = null;
       let made = maps.get(wanted);
@@ -60,6 +56,7 @@ export function createMomentMap(
       made.then(
         (painted) => {
           if (step !== wanted) return;
+          previous = undefined;
           image = painted;
           loaded();
         },
@@ -69,6 +66,7 @@ export function createMomentMap(
       );
     },
     reset() {
+      previous = undefined;
       step = -1;
       image = null;
     },
@@ -77,14 +75,21 @@ export function createMomentMap(
       if (context === null) return;
       const width = canvas.clientWidth;
       const height = canvas.clientHeight;
+      const nextSize = [width, height, canvas.width, canvas.height, window.devicePixelRatio].join(
+        ':',
+      );
+      if (size === nextSize && previous && sameSites(previous, moment)) return;
+      previous = moment;
+      size = nextSize;
       context.fillStyle = '#0a1428';
       context.fillRect(0, 0, width, height);
       if (image !== null) context.drawImage(image, 0, 0, width, height);
-      drawSites(context, moment, xy);
+      drawSites(context, moment, coordinates(canvas));
     },
     genusAt({ data, at, living }, x, y) {
       let best: { index: number; site: number } | undefined;
       let nearest = NEAR;
+      const xy = coordinates(canvas);
       for (const index of living) {
         const { track } = elementAt(data.lineages.nodes, index);
         for (const site of sitesAt(track, at, data.lineages.stepMa).sites) {
@@ -151,4 +156,26 @@ function outline(context: CanvasRenderingContext2D, chosen: boolean): void {
   context.lineWidth = chosen ? 3 : 1.5;
   context.strokeStyle = chosen ? '#ffc53d' : '#ffffff';
   context.stroke();
+}
+
+/** Within a fossil interval only changes in membership or selection move the markers. */
+function sameSites(a: Moment, b: Moment): boolean {
+  const step = a.data.lineages.stepMa;
+  return (
+    a.data === b.data &&
+    a.picked === b.picked &&
+    a.site === b.site &&
+    Math.round(a.at / step) === Math.round(b.at / step) &&
+    a.living.length === b.living.length &&
+    a.living.every((index, i) => index === b.living[i])
+  );
+}
+
+function coordinates(canvas: HTMLCanvasElement) {
+  const width = canvas.clientWidth,
+    height = canvas.clientHeight;
+  return (place: Place): readonly [number, number] => [
+    ((place.longitude + 180) / 360) * width,
+    ((90 - place.latitude) / 180) * height,
+  ];
 }
