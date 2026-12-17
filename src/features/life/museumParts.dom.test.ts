@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 
 import type { LifeMuseums, MuseumSpecimen } from './lifeMuseums';
-import { museumPhotos } from './museumParts';
+import museumsFile from '../../../public/data/life-stories/museums.json';
+import { museumName, museumPhotos } from './museumParts';
 
 const specimen = (over: Partial<MuseumSpecimen> = {}): MuseumSpecimen => ({
   photo: 'https://api.gbif.org/v1/image/cache/480x/occurrence/1/media/abc',
@@ -112,6 +113,50 @@ describe('a kind’s fossils in museums (#1664)', () => {
     expect(field?.querySelector('.life-museum-held a')).toBeNull();
     expect(field?.querySelector('.life-museum-place')).toBeNull();
     expect(field?.querySelector('.life-museum-record')).toBeNull();
+  });
+
+  it('says a museum by its plain name, still finding its place by GBIF’s (#1833)', () => {
+    const gbif = "MNHN - Museum national d'Histoire naturelle";
+    const section = museumPhotos(
+      {
+        ...museums({
+          Smilodon: [
+            specimen({
+              holder: gbif,
+              catalogue: 'MNHN.F.1',
+              source: 'https://coldb.mnhn.fr/catalognumber/mnhn/f/1',
+            }),
+          ],
+        }),
+        museums: { [gbif]: { city: 'Paris', country: 'FR', homepage: 'https://www.mnhn.fr' } },
+      },
+      'Smilodon',
+    );
+    const figure = section?.querySelector('figure.life-museum');
+    expect(figure?.querySelector('.life-museum-held')?.textContent).toBe(
+      'Muséum national d’Histoire naturelle, MNHN.F.1',
+    );
+    expect(figure?.querySelector('.life-museum-held a')?.getAttribute('href')).toBe(
+      'https://www.mnhn.fr',
+    );
+    expect(figure?.querySelector('.life-museum-place')?.textContent).toBe('Paris, France');
+    expect(figure?.querySelector('a.life-museum-photo')?.getAttribute('title')).toBe(
+      'Its page at Muséum national d’Histoire naturelle',
+    );
+    expect(figure?.querySelector('img')?.getAttribute('alt')).toBe(
+      'A fossil of Smilodon fatalis held at Muséum national d’Histoire naturelle, MNHN.F.1',
+    );
+  });
+
+  it('names no museum in the file with an acronym before it or a code after it (#1833)', () => {
+    const holders = Object.keys(museumsFile.museums);
+    expect(holders.length).toBeGreaterThan(0);
+    for (const holder of holders) {
+      const said = museumName(holder);
+      expect(said, holder).not.toMatch(/^[A-Z]{2,} - /);
+      expect(said, holder).not.toMatch(/\([A-Z]{2,}\)$/);
+      expect(said, holder).not.toMatch(/^The /);
+    }
   });
 
   it('is nothing for a kind no museum has published a photo of, or without the file', () => {
