@@ -1,3 +1,4 @@
+import { periodAt, periodShort } from '../../deepTime/periods';
 import { ancestry, type LineageGroup } from '../../data/lineages';
 import { element } from '../../ui/dom';
 import { citedParagraph } from '../../ui/citedText';
@@ -125,6 +126,8 @@ function timeline(pair: Pair, age: number, jump: (ma: number, scrub?: boolean) =
     root,
     update(ma: number) {
       output.textContent = ma === 0 ? 'Present day' : String(ma) + ' million years ago';
+      const period = periodAt(ma);
+      if (period) output.textContent += ' · ' + periodShort(period);
       range.setAttribute('aria-valuetext', output.textContent);
       cursor.style.left = position(ma);
       range.value = String(-ma);

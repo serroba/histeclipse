@@ -16,7 +16,7 @@ import type { Place } from '../data/lineages';
 import type { WhyId } from '../sources/registry';
 import type { Watch } from '../state/redraws';
 import type { Store } from '../state/store';
-import type { Layer, ViewState } from '../state/viewState';
+import type { DeepScale, Layer, ViewState } from '../state/viewState';
 
 /** What the app lends a part. */
 export interface PartContext {
@@ -30,7 +30,7 @@ export interface PartContext {
   /** A button that opens the "why" sheet at a source. */
   why(id: WhyId | (() => WhyId), label: string): HTMLElement;
   /** Go to deep time at a moment, on the whole span, with a layer on and the globe facing a place. */
-  goToDeepTime(ma: number, layer: Layer, where: Place): void;
+  goToDeepTime(ma: number, layer: Layer, where: Place, scale?: DeepScale): void;
   /** Where the reader is in time's playing, asked of whichever part keeps it (#606). */
   readonly timeline: Timeline;
   /** The Moon's and the planets' theories, kept by the bodies (#606). */

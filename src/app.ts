@@ -1,4 +1,5 @@
 /** The page's wiring (#442): builds each part and lends it what it needs; e2e covers it. */
+import { mountJourney } from './features/lifeJourney';
 import { findRoutes, followFindHistory } from './features/findHistory';
 import { retryingFetch } from './util/fetchJson';
 import { LunarCatalog } from './data/lunarCatalog';
@@ -135,8 +136,8 @@ export async function startApp(root: HTMLElement): Promise<void> {
     ephemerides: ephemerides.ephemerides,
     deltaT: clock.deltaT,
     why: (id, label) => whySheet.mark(id, label),
-    goToDeepTime(ma, layer, where) {
-      deepTime.enterDeepTime(ma, 'all');
+    goToDeepTime(ma, layer, where, scale = 'all') {
+      deepTime.enterDeepTime(ma, scale);
       // The layer on to mark it, and the globe turned to face it where it lay then.
       store.set((state) => ({ ...state, layers: withLayer(state.layers, layer, true) }));
       globe.flyTo(where);
@@ -690,8 +691,8 @@ export async function startApp(root: HTMLElement): Promise<void> {
   store.subscribe((state, previous) => {
     drawAll(drawn, state, previous);
   });
+  mountJourney(() => store.get(), opener, FEATURES, features.pick);
   drawAll(drawn, store.get(), null);
-  // Write the canonical, fully explicit URL straight away so it can be shared as is.
   sync.flush();
 
   // Keep the globe centred in the space the panels leave free.

@@ -41,10 +41,11 @@ test('playback keeps the slider and both counters steady across whole ages @mobi
   const positions = () =>
     clock.evaluate((el) =>
       Array.from(el.querySelectorAll('input,.moment-age,.moment-count'), (field) => {
-        const { x, y, width } = field.getBoundingClientRect();
-        return [x, y, width];
+        const { x, y, width, height } = field.getBoundingClientRect();
+        return [x, y, width, height];
       }),
     );
+  await expect(clock.locator('.moment-age')).toHaveCSS('white-space', 'nowrap');
   const before = await positions();
   await play.click();
   await expect(clock.locator('.moment-age')).toHaveText(/2\d\.\d million years ago/);

@@ -28,6 +28,8 @@ export function followFindHistory(
   pick: (key: string) => boolean,
 ): void {
   host.addEventListener('popstate', (event) => {
+    // A restored specimen is modal. Release it even if Back lands on a tree without a card.
+    if (dialog.open) dialog.close();
     const state: unknown = event.state;
     if (
       typeof state !== 'object' ||
@@ -36,7 +38,6 @@ export function followFindHistory(
       typeof state.storyFind !== 'string'
     )
       return;
-    dialog.close();
     pick(state.storyFind.replace(':', ':chart:'));
   });
 }

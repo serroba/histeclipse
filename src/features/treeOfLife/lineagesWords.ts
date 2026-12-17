@@ -5,10 +5,14 @@
  * unit-tested; the sheet is `lineagesSheet.ts`.
  */
 
+import { MILESTONES } from '../../deepTime/milestones';
 import { ancestry, isGenus, isWithin, type Lineage, type Lineages } from '../../data/lineages';
 
 /** Seconds to play a group from its first line to its last. */
 const PLAY_SECONDS = 24;
+
+// A dated event can be closer than a tenth of a million years to a period boundary.
+const eventAges = new Set(MILESTONES.flatMap((m) => m.estimates.map((e) => e.max)));
 
 /** A time in millions of years: whole from 10, else to a tenth. */
 export function formatMa(ma: number): string {
@@ -62,7 +66,7 @@ export function momentWords(
   living: number,
   playing = false,
 ): { when: string; count: string; noun: string; caption: string } {
-  const age = playing ? at.toFixed(1) : String(Math.round(at * 10) / 10);
+  const age = playing ? at.toFixed(1) : String(eventAges.has(at) ? at : Math.round(at * 10) / 10);
   const when = at < 0.5 ? 'Today' : `${age} million years ago`;
   const count = living.toLocaleString('en');
   const noun = living === 1 ? 'genus' : 'genera';

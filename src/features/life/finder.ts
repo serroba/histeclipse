@@ -1,3 +1,4 @@
+import { journeyButton } from '../lifeJourney';
 /**
  * Find an animal: a box that takes the name a reader knows, and the animals in the fossil
  * groups it finds, each opening its story. The groups load when the reader searches or asks for animals.
@@ -266,6 +267,7 @@ export function createLifeFinder(
       }),
   );
   if (stories.list.length > 0) made.results.before(browse.root);
+  if (stories.compare) browse.root.prepend(journeyButton());
   if (stories.compare) browse.root.append(comparisonMenu(made.dialog, stories.compare));
 
   function showAnimals(): void {

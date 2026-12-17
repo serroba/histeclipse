@@ -1,3 +1,4 @@
+import { visitLife } from '../lifeJourney';
 import { loadFossils, type Fossils } from '../../data/fossils';
 import { roundMa } from '../../deepTime/scale';
 import { TRACKS, type Track, type Comparison } from '../../state/comparison';
@@ -200,7 +201,10 @@ export function createComparison(context: LifeContext): {
     if (next !== key) {
       key = next;
       const selected = comparison.selected;
-      if (selected && selected !== lastSelected) expanded.add(selected.track);
+      if (selected && selected !== lastSelected) {
+        if (!state.lineages) visitLife(tracks.map((t) => names.get(t) ?? t).join(' + '));
+        expanded.add(selected.track);
+      }
       lastSelected = selected;
       const available = TRACKS.filter((t) => !tracks.includes(t) && names.has(t));
       cursor = drawTracks(

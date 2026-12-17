@@ -78,6 +78,8 @@ describe('a name’s place in the tree', () => {
 
 describe('momentWords', () => {
   it('says the moment and the genera living, beside the slider and under the map', () => {
+    expect(momentWords(27.544, 120).when).toBe('27.5 million years ago');
+    expect(momentWords(66.043, 120).when).toBe('66.043 million years ago');
     expect(momentWords(66.4, 120)).toEqual({
       when: '66.4 million years ago',
       count: '120',

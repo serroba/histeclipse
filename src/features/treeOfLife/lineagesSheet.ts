@@ -1,12 +1,7 @@
-/**
- * Life through time (#358): a fossil group's genera as a radial tree of time, after the
- * fan-shaped trees of life (Hug et al. 2016). Time runs from the centre to the rim. The
- * ring marks the same moment as the map beside it. Picking a genus or a group lights
- * its line back to the centre.
- * Drawn on 2D canvases. DOM glue, covered by the Playwright suite; the layout and the placing in
- * time and space are in `data/lineages.ts`.
- */
-
+import { visitLife } from '../lifeJourney';
+/** Life through time (#358). The fan, 3D tree and fossil geography share a playhead.
+ * The radial tree follows the tree of life by Hug et al. (2016). Time runs outward,
+ * from the centre to the rim. See data/lineages.ts for the fossil record. */
 import { aliveAt, type LineageGroup, type Lineages } from '../../data/lineages';
 import { describeLineage, showLegend, type OpenGlobe } from './lineagesFocus';
 import { roundMa, type LineagesView } from '../../state/viewState';
@@ -15,7 +10,7 @@ import { errorMessage } from '../../util/errors';
 import { element } from '../../ui/dom';
 import { createTransport } from '../../ui/transport';
 import { drawFan, genusAtFan, litPath } from './lineagesFan';
-import { momentReadout, treeWorkspace, treeControls, treeStage } from './lineagesControls';
+import { treeWorkspace, treeControls, treeStage } from './lineagesControls';
 import { gestures } from './lineagesInput';
 import type { DepthView } from './depthView';
 import { worldControls, bindMap, worldCaption } from './lineageWorldControls';
@@ -32,6 +27,7 @@ import {
 } from './lineagesWords';
 import '../../ui/stageSheet.css';
 import './lifeWorkspace.css';
+import { lineageClock } from './lineagePeriods';
 
 type View = LineagesView & { readonly resume?: boolean };
 
@@ -53,12 +49,12 @@ export function createLineagesSheet(
   request: (view: LineagesView | null) => void,
   /** A group's lines, loaded the first time it is shown. */
   load: (group: LineageGroup) => Promise<Lineages>,
-  /** The elevation map's url for a moment (Ma, a multiple of 5 up to 540). */
   floorUrl: (ma: number) => string,
   /** Go to deep time at a moment, facing a place, with the fossils showing and its finds ringed. */
   onGlobe: OpenGlobe,
   /** The book that says where the lines come from. */
   why: HTMLElement,
+  visitIce: (ma: number) => void,
 ): LineagesSheet {
   let depth: DepthView | undefined;
   function onRequest(view: LineagesView | null): void {
@@ -107,30 +103,37 @@ export function createLineagesSheet(
         if (!play) remember();
       },
       onSlide(value) {
-        playing = false;
-        setMoment(-value);
-        remember();
+        jump(-value);
       },
     },
   );
-  const moment = momentReadout();
+  function jump(ma: number) {
+    playing = false;
+    setMoment(ma);
+    remember();
+  }
   const { play, slider } = transport;
-  const clock = element('div', { class: 'lineages-clock' }, play, slider, moment.root);
+  function pause() {
+    if (playing) jump(at);
+  }
+  const clock = lineageClock(play, slider, jump, pause, (ma) => {
+    jump(at);
+    visitIce(ma);
+  });
   const status = element('p', { class: 'stage-status', role: 'status' }, 'Loading the tree…');
   const { legend, canvas, mapCanvas, mapCaption, tip, fanFrame, stage } = treeStage();
   const focus = element('div', { class: 'stage-focus', 'data-testid': 'lineages-focus' });
   const whole = element('button', { type: 'button', class: 'why-all' }, 'The whole group');
   let origin: HTMLElement | null = null;
-  const dialog = treeWorkspace(why, toggle, close, bar, stage, clock, status, focus, whole);
+  const dialog = treeWorkspace(why, toggle, close, bar, stage, clock.root, status, focus, whole);
+  dialog.querySelector('.journey-button')?.addEventListener('click', pause);
   const compare = comparisonControl(
     dialog,
     prepare,
     floorUrl,
     () => {
       if (!current) return null;
-      playing = false;
-      setMoment(at);
-      remember();
+      jump(at);
       return momentNow();
     },
     (view) => {
@@ -235,7 +238,6 @@ export function createLineagesSheet(
     }
   }
 
-  // Sample the text four times a second. Scrubs, pauses and the final frame are immediate.
   let nextReadout = 0;
   function setMoment(ma: number, frame?: number): void {
     if (current === null) return;
@@ -248,12 +250,14 @@ export function createLineagesSheet(
     if (!playing || frame === undefined || frame >= nextReadout) {
       nextReadout = (frame ?? performance.now()) + 250;
       const words = momentWords(at, living.length, playing);
-      moment.show(words, wanted?.depth === true);
+      clock.show(at, words, wanted?.depth === true);
       mapCaption.textContent =
         at > data.oldest || at < data.youngest
           ? 'This moment is outside the group’s fossil record. Return to the globe or move the slider into its range.'
           : worldCaption(data, picked, at, words.caption);
     }
+    if (!playing && picked >= 0)
+      visitLife(elementAt(data.lineages.nodes, picked).name, '', roundMa(at));
     updateEvidence?.(at);
     map.load(at);
     draw();
@@ -271,7 +275,6 @@ export function createLineagesSheet(
     return loading;
   }
 
-  /** The tree at the playhead, once a group has loaded. */
   function momentNow(): Moment | null {
     return current === null
       ? null
@@ -304,8 +307,6 @@ export function createLineagesSheet(
     const now = momentNow();
     return now === null ? undefined : map.genusAt(now, x, y);
   }
-
-  // ---- Pointing, moving and zooming ----
 
   function placeTip(): void {
     const data = current;
@@ -464,8 +465,7 @@ export function createLineagesSheet(
           canvas.dataset['group'] = data.lineages.id;
           lastPick = undefined;
           showLegend(legend, data);
-          // A new group grows from its start, unless motion is unwelcome or a name is picked
-          // (then its whole line shows, below).
+          // A new group grows unless motion is unwelcome or a name is picked.
           const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           playing = !still && view.pick === null;
           at = playing ? data.oldest : data.youngest;
@@ -502,6 +502,7 @@ export function createLineagesSheet(
     const key = keyOf(view);
     if (key === shown) return;
     compare.reset();
+    clock.close();
     shown = key;
     if (view === null) {
       wanted = null;

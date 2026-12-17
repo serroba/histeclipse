@@ -1,3 +1,4 @@
+import { journeyButton } from '../lifeJourney';
 import type { momentWords } from './lineagesWords';
 import { LINEAGE_GROUPS, type LineageGroup } from '../../data/lineages';
 import { element } from '../../ui/dom';
@@ -27,7 +28,7 @@ export function momentReadout(): {
   return {
     root,
     show({ when: age, count: value, noun }, depth) {
-      const description = noun + (depth ? ' across the full group' : ' living');
+      const description = noun + (depth ? ' in the full group' : ' living');
       if (when.textContent !== age) when.textContent = age;
       if (count.textContent !== value) count.textContent = value;
       if (label.textContent !== description) label.textContent = description;
@@ -147,6 +148,7 @@ export function treeWorkspace(
       { class: 'famous-header' },
       close,
       element('h2', { id: 'lineages-title' }, 'Life through time ', why),
+      journeyButton(),
       toggle,
     ),
     element(

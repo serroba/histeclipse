@@ -129,6 +129,16 @@ function lazyLineagesSheet(
             if (play) playback()?.resume();
           },
           context.why('lineages', 'Life through time'),
+          (ma) => {
+            store.set((state) => ({
+              ...state,
+              lineages: null,
+              life: null,
+              finds: null,
+              comparison: null,
+            }));
+            context.goToDeepTime(ma, 'snowball', store.get().camera.target, 'eons');
+          },
         ),
       ),
     failed,
