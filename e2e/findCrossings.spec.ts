@@ -16,8 +16,8 @@ test('Follow Archaeopteryx across specimens and retrace both questions @mobile @
   await expect(page).toHaveURL(/ma=147\.1/);
   await expect(card.getByRole('link', { name: /Voeten/ }).first()).toBeVisible();
   await card.getByRole('button', { name: /Who left/ }).click();
-  await expect(card).toContainText('Kaye et al.');
-  await expect(card).toContainText('Carney et al.');
+  await expect(card.getByRole('link', { name: /Kaye/ }).first()).toBeVisible();
+  await expect(card.getByRole('link', { name: /Carney/ }).first()).toBeVisible();
   await page.goBack();
   await expect(card).toContainText('wing bones built for flapping');
   await page.goBack();
