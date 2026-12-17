@@ -143,10 +143,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
       globe.flyTo(where);
     },
   };
-  function zoomTo(distance: number) {
-    globe.zoomTo(distance);
-  }
-  const treeOfLife = mountTreeOfLife(partContext, () => deepTime.held, zoomTo);
   const sky = mountSky({
     ...partContext,
     bodiesSeen: (state) =>
@@ -205,7 +201,9 @@ export async function startApp(root: HTMLElement): Promise<void> {
   // in focus, in the years (deep time leaves the Sun, Moon and planets out).
   const zoomRail = createZoomRail(
     {
-      onZoom: zoomTo,
+      onZoom(distance) {
+        globe.zoomTo(distance);
+      },
       onWhyHere() {
         asking.toggle();
       },
@@ -228,7 +226,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
   const asking = createAsking({ store, zoomRail, root });
   const waysLegend = createWaysLegend(whySheet.mark('ways', 'Ways of life'));
   const globeContainer = element('div', { class: 'globe', 'data-testid': 'globe' });
-  // The globe draws at once, takes its maps as they arrive, and sizes itself once on the page.
   const globe = createGlobe(globeContainer, {
     camera: store.get().camera,
     textureUrl: `${base}textures/earth-blue-marble-2048.webp`,
@@ -237,7 +234,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     // Earth shader parts (#379): the first view's eclipses at once, the rest when made (#1426).
     earthParts: earthShaderFor(ECLIPSE_EARTH_PARTS, store.get()),
   });
-  // The planetary boundaries' story (#434), and the globe that follows its chart (#475).
+  const treeOfLife = mountTreeOfLife(partContext, () => deepTime.held, globe);
   const boundaries = mountBoundaries({ ...partContext, globe, deepAgain: redraws.ask('deepTime') });
   // Deep time (#445): its span and moment, playing through it, its bar and glance, Earth's
   // surface from the elevation maps and magnetic north.
@@ -406,7 +403,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
     timelineExtras: [years.track.extras, cycle.extras, launches.extras],
   });
   eclipses.timeline.append(days.root);
-  // The page's frame (#442): each part's elements, where they go.
   const { hud, hudActions, bottom } = layOutPage(root, {
     under: [
       globeContainer,
@@ -492,6 +488,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
   const capabilities: AppCapabilities = {
     cards: {
       show: markerCard.show,
+      unfold: treeOfLife.unfold,
       ...findRoutes(window.history, store, opener, (key) => features.pick(key)),
       open: () => markerCard.dialog.open,
       atlas: mountAtlas(store, deepTime, earth, base),
@@ -501,7 +498,11 @@ export async function startApp(root: HTMLElement): Promise<void> {
     ephemerides: ephemerides.ephemerides,
     timeline: time.timeline,
     zoomRail,
-    tree: { openLineages: treeOfLife.openLineagesAt, openTree: treeOfLife.openTreeAt },
+    tree: {
+      openLineages: treeOfLife.openLineagesAt,
+      openTree: treeOfLife.openTreeAt,
+      loadGroup: treeOfLife.loadGroup,
+    },
     settledLand: globe,
     evenLight: globe,
     deepTime: {

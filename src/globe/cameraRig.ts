@@ -4,11 +4,13 @@
  * where each one is through a `CameraWorld`; the rig only moves the camera.
  */
 
-import { type PerspectiveCamera, Quaternion, Vector3 } from 'three';
+import { type PerspectiveCamera, Vector3 } from 'three';
 import { isCraft, isPoint, nearest, nearPlane, type Focus } from './focus';
 import {
   aimCamera,
   arrival,
+  startTurn,
+  stopOrbit,
   turnStep,
   attachedLivePose,
   easeInOut,
@@ -24,7 +26,7 @@ import {
   type ZoomFlight,
 } from './cameraPoses';
 import { controlSpeeds } from './controlSpeeds';
-import { cameraAttributes, cameraFromPosition, geoToVector } from './geo';
+import { cameraAttributes, cameraFromPosition } from './geo';
 import { createProjection, type Insets, type Projection } from './projection';
 import { blendPose, type CameraPose } from './spaceFrame';
 import {
@@ -155,10 +157,7 @@ export class CameraRig implements StagePart {
   flyTo(target: GeoPoint): void {
     // Attached viewpoints are placed by the bodies, not by places on the ground.
     if (this.#viewpoint !== 'free' || this.#focus !== 'earth') return;
-    const from = this.#camera.position.clone().normalize();
-    const to = new Vector3(...geoToVector(target)).normalize();
-    const rotation = new Quaternion().setFromUnitVectors(from, to);
-    this.#turn = { from, rotation, start: performance.now() };
+    this.#turn = startTurn(this.#camera, this.#controls, target);
     this.#world.invalidate();
   }
 
@@ -195,6 +194,7 @@ export class CameraRig implements StagePart {
       this.#container.dataset['framed'] = 'earth';
       return;
     }
+    stopOrbit(this.#camera, this.#controls);
     this.#applyPose(focusPose(this.#world, this.#focus, state));
     this.#container.dataset['framed'] = this.#focus;
     this.#orbitFocus();
@@ -285,6 +285,7 @@ export class CameraRig implements StagePart {
       this.#zoom = null;
     });
     controls.addEventListener('change', () => {
+      if (!controls.enableDamping) return; // stopOrbit is discarding a pending drag.
       this.#world.invalidate();
       const state = this.#relativeCamera();
       Object.assign(this.#container.dataset, cameraAttributes(state));

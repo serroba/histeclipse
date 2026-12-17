@@ -95,6 +95,16 @@ Choose the period name to pause and see climate, continental and extinction reco
 
 The same panel offers two trips to Snowball Earth. Both Cryogenian visits predate these fossil trees. They open the early Earth reconstruction with the Snowball Earth layer, where the ice model can be changed. The Life switch shows the fossil age you will resume.
 
+## Entering the tree through a fossil
+
+Open `?ma=69.1&scale=all&layers=fossils&cam=53,-77.8,3&finds=dinosaurs:38613`. Pull the gold Tyrannosaurus up and release to hold the view partway, or tap it to unfold the branches. The globe stays live below the tree. The dotted thread connects the selected genus to a reconstructed site and disappears when Earth hides that site. Tap the coordinates to face it again.
+
+Pick Carnotaurus, then pull down or tap the gold fossil to land in Patagonia. The age stays at 69.1 Ma. Enter or Space activates a focused fossil and Escape lowers the tree. With reduced motion, taps move directly to the destination.
+
+The solid lines connect up to three genera through their shared PBDB classification. Branch height is schematic. The menu offers other genera with mapped finds in the same five-million-year interval. When several sites are known, the site counter cycles through them. Most silhouettes represent a broader group. The pictures are aids to navigation.
+
+The Fossils grid counts records in five-million-year ranges. The genus tracks use bins centred on multiples of five million years. A cell or specimen can lead to the nearest mapped site of its genus in the current track interval. It need not be the exact specimen locality. If no such record exists, the clock stays put. The shared link retains the selected genus, site, age and camera, and opens on the globe with the tree folded.
+
 ## Following the same finds from map to globe
 
 On the 540 Myr timeline, switch between **Earth** and **Life** to carry the current age and camera target into the fossil tree. A selected fossil group or genus follows the switch. With no selection or previous tree, the age determines the initial group. On phones the globe comes first when entering from Earth.

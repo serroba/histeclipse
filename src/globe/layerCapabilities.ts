@@ -10,6 +10,8 @@ import type { GlobeLayer, LayerFactory, LayerHost } from './layerHost';
 import type { SunImageTextures } from './surfaces';
 
 export interface LayerCapabilities {
+  /** Reveal the fossil tree above the same Earth, from the ordinary view (0) to the horizon (1). */
+  setHorizon(depth: number): void;
   /** Hold a craft where it is now for the camera to orbit (#796), or none. */
   holdCraft(craft: CraftFrame | null): void;
   /** Hold a point where it is now, in the scene, for the camera to orbit: a constellation's
@@ -33,6 +35,7 @@ const CAPABILITIES: Readonly<Record<LayerCapability, true>> = {
   captureAround: true,
   showSunImage: true,
   earthSize: true,
+  setHorizon: true,
 };
 
 /** `captureAround`, as the globe does it: `scene` drawn by `renderer` round the camera. */

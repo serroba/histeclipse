@@ -50,9 +50,11 @@ export const ATMOSPHERE_VERTEX = /* glsl */ `
   #include <common>
   #include <logdepthbuf_pars_vertex>
   varying vec3 vViewNormal;
+  varying vec3 vViewRay;
   varying vec3 vWorldNormal;
   void main() {
     vViewNormal = normalize(normalMatrix * normal);
+    vViewRay = (modelViewMatrix * vec4(position, 1.0)).xyz;
     vWorldNormal = normal;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
     #include <logdepthbuf_vertex>
@@ -73,12 +75,18 @@ export const ATMOSPHERE_FRAGMENT = /* glsl */ `
   uniform vec3 sunDirection;
   uniform float evenLight;
   varying vec3 vViewNormal;
+  varying vec3 vViewRay;
   varying vec3 vWorldNormal;
   void main() {
     #include <logdepthbuf_fragment>
     // A band thinning smoothly outward (#1098), tight enough to stay a thin rim seen up
     // close, where the camera sits almost inside the shell.
     float rim = pow(clamp(0.93 + dot(vViewNormal, vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 3.0);
+    // In deep time we can tilt right down to the horizon. Relative to the
+    // actual ray, the 1.04-radius shell has cosine 0 on its outer edge and
+    // sqrt(1 - 1/1.04²) at the ground. Fade to space across that thickness.
+    float grazing = dot(normalize(vViewNormal), normalize(vViewRay));
+    rim = mix(rim, 1.75 * pow(clamp(grazing / 0.275, 0.0, 1.0), 4.0), evenLight);
     float sunlit = smoothstep(-0.35, 0.35, dot(normalize(vWorldNormal), sunDirection));
     sunlit = mix(sunlit, 0.75, evenLight);
     // The day limb a pale blue-white, the night a whisper of blue: no hard band, and no
@@ -93,6 +101,7 @@ export const ATMOSPHERE_FRAGMENT = /* glsl */ `
     float limb = smoothstep(-0.14, -0.27, dot(vViewNormal, vec3(0.0, 0.0, 1.0)));
     float sunward = 0.55 + 0.45 * smoothstep(-0.02, 0.02, dot(normalize(vWorldNormal), sunDirection));
     vec3 ring = vec3(1.0, 0.36, 0.12) * 1.6 * hidden * far * limb * sunward;
-    gl_FragColor = vec4(color * rim * (0.04 + 0.4 * sunlit) * (1.0 - hidden * far) + ring, 1.0);
+    float opacity = mix(1.0, smoothstep(0.0, 0.24, grazing), evenLight);
+    gl_FragColor = vec4(color * rim * (0.04 + 0.4 * sunlit) * (1.0 - hidden * far) + ring, opacity);
   }
 `;

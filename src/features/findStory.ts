@@ -14,7 +14,7 @@ import { visitLife } from './lifeJourney';
  * last story layer supplies its own figure.
  */
 
-import { branchQuestion } from './findBranches';
+import { branchQuestion, unfoldQuestion } from './findBranches';
 import { findQuestions } from './findCrossings';
 import type { FindMark, StoryFinds } from '../data/storyFinds';
 import { findAges, findMoments, loadStoryFinds, type StoryFindsSchema } from '../data/storyFinds';
@@ -121,9 +121,13 @@ function withQuestions(
   id: string,
   ma: number | null,
   cards: FeatureContext<'cards'>['cards'],
+  data: StoryFinds | null,
 ): MarkerCardContent {
   const questions = [
     ...(cards.cross ? findQuestions(layer, id, ma, cards.cross) : []),
+    ...(cards.unfold && data && ma !== null
+      ? unfoldQuestion(layer, id, ma, data, cards.unfold)
+      : []),
     ...(cards.branch && ma !== null && ma <= 540 ? branchQuestion(layer, id, cards.branch) : []),
   ];
   return questions.length === 0
@@ -231,7 +235,7 @@ export function mountFindStory<Find, Id extends string>(
     visitLife(card.title, parts.layer + ':' + id);
     context.cards.atlas?.select(parts.layer + ':' + id);
     context.cards.show({
-      ...withQuestions(pictured(card, id), parts.layer, id, shownMa, context.cards),
+      ...withQuestions(pictured(card, id), parts.layer, id, shownMa, context.cards, data),
       fossilAge: String(ages.get(id) ?? mark?.site.ma ?? shownMa) + ' Ma',
     });
     return true;

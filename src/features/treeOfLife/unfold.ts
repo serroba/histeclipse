@@ -1,0 +1,276 @@
+import { needing } from '../../globe/layerCapabilities';
+import { Vector3 } from 'three';
+import type { Lineage, Lineages, TrackPoint } from '../../data/lineages';
+import { periodAt } from '../../deepTime/periods';
+import { geoToVector } from '../../globe/geo';
+import type { LayerCore } from '../../globe/layerHost';
+import type { FossilFinds } from '../../state/viewState';
+import { element } from '../../ui/dom';
+import { elementAt } from '../../util/arrays';
+import type { PartContext } from '../part';
+import { fossilBranches } from './fossilBranches';
+import { diagram, type Frame } from './fossilDiagram';
+import type { EntryGlobe } from './fossilEntry';
+import { fossilMotion } from './fossilMotion';
+import { fossilPortrait } from './fossilPortrait';
+import './unfold.css';
+
+export interface Unfold {
+  show(lines: Lineages, finds: FossilFinds, ma: number, open: boolean): void;
+  clear(): void;
+}
+interface Selection {
+  lines: Lineages;
+  node: Lineage;
+  point: TrackPoint;
+  ma: number;
+}
+type Follow = (node: Lineage, point: TrackPoint) => void;
+
+function locate(lines: Lineages, finds: FossilFinds, ma: number): Selection | null {
+  const node = lines.nodes.find((n) => n.pbdb === finds.pbdb);
+  if (!node) return null;
+  const bin = Math.round(ma / lines.stepMa) * lines.stepMa;
+  const asked = finds.site === undefined ? null : node.track[finds.site];
+  const point = asked?.ma === bin ? asked : node.track.find((p) => p.ma === bin);
+  return point ? { lines, node, point, ma } : null;
+}
+
+// Project in the globe's own frame after the orbit controls and horizon lens have
+// run. A point over the limb has no visible tether, even during a long flight.
+function projected(host: LayerCore, point: TrackPoint, depth: number): Frame {
+  const {
+    camera,
+    container: { clientWidth: width, clientHeight: height },
+  } = host;
+  const world = new Vector3(...geoToVector(point));
+  const near = world.dot(camera.position) > 1;
+  world.project(camera);
+  const x = ((1 + world.x) * width) / 2,
+    y = ((1 - world.y) * height) / 2;
+  const visible = near && x >= 0 && y >= 0 && x <= width && y <= height;
+  return { width, height, depth, site: visible ? { x, y } : null };
+}
+
+function coordinates(point: TrackPoint) {
+  return (
+    Math.abs(point.latitude).toFixed(1) +
+    (point.latitude < 0 ? '° S' : '° N') +
+    '  ' +
+    Math.abs(point.longitude).toFixed(1) +
+    (point.longitude < 0 ? '° W' : '° E')
+  );
+}
+
+function controls(follow: Follow, browse: Follow) {
+  const when = element('strong');
+  const select = element('select', { 'aria-label': 'Explore a genus in this interval' });
+  const place = element('button', { type: 'button', class: 'unfold-place' });
+  const next = element('button', { type: 'button', class: 'unfold-next' });
+  const status = element('span', { 'aria-live': 'polite' });
+  const top = element(
+    'div',
+    { class: 'unfold-heading' },
+    element('div', {}, element('span', {}, 'LIFE THROUGH TIME'), when),
+    select,
+  );
+  const bottom = element('div', { class: 'unfold-foot' }, element('div', {}, place, next), status);
+  let current: Selection, group: Lineages | undefined, bin: number | undefined;
+  select.addEventListener('change', () => {
+    const n = elementAt(current.lines.nodes, Number(select.value));
+    const site = n.track.find((p) => p.ma === current.point.ma);
+    if (site) browse(n, site);
+  });
+  place.addEventListener('click', () => {
+    follow(current.node, current.point);
+  });
+  next.addEventListener('click', () => {
+    const sites = current.node.track.filter((p) => p.ma === current.point.ma);
+    follow(current.node, elementAt(sites, (sites.indexOf(current.point) + 1) % sites.length));
+  });
+  function show(selection: Selection) {
+    current = selection;
+    const { lines, node, ma, point } = selection;
+    if (group !== lines || bin !== point.ma) {
+      group = lines;
+      bin = point.ma;
+      const choices = lines.nodes
+        .filter((n) => n.track.some((p) => p.ma === point.ma))
+        .sort((a, b) => a.name.localeCompare(b.name));
+      select.replaceChildren(
+        ...choices.map((n) => element('option', { value: String(n.index) }, n.name)),
+      );
+    }
+    select.value = String(node.index);
+    when.textContent = (periodAt(ma)?.name ?? 'Deep time') + ' · ' + String(ma) + ' Ma';
+    place.textContent = coordinates(point);
+    place.setAttribute('aria-label', 'Centre on ' + node.name + ' at ' + coordinates(point));
+    const sites = node.track.filter((s) => s.ma === point.ma);
+    next.hidden = sites.length < 2;
+    next.textContent =
+      'Site ' + String(sites.indexOf(point) + 1) + ' of ' + String(sites.length) + '  ›';
+    const radius = lines.stepMa / 2;
+    status.textContent =
+      String(point.finds) +
+      (point.finds === 1 ? ' find' : ' finds') +
+      ' · ' +
+      String(point.ma + radius) +
+      '–' +
+      String(Math.max(0, point.ma - radius)) +
+      ' Ma · PBDB';
+  }
+  return { top, bottom, show };
+}
+
+function tips(
+  lines: Lineages,
+  nodes: Lineage[],
+  motion: ReturnType<typeof fossilMotion>,
+  follow: Follow,
+  selected: () => Selection,
+) {
+  return nodes.map((node) => {
+    const button = element(
+      'button',
+      { type: 'button', class: 'unfold-bead', hidden: '' },
+      element('span', { class: 'unfold-animal' }, fossilPortrait(lines, node)),
+      element('em', {}, node.name),
+      element('span', { class: 'unfold-handle' }),
+    );
+    motion.bind(
+      button,
+      () => node === selected().node,
+      () => {
+        const point = node.track.find((p) => p.ma === selected().point.ma);
+        if (point) follow(node, point);
+      },
+    );
+    return button;
+  });
+}
+
+function treeView(root: HTMLElement, motion: ReturnType<typeof fossilMotion>, follow: Follow) {
+  // A lateral tap preserves the arrangement. The catalogue explicitly asks
+  // for a new sample centred on that genus, even if it was already a tip.
+  let resample = false;
+  const ui = controls(follow, (node, point) => {
+    resample = true;
+    follow(node, point);
+  });
+  let nodes: Lineage[] = [],
+    buttons: HTMLButtonElement[] = [],
+    current: Selection;
+  let drawing: ReturnType<typeof diagram>;
+  function show(s: Selection) {
+    if (resample || !nodes.includes(s.node) || current.point.ma !== s.point.ma) {
+      resample = false;
+      labelled = undefined;
+      nodes = fossilBranches(s.lines, s.node, s.ma);
+      buttons = tips(s.lines, nodes, motion, follow, () => current);
+      drawing = diagram(s.lines, nodes);
+      root.replaceChildren(drawing.plane, ui.top, ...buttons, ui.bottom);
+    }
+    current = s;
+    ui.show(s);
+    root.hidden = false;
+  }
+  let labelled: Lineage | undefined;
+  function draw(frame: Frame) {
+    const focus = nodes.indexOf(current.node);
+    const open = frame.depth >= 0.5;
+    if (labelled !== current.node || open !== root.classList.contains('is-raised')) {
+      labelled = current.node;
+      buttons.forEach((b, i) => {
+        const prefix = i === focus ? (open ? 'Land at ' : 'Unfold ') : 'Follow ';
+        b.setAttribute('aria-label', prefix + elementAt(nodes, i).name);
+        b.classList.toggle('is-focus', i === focus);
+      });
+      root.classList.toggle('is-raised', open);
+    }
+    drawing.draw(frame, focus, buttons);
+  }
+  return { show, draw };
+}
+
+function centre(globe: EntryGlobe, point: TrackPoint, distance: number) {
+  const { latitude, longitude } = point;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  globe.setCamera({ target: { latitude, longitude }, distance }, reduce ? 'instant' : 'glide');
+}
+
+export function unfoldTree(
+  root: HTMLElement,
+  globe: EntryGlobe,
+  store: PartContext['store'],
+  hold: () => void,
+): Unfold {
+  let current: Selection | null = null;
+  const motion = fossilMotion(
+    (depth) => {
+      root.dataset['depth'] = depth.toFixed(3);
+      root.classList.toggle('in-flight', depth > 0);
+      root.style.setProperty('--unfold', String(depth));
+      layer.update(depth);
+    },
+    () => {
+      hold();
+      focusSite();
+    },
+    focusSite,
+  );
+  const view = treeView(root, motion, follow);
+  const layer = globe.addLayer(
+    needing<Selection | null | number, 'setHorizon'>(['setHorizon'], (host) => {
+      host.afterRender(() => {
+        if (current) view.draw(projected(host, current.point, motion.depth()));
+      });
+      return {
+        update(value) {
+          if (typeof value === 'number') {
+            host.setHorizon(value);
+            return;
+          }
+          current = value;
+          host.requestRender();
+        },
+      };
+    }),
+  );
+  function focusSite() {
+    if (current) centre(globe, current.point, store.get().camera.distance);
+  }
+  function follow(node: Lineage, point: TrackPoint) {
+    if (!current) return;
+    const finds = { group: current.lines.id, pbdb: node.pbdb, site: node.track.indexOf(point) };
+    store.set((state) => ({ ...state, finds }));
+    centre(globe, point, store.get().camera.distance);
+  }
+  function clear() {
+    motion.clear();
+    if (current) layer.update(null);
+    root.hidden = true;
+  }
+  window.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'Escape' && motion.depth() > 0) {
+        event.stopImmediatePropagation();
+        motion.travel(0);
+      }
+    },
+    true,
+  );
+  return {
+    clear,
+    show(lines, finds, ma, open) {
+      const pick = locate(lines, finds, ma);
+      if (!pick) {
+        clear();
+        return;
+      }
+      view.show(pick);
+      layer.update(pick);
+      if (open) motion.travel(1);
+    },
+  };
+}

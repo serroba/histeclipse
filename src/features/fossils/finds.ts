@@ -5,17 +5,18 @@
  */
 
 import { findsAt, findsOf } from '../../data/fossilFinds';
-import { loadLineages, type LineageGroup, type Lineages } from '../../data/lineages';
+import type { LineageGroup, Lineages } from '../../data/lineages';
 import type { FossilFinds } from '../../state/viewState';
 import { roundMa } from '../../state/viewState';
 import { formatMa } from '../../time/format';
 import type { DeepNotePart } from '../../ui/deepChips';
 import { loadOnce, type LoadOnce } from '../../state/loadOnce';
-import type { FeatureCore } from '../feature';
+import type { FeatureContext } from '../feature';
 import type { Finds } from './findsLayer';
 
 export interface FindsShown {
   readonly name?: string;
+  readonly genus?: boolean;
   readonly finds: Finds | null;
   /** What the note adds: its sites, or where the nearest are, and a way to stop marking it. */
   readonly note: readonly DeepNotePart[];
@@ -56,7 +57,7 @@ function findsNote(
   ];
 }
 
-export function createFinds(context: FeatureCore): {
+export function createFinds(context: FeatureContext<'tree'>): {
   shownAt(finds: FossilFinds | null, ma: number): FindsShown;
 } {
   const groups = new Map<LineageGroup, LoadOnce<Lineages>>();
@@ -64,7 +65,7 @@ export function createFinds(context: FeatureCore): {
     let load = groups.get(id);
     if (load === undefined) {
       load = loadOnce({
-        fetch: () => loadLineages(`${context.base}data/time-tree/${id}.json`, context.fetchJson),
+        fetch: () => context.tree.loadGroup(id),
         what: 'the genera’s finds',
         context,
         retryInNotice: true,
@@ -109,6 +110,7 @@ export function createFinds(context: FeatureCore): {
       const at = findsAt(findsOf(lineages, node.index), ma, lineages.stepMa);
       return {
         name: node.name,
+        genus: node.track.length > 0,
         finds: { group: finds.group, sites: at.sites },
         note: findsNote(
           node.name,

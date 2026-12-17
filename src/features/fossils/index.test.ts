@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { parseLineages } from '../../data/lineages';
 import pictures from '../../../public/data/fossil-pictures.json';
 import fossils from '../../../public/data/fossils.json';
 import dinosaurs from '../../../public/data/time-tree/dinosaurs.json';
@@ -20,7 +21,9 @@ const on: ViewState = {
 const JURASSIC = { ma: 150, scale: 'all' } as const;
 
 /** A context that records what the feature asks of the app (#380): no globe, no page. */
-function fakeContext(options: { readonly failing?: boolean; data?: unknown } = {}) {
+function fakeContext(
+  options: { readonly failing?: boolean; data?: unknown; unfold?: () => void } = {},
+) {
   const drawn: unknown[] = [];
   // The second layer: one genus's finds, ringed (#309).
   const ringed: unknown[] = [];
@@ -45,13 +48,7 @@ function fakeContext(options: { readonly failing?: boolean; data?: unknown } = {
         ? Promise.reject(new Error('offline'))
         : Promise.resolve(
             new Response(
-              JSON.stringify(
-                url.endsWith('pictures.json')
-                  ? pictures
-                  : url.includes('time-tree')
-                    ? dinosaurs
-                    : (options.data ?? fossils),
-              ),
+              JSON.stringify(url.endsWith('pictures.json') ? pictures : (options.data ?? fossils)),
             ),
           ),
     globe: {
@@ -61,8 +58,13 @@ function fakeContext(options: { readonly failing?: boolean; data?: unknown } = {
       },
     },
     notify,
-    cards: { atlas, show: (card: MarkerCardContent) => cards.push(card), open: () => true },
-    tree: { openLineages, openTree },
+    cards: {
+      atlas,
+      unfold: options.unfold,
+      show: (card: MarkerCardContent) => cards.push(card),
+      open: () => true,
+    },
+    tree: { openLineages, openTree, loadGroup: () => Promise.resolve(parseLineages(dinosaurs)) },
     change,
     refresh,
   } as unknown as FeatureContext<Capability>;
@@ -169,6 +171,45 @@ describe('the fossils as a feature', () => {
     expect(update(on).ma).toBe(on.ma);
     shown.pick?.('no:such:cell');
     expect(cards).toHaveLength(2);
+  });
+
+  it('gives a mapped genus a direct entrance and keeps its full tree link', async () => {
+    const unfold = vi.fn();
+    const { context, drawn, refresh, cards, openLineages } = fakeContext({ unfold });
+    const feature = fossilsFeature.mount(context, context);
+    const age = { ma: 69.1, scale: 'all' } as const;
+    const rex = { ...on, ma: 69.1, finds: { group: 'dinosaurs', pbdb: 38613 } as const };
+    feature.deep?.(rex, age);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledOnce();
+    });
+    feature.deep?.(rex, age);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(2);
+    });
+    feature.deep?.(rex, age);
+    const cells = drawn[0] as readonly {
+      group: string;
+      latitude: number;
+      longitude: number;
+      genera: string[][];
+    }[];
+    const site = cells.find((c) => c.group === 'dinosaurs' && c.genera.length > 0);
+    if (!site) throw new Error('No dinosaur cell');
+    feature.pick?.([site.group, site.latitude, site.longitude].join(':'));
+    const shown = cards[0];
+    expect(shown?.action?.label).toContain('Enter the tree through');
+    shown?.action?.run();
+    expect(unfold).toHaveBeenCalledWith('dinosaurs', site.genera[0]?.[0], site);
+    shown?.related?.find((item) => item.label.endsWith('on the tree through time'))?.run();
+    expect(openLineages).toHaveBeenCalledOnce();
+    feature.pick?.('lineage:38613:70:53:-77.8');
+    cards.at(-1)?.action?.run();
+    expect(unfold).toHaveBeenLastCalledWith(
+      'dinosaurs',
+      'Tyrannosaurus',
+      expect.objectContaining({ latitude: 53 }),
+    );
   });
 
   it('Given a cell of fossils, Then its card says they were dated by the rock they lay in, with the database, and leads back (#1485)', async () => {

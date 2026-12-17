@@ -1,3 +1,4 @@
+import { fossilEntry, type EntryGlobe } from './fossilEntry';
 import { earthLife, type Handoff } from './perspective';
 /**
  * The tree of life (#300) and life through time (#358), as a part of the page (#443): their two
@@ -24,6 +25,8 @@ type TreePick = (tree: TreeOfLife) => number | undefined;
 
 export interface TreeOfLifePart extends MountedPart {
   readonly perspective: HTMLElement;
+  readonly loadGroup: (group: LineageGroup) => Promise<Lineages>;
+  readonly unfold: (group: LineageGroup, genus: string, where: Place) => void;
   /** Open the tree at the node `pick` finds in it, or the whole tree when it finds none. */
   readonly openTreeAt: (pick: TreePick) => void;
   /** Open a group's lines with a genus picked out by name, or the group if it has none such. */
@@ -154,7 +157,7 @@ type Playback = () => { hold(): boolean; resume(): void } | undefined;
 export function mountTreeOfLife(
   context: PartContext,
   playback: Playback = () => undefined,
-  zoomTo?: (distance: number) => void,
+  globe?: EntryGlobe,
 ): TreeOfLifePart {
   const { store } = context;
   const { loadTree, loadGroupLineages } = treeLoaders(context);
@@ -192,7 +195,8 @@ export function mountTreeOfLife(
     );
   }
 
-  const handoff = earthLife(context, zoomTo);
+  const handoff = earthLife(context, globe?.zoomTo.bind(globe));
+  const entry = fossilEntry(context, globe, loadGroupLineages, () => playback()?.hold());
   const lineagesSheet = lazyLineagesSheet(
     context,
     loadGroupLineages,
@@ -205,6 +209,8 @@ export function mountTreeOfLife(
 
   return {
     perspective: handoff.root,
+    loadGroup: loadGroupLineages,
+    unfold: entry.unfold,
     watches: (state) => [
       state.tree,
       state.lineages,
@@ -213,10 +219,12 @@ export function mountTreeOfLife(
       state.mode,
       state.deepScale,
       state.finds,
+      entry.key(state),
     ],
-    elements: [treeSheet.element, lineagesSheet.element],
+    elements: [treeSheet.element, lineagesSheet.element, entry.root],
     render(state) {
       handoff.render(state);
+      entry.render(state);
       treeSheet.show(state.tree);
       const view = state.lineages;
       const moving = view !== null && !open && playback()?.hold() === true;
