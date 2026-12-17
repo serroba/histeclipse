@@ -1,0 +1,13 @@
+/* The app fills the window and nothing in it can scroll the page sideways (#1823). `hidden`
+   (still on html and body, in style.css) only hides the scrollbar: focusing or clicking a
+   control past the window's edge still scrolled the page, and the globe and panels with it.
+   `clip` cuts what runs past instead, and leaves nothing to scroll to. On html or body it would
+   count as `hidden` (a page's own overflow goes to the window), so it is set on the app, with
+   `relative` so the app's absolutely placed parts are cut too: they are placed in the same box
+   as before, which fills the window. Fixed parts keep to the window. */
+[id='app'] {
+  position: relative;
+  height: 100%;
+  margin: 0;
+  overflow: clip;
+}
