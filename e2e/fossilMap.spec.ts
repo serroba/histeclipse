@@ -181,3 +181,37 @@ test('one Earth keeps its controls and reading position while the specimen loads
   await globeRendered(page);
   expect(problems).toEqual([]);
 });
+
+test('a coastline travels between projections without a selected find @acceptance @mobile', async ({
+  page,
+}) => {
+  test.slow();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./?ma=150&scale=all&layers=feathers&cam=42,13,2.2');
+  await globeRendered(page);
+  await page.getByRole('button', { name: 'Explore fossils in 2D and 3D' }).click();
+  const explorer = page.getByRole('dialog', { name: 'Fossil explorer' });
+  const globe = explorer.getByTestId('globe');
+  const flat = explorer.getByRole('button', { name: '2D map' });
+  const round = explorer.getByRole('button', { name: '3D globe' });
+  await flat.click();
+  await expect(explorer).toContainText('PALEOMAP');
+  await round.click();
+  await expect(globe).toHaveAttribute('data-target', '42.0,13.0');
+  await expect(globe).toHaveAttribute('data-distance', '2.20');
+  await flat.click();
+  const stage = explorer.locator('.atlas-stage');
+  await stage.press('ArrowRight');
+  await stage.press('ArrowDown');
+  await explorer.getByRole('button', { name: 'Zoom in' }).click();
+  await capturePreview(page, 'coast-flat');
+  await round.click();
+  await expect(globe).toHaveAttribute('data-distance', '1.80');
+  const target = await globe.getAttribute('data-target');
+  expect(target).not.toBe('42.0,13.0');
+  await capturePreview(page, 'coast-round');
+  await flat.click();
+  await round.click();
+  await expect(globe).toHaveAttribute('data-target', String(target));
+  await expect(globe).toHaveAttribute('data-distance', '1.80');
+});

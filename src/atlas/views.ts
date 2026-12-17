@@ -99,24 +99,27 @@ export function views(
       }
       earth.detach();
       mode(false);
-      map.enter(store.get().camera.target.longitude, !time.playing());
+      map.enter(store.get().camera, !time.playing());
     },
     '2D',
   );
-  function reveal(): void {
+  function reveal(returning = false): void {
     if (!dialog.open) return;
+    if (returning) earth.setCamera(map.camera(), 'instant');
     mode(true);
     earth.attach(dialog);
     const pin = current();
     highlight(pin);
-    if (pin) earth.flyTo(pin.point);
   }
   const round = action(
     '3D globe',
     () => {
       if (dialog.dataset['view'] === 'globe') return;
-      if (time.playing()) reveal();
-      else map.leave(reveal);
+      if (time.playing()) reveal(true);
+      else
+        map.leave(() => {
+          reveal(true);
+        });
     },
     '3D',
   );
@@ -148,7 +151,7 @@ export function views(
     earth.detach();
     const pin = current();
     highlight(pin);
-    if (dialog.dataset['view'] === 'map' && pin) earth.flyTo(pin.point);
+    if (dialog.dataset['view'] === 'map') earth.setCamera(map.camera(), 'instant');
     mode(false);
   });
   return { toolbar, tools, reveal };

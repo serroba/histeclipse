@@ -4,12 +4,12 @@ import type { Globe } from '../globe/globe';
  * Keep the host viewport-sized so picking and projection stay in the same coordinates. */
 export function earthSurface(
   host: HTMLElement,
-  globe: Pick<Globe, 'setInsets' | 'flyTo' | 'zoomTo'>,
+  globe: Pick<Globe, 'setInsets' | 'flyTo' | 'zoomTo' | 'setCamera'>,
 ): Earth {
   const anchor = document.createComment('Earth');
   let normal = { top: 0, bottom: 0, left: 0 };
   function centre(dialog: HTMLElement): void {
-    const bounds = dialog.querySelector('.atlas-world')?.getBoundingClientRect();
+    const bounds = dialog.querySelector('.atlas-stage')?.getBoundingClientRect();
     if (bounds && host.parentElement === dialog) {
       globe.setInsets({
         top: bounds.top,
@@ -22,6 +22,7 @@ export function earthSurface(
   let observer: ResizeObserver | undefined;
   return {
     flyTo: globe.flyTo.bind(globe),
+    setCamera: globe.setCamera.bind(globe),
     zoomTo: globe.zoomTo.bind(globe),
     insets(top: number, bottom: number, left: number) {
       normal = { top, bottom, left };
@@ -31,7 +32,7 @@ export function earthSurface(
       if (anchor.isConnected) return;
       host.before(anchor);
       dialog.prepend(host);
-      const world = dialog.querySelector('.atlas-world');
+      const world = dialog.querySelector('.atlas-stage');
       observer = new ResizeObserver(() => {
         centre(dialog);
       });
@@ -46,7 +47,7 @@ export function earthSurface(
     },
   };
 }
-export interface Earth extends Pick<Globe, 'flyTo' | 'zoomTo'> {
+export interface Earth extends Pick<Globe, 'flyTo' | 'zoomTo' | 'setCamera'> {
   insets(top: number, bottom: number, left: number): void;
   attach(dialog: HTMLDialogElement): void;
   detach(): void;

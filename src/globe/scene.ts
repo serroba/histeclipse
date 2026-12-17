@@ -386,7 +386,6 @@ export function createGlobe(
   };
 
   return {
-    // What each part answers as it is (#603).
     ...delegate(rig, ['setInsets', 'setFocus', 'setViewpoint', 'flyTo', 'zoomTo']),
     ...delegate(picking, ['onBodyClick', 'onEmptyTap', 'onMarkerPick', 'onPlacePick']),
     ...delegate(maps, [
@@ -462,8 +461,9 @@ export function createGlobe(
       pin.set(place);
       stage.invalidate();
     },
-    setCamera(state) {
-      rig.glideTo(state);
+    setCamera(state, transition) {
+      if (transition === 'instant') rig.place(state);
+      else rig.glideTo(state);
     },
     onCameraChange(listener) {
       return rig.onChange(listener);

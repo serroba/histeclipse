@@ -185,10 +185,9 @@ export class CameraRig implements StagePart {
       this.zoomTo(state.distance);
     }
   }
-
   /** Put the camera where a link says, relative to the body in focus. */
   place(state: GlobeCamera): void {
-    this.#focusCamera = state;
+    [this.#turn, this.#zoom, this.#focusCamera] = [null, null, state];
     if (this.#viewpoint !== 'free') return;
     if (!this.#world.ready(this.#focus)) {
       // Hold the usual view of Earth until the body arrives.

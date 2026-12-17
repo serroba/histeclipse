@@ -8,6 +8,7 @@ export interface Bend {
   height: number;
   curvature: number;
   radius: number;
+  latitude: number;
 }
 
 export function projection(width: number, height: number, flat: number): Bend {
@@ -20,6 +21,7 @@ export function projection(width: number, height: number, flat: number): Bend {
   return {
     width,
     height,
+    latitude: 0,
     curvature,
     radius: Math.min(globe + (plane - globe) * flat, width / (2 * extent), height / (2 * vertical)),
   };
@@ -27,7 +29,7 @@ export function projection(width: number, height: number, flat: number): Bend {
 
 /** Vertical displacement and horizontal radius at this parallel, in canvas pixels. */
 export function parallel(b: Bend, latitude: number): { y: number; span: number } {
-  const phi = latitude * RAD;
+  const phi = (latitude - b.latitude) * RAD;
   const k = b.curvature;
   return {
     y: b.height / 2 - b.radius * (k === 0 ? phi : Math.sin(k * phi) / k),
@@ -51,10 +53,11 @@ function scan(
   const { width, height, radius, curvature: k } = b;
   const v = (height / 2 - row - 0.5) / radius;
   if (Math.abs(v) * k > 1) return;
-  const phi = k === 0 ? v : Math.asin(v * k) / k;
+  const relative = k === 0 ? v : Math.asin(v * k) / k;
+  const phi = relative + b.latitude * RAD;
   if (Math.abs(phi) > PI / 2) return;
   const y = Math.floor((0.5 - phi / PI) * source.height);
-  const span = radius * Math.cos(phi * k);
+  const span = radius * Math.cos(relative * k);
   const edge = span * (k === 0 ? PI : Math.sin(Math.min(PI / 2, k * PI)) / k);
   const start = Math.max(0, Math.ceil(width / 2 - edge - 0.5));
   const end = Math.min(width, Math.floor(width / 2 + edge + 0.5));
@@ -73,8 +76,13 @@ export function paintBend(
   output: ImageData,
   centre: number,
   flat: number,
+  anchor = { zoom: 1, latitude: 0 },
 ): Bend {
   const b = projection(output.width, output.height, flat);
+  if (anchor.zoom > 1) {
+    b.radius = (Math.min(output.width, 2 * output.height) * anchor.zoom) / (2 * PI);
+    b.latitude = anchor.latitude;
+  }
   const pixels = new Uint32Array(source.data.buffer);
   const out = new Uint32Array(output.data.buffer);
   out.fill(0);
