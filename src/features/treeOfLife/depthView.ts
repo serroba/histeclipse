@@ -113,7 +113,7 @@ function controls(select: Select) {
     tabindex: '0',
     'data-testid': 'depth-canvas',
     'aria-label':
-      '3D fossil tree. Drag or use arrow keys to rotate and tilt. Plus and minus zoom. Home resets.',
+      '3D fossil tree. Time runs up. Rings mark geological boundaries and the ends of the view. Drag or use arrow keys to rotate and tilt. Plus and minus zoom. Home resets.',
   });
   const title = element('strong');
   const count = element('span');

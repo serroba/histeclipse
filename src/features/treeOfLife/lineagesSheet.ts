@@ -113,7 +113,10 @@ export function createLineagesSheet(
     remember();
   }
   const { play, slider } = transport;
-  const clock = lineageClock(play, slider, jump, (ma) => {
+  function pause() {
+    if (playing) jump(at);
+  }
+  const clock = lineageClock(play, slider, jump, pause, (ma) => {
     jump(at);
     visitIce(ma);
   });
@@ -123,9 +126,7 @@ export function createLineagesSheet(
   const whole = element('button', { type: 'button', class: 'why-all' }, 'The whole group');
   let origin: HTMLElement | null = null;
   const dialog = treeWorkspace(why, toggle, close, bar, stage, clock.root, status, focus, whole);
-  dialog.querySelector('.journey-button')?.addEventListener('click', () => {
-    if (playing) jump(at);
-  });
+  dialog.querySelector('.journey-button')?.addEventListener('click', pause);
   const compare = comparisonControl(
     dialog,
     prepare,
@@ -237,7 +238,6 @@ export function createLineagesSheet(
     }
   }
 
-  // Sample the text four times a second. Scrubs, pauses and the final frame are immediate.
   let nextReadout = 0;
   function setMoment(ma: number, frame?: number): void {
     if (current === null) return;
@@ -465,8 +465,7 @@ export function createLineagesSheet(
           canvas.dataset['group'] = data.lineages.id;
           lastPick = undefined;
           showLegend(legend, data);
-          // A new group grows from its start, unless motion is unwelcome or a name is picked
-          // (then its whole line shows, below).
+          // A new group grows unless motion is unwelcome or a name is picked.
           const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           playing = !still && view.pick === null;
           at = playing ? data.oldest : data.youngest;
@@ -503,6 +502,7 @@ export function createLineagesSheet(
     const key = keyOf(view);
     if (key === shown) return;
     compare.reset();
+    clock.close();
     shown = key;
     if (view === null) {
       wanted = null;

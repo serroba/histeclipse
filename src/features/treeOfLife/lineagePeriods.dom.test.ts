@@ -11,7 +11,7 @@ it('names the cursor period across boundaries and keeps glacial visits outside t
   slider.max = '0';
   const jump = vi.fn(),
     visit = vi.fn();
-  const clock = lineageClock(document.createElement('button'), slider, jump, visit);
+  const clock = lineageClock(document.createElement('button'), slider, jump, vi.fn(), visit);
   const label = clock.root.querySelector<HTMLButtonElement>('.lineage-period');
   if (!label) throw new Error('Missing period');
   for (const [ma, name] of [

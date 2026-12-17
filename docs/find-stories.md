@@ -89,7 +89,11 @@ Keep 3D optional while evaluating it. The browser checks verify navigation and s
 
 The coloured bands use the main geological chart. Choose a band to move to its start within the displayed range. The period and era follow the cursor in both the fan and the 3D tree. A fossil interval rounds to the nearest five million years, so its label can differ from the cursor age.
 
-Choose the period name to explore Snowball Earth. Both Cryogenian visits predate these fossil trees. They open the early Earth reconstruction with the Snowball Earth layer, where the ice model can be changed. Browser Back returns to the tree, age and selected branch.
+In 3D, the rings mark period boundaries and the ends of the displayed age range. The coloured scale at the left follows the tilt and zoom of the tree. Narrow screens use geological symbols such as T, J and K for Triassic, Jurassic and Cretaceous.
+
+Choose the period name to pause and see climate, continental and extinction records. An event appears at the current age only when a published estimate includes it. The next jump goes to the older edge of an estimate within the timeline. Open **Dating evidence** for the source, or use **Return** to retrace a series of jumps while the panel is open.
+
+The same panel offers two trips to Snowball Earth. Both Cryogenian visits predate these fossil trees. They open the early Earth reconstruction with the Snowball Earth layer, where the ice model can be changed. Browser Back returns to the tree, age and selected branch.
 
 ## Following the same finds from map to globe
 

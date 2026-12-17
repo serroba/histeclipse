@@ -1,3 +1,4 @@
+import { BAND_SYMBOLS, CHART } from '../../deepTime/chart';
 import { fit, halo, PALETTE } from './lineagesTree';
 import { projection, type Branch, type Camera, type Crown, type Pixel } from './depthLayout';
 
@@ -50,8 +51,45 @@ function disk(c: Pen, f: Frame, y: number, width: number, active: boolean) {
   c.stroke();
 }
 
-function scaffold(c: Pen, f: Frame, scene: Scene, width: number, height: number) {
+const periods = CHART.units.filter((u) => u.rank === 'Period');
+
+function periodScale(c: Pen, f: Frame, scene: Scene, width: number, height: number) {
   const { oldest, youngest } = scene.crown;
+  for (const unit of periods) {
+    if (unit.top >= oldest || unit.base <= youngest) continue;
+    const top = f.centreY(Math.max(unit.top, youngest)),
+      bottom = f.centreY(Math.min(unit.base, oldest));
+    if (unit.base < oldest) disk(c, f, bottom, width, false);
+    const active = scene.at <= unit.base && (scene.at > unit.top || unit.top === 0);
+    c.fillStyle = unit.colour;
+    c.fillRect(6, top, active ? 6 : 3, Math.max(1, bottom - top - 1));
+    const mid = (top + bottom) / 2;
+    if (bottom - top < 16 || mid < 38 || mid > height - 18) continue;
+    const text = width >= 560 ? unit.name : (BAND_SYMBOLS[unit.name] ?? unit.name);
+    halo(c, text, 16, mid + 4, active ? '#ffffff' : '#b6cde2');
+  }
+}
+
+/** Match the horizontal slider, but project each age onto the tree's central axis. */
+function geology(c: Pen, f: Frame, scene: Scene, width: number, height: number) {
+  const { oldest, youngest } = scene.crown;
+  const y0 = f.centreY(youngest),
+    y1 = f.centreY(oldest);
+  for (const ma of [youngest, oldest]) {
+    const y = f.centreY(ma);
+    disk(c, f, y, width, false);
+    halo(c, ma === 0 ? 'Today' : String(ma) + ' Ma', 8, y + (ma === youngest ? -6 : 14), '#afc4dc');
+  }
+  periodScale(c, f, scene, width, height);
+  const y = f.centreY(scene.at);
+  if (y >= y0 && y <= y1) {
+    disk(c, f, y, width, true);
+    c.fillStyle = '#84ffff';
+    c.fillRect(2, y - 1, 13, 2);
+  }
+}
+
+function scaffold(c: Pen, f: Frame, scene: Scene, width: number, height: number) {
   const wash = c.createRadialGradient(
     width / 2,
     height * 0.48,
@@ -65,15 +103,7 @@ function scaffold(c: Pen, f: Frame, scene: Scene, width: number, height: number)
   c.fillStyle = wash;
   c.fillRect(0, 0, width, height);
   c.font = '11px system-ui';
-  for (let i = 0; i <= 4; i++) {
-    const ma = youngest + ((oldest - youngest) * i) / 4;
-    const y = f.centreY(ma);
-    disk(c, f, y, width, false);
-    if (i === 0 || i === 4) halo(c, ma === 0 ? 'Today' : String(ma) + ' Ma', 8, y + 3, '#afc4dc');
-  }
-  if (scene.at >= youngest && scene.at <= oldest) {
-    disk(c, f, f.centreY(scene.at), width, true);
-  }
+  geology(c, f, scene, width, height);
 }
 
 function bead(c: Pen, p: Pixel, r: number, colour: string) {
