@@ -1,3 +1,4 @@
+import { passoverPanel } from './passoverPanel';
 import { element } from '../../ui/dom';
 import { action, type Chapter } from './guide';
 
@@ -20,6 +21,11 @@ export function herodChapters(open: () => void): Chapter[] {
           ),
           compare(),
           element(
+            'a',
+            { href: '#investigations/herod/timelines' },
+            'Compare the timelines to Passover →',
+          ),
+          element(
             'p',
             { class: 'case-note' },
             'Start at the deepest shadow. Watch how much of each Moon darkens, then switch to sunset to see when it happened. Dates use the Julian calendar.',
@@ -34,7 +40,7 @@ export function herodChapters(open: () => void): Chapter[] {
     {
       slug: 'evidence',
       title: 'What can the sky tell us?',
-      next: 'Start again',
+      next: 'Compare timelines',
       content: () =>
         element(
           'div',
@@ -57,6 +63,12 @@ export function herodChapters(open: () => void): Chapter[] {
           compare(),
           sources(),
         ),
+    },
+    {
+      slug: 'timelines',
+      title: 'From eclipse to Passover',
+      next: 'Start again',
+      content: passoverPanel,
     },
   ];
 }

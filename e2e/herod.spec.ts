@@ -40,8 +40,34 @@ test('compare two Jerusalem eclipse phases and clocks @mobile', async ({ page })
   await expect(page).toHaveURL(/#investigations\/herod\/evidence$/);
   await page.reload();
   await expect(page.getByRole('heading', { name: 'What can the sky tell us?' })).toBeVisible();
+  await page.getByText('Compare timelines →').click();
+  await expect(page).toHaveURL(/#investigations\/herod\/timelines$/);
+  await expect(page.locator('.pass-cards')).toContainText('11 days too late');
+  await page.getByRole('button', { name: 'Shorter example' }).click();
+  await expect(page.locator('.pass-cards')).toContainText('5 days to spare');
   await page.getByText('Start again →').click();
   await page.getByText(/Another investigation · The Babylonian/).click();
   await expect(page.getByRole('heading', { name: 'When was Jerusalem destroyed?' })).toBeVisible();
   expect(problems).toEqual([]);
+});
+
+test('change event durations and the Passover dates independently @mobile', async ({ page }) => {
+  await page.goto('./#investigations/herod/timelines');
+  const cards = page.locator('.pass-cards section');
+  await expect(cards.first()).toContainText('Mourning ends');
+  await expect(cards.last()).toContainText('52 days to spare');
+  await page.getByRole('button', { name: 'Shorter example' }).click();
+  const medical = page.getByLabel('Herod’s illness worsens · added days');
+  await medical.fill('6');
+  await expect(cards.first()).toContainText('Same day as Passover');
+  await page.getByLabel('Passover shift in 4 BCE').selectOption('1');
+  await expect(cards.first()).toContainText('1 day to spare');
+  await expect(cards.last()).toContainText('63 days to spare');
+  await page.getByText('Herod dies', { exact: true }).click();
+  await expect(page.getByText(/Herod revises his will/)).toBeVisible();
+  await medical.fill('-1');
+  await expect(page.getByText('Enter whole days from 0 to 90.')).toBeVisible();
+  await page.getByRole('button', { name: 'Published estimates' }).click();
+  await expect(cards.first()).toContainText('11 days too late');
+  await expect(page.getByLabel('Passover shift in 4 BCE')).toHaveValue('0');
 });
