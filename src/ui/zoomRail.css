@@ -227,8 +227,6 @@
     pointer-events: none;
   }
 
-  /* Low in weight, so All layers stays sticky at the column's foot (layerRail.css): a sticky box
-     holds its name as well as a relative one. */
   .zoom-rail .rail-icons :where(button[data-name]) {
     position: relative;
     pointer-events: auto;
@@ -254,19 +252,6 @@
 
   .zoom-rail .rail-icons button[data-name]:is(:hover, [aria-pressed='true'])::before {
     color: var(--ink);
-  }
-
-  /* All layers, held at the column's foot as the rest scroll under it: its name on the dark of
-     space, its button's height, so the names passing under it never show through. */
-  .zoom-rail .rail-icons button.rail-all::before {
-    top: -6px;
-    bottom: -6px;
-    display: flex;
-    align-items: center;
-    padding-left: 12px;
-    background: var(--space);
-    box-shadow: 0 0 8px 4px var(--space);
-    transform: none;
   }
 }
 
