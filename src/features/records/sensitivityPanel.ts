@@ -1,4 +1,4 @@
-import { nightRange, SIGMAS, type NightRange } from '../../tablets/dateSensitivity';
+import { nightRange, SIGMAS, type NightRange } from './dateSensitivity';
 import type { TabletSky } from '../../tablets/tabletSky';
 import { calendarDateOf, julianDay } from '../../time/julianDay';
 import { astronomicalYear } from '../../time/year';

@@ -1,7 +1,7 @@
 /** Compare an observed pair on arbitrary candidate nights. No calendar or tablet IDs here.
  * Dates are local fixed days of sunset. Keep Earth rotation, parallax, solar crossings
  * and ephemeris time consistent by changing ΔT on an isolated sky for each trial. */
-import { julianDayNumber, type JulianDay } from '../time/julianDay';
+import { julianDayNumber, type JulianDay } from '../../time/julianDay';
 import {
   type Body,
   offsetBetween,
@@ -9,7 +9,7 @@ import {
   sunriseOn,
   sunsetOn,
   type TabletSky,
-} from './tabletSky';
+} from '../../tablets/tabletSky';
 
 export interface PositionPair {
   readonly body: Body;

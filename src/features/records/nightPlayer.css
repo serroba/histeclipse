@@ -274,3 +274,24 @@
     font-size: 12px;
   }
 }
+
+.night-eclipse-hint {
+  padding: 6px 12px;
+  text-align: center;
+  background: #102139;
+  color: #c4def7;
+}
+.eclipse-player .night-result strong {
+  font-size: 1.25em;
+}
+.eclipse-player .night-result {
+  padding-inline: 8px;
+}
+@media (max-width: 420px) {
+  .eclipse-player .night-row {
+    font-size: 12px;
+  }
+  .eclipse-player .night-result strong {
+    font-size: 1.1em;
+  }
+}

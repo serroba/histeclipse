@@ -28,19 +28,30 @@ as evidence before comparing dates.
 - Use `createGuide(id, chapters)` in `src/features/records/guide.ts` for
   shareable chapters. When adding a second case, route the investigation
   slug to one active guide and give readers a choice in Explore.
-- For a pair of bodies, `nightRange` in `src/tablets/dateSensitivity.ts`
+- For a pair of bodies, `nightRange` in `src/features/records/dateSensitivity.ts`
   accepts an observer, sunset date, ΔT trial and offset test. Check visibility
   separately. The scan covers the entire night, including twilight.
 - The paired camera and clock live in `nightViews.ts` and `nightPlayer.ts`.
-  Extract the two dates, observer, frame calculation and overlay from the
-  Babylon-specific code when adding another case. Keep the time alignment
-  explicit. Elapsed minutes since sunset and minutes from eclipse maximum
+  The Jerusalem comparison in `eclipsePlayer.ts` reuses the sky panes,
+  camera input and playback clock. Keep the time alignment explicit. Elapsed minutes since sunset and minutes from eclipse maximum
   answer different questions.
 - `longitudeGuide` draws a constant ecliptic longitude. A new record may
   require a different overlay. Keep the Babylonian cubit, alternative month
   starts and night 8 correction local to VAT 4956.
 
-## Proposed next case — Which eclipse could Josephus have described?
+## Which eclipse could Josephus have described?
+
+Open `/#investigations/herod` and choose **Compare both eclipses**.
+The six-hour comparison starts at greatest eclipse. Select **Start** and
+**Play** to replay from three hours before maximum. Select **Time since
+sunset** to compare the same interval into each night until the first
+sunrise. Dates change at local mean midnight. The clocks use Jerusalem’s
+longitude (35.235° E) and the app’s ΔT model.
+
+The phase label uses the same shadow cone as the Moon renderer. The
+percentage measures how much of the lunar diameter lies inside the umbra.
+Tests check both umbral contacts and the beginning and end of totality
+against the catalogue half-durations with a five-minute allowance.
 
 [Antiquities 17.167, 17.191 and 17.213](https://greekdoc.com/DOCUMENTS/josephus/ant-17.html)
 relate a lunar eclipse, Herod’s death and a later Passover. The eclipse passage
@@ -56,14 +67,11 @@ evening for playback from each instant.
 | 04813        | 13 March 4 BCE   | −3                | Partial |
 | 04821        | 10 January 1 BCE | 0                 | Total   |
 
-Use Jerusalem as an explicit trial location. Show the Moon’s altitude,
-the interval in Earth’s dark shadow and local sunrise on each timeline.
-Check each contact against independent circumstances before drawing the
-shadow. The app’s `lunarSemiDurations` uses an approximate speed. Flag
-borderline visibility when changes in ΔT or contact timing affect it.
+### Further checks for the Herod investigation
 
-Test the year-zero conversion, a phase spanning midnight and a phase
-entirely below the horizon. Search the full stated date range for other
+Flag borderline visibility when changes in ΔT or contact timing affect it.
+
+Search the full stated date range for other
 candidates before drawing conclusions. Show the time available for the
 intervening events under each proposed festival calendar separately.
 The reader should be able to tell which dates astronomy leaves open.

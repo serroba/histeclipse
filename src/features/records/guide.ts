@@ -23,8 +23,14 @@ export function action(label: string, run: () => void): HTMLButtonElement {
 
 /** The fragment survives canonical globe URL writes. Share only the investigation,
  * without carrying over a reader's camera, observer location or active layers. */
-export function createGuide(id: string, chapters: readonly Chapter[]): Guide {
-  const root = '#investigations/' + id;
+export function createGuide(
+  id: string,
+  initial: readonly Chapter[],
+  others: Record<string, readonly Chapter[]> = {},
+): Guide {
+  const cases = new Map(Object.entries({ [id]: initial, ...others }));
+  let chapters = initial;
+  let root = '#investigations/' + id;
   const progress = element('span');
   const body = element('section', { class: 'case-body' });
   const share = action('Copy link', () => {
@@ -65,6 +71,12 @@ export function createGuide(id: string, chapters: readonly Chapter[]): Guide {
     title.focus({ preventScroll: true });
   }
   function followLink(): void {
+    const key = location.hash.split('/')[1] ?? '';
+    const match = cases.get(key);
+    if (match) {
+      chapters = match;
+      root = '#investigations/' + key;
+    }
     if (location.hash === root) show(0);
     else if (location.hash.startsWith(root + '/')) {
       const at = chapters.findIndex((c) => location.hash === root + '/' + c.slug);
@@ -79,6 +91,8 @@ export function createGuide(id: string, chapters: readonly Chapter[]): Guide {
   return {
     dialog,
     open: () => {
+      chapters = initial;
+      root = '#investigations/' + id;
       show(0);
     },
     followLink,

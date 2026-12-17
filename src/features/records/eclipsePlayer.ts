@@ -1,0 +1,212 @@
+import { loadSky } from '../../data/sky';
+import { zoomLook } from '../../sky/look';
+import type { SkyLook } from '../../state/viewState';
+import type { TabletSky } from '../../tablets/tabletSky';
+import { julianDayNumber } from '../../time/julianDay';
+import { element } from '../../ui/dom';
+import type { PartContext } from '../part';
+import { action } from './guide';
+import { eclipseFrame, eclipseNight, JERUSALEM, MAXIMA } from './herod';
+import { elapsed, menu, playback } from './nightPlayer';
+import { pane, linkInput, type Pane } from './nightViews';
+
+const HALF = 180;
+function controls() {
+  const mode = menu('Synchronise by', [
+    ['peak', 'Eclipse maximum'],
+    ['sunset', 'Time since sunset'],
+  ]);
+  const rate = menu('Playback speed', [
+    ['1', '1 min/s'],
+    ['5', '5 min/s'],
+    ['20', '20 min/s'],
+    ['60', '1 hour/s'],
+  ]);
+  rate.value = '5';
+  const time = element('span');
+  const slider = element('input', {
+    type: 'range',
+    min: '0',
+    step: '1',
+    'aria-label': 'Eclipse timeline',
+  });
+  const transport = element('div', { class: 'night-row' });
+  const fields = element('div', { class: 'night-fields' });
+  const tools = element('div', { class: 'night-tools' });
+  const hint = element('div', { class: 'night-eclipse-hint' });
+  const top = element('div', { class: 'night-top' }, element('b', {}, 'Jerusalem'), mode);
+  const dialog = element(
+    'dialog',
+    { class: 'night-player eclipse-player', 'aria-label': 'Eclipses over Jerusalem' },
+    top,
+    hint,
+    fields,
+    tools,
+    element(
+      'div',
+      { class: 'night-dock' },
+      element(
+        'div',
+        { class: 'night-readout' },
+        time,
+        element('small', {}, 'Local mean solar time'),
+      ),
+      slider,
+      transport,
+    ),
+  );
+  top.append(
+    action('Back to guide', () => {
+      dialog.close();
+    }),
+  );
+  document.body.append(dialog);
+  return { dialog, mode, rate, slider, transport, time, fields, tools, hint };
+}
+
+function render(view: Pane, frame: ReturnType<typeof eclipseFrame>, follow: boolean) {
+  const { moon, moment, date, time, phase, magnitude } = frame;
+  if (follow) {
+    view.look = { ...view.look, azimuth: moon.azimuth, altitude: Math.max(0, moon.altitude) };
+    view.scene.setLook(view.look);
+  }
+  view.scene.setMoment(moment);
+  view.date.textContent = date;
+  view.reading.textContent = time + ' · Altitude ' + moon.altitude.toFixed(1) + '°';
+  view.status.textContent = moon.altitude < 0 ? 'Moon below horizon' : phase;
+  view.gap.textContent =
+    moon.altitude < 0
+      ? 'Not visible'
+      : magnitude >= 1
+        ? 'Entire Moon in Earth’s dark shadow'
+        : magnitude > 0
+          ? String(Math.round(magnitude * 100)) + '% of diameter in dark shadow'
+          : phase === 'Penumbral eclipse'
+            ? 'Faint outer shadow'
+            : 'No eclipse';
+}
+
+function cameras(views: Pane[], tools: HTMLElement, refresh: () => void) {
+  let follow = true;
+  function point(look: SkyLook): void {
+    follow = false;
+    for (const view of views) {
+      view.look = look;
+      view.scene.setLook(look);
+    }
+  }
+  function zoom(fov: number): void {
+    for (const view of views) {
+      view.look = { ...view.look, fov };
+      view.scene.setLook(view.look);
+    }
+  }
+  function centre(fov: number): void {
+    follow = true;
+    zoom(fov);
+    refresh();
+  }
+  function scale(factor: number): void {
+    if (views[0]) zoom(zoomLook(views[0].look, factor).fov);
+  }
+  for (const view of views)
+    linkInput(view, point, zoom, () => {
+      centre(1);
+    });
+  const minus = action('−', () => {
+    scale(1.5);
+  });
+  const plus = action('+', () => {
+    scale(1 / 1.5);
+  });
+  minus.setAttribute('aria-label', 'Zoom out');
+  plus.setAttribute('aria-label', 'Zoom in');
+  tools.append(
+    action('Moon close-up', () => {
+      centre(1);
+    }),
+    action('Wide sky', () => {
+      centre(65);
+    }),
+    minus,
+    plus,
+  );
+  return { following: () => follow, centre };
+}
+
+export async function eclipsePlayer(context: PartContext, model: TabletSky): Promise<() => void> {
+  const catalogue = await loadSky(context.base + 'data/sky.json', context.fetchJson);
+  const sky = { ...model, place: JERUSALEM };
+  const ui = controls();
+  const pair = MAXIMA.map((tt, index) => ({
+    night: eclipseNight(sky, tt),
+    view: pane(index === 0 ? 4 : 1, catalogue, context.base, 'Jerusalem'),
+  }));
+  const views = pair.map(({ view }) => view);
+  ui.fields.append(...views.map((v) => v.root));
+  const camera = cameras(views, ui.tools, () => {
+    seek(position);
+  });
+  let position = HALF;
+  let end = HALF * 2;
+  function seek(minutes: number): void {
+    position = Math.min(end, Math.max(0, minutes));
+    const aligned = ui.mode.value === 'peak';
+    const delta = position - HALF;
+    const label = aligned
+      ? Math.round(delta) === 0
+        ? 'Eclipse maximum'
+        : String(Math.abs(Math.round(delta))) +
+          ' min ' +
+          (delta < 0 ? 'before' : 'after') +
+          ' maximum'
+      : position === end
+        ? 'First sunrise'
+        : elapsed(position);
+    ui.time.textContent = label;
+    ui.slider.value = position === end ? ui.slider.max : String(Math.round(position));
+    ui.slider.setAttribute('aria-valuetext', label);
+    for (const { night, view } of pair) {
+      const ut = julianDayNumber(
+        aligned ? night.peak + delta / 1440 : night.sunset + position / 1440,
+      );
+      render(view, eclipseFrame(sky, context.ephemerides, ut), camera.following());
+    }
+  }
+  const pause = playback(
+    ui,
+    seek,
+    () => position,
+    () => end,
+    'Start',
+  );
+  function change(): void {
+    pause();
+    const aligned = ui.mode.value === 'peak';
+    end = aligned ? HALF * 2 : Math.min(...pair.map((p) => p.night.duration));
+    ui.slider.max = String(Math.ceil(end));
+    ui.hint.textContent = aligned
+      ? 'The eclipses peak together. Choose Start, then Play to watch all six hours.'
+      : 'Both nights start at local sunset. Watch which Moon darkens first.';
+    seek(aligned ? HALF : 0);
+  }
+  ui.mode.addEventListener('change', change);
+  ui.transport.append(
+    action('Peak', () => {
+      ui.mode.value = 'peak';
+      change();
+      camera.centre(1);
+    }),
+  );
+  ui.dialog.addEventListener('close', () => {
+    for (const view of views) view.scene.setVisible(false);
+  });
+  return () => {
+    ui.dialog.showModal();
+    for (const view of views) view.scene.setVisible(true);
+    ui.mode.value = 'peak';
+    change();
+    camera.centre(1);
+    views[0]?.field.focus();
+  };
+}

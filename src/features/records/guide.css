@@ -267,3 +267,10 @@
   color: #bdd6f8;
   cursor: pointer;
 }
+
+.case-switch {
+  display: block;
+  margin: 12px 0;
+  color: #a6d7ff;
+  font-size: 14px;
+}
