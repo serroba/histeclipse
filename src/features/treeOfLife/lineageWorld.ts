@@ -1,11 +1,12 @@
 import { windowOf, type Crop } from './lineageMapView';
-import { parallel, paintBend, projection } from '../../atlas/projection';
+import { parallel, paintProjection, type Bend } from '../../atlas/projection';
 import { wrap } from '../../atlas/world';
 import { sitesAt, type Place } from '../../data/lineages';
 import type { Moment } from './lineagesTree';
 
 export interface Camera {
   crop?: Crop;
+  expanded?: boolean;
   flat: number;
   longitude: number;
 }
@@ -21,9 +22,28 @@ export function focusPlace({ picked, site, at, data }: Moment): Place | undefine
   return point ?? sitesAt(track, at, data.lineages.stepMa).sites[0];
 }
 
+/** Interpolate the visible grid window, keeping the terrain and markers on one projection.
+ * The camera pulls back from a crop before turning most of the way to the globe. */
+export function worldFrame(
+  width: number,
+  height: number,
+  camera: Camera,
+): Bend & { centre: number } {
+  const mapHeight = camera.expanded === true ? height : width / 2;
+  const { left, top, w, h } = windowOf(width, mapHeight, camera.crop);
+  const start = (left + w / 2) * 360 - 180;
+  const latitude = (0.5 - top - h / 2) * 180;
+  const k = 1 - camera.flat;
+  const centre = wrap(start + wrap(camera.longitude - start) * k);
+  const plane = width / (2 * Math.PI);
+  const sphere = 0.46 * Math.min(width, height);
+  const radius = plane * Math.pow(sphere / plane, k ** 1.35) * Math.pow(1 / w, camera.flat ** 2);
+  return { width, height, curvature: k, latitude: latitude * camera.flat ** 2, radius, centre };
+}
+
 /** Project a find with the same parallel and horizon used by the atlas terrain sampler. */
 export function coordinates(width: number, height: number, camera: Camera): Project {
-  const { flat, longitude } = camera;
+  const { flat } = camera;
   if (flat === 1) {
     const { left, top, w, h } = windowOf(width, height, camera.crop);
     return (p) => [
@@ -31,11 +51,12 @@ export function coordinates(width: number, height: number, camera: Camera): Proj
       (((90 - p.latitude) / 180 - top) * height) / h,
     ];
   }
-  const bend = projection(width, height, flat);
+  const bend = worldFrame(width, height, camera);
   const k = bend.curvature;
   return (p) => {
-    const angle = (wrap(p.longitude - longitude) * Math.PI) / 180;
-    if (Math.abs(angle * k) > Math.PI / 2) return null;
+    const angle = (wrap(p.longitude - bend.centre) * Math.PI) / 180;
+    if (Math.abs(angle * k) > Math.PI / 2 || Math.abs(p.latitude - bend.latitude) * k > 90)
+      return null;
     const { span, y } = parallel(bend, p.latitude);
     return [width / 2 + (span * Math.sin(angle * k)) / k, y];
   };
@@ -70,44 +91,33 @@ export function terrainPainter(): (
       last = '';
     }
     if (!source) return;
-    const ratio = camera.flat === 0 ? Math.min(2, window.devicePixelRatio || 1) : 1;
+    const ratio = Math.min(
+      camera.flat === 0 ? 2 : 1.1,
+      window.devicePixelRatio || 1,
+      Math.sqrt(900000 / (width * height)),
+    );
     const w = Math.round(width * ratio),
       h = Math.round(height * ratio);
-    const key = [w, h, camera.flat, camera.longitude].join('/');
+    const bend = worldFrame(width, height, camera);
+    const key = [w, h, camera.flat, bend.centre, bend.latitude, bend.radius].join('/');
     if (last !== key) {
       if (surface.width !== w || surface.height !== h || !output) {
         surface.width = w;
         surface.height = h;
         output = pen.createImageData(w, h);
       }
-      paintBend(source, output, camera.longitude, camera.flat);
+      paintProjection(source, output, bend.centre, {
+        ...bend,
+        width: w,
+        height: h,
+        radius: bend.radius * ratio,
+      });
       pen.putImageData(output, 0, 0);
       last = key;
     }
+    ctx.imageSmoothingQuality = 'low';
     ctx.drawImage(surface, 0, 0, width, height);
-    if (camera.flat === 0) {
-      const r = projection(width, height, 0).radius;
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(width / 2, height / 2, r, 0, Math.PI * 2);
-      const shade = ctx.createRadialGradient(
-        width * 0.43,
-        height * 0.39,
-        r * 0.4,
-        width / 2,
-        height / 2,
-        r,
-      );
-      shade.addColorStop(0, 'rgba(4,12,30,0)');
-      shade.addColorStop(0.85, 'rgba(2,12,30,0.18)');
-      shade.addColorStop(1, 'rgba(2,8,21,0.58)');
-      ctx.fillStyle = shade;
-      ctx.fill();
-      ctx.strokeStyle = '#568ba8';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      ctx.restore();
-    }
+    if (camera.flat < 0.35) lightGlobe(ctx, bend);
   };
 }
 
@@ -135,4 +145,44 @@ function drawFlat(
     width,
     height,
   );
+}
+
+/** The limb is circular once the back hemisphere is hidden. Bring in the light gradually. */
+function lightGlobe(ctx: CanvasRenderingContext2D, bend: Bend) {
+  const { width, height, radius, curvature } = bend;
+  const r = radius / curvature;
+  const strength = (curvature - 0.65) / 0.35;
+  ctx.save();
+  // Until the poles close, clip the atmosphere to the visible latitude range.
+  if (curvature < 1) {
+    const north = parallel(bend, 90).y;
+    const south = parallel(bend, -90).y;
+    ctx.beginPath();
+    ctx.rect(0, north, width, south - north);
+    ctx.clip();
+  }
+  ctx.globalAlpha = strength * strength * (3 - 2 * strength);
+  ctx.beginPath();
+  ctx.arc(width / 2, height / 2, r, 0, Math.PI * 2);
+  const shade = ctx.createRadialGradient(
+    width / 2 - r * 0.24,
+    height / 2 - r * 0.32,
+    r * 0.12,
+    width / 2,
+    height / 2,
+    r,
+  );
+  shade.addColorStop(0, 'rgba(174,234,255,0.07)');
+  shade.addColorStop(0.48, 'rgba(4,12,30,0)');
+  shade.addColorStop(0.87, 'rgba(2,12,30,0.22)');
+  shade.addColorStop(0.98, 'rgba(2,8,21,0.48)');
+  shade.addColorStop(1, 'rgba(74,172,211,0.32)');
+  ctx.fillStyle = shade;
+  ctx.fill();
+  ctx.strokeStyle = '#71adc5';
+  ctx.lineWidth = 1;
+  ctx.shadowColor = '#419eca';
+  ctx.shadowBlur = curvature > 0.94 ? (8 * (curvature - 0.94)) / 0.06 : 0;
+  ctx.stroke();
+  ctx.restore();
 }

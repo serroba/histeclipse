@@ -24,6 +24,13 @@ test('explore native relief around a fossil without changing the shared timeline
   await capturePreview(page, 'native-fossil-map');
   const image = () => map.evaluate((el: HTMLCanvasElement) => el.toDataURL());
   const initial = await image();
+  const switcher = page.getByRole('group', { name: 'Fossil geography' });
+  await switcher.getByRole('button', { name: 'Globe' }).click();
+  await expect(map).toHaveCSS('aspect-ratio', '1 / 1');
+  expect((await map.boundingBox())?.width).toBe(large.width);
+  await switcher.getByRole('button', { name: 'Map' }).click();
+  await expect(map).toHaveCSS('aspect-ratio', '2 / 1');
+  expect((await image()) === initial).toBe(true);
   await map.press('ArrowRight');
   expect((await image()) === initial).toBe(false);
   await page.getByTestId('lineages-slider').fill('-5');

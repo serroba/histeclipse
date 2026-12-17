@@ -58,8 +58,9 @@ export function worldControls(
   });
   function paint(flat: number) {
     camera.flat = flat;
-    camera.longitude = longitude * (1 - flat);
-    canvas.style.aspectRatio = String(1 + flat);
+    camera.longitude = longitude;
+    canvas.style.aspectRatio = String(1 / (1 - flat / 2));
+    root.style.setProperty('--fold', String(1 - flat));
     redraw();
   }
   return {
@@ -185,10 +186,11 @@ function fold(camera: Camera, paint: (flat: number) => void) {
       return;
     }
     const start = performance.now();
+    const duration = 620 * Math.sqrt(Math.abs(target - from));
     function step(time: number) {
-      const t = Math.min(1, Math.max(0, (time - start) / 360));
+      const t = Math.min(1, Math.max(0, (time - start) / duration));
       frame = t < 1 ? requestAnimationFrame(step) : 0;
-      paint(t === 1 ? target : from + (target - from) * t * t * (3 - 2 * t));
+      paint(t === 1 ? target : from + (target - from) * t * t * t * (10 + t * (6 * t - 15)));
     }
     frame = requestAnimationFrame(step);
   }
@@ -210,7 +212,10 @@ export function worldCaption(data: Loaded, picked: number, at: number, caption: 
 }
 
 function revealWorld(root: HTMLElement) {
-  if (window.matchMedia('(max-width: 760px)').matches) {
+  if (
+    window.matchMedia('(max-width: 760px)').matches &&
+    root.getBoundingClientRect().top > window.innerHeight * 0.36
+  ) {
     root.scrollIntoView({
       block: 'start',
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches

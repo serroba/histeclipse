@@ -101,6 +101,7 @@ export function mapTools(
   fit.onclick = reset;
   expand.onclick = () => {
     const big = canvas.closest('.lineages-stage')?.classList.toggle('map-large') === true;
+    camera.expanded = big;
     expand.textContent = big ? 'Compact' : 'Expand';
     expand.setAttribute('aria-pressed', String(big));
     if (big && (camera.crop?.zoom ?? 1) === 1) centred(1);

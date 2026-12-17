@@ -21,11 +21,10 @@
   background: #111f34;
 }
 .world-switch button[aria-pressed='true'] {
-  background: #15394a;
-  border-color: #397a8a;
-  color: #9bf0ef;
+  color: #a2f2ef;
 }
 .world-turn button {
+  min-height: 40px;
   color: var(--ink);
 }
 .lineages-map.is-globe {
@@ -53,12 +52,11 @@
   }
 }
 
-.world-switch {
-  scroll-margin-top: 134px;
-}
-
 .lineages-map-frame:has(.is-globe)::after {
   content: 'Drag sideways to rotate. Tap a site to select it.';
+}
+.lineages-map-frame::after {
+  content: 'Pinch or scroll to zoom. Tap a site to select it.';
   display: block;
   padding: 4px 8px 10px;
   font-size: 12px;
@@ -122,19 +120,23 @@
   outline: 2px solid #8febf0;
   outline-offset: -2px;
 }
-.map-large:has(.map-tools:not([hidden])) {
+.map-large {
   grid-template-columns: minmax(0, 1fr);
 }
 .lineages-map-frame {
+  container-type: inline-size;
   scroll-margin-top: 135px;
 }
 @media (min-width: 761px) {
-  .map-large:has(.map-tools:not([hidden])) .lineages-side {
+  .map-large .lineages-map {
+    height: 50cqw;
+  }
+  .map-large .lineages-side {
     grid-row: 1;
   }
 }
 @media (max-width: 760px) {
-  .map-large .lineages-map:not(.is-globe) {
+  .map-large .lineages-map {
     height: min(96vw, 52dvh);
   }
   .map-tools button {
@@ -144,7 +146,7 @@
 }
 
 @media (min-width: 761px) {
-  .map-large:has(.map-tools:not([hidden])) .lineages-side {
+  .map-large .lineages-side {
     width: min(100%, max(560px, 200dvh - 586px));
     justify-self: center;
   }
@@ -154,5 +156,53 @@
     z-index: 3;
     background: #0a1020;
     padding: 5px 0;
+  }
+}
+
+.world-switch {
+  scroll-margin-top: 134px;
+  position: relative;
+  isolation: isolate;
+  background: #0b1629;
+}
+.world-switch::before {
+  content: '';
+  position: absolute;
+  inset: 5px auto 5px 5px;
+  box-sizing: border-box;
+  width: calc(50% - 7px);
+  border-radius: 9px;
+  border: 1px solid #448495;
+  background: linear-gradient(120deg, #163f50, #123044);
+  box-shadow:
+    inset 0 1px 0 #ffffff12,
+    0 2px 8px #0003;
+  transform: translateX(calc(var(--fold, 0) * (100% + 4px)));
+  z-index: -1;
+}
+.world-switch button {
+  background: transparent;
+}
+.world-turn {
+  padding: 6px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .world-switch button {
+    transition: color 240ms ease;
+  }
+  .world-turn:not([hidden]),
+  .map-tools:not([hidden]) {
+    animation: world-arrive 320ms ease-out both;
+  }
+  @keyframes world-arrive {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 }

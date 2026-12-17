@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { coordinates } from './lineageWorld';
+import { coordinates, worldFrame } from './lineageWorld';
 
 describe('fossil geography', () => {
   it('keeps the flat map aligned with its equirectangular terrain', () => {
@@ -19,4 +19,19 @@ describe('fossil geography', () => {
     expect(coordinates(400, 350, { flat: 0.2, longitude: 0 })(point)).toBeNull();
     expect(coordinates(400, 300, { flat: 0.5, longitude: 0 })(point)?.[0]).toBeGreaterThan(200);
   });
+});
+
+it('folds from the current crop and brings it back from the same side of the date line', () => {
+  const camera = { flat: 1, longitude: -173, expanded: true, crop: { x: 0.96, y: 0.31, zoom: 4 } };
+  const point = { longitude: 165, latitude: 32 };
+  const before = coordinates(388, 396, camera)(point);
+  const after = coordinates(388, 396, { ...camera, flat: 0.999999 })(point);
+  expect(after?.[0]).toBeCloseTo(before?.[0] ?? 0, 1);
+  expect(after?.[1]).toBeCloseTo(before?.[1] ?? 0, 1);
+  const mid = worldFrame(388, 396, { ...camera, flat: 0.5 });
+  expect(Math.abs(mid.centre)).toBeGreaterThan(170);
+  const end = worldFrame(388, 396, { ...camera, flat: 0 });
+  expect(end.centre).toBeCloseTo(-173);
+  expect(end.latitude).toBe(0);
+  expect(end.radius).toBeCloseTo(388 * 0.46);
 });
