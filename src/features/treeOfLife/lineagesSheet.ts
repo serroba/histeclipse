@@ -15,10 +15,11 @@ import { errorMessage } from '../../util/errors';
 import { element } from '../../ui/dom';
 import { createTransport } from '../../ui/transport';
 import { drawFan, genusAtFan, litPath } from './lineagesFan';
-import { treeControls, treeStage } from './lineagesControls';
+import { treeDialog, treeControls, treeStage } from './lineagesControls';
 import { gestures } from './lineagesInput';
 import type { DepthView } from './depthView';
 import { worldControls, bindMap, worldCaption } from './lineageWorldControls';
+import { comparisonControl } from './pairPanel';
 import { createMomentMap } from './lineagesMap';
 import { arrange, type Loaded, type Moment } from './lineagesTree';
 import {
@@ -118,37 +119,23 @@ export function createLineagesSheet(
   const { legend, canvas, mapCanvas, mapCaption, tip, fanFrame, stage } = treeStage();
   const focus = element('div', { class: 'stage-focus', 'data-testid': 'lineages-focus' });
   const whole = element('button', { type: 'button', class: 'why-all' }, 'The whole group');
-  const dialog = element(
-    'dialog',
-    { class: 'famous-dialog stage-sheet lineages-sheet', 'aria-labelledby': 'lineages-title' },
-    element(
-      'header',
-      { class: 'famous-header' },
-      element('h2', { id: 'lineages-title' }, 'Life through time ', why),
-      toggle,
-      close,
-    ),
-    element(
-      'div',
-      { class: 'stage-body' },
-      bar,
-      stage,
-      clock,
-      element(
-        'p',
-        { class: 'depth-note' },
-        'Beads mark recorded finds. Rings show where a genus’s fossil span crosses the plane, including gaps. Branches show classification. First and last finds alone cannot date a split or extinction.',
-      ),
-      status,
-      focus,
-      element(
-        'p',
-        { class: 'stage-note' },
-        'From the Paleobiology Database’s classification and finds. A family or order branches when its oldest member first appears: an estimate from the fossils found, not a moment anyone saw. On the map a genus stands where it was found in each 5 million years, at each place apart (finds within 500 km are one), and nothing is drawn between: a genus found in Asia then in North America was found in both, not seen crossing. Footprints and eggs are left out.',
-      ),
-      element('div', { class: 'why-actions' }, whole),
-    ),
+  const dialog = treeDialog(why, toggle, close, bar, stage, clock, status, focus, whole);
+  const compare = comparisonControl(
+    dialog,
+    prepare,
+    floorUrl,
+    () => {
+      if (!current) return null;
+      playing = false;
+      setMoment(at);
+      remember();
+      return momentNow();
+    },
+    (view) => {
+      request({ ...view, ...(wanted?.depth ? { depth: true } : {}) });
+    },
   );
+  bar.querySelector('.stage-switch')?.after(compare.launch);
   transport.join(dialog);
   close.addEventListener('click', () => {
     onRequest(null);
@@ -157,7 +144,7 @@ export function createLineagesSheet(
     if (wanted !== null) onRequest({ group: wanted.group, pick: null, at: roundMa(at) });
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && dialog.open) onRequest(null);
+    if (event.key === 'Escape' && dialog.open && !compare.back()) onRequest(null);
   });
 
   const groups = new Map<LineageGroup, Promise<Loaded>>();
@@ -503,6 +490,7 @@ export function createLineagesSheet(
   function show(view: View | null): void {
     const key = keyOf(view);
     if (key === shown) return;
+    compare.reset();
     shown = key;
     if (view === null) {
       wanted = null;

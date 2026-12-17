@@ -97,3 +97,47 @@ export function treeStage(): {
   const stage = element('div', { class: 'lineages-stage' }, fanFrame, side, tip);
   return { legend, canvas, mapCanvas, mapCaption, tip, fanFrame, stage };
 }
+
+export function treeDialog(
+  why: HTMLElement,
+  toggle: HTMLElement,
+  close: HTMLElement,
+  bar: HTMLElement,
+  stage: HTMLElement,
+  clock: HTMLElement,
+  status: HTMLElement,
+  focus: HTMLElement,
+  whole: HTMLElement,
+): HTMLDialogElement {
+  return element(
+    'dialog',
+    { class: 'famous-dialog stage-sheet lineages-sheet', 'aria-labelledby': 'lineages-title' },
+    element(
+      'header',
+      { class: 'famous-header' },
+      element('h2', { id: 'lineages-title' }, 'Life through time ', why),
+      toggle,
+      close,
+    ),
+    element(
+      'div',
+      { class: 'stage-body' },
+      bar,
+      stage,
+      clock,
+      element(
+        'p',
+        { class: 'depth-note' },
+        'Beads mark recorded finds. Rings show where a genus’s fossil span crosses the plane, including gaps. Branches show classification. First and last finds alone cannot date a split or extinction.',
+      ),
+      status,
+      focus,
+      element(
+        'p',
+        { class: 'stage-note' },
+        'From the Paleobiology Database’s classification and finds. A family or order branches when its oldest member first appears: an estimate from the fossils found, not a moment anyone saw. On the map a genus stands where it was found in each 5 million years, at each place apart (finds within 500 km are one), and nothing is drawn between: a genus found in Asia then in North America was found in both, not seen crossing. Footprints and eggs are left out.',
+      ),
+      element('div', { class: 'why-actions' }, whole),
+    ),
+  );
+}

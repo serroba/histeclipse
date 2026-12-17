@@ -31,6 +31,7 @@ export function createMomentMap(
   /** A map has loaded: draw it. */
   loaded: () => void,
   camera: Camera,
+  overlay?: (ctx: CanvasRenderingContext2D, project: Project) => void,
 ): MomentMap {
   /** The maps of each moment, coloured, as they load; and the step shown. */
   const maps = reliefCache();
@@ -90,7 +91,9 @@ export function createMomentMap(
       previous = moment;
       size = nextSize;
       terrain(context, image, camera, width, height);
-      drawSites(context, moment, coordinates(width, height, camera));
+      const project = coordinates(width, height, camera);
+      if (overlay) overlay(context, project);
+      else drawSites(context, moment, project);
     },
     genusAt(moment, x, y) {
       return nearest(moment, x, y, coordinates(canvas.clientWidth, canvas.clientHeight, camera));
