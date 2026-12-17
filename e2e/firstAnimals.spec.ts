@@ -4,7 +4,7 @@
  * the oldest are older than the 540 Myr span, so the story draws on all of Earth's history too.
  */
 
-import { collectProblems, expect, globeRendered, test } from './support';
+import { collectProblems, expect, globeRendered, openLifeCatalogue, test } from './support';
 
 test('the First animals layer marks Dickinsonia before the maps, and its card gives both sides @acceptance', async ({
   page,
@@ -62,22 +62,14 @@ test('on the 540 Myr span, First animals marks Opabinia in the Burgess Shale', a
   expect(problems).toEqual([]);
 });
 
-test('the animals’ finder opens the First animals story: the layer on, played on all of Earth’s history', async ({
+test('the Life catalogue opens the First animals story: the layer on, played on all of Earth’s history', async ({
   page,
 }) => {
   const problems = collectProblems(page);
-  await test.step('Given the site, and the animals’ finder open', async () => {
+  await test.step('Given the site, and the Life catalogue open', async () => {
     await page.goto('./');
     await globeRendered(page);
-    // The header offers the finder where it has room; on a phone, Explore does, under Life.
-    const finder = page.getByRole('button', { name: 'Find an animal and follow its story' });
-    if (await finder.isVisible()) {
-      await finder.click();
-    } else {
-      await page.getByRole('button', { name: 'Explore' }).click();
-      await page.getByRole('tab', { name: 'Life' }).click();
-      await page.getByRole('button', { name: /An animal’s story/ }).click();
-    }
+    await openLifeCatalogue(page);
   });
   await test.step('When they choose “First animals” among the stories', async () => {
     const story = page.locator('.life-stories [data-story="firstAnimals"]');

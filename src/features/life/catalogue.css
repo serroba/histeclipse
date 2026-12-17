@@ -1,0 +1,76 @@
+.life-finder[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.life-browse {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 12px 10px;
+  padding: 3px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.05);
+}
+
+.life-browse button {
+  flex: 1 0 auto;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.life-browse button[aria-pressed='true'] {
+  background: rgb(255 197 61 / 0.14);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.life-browse button:hover {
+  color: var(--ink);
+}
+
+.life-results {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.life-results .life-story {
+  align-items: flex-start;
+  padding-block: 12px;
+}
+
+.life-results .life-story-mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgb(255 197 61 / 0.08);
+}
+
+.life-story-age {
+  color: var(--accent);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.life-results .famous-meta {
+  line-height: 1.4;
+}
+
+.life-story .famous-title {
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.life-question {
+  margin-bottom: 2px;
+  font-size: 16px;
+  line-height: 1.3;
+}

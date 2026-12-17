@@ -197,7 +197,7 @@ describe('an animal’s story, as a part of the page', () => {
     expect(part.elements[0]).toBe(panel());
     expect(part.elements[1]).toBe(card());
     expect(part.elements[2]?.tagName).toBe('DIALOG');
-    expect(part.button.textContent).toContain('Animals');
+    expect(part.button.textContent).toContain('Life');
     expect(part.watches({ ...store.get(), life: LION, ma: 12 })).toEqual([LION, 12]);
     // With no story asked for: nothing shown, nothing marked.
     part.render(store.get());
@@ -934,4 +934,12 @@ describe('The apes before Homo the finder offers (#1786)', () => {
     expect(state.layers.has('apes')).toBe(true);
     expect(mounted.playFrom).toHaveBeenCalledExactlyOnceWith(12.5, 'all', 0.25);
   });
+});
+
+it('opens the whole tree from Life and closes the catalogue', () => {
+  const { part, store, one } = mount({}, false, [FEATHERS_STORY]);
+  part.button.click();
+  one('.life-browse [aria-label="Tree of life"]')?.click();
+  expect(store.get().tree).toBe('all');
+  expect(one('.life-finder[open]')).toBeNull();
 });

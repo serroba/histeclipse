@@ -5,7 +5,7 @@
  * argued; the figure draws the family as a bush, its side branches ending before today.
  */
 
-import { collectProblems, expect, globeRendered, test } from './support';
+import { collectProblems, expect, globeRendered, openLifeCatalogue, test } from './support';
 
 test('the horses mark Ashfall’s Pliohippus, its stage argued, and draw the bush with its second brackets @acceptance', async ({
   page,
@@ -67,22 +67,14 @@ test('at Messel, the horses mark the mare and her unborn foal, her card showing 
   expect(problems).toEqual([]);
 });
 
-test('the animals’ finder opens the horses: the layer on, played from before the PETM', async ({
+test('the Life catalogue opens the horses: the layer on, played from before the PETM', async ({
   page,
 }) => {
   const problems = collectProblems(page);
-  await test.step('Given the site, and the animals’ finder open', async () => {
+  await test.step('Given the site, and the Life catalogue open', async () => {
     await page.goto('./');
     await globeRendered(page);
-    // The header offers the finder where it has room; on a phone, Explore does, under Life.
-    const finder = page.getByRole('button', { name: 'Find an animal and follow its story' });
-    if (await finder.isVisible()) {
-      await finder.click();
-    } else {
-      await page.getByRole('button', { name: 'Explore' }).click();
-      await page.getByRole('tab', { name: 'Life' }).click();
-      await page.getByRole('button', { name: /An animal’s story/ }).click();
-    }
+    await openLifeCatalogue(page);
   });
   await test.step('When they choose “Horses, not a straight line” among the stories', async () => {
     const story = page.locator('.life-stories [data-story="horses"]');
