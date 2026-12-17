@@ -1,3 +1,4 @@
+import type { momentWords } from './lineagesWords';
 import { LINEAGE_GROUPS, type LineageGroup } from '../../data/lineages';
 import { element } from '../../ui/dom';
 const GROUP_NAMES: Readonly<Record<LineageGroup, string>> = {
@@ -6,6 +7,34 @@ const GROUP_NAMES: Readonly<Record<LineageGroup, string>> = {
   dinosaurs: 'Dinosaurs',
   mammals: 'Mammals',
 };
+/** Keep each numeric field in place as its neighbour changes digit count. */
+export function momentReadout(): {
+  root: HTMLElement;
+  show: (words: ReturnType<typeof momentWords>, depth: boolean) => void;
+} {
+  const when = element('span', { class: 'moment-age' });
+  const count = element('span', { class: 'moment-count' });
+  const label = element('span');
+  const root = element(
+    'span',
+    { class: 'lineages-moment', 'aria-live': 'off' },
+    when,
+    ' · ',
+    count,
+    ' ',
+    label,
+  );
+  return {
+    root,
+    show({ when: age, count: value, noun }, depth) {
+      const description = noun + (depth ? ' across the full group' : ' living');
+      if (when.textContent !== age) when.textContent = age;
+      if (count.textContent !== value) count.textContent = value;
+      if (label.textContent !== description) label.textContent = description;
+    },
+  };
+}
+
 export function treeControls(
   choose: (group: LineageGroup) => void,
   change: () => void,
@@ -52,7 +81,7 @@ export function treeControls(
     element(
       'p',
       { class: 'depth-how' },
-      'Time runs up. Drag to turn or tilt. The blue plane follows the slider. Tap a branch to select it or a bead to visit its fossil interval.',
+      'Time runs up. Drag to turn or tilt. The blue plane follows the slider. Tap a hollow node to explore its group, a branch to select it or a bead to visit its fossil interval.',
     ),
     element(
       'p',

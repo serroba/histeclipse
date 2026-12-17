@@ -3,6 +3,7 @@ import type { Moment } from './lineagesTree';
 import { gestures } from './lineagesInput';
 import { drawDepth, nearestHit, type Hit } from './depthDraw';
 import { crownOf, pathTo, type Camera, type Crown } from './depthLayout';
+import { portrait } from './depthPortrait';
 import './depthView.css';
 
 type Select = (index: number, ma?: number) => void;
@@ -21,11 +22,12 @@ function bindOrbit(
   canvas: HTMLCanvasElement,
   camera: Camera,
   redraw: () => void,
-  hover: (index: number) => void,
+  hover: (index: number, x?: number) => void,
   hit: (x: number, y: number) => Hit | undefined,
   select: Select,
 ) {
   function rotate(dx: number, dy: number) {
+    hover(-1);
     camera.yaw += dx;
     camera.tilt = Math.max(0.06, Math.min(0.95, camera.tilt + dy));
     redraw();
@@ -35,6 +37,7 @@ function bindOrbit(
     redraw();
   }
   function reset() {
+    hover(-1);
     Object.assign(camera, initial());
     redraw();
   }
@@ -59,7 +62,7 @@ function bindOrbit(
     hover(p) {
       const h = p ? hit(p.x, p.y) : undefined;
       canvas.style.cursor = h ? 'pointer' : 'grab';
-      hover(h?.index ?? -1);
+      hover(h?.index ?? -1, p?.x);
     },
     drag(dx, dy) {
       rotate(dx * 0.009, dy * 0.005);
@@ -122,6 +125,20 @@ function controls(select: Select) {
   const records = element('div');
   return { canvas, title, count, readout, picker, records };
 }
+function showInterval(now: Moment, crown: Crown, readout: HTMLElement, records: HTMLElement) {
+  const step = now.data.lineages.stepMa;
+  const bin = Math.round(now.at / step) * step;
+  const n = crown.tips.filter((b) => b.bins.includes(bin)).length;
+  const text =
+    now.at > crown.oldest || now.at < crown.youngest
+      ? 'Outside this group’s fossil range. Move the slider into range.'
+      : `${String(bin)} Ma interval · ${String(n)} of ${String(crown.tips.length)} genera with finds`;
+  if (readout.textContent === text) return;
+  readout.textContent = text;
+  for (const b of records.querySelectorAll('button'))
+    b.setAttribute('aria-pressed', String(Number(b.dataset['bin']) === bin));
+}
+
 export function createDepthView(select: Select): DepthView {
   const { canvas, title, count, readout, picker, records } = controls(select);
   let now: Moment | null = null,
@@ -133,24 +150,23 @@ export function createDepthView(select: Select): DepthView {
   function redraw() {
     if (!now || !crown) return;
     hits = drawDepth(canvas, { crown, camera, at: now.at, path, picked: now.picked, hover });
-    const step = now.data.lineages.stepMa;
-    const bin = Math.round(now.at / step) * step;
-    const n = crown.tips.filter((b) => b.bins.includes(bin)).length;
-    readout.textContent =
-      now.at > crown.oldest || now.at < crown.youngest
-        ? 'Outside this group’s fossil range. Move the slider into range.'
-        : `${String(Math.round(now.at * 10) / 10)} Ma · ${String(n)} of ${String(crown.tips.length)} genera with finds in this interval`;
-    for (const b of records.querySelectorAll('button'))
-      b.setAttribute('aria-pressed', String(Number(b.dataset['bin']) === bin));
+    showInterval(now, crown, readout, records);
     canvas.dataset['ma'] = now.at.toFixed(1);
     canvas.dataset['yaw'] = camera.yaw.toFixed(3);
   }
+  const preview = element('div', { class: 'depth-preview', hidden: '' });
+  const selection = element('div', { class: 'depth-selection', hidden: '' });
   const orbit = bindOrbit(
     canvas,
     camera,
     redraw,
-    (index) => {
+    (index, x) => {
       if (hover !== index) {
+        preview.hidden = index < 0;
+        if (now && index >= 0) {
+          preview.classList.toggle('at-right', (x ?? 0) < canvas.clientWidth / 2);
+          preview.replaceChildren(portrait(now.data.lineages, index));
+        }
         hover = index;
         redraw();
       }
@@ -162,14 +178,17 @@ export function createDepthView(select: Select): DepthView {
     'div',
     { class: 'depth-root', hidden: '' },
     element('div', { class: 'depth-caption' }, title, count),
-    element('div', { class: 'depth-scene' }, canvas, readout, orbit),
-    element('div', { class: 'depth-foot' }, picker, records),
+    element('div', { class: 'depth-scene' }, canvas, readout, orbit, preview),
+    element('div', { class: 'depth-foot' }, selection, picker, records),
   );
   function prepare(next: Moment): Crown {
     if (crown && now?.data === next.data && now.picked === next.picked) return crown;
     now = next;
     hover = -1;
+    preview.hidden = true;
     const tree = now.data.lineages;
+    selection.hidden = now.picked < 0;
+    if (now.picked >= 0) selection.replaceChildren(portrait(tree, now.picked));
     const previous = crown?.root;
     crown = crownOf(tree, now.picked);
     if (previous !== crown.root) Object.assign(camera, initial());
@@ -187,6 +206,7 @@ export function createDepthView(select: Select): DepthView {
     );
     picker.value = (tree.nodes[now.picked]?.track.length ?? 0) > 0 ? String(now.picked) : '';
     records.replaceChildren(recordButtons(now, select));
+    readout.textContent = ''; // New date buttons need their pressed state even in the same bin.
     return crown;
   }
   return {

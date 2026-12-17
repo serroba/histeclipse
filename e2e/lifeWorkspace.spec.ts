@@ -29,3 +29,28 @@ test('Life takes the whole page and sharpens the zoomed terrain at the same age 
   await expect(page).not.toHaveURL(/lineages=/);
   expect(problems).toEqual([]);
 });
+
+test('playback keeps the slider and both counters steady across whole ages @mobile', async ({
+  page,
+}) => {
+  await page.goto('./?lineages=mammals@31');
+  const map = page.getByTestId('lineages-map');
+  await expect(map).toHaveAttribute('data-ma', '31.0');
+  const play = page.getByTestId('lineages-play');
+  const clock = page.locator('.lineages-clock');
+  const positions = () =>
+    clock.evaluate((el) =>
+      Array.from(el.querySelectorAll('input,.moment-age,.moment-count'), (field) => {
+        const { x, y, width } = field.getBoundingClientRect();
+        return [x, y, width];
+      }),
+    );
+  const before = await positions();
+  await play.click();
+  await expect(clock.locator('.moment-age')).toHaveText(/2\d\.\d million years ago/);
+  expect(await positions()).toEqual(before);
+  await play.click();
+  const age = Number(await map.getAttribute('data-ma'));
+  await expect(clock.locator('.moment-age')).toHaveText(String(age) + ' million years ago');
+  expect(await positions()).toEqual(before);
+});

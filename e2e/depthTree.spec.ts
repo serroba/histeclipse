@@ -1,3 +1,5 @@
+import { parseLineages } from '../src/data/lineages';
+import { crownOf, projection } from '../src/features/treeOfLife/depthLayout';
 import { capturePreview } from './capturePreview';
 import { collectProblems, expect, globeRendered, test } from './support';
 
@@ -53,4 +55,46 @@ test('Explore a fossil family in 3D and return to the fan at the same age @mobil
   await page.getByRole('button', { name: 'Show this moment on the globe' }).click();
   await expect(page).toHaveURL(/finds=dinosaurs:38607/);
   expect(problems).toEqual([]);
+});
+
+test('hollow branch points preview the group and open its subtree @mobile', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('./?lineages=3d:mammals@192');
+  const canvas = page.getByTestId('depth-canvas');
+  await expect(canvas).toHaveAttribute('data-ma', '192.0');
+  const raw: unknown = await (await page.request.get('./data/time-tree/mammals.json')).json();
+  const crown = crownOf(parseLineages(raw), -1);
+  const size = await canvas.evaluate((el) => [el.clientWidth, el.clientHeight] as const);
+  const frame = projection(crown, { yaw: -0.7, tilt: 0.35, zoom: 1 }, size[0], size[1]);
+  const branch = crown.branches.find(
+    (b) =>
+      b.parent !== null &&
+      !b.bins.length &&
+      b.node.children.length > 1 &&
+      crown.branches.every(
+        (other) =>
+          other === b ||
+          Math.hypot(
+            frame.project(b).x - frame.project(other).x,
+            frame.project(b).y - frame.project(other).y,
+          ) > 10,
+      ),
+  );
+  if (!branch) throw new Error('Missing distinct branch');
+  const { x, y } = frame.project(branch);
+  const position = { x, y };
+  if (isMobile) await canvas.tap({ position });
+  else {
+    await canvas.hover({ position });
+    const preview = page.locator('.depth-preview');
+    await expect(preview.locator('strong')).toHaveText(branch.node.name);
+    await expect(preview.locator('svg')).toBeVisible();
+    await capturePreview(page, 'group-preview');
+    await canvas.click({ position });
+  }
+  await expect(page.locator('.depth-caption strong')).toHaveText(branch.node.name);
+  await expect(page.locator('.depth-selection svg')).toBeVisible();
+  await expect(canvas).toHaveAttribute('data-ma', '192.0');
 });

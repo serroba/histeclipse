@@ -15,7 +15,7 @@ import { errorMessage } from '../../util/errors';
 import { element } from '../../ui/dom';
 import { createTransport } from '../../ui/transport';
 import { drawFan, genusAtFan, litPath } from './lineagesFan';
-import { treeWorkspace, treeControls, treeStage } from './lineagesControls';
+import { momentReadout, treeWorkspace, treeControls, treeStage } from './lineagesControls';
 import { gestures } from './lineagesInput';
 import type { DepthView } from './depthView';
 import { worldControls, bindMap, worldCaption } from './lineageWorldControls';
@@ -113,9 +113,9 @@ export function createLineagesSheet(
       },
     },
   );
-  const moment = element('span', { class: 'lineages-moment', 'aria-live': 'off' });
+  const moment = momentReadout();
   const { play, slider } = transport;
-  const clock = element('div', { class: 'lineages-clock' }, play, slider, moment);
+  const clock = element('div', { class: 'lineages-clock' }, play, slider, moment.root);
   const status = element('p', { class: 'stage-status', role: 'status' }, 'Loading the tree…');
   const { legend, canvas, mapCanvas, mapCaption, tip, fanFrame, stage } = treeStage();
   const focus = element('div', { class: 'stage-focus', 'data-testid': 'lineages-focus' });
@@ -228,29 +228,32 @@ export function createLineagesSheet(
     lastFrame = time;
     const step = playStep(at, -Number(slider.min), -Number(slider.max), seconds);
     playing = step.playing;
-    setMoment(step.at);
+    setMoment(step.at, time);
     if (!playing || time - lastSaved >= 500) {
       lastSaved = time;
       remember();
     }
   }
 
-  function setMoment(ma: number): void {
+  // Sample the text four times a second. Scrubs, pauses and the final frame are immediate.
+  let nextReadout = 0;
+  function setMoment(ma: number, frame?: number): void {
     if (current === null) return;
     at = Math.min(-Number(slider.min), Math.max(-Number(slider.max), ma));
     transport.render(playing, -at);
     const data = current;
     living = data.genera.filter((index) => aliveAt(elementAt(data.lineages.nodes, index), at));
-    const words = momentWords(at, living.length);
-    moment.textContent = wanted?.depth
-      ? words.line.replace(' living', ' across the full group')
-      : words.line;
     canvas.dataset['ma'] = at.toFixed(1);
     mapCanvas.dataset['ma'] = at.toFixed(1);
-    mapCaption.textContent =
-      at > data.oldest || at < data.youngest
-        ? 'This moment is outside the group’s fossil record. Return to the globe or move the slider into its range.'
-        : worldCaption(data, picked, at, words.caption);
+    if (!playing || frame === undefined || frame >= nextReadout) {
+      nextReadout = (frame ?? performance.now()) + 250;
+      const words = momentWords(at, living.length, playing);
+      moment.show(words, wanted?.depth === true);
+      mapCaption.textContent =
+        at > data.oldest || at < data.youngest
+          ? 'This moment is outside the group’s fossil record. Return to the globe or move the slider into its range.'
+          : worldCaption(data, picked, at, words.caption);
+    }
     updateEvidence?.(at);
     map.load(at);
     draw();
