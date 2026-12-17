@@ -67,7 +67,7 @@
 }
 .lineages-sheet .stage-body > .lineages-clock {
   display: grid;
-  grid-template-columns: auto minmax(100px, 1fr) 270px;
+  grid-template-columns: auto minmax(100px, 1fr) 330px;
   align-items: center;
   column-gap: 16px;
   position: sticky;
@@ -87,20 +87,24 @@
   min-height: 32px;
 }
 .lineages-sheet.is-depth .stage-body > .lineages-clock {
-  grid-template-columns: auto minmax(100px, 1fr) 350px;
+  grid-template-columns: auto minmax(100px, 1fr) 390px;
 }
 .lineages-sheet .moment-age,
 .lineages-sheet .moment-count {
-  display: inline-block;
+  flex: none;
+  white-space: nowrap;
   text-align: right;
 }
 .lineages-sheet .moment-age {
-  width: 11.5em;
+  width: 14em;
 }
 .lineages-sheet .moment-count {
-  width: 4.5ch;
+  width: 5ch;
 }
 .lineages-sheet .lineages-moment {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
   color: #c1d4e7;
 }
 .lineages-sheet .stage-body .lineages-stage:not(.map-large) {
