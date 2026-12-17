@@ -2595,6 +2595,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1086/422091"
   },
+  "geomagia50": {
+    "name": "GEOMAGIA50",
+    "kind": "dataset",
+    "url": "https://geomagia.gfz-potsdam.de/",
+    "licence": "None stated; GFZ asks users to cite the database as GEOMAGIA50, with Brown et al. 2015 for its archaeological and volcanic data. Linked only, not bundled"
+  },
   "georgiou2020": {
     "name": "Georgiou et al. 2020",
     "kind": "paper",

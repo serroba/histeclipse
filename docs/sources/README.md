@@ -35,6 +35,7 @@ Papers for the dating-methods epic (#1484). Only open-access papers whose licenc
 - **Licence:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - **Summary:** Describes GEOMAGIA50.v3, the online database of palaeomagnetic, rock-magnetic and dating data that record Earth's magnetic field over the last 50,000 years. Its archaeomagnetic and volcanic part held 14,645 declination, inclination and intensity data from 461 studies (1959–2014). The paper reviews the methods behind the data and how they are used.
 - **Used by:** the magnetic field as a clock (#1490).
+- **The database itself:** GEOMAGIA50 states no licence, so the site links to it but bundles none of its data (see [Linked, not bundled](../data.md#linked-not-bundled)). The paper is CC BY 4.0. The database is not.
 
 ### [Carter et al. 2020](https://doi.org/10.5194/gchron-2-355-2020): potassium-40's decay
 

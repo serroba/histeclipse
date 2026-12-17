@@ -242,6 +242,15 @@ describe('counting and telling the methods', () => {
     );
     expect(fact(hearth, 'On the globe')).toContain('Laschamp');
     expect(fact(hearth, 'Reaches')).toContain('50,000 years');
+    expect(fact(hearth, 'Reaches')).toContain('[GEOMAGIA50](geomagia50)');
+  });
+
+  it('Given archaeomagnetism (#1490), Then GEOMAGIA50 is a link only: no licence is stated, so none of its data is bundled', () => {
+    expect(aboutMethod('archaeomagnetism').links).toContainEqual({
+      label: 'GEOMAGIA50',
+      href: 'https://geomagia.gfz-potsdam.de/',
+    });
+    expect(SOURCES.geomagia50.licence).toContain('Linked only, not bundled');
   });
 
   it('Given tree rings (#1491), Then the bark edge, annual rings, crossdating, cockchafer and the Vikings in 1021, each quoted', () => {

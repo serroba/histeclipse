@@ -15,6 +15,14 @@ Credit the sources each file names, not this site.
 - **Data the site takes from others** (a temperature record, a fossil database, a reanalysis): cite its source. Each file names its sources, credit and licence, and the registry gives each source's full reference.
 - **What the site computes or compiles** (the eclipse catalogues, the calendars, the lists of finds and routes): cite histeclipse, with the date you used it and the commit, which every page states in its `histeclipse-version` tag. The files of that commit stay at `https://github.com/serroba/histeclipse/tree/<commit>`. [`CITATION.cff`](../CITATION.cff) gives the reference; GitHub offers it as "Cite this repository".
 
+## Linked, not bundled
+
+The site only redistributes data whose licence allows it. Where a source states no licence, the site links to it and cites it, but it serves none of its data and draws nothing from it. Such a source is marked "Linked only, not bundled" in its `licence` in the registry ([`src/sources/sources.json`](../src/sources/sources.json)).
+
+| Source                                                       | Why it is only linked                                                                                                                                                                                           | Linked from                       | What would change it                                                                     |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------- |
+| [GEOMAGIA50](https://geomagia.gfz-potsdam.de/) (GFZ Potsdam) | It states no licence. It asks to be cited as GEOMAGIA50, with [Brown et al. 2015](https://doi.org/10.1186/s40623-015-0232-0) for its archaeological and volcanic data, and its disclaimer gives the data as-is. | The archaeomagnetism card (#1490) | An open licence, or GFZ's written permission, would let its sites be drawn on the globe. |
+
 ## Reading a table
 
 Many tables are kept as rows of values, without names, to keep the files small. The contract names each column, in order, as the `title` of each item of the row.

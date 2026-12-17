@@ -351,8 +351,8 @@
     "name": "Archaeomagnetism",
     "kind": "clock",
     "how": "Between reversals, the field's direction and strength drift. A hearth, kiln or lava flow records the field as it last cooled, and a regional record of that drift, built from dated finds, gives its date.",
-    "sources": ["brown2015", "mukhopadhyay2025", "svensson2008"],
-    "reaches": "The last 50,000 years, the span of the GEOMAGIA50 database of the field recorded in finds, lavas and sediments ([Brown et al. 2015](brown2015)).",
+    "sources": ["brown2015", "geomagia50", "mukhopadhyay2025", "svensson2008"],
+    "reaches": "The last 50,000 years, the span of the [GEOMAGIA50](geomagia50) database of the field recorded in finds, lavas and sediments ([Brown et al. 2015](brown2015)).",
     "explainer": {
       "starts": {
         "text": "The clock is set when a hearth, a kiln or a lava last cooled: its magnetic minerals froze the field’s direction and strength at that place and time.",
