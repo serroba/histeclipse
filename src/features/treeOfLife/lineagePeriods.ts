@@ -2,6 +2,7 @@ import { periodAt, periodShort, periodWords } from '../../deepTime/periods';
 import { SNOWBALL_EPISODES } from '../../deepTime/sketch';
 import { element } from '../../ui/dom';
 import { createPeriodBands } from '../../ui/periodBands';
+import { visitLife } from '../lifeJourney';
 import { momentReadout } from './lineagesControls';
 import type { momentWords } from './lineagesWords';
 
@@ -16,6 +17,7 @@ function icePanel(info: HTMLElement, visit: (ma: number) => void) {
     );
     button.addEventListener('click', () => {
       visit(age);
+      visitLife(episode.name + ' glaciation');
     });
     links.append(button);
   }

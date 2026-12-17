@@ -1,3 +1,4 @@
+import { visitLife } from './lifeJourney';
 /**
  * The body every deep-time story of finds shares (#1575, #1599, #1602, #1728, #1753, #1757,
  * #1759, #1763, #1765, #1767, #1770, #1772, #1781, #1786): the feathered animals', the
@@ -227,6 +228,7 @@ export function mountFindStory<Find, Id extends string>(
         ? null
         : parts.cardOf(data, id, anyAge ? undefined : (shownMa ?? undefined));
     if (!card) return false;
+    visitLife(card.title, parts.layer + ':' + id);
     context.cards.atlas?.select(parts.layer + ':' + id);
     context.cards.show({
       ...withQuestions(pictured(card, id), parts.layer, id, shownMa, context.cards),

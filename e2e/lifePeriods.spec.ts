@@ -33,5 +33,9 @@ test('geological bands follow the tree and Snowball Earth is a separate earlier 
   await page.goBack();
   await expect(page.getByTestId('depth-canvas')).toHaveAttribute('data-ma', '70.5');
   await expect(page.getByTestId('lineages-focus').getByRole('heading')).toHaveText('Tyrannosaurus');
+  await page.getByRole('button', { name: 'My journey' }).click();
+  await expect(page.getByRole('dialog', { name: 'My journey' })).toContainText(
+    'Sturtian glaciation',
+  );
   expect(problems).toEqual([]);
 });

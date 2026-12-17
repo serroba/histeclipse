@@ -1,3 +1,4 @@
+import { visitLife } from '../lifeJourney';
 /** Life through time (#358). The fan, 3D tree and fossil geography share a playhead.
  * The radial tree follows the tree of life by Hug et al. (2016). Time runs outward,
  * from the centre to the rim. See data/lineages.ts for the fossil record. */
@@ -122,15 +123,16 @@ export function createLineagesSheet(
   const whole = element('button', { type: 'button', class: 'why-all' }, 'The whole group');
   let origin: HTMLElement | null = null;
   const dialog = treeWorkspace(why, toggle, close, bar, stage, clock.root, status, focus, whole);
+  dialog.querySelector('.journey-button')?.addEventListener('click', () => {
+    if (playing) jump(at);
+  });
   const compare = comparisonControl(
     dialog,
     prepare,
     floorUrl,
     () => {
       if (!current) return null;
-      playing = false;
-      setMoment(at);
-      remember();
+      jump(at);
       return momentNow();
     },
     (view) => {
@@ -254,6 +256,8 @@ export function createLineagesSheet(
           ? 'This moment is outside the group’s fossil record. Return to the globe or move the slider into its range.'
           : worldCaption(data, picked, at, words.caption);
     }
+    if (!playing && picked >= 0)
+      visitLife(elementAt(data.lineages.nodes, picked).name, '', roundMa(at));
     updateEvidence?.(at);
     map.load(at);
     draw();
@@ -271,7 +275,6 @@ export function createLineagesSheet(
     return loading;
   }
 
-  /** The tree at the playhead, once a group has loaded. */
   function momentNow(): Moment | null {
     return current === null
       ? null
@@ -304,8 +307,6 @@ export function createLineagesSheet(
     const now = momentNow();
     return now === null ? undefined : map.genusAt(now, x, y);
   }
-
-  // ---- Pointing, moving and zooming ----
 
   function placeTip(): void {
     const data = current;

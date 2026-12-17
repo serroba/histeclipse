@@ -1,12 +1,5 @@
-/**
- * An animal's story, as a part of the page (#443): find an animal by the name a reader knows,
- * and its lineage's finds are told as a story on the globe. Deep time opens at its oldest finds
- * with the globe coloured by temperature, and plays to today: dots where its kinds were found
- * as the continents moved, each kind's picture round the globe, and beside it a chart of where,
- * how warm and how many, with the doors between the continents and the moments worth stopping
- * at. A tap on a dot opens its site's card.
- */
-
+import { visitLife } from '../lifeJourney';
+/** An animal’s fossil record through time, with the globe, chart and evidence cards (#443). */
 import type { GeoPoint } from '../../core/geo';
 import type { Globe } from '../../globe/globe';
 import type { Layer } from '../../layers/layers';
@@ -351,6 +344,7 @@ export function mountLife(context: LifeContext): LifePart {
   const finder = finderOf(hub);
   const panel = panelOf(hub, finder.open);
   const card = cardOf(hub);
+  let visited: Story | null = null;
 
   function render(state: ViewState): void {
     comparison.render(state);
@@ -369,10 +363,15 @@ export function mountLife(context: LifeContext): LifePart {
       panel.render(story, state.ma, context.deepTime.playing());
     }
     if (story === null || typeof story === 'string' || state.ma === null) {
+      visited = null;
       hub.picked = null;
       card.show(null, null, null);
       marks.update(null);
       return;
+    }
+    if (story !== visited && !state.lineages) {
+      visited = story;
+      visitLife((story.focus ?? story.clade).name);
     }
     const shown = marksOf(hub, story, state.ma);
     card.show(

@@ -1,3 +1,4 @@
+import { journeyButton } from '../lifeJourney';
 import type { momentWords } from './lineagesWords';
 import { LINEAGE_GROUPS, type LineageGroup } from '../../data/lineages';
 import { element } from '../../ui/dom';
@@ -147,6 +148,7 @@ export function treeWorkspace(
       { class: 'famous-header' },
       close,
       element('h2', { id: 'lineages-title' }, 'Life through time ', why),
+      journeyButton(),
       toggle,
     ),
     element(

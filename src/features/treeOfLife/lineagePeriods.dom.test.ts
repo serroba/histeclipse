@@ -34,6 +34,12 @@ it('names the cursor period across boundaries and keeps glacial visits outside t
   label.click();
   label.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   expect(label.getAttribute('aria-expanded')).toBe('false');
+  label.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  slider.min = '-100';
+  slider.max = '-100';
+  clock.show(100, momentWords(100, 3), false);
+  clock.show(101, momentWords(101, 3), false);
+  expect(label.textContent).toContain('Cretaceous');
   for (const button of clock.root.querySelectorAll<HTMLButtonElement>('.life-ice-links button')) {
     label.click();
     button.click();

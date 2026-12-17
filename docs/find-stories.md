@@ -2,6 +2,10 @@
 
 A story of finds (the feathered animals, the flowering plants, the trees) marks each find on the globe at its moment, and opens a card for it. Every story is built on the same kit, `src/features/findStory.ts`, and keeps the same rules for its pictures (#1689). The compiler enforces most of them, and `src/features/findFigures.rules.test.ts` checks the rest, for every story, including the ones still to come.
 
+## Retracing a Life journey
+
+Open **My journey** in the Life catalogue or the tree to revisit a branch, specimen or Snowball Earth excursion. The tab keeps up to 24 recent stops. Moving through time on the same branch updates its latest stop. Choose up to six stops and select **Create link** to share them in visit order. The link omits observer coordinates. **Clear journey** removes the tab’s list.
+
 ## What a new story needs
 
 1. **Its finds, with literal ids.** Write them `as const satisfies readonly MyFind[]` in a private array, and export the ids' type and the typed list:
