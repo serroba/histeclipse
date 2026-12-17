@@ -13,6 +13,7 @@ import { element } from '../../ui/dom';
 import './tabletPanel.css';
 
 export interface TabletHandlers {
+  guide(): void;
   sky(): Promise<TabletSky>;
   /** Show the sky of one record. */
   go(verdict: Verdict, sample?: TimeSample): void;
@@ -23,6 +24,7 @@ export interface TabletPanel {
   readonly dialog: HTMLDialogElement;
   /** Open the panel, checking the first candidate year if nothing has been checked yet. */
   open(): void;
+  openStudy(may: boolean): void;
 }
 
 const SHIFTS = [
@@ -94,6 +96,15 @@ export function createTabletPanel(handlers: TabletHandlers): TabletPanel {
     role: 'status',
   });
   const list = element('ul', { class: 'famous-list tablet-list' });
+  const guideButton = element(
+    'button',
+    { type: 'button', class: 'tablet-preset' },
+    'Start here · When was Jerusalem destroyed?',
+  );
+  guideButton.addEventListener('click', () => {
+    dialog.close();
+    handlers.guide();
+  });
   const dialog = element(
     'dialog',
     { class: 'famous-dialog tablet-dialog', 'aria-labelledby': 'tablet-title' },
@@ -103,6 +114,7 @@ export function createTabletPanel(handlers: TabletHandlers): TabletPanel {
       element('h2', { id: 'tablet-title' }, 'VAT 4956: Nebuchadnezzar’s year 37'),
       close,
     ),
+    element('div', { class: 'tablet-controls' }, guideButton),
     element(
       'p',
       { class: 'famous-intro' },
@@ -292,5 +304,27 @@ export function createTabletPanel(handlers: TabletHandlers): TabletPanel {
   dialog.addEventListener('click', (event) => {
     if (event.target === dialog) dialog.close();
   });
-  return { button, dialog, open };
+  return {
+    button,
+    dialog,
+    open,
+    openStudy(may) {
+      anchors.checked = may;
+      year.value = may ? '588' : '568';
+      shift.value = '0';
+      eighth.checked = false;
+      filter.value = may ? 'moon' : 'all';
+      guideButton.hidden = true;
+      dialog.addEventListener(
+        'close',
+        () => {
+          guideButton.hidden = false;
+        },
+        { once: true },
+      );
+      dialog.showModal();
+      dialog.scrollTop = 0;
+      run();
+    },
+  };
 }

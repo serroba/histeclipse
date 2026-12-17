@@ -18,6 +18,8 @@ import { bodyName, computedText, recordBodies } from './verdictText';
 import { julianDayNumber } from '../../time/julianDay';
 import { element } from '../../ui/dom';
 import type { TimeSample } from './lineThree';
+import { jerusalemGuide } from './jerusalem';
+import type { Guide } from './guide';
 import { createTabletPanel } from './tabletPanel';
 import type { PartContext } from '../part';
 import './records.css';
@@ -34,6 +36,7 @@ export interface RecordsContext extends PartContext {
 
 export interface RecordsPart {
   /** Opens the tablet's check; shown in the Babylonian calendar. */
+  readonly guide: Guide;
   readonly button: HTMLElement;
   readonly dialog: HTMLElement;
   /** The record being looked at: what it says, whether it fits, and the way back. */
@@ -67,7 +70,14 @@ export function mountRecords(context: RecordsContext): RecordsPart {
     return tabletSkyLoading;
   }
 
+  const guide = jerusalemGuide(tabletSky, (may) => {
+    panel.openStudy(may);
+  });
+  let returnToGuide = '';
   const panel = createTabletPanel({
+    guide: () => {
+      guide.open();
+    },
     async sky() {
       const sky = await tabletSky();
       // Let "Computing the sky…" show before the work starts.
@@ -75,6 +85,10 @@ export function mountRecords(context: RecordsContext): RecordsPart {
       return sky;
     },
     go(verdict, sample) {
+      if (guide.dialog.open) {
+        returnToGuide = location.hash;
+        guide.dialog.close();
+      }
       void goTo(verdict, sample);
     },
   });
@@ -102,6 +116,11 @@ export function mountRecords(context: RecordsContext): RecordsPart {
   let shown: { readonly verdict: Verdict; readonly sky: TabletSky } | null = null;
   back.addEventListener('click', () => {
     const id = shown?.verdict.observation.id;
+    if (returnToGuide) {
+      history.replaceState(history.state, '', returnToGuide);
+      guide.followLink();
+      returnToGuide = '';
+    }
     panel.open();
     if (id !== undefined) {
       const row = panel.dialog.querySelector<HTMLElement>(`[data-record="${id}"]`);
@@ -114,6 +133,7 @@ export function mountRecords(context: RecordsContext): RecordsPart {
   });
 
   function clear(): void {
+    returnToGuide = '';
     shown = null;
     banner.hidden = true;
     context.setSkyMarks([]);
@@ -156,6 +176,7 @@ export function mountRecords(context: RecordsContext): RecordsPart {
   }
 
   return {
+    guide,
     button: panel.button,
     dialog: panel.dialog,
     banner,
