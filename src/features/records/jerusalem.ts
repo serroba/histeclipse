@@ -23,7 +23,7 @@ function references(...links: HTMLElement[]): HTMLElement {
 }
 const note = (text: string) => element('p', { class: 'case-note' }, text);
 
-type Visit = (year: number, eighth: boolean) => void;
+type Visit = (year: number | 'both', eighth: boolean) => void;
 
 function question(visit: Visit): HTMLElement {
   return group(
@@ -33,10 +33,10 @@ function question(visit: Visit): HTMLElement {
       'A Babylonian scribe recorded where the Moon and planets appeared among the stars. Could those observations help date the destruction of Jerusalem’s first temple?',
     ),
     action('Look up from Babylon', () => {
-      visit(588, false);
+      visit('both', false);
     }),
     note(
-      'Start with one clue. You’ll compare two nights in Babylon and decide which reading fits. No astronomy background needed.',
+      'Press Play to watch both skies at the same time after sunset. Follow the Moon or a planet, or drag either sky to look around in both years.',
     ),
   );
 }
@@ -151,6 +151,9 @@ function compare(sky: () => Promise<TabletSky>, visit: Visit): HTMLElement {
       'West is left. The gold ring marks the diary’s target, the white dot is the Moon and the blue star is β Virginis. Only east–west distance is drawn.',
     ),
     output,
+    action('Play both skies together', () => {
+      visit('both', eighth.checked);
+    }),
     label,
     p(
       'For 588 BCE, we test a calendar that starts the first month at sunset on 2 May. For 568 BCE, the crescent model starts it on 22 April. Count the first sunset as night 1.',

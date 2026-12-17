@@ -35,55 +35,65 @@
   color: #ffd28b;
 }
 
-.night-top,
-.night-dock,
-.night-tools {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.night-top,
-.night-dock {
-  width: min(620px, 96%);
-  padding: 12px;
-  border: 1px solid #34435c;
-  border-radius: 20px;
-  background: rgb(8 15 31 / 91%);
-}
-
-.night-top {
-  top: max(10px, env(safe-area-inset-top));
-}
-
-.night-top > div {
+.night-player[open] {
   display: grid;
-  margin-right: auto;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  background: #080f1f;
 }
-
+.night-fields {
+  display: flex;
+  overflow: hidden;
+}
+.night-pane {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+.night-pane:not([hidden]) + .night-pane {
+  border-left: 1px solid #495873;
+}
+.night-caption {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  gap: 4px;
+  padding: 14px 5px 30px;
+  background: linear-gradient(#040916ed, transparent);
+  pointer-events: none;
+  text-align: center;
+  text-shadow: 0 1px 4px black;
+  font-variant-numeric: tabular-nums;
+}
+.night-caption strong,
 .night-top b {
   color: #ffd28b;
   font-size: 18px;
 }
-
-.night-top strong {
-  font-weight: 400;
-}
-
-.night-dock {
-  bottom: max(10px, env(safe-area-inset-bottom));
-  flex-direction: column;
-  gap: 2px;
-}
-
+.night-top,
+.night-dock,
 .night-tools {
-  bottom: calc(158px + env(safe-area-inset-bottom));
-  white-space: nowrap;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
 }
-
+.night-top {
+  padding: max(8px, env(safe-area-inset-top)) 0 8px;
+}
+.night-tools {
+  padding: 8px 0;
+}
+.night-dock {
+  width: min(620px, 96%);
+  margin: 0 auto;
+  flex-direction: column;
+  gap: 0;
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
+}
+.night-readout small {
+  color: #acbddd;
+}
 .night-tools button:nth-last-child(-n + 2) {
   width: 44px;
   font-size: 20px;
@@ -102,7 +112,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.night-readout span:last-child {
+.night-readout span {
   color: #ffd28b;
 }
 
@@ -124,66 +134,63 @@
   .night-player {
     font-size: 13px;
   }
-
   .night-player :is(button, select) {
-    padding-inline: 8px;
+    padding-inline: 5px;
   }
-
-  .night-top {
-    flex-wrap: wrap;
-    justify-content: center;
+  .night-top,
+  .night-tools,
+  .night-row {
+    gap: 4px;
   }
-
-  .night-top > div {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    width: 100%;
-  }
-
-  .night-readout {
-    flex-direction: column;
-    gap: 1px;
-  }
-
-  .night-tools {
-    bottom: calc(173px + env(safe-area-inset-bottom));
+  .night-top b,
+  .night-caption strong {
+    font-size: 15px;
   }
 }
-
-.night-tip {
-  position: absolute;
-  top: calc(100% + 10px);
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 4px 9px;
-  border-radius: 12px;
-  background: rgb(4 8 15 / 65%);
-  color: #dce7ff;
-  font-size: 12px;
-  white-space: nowrap;
-}
-
-@media (max-height: 480px) {
-  .night-tip {
+@media (max-width: 360px) {
+  .night-top b {
     display: none;
   }
-
-  .night-top {
-    top: 2px;
-    padding: 3px;
+}
+@media (max-height: 480px) {
+  .night-player :is(button, select) {
+    min-height: 32px;
+    padding-block: 2px;
   }
-
-  .night-tools {
-    right: 8px;
-    bottom: 50%;
-    left: auto;
-    transform: translateY(50%);
-    flex-direction: column;
+  .night-tools,
+  .night-top,
+  .night-caption {
+    padding-block: 3px;
   }
-
   .night-dock {
-    bottom: 2px;
-    padding: 4px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 97%;
+    column-gap: 12px;
+    padding-bottom: 4px;
   }
+  .night-dock input {
+    height: 24px;
+  }
+  .night-row {
+    grid-area: 1/2/3/3;
+  }
+}
+
+/* Keep the star name on the opposite side of the two rings in narrow panes. */
+.night-pane .is-mark + .is-mark {
+  margin: 14px 0 0 -72px;
+}
+
+.night-pane .is-mark + .is-mark::before {
+  top: -27px;
+  left: 59px;
+}
+
+.night-pane[data-year='568'] .is-mark + .is-mark {
+  margin-top: -32px;
+}
+
+.night-pane[data-year='568'] .is-mark + .is-mark::before {
+  top: 19px;
 }

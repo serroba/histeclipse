@@ -1,16 +1,13 @@
 import { loadSky } from '../../data/sky';
-import { createSkyScene, type SkyScene } from '../../sky/skyScene';
-import { dragLook, zoomLook } from '../../sky/look';
-import type { SkyLook } from '../../state/viewState';
 import type { TabletSky } from '../../tablets/tabletSky';
 import { element } from '../../ui/dom';
 import type { PartContext } from '../part';
 import { action } from './guide';
-import { babylonNight, nightFrame, type NightFrame } from './babylonNight';
+import { nightViews } from './nightViews';
 import './nightPlayer.css';
 
 export interface NightPlayer {
-  open(year: number, eighth: boolean): void;
+  open(year: number | 'both', eighth: boolean): void;
 }
 function menu(label: string, choices: readonly (readonly [string, string])[]): HTMLSelectElement {
   return element(
@@ -21,6 +18,7 @@ function menu(label: string, choices: readonly (readonly [string, string])[]): H
 }
 function controls() {
   const year = menu('Candidate year', [
+    ['both', 'Both years'],
     ['588', '588 BCE'],
     ['568', '568 BCE'],
   ]);
@@ -40,38 +38,29 @@ function controls() {
     step: '1',
     'aria-label': 'Minutes since sunset',
   });
-  const canvas = element('div', {
-    class: 'sky night-field',
-    tabindex: '0',
-    'aria-label':
-      'Sky from Babylon. Drag or use arrow keys to look around. Pinch or scroll to zoom.',
-  });
-  const date = element('strong');
+  const fields = element('div', { class: 'night-fields' });
   const time = element('span');
-  const offset = element('span');
-  const top = element(
-    'div',
-    { class: 'night-top' },
-    element('div', {}, element('b', {}, 'Babylon'), date),
-    year,
-    day,
-  );
-  top.append(
-    element('small', { class: 'night-tip' }, 'Drag to look around · Pinch or scroll to zoom'),
-  );
+  const top = element('div', { class: 'night-top' }, element('b', {}, 'Babylon'), year, day);
+  const track = menu('Follow a body', [
+    ['', 'Free view'],
+    ['Moon', 'Follow Moon'],
+    ...['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'].map(
+      (name) => [name, 'Follow ' + name] as const,
+    ),
+  ]);
   const transport = element('div', { class: 'night-row' });
   const dock = element(
     'div',
     { class: 'night-dock' },
-    element('div', { class: 'night-readout' }, time, offset),
+    element('div', { class: 'night-readout' }, time, element('small', {}, 'Drag to look around')),
     slider,
     transport,
   );
   const dialog = element(
     'dialog',
     { class: 'night-player', 'aria-label': 'A night in Babylon' },
-    canvas,
     top,
+    fields,
     dock,
   );
   top.append(
@@ -79,7 +68,7 @@ function controls() {
       dialog.close();
     }),
   );
-  return { year, day, rate, slider, canvas, date, time, offset, top, transport, dock, dialog };
+  return { year, day, rate, slider, fields, track, time, top, transport, dock, dialog };
 }
 type Controls = ReturnType<typeof controls>;
 
@@ -93,69 +82,27 @@ function elapsed(minutes: number): string {
   );
 }
 
-function camera(scene: SkyScene, ui: Controls) {
-  let look: SkyLook = { azimuth: 180, altitude: 45, fov: 36 };
-  const follow = action('Follow Moon', () => {
-    tracking(!locked);
-  });
-  const wide = action('Wide sky', () => {
-    tracking(false);
-    point({ ...look, fov: 90, altitude: 30 });
-  });
-  let locked = false;
-  let current: NightFrame | undefined;
-  function point(next: SkyLook): void {
-    look = next;
-    scene.setLook(look);
-  }
-  function tracking(on: boolean): void {
-    locked = on;
-    follow.setAttribute('aria-pressed', String(on));
-    if (on && current)
-      point({
-        azimuth: current.moon.azimuth,
-        altitude: Math.max(current.moon.altitude, 3),
-        fov: look.fov,
-      });
-  }
-  scene.onLookChange((next) => {
-    const moved =
-      Math.abs(look.azimuth - next.azimuth) > 0.1 || Math.abs(look.altitude - next.altitude) > 0.1;
-    look = next;
-    if (moved) tracking(false);
-  });
-  scene.onTap((tap) => {
-    if (!tap) return;
-    point({ azimuth: tap.azimuth, altitude: tap.altitude, fov: 12 });
-    tracking(tap.body === 'moon');
-  });
-  ui.canvas.addEventListener('keydown', (event) => {
-    const across = Number(event.key === 'ArrowLeft') - Number(event.key === 'ArrowRight');
-    const up = Number(event.key === 'ArrowUp') - Number(event.key === 'ArrowDown');
-    if (!across && !up) return;
-    event.preventDefault();
-    tracking(false);
-    point(dragLook(look, across * 50, up * 50, 500));
-  });
-  const zoom = (factor: number) => {
-    point(zoomLook(look, factor));
-  };
+function tools(ui: Controls, views: ReturnType<typeof nightViews>): void {
   const minus = action('−', () => {
-    zoom(1.5);
+    views.zoom(1.5);
   });
   const plus = action('+', () => {
-    zoom(1 / 1.5);
+    views.zoom(1 / 1.5);
   });
   minus.setAttribute('aria-label', 'Zoom out');
   plus.setAttribute('aria-label', 'Zoom in');
-  ui.dialog.append(element('div', { class: 'night-tools' }, wide, follow, minus, plus));
-  return (frame: NightFrame, reset: boolean) => {
-    current = frame;
-    scene.setMoment(frame.moment);
-    scene.setMarks([frame.moon, frame.star].filter((mark) => mark.altitude >= 0));
-    if (reset) look = { ...look, fov: Math.abs(frame.along) > 5 ? 36 : 12 };
-    if (reset || locked) tracking(true);
-  };
+  ui.dock.before(
+    element(
+      'div',
+      { class: 'night-tools' },
+      action('Wide sky', () => {
+        views.wide();
+      }),
+      ui.track,
+      minus,
+      plus,
+    ),
+  );
 }
 
 function playback(
@@ -192,7 +139,7 @@ function playback(
     previous = now;
     const next = position() + seconds * direction * Number(ui.rate.value);
     seek(next);
-    if (next >= end() || next <= 0) pause();
+    if (direction > 0 ? next >= end() : next <= 0) pause();
     else frame = requestAnimationFrame(tick);
   }
   ui.slider.addEventListener('input', () => {
@@ -225,68 +172,51 @@ export async function createNightPlayer(
 ): Promise<NightPlayer> {
   const catalogue = await loadSky(context.base + 'data/sky.json', context.fetchJson);
   const ui = controls();
-  const scene = createSkyScene(ui.canvas, {
-    sky: catalogue,
-    look: { azimuth: 180, altitude: 45, fov: 36 },
-    figures: 'none',
-    moonTextureUrl: context.base + 'textures/moon-lroc-1k.jpg',
-    pickFigure: () => undefined,
-  });
+  const views = nightViews(context, sky, catalogue, ui.fields, ui.track);
+  tools(ui, views);
   document.body.append(ui.dialog);
-  const draw = camera(scene, ui);
-  let night = babylonNight(sky, 588, false);
+  let duration = 0;
   let minutes = 90;
   const pause = playback(
     ui,
     seek,
     () => minutes,
-    () => night.duration,
+    () => duration,
   );
-  function seek(value: number, reset = false): void {
-    minutes = Math.min(night.duration, Math.max(0, value));
-    const frame = nightFrame(sky, context.ephemerides, night, minutes);
-    draw(frame, reset);
-    ui.slider.value = minutes === night.duration ? ui.slider.max : String(Math.round(minutes));
+  function seek(value: number): void {
+    minutes = Math.min(duration, Math.max(0, value));
+    views.draw(minutes);
+    ui.slider.value = minutes === duration ? ui.slider.max : String(Math.round(minutes));
     const when =
-      minutes === 0 ? 'Sunset' : minutes === night.duration ? 'Sunrise' : elapsed(minutes);
+      minutes === 0
+        ? 'Sunset'
+        : minutes === duration
+          ? ui.year.value === 'both'
+            ? 'First sunrise'
+            : 'Sunrise'
+          : elapsed(minutes);
     ui.time.textContent = when;
     ui.slider.setAttribute('aria-valuetext', when);
-    ui.offset.textContent =
-      frame.moon.altitude < 0
-        ? 'Moon below the horizon'
-        : 'Moon ' +
-          Math.abs(frame.along).toFixed(2) +
-          '° ' +
-          (frame.along < 0 ? 'west' : 'east') +
-          ' of β Virginis';
   }
   function change(): void {
     pause();
-    night = babylonNight(sky, Number(ui.year.value), ui.day.value === '8');
-    ui.date.textContent = 'Night of ' + night.date;
-    ui.slider.max = String(Math.ceil(night.duration));
-    seek(minutes, true);
+    duration = views.change(ui.year.value, ui.day.value === '8');
+    ui.slider.max = String(Math.ceil(duration));
+    seek(minutes);
   }
   ui.year.addEventListener('change', change);
   ui.day.addEventListener('change', change);
   ui.dialog.addEventListener('close', () => {
-    scene.setVisible(false);
-    scene.setMarks([]);
+    views.close();
   });
-  const resize = new ResizeObserver(() => {
-    scene.setInsets(ui.top.offsetHeight, ui.dock.offsetHeight);
-  });
-  resize.observe(ui.top);
-  resize.observe(ui.dock);
   return {
     open(year, eighth) {
       ui.year.value = String(year);
       ui.day.value = eighth ? '8' : '9';
       minutes = 90;
       ui.dialog.showModal();
-      scene.setVisible(true);
       change();
-      ui.canvas.focus();
+      views.focus();
     },
   };
 }

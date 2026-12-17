@@ -48,14 +48,20 @@ test('a shared investigation opens on the question and leads into the checker @m
   expect(problems).toEqual([]);
 });
 
-test('explore a night in Babylon, change dates and return to the same reading @mobile', async ({
-  page,
-}) => {
+test('play both Babylon skies together and switch to one year @mobile', async ({ page }) => {
   const problems = collectProblems(page);
   await page.goto('./#investigations/jerusalem');
   await page.getByRole('button', { name: 'Look up from Babylon' }).click();
   const player = page.getByRole('dialog', { name: 'A night in Babylon' });
-  const field = player.locator('.night-field');
+  const fields = player.locator('.night-field');
+  const field = fields.first();
+  const other = fields.last();
+  const tracking = player.getByLabel('Follow a body');
+  await expect(other).toBeVisible();
+  await expect(player).toContainText('30 Apr 568 BCE');
+  const planets = await other.getAttribute('data-planets');
+  expect(planets).toContain('Mars');
+  const otherBefore = await other.getAttribute('data-moon-altitude');
   const slider = player.getByRole('slider');
   const button = (name: string) => player.getByRole('button', { name, exact: true });
   await expect(player).toContainText('10 May 588 BCE');
@@ -66,6 +72,9 @@ test('explore a night in Babylon, change dates and return to the same reading @m
   await expect.poll(async () => Number(await slider.inputValue())).toBeGreaterThan(108);
   await expect(field).not.toHaveAttribute('data-moon-altitude', before ?? '');
   await button('Pause').click();
+  await expect(other).not.toHaveAttribute('data-moon-altitude', otherBefore ?? '');
+  await expect(other).not.toHaveAttribute('data-planets', planets ?? '');
+  expect(otherBefore).not.toBe(before);
   const stopped = Number(await slider.inputValue());
   await button('Reverse').click();
   await button('Play').click();
@@ -74,23 +83,28 @@ test('explore a night in Babylon, change dates and return to the same reading @m
   await button('Sunset').click();
   await expect(slider).toHaveValue('0');
   await slider.press('End');
-  await expect(player).toContainText('Sunrise');
+  await expect(player).toContainText('First sunrise');
   await slider.press('Home');
   await button('Wide sky').click();
-  await expect(button('Follow Moon')).toHaveAttribute('aria-pressed', 'false');
-  await button('Follow Moon').click();
+  await expect(tracking).toHaveValue('');
+  await tracking.selectOption('Mars');
+  await expect(player.locator('.night-caption span', { hasText: 'Mars' })).toHaveCount(2);
+  await tracking.selectOption('Moon');
   await field.press('ArrowLeft');
   await button('Zoom in').click();
   const box = await field.boundingBox();
   if (!box) throw new Error('Missing sky');
   const start = await field.getAttribute('data-look');
-  await page.mouse.move(box.width / 2, box.height / 2);
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
-  await page.mouse.move(box.width / 2 + 80, box.height / 2, { steps: 6 });
+  await page.mouse.move(box.x + box.width / 2 + 80, box.y + box.height / 2, { steps: 6 });
   await page.mouse.up();
   await expect(field).not.toHaveAttribute('data-look', start ?? '');
-  await expect(button('Follow Moon')).toHaveAttribute('aria-pressed', 'false');
+  await expect(tracking).toHaveValue('');
+  expect(await other.getAttribute('data-look')).toBe(await field.getAttribute('data-look'));
   await player.getByLabel('Candidate year').selectOption('568');
+  await expect(field).toBeHidden();
+  await expect(other).toBeVisible();
   await player.getByLabel('Nisannu night').selectOption('8');
   await expect(player).toContainText('29 Apr 568 BCE');
   await expect(slider).toHaveValue('0');
@@ -98,6 +112,11 @@ test('explore a night in Babylon, change dates and return to the same reading @m
   await page.locator('.case-next').click();
   await page.locator('.case-next').click();
   await page.getByRole('checkbox').check();
+  await page.getByRole('button', { name: 'Play both skies together' }).click();
+  await expect(field).toBeVisible();
+  await expect(other).toBeVisible();
+  await expect(player.getByLabel('Nisannu night')).toHaveValue('8');
+  await button('Back to guide').click();
   await page.locator('.case-pair article').last().getByRole('button').click();
   await expect(player).toContainText('29 Apr 568 BCE');
   await page.keyboard.press('Escape');
