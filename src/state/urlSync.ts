@@ -25,8 +25,13 @@ export interface UrlSync {
    * reader would want to go back from is written at once, as a new history entry.
    */
   update(state: ViewState): void;
-  /** Make the next update a step, with its own history entry, whatever it changes. */
-  step(): void;
+  /**
+   * Make the next update a step, with its own history entry, whatever it changes. `joined`: the
+   * steps in the task still running share the entry the last step added instead, as the rest of
+   * one reader's action that waited on a file (an animal's story entering deep time once its
+   * lineage has loaded, #1634).
+   */
+  step(joined?: boolean): void;
   /** Write any pending state now. */
   flush(): void;
   /** Take `state` as already in the address bar: after Back or Forward, nothing to write. */
@@ -82,6 +87,13 @@ export function createUrlSync(writer: UrlWriter, intervalMs = 500): UrlSync {
    */
   let pushedNow = false;
 
+  function joinNow(): void {
+    pushedNow = true;
+    queueMicrotask(() => {
+      pushedNow = false;
+    });
+  }
+
   function flush(): void {
     if (timer !== null) clearTimeout(timer);
     timer = null;
@@ -109,10 +121,7 @@ export function createUrlSync(writer: UrlWriter, intervalMs = 500): UrlSync {
           if (pushedNow) writer.replace(query);
           else {
             writer.push(query);
-            pushedNow = true;
-            queueMicrotask(() => {
-              pushedNow = false;
-            });
+            joinNow();
           }
         }
         return;
@@ -121,8 +130,9 @@ export function createUrlSync(writer: UrlWriter, intervalMs = 500): UrlSync {
       // Keep an existing timer: later updates just replace what it will write.
       timer ??= setTimeout(flush, intervalMs);
     },
-    step() {
+    step(joined = false) {
       stepNext = true;
+      if (joined) joinNow();
     },
     flush,
     adopt(state) {
