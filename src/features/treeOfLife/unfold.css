@@ -16,6 +16,7 @@
   pointer-events: none;
   color: var(--ink);
   --unfold: 0;
+  --through-time: 0;
   --rise: clamp(0, calc((var(--unfold) - 0.18) * 3), 1);
   --amber: #ffcd82;
   --mist: #9ae1da;
@@ -64,8 +65,8 @@
 .fossil-thread path {
   stroke-dasharray: 2 4;
 }
-.fossil-entry button,
-.fossil-entry select {
+.unfold-sites button,
+.unfold-sites select {
   background: none;
   color: inherit;
   border: 0;
@@ -101,7 +102,11 @@
 }
 .unfold-bead .unfold-animal {
   display: block;
-  width: min(calc(78px + 56px * var(--unfold)), 23vw, 19dvh);
+  width: min(
+    calc(78px + 56px * var(--unfold) - 62px * var(--through-time)),
+    21vw,
+    calc(19dvh - 11dvh * var(--through-time))
+  );
   aspect-ratio: 2.2;
   filter: drop-shadow(0 2px 3px #030916);
 }

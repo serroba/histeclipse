@@ -27,13 +27,14 @@ export interface Handoff {
 export function earthLife(
   context: Pick<PartContext, 'store' | 'goToDeepTime'>,
   zoomTo?: (distance: number) => void,
+  resumeFossil?: () => boolean,
 ): Handoff & { root: HTMLElement; render: (state: ViewState) => void } {
   const { store } = context;
   const { root, change } = perspectives(false);
   let last: LineagesView | undefined;
   let target: (Place & { zoom: number }) | undefined;
   root.hidden = true;
-  change.addEventListener('click', () => {
+  function openCatalogue() {
     const { ma: earthAge, finds, camera } = store.get();
     const ma = treeAge(earthAge, last);
     if (ma === null) return;
@@ -52,6 +53,9 @@ export function earthLife(
     crossPerspective(true, () => {
       store.set((state) => ({ ...state, lineages }));
     });
+  }
+  change.addEventListener('click', () => {
+    if (resumeFossil?.() !== true) openCatalogue();
   });
   return {
     root,

@@ -1,6 +1,6 @@
 interface FossilMotion {
   bind(button: HTMLButtonElement, selected: () => boolean, choose: () => void): void;
-  travel(to: number): void;
+  travel(to: number, recenter?: boolean): void;
   depth(): number;
   clear(): void;
 }
@@ -24,11 +24,11 @@ export function fossilMotion(
     depth = next;
     change(depth);
   }
-  function travel(to: number) {
+  function travel(to: number, recenter = true) {
     stop();
     const from = depth,
       begin = performance.now();
-    if (from > 0 && to === 0) land();
+    if (from > 0 && to === 0 && recenter) land();
     const duration = 1250 * Math.abs(to - from);
     if (!duration || matchMedia('(prefers-reduced-motion: reduce)').matches) {
       move(to);

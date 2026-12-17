@@ -1,4 +1,5 @@
 import { element } from '../../ui/dom';
+import type { Lineages } from '../../data/lineages';
 import type { Moment } from './lineagesTree';
 import { gestures } from './lineagesInput';
 import { drawDepth, nearestHit, type Hit } from './depthDraw';
@@ -7,10 +8,23 @@ import { portrait } from './depthPortrait';
 import './depthView.css';
 
 type Select = (index: number, ma?: number) => void;
+interface DepthMoment {
+  readonly lineages: Lineages;
+  readonly picked: number;
+  readonly at: number;
+  readonly whole?: boolean;
+}
+
+// The live globe already has the lineages, so it can skip laying out the radial fan.
+function moment(input: Moment | DepthMoment): DepthMoment {
+  if ('lineages' in input) return input;
+  return { lineages: input.data.lineages, at: input.at, picked: input.picked };
+}
+
 export interface DepthView {
   root: HTMLElement;
-  prepare: (now: Moment) => Crown;
-  draw: (now: Moment) => void;
+  prepare: (now: Moment | DepthMoment) => Crown;
+  draw: (now: Moment | DepthMoment) => void;
 }
 
 function control(label: string, text: string, action: () => void) {
@@ -90,9 +104,9 @@ function initial(): Camera {
   return { yaw: -0.7, tilt: 0.35, zoom: 1 };
 }
 
-function recordButtons(now: Moment, select: Select) {
+function recordButtons(now: DepthMoment, select: Select) {
   const group = element('div', { class: 'depth-records' });
-  const node = now.data.lineages.nodes[now.picked];
+  const node = now.lineages.nodes[now.picked];
   if (!node || node.track.length === 0) return group;
   group.append(element('span', {}, 'Finds · 5 Myr bins'));
   for (const ma of new Set(node.track.map((p) => p.ma))) {
@@ -107,11 +121,11 @@ function recordButtons(now: Moment, select: Select) {
   return group;
 }
 
-function controls(select: Select) {
+function controls(select: Select, sky: boolean) {
   const canvas = element('canvas', {
     class: 'depth-canvas',
     tabindex: '0',
-    'data-testid': 'depth-canvas',
+    'data-testid': sky ? 'sky-depth-canvas' : 'depth-canvas',
     'aria-label':
       '3D fossil tree. Time runs up. Rings mark geological boundaries and the ends of the view. Drag or use arrow keys to rotate and tilt. Plus and minus zoom. Home resets.',
   });
@@ -125,8 +139,8 @@ function controls(select: Select) {
   const records = element('div');
   return { canvas, title, count, readout, picker, records };
 }
-function showInterval(now: Moment, crown: Crown, readout: HTMLElement, records: HTMLElement) {
-  const step = now.data.lineages.stepMa;
+function showInterval(now: DepthMoment, crown: Crown, readout: HTMLElement, records: HTMLElement) {
+  const step = now.lineages.stepMa;
   const bin = Math.round(now.at / step) * step;
   const n = crown.tips.filter((b) => b.bins.includes(bin)).length;
   const text =
@@ -139,9 +153,19 @@ function showInterval(now: Moment, crown: Crown, readout: HTMLElement, records: 
     b.setAttribute('aria-pressed', String(Number(b.dataset['bin']) === bin));
 }
 
-export function createDepthView(select: Select): DepthView {
-  const { canvas, title, count, readout, picker, records } = controls(select);
-  let now: Moment | null = null,
+function showPicker(picker: HTMLSelectElement, crown: Crown, now: DepthMoment) {
+  picker.replaceChildren(
+    element('option', { value: '' }, 'Choose a genus…'),
+    ...[...crown.tips]
+      .sort((a, b) => a.node.name.localeCompare(b.node.name))
+      .map((b) => element('option', { value: String(b.node.index) }, b.node.name)),
+  );
+  picker.value = (now.lineages.nodes[now.picked]?.track.length ?? 0) > 0 ? String(now.picked) : '';
+}
+
+export function createDepthView(select: Select, { sky = false } = {}): DepthView {
+  const { canvas, title, count, readout, picker, records } = controls(select, sky);
+  let now: DepthMoment | null = null,
     crown: Crown | null = null,
     hover = -1,
     hits: Hit[] = [];
@@ -149,7 +173,7 @@ export function createDepthView(select: Select): DepthView {
   const camera = initial();
   function redraw() {
     if (!now || !crown) return;
-    hits = drawDepth(canvas, { crown, camera, at: now.at, path, picked: now.picked, hover });
+    hits = drawDepth(canvas, { crown, camera, at: now.at, path, picked: now.picked, hover, sky });
     showInterval(now, crown, readout, records);
     canvas.dataset['ma'] = now.at.toFixed(1);
     canvas.dataset['yaw'] = camera.yaw.toFixed(3);
@@ -165,7 +189,7 @@ export function createDepthView(select: Select): DepthView {
         preview.hidden = index < 0;
         if (now && index >= 0) {
           preview.classList.toggle('at-right', (x ?? 0) < canvas.clientWidth / 2);
-          preview.replaceChildren(portrait(now.data.lineages, index));
+          preview.replaceChildren(portrait(now.lineages, index));
         }
         hover = index;
         redraw();
@@ -176,21 +200,28 @@ export function createDepthView(select: Select): DepthView {
   );
   const root = element(
     'div',
-    { class: 'depth-root', hidden: '' },
+    { class: sky ? 'depth-root depth-sky' : 'depth-root', hidden: '' },
     element('div', { class: 'depth-caption' }, title, count),
     element('div', { class: 'depth-scene' }, canvas, readout, orbit, preview),
     element('div', { class: 'depth-foot' }, selection, picker, records),
   );
-  function prepare(next: Moment): Crown {
-    if (crown && now?.data === next.data && now.picked === next.picked) return crown;
+  function prepare(input: Moment | DepthMoment): Crown {
+    const next = moment(input);
+    if (
+      crown &&
+      now?.lineages === next.lineages &&
+      now.picked === next.picked &&
+      now.whole === next.whole
+    )
+      return crown;
     now = next;
     hover = -1;
     preview.hidden = true;
-    const tree = now.data.lineages;
+    const tree = now.lineages;
     selection.hidden = now.picked < 0;
     if (now.picked >= 0) selection.replaceChildren(portrait(tree, now.picked));
     const previous = crown?.root;
-    crown = crownOf(tree, now.picked);
+    crown = crownOf(tree, now.picked, now.whole);
     if (previous !== crown.root) Object.assign(camera, initial());
     path = pathTo(tree, now.picked);
     title.textContent = crown.root.name;
@@ -198,13 +229,7 @@ export function createDepthView(select: Select): DepthView {
       crown.total === crown.tips.length
         ? `${String(crown.total)} genera`
         : `Sample · ${String(crown.tips.length)} of ${String(crown.total)} genera`;
-    picker.replaceChildren(
-      element('option', { value: '' }, 'Choose a genus…'),
-      ...[...crown.tips]
-        .sort((a, b) => a.node.name.localeCompare(b.node.name))
-        .map((b) => element('option', { value: String(b.node.index) }, b.node.name)),
-    );
-    picker.value = (tree.nodes[now.picked]?.track.length ?? 0) > 0 ? String(now.picked) : '';
+    showPicker(picker, crown, now);
     records.replaceChildren(recordButtons(now, select));
     readout.textContent = ''; // New date buttons need their pressed state even in the same bin.
     return crown;
@@ -213,7 +238,7 @@ export function createDepthView(select: Select): DepthView {
     root,
     prepare,
     draw(next) {
-      now = next;
+      now = moment(next);
       redraw();
     },
   };

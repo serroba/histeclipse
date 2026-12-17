@@ -1,0 +1,266 @@
+.fossil-entry {
+  --planet-width: 156px;
+  --sky-pad: clamp(12px, 3vw, 48px);
+  --sky-top: max(env(safe-area-inset-top), 12px);
+}
+.fossil-entry :is(.unfold-planet, .unfold-rise, .sky-scope, .sky-visit) {
+  font: 550 14px/1.15 system-ui;
+  color: #adefeb;
+  background: rgb(13 40 53 / 94%);
+  border: 1px solid #386978;
+  border-radius: 24px;
+  min-height: 42px;
+  padding: 8px 15px;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.fossil-entry :is(.unfold-planet, .unfold-rise, .sky-scope, .sky-visit):hover {
+  background: #1a4b55;
+  color: white;
+}
+.unfold-planet {
+  width: var(--planet-width);
+  justify-content: center;
+  white-space: nowrap;
+}
+.unfold-planet,
+.unfold-rise {
+  display: none;
+  position: absolute;
+  align-items: center;
+  gap: 7px;
+  top: var(--sky-top);
+  right: var(--sky-pad);
+}
+.fossil-entry.in-flight .unfold-planet,
+.fossil-entry.in-flight:not(.in-time) .unfold-rise {
+  display: flex;
+}
+.fossil-entry .unfold-rise {
+  right: auto;
+  left: var(--sky-pad);
+  color: var(--amber);
+  background: #25212a;
+  border-color: #7a5b3a;
+}
+.fossil-entry.in-flight:not(.in-time) .unfold-heading {
+  top: calc(var(--sky-top) + 55px);
+  left: var(--sky-pad);
+  right: var(--sky-pad);
+}
+.fossil-entry.in-time .unfold-heading {
+  visibility: hidden;
+}
+.fossil-entry.in-time .unfold-foot {
+  bottom: max(2%, env(safe-area-inset-bottom));
+  line-height: 1.35;
+}
+.fossil-entry.in-time .unfold-bead {
+  width: max-content;
+  font-size: clamp(12px, 1.45vw, 15px);
+}
+.fossil-entry.in-time .unfold-animal {
+  filter: drop-shadow(0 0 4px #061220) drop-shadow(0 2px 3px #030916);
+}
+/* The upper viewport draws the 3D tree on the same sky. Keep the lower
+   third free for the Earth's own pointer controls, including tilt. */
+.fossil-sky:not([hidden]) {
+  position: absolute;
+  inset: var(--sky-top) var(--sky-pad) 35%;
+  display: grid;
+  grid-template-rows: 44px auto minmax(0, 1fr);
+  row-gap: 6px;
+  opacity: var(--through-time);
+  transform-origin: 50% 100%;
+  transform: scale(calc(0.84 + 0.16 * var(--through-time)));
+}
+.fossil-sky .depth-root.depth-sky {
+  display: contents;
+}
+.fossil-sky .depth-sky .depth-caption {
+  grid-area: 1 / 1;
+  position: static;
+  justify-self: start;
+  align-self: center;
+  display: grid;
+  gap: 3px;
+  padding: 0;
+}
+.fossil-sky .depth-caption strong {
+  font-size: clamp(16px, 2.2vw, 22px);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.fossil-entry .fossil-sky .sky-scope {
+  grid-area: 1 / 1;
+  justify-self: end;
+  margin-right: calc(var(--planet-width) + 10px);
+  align-self: center;
+  border: 1px solid #33495c;
+  background: #101c2c;
+  color: #def1fc;
+}
+.fossil-sky .sky-clock {
+  grid-area: 2 / 1;
+  width: min(100%, 880px);
+  justify-self: center;
+}
+.fossil-sky .depth-scene {
+  grid-area: 3 / 1;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  max-width: 1200px;
+  justify-self: center;
+}
+.fossil-sky .depth-sky :is(select, button) {
+  pointer-events: auto;
+}
+.fossil-sky .depth-orbit {
+  bottom: 0;
+  right: 0;
+}
+.fossil-sky .depth-sky .depth-foot {
+  grid-area: 3 / 1;
+  position: static;
+  align-self: center;
+  justify-self: end;
+  width: min(23vw, 278px);
+  padding: 0;
+  gap: 12px;
+}
+.fossil-sky .depth-readout {
+  left: 0;
+}
+.fossil-sky .depth-preview {
+  z-index: 2;
+}
+.fossil-sky .depth-foot select {
+  max-width: 100%;
+}
+.sky-gap {
+  position: absolute;
+  top: calc(100% + 6vh);
+  left: 0;
+  width: 100%;
+  text-align: center;
+  color: #e5f3ff;
+  font-size: 14px;
+  text-shadow:
+    0 1px 4px black,
+    0 0 8px black;
+}
+.sky-gap button {
+  margin: 6px 0 0 9px;
+}
+@media (max-width: 870px), (max-aspect-ratio: 6/5) {
+  .fossil-sky .depth-sky .depth-foot {
+    align-self: end;
+    justify-self: start;
+    width: calc(100% - 218px);
+  }
+  .fossil-sky .depth-sky .depth-foot > div {
+    display: none;
+  }
+  .fossil-sky .depth-scene {
+    padding-bottom: 36px;
+    box-sizing: border-box;
+  }
+  .fossil-sky .depth-foot select {
+    height: 37px;
+    width: 100%;
+  }
+}
+@media (max-width: 620px) {
+  .fossil-entry :is(.unfold-planet, .unfold-rise, .sky-scope) {
+    font-size: 12px;
+    padding: 6px 10px;
+    gap: 4px;
+  }
+  .fossil-entry {
+    --planet-width: 126px;
+  }
+  .fossil-sky .depth-sky .depth-caption {
+    min-width: 0;
+    width: calc(100% - var(--planet-width) - 106px);
+  }
+  .fossil-sky .depth-caption span {
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .fossil-sky .depth-readout {
+    top: 2px;
+  }
+  .fossil-entry .unfold-foot::after {
+    margin-top: 4px;
+  }
+}
+@media (max-width: 389px) {
+  .fossil-entry {
+    --planet-width: 104px;
+  }
+  .fossil-sky .depth-caption strong {
+    font-size: 13px;
+  }
+  .fossil-sky .depth-foot select {
+    font-size: 12px;
+    padding-inline: 3px;
+  }
+  .fossil-entry .unfold-planet svg {
+    display: none;
+  }
+}
+@media (max-height: 740px) {
+  .fossil-entry {
+    --sky-top: max(5px, env(safe-area-inset-top));
+  }
+  .fossil-sky:not([hidden]) {
+    row-gap: 1px;
+    bottom: 38%;
+  }
+  .fossil-entry.in-time .unfold-foot::after {
+    display: none;
+  }
+  .fossil-entry.in-time .unfold-foot button {
+    min-height: 36px;
+  }
+}
+@media (max-height: 500px) {
+  .fossil-sky:not([hidden]) {
+    grid-template-rows: 40px minmax(0, 1fr);
+    grid-template-columns: 29% 1fr;
+    bottom: 31%;
+  }
+  .fossil-sky .sky-clock {
+    grid-area: 2 / 1;
+    align-self: center;
+    display: block;
+  }
+  .fossil-sky .sky-clock .sky-lane {
+    display: block;
+  }
+  .fossil-sky .depth-scene {
+    grid-area: 1 / 2 / 3 / 3;
+    padding: 0 25% 0 0;
+  }
+  .fossil-sky .depth-sky .depth-caption {
+    width: 100%;
+  }
+  .fossil-sky .depth-sky .depth-foot,
+  .fossil-sky .depth-readout,
+  .fossil-sky .depth-orbit {
+    display: none;
+  }
+  .fossil-entry .fossil-sky .sky-scope {
+    grid-area: 2 / 2;
+    margin: 9px 0 0;
+    align-self: start;
+    z-index: 1;
+  }
+  .fossil-entry.in-time .unfold-animal {
+    display: none;
+  }
+}

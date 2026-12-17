@@ -48,6 +48,7 @@ export function fossilEntry(
   root: HTMLElement;
   key: typeof key;
   render(state: ViewState): void;
+  resume: () => boolean;
   unfold: (group: LineageGroup, genus: string, where: Place) => void;
 } {
   const root = element('div', {
@@ -60,6 +61,7 @@ export function fossilEntry(
   let view: Unfold | undefined;
   let request = 0;
   let next: ViewState['finds'] = null;
+  let orbit: ViewState['finds'] = null;
   function failed(error: unknown) {
     context.notify('Could not open the fossil branch: ' + errorMessage(error));
   }
@@ -70,13 +72,16 @@ export function fossilEntry(
     if (!globe || !finds || ma === null) {
       view?.clear();
       next = null;
+      orbit = null;
       return;
     }
     const open = next === finds;
     Promise.all([import('./unfold'), load(finds.group)]).then(
       ([module, lines]) => {
         if (ticket !== request) return;
-        view ??= module.unfoldTree(root, globe, store, hold);
+        view ??= module.unfoldTree(root, globe, store, hold, () => {
+          orbit = store.get().finds;
+        });
         next = null;
         view.show(lines, finds, ma, open);
       },
@@ -104,5 +109,14 @@ export function fossilEntry(
       store.set({ ...layerTurned(current, 'fossils', true), finds: next });
     }, failed);
   }
-  return { root, key, render, unfold };
+  // After fitting Earth, Life reopens the same tree even in an interval
+  // with no pin to pull. A different selection resumes ordinary browsing.
+  function resume() {
+    const state = store.get();
+    if (!orbit || state.finds !== orbit || key(state) === null) return false;
+    next = orbit;
+    render(state);
+    return true;
+  }
+  return { root, key, render, unfold, resume };
 }

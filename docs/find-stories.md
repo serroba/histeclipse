@@ -97,11 +97,15 @@ The same panel offers two trips to Snowball Earth. Both Cryogenian visits predat
 
 ## Entering the tree through a fossil
 
-Open `?ma=69.1&scale=all&layers=fossils&cam=53,-77.8,3&finds=dinosaurs:38613`. Pull the gold Tyrannosaurus up and release to hold the view partway, or tap it to unfold the branches. The globe stays live below the tree. The dotted thread connects the selected genus to a reconstructed site and disappears when Earth hides that site. Tap the coordinates to face it again.
+Open `?ma=69.1&scale=all&layers=fossils&cam=53,-77.8,3&finds=dinosaurs:38613`. Tap the gold Tyrannosaurus or pull it up to unfold the 3D tree above the globe. Release halfway to see the relationship between up to three genera with mapped finds in this interval. Their branching heights in this intermediate view are schematic. Choose **3D through time** to finish unfolding.
 
-Pick Carnotaurus, then pull down or tap the gold fossil to land in Patagonia. The age stays at 69.1 Ma. Enter or Space activates a focused fossil and Escape lowers the tree. With reduced motion, taps move directly to the destination.
+Choose **Whole planet** at any point in the journey to fit the entire globe on screen at the current age and orientation. Choose **Life** to unfold the same tree again, even at a time with no mapped finds for the selected fossil.
 
-The solid lines connect up to three genera through their shared PBDB classification. Branch height is schematic. The menu offers other genera with mapped finds in the same five-million-year interval. When several sites are known, the site counter cycles through them. Most silhouettes represent a broader group. The pictures are aids to navigation.
+To land at a specific site, select Carnotaurus at the horizon, then tap the gold fossil or pull it down. Earth turns to Patagonia at 69.1 Ma. Enter or Space activates a focused fossil and Escape lowers the tree. With reduced motion, taps move directly to the destination.
+
+Drag the 3D tree to turn or tilt it. Time runs up. Play or scrub the timeline to move the blue plane through the geological periods and watch the continents change below. The overview samples up to 48 genera and keeps the selected genus in view. Choose **Family** for a closer look or tap a bead to visit a dated find.
+
+The dotted thread connects the selected genus to a reconstructed site and disappears when Earth hides that site. Tap the coordinates to face it again. When several sites are known, the site counter cycles through them. In a gap, the tree stays open and the site markers disappear. Use the dated **Visit** button to jump to the nearest interval with a mapped find. Most silhouettes represent a broader group.
 
 The Fossils grid counts records in five-million-year ranges. The genus tracks use bins centred on multiples of five million years. A cell or specimen can lead to the nearest mapped site of its genus in the current track interval. It need not be the exact specimen locality. If no such record exists, the clock stays put. The shared link retains the selected genus, site, age and camera, and opens on the globe with the tree folded.
 

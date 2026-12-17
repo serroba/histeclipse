@@ -17,6 +17,12 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const fade = (value: number) => String(Math.min(1, Math.max(0, value)));
 const pos = (p: Point) => String(p.x) + ' ' + String(p.y);
 
+// The three mapped relatives settle along the horizon as the time tree rises.
+export function throughTime(depth: number): number {
+  const t = Math.min(1, Math.max(0, (depth - 0.64) / 0.36));
+  return t * t * (3 - 2 * t);
+}
+
 function join(parent: Point, tip: Point, lit: boolean) {
   const mid = (parent.y + tip.y) / 2;
   return svg('path', {
@@ -114,14 +120,16 @@ export function diagram(
     });
     const base = fan(fork ? -0.34 : 0, 0.615);
     const stem = fan(0.39, 0.5);
-    const tips = nodes.map((_, i) =>
-      fan(i - (nodes.length - 1) / 2, i === 1 && nodes.length === 3 ? 0.3 : 0.373),
-    );
+    const sky = throughTime(t);
+    const tips = nodes.map((_, i) => {
+      const tip = fan(i - (nodes.length - 1) / 2, i === 1 && nodes.length === 3 ? 0.3 : 0.373);
+      return { x: tip.x, y: mix(tip.y, h * 0.749, sky) };
+    });
     const origin = elementAt(tips, focus);
     const ring = fan(0, 0.373);
     const tree = svg(
       'g',
-      { opacity: fade((t - 0.12) * 1.95) },
+      { opacity: fade(Math.min((t - 0.12) * 1.95, 1 - sky)) },
       svg('ellipse', {
         class: 'fossil-plane',
         cx: String(ring.x),

@@ -191,20 +191,65 @@ it('hides the resting bead off screen or behind Earth, but keeps an open tree wi
   tree.clear();
 });
 
-it('clears invalid or out-of-bin choices and does not keep following detached controls', () => {
-  const { root, tree, store, setHorizon, render } = scene();
+it('keeps the tree over a gap with no false site, and clears it on landing', () => {
+  const { root, tree, store, setHorizon, render, setCamera } = scene();
   tree.show(lines, { ...rex, pbdb: -1 }, 69.1, true);
   expect(root.hidden).toBe(true);
   tree.show(lines, rex, 69.1, true);
   expect(root.hidden).toBe(false);
-  tree.show(lines, rex, 100, true);
-  expect(root.hidden).toBe(true);
-  expect(setHorizon).toHaveBeenLastCalledWith(0);
+  store.set((s) => ({ ...s, ma: 100 }));
+  expect(root.hidden).toBe(false);
+  expect(root.querySelector('.unfold-sites')?.hasAttribute('hidden')).toBe(true);
+  expect(root.querySelector('.sky-gap')?.textContent).toContain('No mapped Tyrannosaurus');
+  expect(setHorizon).toHaveBeenLastCalledWith(1);
   root.querySelector<HTMLButtonElement>('.unfold-next')?.click();
   expect(store.get().finds).toEqual(rex);
+  root.querySelector<HTMLButtonElement>('.sky-gap button')?.click();
+  expect(store.get().ma).toBe(80);
+  expect(setCamera).toHaveBeenLastCalledWith(
+    { target: { latitude: 44.8, longitude: -80.4 }, distance: 3 },
+    'instant',
+  );
+  store.set((s) => ({ ...s, ma: 100 }));
+  root.querySelector<HTMLButtonElement>('.unfold-planet')?.click();
+  expect(root.hidden).toBe(true);
+  expect(setHorizon).toHaveBeenLastCalledWith(0);
+  expect(store.get().ma).toBe(100);
+  tree.show(lines, rex, 100, false);
+  expect(root.hidden).toBe(true);
   tree.clear();
   render();
   expect(root.hidden).toBe(true);
+});
+
+it('frames the entire globe without retargeting it and resumes the time tree from partway', () => {
+  const { root, tree, store, setCamera, button } = scene();
+  tree.show(lines, rex, 69.1, true);
+  const scope = root.querySelector<HTMLButtonElement>('.sky-scope');
+  const title = root.querySelector('.depth-caption strong');
+  expect(title?.textContent).toBe('Dinosauria');
+  scope?.click();
+  expect(title?.textContent).toBe('Tyrannosauridae');
+  scope?.click();
+  expect(title?.textContent).toBe('Dinosauria');
+  const other = { latitude: 28, longitude: -3 };
+  store.set((s) => ({ ...s, camera: { target: other, distance: 1.22 } }));
+  root.querySelector<HTMLButtonElement>('.unfold-planet')?.click();
+  expect(setCamera.mock.calls.at(-1)?.[0].target).toEqual(other);
+  expect(setCamera.mock.calls.at(-1)?.[0].distance).toBeCloseTo(3.15, 2);
+  expect(root.dataset['depth']).toBe('0.000');
+  expect(root.querySelector('.fossil-sky')?.hasAttribute('hidden')).toBe(true);
+  const bead = button('Unfold Tyrannosaurus');
+  vi.spyOn(bead, 'setPointerCapture').mockImplementation(() => undefined);
+  bead.dispatchEvent(
+    new PointerEvent('pointerdown', { pointerId: 1, isPrimary: true, clientY: 200 }),
+  );
+  bead.dispatchEvent(
+    new PointerEvent('pointermove', { pointerId: 1, isPrimary: true, clientY: 160 }),
+  );
+  root.querySelector<HTMLButtonElement>('.unfold-rise')?.click();
+  expect(root.dataset['depth']).toBe('1.000');
+  tree.clear();
 });
 
 it('handles a lone genus with no neighbouring finds', () => {
@@ -238,4 +283,41 @@ it('keeps a partial drag on its projected path and reverses without a jump', () 
   expect(root.classList.contains('in-flight')).toBe(false);
   expect(bead.style.top).toBe('300px');
   tree.clear();
+});
+
+it('keeps the globe clock running across a gap and follows dated 3D beads independently of the horizon', () => {
+  const { root, tree, store, setCamera } = scene();
+  tree.show(lines, rex, 69.1, true);
+  const clock = root.querySelector<HTMLInputElement>('.sky-clock input');
+  const pick = root.querySelector<HTMLSelectElement>('.depth-foot select');
+  if (!clock || !pick) throw new Error('Missing 3D controls');
+  clock.value = '-150';
+  clock.dispatchEvent(new Event('input'));
+  expect(store.get().ma).toBe(150);
+  expect(root.querySelector('.sky-when')?.textContent).toContain('Jurassic');
+  expect(root.querySelector('.unfold-sites')?.hasAttribute('hidden')).toBe(true);
+  const before = store.get();
+  clock.dispatchEvent(new Event('input'));
+  expect(store.get()).toBe(before);
+  root.querySelector<HTMLButtonElement>('.depth-foot button[data-bin="70"]')?.click();
+  expect(store.get().ma).toBe(70);
+  expect(setCamera).toHaveBeenLastCalledWith({ target: montana, distance: 3 }, 'instant');
+  const group = lines.nodes.find((n) => n.name === 'Tyrannosauridae');
+  if (!group) throw new Error('Missing group');
+  store.set((s) => ({ ...s, finds: { ...rex, pbdb: group.pbdb } }));
+  expect(root.querySelector('.sky-gap')?.textContent).toContain('Select a genus');
+  expect(root.querySelector('.sky-gap button')?.hasAttribute('hidden')).toBe(true);
+  const scope = root.querySelector<HTMLButtonElement>('.sky-scope');
+  scope?.click();
+  expect(root.querySelector('.depth-caption strong')?.textContent).toBe('Tyrannosauridae');
+  const rexOption = Array.from(pick.options).find((o) => o.textContent === 'Tyrannosaurus');
+  if (!rexOption) throw new Error('Genus not represented in the selection');
+  pick.value = rexOption.value;
+  pick.dispatchEvent(new Event('change'));
+  expect(store.get().finds).toEqual(rex);
+  expect(root.querySelector('.unfold-sites')?.hasAttribute('hidden')).toBe(false);
+  tree.clear();
+  const prior = store.get();
+  pick.dispatchEvent(new Event('change'));
+  expect(store.get()).toBe(prior);
 });

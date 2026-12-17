@@ -195,8 +195,8 @@ export function mountTreeOfLife(
     );
   }
 
-  const handoff = earthLife(context, globe?.zoomTo.bind(globe));
   const entry = fossilEntry(context, globe, loadGroupLineages, () => playback()?.hold());
+  const handoff = earthLife(context, globe?.zoomTo.bind(globe), entry.resume);
   const lineagesSheet = lazyLineagesSheet(
     context,
     loadGroupLineages,

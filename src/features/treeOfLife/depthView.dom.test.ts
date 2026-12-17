@@ -36,32 +36,10 @@ it('projects finds, exposes dates without a pointer and distinguishes a gap from
   const now = { data, picked, at: 70.5, site: undefined, pickedPath: null, living: [] };
   const select = vi.fn();
   const view = createDepthView(select);
-  const canvas = view.root.querySelector('canvas');
-  if (!canvas) throw new Error('Canvas missing');
-  const context = {
-    setTransform: vi.fn(),
-    beginPath: vi.fn(),
-    moveTo: vi.fn(),
-    lineTo: vi.fn(),
-    arc: vi.fn(),
-    fill: vi.fn(),
-    stroke: vi.fn(),
-    ellipse: vi.fn(),
-    fillRect: vi.fn(),
-    bezierCurveTo: vi.fn(),
-    setLineDash: vi.fn(),
-    strokeText: vi.fn(),
-    fillText: vi.fn(),
-    measureText: () => ({ width: 70 }),
-    createRadialGradient: () => ({ addColorStop: vi.fn() }),
-  };
-  Object.defineProperties(canvas, {
-    getContext: { value: () => context },
-    clientWidth: { value: 400 },
-    clientHeight: { value: 350 },
-  });
+  const { canvas, context } = mockCanvas(view.root);
   view.prepare(now);
   view.draw(now);
+  expect(context.fillRect).toHaveBeenCalledWith(0, 0, 400, 350);
   expect(context.fillText).toHaveBeenCalledWith(
     'Tyrannosaurus',
     expect.any(Number),
@@ -116,3 +94,60 @@ it('projects finds, exposes dates without a pointer and distinguishes a gap from
   expect(view.root.textContent).toContain('Sample · 48');
   expect(view.root.querySelectorAll('option')).toHaveLength(49);
 });
+
+it('keeps the selected genus in the wider 3D tree over a transparent sky without a fan', () => {
+  const lineages = parseLineages(dinosaurs);
+  const picked = lineages.nodes.findIndex((n) => n.pbdb === 38613);
+  const now = { lineages, picked, at: 69.1, whole: true };
+  const select = vi.fn();
+  const view = createDepthView(select, { sky: true });
+  const { canvas, context } = mockCanvas(view.root);
+  expect(view.root.classList.contains('depth-sky')).toBe(true);
+  expect(canvas.dataset['testid']).toBe('sky-depth-canvas');
+  const crown = view.prepare(now);
+  expect(crown.root.name).toBe('Dinosauria');
+  expect(crown.tips).toHaveLength(48);
+  expect(crown.tips.some((tip) => tip.node.index === picked)).toBe(true);
+  view.draw(now);
+  expect(context.clearRect).toHaveBeenCalledWith(0, 0, 400, 350);
+  expect(context.fillRect).not.toHaveBeenCalledWith(0, 0, 400, 350);
+  expect(canvas.dataset['ma']).toBe('69.1');
+  expect(view.root.querySelector('select')?.value).toBe(String(picked));
+  expect(view.root.querySelector('.depth-selection strong')?.textContent).toBe('Tyrannosaurus');
+  view.root.querySelector<HTMLButtonElement>('[data-bin="80"]')?.click();
+  expect(select).toHaveBeenCalledWith(picked, 80);
+  const older = { ...now, at: 80 };
+  expect(view.prepare(older)).toBe(crown);
+  view.draw(older);
+  expect(view.root.querySelector('[aria-pressed=true]')?.textContent).toBe('80 Ma');
+  expect(view.prepare({ ...older, whole: false }).root.name).toBe('Tyrannosauridae');
+});
+
+function mockCanvas(root: HTMLElement) {
+  const canvas = root.querySelector('canvas');
+  if (!canvas) throw new Error('Canvas missing');
+  const context = {
+    setTransform: vi.fn(),
+    beginPath: vi.fn(),
+    moveTo: vi.fn(),
+    lineTo: vi.fn(),
+    arc: vi.fn(),
+    fill: vi.fn(),
+    stroke: vi.fn(),
+    ellipse: vi.fn(),
+    fillRect: vi.fn(),
+    clearRect: vi.fn(),
+    bezierCurveTo: vi.fn(),
+    setLineDash: vi.fn(),
+    strokeText: vi.fn(),
+    fillText: vi.fn(),
+    measureText: () => ({ width: 70 }),
+    createRadialGradient: () => ({ addColorStop: vi.fn() }),
+  };
+  Object.defineProperties(canvas, {
+    getContext: { value: () => context },
+    clientWidth: { value: 400 },
+    clientHeight: { value: 350 },
+  });
+  return { canvas, context };
+}

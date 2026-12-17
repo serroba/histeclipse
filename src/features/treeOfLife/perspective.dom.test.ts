@@ -15,6 +15,19 @@ function setup() {
   if (!life) throw new Error('Life perspective unavailable');
   return { store, view, life, goToDeepTime, zoom };
 }
+it('reenters an unfolded fossil before opening the separate catalogue', () => {
+  const store = createStore(defaultViewState(new Date()));
+  store.set((state) => ({ ...state, ma: 70 }));
+  const resume = vi.fn().mockReturnValueOnce(true).mockReturnValue(false);
+  const view = earthLife({ store, goToDeepTime: vi.fn() }, undefined, resume);
+  const life = view.root.querySelector<HTMLButtonElement>('button:last-child');
+  life?.click();
+  expect(resume).toHaveBeenCalledOnce();
+  expect(store.get().lineages).toBeNull();
+  life?.click();
+  expect(store.get().lineages?.group).toBe('dinosaurs');
+});
+
 it('keeps the site, tree type and target while switching perspective', () => {
   const { store, view, life, goToDeepTime, zoom } = setup();
   const original = store.get();

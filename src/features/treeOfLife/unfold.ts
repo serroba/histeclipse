@@ -6,14 +6,17 @@ import { geoToVector } from '../../globe/geo';
 import type { LayerCore } from '../../globe/layerHost';
 import type { FossilFinds } from '../../state/viewState';
 import { element } from '../../ui/dom';
+import { uiIcon } from '../../ui/icons';
 import { elementAt } from '../../util/arrays';
 import type { PartContext } from '../part';
 import { fossilBranches } from './fossilBranches';
-import { diagram, type Frame } from './fossilDiagram';
+import { diagram, throughTime, type Frame } from './fossilDiagram';
 import type { EntryGlobe } from './fossilEntry';
 import { fossilMotion } from './fossilMotion';
 import { fossilPortrait } from './fossilPortrait';
 import './unfold.css';
+import { createFossilSky } from './fossilSky';
+import { wholePlanetDistance } from './wholePlanet';
 
 export interface Unfold {
   show(lines: Lineages, finds: FossilFinds, ma: number, open: boolean): void;
@@ -27,9 +30,7 @@ interface Selection {
 }
 type Follow = (node: Lineage, point: TrackPoint) => void;
 
-function locate(lines: Lineages, finds: FossilFinds, ma: number): Selection | null {
-  const node = lines.nodes.find((n) => n.pbdb === finds.pbdb);
-  if (!node) return null;
+function locate(lines: Lineages, node: Lineage, finds: FossilFinds, ma: number): Selection | null {
   const bin = Math.round(ma / lines.stepMa) * lines.stepMa;
   const asked = finds.site === undefined ? null : node.track[finds.site];
   const point = asked?.ma === bin ? asked : node.track.find((p) => p.ma === bin);
@@ -89,8 +90,11 @@ function controls(follow: Follow, browse: Follow) {
     follow(current.node, elementAt(sites, (sites.indexOf(current.point) + 1) % sites.length));
   });
   function show(selection: Selection) {
+    const same = group === selection.lines && current.point === selection.point;
     current = selection;
     const { lines, node, ma, point } = selection;
+    when.textContent = (periodAt(ma)?.name ?? 'Deep time') + ' · ' + String(ma) + ' Ma';
+    if (same) return;
     if (group !== lines || bin !== point.ma) {
       group = lines;
       bin = point.ma;
@@ -101,8 +105,7 @@ function controls(follow: Follow, browse: Follow) {
         ...choices.map((n) => element('option', { value: String(n.index) }, n.name)),
       );
     }
-    select.value = String(node.index);
-    when.textContent = (periodAt(ma)?.name ?? 'Deep time') + ' · ' + String(ma) + ' Ma';
+    if (select.value !== String(node.index)) select.value = String(node.index);
     place.textContent = coordinates(point);
     place.setAttribute('aria-label', 'Centre on ' + node.name + ' at ' + coordinates(point));
     const sites = node.track.filter((s) => s.ma === point.ma);
@@ -192,64 +195,35 @@ function treeView(root: HTMLElement, motion: ReturnType<typeof fossilMotion>, fo
   return { show, draw };
 }
 
-function centre(globe: EntryGlobe, point: TrackPoint, distance: number) {
+function centre(
+  globe: EntryGlobe,
+  point: Pick<TrackPoint, 'latitude' | 'longitude'>,
+  distance: number,
+) {
   const { latitude, longitude } = point;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   globe.setCamera({ target: { latitude, longitude }, distance }, reduce ? 'instant' : 'glide');
 }
 
-export function unfoldTree(
-  root: HTMLElement,
-  globe: EntryGlobe,
-  store: PartContext['store'],
-  hold: () => void,
-): Unfold {
-  let current: Selection | null = null;
-  const motion = fossilMotion(
-    (depth) => {
-      root.dataset['depth'] = depth.toFixed(3);
-      root.classList.toggle('in-flight', depth > 0);
-      root.style.setProperty('--unfold', String(depth));
-      layer.update(depth);
-    },
-    () => {
-      hold();
-      focusSite();
-    },
-    focusSite,
+type Motion = ReturnType<typeof fossilMotion>;
+type Sky = ReturnType<typeof createFossilSky>;
+
+function navigation(root: HTMLElement, motion: Motion, fit: () => void) {
+  const planet = element(
+    'button',
+    { type: 'button', class: 'unfold-planet' },
+    uiIcon('orbit'),
+    'Whole planet',
   );
-  const view = treeView(root, motion, follow);
-  const layer = globe.addLayer(
-    needing<Selection | null | number, 'setHorizon'>(['setHorizon'], (host) => {
-      host.afterRender(() => {
-        if (current) view.draw(projected(host, current.point, motion.depth()));
-      });
-      return {
-        update(value) {
-          if (typeof value === 'number') {
-            host.setHorizon(value);
-            return;
-          }
-          current = value;
-          host.requestRender();
-        },
-      };
-    }),
-  );
-  function focusSite() {
-    if (current) centre(globe, current.point, store.get().camera.distance);
-  }
-  function follow(node: Lineage, point: TrackPoint) {
-    if (!current) return;
-    const finds = { group: current.lines.id, pbdb: node.pbdb, site: node.track.indexOf(point) };
-    store.set((state) => ({ ...state, finds }));
-    centre(globe, point, store.get().camera.distance);
-  }
-  function clear() {
-    motion.clear();
-    if (current) layer.update(null);
-    root.hidden = true;
-  }
+  const rise = element('button', { type: 'button', class: 'unfold-rise' }, '3D through time ↑');
+  root.append(planet, rise);
+  planet.addEventListener('click', () => {
+    motion.travel(0, false);
+    fit();
+  });
+  rise.addEventListener('click', () => {
+    motion.travel(1);
+  });
   window.addEventListener(
     'keydown',
     (event) => {
@@ -260,16 +234,130 @@ export function unfoldTree(
     },
     true,
   );
+}
+
+function horizon(
+  root: HTMLElement,
+  sky: Sky,
+  update: (n: number) => void,
+  start: () => void,
+  land: () => void,
+) {
+  return fossilMotion(
+    (depth) => {
+      const progress = throughTime(depth);
+      root.dataset['depth'] = depth.toFixed(3);
+      root.classList.toggle('in-flight', depth > 0);
+      root.classList.toggle('in-time', progress >= 0.5);
+      root.classList.toggle('is-raised', depth >= 0.5);
+      root.style.setProperty('--unfold', String(depth));
+      root.style.setProperty('--through-time', String(progress));
+      sky.root.inert = progress < 0.5;
+      sky.visible(progress > 0);
+      update(depth);
+    },
+    start,
+    land,
+  );
+}
+
+function projection(globe: EntryGlobe, draw: (host: LayerCore) => void) {
+  return globe.addLayer(
+    needing<number | null, 'setHorizon'>(['setHorizon'], (host) => {
+      host.afterRender(() => {
+        draw(host);
+      });
+      return {
+        update(value) {
+          if (value === null) host.requestRender();
+          else host.setHorizon(value);
+        },
+      };
+    }),
+  );
+}
+
+function skyControls(store: PartContext['store'], globe: EntryGlobe) {
+  return createFossilSky(
+    (lines, node, ma) => {
+      const finds = { group: lines.id, pbdb: node.pbdb };
+      const selection = locate(lines, node, finds, ma);
+      store.set((state) => ({ ...state, ma, finds }));
+      if (selection) centre(globe, selection.point, store.get().camera.distance);
+    },
+    (ma) => {
+      if (store.get().ma !== ma) store.set((state) => ({ ...state, ma }));
+    },
+  );
+}
+
+export function unfoldTree(
+  root: HTMLElement,
+  globe: EntryGlobe,
+  store: PartContext['store'],
+  hold: () => void,
+  onPlanet?: () => void,
+): Unfold {
+  let current: Selection | null = null;
+  const sites = element('div', { class: 'unfold-sites' });
+  const sky = skyControls(store, globe);
+  root.append(sites, sky.root);
+  const motion = horizon(
+    root,
+    sky,
+    (depth) => {
+      layer.update(depth);
+      if (!depth && !current) root.hidden = true;
+    },
+    () => {
+      hold();
+      focusSite();
+    },
+    focusSite,
+  );
+  const view = treeView(sites, motion, follow);
+  const layer = projection(globe, (host) => {
+    if (current) view.draw(projected(host, current.point, motion.depth()));
+  });
+  navigation(root, motion, () => {
+    sky.stop();
+    onPlanet?.();
+    centre(globe, store.get().camera.target, wholePlanetDistance(root));
+  });
+  function focusSite() {
+    sky.stop();
+    if (current) centre(globe, current.point, store.get().camera.distance);
+  }
+  function follow(node: Lineage, point: TrackPoint) {
+    if (!current) return;
+    sky.stop();
+    const finds = { group: current.lines.id, pbdb: node.pbdb, site: node.track.indexOf(point) };
+    store.set((state) => ({ ...state, finds }));
+    centre(globe, point, store.get().camera.distance);
+  }
+  function clear() {
+    current = null;
+    motion.clear();
+    root.hidden = true;
+  }
   return {
     clear,
     show(lines, finds, ma, open) {
-      const pick = locate(lines, finds, ma);
-      if (!pick) {
+      const node = lines.nodes.find((n) => n.pbdb === finds.pbdb);
+      if (!node) {
         clear();
         return;
       }
-      view.show(pick);
-      layer.update(pick);
+      current = locate(lines, node, finds, ma);
+      if (!current && !motion.depth() && !open) {
+        clear();
+        return;
+      }
+      root.hidden = false;
+      sites.hidden = !current;
+      if (current) view.show(current);
+      sky.show(lines, node, ma, !!current);
+      layer.update(null);
       if (open) motion.travel(1);
     },
   };

@@ -51,13 +51,14 @@ function sample(leaves: Lineage[], picked: number): Lineage[] {
   if (leaves.length <= LIMIT) return leaves;
   const indices = Array.from({ length: LIMIT }, (_, i) => Math.floor((i * leaves.length) / LIMIT));
   const selected = leaves.findIndex((n) => n.index === picked);
-  if (selected >= 0)
+  if (selected >= 0 && !indices.includes(selected))
     indices[Math.min(LIMIT - 1, Math.floor((selected * LIMIT) / leaves.length))] = selected;
   return indices.map((i) => elementAt(leaves, i));
 }
 
-export function crownOf(tree: Lineages, picked: number): Crown {
-  const root = rootFor(tree, picked);
+/** The broad view keeps the chosen genus in the sample even when its family is collapsed. */
+export function crownOf(tree: Lineages, picked: number, whole = false): Crown {
+  const root = rootFor(tree, whole ? -1 : picked);
   const leaves: Lineage[] = [];
   function visit(node: Lineage): void {
     if (isGenus(node)) leaves.push(node);

@@ -203,3 +203,34 @@
 .depth-selection svg {
   color: #ffd078;
 }
+
+/* Draw straight onto the sky over the live Earth. Keep the entire measured scene
+   available for projection so hit targets track the ink as the viewport changes. */
+.depth-sky {
+  position: relative;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+.depth-sky,
+.depth-sky .depth-scene,
+.depth-sky .depth-canvas {
+  width: 100%;
+  height: 100%;
+}
+.depth-sky .depth-canvas {
+  pointer-events: auto;
+}
+.depth-sky .depth-caption,
+.depth-sky .depth-foot {
+  position: absolute;
+  inset-inline: 0;
+  padding: 2px 8px;
+}
+.depth-sky .depth-caption {
+  bottom: 100%;
+}
+.depth-sky .depth-foot {
+  top: 100%;
+}
