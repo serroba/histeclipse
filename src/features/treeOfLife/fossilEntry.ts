@@ -57,11 +57,14 @@ export function fossilEntry(
     role: 'group',
     'aria-label': 'Fossil branches',
   });
-  const { store } = context;
+  const { store, base } = context;
   let view: Unfold | undefined;
   let request = 0;
   let next: ViewState['finds'] = null;
   let orbit: ViewState['finds'] = null;
+  function onPlanet() {
+    orbit = store.get().finds;
+  }
   function failed(error: unknown) {
     context.notify('Could not open the fossil branch: ' + errorMessage(error));
   }
@@ -79,9 +82,7 @@ export function fossilEntry(
     Promise.all([import('./unfold'), load(finds.group)]).then(
       ([module, lines]) => {
         if (ticket !== request) return;
-        view ??= module.unfoldTree(root, globe, store, hold, () => {
-          orbit = store.get().finds;
-        });
+        view ??= module.unfoldTree(root, globe, store, hold, onPlanet, base);
         next = null;
         view.show(lines, finds, ma, open);
       },

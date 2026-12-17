@@ -16,6 +16,7 @@ import { fossilMotion } from './fossilMotion';
 import { fossilPortrait } from './fossilPortrait';
 import './unfold.css';
 import { createFossilSky } from './fossilSky';
+import { createFossilWallpaper } from './fossilWallpaper';
 import { wholePlanetDistance } from './wholePlanet';
 
 export interface Unfold {
@@ -297,15 +298,20 @@ export function unfoldTree(
   store: PartContext['store'],
   hold: () => void,
   onPlanet?: () => void,
+  base = '',
 ): Unfold {
   let current: Selection | null = null;
   const sites = element('div', { class: 'unfold-sites' });
   const sky = skyControls(store, globe);
   root.append(sites, sky.root);
+  const wallpaper = createFossilWallpaper(root, sky.root, base, () => {
+    layer.update(null);
+  });
   const motion = horizon(
     root,
     sky,
     (depth) => {
+      if (!root.classList.contains('in-time')) wallpaper.leave();
       layer.update(depth);
       if (!depth && !current) root.hidden = true;
     },
@@ -317,7 +323,7 @@ export function unfoldTree(
   );
   const view = treeView(sites, motion, follow);
   const layer = projection(globe, (host) => {
-    if (current) view.draw(projected(host, current.point, motion.depth()));
+    if (current) view.draw(wallpaper.project(projected(host, current.point, motion.depth())));
   });
   navigation(root, motion, () => {
     sky.stop();
@@ -331,6 +337,7 @@ export function unfoldTree(
   function follow(node: Lineage, point: TrackPoint) {
     if (!current) return;
     sky.stop();
+    if (point === current.point) wallpaper.recentre();
     const finds = { group: current.lines.id, pbdb: node.pbdb, site: node.track.indexOf(point) };
     store.set((state) => ({ ...state, finds }));
     centre(globe, point, store.get().camera.distance);
@@ -356,6 +363,7 @@ export function unfoldTree(
       root.hidden = false;
       sites.hidden = !current;
       if (current) view.show(current);
+      wallpaper.show(ma, current?.point ?? null);
       sky.show(lines, node, ma, !!current);
       layer.update(null);
       if (open) motion.travel(1);

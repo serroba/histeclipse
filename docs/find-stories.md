@@ -99,6 +99,8 @@ The same panel offers two trips to Snowball Earth. Both Cryogenian visits predat
 
 Open `?ma=69.1&scale=all&layers=fossils&cam=53,-77.8,3&finds=dinosaurs:38613`. Tap the gold Tyrannosaurus or pull it up to unfold the 3D tree above the globe. Release halfway to see the relationship between up to three genera with mapped finds in this interval. Their branching heights in this intermediate view are schematic. Choose **3D through time** to finish unfolding.
 
+Choose **2D map** to see the continents behind the 3D tree. Play or scrub the timeline to move through the same PALEOMAP reconstructions as the atlas, spaced five million years apart. The gold dotted line leads to the selected fossil site. It disappears in intervals with no mapped finds. On narrow screens, swipe the map below the tree to see other regions and tap the coordinates to centre the site. **Globe** restores the curved horizon without changing the age, fossil or angle of the tree.
+
 Choose **Whole planet** at any point in the journey to fit the entire globe on screen at the current age and orientation. Choose **Life** to unfold the same tree again, even at a time with no mapped finds for the selected fossil.
 
 To land at a specific site, select Carnotaurus at the horizon, then tap the gold fossil or pull it down. Earth turns to Patagonia at 69.1 Ma. Enter or Space activates a focused fossil and Escape lowers the tree. With reduced motion, taps move directly to the destination.
