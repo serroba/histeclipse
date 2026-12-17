@@ -3,7 +3,7 @@ import { testSky } from '../../tablets/testSky';
 import { nightRange, SIGMAS } from '../../tablets/dateSensitivity';
 import { investigation } from './investigation';
 import { positionCubits, positionFits } from './check';
-import { NOTE_21_WEST } from './lineThree';
+import { DEGREES_PER_CUBIT } from '../../tablets/tabletSky';
 import { civilDateText } from './verdictText';
 
 function position(id: string, anchors: boolean) {
@@ -30,7 +30,7 @@ it('tests both directions of a one-day Nisannu shift at seven ΔT values through
       expect(r.uncertainty).toBe(463);
       expect(r.deltaT).toBeCloseTo(18260.48 + 463 * sigma, 0);
       expect(r.firstFit).toBeNull();
-      expect(r.min.along > NOTE_21_WEST || r.max.along < NOTE_21_WEST).toBe(true);
+      expect(r.min.along > -DEGREES_PER_CUBIT || r.max.along < -DEGREES_PER_CUBIT).toBe(true);
       samples += r.count;
       west = Math.min(west, r.min.along);
       east = Math.max(east, r.max.along);

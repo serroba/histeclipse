@@ -123,20 +123,11 @@ export function createTabletPanel(handlers: TabletHandlers): TabletPanel {
     element(
       'details',
       { class: 'tablet-notes' },
-      element('summary', {}, 'How do these records compare with the 13 lunar sets?'),
+      element('summary', {}, 'Which observations can we test?'),
       element(
         'p',
         {},
-        element(
-          'a',
-          {
-            href: 'https://wol.jw.org/en/wol/d/r1/lp-e/2011810',
-            target: '_blank',
-            rel: 'noopener noreferrer',
-          },
-          'The Watchtower (2011), notes 17–21',
-        ),
-        ' reports 13 lunar matches for 588/587 BCE. It gives no complete scoring table. This checker tests six Moon positions separately from timings. Counts depend on the chosen rules and are not probabilities.',
+        'We check six Moon positions, seven planet positions, seven time intervals and one calendar clue. Some lines are damaged or name a whole constellation. The count depends on which readings we accept.',
       ),
       element(
         'p',
@@ -178,7 +169,7 @@ export function createTabletPanel(handlers: TabletHandlers): TabletPanel {
     element(
       'div',
       { class: 'tablet-controls' },
-      element('label', {}, anchors, ' Use the 588 BCE dates in note 17'),
+      element('label', {}, anchors, ' Start Nisannu at sunset on 2 May 588 BCE'),
       element('label', {}, eighth, ' Try night 8 instead of 9 on line 3'),
       element('label', {}, 'Evidence ', filter),
     ),
@@ -211,7 +202,7 @@ export function createTabletPanel(handlers: TabletHandlers): TabletPanel {
       'At sunset · ' +
       starts +
       (anchors.checked
-        ? ' · Only these two months are dated in note 17. The leap month is assumed and excluded.'
+        ? ' · This alternative calendar covers these two months only. We exclude the assumed leap month from the score.'
         : '');
     summary.textContent = 'Computing the sky…';
     handlers

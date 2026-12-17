@@ -36,17 +36,17 @@ it('keeps the Moon east and north of β Virginis throughout Nisannu 9, including
   expect(altitudeOf(sky, 'moon', sunset)).toBeGreaterThan(70);
 }, 30000);
 
-it('reaches note 21 longitude only in daylight, with a latitude mismatch and the star below the horizon', () => {
+it('reaches one cubit west only in daylight with the star below the horizon', () => {
   const { star, at, minutes, sunset } = night();
   const minute = longitudeMinute(sky, star, sunset, Math.floor(minutes));
-  expect(minute).toBe(-404);
+  expect(minute).toBe(-420);
   if (minute === null) throw new Error('No crossing');
   const t = at(minute);
   const offset = offsetBetween(sky, 'moon', star, t);
-  expect(offset.along).toBeCloseTo(-(2 + 4 / 60), 2);
-  expect(offset.across).toBeCloseTo(1.15, 2);
-  expect(altitudeOf(sky, star, t)).toBeCloseTo(-2.56, 1);
-  expect(altitudeOf(sky, 'sun', t)).toBeCloseTo(73.14, 1);
+  expect(offset.along).toBeCloseTo(-2.2, 2);
+  expect(offset.across).toBeCloseTo(1.12, 2);
+  expect(altitudeOf(sky, star, t)).toBeCloseTo(-5.71, 1);
+  expect(altitudeOf(sky, 'sun', t)).toBeCloseTo(72.83, 1);
   const earlier = night(true);
   expect(longitudeMinute(sky, star, earlier.sunset, Math.floor(earlier.minutes))).toBeNull();
 });

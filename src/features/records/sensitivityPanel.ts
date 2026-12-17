@@ -106,7 +106,7 @@ function introduction(observation: PositionObservation): HTMLDetailsElement {
           element(
             'p',
             {},
-            'Note 21 reports 2°04′ west and zero latitude difference. The fit column accepts any westward offset up to 4.4°, regardless of latitude.',
+            'Line 3 places the Moon one cubit west of β Virginis. We use 2.2° per cubit. The fit column accepts any westward offset up to 4.4°, regardless of latitude.',
           ),
         ]
       : []),

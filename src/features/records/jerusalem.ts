@@ -5,7 +5,6 @@ import { action, createGuide, type Guide } from './guide';
 import { investigation } from './investigation';
 import { civilDateText } from './verdictText';
 
-const article = 'https://wol.jw.org/en/wol/d/r1/lp-e/2011810';
 const translation = 'https://www.caeno.org/pdf/F019_Translation.pdf';
 const chronicle =
   'https://cojs.org/the_babylonian_chronicle_-chronicle_5-_nebuchadnezzar_besieges_jerusalem-_597_bce/';
@@ -47,7 +46,6 @@ function tablet(): HTMLElement {
       'β Virginis is a star in Virgo. Here “in front” means west along the path of the Sun. A cubit measures about 2.2° across the sky, roughly four Moon widths.',
     ),
     source('Read the diary and editorial notes', translation),
-    source('See the photographed line in The Watchtower', article),
     source('Read the earlier conquest record', chronicle),
   );
 }
@@ -137,7 +135,7 @@ function compare(sky: () => Promise<TabletSky>): HTMLElement {
     output,
     label,
     p(
-      'The 588 BCE calculation uses the May start proposed in The Watchtower. The 568 BCE calculation uses the project’s crescent calendar. Dates are Julian.',
+      'For 588 BCE, we test a calendar that starts the first month at sunset on 2 May. For 568 BCE, the crescent model starts it on 22 April. Count the first sunset as night 1.',
     ),
   );
 }
@@ -180,16 +178,16 @@ function evidence(sky: () => Promise<TabletSky>): HTMLElement {
       'One puzzling line deserves attention. So do the others. On line 12 the scribe puts Mars and Mercury together west of Regulus, another bright star. Their positions help distinguish years when the Moon looks similar.',
     ),
     p(
-      'For a fair full-year comparison, both columns now use the same calendar model and the written ninth night. The May proposal specifies only two month starts, so it has a separate check.',
+      'For a fair full-year comparison, both columns now use the same calendar model and the written ninth night. The alternative May calendar specifies only two month starts, so we test it separately.',
     ),
     scores,
     note(
       'These 21 checks include positions, timings and a calendar clue. Some share a date or assumption. The counts are not probabilities.',
     ),
     p(
-      'The Watchtower reports 13 lunar matches for 588 BCE. This checker scores six lunar positions. The published article gives no complete scoring table, so the two counts cannot be compared directly.',
+      'Six checks concern the Moon’s position. Some other lines name a whole constellation or have missing words. Without a clear point of reference, we leave those lines out.',
     ),
-    source('Examine the argument for 588 BCE', article),
+    source('Compare the records with the diary', translation),
   );
 }
 
@@ -199,17 +197,13 @@ function conclusion(): HTMLElement {
       'The selected observations favour 568/567 BCE for the king’s 37th year. The Moon on the written ninth night still disagrees. Moving it to night 8 improves the fit, but a calculation cannot tell us what the scribe intended.',
     ),
     p(
-      'Jehovah’s Witnesses date the destruction to 607 BCE from their interpretation of seventy years of desolation. Their proposed year 37 begins in 588 BCE. The diary results here weigh against that identification.',
+      'If Jerusalem burned in the king’s 18th year, his 37th year began 19 years later. Starting from 607 BCE gives 588 BCE. That is the date that fits fewer of the diary’s observations.',
     ),
     p(
-      'The conventional chronology connects the destruction to the king’s 18th or 19th year. Counting back 19 or 18 years from 568 BCE gives 587 or 586 BCE. Resolving that difference requires historical evidence about how reigns and years were counted.',
+      'Now work back from 568 BCE. Counting back 19 years gives 587 BCE. Counting back 18 years gives 586 BCE. Which interval applies depends on how the historical sources count the king’s reign.',
     ),
     note(
       'A sky calculation can test a proposed date for the diary. Establishing when Jerusalem burned also requires the historical link between the diary and the destruction.',
-    ),
-    source(
-      'Read the seventy-year argument',
-      'https://www.jw.org/en/library/magazines/wp20111001/When-Was-Ancient-Jerusalem-Destroyed-Part-One/',
     ),
     source('How archaeologists use the destruction date', archaeology),
     source(

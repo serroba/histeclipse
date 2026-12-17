@@ -1,5 +1,6 @@
 import {
   altitudeOf,
+  DEGREES_PER_CUBIT,
   type Body,
   offsetBetween,
   sunriseOn,
@@ -24,9 +25,8 @@ function axis(value: number, positive: string, negative: string): string {
   return `${Math.abs(value).toFixed(2)}° ${value < 0 ? negative : positive}`;
 }
 
-// Note 21 specifies a longitude difference as well as a latitude difference.
-// Find the longitude alone, independently of the app's cubit and fit threshold.
-export const NOTE_21_WEST = -(2 + 4 / 60);
+// Line 3 gives a westward distance without specifying a latitude.
+const WEST = -DEGREES_PER_CUBIT;
 const START_MINUTES = -480;
 
 export function longitudeMinute(
@@ -40,15 +40,13 @@ export function longitudeMinute(
   // The Moon moves east past the star. A wrap from +180 to −180 is not a crossing.
   let low = START_MINUTES;
   let high = endMinutes;
-  if (longitude(low) > NOTE_21_WEST || longitude(high) < NOTE_21_WEST) return null;
+  if (longitude(low) > WEST || longitude(high) < WEST) return null;
   while (high - low > 1) {
     const mid = Math.floor((low + high) / 2);
-    if (longitude(mid) < NOTE_21_WEST) low = mid;
+    if (longitude(mid) < WEST) low = mid;
     else high = mid;
   }
-  return Math.abs(longitude(low) - NOTE_21_WEST) < Math.abs(longitude(high) - NOTE_21_WEST)
-    ? low
-    : high;
+  return Math.abs(longitude(low) - WEST) < Math.abs(longitude(high) - WEST) ? low : high;
 }
 
 function sampleAt(sky: TabletSky, star: Body, minutes: number, start: JulianDay): TimeSample {
@@ -64,10 +62,10 @@ function crossingText(
 ): HTMLElement {
   const finding = element('p');
   if (minute === null) {
-    finding.textContent = 'The Moon does not reach 2°04′ west in this interval.';
+    finding.textContent = 'The Moon does not reach one cubit west in this interval.';
   } else {
     finding.append(
-      jump('Find 2°04′ west', minute),
+      jump('Find one cubit west', minute),
       ' ',
       elapsed(minute),
       ' (nearest minute). Check the latitude and horizon too.',
@@ -126,7 +124,7 @@ export function lineThree(
     element(
       'p',
       {},
-      'Note 21 reports 2°04′ west and 0° north or south for night 9 in 588 BCE. Compare both ecliptic coordinates from Babylon. Negative altitudes are below the geometric horizon.',
+      'Line 3 places the Moon one cubit (about 2.2°) west of the star. The scribe gives no north–south distance. Compare both ecliptic coordinates from Babylon. Negative altitudes are below the geometric horizon.',
     ),
     element(
       'p',

@@ -4,12 +4,12 @@ import type { TabletSky } from '../../tablets/tabletSky';
 import { candidateYear, checkAll, type Candidate, type Observation, type Verdict } from './check';
 import { VAT_4956 } from './vat4956';
 
-// Watchtower, 1 Nov 2011, note 17 gives sunset/morning pairs. The checker stores
-// the morning. Do not extrapolate the two anchors into an undocumented full year.
+// Alternative 588 BCE calendar. Store the mornings after the 2 May and 30 June
+// sunsets. These two month starts do not determine a full year.
 function morning(month: number, day: number): number {
   return julianDay(calendarDateOf(astronomicalYear(-587), month, day, 'julian')) - 1_721_424.5;
 }
-const published: Candidate = {
+const mayCalendar: Candidate = {
   previousLeap: 'Addaru II',
   months: [
     { name: 'Nisannu', start: morning(5, 3) },
@@ -37,7 +37,7 @@ export function investigation(
   },
 ): Investigation {
   const { anchors, eighth, filter } = options;
-  const candidate = anchors ? published : candidateYear(bce, shift);
+  const candidate = anchors ? mayCalendar : candidateYear(bce, shift);
   if (candidate === null)
     throw new Error(`No Babylonian months are computed for ${String(bce)} BCE.`);
   const observations = VAT_4956.filter(

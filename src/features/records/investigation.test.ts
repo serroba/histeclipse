@@ -3,7 +3,7 @@ import { testSky } from '../../tablets/testSky';
 import { investigation } from './investigation';
 import { civilDateText, reasonText } from './verdictText';
 
-it('distinguishes the published sunset dates from a shift of one lunation', () => {
+it('distinguishes the 2 May and 30 June sunsets from a shift of one lunation', () => {
   const options = { anchors: true, eighth: false, filter: 'all' };
   const records = investigation(588, 1, options).check(testSky);
   expect(records).toHaveLength(10);
