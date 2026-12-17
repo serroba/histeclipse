@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, vi } from 'vitest';
-import { findQuestions, type FindJourney } from './findCrossings';
+import { crossingQuery, findQuestions, type FindJourney } from './findCrossings';
 import { crossFind, followFindHistory } from './findHistory';
 import { viewOpener } from '../explore/open';
 import { createStore } from '../state/store';
@@ -75,6 +75,10 @@ describe('Questions between stories', () => {
     const dialog = document.createElement('dialog');
     dialog.close = vi.fn();
     followFindHistory(window, dialog, pick);
+    for (const state of [null, 42, {}, { storyFind: false }]) {
+      window.dispatchEvent(new PopStateEvent('popstate', { state }));
+    }
+    expect(pick).not.toHaveBeenCalled();
     const [q] = findQuestions('feathers', 'archaeopteryx-berlin', 147.1, (j) => {
       crossFind(history, opener, pick, j);
     });
@@ -90,4 +94,15 @@ describe('Questions between stories', () => {
     expect(store.get().layers).toEqual(new Set(['feathers', 'impacts']));
     sync.dispose();
   });
+});
+
+it('does not carry an old time window into the whale story', () => {
+  const [question] = findQuestions('tetrapods', 'acanthostega', null, (journey) => {
+    const query = new URLSearchParams(crossingQuery('ma=361.1&dw=360,362', journey));
+    expect(query.get('layers')).toBe('seaReturns');
+    expect(query.has('dw')).toBe(false);
+    expect(query.get('ma')).toBe('49');
+  });
+  expect(question?.label).toContain('whale');
+  question?.run();
 });
