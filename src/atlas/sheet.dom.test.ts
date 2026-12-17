@@ -180,11 +180,18 @@ it('paints sea and land and ignores stale terrain responses', async () => {
     await vi.waitFor(() => {
       expect(dialog.textContent).toContain('70 Ma');
     });
+    const lastGrid = ctx.drawImage.mock.calls.at(-1)?.[0] as HTMLCanvasElement;
+    expect(lastGrid).toBeInstanceOf(HTMLCanvasElement);
+    ctx.drawImage.mockClear();
     decode.mockRejectedValueOnce(new Error('offline'));
     sheet.render({ ...state, ma: 90 }, [], null);
+    // The earlier geography remains visible only while the new one is pending.
+    expect(ctx.drawImage.mock.calls.at(-1)?.[0]).toBe(lastGrid);
+    ctx.drawImage.mockClear();
     await vi.waitFor(() => {
       expect(dialog.textContent).toContain('Geography unavailable');
     });
+    expect(ctx.drawImage).not.toHaveBeenCalled();
   } finally {
     dialog.remove();
     context.mockRestore();

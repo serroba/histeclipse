@@ -40,7 +40,7 @@ export function pairMap(
   root: HTMLElement;
   globe: () => boolean;
   dispose: () => void;
-  update: (pair: Pair, age: number) => void;
+  update: (pair: Pair, age: number, scrub: boolean) => void;
 } {
   const canvas = element('canvas', { class: 'lineages-map', 'data-testid': 'pair-map' });
   const note = element('p', { class: 'lineages-map-caption' });
@@ -96,13 +96,14 @@ export function pairMap(
       observer.disconnect();
       map.reset();
     },
-    update(next: Pair, age: number) {
+    update(next: Pair, age: number, scrub: boolean) {
       if (next !== pair) map.reset();
       pair = next;
       now = pairMoment(pair, age);
       detail.textContent = '';
       note.textContent = siteCounts(pair, age);
-      controls.show(globe, now);
+      // Keep the camera still during a drag, even as the nearest fossil changes.
+      if (!scrub) controls.show(globe, now);
       map.load(age);
       draw();
     },

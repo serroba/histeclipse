@@ -5,14 +5,11 @@
  */
 
 import { coordinates, terrainPainter, type Camera, type Project } from './lineageWorld';
+import { reliefTransition, terrainGrids } from './reliefTransition';
 import { reliefCache } from './lineageRelief';
 import { isWithin, sitesAt, type Place } from '../../data/lineages';
 import { elementAt } from '../../util/arrays';
 import { colourOf, fit, NEAR, type Moment } from './lineagesTree';
-
-/** The elevation maps' step and reach (Ma), as `public/data/paleodem/` holds them. */
-const MAP_STEP_MA = 5;
-const MAP_REACH_MA = 540;
 
 export interface MomentMap {
   /** Show the elevation map of the step `ma` is in, once it has loaded. */
@@ -33,42 +30,22 @@ export function createMomentMap(
   camera: Camera,
   overlay?: (ctx: CanvasRenderingContext2D, project: Project) => void,
 ): MomentMap {
-  /** The maps of each moment, coloured, as they load; and the step shown. */
-  const maps = reliefCache();
-  let image: HTMLCanvasElement | null = null;
-  let step = -1;
-
   let previous: Moment | undefined;
   let size = '';
   const terrain = terrainPainter();
+  const refresh = () => {
+    previous = undefined;
+    loaded();
+  };
+  const blend = reliefTransition(canvas, refresh);
+  const grids = terrainGrids(canvas, floorUrl, refresh, blend, reliefCache());
   return {
     load(ma) {
-      const wanted = Math.min(
-        MAP_REACH_MA,
-        Math.max(0, Math.round(ma / MAP_STEP_MA) * MAP_STEP_MA),
-      );
-      if (wanted === step) return;
-      previous = undefined;
-      step = wanted;
-      delete canvas.dataset['grid'];
-      image = null;
-      maps(floorUrl(wanted)).then(
-        (painted) => {
-          if (step !== wanted) return;
-          previous = undefined;
-          image = painted;
-          canvas.dataset['grid'] = String(painted.width) + '×' + String(painted.height);
-          loaded();
-        },
-        () => {
-          // Keep the sites without showing the wrong geography.
-        },
-      );
+      grids.load(ma);
     },
     reset() {
       previous = undefined;
-      step = -1;
-      image = null;
+      grids.reset();
     },
     draw(moment) {
       const context = fit(canvas);
@@ -90,7 +67,9 @@ export function createMomentMap(
       if (size === nextSize && previous && sameSites(previous, moment)) return;
       previous = moment;
       size = nextSize;
+      const image = grids.current();
       terrain(context, image, camera, width, height);
+      if (image) blend.composite(context, size);
       const project = coordinates(width, height, camera);
       if (overlay) overlay(context, project);
       else drawSites(context, moment, project);

@@ -49,3 +49,86 @@ test('scrubbing reuses the fan and updates the map when its fossil interval chan
   expect(samples).toEqual({ repeated: { copies: 2, repaints: 0 }, copies: 4, repaints: 1 });
   await expect(page.getByTestId('lineages-canvas')).toHaveAttribute('data-ma', '15.0');
 });
+
+test('scrubbing retains visible terrain until the latest grid arrives on map and globe @mobile', async ({
+  page,
+}) => {
+  test.slow();
+  await page.goto('./?lineages=3d:mammals:40675@10');
+  await globeRendered(page);
+  const map = page.getByTestId('lineages-map');
+  await expect(map).toHaveAttribute('data-terrain-ma', '10');
+  const slider = page.getByTestId('lineages-slider');
+  const world = page.getByRole('group', { name: 'Fossil geography' });
+  for (const [blocked, target] of [
+    [25, 40],
+    [15, 30],
+  ] as const) {
+    let release: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const url = '**/paleodem/' + String(blocked) + '.png';
+    await page.route(url, async (route) => {
+      await held;
+      await route.continue();
+    });
+    const request = page.waitForRequest(url);
+    await slider.fill(String(-blocked));
+    await request;
+    try {
+      await expect(map).toHaveAttribute('aria-busy', 'true');
+      // Exclude the dark background and sparse fossil pins. Even the globe
+      // covers most of the central half of the canvas with land or ocean.
+      const coverage = await map.evaluate((canvas: HTMLCanvasElement) => {
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('Missing map');
+        const { width: w, height: h } = canvas;
+        const pixels = ctx.getImageData(
+          Math.floor(w / 4),
+          Math.floor(h / 4),
+          Math.floor(w / 2),
+          Math.floor(h / 2),
+        ).data;
+        let painted = 0;
+        for (let i = 2; i < pixels.length; i += 64) if ((pixels[i] ?? 0) > 38) painted++;
+        return (painted * 64) / pixels.length;
+      });
+      expect(coverage).toBeGreaterThan(0.6);
+      await slider.fill(String(-target));
+      await expect(map).toHaveAttribute('data-terrain-ma', String(target));
+    } finally {
+      release();
+    }
+    await page.unroute(url);
+    if (target === 40) {
+      await world.getByRole('button', { name: 'Globe' }).click();
+      await expect(map).toHaveCSS('aspect-ratio', '1 / 1');
+    }
+    await expect(map).toHaveAttribute('data-terrain-ma', String(target));
+  }
+});
+
+test('rapid reversals finish on the requested native grid @mobile', async ({ page }) => {
+  await page.goto('./?lineages=mammals@10');
+  await globeRendered(page);
+  const map = page.getByTestId('lineages-map');
+  await expect(map).toHaveAttribute('data-terrain-ma', '10');
+  const gaps = await page
+    .getByTestId('lineages-slider')
+    .evaluate(async (slider: HTMLInputElement) => {
+      const canvas = document.querySelector<HTMLCanvasElement>('.lineages-map');
+      if (!canvas) throw new Error('Missing fossil map');
+      let empty = 0;
+      for (const age of [15, 20, 25, 30, 35, 40, 35, 30, 25, 20, 15, 10, 15, 20, 25]) {
+        await new Promise(requestAnimationFrame);
+        slider.value = String(-age);
+        slider.dispatchEvent(new Event('input', { bubbles: true }));
+        if (canvas.dataset['grid'] === undefined) empty++;
+      }
+      return empty;
+    });
+  expect(gaps).toBe(0);
+  await expect(map).toHaveAttribute('data-terrain-ma', '25');
+  await expect(map).toHaveAttribute('data-grid', '1801×901');
+});

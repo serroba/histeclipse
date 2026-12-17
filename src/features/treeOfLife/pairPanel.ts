@@ -61,7 +61,7 @@ function rails(old: number, young: number, left: number[], right: number[]) {
   tracks.append(cursor);
   return { tracks, cursor, position };
 }
-function timeline(pair: Pair, age: number, jump: (ma: number) => void) {
+function timeline(pair: Pair, age: number, jump: (ma: number, scrub?: boolean) => void) {
   const [a, b] = pair;
   const left = bins(a),
     right = bins(b);
@@ -93,7 +93,7 @@ function timeline(pair: Pair, age: number, jump: (ma: number) => void) {
     ),
   );
   range.oninput = () => {
-    jump(roundMa(-Number(range.value)));
+    jump(roundMa(-Number(range.value)), true);
   };
   for (const [i, control] of Array.from(list.children).entries()) {
     const date = elementAt(options, i);
@@ -221,10 +221,10 @@ function explorer(
     pair = next;
     chooseBranches(branches, pair, render, follow);
     const time = timeline(pair, age, update);
-    function update(ma: number) {
+    function update(ma: number, scrub = false) {
       age = ma;
       time.update(ma);
-      world.update(pair, ma);
+      world.update(pair, ma, scrub);
     }
     content.replaceChildren(
       element('div', { class: 'pair-ancestor' }, sharedGroup(pair)),
