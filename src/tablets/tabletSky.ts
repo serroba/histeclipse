@@ -45,6 +45,7 @@ export interface TabletSky {
   readonly stars: ReadonlyMap<number, StarMotion>;
   /** ΔT in seconds at a moment. */
   deltaT(jd: JulianDay): number;
+  uncertaintySeconds(jd: JulianDay): number;
   readonly place: GeoPoint;
 }
 

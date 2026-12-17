@@ -21,6 +21,7 @@ import {
   lunarSix,
   type LunarSix,
   offsetBetween,
+  type Offset,
   sunriseOn,
   sunsetOn,
   type TabletSky,
@@ -46,7 +47,7 @@ interface Dated {
   readonly text: string;
 }
 
-interface PositionObservation extends Dated {
+export interface PositionObservation extends Dated {
   readonly kind: 'position';
   readonly watch: Watch;
   readonly body: Exclude<Body, { readonly star: number }>;
@@ -114,12 +115,10 @@ export function momentOf(
 }
 
 /** The computed value of a position, in cubits, signed so that positive agrees with the text. */
-function positionCubits(
-  sky: TabletSky,
+export function positionCubits(
   observation: PositionObservation,
-  moment: JulianDay,
+  { along, across }: Offset,
 ): number {
-  const { along, across } = offsetBetween(sky, observation.body, observation.reference, moment);
   switch (observation.relation) {
     case 'in front of':
       return -along / DEGREES_PER_CUBIT;
@@ -134,7 +133,7 @@ function positionCubits(
   }
 }
 
-function positionFits(observation: PositionObservation, cubits: number): boolean {
+export function positionFits(observation: PositionObservation, cubits: number): boolean {
   if (observation.relation === 'near') return cubits <= (observation.cubits ?? NEAR_CUBITS);
   if (cubits <= 0) return false;
   return (
@@ -175,7 +174,13 @@ function computeOn(
   const moment = momentOf(sky, observation.watch, start, day);
   if (moment === null) return null;
   const date = observation.watch === 'morning' ? start + day - 1 : start + day - 2;
-  return { date, computed: positionCubits(sky, observation, moment) };
+  return {
+    date,
+    computed: positionCubits(
+      observation,
+      offsetBetween(sky, observation.body, observation.reference, moment),
+    ),
+  };
 }
 
 /** Check one observation against a candidate year. */

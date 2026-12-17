@@ -58,6 +58,7 @@ export function mountRecords(context: RecordsContext): RecordsPart {
       planets,
       stars: starsByNumber(catalogue.stars),
       deltaT: (jd) => context.deltaT().seconds(jd),
+      uncertaintySeconds: (jd) => context.deltaT().uncertaintySeconds(jd),
       place: BABYLON,
     }));
     tabletSkyLoading.catch(() => {

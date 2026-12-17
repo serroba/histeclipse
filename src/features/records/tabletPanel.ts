@@ -5,6 +5,7 @@
 
 import type { Verdict } from './check';
 import type { TabletSky } from '../../tablets/tabletSky';
+import { sensitivityPanel } from './sensitivityPanel';
 import { lineThree, type TimeSample } from './lineThree';
 import { investigation } from './investigation';
 import { civilDateText, computedText, recordedText, reasonText } from './verdictText';
@@ -261,6 +262,14 @@ export function createTabletPanel(handlers: TabletHandlers): TabletPanel {
               handlers.go(verdict, sample);
             }),
           );
+        }
+        if (
+          observation.kind === 'position' &&
+          verdict.date !== null &&
+          observation.days[0] === observation.days[1]
+        ) {
+          const evening = verdict.date - (observation.watch === 'morning' ? 1 : 0);
+          row.append(sensitivityPanel(sky, observation, evening));
         }
         return row;
       }),

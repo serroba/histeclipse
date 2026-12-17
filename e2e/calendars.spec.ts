@@ -120,6 +120,29 @@ test('VAT 4956 can be checked against two candidate years, record by record', as
   await page.getByRole('button', { name: 'Back to the tablet' }).click();
   await expect(moon).toBeFocused();
   await expect(offsets).toContainText('1 min after sunset');
+  const comparisons = page.locator('.tablet-sensitivity').first();
+  await comparisons.getByText('Compare dates and ΔT').click();
+  await expect(comparisons).toContainText('11 May 588 BCE · 0 of 7 trials allow a fit', {
+    timeout: 30000,
+  });
+  await comparisons.getByText('10 May 588 BCE · 0 of 7 trials allow a fit').click();
+  await expect(comparisons.locator('tbody:visible tr')).toHaveCount(7);
+  await expect(comparisons).toContainText('0.32 to 5.25');
+  await expect(comparisons).toContainText('1σ ≈ 463 seconds');
+  const date = comparisons.getByLabel('Julian sunset date in BCE');
+  await date.fill('588-02-31');
+  await date.press('Enter');
+  await expect(comparisons.getByRole('alert')).toContainText('Enter a valid Julian date');
+  await date.fill('568-04-29');
+  await date.press('Enter');
+  await expect(comparisons).toContainText('29 Apr 568 BCE · 7 of 7 trials allow a fit', {
+    timeout: 30000,
+  });
+  await comparisons.getByRole('button', { name: 'Recheck every minute' }).click();
+  await expect(comparisons).toContainText('Sampled every minute from sunset', { timeout: 45000 });
+  await expect(comparisons).toContainText('10 May 588 BCE · 0 of 7 trials allow a fit');
+  await expect(comparisons).toContainText('29 Apr 568 BCE · 7 of 7 trials allow a fit');
+  await expect(moon).toContainText('10 May 588 BCE');
   await evidence.selectOption('planet');
   await expect(page.locator('[data-record="III-1-mars"]')).toContainText('30 Jun 588 BCE');
   await evidence.selectOption('all');

@@ -26,7 +26,7 @@ function axis(value: number, positive: string, negative: string): string {
 
 // Note 21 specifies a longitude difference as well as a latitude difference.
 // Find the longitude alone, independently of the app's cubit and fit threshold.
-const WEST = -(2 + 4 / 60);
+export const NOTE_21_WEST = -(2 + 4 / 60);
 const START_MINUTES = -480;
 
 export function longitudeMinute(
@@ -40,13 +40,15 @@ export function longitudeMinute(
   // The Moon moves east past the star. A wrap from +180 to −180 is not a crossing.
   let low = START_MINUTES;
   let high = endMinutes;
-  if (longitude(low) > WEST || longitude(high) < WEST) return null;
+  if (longitude(low) > NOTE_21_WEST || longitude(high) < NOTE_21_WEST) return null;
   while (high - low > 1) {
     const mid = Math.floor((low + high) / 2);
-    if (longitude(mid) < WEST) low = mid;
+    if (longitude(mid) < NOTE_21_WEST) low = mid;
     else high = mid;
   }
-  return Math.abs(longitude(low) - WEST) < Math.abs(longitude(high) - WEST) ? low : high;
+  return Math.abs(longitude(low) - NOTE_21_WEST) < Math.abs(longitude(high) - NOTE_21_WEST)
+    ? low
+    : high;
 }
 
 function sampleAt(sky: TabletSky, star: Body, minutes: number, start: JulianDay): TimeSample {
