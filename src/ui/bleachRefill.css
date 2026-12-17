@@ -1,0 +1,88 @@
+/* Luminescence's clock, played (#1492; #382: CSS beside the code it styles): a grain emptied by
+   daylight or a fire, then buried and filling, with a gauge of what it has stored. */
+.bleach-drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-size: 9px;
+}
+
+.bleach-drawing .bleach-sky {
+  fill: rgb(70 110 160 / 0.5);
+}
+
+.bleach-drawing .bleach-sun {
+  fill: rgb(255 214 90);
+  transition: opacity 0.4s;
+}
+
+.bleach-drawing .bleach-fire {
+  fill: rgb(255 140 60);
+  transition: opacity 0.4s;
+}
+
+.bleach-drawing .is-gone {
+  opacity: 0.15;
+}
+
+.bleach-drawing .bleach-ground {
+  fill: rgb(120 95 70);
+}
+
+.bleach-drawing .bleach-cover {
+  fill: rgb(150 120 85);
+}
+
+.bleach-drawing .bleach-grain {
+  fill: rgb(240 230 210);
+  stroke: rgb(255 214 90 / var(--glow, 0));
+  stroke-width: 3;
+}
+
+.bleach-drawing .bleach-gauge {
+  fill: none;
+  stroke: rgb(220 225 235 / 0.6);
+}
+
+.bleach-drawing .bleach-level {
+  fill: rgb(255 214 90 / 0.8);
+}
+
+.bleach-drawing .bleach-label,
+.bleach-drawing .bleach-tick {
+  fill: rgb(220 225 235 / 0.8);
+}
+
+.bleach-drawing .bleach-label {
+  text-anchor: middle;
+}
+
+.bleach-control {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 10px 0;
+  font-size: 13px;
+}
+
+.bleach-play {
+  min-width: 64px;
+  min-height: 32px;
+}
+
+.bleach-slider {
+  flex: 1;
+  min-height: 32px;
+}
+
+.bleach-reading {
+  margin: 4px 10px 8px;
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bleach-drawing .bleach-sun,
+  .bleach-drawing .bleach-fire {
+    transition: none;
+  }
+}
