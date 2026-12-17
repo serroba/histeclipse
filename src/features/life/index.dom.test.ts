@@ -84,7 +84,16 @@ function mount(over: Served = {}, playing = false, stories: readonly FinderStory
   const [flyTo, playFrom, notify, stopPlay] = [vi.fn(), vi.fn(), vi.fn(), vi.fn()];
   // The history's step, and what the view was when it was taken: the one Back returns to.
   const steps: ViewState[] = [];
-  const step = vi.fn(() => steps.push(store.get()));
+  // The history as the part touches it, in order: steps taken, steps joined, deep time entered.
+  const history: string[] = [];
+  const step = vi.fn((joined?: boolean) => {
+    if (joined === true) {
+      history.push('join');
+      return;
+    }
+    history.push('step');
+    steps.push(store.get());
+  });
   const why = vi.fn<(id: string, label: string) => HTMLElement>(() => {
     const mark = document.createElement('button');
     mark.className = 'why-mark';
@@ -105,6 +114,7 @@ function mount(over: Served = {}, playing = false, stories: readonly FinderStory
     globe: { addLayer: () => ({ update }), flyTo },
     deepTime: {
       enterDeepTime: (ma: number) => {
+        history.push('enter');
         store.set((state) => ({ ...state, ma }));
       },
       playFrom,
@@ -134,6 +144,7 @@ function mount(over: Served = {}, playing = false, stories: readonly FinderStory
     playFrom,
     stopPlay,
     steps,
+    history,
     notify,
     why,
     one,
@@ -696,6 +707,19 @@ describe('a story begun is a step Back undoes (#1634)', () => {
     mounted.one('.life-finder [data-story="feathers"]')?.click();
     expect(mounted.steps.map((state) => state.explore)).toEqual(['eclipse-of-thales']);
     expect(mounted.store.get().layers.has('feathers')).toBe(true);
+  });
+
+  it('Given the finder, When an animal is chosen, Then the view before it is a step, and deep time entered once its file has come joins that step', async () => {
+    const mounted = mount();
+    mounted.store.set((state) => ({ ...state, explore: 'eclipse-of-thales' }));
+    const [lion] = await find(mounted, 'lion');
+    lion?.click();
+    expect(mounted.steps.map((state) => [state.explore, state.life])).toEqual([
+      ['eclipse-of-thales', null],
+    ]);
+    await vi.waitFor(() => {
+      expect(mounted.history).toEqual(['step', 'join', 'enter']);
+    });
   });
 });
 

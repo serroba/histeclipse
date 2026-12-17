@@ -65,6 +65,17 @@ export type FindFigure =
       readonly shows: string;
     }
   | {
+      /** A museum photograph, downloaded unchanged with its own rights statement. */
+      readonly collection: SourceId;
+      readonly institution: string;
+      readonly licenceUrl: string;
+      readonly crop: string;
+      readonly creator: string;
+      readonly licence: OpenLicence;
+      readonly original: string;
+      readonly shows: string;
+    }
+  | {
       /** No free picture: the figure in its paper, linked. */
       readonly paper: SourceId;
       readonly figure: string;
@@ -106,6 +117,21 @@ export function figureContent(
         credit: `${shortened(file.artist)}, ${file.licence}, via Wikimedia Commons`,
       },
       links: [{ label: 'The picture on Wikimedia Commons', href: file.filePage }],
+    };
+  }
+  if ('collection' in figure) {
+    const collection = SOURCES[figure.collection];
+    return {
+      image: {
+        src: `${base}pictures/finds/${figure.crop}`,
+        alt: figure.shows,
+        credit: `Photo: ${figure.creator}, ${figure.licence}, via ${figure.institution}; unmodified.`,
+      },
+      links: [
+        { label: collection.name, href: collection.url },
+        { label: 'View the museum photograph at full size', href: figure.original },
+        { label: `Image licence: ${figure.licence}`, href: figure.licenceUrl },
+      ],
     };
   }
   const paper = SOURCES[figure.paper];

@@ -40,6 +40,7 @@ describe('“How feathers evolved”, the feathered animals’ figure (#1575)', 
       'Closed vanes (stage IV)',
       'Asymmetric vanes (stage V)',
       'Feathers, too faint to type',
+      'Feathers, stage not assigned',
       'Indirect evidence',
       'Argued to be feathers',
     ]);
@@ -88,7 +89,7 @@ describe('“How feathers evolved”, the feathered animals’ figure (#1575)', 
     const at124 = cursor()?.getAttribute('x1');
     expect(Number(at124)).toBeGreaterThan(Number(at160));
     expect(cursor()?.getAttribute('display')).toBeNull();
-    figure.update({ ma: 30, ages: AGES });
+    figure.update({ ma: 300, ages: AGES });
     expect(cursor()?.getAttribute('display')).toBe('none');
   });
 

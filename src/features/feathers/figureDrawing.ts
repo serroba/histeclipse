@@ -1,6 +1,6 @@
 /**
  * "How feathers evolved" (#1575), its tree through time: the branches the finds sit on, the axis
- * from 260 to 60 million years ago, where feathers began both ways, the moment's cursor, and the
+ * from 260 to 0 million years ago, where feathers began both ways, the moment's cursor, and the
  * finds' dots, each opening its card. Drawn as every story's tree is (`ui/storyTreeDrawing.ts`);
  * what is the feathers' own is the two readings of where they began, drawn over the axis.
  */
@@ -80,7 +80,7 @@ export function featherTreeDrawing(pick: (id: string) => void): TreeDrawing {
     overlay: origins,
     text: (dots) =>
       [
-        'A simplified tree through time, 260 to 60 million years ago: pterosaurs, ornithischians and theropods; within theropods, megalosauroids and coelurosaurs; within coelurosaurs, compsognathids, therizinosaurs, alvarezsaurs, oviraptorosaurs and paravians; within paravians, dromaeosaurs, troodontids, other paravians and avialans.',
+        'A simplified tree through time, 260 to 0 million years ago: pterosaurs, ornithischians and theropods; within theropods, megalosauroids and coelurosaurs; within coelurosaurs, compsognathids, therizinosaurs, alvarezsaurs, oviraptorosaurs and paravians; within paravians, dromaeosaurs, troodontids, other paravians and avialans.',
         rowsInWords(TREE, dots, NAMES),
         'Where feathers began, both ways: one origin at the root, about 250 to 245 million years ago, before the three split; or separate origins on each of the three, 212 to 190 million years ago.',
       ]

@@ -87,18 +87,18 @@ describe('the feathered animals’ tree through time (#1575)', () => {
     expect(rowDepth('avialans')).toBe(3);
   });
 
-  it('runs from 260 Ma at the left to 60 Ma at the right, a tick every 20', () => {
-    expect(axisTicks()).toEqual([260, 240, 220, 200, 180, 160, 140, 120, 100, 80, 60]);
+  it('runs from 260 Ma at the left to 0 Ma at the right, a tick every 20', () => {
+    expect(axisTicks()).toEqual([260, 240, 220, 200, 180, 160, 140, 120, 100, 80, 60, 40, 20, 0]);
     expect(axisFraction(260)).toBe(0);
-    expect(axisFraction(60)).toBe(1);
-    expect(axisFraction(160)).toBe(0.5);
+    expect(axisFraction(0)).toBe(1);
+    expect(axisFraction(130)).toBe(0.5);
   });
 
   it('marks the moment shown only where the axis reaches', () => {
     expect(cursorMa(124)).toBe(124);
     expect(cursorMa(260)).toBe(260);
     expect(cursorMa(300)).toBeNull();
-    expect(cursorMa(30)).toBeNull();
+    expect(cursorMa(-1)).toBeNull();
     expect(cursorMa(null)).toBeNull();
   });
 

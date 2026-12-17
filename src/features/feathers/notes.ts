@@ -9,7 +9,7 @@
 import type { Claim } from './finds';
 
 export interface StoryNote {
-  readonly id: 'where' | 'before-flight' | 'colour' | 'unread';
+  readonly id: 'where' | 'polar-australia' | 'sydney' | 'before-flight' | 'colour' | 'unread';
   readonly title: string;
   readonly claims: readonly Claim[];
 }
@@ -30,6 +30,30 @@ export const STORY_NOTES: readonly StoryNote[] = [
       {
         text: 'Older feathers may simply not have kept: “No dinosaur skin impressions (except footprints) are known from the Late Triassic and they are rare from the Early–Middle Jurassic”, when such lake beds are scarce. So the finds begin at 168 million years ago, though feathers may be far older.',
         sources: ['barrett2015'],
+      },
+    ],
+  },
+  {
+    id: 'polar-australia',
+    title: 'Feathers in polar Australia',
+    claims: [
+      {
+        text: 'Koonwarra’s ancient lakes preserved a range of feathers beyond the southern polar circle. Explore P 250624 on the tree for a photograph and its Museums Victoria collection record; an isolated feather does not identify the species that carried it.',
+        sources: ['mvKoonwarra', 'mvKoonwarraSpecimen'],
+      },
+      {
+        text: 'Read the research behind the assemblage, and the Australian Museum’s introduction to bird-like dinosaurs. The Koonwarra paper’s full text was not available here; the account above follows Museums Victoria, supported by the paper’s accessible abstract and the researchers’ announcement.',
+        sources: ['kundrat2020', 'amBirdLikeDinosaurs', 'uuPolarFeathers'],
+      },
+    ],
+  },
+  {
+    id: 'sydney',
+    title: 'A rainforest feather in Sydney’s collection',
+    claims: [
+      {
+        text: 'The Australian Museum holds AM F.145096 from McGraths Flat, NSW. Its symmetrical vanes and fine branches suggest a contour feather from a small bird. Find it near the recent end of the tree, about 11–16 million years ago; its photograph is Fig. 4A of the open research paper, not a reconstruction.',
+        sources: ['mccurry2022', 'amMcGrathsFlat'],
       },
     ],
   },
