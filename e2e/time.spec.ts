@@ -321,3 +321,47 @@ test('the year turns on a wheel kept to the era, and can still be typed @accepta
   });
   expect(problems).toEqual([]);
 });
+
+for (const { width, height } of [
+  { width: 360, height: 780 },
+  { width: 412, height: 915 },
+]) {
+  test(`in a ${String(width)}×${String(height)} window with a mouse, every preset is on screen and picking one leaves the page in place (#1823)`, async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== 'desktop', 'a mouse, no touch');
+    const problems = collectProblems(page);
+    await page.setViewportSize({ width, height });
+    await page.goto('./?t=2024-04-08T18:17');
+    await globeRendered(page);
+    const presets = page
+      .getByRole('group', { name: 'Time range presets' })
+      .filter({ visible: true })
+      .getByRole('button');
+    const placed = (): Promise<{ scrollLeft: number; off: string[] }> =>
+      page.evaluate(() => ({
+        scrollLeft: document.scrollingElement?.scrollLeft ?? 0,
+        off: [...document.querySelectorAll('.time-scale .time-option')]
+          .filter((each) => {
+            const box = each.getBoundingClientRect();
+            return box.width > 0 && (box.left < 0 || box.right > window.innerWidth);
+          })
+          .map((each) => each.textContent.trim()),
+      }));
+    await expect(presets).toHaveCount(5);
+    for (let at = 0; at < 5; at += 1) {
+      // A short window's chip folds the presets away; it opens them first.
+      const chip = page.locator('.time-scale-chip').filter({ visible: true });
+      if ((await chip.count()) > 0) await chip.click();
+      // Picked by place, not name: at 360 px Industrial era drops its "era" (#1440).
+      const preset = presets.nth(at);
+      const name = (await preset.textContent()) ?? '';
+      await test.step(`When they pick ${name}, the page stays put and every preset is in view`, async () => {
+        await preset.click();
+        await expect(presets.nth(at)).toHaveAttribute('aria-pressed', 'true');
+        expect(await placed()).toEqual({ scrollLeft: 0, off: [] });
+      });
+    }
+    expect(problems).toEqual([]);
+  });
+}
