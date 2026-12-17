@@ -78,3 +78,24 @@ test('change event durations and the Passover dates independently @mobile', asyn
   await expect(cards.first()).toContainText('11 days too late');
   await expect(page.getByLabel('Passover shift in 4 BCE')).toHaveValue('0');
 });
+
+test('move from the comparison into Earth and Sky and back @mobile', async ({ page }) => {
+  await page.goto('./#investigations/herod');
+  const main = page.getByRole('main');
+  await expect(main).toBeVisible();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  const slider = main.getByRole('slider');
+  await slider.fill('165');
+  await main.getByLabel('Eclipse to explore').selectOption('1');
+  await main.getByRole('button', { name: 'Earth', exact: true }).click();
+  await expect(page.getByTestId('globe')).toBeVisible();
+  await expect(page).toHaveURL(/mode=globe.*t=0000-01-09.*cam=31.7780,35.2350/);
+  await page.getByRole('link', { name: 'Compare Herod’s eclipses' }).click();
+  await expect(slider).toHaveValue('165');
+  await main.getByLabel('Eclipse to explore').selectOption('4');
+  await main.getByRole('button', { name: 'Sky', exact: true }).click();
+  await expect(page).toHaveURL(/mode=sky.*t=-0003-03-13/);
+  await expect(main).toHaveCount(0);
+  await page.goBack();
+  await expect(slider).toHaveValue('165');
+});

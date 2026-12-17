@@ -3,7 +3,7 @@ import { copyFrom } from '../../ui/whySources';
 import './guide.css';
 
 export interface Stage {
-  readonly label: string;
+  readonly heading: HTMLElement;
   readonly nav: HTMLElement;
   readonly host: HTMLElement;
   enter(): void;
@@ -19,6 +19,7 @@ export interface Chapter {
 }
 
 export interface Guide {
+  readonly resume: HTMLAnchorElement;
   readonly dialog: HTMLDialogElement;
   readonly open: () => void;
   followLink(): void;
@@ -42,17 +43,15 @@ export function createGuide(
   let root = '#investigations/' + id;
   const progress = element('span');
   const body = element('section', { class: 'case-body' });
-  const share = action('Copy link', () => {
-    copyFrom(share, location.origin + location.pathname + location.hash);
-  });
+  const share = copyLink();
   const quit = action('Close', () => {
     dialog.close();
   });
-  const brand = element('strong');
+
   const dialog = element(
     'dialog',
     { class: 'case-guide', 'aria-labelledby': 'case-title' },
-    element('header', {}, brand, share, quit),
+    element('header', {}, element('strong', {}, 'Historical investigations'), share, quit),
     body,
   );
   const previous = action('← Back', () => {
@@ -63,7 +62,7 @@ export function createGuide(
   });
   next.className = 'case-next';
   dialog.append(element('footer', {}, previous, progress, next));
-  const setStage = stageManager(dialog, body, brand);
+  const stage = stageManager(dialog);
   let index = 0;
   function show(at: number): void {
     const chapter = chapters[at];
@@ -71,16 +70,15 @@ export function createGuide(
     index = at;
     const hash = root + (at === 0 ? '' : '/' + chapter.slug);
     history.replaceState(history.state, '', hash);
+    const target = stage.show(chapter.stage, hash) ?? body;
     const title = element('h1', { id: 'case-title', tabindex: '-1' }, chapter.title);
-    body.replaceChildren(title, chapter.content());
-    body.dataset['chapter'] = chapter.slug;
+    target.replaceChildren(title, chapter.content());
+    target.dataset['chapter'] = chapter.slug;
+    target.scrollTop = 0;
+    if (!chapter.stage && !dialog.open) dialog.showModal();
     previous.hidden = at === 0;
     progress.textContent = String(at + 1) + ' / ' + String(chapters.length);
     next.textContent = chapter.next + ' →';
-    if (!dialog.open) dialog.showModal();
-    setStage(chapter.stage, hash);
-    dialog.scrollTop = 0;
-    body.scrollTop = 0;
     title.focus({ preventScroll: true });
   }
   function followLink(): void {
@@ -94,16 +92,20 @@ export function createGuide(
     else if (location.hash.startsWith(root + '/')) {
       const at = chapters.findIndex((c) => location.hash === root + '/' + c.slug);
       show(Math.max(0, at));
-    } else if (dialog.open) dialog.close();
+    } else {
+      stage.leave();
+      if (dialog.open) dialog.close();
+    }
   }
   dialog.addEventListener('close', () => {
-    if (!dialog.open) setStage(undefined, '');
+    if (stage.active()) return;
     if (!dialog.open && (location.hash === root || location.hash.startsWith(root + '/')))
       history.replaceState(history.state, '', location.pathname + location.search);
   });
-  window.addEventListener('hashchange', followLink);
+  followRoutes(followLink);
   return {
     dialog,
+    resume: stage.resume,
     open: () => {
       chapters = initial;
       root = '#investigations/' + id;
@@ -113,23 +115,63 @@ export function createGuide(
   };
 }
 
-function stageManager(dialog: HTMLDialogElement, body: HTMLElement, brand: HTMLElement) {
+function stageManager(dialog: HTMLDialogElement) {
+  const resume = element('a', { class: 'case-resume', hidden: '' }, 'Compare Herod’s eclipses');
+  const body = element('section', { class: 'case-body' });
+  const page = element('main', { class: 'case-guide case-stage', 'aria-labelledby': 'case-title' });
+  const share = copyLink();
   let current: Stage | undefined;
-  return (stage: Stage | undefined, hash: string) => {
-    brand.textContent = stage?.label ?? 'Historical investigations';
-    if (stage !== current) {
-      current?.leave();
-      current?.nav.remove();
-      current?.host.remove();
-      current = stage;
-      dialog.classList.toggle('case-stage', !!stage);
-      if (stage) {
-        body.before(stage.nav, stage.host);
-        stage.enter();
-      }
+  function leave() {
+    current?.leave();
+    current = undefined;
+    page.remove();
+  }
+  function show(stage: Stage | undefined, hash: string) {
+    if (!stage) {
+      leave();
+      return;
     }
-    stage?.nav.querySelectorAll('a').forEach((link) => {
+    if (stage !== current) {
+      leave();
+      current = stage;
+      if (dialog.open) dialog.close();
+      dialog.querySelector('.case-body')?.replaceChildren();
+      page.replaceChildren(
+        element('header', {}, stage.heading, share),
+        stage.nav,
+        stage.host,
+        body,
+      );
+      dialog.after(page);
+      stage.enter();
+    }
+    resume.href = hash;
+    resume.hidden = false;
+    page.scrollTop = 0;
+    stage.nav.querySelectorAll('a').forEach((link) => {
       link.setAttribute('aria-current', link.hash === hash ? 'page' : 'false');
     });
-  };
+    return body;
+  }
+  return { show, leave, resume, active: () => !!current };
+}
+
+function copyLink() {
+  const share = action('Copy link', () => {
+    copyFrom(share, location.origin + location.pathname + location.hash);
+  });
+  return share;
+}
+
+// Traversing entries with different query strings may only fire popstate.
+function followRoutes(follow: () => void) {
+  let restored: string | undefined;
+  window.addEventListener('popstate', () => {
+    restored = location.href;
+    follow();
+  });
+  window.addEventListener('hashchange', () => {
+    if (location.href !== restored) follow();
+    restored = undefined;
+  });
 }

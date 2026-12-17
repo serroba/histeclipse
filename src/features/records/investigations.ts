@@ -2,13 +2,14 @@ import { loadMoonEphemeris } from '../../astro/moon';
 import { loadSky } from '../../data/sky';
 import { BABYLON, starsByNumber, type TabletSky } from '../../tablets/tabletSky';
 import { element } from '../../ui/dom';
-import type { PartContext } from '../part';
+
+import { createJourney, type JourneyContext } from './journey';
 import { jerusalemGuide } from './jerusalem';
 import { action, type Guide, type Stage } from './guide';
 import type { NightPlayer } from './nightPlayer';
 
 export function investigations(
-  context: PartContext,
+  context: JourneyContext,
   check: (may: boolean) => void,
 ): {
   guide: Guide;
@@ -78,7 +79,7 @@ export function investigations(
   return { guide, tabletSky };
 }
 
-export function jerusalemStage(context: PartContext, sky: () => Promise<TabletSky>): Stage {
+export function jerusalemStage(context: JourneyContext, sky: () => Promise<TabletSky>): Stage {
   const host = element('div', { class: 'herod-sky' });
   const root = '#investigations/herod';
   const nav = element(
@@ -88,6 +89,7 @@ export function jerusalemStage(context: PartContext, sky: () => Promise<TabletSk
     element('a', { href: root + '/evidence' }, 'Evidence'),
     element('a', { href: root + '/timelines' }, 'To Passover'),
   );
+  const journey = createJourney(context);
   let loading: Promise<(host: HTMLElement) => void> | undefined;
   let active = 0;
   async function enter() {
@@ -95,7 +97,7 @@ export function jerusalemStage(context: PartContext, sky: () => Promise<TabletSk
     host.replaceChildren(element('p', { role: 'status' }, 'Opening the sky over Jerusalem…'));
     try {
       loading ??= Promise.all([import('./eclipsePlayer'), sky()]).then(([module, model]) =>
-        module.eclipsePlayer(context, model),
+        module.eclipsePlayer(context, model, journey),
       );
       const show = await loading;
       if (active === token) show(host);
@@ -111,7 +113,7 @@ export function jerusalemStage(context: PartContext, sky: () => Promise<TabletSk
     }
   }
   return {
-    label: 'Jerusalem · Herod',
+    heading: journey.heading,
     nav,
     host,
     enter: () => {

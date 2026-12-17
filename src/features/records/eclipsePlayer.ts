@@ -5,6 +5,7 @@ import type { TabletSky } from '../../tablets/tabletSky';
 import { julianDayNumber } from '../../time/julianDay';
 import { element } from '../../ui/dom';
 import type { PartContext } from '../part';
+import type { Journey } from './journey';
 import { action } from './guide';
 import { eclipseFrame, eclipseNight, JERUSALEM, MAXIMA } from './herod';
 import { elapsed, menu, playback } from './nightPlayer';
@@ -153,6 +154,7 @@ function cameras(views: Pane[], tools: HTMLElement, refresh: () => void) {
 export async function eclipsePlayer(
   context: PartContext,
   model: TabletSky,
+  journey?: Journey,
 ): Promise<(host: HTMLElement) => void> {
   const catalogue = await loadSky(context.base + 'data/sky.json', context.fetchJson);
   const sky = { ...model, place: JERUSALEM };
@@ -172,16 +174,7 @@ export async function eclipsePlayer(
     position = Math.min(end, Math.max(0, minutes));
     const aligned = ui.mode.value === 'peak';
     const delta = position - HALF;
-    const label = aligned
-      ? Math.round(delta) === 0
-        ? 'Eclipse maximum'
-        : String(Math.abs(Math.round(delta))) +
-          ' min ' +
-          (delta < 0 ? 'before' : 'after') +
-          ' maximum'
-      : position === end
-        ? 'First sunrise'
-        : elapsed(position);
+    const label = timeLabel(aligned, position, end);
     ui.time.textContent = label;
     ui.slider.value = position === end ? ui.slider.max : String(Math.round(position));
     ui.slider.setAttribute('aria-valuetext', label);
@@ -190,6 +183,7 @@ export async function eclipsePlayer(
         aligned ? night.peak + delta / 1440 : night.sunset + position / 1440,
       );
       render(view, eclipseFrame(sky, context.ephemerides, ut), camera.following());
+      journey?.record(view, ut);
     }
   }
   const pause = playback(
@@ -224,8 +218,23 @@ export async function eclipsePlayer(
   return (host) => {
     host.replaceChildren(ui.dialog);
     for (const view of views) view.scene.setVisible(true);
-    ui.mode.value = 'peak';
-    change();
-    camera.centre(1);
+    if (!ui.slider.max) {
+      change();
+      camera.centre(1);
+    } else seek(position);
   };
+}
+
+function timeLabel(aligned: boolean, position: number, end: number) {
+  const delta = position - HALF;
+  return aligned
+    ? Math.round(delta) === 0
+      ? 'Eclipse maximum'
+      : String(Math.abs(Math.round(delta))) +
+        ' min ' +
+        (delta < 0 ? 'before' : 'after') +
+        ' maximum'
+    : position === end
+      ? 'First sunrise'
+      : elapsed(position);
 }
