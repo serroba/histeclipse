@@ -68,7 +68,7 @@ test('A landing elsewhere in the Tithonian keeps the cursor and a way back @mobi
   await page
     .getByTestId('feather-figure')
     .locator('[data-find="archaeopteryx-berlin"]')
-    .click({ force: true });
+    .press('Enter');
   const card = page.getByTestId('marker-card');
   await card.getByRole('button', { name: /Meanwhile in France/ }).click();
   await expect(card).toContainText('Crayssac: a pterosaur lands');
@@ -83,10 +83,7 @@ test('A dated visit to Blue Beach and Back within the same story @mobile @accept
 }) => {
   await page.goto('./?ma=361.1&scale=all&layers=tetrapods');
   await globeRendered(page);
-  await page
-    .getByTestId('tetrapod-figure')
-    .locator('[data-find="acanthostega"]')
-    .click({ force: true });
+  await page.getByTestId('tetrapod-figure').locator('[data-find="acanthostega"]').press('Enter');
   const card = page.getByTestId('marker-card');
   await expect(card).toContainText('Go to 352.8 Ma');
   await card.getByRole('button', { name: /What survives in Romer/ }).click();
