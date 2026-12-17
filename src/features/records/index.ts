@@ -19,6 +19,7 @@ import { julianDayNumber } from '../../time/julianDay';
 import { element } from '../../ui/dom';
 import type { TimeSample } from './lineThree';
 import { jerusalemGuide } from './jerusalem';
+import type { NightPlayer } from './nightPlayer';
 import type { Guide } from './guide';
 import { createTabletPanel } from './tabletPanel';
 import type { PartContext } from '../part';
@@ -70,9 +71,37 @@ export function mountRecords(context: RecordsContext): RecordsPart {
     return tabletSkyLoading;
   }
 
-  const guide = jerusalemGuide(tabletSky, (may) => {
-    panel.openStudy(may);
-  });
+  let player: Promise<NightPlayer> | null = null;
+  const guide = jerusalemGuide(
+    tabletSky,
+    (may) => {
+      panel.openStudy(may);
+    },
+    (year, eighth) => {
+      player ??= Promise.all([import('./nightPlayer'), tabletSky()]).then(([module, sky]) =>
+        module.createNightPlayer(context, sky),
+      );
+      const chapter = location.hash;
+      const status = element(
+        'div',
+        { class: 'night-loading', role: 'status' },
+        'Opening the sky over Babylon…',
+      );
+      guide.dialog.append(status);
+      player
+        .then((view) => {
+          status.remove();
+          if (guide.dialog.open && location.hash === chapter) view.open(year, eighth);
+        })
+        .catch(() => {
+          player = null;
+          status.textContent = 'Could not open the sky from Babylon. Try again.';
+          window.setTimeout(() => {
+            status.remove();
+          }, 4000);
+        });
+    },
+  );
   let returnToGuide = '';
   const panel = createTabletPanel({
     guide: () => {

@@ -13,15 +13,28 @@ const source = (label: string, href: string) =>
   element('a', { href, target: '_blank', rel: 'noopener noreferrer' }, label + ' ↗');
 const p = (text: string) => element('p', {}, text);
 const group = (...children: Node[]) => element('div', {}, ...children);
+function references(...links: HTMLElement[]): HTMLElement {
+  return element(
+    'details',
+    { class: 'case-sources' },
+    element('summary', {}, 'Sources and further reading'),
+    ...links,
+  );
+}
 const note = (text: string) => element('p', { class: 'case-note' }, text);
 
-function question(): HTMLElement {
+type Visit = (year: number, eighth: boolean) => void;
+
+function question(visit: Visit): HTMLElement {
   return group(
     element('div', { class: 'case-scene', 'aria-hidden': 'true' }),
     element('strong', { class: 'case-dates' }, '607 BCE or 587/586 BCE?'),
     p(
       'A Babylonian scribe recorded where the Moon and planets appeared among the stars. Could those observations help date the destruction of Jerusalem’s first temple?',
     ),
+    action('Look up from Babylon', () => {
+      visit(588, false);
+    }),
     note(
       'Start with one clue. You’ll compare two nights in Babylon and decide which reading fits. No astronomy background needed.',
     ),
@@ -45,12 +58,14 @@ function tablet(): HTMLElement {
     p(
       'β Virginis is a star in Virgo. Here “in front” means west along the path of the Sun. A cubit measures about 2.2° across the sky, roughly four Moon widths.',
     ),
-    source('Read the diary and editorial notes', translation),
-    source('Read the earlier conquest record', chronicle),
+    references(
+      source('The diary and editorial notes', translation),
+      source('The earlier conquest record', chronicle),
+    ),
   );
 }
 
-function plot(sky: TabletSky, verdict: Verdict): HTMLElement {
+function plot(sky: TabletSky, verdict: Verdict, enter: () => void): HTMLElement {
   const { observation, date } = verdict;
   const moment = verdictMoment(sky, verdict);
   if (!moment || date === null || observation.kind !== 'position')
@@ -87,10 +102,11 @@ function plot(sky: TabletSky, verdict: Verdict): HTMLElement {
           ? 'Wrong side of the star'
           : 'Too far west',
     ),
+    action('Enter sky', enter),
   );
 }
 
-function compare(sky: () => Promise<TabletSky>): HTMLElement {
+function compare(sky: () => Promise<TabletSky>, visit: Visit): HTMLElement {
   const output = element('div', { class: 'case-pair', 'aria-live': 'polite' });
   const eighth = element('input', { type: 'checkbox' });
   const label = element('label', {}, eighth, ' Try the editors’ suggestion of night 8');
@@ -110,7 +126,9 @@ function compare(sky: () => Promise<TabletSky>): HTMLElement {
           .check(model)
           .find((v) => v.observation.id === 'I-9-moon');
         if (!first) throw new Error('Line 3 unavailable.');
-        return plot(model, first);
+        return plot(model, first, () => {
+          visit(year, eighth.checked);
+        });
       });
       output.replaceChildren(...charts);
     } catch {
@@ -158,6 +176,9 @@ function evidence(sky: () => Promise<TabletSky>): HTMLElement {
           const planets = all.filter(
             (v) => v.observation.kind === 'position' && v.observation.body !== 'moon',
           );
+          const lunar = all.filter(
+            (v) => v.observation.kind === 'position' && v.observation.body === 'moon',
+          );
           const count = (rows: readonly Verdict[]) =>
             String(rows.filter((v) => v.fits).length) + ' of ' + String(rows.length);
           return element(
@@ -165,6 +186,7 @@ function evidence(sky: () => Promise<TabletSky>): HTMLElement {
             {},
             element('strong', {}, String(year) + ' BCE'),
             element('b', {}, count(all) + ' fit'),
+            element('small', {}, count(lunar) + ' Moon positions fit'),
             element('small', {}, count(planets) + ' planet positions fit'),
           );
         }),
@@ -184,10 +206,21 @@ function evidence(sky: () => Promise<TabletSky>): HTMLElement {
     note(
       'These 21 checks include positions, timings and a calendar clue. Some share a date or assumption. The counts are not probabilities.',
     ),
+    element('h2', {}, 'What if the planet names are uncertain?'),
     p(
-      'Six checks concern the Moon’s position. Some other lines name a whole constellation or have missing words. Without a clear point of reference, we leave those lines out.',
+      'Some signs are damaged. One argument for 588 BCE gives the Moon more weight and counts 13 lunar matches. Compare the Moon rows above. We can test six positions against named stars. The other passages include broad constellations and missing words, so these six cannot settle the claim about all 13.',
     ),
-    source('Compare the records with the diary', translation),
+    element('h2', {}, 'Can the eclipse decide it?'),
+    p(
+      'A lunar eclipse occurred in both candidate years. Line 17 describes an omitted eclipse. Without a clear eyewitness account, a calendar match alone cannot identify the year.',
+    ),
+    references(
+      source('Diary, lines 12–17', translation),
+      source(
+        'The case for an alternative calendar and lunar readings',
+        'https://wol.jw.org/en/wol/d/r1/lp-e/2011810',
+      ),
+    ),
   );
 }
 
@@ -195,6 +228,10 @@ function conclusion(): HTMLElement {
   return group(
     p(
       'The selected observations favour 568/567 BCE for the king’s 37th year. The Moon on the written ninth night still disagrees. Moving it to night 8 improves the fit, but a calculation cannot tell us what the scribe intended.',
+    ),
+    element('h2', {}, 'Where does 607 BCE come from?'),
+    p(
+      'One reading of Jeremiah takes seventy years as the time Jerusalem lay desolate. If that period ended with a return in 537 BCE, counting back gives 607 BCE. Another reading connects the seventy years to Babylonian rule over several nations. The two readings start the clock at different events.',
     ),
     p(
       'If Jerusalem burned in the king’s 18th year, his 37th year began 19 years later. Starting from 607 BCE gives 588 BCE. That is the date that fits fewer of the diary’s observations.',
@@ -205,10 +242,17 @@ function conclusion(): HTMLElement {
     note(
       'A sky calculation can test a proposed date for the diary. Establishing when Jerusalem burned also requires the historical link between the diary and the destruction.',
     ),
-    source('How archaeologists use the destruction date', archaeology),
-    source(
-      'Review the historical chronology',
-      'https://www.sbl-site.org/wp-content/uploads/2024/12/9781628375121.pdf#page=446',
+    references(
+      source(
+        'The seventy-year calculation and its assumptions',
+        'https://www.jw.org/en/library/magazines/wp20111001/When-Was-Ancient-Jerusalem-Destroyed-Part-One/',
+      ),
+      source('Jeremiah 25, verses 11–12', 'https://bible.usccb.org/bible/jeremiah/25'),
+      source('How archaeologists use the destruction date', archaeology),
+      source(
+        'Review the historical chronology',
+        'https://www.sbl-site.org/wp-content/uploads/2024/12/9781628375121.pdf#page=446',
+      ),
     ),
   );
 }
@@ -216,13 +260,14 @@ function conclusion(): HTMLElement {
 export function jerusalemGuide(
   sky: () => Promise<TabletSky>,
   check: (may: boolean) => void,
+  visit: Visit,
 ): Guide {
   return createGuide('jerusalem', [
     {
       slug: 'question',
       title: 'When was Jerusalem destroyed?',
       next: 'Explore the evidence',
-      content: question,
+      content: () => question(visit),
     },
     {
       slug: 'tablet',
@@ -234,7 +279,7 @@ export function jerusalemGuide(
       slug: 'skies',
       title: 'Which night fits the clue?',
       next: 'Check the other records',
-      content: () => compare(sky),
+      content: () => compare(sky, visit),
     },
     {
       slug: 'evidence',
