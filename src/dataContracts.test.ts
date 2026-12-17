@@ -416,6 +416,22 @@ const CONTRACTS: readonly Contract[] = [
     files: ['horses.json'],
   },
   {
+    id: 'grasslands',
+    title: 'Places of the grasslands’ finds',
+    description:
+      'Where each find of the Grasses and grasslands story was made, from grass on a dinosaur’s teeth in the Early Cretaceous to C4 grasses on the Great Plains since the last glaciation: from its paper, PANGAEA, the Paleobiology Database or Wikidata; each place with its position every 5 million years back on the PALEOMAP reconstruction, a drilling site carried with the coast it lies off.',
+    schema: StoryFindsSchema,
+    files: ['grasslands.json'],
+  },
+  {
+    id: 'apes',
+    title: 'Places of the apes before Homo’s finds',
+    description:
+      'Where each find of the Our ape ancestors before Homo story was made, from Danuvius, an ape outside the hominins, about 12 million years ago, through Toumaï, Orrorin, Ardi, the Laetoli footprints, Lucy and Little Foot, to Australopithecus sediba about 2 million years ago: from an audited dataset of hominin localities, the papers, the Paleobiology Database or the World Heritage list; each place with its position every 5 million years back on the PALEOMAP reconstruction.',
+    schema: StoryFindsSchema,
+    files: ['apes.json'],
+  },
+  {
     id: 'snowball',
     title: 'Places of the snowball glaciations',
     description:

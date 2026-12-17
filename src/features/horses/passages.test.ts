@@ -22,10 +22,22 @@ describe('the horses as passages for search (#1772)', () => {
 
   it('open the story at Messel on the whole span, the layer on, and name the key', () => {
     expect(passages[0]?.anchors).toEqual([
-      expect.objectContaining({ view: 'layers=horses&ma=47.64&scale=all&cam=4.8,47.2,2.4' }),
+      expect.objectContaining({ view: 'layers=horses&ma=47.64&scale=all&cam=47.2,4.8,2.4' }),
     ]);
     expect(passages[0]?.text).toContain('1. four front toes, low-crowned');
     expect(passages[0]?.text).toContain('A bush, not a ladder.');
+  });
+
+  it('point the story’s camera, latitude first, at Messel where it was then (#1785)', () => {
+    const view = String((passages[0]?.anchors[0] as { view?: string } | undefined)?.view);
+    const [lat, lon] = (/cam=([-\d.]+),([-\d.]+),/.exec(view) ?? []).slice(1).map(Number);
+    const messel = DATA.sites.find((site) => site.id === 'eurohippus-messel-fetus');
+    const step = Math.floor(47.64 / DATA.stepMa);
+    const then = messel?.then[step];
+    expect(then).toBeTruthy();
+    const [thenLat, thenLon] = (then ?? [0, 0]).map((hundredths) => hundredths / 100);
+    expect(Math.abs((lat ?? 0) - (thenLat ?? 0))).toBeLessThan(3);
+    expect(Math.abs((lon ?? 0) - (thenLon ?? 0))).toBeLessThan(3);
   });
 
   it('open each find at its moment, its card picked, its stage said', () => {

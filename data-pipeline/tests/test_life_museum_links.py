@@ -2,7 +2,13 @@
 
 from typing import TYPE_CHECKING
 
-from histeclipse_pipeline.life_museum_links import linked, place_of, source_of, web_address
+from histeclipse_pipeline.life_museum_links import (
+    NHM_SPECIMENS,
+    linked,
+    place_of,
+    source_of,
+    web_address,
+)
 
 if TYPE_CHECKING:
     from histeclipse_pipeline.sky import Json
@@ -34,6 +40,16 @@ def test_finds_the_museum_page_in_references_then_the_record_identifier() -> Non
         "https://arctos.database.museum/guid/A:1"
     )
     assert source_of({"occurrenceID": "4096b931-0c6c"}) is None
+
+
+def test_says_the_london_museum_page_from_its_bare_identifier() -> None:
+    uuid = "4096b931-0c6c-49f1-a763-e1332d908538"
+    assert source_of({"datasetKey": NHM_SPECIMENS, "occurrenceID": uuid}) == (
+        f"https://data.nhm.ac.uk/object/{uuid}"
+    )
+    assert source_of({"datasetKey": NHM_SPECIMENS, "occurrenceID": "PV P 64077"}) is None
+    assert source_of({"datasetKey": NHM_SPECIMENS}) is None
+    assert source_of({"datasetKey": "other", "occurrenceID": uuid}) is None
 
 
 def test_reads_a_museum_place_as_far_as_gbif_knows_it() -> None:

@@ -28,6 +28,14 @@
       ]
     },
     {
+      "id": "apes",
+      "title": "Places of the apes before Homo’s finds",
+      "schema": "apes.schema.json",
+      "files": [
+        "apes.json"
+      ]
+    },
+    {
       "id": "asteroids",
       "title": "Asteroids and dwarf planets",
       "schema": "asteroids.schema.json",
@@ -361,6 +369,14 @@
       "schema": "glaciers.schema.json",
       "files": [
         "glaciers/index.json"
+      ]
+    },
+    {
+      "id": "grasslands",
+      "title": "Places of the grasslands’ finds",
+      "schema": "grasslands.schema.json",
+      "files": [
+        "grasslands.json"
       ]
     },
     {

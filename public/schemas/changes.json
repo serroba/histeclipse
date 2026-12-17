@@ -646,6 +646,20 @@
       "version": 1,
       "kind": "additive",
       "what": "The contract is first published, for the places of the horses’ finds (#1772): the story finds’ shape, every find no older than 300 million years."
+    },
+    {
+      "contract": "grasslands",
+      "date": "2026-12-15",
+      "version": 1,
+      "kind": "additive",
+      "what": "The contract is first published, for the places of the grasslands’ finds (#1781): the story finds’ shape, every find no older than 300 million years."
+    },
+    {
+      "contract": "apes",
+      "date": "2026-12-15",
+      "version": 1,
+      "kind": "additive",
+      "what": "The contract is first published, for the places of the apes before Homo’s finds (#1786): the story finds’ shape, every find no older than 300 million years."
     }
   ]
 }

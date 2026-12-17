@@ -1,0 +1,33 @@
+/* The grasslands' colours (#1781), by kind of evidence: phytoliths green, pollen amber, tooth
+   wear coral, isotopes sky blue, plant macrofossils violet, fossil soils brown. The globe's marks,
+   the figure's dots and its key take them; a dashed outline is argued (`ui/storyFinds.css`). */
+
+.empire-label.grass-mark.is-evidence-phytoliths,
+.grass-dot.is-evidence-phytoliths {
+  --find: rgb(100 195 120);
+}
+
+.empire-label.grass-mark.is-evidence-pollen,
+.grass-dot.is-evidence-pollen {
+  --find: rgb(232 176 70);
+}
+
+.empire-label.grass-mark.is-evidence-teeth,
+.grass-dot.is-evidence-teeth {
+  --find: rgb(240 120 100);
+}
+
+.empire-label.grass-mark.is-evidence-isotopes,
+.grass-dot.is-evidence-isotopes {
+  --find: rgb(80 190 235);
+}
+
+.empire-label.grass-mark.is-evidence-macrofossils,
+.grass-dot.is-evidence-macrofossils {
+  --find: rgb(195 130 235);
+}
+
+.empire-label.grass-mark.is-evidence-soils,
+.grass-dot.is-evidence-soils {
+  --find: rgb(190 140 90);
+}

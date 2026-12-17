@@ -443,5 +443,40 @@
   },
   "src/features/horses/view.test.ts": {
     "Aurich & Habersetzer": "A test’s expected link label, the registry’s own name for Franzen, Aurich & Habersetzer 2015, split by the scan."
+  },
+  "src/features/grasslands/earlyFinds.ts": {
+    "(Strömberg, 2004,": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the grasslands story did not read it, and its card cites the paper quoted."
+  },
+  "src/features/grasslands/lateFinds.ts": {
+    "Andrae et al.": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the grasslands story did not read it, and its card cites the paper quoted.",
+    "Fox et al.": "Named as the paper read reports it, linked to that paper beside it; the grasslands story did not read it."
+  },
+  "src/features/grasslands/mioceneFinds.ts": {
+    "Fraser and Theodor (2013": "Inside a verbatim quote: the reference is the quoted paper’s own, as it prints it, kept so the quote is exact; the grasslands story did not read it, and its card cites the paper quoted."
+  },
+  "src/features/grasslands/notes.ts": {
+    "Badgley et al.": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked.",
+    "Barry et al.": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked.",
+    "Cerling & Bowman": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked.",
+    "Chen et al.": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked.",
+    "Fox & Koch": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked.",
+    "Fox et al.": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked.",
+    "Fraser & Theodor": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked.",
+    "Freeman & Colarusso": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked.",
+    "Quade & Cerling": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked.",
+    "Strömberg & McInerney": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked.",
+    "Tipple & Pagani": "Named as a study that could not be read, so is not used; no DOI was confirmed for it, so it is named, not linked."
+  },
+  "src/features/grasslands/finds.test.ts": {
+    "Andrae et al.": "A test’s expected text: a study the story names as unread, linked by its DOI there.",
+    "Crepet & Feldman": "A test’s expected text: a study the story names as unread, linked by its DOI there.",
+    "Fox et al.": "A test’s expected text: a study the story names as the paper read reports it."
+  },
+  "src/features/grasslands/view.test.ts": {
+    "Marino & Hill": "A test’s expected link label, the registry’s own name for Kingston, Marino & Hill 1994, split by the scan."
+  },
+  "src/features/apes/view.test.ts": {
+    "Daver et al.": "A test’s expected link label, the registry’s own name for Daver et al. 2022, split by the scan.",
+    "Macchiarelli et al.": "A test’s expected link label, the registry’s own name for Macchiarelli et al. 2020, split by the scan."
   }
 }

@@ -17,6 +17,8 @@ import { FIRST_LIFE_STORY } from '../firstLife';
 import { DINOSAURS_STORY } from '../dinosaurs';
 import { REEFS_STORY } from '../reefs';
 import { HORSES_STORY } from '../horses';
+import { GRASSLANDS_STORY } from '../grasslands';
+import { APES_STORY } from '../apes';
 import type { FinderStory } from '../feature';
 import { createLifeFinder, described, storyAsked } from './finder';
 import { loadLifePictures, type LifePictures } from './lifePictures';
@@ -761,5 +763,100 @@ describe('The horses beside the others (#1772)', () => {
     await settled();
     dialog.querySelector<HTMLButtonElement>('[data-story="horses"]')?.click();
     expect(onStory).toHaveBeenCalledExactlyOnceWith(HORSES_STORY);
+  });
+});
+
+describe('The grasslands beside the others (#1781)', () => {
+  const withAll = () =>
+    opened(undefined, undefined, [
+      FEATHERS_STORY,
+      FLOWERS_STORY,
+      TREES_STORY,
+      TETRAPODS_STORY,
+      SEA_RETURNS_STORY,
+      FIRST_ANIMALS_STORY,
+      SYNAPSIDS_STORY,
+      FLIGHT_STORY,
+      FIRST_LIFE_STORY,
+      DINOSAURS_STORY,
+      REEFS_STORY,
+      HORSES_STORY,
+      GRASSLANDS_STORY,
+    ]);
+
+  it('offers all thirteen before anything is typed, the grasslands last', async () => {
+    const { finder, stories } = withAll();
+    finder.open();
+    await settled();
+    expect(stories().at(-1)).toBe('Grasses and grasslands');
+    expect(stories()).toHaveLength(13);
+  });
+
+  it('offers the grasslands for words about them, and not for horses', async () => {
+    const { finder, stories, type } = withAll();
+    finder.open();
+    await settled();
+    for (const query of ['grassland', 'phytoliths', 'savanna', 'C4 grasses', 'Pikermi']) {
+      type(query);
+      expect(stories(), query).toEqual(['Grasses and grasslands']);
+    }
+    type('Botai');
+    expect(stories()).toEqual(['Horses, not a straight line']);
+  });
+
+  it('hands on the grasslands chosen', async () => {
+    const { finder, dialog, onStory } = withAll();
+    finder.open();
+    await settled();
+    dialog.querySelector<HTMLButtonElement>('[data-story="grasslands"]')?.click();
+    expect(onStory).toHaveBeenCalledExactlyOnceWith(GRASSLANDS_STORY);
+  });
+});
+
+describe('The apes before Homo beside the others (#1786)', () => {
+  const withAll = () =>
+    opened(undefined, undefined, [
+      FEATHERS_STORY,
+      FLOWERS_STORY,
+      TREES_STORY,
+      TETRAPODS_STORY,
+      SEA_RETURNS_STORY,
+      FIRST_ANIMALS_STORY,
+      SYNAPSIDS_STORY,
+      FLIGHT_STORY,
+      FIRST_LIFE_STORY,
+      DINOSAURS_STORY,
+      REEFS_STORY,
+      HORSES_STORY,
+      GRASSLANDS_STORY,
+      APES_STORY,
+    ]);
+
+  it('offers all fourteen before anything is typed, the apes last', async () => {
+    const { finder, stories } = withAll();
+    finder.open();
+    await settled();
+    expect(stories().at(-1)).toBe('Our ape ancestors before Homo');
+    expect(stories()).toHaveLength(14);
+  });
+
+  it('offers the apes for words about them, and not for grass', async () => {
+    const { finder, stories, type } = withAll();
+    finder.open();
+    await settled();
+    for (const query of ['Lucy', 'Laetoli', 'bipedalism', 'Australopithecus', 'Toumai']) {
+      type(query);
+      expect(stories(), query).toEqual(['Our ape ancestors before Homo']);
+    }
+    type('phytoliths');
+    expect(stories()).toEqual(['Grasses and grasslands']);
+  });
+
+  it('hands on the apes chosen', async () => {
+    const { finder, dialog, onStory } = withAll();
+    finder.open();
+    await settled();
+    dialog.querySelector<HTMLButtonElement>('[data-story="apes"]')?.click();
+    expect(onStory).toHaveBeenCalledExactlyOnceWith(APES_STORY);
   });
 });

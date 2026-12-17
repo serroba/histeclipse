@@ -13,7 +13,7 @@ test('the horses mark Ashfall’s Pliohippus, its stage argued, and draw the bus
   const problems = collectProblems(page);
   const card = page.getByTestId('marker-card');
   await test.step('Given deep time 11.86 million years ago over Ashfall as the plates had it, with the horses on', async () => {
-    await page.goto('./?ma=11.86&scale=all&layers=horses&cam=-96.0,42.8,2.4');
+    await page.goto('./?ma=11.86&scale=all&layers=horses&cam=42.8,-96.0,2.4');
     await globeRendered(page);
   });
   await test.step('Then Ashfall’s Pliohippus is marked, its outline dashed', async () => {
@@ -49,7 +49,7 @@ test('at Messel, the horses mark the mare and her unborn foal, her card showing 
 }) => {
   const problems = collectProblems(page);
   await test.step('Given deep time 47.64 million years ago over Messel, with the horses on', async () => {
-    await page.goto('./?ma=47.64&scale=all&layers=horses&cam=4.8,47.2,2.4');
+    await page.goto('./?ma=47.64&scale=all&layers=horses&cam=47.2,4.8,2.4');
     await globeRendered(page);
   });
   await test.step('Then the Messel mare is marked', async () => {

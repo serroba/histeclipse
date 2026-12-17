@@ -184,6 +184,8 @@ test('a known genus can be pointed to and picked on the fan and found on the map
   await page.mouse.click(x, y);
   await expect(focus.getByRole('heading')).toHaveText(genus.name);
   const site = sitesAt(genus.track, 66, lineages.stepMa).sites[0];
+  // On a phone the sheet stops above the time bar (#1459): the map may be scrolled to first.
+  await page.getByTestId('lineages-map').scrollIntoViewIfNeeded();
   const map = await page.getByTestId('lineages-map').boundingBox();
   if (site === undefined || map === null) throw new Error('No mapped site');
   await page.mouse.move(

@@ -2,11 +2,12 @@
 
 A find in a story of finds (the feathered animals', the flowers', the trees', the four-limbed
 animals', the animals that went back to the sea, the first animals, the road to mammals, flight,
-four times, first life, the dinosaurs, the reef builders, the horses) names the picture its card
-shows, chosen by hand: a Commons file (``commons: 'Sinosauropteryx GMV 2124.jpg'``),
-or a figure of its own paper, cropped into the repository when the paper is open (CC BY). For
-each Commons file named, this looks up its thumbnail, size, author, licence and file page, and
-writes them beside the stories' code (``src/features/findFigures.json``), which the cards import.
+four times, first life, the dinosaurs, the reef builders, the horses, the grasslands, the apes
+before Homo) names the picture its card shows, chosen by hand: a Commons file
+(``commons: 'Sinosauropteryx GMV 2124.jpg'``), or a figure of its own paper, cropped into the
+repository when the paper is open (CC BY). For each Commons file named, this looks up its
+thumbnail, size, author, licence and file page, and writes them beside the stories' code
+(``src/features/findFigures.json``), which the cards import.
 A file without a free licence is left out, and the card shows none.
 """
 
@@ -46,6 +47,8 @@ STORIES = (
     "dinosaurs",
     "reefs",
     "horses",
+    "grasslands",
+    "apes",
 )
 
 type Fetch = Callable[[str], object]
