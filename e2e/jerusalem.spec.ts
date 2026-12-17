@@ -67,6 +67,19 @@ test('play both Babylon skies together and switch to one year @mobile', async ({
   await expect(player).toContainText('10 May 588 BCE');
   await expect(player).toContainText('0.98° east');
   await expect(field.locator('.is-mark', { hasText: 'Moon' })).toBeVisible();
+  const guides = player.locator('.sky-guide polyline');
+  const results = player.locator('.night-result');
+  await expect(guides).toHaveCount(2);
+  await expect(results.first()).toContainText('3.18° from target');
+  await expect(results.last()).toContainText('13.15° from target');
+  const overlay = player.getByLabel('Show tablet overlay');
+  await overlay.uncheck();
+  await expect(guides.first()).toBeHidden();
+  await expect(results.last()).toBeHidden();
+  await overlay.check();
+  await expect(guides.last()).toBeVisible();
+  await expect(results.first()).toContainText('Closer');
+  const points = await guides.first().getAttribute('points');
   const before = await field.getAttribute('data-moon-altitude');
   await button('Play').click();
   await expect.poll(async () => Number(await slider.inputValue())).toBeGreaterThan(108);
@@ -75,6 +88,8 @@ test('play both Babylon skies together and switch to one year @mobile', async ({
   await expect(other).not.toHaveAttribute('data-moon-altitude', otherBefore ?? '');
   await expect(other).not.toHaveAttribute('data-planets', planets ?? '');
   expect(otherBefore).not.toBe(before);
+  await expect(guides.first()).not.toHaveAttribute('points', points ?? '');
+  await expect(results.first()).not.toContainText('3.18° from target');
   const stopped = Number(await slider.inputValue());
   await button('Reverse').click();
   await button('Play').click();
@@ -84,6 +99,7 @@ test('play both Babylon skies together and switch to one year @mobile', async ({
   await expect(slider).toHaveValue('0');
   await slider.press('End');
   await expect(player).toContainText('First sunrise');
+  await expect(results.first()).toContainText('Cannot compare');
   await slider.press('Home');
   await button('Wide sky').click();
   await expect(tracking).toHaveValue('');
@@ -116,6 +132,10 @@ test('play both Babylon skies together and switch to one year @mobile', async ({
   await expect(field).toBeVisible();
   await expect(other).toBeVisible();
   await expect(player.getByLabel('Nisannu night')).toHaveValue('8');
+  await expect(results.last()).toContainText('Fits the distance');
+  await expect(results.first()).toContainText('Too far west');
+  await expect(results.last()).toContainText('Closer');
+  await expect(player).toContainText('Testing night 8 instead of 9');
   await button('Back to guide').click();
   await page.locator('.case-pair article').last().getByRole('button').click();
   await expect(player).toContainText('29 Apr 568 BCE');

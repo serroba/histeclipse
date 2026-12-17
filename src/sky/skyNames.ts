@@ -23,6 +23,8 @@ export interface SkyMark {
   readonly altitude: number;
 }
 
+export type SkyGuide = readonly Pick<SkyMark, 'azimuth' | 'altitude'>[];
+
 interface Placed {
   readonly label: HTMLElement;
   readonly position: Vector3;
@@ -47,6 +49,8 @@ export class SkyNames {
   readonly #dataset: DOMStringMap;
   readonly #compass: readonly Placed[];
   #marks: readonly Placed[] = [];
+  #guide?: SVGPolylineElement;
+  #points: Vector3[] = [];
 
   constructor(world: {
     readonly layer: HTMLElement;
@@ -63,7 +67,20 @@ export class SkyNames {
   }
 
   /** Point these out by name, in place of those pointed out before. */
-  setMarks(marks: readonly SkyMark[]): void {
+  setMarks(marks: readonly SkyMark[], guide: SkyGuide = []): void {
+    if (guide.length && !this.#guide) {
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('class', 'sky-guide');
+      svg.setAttribute('aria-hidden', 'true');
+      this.#guide = document.createElementNS(ns, 'polyline');
+      svg.append(this.#guide);
+      this.#layer.prepend(svg);
+    }
+    this.#points = guide.map(({ azimuth, altitude }) =>
+      new Vector3(...toScene(lookDirectionAt(azimuth, altitude))).multiplyScalar(NAME_RADIUS),
+    );
+
     for (const { label } of this.#marks) label.remove();
     this.#marks = marks.map(({ name, azimuth, altitude }) => ({
       label: skyLabel(this.#layer, name, 'is-mark'),
@@ -88,6 +105,15 @@ export class SkyNames {
         : toPixels(sunAt, width, height)
             .map((v) => v.toFixed(0))
             .join(',');
+    if (this.#guide) {
+      const points = this.#points.map((v) => this.#screenPoint(v));
+      this.#guide.setAttribute(
+        'points',
+        points.includes(null)
+          ? ''
+          : points.flatMap((p) => (p ? [toPixels(p, width, height).join(',')] : [])).join(' '),
+      );
+    }
     for (const { label, position } of this.#marks) place(label, position, true);
     for (const { label, position, shown } of planets.labels) place(label, position, shown);
     planets.shareNames(this.#screenPoint, width, height);

@@ -16,6 +16,30 @@ function menu(label: string, choices: readonly (readonly [string, string])[]): H
     ...choices.map(([value, name]) => element('option', { value }, name)),
   );
 }
+function tabletGuide(fields: HTMLElement, reading: HTMLElement) {
+  const toggle = element('input', { type: 'checkbox', 'aria-label': 'Show tablet overlay' });
+  toggle.checked = true;
+  toggle.addEventListener('change', () => {
+    fields.classList.toggle('hide-tablet', !toggle.checked);
+  });
+  return element(
+    'label',
+    { class: 'night-clue' },
+    toggle,
+    element(
+      'span',
+      {},
+      reading,
+      ' — Early evening. Look for the Moon one cubit (2.2°) west of β Virginis.',
+      element(
+        'small',
+        {},
+        'The dashed line marks the target. A fit is west of the star and within 2.2° of the line.',
+      ),
+    ),
+  );
+}
+
 function controls() {
   const year = menu('Candidate year', [
     ['both', 'Both years'],
@@ -40,6 +64,7 @@ function controls() {
   });
   const fields = element('div', { class: 'night-fields' });
   const time = element('span');
+  const reading = element('b');
   const top = element('div', { class: 'night-top' }, element('b', {}, 'Babylon'), year, day);
   const track = menu('Follow a body', [
     ['', 'Free view'],
@@ -60,6 +85,7 @@ function controls() {
     'dialog',
     { class: 'night-player', 'aria-label': 'A night in Babylon' },
     top,
+    tabletGuide(fields, reading),
     fields,
     dock,
   );
@@ -68,7 +94,7 @@ function controls() {
       dialog.close();
     }),
   );
-  return { year, day, rate, slider, fields, track, time, top, transport, dock, dialog };
+  return { reading, year, day, rate, slider, fields, track, time, top, transport, dock, dialog };
 }
 type Controls = ReturnType<typeof controls>;
 
@@ -200,6 +226,8 @@ export async function createNightPlayer(
   }
   function change(): void {
     pause();
+    ui.reading.textContent =
+      ui.day.value === '8' ? 'Line 3 · Testing night 8 instead of 9' : 'Tablet · Line 3 · Night 9';
     duration = views.change(ui.year.value, ui.day.value === '8');
     ui.slider.max = String(Math.ceil(duration));
     seek(minutes);

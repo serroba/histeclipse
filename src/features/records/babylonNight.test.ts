@@ -18,3 +18,20 @@ it('plays the night from Babylon with continuous sky positions and the same offs
   expect(earlier.date).toBe('29 Apr 568 BCE');
   expect(nightFrame(testSky, { planetsSeen: () => [] }, earlier, 90).along).toBeCloseTo(-1.83, 1);
 });
+
+it('scores the moving guide on longitude alone and clips it below the horizon', () => {
+  const at = (year: number, eighth: boolean, minutes = 90) =>
+    nightFrame(testSky, { planetsSeen: () => [] }, babylonNight(testSky, year, eighth), minutes);
+  const earlier = at(588, false);
+  const later = at(568, false);
+  expect(earlier.fits).toBe(false);
+  expect(later.fits).toBe(false);
+  expect(earlier.error).toBeCloseTo(3.18, 1);
+  expect(later.error).toBeCloseTo(13.15, 1);
+  expect(at(588, true).fits).toBe(false);
+  const amended = at(568, true);
+  expect(amended.fits).toBe(true);
+  expect(amended.error).toBeCloseTo(0.37, 1);
+  expect(amended.guide).toHaveLength(19);
+  expect(at(568, true, 590).guide).toHaveLength(0);
+});

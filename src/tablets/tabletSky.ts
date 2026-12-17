@@ -111,6 +111,24 @@ export function offsetBetween(
   return { along, across: latitude(a) - latitude(b) };
 }
 
+/** A segment of constant ecliptic longitude, east (+) or west (−) of a reference.
+ * Latitude is unconstrained by an "in front of" reading. Sample around the star
+ * so the projected guide can curve with the sky and atmospheric refraction. */
+export function longitudeGuide(reference: Vector3, jdTT: JulianDay, along: number): Vector3[] {
+  const pole = eclipticPole(jdTT);
+  const east = unit(cross(pole, reference));
+  const base = cross(east, pole);
+  const lat = Math.asin(dot(reference, pole));
+  const angle = along * RADIANS;
+  const at = (latitude: number, i: 0 | 1 | 2) =>
+    Math.cos(latitude) * (base[i] * Math.cos(angle) + east[i] * Math.sin(angle)) +
+    pole[i] * Math.sin(latitude);
+  return Array.from({ length: 19 }, (_, index) => {
+    const latitude = lat + (index - 9) * RADIANS;
+    return [at(latitude, 0), at(latitude, 1), at(latitude, 2)];
+  });
+}
+
 /** Geometric altitude (degrees) of a body's centre above the observer's horizon. */
 export function altitudeOf(sky: TabletSky, body: Body, jdUT: JulianDay): number {
   const jdTT = terrestrial(sky, jdUT);

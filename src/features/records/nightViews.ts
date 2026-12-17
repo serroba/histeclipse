@@ -16,11 +16,15 @@ function pane(year: number, catalogue: Sky, base: string) {
   });
   const date = element('strong');
   const reading = element('span');
+  const status = element('strong');
+  const gap = element('span');
+  const result = element('div', { class: 'night-result' }, status, gap);
   const root = element(
     'section',
     { class: 'night-pane', 'data-year': String(year) },
     field,
     element('div', { class: 'night-caption' }, date, reading),
+    result,
   );
   const look: SkyLook = { azimuth: 180, altitude: 45, fov: 36 };
   const scene = createSkyScene(field, {
@@ -30,7 +34,7 @@ function pane(year: number, catalogue: Sky, base: string) {
     moonTextureUrl: base + 'textures/moon-lroc-1k.jpg',
     pickFigure: () => undefined,
   });
-  return { year, field, root, scene, look, date, reading };
+  return { year, field, root, scene, look, date, reading, status, gap, result };
 }
 type Pane = ReturnType<typeof pane>;
 
@@ -39,6 +43,28 @@ function target(frame: NightFrame, name: string) {
   const planet = planets.find((p) => p.name === name);
   if (!planet) return frame.moon;
   return { name, ...horizontal(apparentDirection(horizon, aberrate(planet.direction, velocity))) };
+}
+
+function aboveHorizon(frame: NightFrame): boolean {
+  return frame.moon.altitude >= 0 && frame.star.altitude >= 0;
+}
+
+function compareLine(view: Pane, frame: NightFrame, frames: NightFrame[]): void {
+  const up = aboveHorizon(frame);
+  const closer = frames.every(aboveHorizon) && frames.some((other) => other.error > frame.error);
+  view.result.dataset['fit'] = String(up && frame.fits);
+  view.status.textContent = !up
+    ? frame.moon.altitude < 0
+      ? 'Moon below horizon'
+      : 'Star below horizon'
+    : frame.fits
+      ? 'Fits the distance'
+      : frame.along >= 0
+        ? 'Wrong side of the star'
+        : 'Too far west';
+  view.gap.textContent = up
+    ? frame.error.toFixed(2) + '° from target' + (closer ? ' · Closer' : '')
+    : 'Cannot compare';
 }
 
 function renderPane(view: Pane, frame: NightFrame, track: string, fov: number): void {
@@ -52,7 +78,11 @@ function renderPane(view: Pane, frame: NightFrame, track: string, fov: number): 
     view.scene.setLook(view.look);
   }
   view.scene.setMoment(frame.moment);
-  view.scene.setMarks([frame.moon, frame.star].filter((mark) => mark.altitude >= 0));
+  view.scene.setMarks(
+    [frame.moon, frame.star].filter((mark) => mark.altitude >= 0),
+    frame.guide,
+  );
+
   if (body.altitude < 0) view.reading.textContent = body.name + ' below horizon';
   else if (body === frame.moon)
     view.reading.textContent =
@@ -94,6 +124,20 @@ function linkInput(
   });
 }
 
+function selectNights(views: Pane[], sky: TabletSky, year: string, eighth: boolean) {
+  const active = [];
+  for (const view of views) {
+    const visible = year === 'both' || year === String(view.year);
+    view.root.hidden = !visible;
+    view.scene.setVisible(visible);
+    if (!visible) continue;
+    const night = babylonNight(sky, view.year, eighth);
+    view.date.textContent = night.date;
+    active.push({ view, night });
+  }
+  return active;
+}
+
 interface NightViews {
   draw(minutes: number): void;
   change(year: string, eighth: boolean): number;
@@ -114,25 +158,29 @@ export function nightViews(
 ): NightViews {
   const views = [pane(588, catalogue, context.base), pane(568, catalogue, context.base)];
   container.append(...views.map((v) => v.root));
-  let active: { view: Pane; night: ReturnType<typeof babylonNight> }[] = [];
+  let active: ReturnType<typeof selectNights> = [];
   let fov = 36;
   let cursor = 90;
   function draw(minutes: number): void {
     cursor = minutes;
-    for (const { view, night } of active) {
-      const frame = nightFrame(sky, context.ephemerides, night, minutes);
+    const frames = active.map(({ night }) => nightFrame(sky, context.ephemerides, night, minutes));
+    active.forEach(({ view }, index) => {
+      const frame = frames[index];
+      if (!frame) return;
       renderPane(view, frame, track.value, fov);
-    }
+      compareLine(view, frame, frames);
+    });
   }
   function point(look: SkyLook): void {
-    const wasTracking = track.value;
-    track.value = '';
+    if (track.value) {
+      track.value = '';
+      draw(cursor);
+    }
     fov = look.fov;
     for (const { view } of active) {
       view.look = look;
       view.scene.setLook(look);
     }
-    if (wasTracking) draw(cursor);
   }
   function zoom(value: number): void {
     fov = value;
@@ -153,17 +201,8 @@ export function nightViews(
   return {
     draw,
     change(year: string, eighth: boolean) {
-      active = [];
-      for (const view of views) {
-        const visible = year === 'both' || year === String(view.year);
-        view.root.hidden = !visible;
-        view.scene.setVisible(visible);
-        if (!visible) continue;
-        const night = babylonNight(sky, view.year, eighth);
-        view.date.textContent = night.date;
-        active.push({ view, night });
-      }
-      fov = !eighth && year !== '588' ? 36 : 12;
+      active = selectNights(views, sky, year, eighth);
+      fov = year === 'both' || (eighth ? year === '588' : year === '568') ? 36 : 12;
       track.value = 'Moon';
       return Math.min(...active.map((a) => a.night.duration));
     },
