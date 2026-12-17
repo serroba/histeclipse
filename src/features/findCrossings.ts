@@ -45,7 +45,20 @@ const whale: Stop = {
   story: 'Back to the water',
 };
 
-type Crossing = readonly [Stop, Stop, string, string];
+const tracks: Stop = {
+  ...wings,
+  pick: 'flight:crayssac-landing-trackway',
+  ma: 147.1,
+  centre: '35.78,10.63',
+};
+const beach: Stop = {
+  ...feet,
+  pick: 'tetrapod:blue-beach',
+  ma: 352.8,
+  centre: '-23.68,-15.2',
+};
+
+type Crossing = readonly [Stop, Stop, string, string, ('elsewhere' | 'dated')?];
 const crossings: Crossing[] = [
   [
     berlin,
@@ -83,6 +96,34 @@ const crossings: Crossing[] = [
     'How many digits did early limbs have?',
     'Long before whales, Acanthostega had eight digits on a limb. Compare their anatomy across two different branches.',
   ],
+  [
+    berlin,
+    tracks,
+    'Meanwhile in France, how did a pterosaur land?',
+    'The German fossil and the Crayssac footprints both fall in the Tithonian. Their ages are too broad to tell whether these animals ever met.',
+    'elsewhere',
+  ],
+  [
+    tracks,
+    berlin,
+    'What did wings look like elsewhere in Europe?',
+    'At roughly the same time, rocks in Bavaria preserved the feathers of Archaeopteryx. The two records could be millions of years apart.',
+    'elsewhere',
+  ],
+  [
+    feet,
+    beach,
+    'What survives in Romer’s gap?',
+    'The next younger site in this story, Blue Beach in Nova Scotia, preserves scattered limb bones. Scientists disagree on their precise age. The map uses the middle of the interval.',
+    'dated',
+  ],
+  [
+    beach,
+    feet,
+    'Where can we count the digits?',
+    'The Blue Beach bones leave the count uncertain. Go back to the older Acanthostega fossil in Greenland to see evidence for eight digits.',
+    'dated',
+  ],
 ];
 
 export interface FindJourney {
@@ -97,10 +138,12 @@ export function findQuestions(
   now: number | null,
   go: (journey: FindJourney) => void,
 ): RelatedStep[] {
-  return crossings.flatMap(([from, to, label, reason]) => {
+  return crossings.flatMap(([from, to, label, reason, kind]) => {
     if (from.layer !== layer || from.pick.split(':')[1] !== id) return [];
-    // Both Bavarian records are visible within five million years of their dates.
-    const keep = now !== null && Math.abs(now - to.ma) <= 5;
+    // Crayssac’s Early Tithonian interval (PBDB 94549, flight/mesozoicFinds).
+    // The five-million-year marker radius alone cannot establish overlap.
+    if (kind === 'elsewhere' && (now === null || now < 145.06 || now > 149.2)) return [];
+    const keep = now !== null && (kind === 'dated' ? now === to.ma : Math.abs(now - to.ma) <= 5);
     const ma = keep ? now : to.ma;
     const when = keep ? 'Stay at' : 'Go to';
     return [
