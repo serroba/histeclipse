@@ -61,7 +61,7 @@ export function momentWords(
   at: number,
   living: number,
 ): { readonly line: string; readonly caption: string } {
-  const when = at < 0.5 ? 'Today' : `${String(Math.round(at))} million years ago`;
+  const when = at < 0.5 ? 'Today' : `${String(Math.round(at * 10) / 10)} million years ago`;
   const genera = living === 1 ? '1 genus' : `${living.toLocaleString('en')} genera`;
   return {
     line: `${when} · ${genera} living`,

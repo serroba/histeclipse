@@ -1,0 +1,200 @@
+import { element } from '../ui/dom';
+import { paint } from './relief';
+import { clusters, frame, mapStep, move, whole, type Viewport, type RecordPin } from './world';
+
+function terrain(base: string, caption: HTMLElement, redraw: () => void) {
+  let current: number | null | undefined;
+  let image: HTMLCanvasElement | null = null;
+  return (ma: number) => {
+    const step = mapStep(ma);
+    if (step === current) return image;
+    current = step;
+    image = null;
+    if (step === null) {
+      caption.textContent =
+        'No reconstructed geography this far back. Positions use modern locations where noted.';
+      return null;
+    }
+    caption.textContent = 'Loading reconstructed geography…';
+    paint(`${base}data/paleodem/${String(step)}.png`, 1440, 720).then(
+      (picture) => {
+        if (current !== step) return;
+        image = picture;
+        caption.textContent = `PALEOMAP · ${step === 0 ? 'present day' : String(step) + ' Ma'} · 5-million-year steps`;
+        redraw();
+      },
+      () => {
+        if (current === step)
+          caption.textContent = 'Geography unavailable. The grid still shows find locations.';
+      },
+    );
+    return null;
+  };
+}
+
+function background(canvas: HTMLCanvasElement, v: Viewport, image: HTMLCanvasElement | null): void {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const scale = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = v.width * scale;
+  canvas.height = v.height * scale;
+  ctx.scale(scale, scale);
+  const { width, height, left, top } = frame(v);
+  const edge = Math.max(0, (v.width - width) / 2);
+  ctx.beginPath();
+  ctx.rect(edge, top, v.width - 2 * edge, height);
+  ctx.clip();
+  for (const x of [left - width, left, left + width]) {
+    ctx.fillStyle = '#112539';
+    ctx.fillRect(x, top, width, height);
+    if (image) ctx.drawImage(image, x, top, width, height);
+    ctx.beginPath();
+    for (let i = 0; i <= 12; i++) {
+      ctx.moveTo(x + (i * width) / 12, top);
+      ctx.lineTo(x + (i * width) / 12, top + height);
+      if (i <= 6) {
+        ctx.moveTo(x, top + (i * height) / 6);
+        ctx.lineTo(x + width, top + (i * height) / 6);
+      }
+    }
+    ctx.strokeStyle = 'rgba(200,232,255,.13)';
+    ctx.stroke();
+  }
+}
+
+function navigation(
+  stage: HTMLElement,
+  shift: (x: number, y: number, factor: number) => void,
+): void {
+  let drag: { x: number; y: number } | null = null;
+  stage.addEventListener('pointerdown', (e) => {
+    if (e.target instanceof HTMLButtonElement) return;
+    stage.setPointerCapture(e.pointerId);
+    drag = { x: e.clientX, y: e.clientY };
+  });
+  stage.addEventListener('pointermove', (e) => {
+    if (!drag || !stage.hasPointerCapture(e.pointerId)) return;
+    shift(e.clientX - drag.x, e.clientY - drag.y, 1);
+    drag = { x: e.clientX, y: e.clientY };
+  });
+  stage.addEventListener('lostpointercapture', () => {
+    drag = null;
+  });
+  stage.addEventListener(
+    'wheel',
+    (e) => {
+      e.preventDefault();
+      shift(0, 0, e.deltaY < 0 ? 1.25 : 0.8);
+    },
+    { passive: false },
+  );
+  const keys = new Map<string, [number, number, number]>([
+    ['ArrowLeft', [60, 0, 1]],
+    ['ArrowRight', [-60, 0, 1]],
+    ['ArrowUp', [0, 60, 1]],
+    ['ArrowDown', [0, -60, 1]],
+    ['+', [0, 0, 2]],
+    ['-', [0, 0, 0.5]],
+  ]);
+  stage.addEventListener('keydown', (e) => {
+    const offset = keys.get(e.key);
+    if (!offset) return;
+    e.preventDefault();
+    e.stopPropagation();
+    shift(...offset);
+  });
+}
+
+export interface Surface {
+  stage: HTMLElement;
+  zoom: (factor: number) => void;
+  reset: () => void;
+  locate: (pin: RecordPin) => void;
+  show: (age: number, pins: RecordPin[], id: string | null) => void;
+}
+function stageFor(canvas: HTMLCanvasElement, dots: HTMLElement) {
+  return element(
+    'div',
+    {
+      class: 'atlas-stage',
+      role: 'group',
+      tabindex: '0',
+      'aria-label': 'Fossil locations. Arrow keys pan, plus and minus zoom.',
+    },
+    canvas,
+    dots,
+  );
+}
+export function surface(
+  base: string,
+  caption: HTMLElement,
+  choose: (pins: RecordPin[]) => void,
+): Surface {
+  const canvas = element('canvas', { 'aria-hidden': 'true' });
+  const dots = element('div', { class: 'atlas-dots' });
+  const stage = stageFor(canvas, dots);
+  let view: Viewport = { ...whole, width: 0, height: 0 };
+  let ma = 0;
+  let records: RecordPin[] = [];
+  let picked: string | null = null;
+  const relief = terrain(base, caption, draw);
+  function draw(): void {
+    const width = stage.clientWidth,
+      height = stage.clientHeight;
+    if (!width || !height) return;
+    view = move({ ...view, width, height }, 0, 0);
+    background(canvas, view, relief(ma));
+    dots.replaceChildren(
+      ...clusters(records, view, picked).map((group) => {
+        const pin = group.records[0];
+        if (!pin) throw new Error('Empty fossil cluster');
+        const count = group.records.length;
+        const dot = element(
+          'button',
+          {
+            type: 'button',
+            class: 'atlas-pin',
+            tabindex: '-1',
+            'aria-label':
+              count > 1 ? `Inspect ${String(count)} records near ${pin.name}` : pin.name,
+            'data-selected': String(pin.id === picked),
+            'data-lineage': String(pin.lineage === true),
+          },
+          count > 1 ? String(count) : '',
+        );
+        dot.style.left = String(group.x) + 'px';
+        dot.style.top = String(group.y) + 'px';
+        dot.addEventListener('click', () => {
+          choose(group.records);
+        });
+        return dot;
+      }),
+    );
+  }
+  function shift(x: number, y: number, factor: number): void {
+    view = move(view, x, y, view.zoom * factor);
+    draw();
+  }
+  navigation(stage, shift);
+  new ResizeObserver(draw).observe(stage);
+  return {
+    stage,
+    zoom: (factor: number) => {
+      shift(0, 0, factor);
+    },
+    reset() {
+      view = { ...view, ...whole };
+      draw();
+    },
+    locate(pin: RecordPin) {
+      view = { ...view, longitude: pin.point.longitude, latitude: pin.point.latitude };
+      draw();
+    },
+    show(age: number, pins: RecordPin[], id: string | null) {
+      ma = age;
+      records = pins;
+      picked = id;
+      draw();
+    },
+  };
+}

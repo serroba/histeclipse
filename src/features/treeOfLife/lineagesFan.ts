@@ -144,7 +144,7 @@ function drawWords(
   context.font = '600 11px system-ui, sans-serif';
   halo(
     context,
-    at < 0.5 ? 'Today' : `${String(Math.round(at))} Ma`,
+    at < 0.5 ? 'Today' : `${String(Math.round(at * 10) / 10)} Ma`,
     cx,
     cy - now * scale - 9,
     '#ffdcaa',

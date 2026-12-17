@@ -4,6 +4,7 @@ import pictures from '../../../public/data/fossil-pictures.json';
 import fossils from '../../../public/data/fossils.json';
 import dinosaurs from '../../../public/data/time-tree/dinosaurs.json';
 import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
+import type { RecordPin } from '../../atlas/world';
 import type { MarkerCardContent } from '../../ui/markerCard';
 import type { Capability, FeatureContext } from '../feature';
 import { fossilsFeature } from '.';
@@ -29,6 +30,13 @@ function fakeContext(options: { readonly failing?: boolean } = {}) {
   const notify = vi.fn();
   const openLineages = vi.fn();
   const change = vi.fn();
+  let records: RecordPin[] = [];
+  const atlas = {
+    select: vi.fn(),
+    offer: (_layer: string, read: (() => RecordPin[]) | null) => {
+      records = read?.() ?? [];
+    },
+  };
   const context = {
     base: '/',
     fetchJson: (url: string) =>
@@ -52,12 +60,23 @@ function fakeContext(options: { readonly failing?: boolean } = {}) {
       },
     },
     notify,
-    cards: { show: (card: MarkerCardContent) => cards.push(card), open: () => true },
+    cards: { atlas, show: (card: MarkerCardContent) => cards.push(card), open: () => true },
     tree: { openLineages },
     change,
     refresh,
   } as unknown as FeatureContext<Capability>;
-  return { context, drawn, ringed, cards, refresh, notify, openLineages, change };
+  return {
+    atlas,
+    records: () => records,
+    context,
+    drawn,
+    ringed,
+    cards,
+    refresh,
+    notify,
+    openLineages,
+    change,
+  };
 }
 
 describe('the fossils as a feature', () => {
@@ -239,7 +258,7 @@ describe('the fossils as a feature', () => {
   });
 
   it('rings a genus’s finds where the link names one, and says where its nearest are (#309)', async () => {
-    const { context, ringed, refresh, change } = fakeContext();
+    const { context, ringed, refresh, change, records, cards } = fakeContext();
     const shown = fossilsFeature.mount(context, context);
     const rex: ViewState = { ...on, ma: 68, finds: { group: 'dinosaurs', pbdb: 38613 } };
     const text = (): string =>
@@ -259,6 +278,11 @@ describe('the fossils as a feature', () => {
     const sites = ringed.at(-1) as { group: string; sites: readonly unknown[] };
     expect(sites.group).toBe('dinosaurs');
     expect(sites.sites.length).toBeGreaterThan(1);
+    const site = records()[0];
+    site?.inspect();
+    expect(cards.at(-1)?.title).toBe('Tyrannosaurus');
+    shown.pick?.(site?.id ?? '');
+    expect(cards.at(-1)).toEqual(cards.at(-2));
     // Long before it: none, a way to its nearest, and a way to stop.
     const early = { ...rex, ma: 150 };
     const note = shown.deep?.(early, { ma: 150, scale: 'all' })?.note ?? [];

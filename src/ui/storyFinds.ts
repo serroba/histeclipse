@@ -70,6 +70,7 @@ export function findMarksLayer<Find>(
             const name = options.nameOf(find);
             const element = document.createElement('button');
             element.type = 'button';
+            element.dataset['atlasId'] = options.countKey + ':' + options.idOf(find);
             element.className = `empire-label find-mark ${options.classOf(find)}`;
             element.dataset['pick'] = `${options.picks}:${options.idOf(find)}`;
             const label = document.createElement('span');

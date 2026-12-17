@@ -73,3 +73,8 @@
     0 0 0 2px var(--fossil),
     0 0 6px rgb(0 0 0 / 0.8);
 }
+
+.empire-label.fossil-find[data-pick] {
+  pointer-events: auto;
+  cursor: pointer;
+}

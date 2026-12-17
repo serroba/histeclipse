@@ -1,5 +1,4 @@
 /** The page's wiring (#442): builds each part and lends it what it needs; e2e covers it. */
-
 import { retryingFetch } from './util/fetchJson';
 import { LunarCatalog } from './data/lunarCatalog';
 import { SolarCatalog } from './data/solarCatalog';
@@ -59,6 +58,7 @@ import { mountTelescopeList } from './features/telescopes';
 import { createHoloceneNote } from './features/iceAges';
 import { createCo2ArchiveFile, createPlateMasks } from './features/deepSurfaces';
 import { createBorderFiles, createStatesNote } from './features/empires';
+import { mountAtlas } from './atlas';
 import { mountDeepTime } from './features/deepTime';
 import { mountYears } from './features/years';
 import { ECLIPSE_EARTH_PARTS, mountEclipses } from './features/eclipses';
@@ -88,7 +88,6 @@ import { bodiesSeen, namedPlace, observerOf, placeName } from './features/moment
 import { createZoomRail } from './ui/zoomRail';
 import { railView } from './ui/railView';
 import { createWaysLegend } from './ui/waysLegend';
-
 export async function startApp(root: HTMLElement): Promise<void> {
   const base = import.meta.env.BASE_URL;
   const now = new Date();
@@ -105,7 +104,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
   // What went wrong, told once each.
   const notices = createNotices();
   const { notify } = notices;
-
   const viewSwitch = createViewSwitch((choice) => {
     input.choose(choice);
   });
@@ -247,7 +245,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
     notify,
     arrived: redraws.ask('deepTime'),
   });
-
   const deepTime = mountDeepTime({
     ...partContext,
     globe,
@@ -393,7 +390,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
     history: { ...years.track, stop: years.stop },
   });
   const launches = mountTimeBars({ ...partContext, history: { ...years.track, stop: years.stop } });
-
   // The eclipses (#447): the year's on the bar, picking one, and the moment shown of it.
   const days = createDayEvents(openAnchor);
   const eclipses = mountEclipses({
@@ -408,7 +404,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
     timelineExtras: [years.track.extras, cycle.extras, launches.extras],
   });
   eclipses.timeline.append(days.root);
-
   // The page's frame (#442): each part's elements, where they go.
   const { hud, hudActions, bottom } = layOutPage(root, {
     under: [
@@ -469,7 +464,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
       ...telescopeList.elements,
     ],
   });
-
   parsed.warnings.forEach((warning) => {
     notify(warning);
   });
@@ -493,7 +487,11 @@ export async function startApp(root: HTMLElement): Promise<void> {
   };
   // What a feature may ask for by name (#909): each is lent only those in its `needs`.
   const capabilities: AppCapabilities = {
-    cards: { show: markerCard.show, open: () => markerCard.dialog.open },
+    cards: {
+      show: markerCard.show,
+      open: () => markerCard.dialog.open,
+      atlas: mountAtlas(store, deepTime, globe, base),
+    },
     anchors: { open: openAnchor },
     camera: globe,
     ephemerides: ephemerides.ephemerides,

@@ -32,6 +32,7 @@ export const fossilLayer: LayerFactory<readonly FossilCell[] | null> = (host) =>
         cells?.map((cell) => {
           const element = document.createElement('button');
           element.type = 'button';
+          element.dataset['atlasId'] = [cell.group, cell.latitude, cell.longitude].join(':');
           element.className = `empire-label fossil-cell is-${cell.group}`;
           element.textContent = String(cell.count);
           element.dataset['pick'] =
