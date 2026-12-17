@@ -33,15 +33,15 @@ function genusWays(
   context: PartContext,
   loadGroupLineages: (group: LineageGroup) => Promise<Lineages>,
 ): {
-  readonly goToFinds: (ma: number, where: Place, finds: FossilFinds) => void;
+  readonly goToFinds: (ma: number, where: Place | null, finds: FossilFinds) => void;
   readonly openFindsAt: (group: LineageGroup, genus: string) => void;
   readonly openLineagesAt: (group: LineageGroup, genus: string) => void;
 } {
   const { store } = context;
 
   /** Deep time at a moment, facing a place, with the fossils on and these finds ringed (#309). */
-  function goToFinds(ma: number, where: Place, finds: FossilFinds): void {
-    context.goToDeepTime(ma, 'fossils', where);
+  function goToFinds(ma: number, where: Place | null, finds: FossilFinds): void {
+    context.goToDeepTime(ma, 'fossils', where ?? store.get().camera.target);
     store.set((state) => ({ ...state, finds }));
   }
 
@@ -83,11 +83,12 @@ function genusWays(
 function lazyLineagesSheet(
   context: PartContext,
   loadGroupLineages: (group: LineageGroup) => Promise<Lineages>,
-  goToFinds: (ma: number, where: Place, finds: FossilFinds) => void,
+  goToFinds: (ma: number, where: Place | null, finds: FossilFinds) => void,
+  playback: Playback,
   failed: (error: unknown) => void,
-): LazySheet<LineagesView> {
+): LazySheet<LineagesView & { resume?: boolean }> {
   const { base, store } = context;
-  return lazySheet<LineagesView>(
+  return lazySheet<LineagesView & { resume?: boolean }>(
     () =>
       import('./lineagesSheet').then(({ createLineagesSheet }) =>
         createLineagesSheet(
@@ -96,9 +97,24 @@ function lazyLineagesSheet(
           },
           loadGroupLineages,
           (ma) => `${base}data/paleodem/${String(ma)}.png`,
-          (ma, where, finds) => {
+          (ma, where, finds, play) => {
+            const { deepWindow, deepScale, finds: previous, ma: before } = store.get();
+            const keepCamera =
+              previous?.group === finds.group &&
+              previous.pbdb === finds.pbdb &&
+              before === ma &&
+              store.get().lineages?.site === undefined;
             store.set((state) => ({ ...state, lineages: null }));
-            goToFinds(ma, where, finds);
+            goToFinds(ma, keepCamera ? null : where, finds);
+            if (
+              deepScale === 'all' &&
+              deepWindow &&
+              ma >= deepWindow.youngest &&
+              ma <= deepWindow.oldest
+            ) {
+              store.set((state) => ({ ...state, deepWindow }));
+            }
+            if (play) playback()?.resume();
           },
           context.why('lineages', 'Life through time'),
         ),
@@ -107,7 +123,12 @@ function lazyLineagesSheet(
   );
 }
 
-export function mountTreeOfLife(context: PartContext): TreeOfLifePart {
+type Playback = () => { hold(): boolean; resume(): void } | undefined;
+
+export function mountTreeOfLife(
+  context: PartContext,
+  playback: Playback = () => undefined,
+): TreeOfLifePart {
   const { base, fetchJson, store } = context;
   let treeOfLife: Promise<TreeOfLife> | null = null;
   const loadTree = (): Promise<TreeOfLife> => {
@@ -162,14 +183,18 @@ export function mountTreeOfLife(context: PartContext): TreeOfLifePart {
     );
   }
 
-  const lineagesSheet = lazyLineagesSheet(context, loadGroupLineages, goToFinds, failed);
+  const lineagesSheet = lazyLineagesSheet(context, loadGroupLineages, goToFinds, playback, failed);
+  let open = false;
 
   return {
     watches: (state) => [state.tree, state.lineages],
     elements: [treeSheet.element, lineagesSheet.element],
     render(state) {
       treeSheet.show(state.tree);
-      lineagesSheet.show(state.lineages);
+      const view = state.lineages;
+      const moving = view !== null && !open && playback()?.hold() === true;
+      open = view !== null;
+      lineagesSheet.show(moving && view.at !== undefined ? { ...view, resume: true } : view);
     },
     openTreeAt,
     openLineagesAt,

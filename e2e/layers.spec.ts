@@ -429,9 +429,17 @@ test('the zoom rail offers the layers the span has data in, a tap turning one on
     await expect(rail.getByRole('button', { name: 'Humans', exact: true })).toBeVisible();
     await expect(rail.getByRole('button', { name: 'Fossils', exact: true })).toHaveCount(0);
   });
-  await test.step('When they ask for all layers, Then the Layers panel opens', async () => {
-    await rail.getByRole('button', { name: 'All layers' }).click();
+  await test.step('Then the rail offers no All layers: the header’s Layers is the one way to the panel (#1636)', async () => {
+    await expect(page.getByRole('button', { name: 'All layers' })).toHaveCount(0);
+    await expect(page.locator('.rail-all')).toHaveCount(0);
+  });
+  await test.step('When they open Layers, Then the panel opens; closed, the focus is back on Layers', async () => {
+    const layers = await headerTool(page, 'Layers');
+    await layers.click();
     await expect(page.getByRole('dialog', { name: 'Layers' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Layers' })).toBeHidden();
+    await expect(layers).toBeFocused();
   });
   expect(problems).toEqual([]);
 });

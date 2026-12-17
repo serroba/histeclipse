@@ -26,7 +26,8 @@
  *   lineage it is told of, then optionally `:` and the kind picked out in it
  *   (`mammals:41045:41066`, the cats with Panthera picked out). Absent means none.
  * - `finds` is a fossil group, `:` and a PBDB number (`dinosaurs:38613`): the genus, or group of
- *   genera, whose finds Fossils marks on the globe (#309). Absent means none.
+ *   genera, whose finds Fossils marks on the globe (#309). A trailing ~ and track index
+ *   remember the chosen map site when returning to the lines through time.
  */
 
 import { COAST_SOURCES, DEFAULT_COAST, type CoastSource } from '../../deepTime/coastline';
@@ -82,6 +83,7 @@ const MA_RANGE = { min: 0, max: EARTH_AGE_MA } as const;
 export interface FossilFinds {
   readonly group: LineageGroup;
   readonly pbdb: number;
+  readonly site?: number;
 }
 
 /** An animal's story: its group, the lineage it is told of, and the kind picked out in it. */
@@ -192,7 +194,11 @@ export const DEEP_PARAMS: Params<DeepState> = {
   finds: {
     key: 'finds',
     parse: parseFinds,
-    format: (finds) => (finds === null ? null : `${finds.group}:${String(finds.pbdb)}`),
+    format: (finds) => {
+      if (finds === null) return null;
+      const name = `${finds.group}:${String(finds.pbdb)}`;
+      return finds.site === undefined ? name : `${name}~${String(finds.site)}`;
+    },
   },
   life: {
     key: 'life',
@@ -220,14 +226,18 @@ function parseMa(raw: string): number {
 
 /** `finds=` a fossil group, `:` and a PBDB number (#309). */
 function parseFinds(raw: string): FossilFinds {
-  const match = /^([a-z]+):(\d{1,7})$/.exec(raw);
+  const match = /^([a-z]+):(\d{1,7})(?:~(\d{1,7}))?$/.exec(raw);
   const group = LINEAGE_GROUPS.find((each) => each === match?.[1]);
   if (match === null || group === undefined) {
     throw new Error(
       `expected ${LINEAGE_GROUPS.join(', ')}, : and a PBDB number, such as dinosaurs:38613`,
     );
   }
-  return { group, pbdb: Number(match[2]) };
+  return {
+    group,
+    pbdb: Number(match[2]),
+    ...(match[3] === undefined ? {} : { site: Number(match[3]) }),
+  };
 }
 
 /** `life=` a fossil group, `:` a lineage's PBDB number, and optionally `:` a kind's. */

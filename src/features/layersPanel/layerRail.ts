@@ -3,14 +3,15 @@
  * Layers panel's groups and order, pressed while on; a tap turns it on or off, never moving time
  * or the camera. A layer on that draws nothing here (loading, failed, a year it has none for) is
  * marked, and says why with its name. Those the rail has buttons of its own for (the planets'
- * orbits, the spacecraft, the asteroids) are left to them. Last, All layers opens the panel.
+ * orbits, the spacecraft, the asteroids) are left to them. The panel itself opens from the
+ * header's Layers alone: the rail's own All layers offered it twice (#1636).
  */
 
 import { LAYER_GROUPS } from '../../state/layerCatalog';
 import type { ActiveLayer } from '../../state/activeLayers';
 import type { Layer, Span } from '../../state/viewState';
 import { element } from '../../ui/dom';
-import { layerIcon, uiIcon } from '../../ui/icons';
+import { layerIcon } from '../../ui/icons';
 import './layerRail.css';
 
 /** On the rail already, each with a button of its own (zoomRailIcons.ts). */
@@ -45,8 +46,6 @@ export function railOrder(
 export interface LayerRailHandlers {
   /** A layer turned on or off from its icon. */
   readonly onLayer: (layer: Layer, on: boolean) => void;
-  /** Open the Layers panel, the focus to come back to `opener`. */
-  readonly onAll: (opener: HTMLElement) => void;
 }
 
 export interface LayerRail {
@@ -60,20 +59,6 @@ export interface LayerRail {
     active: readonly ActiveLayer[],
     visible?: boolean,
   ): void;
-}
-
-/** All layers, last on the rail: it opens the panel. Its name, written beside it on a wide screen. */
-function allLayersButton(): HTMLButtonElement {
-  return element(
-    'button',
-    {
-      type: 'button',
-      class: 'zoom-step rail-layer rail-all',
-      'aria-label': 'All layers',
-      'data-name': 'All layers',
-    },
-    uiIcon('layers'),
-  );
 }
 
 export function createLayerRail(handlers: LayerRailHandlers): LayerRail {
@@ -100,16 +85,11 @@ export function createLayerRail(handlers: LayerRailHandlers): LayerRail {
     }
     return made;
   };
-  const all = allLayersButton();
-  all.addEventListener('click', () => {
-    handlers.onAll(all);
-  });
   const list = element('div', { class: 'rail-layer-list' });
   const root = element(
     'div',
     { class: 'rail-layers', role: 'group', 'aria-label': 'Layers here' },
     list,
-    all,
   );
   let shownSpan: Span | null = null;
   return {

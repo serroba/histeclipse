@@ -265,13 +265,18 @@ describe('the fossils as a feature', () => {
     const runs = note.flatMap((part) => (typeof part === 'object' && 'run' in part ? [part] : []));
     expect(runs.map((part) => part.text)).toEqual([
       'Go to its nearest finds, 80 million years ago',
+      'View on the map through time',
       'Stop marking Tyrannosaurus',
     ]);
     expect(ringed.at(-1)).toEqual({ group: 'dinosaurs', sites: [] });
+    runs.at(-3)?.run();
     runs.at(-2)?.run();
     runs.at(-1)?.run();
-    const [go, stop] = change.mock.calls.map((call) => call[0] as (state: ViewState) => ViewState);
+    const [go, map, stop] = change.mock.calls.map(
+      (call) => call[0] as (state: ViewState) => ViewState,
+    );
     expect(go?.(early).ma).toBe(80);
+    expect(map?.(early).lineages).toEqual({ group: 'dinosaurs', pick: 38613, at: 150 });
     expect(stop?.(early).finds).toBeNull();
   });
 

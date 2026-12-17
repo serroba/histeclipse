@@ -11,7 +11,7 @@ import { mountTreeOfLife } from '.';
 
 // The sheets build DOM and the loaders parse whole files: stand-ins record what the part asks.
 type Request = (view: unknown) => void;
-type OnGlobe = (ma: number, where: unknown, finds: unknown) => void;
+type OnGlobe = (ma: number, where: unknown, finds: unknown, play?: boolean) => void;
 type OnFossil = (to: 'globe' | 'time', group: 'dinosaurs', genus: string) => void;
 const sheets = vi.hoisted(() => ({
   tree: {
@@ -75,7 +75,7 @@ const dinosaurs = {
   ],
 } as unknown as Lineages;
 
-function mount() {
+function mount(playback?: () => { hold(): boolean; resume(): void }) {
   const store = createStore<ViewState>(defaultViewState(new Date('2026-01-01T00:00:00Z')));
   const notify = vi.fn();
   const goToDeepTime = vi.fn();
@@ -105,7 +105,7 @@ function mount() {
       planetsSeen: () => [],
     },
   };
-  return { part: mountTreeOfLife(context), store, notify, goToDeepTime };
+  return { part: mountTreeOfLife(context, playback), store, notify, goToDeepTime };
 }
 
 /** The sheets made, as the view opening them makes them, so their callbacks are known. */
@@ -213,6 +213,25 @@ describe('the tree of life part', () => {
     expect(goToDeepTime).toHaveBeenCalledWith(150, 'fossils', where);
     // Its finds ringed there (#309).
     expect(store.get().finds).toEqual({ group: 'dinosaurs', pbdb: 7 });
+  });
+
+  it('hands playback to the map once and keeps the globe framing when returning at the same date', async () => {
+    const clock = { hold: vi.fn(() => true), resume: vi.fn() };
+    const { part, store, goToDeepTime } = mount(() => clock);
+    const finds = { group: 'dinosaurs' as const, pbdb: 7 };
+    const lineages = { group: finds.group, pick: 7, at: 70 };
+    const deepWindow = { oldest: 85, youngest: 65 };
+    store.set((state) => ({ ...state, ma: 70, deepScale: 'all', deepWindow, finds, lineages }));
+    part.render(store.get());
+    await vi.waitFor(() => {
+      expect(sheets.lineages.show).toHaveBeenCalledWith({ ...lineages, resume: true });
+    });
+    part.render({ ...store.get(), lineages: { ...lineages, at: 69 } });
+    expect(clock.hold).toHaveBeenCalledOnce();
+    sheets.lineages.onGlobe?.(70, { latitude: 0, longitude: 0 }, finds, true);
+    expect(goToDeepTime).toHaveBeenCalledWith(70, 'fossils', store.get().camera.target);
+    expect(clock.resume).toHaveBeenCalledOnce();
+    expect(store.get().deepWindow).toEqual(deepWindow);
   });
 
   it('goes from a fossil genus on the tree to where it was found, or to its line (#309)', async () => {

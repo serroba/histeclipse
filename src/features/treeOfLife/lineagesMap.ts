@@ -19,7 +19,7 @@ export interface MomentMap {
   reset(): void;
   draw(moment: Moment): void;
   /** The living genus at a point of the map, if one is near enough. */
-  genusAt(moment: Moment, x: number, y: number): number | undefined;
+  genusAt(moment: Moment, x: number, y: number): { index: number; site: number } | undefined;
 }
 
 export function createMomentMap(
@@ -49,6 +49,7 @@ export function createMomentMap(
       );
       if (wanted === step) return;
       step = wanted;
+      image = null;
       let made = maps.get(wanted);
       if (made === undefined) {
         made = paint(floorUrl(wanted), 720, 360);
@@ -62,7 +63,7 @@ export function createMomentMap(
           loaded();
         },
         () => {
-          // The map stays as it was; the dots still read without it.
+          // Keep the sites without showing the wrong geography.
         },
       );
     },
@@ -81,7 +82,7 @@ export function createMomentMap(
       drawSites(context, moment, xy);
     },
     genusAt({ data, at, living }, x, y) {
-      let best: number | undefined;
+      let best: { index: number; site: number } | undefined;
       let nearest = NEAR;
       for (const index of living) {
         const { track } = elementAt(data.lineages.nodes, index);
@@ -90,7 +91,7 @@ export function createMomentMap(
           const away = Math.hypot(dx - x, dy - y);
           if (away < nearest) {
             nearest = away;
-            best = index;
+            best = { index, site: track.indexOf(site) };
           }
         }
       }
@@ -102,7 +103,7 @@ export function createMomentMap(
 /** Every site of the picked genus, faint; then where each living genus was found. */
 function drawSites(
   context: CanvasRenderingContext2D,
-  { data, at, picked, living }: Moment,
+  { data, at, picked, living, site: selected }: Moment,
   xy: (place: Place) => readonly [number, number],
 ): void {
   // Every site the picked genus was found at, faint, each where its plate carried it then.
@@ -116,6 +117,7 @@ function drawSites(
       context.fill();
     }
   }
+  const chosenSite = selected === undefined ? undefined : node?.track[selected];
   for (const index of living) {
     const { sites, found } = sitesAt(
       elementAt(data.lineages.nodes, index).track,
@@ -138,9 +140,7 @@ function drawSites(
         context.stroke();
       }
       if (index === picked) {
-        context.lineWidth = 1.5;
-        context.strokeStyle = '#ffffff';
-        context.stroke();
+        outline(context, found && chosenSite === site);
       }
     }
   }
@@ -179,4 +179,10 @@ async function paint(url: string, width: number, height: number): Promise<HTMLCa
   }
   context.putImageData(pixels, 0, 0);
   return out;
+}
+
+function outline(context: CanvasRenderingContext2D, chosen: boolean): void {
+  context.lineWidth = chosen ? 3 : 1.5;
+  context.strokeStyle = chosen ? '#ffc53d' : '#ffffff';
+  context.stroke();
 }

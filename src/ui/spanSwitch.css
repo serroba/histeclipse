@@ -66,7 +66,9 @@
 }
 
 /* The scale row over a time bar's track (#1116): the presets, then, zoomed in, the period
-   crumbs. Compact where a mouse points; a finger keeps its 44 px. */
+   crumbs. Compact where a mouse points; a finger keeps its 44 px. A narrow window keeps the
+   phone's icon-over-word presets even with a mouse: the compact ones, words side by side, ran
+   past a 412 px window's edge, and picking one scrolled the whole page sideways (#1823). */
 .time-scale-row {
   display: flex;
   flex-wrap: wrap;
@@ -84,7 +86,7 @@
   display: none;
 }
 
-@media (pointer: fine) {
+@media (pointer: fine) and (min-width: 601px) {
   .time-scale .time-option {
     min-height: 32px;
     padding: 0 12px;

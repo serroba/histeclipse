@@ -6,6 +6,7 @@
  */
 
 import { foldBar, foldHud } from './hudFold';
+import './pageClip.css';
 import './sheetStrip.css';
 import './touch.css';
 

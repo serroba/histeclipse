@@ -6,11 +6,13 @@
  * - `why` is what the why panel explains, `all` for every source, or `here`.
  * - `tree` is `all`, or `ott` and an Open Tree of Life id (`ott770315`).
  * - `craters` is `all`, or an Impact Earth Database id; `cratersin` is `map` (absent) or `box`.
- * - `lineages` is a fossil group, then perhaps `:` and a PBDB number (`dinosaurs:38613`).
+ * - `lineages` is a fossil group, then perhaps `:` and a PBDB number (`dinosaurs:38613`),
+ *   optionally followed by the map age and a site in the genus track (`@70~2`).
  * - `boundaries` is the boundaries' story's chapter.
  * - `list` is a layer's list (#850): `telescopes`, the great telescopes to find and go to.
  */
 
+import { roundMa } from '../../deepTime/scale';
 import { LINEAGE_GROUPS, type LineageGroup } from '../../data/lineages';
 import { WHY_VIEWS, type WhyView } from '../../sources/registry';
 import { choice, choiceOrNull, type Params } from '../slice';
@@ -23,6 +25,8 @@ type List = (typeof LISTS)[number];
 export interface LineagesView {
   readonly group: LineageGroup;
   readonly pick: number | null;
+  readonly at?: number;
+  readonly site?: number;
 }
 
 export const CRATERS_SHAPES = ['map', 'box'] as const;
@@ -90,8 +94,13 @@ export const SHEETS_PARAMS: Params<SheetsState> = {
   lineages: {
     key: 'lineages',
     parse: parseLineagesView,
-    format: (view) =>
-      view === null ? null : view.pick === null ? view.group : `${view.group}:${String(view.pick)}`,
+    format: (view) => {
+      if (view === null) return null;
+      const name = view.pick === null ? view.group : `${view.group}:${String(view.pick)}`;
+      if (view.at === undefined) return name;
+      const site = view.site === undefined ? '' : `~${String(view.site)}`;
+      return `${name}@${String(roundMa(view.at))}${site}`;
+    },
   },
   boundaries: choiceOrNull('boundaries', BOUNDARY_CHAPTERS),
   list: choiceOrNull('list', LISTS),
@@ -115,12 +124,29 @@ function parseCraters(raw: string): CratersView {
 
 /** `lineages=` and a fossil group, then `:` and a PBDB number to pick one of its names out. */
 function parseLineagesView(raw: string): LineagesView {
-  const [group, pick, ...rest] = raw.split(':');
+  const [name = '', moment, extra] = raw.split('@');
+  const [group, pick, ...rest] = name.split(':');
   const known = LINEAGE_GROUPS.find((each) => each === group);
   if (known === undefined || rest.length > 0 || (pick !== undefined && !/^\d{1,7}$/.test(pick))) {
     throw new Error(
       `expected ${LINEAGE_GROUPS.join(', ')}, then perhaps : and a PBDB number, such as dinosaurs:38613`,
     );
   }
-  return { group: known, pick: pick === undefined ? null : Number(pick) };
+  const view = { group: known, pick: pick === undefined ? null : Number(pick) };
+  if (extra !== undefined) throw new Error('expected a single map age');
+  if (moment === undefined) return view;
+  return timed(view, moment);
+}
+
+function timed(view: LineagesView, moment: string): LineagesView {
+  const [age = '', site, tail] = moment.split('~');
+  if (
+    tail !== undefined ||
+    !/^\d{1,3}(?:\.\d{1,3})?$/.test(age) ||
+    Number(age) > 540 ||
+    (site !== undefined && (view.pick === null || !/^\d{1,7}$/.test(site)))
+  ) {
+    throw new Error('expected a map age between 0 and 540 Ma and an optional site');
+  }
+  return { ...view, at: Number(age), ...(site === undefined ? {} : { site: Number(site) }) };
 }

@@ -124,7 +124,7 @@ export function mountLayersPanel(context: LayersPanelContext): LayersPanelPart {
     (layer, label) => context.why(() => layerWhy(layer, store.get().borders), label),
   );
   // The layers the span offers, on the zoom rail (#1156): a tap turns one on or off.
-  const rail = createLayerRail({ onLayer: turn, onAll: panel.open });
+  const rail = createLayerRail({ onLayer: turn });
   sheetChips.root.classList.add('active-layers-sheet');
   panel.dialog.querySelector('header')?.after(sheetChips.root);
   return {
