@@ -517,14 +517,10 @@ test('on a short phone, playing the years, nothing on the zoom rail overlaps any
       .map((each) => ({
         name: each.getAttribute('aria-label') ?? '',
         box: shown(each),
-        // All layers is held over the icons scrolling under it, as it is meant to be.
-        held: each.classList.contains('rail-all'),
-        scrolls: each.closest('.rail-icons') !== null,
       }));
     const found: string[] = [];
     for (const [k, a] of parts.entries()) {
       for (const b of parts.slice(k + 1)) {
-        if ((a.held && b.scrolls) || (b.held && a.scrolls)) continue;
         const apart =
           a.box.right <= b.box.left ||
           b.box.right <= a.box.left ||

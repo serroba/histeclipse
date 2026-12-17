@@ -40,7 +40,7 @@ describe('the layers on the zoom rail (#1156)', () => {
         .sort(),
     ).toEqual([...ids('ice')].sort());
     expect(railOrder('ice', new Set())).toEqual(railGroups('ice'));
-    const rail = createLayerRail({ onLayer: vi.fn(), onAll: vi.fn() });
+    const rail = createLayerRail({ onLayer: vi.fn() });
     rail.render('ice', new Set<Layer>(['humans']), []);
     const before = [...rail.root.querySelectorAll<HTMLElement>('[data-layer]')].map(
       (button) => button.dataset['layer'],
@@ -54,7 +54,7 @@ describe('the layers on the zoom rail (#1156)', () => {
 
   it('Given a span, Then its icons, pressed while on; a tap turns one on or off', () => {
     const onLayer = vi.fn();
-    const rail = createLayerRail({ onLayer, onAll: vi.fn() });
+    const rail = createLayerRail({ onLayer });
     rail.render('eons', new Set<Layer>(['plates']), []);
     expect(rail.offered()).toBe(true);
     const buttons = [...rail.root.querySelectorAll<HTMLButtonElement>('.rail-layer[data-layer]')];
@@ -77,7 +77,7 @@ describe('the layers on the zoom rail (#1156)', () => {
   });
 
   it('Given a layer on that draws nothing here, Then it is marked and says why with its name', () => {
-    const rail = createLayerRail({ onLayer: vi.fn(), onAll: vi.fn() });
+    const rail = createLayerRail({ onLayer: vi.fn() });
     const loading: ActiveLayer = {
       layer: 'temperature',
       label: 'Temperature',
@@ -101,15 +101,14 @@ describe('the layers on the zoom rail (#1156)', () => {
     expect(button?.getAttribute('aria-label')).toBe('Temperature');
   });
 
-  it('Given another span, Then its own icons; All layers opens the panel from the rail', () => {
-    const onAll = vi.fn();
-    const rail = createLayerRail({ onLayer: vi.fn(), onAll });
+  it('Given another span, Then its own icons, and no All layers: the header’s Layers opens the panel (#1636)', () => {
+    const rail = createLayerRail({ onLayer: vi.fn() });
     rail.render('eons', new Set(), []);
     rail.render('ice', new Set(), []);
     const shown = [...rail.root.querySelectorAll<HTMLElement>('.rail-layer-list [data-layer]')];
     expect(shown.map((button) => button.dataset['layer'])).toEqual(ids('ice'));
-    const all = rail.root.querySelector<HTMLButtonElement>('.rail-all');
-    all?.click();
-    expect(onAll).toHaveBeenCalledWith(all);
+    const buttons = [...rail.root.querySelectorAll<HTMLButtonElement>('button')];
+    expect(buttons.every((button) => button.dataset['layer'] !== undefined)).toBe(true);
+    expect(buttons.map((button) => button.getAttribute('aria-label'))).not.toContain('All layers');
   });
 });
