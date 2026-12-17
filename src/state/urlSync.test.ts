@@ -165,6 +165,29 @@ describe('createUrlSync', () => {
     expect(writes.at(-1)).toBe(`push ${serializeViewState({ ...story, ma: 170, mode: 'sky' })}`);
   });
 
+  it('lets a step that waited on a file join the entry the last step added (#1634)', async () => {
+    const writes: string[] = [];
+    const sync = createUrlSync(replacing(writes), 100);
+    sync.update(base);
+    // An animal's story begun: a step of its own, before its lineage's file has come.
+    sync.step();
+    const told = { ...base, life: { group: 'birds', pbdb: 1, focus: null } } as const;
+    sync.update(told);
+    await Promise.resolve();
+    // The file came, in a later task: deep time at the story's start joins that entry.
+    sync.step(true);
+    sync.update({ ...told, ma: 170 });
+    expect(writes).toEqual([
+      serializeViewState(base),
+      `push ${serializeViewState(told)}`,
+      serializeViewState({ ...told, ma: 170 }),
+    ]);
+    // Only in that task: a later step pushes again.
+    await Promise.resolve();
+    sync.update({ ...told, ma: 170, mode: 'sky' });
+    expect(writes.at(-1)).toBe(`push ${serializeViewState({ ...told, ma: 170, mode: 'sky' })}`);
+  });
+
   it('drops pending writes when disposed', () => {
     const writes: string[] = [];
     const sync = createUrlSync(replacing(writes));

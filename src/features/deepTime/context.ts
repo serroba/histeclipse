@@ -54,8 +54,8 @@ export interface DeepTimeContext extends PartContext {
   >;
   /** The chips in the bar (#380, #605), in their order. */
   readonly chips: readonly DeepChip[];
-  /** A jump in time: the link's history takes a step. */
-  step(): void;
+  /** A jump in time: the link's history takes a step; `joined`, one sharing the last (#1634). */
+  step(joined?: boolean): void;
   /** The page is in deep time, or not. */
   marked(on: boolean): void;
   /** The header says the moment: how long ago, and the period; or the date a story lends. */
@@ -105,8 +105,11 @@ export interface DeepTimePart {
   readonly land: (target: ZoomTarget) => void;
   readonly setScale: (deepScale: DeepScale) => void;
   readonly stopPlay: () => void;
-  /** A step in the link's history, before a change the reader can go Back from (#1634). */
-  readonly step: () => void;
+  /**
+   * A step in the link's history, before a change the reader can go Back from (#1634); `joined`,
+   * the steps made now share the entry the last one added.
+   */
+  readonly step: (joined?: boolean) => void;
   /** Held for a while by a feature, and resumed (#1174). */
   readonly held: HeldPlay;
   /** Play from `ma` on the span `deepScale`, at a story's speed or tempo (#1648), towards today. */
