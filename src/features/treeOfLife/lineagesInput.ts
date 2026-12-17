@@ -3,15 +3,19 @@ interface Point {
   y: number;
 }
 interface Gestures {
-  hover: (p: Point | null) => void;
+  hover?: (p: Point | null) => void;
   drag: (dx: number, dy: number) => void;
   zoom: (p: Point, factor: number) => void;
-  tap: (p: Point) => void;
+  tap?: (p: Point) => void;
   reset: () => void;
 }
 
 /** Both projections distinguish a tap from a drag or a two-finger zoom. */
-export function gestures(canvas: HTMLCanvasElement, actions: Gestures): void {
+export function gestures(
+  canvas: HTMLCanvasElement,
+  actions: Gestures,
+  active: () => boolean = () => true,
+): void {
   const pointers = new Map<number, Point>();
   let dragged = 0;
   function local(e: MouseEvent): Point {
@@ -23,6 +27,7 @@ export function gestures(canvas: HTMLCanvasElement, actions: Gestures): void {
     return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
   }
   canvas.addEventListener('pointerdown', (e) => {
+    if (!active()) return;
     canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, local(e));
     dragged = pointers.size === 1 ? 0 : 10;
@@ -31,7 +36,7 @@ export function gestures(canvas: HTMLCanvasElement, actions: Gestures): void {
     const p = local(e),
       before = pointers.get(e.pointerId);
     if (!before) {
-      actions.hover(p);
+      actions.hover?.(p);
       return;
     }
     const previous = separation();
@@ -50,21 +55,24 @@ export function gestures(canvas: HTMLCanvasElement, actions: Gestures): void {
   const release = (e: PointerEvent): void => {
     const p = pointers.get(e.pointerId);
     pointers.delete(e.pointerId);
-    if (p && dragged <= 4 && e.type === 'pointerup') actions.tap(p);
+    if (p && dragged <= 4 && e.type === 'pointerup') actions.tap?.(p);
   };
   canvas.addEventListener('pointerup', release);
   canvas.addEventListener('pointercancel', release);
   canvas.addEventListener('lostpointercapture', release);
   canvas.addEventListener('pointerleave', () => {
-    actions.hover(null);
+    actions.hover?.(null);
   });
   canvas.addEventListener(
     'wheel',
     (e) => {
+      if (!active()) return;
       e.preventDefault();
       actions.zoom(local(e), Math.exp(-e.deltaY * 0.0015));
     },
     { passive: false },
   );
-  canvas.addEventListener('dblclick', actions.reset);
+  canvas.addEventListener('dblclick', () => {
+    if (active()) actions.reset();
+  });
 }

@@ -1,6 +1,7 @@
+import { mapTools } from './lineageMapView';
 import { wrap } from '../../atlas/world';
 import { element } from '../../ui/dom';
-import { focusLongitude, type Camera } from './lineageWorld';
+import { focusLongitude, focusPlace, type Camera } from './lineageWorld';
 import { sitesAt } from '../../data/lineages';
 import type { Moment, Loaded } from './lineagesTree';
 import './lineageWorld.css';
@@ -42,6 +43,10 @@ export function worldControls(
   });
   canvas.before(root);
   canvas.after(turn);
+  const tools = mapTools(canvas, camera, redraw, () => {
+    const live = current();
+    return live ? focusPlace(live) : undefined;
+  });
   map.addEventListener('click', () => {
     if (globe) change(false);
   });
@@ -69,14 +74,10 @@ export function worldControls(
       map.setAttribute('aria-pressed', String(!next));
       sphere.setAttribute('aria-pressed', String(next));
       turn.hidden = !next;
+      tools.hidden = next;
       canvas.classList.toggle('is-globe', next);
-      canvas.tabIndex = next ? 0 : -1;
-      canvas.setAttribute(
-        'aria-label',
-        next
-          ? 'Fossil globe. Drag sideways or use the left and right arrows to rotate. Home centres the selection.'
-          : 'Fossil map at the selected age',
-      );
+      canvas.tabIndex = 0;
+      labelProjection(canvas, next);
       if (first) {
         globe = next;
         paint(next ? 0 : 1);
@@ -217,4 +218,13 @@ function revealWorld(root: HTMLElement) {
         : 'smooth',
     });
   }
+}
+
+function labelProjection(canvas: HTMLCanvasElement, next: boolean) {
+  canvas.setAttribute(
+    'aria-label',
+    next
+      ? 'Fossil globe. Drag sideways or use the left and right arrows to rotate. Home centres the selection.'
+      : 'Fossil map. Pinch or use plus and minus to zoom. Drag or use arrow keys to pan. Home fits the map.',
+  );
 }

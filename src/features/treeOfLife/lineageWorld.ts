@@ -1,26 +1,36 @@
+import { windowOf, type Crop } from './lineageMapView';
 import { parallel, paintBend, projection } from '../../atlas/projection';
 import { wrap } from '../../atlas/world';
 import { sitesAt, type Place } from '../../data/lineages';
 import type { Moment } from './lineagesTree';
 
 export interface Camera {
+  crop?: Crop;
   flat: number;
   longitude: number;
 }
 export type Project = (place: Place) => readonly [number, number] | null;
 
-export function focusLongitude({ picked, site, at, data }: Moment): number {
+export function focusLongitude(moment: Moment): number {
+  return focusPlace(moment)?.longitude ?? 0;
+}
+export function focusPlace({ picked, site, at, data }: Moment): Place | undefined {
   const track = data.lineages.nodes[picked]?.track;
-  if (!track || track.length === 0) return 0;
+  if (!track || track.length === 0) return undefined;
   const point = site === undefined ? undefined : track[site];
-  return point?.longitude ?? sitesAt(track, at, data.lineages.stepMa).sites[0]?.longitude ?? 0;
+  return point ?? sitesAt(track, at, data.lineages.stepMa).sites[0];
 }
 
 /** Project a find with the same parallel and horizon used by the atlas terrain sampler. */
 export function coordinates(width: number, height: number, camera: Camera): Project {
   const { flat, longitude } = camera;
-  if (flat === 1)
-    return (p) => [((p.longitude + 180) * width) / 360, ((90 - p.latitude) * height) / 180];
+  if (flat === 1) {
+    const { left, top, w, h } = windowOf(width, height, camera.crop);
+    return (p) => [
+      (((p.longitude + 180) / 360 - left) * width) / w,
+      (((90 - p.latitude) / 180 - top) * height) / h,
+    ];
+  }
   const bend = projection(width, height, flat);
   const k = bend.curvature;
   return (p) => {
@@ -50,7 +60,7 @@ export function terrainPainter(): (
     ctx.fillRect(0, 0, width, height);
     if (!image) return;
     if (camera.flat === 1) {
-      ctx.drawImage(image, 0, 0, width, height);
+      drawFlat(ctx, image, camera, width, height);
       return;
     }
     if (!pen) return;
@@ -60,12 +70,15 @@ export function terrainPainter(): (
       last = '';
     }
     if (!source) return;
-    const key = [width, height, camera.flat, camera.longitude].join('/');
+    const ratio = camera.flat === 0 ? Math.min(2, window.devicePixelRatio || 1) : 1;
+    const w = Math.round(width * ratio),
+      h = Math.round(height * ratio);
+    const key = [w, h, camera.flat, camera.longitude].join('/');
     if (last !== key) {
-      if (surface.width !== width || surface.height !== height || !output) {
-        surface.width = width;
-        surface.height = height;
-        output = pen.createImageData(width, height);
+      if (surface.width !== w || surface.height !== h || !output) {
+        surface.width = w;
+        surface.height = h;
+        output = pen.createImageData(w, h);
       }
       paintBend(source, output, camera.longitude, camera.flat);
       pen.putImageData(output, 0, 0);
@@ -96,4 +109,30 @@ export function terrainPainter(): (
       ctx.restore();
     }
   };
+}
+
+function drawFlat(
+  ctx: CanvasRenderingContext2D,
+  image: HTMLCanvasElement,
+  camera: Camera,
+  width: number,
+  height: number,
+) {
+  const { left, top, w, h } = windowOf(width, height, camera.crop);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  // These are grid nodes, so longitude ±180 and latitude ±90 sit at pixel centres.
+  const cols = image.width - 1,
+    rows = image.height - 1;
+  ctx.drawImage(
+    image,
+    0.5 + left * cols,
+    0.5 + top * rows,
+    w * cols,
+    h * rows,
+    0,
+    0,
+    width,
+    height,
+  );
 }

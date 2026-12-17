@@ -5,7 +5,7 @@
  */
 
 import { coordinates, terrainPainter, type Camera, type Project } from './lineageWorld';
-import { paint } from '../../atlas/relief';
+import { reliefCache } from './lineageRelief';
 import { isWithin, sitesAt, type Place } from '../../data/lineages';
 import { elementAt } from '../../util/arrays';
 import { colourOf, fit, NEAR, type Moment } from './lineagesTree';
@@ -33,7 +33,7 @@ export function createMomentMap(
   camera: Camera,
 ): MomentMap {
   /** The maps of each moment, coloured, as they load; and the step shown. */
-  const maps = new Map<number, Promise<HTMLCanvasElement>>();
+  const maps = reliefCache();
   let image: HTMLCanvasElement | null = null;
   let step = -1;
 
@@ -49,18 +49,14 @@ export function createMomentMap(
       if (wanted === step) return;
       previous = undefined;
       step = wanted;
+      delete canvas.dataset['grid'];
       image = null;
-      let made = maps.get(wanted);
-      if (made === undefined) {
-        made = paint(floorUrl(wanted), 720, 360);
-        made.catch(() => maps.delete(wanted));
-        maps.set(wanted, made);
-      }
-      made.then(
+      maps(floorUrl(wanted)).then(
         (painted) => {
           if (step !== wanted) return;
           previous = undefined;
           image = painted;
+          canvas.dataset['grid'] = String(painted.width) + '×' + String(painted.height);
           loaded();
         },
         () => {
@@ -86,6 +82,9 @@ export function createMomentMap(
         window.devicePixelRatio,
         camera.longitude,
         camera.flat,
+        camera.crop?.x,
+        camera.crop?.y,
+        camera.crop?.zoom,
       ].join(':');
       if (size === nextSize && previous && sameSites(previous, moment)) return;
       previous = moment;

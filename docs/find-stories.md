@@ -88,3 +88,9 @@ In **Life through time**, use **Map** and **Globe** above the geography panel. T
 Open `?lineages=globe:3d:mammals:40675@24` and move the clock to 10 Ma. At 24 Ma the selected bat genus Lasiurus has no find in the interval. Its gold points show locations from across its record. At 10 Ma a filled marker shows the recorded site. Tap that marker and switch to Map to locate the same site on the flat projection. The count beside the tree refers to the displayed genera, while the geography covers the full group.
 
 The link saves the choice of map or globe, the tree style, age, taxon and selected site. Manual rotation lasts while switching between projections. Reopening a link faces the selected locality again.
+
+### Inspecting the terrain
+
+Choose **Expand** to give the map more space. On a phone this opens a taller regional view. The first **+** zoom uses the selected fossil locality when available. Pinch or scroll over a point to zoom there, drag to pan, and tap **Fit** to restore the world view. Keyboard controls include the arrow keys, plus, minus and Home.
+
+The shading uses the elevation differences between neighbouring cells in the site's 1,801 × 901 PALEOMAP grid. Colours show elevation and depth. The 8× zoom makes nearby sites easier to distinguish. The underlying geography still has 0.2° spacing and five-million-year intervals.
