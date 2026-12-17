@@ -160,6 +160,7 @@ export function createMapSheet(
   let chosen: RecordPin | undefined;
 
   let age = 0;
+  let entering = true;
   const map = surface(base, caption, (group) => {
     time.stopPlay();
     if (group.length === 1 && group[0]) inspect(group[0]);
@@ -180,7 +181,11 @@ export function createMapSheet(
   const back = action(
     'Return to globe',
     () => {
-      dialog.close();
+      if (time.playing()) dialog.close();
+      else
+        map.leave(() => {
+          dialog.close();
+        });
     },
     'Globe',
   );
@@ -189,9 +194,11 @@ export function createMapSheet(
       marker.classList.toggle('atlas-selected', marker.dataset['atlasId'] === chosen?.id);
     }
     if (chosen) globe.flyTo(chosen.point);
+    entering = true;
     rows.reset();
     map.reset();
   });
+  dialog.addEventListener('input', map.cancel);
   dialog.append(
     toolbar(map, back),
     element('section', {}, map.stage, caption),
@@ -207,6 +214,10 @@ export function createMapSheet(
       pins = records;
       chosen = pins.find((pin) => pin.id === selected);
       map.show(age, pins, selected);
+      if (entering) {
+        entering = false;
+        map.enter(state.camera.target.longitude, !time.playing());
+      }
       clock.update(age, state.deepScale === 'all' ? 540 : EARTH_AGE_MA);
       rows.update(pins, chosen, changed);
     },

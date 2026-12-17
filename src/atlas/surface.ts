@@ -1,6 +1,16 @@
 import { element } from '../ui/dom';
+import { createFold, type Fold } from './fold';
 import { paint } from './relief';
-import { clusters, frame, mapStep, move, whole, type Viewport, type RecordPin } from './world';
+import {
+  clusters,
+  frame,
+  mapStep,
+  move,
+  wrap,
+  whole,
+  type Viewport,
+  type RecordPin,
+} from './world';
 
 function terrain(base: string, caption: HTMLElement, redraw: () => void) {
   let current: number | null | undefined;
@@ -107,6 +117,9 @@ function navigation(
 
 export interface Surface {
   stage: HTMLElement;
+  enter: (longitude: number, animate: boolean) => void;
+  leave: (done: () => void) => void;
+  cancel: () => void;
   zoom: (factor: number) => void;
   reset: () => void;
   locate: (pin: RecordPin) => void;
@@ -125,6 +138,59 @@ function stageFor(canvas: HTMLCanvasElement, dots: HTMLElement) {
     dots,
   );
 }
+function drawPins(
+  dots: HTMLElement,
+  records: RecordPin[],
+  view: Viewport,
+  picked: string | null,
+  choose: (pins: RecordPin[]) => void,
+) {
+  dots.replaceChildren(
+    ...clusters(records, view, picked).map((group) => {
+      const pin = group.records[0];
+      if (!pin) throw new Error('Empty fossil cluster');
+      const count = group.records.length;
+      const dot = element(
+        'button',
+        {
+          type: 'button',
+          class: 'atlas-pin',
+          tabindex: '-1',
+          'aria-label': count > 1 ? `Inspect ${String(count)} records near ${pin.name}` : pin.name,
+          'data-selected': String(pin.id === picked),
+          'data-lineage': String(pin.lineage === true),
+        },
+        count > 1 ? String(count) : '',
+      );
+      dot.style.left = String(group.x) + 'px';
+      dot.style.top = String(group.y) + 'px';
+      dot.addEventListener('click', () => {
+        choose(group.records);
+      });
+      return dot;
+    }),
+  );
+}
+/** A zoomed or off-centre view would jump before folding. Switch directly instead. */
+function returnToGlobe(
+  view: Viewport,
+  image: HTMLCanvasElement | null,
+  pin: RecordPin | undefined,
+  fold: Fold,
+  done: () => void,
+): void {
+  if (
+    !image ||
+    view.zoom !== 1 ||
+    (pin && Math.abs(wrap(pin.point.longitude - view.longitude)) > 1e-6)
+  ) {
+    fold.cancel();
+    done();
+    return;
+  }
+  fold.start(image, view.longitude, pin, done);
+}
+
 export function surface(
   base: string,
   caption: HTMLElement,
@@ -133,6 +199,13 @@ export function surface(
   const canvas = element('canvas', { 'aria-hidden': 'true' });
   const dots = element('div', { class: 'atlas-dots' });
   const stage = stageFor(canvas, dots);
+  const fold = createFold(stage);
+  let opening = false;
+  const selected = () => records.find((pin) => pin.id === picked);
+  function cancel(): void {
+    opening = false;
+    fold.cancel();
+  }
   let view: Viewport = { ...whole, width: 0, height: 0 };
   let ma = 0;
   let records: RecordPin[] = [];
@@ -143,35 +216,16 @@ export function surface(
       height = stage.clientHeight;
     if (!width || !height) return;
     view = move({ ...view, width, height }, 0, 0);
-    background(canvas, view, relief(ma));
-    dots.replaceChildren(
-      ...clusters(records, view, picked).map((group) => {
-        const pin = group.records[0];
-        if (!pin) throw new Error('Empty fossil cluster');
-        const count = group.records.length;
-        const dot = element(
-          'button',
-          {
-            type: 'button',
-            class: 'atlas-pin',
-            tabindex: '-1',
-            'aria-label':
-              count > 1 ? `Inspect ${String(count)} records near ${pin.name}` : pin.name,
-            'data-selected': String(pin.id === picked),
-            'data-lineage': String(pin.lineage === true),
-          },
-          count > 1 ? String(count) : '',
-        );
-        dot.style.left = String(group.x) + 'px';
-        dot.style.top = String(group.y) + 'px';
-        dot.addEventListener('click', () => {
-          choose(group.records);
-        });
-        return dot;
-      }),
-    );
+    const image = relief(ma);
+    background(canvas, view, image);
+    drawPins(dots, records, view, picked, choose);
+    if (opening && image) {
+      opening = false;
+      fold.start(image, view.longitude, selected());
+    }
   }
   function shift(x: number, y: number, factor: number): void {
+    cancel();
     view = move(view, x, y, view.zoom * factor);
     draw();
   }
@@ -179,18 +233,30 @@ export function surface(
   new ResizeObserver(draw).observe(stage);
   return {
     stage,
+    cancel,
+    enter(longitude, animate) {
+      view = { ...view, ...whole, longitude: selected()?.point.longitude ?? longitude };
+      opening = animate;
+      draw();
+    },
+    leave(done) {
+      returnToGlobe(view, relief(ma), selected(), fold, done);
+    },
     zoom: (factor: number) => {
       shift(0, 0, factor);
     },
     reset() {
+      cancel();
       view = { ...view, ...whole };
       draw();
     },
     locate(pin: RecordPin) {
+      cancel();
       view = { ...view, longitude: pin.point.longitude, latitude: pin.point.latitude };
       draw();
     },
     show(age: number, pins: RecordPin[], id: string | null) {
+      if (ma !== age || picked !== id) cancel();
       ma = age;
       records = pins;
       picked = id;

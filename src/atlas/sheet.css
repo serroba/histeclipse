@@ -142,3 +142,13 @@
     }
   }
 }
+
+.atlas-stage .atlas-fold {
+  inset: 0;
+  background: radial-gradient(ellipse at center, #122740, #040b15 78%);
+  pointer-events: none;
+}
+
+.atlas-stage:has(.atlas-fold) .atlas-dots {
+  visibility: hidden;
+}
