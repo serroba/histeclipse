@@ -234,7 +234,7 @@ describe('the stories the finder offers above the animals (#1575)', () => {
     expect(stories()).toEqual(['Feathered animals']);
     expect(dialog.querySelector('.life-stories-title')?.textContent).toBe('Stories');
     expect(dialog.querySelector('.life-story .famous-meta')?.textContent).toBe(
-      'How feathers evolved, from the first filaments to early birds',
+      'How feathers evolved, from Jurassic fossils to Australian museum specimens',
     );
     // Above the animals, marked by its layer's icon.
     const section = dialog.querySelector('.life-stories');
