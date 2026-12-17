@@ -54,3 +54,25 @@ export function catalogueControls(
     },
   };
 }
+
+export function comparisonMenu(
+  dialog: HTMLDialogElement,
+  open: (preset: 'grass' | 'boundary') => void,
+): HTMLElement {
+  const select = element(
+    'select',
+    { 'aria-label': 'Compare stories' },
+    element('option', { value: '' }, 'Compare stories…'),
+    element('option', { value: 'grass' }, 'Horses and grasslands'),
+    element('option', { value: 'boundary' }, 'Mammals and dinosaurs at 66 Ma'),
+  );
+  select.addEventListener('change', () => {
+    const choice = select.value;
+    select.value = '';
+    if (choice === 'grass' || choice === 'boundary') {
+      dialog.close();
+      open(choice);
+    }
+  });
+  return select;
+}

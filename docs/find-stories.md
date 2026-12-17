@@ -62,3 +62,11 @@ Each entry in `src/features/findBranches.ts` pairs a story pick with a Paleobiol
 | Sifrhippus sandrae                        | Follow the database’s genus while reporting the proposed synonym Pliolophus. See [horse research decisions](../research/horses/decisions.md).                               |
 
 A genus match alone cannot identify a species, a museum object or a particular collection. Leave unresolved names such as Haringtonhippus unlinked. The land-plant route opens the broader undated classification. A story diagram can also present competing hypotheses that the fossil tree does not encode.
+
+## Comparing stories on the deep-time bar
+
+Open Life and choose **Compare stories**. Horses and grasslands opens the last 60 million years at 18.5 Ma. Mammals and dinosaurs opens 80–55 Ma at the end-Cretaceous boundary. The shared slider and Play control drive every row. Add another story, reorder the rows with the arrows, or expand a title to reach every record, including overlapping dates and finds outside the window. Choosing a record pauses playback. Done returns to the ordinary single figure and keeps the active story layers.
+
+The comparison uses the 540-million-year scale. The story layers supply plotted ages and the original evidence cards, which retain published ranges and disagreements. Dots are local records. The mammal row instead sums worldwide PBDB occurrences from the fossil layer in five-million-year intervals. A blank interval has no records in this snapshot. A shared date alone does not establish a causal link.
+
+The URL keeps the active layers, the ordered `compare` tracks and optional `:story:find-id`, the shared age and the time window. For example, `?ma=18.5&dw=60,0&layers=horses,grasslands&compare=horses,grasslands:horses:parahippus-leonensis-thomas-farm` opens the horse record alongside grasses.

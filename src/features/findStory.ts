@@ -9,8 +9,8 @@
  * play easing near each find, and its figure in deep time's bar, whose dots open their finds'
  * cards.
  *
- * Their figures sit in the same slot above the slider. With several layers on, only one shows, the
- * story's whose layer was turned on last; after a reload, the later in a link's list of layers.
+ * A comparison uses the shared chart slot for aligned tracks. Outside comparison mode the
+ * last story layer supplies its own figure.
  */
 
 import { branchQuestion } from './findBranches';
@@ -170,6 +170,36 @@ function loadStory<Find, Id extends string>(
     context,
   });
 }
+function reportRecords<Find, Id extends string>(
+  context: FeatureContext<'cards' | 'deepTime'>,
+  parts: FindStoryParts<Find, Id>,
+  data: StoryFinds,
+  openCard: (id: string, anyAge: boolean) => boolean,
+): void {
+  context.deepTime.reportStory?.(
+    parts.layer,
+    data.sites.map(({ id, ma, name }) => ({
+      id,
+      ma,
+      place: name,
+      get title() {
+        return parts.cardOf(data, id)?.title ?? name;
+      },
+      inspect() {
+        openCard(id, true);
+      },
+    })),
+  );
+}
+function loadingMessage<Find, Id extends string>(
+  context: FeatureContext<'cards' | 'deepTime'>,
+  parts: FindStoryParts<Find, Id>,
+  failed: boolean,
+): string {
+  if (failed) context.deepTime.reportStory?.(parts.layer, null);
+  return failed ? parts.failed : parts.loading;
+}
+
 export function mountFindStory<Find, Id extends string>(
   context: FeatureContext<'cards' | 'deepTime'>,
   parts: FindStoryParts<Find, Id>,
@@ -220,17 +250,16 @@ export function mountFindStory<Find, Id extends string>(
         return;
       }
       const data = load.value();
-      figure ??= parts.figure((id) => {
-        openCard(id, true);
-      });
+      figure ??= parts.figure((id) => openCard(id, true));
       if (data !== null && data !== agesOf) {
         agesOf = data;
         ages = findAges(data);
+        reportRecords(context, parts, data, openCard);
       }
       figure.update(ownsFigure(state, parts.layer) ? { ma: state.ma, ages } : null);
       if (data === null) {
         load.want();
-        said = load.status() === 'failed' ? parts.failed : parts.loading;
+        said = loadingMessage(context, parts, load.status() === 'failed');
         return;
       }
       marks = parts.marks(data, state.ma);

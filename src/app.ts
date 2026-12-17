@@ -515,6 +515,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
       },
       ...deepTime.held,
       chartSlot: deepTime.chartSlot,
+      reportStory: life.reportStory,
     },
     strikes: {
       playImpact: (spec) => globe.playImpact(spec),

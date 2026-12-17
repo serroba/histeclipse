@@ -119,6 +119,7 @@ describe('parseViewState', () => {
       tree: null,
       craters: null,
       cratersIn: 'map',
+      comparison: null,
       lineages: null,
       boundaries: null,
       list: null,
@@ -799,6 +800,7 @@ describe('serializeViewState', () => {
       fc.integer({ min: 0, max: 999_999 }).map((id) => ({ id })),
     ),
     cratersIn: fc.constantFrom(...CRATERS_SHAPES),
+    comparison: fc.constant(null),
     lineages: fc.option(
       fc.record({
         group: fc.constantFrom(...LINEAGE_GROUPS),
