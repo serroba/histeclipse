@@ -66,6 +66,8 @@
   line-height: 1.5;
 }
 .lineages-sheet .stage-body > .lineages-clock {
+  min-inline-size: 0;
+  border: 0;
   display: grid;
   grid-template-columns: auto minmax(100px, 1fr) 330px;
   align-items: center;
