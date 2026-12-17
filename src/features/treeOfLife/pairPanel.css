@@ -1,5 +1,5 @@
-.lineages-sheet.comparing-organisms[open] .stage-body,
-.lineages-sheet.comparing-organisms[open] .depth-toggle {
+.lineages-sheet.comparing-organisms:not([hidden]) .stage-body,
+.lineages-sheet.comparing-organisms:not([hidden]) .depth-toggle {
   display: none;
 }
 .pair-panel {

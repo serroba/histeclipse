@@ -162,15 +162,4 @@
     min-height: 37px;
     min-width: 37px;
   }
-
-  dialog.stage-sheet.lineages-sheet.is-depth[open] {
-    position: fixed;
-    width: 100%;
-    inset: 0;
-    height: 100dvh;
-    max-height: 100dvh;
-    margin: 0;
-    z-index: 12;
-    border-radius: 0;
-  }
 }

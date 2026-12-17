@@ -24,8 +24,11 @@ export interface FanFrame {
 }
 
 export function fanFrame(width: number, height: number, view: FanView): FanFrame {
+  const radius = Math.min(width, height) / 2;
+  // Keep space for the rim names even on a narrow phone.
+  const scale = Math.min(radius * REACH, Math.max(radius * 0.6, radius - 55));
   return {
-    scale: (Math.min(width, height) / 2) * REACH * view.zoom,
+    scale: scale * view.zoom,
     cx: width / 2 + view.panX,
     cy: height / 2 + view.panY,
     width,

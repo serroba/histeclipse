@@ -21,6 +21,12 @@ test('explore native relief around a fossil without changing the shared timeline
   else await zoom.click();
   await zoom.click();
   await expect(tools).toContainText('2.3×');
+  if (
+    await map.evaluate((el: HTMLCanvasElement) => Math.max(el.width, 2 * el.height) * 2.25 >= 1800)
+  ) {
+    await expect(map).toHaveAttribute('data-detail-grid', '3601×1801');
+  }
+  await expect(map).not.toHaveAttribute('data-blending', 'true');
   await capturePreview(page, 'native-fossil-map');
   const image = () => map.evaluate((el: HTMLCanvasElement) => el.toDataURL());
   const initial = await image();

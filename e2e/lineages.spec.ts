@@ -35,7 +35,7 @@ test('Layers opens the dinosaurs through time, which grow as the playhead moves'
 }) => {
   test.slow();
   const problems = collectProblems(page);
-  const sheet = page.getByRole('dialog', { name: /Life through time/ });
+  const sheet = page.getByRole('region', { name: /Life through time/ });
   const canvas = page.getByTestId('lineages-canvas');
   await test.step('Given the end of the Cretaceous with Fossils on', async () => {
     await page.goto('./?ma=66&layers=fossils');
@@ -70,7 +70,7 @@ test('Layers opens the dinosaurs through time, which grow as the playhead moves'
     await expect(canvas).toHaveAttribute('data-group', 'mammals', DRAWN);
   });
   await test.step('When they close it', async () => {
-    await sheet.getByRole('button', { name: 'Close' }).click();
+    await sheet.getByRole('button', { name: 'Back to previous view' }).click();
   });
   await test.step('Then the globe is back, and the link no longer names the lines', async () => {
     await expect(sheet).toBeHidden();
@@ -192,7 +192,7 @@ test('a known genus can be pointed to and picked on the fan and found on the map
   await page.mouse.click(x, y);
   await expect(focus.getByRole('heading')).toHaveText(genus.name);
   const site = sitesAt(genus.track, 66, lineages.stepMa).sites[0];
-  // On a phone the sheet stops above the time bar (#1459): the map may be scrolled to first.
+  // The map follows the fan on narrow screens.
   await page.getByTestId('lineages-map').scrollIntoViewIfNeeded();
   const map = await page.getByTestId('lineages-map').boundingBox();
   if (site === undefined || map === null) throw new Error('No mapped site');

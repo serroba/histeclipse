@@ -17,6 +17,7 @@ export function reliefTransition(
   let capture = false;
   let start = 0;
   function reset() {
+    delete canvas.dataset['blending'];
     cancelAnimationFrame(frame);
     frame = 0;
     viewKey = '';
@@ -57,6 +58,8 @@ export function reliefTransition(
           if (!capture) schedule();
         } else viewKey = '';
       }
+      if (viewKey) canvas.dataset['blending'] = 'true';
+      else delete canvas.dataset['blending'];
       if (!capture) return;
       if (saved.width !== canvas.width) saved.width = canvas.width;
       if (saved.height !== canvas.height) saved.height = canvas.height;

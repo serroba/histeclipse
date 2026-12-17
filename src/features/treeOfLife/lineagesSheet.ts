@@ -15,7 +15,7 @@ import { errorMessage } from '../../util/errors';
 import { element } from '../../ui/dom';
 import { createTransport } from '../../ui/transport';
 import { drawFan, genusAtFan, litPath } from './lineagesFan';
-import { treeDialog, treeControls, treeStage } from './lineagesControls';
+import { treeWorkspace, treeControls, treeStage } from './lineagesControls';
 import { gestures } from './lineagesInput';
 import type { DepthView } from './depthView';
 import { worldControls, bindMap, worldCaption } from './lineageWorldControls';
@@ -31,11 +31,12 @@ import {
   zoomAbout as zoomedAbout,
 } from './lineagesWords';
 import '../../ui/stageSheet.css';
+import './lifeWorkspace.css';
 
 type View = LineagesView & { readonly resume?: boolean };
 
 export interface LineagesSheet {
-  readonly dialog: HTMLDialogElement;
+  readonly dialog: HTMLElement;
   /** Open at a group, perhaps one of its names picked out, or close (null). */
   show(view: View | null): void;
 }
@@ -119,7 +120,8 @@ export function createLineagesSheet(
   const { legend, canvas, mapCanvas, mapCaption, tip, fanFrame, stage } = treeStage();
   const focus = element('div', { class: 'stage-focus', 'data-testid': 'lineages-focus' });
   const whole = element('button', { type: 'button', class: 'why-all' }, 'The whole group');
-  const dialog = treeDialog(why, toggle, close, bar, stage, clock, status, focus, whole);
+  let origin: HTMLElement | null = null;
+  const dialog = treeWorkspace(why, toggle, close, bar, stage, clock, status, focus, whole);
   const compare = comparisonControl(
     dialog,
     prepare,
@@ -138,13 +140,19 @@ export function createLineagesSheet(
   bar.querySelector('.stage-switch')?.after(compare.launch);
   transport.join(dialog);
   close.addEventListener('click', () => {
-    onRequest(null);
+    if (!compare.back()) onRequest(null);
   });
   whole.addEventListener('click', () => {
     if (wanted !== null) onRequest({ group: wanted.group, pick: null, at: roundMa(at) });
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && dialog.open && !compare.back()) onRequest(null);
+    if (
+      event.key === 'Escape' &&
+      dialog.hidden === false &&
+      !document.querySelector('dialog:modal, .why-dialog[open]') &&
+      !compare.back()
+    )
+      onRequest(null);
   });
 
   const groups = new Map<LineageGroup, Promise<Loaded>>();
@@ -188,7 +196,7 @@ export function createLineagesSheet(
   const map = createMomentMap(mapCanvas, floorUrl, redrawMap, world.camera);
   function redrawMap() {
     const now = momentNow();
-    if (now !== null && dialog.open) map.draw(now);
+    if (now !== null && dialog.hidden === false) map.draw(now);
   }
 
   // Update the share link without treating our own clock as an incoming navigation.
@@ -212,7 +220,7 @@ export function createLineagesSheet(
 
   function tick(time: number): void {
     frameRequest = 0;
-    if (!playing || current === null || !dialog.open) {
+    if (!playing || current === null || dialog.hidden === true) {
       lastFrame = 0;
       return;
     }
@@ -373,7 +381,7 @@ export function createLineagesSheet(
     },
   );
   new ResizeObserver(() => {
-    if (dialog.open) draw();
+    if (dialog.hidden === false) draw();
   }).observe(fanFrame);
   new ResizeObserver(redrawMap).observe(mapCanvas);
 
@@ -495,7 +503,9 @@ export function createLineagesSheet(
     if (view === null) {
       wanted = null;
       playing = false;
-      if (dialog.open) dialog.close();
+      dialog.hidden = true;
+      origin?.focus({ preventScroll: true });
+      origin = null;
       return;
     }
     if (current?.lineages.id !== view.group) {
@@ -511,7 +521,12 @@ export function createLineagesSheet(
     for (const [group, button] of groupButtons) {
       button.setAttribute('aria-pressed', String(group === view.group));
     }
-    if (!dialog.open) dialog.show();
+    if (dialog.hidden === true) {
+      origin = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      dialog.hidden = false;
+      dialog.scrollTop = 0;
+      close.focus({ preventScroll: true });
+    }
     if (current?.lineages.id !== view.group) status.hidden = false;
     render();
   }

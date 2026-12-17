@@ -23,8 +23,9 @@ export function treeControls(
   toggle.addEventListener('click', change);
   const close = element(
     'button',
-    { type: 'button', class: 'famous-close', 'aria-label': 'Close' },
-    '×',
+    { type: 'button', class: 'life-back', 'aria-label': 'Back to previous view' },
+    element('span', { 'aria-hidden': 'true' }, '←'),
+    element('span', {}, 'Back'),
   );
   const groupButtons = new Map<LineageGroup, HTMLButtonElement>(
     LINEAGE_GROUPS.map((group) => {
@@ -56,7 +57,7 @@ export function treeControls(
     element(
       'p',
       { class: 'stage-how' },
-      'The group starts at the centre; time runs outward, ring by geological period. Each spoke is a genus, from its first fossil to its last; branches join it to its family and order, and each colour is a branch of the tree. The bright ring is the moment: the dots on it are the genera then living, and the map shows where. Play to watch the tree grow.',
+      'Time runs from the centre out. Each spoke spans the fossil record of one genus. Move the bright ring to see where they lived.',
     ),
   );
   return { toggle, close, groupButtons, bar };
@@ -98,7 +99,7 @@ export function treeStage(): {
   return { legend, canvas, mapCanvas, mapCaption, tip, fanFrame, stage };
 }
 
-export function treeDialog(
+export function treeWorkspace(
   why: HTMLElement,
   toggle: HTMLElement,
   close: HTMLElement,
@@ -108,23 +109,23 @@ export function treeDialog(
   status: HTMLElement,
   focus: HTMLElement,
   whole: HTMLElement,
-): HTMLDialogElement {
+): HTMLElement {
   return element(
-    'dialog',
-    { class: 'famous-dialog stage-sheet lineages-sheet', 'aria-labelledby': 'lineages-title' },
+    'section',
+    { class: 'stage-sheet lineages-sheet', 'aria-labelledby': 'lineages-title', hidden: '' },
     element(
       'header',
       { class: 'famous-header' },
+      close,
       element('h2', { id: 'lineages-title' }, 'Life through time ', why),
       toggle,
-      close,
     ),
     element(
       'div',
       { class: 'stage-body' },
       bar,
-      stage,
       clock,
+      stage,
       element(
         'p',
         { class: 'depth-note' },

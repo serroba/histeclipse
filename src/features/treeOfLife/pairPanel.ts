@@ -272,7 +272,7 @@ function explorer(
 }
 
 export function comparisonControl(
-  dialog: HTMLDialogElement,
+  dialog: HTMLElement,
   prepare: Prepare,
   floor: (ma: number) => string,
   begin: () => Moment | null,

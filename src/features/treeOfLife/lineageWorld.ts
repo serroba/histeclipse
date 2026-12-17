@@ -69,6 +69,7 @@ export function terrainPainter(): (
   camera: Camera,
   width: number,
   height: number,
+  detail?: HTMLImageElement,
 ) => void {
   const surface = document.createElement('canvas');
   const pen = surface.getContext('2d');
@@ -76,12 +77,12 @@ export function terrainPainter(): (
     source: ImageData | undefined,
     output: ImageData | undefined;
   let last = '';
-  return (ctx, image, camera, width, height) => {
+  return (ctx, image, camera, width, height, detail) => {
     ctx.fillStyle = '#070f20';
     ctx.fillRect(0, 0, width, height);
     if (!image) return;
     if (camera.flat === 1) {
-      drawFlat(ctx, image, camera, width, height);
+      drawFlat(ctx, detail ?? image, camera, width, height);
       return;
     }
     if (!pen) return;
@@ -123,7 +124,7 @@ export function terrainPainter(): (
 
 function drawFlat(
   ctx: CanvasRenderingContext2D,
-  image: HTMLCanvasElement,
+  image: HTMLCanvasElement | HTMLImageElement,
   camera: Camera,
   width: number,
   height: number,

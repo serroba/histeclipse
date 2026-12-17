@@ -6,6 +6,7 @@
 
 import { coordinates, terrainPainter, type Camera, type Project } from './lineageWorld';
 import { reliefTransition, terrainGrids } from './reliefTransition';
+import { mapDetail } from './lineageDetail';
 import { reliefCache } from './lineageRelief';
 import { isWithin, sitesAt, type Place } from '../../data/lineages';
 import { elementAt } from '../../util/arrays';
@@ -38,6 +39,7 @@ export function createMomentMap(
     loaded();
   };
   const blend = reliefTransition(canvas, refresh);
+  const detail = mapDetail(canvas, floorUrl, blend, refresh);
   const grids = terrainGrids(canvas, floorUrl, refresh, blend, reliefCache());
   return {
     load(ma) {
@@ -45,6 +47,7 @@ export function createMomentMap(
     },
     reset() {
       previous = undefined;
+      detail.reset();
       grids.reset();
     },
     draw(moment) {
@@ -68,7 +71,7 @@ export function createMomentMap(
       previous = moment;
       size = nextSize;
       const image = grids.current();
-      terrain(context, image, camera, width, height);
+      terrain(context, image, camera, width, height, detail.read(camera));
       if (image) blend.composite(context, size);
       const project = coordinates(width, height, camera);
       if (overlay) overlay(context, project);
