@@ -92,6 +92,7 @@ export const fossilsFeature = feature({
       const lineage = isLineageGroup(cell.group) ? cell.group : null;
       const content: MarkerCardContent = {
         ...fossilCard(fossils, cell, at, pictures),
+        fossilAge: String(at.from) + '–' + String(at.to) + ' Ma',
         // The climate of its time (#731), at the same moment.
         related: fromAFossil(temperatureOn).map((step) => ({
           ...step,

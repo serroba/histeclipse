@@ -20,7 +20,7 @@
   }
   & header,
   & footer,
-  & aside > div:first-child {
+  & .atlas-count {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -32,7 +32,7 @@
   & strong {
     margin-right: auto;
   }
-  & button,
+  & button:where(:not(.globe *)),
   & input[type='search'] {
     color: inherit;
     background: #141f33;
@@ -43,15 +43,15 @@
     padding: 6px 10px;
     border-radius: 10px;
   }
-  & button {
+  & button:where(:not(.globe *)) {
     cursor: pointer;
   }
-  & button:hover,
-  & button[aria-pressed='true'] {
+  & button:where(:not(.globe *)):hover,
+  & button:where(:not(.globe *))[aria-pressed='true'] {
     border-color: #ffc568;
     color: #ffc568;
   }
-  & header button:last-child {
+  & .atlas-modes button[aria-pressed='true'] {
     background: #ffc568;
     color: #111827;
   }
@@ -79,11 +79,66 @@
     font-size: 13px;
   }
   & aside {
+    overflow: hidden;
     padding: 4px;
   }
   & :focus-visible {
     outline: 2px solid #89eaff;
     outline-offset: -2px;
+  }
+
+  & > header,
+  & > aside,
+  & > footer,
+  & > section {
+    position: relative;
+    z-index: 1;
+  }
+  & > header {
+    justify-content: center;
+  }
+  & > header > button:last-child {
+    margin-left: auto;
+    font-size: 22px;
+  }
+  & .atlas-modes,
+  & .atlas-tools {
+    display: flex;
+    gap: 4px;
+  }
+  & .atlas-modes {
+    padding: 3px;
+    background: #050b18;
+    border-radius: 14px;
+  }
+  & .atlas-modes button {
+    min-width: 58px;
+  }
+  & .atlas-tools {
+    align-self: center;
+    order: 2;
+  }
+  & aside > button {
+    display: none;
+  }
+
+  & aside,
+  & footer,
+  & header {
+    background: #070e1d;
+  }
+  & .atlas-caption {
+    text-align: center;
+  }
+  &[data-view='globe'] > section {
+    pointer-events: none;
+  }
+  &[data-view='globe'] .atlas-tools {
+    pointer-events: auto;
+  }
+  &[data-view='globe'] .atlas-stage,
+  &[data-view='globe'] .atlas-caption {
+    visibility: hidden;
   }
 }
 .atlas-stage {
@@ -125,7 +180,7 @@
 .atlas-records {
   overflow: auto;
   overscroll-behavior: contain;
-  & button {
+  & button:where(:not(.globe *)) {
     display: block;
     text-align: left;
     width: 100%;
@@ -135,7 +190,26 @@
 @media (width <= 700px) and (orientation: portrait) {
   .atlas-sheet {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr) minmax(0, 38%) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    & aside:not(.is-open) > :not(button) {
+      display: none;
+    }
+    & aside.is-open {
+      height: min(46dvh, 380px);
+    }
+    & aside > button {
+      display: block;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    & aside > button::after {
+      content: '⌃';
+      float: right;
+    }
+    & aside.is-open > button::after {
+      content: '⌄';
+    }
     & aside {
       padding: 0;
       gap: 4px;

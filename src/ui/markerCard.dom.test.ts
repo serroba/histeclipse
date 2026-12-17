@@ -215,3 +215,25 @@ it('keeps a card’s evidence and action available when its vignette fails', () 
   expect(watch).toHaveBeenCalledOnce();
   shown.dialog.remove();
 });
+
+it('keeps the reading position and expanded controls when a fossil picture arrives', () => {
+  const shown = createMarkerCard();
+  document.body.append(shown.dialog);
+  const fossil = { ...card, fossilAge: '150 Ma' };
+  shown.show(fossil);
+  const expand = shown.dialog.querySelector<HTMLButtonElement>('.fossil-actions button');
+  const body = shown.dialog.querySelector<HTMLElement>('.marker-card-body');
+  if (!expand || !body) throw Error('Missing reader');
+  expand.click();
+  body.scrollTop = 42;
+  shown.show({ ...fossil, image: { src: '/find.webp', alt: 'Fossil', credit: 'Museum' } });
+  expect(expand.getAttribute('aria-expanded')).toBe('true');
+  expect(body.scrollTop).toBe(42);
+  expand.click();
+  expect(expand.getAttribute('aria-expanded')).toBe('false');
+  shown.dialog.querySelector<HTMLButtonElement>('.fossil-actions button:last-child')?.click();
+  expect(shown.dialog.open).toBe(false);
+  shown.show(card);
+  expect(shown.dialog.classList.contains('is-fossil')).toBe(false);
+  shown.dialog.remove();
+});

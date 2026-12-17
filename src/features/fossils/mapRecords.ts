@@ -23,6 +23,7 @@ export function lineageRecords(
       inspect() {
         show({
           title: name,
+          fossilAge: String(point.ma) + ' Ma · interval centre',
           facts: [
             ['Fossil record', count],
             ['Five-million-year interval centred on', String(point.ma) + ' Ma'],

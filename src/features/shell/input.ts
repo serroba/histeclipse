@@ -137,6 +137,7 @@ export function listenForInput(context: InputContext): Input {
     store.set((state) => ({ ...state, focus, on: null, view: 'free' }));
   });
   globe.onEmptyTap(() => {
+    if (document.querySelector('.atlas-sheet[open]')) return;
     panels[emptyTap(store.get())]();
   });
   globe.onPlacePick((place) => {

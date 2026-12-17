@@ -58,6 +58,7 @@ import { mountTelescopeList } from './features/telescopes';
 import { createHoloceneNote } from './features/iceAges';
 import { createCo2ArchiveFile, createPlateMasks } from './features/deepSurfaces';
 import { createBorderFiles, createStatesNote } from './features/empires';
+import { earthSurface } from './atlas/earth';
 import { mountAtlas } from './atlas';
 import { mountDeepTime } from './features/deepTime';
 import { mountYears } from './features/years';
@@ -486,11 +487,12 @@ export async function startApp(root: HTMLElement): Promise<void> {
     },
   };
   // What a feature may ask for by name (#909): each is lent only those in its `needs`.
+  const earth = earthSurface(globeContainer, globe);
   const capabilities: AppCapabilities = {
     cards: {
       show: markerCard.show,
       open: () => markerCard.dialog.open,
-      atlas: mountAtlas(store, deepTime, globe, base),
+      atlas: mountAtlas(store, deepTime, earth, base),
     },
     anchors: { open: openAnchor },
     camera: globe,
@@ -699,7 +701,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     bottom,
     zoomRail: zoomRail.root,
     onInsets: (above, below, left) => {
-      globe.setInsets({ top: above, bottom: below, left });
+      earth.insets(above, below, left);
       sky.setInsets(above, below);
     },
   });

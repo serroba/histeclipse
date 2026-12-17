@@ -3,6 +3,7 @@ import { expect, it, vi } from 'vitest';
 import { createStore } from '../state/store';
 import { defaultViewState, type ViewState } from '../state/viewState';
 import { createMapSheet } from './sheet';
+import { earthSurface } from './earth';
 import { mountAtlas } from './index';
 
 const state: ViewState = {
@@ -39,7 +40,14 @@ function setup() {
     bar: document.createElement('div'),
   };
   const select = vi.fn();
-  const sheet = createMapSheet('/', time, store, { flyTo }, select);
+  const host = document.createElement('div');
+  const home = document.createElement('div');
+  document.body.append(home);
+  home.append(host);
+  const zoomTo = vi.fn();
+  const setInsets = vi.fn();
+  const earth = earthSurface(host, { flyTo, zoomTo, setInsets });
+  const sheet = createMapSheet('/', time, store, earth, select);
   const { dialog } = sheet;
   document.body.append(dialog);
   dialog.showModal();
@@ -48,7 +56,21 @@ function setup() {
   Object.defineProperties(stage, { clientWidth: { value: 720 }, clientHeight: { value: 360 } });
   const button = (label: string) =>
     dialog.querySelector<HTMLButtonElement>('[aria-label="' + label + '"]')?.click();
-  return { store, flyTo, time, sheet, dialog, button, select, stage };
+  return {
+    store,
+    flyTo,
+    time,
+    sheet,
+    dialog,
+    button,
+    select,
+    stage,
+    earth,
+    host,
+    home,
+    zoomTo,
+    setInsets,
+  };
 }
 it('selects one record in a cluster and returns to its location', async () => {
   const { sheet, dialog, button, select, stage, flyTo } = setup();
@@ -72,7 +94,7 @@ it('selects one record in a cluster and returns to its location', async () => {
   expect(select).toHaveBeenCalledWith('b');
   expect(second.inspect).toHaveBeenCalledOnce();
   expect(dialog.querySelector('[data-selected=true]')).not.toBeNull();
-  button('Return to globe');
+  button('Close explorer');
   await vi.waitFor(() => {
     expect(flyTo).toHaveBeenCalledWith(second.point);
   });
@@ -100,10 +122,10 @@ it('shares play and scrub with the globe even without geography', () => {
 });
 
 it('opens lazily, marks a globe selection and withdraws the last layer', async () => {
-  const { store, time, flyTo, dialog } = setup();
+  const { store, time, earth, dialog } = setup();
   dialog.remove();
   time.bar.innerHTML = '<div class="deep-controls"></div>';
-  const atlas = mountAtlas(store, time, { flyTo }, '/');
+  const atlas = mountAtlas(store, time, earth, '/');
   const read = vi.fn(() => [first]);
   atlas.offer('fossils', read);
   atlas.select(first.id);
@@ -186,5 +208,43 @@ it('only pans during captured drags and does not drag from a pin', () => {
   stage.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
   stage.dispatchEvent(new WheelEvent('wheel', { deltaY: -1 }));
   button('Zoom out');
+  dialog.remove();
+});
+
+it('keeps one camera and timeline and restores the globe when leaving', async () => {
+  const { sheet, button, dialog, host, home, earth, setInsets, zoomTo, time } = setup();
+  sheet.render(state, [first], first.id);
+  const slider = dialog.querySelector('input[type=range]');
+  earth.insets(12, 22, 0);
+  button('3D globe');
+  expect(host.parentElement).toBe(dialog);
+  earth.insets(20, 40, 0);
+  button('Zoom in');
+  button('Fit world');
+  expect(zoomTo).toHaveBeenCalledWith(3.2);
+  button('3D globe');
+  button('2D map');
+  expect(host.parentElement).toBe(home);
+  expect(setInsets).toHaveBeenLastCalledWith({ top: 20, bottom: 40, left: 0, right: 0 });
+  expect(dialog.querySelector('input[type=range]')).toBe(slider);
+  button('Play');
+  expect(time.playing()).toBe(true);
+  button('3D globe');
+  expect(host.parentElement).toBe(dialog);
+  button('Tree of life');
+  expect(time.playing()).toBe(false);
+  await vi.waitFor(() => {
+    expect(host.parentElement).toBe(home);
+  });
+  home.remove();
+  dialog.remove();
+});
+
+it('opens the marked lineage at the age under inspection', () => {
+  const { sheet, button, dialog, store } = setup();
+  store.set({ ...state, finds: { group: 'dinosaurs', pbdb: 38613, site: 2 } });
+  sheet.render(store.get(), [first], first.id);
+  button('Tree of life');
+  expect(store.get().lineages).toEqual({ group: 'dinosaurs', pick: 38613, site: 2, at: 70.5 });
   dialog.remove();
 });

@@ -175,7 +175,10 @@ export function mountFindStory<Find, Id extends string>(
         : parts.cardOf(data, id, anyAge ? undefined : (shownMa ?? undefined));
     if (!card) return false;
     context.cards.atlas?.select(parts.layer + ':' + id);
-    context.cards.show(pictured(card, id));
+    context.cards.show({
+      ...pictured(card, id),
+      fossilAge: String(ages.get(id) ?? mark?.site.ma ?? shownMa) + ' Ma',
+    });
     return true;
   }
 
