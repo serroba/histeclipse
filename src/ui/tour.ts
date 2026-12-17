@@ -11,6 +11,7 @@
  */
 
 import { element } from './dom';
+import { uiIcon } from './icons';
 import './tour.css';
 import { placeBubble } from './tourPlace';
 import { TOUR_STOPS, type TourStop } from './tourStops';
@@ -271,6 +272,20 @@ function pageListeners(
 }
 
 /**
+ * "Show me around", to take the tour again. On the narrowest phones its words would wrap onto a
+ * line of their own under Sources and About here: there a ringed question mark stands for them,
+ * the words kept as its name (#1636).
+ */
+function replayButton(): HTMLButtonElement {
+  return element(
+    'button',
+    { type: 'button', class: 'tour-replay', title: 'Show me around' },
+    uiIcon('tour', 14),
+    element('span', { class: 'tour-replay-words' }, 'Show me around'),
+  );
+}
+
+/**
  * The tour; `welcome`, the first visit's welcome line, waits while it runs and comes back when the
  * visitor ends it (#1593), rather than two "start here"s at once.
  */
@@ -283,7 +298,7 @@ export function createTour(
   const ring = element('div', { class: 'tour-ring', 'aria-hidden': 'true' });
   ring.hidden = true;
   const bubble = bubbleParts();
-  const replay = element('button', { type: 'button', class: 'tour-replay' }, 'Show me around');
+  const replay = replayButton();
   const open = (): boolean => bubble.root.hidden === false;
 
   // The stops on screen at the start; the page may change as the visitor tries things (another

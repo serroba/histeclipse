@@ -139,6 +139,13 @@ const UI_PATHS = {
     'M5 11a1 1 0 1 0 0 2a1 1 0 1 0 0-2z M12 11a1 1 0 1 0 0 2a1 1 0 1 0 0-2z',
     'M19 11a1 1 0 1 0 0 2a1 1 0 1 0 0-2z',
   ],
+  // A question in a ring: the tour, whose stops are a newcomer's questions, on the narrowest
+  // phones (#1636).
+  tour: [
+    'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z',
+    'M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.4v.6',
+    'M12 16.5h.01',
+  ],
   // A caret: a picker's choices, folded under it.
   caret: ['M7 10l5 5 5-5'],
   // The diamond ring: the last bead of sunlight on the Moon's rim, at totality.

@@ -121,6 +121,39 @@
   color: var(--ink);
 }
 
+/* Its icon waits for the narrowest phones. */
+.tour-replay > .icon {
+  display: none;
+}
+
+/* Under 390 px (an iPhone SE or mini, a 360-px Android, 320) "Show me around" no longer fits
+   beside Sources and About here, and took a line of its own (#1636): its icon alone, its
+   words kept for screen readers and the tooltip, as the header's tools do on a phone. */
+@media (max-width: 389px) {
+  .tour-replay {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .tour-replay > .icon {
+    display: block;
+  }
+
+  .tour-replay-words {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* A finger's square round the small icon, still reaching no higher than the words did. */
+  .tour-replay::after {
+    inset: -15px calc(50% - 22px);
+  }
+}
+
 /* A short screen (an iPhone SE, a phone on its side): a smaller bubble, scrolling within, so it
    leaves the control and the page around it in view (#1593). */
 @media (max-height: 640px) {

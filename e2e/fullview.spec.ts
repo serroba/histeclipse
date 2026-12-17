@@ -326,6 +326,56 @@ test('at phone widths the header’s name, tools, date and views keep apart, the
   expect(problems).toEqual([]);
 });
 
+test('Sources, About here and Show me around share one line, at a phone’s widths and a desktop’s (#1636) @mobile', async ({
+  page,
+}, info) => {
+  const problems = collectProblems(page);
+  // Tall enough that a phone's date panel stays open rather than folding (#975).
+  const sizes =
+    info.project.name === 'mobile'
+      ? [
+          [320, 780],
+          [360, 780],
+          [375, 812],
+          [412, 915],
+        ]
+      : [[1440, 900]];
+  const replay = page.getByRole('button', { name: 'Show me around' });
+  for (const [width = 0, height = 0] of sizes) {
+    await test.step(`At ${String(width)}×${String(height)}`, async () => {
+      await page.setViewportSize({ width, height });
+      await page.goto('./?t=2026-11-20T09:43Z');
+      await expect(page.locator('.hud-more .here-text')).toBeVisible();
+      // Its words stay its name where only its icon shows.
+      await expect(replay).toBeVisible();
+      const line = await page.evaluate(() => {
+        const items = [...document.querySelectorAll('.hud-more > *')]
+          .map((each) => each.getBoundingClientRect())
+          .filter((shown) => shown.width > 0);
+        const hud = (): number =>
+          document.querySelector('.hud')?.getBoundingClientRect().height ?? 0;
+        const withIt = hud();
+        // The header as it would be without the replay: the replay must not make it taller than
+        // its 12-px words do beside the 11-px summaries on a desktop (1 px); a line of its own
+        // made it 39 px taller (#1636).
+        const button = document.querySelector<HTMLElement>('.tour-replay');
+        if (button !== null) button.style.display = 'none';
+        const without = hud();
+        if (button !== null) button.style.display = '';
+        return { tops: items.map((shown) => Math.round(shown.top)), withIt, without };
+      });
+      expect(line.tops.length).toBeGreaterThanOrEqual(3);
+      expect(new Set(line.tops).size, `one line at ${String(width)} px: ${String(line.tops)}`).toBe(
+        1,
+      );
+      expect(line.withIt).toBeLessThanOrEqual(line.without + 1.5);
+    });
+  }
+  await replay.click();
+  await expect(page.getByTestId('tour')).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
 test('on a phone the views are one picker naming the view shown (#1619) @mobile', async ({
   page,
 }, info) => {
