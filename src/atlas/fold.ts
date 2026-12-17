@@ -8,6 +8,7 @@ export interface Fold {
     longitude: number,
     pin: RecordPin | undefined,
     done?: () => void,
+    anchor?: { zoom: number; latitude: number },
   ) => void;
 }
 
@@ -16,13 +17,14 @@ function framePainter(
   terrain: HTMLCanvasElement,
   longitude: number,
   pin: RecordPin | undefined,
+  anchor?: { zoom: number; latitude: number },
 ) {
   const ctx = canvas.getContext('2d');
   const source = terrain.getContext('2d')?.getImageData(0, 0, terrain.width, terrain.height);
   if (!ctx || !source) return null;
   const target = ctx.createImageData(canvas.width, canvas.height);
   return (flat: number) => {
-    const bend = paintBend(source, target, longitude, flat);
+    const bend = paintBend(source, target, longitude, flat, anchor);
     ctx.putImageData(target, 0, 0);
     if (pin) beacon(ctx, bend, pin);
   };
@@ -65,6 +67,7 @@ export function createFold(stage: HTMLElement): Fold {
     longitude: number,
     pin: RecordPin | undefined,
     done?: () => void,
+    anchor?: { zoom: number; latitude: number },
   ): void {
     const from = canvas.isConnected ? progress : done ? 1 : 0;
     cancel();
@@ -75,7 +78,7 @@ export function createFold(stage: HTMLElement): Fold {
     const scale = Math.min(1, 800 / stage.clientWidth, 520 / stage.clientHeight);
     canvas.width = Math.round(stage.clientWidth * scale);
     canvas.height = Math.round(stage.clientHeight * scale);
-    const draw = framePainter(canvas, terrain, longitude, pin);
+    const draw = framePainter(canvas, terrain, longitude, pin, anchor);
     if (!draw) {
       done?.();
       return;

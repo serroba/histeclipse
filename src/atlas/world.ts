@@ -47,7 +47,8 @@ export function frame(v: Viewport): {
 export function move(v: Viewport, dx: number, dy: number, zoom = v.zoom): Viewport {
   const next = { ...v, zoom: Math.min(16, Math.max(1, zoom)) };
   const { unit } = frame(next);
-  const limit = Math.max(0, 90 - v.height / 2 / unit);
+  // At regional scales allow the pole to reach the centre, even on a tall phone.
+  const limit = next.zoom === 1 ? 0 : 90;
   return {
     ...next,
     longitude: wrap(v.longitude - dx / unit),

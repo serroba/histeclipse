@@ -46,7 +46,8 @@ function setup() {
   home.append(host);
   const zoomTo = vi.fn();
   const setInsets = vi.fn();
-  const earth = earthSurface(host, { flyTo, zoomTo, setInsets });
+  const setCamera = vi.fn();
+  const earth = earthSurface(host, { flyTo, zoomTo, setInsets, setCamera });
   const sheet = createMapSheet('/', time, store, earth, select);
   const { dialog } = sheet;
   document.body.append(dialog);
@@ -70,10 +71,11 @@ function setup() {
     home,
     zoomTo,
     setInsets,
+    setCamera,
   };
 }
 it('selects one record in a cluster and returns to its location', async () => {
-  const { sheet, dialog, button, select, stage, flyTo } = setup();
+  const { sheet, dialog, button, select, stage, setCamera } = setup();
   sheet.render(state, [first, second], null);
   expect(dialog.querySelector('output')?.textContent).toBe('70.5 Ma');
   button('Zoom in');
@@ -96,7 +98,10 @@ it('selects one record in a cluster and returns to its location', async () => {
   expect(dialog.querySelector('[data-selected=true]')).not.toBeNull();
   button('Close explorer');
   await vi.waitFor(() => {
-    expect(flyTo).toHaveBeenCalledWith(second.point);
+    expect(setCamera).toHaveBeenCalledWith(
+      expect.objectContaining({ target: second.point }),
+      'instant',
+    );
   });
   dialog.remove();
 });
@@ -246,5 +251,26 @@ it('opens the marked lineage at the age under inspection', () => {
   sheet.render(store.get(), [first], first.id);
   button('Tree of life');
   expect(store.get().lineages).toEqual({ group: 'dinosaurs', pick: 38613, site: 2, at: 70.5 });
+  dialog.remove();
+});
+
+it('returns to the coast under the camera even after leaving a selected fossil', () => {
+  const { sheet, button, stage, dialog, store, setCamera } = setup();
+  const camera = { target: { latitude: -32, longitude: 179 }, distance: 2.2 };
+  store.set({ ...state, camera });
+  sheet.render(store.get(), [first], first.id);
+  sheet.start();
+  button('2D map');
+  button('3D globe');
+  expect(setCamera).toHaveBeenCalledWith(camera, 'instant');
+  button('2D map');
+  button('Zoom in');
+  for (const key of ['ArrowRight', 'ArrowUp'])
+    stage.dispatchEvent(new KeyboardEvent('keydown', { key }));
+  button('3D globe');
+  const result = setCamera.mock.calls.at(-1)?.[0] as typeof camera;
+  expect(result.distance).toBeCloseTo(1.8);
+  expect(result.target.longitude).toBeLessThan(-160);
+  expect(result.target.latitude).toBeGreaterThan(-32);
   dialog.remove();
 });

@@ -48,3 +48,15 @@ it('keeps both poles in the frame on phones and wide screens', () => {
     );
   }
 });
+
+it('keeps a southern coastline at the centre of a regional fold in both directions', () => {
+  const source = raster(360, 180);
+  const output = raster(360, 180);
+  const pixels = new Uint32Array(source.data.buffer);
+  for (let i = 0; i < pixels.length; i++) pixels[i] = i + 1;
+  for (const flat of [0, 0.5, 0.3, 1, 0]) {
+    const bend = paintBend(source, output, 151, flat, { latitude: -34, zoom: 6 });
+    expect(parallel(bend, -34).y).toBe(90);
+    expect(new Uint32Array(output.data.buffer)[90 * 360 + 180]).toBe(124 * 360 + 332);
+  }
+});

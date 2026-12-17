@@ -1,3 +1,4 @@
+import type { GlobeCamera } from '../state/viewState';
 import { element } from '../ui/dom';
 import { createFold, type Fold } from './fold';
 import { paint } from './relief';
@@ -117,7 +118,8 @@ function navigation(
 
 export interface Surface {
   stage: HTMLElement;
-  enter: (longitude: number, animate: boolean) => void;
+  camera: () => GlobeCamera;
+  enter: (camera: GlobeCamera, animate: boolean) => void;
   leave: (done: () => void) => void;
   cancel: () => void;
   zoom: (factor: number) => void;
@@ -171,7 +173,10 @@ function drawPins(
     }),
   );
 }
-/** A zoomed or off-centre view would jump before folding. Switch directly instead. */
+/** A selected beacon only belongs on the central meridian while it is in focus. */
+function centred(view: Viewport, pin: RecordPin | undefined) {
+  return pin && Math.abs(wrap(pin.point.longitude - view.longitude)) < 1e-6 ? pin : undefined;
+}
 function returnToGlobe(
   view: Viewport,
   image: HTMLCanvasElement | null,
@@ -179,16 +184,26 @@ function returnToGlobe(
   fold: Fold,
   done: () => void,
 ): void {
-  if (
-    !image ||
-    view.zoom !== 1 ||
-    (pin && Math.abs(wrap(pin.point.longitude - view.longitude)) > 1e-6)
-  ) {
+  if (!image) {
     fold.cancel();
     done();
     return;
   }
-  fold.start(image, view.longitude, pin, done);
+  fold.start(image, view.longitude, centred(view, pin), done, view);
+}
+
+// Match north-south pixels per radian at the camera target, where the globe
+// is one Earth radius closer than its centre. The free camera has a 40° lens.
+function fromCamera(stage: HTMLElement, { distance, target }: GlobeCamera): Viewport {
+  const { clientWidth: width, clientHeight: height } = stage;
+  const narrow = Math.min(window.innerWidth, window.innerHeight);
+  const focal = narrow / (2 * Math.tan(Math.PI / 9));
+  const pixels = focal / Math.max(0.001, distance - 1);
+  const zoom = Math.min(
+    16,
+    Math.max(1, (2 * Math.PI * pixels) / Math.max(1, Math.min(width, 2 * height))),
+  );
+  return { width, height, ...target, zoom };
 }
 
 export function surface(
@@ -201,6 +216,7 @@ export function surface(
   const stage = stageFor(canvas, dots);
   const fold = createFold(stage);
   let opening = false;
+  let distance = 3.2;
   const selected = () => records.find((pin) => pin.id === picked);
   function cancel(): void {
     opening = false;
@@ -221,12 +237,15 @@ export function surface(
     drawPins(dots, records, view, picked, choose);
     if (opening && image) {
       opening = false;
-      fold.start(image, view.longitude, selected());
+      fold.start(image, view.longitude, centred(view, selected()), undefined, view);
     }
   }
   function shift(x: number, y: number, factor: number): void {
     cancel();
-    view = move(view, x, y, view.zoom * factor);
+    const previous = view.zoom;
+    view = move(view, x, y, previous * factor);
+    if (previous !== view.zoom)
+      distance = view.zoom === 1 ? 3.2 : 1 + ((distance - 1) * previous) / view.zoom;
     draw();
   }
   navigation(stage, shift);
@@ -234,25 +253,26 @@ export function surface(
   return {
     stage,
     cancel,
-    enter(longitude, animate) {
-      view = { ...view, ...whole, longitude: selected()?.point.longitude ?? longitude };
+    camera: () => ({ target: { latitude: view.latitude, longitude: view.longitude }, distance }),
+    enter(camera, animate) {
+      distance = camera.distance;
+      view = fromCamera(stage, camera);
       opening = animate;
       draw();
     },
     leave(done) {
       returnToGlobe(view, relief(ma), selected(), fold, done);
     },
-    zoom: (factor: number) => {
-      shift(0, 0, factor);
-    },
+    zoom: shift.bind(null, 0, 0),
     reset() {
       cancel();
+      distance = 3.2;
       view = { ...view, ...whole };
       draw();
     },
     locate(pin: RecordPin) {
       cancel();
-      view = { ...view, longitude: pin.point.longitude, latitude: pin.point.latitude };
+      view = fromCamera(stage, { target: pin.point, distance });
       draw();
     },
     show(age: number, pins: RecordPin[], id: string | null) {
