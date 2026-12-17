@@ -135,7 +135,7 @@ function tools(ui: Controls, views: ReturnType<typeof nightViews>): void {
 }
 
 export function playback(
-  ui: Pick<Controls, 'dialog' | 'slider' | 'transport' | 'rate'>,
+  ui: Pick<Controls, 'slider' | 'transport' | 'rate'> & { dialog: HTMLElement },
   seek: (value: number) => void,
   position: () => number,
   end: () => number,

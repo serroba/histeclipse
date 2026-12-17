@@ -1,43 +1,25 @@
 import { passoverPanel } from './passoverPanel';
 import { element } from '../../ui/dom';
-import { action, type Chapter } from './guide';
+import './herodStage.css';
+import { type Stage, type Chapter } from './guide';
 
-export function herodChapters(open: () => void): Chapter[] {
-  const compare = () => action('Compare both eclipses', open);
+export function herodChapters(stage: Stage): Chapter[] {
+  let timeline: HTMLElement | undefined;
   return [
     {
+      stage,
       slug: 'question',
       title: 'Which eclipse came before Herod’s death?',
       next: 'Read the evidence',
       content: () =>
         element(
-          'div',
+          'p',
           {},
-          element('strong', { class: 'case-dates' }, 'Jerusalem · 4 BCE or 1 BCE?'),
-          element(
-            'p',
-            {},
-            'Josephus describes a lunar eclipse before King Herod died. Could someone in Jerusalem have seen either of these two eclipses?',
-          ),
-          compare(),
-          element(
-            'a',
-            { href: '#investigations/herod/timelines' },
-            'Compare the timelines to Passover →',
-          ),
-          element(
-            'p',
-            { class: 'case-note' },
-            'Start at the deepest shadow. Watch how much of each Moon darkens, then switch to sunset to see when it happened. Dates use the Julian calendar.',
-          ),
-          element(
-            'a',
-            { href: '#investigations/jerusalem', class: 'case-switch' },
-            'Another investigation · The Babylonian diary →',
-          ),
+          'Josephus records a lunar eclipse before Herod died. Watch both candidates from Jerusalem, then test the time left before Passover.',
         ),
     },
     {
+      stage,
       slug: 'evidence',
       title: 'What can the sky tell us?',
       next: 'Compare timelines',
@@ -58,17 +40,22 @@ export function herodChapters(open: () => void): Chapter[] {
           element(
             'p',
             { class: 'case-note' },
-            'These are two candidates. Jerusalem is our observing site. The account does not establish that an eyewitness stood there. Local mean solar time is approximate because Earth’s past rotation is uncertain.',
+            'These are two candidates. Jerusalem is our observing site. The account does not establish that an eyewitness stood there. Dates are Julian. Local mean solar time is approximate because Earth’s past rotation is uncertain.',
           ),
-          compare(),
+          element(
+            'a',
+            { href: '#investigations/jerusalem', class: 'case-switch' },
+            'Another investigation · The Babylonian diary →',
+          ),
           sources(),
         ),
     },
     {
+      stage,
       slug: 'timelines',
       title: 'From eclipse to Passover',
       next: 'Start again',
-      content: passoverPanel,
+      content: () => (timeline ??= passoverPanel()),
     },
   ];
 }

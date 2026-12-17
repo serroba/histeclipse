@@ -2,7 +2,16 @@ import { element } from '../../ui/dom';
 import { copyFrom } from '../../ui/whySources';
 import './guide.css';
 
+export interface Stage {
+  readonly label: string;
+  readonly nav: HTMLElement;
+  readonly host: HTMLElement;
+  enter(): void;
+  leave(): void;
+}
+
 export interface Chapter {
+  readonly stage?: Stage;
   readonly slug: string;
   readonly title: string;
   readonly next: string;
@@ -39,10 +48,11 @@ export function createGuide(
   const quit = action('Close', () => {
     dialog.close();
   });
+  const brand = element('strong');
   const dialog = element(
     'dialog',
     { class: 'case-guide', 'aria-labelledby': 'case-title' },
-    element('header', {}, element('strong', {}, 'Historical investigations'), share, quit),
+    element('header', {}, brand, share, quit),
     body,
   );
   const previous = action('← Back', () => {
@@ -53,6 +63,7 @@ export function createGuide(
   });
   next.className = 'case-next';
   dialog.append(element('footer', {}, previous, progress, next));
+  const setStage = stageManager(dialog, body, brand);
   let index = 0;
   function show(at: number): void {
     const chapter = chapters[at];
@@ -67,6 +78,8 @@ export function createGuide(
     progress.textContent = String(at + 1) + ' / ' + String(chapters.length);
     next.textContent = chapter.next + ' →';
     if (!dialog.open) dialog.showModal();
+    setStage(chapter.stage, hash);
+    dialog.scrollTop = 0;
     body.scrollTop = 0;
     title.focus({ preventScroll: true });
   }
@@ -84,6 +97,7 @@ export function createGuide(
     } else if (dialog.open) dialog.close();
   }
   dialog.addEventListener('close', () => {
+    if (!dialog.open) setStage(undefined, '');
     if (!dialog.open && (location.hash === root || location.hash.startsWith(root + '/')))
       history.replaceState(history.state, '', location.pathname + location.search);
   });
@@ -96,5 +110,26 @@ export function createGuide(
       show(0);
     },
     followLink,
+  };
+}
+
+function stageManager(dialog: HTMLDialogElement, body: HTMLElement, brand: HTMLElement) {
+  let current: Stage | undefined;
+  return (stage: Stage | undefined, hash: string) => {
+    brand.textContent = stage?.label ?? 'Historical investigations';
+    if (stage !== current) {
+      current?.leave();
+      current?.nav.remove();
+      current?.host.remove();
+      current = stage;
+      dialog.classList.toggle('case-stage', !!stage);
+      if (stage) {
+        body.before(stage.nav, stage.host);
+        stage.enter();
+      }
+    }
+    stage?.nav.querySelectorAll('a').forEach((link) => {
+      link.setAttribute('aria-current', link.hash === hash ? 'page' : 'false');
+    });
   };
 }

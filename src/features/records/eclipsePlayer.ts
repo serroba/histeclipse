@@ -34,13 +34,12 @@ function controls() {
   const fields = element('div', { class: 'night-fields' });
   const tools = element('div', { class: 'night-tools' });
   const hint = element('div', { class: 'night-eclipse-hint' });
-  const top = element('div', { class: 'night-top' }, element('b', {}, 'Jerusalem'), mode);
+  const top = element('div', { class: 'night-top' }, mode);
   const dialog = element(
-    'dialog',
+    'section',
     { class: 'night-player eclipse-player', 'aria-label': 'Eclipses over Jerusalem' },
-    top,
-    hint,
     fields,
+    top,
     tools,
     element(
       'div',
@@ -55,12 +54,7 @@ function controls() {
       transport,
     ),
   );
-  top.append(
-    action('Back to guide', () => {
-      dialog.close();
-    }),
-  );
-  document.body.append(dialog);
+  top.append(hint);
   return { dialog, mode, rate, slider, transport, time, fields, tools, hint };
 }
 
@@ -88,7 +82,28 @@ function render(view: Pane, frame: ReturnType<typeof eclipseFrame>, follow: bool
 
 function cameras(views: Pane[], tools: HTMLElement, refresh: () => void) {
   let follow = true;
+  let flight = 0;
+  function stop() {
+    cancelAnimationFrame(flight);
+  }
+  function travel(target: number) {
+    const start = views[0]?.look.fov ?? target;
+    if (start === target || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      centre(target);
+      return;
+    }
+    centre(start);
+    const began = performance.now();
+    function step(now: number) {
+      const t = Math.min(1, Math.max(0, (now - began) / 950));
+      // A constant ratio of angular scales makes the last degrees of zoom legible.
+      zoom(start * (target / start) ** (t * t * (3 - 2 * t)));
+      if (t < 1) flight = requestAnimationFrame(step);
+    }
+    flight = requestAnimationFrame(step);
+  }
   function point(look: SkyLook): void {
+    stop();
     follow = false;
     for (const view of views) {
       view.look = look;
@@ -96,6 +111,7 @@ function cameras(views: Pane[], tools: HTMLElement, refresh: () => void) {
     }
   }
   function zoom(fov: number): void {
+    stop();
     for (const view of views) {
       view.look = { ...view.look, fov };
       view.scene.setLook(view.look);
@@ -123,18 +139,21 @@ function cameras(views: Pane[], tools: HTMLElement, refresh: () => void) {
   plus.setAttribute('aria-label', 'Zoom in');
   tools.append(
     action('Moon close-up', () => {
-      centre(1);
+      travel(1);
     }),
     action('Wide sky', () => {
-      centre(65);
+      travel(65);
     }),
     minus,
     plus,
   );
-  return { following: () => follow, centre };
+  return { following: () => follow, centre, stop };
 }
 
-export async function eclipsePlayer(context: PartContext, model: TabletSky): Promise<() => void> {
+export async function eclipsePlayer(
+  context: PartContext,
+  model: TabletSky,
+): Promise<(host: HTMLElement) => void> {
   const catalogue = await loadSky(context.base + 'data/sky.json', context.fetchJson);
   const sky = { ...model, place: JERUSALEM };
   const ui = controls();
@@ -186,8 +205,8 @@ export async function eclipsePlayer(context: PartContext, model: TabletSky): Pro
     end = aligned ? HALF * 2 : Math.min(...pair.map((p) => p.night.duration));
     ui.slider.max = String(Math.ceil(end));
     ui.hint.textContent = aligned
-      ? 'The eclipses peak together. Choose Start, then Play to watch all six hours.'
-      : 'Both nights start at local sunset. Watch which Moon darkens first.';
+      ? 'Choose Start, then Play to watch six hours around each peak.'
+      : 'Watch which Moon darkens first after sunset.';
     seek(aligned ? HALF : 0);
   }
   ui.mode.addEventListener('change', change);
@@ -199,14 +218,14 @@ export async function eclipsePlayer(context: PartContext, model: TabletSky): Pro
     }),
   );
   ui.dialog.addEventListener('close', () => {
+    camera.stop();
     for (const view of views) view.scene.setVisible(false);
   });
-  return () => {
-    ui.dialog.showModal();
+  return (host) => {
+    host.replaceChildren(ui.dialog);
     for (const view of views) view.scene.setVisible(true);
     ui.mode.value = 'peak';
     change();
     camera.centre(1);
-    views[0]?.field.focus();
   };
 }

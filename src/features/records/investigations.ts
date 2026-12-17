@@ -4,7 +4,7 @@ import { BABYLON, starsByNumber, type TabletSky } from '../../tablets/tabletSky'
 import { element } from '../../ui/dom';
 import type { PartContext } from '../part';
 import { jerusalemGuide } from './jerusalem';
-import type { Guide } from './guide';
+import { action, type Guide, type Stage } from './guide';
 import type { NightPlayer } from './nightPlayer';
 
 export function investigations(
@@ -37,15 +37,15 @@ export function investigations(
   }
 
   let player: Promise<NightPlayer> | null = null;
-  let eclipses: Promise<() => void> | null = null;
+
   let request = 0;
-  async function launch(city: string, open: Promise<() => void>): Promise<void> {
+  async function launch(open: Promise<() => void>): Promise<void> {
     const chapter = location.hash;
     const token = ++request;
     const status = element(
       'div',
       { class: 'night-loading', role: 'status' },
-      'Opening the sky over ' + city + '…',
+      'Opening the sky over Babylon…',
     );
     guide.dialog.append(status);
     try {
@@ -53,9 +53,8 @@ export function investigations(
       status.remove();
       if (token === request && guide.dialog.open && location.hash === chapter) show();
     } catch {
-      if (city === 'Babylon') player = null;
-      else eclipses = null;
-      status.textContent = 'Could not open the sky over ' + city + '. Try again.';
+      player = null;
+      status.textContent = 'Could not open the sky over Babylon. Try again.';
       window.setTimeout(() => {
         status.remove();
       }, 4000);
@@ -69,18 +68,59 @@ export function investigations(
         module.createNightPlayer(context, sky),
       );
       void launch(
-        'Babylon',
         player.then((view) => () => {
           view.open(year, eighth);
         }),
       );
     },
-    () => {
-      eclipses ??= Promise.all([import('./eclipsePlayer'), tabletSky()]).then(([module, sky]) =>
-        module.eclipsePlayer(context, sky),
-      );
-      void launch('Jerusalem', eclipses);
-    },
+    jerusalemStage(context, tabletSky),
   );
   return { guide, tabletSky };
+}
+
+export function jerusalemStage(context: PartContext, sky: () => Promise<TabletSky>): Stage {
+  const host = element('div', { class: 'herod-sky' });
+  const root = '#investigations/herod';
+  const nav = element(
+    'nav',
+    { 'aria-label': 'Herod’s death' },
+    element('a', { href: root }, 'Eclipses'),
+    element('a', { href: root + '/evidence' }, 'Evidence'),
+    element('a', { href: root + '/timelines' }, 'To Passover'),
+  );
+  let loading: Promise<(host: HTMLElement) => void> | undefined;
+  let active = 0;
+  async function enter() {
+    const token = ++active;
+    host.replaceChildren(element('p', { role: 'status' }, 'Opening the sky over Jerusalem…'));
+    try {
+      loading ??= Promise.all([import('./eclipsePlayer'), sky()]).then(([module, model]) =>
+        module.eclipsePlayer(context, model),
+      );
+      const show = await loading;
+      if (active === token) show(host);
+    } catch {
+      loading = undefined;
+      if (active === token)
+        host.replaceChildren(
+          element('p', { role: 'alert' }, 'Could not open the sky over Jerusalem.'),
+          action('Retry sky', () => {
+            void enter();
+          }),
+        );
+    }
+  }
+  return {
+    label: 'Jerusalem · Herod',
+    nav,
+    host,
+    enter: () => {
+      void enter();
+    },
+    leave: () => {
+      active++;
+      host.firstElementChild?.dispatchEvent(new Event('close'));
+      host.replaceChildren();
+    },
+  };
 }

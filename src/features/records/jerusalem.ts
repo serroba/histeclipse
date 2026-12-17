@@ -1,7 +1,7 @@
 import { type TabletSky, offsetBetween } from '../../tablets/tabletSky';
 import { element } from '../../ui/dom';
 import { verdictMoment, type Verdict } from './check';
-import { action, createGuide, type Guide } from './guide';
+import { action, createGuide, type Guide, type Stage } from './guide';
 import { herodChapters } from './herodGuide';
 import { investigation } from './investigation';
 import { civilDateText } from './verdictText';
@@ -270,7 +270,7 @@ export function jerusalemGuide(
   sky: () => Promise<TabletSky>,
   check: (may: boolean) => void,
   visit: Visit,
-  eclipses: () => void,
+  eclipses: Stage,
 ): Guide {
   return createGuide(
     'jerusalem',

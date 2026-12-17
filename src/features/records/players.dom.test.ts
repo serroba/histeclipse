@@ -5,7 +5,7 @@ import { testSky } from '../../tablets/testSky';
 import type { PartContext } from '../part';
 import { createNightPlayer } from './nightPlayer';
 import { eclipsePlayer } from './eclipsePlayer';
-import { investigations } from './investigations';
+import { investigations, jerusalemStage } from './investigations';
 import { jerusalemGuide } from './jerusalem';
 
 // Keep the real ephemerides, sky controls and clocks. Only replace the WebGL canvas.
@@ -75,8 +75,8 @@ function scrub(value: string) {
 }
 it('keeps Jerusalem clocks separate through midnight and restores both cameras at peak', async () => {
   const show = await eclipsePlayer(context(), testSky);
-  show();
-  const player = find('.night-player', HTMLDialogElement);
+  show(document.body);
+  const player = find('.night-player');
   expect(player.textContent).toContain('Total eclipse');
   click('Start');
   expect(player.textContent).toContain('9 Jan 1 BCE');
@@ -85,7 +85,17 @@ it('keeps Jerusalem clocks separate through midnight and restores both cameras a
   expect(player.textContent).toContain('Penumbral eclipse');
   scrub('240');
   expect(player.textContent).toContain('60 min after maximum');
+  vi.spyOn(performance, 'now').mockReturnValue(100);
+  let step: FrameRequestCallback = vi.fn();
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation((fn) => {
+    step = fn;
+    return 42;
+  });
   click('Wide sky');
+  step(performance.now() + 450);
+  expect(find('.night-field').dataset['look']).toMatch(/"fov":[5-9]\./);
+  step(performance.now() + 1000);
+  expect(find('.night-field').dataset['look']).toContain('"fov":65');
   click('−');
   click('+');
   const field = find('.night-field');
@@ -94,7 +104,9 @@ it('keeps Jerusalem clocks separate through midnight and restores both cameras a
   scrub('250');
   expect(field.dataset['look']).toBe(fixed);
   field.dispatchEvent(new CustomEvent('tap', { detail: { body: 'moon' } }));
+  click('−');
   click('Moon close-up');
+  step(performance.now() + 1000);
   expect(field.dataset['look']).toContain('"fov":1');
   choose('Synchronise by', 'sunset');
   expect(player.textContent).toContain('12 Mar 4 BCE');
@@ -102,8 +114,8 @@ it('keeps Jerusalem clocks separate through midnight and restores both cameras a
   expect(player.textContent).toContain('First sunrise');
   click('Peak');
   expect(player.textContent).toContain('Entire Moon');
-  click('Back to guide');
-  expect(player.open).toBe(false);
+  player.dispatchEvent(new Event('close'));
+  expect(find('.night-field').hidden).toBe(true);
 });
 
 it('shares look direction and zoom, then switches between calendar readings and years', async () => {
@@ -149,7 +161,7 @@ it('shares look direction and zoom, then switches between calendar readings and 
 
 it('pauses at both ends, restarts and can reverse mid-playback', async () => {
   const show = await eclipsePlayer(context(), testSky);
-  show();
+  show(document.body);
   let tick: FrameRequestCallback = vi.fn();
   vi.spyOn(window, 'requestAnimationFrame').mockImplementation((fn) => {
     tick = fn;
@@ -178,7 +190,7 @@ it('pauses at both ends, restarts and can reverse mid-playback', async () => {
   vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
   document.dispatchEvent(new Event('visibilitychange'));
   expect(find('.night-row').textContent).toContain('Play');
-  click('Back to guide');
+  find('.night-player').dispatchEvent(new Event('close'));
 });
 
 it('moves between the two investigations and opens the correct player from each case', async () => {
@@ -189,14 +201,15 @@ it('moves between the two investigations and opens the correct player from each 
     guide.followLink();
   };
   route('herod');
-  click('Compare both eclipses');
   await vi.waitFor(() => {
-    expect(document.querySelector('.eclipse-player[open]')).toBeTruthy();
+    expect(document.querySelector('.eclipse-player')).toBeTruthy();
   });
-  find('.eclipse-player', HTMLDialogElement).close();
+  const field = find('.eclipse-player .night-field');
   route('herod/evidence');
+  expect(find('.night-field')).toBe(field);
   expect(guide.dialog.textContent).toContain('Passover');
   route('jerusalem');
+  expect(field.hidden).toBe(true);
   click('Look up from Babylon');
   await vi.waitFor(() => {
     expect(document.querySelector('.night-player[open]')).toBeTruthy();
@@ -214,7 +227,12 @@ it(
   async () => {
     const check = vi.fn(),
       visit = vi.fn();
-    const guide = jerusalemGuide(() => Promise.resolve(testSky), check, visit, vi.fn());
+    const guide = jerusalemGuide(
+      () => Promise.resolve(testSky),
+      check,
+      visit,
+      jerusalemStage(context(), () => Promise.resolve(testSky)),
+    );
     document.body.append(guide.dialog);
     guide.open();
     click('Explore the evidence →');
@@ -265,14 +283,13 @@ it('retries failed skies and keeps a pending load from opening over another chap
   });
   history.replaceState(null, '', '#investigations/herod');
   guide.followLink();
-  click('Compare both eclipses');
   await vi.waitFor(() => {
     expect(guide.dialog.textContent).toContain('Could not open the sky over Jerusalem');
   });
-  click('Compare both eclipses');
+  click('Retry sky');
   click('Read the evidence →');
   await vi.waitFor(() => {
-    expect(find('.eclipse-player', HTMLDialogElement).open).toBe(false);
+    expect(find('.eclipse-player').isConnected).toBe(true);
   });
   expect(guide.dialog.textContent).toContain('Passover');
 });
@@ -287,8 +304,8 @@ it('withholds an eclipse visibility claim if the Moon is below the horizon', asy
       },
     },
   });
-  show();
+  show(document.body);
   expect(find('.night-result').textContent).toContain('Moon below horizon');
   expect(find('.night-result').textContent).toContain('Not visible');
-  click('Back to guide');
+  find('.night-player').dispatchEvent(new Event('close'));
 });
