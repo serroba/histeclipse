@@ -63,6 +63,7 @@ export function mountAtlas(
           selected = id;
         });
         if (!sheet.dialog.isConnected) document.body.append(sheet.dialog);
+        button.focus({ preventScroll: true });
         sheet.dialog.showModal();
         refresh();
         sheet.start();

@@ -162,7 +162,9 @@ test('one Earth keeps its controls and reading position while the specimen loads
   await capturePreview(page, 'read-fossil');
   if (mobile) {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.addStyleTag({ content: 'html { font-size: 125% }' });
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = '125%';
+    });
   }
   await card.getByRole('button', { name: 'Expand evidence' }).click();
   await expect(resume).toBeInViewport();
