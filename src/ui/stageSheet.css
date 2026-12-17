@@ -386,3 +386,15 @@
     display: none;
   }
 }
+
+.lineage-relatives select {
+  margin-top: 10px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--ink-muted);
+  border-radius: 8px;
+  background: rgb(10 16 32);
+  color: var(--accent);
+  font: inherit;
+}

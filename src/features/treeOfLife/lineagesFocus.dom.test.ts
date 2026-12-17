@@ -20,9 +20,18 @@ it('follows a chosen site in the current time bin, never using it as evidence in
   const moment = () => ({ at, site, playing: true });
   describeLineage(focus, data, undefined, request, moment, open);
   expect(focus.textContent).toContain('Pick a spoke');
-  describeLineage(focus, data, index, request, moment, open);
+  const evidence = describeLineage(focus, data, index, request, moment, open);
+  evidence?.(70.5);
+  expect(focus.textContent).toContain('mapped sites');
+  evidence?.(150);
+  expect(focus.textContent).toContain('No mapped finds for Tyrannosaurus');
+  expect(focus.textContent).toContain('Nearest recorded interval: 80 Ma');
   focus.querySelector('button')?.click();
-  expect(request).toHaveBeenCalledOnce();
+  expect(request).toHaveBeenCalledWith({
+    group: 'dinosaurs',
+    pick: lineages.nodes[0]?.pbdb,
+    at: 70.5,
+  });
   const [now, oldest] = focus.querySelectorAll<HTMLButtonElement>('button.why-all');
   const finds = { group: 'dinosaurs', pbdb: 38613 };
   now?.click();

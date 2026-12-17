@@ -73,7 +73,7 @@ export function createLineagesSheet(
         GROUP_NAMES[group],
       );
       button.addEventListener('click', () => {
-        onRequest({ group, pick: null });
+        onRequest({ group, pick: null, at: roundMa(at) });
       });
       return [group, button] as const;
     }),
@@ -181,7 +181,7 @@ export function createLineagesSheet(
     onRequest(null);
   });
   whole.addEventListener('click', () => {
-    if (wanted !== null) onRequest({ group: wanted.group, pick: null });
+    if (wanted !== null) onRequest({ group: wanted.group, pick: null, at: roundMa(at) });
   });
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && dialog.open) onRequest(null);
@@ -193,6 +193,7 @@ export function createLineagesSheet(
   let current: Loaded | null = null;
   /** The picked node, -1 for none; and its lines, lit. */
   let picked = -1;
+  let updateEvidence: ((ma: number) => void) | undefined;
   let pickedPath: Path2D | null = null;
   /** The playhead (Ma), and whether it is moving towards the present. */
   let at = 0;
@@ -255,6 +256,7 @@ export function createLineagesSheet(
       at > data.oldest || at < data.youngest
         ? 'This moment is outside the group’s fossil record. Return to the globe or move the slider into its range.'
         : words.caption;
+    updateEvidence?.(at);
     map.load(at);
     draw();
     if (playing && frameRequest === 0) frameRequest = requestAnimationFrame(tick);
@@ -333,11 +335,13 @@ export function createLineagesSheet(
     draw();
   }
 
-  function pickAt(index: number | undefined): void {
+  function pickAt(index: number | undefined, site?: number): void {
     if (index !== undefined && current !== null) {
       onRequest({
         group: current.lineages.id,
         pick: elementAt(current.lineages.nodes, index).pbdb,
+        ...(site === undefined ? {} : { site }),
+        at: roundMa(at),
       });
     }
   }
@@ -424,12 +428,7 @@ export function createLineagesSheet(
     if (hit && current) {
       playing = false;
       setMoment(at);
-      onRequest({
-        group: current.lineages.id,
-        pick: elementAt(current.lineages.nodes, hit.index).pbdb,
-        at: roundMa(at),
-        site: hit.site,
-      });
+      pickAt(hit.index, hit.site);
     }
   });
   new ResizeObserver(() => {
@@ -481,8 +480,7 @@ export function createLineagesSheet(
         pickedPath = index === undefined ? null : litPath(data, index);
         positionClock(data, view, index);
         lastPick = index;
-        setMoment(at);
-        describeLineage(
+        updateEvidence = describeLineage(
           focus,
           data,
           index,
@@ -493,6 +491,7 @@ export function createLineagesSheet(
           },
           onGlobe,
         );
+        setMoment(at);
       },
       (error: unknown) => {
         if (wanted !== view) return;
@@ -518,6 +517,7 @@ export function createLineagesSheet(
       current = null;
       hover = mapHover = null;
       tip.hidden = true;
+      updateEvidence = undefined;
       focus.replaceChildren();
       status.textContent = 'Loading the tree…';
     }

@@ -105,6 +105,7 @@ export interface Capabilities {
   /** A marker's card: open one, and whether one is open. */
   readonly cards: {
     readonly atlas?: Atlas;
+    readonly branch?: (pick: string, group: LineageGroup, pbdb: number) => void;
     readonly cross?: (journey: FindJourney) => void;
     show(card: MarkerCardContent): void;
     open(): boolean;

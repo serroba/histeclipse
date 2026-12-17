@@ -49,3 +49,16 @@ Then run `uv run histeclipse-pipeline find-figures --out ../src/features/findFig
 - No crop is left that no find shows.
 - Every `shows` and every `none` is a sentence (at least 30 characters, ending in a full stop).
 - Every figure links to its paper on the web.
+
+## Linking finds to the time tree
+
+Each entry in `src/features/findBranches.ts` pairs a story pick with a Paleobiology Database (PBDB) genus number. Check both against the bundled snapshots. Keep the card’s original names, specimen identifiers, papers and alternative interpretations. The branch groups fossil occurrences by age and place. Its first and last appearances do not date a divergence or establish continuous occupation.
+
+| Find                                      | What the link supports                                                                                                                                                      |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Berlin Archaeopteryx and the flight study | The Berlin fossil MB.Av.101 and cast DUNUC 2704 represent one specimen. The three wing-study specimens share its genus. See the Berlin specimen viewer and the Flight card. |
+| Isolated feather                          | Attribution remains disputed. Compare the proposed genus without adding an occurrence.                                                                                      |
+| Ambulocetus                               | The story uses 49 Ma and the PBDB snapshot starts at 48.07 Ma. Keep the reader’s age even when the two dates fall in the same map interval.                                 |
+| Sifrhippus sandrae                        | Follow the database’s genus while reporting the proposed synonym Pliolophus. See [horse research decisions](../research/horses/decisions.md).                               |
+
+A genus match alone cannot identify a species, a museum object or a particular collection. Leave unresolved names such as Haringtonhippus unlinked. The land-plant route opens the broader undated classification. A story diagram can also present competing hypotheses that the fossil tree does not encode.

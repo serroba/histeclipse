@@ -13,6 +13,7 @@
  * story's whose layer was turned on last; after a reload, the later in a link's list of layers.
  */
 
+import { branchQuestion } from './findBranches';
 import { findQuestions } from './findCrossings';
 import type { FindMark, StoryFinds } from '../data/storyFinds';
 import { findAges, findMoments, loadStoryFinds, type StoryFindsSchema } from '../data/storyFinds';
@@ -120,8 +121,10 @@ function withQuestions(
   ma: number | null,
   cards: FeatureContext<'cards'>['cards'],
 ): MarkerCardContent {
-  if (!cards.cross) return card;
-  const questions = findQuestions(layer, id, ma, cards.cross);
+  const questions = [
+    ...(cards.cross ? findQuestions(layer, id, ma, cards.cross) : []),
+    ...(cards.branch && ma !== null && ma <= 540 ? branchQuestion(layer, id, cards.branch) : []),
+  ];
   return questions.length === 0
     ? card
     : { ...card, related: [...(card.related ?? []), ...questions] };

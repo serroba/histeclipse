@@ -1,5 +1,5 @@
 /** The page's wiring (#442): builds each part and lends it what it needs; e2e covers it. */
-import { crossFind, followFindHistory } from './features/findHistory';
+import { findRoutes, followFindHistory } from './features/findHistory';
 import { retryingFetch } from './util/fetchJson';
 import { LunarCatalog } from './data/lunarCatalog';
 import { SolarCatalog } from './data/solarCatalog';
@@ -492,9 +492,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
   const capabilities: AppCapabilities = {
     cards: {
       show: markerCard.show,
-      cross(journey) {
-        crossFind(window.history, opener, features.pick, journey);
-      },
+      ...findRoutes(window.history, store, opener, (key) => features.pick(key)),
       open: () => markerCard.dialog.open,
       atlas: mountAtlas(store, deepTime, earth, base),
     },

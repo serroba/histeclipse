@@ -100,16 +100,28 @@ export const fossilsFeature = feature({
             context.change((state) => layerTurned(state, 'temperature', true));
           },
         })),
-        ...(genus === undefined || lineage === null
-          ? {}
-          : {
+        ...(lineage === null
+          ? {
               action: {
-                label: `${genus} on the tree through time`,
+                label: 'Land plants on the classification tree (undated)',
                 run: () => {
-                  context.tree.openLineages(lineage, genus);
+                  context.tree.openTree((tree) => {
+                    const index = tree.name.indexOf('Embryophyta');
+                    return index < 0 ? undefined : index;
+                  });
                 },
               },
-            }),
+            }
+          : genus === undefined
+            ? {}
+            : {
+                action: {
+                  label: `${genus} on the tree through time`,
+                  run: () => {
+                    context.tree.openLineages(lineage, genus);
+                  },
+                },
+              }),
       };
       // How they were dated (#1485): by the rock each was found in, as the database gives it.
       return withDating(

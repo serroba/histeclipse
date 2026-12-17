@@ -29,6 +29,7 @@ function fakeContext(options: { readonly failing?: boolean } = {}) {
   const refresh = vi.fn();
   const notify = vi.fn();
   const openLineages = vi.fn();
+  const openTree = vi.fn();
   const change = vi.fn();
   let records: RecordPin[] = [];
   const atlas = {
@@ -61,7 +62,7 @@ function fakeContext(options: { readonly failing?: boolean } = {}) {
     },
     notify,
     cards: { atlas, show: (card: MarkerCardContent) => cards.push(card), open: () => true },
-    tree: { openLineages },
+    tree: { openLineages, openTree },
     change,
     refresh,
   } as unknown as FeatureContext<Capability>;
@@ -75,6 +76,7 @@ function fakeContext(options: { readonly failing?: boolean } = {}) {
     refresh,
     notify,
     openLineages,
+    openTree,
     change,
   };
 }
@@ -231,8 +233,8 @@ describe('the fossils as a feature', () => {
     expect(text(none?.note)).toMatch(/Show every fossil$/);
   });
 
-  it('gives a plant cell no tree to open, and says its finds include spores and pollen (#1522)', async () => {
-    const { context, drawn, cards, refresh } = fakeContext();
+  it('offers plants the undated classification tree, and says its finds include spores and pollen (#1522)', async () => {
+    const { context, drawn, cards, refresh, openTree } = fakeContext();
     const shown = fossilsFeature.mount(context, context);
     shown.deep?.(on, JURASSIC);
     await vi.waitFor(() => {
@@ -244,7 +246,9 @@ describe('the fossils as a feature', () => {
     ).find(({ group }) => group === 'seed-plants');
     if (cell === undefined) throw new Error('no seed-plant cell in the Jurassic');
     shown.pick?.(`${cell.group}:${String(cell.latitude)}:${String(cell.longitude)}`);
-    expect(cards[0]?.action).toBeUndefined();
+    expect(cards[0]?.action?.label).toContain('classification tree (undated)');
+    cards[0]?.action?.run();
+    expect(openTree).toHaveBeenCalledOnce();
     expect(cards[0]?.note).toMatch(/spores and pollen/);
   });
 
