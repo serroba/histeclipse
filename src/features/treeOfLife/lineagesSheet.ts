@@ -501,6 +501,7 @@ export function createLineagesSheet(
     compare.reset();
     clock.close();
     shown = key;
+    dialog.parentElement?.toggleAttribute('data-lineages', view !== null);
     if (view === null) {
       wanted = null;
       depth?.dismiss();

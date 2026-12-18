@@ -9,7 +9,7 @@ import './skyClock.css';
 
 function timeline(transport: Transport, jump: (ma: number) => void) {
   const { play, slider } = transport;
-  const bands = createPeriodBands(jump);
+  const bands = createPeriodBands(jump, { bandsOnly: true });
   const label = element('span');
   const age = element('strong');
   const when = element('div', { class: 'sky-when' }, label, age);
@@ -22,23 +22,28 @@ function timeline(transport: Transport, jump: (ma: number) => void) {
   transport.join(root);
   let nextReadout = 0;
   let previous = '';
+  let previousAge: number | undefined;
   function draw(oldest: number, youngest: number, ma: number, playing: boolean) {
     const period = periodAt(ma);
     const title = period ? periodShort(period) : '';
     transport.render(playing, -ma);
+    bands.root.toggleAttribute('hidden', oldest <= youngest);
+    if (oldest > youngest) bands.render({ oldest, youngest, ma });
     // The plane and thumb move every frame. Keep numbers readable while playing.
     const now = performance.now();
-    if (playing && previous === title && now < nextReadout) return;
+    if (previous !== title) {
+      previous = title;
+      label.textContent = title;
+    } else if (playing && now < nextReadout) return;
     nextReadout = now + 250;
-    previous = title;
-    label.textContent = title;
-    age.textContent = ma === 0 ? 'Today' : (playing ? ma.toFixed(1) : String(ma)) + ' Ma';
+    const text = ma === 0 ? 'Today' : (playing ? ma.toFixed(1) : String(ma)) + ' Ma';
+    if (text !== age.textContent) age.textContent = text;
+    if (ma === previousAge) return;
+    previousAge = ma;
     slider.setAttribute(
       'aria-valuetext',
       formatMa(ma) + (period ? ' · ' + periodWords(period) : ''),
     );
-    bands.root.hidden = oldest <= youngest;
-    if (!bands.root.hidden) bands.render({ oldest, youngest, ma });
   }
   return { root, draw };
 }

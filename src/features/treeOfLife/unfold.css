@@ -1,7 +1,7 @@
 /* The labels of the tree live in the same viewport as the Earth and its marks.
    Keep the normal HUD in layout so the camera's resting insets never change. */
-[id='app']:has(> .fossil-entry.in-flight) > :not(.globe, .fossil-entry, :modal, [role='tooltip']),
-[id='app']:has(> .fossil-entry.in-flight) > .globe > :not(canvas) {
+[id='app'][data-fossil-flight] > :not(.globe, .fossil-entry, :modal, [role='tooltip']),
+[id='app'][data-fossil-flight] > .globe > :not(canvas) {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -254,8 +254,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  [id='app']:has(> .fossil-entry.in-flight) > :not(.globe, .fossil-entry, :modal, [role='tooltip']),
-  [id='app']:has(> .fossil-entry.in-flight) > .globe > :not(canvas) {
+  [id='app'][data-fossil-flight] > :not(.globe, .fossil-entry, :modal, [role='tooltip']),
+  [id='app'][data-fossil-flight] > .globe > :not(canvas) {
     transition: none;
   }
 }

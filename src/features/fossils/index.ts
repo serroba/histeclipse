@@ -32,7 +32,7 @@ import { fossilDating } from './dating';
 import { onlyDatedFossils } from './datedOnly';
 import { createFinds } from './finds';
 import { lineageRecords, cellRecords } from './mapRecords';
-import { findsLayer } from './findsLayer';
+import { findsLayer, type Finds } from './findsLayer';
 import { fossilLayer } from './fossilLayer';
 import './fossils.css';
 
@@ -46,7 +46,7 @@ function note(at: FossilsAt, nearest: { ma: number; go: () => void } | null): De
       total.count > 0 ? [{ key: `fossil-key is-${total.id}` }, ' '] : [],
     ),
     fossilsText(at),
-    ...(nearest === null || at.cells.length > 0
+    ...(nearest === null
       ? []
       : [' ', { text: `Go to the nearest finds, ${formatMa(nearest.ma)}`, run: nearest.go }]),
     ' Source: ',
@@ -167,6 +167,24 @@ export const fossilsFeature = feature({
     }
 
     let sites: ReturnType<typeof lineageRecords> = [];
+    let pinned: Finds | null | undefined;
+    function clear() {
+      at = null;
+      pinned = null;
+      sites = [];
+      context.cards.atlas?.offer('fossils', null);
+      cellsOnGlobe.update(null);
+      findsOnGlobe.update(null);
+    }
+    // The selected branch has its own centred intervals, so its pins can
+    // change halfway through a cell interval.
+    function grid(fossils: Fossils, ma: number) {
+      if (!at || ma < at.to || ma >= at.from) {
+        at = fossilsAt(fossils, ma);
+        cellsOnGlobe.update(at.cells);
+      }
+      return at;
+    }
     function pick(key: string): void {
       const site = sites.find((pin) => pin.id === key);
       if (site) {
@@ -211,11 +229,7 @@ export const fossilsFeature = feature({
         const on = state.deepScale === 'all' && state.layers.has('fossils');
         loadOn = on && moment !== null;
         if (moment === null || !on) {
-          at = null;
-          sites = [];
-          context.cards.atlas?.offer('fossils', null);
-          cellsOnGlobe.update(null);
-          findsOnGlobe.update(null);
+          clear();
           return moment === null
             ? null
             : { offered: moment.scale === 'all', on: false, note: null };
@@ -232,34 +246,31 @@ export const fossilsFeature = feature({
           };
         }
         shownMa = moment.ma;
-        at = fossilsAt(fossils, moment.ma);
         // With a dating method picked (#1485): all of them, or, by any other, none.
         const dated = onlyDatedFossils(state.dated, showOnly(context));
         if (dated.hidden) {
-          sites = [];
-          context.cards.atlas?.offer('fossils', null);
-          cellsOnGlobe.update(null);
-          findsOnGlobe.update(null);
+          clear();
           return { offered, on: true, note: ['Fossils:', ...dated.note] };
         }
-        cellsOnGlobe.update(at.cells);
+        const interval = grid(fossils, moment.ma);
         const marked = finds.shownAt(state.finds, moment.ma);
-        sites = lineageRecords(
-          marked,
-          state.finds,
-          (card) => {
-            context.cards.show(card);
-          },
-          context.cards.unfold,
-        );
-        findsOnGlobe.update(
-          marked.finds && sites.length
-            ? { ...marked.finds, keys: sites.map((pin) => pin.id) }
-            : marked.finds,
-        );
-        const cells = at.cells;
+        if (pinned !== marked.finds) {
+          pinned = marked.finds;
+          sites = lineageRecords(
+            marked,
+            state.finds,
+            (card) => {
+              context.cards.show(card);
+            },
+            context.cards.unfold,
+          );
+          findsOnGlobe.update(
+            pinned && sites.length ? { ...pinned, keys: sites.map((pin) => pin.id) } : pinned,
+          );
+        }
+        const cells = interval.cells;
         context.cards.atlas?.offer('fossils', () => [...sites, ...cellRecords(cells, pick)]);
-        const ma = nearestFinds(fossils, moment.ma);
+        const ma = cells.length ? null : nearestFinds(fossils, moment.ma);
         const go = (): void => {
           if (ma !== null) context.change((state) => ({ ...state, ma: roundMa(ma) }));
         };
@@ -267,7 +278,7 @@ export const fossilsFeature = feature({
           offered,
           on: true,
           note: [
-            ...note(at, ma === null ? null : { ma, go }),
+            ...note(interval, ma === null ? null : { ma, go }),
             ' ',
             {
               text: 'Browse fossil collections',

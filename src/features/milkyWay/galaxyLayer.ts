@@ -163,6 +163,14 @@ export const galaxyLayer: LayerFactory<GalaxyInput | null> = (host) => {
     const now = input === null ? 0 : galaxyShown(host.camera.position.length());
     if (now === shown) return;
     shown = now;
+    // A deep-time scrub changes the age even at Earth scale. Only position
+    // the stars when they enter view, using the latest age on that frame.
+    if (now > 0 && input && placedMa !== input.ma) {
+      placedMa = input.ma;
+      positionsAt(model, input.ma, all);
+      old.place(all);
+      patterns.place(all);
+    }
     group.visible = now > 0;
     galactic(now >= 0.9);
     old.material.opacity = now;
@@ -183,23 +191,18 @@ export const galaxyLayer: LayerFactory<GalaxyInput | null> = (host) => {
 
   return {
     update(next) {
-      input = next;
       const toScene = host.spaceToScene();
       if (next === null || toScene === null) {
+        input = null;
         group.visible = false;
         shown = -1;
         labels.show(null, group.matrix);
         return;
       }
-      if (placedMa !== next.ma) {
-        placedMa = next.ma;
-        positionsAt(model, next.ma, all);
-        old.place(all);
-        patterns.place(all);
-      }
+      input = next;
       group.matrix.fromArray(placementMatrix(toScene, sunInModel(next.ma), next.sunKm));
       group.matrixWorldNeedsUpdate = true;
-      shown = -1;
+      if (shown !== 0) shown = -1;
       fade();
     },
   };

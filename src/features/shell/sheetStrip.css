@@ -4,17 +4,8 @@
    the two do not compete for the screen and time stays in reach. Closed, the bar is as it was,
    its own sheet open or folded as the reader left it. */
 @media (max-width: 600px) {
-  :where(
-      :root:has(
-        :is(.layers-dialog, .explore-dialog, .time-dialog)[open],
-        .stage-sheet[open]:not([data-view='globe'])
-      )
-    )
-    .deep-time
-    > :not(.deep-controls) {
-    display: none;
-  }
-
+  /* Name the rows that fold. A wildcard after a root :has() can force a style
+     pass over the entire page on every slider tick, even with no sheet open. */
   :where(
       :root:has(
         :is(.layers-dialog, .explore-dialog, .time-dialog)[open],
@@ -22,9 +13,10 @@
       )
     )
     :is(
-      .holocene-bar > :not(.history-track, .timeline),
-      .history-track > :not(.history-controls),
-      .timeline > :not(.year-controls)
+      .deep-time > :is(.deep-handle, .time-scale-row, .deep-chart-slot, .deep-label, .deep-details),
+      .holocene-bar > :is(.time-scale, .body-bar, .ways-legend, .time-bars, .bar-fold),
+      .history-track > :is(.history-notes, .cycle-moments),
+      .timeline > :is(.eclipse-row, .seen-controls, .day-events)
     ) {
     display: none;
   }

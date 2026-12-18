@@ -20,6 +20,7 @@ test('lift Tyrannosaurus and land at Carnotaurus on the same Earth @mobile', asy
   if (isMobile) await rex.tap();
   else await rex.click();
   await expect(tree).toHaveAttribute('data-depth', '1.000');
+  await expect(tree.locator('.unfold-heading option')).toHaveCount(1);
   await expect(tree).toContainText('Cretaceous · 69.1 Ma');
   await expect(tree).toContainText('Averostra');
   await expect(tree.locator('.fossil-thread')).toBeVisible();
@@ -63,6 +64,9 @@ test('pulling stops between Earth and the tree and reverses without changing age
   await page.mouse.up();
   await expect(tree).toHaveAttribute('data-depth', /^0\.5/);
   await expect(tree.getByRole('button', { name: 'Follow Triceratops' })).toBeVisible();
+  const picker = tree.getByRole('combobox', { name: 'Explore a genus in this interval' });
+  await expect(picker.locator('option:checked')).toHaveText('Tyrannosaurus');
+  await expect(picker).toContainText('Tarbosaurus');
   await capturePreview(page, 'between');
   await expect(tree).toHaveAttribute('data-depth', /^0\.5/);
   await page.keyboard.press('Escape');
@@ -169,6 +173,9 @@ test('the 3D tree spans a fossil gap, plays on Earth and fits the planet from cl
     .poll(async () => Number(await world.getAttribute('data-distance')))
     .toBeGreaterThan(3);
   await capturePreview(page, 'whole-planet');
+  const cells = world.locator('.fossil-cell');
+  await expect(cells.first()).toBeAttached();
+  const firstInterval = await cells.count();
   const life = page
     .getByRole('group', { name: 'Perspective' })
     .getByRole('button', { name: 'Life', exact: true });
@@ -177,8 +184,12 @@ test('the 3D tree spans a fossil gap, plays on Earth and fits the planet from cl
   await expect(tree).toHaveAttribute('data-depth', '1.000');
   await slider.fill('-150');
   await expect(tree.locator('.sky-gap')).toBeVisible();
+  // Hidden labels stay untouched until the globe returns with the latest interval.
+  await expect(cells).toHaveCount(firstInterval);
   await tree.getByRole('button', { name: 'Whole planet' }).click();
   await expect(tree).not.toHaveClass(/in-flight/);
+  await expect(cells).not.toHaveCount(firstInterval);
+  await expect(cells.first()).toBeAttached();
   await life.click();
   await expect(crown).toBeVisible();
   await expect(crown).toHaveAttribute('data-ma', '150.0');

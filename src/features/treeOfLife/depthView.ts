@@ -33,26 +33,28 @@ export interface DepthView {
 
 function control(label: string, text: string, action: () => void) {
   const button = element('button', { type: 'button', 'aria-label': label, title: label }, text);
-  button.addEventListener('click', action);
+  button.addEventListener('click', () => {
+    action();
+  });
   return button;
 }
 function bindOrbit(
   canvas: HTMLCanvasElement,
   camera: Camera,
-  redraw: () => void,
+  redraw: (continuous?: boolean) => void,
   hover: (index: number, x?: number) => void,
   hit: (x: number, y: number) => Hit | undefined,
   select: Select,
 ) {
-  function rotate(dx: number, dy: number) {
+  function rotate(dx: number, dy: number, continuous = false) {
     hover(-1);
     camera.yaw += dx;
     camera.tilt = Math.max(0.06, Math.min(0.95, camera.tilt + dy));
-    redraw();
+    redraw(continuous);
   }
-  function zoom(factor: number) {
+  function zoom(factor: number, continuous = false) {
     camera.zoom = Math.min(3, Math.max(0.65, camera.zoom * factor));
-    redraw();
+    redraw(continuous);
   }
   function reset() {
     hover(-1);
@@ -92,10 +94,10 @@ function bindOrbit(
       hover(h?.index ?? -1, p?.x);
     },
     drag(dx, dy) {
-      rotate(dx * 0.009, dy * 0.005);
+      rotate(dx * 0.009, dy * 0.005, true);
     },
     zoom(_, factor) {
-      zoom(factor);
+      zoom(factor, true);
     },
     tap(p) {
       const h = hit(p.x, p.y);
@@ -196,6 +198,24 @@ function showPicker(picker: HTMLSelectElement, crown: Crown, now: DepthMoment) {
   picker.value = now.picked >= 0 ? String(now.picked) : '';
 }
 
+// Accumulate every finger movement, but paint the latest camera only once
+// per display frame. A clock, keyboard or selection update already paints it.
+function schedulePaint(paint: () => void) {
+  let pending = 0;
+  function flush() {
+    pending = 0;
+    paint();
+  }
+  return (continuous = false) => {
+    if (continuous) {
+      if (!pending) pending = requestAnimationFrame(flush);
+    } else {
+      if (pending) cancelAnimationFrame(pending);
+      flush();
+    }
+  };
+}
+
 export function createDepthView(
   select: Select,
   { sky = false, sources }: { sky?: boolean; sources?: EvidenceSources | undefined } = {},
@@ -209,14 +229,11 @@ export function createDepthView(
   let path = new Set<number>();
   const camera = initial();
   const panel = nodePanel(sources, () => now, select);
-  function redraw() {
+  const redraw = schedulePaint(() => {
     if (!now || !crown) return;
-    panel.sync(now);
     hits = drawDepth(canvas, { crown, camera, at: now.at, path, picked: now.picked, hover, sky });
-    showInterval(now, crown, readout, records);
-    canvas.dataset['ma'] = now.at.toFixed(1);
     canvas.dataset['yaw'] = camera.yaw.toFixed(3);
-  }
+  });
   const orbit = bindOrbit(
     canvas,
     camera,
@@ -229,7 +246,7 @@ export function createDepthView(
           preview.replaceChildren(portrait(now.lineages, index));
         }
         hover = index;
-        redraw();
+        redraw(true);
       }
     },
     (x, y) => nearestHit(hits, x, y),
@@ -271,6 +288,9 @@ export function createDepthView(
     prepare,
     draw(next) {
       now = moment(next);
+      panel.sync(now);
+      if (crown) showInterval(now, crown, readout, records);
+      canvas.dataset['ma'] = now.at.toFixed(1);
       redraw();
     },
   };

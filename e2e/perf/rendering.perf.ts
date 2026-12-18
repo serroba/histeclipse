@@ -100,7 +100,38 @@ function launches(name: string, from: string): Record<string, Scenario> {
   };
 }
 
+// Lasiurus crosses several dense mammal intervals and a gap. Keep the number
+// of inputs fixed so slower builds still do the same work.
+function fossilScrub(map: boolean): Scenario {
+  return {
+    async setup(page) {
+      await page.goto('./?ma=10&scale=all&layers=fossils&cam=43.1,-97.4,3&finds=mammals:40675');
+      await rendered(page, 'globe');
+      const tree = page.getByRole('group', { name: 'Fossil branches' });
+      await tree.getByRole('button', { name: 'Unfold Lasiurus' }).click();
+      await expect(tree).toHaveAttribute('data-depth', '1.000');
+      if (map) {
+        await tree.getByRole('button', { name: '2D map', exact: true }).click();
+        await expect(tree).toHaveClass(/has-wallpaper/);
+      }
+    },
+    async action(page) {
+      const clock = page.getByRole('group', { name: '3D tree timeline' });
+      await clock.getByRole('slider').evaluate(async (slider: HTMLInputElement) => {
+        for (let i = 1; i <= 52; i++) {
+          await new Promise(requestAnimationFrame);
+          slider.value = String(-(4 + (32 * i) / 52));
+          slider.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      });
+      await expect(page.getByTestId('sky-depth-canvas')).toHaveAttribute('data-ma', '36.0');
+    },
+  };
+}
+
 const SCENARIOS: Record<string, Scenario> = {
+  'fossil tree scrub over globe': fossilScrub(false),
+  'fossil tree scrub over map': fossilScrub(true),
   'globe idle': {
     setup: async (page) => {
       await page.goto(ECLIPSE_2024);
