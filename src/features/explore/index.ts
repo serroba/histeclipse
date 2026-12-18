@@ -68,14 +68,7 @@ export function mountExplore(context: ExploreContext): ExplorePart {
       context.opener.query((current) => subjectQuery(layer, current));
     },
     entries: [
-      {
-        id: 'jerusalem',
-        topic: 'people',
-        label: 'Historical investigations',
-        description: 'Compare two dates for a Babylonian diary using the Moon and planets.',
-        questions: ['When was Jerusalem destroyed?'],
-        open: context.investigation,
-      },
+      ...investigations(context),
       {
         id: 'famous-eclipses',
         topic: 'space',
@@ -131,4 +124,27 @@ export function mountExplore(context: ExploreContext): ExplorePart {
       time.render(state);
     },
   };
+}
+
+function investigations(context: ExploreContext) {
+  return [
+    {
+      id: 'jerusalem',
+      topic: 'people',
+      label: 'Historical investigations',
+      description: 'Compare two dates for a Babylonian diary using the Moon and planets.',
+      questions: ['When was Jerusalem destroyed?'],
+      open: context.investigation,
+    },
+    {
+      id: 'herod',
+      topic: 'people',
+      label: 'Herod’s eclipses',
+      description: 'Compare two nights over Jerusalem and the time left before Passover.',
+      questions: ['Which eclipse came before Herod’s death?'],
+      open: () => {
+        location.hash = '#investigations/herod';
+      },
+    },
+  ] as const;
 }

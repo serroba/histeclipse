@@ -1,3 +1,4 @@
+import { nightSplit } from './nightSplit';
 import { loadSky } from '../../data/sky';
 import { zoomLook } from '../../sky/look';
 import type { SkyLook } from '../../state/viewState';
@@ -12,6 +13,21 @@ import { elapsed, menu, playback } from './nightPlayer';
 import { pane, linkInput, type Pane } from './nightViews';
 
 const HALF = 180;
+const WIDE = 108;
+
+// Tilt down as the field opens, keeping the Moon in frame while revealing
+// the horizon. Each optical axis follows its own Moon throughout playback.
+type Moon = ReturnType<typeof eclipseFrame>['moon'];
+function aim(view: Pane, moon: Moon) {
+  const altitude = Math.max(0, moon.altitude);
+  view.look = {
+    ...view.look,
+    azimuth: moon.azimuth,
+    altitude: altitude - Math.min(altitude * 0.52, Math.max(0, view.look.fov - 4) * 0.25),
+  };
+  view.scene.setLook(view.look);
+}
+
 function controls() {
   const mode = menu('Synchronise by', [
     ['peak', 'Eclipse maximum'],
@@ -59,12 +75,8 @@ function controls() {
   return { dialog, mode, rate, slider, transport, time, fields, tools, hint };
 }
 
-function render(view: Pane, frame: ReturnType<typeof eclipseFrame>, follow: boolean) {
+function render(view: Pane, frame: ReturnType<typeof eclipseFrame>) {
   const { moon, moment, date, time, phase, magnitude } = frame;
-  if (follow) {
-    view.look = { ...view.look, azimuth: moon.azimuth, altitude: Math.max(0, moon.altitude) };
-    view.scene.setLook(view.look);
-  }
   view.scene.setMoment(moment);
   view.date.textContent = date;
   view.reading.textContent = time + ' · Altitude ' + moon.altitude.toFixed(1) + '°';
@@ -81,7 +93,14 @@ function render(view: Pane, frame: ReturnType<typeof eclipseFrame>, follow: bool
             : 'No eclipse';
 }
 
-function cameras(views: Pane[], tools: HTMLElement, refresh: () => void) {
+function cameras(views: Pane[], tools: HTMLElement) {
+  // The clock supplies fresh positions. Camera motion between ticks needs only the last pair.
+  const moons = new Map<Pane, Moon>();
+  function track(view: Pane, moon: Moon) {
+    moons.set(view, moon);
+    if (follow) aim(view, moon);
+    mark(view, moon);
+  }
   let follow = true;
   let flight = 0;
   function stop() {
@@ -114,14 +133,17 @@ function cameras(views: Pane[], tools: HTMLElement, refresh: () => void) {
   function zoom(fov: number): void {
     stop();
     for (const view of views) {
+      const crossedThreshold = view.look.fov > 12 !== fov > 12;
       view.look = { ...view.look, fov };
-      view.scene.setLook(view.look);
+      const moon = moons.get(view);
+      if (moon && follow) aim(view, moon);
+      else view.scene.setLook(view.look);
+      if (moon && crossedThreshold) mark(view, moon);
     }
   }
   function centre(fov: number): void {
     follow = true;
     zoom(fov);
-    refresh();
   }
   function scale(factor: number): void {
     if (views[0]) zoom(zoomLook(views[0].look, factor).fov);
@@ -143,12 +165,12 @@ function cameras(views: Pane[], tools: HTMLElement, refresh: () => void) {
       travel(1);
     }),
     action('Wide sky', () => {
-      travel(65);
+      travel(WIDE);
     }),
     minus,
     plus,
   );
-  return { following: () => follow, centre, stop };
+  return { track, centre, stop, travel };
 }
 
 export async function eclipsePlayer(
@@ -156,18 +178,14 @@ export async function eclipsePlayer(
   model: TabletSky,
   journey?: Journey,
 ): Promise<(host: HTMLElement) => void> {
-  const catalogue = await loadSky(context.base + 'data/sky.json', context.fetchJson);
   const sky = { ...model, place: JERUSALEM };
+  const pair = await nights(context, sky);
   const ui = controls();
-  const pair = MAXIMA.map((tt, index) => ({
-    night: eclipseNight(sky, tt),
-    view: pane(index === 0 ? 4 : 1, catalogue, context.base, 'Jerusalem'),
-  }));
   const views = pair.map(({ view }) => view);
   ui.fields.append(...views.map((v) => v.root));
-  const camera = cameras(views, ui.tools, () => {
-    seek(position);
-  });
+  const stopSplit = nightSplit(ui.fields, views, journey?.year);
+  const resize = watchWidth(views);
+  const camera = cameras(views, ui.tools);
   let position = HALF;
   let end = HALF * 2;
   function seek(minutes: number): void {
@@ -182,7 +200,9 @@ export async function eclipsePlayer(
       const ut = julianDayNumber(
         aligned ? night.peak + delta / 1440 : night.sunset + position / 1440,
       );
-      render(view, eclipseFrame(sky, context.ephemerides, ut), camera.following());
+      const frame = eclipseFrame(sky, context.ephemerides, ut);
+      camera.track(view, frame.moon);
+      render(view, frame);
       journey?.record(view, ut);
     }
   }
@@ -213,14 +233,20 @@ export async function eclipsePlayer(
   );
   ui.dialog.addEventListener('close', () => {
     camera.stop();
+    stopSplit();
+    resize.disconnect();
     for (const view of views) view.scene.setVisible(false);
   });
   return (host) => {
     host.replaceChildren(ui.dialog);
-    for (const view of views) view.scene.setVisible(true);
+    for (const view of views) {
+      resize.observe(view.field);
+      view.scene.setVisible(true);
+    }
     if (!ui.slider.max) {
       change();
-      camera.centre(1);
+      camera.centre(journey ? WIDE : 1);
+      if (journey) camera.travel(1);
     } else seek(position);
   };
 }
@@ -237,4 +263,27 @@ function timeLabel(aligned: boolean, position: number, end: number) {
     : position === end
       ? 'First sunrise'
       : elapsed(position);
+}
+
+function watchWidth(views: Pane[]) {
+  // The projection caps the field on tall panes. Restore the intended angle as they widen.
+  return new ResizeObserver(() => {
+    for (const view of views) view.scene.setLook(view.look);
+  });
+}
+
+function mark(view: Pane, moon: Moon) {
+  view.scene.setMarks(
+    view.look.fov > 12 && moon.altitude >= 0
+      ? [{ name: 'Moon', azimuth: moon.azimuth, altitude: moon.altitude }]
+      : [],
+  );
+}
+
+async function nights(context: PartContext, sky: TabletSky) {
+  const catalogue = await loadSky(context.base + 'data/sky.json', context.fetchJson);
+  return MAXIMA.map((tt, index) => ({
+    night: eclipseNight(sky, tt),
+    view: pane(index === 0 ? 4 : 1, catalogue, context.base, 'Jerusalem'),
+  }));
 }

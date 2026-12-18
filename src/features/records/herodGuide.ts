@@ -17,7 +17,7 @@ export function herodChapters(stage: Stage, load: () => Promise<TabletSky>): Cha
         element(
           'p',
           {},
-          'Josephus records a lunar eclipse before Herod died. Watch both candidates from Jerusalem, then test the time left before Passover.',
+          'Josephus records a lunar eclipse before Herod died. Drag the divider to compare the skies over Jerusalem or tap a date to follow one night.',
         ),
     },
     {

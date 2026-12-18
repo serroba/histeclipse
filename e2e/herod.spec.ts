@@ -125,3 +125,51 @@ test('change rotation and site without changing the two Jerusalem skies @mobile'
   await expect(panel.locator('details tbody tr')).toHaveCount(21);
   await expect(panel.locator('details tbody tr').last()).toContainText('Rises during');
 });
+
+test('slide between live skies, follow a night and return to both @mobile', async ({ page }) => {
+  const problems = collectProblems(page);
+  await page.goto('./#investigations/herod');
+  const main = page.getByRole('main');
+  const panes = main.locator('.night-pane');
+  const grip = main.getByRole('separator');
+  const first = panes.first().locator('.night-field');
+  await expect(first).toHaveAttribute('data-look', /,1\.0$/);
+  await main.getByRole('button', { name: 'Wide sky' }).click();
+  await expect(first.locator('.is-mark', { hasText: 'Moon' })).toBeVisible();
+  await expect
+    .poll(async () => Number((await first.getAttribute('data-look'))?.split(',')[2]))
+    .toBeGreaterThan(50);
+  const box = await grip.boundingBox();
+  const bounds = await main.locator('.night-fields').boundingBox();
+  if (!box || !bounds) throw new Error('Missing night divider');
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + bounds.width * 0.2, box.y + box.height / 2, {
+    steps: 5,
+  });
+  await page.mouse.up();
+  await expect(grip).toHaveAttribute('aria-valuenow', '70');
+  await grip.press('Enter');
+  await expect(grip).toHaveAttribute('aria-valuenow', '50');
+  await main.getByText('10 Jan 1 BCE', { exact: true }).click();
+  await expect(grip).toHaveAttribute('aria-valuenow', '0');
+  await expect(main.getByLabel('Eclipse to explore')).toHaveValue('1');
+  await main.getByLabel('Eclipse to explore').selectOption('4');
+  await expect(grip).toHaveAttribute('aria-valuenow', '100');
+  await main.getByLabel('Eclipse to explore').selectOption('1');
+  await expect(grip).toHaveAttribute('aria-valuenow', '0');
+  await main.getByRole('button', { name: 'Moon close-up' }).click();
+  await expect(panes.last().locator('.night-field')).toHaveAttribute('data-look', /,1\.0$/);
+  await main.getByText('10 Jan 1 BCE', { exact: true }).click();
+  await expect(grip).toHaveAttribute('aria-valuenow', '50');
+  expect(problems).toEqual([]);
+});
+
+test('enter Jerusalem directly from Explore @mobile', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Explore', exact: true }).click();
+  await page.getByRole('tab', { name: 'People' }).click();
+  await page.getByRole('button', { name: 'Herod’s eclipses' }).click();
+  await expect(page.getByRole('main').locator('.night-pane canvas')).toHaveCount(2);
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+});

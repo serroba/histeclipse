@@ -1,3 +1,4 @@
+import { skyFlight } from './skyFlight';
 import { element } from '../../ui/dom';
 import { copyFrom } from '../../ui/whySources';
 import './guide.css';
@@ -118,6 +119,13 @@ export function createGuide(
 function stageManager(dialog: HTMLDialogElement) {
   const resume = element('a', { class: 'case-resume', hidden: '' }, 'Compare Herod’s eclipses');
   const body = element('section', { class: 'case-body' });
+  resume.addEventListener('click', (event) => {
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    skyFlight(() => {
+      location.hash = resume.hash;
+    });
+  });
   const page = element('main', { class: 'case-guide case-stage', 'aria-labelledby': 'case-title' });
   const share = copyLink();
   let current: Stage | undefined;

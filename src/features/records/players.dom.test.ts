@@ -95,9 +95,9 @@ it('keeps Jerusalem clocks separate through midnight and restores both cameras a
   });
   click('Wide sky');
   step(performance.now() + 450);
-  expect(find('.night-field').dataset['look']).toMatch(/"fov":[5-9]\./);
+  expect(find('.night-field').dataset['look']).toMatch(/"fov":[7-9]\./);
   step(performance.now() + 1000);
-  expect(find('.night-field').dataset['look']).toContain('"fov":65');
+  expect(find('.night-field').dataset['look']).toContain('"fov":108');
   click('−');
   click('+');
   const field = find('.night-field');

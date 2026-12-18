@@ -1,3 +1,4 @@
+import { skyFlight } from './skyFlight';
 import { momentAt } from '../../eclipses/describe';
 import { serializeViewState } from '../../state/url';
 import type { JulianDay } from '../../time/julianDay';
@@ -13,6 +14,8 @@ export interface JourneyContext extends PartContext {
 }
 export interface Journey {
   heading: HTMLElement;
+  year: HTMLSelectElement;
+
   record(view: Pane, ut: JulianDay): void;
 }
 
@@ -29,25 +32,29 @@ export function createJourney(context: JourneyContext): Journey {
     const night = nights.get(Number(year.value));
     if (!night) return;
     const { view, ut } = night;
-    context.openView(() =>
-      serializeViewState({
-        ...context.store.get(),
-        mode,
-        ma: null,
-        focus: 'earth',
-        view: 'free',
-        on: null,
-        time: momentAt(ut),
-        location: JERUSALEM,
-        look: view.look,
-        years: 'western',
-        camera: { target: JERUSALEM, distance: 2.5 },
-        yearsWindow: null,
-        selection: null,
-      }),
-    );
-    history.replaceState(history.state, '', location.pathname + location.search);
-    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    for (const item of nights.values())
+      item.view.field.toggleAttribute('data-destination', item === night);
+    skyFlight(() => {
+      context.openView(() =>
+        serializeViewState({
+          ...context.store.get(),
+          mode,
+          ma: null,
+          focus: 'earth',
+          view: 'free',
+          on: null,
+          time: momentAt(ut),
+          location: JERUSALEM,
+          look: view.look,
+          years: 'western',
+          camera: { target: JERUSALEM, distance: 2.5 },
+          yearsWindow: null,
+          selection: null,
+        }),
+      );
+      history.replaceState(history.state, '', location.pathname + location.search);
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
   }
   const earth = action('Earth', () => {
     visit('globe');
@@ -59,6 +66,7 @@ export function createJourney(context: JourneyContext): Journey {
   sky.prepend(uiIcon('sky'));
   earth.disabled = sky.disabled = true;
   return {
+    year,
     heading: element(
       'div',
       { class: 'case-journey' },
@@ -67,6 +75,7 @@ export function createJourney(context: JourneyContext): Journey {
       earth,
       sky,
     ),
+
     record(view, ut) {
       nights.set(view.year, { view, ut });
       earth.disabled = sky.disabled = false;
