@@ -5,6 +5,18 @@ import type { Feature } from './feature';
 import { element } from '../ui/dom';
 import { journeyLog, readStops, shareLimit, stopAt, type Stop } from './journeyStops';
 
+class Follow extends Event {
+  constructor(
+    readonly stop: Stop,
+    readonly from: string,
+  ) {
+    super('life-follow');
+  }
+}
+export function followStop(stop: Stop, from = ''): void {
+  document.dispatchEvent(new Follow(stop, from));
+}
+
 class Visit extends Event {
   readonly title: string;
   readonly find: string;
@@ -77,6 +89,16 @@ export function mountJourney(
     }
     return true;
   }
+  document.addEventListener('life-follow', (event) => {
+    if (!(event instanceof Follow)) return;
+    const [layer, id] = event.from.split(':');
+    const prefix = features.find((feature) => feature.id === layer)?.picks;
+    if (prefix !== undefined && id !== undefined)
+      history.replaceState({ ...history.state, storyFind: prefix + ':' + id }, '');
+    const query = new URLSearchParams(event.stop.query);
+    if (get().projection === 'map') query.set('projection', 'map');
+    restore({ ...event.stop, query: query.toString() });
+  });
   function open() {
     void import('./journeyView').then(({ showJourney }) => {
       const state = get();
