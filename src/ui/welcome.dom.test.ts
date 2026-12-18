@@ -13,7 +13,7 @@ function storage(welcomed = false): Storage {
   } as unknown as Storage;
 }
 
-const ways = () => ({ eclipse: vi.fn(), explore: vi.fn() });
+const ways = () => ({ birds: vi.fn(), eclipse: vi.fn(), explore: vi.fn() });
 
 describe('the welcome (#724, #954)', () => {
   it('Given a first, bare visit, Then it shows, with an eclipse to see and Explore', () => {
@@ -32,6 +32,16 @@ describe('the welcome (#724, #954)', () => {
   it('Given a link to follow, or a visitor welcomed before, Then it stays hidden', () => {
     expect(createWelcome(false, ways(), storage()).root.hidden).toBe(true);
     expect(createWelcome(true, ways(), storage(true)).root.hidden).toBe(true);
+  });
+
+  it('offers the bird question directly and remembers the choice', () => {
+    const kept = storage();
+    const go = ways();
+    const welcome = createWelcome(true, go, kept);
+    welcome.root.querySelector<HTMLButtonElement>('.welcome-bird')?.click();
+    expect(go.birds).toHaveBeenCalledOnce();
+    expect(welcome.root.hidden).toBe(true);
+    expect(createWelcome(true, ways(), kept).root.hidden).toBe(true);
   });
 
   it('When the eclipse is picked, Then it goes there, and the welcome goes for good', () => {

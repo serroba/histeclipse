@@ -1,5 +1,5 @@
 /**
- * Feature: the first visit's tour. A bare first visit is shown, one at a time, the years along
+ * Feature: the first visit's tour. A visitor can choose to see, one at a time, the years along
  * the bottom, the tools and views at the top and the rail at the side; each pointer rings its
  * own control and stays inside the window, and the page can be used while it does. Once seen it
  * stays away, and can be taken again.
@@ -65,6 +65,7 @@ test('a first visit is shown around every control, once, and can be shown again 
   page,
 }) => {
   await page.goto('./');
+  await page.getByRole('button', { name: 'Tour the controls' }).click();
   const tour = page.getByTestId('tour');
   await expect(tour).toBeVisible();
 
@@ -101,6 +102,7 @@ test('a first visit is shown around every control, once, and can be shown again 
 
 test('the page can be used while the tour shows it @mobile', async ({ page }) => {
   await page.goto('./');
+  await page.getByRole('button', { name: 'Tour the controls' }).click();
   const tour = page.getByTestId('tour');
   await expect(tour.getByRole('heading')).toHaveText('How far back in time can I go?');
 
@@ -120,6 +122,7 @@ test('a stop whose control went away when the visitor tried something is passed 
   page,
 }) => {
   await page.goto('./');
+  await page.getByRole('button', { name: 'Tour the controls' }).click();
   const tour = page.getByTestId('tour');
   await expect(tour.getByRole('heading')).toHaveText('How far back in time can I go?');
 
@@ -143,12 +146,14 @@ test('a stop whose control went away when the visitor tried something is passed 
   expect(titles.at(-1)).toBe('What else can I show?');
 });
 
-test('a first visit sees the tour first, and the welcome after it, never both at once (#1593) @mobile', async ({
+test('a visitor can choose the tour and return to the welcome (#1593) @mobile', async ({
   page,
 }) => {
   await page.goto('./');
   const tour = page.getByTestId('tour');
   const welcome = page.getByTestId('welcome');
+  await expect(tour).toBeHidden();
+  await welcome.getByRole('button', { name: 'Tour the controls' }).click();
   await expect(tour).toBeVisible();
   await expect(welcome).toBeHidden();
   await tour.getByRole('button', { name: 'End the tour' }).click();
@@ -160,6 +165,7 @@ test('opening the full view mid-tour sends the tour away, rather than talk of hi
   page,
 }) => {
   await page.goto('./');
+  await page.getByRole('button', { name: 'Tour the controls' }).click();
   const tour = page.getByTestId('tour');
   await expect(tour).toBeVisible();
   await (await headerTool(page, 'Hide the panels for a full view')).click();

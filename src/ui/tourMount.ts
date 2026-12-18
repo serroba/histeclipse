@@ -23,6 +23,13 @@ export function mountTour(
   // First on the page, so the first Tab reaches the bubble, not the rail (#1593).
   root.prepend(...tour.elements);
   line.append(tour.replay);
+  const invitation = welcome?.querySelector('.welcome-tour');
+  if (invitation) {
+    invitation.addEventListener('click', () => {
+      tour.start(true);
+    });
+    return tour;
+  }
   let acted = false;
   const onPress = (event: Event): void => {
     if (event.target instanceof Element && event.target.closest(CONTROLS) !== null) acted = true;

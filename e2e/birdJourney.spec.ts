@@ -13,20 +13,20 @@ test('follow chicken to emu across specimens and living birds @mobile', async ({
   const guide = page.getByRole('navigation', { name: 'Chicken to emu' });
   const card = page.getByTestId('marker-card');
   await expect(guide).toContainText('1 of 6');
-  await guide.getByText(/Feathers/).click();
+  await guide.getByText(/Follow the evidence/).click();
   await expect(card).toContainText('Berlin specimen');
-  await guide.getByText(/Wings/).click();
+  await guide.getByText(/Could it fly/).click();
   await expect(card).toContainText('wing bones built for flapping');
   await page.goBack();
   await expect(card).toContainText('Berlin specimen');
   await page.goForward();
   await expect(guide).toContainText('3 of 6');
-  await guide.getByText(/Impact/).click();
+  await guide.getByText(/impact site/).click();
   await expect(card).toContainText('Tanis');
-  await guide.getByText(/Penguin/).click();
+  await guide.getByText(/Look for birds/).click();
   await expect(guide).toContainText('5 of 6');
   await expect(page).toHaveURL(/ma=60/);
-  await guide.getByText(/Emu/).click();
+  await guide.getByText(/Meet the emu/).click();
   await expect(guide).toContainText('6 of 6');
   await expect(page).toHaveURL(/life=birds:39286:173845/);
   await expect(page.getByTestId('globe')).toHaveAttribute('data-flat', '1.000');
@@ -35,4 +35,18 @@ test('follow chicken to emu across specimens and living birds @mobile', async ({
   await expect(journey).toContainText('Gallus');
   await expect(journey).toContainText('Dromaius');
   expect(problems).toEqual([]);
+});
+
+test('a newcomer can follow the first clue without opening the controls @mobile', async ({
+  page,
+}) => {
+  await page.goto('./');
+  await globeRendered(page);
+  await expect(page.getByTestId('tour')).toBeHidden();
+  await page.getByRole('button', { name: /Is a chicken a dinosaur/ }).click();
+  const guide = page.getByRole('navigation', { name: 'Chicken to emu' });
+  await expect(guide.getByText(/Chickens are living dinosaurs/)).toBeVisible();
+  await guide.getByRole('button', { name: /Follow the evidence/ }).click();
+  await expect(page.getByTestId('marker-card')).toContainText('Berlin specimen');
+  await expect(guide.getByRole('button', { name: /Could it fly/ })).toBeVisible();
 });

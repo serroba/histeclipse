@@ -39,15 +39,15 @@ export interface Welcome {
   dismiss(): void;
 }
 
-/** Where the welcome's two ways in lead: an eclipse to see at once (#954), or Explore. */
+/** First discoveries and the wider catalogue. */
 export interface WelcomeWays {
+  readonly birds: () => void;
   readonly eclipse: () => void;
   readonly explore: () => void;
 }
 
 /**
  * The welcome line, hidden unless this is a bare visit (`firstVisit`) never welcomed before.
- * Each of its two buttons follows one way in.
  */
 export function createWelcome(
   firstVisit: boolean,
@@ -64,6 +64,16 @@ export function createWelcome(
     },
     'See a 2,600-year-old eclipse',
   );
+  const bird = element(
+    'button',
+    { type: 'button', class: 'welcome-bird' },
+    'Is a chicken a dinosaur? →',
+  );
+  bird.addEventListener('click', () => {
+    dismiss();
+    ways.birds();
+  });
+  const tour = element('button', { type: 'button', class: 'welcome-tour' }, 'Tour the controls');
   const start = element('button', { type: 'button', class: 'welcome-start' }, 'Start exploring');
   const close = element(
     'button',
@@ -73,10 +83,11 @@ export function createWelcome(
   const root = element(
     'p',
     { class: 'welcome', 'data-testid': 'welcome' },
-    'Earth and sky through time: eclipses and missions, ice ages and moving continents, the first people and the states they built. ',
+    bird,
     eclipse,
     ' ',
     start,
+    tour,
     close,
   );
   root.hidden = !firstVisit || welcomedBefore(storage);

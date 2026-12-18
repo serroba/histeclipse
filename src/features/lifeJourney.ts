@@ -32,6 +32,11 @@ class Visit extends Event {
 export function visitLife(title: string, find = '', age?: number): void {
   document.dispatchEvent(new Visit(title, find, age));
 }
+export function startBirdJourney(): void {
+  void import('./birdJourney').then(({ firstBird }) => {
+    followStop(firstBird);
+  });
+}
 export function journeyButton(): HTMLButtonElement {
   const button = element(
     'button',

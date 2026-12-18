@@ -28,17 +28,25 @@
   cursor: pointer;
 }
 .bird-guide button:last-child {
-  color: #a8f5ee;
-  background: rgb(42 182 185 / 16%);
-  border-color: #408890;
+  color: #101827;
+  background: #ffc568;
+  border-color: transparent;
+  font-weight: 700;
 }
-.bird-guide button:hover {
+.bird-guide button:first-child:not(:last-child) {
+  flex: 0 0 44px;
+  font-size: 18px;
+}
+.bird-guide button:last-child:hover {
+  background: #ffe2ac;
+}
+.bird-guide button:not(:last-child):hover {
   background: rgb(42 182 185 / 28%);
 }
 
 /* Leave the centre of the map clear while the story is folded. */
 @media (max-width: 600px) {
-  .life-panel.is-folded .bird-guide p {
+  .life-panel.is-folded:has(.bird-guide) .life-play-folded {
     display: none;
   }
   .life-panel.is-folded .bird-guide {
@@ -54,5 +62,18 @@
   .life-panel:has(.life-guide:not(:empty)) .life-body {
     flex: none;
     overflow-y: visible;
+  }
+}
+
+dialog.is-fossil[open]:has(.bird-guide) :where(.fossil-actions) button:last-child {
+  color: var(--ink);
+  background: transparent;
+}
+dialog.is-fossil[open]:has(.bird-guide) .bird-guide {
+  margin: 0 0 10px;
+}
+@media (width <= 700px) {
+  dialog.is-fossil[open]:has(.bird-guide):not(.is-expanded) {
+    height: min(76dvh, 570px);
   }
 }
