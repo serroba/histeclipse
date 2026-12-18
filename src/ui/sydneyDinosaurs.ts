@@ -67,7 +67,10 @@ export function dinosaurDisplays(): Hit[] {
 // Bell et al. identify both as ornithopods. Neither is assigned here to a named genus.
 // The article's figures are BY-NC-ND, so link to the study without copying its images.
 export function dinosaurSpecimens(): Hit[] {
-  const source = 'https://doi.org/10.1080/03115518.2025.2537025';
+  const source = {
+    label: 'Bell et al. · Specimen study ↗',
+    href: 'https://doi.org/10.1080/03115518.2025.2537025',
+  };
   return (
     [
       [
@@ -91,7 +94,7 @@ export function dinosaurSpecimens(): Hit[] {
           element('h3', {}, title),
           element('p', {}, location),
           element('p', {}, description),
-          sourceLink(source, 'Bell et al. · Specimen study ↗'),
+          sourceLink(source.href, source.label),
         );
       },
     };

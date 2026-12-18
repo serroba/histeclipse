@@ -277,7 +277,8 @@ def atlas(cache: Path, accessed: str) -> dict[str, Json]:  # pragma: no cover - 
         **header(
             version=1,
             sources=[name for name, _ in ARCHIVES.values()],
-            credit="Atlas of Living Australia. DAVO, Fossil Fish and Worthy, Gully & Prideaux.",
+            credit="Atlas of Living Australia. DAVO, Fossil Fish and Worthy, Gully and "
+            "Prideaux, doi:10.15468/jecbrz.",
             licence="CC BY 4.0 (dr2289), CC BY 3.0 AU (dr2290), CC BY 3.0 (dr2342).",
             accessed=accessed,
             changes="Selected Australian holdings and fields. Omitted precise localities.",

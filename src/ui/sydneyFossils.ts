@@ -3,6 +3,8 @@ import { element } from './dom';
 import { fold, type Hit } from './museumRecords';
 import { sourceImage, sourceLink } from './sourceImage';
 
+const study = { label: 'McCurry et al. (2022)', href: 'https://doi.org/10.1126/sciadv.abm1406' };
+
 // Keep the plates intact. A registration can occur on more than one plate.
 // Panel labels and accession numbers follow the original paper, figures 2–6.
 const plates: readonly [number, string, readonly [string, string, string][]][] = [
@@ -76,7 +78,8 @@ export function sydneyFossils(base: string): Hit[] {
     const page = 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8741189/#F' + number;
     const names = panels.map(([panel, id, name]) => panel + ' · ' + name + ' · AM F.' + id);
     const credit =
-      'McCurry et al. (2022), Fig. ' +
+      study.label +
+      ', Fig. ' +
       number +
       ' · Imaging by David J. Cantrill and Michael Frese · © The Authors · CC BY 4.0';
     return {
@@ -108,7 +111,7 @@ export function sydneyFossils(base: string): Hit[] {
           element(
             'small',
             {},
-            sourceLink('https://doi.org/10.1126/sciadv.abm1406', 'McCurry et al. (2022)'),
+            sourceLink(study.href, study.label),
             ' · Imaging by David J. Cantrill and Michael Frese · © The Authors · ',
             sourceLink(by, 'CC BY 4.0'),
             ' · Full plate extracted',
