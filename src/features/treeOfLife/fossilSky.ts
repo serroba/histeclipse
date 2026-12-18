@@ -1,7 +1,7 @@
 import { isGenus, type Lineages, type Lineage } from '../../data/lineages';
 import { element } from '../../ui/dom';
 import { elementAt } from '../../util/arrays';
-import { createDepthView } from './depthView';
+import { createDepthView, type EvidenceSources } from './depthView';
 import { createSkyClock } from './skyClock';
 import './fossilSky.css';
 
@@ -10,6 +10,7 @@ type PickFossil = (lines: Lineages, node: Lineage, ma: number) => void;
 interface Moment {
   lineages: Lineages;
   picked: number;
+  site: number | undefined;
   at: number;
   whole: boolean;
 }
@@ -48,18 +49,19 @@ function gap(select: (index: number, ma: number) => void) {
 export function createFossilSky(
   pick: PickFossil,
   seek: (ma: number) => void,
+  sources?: EvidenceSources,
 ): {
   root: HTMLElement;
+  dismiss(): boolean;
   stop(): void;
   visible(raised: boolean): void;
-  show(lineages: Lineages, node: Lineage, at: number, located: boolean): void;
+  show(lineages: Lineages, node: Lineage, at: number, site: number | undefined): void;
 } {
   let now: Moment | undefined;
-  let mapped = false;
   const clock = createSkyClock(seek);
   const scope = element('button', { type: 'button', class: 'sky-scope' });
   const missing = gap(select);
-  const depth = createDepthView(select, { sky: true });
+  const depth = createDepthView(select, { sky: true, sources });
   depth.root.hidden = false;
   const root = element(
     'div',
@@ -89,7 +91,7 @@ export function createFossilSky(
     const label = whole ? (isGenus(node) ? 'Family' : 'Subgroup') : 'Whole group';
     if (scope.textContent !== label) scope.textContent = label;
     clock.show(crown.oldest, crown.youngest, at);
-    missing.show(node, at, mapped);
+    missing.show(node, at, now.site !== undefined);
     draw();
   }
   scope.addEventListener('click', () => {
@@ -100,17 +102,20 @@ export function createFossilSky(
   });
   return {
     root,
+    dismiss: depth.dismiss,
     stop: clock.stop,
     visible(raised: boolean) {
       if (raised === (root.hidden === false)) return;
       root.hidden = !raised;
       if (raised) render();
-      else clock.stop();
+      else {
+        depth.dismiss();
+        clock.stop();
+      }
     },
-    show(lineages: Lineages, node: Lineage, at: number, located: boolean) {
+    show(lineages: Lineages, node: Lineage, at: number, site: number | undefined) {
       const whole = now?.lineages === lineages ? now.whole : true;
-      now = { lineages, picked: node.index, at, whole };
-      mapped = located;
+      now = { lineages, picked: node.index, at, whole, site };
       render();
     },
   };

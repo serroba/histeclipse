@@ -83,7 +83,8 @@ function safeLink(href: string): boolean {
  * without a referrer: the Smithsonian refuses photos to other sites' pages (403), and the
  * hosts need not learn which page a reader is on.
  */
-function picture(image: NonNullable<MarkerCardContent['image']>): HTMLElement {
+export function cardPicture(image?: CardImage): HTMLElement[] {
+  if (!image || !safeImage(image.src)) return [];
   const img = element('img', { src: image.src, alt: image.alt, referrerpolicy: 'no-referrer' });
   const figure = element(
     'figure',
@@ -98,7 +99,7 @@ function picture(image: NonNullable<MarkerCardContent['image']>): HTMLElement {
   img.addEventListener('error', () => {
     figure.remove();
   });
-  return figure;
+  return [figure];
 }
 
 /** Related (#731): each next view, and where it goes. */
@@ -137,7 +138,8 @@ function actionButton(
 }
 
 /** Where to read more, if anywhere. */
-function readMore(links: MarkerCardContent['links']): HTMLElement[] {
+export function cardLinks(sources: MarkerCardContent['links']): HTMLElement[] {
+  const links = sources.filter((link) => safeLink(link.href));
   if (links.length === 0) return [];
   return [
     element(
@@ -282,7 +284,7 @@ export function createMarkerCard(): MarkerCard {
       title.textContent = text;
       body.replaceChildren(
         ...(vignette === undefined ? [] : [eventVignette(vignette)]),
-        ...(image === undefined || !safeImage(image.src) ? [] : [picture(image)]),
+        ...cardPicture(image),
         ...models.figure(model),
         element(
           'dl',
@@ -310,7 +312,7 @@ export function createMarkerCard(): MarkerCard {
                 dialog.close();
               }),
             ]),
-        ...readMore(links.filter((link) => safeLink(link.href))),
+        ...cardLinks(links),
       );
       if (another || !dialog.open) {
         dialog.scrollTop = 0;

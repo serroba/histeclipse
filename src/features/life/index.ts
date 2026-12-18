@@ -1,3 +1,4 @@
+export { createLifeEvidence } from './nodeEvidence';
 import { visitLife } from '../lifeJourney';
 /** An animal’s fossil record through time, with the globe, chart and evidence cards (#443). */
 import type { GeoPoint } from '../../core/geo';

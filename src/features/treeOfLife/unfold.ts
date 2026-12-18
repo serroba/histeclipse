@@ -209,7 +209,7 @@ function centre(
 type Motion = ReturnType<typeof fossilMotion>;
 type Sky = ReturnType<typeof createFossilSky>;
 
-function navigation(root: HTMLElement, motion: Motion, fit: () => void) {
+function navigation(root: HTMLElement, motion: Motion, sky: Sky, fit: () => void) {
   const planet = element(
     'button',
     { type: 'button', class: 'unfold-planet' },
@@ -229,7 +229,9 @@ function navigation(root: HTMLElement, motion: Motion, fit: () => void) {
     'keydown',
     (event) => {
       if (event.key === 'Escape' && motion.depth() > 0) {
+        if (document.querySelector('dialog[open]')) return;
         event.stopImmediatePropagation();
+        if (sky.dismiss()) return;
         motion.travel(0);
       }
     },
@@ -295,7 +297,7 @@ function projection(
   );
 }
 
-function skyControls(store: PartContext['store'], globe: EntryGlobe) {
+function skyControls(store: PartContext['store'], globe: EntryGlobe, sources?: PartContext) {
   return createFossilSky(
     (lines, node, ma) => {
       const finds = { group: lines.id, pbdb: node.pbdb };
@@ -306,6 +308,7 @@ function skyControls(store: PartContext['store'], globe: EntryGlobe) {
     (ma) => {
       if (store.get().ma !== ma) store.set((state) => ({ ...state, ma }));
     },
+    sources,
   );
 }
 
@@ -316,10 +319,11 @@ export function unfoldTree(
   hold: () => void,
   onPlanet?: () => void,
   base = '',
+  sources?: PartContext,
 ): Unfold {
   let current: Selection | null = null;
   const sites = element('div', { class: 'unfold-sites' });
-  const sky = skyControls(store, globe);
+  const sky = skyControls(store, globe, sources);
   root.append(sites, sky.root);
   const wallpaper = createFossilWallpaper(root, sky.root, base, () => {
     layer.update(null);
@@ -346,7 +350,7 @@ export function unfoldTree(
     view.draw(wallpaper.project(frame));
   };
   const layer = projection(root, globe, motion, site, draw);
-  navigation(root, motion, () => {
+  navigation(root, motion, sky, () => {
     sky.stop();
     onPlanet?.();
     centre(globe, store.get().camera.target, wholePlanetDistance(root));
@@ -382,7 +386,7 @@ export function unfoldTree(
       sites.hidden = !current;
       if (current) view.show(current);
       wallpaper.show(ma, current?.point ?? null);
-      sky.show(lines, node, ma, !!current);
+      sky.show(lines, node, ma, current ? node.track.indexOf(current.point) : undefined);
       if (previous?.point !== current?.point || !root.classList.contains('has-wallpaper'))
         layer.update(null);
       if (open) motion.travel(1);

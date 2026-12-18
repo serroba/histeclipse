@@ -146,6 +146,7 @@ function lazyLineagesSheet(
             context.goToDeepTime(ma, 'snowball', store.get().camera.target, 'eons');
           },
           handoff,
+          context,
         ),
       ),
     failed,

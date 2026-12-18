@@ -77,6 +77,10 @@ The URL keeps the active layers, the ordered `compare` tracks and optional `:sto
 
 ## Exploring the fossil tree in 3D (#1810)
 
+Tap a branch, label, junction or bead to see its fossil evidence. You can also open **Evidence** for the current selection with the keyboard. This works both above the planet and in the tree catalogue. **How was this dated?** opens the dating method and its references. Close the evidence to keep exploring at the same age.
+
+Photos, museum specimens, silhouettes and dating studies use the same sources and credits as the Life and fossil cards where available. A group’s oldest recorded member gives a minimum age for the branch. A site and its modelled temperature belong to a particular interval. Gaps in the record have no inferred location.
+
 Choose **Life → 3D fossil tree** or switch from the fan with **3D tree**. Start at `?lineages=3d:dinosaurs:38613@70.5` for Tyrannosaurus or `?lineages=3d:mammals:41066@10` for Panthera. Drag to orbit, pinch or scroll to zoom, and tap a bead to visit a five-million-year interval. With the canvas focused, use the arrow keys, plus, minus and Home. The genus menu and date buttons offer another way to select finds.
 
 Try moving Tyrannosaurus from 80 to 75 to 70 Ma. Its gold line crosses the blue plane at 75 Ma, but the snapshot has no bead for that interval. The line spans the first and last records. The gap alone cannot establish absence. Branches follow PBDB classification, and their heights reflect earliest records. They cannot establish exact evolutionary split dates.

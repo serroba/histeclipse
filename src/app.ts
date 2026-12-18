@@ -47,7 +47,7 @@ import { lazyImpactPaths } from './ui/impactPathsLazy';
 import { lateDeltaT, lateEphemerides, lateTimeline, type PartContext } from './features/part';
 import { mountBoundaries } from './features/boundaries';
 import { mountTreeOfLife } from './features/treeOfLife';
-import { mountLife } from './features/life';
+import { createLifeEvidence, mountLife } from './features/life';
 import { mountSky } from './features/sky';
 import { mountBodies } from './features/bodies';
 import { mountRecords } from './features/records';
@@ -127,10 +127,12 @@ export async function startApp(root: HTMLElement): Promise<void> {
   const ephemerides = lateEphemerides();
   // ΔT, loaded with the catalogues before anything is drawn (#606).
   const clock = lateDeltaT();
+  const markerCard = createMarkerCard();
   // What the app lends the parts of the page (#443).
   const partContext: PartContext = {
     base,
     fetchJson,
+    fossilEvidence: { life: createLifeEvidence(base, fetchJson), show: markerCard.show },
     store,
     notify,
     timeline: time.timeline,
@@ -197,7 +199,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
     briefs: () => features.briefs(),
     actions: () => features.actions(),
   });
-  const markerCard = createMarkerCard();
   const zoomRail = createZoomRail(
     {
       onZoom(distance) {

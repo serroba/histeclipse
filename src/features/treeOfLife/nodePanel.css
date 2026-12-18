@@ -1,0 +1,204 @@
+/* Keep the time axis and orbit controls available alongside the record. */
+.depth-root .node-open {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #a5eeec;
+  border-radius: 18px;
+  border-color: #335f70;
+  background: #0b2132e8;
+  font-size: 12px;
+  pointer-events: auto;
+}
+.depth-root .node-open[aria-expanded='true'] {
+  color: #ffd489;
+  border-color: #ae874e;
+}
+.depth-scene:has(.node-evidence:not([hidden])) .depth-preview {
+  display: none;
+}
+.depth-scene .depth-readout {
+  max-width: calc(100% - 116px);
+}
+.node-evidence:not([hidden]) {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  position: absolute;
+  z-index: 3;
+  inset: 42px 4px 50px auto;
+  width: min(325px, 42%);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: #e7effc;
+  line-height: 1.45;
+  font-size: 13px;
+  background: #07111f;
+  border: 1px solid #385268;
+  border-radius: 16px;
+  box-shadow: 0 12px 34px #01071548;
+  pointer-events: auto;
+  text-align: left;
+}
+.node-evidence header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 9px 12px 9px 15px;
+  background: #102234;
+  border-bottom: 1px solid #314859;
+}
+.node-evidence header small {
+  font-size: 11px;
+  color: #acc6d6;
+}
+.node-evidence h3 {
+  font-size: 17px;
+  line-height: 1.25;
+  color: #ffd184;
+  margin: 2px 0 0;
+}
+.depth-root .node-evidence header button {
+  font-size: 22px;
+  border-radius: 50%;
+  background: transparent;
+}
+.node-body {
+  overflow: auto;
+  padding: 12px 15px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #52738b transparent;
+}
+.node-body :where(p, dl) {
+  margin: 0 0 10px;
+}
+.node-body a,
+.node-body summary {
+  color: #96e8e6;
+  cursor: pointer;
+}
+.node-body .life-lead {
+  margin: 0 0 12px;
+}
+.node-body .life-lead img {
+  object-fit: contain;
+  object-position: center;
+  height: auto;
+  max-height: 180px;
+}
+.node-stats {
+  display: flex;
+  gap: 4px;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+.node-stats dt {
+  color: #a7bacd;
+  font-size: 11px;
+}
+.node-stats dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+.node-interval {
+  color: #a8f0ed;
+  font-weight: 550;
+  margin-bottom: 0;
+}
+.node-muted,
+.node-body .life-note,
+.node-ancestry {
+  font-size: 12px;
+  color: #adc1d4;
+}
+.node-body details {
+  margin-bottom: 12px;
+}
+.node-body details[open] summary {
+  margin-bottom: 8px;
+}
+.node-body :is(.life-node-dates ul, .life-node-dates p) {
+  font-size: 12px;
+  padding-inline-start: 14px;
+}
+.node-body .life-node-shape {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.depth-root .node-evidence .node-dating {
+  display: block;
+  text-align: left;
+  width: 100%;
+  margin-bottom: 5px;
+  color: #b1f3ee;
+  background: #103244;
+  border-color: #346578;
+  padding: 8px 10px;
+}
+.node-body footer {
+  padding-top: 10px;
+  border-top: 1px solid #30465c;
+}
+.node-evidence :is(a, summary, button):hover {
+  color: white;
+}
+.fossil-sky:has(.node-evidence:not([hidden])) {
+  z-index: 2;
+}
+.depth-sky:has(.node-evidence:not([hidden])) .depth-foot {
+  visibility: hidden;
+}
+@media (max-width: 900px) {
+  .depth-root .node-open span {
+    display: none;
+  }
+  .depth-scene .depth-readout {
+    max-width: calc(100% - 60px);
+  }
+  .node-evidence:not([hidden]) {
+    width: min(318px, 76%);
+    inset-block: 42px 48px;
+  }
+  .depth-root:not(.depth-sky) .node-body .life-lead img {
+    max-height: clamp(90px, 14dvh, 160px);
+  }
+  .depth-sky .node-evidence:not([hidden]) {
+    inset-block: auto calc(16px - 35dvh);
+    height: min(52dvh, 490px);
+    width: min(326px, 90%);
+  }
+}
+@media (max-width: 880px) and (min-height: 501px) {
+  .fossil-sky .depth-sky .node-open {
+    right: 124px;
+  }
+  .fossil-sky .depth-scene .depth-readout {
+    max-width: calc(100% - 168px);
+  }
+}
+@media (max-height: 500px) {
+  .fossil-sky .depth-sky .node-open {
+    inset: 0 auto auto 0;
+  }
+  .depth-sky .node-evidence:not([hidden]) {
+    inset: 44px auto auto 0;
+    height: 54dvh;
+    width: min(298px, 72%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .node-evidence:not([hidden]) {
+    animation: evidence-arrives 160ms ease-out;
+  }
+  @keyframes evidence-arrives {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+}
