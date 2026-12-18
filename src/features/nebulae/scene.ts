@@ -54,7 +54,9 @@ function particles(cloud: Cloud) {
      void main(){
        vec2 p=gl_PointCoord*2.-1.;
        float soft=max(0.,1.-dot(p,p));
-       gl_FragColor=vec4(tint*soft*soft,0.);
+       // Premultiplied RGB needs matching coverage for browser compositing.
+       vec3 rgb=tint*soft*soft;
+       gl_FragColor=vec4(rgb,max(rgb.r,max(rgb.g,rgb.b)));
      }`,
   });
   return {
@@ -68,9 +70,22 @@ function particles(cloud: Cloud) {
   };
 }
 
-function markers(field: HTMLElement, cloud: Cloud, camera: PerspectiveCamera) {
-  const tags = cloud.landmarks.map(({ name, at }) => {
-    const label = element('span', { class: 'neb-tag' }, name);
+type Select = (name?: string, detail?: string) => void;
+
+function markers(field: HTMLElement, cloud: Cloud, camera: PerspectiveCamera, select: Select) {
+  const tags = cloud.landmarks.map(({ name, detail, at }) => {
+    const label = element(
+      'button',
+      { type: 'button', class: 'neb-tag', 'aria-pressed': 'false' },
+      name,
+    );
+    label.addEventListener('click', () => {
+      const active = label.getAttribute('aria-pressed') !== 'true';
+      for (const tag of tags)
+        tag.label.setAttribute('aria-pressed', String(active && tag.label === label));
+      if (active) select(name, detail);
+      else select();
+    });
     field.append(label);
     return { label, at: new Vector3(...at) };
   });
@@ -93,7 +108,12 @@ function markers(field: HTMLElement, cloud: Cloud, camera: PerspectiveCamera) {
   };
 }
 
-export function createModel(field: HTMLElement, id: Nebula['id'], leave?: () => void): Model {
+export function createModel(
+  field: HTMLElement,
+  id: Nebula['id'],
+  select: Select,
+  leave?: () => void,
+): Model {
   const cloud = volume(id);
   const renderer = new WebGLRenderer({ alpha: true });
   const scene = new Scene();
@@ -106,7 +126,7 @@ export function createModel(field: HTMLElement, id: Nebula['id'], leave?: () => 
   controls.minDistance = 0.09;
   const model = particles(cloud);
   scene.add(model.points);
-  const tags = markers(field, cloud, camera);
+  const tags = markers(field, cloud, camera, select);
   let distance = 3;
   const draw = () => {
     renderer.render(scene, camera);

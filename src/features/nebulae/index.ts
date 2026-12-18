@@ -11,7 +11,14 @@ function button(label: string, run: () => void) {
   return node;
 }
 
-function information(item: Nebula) {
+function describe(panel: HTMLElement, item: Nebula) {
+  return (name: string = item.structure, detail: string = item.evidence) => {
+    panel.replaceChildren(...information(item, name, detail));
+    panel.scrollTop = 0;
+  };
+}
+
+function information(item: Nebula, name: string, detail: string) {
   return [
     element('div', { class: 'neb-band' }, item.telescope + ' · ' + item.band),
     element('h2', {}, item.name),
@@ -23,8 +30,8 @@ function information(item: Nebula) {
         String(item.width) +
         ' light-years across this image',
     ),
-    element('strong', {}, item.structure),
-    element('p', {}, item.evidence),
+    element('strong', {}, name),
+    element('p', {}, detail),
     element(
       'a',
       { href: item.study.href, target: '_blank', rel: 'noopener noreferrer' },
@@ -165,15 +172,15 @@ export function openNebulae(initial: Nebula = nebulae[0], flight?: Flight): void
     current = photo;
     zoom.querySelector('[aria-pressed]')?.setAttribute('aria-pressed', 'false');
     field.replaceChildren(photo);
-    panel.replaceChildren(...information(item));
-    panel.scrollTop = 0;
+    const select = describe(panel, item);
+    select();
     toggle.disabled = true;
     view(false);
     status.textContent = 'Loading ' + item.name + '…';
     try {
       const scene = await import('./scene');
       if (current !== photo) return;
-      model = scene.createModel(field, item.id, leave);
+      model = scene.createModel(field, item.id, select, leave);
       toggle.disabled = failed();
       view(true);
       if (failed()) status.textContent = imageMissing;

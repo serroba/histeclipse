@@ -173,9 +173,11 @@
     font-size: 11px;
   }
 }
-.neb-tag {
+.nebulae .neb-tag {
   position: absolute;
-  pointer-events: none;
+  min-height: 24px;
+  min-width: 32px;
+  cursor: pointer;
   transform: translate(-50%, -125%);
   padding: 3px 7px;
   border: 1px solid #a4ccff65;
@@ -185,6 +187,11 @@
   font-size: 12px;
   border-radius: 8px;
   box-shadow: 0 1px 6px #0006;
+}
+.neb-tag::before {
+  content: '';
+  position: absolute;
+  inset: 0 -4px -20px;
 }
 .neb-tag::after {
   content: '';
@@ -211,7 +218,7 @@
   color: #a2e7ff;
 }
 @media (max-width: 760px) {
-  .neb-tag {
+  .nebulae .neb-tag {
     font-size: 10px;
   }
   .neb-zoom {

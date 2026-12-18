@@ -6,7 +6,7 @@ export interface Cloud {
   xyz: Float32Array;
   rgb: Float32Array;
   sizes: Float32Array;
-  landmarks: { name: string; at: Triple }[];
+  landmarks: { name: string; detail: string; at: Triple }[];
 }
 
 const amber: Triple = [1, 0.47, 0.16],
@@ -75,10 +75,30 @@ function pillars({ add, scatter, random, landmarks }: Field) {
     );
   }
   landmarks.push(
-    { name: '1A', at: [-0.14, 0.52, -0.75] },
-    { name: '1B', at: [-0.22, -0.12, -0.43] },
-    { name: '2', at: [0.17, 0.26, -0.12] },
-    { name: '3', at: [0.33, -0.04, 0.65] },
+    {
+      name: '1A',
+      detail:
+        'The tallest tip belongs to the rear column of the left pair in the STScI model. Viewed from the front, it rises above 1B.',
+      at: [-0.14, 0.52, -0.75],
+    },
+    {
+      name: '1B',
+      detail:
+        'This shorter column sits in front of 1A in the STScI model. The side view separates their tips.',
+      at: [-0.22, -0.12, -0.43],
+    },
+    {
+      name: '2',
+      detail:
+        'The middle pillar lies between the left pair and pillar 3 in depth in the STScI model.',
+      at: [0.17, 0.26, -0.12],
+    },
+    {
+      name: '3',
+      detail:
+        'The rightmost pillar is closest to the observer in the STScI model. Cutaway removes it to reveal the more distant columns.',
+      at: [0.33, -0.04, 0.65],
+    },
   );
 }
 
@@ -113,8 +133,18 @@ function carina({ add, star, scatter, random, landmarks }: Field) {
   }
   for (let i = 0; i < 45; i++) star(scatter() * 0.12, scatter() * 0.1, scatter() * 0.1);
   landmarks.push(
-    { name: 'NGC 3324', at: [0, 0, 0] },
-    { name: 'Gum 31 shell', at: [-0.52, 0.49, 0.05] },
+    {
+      name: 'NGC 3324',
+      detail:
+        'The hot stars of this young cluster illuminate Gum 31. Their radiation ionizes gas inside the cavity. The points show the cluster schematically.',
+      at: [0, 0, 0],
+    },
+    {
+      name: 'Gum 31 shell',
+      detail:
+        'Radio observations trace a shell of neutral hydrogen roughly 10 parsecs in radius expanding at about 11 kilometres per second around NGC 3324.',
+      at: [-0.52, 0.49, 0.05],
+    },
   );
 }
 
@@ -142,8 +172,18 @@ function lagoon({ add, star, scatter, random, landmarks }: Field) {
   }
   star(0, 0, 0.12);
   landmarks.push(
-    { name: 'Herschel 36', at: [0, 0, 0.12] },
-    { name: 'Molecular cloud', at: [-0.54, 0.48, -0.54] },
+    {
+      name: 'Herschel 36',
+      detail:
+        'This hot young star illuminates the Hourglass region. Gas moving toward and away from us suggests a broken shell around it.',
+      at: [0, 0, 0.12],
+    },
+    {
+      name: 'Molecular cloud',
+      detail:
+        'In the proposed geometry, this cloud lies behind the ionized gas near Herschel 36. The side view shows their separation schematically.',
+      at: [-0.54, 0.48, -0.54],
+    },
   );
 }
 
