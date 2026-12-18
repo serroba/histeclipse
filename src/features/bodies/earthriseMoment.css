@@ -49,6 +49,10 @@
   height: 64px;
 }
 
+.earthrise-credit a {
+  color: var(--accent);
+}
+
 .earthrise-credit {
   white-space: nowrap;
 }

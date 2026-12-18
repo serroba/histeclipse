@@ -10,7 +10,7 @@ import type { GeoPoint } from '../core/geo';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { HEADER_ADDED } from './header';
 import { citedSource, words } from './humanText';
-import { pictureFor, type Pictures } from './pictures';
+import { pictureFor, type CardImage, type Pictures } from './pictures';
 
 const ka = v.pipe(v.number(), v.minValue(0));
 
@@ -324,7 +324,7 @@ export function claimCard(
   readonly title: string;
   readonly facts: readonly (readonly [string, string])[];
   readonly links: readonly { readonly label: string; readonly href: string }[];
-  readonly image?: { readonly src: string; readonly alt: string; readonly credit: string };
+  readonly image?: CardImage;
   readonly note?: string;
 } | null {
   const claim = data.claims.find((each) => each.id === id);

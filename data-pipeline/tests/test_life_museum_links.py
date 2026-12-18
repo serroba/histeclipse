@@ -8,6 +8,7 @@ from histeclipse_pipeline.life_museum_links import (
     place_of,
     source_of,
     web_address,
+    with_location,
 )
 
 if TYPE_CHECKING:
@@ -36,9 +37,11 @@ def test_finds_the_museum_page_in_references_then_the_record_identifier() -> Non
         "occurrenceID": "https://x.org/2",
     }
     assert source_of(both) == "https://peabody.yale.edu/r/1"
-    assert source_of({"occurrenceID": "https://arctos.database.museum/guid/A:1"}) == (
-        "https://arctos.database.museum/guid/A:1"
-    )
+    paris = "https://coldb.mnhn.fr/catalognumber/mnhn/f/a24321"
+    arctos = "https://arctos.database.museum/guid/NMMNH:Paleo:71296"
+    assert source_of({"occurrenceID": paris}) == paris
+    assert source_of({"references": arctos, "occurrenceID": paris}) == paris
+    assert source_of({"occurrenceID": arctos}) is None
     assert source_of({"occurrenceID": "4096b931-0c6c"}) is None
 
 
@@ -87,4 +90,17 @@ def test_writes_sources_and_places_into_the_file() -> None:
     assert done["names"] == {
         "Smilodon": [{**photo(1, "Yale"), "source": "https://y.edu/1"}, photo(2, "NHM")],
         "Lynx": [photo(3, "Gone")],
+    }
+
+
+def test_find_place_is_independent_of_holder_and_can_be_missing_on_refresh() -> None:
+    photo: dict[str, Json] = {
+        "holder": "Paris",
+        "source": "https://arctos.database.museum/guid/A:1",
+    }
+    located = with_location(photo, {"continent": "SOUTH_AMERICA", "countryCode": "BR"})
+    assert located == {"holder": "Paris", "foundRegion": "South America", "foundCountry": "BR"}
+    assert with_location(located, {"countryCode": "ZZ"}) == {"holder": "Paris"}
+    assert with_location(located, {"continent": "UNKNOWN", "countryCode": "??"}) == {
+        "holder": "Paris"
     }

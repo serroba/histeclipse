@@ -34,11 +34,22 @@ test('compare two Jerusalem eclipse phases and clocks @mobile', async ({ page })
   await expect(player).toContainText('First sunrise');
   await button('Peak').click();
   await expect(second).toContainText('Total eclipse');
+  expect(problems).toEqual([]);
+});
+
+test('preserve the selected eclipse minute and timeline when following the evidence @mobile', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  await page.goto('./#investigations/herod');
+  const player = page.getByRole('region', { name: 'Eclipses over Jerusalem' });
+  const first = player.locator('.night-pane').first();
+  const slider = player.getByRole('slider');
   await slider.fill('170');
   await page.getByRole('link', { name: 'Evidence' }).click();
   await expect(slider).toHaveValue('170');
   await expect(slider).toBeInViewport();
-  await expect(button('Play')).toBeInViewport();
+  await expect(player.getByRole('button', { name: 'Play', exact: true })).toBeInViewport();
   await expect(first.locator('canvas')).toBeVisible();
   await expect(page).toHaveURL(/#investigations\/herod\/evidence$/);
   await page.reload();

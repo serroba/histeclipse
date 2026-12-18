@@ -108,12 +108,12 @@ describe('a site’s card', () => {
     const at = panthera.site;
     const globe = Math.round(mammals.globe.get(5) ?? NaN);
     expect([...root.querySelectorAll('h3')].map((each) => each.textContent)).toEqual([
-      'This site',
+      `This site · ${mammals.regions[at.region] ?? ''} today`,
       'All of Panthera’s finds',
     ]);
     expect(facts()).toMatchObject({
       'site Finds': `${String(at.finds)}, 7.5 to 2.5 million years ago`,
-      'site Where': `${placeSaid(at.latitude, at.longitude)} then; in ${mammals.regions[at.region] ?? ''} today`,
+      'site Where': `${placeSaid(at.latitude, at.longitude)} then`,
       'site Climate': `about ${String(Math.round(at.celsius ?? NaN))} °C there, a year’s mean; the globe averaged ${String(globe)} °C (modelled)`,
     });
   });
@@ -134,7 +134,8 @@ describe('a site’s card', () => {
     card.show(panthera, mammals, pictures);
     const silhouette = pictures.names['Panthera']?.silhouette;
     expect(one('.life-emblem img')?.getAttribute('src')).toBe(silhouette?.src);
-    expect(one('.life-body > figure.life-lead img')?.getAttribute('alt')).toBe(
+    expect(one('.life-body > :first-child')?.textContent).toContain('This site');
+    expect(one('.life-body > .life-facts + figure.life-lead img')?.getAttribute('alt')).toBe(
       'Wikipedia’s lead picture for Panthera',
     );
     const links = [...root.querySelectorAll('.life-note a')];
@@ -225,7 +226,7 @@ describe('a card of a kind with an unusual record', () => {
     const { card, actions, one, facts } = opened();
     card.show(madeMark([site(5, { region: 99 })], { parent: 999_999 }), mammals, null);
     expect(one('.life-subtitle')?.textContent).toBe('a kind (genus) of  · living today');
-    expect(facts()['site Where']).toBe('12° S, 71° W then; in  today');
+    expect(facts()['site Where']).toBe('12° S, 71° W then');
     expect(facts()['kind Where']).toBe(': 2 finds at 1 site');
     card.show(madeMark([]), mammals, null);
     expect(facts()).toMatchObject({

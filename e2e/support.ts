@@ -281,7 +281,7 @@ export async function openLifeCatalogue(page: Page): Promise<void> {
     await finder.click();
     return;
   }
-  await page.getByRole('button', { name: 'Explore' }).click();
+  await page.getByRole('button', { name: 'Explore', exact: true }).click();
   await page.getByRole('tab', { name: 'Life' }).click();
   await page.getByRole('button', { name: 'Life through time', exact: true }).click();
 }

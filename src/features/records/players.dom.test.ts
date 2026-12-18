@@ -161,40 +161,81 @@ it('shares look direction and zoom, then switches between calendar readings and 
   click('Back to guide');
 });
 
-it('pauses at both ends, restarts and can reverse mid-playback', async () => {
-  const show = await eclipsePlayer(context(), testSky);
-  show(document.body);
-  let tick: FrameRequestCallback = vi.fn();
-  vi.spyOn(window, 'requestAnimationFrame').mockImplementation((fn) => {
-    tick = fn;
-    return 42;
+it.each(['Babylon', 'Jerusalem'])(
+  '%s pauses at both ends, restarts and can reverse mid-playback',
+  async (city) => {
+    if (city === 'Babylon') {
+      const player = await createNightPlayer(context(), testSky);
+      player.open('both', false);
+    } else {
+      const show = await eclipsePlayer(context(), testSky);
+      show(document.body);
+    }
+    const slider = find('input[type=range]', HTMLInputElement);
+    let tick: FrameRequestCallback = vi.fn();
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((fn) => {
+      tick = fn;
+      return 42;
+    });
+    choose('Playback speed', '60');
+    scrub(String(Number(slider.max) - 1));
+    click('Play');
+    tick(performance.now() + 250);
+    expect(slider.value).toBe(slider.max);
+    click('Play');
+    tick(performance.now() + 120);
+    expect(Number(slider.value)).toBeLessThan(10);
+    click('Pause');
+    click('Reverse');
+    scrub('1');
+    click('Play');
+    tick(performance.now() + 250);
+    expect(slider.value).toBe('0');
+    click('Play');
+    expect(slider.value).toBe(slider.max);
+    click('Reverse');
+    click('Pause');
+    document.dispatchEvent(new Event('visibilitychange'));
+    click('Play');
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(find('.night-row').textContent).toContain('Play');
+    if (city === 'Babylon') click('Back to guide');
+    else find('.night-player').dispatchEvent(new Event('close'));
+  },
+);
+it('retries failed skies and keeps a pending load from opening over another chapter', async () => {
+  const ctx = context();
+  const fetchJson = vi.fn(ctx.fetchJson).mockRejectedValueOnce(new Error('offline'));
+  const { guide } = investigations(
+    { ...ctx, fetchJson, ephemerides: { ...ctx.ephemerides, moon: () => null } },
+    vi.fn(),
+  );
+  document.body.append(guide.dialog);
+  guide.open();
+  click('Look up from Babylon');
+  await vi.waitFor(() => {
+    expect(guide.dialog.textContent).toContain('Could not open the sky over Babylon');
   });
-  choose('Playback speed', '60');
-  scrub('359');
-  click('Play');
-  tick(performance.now() + 250);
-  expect(find('input', HTMLInputElement).value).toBe('360');
-  click('Play');
-  tick(performance.now() + 120);
-  expect(Number(find('input', HTMLInputElement).value)).toBeLessThan(10);
-  click('Pause');
-  click('Reverse');
-  scrub('1');
-  click('Play');
-  tick(performance.now() + 250);
-  expect(find('input', HTMLInputElement).value).toBe('0');
-  click('Play');
-  expect(find('input', HTMLInputElement).value).toBe('360');
-  click('Reverse');
-  click('Pause');
-  document.dispatchEvent(new Event('visibilitychange'));
-  click('Play');
-  vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
-  document.dispatchEvent(new Event('visibilitychange'));
-  expect(find('.night-row').textContent).toContain('Play');
-  find('.night-player').dispatchEvent(new Event('close'));
-});
 
+  click('Look up from Babylon');
+  click('Explore the evidence →');
+  await vi.waitFor(() => {
+    expect(find('.night-player', HTMLDialogElement).open).toBe(false);
+  });
+  guide.open();
+  click('Look up from Babylon');
+  await vi.waitFor(() => {
+    expect(find('.night-player', HTMLDialogElement).open).toBe(true);
+  });
+  click('Back to guide');
+  history.replaceState(null, '', '#investigations/jerusalem/unknown');
+  guide.followLink();
+  expect(guide.dialog.textContent).toContain('When was Jerusalem destroyed?');
+  history.replaceState(null, '', '/');
+  guide.followLink();
+  expect(guide.dialog.open).toBe(false);
+});
 it('moves between the two investigations and opens the correct player from each case', async () => {
   const { guide } = investigations(context(), vi.fn());
   document.body.append(guide.dialog);
@@ -267,7 +308,7 @@ it(
   },
 );
 
-it('retries failed skies and keeps a pending load from opening over another chapter', async () => {
+it('retries Jerusalem after a failed Babylon load and follows its evidence link', async () => {
   const ctx = context();
   const fetchJson = vi
     .fn(ctx.fetchJson)

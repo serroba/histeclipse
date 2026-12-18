@@ -5,10 +5,14 @@
  * unit-tested; the sheet is `lineagesSheet.ts`.
  */
 
+import { MILESTONES } from '../../deepTime/milestones';
 import { ancestry, isGenus, isWithin, type Lineage, type Lineages } from '../../data/lineages';
 
 /** Seconds to play a group from its first line to its last. */
 const PLAY_SECONDS = 24;
+
+// A dated event can be closer than a tenth of a million years to a period boundary.
+const eventAges = new Set(MILESTONES.flatMap((m) => m.estimates.map((e) => e.max)));
 
 /** A time in millions of years: whole from 10, else to a tenth. */
 export function formatMa(ma: number): string {
@@ -60,12 +64,17 @@ export function pickedKind(lineages: Lineages, genera: readonly number[], node: 
 export function momentWords(
   at: number,
   living: number,
-): { readonly line: string; readonly caption: string } {
-  const when = at < 0.5 ? 'Today' : `${String(Math.round(at * 10) / 10)} million years ago`;
-  const genera = living === 1 ? '1 genus' : `${living.toLocaleString('en')} genera`;
+  playing = false,
+): { when: string; count: string; noun: string; caption: string } {
+  const age = playing ? at.toFixed(1) : String(eventAges.has(at) ? at : Math.round(at * 10) / 10);
+  const when = at < 0.5 ? 'Today' : `${age} million years ago`;
+  const count = living.toLocaleString('en');
+  const noun = living === 1 ? 'genus' : 'genera';
   return {
-    line: `${when} · ${genera} living`,
-    caption: `The world ${when === 'Today' ? 'today' : when}, and where the ${genera} then living were found: filled in these 5 million years, a ring where last found`,
+    when,
+    count,
+    noun,
+    caption: `The world ${when === 'Today' ? 'today' : when}, and where the ${count} ${noun} then living ${living === 1 ? 'was' : 'were'} found: filled in these 5 million years, a ring where last found`,
   };
 }
 

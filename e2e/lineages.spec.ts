@@ -35,7 +35,7 @@ test('Layers opens the dinosaurs through time, which grow as the playhead moves'
 }) => {
   test.slow();
   const problems = collectProblems(page);
-  const sheet = page.getByRole('dialog', { name: /Life through time/ });
+  const sheet = page.getByRole('region', { name: /Life through time/ });
   const canvas = page.getByTestId('lineages-canvas');
   await test.step('Given the end of the Cretaceous with Fossils on', async () => {
     await page.goto('./?ma=66&layers=fossils');
@@ -70,7 +70,7 @@ test('Layers opens the dinosaurs through time, which grow as the playhead moves'
     await expect(canvas).toHaveAttribute('data-group', 'mammals', DRAWN);
   });
   await test.step('When they close it', async () => {
-    await sheet.getByRole('button', { name: 'Close' }).click();
+    await sheet.getByRole('button', { name: 'Earth', exact: true }).click();
   });
   await test.step('Then the globe is back, and the link no longer names the lines', async () => {
     await expect(sheet).toBeHidden();
@@ -192,7 +192,7 @@ test('a known genus can be pointed to and picked on the fan and found on the map
   await page.mouse.click(x, y);
   await expect(focus.getByRole('heading')).toHaveText(genus.name);
   const site = sitesAt(genus.track, 66, lineages.stepMa).sites[0];
-  // On a phone the sheet stops above the time bar (#1459): the map may be scrolled to first.
+  // The map follows the fan on narrow screens.
   await page.getByTestId('lineages-map').scrollIntoViewIfNeeded();
   const map = await page.getByTestId('lineages-map').boundingBox();
   if (site === undefined || map === null) throw new Error('No mapped site');
@@ -239,4 +239,54 @@ test('a fossil keeps its moment between map and globe, across Back and reload @a
   await expect(canvas).toHaveAttribute('data-ma', '70.5', DRAWN);
   await expect(focus.getByRole('heading')).toHaveText('Tyrannosaurus');
   expect(problems).toEqual([]);
+});
+
+test('follow a family to a relative at the same age and retrace it @acceptance @mobile', async ({
+  page,
+}) => {
+  test.slow();
+  await page.goto('./?ma=68&layers=fossils&lineages=dinosaurs:38613@68');
+  await globeRendered(page);
+  const focus = page.getByTestId('lineages-focus');
+  await expect(focus.getByRole('heading')).toHaveText('Tyrannosaurus', DRAWN);
+  await page.getByTestId('lineages-slider').fill('-70.5');
+  await focus.getByRole('button', { name: 'Tyrannosauridae' }).click();
+  await focus
+    .getByRole('combobox', { name: 'Explore genera in Tyrannosauridae' })
+    .selectOption({ label: 'Albertosaurus' });
+  await expect(focus.getByRole('heading')).toHaveText('Albertosaurus');
+  await expect(page.getByTestId('lineage-evidence')).toContainText('2 mapped sites');
+  await expect(page.getByTestId('lineages-canvas')).toHaveAttribute('data-ma', '70.5');
+  await page.reload();
+  await expect(focus.getByRole('heading')).toHaveText('Albertosaurus', DRAWN);
+  await focus.getByRole('button', { name: 'Show this moment on the globe' }).click();
+  await expect(page).toHaveURL(/finds=dinosaurs:38607/);
+  await expect(page).toHaveURL(/ma=70\.5(&|$)/);
+  await page.goBack();
+  await expect(focus.getByRole('heading')).toHaveText('Albertosaurus');
+  await page.goBack();
+  await expect(focus.getByRole('heading')).toHaveText('Tyrannosauridae');
+  await expect(page.getByTestId('lineages-canvas')).toHaveAttribute('data-ma', '70.5');
+});
+
+test('inspect a specimen’s genus and return to the original evidence @mobile @acceptance', async ({
+  page,
+}) => {
+  test.slow();
+  await page.goto('./?ma=147.1&scale=all&layers=feathers&cam=42,13,2.2');
+  await globeRendered(page);
+  await page
+    .getByTestId('feather-figure')
+    .locator('[data-find="archaeopteryx-berlin"]')
+    .click({ force: true });
+  const card = page.getByTestId('marker-card');
+  await card.getByRole('button', { name: 'Explore Archaeopteryx on the time tree' }).click();
+  await expect(page.getByTestId('lineages-focus').getByRole('heading')).toHaveText(
+    'Archaeopteryx',
+    DRAWN,
+  );
+  await expect(page.getByTestId('lineages-canvas')).toHaveAttribute('data-ma', '147.1');
+  await page.goBack();
+  await expect(card).toContainText('Berlin specimen');
+  await expect(card).toBeVisible();
 });

@@ -1,0 +1,138 @@
+import { periodAt } from '../deepTime/periods';
+import { parseViewState, serializeViewState } from '../state/url';
+import type { ViewState } from '../state/viewState';
+
+export interface Stop {
+  title: string;
+  query: string;
+  find: string;
+}
+const key = 'histeclipse.life.v1';
+const allowed = new Set([
+  'layers',
+  'ma',
+  'cam',
+  'dw',
+  'scale',
+  'lineages',
+  'compare',
+  'life',
+  'finds',
+  'snowball',
+]);
+export const shareLimit = 6;
+
+/** Keep only the Life view. Never include the observer, search text or unrelated URL fields. */
+export function stopAt(state: ViewState, title: string, find = ''): Stop {
+  const params = new URLSearchParams(serializeViewState(state));
+  for (const name of [...params.keys()]) if (!allowed.has(name)) params.delete(name);
+  if (state.lineages) {
+    for (const name of ['ma', 'dw', 'compare', 'life', 'finds', 'cam', 'scale'])
+      params.delete(name);
+    params.set('layers', '');
+  }
+  return { title: title.slice(0, 140), query: params.toString(), find };
+}
+export function describeStop(stop: Stop): string {
+  const { lineages, ma, comparison } = parseViewState(stop.query, new Date()).state;
+  const at = lineages?.at ?? ma;
+  const view = lineages
+    ? (lineages.depth ? '3D tree' : '2D fan') + ' · ' + (lineages.globe ? 'Globe' : 'Map')
+    : comparison
+      ? 'Shared timeline'
+      : stop.find !== ''
+        ? 'Specimen'
+        : 'Globe';
+  if (at === null) return view;
+  const age = at === 0 ? 'Today' : String(at) + ' Ma';
+  return [view, age, periodAt(at)?.name].filter(Boolean).join(' · ');
+}
+
+function validFind(find: unknown): boolean {
+  return typeof find === 'string' && (find === '' || /^[a-zA-Z]+:[a-zA-Z0-9_-]{1,120}$/.test(find));
+}
+function valid(value: unknown): value is Stop {
+  if (
+    typeof value !== 'object' ||
+    !value ||
+    !('query' in value) ||
+    !('title' in value) ||
+    !('find' in value)
+  )
+    return false;
+  const { query, title, find } = value;
+  if (
+    typeof query !== 'string' ||
+    query.length > 1800 ||
+    typeof title !== 'string' ||
+    !title.trim() ||
+    title.length > 140 ||
+    !validFind(find)
+  )
+    return false;
+  if (![...new URLSearchParams(query).keys()].every((k) => allowed.has(k))) return false;
+  const { warnings, state } = parseViewState(query, new Date());
+  return !warnings.length && (state.lineages !== null || state.ma !== null);
+}
+
+export function readStops(text: string, limit: number): Stop[] {
+  if (text.length > 60000) return [];
+  try {
+    const items: unknown = JSON.parse(text);
+    if (!Array.isArray(items)) return [];
+    return items
+      .slice(0, limit)
+      .filter(valid)
+      .map(({ title, query, find }: Stop) => ({ title, query, find }));
+  } catch {
+    return [];
+  }
+}
+
+function identity(stop: Stop) {
+  const query = new URLSearchParams(stop.query);
+  query.delete('cam');
+  query.delete('ma');
+  const tree = query.get('lineages');
+  if (tree !== null) query.set('lineages', tree.replace(/@[0-9.]+/, ''));
+  return query.toString();
+}
+export function journeyLog(storage: () => Storage): {
+  list: () => readonly Stop[];
+  record: (stop: Stop) => void;
+  clear: () => void;
+} {
+  let stops: Stop[] = [];
+  try {
+    stops = readStops(storage().getItem(key) ?? '[]', 24);
+  } catch {
+    /* A private tab can still use memory. */
+  }
+  function save() {
+    try {
+      if (stops.length) storage().setItem(key, JSON.stringify(stops));
+      else storage().removeItem(key);
+    } catch {
+      /* Keep navigation usable without storage. */
+    }
+  }
+  return {
+    list: () => stops,
+    clear() {
+      stops = [];
+      save();
+    },
+    record(stop) {
+      const last = stops.at(-1);
+      if (last?.query === stop.query && last.find === stop.find) return;
+      if (
+        last?.title === stop.title &&
+        last.find === stop.find &&
+        identity(last) === identity(stop)
+      )
+        stops.pop();
+      stops = [...stops.slice(-23), stop];
+      save();
+    },
+  };
+}

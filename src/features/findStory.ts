@@ -1,3 +1,4 @@
+import { visitLife } from './lifeJourney';
 /**
  * The body every deep-time story of finds shares (#1575, #1599, #1602, #1728, #1753, #1757,
  * #1759, #1763, #1765, #1767, #1770, #1772, #1781, #1786): the feathered animals', the
@@ -9,10 +10,11 @@
  * play easing near each find, and its figure in deep time's bar, whose dots open their finds'
  * cards.
  *
- * Their figures sit in the same slot above the slider. With several layers on, only one shows, the
- * story's whose layer was turned on last; after a reload, the later in a link's list of layers.
+ * A comparison uses the shared chart slot for aligned tracks. Outside comparison mode the
+ * last story layer supplies its own figure.
  */
 
+import { branchQuestion, unfoldQuestion } from './findBranches';
 import { findQuestions } from './findCrossings';
 import type { FindMark, StoryFinds } from '../data/storyFinds';
 import { findAges, findMoments, loadStoryFinds, type StoryFindsSchema } from '../data/storyFinds';
@@ -119,9 +121,15 @@ function withQuestions(
   id: string,
   ma: number | null,
   cards: FeatureContext<'cards'>['cards'],
+  data: StoryFinds | null,
 ): MarkerCardContent {
-  if (!cards.cross) return card;
-  const questions = findQuestions(layer, id, ma, cards.cross);
+  const questions = [
+    ...(cards.cross ? findQuestions(layer, id, ma, cards.cross) : []),
+    ...(cards.unfold && data && ma !== null
+      ? unfoldQuestion(layer, id, ma, data, cards.unfold)
+      : []),
+    ...(cards.branch && ma !== null && ma <= 540 ? branchQuestion(layer, id, cards.branch) : []),
+  ];
   return questions.length === 0
     ? card
     : { ...card, related: [...(card.related ?? []), ...questions] };
@@ -167,6 +175,36 @@ function loadStory<Find, Id extends string>(
     context,
   });
 }
+function reportRecords<Find, Id extends string>(
+  context: FeatureContext<'cards' | 'deepTime'>,
+  parts: FindStoryParts<Find, Id>,
+  data: StoryFinds,
+  openCard: (id: string, anyAge: boolean) => boolean,
+): void {
+  context.deepTime.reportStory?.(
+    parts.layer,
+    data.sites.map(({ id, ma, name }) => ({
+      id,
+      ma,
+      place: name,
+      get title() {
+        return parts.cardOf(data, id)?.title ?? name;
+      },
+      inspect() {
+        openCard(id, true);
+      },
+    })),
+  );
+}
+function loadingMessage<Find, Id extends string>(
+  context: FeatureContext<'cards' | 'deepTime'>,
+  parts: FindStoryParts<Find, Id>,
+  failed: boolean,
+): string {
+  if (failed) context.deepTime.reportStory?.(parts.layer, null);
+  return failed ? parts.failed : parts.loading;
+}
+
 export function mountFindStory<Find, Id extends string>(
   context: FeatureContext<'cards' | 'deepTime'>,
   parts: FindStoryParts<Find, Id>,
@@ -194,9 +232,10 @@ export function mountFindStory<Find, Id extends string>(
         ? null
         : parts.cardOf(data, id, anyAge ? undefined : (shownMa ?? undefined));
     if (!card) return false;
+    visitLife(card.title, parts.layer + ':' + id);
     context.cards.atlas?.select(parts.layer + ':' + id);
     context.cards.show({
-      ...withQuestions(pictured(card, id), parts.layer, id, shownMa, context.cards),
+      ...withQuestions(pictured(card, id), parts.layer, id, shownMa, context.cards, data),
       fossilAge: String(ages.get(id) ?? mark?.site.ma ?? shownMa) + ' Ma',
     });
     return true;
@@ -217,17 +256,16 @@ export function mountFindStory<Find, Id extends string>(
         return;
       }
       const data = load.value();
-      figure ??= parts.figure((id) => {
-        openCard(id, true);
-      });
+      figure ??= parts.figure((id) => openCard(id, true));
       if (data !== null && data !== agesOf) {
         agesOf = data;
         ages = findAges(data);
+        reportRecords(context, parts, data, openCard);
       }
       figure.update(ownsFigure(state, parts.layer) ? { ma: state.ma, ages } : null);
       if (data === null) {
         load.want();
-        said = load.status() === 'failed' ? parts.failed : parts.loading;
+        said = loadingMessage(context, parts, load.status() === 'failed');
         return;
       }
       marks = parts.marks(data, state.ma);

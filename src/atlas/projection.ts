@@ -83,9 +83,19 @@ export function paintBend(
     b.radius = (Math.min(output.width, 2 * output.height) * anchor.zoom) / (2 * PI);
     b.latitude = anchor.latitude;
   }
+  paintProjection(source, output, centre, b);
+  return b;
+}
+
+/** Project terrain using the same geometry as the overlay at this frame. */
+export function paintProjection(
+  source: ImageData,
+  output: ImageData,
+  centre: number,
+  b: Bend,
+): void {
   const pixels = new Uint32Array(source.data.buffer);
   const out = new Uint32Array(output.data.buffer);
   out.fill(0);
   for (let row = 0; row < b.height; row++) scan(b, row, source, centre, pixels, out);
-  return b;
 }

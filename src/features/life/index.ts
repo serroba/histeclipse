@@ -1,12 +1,5 @@
-/**
- * An animal's story, as a part of the page (#443): find an animal by the name a reader knows,
- * and its lineage's finds are told as a story on the globe. Deep time opens at its oldest finds
- * with the globe coloured by temperature, and plays to today: dots where its kinds were found
- * as the continents moved, each kind's picture round the globe, and beside it a chart of where,
- * how warm and how many, with the doors between the continents and the moments worth stopping
- * at. A tap on a dot opens its site's card.
- */
-
+import { visitLife } from '../lifeJourney';
+/** An animal’s fossil record through time, with the globe, chart and evidence cards (#443). */
 import type { GeoPoint } from '../../core/geo';
 import type { Globe } from '../../globe/globe';
 import type { Layer } from '../../layers/layers';
@@ -14,7 +7,8 @@ import type { Watch } from '../../state/redraws';
 import { storyBegins } from '../../state/stories';
 import { layerTurned, type DeepScale, type LifeStory, type ViewState } from '../../state/viewState';
 import type { StorySpeed } from '../../deepTime/playSpeed';
-import type { FinderStory } from '../feature';
+import { createComparison, beginComparison } from './comparison';
+import type { FinderStory, TimelineRecord } from '../feature';
 import type { MountedPart, PartContext } from '../part';
 import { createLifeCard, type LifeCard } from './card';
 import { withDoors } from './doors';
@@ -37,6 +31,7 @@ export interface LifeContext extends PartContext {
   readonly globe: Pick<Globe, 'addLayer' | 'flyTo'>;
   /** Deep time, as its part offers it: go to a moment on a span, play from one, whether it plays. */
   readonly deepTime: {
+    readonly chartSlot?: HTMLElement;
     readonly enterDeepTime: (ma: number, deepScale?: DeepScale) => void;
     readonly playFrom: (ma: number, deepScale: DeepScale, speed: StorySpeed) => void;
     readonly playing: () => boolean;
@@ -53,6 +48,7 @@ export interface LifeContext extends PartContext {
 }
 
 export interface LifePart extends MountedPart {
+  readonly reportStory: (layer: Layer, records: readonly TimelineRecord[] | null) => void;
   readonly button: HTMLElement;
   /** A pick from an opened anchor: a search's animal tells its story (#1436). */
   readonly pick: (key: string) => void;
@@ -60,7 +56,8 @@ export interface LifePart extends MountedPart {
   readonly storyLayers: readonly Layer[];
 }
 
-const WATCHES: Watch = (state) => [state.life, state.ma];
+const WATCHES: Watch = ({ life, ma, comparison, layers, deepWindow, deepScale, mode }) =>
+  comparison ? [life, ma, comparison, layers, deepWindow, deepScale, mode] : [life, ma];
 
 /** What the part's views share: the page, the files, the telling, and the mark picked. */
 interface Hub {
@@ -259,9 +256,15 @@ function finderOf(hub: Hub): LifeFinder {
     hub.files.pictures,
     {
       list: stories,
-      openTree() {
+      compare(preset) {
+        hub.picked = null;
+        beginComparison(hub.context, hub.ended, preset);
+      },
+      openTree(view) {
         deepTime.step();
-        store.set((state) => ({ ...state, tree: 'all' }));
+        const lineages = { depth: true, group: 'dinosaurs', pick: 38613, at: 70.5 } as const;
+        if (view === 'fossils') store.set((state) => ({ ...state, lineages }));
+        else store.set((state) => ({ ...state, tree: 'all' }));
       },
       // A story of its own: no animal's told beside it, nor another story, its layer on, played
       // from its start (#1612).
@@ -313,7 +316,8 @@ function marksOf(hub: Hub, story: Story, ma: number): LifeMarks {
       story.focus?.pbdb,
       step,
       pictures !== null,
-      hub.picked?.title,
+      // Two sites of the same genus can have the same title and find count.
+      hub.picked === null ? -1 : shown.indexOf(hub.picked),
       routes.length,
       living?.cells.size,
     ].join(':'),
@@ -337,11 +341,14 @@ export function mountLife(context: LifeContext): LifePart {
   const hub = hubOf(context, () => {
     render(context.store.get());
   });
+  const comparison = createComparison(context);
   const finder = finderOf(hub);
   const panel = panelOf(hub, finder.open);
   const card = cardOf(hub);
+  let visited: Story | null = null;
 
   function render(state: ViewState): void {
+    comparison.render(state);
     const story = hub.story();
     const pictures = hub.files.pictures();
     givePanel(panel, hub.files, story);
@@ -357,10 +364,15 @@ export function mountLife(context: LifeContext): LifePart {
       panel.render(story, state.ma, context.deepTime.playing());
     }
     if (story === null || typeof story === 'string' || state.ma === null) {
+      visited = null;
       hub.picked = null;
       card.show(null, null, null);
       marks.update(null);
       return;
+    }
+    if (story !== visited && !state.lineages) {
+      visited = story;
+      visitLife((story.focus ?? story.clade).name);
     }
     const shown = marksOf(hub, story, state.ma);
     card.show(
@@ -373,6 +385,7 @@ export function mountLife(context: LifeContext): LifePart {
   }
 
   return {
+    reportStory: comparison.report,
     watches: WATCHES,
     elements: [panel.root, card.root, finder.dialog],
     render,

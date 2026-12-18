@@ -1,5 +1,6 @@
 /** The page's wiring (#442): builds each part and lends it what it needs; e2e covers it. */
-import { crossFind, followFindHistory } from './features/findHistory';
+import { mountJourney } from './features/lifeJourney';
+import { findRoutes, followFindHistory } from './features/findHistory';
 import { retryingFetch } from './util/fetchJson';
 import { LunarCatalog } from './data/lunarCatalog';
 import { SolarCatalog } from './data/solarCatalog';
@@ -135,16 +136,13 @@ export async function startApp(root: HTMLElement): Promise<void> {
     ephemerides: ephemerides.ephemerides,
     deltaT: clock.deltaT,
     why: (id, label) => whySheet.mark(id, label),
-    goToDeepTime(ma, layer, where) {
-      deepTime.enterDeepTime(ma, 'all');
+    goToDeepTime(ma, layer, where, scale = 'all') {
+      deepTime.enterDeepTime(ma, scale);
       // The layer on to mark it, and the globe turned to face it where it lay then.
       store.set((state) => ({ ...state, layers: withLayer(state.layers, layer, true) }));
       globe.flyTo(where);
     },
   };
-  // The tree of life and life through time: their sheets, and the ways to open them.
-  const treeOfLife = mountTreeOfLife(partContext, () => deepTime.held);
-  // The sky view (#448): loaded the first time it is opened.
   const sky = mountSky({
     ...partContext,
     bodiesSeen: (state) =>
@@ -228,7 +226,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
   const asking = createAsking({ store, zoomRail, root });
   const waysLegend = createWaysLegend(whySheet.mark('ways', 'Ways of life'));
   const globeContainer = element('div', { class: 'globe', 'data-testid': 'globe' });
-  // The globe draws at once, takes its maps as they arrive, and sizes itself once on the page.
   const globe = createGlobe(globeContainer, {
     camera: store.get().camera,
     textureUrl: `${base}textures/earth-blue-marble-2048.webp`,
@@ -237,7 +234,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     // Earth shader parts (#379): the first view's eclipses at once, the rest when made (#1426).
     earthParts: earthShaderFor(ECLIPSE_EARTH_PARTS, store.get()),
   });
-  // The planetary boundaries' story (#434), and the globe that follows its chart (#475).
+  const treeOfLife = mountTreeOfLife(partContext, () => deepTime.held, globe);
   const boundaries = mountBoundaries({ ...partContext, globe, deepAgain: redraws.ask('deepTime') });
   // Deep time (#445): its span and moment, playing through it, its bar and glance, Earth's
   // surface from the elevation maps and magnetic north.
@@ -403,7 +400,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
     timelineExtras: [years.track.extras, cycle.extras, launches.extras],
   });
   eclipses.timeline.append(days.root);
-  // The page's frame (#442): each part's elements, where they go.
   const { hud, hudActions, bottom } = layOutPage(root, {
     under: [
       globeContainer,
@@ -427,7 +423,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
       actions: [layersPanel.chips],
       viewSwitch: viewSwitch.root,
       skyControls: sky.controls,
-      bodySwitches: bodies.switches,
+      bodySwitches: [treeOfLife.perspective, ...bodies.switches],
       skyCaptions: sky.captions,
       recordsBanner: records.banner,
       sources: sources.list,
@@ -490,9 +486,8 @@ export async function startApp(root: HTMLElement): Promise<void> {
   const capabilities: AppCapabilities = {
     cards: {
       show: markerCard.show,
-      cross(journey) {
-        crossFind(window.history, opener, features.pick, journey);
-      },
+      unfold: treeOfLife.unfold,
+      ...findRoutes(window.history, store, opener, (key) => features.pick(key)),
       open: () => markerCard.dialog.open,
       atlas: mountAtlas(store, deepTime, earth, base),
     },
@@ -501,7 +496,11 @@ export async function startApp(root: HTMLElement): Promise<void> {
     ephemerides: ephemerides.ephemerides,
     timeline: time.timeline,
     zoomRail,
-    tree: { openLineages: treeOfLife.openLineagesAt, openTree: treeOfLife.openTreeAt },
+    tree: {
+      openLineages: treeOfLife.openLineagesAt,
+      openTree: treeOfLife.openTreeAt,
+      loadGroup: treeOfLife.loadGroup,
+    },
     settledLand: globe,
     evenLight: globe,
     deepTime: {
@@ -515,6 +514,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
       },
       ...deepTime.held,
       chartSlot: deepTime.chartSlot,
+      reportStory: life.reportStory,
     },
     strikes: {
       playImpact: (spec) => globe.playImpact(spec),
@@ -690,8 +690,8 @@ export async function startApp(root: HTMLElement): Promise<void> {
   store.subscribe((state, previous) => {
     drawAll(drawn, state, previous);
   });
+  mountJourney(() => store.get(), opener, FEATURES, features.pick);
   drawAll(drawn, store.get(), null);
-  // Write the canonical, fully explicit URL straight away so it can be shared as is.
   sync.flush();
 
   // Keep the globe centred in the space the panels leave free.

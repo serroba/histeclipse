@@ -27,9 +27,23 @@ test('Follow Archaeopteryx across specimens and retrace both questions @mobile @
 });
 
 test('Compare limbs across ages and return to the original cursor @mobile', async ({ page }) => {
+  test.slow();
   await page.goto('./?ma=370&scale=all&layers=tetrapods');
   await globeRendered(page);
-  await page.getByTestId('tetrapod-figure').locator('[data-find="acanthostega"]').press('Enter');
+  const dot = page.getByTestId('tetrapod-figure').locator('[data-find="acanthostega"]');
+  if (test.info().project.name === 'mobile') {
+    // Tap the actual chart position even when a different find is painted on top.
+    await dot.scrollIntoViewIfNeeded();
+    const box = await dot.boundingBox();
+    if (!box) throw new Error('Missing Acanthostega dot');
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    const choices = page.getByRole('dialog', { name: 'Choose a find' });
+    await expect(choices.getByRole('button', { name: /Strud jaw/ })).toBeVisible();
+    await choices.getByRole('button', { name: /Acanthostega.*361.1 Ma/ }).tap();
+    await expect(choices).toBeHidden();
+  } else {
+    await dot.press('Enter');
+  }
   const card = page.getByTestId('marker-card');
   await expect(card).toContainText('Go to 49 Ma');
   await card.getByRole('button', { name: /How did an early whale/ }).click();
@@ -62,7 +76,9 @@ test('Back restores the feather evidence when wing data is unavailable @mobile',
 
 test('A landing elsewhere in the Tithonian keeps the cursor and a way back @mobile @acceptance', async ({
   page,
+  isMobile,
 }) => {
+  test.slow(isMobile, 'The flight to Crayssac and return reach 30 s with software WebGL on CI.');
   await page.goto('./?ma=147.1&scale=all&layers=feathers');
   await globeRendered(page);
   await page

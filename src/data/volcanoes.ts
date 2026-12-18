@@ -5,6 +5,7 @@
  * astronomical; each eruption keeps the database's ± years, its VEI and how it was dated.
  */
 
+import type { CardImage } from './pictures';
 import * as v from 'valibot';
 
 import { astronomicalYear, formatYear } from '../time/year';
@@ -193,7 +194,7 @@ export function volcanoCard(
   readonly title: string;
   readonly facts: readonly (readonly [string, string])[];
   readonly links: readonly { readonly label: string; readonly href: string }[];
-  readonly image?: { readonly src: string; readonly alt: string; readonly credit: string };
+  readonly image?: CardImage;
   readonly note?: string;
 } {
   const { volcano } = mark;
@@ -224,6 +225,7 @@ export function volcanoCard(
       : {
           image: {
             src: photo.src,
+            page: photo.src,
             alt: `Photo of ${volcano.name}`,
             credit: `${photo.caption} ${photo.credit} Via the Global Volcanism Program.`,
           },

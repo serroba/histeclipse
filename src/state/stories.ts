@@ -1,8 +1,8 @@
 /**
- * One story owns the page at a time (#1612). A story is a destination arrived at from Explore
+ * A single story or a shared comparison owns the page (#1612). A story is a destination arrived at from Explore
  * (`explore`), an animal's story (`life`), or a story told through a layer (the feathers', the
  * flowers', the trees'). When one begins, the others end: the header no longer names a
- * destination the reader has left, and two stories never draw on the same bar.
+ * destination the reader has left, and the comparison gives way to the new story.
  */
 
 import type { Layer } from '../layers/layers';
@@ -17,6 +17,7 @@ export function storyBegins(
   let next: ViewState = {
     ...state,
     explore: null,
+    comparison: null,
     life: story === 'life' ? state.life : null,
   };
   for (const layer of storyLayers) {

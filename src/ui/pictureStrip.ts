@@ -3,6 +3,7 @@
  * what it shows, whose it is and its licence. The larger copy is asked for only when opened.
  */
 
+import { sourceLink } from './sourceImage';
 import { element } from './dom';
 import './pictureStrip.css';
 
@@ -81,12 +82,16 @@ export function createPictureViewer(): PictureViewer {
     if (picture === undefined) return;
     title.textContent = picture.title;
     body.replaceChildren(
-      element('img', {
-        src: picture.large,
-        alt: picture.alt,
-        width: String(picture.width),
-        height: String(picture.height),
-      }),
+      sourceLink(
+        picture.page,
+        element('img', {
+          src: picture.large,
+          alt: picture.alt,
+          width: String(picture.width),
+          height: String(picture.height),
+        }),
+      ),
+      sourceLink(picture.large, 'Full size ↗'),
       element('p', {}, picture.about),
       element(
         'p',
@@ -137,7 +142,10 @@ export function pictureStrip(content: CardPictures, viewer: PictureViewer): HTML
         open.addEventListener('click', () => {
           viewer.show(content, index);
         });
-        return element('li', {}, open);
+        const link = sourceLink(picture.page, 'Source ↗');
+        link.className = 'source-direct';
+        link.setAttribute('aria-label', `Source for ${picture.title}`);
+        return element('li', {}, open, link);
       }),
     ),
     element(

@@ -12,7 +12,11 @@ Nothing is fetched from the museums themselves: their addresses are as GBIF give
 left out. One museum is the exception: the Natural History Museum, London, gives GBIF only the
 bare identifier of each specimen, and publishes each specimen's page at
 `https://data.nhm.ac.uk/object/<identifier>`, so for its collection dataset the page is said
-from the identifier (#1773).
+from the identifier (#1773). Paris specimen pages open after automatic browser verification.
+Arctos instead presents a login, so its photos open their GBIF records (#1833).
+
+The find region and country come from the occurrence, independently of where the museum is.
+The Life sites only identify a present-day region, so that is the finest comparison we make.
 """
 
 import json
@@ -22,6 +26,7 @@ from concurrent.futures import ThreadPoolExecutor
 from typing import TYPE_CHECKING, cast
 
 from histeclipse_pipeline.life_museums import GBIF, WORKERS
+from histeclipse_pipeline.life_stories import REGIONS
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -50,10 +55,28 @@ _UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 def source_of(record: dict[str, object]) -> str | None:
     """Find the specimen's own page at its museum, where GBIF's record gives one."""
     said = record.get("occurrenceID")
-    found = web_address(record.get("references")) or web_address(said)
-    if found or record.get("datasetKey") != NHM_SPECIMENS or not isinstance(said, str):
-        return found
+    for candidate in (record.get("references"), said):
+        found = web_address(candidate)
+        if found and urllib.parse.urlsplit(found).hostname != "arctos.database.museum":
+            return found
+    if record.get("datasetKey") != NHM_SPECIMENS or not isinstance(said, str):
+        return None
     return f"https://data.nhm.ac.uk/object/{said}" if _UUID.fullmatch(said) else None
+
+
+def with_location(each: dict[str, Json], record: dict[str, object]) -> dict[str, Json]:
+    """Refresh derived fields, dropping stale links or localities on subsequent runs."""
+    photo = {k: v for k, v in each.items() if k not in {"source", "foundRegion", "foundCountry"}}
+    if source := source_of(record):
+        photo["source"] = source
+    region = str(record.get("continent")).replace("_", " ").title()
+    if region in REGIONS:
+        photo["foundRegion"] = region
+    country = record.get("countryCode")
+    # GBIF uses ZZ for an unknown country.
+    if isinstance(country, str) and country != "ZZ" and re.fullmatch("[A-Z]{2}", country):
+        photo["foundCountry"] = country
+    return photo
 
 
 def place_of(organisation: dict[str, object]) -> dict[str, Json]:
@@ -94,7 +117,7 @@ def linked(museums: dict[str, Json], fetch: Fetch) -> dict[str, Json]:
     holders = sorted(orgs)
     with ThreadPoolExecutor(WORKERS) as pool:
         places = list(pool.map(organisation, holders))
-    sources = {id(each): source_of(record) for each, record in zip(every, records, strict=True)}
+    by_key = {_key(each): record for each, record in zip(every, records, strict=True)}
     return {
         **{key: value for key, value in museums.items() if key not in {"names", "museums"}},
         "museums": cast(
@@ -103,10 +126,7 @@ def linked(museums: dict[str, Json], fetch: Fetch) -> dict[str, Json]:
         "names": cast(
             "Json",
             {
-                name: [
-                    {**each, "source": source} if (source := sources[id(each)]) else each
-                    for each in kept
-                ]
+                name: [with_location(each, by_key[_key(each)]) for each in kept]
                 for name, kept in names.items()
             },
         ),

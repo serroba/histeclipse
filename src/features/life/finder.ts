@@ -1,8 +1,10 @@
+import { journeyButton } from '../lifeJourney';
 /**
  * Find an animal: a box that takes the name a reader knows, and the animals in the fossil
  * groups it finds, each opening its story. The groups load when the reader searches or asks for animals.
  */
 
+import { comparisonMenu } from './catalogue';
 import type { LifeData } from '../../data/lifeStories';
 import type { FinderStory } from '../feature';
 import { formatMa } from '../../time/format';
@@ -11,7 +13,7 @@ import { element } from '../../ui/dom';
 import { layerIcon } from '../../ui/icons';
 import type { LifePictures } from './lifePictures';
 import { findAnimals, SUGGESTED, type Found } from './names';
-import { pictureOf, silhouetteImage } from './pictures';
+import { pictureOf, silhouetteLink } from './pictures';
 
 export interface LifeFinder {
   readonly button: HTMLButtonElement;
@@ -21,7 +23,8 @@ export interface LifeFinder {
 
 /** The stories offered, and what choosing one does. */
 export interface FinderStories {
-  readonly openTree?: () => void;
+  readonly compare?: (preset: 'grass' | 'boundary') => void;
+  readonly openTree?: (view: 'all' | 'fossils') => void;
   readonly list: readonly FinderStory[];
   readonly open: (story: FinderStory) => void;
 }
@@ -106,9 +109,7 @@ function item(
   const row = element(
     'button',
     { type: 'button', class: 'famous-item' },
-    silhouette === null
-      ? element('span', { class: `fossil-key is-${found.group}` })
-      : silhouetteImage(silhouette, 28),
+    ...(silhouette === null ? [element('span', { class: `fossil-key is-${found.group}` })] : []),
     element(
       'span',
       { class: 'famous-text' },
@@ -121,7 +122,9 @@ function item(
     ),
   );
   row.addEventListener('click', pick);
-  return element('li', {}, row);
+  return silhouette === null
+    ? element('li', {}, row)
+    : element('li', { class: 'life-illustrated-item' }, silhouetteLink(silhouette, 28), row);
 }
 
 /** The stories the query asks for, above the animals, offered while they load too. */
@@ -258,12 +261,14 @@ export function createLifeFinder(
       refresh();
     },
     stories.openTree &&
-      (() => {
+      ((view) => {
         made.dialog.close();
-        stories.openTree?.();
+        stories.openTree?.(view);
       }),
   );
   if (stories.list.length > 0) made.results.before(browse.root);
+  if (stories.compare) browse.root.prepend(journeyButton());
+  if (stories.compare) browse.root.append(comparisonMenu(made.dialog, stories.compare));
 
   function showAnimals(): void {
     if (made.status.hidden === true) return;

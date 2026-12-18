@@ -1,5 +1,6 @@
 /** One specimen to explore: a photograph of the Berlin fossil and Dundee's scan of a cast. */
 
+import { sourceImage } from '../../ui/sourceImage';
 import { SOURCES } from '../../sources/registry';
 import { element } from '../../ui/dom';
 import type { CardModel } from '../../ui/markerCard';
@@ -25,10 +26,14 @@ export const BERLIN_SPECIMEN: CardModel = {
       loading: 'lazy',
       decoding: 'async',
     });
+    const preview = sourceImage(image, {
+      page: SOURCES.archaeopteryxBerlinPhoto.url,
+      credit: 'H. Raab, CC BY-SA 3.0, via Wikimedia Commons',
+    });
     const photo = element(
       'figure',
       {},
-      image,
+      preview,
       element(
         'figcaption',
         {},
@@ -41,7 +46,7 @@ export const BERLIN_SPECIMEN: CardModel = {
     );
     // Keep the fossil's evidence and credits available if the image cannot be loaded.
     image.addEventListener('error', () => {
-      image.replaceWith(element('p', {}, 'The fossil photograph could not be loaded.'));
+      preview.replaceWith(element('p', {}, 'The fossil photograph could not be loaded.'));
     });
     const content = element(
       'section',

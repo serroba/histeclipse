@@ -4,6 +4,8 @@
  * picture of its own opened larger (#798) is a dialog within it, over it and gone with it.
  */
 
+import type { CardImage } from '../data/pictures';
+import { sourceImage } from './sourceImage';
 import { citedText } from './citedText';
 import { element } from './dom';
 import { eventVignette, type EventVignette } from './eventVignette';
@@ -17,7 +19,7 @@ export interface MarkerCardContent {
   readonly facts: readonly (readonly [string, string])[];
   readonly links: readonly { readonly label: string; readonly href: string }[];
   /** A thumbnail, with whose it is. */
-  readonly image?: { readonly src: string; readonly alt: string; readonly credit: string };
+  readonly image?: CardImage;
   /** Pictures of its own, such as those a telescope took (#798): a strip, each opening larger. */
   readonly pictures?: CardPictures;
   /** A 3D model of it (#797), drawn while the card is open. */
@@ -86,7 +88,11 @@ function picture(image: NonNullable<MarkerCardContent['image']>): HTMLElement {
   const figure = element(
     'figure',
     { class: 'marker-card-image' },
-    img,
+    sourceImage(img, {
+      page: safeImage(image.page) ? image.page : image.src,
+      credit: image.credit,
+      ...(image.large !== undefined && safeImage(image.large) ? { large: image.large } : {}),
+    }),
     element('figcaption', {}, image.credit),
   );
   img.addEventListener('error', () => {
@@ -111,7 +117,7 @@ function relatedList(steps: readonly RelatedStep[], close: () => void): HTMLElem
           close();
           step.run();
         });
-        return element('li', {}, go, element('span', {}, step.explain));
+        return element('li', {}, go, element('span', {}, ...citedText(step.explain)));
       }),
     ),
   );

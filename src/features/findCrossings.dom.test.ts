@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, vi } from 'vitest';
 import { crossingQuery, findQuestions, type FindJourney } from './findCrossings';
-import { crossFind, followFindHistory } from './findHistory';
+import { findRoutes, followFindHistory } from './findHistory';
 import { viewOpener } from '../explore/open';
 import { createStore } from '../state/store';
 import { defaultViewState, type ViewState } from '../state/viewState';
@@ -80,7 +80,7 @@ describe('Questions between stories', () => {
     }
     expect(pick).not.toHaveBeenCalled();
     const [q] = findQuestions('feathers', 'archaeopteryx-berlin', 147.1, (j) => {
-      crossFind(history, opener, pick, j);
+      findRoutes(history, store, opener, pick).cross?.(j);
     });
     expect(q?.explain).toContain('Stay at 147.1 Ma');
     q?.run();
@@ -105,4 +105,24 @@ it('does not carry an old time window into the whale story', () => {
   });
   expect(question?.label).toContain('whale');
   question?.run();
+});
+
+it('remembers the source find only when its age can be shown on the tree', () => {
+  const store = createStore<ViewState>(defaultViewState(new Date()));
+  const opener = viewOpener({
+    store,
+    sync: () => createUrlSync(browserUrlWriter(location, history)),
+    globe: { setCamera: vi.fn() },
+    deepTime: { stopPlay: vi.fn() },
+  });
+  const replaceState = vi.fn();
+  const routes = findRoutes({ replaceState } as unknown as History, store, opener, vi.fn());
+  for (const ma of [null, 541, 70]) {
+    store.set((s) => ({ ...s, ma }));
+    routes.branch?.('dinosaur:rex', 'dinosaurs', 38613);
+    expect(store.get().lineages).toEqual(
+      ma === 70 ? { group: 'dinosaurs', pick: 38613, at: 70 } : null,
+    );
+  }
+  expect(replaceState).toHaveBeenCalledExactlyOnceWith({ storyFind: 'dinosaur:rex' }, '');
 });

@@ -48,7 +48,7 @@ test('a shared investigation opens on the question and leads into the checker @m
   expect(problems).toEqual([]);
 });
 
-test('play both Babylon skies together and switch to one year @mobile', async ({ page }) => {
+test('play both Babylon skies together and reverse time @mobile', async ({ page }) => {
   const problems = collectProblems(page);
   await page.goto('./#investigations/jerusalem');
   await page.getByRole('button', { name: 'Look up from Babylon' }).click();
@@ -56,7 +56,6 @@ test('play both Babylon skies together and switch to one year @mobile', async ({
   const fields = player.locator('.night-field');
   const field = fields.first();
   const other = fields.last();
-  const tracking = player.getByLabel('Follow a body');
   await expect(other).toBeVisible();
   await expect(player).toContainText('30 Apr 568 BCE');
   const planets = await other.getAttribute('data-planets');
@@ -100,6 +99,21 @@ test('play both Babylon skies together and switch to one year @mobile', async ({
   await slider.press('End');
   await expect(player).toContainText('First sunrise');
   await expect(results.first()).toContainText('Cannot compare');
+  expect(problems).toEqual([]);
+});
+
+test('pan the linked skies and switch Babylon years and readings @mobile', async ({ page }) => {
+  const problems = collectProblems(page);
+  await page.goto('./#investigations/jerusalem');
+  await page.getByRole('button', { name: 'Look up from Babylon' }).click();
+  const player = page.getByRole('dialog', { name: 'A night in Babylon' });
+  const fields = player.locator('.night-field');
+  const field = fields.first();
+  const other = fields.last();
+  const tracking = player.getByLabel('Follow a body');
+  const slider = player.getByRole('slider');
+  const results = player.locator('.night-result');
+  const button = (name: string) => player.getByRole('button', { name, exact: true });
   await slider.press('Home');
   await button('Wide sky').click();
   await expect(tracking).toHaveValue('');

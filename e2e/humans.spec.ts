@@ -126,6 +126,8 @@ const PIXEL = Buffer.from(
 test('a find opens its card: its claim, its source, its rivals and a picture @acceptance', async ({
   page,
 }) => {
+  // Two complete ice-age globe loads and two cards can take over 30 s on CI.
+  test.slow();
   const problems = collectProblems(page);
   const card = page.getByTestId('marker-card');
   await page.route(/^https:\/\/(upload|thumb)\.wikimedia\.org\//, (route) =>

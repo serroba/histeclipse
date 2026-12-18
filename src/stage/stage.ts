@@ -59,7 +59,7 @@ export class Stage<C extends Camera = Camera> {
   #dirty = true;
   #frame: number | null = null;
   #running = false;
-  #covered = false;
+  readonly #covers = new Set<string>();
 
   constructor(container: HTMLElement, options: StageOptions<C>) {
     this.#container = container;
@@ -117,10 +117,15 @@ export class Stage<C extends Camera = Camera> {
    * Whether something opaque covers the view (the story over the globe, #339): its parts go on
    * stepping, as their clocks may matter, but nothing is drawn until it is uncovered.
    */
-  cover(covered: boolean): void {
-    if (covered === this.#covered) return;
-    this.#covered = covered;
-    if (!covered) this.invalidate();
+  cover(covered: boolean, owner = 'story'): void {
+    if (covered) this.#covers.add(owner);
+    else if (this.#covers.delete(owner) && this.#covers.size === 0) this.invalidate();
+  }
+
+  coverFor(owner: string): (covered: boolean) => void {
+    return (covered) => {
+      this.cover(covered, owner);
+    };
   }
 
   /** Stop the frames; `start` takes them up again. */
@@ -159,8 +164,8 @@ export class Stage<C extends Camera = Camera> {
         moving = true;
       }
     }
-    if (this.#dirty && !this.#covered) this.#draw(now);
-    if (moving || (this.#dirty && !this.#covered)) this.#requestFrame();
+    if (this.#dirty && this.#covers.size === 0) this.#draw(now);
+    if (moving || (this.#dirty && this.#covers.size === 0)) this.#requestFrame();
   };
 
   #draw(now: number): void {

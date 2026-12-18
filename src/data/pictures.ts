@@ -36,6 +36,14 @@ export const PicturesSchema = v.strictObject({
   ),
 });
 
+export interface CardImage {
+  readonly src: string;
+  readonly alt: string;
+  readonly credit: string;
+  readonly page: string;
+  readonly large?: string;
+}
+
 export type Pictures = v.InferOutput<typeof PicturesSchema>;
 
 export async function loadPictures(url: string, fetchJson: Fetch): Promise<Pictures> {
@@ -51,7 +59,7 @@ export function pictureFor(
   title: string | undefined,
   alt: string,
 ): {
-  readonly image?: { readonly src: string; readonly alt: string; readonly credit: string };
+  readonly image?: CardImage;
   readonly links: readonly { readonly label: string; readonly href: string }[];
 } {
   const entry = title === undefined ? undefined : pictures?.pictures[title];
@@ -62,6 +70,7 @@ export function pictureFor(
     links: [page, { label: 'The picture and its licence', href: entry.image.filePage }],
     image: {
       src: entry.image.src,
+      page: entry.image.filePage,
       alt,
       credit: `Picture: ${entry.image.artist}, ${entry.image.licence}, via Wikimedia Commons.`,
     },

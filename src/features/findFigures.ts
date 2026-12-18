@@ -113,6 +113,7 @@ export function figureContent(
     return {
       image: {
         src: file.src,
+        page: file.filePage,
         alt: figure.shows,
         credit: `${shortened(file.artist)}, ${file.licence}, via Wikimedia Commons`,
       },
@@ -124,6 +125,7 @@ export function figureContent(
     return {
       image: {
         src: `${base}pictures/finds/${figure.crop}`,
+        page: collection.url,
         alt: figure.shows,
         credit: `Photo: ${figure.creator}, ${figure.licence}, via ${figure.institution}; unmodified.`,
       },
@@ -140,6 +142,7 @@ export function figureContent(
   return {
     image: {
       src: `${base}pictures/finds/${figure.crop}`,
+      page: paper.url,
       alt: figure.shows,
       credit: `${figure.figure}, ${paper.name}, ${figure.licence}; cropped`,
     },

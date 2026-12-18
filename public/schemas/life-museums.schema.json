@@ -147,6 +147,15 @@
               "type": "string",
               "format": "uri",
               "pattern": "^https://"
+            },
+            "foundRegion": {
+              "description": "Present-day find locality from the occurrence, independent of the holder.",
+              "type": "string",
+              "minLength": 1
+            },
+            "foundCountry": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
             }
           },
           "required": [

@@ -391,17 +391,37 @@ describe('a site’s card in the story', () => {
       licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
       record: 'https://www.gbif.org/occurrence/9',
     };
-    const museums = { ...JSON.parse(text('museums')), names: { Panthera: [photo] } } as unknown;
-    const { told, marks, all } = mount({ 'museums.json': JSON.stringify(museums) });
-    await told(LION, 10, 'Lion');
-    const mark = marks()?.marks.find((each) => each.node.name === 'Panthera');
-    if (mark === undefined) throw new Error('no Panthera');
-    marks()?.pick(mark);
+    const museums = {
+      ...JSON.parse(text('museums')),
+      names: {
+        Panthera: [
+          { ...photo, foundRegion: 'Asia', catalogue: 'PV M 2' },
+          { ...photo, foundRegion: 'Africa' },
+        ],
+      },
+    } as unknown;
+    const { told, marks, one } = mount({ 'museums.json': JSON.stringify(museums) });
+    await told(LION, 5, 'Lion');
+    const sites = marks()?.marks.filter(
+      (each) => each.node.name === 'Panthera' && each.finds === 2,
+    );
+    const africa = sites?.find((each) => mammals.regions[each.site.region] === 'Africa');
+    const asia = sites?.find((each) => mammals.regions[each.site.region] === 'Asia');
+    if (africa === undefined || asia === undefined) throw new Error('missing Panthera sites');
+    expect(africa.title).toBe(asia.title);
+    marks()?.pick(africa);
     await vi.waitFor(() => {
-      expect(all('.life-card .life-museum img')).toHaveLength(1);
+      expect(one('.life-card .life-museum-held')?.textContent).toBe(
+        'Natural History Museum (London), PV M 1',
+      );
     });
-    expect(all('.life-card .life-museum-held')[0]?.textContent).toBe(
-      'Natural History Museum (London), PV M 1',
+    const key = marks()?.key;
+    expect(one('.life-card h3')?.textContent).toBe('This site · Africa today');
+    marks()?.pick(asia);
+    expect(marks()?.key).not.toBe(key);
+    expect(one('.life-card h3')?.textContent).toBe('This site · Asia today');
+    expect(one('.life-card .life-museum-held')?.textContent).toBe(
+      'Natural History Museum (London), PV M 2',
     );
   });
 
@@ -941,5 +961,13 @@ it('opens the whole tree from Life and closes the catalogue', () => {
   part.button.click();
   one('.life-browse [aria-label="Tree of life"]')?.click();
   expect(store.get().tree).toBe('all');
+  expect(one('.life-finder[open]')).toBeNull();
+});
+
+it('opens the 3D fossil family directly from Life', () => {
+  const { part, store, one } = mount({}, false, [FEATHERS_STORY]);
+  part.button.click();
+  one('.life-browse button:last-of-type')?.click();
+  expect(store.get().lineages).toEqual({ group: 'dinosaurs', pick: 38613, at: 70.5, depth: true });
   expect(one('.life-finder[open]')).toBeNull();
 });

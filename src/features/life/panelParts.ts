@@ -10,7 +10,7 @@ import { element } from '../../ui/dom';
 import { openAt, type DoorRow } from './doors';
 import type { LifePictures, Silhouette } from './lifePictures';
 import { everydayNames } from './names';
-import { kindChip, pictureOf, silhouetteImage } from './pictures';
+import { kindChip, pictureOf, silhouetteLink } from './pictures';
 import { branches, type Story, type StoryStep } from './story';
 import { tempoOf } from './telling';
 import { quietAt } from './tempo';
@@ -126,16 +126,19 @@ export function branchChips(
       open(node);
     });
     const silhouette = pictureOf(pictures, node.name)?.silhouette ?? null;
-    if (silhouette !== null) {
-      go.append(silhouetteImage(silhouette, 20));
-      shown.push(silhouette);
-    }
     go.append(
       element('span', {}, capitalised(plainName(node))),
       element('span', { class: 'life-count' }, String(kinds)),
     );
     go.title = `${node.name} (${node.rank}): ${counted(kinds, 'kind')} found`;
-    return go;
+    if (silhouette === null) return go;
+    shown.push(silhouette);
+    return element(
+      'span',
+      { class: 'life-illustrated-branch' },
+      silhouetteLink(silhouette, 20),
+      go,
+    );
   });
 }
 

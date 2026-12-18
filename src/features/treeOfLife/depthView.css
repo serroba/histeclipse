@@ -1,0 +1,236 @@
+.depth-root {
+  min-width: 0;
+  background: #060d1a;
+  border: 1px solid #273950;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.depth-how,
+.depth-note {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ink-muted);
+  margin: 5px 0;
+}
+
+.depth-how {
+  flex: 1 1 265px;
+}
+
+.depth-caption,
+.depth-foot,
+.depth-records,
+.depth-orbit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.depth-caption,
+.depth-foot {
+  padding: 8px 12px;
+  justify-content: space-between;
+}
+
+.depth-caption strong {
+  font-size: 15px;
+}
+
+.depth-caption span,
+.depth-records span {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.depth-scene {
+  position: relative;
+}
+
+.depth-canvas {
+  display: block;
+  width: 100%;
+  height: clamp(305px, 50dvh, 590px);
+  touch-action: none;
+  cursor: grab;
+}
+
+.depth-canvas:active {
+  cursor: grabbing;
+}
+
+.depth-canvas:focus-visible {
+  outline: 2px solid #68e4e9;
+  outline-offset: -2px;
+}
+
+.depth-readout {
+  position: absolute;
+  top: 6px;
+  left: 10px;
+  color: #95edea;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  text-shadow: 0 1px 3px black;
+}
+
+.depth-orbit {
+  position: absolute;
+  bottom: 6px;
+  right: 8px;
+  gap: 3px;
+}
+
+.depth-root :is(select, button) {
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  border: 1px solid #33465f;
+  border-radius: 8px;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 4px 8px;
+  background: rgb(12 25 43 / 94%);
+  color: var(--ink);
+}
+
+.depth-orbit button:not(:last-child) {
+  font-size: 18px;
+}
+
+.depth-root select {
+  max-width: 100%;
+  color: var(--accent);
+}
+
+.depth-records {
+  max-height: 80px;
+  overflow: auto;
+}
+
+.depth-root button:hover,
+.depth-records button[aria-pressed='true'] {
+  color: #94f3ee;
+  background: #153a4a;
+  border-color: #407882;
+}
+
+.lineages-sheet.is-depth .lineages-clock {
+  margin: 6px 0;
+  order: -1;
+}
+
+.lineages-sheet.is-depth .stage-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.lineages-sheet.is-depth .stage-bar {
+  order: -2;
+}
+
+@media (max-width: 760px) {
+  .lineages-sheet.is-depth .stage-body {
+    padding: 0 10px 12px;
+  }
+
+  .lineages-sheet.is-depth .stage-switch-option {
+    padding: 8px 6px;
+    font-size: 12px;
+  }
+
+  .lineages-sheet.is-depth .stage-bar {
+    gap: 2px;
+    margin: 0;
+  }
+
+  .depth-canvas {
+    height: clamp(290px, 43dvh, 425px);
+  }
+
+  .depth-foot select {
+    flex: 1 0 100%;
+  }
+
+  .depth-readout {
+    font-size: 11px;
+  }
+
+  .depth-root button {
+    min-height: 37px;
+    min-width: 37px;
+  }
+}
+
+.depth-preview {
+  position: absolute;
+  top: 34px;
+  left: 10px;
+  max-width: calc(100% - 40px);
+  padding: 9px 12px;
+  background: rgb(6 15 30 / 96%);
+  border: 1px solid #40617b;
+  border-radius: 10px;
+  pointer-events: none;
+}
+.depth-preview.at-right {
+  left: auto;
+  right: 10px;
+}
+.depth-portrait {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.depth-portrait svg {
+  width: 84px;
+  flex: none;
+  color: #94f3ee;
+}
+.depth-portrait small {
+  display: block;
+  margin-top: 3px;
+  color: #adc3db;
+  font-variant-numeric: tabular-nums;
+}
+.depth-selection {
+  width: 100%;
+}
+.depth-selection svg {
+  color: #ffd078;
+}
+
+/* Draw straight onto the sky over the live Earth. Keep the entire measured scene
+   available for projection so hit targets track the ink as the viewport changes. */
+.depth-sky {
+  position: relative;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+.depth-sky,
+.depth-sky .depth-scene,
+.depth-sky .depth-canvas {
+  width: 100%;
+  height: 100%;
+}
+.depth-sky .depth-canvas {
+  pointer-events: auto;
+}
+.depth-sky .depth-caption,
+.depth-sky .depth-foot {
+  position: absolute;
+  inset-inline: 0;
+  padding: 2px 8px;
+}
+.depth-sky .depth-caption {
+  bottom: 100%;
+}
+.depth-sky .depth-foot {
+  top: 100%;
+}

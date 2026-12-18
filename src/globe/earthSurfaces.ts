@@ -10,6 +10,7 @@ import { Vector2, type IUniform, type Texture } from 'three';
 import { createFade, type Fade } from './fade';
 import { inOrder } from './loadOrder';
 import { createMapCache, type MapCache } from './mapCache';
+import { PaleoDetail } from './paleoDetail';
 import { sketchTexture } from './sketchShader';
 import { levelForShare } from '../deepTime/landScheme';
 import type {
@@ -28,6 +29,7 @@ export function surfaceUniforms(): Record<string, IUniform> {
     paleoYounger: { value: null as Texture | null },
     paleoOlder: { value: null as Texture | null },
     paleoMix: { value: 0 },
+    paleoDetailMix: { value: 0 },
     paleoActive: { value: 0 },
     shelfMap: { value: null as Texture | null },
     shelfActive: { value: 0 },
@@ -90,15 +92,17 @@ export interface SurfaceHost {
   buildDeepTime?(): void;
 }
 
-type Order = 'deepTime' | 'temperature' | 'ice' | 'seaIce' | 'plates';
+type Order = 'deepTime' | 'temperature' | 'shelf' | 'ice' | 'seaIce' | 'plates';
 
 export class EarthSurfaces {
   readonly #host: SurfaceHost;
   // Deep time's maps, loaded once each. They hold data, not colour.
   readonly #maps: MapCache;
+  readonly #detail: PaleoDetail;
   readonly #orders: Readonly<Record<Order, ReturnType<typeof inOrder>>> = {
     deepTime: inOrder(),
     temperature: inOrder(),
+    shelf: inOrder(),
     ice: inOrder(),
     seaIce: inOrder(),
     plates: inOrder(),
@@ -116,11 +120,22 @@ export class EarthSurfaces {
   constructor(host: SurfaceHost) {
     this.#host = host;
     this.#maps = createMapCache((url) => host.load(url));
+    this.#detail = new PaleoDetail(host);
   }
 
   /** True while deep time's elevation maps are shown instead of today's Earth. */
   get deepTime(): boolean {
     return this.#deepTime;
+  }
+
+  /** The elevation pair covers the overview and devices too small for native relief. */
+  setDetailView(
+    distance: number,
+    verticalFov: number,
+    pixels: number,
+    maxTextureSize: number,
+  ): void {
+    this.#detail.view(distance, verticalFov, maxTextureSize >= 3601 ? pixels : 0);
   }
 
   /**
@@ -155,6 +170,7 @@ export class EarthSurfaces {
 
   /** Draw Earth's surface from two elevation maps blended by `mix`; null returns to today's. */
   setDeepTime(surface: DeepTimeSurface | null): void {
+    const painted = this.#detail.request(surface);
     this.#deepTime = surface !== null;
     this.#showLight();
     if (surface === null) {
@@ -174,12 +190,14 @@ export class EarthSurfaces {
         landHeight: surface.landHeight,
         paleoActive: 1,
       });
+      painted();
       this.#host.dataset['deepTime'] = `${surface.younger} ${surface.older}`;
     });
   }
 
   /** Colour the deep-time surface by temperature; null shows relief alone. */
   setTemperature(surface: TemperatureSurface | null): void {
+    this.#detail.cover('temperature', surface !== null);
     if (surface === null) {
       this.#off('temperature', 'tempActive', 'temperature');
       return;
@@ -202,31 +220,24 @@ export class EarthSurfaces {
   /** Draw coastlines at a past sea level from today's shelves; null uses the elevation maps'. */
   setShelf(surface: ShelfSurface | null): void {
     const { uniforms, dataset } = this.#host;
+    // The shelf and native relief share a texture unit. Drop any pending shelf
+    // when it leaves, so a late response cannot replace the new terrain.
+    this.#detail.cover('shelf', surface !== null);
     if (surface === null) {
-      this.#maps.shows('shelf', null);
-      uniforms['shelfActive'] = { value: 0 };
-      dataset['shelf'] = 'off';
-      this.#host.invalidate();
+      this.#off('shelf', 'shelfActive', 'shelf');
       return;
     }
     uniforms['seaLevel'] = { value: surface.seaLevel };
     dataset['seaLevel'] = surface.seaLevel.toFixed(1);
-    this.#maps.get(surface.url).then(
-      (map) => {
-        this.#set({
-          shelfMap: map,
-          shelfGrid: new Vector2(surface.columns, surface.rows),
-          shelfRange: new Vector2(surface.lowest, surface.highest),
-          shelfActive: 1,
-        });
-        dataset['shelf'] = surface.url;
-        this.#maps.shows('shelf', [surface.url]);
-        this.#host.invalidate();
-      },
-      () => {
-        this.#maps.forget(surface.url);
-      },
-    );
+    this.#showMaps('shelf', [surface.url], ([map]) => {
+      this.#set({
+        shelfMap: map,
+        shelfGrid: new Vector2(surface.columns, surface.rows),
+        shelfRange: new Vector2(surface.lowest, surface.highest),
+        shelfActive: 1,
+      });
+      dataset['shelf'] = surface.url;
+    });
     this.#host.invalidate();
   }
 
@@ -307,6 +318,7 @@ export class EarthSurfaces {
    * deep time the change cross-fades (#1149); coming into it, it is drawn as it is.
    */
   setUncharted(blank: boolean): void {
+    this.#detail.cover('uncharted', blank);
     this.#uncharted = blank;
     this.#host.dataset['uncharted'] = String(blank);
     this.#unchartedFade ??= createFade((value) => {
