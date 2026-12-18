@@ -46,6 +46,30 @@ const ECLIPSE_OF_THALES: Destination = {
   view: 'cam=46.0000,-5.0000,3.40&t=-0584-05-28T16:01Z&cal=julian&loc=39.0000,35.0000&layers=eclipses&sel=solar:-0584-05-28',
 };
 
+export const TYRANNOSAURUS: Destination = {
+  id: 'tyrannosaurus',
+  label: 'From T. rex to the impact',
+  topics: ['life'],
+  description:
+    'Lift Tyrannosaurus from a fossil site to see its family. Explore the climate, then follow the asteroid impact at Chicxulub.',
+  questions: ['Why did the non-avian dinosaurs disappear?'],
+  body: 'earth',
+  frame: { kind: 'ma', from: 72, to: 66 },
+  view: 'ma=70&scale=all&layers=fossils&cam=53.0000,-77.8000,3.00&finds=dinosaurs:38613',
+};
+
+export const CHICXULUB: Destination = {
+  id: 'chicxulub',
+  label: 'The Chicxulub impact',
+  topics: ['earth'],
+  description:
+    'Travel to the impact site 66 million years ago. Play the impact and its aftermath, then inspect the evidence for the extinction.',
+  questions: ['What happened when the asteroid hit Earth?'],
+  body: 'earth',
+  frame: { kind: 'ma', from: 67, to: 65 },
+  view: 'ma=66&scale=all&layers=extinctions&cam=25.3560,-71.0100,3.20',
+};
+
 export const DESTINATIONS: readonly Destination[] = [
   ECLIPSE_OF_THALES,
   {
@@ -206,6 +230,8 @@ export const DESTINATIONS: readonly Destination[] = [
     frame: { kind: 'ma', from: 300, to: 180 },
     view: 'ma=250&scale=all&layers=plates&cam=0.0000,20.0000,3.00',
   },
+  TYRANNOSAURUS,
+  CHICXULUB,
   {
     id: 'age-of-dinosaurs',
     label: 'The age of dinosaurs',

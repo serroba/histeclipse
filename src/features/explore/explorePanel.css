@@ -167,6 +167,60 @@
   content: 'Exploring ';
 }
 
+.dinosaur-journey:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.dinosaur-journey > span {
+  flex-basis: 100%;
+}
+
+.dinosaur-journey .explore-fit {
+  min-height: 38px;
+  padding-inline: 10px;
+}
+
+/* Keep other subjects in Layers while the active scene has its own actions. */
+:where([id='app']:has(.dinosaur-journey[data-active])) .zoom-rail .rail-icons[data-layered] {
+  display: none;
+}
+
+.dinosaur-journey button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: rgb(150 180 255 / 0.3);
+}
+
+.dinosaur-journey .journey-play {
+  border-color: #f8cd73;
+  color: #f8cd73;
+}
+
+:root[data-own-time] .dinosaur-journey .journey-play {
+  display: none;
+}
+
+/* Use the page's own two fold controls to keep the fossil and the impact in view. */
+@media (max-width: 600px) {
+  .hud:has(.dinosaur-journey[data-active]) .hud-fold {
+    display: flex;
+  }
+
+  .hud[data-fold='folded']:where(:has(.dinosaur-journey[data-active]))
+    :is(.hud-detail, .hud-actions, .viewpoints, .hud-more, .earth-life) {
+    display: none;
+  }
+
+  :where(.hud:has(.dinosaur-journey[data-active]))
+    ~ .bottom
+    .deep-time[data-sheet='folded']
+    > :is(.time-scale-row, .deep-label) {
+    display: none;
+  }
+}
+
 .explore-fit {
   min-height: 28px;
   padding: 0 12px;

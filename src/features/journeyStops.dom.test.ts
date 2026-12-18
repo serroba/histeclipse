@@ -7,6 +7,17 @@ import { showJourney } from './journeyView';
 const state = (query: string) => parseViewState(query, new Date()).state;
 const tree = stopAt(state('lineages=globe:3d:mammals:40675@10~0&loc=45,15'), 'Lasiurus');
 const specimen = stopAt(state('ma=147.1&layers=feathers&scale=all'), 'Berlin', 'feather:berlin');
+it('keeps both dinosaur stops shareable without carrying unrelated destinations or locations', () => {
+  for (const id of ['tyrannosaurus', 'chicxulub']) {
+    const stop = stopAt(state('ma=66&loc=4,7&explore=' + id), id);
+    expect(stop.query).toContain('explore=' + id);
+    expect(stop.query).not.toContain('loc');
+    expect(readStops(JSON.stringify([stop]), 1)).toEqual([stop]);
+  }
+  expect(stopAt(state('ma=66&explore=moon-landings'), 'Moon').query).not.toContain('explore');
+  const other = { ...specimen, query: 'ma=66&explore=chicxulub&explore=moon-landings' };
+  expect(readStops(JSON.stringify([other]), 1)).toEqual([]);
+});
 it('keeps only Life context, combines age changes and survives storage failure', () => {
   const log = journeyLog(() => {
     throw new Error('storage blocked');

@@ -611,7 +611,7 @@ body {
   background: radial-gradient(circle at 65% 45%, #14182a 46%, #f7c95a 48%);
 }
 
-.bottom[data-deep='on'] > :not(.deep-time) {
+.bottom[data-deep='on'] > :not(.deep-time, .strike-clock) {
   display: none;
 }
 

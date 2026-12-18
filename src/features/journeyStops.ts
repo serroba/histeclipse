@@ -1,4 +1,5 @@
 import { periodAt } from '../deepTime/periods';
+import { CHICXULUB, TYRANNOSAURUS } from '../explore/destinations';
 import { parseViewState, serializeViewState } from '../state/url';
 import type { ViewState } from '../state/viewState';
 
@@ -19,12 +20,17 @@ const allowed = new Set([
   'life',
   'finds',
   'snowball',
+  'explore',
 ]);
+function lifeDestination(id: string | null): boolean {
+  return id === TYRANNOSAURUS.id || id === CHICXULUB.id;
+}
 export const shareLimit = 6;
 
 /** Keep only the Life view. Never include the observer, search text or unrelated URL fields. */
 export function stopAt(state: ViewState, title: string, find = ''): Stop {
   const params = new URLSearchParams(serializeViewState(state));
+  if (state.lineages || !lifeDestination(state.explore)) params.delete('explore');
   for (const name of [...params.keys()]) if (!allowed.has(name)) params.delete(name);
   if (state.lineages) {
     for (const name of ['ma', 'dw', 'compare', 'life', 'finds', 'cam', 'scale'])
@@ -51,6 +57,14 @@ export function describeStop(stop: Stop): string {
 function validFind(find: unknown): boolean {
   return typeof find === 'string' && (find === '' || /^[a-zA-Z]+:[a-zA-Z0-9_-]{1,120}$/.test(find));
 }
+function allowedQuery(query: string): boolean {
+  const params = new URLSearchParams(query);
+  return (
+    [...params.keys()].every((k) => allowed.has(k)) &&
+    params.getAll('explore').every(lifeDestination)
+  );
+}
+
 function valid(value: unknown): value is Stop {
   if (
     typeof value !== 'object' ||
@@ -70,7 +84,7 @@ function valid(value: unknown): value is Stop {
     !validFind(find)
   )
     return false;
-  if (![...new URLSearchParams(query).keys()].every((k) => allowed.has(k))) return false;
+  if (!allowedQuery(query)) return false;
   const { warnings, state } = parseViewState(query, new Date());
   return !warnings.length && (state.lineages !== null || state.ma !== null);
 }

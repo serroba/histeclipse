@@ -37,6 +37,7 @@ export interface DatedWindow {
 }
 
 export interface StrikeClockOptions {
+  readonly onTimeline?: boolean;
   /** What it is called: "Chicxulub, in its own time". */
   readonly title: string;
   readonly phases: readonly EventPhase[];
@@ -104,8 +105,8 @@ function setFolded(view: ClockView, folded: boolean): void {
 }
 
 /** Open `view` folded on a phone, and fold or unfold it at a tap of its button (#1243). */
-function foldable(view: ClockView): void {
-  setFolded(view, matchMedia(FOLDED_WIDTH).matches);
+function foldable(view: ClockView, onTimeline: boolean): void {
+  setFolded(view, onTimeline || matchMedia(FOLDED_WIDTH).matches);
   view.foldButton.addEventListener('click', () => {
     setFolded(view, !('folded' in view.root.dataset));
   });
@@ -135,21 +136,12 @@ function datedBand(scale: ClockScale, dated: DatedWindow | undefined): HTMLEleme
 
 /** The panel round `transport`, called `title`, the marks of `scale` under the slider. */
 function clockView(
-  {
-    title,
-    dated,
-    drawn,
-    loss: gauge,
-    proxies = [],
-    lingers = [],
-    legend = [],
-  }: Pick<
-    StrikeClockOptions,
-    'title' | 'dated' | 'drawn' | 'loss' | 'proxies' | 'lingers' | 'legend'
-  >,
+  options: StrikeClockOptions,
   scale: ClockScale,
   transport: Transport,
 ): ClockView {
+  const { title, onTimeline = false, dated, drawn, loss: gauge } = options;
+  const { proxies = [], lingers = [], legend = [] } = options;
   const [band, says] = datedBand(scale, dated);
   const loss = gauge === undefined ? null : lossView(gauge);
   const proxy = proxyView(proxies, scale);
@@ -162,8 +154,12 @@ function clockView(
   const marks = marksView(scale);
   const closeButton = element(
     'button',
-    { type: 'button', class: 'strike-clock-close', 'aria-label': 'Close' },
-    '×',
+    {
+      type: 'button',
+      class: 'strike-clock-close',
+      'aria-label': onTimeline ? 'Return to deep time' : 'Close',
+    },
+    onTimeline ? 'Deep time' : '×',
   );
   const foldButton = element('button', { type: 'button', class: 'strike-clock-fold' }, 'Less');
   const view = {
@@ -175,7 +171,12 @@ function clockView(
   };
   const root = element(
     'section',
-    { class: 'strike-clock', role: 'dialog', 'aria-label': title, hidden: '' },
+    {
+      class: 'strike-clock',
+      role: onTimeline ? 'region' : 'dialog',
+      'aria-label': title,
+      hidden: '',
+    },
     element('header', {}, element('h2', {}, title), foldButton, closeButton),
     // Below the header, what scrolls when the clock is taller than the room (#1677).
     element(
@@ -206,7 +207,7 @@ function clockView(
   );
   const linger = createLinger(lingers.map((seconds) => scale.positionAt(seconds)));
   const made = { root, speed, closeButton, foldButton, loss, proxy, linger, ...view };
-  foldable(made);
+  foldable(made, onTimeline);
   return made;
 }
 

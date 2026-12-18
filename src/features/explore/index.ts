@@ -18,11 +18,13 @@ import type { Investigation, ViewState } from '../../state/viewState';
 import { createExplorePanel } from './explorePanel';
 import { createFitLine } from './fitLine';
 import { createTimeDialog } from './timeDialog';
+import { dinosaurJourney } from './dinosaurJourney';
 
 /** What Explore asks of the rest of the page. */
 export interface ExploreContext {
   /** Open a view laid over the reader's, or the reader's changed, as a step. */
   readonly opener: Pick<ViewOpener, 'anchor' | 'query'>;
+  readonly pick: (key: string) => void;
   /** Search, for a named thing. */
   readonly search: { open(): void };
   /** The famous eclipses' button: Explore lists them under Space (#724). */
@@ -55,9 +57,11 @@ const NARROW = '(max-width: 600px)';
 
 export function mountExplore(context: ExploreContext): ExplorePart {
   const stories = context.animals.storyLayers;
+  const journey = dinosaurJourney(context.opener, context.pick, stories);
   const panel = createExplorePanel({
     // The destination's view, every other story ended (#1612).
     onDestination: (destination) => {
+      if (journey.open(destination)) return;
       context.opener.query((current) =>
         storyless(anchorQuery(destinationAnchor(destination), current), stories, destination.view),
       );
@@ -75,7 +79,7 @@ export function mountExplore(context: ExploreContext): ExplorePart {
     context.opener.query((current) =>
       storyless(fitQuery(destination.view, current, destination.frame), stories, destination.view),
     );
-  });
+  }, journey);
   const time = createTimeDialog((entry) => {
     context.opener.query((current) => jumpQuery(entry, current, PRESENT_YEAR));
   }, PRESENT_YEAR);

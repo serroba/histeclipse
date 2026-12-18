@@ -142,6 +142,24 @@ describe('the extinctions, the feature’s body', () => {
     expect(fake.cards).toHaveLength(1);
   });
 
+  it('plays the requested strike on the journey timeline once its data arrives, without a card', async () => {
+    const fake = fakeContext();
+    const shown = mountExtinctions(fake.context);
+    const impact = { ...on, explore: 'chicxulub' };
+    shown.show?.(impact, JD);
+    shown.pick?.('watch:chicxulub');
+    expect(fake.strikes.playImpact).not.toHaveBeenCalled();
+    await vi.waitFor(() => {
+      expect(fake.refresh).toHaveBeenCalled();
+    });
+    shown.show?.(impact, JD);
+    shown.show?.(impact, JD);
+    expect(fake.strikes.playImpact).toHaveBeenCalledOnce();
+    expect(fake.cards).toEqual([]);
+    expect(document.querySelector('.strike-clock')?.getAttribute('role')).toBe('region');
+    expect(document.querySelector('.strike-clock-close')?.textContent).toBe('Deep time');
+  });
+
   it('watches the end-Cretaceous from a card as Chicxulub’s strike, on a clock named for the extinction', async () => {
     const { shown, cards, strikes } = await loaded(on);
     shown.pick?.('nowhere');

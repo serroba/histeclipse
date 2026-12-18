@@ -21,7 +21,7 @@ export const extinctionsFeature = lazyFeature({
   id: 'extinctions',
   needs: NEEDS,
   picks: 'extinction',
-  watches: (state) => [state.layers, state.mode, state.ma, state.deepScale],
+  watches: (state) => [state.layers, state.mode, state.ma, state.deepScale, state.explore],
   // On in deep time: it draws on the whole span only, but play eases near each extinction on any.
   wanted: (state) => state.layers.has('extinctions') && state.ma !== null,
   body: () => import('./body').then(({ mountExtinctions }) => mountExtinctions),

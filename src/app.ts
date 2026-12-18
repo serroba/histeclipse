@@ -344,6 +344,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
   const exoplanets = mountExoplanets(partContext);
   const explore = mountExplore({
     opener,
+    pick: (key) => features.pick(key),
     search: texts.search,
     famous: famous.button,
     exoplanets: exoplanets.open,
@@ -401,7 +402,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     timelineExtras: [years.track.extras, cycle.extras, launches.extras],
   });
   eclipses.timeline.append(days.root);
-  const { hud, hudActions, bottom } = layOutPage(root, {
+  const { hud, hudActions, bottom, add } = layOutPage(root, {
     under: [
       globeContainer,
       sky.container,
@@ -529,11 +530,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     datingCard,
     carbonGlow: globe,
     shower: { watch: shower.watch },
-    overPage: {
-      add: (element) => {
-        root.append(element);
-      },
-    },
+    overPage: { add },
     stateBorders: borderFiles,
     yearsTrack: statesNote,
     whyHere: {

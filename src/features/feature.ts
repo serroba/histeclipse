@@ -198,7 +198,7 @@ export interface Capabilities {
    */
   readonly ownTime: OwnTime;
   /** What lies over the whole page: a feature's own dialog is added there. */
-  readonly overPage: { add(element: HTMLElement): void };
+  readonly overPage: { add(element: HTMLElement, placement?: 'page' | 'timeline'): void };
   /** The key to the ways of life's shading, under the years. */
   readonly waysKey: Pick<WaysLegend, 'render'>;
 }

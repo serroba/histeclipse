@@ -26,6 +26,7 @@ describe('the extinctions’ front, loaded with the site (#220)', () => {
       deep.mode,
       deep.ma,
       deep.deepScale,
+      deep.explore,
     ]);
   });
 

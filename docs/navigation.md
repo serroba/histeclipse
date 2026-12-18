@@ -335,3 +335,20 @@ CI on a pull request took 3.5–5.2 minutes during the epic, as before it (4.6�
 the deep-time bar's own chips still switch layers beside the chips by Layers; the Explore
 panel and Layers share one side, so they cannot be compared side by side. Each is noted above
 where it applies.
+
+## 13. From T. rex to the impact (#1866)
+
+**Explore → Life → From T. rex to the impact** opens the globe at a Tyrannosaurus fossil
+site. The 70 Ma date represents a five-million-year interval in the fossil data. Lift the
+gold marker to explore the family, then land on a find. **Temperature** switches the modelled
+surface temperature on and off at the selected place and time.
+
+**Chicxulub impact · 66 Ma** moves to the reconstructed impact site. **Play impact** gives the
+timeline to the existing impact clock, from the approach through the aftermath. **More** opens
+the records and sources, **Deep time** restores the geological timeline, and **Evidence** opens
+the site's card. The general Mass extinctions subject keeps its own starting date.
+
+The two entry links are `?explore=tyrannosaurus` and `?explore=chicxulub`. Neither starts playback.
+**Back to fossil** uses the browser entry before the impact, including its camera, find and
+temperature setting. A new visitor opening the impact link gets **Start with T. rex** instead.
+The navigation check in `e2e/dinosaurJourney.spec.ts` exercises both starting points.
