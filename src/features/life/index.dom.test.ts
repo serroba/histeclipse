@@ -1011,7 +1011,7 @@ it('opens a genus search from a fossil card even if its collection cannot load',
   if (!mark) throw new Error('No mark');
   marks()?.pick(mark);
   all('.life-card button')
-    .find((button) => button.textContent.includes('Australian museums'))
+    .find((button) => button.textContent.includes('fossil collections'))
     ?.click();
   expect(one('.au-filters input')).toHaveProperty('value', mark.node.name);
   await vi.waitFor(() => {

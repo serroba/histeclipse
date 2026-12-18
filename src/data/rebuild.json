@@ -419,6 +419,11 @@
       "writes": ["public/data/life-stories"],
       "fetches": ["api.phylopic.org", "www.phylopic.org"]
     },
+    "python3 scripts/fossil_catalogues.py": {
+      "what": "index London and New York fossils from GBIF and the Life museum gallery",
+      "writes": ["public/data/world-fossils"],
+      "fetches": ["api.gbif.org"]
+    },
     "histeclipse-pipeline australian-fossils": {
       "what": "index Australian fossil collections and resize openly licensed photographs",
       "writes": ["public/data/australian-fossils", "public/pictures/museums-victoria"],

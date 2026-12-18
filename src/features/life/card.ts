@@ -224,7 +224,7 @@ export function createLifeCard(actions: CardActions): LifeCard {
           ),
           ...(actions.museums
             ? [
-                button('life-other', 'Search Australian museums for ' + node.name, () => {
+                button('life-other', 'Search fossil collections for ' + node.name, () => {
                   actions.museums?.(node.name);
                 }),
               ]

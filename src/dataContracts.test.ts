@@ -84,6 +84,7 @@ import { IndexSchema as IceSheetsSchema } from './data/iceSheets';
 import { ImpactsSchema } from './data/impacts';
 import { LifeSchema as LifeStoriesSchema } from './data/lifeStories';
 import { DoorsSchema as LifeDoorsSchema } from './features/life/lifeDoors';
+import { WorldFossilsSchema } from './data/worldFossils';
 import { AustralianFossilsSchema, AustralianAtlasSchema } from './data/australianFossils';
 import { MuseumsSchema as LifeMuseumsSchema } from './features/life/lifeMuseums';
 import { PicturesSchema as LifePicturesSchema } from './features/life/lifePictures';
@@ -902,6 +903,14 @@ const CONTRACTS: readonly Contract[] = [
       'Each entry gives the specimen ID, registration number and zero-based description index. Descriptions hold title, animal genus, locality, period, object type and record licence. Photos are keyed by specimen ID. The illustrated subset contains only records with reusable photographs.',
     schema: AustralianFossilsSchema,
     files: ['australian-fossils/catalogue.json', 'australian-fossils/illustrated.json'],
+  },
+  {
+    id: 'world-fossils',
+    title: 'London and New York fossil collections',
+    description:
+      'GBIF fossils from NHMUK and AMNH. Image rows list the GBIF media hash, creator or rights holder and the Creative Commons licence code (version 4.0).',
+    schema: WorldFossilsSchema,
+    files: ['world-fossils/catalogue.json', 'world-fossils/illustrated.json'],
   },
   {
     id: 'australian-atlas',

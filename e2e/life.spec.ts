@@ -262,8 +262,8 @@ test('Australian museums link a fossil to its source and a genus to the globe @m
     'href',
     'https://australian.museum/learn/australia-over-time/extinct-animals/diprotodon-optatum/',
   );
-  await page.getByRole('button', { name: 'Search fossil collections' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Australian museums' });
+  await page.getByRole('button', { name: 'Search fossil collections', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Fossil collections' });
   await expect
     .poll(() => dialog.evaluate((node) => node.scrollWidth - node.clientWidth))
     .toBeLessThanOrEqual(1);
@@ -299,7 +299,7 @@ test('Australian museums link a fossil to its source and a genus to the globe @m
   await expect(unillustrated.locator('img')).toHaveCount(0);
   await search.clear();
   await dialog.getByRole('button', { name: 'Perth' }).click();
-  await expect(dialog.getByRole('status')).toContainText('446');
+  await expect(dialog.getByRole('status')).toContainText('453');
   await expect(dialog.getByRole('article').first()).toContainText('Western Australian Museum');
   await dialog.getByRole('button', { name: 'Melbourne' }).click();
   await search.fill('Smilodon');

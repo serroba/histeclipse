@@ -164,7 +164,7 @@ describe('the fossils as a feature', () => {
     expect(cards[1]?.related?.map((step) => step.label)).toEqual([
       'How was this dated? Fossils in their layers',
       'The climate then',
-      expect.stringMatching(/^Search Australian museums for /),
+      expect.stringMatching(/^Search fossil collections for /),
     ]);
     cards[1]?.related?.[1]?.run();
     const update = change.mock.calls[0]?.[0] as (state: typeof on) => typeof on;

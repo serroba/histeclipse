@@ -202,7 +202,7 @@ export function createLifeEvidence(base: string, fetchJson: Fetch): Evidence {
       gallery,
       subject.sites.length ? preview(node.name) : null,
       subject.sites.length
-        ? button('life-other', 'Search Australian museums for ' + node.name, () => {
+        ? button('life-other', 'Search fossil collections for ' + node.name, () => {
             openAustralianMuseums({ base, fetchJson }, node.name);
           })
         : null,
