@@ -114,6 +114,41 @@ it('keeps the fossil and molecular disagreement visible for each Myotis study', 
   expect(view?.root.querySelector('.life-node-dates')).toBe(dates);
 });
 
+it.each([
+  ['Mammalia', 'First branching within the group', 'Split from'],
+  ['Ornithorhynchidae', 'Split from Tachyglossidae', 'First branching within the group'],
+  ['Metatheria', 'Split from its nearest relatives', 'Split from undefined'],
+  ['Myzopodidae', 'Split from the rest of Yangochiroptera', 'Split from Yangochiroptera'],
+])(
+  'reports only the available molecular events and relatives for %s',
+  async (name, present, absent) => {
+    const root = await evidence(mammals, find(mammals, name), 60);
+    const dates = root?.querySelector('.life-node-dates');
+    expect(dates?.textContent).toContain(present);
+    expect(dates?.textContent).not.toContain(absent);
+  },
+);
+
+it('clears the previous temperature when the next site has no climate data', async () => {
+  const view = await load(mammals, find(mammals, 'Cimexomys'));
+  view?.update(70);
+  expect(view?.root.textContent).toContain('Climate from');
+  view?.update(65);
+  expect(view?.root.textContent).toContain('54° N, 82° W');
+  expect(view?.root.textContent).not.toContain('°C');
+  expect(view?.root.textContent).not.toContain('Climate from');
+});
+
+it('keeps museum photos mounted while scrubbing within the same region', async () => {
+  const view = await load(dinosaurs, rex);
+  view?.update(70);
+  const photo = view?.root.querySelector('.life-museum img');
+  expect(photo).toBeTruthy();
+  view?.update(80);
+  expect(view?.root.querySelector('.life-museum img')).toBe(photo);
+  expect(view?.root.textContent).toContain('82.5 to 77.5 million years ago');
+});
+
 it('loads on demand, shares pending files and retries only the failed catalogue', async () => {
   let missing = true;
   const request = vi.fn((url: string) => {

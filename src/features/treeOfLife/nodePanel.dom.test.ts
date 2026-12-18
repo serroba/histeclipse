@@ -87,6 +87,23 @@ it('identifies an internal node without assigning it a descendant’s site or ag
   expect(p.root.hidden).toBe(true);
 });
 
+it('opens the root without an enrichment provider and never labels a rounded zero age as living', () => {
+  const recent = parseLineages(
+    JSON.parse(readFileSync('public/data/time-tree/mammals.json', 'utf8')),
+  );
+  const panel = nodePanel(
+    { base: '/', fetchJson: get },
+    () => ({ lineages: recent, picked: -1, at: 0 }),
+    vi.fn(),
+  );
+  panel.open.click();
+  expect(panel.root.querySelector('h3')?.textContent).toBe('Mammalia');
+  expect(panel.root.querySelector('.node-ancestry')).toBeNull();
+  expect(panel.root.querySelector('.node-dating')).toBeNull();
+  expect(panel.root.textContent).toContain('0 Ma interval');
+  expect(panel.root.textContent).not.toContain('Today');
+});
+
 it('keeps the photograph in place when a site or interval changes', async () => {
   const p = setup();
   const picked = index('Tyrannosaurus');

@@ -37,6 +37,11 @@ it('projects finds, exposes dates without a pointer and distinguishes a gap from
   const select = vi.fn();
   const view = createDepthView(select);
   const { canvas, context } = mockCanvas(view.root);
+  const touch = new Event('touchend', { cancelable: true });
+  canvas.dispatchEvent(touch);
+  expect(touch.defaultPrevented).toBe(true);
+  canvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home' }));
+  expect(context.fillRect).not.toHaveBeenCalled();
   view.prepare(now);
   view.draw(now);
   expect(context.fillRect).toHaveBeenCalledWith(0, 0, 400, 350);
