@@ -84,7 +84,7 @@ it('projects finds, exposes dates without a pointer and distinguishes a gap from
   canvas.dispatchEvent(new WheelEvent('wheel', { deltaY: -2000 }));
   canvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
   const all = { ...now, picked: -1 };
-  view.prepare(all);
+  const whole = view.prepare(all);
   view.draw(all);
   canvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home' }));
   view.draw(all);
@@ -92,7 +92,9 @@ it('projects finds, exposes dates without a pointer and distinguishes a gap from
     expect.arrayContaining(['T', 'J', 'K']),
   );
   expect(view.root.textContent).toContain('Sample · 48');
-  expect(view.root.querySelectorAll('option')).toHaveLength(49);
+  expect(picker.querySelectorAll('optgroup[label="Genera"] option')).toHaveLength(48);
+  expect(picker.querySelectorAll('option')).toHaveLength(whole.branches.length + 1);
+  expect(picker.querySelector('optgroup[label="Groups"]')?.textContent).toContain('Dinosauria');
 });
 
 it('keeps the selected genus in the wider 3D tree over a transparent sky without a fan', () => {
