@@ -1,0 +1,190 @@
+.at-observer .hud > .view-switch.viewpoints,
+.at-observer .hud > :not(:where(h1, .hud-tools, .observer-heading)),
+.at-observer .sky-label.is-compass,
+.sky .observer-skyline[hidden] {
+  display: none;
+}
+
+.at-observer > .hud {
+  padding: 13px 16px;
+  max-height: none;
+  overflow: visible;
+  width: min(570px, calc(100% - 32px));
+  background: linear-gradient(110deg, #050913e8, #080d19b0);
+  border-color: #60709040;
+}
+
+.at-observer .hud h1 {
+  padding: 0;
+}
+.observer-heading:not([hidden]) {
+  clear: both;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 10px;
+  line-height: 1.4;
+}
+.observer-location {
+  color: #ffcf89;
+  font-size: clamp(16px, 1.45vw, 22px);
+  font-weight: 600;
+}
+.observer-question {
+  font-size: 14px;
+  color: #dce7fc;
+  text-wrap: balance;
+}
+.at-observer .sky-guide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: #72e5dc;
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+  fill: none;
+  filter: drop-shadow(0 0 2px #021b24);
+}
+.at-observer .sky-label.is-mark {
+  color: #8af3ea;
+}
+.at-observer .sky-label.is-mark::before {
+  border-color: #72e5dc;
+}
+.observer-foreground {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.observer-skyline {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.sky .observer-marker {
+  z-index: 3;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid #ffcd86d9;
+  background: transparent;
+  cursor: zoom-in;
+  pointer-events: auto;
+  box-shadow: 0 0 0 6px #ffca7312;
+}
+.observer-marker span {
+  position: absolute;
+  left: 33px;
+  top: 2px;
+  color: #ffda99;
+  font: 600 14px/1.3 system-ui;
+  text-shadow: 0 1px 4px black;
+  white-space: nowrap;
+}
+.observer-marker.label-left span {
+  left: auto;
+  right: 33px;
+}
+.observer-legend {
+  position: absolute;
+  right: 22px;
+  color: #a6b0c1;
+  font-size: 11px;
+  z-index: 3;
+  text-shadow: 0 1px 4px black;
+}
+.observer-controls:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 7px;
+  align-items: center;
+  margin-top: 8px;
+  border-top: 1px solid #42506555;
+  padding-top: 8px;
+}
+.study-bar .observer-controls :is(button, select) {
+  border: 1px solid #405573;
+  border-radius: 18px;
+  min-height: 36px;
+  font-size: 13px;
+  padding: 5px 14px;
+}
+.study-bar .observer-controls button:last-of-type {
+  color: #88e2df;
+}
+.study-bar .observer-controls button[aria-pressed='true'] {
+  border-color: #bd9958;
+  color: #ffca7d;
+}
+.observer-status {
+  color: #efcf9a;
+  margin-left: auto;
+  font-size: 14px;
+}
+.observer-direction {
+  flex-basis: 100%;
+  color: #9caec8;
+  font-size: 12px;
+}
+
+@media (max-width: 850px) {
+  .observer-controls:not([hidden]) {
+    gap: 4px;
+    justify-content: space-between;
+  }
+  .study-bar .observer-controls :is(button, select) {
+    font-size: 12px;
+    padding: 3px 9px;
+  }
+  .observer-status {
+    font-size: 12px;
+    margin-left: 0;
+  }
+  .observer-question {
+    font-size: 13px;
+  }
+}
+@media (max-width: 560px), (max-height: 520px) {
+  .at-observer > .hud {
+    padding: 7px 10px;
+    width: calc(100% - 16px);
+  }
+  .observer-heading:not([hidden]) {
+    padding-top: 4px;
+    gap: 2px;
+    line-height: 1.25;
+  }
+  .observer-location {
+    font-size: 14px;
+  }
+  .observer-question {
+    font-size: 12px;
+  }
+  .observer-controls:not([hidden]) {
+    margin-top: 4px;
+    padding-top: 4px;
+  }
+  .observer-status {
+    flex-basis: 100%;
+  }
+  .observer-legend {
+    right: 10px;
+    font-size: 10px;
+  }
+  .observer-marker span {
+    font-size: 12px;
+  }
+}
+@media (max-height: 520px) {
+  .observer-question,
+  .observer-direction {
+    display: none;
+  }
+  .observer-status {
+    flex-basis: auto;
+  }
+}

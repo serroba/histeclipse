@@ -43,6 +43,11 @@ export interface UrlSync {
 export function isStep(before: ViewState, after: ViewState): boolean {
   return (
     before.comparison !== after.comparison ||
+    before.investigation?.id !== after.investigation?.id ||
+    before.investigation?.view !== after.investigation?.view ||
+    before.investigation?.candidate !== after.investigation?.candidate ||
+    before.investigation?.chapter !== after.investigation?.chapter ||
+    before.investigation?.reading !== after.investigation?.reading ||
     before.mode !== after.mode ||
     before.view !== after.view ||
     before.focus !== after.focus ||

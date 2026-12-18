@@ -74,7 +74,7 @@ export interface ParseResult {
 const YEAR_RANGE = { min: -9699, max: 9999 } as const;
 
 /** What names a moment or a window in a link: without any, a visit is plain (#1440). */
-const MOMENT_KEYS = ['t', 'ma', 'scale', 'dw', 'yw', 'sel', 'mission'] as const;
+const MOMENT_KEYS = ['t', 'ma', 'scale', 'dw', 'yw', 'sel', 'mission', 'investigation'] as const;
 
 const DATE_PATTERN = /^([+-]?\d{1,6})-(\d{2})-(\d{2})$/;
 const MOMENT_PATTERN = /^([+-]?\d{1,6}-\d{2}-\d{2})(?:T(\d{2}):(\d{2})Z?)?$/;
@@ -133,6 +133,7 @@ export function parseViewState(query: string | URLSearchParams, now: Date): Pars
   if (state.ma === null && MOMENT_KEYS.every((key) => !params.has(key))) {
     state = { ...state, yearsWindow: presetWindow('industrial', PRESENT_YEAR) };
   }
+  state = withoutStaleInvestigation(state);
   // A link that picks an eclipse turns the eclipses on (#634).
   if (state.selection !== null && !state.layers.has('eclipses')) {
     return { state: withEclipse(state, state.selection), warnings };
@@ -140,7 +141,18 @@ export function parseViewState(query: string | URLSearchParams, now: Date): Pars
   return { state, warnings };
 }
 
-export function serializeViewState(state: ViewState): string {
+/** A new eclipse or a journey into deep time takes over the clock. */
+function withoutStaleInvestigation(state: ViewState): ViewState {
+  if (
+    state.investigation &&
+    (state.ma !== null || state.selection || state.lineages || state.comparison)
+  )
+    return { ...state, investigation: null };
+  return state;
+}
+
+export function serializeViewState(view: ViewState): string {
+  const state = withoutStaleInvestigation(view);
   const params = new URLSearchParams();
   params.set('v', String(URL_VERSION));
   params.set('mode', state.mode);

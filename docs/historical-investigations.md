@@ -23,29 +23,60 @@ as evidence before comparing dates.
    connect a sky event to the event being dated. Keep related observations
    together so repeated descriptions do not inflate a score.
 
+## Walk through a case
+
+Choose **Explore → People → Babylonian diary** or **Herod’s eclipses**. The
+app starts at the observer's location in the selected year. Drag across the
+sky, tap the Moon to magnify it, or choose **Horizon** to look back toward
+the rooftops. The skylines illustrate the viewpoint. They play no part in
+the visibility tests.
+
+**Compare** shows both nights. Drag or zoom either sky to adjust both.
+Select a year to put that candidate on the app clock. **Stand here** puts
+you in its sky. **Earth** returns to the globe. Pull the person upward
+from the observing site to raise the two skies, or tap to complete the
+motion. **World timeline** keeps the selected place and instant and
+restores the usual time controls.
+
+Use **Copy link** to share the view, candidates, clock and selected reading.
+An investigation is part of the app's URL. Browser Back steps through its
+views. Playback updates the current entry. Old `#investigations/` links
+still open the corresponding view.
+
 ## Where to extend the app
 
-- Use `createGuide(id, chapters)` in `src/features/records/guide.ts` for
-  shareable chapters. When adding a second case, route the investigation
-  slug to one active guide and give readers a choice in Explore.
-- For a pair of bodies, `nightRange` in `src/features/records/dateSensitivity.ts`
-  accepts an observer, sunset date, ΔT trial and offset test. Check visibility
-  separately. The scan covers the entire night, including twilight.
-- The paired camera and clock live in `nightViews.ts` and `nightPlayer.ts`.
-  The Jerusalem comparison in `eclipsePlayer.ts` reuses the sky panes,
-  camera input and playback clock. Keep the time alignment explicit. Elapsed minutes since sunset and minutes from eclipse maximum
-  answer different questions.
-- `longitudeGuide` draws a constant ecliptic longitude. A new record may
-  require a different overlay. Keep the Babylonian cubit, alternative month
-  starts and night 8 correction local to VAT 4956.
+1. Register the case's ID, candidate years, initial alignment and validation
+   of any extra URL fields in `src/state/investigation.ts`. The historical
+   slug `jerusalem` identifies the diary observed in Babylon. The question
+   being dated is the destruction of Jerusalem. Add the entry point in
+   `src/features/explore/index.ts`.
+2. Add a factory to `studyCases` in `src/features/records/studyCase.ts`.
+   A case provides two candidate frames at the same slider position. Each
+   frame carries the site, exact UT, local civil date, Moon direction,
+   camera aim, sky moment, evidence marks and verdict. A clock aligned to
+   sunset ends at the first sunrise. Keep the two absolute times distinct.
+   For a pair of bodies, `nightRange` in `dateSensitivity.ts` accepts a
+   place, sunset date, ΔT trial and offset test. Test visibility separately.
+3. Supply the case's sources and interpretation in `studyEvidence.ts`.
+   The diary uses `longitudeGuide` for its target. Its cubit, month starts
+   and night 8 correction belong to this record. An eclipse uses phase
+   and shadow depth. Introduce any different observation controls in
+   `studyBar.ts`. A daily chronology also needs a day limit, a civil date
+   function and event lanes like `dayTracks.ts`.
+4. Reuse `study.ts` for app navigation and clock changes, `observer.ts` for
+   the app sky, and `lift.ts` and `liftSkies.ts` for the shared globe and
+   two cameras. Life and the historical investigations both use
+   `src/ui/horizonMotion.ts`. Check the observation model against known
+   values separately from testing the gestures, shared URL and transitions
+   in a browser.
 
 ## Which eclipse could Josephus have described?
 
-Open `/#investigations/herod` to see both skies together.
-The six-hour comparison starts at greatest eclipse. Select **Start** and
-**Play** to replay from three hours before maximum. Select **Time since
-sunset** to compare the same interval into each night until the first
-sunrise. Dates change at local mean midnight. The clocks use Jerusalem’s
+Open `/?investigation=herod:compare` to see both skies together.
+The six-hour comparison starts at greatest eclipse. Move the slider to
+the left edge and select **Play** to replay from three hours before
+maximum. Select **From sunset** to compare the same interval into each
+night until the first sunrise. Dates change at local mean midnight. The clocks use Jerusalem’s
 longitude (35.235° E) and the app’s ΔT model.
 
 The phase label uses the same shadow cone as the Moon renderer. The
@@ -68,6 +99,12 @@ evening for playback from each instant.
 | ------------ | ---------------- | ----------------- | ------- |
 | 04813        | 13 March 4 BCE   | −3                | Partial |
 | 04821        | 10 January 1 BCE | 0                 | Total   |
+
+**Days to Passover** advances the two calendars by the same number of days.
+Select an event to read the passage summary. Try **Shorter example** or
+**Edit durations** to see which conclusions depend on the estimates.
+The day view lights Earth at local mean noon for orientation. It assigns
+no time of day to the events. **Sky** restores the observing night.
 
 ### Visibility from 8 through 1 BCE
 

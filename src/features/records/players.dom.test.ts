@@ -2,13 +2,12 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import catalogue from '../../../public/data/sky.json' with { type: 'json' };
 import { testSky } from '../../tablets/testSky';
-import type { JourneyContext } from './journey';
-import { defaultViewState } from '../../state/viewState';
-import { createNightPlayer } from './nightPlayer';
-import { eclipsePlayer } from './eclipsePlayer';
-import { investigations, jerusalemStage } from './investigations';
-import { jerusalemGuide } from './jerusalem';
-
+import { createStore } from '../../state/store';
+import { defaultViewState, initialInvestigation, type Investigation } from '../../state/viewState';
+import { recordBanner } from './recordBanner';
+import { studyCases } from './studyCase';
+import { createStudy } from './study';
+import { investigations, type StudyContext } from './investigations';
 // Keep the real ephemerides, sky controls and clocks. Only replace the WebGL canvas.
 vi.mock('../../sky/skyScene', () => ({
   createSkyScene: (field: HTMLElement) => ({
@@ -33,9 +32,26 @@ vi.mock('../../sky/skyScene', () => ({
   }),
 }));
 
-function context() {
-  return {
-    openView: vi.fn(),
+function setup() {
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+  const store = createStore(defaultViewState(new Date()));
+  const root = document.createElement('div');
+  const bottom = document.createElement('div');
+  const hud = document.createElement('div');
+  const container = document.createElement('div');
+  root.append(hud, container, bottom);
+  document.body.append(root);
+  const notify = vi.fn<(message: string, retry: () => void) => void>();
+  const context = {
+    root,
+    store,
+    notify,
+    layout: () => ({ hud, bottom }),
+    stop: vi.fn(),
+    join: vi.fn(),
+    flush: vi.fn(),
+    globe: { setCamera: vi.fn(), addLayer: () => ({ update: vi.fn() }) },
+    sky: { container, setMarks: vi.fn(), setMoment: vi.fn(), setInsets: vi.fn() },
     base: '/',
     fetchJson: () => Promise.resolve(Response.json(catalogue)),
     deltaT: () => ({
@@ -47,11 +63,24 @@ function context() {
       loadPlanets: () => Promise.resolve(testSky.planets),
       planetsSeen: () => [{ name: 'Mars', magnitude: 1, direction: [1, 0, 0] }],
     },
-  } as unknown as JourneyContext;
+  } as unknown as StudyContext;
+  return { context, store, root, notify };
+}
+async function mounted(id: Investigation['id']) {
+  const { context, store, root } = setup();
+  const check = vi.fn();
+  const study = await createStudy(context, testSky, check);
+  store.subscribe((state) => {
+    study.render(state);
+  });
+  study.enter(initialInvestigation(id));
+  return { store, root, check, study };
 }
 afterEach(() => {
   document.body.replaceChildren();
   history.replaceState(null, '', '/');
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
@@ -75,317 +104,205 @@ function scrub(value: string) {
   slider.value = value === 'end' ? slider.max : value;
   slider.dispatchEvent(new Event('input'));
 }
-it('keeps Jerusalem clocks separate through midnight and restores both cameras at peak', async () => {
-  const show = await eclipsePlayer(context(), testSky);
-  show(document.body);
-  const player = find('.night-player');
-  expect(player.textContent).toContain('Total eclipse');
-  click('Start');
-  expect(player.textContent).toContain('9 Jan 1 BCE');
-  expect(player.textContent).toContain('Outside the shadow');
-  scrub('60');
-  expect(player.textContent).toContain('Penumbral eclipse');
-  scrub('240');
-  expect(player.textContent).toContain('60 min after maximum');
-  vi.spyOn(performance, 'now').mockReturnValue(100);
-  let step: FrameRequestCallback = vi.fn();
-  vi.spyOn(window, 'requestAnimationFrame').mockImplementation((fn) => {
-    step = fn;
-    return 42;
-  });
-  click('Wide sky');
-  step(performance.now() + 450);
-  expect(find('.night-field').dataset['look']).toMatch(/"fov":[5-9]\./);
-  step(performance.now() + 1000);
-  expect(find('.night-field').dataset['look']).toContain('"fov":65');
-  click('−');
-  click('+');
-  const field = find('.night-field');
-  field.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
-  const fixed = field.dataset['look'];
-  scrub('250');
-  expect(field.dataset['look']).toBe(fixed);
-  field.dispatchEvent(new CustomEvent('tap', { detail: { body: 'moon' } }));
-  click('−');
-  click('Moon close-up');
-  step(performance.now() + 1000);
-  expect(field.dataset['look']).toContain('"fov":1');
-  choose('Synchronise by', 'sunset');
-  expect(player.textContent).toContain('12 Mar 4 BCE');
+it('keeps the app on the selected night from Jerusalem to both cameras and back', async () => {
+  const { store, root } = await mounted('herod');
+  const first = store.get();
+  expect(first.mode).toBe('sky');
+  expect(first.time.date.year).toBe(-3);
+  expect(root.querySelector('dialog')).toBeNull();
+  click('Compare');
+  expect(find('.lift-pair').textContent).toMatch(/Partial eclipse.*Total eclipse/);
+  click('1 BCE');
+  expect(store.get().time.date.year).toBe(0);
+  choose('Align nights', 'sunset');
+  expect(store.get().investigation?.minute).toBe(0);
   scrub('end');
-  expect(player.textContent).toContain('First sunrise');
+  expect(store.get().investigation?.minute).toBeGreaterThan(600);
+  choose('Align nights', 'peak');
+  scrub('30');
+  expect(find('.study-clock output').textContent).toContain('before');
+  scrub('330');
+  expect(find('.study-clock output').textContent).toContain('after');
   click('Peak');
-  expect(player.textContent).toContain('Entire Moon');
-  player.dispatchEvent(new Event('close'));
-  expect(find('.night-field').hidden).toBe(true);
+  find('[data-year="4"] .lift-visit', HTMLButtonElement).click();
+  expect(store.get().mode).toBe('sky');
+  expect(store.get().time).toEqual(first.time);
+  store.set((s) => ({ ...s, look: { ...s.look, fov: 25 } }));
+  expect(store.get().investigation?.view).toBe('observer');
+  click('Earth');
+  expect(store.get().mode).toBe('globe');
+  store.set((s) => ({ ...s, location: null }));
+  await Promise.resolve();
+  expect(store.get().investigation).toBeNull();
+  expect(root.classList.contains('in-study')).toBe(false);
 });
-
-it('shares look direction and zoom, then switches between calendar readings and years', async () => {
-  const player = await createNightPlayer(context(), testSky);
-  player.open('both', false);
-  const root = find('.night-player');
-  expect(root.textContent).toContain('Wrong side');
-  find('input[type=checkbox]').click();
-  expect(find('.night-fields').classList.contains('hide-tablet')).toBe(true);
-  player.open('both', true);
-  expect(root.textContent).toContain('Fits the distance');
-  choose('Follow a body', 'Mars');
-  expect(root.textContent).toContain('Mars');
-  choose('Follow a body', '');
-  click('Wide sky');
-  click('−');
-  click('+');
-  const field = find('.night-field');
-  for (const key of ['Enter', 'ArrowDown', 'ArrowRight'])
-    field.dispatchEvent(new KeyboardEvent('keydown', { key }));
-  for (const detail of [null, { body: 'sun', azimuth: 90, altitude: 5 }, { body: 'moon' }])
-    field.dispatchEvent(new CustomEvent('tap', { detail }));
-  const look = JSON.parse(field.dataset['look'] ?? '{}') as { azimuth: number; altitude: number };
-  for (const detail of [
-    { ...look, fov: 10 },
-    { ...look, altitude: look.altitude + 1, fov: 10 },
-    { azimuth: 20, altitude: 20, fov: 12 },
-  ])
-    field.dispatchEvent(new CustomEvent('look', { detail }));
-  expect(field.dataset['look']).toContain('"azimuth":20');
-  scrub('end');
-  expect(root.textContent).toContain('First sunrise');
-  choose('Candidate year', '588');
-  scrub('end');
-  expect(root.textContent).toContain('Sunrise');
-  click('Sunset');
-  choose('Nisannu night', '9');
-  choose('Candidate year', '568');
-  choose('Nisannu night', '8');
-  expect(root.textContent).toContain('29 Apr 568 BCE');
-  click('Back to guide');
+it('changes the day in both timelines, keeps edits, and restores the original night', async () => {
+  const { store } = await mounted('herod');
+  const original = store.get().time;
+  click('Evidence');
+  expect(find('.case-body').textContent).toContain('Josephus');
+  click('Days to Passover');
+  scrub('29');
+  expect(store.get().investigation?.day).toEqual(29);
+  expect(store.get().time).not.toEqual(original);
+  click('Edit durations');
+  const field = find('.pass-event input', HTMLInputElement);
+  field.value = '7';
+  field.dispatchEvent(new Event('input'));
+  expect(store.get().investigation?.durations).toContain(7);
+  expect(find('.pass-event input')).toBe(field);
+  find('.pass-choices button', HTMLButtonElement).click();
+  expect(store.get().investigation?.durations).toBeUndefined();
+  click('Sky');
+  expect(store.get().time).toEqual(original);
+  click('World timeline');
+  expect(store.get().mode).toBe('sky');
+  expect(store.get().investigation).toBeNull();
 });
-
-it.each(['Babylon', 'Jerusalem'])(
-  '%s pauses at both ends, restarts and can reverse mid-playback',
-  async (city) => {
-    if (city === 'Babylon') {
-      const player = await createNightPlayer(context(), testSky);
-      player.open('both', false);
-    } else {
-      const show = await eclipsePlayer(context(), testSky);
-      show(document.body);
-    }
-    const slider = find('input[type=range]', HTMLInputElement);
-    let tick: FrameRequestCallback = vi.fn();
-    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((fn) => {
-      tick = fn;
-      return 42;
-    });
-    choose('Playback speed', '60');
-    scrub(String(Number(slider.max) - 1));
-    click('Play');
-    tick(performance.now() + 250);
-    expect(slider.value).toBe(slider.max);
-    click('Play');
-    tick(performance.now() + 120);
-    expect(Number(slider.value)).toBeLessThan(10);
-    click('Pause');
-    click('Reverse');
-    scrub('1');
-    click('Play');
-    tick(performance.now() + 250);
-    expect(slider.value).toBe('0');
-    click('Play');
-    expect(slider.value).toBe(slider.max);
-    click('Reverse');
-    click('Pause');
-    document.dispatchEvent(new Event('visibilitychange'));
-    click('Play');
-    vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
-    document.dispatchEvent(new Event('visibilitychange'));
-    expect(find('.night-row').textContent).toContain('Play');
-    if (city === 'Babylon') click('Back to guide');
-    else find('.night-player').dispatchEvent(new Event('close'));
-  },
-);
-it('retries failed skies and keeps a pending load from opening over another chapter', async () => {
-  const ctx = context();
-  const fetchJson = vi.fn(ctx.fetchJson).mockRejectedValueOnce(new Error('offline'));
-  const { guide } = investigations(
-    { ...ctx, fetchJson, ephemerides: { ...ctx.ephemerides, moon: () => null } },
-    vi.fn(),
-  );
-  document.body.append(guide.dialog);
-  guide.open();
-  click('Look up from Babylon');
-  await vi.waitFor(() => {
-    expect(guide.dialog.textContent).toContain('Could not open the sky over Babylon');
-  });
-
-  click('Look up from Babylon');
-  click('Explore the evidence →');
-  await vi.waitFor(() => {
-    expect(find('.night-player', HTMLDialogElement).open).toBe(false);
-  });
-  guide.open();
-  click('Look up from Babylon');
-  await vi.waitFor(() => {
-    expect(find('.night-player', HTMLDialogElement).open).toBe(true);
-  });
-  click('Back to guide');
-  history.replaceState(null, '', '#investigations/jerusalem/unknown');
-  guide.followLink();
-  expect(guide.dialog.textContent).toContain('When was Jerusalem destroyed?');
-  history.replaceState(null, '', '/');
-  guide.followLink();
-  expect(guide.dialog.open).toBe(false);
+it('synchronises the night and pauses on scrubbing, timeline changes and the end', async () => {
+  const { store } = await mounted('herod');
+  vi.useFakeTimers();
+  click('Compare');
+  click('▶');
+  vi.advanceTimersByTime(500);
+  expect(store.get().investigation?.minute).toBeGreaterThan(180);
+  click('Ⅱ');
+  scrub('359');
+  click('▶');
+  vi.advanceTimersByTime(500);
+  expect(store.get().investigation?.minute).toBe(360);
+  click('▶');
+  vi.advanceTimersByTime(100);
+  expect(store.get().investigation?.minute).toBeLessThan(3);
+  click('→');
+  vi.advanceTimersByTime(500);
+  expect(store.get().investigation?.minute).toBe(0);
+  click('▶');
+  vi.advanceTimersByTime(100);
+  expect(store.get().investigation?.minute).toBeGreaterThan(357);
+  scrub('172');
+  vi.advanceTimersByTime(500);
+  expect(store.get().investigation?.minute).toBe(172);
+  click('←');
+  click('Days to Passover');
+  click('▶');
+  vi.advanceTimersByTime(600);
+  expect(store.get().investigation?.day).toBeGreaterThan(0);
+  click('Shorter example');
+  expect(find('.study-clock button').getAttribute('aria-label')).toBe('Play');
 });
-it('moves between the two investigations and opens the correct player from each case', async () => {
-  const { guide } = investigations(context(), vi.fn());
-  document.body.append(guide.dialog);
-  const route = (id: string) => {
-    history.replaceState(null, '', '#investigations/' + id);
-    guide.followLink();
-  };
-  route('herod');
-  await vi.waitFor(() => {
-    expect(document.querySelector('.eclipse-player')).toBeTruthy();
-  });
-  const field = find('.eclipse-player .night-field');
-  route('herod/evidence');
-  expect(find('.night-field')).toBe(field);
-  expect(find('main').textContent).toContain('Passover');
-  route('jerusalem');
-  expect(field.hidden).toBe(true);
-  click('Look up from Babylon');
-  await vi.waitFor(() => {
-    expect(document.querySelector('.night-player[open]')).toBeTruthy();
-  });
-  route('jerusalem/unknown');
-  expect(guide.dialog.textContent).toContain('When was Jerusalem destroyed?');
-  route('elsewhere');
-  expect(guide.dialog.open).toBe(false);
-  guide.followLink();
-});
-
 it(
-  'compares the diary readings and returns to the original evidence',
+  'compares tablet readings, centres planets and restores the evidence',
   { timeout: 120000 },
   async () => {
-    const check = vi.fn(),
-      visit = vi.fn();
-    const guide = jerusalemGuide(
-      () => Promise.resolve(testSky),
-      check,
-      visit,
-      jerusalemStage(context(), () => Promise.resolve(testSky)),
-    );
-    document.body.append(guide.dialog);
-    guide.open();
-    click('Explore the evidence →');
-    click('Compare the skies →');
-    find('input').click();
-    find('input').click();
+    const { store, check } = await mounted('jerusalem');
+    expect(store.get().years).toBe('babylonian');
+    click('Compare');
+    const pair = find('.lift-pair');
+    expect(pair.textContent).toContain('10 May 588 BCE');
+    choose('Centre both skies on', 'Mars');
+    choose('Nisannu night', '8');
+    expect(store.get().investigation?.reading).toBe(8);
+    expect(pair.textContent).toContain('Too far west');
+    click('Tablet');
+    expect(pair.textContent).not.toContain('target');
+    click('Tablet');
+    scrub('end');
+    expect(pair.textContent).toContain('below horizon');
+    click('Evidence');
+    click('Explore the evidence');
+    click('Compare the skies');
+    const eighth = find('.case-body input', HTMLInputElement);
+    expect(eighth.checked).toBe(true);
+    eighth.click();
+    expect(store.get().investigation?.reading).toBe(9);
+    find('.case-body input', HTMLInputElement).click();
     await vi.waitFor(() => {
-      expect(guide.dialog.textContent).toContain('10 May 588 BCE');
-    });
-    click('Enter sky');
-    expect(visit).toHaveBeenCalledWith(588, false);
-    find('input').click();
-    await vi.waitFor(() => {
-      expect(guide.dialog.textContent).toContain('Too far west');
+      expect(find('.case-body').textContent).toContain('Too far west');
     });
     click('Play both skies together');
-    expect(visit).toHaveBeenCalledWith('both', true);
-    click('Check the other records →');
+    expect(store.get().investigation).toMatchObject({ view: 'compare', reading: 8 });
+    click('Evidence');
     await vi.waitFor(() => {
-      expect(guide.dialog.textContent).toContain('20 of 21 fit');
+      expect(find('.case-body').textContent).toContain('Too far west');
     });
-    click('Test the assumptions →');
+    click('Enter sky');
+    expect(store.get().investigation).toMatchObject({ view: 'observer', candidate: 588 });
+    click('Evidence');
+    click('Check the other records');
+    await vi.waitFor(() => {
+      expect(find('.case-body').textContent).toContain('20 of 21 fit');
+    });
+    click('Test the assumptions');
     click('Test the May dates');
     click('Inspect all 21 records');
     expect(check.mock.calls).toEqual([[true], [false]]);
-    click('What can we conclude? →');
-    click('← Back');
-    click('Close');
-    expect(guide.dialog.open).toBe(false);
+    click('What can we conclude?');
+    click('Back');
+    expect(find('.case-body').dataset['chapter']).toBe('assumptions');
   },
 );
-
-it('retries Jerusalem after a failed Babylon load and follows its evidence link', async () => {
-  const ctx = context();
-  const fetchJson = vi
-    .fn(ctx.fetchJson)
-    .mockRejectedValueOnce(new Error('offline'))
-    .mockRejectedValueOnce(new Error('offline'));
-  const { guide } = investigations(
-    { ...ctx, fetchJson, ephemerides: { ...ctx.ephemerides, moon: () => null } },
-    vi.fn(),
-  );
-  document.body.append(guide.dialog);
-  guide.open();
-  click('Look up from Babylon');
-  await vi.waitFor(() => {
-    expect(guide.dialog.textContent).toContain('Could not open the sky over Babylon');
-  });
-  history.replaceState(null, '', '#investigations/herod');
-  guide.followLink();
-  await vi.waitFor(() => {
-    expect(find('main').textContent).toContain('Could not open the sky over Jerusalem');
-  });
-  click('Retry sky');
-  history.replaceState(null, '', '#investigations/herod/evidence');
-  guide.followLink();
-  await vi.waitFor(() => {
-    expect(find('.eclipse-player').isConnected).toBe(true);
-  });
-  expect(find('main').textContent).toContain('Passover');
-});
-
-it('withholds an eclipse visibility claim if the Moon is below the horizon', async () => {
-  const show = await eclipsePlayer(context(), {
-    ...testSky,
-    moon: {
-      position: (tt) => {
-        const [x, y, z] = testSky.moon.position(tt);
-        return [-x, -y, -z];
-      },
-    },
-  });
-  show(document.body);
-  expect(find('.night-result').textContent).toContain('Moon below horizon');
-  expect(find('.night-result').textContent).toContain('Not visible');
-  find('.night-player').dispatchEvent(new Event('close'));
-});
-
-it('uses the chosen local night and preserves the comparison on browser Back', async () => {
-  let query = '';
-  const { guide } = investigations(
+it('withholds an eclipse visibility claim if the Moon is below the horizon', () => {
+  const { context } = setup();
+  const model = studyCases.herod(
     {
-      ...context(),
-      store: { get: () => defaultViewState(new Date()), set: vi.fn() },
-      openView: (change) => {
-        query = change('');
+      ...testSky,
+      moon: {
+        position: (tt) => {
+          const [x, y, z] = testSky.moon.position(tt);
+          return [-x, -y, -z];
+        },
       },
     },
-    vi.fn(),
+    context.ephemerides,
   );
-  document.body.append(guide.dialog);
-  history.replaceState(null, '', '#investigations/herod');
-  guide.followLink();
-  await vi.waitFor(() => {
-    expect(find('.night-field')).toBeTruthy();
+  const first = model.frames(initialInvestigation('herod'))[0];
+  expect(first?.phase).toBe('Moon below horizon');
+  expect(first?.detail).toBe('Not visible');
+});
+it('translates earlier links and retries after a failed load', async () => {
+  const { context, store, notify } = setup();
+  const fetchJson = vi.fn(context.fetchJson).mockRejectedValueOnce(new Error('offline'));
+  const studies = investigations({ ...context, fetchJson }, vi.fn());
+  store.subscribe((state) => {
+    studies.render(state);
   });
-  expect(guide.dialog.open).toBe(false);
-  scrub('165');
-  choose('Eclipse to explore', '1');
-  click('Earth');
-  expect(query).toContain('mode=globe&t=0000-01-09T22:56Z');
-  expect(document.querySelector('main')).toBeNull();
-  history.replaceState(null, '', '#investigations/herod');
-  window.dispatchEvent(new PopStateEvent('popstate'));
+  history.replaceState(null, '', '#investigations/herod/timelines');
+  studies.followLinks();
+  await vi.waitFor(() => {
+    expect(notify).toHaveBeenCalled();
+  });
+  expect(store.get().investigation).toBeNull();
+  notify.mock.calls[0]?.[1]();
+  await vi.waitFor(() => {
+    expect(find('.day-tracks').textContent).toContain('Passover');
+  });
+  expect(location.hash).toBe('');
+  expect(store.get().investigation?.view).toBe('days');
+  history.replaceState(null, '', '#investigations/jerusalem/tablet');
   window.dispatchEvent(new HashChangeEvent('hashchange'));
-  await vi.waitFor(() => {
-    expect(find('input', HTMLInputElement).value).toBe('165');
+  expect(find('.case-body').dataset['chapter']).toBe('tablet');
+  studies.open('herod');
+  expect(store.get().investigation?.view).toBe('observer');
+});
+it('does not reclaim the screen after leaving during a pending load', async () => {
+  const { context, store, root } = setup();
+  const studies = investigations(context, vi.fn());
+  store.subscribe((state) => {
+    studies.render(state);
   });
-  choose('Eclipse to explore', '4');
-  click('Sky');
-  expect(query).toContain('mode=sky&t=-0003-03-13T00:28Z');
-  expect(query).toContain('loc=31.7780,35.2350');
+  studies.open('herod');
+  store.set((s) => ({ ...s, investigation: null }));
+  await vi.waitFor(() => {
+    expect(root.querySelector('.night-loading')).toBeNull();
+  });
+  expect(root.classList.contains('in-study')).toBe(false);
+});
+
+it('keeps the return action separate from clearing an individual tablet record', () => {
+  const { banner, mark, text, back, close } = recordBanner();
+  expect(banner.hidden).toBe(true);
+  expect(banner.contains(mark) && banner.contains(text)).toBe(true);
+  expect(back.textContent).toBe('Back to the tablet');
+  expect(close.getAttribute('aria-label')).toBe('Stop pointing out the record');
 });

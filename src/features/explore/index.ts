@@ -13,7 +13,7 @@ import type { ViewOpener } from '../../explore/open';
 import { subjectQuery } from '../../explore/subjects';
 import { jumpQuery } from '../../explore/timeJump';
 import { PRESENT_YEAR } from '../../time/present';
-import type { ViewState } from '../../state/viewState';
+import type { Investigation, ViewState } from '../../state/viewState';
 import { createExplorePanel } from './explorePanel';
 import { createFitLine } from './fitLine';
 import { createTimeDialog } from './timeDialog';
@@ -27,7 +27,7 @@ export interface ExploreContext {
   /** The famous eclipses' button: Explore lists them under Space (#724). */
   readonly famous: HTMLElement;
   readonly exoplanets: () => void;
-  readonly investigation: () => void;
+  readonly investigation: (id: Investigation['id']) => void;
   /**
    * The animals' finder: its button, as Explore lists an animal's story under Life; and the
    * layers its stories are told through, which end as a destination begins (#1612).
@@ -102,14 +102,7 @@ function entries(context: ExploreContext) {
       questions: ['Which nearby stars have planets?'],
       open: context.exoplanets,
     },
-    {
-      id: 'jerusalem',
-      topic: 'people',
-      label: 'Historical investigations',
-      description: 'Compare two dates for a Babylonian diary using the Moon and planets.',
-      questions: ['When was Jerusalem destroyed?'],
-      open: context.investigation,
-    },
+    ...investigations(context),
     {
       id: 'famous-eclipses',
       topic: 'space',
@@ -141,6 +134,31 @@ function entries(context: ExploreContext) {
       questions: ['How are we related to other mammals?'],
       open: () => {
         context.tree.openTreeAt(() => undefined);
+      },
+    },
+  ] as const;
+}
+
+function investigations(context: ExploreContext) {
+  return [
+    {
+      id: 'jerusalem',
+      topic: 'people',
+      label: 'Babylonian diary',
+      description: 'Compare two dates for a Babylonian diary using the Moon and planets.',
+      questions: ['When was Jerusalem destroyed?'],
+      open: () => {
+        context.investigation('jerusalem');
+      },
+    },
+    {
+      id: 'herod',
+      topic: 'people',
+      label: 'Herod’s eclipses',
+      description: 'Compare two nights over Jerusalem and the time left before Passover.',
+      questions: ['Which eclipse came before Herod’s death?'],
+      open: () => {
+        context.investigation('herod');
       },
     },
   ] as const;

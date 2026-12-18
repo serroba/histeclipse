@@ -123,7 +123,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
   );
   // Time's playing, kept by the years and deep time and asked of by the parts (#606).
   const time = lateTimeline(540);
-  // The Moon's and the planets' theories, kept by the bodies and asked of by the parts (#606).
   const ephemerides = lateEphemerides();
   // ΔT, loaded with the catalogues before anything is drawn (#606).
   const clock = lateDeltaT();
@@ -151,7 +150,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
     togglePanels: panels.toggle,
     marks: (state) => records.marks(state),
   });
-  // The impacts' paths (#304): the craters and today's coasts, loaded when opened, code too (#220).
   const impactPathsSheet = lazyImpactPaths(
     (craters) => {
       store.set((state) => ({ ...state, craters }));
@@ -173,9 +171,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     whySheet.mark('impacts', 'Impact craters'),
     notify,
   );
-  // The Sources list: the whys of what is on screen now.
   const sources = createSourcesList(whySheet);
-  // The Layers panel (#451): what each layer says and offers, as the parts have it now.
   const layersPanel = mountLayersPanel({
     ...partContext,
     step: () => {
@@ -274,15 +270,25 @@ export async function startApp(root: HTMLElement): Promise<void> {
     },
   });
   const life = mountLife({ ...partContext, globe, deepTime, stories: FINDER_STORIES });
-  // A passage's or a destination's view laid over the reader's, as a step back can undo.
   const opener = viewOpener({ store, deepTime, sync: () => sync, globe });
   const openAnchor = opener.anchor;
   const records = mountRecords({
     ...partContext,
-    openView: opener.query,
-    setSkyMarks: sky.setMarks.bind(sky),
+    root,
+    globe,
+    sky,
+    layout: () => ({ hud, bottom }),
+    stop: () => {
+      deepTime.stopPlay();
+      years.stop();
+    },
+    join: () => {
+      sync.step(true);
+    },
+    flush: () => {
+      sync.flush();
+    },
   });
-  viewSwitch.root.append(records.guide.resume);
   const famous = mountFamous({
     ...partContext,
     eclipsesInYear: (kind, year) =>
@@ -295,7 +301,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
     },
     openTablet: records.open,
   });
-  // The Sun, the Moon, the planets and their moons up close (#449).
   const bodies = mountBodies({
     ...partContext,
     globe,
@@ -341,13 +346,11 @@ export async function startApp(root: HTMLElement): Promise<void> {
     search: texts.search,
     famous: famous.button,
     exoplanets: exoplanets.open,
-    investigation: records.guide.open,
+    investigation: records.investigate,
     animals: life,
     tree: treeOfLife,
   });
-  // Carbon-14 in the air under the years' slider (#270), its curves loaded once the layer is on.
   const datingCard = createDatingCard();
-  // The shower's story (#269, #317): its stage, and its chapters in 3D over the globe.
   const shower = mountShower({
     ...partContext,
     globe,
@@ -447,7 +450,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
       famous.dialog,
       texts.search.dialog,
       records.dialog,
-      records.guide.dialog,
       layersPanel.dialog,
       ...explore.dialogs,
       markerCard.dialog,
@@ -553,11 +555,9 @@ export async function startApp(root: HTMLElement): Promise<void> {
     SolarCatalog.load(`${base}data/solar/`, fetchJson),
   ]);
   clock.bind(deltaT);
-  records.guide.followLink();
   const sync = createUrlSync(browserUrlWriter(window.location, window.history));
   famous.load();
 
-  // A marker tapped, or named by a passage opened (#1233): a feature's, or a crater's.
   globe.onMarkerPick(features.pick);
   opener.onPick(features.pick);
   opener.onPick(life.pick);
@@ -725,5 +725,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
     flyTo: globe.flyTo.bind(globe),
   });
   followHistory({ window, store, sync, globe });
+  records.followLinks();
   followFindHistory(window, markerCard.dialog, features.pick);
 }

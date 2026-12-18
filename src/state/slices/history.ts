@@ -3,6 +3,8 @@
  * and a past state whose eclipses the year bar picks out.
  *
  * In a link:
+ * - `investigation` names an observer's case, view, year and elapsed time. The remaining
+ *   fields specify the schedule or tablet reading (see `investigation.ts`).
  * - `borders` is whose borders of past states the empires layer draws: `cliopatria`
  *   (absent), `ohm` (OpenHistoricalMap) or `both`.
  * - `seen` names a past state, as Cliopatria names it (`Neo-Babylonian Empire`): the year bar
@@ -11,6 +13,7 @@
  *   (`1854,2026`). Absent means the whole Holocene track.
  */
 
+import { investigationParam, type Investigation } from '../investigation';
 import { choice, type Params } from '../slice';
 import type { YearsWindow } from '../yearsWindow';
 
@@ -19,6 +22,7 @@ export const BORDER_SOURCES = ['cliopatria', 'ohm', 'both'] as const;
 export type BorderSource = (typeof BORDER_SOURCES)[number];
 
 export interface HistoryState {
+  readonly investigation: Investigation | null;
   /** Whose borders the empires layer draws. */
   readonly borders: BorderSource;
   /** A past state (by its name in Cliopatria) whose eclipses the year bar picks out, if any. */
@@ -28,12 +32,14 @@ export interface HistoryState {
 }
 
 export const HISTORY_DEFAULTS: HistoryState = {
+  investigation: null,
   borders: 'cliopatria',
   seenIn: null,
   yearsWindow: null,
 };
 
 export const HISTORY_PARAMS: Params<HistoryState> = {
+  investigation: investigationParam,
   borders: choice('borders', BORDER_SOURCES, HISTORY_DEFAULTS.borders),
   seenIn: {
     key: 'seen',

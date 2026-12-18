@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { schedule, shortDate, stages } from './passover';
 import { passoverPanel } from './passoverPanel';
 
@@ -32,6 +32,22 @@ it('keeps the stated intervals when other activities share days and rejects inco
     ),
   ).toThrow(RangeError);
 });
+it('keeps the five and seven stated days when a shared schedule contains zeroes', () => {
+  const update = vi.fn();
+  const panel = passoverPanel({ short: false, durations: stages.map(() => 0), update });
+  expect(panel.querySelector('.pass-total')?.textContent).toContain('12 days for the sequence');
+  expect(panel.textContent).toContain('Your schedule uses 0 days');
+  const shift = panel.querySelector('select');
+  if (!shift) throw new Error('Missing Passover shift');
+  shift.value = '1';
+  shift.dispatchEvent(new Event('change'));
+  expect(update).toHaveBeenCalledWith(
+    stages.map((stage) => (stage.stated === true ? stage.days : 0)),
+    [1, 0],
+    undefined,
+  );
+});
+
 it('changes both sequences together, flags a boundary and resets the two calendars', () => {
   const panel = passoverPanel();
   document.body.replaceChildren(panel);

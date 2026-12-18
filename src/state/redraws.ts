@@ -38,6 +38,7 @@ export const DEEP_TIME: Watch = (s) => [
 
 /** The sky view: where and when it is seen from, and what is drawn on it. */
 export const SKY: Watch = (s) => [
+  s.investigation,
   s.mode,
   s.time,
   s.location,

@@ -19,7 +19,7 @@ import { planetNote, skyCaption } from './caption';
 import { momentCache, type SkyMoment } from './moment';
 import { earthVelocity } from '../../sky/horizon';
 import type { Figure } from '../../sky/look';
-import type { SkyMark, SkyScene, SkyTap } from '../../sky/skyScene';
+import type { SkyMark, SkyMoment as SceneMoment, SkyScene, SkyTap } from '../../sky/skyScene';
 import { SKY } from '../../state/redraws';
 import type { GeoPoint, SkyLook, ViewState } from '../../state/viewState';
 import { julianDayNumber } from '../../time/julianDay';
@@ -56,7 +56,8 @@ export interface SkyPart extends MountedPart {
   readonly captions: readonly HTMLElement[];
   /** The space the panels leave free, top and bottom, px. */
   readonly setInsets: (top: number, bottom: number) => void;
-  readonly setMarks: (marks: readonly SkyMark[]) => void;
+  readonly setMarks: SkyScene['setMarks'];
+  readonly setMoment: SkyScene['setMoment'];
   /** A look facing the Sun or the Moon from where the view stands, or null if unknown. */
   readonly aimAt: (state: ViewState, target: AimTarget) => SkyLook | null;
 }
@@ -151,7 +152,7 @@ export function mountSky(context: SkyContext): SkyPart {
     scene.setInsets(insets.top, insets.bottom);
     scene.onTap((tapped) => {
       if (tapped === null) context.togglePanels();
-      else zoomToBody(tapped);
+      else if (!store.get().investigation) zoomToBody(tapped);
     });
     scene.onLookChange((look) => {
       store.set((current) => ({ ...current, look }));
@@ -215,7 +216,7 @@ export function mountSky(context: SkyContext): SkyPart {
     () => context.ephemerides.moon() !== null,
   );
   // The moment the scene was last given, and the scene.
-  let shown: { moment: SkyMoment; scene: SkyScene } | null = null;
+  let shown: { moment: SkyMoment | SceneMoment; scene: SkyScene } | null = null;
 
   function render(state: ViewState): void {
     const inSky = state.mode === 'sky';
@@ -252,7 +253,7 @@ export function mountSky(context: SkyContext): SkyPart {
     scene.setFigures(state.figures);
     scene.setMarks(marks);
     showCulture(state);
-    if (shown?.moment !== now || shown.scene !== scene) {
+    if (!state.investigation && (shown?.moment !== now || shown.scene !== scene)) {
       scene.setMoment({
         horizon: now.horizon,
         jdTT,
@@ -278,8 +279,15 @@ export function mountSky(context: SkyContext): SkyPart {
       insets = { top, bottom };
       scene?.setInsets(top, bottom);
     },
-    setMarks: (marks) => {
-      scene?.setMarks(marks);
+    // A live observation carries fractional minutes. Keep it aligned with the
+    // paired cameras, even though the civil clock displays whole minutes.
+    setMoment: (moment) => {
+      if (!scene || shown?.moment === moment) return;
+      scene.setMoment(moment);
+      shown = { moment, scene };
+    },
+    setMarks: (marks, guide) => {
+      scene?.setMarks(marks, guide);
     },
     aimAt,
   };

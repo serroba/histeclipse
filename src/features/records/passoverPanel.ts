@@ -124,7 +124,13 @@ function explain(trials: Schedule[], used: number): string {
   );
 }
 
-export function passoverPanel(): HTMLElement {
+interface EditorOptions {
+  short: boolean;
+  durations?: readonly number[] | undefined;
+  shifts?: readonly number[] | undefined;
+  update(days: number[], shifts: number[], preset?: boolean): void;
+}
+export function passoverPanel(options?: EditorOptions): HTMLElement {
   const cards = element('div', { class: 'pass-cards' });
   const total = element('strong', { 'aria-live': 'polite' });
   const ends = [element('span'), element('span')];
@@ -134,9 +140,9 @@ export function passoverPanel(): HTMLElement {
   const shifts = candidates.map((c) => calendar(c.year, edit));
   function edit(): void {
     mode.textContent = 'Your estimates';
-    draw();
+    draw(true);
   }
-  function draw(): void {
+  function draw(send = false, preset?: boolean): void {
     const invalid = rows.some(
       ({ input }) => !Number.isInteger(input.valueAsNumber) || !input.validity.valid,
     );
@@ -147,10 +153,10 @@ export function passoverPanel(): HTMLElement {
       for (const node of [...ends, ...rows.flatMap((r) => r.dates)]) node.textContent = '—';
       return;
     }
-    const trials = schedule(
-      rows.map((r) => r.input.valueAsNumber),
-      shifts.map((s) => Number(s.value)),
-    );
+    const durations = rows.map((r) => r.input.valueAsNumber);
+    const adjustments = shifts.map((s) => Number(s.value));
+    const trials = schedule(durations, adjustments);
+    if (send) options?.update(durations, adjustments, preset);
     const used = rows.reduce((sum, r) => sum + r.input.valueAsNumber, 0);
     const scale = Math.max(used, ...trials.map((t) => t.available));
     total.textContent = days(used) + ' for the sequence';
@@ -169,16 +175,20 @@ export function passoverPanel(): HTMLElement {
       if (end) end.textContent = shortDate(trial.passover);
     });
   }
-  function apply(key: 'days' | 'compressed'): void {
+  function apply(key: 'days' | 'compressed', initial = false): void {
     stages.forEach((stage, i) => {
       const row = rows[i];
-      if (row) row.input.value = String(stage[key]);
+      const estimate = initial && stage.stated !== true ? options?.durations?.[i] : undefined;
+      if (row) row.input.value = String(estimate ?? stage[key]);
     });
-    for (const shift of shifts) shift.value = '0';
+    shifts.forEach((shift, i) => {
+      shift.value = String(initial ? (options?.shifts?.[i] ?? 0) : 0);
+    });
     mode.textContent = key === 'days' ? 'Published estimates' : 'Shorter example';
-    draw();
+    if (initial && options?.durations) mode.textContent = 'Your estimates';
+    draw(!initial, key === 'compressed');
   }
-  apply('days');
+  apply(options?.short === true ? 'compressed' : 'days', true);
   const controls = element(
     'div',
     { class: 'pass-choices' },

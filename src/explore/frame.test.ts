@@ -69,7 +69,7 @@ describe('a subject’s time', () => {
   });
 
   it('Given Ancient Australia, When fitted, Then the bar shows 120 to 80 Ma and a tenth more each side (#749, #1078)', () => {
-    const reader = 'cam=1,2,3&yw=1854,2026';
+    const reader = 'cam=1,2,3&yw=1854,2026&investigation=herod:earth';
     expect(
       fitQuery('ma=100&scale=all&layers=plates', reader, { kind: 'ma', from: 120, to: 80 }, 2026),
     ).toBe('cam=1,2,3&ma=100&scale=all&dw=124,76');

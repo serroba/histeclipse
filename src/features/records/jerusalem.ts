@@ -1,8 +1,8 @@
 import { type TabletSky, offsetBetween } from '../../tablets/tabletSky';
 import { element } from '../../ui/dom';
 import { verdictMoment, type Verdict } from './check';
-import { action, createGuide, type Guide, type Stage } from './guide';
-import { herodChapters } from './herodGuide';
+import { action, type Chapter } from './guide';
+
 import { investigation } from './investigation';
 import { civilDateText } from './verdictText';
 
@@ -26,7 +26,7 @@ const note = (text: string) => element('p', { class: 'case-note' }, text);
 
 type Visit = (year: number | 'both', eighth: boolean) => void;
 
-function question(visit: Visit): HTMLElement {
+function question(visit: Visit, nightEight: boolean): HTMLElement {
   return group(
     element(
       'a',
@@ -39,10 +39,10 @@ function question(visit: Visit): HTMLElement {
       'A Babylonian scribe recorded where the Moon and planets appeared among the stars. Could those observations help date the destruction of Jerusalem’s first temple?',
     ),
     action('Look up from Babylon', () => {
-      visit('both', false);
+      visit('both', nightEight);
     }),
     note(
-      'Press Play to watch both skies at the same time after sunset. Follow the Moon or a planet, or drag either sky to look around in both years.',
+      'Press Play to watch both skies at the same time after sunset. Choose either year to stand in Babylon.',
     ),
   );
 }
@@ -112,9 +112,15 @@ function plot(sky: TabletSky, verdict: Verdict, enter: () => void): HTMLElement 
   );
 }
 
-function compare(sky: () => Promise<TabletSky>, visit: Visit): HTMLElement {
+function compare(
+  sky: () => Promise<TabletSky>,
+  visit: Visit,
+  nightEight: boolean,
+  read: (eighth: boolean) => void,
+): HTMLElement {
   const output = element('div', { class: 'case-pair', 'aria-live': 'polite' });
   const eighth = element('input', { type: 'checkbox' });
+  eighth.checked = nightEight;
   const label = element('label', {}, eighth, ' Try the editors’ suggestion of night 8');
   let request = 0;
   async function draw(): Promise<void> {
@@ -146,12 +152,12 @@ function compare(sky: () => Promise<TabletSky>, visit: Visit): HTMLElement {
     }
   }
   eighth.addEventListener('change', () => {
-    void draw();
+    read(eighth.checked);
   });
   void draw();
   return group(
     p(
-      'The 607 BCE argument places the king’s 37th year in 588 BCE. The conventional chronology puts it in 568 BCE. Look 90 minutes after sunset on night 9 in each calendar. Which Moon is west of the star?',
+      'The 607 BCE argument places the king’s 37th year in 588 BCE. The conventional chronology puts it in 568 BCE. Compare the sky 90 minutes after sunset on the selected night in each calendar. Which Moon is west of the star?',
     ),
     note(
       'West is left. The gold ring marks the diary’s target, the white dot is the Moon and the blue star is β Virginis. Only east–west distance is drawn.',
@@ -266,72 +272,69 @@ function conclusion(): HTMLElement {
   );
 }
 
-export function jerusalemGuide(
+export function diaryChapters(
   sky: () => Promise<TabletSky>,
   check: (may: boolean) => void,
   visit: Visit,
-  eclipses: Stage,
-): Guide {
-  return createGuide(
-    'jerusalem',
-    [
-      {
-        slug: 'question',
-        title: 'When was Jerusalem destroyed?',
-        next: 'Explore the evidence',
-        content: () => question(visit),
-      },
-      {
-        slug: 'tablet',
-        title: 'What did the scribe see?',
-        next: 'Compare the skies',
-        content: tablet,
-      },
-      {
-        slug: 'skies',
-        title: 'Which night fits the clue?',
-        next: 'Check the other records',
-        content: () => compare(sky, visit),
-      },
-      {
-        slug: 'evidence',
-        title: 'Does the rest of the diary agree?',
-        next: 'Test the assumptions',
-        content: () => evidence(sky),
-      },
-      {
-        slug: 'assumptions',
-        title: 'Could a different clock or calendar explain it?',
-        next: 'What can we conclude?',
-        content: () =>
-          group(
-            p(
-              'A Babylonian month began when the crescent first appeared. That evening can be uncertain. So can the difference between time measured by Earth’s rotation and the steady clock used to calculate the Moon’s motion. Astronomers call that difference ΔT.',
-            ),
-            p(
-              'For the proposed May 588 BCE calendar, we tried starting the month one day earlier and later. On each of the three nights we tested seven clock settings, up to 23 minutes either side of the estimate.',
-            ),
-            note(
-              'Across all 21 trials the Moon was either too far west or already east. None placed it one cubit west during the night.',
-            ),
-            p(
-              'Try it yourself. Open the May dates and choose “Compare dates and ΔT” below line 3. Close the checker to return here.',
-            ),
-            action('Test the May dates', () => {
-              check(true);
-            }),
-            action('Inspect all 21 records', () => {
-              check(false);
-            }),
+  nightEight: boolean,
+  read: (eighth: boolean) => void,
+): Chapter[] {
+  return [
+    {
+      slug: 'question',
+      title: 'When was Jerusalem destroyed?',
+      next: 'Explore the evidence',
+      content: () => question(visit, nightEight),
+    },
+    {
+      slug: 'tablet',
+      title: 'What did the scribe see?',
+      next: 'Compare the skies',
+      content: tablet,
+    },
+    {
+      slug: 'skies',
+      title: 'Which night fits the clue?',
+      next: 'Check the other records',
+      content: () => compare(sky, visit, nightEight, read),
+    },
+    {
+      slug: 'evidence',
+      title: 'Does the rest of the diary agree?',
+      next: 'Test the assumptions',
+      content: () => evidence(sky),
+    },
+    {
+      slug: 'assumptions',
+      title: 'Could a different clock or calendar explain it?',
+      next: 'What can we conclude?',
+      content: () =>
+        group(
+          p(
+            'A Babylonian month began when the crescent first appeared. That evening can be uncertain. So can the difference between time measured by Earth’s rotation and the steady clock used to calculate the Moon’s motion. Astronomers call that difference ΔT.',
           ),
-      },
-      {
-        slug: 'conclusion',
-        title: 'What does the sky date?',
-        next: 'Start again',
-        content: conclusion,
-      },
-    ],
-    { herod: herodChapters(eclipses, sky) },
-  );
+          p(
+            'For the proposed May 588 BCE calendar, we tried starting the month one day earlier and later. On each of the three nights we tested seven clock settings, up to 23 minutes either side of the estimate.',
+          ),
+          note(
+            'Across all 21 trials the Moon was either too far west or already east. None placed it one cubit west during the night.',
+          ),
+          p(
+            'Try it yourself. Open the May dates and choose “Compare dates and ΔT” below line 3. Close the checker to return here.',
+          ),
+          action('Test the May dates', () => {
+            check(true);
+          }),
+          action('Inspect all 21 records', () => {
+            check(false);
+          }),
+        ),
+    },
+    {
+      slug: 'conclusion',
+      title: 'What does the sky date?',
+      next: 'Start again',
+      content: conclusion,
+    },
+  ];
 }
