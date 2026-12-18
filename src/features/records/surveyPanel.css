@@ -1,0 +1,41 @@
+.eclipse-survey {
+  font-size: 14px;
+}
+.survey-controls {
+  display: flex;
+  gap: 8px;
+}
+.survey-controls select {
+  min-width: 0;
+  flex: 1;
+  font: inherit;
+  color: #ffdb98;
+  background: #15243a;
+  border: 1px solid #465b7b;
+  border-radius: 10px;
+  padding: 10px 6px;
+}
+.eclipse-survey table {
+  font-variant-numeric: tabular-nums;
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  margin-top: 10px;
+  font-size: clamp(12px, 1vw, 14px);
+}
+.eclipse-survey :is(th, td) {
+  border-bottom: 1px solid #30415b;
+  padding: 7px 3px;
+}
+.eclipse-survey thead {
+  color: #acbfdb;
+}
+.eclipse-survey summary {
+  cursor: pointer;
+  color: #ffdb98;
+  padding: 10px 0;
+}
+.featured-night {
+  background: #20334e;
+  color: #ffdb98;
+}

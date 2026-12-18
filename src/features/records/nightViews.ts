@@ -8,11 +8,24 @@ import { element } from '../../ui/dom';
 import type { PartContext } from '../part';
 import { babylonNight, nightFrame, type NightFrame } from './babylonNight';
 
-function pane(year: number, catalogue: Sky, base: string) {
+export interface Pane {
+  year: number;
+  field: HTMLElement;
+  root: HTMLElement;
+  scene: ReturnType<typeof createSkyScene>;
+  look: SkyLook;
+  date: HTMLElement;
+  reading: HTMLElement;
+  status: HTMLElement;
+  gap: HTMLElement;
+  result: HTMLElement;
+}
+export function pane(year: number, catalogue: Sky, base: string, city = 'Babylon'): Pane {
   const field = element('div', {
     class: 'sky night-field',
     tabindex: '0',
-    'aria-label': String(year) + ' BCE sky from Babylon. Drag or use arrow keys to look around.',
+    'aria-label':
+      String(year) + ' BCE sky from ' + city + '. Drag or use arrow keys to look around.',
   });
   const date = element('strong');
   const reading = element('span');
@@ -36,7 +49,6 @@ function pane(year: number, catalogue: Sky, base: string) {
   });
   return { year, field, root, scene, look, date, reading, status, gap, result };
 }
-type Pane = ReturnType<typeof pane>;
 
 function target(frame: NightFrame, name: string) {
   const { horizon, velocity, planets } = frame.moment;
@@ -94,7 +106,7 @@ function renderPane(view: Pane, frame: NightFrame, track: string, fov: number): 
   else view.reading.textContent = body.name + ' · ' + body.altitude.toFixed(1) + '° above horizon';
 }
 
-function linkInput(
+export function linkInput(
   view: Pane,
   point: (look: SkyLook) => void,
   zoom: (fov: number) => void,
@@ -111,8 +123,8 @@ function linkInput(
     if (!tap) return;
     if (tap.body === 'sun') point({ azimuth: tap.azimuth, altitude: tap.altitude, fov: 12 });
     else {
-      follow(tap.body.charAt(0).toUpperCase() + tap.body.slice(1));
       zoom(12);
+      follow(tap.body.charAt(0).toUpperCase() + tap.body.slice(1));
     }
   });
   view.field.addEventListener('keydown', (event) => {
