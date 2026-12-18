@@ -256,7 +256,12 @@ test('Australian museums link a fossil to its source and a genus to the globe @m
   );
   await page.getByRole('button', { name: 'Marsupials', exact: true }).click();
   await expect(page.locator('.life-found')).toContainText('Diprotodon');
-  await expect(page.locator('.life-collection').first()).toContainText('Museums Victoria');
+  const skull = page.locator('.life-collection').first();
+  await expect(skull).toContainText('John Fields · © Australian Museum');
+  await expect(skull.locator('.source-direct')).toHaveAttribute(
+    'href',
+    'https://australian.museum/learn/australia-over-time/extinct-animals/diprotodon-optatum/',
+  );
   await page.getByRole('button', { name: 'Search fossil collections' }).click();
   const dialog = page.getByRole('dialog', { name: 'Australian museums' });
   await expect

@@ -61,6 +61,11 @@ it('keeps the museum catalogue and the GBIF record with each photo, even outside
   expect(root?.textContent).not.toContain('Climate from');
   expect(root?.querySelector('.life-museum a[href*="gbif.org/occurrence/"]')).toBeTruthy();
   expect(root?.querySelector('.life-museum a[href*="creativecommons.org"]')).toBeTruthy();
+  const related = root?.querySelector('.life-collection');
+  expect(related?.textContent).toContain('From the same genus');
+  expect(related?.querySelector('img')?.alt).toContain('Brain cast');
+  expect(related?.textContent).toContain('Robert Jones');
+  expect(related?.textContent).toContain('© Australian Museum');
 });
 
 it('shows the Australian Museum display with the original photo credit and collection search', async () => {
@@ -161,13 +166,19 @@ it('loads on demand, shares pending files and retries only the failed catalogue'
   const [a, b] = await Promise.all([show(dinosaurs, rex), show(dinosaurs, rex)]);
   a?.update(70);
   b?.update(70);
-  expect(request).toHaveBeenCalledTimes(4);
+  // The Sydney gallery already supplies the genus preview for Tyrannosaurus.
+  expect(request.mock.calls.map(([url]) => url).sort()).toEqual([
+    'public/data/life-stories/dinosaurs.json',
+    'public/data/life-stories/museums.json',
+    'public/data/life-stories/pictures.json',
+  ]);
   expect(a).not.toBe(b);
   expect(a?.root.querySelector('.life-museum')).toBeTruthy();
   expect(b?.root.querySelector('.life-lead')).toBeNull();
   missing = false;
+  request.mockClear();
   expect((await show(dinosaurs, rex))?.root.querySelector('.life-lead')).toBeTruthy();
-  expect(request).toHaveBeenCalledTimes(5);
+  expect(request.mock.calls).toEqual([['public/data/life-stories/pictures.json']]);
 });
 
 it('leaves the base record alone if no group catalogue is available', async () => {

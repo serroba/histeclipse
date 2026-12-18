@@ -56,6 +56,7 @@ export function contentSecurityPolicy(html: string): string {
       'https://volcano.si.edu',
       'https://images.phylopic.org',
       'https://api.gbif.org',
+      'https://media.australian.museum/media/dd/',
     ],
     // Telemetry to Honeycomb, and the beacon's reports to Cloudflare.
     'connect-src': ["'self'", 'https://api.honeycomb.io', 'https://cloudflareinsights.com'],

@@ -1,4 +1,5 @@
 import { dinosaurDisplays, dinosaurSpecimens } from './sydneyDinosaurs';
+import { sydneyGallery, sydneyHoldings } from './sydneyGallery';
 import { sydneyFossils } from './sydneyFossils';
 import { AustralianAtlasSchema, AustralianFossilsSchema } from '../data/australianFossils';
 import { getJson, type Fetch } from '../util/fetchJson';
@@ -12,6 +13,11 @@ interface Context {
   fetchJson: Fetch;
 }
 const size = 12;
+
+function sydneyRecords(all: boolean): Hit[] {
+  const images = sydneyGallery();
+  return all ? [...images, ...dinosaurSpecimens(), ...sydneyHoldings()] : images;
+}
 
 function control(label: string, action: () => void): HTMLButtonElement {
   const button = element('button', { type: 'button' }, label);
@@ -34,7 +40,7 @@ function controls() {
   const filter = element(
     'select',
     { 'aria-label': 'Records to show' },
-    element('option', { value: 'photos' }, 'With photos'),
+    element('option', { value: 'photos' }, 'With images'),
     element('option', { value: 'all' }, 'All records'),
   );
   const status = element('span', { role: 'status' });
@@ -168,14 +174,9 @@ export function openAustralianMuseums(
     const all = filter.value === 'all';
     const batches: Promise<Hit[]>[] = [];
     if (include('AM'))
-      batches.push(
-        Promise.resolve([
-          ...sydneyFossils(context.base),
-          ...dinosaurDisplays(),
-          ...(all ? dinosaurSpecimens() : []),
-        ]),
-      );
+      batches.push(Promise.resolve([...sydneyFossils(context.base), ...dinosaurDisplays()]));
     if (include('QM')) batches.push(Promise.resolve([brisbaneTrilobite()]));
+    if (include('AM')) batches.push(Promise.resolve(sydneyRecords(all)));
     if (all && (!place || place.codes.length > 0)) batches.push(records('atlas'));
     if (include('NMV')) batches.push(records(all ? 'catalogue' : 'illustrated'));
     set([]);
