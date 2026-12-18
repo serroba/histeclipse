@@ -124,6 +124,7 @@ export function dataPage(
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     '<title>The data behind histeclipse</title>',
     '<meta name="description" content="Every dataset the site serves: what it is, whom to credit, its terms and its files.">',
+    '<link rel="describedby" href="../llms.txt" type="text/plain">',
     '<link rel="stylesheet" href="data.css">',
     '</head>',
     '<body>',

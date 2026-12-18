@@ -28,6 +28,7 @@ describe('the data page', () => {
   it('opens as a plain page with its own stylesheet and no script', () => {
     expect(page.startsWith('<!doctype html>')).toBe(true);
     expect(page).toContain('<link rel="stylesheet" href="data.css">');
+    expect(page).toContain('rel="describedby" href="../llms.txt"');
     expect(page).not.toContain('<script');
     expect(page).not.toContain('style=');
     expect(DATA_PAGE_CSS).toContain('prefers-color-scheme: dark');
