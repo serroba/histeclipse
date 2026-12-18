@@ -55,6 +55,10 @@ it('opens discoveries in place and keeps the controls out of other views', () =>
   expect(nav.hidden).toBe(true);
   store.set(initial);
   expect(nav.hidden).toBe(false);
+  store.set({ ...initial, layers: new Set(['empires']) });
+  expect(nav.hidden).toBe(true);
+  store.set(initial);
+  expect(nav.hidden).toBe(false);
   nav.remove();
   welcome.remove();
 });

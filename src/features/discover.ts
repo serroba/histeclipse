@@ -102,6 +102,7 @@ export function mountDiscover(
       state.mode === 'globe' &&
       state.focus === 'earth' &&
       state.view === 'free' &&
+      state.layers.size === 0 &&
       !state.life &&
       !state.finds &&
       !state.lineages &&
