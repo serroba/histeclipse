@@ -12,6 +12,7 @@ const allowed = new Set([
   'layers',
   'ma',
   'cam',
+  'projection',
   'dw',
   'scale',
   'lineages',
@@ -27,14 +28,13 @@ export function stopAt(state: ViewState, title: string, find = ''): Stop {
   const params = new URLSearchParams(serializeViewState(state));
   for (const name of [...params.keys()]) if (!allowed.has(name)) params.delete(name);
   if (state.lineages) {
-    for (const name of ['ma', 'dw', 'compare', 'life', 'finds', 'cam', 'scale'])
-      params.delete(name);
+    for (const name of ['ma', 'dw', 'compare', 'life', 'finds', 'scale']) params.delete(name);
     params.set('layers', '');
   }
   return { title: title.slice(0, 140), query: params.toString(), find };
 }
 export function describeStop(stop: Stop): string {
-  const { lineages, ma, comparison } = parseViewState(stop.query, new Date()).state;
+  const { lineages, ma, comparison, projection } = parseViewState(stop.query, new Date()).state;
   const at = lineages?.at ?? ma;
   const view = lineages
     ? (lineages.depth ? '3D tree' : '2D fan') + ' · ' + (lineages.globe ? 'Globe' : 'Map')
@@ -42,10 +42,13 @@ export function describeStop(stop: Stop): string {
       ? 'Shared timeline'
       : stop.find !== ''
         ? 'Specimen'
-        : 'Globe';
+        : projection === 'map'
+          ? 'Map'
+          : 'Globe';
   if (at === null) return view;
   const age = at === 0 ? 'Today' : String(at) + ' Ma';
-  return [view, age, periodAt(at)?.name].filter(Boolean).join(' · ');
+  const label = !lineages && projection === 'map' && view !== 'Map' ? view + ' · Map' : view;
+  return [label, age, periodAt(at)?.name].filter(Boolean).join(' · ');
 }
 
 function validFind(find: unknown): boolean {
@@ -99,7 +102,7 @@ function identity(stop: Stop) {
 }
 export function journeyLog(storage: () => Storage): {
   list: () => readonly Stop[];
-  record: (stop: Stop) => void;
+  record: (stop: Stop, explicit?: boolean) => void;
   clear: () => void;
 } {
   let stops: Stop[] = [];
@@ -122,10 +125,11 @@ export function journeyLog(storage: () => Storage): {
       stops = [];
       save();
     },
-    record(stop) {
+    record(stop, explicit = false) {
       const last = stops.at(-1);
       if (last?.query === stop.query && last.find === stop.find) return;
       if (
+        !explicit &&
         last?.title === stop.title &&
         last.find === stop.find &&
         identity(last) === identity(stop)

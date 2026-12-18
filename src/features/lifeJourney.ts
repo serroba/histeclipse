@@ -79,7 +79,12 @@ export function mountJourney(
   }
   function open() {
     void import('./journeyView').then(({ showJourney }) => {
-      showJourney(log, incoming, restore, shared && incoming.length === 0);
+      const state = get();
+      const current =
+        state.ma !== null && !state.lineages
+          ? stopAt(state, state.finds ? 'Fossil view' : 'Earth view')
+          : undefined;
+      showJourney(log, incoming, restore, shared && incoming.length === 0, current);
     });
   }
   document.addEventListener('life-journey', open);
