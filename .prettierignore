@@ -8,3 +8,4 @@ public/schemas/
 src/data/contractShapes/
 public/skycultures/
 docs/rebuild.md
+src/data/exoplanets.json

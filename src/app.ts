@@ -1,4 +1,5 @@
 /** The page's wiring (#442): builds each part and lends it what it needs; e2e covers it. */
+import { mountExoplanets } from './features/exoplanets';
 import { mountJourney } from './features/lifeJourney';
 import { findRoutes, followFindHistory } from './features/findHistory';
 import { retryingFetch } from './util/fetchJson';
@@ -104,7 +105,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
   const fetchJson = retryingFetch((url, init) => fetch(url, init));
   // Full view: the panels hidden for a clear view, and the ways to bring them back.
   const panels = createPanels(root);
-  // What went wrong, told once each.
   const notices = createNotices();
   const { notify } = notices;
   const viewSwitch = createViewSwitch((choice) => {
@@ -126,7 +126,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
   const ephemerides = lateEphemerides();
   // ΔT, loaded with the catalogues before anything is drawn (#606).
   const clock = lateDeltaT();
-  // What the app lends the parts of the page (#443).
   const partContext: PartContext = {
     base,
     fetchJson,
@@ -279,12 +278,12 @@ export async function startApp(root: HTMLElement): Promise<void> {
   // A passage's or a destination's view laid over the reader's, as a step back can undo.
   const opener = viewOpener({ store, deepTime, sync: () => sync, globe });
   const openAnchor = opener.anchor;
-  // A tablet's records checked against the sky, and looked at from Babylon (#447).
   const records = mountRecords({
     ...partContext,
+    openView: opener.query,
     setSkyMarks: sky.setMarks.bind(sky),
   });
-  // The famous eclipses, and going to one (#447).
+  viewSwitch.root.append(records.guide.resume);
   const famous = mountFamous({
     ...partContext,
     eclipsesInYear: (kind, year) =>
@@ -337,11 +336,12 @@ export async function startApp(root: HTMLElement): Promise<void> {
   });
   // The site's texts (#391, #392): search, and what is written about here.
   const texts = mountTexts({ ...partContext, openAnchor });
-  // Explore (#727): destinations by topic, opened as the texts' anchors are.
+  const exoplanets = mountExoplanets(partContext);
   const explore = mountExplore({
     opener,
     search: texts.search,
     famous: famous.button,
+    exoplanets: exoplanets.open,
     investigation: records.guide.open,
     animals: life,
     tree: treeOfLife,
@@ -457,6 +457,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
       shower.container,
       shower.stage,
       ...wave.elements,
+      ...exoplanets.elements,
       ...telescopeList.elements,
     ],
   });
@@ -654,6 +655,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     { name: 'sharpen', draw: bodies.sharpen },
     { name: 'asking', draw: asking.render },
     { name: 'wave', when: on(wave.watches), draw: wave.render },
+    { name: 'exo', when: on(exoplanets.watches), draw: exoplanets.render },
     { name: 'telescopes', when: on(telescopeList.watches), draw: telescopeList.render },
     { name: 'tree', when: on(treeOfLife.watches), draw: treeOfLife.render },
     { name: 'life', when: on(life.watches), draw: life.render },
@@ -694,7 +696,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
   drawAll(drawn, store.get(), null);
   sync.flush();
 
-  // Keep the globe centred in the space the panels leave free.
   keepCentred({
     root,
     top: hud,
@@ -706,7 +707,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
     },
   });
 
-  // The keyboard, a tap on the globe or around it, a body clicked, the camera moved (#474).
   const input = listenForInput({
     store,
     globe,

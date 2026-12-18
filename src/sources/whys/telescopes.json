@@ -2,6 +2,9 @@
   "title": "Telescopes",
   "what": "The most significant telescopes, on Earth and in space: about forty, from Herschel’s 40-foot of 1789 to Webb, each where it stood or flew in the years it worked, the space telescopes going round their orbits.",
   "sources": [
+    "gaiaDr4",
+    "nasaExoplanetArchive",
+    "nasaExoplanetComposite",
     "almaObservatory",
     "atwood2009Lat",
     "bennett2003Map",

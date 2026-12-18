@@ -9,6 +9,7 @@ function goes(): GalaxyGoes {
     towardsCentre: vi.fn(),
     faceOn: vi.fn(),
     solarSystem: vi.fn(),
+    exoplanets: vi.fn(),
     pickArm: vi.fn(),
   };
 }
@@ -75,6 +76,8 @@ describe('the Galaxy’s cards', () => {
     expect(facts['Its way round']).toMatch(/^At 247 km\/s, once in about 203 million years/);
     card?.related?.[0]?.run();
     expect(go.solarSystem).toHaveBeenCalled();
+    card?.related?.[1]?.run();
+    expect(go.exoplanets).toHaveBeenCalled();
   });
 
   it('gives each arm where it runs, how it is traced and turns, and picks it on the map', () => {

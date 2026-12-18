@@ -4,9 +4,9 @@
  * is with its caption (`catalogue.ts`). What no page sizes is placed by eye, and said so.
  */
 
-import { Group } from 'three';
+import { Group, Vector3 } from 'three';
 
-import { body, disc, materials, panel } from './kit';
+import { body, disc, materials, panel, strut } from './kit';
 import { cone, ellipse, wings } from './spaceKit';
 
 /** Planck (ESA): 4.2 m tall and 4.2 m across its solar disc, which faces the Sun below; its
@@ -54,11 +54,44 @@ export function buildWmap(): Group {
  * eye. */
 export function buildGaia(): Group {
   const kit = materials();
-  return new Group().add(
-    disc(10.2, 0, kit.solar, 12),
+  const craft = new Group().add(
+    disc(10.2, 0, kit.foil, 12),
     body(3.2, 1.2, kit.foil, { sides: 12, base: 0.05 }),
+    disc(3.68, 1.25, kit.steel),
     body(3.6, 1.6, kit.shell, { base: 1.25 }),
+    disc(3.64, 2.86, kit.dish),
+    disc(2.8, -0.06, kit.solar, 12),
   );
+  // ESA's sunshade deployment film shows rectangular blankets with triangular infills.
+  for (let i = 0; i < 12; i++) {
+    const frame = new Group();
+    frame.rotation.y = ((i + 0.5) * Math.PI) / 6;
+    const blanket = panel(0.82, 3.3, kit.shell, 0.015);
+    blanket.position.set(0, 0.04, 3.25);
+    frame.add(blanket);
+    for (const x of [-0.41, 0.41]) {
+      frame.add(strut(new Vector3(x, 0.06, 1.55), new Vector3(x, 0.06, 4.91), 0.035, kit.steel));
+    }
+    if (i % 3 !== 0) {
+      const cells = panel(0.8, 3.12, kit.solar);
+      cells.name = 'solar-array';
+      cells.position.set(0, -0.05, 3.25);
+      frame.add(cells);
+    }
+    craft.add(frame);
+  }
+  for (const side of [-1, 1]) {
+    const port = new Group();
+    port.name = 'viewing-port';
+    port.rotation.y = (side * 53.25 * Math.PI) / 180;
+    const rim = panel(1.58, 0.26, kit.steel, 0.85);
+    rim.position.set(0, 2.1, 1.73);
+    const aperture = panel(1.42, 0.04, kit.dark, 0.68);
+    aperture.position.set(0, 2.1, 1.87);
+    port.add(rim, aperture);
+    craft.add(port);
+  }
+  return craft;
 }
 
 /** Kepler (NASA): 4.7 m tall and 2.7 m across, its 0.95 m Schmidt aperture over a 1.4 m primary at

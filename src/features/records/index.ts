@@ -27,7 +27,7 @@ const RECORD_FOV = 40;
 
 /** What the records ask of the rest of the page. */
 export interface RecordsContext extends PartContext {
-  /** Point out bodies in the sky, or none. */
+  openView(change: (query: string) => string): void;
   setSkyMarks(marks: readonly SkyMark[]): void;
 }
 

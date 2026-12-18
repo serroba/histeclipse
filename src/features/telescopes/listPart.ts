@@ -4,6 +4,7 @@
  * time it opens. A tap on a telescope goes to it, its layer on, and opens its card.
  */
 
+import { discoveries } from '../../ui/gaia';
 import { loadTelescopes, type Telescopes } from '../../data/telescopes';
 import type { ViewState } from '../../state/viewState';
 import type { MarkerCardContent } from '../../ui/markerCard';
@@ -28,23 +29,35 @@ export function mountTelescopeList(context: TelescopeListContext): MountedPart {
     (telescope) => {
       store.set((state) => goTo(state, telescope));
       const going = goToCraft(store.get(), telescope);
-      context.showCard({
-        ...telescopeCard(telescope),
-        ...(going === null
-          ? goToSite(telescope, {
-              change: (update) => {
-                store.set(update);
-              },
-            })
-          : {
-              action: {
-                label: 'Go to it',
-                run: () => {
-                  store.set((state) => goToCraft(state, telescope) ?? state);
+      const show = (): void => {
+        context.showCard({
+          ...(telescope.id === 'gaia'
+            ? {
+                related: [
+                  discoveries(context, context.showCard, show, (hip) => {
+                    store.set((current) => ({ ...current, exo: String(hip) }));
+                  }),
+                ],
+              }
+            : {}),
+          ...telescopeCard(telescope),
+          ...(going === null
+            ? goToSite(telescope, {
+                change: (update) => {
+                  store.set(update);
                 },
-              },
-            }),
-      });
+              })
+            : {
+                action: {
+                  label: 'Go to it',
+                  run: () => {
+                    store.set((state) => goToCraft(state, telescope) ?? state);
+                  },
+                },
+              }),
+        });
+      };
+      show();
     },
     () => {
       open = false;

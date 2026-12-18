@@ -503,3 +503,34 @@ test('following Webb, the far camera turns with the Sun, so its loops keep the l
   });
   expect(problems).toEqual([]);
 });
+
+test('Gaia links existing stars to the DR4 orbit explorer @mobile', async ({ page }) => {
+  test.slow();
+  const problems = collectProblems(page);
+  await page.goto('./?layers=telescopes&t=2015-06-01T00:00Z&list=telescopes');
+  await page.locator('[data-telescope="gaia"]').click();
+  const card = page.getByTestId('marker-card');
+  await expect(card).toContainText('2.8 billion');
+  await expect(card.getByTestId('craft-model')).toBeVisible();
+  await card.getByRole('button', { name: 'Explore Gaia’s discoveries' }).click();
+  const systems = card.getByLabel('Choose a Gaia system');
+  await expect(systems.locator('option')).toHaveCount(6);
+  await expect(card).toContainText('HIP 19793');
+  await expect(card.getByTestId('craft-model')).toBeVisible();
+  await card.getByRole('slider').press('End');
+  await expect(card).toContainText('1446.0 days');
+  await systems.selectOption('72');
+  await expect(card).toContainText('two stars');
+  await card.getByLabel('Show wider catalogue').check();
+  await expect(systems.locator('option')).toHaveCount(375);
+  await card.getByLabel('View stars in 3D').check();
+  await expect(card.getByRole('img', { name: 'Gaia stars in 3D' })).toHaveAttribute(
+    'data-drawn',
+    'true',
+  );
+  await systems.selectOption('28122');
+  await expect(card).toContainText('Distance conflict');
+  await card.getByRole('button', { name: 'Back to Gaia' }).click();
+  await expect(card.getByRole('button', { name: 'Go to it' })).toBeVisible();
+  expect(problems).toEqual([]);
+});

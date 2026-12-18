@@ -2,13 +2,14 @@ import { loadMoonEphemeris } from '../../astro/moon';
 import { loadSky } from '../../data/sky';
 import { BABYLON, starsByNumber, type TabletSky } from '../../tablets/tabletSky';
 import { element } from '../../ui/dom';
-import type { PartContext } from '../part';
+
+import { createJourney, type JourneyContext } from './journey';
 import { jerusalemGuide } from './jerusalem';
-import type { Guide } from './guide';
+import { action, type Guide, type Stage } from './guide';
 import type { NightPlayer } from './nightPlayer';
 
 export function investigations(
-  context: PartContext,
+  context: JourneyContext,
   check: (may: boolean) => void,
 ): {
   guide: Guide;
@@ -60,15 +61,68 @@ export function investigations(
       }, 4000);
     }
   }
-  const guide = jerusalemGuide(tabletSky, check, (year, eighth) => {
-    player ??= Promise.all([import('./nightPlayer'), tabletSky()]).then(([module, sky]) =>
-      module.createNightPlayer(context, sky),
-    );
-    void launch(
-      player.then((view) => () => {
-        view.open(year, eighth);
-      }),
-    );
-  });
+  const guide = jerusalemGuide(
+    tabletSky,
+    check,
+    (year, eighth) => {
+      player ??= Promise.all([import('./nightPlayer'), tabletSky()]).then(([module, sky]) =>
+        module.createNightPlayer(context, sky),
+      );
+      void launch(
+        player.then((view) => () => {
+          view.open(year, eighth);
+        }),
+      );
+    },
+    jerusalemStage(context, tabletSky),
+  );
   return { guide, tabletSky };
+}
+
+export function jerusalemStage(context: JourneyContext, sky: () => Promise<TabletSky>): Stage {
+  const host = element('div', { class: 'herod-sky' });
+  const root = '#investigations/herod';
+  const nav = element(
+    'nav',
+    { 'aria-label': 'Herod’s death' },
+    element('a', { href: root }, 'Eclipses'),
+    element('a', { href: root + '/evidence' }, 'Evidence'),
+    element('a', { href: root + '/timelines' }, 'To Passover'),
+  );
+  const journey = createJourney(context);
+  let loading: Promise<(host: HTMLElement) => void> | undefined;
+  let active = 0;
+  async function enter() {
+    const token = ++active;
+    host.replaceChildren(element('p', { role: 'status' }, 'Opening the sky over Jerusalem…'));
+    try {
+      loading ??= Promise.all([import('./eclipsePlayer'), sky()]).then(([module, model]) =>
+        module.eclipsePlayer(context, model, journey),
+      );
+      const show = await loading;
+      if (active === token) show(host);
+    } catch {
+      loading = undefined;
+      if (active === token)
+        host.replaceChildren(
+          element('p', { role: 'alert' }, 'Could not open the sky over Jerusalem.'),
+          action('Retry sky', () => {
+            void enter();
+          }),
+        );
+    }
+  }
+  return {
+    heading: journey.heading,
+    nav,
+    host,
+    enter: () => {
+      void enter();
+    },
+    leave: () => {
+      active++;
+      host.firstElementChild?.dispatchEvent(new Event('close'));
+      host.replaceChildren();
+    },
+  };
 }

@@ -1,5 +1,6 @@
 {
   "src/sources/sources.json": "The registry itself: each source's name is what a citation links to.",
+  "src/sources/exoplanetReferences.json": "The NASA bibliography pairs each publication label with its URL. The exoplanet catalogue tests check every reference link.",
   "src/sources/citations.json": "The registry's full references: they are the citations.",
   "src/sources/noDoi.json": "The registry's reasons for sources without a DOI.",
   "src/sources/cite.lint.test.ts": "The lint itself: its messages show the markup.",

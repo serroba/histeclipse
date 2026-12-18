@@ -3,7 +3,7 @@
  "sources": ["almaObservatory", "birrCastle", "caltechTelescopes", "carnegieMtWilson", "casFast", "chandraCxc", "csiroParkes", "esaTelescopes", "esoTelescopes", "fashi2026", "iacGtc", "ikiSrg", "jodrellBank", "keckObservatory", "mitTess", "mpcObservatoryCodes", "mpeErosita", "naojSubaru", "nasaTelescopes", "nraoVla", "nsfArecibo", "osmSlough", "rmgHerschel", "rubinObservatory", "scienceMuseumHerschel", "skaObservatory", "uchicagoYerkes"],
  "credit": "Compiled by hand for histeclipse from each telescope's operators and records, each telescope with the sources it rests on",
  "licence": "public domain (NASA, NSF); CC BY 4.0 (ESO); ODbL 1.0 (OpenStreetMap); none stated (the rest)",
- "accessed": "2026-11-18",
+ "accessed": "2026-12-18",
  "changes": "About forty telescopes chosen by stated criteria and described in the site's words, each with its sources; the day given as accessed is the day this file was last changed",
  "telescopes": [
   {
@@ -166,16 +166,29 @@
    "until": "2025-01-15",
    "orbit": "L2",
    "craft": "d00937",
-   "why": "It built the largest and most precise 3D map of the Milky Way, measuring nearly two billion objects.",
+   "why": "Gaia measured tiny shifts in the positions of stars. A regular wobble can reveal the pull of an unseen companion.",
    "results": [
+    "Gaia’s fourth data release on 2 December 2026 covered 2.8 billion stars and other objects",
+    "Revealed thousands of possible exoplanets and 23 more dormant black holes",
     "Showed the Milky Way's thick disc began forming 13 billion years ago",
     "Revealed that our Galaxy merged with another large galaxy about 10 billion years ago",
     "Measured the acceleration of the Solar System"
    ],
    "sources": [
+    "gaiaDr4",
+    "nasaExoplanetArchive",
+    "nasaExoplanetComposite",
     "esaTelescopes"
    ],
    "links": [
+    {
+     "label": "ESA’s fourth Gaia release",
+     "href": "https://www.esa.int/articles/about-us/directorates/science/gaia/gaia-unveils-two-billion-star-map-of-our-galaxy-and-beyond"
+    },
+    {
+     "label": "Gaia’s exoplanet catalogue",
+     "href": "https://arxiv.org/abs/2612.15775"
+    },
     {
      "label": "Gaia (www.esa.int)",
      "href": "https://www.esa.int/Science_Exploration/Space_Science/Gaia"
