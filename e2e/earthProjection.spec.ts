@@ -3,6 +3,10 @@ import { capturePreview } from './capturePreview';
 import { collectProblems, expect, globeCentre, globeRendered, test } from './support';
 import { swipe } from './touch';
 
+// Keep the phone layout and touch controls at one pixel per CSS pixel. These
+// journeys check position and time, not texture resolution on software WebGL.
+test.use({ deviceScaleFactor: 1 });
+
 function projection(page: Page) {
   const controls = page.getByRole('group', { name: 'Earth projection' });
   return {
@@ -119,20 +123,32 @@ test('deep time keeps playing through both projections without a fossil layer @a
 }) => {
   test.slow();
   const problems = collectProblems(page);
+  const start = Date.UTC(2026, 0, 1);
+  await page.clock.install({ time: start });
   await page.goto('./?ma=500&scale=all&layers=&cam=20,-70,3');
   await globeRendered(page);
   const { world, map, globe } = projection(page);
   const clock = page.getByRole('navigation', { name: 'Deep time' });
   const pause = clock.getByRole('button', { name: 'Pause', exact: true });
   await clock.getByLabel('Pace').selectOption('slow');
+  // Sample the real clock and fold together at a few chosen frames. Software
+  // WebGL can otherwise spend the test budget rendering intermediate terrain.
+  await page.clock.pauseAt(start + 120_000);
   await clock.getByRole('button', { name: 'Play', exact: true }).click();
   await map.click();
+  await page.clock.fastForward(400);
+  await expect(world).toHaveAttribute('data-flat', /^0\.[45]/);
+  await page.clock.fastForward(450);
   await expect(world).toHaveAttribute('data-flat', '1.000');
   await expect(pause).toBeVisible();
   const age = () => Number(new URL(page.url()).searchParams.get('ma'));
   const flatAge = age();
-  await expect.poll(age).toBeLessThan(flatAge);
+  // Advance playback on the map, then let the half-second URL sync publish it.
+  await page.clock.fastForward(500);
+  await page.clock.fastForward(500);
+  expect(age()).toBeLessThan(flatAge);
   await globe.click();
+  await page.clock.fastForward(850);
   await expect(world).toHaveAttribute('data-flat', '0.000');
   await pause.click();
   await expect(world).toHaveAttribute('data-target', '20.0,-70.0');
