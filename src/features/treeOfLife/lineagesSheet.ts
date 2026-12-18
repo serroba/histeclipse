@@ -338,6 +338,7 @@ export function createLineagesSheet(
   }
 
   gestures(canvas, {
+    pageScroll: true,
     hover(point) {
       const index = point ? fanAt(point.x, point.y) : undefined;
       hover = point && index !== undefined ? { ...point, index } : null;

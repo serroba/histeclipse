@@ -239,3 +239,12 @@
     padding-inline: 0;
   }
 }
+
+@media (any-pointer: coarse) {
+  .lineages-map-frame::after {
+    content: 'Swipe up or down to scroll. Use two fingers to pan or pinch to zoom.';
+  }
+  .lineages-map-frame:has(.is-globe)::after {
+    content: 'Swipe up or down to scroll. Swipe sideways to turn. Use two fingers to tilt or zoom.';
+  }
+}
