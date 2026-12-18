@@ -91,7 +91,7 @@ function obstacles(container: HTMLElement): Space[] {
   const origin = container.getBoundingClientRect();
   const taken: Space[] = [];
   for (const node of container.ownerDocument.querySelectorAll(
-    '.galaxy-space-name, .hud, .bottom, .host-jump',
+    '.galaxy-space-name, .hud, .bottom, .host-jump, .zoom-stop',
   )) {
     const box = node.getBoundingClientRect();
     if (!box.width || !box.height) continue;
@@ -110,7 +110,9 @@ function room(spot: Spot, width: number, height: number, taken: Space[]) {
   const compact = width < 650;
   const w = compact ? 56 : 68;
   const side = x < width / 2 ? -1 : 1;
-  for (const delta of [0, -40, 40, -80, 80, -120, 120, -160, 160]) {
+  // Search outward in label-height steps until both edges of the viewport are exhausted.
+  for (let row = 0; row <= 2 * Math.ceil(height / 40); row++) {
+    const delta = Math.ceil(row / 2) * 40 * (row % 2 === 0 ? 1 : -1);
     const v = y + delta;
     if (v < 20 || v > height - 20) continue;
     for (const sign of [side, -side]) {

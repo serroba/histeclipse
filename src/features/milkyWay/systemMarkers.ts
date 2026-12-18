@@ -108,6 +108,7 @@ function neighbourhoodJump(host: LayerHost) {
     'Nearby systems ↗',
   );
   const layer = element('div', { class: 'empire-labels host-stars' }, jump);
+  jump.hidden = true;
   host.pickable(jump);
   return { jump, layer };
 }
@@ -159,11 +160,15 @@ export function systemMarkers(
     layer.hidden = !!cancel || !matrix || range < 0.5 || !all.length;
     if (!matrix || layer.hidden) return;
     const distant = range > 4000;
+    // The catalogue loads after the galaxy. Give its labels another layout
+    // pass once the jump has a real screen position.
+    const wasHidden = jump.hidden === true;
     jump.hidden = !distant;
     if (distant) {
       const sun = new Vector3().applyMatrix4(matrix).project(host.camera);
       jump.style.left = String(50 + 50 * sun.x) + '%';
       jump.style.top = String(50 - 50 * sun.y) + '%';
+      if (wasHidden) host.requestRender();
     }
     const spots = distant ? [] : project(host, matrix, all, range);
     const ids = new Set(spots.map((s) => s.target.hip));
