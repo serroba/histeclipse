@@ -13,6 +13,7 @@ from histeclipse_pipeline.ar6_sealevel import fetch_ar6_sealevel
 from histeclipse_pipeline.archaeoglobe import fetch_ways
 from histeclipse_pipeline.asteroids import fetch_asteroids
 from histeclipse_pipeline.atmosphere import fetch_atmosphere
+from histeclipse_pipeline.australian_fossils import write_australian_fossils
 from histeclipse_pipeline.carbon_budget import fetch_carbon_budget
 from histeclipse_pipeline.catalog import write_lunar_catalog, write_solar_catalog
 from histeclipse_pipeline.cenogrid import fetch_cenogrid
@@ -765,6 +766,12 @@ def life_pictures(args: Arguments) -> int:  # pragma: no cover - needs network a
         _ = fetch_life_pictures(stories, names_ts, cache, which)
     count = write_life_pictures(cache, args.out)
     return _say(f"wrote {count} silhouettes to {args.out}")
+
+
+def australian_fossils(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Publish fossil collection records and licensed photographs."""
+    count = write_australian_fossils(Path(".cache/au-museums"), args.out)
+    return _say(f"Wrote Australian collections with {count} distinct photos")
 
 
 def life_museums(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1589,6 +1596,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         life_pictures,
         "write the stories' silhouettes (PhyloPic) and Wikipedia pages and pictures",
         "output JSON file",
+    ),
+    "australian-fossils": (
+        australian_fossils,
+        "index Australian fossil collections and resize openly licensed photographs",
+        "public directory",
     ),
     "life-museums": (
         life_museums,

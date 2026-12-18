@@ -84,6 +84,7 @@ import { IndexSchema as IceSheetsSchema } from './data/iceSheets';
 import { ImpactsSchema } from './data/impacts';
 import { LifeSchema as LifeStoriesSchema } from './data/lifeStories';
 import { DoorsSchema as LifeDoorsSchema } from './features/life/lifeDoors';
+import { AustralianFossilsSchema, AustralianAtlasSchema } from './data/australianFossils';
 import { MuseumsSchema as LifeMuseumsSchema } from './features/life/lifeMuseums';
 import { PicturesSchema as LifePicturesSchema } from './features/life/lifePictures';
 import { CurrentsSchema as OceanCurrentsSchema } from './data/oceanCurrents';
@@ -893,6 +894,22 @@ const CONTRACTS: readonly Contract[] = [
       'For a kind or a lineage by name: a silhouette from PhyloPic, and its Wikipedia page with the page’s lead picture where Wikimedia Commons has it, each with its author and licence.',
     schema: LifePicturesSchema,
     files: ['life-stories/pictures.json'],
+  },
+  {
+    id: 'australian-fossils',
+    title: 'Museums Victoria palaeontology collection',
+    description:
+      'Each entry gives the specimen ID, registration number and zero-based description index. Descriptions hold title, animal genus, locality, period, object type and record licence. Photos are keyed by specimen ID. The illustrated subset contains only records with reusable photographs.',
+    schema: AustralianFossilsSchema,
+    files: ['australian-fossils/catalogue.json', 'australian-fossils/illustrated.json'],
+  },
+  {
+    id: 'australian-atlas',
+    title: 'Australian fossil holdings in the Atlas of Living Australia',
+    description:
+      'Occurrence rows give dataset ID, occurrence ID, institution code, catalogue number, scientific name, genus and state or province. Sources can overlap.',
+    schema: AustralianAtlasSchema,
+    files: ['australian-fossils/atlas.json'],
   },
   {
     id: 'life-museums',

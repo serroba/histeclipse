@@ -64,11 +64,17 @@ interface Scored {
   readonly score: number;
 }
 
+// PBDB has two Marsupialia entries. This clade contains Diprotodon and living kangaroos.
+export const MARSUPIALIA = 39937;
+
 /** The everyday names that answer, each with the genus or lineage it is found under. */
 function byEveryday(data: LifeData, asked: string): Scored[] {
   const byName = new Map(data.nodes.map((node) => [node.name, node]));
   return Object.entries(EVERYDAY[data.id]).flatMap(([known, name]) => {
-    const node = byName.get(name);
+    const node =
+      name === 'Marsupialia'
+        ? data.nodes.find((each) => each.pbdb === MARSUPIALIA)
+        : byName.get(name);
     const score = rate(known, asked);
     return node === undefined || score === null
       ? []

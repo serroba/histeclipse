@@ -25,6 +25,7 @@ import type { FinderStory } from '../feature';
 import { marksAt } from './marks';
 import type { LifeMarks } from './marksLayer';
 import { storyOf } from './story';
+import { collectionPreview } from './collectionPreview';
 import { mountLife, type LifeContext } from '.';
 
 const FOLDER = join(import.meta.dirname, '../../../public/data/life-stories');
@@ -970,4 +971,68 @@ it('opens the 3D fossil family directly from Life', () => {
   one('.life-browse button:last-of-type')?.click();
   expect(store.get().lineages).toEqual({ group: 'dinosaurs', pick: 38613, at: 70.5, depth: true });
   expect(one('.life-finder[open]')).toBeNull();
+});
+
+it('follows a museum genus to the globe from Marsupials and reuses the gallery for the animal list', async () => {
+  const gallery = '/data/australian-fossils/illustrated.json';
+  const { part, store, one, all, asked } = mount(
+    { [gallery]: text('../australian-fossils/illustrated') },
+    false,
+    [FEATHERS_STORY],
+  );
+  part.button.click();
+  all('.life-browse button')
+    .find((button) => button.textContent === 'Marsupials')
+    ?.click();
+  await vi.waitFor(() => {
+    expect(one('.life-collection')?.textContent).toContain('Diprotodon');
+  });
+  expect(asked().filter((url) => url === gallery)).toHaveLength(1);
+  one('.life-search-collections')?.click();
+  const search = one('.au-filters input');
+  if (!(search instanceof HTMLInputElement)) throw new Error('Missing collection search');
+  search.value = 'Qantassaurus';
+  search.dispatchEvent(new Event('input'));
+  await vi.waitFor(() => {
+    expect(one('.au-grid article button')?.textContent).toContain('Qantassaurus');
+  });
+  one('.au-grid article button')?.click();
+  expect(one('.life-finder[open]')).toBeNull();
+  expect(store.get().life?.group).toBe('dinosaurs');
+  expect(store.get().life?.focus).toBe(
+    pbdbOf(parseLife(JSON.parse(text('dinosaurs'))), 'Qantassaurus'),
+  );
+});
+
+it('opens a genus search from a fossil card even if its collection cannot load', async () => {
+  const { told, marks, all, one } = mount();
+  await told(LION, 5, 'Lion');
+  const [mark] = marks()?.marks ?? [];
+  if (!mark) throw new Error('No mark');
+  marks()?.pick(mark);
+  all('.life-card button')
+    .find((button) => button.textContent.includes('Australian museums'))
+    ?.click();
+  expect(one('.au-filters input')).toHaveProperty('value', mark.node.name);
+  await vi.waitFor(() => {
+    expect(one('.au-museums section > button')?.hidden).toBe(false);
+  });
+});
+it('uses a Sydney dinosaur display without requesting Victoria and retries after a failed gallery load', async () => {
+  const fetchJson = vi
+    .fn((url: string) => Promise.resolve(new Response(readFileSync(url, 'utf8'))))
+    .mockRejectedValueOnce(new Error('offline'));
+  const preview = collectionPreview({ base: 'public/', fetchJson });
+  expect(preview('Qantassaurus').textContent).toContain('Mounted skeleton');
+  expect(fetchJson).not.toHaveBeenCalled();
+  const empty = preview('Diprotodon');
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(empty.children).toHaveLength(0);
+  const retry = preview('Diprotodon');
+  const absent = preview('No matching genus');
+  await vi.waitFor(() => {
+    expect(retry.textContent).toContain('Museums Victoria');
+  });
+  expect(absent.children).toHaveLength(0);
+  expect(fetchJson).toHaveBeenCalledTimes(2);
 });
