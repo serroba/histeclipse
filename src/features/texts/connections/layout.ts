@@ -1,7 +1,7 @@
 import type { Link, Relation, Vertex } from './graph';
 import type { Branch } from './paths';
 
-export interface Point {
+interface Point {
   x: number;
   y: number;
   z: number;
