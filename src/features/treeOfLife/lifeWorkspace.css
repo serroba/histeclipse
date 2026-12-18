@@ -1,7 +1,6 @@
 /* Life occupies the page. Keep other scenes mounted so Back restores their
    cameras and controls without creating a second visible transport. */
-[id='app']:has(> .lineages-sheet:not([hidden]))
-  > :not(.lineages-sheet, .why-dialog, :modal, [role='tooltip']) {
+[id='app'][data-lineages] > :not(.lineages-sheet, .why-dialog, :modal, [role='tooltip']) {
   visibility: hidden;
 }
 .lineages-sheet {
@@ -165,8 +164,7 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  [id='app']:has(> .lineages-sheet:not([hidden]))
-    > :not(.lineages-sheet, .why-dialog, :modal, [role='tooltip']) {
+  [id='app'][data-lineages] > :not(.lineages-sheet, .why-dialog, :modal, [role='tooltip']) {
     pointer-events: none;
     transition: visibility 0s linear 260ms;
   }

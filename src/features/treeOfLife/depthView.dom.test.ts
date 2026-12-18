@@ -130,6 +130,42 @@ it('keeps the selected genus in the wider 3D tree over a transparent sky without
   expect(view.prepare({ ...older, whole: false }).root.name).toBe('Tyrannosauridae');
 });
 
+it('accumulates touch motion into one paint and lets the clock use a pending camera change', () => {
+  let frame: FrameRequestCallback = vi.fn();
+  const request = vi.fn((cb: FrameRequestCallback) => {
+    frame = cb;
+    return 7;
+  });
+  const cancel = vi.fn();
+  vi.stubGlobal('requestAnimationFrame', request);
+  vi.stubGlobal('cancelAnimationFrame', cancel);
+  const lineages = parseLineages(dinosaurs);
+  const now = { lineages, picked: -1, at: 70, whole: true };
+  const view = createDepthView(vi.fn(), { sky: true });
+  const { canvas, context } = mockCanvas(view.root);
+  canvas.setPointerCapture = vi.fn();
+  view.prepare(now);
+  view.draw(now);
+  function touch(type: string, clientX: number) {
+    canvas.dispatchEvent(new PointerEvent(type, { pointerType: 'touch', pointerId: 1, clientX }));
+  }
+  touch('pointerdown', 50);
+  touch('pointermove', 60);
+  touch('pointermove', 80);
+  expect(request).toHaveBeenCalledOnce();
+  expect(context.clearRect).toHaveBeenCalledOnce();
+  frame(16);
+  expect(canvas.dataset['yaw']).toBe('-0.430');
+  expect(context.clearRect).toHaveBeenCalledTimes(2);
+  touch('pointermove', 90);
+  touch('pointerup', 90);
+  view.draw({ ...now, at: 75 });
+  expect(cancel).toHaveBeenCalledWith(7);
+  expect(canvas.dataset['yaw']).toBe('-0.340');
+  expect(canvas.dataset['ma']).toBe('75.0');
+  expect(context.clearRect).toHaveBeenCalledTimes(3);
+});
+
 function mockCanvas(root: HTMLElement) {
   const canvas = root.querySelector('canvas');
   if (!canvas) throw new Error('Canvas missing');

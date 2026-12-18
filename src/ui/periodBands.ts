@@ -88,7 +88,9 @@ export function deepShort(ma: number): string {
   return `${Math.round(ma * 1000).toLocaleString('en')} ka`;
 }
 
-export interface AxisWords {
+interface AxisOptions {
+  /** The tree clock supplies its own readout, so only the band highlight moves. */
+  readonly bandsOnly?: boolean;
   /** How a moment is said in full, under the pointer and in the ends' tooltips. */
   readonly words?: (ma: number) => string;
   /** How the ends are named on the bar, short enough for a phone. */
@@ -104,7 +106,7 @@ export function createPeriodBands(
   /** A band tapped: its unit's start and end, Ma (the start may lie before the bar's). */
   onBand: (base: number, top: number) => void,
   /** Deep time's wording, short ends and marks by default. */
-  { words = deepWords, short = deepShort, marks = deepTicks }: AxisWords = {},
+  { words = deepWords, short = deepShort, marks = deepTicks, bandsOnly = false }: AxisOptions = {},
 ): PeriodBands {
   const row = element('div', {
     class: 'period-bands',
@@ -234,6 +236,7 @@ export function createPeriodBands(
    * aside while either is near.
    */
   function place(): void {
+    if (bandsOnly) return;
     const here = current;
     const shown =
       here !== undefined && chapterShown(moment.playing, here.name, here.button.textContent);
@@ -347,13 +350,13 @@ export function createPeriodBands(
         fit(buttons);
         measure();
       }
-      current = undefined;
-      for (const entry of buttons) {
-        const here = within(ma, entry.base, entry.top);
-        if (here) {
-          entry.button.setAttribute('aria-current', 'true');
-          current = entry;
-        } else entry.button.removeAttribute('aria-current');
+      const next = buttons.find(({ base, top }) => within(ma, base, top));
+      if (current !== next) {
+        current?.button.removeAttribute('aria-current');
+        current = next;
+        current?.button.setAttribute('aria-current', 'true');
+      } else if (bandsOnly) {
+        return;
       }
       const phases = root.classList.contains('is-phases');
       markTerm(info, phases ? null : bandsMeaning(current?.name ?? null));

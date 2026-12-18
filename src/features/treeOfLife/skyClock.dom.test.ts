@@ -54,6 +54,20 @@ it('keeps the period, its era and the cursor together across boundaries and grou
   expect(slider.disabled).toBe(true);
 });
 
+it('tracks shorter bands within a period without measuring the hidden chapter on scrubs', () => {
+  const { root, show } = clock();
+  show(140, 70, 130);
+  const current = () => root.querySelector('[aria-current="true"]')?.getAttribute('aria-label');
+  expect(current()).toContain('Lower Cretaceous');
+  const chapter = root.querySelector('.period-chapter');
+  if (!chapter) throw new Error('Missing chapter');
+  const measure = vi.spyOn(chapter, 'getBoundingClientRect');
+  show(140, 70, 120);
+  show(140, 70, 80);
+  expect(current()).toContain('Upper Cretaceous');
+  expect(measure).not.toHaveBeenCalled();
+});
+
 it('plays continuously through rounded clock echoes, then a manual scrub stops playback', () => {
   const { slider, seek, play, show, tick, cancel } = clock();
   seek.mockImplementation((ma) => {

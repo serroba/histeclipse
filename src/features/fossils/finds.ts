@@ -22,6 +22,26 @@ export interface FindsShown {
   readonly note: readonly DeepNotePart[];
 }
 
+/** Keep one branch while the clock moves. Some genera have children too, so
+ * only a leaf can use its own track without gathering descendant records. */
+function branch(lineages: Lineages, pbdb: number) {
+  const node = lineages.nodes.find((each) => each.pbdb === pbdb);
+  if (!node) return undefined;
+  const track = node.children.length ? findsOf(lineages, node.index) : node.track;
+  const { stepMa } = lineages;
+  let pins: Finds | undefined;
+  function at(ma: number) {
+    // A gap's nearest find can change within the same interval. Only reuse
+    // a populated set of sites, whose dates are centred on the rounded step.
+    if (pins && pins.sites[0]?.ma === Math.round(ma / stepMa) * stepMa)
+      return { pins, nearest: null };
+    const { sites, nearest } = findsAt(track, ma, stepMa);
+    pins = { group: lineages.id, sites };
+    return { pins, nearest };
+  }
+  return { lineages, node, at };
+}
+
 /** What the note says of a genus's finds at a moment, and its ways on. */
 function findsNote(
   name: string,
@@ -75,6 +95,7 @@ export function createFinds(context: FeatureContext<'tree'>): {
     return load;
   }
   const none: FindsShown = { finds: null, note: [] };
+  let selected: ReturnType<typeof branch>;
 
   return {
     shownAt(finds, ma) {
@@ -93,8 +114,9 @@ export function createFinds(context: FeatureContext<'tree'>): {
       const stop = (): void => {
         context.change((state) => ({ ...state, finds: null }));
       };
-      const node = lineages.nodes.find((each) => each.pbdb === finds.pbdb);
-      if (node === undefined) {
+      if (selected?.lineages !== lineages || selected.node.pbdb !== finds.pbdb)
+        selected = branch(lineages, finds.pbdb);
+      if (!selected) {
         return {
           finds: null,
           note: [
@@ -107,14 +129,15 @@ export function createFinds(context: FeatureContext<'tree'>): {
           ],
         };
       }
-      const at = findsAt(findsOf(lineages, node.index), ma, lineages.stepMa);
+      const { node } = selected;
+      const { pins, nearest } = selected.at(ma);
       return {
         name: node.name,
         genus: node.track.length > 0,
-        finds: { group: finds.group, sites: at.sites },
+        finds: pins,
         note: findsNote(
           node.name,
-          { sites: at.sites.length, nearest: at.nearest, within: lineages.stepMa / 2 },
+          { sites: pins.sites.length, nearest, within: lineages.stepMa / 2 },
           (to) => {
             context.change((state) => ({ ...state, ma: roundMa(to) }));
           },

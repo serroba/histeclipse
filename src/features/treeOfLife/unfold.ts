@@ -54,14 +54,10 @@ function projected(host: LayerCore, point: TrackPoint, depth: number): Frame {
   return { width, height, depth, site: visible ? { x, y } : null };
 }
 
-function coordinates(point: TrackPoint) {
-  return (
-    Math.abs(point.latitude).toFixed(1) +
-    (point.latitude < 0 ? '° S' : '° N') +
-    '  ' +
-    Math.abs(point.longitude).toFixed(1) +
-    (point.longitude < 0 ? '° W' : '° E')
-  );
+function coordinates({ latitude, longitude }: TrackPoint) {
+  const lat = Math.abs(latitude).toFixed(1) + (latitude < 0 ? '° S' : '° N');
+  const lon = Math.abs(longitude).toFixed(1) + (longitude < 0 ? '° W' : '° E');
+  return lat + '  ' + lon;
 }
 
 function controls(follow: Follow, browse: Follow) {
@@ -77,53 +73,55 @@ function controls(follow: Follow, browse: Follow) {
     select,
   );
   const bottom = element('div', { class: 'unfold-foot' }, element('div', {}, place, next), status);
-  let current: Selection, group: Lineages | undefined, bin: number | undefined;
+  let current: Selection | undefined;
+  const option = (n: Lineage) => element('option', { value: String(n.index) }, n.name);
+  // A full flight only passes the picker. Load its many options on a partial landing or focus.
+  function expand() {
+    if (!current || select.options.length > 1) return;
+    const { lines, node, point } = current;
+    const choices = lines.nodes
+      .filter((n) => n.track.some((p) => p.ma === point.ma))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    select.replaceChildren(...choices.map(option));
+    select.value = String(node.index);
+  }
+  select.addEventListener('pointerdown', expand);
+  select.addEventListener('focus', expand);
   select.addEventListener('change', () => {
-    const n = elementAt(current.lines.nodes, Number(select.value));
-    const site = n.track.find((p) => p.ma === current.point.ma);
+    if (!current) return;
+    const { lines, point } = current;
+    const n = elementAt(lines.nodes, Number(select.value));
+    const site = n.track.find((p) => p.ma === point.ma);
     if (site) browse(n, site);
   });
   place.addEventListener('click', () => {
-    follow(current.node, current.point);
+    if (current) follow(current.node, current.point);
   });
   next.addEventListener('click', () => {
-    const sites = current.node.track.filter((p) => p.ma === current.point.ma);
-    follow(current.node, elementAt(sites, (sites.indexOf(current.point) + 1) % sites.length));
+    if (!current) return;
+    const { node, point } = current;
+    const sites = node.track.filter((p) => p.ma === point.ma);
+    follow(node, elementAt(sites, (sites.indexOf(point) + 1) % sites.length));
   });
   function show(selection: Selection) {
-    const same = group === selection.lines && current.point === selection.point;
-    current = selection;
     const { lines, node, ma, point } = selection;
     when.textContent = (periodAt(ma)?.name ?? 'Deep time') + ' · ' + String(ma) + ' Ma';
-    if (same) return;
-    if (group !== lines || bin !== point.ma) {
-      group = lines;
-      bin = point.ma;
-      const choices = lines.nodes
-        .filter((n) => n.track.some((p) => p.ma === point.ma))
-        .sort((a, b) => a.name.localeCompare(b.name));
-      select.replaceChildren(
-        ...choices.map((n) => element('option', { value: String(n.index) }, n.name)),
-      );
-    }
+    if (current?.point === point) return;
+    if (current?.lines !== lines || current.point.ma !== point.ma || select.options.length === 1)
+      select.replaceChildren(option(node));
+    current = selection;
     if (select.value !== String(node.index)) select.value = String(node.index);
     place.textContent = coordinates(point);
     place.setAttribute('aria-label', 'Centre on ' + node.name + ' at ' + coordinates(point));
     const sites = node.track.filter((s) => s.ma === point.ma);
     next.hidden = sites.length < 2;
-    next.textContent =
-      'Site ' + String(sites.indexOf(point) + 1) + ' of ' + String(sites.length) + '  ›';
+    next.textContent = `Site ${String(sites.indexOf(point) + 1)} of ${String(sites.length)}  ›`;
     const radius = lines.stepMa / 2;
-    status.textContent =
-      String(point.finds) +
-      (point.finds === 1 ? ' find' : ' finds') +
-      ' · ' +
-      String(point.ma + radius) +
-      '–' +
-      String(Math.max(0, point.ma - radius)) +
-      ' Ma · PBDB';
+    const finds = point.finds === 1 ? '1 find' : String(point.finds) + ' finds';
+    const range = String(point.ma + radius) + '–' + String(Math.max(0, point.ma - radius));
+    status.textContent = finds + ' · ' + range + ' Ma · PBDB';
   }
-  return { top, bottom, show };
+  return { top, bottom, show, expand };
 }
 
 function tips(
@@ -160,6 +158,9 @@ function treeView(root: HTMLElement, motion: ReturnType<typeof horizonMotion>, f
   const ui = controls(follow, (node, point) => {
     resample = true;
     follow(node, point);
+  });
+  root.addEventListener('lostpointercapture', () => {
+    if (motion.depth() >= 0.5 && throughTime(motion.depth()) < 0.5) ui.expand();
   });
   let nodes: Lineage[] = [],
     buttons: HTMLButtonElement[] = [],
@@ -250,6 +251,8 @@ function horizon(
     (depth) => {
       const progress = throughTime(depth);
       root.dataset['depth'] = depth.toFixed(3);
+      // Only the start and end of a flight change the visibility of the other panels.
+      root.parentElement?.toggleAttribute('data-fossil-flight', depth > 0);
       root.classList.toggle('in-flight', depth > 0);
       root.classList.toggle('in-time', progress >= 0.5);
       root.classList.toggle('is-raised', depth >= 0.5);
@@ -382,8 +385,8 @@ export function unfoldTree(
         clear();
         return;
       }
-      root.hidden = false;
-      sites.hidden = !current;
+      root.toggleAttribute('hidden', false);
+      sites.toggleAttribute('hidden', !current);
       if (current) view.show(current);
       wallpaper.show(ma, current?.point ?? null);
       sky.show(lines, node, ma, current ? node.track.indexOf(current.point) : undefined);

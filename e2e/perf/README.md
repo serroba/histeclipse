@@ -55,6 +55,8 @@ measures three phases:
 | eclipse plays, then pauses                    | the eclipse of Thales at 60 min/s for 4 s                       |
 | eclipse scrubbed by keyboard                  | 60 ArrowRight presses on the eclipse's time slider              |
 | deep time plays, then pauses                  | 250 Ma at 5 Myr/s for 4 s                                       |
+| fossil tree scrub over globe                  | Lasiurus from 4 to 36 Ma over the globe, 52 slider inputs       |
+| fossil tree scrub over map                    | the same sweep with the 2D map behind the branches              |
 | sky idle                                      | 3 s of the night sky over Babylon in 3000 BCE                   |
 | sky drag                                      | a one-second drag across that sky                               |
 | sky glide to the Sun, on to the globe         | a tap on the Sun: the sky's glide, then the globe takes over    |

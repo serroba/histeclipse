@@ -139,7 +139,10 @@ it('offers only real finds, preserves the options within a bin and refreshes acr
   tree.show(lines, rex, 69.1, true);
   const select = root.querySelector('select');
   if (!select) throw new Error('Missing genus selector');
+  expect(select.options).toHaveLength(1);
+  select.dispatchEvent(new Event('focus'));
   const first = select.firstElementChild;
+  select.dispatchEvent(new PointerEvent('pointerdown'));
   const oldTip = button('Follow Carnotaurus');
   const choose = (text: string) => {
     const option = Array.from(select.options).find((o) => o.textContent === text);
@@ -160,6 +163,9 @@ it('offers only real finds, preserves the options within a bin and refreshes acr
   expect(button('Follow Carnotaurus').hidden).toBe(false);
   store.set((s) => ({ ...s, ma: 80 }));
   expect(select.firstElementChild).not.toBe(first);
+  expect(select.options).toHaveLength(1);
+  select.dispatchEvent(new PointerEvent('pointerdown'));
+  expect(select.textContent).toContain('Albertosaurus');
   expect(select.textContent).not.toContain('Carnotaurus');
   expect(root.textContent).toContain('44.8° N  80.4° W');
   expect(root.textContent).toContain('82.5–77.5 Ma');
@@ -169,6 +175,31 @@ it('offers only real finds, preserves the options within a bin and refreshes acr
   select.selectedIndex = -1;
   select.dispatchEvent(new Event('change'));
   expect(store.get()).toBe(at80);
+  tree.clear();
+});
+
+it('defers the picker during a scrub, then offers the latest interval on a partial pull', () => {
+  const { root, tree, button, store } = scene();
+  tree.show(lines, rex, 69.1, true);
+  const select = root.querySelector('.unfold-heading select');
+  if (!select) throw new Error('Missing genus selector');
+  store.set((s) => ({ ...s, ma: 75 }));
+  store.set((s) => ({ ...s, ma: 80 }));
+  expect(select.textContent).toBe('Tyrannosaurus');
+  const bead = button('Land at Tyrannosaurus');
+  vi.spyOn(bead, 'setPointerCapture').mockImplementation(() => undefined);
+  const drag = (event: string, clientY: number) =>
+    bead.dispatchEvent(
+      new PointerEvent(event, { pointerId: 1, isPrimary: true, clientY, bubbles: true }),
+    );
+  const y = 200 + 0.4 * Math.max(92, window.innerHeight * 0.23);
+  drag('pointerdown', 200);
+  drag('pointermove', y);
+  expect(select.textContent).toBe('Tyrannosaurus');
+  drag('lostpointercapture', y);
+  expect(select.textContent).toContain('Albertosaurus');
+  expect(select.textContent).not.toContain('Carnotaurus');
+  expect(root.querySelector('.unfold-heading strong')?.textContent).toContain('80 Ma');
   tree.clear();
 });
 

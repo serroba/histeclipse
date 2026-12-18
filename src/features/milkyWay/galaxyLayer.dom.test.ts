@@ -102,6 +102,24 @@ describe('the Galaxy in the globe’s own space', () => {
     expect(camera.layers.mask).toBe(1);
   });
 
+  it('defers hidden star positions until zooming out and uses the latest scrubbed age', () => {
+    const { fake, scene, camera, frame, requestRender } = host();
+    const layer = galaxyLayer(fake);
+    const clouds = galaxyOf(scene)?.children as Points[];
+    const position = clouds[0]?.geometry.getAttribute('position');
+    camera.position.set(0, 0, 3);
+    layer.update({ ma: 0, sunKm: SUN_KM });
+    requestRender.mockClear();
+    for (const ma of [70, 80, 125]) layer.update({ ma, sunKm: SUN_KM });
+    expect(position?.array.every((v) => v === 0)).toBe(true);
+    expect(requestRender).not.toHaveBeenCalled();
+    camera.position.set(0, 0, 3.6e14);
+    frame();
+    expect(position?.array.some((v) => v !== 0)).toBe(true);
+    expect((clouds[1]?.material as { opacity: number }).opacity).toBeCloseTo(0.5);
+    expect(requestRender).toHaveBeenCalledOnce();
+  });
+
   it('turns back in deep time: the stars moved, the patterns fading past 50 million years', () => {
     const { fake, scene, camera, frame } = host();
     const layer = galaxyLayer(fake);

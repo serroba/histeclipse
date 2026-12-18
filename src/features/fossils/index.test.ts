@@ -354,6 +354,61 @@ describe('the fossils as a feature', () => {
     expect(stop?.(early).finds).toBeNull();
   });
 
+  it('reuses cells and branch pins until their separate boundaries, including on reverse seeks', async () => {
+    const { context, drawn, ringed, records, refresh } = fakeContext();
+    const shown = fossilsFeature.mount(context, context);
+    const seek = (ma: number, pbdb = 38613) =>
+      shown.deep?.({ ...on, ma, finds: { group: 'dinosaurs', pbdb } }, { ma, scale: 'all' });
+    seek(69);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledOnce();
+    });
+    seek(69);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(2);
+    });
+    seek(69);
+    const pin = records()[0];
+    expect(pin?.name).toBe('Tyrannosaurus');
+    const updates = ringed.length;
+    seek(69.9);
+    expect(drawn).toHaveLength(1);
+    seek(70);
+    expect(drawn).toHaveLength(2);
+    seek(72.4);
+    expect(ringed).toHaveLength(updates);
+    expect(records()[0]).toBe(pin);
+    seek(72.5);
+    expect(drawn).toHaveLength(2);
+    expect(ringed.at(-1)).toEqual({ group: 'dinosaurs', sites: [] });
+    expect(records().some((record) => record.lineage === true)).toBe(false);
+
+    const nearest = (ma: number) =>
+      seek(ma)?.note?.flatMap((part) =>
+        typeof part === 'object' && 'text' in part && part.text.startsWith('Go to its')
+          ? [part.text]
+          : [],
+      );
+    expect(nearest(74.9)).toEqual(['Go to its nearest finds, 70 million years ago']);
+    expect(nearest(75)).toEqual(['Go to its nearest finds, 80 million years ago']);
+    seek(70);
+    expect(records()[0]?.name).toBe('Tyrannosaurus');
+    seek(70, 38862);
+    expect(records()[0]?.name).toBe('Triceratops');
+    seek(70, 52775);
+    expect(records()[0]?.name).toBe('Dinosauria');
+    expect(records().filter((p) => p.lineage === true).length).toBeGreaterThan(5);
+    const groupPin = records()[0];
+    seek(69.9, 52775);
+    expect(records()[0]).toBe(groupPin);
+    expect(drawn).toHaveLength(5);
+    shown.deep?.({ ...on, dated: 'u-th' }, { ma: 69.9, scale: 'all' });
+    expect(records()).toHaveLength(0);
+    seek(69.9, 52775);
+    expect(records()[0]?.name).toBe('Dinosauria');
+    expect(drawn.at(-1)).toEqual(drawn[0]);
+  });
+
   it('says so when the genus to mark is not in its group’s lines', async () => {
     const { context, refresh } = fakeContext();
     const shown = fossilsFeature.mount(context, context);
@@ -379,6 +434,26 @@ describe('the fossils as a feature', () => {
       expect(notify).toHaveBeenCalledWith('Could not load the fossils: offline');
     });
   });
+});
+
+it('updates the nearest fossil in the middle of a cached empty interval', async () => {
+  const group = fossils.groups.find((g) => g.id === 'dinosaurs');
+  const counts = [65, 75].map((ma) => [ma, 10, 20, 1, []]);
+  const data = { ...fossils, groups: [{ ...group, counts }] };
+  const { context, drawn, refresh } = fakeContext({ data });
+  const shown = fossilsFeature.mount(context, context);
+  const read = (ma: number) => shown.deep?.(on, { ...JURASSIC, ma })?.note;
+  read(72);
+  await vi.waitFor(() => {
+    expect(refresh).toHaveBeenCalledOnce();
+  });
+  expect(read(72)).toContainEqual(
+    expect.objectContaining({ text: 'Go to the nearest finds, 67.5 million years ago' }),
+  );
+  expect(read(72.5)).toContainEqual(
+    expect.objectContaining({ text: 'Go to the nearest finds, 77.5 million years ago' }),
+  );
+  expect(drawn).toEqual([[]]);
 });
 
 it.each([true, false])(
