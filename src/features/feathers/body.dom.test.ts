@@ -205,3 +205,22 @@ describe('the feathered animals, the feature’s body', () => {
     ]);
   });
 });
+
+it('opens the microscope view from the McGraths Flat feather and returns to its dated card', async () => {
+  const { context, cards, refresh } = fakeContext();
+  const feature = mountFeathers(context);
+  const state = { ...on, ma: 13.5 };
+  feature.show?.(state, JD);
+  await vi.waitFor(() => {
+    expect(refresh).toHaveBeenCalled();
+  });
+  feature.show?.(state, JD);
+  feature.pick?.('chart:mcgraths-flat');
+  const original = cards.at(-1);
+  original?.related?.[0]?.run();
+  expect(cards.at(-1)?.image?.page).toContain('#F6');
+  expect(cards.at(-1)?.facts.flat().join(' ')).toContain('melanosomes');
+  cards.at(-1)?.related?.[1]?.run();
+  expect(cards.at(-1)).toBe(original);
+  expect(original?.fossilAge).toBe('13.5 Ma');
+});

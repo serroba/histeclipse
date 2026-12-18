@@ -1,3 +1,4 @@
+import { withRainforest } from './mcGrathsFlat';
 import { visitLife } from './lifeJourney';
 /**
  * The body every deep-time story of finds shares (#1575, #1599, #1602, #1728, #1753, #1757,
@@ -120,7 +121,7 @@ function withQuestions(
   layer: Layer,
   id: string,
   ma: number | null,
-  cards: FeatureContext<'cards'>['cards'],
+  { cards, base }: FeatureContext<'cards' | 'deepTime'>,
   data: StoryFinds | null,
 ): MarkerCardContent {
   const questions = [
@@ -130,9 +131,11 @@ function withQuestions(
       : []),
     ...(cards.branch && ma !== null && ma <= 540 ? branchQuestion(layer, id, cards.branch) : []),
   ];
-  return questions.length === 0
-    ? card
-    : { ...card, related: [...(card.related ?? []), ...questions] };
+  const result =
+    questions.length === 0 ? card : { ...card, related: [...(card.related ?? []), ...questions] };
+  return withRainforest(result, layer + ':' + id, base, (next) => {
+    cards.show(next);
+  });
 }
 
 // A chart dot can be opened even when the time cursor is far from the find.
@@ -234,10 +237,9 @@ export function mountFindStory<Find, Id extends string>(
     if (!card) return false;
     visitLife(card.title, parts.layer + ':' + id);
     context.cards.atlas?.select(parts.layer + ':' + id);
-    context.cards.show({
-      ...withQuestions(pictured(card, id), parts.layer, id, shownMa, context.cards, data),
-      fossilAge: String(ages.get(id) ?? mark?.site.ma ?? shownMa) + ' Ma',
-    });
+    const fossilAge = String(ages.get(id) ?? mark?.site.ma ?? shownMa) + ' Ma';
+    const find = { ...pictured(card, id), fossilAge };
+    context.cards.show(withQuestions(find, parts.layer, id, shownMa, context, data));
     return true;
   }
 

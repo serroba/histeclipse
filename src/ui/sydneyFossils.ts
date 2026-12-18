@@ -1,13 +1,18 @@
+import type { CardImage } from '../data/pictures';
 import { by } from '../data/australianFossils';
 import { element } from './dom';
 import { fold, type Hit } from './museumRecords';
 import { sourceImage, sourceLink } from './sourceImage';
 
-const study = { label: 'McCurry et al. (2022)', href: 'https://doi.org/10.1126/sciadv.abm1406' };
+export const study = {
+  label: 'McCurry et al. (2022)',
+  href: 'https://doi.org/10.1126/sciadv.abm1406',
+};
 
 // Keep the plates intact. A registration can occur on more than one plate.
 // Panel labels and accession numbers follow the original paper, figures 2–6.
-const plates: readonly [number, string, readonly [string, string, string][]][] = [
+export type PlateNumber = 2 | 3 | 4 | 5 | 6;
+const plates: readonly [PlateNumber, string, readonly [string, string, string][]][] = [
   [
     4,
     'Animals',
@@ -72,16 +77,24 @@ const plates: readonly [number, string, readonly [string, string, string][]][] =
     ],
   ],
 ];
-export function sydneyFossils(base: string): Hit[] {
-  return plates.map(([figure, title, panels]) => {
-    const number = String(figure);
-    const page = 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8741189/#F' + number;
-    const names = panels.map(([panel, id, name]) => panel + ' · ' + name + ' · AM F.' + id);
-    const credit =
+export function plateImage(base: string, figure: PlateNumber, title: string): CardImage {
+  const number = String(figure);
+  return {
+    src: base + 'pictures/australian-museum/mcgraths-' + number + (figure === 3 ? '.png' : '.jpg'),
+    alt: title + ' from McGraths Flat, figure ' + number,
+    page: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8741189/#F' + number,
+    credit:
       study.label +
       ', Fig. ' +
       number +
-      ' · Imaging by David J. Cantrill and Michael Frese · © The Authors · CC BY 4.0';
+      ' · Imaging by David J. Cantrill and Michael Frese · © The Authors · CC BY 4.0 · Full plate extracted',
+  };
+}
+export function sydneyFossils(base: string): Hit[] {
+  return plates.map(([figure, title, panels]) => {
+    const number = String(figure);
+    const { src, alt, page, credit } = plateImage(base, figure, title);
+    const names = panels.map(([panel, id, name]) => panel + ' · ' + name + ' · AM F.' + id);
     return {
       code: 'AM',
       genus: '',
@@ -94,12 +107,8 @@ export function sydneyFossils(base: string): Hit[] {
       ),
       render() {
         const image = element('img', {
-          src:
-            base +
-            'pictures/australian-museum/mcgraths-' +
-            number +
-            (figure === 3 ? '.png' : '.jpg'),
-          alt: title + ' from McGraths Flat, figure ' + number,
+          src,
+          alt,
           loading: 'lazy',
         });
         return element(
