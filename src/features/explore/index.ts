@@ -26,6 +26,7 @@ export interface ExploreContext {
   readonly search: { open(): void };
   /** The famous eclipses' button: Explore lists them under Space (#724). */
   readonly famous: HTMLElement;
+  readonly exoplanets: () => void;
   readonly investigation: () => void;
   /**
    * The animals' finder: its button, as Explore lists an animal's story under Life; and the
@@ -67,49 +68,7 @@ export function mountExplore(context: ExploreContext): ExplorePart {
     onSubject: (layer) => {
       context.opener.query((current) => subjectQuery(layer, current));
     },
-    entries: [
-      {
-        id: 'jerusalem',
-        topic: 'people',
-        label: 'Historical investigations',
-        description: 'Compare two dates for a Babylonian diary using the Moon and planets.',
-        questions: ['When was Jerusalem destroyed?'],
-        open: context.investigation,
-      },
-      {
-        id: 'famous-eclipses',
-        topic: 'space',
-        label: 'Famous eclipses',
-        description:
-          'Eclipses that history remembers, from the eclipse of Thales to 2024, each where it was seen.',
-        questions: ['Which eclipse stopped a battle?'],
-        open: () => {
-          context.famous.click();
-        },
-      },
-      {
-        id: 'animal-story',
-        topic: 'life',
-        label: 'Life through time',
-        description:
-          'An animal’s story, the first forests or the origins of flight. Browse by question or starting age, or search for an animal.',
-        questions: ['Where did the lion’s family come from?', 'What grew in the first forests?'],
-        open: () => {
-          context.animals.button.click();
-        },
-      },
-      {
-        id: 'tree-of-life',
-        topic: 'life',
-        label: 'The tree of life',
-        description:
-          'How living things are related, from the Open Tree of Life: open any branch, and from a fossil or a find its place on it.',
-        questions: ['How are we related to other mammals?'],
-        open: () => {
-          context.tree.openTreeAt(() => undefined);
-        },
-      },
-    ],
+    entries: entries(context),
   });
   const fit = createFitLine((destination) => {
     context.opener.query((current) =>
@@ -131,4 +90,58 @@ export function mountExplore(context: ExploreContext): ExplorePart {
       time.render(state);
     },
   };
+}
+
+function entries(context: ExploreContext) {
+  return [
+    {
+      id: 'exoplanets',
+      topic: 'space',
+      label: 'Exoplanets',
+      description: 'Explore planetary systems around nearby stars and follow their orbits.',
+      questions: ['Which nearby stars have planets?'],
+      open: context.exoplanets,
+    },
+    {
+      id: 'jerusalem',
+      topic: 'people',
+      label: 'Historical investigations',
+      description: 'Compare two dates for a Babylonian diary using the Moon and planets.',
+      questions: ['When was Jerusalem destroyed?'],
+      open: context.investigation,
+    },
+    {
+      id: 'famous-eclipses',
+      topic: 'space',
+      label: 'Famous eclipses',
+      description:
+        'Eclipses that history remembers, from the eclipse of Thales to 2024, each where it was seen.',
+      questions: ['Which eclipse stopped a battle?'],
+      open: () => {
+        context.famous.click();
+      },
+    },
+    {
+      id: 'animal-story',
+      topic: 'life',
+      label: 'Life through time',
+      description:
+        'An animal’s story, the first forests or the origins of flight. Browse by question or starting age, or search for an animal.',
+      questions: ['Where did the lion’s family come from?', 'What grew in the first forests?'],
+      open: () => {
+        context.animals.button.click();
+      },
+    },
+    {
+      id: 'tree-of-life',
+      topic: 'life',
+      label: 'The tree of life',
+      description:
+        'How living things are related, from the Open Tree of Life: open any branch, and from a fossil or a find its place on it.',
+      questions: ['How are we related to other mammals?'],
+      open: () => {
+        context.tree.openTreeAt(() => undefined);
+      },
+    },
+  ] as const;
 }

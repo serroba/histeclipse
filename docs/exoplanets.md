@@ -1,0 +1,36 @@
+# Other planetary systems
+
+Open **Explore → Space → Exoplanets**, the Sun’s card in the Milky Way, or **Explore this system** on a featured Gaia host. The first view opens HD 10180. Search by host, HIP number, Gaia alias or planet. Select a planet to orbit it, drag to change direction, pinch or scroll to zoom, and choose **System** to see all companions. **Solar System** or Escape restores the prior view.
+
+The link records the host and optional companion, for example `?exo=43587~55%20Cnc%20e`. Playback starts at the simulator date. Its offset in days, camera angle and zoom stay local to this visit. The slider spans one period of the selected companion or the longest available period in the system. The period is in Earth days.
+
+## Data and credits
+
+- [NASA Exoplanet Science Institute, Planetary Systems Table, IPAC](https://doi.org/10.26133/NEA12), accessed 18 December 2026. The NASA Exoplanet Archive is operated by Caltech under contract with NASA under the Exoplanet Exploration Program. The default solution for each companion supplies its parameters. **Sources & modelling** links the archive record and original discovery, planet and stellar references as supplied. The [column definitions](https://exoplanetarchive.ipac.caltech.edu/docs/API_PS_columns.html) describe the limits, mass provenance and flags.
+- [ESA Hipparcos main catalogue, 1997, via NASA HEASARC](https://heasarc.gsfc.nasa.gov/W3Browse/all/hipparcos.html). Positions, parallaxes, magnitudes and colours come from the simulator’s nearby stars. The surrounding sky projects their relative positions at the host and uses absolute magnitude to estimate apparent brightness. It is a magnitude-limited sample at J2000. The host marker represents the system centre and other stars in multiple systems are not modelled as orbiting components.
+- [Gaia Collaboration, fourth release catalogue, table 4](https://arxiv.org/abs/2612.15775) for the six aliases and the [Gaia chart](gaia.md) for the separate candidate list. The earlier HIP 66074 signal has an explicit DR4 warning. The [NASA composite table](https://doi.org/10.26133/NEA13) supplied stellar parameters for the Gaia card estimates only.
+- Cloud patterns and surface colours are original procedural illustrations. The viewer chooses bands for large radii or high mass when no radius is available, with a warmer palette above 300 K where an equilibrium temperature is available. With missing temperature the neutral palette is illustrative. Smaller worlds use a second set of textures. These are display choices and carry no claim of measured composition, weather or surface geology.
+
+## Scope and limitations
+
+The 1,116 records match 759 distinct existing HIP numbers. Exact numeric identifiers only, excluding component suffixes and hosts absent from the simulator. Of these records 29 have the archive’s controversy flag. Orbital input limits are omitted. The display distinguishes minimum mass from mass. A catalogue match alone cannot resolve a disputed discovery or the stellar component of a binary.
+
+The viewer solves Kepler’s equation independently for each orbit. It uses published periastron times where available (567 records), with the simulator’s Julian day as an approximation. Unknown phases are illustrative, missing eccentricities default to zero, and the common plane and rotations of the ellipses are illustrative. No precession, light-time correction or mutual perturbations. The 20 records without a period keep a stationary marker. Do not use these diagrams to predict transits or conjunctions.
+
+The default view raises each relative semimajor axis to the power 0.32 to separate inner orbits. Linear spacing is available when all semimajor axes are known or calculable. Missing sizes are derived from the published stellar mass and period where possible, neglecting the planet’s mass. Unresolved sizes use order by period for illustrative placement. Gaia-14’s inconsistent separation is excluded as explained in the Gaia notes. TOI-262 b’s 0.163 AU conflicts with the approximately 0.095 AU implied by 11.14529 days and 0.913 solar masses, so its scale is withheld. All body sizes are enlarged.
+
+## Rebuild
+
+Raw files are in `~/histeclipse-cache/gaia-dr4/raw` on muse. The pipeline checks the NASA and Hipparcos snapshots and verifies the entire nearby-star sequence before indexing it. Keep catalogue and bibliography together. The NASA [TAP service](https://exoplanetarchive.ipac.caltech.edu/TAP/sync) export in systems.csv used this query.
+
+```sql
+select pl_name,hostname,hip_name,pl_orbper,pl_orbperlim,pl_orbsmax,pl_orbsmaxlim,pl_orbeccen,pl_orbeccenlim,pl_bmassj,pl_bmassjlim,pl_bmassprov,pl_radj,pl_radjlim,pl_eqt,pl_eqtlim,st_teff,st_mass,st_lum,pl_orbtper,pl_orbtperlim,pl_refname,st_refname,disc_refname,discoverymethod,disc_year,sy_snum,cb_flag,pl_controv_flag from ps where default_flag=1 and hip_name is not null
+```
+
+From the project root with the snapshot directory available as RAW, run
+
+```sh
+data-pipeline/.venv/bin/python scripts/exoplanets.py "$RAW"
+pnpm exec prettier --write src/sources/exoplanetReferences.json
+pnpm exec vitest run src/features/exoplanets
+```

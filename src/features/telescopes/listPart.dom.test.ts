@@ -56,6 +56,22 @@ describe('the telescopes’ list, as a part of the page (#850)', () => {
     expect(rows(dialog)[0]?.dataset['telescope']).toBe('webb');
   });
 
+  it('opens the discovery chart from Gaia and returns to the same spacecraft', async () => {
+    const { store, dialog, cards } = mount();
+    store.set((state) => ({ ...state, list: 'telescopes' }));
+    await settled();
+    rows(dialog)
+      .find((row) => row.dataset['telescope'] === 'gaia')
+      ?.click();
+    const gaia = cards.at(-1);
+    expect(gaia?.title).toContain('Gaia');
+    gaia?.related?.[0]?.run();
+    expect(cards.at(-1)?.title).toBe('Gaia’s discoveries');
+    cards.at(-1)?.related?.[0]?.run();
+    expect(cards.at(-1)?.title).toBe(gaia?.title);
+    expect(cards.at(-1)?.related?.[0]?.label).toBe('Explore Gaia’s discoveries');
+  });
+
   it('Given a filter, Then only those show: on Earth, in X-rays, or none for both', async () => {
     const { store, dialog } = mount();
     store.set((state) => ({ ...state, list: 'telescopes' }));
