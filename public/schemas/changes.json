@@ -667,6 +667,20 @@
       "version": 1,
       "kind": "additive",
       "what": "Each specimen may carry foundRegion and foundCountry, the present-day continent and two-letter country code of the find as recorded by GBIF (#1777)."
+    },
+    {
+      "contract": "australian-fossils",
+      "date": "2026-12-18",
+      "version": 1,
+      "kind": "additive",
+      "what": "Publish Australian fossil collection records with source and reuse information."
+    },
+    {
+      "contract": "australian-atlas",
+      "date": "2026-12-18",
+      "version": 1,
+      "kind": "additive",
+      "what": "Publish Australian fossil collection records with source and reuse information."
     }
   ]
 }

@@ -1,0 +1,38 @@
+.gaia-chart {
+  padding: 12px;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.gaia-chart > span {
+  float: right;
+  color: var(--ink-muted);
+}
+
+.gaia-chart select {
+  width: 100%;
+  min-height: 40px;
+  padding: 6px;
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  background: #162136;
+  color: inherit;
+  font: inherit;
+}
+
+.gaia-chart svg,
+.gaia-chart input[type='range'] {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+}
+
+.gaia-chart svg[viewBox='0 0 360 180'] circle {
+  cursor: pointer;
+}
+
+.gaia-chart p {
+  margin: 4px 0 8px;
+  color: var(--ink-muted);
+}

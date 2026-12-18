@@ -66,7 +66,7 @@ export const EVERYDAY: Readonly<Record<LifeGroup, Readonly<Record<string, string
     'tasmanian devil': 'Sarcophilus',
     'marsupial lion': 'Thylacoleo',
     opossum: 'Didelphis',
-    marsupials: 'Metatheria',
+    marsupials: 'Marsupialia',
     platypus: 'Ornithorhynchus',
     echidna: 'Tachyglossus',
     whale: 'Balaenoptera',

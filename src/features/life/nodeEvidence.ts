@@ -3,10 +3,13 @@
 import { loadLife, type LifeData, type LifeNode, type LifeSite } from '../../data/lifeStories';
 import type { Lineage, Lineages } from '../../data/lineages';
 import { citedText } from '../../ui/citedText';
+import { openAustralianMuseums } from '../../ui/australianMuseums';
 import { element } from '../../ui/dom';
 import type { Fetch } from '../../util/fetchJson';
 import type { FossilDetails } from '../part';
 import { kindFacts, lineage, siteFacts } from './card';
+import { collectionPreview } from './collectionPreview';
+import { button } from './panelParts';
 import { fossilsBeside } from './datedParts';
 import {
   DATED_GROUPS,
@@ -160,6 +163,7 @@ export function createLifeEvidence(base: string, fetchJson: Fetch): Evidence {
   const pictures = files(fetchJson, loadLifePictures);
   const museums = files(fetchJson, loadLifeMuseums);
   const dated = files(fetchJson, loadLifeDated);
+  const preview = collectionPreview({ base, fetchJson });
   return async (lines, node) => {
     let data = await group(`${folder}${lines.id}.json`);
     let subject = match(data, node);
@@ -196,6 +200,12 @@ export function createLifeEvidence(base: string, fetchJson: Fetch): Evidence {
           )
         : null,
       gallery,
+      subject.sites.length ? preview(node.name) : null,
+      subject.sites.length
+        ? button('life-other', 'Search Australian museums for ' + node.name, () => {
+            openAustralianMuseums({ base, fetchJson }, node.name);
+          })
+        : null,
       dates(dating, data, subject),
     ].filter((part) => part !== null);
     return {

@@ -43,6 +43,11 @@ describe('the animals as passages (#1436)', () => {
     );
   });
 
+  it('points a search for marsupials to the same clade as the Life catalogue', () => {
+    expect(byId('animal:mammals-39937')?.title).toBe('Marsupials: Marsupialia');
+    expect(byId('animal:mammals-183662')?.title).toBe('Metatherian: Metatheria');
+  });
+
   it('Given an extinct kind, Then it says so', () => {
     const rex = passages.find((passage) => passage.title.endsWith(': Tyrannosaurus'));
     expect(rex?.title).toBe('T. rex: Tyrannosaurus');

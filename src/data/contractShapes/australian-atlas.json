@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "lines": 1,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1
+      },
+      "credit": {
+        "type": "string",
+        "minLength": 1
+      },
+      "licence": {
+        "type": "string",
+        "minLength": 1
+      },
+      "accessed": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "changes": {
+        "type": "string",
+        "minLength": 1
+      },
+      "occurrences": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": [
+            {
+              "enum": [
+                "dr2289",
+                "dr2290",
+                "dr2342"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "minItems": 7,
+          "additionalItems": false
+        }
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "sources",
+      "credit",
+      "licence",
+      "accessed",
+      "changes",
+      "occurrences"
+    ],
+    "additionalProperties": false
+  }
+}

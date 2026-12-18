@@ -1,0 +1,160 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Museums Victoria palaeontology collection",
+  "description": "Each entry gives the specimen ID, registration number and zero-based description index. Descriptions hold title, animal genus, locality, period, object type and record licence. Photos are keyed by specimen ID. The illustrated subset contains only records with reusable photographs.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "descriptions": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": [
+          {
+            "type": "string",
+            "title": "title"
+          },
+          {
+            "type": "string",
+            "title": "genus"
+          },
+          {
+            "type": "string",
+            "title": "locality"
+          },
+          {
+            "type": "string",
+            "title": "period"
+          },
+          {
+            "type": "string",
+            "title": "type"
+          },
+          {
+            "enum": [
+              "https://creativecommons.org/licenses/by/4.0",
+              "https://creativecommons.org/publicdomain/zero/1.0"
+            ],
+            "type": "string",
+            "title": "licence"
+          }
+        ],
+        "minItems": 6,
+        "additionalItems": false
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": [
+          {
+            "type": "integer",
+            "minimum": 0,
+            "title": "id"
+          },
+          {
+            "type": "string",
+            "title": "registration"
+          },
+          {
+            "type": "integer",
+            "minimum": 0,
+            "title": "description"
+          }
+        ],
+        "minItems": 3,
+        "additionalItems": false
+      }
+    },
+    "media": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "alt": {
+              "type": "string"
+            },
+            "credit": {
+              "type": "string",
+              "minLength": 1
+            },
+            "licence": {
+              "enum": [
+                "https://creativecommons.org/licenses/by/4.0",
+                "https://creativecommons.org/publicdomain/zero/1.0",
+                "https://creativecommons.org/publicdomain/mark/1.0"
+              ],
+              "type": "string"
+            },
+            "original": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://collections\\.museumsvictoria\\.com\\.au/content/media/"
+            }
+          },
+          "required": [
+            "id",
+            "alt",
+            "credit",
+            "licence",
+            "original"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "descriptions",
+    "entries",
+    "media"
+  ],
+  "additionalProperties": false
+}

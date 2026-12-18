@@ -54,12 +54,7 @@ export const milkyWayFeature = feature({
     let last: ViewState | null = null;
     // Earth as it is turned at the moment shown, which a view of the Galaxy is seen past.
     let turned: Matrix3 | null = null;
-    const viewOf = (state: ViewState) => {
-      const on = state.layers.has('milkyWay') && state.mode === 'globe';
-      if (!on) return null;
-      const { ma } = state;
-      return { picked, past: ma === null || ma === 0 ? null : { ma, when: formatMa(ma) } };
-    };
+    const viewOf = (state: ViewState) => panelView(state, picked);
     const panel = context.globe.addLayer(
       galaxyPanel((arm) => {
         picked = arm;
@@ -86,6 +81,9 @@ export const milkyWayFeature = feature({
       goInside: goInside(context),
       towardsCentre: fly(towardsCentre),
       faceOn: fly(faceOn),
+      exoplanets: () => {
+        context.change((state) => ({ ...state, exo: '7599' }));
+      },
       solarSystem: () => {
         context.change((state) => {
           const to = { ...state.camera, distance: SOLAR_SYSTEM };
@@ -150,4 +148,10 @@ function evidenceOnce(base: string, fetchJson: Fetch): () => Promise<CraftPictur
       (all) => evidencePictures(all, base),
       () => undefined,
     ));
+}
+
+function panelView(state: ViewState, picked: string | null) {
+  if (!state.layers.has('milkyWay') || state.mode !== 'globe') return null;
+  const { ma } = state;
+  return { picked, past: ma === null || ma === 0 ? null : { ma, when: formatMa(ma) } };
 }

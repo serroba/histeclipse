@@ -67,11 +67,8 @@ export function nightFrame(
   minutes: number,
 ): NightFrame {
   const jdUT = julianDayNumber(night.sunset + minutes / 1440);
-  const jdTT = julianDayNumber(jdUT + sky.deltaT(jdUT) / 86400);
-  const observer = observerPosition(sky.place, longTermEarthFixedToJ2000(jdUT, jdTT));
-  const horizon = horizonMatrix(sky.place, jdUT, jdTT);
-  const sun = sunPositionJ2000(jdTT);
-  const velocity = earthVelocity((jd) => sunPositionJ2000(julianDayNumber(jd)), jdTT);
+  const moment = skyMoment(sky, ephemerides, jdUT);
+  const { jdTT, horizon, velocity } = moment;
   const mark = (body: Body): SkyMark => ({
     name: bodyName(body),
     ...horizontal(apparentDirection(horizon, aberrate(directionOf(sky, body, jdUT), velocity))),
@@ -83,20 +80,33 @@ export function nightFrame(
     .map((direction) => horizontal(apparentDirection(horizon, aberrate(direction, velocity))))
     .filter((point) => point.altitude >= 0);
   return {
-    moment: {
-      horizon,
-      jdTT,
-      observer,
-      sun,
-      moon: sky.moon.position(jdTT),
-      planets: ephemerides.planetsSeen(jdTT, sun, observer),
-      velocity,
-    },
+    moment,
     moon: mark('moon'),
     star: mark(line.reference),
     along: offset.along,
     guide,
     error: Math.abs(offset.along - target),
     fits: positionFits(line, positionCubits(line, offset)),
+  };
+}
+
+export function skyMoment(
+  sky: TabletSky,
+  ephemerides: Pick<Ephemerides, 'planetsSeen'>,
+  jdUT: JulianDay,
+): SkyMoment {
+  const jdTT = julianDayNumber(jdUT + sky.deltaT(jdUT) / 86400);
+  const observer = observerPosition(sky.place, longTermEarthFixedToJ2000(jdUT, jdTT));
+  const horizon = horizonMatrix(sky.place, jdUT, jdTT);
+  const sun = sunPositionJ2000(jdTT);
+  const velocity = earthVelocity((jd) => sunPositionJ2000(julianDayNumber(jd)), jdTT);
+  return {
+    horizon,
+    jdTT,
+    observer,
+    sun,
+    moon: sky.moon.position(jdTT),
+    planets: ephemerides.planetsSeen(jdTT, sun, observer),
+    velocity,
   };
 }

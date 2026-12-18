@@ -419,6 +419,11 @@
       "writes": ["public/data/life-stories"],
       "fetches": ["api.phylopic.org", "www.phylopic.org"]
     },
+    "histeclipse-pipeline australian-fossils": {
+      "what": "index Australian fossil collections and resize openly licensed photographs",
+      "writes": ["public/data/australian-fossils", "public/pictures/museums-victoria"],
+      "fetches": ["collections.museumsvictoria.com.au", "dwca-exports.ala.org.au"]
+    },
     "histeclipse-pipeline life-museums": {
       "what": "write photos of the stories' fossils from the museums that hold them (GBIF)",
       "writes": ["public/data/life-stories"],

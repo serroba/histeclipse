@@ -29,6 +29,7 @@ export interface GalaxyGoes {
   readonly towardsCentre: () => void;
   /** The whole Galaxy face on. */
   readonly faceOn: () => void;
+  readonly exoplanets: () => void;
   /** Back to the Solar System, the planets' orbits in view. */
   readonly solarSystem: () => void;
   /** The arm picked on the map beside the globe. */
@@ -156,6 +157,11 @@ function sunCard(go: GalaxyGoes): MarkerCardContent {
         label: 'Back to the Solar System',
         explain: 'The planets’ orbits out to the Kuiper belt',
         run: go.solarSystem,
+      },
+      {
+        label: 'Explore exoplanets',
+        explain: 'Visit other planetary systems among the Hipparcos stars.',
+        run: go.exoplanets,
       },
       faceOnStep(go),
     ],

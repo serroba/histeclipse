@@ -1,0 +1,267 @@
+main.case-guide.case-stage {
+  display: grid;
+  width: 100%;
+  height: 100dvh;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  background: #030812;
+  grid-template: 'bar bar' auto 'intro intro' auto 'sky sky' minmax(410px, 1fr) / 1fr 1fr;
+  overflow: auto;
+}
+.case-stage > header {
+  grid-area: bar;
+  justify-content: space-between;
+  padding: 8px 18px;
+  background: #0b1322;
+}
+.case-stage > nav {
+  grid-area: bar;
+  place-self: center;
+  margin-left: 180px;
+  display: flex;
+  gap: 4px;
+  font-size: 14px;
+}
+.case-stage > nav a {
+  color: #c3d3eb;
+  border-radius: 24px;
+  padding: 10px 18px;
+  text-decoration: none;
+}
+.case-stage > nav a:hover {
+  background: #172941;
+}
+.case-stage > nav [aria-current='page'] {
+  background: #25394e;
+  color: #ffe1ab;
+  box-shadow: inset 0 0 0 1px #997f58;
+}
+
+.case-stage .case-body {
+  grid-area: intro;
+  padding: 16px 24px;
+  background: #0c1527;
+}
+.case-stage h1 {
+  font-size: clamp(23px, 2.2vw, 34px);
+  margin: 0;
+}
+.case-stage [data-chapter='question'] {
+  text-align: center;
+  background: linear-gradient(#101d33, #040916);
+}
+.case-stage [data-chapter='question'] p {
+  margin: 6px auto 0;
+  color: #b8cbe3;
+  font-size: 14px;
+  text-wrap: balance;
+}
+.herod-sky {
+  grid-area: sky;
+  min-width: 0;
+  text-align: center;
+}
+.herod-sky .eclipse-player {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  grid-template: 'views views' minmax(210px, 1fr) 'tools mode' auto 'clock clock' auto / auto auto;
+  background: linear-gradient(#030711 60%, #0c1629);
+  line-height: 1.35;
+}
+.herod-sky .night-fields {
+  grid-area: views;
+}
+.herod-sky .night-tools {
+  grid-area: tools;
+  justify-content: flex-end;
+  padding-right: 8px;
+}
+.herod-sky .night-top {
+  grid-area: mode;
+  justify-content: flex-start;
+}
+.herod-sky .night-dock {
+  grid-area: clock;
+}
+.herod-sky .night-eclipse-hint {
+  display: none;
+}
+.herod-sky .night-caption {
+  color: #d6e5fa;
+}
+.herod-sky .night-caption strong {
+  font:
+    500 clamp(17px, 2vw, 26px)/1.2 Georgia,
+    serif;
+}
+.herod-sky .night-result {
+  padding-bottom: 16px;
+}
+.herod-sky .night-field:focus-visible {
+  outline: 2px solid #ffc674;
+  outline-offset: -2px;
+}
+.case-stage .pass-cards {
+  top: -16px;
+}
+@media (min-width: 1041px) {
+  .case-guide.case-stage:has(.passover),
+  .case-guide.case-stage:has([data-chapter='evidence']) {
+    grid-template: 'bar bar' auto 'sky intro' minmax(440px, 1fr) / minmax(0, 1fr) clamp(
+        395px,
+        38vw,
+        650px
+      );
+  }
+  .case-stage .case-body:not([data-chapter='question']) {
+    border-left: 1px solid #2b3851;
+  }
+}
+@media (max-width: 1040px) {
+  .case-guide.case-stage:has(.passover),
+  .case-guide.case-stage:has([data-chapter='evidence']) {
+    grid-template: 'bar' auto 'sky' clamp(220px, 32dvh, 310px) 'intro' minmax(260px, 1fr) / 100%;
+  }
+  .case-stage:has(.case-body:not([data-chapter='question'])) .eclipse-player {
+    grid-template: 'views' 1fr 'clock' auto / 100%;
+  }
+  .case-stage:has(.case-body:not([data-chapter='question'])) .night-dock {
+    display: flex;
+    flex-direction: row-reverse;
+    gap: 12px;
+    padding: 4px 0;
+  }
+  .case-stage:has(.case-body:not([data-chapter='question'])) .night-row {
+    width: 76px;
+  }
+  .case-stage:has(.case-body:not([data-chapter='question'])) .night-caption strong {
+    font-size: 16px;
+  }
+  .case-stage:has(.case-body:not([data-chapter='question'])) :is(.night-result, .night-caption) {
+    padding-block: 5px;
+  }
+  .case-stage:has(.case-body:not([data-chapter='question'])) .night-result strong {
+    font-size: 14px;
+  }
+  .case-stage:has(.case-body:not([data-chapter='question']))
+    :is(
+      .night-top,
+      .night-tools,
+      .night-readout,
+      .night-row > :where(:not(:first-child)),
+      .night-result span,
+      .night-caption span
+    ) {
+    display: none;
+  }
+}
+@media (max-width: 1040px) {
+  main.case-guide.case-stage {
+    grid-template-areas: 'bar' 'tabs' 'intro' 'sky';
+    grid-template-columns: 100%;
+    grid-template-rows: auto auto auto minmax(440px, 1fr);
+  }
+  .case-guide.case-stage:has(.case-body:not([data-chapter='question'])) {
+    grid-template-areas: 'bar' 'tabs' 'sky' 'intro';
+    grid-template-rows: auto auto clamp(210px, 30dvh, 300px) minmax(260px, 1fr);
+  }
+  .case-stage > nav {
+    grid-area: tabs;
+    margin-left: 0;
+    padding-top: 4px;
+  }
+  .case-stage > header {
+    padding: 4px 12px;
+  }
+  .case-stage > nav a {
+    padding: 10px 14px;
+  }
+  .case-stage .case-body {
+    padding: 16px 12px;
+    font-size: 14px;
+  }
+  .case-stage [data-chapter='question'] {
+    padding: 12px;
+  }
+  .case-stage [data-chapter='question'] p {
+    font-size: 13px;
+  }
+  .herod-sky .night-caption {
+    font-size: 12px;
+    padding-top: 8px;
+  }
+  .herod-sky .night-result {
+    font-size: 12px;
+    padding-bottom: 8px;
+  }
+}
+@media (max-width: 590px) {
+  .herod-sky .eclipse-player {
+    grid-template: 'views' minmax(220px, 1fr) 'tools' auto 'mode' auto 'clock' auto / 100%;
+  }
+  .herod-sky :is(.night-top, .night-tools) {
+    justify-content: center;
+    padding: 4px;
+  }
+  .herod-sky .night-eclipse-hint {
+    display: block;
+    font-size: 12px;
+    padding: 0;
+    background: none;
+    max-width: 180px;
+  }
+  .herod-sky .night-readout {
+    font-size: 12px;
+  }
+}
+
+[id='app']:has(> .case-stage) > :not(.case-stage) {
+  display: none;
+}
+.case-journey,
+.case-journey button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.case-journey select {
+  font: inherit;
+  background: #15243a;
+  color: #ffda96;
+  border: 1px solid #465b7b;
+  border-radius: 12px;
+  min-height: 44px;
+  padding: 0 8px;
+}
+.case-journey button svg {
+  width: 18px;
+  height: 18px;
+}
+.case-resume:not([hidden]) {
+  display: inline-flex;
+  padding: 8px 0;
+  align-items: center;
+  color: #ffda96;
+  text-underline-offset: 4px;
+  font-size: 14px;
+}
+@media (max-width: 580px) {
+  .case-journey strong {
+    display: none;
+  }
+  .case-stage > header {
+    padding-inline: 6px;
+  }
+  .case-stage > header button,
+  .case-journey select {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 360px) {
+  .case-journey button svg {
+    display: none;
+  }
+}

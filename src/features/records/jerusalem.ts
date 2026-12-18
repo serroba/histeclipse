@@ -1,7 +1,8 @@
 import { type TabletSky, offsetBetween } from '../../tablets/tabletSky';
 import { element } from '../../ui/dom';
 import { verdictMoment, type Verdict } from './check';
-import { action, createGuide, type Guide } from './guide';
+import { action, createGuide, type Guide, type Stage } from './guide';
+import { herodChapters } from './herodGuide';
 import { investigation } from './investigation';
 import { civilDateText } from './verdictText';
 
@@ -27,6 +28,11 @@ type Visit = (year: number | 'both', eighth: boolean) => void;
 
 function question(visit: Visit): HTMLElement {
   return group(
+    element(
+      'a',
+      { href: '#investigations/herod', class: 'case-switch' },
+      'Another investigation · The eclipse before Herod’s death →',
+    ),
     element('div', { class: 'case-scene', 'aria-hidden': 'true' }),
     element('strong', { class: 'case-dates' }, '607 BCE or 587/586 BCE?'),
     p(
@@ -264,63 +270,68 @@ export function jerusalemGuide(
   sky: () => Promise<TabletSky>,
   check: (may: boolean) => void,
   visit: Visit,
+  eclipses: Stage,
 ): Guide {
-  return createGuide('jerusalem', [
-    {
-      slug: 'question',
-      title: 'When was Jerusalem destroyed?',
-      next: 'Explore the evidence',
-      content: () => question(visit),
-    },
-    {
-      slug: 'tablet',
-      title: 'What did the scribe see?',
-      next: 'Compare the skies',
-      content: tablet,
-    },
-    {
-      slug: 'skies',
-      title: 'Which night fits the clue?',
-      next: 'Check the other records',
-      content: () => compare(sky, visit),
-    },
-    {
-      slug: 'evidence',
-      title: 'Does the rest of the diary agree?',
-      next: 'Test the assumptions',
-      content: () => evidence(sky),
-    },
-    {
-      slug: 'assumptions',
-      title: 'Could a different clock or calendar explain it?',
-      next: 'What can we conclude?',
-      content: () =>
-        group(
-          p(
-            'A Babylonian month began when the crescent first appeared. That evening can be uncertain. So can the difference between time measured by Earth’s rotation and the steady clock used to calculate the Moon’s motion. Astronomers call that difference ΔT.',
+  return createGuide(
+    'jerusalem',
+    [
+      {
+        slug: 'question',
+        title: 'When was Jerusalem destroyed?',
+        next: 'Explore the evidence',
+        content: () => question(visit),
+      },
+      {
+        slug: 'tablet',
+        title: 'What did the scribe see?',
+        next: 'Compare the skies',
+        content: tablet,
+      },
+      {
+        slug: 'skies',
+        title: 'Which night fits the clue?',
+        next: 'Check the other records',
+        content: () => compare(sky, visit),
+      },
+      {
+        slug: 'evidence',
+        title: 'Does the rest of the diary agree?',
+        next: 'Test the assumptions',
+        content: () => evidence(sky),
+      },
+      {
+        slug: 'assumptions',
+        title: 'Could a different clock or calendar explain it?',
+        next: 'What can we conclude?',
+        content: () =>
+          group(
+            p(
+              'A Babylonian month began when the crescent first appeared. That evening can be uncertain. So can the difference between time measured by Earth’s rotation and the steady clock used to calculate the Moon’s motion. Astronomers call that difference ΔT.',
+            ),
+            p(
+              'For the proposed May 588 BCE calendar, we tried starting the month one day earlier and later. On each of the three nights we tested seven clock settings, up to 23 minutes either side of the estimate.',
+            ),
+            note(
+              'Across all 21 trials the Moon was either too far west or already east. None placed it one cubit west during the night.',
+            ),
+            p(
+              'Try it yourself. Open the May dates and choose “Compare dates and ΔT” below line 3. Close the checker to return here.',
+            ),
+            action('Test the May dates', () => {
+              check(true);
+            }),
+            action('Inspect all 21 records', () => {
+              check(false);
+            }),
           ),
-          p(
-            'For the proposed May 588 BCE calendar, we tried starting the month one day earlier and later. On each of the three nights we tested seven clock settings, up to 23 minutes either side of the estimate.',
-          ),
-          note(
-            'Across all 21 trials the Moon was either too far west or already east. None placed it one cubit west during the night.',
-          ),
-          p(
-            'Try it yourself. Open the May dates and choose “Compare dates and ΔT” below line 3. Close the checker to return here.',
-          ),
-          action('Test the May dates', () => {
-            check(true);
-          }),
-          action('Inspect all 21 records', () => {
-            check(false);
-          }),
-        ),
-    },
-    {
-      slug: 'conclusion',
-      title: 'What does the sky date?',
-      next: 'Start again',
-      content: conclusion,
-    },
-  ]);
+      },
+      {
+        slug: 'conclusion',
+        title: 'What does the sky date?',
+        next: 'Start again',
+        content: conclusion,
+      },
+    ],
+    { herod: herodChapters(eclipses, sky) },
+  );
 }

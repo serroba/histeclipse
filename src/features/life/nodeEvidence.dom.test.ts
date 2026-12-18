@@ -63,6 +63,15 @@ it('keeps the museum catalogue and the GBIF record with each photo, even outside
   expect(root?.querySelector('.life-museum a[href*="creativecommons.org"]')).toBeTruthy();
 });
 
+it('shows the Australian Museum display with the original photo credit and collection search', async () => {
+  const root = await evidence(dinosaurs, find(dinosaurs, 'Muttaburrasaurus'), 100);
+  const display = root?.querySelector('.life-collection');
+  expect(display?.querySelector('img')?.alt).toContain('Mounted skull');
+  expect(display?.textContent).toContain('Matt Martyniuk');
+  expect(display?.textContent).toContain('CC BY-SA 4.0');
+  expect(root?.querySelector('.life-other')?.textContent).toContain('Muttaburrasaurus');
+});
+
 it('does not transfer a site or image on an approximate match', async () => {
   expect(await evidence(dinosaurs, { ...rex, pbdb: 0 }, 70)).toBeNull();
   expect(await evidence(dinosaurs, { ...rex, rank: 'family' }, 70)).toBeNull();
@@ -117,13 +126,13 @@ it('loads on demand, shares pending files and retries only the failed catalogue'
   const [a, b] = await Promise.all([show(dinosaurs, rex), show(dinosaurs, rex)]);
   a?.update(70);
   b?.update(70);
-  expect(request).toHaveBeenCalledTimes(3);
+  expect(request).toHaveBeenCalledTimes(4);
   expect(a).not.toBe(b);
   expect(a?.root.querySelector('.life-museum')).toBeTruthy();
   expect(b?.root.querySelector('.life-lead')).toBeNull();
   missing = false;
   expect((await show(dinosaurs, rex))?.root.querySelector('.life-lead')).toBeTruthy();
-  expect(request).toHaveBeenCalledTimes(4);
+  expect(request).toHaveBeenCalledTimes(5);
 });
 
 it('leaves the base record alone if no group catalogue is available', async () => {

@@ -9,7 +9,10 @@ import './nightPlayer.css';
 export interface NightPlayer {
   open(year: number | 'both', eighth: boolean): void;
 }
-function menu(label: string, choices: readonly (readonly [string, string])[]): HTMLSelectElement {
+export function menu(
+  label: string,
+  choices: readonly (readonly [string, string])[],
+): HTMLSelectElement {
   return element(
     'select',
     { 'aria-label': label },
@@ -98,7 +101,7 @@ function controls() {
 }
 type Controls = ReturnType<typeof controls>;
 
-function elapsed(minutes: number): string {
+export function elapsed(minutes: number): string {
   const rounded = Math.round(minutes);
   return (
     String(Math.floor(rounded / 60)) +
@@ -131,12 +134,13 @@ function tools(ui: Controls, views: ReturnType<typeof nightViews>): void {
   );
 }
 
-function playback(
-  ui: Controls,
+export function playback(
+  ui: Pick<Controls, 'slider' | 'transport' | 'rate'> & { dialog: HTMLElement },
   seek: (value: number) => void,
   position: () => number,
   end: () => number,
-) {
+  startLabel = 'Sunset',
+): () => void {
   let frame = 0;
   let previous = 0;
   const play = action('Play', () => {
@@ -176,7 +180,7 @@ function playback(
     play,
     reverse,
     ui.rate,
-    action('Sunset', () => {
+    action(startLabel, () => {
       pause();
       seek(0);
     }),

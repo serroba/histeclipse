@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { capturePreview } from './capturePreview';
 import { collectProblems, expect, globeCentre, globeRendered, test } from './support';
-import { swipe } from './touch';
+import { press } from './touch';
 
 // Keep the phone layout and touch controls at one pixel per CSS pixel. These
 // journeys check position and time, not texture resolution on software WebGL.
@@ -38,8 +38,13 @@ test('pan a modern coastline on the flat map and refold the same Earth there @ac
   await expect(world).toHaveAttribute('data-target', '-33.9,151.2');
   await expect(world).toHaveAttribute('data-distance', '1.70');
   const { x, y } = await globeCentre(page);
-  if (isMobile) await swipe(page, x, y, 48);
-  else {
+  if (isMobile) {
+    // Pan and lift at rest. A synthetic fling can swallow the next real tap
+    // when the browser is still processing touch events on a slow GPU.
+    const finger = await press(page, x, y);
+    await finger.move(48);
+    await finger.lift();
+  } else {
     await page.mouse.move(x, y);
     await page.mouse.down();
     await page.mouse.move(x + 60, y + 48, { steps: 4 });

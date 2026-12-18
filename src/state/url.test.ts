@@ -93,6 +93,7 @@ describe('parseViewState', () => {
       stand: 'orbit',
       dated: null,
       constellation: null,
+      exo: null,
       centre: null,
       borders: 'cliopatria',
       seenIn: null,
@@ -202,6 +203,7 @@ describe('parseViewState', () => {
     expect(parseViewState('centre=SgrA', NOW).state.centre).toBe('sgra');
     expect(serializeViewState(parseViewState('centre=sgra', NOW).state)).toContain('centre=sgra');
     expect(parseViewState('centre=EHT', NOW).state.centre).toBe('eht');
+    expect(parseViewState('exo=0~unknown', NOW).warnings[0]).toContain('exo');
     expect(parseViewState('centre=m87', NOW).warnings[0]).toContain('centre');
   });
 
@@ -758,6 +760,7 @@ describe('serializeViewState', () => {
     stand: fc.constantFrom(...MOON_STANDS),
     dated: fc.option(fc.constantFrom(...METHOD_IDS), { nil: null }),
     constellation: fc.option(fc.constantFrom('Ori', 'UMa', '001'), { nil: null }),
+    exo: fc.option(fc.constantFrom('7599', '43587~55 Cnc e'), { nil: null }),
     centre: fc.option(fc.constantFrom('sgra' as const, 'eht' as const), { nil: null }),
     borders: fc.constantFrom(...BORDER_SOURCES),
     seenIn: fc.option(
