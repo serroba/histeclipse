@@ -45,6 +45,7 @@ function bindOrbit(
   hover: (index: number, x?: number) => void,
   hit: (x: number, y: number) => Hit | undefined,
   select: Select,
+  sky: boolean,
 ) {
   function rotate(dx: number, dy: number, continuous = false) {
     hover(-1);
@@ -88,6 +89,7 @@ function bindOrbit(
     { passive: false },
   );
   gestures(canvas, {
+    pageScroll: !sky,
     hover(p) {
       const h = p ? hit(p.x, p.y) : undefined;
       canvas.style.cursor = h ? 'pointer' : 'grab';
@@ -251,6 +253,7 @@ export function createDepthView(
     },
     (x, y) => nearestHit(hits, x, y),
     panel.pick,
+    sky,
   );
   scene.append(orbit, panel.open, panel.root);
   function prepare(input: Moment | DepthMoment): Crown {

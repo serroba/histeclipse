@@ -372,3 +372,36 @@ it('restores full resolution after vertical dragging and samples detailed globe 
   expect(view.camera.moving).toBe(false);
   expect(pen.putImageData).toHaveBeenCalledOnce();
 });
+
+it('leaves vertical touch swipes to the page and keeps taps and sideways drags distinct', () => {
+  const canvas = document.createElement('canvas');
+  Object.defineProperty(canvas, 'setPointerCapture', { value: vi.fn() });
+  const drag = vi.fn(),
+    tap = vi.fn();
+  gestures(canvas, { pageScroll: true, drag, tap, zoom: vi.fn(), reset: vi.fn() });
+  function touch(type: string, x: number, y: number, id = 1) {
+    canvas.dispatchEvent(
+      new PointerEvent(type, { clientX: x, clientY: y, pointerType: 'touch', pointerId: id }),
+    );
+  }
+  touch('pointerdown', 10, 10);
+  touch('pointermove', 13, 11);
+  touch('pointermove', 14, 22);
+  touch('pointermove', 45, 30);
+  touch('pointercancel', 45, 30);
+  expect(drag).not.toHaveBeenCalled();
+  expect(tap).not.toHaveBeenCalled();
+  touch('pointerdown', 10, 10);
+  touch('pointerup', 10, 10);
+  expect(tap).toHaveBeenCalledOnce();
+  touch('pointerdown', 10, 10);
+  touch('pointermove', 13, 10);
+  touch('pointermove', 22, 11);
+  expect(drag).toHaveBeenCalledExactlyOnceWith(12, 1);
+  touch('pointerdown', 40, 20, 2);
+  touch('pointermove', 40, 40, 2);
+  expect(drag).toHaveBeenLastCalledWith(0, 10);
+  touch('pointerup', 40, 40, 2);
+  touch('pointerup', 22, 11);
+  expect(tap).toHaveBeenCalledOnce();
+});

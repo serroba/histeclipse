@@ -163,3 +163,50 @@ test('a continuous scrub moves both the tree and the terrain before release @mob
   await expect(terrain).toHaveAttribute('data-terrain-ma', '110');
   await expect(terrain).toHaveAttribute('data-detail-grid', '3601×1801');
 });
+
+test('terrain pixels follow a reversal while every new elevation grid is held back @mobile', async ({
+  page,
+}) => {
+  test.slow();
+  const { tree, clock, terrain } = await openTree(page);
+  const sheet = page.waitForResponse('**/paleodem/scrub.webp');
+  await tree.getByRole('button', { name: '2D map', exact: true }).click();
+  await (await sheet).finished();
+  await expect(terrain).toHaveAttribute('data-detail-grid', '3601×1801');
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/paleodem/*.png', async (route) => {
+    await held;
+    await route.continue();
+  });
+  try {
+    const frames = await clock.getByRole('slider').evaluate(async (input: HTMLInputElement) => {
+      const map = document.querySelector<HTMLCanvasElement>('[data-testid="fossil-wallpaper"]');
+      const sample = document.createElement('canvas');
+      sample.width = 48;
+      sample.height = 24;
+      const ctx = sample.getContext('2d', { willReadFrequently: true });
+      if (!map || !ctx) throw new Error('Missing terrain');
+      const images = new Set<string>();
+      for (let i = 0; i <= 80; i++) {
+        await new Promise(requestAnimationFrame);
+        input.value = String(-(70 + Math.min(i, 100 - i)));
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        if (i % 5 || map.dataset['scrubbing'] !== 'true') continue;
+        ctx.drawImage(map, 0, 0, 48, 24);
+        images.add(sample.toDataURL());
+      }
+      return images.size;
+    });
+    expect(frames).toBeGreaterThan(3);
+    await expect(terrain).toHaveAttribute('aria-busy', 'true');
+    await expect(terrain).toHaveAttribute('data-terrain-ma', '90');
+    await expect(terrain).not.toHaveAttribute('data-detail-grid');
+  } finally {
+    release();
+  }
+  await expect(terrain).toHaveAttribute('data-detail-grid', '3601×1801');
+  await expect(terrain).toHaveAttribute('data-terrain-ma', '90');
+});

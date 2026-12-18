@@ -142,6 +142,7 @@ function bindNavigation(canvas: HTMLCanvasElement, move: Move, fit: () => void) 
   gestures(
     canvas,
     {
+      pageScroll: true,
       drag(dx, dy) {
         distance += Math.hypot(dx, dy);
         if (distance < 4) return;

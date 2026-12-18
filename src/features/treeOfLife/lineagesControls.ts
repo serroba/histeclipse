@@ -1,3 +1,4 @@
+import { createTransport, type Transport } from '../../ui/transport';
 import { perspectives } from './perspective';
 import { journeyButton } from '../lifeJourney';
 import type { momentWords } from './lineagesWords';
@@ -72,6 +73,7 @@ export function treeControls(
     { class: 'stage-switch', role: 'group', 'aria-label': 'Which animals' },
     ...groupButtons.values(),
   );
+  const touch = window.matchMedia('(any-pointer: coarse)').matches;
   const bar = element(
     'div',
     { class: 'stage-bar' },
@@ -79,12 +81,16 @@ export function treeControls(
     element(
       'p',
       { class: 'depth-how' },
-      'Time runs up. Drag to turn or tilt. The blue plane follows the slider. Tap a hollow node to explore its group, a branch to select it or a bead to visit its fossil interval.',
+      touch
+        ? 'Time runs up. Swipe up or down to scroll the page. Swipe sideways to turn the tree or use two fingers to tilt. Tap a branch or bead to explore.'
+        : 'Time runs up. Drag to turn or tilt. The blue plane follows the slider. Tap a hollow node to explore its group, a branch to select it or a bead to visit its fossil interval.',
     ),
     element(
       'p',
       { class: 'stage-how' },
-      'Time runs from the centre out. Each spoke spans the fossil record of one genus. Move the bright ring to see where they lived.',
+      touch
+        ? 'Time runs from the centre out. Swipe up or down to scroll the page. Pinch to zoom in, then use two fingers to move the tree.'
+        : 'Time runs from the centre out. Each spoke spans the fossil record of one genus. Move the bright ring to see where they lived.',
     ),
   );
   return { toggle, close, modes, groupButtons, bar };
@@ -175,4 +181,23 @@ export interface Hover {
   x: number;
   y: number;
   index: number;
+}
+
+export function lineageTransport(handlers: Parameters<typeof createTransport>[1]): Transport {
+  return createTransport(
+    {
+      play: {
+        className: 'lineages-play',
+        attributes: { 'data-testid': 'lineages-play' },
+      },
+      slider: {
+        class: 'lineages-slider',
+        'aria-label': 'Million years ago',
+        'data-testid': 'lineages-slider',
+        step: '0.5',
+      },
+      over: true,
+    },
+    handlers,
+  );
 }

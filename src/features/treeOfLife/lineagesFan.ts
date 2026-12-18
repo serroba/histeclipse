@@ -23,12 +23,19 @@ import {
 import { fanFrame, pickFan, type FanFrame, type FanView } from './fanPicking';
 export type { FanView } from './fanPicking';
 
+import { offScreen } from './fanVisibility';
 function frameOf(canvas: HTMLCanvasElement, view: FanView): FanFrame {
   return fanFrame(canvas.clientWidth, canvas.clientHeight, view);
 }
 
 /** Draw the fan at the moment, as viewed. */
-export function drawFan(canvas: HTMLCanvasElement, moment: Moment, view: FanView): void {
+export function drawFan(
+  canvas: HTMLCanvasElement,
+  moment: Moment,
+  view: FanView,
+  playing = false,
+): void {
+  if (playing && offScreen(canvas)) return;
   const context = fit(canvas);
   if (context === null) return;
   const frame = frameOf(canvas, view);

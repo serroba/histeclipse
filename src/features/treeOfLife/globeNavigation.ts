@@ -91,6 +91,7 @@ function bindOrbit(
   gestures(
     canvas,
     {
+      pageScroll: true,
       drag(dx, dy) {
         travel += Math.hypot(dx, dy);
         if (travel < 4) return;
