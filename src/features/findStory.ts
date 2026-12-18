@@ -205,7 +205,13 @@ function loadingMessage<Find, Id extends string>(
   parts: FindStoryParts<Find, Id>,
   failed: boolean,
 ): string {
-  if (failed) context.deepTime.reportStory?.(parts.layer, null);
+  if (failed) {
+    context.deepTime.reportStory?.(parts.layer, null);
+    const notice = document.querySelector(
+      '.bird-guide[data-stop^="' + parts.layer + ':"] + .journey-loading',
+    );
+    if (notice && notice.textContent !== parts.failed) notice.textContent = parts.failed;
+  }
   return failed ? parts.failed : parts.loading;
 }
 

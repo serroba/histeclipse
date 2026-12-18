@@ -294,7 +294,9 @@ export function createMarkerCard(): MarkerCard {
     }) {
       // Another card starts at its top; the same one again (its picture loaded) stays put.
       const another = title.textContent !== text;
-      reader(fossilAge, another);
+      const continuing =
+        dialog.open && guide.length > 0 && body.querySelector('nav[data-stop]') !== null;
+      reader(fossilAge, another && !continuing);
       title.textContent = text;
       body.replaceChildren(
         ...(vignette === undefined ? [] : [eventVignette(vignette)]),

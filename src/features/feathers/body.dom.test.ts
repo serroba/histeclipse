@@ -170,6 +170,22 @@ describe('the feathered animals, the feature’s body', () => {
     shown.show?.(on, JD);
     expect(shown.said?.()).toBe('Could not load the feathered finds’ places.');
     expect(shown.load?.()).toMatchObject({ state: 'failed' });
+    const guide = document.createElement('nav');
+    guide.className = 'bird-guide';
+    guide.dataset['stop'] = 'feathers:archaeopteryx-berlin';
+    const notice = document.createElement('p');
+    notice.className = 'journey-loading';
+    document.body.append(guide, notice);
+    try {
+      shown.show?.(on, JD);
+      expect(notice.textContent).toBe(shown.said?.());
+      const text = notice.firstChild;
+      shown.show?.(on, JD);
+      expect(notice.firstChild).toBe(text);
+    } finally {
+      guide.remove();
+      notice.remove();
+    }
   });
 
   it('opens a find named at its moment though the plates have no place to mark it: the amber', async () => {

@@ -271,3 +271,19 @@ it('keeps the reading position and expanded controls when a fossil picture arriv
   expect(shown.dialog.classList.contains('is-fossil')).toBe(false);
   shown.dialog.remove();
 });
+
+it('keeps the reader expanded between guided fossils and resets it for a separate find', () => {
+  const shown = createMarkerCard();
+  document.body.append(shown.dialog);
+  const guide = document.createElement('nav');
+  guide.dataset['stop'] = 'feathers:archaeopteryx-berlin';
+  const fossil = { ...card, fossilAge: '147.1 Ma' };
+  shown.show({ ...fossil, guide: [guide] });
+  shown.dialog.querySelector<HTMLButtonElement>('.fossil-actions button')?.click();
+  shown.show({ ...fossil, title: 'Wings', guide: [guide] });
+  expect(shown.dialog.classList.contains('is-expanded')).toBe(true);
+  shown.show({ ...fossil, title: 'Other specimen' });
+  expect(shown.dialog.classList.contains('is-expanded')).toBe(false);
+  shown.dialog.close();
+  shown.dialog.remove();
+});

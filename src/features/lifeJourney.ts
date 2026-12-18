@@ -1,6 +1,7 @@
 import './journeyView.css';
 import type { ViewOpener } from '../explore/open';
 import type { ViewState } from '../state/viewState';
+import type { MarkerCard } from '../ui/markerCard';
 import type { Feature } from './feature';
 import { element } from '../ui/dom';
 import { journeyLog, readStops, shareLimit, stopAt, type Stop } from './journeyStops';
@@ -8,14 +9,16 @@ import { journeyLog, readStops, shareLimit, stopAt, type Stop } from './journeyS
 class Follow extends Event {
   readonly stop: Stop;
   readonly from: string;
-  constructor(stop: Stop, from: string) {
+  readonly guide: HTMLElement[] | undefined;
+  constructor(stop: Stop, from: string, guide?: HTMLElement[]) {
     super('life-follow');
     this.stop = stop;
     this.from = from;
+    this.guide = guide;
   }
 }
-export function followStop(stop: Stop, from = ''): void {
-  document.dispatchEvent(new Follow(stop, from));
+export function followStop(stop: Stop, from = '', guide?: HTMLElement[]): void {
+  document.dispatchEvent(new Follow(stop, from, guide));
 }
 
 class Visit extends Event {
@@ -49,13 +52,36 @@ export function journeyButton(): HTMLButtonElement {
   });
   return button;
 }
+// Show the next question immediately. The layer replaces the loading message
+// with its real evidence in this same reader when its data arrives.
+function preview(card: MarkerCard, event: Follow, guide: HTMLElement[]) {
+  const status = element('p', { role: 'status', class: 'journey-loading' }, 'Loading evidence…');
+  card.show({
+    title: event.stop.title,
+    // A study's date can differ from the cursor. Let the record supply it.
+    fossilAge: 'Fossil evidence',
+    facts: [],
+    links: [],
+    guide: [...guide, status],
+  });
+}
+
+function cancelPreviewOnClose(card: MarkerCard, pick: (id: string) => boolean) {
+  card.dialog.addEventListener('close', () => {
+    // An empty pick clears pending layer requests without selecting a new marker.
+    if (!card.dialog.open && card.dialog.querySelector('.journey-loading')) pick('');
+  });
+}
+
 export function mountJourney(
   get: () => ViewState,
   opener: ViewOpener,
   features: readonly Feature[],
   pick: (id: string) => boolean,
+  card?: MarkerCard,
 ): void {
   const log = journeyLog(() => window.sessionStorage);
+  if (card) cancelPreviewOnClose(card, pick);
   const fragment = location.hash;
   const shared = fragment.startsWith('#life-trip=');
   let incoming: Stop[] = [];
@@ -103,6 +129,7 @@ export function mountJourney(
       history.replaceState({ ...history.state, storyFind: prefix + ':' + id }, '');
     const query = new URLSearchParams(event.stop.query);
     if (get().projection === 'map') query.set('projection', 'map');
+    if (card && event.guide) preview(card, event, event.guide);
     restore({ ...event.stop, query: query.toString() });
   });
   function open() {
