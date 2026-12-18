@@ -70,6 +70,7 @@ test('a saved flat Earth stop restores its fossil, camera and time in a fresh ta
   page,
   context,
 }) => {
+  test.slow();
   await page.goto(
     './?ma=69.1&scale=all&layers=fossils&cam=53,-77.8,3&finds=dinosaurs:38613&projection=map',
   );
@@ -83,8 +84,11 @@ test('a saved flat Earth stop restores its fossil, camera and time in a fresh ta
   await dialog.getByText('Create link').click();
   const fresh = await context.newPage();
   await fresh.goto(await dialog.getByLabel('Journey link').inputValue());
+  await globeRendered(fresh);
   await fresh.getByRole('button', { name: /Fossil view.*Map.*69.1 Ma/ }).click();
-  await expect(fresh.getByTestId('globe')).toHaveAttribute('data-flat', '1.000');
+  await expect(fresh.getByTestId('globe')).toHaveAttribute('data-flat', '1.000', {
+    timeout: 30_000,
+  });
   await expect(fresh).toHaveURL(/finds=dinosaurs:38613/);
   await expect(fresh).toHaveURL(/cam=53.0000,-77.8000,3.00/);
   await expect(fresh).toHaveURL(/ma=69.1/);

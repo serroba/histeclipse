@@ -1,7 +1,10 @@
 import { expect, test, openLifeCatalogue, globeRendered, collectProblems } from './support';
 
+test.use({ reducedMotion: 'reduce' });
+
 test('follow chicken to emu across specimens and living birds @mobile', async ({ page }) => {
-  test.slow();
+  // Six records plus two history restores each redraw Earth on CI's software renderer.
+  test.setTimeout(180_000);
   const problems = collectProblems(page);
   await page.goto('./?ma=10&scale=all&layers=&projection=map');
   await globeRendered(page);
