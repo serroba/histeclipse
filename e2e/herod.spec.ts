@@ -15,6 +15,7 @@ function controls(page: Page) {
 }
 
 test('compare two Jerusalem eclipse phases and clocks @mobile', async ({ page }) => {
+  test.slow(); // Play both WebGL skies and realign them on a software-rendered phone.
   const problems = collectProblems(page);
   await page.goto('./#investigations/herod');
   const { first, second, bar, button, slider } = controls(page);

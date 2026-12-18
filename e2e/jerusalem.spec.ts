@@ -12,6 +12,7 @@ function study(page: Page) {
 test('a shared investigation opens in the sky and leads into the checker @mobile', async ({
   page,
 }) => {
+  test.slow(); // Reload the app, open the tablet checker and return through Explore.
   const problems = collectProblems(page);
   await page.goto('./#investigations/jerusalem');
   const { button } = study(page);
@@ -63,6 +64,7 @@ test('a shared investigation opens in the sky and leads into the checker @mobile
 });
 
 test('play both Babylon skies together and reverse time @mobile', async ({ page }) => {
+  test.slow(); // Two WebGL skies, both overlays and two playback directions on software rendering.
   const problems = collectProblems(page);
   await page.goto('./#investigations/jerusalem');
   const { button, year, slider } = study(page);
@@ -121,6 +123,7 @@ async function azimuth(field: Locator): Promise<number> {
 }
 
 test('pan the linked skies, then stand in Babylon on either night @mobile', async ({ page }) => {
+  test.slow(); // Drag across two WebGL skies, then render the observer’s sky.
   const problems = collectProblems(page);
   await page.goto('./?investigation=jerusalem:compare:588:90:9:on');
   const { bar, year, button, slider } = study(page);
