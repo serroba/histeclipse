@@ -63,6 +63,9 @@ it('keeps the museum catalogue and the GBIF record with each photo, even outside
   expect(root?.querySelector('.life-museum a[href*="creativecommons.org"]')).toBeTruthy();
   const related = root?.querySelector('.life-collection');
   expect(related?.textContent).toContain('From the same genus');
+  expect(related?.querySelector('img')?.alt).toContain('New York');
+  expect(related?.textContent).toContain('Eqdoktor');
+  related?.querySelector<HTMLButtonElement>('.life-next-view')?.click();
   expect(related?.querySelector('img')?.alt).toContain('Brain cast');
   expect(related?.textContent).toContain('Robert Jones');
   expect(related?.textContent).toContain('© Australian Museum');
@@ -71,6 +74,8 @@ it('keeps the museum catalogue and the GBIF record with each photo, even outside
 it('shows the Australian Museum display with the original photo credit and collection search', async () => {
   const root = await evidence(dinosaurs, find(dinosaurs, 'Muttaburrasaurus'), 100);
   const display = root?.querySelector('.life-collection');
+  expect(display?.querySelector('img')?.alt).toContain('Canberra');
+  display?.querySelector<HTMLButtonElement>('.life-next-view')?.click();
   expect(display?.querySelector('img')?.alt).toContain('Mounted skull');
   expect(display?.textContent).toContain('Matt Martyniuk');
   expect(display?.textContent).toContain('CC BY-SA 4.0');

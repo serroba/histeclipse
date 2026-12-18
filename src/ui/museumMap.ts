@@ -2,6 +2,7 @@ import { element } from './dom';
 import { sourceLink } from './sourceImage';
 
 interface Place {
+  country: string;
   city: string;
   name: string;
   lat: number;
@@ -12,6 +13,7 @@ interface Place {
 
 export const places: Place[] = [
   {
+    country: 'Australia',
     city: 'Melbourne',
     name: 'Museums Victoria',
     lat: -37.8,
@@ -20,6 +22,7 @@ export const places: Place[] = [
     codes: ['NMV', 'MELU'],
   },
   {
+    country: 'Australia',
     city: 'Sydney',
     name: 'Australian Museum',
     lat: -33.87,
@@ -28,6 +31,7 @@ export const places: Place[] = [
     codes: ['AM', 'UNSW'],
   },
   {
+    country: 'Australia',
     city: 'Perth',
     name: 'Western Australian Museum',
     lat: -31.95,
@@ -36,6 +40,7 @@ export const places: Place[] = [
     codes: ['WAM'],
   },
   {
+    country: 'Australia',
     city: 'Darwin',
     name: 'Museum and Art Gallery of the Northern Territory',
     lat: -12.46,
@@ -44,6 +49,7 @@ export const places: Place[] = [
     codes: ['MAGNT'],
   },
   {
+    country: 'Australia',
     city: 'Adelaide',
     name: 'South Australian Museum',
     lat: -34.93,
@@ -52,6 +58,7 @@ export const places: Place[] = [
     codes: ['SAMA', 'FU', 'SADME'],
   },
   {
+    country: 'Australia',
     city: 'Canberra',
     name: 'Geoscience Australia',
     lat: -35.3,
@@ -60,6 +67,7 @@ export const places: Place[] = [
     codes: ['GA', 'ANU', 'NMA', 'NDM'],
   },
   {
+    country: 'Australia',
     city: 'Launceston',
     name: 'Queen Victoria Museum and Art Gallery',
     lat: -41.43,
@@ -68,6 +76,7 @@ export const places: Place[] = [
     codes: ['QVMAG'],
   },
   {
+    country: 'Australia',
     city: 'Hobart',
     name: 'Tasmanian Museum and Art Gallery',
     lat: -42.88,
@@ -76,6 +85,7 @@ export const places: Place[] = [
     codes: ['TMAG', 'UTAS'],
   },
   {
+    country: 'Australia',
     city: 'Brisbane',
     name: 'Queensland Museum',
     lat: -27.47,
@@ -84,6 +94,7 @@ export const places: Place[] = [
     codes: ['QM', 'GSQ'],
   },
   {
+    country: 'Australia',
     city: 'Winton',
     name: 'Australian Age of Dinosaurs',
     lat: -22.39,
@@ -92,6 +103,7 @@ export const places: Place[] = [
     codes: ['AODF'],
   },
   {
+    country: 'Australia',
     city: 'Alice Springs',
     name: 'Megafauna Central',
     lat: -23.7,
@@ -100,6 +112,7 @@ export const places: Place[] = [
     codes: ['NTM'],
   },
   {
+    country: 'Australia',
     city: 'Lightning Ridge',
     name: 'Australian Opal Centre',
     lat: -29.43,
@@ -108,6 +121,7 @@ export const places: Place[] = [
     codes: ['LRF'],
   },
   {
+    country: 'Australia',
     city: 'Richmond',
     name: 'Kronosaurus Korner',
     lat: -20.73,
@@ -116,6 +130,7 @@ export const places: Place[] = [
     codes: ['KK'],
   },
   {
+    country: 'Australia',
     city: 'Eromanga',
     name: 'Eromanga Natural History Museum',
     lat: -26.67,
@@ -124,6 +139,7 @@ export const places: Place[] = [
     codes: ['EMF'],
   },
   {
+    country: 'Australia',
     city: 'Canowindra',
     name: 'Age of Fishes Museum',
     lat: -33.56,
@@ -132,6 +148,7 @@ export const places: Place[] = [
     url: 'https://www.ageoffishes.org.au/',
   },
   {
+    country: 'Australia',
     city: 'Bathurst',
     name: 'Australian Fossil and Mineral Museum',
     lat: -33.42,
@@ -140,6 +157,7 @@ export const places: Place[] = [
     url: 'https://museumsbathurst.com.au/afmm/',
   },
   {
+    country: 'Australia',
     city: 'Hughenden',
     name: 'Flinders Discovery Centre',
     lat: -20.84,
@@ -148,6 +166,7 @@ export const places: Place[] = [
     url: 'https://www.visithughenden.com.au/a-journey-through-the-footsteps-of-australian-dinosaurs-the-australian-dinosaur-trail/',
   },
   {
+    country: 'Australia',
     city: 'Mount Isa',
     name: 'Riversleigh Fossil Centre',
     lat: -20.73,
@@ -156,6 +175,7 @@ export const places: Place[] = [
     url: 'https://www.outbackatisa.com.au/tours',
   },
   {
+    country: 'China',
     city: 'Hohhot',
     name: 'Long Hao Institute of Geology and Paleontology',
     lat: 40.84,
@@ -164,6 +184,7 @@ export const places: Place[] = [
     codes: ['LH'],
   },
   {
+    country: 'China',
     city: 'Beijing',
     name: 'Institute of Vertebrate Paleontology and Paleoanthropology',
     lat: 39.91,
@@ -172,6 +193,7 @@ export const places: Place[] = [
     codes: ['IVPP'],
   },
   {
+    country: 'China',
     city: 'Ganzhou',
     name: 'Ganzhou Museum of Natural History',
     lat: 25.83,
@@ -180,6 +202,7 @@ export const places: Place[] = [
     codes: ['GMNH'],
   },
   {
+    country: 'China',
     city: 'Zhengzhou',
     name: 'Henan Geological Museum',
     lat: 34.75,
@@ -188,6 +211,7 @@ export const places: Place[] = [
     codes: ['HGM'],
   },
   {
+    country: 'China',
     city: 'Hangzhou',
     name: 'Zhejiang Museum of Natural History',
     lat: 30.27,
@@ -196,6 +220,7 @@ export const places: Place[] = [
     codes: ['ZMNH'],
   },
   {
+    country: 'Mongolia',
     city: 'Ulaanbaatar',
     name: 'Mongolian Academy of Sciences \u00b7 Palaeontology',
     lat: 47.92,
@@ -204,6 +229,7 @@ export const places: Place[] = [
     codes: ['MPC'],
   },
   {
+    country: 'United States',
     city: 'New York',
     name: 'American Museum of Natural History',
     lat: 40.78,
@@ -212,6 +238,7 @@ export const places: Place[] = [
     codes: ['AMNH'],
   },
   {
+    country: 'United Kingdom',
     city: 'London',
     name: 'Natural History Museum',
     lat: 51.5,
@@ -219,121 +246,125 @@ export const places: Place[] = [
     url: 'https://www.nhm.ac.uk/',
     codes: ['NHMUK'],
   },
+  {
+    country: 'Argentina',
+    city: 'Trelew',
+    lat: -43.25,
+    lon: -65.31,
+    name: 'Museo Paleontológico Egidio Feruglio',
+    codes: ['MEF'],
+    url: 'https://mef.org.ar/',
+  },
+  {
+    country: 'Argentina',
+    city: 'Plaza Huincul',
+    lat: -38.93,
+    lon: -69.2,
+    name: 'Museo Municipal Carmen Funes',
+    codes: ['MCF'],
+    url: 'https://turismo.neuquen.gob.ar/descubri-dinosaurios-playas-chacras-y-vinos-muy-cerca-de-neuquen/',
+  },
+  {
+    country: 'Argentina',
+    city: 'La Plata',
+    lat: -34.91,
+    lon: -57.94,
+    name: 'Museo de La Plata',
+    codes: ['MLP'],
+    url: 'https://www.museo.fcnym.unlp.edu.ar/tiempoymateria',
+  },
+  {
+    country: 'Argentina',
+    city: 'Lago Barreales',
+    lat: -38.45,
+    lon: -68.74,
+    name: 'Centro Paleontológico Lago Barreales',
+    codes: ['CEPALB'],
+    url: 'https://turismo.neuquen.gob.ar/descubri-dinosaurios-playas-chacras-y-vinos-muy-cerca-de-neuquen/',
+  },
+  {
+    country: 'Chile',
+    city: 'Santiago',
+    lat: -33.44,
+    lon: -70.68,
+    name: 'Museo Nacional de Historia Natural de Chile',
+    codes: ['MNHNCL'],
+    url: 'https://www.mnhn.gob.cl/',
+  },
+  {
+    country: 'Chile',
+    city: 'Punta Arenas',
+    lat: -53.16,
+    lon: -70.91,
+    name: 'Colección Paleontológica Antártica y Patagónica · INACH',
+    codes: ['CPAP'],
+    url: 'https://www.inach.cl/expedicion-antartica/bases-chilenas-en-antartica-2/laboratorios-antarticos-embajador-jorge-berguno/',
+  },
+  {
+    country: 'Chile',
+    city: 'Copiapó',
+    lat: -27.37,
+    lon: -70.33,
+    name: 'Museo Regional de Atacama',
+    codes: ['MRA'],
+    url: 'https://www.museodeatacama.gob.cl/exposicion-permanente-0',
+  },
 ];
 
-// Offset labels on the crowded southeast coast, leaving dots at the city centres.
-const offsets: Readonly<Record<string, string>> = {
-  Sydney: 'right',
-  Brisbane: 'right',
-  Canberra: 'left',
-  Melbourne: 'left',
-  Adelaide: 'above',
-  Launceston: 'left',
-  Hobart: 'right',
-};
+places.sort((a, b) => a.city.localeCompare(b.city, 'en'));
+export const countries = [...new Set(places.map((p) => p.country))].sort();
+const byCode = new Map(places.flatMap((p) => p.codes.map((code) => [code, p.country] as const)));
+// The Australian Atlas also includes holders without a mapped city.
+byCode.set('JCU', 'Australia');
+byCode.set('GSNSW', 'Australia');
 
-const australia = (place: Place): boolean => place.lat < 0;
-function pins(map: HTMLElement, select: (place: Place) => void) {
-  return places.map((place) => {
+export function countryOf(code: string): string {
+  return byCode.get(code) ?? '';
+}
+
+export function museumMap(
+  select: (place: Place) => void,
+  explore: (query: string) => void,
+): { root: HTMLElement; show: (country: string, place?: Place) => void } {
+  const map = element('div', { class: 'au-map', role: 'group', 'aria-label': 'Collection cities' });
+  const pins = places.map((place) => {
     const button = element(
       'button',
-      {
-        type: 'button',
-        title: place.name,
-        class: offsets[place.city] ?? 'below',
-        'aria-label': place.city,
-      },
+      { type: 'button', title: place.name, 'aria-label': place.city },
       element('span', {}, place.city),
     );
-    const local = australia(place);
-    button.style.left =
-      String(local ? ((place.lon - 110) * 750) / 360 : ((place.lon + 180) * 100) / 360) + '%';
-    button.style.top =
-      String(local ? ((-place.lat - 8) * 800) / 310 : ((90 - place.lat) * 100) / 180) + '%';
+    button.style.left = String(((place.lon + 180) * 100) / 360) + '%';
+    button.style.top = String(((90 - place.lat) * 100) / 180) + '%';
     button.addEventListener('click', () => {
       select(place);
     });
     map.append(button);
     return { place, button };
   });
-}
-
-export function museumMap(
-  select: (place: Place) => void,
-  gobi: () => void,
-): { root: HTMLElement; show: (place?: Place) => void } {
-  const map = element('div', { class: 'au-map', role: 'group', 'aria-label': 'Collection cities' });
-  const buttons = pins(map, select);
   const info = element('div', { class: 'au-info' });
-  const local = element('button', { type: 'button' }, 'Australia');
-  const world = element('button', { type: 'button' }, 'World');
-  const desert = element('button', { type: 'button' }, 'Gobi Desert');
-  const directory = element('div', { class: 'au-directory' });
-  function region(au: boolean): void {
-    map.classList.toggle('au-world', !au);
-    local.setAttribute('aria-pressed', String(au));
-    world.setAttribute('aria-pressed', String(!au));
-    directory.replaceChildren();
-    for (const { place, button } of buttons) {
-      button.hidden = australia(place) !== au;
-      if (
-        !button.hidden &&
-        (!au ||
-          ['Canowindra', 'Bathurst', 'Hughenden', 'Mount Isa', 'Lightning Ridge'].includes(
-            place.city,
-          ) ||
-          place.city === 'Eromanga' ||
-          place.city === 'Richmond')
-      ) {
-        button.classList.add('compact');
-        button.setAttribute('aria-label', place.city + ' on map');
-        const choice = element('button', { type: 'button' }, place.city);
-        choice.addEventListener('click', () => {
-          select(place);
-        });
-        directory.append(choice);
-      }
-    }
-  }
-  local.addEventListener('click', () => {
-    region(true);
-  });
-  world.addEventListener('click', () => {
-    region(false);
-  });
-  desert.addEventListener('click', () => {
-    region(false);
-    gobi();
-  });
-  function show(place?: Place): void {
-    if (place) region(australia(place));
-    buttons.forEach((pin) => {
-      pin.button.setAttribute('aria-pressed', String(place === pin.place));
+  const topics = ['Gobi Desert', 'Patagonia', 'Titanosaurs'].map((topic) => {
+    const button = element('button', { type: 'button' }, topic);
+    button.addEventListener('click', () => {
+      explore(topic);
     });
+    return button;
+  });
+  function show(country: string, place?: Place): void {
+    for (const pin of pins) {
+      pin.button.hidden = country !== '' && country !== pin.place.country;
+      pin.button.setAttribute('aria-pressed', String(pin.place === place));
+    }
     info.replaceChildren(
       ...(place
         ? [
             sourceLink(place.url, place.name + ' ↗'),
-            element(
-              'p',
-              {},
-              'City results may include nearby collections. Each record names its holder.',
-            ),
+            element('p', {}, place.city + ' · ' + place.country),
           ]
-        : ['Choose a collection city. The dots mark museums, not fossil find sites.']),
+        : ['Dots mark museums and research collections.']),
     );
   }
-  region(true);
-  show();
   return {
-    root: element(
-      'aside',
-      {},
-      element('div', { class: 'au-regions' }, local, world, desert),
-      map,
-      directory,
-      info,
-    ),
+    root: element('aside', {}, map, info, element('div', { class: 'au-regions' }, ...topics)),
     show,
   };
 }
