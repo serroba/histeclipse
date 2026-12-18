@@ -18,15 +18,17 @@ export const SEA_ICE = /* glsl */ `
   uniform float seaIceSeason;
   uniform vec2 seaIceGrid;
 
-  // A map's ice at \`at\`, blended between today's and the ice age's, 0 to 1.
-  float seaIceAt(sampler2D today, sampler2D past, vec2 at) {
+  // Smooth across the date line on either projection. Wrap each neighbour
+  // before mapping onto texel centres (the first and last nodes coincide).
+  float seaIceAt(sampler2D today, sampler2D past, vec2 uv) {
+    vec2 at = (vec2(fract(uv.x), uv.y) * (seaIceGrid - 1.0) + 0.5) / seaIceGrid;
     return mix(texture2D(today, at).r, texture2D(past, at).r, seaIceMix) * 255.0 / 250.0;
   }
 
   // The same, softened over about a degree (#512): a single sample draws the 1° maps' cells as
   // a blocky edge; five round off its corners.
   float seaIceSoft(sampler2D today, sampler2D past, vec2 at) {
-    vec2 d = 0.75 / seaIceGrid;
+    vec2 d = 0.75 / (seaIceGrid - 1.0);
     return (
       2.0 * seaIceAt(today, past, at) +
       seaIceAt(today, past, at + vec2(d.x, 0.0)) +
@@ -39,9 +41,8 @@ export const SEA_ICE = /* glsl */ `
   // Sea ice over a colour, where \`sea\` (0 to 1) is how much of the point is sea.
   vec3 seaIceOver(vec3 color, vec2 uv, float sea) {
     if (seaIceActive < 0.5) return color;
-    vec2 at = (uv * (seaIceGrid - 1.0) + 0.5) / seaIceGrid;
-    float most = seaIceSoft(seaIceTodayMost, seaIcePastMost, at);
-    float lasting = seaIceSoft(seaIceTodayYearRound, seaIcePastYearRound, at);
+    float most = seaIceSoft(seaIceTodayMost, seaIcePastMost, uv);
+    float lasting = seaIceSoft(seaIceTodayYearRound, seaIcePastYearRound, uv);
     // Winter-only ice faint, and fading in with its concentration rather than at a line; the
     // ice that lasts all year solid.
     float cover = max(0.25 * smoothstep(0.05, 0.6, most), 0.92 * smoothstep(0.15, 0.5, lasting));
