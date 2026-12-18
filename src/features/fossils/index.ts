@@ -5,6 +5,7 @@
  * the tree of life through time.
  */
 
+import { openAustralianMuseums } from '../../ui/australianMuseums';
 import {
   fossilCard,
   fossilsAt,
@@ -139,6 +140,14 @@ export const fossilsFeature = feature({
               context.change((state) => layerTurned(state, 'temperature', true));
             },
           })),
+          {
+            label:
+              'Search Australian museums' + (cell.genera[0] ? ' for ' + cell.genera[0][0] : ''),
+            explain: 'Find collection records by name, including specimens from other sites.',
+            run: () => {
+              openAustralianMuseums(context, cell.genera[0]?.[0]);
+            },
+          },
         ],
         ...(action ? { action } : {}),
       };
@@ -257,7 +266,18 @@ export const fossilsFeature = feature({
         return {
           offered,
           on: true,
-          note: [...note(at, ma === null ? null : { ma, go }), ...dated.note, ...marked.note],
+          note: [
+            ...note(at, ma === null ? null : { ma, go }),
+            ' ',
+            {
+              text: 'Browse fossil collections',
+              run: () => {
+                openAustralianMuseums(context);
+              },
+            },
+            ...dated.note,
+            ...marked.note,
+          ],
         };
       },
       pick,

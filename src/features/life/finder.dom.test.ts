@@ -895,6 +895,9 @@ describe('Life through time catalogue', () => {
     expect(stories()).toEqual([]);
     await settled();
     expect(titles()[0]).toBe('lion');
+    choose('Marsupials');
+    expect(titles().slice(0, 3)).toEqual(['Marsupials', 'Diprotodon', 'marsupial lion']);
+    expect(stories()).toEqual([]);
     type('first flowers');
     expect(stories()).toContain('Flowers');
     choose('Stories');

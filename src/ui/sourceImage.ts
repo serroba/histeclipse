@@ -8,6 +8,7 @@ interface Photo {
   readonly credit: string;
   readonly label?: string;
   readonly large?: string;
+  readonly original?: string;
 }
 
 export function sourceLink(page: string, child: string | HTMLElement): HTMLAnchorElement {
@@ -33,7 +34,8 @@ function enlarge(image: HTMLImageElement, photo: Photo): void {
     '×',
   );
   const large = element('img', { alt: image.alt, referrerpolicy: 'no-referrer' });
-  const file = sourceLink(photo.large ?? larger(image.src), 'Full size ↗');
+  const display = photo.large ?? larger(image.src);
+  const file = sourceLink(photo.original ?? display, 'Full size ↗');
   const source = sourceLink(photo.page, photo.label ?? 'Image source ↗');
   const dialog = element(
     'dialog',
@@ -68,7 +70,7 @@ function enlarge(image: HTMLImageElement, photo: Photo): void {
       large.replaceWith('Image unavailable. Open the source to view the record.');
     }
   });
-  large.src = file.href;
+  large.src = display;
   document.body.append(dialog);
   dialog.showModal();
 }

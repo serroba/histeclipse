@@ -74,3 +74,61 @@
   font-size: 16px;
   line-height: 1.3;
 }
+
+.life-collection:empty {
+  display: none;
+}
+.life-collection {
+  border: 1px solid var(--panel-border);
+  margin: 6px 12px 14px;
+  padding: 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+.life-collection h3,
+.life-collection p {
+  font-size: 13px;
+  margin: 0 0 6px;
+}
+.life-collection a,
+.life-collection summary {
+  color: var(--accent);
+}
+.life-collection figure {
+  margin: 8px 0;
+}
+.life-collection img {
+  display: block;
+  width: 100%;
+  height: 145px;
+  object-fit: contain;
+}
+.life-collection figcaption {
+  font-size: 12px;
+}
+.life-finder .life-collection > h3 {
+  display: none;
+}
+.life-finder .life-illustrated-item:has(.life-collection) {
+  flex-wrap: wrap;
+}
+.life-finder .life-illustrated-item .life-collection {
+  flex-basis: 100%;
+}
+
+.life-finder .famous-intro[hidden] + .life-search-collections {
+  display: none;
+}
+.life-finder .life-search-collections {
+  margin: 0 14px 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}

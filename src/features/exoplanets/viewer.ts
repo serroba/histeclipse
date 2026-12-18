@@ -1,0 +1,234 @@
+import { starPoints, type NearbyStars } from '../../data/nearbyStars';
+import { starColor } from '../../sky/starColor';
+import { momentJulianDay, type ViewState } from '../../state/viewState';
+import { formatDate } from '../../time/format';
+import { element } from '../../ui/dom';
+import { animationLoop } from '../../util/animationLoop';
+import { axis, label, matching, systems, type System, type Planet } from './catalogue';
+import { facts } from './evidence';
+import { createScene } from './scene';
+
+export interface Viewer {
+  render(state: ViewState): void;
+  dispose(): void;
+}
+
+function button(text: string, run: () => void) {
+  const b = element('button', { type: 'button' }, text);
+  b.addEventListener('click', run);
+  return b;
+}
+
+function picker(choose: (key: string) => void) {
+  const input = element('input', {
+    type: 'search',
+    placeholder: 'Find a star or planet…',
+    'aria-label': 'Find a star or planet',
+  });
+  const select = element('select', { 'aria-label': 'Star system' });
+  const count = element('span');
+  function refresh() {
+    const matches = matching(input.value);
+    count.textContent = String(matches.length) + ' systems';
+    select.replaceChildren(
+      ...matches.map((s) =>
+        element('option', { value: String(s.hip) }, label(s) + ' · ' + String(s.planets.length)),
+      ),
+    );
+    select.disabled = matches.length === 0;
+    if (input.value)
+      select.prepend(
+        element('option', { value: '' }, matches.length ? 'Choose a system' : 'No matches'),
+      );
+    select.value = '';
+  }
+  function go() {
+    if (select.value) choose(select.value);
+  }
+  input.addEventListener('input', refresh);
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      const results = matching(input.value);
+      const match =
+        results.find(
+          (s) =>
+            s.name.toLowerCase() === input.value.trim().toLowerCase() ||
+            s.planets.some((p) => p.name.toLowerCase() === input.value.trim().toLowerCase()),
+        ) ?? results[0];
+      if (match) {
+        const exact = match.planets.find(
+          (p) => p.name.toLowerCase() === input.value.trim().toLowerCase(),
+        );
+        choose(String(match.hip) + (exact ? '~' + exact.name : ''));
+      }
+    }
+  });
+  select.addEventListener('change', go);
+  refresh();
+  return {
+    root: element('div', { class: 'exo-search' }, input, select, count),
+    show(s: System) {
+      if (input.value) {
+        input.value = '';
+        refresh();
+      }
+      select.value = String(s.hip);
+    },
+  };
+}
+
+function clock() {
+  const speed = element(
+    'select',
+    { 'aria-label': 'Playback rate' },
+    ...[0.1, 1, 10, 100, 365].map((days) =>
+      element('option', { value: String(days) }, String(days) + ' d/s'),
+    ),
+  );
+  speed.value = '1';
+  const reading = element('output');
+  const range = element('input', {
+    type: 'range',
+    min: '0',
+    max: '10000',
+    step: '1',
+    value: '0',
+    'aria-label': 'Explore one orbital period',
+  });
+  let playing = false,
+    offset = 0,
+    span = 1;
+  const play = button('Play', () => {
+    playing = !playing;
+    play.textContent = playing ? 'Pause' : 'Play';
+  });
+  function update() {
+    range.value = String(((offset % span) / span) * 10000);
+    reading.textContent = '+' + offset.toFixed(2) + ' days';
+  }
+  range.addEventListener('input', () => {
+    offset = (span * Number(range.value)) / 10000;
+    reading.textContent = '+' + offset.toFixed(2) + ' days';
+  });
+  const reset = button('Reset', () => {
+    offset = 0;
+    update();
+  });
+  const date = element('span');
+  return {
+    root: element('div', { class: 'exo-clock' }, date, play, speed, range, reading, reset),
+    set(s: System, focus: Planet | null, state: ViewState, changed: boolean) {
+      date.textContent = formatDate(state.time);
+      span = focus ? (focus.period ?? 0) : Math.max(...s.planets.map((p) => p.period ?? 0));
+      if (changed) offset = 0;
+      play.disabled = range.disabled = speed.disabled = !span;
+      if (!span) {
+        span = 1;
+        playing = false;
+        play.textContent = 'Play';
+      }
+      update();
+    },
+    tick(seconds: number) {
+      if (playing) {
+        offset += Math.min(seconds, 0.2) * Number(speed.value);
+        update();
+      }
+      return offset;
+    },
+  };
+}
+
+function navigation(choose: (id: string) => void) {
+  const bar = element('nav', { 'aria-label': 'Planetary system', class: 'exo-planets' });
+  return {
+    bar,
+    show(s: System, focus: Planet | null) {
+      const option = (p: Planet | null) => {
+        const b = button(p?.name ?? 'System', () => {
+          choose(String(s.hip) + (p ? '~' + p.name : ''));
+        });
+        b.setAttribute('aria-pressed', String(p === focus));
+        return b;
+      };
+      bar.replaceChildren(option(null), ...s.planets.map(option));
+    },
+  };
+}
+
+export function createViewer(
+  host: HTMLElement,
+  choose: (key: string) => void,
+  stars: NearbyStars,
+): Viewer {
+  const search = picker(choose),
+    time = clock(),
+    nav = navigation(choose);
+  const field = element('div', { class: 'exo-field' });
+  const panel = element('div', { class: 'exo-panel' });
+  const linear = element('input', { type: 'checkbox' });
+  const hint = element('span');
+  const scale = element('label', {}, linear, ' Linear distances');
+  const description = element('div', { class: 'exo-hint' }, scale, hint);
+  const tools = element(
+    'div',
+    { class: 'exo-zoom' },
+    button('Zoom in', () => {
+      scene.zoom(0.72);
+    }),
+    button('Zoom out', () => {
+      scene.zoom(1.4);
+    }),
+  );
+  host.replaceChildren(search.root, field, panel, tools, nav.bar, description, time.root);
+  let current: System | undefined,
+    focus: Planet | null = null,
+    jd = 0;
+  const scene = createScene(field, starPoints(stars, starColor), (p) => {
+    if (current) choose(String(current.hip) + '~' + p.name);
+  });
+  function refresh() {
+    if (!current) return;
+    const exact = linear.checked && !linear.disabled;
+    scale.hidden = !!focus;
+    hint.textContent = focus
+      ? 'Illustrative appearance · Drag to rotate'
+      : (exact ? 'Linear orbital scale' : 'Compressed orbits') +
+        ' · Enlarged bodies · Drag to rotate';
+    scene.show(current, focus, exact);
+  }
+  linear.addEventListener('change', refresh);
+  const loop = animationLoop((seconds) => {
+    scene.draw(jd + time.tick(seconds));
+  }, 1 / 60);
+  loop.start();
+  return {
+    render(state) {
+      const [id, name] = (state.exo ?? '').split('~');
+      const s = systems.find((each) => String(each.hip) === id);
+      if (!s || stars.stars[s.index]?.[2] !== s.parallax) {
+        panel.textContent = 'No matching host. Choose another star.';
+        field.hidden = true;
+        current = undefined;
+        return;
+      }
+      field.hidden = false;
+      const next = s.planets.find((p) => p.name === name) ?? null;
+      jd = momentJulianDay(state.time);
+      time.set(s, next, state, s !== current);
+      if (s === current && next === focus) return;
+      current = s;
+      focus = next;
+      linear.disabled = s.planets.some((p) => axis(p) === null);
+      panel.replaceChildren(facts(s, focus));
+      panel.scrollTop = 0;
+      nav.show(s, focus);
+      search.show(s);
+      refresh();
+    },
+    dispose() {
+      loop.stop();
+      scene.dispose();
+    },
+  };
+}

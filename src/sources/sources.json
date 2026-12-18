@@ -106,6 +106,24 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.rgg.2011.09.004"
   },
+  "alaFossilBirds": {
+    "name": "Fossil Australian Birds, Version 1 · Worthy TH, Gully G and Prideaux G (2015)",
+    "kind": "catalogue",
+    "url": "https://doi.org/10.15468/jecbrz",
+    "licence": "CC BY 3.0 AU"
+  },
+  "alaFossilFish": {
+    "name": "Fossil Fish",
+    "kind": "catalogue",
+    "url": "https://doi.org/10.15468/wvlemq",
+    "licence": "CC BY 3.0"
+  },
+  "alaVertebrates": {
+    "name": "Database of Australasian Vertebrate Occurrences",
+    "kind": "catalogue",
+    "url": "https://doi.org/10.15468/q3cw6r",
+    "licence": "CC BY 4.0"
+  },
   "alegret2021": {
     "name": "Alegret et al. 2021",
     "kind": "paper",
@@ -2505,6 +2523,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.5852/cr-palevol2021v20a5",
     "licence": "© MNHN and Académie des sciences, as printed in the PDF; cited only"
+  },
+  "gaiaDr4": {
+    "name": "Gaia Collaboration, Sozzetti et al. (2026), Gaia Data Release 4, The Exoplanet Candidate Catalogue",
+    "kind": "paper",
+    "url": "https://doi.org/10.48550/arXiv.2612.15775"
   },
   "galileoMoonMaps": {
     "name": "Galileo and Voyager maps of Jupiter’s moons",
@@ -5045,6 +5068,12 @@
     "url": "https://doi.org/10.1038/s41467-021-27439-6",
     "licence": "CC BY 4.0"
   },
+  "museumsVictoriaCollections": {
+    "name": "Museums Victoria Collections · Palaeontology",
+    "kind": "catalogue",
+    "url": "https://collections.museumsvictoria.com.au/developers",
+    "licence": "CC0 or CC BY 4.0 per record. See each image for its terms."
+  },
   "muttoniKent2019": {
     "name": "Muttoni & Kent 2019",
     "kind": "paper",
@@ -5144,6 +5173,16 @@
     "name": "NASA: Europa Clipper",
     "kind": "reference",
     "url": "https://science.nasa.gov/mission/europa-clipper/"
+  },
+  "nasaExoplanetArchive": {
+    "name": "NASA Exoplanet Archive, Planetary Systems",
+    "kind": "catalogue",
+    "url": "https://doi.org/10.26133/NEA12"
+  },
+  "nasaExoplanetComposite": {
+    "name": "NASA Exoplanet Archive, Planetary Systems Composite",
+    "kind": "catalogue",
+    "url": "https://doi.org/10.26133/NEA13"
   },
   "nasaGanymede": {
     "name": "NASA: Ganymede",

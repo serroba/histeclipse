@@ -6,6 +6,7 @@
 import { ALL_PLANETS } from '../../astro/planets';
 import { sunPositionJ2000 } from '../../astro/precession';
 import { craftCard, writtenDate } from '../../data/craftCard';
+import { discoveries } from '../../ui/gaia';
 import { fromACraft } from '../../explore/related';
 import { loadSpacecraft, type Craft } from '../../data/spacecraft';
 import { missionNamed, missions, missionView, type Mission } from '../../data/spacecraftMission';
@@ -273,7 +274,7 @@ export function mountSpacecraft(context: SpacecraftContext): FeatureInstance {
   }
 
   /** A craft's card (#350), a telescope's with its pictures once they have come (#798). */
-  const open = craftCards(context, (id) => {
+  const open: (id: string) => void = craftCards(context, (id) => {
     const loaded = load.value();
     const craft = loaded?.craft.find((each) => each.id === id);
     if (craft === undefined || loaded === null) return null;
@@ -284,7 +285,10 @@ export function mountSpacecraft(context: SpacecraftContext): FeatureInstance {
       context,
     );
     const own = missionNamed(loaded.missions, craft.id);
-    return own === null ? card : { ...card, related: follow(own) };
+    const related = own === null ? [] : follow(own);
+    if (craft.id.toLowerCase() === 'd00937')
+      related.unshift(gaiaStep(context, open.bind(null, id)));
+    return related.length === 0 && own === null ? card : { ...card, related };
   });
 
   return {
@@ -321,4 +325,10 @@ export function mountSpacecraft(context: SpacecraftContext): FeatureInstance {
     pick: open,
     load: () => load.report(shown),
   };
+}
+
+function gaiaStep(context: SpacecraftContext, back: () => void): RelatedStep {
+  return discoveries(context, context.cards.show.bind(context.cards), back, (hip) => {
+    context.change((state) => ({ ...state, exo: String(hip) }));
+  });
 }

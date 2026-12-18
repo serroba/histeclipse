@@ -12,7 +12,7 @@ import { catalogueControls, questionFor, type Shelf } from './catalogue';
 import { element } from '../../ui/dom';
 import { layerIcon } from '../../ui/icons';
 import type { LifePictures } from './lifePictures';
-import { findAnimals, SUGGESTED, type Found } from './names';
+import { everydayNames, findAnimals, MARSUPIALIA, SUGGESTED, type Found } from './names';
 import { pictureOf, silhouetteLink } from './pictures';
 
 export interface LifeFinder {
@@ -23,6 +23,8 @@ export interface LifeFinder {
 
 /** The stories offered, and what choosing one does. */
 export interface FinderStories {
+  readonly preview?: (name: string) => HTMLElement;
+  readonly museums?: (query: string, close: () => void) => void;
   readonly compare?: (preset: 'grass' | 'boundary') => void;
   readonly openTree?: (view: 'all' | 'fossils') => void;
   readonly list: readonly FinderStory[];
@@ -134,7 +136,7 @@ function showStories(
   query: string,
   shelf: Shelf,
 ): void {
-  if (shelf === 'Animals' && query === '') {
+  if ((shelf === 'Animals' || shelf === 'Marsupials') && query === '') {
     made.stories.hidden = true;
     made.storyList.replaceChildren();
     return;
@@ -216,31 +218,88 @@ function resultText(query: string, count: number, stories: number): string {
   return stories === 0 ? NONE : 'See the matching stories above.';
 }
 
+function marsupialPicks(groups: readonly LifeData[]): Found[] {
+  const mammals = groups.find((data) => data.id === 'mammals');
+  if (!mammals) return [];
+  const picks = [
+    'Diprotodon',
+    'Thylacoleo',
+    'Procoptodon',
+    'Thylacinus',
+    'Palorchestes',
+    'Zygomaturus',
+    'Macropus',
+    'Phascolarctos',
+    'Vombatus',
+    'Sarcophilus',
+    'Didelphis',
+  ];
+  const lineage = mammals.nodes.find((node) => node.pbdb === MARSUPIALIA);
+  return [
+    ...(lineage ? [{ group: mammals.id, node: lineage, known: 'Marsupials' }] : []),
+    ...picks.flatMap((name) => {
+      const node = mammals.nodes.find((each) => each.name === name && each.sites.length > 0);
+      return node
+        ? [{ group: mammals.id, node, known: everydayNames(mammals.id, name)[0] ?? '' }]
+        : [];
+    }),
+  ];
+}
+
 function populateAnimals(
   made: ReturnType<typeof frame>,
   groups: readonly LifeData[],
-  query: string,
-  storiesFound: number,
   pictures: () => LifePictures | null,
   onPick: (found: Found, data: LifeData) => void,
+  shelf: Shelf,
+  preview: FinderStories['preview'],
 ): void {
-  const found =
-    query === ''
+  const query = made.input.value.trim();
+  const storiesFound = made.storyList.childElementCount;
+  const marsupials = !query && shelf === 'Marsupials';
+  const found = marsupials
+    ? marsupialPicks(groups)
+    : query === ''
       ? SUGGESTED.flatMap((name) => findAnimals(groups, name, 1))
       : findAnimals(groups, query);
-  made.status.textContent = resultText(query, found.length, storiesFound);
+  made.status.textContent = marsupials
+    ? 'Follow marsupials through time, from giant Australian herbivores to living opossums.'
+    : resultText(query, found.length, storiesFound);
   made.list.replaceChildren(
     ...found.flatMap((each) => {
       const data = groups.find((group) => group.id === each.group);
       if (!data) return [];
-      return [
-        item(each, data, pictures(), () => {
-          made.dialog.close();
-          onPick(each, data);
-        }),
-      ];
+      const row = item(each, data, pictures(), () => {
+        made.dialog.close();
+        onPick(each, data);
+      });
+      if (marsupials && preview && each.node.sites.length) row.append(preview(each.node.name));
+      return [row];
     }),
   );
+}
+
+function browseButtons(
+  made: ReturnType<typeof frame>,
+  browse: ReturnType<typeof catalogueControls>,
+  stories: FinderStories,
+): void {
+  if (stories.list.length > 0) made.results.before(browse.root);
+  if (stories.museums) {
+    const search = element(
+      'button',
+      { type: 'button', class: 'life-search-collections', 'aria-haspopup': 'dialog' },
+      'Search fossil collections',
+    );
+    search.addEventListener('click', () => {
+      stories.museums?.(made.input.value.trim(), () => {
+        made.dialog.close();
+      });
+    });
+    made.status.after(search);
+  }
+  if (stories.compare) browse.root.prepend(journeyButton());
+  if (stories.compare) browse.root.append(comparisonMenu(made.dialog, stories.compare));
 }
 
 export function createLifeFinder(
@@ -266,9 +325,7 @@ export function createLifeFinder(
         stories.openTree?.(view);
       }),
   );
-  if (stories.list.length > 0) made.results.before(browse.root);
-  if (stories.compare) browse.root.prepend(journeyButton());
-  if (stories.compare) browse.root.append(comparisonMenu(made.dialog, stories.compare));
+  browseButtons(made, browse, stories);
 
   function showAnimals(): void {
     if (made.status.hidden === true) return;
@@ -291,9 +348,7 @@ export function createLifeFinder(
         state === 'failed' ? 'Could not load the animals. Try again later.' : 'Loading…';
       return;
     }
-    const query = made.input.value.trim();
-    const count = made.storyList.childElementCount;
-    populateAnimals(made, groups, query, count, pictures, onPick);
+    populateAnimals(made, groups, pictures, onPick, shelf, stories.preview);
   }
 
   function render(): void {
@@ -301,7 +356,7 @@ export function createLifeFinder(
     browse.select(query ? null : shelf);
     showStories(made, stories, query, shelf);
     made.list.replaceChildren();
-    made.status.hidden = !query && shelf !== 'Animals';
+    made.status.hidden = !query && shelf !== 'Animals' && shelf !== 'Marsupials';
     showAnimals();
   }
 

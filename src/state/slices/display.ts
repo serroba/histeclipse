@@ -132,6 +132,8 @@ export interface DisplayState {
   /** The culture's figure shown in 3D among its stars, by the end of its id; null for none. */
   readonly constellation: string | null;
   /** The black hole at the Galaxy's centre, gone in to with its stars; null for not. */
+  /** HIP number, optionally followed by the planet's catalogue name. */
+  readonly exo: string | null;
   readonly centre: Centre | null;
 }
 
@@ -149,6 +151,7 @@ export const DISPLAY_DEFAULTS: DisplayState = {
   stand: 'orbit',
   dated: null,
   constellation: null,
+  exo: null,
   centre: null,
 };
 
@@ -214,6 +217,15 @@ export const DISPLAY_PARAMS: Params<DisplayState> = {
       return raw;
     },
     format: (id) => id,
+  },
+  exo: {
+    key: 'exo',
+    parse: (raw) => {
+      if (!/^[1-9][0-9]{0,5}(?:~[^~]{1,80})?$/.test(raw))
+        throw new Error('expected a Hipparcos number and optional planet name');
+      return raw;
+    },
+    format: (value) => value,
   },
   centre: {
     key: 'centre',

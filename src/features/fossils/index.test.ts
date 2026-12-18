@@ -164,6 +164,7 @@ describe('the fossils as a feature', () => {
     expect(cards[1]?.related?.map((step) => step.label)).toEqual([
       'How was this dated? Fossils in their layers',
       'The climate then',
+      expect.stringMatching(/^Search Australian museums for /),
     ]);
     cards[1]?.related?.[1]?.run();
     const update = change.mock.calls[0]?.[0] as (state: typeof on) => typeof on;
@@ -336,6 +337,7 @@ describe('the fossils as a feature', () => {
     const note = shown.deep?.(early, { ma: 150, scale: 'all' })?.note ?? [];
     const runs = note.flatMap((part) => (typeof part === 'object' && 'run' in part ? [part] : []));
     expect(runs.map((part) => part.text)).toEqual([
+      'Browse fossil collections',
       'Go to its nearest finds, 80 million years ago',
       'View on the map through time',
       'Stop marking Tyrannosaurus',
