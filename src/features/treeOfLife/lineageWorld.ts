@@ -73,7 +73,9 @@ export function coordinates(width: number, height: number, camera: Camera): Proj
 }
 
 /** Keep the terrain separate from the changing sites and render at most one preview-sized texture. */
-export function terrainPainter(): (
+export function terrainPainter(
+  pixelBudget = 900000,
+): (
   ctx: CanvasRenderingContext2D,
   image: HTMLCanvasElement | null,
   camera: Camera,
@@ -103,7 +105,7 @@ export function terrainPainter(): (
       last = '';
     }
     if (!source) return;
-    const ratio = resolution(camera, width, height);
+    const ratio = resolution(camera, width, height, pixelBudget);
     const w = Math.round(width * ratio),
       h = Math.round(height * ratio);
     const bend = worldFrame(width, height, camera);
@@ -208,10 +210,10 @@ function lightGlobe(ctx: CanvasRenderingContext2D, bend: Bend) {
   ctx.restore();
 }
 
-function resolution(camera: Camera, width: number, height: number) {
+function resolution(camera: Camera, width: number, height: number, pixelBudget: number) {
   return Math.min(
     camera.flat === 0 ? 2 : 1.1,
     window.devicePixelRatio || 1,
-    Math.sqrt((camera.moving === true ? 145000 : 900000) / (width * height)),
+    Math.sqrt((camera.moving === true ? 85000 : pixelBudget) / (width * height)),
   );
 }

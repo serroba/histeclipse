@@ -4,17 +4,15 @@
  * faint. Also which genus is under a point of it. Drawn on a 2D canvas.
  */
 
-import { coordinates, terrainPainter, type Camera, type Project } from './lineageWorld';
-import { reliefTransition, terrainGrids } from './reliefTransition';
-import { mapDetail } from './lineageDetail';
-import { reliefCache } from './lineageRelief';
+import { coordinates, type Camera, type Project } from './lineageWorld';
+import { momentTerrain } from './momentTerrain';
 import { isWithin, sitesAt, type Place } from '../../data/lineages';
 import { elementAt } from '../../util/arrays';
 import { colourOf, fit, NEAR, type Moment } from './lineagesTree';
 
 export interface MomentMap {
   /** Show the elevation map of the step `ma` is in, once it has loaded. */
-  load(ma: number): void;
+  load(ma: number, playing?: boolean): void;
   /** Forget the map shown, for a new group. */
   reset(): void;
   draw(moment: Moment): void;
@@ -33,22 +31,18 @@ export function createMomentMap(
 ): MomentMap {
   let previous: Moment | undefined;
   let size = '';
-  const terrain = terrainPainter();
   const refresh = () => {
     previous = undefined;
     loaded();
   };
-  const blend = reliefTransition(canvas, refresh);
-  const detail = mapDetail(canvas, floorUrl, blend, refresh);
-  const grids = terrainGrids(canvas, floorUrl, refresh, blend, reliefCache());
+  const surface = momentTerrain(canvas, floorUrl, camera, refresh);
   return {
-    load(ma) {
-      grids.load(ma);
+    load(ma, playing) {
+      surface.load(ma, playing);
     },
     reset() {
       previous = undefined;
-      detail.reset();
-      grids.reset();
+      surface.reset();
     },
     draw(moment) {
       const context = fit(canvas);
@@ -75,12 +69,10 @@ export function createMomentMap(
         camera.crop?.y,
         camera.crop?.zoom,
       ].join(':');
-      if (size === nextSize && previous && sameSites(previous, moment)) return;
+      if (!surface.active() && size === nextSize && previous && sameSites(previous, moment)) return;
       previous = moment;
       size = nextSize;
-      const image = grids.current();
-      terrain(context, image, camera, width, height, detail.read(camera));
-      if (image) blend.composite(context, size);
+      surface.draw(context, moment.at, size, width, height);
       const project = coordinates(width, height, camera);
       if (overlay) overlay(context, project);
       else drawSites(context, moment, project);

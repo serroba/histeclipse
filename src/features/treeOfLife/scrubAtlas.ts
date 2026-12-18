@@ -12,6 +12,7 @@ export function scrubAtlas(
   changed: () => void,
 ): {
   load(): void;
+  sheet(): HTMLImageElement | null | undefined;
   at(ma: number): HTMLImageElement | Promise<HTMLCanvasElement> | undefined;
   reset(): void;
 } {
@@ -44,6 +45,7 @@ export function scrubAtlas(
   }
   return {
     load,
+    sheet: () => ready,
     // Until the sheet resolves, keep only the latest requested interval. If
     // it fails, use the individual elevation grids as before.
     at: (ma: number) => (ready === null ? maps(floorUrl(ma)) : ready),

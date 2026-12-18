@@ -9,9 +9,14 @@ import { roundMa, type LineagesView } from '../../state/viewState';
 import { elementAt } from '../../util/arrays';
 import { errorMessage } from '../../util/errors';
 import { element } from '../../ui/dom';
-import { createTransport } from '../../ui/transport';
 import { drawFan, genusAtFan, litPath } from './lineagesFan';
-import { type Hover, treeWorkspace, treeControls, treeStage } from './lineagesControls';
+import {
+  lineageTransport,
+  type Hover,
+  treeWorkspace,
+  treeControls,
+  treeStage,
+} from './lineagesControls';
 import { gestures } from '../../ui/orbitGestures';
 import type { DepthView, EvidenceSources } from './depthView';
 import { worldControls, bindMap, worldCaption } from './lineageWorldControls';
@@ -74,33 +79,18 @@ export function createLineagesSheet(
       request(next);
     },
   );
-  const transport = createTransport(
-    {
-      play: {
-        className: 'lineages-play',
-        attributes: { 'data-testid': 'lineages-play' },
-      },
-      slider: {
-        class: 'lineages-slider',
-        'aria-label': 'Million years ago',
-        'data-testid': 'lineages-slider',
-        step: '0.5',
-      },
-      over: true,
+  const transport = lineageTransport({
+    onPlay(play) {
+      if (current === null) return;
+      if (play && at <= -Number(slider.max) + 0.01) at = -Number(slider.min);
+      playing = play;
+      setMoment(at);
+      if (!play) remember();
     },
-    {
-      onPlay(play) {
-        if (current === null) return;
-        if (play && at <= -Number(slider.max) + 0.01) at = -Number(slider.min);
-        playing = play;
-        setMoment(at);
-        if (!play) remember();
-      },
-      onSlide(value) {
-        jump(-value);
-      },
+    onSlide(value) {
+      jump(-value);
     },
-  );
+  });
   function jump(ma: number) {
     playing = false;
     setMoment(ma);
@@ -239,11 +229,17 @@ export function createLineagesSheet(
     }
   }
 
+  // Keep half-million-year keyboard steps at rest without making the thumb
+  // wait several frames between steps during playback.
+  function renderTransport() {
+    if (playing !== transport.playing) slider.step = playing ? '0.01' : '0.5';
+    transport.render(playing, -at);
+  }
   let nextReadout = 0;
   function setMoment(ma: number, frame?: number): void {
     if (current === null) return;
     at = Math.min(-Number(slider.min), Math.max(-Number(slider.max), ma));
-    transport.render(playing, -at);
+    renderTransport();
     const data = current;
     living = data.genera.filter((index) => aliveAt(elementAt(data.lineages.nodes, index), at));
     canvas.dataset['ma'] = at.toFixed(1);
@@ -260,7 +256,7 @@ export function createLineagesSheet(
     if (!playing && picked >= 0)
       visitLife(elementAt(data.lineages.nodes, picked).name, '', roundMa(at));
     updateEvidence?.(at);
-    map.load(at);
+    map.load(at, playing);
     draw();
     if (playing && frameRequest === 0) frameRequest = requestAnimationFrame(tick);
     if (!playing) lastFrame = 0;
@@ -291,7 +287,7 @@ export function createLineagesSheet(
         } catch {
           fallback(wanted);
         }
-      } else drawFan(canvas, now, { zoom, panX, panY });
+      } else drawFan(canvas, now, { zoom, panX, panY }, playing);
       map.draw(now);
     }
     placeTip();
@@ -504,6 +500,7 @@ export function createLineagesSheet(
     dialog.parentElement?.toggleAttribute('data-lineages', view !== null);
     if (view === null) {
       wanted = null;
+      map.reset();
       depth?.dismiss();
       playing = false;
       dialog.hidden = true;

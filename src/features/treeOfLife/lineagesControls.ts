@@ -1,3 +1,4 @@
+import { createTransport, type Transport } from '../../ui/transport';
 import { perspectives } from './perspective';
 import { journeyButton } from '../lifeJourney';
 import type { momentWords } from './lineagesWords';
@@ -175,4 +176,23 @@ export interface Hover {
   x: number;
   y: number;
   index: number;
+}
+
+export function lineageTransport(handlers: Parameters<typeof createTransport>[1]): Transport {
+  return createTransport(
+    {
+      play: {
+        className: 'lineages-play',
+        attributes: { 'data-testid': 'lineages-play' },
+      },
+      slider: {
+        class: 'lineages-slider',
+        'aria-label': 'Million years ago',
+        'data-testid': 'lineages-slider',
+        step: '0.5',
+      },
+      over: true,
+    },
+    handlers,
+  );
 }

@@ -122,3 +122,42 @@ test('Earth and Life share a place and time across a polar orbit @mobile', async
   await expect(page.getByTestId('lineages-focus').getByRole('heading')).toHaveText('Tyrannosaurus');
   expect(problems).toEqual([]);
 });
+
+test('the dinosaur globe keeps moving inside a single terrain interval during playback @mobile', async ({
+  page,
+}) => {
+  test.slow();
+  await page.goto('./?lineages=globe:dinosaurs@220');
+  await globeRendered(page);
+  const globe = page.getByTestId('lineages-map');
+  const play = page.getByTestId('lineages-play');
+  await expect(globe).toHaveAttribute('data-terrain-ma', '220');
+  await expect(globe).toHaveCSS('aspect-ratio', '1 / 1');
+  await play.click();
+  await expect(globe).toHaveAttribute('data-playback', 'true');
+  await expect(page.getByTestId('lineages-slider')).toHaveAttribute('step', '0.01');
+  const block = '**/paleodem/*.png';
+  await page.route(block, (route) => route.abort());
+  const frames = await globe.evaluate(async (canvas: HTMLCanvasElement) => {
+    const sample = document.createElement('canvas');
+    sample.width = sample.height = 36;
+    const pen = sample.getContext('2d', { willReadFrequently: true });
+    if (!pen) throw new Error('No canvas');
+    const ages = new Map<string, Set<string>>();
+    for (let i = 0; i < 36; i++) {
+      await new Promise(requestAnimationFrame);
+      const age = canvas.dataset['terrainMa'] ?? '';
+      const images = ages.get(age) ?? new Set<string>();
+      pen.drawImage(canvas, 0, 0, 36, 36);
+      images.add(sample.toDataURL());
+      ages.set(age, images);
+    }
+    return Math.max(...Array.from(ages.values(), (images) => images.size));
+  });
+  expect(frames).toBeGreaterThan(3);
+  await page.unroute(block);
+  await play.click();
+  await expect(globe).not.toHaveAttribute('data-playback');
+  await expect(page.getByTestId('lineages-slider')).toHaveAttribute('step', '0.5');
+  await expect(globe).toHaveAttribute('data-grid', '1801×901');
+});
