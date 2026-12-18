@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { expect, it, vi } from 'vitest';
 import { createStore } from '../state/store';
-import { defaultViewState, type ViewState } from '../state/viewState';
+import { defaultViewState, initialInvestigation, type ViewState } from '../state/viewState';
 import { mountEarthProjection } from './mountEarthProjection';
 
 function setup(projection: ViewState['projection']) {
@@ -28,6 +28,18 @@ it('restores shared links at once and remembers the map when returning to Earth'
   store.set({ ...earth, camera: { ...earth.camera, distance: 15 } });
   expect(root.hidden).toBe(true);
   expect(store.get().projection).toBe('map');
+});
+
+it('curves the horizon for the paired skies and restores the observer’s map on Earth', () => {
+  const { store, change, root } = setup('map');
+  const state = store.get();
+  const study = initialInvestigation('herod');
+  store.set({ ...state, investigation: { ...study, view: 'compare' } });
+  expect(root.hidden).toBe(true);
+  expect(change).toHaveBeenLastCalledWith(0, true);
+  store.set({ ...state, investigation: { ...study, view: 'earth' } });
+  expect(root.hidden).toBe(false);
+  expect(change).toHaveBeenLastCalledWith(1, false);
 });
 
 it('keeps intermediate curvature local and settles even when returning to the current side', () => {

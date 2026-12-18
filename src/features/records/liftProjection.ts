@@ -1,4 +1,5 @@
 import { Vector3 } from 'three';
+import { projectGround } from '../../globe/earthBend';
 import { geoToVector } from '../../globe/geo';
 import type { Globe } from '../../globe/globe';
 import { needing } from '../../globe/layerCapabilities';
@@ -20,8 +21,7 @@ interface Projection {
 // site can still have a return control, but never a line through the planet.
 function siteOnEarth({ camera, container }: LayerCore, place: GeoPoint): Point | null {
   const point = new Vector3(...geoToVector(place));
-  if (point.dot(camera.position) <= 1) return null;
-  point.project(camera);
+  if (!projectGround(point, camera)) return null;
   if (!(Math.abs(point.x) <= 1 && Math.abs(point.y) <= 1)) return null;
   return {
     x: ((1 + point.x) * container.clientWidth) / 2,

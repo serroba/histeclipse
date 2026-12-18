@@ -21,6 +21,7 @@ export function mountEarthProjection(
       state.view === 'free' &&
       state.focus === 'earth' &&
       state.on === null &&
+      (!state.investigation || state.investigation.view === 'earth') &&
       state.camera.distance <= 12;
     const changed = root.hidden === available;
     if (changed) root.hidden = !available;
