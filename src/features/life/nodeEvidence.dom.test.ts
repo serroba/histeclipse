@@ -63,6 +63,14 @@ it('keeps the museum catalogue and the GBIF record with each photo, even outside
   expect(root?.querySelector('.life-museum a[href*="creativecommons.org"]')).toBeTruthy();
   const related = root?.querySelector('.life-collection');
   expect(related?.textContent).toContain('From the same genus');
+  const next = related?.querySelector<HTMLButtonElement>('.life-next-view');
+  expect(related?.textContent).toContain('Trix');
+  expect(related?.textContent).toContain('AbstractionBlue');
+  next?.click();
+  expect(related?.textContent).toContain('Hay Kranen');
+  next?.click();
+  expect(related?.textContent).toContain('Stan · cast');
+  next?.click();
   expect(related?.querySelector('img')?.alt).toContain('New York');
   expect(related?.textContent).toContain('Eqdoktor');
   related?.querySelector<HTMLButtonElement>('.life-next-view')?.click();

@@ -83,7 +83,12 @@ export function galleryHits(base: string): Hit[] {
               ' · ',
               sourceLink(terms, license),
             ),
-            element('p', {}, holder + ' · ' + city),
+            element(
+              'p',
+              {},
+              place?.name === holder ? sourceLink(place.url, holder + ' ↗') : holder,
+              ' · ' + city,
+            ),
             element('small', {}, locality ?? region),
           );
         },
@@ -95,6 +100,19 @@ export function galleryHits(base: string): Hit[] {
 const fishPage =
   'https://australian.museum/publications/200-treasures/canowindra-fish-fossils-case/';
 const regional: [code: string, genus: string, title: string, note: string, page?: string][] = [
+  [
+    'ZPAL',
+    'Deinocheirus',
+    'Deinocheirus mirificus',
+    'The Polish–Mongolian expedition found the enormous arms and parts of the ribs and spine in 1965 in the Nemegt Valley, Gobi Desert, Mongolia.',
+    'https://muzeumewolucji.pl/wp-content/uploads/2020/07/Museum_of_Evolution_Guidebook.pdf#page=14',
+  ],
+  [
+    'MANCH',
+    'Tenontosaurus',
+    'Tenontosaurus',
+    'April · Manchester’s herbivorous dinosaur skeleton was reassembled with help from university students.',
+  ],
   [
     'MNHNCL',
     'Atacamatitan',

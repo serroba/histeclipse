@@ -205,6 +205,10 @@
   max-width: 100%;
   min-width: 0;
 }
+.au-map .label-right span {
+  left: 0;
+  right: auto;
+}
 .au-map button[hidden] {
   display: none;
 }

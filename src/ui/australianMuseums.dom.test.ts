@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, expect, it, vi } from 'vitest';
 import { by, zero, mark, type Victoria } from '../data/australianFossils';
 import { atlasHits, victoriaHits } from './museumRecords';
+import { countries, regions, countryOf } from './museumMap';
 import { galleryHits } from './fossilGallery';
 import { sydneyGallery } from './sydneyGallery';
 import { openAustralianMuseums } from './australianMuseums';
@@ -292,7 +293,7 @@ it('retains reported image rights and local files for the published plates', () 
     expect(article.querySelector('small a:last-child')?.getAttribute('href')).toContain(
       'creativecommons.org',
     );
-    expect(article.querySelector('small')?.textContent).toContain('CC BY');
+    expect(article.querySelector('small')?.textContent).toMatch(/CC BY|CC0|Public domain/);
     expect(article.textContent).not.toContain('undefined');
   }
 });
@@ -364,4 +365,44 @@ it('filters by collection country and keeps southern hemisphere museums on the w
     expect(one('.au-grid').textContent).toContain('MPEF-PV 3400');
   });
   expect(one('article small').textContent).toContain('Gastón Cuello');
+});
+
+it('narrows the world browser to European collections and links Oxford fossils to the images and museum', async () => {
+  openAustralianMuseums(context);
+  const country = 'select[aria-label="Collection country"]';
+  const city = 'select[aria-label="Museum city"]';
+  change(country, 'Europe');
+  expect(one('.au-map').style.backgroundSize).not.toBe('100% auto');
+  expect(one(city).textContent).toContain('Berlin');
+  expect(one(city).textContent).toContain('London');
+  expect(one(city).textContent).not.toContain('Sydney');
+  expect(one('button[aria-label="Oxford"]').hidden).toBe(false);
+  expect(one('button[aria-label="New York"]').hidden).toBe(true);
+  await vi.waitFor(() => {
+    expect(one('.au-grid').textContent).toContain('Archaeopteryx');
+  });
+  change(city, 'Oxford');
+  await vi.waitFor(() => {
+    expect(one('.au-grid').textContent).toContain('Megalosaurus');
+  });
+  expect(one('article h3').textContent).toContain('Eustreptospondylus');
+  expect(one('article .source-direct').getAttribute('href')).toContain(
+    'Eustreptospondylus_skull_fragments',
+  );
+  expect(one('article small').textContent).toContain('the paleobear');
+  expect(one('aside a').getAttribute('href')).toContain('oumnh.ox.ac.uk');
+  expect(one('article p a').getAttribute('href')).toContain('oumnh.ox.ac.uk');
+  change(country, 'Germany');
+  change(city, 'Berlin');
+  await vi.waitFor(() => {
+    expect(one('.au-grid').textContent).toContain('Giraffatitan');
+  });
+  expect(one('.au-grid').textContent).toContain('Tanzania');
+  expect(one('.au-grid').textContent).not.toContain('Oxford');
+});
+
+it('maps every collection country once and resolves gallery holders', () => {
+  expect(Object.values(regions).flat().sort()).toEqual(countries);
+  for (const hit of galleryHits('public/')) expect(countryOf(hit.code)).not.toBe('');
+  expect(countryOf('Kronosaurus Korner')).toBe('Australia');
 });
