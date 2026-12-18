@@ -10,7 +10,10 @@ vi.mock('three', async (original) => ({
     domElement = document.createElement('canvas');
     setPixelRatio = vi.fn();
     setSize = vi.fn();
-    render = gpu.draw;
+    render(scene: Three.Scene, camera: Three.Camera) {
+      camera.updateMatrixWorld();
+      gpu.draw(scene, camera);
+    }
     dispose = gpu.dispose;
     forceContextLoss = vi.fn();
   },
@@ -71,5 +74,86 @@ it('keeps the release link when a picture cannot load', async () => {
   expect(document.querySelector<HTMLAnchorElement>('details a')?.href).toContain(
     'science.nasa.gov/asset/roman/',
   );
+  click('← Back');
+});
+
+it('selects a single landmark and restores the overview on a second click', async () => {
+  openNebulae();
+  await vi.waitFor(() => {
+    expect(document.querySelectorAll('.neb-tag')).toHaveLength(2);
+  });
+  const selected = () => document.querySelector('.neb-tag[aria-pressed="true"]')?.textContent;
+  const title = () => document.querySelector('.neb-panel strong')?.textContent;
+  const overview = title();
+  click('NGC 3324');
+  expect(selected()).toBe('NGC 3324');
+  expect(title()).toBe('NGC 3324');
+  expect(document.querySelector('.neb-panel')?.textContent).toContain('young cluster');
+  click('Gum 31 shell');
+  expect(selected()).toBe('Gum 31 shell');
+  expect(title()).toBe('Gum 31 shell');
+  click('Gum 31 shell');
+  expect(selected()).toBeUndefined();
+  expect(title()).toBe(overview);
+  click('← Back');
+});
+
+it('hides near-side markers in the cutaway and returns to the map with reduced motion', async () => {
+  vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
+  openNebulae(undefined, vi.fn());
+  await vi.waitFor(() => {
+    expect(document.querySelectorAll('.neb-tag')).toHaveLength(2);
+  });
+  click('Side');
+  click('Cutaway');
+  expect(document.querySelectorAll('.neb-tag[hidden]')).toHaveLength(1);
+  expect(document.querySelector('.neb-tag[hidden]')?.textContent).toBe('Gum 31 shell');
+  click('Cutaway');
+  expect(document.querySelectorAll('.neb-tag[hidden]')).toHaveLength(0);
+  click('← Back');
+  await vi.waitFor(() => {
+    expect(document.querySelector('dialog')).toBeNull();
+  });
+});
+
+it('still opens the model if the telescope photo fails before the scene loads', async () => {
+  openNebulae();
+  document.querySelector('img')?.dispatchEvent(new Event('error'));
+  expect(document.body.textContent).toContain('Image unavailable');
+  await vi.waitFor(() => {
+    expect(document.querySelector('canvas')).not.toBeNull();
+  });
+  expect(document.body.textContent).toContain('Telescope image unavailable');
+  expect(document.querySelector('header button:last-child')?.hasAttribute('disabled')).toBe(true);
+  click('← Back');
+});
+
+it.each([true, false])('handles WebGL failure when the photo failed = %s', async (failed) => {
+  const scene = await import('./scene');
+  const create = vi.spyOn(scene, 'createModel').mockImplementationOnce(() => {
+    throw new Error('WebGL unavailable');
+  });
+  openNebulae();
+  if (failed) document.querySelector('img')?.dispatchEvent(new Event('error'));
+  await vi.waitFor(() => {
+    expect(create).toHaveBeenCalledOnce();
+  });
+  expect(document.querySelector('.neb-status')?.textContent).toContain(
+    failed ? 'See the NASA release' : 'Showing telescope image',
+  );
+  expect(document.querySelector('img')?.hidden).toBe(false);
+  click('← Back');
+});
+
+it('ignores a failed photo from the previous nebula', async () => {
+  openNebulae();
+  const previous = document.querySelector('img');
+  click('Lagoon Nebula');
+  await vi.waitFor(() => {
+    expect(document.querySelector('canvas')).not.toBeNull();
+  });
+  previous?.dispatchEvent(new Event('error'));
+  click('Telescope image');
+  expect(document.querySelector('img')?.hidden).toBe(false);
   click('← Back');
 });
