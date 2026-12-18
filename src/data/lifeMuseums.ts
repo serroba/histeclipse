@@ -8,8 +8,8 @@
 
 import * as v from 'valibot';
 
-import { HEADER } from '../../data/header';
-import { getJson, type Fetch } from '../../util/fetchJson';
+import { HEADER } from './header';
+import { getJson, type Fetch } from '../util/fetchJson';
 
 const https = v.pipe(v.string(), v.url(), v.startsWith('https://'));
 
