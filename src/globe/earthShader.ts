@@ -40,7 +40,10 @@ const EARTH_HEAD = /* glsl */ `
   uniform float paleoMix;
   uniform float paleoActive;
   uniform float evenLight;
+  // The 0.1° shaded map and the ice-age shelf never coincide. Reusing this
+  // sampler keeps the full Earth shader within WebGL's 16 texture units.
   uniform sampler2D shelfMap;
+  uniform float paleoDetailMix;
   uniform float shelfActive;
   uniform vec2 shelfGrid;
   uniform vec2 shelfRange;
@@ -206,6 +209,15 @@ const EARTH_BODY = /* glsl */ `
     float coast = ground.coast;
     float blur = ground.blur;
     vec3 color = ground.color;
+    // The original relief is already lit from the north-west. Fade its colour
+    // in before the overlays, leaving coast, slope and physical heights alone.
+    float detail = 0.0;
+    if (paleoDetailMix > 0.0 && shelfActive < 0.5 && reliefTile < 0.5 && tempActive < 0.5) {
+      vec2 nodes = 2.0 * (paleoGrid - 1.0);
+      vec2 at = (uv * nodes + 0.5) / (nodes + 1.0);
+      detail = paleoDetailMix;
+      color = mix(color, texture2D(shelfMap, at).rgb, detail);
+    }
     color = withSwell(color, 1.0 - smoothstep(-blur, blur, coast));
     vec3 normal = normalize(vec3(-ground.steeper * ground.slope, 1.0));
     vec3 light = normalize(vec3(-1.0, 1.0, 1.4));
@@ -233,7 +245,7 @@ const EARTH_BODY = /* glsl */ `
       vec3 ice = mix(srgb(vec3(0.78, 0.87, 0.95)), srgb(vec3(0.97, 0.98, 1.0)), smoothstep(0.0, 2000.0, thickness));
       color = mix(color, ice, covered);
     }
-    color *= clamp(mix(1.0, shade, 0.7), 0.45, 1.35);
+    color *= mix(clamp(mix(1.0, shade, 0.7), 0.45, 1.35), 1.0, detail);
     return withPlates(color, uv, 0.0);
   }
 

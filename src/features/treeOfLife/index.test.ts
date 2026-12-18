@@ -139,7 +139,7 @@ describe('the tree of life part', () => {
     page.append(...part.elements);
     expect(part.elements.every((element) => element.hidden === true)).toBe(true);
     const state = { ...store.get(), tree: 'all' as const };
-    expect(part.watches(state)).toEqual(['all', null]);
+    expect(part.watches(state)).toEqual(['all', null, true, false, 'globe', 'all', null, null]);
     part.render(state);
     await vi.waitFor(() => {
       expect(sheets.tree.show).toHaveBeenCalledWith('all');
@@ -190,6 +190,15 @@ describe('the tree of life part', () => {
     await settled();
     expect(store.get().lineages).toEqual({ group: 'dinosaurs', pick: null });
     expect(loads.lineages).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the age of a fossil cell when entering the fan', async () => {
+    loads.lineages.mockResolvedValue(dinosaurs);
+    const { part, store } = mount();
+    store.set((state) => ({ ...state, ma: 70.5 }));
+    part.openLineagesAt('dinosaurs', 'Tyrannosaurus');
+    await settled();
+    expect(store.get().lineages).toEqual({ group: 'dinosaurs', pick: 7, at: 70.5 });
   });
 
   it('says when the lines fail to load, and tries again next time', async () => {

@@ -1,0 +1,353 @@
+/* Life occupies the page. Keep other scenes mounted so Back restores their
+   cameras and controls without creating a second visible transport. */
+[id='app']:has(> .lineages-sheet:not([hidden]))
+  > :not(.lineages-sheet, .why-dialog, :modal, [role='tooltip']) {
+  visibility: hidden;
+}
+.lineages-sheet {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #080f1e;
+  color: var(--ink);
+  scrollbar-gutter: stable;
+  --life-gutter: clamp(14px, 2.8vw, 52px);
+}
+.lineages-sheet[hidden] {
+  display: none;
+}
+.lineages-sheet .famous-header {
+  z-index: 4;
+  padding: 0 var(--life-gutter);
+  height: 62px;
+  border-bottom: 1px solid var(--panel-border);
+  gap: 18px;
+}
+.lineages-sheet .famous-header h2 {
+  border-left: 1px solid #30415b;
+  padding-left: 18px;
+}
+.lineages-sheet .stage-body,
+.lineages-sheet .pair-panel {
+  padding: 0 var(--life-gutter) 32px;
+  margin: auto;
+  max-width: 1920px;
+}
+.lineages-sheet .stage-bar {
+  padding: 12px 0;
+  margin: 0;
+  gap: 12px;
+}
+.lineages-sheet .stage-switch-option {
+  min-height: 38px;
+}
+.lineages-sheet .stage-how {
+  line-height: 1.5;
+}
+.lineages-sheet .stage-body > .lineages-clock {
+  min-inline-size: 0;
+  border: 0;
+  display: grid;
+  grid-template-columns: auto minmax(100px, 1fr) 330px;
+  align-items: center;
+  column-gap: 16px;
+  position: sticky;
+  top: 62px;
+  padding: 10px 0 12px;
+  background: #080f1e;
+  z-index: 3;
+  margin: 0;
+}
+.lineages-sheet .lineages-play {
+  width: 40px;
+  height: 40px;
+}
+.lineages-sheet .lineages-slider {
+  width: 100%;
+  margin: 0;
+  min-height: 32px;
+}
+.lineages-sheet.is-depth .stage-body > .lineages-clock {
+  grid-template-columns: auto minmax(100px, 1fr) 390px;
+}
+.lineages-sheet .moment-age,
+.lineages-sheet .moment-count {
+  flex: none;
+  white-space: nowrap;
+  text-align: right;
+}
+.lineages-sheet .moment-age {
+  width: 14em;
+}
+.lineages-sheet .moment-count {
+  width: 5ch;
+}
+.lineages-sheet .lineages-moment {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  color: #c1d4e7;
+}
+.lineages-sheet .stage-body .lineages-stage:not(.map-large) {
+  grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
+  gap: clamp(14px, 2vw, 34px);
+}
+.lineages-sheet .lineages-fan {
+  height: clamp(380px, calc(100dvh - 216px), 850px);
+}
+.lineages-sheet .lineages-map-caption,
+.lineages-sheet .stage-legend {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.lineages-sheet .stage-body .map-large .lineages-fan-frame {
+  display: none;
+}
+.lineages-sheet .stage-body .map-large .lineages-side {
+  width: min(100%, max(780px, 200dvh - 600px));
+  justify-self: center;
+}
+.lineages-sheet .pair-tools {
+  margin-top: 12px;
+}
+@media (max-width: 760px) {
+  .lineages-sheet {
+    scrollbar-gutter: auto;
+  }
+  .lineages-sheet .famous-header {
+    gap: 8px;
+  }
+  .lineages-sheet .famous-header h2 {
+    font-size: 0;
+    padding-left: 0;
+    border: 0;
+  }
+  .lineages-sheet .stage-body .lineages-stage:not(.map-large) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lineages-sheet .stage-body .map-large .lineages-side {
+    width: 100%;
+  }
+  .lineages-sheet .stage-bar {
+    gap: 8px;
+  }
+  .lineages-sheet .stage-switch {
+    width: 100%;
+  }
+  .lineages-sheet .stage-switch-option {
+    font-size: 12px;
+    padding: 5px 2px;
+    flex: 1;
+  }
+  .lineages-sheet.is-depth .stage-body > .lineages-clock,
+  .lineages-sheet .stage-body > .lineages-clock {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 4px 10px;
+  }
+  .lineages-sheet .lineages-moment {
+    grid-column: 1/-1;
+    font-size: 12px;
+  }
+  .lineages-sheet .lineages-fan {
+    height: min(92vw, 54dvh);
+  }
+  .lineages-sheet .pair-launch {
+    min-height: 38px;
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+  .lineages-sheet .stage-how,
+  .lineages-sheet .depth-how {
+    flex: 1 1 170px;
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [id='app']:has(> .lineages-sheet:not([hidden]))
+    > :not(.lineages-sheet, .why-dialog, :modal, [role='tooltip']) {
+    pointer-events: none;
+    transition: visibility 0s linear 260ms;
+  }
+  .lineages-sheet {
+    transition:
+      opacity 260ms ease,
+      display 260ms allow-discrete;
+  }
+  .lineages-sheet[hidden] {
+    opacity: 0;
+    pointer-events: none;
+  }
+  @starting-style {
+    .lineages-sheet:not([hidden]) {
+      opacity: 0;
+    }
+  }
+  .lineages-sheet
+    :is(
+      .pair-panel,
+      .depth-root:not([hidden]),
+      .lineages-fan:not([hidden]),
+      .map-large .lineages-side
+    ) {
+    animation: life-enter 230ms ease-out;
+  }
+  @keyframes life-enter {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+.lineage-lane {
+  min-width: 0;
+  padding-top: 11px;
+}
+.lineage-lane .period-axis {
+  --rise: 18px;
+}
+.lineage-lane .lineages-slider {
+  display: block;
+}
+.lineage-lane .period-info {
+  display: none;
+}
+.life-when {
+  display: grid;
+  justify-content: start;
+  gap: 4px;
+}
+.lineage-period {
+  justify-self: start;
+  background: transparent;
+  color: #8fe4df;
+  font: 600 15px/1.3 system-ui;
+  padding: 3px 0;
+  border: 0;
+  cursor: pointer;
+}
+.lineage-period::after {
+  content: ' ⌄';
+  color: #9cbacf;
+}
+.lineage-period[aria-expanded='true']::after {
+  content: ' ⌃';
+}
+.life-geology {
+  grid-column: 1/-1;
+  padding: 10px 14px;
+  color: #c1d4e7;
+  font-size: 13px;
+  line-height: 1.5;
+  border-left: 2px solid #71c8c8;
+  background: #101e32;
+  max-height: 30dvh;
+  overflow: auto;
+}
+.life-geology p {
+  margin: 0 0 8px;
+}
+.life-ice-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.earth-guide button,
+.life-ice-links button {
+  min-height: 40px;
+  background: #17354d;
+  color: #cef5ff;
+  border: 1px solid #49738a;
+  border-radius: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font: inherit;
+}
+@media (max-width: 760px) {
+  .life-when {
+    grid-column: 1/-1;
+    gap: 0;
+  }
+  .lineage-period {
+    font-size: 14px;
+  }
+  .lineage-lane .period-bands {
+    height: 26px;
+  }
+}
+
+.lineage-lane .period-band {
+  font-weight: 600;
+  opacity: 0.9;
+  color: #060c14;
+}
+.lineage-lane .period-band[aria-label^='Triassic,'] {
+  color: white;
+}
+.lineage-lane .period-band[aria-current='true'] {
+  opacity: 1;
+}
+
+.earth-guide:not(:empty) {
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #304761;
+}
+.earth-guide h4 {
+  margin: 8px 0 3px;
+  color: #8fe4df;
+  font-size: 13px;
+}
+.earth-event p {
+  margin: 0;
+}
+.earth-event summary {
+  cursor: pointer;
+  color: #a7d7ff;
+  padding: 3px 0;
+}
+.earth-event details {
+  display: block;
+  font-size: 12px;
+  color: #acbfd6;
+}
+.earth-event a {
+  color: #a7d7ff;
+}
+.earth-guide button {
+  margin: 6px 8px 0 0;
+}
+
+.life-ice-links + p {
+  margin-top: 8px;
+  color: #aabed4;
+}
+@media (min-width: 900px) {
+  .life-geology:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(30%, 1fr));
+    max-height: 38dvh;
+    gap: 0 20px;
+  }
+  .earth-guide:not(:empty) {
+    display: contents;
+  }
+  .earth-guide > button {
+    grid-column: 1/-1;
+    justify-self: start;
+    margin: 0 0 6px;
+  }
+  .earth-guide h4 {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .lineages-stage:has(.earth-entry) .lineages-side {
+    grid-row: 1;
+  }
+}

@@ -72,6 +72,7 @@ describe('a slice of the view state', () => {
 
 describe("deep time's slice", () => {
   const away: DeepState = {
+    comparison: null,
     ma: 66.04,
     deepScale: 'eons',
     deepWindow: { oldest: 124, youngest: 76 },

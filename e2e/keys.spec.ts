@@ -120,7 +120,7 @@ test('a sheet over the page takes the keys: the tree through time, not the years
   const problems = collectProblems(page);
   const slider = page.getByTestId('lineages-slider');
   const play = page.getByTestId('lineages-play');
-  const years = page.getByRole('slider', { name: /^Year in the / });
+  const years = page.getByRole('slider', { name: /^Year in the /, includeHidden: true });
   let year = '';
   await test.step('Given the dinosaurs’ tree through time, open', async () => {
     await page.goto('./?lineages=dinosaurs');
@@ -129,11 +129,11 @@ test('a sheet over the page takes the keys: the tree through time, not the years
     });
     year = await years.inputValue();
   });
-  await test.step('And its Close button holding the focus, as a sheet opened by a click leaves it', async () => {
+  await test.step('And the Earth perspective control has focus', async () => {
     await page.locator('#lineages-title').click({ position: { x: 4, y: 4 } });
     await page
-      .getByRole('dialog', { name: /Life through time/ })
-      .getByRole('button', { name: 'Close' })
+      .getByRole('region', { name: /Life through time/ })
+      .getByRole('button', { name: 'Earth', exact: true })
       .focus();
   });
   await test.step('When they press Space, it pauses or plays the tree', async () => {

@@ -16,12 +16,14 @@ import {
 function terrain(base: string, caption: HTMLElement, redraw: () => void) {
   let current: number | null | undefined;
   let image: HTMLCanvasElement | null = null;
-  return (ma: number) => {
+  let previous: HTMLCanvasElement | null = null;
+  function get(ma: number) {
     const step = mapStep(ma);
     if (step === current) return image;
     current = step;
     image = null;
     if (step === null) {
+      previous = null;
       caption.textContent =
         'No reconstructed geography this far back. Positions use modern locations where noted.';
       return null;
@@ -30,17 +32,22 @@ function terrain(base: string, caption: HTMLElement, redraw: () => void) {
     paint(`${base}data/paleodem/${String(step)}.png`, 1440, 720).then(
       (picture) => {
         if (current !== step) return;
-        image = picture;
+        image = previous = picture;
         caption.textContent = `PALEOMAP · ${step === 0 ? 'present day' : String(step) + ' Ma'} · 5-million-year steps`;
         redraw();
       },
       () => {
-        if (current === step)
-          caption.textContent = 'Geography unavailable. The grid still shows find locations.';
+        if (current !== step) return;
+        previous = null;
+        redraw();
+        caption.textContent = 'Geography unavailable. The grid still shows find locations.';
       },
     );
     return null;
-  };
+  }
+  // Only the backdrop may use a pending age's predecessor. Folding Earth
+  // must always use the requested reconstruction.
+  return { get, backdrop: () => previous };
 }
 
 function background(canvas: HTMLCanvasElement, v: Viewport, image: HTMLCanvasElement | null): void {
@@ -232,8 +239,8 @@ export function surface(
       height = stage.clientHeight;
     if (!width || !height) return;
     view = move({ ...view, width, height }, 0, 0);
-    const image = relief(ma);
-    background(canvas, view, image);
+    const image = relief.get(ma);
+    background(canvas, view, relief.backdrop());
     drawPins(dots, records, view, picked, choose);
     if (opening && image) {
       opening = false;
@@ -261,7 +268,7 @@ export function surface(
       draw();
     },
     leave(done) {
-      returnToGlobe(view, relief(ma), selected(), fold, done);
+      returnToGlobe(view, relief.get(ma), selected(), fold, done);
     },
     zoom: shift.bind(null, 0, 0),
     reset() {

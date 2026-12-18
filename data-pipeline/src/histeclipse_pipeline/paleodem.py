@@ -4,7 +4,7 @@ Scotese & Wright (2018), *PALEOMAP Paleodigital Elevation Models (PaleoDEMS) for
 Phanerozoic* (doi:10.5281/zenodo.5460860, CC BY 4.0): elevation and ocean depth every
 5 million years from 540 Ma to today. The 0.1° grids (NetCDF-4) are smoothed and halved to
 0.2°, five times finer than the 1° set, and each becomes one greyscale PNG the globe colours
-in its shader.
+in its shader. The Life map can also load a shaded WebP at the original 0.1° spacing.
 
 Elevations are packed into a byte so the GPU can blend neighbouring pixels: 0 to 127 for the
 sea floor (deepest first), 128 to 255 for land, each scaled linearly. A byte step is about
@@ -235,12 +235,57 @@ def index_file(frames: list[tuple[int, float]]) -> dict[str, Json]:
     }
 
 
+# Elevation in metres and sRGB. Keep sea and land separate even on a shallow shelf.
+_RELIEF = (
+    (-11000, 4, 13, 35),
+    (-7100, 8, 27, 55),
+    (-4250, 16, 49, 83),
+    (-2100, 23, 73, 107),
+    (-600, 37, 105, 131),
+    (-1, 78, 151, 164),
+    (0, 103, 151, 114),
+    (310, 86, 135, 94),
+    (920, 125, 153, 100),
+    (1740, 175, 160, 114),
+    (3170, 158, 127, 99),
+    (4550, 198, 179, 156),
+    (6500, 241, 237, 225),
+)
+
+
+def native_relief(heights: Heights) -> Image.Image:
+    """Shade the repaired source in metres before any smoothing or byte quantisation.
+
+    Use two baselines for northwest light, so ridges and broad slopes both read.
+    Wrap neighbours at the repeated meridian and clamp them at the poles.
+    """
+    z = heights[:, :-1].astype(np.float32)
+    light = np.zeros_like(z)
+    rows = np.arange(len(z))
+    for radius, weight in ((1, 0.75), (3, 0.25)):
+        east = np.roll(z, -radius, axis=1) - np.roll(z, radius, axis=1)
+        south = z[np.minimum(rows + radius, len(z) - 1)] - z[np.maximum(rows - radius, 0)]
+        light += (east + south) * (weight / radius)
+    gain = np.where(z >= 0, 0.0015, 0.00065).astype(np.float32)
+    illumination = 1 + 0.44 * np.tanh(light * gain)
+    colours = np.array(_RELIEF)
+    rgb = np.empty((*heights.shape, 3), dtype=np.uint8)
+    for channel in range(3):
+        base = np.interp(z, colours[:, 0], colours[:, channel + 1])
+        rgb[:, :-1, channel] = np.clip(np.rint(base * illumination), 0, 255).astype(np.uint8)
+    rgb[:, -1] = rgb[:, 0]
+    return Image.fromarray(rgb)
+
+
 def write_paleodem(grids: Iterable[Grid], folder: Path) -> int:
-    """Repair and halve each grid, write one PNG per time step and ``index.json``."""
-    folder.mkdir(parents=True, exist_ok=True)
+    """Write the overview grids, original-resolution shaded maps and overview index."""
+    detail = folder / "native"
+    detail.mkdir(parents=True, exist_ok=True)
     frames: list[tuple[int, float]] = []
     for grid in grids:
-        heights = halve(repair(grid.heights))
+        repaired = repair(grid.heights)
+        native_relief(repaired).save(detail / f"{grid.ma}.webp", "WEBP", quality=93, method=4)
+        heights = halve(repaired)
         _ = (folder / file_name(grid.ma)).write_bytes(to_png(heights))
         frames.append((grid.ma, land_fraction(heights)))
     body = json.dumps(index_file(frames), separators=(",", ":"))

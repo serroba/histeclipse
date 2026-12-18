@@ -1,13 +1,9 @@
-/**
- * Life through time (#358): a fossil group's genera as a radial tree of time, after the
- * fan-shaped trees of life (Hug et al. 2016). Time runs from the centre to the rim. The
- * ring marks the same moment as the map beside it. Picking a genus or a group lights
- * its line back to the centre.
- * Drawn on 2D canvases. DOM glue, covered by the Playwright suite; the layout and the placing in
- * time and space are in `data/lineages.ts`.
- */
-
-import { aliveAt, LINEAGE_GROUPS, type LineageGroup, type Lineages } from '../../data/lineages';
+import type { Handoff } from './perspective';
+import { visitLife } from '../lifeJourney';
+/** Life through time (#358). The fan, 3D tree and fossil geography share a playhead.
+ * The radial tree follows the tree of life by Hug et al. (2016). Time runs outward,
+ * from the centre to the rim. See data/lineages.ts for the fossil record. */
+import { aliveAt, type LineageGroup, type Lineages } from '../../data/lineages';
 import { describeLineage, showLegend, type OpenGlobe } from './lineagesFocus';
 import { roundMa, type LineagesView } from '../../state/viewState';
 import { elementAt } from '../../util/arrays';
@@ -15,6 +11,11 @@ import { errorMessage } from '../../util/errors';
 import { element } from '../../ui/dom';
 import { createTransport } from '../../ui/transport';
 import { drawFan, genusAtFan, litPath } from './lineagesFan';
+import { type Hover, treeWorkspace, treeControls, treeStage } from './lineagesControls';
+import { gestures } from './lineagesInput';
+import type { DepthView } from './depthView';
+import { worldControls, bindMap, worldCaption } from './lineageWorldControls';
+import { comparisonControl } from './pairPanel';
 import { createMomentMap } from './lineagesMap';
 import { arrange, type Loaded, type Moment } from './lineagesTree';
 import {
@@ -26,62 +27,51 @@ import {
   zoomAbout as zoomedAbout,
 } from './lineagesWords';
 import '../../ui/stageSheet.css';
+import './lifeWorkspace.css';
+import { lineageClock } from './lineagePeriods';
 
 type View = LineagesView & { readonly resume?: boolean };
 
 export interface LineagesSheet {
-  readonly dialog: HTMLDialogElement;
+  readonly dialog: HTMLElement;
   /** Open at a group, perhaps one of its names picked out, or close (null). */
   show(view: View | null): void;
 }
 
-const GROUP_NAMES: Readonly<Record<LineageGroup, string>> = {
-  trilobites: 'Trilobites',
-  ammonoids: 'Ammonoids',
-  dinosaurs: 'Dinosaurs',
-  mammals: 'Mammals',
-};
-/** Where the pointer is over a canvas, and the genus under it, for the tooltip. */
-interface Hover {
-  readonly x: number;
-  readonly y: number;
-  readonly index: number;
-}
-
 export function createLineagesSheet(
-  /** Asked to open at a group, perhaps a name picked out, or to close: the view decides. */
-  onRequest: (view: LineagesView | null) => void,
-  /** A group's lines, loaded the first time it is shown. */
+  request: (view: LineagesView | null) => void,
   load: (group: LineageGroup) => Promise<Lineages>,
-  /** The elevation map's url for a moment (Ma, a multiple of 5 up to 540). */
   floorUrl: (ma: number) => string,
   /** Go to deep time at a moment, facing a place, with the fossils showing and its finds ringed. */
   onGlobe: OpenGlobe,
   /** The book that says where the lines come from. */
   why: HTMLElement,
+  visitIce: (ma: number) => void,
+  handoff: Handoff,
 ): LineagesSheet {
-  const close = element(
-    'button',
-    { type: 'button', class: 'famous-close', 'aria-label': 'Close' },
-    '×',
-  );
-  const groupButtons = new Map<LineageGroup, HTMLButtonElement>(
-    LINEAGE_GROUPS.map((group) => {
-      const button = element(
-        'button',
-        { type: 'button', class: 'stage-switch-option', 'aria-pressed': 'false' },
-        GROUP_NAMES[group],
-      );
-      button.addEventListener('click', () => {
-        onRequest({ group, pick: null });
-      });
-      return [group, button] as const;
-    }),
-  );
-  const switcher = element(
-    'div',
-    { class: 'stage-switch', role: 'group', 'aria-label': 'Which animals' },
-    ...groupButtons.values(),
+  let depth: DepthView | undefined;
+  function onRequest(view: LineagesView | null): void {
+    request(
+      view && {
+        ...view,
+        ...(wanted?.depth ? { depth: true } : {}),
+        ...(wanted?.globe ? { globe: true } : {}),
+      },
+    );
+  }
+  const { toggle, close, modes, groupButtons, bar } = treeControls(
+    (group) => {
+      onRequest({ group, pick: null, at: roundMa(at) });
+    },
+    () => {
+      if (!wanted || !current) return;
+      playing = false;
+      const next = { ...wanted, at: roundMa(at) };
+      delete next.resume;
+      if (next.depth) delete next.depth;
+      else next.depth = true;
+      request(next);
+    },
   );
   const transport = createTransport(
     {
@@ -100,91 +90,70 @@ export function createLineagesSheet(
     {
       onPlay(play) {
         if (current === null) return;
-        if (play && at <= current.youngest + 0.01) at = current.oldest;
+        if (play && at <= -Number(slider.max) + 0.01) at = -Number(slider.min);
         playing = play;
         setMoment(at);
         if (!play) remember();
       },
       onSlide(value) {
-        playing = false;
-        setMoment(-value);
-        remember();
+        jump(-value);
       },
     },
   );
-  const moment = element('span', { class: 'lineages-moment', 'aria-live': 'off' });
+  function jump(ma: number) {
+    playing = false;
+    setMoment(ma);
+    remember();
+  }
   const { play, slider } = transport;
-  const clock = element('div', { class: 'lineages-clock' }, play, slider, moment);
+  function pause() {
+    if (playing) jump(at);
+  }
+  const clock = lineageClock(play, slider, jump, pause, (ma) => {
+    jump(at);
+    visitIce(ma);
+  });
   const status = element('p', { class: 'stage-status', role: 'status' }, 'Loading the tree…');
-  const legend = element('div', { class: 'stage-legend stage-key' });
-  const canvas = element('canvas', {
-    class: 'lineages-fan',
-    'data-testid': 'lineages-canvas',
-    'aria-label':
-      'The tree through time: the group starts at the centre and time runs outward, the ring is the slider’s moment. Drag to move, scroll or pinch to zoom, double-click to fit',
-  });
-  const mapCanvas = element('canvas', {
-    class: 'lineages-map',
-    'data-testid': 'lineages-map',
-    'aria-label':
-      'The world at the slider’s moment, with the genera then living where their finds lay',
-  });
-  const mapCaption = element('p', { class: 'lineages-map-caption' });
-  const tip = element('div', { class: 'lineages-tip', role: 'tooltip', hidden: '' });
-  const fanFrame = element('div', { class: 'lineages-fan-frame' }, canvas);
-  const side = element(
-    'div',
-    { class: 'lineages-side' },
-    element('div', { class: 'lineages-map-frame' }, mapCanvas),
-    mapCaption,
-    legend,
-  );
-  const stage = element('div', { class: 'lineages-stage' }, fanFrame, side, tip);
+  const { legend, canvas, mapCanvas, mapCaption, tip, fanFrame, stage } = treeStage();
   const focus = element('div', { class: 'stage-focus', 'data-testid': 'lineages-focus' });
   const whole = element('button', { type: 'button', class: 'why-all' }, 'The whole group');
-  const dialog = element(
-    'dialog',
-    { class: 'famous-dialog stage-sheet lineages-sheet', 'aria-labelledby': 'lineages-title' },
-    element(
-      'header',
-      { class: 'famous-header' },
-      element('h2', { id: 'lineages-title' }, 'Life through time ', why),
-      close,
-    ),
-    element(
-      'div',
-      { class: 'stage-body' },
-      element(
-        'div',
-        { class: 'stage-bar' },
-        switcher,
-        element(
-          'p',
-          { class: 'stage-how' },
-          'The group starts at the centre; time runs outward, ring by geological period. Each spoke is a genus, from its first fossil to its last; branches join it to its family and order, and each colour is a branch of the tree. The bright ring is the moment: the dots on it are the genera then living, and the map shows where. Play to watch the tree grow.',
-        ),
-      ),
-      stage,
-      clock,
-      status,
-      focus,
-      element(
-        'p',
-        { class: 'stage-note' },
-        'From the Paleobiology Database’s classification and finds. A family or order branches when its oldest member first appears: an estimate from the fossils found, not a moment anyone saw. On the map a genus stands where it was found in each 5 million years, at each place apart (finds within 500 km are one), and nothing is drawn between: a genus found in Asia then in North America was found in both, not seen crossing. Footprints and eggs are left out.',
-      ),
-      element('div', { class: 'why-actions' }, whole),
-    ),
+  let origin: HTMLElement | null = null;
+  const dialog = treeWorkspace(why, toggle, modes, bar, stage, clock.root, status, focus, whole);
+  dialog.querySelector('.journey-button')?.addEventListener('click', pause);
+  const compare = comparisonControl(
+    dialog,
+    prepare,
+    floorUrl,
+    () => {
+      if (!current) return null;
+      jump(at);
+      return momentNow();
+    },
+    (view) => {
+      request({ ...view, ...(wanted?.depth ? { depth: true } : {}) });
+    },
   );
+  bar.querySelector('.stage-switch')?.after(compare.launch);
   transport.join(dialog);
   close.addEventListener('click', () => {
-    onRequest(null);
+    if (!wanted || !current) {
+      onRequest(null);
+      return;
+    }
+    pause();
+    handoff.earth({ ...wanted, at: roundMa(at) }, world.target());
   });
   whole.addEventListener('click', () => {
-    if (wanted !== null) onRequest({ group: wanted.group, pick: null });
+    if (wanted !== null) onRequest({ group: wanted.group, pick: null, at: roundMa(at) });
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && dialog.open) onRequest(null);
+    if (
+      event.key === 'Escape' &&
+      dialog.hidden === false &&
+      !document.querySelector('dialog:modal, .why-dialog[open]') &&
+      !compare.back()
+    )
+      onRequest(null);
   });
 
   const groups = new Map<LineageGroup, Promise<Loaded>>();
@@ -193,6 +162,7 @@ export function createLineagesSheet(
   let current: Loaded | null = null;
   /** The picked node, -1 for none; and its lines, lit. */
   let picked = -1;
+  let updateEvidence: ((ma: number) => void) | undefined;
   let pickedPath: Path2D | null = null;
   /** The playhead (Ma), and whether it is moving towards the present. */
   let at = 0;
@@ -208,17 +178,42 @@ export function createLineagesSheet(
   let hover: Hover | null = null;
   let mapHover: Hover | null = null;
   let living: number[] = [];
-  const map = createMomentMap(mapCanvas, floorUrl, () => {
+  const world = worldControls(
+    mapCanvas,
+    (globe) => {
+      const now = momentNow();
+      if (!wanted || !now) return;
+      const next = { ...wanted, at: roundMa(at) };
+      if (globe) next.globe = true;
+      else delete next.globe;
+      wanted = next;
+      shown = keyOf(next);
+      world.show(globe, now);
+      request(next);
+    },
+    redrawMap,
+    momentNow,
+    handoff.enter,
+  );
+  const map = createMomentMap(mapCanvas, floorUrl, redrawMap, world.camera);
+  function redrawMap() {
     const now = momentNow();
-    if (now !== null) map.draw(now);
-  });
+    if (now !== null && dialog.hidden === false) map.draw(now);
+  }
 
   // Update the share link without treating our own clock as an incoming navigation.
   let lastSaved = 0;
   function remember(): void {
     if (!wanted || current?.lineages.id !== wanted.group) return;
     const { group, pick, site } = wanted;
-    const view = { group, pick, at: roundMa(at), ...(site === undefined ? {} : { site }) };
+    const view: LineagesView = {
+      ...(wanted.globe ? { globe: true } : {}),
+      ...(wanted.depth ? { depth: true } : {}),
+      group,
+      pick,
+      at: roundMa(at),
+      ...(site === undefined ? {} : { site }),
+    };
     if (wanted.at === view.at) return;
     wanted = view;
     shown = keyOf(view);
@@ -227,34 +222,42 @@ export function createLineagesSheet(
 
   function tick(time: number): void {
     frameRequest = 0;
-    if (!playing || current === null || !dialog.open) {
+    if (!playing || current === null || dialog.hidden === true) {
       lastFrame = 0;
       return;
     }
     const seconds = lastFrame === 0 ? 0 : Math.min(0.1, (time - lastFrame) / 1000);
     lastFrame = time;
-    const step = playStep(at, current.oldest, current.youngest, seconds);
+    const step = playStep(at, -Number(slider.min), -Number(slider.max), seconds);
     playing = step.playing;
-    setMoment(step.at);
+    setMoment(step.at, time);
     if (!playing || time - lastSaved >= 500) {
       lastSaved = time;
       remember();
     }
   }
 
-  function setMoment(ma: number): void {
+  let nextReadout = 0;
+  function setMoment(ma: number, frame?: number): void {
     if (current === null) return;
     at = Math.min(-Number(slider.min), Math.max(-Number(slider.max), ma));
     transport.render(playing, -at);
     const data = current;
     living = data.genera.filter((index) => aliveAt(elementAt(data.lineages.nodes, index), at));
-    const words = momentWords(at, living.length);
-    moment.textContent = words.line;
     canvas.dataset['ma'] = at.toFixed(1);
-    mapCaption.textContent =
-      at > data.oldest || at < data.youngest
-        ? 'This moment is outside the group’s fossil record. Return to the globe or move the slider into its range.'
-        : words.caption;
+    mapCanvas.dataset['ma'] = at.toFixed(1);
+    if (!playing || frame === undefined || frame >= nextReadout) {
+      nextReadout = (frame ?? performance.now()) + 250;
+      const words = momentWords(at, living.length, playing);
+      clock.show(at, words, wanted?.depth === true);
+      mapCaption.textContent =
+        at > data.oldest || at < data.youngest
+          ? 'This moment is outside the group’s fossil record. Return to the globe or move the slider into its range.'
+          : worldCaption(data, picked, at, words.caption);
+    }
+    if (!playing && picked >= 0)
+      visitLife(elementAt(data.lineages.nodes, picked).name, '', roundMa(at));
+    updateEvidence?.(at);
     map.load(at);
     draw();
     if (playing && frameRequest === 0) frameRequest = requestAnimationFrame(tick);
@@ -271,7 +274,6 @@ export function createLineagesSheet(
     return loading;
   }
 
-  /** The tree at the playhead, once a group has loaded. */
   function momentNow(): Moment | null {
     return current === null
       ? null
@@ -281,7 +283,13 @@ export function createLineagesSheet(
   function draw(): void {
     const now = momentNow();
     if (now !== null) {
-      drawFan(canvas, now, { zoom, panX, panY });
+      if (wanted?.depth && depth) {
+        try {
+          depth.draw(now);
+        } catch {
+          fallback(wanted);
+        }
+      } else drawFan(canvas, now, { zoom, panX, panY });
       map.draw(now);
     }
     placeTip();
@@ -298,8 +306,6 @@ export function createLineagesSheet(
     const now = momentNow();
     return now === null ? undefined : map.genusAt(now, x, y);
   }
-
-  // ---- Pointing, moving and zooming ----
 
   function placeTip(): void {
     const data = current;
@@ -322,119 +328,65 @@ export function createLineagesSheet(
     tip.hidden = false;
   }
 
-  const pointers = new Map<number, { x: number; y: number }>();
-  let dragged = 0;
-  let pinch = 0;
-
-  function zoomAbout(x: number, y: number, factor: number): void {
-    // Keep the point under the pointer where it is.
-    const middle = { x: canvas.clientWidth / 2, y: canvas.clientHeight / 2 };
-    ({ zoom, panX, panY } = zoomedAbout({ zoom, panX, panY }, x, y, factor, middle));
-    draw();
-  }
-
-  function pickAt(index: number | undefined): void {
+  function pickAt(index: number | undefined, site?: number): void {
     if (index !== undefined && current !== null) {
       onRequest({
         group: current.lineages.id,
         pick: elementAt(current.lineages.nodes, index).pbdb,
+        ...(site === undefined ? {} : { site }),
+        at: roundMa(at),
       });
     }
   }
 
-  canvas.addEventListener('pointerdown', (event) => {
-    canvas.setPointerCapture(event.pointerId);
-    pointers.set(event.pointerId, local(event, canvas));
-    dragged = 0;
-    if (pointers.size === 2) {
-      const [a, b] = [...pointers.values()];
-      pinch = a !== undefined && b !== undefined ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
-    }
-  });
-  canvas.addEventListener('pointermove', (event) => {
-    const point = local(event, canvas);
-    const before = pointers.get(event.pointerId);
-    if (before === undefined) {
-      const index = fanAt(point.x, point.y);
-      hover = index === undefined ? null : { ...point, index };
+  gestures(canvas, {
+    hover(point) {
+      const index = point ? fanAt(point.x, point.y) : undefined;
+      hover = point && index !== undefined ? { ...point, index } : null;
       canvas.style.cursor = index === undefined ? (zoom > 1 ? 'grab' : 'default') : 'pointer';
       placeTip();
-      return;
-    }
-    pointers.set(event.pointerId, point);
-    if (pointers.size === 2) {
-      const [a, b] = [...pointers.values()];
-      if (a === undefined || b === undefined) return;
-      const apart = Math.hypot(a.x - b.x, a.y - b.y);
-      if (pinch > 0) zoomAbout((a.x + b.x) / 2, (a.y + b.y) / 2, apart / pinch);
-      pinch = apart;
-      dragged += 10;
-      return;
-    }
-    dragged += Math.hypot(point.x - before.x, point.y - before.y);
-    if (zoom > 1) {
-      panX += point.x - before.x;
-      panY += point.y - before.y;
-      hover = null;
-      draw();
-    }
-  });
-  const release = (event: PointerEvent): void => {
-    const was = pointers.get(event.pointerId);
-    pointers.delete(event.pointerId);
-    if (pointers.size < 2) pinch = 0;
-    if (was === undefined || dragged > 4 || event.type === 'pointercancel') return;
-    pickAt(fanAt(was.x, was.y));
-  };
-  canvas.addEventListener('pointerup', release);
-  canvas.addEventListener('pointercancel', release);
-  canvas.addEventListener('pointerleave', () => {
-    hover = null;
-    placeTip();
-  });
-  canvas.addEventListener(
-    'wheel',
-    (event) => {
-      event.preventDefault();
-      const point = local(event, canvas);
-      zoomAbout(point.x, point.y, Math.exp(-event.deltaY * 0.0015));
     },
-    { passive: false },
-  );
-  canvas.addEventListener('dblclick', () => {
-    zoom = 1;
-    panX = 0;
-    panY = 0;
-    draw();
+    drag(dx, dy) {
+      if (zoom > 1) {
+        panX += dx;
+        panY += dy;
+        hover = null;
+        draw();
+      }
+    },
+    zoom({ x, y }, factor) {
+      const middle = { x: canvas.clientWidth / 2, y: canvas.clientHeight / 2 };
+      ({ zoom, panX, panY } = zoomedAbout({ zoom, panX, panY }, x, y, factor, middle));
+      draw();
+    },
+    tap({ x, y }) {
+      pickAt(fanAt(x, y));
+    },
+    reset() {
+      zoom = 1;
+      panX = 0;
+      panY = 0;
+      draw();
+    },
   });
-  mapCanvas.addEventListener('pointermove', (event) => {
-    const point = local(event, mapCanvas);
-    const index = mapAt(point.x, point.y)?.index;
-    mapHover = index === undefined ? null : { ...point, index };
-    mapCanvas.style.cursor = index === undefined ? 'default' : 'pointer';
-    placeTip();
-  });
-  mapCanvas.addEventListener('pointerleave', () => {
-    mapHover = null;
-    placeTip();
-  });
-  mapCanvas.addEventListener('click', (event) => {
-    const point = local(event, mapCanvas);
-    const hit = mapAt(point.x, point.y);
-    if (hit && current) {
+  bindMap(
+    mapCanvas,
+    mapAt,
+    (over) => {
+      mapHover = over;
+      placeTip();
+    },
+    (hit) => {
+      if (!current) return;
       playing = false;
       setMoment(at);
-      onRequest({
-        group: current.lineages.id,
-        pick: elementAt(current.lineages.nodes, hit.index).pbdb,
-        at: roundMa(at),
-        site: hit.site,
-      });
-    }
-  });
+      pickAt(hit.index, hit.site);
+    },
+  );
   new ResizeObserver(() => {
-    if (dialog.open) draw();
-  }).observe(stage);
+    if (dialog.hidden === false) draw();
+  }).observe(fanFrame);
+  new ResizeObserver(redrawMap).observe(mapCanvas);
 
   function positionClock(data: Loaded, view: View, index: number | undefined): void {
     slider.min = String(-Math.max(data.oldest, view.at ?? data.oldest));
@@ -453,13 +405,54 @@ export function createLineagesSheet(
     }
   }
 
+  function projection(view: View): void {
+    const active = view.depth === true && depth !== undefined;
+    dialog.classList.toggle('is-depth', active);
+    toggle.textContent = active ? '2D fan' : '3D tree';
+    toggle.setAttribute('aria-pressed', String(active));
+    canvas.hidden = active;
+    hover = null;
+    if (depth) depth.root.hidden = !active;
+    const now = momentNow();
+    if (now) world.show(Boolean(view.globe), now);
+    if (active && depth && now) {
+      const crown = depth.prepare(now);
+      slider.min = String(-Math.max(crown.oldest, at));
+      slider.max = String(-Math.min(crown.youngest, at));
+    }
+  }
+
+  function fallback(view: View): void {
+    const fan = { ...view };
+    delete fan.depth;
+    request(fan);
+  }
   function render(): void {
     if (wanted === null) return;
     const view = wanted;
+    if (view.depth && !depth) {
+      void import('./depthView')
+        .then(({ createDepthView }) => {
+          if (wanted !== view) return;
+          depth = createDepthView((index, ma) => {
+            if (current)
+              onRequest({
+                group: current.lineages.id,
+                pick: elementAt(current.lineages.nodes, index).pbdb,
+                at: ma ?? roundMa(at),
+              });
+          });
+          fanFrame.append(depth.root);
+          render();
+        })
+        .catch(() => {
+          if (wanted === view) fallback(view);
+        });
+      return;
+    }
     void prepare(view.group).then(
       (data) => {
         if (wanted !== view) return;
-        status.hidden = true;
         if (current !== data) {
           current = data;
           zoom = 1;
@@ -470,8 +463,6 @@ export function createLineagesSheet(
           canvas.dataset['group'] = data.lineages.id;
           lastPick = undefined;
           showLegend(legend, data);
-          // A new group grows from its start, unless motion is unwelcome or a name is picked
-          // (then its whole line shows, below).
           const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           playing = !still && view.pick === null;
           at = playing ? data.oldest : data.youngest;
@@ -481,8 +472,8 @@ export function createLineagesSheet(
         pickedPath = index === undefined ? null : litPath(data, index);
         positionClock(data, view, index);
         lastPick = index;
-        setMoment(at);
-        describeLineage(
+        projection(view);
+        updateEvidence = describeLineage(
           focus,
           data,
           index,
@@ -493,11 +484,13 @@ export function createLineagesSheet(
           },
           onGlobe,
         );
+        setMoment(at);
+        clock.root.disabled = false;
+        status.hidden = true;
       },
       (error: unknown) => {
         if (wanted !== view) return;
         shown = '';
-        status.hidden = false;
         status.textContent = `Could not draw the tree: ${errorMessage(error)}`;
       },
     );
@@ -506,11 +499,15 @@ export function createLineagesSheet(
   function show(view: View | null): void {
     const key = keyOf(view);
     if (key === shown) return;
+    compare.reset();
+    clock.close();
     shown = key;
     if (view === null) {
       wanted = null;
       playing = false;
-      if (dialog.open) dialog.close();
+      dialog.hidden = true;
+      origin?.focus({ preventScroll: true });
+      origin = null;
       return;
     }
     if (current?.lineages.id !== view.group) {
@@ -518,26 +515,30 @@ export function createLineagesSheet(
       current = null;
       hover = mapHover = null;
       tip.hidden = true;
+      updateEvidence = undefined;
       focus.replaceChildren();
+      clock.root.disabled = true;
+      status.hidden = false;
       status.textContent = 'Loading the tree…';
     }
     wanted = view;
     for (const [group, button] of groupButtons) {
       button.setAttribute('aria-pressed', String(group === view.group));
     }
-    if (!dialog.open) dialog.show();
-    if (current?.lineages.id !== view.group) status.hidden = false;
+    if (dialog.hidden === true) {
+      origin = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      dialog.hidden = false;
+      dialog.scrollTop = 0;
+      close.focus({ preventScroll: true });
+    }
     render();
   }
 
   return { dialog, show };
 }
 
-function local(event: MouseEvent, target: HTMLElement): { x: number; y: number } {
-  const box = target.getBoundingClientRect();
-  return { x: event.clientX - box.left, y: event.clientY - box.top };
-}
-
 function keyOf(view: View | null): string {
-  return view === null ? '' : [view.group, view.pick, view.at, view.site].join(':');
+  return view === null
+    ? ''
+    : [view.group, view.pick, view.at, view.site, view.depth, view.globe].join(':');
 }

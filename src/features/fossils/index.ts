@@ -12,6 +12,7 @@ import {
   loadFossils,
   nearestFinds,
   type FossilsAt,
+  type FossilCell,
   type Fossils,
 } from '../../data/fossils';
 import { isLineageGroup } from '../../data/lineages';
@@ -24,7 +25,7 @@ import { layerTurned, roundMa } from '../../state/viewState';
 import { formatMa } from '../../time/format';
 import { errorMessage } from '../../util/errors';
 import { loadOnce } from '../../state/loadOnce';
-import { feature } from '../feature';
+import { feature, type FeatureContext } from '../feature';
 import { showOnly } from '../datedOnly';
 import { fossilDating } from './dating';
 import { onlyDatedFossils } from './datedOnly';
@@ -51,6 +52,44 @@ function note(at: FossilsAt, nearest: { ma: number; go: () => void } | null): De
     { text: 'the Paleobiology Database', href: 'https://paleobiodb.org' },
     ' (CC BY 4.0).',
   ];
+}
+
+// Keep the full dated catalogue reachable independently of the in-place branch.
+function routes(context: FeatureContext<'cards' | 'tree'>, cell: FossilCell) {
+  const genus = cell.genera[0]?.[0],
+    group = cell.group;
+  if (!isLineageGroup(group)) {
+    return {
+      action: {
+        label: 'Land plants on the classification tree (undated)',
+        run: () => {
+          context.tree.openTree((tree) => {
+            const index = tree.name.indexOf('Embryophyta');
+            return index < 0 ? undefined : index;
+          });
+        },
+      },
+      more: [],
+    };
+  }
+  if (genus === undefined) return { more: [] };
+  const catalogue = {
+    label: genus + ' on the tree through time',
+    run: () => {
+      context.tree.openLineages(group, genus);
+    },
+  };
+  const unfold = context.cards.unfold;
+  if (!unfold) return { action: catalogue, more: [] };
+  return {
+    action: {
+      label: 'Enter the tree through ' + genus,
+      run: () => {
+        unfold(group, genus, cell);
+      },
+    },
+    more: [{ ...catalogue, explain: 'Explore the full group and its fossil record through time.' }],
+  };
 }
 
 export const fossilsFeature = feature({
@@ -87,29 +126,21 @@ export const fossilsFeature = feature({
         (each) => `${each.group}:${String(each.latitude)}:${String(each.longitude)}` === key,
       );
       if (cell === undefined) return null;
-      const genus = cell.genera[0]?.[0];
-      // Only the animal groups have a tree through time (#1522: the plants have none yet).
-      const lineage = isLineageGroup(cell.group) ? cell.group : null;
+      const { action, more } = routes(context, cell);
       const content: MarkerCardContent = {
         ...fossilCard(fossils, cell, at, pictures),
         fossilAge: String(at.from) + '–' + String(at.to) + ' Ma',
         // The climate of its time (#731), at the same moment.
-        related: fromAFossil(temperatureOn).map((step) => ({
-          ...step,
-          run: () => {
-            context.change((state) => layerTurned(state, 'temperature', true));
-          },
-        })),
-        ...(genus === undefined || lineage === null
-          ? {}
-          : {
-              action: {
-                label: `${genus} on the tree through time`,
-                run: () => {
-                  context.tree.openLineages(lineage, genus);
-                },
-              },
-            }),
+        related: [
+          ...more,
+          ...fromAFossil(temperatureOn).map((step) => ({
+            ...step,
+            run: () => {
+              context.change((state) => layerTurned(state, 'temperature', true));
+            },
+          })),
+        ],
+        ...(action ? { action } : {}),
       };
       // How they were dated (#1485): by the rock each was found in, as the database gives it.
       return withDating(
@@ -204,9 +235,14 @@ export const fossilsFeature = feature({
         }
         cellsOnGlobe.update(at.cells);
         const marked = finds.shownAt(state.finds, moment.ma);
-        sites = lineageRecords(marked, state.finds, (card) => {
-          context.cards.show(card);
-        });
+        sites = lineageRecords(
+          marked,
+          state.finds,
+          (card) => {
+            context.cards.show(card);
+          },
+          context.cards.unfold,
+        );
         findsOnGlobe.update(
           marked.finds && sites.length
             ? { ...marked.finds, keys: sites.map((pin) => pin.id) }

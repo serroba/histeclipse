@@ -116,6 +116,33 @@ describe('the camera rig', () => {
     expect(controls.minDistance).toBeCloseTo(1.05);
   });
 
+  it('discards drag inertia before a flight or instant landing without publishing the overshoot', () => {
+    const { rig, camera, controls } = setUp();
+    const site = { target: { latitude: 43.1, longitude: -97.4 }, distance: 3 };
+    rig.place(site);
+    const start = camera.position.clone();
+    const heard: GlobeCamera[] = [];
+    rig.onChange((state) => heard.push(state));
+    let residual = true;
+    controls.update = () => {
+      if (residual) camera.position.y += 1;
+      if (!controls.enableDamping) residual = false;
+      controls.emit('change');
+      return true;
+    };
+    rig.flyTo({ latitude: -45, longitude: -56 });
+    expect(camera.position).toEqual(start);
+    expect(heard).toHaveLength(0);
+    settle(rig);
+    expect(heard.at(-1)?.target.latitude).toBeCloseTo(-45);
+    residual = true;
+    heard.length = 0;
+    rig.place(site);
+    expect(heard).toHaveLength(1);
+    expect(camera.position).toEqual(start);
+    expect(controls.enableDamping).toBe(true);
+  });
+
   it('Given tiles, Then the camera may come nearer to Earth than without', () => {
     const { rig, controls } = setUp({ tiled: true });
     rig.place({ target: { latitude: 0, longitude: 0 }, distance: 3 });

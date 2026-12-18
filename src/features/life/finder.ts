@@ -1,8 +1,10 @@
+import { journeyButton } from '../lifeJourney';
 /**
  * Find an animal: a box that takes the name a reader knows, and the animals in the fossil
  * groups it finds, each opening its story. The groups load when the reader searches or asks for animals.
  */
 
+import { comparisonMenu } from './catalogue';
 import type { LifeData } from '../../data/lifeStories';
 import type { FinderStory } from '../feature';
 import { formatMa } from '../../time/format';
@@ -21,7 +23,8 @@ export interface LifeFinder {
 
 /** The stories offered, and what choosing one does. */
 export interface FinderStories {
-  readonly openTree?: () => void;
+  readonly compare?: (preset: 'grass' | 'boundary') => void;
+  readonly openTree?: (view: 'all' | 'fossils') => void;
   readonly list: readonly FinderStory[];
   readonly open: (story: FinderStory) => void;
 }
@@ -258,12 +261,14 @@ export function createLifeFinder(
       refresh();
     },
     stories.openTree &&
-      (() => {
+      ((view) => {
         made.dialog.close();
-        stories.openTree?.();
+        stories.openTree?.(view);
       }),
   );
   if (stories.list.length > 0) made.results.before(browse.root);
+  if (stories.compare) browse.root.prepend(journeyButton());
+  if (stories.compare) browse.root.append(comparisonMenu(made.dialog, stories.compare));
 
   function showAnimals(): void {
     if (made.status.hidden === true) return;

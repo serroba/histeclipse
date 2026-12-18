@@ -28,7 +28,7 @@ export type Shelf = 'Stories' | 'By age' | 'Animals';
 /** Keep the browse controls available while the reader scrolls through a long catalogue. */
 export function catalogueControls(
   choose: (shelf: Shelf) => void,
-  openTree: (() => void) | undefined,
+  openTree: ((view: 'all' | 'fossils') => void) | undefined,
 ): { root: HTMLElement; select(active: Shelf | null): void } {
   const root = element('div', { class: 'life-browse', role: 'group', 'aria-label': 'Browse life' });
   const buttons = new Map<Shelf, HTMLButtonElement>();
@@ -42,8 +42,14 @@ export function catalogueControls(
   }
   if (openTree !== undefined) {
     const tree = element('button', { type: 'button', 'aria-label': 'Tree of life' }, 'Tree');
-    tree.addEventListener('click', openTree);
-    root.append(tree);
+    tree.addEventListener('click', () => {
+      openTree('all');
+    });
+    const fossils = element('button', { type: 'button' }, '3D fossil tree');
+    fossils.addEventListener('click', () => {
+      openTree('fossils');
+    });
+    root.append(tree, fossils);
   }
   return {
     root,
@@ -53,4 +59,26 @@ export function catalogueControls(
       }
     },
   };
+}
+
+export function comparisonMenu(
+  dialog: HTMLDialogElement,
+  open: (preset: 'grass' | 'boundary') => void,
+): HTMLElement {
+  const select = element(
+    'select',
+    { 'aria-label': 'Compare stories' },
+    element('option', { value: '' }, 'Compare stories…'),
+    element('option', { value: 'grass' }, 'Horses and grasslands'),
+    element('option', { value: 'boundary' }, 'Mammals and dinosaurs at 66 Ma'),
+  );
+  select.addEventListener('change', () => {
+    const choice = select.value;
+    select.value = '';
+    if (choice === 'grass' || choice === 'boundary') {
+      dialog.close();
+      open(choice);
+    }
+  });
+  return select;
 }

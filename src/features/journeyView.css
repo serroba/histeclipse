@@ -1,0 +1,114 @@
+.journey-page {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #080f1e;
+  color: var(--ink);
+  font: inherit;
+  overscroll-behavior: contain;
+}
+.journey-page section {
+  max-width: 680px;
+  margin: auto;
+  padding: clamp(16px, 4vw, 48px);
+}
+.journey-page h2 {
+  font-size: clamp(24px, 4vw, 34px);
+  margin: 24px 0;
+}
+.journey-page h3 {
+  color: #8fe4df;
+}
+.journey-page p,
+.journey-page span {
+  color: #aac0da;
+  line-height: 1.5;
+  font-size: 14px;
+}
+.journey-page ol {
+  padding-left: 28px;
+}
+.journey-page li {
+  position: relative;
+  border-top: 1px solid #22344d;
+  padding: 6px 0;
+}
+.journey-page li::marker {
+  color: #ffbe64;
+  font-variant-numeric: tabular-nums;
+}
+.journey-page button,
+.lineages-sheet .journey-button {
+  font: inherit;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  min-height: 40px;
+  cursor: pointer;
+}
+.journey-page li button {
+  display: grid;
+  gap: 6px;
+  width: calc(100% - 42px);
+  padding: 8px;
+  text-align: left;
+}
+.journey-page button:hover,
+.lineages-sheet .journey-button:hover {
+  color: #8fe4df;
+}
+.journey-page input[type='checkbox'] {
+  position: absolute;
+  right: 6px;
+  top: calc(50% - 12px);
+  width: 22px;
+  height: 22px;
+  accent-color: #8fe4df;
+}
+.journey-page footer {
+  display: flex;
+  justify-content: space-between;
+  position: sticky;
+  bottom: 0;
+  padding: 10px 0;
+  background: #080f1e;
+}
+.journey-page footer button:first-child {
+  background: #184357;
+  color: #befff9;
+  border-radius: 9px;
+  padding: 8px 14px;
+}
+.journey-page button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.journey-page input[readonly] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+}
+.journey-button span:first-child {
+  margin-right: 5px;
+  color: #8fe4df;
+}
+.lineages-sheet .journey-button {
+  font-size: 13px;
+  color: #b8cadd;
+}
+@media (max-width: 600px) {
+  .lineages-sheet .journey-button span:last-child {
+    display: none;
+  }
+  .lineages-sheet .journey-button {
+    font-size: 21px;
+    min-width: 32px;
+    padding: 0;
+  }
+}

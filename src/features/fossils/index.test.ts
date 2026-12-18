@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { parseLineages } from '../../data/lineages';
 import pictures from '../../../public/data/fossil-pictures.json';
 import fossils from '../../../public/data/fossils.json';
 import dinosaurs from '../../../public/data/time-tree/dinosaurs.json';
@@ -20,7 +21,9 @@ const on: ViewState = {
 const JURASSIC = { ma: 150, scale: 'all' } as const;
 
 /** A context that records what the feature asks of the app (#380): no globe, no page. */
-function fakeContext(options: { readonly failing?: boolean } = {}) {
+function fakeContext(
+  options: { readonly failing?: boolean; data?: unknown; unfold?: () => void } = {},
+) {
   const drawn: unknown[] = [];
   // The second layer: one genus's finds, ringed (#309).
   const ringed: unknown[] = [];
@@ -29,6 +32,7 @@ function fakeContext(options: { readonly failing?: boolean } = {}) {
   const refresh = vi.fn();
   const notify = vi.fn();
   const openLineages = vi.fn();
+  const openTree = vi.fn();
   const change = vi.fn();
   let records: RecordPin[] = [];
   const atlas = {
@@ -44,13 +48,7 @@ function fakeContext(options: { readonly failing?: boolean } = {}) {
         ? Promise.reject(new Error('offline'))
         : Promise.resolve(
             new Response(
-              JSON.stringify(
-                url.endsWith('pictures.json')
-                  ? pictures
-                  : url.includes('time-tree')
-                    ? dinosaurs
-                    : fossils,
-              ),
+              JSON.stringify(url.endsWith('pictures.json') ? pictures : (options.data ?? fossils)),
             ),
           ),
     globe: {
@@ -60,8 +58,13 @@ function fakeContext(options: { readonly failing?: boolean } = {}) {
       },
     },
     notify,
-    cards: { atlas, show: (card: MarkerCardContent) => cards.push(card), open: () => true },
-    tree: { openLineages },
+    cards: {
+      atlas,
+      unfold: options.unfold,
+      show: (card: MarkerCardContent) => cards.push(card),
+      open: () => true,
+    },
+    tree: { openLineages, openTree, loadGroup: () => Promise.resolve(parseLineages(dinosaurs)) },
     change,
     refresh,
   } as unknown as FeatureContext<Capability>;
@@ -75,6 +78,7 @@ function fakeContext(options: { readonly failing?: boolean } = {}) {
     refresh,
     notify,
     openLineages,
+    openTree,
     change,
   };
 }
@@ -169,6 +173,45 @@ describe('the fossils as a feature', () => {
     expect(cards).toHaveLength(2);
   });
 
+  it('gives a mapped genus a direct entrance and keeps its full tree link', async () => {
+    const unfold = vi.fn();
+    const { context, drawn, refresh, cards, openLineages } = fakeContext({ unfold });
+    const feature = fossilsFeature.mount(context, context);
+    const age = { ma: 69.1, scale: 'all' } as const;
+    const rex = { ...on, ma: 69.1, finds: { group: 'dinosaurs', pbdb: 38613 } as const };
+    feature.deep?.(rex, age);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledOnce();
+    });
+    feature.deep?.(rex, age);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalledTimes(2);
+    });
+    feature.deep?.(rex, age);
+    const cells = drawn[0] as readonly {
+      group: string;
+      latitude: number;
+      longitude: number;
+      genera: string[][];
+    }[];
+    const site = cells.find((c) => c.group === 'dinosaurs' && c.genera.length > 0);
+    if (!site) throw new Error('No dinosaur cell');
+    feature.pick?.([site.group, site.latitude, site.longitude].join(':'));
+    const shown = cards[0];
+    expect(shown?.action?.label).toContain('Enter the tree through');
+    shown?.action?.run();
+    expect(unfold).toHaveBeenCalledWith('dinosaurs', site.genera[0]?.[0], site);
+    shown?.related?.find((item) => item.label.endsWith('on the tree through time'))?.run();
+    expect(openLineages).toHaveBeenCalledOnce();
+    feature.pick?.('lineage:38613:70:53:-77.8');
+    cards.at(-1)?.action?.run();
+    expect(unfold).toHaveBeenLastCalledWith(
+      'dinosaurs',
+      'Tyrannosaurus',
+      expect.objectContaining({ latitude: 53 }),
+    );
+  });
+
   it('Given a cell of fossils, Then its card says they were dated by the rock they lay in, with the database, and leads back (#1485)', async () => {
     const { context, drawn, cards, refresh } = fakeContext();
     const shown = fossilsFeature.mount(context, context);
@@ -231,8 +274,8 @@ describe('the fossils as a feature', () => {
     expect(text(none?.note)).toMatch(/Show every fossil$/);
   });
 
-  it('gives a plant cell no tree to open, and says its finds include spores and pollen (#1522)', async () => {
-    const { context, drawn, cards, refresh } = fakeContext();
+  it('offers plants the undated classification tree, and says its finds include spores and pollen (#1522)', async () => {
+    const { context, drawn, cards, refresh, openTree } = fakeContext();
     const shown = fossilsFeature.mount(context, context);
     shown.deep?.(on, JURASSIC);
     await vi.waitFor(() => {
@@ -244,7 +287,12 @@ describe('the fossils as a feature', () => {
     ).find(({ group }) => group === 'seed-plants');
     if (cell === undefined) throw new Error('no seed-plant cell in the Jurassic');
     shown.pick?.(`${cell.group}:${String(cell.latitude)}:${String(cell.longitude)}`);
-    expect(cards[0]?.action).toBeUndefined();
+    expect(cards[0]?.action?.label).toContain('classification tree (undated)');
+    cards[0]?.action?.run();
+    expect(openTree).toHaveBeenCalledOnce();
+    const lookup = openTree.mock.calls[0]?.[0] as (tree: { name: string[] }) => number | undefined;
+    expect(lookup({ name: ['Life', 'Embryophyta'] })).toBe(1);
+    expect(lookup({ name: ['Life'] })).toBeUndefined();
     expect(cards[0]?.note).toMatch(/spores and pollen/);
   });
 
@@ -330,3 +378,43 @@ describe('the fossils as a feature', () => {
     });
   });
 });
+
+it.each([true, false])(
+  'handles an empty interval and only offers a jump if there are records elsewhere (%s)',
+  async (hasFinds) => {
+    const group = fossils.groups.find((g) => g.id === 'dinosaurs');
+    const data = {
+      ...fossils,
+      groups: [{ ...group, counts: hasFinds ? [[70, 10, 20, 1, []]] : [] }],
+    };
+    const { context, refresh, cards, change, drawn } = fakeContext({ data });
+    const shown = fossilsFeature.mount(context, context);
+    shown.pick?.('dinosaurs:12.5:22.5');
+    expect(cards).toHaveLength(0);
+    shown.deep?.(on, JURASSIC);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalled();
+    });
+    const note = shown.deep?.(on, JURASSIC)?.note;
+    const jump = note?.find(
+      (p) => typeof p === 'object' && 'run' in p && p.text.startsWith('Go to the nearest'),
+    );
+    if (!hasFinds) {
+      expect(jump).toBeUndefined();
+      return;
+    }
+    if (typeof jump !== 'object' || !('run' in jump)) throw new Error('Missing nearest find');
+    jump.run();
+    const update = change.mock.calls[0]?.[0] as (state: ViewState) => ViewState;
+    expect(update(on).ma).toBe(72.5);
+    shown.deep?.(on, { ...JURASSIC, ma: 72.5 });
+    const [cell] = drawn.at(-1) as { latitude: number; longitude: number }[];
+    if (!cell) throw new Error('Missing fossil cell');
+    const key = 'dinosaurs:' + String(cell.latitude) + ':' + String(cell.longitude);
+    shown.pick?.(key);
+    shown.pick?.(key);
+    expect(cards).toHaveLength(2);
+    expect(cards[0]?.action).toBeUndefined();
+    shown.unpick?.();
+  },
+);

@@ -2,6 +2,10 @@
 
 A story of finds (the feathered animals, the flowering plants, the trees) marks each find on the globe at its moment, and opens a card for it. Every story is built on the same kit, `src/features/findStory.ts`, and keeps the same rules for its pictures (#1689). The compiler enforces most of them, and `src/features/findFigures.rules.test.ts` checks the rest, for every story, including the ones still to come.
 
+## Retracing a Life journey
+
+Open **My journey** in the Life catalogue or the tree to revisit a branch, specimen or Snowball Earth excursion. The tab keeps up to 24 recent stops. Moving through time on the same branch updates its latest stop. Choose up to six stops and select **Create link** to share them in visit order. The link omits observer coordinates. **Clear journey** removes the tab’s list.
+
 ## What a new story needs
 
 1. **Its finds, with literal ids.** Write them `as const satisfies readonly MyFind[]` in a private array, and export the ids' type and the typed list:
@@ -49,3 +53,78 @@ Then run `uv run histeclipse-pipeline find-figures --out ../src/features/findFig
 - No crop is left that no find shows.
 - Every `shows` and every `none` is a sentence (at least 30 characters, ending in a full stop).
 - Every figure links to its paper on the web.
+
+## Linking finds to the time tree
+
+Each entry in `src/features/findBranches.ts` pairs a story pick with a Paleobiology Database (PBDB) genus number. Check both against the bundled snapshots. Keep the card’s original names, specimen identifiers, papers and alternative interpretations. The branch groups fossil occurrences by age and place. Its first and last appearances do not date a divergence or establish continuous occupation.
+
+| Find                                      | What the link supports                                                                                                                                                      |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Berlin Archaeopteryx and the flight study | The Berlin fossil MB.Av.101 and cast DUNUC 2704 represent one specimen. The three wing-study specimens share its genus. See the Berlin specimen viewer and the Flight card. |
+| Isolated feather                          | Attribution remains disputed. Compare the proposed genus without adding an occurrence.                                                                                      |
+| Ambulocetus                               | The story uses 49 Ma and the PBDB snapshot starts at 48.07 Ma. Keep the reader’s age even when the two dates fall in the same map interval.                                 |
+| Sifrhippus sandrae                        | Follow the database’s genus while reporting the proposed synonym Pliolophus. See [horse research decisions](../research/horses/decisions.md).                               |
+
+A genus match alone cannot identify a species, a museum object or a particular collection. Leave unresolved names such as Haringtonhippus unlinked. The land-plant route opens the broader undated classification. A story diagram can also present competing hypotheses that the fossil tree does not encode.
+
+## Comparing stories on the deep-time bar
+
+Open Life and choose **Compare stories**. Horses and grasslands opens the last 60 million years at 18.5 Ma. Mammals and dinosaurs opens 80–55 Ma at the end-Cretaceous boundary. The shared slider and Play control drive every row. Add another story, reorder the rows with the arrows, or expand a title to reach every record, including overlapping dates and finds outside the window. Choosing a record pauses playback. Done returns to the ordinary single figure and keeps the active story layers.
+
+The comparison uses the 540-million-year scale. The story layers supply plotted ages and the original evidence cards, which retain published ranges and disagreements. Dots are local records. The mammal row instead sums worldwide PBDB occurrences from the fossil layer in five-million-year intervals. A blank interval has no records in this snapshot. A shared date alone does not establish a causal link.
+
+The URL keeps the active layers, the ordered `compare` tracks and optional `:story:find-id`, the shared age and the time window. For example, `?ma=18.5&dw=60,0&layers=horses,grasslands&compare=horses,grasslands:horses:parahippus-leonensis-thomas-farm` opens the horse record alongside grasses.
+
+## Exploring the fossil tree in 3D (#1810)
+
+Choose **Life → 3D fossil tree** or switch from the fan with **3D tree**. Start at `?lineages=3d:dinosaurs:38613@70.5` for Tyrannosaurus or `?lineages=3d:mammals:41066@10` for Panthera. Drag to orbit, pinch or scroll to zoom, and tap a bead to visit a five-million-year interval. With the canvas focused, use the arrow keys, plus, minus and Home. The genus menu and date buttons offer another way to select finds.
+
+Try moving Tyrannosaurus from 80 to 75 to 70 Ma. Its gold line crosses the blue plane at 75 Ma, but the snapshot has no bead for that interval. The line spans the first and last records. The gap alone cannot establish absence. Branches follow PBDB classification, and their heights reflect earliest records. They cannot establish exact evolutionary split dates.
+
+The map covers the full group. The 3D view focuses on a family when possible and samples up to 48 genera in tree order, keeping the selected genus. Its count covers only the displayed genera. **2D fan** keeps the age and selection and shows the full group.
+
+Keep 3D optional while evaluating it. The browser checks verify navigation and selection across both views. A reader trial still needs to establish whether people can identify the record gap and find a relative at the same age more easily in 3D. Try both tasks in each view, alternating which view comes first.
+
+## Reading geological time in the fossil tree
+
+The coloured bands use the main geological chart. Choose a band to move to its start within the displayed range. The period and era follow the cursor in both the fan and the 3D tree. A fossil interval rounds to the nearest five million years, so its label can differ from the cursor age.
+
+In 3D, the rings mark period boundaries and the ends of the displayed age range. The coloured scale at the left follows the tilt and zoom of the tree. Narrow screens use geological symbols such as T, J and K for Triassic, Jurassic and Cretaceous.
+
+Choose the period name to pause and see climate, continental and extinction records. An event appears at the current age only when a published estimate includes it. The next jump goes to the older edge of an estimate within the timeline. Open **Dating evidence** for the source, or use **Return** to retrace a series of jumps while the panel is open.
+
+The same panel offers two trips to Snowball Earth. Both Cryogenian visits predate these fossil trees. They open the early Earth reconstruction with the Snowball Earth layer, where the ice model can be changed. The Life switch shows the fossil age you will resume.
+
+## Entering the tree through a fossil
+
+Open `?ma=69.1&scale=all&layers=fossils&cam=53,-77.8,3&finds=dinosaurs:38613`. Tap the gold Tyrannosaurus or pull it up to unfold the 3D tree above the globe. Release halfway to see the relationship between up to three genera with mapped finds in this interval. Their branching heights in this intermediate view are schematic. Choose **3D through time** to finish unfolding.
+
+Choose **2D map** to see the continents behind the 3D tree. Play or scrub the timeline to move through the same PALEOMAP reconstructions as the atlas, spaced five million years apart. The gold dotted line leads to the selected fossil site. It disappears in intervals with no mapped finds. On narrow screens, swipe the map below the tree to see other regions and tap the coordinates to centre the site. **Globe** restores the curved horizon without changing the age, fossil or angle of the tree.
+
+Choose **Whole planet** at any point in the journey to fit the entire globe on screen at the current age and orientation. Choose **Life** to unfold the same tree again, even at a time with no mapped finds for the selected fossil.
+
+To land at a specific site, select Carnotaurus at the horizon, then tap the gold fossil or pull it down. Earth turns to Patagonia at 69.1 Ma. Enter or Space activates a focused fossil and Escape lowers the tree. With reduced motion, taps move directly to the destination.
+
+Drag the 3D tree to turn or tilt it. Time runs up. Play or scrub the timeline to move the blue plane through the geological periods and watch the continents change below. The overview samples up to 48 genera and keeps the selected genus in view. Choose **Family** for a closer look or tap a bead to visit a dated find.
+
+The dotted thread connects the selected genus to a reconstructed site and disappears when Earth hides that site. Tap the coordinates to face it again. When several sites are known, the site counter cycles through them. In a gap, the tree stays open and the site markers disappear. Use the dated **Visit** button to jump to the nearest interval with a mapped find. Most silhouettes represent a broader group.
+
+The Fossils grid counts records in five-million-year ranges. The genus tracks use bins centred on multiples of five million years. A cell or specimen can lead to the nearest mapped site of its genus in the current track interval. It need not be the exact specimen locality. If no such record exists, the clock stays put. The shared link retains the selected genus, site, age and camera, and opens on the globe with the tree folded.
+
+## Following the same finds from map to globe
+
+On the 540 Myr timeline, switch between **Earth** and **Life** to carry the current age and camera target into the fossil tree. A selected fossil group or genus follows the switch. With no selection or previous tree, the age determines the initial group. On phones the globe comes first when entering from Earth.
+
+In **Life through time**, use **Map** and **Globe** above the geography panel. The tree, clock, playback and selected site stay in place as the geography changes. Drag the globe in either direction or use the four arrow keys to turn and tilt. Pinch, scroll or use plus and minus to zoom. **Recenter** or Home faces the selected site and fits the globe. The far side is hidden until you rotate it into view.
+
+Open `?lineages=globe:3d:mammals:40675@24` and move the clock to 10 Ma. At 24 Ma the selected bat genus Lasiurus has no find in the interval. Its gold points show locations from across its record. At 10 Ma a filled marker shows the recorded site. Tap that marker and switch to Map to locate the same site on the flat projection. The count beside the tree refers to the displayed genera, while the geography covers the full group.
+
+The link saves the choice of map or globe, the tree style, age, taxon and selected site. After turning the globe, switching to the map opens a crop around the same location. Near the poles and date line the map stops at its outer edge. Reopening a link faces the selected locality again.
+
+### Inspecting the terrain
+
+Choose **Expand** to give the map more space. On a phone this opens a taller regional view. The first **+** zoom uses the selected fossil locality when available. Pinch or scroll over a point to zoom there, drag to pan, and tap **Fit** to restore the world view. Keyboard controls include the arrow keys, plus, minus and Home.
+
+The globe and map use PALEOMAP reconstructions spaced five million years apart. While you drag the time slider, the 2D background blends the neighbouring reconstructions. With reduced motion it switches to the nearest one. Fossil markers still show only recorded sites in their own interval.
+
+At rest, the large 2D background and magnified atlas can load shaded relief at the original 3,601 × 1,801 resolution (0.1°). Zoom in on the [70 Ma globe near Sulaimanisaurus](https://histeclipse.limits.world/?ma=70&scale=all&layers=fossils&cam=-14.3103,58.0870,3&finds=dinosaurs:119552) to see the same relief on Earth. The globe loads it once a 0.1° cell spans about a pixel on screen. Between reconstructions the globe gives more weight to the interpolated 1,801 × 901 elevation grids. Those grids still determine physical heights. Extra detail does not add evidence between the dated reconstructions.

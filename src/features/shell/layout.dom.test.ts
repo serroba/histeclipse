@@ -130,6 +130,24 @@ describe('keeping the globe centred, and the panels clear of each other', () => 
     expect(zoomRail.classList.contains('is-cramped')).toBe(true);
   });
 
+  it('keeps a fitted planet clear of the lower corner of the Life controls', () => {
+    const { top, onInsets } = page({
+      hud: { ...HUD, height: 180 },
+      natural: 180,
+      cards: [{ box: { ...CARD, top: 500, height: 400 } }],
+    });
+    const switcher = document.createElement('div');
+    switcher.className = 'earth-life';
+    top.append(switcher);
+    observed?.();
+    const left = Number(onInsets.mock.calls.at(-1)?.[2]);
+    const centre = (1440 + left) / 2;
+    expect(Math.hypot(centre - 556, 250 - 196)).toBeCloseTo(250);
+    switcher.hidden = true;
+    observed?.();
+    expect(onInsets).toHaveBeenLastCalledWith(0, 400, 0);
+  });
+
   it('Given a narrow date panel reaching past the middle of the free height, Then the globe moves over to its right (#946)', () => {
     const { root, onInsets } = page({
       hud: { ...HUD, height: 300 },

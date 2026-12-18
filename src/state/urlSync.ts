@@ -42,6 +42,7 @@ export interface UrlSync {
 /** Whether going from one view to another is a step worth its own place in history. */
 export function isStep(before: ViewState, after: ViewState): boolean {
   return (
+    before.comparison !== after.comparison ||
     before.mode !== after.mode ||
     before.view !== after.view ||
     before.focus !== after.focus ||
@@ -53,6 +54,8 @@ export function isStep(before: ViewState, after: ViewState): boolean {
     !sameLayers(before.layers, after.layers) ||
     !sameTree(before.tree, after.tree) ||
     !sameCraters(before.craters, after.craters) ||
+    before.lineages?.globe !== after.lineages?.globe ||
+    before.lineages?.depth !== after.lineages?.depth ||
     before.lineages?.group !== after.lineages?.group ||
     before.lineages?.pick !== after.lineages?.pick
   );

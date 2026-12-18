@@ -7,6 +7,7 @@
  * feathered animals', the flowering plants' and the trees' figures each draw theirs.
  */
 
+import { bindTreePicks } from './storyTreePick';
 import { element } from './dom';
 import type { StoryTree, TreeDot } from './storyTree';
 
@@ -265,13 +266,10 @@ export function treeDrawing<Id extends string>(options: TreeDrawingOptions<Id>):
     role: 'group',
     'aria-label': 'The finds: open one’s card',
   });
-  layer.addEventListener('click', (event) => {
-    const dot = event.target instanceof Element ? event.target.closest('[data-find]') : null;
-    const id = dot?.getAttribute('data-find');
-    if (typeof id === 'string') options.pick(id);
-  });
+  const root = element('div', { class: 'finds-tree-stage' }, drawing, layer);
+  bindTreePicks(root, options.pick);
   return {
-    root: element('div', { class: 'finds-tree-stage' }, drawing, layer),
+    root,
     dots(ages) {
       const dots = tree.treeDots(ages);
       drawing.setAttribute('aria-label', options.text(dots));
@@ -284,6 +282,7 @@ export function treeDrawing<Id extends string>(options: TreeDrawingOptions<Id>):
             type: 'button',
             class: `finds-dot ${find.dotClass}`,
             'data-find': dot.id,
+            'data-age': String(dot.ma),
             'aria-label': `${find.name}, ${String(dot.ma)} million years ago: details`,
             title: find.name,
           });

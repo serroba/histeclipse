@@ -111,7 +111,7 @@ function relatedList(steps: readonly RelatedStep[], close: () => void): HTMLElem
           close();
           step.run();
         });
-        return element('li', {}, go, element('span', {}, step.explain));
+        return element('li', {}, go, element('span', {}, ...citedText(step.explain)));
       }),
     ),
   );
