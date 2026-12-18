@@ -27,23 +27,7 @@ function click(label: string) {
   button.click();
 }
 
-it('keeps the chosen cloud when a previous photo arrives late and frees each scene', async () => {
-  let release!: () => void;
-  const first = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  vi.spyOn(HTMLImageElement.prototype, 'decode')
-    .mockImplementationOnce(() => first)
-    .mockResolvedValue(undefined);
-  vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(640);
-  vi.spyOn(HTMLImageElement.prototype, 'naturalHeight', 'get').mockReturnValue(320);
-  const context = {
-    drawImage: vi.fn(),
-    getImageData: () => ({ width: 2, height: 2, data: new Uint8ClampedArray(16).fill(125) }),
-  };
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
-    context as unknown as CanvasRenderingContext2D,
-  );
+it('keeps the chosen cloud when switching during load and frees each scene', async () => {
   openNebulae();
   const field = document.querySelector('.neb-field');
   if (!field) throw new Error('Missing cloud');
@@ -52,7 +36,7 @@ it('keeps the chosen cloud when a previous photo arrives late and frees each sce
   await vi.waitFor(() => {
     expect(gpu.draw).toHaveBeenCalled();
   });
-  release();
+
   await vi.dynamicImportSettled();
   expect(document.querySelectorAll('canvas')).toHaveLength(1);
   expect(document.querySelector('h2')?.textContent).toBe('Pillars of Creation');
@@ -77,11 +61,15 @@ it('keeps the chosen cloud when a previous photo arrives late and frees each sce
 });
 
 it('keeps the release link when a picture cannot load', async () => {
-  vi.spyOn(HTMLImageElement.prototype, 'decode').mockRejectedValue(new Error('offline'));
   openNebulae();
   await vi.waitFor(() => {
-    expect(document.body.textContent).toContain('Image unavailable');
+    expect(document.querySelector('canvas')).not.toBeNull();
   });
-  expect(document.querySelector('a')?.href).toContain('science.nasa.gov/asset/roman/');
+  document.querySelector('img')?.dispatchEvent(new Event('error'));
+  expect(document.body.textContent).toContain('Telescope image unavailable');
+  expect(document.querySelector('canvas')).not.toBeNull();
+  expect(document.querySelector<HTMLAnchorElement>('details a')?.href).toContain(
+    'science.nasa.gov/asset/roman/',
+  );
   click('← Back');
 });

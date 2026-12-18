@@ -2,119 +2,164 @@ import {
   AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
-  OrthographicCamera,
+  PerspectiveCamera,
   Points,
   Scene,
   ShaderMaterial,
+  Vector3,
   WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { element } from '../../ui/dom';
 import type { Nebula } from './catalogue';
-import { volume } from './cloud';
+import { volume, type Cloud } from './cloud';
 
 export interface Model {
   reset(): void;
   zoom(factor: number): void;
+  side(): void;
+  slice(): void;
   dispose(): void;
 }
 
-function samples(photo: HTMLImageElement) {
-  const buffer = document.createElement('canvas');
-  const scale = 640 / Math.max(photo.naturalWidth, photo.naturalHeight);
-  buffer.width = Math.round(photo.naturalWidth * scale);
-  buffer.height = Math.round(photo.naturalHeight * scale);
-  const context = buffer.getContext('2d');
-  if (!context) throw new Error('Image sampling unavailable');
-  context.drawImage(photo, 0, 0, buffer.width, buffer.height);
-  return context.getImageData(0, 0, buffer.width, buffer.height);
-}
-
-function cloudMaterial(size: { value: number }) {
-  return new ShaderMaterial({
-    transparent: true,
-    premultipliedAlpha: true,
-    depthWrite: false,
-    blending: AdditiveBlending,
-    uniforms: { spacing: size },
-    vertexShader: `
-      attribute vec3 colour;
-      uniform float spacing;
-      varying vec3 tint;
-      void main() {
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);
-        gl_PointSize = max(2., spacing * mix(5.6, 2.8, smoothstep(0.72, 1., max(colour.r, max(colour.g,colour.b)))));
-        tint = colour * (spacing * spacing * 3.82 / (gl_PointSize * gl_PointSize));
-      }`,
-    fragmentShader: `
-      varying vec3 tint;
-      void main() {
-        vec2 p = gl_PointCoord * 2. - 1.;
-        float soft = max(0., 1. - dot(p,p));
-        gl_FragColor = vec4(tint * soft * soft, 0.);
-      }`,
-  });
-}
-
-export function createModel(field: HTMLElement, photo: HTMLImageElement, id: Nebula['id']): Model {
-  const image = samples(photo);
-  const cloud = volume(image, id);
-  const renderer = new WebGLRenderer({ alpha: true });
-  const scene = new Scene();
-  const camera = new OrthographicCamera(-1, 1, 1, -1, 0.01, 20);
-  camera.position.z = 5;
-  const canvas = renderer.domElement;
-  canvas.setAttribute(
-    'aria-label',
-    'Illustrative 3D cloud. Drag to orbit, pinch or scroll to zoom.',
-  );
-  field.append(canvas);
-  const controls = new OrbitControls(camera, canvas);
-  controls.minZoom = 0.55;
-  controls.maxZoom = 6;
-  controls.zoomToCursor = true;
+function particles(cloud: Cloud) {
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(cloud.xyz, 3));
   geometry.setAttribute('colour', new BufferAttribute(cloud.rgb, 3));
-  const size = { value: 1 };
-  const material = cloudMaterial(size);
-  scene.add(new Points(geometry, material));
-  const draw = () => {
-    size.value = (canvas.height * camera.zoom) / (camera.top * 640);
-    renderer.render(scene, camera);
+  geometry.setAttribute('diameter', new BufferAttribute(cloud.sizes, 1));
+  const pixels = { value: 1 },
+    cut = { value: false };
+  const material = new ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    premultipliedAlpha: true,
+    blending: AdditiveBlending,
+    uniforms: { pixels, cut },
+    vertexShader: `
+     attribute vec3 colour;
+     attribute float diameter;
+     uniform float pixels;
+     uniform bool cut;
+     varying vec3 tint;
+     void main(){
+       vec4 eye=modelViewMatrix*vec4(position,1.);
+       gl_Position=projectionMatrix*eye;
+       if(cut && position.z>0.) gl_Position=vec4(2.,2.,2.,1.);
+       float size=diameter*pixels/max(.01,-eye.z);
+       gl_PointSize=clamp(size,1.5,80.);
+       tint=colour*min(1.,size*size/(gl_PointSize*gl_PointSize))*smoothstep(.035,.22,-eye.z);
+     }`,
+    fragmentShader: `
+     varying vec3 tint;
+     void main(){
+       vec2 p=gl_PointCoord*2.-1.;
+       float soft=max(0.,1.-dot(p,p));
+       gl_FragColor=vec4(tint*soft*soft,0.);
+     }`,
+  });
+  return {
+    points: new Points(geometry, material),
+    pixels,
+    cut,
+    dispose() {
+      geometry.dispose();
+      material.dispose();
+    },
   };
+}
+
+function markers(field: HTMLElement, cloud: Cloud, camera: PerspectiveCamera) {
+  const tags = cloud.landmarks.map(({ name, at }) => {
+    const label = element('span', { class: 'neb-tag' }, name);
+    field.append(label);
+    return { label, at: new Vector3(...at) };
+  });
+  return {
+    place(cut: boolean) {
+      for (const { label, at } of tags) {
+        const pos = at.clone().project(camera);
+        label.hidden =
+          (cut && at.z > 0) ||
+          Math.abs(pos.z) > 1 ||
+          Math.abs(pos.x) > 0.96 ||
+          Math.abs(pos.y) > 0.96;
+        label.style.left = String(50 + pos.x * 50) + '%';
+        label.style.top = String(50 - pos.y * 50) + '%';
+      }
+    },
+    dispose() {
+      for (const { label } of tags) label.remove();
+    },
+  };
+}
+
+export function createModel(field: HTMLElement, id: Nebula['id'], leave?: () => void): Model {
+  const cloud = volume(id);
+  const renderer = new WebGLRenderer({ alpha: true });
+  const scene = new Scene();
+  const camera = new PerspectiveCamera(40, 1, 0.01, 30);
+  const canvas = renderer.domElement;
+  canvas.setAttribute('aria-label', '3D model. Drag to orbit, pinch or scroll to zoom.');
+  field.append(canvas);
+  const controls = new OrbitControls(camera, canvas);
+  controls.enablePan = false;
+  controls.minDistance = 0.09;
+  const model = particles(cloud);
+  scene.add(model.points);
+  const tags = markers(field, cloud, camera);
+  let distance = 3;
+  const draw = () => {
+    renderer.render(scene, camera);
+    tags.place(model.cut.value);
+  };
+  function angle(yaw: number, pitch: number) {
+    camera.position.set(Math.sin(yaw), pitch, Math.cos(yaw)).setLength(distance);
+    controls.update();
+    draw();
+  }
   const fit = () => {
     const w = field.clientWidth,
       h = field.clientHeight;
     if (!w || !h) return;
     renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
     renderer.setSize(w, h, false);
-    const units = Math.max(image.width / w, image.height / h) / 640;
-    camera.top = h * units;
-    camera.bottom = -camera.top;
-    camera.right = w * units;
-    camera.left = -camera.right;
+    camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    const before = distance;
+    distance = 3.12 / Math.min(1, camera.aspect);
+    controls.maxDistance = distance * 1.8;
+    camera.position.multiplyScalar(distance / before);
+    model.pixels.value = canvas.height / (2 * Math.tan(Math.PI / 9));
     draw();
   };
   const observer = new ResizeObserver(fit);
   observer.observe(field);
-  controls.addEventListener('change', draw);
   fit();
+  angle(id === 'pillars' ? -0.48 : 0.48, 0.24);
+  controls.addEventListener('change', () => {
+    draw();
+    if (camera.position.length() >= controls.maxDistance * 0.9999) leave?.();
+  });
   return {
     reset() {
-      controls.reset();
+      angle(0, 0);
+    },
+    side() {
+      angle(Math.PI / 2, 0);
+    },
+    slice() {
+      model.cut.value = !model.cut.value;
       draw();
     },
     zoom(factor) {
-      camera.zoom = Math.min(controls.maxZoom, Math.max(controls.minZoom, camera.zoom * factor));
-      camera.updateProjectionMatrix();
-      draw();
+      camera.position.multiplyScalar(1 / factor);
+      controls.update();
     },
     dispose() {
       observer.disconnect();
       controls.dispose();
-      geometry.dispose();
-      material.dispose();
+      model.dispose();
+      tags.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();

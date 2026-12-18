@@ -2,6 +2,8 @@ import { element } from '../../ui/dom';
 import { nebulae, type Nebula } from './catalogue';
 import type { Model } from './scene';
 import './nebulae.css';
+export { nebulae, type Nebula } from './catalogue';
+type Flight = (dialog: HTMLDialogElement, field: HTMLElement, ready: Promise<void>) => void;
 
 function button(label: string, run: () => void) {
   const node = element('button', { type: 'button' }, label);
@@ -16,12 +18,18 @@ function information(item: Nebula) {
     element(
       'p',
       { class: 'neb-scale' },
-      item.distance +
+      item.distance.toLocaleString('en-US') +
         ' light-years away · ' +
         String(item.width) +
         ' light-years across this image',
     ),
-    element('p', {}, item.story),
+    element('strong', {}, item.structure),
+    element('p', {}, item.evidence),
+    element(
+      'a',
+      { href: item.study.href, target: '_blank', rel: 'noopener noreferrer' },
+      item.study.label,
+    ),
     element(
       'details',
       {},
@@ -29,8 +37,19 @@ function information(item: Nebula) {
       element(
         'p',
         {},
-        'The telescope recorded a flat image. We keep the colours and sky positions, then distribute particles in depth using illustrative shells, folds and scatter. The distances between particles are invented.',
+        item.model +
+          ' Colours and point density are illustrative. The cutaway hides the half facing the observer in the front view.',
       ),
+      element(
+        'p',
+        {},
+        'Sky position · RA ' +
+          item.ra +
+          ' · Dec ' +
+          item.dec +
+          ' (hours and degrees). The map uses the approximate distance and position from the NASA release.',
+      ),
+      element('p', {}, item.story),
       element('p', {}, item.credit),
       element(
         'a',
@@ -51,6 +70,15 @@ function zoomButtons(active: () => Model | undefined) {
   );
   zoom.firstElementChild?.setAttribute('aria-label', 'Zoom out');
   zoom.lastElementChild?.setAttribute('aria-label', 'Zoom in');
+  const cut = button('Cutaway', () => {
+    active()?.slice();
+    cut.setAttribute('aria-pressed', String(cut.getAttribute('aria-pressed') !== 'true'));
+  });
+  cut.setAttribute('aria-pressed', 'false');
+  zoom.prepend(
+    button('Side', () => active()?.side()),
+    cut,
+  );
   return zoom;
 }
 
@@ -61,13 +89,45 @@ function listen(dialog: HTMLDialogElement, cleanup: () => void) {
   dialog.addEventListener('close', cleanup, { once: true });
 }
 
-export function openNebulae(): void {
+function returnToMap(dialog: HTMLDialogElement) {
+  if (!dialog.open || dialog.classList.contains('neb-return')) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    dialog.close();
+    return;
+  }
+  dialog.classList.add('neb-return');
+  dialog.animate([{ opacity: 1 }, { opacity: 0 }], {
+    duration: 420,
+    easing: 'ease-in-out',
+    fill: 'forwards',
+  }).onfinish = () => {
+    dialog.close();
+  };
+}
+
+const imageMissing = '3D interpretation · Telescope image unavailable';
+const unavailable = 'Image unavailable · See the NASA release';
+
+function telescopePhoto(item: Nebula, onError: () => void) {
+  const photo = element('img', { alt: item.alt });
+  let failed = false;
+  photo.addEventListener('error', () => {
+    failed = true;
+    onError();
+  });
+  photo.src = import.meta.env.BASE_URL + 'pictures/nebulae/' + item.id + '.webp';
+  return { photo, failed: () => failed };
+}
+
+export function openNebulae(initial: Nebula = nebulae[0], flight?: Flight): void {
   const dialog = element('dialog', { class: 'nebulae', 'aria-label': 'Milky Way nebulae' });
   const field = element('div', { class: 'neb-field' });
   const panel = element('section', { class: 'neb-panel', 'aria-live': 'polite' });
   const status = element('div', { class: 'neb-status', role: 'status' });
+  const leave = flight ? returnToMap.bind(null, dialog) : undefined;
   const close = button('← Back', () => {
-    dialog.close();
+    if (leave) leave();
+    else dialog.close();
   });
   let model: Model | undefined;
   let current: HTMLImageElement | undefined;
@@ -82,7 +142,7 @@ export function openNebulae(): void {
     zoom.hidden = !spatial;
     toggle.textContent = spatial ? 'Telescope image' : 'Explore in 3D';
     status.textContent = spatial
-      ? 'Illustrative depth · Drag to orbit · Scroll or pinch to zoom'
+      ? '3D interpretation · Drag to orbit · Pinch or scroll to zoom'
       : 'Telescope image';
   }
   const choices = nebulae.map((item) =>
@@ -96,11 +156,14 @@ export function openNebulae(): void {
     choices.forEach((b, i) => {
       b.setAttribute('aria-pressed', String(nebulae[i] === item));
     });
-    const photo = element('img', {
-      src: import.meta.env.BASE_URL + 'pictures/nebulae/' + item.id + '.webp',
-      alt: item.alt,
+    const { photo, failed } = telescopePhoto(item, () => {
+      if (current !== photo) return;
+      toggle.disabled = true;
+      if (model) view(true);
+      status.textContent = model ? imageMissing : unavailable;
     });
     current = photo;
+    zoom.querySelector('[aria-pressed]')?.setAttribute('aria-pressed', 'false');
     field.replaceChildren(photo);
     panel.replaceChildren(...information(item));
     panel.scrollTop = 0;
@@ -108,16 +171,15 @@ export function openNebulae(): void {
     view(false);
     status.textContent = 'Loading ' + item.name + '…';
     try {
-      const [scene] = await Promise.all([import('./scene'), photo.decode()]);
+      const scene = await import('./scene');
       if (current !== photo) return;
-      model = scene.createModel(field, photo, item.id);
-      toggle.disabled = false;
+      model = scene.createModel(field, item.id, leave);
+      toggle.disabled = failed();
       view(true);
+      if (failed()) status.textContent = imageMissing;
     } catch {
       if (current === photo)
-        status.textContent = photo.naturalWidth
-          ? 'Showing telescope image · 3D unavailable'
-          : 'Image unavailable · See the NASA release';
+        status.textContent = failed() ? unavailable : 'Showing telescope image · 3D unavailable';
     }
   }
   dialog.append(
@@ -133,5 +195,6 @@ export function openNebulae(): void {
   });
   document.body.append(dialog);
   dialog.showModal();
-  void show(nebulae[0]);
+  const ready = show(initial);
+  flight?.(dialog, field, ready);
 }

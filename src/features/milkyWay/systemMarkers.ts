@@ -101,21 +101,16 @@ function marker(layer: HTMLElement, target: Target) {
   return button;
 }
 
-function jumps(host: LayerHost) {
+function neighbourhoodJump(host: LayerHost) {
   const jump = element(
     'button',
     { type: 'button', class: 'host-jump', 'data-pick': 'galaxy:nearby' },
     'Nearby systems ↗',
   );
-  const nebulae = element(
-    'button',
-    { type: 'button', class: 'neb-jump', 'data-pick': 'galaxy:nebulae' },
-    'Nebulae ↗',
-  );
-  const layer = element('div', { class: 'empire-labels host-stars' }, jump, nebulae);
-  host.pickable(nebulae);
+  const layer = element('div', { class: 'empire-labels host-stars' }, jump);
+  jump.hidden = true;
   host.pickable(jump);
-  return { jump, nebulae, layer };
+  return { jump, layer };
 }
 
 /** At galactic scale show destinations, then separate, pickable hosts, nearest first. */
@@ -125,7 +120,7 @@ export function systemMarkers(
   cloud: Points,
   visit: (hip: number) => void,
 ): (matrix: Matrix4 | null) => void {
-  const { jump, nebulae, layer } = jumps(host);
+  const { jump, layer } = neighbourhoodJump(host);
   layer.hidden = true;
   host.container.append(layer);
   let cancel: (() => void) | undefined;
@@ -165,11 +160,15 @@ export function systemMarkers(
     layer.hidden = !!cancel || !matrix || range < 0.5 || !all.length;
     if (!matrix || layer.hidden) return;
     const distant = range > 4000;
-    jump.hidden = nebulae.hidden = !distant;
+    // The catalogue loads after the galaxy. Give its labels another layout
+    // pass once the jump has a real screen position.
+    const wasHidden = jump.hidden === true;
+    jump.hidden = !distant;
     if (distant) {
       const sun = new Vector3().applyMatrix4(matrix).project(host.camera);
-      jump.style.left = nebulae.style.left = String(50 + 50 * sun.x) + '%';
-      jump.style.top = nebulae.style.top = String(50 - 50 * sun.y) + '%';
+      jump.style.left = String(50 + 50 * sun.x) + '%';
+      jump.style.top = String(50 - 50 * sun.y) + '%';
+      if (wasHidden) host.requestRender();
     }
     const spots = distant ? [] : project(host, matrix, all, range);
     const ids = new Set(spots.map((s) => s.target.hip));

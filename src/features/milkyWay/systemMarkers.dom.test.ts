@@ -54,9 +54,13 @@ it('uses all 759 Hipparcos positions and rejects mismatched distances', () => {
 });
 
 it('resolves the Sun’s neighbourhood into separated labels, including on a phone', async () => {
-  const { frame, container, update, visit } = setup();
+  const { host, frame, container, update, visit } = setup();
   await vi.dynamicImportSettled();
+  const render = vi.spyOn(host, 'requestRender').mockClear();
   frame(240000);
+  expect(render).toHaveBeenCalledOnce();
+  frame(240000);
+  expect(render).toHaveBeenCalledOnce();
   expect(container.querySelector<HTMLButtonElement>('.host-jump')?.hidden).toBe(false);
   frame(480);
   const button = container.querySelector<HTMLButtonElement>('.host-star.named');

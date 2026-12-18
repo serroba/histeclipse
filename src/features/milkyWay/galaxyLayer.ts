@@ -28,6 +28,7 @@ import {
   type Population,
 } from '../../astro/galaxyModel';
 import type { LayerFactory, LayerHost } from '../../globe/layerHost';
+import { nebulaMarkers } from './nebulaMarkers';
 import { centreGlow } from './galaxyGlow';
 import { spaceLabels } from './spaceLabels';
 import { galaxyNames, galaxyShown, placementMatrix, sunInModel } from './galaxyPlacement';
@@ -41,6 +42,7 @@ export interface GalaxyInput {
   /** The camera is at the black hole (`centreLayer.ts`): its glow, blown up there, and the
    * Galaxy's names are left out, the stars kept round about. */
   readonly atCentre?: boolean;
+  readonly nebulae?: boolean;
 }
 
 /** Each population's colour, linear RGB, and how bright its points are drawn. */
@@ -155,6 +157,7 @@ export const galaxyLayer: LayerFactory<GalaxyInput | null> = (host) => {
   });
   const galactic = galacticView(host);
   let input: GalaxyInput | null = null;
+  nebulaMarkers(host, group, () => input?.nebulae === true);
   let placedMa: number | null = null;
   let shown = -1;
 

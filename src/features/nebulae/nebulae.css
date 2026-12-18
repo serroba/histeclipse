@@ -124,6 +124,7 @@
   color: #b5c9e4;
 }
 .neb-panel details {
+  margin-top: 10px;
   padding-top: 12px;
   border-top: 1px solid #253653;
 }
@@ -170,5 +171,60 @@
   }
   .neb-status {
     font-size: 11px;
+  }
+}
+.neb-tag {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -125%);
+  padding: 3px 7px;
+  border: 1px solid #a4ccff65;
+  background: #071526cd;
+  color: #dbecff;
+  white-space: nowrap;
+  font-size: 12px;
+  border-radius: 8px;
+  box-shadow: 0 1px 6px #0006;
+}
+.neb-tag::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 125%;
+  width: 5px;
+  height: 5px;
+  background: white;
+  box-shadow: 0 0 8px #69dcff;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.neb-photo .neb-tag {
+  display: none;
+}
+.neb-panel a {
+  color: #9cdeff;
+  font-size: 13px;
+}
+
+.neb-zoom button[aria-pressed='true'] {
+  background: #26445e;
+  color: #a2e7ff;
+}
+@media (max-width: 760px) {
+  .neb-tag {
+    font-size: 10px;
+  }
+  .neb-zoom {
+    left: 0;
+    right: 0;
+    bottom: 30px;
+    justify-content: center;
+    gap: 4px;
+  }
+  .neb-field {
+    margin-bottom: 46px;
+  }
+  .neb-panel {
+    max-height: 30dvh;
   }
 }

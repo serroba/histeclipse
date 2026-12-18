@@ -2,22 +2,32 @@ import { expect, it } from 'vitest';
 import { volume } from './cloud';
 import { nebulae } from './catalogue';
 
-it('retains the same sky projection with reproducible, distinct depths and omits black borders', () => {
-  const data = new Uint8ClampedArray(16 * 16 * 4).fill(135);
-  data.fill(0, 0, 4);
-  data.fill(255, 4, 8);
-  const image = { data, width: 16, height: 16, colorSpace: 'srgb' } as ImageData;
-  const clouds = nebulae.map(({ id }) => {
-    const { xyz, rgb } = volume(image, id);
-    expect(xyz).toHaveLength(255 * 3);
-    expect(rgb).toHaveLength(xyz.length);
-    expect(rgb.every((c) => c >= 0 && c <= 1)).toBe(true);
-    expect(xyz.every(Number.isFinite)).toBe(true);
-    expect(volume(image, id).xyz).toEqual(xyz);
-    return xyz;
-  });
-  for (const cloud of clouds.slice(1)) {
-    expect(cloud).not.toEqual(clouds[0]);
-    expect(cloud.filter((_, i) => i % 3 !== 2)).toEqual(clouds[0]?.filter((_, i) => i % 3 !== 2));
+it.each(nebulae)('builds a repeatable, spatially extended $name model', ({ id }) => {
+  const { xyz, rgb, sizes, landmarks } = volume(id);
+  expect(sizes.length).toBeGreaterThan(40000);
+  expect(sizes.length).toBeLessThan(80000);
+  expect(xyz.length).toBe(sizes.length * 3);
+  expect(rgb.length).toBe(xyz.length);
+  expect(xyz.every(Number.isFinite)).toBe(true);
+  expect(rgb.every((v) => Number.isFinite(v) && v >= 0)).toBe(true);
+  for (let k = 0; k < 3; k++) {
+    const axis = xyz.filter((_, i) => i % 3 === k);
+    expect(Math.max(...axis) - Math.min(...axis)).toBeGreaterThan(0.68);
+  }
+  expect(landmarks.length).toBeGreaterThan(1);
+  expect(volume(id).xyz.slice(0, 100)).toEqual(xyz.slice(0, 100));
+});
+it('keeps the four separate depth groups of the STScI print model', () => {
+  const { xyz, landmarks } = volume('pillars');
+  expect(xyz.length).toBe(64000 * 3);
+  for (const {
+    at: [x, y, z],
+  } of landmarks) {
+    expect(
+      xyz.some(
+        (a, i) =>
+          i % 3 === 0 && Math.hypot(a - x, Number(xyz[i + 1]) - y, Number(xyz[i + 2]) - z) < 0.12,
+      ),
+    ).toBe(true);
   }
 });

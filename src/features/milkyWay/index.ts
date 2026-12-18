@@ -10,7 +10,6 @@
  * folder, import from here only (#487).
  */
 
-import { openNebulae } from '../nebulae';
 import type { Matrix3 } from '../../astro/matrix';
 import { earthFixedToJ2000, sunPositionJ2000 } from '../../astro/precession';
 import { evidencePictures, loadGalacticCentrePictures } from '../../data/galacticCentrePictures';
@@ -110,17 +109,15 @@ export const milkyWayFeature = feature({
         // The Galaxy in space: on the globe, at the moment shown, deep time's or today's.
         const sunKm = sunPositionJ2000(jdTT as JulianDay);
         const globe = state.mode === 'globe';
-        galaxy.update(globe ? { ma: state.ma ?? 0, sunKm, atCentre: state.centre !== null } : null);
-        // The stars as they are now: not in deep time.
-        stars.update(globe && (state.ma ?? 0) === 0 ? { sunKm, nearby: canVisit(state) } : null);
+        const ma = state.ma ?? 0;
+        const nearby = canVisit(state) && ma === 0;
+        const atCentre = state.centre !== null;
+        galaxy.update(globe ? { ma, sunKm, atCentre, nebulae: nearby } : null);
+        stars.update(globe && ma === 0 ? { sunKm, nearby } : null);
         figures.show(state, sunKm, before === null);
         centre.show(state, jdTT, sunKm, before === null);
       },
       pick(id) {
-        if (id === 'nebulae') {
-          openNebulae();
-          return;
-        }
         if (id === 'nearby') {
           go.exoplanets();
           return;

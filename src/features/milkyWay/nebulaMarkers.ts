@@ -1,0 +1,159 @@
+import { Vector3, type Group } from 'three';
+import { apply } from '../../astro/matrix';
+import { J2000_TO_GALACTIC } from '../../astro/galactic';
+import { LY_PER_KPC } from '../../astro/milkyWay';
+import type { LayerHost } from '../../globe/layerHost';
+import { element } from '../../ui/dom';
+import { nebulae, openNebulae, type Nebula } from '../nebulae';
+import { sunInModel } from './galaxyPlacement';
+import { nebulaFlight } from './nebulaFlight';
+import './nebulaMarkers.css';
+
+function angle(text: string) {
+  const [whole = 0, minutes = 0, seconds = 0] = text.split(':').map(Number);
+  return (
+    ((Math.abs(whole) + minutes / 60 + seconds / 3600) *
+      (text.startsWith('-') ? -1 : 1) *
+      Math.PI) /
+    180
+  );
+}
+
+/** NASA field positions, in the same Sun-centred equatorial frame as Hipparcos,
+ * transformed to the model's axes (+X along rotation, −Y towards the centre). */
+export function nebulaPosition(item: Nebula): Vector3 {
+  const ra = angle(item.ra) * 15,
+    dec = angle(item.dec);
+  const [centre, along, north] = apply(J2000_TO_GALACTIC, [
+    Math.cos(dec) * Math.cos(ra),
+    Math.cos(dec) * Math.sin(ra),
+    Math.sin(dec),
+  ]);
+  return new Vector3(along, -centre, north)
+    .multiplyScalar(item.distance / LY_PER_KPC)
+    .add(new Vector3(...sunInModel(0)));
+}
+
+function pin(item: Nebula, host: LayerHost, galaxy: Group) {
+  const position = nebulaPosition(item);
+  const label = element('span', {}, item.name);
+  const line = element('i');
+  const title = item.name + ' · ' + item.distance.toLocaleString('en-US') + ' ly';
+  const button = element(
+    'button',
+    {
+      class: 'neb-pin',
+      type: 'button',
+      'data-nebula': item.id,
+      title,
+      'aria-label': 'Visit ' + title,
+    },
+    line,
+    label,
+  );
+  button.addEventListener('click', (event) => {
+    event.stopPropagation();
+    const target = position.clone().applyMatrix4(galaxy.matrix);
+    openNebulae(item, nebulaFlight(host, galaxy, target));
+  });
+  return { position, button, line };
+}
+
+type Pin = ReturnType<typeof pin>;
+type Spot = Pin & { x: number; y: number };
+
+function project(all: Pin[], host: LayerHost, galaxy: Group, width: number, height: number) {
+  const spots: Spot[] = [];
+  for (const marker of all) {
+    const v = marker.position
+      .clone()
+      .applyMatrix4(galaxy.matrix)
+      .applyMatrix4(host.camera.matrixWorldInverse);
+    const behind = v.z >= 0;
+    v.applyMatrix4(host.camera.projectionMatrix);
+    marker.button.hidden = behind || Math.abs(v.x) > 1 || Math.abs(v.y) > 1;
+    if (marker.button.hidden) continue;
+    const x = ((1 + v.x) * width) / 2,
+      y = ((1 - v.y) * height) / 2;
+    spots.push({ ...marker, x, y });
+  }
+  return spots.sort((a, b) => a.y - b.y);
+}
+
+interface Space {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+function obstacles(container: HTMLElement): Space[] {
+  const origin = container.getBoundingClientRect();
+  const taken: Space[] = [];
+  for (const node of container.ownerDocument.querySelectorAll(
+    '.galaxy-space-name, .hud, .bottom, .host-jump, .zoom-stop',
+  )) {
+    const box = node.getBoundingClientRect();
+    if (!box.width || !box.height) continue;
+    taken.push({
+      x: box.left - origin.left + box.width / 2,
+      y: box.top - origin.top + box.height / 2,
+      w: box.width / 2,
+      h: box.height / 2,
+    });
+  }
+  return taken;
+}
+
+function room(spot: Spot, width: number, height: number, taken: Space[]) {
+  const { x, y } = spot;
+  const compact = width < 650;
+  const w = compact ? 56 : 68;
+  const side = x < width / 2 ? -1 : 1;
+  // Search outward in label-height steps until both edges of the viewport are exhausted.
+  for (let row = 0; row <= 2 * Math.ceil(height / 40); row++) {
+    const delta = Math.ceil(row / 2) * 40 * (row % 2 === 0 ? 1 : -1);
+    const v = y + delta;
+    if (v < 20 || v > height - 20) continue;
+    for (const sign of [side, -side]) {
+      const u = Math.max(w + 6, Math.min(width - w - 44, x + sign * (compact ? 92 : 142)));
+      if (taken.every((p) => Math.abs(p.x - u) > w + p.w + 5 || Math.abs(p.y - v) > p.h + 21))
+        return { x: u, y: v, w, h: 16 };
+    }
+  }
+  return {
+    x: Math.max(w, Math.min(width - w - 44, x + side * 104)),
+    y: Math.max(20, Math.min(height - 20, y)),
+    w,
+    h: 16,
+  };
+}
+
+/** Only the labels move apart. The glowing ends of their leaders stay on the sight lines. */
+function layout(spots: Spot[], width: number, height: number, taken: Space[]) {
+  for (const { x, y } of spots) taken.push({ x, y, w: 10, h: 10 });
+  for (const spot of spots) {
+    const { button, line, x, y } = spot;
+    const place = room(spot, width, height, taken);
+    taken.push(place);
+    const dx = x - place.x,
+      dy = y - place.y;
+    button.style.transform =
+      'translate(' + String(place.x) + 'px,' + String(place.y) + 'px) translate(-50%,-50%)';
+    line.style.width = String(Math.hypot(dx, dy)) + 'px';
+    line.style.transform = 'rotate(' + String(Math.atan2(dy, dx)) + 'rad)';
+  }
+}
+
+export function nebulaMarkers(host: LayerHost, galaxy: Group, enabled: () => boolean): void {
+  const all = nebulae.map((item) => pin(item, host, galaxy));
+  const layer = element('div', { class: 'empire-labels neb-map' }, ...all.map((m) => m.button));
+  layer.hidden = true;
+  host.container.append(layer);
+  host.afterRender(() => {
+    layer.hidden = !enabled() || !galaxy.visible || host.camera.position.length() < 1e12;
+    if (layer.hidden || host.container.classList.contains('neb-travelling')) return;
+    const { clientWidth: w, clientHeight: h } = host.container;
+    layout(project(all, host, galaxy, w, h), w, h, obstacles(host.container));
+  });
+}
