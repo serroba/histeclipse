@@ -1023,12 +1023,14 @@ it('uses a Sydney dinosaur display without requesting Victoria and retries after
     .fn((url: string) => Promise.resolve(new Response(readFileSync(url, 'utf8'))))
     .mockRejectedValueOnce(new Error('offline'));
   const preview = collectionPreview({ base: 'public/', fetchJson });
+  expect(preview('Camarasaurus').textContent).toContain('AM F17743');
+  expect(preview('Diprotodon').textContent).toContain('Marsupial skull');
   expect(preview('Qantassaurus').textContent).toContain('Mounted skeleton');
   expect(fetchJson).not.toHaveBeenCalled();
-  const empty = preview('Diprotodon');
+  const empty = preview('Koolasuchus');
   await new Promise((resolve) => setTimeout(resolve, 0));
   expect(empty.children).toHaveLength(0);
-  const retry = preview('Diprotodon');
+  const retry = preview('Koolasuchus');
   const absent = preview('No matching genus');
   await vi.waitFor(() => {
     expect(retry.textContent).toContain('Museums Victoria');

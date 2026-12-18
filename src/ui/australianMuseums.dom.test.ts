@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, expect, it, vi } from 'vitest';
 import { by, zero, mark, type Victoria } from '../data/australianFossils';
 import { atlasHits, victoriaHits } from './museumRecords';
+import { sydneyGallery } from './sydneyGallery';
 import { openAustralianMuseums } from './australianMuseums';
 
 const context = {
@@ -89,7 +90,7 @@ it('separates Sydney dinosaur exhibits from unidentified ornithopod specimens', 
   one('button[title="Australian Museum"]').click();
   change('input', 'dinosaur', 'input');
   await vi.waitFor(() => {
-    expect(document.querySelectorAll('article')).toHaveLength(4);
+    expect(one('[role=status]').textContent).toBe('1–12 of 28');
   });
   expect(one('article').textContent).toContain('Mounted skull');
   expect(one('article small').textContent).toContain('Matt Martyniuk');
@@ -194,4 +195,48 @@ it('keeps unillustrated records searchable and caches the full catalogue when sw
     expect(one('article').textContent).toContain('P 7');
   });
   expect(fetchJson).toHaveBeenCalledTimes(2);
+});
+
+it('links Australian Museum previews, enlarged images and rights to their respective sources', async () => {
+  openAustralianMuseums(context);
+  one('button[title="Australian Museum"]').click();
+  change('input', 'AM F.17743', 'input');
+  await vi.waitFor(() => {
+    expect(one('article h3').textContent).toContain('Camarasaurus');
+  });
+  expect(one('article small').textContent).toContain('Stuart Humphreys · © Australian Museum');
+  expect(one('article small a').getAttribute('href')).toBe(
+    'https://australian.museum/about/organisation/am-images/',
+  );
+  const page = 'https://australian.museum/learn/dinosaurs/australian-dinosaurs/';
+  expect(one('article .source-direct').getAttribute('href')).toBe(page);
+  expect(one('article img').getAttribute('src')).toContain('width-600.');
+  one('article .source-preview').click();
+  expect(one('.source-view img').getAttribute('src')).toContain('width-1600.');
+  expect(one('.source-view a').getAttribute('href')).toBe(page);
+  one('.source-view button').click();
+  change('input', 'Fulgurotherium', 'input');
+  expect(document.querySelector('article')).toBeNull();
+  change('select:last-child', 'all');
+  await vi.waitFor(() => {
+    expect(one('article').textContent).toContain('cast of the holotype');
+  });
+  expect(document.querySelector('article img')).toBeNull();
+  change('input', 'AM F.64471', 'input');
+  expect(one('article').textContent).toContain('Meiolania');
+});
+
+it('retains a unique museum image, creator, rights and source on every Sydney gallery card', () => {
+  const previews = new Set<string>();
+  for (const hit of sydneyGallery()) {
+    const article = hit.render();
+    const src = article.querySelector('img')?.src ?? '';
+    expect(src).toMatch(/^https:\/\/media\.australian\.museum\/media\/dd\//);
+    previews.add(src);
+    expect(article.querySelector('small')?.textContent).toMatch(/^.+ · © Australian Museum$/);
+    expect(article.querySelector<HTMLAnchorElement>('.source-direct')?.href).toMatch(
+      /^https:\/\/australian\.museum\/learn\//,
+    );
+  }
+  expect(previews.size).toBe(67);
 });
