@@ -2,7 +2,13 @@
 
 import { calendarDate, julianDayNumber } from '../../time/julianDay';
 import { formatYear, astronomicalYear } from '../../time/year';
-import type { Observation, Verdict } from './check';
+import {
+  type Observation,
+  type Verdict,
+  NEAR_CUBITS,
+  POSITION_TOLERANCE_CUBITS,
+  timingTolerance,
+} from './check';
 import { type Body, FINGERS_PER_CUBIT } from '../../tablets/tabletSky';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -81,4 +87,22 @@ export function recordBodies(observation: Observation): readonly Body[] {
   if (observation.kind === 'position') return [observation.body, observation.reference];
   if (observation.kind === 'lunar six') return ['moon', 'sun'];
   return [];
+}
+
+/** Differences use the direction named by the scribe as positive. */
+export function reasonText({ observation, computed, fits }: Verdict): string {
+  if (observation.kind === 'leap') return 'Calendar assumption, no sky measurement';
+  if (computed === null) return 'No interval in the required order';
+  if (observation.kind === 'position') {
+    if (observation.relation === 'near')
+      return `Limit ${cubitsText(observation.cubits ?? NEAR_CUBITS)}`;
+    if (observation.cubits === undefined) return fits ? 'Direction agrees' : 'Direction disagrees';
+  }
+  const timing = observation.kind === 'lunar six';
+  const target = timing ? observation.us : observation.cubits;
+  if (target === undefined) return '';
+  const difference = computed - target;
+  const tolerance = timing ? timingTolerance(target) : POSITION_TOLERANCE_CUBITS;
+  const wrong = !timing && computed <= 0 ? 'Direction disagrees · ' : '';
+  return `${wrong}Δ ${difference > 0 ? '+' : ''}${difference.toFixed(2)} ${timing ? 'UŠ' : 'cubits'} (±${String(tolerance)})`;
 }

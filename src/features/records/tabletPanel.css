@@ -59,3 +59,72 @@
 .tablet-mark.misses {
   color: var(--accent);
 }
+
+.tablet-notes {
+  margin: 8px 18px 12px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.tablet-notes summary {
+  cursor: pointer;
+}
+
+.tablet-notes a,
+.tablet-notes summary {
+  color: var(--accent);
+}
+
+.tablet-controls label:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+}
+
+.tablet-time {
+  margin: 0 10px 12px;
+}
+
+.tablet-time input,
+.tablet-time output {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+  accent-color: var(--accent);
+}
+
+.tablet-time input {
+  min-height: 36px;
+}
+
+.tablet-time .tablet-presets {
+  flex-wrap: wrap;
+}
+
+.tablet-sensitivity {
+  margin: 0 10px 12px;
+}
+
+.tablet-sensitivity summary {
+  padding-block: 6px;
+}
+
+.tablet-sensitivity table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tablet-sensitivity :is(th, td) {
+  padding: 5px 3px;
+  border-bottom: 1px solid var(--panel-border);
+  text-align: right;
+}
+
+.tablet-sensitivity input {
+  width: 9em;
+  margin: 4px;
+}

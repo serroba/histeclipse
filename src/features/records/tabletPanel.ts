@@ -4,15 +4,19 @@
  */
 
 import type { Verdict } from './check';
-import { civilDateText, computedText, recordedText } from './verdictText';
+import type { TabletSky } from '../../tablets/tabletSky';
+import { sensitivityPanel } from './sensitivityPanel';
+import { lineThree, type TimeSample } from './lineThree';
+import { investigation } from './investigation';
+import { civilDateText, computedText, recordedText, reasonText } from './verdictText';
 import { element } from '../../ui/dom';
 import './tabletPanel.css';
 
 export interface TabletHandlers {
-  /** Check every record against the year beginning in spring of `bce`, Nisannu moved `shift`. */
-  check(bce: number, shift: number): Promise<readonly Verdict[]>;
+  guide(): void;
+  sky(): Promise<TabletSky>;
   /** Show the sky of one record. */
-  go(verdict: Verdict): void;
+  go(verdict: Verdict, sample?: TimeSample): void;
 }
 
 export interface TabletPanel {
@@ -20,6 +24,7 @@ export interface TabletPanel {
   readonly dialog: HTMLDialogElement;
   /** Open the panel, checking the first candidate year if nothing has been checked yet. */
   open(): void;
+  openStudy(may: boolean): void;
 }
 
 const SHIFTS = [
@@ -53,6 +58,24 @@ export function createTabletPanel(handlers: TabletHandlers): TabletPanel {
     { class: 'tablet-shift', 'aria-label': 'Nisannu begins' },
     ...SHIFTS.map(([value, label]) => element('option', { value }, label)),
   );
+  const customYear = element('label', {}, 'Year 37 began in spring of ', year, ' BCE');
+  const customShift = element('label', {}, 'Nisannu ', shift);
+  const anchors = element('input', { type: 'checkbox' });
+  const eighth = element('input', { type: 'checkbox' });
+  const filter = element(
+    'select',
+    { class: 'tablet-shift', 'aria-label': 'Evidence' },
+    ...(
+      [
+        ['all', 'All records'],
+        ['moon', 'Lunar positions'],
+        ['planet', 'Planetary positions'],
+        ['lunar six', 'Lunar timings'],
+        ['leap', 'Calendar'],
+      ] as const
+    ).map(([value, label]) => element('option', { value }, label)),
+  );
+  const dates = element('p', { class: 'famous-intro' });
   const presets = [568, 588].map((bce) => {
     const preset = element(
       'button',
@@ -60,6 +83,7 @@ export function createTabletPanel(handlers: TabletHandlers): TabletPanel {
       `${String(bce)} BCE`,
     );
     preset.addEventListener('click', () => {
+      anchors.checked = false;
       year.value = String(bce);
       shift.value = '0';
       run();
@@ -72,6 +96,15 @@ export function createTabletPanel(handlers: TabletHandlers): TabletPanel {
     role: 'status',
   });
   const list = element('ul', { class: 'famous-list tablet-list' });
+  const guideButton = element(
+    'button',
+    { type: 'button', class: 'tablet-preset' },
+    'Start here · When was Jerusalem destroyed?',
+  );
+  guideButton.addEventListener('click', () => {
+    dialog.close();
+    handlers.guide();
+  });
   const dialog = element(
     'dialog',
     { class: 'famous-dialog tablet-dialog', 'aria-labelledby': 'tablet-title' },
@@ -81,42 +114,114 @@ export function createTabletPanel(handlers: TabletHandlers): TabletPanel {
       element('h2', { id: 'tablet-title' }, 'VAT 4956: Nebuchadnezzar’s year 37'),
       close,
     ),
+    element('div', { class: 'tablet-controls' }, guideButton),
     element(
       'p',
       { class: 'famous-intro' },
-      'An astronomical diary from Babylon (Sachs & Hunger, Astronomical Diaries I, No. −567). Pick the year its year 37 began in, and each record is set beside the sky computed for that date, seen from Babylon. A position fits when its direction is right and, where a distance is given, within a cubit (2.2°); a timing fits within 2 UŠ (8 minutes) or a fifth. The Moon alone repeats every 19 years; the planets tell years apart. A Babylonian day began at sunset, so an evening record of “the 18th” shows on the 17th in the date line, which counts from midnight.',
+      'Which year fits the diary from Babylon? Choose a spring, then open a record to see the sky. Dates use the Julian calendar. Each night begins at the previous sunset.',
+    ),
+    element(
+      'details',
+      { class: 'tablet-notes' },
+      element('summary', {}, 'Which observations can we test?'),
+      element(
+        'p',
+        {},
+        'We check six Moon positions, seven planet positions, seven time intervals and one calendar clue. Some lines are damaged or name a whole constellation. The count depends on which readings we accept.',
+      ),
+      element(
+        'p',
+        {},
+        element(
+          'a',
+          {
+            href: 'https://www.caeno.org/pdf/F019_Translation.pdf',
+            target: '_blank',
+            rel: 'noopener noreferrer',
+          },
+          'Sachs & Hunger, diary −567 (PDF)',
+        ),
+        ' prints night 9 on line 3 and suggests 8. Try both. On line 8 we test only direction, though the translation gives four cubits. On line 11 the linked translation places Venus below Regulus, while the baseline tests above. For reverse 7′ we take the closest result across nights 7–15.',
+      ),
+      element(
+        'p',
+        {},
+        'Positions test the stated axis only. Positive values point the way the text says. Δ is computed minus recorded. A fit requires the right direction and a difference within one cubit (2.2°). Timings allow 2 UŠ (8 minutes) or 20%, whichever is larger. These are scoring limits, not measured errors.',
+      ),
+      element(
+        'p',
+        {},
+        'We use 30 minutes after sunset at dusk, 90 minutes for evening and 30 minutes before sunrise for morning positions. Line 12 pairs Mars and Mercury against a partly restored star name. Line 17 calls the eclipse omitted. We do not count it as an observed position.',
+      ),
+      element(
+        'p',
+        {},
+        'The diary dates year 37. Connecting it to Jerusalem’s destruction requires separate historical evidence.',
+      ),
     ),
     element(
       'div',
       { class: 'tablet-controls' },
-      element('label', {}, 'Year 37 began in spring of ', year, ' BCE'),
-      element('label', {}, 'Nisannu ', shift),
+      customYear,
+      customShift,
       element('span', { class: 'tablet-presets' }, ...presets),
     ),
+    element(
+      'div',
+      { class: 'tablet-controls' },
+      element('label', {}, anchors, ' Start Nisannu at sunset on 2 May 588 BCE'),
+      element('label', {}, eighth, ' Try night 8 instead of 9 on line 3'),
+      element('label', {}, 'Evidence ', filter),
+    ),
+    dates,
     summary,
     list,
   );
 
   let asked = 0;
   function run(): void {
-    const bce = Number(year.value);
-    if (!Number.isInteger(bce)) return;
     const ask = ++asked;
-    summary.textContent = 'Computing the sky…';
+    customYear.hidden = customShift.hidden = anchors.checked;
+    const bce = anchors.checked ? 588 : Number(year.value);
     list.replaceChildren();
-    handlers.check(bce, Number(shift.value)).then(
-      (verdicts) => {
+    dates.textContent = '';
+    if (!Number.isInteger(bce) || bce < 540 || bce > 620) {
+      summary.textContent = 'Enter a year from 620 to 540 BCE.';
+      return;
+    }
+    const study = investigation(bce, Number(shift.value), {
+      anchors: anchors.checked,
+      eighth: eighth.checked,
+      filter: filter.value,
+    });
+    const starts = study.candidate.months
+      .filter((m) => m.name === 'Nisannu' || m.name === 'Simanu')
+      .map((m) => m.name + ' ' + civilDateText(m.start - 1))
+      .join(' · ');
+    dates.textContent =
+      'At sunset · ' +
+      starts +
+      (anchors.checked
+        ? ' · This alternative calendar covers these two months only. We exclude the assumed leap month from the score.'
+        : '');
+    summary.textContent = 'Computing the sky…';
+    handlers
+      .sky()
+      .then((sky) => {
         if (ask !== asked) return;
-        show(bce, verdicts);
-      },
-      (error: unknown) => {
+        show(bce, study.check(sky), sky);
+      })
+      .catch((error: unknown) => {
         if (ask !== asked) return;
         summary.textContent = error instanceof Error ? error.message : String(error);
-      },
-    );
+      });
   }
 
-  function show(bce: number, verdicts: readonly Verdict[]): void {
+  function show(bce: number, verdicts: readonly Verdict[], sky: TabletSky): void {
+    if (verdicts.length === 0) {
+      summary.textContent = 'No records of this kind for these dates.';
+      return;
+    }
     const fitting = verdicts.filter(({ fits }) => fits).length;
     summary.textContent = `${String(fitting)} of ${String(verdicts.length)} records fit ${String(bce)}/${String(bce - 1)} BCE.`;
     list.replaceChildren(
@@ -138,7 +243,7 @@ export function createTabletPanel(handlers: TabletHandlers): TabletPanel {
             element(
               'span',
               { class: 'famous-meta' },
-              `${observation.line} · ${when}recorded ${recordedText(verdict)} · computed ${computedText(verdict)} · `,
+              `${observation.line} · ${when}recorded ${recordedText(verdict)} · computed ${computedText(verdict)} · ${reasonText(verdict)} · `,
               mark,
             ),
           ),
@@ -148,7 +253,28 @@ export function createTabletPanel(handlers: TabletHandlers): TabletPanel {
           dialog.close();
           handlers.go(verdict);
         });
-        return element('li', {}, pick);
+        const row = element('li', {}, pick);
+        if (
+          observation.id === 'I-9-moon' &&
+          observation.kind === 'position' &&
+          verdict.date !== null
+        ) {
+          row.append(
+            lineThree(sky, verdict.date, observation.reference, (sample) => {
+              dialog.close();
+              handlers.go(verdict, sample);
+            }),
+          );
+        }
+        if (
+          observation.kind === 'position' &&
+          verdict.date !== null &&
+          observation.days[0] === observation.days[1]
+        ) {
+          const evening = verdict.date - (observation.watch === 'morning' ? 1 : 0);
+          row.append(sensitivityPanel(sky, observation, evening));
+        }
+        return row;
       }),
     );
   }
@@ -158,6 +284,9 @@ export function createTabletPanel(handlers: TabletHandlers): TabletPanel {
     if (asked === 0) run();
   }
   button.addEventListener('click', open);
+  anchors.addEventListener('change', run);
+  eighth.addEventListener('change', run);
+  filter.addEventListener('change', run);
   year.addEventListener('change', run);
   shift.addEventListener('change', run);
   close.addEventListener('click', () => {
@@ -166,5 +295,27 @@ export function createTabletPanel(handlers: TabletHandlers): TabletPanel {
   dialog.addEventListener('click', (event) => {
     if (event.target === dialog) dialog.close();
   });
-  return { button, dialog, open };
+  return {
+    button,
+    dialog,
+    open,
+    openStudy(may) {
+      anchors.checked = may;
+      year.value = may ? '588' : '568';
+      shift.value = '0';
+      eighth.checked = false;
+      filter.value = may ? 'moon' : 'all';
+      guideButton.hidden = true;
+      dialog.addEventListener(
+        'close',
+        () => {
+          guideButton.hidden = false;
+        },
+        { once: true },
+      );
+      dialog.showModal();
+      dialog.scrollTop = 0;
+      run();
+    },
+  };
 }

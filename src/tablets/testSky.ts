@@ -29,5 +29,6 @@ export const testSky: TabletSky = {
   ),
   stars: starsByNumber(skyData.stars),
   deltaT: (jd) => deltaT.seconds(jd),
+  uncertaintySeconds: (jd) => deltaT.uncertaintySeconds(jd),
   place: BABYLON,
 };

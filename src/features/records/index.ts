@@ -5,19 +5,19 @@
  * first time a tablet is checked.
  */
 
-import { loadMoonEphemeris } from '../../astro/moon';
-import { loadSky } from '../../data/sky';
+import { investigations } from './investigations';
 import { horizonMatrix, horizontalOf } from '../../sky/horizon';
 import { LOWEST_LOOK, roundLook } from '../../sky/look';
 import type { SkyMark } from '../../sky/skyScene';
 import { momentAt } from '../../eclipses/describe';
 import { momentJulianDay, type ViewState } from '../../state/viewState';
-import { candidateYear, checkAll, type Verdict, verdictMoment } from './check';
-import { BABYLON, directionOf, starsByNumber, type TabletSky } from '../../tablets/tabletSky';
+import { type Verdict, verdictMoment } from './check';
+import { BABYLON, directionOf, type TabletSky } from '../../tablets/tabletSky';
 import { bodyName, computedText, recordBodies } from './verdictText';
-import { VAT_4956 } from './vat4956';
 import { julianDayNumber } from '../../time/julianDay';
 import { element } from '../../ui/dom';
+import type { TimeSample } from './lineThree';
+import type { Guide } from './guide';
 import { createTabletPanel } from './tabletPanel';
 import type { PartContext } from '../part';
 import './records.css';
@@ -27,13 +27,13 @@ const RECORD_FOV = 40;
 
 /** What the records ask of the rest of the page. */
 export interface RecordsContext extends PartContext {
-  /** ΔT at a moment, seconds. */
   /** Point out bodies in the sky, or none. */
   setSkyMarks(marks: readonly SkyMark[]): void;
 }
 
 export interface RecordsPart {
   /** Opens the tablet's check; shown in the Babylonian calendar. */
+  readonly guide: Guide;
   readonly button: HTMLElement;
   readonly dialog: HTMLElement;
   /** The record being looked at: what it says, whether it fits, and the way back. */
@@ -45,40 +45,25 @@ export interface RecordsPart {
 }
 
 export function mountRecords(context: RecordsContext): RecordsPart {
-  const { base, fetchJson, store } = context;
-  let tabletSkyLoading: Promise<TabletSky> | null = null;
-  function tabletSky(): Promise<TabletSky> {
-    const moon = context.ephemerides.moon();
-    tabletSkyLoading ??= Promise.all([
-      moon === null ? loadMoonEphemeris() : Promise.resolve(moon),
-      context.ephemerides.loadPlanets(),
-      loadSky(`${base}data/sky.json`, fetchJson),
-    ]).then(([loadedMoon, planets, catalogue]) => ({
-      moon: loadedMoon,
-      planets,
-      stars: starsByNumber(catalogue.stars),
-      deltaT: (jd) => context.deltaT().seconds(jd),
-      place: BABYLON,
-    }));
-    tabletSkyLoading.catch(() => {
-      tabletSkyLoading = null;
-    });
-    return tabletSkyLoading;
-  }
-
+  const { store } = context;
+  const { guide, tabletSky } = investigations(context, (may) => {
+    panel.openStudy(may);
+  });
+  let returnToGuide = '';
   const panel = createTabletPanel({
-    async check(bce, shift) {
+    guide: guide.open,
+    async sky() {
       const sky = await tabletSky();
-      const candidate = candidateYear(bce, shift);
-      if (candidate === null) {
-        throw new Error(`No Babylonian months are computed for ${String(bce)} BCE.`);
-      }
       // Let "Computing the sky…" show before the work starts.
       await new Promise((resolve) => setTimeout(resolve, 0));
-      return checkAll(sky, VAT_4956, candidate);
+      return sky;
     },
-    go(verdict) {
-      void goTo(verdict);
+    go(verdict, sample) {
+      if (guide.dialog.open) {
+        returnToGuide = location.hash;
+        guide.dialog.close();
+      }
+      void goTo(verdict, sample);
     },
   });
 
@@ -105,6 +90,11 @@ export function mountRecords(context: RecordsContext): RecordsPart {
   let shown: { readonly verdict: Verdict; readonly sky: TabletSky } | null = null;
   back.addEventListener('click', () => {
     const id = shown?.verdict.observation.id;
+    if (returnToGuide) {
+      history.replaceState(history.state, '', returnToGuide);
+      guide.followLink();
+      returnToGuide = '';
+    }
     panel.open();
     if (id !== undefined) {
       const row = panel.dialog.querySelector<HTMLElement>(`[data-record="${id}"]`);
@@ -112,28 +102,32 @@ export function mountRecords(context: RecordsContext): RecordsPart {
       row?.focus();
     }
   });
-  close.addEventListener('click', () => {
-    clear();
-  });
+  close.addEventListener('click', clear);
 
   function clear(): void {
+    returnToGuide = '';
     shown = null;
     banner.hidden = true;
     context.setSkyMarks([]);
   }
 
   /** Stand in Babylon at the moment of a tablet's record, facing what it describes. */
-  async function goTo(verdict: Verdict): Promise<void> {
+  async function goTo(verdict: Verdict, sample?: TimeSample): Promise<void> {
     const sky = await tabletSky();
-    const moment = verdictMoment(sky, verdict);
+    const moment = sample?.moment ?? verdictMoment(sky, verdict);
     if (moment === null) return;
     const { observation } = verdict;
     shown = { verdict, sky };
     text.textContent = `${observation.line}: ${observation.text}`;
-    mark.className = `tablet-mark ${verdict.fits ? 'fits' : 'misses'}`;
-    mark.textContent = verdict.fits
-      ? `✓ fits: computed ${computedText(verdict)}`
-      : `✗ does not fit: computed ${computedText(verdict)}`;
+    if (sample) {
+      mark.className = 'tablet-mark';
+      mark.textContent = sample.description;
+    } else {
+      mark.className = `tablet-mark ${verdict.fits ? 'fits' : 'misses'}`;
+      mark.textContent = verdict.fits
+        ? `✓ fits: computed ${computedText(verdict)}`
+        : `✗ does not fit: computed ${computedText(verdict)}`;
+    }
     banner.hidden = false;
     const body = observation.kind === 'position' ? observation.body : 'moon';
     const jdTT = julianDayNumber(moment + context.deltaT().seconds(moment) / 86_400);
@@ -154,12 +148,11 @@ export function mountRecords(context: RecordsContext): RecordsPart {
   }
 
   return {
+    guide,
     button: panel.button,
     dialog: panel.dialog,
     banner,
-    open: () => {
-      panel.open();
-    },
+    open: panel.open.bind(panel),
     marks(state) {
       const atBabylon =
         state.location !== null &&

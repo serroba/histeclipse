@@ -36,7 +36,7 @@ import { toScene } from './skyFrame';
 import { SkyFigures } from './skyFigures';
 import { SkyMoon } from './skyMoon';
 import { SkyPlanets, type SkyPlanet } from './skyPlanets';
-import { SkyNames, type SkyMark } from './skyNames';
+import { SkyNames, type SkyGuide, type SkyMark } from './skyNames';
 import { SkyStars } from './skyStars';
 import { pickBody, type SkyBody, type SkyTap } from './skyTap';
 import { SkySun } from './skySun';
@@ -77,7 +77,7 @@ export interface SkyScene {
   /** Pixels covered by panels at the top and bottom; the view is centred between them. */
   setInsets(top: number, bottom: number): void;
   /** Point out named bodies, as a record being checked names them; empty clears them. */
-  setMarks(marks: readonly SkyMark[]): void;
+  setMarks(marks: readonly SkyMark[], guide?: SkyGuide): void;
   /**
    * Called when someone taps the sky (a press that barely moves): with the Sun, the Moon or the
    * planet under the tap, where it stands, or null for the sky itself.
@@ -376,8 +376,8 @@ export function createSkyScene(
       figures.setCulture(next);
       stage.invalidate();
     },
-    setMarks(marks) {
-      names.setMarks(marks);
+    setMarks(marks, guide) {
+      names.setMarks(marks, guide);
       placeLabels();
     },
     setInsets(top, bottom) {

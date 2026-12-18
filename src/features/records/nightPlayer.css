@@ -1,0 +1,276 @@
+.night-player {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  background: #02040a;
+  color: #f3f6ff;
+  font-size: 14px;
+}
+
+.night-field:focus {
+  outline: none;
+}
+
+.night-player :is(button, select) {
+  min-height: 44px;
+  padding: 6px 13px;
+  border: 1px solid #495873;
+  border-radius: 12px;
+  background: #101b30;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.night-player button:hover,
+.night-player [aria-pressed='true'] {
+  border-color: #ffd28b;
+  color: #ffd28b;
+}
+
+.night-player[open] {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  background: #080f1f;
+}
+.night-fields {
+  display: flex;
+  overflow: hidden;
+}
+.night-pane {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+.night-pane:not([hidden]) + .night-pane {
+  border-left: 1px solid #495873;
+}
+.night-caption {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  gap: 4px;
+  padding: 14px 5px 30px;
+  background: linear-gradient(#040916ed, transparent);
+  pointer-events: none;
+  text-align: center;
+  text-shadow: 0 1px 4px black;
+  font-variant-numeric: tabular-nums;
+}
+.night-caption strong,
+.night-top b {
+  color: #ffd28b;
+  font-size: 18px;
+}
+.night-top,
+.night-dock,
+.night-tools {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+.night-top {
+  padding: max(8px, env(safe-area-inset-top)) 0 8px;
+}
+.night-tools {
+  padding: 8px 0;
+}
+.night-dock {
+  width: min(620px, 96%);
+  margin: 0 auto;
+  flex-direction: column;
+  gap: 0;
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
+}
+.night-readout small {
+  color: #acbddd;
+}
+.night-tools button:nth-last-child(-n + 2) {
+  width: 44px;
+  font-size: 20px;
+}
+
+.night-row,
+.night-readout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+}
+
+.night-readout {
+  font-variant-numeric: tabular-nums;
+}
+
+.night-readout span {
+  color: #ffd28b;
+}
+
+.night-row button:first-child {
+  flex: 1;
+  background: #ffda96;
+  color: #122039;
+  font-weight: 700;
+}
+
+.night-dock input {
+  width: 100%;
+  height: 36px;
+  accent-color: #ffcf82;
+  cursor: pointer;
+}
+
+@media (max-width: 540px) {
+  .night-player {
+    font-size: 13px;
+  }
+  .night-player :is(button, select) {
+    padding-inline: 5px;
+  }
+  .night-top,
+  .night-tools,
+  .night-row {
+    gap: 4px;
+  }
+  .night-top b,
+  .night-caption strong {
+    font-size: 15px;
+  }
+}
+@media (max-width: 360px) {
+  .night-top b {
+    display: none;
+  }
+}
+@media (max-height: 480px) {
+  .night-player :is(button, select) {
+    min-height: 32px;
+    padding-block: 2px;
+  }
+  .night-tools,
+  .night-top,
+  .night-caption {
+    padding-block: 3px;
+  }
+  .night-dock {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 97%;
+    column-gap: 12px;
+    padding-bottom: 4px;
+  }
+  .night-dock input {
+    height: 24px;
+  }
+  .night-row {
+    grid-area: 1/2/3/3;
+  }
+}
+
+/* Keep the star name on the opposite side of the two rings in narrow panes. */
+.night-pane .is-mark + .is-mark {
+  margin: 14px 0 0 -72px;
+}
+
+.night-pane .is-mark + .is-mark::before {
+  top: -27px;
+  left: 59px;
+}
+
+.night-pane[data-year='568'] .is-mark + .is-mark {
+  margin-top: -32px;
+}
+
+.night-pane[data-year='568'] .is-mark + .is-mark::before {
+  top: 19px;
+}
+
+.night-clue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 6px 12px 10px;
+  line-height: 1.4;
+  cursor: pointer;
+  background: #0e1c30;
+}
+.night-clue input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: #72e5dc;
+}
+.night-clue b,
+.night-clue small {
+  color: #8ceddf;
+}
+.night-clue small {
+  display: block;
+}
+.night-clue small::before {
+  display: inline-block;
+  width: 26px;
+  margin: 0 6px 3px 0;
+  border-top: 2px dashed;
+  content: '';
+}
+.night-field .sky-guide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: #72e5dc;
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+  fill: none;
+  filter: drop-shadow(0 0 2px #021b24);
+}
+.night-result {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 24px 4px 12px;
+  pointer-events: none;
+  background: linear-gradient(transparent, #030917ed);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 3px #000;
+}
+.night-result strong {
+  color: #ffd28b;
+}
+.night-result[data-fit='true'] strong {
+  color: #8ceddf;
+}
+.hide-tablet :is(.night-result, .sky-guide) {
+  display: none;
+}
+@media (max-height: 480px) {
+  .night-clue {
+    font-size: 12px;
+    padding-block: 2px;
+  }
+  .night-clue small {
+    display: inline;
+    margin-left: 6px;
+  }
+  .night-result {
+    display: flex;
+    justify-content: center;
+    padding-block: 2px;
+    font-size: 12px;
+  }
+}

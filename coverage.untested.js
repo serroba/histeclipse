@@ -45,7 +45,6 @@ export const UNTESTED = [
   'src/features/layersPanel/layersPanel.ts',
   'src/features/moment/index.ts',
   'src/features/records/index.ts',
-  'src/features/records/tabletPanel.ts',
   'src/features/shell/firstView.ts',
   'src/features/shell/input.ts',
   'src/features/shower/airShower.ts',

@@ -282,9 +282,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
   // A tablet's records checked against the sky, and looked at from Babylon (#447).
   const records = mountRecords({
     ...partContext,
-    setSkyMarks: (marks) => {
-      sky.setMarks(marks);
-    },
+    setSkyMarks: sky.setMarks.bind(sky),
   });
   // The famous eclipses, and going to one (#447).
   const famous = mountFamous({
@@ -297,9 +295,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     loaded: () => {
       eclipses.renderSelection(store.get());
     },
-    openTablet: () => {
-      records.open();
-    },
+    openTablet: records.open,
   });
   // The Sun, the Moon, the planets and their moons up close (#449).
   const bodies = mountBodies({
@@ -346,6 +342,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     opener,
     search: texts.search,
     famous: famous.button,
+    investigation: records.guide.open,
     animals: life,
     tree: treeOfLife,
   });
@@ -452,6 +449,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
       famous.dialog,
       texts.search.dialog,
       records.dialog,
+      records.guide.dialog,
       layersPanel.dialog,
       ...explore.dialogs,
       markerCard.dialog,
@@ -556,6 +554,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     SolarCatalog.load(`${base}data/solar/`, fetchJson),
   ]);
   clock.bind(deltaT);
+  records.guide.followLink();
   const sync = createUrlSync(browserUrlWriter(window.location, window.history));
   famous.load();
 

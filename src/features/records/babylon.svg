@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260">
+  <defs>
+    <linearGradient id="dusk" x2="0" y2="1">
+      <stop stop-color="#101c3b"/><stop offset=".5" stop-color="#36497b"/><stop offset=".82" stop-color="#ba7770"/><stop offset="1" stop-color="#ffd387"/>
+    </linearGradient>
+    <radialGradient id="halo"><stop stop-color="#fff5c5" stop-opacity=".23"/><stop offset="1" stop-color="#ffeecc" stop-opacity="0"/></radialGradient>
+    <pattern id="stars" width="237" height="126" patternUnits="userSpaceOnUse">
+      <path stroke="#fff6d8" stroke-linecap="round" d="M18 53h.5m27 49h.4M75 36h.3M98 78h.4M185 83h.5M147 27h.3M197 49h.5M211 110h.2M17 14h.3M79 119h.2M120 60h.4"/>
+      <circle cx="164" cy="57" r="1.25" fill="#b8ddff"/>
+    </pattern>
+    <pattern id="wall" width="17" height="32" patternUnits="userSpaceOnUse"><path fill="#10172b" d="M0 32V16h5V8h7v8h5v16Z"/></pattern>
+    <path id="palm" fill="#090f20" d="M0 0q8-51 2-77l3 1Q14-45 7 0Zm4-74q-18-27-41 2 23-9 41-2-28-7-26 21 12-19 26-21-11-32-29-25 18 5 29 25 2-32 23-27-15 7-23 27 24-28 42 0-21-12-42 0 25-6 25 23-9-16-25-23"/>
+  </defs>
+  <path fill="url(#dusk)" d="M0 0h720v260H0z"/>
+  <path fill="url(#stars)" d="M0 0h720v156H0z"/>
+  <circle cx="480" cy="92" r="88" fill="url(#halo)"/>
+  <path fill="#fff3cb" d="M475 68a24 24 0 1 0 28 31 22 22 0 0 1-28-31"/>
+  <path fill="#fdf7dd" d="M392 103l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/>
+  <path fill="#423651" d="M0 179l85 17 105-13 103 20 76-14 84 7 125-22 142 5v81H0z"/>
+  <path fill="#202441" d="M0 208h132v-13h34v-20h18v-18h24v-21h23v-18h44v18h24v21h22v18h24v20h22v15h88v-11h62v-11h46v14h157v58H0z"/>
+  <path fill="#111931" d="M252 118h23v18h24v21h22v18h24v20h22v18H252z"/>
+  <path stroke="#ac785e" stroke-width="2" d="M208 136h44m-68 21h68m-86 18h86m-120 20h120"/>
+  <path fill="#f3bc77" d="M238 124h4v7h-4zm9 0h4v7h-4z"/>
+  <path fill="url(#wall)" d="M0 200h720v48H0z"/>
+  <path fill="#090f20" d="M0 220h110v12h75v-8h110v12h90v-6h144v-14h191v44H0z"/>
+  <use href="#palm" transform="translate(78 250) scale(1.2)"/><use href="#palm" transform="translate(118 242) scale(.72)"/><use href="#palm" transform="translate(617 240) scale(1.35)"/><use href="#palm" transform="translate(672 238) scale(.85)"/>
+</svg>

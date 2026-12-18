@@ -26,6 +26,7 @@ export interface ExploreContext {
   readonly search: { open(): void };
   /** The famous eclipses' button: Explore lists them under Space (#724). */
   readonly famous: HTMLElement;
+  readonly investigation: () => void;
   /**
    * The animals' finder: its button, as Explore lists an animal's story under Life; and the
    * layers its stories are told through, which end as a destination begins (#1612).
@@ -67,6 +68,14 @@ export function mountExplore(context: ExploreContext): ExplorePart {
       context.opener.query((current) => subjectQuery(layer, current));
     },
     entries: [
+      {
+        id: 'jerusalem',
+        topic: 'people',
+        label: 'Historical investigations',
+        description: 'Compare two dates for a Babylonian diary using the Moon and planets.',
+        questions: ['When was Jerusalem destroyed?'],
+        open: context.investigation,
+      },
       {
         id: 'famous-eclipses',
         topic: 'space',

@@ -1,0 +1,269 @@
+.case-guide {
+  width: min(720px, 94vw);
+  max-width: none;
+  max-height: 92dvh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid #344562;
+  border-radius: 24px;
+  background: #0c1527;
+  color: #f4f4ee;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.case-guide[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.case-guide::backdrop {
+  background: rgb(3 7 17 / 93%);
+}
+
+.case-guide :is(header, footer) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px clamp(16px, 4vw, 36px);
+  color: #b7c7e2;
+  font-size: 14px;
+}
+
+.case-guide header {
+  border-bottom: 1px solid #2b3851;
+}
+
+.case-guide header strong {
+  margin-right: auto;
+  color: #ffd790;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.case-guide footer {
+  border-top: 1px solid #2b3851;
+}
+
+.case-guide button {
+  min-height: 44px;
+  padding: 8px 13px;
+  border: 1px solid #465b7b;
+  border-radius: 12px;
+  color: inherit;
+  background: #15243a;
+  font: inherit;
+  cursor: pointer;
+}
+
+.case-guide button:hover {
+  border-color: #ffce7b;
+}
+
+.case-guide .case-next {
+  margin-left: auto;
+  border-color: #ffd38c;
+  background: #ffd38c;
+  color: #191827;
+  font-weight: 700;
+}
+
+.case-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 26px clamp(20px, 5vw, 46px);
+}
+
+.case-body h1 {
+  margin: 0 0 18px;
+  outline: none;
+  font:
+    500 clamp(30px, 5vw, 44px)/1.1 Georgia,
+    serif;
+  text-wrap: balance;
+}
+
+.case-body p {
+  margin: 14px 0;
+  color: #dfe7f4;
+}
+
+.case-body :is(a, small, label) {
+  display: block;
+  margin-block: 10px;
+  color: #bdd6f8;
+}
+
+.case-body a {
+  text-underline-offset: 4px;
+}
+
+.case-body label {
+  padding: 12px;
+  border-radius: 12px;
+  background: #1d304a;
+  cursor: pointer;
+}
+
+.case-body input {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  accent-color: #ffd38c;
+}
+
+.case-body button {
+  margin: 4px 8px 4px 0;
+}
+
+.case-body blockquote,
+.case-body .case-note {
+  margin: 18px 0 0;
+  padding-left: 16px;
+  border-left: 2px solid #f3bd70;
+  color: #f8d99f;
+}
+
+.case-body blockquote {
+  font:
+    22px/1.45 Georgia,
+    serif;
+}
+
+.case-body small {
+  font:
+    14px/1.45 system-ui,
+    sans-serif;
+}
+
+.case-dates {
+  color: #ffd38c;
+  font-size: 21px;
+}
+
+.case-scene {
+  height: clamp(114px, 21vh, 205px);
+  margin: 0 0 18px;
+  border-radius: 16px;
+  background: url('./babylon.svg') center 66% / cover;
+}
+
+.case-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.case-pair article {
+  padding: 14px 8px;
+  border: 1px solid #374964;
+  border-radius: 14px;
+  background: #101e36;
+  text-align: center;
+}
+
+.case-pair b {
+  display: block;
+  margin-top: 8px;
+  color: #ffda94;
+  font-size: 20px;
+}
+
+.case-pair p {
+  margin-bottom: 0;
+  font-size: 14px;
+}
+
+.case-chart {
+  position: relative;
+  height: 72px;
+  margin: 12px 0;
+  background: linear-gradient(transparent 49%, #415070 50%, transparent 51%), #091124;
+}
+
+.case-chart span {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+
+.case-star {
+  width: 10px;
+  height: 10px;
+  background: #75bbff;
+  clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%);
+}
+
+.case-target {
+  width: 16px;
+  height: 16px;
+  border: 1px solid #ffd38c;
+}
+
+.case-moon {
+  width: 7px;
+  height: 7px;
+  background: white;
+  box-shadow: 0 0 8px white;
+}
+
+@media (max-width: 540px) {
+  .case-guide {
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border: none;
+    border-radius: 0;
+  }
+
+  .case-guide :is(header, footer) {
+    gap: 6px;
+    font-size: 13px;
+  }
+
+  .case-guide footer {
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+  }
+
+  .case-guide button {
+    padding: 7px 10px;
+  }
+
+  .case-body {
+    padding: 20px 16px;
+  }
+
+  .case-pair {
+    gap: 6px;
+    font-size: 14px;
+  }
+}
+
+.night-loading {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(90%, 340px);
+  padding: 18px;
+  border: 1px solid #465b7b;
+  border-radius: 14px;
+  background: #101b30;
+  text-align: center;
+}
+
+.case-body h2 {
+  margin: 22px 0 0;
+  font-size: 19px;
+  line-height: 1.3;
+}
+
+.case-sources summary {
+  margin-top: 16px;
+  padding-block: 10px;
+  color: #bdd6f8;
+  cursor: pointer;
+}

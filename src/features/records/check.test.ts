@@ -19,7 +19,7 @@ const misses = (verdicts: ReturnType<typeof fitted>) =>
   verdicts.filter(({ fits }) => !fits).map(({ observation }) => observation.id);
 
 describe('VAT 4956 against candidate years', () => {
-  it('fits 568/567 BCE in all but the Moon by β Virginis, a known slip', () => {
+  it('fits 568/567 BCE in all but the Moon by β Virginis, a disputed reading', () => {
     expect(misses(fitted(568))).toEqual(['I-9-moon']);
   });
 
@@ -92,4 +92,33 @@ describe('a single check', () => {
     expect(candidateYear(800)).toBeNull();
     expect(candidateYear(568, 1)?.months[0]?.start).toBe(candidate.months[1]?.start);
   });
+});
+
+it('selects the best single day across uncertain date ranges for distances, directions and timings', () => {
+  const candidate = candidateYear(568);
+  if (!candidate) throw new Error('Missing calendar');
+  for (const id of ['I-9-moon', 'II-1-moon', 'I-14-na']) {
+    const line = observation(id);
+    if (line.kind === 'leap') throw new Error('Expected a measurement');
+    const [day] = line.days;
+    const range = check(testSky, { ...line, days: [day - 1, day + 1] }, candidate);
+    expect(range.date).not.toBeNull();
+    expect(range.fits).toBe(true);
+  }
+});
+
+it('does not put a sky marker on a missing sunrise or sunset', () => {
+  const polar = { ...testSky, place: { latitude: 90, longitude: 0 } };
+  const line = observation('I-9-moon');
+  if (line.kind !== 'position') throw new Error('Missing position');
+  for (const watch of ['evening', 'morning'] as const) {
+    expect(
+      verdictMoment(polar, {
+        observation: { ...line, watch },
+        date: -207310,
+        fits: false,
+        computed: null,
+      }),
+    ).toBeNull();
+  }
 });
