@@ -6,11 +6,12 @@ import { element } from '../ui/dom';
 import { journeyLog, readStops, shareLimit, stopAt, type Stop } from './journeyStops';
 
 class Follow extends Event {
-  constructor(
-    readonly stop: Stop,
-    readonly from: string,
-  ) {
+  readonly stop: Stop;
+  readonly from: string;
+  constructor(stop: Stop, from: string) {
     super('life-follow');
+    this.stop = stop;
+    this.from = from;
   }
 }
 export function followStop(stop: Stop, from = ''): void {
