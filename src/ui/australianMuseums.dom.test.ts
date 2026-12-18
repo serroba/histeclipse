@@ -38,11 +38,11 @@ it('requests only the gallery by default and keeps source, record and photo righ
   await vi.waitFor(() => {
     expect(one('[role=status]').textContent).toContain('1–12');
   });
-  expect(fetchJson).toHaveBeenCalledTimes(2);
+  expect(fetchJson).toHaveBeenCalledTimes(3);
   expect(fetchJson).toHaveBeenCalledWith('public/data/australian-fossils/illustrated.json');
   expect(one('.au-grid').textContent).toContain('McCurry');
   expect(one('.au-grid').textContent).toContain('Patagotitan');
-  expect(one('.au-grid').textContent).toContain('Arackar');
+  expect(one('.au-grid').textContent).toContain('Lucy');
   one('nav button:last-child').click();
   expect(one('[role=status]').textContent).toContain('13–24');
   one('nav button:first-of-type').click();
@@ -178,16 +178,18 @@ it('keeps unillustrated records searchable and caches the full catalogue when sw
   const fetchJson = vi.fn((url: string) =>
     Promise.resolve(
       Response.json(
-        url.endsWith('atlas.json')
-          ? { ...header, occurrences: [] }
-          : url.includes('world-fossils')
-            ? { ...header, records: [] }
-            : {
-                ...header,
-                entries: [[7, 'P 7', 0]],
-                descriptions: [['Skull', '', '', '', 'Specimen', zero]],
-                media: {},
-              },
+        url.endsWith('museums.json')
+          ? { ...header, names: {} }
+          : url.endsWith('atlas.json')
+            ? { ...header, occurrences: [] }
+            : url.includes('world-fossils')
+              ? { ...header, records: [] }
+              : {
+                  ...header,
+                  entries: [[7, 'P 7', 0]],
+                  descriptions: [['Skull', '', '', '', 'Specimen', zero]],
+                  media: {},
+                },
       ),
     ),
   );
@@ -200,7 +202,7 @@ it('keeps unillustrated records searchable and caches the full catalogue when sw
   await vi.waitFor(() => {
     expect(one('article').textContent).toContain('P 7');
   });
-  expect(fetchJson).toHaveBeenCalledTimes(3);
+  expect(fetchJson).toHaveBeenCalledTimes(4);
 });
 
 it('links Australian Museum previews, enlarged images and rights to their respective sources', async () => {
@@ -284,8 +286,11 @@ it('retains reported image rights and local files for the published plates', () 
   for (const hit of galleryHits('public/')) {
     const article = hit.render();
     const src = article.querySelector('img')?.getAttribute('src') ?? '';
-    if (!src.startsWith('https://'))
-      expect(readFileSync(src).subarray(0, 2).toString('hex')).toBe('ffd8');
+    if (!src.startsWith('https://')) {
+      const bytes = readFileSync(src);
+      if (src.endsWith('.webp')) expect(bytes.toString('ascii', 8, 12)).toBe('WEBP');
+      else expect(bytes.subarray(0, 2).toString('hex')).toBe('ffd8');
+    }
     if (!src.startsWith('https://'))
       expect(article.querySelector('small a')?.getAttribute('href')).toMatch(
         /^https:\/\/doi\.org\/10\./,
@@ -346,7 +351,7 @@ it('filters by collection country and keeps southern hemisphere museums on the w
   expect(one('.au-grid').textContent).toContain('Arackar');
   expect(one('article .source-direct').getAttribute('href')).toContain('Arackar_vetrebrae');
   expect(one('article small').textContent).toContain('Mediabanco Agencia');
-  expect(fetchJson).toHaveBeenCalledTimes(2);
+  expect(fetchJson).toHaveBeenCalledTimes(3);
   one('.au-regions button:nth-child(2)').click();
   await vi.waitFor(() => {
     expect(one('.au-grid').textContent).toContain('Stegouros');
@@ -405,4 +410,39 @@ it('maps every collection country once and resolves gallery holders', () => {
   expect(Object.values(regions).flat().sort()).toEqual(countries);
   for (const hit of galleryHits('public/')) expect(countryOf(hit.code)).not.toBe('');
   expect(countryOf('Kronosaurus Korner')).toBe('Australia');
+});
+
+it('shows early hominins and separates Olduvai casts from Tanzanian holdings', async () => {
+  openAustralianMuseums(context);
+  one('.au-regions button:nth-child(3)').click();
+  await vi.waitFor(() => {
+    expect(one('.au-grid').textContent).toContain('Lucy');
+  });
+  expect(one('.au-grid').textContent).toContain('Turkana Boy');
+  change('select[aria-label="Collection country"]', 'Tanzania');
+  await vi.waitFor(() => {
+    expect(one('.au-grid').textContent).toContain('OH 65');
+  });
+  expect(one('.au-grid').textContent).toContain('Laetoli');
+  expect(one('.au-grid').textContent).toContain('skull cast');
+  expect(one('.au-grid').textContent).not.toContain('Lucy');
+  one('button[aria-label="Arusha"]').click();
+  await vi.waitFor(() => {
+    expect(one('article h3 a').getAttribute('href')).toBe(
+      'https://olduvai-paleo.org/specimen/oh-65/',
+    );
+  });
+  expect(one('article').textContent).toContain('Upper jaw');
+});
+
+it('shows credited Life specimens alongside gallery photos in New Haven', async () => {
+  openAustralianMuseums(context);
+  change('select[aria-label="Museum city"]', 'New Haven');
+  await vi.waitFor(() => {
+    expect(one('.au-grid .life-museum-held').textContent).toContain('Yale');
+  });
+  expect(one('.life-museum .source-direct').getAttribute('href')).toMatch(/^https:/);
+  expect(one('.life-museum-credit').getAttribute('href')).toContain('creativecommons.org');
+  expect(one('.life-museum a[href*="gbif.org/occurrence/"]')).toBeTruthy();
+  expect(one('.au-grid').textContent).toContain('Brontosaurus');
 });

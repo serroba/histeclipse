@@ -12,7 +12,7 @@ import { DATED_GROUPS, loadLifeDated, type LifeDated } from './lifeDated';
 import { loadLifeDoorReadings, type LifeDoorReadings } from './lifeDoorReadings';
 import { loadLifeDoors, type LifeDoors } from './lifeDoors';
 import { LIVING_GROUPS, loadLifeLiving, type LifeLiving } from './lifeLiving';
-import { loadLifeMuseums, type LifeMuseums } from './lifeMuseums';
+import { loadLifeMuseums, type LifeMuseums } from '../../data/lifeMuseums';
 import { loadLifePictures, type LifePictures } from './lifePictures';
 import { loadLifeSpread, type LifeSpread } from './lifeSpread';
 

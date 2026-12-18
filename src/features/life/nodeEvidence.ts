@@ -20,9 +20,9 @@ import {
   type DatedRange,
   type LifeDated,
 } from './lifeDated';
-import { loadLifeMuseums } from './lifeMuseums';
+import { loadLifeMuseums } from '../../data/lifeMuseums';
 import { loadLifePictures, silhouetteCredit, type LifePictures } from './lifePictures';
-import { museumPhotos } from './museumParts';
+import { museumPhotos } from '../../ui/museumParts';
 import { kinSilhouette, leadPicture, silhouetteLink } from './pictures';
 
 type Evidence = (lines: Lineages, node: Lineage) => Promise<FossilDetails | null>;

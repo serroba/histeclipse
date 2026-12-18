@@ -118,9 +118,6 @@
   flex-basis: 100%;
 }
 
-.life-finder .famous-intro[hidden] + .life-search-collections {
-  display: none;
-}
 .life-finder .life-search-collections {
   margin: 0 14px 8px;
   padding: 8px 12px;

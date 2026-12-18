@@ -7,10 +7,10 @@
 
 import type { LifeData, LifeNode, LifeSite } from '../../data/lifeStories';
 import { element } from '../../ui/dom';
-import type { LifeMuseums } from './lifeMuseums';
+import type { LifeMuseums } from '../../data/lifeMuseums';
 import { silhouetteCredit, type LifePictures } from './lifePictures';
 import type { Mark } from './marks';
-import { museumPhotos } from './museumParts';
+import { museumPhotos } from '../../ui/museumParts';
 import { button } from './panelParts';
 import { kinSilhouette, leadPicture, silhouetteLink, type KinSilhouette } from './pictures';
 import { counted, listed, plainName } from './words';

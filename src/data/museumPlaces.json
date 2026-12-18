@@ -321,7 +321,10 @@
     "lon": 4.47,
     "name": "Naturalis Biodiversity Center",
     "codes": ["RGM"],
-    "url": "https://www.naturalis.nl/en/over-ons/media-onze-experts-beantwoorden-graag-alle-persvragen/persdossier-naturalis-t-rex"
+    "url": "https://www.naturalis.nl/en/over-ons/media-onze-experts-beantwoorden-graag-alle-persvragen/persdossier-naturalis-t-rex",
+    "publishers": {
+      "Naturalis Biodiversity Center": "RGM"
+    }
   },
   {
     "country": "United Kingdom",
@@ -339,7 +342,10 @@
     "lon": 2.36,
     "name": "Muséum national d’histoire naturelle · Galerie de Paléontologie",
     "codes": ["MNHN"],
-    "url": "https://www.mnhn.fr/fr/galerie-de-paleontologie-et-d-anatomie-comparee"
+    "url": "https://www.mnhn.fr/fr/galerie-de-paleontologie-et-d-anatomie-comparee",
+    "publishers": {
+      "MNHN - Museum national d'Histoire naturelle": "MNHN"
+    }
   },
   {
     "country": "Italy",
@@ -430,5 +436,565 @@
     "name": "Manchester Museum",
     "codes": ["MANCH"],
     "url": "https://www.museum.manchester.ac.uk/galleries/fossils-and-dinosaurs"
+  },
+  {
+    "country": "Tanzania",
+    "city": "Olduvai Gorge",
+    "lat": -2.997,
+    "lon": 35.351,
+    "codes": ["OLD"],
+    "name": "Olduvai Gorge Museum",
+    "url": "https://www.ngorongorocrater.org/oldupai.html"
+  },
+  {
+    "country": "Tanzania",
+    "city": "Dar es Salaam",
+    "lat": -6.816,
+    "lon": 39.294,
+    "codes": ["NMT"],
+    "name": "National Museum of Tanzania · Museum and House of Culture",
+    "url": "https://www.nmt.go.tz/pages/museum-and-house-of-culture"
+  },
+  {
+    "country": "Tanzania",
+    "city": "Arusha",
+    "lat": -3.37,
+    "lon": 36.696,
+    "codes": ["NNHMA"],
+    "name": "National Natural History Museum · Human Evolution Gallery",
+    "url": "https://www.nmt.go.tz/pages/national-natural-history-museum"
+  },
+  {
+    "country": "Kenya",
+    "city": "Nairobi",
+    "lat": -1.274,
+    "lon": 36.814,
+    "codes": ["NMK"],
+    "name": "Nairobi National Museum",
+    "url": "https://museums.or.ke/turkana-boy-kenyas-eternal-ambassador/"
+  },
+  {
+    "country": "Ethiopia",
+    "city": "Addis Ababa",
+    "lat": 9.038,
+    "lon": 38.762,
+    "codes": ["NME"],
+    "name": "National Museum of Ethiopia",
+    "url": "https://artsandculture.google.com/story/ygVREVFi46uRrA"
+  },
+  {
+    "country": "South Africa",
+    "city": "Pretoria",
+    "lat": -25.75,
+    "lon": 28.19,
+    "codes": ["DIT"],
+    "name": "Ditsong National Museum of Natural History",
+    "url": "https://ditsong.org.za/en/our-museums/ditsong-national-museum-of-natural-history/"
+  },
+  {
+    "country": "South Africa",
+    "city": "Cape Town",
+    "lat": -33.93,
+    "lon": 18.416,
+    "codes": ["IZIKO"],
+    "name": "Iziko South African Museum",
+    "url": "https://www.iziko.org.za/exhibitions/stone-bones-of-the-ancient-karoo/"
+  },
+  {
+    "country": "Egypt",
+    "city": "Wadi Al-Hitan",
+    "lat": 29.27,
+    "lon": 30.04,
+    "codes": ["WAH"],
+    "name": "Wadi Al-Hitan · Whale Valley open-air site",
+    "url": "https://whc.unesco.org/en/list/1186"
+  },
+  {
+    "country": "Malawi",
+    "city": "Karonga",
+    "lat": -9.93,
+    "lon": 33.93,
+    "codes": ["CMCK"],
+    "name": "Cultural and Museum Centre Karonga",
+    "url": "https://www.warmheartofmalawi.org/"
+  },
+  {
+    "country": "United States",
+    "city": "Pittsburgh",
+    "lat": 40.44,
+    "lon": -79.95,
+    "codes": ["CM"],
+    "name": "Carnegie Museum of Natural History",
+    "url": "https://carnegiemnh.org/house-dippy-built/"
+  },
+  {
+    "country": "United States",
+    "city": "Bozeman",
+    "lat": 45.66,
+    "lon": -111.05,
+    "codes": ["MOR"],
+    "name": "Museum of the Rockies",
+    "url": "https://museumoftherockies.org/exhibitions/siebel-dinosaur-complex"
+  },
+  {
+    "country": "United States",
+    "city": "Houston",
+    "lat": 29.72,
+    "lon": -95.39,
+    "codes": ["HMNS"],
+    "name": "Houston Museum of Natural Science",
+    "url": "https://www.hmns.org/exhibits/morian-hall-of-paleontology/"
+  },
+  {
+    "country": "United States",
+    "city": "Salt Lake City",
+    "lat": 40.76,
+    "lon": -111.82,
+    "codes": ["UMNH"],
+    "name": "Natural History Museum of Utah",
+    "url": "https://nhmu.utah.edu/exhibitions/past-worlds"
+  },
+  {
+    "country": "United States",
+    "city": "Jensen",
+    "lat": 40.44,
+    "lon": -109.301,
+    "codes": ["DINO"],
+    "name": "Dinosaur National Monument · Quarry Exhibit Hall",
+    "url": "https://www.nps.gov/dino/planyourvisit/quarry-exhibit-hall.htm"
+  },
+  {
+    "country": "United States",
+    "city": "Dallas",
+    "lat": 32.79,
+    "lon": -96.8,
+    "codes": ["DMNH"],
+    "name": "Perot Museum of Nature and Science",
+    "url": "https://www.perotmuseum.org/exhibits/halls/life-then-and-now-hall/"
+  },
+  {
+    "country": "Canada",
+    "city": "Drumheller",
+    "lat": 51.48,
+    "lon": -112.79,
+    "codes": ["TMP"],
+    "name": "Royal Tyrrell Museum of Palaeontology",
+    "url": "https://www.tyrrellmuseum.com/whats_on/exhibits/dinosaur_hall"
+  },
+  {
+    "country": "Canada",
+    "city": "Toronto",
+    "lat": 43.667,
+    "lon": -79.394,
+    "codes": ["ROM"],
+    "name": "Royal Ontario Museum",
+    "url": "https://www.rom.on.ca/whats-on/galleries/james-and-louise-temerty-galleries-age-dinosaurs"
+  },
+  {
+    "country": "Canada",
+    "city": "Regina",
+    "lat": 50.44,
+    "lon": -104.62,
+    "codes": ["RSM"],
+    "name": "Royal Saskatchewan Museum",
+    "url": "https://royalsaskmuseum.ca/visit/exhibits/scotty-the-trex"
+  },
+  {
+    "country": "Mexico",
+    "city": "Saltillo",
+    "lat": 25.41,
+    "lon": -100.96,
+    "codes": ["MUDE"],
+    "name": "Museo del Desierto",
+    "url": "https://www.museodeldesierto.org/"
+  },
+  {
+    "country": "Peru",
+    "city": "Lima",
+    "lat": -12.084,
+    "lon": -77.035,
+    "codes": ["MUSM"],
+    "name": "Museo de Historia Natural · Universidad Nacional Mayor de San Marcos",
+    "url": "https://museohn.unmsm.edu.pe/"
+  },
+  {
+    "country": "Colombia",
+    "city": "Villa de Leyva",
+    "lat": 5.63,
+    "lon": -73.56,
+    "codes": ["FOSIL"],
+    "name": "Museo Comunitario El Fósil",
+    "url": "https://villadeleyva-boyaca.gov.co/MiMunicipio/Paginas/Sitios-de-Interes.aspx"
+  },
+  {
+    "country": "Brazil",
+    "city": "Rio de Janeiro",
+    "lat": -22.91,
+    "lon": -43.23,
+    "codes": ["MNRJ"],
+    "name": "Museu Nacional · Universidade Federal do Rio de Janeiro",
+    "url": "https://dgp.museunacional.ufrj.br/extensao_exposicoes.html"
+  },
+  {
+    "country": "Japan",
+    "city": "Katsuyama",
+    "lat": 36.08,
+    "lon": 136.506,
+    "codes": ["FPDM"],
+    "name": "Fukui Prefectural Dinosaur Museum",
+    "url": "https://www.dinosaur.pref.fukui.jp/en/exhibition.html"
+  },
+  {
+    "country": "Japan",
+    "city": "Tokyo",
+    "lat": 35.716,
+    "lon": 139.776,
+    "codes": ["NSMT"],
+    "name": "National Museum of Nature and Science",
+    "url": "https://www.kahaku.go.jp/english/?lang=en"
+  },
+  {
+    "country": "China",
+    "city": "Zigong",
+    "lat": 29.4,
+    "lon": 104.81,
+    "codes": ["ZDM"],
+    "name": "Zigong Dinosaur Museum",
+    "url": "https://www.travelchinaguide.com/attraction/sichuan/chengdu/dinosaur-museum.htm"
+  },
+  {
+    "country": "Thailand",
+    "city": "Kalasin",
+    "lat": 16.69,
+    "lon": 103.52,
+    "codes": ["SDM"],
+    "name": "Sirindhorn Museum",
+    "url": "https://e-service.dmr.go.th/smks/"
+  },
+  {
+    "country": "India",
+    "city": "Kolkata",
+    "lat": 22.56,
+    "lon": 88.35,
+    "codes": ["IMK"],
+    "name": "Indian Museum",
+    "url": "https://indianmuseumkolkata.org/gallery/invertebrate-fossil-gallery/"
+  },
+  {
+    "country": "India",
+    "city": "Raiyoli",
+    "lat": 23.13,
+    "lon": 73.33,
+    "codes": ["BDFP"],
+    "name": "Balasinor Dinosaur Museum",
+    "url": "https://gujarattourism.com/central-zone/mahisagar/balasinor-dinosaur-fossil-park.html"
+  },
+  {
+    "country": "Singapore",
+    "city": "Singapore",
+    "lat": 1.3,
+    "lon": 103.77,
+    "codes": ["LKCNHM"],
+    "name": "Lee Kong Chian Natural History Museum",
+    "url": "https://lkcnhm.nus.edu.sg/"
+  },
+  {
+    "country": "Russia",
+    "city": "Moscow",
+    "lat": 55.62,
+    "lon": 37.51,
+    "codes": ["PIN"],
+    "name": "Orlov Paleontological Museum",
+    "url": "https://www.paleo.ru/museum-en/"
+  },
+  {
+    "country": "New Zealand",
+    "city": "Wellington",
+    "lat": -41.29,
+    "lon": 174.78,
+    "codes": ["MNZ"],
+    "name": "Museum of New Zealand Te Papa Tongarewa",
+    "url": "https://guide.tepapa.govt.nz/exhibitions/moa/"
+  },
+  {
+    "country": "New Zealand",
+    "city": "Auckland",
+    "lat": -36.86,
+    "lon": 174.78,
+    "codes": ["AWMM"],
+    "name": "Auckland War Memorial Museum",
+    "url": "https://www.aucklandmuseum.com/discover/collections/topics/tale-of-the-giant-moa"
+  },
+  {
+    "country": "New Zealand",
+    "city": "Christchurch",
+    "lat": -43.53,
+    "lon": 172.63,
+    "codes": ["CMNZ"],
+    "name": "Canterbury Museum",
+    "url": "https://www.canterburymuseum.com/explore/our-stories/a-big-birds-egg"
+  },
+  {
+    "country": "Spain",
+    "city": "Teruel",
+    "lat": 40.33,
+    "lon": -1.086,
+    "codes": ["DPT"],
+    "name": "Dinópolis",
+    "url": "https://www.dinopolis.com/"
+  },
+  {
+    "country": "United States",
+    "city": "Tuscaloosa",
+    "lat": 33.21,
+    "lon": -87.54,
+    "codes": ["ALM"],
+    "name": "Alabama Museum of Natural History",
+    "url": "https://amnh.ua.edu/",
+    "publishers": {
+      "Alabama Museum of Natural History": "ALM"
+    }
+  },
+  {
+    "country": "United States",
+    "city": "Berkeley",
+    "lat": 37.87,
+    "lon": -122.26,
+    "codes": ["UCMP"],
+    "name": "Berkeley Natural History Museums",
+    "url": "https://bnhm.berkeley.edu/",
+    "publishers": {
+      "Berkeley Natural History Museums": "UCMP"
+    }
+  },
+  {
+    "country": "Canada",
+    "city": "Ottawa",
+    "lat": 45.41,
+    "lon": -75.69,
+    "codes": ["CMN"],
+    "name": "Canadian Museum of Nature",
+    "url": "https://nature.ca/en/visit-us/whats-on/listing/fossil-gallery/",
+    "publishers": {
+      "Canadian Museum of Nature": "CMN"
+    }
+  },
+  {
+    "country": "United States",
+    "city": "Chicago",
+    "lat": 41.866,
+    "lon": -87.617,
+    "codes": ["FMNH"],
+    "name": "Field Museum",
+    "url": "https://www.fieldmuseum.org/collection-item-iconic/sue",
+    "publishers": {
+      "Field Museum": "FMNH"
+    }
+  },
+  {
+    "country": "Finland",
+    "city": "Helsinki",
+    "lat": 60.17,
+    "lon": 24.93,
+    "codes": ["LUOMUS"],
+    "name": "Finnish Museum of Natural History",
+    "url": "https://www.helsinki.fi/en/luomus",
+    "publishers": {
+      "Finnish Museum of Natural History - Geosciences Unit": "LUOMUS",
+      "Finnish Museum of Natural History - Zoology Unit": "LUOMUS"
+    }
+  },
+  {
+    "country": "United States",
+    "city": "Gainesville",
+    "lat": 29.636,
+    "lon": -82.37,
+    "codes": ["FLMNH"],
+    "name": "Florida Museum of Natural History",
+    "url": "https://www.floridamuseum.ufl.edu/",
+    "publishers": {
+      "Florida Museum of Natural History": "FLMNH"
+    }
+  },
+  {
+    "country": "United States",
+    "city": "Hays",
+    "lat": 38.89,
+    "lon": -99.3,
+    "codes": ["FHSM"],
+    "name": "Fort Hays Sternberg Museum of Natural History",
+    "url": "https://sternberg.fhsu.edu/",
+    "publishers": {
+      "Fort Hays Sternberg Museum of Natural History": "FHSM"
+    }
+  },
+  {
+    "country": "United States",
+    "city": "Cambridge",
+    "lat": 42.38,
+    "lon": -71.12,
+    "codes": ["MCZ"],
+    "name": "Museum of Comparative Zoology, Harvard University",
+    "url": "https://mcz.harvard.edu/",
+    "publishers": {
+      "Museum of Comparative Zoology, Harvard University": "MCZ"
+    }
+  },
+  {
+    "country": "Luxembourg",
+    "city": "Luxembourg",
+    "lat": 49.61,
+    "lon": 6.14,
+    "codes": ["MNHNL"],
+    "name": "National Museum of Natural History Luxembourg",
+    "url": "https://www.mnhn.lu",
+    "publishers": {
+      "National Museum of Natural History Luxembourg": "MNHNL"
+    }
+  },
+  {
+    "country": "Bulgaria",
+    "city": "Sofia",
+    "lat": 42.7,
+    "lon": 23.33,
+    "codes": ["NMNHS"],
+    "name": "National Museum of Natural History, Bulgarian Academy of Sciences",
+    "url": "https://www.nmnhs.com",
+    "publishers": {
+      "National Museum of Natural History, Bulgarian Academy of Sciences": "NMNHS"
+    }
+  },
+  {
+    "country": "United States",
+    "city": "Washington, DC",
+    "lat": 38.89,
+    "lon": -77.026,
+    "codes": ["USNM"],
+    "name": "Smithsonian National Museum of Natural History",
+    "url": "https://naturalhistory.si.edu/exhibits/david-h-koch-hall-fossils-deep-time",
+    "publishers": {
+      "National Museum of Natural History, Smithsonian Institution": "USNM"
+    }
+  },
+  {
+    "country": "Netherlands",
+    "city": "Rotterdam",
+    "lat": 51.91,
+    "lon": 4.47,
+    "codes": ["NMR"],
+    "name": "Natural History Museum Rotterdam",
+    "url": "https://www.hetnatuurhistorisch.nl/",
+    "publishers": {
+      "Natural History Museum Rotterdam": "NMR"
+    }
+  },
+  {
+    "country": "United States",
+    "city": "Los Angeles",
+    "lat": 34.02,
+    "lon": -118.29,
+    "codes": ["LACM", "LACBREA"],
+    "name": "Natural History Museum of Los Angeles County",
+    "url": "https://nhm.org/dinohall",
+    "publishers": {
+      "Natural History Museum of Los Angeles County": "LACM"
+    }
+  },
+  {
+    "country": "United States",
+    "city": "Albuquerque",
+    "lat": 35.1,
+    "lon": -106.67,
+    "codes": ["NMMNH", "UNMP"],
+    "name": "New Mexico Museum of Natural History and Science",
+    "url": "https://nmnaturalhistory.org",
+    "publishers": {
+      "New Mexico Museum of Natural History and Science": "NMMNH",
+      "University of New Mexico Paleontology Collections (UNMP)": "UNMP"
+    }
+  },
+  {
+    "country": "United States",
+    "city": "Ithaca",
+    "lat": 42.47,
+    "lon": -76.54,
+    "codes": ["PRI"],
+    "name": "Paleontological Research Institution",
+    "url": "https://www.priweb.org/",
+    "publishers": {
+      "Paleontological Research Institution": "PRI"
+    }
+  },
+  {
+    "country": "Germany",
+    "city": "Munich",
+    "lat": 48.15,
+    "lon": 11.56,
+    "codes": ["SNSB"],
+    "name": "Staatliche Naturwissenschaftliche Sammlungen Bayerns",
+    "url": "https://www.snsb.de",
+    "publishers": {
+      "Staatliche Naturwissenschaftliche Sammlungen Bayerns": "SNSB"
+    }
+  },
+  {
+    "country": "Sweden",
+    "city": "Stockholm",
+    "lat": 59.37,
+    "lon": 18.05,
+    "codes": ["NRM"],
+    "name": "Swedish Museum of Natural History",
+    "url": "https://www.nrm.se/en",
+    "publishers": {
+      "Swedish Museum of Natural History": "NRM"
+    }
+  },
+  {
+    "country": "United States",
+    "city": "Austin",
+    "lat": 30.39,
+    "lon": -97.73,
+    "codes": ["NPL"],
+    "name": "Jackson School Museum of Earth History · University of Texas at Austin",
+    "url": "https://www.jsg.utexas.edu/npl/",
+    "publishers": {
+      "The Non-vertebrate Paleontology Laboratory, Jackson School Museum of Earth History, University of Texas at Austin": "NPL"
+    }
+  },
+  {
+    "country": "Netherlands",
+    "city": "Utrecht",
+    "lat": 52.084,
+    "lon": 5.126,
+    "codes": ["UMU"],
+    "name": "University Museum Utrecht",
+    "url": "https://umu.nl/",
+    "publishers": {
+      "University Museum Utrecht": "UMU"
+    }
+  },
+  {
+    "country": "United States",
+    "city": "Martinsville",
+    "lat": 36.68,
+    "lon": -79.87,
+    "codes": ["VMNH"],
+    "name": "Virginia Museum of Natural History",
+    "url": "https://www.vmnh.net/",
+    "publishers": {
+      "Virginia Museum of Natural History": "VMNH"
+    }
+  },
+  {
+    "country": "United States",
+    "city": "New Haven",
+    "lat": 41.316,
+    "lon": -72.92,
+    "codes": ["YPM"],
+    "name": "Yale Peabody Museum",
+    "url": "https://peabody.yale.edu/",
+    "publishers": {
+      "Yale University Peabody Museum": "YPM"
+    }
   }
 ]

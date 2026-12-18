@@ -64,6 +64,8 @@ it('keeps the museum catalogue and the GBIF record with each photo, even outside
   const related = root?.querySelector('.life-collection');
   expect(related?.textContent).toContain('From the same genus');
   const next = related?.querySelector<HTMLButtonElement>('.life-next-view');
+  expect(related?.textContent).toContain('SUE');
+  next?.click();
   expect(related?.textContent).toContain('Trix');
   expect(related?.textContent).toContain('AbstractionBlue');
   next?.click();
@@ -73,7 +75,11 @@ it('keeps the museum catalogue and the GBIF record with each photo, even outside
   next?.click();
   expect(related?.querySelector('img')?.alt).toContain('New York');
   expect(related?.textContent).toContain('Eqdoktor');
-  related?.querySelector<HTMLButtonElement>('.life-next-view')?.click();
+  next?.click();
+  expect(related?.textContent).toContain('Scotty');
+  next?.click();
+  expect(related?.textContent).toContain('Rio de Janeiro');
+  next?.click();
   expect(related?.querySelector('img')?.alt).toContain('Brain cast');
   expect(related?.textContent).toContain('Robert Jones');
   expect(related?.textContent).toContain('© Australian Museum');
