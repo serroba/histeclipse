@@ -39,6 +39,7 @@ import { deepChipsOf, mountFeatures } from './features/mounted';
 import type { AppCapabilities, FeatureCore } from './features/feature';
 import { arrivalSearch, welcomeAnchor } from './explore/destinations';
 import { viewOpener } from './explore/open';
+import { mountDiscover } from './features/discover';
 import { createWelcome } from './ui/welcome';
 import { createMarkerCard } from './ui/markerCard';
 import { createViewSwitch } from './ui/viewSwitch';
@@ -464,6 +465,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
       ...telescopeList.elements,
     ],
   });
+  mountDiscover(welcome.root, store, opener);
   parsed.warnings.forEach((warning) => {
     notify(warning);
   });
