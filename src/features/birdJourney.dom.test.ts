@@ -37,7 +37,7 @@ it('uses real views for each leg and keeps a map on the return trip', () => {
     'dinosaurs:tanis-spring',
     'Waimanu',
   ]) {
-    birdGuide(key)[0]?.querySelector('button:last-child')?.click();
+    birdGuide(key)[0]?.querySelector<HTMLButtonElement>('button:last-child')?.click();
   }
   birdGuide('Dromaius')[0]?.querySelector('button')?.click();
   birdGuide('Waimanu')[0]?.querySelectorAll('button')[1]?.click();
