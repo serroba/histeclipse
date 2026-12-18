@@ -1,19 +1,14 @@
-import { DESTINATIONS, TOPICS, type Destination } from '../../explore/destinations';
+import { DESTINATIONS, TOPICS } from '../../explore/destinations';
 import { discoverySearch, type Discover, type Discovery } from '../../explore/discoveries';
-import { frameWords } from '../../explore/frame';
 import { subjectsIn } from '../../explore/subjects';
-import { formatMa } from '../../time/format';
+import { destinationTime } from './catalogue';
 import type { ExploreActions, ExploreEntry } from './explorePanel';
-
-function when(destination: Destination): string {
-  const ma = new URLSearchParams(destination.view).get('ma');
-  return ma === null ? frameWords(destination.frame) : formatMa(Number(ma));
-}
 
 /** A named search can lead straight into a comparison, skipping the observer's first stop. */
 function starts(entry: ExploreEntry): readonly Discovery[] {
   const [first, ...others] = entry.shortcuts ?? [];
-  if (!first) return [{ label: entry.label, terms: entry.questions, open: entry.open }];
+  if (!first)
+    return [{ label: entry.label, detail: entry.action, terms: entry.questions, open: entry.open }];
   return [
     { ...first, terms: [entry.label, ...entry.questions, ...(first.terms ?? [])] },
     ...others,
@@ -28,7 +23,7 @@ export function exploreSearch(
   return discoverySearch(() => {
     const views: Discovery[] = DESTINATIONS.map((destination) => ({
       label: destination.label,
-      detail: when(destination),
+      detail: destinationTime(destination),
       terms: [...destination.questions, ...(destination.searchTerms ?? [])],
       open: () => {
         actions.onDestination(destination);

@@ -18,10 +18,11 @@ import {
 } from '../../explore/destinations';
 import { subjectsIn, type Subject } from '../../explore/subjects';
 import type { Discovery } from '../../explore/discoveries';
-import type { Layer } from '../../state/viewState';
+import type { Layer, Span } from '../../state/viewState';
 import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import { uiIcon } from '../../ui/icons';
+import { wireCatalogue } from './catalogue';
 import './explorePanel.css';
 
 const TOPIC_LABELS: Readonly<Record<Topic, string>> = {
@@ -39,13 +40,14 @@ export interface ExplorePanel {
   readonly button: HTMLButtonElement;
   readonly dialog: HTMLDialogElement;
   /** Mark the destination the view was arrived at from, if any. */
-  render(current: string | null): void;
+  render(current: string | null, span?: Span): void;
 }
 
 /** An entry that opens a list of its own rather than a view, such as the famous eclipses. */
 export interface ExploreEntry {
   readonly id: string;
-  readonly topic: Topic;
+  readonly topics: readonly Topic[];
+  readonly action: string;
   readonly label: string;
   readonly description: string;
   readonly questions: readonly string[];
@@ -199,11 +201,12 @@ function panelElements(topics: HTMLElement) {
     id: 'explore-list',
     tabindex: '-1',
   });
+  const index = element('button', { type: 'button', class: 'explore-index' }, 'A–Z index');
   const search = element(
     'button',
     { type: 'button', class: 'explore-search' },
     uiIcon('search', 16),
-    'Search for a mission, place or record',
+    'Search',
   );
   const dialog = element(
     'dialog',
@@ -216,13 +219,14 @@ function panelElements(topics: HTMLElement) {
       'header',
       { class: 'famous-header' },
       element('h2', { id: 'explore-title' }, 'Explore'),
+      index,
+      search,
       close,
     ),
     topics,
     list,
-    search,
   );
-  return { button, close, list, search, dialog };
+  return { button, close, list, index, search, dialog };
 }
 
 /** A topic's list: Start here (destinations and entries), then All subjects. */
@@ -231,21 +235,23 @@ function topicItems(
   actions: ExploreActions,
   panel: { open(destination: Destination): void; shut(): void },
 ): HTMLElement[] {
+  const entries = (actions.entries ?? [])
+    .filter((entry) => entry.topics.includes(topic))
+    .map((entry) =>
+      destinationCard(entry, () => {
+        panel.shut();
+        entry.open();
+      }),
+    );
   return [
     heading('Start here'),
+    ...(topic === 'people' ? entries : []),
     ...destinationsIn(topic).map((destination) =>
       destinationCard(destination, () => {
         panel.open(destination);
       }),
     ),
-    ...(actions.entries ?? [])
-      .filter((entry) => entry.topic === topic)
-      .map((entry) =>
-        destinationCard(entry, () => {
-          panel.shut();
-          entry.open();
-        }),
-      ),
+    ...(topic === 'people' ? [] : entries),
     heading('All subjects'),
     ...subjectsIn(topic).map((subject) =>
       subjectRow(subject, () => {
@@ -262,7 +268,10 @@ export function createExplorePanel(actions: ExploreActions): ExplorePanel {
   const tabs = topicTabs((next) => {
     show(next);
   });
-  const { button, close, list, search, dialog } = panelElements(tabs.root);
+  const panel = panelElements(tabs.root);
+  const { button, close, list, search, dialog } = panel;
+  const catalogue = wireCatalogue(actions, panel, tabs.root, reveal);
+  const positions = new Map<Topic, number>();
 
   function open(destination: Destination): void {
     if (destination === TYRANNOSAURUS || destination === CHICXULUB) shut();
@@ -271,10 +280,13 @@ export function createExplorePanel(actions: ExploreActions): ExplorePanel {
   }
 
   function show(next: Topic): void {
+    if (list.childElementCount && next === topic) return;
+    positions.set(topic, list.scrollTop);
     topic = next;
     tabs.select(topic);
     list.setAttribute('aria-labelledby', `explore-tab-${topic}`);
     list.replaceChildren(...topicItems(topic, actions, { open, shut }));
+    list.scrollTop = positions.get(topic) ?? 0;
     mark();
   }
 
@@ -288,17 +300,21 @@ export function createExplorePanel(actions: ExploreActions): ExplorePanel {
   function shut(): void {
     if (dialog.open) dialog.close();
   }
+  function reveal() {
+    for (const other of document.querySelectorAll<HTMLDialogElement>(SAME_SIDE)) other.close();
+    dialog.show();
+    button.setAttribute('aria-expanded', 'true');
+  }
   button.addEventListener('click', () => {
     if (dialog.open) {
       shut();
       return;
     }
-    for (const other of document.querySelectorAll<HTMLDialogElement>(SAME_SIDE)) other.close();
-    // Open on the topic of the destination arrived from, if any.
+    reveal();
+    if (catalogue.focus()) return;
+    // Respect the chosen route into a view listed under more than one topic.
     const at = DESTINATIONS.find((destination) => destination.id === current);
-    show(at?.topics[0] ?? topic);
-    dialog.show();
-    button.setAttribute('aria-expanded', 'true');
+    if (at && !at.topics.includes(topic)) show(at.topics[0] ?? topic);
     tabs.focus(topic);
   });
   close.addEventListener('click', shut);
@@ -320,7 +336,8 @@ export function createExplorePanel(actions: ExploreActions): ExplorePanel {
   return {
     button,
     dialog,
-    render(next) {
+    render(next, span = 'years') {
+      catalogue.update(span);
       if (next === current) return;
       current = next;
       mark();

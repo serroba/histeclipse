@@ -51,7 +51,7 @@ const ECLIPSE_OF_THALES: Destination = {
 export const TYRANNOSAURUS: Destination = {
   id: 'tyrannosaurus',
   label: 'From T. rex to the impact',
-  topics: ['life'],
+  topics: ['life', 'earth'],
   description:
     'Lift Tyrannosaurus from a fossil site to see its family. Explore the climate, then follow the asteroid impact at Chicxulub.',
   questions: ['Why did the non-avian dinosaurs disappear?'],
@@ -70,7 +70,7 @@ export const TYRANNOSAURUS: Destination = {
 export const CHICXULUB: Destination = {
   id: 'chicxulub',
   label: 'The Chicxulub impact',
-  topics: ['earth'],
+  topics: ['earth', 'life'],
   description:
     'Travel to the impact site 66 million years ago. Play the impact and its aftermath, then inspect the evidence for the extinction.',
   questions: ['What happened when the asteroid hit Earth?'],
@@ -173,6 +173,8 @@ export const DESTINATIONS: readonly Destination[] = [
     frame: { kind: 'years', from: 1970, to: 2025 },
     view: 'cam=-60.0000,40.0000,3.40&layers=ozone&t=2006-09-22T12:00Z',
   },
+  TYRANNOSAURUS,
+  CHICXULUB,
   {
     id: 'human-origins',
     label: 'Human origins',
@@ -241,8 +243,6 @@ export const DESTINATIONS: readonly Destination[] = [
     frame: { kind: 'ma', from: 300, to: 180 },
     view: 'ma=250&scale=all&layers=plates&cam=0.0000,20.0000,3.00',
   },
-  TYRANNOSAURUS,
-  CHICXULUB,
   {
     id: 'age-of-dinosaurs',
     label: 'The age of dinosaurs',

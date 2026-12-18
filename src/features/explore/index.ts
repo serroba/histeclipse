@@ -15,6 +15,7 @@ import type { ViewOpener } from '../../explore/open';
 import { subjectQuery } from '../../explore/subjects';
 import { jumpQuery } from '../../explore/timeJump';
 import { PRESENT_YEAR } from '../../time/present';
+import { spanShown } from '../../state/activeLayers';
 import { initialInvestigation, type Investigation, type ViewState } from '../../state/viewState';
 import type { MarkerCardContent } from '../../ui/markerCard';
 import { createExplorePanel, type ExploreActions } from './explorePanel';
@@ -98,7 +99,7 @@ export function mountExplore(context: ExploreContext): ExplorePart {
     timeTrigger: (date) => time.trigger(date),
     context: fit.root,
     show: (state) => {
-      panel.render(state.explore);
+      panel.render(state.explore, spanShown(state));
       fit.render(state);
       time.render(state);
     },
@@ -109,7 +110,8 @@ function entries(context: ExploreContext) {
   return [
     {
       id: 'exoplanets',
-      topic: 'space',
+      topics: ['space'],
+      action: 'Explore planetary systems',
       label: 'Exoplanets',
       description: 'Explore planetary systems around nearby stars and follow their orbits.',
       questions: ['Which nearby stars have planets?'],
@@ -117,7 +119,8 @@ function entries(context: ExploreContext) {
     },
     {
       id: 'nebulae',
-      topic: 'space',
+      topics: ['space'],
+      action: 'Orbit a nebula',
       label: 'Nebulae',
       description: 'Orbit clouds of gas and dust seen by Roman, Webb and Hubble.',
       questions: ['Where do stars form?'],
@@ -126,7 +129,8 @@ function entries(context: ExploreContext) {
     ...investigations(context),
     {
       id: 'famous-eclipses',
-      topic: 'space',
+      topics: ['space', 'people'],
+      action: 'Choose an eclipse',
       label: 'Famous eclipses',
       description:
         'Eclipses that history remembers, from the eclipse of Thales to 2024, each where it was seen.',
@@ -137,7 +141,8 @@ function entries(context: ExploreContext) {
     },
     {
       id: 'animal-story',
-      topic: 'life',
+      topics: ['life'],
+      action: 'Choose an animal or story',
       label: 'Life through time',
       description:
         'An animal’s story, the first forests or the origins of flight. Browse by question or starting age, or search for an animal.',
@@ -148,7 +153,8 @@ function entries(context: ExploreContext) {
     },
     {
       id: 'tree-of-life',
-      topic: 'life',
+      topics: ['life'],
+      action: 'Browse branches',
       label: 'The tree of life',
       description:
         'How living things are related, from the Open Tree of Life: open any branch, and from a fossil or a find its place on it.',
@@ -166,7 +172,8 @@ function investigations(context: ExploreContext) {
   return [
     {
       id: 'jerusalem',
-      topic: 'people',
+      topics: ['people', 'space'],
+      action: 'Look up from Babylon',
       label: 'Babylonian diary',
       description: 'Compare two dates for a Babylonian diary using the Moon and planets.',
       questions: ['When was Jerusalem destroyed?'],
@@ -194,7 +201,8 @@ function investigations(context: ExploreContext) {
     },
     {
       id: 'herod',
-      topic: 'people',
+      topics: ['people', 'space'],
+      action: 'Look up from Jerusalem',
       label: 'Herod’s eclipses',
       description: 'Compare two nights over Jerusalem and the time left before Passover.',
       questions: ['Which eclipse came before Herod’s death?'],

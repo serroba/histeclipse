@@ -378,3 +378,24 @@ prior history entry. Reloading or sharing a view leaves the search behind.
 `e2e/discovery.spec.ts` covers switching from the dinosaur journey to general extinctions,
 the historical views, Back and Forward, Papers and finding Chicxulub when the passage
 index is unavailable.
+
+## 16. Browse without knowing a name (#1870)
+
+**Explore** opens on topics. **Life** and **Earth** both lead to the fossil journey and
+the impact. **People** and **Space** both lead to the Babylonian diary and Herod’s eclipses.
+The historical entries start with the observer. Search also offers the comparisons directly.
+Each topic remembers its scroll position. The topic buttons stay above the scrolling list.
+
+**A–Z index** lists all destinations, specialist tools and layers in one place. The letter
+ranges jump to the first matching row. **Topics** returns to the previous topic. The index
+is built from the same catalogues on first use and opens the same views as the topic cards.
+
+A dated view shows its starting date or age. A layer says whether it keeps the current time,
+moves to an age or returns to calendar time. For example, **Mass extinctions** goes to
+251.9 million years ago from today and keeps the current age from the Chicxulub impact.
+The layer and its label use the same rule for choosing the time span. Data coverage within
+that span still depends on the layer.
+
+When an index choice changes the view, Back restores the list, selected row and scroll
+position. Forward returns to the view. The list stays local to the page. A fresh link
+opens the view directly. `e2e/catalogue.spec.ts` exercises these paths on desktop and mobile.

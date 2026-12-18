@@ -9,6 +9,7 @@
 import { LAYER_GROUPS, type LayerChoice } from '../state/layerCatalog';
 import type { Layer, Span } from '../state/viewState';
 import { LAST_GLACIAL_MAXIMUM_MA } from '../state/viewState';
+import { formatMa } from '../time/format';
 import type { Topic } from './destinations';
 
 /** The catalogue's groups are named as the topics are (#728). */
@@ -57,6 +58,22 @@ function spanOf(params: URLSearchParams): Span {
   return scale === 'ice' || scale === 'eons' ? scale : 'all';
 }
 
+/** The label and the link must agree when the current span cannot show a layer. */
+function arrival(layer: Layer, span: Span) {
+  const choice = CHOICES.get(layer);
+  const to = choice?.spans[0];
+  if (!choice || !to || choice.spans.includes(span)) return null;
+  if (to === 'years') return 'years';
+  return { scale: to, ma: choice.arrive?.ma ?? SPAN_MOMENTS[to] };
+}
+
+export function subjectTime(layer: Layer, span: Span): string {
+  const target = arrival(layer, span);
+  if (target === null) return 'Keep current time';
+  if (target === 'years') return 'Return to calendar time';
+  return 'Go to ' + formatMa(target.ma);
+}
+
 /**
  * The link picking `layer` gives: the reader's, with the layer on; where it draws nothing on the
  * span shown, at the first span it draws on (at its own moment there, if it has one).
@@ -66,17 +83,13 @@ export function subjectQuery(layer: Layer, current: string): string {
   const layers = new Set((params.get('layers') ?? '').split(',').filter(Boolean));
   layers.add(layer);
   params.set('layers', [...layers].join(','));
-  const choice = CHOICES.get(layer);
-  const span = spanOf(params);
-  const to = choice?.spans[0];
-  if (choice !== undefined && to !== undefined && !choice.spans.includes(span)) {
-    if (to === 'years') {
-      params.delete('ma');
-      params.delete('scale');
-    } else {
-      params.set('ma', String(choice.arrive?.ma ?? SPAN_MOMENTS[to]));
-      params.set('scale', to);
-    }
+  const target = arrival(layer, spanOf(params));
+  if (target === 'years') {
+    params.delete('ma');
+    params.delete('scale');
+  } else if (target) {
+    params.set('ma', String(target.ma));
+    params.set('scale', target.scale);
   }
   return params.toString().replaceAll('%2C', ',').replaceAll('%3A', ':');
 }

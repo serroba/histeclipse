@@ -1,52 +1,7 @@
 import type { Discover, Discovery } from '../../explore/discoveries';
 import { element } from '../../ui/dom';
+import { followChoice } from '../../ui/followChoice';
 import { uiIcon } from '../../ui/icons';
-
-/** Mark only the history entry we leave. The query, focus target and scroll position
- * stay in this page, so a reload or a shared URL never opens someone's search. */
-function follow(dialog: HTMLDialogElement, button: HTMLButtonElement, view: Discovery) {
-  const scroll = dialog.scrollTop;
-  const key = performance.timeOrigin + performance.now();
-  const before = history.state as Record<string, unknown> | null;
-  history.replaceState({ ...before, searchReturn: key }, '');
-  dialog.close();
-  view.open();
-  const here = () => (history.state as { searchReturn?: number } | null)?.searchReturn === key;
-  // Opening a picker, or picking the current view, may not navigate at all.
-  if (here()) {
-    history.replaceState(before, '');
-    return;
-  }
-  const events = new AbortController();
-  let returned = false;
-  window.addEventListener(
-    'popstate',
-    () => {
-      if (!button.isConnected) {
-        events.abort();
-        return;
-      }
-      if (here()) {
-        returned = true;
-        if (!dialog.open) dialog.showModal();
-        dialog.scrollTop = scroll;
-        button.focus({ preventScroll: true });
-      } else if (returned) {
-        returned = false;
-        dialog.close();
-      }
-    },
-    { signal: events.signal },
-  );
-  dialog.addEventListener(
-    'close',
-    () => {
-      if (returned) events.abort();
-    },
-    { signal: events.signal },
-  );
-  return events;
-}
 
 /** Keep the matching actions stable while the bibliography and semantic results arrive. */
 export function viewMatches(
@@ -90,7 +45,7 @@ export function viewMatches(
       const dialog = go.closest('dialog');
       if (dialog) {
         visit?.abort();
-        visit = follow(dialog, go, view);
+        visit = followChoice(dialog, go, view.open);
       }
     });
     return go;

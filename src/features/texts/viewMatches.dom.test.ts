@@ -103,7 +103,7 @@ it('restores the selected result only on its own history entry, keeping the quer
   dialog.scrollTop = 29;
   second.click();
   expect(prior).toHaveProperty('fromFossil', true);
-  expect(prior).toHaveProperty('searchReturn', expect.any(Number));
+  expect(prior).toHaveProperty('choiceReturn', expect.any(Number));
   expect(JSON.stringify(prior)).not.toContain('Herod');
   visit(null);
   expect(dialog.open).toBe(false);

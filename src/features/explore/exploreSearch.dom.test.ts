@@ -54,7 +54,7 @@ it('keeps the return to a fossil on a restored impact and releases it when chang
     part.show(parseViewState(next(name).toString(), new Date()).state);
   };
   const journey = part.context.querySelector<HTMLElement>('.dinosaur-journey');
-  history.replaceState({ fromFossil: true, searchReturn: 17 }, '');
+  history.replaceState({ fromFossil: true, choiceReturn: 17 }, '');
   try {
     show('Chicxulub');
     expect(journey?.hidden).toBe(false);

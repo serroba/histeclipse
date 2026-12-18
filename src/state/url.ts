@@ -228,7 +228,7 @@ function parseDateParts(raw: string): [number, number, number] {
   return parts;
 }
 
-function parseMoment(raw: string, calendar: Calendar | null): Moment {
+export function parseMoment(raw: string, calendar: Calendar | null): Moment {
   const match = MOMENT_PATTERN.exec(raw);
   if (match === null) throw new Error('expected a time like -0620-04-22T07:20Z');
   const [, datePart = '', hours = '0', minutes = '0'] = match;
