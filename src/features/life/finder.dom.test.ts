@@ -146,7 +146,9 @@ describe('finding an animal', () => {
     expect(first?.querySelector('.famous-meta')?.textContent).toBe(
       'Panthera, a kind (genus) · in Felinae · living',
     );
-    expect(first?.querySelector('img.life-silhouette')?.getAttribute('width')).toBe('28');
+    expect(
+      first?.parentElement?.querySelector('a img.life-silhouette')?.getAttribute('width'),
+    ).toBe('28');
     // Some of what "lion" finds has no silhouette: its group's colour stands in.
     expect(dialog.querySelector('.fossil-key.is-mammals')).not.toBeNull();
     type('Tyrannosaurus');

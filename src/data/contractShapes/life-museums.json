@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "lines": 1,
+  "lines": 2,
   "shape": {
     "type": "object",
     "properties": {
@@ -135,6 +135,14 @@
                 "type": "string",
                 "format": "uri",
                 "pattern": "^https://"
+              },
+              "foundRegion": {
+                "type": "string",
+                "minLength": 1
+              },
+              "foundCountry": {
+                "type": "string",
+                "pattern": "^[A-Z]{2}$"
               }
             },
             "required": [

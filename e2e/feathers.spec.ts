@@ -166,6 +166,26 @@ for (const specimen of [
     const card = page.getByTestId('marker-card');
     await expect(card).toBeVisible();
     await expect(card).toContainText(specimen.collection);
+    const source =
+      specimen.id === 'koonwarra'
+        ? 'https://collections.museumsvictoria.com.au/specimens/2086969'
+        : 'https://doi.org/10.1126/sciadv.abm1406';
+    await expect(card.locator('.marker-card-image .source-direct')).toHaveAttribute('href', source);
+    await card.locator('.marker-card-image img').click();
+    const enlarged = page.getByRole('dialog', { name: 'Enlarged image' });
+    await expect(enlarged).toBeVisible();
+    await expect(enlarged.locator('a:has(img)')).toHaveAttribute('href', source);
+    await expect(enlarged.locator('img')).toHaveJSProperty('naturalWidth', specimen.imageWidth);
+    await expect(enlarged.getByRole('link', { name: 'Image source ↗' })).toHaveAttribute(
+      'href',
+      source,
+    );
+    await expect
+      .poll(() => enlarged.evaluate((node) => node.scrollWidth <= node.clientWidth))
+      .toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(enlarged).toBeHidden();
+    await expect(card).toBeVisible();
     await expect(card).toContainText(specimen.credit);
     await expect(card).toContainText('CC BY 4.0');
     await expect(card.locator('.marker-card-image img')).toHaveJSProperty(
@@ -178,3 +198,36 @@ for (const specimen of [
     expect(problems).toEqual([]);
   });
 }
+
+test('Kulindadromeus enlarges to the original and links to the exact Commons file @mobile', async ({
+  page,
+}) => {
+  const original =
+    'https://upload.wikimedia.org/wikipedia/commons/8/85/Kulindadromeus_elements.jpg';
+  const source = 'https://commons.wikimedia.org/wiki/File:Kulindadromeus_elements.jpg';
+  const requests: string[] = [];
+  await page.route(/^https:\/\/(thumb|upload)\.wikimedia\.org\//, async (route) => {
+    requests.push(route.request().url());
+    await route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800"/>',
+    });
+  });
+  await page.goto('./?ma=167.2&scale=all&layers=feathers');
+  await globeRendered(page);
+  await page
+    .getByTestId('feather-figure')
+    .locator('[data-find="kulindadromeus"]')
+    .click({ force: true });
+  const card = page.getByTestId('marker-card');
+  await expect(card.locator('.marker-card-image .source-direct')).toHaveAttribute('href', source);
+  expect(requests).not.toContain(original);
+  await card.locator('.marker-card-image img').click();
+  const viewer = page.getByRole('dialog', { name: 'Enlarged image' });
+  await expect(viewer.locator('img')).toHaveAttribute('src', original);
+  await expect(viewer.locator('img')).toHaveJSProperty('naturalWidth', 1200);
+  await expect(viewer.locator('a:has(img)')).toHaveAttribute('href', source);
+  await viewer.getByRole('button', { name: 'Close the picture' }).click();
+  await expect(viewer).toBeHidden();
+  await expect(card).toBeVisible();
+});

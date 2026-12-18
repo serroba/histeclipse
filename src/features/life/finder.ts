@@ -13,7 +13,7 @@ import { element } from '../../ui/dom';
 import { layerIcon } from '../../ui/icons';
 import type { LifePictures } from './lifePictures';
 import { findAnimals, SUGGESTED, type Found } from './names';
-import { pictureOf, silhouetteImage } from './pictures';
+import { pictureOf, silhouetteLink } from './pictures';
 
 export interface LifeFinder {
   readonly button: HTMLButtonElement;
@@ -109,9 +109,7 @@ function item(
   const row = element(
     'button',
     { type: 'button', class: 'famous-item' },
-    silhouette === null
-      ? element('span', { class: `fossil-key is-${found.group}` })
-      : silhouetteImage(silhouette, 28),
+    ...(silhouette === null ? [element('span', { class: `fossil-key is-${found.group}` })] : []),
     element(
       'span',
       { class: 'famous-text' },
@@ -124,7 +122,9 @@ function item(
     ),
   );
   row.addEventListener('click', pick);
-  return element('li', {}, row);
+  return silhouette === null
+    ? element('li', {}, row)
+    : element('li', { class: 'life-illustrated-item' }, silhouetteLink(silhouette, 28), row);
 }
 
 /** The stories the query asks for, above the animals, offered while they load too. */

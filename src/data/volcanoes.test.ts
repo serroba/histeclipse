@@ -137,6 +137,7 @@ describe('volcanoes', () => {
         { label: 'Global Volcanism Program', href: 'https://volcano.si.edu/volcano.cfm?vn=211020' },
       ],
       image: {
+        page: 'https://volcano.si.edu/gallery/photos/GVP-01531.jpg',
         src: 'https://volcano.si.edu/gallery/photos/GVP-01531.jpg',
         alt: 'Photo of Vesuvius',
         credit:

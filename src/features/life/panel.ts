@@ -27,7 +27,7 @@ import { spreadOf, type LifeSpread } from './lifeSpread';
 import { datedSection } from './datedParts';
 import { namedOn, type LifeDoorReadings } from './lifeDoorReadings';
 import { doorReadingsSection } from './doorReadingsParts';
-import { leadPicture, pictureOf, silhouetteCredits, silhouetteImage } from './pictures';
+import { leadPicture, pictureOf, silhouetteCredits, silhouetteLink } from './pictures';
 import { markSpread, spreadSection } from './spreadParts';
 import { stepAt, type Story } from './story';
 import { tempoOf } from './telling';
@@ -215,7 +215,7 @@ function drawStory(
     pictureOf(seen.pictures, subject)?.silhouette ??
     pictureOf(seen.pictures, clade.name)?.silhouette ??
     null;
-  made.emblem.replaceChildren(...(own === null ? [] : [silhouetteImage(own, 44)]));
+  made.emblem.replaceChildren(...(own === null ? [] : [silhouetteLink(own, 44)]));
   if (own !== null) silhouettes.push(own);
   const picture = leadPicture(seen.pictures, subject) ?? leadPicture(seen.pictures, clade.name);
   made.lead.replaceChildren(...(picture === null ? [] : [picture]));

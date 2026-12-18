@@ -12,7 +12,7 @@ import { silhouetteCredit, type LifePictures } from './lifePictures';
 import type { Mark } from './marks';
 import { museumPhotos } from './museumParts';
 import { button } from './panelParts';
-import { leadPicture, pictureOf, silhouetteImage } from './pictures';
+import { kinSilhouette, leadPicture, silhouetteLink, type KinSilhouette } from './pictures';
 import { counted, listed, plainName } from './words';
 
 export interface LifeCard {
@@ -73,17 +73,16 @@ function status(mark: Mark): string {
   return mark.kind === 'ended' ? 'extinct: these are among its last finds' : 'extinct';
 }
 
-function header(mark: Mark, data: LifeData, pictures: LifePictures | null, close: () => void) {
+function header(mark: Mark, data: LifeData, shape: KinSilhouette | null, close: () => void) {
   const { node } = mark;
-  const silhouette = pictureOf(pictures, node.name)?.silhouette ?? null;
   const shut = button('life-close', '×', close);
   shut.setAttribute('aria-label', 'Close');
   return element(
     'header',
     { class: 'life-header' },
-    ...(silhouette === null
+    ...(shape === null
       ? []
-      : [element('span', { class: 'life-emblem' }, silhouetteImage(silhouette, 44))]),
+      : [element('span', { class: 'life-emblem' }, silhouetteLink(shape.silhouette, 44))]),
     element(
       'div',
       { class: 'life-heading' },
@@ -95,6 +94,7 @@ function header(mark: Mark, data: LifeData, pictures: LifePictures | null, close
           ...(node.common === '' ? [] : [node.common]),
           `a kind (genus) of ${lineage(data, node)}`,
           status(mark),
+          ...(shape !== null && !shape.own ? [`Silhouette of ${shape.name}`] : []),
         ].join(' · '),
       ),
     ),
@@ -110,10 +110,7 @@ function siteFacts({ site }: Mark, data: LifeData): HTMLElement {
     'dl',
     { class: 'life-facts' },
     fact('Finds', `${String(site.finds)}, ${spanSaid(site.ma, data.stepMa)}`),
-    fact(
-      'Where',
-      `${placeSaid(site.latitude, site.longitude)} then; in ${data.regions[site.region] ?? ''} today`,
-    ),
+    fact('Where', `${placeSaid(site.latitude, site.longitude)} then`),
     ...(site.celsius === null
       ? []
       : [
@@ -149,8 +146,8 @@ function kindFacts(node: LifeNode, data: LifeData): HTMLElement {
 }
 
 /** How a site is made, the kind at its source, and its silhouette's credit. */
-function note(node: LifeNode, pictures: LifePictures | null): HTMLElement {
-  const silhouette = pictureOf(pictures, node.name)?.silhouette ?? null;
+function note(node: LifeNode, shape: KinSilhouette | null): HTMLElement {
+  const silhouette = shape?.silhouette ?? null;
   return element(
     'p',
     { class: 'life-note' },
@@ -197,16 +194,18 @@ export function createLifeCard(actions: CardActions): LifeCard {
       }
       const { node } = mark;
       const [oldest] = node.sites;
+      const shape = kinSilhouette(pictures, data.nodes, node);
       const lead = leadPicture(pictures, node.name);
-      const held = museumPhotos(museums, node.name);
+      const region = data.regions[mark.site.region];
+      const held = museumPhotos(museums, node.name, region);
       root.replaceChildren(
-        header(mark, data, pictures, actions.close),
+        header(mark, data, shape, actions.close),
         element(
           'div',
           { class: 'life-body' },
-          ...(lead === null ? [] : [lead]),
-          element('h3', {}, 'This site'),
+          element('h3', {}, region === undefined ? 'This site' : `This site · ${region} today`),
           siteFacts(mark, data),
+          ...(lead === null ? [] : [lead]),
           element('h3', {}, `All of ${node.name}’s finds`),
           kindFacts(node, data),
           ...(held === null ? [] : [held]),
@@ -220,7 +219,7 @@ export function createLifeCard(actions: CardActions): LifeCard {
               if (oldest !== undefined) actions.goTo(oldest.ma, oldest);
             }),
           ),
-          note(node, pictures),
+          note(node, shape),
         ),
       );
     },

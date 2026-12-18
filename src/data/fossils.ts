@@ -8,7 +8,7 @@
 import * as v from 'valibot';
 
 import { getJson, type Fetch } from '../util/fetchJson';
-import { pictureFor, type Pictures } from './pictures';
+import { pictureFor, type CardImage, type Pictures } from './pictures';
 import { HEADER_ADDED } from './header';
 import { column } from '../util/column';
 
@@ -162,7 +162,7 @@ export function fossilCard(
   readonly title: string;
   readonly facts: readonly (readonly [string, string])[];
   readonly links: readonly { readonly label: string; readonly href: string }[];
-  readonly image?: { readonly src: string; readonly alt: string; readonly credit: string };
+  readonly image?: CardImage;
   readonly note: string;
 } {
   const name = data.groups.find((group) => group.id === cell.group)?.name ?? cell.group;

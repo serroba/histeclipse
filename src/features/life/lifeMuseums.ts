@@ -45,6 +45,9 @@ export const MuseumsSchema = v.strictObject({
           record: v.pipe(https, v.startsWith('https://www.gbif.org/occurrence/')),
           /** The specimen's own page at its museum, where GBIF passes one on. */
           source: v.optional(https),
+          /** Present-day find locality from the occurrence, independent of the holder. */
+          foundRegion: v.optional(v.pipe(v.string(), v.minLength(1))),
+          foundCountry: v.optional(v.pipe(v.string(), v.regex(/^[A-Z]{2}$/))),
         }),
       ),
       v.minLength(1),

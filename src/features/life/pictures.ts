@@ -4,6 +4,7 @@
  * lead picture for the animal the story is of; and the credits of every silhouette shown.
  */
 
+import { sourceImage, sourceLink } from '../../ui/sourceImage';
 import type { LifeNode } from '../../data/lifeStories';
 import {
   silhouetteCredit,
@@ -58,6 +59,13 @@ export function silhouetteImage(silhouette: Silhouette, size: number): HTMLImage
   return image;
 }
 
+export function silhouetteLink(silhouette: Silhouette, size: number): HTMLAnchorElement {
+  const image = silhouetteImage(silhouette, size);
+  const link = sourceLink(silhouette.page, image);
+  link.setAttribute('aria-label', image.title);
+  return link;
+}
+
 /**
  * A kind by name, with its silhouette where it has one: a link to its Wikipedia page where it
  * has one, else plain. The silhouette, if shown, is added to `shown` for the credits.
@@ -68,27 +76,18 @@ export function kindChip(
   shown: Silhouette[],
 ): HTMLElement {
   const picture = pictureOf(pictures, node.name);
-  const parts: (Node | string)[] = [];
   const silhouette = picture?.silhouette ?? null;
-  if (silhouette !== null) {
-    parts.push(silhouetteImage(silhouette, 22));
-    shown.push(silhouette);
-  }
-  parts.push(element('span', {}, node.name));
   const page = picture?.wikipedia ?? null;
-  if (page === null) return element('span', { class: 'life-kind' }, ...parts);
-  const link = element(
-    'a',
-    {
-      class: 'life-kind is-linked',
-      href: page.page,
-      target: '_blank',
-      rel: 'noopener',
-    },
-    ...parts,
-  );
-  link.title = `${node.name} on Wikipedia`;
-  return link;
+  const name = element('span', {}, node.name);
+  const label = page === null ? name : sourceLink(page.page, name);
+  if (page !== null) label.title = `${node.name} on Wikipedia`;
+  if (silhouette === null) {
+    if (page === null) return element('span', { class: 'life-kind' }, name);
+    label.className = 'life-kind is-linked';
+    return label;
+  }
+  shown.push(silhouette);
+  return element('span', { class: 'life-kind' }, silhouetteLink(silhouette, 22), label);
 }
 
 /** An author's credit as Commons gives it, cut where it runs to a paragraph: its page has it whole. */
@@ -112,15 +111,21 @@ export function leadPicture(pictures: LifePictures | null, name: string): HTMLEl
   return element(
     'figure',
     { class: 'life-lead' },
-    element('img', {
-      src: image.src,
-      alt: `Wikipedia’s lead picture for ${name}`,
-      width: String(image.width),
-      height: String(image.height),
-      loading: 'lazy',
-      decoding: 'async',
-      referrerpolicy: 'no-referrer',
-    }),
+    sourceImage(
+      element('img', {
+        src: image.src,
+        alt: `Wikipedia’s lead picture for ${name}`,
+        width: String(image.width),
+        height: String(image.height),
+        loading: 'lazy',
+        decoding: 'async',
+        referrerpolicy: 'no-referrer',
+      }),
+      {
+        page: image.filePage,
+        credit: `${shortened(image.artist)}, ${image.licence}, via Wikimedia Commons`,
+      },
+    ),
     element(
       'figcaption',
       {},

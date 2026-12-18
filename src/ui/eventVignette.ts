@@ -1,3 +1,4 @@
+import { sourceImage } from './sourceImage';
 import { element } from './dom';
 import './eventVignette.css';
 
@@ -28,7 +29,11 @@ export function eventVignette({ asset, alt, caption }: EventVignette): HTMLEleme
   const figure = element(
     'figure',
     { class: 'event-vignette' },
-    image,
+    sourceImage(image, {
+      page: `${base}-960.webp`,
+      credit: `Artist’s impression. ${caption}`,
+      label: 'Original illustration ↗',
+    }),
     element('figcaption', {}, `Artist’s impression. ${caption}`),
   );
   image.addEventListener('error', () => {

@@ -34,6 +34,7 @@ describe('the picture on a find’s card (#1685)', () => {
       files,
     );
     expect(shown.image).toEqual({
+      page: 'https://commons.wikimedia.org/wiki/File:Sinosauropteryx_GMV_2124.jpg',
       src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/S.jpg/640px-S.jpg',
       alt: 'The holotype slab, its filaments dark',
       credit: 'A. Photographer, CC BY-SA 4.0, via Wikimedia Commons',

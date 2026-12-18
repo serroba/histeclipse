@@ -93,7 +93,15 @@ function centreCard(pictures: CraftPictureSet | undefined, go: GalaxyGoes): Mark
     ],
     ...(shadow === undefined
       ? {}
-      : { image: { src: shadow.thumb, alt: shadow.alt, credit: shadow.credit } }),
+      : {
+          image: {
+            src: shadow.thumb,
+            page: shadow.page,
+            large: shadow.large,
+            alt: shadow.alt,
+            credit: shadow.credit,
+          },
+        }),
     ...(pictures === undefined ? {} : { pictures }),
     note: 'In the Galaxy drawn here the black hole is a point: its shadow is less than half the Earth–Sun distance across, far too small to see at this scale. Go in to it to see it to scale, with its stars. The pictures are the evidence.',
     related: [

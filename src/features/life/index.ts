@@ -316,7 +316,8 @@ function marksOf(hub: Hub, story: Story, ma: number): LifeMarks {
       story.focus?.pbdb,
       step,
       pictures !== null,
-      hub.picked?.title,
+      // Two sites of the same genus can have the same title and find count.
+      hub.picked === null ? -1 : shown.indexOf(hub.picked),
       routes.length,
       living?.cells.size,
     ].join(':'),
