@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import { readFileSync } from 'node:fs';
 import { afterEach, expect, it, vi } from 'vitest';
+import { by, zero, mark, type Victoria } from '../data/australianFossils';
+import { atlasHits, victoriaHits } from './museumRecords';
 import { openAustralianMuseums } from './australianMuseums';
 
 const context = {
@@ -105,4 +107,91 @@ it('separates Sydney dinosaur exhibits from unidentified ornithopod specimens', 
   expect(document.querySelector('article img')).toBeNull();
   change('input', 'AM F106298', 'input');
   expect(one('article').textContent).toContain('Partial lower leg');
+});
+
+const header = {
+  schemaVersion: 1 as const,
+  sources: ['museumsVictoriaCollections'],
+  credit: 'Museum',
+  licence: 'See records',
+  accessed: '2026-12-18',
+  changes: 'Selected fields',
+};
+it('distinguishes public domain marks and CC0, keeping unillustrated records linked', () => {
+  const image = {
+    id: 4,
+    credit: 'Photographer',
+    alt: '',
+    original: 'https://collections.museumsvictoria.com.au/content/media/4-large.jpg',
+  };
+  const data: Victoria = {
+    ...header,
+    entries: [
+      [7, 'P 7', 0],
+      [8, 'P 8', 1],
+    ],
+    descriptions: [
+      ['Skull', '', '', '', 'Specimen', by],
+      ['', '', '', '', 'Specimen', zero],
+    ],
+    media: {
+      '7': [
+        { ...image, licence: mark },
+        { ...image, id: 5, licence: zero },
+      ],
+    },
+  };
+  const [first, second] = victoriaHits(data, '/');
+  const article = first?.render();
+  expect(article?.querySelector('img')?.alt).toBe('Skull');
+  expect(article?.querySelector('figcaption a')?.getAttribute('href')).toBe(mark);
+  expect(article?.querySelector('details figcaption a')?.getAttribute('href')).toBe(zero);
+  const plain = second?.render();
+  expect(plain?.querySelector('h3 a')?.textContent).toBe('P 8');
+  expect(plain?.querySelector('img')).toBeNull();
+  expect(() => victoriaHits({ ...data, descriptions: [] }, '/')).toThrow(
+    'Missing catalogue description',
+  );
+});
+
+it('shows a genus or specimen label when the Atlas has no species name', () => {
+  const hits = atlasHits({
+    ...header,
+    occurrences: [
+      ['dr2290', 'id1', 'QVMAG', '1', '', 'Dromornis', 'Tasmania'],
+      ['dr2342', 'id2', 'Unknown', '2', '', '', ''],
+    ],
+  });
+  expect(hits.map((hit) => hit.render().querySelector('h3')?.textContent)).toEqual([
+    'Dromornis',
+    'Fossil specimen',
+  ]);
+  expect(hits[1]?.render().textContent).toContain('Unknown');
+});
+
+it('keeps unillustrated records searchable and caches the full catalogue when switching views', async () => {
+  const fetchJson = vi.fn((url: string) =>
+    Promise.resolve(
+      Response.json(
+        url.endsWith('atlas.json')
+          ? { ...header, occurrences: [] }
+          : {
+              ...header,
+              entries: [[7, 'P 7', 0]],
+              descriptions: [['Skull', '', '', '', 'Specimen', zero]],
+              media: {},
+            },
+      ),
+    ),
+  );
+  openAustralianMuseums({ ...context, fetchJson }, 'P 7');
+  await vi.waitFor(() => {
+    expect(one('article').textContent).toContain('P 7');
+  });
+  change('select', 'Perth');
+  change('select', '');
+  await vi.waitFor(() => {
+    expect(one('article').textContent).toContain('P 7');
+  });
+  expect(fetchJson).toHaveBeenCalledTimes(2);
 });

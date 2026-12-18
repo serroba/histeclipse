@@ -6,7 +6,9 @@ import { getJson } from '../../util/fetchJson';
 import type { PartContext } from '../part';
 
 /** A genus match never establishes that this is the particular find plotted on the globe. */
-export function collectionPreview(context: PartContext): (genus: string) => HTMLElement {
+export function collectionPreview(
+  context: Pick<PartContext, 'fetchJson' | 'base'>,
+): (genus: string) => HTMLElement {
   const displays = dinosaurDisplays();
   let gallery: Promise<Hit[]> | undefined;
   return (genus) => {
