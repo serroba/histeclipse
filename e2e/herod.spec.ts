@@ -99,3 +99,18 @@ test('move from the comparison into Earth and Sky and back @mobile', async ({ pa
   await page.goBack();
   await expect(slider).toHaveValue('165');
 });
+
+test('change rotation and site without changing the two Jerusalem skies @mobile', async ({
+  page,
+}) => {
+  await page.goto('./#investigations/herod/evidence');
+  const panel = page.locator('.eclipse-survey');
+  await expect(panel).toContainText('6 eclipses');
+  await panel.getByLabel('Observing site').selectOption('Caesarea');
+  await panel.getByLabel('Earth rotation estimate').selectOption('Higher ΔT');
+  await expect(panel).toContainText('02:58');
+  await expect(page.locator('.night-pane').first()).toContainText('03:04');
+  await panel.getByText('All 21 eclipses', { exact: false }).click();
+  await expect(panel.locator('details tbody tr')).toHaveCount(21);
+  await expect(panel.locator('details tbody tr').last()).toContainText('Rises during');
+});

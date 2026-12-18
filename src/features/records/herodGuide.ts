@@ -1,9 +1,11 @@
+import type { TabletSky } from '../../tablets/tabletSky';
+import { surveyPanel } from './surveyPanel';
 import { passoverPanel } from './passoverPanel';
 import { element } from '../../ui/dom';
 import './herodStage.css';
 import { type Stage, type Chapter } from './guide';
 
-export function herodChapters(stage: Stage): Chapter[] {
+export function herodChapters(stage: Stage, load: () => Promise<TabletSky>): Chapter[] {
   let timeline: HTMLElement | undefined;
   return [
     {
@@ -37,6 +39,7 @@ export function herodChapters(stage: Stage): Chapter[] {
             {},
             'Josephus gives no hour or depth of eclipse. He recounts Herod’s death, a funeral and a later Passover. Identifying the eclipse also depends on the time available for those events and evidence for Herod’s reign.',
           ),
+          surveyPanel(load),
           element(
             'p',
             { class: 'case-note' },
@@ -81,7 +84,7 @@ function sources(): HTMLElement {
         target: '_blank',
         rel: 'noopener noreferrer',
       },
-      'NASA lunar eclipses 04813 and 04821 ↗',
+      'NASA lunar eclipses 04803–04823 ↗',
     ),
     element(
       'p',

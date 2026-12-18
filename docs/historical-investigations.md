@@ -41,7 +41,7 @@ as evidence before comparing dates.
 
 ## Which eclipse could Josephus have described?
 
-Open `/#investigations/herod` and choose **Compare both eclipses**.
+Open `/#investigations/herod` to see both skies together.
 The six-hour comparison starts at greatest eclipse. Select **Start** and
 **Play** to replay from three hours before maximum. Select **Time since
 sunset** to compare the same interval into each night until the first
@@ -50,8 +50,10 @@ longitude (35.235° E) and the app’s ΔT model.
 
 The phase label uses the same shadow cone as the Moon renderer. The
 percentage measures how much of the lunar diameter lies inside the umbra.
-Tests check both umbral contacts and the beginning and end of totality
-against the catalogue half-durations with a five-minute allowance.
+The tests locate ten phase boundaries by bisection in the rendered shadow
+model. Each lies within two minutes of the catalogue peak plus or minus
+half the published phase duration. These symmetric estimates approximate
+individual contacts. The largest difference is 1.54 minutes.
 
 [Antiquities 17.167, 17.191 and 17.213](https://greekdoc.com/DOCUMENTS/josephus/ant-17.html)
 relate a lunar eclipse, Herod’s death and a later Passover. The eclipse passage
@@ -67,11 +69,31 @@ evening for playback from each instant.
 | 04813        | 13 March 4 BCE   | −3                | Partial |
 | 04821        | 10 January 1 BCE | 0                 | Total   |
 
-### Further checks for the Herod investigation
+### Visibility from 8 through 1 BCE
 
-Flag borderline visibility when changes in ΔT or contact timing affect it.
+Under **Evidence**, select Jerusalem, Jericho or Caesarea and a ΔT estimate.
+The table covers all 21 NASA entries 04803–04823. It holds dynamical time
+fixed and varies Earth rotation using the project model, either end of its
+one-standard-error range (about 265–267 seconds) and NASA’s tabulated ΔT.
+The two animated skies continue to show the Jerusalem model.
 
-Search the full stated date range for other
-candidates before drawing conclusions. Show the time available for the
-intervening events under each proposed festival calendar separately.
-The reader should be able to tell which dates astronomy leaves open.
+For each event check the geometric altitude of the Moon’s centre at
+maximum and at estimated ingress and egress of the umbra. For the eight
+penumbral-only eclipses use the outer shadow instead. Six eclipses have
+some umbral phase above the horizon in all twelve trials.
+
+| Julian date        | Jerusalem at maximum | Dark phase under the default model |
+| ------------------ | -------------------- | ---------------------------------- |
+| 18 November 8 BCE  | 13.7°                | Sets near the end, sensitive to ΔT |
+| 23 March 5 BCE     | 31.3°                | Above throughout                   |
+| 15 September 5 BCE | 48.9°                | Above throughout                   |
+| 13 March 4 BCE     | 39.6°                | Above throughout                   |
+| 10 January 1 BCE   | 69.6°                | Above throughout                   |
+| 29 December 1 BCE  | −2.4°                | Rises during the eclipse           |
+
+The site coordinates approximate locations, without terrain or atmospheric
+refraction. Twilight, haze and local obstructions could prevent observation.
+The screen establishes geometric opportunities only. It cannot identify
+an eyewitness or decide the regnal chronology. The Passover timelines
+compare just the two featured events. A one-day shift tests calendar
+uncertainty within a month and does not test intercalation.

@@ -332,6 +332,6 @@ export function jerusalemGuide(
         content: conclusion,
       },
     ],
-    { herod: herodChapters(eclipses) },
+    { herod: herodChapters(eclipses, sky) },
   );
 }
