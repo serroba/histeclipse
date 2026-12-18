@@ -1,3 +1,4 @@
+import { sydneyGallery } from '../../ui/sydneyGallery';
 import { dinosaurDisplays } from '../../ui/sydneyDinosaurs';
 import { AustralianFossilsSchema } from '../../data/australianFossils';
 import { element } from '../../ui/dom';
@@ -10,12 +11,18 @@ export function collectionPreview(
   context: Pick<PartContext, 'fetchJson' | 'base'>,
 ): (genus: string) => HTMLElement {
   const displays = dinosaurDisplays();
+  const sydney = sydneyGallery();
   let gallery: Promise<Hit[]> | undefined;
   return (genus) => {
     const slot = element('div', { class: 'life-collection' });
     const display = displays.find((hit) => hit.genus === genus);
     if (display) {
       slot.append(element('h3', {}, 'Museum display'), display.render());
+      return slot;
+    }
+    const related = sydney.find((hit) => hit.genus !== '' && hit.genus === genus);
+    if (related) {
+      slot.append(element('h3', {}, 'From the same genus'), related.render());
       return slot;
     }
     gallery ??= getJson(
