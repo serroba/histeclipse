@@ -158,11 +158,13 @@
 }
 
 .host-stars[hidden],
+.neb-jump[hidden],
 .host-jump[hidden] {
   display: none;
 }
 
 .host-star,
+.neb-jump,
 .host-jump {
   position: absolute;
   pointer-events: auto;
@@ -174,6 +176,7 @@
   white-space: nowrap;
 }
 
+.neb-jump,
 .host-jump {
   transform: translate(-50%, 24px);
   padding: 8px 14px;
@@ -234,4 +237,11 @@
   height: 86px;
   border-radius: 50%;
   background: radial-gradient(circle, #fff 2%, #ffeac3 5%, #ffd69c52 14%, transparent 70%);
+}
+
+.neb-jump {
+  transform: translate(-50%, 64px);
+  color: #ebdbff;
+  border-color: #c294fb;
+  box-shadow: 0 0 20px #b688ff30;
 }

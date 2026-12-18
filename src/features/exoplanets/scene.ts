@@ -8,7 +8,7 @@ import {
   LineLoop,
   LineBasicMaterial,
   Mesh,
-  MeshBasicMaterial,
+  ShaderMaterial,
   MeshStandardMaterial,
   PerspectiveCamera,
   Points,
@@ -19,10 +19,11 @@ import {
   WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { NOISE } from '../../models/stellarNoise';
 import { giant } from '../../models/gaiaGiant';
 import type { StarPoints } from '../../data/nearbyStars';
 import { element } from '../../ui/dom';
-import { paths, position, type Path, type Planet, type System } from './catalogue';
+import { paths, position, type Focus, type Path, type Planet, type System } from './catalogue';
 
 /** Transform the simulator's nearby stars to directions seen from this host. */
 function sky(points: StarPoints, index: number) {
@@ -108,19 +109,61 @@ function dispose(root: Group) {
   root.clear();
 }
 
+// Illustrative limb darkening. Use the same Hipparcos colour as the system view.
+function photosphere(colour: Color) {
+  return new ShaderMaterial({
+    uniforms: { tint: { value: colour } },
+    vertexShader: `
+      varying vec3 direction;
+      varying vec3 surface;
+      varying vec3 localPoint;
+      void main() {
+        vec4 eye = modelViewMatrix * vec4(position, 1.0);
+        direction = -eye.xyz;
+        surface = normalMatrix * normal;
+        localPoint = normal;
+        gl_Position = projectionMatrix * eye;
+      }`,
+    fragmentShader: `
+      uniform vec3 tint;
+      ${NOISE}
+      varying vec3 direction;
+      varying vec3 surface;
+      varying vec3 localPoint;
+      void main() {
+        float mu = max(0.0, dot(normalize(direction), normalize(surface)));
+        float textureWeight = 1.0 - smoothstep(0.012, 0.04, length(fwidth(localPoint)));
+        float grain = fbm(normalize(localPoint) * 56.0);
+        float granules = 1.0 + textureWeight * (grain - 0.47) * 0.72;
+        gl_FragColor = vec4(tint * (0.35 + 0.65 * mu) * granules, 1.0);
+        #include <colorspace_fragment>
+      }`,
+  });
+}
+
 function build(
   root: Group,
   system: System,
   linear: boolean,
   points: StarPoints,
   labels: HTMLElement,
-  visit: (p: Planet) => void,
+  visit: (p: Planet | 'star') => void,
 ) {
   dispose(root);
   labels.replaceChildren();
   const background = sky(points, system.index);
   const colour = new Color().fromArray(points.colours, system.index * 3);
-  const sun = new Mesh(new SphereGeometry(1, 48, 32), new MeshBasicMaterial({ color: colour }));
+  const sun = new Mesh(new SphereGeometry(1, 48, 32), photosphere(colour));
+  const host = element('button', {
+    type: 'button',
+    class: 'exo-host',
+    title: system.name,
+    'aria-label': 'Visit star ' + system.name,
+  });
+  host.addEventListener('click', () => {
+    visit('star');
+  });
+  labels.append(host);
   root.add(sun, background);
   const tracks = paths(system, linear);
   const extent = Math.max(...tracks.map((track) => track.size * (1 + (track.planet.ecc ?? 0))));
@@ -150,7 +193,7 @@ function build(
     labels.append(marker);
     return { track, ball, orbit, marker, radius };
   });
-  return { sun, background, bodies, extent };
+  return { sun, background, bodies, extent, sunRadius: sun.scale.x };
 }
 
 type Built = ReturnType<typeof build>;
@@ -185,7 +228,7 @@ function tag(marker: HTMLElement, v: Vector3, width: number, height: number, use
 
 function place(
   model: Built,
-  focus: Planet | null,
+  focus: Focus,
   jd: number,
   camera: PerspectiveCamera,
   light: DirectionalLight,
@@ -197,9 +240,9 @@ function place(
   const used = [[width / 2, height / 2]];
   for (const { track, ball, orbit, marker, radius } of model.bodies) {
     const active = focus === track.planet;
-    ball.visible = active || !focus;
-    marker.hidden = !!focus;
-    orbit.visible = !focus && track.planet.period !== null;
+    ball.visible = active || focus === null;
+    marker.hidden = focus !== null;
+    orbit.visible = focus === null && track.planet.period !== null;
     if (!ball.visible) continue;
     const where = position(track, jd);
     ball.scale.setScalar(active ? 1 : radius);
@@ -216,13 +259,14 @@ function place(
       tag(marker, v, width, height, used);
     }
   }
-  model.sun.visible = !focus;
-  if (!focus) light.position.set(2, 4, 3);
+  model.sun.visible = focus === null || focus === 'star';
+  model.sun.scale.setScalar(focus === 'star' ? 1 : model.sunRadius);
+  if (focus === null) light.position.set(2, 4, 3);
   model.background.position.copy(camera.position);
 }
 
 export interface SceneView {
-  show(system: System, focus: Planet | null, linear: boolean): void;
+  show(system: System, focus: Focus, linear: boolean): void;
   draw(jd: number): void;
   zoom(factor: number): void;
   dispose(): void;
@@ -231,7 +275,7 @@ export interface SceneView {
 export function createScene(
   host: HTMLElement,
   points: StarPoints,
-  visit: (p: Planet) => void,
+  visit: (p: Planet | 'star') => void,
   back: () => void,
 ): SceneView {
   const dolly = entryCamera(host);
@@ -252,7 +296,7 @@ export function createScene(
   let model: Built | undefined;
   let current: System | undefined,
     scale = false,
-    focus: Planet | null = null;
+    focus: Focus = null;
   let lastJD = NaN;
   controls.addEventListener('change', () => {
     lastJD = NaN;
@@ -274,11 +318,12 @@ export function createScene(
       }
       lastJD = NaN;
       focus = selected;
-      const reach = ((focus ? 1 : model.extent) * 3.65) / Math.min(1, camera.aspect);
+      host.classList.toggle('exo-stellar', selected === 'star');
+      const reach = ((focus !== null ? 1 : model.extent) * 3.65) / Math.min(1, camera.aspect);
       limit = reach * 2.8;
       leaving = false;
-      camera.position.set(focus ? 0.4 : 0.25, focus ? 0.3 : 1, focus ? 1 : 0.65).setLength(reach);
-      controls.minDistance = focus ? 1.15 : 0.003;
+      frameCamera(camera, focus, reach);
+      controls.minDistance = focus !== null ? 1.15 : 0.003;
       controls.update();
     },
     draw(jd) {
@@ -306,6 +351,12 @@ export function createScene(
       host.replaceChildren();
     },
   };
+}
+
+function frameCamera(camera: PerspectiveCamera, focus: Focus, reach: number) {
+  if (focus === null) camera.position.set(0.25, 1, 0.65);
+  else camera.position.set(0.4, 0.3, 1);
+  camera.position.setLength(reach);
 }
 
 function fitScene(host: HTMLElement, camera: PerspectiveCamera, renderer: WebGLRenderer) {

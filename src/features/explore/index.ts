@@ -4,6 +4,7 @@
  * destination arrived at and Fit this topic (#729); and the date as the way to Go to a time (#730).
  */
 
+import { openNebulae } from '../nebulae';
 import { destinationAnchor } from '../../explore/destinations';
 import { storyless } from '../../explore/storyless';
 import type { Layer } from '../../layers/layers';
@@ -101,6 +102,14 @@ function entries(context: ExploreContext) {
       description: 'Explore planetary systems around nearby stars and follow their orbits.',
       questions: ['Which nearby stars have planets?'],
       open: context.exoplanets,
+    },
+    {
+      id: 'nebulae',
+      topic: 'space',
+      label: 'Nebulae',
+      description: 'Orbit clouds of gas and dust seen by Roman, Webb and Hubble.',
+      questions: ['Where do stars form?'],
+      open: openNebulae,
     },
     ...investigations(context),
     {

@@ -2,6 +2,8 @@ import { eccentricAnomaly } from '../../astro/moonOrbits';
 import { systems, type Planet, type System } from '../../text/planetarySystems';
 export { systems, references, type Planet, type System } from '../../text/planetarySystems';
 
+export type Focus = Planet | 'star' | null;
+
 const aliases = new Map([
   [19793, 'Gaia-7'],
   [103896, 'Gaia-8'],

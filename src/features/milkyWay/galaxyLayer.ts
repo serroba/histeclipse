@@ -57,8 +57,8 @@ const BRIGHTNESS: Readonly<Record<Population, number>> = {
   thick: 0.55,
   bulge: 0.85,
   // The patterns' light adds up: the bar, many points on a small patch, dim each.
-  bar: 0.2,
-  young: 0.85,
+  bar: 0.1,
+  young: 0.65,
 };
 
 /**
@@ -88,7 +88,7 @@ function cloud(model: GalaxyModel, holds: (kind: Population) => boolean, additiv
   geometry.setAttribute('position', position);
   geometry.setAttribute('color', new BufferAttribute(new Float32Array(colours), 3));
   const material = new PointsMaterial({
-    size: 1.4,
+    size: 1.2,
     sizeAttenuation: false,
     vertexColors: true,
     transparent: true,

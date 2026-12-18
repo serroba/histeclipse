@@ -54,10 +54,40 @@ def number(row, key):
     return float(row[key])
 
 
+profiles = raw / "body-profiles.csv"
+if hashlib.sha256(profiles.read_bytes()).hexdigest() != (
+    "983f1cef83f9651e475d29a5969e712ecdf4579d98e233f7fd8b3c31eb3190d6"
+):
+    raise ValueError("Unexpected body profile snapshot")
+with profiles.open() as file:
+    details = {row["pl_name"]: row for row in csv.DictReader(file)}
+
+
 def planet(r):
+    profile = details[r["pl_name"]]
+    if any(profile[k] != r[k] for k in profile.keys() & r.keys()):
+        raise ValueError("Different NASA solutions for " + r["pl_name"])
+    r = r | profile
+    extra = dict(
+        facility=r["disc_facility"],
+        telescope=r["disc_telescope"],
+        instrument=r["disc_instrument"],
+        spectral=r["st_spectype"],
+        stellarRadius=number(r, "st_rad"),
+        logLuminosity=number(r, "st_lum"),
+        age=number(r, "st_age"),
+        rotation=number(r, "st_rotp"),
+        density=number(r, "pl_dens"),
+        insolation=number(r, "pl_insol"),
+        inclination=number(r, "pl_orbincl"),
+        duration=number(r, "pl_trandur"),
+        depth=number(r, "pl_trandep"),
+        velocity=number(r, "pl_rvamp"),
+    )
     name = r["pl_name"]
     return dict(
         name=name,
+        **{k: v for k, v in extra.items() if v not in (None, "", "Unknown")},
         period=number(r, "pl_orbper"),
         axis=None if name == "Gaia-14 AB b" else number(r, "pl_orbsmax"),
         ecc=number(r, "pl_orbeccen"),

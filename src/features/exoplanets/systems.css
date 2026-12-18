@@ -98,8 +98,10 @@
   margin: 8px 0;
 }
 .exo-info dl {
+  margin: 6px 0 12px;
+  font-variant-numeric: tabular-nums;
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: minmax(0, 43%) 1fr;
   gap: 8px;
   font-size: 13px;
 }
@@ -137,6 +139,30 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+}
+.exo-stage .exo-host {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 36px;
+  min-height: 36px;
+  pointer-events: auto;
+  background: transparent;
+  border-radius: 50%;
+  border: 1px solid transparent;
+}
+.exo-stage .exo-host:hover,
+.exo-stage .exo-host:focus-visible {
+  border-color: #ffd994;
+}
+.exo-stellar {
+  background: radial-gradient(closest-side, #ffd99455, transparent);
+}
+.exo-info h3 {
+  font-size: 13px;
+  margin: 12px 0 4px;
+  color: #cae5ff;
 }
 .exo-stage .exo-marker {
   position: absolute;
@@ -320,4 +346,11 @@
   to {
     translate: 0 0;
   }
+}
+.exo-kind {
+  color: #94dbff;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 600;
 }

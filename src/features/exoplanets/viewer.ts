@@ -4,7 +4,7 @@ import { momentJulianDay, type ViewState } from '../../state/viewState';
 import { formatDate } from '../../time/format';
 import { element } from '../../ui/dom';
 import { animationLoop } from '../../util/animationLoop';
-import { axis, label, matching, systems, type System, type Planet } from './catalogue';
+import { axis, label, matching, systems, type System, type Focus } from './catalogue';
 import { facts } from './evidence';
 import { createScene } from './scene';
 
@@ -117,9 +117,12 @@ function clock() {
   const date = element('span');
   return {
     root: element('div', { class: 'exo-clock' }, date, play, speed, range, reading, reset),
-    set(s: System, focus: Planet | null, state: ViewState, changed: boolean) {
+    set(s: System, focus: Focus, state: ViewState, changed: boolean) {
       date.textContent = formatDate(state.time);
-      span = focus ? (focus.period ?? 0) : Math.max(...s.planets.map((p) => p.period ?? 0));
+      span =
+        focus !== null && focus !== 'star'
+          ? (focus.period ?? 0)
+          : Math.max(...s.planets.map((p) => p.period ?? 0));
       if (changed) offset = 0;
       play.disabled = range.disabled = speed.disabled = !span;
       if (!span) {
@@ -143,15 +146,15 @@ function navigation(choose: (id: string) => void) {
   const bar = element('nav', { 'aria-label': 'Planetary system', class: 'exo-planets' });
   return {
     bar,
-    show(s: System, focus: Planet | null) {
-      const option = (p: Planet | null) => {
-        const b = button(p?.name ?? 'System', () => {
-          choose(String(s.hip) + (p ? '~' + p.name : ''));
+    show(s: System, focus: Focus) {
+      const option = (p: Focus) => {
+        const b = button(p === 'star' ? '★ ' + s.name : (p?.name ?? 'System'), () => {
+          choose(String(s.hip) + (p === 'star' ? '~star' : p ? '~' + p.name : ''));
         });
         b.setAttribute('aria-pressed', String(p === focus));
         return b;
       };
-      bar.replaceChildren(option(null), ...s.planets.map(option));
+      bar.replaceChildren(option(null), option('star'), ...s.planets.map(option));
     },
   };
 }
@@ -175,26 +178,27 @@ export function createViewer(
   });
   host.replaceChildren(search.root, field, panel, tools, nav.bar, description, time.root);
   let current: System | undefined,
-    focus: Planet | null = null,
+    focus: Focus = null,
     jd = 0;
   const scene = createScene(
     field,
     starPoints(stars, starColor),
     (p) => {
-      if (current) choose(String(current.hip) + '~' + p.name);
+      if (current) choose(String(current.hip) + '~' + (p === 'star' ? p : p.name));
     },
     () => {
-      if (current) choose(focus ? String(current.hip) : null);
+      if (current) choose(focus !== null ? String(current.hip) : null);
     },
   );
   function refresh() {
     if (!current) return;
     const exact = linear.checked && !linear.disabled;
-    scale.hidden = !!focus;
-    hint.textContent = focus
-      ? 'Illustrative appearance · Drag to rotate'
-      : (exact ? 'Linear orbital scale' : 'Compressed orbits') +
-        ' · Enlarged bodies · Drag to rotate';
+    scale.hidden = focus !== null;
+    hint.textContent =
+      focus !== null
+        ? 'Illustrative appearance · Drag to rotate'
+        : (exact ? 'Linear orbital scale' : 'Compressed orbits') +
+          ' · Enlarged bodies · Drag to rotate';
     scene.show(current, focus, exact);
   }
   linear.addEventListener('change', refresh);
@@ -206,21 +210,22 @@ export function createViewer(
     render(state) {
       const [id, name] = (state.exo ?? '').split('~');
       const s = systems.find((each) => String(each.hip) === id);
-      if (!s || stars.stars[s.index]?.[2] !== s.parallax) {
+      const row = s && stars.stars[s.index];
+      if (!s || row?.[2] !== s.parallax) {
         panel.textContent = 'No matching host. Choose another star.';
         field.hidden = true;
         current = undefined;
         return;
       }
       field.hidden = false;
-      const next = s.planets.find((p) => p.name === name) ?? null;
+      const next = name === 'star' ? 'star' : (s.planets.find((p) => p.name === name) ?? null);
       jd = momentJulianDay(state.time);
       time.set(s, next, state, s !== current);
       if (s === current && next === focus) return;
       current = s;
       focus = next;
       linear.disabled = s.planets.some((p) => axis(p) === null);
-      panel.replaceChildren(facts(s, focus));
+      panel.replaceChildren(facts(s, focus, row));
       panel.scrollTop = 0;
       nav.show(s, focus);
       search.show(s);

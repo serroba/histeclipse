@@ -10,6 +10,7 @@
  * folder, import from here only (#487).
  */
 
+import { openNebulae } from '../nebulae';
 import type { Matrix3 } from '../../astro/matrix';
 import { earthFixedToJ2000, sunPositionJ2000 } from '../../astro/precession';
 import { evidencePictures, loadGalacticCentrePictures } from '../../data/galacticCentrePictures';
@@ -116,6 +117,10 @@ export const milkyWayFeature = feature({
         centre.show(state, jdTT, sunKm, before === null);
       },
       pick(id) {
+        if (id === 'nebulae') {
+          openNebulae();
+          return;
+        }
         if (id === 'nearby') {
           go.exoplanets();
           return;

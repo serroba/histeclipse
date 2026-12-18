@@ -39,7 +39,7 @@ describe('the Galaxy as a cloud of points', () => {
     expect((counts['thick'] ?? 0) / (counts['thin'] ?? 1)).toBeCloseTo(6 / 35, 2);
     expect((counts['bulge'] ?? 0) / (counts['thin'] ?? 1)).toBeCloseTo(15 / 35, 2);
     expect((counts['bar'] ?? 0) / (counts['thin'] ?? 1)).toBeCloseTo(10 / 35, 2);
-    expect(counts['young']).toBeGreaterThan(8900);
+    expect(counts['young']).toBeGreaterThan(17_900);
   });
 
   it('spreads each disc by its scale length and height: the thick disc thicker, the thin wider', () => {

@@ -1,0 +1,174 @@
+.nebulae {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 16px;
+  border: none;
+  color: var(--ink);
+  background: radial-gradient(ellipse at 66% 40%, #10162a, #03060e 76%);
+  font: 14px/1.5 system-ui;
+}
+.nebulae[open] {
+  display: grid;
+  grid-template-columns: min(28vw, 330px) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 14px;
+}
+.nebulae header,
+.nebulae nav,
+.neb-zoom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nebulae header,
+.nebulae nav {
+  grid-column: 1/-1;
+  justify-content: center;
+}
+.nebulae header {
+  justify-content: space-between;
+}
+.nebulae button {
+  color: inherit;
+  background: #101a2b;
+  border: 1px solid #314663;
+  border-radius: 12px;
+  min-height: 40px;
+  padding: 6px 14px;
+  cursor: pointer;
+  font: inherit;
+}
+.nebulae button:hover,
+.nebulae button[aria-pressed='true'] {
+  color: #b0edff;
+  border-color: #82dbff;
+  background: #142e45;
+}
+.nebulae button:disabled {
+  opacity: 0.55;
+}
+.neb-stage {
+  position: relative;
+  grid-area: 2/2;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+}
+.neb-field {
+  position: relative;
+  overflow: hidden;
+}
+.neb-field img,
+.neb-field canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.neb-field canvas {
+  cursor: grab;
+  touch-action: none;
+}
+.neb-field canvas:active {
+  cursor: grabbing;
+}
+.neb-photo canvas {
+  visibility: hidden;
+}
+.neb-zoom[hidden] {
+  display: none;
+}
+.neb-status {
+  font-size: 12px;
+  text-align: center;
+  color: #b4c8e4;
+  padding: 6px;
+}
+.neb-zoom {
+  position: absolute;
+  right: 4px;
+  bottom: 40px;
+}
+.neb-panel {
+  grid-area: 2/1;
+  align-self: center;
+  max-height: 100%;
+  overflow: auto;
+  border: 1px solid #24334f;
+  border-radius: 18px;
+  padding: 20px;
+  background: #0a1323de;
+}
+.neb-panel h2 {
+  font-size: clamp(22px, 2.1vw, 32px);
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  margin: 10px 0;
+}
+.neb-band {
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: #8bdeff;
+}
+.neb-scale,
+.neb-panel details {
+  font-size: 13px;
+  color: #b5c9e4;
+}
+.neb-panel details {
+  padding-top: 12px;
+  border-top: 1px solid #253653;
+}
+.neb-panel summary,
+.neb-panel a {
+  color: #98defe;
+  cursor: pointer;
+}
+@media (max-width: 760px) {
+  .nebulae[open] {
+    padding: 8px;
+    gap: 8px;
+    grid-template-columns: 100%;
+    grid-template-rows: auto minmax(230px, 1fr) auto auto;
+    overflow: auto;
+  }
+  .nebulae header strong {
+    display: none;
+  }
+  .nebulae button {
+    font-size: 13px;
+    padding: 5px 10px;
+  }
+  .neb-stage {
+    grid-area: 2/1;
+  }
+  .neb-panel {
+    grid-area: 3/1;
+    max-height: 27dvh;
+    padding: 12px;
+  }
+  .neb-panel p {
+    margin: 6px 0;
+  }
+  .neb-panel h2 {
+    margin: 4px 0;
+  }
+  .nebulae nav {
+    gap: 4px;
+  }
+  .nebulae nav button {
+    flex: 1;
+    padding: 4px;
+  }
+  .neb-status {
+    font-size: 11px;
+  }
+}
