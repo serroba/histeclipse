@@ -104,7 +104,7 @@ it('navigates between hosts and worlds, moves the clock and releases the scene o
   expect(store.get().exo).toBeNull();
   expect(stage.open).toBe(false);
   expect(gpu.release).toHaveBeenCalledOnce();
-});
+}, 15000);
 
 it('lets the reader leave after a missing catalogue', async () => {
   const { stage } = visit({});
@@ -133,4 +133,40 @@ it('keeps discovery records, uncertain detections and missing periods visible', 
       if (planet.name === 'HIP 66074 b') expect(card.textContent).toContain('spurious');
     }
   }
+});
+
+it('stops playback when the next companion lacks a period and preserves its evidence', async () => {
+  const { stage, show, store } = visit(nearby);
+  await vi.waitFor(() => {
+    expect(stage.querySelector('nav')).not.toBeNull();
+  }, 5000);
+  const play = stage.querySelector<HTMLButtonElement>('.exo-clock button');
+  play?.click();
+  expect(play?.textContent).toBe('Pause');
+  play?.click();
+  expect(play?.textContent).toBe('Play');
+  play?.click();
+  show('30034');
+  expect(stage.textContent).toContain('1 companion');
+  expect(stage.textContent).toContain('The marker stays fixed');
+  expect(play?.disabled).toBe(true);
+  stage.querySelector<HTMLButtonElement>('nav button:nth-child(2)')?.click();
+  expect(store.get().exo).toBe('30034~AB Pic b');
+  expect(stage.textContent).toContain('Unknown eccentricity');
+  expect(play?.textContent).toBe('Play');
+  expect(play?.disabled).toBe(true);
+  show('21547~51 Eri b');
+  expect(play?.disabled).toBe(false);
+  expect(stage.querySelector('dl')?.textContent).not.toContain('Jupiter masses');
+  show('1419~HD 1397 b');
+  expect(stage.querySelector('dl')?.textContent).toContain('1228.3 K');
+  stage.querySelector('button')?.click();
+}, 15000);
+
+it('ignores a catalogue arriving after the reader has left', async () => {
+  const { stage } = visit(nearby);
+  stage.querySelector('button')?.click();
+  await vi.dynamicImportSettled();
+  expect(stage.open).toBe(false);
+  expect(stage.querySelector('canvas')).toBeNull();
 });

@@ -202,6 +202,7 @@ describe('parseViewState', () => {
     expect(parseViewState('centre=SgrA', NOW).state.centre).toBe('sgra');
     expect(serializeViewState(parseViewState('centre=sgra', NOW).state)).toContain('centre=sgra');
     expect(parseViewState('centre=EHT', NOW).state.centre).toBe('eht');
+    expect(parseViewState('exo=0~unknown', NOW).warnings[0]).toContain('exo');
     expect(parseViewState('centre=m87', NOW).warnings[0]).toContain('centre');
   });
 
