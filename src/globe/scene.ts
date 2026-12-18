@@ -356,9 +356,7 @@ export function createGlobe(
       afterRenders.push(place);
     },
     layOutNames: labels.layOutNames,
-    pickable: (layer) => {
-      picking.pickable(layer);
-    },
+    pickable: picking.pickable.bind(picking),
     deepPaint: (order) => overlays.deep.add(order),
     historyPaint: (order) => overlays.history.add(order),
     surfaceLabels: labels.surfaceLabels,
