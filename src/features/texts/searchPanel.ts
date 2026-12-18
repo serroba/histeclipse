@@ -196,6 +196,25 @@ export function createSearchPanel(
     return matches;
   }
 
+  function renderPapers(query: string, matches: ReturnType<typeof countPapers>): void {
+    list.replaceChildren();
+    if (bibliography === null) {
+      status.textContent = paperFailed
+        ? 'Could not load the papers. Reopen Search to retry.'
+        : 'Loading papers…';
+      return;
+    }
+    status.textContent = !query.trim()
+      ? 'Search by author, year, title or DOI to see where a study appears.'
+      : matches.length
+        ? String(matches.length) + ' found'
+        : 'No matching papers.';
+    bibliography.show(list, matches, (anchor) => {
+      dialog.close();
+      onOpen(anchor);
+    });
+  }
+
   /** The word results now; the merged ones once the model answers, if the query still stands. */
   function render(): void {
     const query = input.value;
@@ -208,22 +227,7 @@ export function createSearchPanel(
       : 'Places, people, papers, or a question…';
     const matches = countPapers();
     if (readingPapers && !failed) {
-      list.replaceChildren();
-      if (bibliography === null) {
-        status.textContent = paperFailed
-          ? 'Could not load the papers. Reopen Search to retry.'
-          : 'Loading papers…';
-        return;
-      }
-      status.textContent = !query.trim()
-        ? 'Search by author, year, title or DOI to see where a study appears.'
-        : matches.length
-          ? String(matches.length) + ' found'
-          : 'No matching papers.';
-      bibliography.show(list, matches, (anchor) => {
-        dialog.close();
-        onOpen(anchor);
-      });
+      renderPapers(query, matches);
       return;
     }
     if (index === null) {

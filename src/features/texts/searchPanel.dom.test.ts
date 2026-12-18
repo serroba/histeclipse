@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { SOURCES } from '../../sources/registry';
 import data from '../../../public/data/passages.json';
 import { loadPassages, type Anchor } from '../../text/passages';
 import { indexPassages, type Hit, type WordIndex } from '../../text/wordSearch';
@@ -256,7 +257,7 @@ describe('Papers in Search', () => {
     for (const query of ['Voigt Koll 2011', 'Jormungand global climate', '10.1029/2011JD015927']) {
       await type(query);
       expect(panel.dialog.querySelector('.search-paper')?.textContent).toContain(
-        'Abbot, Voigt & Koll',
+        SOURCES.abbot2011.name,
       );
     }
     await type('zzxqv');

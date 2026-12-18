@@ -4,7 +4,7 @@ import { PERIOD_EVIDENCE } from '../../sources/periodEvidence';
 import { SOURCES, type SourceId, type WhyId } from '../../sources/registry';
 import type { Anchor, Passage } from '../../text/passages';
 import { element } from '../../ui/dom';
-import { references, systems } from '../exoplanets/catalogue';
+import { references, systems } from '../../text/planetarySystems';
 
 interface Destination {
   label: string;
