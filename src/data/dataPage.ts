@@ -122,13 +122,23 @@ export function dataPage(
     '<head>',
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
-    '<title>The data behind histeclipse</title>',
-    '<meta name="description" content="Every dataset the site serves: what it is, whom to credit, its terms and its files.">',
+    '<title>Earth and space datasets, sources and licences | histeclipse</title>',
+    '<meta name="description" content="Find the research data behind histeclipse. Browse eclipse catalogues, climate records and fossil finds with their sources, licences, file formats and schemas.">',
+    '<link rel="canonical" href="https://histeclipse.limits.world/data/">',
+    '<meta property="og:type" content="website">',
+    '<meta property="og:site_name" content="histeclipse">',
+    '<meta property="og:title" content="Earth and space datasets, sources and licences | histeclipse">',
+    '<meta property="og:description" content="Find the research data behind histeclipse. Browse eclipse catalogues, climate records and fossil finds with their sources, licences, file formats and schemas.">',
+    '<meta property="og:url" content="https://histeclipse.limits.world/data/">',
+    '<meta property="og:image" content="https://histeclipse.limits.world/earth-and-sky.png">',
+    '<meta property="og:image:alt" content="Earth and sky through time, with a solar eclipse over a dark sky">',
+    '<meta name="twitter:card" content="summary_large_image">',
     '<link rel="describedby" href="../llms.txt" type="text/plain">',
     '<link rel="stylesheet" href="data.css">',
     '</head>',
     '<body>',
     '<main>',
+    '<nav><a href="../">histeclipse simulator</a> · <a href="../explore/">Explore Earth and sky through time</a></nav>',
     '<h1>The data behind histeclipse</h1>',
     `<p>The site serves ${String(catalogue.datasets.length)} datasets, ${String(open)} of them open to reuse. Each row says what a set is, whom to credit, on what terms, and where its files and its contract are. Credit the sources, not this site.</p>`,
     '<ul>',
@@ -153,6 +163,7 @@ export function dataPage(
 export const DATA_PAGE_CSS = `:root { color-scheme: light dark; --ink: #1d1d1f; --paper: #fbfbf8; --line: #d8d6cf; --open: #1f6f43; --source: #8a5300; }
 @media (prefers-color-scheme: dark) { :root { --ink: #e9e7e1; --paper: #15161a; --line: #3a3b40; --open: #7fd3a2; --source: #f0b765; } }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+nav { margin-bottom: 20px; }
 main { max-width: 1360px; margin: 0 auto; padding: 24px 16px 48px; }
 h1 { font-size: 1.6rem; margin: 0 0 12px; }
 a { color: inherit; }

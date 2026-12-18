@@ -64,7 +64,7 @@ test('loads the globe without errors or failed requests @acceptance', LIVE, asyn
   const response = await page.goto('./');
 
   expect(response?.status()).toBe(200);
-  await expect(page).toHaveTitle('histeclipse');
+  await expect(page).toHaveTitle('Eclipses, climate and life on Earth in 3D | histeclipse');
   await expect(page.getByRole('heading', { level: 1, name: 'histeclipse' })).toBeVisible();
   await globeRendered(page);
   await loads.settled();
