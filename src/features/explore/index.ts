@@ -13,7 +13,7 @@ import type { ViewOpener } from '../../explore/open';
 import { subjectQuery } from '../../explore/subjects';
 import { jumpQuery } from '../../explore/timeJump';
 import { PRESENT_YEAR } from '../../time/present';
-import type { ViewState } from '../../state/viewState';
+import type { Investigation, ViewState } from '../../state/viewState';
 import { createExplorePanel } from './explorePanel';
 import { createFitLine } from './fitLine';
 import { createTimeDialog } from './timeDialog';
@@ -26,7 +26,7 @@ export interface ExploreContext {
   readonly search: { open(): void };
   /** The famous eclipses' button: Explore lists them under Space (#724). */
   readonly famous: HTMLElement;
-  readonly investigation: () => void;
+  readonly investigation: (id: Investigation['id']) => void;
   /**
    * The animals' finder: its button, as Explore lists an animal's story under Life; and the
    * layers its stories are told through, which end as a destination begins (#1612).
@@ -131,10 +131,12 @@ function investigations(context: ExploreContext) {
     {
       id: 'jerusalem',
       topic: 'people',
-      label: 'Historical investigations',
+      label: 'Babylonian diary',
       description: 'Compare two dates for a Babylonian diary using the Moon and planets.',
       questions: ['When was Jerusalem destroyed?'],
-      open: context.investigation,
+      open: () => {
+        context.investigation('jerusalem');
+      },
     },
     {
       id: 'herod',
@@ -143,7 +145,7 @@ function investigations(context: ExploreContext) {
       description: 'Compare two nights over Jerusalem and the time left before Passover.',
       questions: ['Which eclipse came before Herod’s death?'],
       open: () => {
-        location.hash = '#investigations/herod';
+        context.investigation('herod');
       },
     },
   ] as const;

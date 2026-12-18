@@ -42,6 +42,7 @@ export function anchorLabel(anchor: Anchor): string {
 
 /** What the reader is looking at stays; where they look, and what is open, the anchor says. */
 const PLACED = [
+  'investigation',
   'mode',
   'focus',
   'cam',

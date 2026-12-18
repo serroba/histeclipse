@@ -1,0 +1,337 @@
+/* The heading and skies rise above the same Earth. Keep its measured insets,
+   and the bottom clock, in place as the horizon moves. */
+.in-study.is-lifted > :is(.hud, .zoom-rail, .show-panels),
+.in-study.is-lifted > .globe > :not(canvas) {
+  visibility: hidden;
+  pointer-events: none;
+}
+.lift-world {
+  --observer-y: min(70dvh, calc(100dvh - var(--free-bottom, 168px) - 55px));
+  --rise: clamp(0, calc((var(--lift-depth) - 0.08) / 0.42), 1);
+  --amber: #ffcd82;
+  --mist: #9ae1da;
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: clip;
+  pointer-events: none;
+  color: var(--ink);
+  font:
+    14px/1.4 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.lift-world :where([hidden]) {
+  display: none;
+}
+.lift-anchor {
+  position: absolute;
+  left: 50%;
+  top: var(--observer-y);
+}
+.lift-world::before,
+.lift-threads {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: var(--rise);
+}
+.lift-world::before {
+  content: '';
+  background:
+    radial-gradient(ellipse at 50% 50%, rgb(32 86 118 / 0.35), transparent 66%),
+    linear-gradient(transparent 71%, rgb(5 12 25 / 0.95) 99%);
+}
+.lift-threads {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 1.4;
+  stroke-dasharray: 2 4;
+}
+.lift-threads path:nth-child(2) {
+  stroke: var(--mist);
+}
+.lift-threads path:not(:last-child) {
+  opacity: 0.65;
+}
+.lift-world :is(.lift-pin, .lift-tools button, .lift-visit, .lift-date) {
+  pointer-events: auto;
+  cursor: pointer;
+  background: rgb(10 26 43 / 0.86);
+  color: #cadcf4;
+  border: 1px solid #3b5972;
+  font: inherit;
+  font-weight: 550;
+  border-radius: 28px;
+  padding: 5px 15px;
+  min-height: 38px;
+}
+.lift-world .lift-pin:not([hidden]) {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  gap: 6px;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: ns-resize;
+  touch-action: none;
+  user-select: none;
+  color: var(--amber);
+  white-space: nowrap;
+}
+.lift-pin svg {
+  box-sizing: content-box;
+  padding: 6px;
+  border: 1px solid currentColor;
+  background: #102337;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 5px #ffc46a29,
+    0 0 20px #ffbb6644;
+}
+.lift-pin:hover svg,
+.lift-pin:focus-visible svg {
+  box-shadow:
+    0 0 0 7px #ffc46a42,
+    0 0 22px #ffbb6677;
+}
+.lift-pin :is(strong, span) {
+  background: #050c19ec;
+  border-radius: 16px;
+  padding: 3px 10px;
+}
+.lift-pin span {
+  font-size: 12px;
+}
+.lift-comparison,
+.lift-content {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--observer-y) - 54px);
+  opacity: var(--rise);
+  text-align: center;
+}
+.lift-content:not([hidden]) {
+  overflow: auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+}
+.lift-comparison:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 12px 0;
+  container: lift-area / size;
+}
+.lift-tools {
+  width: min(100%, 1150px);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+}
+.lift-tools small {
+  margin-right: auto;
+  color: var(--mist);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.lift-world .lift-tools button {
+  font-size: 13px;
+  color: var(--mist);
+}
+.lift-comparison h2 {
+  margin: 0 auto 12px;
+  max-width: min(860px, 86vw);
+  font-size: clamp(18px, 2.8dvh, 30px);
+  line-height: 1.22;
+  font-weight: 550;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.lift-pair:not([hidden]) {
+  display: flex;
+  width: min(79vw, 1100px);
+  justify-content: center;
+  align-items: stretch;
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
+  transform: scale(calc(0.64 + var(--lift-depth) * 0.36));
+  transform-origin: center bottom;
+}
+.lift-night {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+  padding-bottom: clamp(16px, 4dvh, 55px);
+  text-shadow: 0 1px 6px #000;
+  text-wrap: balance;
+}
+.lift-world .lift-date {
+  font-size: clamp(15px, 2dvh, 22px);
+}
+.lift-world .lift-date[aria-pressed='true'] {
+  border-color: #dbac64;
+  color: var(--amber);
+  background: #382b1b99;
+}
+.lift-world .lift-visit {
+  background: none;
+  color: var(--mist);
+  border: none;
+  min-height: 34px;
+}
+.lift-world :is(.lift-date, .lift-visit, .lift-tools button):hover {
+  filter: brightness(1.3);
+}
+.lift-night strong {
+  font-size: clamp(15px, 2.1dvh, 22px);
+}
+.lift-night > span {
+  color: #c4d4ea;
+  line-height: 1.25;
+}
+.lift-world .lift-field {
+  position: relative;
+  inset: auto;
+  width: min(100%, 30dvh);
+  min-height: 0;
+  max-height: 30dvh;
+  flex: 1;
+  mask-image: radial-gradient(closest-side, black 72%, transparent 100%);
+  pointer-events: auto;
+}
+.lift-wide .lift-field {
+  width: 100%;
+  max-height: none;
+  mask-image: none;
+  overflow: hidden;
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px var(--panel-border);
+}
+.lift-field:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: -3px;
+  mask-image: none;
+}
+@media (max-width: 900px) {
+  .lift-pair:not([hidden]) {
+    width: 100%;
+    gap: 8px;
+  }
+  .lift-tools small {
+    font-size: 11px;
+  }
+  .lift-comparison h2 {
+    max-width: 100%;
+    margin-top: 6px;
+    font-size: clamp(15px, 2.1dvh, 20px);
+  }
+  .lift-world .lift-date {
+    font-size: 14px;
+    padding: 4px 8px;
+  }
+  .lift-night > span {
+    font-size: 13px;
+  }
+  .lift-night {
+    padding-bottom: 18px;
+  }
+  .lift-world .lift-tools button {
+    padding: 3px 10px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 440px) {
+  .lift-tools:has(.lift-recentre:not([hidden])) small {
+    display: none;
+  }
+  .lift-world .lift-planet {
+    margin-left: auto;
+  }
+  .lift-field {
+    max-height: 50vw;
+  }
+  .lift-wide .lift-field {
+    max-height: 56vw;
+  }
+  .lift-field .sky-label.is-mark {
+    font-size: 11px;
+  }
+}
+@container lift-area (max-height:420px) {
+  .lift-night {
+    gap: 2px;
+    padding-bottom: 8px;
+  }
+  .lift-world .lift-date,
+  .lift-world .lift-visit,
+  .lift-world .lift-tools button {
+    min-height: 29px;
+    padding-block: 2px;
+  }
+  .lift-comparison h2 {
+    font-size: 15px;
+    margin: 3px auto 6px;
+  }
+  .lift-night > span {
+    font-size: 12px;
+  }
+}
+@container lift-area (max-height:300px) {
+  .lift-comparison h2 {
+    display: none;
+  }
+  .lift-night > strong {
+    font-size: 14px;
+  }
+}
+.lift-field .sky-guide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--mist);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+@media (max-height: 625px) {
+  .is-lifted .lift-world {
+    --observer-y: calc(100dvh - var(--free-bottom, 168px) - 27px);
+  }
+  .is-lifted .lift-pin:not([hidden]) {
+    grid-template-columns: 1fr auto 1fr;
+  }
+  .lift-comparison,
+  .lift-content {
+    height: calc(var(--observer-y) - 26px);
+  }
+}
+@container lift-area (max-height: 265px) and (min-width: 540px) {
+  .lift-pair:not([hidden]) {
+    width: 100%;
+  }
+  .lift-night {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: min-content auto auto min-content;
+    justify-items: center;
+  }
+  .lift-world .lift-field {
+    grid-row: 1 / -1;
+    grid-column: 1;
+    height: 100%;
+  }
+}

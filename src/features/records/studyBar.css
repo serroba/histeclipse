@@ -1,0 +1,169 @@
+.in-study > .bottom {
+  z-index: 6;
+}
+.in-study > .bottom > :not(.study-bar),
+.study-bar [hidden] {
+  display: none;
+}
+.study-bar:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  width: min(1020px, 100%);
+  padding: 10px 16px;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 18px;
+  backdrop-filter: blur(14px);
+  color: var(--ink);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.study-nav,
+.study-clock,
+.study-years,
+.study-options {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.study-years {
+  margin-inline: auto;
+}
+.study-bar :is(button, select) {
+  appearance: auto;
+  background: #111d30;
+  border: 1px solid #344661;
+  border-radius: 20px;
+  color: #c5d6f1;
+  font: inherit;
+  font-weight: 500;
+  line-height: 1.2;
+  padding: 7px 13px;
+  min-height: 38px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.study-bar button:is(:hover, :focus-visible) {
+  border-color: #e6bc79;
+  color: white;
+}
+.study-bar button[aria-pressed='true'] {
+  border-color: #deb572;
+  color: #ffda97;
+  background: #43311d7d;
+}
+.study-years button[aria-pressed='true'] {
+  background: #283b50;
+  color: white;
+  border-color: #6fa6b5;
+}
+.study-clock {
+  margin-top: 7px;
+}
+.study-clock input {
+  min-width: 60px;
+  flex: 1;
+  height: 36px;
+  margin-inline: 9px;
+  accent-color: #ffcf79;
+  cursor: pointer;
+}
+.study-clock output {
+  text-align: center;
+  min-width: 158px;
+  color: #f6d292;
+}
+.study-clock > button {
+  font-size: 18px;
+  width: 40px;
+  padding: 0;
+}
+.study-clock > button:first-child {
+  color: #ffda92;
+}
+@media (max-width: 920px) {
+  .study-bar:not([hidden]) {
+    padding: 8px;
+    font-size: 13px;
+  }
+  .study-bar :is(button, select) {
+    padding: 5px 8px;
+  }
+  .study-nav,
+  .study-clock {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .study-clock output {
+    min-width: 140px;
+  }
+}
+@media (max-width: 740px) {
+  .in-study > .bottom {
+    padding-inline: 5px;
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+  }
+  .study-bar:not([hidden]) {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+  .study-nav,
+  .study-clock,
+  .study-options {
+    gap: 4px;
+  }
+  .study-nav {
+    justify-content: space-between;
+  }
+  .study-bar :is(button, select) {
+    min-height: 34px;
+    padding: 4px 7px;
+  }
+  .study-years {
+    margin-left: 0;
+  }
+  .study-nav button[data-view='evidence'] {
+    margin-right: 2px;
+  }
+  .study-clock input {
+    margin-inline: 2px;
+  }
+  .study-clock > button {
+    width: 32px;
+  }
+  .study-clock output {
+    min-width: 0;
+  }
+}
+@media (max-width: 620px) {
+  .study-nav button[data-view] {
+    flex: 1;
+  }
+  .study-nav .study-years {
+    flex: 1 0 45%;
+  }
+  .study-nav .study-years button {
+    flex: 1;
+  }
+  .study-options {
+    margin-left: auto;
+  }
+  .study-clock output {
+    flex: 0 0 124px;
+  }
+  .study-clock:has(.study-options:not([hidden])) > select {
+    margin-right: 5%;
+  }
+  .study-clock:has(.study-options:not([hidden])) input {
+    flex-basis: calc(100% - 216px);
+  }
+  .study-clock:not(:has(.study-options:not([hidden]))) output {
+    flex-basis: 60px;
+  }
+}
+@media (max-height: 550px) {
+  .study-bar:not([hidden]) {
+    max-height: 44dvh;
+    overflow-y: auto;
+  }
+}

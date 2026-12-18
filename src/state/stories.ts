@@ -18,6 +18,7 @@ export function storyBegins(
     ...state,
     explore: null,
     comparison: null,
+    investigation: null,
     life: story === 'life' ? state.life : null,
   };
   for (const layer of storyLayers) {

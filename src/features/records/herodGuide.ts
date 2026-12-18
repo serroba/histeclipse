@@ -1,66 +1,33 @@
 import type { TabletSky } from '../../tablets/tabletSky';
 import { surveyPanel } from './surveyPanel';
-import { passoverPanel } from './passoverPanel';
 import { element } from '../../ui/dom';
-import './herodStage.css';
-import { type Stage, type Chapter } from './guide';
-
-export function herodChapters(stage: Stage, load: () => Promise<TabletSky>): Chapter[] {
-  let timeline: HTMLElement | undefined;
-  return [
-    {
-      stage,
-      slug: 'question',
-      title: 'Which eclipse came before Herod’s death?',
-      next: 'Read the evidence',
-      content: () =>
-        element(
-          'p',
-          {},
-          'Josephus records a lunar eclipse before Herod died. Drag the divider to compare the skies over Jerusalem or tap a date to follow one night.',
-        ),
-    },
-    {
-      stage,
-      slug: 'evidence',
-      title: 'What can the sky tell us?',
-      next: 'Compare timelines',
-      content: () =>
-        element(
-          'div',
-          {},
-          element(
-            'p',
-            {},
-            'In the early hours of 13 March 4 BCE, Earth’s dark shadow covered part of the Moon. On 10 January 1 BCE, it covered the whole disc. Both eclipses were above Jerusalem’s horizon at maximum.',
-          ),
-          element(
-            'p',
-            {},
-            'Josephus gives no hour or depth of eclipse. He recounts Herod’s death, a funeral and a later Passover. Identifying the eclipse also depends on the time available for those events and evidence for Herod’s reign.',
-          ),
-          surveyPanel(load),
-          element(
-            'p',
-            { class: 'case-note' },
-            'These are two candidates. Jerusalem is our observing site. The account does not establish that an eyewitness stood there. Dates are Julian. Local mean solar time is approximate because Earth’s past rotation is uncertain.',
-          ),
-          element(
-            'a',
-            { href: '#investigations/jerusalem', class: 'case-switch' },
-            'Another investigation · The Babylonian diary →',
-          ),
-          sources(),
-        ),
-    },
-    {
-      stage,
-      slug: 'timelines',
-      title: 'From eclipse to Passover',
-      next: 'Start again',
-      content: () => (timeline ??= passoverPanel()),
-    },
-  ];
+export function eclipseEvidence(load: () => Promise<TabletSky>): HTMLElement {
+  return element(
+    'div',
+    {},
+    element(
+      'p',
+      {},
+      'In the early hours of 13 March 4 BCE, Earth’s dark shadow covered part of the Moon. On 10 January 1 BCE, it covered the whole disc. Both eclipses were above Jerusalem’s horizon at maximum.',
+    ),
+    element(
+      'p',
+      {},
+      'Josephus gives no hour or depth of eclipse. He recounts Herod’s death, a funeral and a later Passover. Identifying the eclipse also depends on the time available for those events and evidence for Herod’s reign.',
+    ),
+    surveyPanel(load),
+    element(
+      'p',
+      { class: 'case-note' },
+      'These are two candidates. Jerusalem is our observing site. The account does not establish that an eyewitness stood there. Dates are Julian. Local mean solar time is approximate because Earth’s past rotation is uncertain.',
+    ),
+    element(
+      'a',
+      { href: '#investigations/jerusalem', class: 'case-switch' },
+      'Another investigation · The Babylonian diary →',
+    ),
+    sources(),
+  );
 }
 
 function sources(): HTMLElement {

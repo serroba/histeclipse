@@ -1,17 +1,17 @@
-interface FossilMotion {
+interface HorizonMotion {
   bind(button: HTMLButtonElement, selected: () => boolean, choose: () => void): void;
   travel(to: number, recenter?: boolean): void;
   depth(): number;
   clear(): void;
 }
 
-// The same continuous fraction drives the camera, the selected bead and its branches.
+// The same continuous fraction drives the camera, the selected point and its branches.
 // A release holds any intermediate view. A tap travels the rest of the way.
-export function fossilMotion(
+export function horizonMotion(
   change: (depth: number) => void,
   start: () => void,
   land: () => void,
-): FossilMotion {
+): HorizonMotion {
   let depth = 0,
     frame = 0;
   const stop = () => {

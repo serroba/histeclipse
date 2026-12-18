@@ -55,7 +55,7 @@ function shadow(moon: Vector3, sun: Vector3) {
   return { phase, magnitude };
 }
 
-function localDate(ut: JulianDay, longitude: number) {
+export function localDate(ut: JulianDay, longitude: number): { date: string; time: string } {
   const minutes = Math.round((ut - 1721424.5 + longitude / 360) * 1440);
   const day = Math.floor(minutes / 1440);
   const clock = minutes - day * 1440;

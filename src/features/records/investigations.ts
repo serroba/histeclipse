@@ -3,18 +3,114 @@ import { loadSky } from '../../data/sky';
 import { BABYLON, starsByNumber, type TabletSky } from '../../tablets/tabletSky';
 import { element } from '../../ui/dom';
 
-import { createJourney, type JourneyContext } from './journey';
-import { jerusalemGuide } from './jerusalem';
-import { action, type Guide, type Stage } from './guide';
-import type { NightPlayer } from './nightPlayer';
+import type { Globe } from '../../globe/globe';
+import type { SkyScene } from '../../sky/skyScene';
+import { initialInvestigation, type Investigation, type ViewState } from '../../state/viewState';
+import type { PartContext } from '../part';
+import type { createStudy } from './study';
 
+export interface StudyContext extends PartContext {
+  root: HTMLElement;
+  globe: Globe;
+  sky: Pick<SkyScene, 'setInsets' | 'setMarks' | 'setMoment'> & { container: HTMLElement };
+  layout(): { hud: HTMLElement; bottom: HTMLElement };
+  stop(): void;
+  join(): void;
+  flush(): void;
+}
+
+interface Investigations {
+  open: (id: Investigation['id']) => void;
+  enter(input: Investigation): void;
+  tabletSky(): Promise<TabletSky>;
+  render(state: ViewState): void;
+  followLinks(): void;
+}
 export function investigations(
-  context: JourneyContext,
+  context: StudyContext,
   check: (may: boolean) => void,
-): {
-  guide: Guide;
-  tabletSky: () => Promise<TabletSky>;
-} {
+): Investigations {
+  const tabletSky = loadModel(context);
+  let study: Awaited<ReturnType<typeof createStudy>> | undefined;
+  let pending = false;
+  const status = element(
+    'div',
+    { class: 'night-loading', role: 'status', hidden: '' },
+    'Finding the sky…',
+  );
+  const { store, root } = context;
+  async function start() {
+    pending = true;
+    root.append(status);
+    status.hidden = false;
+    try {
+      const [module, sky] = await Promise.all([import('./study'), tabletSky()]);
+      study = await module.createStudy(context, sky, check);
+      study.render(store.get());
+    } catch {
+      const previous = store.get().investigation;
+      if (previous) {
+        context.join();
+        store.set((s) => ({ ...s, investigation: null }));
+        context.notify('Could not load this night’s sky.', () => {
+          enter(previous);
+        });
+      }
+    } finally {
+      pending = false;
+      status.remove();
+    }
+  }
+  function enter(input: Investigation) {
+    context.stop();
+    if (study) study.enter(input);
+    else store.set((s) => ({ ...s, investigation: input }));
+  }
+  function render(state: ViewState) {
+    if (study) study.render(state);
+    else if (state.investigation && !pending) void start();
+    else status.hidden = !state.investigation;
+  }
+  // Translate links shared before investigations became part of the main clock.
+  function follow() {
+    const [, id, chapter] = location.hash.split('/');
+    if (!location.hash.startsWith('#investigations/') || (id !== 'herod' && id !== 'jerusalem'))
+      return;
+    history.replaceState(history.state, '', location.pathname + location.search);
+    context.join();
+    enter({
+      ...initialInvestigation(id),
+      view:
+        id === 'herod' && chapter === 'timelines'
+          ? 'days'
+          : chapter !== undefined
+            ? 'evidence'
+            : 'observer',
+      ...chapterFor(id, chapter),
+    });
+  }
+  return {
+    open: (id: Investigation['id']) => {
+      enter(initialInvestigation(id));
+    },
+    enter,
+    tabletSky,
+    render,
+    followLinks() {
+      window.addEventListener('hashchange', follow);
+      follow();
+    },
+  };
+}
+function chapterFor(id: Investigation['id'], chapter?: string) {
+  return id === 'jerusalem' &&
+    chapter !== undefined &&
+    ['question', 'tablet', 'skies', 'evidence', 'assumptions', 'conclusion'].includes(chapter)
+    ? { chapter }
+    : {};
+}
+
+function loadModel(context: StudyContext) {
   const { base, fetchJson } = context;
   let tabletSkyLoading: Promise<TabletSky> | null = null;
   function tabletSky(): Promise<TabletSky> {
@@ -37,92 +133,5 @@ export function investigations(
     return tabletSkyLoading;
   }
 
-  let player: Promise<NightPlayer> | null = null;
-
-  let request = 0;
-  async function launch(open: Promise<() => void>): Promise<void> {
-    const chapter = location.hash;
-    const token = ++request;
-    const status = element(
-      'div',
-      { class: 'night-loading', role: 'status' },
-      'Opening the sky over Babylon…',
-    );
-    guide.dialog.append(status);
-    try {
-      const show = await open;
-      status.remove();
-      if (token === request && guide.dialog.open && location.hash === chapter) show();
-    } catch {
-      player = null;
-      status.textContent = 'Could not open the sky over Babylon. Try again.';
-      window.setTimeout(() => {
-        status.remove();
-      }, 4000);
-    }
-  }
-  const guide = jerusalemGuide(
-    tabletSky,
-    check,
-    (year, eighth) => {
-      player ??= Promise.all([import('./nightPlayer'), tabletSky()]).then(([module, sky]) =>
-        module.createNightPlayer(context, sky),
-      );
-      void launch(
-        player.then((view) => () => {
-          view.open(year, eighth);
-        }),
-      );
-    },
-    jerusalemStage(context, tabletSky),
-  );
-  return { guide, tabletSky };
-}
-
-export function jerusalemStage(context: JourneyContext, sky: () => Promise<TabletSky>): Stage {
-  const host = element('div', { class: 'herod-sky' });
-  const root = '#investigations/herod';
-  const nav = element(
-    'nav',
-    { 'aria-label': 'Herod’s death' },
-    element('a', { href: root }, 'Eclipses'),
-    element('a', { href: root + '/evidence' }, 'Evidence'),
-    element('a', { href: root + '/timelines' }, 'To Passover'),
-  );
-  const journey = createJourney(context);
-  let loading: Promise<(host: HTMLElement) => void> | undefined;
-  let active = 0;
-  async function enter() {
-    const token = ++active;
-    host.replaceChildren(element('p', { role: 'status' }, 'Opening the sky over Jerusalem…'));
-    try {
-      loading ??= Promise.all([import('./eclipsePlayer'), sky()]).then(([module, model]) =>
-        module.eclipsePlayer(context, model, journey),
-      );
-      const show = await loading;
-      if (active === token) show(host);
-    } catch {
-      loading = undefined;
-      if (active === token)
-        host.replaceChildren(
-          element('p', { role: 'alert' }, 'Could not open the sky over Jerusalem.'),
-          action('Retry sky', () => {
-            void enter();
-          }),
-        );
-    }
-  }
-  return {
-    heading: journey.heading,
-    nav,
-    host,
-    enter: () => {
-      void enter();
-    },
-    leave: () => {
-      active++;
-      host.firstElementChild?.dispatchEvent(new Event('close'));
-      host.replaceChildren();
-    },
-  };
+  return tabletSky;
 }

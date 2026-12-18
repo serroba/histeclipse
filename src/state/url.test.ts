@@ -95,6 +95,7 @@ describe('parseViewState', () => {
       centre: null,
       borders: 'cliopatria',
       seenIn: null,
+      investigation: null,
       yearsWindow: null,
       ma: null,
       deepScale: 'all',
@@ -652,6 +653,7 @@ describe('parseViewState', () => {
             'dated',
             'borders',
             'seen',
+            'investigation',
             'ma',
             'x',
           ),
@@ -757,6 +759,7 @@ describe('serializeViewState', () => {
     dated: fc.option(fc.constantFrom(...METHOD_IDS), { nil: null }),
     constellation: fc.option(fc.constantFrom('Ori', 'UMa', '001'), { nil: null }),
     centre: fc.option(fc.constantFrom('sgra' as const, 'eht' as const), { nil: null }),
+    investigation: fc.constant(null),
     borders: fc.constantFrom(...BORDER_SOURCES),
     seenIn: fc.option(
       fc.string({ minLength: 1, maxLength: 120 }).filter((name) => name.trim() === name),

@@ -28,6 +28,7 @@ export {
   type Figures,
   type PlanetLight,
 } from './slices/display';
+export { initialInvestigation, type Investigation } from './investigation';
 export { BORDER_SOURCES, type BorderSource } from './slices/history';
 export {
   BOUNDARY_CHAPTERS,
@@ -213,7 +214,12 @@ export function toggledLayer(state: ViewState, layer: Layer): ViewState {
 
 /** The view with an eclipse picked, and so the eclipses on (#634). */
 export function withEclipse(state: ViewState, selection: Selection): ViewState {
-  return { ...state, selection, layers: withLayer(state.layers, 'eclipses', true) };
+  return {
+    ...state,
+    investigation: null,
+    selection,
+    layers: withLayer(state.layers, 'eclipses', true),
+  };
 }
 
 export const DEFAULT_CAMERA: GlobeCamera = {

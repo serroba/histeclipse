@@ -1,0 +1,285 @@
+.day-tracks {
+  width: min(94%, 1000px);
+  margin: 0 auto;
+  padding-block: clamp(12px, 3dvh, 32px) 8px;
+  text-wrap: balance;
+}
+
+.day-tracks h2 {
+  font-size: clamp(18px, 2.8dvh, 30px);
+  font-weight: 550;
+  letter-spacing: -0.02em;
+  line-height: 1.22;
+  margin: 0;
+}
+
+.day-tracks > p,
+.day-story p {
+  margin: 4px auto;
+  color: #cddbef;
+}
+
+.day-lanes {
+  display: grid;
+  gap: clamp(22px, 4dvh, 44px);
+  margin-block: clamp(24px, 4dvh, 44px) clamp(10px, 2.4dvh, 28px);
+}
+
+.day-lane {
+  display: grid;
+  grid-template-columns: 86px 1fr 124px;
+  gap: 20px;
+  align-items: center;
+}
+
+.day-lane strong {
+  color: var(--mist);
+}
+
+.day-lane strong[data-fit='false'] {
+  color: #ffad91;
+}
+
+.day-tracks button {
+  color: #cadcf4;
+  background: rgb(10 26 43 / 0.86);
+  border: 1px solid #3b5972;
+  border-radius: 28px;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 550;
+  min-height: 38px;
+  padding: 5px 14px;
+  touch-action: manipulation;
+}
+
+.day-tracks button[aria-pressed='true'] {
+  border-color: #dbac64;
+  color: var(--amber);
+  background: #382b1b99;
+}
+
+.day-tracks button:hover,
+.day-tracks button:focus-visible {
+  filter: brightness(1.3);
+}
+
+.day-tracks button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+
+.day-rail {
+  position: relative;
+  height: 26px;
+  cursor: pointer;
+}
+
+.day-rail::before,
+.day-rail::after {
+  position: absolute;
+  content: '';
+  inset: 50% 0 auto;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.day-rail::before {
+  height: 6px;
+  border-radius: 4px;
+  background: linear-gradient(
+    to right,
+    #63bbb6 min(var(--end), var(--deadline)),
+    #fd967d 0 var(--end),
+    #34485e 0
+  );
+}
+
+.day-rail::after {
+  left: var(--deadline);
+  width: 2px;
+  height: 100%;
+  background: var(--amber);
+}
+
+.day-rail button {
+  position: absolute;
+  transform: translateX(-50%);
+  min-height: 0;
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.day-rail .day-festival {
+  left: var(--deadline);
+  bottom: 100%;
+  color: var(--amber);
+  font-size: 13px;
+  white-space: nowrap;
+  line-height: 22px;
+}
+
+.day-rail .day-last {
+  transform: translateX(-100%);
+}
+
+.day-rail .day-point {
+  top: 0;
+  height: 100%;
+  width: 10px;
+}
+
+.day-point::before,
+.day-cursor {
+  content: '';
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1.5px solid #8bddd9;
+  background: #294959;
+}
+
+.day-stated::before {
+  background: var(--mist);
+}
+
+.day-point:hover,
+.day-point:focus-visible {
+  z-index: 1;
+}
+
+.day-point:hover::before,
+.day-point:focus-visible::before {
+  scale: 1.3;
+}
+
+.day-cursor {
+  position: absolute;
+  z-index: 2;
+  width: 14px;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background: white;
+  box-shadow: 0 0 0 4px #fff3;
+}
+
+.day-inspect,
+.day-presets {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.day-inspect {
+  align-items: flex-start;
+}
+
+.day-inspect > button {
+  font-size: 24px;
+  width: 40px;
+  padding: 0;
+}
+
+.day-inspect > button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.day-story {
+  width: min(80%, 660px);
+  min-height: 9em;
+}
+
+.day-story h3 {
+  margin: 3px auto;
+  font-size: clamp(17px, 2.4dvh, 26px);
+  line-height: 1.2;
+}
+
+.day-story small {
+  color: var(--mist);
+  font-size: 0.9em;
+}
+
+.day-presets {
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 960px) {
+  .day-rail .day-point {
+    width: 8px;
+  }
+  .day-rail .day-near {
+    width: clamp(5px, 3%, 8px);
+    height: 50%;
+  }
+  .day-rail .day-near:nth-child(odd) {
+    top: 50%;
+  }
+  .day-cursor {
+    width: 10px;
+    box-shadow: 0 0 0 2px #fff3;
+  }
+}
+
+@media (max-width: 700px) {
+  .day-tracks {
+    font-size: 13px;
+    padding-top: 16px;
+  }
+  .day-lane {
+    grid-template-columns: 58px 1fr 74px;
+    gap: 10px;
+  }
+  .day-lane > button,
+  .day-presets button {
+    padding: 4px;
+    font-size: 12px;
+    min-height: 34px;
+  }
+  .day-rail .day-festival {
+    font-size: 11px;
+  }
+  .day-inspect,
+  .day-presets {
+    gap: 5px;
+  }
+  .day-inspect {
+    position: relative;
+  }
+  .day-inspect > button {
+    position: absolute;
+    left: 0;
+  }
+  .day-inspect > button:last-child {
+    left: auto;
+    right: 0;
+  }
+  .day-story {
+    width: 100%;
+    min-height: 10em;
+  }
+  .day-story h3,
+  .day-story small:first-child {
+    display: block;
+    max-width: calc(100% - 88px);
+    margin-inline: auto;
+  }
+}
+
+@media (max-height: 780px) {
+  .day-tracks {
+    padding-top: 8px;
+  }
+  .day-story {
+    min-height: 0;
+  }
+  .day-lanes {
+    gap: 20px;
+    margin-block: 22px 6px;
+  }
+}

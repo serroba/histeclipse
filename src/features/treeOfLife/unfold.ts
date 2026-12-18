@@ -6,13 +6,13 @@ import { geoToVector } from '../../globe/geo';
 import type { LayerCore } from '../../globe/layerHost';
 import type { FossilFinds } from '../../state/viewState';
 import { element } from '../../ui/dom';
+import { horizonMotion } from '../../ui/horizonMotion';
 import { uiIcon } from '../../ui/icons';
 import { elementAt } from '../../util/arrays';
 import type { PartContext } from '../part';
 import { fossilBranches } from './fossilBranches';
 import { diagram, throughTime, type Frame } from './fossilDiagram';
 import type { EntryGlobe } from './fossilEntry';
-import { fossilMotion } from './fossilMotion';
 import { fossilPortrait } from './fossilPortrait';
 import './unfold.css';
 import { createFossilSky } from './fossilSky';
@@ -129,7 +129,7 @@ function controls(follow: Follow, browse: Follow) {
 function tips(
   lines: Lineages,
   nodes: Lineage[],
-  motion: ReturnType<typeof fossilMotion>,
+  motion: ReturnType<typeof horizonMotion>,
   follow: Follow,
   selected: () => Selection,
 ) {
@@ -153,7 +153,7 @@ function tips(
   });
 }
 
-function treeView(root: HTMLElement, motion: ReturnType<typeof fossilMotion>, follow: Follow) {
+function treeView(root: HTMLElement, motion: ReturnType<typeof horizonMotion>, follow: Follow) {
   // A lateral tap preserves the arrangement. The catalogue explicitly asks
   // for a new sample centred on that genus, even if it was already a tip.
   let resample = false;
@@ -206,7 +206,7 @@ function centre(
   globe.setCamera({ target: { latitude, longitude }, distance }, reduce ? 'instant' : 'glide');
 }
 
-type Motion = ReturnType<typeof fossilMotion>;
+type Motion = ReturnType<typeof horizonMotion>;
 type Sky = ReturnType<typeof createFossilSky>;
 
 function navigation(root: HTMLElement, motion: Motion, fit: () => void) {
@@ -244,7 +244,7 @@ function horizon(
   start: () => void,
   land: () => void,
 ) {
-  return fossilMotion(
+  return horizonMotion(
     (depth) => {
       const progress = throughTime(depth);
       root.dataset['depth'] = depth.toFixed(3);

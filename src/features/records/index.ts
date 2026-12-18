@@ -5,35 +5,30 @@
  * first time a tablet is checked.
  */
 
-import { investigations } from './investigations';
+import { investigations, type StudyContext } from './investigations';
 import { horizonMatrix, horizontalOf } from '../../sky/horizon';
 import { LOWEST_LOOK, roundLook } from '../../sky/look';
 import type { SkyMark } from '../../sky/skyScene';
 import { momentAt } from '../../eclipses/describe';
-import { momentJulianDay, type ViewState } from '../../state/viewState';
+import { momentJulianDay, type ViewState, type Investigation } from '../../state/viewState';
 import { type Verdict, verdictMoment } from './check';
 import { BABYLON, directionOf, type TabletSky } from '../../tablets/tabletSky';
 import { bodyName, computedText, recordBodies } from './verdictText';
 import { julianDayNumber } from '../../time/julianDay';
-import { element } from '../../ui/dom';
+import { recordBanner } from './recordBanner';
 import type { TimeSample } from './lineThree';
-import type { Guide } from './guide';
 import { createTabletPanel } from './tabletPanel';
-import type { PartContext } from '../part';
+
 import './records.css';
 
 /** The sky's field of view, degrees, when it turns to a record's body. */
 const RECORD_FOV = 40;
 
 /** What the records ask of the rest of the page. */
-export interface RecordsContext extends PartContext {
-  openView(change: (query: string) => string): void;
-  setSkyMarks(marks: readonly SkyMark[]): void;
-}
-
 export interface RecordsPart {
-  /** Opens the tablet's check; shown in the Babylonian calendar. */
-  readonly guide: Guide;
+  /** Opens a case at the observer’s location and time. */
+  readonly investigate: (id: Investigation['id']) => void;
+  followLinks(): void;
   readonly button: HTMLElement;
   readonly dialog: HTMLElement;
   /** The record being looked at: what it says, whether it fits, and the way back. */
@@ -44,56 +39,36 @@ export interface RecordsPart {
   readonly render: (state: ViewState) => void;
 }
 
-export function mountRecords(context: RecordsContext): RecordsPart {
+export function mountRecords(context: StudyContext): RecordsPart {
   const { store } = context;
-  const { guide, tabletSky } = investigations(context, (may) => {
+  const studies = investigations(context, (may) => {
     panel.openStudy(may);
   });
-  let returnToGuide = '';
+  let returnToGuide: Investigation | null = null;
   const panel = createTabletPanel({
-    guide: guide.open,
+    guide: () => {
+      studies.open('jerusalem');
+    },
     async sky() {
-      const sky = await tabletSky();
+      const sky = await studies.tabletSky();
       // Let "Computing the sky…" show before the work starts.
       await new Promise((resolve) => setTimeout(resolve, 0));
       return sky;
     },
     go(verdict, sample) {
-      if (guide.dialog.open) {
-        returnToGuide = location.hash;
-        guide.dialog.close();
-      }
+      returnToGuide = store.get().investigation;
       void goTo(verdict, sample);
     },
   });
 
-  const text = element('span', { class: 'tablet-record-text' });
-  const mark = element('span', { class: 'tablet-mark' });
-  const back = element(
-    'button',
-    { type: 'button', class: 'tablet-record-back' },
-    'Back to the tablet',
-  );
-  const close = element(
-    'button',
-    { type: 'button', class: 'tablet-record-close', 'aria-label': 'Stop pointing out the record' },
-    '×',
-  );
-  const banner = element(
-    'div',
-    { class: 'tablet-record', 'data-testid': 'tablet-record', hidden: '' },
-    element('p', {}, text, ' ', mark),
-    element('div', { class: 'tablet-record-actions' }, back, close),
-  );
-
+  const { text, mark, back, close, banner } = recordBanner();
   // The record shown in the sky, with its bodies pointed out.
   let shown: { readonly verdict: Verdict; readonly sky: TabletSky } | null = null;
   back.addEventListener('click', () => {
     const id = shown?.verdict.observation.id;
     if (returnToGuide) {
-      history.replaceState(history.state, '', returnToGuide);
-      guide.followLink();
-      returnToGuide = '';
+      studies.enter(returnToGuide);
+      returnToGuide = null;
     }
     panel.open();
     if (id !== undefined) {
@@ -105,15 +80,15 @@ export function mountRecords(context: RecordsContext): RecordsPart {
   close.addEventListener('click', clear);
 
   function clear(): void {
-    returnToGuide = '';
+    returnToGuide = null;
     shown = null;
     banner.hidden = true;
-    context.setSkyMarks([]);
+    context.sky.setMarks([]);
   }
 
   /** Stand in Babylon at the moment of a tablet's record, facing what it describes. */
   async function goTo(verdict: Verdict, sample?: TimeSample): Promise<void> {
-    const sky = await tabletSky();
+    const sky = await studies.tabletSky();
     const moment = sample?.moment ?? verdictMoment(sky, verdict);
     if (moment === null) return;
     const { observation } = verdict;
@@ -137,6 +112,7 @@ export function mountRecords(context: RecordsContext): RecordsPart {
     );
     store.set((state) => ({
       ...state,
+      investigation: null,
       mode: 'sky',
       ma: null,
       years: 'babylonian',
@@ -148,7 +124,10 @@ export function mountRecords(context: RecordsContext): RecordsPart {
   }
 
   return {
-    guide,
+    investigate: studies.open,
+    followLinks: () => {
+      studies.followLinks();
+    },
     button: panel.button,
     dialog: panel.dialog,
     banner,
@@ -158,7 +137,7 @@ export function mountRecords(context: RecordsContext): RecordsPart {
         state.location !== null &&
         state.location.latitude === BABYLON.latitude &&
         state.location.longitude === BABYLON.longitude;
-      if (shown !== null && (state.mode !== 'sky' || !atBabylon)) clear();
+      if (shown !== null && (state.investigation || state.mode !== 'sky' || !atBabylon)) clear();
       if (shown === null) return [];
       const { sky, verdict } = shown;
       const jdUT = momentJulianDay(state.time);
@@ -171,6 +150,7 @@ export function mountRecords(context: RecordsContext): RecordsPart {
     },
     render(state) {
       // Tablets are dated in the Babylonian calendar: their check shows with it.
+      studies.render(state);
       panel.button.hidden = state.years !== 'babylonian';
     },
   };

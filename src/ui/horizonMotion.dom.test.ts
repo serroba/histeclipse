@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from 'vitest';
-import { fossilMotion } from './fossilMotion';
+import { horizonMotion } from './horizonMotion';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -11,7 +11,7 @@ it('holds a partial pull, ignores other fingers and suppresses a drag click', ()
     change = vi.fn(),
     choose = vi.fn();
   const land = vi.fn();
-  const motion = fossilMotion(change, start, land);
+  const motion = horizonMotion(change, start, land);
   const bead = document.createElement('button');
   const capture = vi.spyOn(bead, 'setPointerCapture').mockImplementation(() => undefined);
   const pointer = (type: string, y: number, id = 1, button = 0) =>
@@ -50,7 +50,7 @@ it('holds a partial pull, ignores other fingers and suppresses a drag click', ()
 it('eases taps in both directions, reversing a live flight', () => {
   const start = vi.fn();
   const land = vi.fn();
-  const motion = fossilMotion(vi.fn(), start, land);
+  const motion = horizonMotion(vi.fn(), start, land);
   const bead = document.createElement('button');
   motion.bind(bead, () => true, vi.fn());
   let frame: FrameRequestCallback = vi.fn();
