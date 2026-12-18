@@ -28,6 +28,7 @@ function fakeContext(
   vi.stubGlobal('matchMedia', () => ({ matches: options.lessMotion === true }));
   const drawn: unknown[] = [];
   const cards: MarkerCardContent[] = [];
+  const evidence = vi.fn();
   const refresh = vi.fn();
   const playing = { at: vi.fn(), end: vi.fn() };
   const strikes = {
@@ -47,7 +48,7 @@ function fakeContext(
     globe: { addLayer: () => ({ update: (input: unknown) => drawn.push(input) }) },
     notify: vi.fn(),
     change: vi.fn(),
-    cards: { show: (card: MarkerCardContent) => cards.push(card), open: () => true },
+    cards: { evidence, show: (card: MarkerCardContent) => cards.push(card), open: () => true },
     timeline,
     strikes,
     deepTime: { hold: vi.fn(() => true), resume: vi.fn(), pace: () => options.pace ?? 'slow' },
@@ -59,7 +60,7 @@ function fakeContext(
     refresh,
   } as unknown as FeatureContext<Capability>;
   const context = { ...lent, ownTime: createOwnTime(lent, lent) };
-  return { context, drawn, cards, refresh, strikes, timeline };
+  return { context, drawn, cards, evidence, refresh, strikes, timeline };
 }
 
 async function loaded(state: ViewState, options: Parameters<typeof fakeContext>[0] = {}) {
@@ -158,6 +159,22 @@ describe('the extinctions, the feature’s body', () => {
     expect(fake.cards).toEqual([]);
     expect(document.querySelector('.strike-clock')?.getAttribute('role')).toBe('region');
     expect(document.querySelector('.strike-clock-close')?.textContent).toBe('Deep time');
+  });
+
+  it('shows the same evidence inline only in the active Chicxulub journey', async () => {
+    const { shown, cards, evidence } = await loaded({ ...on, explore: 'chicxulub' });
+    shown.pick?.('chicxulub');
+    expect(evidence).toHaveBeenCalledOnce();
+    expect(cards).toHaveLength(0);
+    shown.show?.(on, JD);
+    shown.pick?.('chicxulub');
+    expect(cards).toHaveLength(1);
+    expect(evidence).toHaveBeenCalledWith(
+      expect.objectContaining({
+        facts: cards[0]?.facts,
+        links: cards[0]?.links,
+      }),
+    );
   });
 
   it('watches the end-Cretaceous from a card as Chicxulub’s strike, on a clock named for the extinction', async () => {

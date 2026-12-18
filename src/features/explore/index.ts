@@ -15,6 +15,7 @@ import { subjectQuery } from '../../explore/subjects';
 import { jumpQuery } from '../../explore/timeJump';
 import { PRESENT_YEAR } from '../../time/present';
 import type { Investigation, ViewState } from '../../state/viewState';
+import type { MarkerCardContent } from '../../ui/markerCard';
 import { createExplorePanel } from './explorePanel';
 import { createFitLine } from './fitLine';
 import { createTimeDialog } from './timeDialog';
@@ -41,6 +42,7 @@ export interface ExploreContext {
 }
 
 export interface ExplorePart {
+  readonly evidence: (card: MarkerCardContent) => void;
   readonly button: HTMLElement;
   readonly dialog: HTMLDialogElement;
   /** Its panel, and Go to a time (#730). */
@@ -84,6 +86,7 @@ export function mountExplore(context: ExploreContext): ExplorePart {
     context.opener.query((current) => jumpQuery(entry, current, PRESENT_YEAR));
   }, PRESENT_YEAR);
   return {
+    evidence: journey.evidence,
     button: panel.button,
     dialog: panel.dialog,
     dialogs: [panel.dialog, time.dialog],

@@ -1,45 +1,39 @@
-/* The date panel's fold (#975): only on a short phone, upright or on its side (#976), where the
-   panels would cover the globe. The year's bar folds too (#1049), on a short phone upright. */
+/* The HUD folds on short screens and when following an active journey. */
 .panel-fold {
   display: none;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  margin: 6px auto 0;
+  padding: 0 14px;
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  background: transparent;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
 }
 
-@media (max-width: 600px), (max-height: 500px) {
-  .panel-fold {
-    position: relative;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-height: 32px;
-    margin: 6px auto 0;
-    padding: 0 14px;
-    border: 1px solid var(--panel-border);
-    border-radius: 16px;
-    background: transparent;
-    color: var(--ink-muted);
-    font: inherit;
-    font-size: 13px;
-    cursor: pointer;
-  }
+/* The pill is drawn 32 px tall; a finger finds it within 44. */
+.panel-fold::after {
+  position: absolute;
+  inset: -6px 0;
+  content: '';
+}
 
-  /* The pill is drawn 32 px tall; a finger finds it within 44. */
-  .panel-fold::after {
-    position: absolute;
-    inset: -6px 0;
-    content: '';
-  }
+.panel-fold-chevron {
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentcolor;
+  border-bottom: 1.5px solid currentcolor;
+  transform: translateY(-2px) rotate(45deg);
+}
 
-  .panel-fold-chevron {
-    width: 7px;
-    height: 7px;
-    border-right: 1.5px solid currentcolor;
-    border-bottom: 1.5px solid currentcolor;
-    transform: translateY(-2px) rotate(45deg);
-  }
-
-  .panel-fold[aria-expanded='true'] .panel-fold-chevron {
-    transform: translateY(2px) rotate(-135deg);
-  }
+.panel-fold[aria-expanded='true'] .panel-fold-chevron {
+  transform: translateY(2px) rotate(-135deg);
 }
 
 @media (max-width: 600px) and (max-height: 760px), (max-height: 500px) {

@@ -489,6 +489,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
   const capabilities: AppCapabilities = {
     cards: {
       show: markerCard.show,
+      evidence: explore.evidence,
       unfold: treeOfLife.unfold,
       ...findRoutes(window.history, store, opener, (key) => features.pick(key)),
       open: () => markerCard.dialog.open,

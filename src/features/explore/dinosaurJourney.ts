@@ -13,6 +13,8 @@ import { element } from '../../ui/dom';
 import { setText } from '../../util/pageWrites';
 import { visitLife } from '../lifeJourney';
 import type { FitLine } from './fitLine';
+import { journeyEvidence } from './journeyEvidence';
+import './dinosaurJourney.css';
 
 function action(label: string, run: () => void) {
   const button = element('button', { type: 'button', class: 'explore-fit' }, label);
@@ -77,7 +79,10 @@ export function dinosaurJourney(
   opener: Pick<ViewOpener, 'query'>,
   pick: (key: string) => void,
   stories: readonly string[],
-): FitLine & { open(destination: Destination): boolean } {
+): FitLine & {
+  open(destination: Destination): boolean;
+  evidence: ReturnType<typeof journeyEvidence>['show'];
+} {
   function open(destination: Destination): boolean {
     if (destination !== TYRANNOSAURUS && destination !== CHICXULUB) return false;
     opener.query((current) => arrive(current, destination, stories));
@@ -85,7 +90,7 @@ export function dinosaurJourney(
     return true;
   }
 
-  const root = element('span', { class: 'dinosaur-journey', hidden: '' });
+  const root = element('div', { class: 'dinosaur-journey', hidden: '' });
   const cue = element('span');
   const climate = action('Temperature', () => {
     opener.query(temperature);
@@ -105,7 +110,7 @@ export function dinosaurJourney(
     pick('extinction:watch:chicxulub');
   });
   play.classList.add('journey-play');
-  const evidence = action('Evidence', () => {
+  const evidence = journeyEvidence(() => {
     pick('extinction:chicxulub');
   });
   const fossil = action('Find T. rex', () => {
@@ -114,12 +119,15 @@ export function dinosaurJourney(
   const refocus = action('Chicxulub · 66 Ma', () => {
     open(CHICXULUB);
   });
-  root.append(cue, fossil, climate, impact, refocus, play, evidence, back);
+  root.append(cue, fossil, climate, impact, refocus, play, evidence.button, back, evidence.section);
   return {
     root,
     open,
+    evidence: evidence.show,
     render(state: ViewState) {
       const { before, after, atFossil, atImpact } = stops(state);
+      if (!before && !after && root.hidden === true) return;
+      if (!atImpact) evidence.reset();
       root.hidden = !before && !after;
       root.toggleAttribute('data-active', atFossil || atImpact);
       if (root.hidden) return;
@@ -129,7 +137,7 @@ export function dinosaurJourney(
       impact.hidden = !atFossil;
       fossil.hidden = !before || atFossil;
       refocus.hidden = !after || atImpact;
-      play.hidden = evidence.hidden = !atImpact;
+      play.hidden = evidence.button.hidden = !atImpact;
       back.hidden = !after;
       setText(back, fromFossil() ? '← Back to fossil' : 'Start with T. rex');
     },

@@ -42,9 +42,13 @@ function present(
             at.ma,
           );
         };
-  if (at.play && watch) watch();
-  else
-    context.cards.show(extinctionCard(mark, watch, platesFact(data, mark.site, mark.extinction)));
+  if (at.play && watch) {
+    watch();
+    return;
+  }
+  const card = extinctionCard(mark, watch, platesFact(data, mark.site, mark.extinction));
+  if (at.onTimeline && context.cards.evidence) context.cards.evidence(card);
+  else context.cards.show(card);
 }
 
 export function mountExtinctions(context: FeatureContext<ExtinctionsNeeds>): FeatureInstance {

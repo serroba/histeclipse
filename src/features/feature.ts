@@ -104,6 +104,8 @@ export interface FeatureCore {
 export interface Capabilities {
   /** A marker's card: open one, and whether one is open. */
   readonly cards: {
+    /** A journey can keep observations with its controls while the visitor explores. */
+    readonly evidence?: (card: MarkerCardContent) => void;
     readonly atlas?: Atlas;
     readonly unfold?: (group: LineageGroup, genus: string, where: GeoPoint) => void;
     readonly branch?: (pick: string, group: LineageGroup, pbdb: number) => void;

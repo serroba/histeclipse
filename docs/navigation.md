@@ -345,8 +345,9 @@ surface temperature on and off at the selected place and time.
 
 **Chicxulub impact · 66 Ma** moves to the reconstructed impact site. **Play impact** gives the
 timeline to the existing impact clock, from the approach through the aftermath. **More** opens
-the records and sources, **Deep time** restores the geological timeline, and **Evidence** opens
-the site's card. The general Mass extinctions subject keeps its own starting date.
+the records and sources, **Deep time** restores the geological timeline, and **Evidence** shows
+the site's observations and citations under the date. You can still turn Earth, play or scrub
+the clock while reading. The general Mass extinctions subject keeps its own starting date.
 
 The two entry links are `?explore=tyrannosaurus` and `?explore=chicxulub`. Neither starts playback.
 **Back to fossil** uses the browser entry before the impact, including its camera, find and

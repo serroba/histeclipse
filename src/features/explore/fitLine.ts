@@ -20,7 +20,7 @@ export function createFitLine(
   const name = element('span', { class: 'explore-context-name' });
   const fit = element('button', { type: 'button', class: 'explore-fit' }, 'Fit this topic');
   const root = element(
-    'p',
+    'div',
     { class: 'explore-context', 'aria-live': 'polite', hidden: '' },
     name,
     fit,

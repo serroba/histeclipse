@@ -93,3 +93,36 @@ it('keeps a different dinosaur selected when visiting its climate', () => {
   expect(params().get('ma')).toBe('69.1');
   expect(params().get('finds')).toBe('dinosaurs:54533~1');
 });
+
+it('keeps evidence in the journey and clears it on leaving the impact', () => {
+  const { journey, button } = mount('?explore=chicxulub');
+  const trigger = button('Evidence');
+  const card = {
+    title: 'End-Cretaceous extinction',
+    facts: [['Here', 'Chicxulub']] as const,
+    links: [{ label: 'Study', href: 'https://example.org/paper' }],
+    note: 'Sources for this event.',
+    vignette: { asset: 'chicxulub', alt: 'Impact', caption: 'Impact site' },
+  };
+  journey.evidence(card);
+  const section = journey.root.querySelector('section');
+  expect(section?.textContent).toContain('Chicxulub');
+  expect(section?.querySelector('a')?.textContent).toBe('Study');
+  expect(section?.querySelector('figure')).not.toBeNull();
+  expect(document.activeElement).toBe(section);
+  button('Sources').click();
+  expect(document.activeElement).toBe(section?.querySelector('a'));
+  expect(trigger.getAttribute('aria-expanded')).toBe('true');
+  section?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  expect(document.activeElement).toBe(trigger);
+  expect(trigger.getAttribute('aria-expanded')).toBe('false');
+  journey.evidence(card);
+  trigger.click();
+  expect(section?.hidden).toBe(true);
+  journey.evidence({ title: 'Record', facts: [], links: [] });
+  expect(section?.querySelector('figure')).toBeNull();
+  button('Start with T. rex').click();
+  expect(section?.hidden).toBe(true);
+  journey.evidence(card);
+  expect(section?.textContent).toBe('');
+});
