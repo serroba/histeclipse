@@ -2,6 +2,8 @@
 import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import { parseLineages, type Lineages, type Lineage } from '../../data/lineages';
+import { citeHref } from '../../sources/cite';
+import { SOURCES } from '../../sources/registry';
 import { createLifeEvidence } from './nodeEvidence';
 
 function read(url: string) {
@@ -84,7 +86,9 @@ it('shows both cited DNA estimates for a family without assigning the family a s
   const root = await evidence(mammals, find(mammals, 'Equidae'), 50);
   const dates = root?.querySelector('.life-node-dates');
   expect(dates?.querySelectorAll('h4 a.cite')).toHaveLength(2);
-  expect(dates?.textContent).toContain('Upham et al. 2019');
+  expect(dates?.textContent).toContain(SOURCES.upham2019.name);
+  for (const link of dates?.querySelectorAll('h4 a.cite') ?? [])
+    expect(link.getAttribute('href')).toBe(citeHref('upham2019'));
   expect(dates?.textContent).toContain('Split from');
   expect(dates?.textContent).toContain('First branching within the group');
   expect(root?.textContent).not.toContain('Climate from');
