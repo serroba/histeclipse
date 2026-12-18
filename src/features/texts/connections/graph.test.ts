@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import data from '../../../../public/data/passages.json';
-import { loadPassages } from '../../../text/passages';
+import { loadPassages, type Passage } from '../../../text/passages';
 import { buildGraph, bylines, finder, type Vertex } from './graph';
 import { branches, dates, route, surprise, similar } from './paths';
 import { journey, neighbourhood, project, timeline } from './layout';
@@ -25,11 +25,14 @@ describe('Connections', () => {
     expect(find('10.1103/PhysRevLett.116.061102')[0]?.id).toBe('source:abbott2016');
     expect(find('Schulte P').some((n) => n.kind === 'Author')).toBe(true);
     expect(find(' ')).toEqual([]);
-    expect(bylines('Jane, Jones & Smith 2015', 'Jane, A., Jones, B. C. (2015)')).toEqual([
-      'Jane, A.',
-      'Jones, B. C.',
-      'Smith',
+    const study = at('source:schulte2010');
+    expect(bylines(study.title, study.text)).toEqual([
+      'Schulte, P.',
+      'Alegret, L.',
+      'Arenillas, I.',
     ]);
+    const short = at('source:abbot2011');
+    expect(bylines(short.title, short.text)).toEqual(['Abbot', 'Voigt', 'Koll']);
   });
   it('keeps the roles of planetary references and deep time evidence', () => {
     const planet = at('planet:11 Com b');
@@ -109,4 +112,29 @@ describe('Connections', () => {
       ),
     ).toBe(true);
   });
+});
+
+it('centres a single dated neighbour and keeps further reading at the end', () => {
+  const list = branches(at('why:eclipses'), 'Universe');
+  const [date] = dates(list);
+  if (!date) throw new Error('missing eclipse');
+  const scene = timeline(at('why:eclipses'), list, [date]);
+  expect(scene.sites[1]?.x).toBe(0);
+  expect(scene.lines[0]?.to).toBe(date);
+  const reading = branches(at('why:boundaries'), 'Universe');
+  expect(reading.at(-1)?.link.relation).toBe('reading');
+});
+
+it('retains a text without a destination and leaves its date unknown', () => {
+  const item: Passage = {
+    id: 'story:undated',
+    kind: 'story',
+    title: 'Undated',
+    text: 'A story',
+    sources: [],
+    anchors: [],
+  };
+  const node = buildGraph([item]).get(item.id);
+  expect(node?.title).toBe('Undated');
+  expect(node?.date).toBeUndefined();
 });

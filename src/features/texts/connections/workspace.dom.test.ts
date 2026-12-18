@@ -201,3 +201,181 @@ it('opens on demand and restores the previous selection after a visit', async ()
   launch.enter('source:abbott2016');
   expect(read('.cx h2')).toContain('Abbott');
 });
+
+it('selects a one-step path by label, including from the keyboard, and can cancel targeting', () => {
+  const { canvas, pen } = setup();
+  const input = query('dinosaurs', false);
+  input.focus();
+  const key = (name: string) =>
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true }));
+  key('x');
+  key('Escape');
+  key('ArrowUp');
+  expect(document.activeElement).toBe(document.querySelector('.cx-options button:last-child'));
+  canvas.focus();
+  expect(document.querySelector<HTMLElement>('.cx-options')?.hidden).toBe(true);
+  query('Impact craters');
+  control('Find path').click();
+  control('Cancel path').click();
+  control('Find path').click();
+  const row = document.querySelector<HTMLButtonElement>('.cx-list button');
+  const name = row?.getAttribute('aria-label');
+  const pos = pen.fillText.mock.calls.find(([title]) => title === name);
+  if (!pos) throw new Error('Missing first paper caption');
+  const point = {
+    clientX: Number(pos[1]),
+    clientY: Number(pos[2]),
+    pointerId: 1,
+  };
+  canvas.dispatchEvent(new PointerEvent('pointerdown', point));
+  canvas.dispatchEvent(new PointerEvent('pointerup', point));
+  expect(read('.cx-status')).toContain('1 step ·');
+  control('Next step').click();
+  expect(read('.cx-side h2')).toBe(name);
+  control('Explore here').click();
+  control('People').click();
+  document.querySelector<HTMLButtonElement>('.cx-list button')?.click();
+  expect(read('.cx-meta')).toContain('Author credit');
+});
+
+it('rotates by drag, zooms by wheel, ignores background taps and finishes a flight', () => {
+  const { canvas, pen, app } = setup();
+  const send = (type: string, x: number) =>
+    canvas.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: 12, pointerId: 2 }));
+  canvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'a' }));
+  send('pointerdown', 15);
+  send('pointermove', 120);
+  send('pointerup', 120);
+  canvas.dispatchEvent(new WheelEvent('wheel', { deltaY: 80 }));
+  send('pointerdown', 0);
+  send('pointerup', 0);
+  expect(read('.cx-side h2')).toBe('Impact craters');
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
+  vi.useFakeTimers();
+  app.open('The dinosaurs');
+  vi.advanceTimersByTime(600);
+  expect(read('.cx-side h2')).toBe('The dinosaurs');
+  const calls = pen.clearRect.mock.calls.length;
+  control('Time').click();
+  vi.advanceTimersByTime(600);
+  expect(pen.clearRect.mock.calls.length).toBeGreaterThan(calls + 1);
+});
+
+it('opens a secondary mission location and identifies the supporting source', () => {
+  const { app, visit } = setup();
+  app.open('', 'mission:d00007');
+  const other = document.querySelector<HTMLButtonElement>('.cx-actions details button');
+  expect(other).toBeTruthy();
+  other?.click();
+  expect(visit).toHaveBeenCalledWith(passages.find((p) => p.id === 'mission:d00007')?.anchors[1]);
+  app.resume();
+  app.open('', 'source:gplates');
+  expect(read('.cx-actions')).toContain('Open source');
+  app.open('', 'planet:11 Com b');
+  control('Time').click();
+  expect(read('.cx-status')).toContain('No nearby matches');
+  control('Universe').click();
+  document.querySelector<HTMLButtonElement>('.cx-list button')?.click();
+  expect(read('.cx-actions')).toContain('Read publication');
+});
+
+it('keeps search available when the graph fails to load, then retries on demand', async () => {
+  const dialog = document.createElement('dialog');
+  const status = document.createElement('span');
+  document.body.append(dialog);
+  dialog.showModal();
+  let fail = true;
+  const launch = launchConnections(
+    dialog,
+    '',
+    vi.fn(),
+    vi.fn(),
+    () => {
+      if (fail) throw new Error('cannot read passages');
+      return passages;
+    },
+    () => '',
+    status,
+  );
+  launch.enter();
+  launch.enter();
+  await vi.waitFor(() => {
+    expect(status.textContent).toContain('Could not open');
+  });
+  fail = false;
+  launch.enter();
+  dialog.close();
+  await vi.waitFor(() => {
+    expect(document.querySelector('.cx')).toBeTruthy();
+  });
+  expect(document.querySelector('.cx[open]')).toBeNull();
+  dialog.showModal();
+  launch.enter();
+  expect(read('.cx-side h2')).toBe('Mass extinctions');
+});
+
+it('handles a reduced catalogue, a disconnected view and searches without results', () => {
+  const subset = passages.filter((p) => p.kind === 'mission').slice(0, 1);
+  const app = workspace({
+    base: '',
+    passages: subset,
+    back: vi.fn(),
+    visit: vi.fn(),
+  });
+  app.open('no_such_mission123456');
+  expect(read('.cx-options')).toContain('No matches');
+  control('Surprise me').click();
+  expect(read('.cx-status')).toContain('No multi-step');
+  app.open('', 'mission:d00002');
+  control('Find path').click();
+  expect(document.querySelector<HTMLInputElement>('.cx-studies input')?.checked).toBe(true);
+});
+
+it('lets readers browse with the keyboard even if drawing is unavailable', () => {
+  const app = workspace({ base: '', passages, back: vi.fn(), visit: vi.fn() });
+  const canvas = document.querySelector('canvas');
+  if (!canvas) throw new Error('no canvas');
+  Object.defineProperties(canvas, {
+    clientWidth: { value: 840 },
+    clientHeight: { value: 580 },
+    getContext: { value: () => null },
+  });
+  app.open('dinosaurs');
+  app.resume();
+  control('Find path').click();
+  query('Impact craters');
+  expect(read('.cx-status')).toContain('4 steps');
+});
+
+it('loads similarities in the background and reports absent vectors on return', async () => {
+  const sample = passages.filter((p) => p.id === 'why:impacts');
+  const app = workspace({ base: '', passages: sample, back: vi.fn(), visit: vi.fn() });
+  const fetcher = vi.fn((url: string) =>
+    Promise.resolve(new Response(new Uint8Array(readFileSync('public/' + url)))),
+  );
+  vi.stubGlobal('fetch', fetcher);
+  app.open('');
+  control('Similar text').click();
+  control('Close connections').click();
+  await vi.waitFor(() => {
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+  app.resume();
+  await vi.waitFor(() => {
+    expect(read('.cx-status')).toContain('No similar texts');
+  });
+});
+
+it('animates the guided path separately from a neighbourhood flight', () => {
+  const { pen } = setup();
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
+  vi.useFakeTimers();
+  control('Find path').click();
+  query('dinosaurs');
+  vi.advanceTimersByTime(600);
+  const calls = pen.clearRect.mock.calls.length;
+  control('Next step').click();
+  vi.advanceTimersByTime(600);
+  expect(pen.clearRect.mock.calls.length).toBeGreaterThan(calls + 1);
+  expect(read('.cx-reason')).toContain('cites');
+});
