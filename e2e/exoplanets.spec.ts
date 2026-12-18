@@ -4,10 +4,8 @@ test('Explore a planetary system, its publications and a second star @mobile', a
   test.slow();
   const problems = collectProblems(page);
   await page.goto('./?t=2026-12-18T00:00Z');
-  const open = page.getByRole('button', { name: 'Exoplanets', exact: true });
-  await expect(page.locator('.exo-open')).toBeAttached();
-  if (!(await open.isVisible())) await page.getByRole('button', { name: 'More tools' }).click();
-  await open.click();
+  await page.getByRole('button', { name: 'Explore', exact: true }).click();
+  await page.locator('[data-destination="exoplanets"]').click();
   const stage = page.getByRole('dialog', { name: 'Exoplanets' });
   await expect(stage.locator('canvas')).toBeVisible();
   await expect(stage.locator('.exo-marker')).toHaveCount(6);

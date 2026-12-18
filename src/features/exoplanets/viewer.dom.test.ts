@@ -1,0 +1,136 @@
+// @vitest-environment happy-dom
+import { afterEach, expect, it, vi } from 'vitest';
+import type * as Three from 'three';
+import nearby from '../../../public/data/nearby-stars.json';
+import { createStore } from '../../state/store';
+import { defaultViewState } from '../../state/viewState';
+import { systems } from './catalogue';
+import { facts } from './evidence';
+import { mountExoplanets } from './index';
+
+// Keep the actual three.js geometry, controls and projection. Only replace the GPU.
+const gpu = vi.hoisted(() => ({ draw: vi.fn(), release: vi.fn() }));
+vi.mock('three', async (original) => ({
+  ...(await original<typeof Three>()),
+  WebGLRenderer: class {
+    domElement = document.createElement('canvas');
+    setSize = vi.fn();
+    setPixelRatio = vi.fn();
+    render = gpu.draw;
+    dispose = vi.fn();
+    forceContextLoss = gpu.release;
+  },
+}));
+
+afterEach(() => {
+  document.body.replaceChildren();
+  vi.restoreAllMocks();
+});
+
+function visit(data: unknown) {
+  const store = createStore(defaultViewState(new Date()));
+  const part = mountExoplanets({
+    store,
+    base: '/',
+    fetchJson: () => Promise.resolve(Response.json(data)),
+  });
+  document.body.append(...part.elements);
+  const stage = document.querySelector('dialog');
+  if (!stage) throw new Error('Missing stage');
+  store.subscribe(part.render);
+  part.render(store.get());
+  part.open();
+  expect(part.watches(store.get())).toEqual(['7599', store.get().time]);
+  function show(exo: string) {
+    store.set((s) => ({ ...s, exo }));
+  }
+  return { stage, store, show };
+}
+
+it('navigates between hosts and worlds, moves the clock and releases the scene on exit', async () => {
+  const frames = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(1);
+  const tick = () =>
+    frames.mock.calls.at(-1)?.[0](performance.now() + frames.mock.calls.length * 100);
+  const { stage, store, show } = visit(nearby);
+  await vi.waitFor(() => {
+    expect(stage.querySelectorAll('.exo-marker')).toHaveLength(6);
+  }, 5000);
+  const input = stage.querySelector<HTMLInputElement>('input[type=search]');
+  const select = stage.querySelector('select');
+  const slider = stage.querySelector<HTMLInputElement>('input[type=range]');
+  const labels = stage.querySelector<HTMLElement>('.exo-labels');
+  if (!input || !select || !slider || !labels) throw new Error('Missing controls');
+  Object.defineProperties(labels, { clientWidth: { value: 800 }, clientHeight: { value: 500 } });
+  tick();
+  expect(gpu.draw).toHaveBeenCalled();
+  stage.querySelector<HTMLButtonElement>('.exo-marker')?.click();
+  tick();
+  expect(labels.hidden).toBe(true);
+  expect(store.get().exo).toMatch(/^7599~/);
+  stage.querySelector<HTMLButtonElement>('nav button')?.click();
+  stage.querySelector<HTMLInputElement>('input[type=checkbox]')?.click();
+  expect(stage.textContent).toContain('Linear orbital scale');
+  stage.querySelectorAll<HTMLButtonElement>('.exo-zoom button').forEach((b) => {
+    b.click();
+  });
+  function search(value: string) {
+    if (!input) throw new Error('No search box');
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+  }
+  search('no such planet');
+  expect(select.disabled).toBe(true);
+  search('55 Cnc e');
+  expect(store.get().exo).toBe('43587~55 Cnc e');
+  expect(stage.textContent).toContain('NASA record for 55 Cnc e');
+  slider.value = '5000';
+  slider.dispatchEvent(new Event('input'));
+  expect(stage.querySelector('output')?.textContent).not.toBe('+0.00 days');
+  stage.querySelector<HTMLButtonElement>('.exo-clock button:last-child')?.click();
+  expect(slider.value).toBe('0');
+  stage.querySelector<HTMLButtonElement>('.exo-clock button')?.click();
+  tick();
+  expect(slider.value).not.toBe('0');
+  search('HD 10180');
+  select.value = '43587';
+  select.dispatchEvent(new Event('change'));
+  expect(store.get().exo).toBe('43587');
+  show('43587');
+  show('unknown');
+  expect(stage.textContent).toContain('No matching host');
+  stage.dispatchEvent(new KeyboardEvent('keydown'));
+  stage.dispatchEvent(new Event('cancel'));
+  expect(store.get().exo).toBeNull();
+  expect(stage.open).toBe(false);
+  expect(gpu.release).toHaveBeenCalledOnce();
+});
+
+it('lets the reader leave after a missing catalogue', async () => {
+  const { stage } = visit({});
+  await vi.waitFor(() => {
+    expect(stage.textContent).toContain('Could not open');
+  });
+  stage.querySelector('button')?.click();
+  expect(stage.open).toBe(false);
+});
+
+it('keeps discovery records, uncertain detections and missing periods visible', () => {
+  for (const system of systems) {
+    for (const planet of system.planets) {
+      if (
+        !planet.disputed &&
+        planet.period !== null &&
+        planet.name !== 'HIP 66074 b' &&
+        !planet.binary
+      )
+        continue;
+      const card = facts(system, planet);
+      expect(card.textContent).toContain('NASA record for ' + planet.name);
+      if (planet.period === null) expect(card.textContent).toContain('marker stays fixed');
+      if (planet.disputed) expect(card.textContent).toContain('controversial');
+      if (planet.binary) expect(card.textContent).toContain('stellar pair');
+      if (planet.name === 'HIP 66074 b') expect(card.textContent).toContain('spurious');
+    }
+  }
+});

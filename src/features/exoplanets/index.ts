@@ -1,6 +1,5 @@
 import { loadNearbyStars } from '../../data/nearbyStars';
 import { element } from '../../ui/dom';
-import { uiIcon } from '../../ui/icons';
 import type { PartContext, MountedPart } from '../part';
 import type { Viewer } from './viewer';
 import './systems.css';
@@ -10,18 +9,7 @@ export function mountExoplanets({
   store,
   base,
   fetchJson,
-}: PartContext): MountedPart & { button: HTMLButtonElement } {
-  const button = element(
-    'button',
-    {
-      type: 'button',
-      class: 'search-open exo-open',
-      title: 'Explore exoplanets',
-      'aria-label': 'Exoplanets',
-    },
-    uiIcon('orbit', 16),
-    element('span', { class: 'icon-label' }, 'Exoplanets'),
-  );
+}: Pick<PartContext, 'store' | 'base' | 'fetchJson'>): MountedPart & { open: () => void } {
   const stage = element('dialog', { class: 'exo-stage', 'aria-label': 'Exoplanets' });
   const exit = element('button', { type: 'button', class: 'exo-exit' }, '← Solar System');
   const host = element('div', { class: 'exo-content' });
@@ -29,9 +17,6 @@ export function mountExoplanets({
   const choose = (exo: string | null) => {
     store.set((state) => ({ ...state, exo }));
   };
-  button.addEventListener('click', () => {
-    choose('7599');
-  });
   exit.addEventListener('click', () => {
     choose(null);
   });
@@ -45,7 +30,9 @@ export function mountExoplanets({
   let viewer: Viewer | undefined;
   let generation = 0;
   return {
-    button,
+    open() {
+      choose('7599');
+    },
     elements: [stage],
     watches: (state) => [state.exo, state.time],
     render(state) {

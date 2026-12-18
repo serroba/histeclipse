@@ -1,6 +1,6 @@
 # Other planetary systems
 
-Open **Exoplanets** in the toolbar (on phones, **More tools → Exoplanets**), the Sun’s card in the Milky Way, or **Explore this system** on a featured Gaia host. The first view opens HD 10180. Search by host, HIP number, Gaia alias or planet. Select a planet to orbit it, drag to change direction, pinch or scroll to zoom, and choose **System** to see all companions. **Solar System** or Escape restores the prior view.
+Open **Explore → Space → Exoplanets**, the Sun’s card in the Milky Way, or **Explore this system** on a featured Gaia host. The first view opens HD 10180. Search by host, HIP number, Gaia alias or planet. Select a planet to orbit it, drag to change direction, pinch or scroll to zoom, and choose **System** to see all companions. **Solar System** or Escape restores the prior view.
 
 The link records the host and optional companion, for example `?exo=43587~55%20Cnc%20e`. Playback starts at the simulator date. Its offset in days, camera angle and zoom stay local to this visit. The slider spans one period of the selected companion or the longest available period in the system. The period is in Earth days.
 

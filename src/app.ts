@@ -336,11 +336,12 @@ export async function startApp(root: HTMLElement): Promise<void> {
   });
   // The site's texts (#391, #392): search, and what is written about here.
   const texts = mountTexts({ ...partContext, openAnchor });
-  // Explore (#727): destinations by topic, opened as the texts' anchors are.
+  const exoplanets = mountExoplanets(partContext);
   const explore = mountExplore({
     opener,
     search: texts.search,
     famous: famous.button,
+    exoplanets: exoplanets.open,
     investigation: records.guide.open,
     animals: life,
     tree: treeOfLife,
@@ -357,7 +358,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
   });
   // A gravitational wave passing (#829): space stretched and squeezed, over the globe.
   const wave = mountWave({ ...partContext, globe, showCard: markerCard.show });
-  const exoplanets = mountExoplanets(partContext);
   const telescopeList = mountTelescopeList({ ...partContext, showCard: markerCard.show });
   // Cliopatria's border files, shared by the states' layer and the eclipses; and what the years'
   // track last said of the states (nothing until they change).
@@ -414,7 +414,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     header: {
       home: base,
       tools: [explore.button, layersPanel.button, texts.search.button],
-      moreTools: [exoplanets.button, life.button, boundaries.button, panels.fullView],
+      moreTools: [life.button, boundaries.button, panels.fullView],
       date: explore.timeTrigger(moment.dateText),
       time: moment.timeText,
       context: explore.context,
