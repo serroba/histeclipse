@@ -216,7 +216,9 @@ export function createImpactAnimation(spec: ImpactSpec): ImpactAnimation {
       toward.set(...geoToVector(place, 1)).normalize();
       group.quaternion.setFromUnitVectors(struckAt, toward);
     },
-    held: clock.held,
+    // Only at() advances a driven strike. It requests its own draw, so the stage
+    // can sleep between clock ticks, including while the reader has paused.
+    held: () => driven || clock.held(),
     hold: clock.hold,
     step: (ms) => {
       clock.nudge(ms * pace);
