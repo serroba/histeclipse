@@ -5,21 +5,18 @@
  * first time a tablet is checked.
  */
 
-import { loadMoonEphemeris } from '../../astro/moon';
-import { loadSky } from '../../data/sky';
+import { investigations } from './investigations';
 import { horizonMatrix, horizontalOf } from '../../sky/horizon';
 import { LOWEST_LOOK, roundLook } from '../../sky/look';
 import type { SkyMark } from '../../sky/skyScene';
 import { momentAt } from '../../eclipses/describe';
 import { momentJulianDay, type ViewState } from '../../state/viewState';
 import { type Verdict, verdictMoment } from './check';
-import { BABYLON, directionOf, starsByNumber, type TabletSky } from '../../tablets/tabletSky';
+import { BABYLON, directionOf, type TabletSky } from '../../tablets/tabletSky';
 import { bodyName, computedText, recordBodies } from './verdictText';
 import { julianDayNumber } from '../../time/julianDay';
 import { element } from '../../ui/dom';
 import type { TimeSample } from './lineThree';
-import { jerusalemGuide } from './jerusalem';
-import type { NightPlayer } from './nightPlayer';
 import type { Guide } from './guide';
 import { createTabletPanel } from './tabletPanel';
 import type { PartContext } from '../part';
@@ -30,7 +27,6 @@ const RECORD_FOV = 40;
 
 /** What the records ask of the rest of the page. */
 export interface RecordsContext extends PartContext {
-  /** ΔT at a moment, seconds. */
   /** Point out bodies in the sky, or none. */
   setSkyMarks(marks: readonly SkyMark[]): void;
 }
@@ -49,64 +45,13 @@ export interface RecordsPart {
 }
 
 export function mountRecords(context: RecordsContext): RecordsPart {
-  const { base, fetchJson, store } = context;
-  let tabletSkyLoading: Promise<TabletSky> | null = null;
-  function tabletSky(): Promise<TabletSky> {
-    const moon = context.ephemerides.moon();
-    tabletSkyLoading ??= Promise.all([
-      moon === null ? loadMoonEphemeris() : Promise.resolve(moon),
-      context.ephemerides.loadPlanets(),
-      loadSky(`${base}data/sky.json`, fetchJson),
-    ]).then(([loadedMoon, planets, catalogue]) => ({
-      moon: loadedMoon,
-      planets,
-      stars: starsByNumber(catalogue.stars),
-      deltaT: (jd) => context.deltaT().seconds(jd),
-      uncertaintySeconds: (jd) => context.deltaT().uncertaintySeconds(jd),
-      place: BABYLON,
-    }));
-    tabletSkyLoading.catch(() => {
-      tabletSkyLoading = null;
-    });
-    return tabletSkyLoading;
-  }
-
-  let player: Promise<NightPlayer> | null = null;
-  const guide = jerusalemGuide(
-    tabletSky,
-    (may) => {
-      panel.openStudy(may);
-    },
-    (year, eighth) => {
-      player ??= Promise.all([import('./nightPlayer'), tabletSky()]).then(([module, sky]) =>
-        module.createNightPlayer(context, sky),
-      );
-      const chapter = location.hash;
-      const status = element(
-        'div',
-        { class: 'night-loading', role: 'status' },
-        'Opening the sky over Babylon…',
-      );
-      guide.dialog.append(status);
-      player
-        .then((view) => {
-          status.remove();
-          if (guide.dialog.open && location.hash === chapter) view.open(year, eighth);
-        })
-        .catch(() => {
-          player = null;
-          status.textContent = 'Could not open the sky from Babylon. Try again.';
-          window.setTimeout(() => {
-            status.remove();
-          }, 4000);
-        });
-    },
-  );
+  const { store } = context;
+  const { guide, tabletSky } = investigations(context, (may) => {
+    panel.openStudy(may);
+  });
   let returnToGuide = '';
   const panel = createTabletPanel({
-    guide: () => {
-      guide.open();
-    },
+    guide: guide.open,
     async sky() {
       const sky = await tabletSky();
       // Let "Computing the sky…" show before the work starts.
@@ -157,9 +102,7 @@ export function mountRecords(context: RecordsContext): RecordsPart {
       row?.focus();
     }
   });
-  close.addEventListener('click', () => {
-    clear();
-  });
+  close.addEventListener('click', clear);
 
   function clear(): void {
     returnToGuide = '';
@@ -209,9 +152,7 @@ export function mountRecords(context: RecordsContext): RecordsPart {
     button: panel.button,
     dialog: panel.dialog,
     banner,
-    open: () => {
-      panel.open();
-    },
+    open: panel.open.bind(panel),
     marks(state) {
       const atBabylon =
         state.location !== null &&

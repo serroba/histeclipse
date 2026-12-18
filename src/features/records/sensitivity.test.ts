@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { testSky } from '../../tablets/testSky';
-import { nightRange, SIGMAS } from '../../tablets/dateSensitivity';
+import { nightRange, SIGMAS } from './dateSensitivity';
 import { investigation } from './investigation';
 import { positionCubits, positionFits } from './check';
 import { DEGREES_PER_CUBIT } from '../../tablets/tabletSky';

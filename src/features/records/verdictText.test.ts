@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { Verdict } from './check';
 import {
+  reasonText,
   bodyName,
   civilDateText,
   computedText,
@@ -73,4 +74,16 @@ describe('the bodies a record names', () => {
       for (const body of recordBodies(observation)) expect(bodyName(body)).not.toMatch(/^HR /);
     }
   });
+});
+
+it('distinguishes a wrong direction, a missed time and missing data', () => {
+  expect(reasonText(verdict('leap', null))).toContain('Calendar assumption');
+  expect(reasonText(verdict('II-3-mars', 0.4))).toBe('Limit 1 cubit');
+  expect(reasonText(verdict('II-1-moon', 1))).toBe('Direction agrees');
+  expect(reasonText(verdict('II-1-moon', -1, false))).toBe('Direction disagrees');
+  expect(reasonText(verdict('I-9-moon', -1, false))).toContain(
+    'Direction disagrees · Δ -2.00 cubits',
+  );
+  expect(reasonText(verdict('I-14-na', 7, false))).toContain('Δ +3.00 UŠ');
+  expect(reasonText(verdict('I-14-na', null, false))).toContain('No interval');
 });

@@ -35,3 +35,10 @@ it('scores the moving guide on longitude alone and clips it below the horizon', 
   expect(amended.guide).toHaveLength(19);
   expect(at(568, true, 590).guide).toHaveLength(0);
 });
+
+it('rejects unavailable years and nights without a sunset', () => {
+  expect(() => babylonNight(testSky, 9999, false)).toThrow('No Babylonian months');
+  expect(() =>
+    babylonNight({ ...testSky, place: { latitude: 90, longitude: 0 } }, 588, false),
+  ).toThrow('No observation');
+});
