@@ -371,6 +371,22 @@ describe('the spacecraft as a feature', () => {
     );
   });
 
+  it('opens discoveries from the Gaia spacecraft and returns to its card', async () => {
+    const { context, cards, refresh } = fakeContext({ planetsLoaded: true });
+    const craft = mountSpacecraft(context);
+    craft.show?.(on, JD_2010);
+    await vi.waitFor(() => {
+      expect(refresh).toHaveBeenCalled();
+    });
+    craft.pick?.('D00937');
+    const original = cards.at(-1);
+    expect(original?.related?.[0]?.label).toBe('Explore Gaia’s discoveries');
+    original?.related?.[0]?.run();
+    expect(cards.at(-1)?.title).toBe('Gaia’s discoveries');
+    cards.at(-1)?.related?.[0]?.run();
+    expect(cards.at(-1)?.title).toBe(original?.title);
+  });
+
   it('Given Webb’s card, Then its pictures are asked for once and shown in it; other craft have none (#798)', async () => {
     const { context, cards, refresh } = fakeContext({ planetsLoaded: true });
     const craft = mountSpacecraft(context);

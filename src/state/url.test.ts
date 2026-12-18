@@ -92,6 +92,7 @@ describe('parseViewState', () => {
       stand: 'orbit',
       dated: null,
       constellation: null,
+      exo: null,
       centre: null,
       borders: 'cliopatria',
       seenIn: null,
@@ -756,6 +757,7 @@ describe('serializeViewState', () => {
     stand: fc.constantFrom(...MOON_STANDS),
     dated: fc.option(fc.constantFrom(...METHOD_IDS), { nil: null }),
     constellation: fc.option(fc.constantFrom('Ori', 'UMa', '001'), { nil: null }),
+    exo: fc.option(fc.constantFrom('7599', '43587~55 Cnc e'), { nil: null }),
     centre: fc.option(fc.constantFrom('sgra' as const, 'eht' as const), { nil: null }),
     borders: fc.constantFrom(...BORDER_SOURCES),
     seenIn: fc.option(

@@ -94,7 +94,7 @@ export const SPACE_CATALOGUE: readonly SpaceEntry[] = [
     id: 'gaia',
     name: 'Gaia',
     caption:
-      'its 10.2 m sunshield of twelve frames, eight with solar cells, the Sun 45° off its spin axis, from ESA. No official page gives its height: the service module and the tent round its 3 m optical bench are by eye.',
+      'its 10.2 m sunshield of twelve frames, eight with solar cells, the Sun 45° off its spin axis, from ESA. The two telescopes look 106.5° apart. The ports, solar panel layout and heights above the shield are drawn by eye.',
     sun: new Vector3(0.71, -0.71, 0),
     build: from(light, (m) => m.buildGaia),
     craft: 'D00937',

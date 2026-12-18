@@ -36,7 +36,14 @@ describe('the space telescopes for light, infrared and microwaves as 3D models (
   });
 
   it('Given Gaia, Then its sunshield is 10.2 m across', () => {
-    expect(size(buildGaia()).x).toBeCloseTo(10.2, 1);
+    const gaia = buildGaia();
+    expect(size(gaia).x).toBeCloseTo(10.2, 1);
+    expect(gaia.getObjectsByProperty('name', 'solar-array')).toHaveLength(8);
+    const ports = gaia.getObjectsByProperty('name', 'viewing-port');
+    expect(ports.map((port) => port.rotation.y)).toEqual([
+      (-53.25 * Math.PI) / 180,
+      (53.25 * Math.PI) / 180,
+    ]);
   });
 
   it('Given Kepler, Spitzer and Herschel, Then 4.7 m, 4.5 m and 7.5 m tall', () => {

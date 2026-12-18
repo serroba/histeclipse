@@ -1,4 +1,5 @@
 /** The page's wiring (#442): builds each part and lends it what it needs; e2e covers it. */
+import { mountExoplanets } from './features/exoplanets';
 import { mountJourney } from './features/lifeJourney';
 import { findRoutes, followFindHistory } from './features/findHistory';
 import { retryingFetch } from './util/fetchJson';
@@ -104,7 +105,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
   const fetchJson = retryingFetch((url, init) => fetch(url, init));
   // Full view: the panels hidden for a clear view, and the ways to bring them back.
   const panels = createPanels(root);
-  // What went wrong, told once each.
   const notices = createNotices();
   const { notify } = notices;
   const viewSwitch = createViewSwitch((choice) => {
@@ -126,7 +126,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
   const ephemerides = lateEphemerides();
   // ΔT, loaded with the catalogues before anything is drawn (#606).
   const clock = lateDeltaT();
-  // What the app lends the parts of the page (#443).
   const partContext: PartContext = {
     base,
     fetchJson,
@@ -358,6 +357,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
   });
   // A gravitational wave passing (#829): space stretched and squeezed, over the globe.
   const wave = mountWave({ ...partContext, globe, showCard: markerCard.show });
+  const exoplanets = mountExoplanets(partContext);
   const telescopeList = mountTelescopeList({ ...partContext, showCard: markerCard.show });
   // Cliopatria's border files, shared by the states' layer and the eclipses; and what the years'
   // track last said of the states (nothing until they change).
@@ -414,7 +414,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     header: {
       home: base,
       tools: [explore.button, layersPanel.button, texts.search.button],
-      moreTools: [life.button, boundaries.button, panels.fullView],
+      moreTools: [exoplanets.button, life.button, boundaries.button, panels.fullView],
       date: explore.timeTrigger(moment.dateText),
       time: moment.timeText,
       context: explore.context,
@@ -457,6 +457,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
       shower.container,
       shower.stage,
       ...wave.elements,
+      ...exoplanets.elements,
       ...telescopeList.elements,
     ],
   });
@@ -654,6 +655,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     { name: 'sharpen', draw: bodies.sharpen },
     { name: 'asking', draw: asking.render },
     { name: 'wave', when: on(wave.watches), draw: wave.render },
+    { name: 'exo', when: on(exoplanets.watches), draw: exoplanets.render },
     { name: 'telescopes', when: on(telescopeList.watches), draw: telescopeList.render },
     { name: 'tree', when: on(treeOfLife.watches), draw: treeOfLife.render },
     { name: 'life', when: on(life.watches), draw: life.render },
@@ -694,7 +696,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
   drawAll(drawn, store.get(), null);
   sync.flush();
 
-  // Keep the globe centred in the space the panels leave free.
   keepCentred({
     root,
     top: hud,
@@ -706,7 +707,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
     },
   });
 
-  // The keyboard, a tap on the globe or around it, a body clicked, the camera moved (#474).
   const input = listenForInput({
     store,
     globe,

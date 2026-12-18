@@ -2506,6 +2506,11 @@
     "url": "https://doi.org/10.5852/cr-palevol2021v20a5",
     "licence": "© MNHN and Académie des sciences, as printed in the PDF; cited only"
   },
+  "gaiaDr4": {
+    "name": "Gaia Collaboration, Sozzetti et al. (2026), Gaia Data Release 4, The Exoplanet Candidate Catalogue",
+    "kind": "paper",
+    "url": "https://doi.org/10.48550/arXiv.2612.15775"
+  },
   "galileoMoonMaps": {
     "name": "Galileo and Voyager maps of Jupiter’s moons",
     "kind": "imagery",
@@ -5144,6 +5149,16 @@
     "name": "NASA: Europa Clipper",
     "kind": "reference",
     "url": "https://science.nasa.gov/mission/europa-clipper/"
+  },
+  "nasaExoplanetArchive": {
+    "name": "NASA Exoplanet Archive, Planetary Systems",
+    "kind": "catalogue",
+    "url": "https://doi.org/10.26133/NEA12"
+  },
+  "nasaExoplanetComposite": {
+    "name": "NASA Exoplanet Archive, Planetary Systems Composite",
+    "kind": "catalogue",
+    "url": "https://doi.org/10.26133/NEA13"
   },
   "nasaGanymede": {
     "name": "NASA: Ganymede",
