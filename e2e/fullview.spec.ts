@@ -17,7 +17,9 @@ import {
 
 test('in deep time a tap on the globe clears the panels, and the strip says when @mobile', async ({
   page,
+  isMobile,
 }) => {
+  test.slow(isMobile, 'Seeking, playing and restoring the panels take around 30 s on CI phones.');
   const problems = collectProblems(page);
   const globe = page.getByTestId('globe');
   const glance = page.getByTestId('deep-glance');

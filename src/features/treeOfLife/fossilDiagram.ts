@@ -57,16 +57,59 @@ function name(branch: Lineage, point: Point, left: boolean, depth: number) {
 }
 
 // The dotted link is to a site, never an edge implying ancestry or a migration.
-function tether(at: Point, site: Point | null, depth: number) {
-  if (!site) return svg('g');
-  const handle = { x: at.x + (at.x - site.x) * 0.19, y: mix(at.y, site.y, 0.74) };
-  return svg(
-    'g',
-    { class: 'fossil-thread', opacity: fade(depth * 3) },
-    svg('path', { d: 'M' + pos(at) + ' Q' + pos(handle) + ' ' + pos(site) }),
-    svg('ellipse', { cx: String(site.x), cy: String(site.y), rx: '16', ry: '6' }),
-    svg('circle', { cx: String(site.x), cy: String(site.y), r: '4' }),
-  );
+function tether(plane: SVGSVGElement) {
+  const path = svg('path');
+  const ring = svg('ellipse', { rx: '16', ry: '6' });
+  const dot = svg('circle', { r: '4' });
+  const group = svg('g', { class: 'fossil-thread' }, path, ring, dot);
+  return (at: Point, site: Point | null, depth: number) => {
+    if (!site) {
+      group.remove();
+      return;
+    }
+    const handle = { x: at.x + (at.x - site.x) * 0.19, y: mix(at.y, site.y, 0.74) };
+    path.setAttribute('d', 'M' + pos(at) + ' Q' + pos(handle) + ' ' + pos(site));
+    for (const marker of [ring, dot]) {
+      marker.setAttribute('cx', String(site.x));
+      marker.setAttribute('cy', String(site.y));
+    }
+    if (!group.parentNode) {
+      group.setAttribute('opacity', fade(depth * 3));
+      plane.append(group);
+    }
+  };
+}
+
+function rest(
+  plane: SVGSVGElement,
+  site: Point | null,
+  focus: number,
+  buttons: HTMLButtonElement[],
+) {
+  if (plane.firstChild) plane.replaceChildren();
+  buttons.forEach((button, i) => {
+    button.hidden = i !== focus || !site;
+    if (i === focus && site) {
+      button.style.left = String(site.x) + 'px';
+      button.style.top = String(site.y) + 'px';
+      button.style.opacity = '1';
+      button.disabled = false;
+    }
+  });
+}
+
+function departure(start: Point | null, site: Point | null, cx: number, h: number, t: number) {
+  // The new site can be far from the original one. As the camera settles,
+  // meet its actual projection, including any HUD inset or viewport change.
+  const source = start ? { ...start } : { x: cx, y: 0.56 * h };
+  if (t < 0.25 && site) {
+    const blend = 1 - t / 0.25;
+    // Remove the lens's linear displacement of the site before interpolating
+    // the bead, so that its motion is independent of the frame rate.
+    source.x = mix(source.x, (site.x - cx * t) / (1 - t), blend);
+    source.y = mix(source.y, (site.y - 0.82 * h * t) / (1 - t), blend);
+  }
+  return source;
 }
 
 export function diagram(
@@ -77,42 +120,37 @@ export function diagram(
   const pair = commonBranch(lines, nodes.slice(1));
   const fork = nodes.length === 3 && root !== pair;
   const plane = svg('svg', { class: 'fossil-diagram', 'aria-hidden': 'true' });
+  const link = tether(plane);
   let start: Point | null = null;
-  function rest(site: Point | null, focus: number, buttons: HTMLButtonElement[]) {
-    start = site;
-    if (plane.firstChild) plane.replaceChildren();
-    buttons.forEach((button, i) => {
-      button.hidden = i !== focus || !site;
-      if (i === focus && site) {
-        button.style.left = String(site.x) + 'px';
-        button.style.top = String(site.y) + 'px';
-        button.style.opacity = '1';
-        button.disabled = false;
-      }
-    });
-  }
+  let raised:
+    | { w: number; h: number; focus: number; origin: Point; buttons: HTMLButtonElement[] }
+    | undefined;
   function draw(
     { depth: t, width: w, height: h, site }: Frame,
     focus: number,
     buttons: HTMLButtonElement[],
   ) {
-    const spread = Math.min(w * 0.32, h * 0.44),
-      cx = w / 2;
-    // Don't construct hidden paths on every frame of an ordinary orbit.
-    if (!t) {
-      rest(site, focus, buttons);
+    // At full height only the projected site moves during an orbit or map pan.
+    if (
+      t === 1 &&
+      raised?.w === w &&
+      raised.h === h &&
+      raised.focus === focus &&
+      raised.buttons === buttons
+    ) {
+      link(raised.origin, site, t);
       return;
     }
-    // The new site can be far from the original one. As the camera settles,
-    // meet its actual projection, including any HUD inset or viewport change.
-    const source = start ? { ...start } : { x: cx, y: 0.56 * h };
-    if (t < 0.25 && site) {
-      const blend = 1 - t / 0.25;
-      // Remove the lens's linear displacement of the site before interpolating
-      // the bead, so that its motion is independent of the frame rate.
-      source.x = mix(source.x, (site.x - cx * t) / (1 - t), blend);
-      source.y = mix(source.y, (site.y - 0.82 * h * t) / (1 - t), blend);
+    raised = undefined;
+    // Don't construct hidden paths on every frame of an ordinary orbit.
+    if (!t) {
+      start = site;
+      rest(plane, site, focus, buttons);
+      return;
     }
+    const spread = Math.min(w * 0.32, h * 0.44),
+      cx = w / 2;
+    const source = departure(start, site, cx, h, t);
     const width = 1 - (1 - t) ** 3;
     const fan = (mixX: number, mixY: number): Point => ({
       x: mix(source.x, cx + spread * mixX, width),
@@ -150,7 +188,9 @@ export function diagram(
     });
     tree.append(name(root, base, true, t));
     if (fork) tree.append(name(pair, stem, false, t));
-    plane.replaceChildren(tree, tether(origin, site, t));
+    plane.replaceChildren(tree);
+    link(origin, site, t);
+    if (t === 1) raised = { w, h, focus, origin, buttons };
   }
   return { plane, draw };
 }

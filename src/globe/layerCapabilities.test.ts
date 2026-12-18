@@ -11,6 +11,7 @@ function host(): { requestRender: () => void } & LayerCapabilities {
     showSunImage: () => undefined,
     earthSize: () => undefined,
     setHorizon: () => undefined,
+    coverEarth: () => undefined,
   };
 }
 

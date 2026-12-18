@@ -107,8 +107,8 @@ it('decodes a native grid on dense displays and redraws the same age at the new 
   expect(decode).toHaveBeenLastCalledWith('/maps/native/5.webp');
   expect(canvas.dataset['detailGrid']).toBe('5×3');
   resize(1800);
-  expect(canvas.height).toBe(1440);
-  expect(canvas.width).toBe(2880);
+  expect(canvas.height).toBe(1800);
+  expect(canvas.width).toBe(3600);
   resize(1800);
   expect(status).toHaveBeenCalledOnce();
   reset();
@@ -137,6 +137,28 @@ it('cancels stale decodes and preloading on reset, reports a missing grid and re
   await vi.advanceTimersByTimeAsync(500);
   expect(decode).toHaveBeenCalledTimes(4);
   expect(canvas.dataset['blending']).toBeUndefined();
+});
+
+it('renders intermediate dates during a drag, then brings back native detail at rest', async () => {
+  const { canvas, show, reset, decode } = setup(960);
+  show(70);
+  await vi.advanceTimersByTimeAsync(20);
+  show(71);
+  await vi.advanceTimersByTimeAsync(16);
+  show(72);
+  await vi.advanceTimersByTimeAsync(40);
+  expect(canvas.dataset['scrubbing']).toBe('true');
+  expect(canvas.width).toBe(1440);
+  show(74);
+  await vi.advanceTimersByTimeAsync(40);
+  expect(canvas.dataset['terrainMa']).toBe('75');
+  expect(canvas.dataset['detailGrid']).toBeUndefined();
+  await vi.advanceTimersByTimeAsync(380);
+  expect(canvas.dataset['scrubbing']).toBeUndefined();
+  expect(canvas.width).toBe(2880);
+  expect(decode).toHaveBeenLastCalledWith('/maps/native/75.webp');
+  expect(canvas.dataset['detailGrid']).toBe('5×3');
+  reset();
 });
 
 it('reports a missing canvas context without requesting terrain', () => {

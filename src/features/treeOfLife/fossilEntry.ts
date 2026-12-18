@@ -39,6 +39,21 @@ function match(lines: Lineages, genus: string, ma: number, where: Place) {
     : null;
 }
 
+function reportFailure(context: PartContext) {
+  return (error: unknown) => {
+    context.notify('Could not open the fossil branch: ' + errorMessage(error));
+  };
+}
+
+function entryRoot() {
+  return element('div', {
+    class: 'fossil-entry',
+    hidden: '',
+    role: 'group',
+    'aria-label': 'Fossil branches',
+  });
+}
+
 export function fossilEntry(
   context: PartContext,
   globe: EntryGlobe | undefined,
@@ -51,12 +66,8 @@ export function fossilEntry(
   resume: () => boolean;
   unfold: (group: LineageGroup, genus: string, where: Place) => void;
 } {
-  const root = element('div', {
-    class: 'fossil-entry',
-    hidden: '',
-    role: 'group',
-    'aria-label': 'Fossil branches',
-  });
+  const root = entryRoot();
+  let active: Lineages | undefined;
   const { store, base } = context;
   let view: Unfold | undefined;
   let request = 0;
@@ -65,9 +76,7 @@ export function fossilEntry(
   function onPlanet() {
     orbit = store.get().finds;
   }
-  function failed(error: unknown) {
-    context.notify('Could not open the fossil branch: ' + errorMessage(error));
-  }
+  const failed = reportFailure(context);
   function render(state: ViewState) {
     const ticket = ++request;
     const ma = key(state),
@@ -79,10 +88,18 @@ export function fossilEntry(
       return;
     }
     const open = next === finds;
+    // A new import may resolve after the next slider event, even when its module
+    // is cached. Draw every seek through the already mounted tree immediately.
+    if (view && active?.id === finds.group) {
+      next = null;
+      view.show(active, finds, ma, open);
+      return;
+    }
     Promise.all([import('./unfold'), load(finds.group)]).then(
       ([module, lines]) => {
         if (ticket !== request) return;
         view ??= module.unfoldTree(root, globe, store, hold, onPlanet, base);
+        active = lines;
         next = null;
         view.show(lines, finds, ma, open);
       },

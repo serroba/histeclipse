@@ -66,6 +66,19 @@ it('enters the closest matching site only once and releases the lens on changing
   expect(entry.key({ ...marked, focus: 'moon' })).toBeNull();
   expect(entry.key({ ...marked, view: 'earthrise' })).toBeNull();
 });
+it('presents every seek synchronously once the selected tree has loaded', async () => {
+  const { entry, load } = setup();
+  entry.render(marked);
+  await vi.waitFor(() => {
+    expect(view.show).toHaveBeenCalledOnce();
+  });
+  for (const ma of [100, 113, 145, 129, 108]) {
+    entry.render({ ...marked, ma });
+    expect(view.show).toHaveBeenLastCalledWith(lines, finds, ma, false);
+  }
+  expect(load).toHaveBeenCalledOnce();
+});
+
 it('never moves to a different interval or revives a dismissed request', async () => {
   const { store, entry, notify, load } = setup();
   entry.unfold('dinosaurs', 'No such genus', here);

@@ -134,9 +134,7 @@ export function createGlobe(
   const tileOptions = (name: string) => ({
     limits,
     pixels: () => renderer.domElement.height,
-    requestRender: () => {
-      stage.invalidate();
-    },
+    requestRender: invalidate,
     report: (...counts: number[]) => (container.dataset[name] = counts.join('/')),
   });
   const earthTiles = createEarthTileLayer(earth, {
@@ -184,9 +182,7 @@ export function createGlobe(
       moons: moonSystems,
       dwarfs,
       anisotropy: renderer.capabilities.getMaxAnisotropy(),
-      invalidate: () => {
-        stage.invalidate();
-      },
+      invalidate,
     },
     { earth: earthMap, moon: moonMap, plainEarth: plainMap, plainMoon: moonTexture },
   );
@@ -263,9 +259,7 @@ export function createGlobe(
       ...frames,
       place: () => pin.place(),
       moonVisible: () => moon.visible,
-      invalidate: () => {
-        stage.invalidate();
-      },
+      invalidate,
     },
     focus: options.focus,
     start: options.camera,
@@ -292,6 +286,12 @@ export function createGlobe(
     name: 'globe',
     resize: labels.resize,
     beforeRender(now) {
+      surfaces.setDetailView(
+        camera.position.length(),
+        camera.fov,
+        renderer.domElement.height,
+        maxTextureSize,
+      );
       const relief = reliefTiles.update(camera, surfaces.todaysGround && earth.visible, now);
       const more = earthTiles.update(camera, !surfaces.deepTime && earth.visible, now) || relief;
       // 1 when the camera looks at the Sun from Earth's side, as SDO did; −1 from behind.
@@ -348,9 +348,7 @@ export function createGlobe(
     captureAround: capturing(renderer, scene),
     holdToSun: space.holdToSun,
     spaceToScene: () => space.spaceToScene(),
-    requestRender() {
-      stage.invalidate();
-    },
+    requestRender: invalidate,
     afterRender(place) {
       afterRenders.push(place);
     },
@@ -369,6 +367,7 @@ export function createGlobe(
       stage.invalidate();
     },
     setHorizon: horizon.setHorizon,
+    coverEarth: stage.coverFor('tree'),
     earthSize: earthSizer([earth, atmosphere], stage),
     drawOver(drawn, seenBy) {
       renderer.autoClear = false;

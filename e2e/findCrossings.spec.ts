@@ -62,7 +62,9 @@ test('Back restores the feather evidence when wing data is unavailable @mobile',
 
 test('A landing elsewhere in the Tithonian keeps the cursor and a way back @mobile @acceptance', async ({
   page,
+  isMobile,
 }) => {
+  test.slow(isMobile, 'The flight to Crayssac and return reach 30 s with software WebGL on CI.');
   await page.goto('./?ma=147.1&scale=all&layers=feathers');
   await globeRendered(page);
   await page
