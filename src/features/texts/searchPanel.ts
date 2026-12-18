@@ -13,6 +13,8 @@ import { element } from '../../ui/dom';
 import { uiIcon } from '../../ui/icons';
 import type * as Papers from './papers';
 import { launchConnections } from './connections/launcher';
+import { viewMatches } from './viewMatches';
+import type { Discover } from '../../explore/discoveries';
 import './searchPanel.css';
 
 const KINDS: Readonly<Record<PassageKind, string>> = {
@@ -74,10 +76,16 @@ export function createSearchPanel(
   loadMeaning: () => Promise<MeaningSearch>,
   onOpen: (anchor: Anchor) => void,
   base = './',
+  discover: Discover = () => [],
 ): SearchPanel {
   const button = element(
     'button',
-    { type: 'button', class: 'search-open', 'aria-label': 'Search the texts', title: 'Search (/)' },
+    {
+      type: 'button',
+      class: 'search-open',
+      'aria-label': 'Search the texts and views',
+      title: 'Search (/)',
+    },
     uiIcon('search', 16),
     element('span', { class: 'icon-label' }, 'Search'),
   );
@@ -85,7 +93,7 @@ export function createSearchPanel(
     type: 'search',
     class: 'search-input',
     placeholder: 'Places, people, animals, missions, or a question…',
-    'aria-label': 'Search the texts',
+    'aria-label': 'Search the texts and views',
     autocomplete: 'off',
     spellcheck: 'false',
   });
@@ -102,9 +110,10 @@ export function createSearchPanel(
     { type: 'button', class: 'famous-close', 'aria-label': 'Close' },
     '×',
   );
-  const texts = element('button', { type: 'button', class: 'search-anchor' }, 'Texts');
+  const texts = element('button', { type: 'button', class: 'search-anchor' }, 'Views & texts');
   const papers = element('button', { type: 'button', class: 'search-anchor' }, 'Papers');
   const scopes = element('div', { class: 'search-anchors search-scope' }, texts, papers);
+  const views = viewMatches(discover, input);
   const dialog = element(
     'dialog',
     { class: 'famous-dialog search-dialog', 'aria-labelledby': 'search-title' },
@@ -116,6 +125,7 @@ export function createSearchPanel(
     ),
     element('div', { class: 'search-box' }, input),
     scopes,
+    views.root,
     element(
       'label',
       { class: 'search-meaning' },
@@ -199,8 +209,13 @@ export function createSearchPanel(
   }
 
   function counted(hits: readonly Hit[], byMeaning: boolean): string {
-    if (hits.length === 0) return 'Nothing found.';
-    return `${String(hits.length)} found${byMeaning ? ', by words and meaning' : ''}`;
+    const count = views.count();
+    const prefix = count ? String(count) + (count === 1 ? ' view' : ' views') : '';
+    if (hits.length === 0) return prefix || 'Nothing found.';
+    const total = count
+      ? `${prefix} · ${String(hits.length)} matching ${hits.length === 1 ? 'text' : 'texts'}`
+      : `${String(hits.length)} found`;
+    return total + (byMeaning ? ', by words and meaning' : '');
   }
 
   function countPapers() {
@@ -233,6 +248,15 @@ export function createSearchPanel(
     );
   }
 
+  function wordStatus(words: readonly Hit[], paperCount: number): string {
+    if (!words.length && paperCount && !views.count())
+      return 'No matching texts. Choose Papers to see matching studies.';
+    const summary = counted(words, false);
+    if (meaningFailed) return `${summary} Could not load search by meaning.`;
+    if (meaningBox.checked && meaning === null) return `${summary} Loading search by meaning…`;
+    return summary;
+  }
+
   /** The word results now; the merged ones once the model answers, if the query still stands. */
   function render(): void {
     connections.button.disabled = index === null;
@@ -241,9 +265,10 @@ export function createSearchPanel(
     texts.setAttribute('aria-pressed', String(!readingPapers));
     papers.setAttribute('aria-pressed', String(readingPapers));
     dialog.classList.toggle('show-papers', readingPapers);
+    views.show(readingPapers ? '' : query);
     input.placeholder = readingPapers
       ? 'Author, year, title or DOI…'
-      : 'Places, people, papers, or a question…';
+      : 'Experiences, places, people, or a question…';
     const matches = countPapers();
     if (readingPapers && !failed) {
       renderPapers(query, matches);
@@ -257,19 +282,13 @@ export function createSearchPanel(
       return;
     }
     if (query.trim() === '') {
-      status.textContent = `Search ${String(index.passages.length)} texts: what each view shows, the moons, eclipse records, landings and animals. Choose Papers to find an author or study.`;
+      status.textContent = `Find a view to explore or search ${String(index.passages.length)} texts about moons, eclipse records, landings and animals. Choose Papers to find an author or study.`;
       list.replaceChildren();
       return;
     }
     const words = searchWords(index, query);
     const ask = meaningBox.checked ? meaning : null;
-    status.textContent = meaningFailed
-      ? `${counted(words, false)} Could not load search by meaning.`
-      : meaningBox.checked && meaning === null
-        ? `${counted(words, false)} Loading search by meaning…`
-        : counted(words, false);
-    if (!words.length && matches.length)
-      status.textContent = 'No matching texts. Choose Papers to see matching studies.';
+    status.textContent = wordStatus(words, matches.length);
     show(words);
     if (ask === null) return;
     pause = setTimeout(() => {

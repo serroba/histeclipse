@@ -336,7 +336,7 @@ the deep-time bar's own chips still switch layers beside the chips by Layers; th
 panel and Layers share one side, so they cannot be compared side by side. Each is noted above
 where it applies.
 
-## 13. From T. rex to the impact (#1866)
+## 14. From T. rex to the impact (#1866)
 
 **Explore → Life → From T. rex to the impact** opens the globe at a Tyrannosaurus fossil
 site. The 70 Ma date represents a five-million-year interval in the fossil data. Lift the
@@ -353,3 +353,28 @@ The two entry links are `?explore=tyrannosaurus` and `?explore=chicxulub`. Neith
 **Back to fossil** uses the browser entry before the impact, including its camera, find and
 temperature setting. A new visitor opening the impact link gets **Start with T. rex** instead.
 The navigation check in `e2e/dinosaurJourney.spec.ts` exercises both starting points.
+
+## 15. Find a view by name (#1870)
+
+**Search → Views & texts** offers up to three matching Explore actions above the text
+results. A view opens through the same navigation as Explore. A named journey can move
+to a particular date. **Show layer** uses the subject's usual time policy. The actions
+work while the texts load and if they fail. Papers and Connections keep their own searches.
+
+| Search              | What opens                                                              |
+| ------------------- | ----------------------------------------------------------------------- |
+| Dinosaurs or T. rex | The fossil journey at 70 million years ago                              |
+| Chicxulub           | The impact site at 66 million years ago, waiting for Play               |
+| Mass extinctions    | The general layer, starting at 251.9 million years ago from Earth today |
+| Herod               | Compare the two Jerusalem skies or follow both timelines to Passover    |
+| VAT 4956            | Compare the two Babylon skies or read the tablet evidence               |
+
+Press **/** to search, **↓** to focus the first matching view, then **Enter** to open it.
+After a view change, browser Back brings back the latest search and focuses the chosen
+action. Forward returns to the view. A new query or dismissing the restored results ends
+that shortcut. The page keeps the query in memory. Only a numeric marker goes into the
+prior history entry. Reloading or sharing a view leaves the search behind.
+
+`e2e/discovery.spec.ts` covers switching from the dinosaur journey to general extinctions,
+the historical views, Back and Forward, Papers and finding Chicxulub when the passage
+index is unavailable.

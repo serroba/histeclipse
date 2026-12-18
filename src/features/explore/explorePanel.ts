@@ -17,6 +17,7 @@ import {
   type Topic,
 } from '../../explore/destinations';
 import { subjectsIn, type Subject } from '../../explore/subjects';
+import type { Discovery } from '../../explore/discoveries';
 import type { Layer } from '../../state/viewState';
 import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
@@ -42,12 +43,14 @@ export interface ExplorePanel {
 }
 
 /** An entry that opens a list of its own rather than a view, such as the famous eclipses. */
-interface ExploreEntry {
+export interface ExploreEntry {
   readonly id: string;
   readonly topic: Topic;
   readonly label: string;
   readonly description: string;
   readonly questions: readonly string[];
+  /** Direct starting points within this entry, for named searches. */
+  readonly shortcuts?: readonly Discovery[];
   readonly open: () => void;
 }
 

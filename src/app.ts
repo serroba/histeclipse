@@ -341,7 +341,8 @@ export async function startApp(root: HTMLElement): Promise<void> {
     },
   });
   // The site's texts (#391, #392): search, and what is written about here.
-  const texts = mountTexts({ ...partContext, openAnchor });
+  const discover = (query: string) => explore.discover(query);
+  const texts = mountTexts({ ...partContext, openAnchor, discover });
   const exoplanets = mountExoplanets(partContext);
   const explore = mountExplore({
     opener,

@@ -26,8 +26,8 @@ const RECORD_FOV = 40;
 
 /** What the records ask of the rest of the page. */
 export interface RecordsPart {
-  /** Opens a case at the observer’s location and time. */
-  readonly investigate: (id: Investigation['id']) => void;
+  /** Opens a case at the requested view and moment. */
+  readonly investigate: (input: Investigation) => void;
   followLinks(): void;
   readonly button: HTMLElement;
   readonly dialog: HTMLElement;
@@ -124,7 +124,7 @@ export function mountRecords(context: StudyContext): RecordsPart {
   }
 
   return {
-    investigate: studies.open,
+    investigate: studies.enter,
     followLinks: () => {
       studies.followLinks();
     },

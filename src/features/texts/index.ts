@@ -6,6 +6,7 @@
  */
 
 import type { PartContext } from '../part';
+import type { Discover } from '../../explore/discoveries';
 import { type ViewState } from '../../state/viewState';
 import { element } from '../../ui/dom';
 import { uiIcon } from '../../ui/icons';
@@ -19,6 +20,7 @@ import './texts.css';
 
 /** What the texts ask of the rest of the page. */
 export interface TextsContext extends PartContext {
+  readonly discover: Discover;
   /** Open a passage's anchor: its view laid over the reader's. */
   openAnchor: (anchor: Anchor) => void;
 }
@@ -49,6 +51,7 @@ export function mountTexts(context: TextsContext): TextsPart {
     () => loadMeaningSearch(base, passages),
     context.openAnchor,
     base,
+    context.discover,
   );
   // What is written about where the reader looks, at the moment shown (#391).
   const hereList = element('ul', { class: 'here-list', 'data-testid': 'here-list' });
