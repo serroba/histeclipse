@@ -25,7 +25,11 @@ function information(item: Nebula) {
     ),
     element('strong', {}, item.structure),
     element('p', {}, item.evidence),
-    element('a', { href: item.source, target: '_blank', rel: 'noopener noreferrer' }, item.study),
+    element(
+      'a',
+      { href: item.study.href, target: '_blank', rel: 'noopener noreferrer' },
+      item.study.label,
+    ),
     element(
       'details',
       {},

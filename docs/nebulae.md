@@ -10,9 +10,9 @@ Drag to orbit and scroll or pinch to zoom. **Side** looks across the line of sig
 
 The perspective models focus on selected structures. Image widths describe the photographs. The models have their own framing and do not register pixel for pixel with the photos. Colours, point density, individual star positions within clusters and fine gas textures are illustrative. Do not use these views to measure depths.
 
-- **Carina** focuses on [Gum 31 around NGC 3324](https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-sees-stellar-melting-pot-in-carina-nebula-complex/). [Cappa et al.](https://www.aanda.org/articles/aa/pdf/2008/49/aa7028-06.pdf) report a neutral hydrogen shell of radius 10 ± 1.7 pc. We approximate the cavity with an irregular hollow shell around the cluster.
+- **Carina** focuses on [Gum 31 around NGC 3324](https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-sees-stellar-melting-pot-in-carina-nebula-complex/). [Cappa et al.](https://doi.org/10.1051/0004-6361:20067028) report a neutral hydrogen shell of radius 10 ± 1.7 pc. We approximate the cavity with an irregular hollow shell around the cluster.
 - **Pillars of Creation** uses the [NASA/STScI 3D print model](https://science.nasa.gov/asset/webb/pillars-of-creation-model-for-3d-printing/) by Leah Hustak and Ralf Crawford. The four tips follow the sculpture’s interpretation of the relative placement of 1A, 1B, 2 and 3.
-- **Lagoon** follows the geometry proposed by [Damiani et al., figure 31](https://www.aanda.org/articles/aa/pdf/2017/08/aa30986-17.pdf#page=22). Near and far fragments around Herschel 36 represent gas moving towards and away from us. The gap to the background molecular cloud and the exact fragment outlines are schematic.
+- **Lagoon** follows the geometry proposed by [Damiani et al., figure 31](https://doi.org/10.1051/0004-6361/201730986). Near and far fragments around Herschel 36 represent gas moving towards and away from us. The gap to the background molecular cloud and the exact fragment outlines are schematic.
 
 ## Rebuilding the Pillars
 
