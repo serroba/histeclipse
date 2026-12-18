@@ -26,6 +26,7 @@ function setup(height = 400) {
     pen as unknown as CanvasRenderingContext2D,
   );
   const decode = vi.fn<(url: string) => Promise<void>>().mockResolvedValue(undefined);
+  const sheet = vi.fn<() => Promise<void>>().mockResolvedValue(undefined);
   vi.stubGlobal(
     'Image',
     class {
@@ -35,6 +36,11 @@ function setup(height = 400) {
       height = 3;
       src = '';
       decode() {
+        if (this.src === '/maps/scrub.webp') {
+          this.naturalWidth = 4048;
+          this.naturalHeight = 1840;
+          return sheet();
+        }
         return decode(this.src);
       }
     },
@@ -60,6 +66,7 @@ function setup(height = 400) {
     pen,
     status,
     decode,
+    sheet,
     disconnect,
     media,
     resize: (next: number) => {
@@ -70,8 +77,9 @@ function setup(height = 400) {
 }
 
 it('draws the complete grid only when requested, blends changing ages and ignores repeated ticks', async () => {
-  const { show, canvas, pen, status, decode, reset } = setup();
+  const { show, canvas, pen, status, decode, sheet, reset } = setup();
   expect(decode).not.toHaveBeenCalled();
+  expect(sheet).not.toHaveBeenCalled();
   show(69.1);
   await vi.advanceTimersByTimeAsync(0);
   expect(canvas.dataset['terrainMa']).toBe('70');
@@ -81,6 +89,7 @@ it('draws the complete grid only when requested, blends changing ages and ignore
   show(70);
   expect(pen.drawImage).toHaveBeenCalledTimes(calls);
   expect(decode).toHaveBeenCalledOnce();
+  expect(sheet).toHaveBeenCalledOnce();
   show(65);
   expect(canvas.dataset['terrainMa']).toBe('70');
   await vi.advanceTimersByTimeAsync(0);
@@ -158,6 +167,95 @@ it('renders intermediate dates during a drag, then brings back native detail at 
   expect(canvas.width).toBe(2880);
   expect(decode).toHaveBeenLastCalledWith('/maps/native/75.webp');
   expect(canvas.dataset['detailGrid']).toBe('5×3');
+  reset();
+});
+
+it('blends across atlas rows without downloading each grid and fades only after the final grid arrives', async () => {
+  const { show, canvas, pen, decode, reset } = setup(960);
+  show(70);
+  await vi.advanceTimersByTimeAsync(20);
+  show(72);
+  await vi.advanceTimersByTimeAsync(20);
+  expect(pen.drawImage.mock.calls.at(-2)?.[0]).toBeInstanceOf(HTMLCanvasElement);
+  show(80);
+  await vi.advanceTimersByTimeAsync(20);
+  expect(canvas.width).toBe(368);
+  show(72);
+  await vi.advanceTimersByTimeAsync(20);
+  expect(canvas.width).toBe(1440);
+  show(108);
+  await vi.advanceTimersByTimeAsync(20);
+  const sheet: unknown = expect.objectContaining({ src: '/maps/scrub.webp' });
+  expect(pen.drawImage.mock.calls.slice(-2)).toEqual([
+    [sheet, 3680, 184, 368, 184, 0, 0, 368, 184],
+    [sheet, 0, 368, 368, 184, 0, 0, 368, 184],
+  ]);
+  expect(canvas.dataset['terrainMa']).toBe('110');
+  expect(decode.mock.calls).toEqual([['/maps/70.png']]);
+  let finish: () => void = vi.fn();
+  decode.mockImplementationOnce(
+    () =>
+      new Promise<void>((resolve) => {
+        finish = resolve;
+      }),
+  );
+  await vi.advanceTimersByTimeAsync(1200);
+  expect(decode).toHaveBeenLastCalledWith('/maps/110.png');
+  expect(canvas.dataset['blending']).toBeUndefined();
+  expect(canvas.width).toBe(368);
+  finish();
+  await vi.advanceTimersByTimeAsync(10);
+  expect(canvas.dataset['blending']).toBe('true');
+  expect(canvas.width).toBe(2880);
+  await vi.advanceTimersByTimeAsync(400);
+  expect(canvas.dataset['blending']).toBeUndefined();
+  expect(decode).toHaveBeenLastCalledWith('/maps/native/110.webp');
+  reset();
+});
+
+it('can enter on a cold sweep and uses the latest reversal when the preview arrives', async () => {
+  const { show, canvas, status, decode, sheet, reset } = setup();
+  let resolveSheet: () => void = vi.fn();
+  let resolveGrid: () => void = vi.fn();
+  sheet.mockImplementationOnce(
+    () =>
+      new Promise<void>((resolve) => {
+        resolveSheet = resolve;
+      }),
+  );
+  decode.mockImplementationOnce(
+    () =>
+      new Promise<void>((resolve) => {
+        resolveGrid = resolve;
+      }),
+  );
+  show(70);
+  await vi.advanceTimersByTimeAsync(20);
+  show(100);
+  show(120);
+  show(86);
+  expect(status).not.toHaveBeenCalled();
+  resolveSheet();
+  await vi.advanceTimersByTimeAsync(20);
+  expect(status).toHaveBeenCalledExactlyOnceWith('ready');
+  expect([canvas.width, canvas.height]).toEqual([368, 184]);
+  expect(canvas.dataset['terrainMa']).toBe('85');
+  resolveGrid();
+  await vi.advanceTimersByTimeAsync(20);
+  expect(canvas.dataset['terrainMa']).toBe('85');
+  expect(decode).toHaveBeenCalledOnce();
+  reset();
+});
+
+it('uses the original pair of grids when the preview cannot load', async () => {
+  const { show, canvas, sheet, decode, reset } = setup();
+  sheet.mockRejectedValueOnce(new Error('No preview'));
+  show(70);
+  await vi.advanceTimersByTimeAsync(20);
+  show(82);
+  await vi.advanceTimersByTimeAsync(25);
+  expect(decode.mock.calls).toEqual([['/maps/70.png'], ['/maps/80.png'], ['/maps/85.png']]);
+  expect(canvas.dataset['terrainMa']).toBe('80');
   reset();
 });
 

@@ -28,6 +28,7 @@ from histeclipse_pipeline.paleodem import (
     repair,
     to_png,
     write_paleodem,
+    write_scrub_atlas,
 )
 
 if TYPE_CHECKING:
@@ -139,6 +140,27 @@ def test_writes_greyscale_images_and_an_index(tmp_path: Path) -> None:
         assert detail.mode == "RGB"
     with Image.open(tmp_path / "5.png") as written:
         assert written.size == (COLUMNS, ROWS)
+    assert not (tmp_path / "scrub.webp").exists()
+
+
+def test_packs_all_shaded_maps_in_age_order_for_scrubbing(tmp_path: Path) -> None:
+    detail = tmp_path / "native"
+    detail.mkdir()
+    for index in range(109):
+        # A distinct grey per 5 Myr step, light in the north and dark in the south.
+        level = 128 + index
+        image = Image.new("RGB", (17, 9), (level, level, level))
+        image.paste((0, 0, 0), (0, 5, 17, 9))
+        image.save(detail / f"{index * 5}.webp", lossless=True)
+    write_scrub_atlas(tmp_path)
+    with Image.open(tmp_path / "scrub.webp") as sheet:
+        assert sheet.size == (4048, 1840)
+        greys = np.asarray(sheet.convert("L"))
+        north = greys[46::184, 184::368].ravel()
+        south = greys[138::184, 184::368].ravel()
+        assert np.allclose(north[:109], 128 + np.arange(109), atol=3)
+        assert north[-1] < 4
+        assert np.all(south < 4)
 
 
 def test_reads_every_grid_in_the_archive_youngest_first() -> None:

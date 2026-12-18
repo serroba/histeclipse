@@ -4,7 +4,8 @@ Scotese & Wright (2018), *PALEOMAP Paleodigital Elevation Models (PaleoDEMS) for
 Phanerozoic* (doi:10.5281/zenodo.5460860, CC BY 4.0): elevation and ocean depth every
 5 million years from 540 Ma to today. The 0.1° grids (NetCDF-4) are smoothed and halved to
 0.2°, five times finer than the 1° set, and each becomes one greyscale PNG the globe colours
-in its shader. The Life map can also load a shaded WebP at the original 0.1° spacing.
+in its shader. The Life map uses a single preview sheet while scrubbing and can also load
+a shaded WebP at the original 0.1° spacing.
 
 Elevations are packed into a byte so the GPU can blend neighbouring pixels: 0 to 127 for the
 sea floor (deepest first), 128 to 255 for land, each scaled linearly. A byte step is about
@@ -277,8 +278,30 @@ def native_relief(heights: Heights) -> Image.Image:
     return Image.fromarray(rgb)
 
 
+_SCRUB_AGES = range(0, 541, 5)
+
+
+def write_scrub_atlas(folder: Path) -> None:
+    """Pack the existing shaded maps in native/ into scrub.webp, without a new download.
+
+    Tiles run from 0 to 540 Ma in 5 Myr steps, left to right across 11 columns,
+    then down 10 rows. The last tile is unused. Keep the sheet below 4096 px wide.
+    """
+    width, height = 368, 184
+    columns, rows = 11, 10
+    sheet = Image.new("RGB", (columns * width, rows * height))
+    for index, ma in enumerate(_SCRUB_AGES):
+        row, column = divmod(index, columns)
+        with Image.open(folder / "native" / f"{ma}.webp") as detail:
+            # The world ends at the centres of the outer nodes, as on the canvas.
+            box = (0.5, 0.5, detail.width - 0.5, detail.height - 0.5)
+            tile = detail.resize((width, height), Image.Resampling.LANCZOS, box=box)
+            sheet.paste(tile, (column * width, row * height))
+    sheet.save(folder / "scrub.webp", "WEBP", quality=86, method=6)
+
+
 def write_paleodem(grids: Iterable[Grid], folder: Path) -> int:
-    """Write the overview grids, original-resolution shaded maps and overview index."""
+    """Write the overview grids, original-resolution maps, scrub previews and index."""
     detail = folder / "native"
     detail.mkdir(parents=True, exist_ok=True)
     frames: list[tuple[int, float]] = []
@@ -288,6 +311,9 @@ def write_paleodem(grids: Iterable[Grid], folder: Path) -> int:
         heights = halve(repaired)
         _ = (folder / file_name(grid.ma)).write_bytes(to_png(heights))
         frames.append((grid.ma, land_fraction(heights)))
+    # A partial archive cannot supply a preview for every position on the slider.
+    if [ma for ma, _ in frames] == list(_SCRUB_AGES):
+        write_scrub_atlas(folder)
     body = json.dumps(index_file(frames), separators=(",", ":"))
     _ = (folder / "index.json").write_text(body + "\n")
     return len(frames)
