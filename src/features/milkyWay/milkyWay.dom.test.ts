@@ -176,6 +176,10 @@ describe('the Milky Way beside the globe', () => {
     show.mock.calls[1]?.[0].related?.[0]?.run();
     expect(change.mock.calls.at(-1)?.[0](on).camera.distance).toBe(3_750_000);
     expect(setCamera.mock.calls.at(-1)?.[0].distance).toBe(3_750_000);
+    shown.pick?.('nearby');
+    const local = change.mock.calls.at(-1)?.[0](on);
+    expect(local?.camera.distance).toBeCloseTo(711986999783.6, 0);
+    expect(setCamera).toHaveBeenLastCalledWith(local?.camera);
     shown.pick?.('norma');
     await vi.waitFor(() => {
       expect(show).toHaveBeenCalledTimes(3);

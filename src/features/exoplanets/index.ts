@@ -49,6 +49,7 @@ export function mountExoplanets({
         viewer?.render(state);
         return;
       }
+      exit.textContent = state.camera.distance > 7e8 ? '← Nearby stars' : '← Solar System';
       stage.showModal();
       const visit = ++generation;
       host.textContent = 'Loading planetary systems…';

@@ -25,13 +25,14 @@ import {
   type ViewState,
 } from '../../state/viewState';
 import { starColor } from '../../sky/starColor';
-import { feature } from '../feature';
+import { feature, type FeatureContext } from '../feature';
 import { centreView, goInside } from './centreView';
 import { figureView } from './figureView';
 import { galaxyCard, type GalaxyGoes } from './galaxyCards';
 import { galaxyLayer } from './galaxyLayer';
 import { galaxyPanel } from './galaxyPanel';
 import { faceOn, towardsCentre } from './galaxyViews';
+import { systemMarkers, NEIGHBOURHOOD } from './systemMarkers';
 import { starsLayer } from './starsLayer';
 
 /** The rail's Kuiper belt stop, in Earth radii: the planets' orbits in view. */
@@ -48,6 +49,9 @@ export const milkyWayFeature = feature({
     state.culture,
     state.constellation,
     state.centre,
+    state.on,
+    state.view,
+    state.focus,
   ],
   mount(context) {
     let picked: string | null = null;
@@ -63,14 +67,7 @@ export const milkyWayFeature = feature({
     );
     const galaxy = context.globe.addLayer(galaxyLayer);
     // The stars round the Sun, fetched once the camera heads out to them.
-    const stars = context.globe.addLayer(
-      starsLayer(() =>
-        loadNearbyStars(`${context.base}data/nearby-stars.json`, context.fetchJson).then(
-          (all) => starPoints(all, starColor),
-          () => null,
-        ),
-      ),
-    );
+    const stars = nearbyLayer(context);
     const fly = (camera: (turned: Matrix3) => GlobeCamera) => () => {
       if (turned === null) return;
       const to = camera(turned);
@@ -81,9 +78,7 @@ export const milkyWayFeature = feature({
       goInside: goInside(context),
       towardsCentre: fly(towardsCentre),
       faceOn: fly(faceOn),
-      exoplanets: () => {
-        context.change((state) => ({ ...state, exo: '7599' }));
-      },
+      exoplanets: neighbourhood(context),
       solarSystem: () => {
         context.change((state) => {
           const to = { ...state.camera, distance: SOLAR_SYSTEM };
@@ -116,11 +111,15 @@ export const milkyWayFeature = feature({
         const globe = state.mode === 'globe';
         galaxy.update(globe ? { ma: state.ma ?? 0, sunKm, atCentre: state.centre !== null } : null);
         // The stars as they are now: not in deep time.
-        stars.update(globe && (state.ma ?? 0) === 0 ? { sunKm } : null);
+        stars.update(globe && (state.ma ?? 0) === 0 ? { sunKm, nearby: canVisit(state) } : null);
         figures.show(state, sunKm, before === null);
         centre.show(state, jdTT, sunKm, before === null);
       },
       pick(id) {
+        if (id === 'nearby') {
+          go.exoplanets();
+          return;
+        }
         // A figure's name, or a name among the black hole's stars.
         if (id === 'figure' || id.startsWith('centre-')) {
           (id === 'figure' ? figures : centre).pick();
@@ -154,4 +153,47 @@ function panelView(state: ViewState, picked: string | null) {
   if (!state.layers.has('milkyWay') || state.mode !== 'globe') return null;
   const { ma } = state;
   return { picked, past: ma === null || ma === 0 ? null : { ma, when: formatMa(ma) } };
+}
+
+function nearbyLayer(context: FeatureContext<'camera' | 'cards'>) {
+  return context.globe.addLayer(
+    starsLayer(
+      () =>
+        loadNearbyStars(`${context.base}data/nearby-stars.json`, context.fetchJson).then(
+          (all) => starPoints(all, starColor),
+          () => null,
+        ),
+      (host, points, cloud) =>
+        systemMarkers(host, points, cloud, (hip) => {
+          context.change((state) => ({ ...state, exo: String(hip) }));
+        }),
+    ),
+  );
+}
+function neighbourhood(context: FeatureContext<'camera' | 'cards'>) {
+  return () => {
+    context.change((state) => {
+      const camera = { ...state.camera, distance: NEIGHBOURHOOD };
+      context.camera.setCamera(camera);
+      return {
+        ...state,
+        camera,
+        ma: null,
+        focus: 'earth',
+        on: null,
+        view: 'free',
+        centre: null,
+        constellation: null,
+      };
+    });
+  };
+}
+function canVisit(state: ViewState) {
+  return (
+    state.centre === null &&
+    state.constellation === null &&
+    state.on === null &&
+    state.view === 'free' &&
+    state.focus === 'earth'
+  );
 }

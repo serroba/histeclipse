@@ -1,37 +1,8 @@
 import bibliography from '../../sources/exoplanetReferences.json?raw';
-import raw from '../../data/exoplanets.json?raw';
+import { systems, type Planet, type System } from '../../data/planetarySystems';
 import { eccentricAnomaly } from '../../astro/moonOrbits';
 
-export interface Planet {
-  name: string;
-  period: number | null;
-  axis: number | null;
-  ecc: number | null;
-  epoch: number | null;
-  mass: number | null;
-  minimum: boolean;
-  radius: number | null;
-  temp: number | null;
-  stellarMass: number | null;
-  stellarTemp: number | null;
-  method: string;
-  year: string;
-  disputed: boolean;
-  binary: boolean;
-  stars: number;
-  solution: number;
-  stellar: number | null;
-  discovery: number;
-}
-export interface System {
-  hip: number;
-  index: number;
-  name: string;
-  parallax: number;
-  planets: Planet[];
-}
-// Generated locally from the frozen snapshot. Only loaded with the explorer.
-export const { systems } = JSON.parse(raw) as { systems: System[] };
+export { systems, type Planet, type System };
 export const references = JSON.parse(bibliography) as [string, string][];
 
 const aliases = new Map([

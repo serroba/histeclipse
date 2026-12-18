@@ -158,7 +158,7 @@ function navigation(choose: (id: string) => void) {
 
 export function createViewer(
   host: HTMLElement,
-  choose: (key: string) => void,
+  choose: (key: string | null) => void,
   stars: NearbyStars,
 ): Viewer {
   const search = picker(choose),
@@ -170,23 +170,23 @@ export function createViewer(
   const hint = element('span');
   const scale = element('label', {}, linear, ' Linear distances');
   const description = element('div', { class: 'exo-hint' }, scale, hint);
-  const tools = element(
-    'div',
-    { class: 'exo-zoom' },
-    button('Zoom in', () => {
-      scene.zoom(0.72);
-    }),
-    button('Zoom out', () => {
-      scene.zoom(1.4);
-    }),
-  );
+  const tools = zoomButtons((factor) => {
+    scene.zoom(factor);
+  });
   host.replaceChildren(search.root, field, panel, tools, nav.bar, description, time.root);
   let current: System | undefined,
     focus: Planet | null = null,
     jd = 0;
-  const scene = createScene(field, starPoints(stars, starColor), (p) => {
-    if (current) choose(String(current.hip) + '~' + p.name);
-  });
+  const scene = createScene(
+    field,
+    starPoints(stars, starColor),
+    (p) => {
+      if (current) choose(String(current.hip) + '~' + p.name);
+    },
+    () => {
+      if (current) choose(focus ? String(current.hip) : null);
+    },
+  );
   function refresh() {
     if (!current) return;
     const exact = linear.checked && !linear.disabled;
@@ -231,4 +231,17 @@ export function createViewer(
       scene.dispose();
     },
   };
+}
+
+function zoomButtons(zoom: (factor: number) => void) {
+  return element(
+    'div',
+    { class: 'exo-zoom' },
+    button('Zoom in', () => {
+      zoom(0.72);
+    }),
+    button('Zoom out', () => {
+      zoom(1.4);
+    }),
+  );
 }

@@ -232,6 +232,7 @@ export function createScene(
   host: HTMLElement,
   points: StarPoints,
   visit: (p: Planet) => void,
+  back: () => void,
 ): SceneView {
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
   const canvas = renderer.domElement;
@@ -240,7 +241,9 @@ export function createScene(
   const camera = new PerspectiveCamera(38, 1, 0.0005, 300);
   const controls = new OrbitControls(camera, canvas);
   controls.enablePan = false;
-  controls.maxDistance = 20;
+  let limit = Infinity;
+  let leaving = false;
+  controls.maxDistance = 120;
   const scene = new Scene(),
     root = new Group(),
     light = new DirectionalLight(0xfff4e5, 2.4);
@@ -252,15 +255,11 @@ export function createScene(
   let lastJD = NaN;
   controls.addEventListener('change', () => {
     lastJD = NaN;
+    leaving = camera.position.length() >= limit;
   });
   function fit() {
     lastJD = NaN;
-    const width = Math.max(1, host.clientWidth),
-      height = Math.max(1, host.clientHeight);
-    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
-    renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
+    fitScene(host, camera, renderer);
   }
   const observer = new ResizeObserver(fit);
   observer.observe(host);
@@ -275,11 +274,18 @@ export function createScene(
       lastJD = NaN;
       focus = selected;
       const reach = ((focus ? 1 : model.extent) * 3.65) / Math.min(1, camera.aspect);
+      limit = reach * 2.8;
+      leaving = false;
       camera.position.set(focus ? 0.4 : 0.25, focus ? 0.3 : 1, focus ? 1 : 0.65).setLength(reach);
       controls.minDistance = focus ? 1.15 : 0.003;
       controls.update();
     },
     draw(jd) {
+      if (leaving) {
+        leaving = false;
+        back();
+        return;
+      }
       if (!model || lastJD === jd) return;
       lastJD = jd;
       camera.updateMatrixWorld();
@@ -299,4 +305,13 @@ export function createScene(
       host.replaceChildren();
     },
   };
+}
+
+function fitScene(host: HTMLElement, camera: PerspectiveCamera, renderer: WebGLRenderer) {
+  const width = Math.max(1, host.clientWidth),
+    height = Math.max(1, host.clientHeight);
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
+  renderer.setSize(width, height, false);
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
 }

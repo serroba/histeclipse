@@ -1,0 +1,125 @@
+// @vitest-environment happy-dom
+import { Matrix4, PerspectiveCamera, Points, Vector3 } from 'three';
+import { afterEach, expect, it, vi } from 'vitest';
+import nearby from '../../../public/data/nearby-stars.json';
+import { starPoints, type NearbyStars } from '../../data/nearbyStars';
+import { systems } from '../../data/planetarySystems';
+import type { LayerHost } from '../../globe/layerHost';
+import { approach } from './flight';
+import { NEIGHBOURHOOD, systemMarkers, targets } from './systemMarkers';
+
+const stars = starPoints(nearby as unknown as NearbyStars, () => [1, 1, 1]);
+const ly = NEIGHBOURHOOD / 480;
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  document.body.replaceChildren();
+});
+
+function setup() {
+  const container = document.createElement('div');
+  document.body.append(container);
+  Object.defineProperties(container, {
+    clientWidth: { value: 1000, configurable: true },
+    clientHeight: { value: 800 },
+  });
+  const camera = new PerspectiveCamera(35, 1.25, 0.0001, 2e15);
+  const cloud = new Points();
+  cloud.matrix.makeScale(ly, ly, ly);
+  const hooks: (() => void)[] = [];
+  const host = {
+    camera,
+    container,
+    requestRender: vi.fn(),
+    pickable: vi.fn(),
+    afterRender: (fn: () => void) => hooks.push(fn),
+  } as unknown as LayerHost;
+  const visit = vi.fn();
+  const update = systemMarkers(host, stars, cloud, visit);
+  update(cloud.matrix);
+  function frame(distance: number) {
+    camera.position.set(0, 0, distance * ly);
+    camera.updateMatrixWorld();
+    for (const hook of hooks) hook();
+  }
+  return { host, frame, cloud, container, visit, update };
+}
+
+it('uses all 759 Hipparcos positions and rejects mismatched distances', () => {
+  const hosts = targets(stars, systems);
+  expect(hosts).toHaveLength(759);
+  expect(hosts[0]?.distance).toBeCloseTo(4.24, 1);
+  expect(targets({ ...stars, positions: new Float32Array(0) }, systems)).toEqual([]);
+});
+
+it('resolves the Sun’s neighbourhood into separated labels, including on a phone', async () => {
+  const { frame, container, update, visit } = setup();
+  await vi.dynamicImportSettled();
+  frame(240000);
+  expect(container.querySelector<HTMLButtonElement>('.host-jump')?.hidden).toBe(false);
+  frame(480);
+  const button = container.querySelector<HTMLButtonElement>('.host-star.named');
+  if (!button) throw new Error('Missing nearby star');
+  const id = button.dataset['host']?.split('-')[1];
+  expect(button.title).toContain('ly');
+  vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
+  button.click();
+  expect(visit).toHaveBeenCalledWith(Number(id));
+  Object.defineProperty(container, 'clientWidth', { value: 390 });
+  for (const range of [1, 30, 100, 480, 1000, 3000]) {
+    frame(range);
+    expect(container.querySelectorAll('.host-star').length).toBeLessThanOrEqual(18);
+  }
+  frame(480);
+  expect(container.querySelector('.host-star')).not.toBeNull();
+  frame(5000);
+  expect(container.querySelector('.host-star')).toBeNull();
+  update(null);
+  frame(480);
+  expect(container.querySelector<HTMLElement>('.host-stars')?.hidden).toBe(true);
+});
+
+it('moves the stars relative to the eye and restores the original matrix on arrival or cancellation', () => {
+  const { host, cloud, frame } = setup();
+  frame(480);
+  const start = cloud.matrix.clone();
+  const frames = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(7);
+  const done = vi.fn();
+  const flight = () => approach(host, cloud, new Vector3(1, 2, 3), done);
+  const cancel = flight();
+  frames.mock.calls.at(-1)?.[0](performance.now() + 500);
+  expect(cloud.matrix.equals(start)).toBe(false);
+  cancel?.();
+  expect(cloud.matrix.equals(start)).toBe(true);
+  expect(done).not.toHaveBeenCalled();
+  flight();
+  frames.mock.calls.at(-1)?.[0](performance.now() + 1200);
+  expect(done).toHaveBeenCalledOnce();
+  expect(cloud.matrix).toEqual(new Matrix4().makeScale(ly, ly, ly));
+});
+
+it('keeps the sky clear behind the HUD, the timeline and the Sun label', async () => {
+  const { container, frame, visit } = setup();
+  await vi.dynamicImportSettled();
+  const panel = (className: string, rect: DOMRect) => {
+    const panel = document.createElement('div');
+    panel.className = className;
+    panel.getBoundingClientRect = () => rect;
+    container.append(panel);
+    return panel;
+  };
+  panel('hud', new DOMRect(0, 0, 500, 400));
+  panel('bottom', new DOMRect(0, 620, 1000, 180));
+  panel('sun', new DOMRect(500, 400, 35, 16)).dataset['pick'] = 'galaxy:sun';
+  frame(480);
+  const buttons = container.querySelectorAll<HTMLButtonElement>('.host-star');
+  expect(buttons.length).toBeGreaterThan(0);
+  for (const button of buttons) {
+    const [x = 0, y = 0] = button.style.transform.match(/[\d.]+/g)?.map(Number) ?? [];
+    expect(x < 516 && y < 416).toBe(false);
+    expect(y).toBeLessThanOrEqual(604);
+    expect(Math.abs(x - 500) < 44 && Math.abs(y - 400) < 26).toBe(false);
+  }
+  container.querySelector<HTMLButtonElement>('.host-jump')?.click();
+  expect(visit).not.toHaveBeenCalled();
+});
