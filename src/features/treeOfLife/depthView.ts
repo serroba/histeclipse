@@ -5,12 +5,15 @@ import { gestures } from '../../ui/orbitGestures';
 import { drawDepth, nearestHit, type Hit } from './depthDraw';
 import { crownOf, pathTo, type Camera, type Crown } from './depthLayout';
 import { portrait } from './depthPortrait';
+import { nodePanel, type EvidenceSources } from './nodePanel';
+export type { EvidenceSources };
 import './depthView.css';
 
 type Select = (index: number, ma?: number) => void;
 interface DepthMoment {
   readonly lineages: Lineages;
   readonly picked: number;
+  readonly site?: number | undefined;
   readonly at: number;
   readonly whole?: boolean;
 }
@@ -18,11 +21,12 @@ interface DepthMoment {
 // The live globe already has the lineages, so it can skip laying out the radial fan.
 function moment(input: Moment | DepthMoment): DepthMoment {
   if ('lineages' in input) return input;
-  return { lineages: input.data.lineages, at: input.at, picked: input.picked };
+  return { lineages: input.data.lineages, at: input.at, picked: input.picked, site: input.site };
 }
 
 export interface DepthView {
   root: HTMLElement;
+  dismiss: () => boolean;
   prepare: (now: Moment | DepthMoment) => Crown;
   draw: (now: Moment | DepthMoment) => void;
 }
@@ -72,6 +76,15 @@ function bindOrbit(
     e.stopPropagation();
     action();
   });
+  // A tap is handled on pointerup. On touch screens a subsequent synthetic
+  // click can otherwise activate a link in the panel that just appeared.
+  canvas.addEventListener(
+    'touchend',
+    (event) => {
+      event.preventDefault();
+    },
+    { passive: false },
+  );
   gestures(canvas, {
     hover(p) {
       const h = p ? hit(p.x, p.y) : undefined;
@@ -132,12 +145,22 @@ function controls(select: Select, sky: boolean) {
   const title = element('strong');
   const count = element('span');
   const readout = element('span', { class: 'depth-readout' });
-  const picker = element('select', { 'aria-label': 'Select a genus in 3D' });
+  const picker = element('select', { 'aria-label': 'Select a genus or group in 3D' });
   picker.addEventListener('change', () => {
     if (picker.value) select(Number(picker.value));
   });
   const records = element('div');
-  return { canvas, title, count, readout, picker, records };
+  const preview = element('div', { class: 'depth-preview', hidden: '' });
+  const selection = element('div', { class: 'depth-selection', hidden: '' });
+  const scene = element('div', { class: 'depth-scene' }, canvas, readout, preview);
+  const root = element(
+    'div',
+    { class: sky ? 'depth-root depth-sky' : 'depth-root', hidden: '' },
+    element('div', { class: 'depth-caption' }, title, count),
+    scene,
+    element('div', { class: 'depth-foot' }, selection, picker, records),
+  );
+  return { root, scene, canvas, title, count, readout, picker, records, preview, selection };
 }
 function showInterval(now: DepthMoment, crown: Crown, readout: HTMLElement, records: HTMLElement) {
   const step = now.lineages.stepMa;
@@ -154,32 +177,46 @@ function showInterval(now: DepthMoment, crown: Crown, readout: HTMLElement, reco
 }
 
 function showPicker(picker: HTMLSelectElement, crown: Crown, now: DepthMoment) {
+  const options = (label: string, branches: Crown['branches']) =>
+    element(
+      'optgroup',
+      { label },
+      ...[...branches]
+        .sort((a, b) => a.node.name.localeCompare(b.node.name))
+        .map((b) => element('option', { value: String(b.node.index) }, b.node.name)),
+    );
   picker.replaceChildren(
-    element('option', { value: '' }, 'Choose a genus…'),
-    ...[...crown.tips]
-      .sort((a, b) => a.node.name.localeCompare(b.node.name))
-      .map((b) => element('option', { value: String(b.node.index) }, b.node.name)),
+    element('option', { value: '' }, 'Genus or group…'),
+    options('Genera', crown.tips),
+    options(
+      'Groups',
+      crown.branches.filter((b) => !b.node.track.length),
+    ),
   );
-  picker.value = (now.lineages.nodes[now.picked]?.track.length ?? 0) > 0 ? String(now.picked) : '';
+  picker.value = now.picked >= 0 ? String(now.picked) : '';
 }
 
-export function createDepthView(select: Select, { sky = false } = {}): DepthView {
-  const { canvas, title, count, readout, picker, records } = controls(select, sky);
+export function createDepthView(
+  select: Select,
+  { sky = false, sources }: { sky?: boolean; sources?: EvidenceSources | undefined } = {},
+): DepthView {
+  const { root, scene, canvas, title, count, readout, picker, records, preview, selection } =
+    controls(select, sky);
   let now: DepthMoment | null = null,
     crown: Crown | null = null,
     hover = -1,
     hits: Hit[] = [];
   let path = new Set<number>();
   const camera = initial();
+  const panel = nodePanel(sources, () => now, select);
   function redraw() {
     if (!now || !crown) return;
+    panel.sync(now);
     hits = drawDepth(canvas, { crown, camera, at: now.at, path, picked: now.picked, hover, sky });
     showInterval(now, crown, readout, records);
     canvas.dataset['ma'] = now.at.toFixed(1);
     canvas.dataset['yaw'] = camera.yaw.toFixed(3);
   }
-  const preview = element('div', { class: 'depth-preview', hidden: '' });
-  const selection = element('div', { class: 'depth-selection', hidden: '' });
   const orbit = bindOrbit(
     canvas,
     camera,
@@ -196,15 +233,9 @@ export function createDepthView(select: Select, { sky = false } = {}): DepthView
       }
     },
     (x, y) => nearestHit(hits, x, y),
-    select,
+    panel.pick,
   );
-  const root = element(
-    'div',
-    { class: sky ? 'depth-root depth-sky' : 'depth-root', hidden: '' },
-    element('div', { class: 'depth-caption' }, title, count),
-    element('div', { class: 'depth-scene' }, canvas, readout, orbit, preview),
-    element('div', { class: 'depth-foot' }, selection, picker, records),
-  );
+  scene.append(orbit, panel.open, panel.root);
   function prepare(input: Moment | DepthMoment): Crown {
     const next = moment(input);
     if (
@@ -236,6 +267,7 @@ export function createDepthView(select: Select, { sky = false } = {}): DepthView
   }
   return {
     root,
+    dismiss: panel.dismiss,
     prepare,
     draw(next) {
       now = moment(next);

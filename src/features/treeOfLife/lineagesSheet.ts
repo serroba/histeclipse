@@ -13,7 +13,7 @@ import { createTransport } from '../../ui/transport';
 import { drawFan, genusAtFan, litPath } from './lineagesFan';
 import { type Hover, treeWorkspace, treeControls, treeStage } from './lineagesControls';
 import { gestures } from '../../ui/orbitGestures';
-import type { DepthView } from './depthView';
+import type { DepthView, EvidenceSources } from './depthView';
 import { worldControls, bindMap, worldCaption } from './lineageWorldControls';
 import { comparisonControl } from './pairPanel';
 import { createMomentMap } from './lineagesMap';
@@ -48,6 +48,7 @@ export function createLineagesSheet(
   why: HTMLElement,
   visitIce: (ma: number) => void,
   handoff: Handoff,
+  sources: EvidenceSources,
 ): LineagesSheet {
   let depth: DepthView | undefined;
   function onRequest(view: LineagesView | null): void {
@@ -151,6 +152,7 @@ export function createLineagesSheet(
       event.key === 'Escape' &&
       dialog.hidden === false &&
       !document.querySelector('dialog:modal, .why-dialog[open]') &&
+      depth?.dismiss() !== true &&
       !compare.back()
     )
       onRequest(null);
@@ -328,13 +330,13 @@ export function createLineagesSheet(
     tip.hidden = false;
   }
 
-  function pickAt(index: number | undefined, site?: number): void {
+  function pickAt(index: number | undefined, site?: number, ma = roundMa(at)): void {
     if (index !== undefined && current !== null) {
       onRequest({
         group: current.lineages.id,
         pick: elementAt(current.lineages.nodes, index).pbdb,
         ...(site === undefined ? {} : { site }),
-        at: roundMa(at),
+        at: ma,
       });
     }
   }
@@ -413,6 +415,7 @@ export function createLineagesSheet(
     canvas.hidden = active;
     hover = null;
     if (depth) depth.root.hidden = !active;
+    if (!active) depth?.dismiss();
     const now = momentNow();
     if (now) world.show(Boolean(view.globe), now);
     if (active && depth && now) {
@@ -434,14 +437,10 @@ export function createLineagesSheet(
       void import('./depthView')
         .then(({ createDepthView }) => {
           if (wanted !== view) return;
-          depth = createDepthView((index, ma) => {
-            if (current)
-              onRequest({
-                group: current.lineages.id,
-                pick: elementAt(current.lineages.nodes, index).pbdb,
-                at: ma ?? roundMa(at),
-              });
-          });
+          function choose(index: number, ma?: number) {
+            pickAt(index, undefined, ma);
+          }
+          depth = createDepthView(choose, { sources });
           fanFrame.append(depth.root);
           render();
         })
@@ -504,6 +503,7 @@ export function createLineagesSheet(
     shown = key;
     if (view === null) {
       wanted = null;
+      depth?.dismiss();
       playing = false;
       dialog.hidden = true;
       origin?.focus({ preventScroll: true });

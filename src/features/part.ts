@@ -12,17 +12,29 @@ import type { PlanetEphemeris, AnyPlanet } from '../astro/planets';
 import type { SkyPlanet } from '../sky/skyScene';
 import type { DeltaT } from '../time/deltaT';
 import type { JulianDay } from '../time/julianDay';
-import type { Place } from '../data/lineages';
+import type { Lineage, Lineages, Place } from '../data/lineages';
+import type { MarkerCard } from '../ui/markerCard';
 import type { WhyId } from '../sources/registry';
 import type { Watch } from '../state/redraws';
 import type { Store } from '../state/store';
 import type { DeepScale, Layer, ViewState } from '../state/viewState';
+
+/** Keep a taxon's photographs in place while the displayed find changes. */
+export interface FossilDetails {
+  root: HTMLElement;
+  update(ma: number, site?: number): void;
+}
 
 /** What the app lends a part. */
 export interface PartContext {
   /** Where the site's files are served from, ending in `/`. */
   readonly base: string;
   readonly fetchJson: Fetch;
+  /** A tree node can draw on Life's sources and open the shared dating cards. */
+  readonly fossilEvidence?: {
+    life: (tree: Lineages, node: Lineage) => Promise<FossilDetails | null>;
+    show: MarkerCard['show'];
+  };
   /** The view: read it, or change it. */
   readonly store: Pick<Store<ViewState>, 'get' | 'set'>;
   /** Tell the reader something went wrong; with `retry`, the notice offers Try again (#1130). */

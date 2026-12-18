@@ -98,7 +98,7 @@ export function fossilEntry(
     Promise.all([import('./unfold'), load(finds.group)]).then(
       ([module, lines]) => {
         if (ticket !== request) return;
-        view ??= module.unfoldTree(root, globe, store, hold, onPlanet, base);
+        view ??= module.unfoldTree(root, globe, store, hold, onPlanet, base, context);
         active = lines;
         next = null;
         view.show(lines, finds, ma, open);

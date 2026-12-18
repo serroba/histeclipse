@@ -39,7 +39,7 @@ test('Explore a fossil family in 3D and return to the fan at the same age @mobil
   await page.getByTestId('lineages-slider').fill('-75');
   await expect(page.locator('.depth-records [aria-pressed=true]')).toHaveCount(0);
   await page.getByTestId('lineages-slider').fill('-70.5');
-  await page.getByLabel('Select a genus in 3D').selectOption({ label: 'Albertosaurus' });
+  await page.getByLabel('Select a genus or group in 3D').selectOption({ label: 'Albertosaurus' });
   await expect(heading).toHaveText('Albertosaurus');
   await expect(page.getByTestId('lineage-evidence')).toContainText('2 mapped sites');
   await page.reload();

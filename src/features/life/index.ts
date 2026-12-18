@@ -1,3 +1,4 @@
+export { createLifeEvidence } from './nodeEvidence';
 import { collectionPreview } from './collectionPreview';
 import { visitLife } from '../lifeJourney';
 /** An animal’s fossil record through time, with the globe, chart and evidence cards (#443). */

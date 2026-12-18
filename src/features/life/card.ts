@@ -5,7 +5,7 @@
  * and the ways on: its own story, its page on Wikipedia, its finds at the source.
  */
 
-import type { LifeData, LifeNode } from '../../data/lifeStories';
+import type { LifeData, LifeNode, LifeSite } from '../../data/lifeStories';
 import { element } from '../../ui/dom';
 import type { LifeMuseums } from './lifeMuseums';
 import { silhouetteCredit, type LifePictures } from './lifePictures';
@@ -55,7 +55,7 @@ export function spanSaid(ma: number, stepMa: number): string {
 }
 
 /** A kind's ancestors by rank, nearest last: "mammal › carnivoran › cat". */
-function lineage(data: LifeData, node: LifeNode): string {
+export function lineage(data: LifeData, node: LifeNode): string {
   const names: string[] = [];
   for (let at = node.parent; at >= 0; at = data.nodes[at]?.parent ?? -1) {
     const ancestor = data.nodes[at];
@@ -105,7 +105,7 @@ function header(mark: Mark, data: LifeData, shape: KinSilhouette | null, close: 
 }
 
 /** This site: its finds and when, where it lay then and is today, and how warm it was. */
-function siteFacts({ site }: Mark, data: LifeData): HTMLElement {
+export function siteFacts(site: LifeSite, data: LifeData): HTMLElement {
   const globe = data.globe.get(site.ma);
   const beside = globe === undefined ? '' : `; the globe averaged ${String(Math.round(globe))} °C`;
   return element(
@@ -133,7 +133,7 @@ function whenSaid(node: LifeNode, stepMa: number): string {
 }
 
 /** The kind's whole record: when, and where in today's world. */
-function kindFacts(node: LifeNode, data: LifeData): HTMLElement {
+export function kindFacts(node: LifeNode, data: LifeData): HTMLElement {
   const regions = [...new Set(node.sites.map((each) => each.region))];
   const finds = node.sites.reduce((sum, each) => sum + each.finds, 0);
   return element(
@@ -206,7 +206,7 @@ export function createLifeCard(actions: CardActions): LifeCard {
           'div',
           { class: 'life-body' },
           element('h3', {}, region === undefined ? 'This site' : `This site · ${region} today`),
-          siteFacts(mark, data),
+          siteFacts(mark.site, data),
           ...(lead === null ? [] : [lead]),
           element('h3', {}, `All of ${node.name}’s finds`),
           kindFacts(node, data),
