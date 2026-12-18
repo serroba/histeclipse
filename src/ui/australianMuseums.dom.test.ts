@@ -40,7 +40,8 @@ it('requests only the gallery by default and keeps source, record and photo righ
   expect(fetchJson).toHaveBeenCalledTimes(2);
   expect(fetchJson).toHaveBeenCalledWith('public/data/australian-fossils/illustrated.json');
   expect(one('.au-grid').textContent).toContain('McCurry');
-  expect(one('.au-grid').textContent).toContain('Queensland State Archives');
+  expect(one('.au-grid').textContent).toContain('Patagotitan');
+  expect(one('.au-grid').textContent).toContain('Arackar');
   one('nav button:last-child').click();
   expect(one('[role=status]').textContent).toContain('13–24');
   one('nav button:first-of-type').click();
@@ -64,7 +65,7 @@ it('searches by holder and catalogue number, including Winton dinosaur specimens
   expect(one('article').textContent).toContain('Potorous');
   expect(one('article a').getAttribute('href')).toMatch(/dr2289$/);
   change('input', '', 'input');
-  change('select', 'Winton');
+  change('select[aria-label="Museum city"]', 'Winton');
   await vi.waitFor(() => {
     expect(one('article').textContent).toContain('Diamantinasaurus');
   });
@@ -78,7 +79,7 @@ it('keeps other sources usable and retries when the museum file is offline', asy
   await vi.waitFor(() => {
     expect(one('section > button').hidden).toBe(false);
   });
-  expect(one('article').textContent).toContain('McCurry');
+  expect(one('.au-grid').textContent).toContain('McCurry');
   one('section > button').click();
   change('input', 'P250624', 'input');
   await vi.waitFor(() => {
@@ -193,8 +194,8 @@ it('keeps unillustrated records searchable and caches the full catalogue when sw
   await vi.waitFor(() => {
     expect(one('article').textContent).toContain('P 7');
   });
-  change('select', 'Perth');
-  change('select', '');
+  change('select[aria-label="Museum city"]', 'Perth');
+  change('select[aria-label="Museum city"]', '');
   await vi.waitFor(() => {
     expect(one('article').textContent).toContain('P 7');
   });
@@ -247,7 +248,7 @@ it('retains a unique museum image, creator, rights and source on every Sydney ga
 
 it('maps collections separately from Gobi localities and preserves each image credit', async () => {
   openAustralianMuseums(context);
-  one('.au-regions button:last-child').click();
+  one('.au-regions button:first-child').click();
   await vi.waitFor(
     () => {
       expect(one('.au-grid').textContent).toContain('Linhevenator');
@@ -268,7 +269,7 @@ it('maps collections separately from Gobi localities and preserves each image cr
   expect(one('article').textContent).toContain('AMNH 6515');
   expect(one('article .source-direct').getAttribute('href')).toContain('commons.wikimedia.org');
   change('input', 'PV R 37610', 'input');
-  change('select', 'London');
+  change('select[aria-label="Museum city"]', 'London');
   await vi.waitFor(() => {
     expect(one('article').textContent).toContain('Estesia');
   });
@@ -307,15 +308,14 @@ it('opens regional collection sources and distinguishes replicas', async () => {
   await vi.waitFor(() => {
     expect(one('article').textContent).toContain('replica');
   });
-  one('.au-regions button:nth-child(2)').click();
-  expect(one('.au-directory').textContent).toContain('Ulaanbaatar');
-  one('.au-regions button:first-child').click();
-  expect(one('.au-directory').textContent).toContain('Hughenden');
+  change('select[aria-label="Collection country"]', 'Mongolia');
+  expect(one('button[aria-label="Ulaanbaatar"]').hidden).toBe(false);
+  expect(one('button[aria-label="Hughenden"]').hidden).toBe(true);
 });
 
 it('separates New York photo rights from the two catalogue licences', async () => {
   openAustralianMuseums(context);
-  change('select', 'New York');
+  change('select[aria-label="Museum city"]', 'New York');
   change('input', 'Healdia cuneata', 'input');
   await vi.waitFor(() => {
     expect(one('.au-grid').textContent).toContain('CC BY-NC-SA 4.0');
@@ -326,4 +326,42 @@ it('separates New York photo rights from the two catalogue licences', async () =
   await vi.waitFor(() => {
     expect(one('.au-grid').textContent).toContain('Data CC BY-NC 4.0');
   });
+});
+
+it('filters by collection country and keeps southern hemisphere museums on the world map', async () => {
+  const fetchJson = vi.fn(context.fetchJson);
+  openAustralianMuseums({ ...context, fetchJson });
+  const country = 'select[aria-label="Collection country"]';
+  const city = 'select[aria-label="Museum city"]';
+  expect(one('button[aria-label="Trelew"]').hidden).toBe(false);
+  expect(one('button[aria-label="Sydney"]').hidden).toBe(false);
+  change(country, 'Chile');
+  expect(one(city).textContent).toContain('Santiago');
+  expect(one(city).textContent).not.toContain('Sydney');
+  change(city, 'Santiago');
+  await vi.waitFor(() => {
+    expect(one('.au-grid').textContent).toContain('Atacamatitan');
+  });
+  expect(one('.au-grid').textContent).toContain('Arackar');
+  expect(one('article .source-direct').getAttribute('href')).toContain('Arackar_vetrebrae');
+  expect(one('article small').textContent).toContain('Mediabanco Agencia');
+  expect(fetchJson).toHaveBeenCalledTimes(2);
+  one('.au-regions button:nth-child(2)').click();
+  await vi.waitFor(() => {
+    expect(one('.au-grid').textContent).toContain('Stegouros');
+  });
+  expect(one('.au-grid').textContent).toContain('Patagotitan');
+  expect(one(city).textContent).toContain('Trelew');
+  one('.au-regions button:last-child').click();
+  await vi.waitFor(() => {
+    expect(one('.au-grid').textContent).toContain('Argentinosaurus');
+  });
+  expect(one('.au-grid').textContent).toContain('Arackar');
+  expect(one('.au-grid').textContent).not.toContain('Stegouros');
+  change(country, 'Argentina');
+  change(city, 'Trelew');
+  await vi.waitFor(() => {
+    expect(one('.au-grid').textContent).toContain('MPEF-PV 3400');
+  });
+  expect(one('article small').textContent).toContain('Gastón Cuello');
 });

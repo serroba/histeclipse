@@ -21,24 +21,27 @@
 }
 .au-map {
   position: relative;
-  width: 88%;
-  aspect-ratio: 360/310;
-  background: url('./australia.svg') center / contain no-repeat;
+  width: 100%;
+  aspect-ratio: 2;
+  background: url('./collectionWorld.svg') center / contain no-repeat;
 }
 .au-map button {
   position: absolute;
   display: grid;
   place-items: center;
-  width: 12px;
-  height: 12px;
+  width: 7px;
+  height: 7px;
   padding: 0;
   transform: translate(-50%, -50%);
-  border: 2px solid #0a1020;
+  border: 1px solid #0a1020;
   border-radius: 50%;
   background: var(--accent);
   cursor: pointer;
 }
 .au-map span {
+  display: none;
+  top: 9px;
+  right: 0;
   position: absolute;
   white-space: nowrap;
   color: var(--ink);
@@ -47,17 +50,12 @@
   border-radius: 4px;
   font-size: 12px;
 }
-.au-map .left span {
-  right: 9px;
+
+.au-map button:is(:hover, :focus-visible, [aria-pressed='true']) {
+  z-index: 1;
 }
-.au-map .right span {
-  left: 10px;
-}
-.au-map .above span {
-  bottom: 10px;
-}
-.au-map .below span {
-  top: 10px;
+.au-map button:is(:hover, :focus-visible, [aria-pressed='true']) span {
+  display: block;
 }
 .au-map button:hover span,
 .au-map [aria-pressed='true'] span {
@@ -177,36 +175,20 @@
   }
 }
 
-.au-map button[title='Geoscience Australia'] span {
-  bottom: 2px;
-}
-.au-map button[title='South Australian Museum'] span {
-  right: 4px;
-}
-.au-map button[title='Museums Victoria'] span {
-  top: -6px;
-}
-.au-map button[title='Queen Victoria Museum and Art Gallery'] span {
-  top: 0;
-}
-.au-map button[title='Tasmanian Museum and Art Gallery'] span {
-  left: 7px;
-}
 .au-grid summary {
   padding-block: 8px;
   color: var(--accent);
   cursor: pointer;
 }
 
-.au-regions,
-.au-directory {
+.au-regions {
   display: flex;
   gap: 5px;
   flex-wrap: wrap;
   margin: 8px 0;
 }
-.au-regions button,
-.au-directory button {
+.au-regions button {
+  min-height: 40px;
   color: var(--ink);
   background: #152337;
   border: 1px solid var(--panel-border);
@@ -215,33 +197,14 @@
   padding: 6px 8px;
   cursor: pointer;
 }
-.au-regions button[aria-pressed='true'],
-.au-directory button:hover {
+.au-regions button:hover {
   color: #0a1020;
   background: var(--accent);
 }
+.au-layout select {
+  max-width: 100%;
+  min-width: 0;
+}
 .au-map button[hidden] {
   display: none;
-}
-.au-map.au-world {
-  width: 100%;
-  aspect-ratio: 2;
-  background-image: url('./collectionWorld.svg');
-}
-.au-map .compact span {
-  display: none;
-}
-.au-map .compact:hover,
-.au-map .compact:focus-visible {
-  z-index: 3;
-}
-.au-map .compact:hover span,
-.au-map .compact:focus-visible span {
-  display: block;
-  right: 0;
-}
-.au-map.au-world .compact {
-  width: 7px;
-  height: 7px;
-  border-width: 1px;
 }

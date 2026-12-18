@@ -7,7 +7,7 @@ import { sydneyFossils } from './sydneyFossils';
 import { AustralianAtlasSchema, AustralianFossilsSchema } from '../data/australianFossils';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { element } from './dom';
-import { museumMap, places } from './museumMap';
+import { countries, countryOf, museumMap, places } from './museumMap';
 import { brisbaneTrilobite, atlasHits, fold, victoriaHits, type Hit } from './museumRecords';
 import './australianMuseums.css';
 
@@ -34,6 +34,12 @@ function controls() {
     placeholder: 'Name, place, period or catalogue number',
     'aria-label': 'Search fossil collections',
   });
+  const country = element(
+    'select',
+    { 'aria-label': 'Collection country' },
+    element('option', { value: '' }, 'All countries'),
+    ...countries.map((name) => element('option', { value: name }, name)),
+  );
   const city = element(
     'select',
     { 'aria-label': 'Museum city' },
@@ -68,7 +74,40 @@ function controls() {
     },
     { once: true },
   );
-  return { dialog, search, city, filter, status, grid };
+  return { dialog, search, country, city, filter, status, grid };
+}
+
+/** Alternate countries so large catalogues cannot fill the opening pages. */
+function mixCollections(hits: Hit[]): Hit[] {
+  const featured = new Map<string, Hit[]>();
+  const seen = new Set<string>();
+  const groups = new Map<string, Hit[]>();
+  for (const hit of hits) {
+    const name = countryOf(hit.code);
+    // Show each collection once before repeating views from the same holder.
+    if (!seen.has(hit.code)) {
+      seen.add(hit.code);
+      featured.set(name, [...(featured.get(name) ?? []), hit]);
+      continue;
+    }
+    const group = groups.get(name);
+    if (group) group.push(hit);
+    else groups.set(name, [hit]);
+  }
+  const queues = [...featured.keys()]
+    .sort()
+    .map((name) => (featured.get(name) ?? []).concat(groups.get(name) ?? []));
+  const mixed: Hit[] = [];
+  for (let i = 0; queues.length; i++) {
+    for (let j = 0; j < queues.length;) {
+      const hit = queues[j]?.[i];
+      if (hit) {
+        mixed.push(hit);
+        j++;
+      } else queues.splice(j, 1);
+    }
+  }
+  return mixed;
 }
 
 function pages(
@@ -163,22 +202,72 @@ function sources(context: Context) {
 
 function batchesFor(
   base: string,
+  country: string,
   place: (typeof places)[number] | undefined,
   all: boolean,
   records: (file: string) => Promise<Hit[]>,
 ): Promise<Hit[]>[] {
-  const include = (code: string): boolean => !place || place.codes.includes(code);
+  const include = (code: string): boolean =>
+    (!country || countryOf(code) === country) && (!place || place.codes.includes(code));
   const batches: Promise<Hit[]>[] = [];
   if (include('AM')) batches.push(Promise.resolve([...sydneyFossils(base), ...dinosaurDisplays()]));
   if (include('QM')) batches.push(Promise.resolve([brisbaneTrilobite()]));
   if (include('AM')) batches.push(Promise.resolve(sydneyRecords(all)));
   batches.push(Promise.resolve(galleryHits(base)));
-  if (all && (!place || place.lat < 0))
-    batches.push(Promise.resolve(regionalHits()), records('atlas'));
+  if (all) batches.push(Promise.resolve(regionalHits()));
+  const selectedCountry = place?.country ?? country;
+  if (all && (!selectedCountry || selectedCountry === 'Australia')) batches.push(records('atlas'));
   if (include('NMV')) batches.push(records(all ? 'catalogue' : 'illustrated'));
   if (include('AMNH') || include('NHMUK'))
     batches.push(records(all ? 'world-catalogue' : 'world-illustrated'));
   return batches;
+}
+
+function locationControls(
+  { country, city, filter, search }: ReturnType<typeof controls>,
+  load: () => void,
+) {
+  function clearTopic(): void {
+    if (['Gobi Desert', 'Patagonia', 'titanosaur'].includes(search.value)) search.value = '';
+  }
+  function selectCity(): void {
+    clearTopic();
+    const place = places.find((p) => p.city === city.value);
+    if (place)
+      filter.value = place.codes.some((code) => ['AM', 'QM', 'NMV'].includes(code))
+        ? 'photos'
+        : 'all';
+    load();
+  }
+  const map = museumMap(
+    (place) => {
+      city.value = place.city;
+      selectCity();
+    },
+    (topic) => {
+      city.value = '';
+      country.value = '';
+      resetCities();
+      search.value = topic === 'Titanosaurs' ? 'titanosaur' : topic;
+      filter.value = 'photos';
+      load();
+    },
+  );
+  function resetCities(): void {
+    city.replaceChildren(
+      element('option', { value: '' }, 'All collections'),
+      ...places
+        .filter((p) => !country.value || p.country === country.value)
+        .map((p) => element('option', { value: p.city }, p.city)),
+    );
+  }
+  country.addEventListener('change', () => {
+    resetCities();
+    clearTopic();
+    load();
+  });
+  city.addEventListener('change', selectCity);
+  return map;
 }
 
 /** The full Victoria catalogue is only requested for searches beyond the illustrated records. */
@@ -188,75 +277,50 @@ export function openAustralianMuseums(
   stories?: Promise<ReadonlyMap<string, () => void>>,
 ): void {
   const ui = controls();
-  const { dialog, search, city, filter, status, grid } = ui;
+  const { dialog, search, country, city, filter, status, grid } = ui;
   const { records, cache } = sources(context);
   const { previous, next, set } = pages(ui, stories);
   let generation = 0;
   function load(): void {
     const current = ++generation;
     const place = places.find((p) => p.city === city.value);
-    map.show(place);
-    const batches = batchesFor(context.base, place, filter.value === 'all', records);
+    map.show(country.value, place);
+    const batches = batchesFor(context.base, country.value, place, filter.value === 'all', records);
     set([]);
     retry.hidden = true;
     status.textContent = 'Loading collections…';
     void Promise.allSettled(batches).then((results) => {
       if (current !== generation || !dialog.open) return;
-      set(
-        results.flatMap((result) =>
-          result.status === 'fulfilled'
-            ? result.value.filter((hit) => !place || place.codes.includes(hit.code))
-            : [],
-        ),
+      const hits = results.flatMap((result) =>
+        result.status === 'fulfilled'
+          ? result.value.filter(
+              (hit) =>
+                (!place || place.codes.includes(hit.code)) &&
+                (!country.value || countryOf(hit.code) === country.value),
+            )
+          : [],
       );
+      set(country.value || place ? hits : mixCollections(hits));
       if (results.some((result) => result.status === 'rejected')) {
         cache.clear();
         retry.hidden = false;
       }
     });
   }
-  const map = museumMap(
-    (place) => {
-      city.value = place.city;
-      if (search.value === 'Gobi Desert') search.value = '';
-      filter.value =
-        place.codes.includes('NMV') || place.codes.includes('AM') || place.codes.includes('QM')
-          ? 'photos'
-          : 'all';
-      load();
-    },
-    () => {
-      city.value = '';
-      search.value = 'Gobi Desert';
-      filter.value = 'photos';
-      load();
-    },
-  );
   search.value = query;
   if (query) filter.value = 'all';
-
-  city.addEventListener('change', () => {
-    if (search.value === 'Gobi Desert') search.value = '';
-    filter.value = 'all';
-    load();
-  });
+  const map = locationControls(ui, load);
   filter.addEventListener('change', load);
   const retry = control('Some records unavailable. Retry', load);
   const main = element(
     'section',
     {},
-    element('div', { class: 'au-filters' }, search, city, filter),
+    element('div', { class: 'au-filters' }, search, country, city, filter),
     element('nav', { 'aria-label': 'Collection pages' }, status, previous, next),
     retry,
     grid,
   );
-  map.root.append(
-    element(
-      'p',
-      {},
-      'Records may overlap across sources. Genus links show related finds, not the location of this specimen.',
-    ),
-  );
+  map.root.append(element('p', {}, 'Records can overlap. Genus links show related finds.'));
   dialog.append(element('div', { class: 'au-layout' }, map.root, main));
   document.body.append(dialog);
   dialog.showModal();

@@ -268,7 +268,11 @@ test('Australian museums link a fossil to its source and a genus to the globe @m
     .poll(() => dialog.evaluate((node) => node.scrollWidth - node.clientWidth))
     .toBeLessThanOrEqual(1);
   const search = dialog.getByRole('searchbox');
-  await dialog.getByRole('button', { name: 'Sydney' }).click();
+  await expect(dialog.getByLabel('Collection country')).toHaveValue('');
+  await dialog.getByRole('button', { name: 'Patagonia' }).click();
+  await expect(dialog.locator('.au-grid')).toContainText('Patagotitan');
+  await expect(dialog.locator('.au-grid')).toContainText('Stegouros');
+  await dialog.getByLabel('Museum city').selectOption('Sydney');
   await search.fill('AM F.145093');
   await expect(dialog.getByRole('article')).toHaveCount(2);
   await expect(dialog.getByRole('article').first()).toContainText('Sawfly');
@@ -276,7 +280,7 @@ test('Australian museums link a fossil to its source and a genus to the globe @m
     'href',
     /PMC8741189\/#F4$/,
   );
-  await dialog.getByRole('button', { name: 'Melbourne' }).click();
+  await dialog.getByLabel('Museum city').selectOption('Melbourne');
   await search.fill('P250624');
   const photo = dialog.locator('figure').first();
   await expect(photo).toContainText('Martin Kundrat');
@@ -298,10 +302,10 @@ test('Australian museums link a fossil to its source and a genus to the globe @m
   );
   await expect(unillustrated.locator('img')).toHaveCount(0);
   await search.clear();
-  await dialog.getByRole('button', { name: 'Perth' }).click();
+  await dialog.getByLabel('Museum city').selectOption('Perth');
   await expect(dialog.getByRole('status')).toContainText('453');
   await expect(dialog.getByRole('article').first()).toContainText('Western Australian Museum');
-  await dialog.getByRole('button', { name: 'Melbourne' }).click();
+  await dialog.getByLabel('Museum city').selectOption('Melbourne');
   await search.fill('Smilodon');
   await dialog.getByRole('button', { name: 'Explore genus Smilodon on globe' }).first().click();
   await expect(page).toHaveURL(/life=mammals/);

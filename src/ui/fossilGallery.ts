@@ -8,13 +8,15 @@ const collections: Readonly<Record<string, string>> = {
   NMA: 'National Museum of Australia',
   NTM: 'Museum and Art Gallery of the Northern Territory · Palaeontology',
 };
-const regions: Readonly<Record<string, string>> = {
-  IVPP: 'China',
-  GMNH: 'China',
-  HGM: 'China',
-  ZMNH: 'China',
-  AMNH: 'USA',
-};
+const titanosaurs = new Set([
+  'Patagotitan',
+  'Argentinosaurus',
+  'Futalognkosaurus',
+  'Arackar',
+  'Australotitan',
+  'Diamantinasaurus',
+  'Savannasaurus',
+]);
 
 export function galleryHits(base: string): Hit[] {
   return gallery.map(
@@ -35,13 +37,23 @@ export function galleryHits(base: string): Hit[] {
       const place = places.find((p) => p.codes.includes(code));
       const holder = collections[code] ?? place?.name ?? code;
       const city = place?.city ?? '';
-      const region = locality ?? regions[code] ?? 'Australia';
+      const region = place?.country ?? '';
       const remote = file.startsWith('https://');
       const credit = author + ' · ' + license;
       const query = fold(
-        [title, id, id.replaceAll('AM F', 'AM F.'), note, holder, city, region, code, author].join(
-          ' ',
-        ),
+        [
+          titanosaurs.has(genus) ? 'titanosaur' : '',
+          title,
+          id,
+          id.replaceAll('AM F', 'AM F.'),
+          note,
+          holder,
+          city,
+          region,
+          locality,
+          code,
+          author,
+        ].join(' '),
       );
       return {
         code,
@@ -72,7 +84,7 @@ export function galleryHits(base: string): Hit[] {
               sourceLink(terms, license),
             ),
             element('p', {}, holder + ' · ' + city),
-            element('small', {}, locality ?? 'Collection country · ' + region),
+            element('small', {}, locality ?? region),
           );
         },
       };
@@ -83,6 +95,32 @@ export function galleryHits(base: string): Hit[] {
 const fishPage =
   'https://australian.museum/publications/200-treasures/canowindra-fish-fossils-case/';
 const regional: [code: string, genus: string, title: string, note: string, page?: string][] = [
+  [
+    'MNHNCL',
+    'Atacamatitan',
+    'Atacamatitan chilensis',
+    'SGO-PV-961 · Late Cretaceous titanosaur from the Atacama Desert. The partial skeleton includes a right femur and tail vertebrae.',
+    'https://www.mnhn.gob.cl/sites/www.mnhn.gob.cl/files/images/articles-28566_archivo_01.pdf',
+  ],
+  [
+    'MRA',
+    '',
+    'Fossils of Atacama',
+    'Regional fossil exhibits in the permanent collection at Copiapó.',
+  ],
+  [
+    'MLP',
+    'Diplodocus',
+    'Diplodocus carnegii',
+    'A 27-metre replica exhibited at La Plata since 1912.',
+  ],
+  [
+    'MEF',
+    'Patagotitan',
+    'Patagotitan mayorum',
+    'MPEF-PV 3400 · The type specimen from Patagonia includes vertebrae, ribs and limb bones. This giant titanosaur is known from multiple individuals.',
+    'https://doi.org/10.1098/rspb.2017.1219',
+  ],
   [
     'AFM',
     'Mandageria',
@@ -140,7 +178,7 @@ export function regionalHits(): Hit[] {
     return {
       code,
       genus,
-      query: fold([title, note, holder, place.city, code, 'Australia'].join(' ')),
+      query: fold([title, note, holder, place.city, code, place.country].join(' ')),
       render: () =>
         element(
           'article',
