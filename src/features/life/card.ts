@@ -27,6 +27,8 @@ export interface LifeCard {
 }
 
 export interface CardActions {
+  readonly preview?: (name: string) => HTMLElement;
+  readonly museums?: (name: string) => void;
   /** Tell the story of this kind, in its own family. */
   readonly tell: (node: LifeNode) => void;
   /** Go to a moment, the globe turned to a place. */
@@ -209,6 +211,7 @@ export function createLifeCard(actions: CardActions): LifeCard {
           element('h3', {}, `All of ${node.name}’s finds`),
           kindFacts(node, data),
           ...(held === null ? [] : [held]),
+          ...(actions.preview ? [actions.preview(node.name)] : []),
           element(
             'div',
             { class: 'life-actions' },
@@ -219,6 +222,13 @@ export function createLifeCard(actions: CardActions): LifeCard {
               if (oldest !== undefined) actions.goTo(oldest.ma, oldest);
             }),
           ),
+          ...(actions.museums
+            ? [
+                button('life-other', 'Search Australian museums for ' + node.name, () => {
+                  actions.museums?.(node.name);
+                }),
+              ]
+            : []),
           note(node, shape),
         ),
       );

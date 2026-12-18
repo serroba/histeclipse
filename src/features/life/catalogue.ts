@@ -23,7 +23,7 @@ export function questionFor(story: FinderStory): string {
   return QUESTIONS[story.id] ?? story.summary;
 }
 
-export type Shelf = 'Stories' | 'By age' | 'Animals';
+export type Shelf = 'Stories' | 'By age' | 'Animals' | 'Marsupials';
 
 /** Keep the browse controls available while the reader scrolls through a long catalogue. */
 export function catalogueControls(
@@ -32,7 +32,7 @@ export function catalogueControls(
 ): { root: HTMLElement; select(active: Shelf | null): void } {
   const root = element('div', { class: 'life-browse', role: 'group', 'aria-label': 'Browse life' });
   const buttons = new Map<Shelf, HTMLButtonElement>();
-  for (const shelf of ['Stories', 'By age', 'Animals'] as const) {
+  for (const shelf of ['Stories', 'By age', 'Animals', 'Marsupials'] as const) {
     const button = element('button', { type: 'button' }, shelf);
     button.addEventListener('click', () => {
       choose(shelf);

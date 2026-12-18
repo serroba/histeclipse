@@ -244,3 +244,61 @@ test('Life keeps the story shelf in place and opens a plant story by age @mobile
   await expect(catalogue).toBeHidden();
   await expect(page).toHaveURL(/layers=[^&]*grasslands/);
 });
+
+test('Australian museums link a fossil to its source and a genus to the globe @mobile', async ({
+  page,
+}) => {
+  await page.goto('./');
+  await globeRendered(page);
+  await openLifeCatalogue(page);
+  await expect(page.getByRole('button', { name: 'Australian museums', exact: true })).toHaveCount(
+    0,
+  );
+  await page.getByRole('button', { name: 'Marsupials', exact: true }).click();
+  await expect(page.locator('.life-found')).toContainText('Diprotodon');
+  await expect(page.locator('.life-collection').first()).toContainText('Museums Victoria');
+  await page.getByRole('button', { name: 'Search fossil collections' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Australian museums' });
+  await expect
+    .poll(() => dialog.evaluate((node) => node.scrollWidth - node.clientWidth))
+    .toBeLessThanOrEqual(1);
+  const search = dialog.getByRole('searchbox');
+  await dialog.getByRole('button', { name: 'Sydney' }).click();
+  await search.fill('AM F.145093');
+  await expect(dialog.getByRole('article')).toHaveCount(2);
+  await expect(dialog.getByRole('article').first()).toContainText('Sawfly');
+  await expect(dialog.locator('.source-direct').first()).toHaveAttribute(
+    'href',
+    /PMC8741189\/#F4$/,
+  );
+  await dialog.getByRole('button', { name: 'Melbourne' }).click();
+  await search.fill('P250624');
+  const photo = dialog.locator('figure').first();
+  await expect(photo).toContainText('Martin Kundrat');
+  await expect(photo.locator('img')).toHaveJSProperty('complete', true);
+  await photo.locator('img').click();
+  const zoom = page.getByRole('dialog', { name: 'Enlarged image' });
+  await expect(zoom.getByText('Museum record ↗')).toHaveAttribute(
+    'href',
+    'https://collections.museumsvictoria.com.au/specimens/2086969',
+  );
+  await expect(zoom.getByText('Full size ↗')).toHaveAttribute('href', /1295604-large.jpg$/);
+  await page.keyboard.press('Escape');
+  await dialog.getByLabel('Records to show').selectOption('all');
+  await search.fill('P319522');
+  const unillustrated = dialog.getByRole('article').filter({ hasText: 'P 319522' });
+  await expect(unillustrated.getByRole('link').first()).toHaveAttribute(
+    'href',
+    'https://collections.museumsvictoria.com.au/specimens/1988677',
+  );
+  await expect(unillustrated.locator('img')).toHaveCount(0);
+  await search.clear();
+  await dialog.getByRole('button', { name: 'Perth' }).click();
+  await expect(dialog.getByRole('status')).toContainText('446');
+  await expect(dialog.getByRole('article').first()).toContainText('Western Australian Museum');
+  await dialog.getByRole('button', { name: 'Melbourne' }).click();
+  await search.fill('Smilodon');
+  await dialog.getByRole('button', { name: 'Explore genus Smilodon on globe' }).first().click();
+  await expect(page).toHaveURL(/life=mammals/);
+  await expect(dialog).toHaveCount(0);
+});

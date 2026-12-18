@@ -1,3 +1,4 @@
+import { collectionPreview } from './collectionPreview';
 import { visitLife } from '../lifeJourney';
 /** An animal’s fossil record through time, with the globe, chart and evidence cards (#443). */
 import type { GeoPoint } from '../../core/geo';
@@ -10,7 +11,7 @@ import type { StorySpeed } from '../../deepTime/playSpeed';
 import { createComparison, beginComparison } from './comparison';
 import type { FinderStory, TimelineRecord } from '../feature';
 import type { MountedPart, PartContext } from '../part';
-import { createLifeCard, type LifeCard } from './card';
+import { collections, cardOf } from './collections';
 import { withDoors } from './doors';
 import { livingOf, type LifeLiving, type LivingShown } from './lifeLiving';
 import { routesAt, spreadOf } from './lifeSpread';
@@ -61,6 +62,7 @@ const WATCHES: Watch = ({ life, ma, comparison, layers, deepWindow, deepScale, m
 
 /** What the part's views share: the page, the files, the telling, and the mark picked. */
 interface Hub {
+  readonly preview: (name: string) => HTMLElement;
   readonly context: LifeContext;
   readonly files: LifeFiles;
   readonly telling: Telling;
@@ -157,6 +159,7 @@ function hubOf(context: LifeContext, again: () => void): Hub {
     () => hub.even,
   );
   const hub: Hub = {
+    preview: collectionPreview(context),
     context,
     files,
     telling,
@@ -229,23 +232,6 @@ function panelOf(hub: Hub, find: () => void): LifePanel {
   return createLifePanel(actions, hub.context.why('life', 'An animal’s story'));
 }
 
-function cardOf(hub: Hub): LifeCard {
-  return createLifeCard({
-    tell(node) {
-      const { life } = hub.context.store.get();
-      const data = life === null ? 'loading' : hub.files.group(life.group);
-      if (life !== null && typeof data !== 'string') {
-        hub.tell({ group: life.group, ...storyFor(data, node) });
-      }
-    },
-    goTo: hub.goTo,
-    close() {
-      hub.picked = null;
-      hub.again();
-    },
-  });
-}
-
 function finderOf(hub: Hub): LifeFinder {
   const { store, deepTime, stories = [] } = hub.context;
   return createLifeFinder(
@@ -256,6 +242,10 @@ function finderOf(hub: Hub): LifeFinder {
     hub.files.pictures,
     {
       list: stories,
+      preview: hub.preview,
+      museums(query, close) {
+        collections(hub, query, close);
+      },
       compare(preset) {
         hub.picked = null;
         beginComparison(hub.context, hub.ended, preset);
