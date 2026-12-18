@@ -8,6 +8,7 @@
 import { MOON_SITES } from '../../globe/moonSites';
 import { MOON_STANDS, type MoonStand } from '../../state/slices/display';
 import { momentFromDate, momentJulianDay, type ViewState } from '../../state/viewState';
+import { sourceLink } from '../../ui/sourceImage';
 import { element } from '../../ui/dom';
 import './earthriseMoment.css';
 
@@ -71,7 +72,8 @@ function photoDialog(large: string): { readonly dialog: HTMLDialogElement; open(
     element(
       'div',
       { class: 'picture-view-body' },
-      largeImage,
+      sourceLink(PAGE, largeImage),
+      sourceLink(large, 'Full size ↗'),
       ...EARTHRISE_ABOUT.map((text) => element('p', {}, text)),
       element(
         'p',
@@ -172,7 +174,7 @@ export function createEarthriseMoment(
       'figcaption',
       {},
       'Apollo 8 saw this at 16:40 UT: Earthrise, photographed by Bill Anders. ',
-      element('span', { class: 'earthrise-credit' }, 'NASA, public domain'),
+      element('span', { class: 'earthrise-credit' }, sourceLink(PAGE, 'NASA'), ', public domain'),
     ),
   );
 

@@ -44,6 +44,8 @@ describe('the Galaxy’s cards', () => {
     expect(facts['How we know']).toMatch(/S2 goes round once every 16 years/);
     expect(facts['Its shadow']).toMatch(/Event Horizon Telescope/);
     expect(card?.image).toEqual({
+      page: 'https://www.eso.org/public/images/eso2208-eht-mwa/',
+      large: '/pictures/eso/eso2208-eht-mwa.webp',
       src: '/pictures/eso/eso2208-eht-mwa-thumb.webp',
       alt: 'An orange ring.',
       credit: 'EHT Collaboration',

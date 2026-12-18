@@ -89,7 +89,12 @@ describe('a marker’s card', () => {
     const shown = opened();
     shown.show({
       ...card,
-      image: { src: 'https://upload.wikimedia.org/a.jpg', alt: 'A crater', credit: 'NASA' },
+      image: {
+        page: 'https://example.org/photo',
+        src: 'https://upload.wikimedia.org/a.jpg',
+        alt: 'A crater',
+        credit: 'NASA',
+      },
       note: 'As the source has it.',
     });
     expect(shown.dialog.open).toBe(true);
@@ -116,7 +121,12 @@ describe('a marker’s card', () => {
     const shown = opened();
     shown.show({
       ...card,
-      image: { src: 'https://volcano.si.edu/a.jpg', alt: 'A volcano', credit: 'Smithsonian' },
+      image: {
+        page: 'https://example.org/photo',
+        src: 'https://volcano.si.edu/a.jpg',
+        alt: 'A volcano',
+        credit: 'Smithsonian',
+      },
     });
     shown.dialog.querySelector('img')?.dispatchEvent(new Event('error'));
     expect(shown.dialog.querySelector('.marker-card-image')).toBeNull();
@@ -126,14 +136,30 @@ describe('a marker’s card', () => {
     const shown = opened();
     shown.show({
       ...card,
-      image: { src: '/pictures/finds/feathers/a.webp', alt: 'A fossil', credit: 'Fig. 1' },
+      image: {
+        page: 'https://example.org/photo',
+        src: '/pictures/finds/feathers/a.webp',
+        alt: 'A fossil',
+        credit: 'Fig. 1',
+      },
     });
     expect(shown.dialog.querySelector('.marker-card-image img')?.getAttribute('src')).toBe(
       '/pictures/finds/feathers/a.webp',
     );
-    shown.show({ ...card, image: { src: 'http://elsewhere.example/a.jpg', alt: '', credit: '' } });
+    shown.show({
+      ...card,
+      image: {
+        page: 'https://example.org/photo',
+        src: 'http://elsewhere.example/a.jpg',
+        alt: '',
+        credit: '',
+      },
+    });
     expect(shown.dialog.querySelector('.marker-card-image')).toBeNull();
-    shown.show({ ...card, image: { src: 'http://[bad', alt: '', credit: '' } });
+    shown.show({
+      ...card,
+      image: { page: 'https://example.org/photo', src: 'http://[bad', alt: '', credit: '' },
+    });
     expect(shown.dialog.querySelector('.marker-card-image')).toBeNull();
   });
 
@@ -141,7 +167,7 @@ describe('a marker’s card', () => {
     const shown = opened();
     shown.show({
       ...card,
-      image: { src: 'javascript:alert(1)', alt: '', credit: '' },
+      image: { page: 'https://example.org/photo', src: 'javascript:alert(1)', alt: '', credit: '' },
       links: [
         { label: 'NASA', href: 'https://nasa.gov/' },
         { label: 'Not a link', href: 'javascript:alert(1)' },
@@ -226,7 +252,15 @@ it('keeps the reading position and expanded controls when a fossil picture arriv
   if (!expand || !body) throw Error('Missing reader');
   expand.click();
   body.scrollTop = 42;
-  shown.show({ ...fossil, image: { src: '/find.webp', alt: 'Fossil', credit: 'Museum' } });
+  shown.show({
+    ...fossil,
+    image: {
+      page: 'https://example.org/photo',
+      src: '/find.webp',
+      alt: 'Fossil',
+      credit: 'Museum',
+    },
+  });
   expect(expand.getAttribute('aria-expanded')).toBe('true');
   expect(body.scrollTop).toBe(42);
   expand.click();

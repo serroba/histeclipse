@@ -660,6 +660,13 @@
       "version": 1,
       "kind": "additive",
       "what": "The contract is first published, for the places of the apes before Homo’s finds (#1786): the story finds’ shape, every find no older than 300 million years."
+    },
+    {
+      "contract": "life-museums",
+      "date": "2026-12-18",
+      "version": 1,
+      "kind": "additive",
+      "what": "Each specimen may carry foundRegion and foundCountry, the present-day continent and two-letter country code of the find as recorded by GBIF (#1777)."
     }
   ]
 }

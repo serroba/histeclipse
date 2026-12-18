@@ -258,7 +258,7 @@ describe('the story once its pictures and doors have loaded', () => {
     expect(one('.life-lead-slot figure.life-lead img')?.getAttribute('alt')).toBe(
       'Wikipedia’s lead picture for Panthera',
     );
-    expect(all('.life-branch img.life-silhouette').length).toBeGreaterThan(0);
+    expect(all('.life-illustrated-branch a img.life-silhouette').length).toBeGreaterThan(0);
     expect(one('.life-credits-slot summary')?.textContent).toMatch(
       /^Silhouettes: \d+ from PhyloPic, credited here$/,
     );

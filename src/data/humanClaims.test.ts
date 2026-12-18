@@ -191,6 +191,7 @@ describe('claimCard', () => {
       },
     ]);
     expect(card?.image).toEqual({
+      page: 'https://commons.wikimedia.org/wiki/File:H.jpg',
       src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/H.jpg/320px-H.jpg',
       alt: 'Jebel Irhoud',
       credit: 'Picture: Shannon McPherron, CC BY-SA 2.0, via Wikimedia Commons.',

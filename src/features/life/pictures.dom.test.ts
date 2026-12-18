@@ -135,12 +135,12 @@ describe('a kind by name', () => {
   it('links to its Wikipedia page and shows its silhouette, kept for the credits', () => {
     const shown: Silhouette[] = [];
     const chip = kindChip(node('Smilodon'), made, shown);
-    expect(chip.tagName).toBe('A');
-    expect(chip.className).toBe('life-kind is-linked');
-    expect(chip.getAttribute('href')).toBe('https://en.wikipedia.org/wiki/Smilodon');
-    expect(chip.getAttribute('target')).toBe('_blank');
-    expect(chip.getAttribute('rel')).toBe('noopener');
-    expect(chip.title).toBe('Smilodon on Wikipedia');
+    const [shape, label] = [...chip.querySelectorAll('a')];
+    expect(shape?.href).toBe(silhouette('Smilodon').page);
+    expect(label?.href).toBe('https://en.wikipedia.org/wiki/Smilodon');
+    expect(label?.target).toBe('_blank');
+    expect(label?.rel).toBe('noopener noreferrer');
+    expect(label?.title).toBe('Smilodon on Wikipedia');
     expect(chip.querySelector('img.life-silhouette')?.getAttribute('width')).toBe('22');
     expect(chip.querySelector('span')?.textContent).toBe('Smilodon');
     expect(shown).toEqual([silhouette('Smilodon')]);

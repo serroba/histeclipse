@@ -55,7 +55,7 @@ describe('a kind’s fossils in museums (#1664)', () => {
       'A fossil of Smilodon fatalis held at Yale University Peabody Museum, YPM VPPU 011533',
     );
     expect(image?.getAttribute('referrerpolicy')).toBe('no-referrer');
-    expect(first?.querySelector('a.life-museum-photo')?.getAttribute('href')).toBe(
+    expect(first?.querySelector('a.source-preview')?.getAttribute('href')).toBe(
       'https://www.gbif.org/occurrence/1',
     );
     expect(first?.querySelector('.life-museum-held')?.textContent).toBe(
@@ -93,12 +93,10 @@ describe('a kind’s fossils in museums (#1664)', () => {
       'Smilodon',
     );
     const [yale, field] = [...(section?.querySelectorAll('figure.life-museum') ?? [])];
-    expect(yale?.querySelector('a.life-museum-photo')?.getAttribute('href')).toBe(
+    expect(yale?.querySelector('a.source-preview')?.getAttribute('href')).toBe(
       'https://collections.peabody.yale.edu/search/Record/YPM-1',
     );
-    expect(yale?.querySelector('a.life-museum-photo')?.getAttribute('title')).toBe(
-      'Its page at Yale University Peabody Museum',
-    );
+    expect(yale?.querySelector('a.source-direct')?.textContent).toBe('Specimen ↗');
     expect(yale?.querySelector('.life-museum-held a')?.getAttribute('href')).toBe(
       'https://peabody.yale.edu/',
     );
@@ -107,9 +105,7 @@ describe('a kind’s fossils in museums (#1664)', () => {
       'https://www.gbif.org/occurrence/1',
     );
     // Without a page, a home or a place: the GBIF record, the name alone, no place line.
-    expect(field?.querySelector('a.life-museum-photo')?.getAttribute('title')).toBe(
-      'Its record at GBIF',
-    );
+    expect(field?.querySelector('a.source-direct')?.textContent).toBe('GBIF record ↗');
     expect(field?.querySelector('.life-museum-held a')).toBeNull();
     expect(field?.querySelector('.life-museum-place')).toBeNull();
     expect(field?.querySelector('.life-museum-record')).toBeNull();
@@ -140,9 +136,7 @@ describe('a kind’s fossils in museums (#1664)', () => {
       'https://www.mnhn.fr',
     );
     expect(figure?.querySelector('.life-museum-place')?.textContent).toBe('Paris, France');
-    expect(figure?.querySelector('a.life-museum-photo')?.getAttribute('title')).toBe(
-      'Its page at Muséum national d’Histoire naturelle',
-    );
+    expect(figure?.querySelector('a.source-direct')?.textContent).toBe('Specimen ↗');
     expect(figure?.querySelector('img')?.getAttribute('alt')).toBe(
       'A fossil of Smilodon fatalis held at Muséum national d’Histoire naturelle, MNHN.F.1',
     );
@@ -157,6 +151,25 @@ describe('a kind’s fossils in museums (#1664)', () => {
       expect(said, holder).not.toMatch(/\([A-Z]{2,}\)$/);
       expect(said, holder).not.toMatch(/^The /);
     }
+  });
+
+  it('puts finds from the selected region first without changing the shared order (#1777)', () => {
+    const photos = [
+      specimen({ catalogue: 'A' }),
+      specimen({ catalogue: 'B', foundRegion: 'Europe' }),
+      specimen({ catalogue: 'C', foundRegion: 'South America', foundCountry: 'BR' }),
+    ];
+    const file = museums({ Smilodon: photos });
+    const first = (region: string) =>
+      museumPhotos(file, 'Smilodon', region)?.querySelector('figure')?.textContent;
+    expect(first('South America')).toContain('Found in Brazil');
+    expect(first('Europe')).toContain('Found in Europe');
+    expect(first('Asia')).toContain('Peabody Museum, A');
+    expect(museumPhotos(file, 'Smilodon', 'Europe')?.textContent).toContain(
+      'Specimens from Europe appear first.',
+    );
+    expect(museumPhotos(file, 'Smilodon', 'Asia')?.textContent).not.toContain('appear first');
+    expect(photos.map((photo) => photo.catalogue)).toEqual(['A', 'B', 'C']);
   });
 
   it('is nothing for a kind no museum has published a photo of, or without the file', () => {

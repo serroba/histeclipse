@@ -529,10 +529,6 @@
   min-width: 0;
 }
 
-.life-museum-photo {
-  display: block;
-}
-
 .life-museum img {
   display: block;
   width: 100%;
@@ -576,7 +572,9 @@
   text-decoration: none;
 }
 
+.life-kind a,
 .life-kind.is-linked {
+  color: inherit;
   text-decoration: underline dotted;
   text-underline-offset: 3px;
 }
@@ -585,12 +583,26 @@
   opacity: 0.75;
 }
 
-.life-branch .life-silhouette {
-  align-self: center;
+.life-illustrated-branch,
+.life-illustrated-item {
+  display: flex;
+  align-items: center;
 }
 
-.life-found .life-silhouette {
-  margin: 0 -8px;
+.life-illustrated-branch {
+  border: 1px solid var(--panel-border);
+  border-radius: 999px;
+}
+
+.life-illustrated-branch .life-branch {
+  padding-left: 4px;
+  border: none;
+}
+
+.life-illustrated-branch > a,
+.life-illustrated-item > a {
+  display: flex;
+  padding: 4px 4px 4px 8px;
 }
 
 .life-credits {
@@ -818,6 +830,10 @@
 
 .life-card[hidden] {
   display: none;
+}
+
+.life-card .life-lead {
+  margin-top: 10px;
 }
 
 .life-facts {

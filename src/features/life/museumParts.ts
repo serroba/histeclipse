@@ -1,10 +1,11 @@
 /**
  * A kind's fossils as their museums photograph them, on its card (#1664): each photo with the
  * museum that holds it, where that museum is, its catalogue number, who took it and under what
- * licence. The photo opens the specimen's own page at its museum where the museum publishes one,
+ * licence. The enlarged photo links to the specimen’s own page at its museum where the museum publishes one,
  * and its record at GBIF otherwise; with a museum's page, the GBIF record stays one link away.
  */
 
+import { sourceImage } from '../../ui/sourceImage';
 import { element } from '../../ui/dom';
 import type { LifeMuseums, MuseumPlace, MuseumSpecimen } from './lifeMuseums';
 
@@ -58,6 +59,10 @@ function heldPart(specimen: MuseumSpecimen, place: MuseumPlace | undefined): HTM
 }
 
 function photoOf(specimen: MuseumSpecimen, place: MuseumPlace | undefined): HTMLElement {
+  const found =
+    specimen.foundCountry === undefined
+      ? specimen.foundRegion
+      : countries.of(specimen.foundCountry);
   const image = element('img', {
     src: specimen.photo,
     alt: `A fossil of ${specimen.of} held at ${heldSaid(specimen)}`,
@@ -68,24 +73,16 @@ function photoOf(specimen: MuseumSpecimen, place: MuseumPlace | undefined): HTML
   return element(
     'figure',
     { class: 'life-museum' },
-    element(
-      'a',
-      {
-        href: specimen.source ?? specimen.record,
-        target: '_blank',
-        rel: 'noopener',
-        class: 'life-museum-photo',
-        title:
-          specimen.source === undefined
-            ? 'Its record at GBIF'
-            : `Its page at ${museumName(specimen.holder)}`,
-      },
-      image,
-    ),
+    sourceImage(image, {
+      page: specimen.source ?? specimen.record,
+      label: specimen.source === undefined ? 'GBIF record ↗' : 'Specimen ↗',
+      credit: `${specimen.of} · ${heldSaid(specimen)} · ${specimen.by === specimen.holder ? '' : specimen.by + ', '}${specimen.licence}`,
+    }),
     element(
       'figcaption',
       {},
       element('em', {}, specimen.of),
+      ...(found === undefined ? [] : [element('span', {}, `Found in ${found}`)]),
       heldPart(specimen, place),
       ...[placeSaid(place)]
         .filter((said) => said !== null)
@@ -119,9 +116,20 @@ function photoOf(specimen: MuseumSpecimen, place: MuseumPlace | undefined): HTML
 }
 
 /** A kind's photographed fossils with their museums; null where none is known. */
-export function museumPhotos(museums: LifeMuseums | null, name: string): HTMLElement | null {
+export function museumPhotos(
+  museums: LifeMuseums | null,
+  name: string,
+  region?: string,
+): HTMLElement | null {
   const specimens = museums?.names[name] ?? [];
   if (specimens.length === 0) return null;
+  // Keep the pipeline's holder order within each group, including unknown localities.
+  const ordered =
+    region === undefined
+      ? specimens
+      : [...specimens].sort(
+          (a, b) => Number(b.foundRegion === region) - Number(a.foundRegion === region),
+        );
   return element(
     'section',
     { class: 'life-museums', 'aria-label': `Fossils of ${name} in museums` },
@@ -129,14 +137,19 @@ export function museumPhotos(museums: LifeMuseums | null, name: string): HTMLEle
     element(
       'div',
       { class: 'life-museum-row' },
-      ...specimens.map((specimen) => photoOf(specimen, museums?.museums?.[specimen.holder])),
+      ...ordered.map((specimen) => photoOf(specimen, museums?.museums?.[specimen.holder])),
     ),
     element(
       'p',
       { class: 'life-note' },
-      'Photos of real specimens, as the museums holding them publish them to ',
+      region !== undefined &&
+        ordered[0]?.foundRegion === region &&
+        ordered.some((item) => item.foundRegion !== region)
+        ? `Specimens from ${region} appear first. `
+        : '',
+      `Museums share these ${name} photos through `,
       element('a', { href: 'https://www.gbif.org', target: '_blank', rel: 'noopener' }, 'GBIF'),
-      '; each opens its page at the museum, or its record at GBIF.',
+      '. Open a photo to enlarge it or follow its record link.',
     ),
   );
 }

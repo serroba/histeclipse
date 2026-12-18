@@ -44,13 +44,15 @@
   font-size: 12px;
 }
 
+.picture-view-body > a,
 .picture-strip-credit a,
 .picture-view-credit a {
   color: var(--accent);
 }
 
 .famous-dialog.picture-view {
-  width: min(720px, calc(100% - 24px));
+  width: min(1320px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
   margin: auto;
   /* Opaque: the card beneath would read through a see-through sheet. */
   background: rgb(10 16 32);
@@ -65,7 +67,7 @@
   width: auto;
   max-width: 100%;
   height: auto;
-  max-height: 60vh;
+  max-height: 70dvh;
   margin: 0 auto;
   border-radius: 8px;
 }

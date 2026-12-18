@@ -75,7 +75,10 @@ describe('a card’s pictures', () => {
       'Picture: NASA, ESA, CSA, and STScI. Released 12 July 2022 by ESA/Webb under CC BY 4.0; made smaller here.',
     );
     const links = [...view.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    expect(img?.closest('a')?.href).toBe('https://esawebb.org/images/a/');
     expect(links).toEqual([
+      'https://esawebb.org/images/a/',
+      '/pictures/webb/a.webp',
       'https://esawebb.org/images/a/',
       'https://creativecommons.org/licenses/by/4.0/',
     ]);
