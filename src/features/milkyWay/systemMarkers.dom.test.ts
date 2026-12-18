@@ -5,6 +5,7 @@ import nearby from '../../../public/data/nearby-stars.json';
 import { starPoints, type NearbyStars } from '../../data/nearbyStars';
 import { systems } from '../../data/planetarySystems';
 import type { LayerHost } from '../../globe/layerHost';
+import { takeStar } from '../../ui/starArrival';
 import { approach } from './flight';
 import { NEIGHBOURHOOD, systemMarkers, targets } from './systemMarkers';
 
@@ -95,6 +96,10 @@ it('moves the stars relative to the eye and restores the original matrix on arri
   flight();
   frames.mock.calls.at(-1)?.[0](performance.now() + 1200);
   expect(done).toHaveBeenCalledOnce();
+  expect(cloud.matrix.equals(start)).toBe(false);
+  expect(host.container.querySelector('.star-approach')).not.toBeNull();
+  takeStar(document)?.release();
+  expect(host.container.querySelector('.star-approach')).toBeNull();
   expect(cloud.matrix).toEqual(new Matrix4().makeScale(ly, ly, ly));
 });
 

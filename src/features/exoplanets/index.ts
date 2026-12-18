@@ -1,6 +1,7 @@
 import { loadNearbyStars } from '../../data/nearbyStars';
 import { element } from '../../ui/dom';
 import type { PartContext, MountedPart } from '../part';
+import { arrival } from './arrival';
 import type { Viewer } from './viewer';
 import './systems.css';
 
@@ -29,6 +30,7 @@ export function mountExoplanets({
   });
   let viewer: Viewer | undefined;
   let generation = 0;
+  let landing: ReturnType<typeof arrival> | undefined;
   return {
     open() {
       choose('7599');
@@ -39,6 +41,7 @@ export function mountExoplanets({
       if (state.exo === null) {
         if (!stage.open) return;
         generation++;
+        landing?.finish();
         viewer?.dispose();
         viewer = undefined;
         stage.close();
@@ -50,6 +53,7 @@ export function mountExoplanets({
         return;
       }
       exit.textContent = state.camera.distance > 7e8 ? '← Nearby stars' : '← Solar System';
+      landing = arrival(stage);
       stage.showModal();
       const visit = ++generation;
       host.textContent = 'Loading planetary systems…';
@@ -61,11 +65,13 @@ export function mountExoplanets({
           if (visit !== generation) return;
           viewer = createViewer(host, choose, stars);
           viewer.render(store.get());
+          landing?.reveal();
         })
         .catch(() => {
-          if (visit === generation)
-            host.textContent =
-              'Could not open planetary systems. Check WebGL and your connection, then try again.';
+          if (visit !== generation) return;
+          landing?.finish();
+          host.textContent =
+            'Could not open planetary systems. Check WebGL and your connection, then try again.';
         });
     },
   };

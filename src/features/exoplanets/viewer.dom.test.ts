@@ -2,6 +2,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import type * as Three from 'three';
 import nearby from '../../../public/data/nearby-stars.json';
+import { holdStar } from '../../ui/starArrival';
 import { createStore } from '../../state/store';
 import { defaultViewState } from '../../state/viewState';
 import { systems } from './catalogue';
@@ -193,3 +194,31 @@ it('zooms out from the planet to its system and then restores the nearby star vi
   expect(store.get().exo).toBeNull();
   expect(store.get().camera).toEqual(camera);
 }, 15000);
+
+it('holds the flight until the new scene has painted and clears it on early exit', async () => {
+  const release = vi.fn();
+  holdStar(document, { x: 100, y: 80, release });
+  const { stage } = visit(nearby);
+  expect(stage.classList.contains('approaching')).toBe(true);
+  expect(release).not.toHaveBeenCalled();
+  await vi.waitFor(() => {
+    expect(stage.querySelector('canvas')).not.toBeNull();
+    expect(stage.classList.contains('approaching')).toBe(false);
+  }, 5000);
+  expect(stage.style.getPropertyValue('--from-star-x')).toBe('100px');
+  stage.dispatchEvent(new Event('cancel'));
+  expect(release).toHaveBeenCalledOnce();
+  expect(stage.classList.contains('arriving')).toBe(false);
+}, 15000);
+
+it('reveals the error instead of keeping the failed visit invisible', async () => {
+  const release = vi.fn();
+  holdStar(document, { x: 0, y: 0, release });
+  const { stage } = visit({});
+  await vi.waitFor(() => {
+    expect(stage.textContent).toContain('Could not open');
+  });
+  expect(release).toHaveBeenCalledOnce();
+  expect(stage.classList.contains('approaching')).toBe(false);
+  stage.dispatchEvent(new Event('cancel'));
+});

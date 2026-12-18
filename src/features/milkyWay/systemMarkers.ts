@@ -124,11 +124,17 @@ export function systemMarkers(
     if (!target || cancel) return;
     event.stopImmediatePropagation();
     layer.hidden = true;
-    cancel = approach(host, cloud, target.position, () => {
-      cancel = undefined;
-      visit(target.hip);
-      host.requestRender();
-    });
+    cancel = approach(
+      host,
+      cloud,
+      target.position,
+      () => {
+        visit(target.hip);
+      },
+      () => {
+        cancel = undefined;
+      },
+    );
   });
   host.pickable(jump);
   let matrix: Matrix4 | null = null;

@@ -226,3 +226,12 @@
   z-index: 1;
   color: white;
 }
+
+.star-approach {
+  position: absolute;
+  pointer-events: none;
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 2%, #ffeac3 5%, #ffd69c52 14%, transparent 70%);
+}
