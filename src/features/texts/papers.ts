@@ -7,18 +7,22 @@ import { element } from '../../ui/dom';
 import { references, systems } from '../../text/planetarySystems';
 
 interface Destination {
+  node: string;
+  role?: string;
   label: string;
   anchor: Anchor;
 }
 
 interface Paper {
+  id: string;
+  kind: string;
   name: string;
   citation: string;
   url: string;
   destinations: Destination[];
 }
 
-function terms(text: string): string[] {
+export function terms(text: string): string[] {
   // Keep surnames such as Wells and Li intact, including short names and initials.
   return (
     text
@@ -32,9 +36,9 @@ function terms(text: string): string[] {
 /** Join citations to real simulator links. A reading suggestion alone isn't evidence for a view. */
 function registryPapers(passages: readonly Passage[]): Paper[] {
   const uses = new Map<string, Destination[]>();
-  function add(id: string, label: string, anchor: Anchor): void {
+  function add(id: string, node: string, label: string, anchor: Anchor, role?: string): void {
     const destinations = uses.get(id) ?? [];
-    destinations.push({ label, anchor });
+    destinations.push({ node, label, anchor, ...(role !== undefined ? { role } : {}) });
     uses.set(id, destinations);
   }
   for (const passage of passages) {
@@ -44,7 +48,7 @@ function registryPapers(passages: readonly Passage[]): Paper[] {
         passage.anchors.length > 1 && anchor.label !== undefined
           ? passage.title + ' · ' + anchor.label
           : passage.title;
-      for (const id of passage.sources) add(id, label, anchor);
+      for (const id of passage.sources) add(id, passage.id, label, anchor);
     }
   }
   addPeriods(add);
@@ -52,24 +56,25 @@ function registryPapers(passages: readonly Passage[]): Paper[] {
   const papers: Paper[] = [];
   for (const id of Object.keys(SOURCES) as SourceId[]) {
     const source = SOURCES[id];
-    if (source.kind === 'paper')
-      papers.push({
-        name: source.name,
-        citation: CITATIONS[id],
-        url: source.url,
-        destinations: uses.get(id) ?? [],
-      });
+    papers.push({
+      id: 'source:' + id,
+      kind: source.kind,
+      name: source.name,
+      citation: CITATIONS[id],
+      url: source.url,
+      destinations: uses.get(id) ?? [],
+    });
   }
   return papers;
 }
 
-type Add = (id: string, label: string, anchor: Anchor) => void;
+type Add = (id: string, node: string, label: string, anchor: Anchor, role?: string) => void;
 
 function addPeriods(add: Add): void {
   for (const [i, period] of PERIODS.entries()) {
     const ma = (period.base + (PERIODS[i - 1]?.base ?? 0)) / 2;
     for (const id of PERIOD_EVIDENCE[period.name]?.sources ?? []) {
-      add(id, period.name + ' · Evidence', {
+      add(id, 'period:' + period.name, period.name + ' · Evidence', {
         body: 'earth',
         view: `ma=${String(ma)}&scale=${ma > 540 ? 'eons' : 'all'}&why=deep-evidence`,
       });
@@ -84,15 +89,18 @@ function addWhys(passages: readonly Passage[], add: Add): void {
     const anchor = passage.anchors[0];
     if (!Object.hasOwn(WHYS, passage.id.slice(4)) || !anchor) continue;
     const cited = new Set([...why.sources, ...(why.evidence ?? []).map((e) => e.source)]);
-    for (const id of cited) add(id, why.title, anchor);
+    for (const id of cited) add(id, passage.id, why.title, anchor);
     for (const id of why.reading ?? []) {
-      if (!cited.has(id)) add(id, why.title + ' · Further reading', anchor);
+      if (!cited.has(id))
+        add(id, passage.id, why.title + ' · Further reading', anchor, 'Further reading');
     }
   }
 }
 
 function planetPapers(): Paper[] {
-  const planets = references.map(([name, url]): Paper => ({
+  const planets = references.map(([name, url], i): Paper => ({
+    id: 'ads:' + String(i),
+    kind: 'paper',
     name,
     url,
     citation: '',
@@ -110,6 +118,8 @@ function planetPapers(): Paper[] {
       }
       for (const [key, labels] of roles) {
         planets[key]?.destinations.push({
+          node: 'planet:' + planet.name,
+          role: labels.join(', '),
           label: planet.name + ' · ' + labels.join(', '),
           anchor: {
             body: 'earth',
@@ -122,12 +132,18 @@ function planetPapers(): Paper[] {
   return planets;
 }
 
+export function referencesFor(passages: readonly Passage[]): Paper[] {
+  return [...registryPapers(passages), ...planetPapers()];
+}
+
 export function paperIndex(passages: readonly Passage[]) {
-  const entries = [...registryPapers(passages), ...planetPapers()].map((paper) => ({
-    paper,
-    name: terms(paper.name),
-    all: terms([paper.name, paper.citation, paper.url].join(' ')),
-  }));
+  const entries = referencesFor(passages)
+    .filter((p) => p.kind === 'paper')
+    .map((paper) => ({
+      paper,
+      name: terms(paper.name),
+      all: terms([paper.name, paper.citation, paper.url].join(' ')),
+    }));
   return (query: string): Paper[] => {
     const tokens = terms(query);
     if (!tokens.length) return [];
@@ -152,6 +168,7 @@ export function showPapers(
   list: HTMLElement,
   papers: Paper[],
   open: (anchor: Anchor) => void,
+  connect: (id: string) => void,
 ): void {
   list.replaceChildren();
   let offset = 0;
@@ -205,6 +222,7 @@ export function showPapers(
         }
         row.querySelector('a')?.after(preview);
       }
+      row.append(exploreButton(paper.id, connect));
       list.append(row);
     }
     offset += 20;
@@ -219,4 +237,15 @@ export function showPapers(
     }
   }
   more();
+}
+function exploreButton(id: string, connect: (id: string) => void) {
+  const explore = element(
+    'button',
+    { type: 'button', class: 'search-anchor search-graph' },
+    'Explore connections',
+  );
+  explore.addEventListener('click', () => {
+    connect(id);
+  });
+  return explore;
 }

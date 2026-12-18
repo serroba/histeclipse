@@ -20,7 +20,7 @@ import './texts.css';
 /** What the texts ask of the rest of the page. */
 export interface TextsContext extends PartContext {
   /** Open a passage's anchor: its view laid over the reader's. */
-  openAnchor(anchor: Anchor): void;
+  openAnchor: (anchor: Anchor) => void;
 }
 
 export interface TextsPart {
@@ -47,9 +47,8 @@ export function mountTexts(context: TextsContext): TextsPart {
     () => passages().then(indexPassages),
     // Search by meaning (#393), asked for only once the reader turns it on.
     () => loadMeaningSearch(base, passages),
-    (anchor) => {
-      context.openAnchor(anchor);
-    },
+    context.openAnchor,
+    base,
   );
   // What is written about where the reader looks, at the moment shown (#391).
   const hereList = element('ul', { class: 'here-list', 'data-testid': 'here-list' });

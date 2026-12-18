@@ -1,7 +1,7 @@
 import { element } from '../../ui/dom';
 import type { Lineages } from '../../data/lineages';
 import type { Moment } from './lineagesTree';
-import { gestures } from './lineagesInput';
+import { gestures } from '../../ui/orbitGestures';
 import { drawDepth, nearestHit, type Hit } from './depthDraw';
 import { crownOf, pathTo, type Camera, type Crown } from './depthLayout';
 import { portrait } from './depthPortrait';
