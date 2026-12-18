@@ -1,0 +1,54 @@
+# histeclipse
+
+> Explore Earth's history and the sky in 3D, from early life and shifting continents to recorded eclipses and distant planets. Follow a view back to its data and the studies behind it.
+
+The [simulator](https://histeclipse.limits.world/) runs in the browser. The catalogue, texts and data files work without JavaScript. Use the catalogue for measurements and the citations for studies.
+
+In the simulator, open **Search the texts**, enter an author or title and choose **Papers**. Follow a link under **In the simulator**, or use **Explore connections** to trace a path across topics. Similar text and further reading alone do not establish that a study supports a claim.
+
+## Find a dataset
+
+Resolve each dataset’s `path` and each part’s `contract` against `https://histeclipse.limits.world/`. Check the schema for column order, units and scale before reading values. For a series split across files, fetch the index first and select only the relevant files.
+
+- [Dataset catalogue with file paths, sources, licences and reuse terms](https://histeclipse.limits.world/data/catalog.json)
+- [Browse the same datasets as an HTML table](https://histeclipse.limits.world/data/)
+- [JSON schemas by file](https://histeclipse.limits.world/schemas/index.json)
+- [How to decode tables and map pixels](https://raw.githubusercontent.com/serroba/histeclipse/main/docs/data.md)
+
+## Trace a paper to a simulator view
+
+Search the full citations by surname, title or year. Use the matching key in the source registry to check the original paper. Find passages whose `sources` include that key. Some historical records give a written `cite` instead. Append an anchor’s `view` unchanged after `https://histeclipse.limits.world/?` to share the scene.
+
+- [Full citations by source ID](https://raw.githubusercontent.com/serroba/histeclipse/main/src/sources/citations.json)
+- [Source names, types and original URLs by the same ID](https://raw.githubusercontent.com/serroba/histeclipse/main/src/sources/sources.json)
+- [Searchable texts with source IDs and simulator anchors](https://histeclipse.limits.world/data/passages.json)
+- [Passage and anchor fields](https://histeclipse.limits.world/schemas/passages.schema.json)
+
+## Example of a paper in the simulator
+
+The key `abbott2016` appears in both `why:gravitationalWaves` and `story:gw150914`. For each detector, compare `observed` (measured strain) with `waveform` (the fitted model).
+
+- [Abbott et al. 2016, Observation of Gravitational Waves from a Binary Black Hole Merger](https://doi.org/10.1103/PhysRevLett.116.061102)
+- [GW150914 detector data and waveform](https://histeclipse.limits.world/data/gw150914.json)
+- [Open the gravitational waves explanation in the simulator](https://histeclipse.limits.world/?cam=30.5630,-90.7740,3.00&t=2015-09-14T09:50Z&wave=gw150914&why=gravitationalWaves)
+
+## Explore by topic
+
+The eclipse catalogues span 4000 BCE to 3000 CE and use astronomical years (0 is 1 BCE, −1 is 2 BCE). A calculated eclipse can fit more than one historical interpretation. In deep time, Ma means millions of years ago.
+
+- [Solar eclipses by century](https://histeclipse.limits.world/data/solar/index.json)
+- [Lunar eclipses by century](https://histeclipse.limits.world/data/lunar/index.json)
+- [Historical records and proposed eclipse dates](https://histeclipse.limits.world/data/famous-eclipses.json)
+- [Earth rotation estimates and their uncertainty](https://histeclipse.limits.world/data/delta-t.json)
+- [Reconstructed land and ocean depths through time](https://histeclipse.limits.world/data/paleodem/index.json)
+- [Global temperature records and their common baseline](https://histeclipse.limits.world/data/temperature-records/index.json)
+- [Tree of life and its taxonomic sources](https://histeclipse.limits.world/data/tree-of-life.json)
+- [Fossil specimens from museum collections](https://histeclipse.limits.world/data/world-fossils/catalogue.json)
+- [Competing claims and evidence about human origins](https://histeclipse.limits.world/data/humans/claims.json)
+- [Exoplanet measurements, illustrations and links to individual systems](https://raw.githubusercontent.com/serroba/histeclipse/main/docs/exoplanets.md)
+
+## Cite and share
+
+Credit the original study or dataset and respect its licence. For calculations and compilations by histeclipse, include the access date and the commit from the simulator’s `histeclipse-version` meta tag. Preserve uncertainties and attribute disputed interpretations to their authors.
+
+- [How to cite histeclipse](https://raw.githubusercontent.com/serroba/histeclipse/main/CITATION.cff)

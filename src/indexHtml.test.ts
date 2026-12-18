@@ -3,6 +3,9 @@ import { runInNewContext } from 'node:vm';
 
 import { describe, expect, it } from 'vitest';
 
+import { SOURCES } from './sources/registry';
+import type { Passage } from './text/passages';
+
 /** The page's inline boot script (#222), as it ships. */
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const script = /<script id="boot-preloads">([\s\S]*?)<\/script>/.exec(html)?.[1] ?? '';
@@ -90,5 +93,33 @@ describe('the page starts the first view’s data alongside its code', () => {
     for (const file of searches.flatMap((search) => preloads(search))) {
       expect(() => readFileSync(new URL(`../public/${file}`, import.meta.url)), file).not.toThrow();
     }
+  });
+});
+
+describe('the guide for assistants', () => {
+  const guide = readFileSync(new URL('../public/llms.txt', import.meta.url), 'utf8');
+  const site = 'https://histeclipse.limits.world/';
+
+  it('links from the page to a guide whose data and schema files exist', () => {
+    expect(html).toContain('rel="describedby" href="/llms.txt"');
+    expect(guide).toMatch(/^# histeclipse\n\n> /);
+    expect(guide).toContain(`${site}data/catalog.json`);
+    const links = guide.matchAll(/\]\((https:\/\/[^)]+)\)/g);
+    for (const [, href = ''] of links) {
+      if (!href.startsWith(site)) continue;
+      const file = new URL(href).pathname;
+      // The site root, the data page and its catalogue are written by Vite.
+      if (['/', '/data/', '/data/catalog.json'].includes(file)) continue;
+      expect(() => readFileSync(new URL(`../public${file}`, import.meta.url)), file).not.toThrow();
+    }
+  });
+
+  it('takes the reader from the example study to a view citing it', () => {
+    const file = new URL('../public/data/passages.json', import.meta.url);
+    const { passages } = JSON.parse(readFileSync(file, 'utf8')) as { passages: Passage[] };
+    const explanation = passages.find((p) => p.id === 'why:gravitationalWaves');
+    expect(explanation?.sources).toContain('abbott2016');
+    expect(guide).toContain(SOURCES.abbott2016.url);
+    expect(explanation?.anchors.some(({ view }) => guide.includes(`(${site}?${view})`))).toBe(true);
   });
 });

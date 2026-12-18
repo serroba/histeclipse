@@ -1,4 +1,5 @@
 # histeclipse: every dataset the site serves is listed for people at /data/ and for programs at
 # /data/catalog.json, each file with its contract under /schemas/.
+# /llms.txt explains how to find a dataset and trace a study to a simulator view.
 User-agent: *
 Allow: /
