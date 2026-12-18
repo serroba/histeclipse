@@ -13,7 +13,8 @@ it('opens an exoplanet from additional destinations on a later page of papers', 
   const list = document.createElement('ul');
   const open = vi.fn();
   const first = papers.filter((p) => p !== many).slice(0, 20);
-  showPapers(list, [...first, many], open);
+  const connect = vi.fn();
+  showPapers(list, [...first, many], open, connect);
   expect(list.querySelectorAll('.search-paper')).toHaveLength(20);
   const more = list.querySelector<HTMLButtonElement>('li:last-child > button');
   expect(more?.textContent).toBe('More papers');
@@ -21,6 +22,9 @@ it('opens an exoplanet from additional destinations on a later page of papers', 
   expect(list.querySelectorAll('.search-paper')).toHaveLength(21);
   const extra = list.querySelector<HTMLButtonElement>('li:last-child details button');
   expect(extra?.textContent).toBe(many.destinations[4]?.label);
+  list.querySelector<HTMLButtonElement>('li:last-child .search-graph')?.click();
+  expect(connect).toHaveBeenCalledWith(many.id);
+  expect(open).not.toHaveBeenCalled();
   extra?.click();
   expect(open).toHaveBeenCalledWith(many.destinations[4]?.anchor);
 });

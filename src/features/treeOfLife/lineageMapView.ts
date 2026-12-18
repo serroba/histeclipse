@@ -1,5 +1,5 @@
 import { element } from '../../ui/dom';
-import { gestures } from './lineagesInput';
+import { gestures } from '../../ui/orbitGestures';
 import type { Place } from '../../data/lineages';
 import type { Camera } from './lineageWorld';
 

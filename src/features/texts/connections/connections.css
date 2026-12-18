@@ -1,0 +1,430 @@
+.cx {
+  --ice: #79e5e7;
+  --dim: #a1b4ce;
+  --rule: rgb(155 193 232 / 18%);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  color: #eef6ff;
+  background: #060d1d;
+  font:
+    14px/1.45 system-ui,
+    sans-serif;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  color-scheme: dark;
+}
+.cx[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(310px, 26vw, 430px);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.cx [hidden] {
+  display: none;
+}
+.cx * {
+  box-sizing: border-box;
+}
+.cx :is(button, input, a) {
+  font: inherit;
+  color: inherit;
+}
+.cx :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--rule);
+  background: #0c182d;
+  text-decoration: none;
+  cursor: pointer;
+}
+.cx :is(button, a):hover,
+.cx [aria-pressed='true'],
+.cx [aria-current='step'] {
+  color: var(--ice);
+  background: #143043;
+  border-color: #417887;
+}
+.cx button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.cx :focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: -2px;
+}
+.cx header,
+.cx-toolbar,
+.cx-modes,
+.cx-studies,
+.cx-tools,
+.cx-pages,
+.cx-bar,
+.cx footer,
+.cx-key,
+.cx-meta,
+.cx-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.cx header {
+  grid-column: 1/-1;
+  padding: 15px 22px;
+  background: #0a1325;
+  border-bottom: 1px solid var(--rule);
+  z-index: 3;
+  gap: 12px;
+}
+.cx h1 {
+  font-size: 19px;
+  letter-spacing: -0.5px;
+  margin: 0 12px 0 0;
+}
+.cx header button:last-child {
+  font-size: 22px;
+  padding: 0 10px;
+}
+.cx-finder {
+  position: relative;
+  flex: 1;
+  max-width: 600px;
+  margin: auto;
+  min-width: 0;
+}
+.cx-finder > svg {
+  position: absolute;
+  top: 13px;
+  left: 13px;
+  color: var(--dim);
+}
+.cx-finder input {
+  width: 100%;
+  height: 42px;
+  background: #050e1e;
+  border: 1px solid #314361;
+  border-radius: 11px;
+  padding: 0 12px 0 40px;
+  font-size: 16px;
+}
+.cx-options {
+  position: absolute;
+  inset: 48px 0 auto;
+  border-radius: 12px;
+  background: #101e35;
+  border: 1px solid #324866;
+  padding: 8px;
+  box-shadow: 0 18px 45px #0008;
+  max-height: 55dvh;
+  overflow: auto;
+}
+.cx main {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  min-height: 0;
+  min-width: 0;
+  background:
+    radial-gradient(ellipse at 50% 49%, #10344980, transparent 53%),
+    radial-gradient(ellipse at 80% 67%, #251d4b70, transparent 42%),
+    linear-gradient(139deg, #0b1933, #050a18 56%, #0e1731);
+}
+.cx-toolbar,
+.cx-bar {
+  justify-content: center;
+  padding: 16px 10px 8px;
+}
+.cx-modes {
+  gap: 3px;
+  border: 1px solid var(--rule);
+  padding: 3px;
+  border-radius: 13px;
+  background: #070f20;
+}
+.cx-modes button {
+  border: 0;
+  background: none;
+}
+.cx-status {
+  font-size: 13px;
+  text-align: center;
+  color: var(--dim);
+  padding: 0 15px;
+}
+.cx-stage {
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+.cx canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+.cx canvas:active {
+  cursor: grabbing;
+}
+.cx-hint:not(:empty) {
+  pointer-events: none;
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90%;
+  font-size: 13px;
+  background: #081427f2;
+  border-radius: 9px;
+  border: 1px solid var(--rule);
+  padding: 8px 12px;
+}
+.cx-tools {
+  position: absolute;
+  right: 14px;
+  bottom: 6px;
+  gap: 2px;
+}
+.cx-tools button,
+.cx-pages button {
+  padding: 4px 10px;
+  font-size: 16px;
+}
+.cx-tools button:nth-child(2) {
+  font-size: 12px;
+}
+.cx-pages {
+  font-size: 12px;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.cx-bar {
+  padding: 5px 10px 12px;
+  min-height: 48px;
+}
+.cx footer {
+  position: relative;
+  justify-content: space-between;
+  border-top: 1px solid var(--rule);
+  padding: 14px 18px;
+  color: var(--dim);
+  font-size: 12px;
+}
+.cx-key {
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.cx-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cx-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+.cx summary {
+  color: var(--ice);
+  cursor: pointer;
+}
+.cx-help {
+  flex: none;
+}
+.cx-help div {
+  position: absolute;
+  bottom: 100%;
+  right: 6px;
+  background: #10213b;
+  padding: 6px 18px;
+  max-width: min(340px, 92%);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  font-size: 14px;
+  color: #e2e9f8;
+}
+.cx-side {
+  overflow: auto;
+  background: #0c1629;
+  border-left: 1px solid var(--rule);
+  padding: 22px 16px;
+  scrollbar-width: thin;
+}
+.cx-profile {
+  padding: 0 6px;
+  overflow-wrap: anywhere;
+}
+.cx-meta,
+.cx h3 {
+  text-transform: uppercase;
+  color: var(--dim);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+}
+.cx h2 {
+  font-size: clamp(20px, 1.7vw, 27px);
+  margin: 10px 0 14px;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+}
+.cx h3 {
+  margin: 20px 6px 6px;
+  border-top: 1px solid var(--rule);
+  padding-top: 20px;
+}
+.cx-profile p,
+.cx-more {
+  color: #c2cee0;
+  line-height: 1.57;
+  font-size: 13px;
+}
+.cx-profile:has(.cx-more[open]) p {
+  display: none;
+}
+.cx-more {
+  margin-top: 12px;
+}
+.cx-actions {
+  flex-wrap: wrap;
+}
+.cx-actions .cx-visit,
+.cx-actions a {
+  color: #051223;
+  background: var(--ice);
+  border: 0;
+  font-weight: 600;
+}
+.cx .cx-row {
+  display: flex;
+  background: transparent;
+  width: 100%;
+  padding: 10px 9px;
+  text-align: left;
+  line-height: 1.35;
+  border: 1px solid transparent;
+  gap: 10px;
+  justify-content: flex-start;
+  overflow-wrap: anywhere;
+}
+.cx-row small {
+  display: block;
+  color: var(--dim);
+  margin-top: 3px;
+  font-size: 12px;
+}
+.cx .cx-row[aria-current] {
+  background: #183345;
+  border-color: #367484;
+}
+.cx .cx-row:hover {
+  background: #152742;
+}
+@media (max-width: 860px) {
+  .cx[open] {
+    grid-template-columns: 100%;
+    grid-template-rows: auto minmax(0, 1.9fr) minmax(0, 1fr);
+  }
+  .cx header {
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 8px 10px;
+  }
+  .cx h1 {
+    font-size: 16px;
+    margin: 0 auto 0 0;
+  }
+  .cx-finder {
+    order: 1;
+    flex: 0 0 100%;
+    max-width: none;
+  }
+  .cx :is(button, a) {
+    padding: 5px 9px;
+    font-size: 13px;
+  }
+  .cx-side {
+    padding: 12px;
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .cx-toolbar {
+    padding: 5px 6px;
+    gap: 5px;
+  }
+  .cx-tools {
+    bottom: 2px;
+    right: 4px;
+  }
+  .cx-tools button {
+    padding: 0 8px;
+  }
+  .cx-bar {
+    min-height: 0;
+    padding: 3px;
+    gap: 5px;
+  }
+  .cx-status {
+    font-size: 12px;
+  }
+  .cx footer {
+    font-size: 11px;
+    padding: 5px 10px;
+  }
+  .cx-key {
+    gap: 4px 8px;
+  }
+  .cx-key span {
+    gap: 3px;
+  }
+  .cx-dot {
+    width: 6px;
+    height: 6px;
+  }
+  .cx h2 {
+    margin: 5px 0 8px;
+  }
+}
+@media (max-width: 560px) {
+  .cx header h1 {
+    order: -1;
+  }
+  .cx header > button:first-child {
+    order: 1;
+  }
+  .cx-finder {
+    flex: 1 1 60%;
+  }
+  .cx header button:last-child {
+    padding: 0 6px;
+  }
+  .cx-modes button {
+    padding: 4px 7px;
+  }
+}
+@media (max-height: 600px) {
+  .cx[open] {
+    overflow: auto;
+    grid-template-rows: auto minmax(380px, 1fr);
+  }
+  .cx-side {
+    min-height: 210px;
+  }
+}
+
+.cx-reason {
+  border-left: 2px solid var(--ice);
+  padding: 5px 12px;
+  margin: 0 6px 15px;
+  font-size: 13px;
+  color: #b9eef3;
+}

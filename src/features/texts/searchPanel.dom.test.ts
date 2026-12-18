@@ -234,7 +234,9 @@ describe('Papers in Search', () => {
   it('finds an author and opens the story that cites the paper', async () => {
     const { panel, type, onOpen } = await opened();
     await type('Abbott 2016');
-    const papers = panel.dialog.querySelector<HTMLButtonElement>('.search-scope button:last-child');
+    const papers = panel.dialog.querySelector<HTMLButtonElement>(
+      '.search-scope button:nth-child(2)',
+    );
     await vi.waitFor(() => {
       expect(papers?.textContent).toMatch(/Papers \(\d+\)/);
     });
@@ -250,7 +252,7 @@ describe('Papers in Search', () => {
 
   it('keeps the query when switching, and finds a coauthor, title or DOI', async () => {
     const { panel, type, status } = await opened();
-    panel.dialog.querySelector<HTMLButtonElement>('.search-scope button:last-child')?.click();
+    panel.dialog.querySelector<HTMLButtonElement>('.search-scope button:nth-child(2)')?.click();
     await vi.waitFor(() => {
       expect(status()).toContain('Search by author');
     });
@@ -265,5 +267,104 @@ describe('Papers in Search', () => {
     await type('Ugarit');
     panel.dialog.querySelector<HTMLButtonElement>('.search-scope button')?.click();
     expect(panel.dialog.querySelector('.search-hit')?.textContent).toContain('Ugarit');
+  });
+});
+
+it('paginates publication results, expands large reference lists and explores a paper', async () => {
+  const { panel, type } = await opened();
+  const dialog = panel.dialog;
+  dialog.querySelector<HTMLButtonElement>('.search-scope button:nth-child(2)')?.click();
+  await type('201');
+  await vi.waitFor(() => {
+    expect(dialog.querySelectorAll('.search-paper')).toHaveLength(20);
+  });
+  dialog.querySelector<HTMLButtonElement>('.search-results > li:last-child button')?.click();
+  expect(dialog.querySelectorAll('.search-paper')).toHaveLength(40);
+  await type('Teng 2023');
+  expect(dialog.querySelector('.search-paper details')?.textContent).toContain('more views');
+  dialog.querySelector<HTMLButtonElement>('.search-paper .search-graph')?.click();
+  await vi.waitFor(
+    () => {
+      expect(document.querySelector('.cx h2')?.textContent).toContain('Teng');
+    },
+    { timeout: 3000 },
+  );
+});
+
+it('shows publication matches even if no passage has those words', async () => {
+  const { panel, type, status } = await opened({
+    texts: () => Promise.resolve(indexPassages([])),
+  });
+  await type('Abbott');
+  await vi.waitFor(() => {
+    expect(status()).toContain('Choose Papers');
+  });
+  panel.dialog.querySelector<HTMLButtonElement>('.search-scope button:nth-child(2)')?.click();
+  await type('Abbo');
+  expect(panel.dialog.querySelector('.search-paper')?.textContent).toContain('No linked view');
+});
+
+it('keeps a late semantic error from replacing the active publication results', async () => {
+  localStorage.setItem(MEANING_KEY, 'on');
+  let rejectSearch: () => void = () => {
+    throw new Error('no pending query');
+  };
+  const { panel, type, status } = await opened({
+    meaning: () =>
+      Promise.resolve(
+        () =>
+          new Promise<Hit[]>((_, reject) => {
+            rejectSearch = () => {
+              reject(new Error('offline'));
+            };
+          }),
+      ),
+  });
+  await type('Abbott');
+  await paused();
+  panel.dialog.querySelector<HTMLButtonElement>('.search-scope button:nth-child(2)')?.click();
+  rejectSearch();
+  await settled();
+  expect(status()).toMatch(/^\d+ found$/);
+});
+
+it('retries the paper index on reopen without losing the search text', async () => {
+  const papers = await import('./papers');
+  const build = vi.spyOn(papers, 'paperIndex').mockImplementationOnce(() => {
+    throw new Error('unavailable');
+  });
+  try {
+    const { panel, type, status } = await opened();
+    await type('Abbott');
+    panel.dialog.querySelector<HTMLButtonElement>('.search-scope button:nth-child(2)')?.click();
+    await vi.waitFor(() => {
+      expect(status()).toContain('Could not load the papers');
+    });
+    panel.dialog.close();
+    panel.open();
+    expect(status()).toContain('Loading papers');
+    await vi.waitFor(() => {
+      expect(status()).toMatch(/^\d+ found$/);
+    });
+    expect(build).toHaveBeenCalledTimes(2);
+  } finally {
+    build.mockRestore();
+  }
+});
+
+it('updates a no-results search when paper matches arrive later', async () => {
+  const panel = createSearchPanel(
+    () => Promise.resolve(indexPassages([])),
+    () => Promise.reject(new Error('unused')),
+    vi.fn(),
+  );
+  document.body.append(panel.dialog);
+  panel.open();
+  const input = panel.dialog.querySelector('input');
+  if (!input) throw new Error('expected search input');
+  input.value = 'Abbott';
+  input.dispatchEvent(new Event('input'));
+  await vi.waitFor(() => {
+    expect(panel.dialog.querySelector('[role=status]')?.textContent).toContain('Choose Papers');
   });
 });

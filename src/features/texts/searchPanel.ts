@@ -12,6 +12,7 @@ import { searchWords, snippet, type Hit, type WordIndex } from '../../text/wordS
 import { element } from '../../ui/dom';
 import { uiIcon } from '../../ui/icons';
 import type * as Papers from './papers';
+import { launchConnections } from './connections/launcher';
 import './searchPanel.css';
 
 const KINDS: Readonly<Record<PassageKind, string>> = {
@@ -72,6 +73,7 @@ export function createSearchPanel(
   load: () => Promise<WordIndex>,
   loadMeaning: () => Promise<MeaningSearch>,
   onOpen: (anchor: Anchor) => void,
+  base = './',
 ): SearchPanel {
   const button = element(
     'button',
@@ -102,6 +104,7 @@ export function createSearchPanel(
   );
   const texts = element('button', { type: 'button', class: 'search-anchor' }, 'Texts');
   const papers = element('button', { type: 'button', class: 'search-anchor' }, 'Papers');
+  const scopes = element('div', { class: 'search-anchors search-scope' }, texts, papers);
   const dialog = element(
     'dialog',
     { class: 'famous-dialog search-dialog', 'aria-labelledby': 'search-title' },
@@ -112,7 +115,7 @@ export function createSearchPanel(
       close,
     ),
     element('div', { class: 'search-box' }, input),
-    element('div', { class: 'search-anchors search-scope' }, texts, papers),
+    scopes,
     element(
       'label',
       { class: 'search-meaning' },
@@ -138,6 +141,16 @@ export function createSearchPanel(
   let pause: ReturnType<typeof setTimeout> | null = null;
   meaningBox.checked = remembered();
 
+  const connections = launchConnections(
+    dialog,
+    base,
+    open,
+    onOpen,
+    () => index?.passages ?? [],
+    () => input.value,
+    status,
+  );
+  scopes.append(connections.button, connections.resume);
   function show(hits: readonly Hit[]): void {
     list.replaceChildren(
       ...hits.map(({ passage, matched }) => {
@@ -209,14 +222,20 @@ export function createSearchPanel(
       : matches.length
         ? String(matches.length) + ' found'
         : 'No matching papers.';
-    bibliography.show(list, matches, (anchor) => {
-      dialog.close();
-      onOpen(anchor);
-    });
+    bibliography.show(
+      list,
+      matches,
+      (anchor) => {
+        dialog.close();
+        onOpen(anchor);
+      },
+      connections.enter,
+    );
   }
 
   /** The word results now; the merged ones once the model answers, if the query still stands. */
   function render(): void {
+    connections.button.disabled = index === null;
     const query = input.value;
     if (pause !== null) clearTimeout(pause);
     texts.setAttribute('aria-pressed', String(!readingPapers));
