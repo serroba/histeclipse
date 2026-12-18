@@ -2,6 +2,20 @@ import raw from './exoplanets.json?raw';
 
 export interface Planet {
   name: string;
+  facility?: string;
+  telescope?: string;
+  instrument?: string;
+  spectral?: string;
+  stellarRadius?: number;
+  logLuminosity?: number;
+  age?: number;
+  rotation?: number;
+  density?: number;
+  insolation?: number;
+  inclination?: number;
+  duration?: number;
+  depth?: number;
+  velocity?: number;
   period: number | null;
   axis: number | null;
   ecc: number | null;

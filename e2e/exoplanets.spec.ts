@@ -13,9 +13,15 @@ test('Explore a planetary system, its publications and a second star @mobile', a
   await stage.getByRole('button', { name: 'Play', exact: true }).click();
   await expect(stage.locator('output')).not.toHaveText('+0.00 days');
   await stage.getByRole('button', { name: 'Pause' }).click();
+  await stage.getByRole('button', { name: 'Visit star HD 10180' }).click();
+  await expect(stage.locator('.exo-info')).toContainText('5911 K');
+  await expect(stage.locator('.exo-info')).toContainText('Parallax');
+  await expect(stage.locator('.exo-host')).toBeHidden();
+  await stage.getByRole('button', { name: 'System', exact: true }).click();
   await stage.getByLabel('Linear distances').check();
   await stage.getByRole('navigation').getByText('HD 10180 c').click();
   await expect(stage).toContainText('5.75969 days');
+  await expect(stage).toContainText('HARPS Spectrograph');
   await stage.getByText('Sources & modelling').click();
   await expect(stage.getByRole('link', { name: /NASA record/ })).toHaveAttribute(
     'href',
@@ -63,7 +69,7 @@ test('Fly from the Milky Way to a host and back through its planets @mobile @acc
   const stage = page.locator('.exo-stage');
   await expect(stage.locator('h2')).toHaveText(name);
   await expect.poll(() => new URL(page.url()).searchParams.get('exo')).toBe(id);
-  await stage.locator('nav button').nth(1).click();
+  await stage.locator('nav button').nth(2).click();
   await expect(stage.locator('h2')).not.toHaveText(name);
   const out = stage.getByRole('button', { name: 'Zoom out' });
   for (let i = 0; i < 4; i++) await out.click();

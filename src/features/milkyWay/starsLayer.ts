@@ -74,7 +74,10 @@ const VERTEX = /* glsl */ `
     float seen = absolute + 5.0 * 0.30103 * log2(lightYears / 32.615638);
     float bright = faintest - seen;
     vColour = colour;
-    vAlpha = clamp(bright / 2.5, 0.0, 1.0) * opacity;
+    // Extend the faint tail by one magnitude among the nearby systems.
+    // Keep the bright stars and the sky at the Solar System unchanged.
+    float extra = smoothstep(1.0, 10.0, length(cameraPosition) / radiiPerLy);
+    vAlpha = clamp((bright + extra) / (2.5 + extra), 0.0, 1.0) * opacity;
     gl_PointSize = clamp(1.2 + 0.7 * bright, 1.0, 7.0) * pixelRatio;
     gl_Position = projectionMatrix * eye;
     if (vAlpha <= 0.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);

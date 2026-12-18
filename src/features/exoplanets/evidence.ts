@@ -1,5 +1,6 @@
+import { hostProfile, planetProfile, type HipRow } from './profile';
 import { element } from '../../ui/dom';
-import { axis, label, references, type System, type Planet } from './catalogue';
+import { axis, label, references, type Focus, type System, type Planet } from './catalogue';
 
 function link(text: string, url: string) {
   return element('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, text);
@@ -7,26 +8,6 @@ function link(text: string, url: string) {
 function paper(role: string, index: number | null) {
   const ref = index === null ? undefined : references[index];
   return ref ? element('p', {}, role + ' · ', link(...ref)) : element('span');
-}
-
-function record(p: Planet) {
-  const values = element('dl');
-  const add = (name: string, value: string) => {
-    values.append(element('dt', {}, name), element('dd', {}, value));
-  };
-  add('Discovery', p.year + ' · ' + p.method);
-  if (p.period !== null) add('Period', String(p.period) + ' days');
-  if (axis(p) !== null)
-    add(
-      'Semimajor axis',
-      String(Number(axis(p)?.toPrecision(5))) + ' AU' + (p.axis === null ? ' (calculated)' : ''),
-    );
-  if (p.ecc !== null) add('Eccentricity', String(p.ecc));
-  if (p.mass !== null) add(p.minimum ? 'Minimum mass' : 'Mass', String(p.mass) + ' Jupiter masses');
-  if (p.radius !== null) add('Radius', String(p.radius) + ' Jupiter radii');
-  if (p.temp !== null) add('Equilibrium', String(p.temp) + ' K');
-  if (p.stellarTemp !== null) add('Host star', String(p.stellarTemp) + ' K');
-  return values;
 }
 
 function notes(p: Planet) {
@@ -58,20 +39,51 @@ function publication(p: Planet) {
   );
 }
 
-export function facts(system: System, p: Planet | null): HTMLElement {
+function bodyKind(system: System, p: Planet | null) {
+  return p
+    ? p.disputed
+      ? 'Disputed companion'
+      : 'Companion'
+    : system.planets.some((body) => body.binary)
+      ? 'Host star · circumbinary system'
+      : 'Host star';
+}
+
+export function facts(system: System, focus: Focus, row: HipRow): HTMLElement {
+  const p = focus === 'star' ? null : focus;
   const title = element('h2', {}, p?.name ?? system.name);
   const summary = element(
     'p',
     {},
-    label(system) + ' · ' + (3261.563777 / system.parallax).toFixed(1) + ' ly',
+    (p ? label(system) : label(system).slice(system.name.length + 3)) +
+      ' · ' +
+      (3261.563777 / system.parallax).toFixed(1) +
+      ' ly',
   );
-  const box = element('section', { class: 'exo-info' }, title, summary);
+  const box = element(
+    'section',
+    { class: 'exo-info' },
+    element('div', { class: 'exo-kind' }, bodyKind(system, p)),
+    title,
+    summary,
+  );
   if (p) {
-    box.append(record(p), element('p', { class: 'exo-note' }, notes(p)));
+    box.append(...planetProfile(p), element('p', { class: 'exo-note' }, notes(p)));
   } else {
     const list = system.planets;
     const text = list.length === 1 ? '1 companion' : String(list.length) + ' companions';
-    box.append(element('p', {}, text + ' · Select a world to visit it.'));
+    const { best, sky } = hostProfile(system, row);
+    box.append(element('p', {}, text), best.values);
+    if (best.values.childElementCount) box.append(paper('Stellar data', best.p.stellar));
+    box.append(element('h3', {}, 'Hipparcos · J2000'), sky);
+    if (best.p.binary)
+      box.append(
+        element(
+          'p',
+          { class: 'exo-note' },
+          'The central light represents a stellar pair. Stellar values refer to the catalogued host.',
+        ),
+      );
     const flags = [...new Set(list.map(notes).filter(Boolean))];
     if (flags.length)
       box.append(
@@ -84,6 +96,11 @@ export function facts(system: System, p: Planet | null): HTMLElement {
         ),
       );
   }
+  box.append(sources(system, p));
+  return box;
+}
+
+function sources(system: System, p: Planet | null) {
   const credits = element(
     'details',
     {},
@@ -91,7 +108,7 @@ export function facts(system: System, p: Planet | null): HTMLElement {
     element(
       'p',
       {},
-      'Orbits share an illustrative plane and orientation. Positions use published periods and periastron times where available. The model omits gravitational interactions. Sizes, colours and textures are illustrative.',
+      'Orbits share an illustrative plane and orientation. Positions use published periods and periastron times where available. The model omits gravitational interactions. Sizes, colours and textures are illustrative. The star uses Hipparcos colour where available and simulated granulation.',
     ),
     element(
       'p',
@@ -119,6 +136,16 @@ export function facts(system: System, p: Planet | null): HTMLElement {
       ' · Gaia aliases and candidate checks.',
     ),
   );
-  summary.after(credits);
-  return box;
+  credits.append(
+    element(
+      'p',
+      {},
+      link(
+        'NASA field definitions',
+        'https://exoplanetarchive.ipac.caltech.edu/docs/API_PS_columns.html',
+      ),
+      ' · Only available values from the default solutions are shown. Equilibrium temperature is a model estimate. Minimum mass depends on orbital inclination.',
+    ),
+  );
+  return credits;
 }

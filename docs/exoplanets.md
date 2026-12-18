@@ -6,7 +6,11 @@ The markers use the same Hipparcos coordinates and J2000 transformation as the n
 
 Open **Explore → Space → Exoplanets**, or choose **Explore this system** on a featured Gaia host. The first view opens HD 10180. Search by host, HIP number, Gaia alias or planet. Select a planet to orbit it, drag to change direction, pinch or scroll to zoom, and choose **System** to see all companions. **Solar System** or Escape restores the prior view.
 
-The link records the host and optional companion, for example `?exo=43587~55%20Cnc%20e`. Playback starts at the simulator date. Its offset in days, camera angle and zoom stay local to this visit. The slider spans one period of the selected companion or the longest available period in the system. The period is in Earth days.
+Select the central star or its ★ button for a close-up, for example `?exo=7599~star`. Its colour comes from the nearby star layer and its granulation and darkening at the edge are illustrative. The star card shows Hipparcos sky coordinates, parallax, apparent magnitude and available colour alongside NASA stellar parameters. Where several default solutions describe the host, the card uses the one with the most populated stellar fields, breaking ties by companion name. Luminosity is converted from log₁₀ solar units. A star in a multiple system may share a Hipparcos entry with other components.
+
+Planet cards include discovery equipment, orbital and physical properties, transit measurements, and the radial velocity semi-amplitude where available. Missing values and limits are omitted. Published values are shown without uncertainty intervals. See the linked papers for uncertainties and alternate solutions.
+
+The link records the host and optional star or companion, for example `?exo=43587~55%20Cnc%20e`. Playback starts at the simulator date. Its offset in days, camera angle and zoom stay local to this visit. The slider spans one period of the selected companion or the longest available period in the system. The period is in Earth days.
 
 ## Data and credits
 
@@ -29,6 +33,12 @@ Raw files are in `~/histeclipse-cache/gaia-dr4/raw` on muse. The pipeline checks
 
 ```sql
 select pl_name,hostname,hip_name,pl_orbper,pl_orbperlim,pl_orbsmax,pl_orbsmaxlim,pl_orbeccen,pl_orbeccenlim,pl_bmassj,pl_bmassjlim,pl_bmassprov,pl_radj,pl_radjlim,pl_eqt,pl_eqtlim,st_teff,st_mass,st_lum,pl_orbtper,pl_orbtperlim,pl_refname,st_refname,disc_refname,discoverymethod,disc_year,sy_snum,cb_flag,pl_controv_flag from ps where default_flag=1 and hip_name is not null
+```
+
+The additional `body-profiles.csv` export uses the same TAP service and date. The pipeline requires matching identifiers, references and common values for every imported row.
+
+```sql
+select pl_name,hostname,hip_name,pl_refname,st_refname,disc_facility,disc_telescope,disc_instrument,st_spectype,st_teff,st_tefflim,st_mass,st_masslim,st_rad,st_radlim,st_lum,st_lumlim,st_age,st_agelim,st_rotp,st_rotplim,pl_dens,pl_denslim,pl_insol,pl_insollim,pl_orbincl,pl_orbincllim,pl_trandur,pl_trandurlim,pl_trandep,pl_trandeplim,pl_rvamp,pl_rvamplim from ps where default_flag=1 and hip_name is not null
 ```
 
 From the project root with the snapshot directory available as RAW, run

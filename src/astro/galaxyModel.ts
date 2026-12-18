@@ -15,7 +15,7 @@
  *   19 pc scale height they find for young massive stars.
  *
  * The discs, the bulge and the bar get points in proportion to their stellar masses, so each
- * point stands for about a million Suns; the young stars are drawn many times more numerous
+ * point stands for about 590,000 Suns; the young stars are drawn many times more numerous
  * than their mass, for they far outshine it.
  *
  * In time, each disc star goes round at the speed of the rotation curve where it is: flat at
@@ -58,8 +58,8 @@ const MASSES = { thin: 35, thick: 6, bulge: 15, bar: 10 } as const;
 /** The superthin bar's share of the bar's mass (3 of 10 × 10⁹ Suns). */
 const SUPERTHIN_SHARE = 0.3;
 /** Points per 10⁹ Suns, and the young stars along the arms. */
-const PER_BILLION = 850;
-const YOUNG_POINTS = 9000;
+const PER_BILLION = 1700;
+const YOUNG_POINTS = 18_000;
 /** How far out the discs are drawn, kpc: their exponentials have fallen to almost nothing. */
 const DISC_EDGE = 20;
 

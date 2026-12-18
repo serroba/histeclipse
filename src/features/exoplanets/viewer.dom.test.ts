@@ -6,6 +6,7 @@ import { holdStar } from '../../ui/starArrival';
 import { createStore } from '../../state/store';
 import { defaultViewState } from '../../state/viewState';
 import { systems } from './catalogue';
+import type { HipRow } from './profile';
 import { facts } from './evidence';
 import { mountExoplanets } from './index';
 
@@ -64,6 +65,14 @@ it('navigates between hosts and worlds, moves the clock and releases the scene o
   Object.defineProperties(labels, { clientWidth: { value: 800 }, clientHeight: { value: 500 } });
   tick();
   expect(gpu.draw).toHaveBeenCalled();
+  stage.querySelector<HTMLButtonElement>('.exo-host')?.click();
+  tick();
+  expect(store.get().exo).toBe('7599~star');
+  expect(stage.textContent).toContain('5911 K');
+  expect(stage.textContent).toContain('1.109 × Sun');
+  expect(labels.hidden).toBe(true);
+  stage.querySelector<HTMLButtonElement>('nav button')?.click();
+  tick();
   stage.querySelector<HTMLButtonElement>('.exo-marker')?.click();
   tick();
   expect(labels.hidden).toBe(true);
@@ -126,7 +135,9 @@ it('keeps discovery records, uncertain detections and missing periods visible', 
         !planet.binary
       )
         continue;
-      const card = facts(system, planet);
+      const row = nearby.stars[system.index];
+      if (!row) throw new Error('Missing Hipparcos row');
+      const card = facts(system, planet, row as HipRow);
       expect(card.textContent).toContain('NASA record for ' + planet.name);
       if (planet.period === null) expect(card.textContent).toContain('marker stays fixed');
       if (planet.disputed) expect(card.textContent).toContain('controversial');
@@ -151,7 +162,7 @@ it('stops playback when the next companion lacks a period and preserves its evid
   expect(stage.textContent).toContain('1 companion');
   expect(stage.textContent).toContain('The marker stays fixed');
   expect(play?.disabled).toBe(true);
-  stage.querySelector<HTMLButtonElement>('nav button:nth-child(2)')?.click();
+  stage.querySelector<HTMLButtonElement>('nav button:last-child')?.click();
   expect(store.get().exo).toBe('30034~AB Pic b');
   expect(stage.textContent).toContain('Unknown eccentricity');
   expect(play?.textContent).toBe('Play');
@@ -222,3 +233,17 @@ it('reveals the error instead of keeping the failed visit invisible', async () =
   expect(stage.classList.contains('approaching')).toBe(false);
   stage.dispatchEvent(new Event('cancel'));
 });
+
+it('renders sourced cards for the complete catalogue without missing-value placeholders', () => {
+  for (const system of systems) {
+    const row = nearby.stars[system.index] as HipRow;
+    for (const body of ['star' as const, ...system.planets]) {
+      const card = facts(system, body, row);
+      const name = body === 'star' ? system.name : body.name;
+      expect(card.querySelector('h2')?.textContent).toBe(name);
+      expect(card.textContent).not.toMatch(/NaN|Infinity|undefined|null/);
+      expect(card.textContent).toContain(body === 'star' ? 'Parallax' : 'Discovery · ' + body.year);
+      expect(card.querySelector('details a')?.getAttribute('href')).toMatch(/^https:/);
+    }
+  }
+}, 15000);
