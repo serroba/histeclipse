@@ -284,7 +284,13 @@ it('retains reported image rights and local files for the published plates', () 
     const src = article.querySelector('img')?.getAttribute('src') ?? '';
     if (!src.startsWith('https://'))
       expect(readFileSync(src).subarray(0, 2).toString('hex')).toBe('ffd8');
-    expect(article.querySelector('small a')?.getAttribute('href')).toContain('creativecommons.org');
+    if (!src.startsWith('https://'))
+      expect(article.querySelector('small a')?.getAttribute('href')).toMatch(
+        /^https:\/\/doi\.org\/10\./,
+      );
+    expect(article.querySelector('small a:last-child')?.getAttribute('href')).toContain(
+      'creativecommons.org',
+    );
     expect(article.querySelector('small')?.textContent).toContain('CC BY');
     expect(article.textContent).not.toContain('undefined');
   }

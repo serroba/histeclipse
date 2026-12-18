@@ -18,7 +18,20 @@ const regions: Readonly<Record<string, string>> = {
 
 export function galleryHits(base: string): Hit[] {
   return gallery.map(
-    ({ code, genus, title, id, note, file, page, author, license, terms, region: locality }) => {
+    ({
+      code,
+      genus,
+      title,
+      id,
+      note,
+      file,
+      page,
+      author,
+      doi,
+      license,
+      terms,
+      region: locality,
+    }) => {
       const place = places.find((p) => p.codes.includes(code));
       const holder = collections[code] ?? place?.name ?? code;
       const city = place?.city ?? '';
@@ -51,7 +64,13 @@ export function galleryHits(base: string): Hit[] {
               credit,
               label: remote ? 'Wikimedia Commons ↗' : 'Published figure ↗',
             }),
-            element('small', {}, author + ' · ', sourceLink(terms, license)),
+            element(
+              'small',
+              {},
+              doi !== undefined ? sourceLink('https://doi.org/' + doi, author) : author,
+              ' · ',
+              sourceLink(terms, license),
+            ),
             element('p', {}, holder + ' · ' + city),
             element('small', {}, locality ?? 'Collection country · ' + region),
           );
