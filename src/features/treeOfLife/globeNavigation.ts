@@ -1,6 +1,6 @@
 import { wrap } from '../../atlas/world';
 import { element } from '../../ui/dom';
-import { gestures } from './lineagesInput';
+import { gestures } from '../../ui/orbitGestures';
 import type { Camera } from './lineageWorld';
 import type { Place } from '../../data/lineages';
 

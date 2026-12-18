@@ -1,0 +1,380 @@
+import { element } from '../../../ui/dom';
+import type { Anchor, Passage } from '../../../text/passages';
+import { loadPassageVectors, type PassageVectors } from '../../../text/meaning';
+import { buildGraph, finder, type Vertex } from './graph';
+import { branches, dates, route, similar, surprise, type Mode } from './paths';
+import { journey, neighbourhood, timeline } from './layout';
+import { button, stage } from './stage';
+import { modes, search, key } from './controls';
+import { choices, listOf, pages, pathChoices, profile } from './inspector';
+import './connections.css';
+
+const hints: Record<Mode, string> = {
+  Universe: 'Drag to orbit. Select a point to explore its connections.',
+  Evidence: 'Only direct citations and their destinations.',
+  People: 'Names on publications within two steps. Matching names may belong to different people.',
+  Time: 'Nearby dated views, oldest first. Spacing shows order. Ma means millions of years ago.',
+};
+interface State {
+  node: Vertex;
+  mode: Mode;
+  offset: number;
+  path: Vertex[];
+}
+interface Options {
+  base: string;
+  passages: readonly Passage[];
+  visit: (anchor: Anchor) => void;
+  back: () => void;
+}
+export interface Workspace {
+  open(query: string, id?: string): void;
+  resume(): void;
+}
+
+function first(graph: ReturnType<typeof buildGraph>): Vertex {
+  const start = graph.get('why:extinctions') ?? graph.values().next().value;
+  if (!start) throw new Error('Empty graph');
+  return start;
+}
+export function workspace(options: Options): Workspace {
+  return new Explorer(options);
+}
+class Explorer implements Workspace {
+  private readonly options: Options;
+  private readonly graph: ReturnType<typeof buildGraph>;
+  private readonly find: ReturnType<typeof finder>;
+  private readonly close = (): void => {
+    this.dialog.close();
+  };
+  private readonly back = (): void => {
+    this.close();
+    this.options.back();
+  };
+  private readonly visit = (anchor: Anchor): void => {
+    this.close();
+    this.options.visit(anchor);
+  };
+  private readonly pause = (): void => {
+    window.clearInterval(this.timer);
+    this.timer = undefined;
+  };
+  private readonly undo = (): void => {
+    const before = this.history.pop();
+    if (before) this.move(before, false);
+  };
+  private readonly move = (next: State, remember = true): void => {
+    this.pause();
+    if (remember) this.history.push(this.state);
+    this.state = next;
+    this.targeting = false;
+    this.lookup.close();
+    this.view.reset();
+    this.side.scrollTop = 0;
+    this.render();
+  };
+  private readonly setMode = (mode: Mode): void => {
+    this.move({ node: this.state.node, mode, offset: 0, path: [] });
+  };
+  private readonly pick = (node: Vertex): void => {
+    if (this.targeting) {
+      this.select(node);
+      return;
+    }
+    if (this.state.path.includes(node)) {
+      this.step(node);
+      return;
+    }
+    if (this.state.node !== node) this.move({ node, mode: 'Universe', offset: 0, path: [] });
+  };
+  private readonly select = (node: Vertex): void => {
+    if (!this.targeting) {
+      this.pick(node);
+      return;
+    }
+    if (node === this.state.node) {
+      this.message.textContent = 'Choose a different destination.';
+      return;
+    }
+    const path = route(this.state.node, node, this.studies.checked);
+    if (!path.length) {
+      this.message.textContent = this.studies.checked
+        ? 'No study path found. Uncheck Studies only to include layers and datasets.'
+        : 'No documented path found. Choose another destination.';
+      return;
+    }
+    this.begin(path);
+  };
+  private readonly togglePath = (): void => {
+    this.pause();
+    this.targeting = !this.targeting;
+    this.lookup.box.value = '';
+    this.lookup.close();
+    if (this.targeting)
+      this.studies.checked =
+        this.state.node.kind !== 'Source' &&
+        this.state.node.links.some((l) => l.to.kind === 'Paper' || l.relation === 'citation');
+    this.render(false);
+    if (this.targeting) this.lookup.box.focus();
+  };
+  private readonly randomPath = (): void => {
+    const path = surprise(this.graph);
+    if (path.length) this.begin(path);
+    else this.message.textContent = 'No multi-step study paths are available.';
+  };
+  private readonly begin = (path: Vertex[]): void => {
+    const node = path[0];
+    if (node) this.move({ node, mode: 'Universe', offset: 0, path });
+  };
+  private readonly step = (node: Vertex): void => {
+    this.pause();
+    this.state = { ...this.state, node };
+    this.render();
+  };
+  private readonly play = (): void => {
+    if (this.timer !== undefined) {
+      this.pause();
+      this.render(false);
+      return;
+    }
+    if (this.state.node === this.state.path.at(-1))
+      this.state = { ...this.state, node: this.state.path[0] ?? this.state.node };
+    this.timer = window.setInterval(() => {
+      const next = this.state.path[this.state.path.indexOf(this.state.node) + 1];
+      if (next) this.state = { ...this.state, node: next };
+      if (!next || next === this.state.path.at(-1)) this.pause();
+      this.render();
+    }, 3000);
+    this.render(false);
+  };
+  private readonly showJourney = (animate: boolean): void => {
+    const { path, node } = this.state;
+    const i = path.indexOf(node);
+    const steps = path.length - 1;
+    this.message.textContent =
+      String(steps) +
+      (steps === 1 ? ' step' : ' steps') +
+      ' · ' +
+      (path[0]?.title ?? '') +
+      ' → ' +
+      (path.at(-1)?.title ?? '');
+    const previous = path[i - 1];
+    const relation = previous?.links.find((l) => l.to === node);
+    if (previous && relation)
+      this.side.prepend(
+        element(
+          'p',
+          { class: 'cx-reason' },
+          previous.title,
+          ' · ',
+          relation.label.toLowerCase(),
+          ' · ',
+          node.title,
+        ),
+      );
+    const before = button(
+      'Previous step',
+      () => {
+        this.step(path[i - 1] ?? node);
+      },
+      '‹',
+    );
+    before.disabled = i === 0;
+    const after = button(
+      'Next step',
+      () => {
+        this.step(path[i + 1] ?? node);
+      },
+      '›',
+    );
+    after.disabled = i === steps;
+    this.bar.append(
+      button(this.timer === undefined ? 'Play journey' : 'Pause', this.play),
+      before,
+      element('span', {}, String(i + 1) + ' / ' + String(path.length)),
+      after,
+      button('Explore here', () => {
+        this.setMode('Universe');
+      }),
+    );
+    if (animate) this.side.scrollTop = 0;
+    this.view.show(journey(node, path), animate);
+    this.side.append(
+      element('h3', {}, 'Journey'),
+      listOf(pathChoices(path), this.pick, this.view.highlight, node),
+    );
+  };
+  private readonly toggleSimilar = async (): Promise<void> => {
+    this.likeness = !this.likeness;
+    this.state = { ...this.state, offset: 0 };
+    if (this.likeness && !this.vectors && !this.pending) {
+      this.pending = true;
+      this.error = false;
+      this.render(false);
+      try {
+        this.vectors = await loadPassageVectors(
+          this.options.base + 'data/passage-vectors.bin',
+          (url) => fetch(url),
+        );
+      } catch {
+        this.error = true;
+        this.likeness = false;
+      }
+      this.pending = false;
+    }
+    if (this.dialog.open) this.render(false);
+  };
+  private readonly page = (offset: number): void => {
+    this.state = { ...this.state, offset };
+    this.side.scrollTop = 0;
+    this.render();
+  };
+  private readonly showLocal = (animate: boolean): void => {
+    const { mode, node, offset } = this.state;
+    const related =
+      mode === 'Universe' && this.likeness && this.vectors
+        ? similar(this.graph, this.options.passages, this.vectors, node)
+        : [];
+    const list = branches(node, mode, related);
+    const time = mode === 'Time';
+    const ordered = time ? dates(list) : [];
+    const count = time ? ordered.length : list.length;
+    const size = time ? 5 : 8;
+    const items = choices(mode, list, ordered, offset);
+    const scene = time
+      ? timeline(node, list, ordered.slice(offset, offset + size))
+      : neighbourhood(node, list.slice(offset, offset + size));
+    this.view.show(scene, animate);
+    if (count > size) this.bar.append(pages(count, offset, size, this.page));
+    this.message.textContent = count
+      ? hints[mode]
+      : 'No nearby matches in this view. Try Universe or search for another topic.';
+    if (mode === 'Universe' && this.options.passages.some((p) => p.id === node.id))
+      this.showSimilar(related.length);
+    this.side.append(
+      element('h3', {}, (time ? 'Dated views' : 'Connections') + ' · ' + String(count)),
+      listOf(items, this.pick, this.view.highlight),
+    );
+  };
+  private readonly showSimilar = (count: number): void => {
+    const toggle = button(
+      'Similar text',
+      () => {
+        void this.toggleSimilar();
+      },
+      this.pending ? 'Loading…' : 'Similar text',
+    );
+    toggle.setAttribute('aria-pressed', String(this.likeness));
+    toggle.disabled = this.pending;
+    this.bar.append(toggle);
+    if (this.error) this.message.textContent = 'Could not load text similarities. Try again.';
+    else if (this.likeness && !this.pending)
+      this.message.textContent = count
+        ? 'Dotted lines compare wording, independently of citations.'
+        : 'No similar texts found.';
+  };
+  private readonly render = (animate = true): void => {
+    this.previous.disabled = !this.history.length;
+    this.tabs.show(this.state.mode);
+    this.pathButton.textContent = this.targeting ? 'Cancel' : 'Find path';
+    this.pathButton.setAttribute('aria-label', this.targeting ? 'Cancel path' : 'Find path');
+    this.filter.hidden = !this.targeting;
+    this.tabs.root.hidden = this.targeting;
+    this.lookup.box.placeholder = this.targeting
+      ? 'Find a destination…'
+      : 'Find a topic, paper, name or view…';
+    this.bar.replaceChildren();
+    this.side.replaceChildren(profile(this.state.node, this.visit));
+    if (this.state.path.length) this.showJourney(animate);
+    else this.showLocal(animate);
+    if (this.targeting)
+      this.message.textContent =
+        'From ' + this.state.node.title + ' · Search for a destination or choose a point.';
+  };
+  readonly resume = (): void => {
+    if (!this.dialog.open) this.dialog.showModal();
+    this.lookup.close();
+    this.render(false);
+  };
+  readonly open = (query: string, id?: string): void => {
+    const target = id !== undefined ? this.graph.get(id) : this.find(query)[0];
+    if (!this.dialog.open) this.dialog.showModal();
+    if (target && (id !== undefined || query !== this.lastQuery || this.state.node !== target))
+      this.move({ node: target, mode: 'Universe', offset: 0, path: [] });
+    else this.render(false);
+    this.lastQuery = query;
+    this.lookup.box.value = target ? '' : query;
+    this.lookup.show();
+  };
+
+  private state: State;
+  private readonly history: State[] = [];
+  private readonly view = stage(this.pick);
+  private readonly lookup = search((q) => this.find(q), this.select);
+  private readonly tabs = modes(this.setMode);
+  private readonly side = element('aside', { class: 'cx-side', 'aria-label': 'Selection' });
+  private readonly bar = element('div', { class: 'cx-bar' });
+  private readonly message = element('div', { class: 'cx-status', role: 'status' });
+  private readonly previous = button('Previous selection', this.undo, '←');
+  private readonly pathButton = button('Find path', this.togglePath);
+  private readonly studies = element('input', { type: 'checkbox' });
+
+  private readonly filter = element('label', { class: 'cx-studies' }, this.studies, 'Studies only');
+  private readonly surpriseButton = button('Surprise me', this.randomPath);
+  private readonly header = element(
+    'header',
+    {},
+    button('Back to search', this.back, '‹ Search'),
+    element('h1', {}, 'Connections'),
+    this.lookup.root,
+    this.pathButton,
+    this.surpriseButton,
+    button('Close connections', this.close, '×'),
+  );
+  private readonly toolbar = element(
+    'div',
+    { class: 'cx-toolbar' },
+    this.previous,
+    this.tabs.root,
+    this.filter,
+  );
+  private readonly sky = element(
+    'main',
+    {},
+    this.toolbar,
+    this.message,
+    this.view.root,
+    this.bar,
+    key(),
+  );
+  private readonly dialog = element(
+    'dialog',
+    { class: 'cx', 'aria-label': 'Connections' },
+    this.header,
+    this.sky,
+    this.side,
+  );
+  private targeting = false;
+  private timer: number | undefined;
+  private vectors: PassageVectors | undefined;
+  private likeness = false;
+  private pending = false;
+  private error = false;
+  private lastQuery = '';
+
+  constructor(options: Options) {
+    this.options = options;
+    this.graph = buildGraph(options.passages);
+    this.find = finder(this.graph);
+    this.state = { node: first(this.graph), mode: 'Universe', offset: 0, path: [] };
+    this.studies.checked = true;
+    document.body.append(this.dialog);
+    this.dialog.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+    });
+    this.dialog.addEventListener('close', () => {
+      this.pause();
+      this.view.suspend();
+    });
+  }
+}

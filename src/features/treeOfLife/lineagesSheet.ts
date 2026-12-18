@@ -12,7 +12,7 @@ import { element } from '../../ui/dom';
 import { createTransport } from '../../ui/transport';
 import { drawFan, genusAtFan, litPath } from './lineagesFan';
 import { type Hover, treeWorkspace, treeControls, treeStage } from './lineagesControls';
-import { gestures } from './lineagesInput';
+import { gestures } from '../../ui/orbitGestures';
 import type { DepthView, EvidenceSources } from './depthView';
 import { worldControls, bindMap, worldCaption } from './lineageWorldControls';
 import { comparisonControl } from './pairPanel';

@@ -7,7 +7,7 @@ import { arrange, type Moment } from './lineagesTree';
 import { bindMap, worldControls, worldCaption } from './lineageWorldControls';
 import { focusLongitude, terrainPainter } from './lineageWorld';
 import { reliefCache } from './lineageRelief';
-import { gestures } from './lineagesInput';
+import { gestures } from '../../ui/orbitGestures';
 
 afterEach(() => {
   vi.useRealTimers();
