@@ -128,6 +128,16 @@ export class EarthSurfaces {
     return this.#deepTime;
   }
 
+  /** The elevation pair covers the overview and devices too small for native relief. */
+  setDetailView(
+    distance: number,
+    verticalFov: number,
+    pixels: number,
+    maxTextureSize: number,
+  ): void {
+    this.#detail.view(distance, verticalFov, maxTextureSize >= 3601 ? pixels : 0);
+  }
+
   /**
    * True while deep time draws today's ground under the sea of the moment (the ice ages), where
    * the relief tiles serve close up (#1016): not over another age's elevation maps, nor a sketch.

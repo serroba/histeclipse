@@ -41,6 +41,7 @@ function setup(reduced = false) {
     invalidate: vi.fn(),
   });
   const texture = new Texture();
+  earth.setDetailView(3, 40, 1080, 4096);
   const dispose = vi.spyOn(texture, 'dispose');
   vi.mocked(loadPicture).mockResolvedValue(texture);
   return { earth, uniforms, dataset, load, texture, dispose };
@@ -55,6 +56,47 @@ function delayed() {
 }
 
 const wait = (ms: number) => vi.advanceTimersByTimeAsync(ms);
+
+it('only requests resolvable relief and keeps the loaded texture through small zoom reversals', async () => {
+  const { earth, uniforms, dispose } = setup(true);
+  earth.setDetailView(4.5, 40, 1080, 4096);
+  earth.setDeepTime(at(70));
+  await wait(500);
+  earth.setDetailView(3, 40, 1080, 2048);
+  await wait(500);
+  earth.setDetailView(3, 40, 1080, 4096);
+  await wait(200);
+  earth.setDetailView(3, 40, 700, 4096);
+  await wait(500);
+  expect(loadPicture).not.toHaveBeenCalled();
+
+  earth.setDetailView(3, 40, 1080, 4096);
+  await wait(400);
+  expect(uniforms['paleoDetailMix']?.value).toBe(1);
+  earth.setDetailView(3, 40, 700, 4096);
+  expect(uniforms['paleoDetailMix']?.value).toBeCloseTo(0.5);
+  earth.setDetailView(2.5, 40, 700, 4096);
+  await wait(400);
+  expect(uniforms['paleoDetailMix']?.value).toBe(1);
+  expect(loadPicture).toHaveBeenCalledOnce();
+  earth.setDetailView(4.5, 40, 700, 4096);
+  expect(dispose).toHaveBeenCalledOnce();
+  expect(uniforms['paleoDetailMix']?.value).toBe(0);
+  expect(uniforms['paleoActive']?.value).toBe(1);
+});
+
+it('discards a native map that finishes decoding after zooming out', async () => {
+  const { earth, dataset, texture, dispose } = setup();
+  const pending = delayed();
+  vi.mocked(loadPicture).mockReturnValueOnce(pending.promise);
+  earth.setDeepTime(at(70));
+  await wait(400);
+  earth.setDetailView(4.5, 73, 1678, 4096);
+  pending.resolve(texture);
+  await wait(400);
+  expect(dispose).toHaveBeenCalledOnce();
+  expect(dataset['paleoDetail']).toBeUndefined();
+});
 
 it('waits for a settled age, fades in the native source once, and preserves the elevation pair', async () => {
   const { earth, uniforms, dataset, texture, dispose } = setup();

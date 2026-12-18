@@ -41,6 +41,7 @@ export class PaleoDetail {
   #timer: number | undefined;
   #loaded: { url: string; texture: Texture } | null = null;
   #opacity = 0;
+  #zoom = 0;
   readonly #fade = createFade((value) => {
     this.#opacity = value;
     this.#draw();
@@ -48,6 +49,18 @@ export class PaleoDetail {
 
   constructor(host: SurfaceHost) {
     this.#host = host;
+  }
+
+  /** As for the tile pyramid, estimate a cell's size from the camera's altitude
+   * and the angle per drawing-buffer pixel. Only fetch when a 0.1° cell spans
+   * a pixel. On the way out, fade the loaded map over the last quarter pixel
+   * so a small zoom reversal neither flashes nor repeats the upload. */
+  view(distance: number, verticalFov: number, pixels: number): void {
+    const pitch = (0.1 * pixels) / (verticalFov * Math.max(distance - 1, 0.001));
+    const zoom = Math.min(1, Math.max(0, (pitch - 0.75) * 4));
+    if (zoom === this.#zoom) return;
+    this.#zoom = zoom;
+    this.#update();
   }
 
   /** Stop waiting immediately on input. Only the pair actually painted can
@@ -78,9 +91,9 @@ export class PaleoDetail {
   }
 
   #update(): void {
-    const shown = this.#covers.size ? null : this.#shown;
+    const shown = this.#covers.size || !this.#zoom ? null : this.#shown;
     if (this.#loaded && this.#loaded.url !== shown?.url) this.#release();
-    if (!shown || !same(shown, this.#wanted)) {
+    if (!shown || !same(shown, this.#wanted) || (!this.#loaded && this.#zoom < 1)) {
       this.#cancel();
       return;
     }
@@ -121,7 +134,7 @@ export class PaleoDetail {
   }
 
   #draw(): void {
-    const strength = this.#opacity * (this.#shown?.weight ?? 0);
+    const strength = this.#opacity * this.#zoom * (this.#shown?.weight ?? 0);
     const { uniforms, dataset } = this.#host;
     uniforms['paleoDetailMix'] = { value: strength };
     dataset['paleoDetailMix'] = strength.toFixed(3);
