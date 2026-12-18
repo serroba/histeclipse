@@ -419,11 +419,6 @@
       "writes": ["public/data/life-stories"],
       "fetches": ["api.phylopic.org", "www.phylopic.org"]
     },
-    "python3 scripts/fossil_catalogues.py": {
-      "what": "index London and New York fossils from GBIF and the Life museum gallery",
-      "writes": ["public/data/world-fossils"],
-      "fetches": ["api.gbif.org"]
-    },
     "histeclipse-pipeline australian-fossils": {
       "what": "index Australian fossil collections and resize openly licensed photographs",
       "writes": ["public/data/australian-fossils", "public/pictures/museums-victoria"],
@@ -862,6 +857,7 @@
     }
   },
   "kept": {
+    "public/data/world-fossils": "by the site, refreshed manually with `python3 scripts/fossil_catalogues.py` from the repository root using api.gbif.org without an account and the Life museum gallery. See [collection coverage](australian-museums.md#world-collections-and-the-gobi).",
     "public/data/famous-eclipses.json": "by hand",
     "public/data/planetary-boundaries.json": "by hand",
     "public/data/telescopes.json": "by hand",
