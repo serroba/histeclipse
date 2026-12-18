@@ -159,7 +159,7 @@ function sunCard(go: GalaxyGoes): MarkerCardContent {
         run: go.solarSystem,
       },
       {
-        label: 'Explore exoplanets',
+        label: 'Zoom to nearby systems',
         explain: 'Visit other planetary systems among the Hipparcos stars.',
         run: go.exoplanets,
       },

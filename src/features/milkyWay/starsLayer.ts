@@ -10,7 +10,7 @@
 
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Points, ShaderMaterial } from 'three';
 import type { StarPoints } from '../../data/nearbyStars';
-import type { LayerFactory } from '../../globe/layerHost';
+import type { LayerFactory, LayerHost } from '../../globe/layerHost';
 
 type Triple = readonly [number, number, number];
 
@@ -97,6 +97,7 @@ const FRAGMENT = /* glsl */ `
 /** The stars in space: their Sun's J2000 km from Earth at the moment, or null for none. */
 export interface StarsInput {
   readonly sunKm: Triple;
+  readonly nearby?: boolean;
 }
 
 /** The stars' points, for these stars, ready to place. */
@@ -133,9 +134,15 @@ function starCloud(stars: StarPoints) {
  */
 export function starsLayer(
   want: () => Promise<StarPoints | null>,
+  markers?: (
+    host: LayerHost,
+    stars: StarPoints,
+    cloud: Points,
+  ) => (matrix: Points['matrix'] | null) => void,
 ): LayerFactory<StarsInput | null> {
   return (host) => {
     let cloud: ReturnType<typeof starCloud> | null = null;
+    let mark: ReturnType<NonNullable<typeof markers>> | undefined;
     let asked = false;
     let input: StarsInput | null = null;
     // Whether the stars are placed for the moment shown: none are drawn till they are.
@@ -144,9 +151,13 @@ export function starsLayer(
     function place(): void {
       const toScene = host.spaceToScene();
       placed = cloud !== null && input !== null && toScene !== null;
-      if (cloud === null || input === null || toScene === null) return;
+      if (cloud === null || input === null || toScene === null) {
+        mark?.(null);
+        return;
+      }
       cloud.points.matrix.fromArray(starsMatrix(toScene, input.sunKm));
       cloud.points.matrixWorldNeedsUpdate = true;
+      mark?.(input.nearby === true ? cloud.points.matrix : null);
     }
 
     function fade(): void {
@@ -156,6 +167,7 @@ export function starsLayer(
         void want().then((stars) => {
           if (stars === null) return;
           cloud = starCloud(stars);
+          mark = markers?.(host, stars, cloud.points);
           host.scene.add(cloud.points);
           place();
           fade();

@@ -42,3 +42,33 @@ test('Open a Gaia host in the main simulator', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(page.locator('.exo-stage')).toBeHidden();
 });
+
+test('Fly from the Milky Way to a host and back through its planets @mobile @acceptance', async ({
+  page,
+}) => {
+  test.slow();
+  await page.goto('./?t=2026-12-18T05:45Z&cam=-33.9000,151.2000,360000000000000');
+  const nearby = page.locator('.host-jump');
+  await expect(nearby).toBeVisible();
+  await nearby.click();
+  const hosts = page.locator('.host-star.named');
+  await expect(hosts.first()).toBeVisible();
+  await expect
+    .poll(() => Number(new URL(page.url()).searchParams.get('cam')?.split(',')[2]))
+    .toBeCloseTo(711986999783.6, 0);
+  const star = hosts.first();
+  const id = (await star.getAttribute('data-host'))?.split('-')[1];
+  const name = (await star.innerText()).split(' · ')[0] ?? '';
+  await star.click();
+  const stage = page.locator('.exo-stage');
+  await expect(stage.locator('h2')).toHaveText(name);
+  await expect.poll(() => new URL(page.url()).searchParams.get('exo')).toBe(id);
+  await stage.locator('nav button').nth(1).click();
+  await expect(stage.locator('h2')).not.toHaveText(name);
+  const out = stage.getByRole('button', { name: 'Zoom out' });
+  for (let i = 0; i < 4; i++) await out.click();
+  await expect(stage.locator('h2')).toHaveText(name);
+  for (let i = 0; i < 4; i++) await out.click();
+  await expect(stage).toBeHidden();
+  await expect(page.locator('[data-host="host-' + String(id) + '"]')).toBeVisible();
+});

@@ -1,6 +1,10 @@
 # Other planetary systems
 
-Open **Explore → Space → Exoplanets**, the Sun’s card in the Milky Way, or **Explore this system** on a featured Gaia host. The first view opens HD 10180. Search by host, HIP number, Gaia alias or planet. Select a planet to orbit it, drag to change direction, pinch or scroll to zoom, and choose **System** to see all companions. **Solar System** or Escape restores the prior view.
+In Orbit, zoom to the Milky Way and select **Nearby systems** beside the Sun, or zoom in manually. At 480 light-years, cyan rings mark stars with catalogue companions. The number beside each name counts companions, including disputed entries. Select a ring to fly to the system. Pick a planet, then zoom out past the normal framing to return to the system and again to return to the stars. The sky and camera angle you left are preserved. The flight switches from light-years to the system’s illustrative orbital scale.
+
+The markers use the same Hipparcos coordinates and J2000 transformation as the nearby star layer. They appear only in the present-day orbital view. Their brightness and size are navigation aids. The map limits overlapping labels, so rotate or change scale to see other hosts. The searchable catalogue includes all 759 systems.
+
+Open **Explore → Space → Exoplanets**, or choose **Explore this system** on a featured Gaia host. The first view opens HD 10180. Search by host, HIP number, Gaia alias or planet. Select a planet to orbit it, drag to change direction, pinch or scroll to zoom, and choose **System** to see all companions. **Solar System** or Escape restores the prior view.
 
 The link records the host and optional companion, for example `?exo=43587~55%20Cnc%20e`. Playback starts at the simulator date. Its offset in days, camera angle and zoom stay local to this visit. The slider spans one period of the selected companion or the longest available period in the system. The period is in Earth days.
 

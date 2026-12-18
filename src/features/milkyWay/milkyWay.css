@@ -156,3 +156,82 @@
 .figure-space-name {
   color: #a9c3ff;
 }
+
+.host-stars[hidden],
+.host-jump[hidden] {
+  display: none;
+}
+
+.host-star,
+.host-jump {
+  position: absolute;
+  pointer-events: auto;
+  cursor: pointer;
+  color: #b5f3ff;
+  font:
+    500 12px/1.3 system-ui,
+    sans-serif;
+  white-space: nowrap;
+}
+
+.host-jump {
+  transform: translate(-50%, 24px);
+  padding: 8px 14px;
+  border: 1px solid #60d2e6;
+  background: #08192af0;
+  border-radius: 20px;
+  box-shadow: 0 0 20px #51daff30;
+}
+
+.host-star {
+  top: -16px;
+  left: -16px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.host-star::before {
+  content: '';
+  display: block;
+  margin: auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid #7ae6ff;
+  background: radial-gradient(#fff 20%, #61d6ff42 45%);
+  box-shadow: 0 0 10px #51daffba;
+}
+
+.host-star span {
+  position: absolute;
+  display: none;
+  top: 50%;
+  left: 26px;
+  transform: translateY(-50%);
+  padding: 4px 6px;
+  background: #061124d9;
+  border-radius: 6px;
+}
+
+.host-star.named span,
+.host-star:is(:hover, :focus-visible) span {
+  display: block;
+}
+
+.host-star:is(:hover, :focus-visible),
+.host-jump:hover {
+  z-index: 1;
+  color: white;
+}
+
+.star-approach {
+  position: absolute;
+  pointer-events: none;
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 2%, #ffeac3 5%, #ffd69c52 14%, transparent 70%);
+}

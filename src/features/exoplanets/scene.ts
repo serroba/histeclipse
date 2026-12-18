@@ -232,7 +232,9 @@ export function createScene(
   host: HTMLElement,
   points: StarPoints,
   visit: (p: Planet) => void,
+  back: () => void,
 ): SceneView {
+  const dolly = entryCamera(host);
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
   const canvas = renderer.domElement;
   const labels = element('div', { class: 'exo-labels' });
@@ -240,7 +242,9 @@ export function createScene(
   const camera = new PerspectiveCamera(38, 1, 0.0005, 300);
   const controls = new OrbitControls(camera, canvas);
   controls.enablePan = false;
-  controls.maxDistance = 20;
+  let limit = Infinity;
+  let leaving = false;
+  controls.maxDistance = 120;
   const scene = new Scene(),
     root = new Group(),
     light = new DirectionalLight(0xfff4e5, 2.4);
@@ -252,15 +256,11 @@ export function createScene(
   let lastJD = NaN;
   controls.addEventListener('change', () => {
     lastJD = NaN;
+    leaving = camera.position.length() >= limit;
   });
   function fit() {
     lastJD = NaN;
-    const width = Math.max(1, host.clientWidth),
-      height = Math.max(1, host.clientHeight);
-    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
-    renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    camera.updateProjectionMatrix();
+    fitScene(host, camera, renderer);
   }
   const observer = new ResizeObserver(fit);
   observer.observe(host);
@@ -275,16 +275,23 @@ export function createScene(
       lastJD = NaN;
       focus = selected;
       const reach = ((focus ? 1 : model.extent) * 3.65) / Math.min(1, camera.aspect);
+      limit = reach * 2.8;
+      leaving = false;
       camera.position.set(focus ? 0.4 : 0.25, focus ? 0.3 : 1, focus ? 1 : 0.65).setLength(reach);
       controls.minDistance = focus ? 1.15 : 0.003;
       controls.update();
     },
     draw(jd) {
-      if (!model || lastJD === jd) return;
+      if (leaving) {
+        leaving = false;
+        back();
+        return;
+      }
+      if (!model || (lastJD === jd && !dolly.active())) return;
       lastJD = jd;
-      camera.updateMatrixWorld();
-      place(model, focus, jd, camera, light, labels);
-      renderer.render(scene, camera);
+      const eye = dolly.view(camera);
+      place(model, focus, jd, eye, light, labels);
+      renderer.render(scene, eye);
     },
     zoom(factor) {
       camera.position.multiplyScalar(factor);
@@ -297,6 +304,37 @@ export function createScene(
       renderer.dispose();
       renderer.forceContextLoss();
       host.replaceChildren();
+    },
+  };
+}
+
+function fitScene(host: HTMLElement, camera: PerspectiveCamera, renderer: WebGLRenderer) {
+  const width = Math.max(1, host.clientWidth),
+    height = Math.max(1, host.clientHeight);
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
+  renderer.setSize(width, height, false);
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+}
+
+// Use a separate camera during arrival so its eased distance never triggers
+// the orbit controls' zoom-out threshold. Keep the star at the same bearing.
+function entryCamera(host: HTMLElement) {
+  const stage = host.closest('.exo-stage');
+  const travelling = new PerspectiveCamera();
+  const active = () => stage?.classList.contains('arriving') === true;
+  let start: number | undefined;
+  return {
+    active,
+    view(camera: PerspectiveCamera) {
+      camera.updateMatrixWorld();
+      if (!active()) return camera;
+      if (stage?.classList.contains('approaching') === false) start ??= performance.now();
+      const t = start === undefined ? 0 : Math.min(1, (performance.now() - start) / 900);
+      travelling.copy(camera);
+      travelling.position.multiplyScalar(1 + 8 * (1 - t) ** 3);
+      travelling.updateMatrixWorld();
+      return travelling;
     },
   };
 }

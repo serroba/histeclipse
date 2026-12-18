@@ -145,3 +145,25 @@ describe('the nearby stars in the globe’s own space', () => {
     expect(stars?.visible).toBe(false);
   });
 });
+
+it('places hosts in the star cloud frame only while nearby navigation is available', async () => {
+  const { fake, camera, scene, setMap } = host();
+  camera.position.set(0, 0, 7.12e11);
+  const mark = vi.fn();
+  const markers = vi.fn(() => mark);
+  const layer = starsLayer(() => Promise.resolve(STARS), markers)(fake);
+  layer.update({ sunKm: SUN_KM, nearby: true });
+  await settle();
+  const stars = starsOf(scene);
+  expect(markers).toHaveBeenCalledWith(fake, STARS, stars);
+  expect(mark).toHaveBeenLastCalledWith(stars?.matrix);
+  layer.update({ sunKm: SUN_KM, nearby: false });
+  expect(mark).toHaveBeenLastCalledWith(null);
+  expect(stars?.visible).toBe(true);
+  layer.update({ sunKm: SUN_KM, nearby: true });
+  expect(mark).toHaveBeenLastCalledWith(stars?.matrix);
+  setMap(null);
+  layer.update({ sunKm: SUN_KM, nearby: true });
+  expect(mark).toHaveBeenLastCalledWith(null);
+  expect(stars?.visible).toBe(false);
+});
