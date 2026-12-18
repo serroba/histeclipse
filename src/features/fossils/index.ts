@@ -142,7 +142,7 @@ export const fossilsFeature = feature({
           })),
           {
             label:
-              'Search Australian museums' + (cell.genera[0] ? ' for ' + cell.genera[0][0] : ''),
+              'Search fossil collections' + (cell.genera[0] ? ' for ' + cell.genera[0][0] : ''),
             explain: 'Find collection records by name, including specimens from other sites.',
             run: () => {
               openAustralianMuseums(context, cell.genera[0]?.[0]);

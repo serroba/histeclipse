@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, expect, it, vi } from 'vitest';
 import { by, zero, mark, type Victoria } from '../data/australianFossils';
 import { atlasHits, victoriaHits } from './museumRecords';
+import { galleryHits } from './fossilGallery';
 import { sydneyGallery } from './sydneyGallery';
 import { openAustralianMuseums } from './australianMuseums';
 
@@ -36,7 +37,7 @@ it('requests only the gallery by default and keeps source, record and photo righ
   await vi.waitFor(() => {
     expect(one('[role=status]').textContent).toContain('1–12');
   });
-  expect(fetchJson).toHaveBeenCalledTimes(1);
+  expect(fetchJson).toHaveBeenCalledTimes(2);
   expect(fetchJson).toHaveBeenCalledWith('public/data/australian-fossils/illustrated.json');
   expect(one('.au-grid').textContent).toContain('McCurry');
   expect(one('.au-grid').textContent).toContain('Queensland State Archives');
@@ -53,7 +54,7 @@ it('requests only the gallery by default and keeps source, record and photo righ
   expect(tell).toHaveBeenCalledOnce();
 });
 
-it('searches by holder and catalogue number, with links for cities without indexed records', async () => {
+it('searches by holder and catalogue number, including Winton dinosaur specimens', async () => {
   openAustralianMuseums(context);
   one('button[title="Western Australian Museum"]').click();
   await vi.waitFor(() => {
@@ -62,9 +63,10 @@ it('searches by holder and catalogue number, with links for cities without index
   change('input', '66.3.65', 'input');
   expect(one('article').textContent).toContain('Potorous');
   expect(one('article a').getAttribute('href')).toMatch(/dr2289$/);
+  change('input', '', 'input');
   change('select', 'Winton');
   await vi.waitFor(() => {
-    expect(one('[role=status]').textContent).toBe('No matching records');
+    expect(one('article').textContent).toContain('Diamantinasaurus');
   });
   expect(one('aside a').textContent).toContain('Australian Age of Dinosaurs');
   one('.famous-close').click();
@@ -90,7 +92,7 @@ it('separates Sydney dinosaur exhibits from unidentified ornithopod specimens', 
   one('button[title="Australian Museum"]').click();
   change('input', 'dinosaur', 'input');
   await vi.waitFor(() => {
-    expect(one('[role=status]').textContent).toBe('1–12 of 28');
+    expect(one('[role=status]').textContent).toBe('1–12 of 32');
   });
   expect(one('article').textContent).toContain('Mounted skull');
   expect(one('article small').textContent).toContain('Matt Martyniuk');
@@ -176,12 +178,14 @@ it('keeps unillustrated records searchable and caches the full catalogue when sw
       Response.json(
         url.endsWith('atlas.json')
           ? { ...header, occurrences: [] }
-          : {
-              ...header,
-              entries: [[7, 'P 7', 0]],
-              descriptions: [['Skull', '', '', '', 'Specimen', zero]],
-              media: {},
-            },
+          : url.includes('world-fossils')
+            ? { ...header, records: [] }
+            : {
+                ...header,
+                entries: [[7, 'P 7', 0]],
+                descriptions: [['Skull', '', '', '', 'Specimen', zero]],
+                media: {},
+              },
       ),
     ),
   );
@@ -194,7 +198,7 @@ it('keeps unillustrated records searchable and caches the full catalogue when sw
   await vi.waitFor(() => {
     expect(one('article').textContent).toContain('P 7');
   });
-  expect(fetchJson).toHaveBeenCalledTimes(2);
+  expect(fetchJson).toHaveBeenCalledTimes(3);
 });
 
 it('links Australian Museum previews, enlarged images and rights to their respective sources', async () => {
@@ -239,4 +243,87 @@ it('retains a unique museum image, creator, rights and source on every Sydney ga
     );
   }
   expect(previews.size).toBe(67);
+});
+
+it('maps collections separately from Gobi localities and preserves each image credit', async () => {
+  openAustralianMuseums(context);
+  one('.au-regions button:last-child').click();
+  await vi.waitFor(
+    () => {
+      expect(one('.au-grid').textContent).toContain('Linhevenator');
+    },
+    { timeout: 5000 },
+  );
+  expect(one('article').textContent).toContain('Inner Mongolia, China');
+  expect(one('[role=status]').textContent).toContain('of 28');
+  expect(one('article img').getAttribute('src')).toContain('3168428-1.jpg');
+  expect(one('article .source-direct').getAttribute('href')).toContain(
+    'PMC3168428/#pone-0022916-g001',
+  );
+  expect(one('article small').textContent).toMatch(/^Xu .*Fig\. 1/);
+  one('button[title="American Museum of Natural History"]').click();
+  await vi.waitFor(() => {
+    expect(one('article').textContent).toContain('Velociraptor');
+  });
+  expect(one('article').textContent).toContain('AMNH 6515');
+  expect(one('article .source-direct').getAttribute('href')).toContain('commons.wikimedia.org');
+  change('input', 'PV R 37610', 'input');
+  change('select', 'London');
+  await vi.waitFor(() => {
+    expect(one('article').textContent).toContain('Estesia');
+  });
+  expect(one('article').textContent).toContain('Mongolia');
+  expect(one('article h3 a').getAttribute('href')).toContain('data.nhm.ac.uk/object/');
+  one('.au-regions button:first-child').click();
+  expect(one('button[title="Australian Museum"]').hidden).toBe(false);
+});
+
+it('retains reported image rights and local files for the published plates', () => {
+  for (const hit of galleryHits('public/')) {
+    const article = hit.render();
+    const src = article.querySelector('img')?.getAttribute('src') ?? '';
+    if (!src.startsWith('https://'))
+      expect(readFileSync(src).subarray(0, 2).toString('hex')).toBe('ffd8');
+    if (!src.startsWith('https://'))
+      expect(article.querySelector('small a')?.getAttribute('href')).toMatch(
+        /^https:\/\/doi\.org\/10\./,
+      );
+    expect(article.querySelector('small a:last-child')?.getAttribute('href')).toContain(
+      'creativecommons.org',
+    );
+    expect(article.querySelector('small')?.textContent).toContain('CC BY');
+    expect(article.textContent).not.toContain('undefined');
+  }
+});
+
+it('opens regional collection sources and distinguishes replicas', async () => {
+  openAustralianMuseums(context);
+  one('button[title="Age of Fishes Museum"]').click();
+  await vi.waitFor(() => {
+    expect(one('.au-grid').textContent).toContain('F.96903');
+  });
+  expect(one('article h3 a').getAttribute('href')).toContain('canowindra-fish-fossils-case');
+  one('button[title="Flinders Discovery Centre"]').click();
+  await vi.waitFor(() => {
+    expect(one('article').textContent).toContain('replica');
+  });
+  one('.au-regions button:nth-child(2)').click();
+  expect(one('.au-directory').textContent).toContain('Ulaanbaatar');
+  one('.au-regions button:first-child').click();
+  expect(one('.au-directory').textContent).toContain('Hughenden');
+});
+
+it('separates New York photo rights from the two catalogue licences', async () => {
+  openAustralianMuseums(context);
+  change('select', 'New York');
+  change('input', 'Healdia cuneata', 'input');
+  await vi.waitFor(() => {
+    expect(one('.au-grid').textContent).toContain('CC BY-NC-SA 4.0');
+  });
+  expect(one('article').textContent).toContain('Data CC0');
+  expect(one('article .source-direct').getAttribute('href')).toContain('gbif.org/occurrence/');
+  change('input', 'Ammonites Colorado', 'input');
+  await vi.waitFor(() => {
+    expect(one('.au-grid').textContent).toContain('Data CC BY-NC 4.0');
+  });
 });

@@ -1222,6 +1222,15 @@
       "files": [
         "ways-of-life.json"
       ]
+    },
+    {
+      "id": "world-fossils",
+      "title": "London and New York fossil collections",
+      "schema": "world-fossils.schema.json",
+      "files": [
+        "world-fossils/catalogue.json",
+        "world-fossils/illustrated.json"
+      ]
     }
   ]
 }

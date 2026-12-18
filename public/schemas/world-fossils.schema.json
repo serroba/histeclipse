@@ -1,0 +1,135 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "London and New York fossil collections",
+  "description": "GBIF fossils from NHMUK and AMNH. Image rows list the GBIF media hash, creator or rights holder and the Creative Commons licence code (version 4.0).",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "records": {
+      "description": "Museum, GBIF occurrence, catalogue, display name, genus, reported area, geology, museum object UUID and image metadata.",
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": [
+          {
+            "enum": [
+              "NHMUK",
+              "AMNH-FI",
+              "AMNH-WIS"
+            ],
+            "type": "string",
+            "title": "dataset"
+          },
+          {
+            "type": "integer",
+            "minimum": 1,
+            "title": "occurrence"
+          },
+          {
+            "type": "string",
+            "title": "catalogue"
+          },
+          {
+            "type": "string",
+            "title": "name"
+          },
+          {
+            "type": "string",
+            "title": "genus"
+          },
+          {
+            "type": "string",
+            "title": "area"
+          },
+          {
+            "type": "string",
+            "title": "geology"
+          },
+          {
+            "anyOf": [
+              {
+                "const": ""
+              },
+              {
+                "type": "string",
+                "format": "uuid"
+              }
+            ],
+            "title": "object"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{32}$",
+                  "title": "hash"
+                },
+                {
+                  "type": "string",
+                  "title": "creator"
+                },
+                {
+                  "enum": [
+                    "by",
+                    "by-nc-sa"
+                  ],
+                  "type": "string",
+                  "title": "licence"
+                }
+              ],
+              "minItems": 3,
+              "additionalItems": false
+            },
+            "title": "images"
+          }
+        ],
+        "minItems": 9,
+        "additionalItems": false
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "records"
+  ],
+  "additionalProperties": false
+}

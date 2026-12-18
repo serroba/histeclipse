@@ -181,3 +181,4 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 - `public/data/passages.json`: by the site, from its own texts (src/features/texts/passages.build.test.ts)
 - `public/data/planetary-boundaries.json`: by hand
 - `public/data/telescopes.json`: by hand
+- `public/data/world-fossils`: by the site, refreshed manually with `python3 scripts/fossil_catalogues.py` from the repository root using api.gbif.org without an account and the Life museum gallery. See [collection coverage](australian-museums.md#world-collections-and-the-gobi).

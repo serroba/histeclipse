@@ -197,3 +197,51 @@
   color: var(--accent);
   cursor: pointer;
 }
+
+.au-regions,
+.au-directory {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.au-regions button,
+.au-directory button {
+  color: var(--ink);
+  background: #152337;
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
+  font: inherit;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+.au-regions button[aria-pressed='true'],
+.au-directory button:hover {
+  color: #0a1020;
+  background: var(--accent);
+}
+.au-map button[hidden] {
+  display: none;
+}
+.au-map.au-world {
+  width: 100%;
+  aspect-ratio: 2;
+  background-image: url('./collectionWorld.svg');
+}
+.au-map .compact span {
+  display: none;
+}
+.au-map .compact:hover,
+.au-map .compact:focus-visible {
+  z-index: 3;
+}
+.au-map .compact:hover span,
+.au-map .compact:focus-visible span {
+  display: block;
+  right: 0;
+}
+.au-map.au-world .compact {
+  width: 7px;
+  height: 7px;
+  border-width: 1px;
+}

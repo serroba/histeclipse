@@ -1,3 +1,6 @@
+import { WorldFossilsSchema } from '../data/worldFossils';
+import { worldHits } from './worldRecords';
+import { galleryHits, regionalHits } from './fossilGallery';
 import { dinosaurDisplays, dinosaurSpecimens } from './sydneyDinosaurs';
 import { sydneyGallery, sydneyHoldings } from './sydneyGallery';
 import { sydneyFossils } from './sydneyFossils';
@@ -47,13 +50,13 @@ function controls() {
   const grid = element('div', { class: 'au-grid' });
   const close = element(
     'button',
-    { type: 'button', class: 'famous-close', 'aria-label': 'Close Australian museums' },
+    { type: 'button', class: 'famous-close', 'aria-label': 'Close Fossil collections' },
     '×',
   );
   const dialog = element(
     'dialog',
-    { class: 'famous-dialog au-museums', 'aria-label': 'Australian museums' },
-    element('header', { class: 'famous-header' }, element('h2', {}, 'Australian museums'), close),
+    { class: 'famous-dialog au-museums', 'aria-label': 'Fossil collections' },
+    element('header', { class: 'famous-header' }, element('h2', {}, 'Fossil collections'), close),
   );
   close.addEventListener('click', () => {
     dialog.close();
@@ -141,9 +144,12 @@ function sources(context: Context) {
   function records(file: string): Promise<Hit[]> {
     const cached = cache.get(file);
     if (cached) return cached;
-    const url = path + file + '.json';
-    const pending =
-      file === 'atlas'
+    const world = file.startsWith('world-');
+    const url =
+      (world ? context.base + 'data/world-fossils/' + file.slice(6) : path + file) + '.json';
+    const pending = world
+      ? getJson(context.fetchJson, url, WorldFossilsSchema).then(worldHits)
+      : file === 'atlas'
         ? getJson(context.fetchJson, url, AustralianAtlasSchema).then(atlasHits)
         : getJson(context.fetchJson, url, AustralianFossilsSchema).then((data) =>
             victoriaHits(data, context.base),
@@ -153,6 +159,26 @@ function sources(context: Context) {
   }
 
   return { records, cache };
+}
+
+function batchesFor(
+  base: string,
+  place: (typeof places)[number] | undefined,
+  all: boolean,
+  records: (file: string) => Promise<Hit[]>,
+): Promise<Hit[]>[] {
+  const include = (code: string): boolean => !place || place.codes.includes(code);
+  const batches: Promise<Hit[]>[] = [];
+  if (include('AM')) batches.push(Promise.resolve([...sydneyFossils(base), ...dinosaurDisplays()]));
+  if (include('QM')) batches.push(Promise.resolve([brisbaneTrilobite()]));
+  if (include('AM')) batches.push(Promise.resolve(sydneyRecords(all)));
+  batches.push(Promise.resolve(galleryHits(base)));
+  if (all && (!place || place.lat < 0))
+    batches.push(Promise.resolve(regionalHits()), records('atlas'));
+  if (include('NMV')) batches.push(records(all ? 'catalogue' : 'illustrated'));
+  if (include('AMNH') || include('NHMUK'))
+    batches.push(records(all ? 'world-catalogue' : 'world-illustrated'));
+  return batches;
 }
 
 /** The full Victoria catalogue is only requested for searches beyond the illustrated records. */
@@ -170,15 +196,7 @@ export function openAustralianMuseums(
     const current = ++generation;
     const place = places.find((p) => p.city === city.value);
     map.show(place);
-    const include = (code: string): boolean => !place || place.codes.includes(code);
-    const all = filter.value === 'all';
-    const batches: Promise<Hit[]>[] = [];
-    if (include('AM'))
-      batches.push(Promise.resolve([...sydneyFossils(context.base), ...dinosaurDisplays()]));
-    if (include('QM')) batches.push(Promise.resolve([brisbaneTrilobite()]));
-    if (include('AM')) batches.push(Promise.resolve(sydneyRecords(all)));
-    if (all && (!place || place.codes.length > 0)) batches.push(records('atlas'));
-    if (include('NMV')) batches.push(records(all ? 'catalogue' : 'illustrated'));
+    const batches = batchesFor(context.base, place, filter.value === 'all', records);
     set([]);
     retry.hidden = true;
     status.textContent = 'Loading collections…';
@@ -186,7 +204,9 @@ export function openAustralianMuseums(
       if (current !== generation || !dialog.open) return;
       set(
         results.flatMap((result) =>
-          result.status === 'fulfilled' ? result.value.filter((hit) => include(hit.code)) : [],
+          result.status === 'fulfilled'
+            ? result.value.filter((hit) => !place || place.codes.includes(hit.code))
+            : [],
         ),
       );
       if (results.some((result) => result.status === 'rejected')) {
@@ -195,18 +215,28 @@ export function openAustralianMuseums(
       }
     });
   }
-  const map = museumMap((place) => {
-    city.value = place.city;
-    filter.value =
-      place.codes.includes('NMV') || place.codes.includes('AM') || place.codes.includes('QM')
-        ? 'photos'
-        : 'all';
-    load();
-  });
+  const map = museumMap(
+    (place) => {
+      city.value = place.city;
+      if (search.value === 'Gobi Desert') search.value = '';
+      filter.value =
+        place.codes.includes('NMV') || place.codes.includes('AM') || place.codes.includes('QM')
+          ? 'photos'
+          : 'all';
+      load();
+    },
+    () => {
+      city.value = '';
+      search.value = 'Gobi Desert';
+      filter.value = 'photos';
+      load();
+    },
+  );
   search.value = query;
   if (query) filter.value = 'all';
 
   city.addEventListener('change', () => {
+    if (search.value === 'Gobi Desert') search.value = '';
     filter.value = 'all';
     load();
   });
