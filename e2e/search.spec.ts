@@ -245,3 +245,19 @@ test('a reader searches for an animal and its story opens (#1436) @acceptance', 
   });
   expect(problems).toEqual([]);
 });
+
+test('a paper leads to its simulation @mobile', async ({ page }) => {
+  await page.goto('./?cam=0,0,3');
+  await globeRendered(page);
+  await page.getByRole('button', { name: 'Search the texts' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Search' });
+  await dialog.getByRole('searchbox').fill('Abbott 2016');
+  await dialog.getByRole('button', { name: /^Papers/ }).click();
+  const study = dialog.locator('.search-paper').first();
+  await expect(study).toContainText('Observation of Gravitational Waves');
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await study.getByRole('button', { name: /GW150914/ }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(/wave=gw150914/);
+  await expect(page.getByRole('button', { name: 'The source', pressed: true })).toBeVisible();
+});

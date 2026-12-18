@@ -8,6 +8,7 @@ import { Raycaster, Vector2, type Camera, type Mesh } from 'three';
 
 import type { Body, GeoPoint, Viewpoint } from '../state/viewState';
 import { vectorToGeo } from './geo';
+import { bendOf } from './earthBend';
 
 /** A press that moves less than this (pixels) is a click on a body, not a drag. */
 const CLICK_SLOP_PIXELS = 6;
@@ -98,6 +99,12 @@ export class Picking {
     for (const listener of this.#bodyClick) listener(body);
   }
 
+  /** Flat Earth supplies geographic coordinates directly, without a sphere raycast. */
+  pickGround(place: GeoPoint | null): void {
+    if (place) for (const listener of this.#place) listener(place);
+    else for (const listener of this.#emptyTap) listener(undefined);
+  }
+
   /** Taps on `[data-pick]` inside `layer` reach the marker-pick listeners. */
   pickable(layer: HTMLElement): void {
     layer.addEventListener('click', (event) => {
@@ -123,7 +130,8 @@ export class Picking {
     if (this.#press === null) return;
     const far = this.#movedFar(event);
     this.#press = null;
-    if (far) return;
+    // The mesh's CPU geometry cannot be raycast while the shader is bending it.
+    if (far || bendOf(this.#world.camera)) return;
     const { canvas, camera, meshes } = this.#world;
     const bounds = canvas.getBoundingClientRect();
     this.#raycaster.setFromCamera(
@@ -148,7 +156,7 @@ export class Picking {
       // On the Earth already in view, a tap picks the place to stand.
       const { x, y, z } = meshes.earth.worldToLocal(hit.point.clone());
       const place = vectorToGeo([x, y, z]);
-      for (const listener of this.#place) listener(place);
+      this.pickGround(place);
       return;
     }
     if (body !== undefined) {
@@ -156,6 +164,6 @@ export class Picking {
       return;
     }
     // Markers are HTML on top of the canvas, so a tap here missed them too.
-    for (const listener of this.#emptyTap) listener(undefined);
+    this.pickGround(null);
   }
 }

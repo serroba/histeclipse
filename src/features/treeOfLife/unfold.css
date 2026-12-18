@@ -161,6 +161,7 @@
 }
 .fossil-entry:not(.in-flight) .unfold-bead {
   font-size: 14px;
+  max-width: min(44vw, 18ch);
   font-weight: 650;
 }
 .unfold-heading,

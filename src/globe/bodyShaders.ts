@@ -74,6 +74,7 @@ export const ATMOSPHERE_FRAGMENT = /* glsl */ `
   ${OCCULTATION}
   uniform vec3 sunDirection;
   uniform float evenLight;
+  uniform vec4 earthFold;
   varying vec3 vViewNormal;
   varying vec3 vViewRay;
   varying vec3 vWorldNormal;
@@ -102,6 +103,6 @@ export const ATMOSPHERE_FRAGMENT = /* glsl */ `
     float sunward = 0.55 + 0.45 * smoothstep(-0.02, 0.02, dot(normalize(vWorldNormal), sunDirection));
     vec3 ring = vec3(1.0, 0.36, 0.12) * 1.6 * hidden * far * limb * sunward;
     float opacity = mix(1.0, smoothstep(0.0, 0.24, grazing), evenLight);
-    gl_FragColor = vec4(color * rim * (0.04 + 0.4 * sunlit) * (1.0 - hidden * far) + ring, opacity);
+    gl_FragColor = vec4(color * rim * (0.04 + 0.4 * sunlit) * (1.0 - hidden * far) + ring, opacity * (1.0 - smoothstep(0.0, 0.30, earthFold.x)));
   }
 `;

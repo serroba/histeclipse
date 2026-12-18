@@ -1,9 +1,6 @@
-import bibliography from '../../sources/exoplanetReferences.json?raw';
-import { systems, type Planet, type System } from '../../data/planetarySystems';
 import { eccentricAnomaly } from '../../astro/moonOrbits';
-
-export { systems, type Planet, type System };
-export const references = JSON.parse(bibliography) as [string, string][];
+import { systems, type Planet, type System } from '../../text/planetarySystems';
+export { systems, references, type Planet, type System } from '../../text/planetarySystems';
 
 const aliases = new Map([
   [19793, 'Gaia-7'],

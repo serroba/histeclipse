@@ -6,6 +6,7 @@
  */
 
 import { type Camera, Vector3 } from 'three';
+import { bendOf, projectGround } from './earthBend';
 
 import type { NamesShown } from '../util/screenNames';
 import type { SurfaceLabel } from './layerHost';
@@ -87,7 +88,8 @@ export function layOutSurface(
   const eye = camera.position.clone().normalize();
   // A name moved to make room stays over Earth (#945): a count pushed off the disc was read as
   // somewhere in space.
-  const disc = earthDisc(camera, view.width, view.height);
+  const bend = bendOf(camera);
+  const disc = bend ? { x: 0, y: 0, radius: Infinity } : earthDisc(camera, view.width, view.height);
   const reserved = reservedBoxes(view.reserved ?? null, camera, view);
   const placed: Box[] = [...reserved];
   let total = 0;
@@ -97,15 +99,14 @@ export function layOutSurface(
     total += labels.length;
     for (const label of labels) {
       const { position } = label;
-      projected.copy(position).project(camera);
+      const above = projectGround(projected.copy(position), camera, bend);
       // Near Earth's side the camera faces, and above the horizon from where it is: close to the
       // ground (a telescope's site, #864) that is only a few degrees round.
       const inView =
         view.near &&
-        position.dot(eye) > 0.25 &&
-        position.dot(camera.position) > position.lengthSq() &&
-        Math.abs(projected.x) < 1 &&
-        Math.abs(projected.y) < 1;
+        (bend !== undefined || position.dot(eye) > 0.25) &&
+        above &&
+        Math.max(Math.abs(projected.x), Math.abs(projected.y)) < 1;
       if (inView && left <= 0) leftOut += 1;
       const x = ((projected.x + 1) / 2) * view.width;
       const centre = ((1 - projected.y) / 2) * view.height;
@@ -187,8 +188,9 @@ function reservedBoxes(
   view: { readonly width: number; readonly height: number },
 ): Box[] {
   // Behind Earth, it covers nothing.
-  if (point === null || point.dot(camera.position) <= point.lengthSq()) return [];
-  const at = point.clone().project(camera);
+  if (point === null) return [];
+  const at = point.clone();
+  if (!projectGround(at, camera)) return [];
   const x = ((at.x + 1) / 2) * view.width;
   const y = ((1 - at.y) / 2) * view.height;
   const half = RESERVED_PIXELS / 2;

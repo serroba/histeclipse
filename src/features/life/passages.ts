@@ -11,7 +11,7 @@ import type { Passage } from '../../text/passages';
 import { formatMa } from '../../time/format';
 import { generaWithin, storyOf } from './story';
 import { EVERYDAY } from './everyday';
-import { everydayNames, storyFor } from './names';
+import { everydayNames, MARSUPIALIA, storyFor } from './names';
 import { lifePick, lifeView } from './pick';
 
 /** How many of the parts of the world its finds are in a passage names. */
@@ -30,6 +30,8 @@ function everydayOwners(data: LifeData): ReadonlyMap<string, string> {
  * everyday name: "horse" is Equus's, not also its tribe's and family's.
  */
 function knownNames(data: LifeData, node: LifeNode, owners: ReadonlyMap<string, string>): string[] {
+  // Keep the plural search term on the same clade as the Marsupials shelf.
+  if (node.pbdb === MARSUPIALIA) return ['marsupials'];
   const owner = owners.get(node.common.toLowerCase());
   const common =
     node.common === '' || (owner !== undefined && owner !== node.name) ? [] : [node.common];

@@ -6,6 +6,8 @@
   "src/sources/cite.lint.test.ts": "The lint itself: its messages show the markup.",
   "src/sources/cite.test.ts": "Tests of the lint's own pattern: they name studies bare on purpose.",
   "src/sources/citeScan.test.ts": "Tests of the lint's own reading: they name studies bare on purpose.",
+  "public/data/australian-fossils/catalogue.json": "Museums Victoria taxonomic authorities in catalogue titles are part of the scientific names. The UI links each title to the original specimen record.",
+  "public/data/australian-fossils/illustrated.json": "Illustrated subset of the same specimen records with original taxonomic authorities and photographer credits.",
   "public/data/passages.json": "The search index, written from the site's own prose as plain text (src/text/passages.ts strips the links): its studies are counted where that prose is written, and a linked study would be counted here again as bare.",
   "public/skycultures/": "Stellarium's sky cultures, vendored as published (GPL/CC BY-SA): their text is not the site's to rewrite.",
   "licenses/": "Licence texts of the software and data the site uses, kept verbatim.",

@@ -76,7 +76,12 @@ test('a link can stand on the Moon looking at Earth', async ({ page }) => {
 
 test('Earthrise: Earth over the Moon’s horizon from lunar orbit, the ground in LOLA’s relief (#1464) @mobile', async ({
   page,
+  isMobile,
 }) => {
+  test.slow(
+    isMobile,
+    'Loading lunar relief in orbit and on the ground takes over 30 s on CI phones.',
+  );
   const problems = collectProblems(page);
   const globe = page.getByTestId('globe');
   await test.step('Given today on the globe', async () => {

@@ -105,6 +105,7 @@ export function views(
   );
   function reveal(returning = false): void {
     if (!dialog.open) return;
+    if (store.get().projection === 'map') store.set((s) => ({ ...s, projection: 'globe' }));
     if (returning) earth.setCamera(map.camera(), 'instant');
     mode(true);
     earth.attach(dialog);

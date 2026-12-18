@@ -21,6 +21,7 @@ function found(query: string, most?: number): string[] {
 
 describe('finding an animal by the name a reader knows', () => {
   it('finds an everyday name’s genus first, whatever the case or the spaces round it', () => {
+    expect(findAnimals(groups, 'marsupials')[0]?.node.pbdb).toBe(39937);
     expect(found('lion')[0]).toBe('lion=Panthera');
     expect(found('  LION ')[0]).toBe('lion=Panthera');
     expect(found('t. rex')).toEqual(['t. rex=Tyrannosaurus']);
