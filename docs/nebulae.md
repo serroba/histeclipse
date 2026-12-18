@@ -4,13 +4,25 @@ Open **Explore → Space → Nebulae** or select a purple marker in the present-
 
 The map uses the right ascension, declination and approximate distance of each NASA image field linked below. It interprets the coordinates as J2000 equatorial directions and rotates them into the simulator’s Galactic frame relative to the Sun. The field is one point within a larger region. The marker size and the transition to the telescope view are illustrative. Labels move to avoid one another while the ends of the lines track the projected field positions.
 
-Drag to orbit, scroll or pinch to zoom, and use Reset for the view from Earth. **Telescope image** displays the original field in its published colours, recompressed for the web.
+Drag to orbit and scroll or pinch to zoom. **Side** looks across the line of sight. **Reset** restores the front angle and scale. **Cutaway** hides the half nearest the front camera, even as you rotate. **Telescope image** shows the published field in its original colours, recompressed for the web.
 
 ## What the model represents
 
-Each image supplies projected positions and display colours. We sample the longer side at 640 pixels and place particles along each line of sight. A split shell suggests the cavity in Carina, folds separate the pillars, and a curved surface suggests the hollow in the Lagoon. Bright points scatter through a wider depth range. The initial orthographic projection aligns the model with the photo. The edges fade because the images cover only part of each region.
+The perspective models focus on selected structures. Image widths describe the photographs. The models have their own framing and do not register pixel for pixel with the photos. Colours, point density, individual star positions within clusters and fine gas textures are illustrative. Do not use these views to measure depths.
 
-The depths are artistic choices. Brightness and colour cannot determine distance from a single image. The quoted widths refer to the published fields, not the whole nebulae. The model cannot measure physical separations or identify individual stars.
+- **Carina** focuses on [Gum 31 around NGC 3324](https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-sees-stellar-melting-pot-in-carina-nebula-complex/). [Cappa et al.](https://www.aanda.org/articles/aa/pdf/2008/49/aa7028-06.pdf) report a neutral hydrogen shell of radius 10 ± 1.7 pc. We approximate the cavity with an irregular hollow shell around the cluster.
+- **Pillars of Creation** uses the [NASA/STScI 3D print model](https://science.nasa.gov/asset/webb/pillars-of-creation-model-for-3d-printing/) by Leah Hustak and Ralf Crawford. The four tips follow the sculpture’s interpretation of the relative placement of 1A, 1B, 2 and 3.
+- **Lagoon** follows the geometry proposed by [Damiani et al., figure 31](https://www.aanda.org/articles/aa/pdf/2017/08/aa30986-17.pdf#page=22). Near and far fragments around Herschel 36 represent gas moving towards and away from us. The gap to the background molecular cloud and the exact fragment outlines are schematic.
+
+## Rebuilding the Pillars
+
+The [full STL](<https://assets.science.nasa.gov/content/dam/science/missions/webb/outreach/migrated/2024/STScI-01HZ7N38N8CXJGNQCCJMPSET2P.tif/jcr:content/renditions/Full%20Model%20(All%20Four%20Pillars%20and%20Base).stl>) is archived on muse under `~/histeclipse-cache/nebulae/raw/pillars-full.stl`. Its SHA-256 is `d6c9f77a9b5f9a9c7c60a1f8ed7d2dc875d70ba205ae4896bad4f98da594f522`. With RAW pointing to a locally accessible copy of the raw directory, run this from the repository root with NumPy installed.
+
+```sh
+data-pipeline/.venv/bin/python scripts/nebula_pillars.py "$RAW/pillars-full.stl"
+```
+
+The script verifies the source, removes the print base, samples 64,000 points by triangle area with a fixed seed and packs coordinates and lighting into `src/features/nebulae/pillars.b64`. The viewer loads this with the scene.
 
 ## Image credits and data
 

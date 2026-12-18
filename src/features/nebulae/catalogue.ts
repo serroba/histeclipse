@@ -1,6 +1,13 @@
 export const nebulae = [
   {
     id: 'carina',
+    structure: 'Gum 31',
+    evidence:
+      'Radio observations trace an expanding shell of neutral hydrogen roughly 10 parsecs in radius. The stars of NGC 3324 illuminate the cavity. Cut away the near half to look inside.',
+    study: 'Cappa et al. · The environs of Gum 31',
+    source: 'https://www.aanda.org/articles/aa/pdf/2008/49/aa7028-06.pdf',
+    model:
+      'The model focuses on the central bubble in the Roman mosaic. The shell shape, knots and individual cluster stars are schematic.',
     name: 'Carina Nebula',
     telescope: 'Roman',
     band: 'Infrared',
@@ -17,6 +24,13 @@ export const nebulae = [
   },
   {
     id: 'pillars',
+    structure: 'Four pillars',
+    evidence:
+      'The tall left column splits into two in three dimensions. Turn to the side to separate 1A and 1B and compare them with pillars 2 and 3.',
+    study: 'NASA · Pillars of Creation 3D model',
+    source: 'https://science.nasa.gov/asset/webb/pillars-of-creation-model-for-3d-printing/',
+    model:
+      'Sampled from the STScI sculpture by Leah Hustak and Ralf Crawford. The print base is omitted. The sculpture interprets the depth and relative placement of the four pillars.',
     name: 'Pillars of Creation',
     telescope: 'Webb',
     band: 'Near infrared',
@@ -33,6 +47,13 @@ export const nebulae = [
   },
   {
     id: 'lagoon',
+    structure: 'The Hourglass region',
+    evidence:
+      'Gas moving both towards and away from us suggests an irregular shell around Herschel 36. Turn to the side to see the gap between these fragments and the molecular cloud behind them.',
+    study: 'Damiani et al. · Lagoon geometry, figure 31',
+    source: 'https://www.aanda.org/articles/aa/pdf/2017/08/aa30986-17.pdf#page=22',
+    model:
+      'The two sides of the shell and the background cloud follow the published interpretation. The exact positions, shapes and gaps are schematic.',
     name: 'Lagoon Nebula',
     telescope: 'Hubble',
     band: 'Visible light',

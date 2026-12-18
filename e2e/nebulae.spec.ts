@@ -15,6 +15,12 @@ test('Compare three 3D nebulae with the telescope images @mobile @acceptance', a
     if (name !== 'Carina Nebula') await viewer.getByRole('button', { name }).click();
     await expect(viewer.getByRole('heading')).toHaveText(name);
     await expect(canvas).toBeVisible();
+    await viewer.getByRole('button', { name: 'Side', exact: true }).click();
+    await expect(viewer.locator('.neb-tag:visible').first()).toBeVisible();
+    const cut = viewer.getByRole('button', { name: 'Cutaway' });
+    await cut.click();
+    await expect(cut).toHaveAttribute('aria-pressed', 'true');
+    await cut.click();
     await viewer.getByRole('button', { name: 'Zoom in' }).click();
     await viewer.getByRole('button', { name: 'Reset' }).click();
     await viewer.getByRole('button', { name: 'Telescope image' }).click();
@@ -23,7 +29,7 @@ test('Compare three 3D nebulae with the telescope images @mobile @acceptance', a
     await viewer.getByRole('button', { name: 'Explore in 3D' }).click();
     await expect(canvas).toBeVisible();
     await viewer.locator('summary').click();
-    await expect(viewer.getByRole('link')).toHaveAttribute(
+    await expect(viewer.getByRole('link', { name: /View the NASA release/ })).toHaveAttribute(
       'href',
       /^https:\/\/science\.nasa\.gov\/asset\//,
     );
