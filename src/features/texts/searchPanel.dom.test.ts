@@ -234,7 +234,9 @@ describe('Papers in Search', () => {
   it('finds an author and opens the story that cites the paper', async () => {
     const { panel, type, onOpen } = await opened();
     await type('Abbott 2016');
-    const papers = panel.dialog.querySelector<HTMLButtonElement>('.search-scope button:last-child');
+    const papers = panel.dialog.querySelector<HTMLButtonElement>(
+      '.search-scope button:nth-child(2)',
+    );
     await vi.waitFor(() => {
       expect(papers?.textContent).toMatch(/Papers \(\d+\)/);
     });
@@ -250,7 +252,7 @@ describe('Papers in Search', () => {
 
   it('keeps the query when switching, and finds a coauthor, title or DOI', async () => {
     const { panel, type, status } = await opened();
-    panel.dialog.querySelector<HTMLButtonElement>('.search-scope button:last-child')?.click();
+    panel.dialog.querySelector<HTMLButtonElement>('.search-scope button:nth-child(2)')?.click();
     await vi.waitFor(() => {
       expect(status()).toContain('Search by author');
     });
