@@ -1,0 +1,434 @@
+[
+  {
+    "country": "Australia",
+    "city": "Melbourne",
+    "name": "Museums Victoria",
+    "lat": -37.8,
+    "lon": 145,
+    "url": "https://collections.museumsvictoria.com.au/",
+    "codes": ["NMV", "MELU"]
+  },
+  {
+    "country": "Australia",
+    "city": "Sydney",
+    "name": "Australian Museum",
+    "lat": -33.87,
+    "lon": 151.21,
+    "url": "https://australian.museum/learn/collections/natural-science/palaeontology/",
+    "codes": ["AM", "UNSW"]
+  },
+  {
+    "country": "Australia",
+    "city": "Perth",
+    "name": "Western Australian Museum",
+    "lat": -31.95,
+    "lon": 115.86,
+    "url": "https://museum.wa.gov.au/research/collections/earth-and-planetary-sciences/fossil-collection/index/index.html",
+    "codes": ["WAM"]
+  },
+  {
+    "country": "Australia",
+    "city": "Darwin",
+    "name": "Museum and Art Gallery of the Northern Territory",
+    "lat": -12.46,
+    "lon": 130.84,
+    "url": "https://www.magnt.net.au/natural-sciences",
+    "codes": ["MAGNT"]
+  },
+  {
+    "country": "Australia",
+    "city": "Adelaide",
+    "name": "South Australian Museum",
+    "lat": -34.93,
+    "lon": 138.6,
+    "url": "https://www.samuseum.sa.gov.au/collection/palaeontology",
+    "codes": ["SAMA", "FU", "SADME"]
+  },
+  {
+    "country": "Australia",
+    "city": "Canberra",
+    "name": "Geoscience Australia",
+    "lat": -35.3,
+    "lon": 149.13,
+    "url": "https://www.ga.gov.au/data-pubs/nmfc",
+    "codes": ["GA", "ANU", "NMA", "NDM"]
+  },
+  {
+    "country": "Australia",
+    "city": "Launceston",
+    "name": "Queen Victoria Museum and Art Gallery",
+    "lat": -41.43,
+    "lon": 147.14,
+    "url": "https://www.qvmag.tas.gov.au/Collections/Natural-sciences",
+    "codes": ["QVMAG"]
+  },
+  {
+    "country": "Australia",
+    "city": "Hobart",
+    "name": "Tasmanian Museum and Art Gallery",
+    "lat": -42.88,
+    "lon": 147.32,
+    "url": "https://www.tmag.tas.gov.au/collections/palaeontology-and-geology",
+    "codes": ["TMAG", "UTAS"]
+  },
+  {
+    "country": "Australia",
+    "city": "Brisbane",
+    "name": "Queensland Museum",
+    "lat": -27.47,
+    "lon": 153.03,
+    "url": "https://www.museum.qld.gov.au/learn-and-discover/queenslands-ancient-past",
+    "codes": ["QM", "GSQ"]
+  },
+  {
+    "country": "Australia",
+    "city": "Winton",
+    "name": "Australian Age of Dinosaurs",
+    "lat": -22.39,
+    "lon": 143.04,
+    "url": "https://australianageofdinosaurs.com/visit",
+    "codes": ["AODF"]
+  },
+  {
+    "country": "Australia",
+    "city": "Alice Springs",
+    "name": "Megafauna Central",
+    "lat": -23.7,
+    "lon": 133.88,
+    "url": "https://www.magnt.net.au/megafauna-central",
+    "codes": ["NTM"]
+  },
+  {
+    "country": "Australia",
+    "city": "Lightning Ridge",
+    "name": "Australian Opal Centre",
+    "lat": -29.43,
+    "lon": 147.98,
+    "url": "https://www.australianopalcentre.com/",
+    "codes": ["LRF"]
+  },
+  {
+    "country": "Australia",
+    "city": "Richmond",
+    "name": "Kronosaurus Korner",
+    "lat": -20.73,
+    "lon": 143.14,
+    "url": "https://www.kronosauruskorner.com.au/",
+    "codes": ["KK", "Kronosaurus Korner"]
+  },
+  {
+    "country": "Australia",
+    "city": "Eromanga",
+    "name": "Eromanga Natural History Museum",
+    "lat": -26.67,
+    "lon": 143.27,
+    "url": "https://enhm.com.au/",
+    "codes": ["EMF"]
+  },
+  {
+    "country": "Australia",
+    "city": "Canowindra",
+    "name": "Age of Fishes Museum",
+    "lat": -33.56,
+    "lon": 148.66,
+    "codes": ["AFM"],
+    "url": "https://www.ageoffishes.org.au/"
+  },
+  {
+    "country": "Australia",
+    "city": "Bathurst",
+    "name": "Australian Fossil and Mineral Museum",
+    "lat": -33.42,
+    "lon": 149.58,
+    "codes": ["AFMM"],
+    "url": "https://museumsbathurst.com.au/afmm/"
+  },
+  {
+    "country": "Australia",
+    "city": "Hughenden",
+    "name": "Flinders Discovery Centre",
+    "lat": -20.84,
+    "lon": 144.2,
+    "codes": ["FDC"],
+    "url": "https://www.visithughenden.com.au/a-journey-through-the-footsteps-of-australian-dinosaurs-the-australian-dinosaur-trail/"
+  },
+  {
+    "country": "Australia",
+    "city": "Mount Isa",
+    "name": "Riversleigh Fossil Centre",
+    "lat": -20.73,
+    "lon": 139.49,
+    "codes": ["RFC"],
+    "url": "https://www.outbackatisa.com.au/tours"
+  },
+  {
+    "country": "China",
+    "city": "Hohhot",
+    "name": "Long Hao Institute of Geology and Paleontology",
+    "lat": 40.84,
+    "lon": 111.75,
+    "url": "https://doi.org/10.1371/journal.pone.0022916",
+    "codes": ["LH"]
+  },
+  {
+    "country": "China",
+    "city": "Beijing",
+    "name": "Institute of Vertebrate Paleontology and Paleoanthropology",
+    "lat": 39.91,
+    "lon": 116.38,
+    "url": "https://english.ivpp.cas.cn/",
+    "codes": ["IVPP"]
+  },
+  {
+    "country": "China",
+    "city": "Ganzhou",
+    "name": "Ganzhou Museum of Natural History",
+    "lat": 25.83,
+    "lon": 114.93,
+    "url": "https://doi.org/10.1371/journal.pone.0080557",
+    "codes": ["GMNH"]
+  },
+  {
+    "country": "China",
+    "city": "Zhengzhou",
+    "name": "Henan Geological Museum",
+    "lat": 34.75,
+    "lon": 113.63,
+    "url": "https://doi.org/10.1038/srep11490",
+    "codes": ["HGM"]
+  },
+  {
+    "country": "China",
+    "city": "Hangzhou",
+    "name": "Zhejiang Museum of Natural History",
+    "lat": 30.27,
+    "lon": 120.15,
+    "url": "https://doi.org/10.7717/peerj.19547",
+    "codes": ["ZMNH"]
+  },
+  {
+    "country": "Mongolia",
+    "city": "Ulaanbaatar",
+    "name": "Mongolian Academy of Sciences · Palaeontology",
+    "lat": 47.92,
+    "lon": 106.92,
+    "url": "https://doi.org/10.1371/journal.pone.0293801",
+    "codes": ["MPC"]
+  },
+  {
+    "country": "United States",
+    "city": "New York",
+    "name": "American Museum of Natural History",
+    "lat": 40.78,
+    "lon": -73.97,
+    "url": "https://www.amnh.org/research/paleontology",
+    "codes": ["AMNH"]
+  },
+  {
+    "country": "United Kingdom",
+    "city": "London",
+    "name": "Natural History Museum",
+    "lat": 51.5,
+    "lon": -0.18,
+    "url": "https://www.nhm.ac.uk/",
+    "codes": ["NHMUK"]
+  },
+  {
+    "country": "Argentina",
+    "city": "Trelew",
+    "lat": -43.25,
+    "lon": -65.31,
+    "name": "Museo Paleontológico Egidio Feruglio",
+    "codes": ["MEF"],
+    "url": "https://mef.org.ar/"
+  },
+  {
+    "country": "Argentina",
+    "city": "Plaza Huincul",
+    "lat": -38.93,
+    "lon": -69.2,
+    "name": "Museo Municipal Carmen Funes",
+    "codes": ["MCF"],
+    "url": "https://turismo.neuquen.gob.ar/descubri-dinosaurios-playas-chacras-y-vinos-muy-cerca-de-neuquen/"
+  },
+  {
+    "country": "Argentina",
+    "city": "La Plata",
+    "lat": -34.91,
+    "lon": -57.94,
+    "name": "Museo de La Plata",
+    "codes": ["MLP"],
+    "url": "https://www.museo.fcnym.unlp.edu.ar/tiempoymateria"
+  },
+  {
+    "country": "Argentina",
+    "city": "Lago Barreales",
+    "lat": -38.45,
+    "lon": -68.74,
+    "name": "Centro Paleontológico Lago Barreales",
+    "codes": ["CEPALB"],
+    "url": "https://turismo.neuquen.gob.ar/descubri-dinosaurios-playas-chacras-y-vinos-muy-cerca-de-neuquen/"
+  },
+  {
+    "country": "Chile",
+    "city": "Santiago",
+    "lat": -33.44,
+    "lon": -70.68,
+    "name": "Museo Nacional de Historia Natural de Chile",
+    "codes": ["MNHNCL"],
+    "url": "https://www.mnhn.gob.cl/"
+  },
+  {
+    "country": "Chile",
+    "city": "Punta Arenas",
+    "lat": -53.16,
+    "lon": -70.91,
+    "name": "Colección Paleontológica Antártica y Patagónica · INACH",
+    "codes": ["CPAP"],
+    "url": "https://www.inach.cl/expedicion-antartica/bases-chilenas-en-antartica-2/laboratorios-antarticos-embajador-jorge-berguno/"
+  },
+  {
+    "country": "Chile",
+    "city": "Copiapó",
+    "lat": -27.37,
+    "lon": -70.33,
+    "name": "Museo Regional de Atacama",
+    "codes": ["MRA"],
+    "url": "https://www.museodeatacama.gob.cl/exposicion-permanente-0"
+  },
+  {
+    "country": "Germany",
+    "city": "Berlin",
+    "lat": 52.53,
+    "lon": 13.38,
+    "name": "Museum für Naturkunde Berlin",
+    "codes": ["MB"],
+    "url": "https://www.museumfuernaturkunde.berlin/en/plan-your-visit/exhibition/the-world-of-dinosaurs/"
+  },
+  {
+    "country": "Belgium",
+    "city": "Brussels",
+    "lat": 50.84,
+    "lon": 4.38,
+    "name": "Institute of Natural Sciences · Dinosaur Gallery",
+    "codes": ["RBINS"],
+    "url": "https://www.naturalsciences.be/en/museum/exhibitions-activities/exhibitions/dinosaur-gallery/les-iguanodons-de-bernissart"
+  },
+  {
+    "country": "Netherlands",
+    "city": "Leiden",
+    "lat": 52.16,
+    "lon": 4.47,
+    "name": "Naturalis Biodiversity Center",
+    "codes": ["RGM"],
+    "url": "https://www.naturalis.nl/en/over-ons/media-onze-experts-beantwoorden-graag-alle-persvragen/persdossier-naturalis-t-rex"
+  },
+  {
+    "country": "United Kingdom",
+    "city": "Oxford",
+    "lat": 51.76,
+    "lon": -1.26,
+    "name": "Oxford University Museum of Natural History",
+    "codes": ["OUMNH"],
+    "url": "https://oumnh.ox.ac.uk/learn-oxfordshire-dinosaurs"
+  },
+  {
+    "country": "France",
+    "city": "Paris",
+    "lat": 48.84,
+    "lon": 2.36,
+    "name": "Muséum national d’histoire naturelle · Galerie de Paléontologie",
+    "codes": ["MNHN"],
+    "url": "https://www.mnhn.fr/fr/galerie-de-paleontologie-et-d-anatomie-comparee"
+  },
+  {
+    "country": "Italy",
+    "city": "Bologna",
+    "lat": 44.5,
+    "lon": 11.36,
+    "name": "Museo Geologico Giovanni Capellini",
+    "codes": ["MGGC"],
+    "url": "https://sma.unibo.it/it/il-sistema-museale/collezione-di-geologia-giovanni-capellini"
+  },
+  {
+    "country": "Germany",
+    "city": "Stuttgart",
+    "lat": 48.81,
+    "lon": 9.19,
+    "name": "Staatliches Museum für Naturkunde Stuttgart",
+    "codes": ["SMNS"],
+    "url": "https://www.naturkundemuseum-bw.de/en/research/science-news/detailansicht/new-insights-into-the-swabian-lindworm"
+  },
+  {
+    "country": "Portugal",
+    "city": "Lourinhã",
+    "lat": 39.24,
+    "lon": -9.31,
+    "name": "Museu da Lourinhã",
+    "codes": ["ML"],
+    "url": "https://museulourinha.org/2017/04/18/lourinhanosaurus-antunesi/"
+  },
+  {
+    "country": "Germany",
+    "city": "Frankfurt",
+    "lat": 50.12,
+    "lon": 8.65,
+    "name": "Senckenberg Naturmuseum Frankfurt",
+    "codes": ["SMF"],
+    "url": "https://museumfrankfurt.senckenberg.de/en/exhibition/special-exhibition/edmond-the-last-days-of-the-dinosaurs/"
+  },
+  {
+    "country": "Italy",
+    "city": "Milan",
+    "lat": 45.47,
+    "lon": 9.2,
+    "name": "Museo di Storia Naturale di Milano",
+    "codes": ["MSNM"],
+    "url": "https://www2.comune.milano.it/web/museo-di-storia-naturale/esposizioni-permanenti/paleontologia-dinosauri-e-fossili/paleontologia-dei-vertebrati"
+  },
+  {
+    "country": "Austria",
+    "city": "Vienna",
+    "lat": 48.21,
+    "lon": 16.36,
+    "name": "Naturhistorisches Museum Wien",
+    "codes": ["NHMW"],
+    "url": "https://www.nhm-wien.ac.at/en"
+  },
+  {
+    "country": "Spain",
+    "city": "Madrid",
+    "lat": 40.44,
+    "lon": -3.69,
+    "name": "Museo Nacional de Ciencias Naturales",
+    "codes": ["MNCN"],
+    "url": "https://www.mncn.csic.es/"
+  },
+  {
+    "country": "Poland",
+    "city": "Warsaw",
+    "lat": 52.23,
+    "lon": 21.006,
+    "name": "Museum of Evolution · Polish Academy of Sciences",
+    "codes": ["ZPAL"],
+    "url": "https://muzeumewolucji.pl/?lang=en"
+  },
+  {
+    "country": "Denmark",
+    "city": "Copenhagen",
+    "lat": 55.69,
+    "lon": 12.58,
+    "name": "Geological Museum · Natural History Museum of Denmark",
+    "codes": ["MGUH"],
+    "url": "https://snm.dk/en"
+  },
+  {
+    "country": "United Kingdom",
+    "city": "Manchester",
+    "lat": 53.47,
+    "lon": -2.23,
+    "name": "Manchester Museum",
+    "codes": ["MANCH"],
+    "url": "https://www.museum.manchester.ac.uk/galleries/fossils-and-dinosaurs"
+  }
+]

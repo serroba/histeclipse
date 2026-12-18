@@ -7,7 +7,7 @@ import { sydneyFossils } from './sydneyFossils';
 import { AustralianAtlasSchema, AustralianFossilsSchema } from '../data/australianFossils';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { element } from './dom';
-import { countries, countryOf, museumMap, places } from './museumMap';
+import { countries, countryOf, museumMap, places, regions, inLocation } from './museumMap';
 import { brisbaneTrilobite, atlasHits, fold, victoriaHits, type Hit } from './museumRecords';
 import './australianMuseums.css';
 
@@ -38,7 +38,16 @@ function controls() {
     'select',
     { 'aria-label': 'Collection country' },
     element('option', { value: '' }, 'All countries'),
-    ...countries.map((name) => element('option', { value: name }, name)),
+    element(
+      'optgroup',
+      { label: 'Regions' },
+      ...Object.keys(regions).map((name) => element('option', { value: name }, name)),
+    ),
+    element(
+      'optgroup',
+      { label: 'Countries' },
+      ...countries.map((name) => element('option', { value: name }, name)),
+    ),
   );
   const city = element(
     'select',
@@ -94,9 +103,19 @@ function mixCollections(hits: Hit[]): Hit[] {
     if (group) group.push(hit);
     else groups.set(name, [hit]);
   }
-  const queues = [...featured.keys()]
-    .sort()
-    .map((name) => (featured.get(name) ?? []).concat(groups.get(name) ?? []));
+  // Rotate through regions before showing a second country from the same region.
+  const available = Object.values(regions).map((names) =>
+    names.filter((name) => featured.has(name)),
+  );
+  const order: string[] = [];
+  for (let index = 0; available.some((names) => names.length > index); index++) {
+    for (const names of available) {
+      const name = names[index];
+      if (name !== undefined) order.push(name);
+    }
+  }
+  for (const name of featured.keys()) if (!order.includes(name)) order.push(name);
+  const queues = order.map((name) => (featured.get(name) ?? []).concat(groups.get(name) ?? []));
   const mixed: Hit[] = [];
   for (let i = 0; queues.length; i++) {
     for (let j = 0; j < queues.length;) {
@@ -208,7 +227,7 @@ function batchesFor(
   records: (file: string) => Promise<Hit[]>,
 ): Promise<Hit[]>[] {
   const include = (code: string): boolean =>
-    (!country || countryOf(code) === country) && (!place || place.codes.includes(code));
+    inLocation(countryOf(code), country) && (!place || place.codes.includes(code));
   const batches: Promise<Hit[]>[] = [];
   if (include('AM')) batches.push(Promise.resolve([...sydneyFossils(base), ...dinosaurDisplays()]));
   if (include('QM')) batches.push(Promise.resolve([brisbaneTrilobite()]));
@@ -216,7 +235,7 @@ function batchesFor(
   batches.push(Promise.resolve(galleryHits(base)));
   if (all) batches.push(Promise.resolve(regionalHits()));
   const selectedCountry = place?.country ?? country;
-  if (all && (!selectedCountry || selectedCountry === 'Australia')) batches.push(records('atlas'));
+  if (all && inLocation('Australia', selectedCountry)) batches.push(records('atlas'));
   if (include('NMV')) batches.push(records(all ? 'catalogue' : 'illustrated'));
   if (include('AMNH') || include('NHMUK'))
     batches.push(records(all ? 'world-catalogue' : 'world-illustrated'));
@@ -257,7 +276,7 @@ function locationControls(
     city.replaceChildren(
       element('option', { value: '' }, 'All collections'),
       ...places
-        .filter((p) => !country.value || p.country === country.value)
+        .filter((p) => inLocation(p.country, country.value))
         .map((p) => element('option', { value: p.city }, p.city)),
     );
   }
@@ -296,11 +315,11 @@ export function openAustralianMuseums(
           ? result.value.filter(
               (hit) =>
                 (!place || place.codes.includes(hit.code)) &&
-                (!country.value || countryOf(hit.code) === country.value),
+                inLocation(countryOf(hit.code), country.value),
             )
           : [],
       );
-      set(country.value || place ? hits : mixCollections(hits));
+      set(place ? hits : mixCollections(hits));
       if (results.some((result) => result.status === 'rejected')) {
         cache.clear();
         retry.hidden = false;
