@@ -5,6 +5,19 @@ import type { Feature } from './feature';
 import { element } from '../ui/dom';
 import { journeyLog, readStops, shareLimit, stopAt, type Stop } from './journeyStops';
 
+class Follow extends Event {
+  readonly stop: Stop;
+  readonly from: string;
+  constructor(stop: Stop, from: string) {
+    super('life-follow');
+    this.stop = stop;
+    this.from = from;
+  }
+}
+export function followStop(stop: Stop, from = ''): void {
+  document.dispatchEvent(new Follow(stop, from));
+}
+
 class Visit extends Event {
   readonly title: string;
   readonly find: string;
@@ -77,9 +90,24 @@ export function mountJourney(
     }
     return true;
   }
+  document.addEventListener('life-follow', (event) => {
+    if (!(event instanceof Follow)) return;
+    const [layer, id] = event.from.split(':');
+    const prefix = features.find((feature) => feature.id === layer)?.picks;
+    if (prefix !== undefined && id !== undefined)
+      history.replaceState({ ...history.state, storyFind: prefix + ':' + id }, '');
+    const query = new URLSearchParams(event.stop.query);
+    if (get().projection === 'map') query.set('projection', 'map');
+    restore({ ...event.stop, query: query.toString() });
+  });
   function open() {
     void import('./journeyView').then(({ showJourney }) => {
-      showJourney(log, incoming, restore, shared && incoming.length === 0);
+      const state = get();
+      const current =
+        state.ma !== null && !state.lineages
+          ? stopAt(state, state.finds ? 'Fossil view' : 'Earth view')
+          : undefined;
+      showJourney(log, incoming, restore, shared && incoming.length === 0, current);
     });
   }
   document.addEventListener('life-journey', open);

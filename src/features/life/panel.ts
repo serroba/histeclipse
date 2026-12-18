@@ -4,6 +4,7 @@
  * and the moments worth stopping at. A tap on the chart or a moment goes there.
  */
 
+import { birdGuide } from '../birdJourney';
 import type { LifeNode } from '../../data/lifeStories';
 import { element } from '../../ui/dom';
 import { storyChart, type StoryChart } from './chart';
@@ -127,6 +128,7 @@ function frame(actions: PanelActions, why: HTMLElement | null) {
   playFolded.setAttribute('aria-label', 'Play its story');
   const close = button('life-close', '×', actions.close);
   close.setAttribute('aria-label', 'Close the story');
+  const guide = element('div', { class: 'life-guide' });
   const root = element(
     'aside',
     { class: 'life-panel', 'aria-label': 'An animal’s story', 'data-testid': 'life-panel' },
@@ -139,13 +141,14 @@ function frame(actions: PanelActions, why: HTMLElement | null) {
       fold,
       close,
     ),
+    guide,
     body,
   );
   root.hidden = true;
   new ResizeObserver(() => {
     storyRoom(root);
   }).observe(root);
-  return { ...parts, playFolded, body, root, setFolded };
+  return { ...parts, guide, playFolded, body, root, setFolded };
 }
 
 /**
@@ -211,6 +214,7 @@ function drawStory(
   const { clade, focus } = story;
   const silhouettes: Silhouette[] = [];
   const subject = (focus ?? clade).name;
+  made.guide.replaceChildren(...birdGuide(subject));
   const own =
     pictureOf(seen.pictures, subject)?.silhouette ??
     pictureOf(seen.pictures, clade.name)?.silhouette ??
@@ -241,16 +245,10 @@ function drawStory(
   made.chart.replaceChildren(chart.root);
   made.chapters.replaceChildren(...chapterList(story, actions.goTo));
   drawTold(made, story, seen, named, actions.goTo);
-  made.within.replaceChildren(
-    ...branchChips(
-      story,
-      seen.pictures,
-      (node) => {
-        actions.open(node.pbdb, null);
-      },
-      silhouettes,
-    ),
-  );
+  const openBranch = (node: Story['clade']): void => {
+    actions.open(node.pbdb, null);
+  };
+  made.within.replaceChildren(...branchChips(story, seen.pictures, openBranch, silhouettes));
   made.note.replaceChildren(...noteOf(story));
   return { chart, doorRows: rows, silhouettes };
 }
@@ -370,6 +368,7 @@ export function createLifePanel(actions: PanelActions, why: HTMLElement | null =
       made.root.hidden = false;
       made.title.textContent = message;
       made.subtitle.textContent = '';
+      made.guide.replaceChildren();
       made.body.hidden = true;
     },
     render(told, ma, playing) {

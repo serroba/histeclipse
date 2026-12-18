@@ -1,5 +1,6 @@
 export { createLifeEvidence } from './nodeEvidence';
 import { collectionPreview } from './collectionPreview';
+import { headingOf } from './panelParts';
 import { visitLife } from '../lifeJourney';
 /** An animal’s fossil record through time, with the globe, chart and evidence cards (#443). */
 import type { GeoPoint } from '../../core/geo';
@@ -363,7 +364,9 @@ export function mountLife(context: LifeContext): LifePart {
     }
     if (story !== visited && !state.lineages) {
       visited = story;
-      visitLife((story.focus ?? story.clade).name);
+      const name = (story.focus ?? story.clade).name;
+      const { title } = headingOf(story);
+      visitLife(title === name ? name : title + ' (' + name + ')');
     }
     const shown = marksOf(hub, story, state.ma);
     card.show(

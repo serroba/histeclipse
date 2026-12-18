@@ -1,0 +1,51 @@
+// @vitest-environment happy-dom
+import { it, expect, vi } from 'vitest';
+import { feathersFeature } from './feathers';
+import { flightFeature } from './flight';
+import { dinosaursFeature } from './dinosaurs';
+import { birdGuide, birdJourneyButton } from './birdJourney';
+import { mountJourney } from './lifeJourney';
+import { parseViewState } from '../state/url';
+
+it('uses real views for each leg and keeps a map on the return trip', () => {
+  const state = parseViewState('ma=0&projection=map', new Date()).state;
+  const ages: number[] = [];
+  const picks: string[] = [];
+  mountJourney(
+    () => state,
+    {
+      anchor: vi.fn(),
+      onPick: vi.fn(),
+      query(change) {
+        const view = parseViewState(change(''), new Date());
+        expect(view.warnings).toEqual([]);
+        expect(view.state.projection).toBe('map');
+        if (view.state.ma !== null) ages.push(view.state.ma);
+      },
+    },
+    [feathersFeature, flightFeature, dinosaursFeature],
+    (key) => {
+      picks.push(key);
+      return true;
+    },
+  );
+  birdJourneyButton().click();
+  for (const key of [
+    'Gallus',
+    'feathers:archaeopteryx-berlin',
+    'flight:archaeopteryx-flight',
+    'dinosaurs:tanis-spring',
+    'Waimanu',
+  ]) {
+    birdGuide(key)[0]?.querySelector<HTMLButtonElement>('button:last-child')?.click();
+  }
+  birdGuide('Dromaius')[0]?.querySelector('button')?.click();
+  birdGuide('Waimanu')[0]?.querySelectorAll('button')[1]?.click();
+  expect(ages).toEqual([0, 147.1, 147.1, 66, 60, 0, 60, 0]);
+  expect(picks).toEqual([
+    'feather:chart:archaeopteryx-berlin',
+    'flight:chart:archaeopteryx-flight',
+    'dinosaur:chart:tanis-spring',
+  ]);
+  expect(birdGuide('unrelated')).toEqual([]);
+});

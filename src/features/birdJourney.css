@@ -1,0 +1,58 @@
+.bird-guide {
+  margin: 4px 12px 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--panel-border);
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.bird-guide strong,
+.bird-guide a {
+  color: #8fe4df;
+}
+.bird-guide p {
+  margin: 4px 0 8px;
+}
+.bird-guide div {
+  display: flex;
+  gap: 6px;
+}
+.bird-guide button {
+  flex: 1;
+  min-height: 44px;
+  background: transparent;
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.bird-guide button:last-child {
+  color: #a8f5ee;
+  background: rgb(42 182 185 / 16%);
+  border-color: #408890;
+}
+.bird-guide button:hover {
+  background: rgb(42 182 185 / 28%);
+}
+
+/* Leave the centre of the map clear while the story is folded. */
+@media (max-width: 600px) {
+  .life-panel.is-folded .bird-guide p {
+    display: none;
+  }
+  .life-panel.is-folded .bird-guide {
+    display: grid;
+    gap: 4px;
+    padding-top: 4px;
+    margin: 0 10px 6px;
+  }
+  .life-panel:has(.life-guide:not(:empty)) {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .life-panel:has(.life-guide:not(:empty)) .life-body {
+    flex: none;
+    overflow-y: visible;
+  }
+}

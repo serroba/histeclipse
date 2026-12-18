@@ -15,6 +15,7 @@ import './markerCard.css';
 export interface MarkerCardContent {
   readonly title: string;
   readonly fossilAge?: string;
+  readonly guide?: readonly HTMLElement[];
   readonly vignette?: EventVignette;
   readonly facts: readonly (readonly [string, string])[];
   readonly links: readonly { readonly label: string; readonly href: string }[];
@@ -276,6 +277,7 @@ export function createMarkerCard(): MarkerCard {
       note,
       action,
       related,
+      guide = [],
       vignette,
     }) {
       // Another card starts at its top; the same one again (its picture loaded) stays put.
@@ -284,6 +286,7 @@ export function createMarkerCard(): MarkerCard {
       title.textContent = text;
       body.replaceChildren(
         ...(vignette === undefined ? [] : [eventVignette(vignette)]),
+        ...guide,
         ...cardPicture(image),
         ...models.figure(model),
         element(

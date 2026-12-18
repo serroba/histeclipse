@@ -1,3 +1,4 @@
+import { birdGuide } from './birdJourney';
 import { withRainforest } from './mcGrathsFlat';
 import { visitLife } from './lifeJourney';
 /**
@@ -238,7 +239,7 @@ export function mountFindStory<Find, Id extends string>(
     visitLife(card.title, parts.layer + ':' + id);
     context.cards.atlas?.select(parts.layer + ':' + id);
     const fossilAge = String(ages.get(id) ?? mark?.site.ma ?? shownMa) + ' Ma';
-    const find = { ...pictured(card, id), fossilAge };
+    const find = { ...pictured(card, id), fossilAge, guide: birdGuide(parts.layer + ':' + id) };
     context.cards.show(withQuestions(find, parts.layer, id, shownMa, context, data));
     return true;
   }

@@ -65,3 +65,32 @@ test('My journey restores a specimen and shares only chosen stops @mobile', asyn
   await expect(stops).toHaveCount(0);
   expect(problems).toEqual([]);
 });
+
+test('a saved flat Earth stop restores its fossil, camera and time in a fresh tab @mobile', async ({
+  page,
+  context,
+}) => {
+  test.slow();
+  await page.goto(
+    './?ma=69.1&scale=all&layers=fossils&cam=53,-77.8,3&finds=dinosaurs:38613&projection=map',
+  );
+  await globeRendered(page);
+  await expect(page.getByTestId('globe')).toHaveAttribute('data-flat', '1.000');
+  await openLifeCatalogue(page);
+  await page.getByRole('button', { name: 'My journey' }).click();
+  const dialog = page.getByRole('dialog', { name: 'My journey' });
+  await dialog.getByText('Save current view').click();
+  await dialog.getByLabel('Include Fossil view').check();
+  await dialog.getByText('Create link').click();
+  const fresh = await context.newPage();
+  await fresh.goto(await dialog.getByLabel('Journey link').inputValue());
+  await globeRendered(fresh);
+  await fresh.getByRole('button', { name: /Fossil view.*Map.*69.1 Ma/ }).click();
+  await expect(fresh.getByTestId('globe')).toHaveAttribute('data-flat', '1.000', {
+    timeout: 30_000,
+  });
+  await expect(fresh).toHaveURL(/finds=dinosaurs:38613/);
+  await expect(fresh).toHaveURL(/cam=53.0000,-77.8000,3.00/);
+  await expect(fresh).toHaveURL(/ma=69.1/);
+  await fresh.close();
+});

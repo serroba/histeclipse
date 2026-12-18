@@ -1,3 +1,4 @@
+import { birdJourneyButton } from '../birdJourney';
 import { journeyButton } from '../lifeJourney';
 /**
  * Find an animal: a box that takes the name a reader knows, and the animals in the fossil
@@ -298,7 +299,7 @@ function browseButtons(
     });
     made.status.after(search);
   }
-  if (stories.compare) browse.root.prepend(journeyButton());
+  if (stories.compare) browse.root.prepend(journeyButton(), birdJourneyButton());
   if (stories.compare) browse.root.append(comparisonMenu(made.dialog, stories.compare));
 }
 

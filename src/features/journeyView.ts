@@ -56,11 +56,44 @@ function shareControl(
     );
   });
 }
+function emptyJourney() {
+  return element(
+    'p',
+    {},
+    'Choose a branch or open a fossil record to start your journey. Your recent stops stay in this tab.',
+  );
+}
+
+function journeyHeader(
+  body: HTMLElement,
+  dialog: HTMLDialogElement,
+  invalid: boolean,
+  incoming: readonly Stop[],
+  go: (stop: Stop) => void,
+) {
+  body.append(
+    button('← Back', () => {
+      dialog.close();
+    }),
+    element('h2', {}, 'My journey'),
+  );
+  if (invalid)
+    body.append(
+      element(
+        'p',
+        {},
+        'This shared journey is unavailable. Check that the entire link was copied.',
+      ),
+    );
+  if (incoming.length) body.append(element('h3', {}, 'Shared with you'), list(incoming, go));
+}
+
 export function showJourney(
   log: ReturnType<typeof journeyLog>,
   incoming: readonly Stop[],
   restore: (stop: Stop) => boolean,
   invalid: boolean,
+  current?: Stop,
 ): void {
   const dialog = element('dialog', { class: 'journey-page', 'aria-label': 'My journey' });
   const body = element('section');
@@ -81,44 +114,42 @@ export function showJourney(
     note.textContent =
       chosen.size > shareLimit ? 'Choose up to six stops.' : String(chosen.size) + ' selected';
   }
+  const save = button('Save current view', () => {
+    if (!current) return;
+    log.record(current, true);
+    save.disabled = true;
+    chosen.clear();
+    share.disabled = true;
+    link.hidden = true;
+    renderLocal();
+    note.textContent = 'Saved ' + describeStop(current);
+  });
   const clear = button('Clear journey', () => {
     log.clear();
     chosen.clear();
     link.hidden = true;
     note.textContent = 'Journey cleared from this tab.';
+    save.disabled = false;
+    share.disabled = true;
     local.replaceChildren();
   });
   const local = element('div');
-  body.append(
-    button('← Back', () => {
-      dialog.close();
-    }),
-    element('h2', {}, 'My journey'),
-  );
-  if (invalid)
-    body.append(
-      element(
-        'p',
-        {},
-        'This shared journey is unavailable. Check that the entire link was copied.',
-      ),
-    );
-  if (incoming.length) body.append(element('h3', {}, 'Shared with you'), list(incoming, go));
-  body.append(element('h3', {}, 'In this tab'), local, note, link);
-  if (log.list().length) {
-    local.append(
+  function renderLocal() {
+    const stops = log.list();
+    if (!stops.length) {
+      local.replaceChildren(emptyJourney());
+      return;
+    }
+    local.replaceChildren(
       element('p', {}, 'Revisit a discovery or select up to six stops to share in visit order.'),
-      list(log.list(), go, choose),
+      list(stops, go, choose),
       element('footer', {}, share, clear),
     );
-  } else
-    local.append(
-      element(
-        'p',
-        {},
-        'Choose a branch or open a fossil record to start your journey. Your recent stops stay in this tab.',
-      ),
-    );
+  }
+  journeyHeader(body, dialog, invalid, incoming, go);
+  body.append(element('h3', {}, 'In this tab'), local, note, link);
+  if (current) body.insertBefore(save, local);
+  renderLocal();
   dialog.append(body);
   document.body.append(dialog);
   dialog.addEventListener('close', () => {

@@ -121,3 +121,33 @@ it('limits sharing to six and keeps the link selectable when clipboard writes fa
     log.clear();
   }
 });
+
+it('round-trips the projection, site and camera while older stops default to the globe', () => {
+  const source = state(
+    'ma=69.1&scale=all&layers=fossils&cam=53,-77.8,3&finds=dinosaurs:38613~0&projection=map&loc=11,12',
+  );
+  const map = stopAt(source, 'Fossil view');
+  const [shared] = readStops(JSON.stringify([map]), 6);
+  expect(shared).toEqual(map);
+  expect(map.query).not.toContain('loc=');
+  expect(describeStop(map)).toContain('Map · 69.1 Ma');
+  expect(state(shared?.query ?? '')).toMatchObject({
+    camera: source.camera,
+    projection: 'map',
+    ma: 69.1,
+    finds: source.finds,
+  });
+  expect(state(specimen.query).projection).toBe('globe');
+  const log = journeyLog(() => sessionStorage);
+  log.clear();
+  log.record(map, true);
+  log.record(
+    stopAt(
+      state('ma=70&cam=45,10,4&projection=map&layers=fossils&finds=dinosaurs:38613~0'),
+      'Fossil view',
+    ),
+    true,
+  );
+  expect(log.list()).toHaveLength(2);
+  log.clear();
+});
