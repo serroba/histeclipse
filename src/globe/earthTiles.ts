@@ -143,6 +143,7 @@ function patchMesh(
   };
   share();
   const mesh = new Mesh(patchGeometry(level, tile.key), material);
+  mesh.userData['earthTile'] = true;
   mesh.onBeforeRender = share;
   mesh.visible = false;
   return mesh;

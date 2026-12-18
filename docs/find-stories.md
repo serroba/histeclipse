@@ -95,6 +95,14 @@ Choose the period name to pause and see climate, continental and extinction reco
 
 The same panel offers two trips to Snowball Earth. Both Cryogenian visits predate these fossil trees. They open the early Earth reconstruction with the Snowball Earth layer, where the ice model can be changed. The Life switch shows the fossil age you will resume.
 
+## Unfolding Earth into a map
+
+Start on Earth in free orbit, even with all layers off. Choose **Map** under the date or drag the handle between **Globe** and **Map**. The ground under the centre stays there as the far side opens up. Grab the handle again to reverse the motion. With the keyboard, use the arrow keys on the handle and press Enter to settle on the nearer view.
+
+Drag the map to a new coast, then choose **Globe** to curve Earth around that coast. Pinch or scroll to zoom at a point. With the map focused, use the arrow keys to pan and plus or minus to zoom. The clock continues through the change. Shared links remember the map with `projection=map`.
+
+Try `?ma=150&scale=all&layers=&cam=42,13,4.5` for a Jurassic Earth. Terrain, painted layers and surface markers follow the fold. Objects in space and separate 3D effects return on the globe. Opening a fossil into the tree brings its curved horizon into view.
+
 ## Entering the tree through a fossil
 
 Open `?ma=69.1&scale=all&layers=fossils&cam=53,-77.8,3&finds=dinosaurs:38613`. Tap the gold Tyrannosaurus or pull it up to unfold the 3D tree above the globe. Release halfway to see the relationship between up to three genera with mapped finds in this interval. Their branching heights in this intermediate view are schematic. Choose **3D through time** to finish unfolding.

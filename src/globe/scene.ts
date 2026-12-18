@@ -35,6 +35,7 @@ import { setUpRenderer } from './rendererSetup';
 import { ScreenLabels, settleSizes } from './screenLabels';
 import { createPlanetMeshes } from './planetMeshes';
 import { EarthSurfaces } from './earthSurfaces';
+import { installEarthFold } from './earthFold';
 import { createMoonMesh } from './moonMesh';
 import { moonReliefPart } from './moonRelief';
 import { createEarthTileLayer } from './earthTiles';
@@ -313,6 +314,8 @@ export function createGlobe(
     },
   });
   const horizon = stage.add(horizonPart(stage));
+  const surface = { container, earth, atmosphere, pin: pin.mesh };
+  const projection = installEarthFold(stage, { ...surface, rig, picking, tiled: limits !== null });
 
   /** What places a body that is placed with others (#1329): the moons', the dwarf planets'. */
   function systemOf(body: Body): { ready(): boolean } | null {
@@ -384,6 +387,7 @@ export function createGlobe(
   };
 
   return {
+    projection,
     ...delegate(rig, ['setInsets', 'setFocus', 'setViewpoint', 'flyTo', 'zoomTo']),
     ...delegate(picking, ['onBodyClick', 'onEmptyTap', 'onMarkerPick', 'onPlacePick']),
     ...delegate(maps, [
@@ -463,9 +467,7 @@ export function createGlobe(
       if (transition === 'instant') rig.place(state);
       else rig.glideTo(state);
     },
-    onCameraChange(listener) {
-      return rig.onChange(listener);
-    },
+    onCameraChange: rig.onChange.bind(rig),
     dispose() {
       // The frames, the parts (what plays, the camera) and the renderer.
       stage.dispose();

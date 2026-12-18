@@ -106,6 +106,8 @@ export function siteOn(state: Pick<DisplayState, 'on'>): string | null {
 }
 
 export interface DisplayState {
+  /** The same Earth camera on the globe or its equirectangular map. */
+  readonly projection: 'globe' | 'map';
   readonly figures: Figures;
   /** The calendar the year bar counts in. */
   readonly years: YearCalendar;
@@ -136,6 +138,7 @@ export interface DisplayState {
 }
 
 export const DISPLAY_DEFAULTS: DisplayState = {
+  projection: 'globe',
   figures: 'famous',
   years: 'western',
   sunLayer: 'visible',
@@ -153,6 +156,7 @@ export const DISPLAY_DEFAULTS: DisplayState = {
 };
 
 export const DISPLAY_PARAMS: Params<DisplayState> = {
+  projection: choice('projection', ['globe', 'map'], DISPLAY_DEFAULTS.projection),
   figures: choice('figures', FIGURES, DISPLAY_DEFAULTS.figures),
   years: choice('years', YEAR_CALENDARS, DISPLAY_DEFAULTS.years),
   sunLayer: choice('sun', SUN_LAYERS, DISPLAY_DEFAULTS.sunLayer),

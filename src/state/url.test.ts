@@ -71,6 +71,7 @@ describe('parseViewState', () => {
     expect(warnings).toEqual([]);
     expect(state).toEqual({
       mode: 'globe',
+      projection: 'globe',
       time: { date: date(-620, 4, 22, 'julian'), minuteOfDay: 7 * 60 + 20 },
       location: { latitude: 32.5422, longitude: 44.4209 },
       camera: { target: { latitude: 30, longitude: 40 }, distance: 3 },
@@ -709,6 +710,7 @@ describe('serializeViewState', () => {
 
   const viewStates: fc.Arbitrary<ViewState> = fc.record({
     mode: fc.constantFrom('globe' as const, 'sky' as const),
+    projection: fc.constantFrom('globe' as const, 'map' as const),
     time: fc.record({ date: calendarDay, minuteOfDay: fc.integer({ min: 0, max: 1439 }) }),
     location: fc.option(geoPoints, { nil: null }),
     camera: fc.record({

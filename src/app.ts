@@ -62,6 +62,7 @@ import { createCo2ArchiveFile, createPlateMasks } from './features/deepSurfaces'
 import { createBorderFiles, createStatesNote } from './features/empires';
 import { earthSurface } from './atlas/earth';
 import { mountAtlas } from './atlas';
+import { mountEarthProjection } from './ui/mountEarthProjection';
 import { mountDeepTime } from './features/deepTime';
 import { mountYears } from './features/years';
 import { ECLIPSE_EARTH_PARTS, mountEclipses } from './features/eclipses';
@@ -197,8 +198,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
     actions: () => features.actions(),
   });
   const markerCard = createMarkerCard();
-  // How far out the view is, and that zooming out reaches the planets: from whichever body is
-  // in focus, in the years (deep time leaves the Sun, Moon and planets out).
   const zoomRail = createZoomRail(
     {
       onZoom(distance) {
@@ -405,6 +404,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
       globeContainer,
       sky.container,
       zoomRail.root,
+      mountEarthProjection(store, globe.projection),
       ...treeOfLife.elements,
       ...life.elements,
       impactPathsSheet.element,
