@@ -28,7 +28,7 @@ export function mountAtlas(
       'aria-label': 'Explore fossils in 2D and 3D',
       hidden: '',
     },
-    '2D / 3D',
+    'Finds',
   );
   time.bar.querySelector('.deep-controls')?.append(button);
   const sources = new Map<Layer, () => RecordPin[]>();

@@ -3,6 +3,7 @@ import { Vector3 } from 'three';
 import type { Lineage, Lineages, TrackPoint } from '../../data/lineages';
 import { periodAt } from '../../deepTime/periods';
 import { geoToVector } from '../../globe/geo';
+import { projectGround } from '../../globe/earthBend';
 import type { LayerCore } from '../../globe/layerHost';
 import type { FossilFinds } from '../../state/viewState';
 import { element } from '../../ui/dom';
@@ -46,8 +47,7 @@ function projected(host: LayerCore, point: TrackPoint, depth: number): Frame {
     container: { clientWidth: width, clientHeight: height },
   } = host;
   const world = new Vector3(...geoToVector(point));
-  const near = world.dot(camera.position) > 1;
-  world.project(camera);
+  const near = projectGround(world, camera);
   const x = ((1 + world.x) * width) / 2,
     y = ((1 - world.y) * height) / 2;
   const visible = near && x >= 0 && y >= 0 && x <= width && y <= height;
@@ -334,6 +334,8 @@ export function unfoldTree(
     },
     () => {
       hold();
+      // Bring the curved horizon up under the branches as the fossil rises.
+      if (store.get().projection === 'map') store.set((s) => ({ ...s, projection: 'globe' }));
       focusSite();
     },
     focusSite,

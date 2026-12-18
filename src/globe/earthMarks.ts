@@ -30,6 +30,7 @@ export class PlacePin {
     new MeshBasicMaterial({ color: new Color(1, 0.72, 0.3) }),
   );
   readonly #dataset: DOMStringMap;
+  readonly #anchor = new Vector3();
 
   /** `dataset` is where the place is written, for the tests. */
   constructor(dataset: DOMStringMap) {
@@ -40,16 +41,20 @@ export class PlacePin {
   /** Stand on `place`, or take the pin away. */
   set(place: GeoPoint | null): void {
     this.mesh.visible = place !== null;
-    if (place !== null) this.mesh.position.set(...geoToVector(place, PIN_HEIGHT));
+    if (place !== null) {
+      this.#anchor.set(...geoToVector(place));
+      this.mesh.position.copy(this.#anchor).multiplyScalar(PIN_HEIGHT);
+    }
     this.#dataset['location'] =
       place === null ? '' : `${place.latitude.toFixed(2)},${place.longitude.toFixed(2)}`;
   }
 
   /** Where the place is in the scene, on the ground under the pin; null with no place. */
   place(): Vector3 | null {
-    return this.mesh.visible
-      ? this.mesh.getWorldPosition(new Vector3()).divideScalar(PIN_HEIGHT)
-      : null;
+    if (!this.mesh.visible) return null;
+    // The drawn pin moves while the surface bends. Labels need its original site.
+    const point = this.#anchor.clone();
+    return this.mesh.parent?.localToWorld(point) ?? point;
   }
 }
 

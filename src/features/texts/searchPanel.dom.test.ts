@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { SOURCES } from '../../sources/registry';
 import data from '../../../public/data/passages.json';
 import { loadPassages, type Anchor } from '../../text/passages';
 import { indexPassages, type Hit, type WordIndex } from '../../text/wordSearch';
@@ -226,5 +227,43 @@ describe('Search, by words and by meaning', () => {
     await settled();
     expect(panel.dialog.open).toBe(true);
     expect(texts).toHaveBeenCalledOnce();
+  });
+});
+
+describe('Papers in Search', () => {
+  it('finds an author and opens the story that cites the paper', async () => {
+    const { panel, type, onOpen } = await opened();
+    await type('Abbott 2016');
+    const papers = panel.dialog.querySelector<HTMLButtonElement>('.search-scope button:last-child');
+    await vi.waitFor(() => {
+      expect(papers?.textContent).toMatch(/Papers \(\d+\)/);
+    });
+    papers?.click();
+    const result = panel.dialog.querySelector('.search-paper');
+    expect(result?.querySelector('a')?.href).toBe('https://doi.org/10.1103/PhysRevLett.116.061102');
+    expect(result?.textContent).toContain('Observation of Gravitational Waves');
+    expect(result?.textContent).toContain('Gravitational waves');
+    result?.querySelector('button')?.click();
+    expect(panel.dialog.open).toBe(false);
+    expect(onOpen.mock.calls[0]?.[0].view).toContain('wave=gw150914&chapter=source');
+  });
+
+  it('keeps the query when switching, and finds a coauthor, title or DOI', async () => {
+    const { panel, type, status } = await opened();
+    panel.dialog.querySelector<HTMLButtonElement>('.search-scope button:last-child')?.click();
+    await vi.waitFor(() => {
+      expect(status()).toContain('Search by author');
+    });
+    for (const query of ['Voigt Koll 2011', 'Jormungand global climate', '10.1029/2011JD015927']) {
+      await type(query);
+      expect(panel.dialog.querySelector('.search-paper')?.textContent).toContain(
+        SOURCES.abbot2011.name,
+      );
+    }
+    await type('zzxqv');
+    expect(status()).toBe('No matching papers.');
+    await type('Ugarit');
+    panel.dialog.querySelector<HTMLButtonElement>('.search-scope button')?.click();
+    expect(panel.dialog.querySelector('.search-hit')?.textContent).toContain('Ugarit');
   });
 });

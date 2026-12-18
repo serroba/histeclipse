@@ -5,16 +5,21 @@
 
 import { collectProblems, expect, globeRendered, openLifeCatalogue, test } from './support';
 
+// The chart and card use CSS coordinates. Keep touch and the phone viewport
+// without making software WebGL redraw a high-density globe behind the card.
+test.use({ deviceScaleFactor: 1 });
+
 test('the Berlin Archaeopteryx has a credited photograph and an optional museum cast @acceptance @mobile', async ({
   page,
 }) => {
+  test.slow();
   const problems = collectProblems(page);
   await page.goto('./?ma=150&scale=all&layers=feathers&cam=42,13,2.2');
   await globeRendered(page);
-  await page
-    .getByTestId('feather-figure')
-    .locator('[data-find="archaeopteryx-berlin"]')
-    .click({ force: true });
+  // This dot can start below the chart's scrollport on a phone.
+  const berlin = page.getByTestId('feather-figure').locator('[data-find="archaeopteryx-berlin"]');
+  await berlin.scrollIntoViewIfNeeded();
+  await berlin.click();
   const card = page.getByTestId('marker-card');
   await expect(card).toBeVisible();
   const photo = card.getByAltText(/The Berlin Archaeopteryx fossil/);

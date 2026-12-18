@@ -60,3 +60,45 @@
   font-size: 12px;
   cursor: pointer;
 }
+
+.search-scope {
+  padding-inline: 18px;
+}
+
+.search-scope [aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.show-papers .search-meaning {
+  display: none;
+}
+
+.search-paper {
+  display: grid;
+  gap: 6px;
+  padding: 12px 10px;
+  border-top: 1px solid var(--panel-border);
+  overflow-wrap: anywhere;
+}
+
+.search-paper a {
+  color: var(--accent);
+}
+
+.search-paper .search-anchors {
+  padding: 0;
+}
+
+.search-paper details {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.search-paper summary {
+  cursor: pointer;
+}
+
+.search-paper:has(.search-reference[open]) .search-snippet {
+  display: none;
+}

@@ -30,6 +30,7 @@ import type {
   TemperatureSurface,
 } from './surfaces';
 import type { TileLimits } from './tileLimits';
+import type { ProjectionControl } from './earthFold';
 
 /** The orbits of the bodies placed in groups, by kind: the moons', the dwarf planets'. */
 interface BodyOrbits {
@@ -38,6 +39,7 @@ interface BodyOrbits {
 }
 
 export interface Globe {
+  readonly projection: ProjectionControl;
   /** Direction from Earth's center to the Sun, in the globe frame. */
   setSunDirection(direction: Vector3Tuple): void;
   /**

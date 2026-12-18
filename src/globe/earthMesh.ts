@@ -90,8 +90,10 @@ export function createEarthMeshes(
   { now, later = [], deepTime = false }: EarthPartsGiven,
 ): EarthMeshes {
   const plainMap = plainTexture(OCEAN_RGB);
+  const earthFold = { value: new Vector4(0, 0, 0, 0) };
   const { sunDirection, evenLight, moonPosition, sunPosition } = light;
   const uniforms = {
+    earthFold,
     dayMap: { value: plainMap },
     dayRect: { value: new Vector4(0, 0, 1, 1) },
     dayAlpha: { value: 1 },
@@ -137,7 +139,7 @@ export function createEarthMeshes(
   const atmosphere = new Mesh(
     new SphereGeometry(1.04, 96, 48),
     new ShaderMaterial({
-      uniforms: { sunDirection: { value: sunDirection }, evenLight },
+      uniforms: { sunDirection: { value: sunDirection }, evenLight, earthFold },
       vertexShader: ATMOSPHERE_VERTEX,
       fragmentShader: ATMOSPHERE_FRAGMENT,
       side: BackSide,

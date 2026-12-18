@@ -5,6 +5,7 @@
  */
 
 import { EARTH_FRAGMENT_STRUCT, type AssembledParts } from './earthParts';
+import { BEND_VERTEX } from './bendShader';
 import { RELIEF } from './reliefShader';
 import { SEA_ICE } from './seaIceShader';
 import { SKETCH } from './sketchShader';
@@ -15,14 +16,7 @@ import { TEMPERATURE_GLSL } from './temperatureShader';
 export const EARTH_VERTEX = /* glsl */ `
   #include <common>
   #include <logdepthbuf_pars_vertex>
-  varying vec2 vUv;
-  varying vec3 vNormal;
-  void main() {
-    vUv = uv;
-    vNormal = normal;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-    #include <logdepthbuf_vertex>
-  }
+  ${BEND_VERTEX}
 `;
 
 // Day side lit by the Sun, a twilight band down to about −6° (civil twilight), a dim blue night
@@ -69,7 +63,9 @@ const EARTH_HEAD = /* glsl */ `
   uniform vec3 sunPosition;
   uniform float sunRadius;
   uniform vec3 sunDirection;
-  varying vec2 vUv;
+  uniform vec4 earthFold;
+  varying vec2 sourceUv;
+  vec2 vUv;
   varying vec3 vNormal;
 `;
 
@@ -261,7 +257,10 @@ const EARTH_BODY = /* glsl */ `
   // Travelling through the Holocene: today's Earth, with the shelf a lower sea left bare (in
   // the sand tint the ice ages use) and the ice sheets that still lay on the land.
   vec3 holoceneSurface(vec2 uv) {
-    vec3 color = texture2D(dayMap, (uv - dayRect.xy) / dayRect.zw).rgb;
+    // The date line is a wrap, not a jump across a world of pixels. Take
+    // the footprint before wrapping or a coarse mip leaves a bright seam.
+    vec2 atDay = (uv - dayRect.xy) / dayRect.zw;
+    vec3 color = textureGrad(dayMap, atDay, dFdx(sourceUv) / dayRect.zw, dFdy(sourceUv) / dayRect.zw).rgb;
     float sea = 1.0;
     if (shelfActive > 0.5) {
       vec2 at = (uv * (shelfGrid - 1.0) + 0.5) / shelfGrid;
@@ -303,6 +302,8 @@ const EARTH_BODY = /* glsl */ `
 
   void main() {
     #include <logdepthbuf_fragment>
+    vUv = sourceUv;
+    if (earthFold.x > 0.0 && (vUv.x < 0.0 || vUv.x > 1.0)) vUv.x = fract(vUv.x);
     vec3 normal = normalize(vNormal);
     float sunAltitude = dot(normal, sunDirection);
     // Deep time's ground (the elevation maps, the sketch, relief, temperature) is built in only
@@ -316,6 +317,8 @@ const EARTH_BODY = /* glsl */ `
     vec3 lit = surface * (0.45 + 0.75 * clamp(sunAltitude, 0.0, 1.0));
     vec3 night = surface * vec3(0.035, 0.05, 0.09) + vec3(0.004, 0.008, 0.02);
     vec3 color = mix(night, lit, daylight);
+    // Bring the night side into view as the far hemisphere opens.
+    color = mix(color, surface, earthFold.x * 0.68);
     // The warm glow along the terminator: faint and narrow, so it tints the dusk line without
     // reading as an orange smear where dusk meets the limb (#1098).
     float terminator = exp(-pow(sunAltitude / 0.03, 2.0));
@@ -329,7 +332,7 @@ const EARTH_BODY = /* glsl */ `
 // After the parts: deep time's even light, then the parts that go over it, then the rest.
 const EARTH_EVEN_LIGHT = /* glsl */ `    // Deep time: no one can say what hour it was, and days were shorter, so there is no night
     // side. A soft light from the viewer keeps the globe round.
-    float facing = max(dot(normal, normalize(cameraPosition)), 0.0);
+    float facing = mix(max(dot(normal, normalize(cameraPosition)), 0.0), 1.0, earthFold.x);
     color = mix(color, surface * (0.6 + 0.45 * facing), evenLight);
     // The Holocene's track lights evenly too: its states, ways of life and rocks go back over
     // the evenly lit ground (in deep time none of them is on).
