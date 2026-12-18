@@ -43,6 +43,16 @@ afterEach(() => {
 });
 
 describe('where and when the tour starts (#1556, #1593)', () => {
+  it('waits for an explicit choice when the welcome offers a tour', () => {
+    const { root, line, button } = page();
+    button.className = 'welcome-tour';
+    mountTour(root, line, true, root);
+    drawn();
+    expect(open(root)).toBe(false);
+    button.click();
+    expect(open(root)).toBe(true);
+  });
+
   it('Given a first, bare visit, Then it starts once the page is drawn, its replay in the line', () => {
     const { root, line } = page();
     mountTour(root, line, true);

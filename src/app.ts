@@ -1,6 +1,6 @@
 /** The page's wiring (#442): builds each part and lends it what it needs; e2e covers it. */
 import { mountExoplanets } from './features/exoplanets';
-import { mountJourney } from './features/lifeJourney';
+import { mountJourney, startBirdJourney } from './features/lifeJourney';
 import { findRoutes, followFindHistory } from './features/findHistory';
 import { retryingFetch } from './util/fetchJson';
 import { LunarCatalog } from './data/lunarCatalog';
@@ -332,6 +332,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
   // A first visit (no link to follow, never welcomed before) gets one line on what this is and
   // where to start; it goes for good once closed, followed, or once something is picked.
   const welcome = createWelcome(window.location.search === '', {
+    birds: startBirdJourney,
     eclipse: () => {
       openAnchor(welcomeAnchor());
     },

@@ -6,6 +6,7 @@ import './birdJourney.css';
 interface BirdStop extends Stop {
   subject?: string;
   question: string;
+  onward?: string;
   source?: readonly [string, string];
 }
 const route: readonly [BirdStop, ...BirdStop[]] = [
@@ -14,8 +15,8 @@ const route: readonly [BirdStop, ...BirdStop[]] = [
     title: 'Chicken · Today',
     find: '',
     query: 'ma=0&scale=all&layers=&life=birds:39340:99150&cam=15,103,2.4',
-    question:
-      'A chicken is a living theropod dinosaur. What traces of feathers can we see in its Jurassic relatives?',
+    question: 'Chickens are living dinosaurs. Can you spot feathers in a Jurassic fossil?',
+    onward: 'Follow the evidence',
     source: [
       'AMNH',
       'https://www.amnh.org/explore/ology/paleontology/ask-a-scientist-about-dinosaurs',
@@ -26,21 +27,23 @@ const route: readonly [BirdStop, ...BirdStop[]] = [
     find: 'feathers:archaeopteryx-berlin',
     query: 'ma=147.1&scale=all&layers=feathers&cam=40.63,18.91,3',
     question:
-      'Look for the feather impressions around the Berlin specimen. What would tell us whether Archaeopteryx could flap its wings?',
+      'Look closely at the wing. Can you see the outlines of feathers pressed into the stone?',
+    onward: 'Could it fly?',
   },
   {
     title: 'Wings · 147 Ma',
     find: 'flight:archaeopteryx-flight',
     query: 'ma=147.1&scale=all&layers=flight&cam=40.91,18.85,3',
     question:
-      'The wing bones here come from three other specimens. Compare their evidence with the feathers, then jump ahead to the impact.',
+      'The bones of three other Archaeopteryx suggest short bursts of flapping flight. What happened when the asteroid struck?',
+    onward: 'Visit the impact site',
   },
   {
     title: 'Impact · 66 Ma',
     find: 'dinosaurs:tanis-spring',
     query: 'ma=66&scale=all&layers=dinosaurs&cam=51.76,-79.1,3',
-    question:
-      'Fish at Tanis help date the impact. To find evidence of birds after the extinction, look in younger rocks in New Zealand.',
+    question: 'Fish at Tanis tell us when the asteroid struck. Did any birds survive?',
+    onward: 'Look for birds in New Zealand',
   },
   {
     subject: 'Waimanu',
@@ -48,7 +51,8 @@ const route: readonly [BirdStop, ...BirdStop[]] = [
     find: '',
     query: 'ma=60&scale=all&layers=&life=birds:36626:139506&cam=-54.8,-159.2,3',
     question:
-      'Waimanu was an early penguin. Where does another flightless branch of living birds take us today?',
+      'About six million years later, an early penguin lived in New Zealand. Which flightless bird lives across the Tasman Sea today?',
+    onward: 'Meet the emu',
     source: [
       'University of Otago',
       'https://www.otago.ac.nz/geology/research/paleontology/waimanu',
@@ -60,9 +64,11 @@ const route: readonly [BirdStop, ...BirdStop[]] = [
     find: '',
     query: 'ma=0&scale=all&layers=&life=birds:39286:173845&cam=-25,134,2.4',
     question:
-      'In Australia we meet the emu. It and the chicken share a common ancestor. Each belongs to a different branch of the bird family tree.',
+      'The emu and the chicken are distant cousins. Both are living dinosaurs. Which clues would you share?',
   },
 ];
+
+export const firstBird: Stop = route[0];
 
 function step(to: BirdStop, label: string, from?: BirdStop) {
   const button = element('button', { type: 'button' }, label);
@@ -94,8 +100,13 @@ export function birdGuide(key: string): HTMLElement[] {
       ),
     );
   const actions = element('div');
-  if (previous) actions.append(step(previous, '← ' + previous.title, here));
-  actions.append(next ? step(next, next.title + ' →', here) : journeyButton());
+  if (previous) {
+    const prior = step(previous, '←', here);
+    prior.setAttribute('aria-label', 'Previous stop: ' + previous.title);
+    prior.title = previous.title;
+    actions.append(prior);
+  }
+  actions.append(next ? step(next, (here.onward ?? next.title) + ' →', here) : journeyButton());
   return [
     element(
       'nav',

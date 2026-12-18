@@ -9,6 +9,7 @@
   :where(
       :root:has(
         :is(.layers-dialog, .explore-dialog, .time-dialog)[open],
+        .life-panel.is-folded:not([hidden]) .bird-guide,
         .stage-sheet[open]:not([data-view='globe'])
       )
     )
