@@ -692,7 +692,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
   store.subscribe((state, previous) => {
     drawAll(drawn, state, previous);
   });
-  mountJourney(() => store.get(), opener, FEATURES, features.pick);
+  mountJourney(() => store.get(), opener, FEATURES, features.pick, markerCard);
   drawAll(drawn, store.get(), null);
   sync.flush();
 

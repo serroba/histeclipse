@@ -3,6 +3,8 @@ import { followStop, journeyButton } from './lifeJourney';
 import type { Stop } from './journeyStops';
 import './birdJourney.css';
 
+const journeyTitle = 'Birds are living dinosaurs';
+
 interface BirdStop extends Stop {
   subject?: string;
   question: string;
@@ -23,7 +25,7 @@ const route: readonly [BirdStop, ...BirdStop[]] = [
     ],
   },
   {
-    title: 'Feathers · 147 Ma',
+    title: 'Archaeopteryx, the Berlin specimen',
     find: 'feathers:archaeopteryx-berlin',
     query: 'ma=147.1&scale=all&layers=feathers&cam=40.63,18.91,3',
     question:
@@ -31,7 +33,7 @@ const route: readonly [BirdStop, ...BirdStop[]] = [
     onward: 'Could it fly?',
   },
   {
-    title: 'Wings · 147 Ma',
+    title: 'Archaeopteryx, wing bones built for flapping',
     find: 'flight:archaeopteryx-flight',
     query: 'ma=147.1&scale=all&layers=flight&cam=40.91,18.85,3',
     question:
@@ -39,7 +41,7 @@ const route: readonly [BirdStop, ...BirdStop[]] = [
     onward: 'Visit the impact site',
   },
   {
-    title: 'Impact · 66 Ma',
+    title: 'Tanis: the impact came in spring',
     find: 'dinosaurs:tanis-spring',
     query: 'ma=66&scale=all&layers=dinosaurs&cam=51.76,-79.1,3',
     question: 'Fish at Tanis tell us when the asteroid struck. Did any birds survive?',
@@ -64,7 +66,7 @@ const route: readonly [BirdStop, ...BirdStop[]] = [
     find: '',
     query: 'ma=0&scale=all&layers=&life=birds:39286:173845&cam=-25,134,2.4',
     question:
-      'The emu and the chicken are distant cousins. Both are living dinosaurs. Which clues would you share?',
+      'Emus and chickens share a common ancestor. They sit on separate branches of the bird family tree. Which clues would you share?',
   },
 ];
 
@@ -73,14 +75,14 @@ export const firstBird: Stop = route[0];
 function step(to: BirdStop, label: string, from?: BirdStop) {
   const button = element('button', { type: 'button' }, label);
   button.addEventListener('click', () => {
-    button.closest('dialog')?.close();
-    followStop(to, from?.find);
+    if (to.find === '') button.closest('dialog')?.close();
+    followStop(to, from?.find, to.find === '' ? undefined : birdGuide(to.find));
   });
   return button;
 }
 
 export function birdJourneyButton(): HTMLButtonElement {
-  return step(route[0], 'Chicken to emu');
+  return step(route[0], journeyTitle);
 }
 
 export function birdGuide(key: string): HTMLElement[] {
@@ -110,8 +112,8 @@ export function birdGuide(key: string): HTMLElement[] {
   return [
     element(
       'nav',
-      { class: 'bird-guide', 'aria-label': 'Chicken to emu' },
-      element('strong', {}, 'Chicken to emu · ' + String(i + 1) + ' of ' + String(route.length)),
+      { class: 'bird-guide', 'aria-label': journeyTitle, 'aria-live': 'polite', 'data-stop': key },
+      element('strong', {}, journeyTitle + ' · ' + String(i + 1) + ' of ' + String(route.length)),
       text,
       actions,
     ),

@@ -4,6 +4,7 @@ import { feathersFeature } from './feathers';
 import { flightFeature } from './flight';
 import { dinosaursFeature } from './dinosaurs';
 import { birdGuide, birdJourneyButton } from './birdJourney';
+import { createMarkerCard } from '../ui/markerCard';
 import { mountJourney } from './lifeJourney';
 import { parseViewState } from '../state/url';
 
@@ -11,6 +12,8 @@ it('uses real views for each leg and keeps a map on the return trip', () => {
   const state = parseViewState('ma=0&projection=map', new Date()).state;
   const ages: number[] = [];
   const picks: string[] = [];
+  const card = createMarkerCard();
+  document.body.append(card.dialog);
   mountJourney(
     () => state,
     {
@@ -28,6 +31,7 @@ it('uses real views for each leg and keeps a map on the return trip', () => {
       picks.push(key);
       return true;
     },
+    card,
   );
   birdJourneyButton().click();
   for (const key of [
@@ -48,4 +52,10 @@ it('uses real views for each leg and keeps a map on the return trip', () => {
     'dinosaur:chart:tanis-spring',
   ]);
   expect(birdGuide('unrelated')).toEqual([]);
+  birdGuide('Gallus')[0]?.querySelector('button')?.click();
+  expect(card.dialog.open).toBe(true);
+  expect(card.dialog.querySelector('.journey-loading')).not.toBeNull();
+  card.dialog.close();
+  expect(picks.at(-1)).toBe('');
+  card.dialog.remove();
 });

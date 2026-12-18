@@ -77,3 +77,31 @@ dialog.is-fossil[open]:has(.bird-guide) .bird-guide {
     height: min(76dvh, 570px);
   }
 }
+
+/* Keep the same reading position when switching between the story and evidence. */
+@media (width > 700px) {
+  .life-panel:has(.bird-guide) {
+    width: min(440px, calc(100vw - 80px));
+  }
+  dialog.is-fossil[open]:has(.bird-guide):not(.is-expanded) {
+    margin: 12px 64px auto auto;
+    width: min(440px, calc(100vw - 80px));
+  }
+}
+
+.journey-loading {
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bird-guide ~ .marker-card-image {
+    animation: reveal-evidence 180ms ease-out;
+  }
+}
+
+@keyframes reveal-evidence {
+  from {
+    opacity: 0.4;
+  }
+}
