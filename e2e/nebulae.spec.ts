@@ -15,8 +15,35 @@ test('Compare three 3D nebulae with the telescope images @mobile @acceptance', a
     if (name !== 'Carina Nebula') await viewer.getByRole('button', { name }).click();
     await expect(viewer.getByRole('heading')).toHaveText(name);
     await expect(canvas).toBeVisible();
-    await viewer.getByRole('button', { name: 'Side', exact: true }).click();
-    await expect(viewer.locator('.neb-tag:visible').first()).toBeVisible();
+    const side = viewer.getByRole('button', { name: 'Side', exact: true });
+    // Sample in the same task as the redraw, before WebGL clears its drawing buffer.
+    // HTML landmarks can still be visible when the entire cloud is transparent.
+    const painted = await side.evaluate((button: HTMLButtonElement) => {
+      const source = button.closest('dialog')?.querySelector('canvas');
+      if (!source) throw new Error('Missing nebula canvas');
+      const sample = document.createElement('canvas');
+      sample.width = sample.height = 100;
+      const ctx = sample.getContext('2d');
+      if (!ctx) throw new Error('Missing sample context');
+      button.click();
+      ctx.drawImage(source, 0, 0, 100, 100);
+      const pixels = ctx.getImageData(0, 0, 100, 100).data;
+      let bright = 0;
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (
+          (pixels[i + 3] ?? 0) > 20 &&
+          Math.max(pixels[i] ?? 0, pixels[i + 1] ?? 0, pixels[i + 2] ?? 0) > 40
+        )
+          bright++;
+      }
+      return bright;
+    });
+    expect(painted, name).toBeGreaterThan(100);
+    const tag = viewer.locator('.neb-tag:visible').first();
+    await tag.click();
+    await expect(viewer.locator('.neb-panel strong')).toHaveText(await tag.innerText());
+    await tag.click();
+    await expect(tag).toHaveAttribute('aria-pressed', 'false');
     const cut = viewer.getByRole('button', { name: 'Cutaway' });
     await cut.click();
     await expect(cut).toHaveAttribute('aria-pressed', 'true');
