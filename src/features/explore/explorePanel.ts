@@ -8,9 +8,11 @@
  */
 
 import {
+  CHICXULUB,
   DESTINATIONS,
   destinationsIn,
   TOPICS,
+  TYRANNOSAURUS,
   type Destination,
   type Topic,
 } from '../../explore/destinations';
@@ -260,6 +262,7 @@ export function createExplorePanel(actions: ExploreActions): ExplorePanel {
   const { button, close, list, search, dialog } = panelElements(tabs.root);
 
   function open(destination: Destination): void {
+    if (destination === TYRANNOSAURUS || destination === CHICXULUB) shut();
     actions.onDestination(destination);
     if (actions.narrow()) shut();
   }

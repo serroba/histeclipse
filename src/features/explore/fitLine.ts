@@ -13,22 +13,34 @@ export interface FitLine {
   render(state: ViewState): void;
 }
 
-export function createFitLine(onFit: (destination: Destination) => void): FitLine {
+export function createFitLine(
+  onFit: (destination: Destination) => void,
+  journey?: FitLine,
+): FitLine {
   const name = element('span', { class: 'explore-context-name' });
   const fit = element('button', { type: 'button', class: 'explore-fit' }, 'Fit this topic');
   const root = element(
-    'p',
+    'div',
     { class: 'explore-context', 'aria-live': 'polite', hidden: '' },
     name,
     fit,
   );
   let shown: Destination | undefined;
+  if (journey) root.append(journey.root);
   fit.addEventListener('click', () => {
     if (shown !== undefined) onFit(shown);
   });
   return {
     root,
     render(state) {
+      journey?.render(state);
+      const travelling = journey?.root.hidden === false;
+      name.hidden = travelling;
+      if (travelling) {
+        root.hidden = false;
+        fit.hidden = true;
+        return;
+      }
       shown = state.explore === null ? undefined : destinationById(state.explore);
       root.hidden = shown === undefined;
       if (shown === undefined) return;

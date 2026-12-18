@@ -6,6 +6,7 @@
  */
 
 import { loadExtinctionSites, type ExtinctionSites } from '../../data/extinctions';
+import { CHICXULUB } from '../../explore/destinations';
 import { loadOnce } from '../../state/loadOnce';
 import type { FeatureContext, FeatureInstance } from '../feature';
 import { extinctionLayer } from './extinctionLayer';
@@ -25,6 +26,31 @@ import {
 
 import type { ExtinctionsNeeds } from './needs';
 
+function present(
+  context: FeatureContext<ExtinctionsNeeds>,
+  data: ExtinctionSites,
+  mark: ExtinctionMark,
+  at: { ma: number; onTimeline: boolean; play: boolean },
+) {
+  const event = ownTimeOf(data, mark.extinction.id, at.ma);
+  const watch =
+    event === null
+      ? null
+      : () => {
+          context.ownTime.watch(
+            at.onTimeline ? { ...event, onTimeline: true, title: 'Chicxulub impact' } : event,
+            at.ma,
+          );
+        };
+  if (at.play && watch) {
+    watch();
+    return;
+  }
+  const card = extinctionCard(mark, watch, platesFact(data, mark.site, mark.extinction));
+  if (at.onTimeline && context.cards.evidence) context.cards.evidence(card);
+  else context.cards.show(card);
+}
+
 export function mountExtinctions(context: FeatureContext<ExtinctionsNeeds>): FeatureInstance {
   const onGlobe = context.globe.addLayer(extinctionLayer);
   const load = loadOnce<ExtinctionSites>({
@@ -36,6 +62,7 @@ export function mountExtinctions(context: FeatureContext<ExtinctionsNeeds>): Fea
   let said: string | null = null;
   let marks: readonly ExtinctionMark[] = [];
   let latest: number | null = null;
+  let onTimeline = false;
   // Where deep time was in the frame before, while it plays.
   let from: number | null = null;
   const lessMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -44,20 +71,14 @@ export function mountExtinctions(context: FeatureContext<ExtinctionsNeeds>): Fea
   // A place a passage opened before its mark was drawn (#1233): its card opens once it is.
   let pending: string | null = null;
 
-  /** A place's card, with its own time to watch where it has one: whether it opened. */
-  function openCard(id: string): boolean {
-    const mark = pickedMark(marks, id);
+  /** A place's card, or a visitor asking to watch directly from the globe. */
+  function openPlace(id: string): boolean {
+    const play = id.startsWith('watch:');
+    const mark = pickedMark(marks, play ? id.slice('watch:'.length) : id);
     const data = load.value();
     if (mark === undefined || data === null || latest === null) return false;
-    const ma = latest;
-    const event = ownTimeOf(data, mark.extinction.id, ma);
-    const watch =
-      event === null
-        ? null
-        : () => {
-            context.ownTime.watch(event, ma);
-          };
-    context.cards.show(extinctionCard(mark, watch, platesFact(data, mark.site, mark.extinction)));
+    pending = null;
+    present(context, data, mark, { ma: latest, onTimeline, play });
     return true;
   }
 
@@ -80,6 +101,7 @@ export function mountExtinctions(context: FeatureContext<ExtinctionsNeeds>): Fea
       const on = extinctionsOn(state);
       loadOn = on;
       latest = state.ma;
+      onTimeline = state.explore === CHICXULUB.id && state.ma === 66;
       if (!on || state.ma === null) {
         from = null;
         pending = null;
@@ -103,10 +125,10 @@ export function mountExtinctions(context: FeatureContext<ExtinctionsNeeds>): Fea
       said = extinctionsText(marks);
       if (!lessMotion.matches) follow.at(marks);
       handOver(data, state.ma);
-      if (pending !== null && openCard(pending)) pending = null;
+      if (pending !== null) openPlace(pending);
     },
     pick(id) {
-      pending = openCard(id) ? null : id;
+      pending = openPlace(id) ? null : id;
     },
     unpick() {
       pending = null;

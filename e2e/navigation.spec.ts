@@ -46,6 +46,8 @@ test('a visitor finds the Moon landings by topic and comes down with Eagle, then
 test('a visitor explores ancient Australia: an age, its fossils, the climate then, and back to its time @acceptance', async ({
   page,
 }) => {
+  // Two fossil and climate reconstructions, then a return to the first age.
+  test.slow();
   const problems = collectProblems(page);
   await page.route(/^https:\/\/(upload|thumb)\.wikimedia\.org\//, (route) =>
     route.fulfill({ contentType: 'image/png', body: PIXEL }),

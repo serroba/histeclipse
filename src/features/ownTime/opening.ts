@@ -152,6 +152,7 @@ export function openClock(
   document.documentElement.toggleAttribute('data-own-time', true);
   const clock = createStrikeClock({
     title: event.title,
+    onTimeline: event.onTimeline === true,
     phases: event.phases,
     scale: event.scale,
     ...marked(event),
@@ -175,8 +176,11 @@ export function openClock(
     },
     closeAtEnd: event.deep !== undefined,
   });
-  lent.overPage.add(clock.root);
-  stopClear = keepClear(clock.root, lent.strikes);
+  if (event.onTimeline === true) lent.overPage.add(clock.root, 'timeline');
+  else {
+    lent.overPage.add(clock.root);
+    stopClear = keepClear(clock.root, lent.strikes);
+  }
   clock.open(deep.from(ma));
   return clock;
 }

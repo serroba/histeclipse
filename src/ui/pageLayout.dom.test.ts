@@ -63,6 +63,12 @@ describe('laying out the page', () => {
     expect(named(layout.hud.querySelector('.hud-tools') ?? root, 'explore')).not.toBeNull();
     expect(named(layout.hudActions, 'chips')).not.toBeNull();
     expect(named(layout.bottom.querySelector('.holocene-bar') ?? root, 'years')).not.toBeNull();
+    const clock = document.createElement('section');
+    const note = document.createElement('p');
+    layout.add(clock, 'timeline');
+    layout.add(note);
+    expect(clock.parentNode).toBe(layout.bottom);
+    expect(note.parentNode).toBe(root);
   });
 
   it('Then the first visit tour is on the page, to be taken again from beside Sources', () => {

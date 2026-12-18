@@ -2,12 +2,19 @@ import { describe, expect, it } from 'vitest';
 
 import sites from '../../../public/data/extinctions.json';
 import type { ExtinctionSites } from '../../data/extinctions';
+import { CHICXULUB } from '../../explore/destinations';
 import { SOURCES } from '../../sources/registry';
 import { extinctionPassages } from './passages';
 
 const passages = extinctionPassages(sites as ExtinctionSites);
 
 describe('the extinctions as passages for search (#1210)', () => {
+  it('centres the journey on the reconstructed impact, even with camera following off', () => {
+    const site = passages.flatMap((p) => p.anchors).find((a) => a.pick === 'extinction:chicxulub');
+    const destination = new URLSearchParams(CHICXULUB.view);
+    expect(destination.get('ma')).toBe(new URLSearchParams(site?.view).get('ma'));
+    expect(destination.get('cam')?.split(',').slice(0, 2).map(Number)).toEqual(site?.at);
+  });
   it('are one for each extinction, the famous ones with their common names', () => {
     expect(passages.map((passage) => passage.id)).toEqual([
       'extinction:end-ordovician-extinction',

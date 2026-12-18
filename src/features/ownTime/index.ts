@@ -55,6 +55,8 @@ export type { LegendItem } from './legend';
 export type { ProxyChart, ProxyReading } from './proxyChart';
 
 export interface OwnTimeEvent {
+  /** In a guided view this clock can take the timeline's place. */
+  readonly onTimeline?: boolean;
   /** Which event: the same one reached by two layers is watched once. */
   readonly key: string;
   /** What its clock is called: "Chicxulub, in its own time". */

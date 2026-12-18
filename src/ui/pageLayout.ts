@@ -61,6 +61,7 @@ export interface PageLayout {
   readonly hud: HTMLElement;
   readonly hudActions: HTMLElement;
   readonly bottom: HTMLElement;
+  readonly add: (element: HTMLElement, placement?: 'page' | 'timeline') => void;
 }
 
 function header(parts: HeaderParts, hudActions: HTMLElement): HTMLElement {
@@ -124,5 +125,12 @@ export function layOutPage(root: HTMLElement, parts: PageParts): PageLayout {
   mountTour(root, hud.querySelector('.hud-more') ?? hud, window.location.search === '', welcome);
   // What a dotted word means, on a tap anywhere on the page (#1571).
   root.append(mountTermTips(root));
-  return { hud, hudActions, bottom };
+  return {
+    hud,
+    hudActions,
+    bottom,
+    add(element, placement) {
+      (placement === 'timeline' ? bottom : root).append(element);
+    },
+  };
 }

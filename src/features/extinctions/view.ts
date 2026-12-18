@@ -121,7 +121,12 @@ export function extinctionCard(
     title: extinction.title,
     ...(vignette === undefined ? {} : { vignette }),
     facts: [
-      ['Here', `${site.name}: ${ROLE[site.role].toLowerCase()}`],
+      [
+        'Here',
+        site.id === 'chicxulub'
+          ? 'Chicxulub impact crater'
+          : `${site.name}: ${ROLE[site.role].toLowerCase()}`,
+      ],
       ...(note === undefined ? [] : [['Shows', note.text] as const]),
       [
         'When',

@@ -138,6 +138,18 @@ function actionButton(
   return button;
 }
 
+/** The same cited observations on a marker card or beside a journey. */
+export function cardFacts(facts: MarkerCardContent['facts']): HTMLElement {
+  return element(
+    'dl',
+    { class: 'marker-card-facts' },
+    ...facts.flatMap(([label, value]) => [
+      element('dt', {}, label),
+      element('dd', {}, ...citedText(value)),
+    ]),
+  );
+}
+
 /** Where to read more, if anywhere. */
 export function cardLinks(sources: MarkerCardContent['links']): HTMLElement[] {
   const links = sources.filter((link) => safeLink(link.href));
@@ -289,14 +301,7 @@ export function createMarkerCard(): MarkerCard {
         ...guide,
         ...cardPicture(image),
         ...models.figure(model),
-        element(
-          'dl',
-          { class: 'marker-card-facts' },
-          ...facts.flatMap(([label, value]) => [
-            element('dt', {}, label),
-            element('dd', {}, ...citedText(value)),
-          ]),
-        ),
+        cardFacts(facts),
         ...(pictures === undefined ? [] : [pictureStrip(pictures, viewer)]),
         ...(note === undefined
           ? []

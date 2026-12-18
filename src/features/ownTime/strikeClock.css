@@ -23,6 +23,24 @@
   display: none;
 }
 
+/* In a journey the clock occupies the same space as the timeline. The shell
+   measures the bottom bar and centres the scene in the remaining space. */
+.bottom:has(> .strike-clock:not([hidden])) > .deep-time {
+  display: none;
+}
+
+.bottom > .strike-clock {
+  position: static;
+  width: min(760px, 100%);
+  max-height: min(54dvh, calc(100dvh - var(--free-top, 0px) - 24px));
+}
+
+.bottom .strike-clock-close {
+  width: auto;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
 /* Taller than room is left, the panel's body scrolls under its header, which stays in sight
    (#1677): the body's parts keep their height, never squeezed to overlap one another. */
 .strike-clock > header {
