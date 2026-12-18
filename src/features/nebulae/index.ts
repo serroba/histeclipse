@@ -2,6 +2,8 @@ import { element } from '../../ui/dom';
 import { nebulae, type Nebula } from './catalogue';
 import type { Model } from './scene';
 import './nebulae.css';
+export { nebulae, type Nebula } from './catalogue';
+type Flight = (dialog: HTMLDialogElement, field: HTMLElement, ready: Promise<void>) => void;
 
 function button(label: string, run: () => void) {
   const node = element('button', { type: 'button' }, label);
@@ -16,7 +18,7 @@ function information(item: Nebula) {
     element(
       'p',
       { class: 'neb-scale' },
-      item.distance +
+      item.distance.toLocaleString('en-US') +
         ' light-years away · ' +
         String(item.width) +
         ' light-years across this image',
@@ -30,6 +32,15 @@ function information(item: Nebula) {
         'p',
         {},
         'The telescope recorded a flat image. We keep the colours and sky positions, then distribute particles in depth using illustrative shells, folds and scatter. The distances between particles are invented.',
+      ),
+      element(
+        'p',
+        {},
+        'Sky position · RA ' +
+          item.ra +
+          ' · Dec ' +
+          item.dec +
+          ' (hours and degrees). The map uses the approximate distance and position from the NASA release.',
       ),
       element('p', {}, item.credit),
       element(
@@ -61,13 +72,31 @@ function listen(dialog: HTMLDialogElement, cleanup: () => void) {
   dialog.addEventListener('close', cleanup, { once: true });
 }
 
-export function openNebulae(): void {
+function returnToMap(dialog: HTMLDialogElement) {
+  if (!dialog.open || dialog.classList.contains('neb-return')) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    dialog.close();
+    return;
+  }
+  dialog.classList.add('neb-return');
+  dialog.animate([{ opacity: 1 }, { opacity: 0 }], {
+    duration: 420,
+    easing: 'ease-in-out',
+    fill: 'forwards',
+  }).onfinish = () => {
+    dialog.close();
+  };
+}
+
+export function openNebulae(initial: Nebula = nebulae[0], flight?: Flight): void {
   const dialog = element('dialog', { class: 'nebulae', 'aria-label': 'Milky Way nebulae' });
   const field = element('div', { class: 'neb-field' });
   const panel = element('section', { class: 'neb-panel', 'aria-live': 'polite' });
   const status = element('div', { class: 'neb-status', role: 'status' });
+  const leave = flight ? returnToMap.bind(null, dialog) : undefined;
   const close = button('← Back', () => {
-    dialog.close();
+    if (leave) leave();
+    else dialog.close();
   });
   let model: Model | undefined;
   let current: HTMLImageElement | undefined;
@@ -110,7 +139,7 @@ export function openNebulae(): void {
     try {
       const [scene] = await Promise.all([import('./scene'), photo.decode()]);
       if (current !== photo) return;
-      model = scene.createModel(field, photo, item.id);
+      model = scene.createModel(field, photo, item.id, leave);
       toggle.disabled = false;
       view(true);
     } catch {
@@ -133,5 +162,6 @@ export function openNebulae(): void {
   });
   document.body.append(dialog);
   dialog.showModal();
-  void show(nebulae[0]);
+  const ready = show(initial);
+  flight?.(dialog, field, ready);
 }

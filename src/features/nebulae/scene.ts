@@ -55,7 +55,12 @@ function cloudMaterial(size: { value: number }) {
   });
 }
 
-export function createModel(field: HTMLElement, photo: HTMLImageElement, id: Nebula['id']): Model {
+export function createModel(
+  field: HTMLElement,
+  photo: HTMLImageElement,
+  id: Nebula['id'],
+  leave?: () => void,
+): Model {
   const image = samples(photo);
   const cloud = volume(image, id);
   const renderer = new WebGLRenderer({ alpha: true });
@@ -81,6 +86,7 @@ export function createModel(field: HTMLElement, photo: HTMLImageElement, id: Neb
   const draw = () => {
     size.value = (canvas.height * camera.zoom) / (camera.top * 640);
     renderer.render(scene, camera);
+    if (camera.zoom <= controls.minZoom) leave?.();
   };
   const fit = () => {
     const w = field.clientWidth,

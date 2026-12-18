@@ -1,6 +1,10 @@
 # Nebulae in the Milky Way
 
-Open **Explore → Space → Nebulae** or **Nebulae ↗** near the Sun in the Milky Way overview. Drag to orbit, scroll or pinch to zoom, and use Reset for the view from Earth. **Telescope image** displays the original field in its published colours, recompressed for the web.
+Open **Explore → Space → Nebulae** or select a purple marker in the present-day Milky Way overview. The marker and its label both open that specific field. Zoom all the way out from a map visit, press Escape or use Back to return to the same view. Reduced motion skips the flight.
+
+The map uses the right ascension, declination and approximate distance of each NASA image field linked below. It interprets the coordinates as J2000 equatorial directions and rotates them into the simulator’s Galactic frame relative to the Sun. The field is one point within a larger region. The marker size and the transition to the telescope view are illustrative. Labels move to avoid one another while the ends of the lines track the projected field positions.
+
+Drag to orbit, scroll or pinch to zoom, and use Reset for the view from Earth. **Telescope image** displays the original field in its published colours, recompressed for the web.
 
 ## What the model represents
 
