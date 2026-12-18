@@ -12,6 +12,15 @@ const go = (entry: Parameters<typeof jumpQuery>[0]) => {
 };
 
 describe('going to a moment typed', () => {
+  it.each(['herod', 'jerusalem'])(
+    'leaves the %s investigation when jumping to a new year',
+    (id) => {
+      const current = 't=-0003-03-13T00:43Z&cam=31,35,3.35&investigation=' + id + ':earth';
+      const query = jumpQuery({ kind: 'year', year: 1969 }, current, 2026);
+      expect(query).toBe('cam=31,35,3.35&t=1969-03-13T00:43Z');
+    },
+  );
+
   it('Given a year of the last 11,700 years, Then it opens in the years, on the reader’s day and hour, the rest kept', () => {
     const state = go({ kind: 'year', year: -43 });
     expect(state.ma).toBeNull();

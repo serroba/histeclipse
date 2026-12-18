@@ -178,8 +178,8 @@ export function passoverPanel(options?: EditorOptions): HTMLElement {
   function apply(key: 'days' | 'compressed', initial = false): void {
     stages.forEach((stage, i) => {
       const row = rows[i];
-      if (row)
-        row.input.value = String(initial ? (options?.durations?.[i] ?? stage[key]) : stage[key]);
+      const estimate = initial && stage.stated !== true ? options?.durations?.[i] : undefined;
+      if (row) row.input.value = String(estimate ?? stage[key]);
     });
     shifts.forEach((shift, i) => {
       shift.value = String(initial ? (options?.shifts?.[i] ?? 0) : 0);

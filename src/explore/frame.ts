@@ -99,7 +99,7 @@ export function frameWords(frame: TimeFrame): string {
  * What fitting changes in a link: when, on which span, and the bar's window; and the eclipse
  * picked, which is a moment's too: back at the eclipse of Thales, its shadow is back (#1612).
  */
-const TIMED = ['t', 'cal', 'ma', 'scale', 'mission', 'dw', 'yw', 'sel'];
+const TIMED = ['t', 'cal', 'ma', 'scale', 'mission', 'dw', 'yw', 'sel', 'investigation'];
 
 /**
  * The bar's window a frame is fitted to (#749, #1078), as a link has it: the frame and a tenth
