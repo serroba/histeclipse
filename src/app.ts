@@ -340,11 +340,11 @@ export async function startApp(root: HTMLElement): Promise<void> {
       explore.button.click();
     },
   });
-  // The site's texts (#391, #392): search, and what is written about here.
   const discover = (query: string) => explore.discover(query);
   const texts = mountTexts({ ...partContext, openAnchor, discover });
   const exoplanets = mountExoplanets(partContext);
   const explore = mountExplore({
+    fetchJson,
     opener,
     pick: (key) => features.pick(key),
     search: texts.search,
