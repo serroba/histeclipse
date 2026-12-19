@@ -89,7 +89,7 @@ export const nebulae = [
       'Hubble tracked clumps of gas over several years. The visible jet approaches us at about 37° out of the plane of the sky.',
     study: {
       label: 'Hartigan et al. · Hubble jet motions',
-      href: 'https://assets.science.nasa.gov/content/dam/science/missions/hubble/releases/2011/08/STScI-01EVSRFRXDFY1PT57ZY6D6X4Z0.pdf#page=10',
+      href: 'https://doi.org/10.1088/0004-637X/736/1/29',
     },
     model:
       'The jet follows the observed bends and published inclination. The cavity, individual knot depths and curvature of the bow are schematic.',
