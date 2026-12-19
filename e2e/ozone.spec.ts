@@ -226,6 +226,12 @@ test('in the ozone section a tap on the globe clears the panels, and the panel b
     await expect(panel).toBeVisible();
     await expect(grip).toHaveAttribute('aria-expanded', 'true');
   });
+  await test.step('Moving the column down frees the globe and map control again', async () => {
+    await grip.press('ArrowDown');
+    await grip.press('ArrowDown');
+    const slider = page.getByRole('slider', { name: 'Earth curvature' });
+    await slider.click({ trial: true });
+  });
   await test.step('When they tap the globe, Then the panels clear for a full view, and no place is picked', async () => {
     await tapGlobe();
     await expect(page.locator('#app')).toHaveAttribute('data-panels', 'hidden');

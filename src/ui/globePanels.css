@@ -12,6 +12,16 @@
   pointer-events: none;
 }
 
+/* A panel dragged across the projection slider must still be grabbable. */
+.globe-panels.is-moved {
+  z-index: 3;
+}
+
+.globe-panels.is-moved:not(.is-folded) .globe-panels-grip {
+  background: rgb(10 16 32 / 95%);
+  border-radius: 12px;
+}
+
 /* The panels themselves: they scroll when taller than the column's room. */
 .globe-panels-list {
   display: flex;
