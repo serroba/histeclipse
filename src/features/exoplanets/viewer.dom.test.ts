@@ -5,7 +5,7 @@ import nearby from '../../../public/data/nearby-stars.json';
 import { holdStar } from '../../ui/starArrival';
 import { createStore } from '../../state/store';
 import { defaultViewState } from '../../state/viewState';
-import { systems } from './catalogue';
+import { references, systems } from './catalogue';
 import type { HipRow } from './profile';
 import { facts } from './evidence';
 import { mountExoplanets } from './index';
@@ -103,7 +103,7 @@ it('navigates between hosts and worlds, moves the clock and releases the scene o
   tick();
   expect(slider.value).not.toBe('0');
   const link = stage.querySelector<HTMLAnchorElement>('.exo-discovery');
-  expect(link?.textContent).toContain('McArthur et al. 2004');
+  expect(link?.target).toBe('_blank');
   link?.addEventListener('click', (event) => {
     event.preventDefault();
   });
@@ -259,7 +259,11 @@ it('renders sourced cards for the complete catalogue without missing-value place
       expect(card.textContent).toContain(body === 'star' ? 'Parallax' : 'Discovery · ' + body.year);
       const discovery = card.querySelector('.exo-discovery');
       if (body === 'star') expect(discovery).toBeNull();
-      else expect(discovery?.getAttribute('href')).toMatch(/^https:/);
+      else {
+        const ref = references[body.discovery];
+        expect(discovery?.textContent).toContain(ref?.[0]);
+        expect(discovery?.getAttribute('href')).toBe(ref?.[1]);
+      }
       expect(card.querySelector('details a')?.getAttribute('href')).toMatch(/^https:/);
     }
   }
