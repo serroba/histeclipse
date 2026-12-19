@@ -64,3 +64,5 @@ The two silent Hubble time-lapses are separate examples of [stellar evolution](h
 
 - [HH 47](https://science.nasa.gov/asset/hubble/time-lapse-of-hh-47-jet/) — NASA, ESA, P. Hartigan (Rice University) and G. Bacon (STScI). `hh47.mp4` SHA-256 `68d9c05ca29a94dcd96b79b530a85e149a3a3a911575af4aacb116916642acc2`.
 - [Supernova 1987A, annotated](https://science.nasa.gov/asset/hubble/hubble-chronicles-brightening-of-ring-around-an-exploded-star-annotated/) — NASA, ESA, Robert Kirshner (CfA, Moore Foundation) and Peter Challis (CfA). `sn1987a.mp4` SHA-256 `c30e7dbe1041ffb9420e37771a824d6b02c33d23cfcc7369162ede9e0523c84a`.
+
+Browsers without H.264 playback receive VP9 WebM versions made with FFmpeg (libvpx-vp9, CRF 27, zero target bitrate, speed 4). The frames, dimensions and timing follow the original Hubble clips.

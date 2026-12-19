@@ -125,10 +125,14 @@ function resize(
   pixels: { value: number },
   draw: () => void,
 ) {
+  let width = 0,
+    height = 0;
   const fit = () => {
     const w = field.clientWidth,
       h = field.clientHeight;
-    if (!w || !h) return;
+    if (!w || !h || (w === width && h === height)) return;
+    width = w;
+    height = h;
     renderer.setPixelRatio(Math.min(3, window.devicePixelRatio, Math.sqrt(5000000 / (w * h))));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
@@ -169,7 +173,7 @@ export function createModel(
     flight.focus(point);
   });
   const draw = () => {
-    renderer.render(scene, camera);
+    if (photo.hidden === true) renderer.render(scene, camera);
     tags.place(model.cut.value);
   };
   function angle(yaw: number, pitch: number) {
@@ -177,7 +181,6 @@ export function createModel(
     controls.target.set(0, 0, 0);
     camera.position.set(Math.sin(yaw), pitch, Math.cos(yaw)).setLength(distance);
     controls.update();
-    draw();
   }
   const observer = resize(field, renderer, camera, model.pixels, draw);
   model.listen(draw);

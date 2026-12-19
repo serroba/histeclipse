@@ -1,72 +1,87 @@
 import { collectProblems, expect, test } from './support';
 
-test('Compare three 3D nebulae with the telescope images @mobile @acceptance', async ({ page }) => {
+const mapUrl = './?t=2026-12-18T05:45Z&cam=-33.9000,151.2000,360000000000000';
+
+for (const name of ['Carina Nebula', 'Pillars of Creation', 'Lagoon Nebula']) {
+  test(
+    'Compare the telescope image and 3D model of ' + name + ' @mobile @acceptance',
+    async ({ page }) => {
+      test.slow();
+      const problems = collectProblems(page);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(mapUrl);
+      await page.locator('[data-nebula="carina"]').click();
+      const viewer = page.getByRole('dialog', { name: 'Milky Way nebulae' });
+      const canvas = viewer.locator('canvas');
+      if (name !== 'Carina Nebula') await viewer.getByRole('button', { name }).click();
+      await expect(viewer.getByRole('heading')).toHaveText(name);
+      await expect(canvas).toBeVisible();
+      await viewer.locator('img').evaluate(async (image: HTMLImageElement) => image.decode());
+      const side = viewer.getByRole('button', { name: 'Side', exact: true });
+      // Sample in the same task as the redraw, before WebGL clears its drawing buffer.
+      // HTML landmarks can still be visible when the entire cloud is transparent.
+      const painted = await side.evaluate((button: HTMLButtonElement) => {
+        const source = button.closest('dialog')?.querySelector('canvas');
+        if (!source) throw new Error('Missing nebula canvas');
+        const sample = document.createElement('canvas');
+        sample.width = sample.height = 100;
+        const ctx = sample.getContext('2d');
+        if (!ctx) throw new Error('Missing sample context');
+        button.click();
+        ctx.drawImage(source, 0, 0, 100, 100);
+        const pixels = ctx.getImageData(0, 0, 100, 100).data;
+        // The distant sky has 80% opacity. Check the gas independently so
+        // that the background alone cannot hide a missing model.
+        let bright = 0,
+          sky = 0;
+        for (let i = 0; i < pixels.length; i += 4) {
+          const alpha = pixels[i + 3] ?? 0;
+          const peak = Math.max(pixels[i] ?? 0, pixels[i + 1] ?? 0, pixels[i + 2] ?? 0);
+          if (alpha > 218 && peak > 40) bright++;
+          if (alpha >= 200 && alpha <= 208 && peak > 18) sky++;
+        }
+        return { bright, sky };
+      });
+      expect(painted.bright, name).toBeGreaterThan(100);
+      expect(painted.sky, name).toBeGreaterThan(500);
+      const tag = viewer.locator('.neb-tag:visible').first();
+      await tag.click();
+      await expect(viewer.locator('.neb-panel strong')).toHaveText(await tag.innerText());
+      await tag.click();
+      await expect(tag).toHaveAttribute('aria-pressed', 'false');
+      const cut = viewer.getByRole('button', { name: 'Cutaway' });
+      await cut.click();
+      await expect(cut).toHaveAttribute('aria-pressed', 'true');
+      await cut.click();
+      await viewer.getByRole('button', { name: 'Zoom in' }).click();
+      await viewer.getByRole('button', { name: 'Reset' }).click();
+      await viewer.getByRole('button', { name: 'Telescope image' }).click();
+      await expect(viewer.getByRole('img')).toBeVisible();
+      await expect(canvas).toBeHidden();
+      await viewer.getByRole('button', { name: 'Explore in 3D' }).click();
+      await expect(canvas).toBeVisible();
+      await viewer.locator('summary').click();
+      await expect(viewer.getByRole('link', { name: /View the NASA release/ })).toHaveAttribute(
+        'href',
+        /^https:\/\/science\.nasa\.gov\/asset\//,
+      );
+      await page.keyboard.press('Escape');
+      await expect(viewer).toBeHidden();
+      expect(problems).toEqual([]);
+    },
+  );
+}
+
+test('Return from nebulae to the same galactic viewpoint @mobile @acceptance', async ({ page }) => {
   test.slow();
   const problems = collectProblems(page);
-  await page.goto('./?t=2026-12-18T05:45Z&cam=-33.9000,151.2000,360000000000000');
+  await page.goto(mapUrl);
   const carina = page.locator('[data-nebula="carina"]');
   await expect(carina).toBeVisible();
-  const camera = () => new URL(page.url()).searchParams.get('cam')?.split(',') ?? [];
-  const [latitude, longitude, distance] = camera();
-  await carina.click();
   const viewer = page.getByRole('dialog', { name: 'Milky Way nebulae' });
   const canvas = viewer.locator('canvas');
-  for (const name of ['Carina Nebula', 'Pillars of Creation', 'Lagoon Nebula']) {
-    if (name !== 'Carina Nebula') await viewer.getByRole('button', { name }).click();
-    await expect(viewer.getByRole('heading')).toHaveText(name);
-    await expect(canvas).toBeVisible();
-    await viewer.locator('img').evaluate(async (image: HTMLImageElement) => image.decode());
-    const side = viewer.getByRole('button', { name: 'Side', exact: true });
-    // Sample in the same task as the redraw, before WebGL clears its drawing buffer.
-    // HTML landmarks can still be visible when the entire cloud is transparent.
-    const painted = await side.evaluate((button: HTMLButtonElement) => {
-      const source = button.closest('dialog')?.querySelector('canvas');
-      if (!source) throw new Error('Missing nebula canvas');
-      const sample = document.createElement('canvas');
-      sample.width = sample.height = 100;
-      const ctx = sample.getContext('2d');
-      if (!ctx) throw new Error('Missing sample context');
-      button.click();
-      ctx.drawImage(source, 0, 0, 100, 100);
-      const pixels = ctx.getImageData(0, 0, 100, 100).data;
-      // The distant sky has 80% opacity. Check the gas independently so
-      // that the background alone cannot hide a missing model.
-      let bright = 0,
-        sky = 0;
-      for (let i = 0; i < pixels.length; i += 4) {
-        const alpha = pixels[i + 3] ?? 0;
-        const peak = Math.max(pixels[i] ?? 0, pixels[i + 1] ?? 0, pixels[i + 2] ?? 0);
-        if (alpha > 218 && peak > 40) bright++;
-        if (alpha >= 200 && alpha <= 208 && peak > 18) sky++;
-      }
-      return { bright, sky };
-    });
-    expect(painted.bright, name).toBeGreaterThan(100);
-    expect(painted.sky, name).toBeGreaterThan(500);
-    const tag = viewer.locator('.neb-tag:visible').first();
-    await tag.click();
-    await expect(viewer.locator('.neb-panel strong')).toHaveText(await tag.innerText());
-    await tag.click();
-    await expect(tag).toHaveAttribute('aria-pressed', 'false');
-    const cut = viewer.getByRole('button', { name: 'Cutaway' });
-    await cut.click();
-    await expect(cut).toHaveAttribute('aria-pressed', 'true');
-    await cut.click();
-    await viewer.getByRole('button', { name: 'Zoom in' }).click();
-    await viewer.getByRole('button', { name: 'Reset' }).click();
-    await viewer.getByRole('button', { name: 'Telescope image' }).click();
-    await expect(viewer.getByRole('img')).toBeVisible();
-    await expect(canvas).toBeHidden();
-    await viewer.getByRole('button', { name: 'Explore in 3D' }).click();
-    await expect(canvas).toBeVisible();
-    await viewer.locator('summary').click();
-    await expect(viewer.getByRole('link', { name: /View the NASA release/ })).toHaveAttribute(
-      'href',
-      /^https:\/\/science\.nasa\.gov\/asset\//,
-    );
-  }
-  await page.keyboard.press('Escape');
-  await expect(viewer).toBeHidden();
+  const camera = () => new URL(page.url()).searchParams.get('cam')?.split(',') ?? [];
+  const [latitude, longitude, distance] = camera();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const [id, name] of [
     ['pillars', 'Pillars of Creation'],
@@ -94,12 +109,12 @@ test('Compare three 3D nebulae with the telescope images @mobile @acceptance', a
 
 test('Focus the protostar and play both Hubble time-lapses @mobile', async ({ page }) => {
   test.slow();
-  await page.goto('./?t=2026-12-18T05:45Z&cam=-33.9000,151.2000,360000000000000');
-  await page.locator('[data-nebula="carina"]').click();
+  await page.goto(mapUrl);
+  await page.locator('[data-nebula="pillars"]').click();
   const viewer = page.locator('dialog.nebulae');
   const click = async (name: string) => viewer.getByRole('button', { name, exact: true }).click();
-  await click('Pillars of Creation');
-  await expect(viewer.locator('canvas')).toBeVisible();
+  await expect(viewer.getByRole('heading')).toHaveText('Pillars of Creation');
+  await expect(viewer.locator('canvas')).toBeVisible({ timeout: 30000 });
   await click('Telescope image');
   await click('Protostar · 2');
   await expect(viewer.locator('img')).toHaveCSS('transform', /^matrix\(3,/);

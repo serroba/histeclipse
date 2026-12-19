@@ -28,6 +28,10 @@ const films = [
 function player() {
   return element('video', { controls: '', playsinline: '', loop: '', preload: 'auto' });
 }
+function source(video: HTMLVideoElement, id: string) {
+  const extension = video.canPlayType('video/mp4; codecs="avc1.42E01E"') === '' ? '.webm' : '.mp4';
+  return import.meta.env.BASE_URL + 'pictures/nebulae/' + id + extension;
+}
 export function stellarFilms(): HTMLButtonElement {
   const open = element(
     'button',
@@ -52,7 +56,7 @@ export function stellarFilms(): HTMLButtonElement {
         for (const b of buttons) b.setAttribute('aria-pressed', String(b === button));
         error.hidden = true;
         video.setAttribute('aria-label', film.name);
-        video.src = import.meta.env.BASE_URL + 'pictures/nebulae/' + film.id + '.mp4';
+        video.src = source(video, film.id);
         caption.replaceChildren(
           element('h2', {}, film.name),
           element('p', {}, film.description),
