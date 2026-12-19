@@ -92,11 +92,16 @@
 
 /* On short phones give the folded header's spare space back to Earth. */
 @media (max-width: 600px) and (max-height: 620px) {
-  .discover {
-    margin-top: 2px;
+  :where(.hud[data-fold='folded']) .discover:has(.discover-choices[hidden]) {
+    float: left;
+    margin-top: 4px;
+    grid-template-columns: auto;
+  }
+  :where(.hud[data-fold='folded']) .discover-toggle[aria-expanded='false'] + .discover-bird {
+    display: none;
   }
   .discover > button {
-    min-height: 38px;
+    min-height: 32px;
     padding: 0 5px;
   }
   .discover-choices {

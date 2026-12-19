@@ -40,3 +40,19 @@ test('Discover opens the mammoth story and Snowball Earth evidence in place @mob
   await nav.getByText('Did Earth freeze over?').click();
   await expect(page.getByTestId('marker-card')).toContainText('Sturtian glaciation');
 });
+
+test('a short phone keeps Discover beside More controls @mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('./?cam=0,0,4');
+  await globeRendered(page);
+  const nav = page.getByRole('navigation', { name: 'Discover journeys' });
+  const toggle = nav.getByRole('button', { name: 'Discover', exact: true });
+  const more = page.getByRole('button', { name: 'More controls', exact: true });
+  await expect(toggle).toBeVisible();
+  await expect(more).toBeVisible();
+  const a = await toggle.boundingBox();
+  const b = await more.boundingBox();
+  expect(a && b && a.x + a.width <= b.x && Math.abs(a.y - b.y) < 10).toBe(true);
+  await toggle.click();
+  await expect(nav.getByRole('button', { name: /Is a chicken/ })).toBeVisible();
+});

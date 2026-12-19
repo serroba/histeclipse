@@ -59,6 +59,8 @@ it('opens discoveries in place and keeps the controls out of other views', () =>
   expect(nav.hidden).toBe(true);
   store.set(initial);
   expect(nav.hidden).toBe(false);
+  store.set({ ...initial, camera: { ...initial.camera, distance: 150 } });
+  expect(nav.hidden).toBe(true);
   nav.remove();
   welcome.remove();
 });
