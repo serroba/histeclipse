@@ -8,6 +8,7 @@ import { CITATIONS, citation, WHYS } from './content';
 import { bibtexUrl, doiOf, SOURCES, WHY_IDS, type SourceId } from './registry';
 import { WHYS_CONTENT } from './whys';
 import NO_DOI from './noDoi.json' with { type: 'json' };
+import providers from '../data/scientificProviders.json' with { type: 'json' };
 import { servedCatalogue } from '../../vite.catalog';
 
 /**
@@ -96,6 +97,12 @@ describe('where everything comes from', () => {
     );
     for (const entry of Object.values(PERIOD_EVIDENCE)) {
       for (const id of entry.sources) used.add(id);
+    }
+    for (const provider of Object.values(providers)) {
+      for (const id of provider.sources) {
+        expect(SOURCES).toHaveProperty(id);
+        used.add(id as SourceId);
+      }
     }
     // A source a served file names in its header is used too (#1318): the file credits it.
     for (const dataset of servedCatalogue(process.cwd()).datasets) {

@@ -1,0 +1,16 @@
+{
+  "universe": {
+    "root": "https://serroba.github.io/histeclipse-universe/",
+    "release": "1.0.1",
+    "manifestSha256": "c728c1c4864130a5ac9428cff62449d55601834a0594eb6bf3cbea1da307c668",
+    "sources": [
+      "schmidt1963Quasar",
+      "swinbank2010Galaxy",
+      "venemans2012Quasar",
+      "bunker2023GNz11",
+      "schouws2025Jades",
+      "hogg1999Distances",
+      "planck2018Cosmology"
+    ]
+  }
+}

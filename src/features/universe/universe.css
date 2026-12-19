@@ -1,0 +1,105 @@
+.distant-galaxies {
+  color: var(--ink);
+  background: #091222;
+  border: 1px solid #39516e;
+  border-radius: 16px;
+  padding: 0 18px 18px;
+  width: min(510px, calc(100% - 24px));
+  max-height: calc(100dvh - 36px);
+  overscroll-behavior: contain;
+  font: 15px/1.5 system-ui;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.distant-galaxies::backdrop {
+  background: rgb(0 4 14 / 65%);
+}
+.distant-galaxies header,
+.galaxy-distance div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.distant-galaxies header {
+  position: sticky;
+  top: 0;
+  padding: 12px 0;
+  background: #091222;
+}
+.distant-galaxies h2 {
+  font-size: 20px;
+  margin: 0;
+}
+.distant-galaxies h3 {
+  font-size: 16px;
+  margin: 0;
+}
+.distant-galaxies p {
+  margin: 10px 0 16px;
+}
+.distant-galaxies button,
+.distant-galaxies select {
+  cursor: pointer;
+  color: inherit;
+  background: #14253a;
+  font: inherit;
+  font-size: 16px;
+  padding: 6px 12px;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid #44607f;
+}
+.distant-galaxies select {
+  width: 100%;
+  color: var(--accent);
+}
+.distant-galaxies a,
+.distant-galaxies summary {
+  color: #8fe1ef;
+}
+.distant-galaxies figure {
+  margin: 0 0 14px;
+  padding: 12px;
+  background: #101e33;
+  border-radius: 12px;
+}
+.distant-galaxies figcaption,
+.distant-galaxies details {
+  font-size: 14px;
+  color: #b3c5dc;
+}
+.distant-galaxies summary {
+  cursor: pointer;
+  padding-block: 10px;
+}
+.galaxy-distance {
+  margin-top: 10px;
+  --bar: #8fe1ef;
+}
+.galaxy-distance:last-child {
+  --bar: var(--accent);
+}
+.galaxy-distance strong {
+  color: var(--bar);
+}
+.galaxy-distance meter {
+  display: block;
+  width: 100%;
+  height: 10px;
+  margin-top: 4px;
+  appearance: none;
+  background: #253a53;
+  border: none;
+  border-radius: 6px;
+}
+.galaxy-distance meter::-webkit-meter-bar {
+  background: #253a53;
+  border: none;
+}
+.galaxy-distance meter::-webkit-meter-optimum-value {
+  background: var(--bar);
+}
+.galaxy-distance meter::-moz-meter-bar {
+  background: var(--bar);
+}

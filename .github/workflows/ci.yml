@@ -91,6 +91,7 @@ jobs:
       - run: pnpm knip
       - run: pnpm typecheck
       - run: pnpm build
+      - run: python .github/scripts/pages_size.py dist
       # The split features' bodies stay out of the startup chunks (#220).
       - run: pnpm check:bodies
 
