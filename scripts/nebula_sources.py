@@ -55,13 +55,13 @@ def project(f, ra, dec):
     return uv
 
 
-def field(f, anchor=None):
+def field(f, *references):
     with f.with_name(f.stem + "-2mass.csv").open() as stream:
         rows = list(csv.DictReader(stream))
     ra, dec = np.array([(float(row["ra"]), float(row["dec"])) for row in rows]).T
     u, v = project(f, ra, dec)
     packed = bytearray()
-    found = False
+    named = {}
     for x, y, row in zip(u, v, rows, strict=True):
         if 0 <= x <= 1 and 0 <= y <= 1:
             record = struct.pack(
@@ -70,13 +70,11 @@ def field(f, anchor=None):
                 round(y * 65535),
                 round(float(row["k_m"]) * 10),
             )
-            if row["designation"] == anchor:
-                packed[:0] = record
-                found = True
+            if row["designation"] in references:
+                named[row["designation"]] = record
             else:
                 packed.extend(record)
-    if anchor and not found:
-        raise ValueError(anchor)
+    packed[:0] = b"".join(named[key] for key in references)
     print(f.stem, len(packed) // 5, file=sys.stderr)
     return base64.b64encode(packed).decode()
 
@@ -85,8 +83,12 @@ root = Path(sys.argv[1])
 print(
     json.dumps(
         {
-            "carina": field(root / "carina.jpg", "10372226-5837229"),
-            "lagoon": field(root / "lagoon.png", "18034033-2422427"),
+            "carina": field(
+                root / "carina.jpg", "10372226-5837229", "10372707-5844000"
+            ),
+            "lagoon": field(
+                root / "lagoon.png", "18034033-2422427", "18034510-2422053"
+            ),
             "pillars": field(root / "pillars.png"),
         },
         indent=2,

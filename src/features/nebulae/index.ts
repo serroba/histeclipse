@@ -1,3 +1,4 @@
+import { stellarFilms } from './films';
 import { element } from '../../ui/dom';
 import { nebulae, type Nebula } from './catalogue';
 import type { Model } from './scene';
@@ -18,6 +19,14 @@ function describe(panel: HTMLElement, item: Nebula) {
   };
 }
 
+const formation = {
+  pillars:
+    'https://science.nasa.gov/missions/hubble/new-hubble-webb-pillars-of-creation-visualization/',
+  carina:
+    'https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-sees-stellar-melting-pot-in-carina-nebula-complex/',
+  lagoon:
+    'https://science.nasa.gov/asset/hubble/lagoon-nebula-visible-light-view-vs-infrared-view/',
+};
 function information(item: Nebula, name: string, detail: string) {
   return [
     element('div', { class: 'neb-band' }, item.telescope + ' · ' + item.band),
@@ -62,6 +71,12 @@ function information(item: Nebula, name: string, detail: string) {
         'a',
         { href: item.page, target: '_blank', rel: 'noopener noreferrer' },
         'View the NASA release ↗',
+      ),
+      element('br', {}),
+      element(
+        'a',
+        { href: formation[item.id], target: '_blank', rel: 'noopener noreferrer' },
+        'NASA · Star formation ↗',
       ),
       element('br', {}),
       element(
@@ -136,6 +151,24 @@ function telescopePhoto(item: Nebula, onError: () => void) {
   return { photo, failed: () => failed };
 }
 
+function tabs(show: (item: Nebula) => Promise<void>) {
+  return nebulae.map((item) =>
+    button(item.name, () => {
+      void show(item);
+    }),
+  );
+}
+function header(close: HTMLButtonElement, toggle: HTMLButtonElement) {
+  return element(
+    'header',
+    {},
+    close,
+    element('strong', {}, 'Milky Way · Nebulae'),
+    stellarFilms(),
+    toggle,
+  );
+}
+
 export function openNebulae(initial: Nebula = nebulae[0], flight?: Flight): void {
   const dialog = element('dialog', { class: 'nebulae', 'aria-label': 'Milky Way nebulae' });
   const field = element('div', { class: 'neb-field' });
@@ -157,16 +190,13 @@ export function openNebulae(initial: Nebula = nebulae[0], flight?: Flight): void
     field.classList.toggle('neb-photo', !spatial);
     if (current) current.hidden = spatial;
     zoom.hidden = !spatial;
+    model?.refresh();
     toggle.textContent = spatial ? 'Telescope image' : 'Explore in 3D';
     status.textContent = spatial
-      ? '3D interpretation · Drag to orbit · Pinch or scroll to zoom'
-      : 'Telescope image';
+      ? '3D interpretation · Tap a label to focus · Drag to orbit · Pinch or scroll to zoom'
+      : 'Telescope image · Tap a label to zoom, then tap again to return';
   }
-  const choices = nebulae.map((item) =>
-    button(item.name, () => {
-      void show(item);
-    }),
-  );
+  const choices = tabs(show);
   async function show(item: Nebula) {
     model?.dispose();
     model = undefined;
@@ -201,7 +231,7 @@ export function openNebulae(initial: Nebula = nebulae[0], flight?: Flight): void
     }
   }
   dialog.append(
-    element('header', {}, close, element('strong', {}, 'Milky Way · Nebulae'), toggle),
+    header(close, toggle),
     element('div', { class: 'neb-stage' }, field, status, zoom),
     panel,
     element('nav', { 'aria-label': 'Nebulae' }, ...choices),

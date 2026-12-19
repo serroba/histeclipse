@@ -80,7 +80,7 @@ it('keeps the release link when a picture cannot load', async () => {
 it('selects a single landmark and restores the overview on a second click', async () => {
   openNebulae();
   await vi.waitFor(() => {
-    expect(document.querySelectorAll('.neb-tag')).toHaveLength(2);
+    expect(document.querySelectorAll('.neb-tag')).toHaveLength(3);
   });
   const selected = () => document.querySelector('.neb-tag[aria-pressed="true"]')?.textContent;
   const title = () => document.querySelector('.neb-panel strong')?.textContent;
@@ -102,12 +102,13 @@ it('hides near-side markers in the cutaway and returns to the map with reduced m
   vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
   openNebulae(undefined, vi.fn());
   await vi.waitFor(() => {
-    expect(document.querySelectorAll('.neb-tag')).toHaveLength(2);
+    expect(document.querySelectorAll('.neb-tag')).toHaveLength(3);
   });
   click('Side');
   click('Cutaway');
-  expect(document.querySelectorAll('.neb-tag[hidden]')).toHaveLength(1);
-  expect(document.querySelector('.neb-tag[hidden]')?.textContent).toBe('Gum 31 shell');
+  expect(
+    [...document.querySelectorAll('.neb-tag[hidden]')].map((tag) => tag.textContent),
+  ).toContain('Gum 31 shell');
   click('Cutaway');
   expect(document.querySelectorAll('.neb-tag[hidden]')).toHaveLength(0);
   click('← Back');

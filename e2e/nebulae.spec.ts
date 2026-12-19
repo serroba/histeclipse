@@ -91,3 +91,38 @@ test('Compare three 3D nebulae with the telescope images @mobile @acceptance', a
   await expect(viewer).toBeHidden();
   expect(problems).toEqual([]);
 });
+
+test('Focus the protostar and play both Hubble time-lapses @mobile', async ({ page }) => {
+  test.slow();
+  await page.goto('./?t=2026-12-18T05:45Z&cam=-33.9000,151.2000,360000000000000');
+  await page.locator('[data-nebula="carina"]').click();
+  const viewer = page.locator('dialog.nebulae');
+  const click = async (name: string) => viewer.getByRole('button', { name, exact: true }).click();
+  await click('Pillars of Creation');
+  await expect(viewer.locator('canvas')).toBeVisible();
+  await click('Telescope image');
+  await click('Protostar · 2');
+  await expect(viewer.locator('img')).toHaveCSS('transform', /^matrix\(3,/);
+  await click('Explore in 3D');
+  const active = viewer.locator('.neb-tag[aria-pressed=true]');
+  await expect(active).toHaveCSS('left', /px$/);
+  await expect
+    .poll(() => active.evaluate((el) => Math.abs(parseFloat((el as HTMLElement).style.left) - 50)))
+    .toBeLessThan(0.1);
+  await click('Reset');
+  await expect(active).toHaveCount(0);
+  await click('Star birth & supernova');
+  for (const name of ['Star birth', 'Supernova']) {
+    await click(name);
+    const film = viewer.locator('video');
+    await film.evaluate(async (video: HTMLVideoElement) => {
+      await video.play();
+    });
+    await expect
+      .poll(() => film.evaluate((video: HTMLVideoElement) => video.currentTime))
+      .toBeGreaterThan(0);
+  }
+  await click('Close');
+  await expect(viewer.locator('video')).toHaveCount(0);
+  await expect(viewer.locator('canvas')).toBeVisible();
+});

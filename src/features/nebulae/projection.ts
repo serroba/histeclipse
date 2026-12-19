@@ -26,7 +26,7 @@ varying float veil;
 void main(){
   vec4 eye=modelViewMatrix*vec4(position,1.);
   gl_Position=projectionMatrix*eye;
-  if ((cut && position.z>0.) || (surround && (cut || normalize(cameraPosition).z<=.87))) {
+  if ((cut && position.z>0.) || (surround && (cut || viewMatrix[2][2]<=.87))) {
     gl_Position=vec4(2.,2.,2.,1.);
     gl_PointSize=1.;
     return;
@@ -69,7 +69,7 @@ void main(){
   vec2 uv=frame.xy+world.xy*frame.zw/(1.-world.z/3.12);
   vec2 edge=min(uv,1.-uv);
   float inside=smoothstep(.0,.13,min(edge.x,edge.y));
-  float facing=normalize(cameraPosition).z;
+  float facing=viewMatrix[2][2];
   float front=smoothstep(.85,1.,facing);
   float oblique=smoothstep(.0,.12,1.-facing);
   vec3 photo=texture2D(field,uv,(surround ? 4. : .5)*oblique).rgb;

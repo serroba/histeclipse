@@ -55,3 +55,12 @@ Run `python scripts/nebula_sources.py /path/to/raw > src/features/nebulae/source
 Roman and Hubble use the embedded AVM tangent-plane transforms. The Hubble crop needs a vertical shift of 0.13227 image heights to align its stars, including [Herschel 36](https://simbad.harvard.edu/simbad/sim-id?Ident=NAME+Herschel+36) at roughly pixel (729, 848). The Carina label uses 2MASS J10372226-5837229 near [HD 92206](https://simbad.harvard.edu/simbad/sim-id?Ident=HD+92206) as a reference in NGC 3324, not a measured cluster centroid. For Webb, a similarity transform fitted to 58 of 80 bright peaks has a median residual of 0.52 pixels on the 1155 × 2000 release. These calibrations apply only to the archived crops.
 
 The catalogue is magnitude and footprint limited. Its point sources may include foreground and background objects. Only their directions in the front view are constrained. Depth offsets provide illustrative parallax and cancel in the front projection. Neither the offsets nor apparent proximity to the gas imply physical association.
+
+## Focus and stellar evolution
+
+Select a label in the telescope image for a 3× view or in the spatial model to orbit that feature. Select it again for the overview. The second 2MASS records in Carina and Lagoon are J10372707-5844000 and J18034510-2422053. The stars use the same rendered points as their markers. The Webb tip marker indicates the red protostar region identified in [NASA’s Pillars visualization](https://science.nasa.gov/missions/hubble/new-hubble-webb-pillars-of-creation-visualization/). Its depth follows the sculpture. The jet source near 1A is obscured.
+
+The two silent Hubble time-lapses are separate examples of [stellar evolution](https://science.nasa.gov/universe/stars/). They cover a young star’s jet and a supernova remnant. They do not show the entire collapse of a cloud or the moment of explosion. Both 1280 × 720 MP4 files are unchanged from NASA’s releases. The original files and release pages are archived on muse alongside the nebula sources.
+
+- [HH 47](https://science.nasa.gov/asset/hubble/time-lapse-of-hh-47-jet/) — NASA, ESA, P. Hartigan (Rice University) and G. Bacon (STScI). `hh47.mp4` SHA-256 `68d9c05ca29a94dcd96b79b530a85e149a3a3a911575af4aacb116916642acc2`.
+- [Supernova 1987A, annotated](https://science.nasa.gov/asset/hubble/hubble-chronicles-brightening-of-ring-around-an-exploded-star-annotated/) — NASA, ESA, Robert Kirshner (CfA, Moore Foundation) and Peter Challis (CfA). `sn1987a.mp4` SHA-256 `c30e7dbe1041ffb9420e37771a824d6b02c33d23cfcc7369162ede9e0523c84a`.

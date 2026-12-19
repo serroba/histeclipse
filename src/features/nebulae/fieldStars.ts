@@ -10,7 +10,7 @@ export const frames = {
   pillars: new Vector4(0.5, 0.5, 0.716, 0.414),
 };
 
-function position(id: Field, u: number, v: number, z: number): [number, number, number] {
+export function position(id: Field, u: number, v: number, z: number): [number, number, number] {
   const f = frames[id];
   const perspective = 1 - z / 3.12;
   return [((u - f.x) * perspective) / f.z, ((v - f.y) * perspective) / f.w, z];
@@ -32,6 +32,20 @@ export function anchor(id: 'carina' | 'lagoon'): [number, number, number] {
   );
 }
 
+function sourceAt(id: Field, data: DataView, i: number) {
+  if (i === 0 && id !== 'pillars') return anchor(id);
+  const u = data.getUint16(i) / 65535,
+    v = data.getUint16(i + 2) / 65535;
+  // Depth is illustrative. Cancel the displacement in the reference view.
+  const z = 1.1 * Math.sin(803 * u + 593 * v) * Math.cos(467 * u - 311 * v);
+  return position(id, u, v, z);
+}
+
+// The second record is the additional named point in each field.
+export function reference(id: 'carina' | 'lagoon'): [number, number, number] {
+  return sourceAt(id, read(id), 5);
+}
+
 export function fieldStars(
   id: Field,
   cut: { value: boolean },
@@ -41,12 +55,7 @@ export function fieldStars(
   const xyz: number[] = [],
     magnitude: number[] = [];
   for (let i = 0; i < data.byteLength; i += 5) {
-    const u = data.getUint16(i) / 65535,
-      v = data.getUint16(i + 2) / 65535;
-    // Only the direction is measured. Spread points in depth for illustrative
-    // parallax, cancelling that displacement in the telescope view.
-    const z = 1.1 * Math.sin(803 * u + 593 * v) * Math.cos(467 * u - 311 * v);
-    xyz.push(...(i === 0 && id !== 'pillars' ? anchor(id) : position(id, u, v, z)));
+    xyz.push(...sourceAt(id, data, i));
     magnitude.push(data.getUint8(i + 4) / 10);
   }
   const geometry = new BufferGeometry();

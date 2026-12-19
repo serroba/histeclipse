@@ -80,3 +80,24 @@ it.each([
     model.dispose();
   },
 );
+
+it.each([
+  ['carina', 'J10372707'],
+  ['lagoon', 'J18034510'],
+] as const)('tracks the second named %s catalogue source through the model', async (id, name) => {
+  const cloud = await volume(id);
+  const model = particles(cloud, id, document.createElement('img'));
+  const stars = model.atmosphere.children[0];
+  if (!(stars instanceof Points)) throw new Error('Missing catalogue layer');
+  const geometry: unknown = stars.geometry;
+  if (!(geometry instanceof BufferGeometry)) throw new Error('Missing geometry');
+  const points: unknown = geometry.getAttribute('position');
+  if (!(points instanceof BufferAttribute)) throw new Error('Missing positions');
+  const marker = cloud.landmarks.find((item) => item.name === name);
+  expect(Array.from(new Float32Array(marker?.at ?? []))).toEqual([
+    points.getX(1),
+    points.getY(1),
+    points.getZ(1),
+  ]);
+  model.dispose();
+});
