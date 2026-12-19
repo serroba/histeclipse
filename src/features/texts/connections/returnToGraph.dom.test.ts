@@ -68,3 +68,31 @@ it('follows the selected stop through Back and Forward until the graph is replac
   expect(trip.signal.aborted).toBe(true);
   expect(back()).toBeNull();
 });
+
+it('keeps a single return control accessible inside the open evidence dialog', async () => {
+  const { graph, side, source, resume, back } = setup();
+  const sheet = document.createElement('dialog');
+  sheet.className = 'why-dialog';
+  const header = document.createElement('header');
+  header.className = 'famous-header';
+  sheet.append(header);
+  document.body.append(sheet);
+  const trip = visitFromGraph(
+    graph,
+    source,
+    side,
+    'Earth',
+    () => {
+      sheet.showModal();
+    },
+    resume,
+  );
+  expect(header.nextElementSibling).toBe(back());
+  sheet.close();
+  await vi.waitFor(() => {
+    expect(back()?.previousElementSibling?.className).toBe('hud-when');
+  });
+  trip.abort();
+  sheet.showModal();
+  expect(back()).toBeNull();
+});
