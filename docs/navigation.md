@@ -455,3 +455,14 @@ Playback stays paused.
 The return uses the graph already in this page. Reloading a simulator link opens
 the simulator directly, without the graph or the search text. External publications
 open separately. Browser coverage is in `e2e/connections.spec.ts`.
+
+## 19. Read a planet's discovery paper (#1868, #1871, #1872)
+
+From the Milky Way choose **Nearby systems**, a host star and a planet. The planet's
+card links to its **Discovery paper** when the catalogue lists one. The link opens
+in a new tab. Reading evidence pauses the orbital clock. Back in the original tab,
+choose **System** to see that same moment across all the orbits. **Play** continues
+from there. The orbital offset belongs to this open system and resets on reload.
+
+The test in `e2e/exoplanets.spec.ts` uses HD 10180 c and intercepts the publication
+URL locally to check the tab handoff independently of the external archive.

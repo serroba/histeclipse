@@ -102,6 +102,10 @@ function clock() {
     playing = !playing;
     play.textContent = playing ? 'Pause' : 'Play';
   });
+  function pause() {
+    playing = false;
+    play.textContent = 'Play';
+  }
   function update() {
     range.value = String(((offset % span) / span) * 10000);
     reading.textContent = '+' + offset.toFixed(2) + ' days';
@@ -116,6 +120,7 @@ function clock() {
   });
   const date = element('span');
   return {
+    pause,
     root: element('div', { class: 'exo-clock' }, date, play, speed, range, reading, reset),
     set(s: System, focus: Focus, state: ViewState, changed: boolean) {
       date.textContent = formatDate(state.time);
@@ -127,8 +132,7 @@ function clock() {
       play.disabled = range.disabled = speed.disabled = !span;
       if (!span) {
         span = 1;
-        playing = false;
-        play.textContent = 'Play';
+        pause();
       }
       update();
     },
@@ -154,9 +158,26 @@ function navigation(choose: (id: string) => void) {
         b.setAttribute('aria-pressed', String(p === focus));
         return b;
       };
+      const restoreFocus = bar.contains(document.activeElement);
       bar.replaceChildren(option(null), option('star'), ...s.planets.map(option));
+      const active = bar.querySelector<HTMLButtonElement>('[aria-pressed=true]');
+      if (active) {
+        if (restoreFocus) active.focus({ preventScroll: true });
+        const item = active.getBoundingClientRect();
+        const strip = bar.getBoundingClientRect();
+        if (item.right > strip.right || item.left < strip.left)
+          bar.scrollLeft += item.left - strip.left - (strip.width - item.width) / 2;
+      }
     },
   };
+}
+
+function pauseForEvidence(panel: HTMLElement, pause: () => void) {
+  function read(event: MouseEvent) {
+    if (event.target instanceof Element && event.target.closest('a, summary')) pause();
+  }
+  panel.addEventListener('click', read);
+  panel.addEventListener('auxclick', read);
 }
 
 export function createViewer(
@@ -176,6 +197,7 @@ export function createViewer(
   const tools = zoomButtons((factor) => {
     scene.zoom(factor);
   });
+  pauseForEvidence(panel, time.pause);
   host.replaceChildren(search.root, field, panel, tools, nav.bar, description, time.root);
   let current: System | undefined,
     focus: Focus = null,
