@@ -5,9 +5,9 @@
  * and its record at GBIF otherwise; with a museum's page, the GBIF record stays one link away.
  */
 
-import { sourceImage } from '../../ui/sourceImage';
-import { element } from '../../ui/dom';
-import type { LifeMuseums, MuseumPlace, MuseumSpecimen } from './lifeMuseums';
+import { sourceImage } from './sourceImage';
+import { element } from './dom';
+import type { LifeMuseums, MuseumPlace, MuseumSpecimen } from '../data/lifeMuseums';
 
 /**
  * Plain names for the museums whose names GBIF gives with an acronym or a code (#1833): the data
@@ -58,7 +58,7 @@ function heldPart(specimen: MuseumSpecimen, place: MuseumPlace | undefined): HTM
   );
 }
 
-function photoOf(specimen: MuseumSpecimen, place: MuseumPlace | undefined): HTMLElement {
+export function photoOf(specimen: MuseumSpecimen, place: MuseumPlace | undefined): HTMLElement {
   const found =
     specimen.foundCountry === undefined
       ? specimen.foundRegion

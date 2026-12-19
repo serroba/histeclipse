@@ -63,8 +63,12 @@ test('the Snowball Earth layer marks the Sturtian’s places, and a card says ho
     await expect(record).toContainText('Illustration, not a record');
     // Into the freeze: the ice over the whole globe, the hard snowball being the default.
     const slider = clock.getByRole('slider');
-    await slider.focus();
-    for (let step = 0; step < 32; step += 1) await slider.press('ArrowRight');
+    // The ice spreads from slider positions 1 to 3. Scrub halfway, then take the
+    // last step into the long freeze by keyboard.
+    await slider.fill('2');
+    await expect(globe).toHaveAttribute('data-snowball-ice', '45');
+    await slider.fill('2.9');
+    await slider.press('ArrowRight');
     await expect(globe).toHaveAttribute('data-snowball-ice', '90');
     await expect(clock).toContainText('The long freeze');
     await expect(clock.locator('.strike-clock-drawn a.cite').first()).toHaveAttribute(
@@ -82,9 +86,19 @@ test('the Snowball Earth layer marks the Sturtian’s places, and a card says ho
     await page.getByRole('button', { name: 'Turn off Snowball Earth' }).first().click();
     await expect(clock).toBeHidden();
   });
-  await test.step('Given the first snowball, 2.43 billion years ago, Then its rocks are marked where they are today, and its card has no clock (#1551)', async () => {
+  expect(problems).toEqual([]);
+});
+
+test('the first snowball marks the Makganyene rocks where they are today and has no clock (#1551) @acceptance', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const card = page.getByTestId('marker-card');
+  await test.step('Given the first snowball, 2.43 billion years ago', async () => {
     await page.goto('./?ma=2430&scale=eons&layers=snowball&cam=-28,23,3');
     await globeRendered(page);
+  });
+  await test.step('Then the Griqualand West card explains the location and offers no clock', async () => {
     await page.locator('[data-pick="snowball:griqualand-west"]').click({ force: true });
     await expect(card).toContainText('Makganyene glaciation');
     await expect(card).toContainText('no plate model drawn here reaches back');

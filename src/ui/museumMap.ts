@@ -10,29 +10,36 @@ interface Place {
   lon: number;
   url: string;
   codes: string[];
+  publishers?: Record<string, string>;
 }
 
 export const places: Place[] = [...locations];
 places.sort((a, b) => a.city.localeCompare(b.city, 'en'));
 export const countries = [...new Set(places.map((p) => p.country))].sort();
 export const regions: Readonly<Record<string, readonly string[]>> = {
-  Asia: ['China', 'Mongolia'],
+  Africa: ['Egypt', 'Ethiopia', 'Kenya', 'Malawi', 'South Africa', 'Tanzania'],
+  Asia: ['China', 'India', 'Japan', 'Mongolia', 'Singapore', 'Thailand'],
   Europe: [
     'Austria',
     'Belgium',
+    'Bulgaria',
+    'Finland',
     'Denmark',
     'France',
     'Germany',
     'Italy',
+    'Luxembourg',
+    'Russia',
+    'Sweden',
     'Netherlands',
     'Poland',
     'Portugal',
     'Spain',
     'United Kingdom',
   ],
-  'North America': ['United States'],
-  Oceania: ['Australia'],
-  'South America': ['Argentina', 'Chile'],
+  'North America': ['Canada', 'Mexico', 'United States'],
+  Oceania: ['Australia', 'New Zealand'],
+  'South America': ['Argentina', 'Brazil', 'Chile', 'Colombia', 'Peru'],
 };
 export function inLocation(country: string, selection: string): boolean {
   return (
@@ -85,7 +92,7 @@ export function museumMap(
     return { place, button };
   });
   const info = element('div', { class: 'au-info' });
-  const topics = ['Gobi Desert', 'Patagonia', 'Titanosaurs'].map((topic) => {
+  const topics = ['Gobi Desert', 'Patagonia', 'Early hominins', 'Titanosaurs'].map((topic) => {
     const button = element('button', { type: 'button' }, topic);
     button.addEventListener('click', () => {
       explore(topic);

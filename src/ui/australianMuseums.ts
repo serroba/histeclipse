@@ -1,3 +1,5 @@
+import { loadLifeMuseums } from '../data/lifeMuseums';
+import { lifeHits } from './lifeRecords';
 import { WorldFossilsSchema } from '../data/worldFossils';
 import { worldHits } from './worldRecords';
 import { galleryHits, regionalHits } from './fossilGallery';
@@ -205,13 +207,18 @@ function sources(context: Context) {
     const world = file.startsWith('world-');
     const url =
       (world ? context.base + 'data/world-fossils/' + file.slice(6) : path + file) + '.json';
-    const pending = world
-      ? getJson(context.fetchJson, url, WorldFossilsSchema).then(worldHits)
-      : file === 'atlas'
-        ? getJson(context.fetchJson, url, AustralianAtlasSchema).then(atlasHits)
-        : getJson(context.fetchJson, url, AustralianFossilsSchema).then((data) =>
-            victoriaHits(data, context.base),
-          );
+    const pending =
+      file === 'life'
+        ? loadLifeMuseums(context.base + 'data/life-stories/museums.json', context.fetchJson).then(
+            lifeHits,
+          )
+        : world
+          ? getJson(context.fetchJson, url, WorldFossilsSchema).then(worldHits)
+          : file === 'atlas'
+            ? getJson(context.fetchJson, url, AustralianAtlasSchema).then(atlasHits)
+            : getJson(context.fetchJson, url, AustralianFossilsSchema).then((data) =>
+                victoriaHits(data, context.base),
+              );
     cache.set(file, pending);
     return pending;
   }
@@ -239,6 +246,8 @@ function batchesFor(
   if (include('NMV')) batches.push(records(all ? 'catalogue' : 'illustrated'));
   if (include('AMNH') || include('NHMUK'))
     batches.push(records(all ? 'world-catalogue' : 'world-illustrated'));
+  if (places.some((p) => p.publishers !== undefined && p.codes.some(include)))
+    batches.push(records('life'));
   return batches;
 }
 
@@ -265,10 +274,10 @@ function locationControls(
     },
     (topic) => {
       city.value = '';
-      country.value = '';
+      country.value = topic === 'Early hominins' ? 'Africa' : '';
       resetCities();
       search.value = topic === 'Titanosaurs' ? 'titanosaur' : topic;
-      filter.value = 'photos';
+      filter.value = topic === 'Early hominins' ? 'all' : 'photos';
       load();
     },
   );
