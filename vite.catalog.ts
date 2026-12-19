@@ -88,7 +88,10 @@ export function catalogue(): Plugin {
         response.end(DATA_PAGE_CSS);
       });
       server.middlewares.use((request, response, next) => {
-        if (request.url !== '/data/' && request.url !== '/data/index.html') {
+        // Match Pages directory indexes even when a shared link carries tracking parameters.
+        const path = request.url?.split('?')[0];
+        if (path === '/explore/') request.url = '/explore/index.html';
+        if (path !== '/data/' && path !== '/data/index.html') {
           next();
           return;
         }

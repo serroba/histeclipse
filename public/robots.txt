@@ -3,3 +3,5 @@
 # /llms.txt explains how to find a dataset and trace a study to a simulator view.
 User-agent: *
 Allow: /
+
+Sitemap: https://histeclipse.limits.world/sitemap.xml

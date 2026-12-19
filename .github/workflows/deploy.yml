@@ -130,7 +130,7 @@ jobs:
             exit 0
           fi
           {
-            printf '%s\n' '' index.html data/ data/index.html data/catalog.json data/data.css
+            printf '%s\n' '' index.html explore/ data/ data/index.html data/catalog.json data/data.css
             git diff --name-only --no-renames "$previous" "$EXPECTED_VERSION" -- public/ | sed 's#^public/##'
           } | sort -u | sed "s#^#https://$HOST/#" > purge-urls
           count=$(wc -l < purge-urls)
