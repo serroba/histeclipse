@@ -580,9 +580,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
 
   /** What the layers have loaded, for "Why here?" to read. */
   function hereData(): HereData {
-    return {
-      features: features.here(store.get()),
-    };
+    return { features: features.here(store.get()) };
   }
 
   /** The sky, entered or left: the globe makes way for it. */
