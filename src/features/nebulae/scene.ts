@@ -1,6 +1,8 @@
 import { frames } from './fieldStars';
 import { distance, travel } from './focus';
 import { particles } from './projection';
+import type { Approach } from './journey';
+import { offscreen } from './offscreen';
 import { PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { element } from '../../ui/dom';
@@ -8,7 +10,7 @@ import type { Nebula } from './catalogue';
 import type { Cloud } from './cloud';
 export { volume } from './cloud';
 
-export interface Model {
+export interface Model extends Approach {
   refresh(): void;
   reset(): void;
   zoom(factor: number): void;
@@ -91,6 +93,17 @@ function markers(
       if (photo.hidden !== true) image();
       focus(chosen);
     });
+    // A label over the gas still zooms it: the orbit listens on the canvas beneath.
+    label.addEventListener(
+      'wheel',
+      (event) => {
+        const canvas = field.querySelector('canvas');
+        if (!canvas) return;
+        event.preventDefault();
+        canvas.dispatchEvent(new WheelEvent('wheel', event));
+      },
+      { passive: false },
+    );
     field.append(label);
     return { label, at: point };
   });
@@ -148,57 +161,126 @@ function resize(
   fit();
   return observer;
 }
-export function createModel(
-  field: HTMLElement,
-  id: Nebula['id'],
-  cloud: Cloud,
-  photo: HTMLImageElement,
-  select: Select,
-  leave?: () => void,
-): Model {
+function stage(field: HTMLElement, id: Nebula['id']) {
   const renderer = new WebGLRenderer({ alpha: true });
-  const scene = new Scene();
   const camera = new PerspectiveCamera(40, 1, 0.01, 30);
   const canvas = renderer.domElement;
-  canvas.setAttribute('aria-label', '3D model. Drag to orbit, pinch or scroll to zoom.');
+  canvas.setAttribute(
+    'aria-label',
+    '3D model. Drag to orbit, pinch or scroll to zoom. Zoom out past the nebula to return.',
+  );
   field.dataset['field'] = id;
   field.append(canvas);
   const controls = new OrbitControls(camera, canvas);
   controls.enablePan = false;
   controls.minDistance = 0.09;
   controls.maxDistance = distance * 1.8;
+  return { renderer, camera, canvas, controls, scene: new Scene() };
+}
+
+/** How much farther than its orbit the camera is at the start of the way in (t = 0). */
+const PULL_BACK = 1.6;
+
+/** Turning, zooming, and the camera's part of the way to and from the map. */
+function orbits(
+  camera: PerspectiveCamera,
+  controls: OrbitControls,
+  flight: ReturnType<typeof travel>,
+  leave: () => void,
+  draw: () => void,
+) {
+  // The orbit's radius when the way out began; null while inside.
+  let base: number | null = null;
+  return {
+    angle(yaw: number, pitch: number) {
+      flight.stop();
+      controls.target.set(0, 0, 0);
+      camera.position.set(Math.sin(yaw), pitch, Math.cos(yaw)).setLength(distance);
+      controls.update();
+    },
+    zoom: (factor: number) => {
+      // On the way in or out, the journey moves the camera, not the buttons.
+      if (base !== null) return;
+      flight.stop();
+      const distance = controls.getDistance();
+      if (factor < 1 && distance / factor > controls.maxDistance * 1.0001) {
+        // Out past the farthest orbit is the way back to the map, but stop at that orbit first.
+        if (distance >= controls.maxDistance * 0.995) {
+          leave();
+          return;
+        }
+        factor = distance / controls.maxDistance;
+      }
+      camera.position
+        .sub(controls.target)
+        .multiplyScalar(1 / factor)
+        .add(controls.target);
+      controls.update();
+    },
+    at: (t: number) => {
+      if (t >= 1) {
+        controls.enabled = true;
+        if (base !== null)
+          camera.position.sub(controls.target).setLength(base).add(controls.target);
+        base = null;
+        draw();
+        return;
+      }
+      flight.stop();
+      controls.enabled = false;
+      base ??= controls.getDistance();
+      // Not controls.update(): that would hold the camera inside the farthest orbit.
+      const r = base * (1 + PULL_BACK * (1 - t) ** 1.5);
+      camera.position.sub(controls.target).setLength(r).add(controls.target);
+      camera.updateMatrixWorld();
+      draw();
+    },
+    farthest: () => controls.getDistance() >= controls.maxDistance * 0.995,
+  };
+}
+
+export function createModel(
+  field: HTMLElement,
+  id: Nebula['id'],
+  cloud: Cloud,
+  photo: HTMLImageElement,
+  select: Select,
+  leave: () => void,
+): Model {
+  const { renderer, camera, canvas, controls, scene } = stage(field, id);
   const model = particles(cloud, id, photo);
-  scene.add(model.atmosphere, model.dust, model.gas);
+  const volume = offscreen(renderer, model.volume);
+  volume.quad.renderOrder = -0.5;
+  scene.add(model.atmosphere, model.dust, volume.quad, model.gas);
   const flight = travel(camera, controls);
   const tags = markers(field, cloud, camera, select, photo, id, (point) => {
     flight.focus(point);
   });
+  const showing = () => photo.hidden === true && canvas.isConnected;
   const draw = () => {
-    if (photo.hidden === true) renderer.render(scene, camera);
+    if (showing()) {
+      volume.render(camera, 0.5);
+      renderer.render(scene, camera);
+    }
     tags.place(model.cut.value);
   };
-  function angle(yaw: number, pitch: number) {
-    flight.stop();
-    controls.target.set(0, 0, 0);
-    camera.position.set(Math.sin(yaw), pitch, Math.cos(yaw)).setLength(distance);
-    controls.update();
-  }
+  const orbit = orbits(camera, controls, flight, leave, draw);
   const observer = resize(field, renderer, camera, model.pixels, draw);
   model.listen(draw);
-  angle(0, 0);
-  controls.addEventListener('change', () => {
-    draw();
-    if (controls.getDistance() >= controls.maxDistance * 0.9999) leave?.();
-  });
+  orbit.angle(0, 0);
+  controls.addEventListener('change', draw);
   return {
+    at: orbit.at,
+    farthest: orbit.farthest,
+    zoom: orbit.zoom,
     refresh: draw,
     reset() {
       tags.clear();
-      angle(0, 0);
+      orbit.angle(0, 0);
     },
     side() {
       tags.clear();
-      angle(Math.PI / 2, 0);
+      orbit.angle(Math.PI / 2, 0);
     },
     slice() {
       if (controls.target.z > 0 && !model.cut.value) {
@@ -208,19 +290,12 @@ export function createModel(
       model.cut.value = !model.cut.value;
       draw();
     },
-    zoom(factor) {
-      flight.stop();
-      camera.position
-        .sub(controls.target)
-        .multiplyScalar(1 / factor)
-        .add(controls.target);
-      controls.update();
-    },
     dispose() {
       flight.stop();
       observer.disconnect();
       controls.dispose();
       model.dispose();
+      volume.dispose();
       tags.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
