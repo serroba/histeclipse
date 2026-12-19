@@ -7,6 +7,8 @@ import { createStore } from '../state/store';
 import { defaultViewState, type ViewState } from '../state/viewState';
 import { browserUrlWriter, createUrlSync } from '../state/urlSync';
 import { followHistory } from './shell/history';
+import horses from '../../public/data/horses.json';
+import grasslands from '../../public/data/grasslands.json';
 import feathers from '../../public/data/feathers.json';
 import flight from '../../public/data/flight.json';
 import tetrapods from '../../public/data/tetrapods.json';
@@ -14,9 +16,16 @@ import seaReturns from '../../public/data/sea-returns.json';
 
 describe('Questions between stories', () => {
   it('checks both directions against the dated sites and their reconstructed positions', () => {
-    const data = { feathers, flight, tetrapods, seaReturns };
+    const data = { feathers, flight, tetrapods, seaReturns, horses, grasslands };
     const journeys: FindJourney[] = [];
-    for (const layer of ['feathers', 'flight', 'tetrapods', 'seaReturns'] as const) {
+    for (const layer of [
+      'feathers',
+      'flight',
+      'tetrapods',
+      'seaReturns',
+      'horses',
+      'grasslands',
+    ] as const) {
       for (const site of data[layer].sites) {
         for (const q of findQuestions(layer, site.id, site.ma, (j) => {
           journeys.push(j);
@@ -25,7 +34,7 @@ describe('Questions between stories', () => {
         }
       }
     }
-    expect(journeys).toHaveLength(10);
+    expect(journeys).toHaveLength(14);
     for (const { from, to } of journeys) {
       const file = data[to.layer as keyof typeof data];
       const site = file.sites.find((s) => s.id === to.pick.split(':')[1]);

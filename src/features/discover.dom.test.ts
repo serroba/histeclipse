@@ -34,6 +34,8 @@ it('opens discoveries in place and keeps the controls out of other views', () =>
   });
   open('mammoths');
   expect(anchor.mock.lastCall?.[0].view).toContain('life=mammals:');
+  open('horse tooth');
+  expect(anchor.mock.lastCall?.[0].pick).toBe('horse:merychippus-primus-sheep-creek');
   open('freeze');
   expect(anchor).toHaveBeenLastCalledWith(expect.objectContaining({ pick: 'snowball:franklin' }));
   open('eclipse');

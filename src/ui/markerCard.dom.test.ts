@@ -287,3 +287,20 @@ it('keeps the reader expanded between guided fossils and resets it for a separat
   shown.dialog.close();
   shown.dialog.remove();
 });
+
+it('jumps from a fossil footer to the first related question only when available', () => {
+  const shown = createMarkerCard();
+  document.body.append(shown.dialog);
+  const fossil = { ...card, fossilAge: '17 Ma' };
+  shown.show({
+    ...fossil,
+    related: [{ label: 'Which grasses?', explain: 'Earlier', run: vi.fn() }],
+  });
+  const jump = shown.dialog.querySelector<HTMLButtonElement>('.fossil-actions button:nth-child(2)');
+  expect(jump?.hidden).toBe(false);
+  jump?.click();
+  expect(document.activeElement).toBe(shown.dialog.querySelector('.marker-card-related button'));
+  shown.show(fossil);
+  expect(jump?.hidden).toBe(true);
+  shown.dialog.remove();
+});

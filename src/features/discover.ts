@@ -31,6 +31,13 @@ function choices(opener: ViewOpener) {
         view: 'ma=0.021&scale=ice&life=mammals:157625:43266&cam=46,-84,3',
       });
     }),
+    question('What can a horse tooth tell us?', 'Grasslands', () => {
+      opener.anchor({
+        body: 'earth',
+        view: 'ma=17&scale=all&layers=horses&cam=43.02,-100.56,2.4',
+        pick: 'horse:merychippus-primus-sheep-creek',
+      });
+    }),
     question('Did Earth freeze over?', 'Snowball Earth', () => {
       opener.anchor({
         body: 'earth',

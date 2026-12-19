@@ -58,8 +58,57 @@ const beach: Stop = {
   centre: '-23.68,-15.2',
 };
 
+const grasses: Stop = {
+  layer: 'grasslands',
+  pick: 'grass:nebraska-phytoliths-bamboo-to-pooid',
+  ma: 23.5,
+  centre: '43.62,-98.35',
+  story: 'Grasses and grasslands',
+};
+const teeth: Stop = {
+  layer: 'horses',
+  pick: 'horse:merychippus-primus-sheep-creek',
+  ma: 17,
+  centre: '43.02,-100.56',
+  story: 'Horses, not a straight line',
+};
+const enamel: Stop = {
+  ...grasses,
+  pick: 'grass:optima-horses-eat-c4',
+  ma: 6.6,
+  centre: '36.9,-100.34',
+};
+
 type Crossing = readonly [Stop, Stop, string, string, ('elsewhere' | 'dated')?];
 const crossings: Crossing[] = [
+  [
+    grasses,
+    teeth,
+    'When do we see taller horse teeth?',
+    'Compare the plant remains at Monroe Creek Canyon with a younger horse fossil from Nebraska. The dates alone cannot tell us why taller teeth evolved.',
+    'dated',
+  ],
+  [
+    teeth,
+    grasses,
+    'Were grasses already growing here?',
+    'Tiny silica shapes left by plants preserve a record of grasses in Nebraska millions of years before this horse lived.',
+    'dated',
+  ],
+  [
+    teeth,
+    enamel,
+    'How can we tell what horses ate?',
+    'Tooth shape is one clue. Carbon in the enamel of much later horses in Oklahoma gives us another way to study their diet.',
+    'dated',
+  ],
+  [
+    enamel,
+    teeth,
+    'What did earlier horse teeth look like?',
+    'Compare the diet evidence at Optima with tall tooth crowns in Nebraska. These are different horses, millions of years apart.',
+    'dated',
+  ],
   [
     berlin,
     wings,
