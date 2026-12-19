@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 import { expect, it, vi } from 'vitest';
-import type { Galaxy } from '../../data/survey';
 import { createStore } from '../../state/store';
 import { parseViewState } from '../../state/url';
 import { mountCosmos } from './views';
@@ -78,79 +77,19 @@ it('cancels an import on immediate close and can retry an interrupted setup', as
   document.body.replaceChildren();
 });
 
-it('switches between the survey and expansion, cancelling pending data on exit', async () => {
-  const start = parseViewState('cam=1,2,5', new Date()).state;
-  const store = createStore(start);
-  const fetchJson = vi.fn();
-  const part = mountCosmos({ store, fetchJson }, vi.fn());
-  document.body.replaceChildren(...part.elements);
-  store.subscribe(part.render);
-  const dialog = document.querySelector('dialog');
-  if (!dialog) throw new Error('Missing cosmic dialog');
-  let finish: (response: Response) => void = vi.fn();
-  fetchJson.mockReturnValueOnce(
-    new Promise<Response>((resolve) => {
-      finish = resolve;
-    }),
-  );
-  part.open('desi');
-  await vi.waitFor(() => {
-    expect(fetchJson).toHaveBeenCalledOnce();
-  });
-  expect(dialog.getAttribute('aria-label')).toBe('The cosmic web');
-  const expansion = {
-    render: vi.fn(),
-    dispose: vi.fn(),
-    snapshot: () => ({ cosmos: 'cmb', ageGyr: 7, cosmicScale: 'physical' as const }),
-  };
-  vi.mocked(createExpansion).mockReturnValue(expansion);
-  part.open();
-  finish(new Response('offline', { status: 404 }));
-  await vi.waitFor(() => {
-    expect(expansion.render).toHaveBeenCalledOnce();
-  });
-  expect(dialog.getAttribute('aria-label')).toBe('Cosmic expansion');
-  expect(dialog.querySelector('[role=alert]')).toBeNull();
-  fetchJson.mockResolvedValue(new Response('offline', { status: 404 }));
-  part.open('desi');
-  await vi.waitFor(() => {
-    expect(dialog.querySelector('[role=alert]')?.textContent).toContain('DESI');
-  });
-  expect(expansion.dispose).toHaveBeenCalledOnce();
-  dialog.dispatchEvent(new Event('cancel'));
-  expect(store.get()).toEqual(start);
-  document.body.replaceChildren();
-});
-
-it('renders a verified survey and closes it while a second load is pending', async () => {
-  const source = await import('../../data/survey');
-  const load = vi.spyOn(source, 'loadSurvey');
-  const position = {
-    total: 1,
-    rows: [['39627854840859337', 219, 0, 0.384] as Galaxy],
-    tiles: [{ id: 'sky-4-2', sky: 4, depth: 2, count: 1 }],
-    load: vi.fn(),
-  };
-  load.mockResolvedValueOnce(position);
-  const store = createStore(parseViewState('', new Date()).state);
+it('leaves the modal for a survey destination and keeps galaxy links on the globe', async () => {
+  const store = createStore(parseViewState('ma=70', new Date()).state);
   const part = mountCosmos({ store, fetchJson: vi.fn() }, vi.fn());
   document.body.replaceChildren(...part.elements);
   store.subscribe(part.render);
-  const close = () => document.querySelector('dialog')?.dispatchEvent(new Event('cancel'));
+  part.open();
+  const dialog = document.querySelector('dialog');
+  expect(dialog?.open).toBe(true);
   part.open('desi');
-  await vi.waitFor(() => {
-    expect(document.querySelector('.web-id')?.textContent).toContain('39627854840859337');
-  });
-  close();
-  load.mockImplementationOnce(() => {
-    close();
-    return Promise.resolve(position);
-  });
-  part.open('desi');
-  await vi.waitFor(() => {
-    expect(load).toHaveBeenCalledTimes(2);
-  });
-  expect(document.querySelector('.web-id')).toBeNull();
-  load.mockRestore();
+  expect(store.get()).toMatchObject({ cosmos: 'desi', ma: null, mode: 'globe', focus: 'earth' });
+  expect(dialog?.open).toBe(false);
+  store.set((s) => ({ ...s, cosmos: 'galaxy-m31' }));
+  await vi.dynamicImportSettled();
+  expect(dialog?.open).toBe(false);
   document.body.replaceChildren();
 });

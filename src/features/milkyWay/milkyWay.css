@@ -252,7 +252,7 @@
   width: 100%;
 }
 
-[data-galactic='true'] > .galaxy-beyond {
+[data-galactic='true']:not([data-extragalactic]) > .galaxy-beyond {
   display: block;
   position: absolute;
   bottom: calc(var(--free-bottom, 0px) + 12px);

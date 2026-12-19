@@ -1,0 +1,43 @@
+.neighbour-card {
+  display: grid;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+
+  & p,
+  & figure {
+    margin: 0;
+  }
+
+  & img {
+    margin-inline: auto;
+  }
+
+  & .neighbour-type,
+  & details {
+    color: var(--ink-muted);
+  }
+
+  & details {
+    border-top: 1px solid var(--panel-border);
+    font-size: 12px;
+  }
+
+  & details p {
+    margin-top: 6px;
+  }
+
+  & summary {
+    padding-block: 8px;
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 13px;
+  }
+
+  & a {
+    color: var(--accent);
+    text-underline-offset: 3px;
+  }
+}

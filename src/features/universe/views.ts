@@ -1,4 +1,4 @@
-import { COSMOS_START } from '../../state/slices/display';
+import { COSMOS_START, GALAXY_VIEW, isGalaxyView } from '../../state/slices/display';
 import { serializeViewState } from '../../state/url';
 import type { ViewState } from '../../state/viewState';
 import { element } from '../../ui/dom';
@@ -11,7 +11,7 @@ export interface Position {
   ageGyr: number | null;
   cosmicScale: ViewState['cosmicScale'];
 }
-export interface Viewer {
+interface Viewer {
   render: (id: string, age: number | null, mode: ViewState['cosmicScale']) => void;
   snapshot: () => Position;
   dispose: () => void;
@@ -49,19 +49,18 @@ function frame(
     if ('clipboard' in navigator) copyFrom(copy, link.href);
     else copy.textContent = 'Copy the address bar';
   });
-  function loading(survey: boolean) {
-    const label = survey ? 'The cosmic web' : 'Cosmic expansion';
+  function loading() {
+    const label = 'Cosmic expansion';
     title.textContent = label;
     dialog.setAttribute('aria-label', label);
-    host.classList.toggle('survey-host', survey);
     host.textContent = 'Loading ' + label.toLowerCase() + '…';
   }
-  function failure(survey: boolean, reload: () => Promise<void>) {
+  function failure(reload: () => Promise<void>) {
     const retry = element('button', { type: 'button' }, 'Try again');
     retry.onclick = () => {
       void reload();
     };
-    const message = survey ? 'The DESI survey is unavailable.' : 'Could not open cosmic expansion.';
+    const message = 'Could not open cosmic expansion.';
     host.replaceChildren(element('p', { role: 'alert' }, message), retry);
   }
   return { dialog, host, loading, failure };
@@ -73,7 +72,6 @@ export function mountCosmos(
   stop: () => void,
 ): MountedPart & { open: (source?: 'desi') => void } {
   let viewer: Viewer | undefined;
-  let survey = false;
   const { dialog, host, loading, failure } = frame(store, () => viewer?.snapshot());
   let generation = 0;
   let last: Pick<ViewState, 'cosmos' | 'ageGyr' | 'cosmicScale'> | undefined;
@@ -89,59 +87,52 @@ export function mountCosmos(
   }
   async function load() {
     const visit = ++generation;
-    loading(survey);
+    loading();
     const choose = (position: Position) => {
       if (visit !== generation) return;
       last = position;
       store.set((state) => ({ ...state, ...position }));
     };
     try {
-      if (survey) {
-        const module = await import('./survey');
-        if (visit !== generation) return;
-        const data = await module.loadSurvey(fetchJson);
-        if (visit !== generation) return;
-        viewer = module.createSurvey(host, data, choose);
-      } else {
-        const module = await import('./expansion');
-        if (visit !== generation) return;
-        viewer = module.createExpansion(host, fetchJson, choose);
-      }
+      const module = await import('./expansion');
+      if (visit !== generation) return;
+      viewer = module.createExpansion(host, fetchJson, choose);
       draw(store.get());
     } catch {
       if (visit !== generation) return;
       viewer?.dispose();
       viewer = undefined;
       last = undefined;
-      failure(survey, load);
+      failure(load);
     }
   }
   return {
     open(source) {
-      const cosmos = source ?? COSMOS_START.cosmos;
-      store.set((state) => ({ ...state, ...COSMOS_START, cosmos }));
+      if (source) stop();
+      store.set((state) =>
+        source
+          ? { ...state, ...COSMOS_START, cosmos: source, ...GALAXY_VIEW }
+          : { ...state, ...COSMOS_START },
+      );
     },
     elements: [dialog],
     watches: (state) => [state.cosmos, state.ageGyr, state.cosmicScale],
     render(state) {
-      const next = state.cosmos === 'desi' || state.cosmos?.startsWith('desi-') === true;
-      if (state.cosmos === null || next !== survey) {
+      if (state.cosmos === null || isGalaxyView(state.cosmos)) {
         generation++;
         viewer?.dispose();
         viewer = undefined;
         last = undefined;
-        if (state.cosmos === null && dialog.open) dialog.close();
+        if (dialog.open) dialog.close();
         host.replaceChildren();
-        if (state.cosmos === null) return;
-      } else if (dialog.open) {
+        return;
+      }
+      if (dialog.open) {
         draw(state);
         return;
       }
-      survey = next;
-      if (!dialog.open) {
-        stop();
-        dialog.showModal();
-      }
+      stop();
+      dialog.showModal();
       void load();
     },
   };

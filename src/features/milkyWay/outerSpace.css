@@ -1,0 +1,148 @@
+[data-extragalactic] .host-stars {
+  display: none;
+}
+
+.outside-sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--ink);
+}
+
+.outside-sky > canvas {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+
+.outside-name {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: auto;
+  cursor: pointer;
+  white-space: nowrap;
+  height: 26px;
+  border: 0;
+  padding: 0 5px;
+  border-radius: 8px;
+  font: 500 13px system-ui;
+  background: transparent;
+  color: #d5eaff;
+  text-shadow:
+    0 1px 3px #000,
+    0 -1px 3px #000;
+}
+
+.outside-name:hover,
+.outside-name:focus-visible {
+  background: #152942;
+  color: #fff;
+}
+
+.outside-name.our-galaxy,
+.outside-name.selected {
+  color: var(--accent);
+  font-weight: 650;
+}
+
+.sky-notes {
+  pointer-events: auto;
+  position: absolute;
+  left: 14px;
+  bottom: calc(var(--free-bottom, 0px) + 14px);
+  width: fit-content;
+  max-width: min(326px, 100vw - 82px);
+  max-height: min(
+    52dvh,
+    max(140px, 100dvh - var(--hud-bottom, 0px) - var(--free-bottom, 0px) - 28px)
+  );
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: rgb(9 19 34 / 94%);
+  border: 1px solid #344a61;
+  border-radius: 14px;
+  z-index: 3;
+  font: 14px/1.45 system-ui;
+}
+
+.sky-notes summary {
+  cursor: pointer;
+  color: #9ce5ee;
+}
+
+.sky-nearby,
+.sky-survey {
+  padding: 0 13px;
+}
+
+.sky-nearby[open],
+.sky-survey[open] {
+  padding-bottom: 12px;
+  width: min(322px, 100vw - 84px);
+}
+
+.sky-nearby > summary,
+.sky-survey > summary {
+  padding: 12px 0;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.sky-actions {
+  display: flex;
+  margin: 8px 0;
+  gap: 6px;
+}
+
+.sky-notes select,
+.sky-notes button {
+  color: inherit;
+  font: inherit;
+  background: #14253a;
+  border: 1px solid #39516c;
+  padding: 6px 10px;
+  border-radius: 9px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.sky-nearby > select {
+  width: 100%;
+}
+
+.sky-actions button {
+  flex: 1;
+  font-size: 13px;
+}
+
+@media (width <= 740px) {
+  .sky-notes {
+    bottom: calc(var(--free-bottom, 0px) + 6px);
+    left: 8px;
+    max-height: min(22dvh, 175px);
+  }
+
+  .outside-name {
+    font-size: 12px;
+  }
+}
+
+.sky-nearby > select:last-child {
+  margin-top: 8px;
+}
+
+.outside-name[data-facts]::after {
+  content: attr(data-facts);
+  color: #b8cfe7;
+  font-size: 11px;
+  font-weight: 450;
+  display: block;
+}
+
+.sky-nearby > p {
+  color: var(--ink-muted);
+  margin: 8px 0 0;
+  font-size: 13px;
+}

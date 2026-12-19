@@ -1,0 +1,197 @@
+// @vitest-environment happy-dom
+import { PerspectiveCamera } from 'three';
+import { expect, it, vi } from 'vitest';
+
+import { rotationZ } from '../../astro/matrix';
+import type { LayerHost } from '../../globe/layerHost';
+import { defaultViewState, type ViewState } from '../../state/viewState';
+import { cameraAlong } from './galaxyViews';
+import { outerLayer, SURVEY, type SpaceContext } from './outerLayer';
+import type { outerSpace } from './outerSpace';
+
+const create = vi.hoisted(() => vi.fn<typeof outerSpace>());
+vi.mock('./outerSpace', () => ({ outerSpace: create }));
+
+const turned = rotationZ(Math.PI / 4);
+const start = defaultViewState(new Date('2026-06-01T12:00:00Z'));
+const local = 1.6e16;
+const web = 3.3e19;
+
+function setup(focus: 'earth' | 'sun' = 'earth') {
+  const scene = { draw: vi.fn(), hide: vi.fn(), dispose: vi.fn() };
+  create.mockReset().mockReturnValue(scene);
+  const camera = new PerspectiveCamera();
+  const requestRender = vi.fn();
+  const hooks: (() => void)[] = [];
+  const host = {
+    camera,
+    focus: () => focus,
+    container: { clientWidth: 1200 },
+    requestRender,
+    afterRender: (hook: () => void) => hooks.push(hook),
+  } as unknown as LayerHost;
+  const notify = vi.fn();
+  const setCamera = vi.fn();
+  const changes: ViewState[] = [];
+  const context = {
+    notify,
+    camera: { setCamera },
+    change: (change: (state: ViewState) => ViewState) =>
+      changes.push(change({ ...start, ageGyr: 1, cosmicScale: 'comoving' })),
+  } as unknown as SpaceContext;
+  const layer = outerLayer(context)(host);
+  function update(cosmos: string | null = null, distance = 3, available = true) {
+    const state = { ...start, cosmos, camera: { ...start.camera, distance } };
+    layer.update({ state, available, turned });
+  }
+  function frame(distance: number) {
+    camera.position.set(distance, 0, 0);
+    for (const hook of hooks) hook();
+  }
+  return { layer, update, frame, scene, requestRender, changes, setCamera, notify };
+}
+
+it('loads once on crossing the Milky Way, then draws from the live camera even between updates', async () => {
+  const { update, frame, scene, requestRender, layer } = setup();
+  frame(web);
+  update(null, web, false);
+  frame(web);
+  update(null, web);
+  frame(5e14);
+  await vi.dynamicImportSettled();
+  expect(create).not.toHaveBeenCalled();
+  frame(local);
+  frame(local);
+  await vi.dynamicImportSettled();
+  expect(create).toHaveBeenCalledOnce();
+  expect(requestRender).toHaveBeenCalledOnce();
+  frame(local);
+  expect(scene.draw).toHaveBeenCalledWith(local, null, turned);
+  frame(3);
+  expect(scene.hide).toHaveBeenCalledOnce();
+  frame(web);
+  expect(scene.draw).toHaveBeenLastCalledWith(web, null, turned);
+  expect(create).toHaveBeenCalledOnce();
+  layer.dispose?.();
+  frame(local);
+  expect(scene.dispose).toHaveBeenCalledOnce();
+  expect(scene.draw).toHaveBeenCalledTimes(2);
+});
+
+it('glides once for a legacy survey link, holding the target until the return trip', async () => {
+  const { update, frame, setCamera, changes, scene } = setup();
+  const key = 'desi-4-2-39627826472157338';
+  update(key, 3, false);
+  expect(setCamera).not.toHaveBeenCalled();
+  update(key);
+  update(key, local);
+  expect(setCamera).toHaveBeenCalledExactlyOnceWith(
+    cameraAlong([0, 0.28, 1], 22_250_000_000, turned),
+  );
+  frame(3);
+  frame(SURVEY);
+  await vi.dynamicImportSettled();
+  expect(changes).toEqual([]);
+  frame(web);
+  expect(scene.draw).toHaveBeenCalledWith(web, key, turned);
+  frame(SURVEY);
+  expect(scene.draw).toHaveBeenLastCalledWith(SURVEY, null, turned);
+  expect(changes).toHaveLength(1);
+  expect(changes[0]).toMatchObject({ cosmos: null, ageGyr: null, cosmicScale: 'physical' });
+});
+
+it('keeps the viewing angle for a nearby galaxy and shares a new selection', async () => {
+  const { update, frame, setCamera, changes } = setup();
+  update('galaxy-andromeda');
+  expect(setCamera).toHaveBeenCalledExactlyOnceWith({ ...start.camera, distance: local });
+  frame(3);
+  expect(changes).toEqual([]);
+  frame(local);
+  await vi.dynamicImportSettled();
+  const select = create.mock.calls[0]?.[2];
+  if (!select) throw new Error('Missing selection handler');
+  select('galaxy-triangulum');
+  expect(changes[0]).toMatchObject({
+    cosmos: 'galaxy-triangulum',
+    ageGyr: null,
+    cosmicScale: 'physical',
+  });
+  update('galaxy-triangulum', local);
+  frame(local);
+  frame(5e14);
+  expect(changes[1]?.cosmos).toBeNull();
+  expect(setCamera).toHaveBeenCalledOnce();
+});
+
+it('preserves distant cameras and ignores independent cosmic expansion landmarks', async () => {
+  const { update, frame, setCamera, changes } = setup();
+  update('desi', web);
+  frame(web);
+  update('galaxy-andromeda', local);
+  frame(local);
+  update('jades-gs-z14-0');
+  frame(3);
+  await vi.dynamicImportSettled();
+  expect(setCamera).not.toHaveBeenCalled();
+  expect(changes).toEqual([]);
+  expect(create).not.toHaveBeenCalled();
+});
+
+it('reports a failed load once, then retries only when zooming out again', async () => {
+  const { update, frame, notify, scene } = setup();
+  create.mockImplementationOnce(() => {
+    throw new Error('offline');
+  });
+  update();
+  frame(local);
+  await vi.dynamicImportSettled();
+  frame(web);
+  await vi.dynamicImportSettled();
+  expect(notify).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('retry'));
+  expect(create).toHaveBeenCalledOnce();
+  frame(3);
+  frame(local);
+  await vi.dynamicImportSettled();
+  frame(local);
+  expect(create).toHaveBeenCalledTimes(2);
+  expect(scene.draw).toHaveBeenCalledOnce();
+});
+
+it('does not mount a late import after disposal', async () => {
+  const { layer, frame, update, requestRender, notify } = setup();
+  update();
+  frame(local);
+  layer.dispose?.();
+  await vi.dynamicImportSettled();
+  expect(create).not.toHaveBeenCalled();
+  expect(requestRender).not.toHaveBeenCalled();
+  expect(notify).not.toHaveBeenCalled();
+});
+
+it('clears a nearby selection when continuing out to the survey', async () => {
+  const { update, frame, changes } = setup();
+  update('galaxy-m31', local);
+  frame(local);
+  frame(web);
+  await vi.dynamicImportSettled();
+  expect(changes[0]?.cosmos).toBeNull();
+});
+
+it('keeps physical distance when selecting from a planetary orbit', async () => {
+  const { layer, frame, changes, setCamera } = setup('sun');
+  layer.update({ state: { ...start, focus: 'sun' }, turned, available: true });
+  frame(local);
+  await vi.dynamicImportSettled();
+  const select = create.mock.calls[0]?.[2];
+  if (!select) throw new Error('Missing selection');
+  select('galaxy-m31');
+  expect(changes[0]).toMatchObject({
+    focus: 'earth',
+    camera: { distance: local },
+    cosmos: 'galaxy-m31',
+  });
+  expect(setCamera).toHaveBeenCalledWith(expect.objectContaining({ distance: local }), 'instant');
+  layer.update({ state: { ...start, cosmos: 'desi' }, turned, available: true });
+  await Promise.resolve();
+  expect(setCamera).toHaveBeenCalledTimes(2);
+});

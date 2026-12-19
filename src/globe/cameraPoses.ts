@@ -139,6 +139,20 @@ export function easeInOut(progress: number): number {
   return progress < 0.5 ? 4 * progress ** 3 : 1 - (-2 * progress + 2) ** 3 / 2;
 }
 
+/** The camera relative to the body in focus. */
+export function relativeCamera(world: CameraWorld, focus: Focus, eye: Vector3): GlobeCamera {
+  const { position, rotation } = world.frame(focus);
+  const local = eye
+    .clone()
+    .sub(position)
+    .applyQuaternion(rotation.clone().invert())
+    .divideScalar(world.radius(focus));
+  const camera = cameraFromPosition([local.x, local.y, local.z]);
+  // A round trip through the body's frame can add thousands of radii at the outer
+  // limit. Keep the distance in a shared link within the range its reader accepts.
+  return { ...camera, distance: Math.min(camera.distance, CAMERA_DISTANCE_RANGE.max) };
+}
+
 /** Arriving at a body, the camera stops this many of its radii from the centre. */
 const FOCUS_DISTANCE = 4;
 

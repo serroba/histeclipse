@@ -87,6 +87,32 @@ describe('parseViewState', () => {
     }
   });
 
+  it.each(['desi', 'desi-4-2-39627826472157338', 'galaxy-andromeda'])(
+    'opens %s on the freely orbiting globe even from an old survey link in deep time',
+    (cosmos) => {
+      const { state, warnings } = parseViewState(
+        'ma=70&mode=sky&projection=map&focus=moon&view=moon-from-earth&site=alma' +
+          '&centre=sgra&constellation=Ori&cam=20,-10,3.3e19&cosmos=' +
+          cosmos,
+        NOW,
+      );
+      expect(warnings).toEqual([]);
+      expect(state).toMatchObject({
+        cosmos,
+        ma: null,
+        mode: 'globe',
+        projection: 'globe',
+        focus: 'earth',
+        view: 'free',
+        on: null,
+        centre: null,
+        constellation: null,
+        camera: { target: { latitude: 20, longitude: -10 }, distance: 3.3e19 },
+      });
+      expect(parseViewState(serializeViewState(state), NOW).state).toEqual(state);
+    },
+  );
+
   it('uses defaults for an empty query', () => {
     const { state, warnings } = parseViewState('', NOW);
     expect(state).toEqual({ ...defaultViewState(NOW), yearsWindow: INDUSTRIAL });
@@ -254,6 +280,16 @@ describe('parseViewState', () => {
     expect(serializeViewState(state)).toContain('&focus=moon');
     expect(serializeViewState(parseViewState('', NOW).state)).not.toContain('focus=');
   });
+
+  it.each([3.6e14, 1.6e16, 3.3e17, 3.3e19, 3.6e19])(
+    'round trips a camera %d radii out',
+    (distance) => {
+      const { state } = parseViewState(`cam=30,31,${String(distance)}`, NOW);
+      const restored = parseViewState(serializeViewState(state), NOW);
+      expect(restored.warnings).toEqual([]);
+      expect(restored.state.camera.distance).toBe(distance);
+    },
+  );
 
   it('reads a camera 50 km above Earth, to a thousandth of its radius near the ground', () => {
     const { state, warnings } = parseViewState('cam=30,31,1.008', NOW);
@@ -598,7 +634,7 @@ describe('parseViewState', () => {
     ['loc=1,2,3', 'loc', 'expected 2'],
     ['loc=1,', 'loc', 'is not a number'],
     ['cam=0,0,0.5', 'cam', 'distance must be between'],
-    ['cam=0,0,1e15', 'cam', 'distance must be between'],
+    ['cam=0,0,1e20', 'cam', 'distance must be between'],
     ['layers=lunar,clouds', 'layers', 'unknown layer'],
     ['view=sideways', 'view', 'unknown view'],
     ['focus=sedna', 'focus', 'unknown focus'],

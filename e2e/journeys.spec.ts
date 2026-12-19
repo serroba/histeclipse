@@ -450,7 +450,10 @@ test('with the Sun in focus, the rail measures from the Sun and leads back to Ea
   });
   await test.step('Then the rail names the Sun’s stops and reads from the Sun', async () => {
     await expect(rail.getByRole('button', { name: 'Zoom to The whole Sun' })).toBeAttached();
-    await expect(rail.getByRole('button', { name: 'Zoom to Out to Saturn' })).toBeAttached();
+    // Smaller screens thin out the closest labels. The stop remains on the slider.
+    await expect(
+      rail.getByRole('button', { name: 'Zoom to Out to Saturn', includeHidden: true }),
+    ).toBeAttached();
     await expect(page.getByTestId('zoom-readout')).toHaveText('2,800,000 km');
     await expect(page.getByRole('slider', { name: 'Distance' })).toHaveAttribute(
       'aria-valuetext',

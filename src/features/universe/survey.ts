@@ -2,7 +2,7 @@ import { comovingDistance } from '../../astro/expansion';
 import type { Galaxy, Survey } from '../../data/survey';
 import { element } from '../../ui/dom';
 import { citedParagraph } from '../../ui/citedText';
-import type { Position, Viewer } from './views';
+import type { Position } from './views';
 import { plot, type Tile } from './webPlot';
 import './survey.css';
 
@@ -37,7 +37,7 @@ function guide() {
     element(
       'p',
       {},
-      'The wedge maps right ascension (RA) around us and measured redshift (z) outwards. Detail windows straighten both axes. Each dot is one bright galaxy. Declination is collapsed across −5° to +5°. The grid and selection ring are guides.',
+      'Each dot marks one galaxy in three dimensions. We use right ascension (RA), declination (−5° to +5°) and distance inferred from redshift (z). The ring marks your selection. Sizes are symbolic.',
     ),
     element(
       'p',
@@ -171,8 +171,9 @@ function layout(
   open: (tile?: Tile) => void,
   pick: (i: number) => void,
   step: (n: number) => void,
+  invalidate: () => void,
 ) {
-  const chart = plot(pick);
+  const chart = plot(pick, invalidate);
   const target = selection(step);
   const menu = windows(data.tiles, open);
   const title = element('strong');
@@ -188,10 +189,13 @@ function layout(
     step(0);
   });
   const caption = element('p', { class: 'web-caption' });
-  const region = element('div', { class: 'web-stage' }, chart.canvas, legend);
+  const region = element('div', { class: 'web-stage' }, legend);
   const head = element('div', { class: 'web-intro' }, element('div', {}, title, subtitle), batch);
-  chart.canvas.onkeydown = (event) => {
+  target.root.tabIndex = 0;
+  target.root.setAttribute('aria-label', 'Selected galaxy. Browse with left and right arrow keys.');
+  target.root.onkeydown = (event) => {
     if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      event.stopPropagation();
       event.preventDefault();
       step(event.key === 'ArrowRight' ? 1 : -1);
     }
@@ -217,7 +221,7 @@ function display(
   ui.batch.hidden = rows.length <= limit;
   const start = Math.floor(index / limit) * limit;
   const page = rows.slice(start, start + limit);
-  ui.chart.show(page, active, index - start);
+  ui.chart.show(page, index - start);
   ui.target.show(row, index, rows.length);
   ui.menu.focus(row[1], row[3], active);
   const scope = active
@@ -225,8 +229,8 @@ function display(
     : 'DESI DR1 · Bright Galaxy Survey';
   ui.title.textContent = scope;
   ui.caption.textContent = active
-    ? 'Higher redshift is at the top. The clumps and strands trace the cosmic web. Gaps can also reflect survey coverage.'
-    : 'Each dot is a galaxy. Pick one to explore its region. The farther out in the wedge, the higher the redshift.';
+    ? 'Only this region is shown. Drag to turn it or zoom to change scale.'
+    : 'Pick a galaxy to explore its region. Gaps can reflect survey coverage.';
   ui.subtitle.textContent = active
     ? (page.length === rows.length
         ? ''
@@ -263,7 +267,12 @@ export function createSurvey(
   host: HTMLElement,
   data: Survey,
   choose: (position: Position) => void,
-): Viewer {
+  invalidate: () => void,
+): Pick<ReturnType<typeof plot>, 'draw' | 'hit'> & {
+  render(key: string): void;
+  snapshot(): Position;
+  dispose(): void;
+} {
   const limit = window.matchMedia('(max-width: 740px)').matches ? 2048 : 6000;
   let request = 0;
   let active: Tile | undefined;
@@ -281,6 +290,7 @@ export function createSurvey(
     (delta) => {
       pick(advance(selected, delta, rows.length, limit));
     },
+    invalidate,
   );
 
   function snapshot() {
@@ -315,7 +325,9 @@ export function createSurvey(
     }
   }
   return {
-    render(key) {
+    draw: ui.chart.draw,
+    hit: ui.chart.hit,
+    render(key: string) {
       const { tile, id } = requested(key, data.tiles);
       if (tile) pick(0, false);
       void open(tile, id, false);
@@ -323,7 +335,6 @@ export function createSurvey(
     snapshot,
     dispose() {
       request++;
-      ui.chart.dispose();
     },
   };
 }

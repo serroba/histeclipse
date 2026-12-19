@@ -10,6 +10,7 @@ import { element } from './dom';
 /** A stop as the rail gives it: its distance and words, and its place along the track (0–1). */
 export interface PlacedStop {
   readonly distance: number;
+  readonly priority?: number;
   readonly label: string;
   readonly title: string;
   readonly at: number;
@@ -36,11 +37,17 @@ export function spreadTops(tops: readonly number[], gap: number, height: number)
  * Of places along the track (nearest first), the one between the nearest neighbours: never the
  * first or the last, which say where the track begins and ends. -1 with none between.
  */
-export function mostCrowded(places: readonly number[]): number {
+export function mostCrowded(
+  places: readonly number[],
+  keep = -1,
+  priorities: readonly number[] = [],
+): number {
   let crowded = -1;
   let narrowest = Infinity;
   for (let k = 1; k < places.length - 1; k += 1) {
-    const span = (places[k + 1] ?? 0) - (places[k - 1] ?? 0);
+    if (k === keep) continue;
+    // All rail positions are fractions, so smaller priorities yield first.
+    const span = (priorities[k] ?? 0) + (places[k + 1] ?? 0) - (places[k - 1] ?? 0);
     if (span < narrowest) [crowded, narrowest] = [k, span];
   }
   return crowded;
@@ -58,15 +65,19 @@ export function createZoomStops(track: HTMLElement, onZoom: (distance: number) =
   /** Lay the labels out for the track's height: spread where they would overlap. */
   function layOut(): void {
     const height = track.clientHeight;
-    // One name short of room (on a phone, or a laptop whose rail gives way to its layers'
-    // icons): the name in the most crowded place is left out, so the others keep theirs, each
-    // near its place, and the track's far end still says how far it goes (the Milky Way).
+    // Keep thinning the most crowded places first on short screens. Keep both ends and
+    // the current stop, so the track still says where we are and how far we can go.
     const room = Math.floor(height / LABEL_GAP);
-    const left = room === shown.length - 1 ? mostCrowded(shown.map(({ stop }) => stop.at)) : -1;
-    const named = shown.filter((_, k) => k !== left);
-    shown.forEach(({ button }, k) => {
-      button.hidden = k === left;
-    });
+    const named = [...shown];
+    while (room >= 3 && named.length > room) {
+      const left = mostCrowded(
+        named.map(({ stop }) => stop.at),
+        named.findIndex(({ button }) => button.getAttribute('aria-pressed') === 'true'),
+        named.map(({ stop }) => stop.priority ?? 0),
+      );
+      named.splice(left, 1);
+    }
+    for (const entry of shown) entry.button.hidden = !named.includes(entry);
     // Unmeasured (not yet laid out), each at its share of the track.
     const tops =
       height > 0
@@ -109,8 +120,10 @@ export function createZoomStops(track: HTMLElement, onZoom: (distance: number) =
     },
     mark(distance) {
       const reached = shown.filter(({ stop }) => distance >= stop.distance * 0.7).at(-1);
+      if (reached?.button.getAttribute('aria-pressed') === 'true') return;
       for (const entry of shown)
         entry.button.setAttribute('aria-pressed', String(entry === reached));
+      if (shown.some(({ button }) => button.hidden === true)) layOut();
     },
   };
 }

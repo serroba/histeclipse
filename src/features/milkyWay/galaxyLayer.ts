@@ -157,14 +157,23 @@ export const galaxyLayer: LayerFactory<GalaxyInput | null> = (host) => {
   });
   const galactic = galacticView(host);
   let input: GalaxyInput | null = null;
-  nebulaMarkers(host, group, () => input?.nebulae === true);
+  nebulaMarkers(
+    host,
+    group,
+    () => input?.nebulae === true && host.camera.position.length() <= 5e14,
+  );
   let placedMa: number | null = null;
   let shown = -1;
+  let beyond = false;
 
   /** How much shows at this camera, the patterns as far as their time allows; the names. */
   function fade(): void {
-    const now = input === null ? 0 : galaxyShown(host.camera.position.length());
-    if (now === shown) return;
+    const distance = host.camera.position.length();
+    const base = input === null ? 0 : galaxyShown(distance);
+    const far = base > 0 && distance > 5e14;
+    const now = base * Math.min(1, Math.max(0, (2e15 - distance) / 1.5e15));
+    if (now === shown && far === beyond) return;
+    beyond = far;
     shown = now;
     // A deep-time scrub changes the age even at Earth scale. Only position
     // the stars when they enter view, using the latest age on that frame.
@@ -175,14 +184,14 @@ export const galaxyLayer: LayerFactory<GalaxyInput | null> = (host) => {
       patterns.place(all);
     }
     group.visible = now > 0;
-    galactic(now >= 0.9);
+    galactic(base >= 0.9);
     old.material.opacity = now;
     glow.material.opacity = now * 0.8;
     glow.visible = input?.atCentre !== true;
     patterns.material.opacity = now * (input === null ? 0 : patternsShown(input.ma));
     // Named once all but whole in view.
     labels.show(
-      input === null || now < 0.9 || input.atCentre === true
+      input === null || far || now < 0.9 || input.atCentre === true
         ? null
         : galaxyNames(input.ma, patternsShown(input.ma) > 0.5),
       group.matrix,

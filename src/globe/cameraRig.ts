@@ -16,6 +16,7 @@ import {
   easeInOut,
   focusPose,
   orbitSettings,
+  relativeCamera,
   poseOf,
   releasedTo,
   turned,
@@ -26,7 +27,7 @@ import {
   type ZoomFlight,
 } from './cameraPoses';
 import { controlSpeeds } from './controlSpeeds';
-import { cameraAttributes, cameraFromPosition } from './geo';
+import { cameraAttributes } from './geo';
 import { createProjection, type Insets, type Projection } from './projection';
 import { blendPose, type CameraPose } from './spaceFrame';
 import {
@@ -63,6 +64,7 @@ export interface CameraRigOptions {
 
 export class CameraRig implements StagePart {
   #viewpoint: Viewpoint = 'free';
+  #deepTime = false;
   #pendingViewpoint: Viewpoint | null = null;
   /** Where Earthrise is seen from (#1465). */
   #stand: MoonStand = 'orbit';
@@ -134,6 +136,14 @@ export class CameraRig implements StagePart {
     return flying || moved;
   }
 
+  /** In deep time the modern survey is unavailable, so wheel and pinch stop at our Galaxy. */
+  setDeepTime(deepTime: boolean): void {
+    this.#deepTime = deepTime;
+    const reach = deepTime ? 5e14 : CAMERA_DISTANCE_RANGE.max;
+    const radius = this.#world.radius(this.#focus);
+    this.#controls.maxDistance = Math.min(CAMERA_DISTANCE_RANGE.max * radius, reach);
+  }
+
   setFocus(focus: Focus): void {
     if (focus === this.#focus && this.#viewpoint === 'free') return;
     this.#flyToFocus(focus);
@@ -164,9 +174,9 @@ export class CameraRig implements StagePart {
   /** Glide to `distance` from the body in focus, in its radii, keeping the direction. */
   zoomTo(distance: number): void {
     if (this.#viewpoint !== 'free') return;
-    const { minDistance, maxDistance, target } = this.#controls;
-    const radius = this.#world.radius(this.#focus);
-    const to = Math.min(Math.max(distance * radius, minDistance), maxDistance);
+    const { minDistance, target } = this.#controls;
+    // A destination may also leave deep time, so apply the upper limit in #stepZoom.
+    const to = Math.max(distance * this.#world.radius(this.#focus), minDistance);
     this.#zoom = { from: this.#camera.position.distanceTo(target), to, start: null };
     this.#world.invalidate();
   }
@@ -232,7 +242,7 @@ export class CameraRig implements StagePart {
       this.#camera.lookAt(0, 0, 0);
     }
     const riding = this.#focus !== 'earth' && free && !this.#pendingFocus;
-    this.#riding = riding ? this.#relativeCamera() : null;
+    this.#riding = riding ? relativeCamera(this.#world, this.#focus, this.#camera.position) : null;
   }
 
   afterBodiesMove(): void {
@@ -267,7 +277,7 @@ export class CameraRig implements StagePart {
     // A link nearer than this device lets the camera come (#578): say where it stopped.
     const held = this.#focusCamera.distance < nearest(this.#focus, this.#tiled);
     if (held && this.#viewpoint === 'free' && this.#world.ready(this.#focus)) {
-      listener(this.#relativeCamera());
+      listener(relativeCamera(this.#world, this.#focus, this.#camera.position));
     }
     return () => this.#listeners.delete(listener);
   }
@@ -287,21 +297,10 @@ export class CameraRig implements StagePart {
     controls.addEventListener('change', () => {
       if (!controls.enableDamping) return; // stopOrbit is discarding a pending drag.
       this.#world.invalidate();
-      const state = this.#relativeCamera();
+      const state = relativeCamera(this.#world, this.#focus, this.#camera.position);
       Object.assign(this.#container.dataset, cameraAttributes(state));
       for (const listener of this.#listeners) listener(state);
     });
-  }
-
-  /** The camera relative to the body in focus. */
-  #relativeCamera(): GlobeCamera {
-    const { position, rotation } = this.#world.frame(this.#focus);
-    const local = this.#camera.position
-      .clone()
-      .sub(position)
-      .applyQuaternion(rotation.clone().invert())
-      .divideScalar(this.#world.radius(this.#focus));
-    return cameraFromPosition([local.x, local.y, local.z]);
   }
 
   #currentPose(): CameraPose {
@@ -325,7 +324,7 @@ export class CameraRig implements StagePart {
     const radius = this.#world.radius(this.#focus);
     controls.target.copy(this.#world.frame(this.#focus).position);
     controls.minDistance = nearest(this.#focus, this.#tiled) * radius;
-    controls.maxDistance = Math.min(CAMERA_DISTANCE_RANGE.max * radius, CAMERA_DISTANCE_RANGE.max);
+    this.setDeepTime(this.#deepTime);
     controls.enabled = true;
     controls.update();
   }
@@ -363,7 +362,7 @@ export class CameraRig implements StagePart {
   #startViewFlight(next: Viewpoint): void {
     const from = this.#currentPose();
     if (this.#viewpoint === 'free' && this.#view === null) {
-      this.#focusCamera = this.#relativeCamera();
+      this.#focusCamera = relativeCamera(this.#world, this.#focus, this.#camera.position);
     }
     this.#viewpoint = next;
     this.#turn = null;
@@ -389,8 +388,9 @@ export class CameraRig implements StagePart {
   #stepZoom(now: number, flight: ZoomFlight): void {
     flight.start ??= now;
     const progress = Math.min(1, (now - flight.start) / ZOOM_MS);
-    const length = flight.from * (flight.to / flight.from) ** easeInOut(progress);
-    const { target } = this.#controls;
+    const { target, maxDistance } = this.#controls;
+    const length =
+      flight.from * (Math.min(flight.to, maxDistance) / flight.from) ** easeInOut(progress);
     const offset = this.#camera.position.clone().sub(target).setLength(length);
     // The controls report the move, which puts the camera in the link.
     this.#camera.position.copy(target).add(offset);

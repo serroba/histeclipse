@@ -33,7 +33,8 @@
  *   its own (no `t`, `ma` or `cam`) opens that destination.
  * - `constellation` is a figure of the sky's culture shown in 3D, in space among its stars, by
  *   the end of its id: `Ori` (Orion, modern), or `001` with `culture=chinese`. Absent shows none.
- * - `cosmos` selects a landmark in Cosmic expansion. `ageGyr` gives the age of the universe
+ * - `cosmos` selects a landmark in Cosmic expansion or a galaxy on the freely orbiting globe.
+ *   `ageGyr` gives the age of the universe
  *   in billions of years, independent of Earth’s date and deep time. `cosmicScale` selects
  *   physical distances at that age or comoving distances on today’s grid.
  * - `centre` is `sgra` to go in to Sagittarius A*, the black hole at the Galaxy's centre, with
@@ -150,6 +151,23 @@ export const COSMOS_START = {
   ageGyr: null,
   cosmicScale: 'physical',
 } as const;
+
+// Survey links used to open over any view, even a map in deep time. The survey and
+// neighbouring galaxies now share the present-day Earth's camera with the Milky Way.
+export const GALAXY_VIEW = {
+  mode: 'globe',
+  projection: 'globe',
+  view: 'free',
+  focus: 'earth',
+  on: null,
+  centre: null,
+  constellation: null,
+  ma: null,
+} as const;
+
+export function isGalaxyView(cosmos: string | null): boolean {
+  return cosmos !== null && /^desi(?:-|$)|^galaxy-/.test(cosmos);
+}
 
 export const DISPLAY_DEFAULTS: DisplayState = {
   projection: 'globe',
