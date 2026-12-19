@@ -233,7 +233,9 @@ test('a crater’s card estimates its impactor, and Chicxulub plays in its own t
       await expect(globe).toHaveAttribute('data-strike-clock', 'Chicxulub');
       // The ground round it too: the crater, the blanket, the tsunami (#1175, #1176).
       await expect(globe).toHaveAttribute('data-strike-ground', 'on');
-      await expect(clock).toHaveAttribute('data-seconds', /^[1-9]/, { timeout: 30_000 });
+      // It opens about eight seconds before the strike, and on the nightly runner's software
+      // graphics it plays a second for every three or four (#1924).
+      await expect(clock).toHaveAttribute('data-seconds', /^[1-9]/, { timeout: 60_000 });
     });
     await test.step('When they pause it with Space and step it on with an arrow', async () => {
       await page.keyboard.press('Space');

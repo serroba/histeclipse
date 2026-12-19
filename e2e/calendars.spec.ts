@@ -81,6 +81,8 @@ test('the Babylonian calendar dates Jerusalem’s capture to 2 Addaru, 16 March 
 });
 
 test('VAT 4956 can be checked against two candidate years, record by record', async ({ page }) => {
+  // Its checks wait up to 30 s and 45 s, which a slow runner can need: more than one test's time.
+  test.slow();
   const problems = collectProblems(page);
   // The check shows with the Babylonian calendar only.
   await page.goto('./?t=-567-04-23T12:00&layers=eclipses');

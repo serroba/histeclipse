@@ -7,7 +7,7 @@ import { collectProblems, expect, globeRendered, openLifeCatalogue, test } from 
 
 test('the Flowers layer marks Portugal’s eudicot pollen, and its card quotes the paper @acceptance', async ({
   page,
-}) => {
+}, info) => {
   const problems = collectProblems(page);
   const card = page.getByTestId('marker-card');
   await test.step('Given deep time 123 million years ago over Portugal, with the flowers on', async () => {
@@ -19,7 +19,11 @@ test('the Flowers layer marks Portugal’s eudicot pollen, and its card quotes t
     await expect(page.locator('[data-pick="flower:tricolpate-portugal"]')).toBeAttached();
   });
   await test.step('When they open it, Then its card gives its age in its paper’s words', async () => {
-    await page.locator('[data-pick="flower:tricolpate-portugal"]').click({ force: true });
+    const find = page.locator('[data-pick="flower:tricolpate-portugal"]');
+    // On a phone the flowers' chart raises the time sheet over Portugal: the find is picked
+    // from the keyboard there, as a screen reader would (#1924).
+    if (info.project.name === 'mobile') await find.press('Enter');
+    else await find.click({ force: true });
     await expect(card).toBeVisible();
     await expect(card).toContainText('122.97 Ma');
     await expect(card.getByRole('link', { name: 'Gravendyck et al. 2025' })).toBeVisible();
