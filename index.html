@@ -3,10 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Eclipses, climate and life on Earth in 3D | histeclipse</title>
     <meta
       name="description"
-      content="Interactive 3D explorer of historical and future solar and lunar eclipses."
+      content="Map solar and lunar eclipses, move continents through deep time and explore fossils, human origins and climate records on a 3D globe backed by published research."
     />
+    <link rel="canonical" href="https://histeclipse.limits.world/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="histeclipse" />
+    <meta property="og:title" content="Eclipses, climate and life on Earth in 3D | histeclipse" />
+    <meta
+      property="og:description"
+      content="Map solar and lunar eclipses, move continents through deep time and explore fossils, human origins and climate records on a 3D globe backed by published research."
+    />
+    <meta property="og:url" content="https://histeclipse.limits.world/" />
+    <meta property="og:image" content="https://histeclipse.limits.world/earth-and-sky.png" />
+    <meta
+      property="og:image:alt"
+      content="Earth and sky through time, with a solar eclipse over a dark sky"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="histeclipse-version" content="%VITE_COMMIT_SHA%" />
     <link rel="describedby" href="/llms.txt" type="text/plain" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -43,9 +59,16 @@
         });
       })();
     </script>
-    <title>histeclipse</title>
   </head>
   <body>
+    <noscript
+      ><h1>histeclipse</h1>
+      <p>
+        Enable JavaScript for the 3D simulator, or
+        <a href="./explore/">explore Earth and sky through time</a> and
+        <a href="./data/">browse the research data</a> without it.
+      </p></noscript
+    >
     <div id="app"></div>
     <!-- The header's name and date, drawn with the page (#220): until the app has started, the
          date it will show is already there, the same size, so the reader sees it at once. Only

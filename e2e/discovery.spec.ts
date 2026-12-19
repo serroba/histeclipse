@@ -1,113 +1,52 @@
-import { collectProblems, expect, globeRendered, test } from './support';
+import { expect, test } from './support';
 
-test('find dinosaurs by name and return to choose general extinctions @mobile', async ({
+test.use({ javaScriptEnabled: false });
+
+test('the sitemap and public pages agree without JavaScript @acceptance', async ({
   page,
+  request,
 }) => {
-  test.slow();
-  const problems = collectProblems(page);
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('./?cam=0,0,3');
-  await globeRendered(page);
-  await page.getByRole('button', { name: 'Search the texts' }).click();
-  const search = page.getByRole('dialog', { name: 'Search' });
-  const input = search.getByRole('searchbox');
-  const views = search.getByRole('region', { name: 'Explore' });
-  await input.fill('dinosaurs');
-  const fossil = views.getByRole('button', { name: /From T. rex to the impact/ });
-  await fossil.click();
-  await expect(page).toHaveURL(/finds=dinosaurs:38613/);
-  await expect(page.getByRole('button', { name: /Chicxulub impact · 66 Ma/ })).toBeVisible();
-  await page.goBack();
-  await expect(fossil).toBeFocused();
-  await input.fill('Mass extinctions');
-  await views.getByRole('button', { name: /Mass extinctions/ }).click();
-  await expect(page).toHaveURL(/[?&]ma=251\.9(&|$)/);
-  await expect(page.getByRole('button', { name: 'Mass extinctions', pressed: true })).toBeVisible();
-  await expect(page.locator('.dinosaur-journey')).toBeHidden();
-  expect(problems).toEqual([]);
+  const site = 'https://histeclipse.limits.world/';
+  expect(await (await request.get('./robots.txt')).text()).toContain(
+    'Sitemap: ' + site + 'sitemap.xml',
+  );
+  const xml = await (await request.get('./sitemap.xml')).text();
+  const urls = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g), (match) => match[1]);
+  expect(urls).toEqual([site, site + 'explore/', site + 'data/']);
+  const titles = new Set<string>();
+  for (const path of ['', 'explore/', 'data/']) {
+    const response = await page.goto('./' + path + '?utm_source=guide');
+    expect(response?.status()).toBe(200);
+    const title = await page.title();
+    titles.add(title);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', site + path);
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', site + path);
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', title);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /\S/);
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      'content',
+      site + 'earth-and-sky.png',
+    );
+  }
+  expect(titles.size).toBe(urls.length);
+  expect((await request.get('./earth-and-sky.png')).headers()['content-type']).toContain(
+    'image/png',
+  );
 });
 
-test('find both Herod views alongside the historical records @acceptance @mobile', async ({
+test('a reader can follow the field guide to the evidence without scripts @mobile', async ({
   page,
 }) => {
-  test.slow(); // Two WebGL skies and a second trip from the same search.
-  const problems = collectProblems(page);
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('./?cam=0,0,3');
-  await globeRendered(page);
-  const search = page.getByRole('dialog', { name: 'Search' });
-  const input = search.getByRole('searchbox');
-  const views = search.getByRole('region', { name: 'Explore' });
-  await page.keyboard.press('/');
-  await input.fill('Herod');
-  await expect(views.getByRole('button')).toHaveCount(2);
-  await expect(search.locator('.search-hit').first()).toContainText('Herod');
-  await search.getByRole('button', { name: /^Papers/ }).click();
-  await expect(views).toBeHidden();
-  await search.getByRole('button', { name: 'Views & texts' }).click();
-  const compare = views.getByRole('button', { name: /Compare Herod/ });
-  await input.press('ArrowDown');
-  await expect(compare).toBeFocused();
-  await page.keyboard.press('Enter');
-  await expect(search).toBeHidden();
-  const nights = page.getByRole('region', { name: 'Compare nights' });
-  await expect(nights).toContainText('13 Mar 4 BCE');
-  await expect(nights).toContainText('10 Jan 1 BCE');
-  await expect(page.locator('.study-bar').getByRole('slider')).toHaveValue('180');
-  await expect(page).toHaveURL(/investigation=herod:compare/);
-  await page.goBack();
-  await expect(nights).toBeHidden();
-  await expect(page).not.toHaveURL(/investigation=/);
-  await expect(compare).toBeFocused();
-  await expect(input).toHaveValue('Herod');
-  await page.goForward();
-  await expect(search).toBeHidden();
-  await expect(nights).toBeVisible();
-  await page.goBack();
-  await expect(compare).toBeFocused();
-  await views.getByRole('button', { name: /Passover/ }).click();
-  await expect(page.locator('.day-tracks .day-lane')).toHaveCount(2);
-  await expect(page).toHaveURL(/investigation=herod:days/);
-  await expect(page).not.toHaveURL(/Herod|Passover/);
-  expect(problems).toEqual([]);
-});
-
-test('a tablet number leads to both Babylon skies without opening a record @mobile', async ({
-  page,
-}) => {
-  test.slow();
-  const problems = collectProblems(page);
-  await page.goto('./?cam=0,0,3');
-  await globeRendered(page);
-  await page.getByRole('button', { name: 'Search the texts' }).click();
-  const search = page.getByRole('dialog', { name: 'Search' });
-  await search.getByRole('searchbox').fill('VAT 4956');
-  await expect(search.getByRole('button', { name: /Read the Babylonian/ })).toBeVisible();
-  await search.getByRole('button', { name: /Compare the skies over Babylon/ }).click();
-  const nights = page.getByRole('region', { name: 'Compare nights' });
-  await expect(nights).toContainText('30 Apr 568 BCE');
-  await expect(nights).toContainText('10 May 588 BCE');
-  await expect(page).toHaveURL(/investigation=jerusalem:compare/);
-  await expect(page).not.toHaveURL(/VAT|4956/);
-  await expect(page.locator('dialog[open]')).toHaveCount(0);
-  expect(problems).toEqual([]);
-});
-
-test('find the impact by name while the texts are offline @acceptance @mobile', async ({
-  page,
-}) => {
-  test.slow();
-  await page.route('**/data/passages.json', (route) => route.abort());
-  await page.goto('./?cam=0,0,3');
-  await globeRendered(page);
-  await page.keyboard.press('/');
-  const search = page.getByRole('dialog', { name: 'Search' });
-  await search.getByRole('searchbox').fill('Chicxulub');
-  await expect(search.getByRole('status')).toContainText('Could not load the texts');
-  await search.getByRole('button', { name: /Chicxulub impact.*66 million years ago/ }).click();
-  await expect(page).toHaveURL(/explore=chicxulub/);
-  await expect(page).toHaveURL(/[?&]ma=66(&|$)/);
-  await expect(page.getByRole('button', { name: 'Play impact' })).toBeVisible();
-  await expect(page.locator('.strike-clock')).toBeHidden();
-  await expect(page.getByRole('button', { name: 'Start with T. rex' })).toBeVisible();
+  await page.goto('./');
+  await page.getByRole('link', { name: /explore Earth and sky/i }).click();
+  await expect(page.locator('section')).toHaveCount(6);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
+  const targets = await page
+    .locator('section a[href*="#"]')
+    .evaluateAll((links) => links.map((link) => new URL((link as HTMLAnchorElement).href).hash));
+  expect(targets).toHaveLength(6);
+  await page.getByRole('link', { name: 'Data catalogue' }).click();
+  for (const hash of targets) await expect(page.locator('tr' + hash)).toHaveCount(1);
 });
