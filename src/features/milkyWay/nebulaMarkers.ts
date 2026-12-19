@@ -146,7 +146,9 @@ function layout(spots: Spot[], width: number, height: number, taken: Space[]) {
 }
 
 export function nebulaMarkers(host: LayerHost, galaxy: Group, enabled: () => boolean): void {
-  const all = nebulae.map((item) => pin(item, host, galaxy));
+  const all = nebulae
+    .filter((item) => item.id !== 'sn1987a')
+    .map((item) => pin(item, host, galaxy));
   const layer = element('div', { class: 'empire-labels neb-map' }, ...all.map((m) => m.button));
   layer.hidden = true;
   host.container.append(layer);

@@ -73,6 +73,18 @@ void main(){
   float front=smoothstep(.85,1.,facing);
   float oblique=smoothstep(.0,.12,1.-facing);
   vec3 photo=texture2D(field,uv,(surround ? 4. : .5)*oblique).rgb;
+  #if defined(HH47) || defined(SN1987A)
+    // Keep emission on the jet and rings as their projected silhouettes separate.
+    if(!surround){
+      vec3 lit=tint/max(.001,peak);
+      float glow=.48+.57*smoothstep(.01,.12,peak)+.67*veil;
+      vec3 emission=lit*glow;
+      vec3 colour=mix(emission,photo,inside*mix(.26,.96,front));
+      float alpha=soft*soft*min(1.,peak*2.8);
+      gl_FragColor=vec4(colour*alpha,alpha);
+      return;
+    }
+  #endif
   float a;
   vec3 rgb;
   if(surround){
@@ -163,9 +175,9 @@ export function particles(
     loaded = { value: false };
   const texture = new Texture(photo);
   const noiseMap = turbulence();
-  const atmosphere = sky(texture, noiseMap);
-  const stars = fieldStars(id, cut, pixels);
-  atmosphere.add(stars);
+  const atmosphere = sky(texture, noiseMap, id === 'sn1987a' ? 0.32 : 1);
+  const stars = id === 'hh47' || id === 'sn1987a' ? undefined : fieldStars(id, cut, pixels);
+  if (stars) atmosphere.add(stars);
   const uniforms = {
     noiseMap: { value: noiseMap },
     pixels,
@@ -213,6 +225,7 @@ export function particles(
     dispose() {
       events.abort();
       for (const layer of [gas, dust, stars, atmosphere]) {
+        if (!layer) continue;
         layer.material.dispose();
         layer.geometry.dispose();
       }

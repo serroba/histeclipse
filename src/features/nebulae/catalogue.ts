@@ -73,5 +73,54 @@ export const nebulae = [
     page: 'https://science.nasa.gov/asset/hubble/lagoon-nebula-visible-light-view/',
     credit: 'NASA, ESA and STScI.',
   },
+  {
+    id: 'hh47',
+    name: 'HH 47',
+    telescope: 'Hubble',
+    band: 'Visible light',
+    distance: 1470,
+    ra: '08:25:44.8',
+    dec: '-51:03:27.0',
+    width: null,
+    structure: 'A jet from a young star',
+    evidence:
+      'Follow the jet from the blue cavity on the left to the bright bow shock on the right. Turn to the side to see why the jet looks shorter from Earth.',
+    story:
+      'Hubble tracked clumps of gas over several years. The visible jet approaches us at about 37° out of the plane of the sky.',
+    study: {
+      label: 'Hartigan et al. · Hubble jet motions',
+      href: 'https://assets.science.nasa.gov/content/dam/science/missions/hubble/releases/2011/08/STScI-01EVSRFRXDFY1PT57ZY6D6X4Z0.pdf#page=10',
+    },
+    model:
+      'The jet follows the observed bends and published inclination. The cavity, individual knot depths and curvature of the bow are schematic.',
+    alt: 'A thin orange jet connects a blue fan of light to a bright curved shock.',
+    page: 'https://science.nasa.gov/asset/hubble/hh-47/',
+    credit: 'NASA, ESA and P. Hartigan (Rice University).',
+  },
+  {
+    id: 'sn1987a',
+    name: 'SN 1987A',
+    telescope: 'Webb',
+    band: 'Near infrared',
+    distance: 163000,
+    ra: '05:35:28.03',
+    dec: '-69:16:11.8',
+    width: 8.5,
+    structure: 'Large Magellanic Cloud',
+    evidence:
+      'Light from this explosion reached Earth in 1987. Orbit the glowing ring to see the debris inside it and the two faint outer rings above and below it.',
+    story:
+      'Webb reveals a blue keyhole of ejecta. The bright spots around it trace gas shed long before the explosion and heated by its shock wave.',
+    study: {
+      label: 'NASA · Measuring the tilted ring',
+      href: 'https://science.nasa.gov/missions/hubble/nasas-hubble-space-telescope-establishes-accurate-new-distance-measurement-to-neighboring-galaxy/',
+    },
+    model:
+      'The inner ring is tilted by 43°. The outer rings, hot spots and debris are approximate. This remnant lies outside the Milky Way.',
+    alt: 'Blue debris encircled by a luminous orange ring with bright knots and two dimmer outer loops.',
+    page: 'https://science.nasa.gov/asset/webb/supernova-1987a-nircam-image/',
+    credit:
+      'NASA, ESA, CSA, Mikako Matsuura (Cardiff University), Richard Arendt (NASA-GSFC, UMBC), Claes Fransson (Stockholm University) and Josefin Larsson (KTH). Image processing by Alyssa Pagan (STScI).',
+  },
 ] as const;
 export type Nebula = (typeof nebulae)[number];

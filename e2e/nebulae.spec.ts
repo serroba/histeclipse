@@ -141,3 +141,36 @@ test('Focus the protostar and play both Hubble time-lapses @mobile', async ({ pa
   await expect(viewer.locator('video')).toHaveCount(0);
   await expect(viewer.locator('canvas')).toBeVisible();
 });
+
+test('Orbit HH 47 and enter the remnant from its Hubble film @mobile @acceptance', async ({
+  page,
+}) => {
+  test.slow();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(mapUrl);
+  await page.locator('[data-nebula="hh47"]').click();
+  const viewer = page.locator('dialog.nebulae');
+  const click = async (name: string) => viewer.getByRole('button', { name, exact: true }).click();
+  for (const [name, target] of [
+    ['HH 47', 'Jet knots'],
+    ['SN 1987A', 'Hot spots'],
+  ] as const) {
+    if (name === 'SN 1987A') {
+      await click('Star birth & supernova');
+      await click('Supernova');
+      await click('Explore SN 1987A in 3D');
+    }
+    await expect(viewer.locator('canvas')).toBeVisible({ timeout: 30000 });
+    await expect(viewer.getByRole('heading')).toHaveText(name);
+    await click(target);
+    await expect(viewer.locator('.neb-panel strong')).toHaveText(target);
+    await click('Side');
+    await click('Cutaway');
+    await click('Reset');
+    await click('Telescope image');
+    await expect(viewer.getByRole('img')).toBeVisible();
+    await click('Explore in 3D');
+  }
+  await click('Star birth & supernova');
+  await expect(viewer.locator('video')).toHaveAttribute('src', /sn1987a\./);
+});

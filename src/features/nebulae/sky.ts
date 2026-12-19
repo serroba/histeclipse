@@ -38,6 +38,7 @@ void main(){
 }`;
 const fragmentShader = `
 uniform sampler2D field;
+uniform float exposure;
 uniform highp sampler3D noiseMap;
 varying vec3 direction;
 
@@ -55,12 +56,13 @@ void main(){
   vec3 haze=textureLod(field,uv,6.5).rgb;
   vec3 sky=haze*(.14+.46*smoothstep(-.32,.51,folds)+.10*rim);
   sky*=1.+.29*dust(32.4*p)+.16*dust(65.3*p);
-  gl_FragColor=vec4(sky,.8);
+  gl_FragColor=vec4(sky*exposure,.8);
 }`;
 
 export function sky(
   texture: Texture,
   noiseMap: Data3DTexture,
+  exposure = 1,
 ): Mesh<SphereGeometry, ShaderMaterial> {
   const dome = new Mesh(
     new SphereGeometry(14, 48, 32),
@@ -72,6 +74,7 @@ export function sky(
       transparent: true,
       uniforms: {
         field: { value: texture },
+        exposure: { value: exposure },
         noiseMap: { value: noiseMap },
       },
     }),

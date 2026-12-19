@@ -161,6 +161,7 @@ export function createModel(
   const camera = new PerspectiveCamera(40, 1, 0.01, 30);
   const canvas = renderer.domElement;
   canvas.setAttribute('aria-label', '3D model. Drag to orbit, pinch or scroll to zoom.');
+  field.dataset['field'] = id;
   field.append(canvas);
   const controls = new OrbitControls(camera, canvas);
   controls.enablePan = false;

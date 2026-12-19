@@ -1,8 +1,8 @@
-# Nebulae in the Milky Way
+# Nebulae and stellar remnants
 
 Open **Explore → Space → Nebulae** or select a purple marker in the present-day Milky Way overview. The marker and its label both open that specific field. Zoom all the way out from a map visit, press Escape or use Back to return to the same view. Reduced motion skips the flight.
 
-The map uses the right ascension, declination and approximate distance of each NASA image field linked below. It interprets the coordinates as J2000 equatorial directions and rotates them into the simulator’s Galactic frame relative to the Sun. The field is one point within a larger region. The marker size and the transition to the telescope view are illustrative. Labels move to avoid one another while the ends of the lines track the projected field positions.
+The map uses the right ascension, declination and approximate distance of each Galactic image field linked below. It interprets the coordinates as J2000 equatorial directions and rotates them into the simulator’s Galactic frame relative to the Sun. The field is one point within a larger region. The marker size and the transition to the telescope view are illustrative. Labels move to avoid one another while the ends of the lines track the projected field positions.
 
 Drag to orbit and scroll or pinch to zoom. **Side** looks across the line of sight. **Reset** restores the front angle and scale. **Cutaway** hides the half nearest the front camera, even as you rotate. **Telescope image** shows the published field in its original colours, recompressed for the web.
 
@@ -66,3 +66,17 @@ The two silent Hubble time-lapses are separate examples of [stellar evolution](h
 - [Supernova 1987A, annotated](https://science.nasa.gov/asset/hubble/hubble-chronicles-brightening-of-ring-around-an-exploded-star-annotated/) — NASA, ESA, Robert Kirshner (CfA, Moore Foundation) and Peter Challis (CfA). `sn1987a.mp4` SHA-256 `c30e7dbe1041ffb9420e37771a824d6b02c33d23cfcc7369162ede9e0523c84a`.
 
 Browsers without H.264 playback receive VP9 WebM versions made with FFmpeg (libvpx-vp9, CRF 27, zero target bitrate, speed 4). The frames, dimensions and timing follow the original Hubble clips.
+
+## Exploring the Hubble time-lapse subjects
+
+Select **HH 47** or **SN 1987A** in the viewer, or open **Star birth & supernova** and choose the 3D button below either film. The films show observations over time. Each spatial model depicts one arrangement of the gas. The two fields use photographs for the surrounding sky and do not add 2MASS stars.
+
+- **HH 47** has a Milky Way marker at the [Hubble field](https://science.nasa.gov/asset/hubble/hh-47/) in Vela. The model traces bends in the visible jet, tilted toward the observer by 37° according to [Hartigan et al., section 3.5](https://assets.science.nasa.gov/content/dam/science/missions/hubble/releases/2011/08/STScI-01EVSRFRXDFY1PT57ZY6D6X4Z0.pdf#page=10). A flared cavity and curved bow shock illustrate the flow. The knot depths and cross sections are approximate. Credit goes to NASA, ESA and P. Hartigan (Rice University).
+- **SN 1987A** is in the Large Magellanic Cloud, outside the Milky Way map. The model combines the [43° inner ring inclination](https://science.nasa.gov/missions/hubble/nasas-hubble-space-telescope-establishes-accurate-new-distance-measurement-to-neighboring-galaxy/) with [Webb’s NIRCam view](https://science.nasa.gov/asset/webb/supernova-1987a-nircam-image/). The outer rings share a model axis. Their depths, the individual knots and the internal shapes of the ejecta are illustrative. Credit goes to NASA, ESA, CSA, Mikako Matsuura (Cardiff University), Richard Arendt (NASA-GSFC, UMBC), Claes Fransson (Stockholm University) and Josefin Larsson (KTH). Alyssa Pagan (STScI) processed the image.
+
+The raw releases and their web pages are on muse in `~/histeclipse-cache/nebulae/raw`. Run `cwebp -q 95 INPUT -o public/pictures/nebulae/ID.webp` with the following originals.
+
+| ID      | Original    | SHA-256                                                          |
+| ------- | ----------- | ---------------------------------------------------------------- |
+| hh47    | hh47.tif    | 0b974b0d2bf5bebe32ee03228334bf65b23d775c42106e40fbf72a3c9fa67b81 |
+| sn1987a | sn1987a.png | 4f1099bb612687e883b3e5bb8c56b2ddff97af42e32b0c048e20c2da5d15a0cf |

@@ -5,6 +5,8 @@ import sources from './sources.json';
 type Field = Nebula['id'];
 // UV at the origin and per model unit, as seen from the reference camera.
 export const frames = {
+  hh47: new Vector4(0.5, 0.5, 0.42, (0.42 * 1798) / 670),
+  sn1987a: new Vector4(0.495, 0.492, 0.355, (0.355 * 1077) / 1050),
   carina: new Vector4(0.466, 0.427, 0.148, 0.238),
   lagoon: new Vector4(0.429527, 0.575524, 0.46, 0.39),
   pillars: new Vector4(0.5, 0.5, 0.716, 0.414),
@@ -17,7 +19,7 @@ export function position(id: Field, u: number, v: number, z: number): [number, n
 }
 
 // scripts/nebula_sources.py places the named reference first.
-function read(id: Field) {
+function read(id: keyof typeof sources) {
   const bytes = Uint8Array.from(atob(sources[id]), (c) => c.charCodeAt(0));
   return new DataView(bytes.buffer);
 }
@@ -32,7 +34,7 @@ export function anchor(id: 'carina' | 'lagoon'): [number, number, number] {
   );
 }
 
-function sourceAt(id: Field, data: DataView, i: number) {
+function sourceAt(id: keyof typeof sources, data: DataView, i: number) {
   if (i === 0 && id !== 'pillars') return anchor(id);
   const u = data.getUint16(i) / 65535,
     v = data.getUint16(i + 2) / 65535;
@@ -47,7 +49,7 @@ export function reference(id: 'carina' | 'lagoon'): [number, number, number] {
 }
 
 export function fieldStars(
-  id: Field,
+  id: keyof typeof sources,
   cut: { value: boolean },
   pixels: { value: number },
 ): Points<BufferGeometry, ShaderMaterial> {

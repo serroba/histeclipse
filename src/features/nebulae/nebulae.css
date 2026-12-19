@@ -150,6 +150,7 @@
   }
   .neb-stage {
     grid-area: 2/1;
+    grid-template-rows: minmax(0, 1fr) auto auto;
   }
   .neb-panel {
     grid-area: 3/1;
@@ -170,6 +171,7 @@
     padding: 4px;
   }
   .neb-status {
+    grid-row: 3;
     font-size: 11px;
   }
 }
@@ -224,12 +226,13 @@
   .neb-zoom {
     left: 0;
     right: 0;
-    bottom: 30px;
+    position: static;
+    grid-row: 2;
     justify-content: center;
     gap: 4px;
   }
   .neb-field {
-    margin-bottom: 46px;
+    margin-bottom: 4px;
   }
   .neb-panel {
     max-height: 30dvh;
@@ -269,6 +272,8 @@
   color: #8bdeff;
 }
 .neb-films small {
+  display: block;
+  margin-bottom: 12px;
   color: #b5c9e4;
 }
 .neb-films h2 {
@@ -297,12 +302,30 @@
       top 0.52s ease-in-out;
   }
 }
-.neb-photo .neb-tag[aria-pressed='false']:nth-of-type(2) {
+:is(.neb-photo, [data-field='sn1987a']) .neb-tag[aria-pressed='false']:nth-of-type(2) {
   transform: translate(-50%, 25%);
 }
-.neb-photo .neb-tag[aria-pressed='false']:nth-of-type(2)::after {
+:is(.neb-photo, [data-field='sn1987a']) .neb-tag[aria-pressed='false']:nth-of-type(2)::after {
   top: -25%;
 }
-.neb-photo .neb-tag[aria-pressed='false']:nth-of-type(2)::before {
+:is(.neb-photo, [data-field='sn1987a']) .neb-tag[aria-pressed='false']:nth-of-type(2)::before {
   inset: -16px -4px 0;
+}
+.neb-films [aria-live] > button {
+  background: #143248;
+  border-color: #82dbff;
+  color: #bcf1ff;
+}
+@media (max-width: 760px) {
+  .nebulae nav {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .nebulae nav button {
+    grid-column: span 2;
+    min-height: 36px;
+  }
+  .nebulae nav button:nth-child(n + 4) {
+    grid-column: span 3;
+  }
 }
