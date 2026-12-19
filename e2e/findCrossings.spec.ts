@@ -109,3 +109,37 @@ test('A dated visit to Blue Beach and Back within the same story @mobile @accept
   await expect(page).toHaveURL(/ma=361\.1/);
   await expect(card).toContainText('Eight digits');
 });
+
+test('follow the impact boundary into Hell Creek and resume the bird journey @mobile', async ({
+  page,
+}) => {
+  test.slow();
+  await page.goto('./?ma=66&scale=all&layers=dinosaurs&projection=map');
+  await globeRendered(page);
+  await page.getByTestId('dinosaur-figure').locator('[data-find="tanis-spring"]').press('Enter');
+  const card = page.getByTestId('marker-card');
+  const follow = async (name: RegExp) => {
+    await card.getByRole('button', { name: 'Related', exact: true }).click();
+    await card.getByRole('button', { name }).click();
+  };
+  await expect(card).toContainText('4 of 6');
+  await follow(/How close to the impact/);
+  await expect(card).toContainText('A horn 13 cm');
+  await expect(card.getByRole('link', { name: /Lyson/ }).first()).toBeVisible();
+  await expect(page).toHaveURL(/ma=66(&|$)/);
+  await follow(/whole skull/);
+  await expect(card).toContainText('Triceratops through');
+  await expect(page).toHaveURL(/ma=69\.1/);
+  await follow(/A young dinosaur/);
+  await expect(card).toContainText('Growing up Tyrannosaurus');
+  await expect(card).toContainText('Nanotyrannus');
+  await expect(page).toHaveURL(/projection=map/);
+  await expect(page).toHaveURL(/ma=69\.1/);
+  await page.goBack();
+  await expect(card).toContainText('Triceratops through');
+  await follow(/How late do horned/);
+  await follow(/season of the impact/);
+  await expect(card).toContainText('4 of 6');
+  await expect(page).toHaveURL(/ma=66(&|$)/);
+  await expect(card.getByRole('button', { name: /Look for birds/ })).toBeVisible();
+});

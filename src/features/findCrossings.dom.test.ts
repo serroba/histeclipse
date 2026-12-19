@@ -7,6 +7,7 @@ import { createStore } from '../state/store';
 import { defaultViewState, type ViewState } from '../state/viewState';
 import { browserUrlWriter, createUrlSync } from '../state/urlSync';
 import { followHistory } from './shell/history';
+import dinosaurs from '../../public/data/dinosaurs.json';
 import horses from '../../public/data/horses.json';
 import grasslands from '../../public/data/grasslands.json';
 import feathers from '../../public/data/feathers.json';
@@ -16,7 +17,7 @@ import seaReturns from '../../public/data/sea-returns.json';
 
 describe('Questions between stories', () => {
   it('checks both directions against the dated sites and their reconstructed positions', () => {
-    const data = { feathers, flight, tetrapods, seaReturns, horses, grasslands };
+    const data = { feathers, flight, tetrapods, seaReturns, horses, grasslands, dinosaurs };
     const journeys: FindJourney[] = [];
     for (const layer of [
       'feathers',
@@ -25,6 +26,7 @@ describe('Questions between stories', () => {
       'seaReturns',
       'horses',
       'grasslands',
+      'dinosaurs',
     ] as const) {
       for (const site of data[layer].sites) {
         for (const q of findQuestions(layer, site.id, site.ma, (j) => {
@@ -34,7 +36,7 @@ describe('Questions between stories', () => {
         }
       }
     }
-    expect(journeys).toHaveLength(14);
+    expect(journeys).toHaveLength(20);
     for (const { from, to } of journeys) {
       const file = data[to.layer as keyof typeof data];
       const site = file.sites.find((s) => s.id === to.pick.split(':')[1]);
@@ -45,6 +47,13 @@ describe('Questions between stories', () => {
       ).toBe(to.centre);
       expect(journeys.some((j) => j.from.pick === to.pick && j.to.pick === from.pick)).toBe(true);
     }
+  });
+  it('keeps the cursor only within the shared Hell Creek age range', () => {
+    const question = (ma: number) =>
+      findQuestions('dinosaurs', 'tyrannosaurus-hell-creek-juveniles', ma, vi.fn())[0]?.explain;
+    for (const ma of [66, 70.5, 72.2])
+      expect(question(ma)).toContain('Stay at ' + String(ma) + ' Ma');
+    for (const ma of [65.9, 72.3]) expect(question(ma)).toContain('Go to 69.1 Ma');
   });
   it('limits the French trackway to its interval, even with the marker still visible', () => {
     const questions = (ma: number) =>
