@@ -1,4 +1,5 @@
 import type { Matrix3 } from '../../astro/matrix';
+import { focusOf } from '../../globe/focus';
 import { cameraFromPosition } from '../../globe/geo';
 import type { LayerFactory, LayerHost } from '../../globe/layerHost';
 import type { ViewState } from '../../state/viewState';
@@ -79,13 +80,14 @@ export function outerLayer(context: SpaceContext): LayerFactory<Input> {
       update(input) {
         const key = input.state.cosmos;
         const previous = current?.available === true ? current.state.cosmos : undefined;
-        const fromBody =
-          current !== undefined && current.state.focus !== 'earth' && input.state.focus === 'earth';
+        const leavingView =
+          current !== undefined &&
+          (current.state.view !== 'free' || focusOf(current.state) !== 'earth');
         current = input;
         if (!input.available || previous === key) return;
         arrived = false;
-        if (fromBody) {
-          // The app updates the body in focus after it updates the feature layers.
+        if (leavingView) {
+          // The app releases attached viewpoints and changes focus after updating the layers.
           queueMicrotask(() => {
             if (current === input) enter(host, context, input);
           });

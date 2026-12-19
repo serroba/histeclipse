@@ -216,7 +216,10 @@ function localGroup(context: FeatureContext<'camera' | 'cards'>) {
   return () => {
     context.change((state) => {
       const camera = { ...state.camera, distance: 1.6e16 };
-      context.camera.setCamera(camera);
+      // Let the app release an attached viewpoint or another body before flying.
+      queueMicrotask(() => {
+        context.camera.setCamera(camera);
+      });
       return {
         ...state,
         camera,

@@ -195,3 +195,17 @@ it('keeps physical distance when selecting from a planetary orbit', async () => 
   await Promise.resolve();
   expect(setCamera).toHaveBeenCalledTimes(2);
 });
+
+it.each(['moon-from-earth', 'earth-from-moon'] as const)(
+  'waits for %s to detach before gliding to the survey',
+  async (view) => {
+    const { layer, update, setCamera } = setup();
+    layer.update({ state: { ...start, view }, turned, available: false });
+    update('desi');
+    expect(setCamera).not.toHaveBeenCalled();
+    await Promise.resolve();
+    expect(setCamera).toHaveBeenCalledExactlyOnceWith(
+      cameraAlong([0, 0.28, 1], 22_250_000_000, turned),
+    );
+  },
+);
