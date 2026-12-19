@@ -1867,6 +1867,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1029/GL003i005p00249"
   },
+  "desiDR1": {
+    "name": "DESI Collaboration 2026 · DR1",
+    "kind": "catalogue",
+    "url": "https://doi.org/10.3847/1538-3881/ae4c43",
+    "licence": "CC BY 4.0"
+  },
   "desilva2010": {
     "name": "DeSilva & Throckmorton 2010",
     "kind": "paper",

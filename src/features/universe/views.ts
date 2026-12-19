@@ -4,10 +4,18 @@ import type { ViewState } from '../../state/viewState';
 import { element } from '../../ui/dom';
 import { copyFrom } from '../../ui/whySources';
 import type { MountedPart, PartContext } from '../part';
-import type { createExpansion } from './expansion';
 
 type Context = Pick<PartContext, 'store' | 'fetchJson'>;
-type Viewer = ReturnType<typeof createExpansion>;
+export interface Position {
+  cosmos: string;
+  ageGyr: number | null;
+  cosmicScale: ViewState['cosmicScale'];
+}
+export interface Viewer {
+  render: (id: string, age: number | null, mode: ViewState['cosmicScale']) => void;
+  snapshot: () => Position;
+  dispose: () => void;
+}
 
 function frame(
   store: Context['store'],
@@ -16,10 +24,11 @@ function frame(
   const host = element('div', { class: 'cosmos-host' });
   const close = element('button', { type: 'button' }, 'Close');
   const copy = element('button', { type: 'button' }, 'Copy link');
+  const title = element('h2');
   const dialog = element(
     'dialog',
     { class: 'cosmos', 'aria-label': 'Cosmic expansion' },
-    element('header', {}, element('h2', {}, 'Cosmic expansion'), copy, close),
+    element('header', {}, title, copy, close),
     host,
   );
   const leave = () => {
@@ -40,16 +49,32 @@ function frame(
     if ('clipboard' in navigator) copyFrom(copy, link.href);
     else copy.textContent = 'Copy the address bar';
   });
-  return { dialog, host };
+  function loading(survey: boolean) {
+    const label = survey ? 'The cosmic web' : 'Cosmic expansion';
+    title.textContent = label;
+    dialog.setAttribute('aria-label', label);
+    host.classList.toggle('survey-host', survey);
+    host.textContent = 'Loading ' + label.toLowerCase() + '…';
+  }
+  function failure(survey: boolean, reload: () => Promise<void>) {
+    const retry = element('button', { type: 'button' }, 'Try again');
+    retry.onclick = () => {
+      void reload();
+    };
+    const message = survey ? 'The DESI survey is unavailable.' : 'Could not open cosmic expansion.';
+    host.replaceChildren(element('p', { role: 'alert' }, message), retry);
+  }
+  return { dialog, host, loading, failure };
 }
 
 /** Draw only on entry and navigation. The clock has already drawn its own changes. */
 export function mountCosmos(
   { store, fetchJson }: Context,
   stop: () => void,
-): MountedPart & { open: () => void } {
+): MountedPart & { open: (source?: 'desi') => void } {
   let viewer: Viewer | undefined;
-  const { dialog, host } = frame(store, () => viewer?.snapshot());
+  let survey = false;
+  const { dialog, host, loading, failure } = frame(store, () => viewer?.snapshot());
   let generation = 0;
   let last: Pick<ViewState, 'cosmos' | 'ageGyr' | 'cosmicScale'> | undefined;
   function draw({ cosmos, ageGyr, cosmicScale }: ViewState) {
@@ -64,53 +89,60 @@ export function mountCosmos(
   }
   async function load() {
     const visit = ++generation;
-    host.textContent = 'Loading cosmic expansion…';
-    try {
-      const module = await import('./expansion');
+    loading(survey);
+    const choose = (position: Position) => {
       if (visit !== generation) return;
-      host.replaceChildren();
-      viewer = module.createExpansion(host, fetchJson, (position) => {
+      last = position;
+      store.set((state) => ({ ...state, ...position }));
+    };
+    try {
+      if (survey) {
+        const module = await import('./survey');
         if (visit !== generation) return;
-        last = position;
-        store.set((state) => ({ ...state, ...position }));
-      });
+        const data = await module.loadSurvey(fetchJson);
+        if (visit !== generation) return;
+        viewer = module.createSurvey(host, data, choose);
+      } else {
+        const module = await import('./expansion');
+        if (visit !== generation) return;
+        viewer = module.createExpansion(host, fetchJson, choose);
+      }
       draw(store.get());
     } catch {
       if (visit !== generation) return;
       viewer?.dispose();
       viewer = undefined;
       last = undefined;
-      const retry = element('button', { type: 'button' }, 'Try again');
-      retry.addEventListener('click', () => {
-        void load();
-      });
-      host.replaceChildren(
-        element('p', { role: 'alert' }, 'Could not open cosmic expansion.'),
-        retry,
-      );
+      failure(survey, load);
     }
   }
   return {
-    open() {
-      store.set((state) => ({ ...state, ...COSMOS_START }));
+    open(source) {
+      const cosmos = source ?? COSMOS_START.cosmos;
+      store.set((state) => ({ ...state, ...COSMOS_START, cosmos }));
     },
     elements: [dialog],
     watches: (state) => [state.cosmos, state.ageGyr, state.cosmicScale],
     render(state) {
-      if (state.cosmos === null) {
-        if (!dialog.open) return;
+      const next = state.cosmos === 'desi' || state.cosmos?.startsWith('desi-') === true;
+      if (state.cosmos === null || next !== survey) {
         generation++;
         viewer?.dispose();
         viewer = undefined;
         last = undefined;
-        dialog.close();
+        if (state.cosmos === null && dialog.open) dialog.close();
         host.replaceChildren();
-      } else if (dialog.open) draw(state);
-      else {
+        if (state.cosmos === null) return;
+      } else if (dialog.open) {
+        draw(state);
+        return;
+      }
+      survey = next;
+      if (!dialog.open) {
         stop();
         dialog.showModal();
-        void load();
       }
+      void load();
     },
   };
 }
