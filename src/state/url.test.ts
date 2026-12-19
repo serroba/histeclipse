@@ -56,6 +56,35 @@ const date = (year: number, month: number, day: number, calendar: Calendar) =>
   calendarDateOf(astronomicalYear(year), month, day, calendar);
 
 describe('parseViewState', () => {
+  it('round-trips a cosmic age and landmark separately from the Earth view', () => {
+    const { state, warnings } = parseViewState(
+      'ma=70&cam=1,2,5&cosmos=jades-gs-z14-0&ageGyr=0.29',
+      NOW,
+    );
+    expect(warnings).toEqual([]);
+    expect(state).toMatchObject({
+      ma: 70,
+      camera: { distance: 5 },
+      cosmos: 'jades-gs-z14-0',
+      ageGyr: 0.29,
+    });
+    expect(parseViewState(serializeViewState(state), NOW).state).toEqual(state);
+    expect(parseViewState('cosmos=../&ageGyr=1', NOW).state).toMatchObject({
+      cosmos: null,
+      ageGyr: null,
+    });
+    for (const ageGyr of [0.000371793928, 13.785923922115]) {
+      expect(parseViewState(serializeViewState({ ...state, ageGyr }), NOW).state.ageGyr).toBe(
+        ageGyr,
+      );
+    }
+    for (const age of ['NaN', '-1', '15', '0x1']) {
+      const link = parseViewState('cosmos=jades-gs-z14-0&ageGyr=' + age, NOW);
+      expect(link.state.ageGyr).toBeNull();
+      expect(link.warnings[0]).toContain('ageGyr');
+    }
+  });
+
   it('uses defaults for an empty query', () => {
     const { state, warnings } = parseViewState('', NOW);
     expect(state).toEqual({ ...defaultViewState(NOW), yearsWindow: INDUSTRIAL });
@@ -94,6 +123,8 @@ describe('parseViewState', () => {
       dated: null,
       constellation: null,
       exo: null,
+      cosmos: null,
+      ageGyr: null,
       centre: null,
       borders: 'cliopatria',
       seenIn: null,
@@ -762,6 +793,8 @@ describe('serializeViewState', () => {
     stand: fc.constantFrom(...MOON_STANDS),
     dated: fc.option(fc.constantFrom(...METHOD_IDS), { nil: null }),
     constellation: fc.option(fc.constantFrom('Ori', 'UMa', '001'), { nil: null }),
+    cosmos: fc.option(fc.constantFrom('jades-gs-z14-0', '3c-273'), { nil: null }),
+    ageGyr: fc.constant(null),
     exo: fc.option(fc.constantFrom('7599', '43587~55 Cnc e'), { nil: null }),
     centre: fc.option(fc.constantFrom('sgra' as const, 'eht' as const), { nil: null }),
     investigation: fc.constant(null),

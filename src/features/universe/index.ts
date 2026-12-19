@@ -47,3 +47,5 @@ export function openDistantGalaxies(fetchJson: Fetch = retryingFetch(fetch)): vo
   dialog.showModal();
   void load();
 }
+
+export { mountCosmos } from './views';

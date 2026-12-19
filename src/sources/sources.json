@@ -1738,6 +1738,11 @@
     "url": "https://doi.org/10.1144/jgs2023-204",
     "licence": "CC BY 4.0"
   },
+  "davis2004Horizons": {
+    "name": "Davis & Lineweaver 2004",
+    "kind": "paper",
+    "url": "https://doi.org/10.1071/AS03040"
+  },
   "day2015": {
     "name": "Day et al. 2015",
     "kind": "paper",
@@ -5336,6 +5341,11 @@
     "name": "NASA: Umbriel",
     "kind": "reference",
     "url": "https://science.nasa.gov/uranus/moons/umbriel/"
+  },
+  "nasaWebbBigBang": {
+    "name": "NASA · Webb and the Big Bang",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/mission/webb/big-bang-q-and-a/"
   },
   "nasaWebbFacts": {
     "name": "NASA: Webb’s key facts",

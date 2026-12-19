@@ -42,6 +42,7 @@ export interface UrlSync {
 /** Whether going from one view to another is a step worth its own place in history. */
 export function isStep(before: ViewState, after: ViewState): boolean {
   return (
+    (before.cosmos === null) !== (after.cosmos === null) ||
     before.comparison !== after.comparison ||
     before.investigation?.id !== after.investigation?.id ||
     before.investigation?.view !== after.investigation?.view ||

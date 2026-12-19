@@ -28,7 +28,16 @@
     "Firm: the black hole's mass and distance, from S2's orbit, and its shadow's size, from the Event Horizon Telescope.",
     "Measured, star by star: the nearby stars' directions and distances, each within a fifth of itself or better.",
     "Measured, star by star, less surely with distance: the constellations' stars in 3D, each white, amber or amber and open-ended by how well its parallax is known.",
-    "Measured, star by star, surest for the quickest: the orbits of the stars round the black hole, S2’s size to within a percent, the slowest’s only to within a third to three quarters."
+    "Measured, star by star, surest for the quickest: the orbits of the stars round the black hole, S2’s size to within a percent, the slowest’s only to within a third to three quarters.",
+    "Beyond the Milky Way, we measure redshift from spectra. The distances and ages use a simplified model based on [Planck](planck2018Cosmology). Following a region as space expands cannot tell us how a distant galaxy looks today.",
+    "The [particle horizon](davis2004Horizons) marks the farthest regions that could have sent us signals since the beginning of this model. The [microwave background](nasaWebbBigBang) comes from slightly nearer, where the oldest light we see last scattered."
   ],
-  "reading": ["reid2019", "wegg2015"]
+  "reading": [
+    "reid2019",
+    "wegg2015",
+    "hogg1999Distances",
+    "planck2018Cosmology",
+    "davis2004Horizons",
+    "nasaWebbBigBang"
+  ]
 }

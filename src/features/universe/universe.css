@@ -103,3 +103,74 @@
 .galaxy-distance meter::-moz-meter-bar {
   background: var(--bar);
 }
+
+.cosmos {
+  width: min(960px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  background: #091222;
+  color: var(--ink);
+  border: 1px solid #39516e;
+  border-radius: 18px;
+  font: 15px/1.45 system-ui;
+  font-variant-numeric: tabular-nums;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+.cosmos::backdrop {
+  background: rgb(0 4 14 / 75%);
+}
+.cosmos > header {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #0e1b2d;
+  padding: 10px 18px;
+  border-bottom: 1px solid #27384e;
+}
+.cosmos h2 {
+  font-size: 19px;
+  margin: 0 auto 0 0;
+}
+.cosmos button,
+.cosmos select {
+  cursor: pointer;
+  font: inherit;
+  min-height: 44px;
+  color: inherit;
+  padding: 6px 11px;
+  border: 1px solid #38526f;
+  border-radius: 10px;
+  background: #102038;
+}
+.cosmos button:hover,
+.cosmos button[aria-pressed='true'] {
+  color: #8eece3;
+  border-color: #519eae;
+  background: #10313f;
+}
+.cosmos-host {
+  padding: 18px;
+}
+@media (width <= 540px) {
+  .cosmos {
+    width: calc(100% - 10px);
+    max-height: calc(100dvh - 10px);
+    font-size: 14px;
+  }
+  .cosmos > header,
+  .cosmos-host {
+    padding: 8px 11px;
+  }
+  .cosmos > header button {
+    padding: 4px 8px;
+    flex-shrink: 0;
+  }
+  .cosmos h2 {
+    font-size: 16px;
+  }
+}
