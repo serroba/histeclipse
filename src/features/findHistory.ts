@@ -28,17 +28,24 @@ export function followFindHistory(
   pick: (key: string) => boolean,
 ): void {
   host.addEventListener('popstate', (event) => {
-    // A restored specimen is modal. Release it even if Back lands on a tree without a card.
-    if (dialog.open) dialog.close();
     const state: unknown = event.state;
     if (
       typeof state !== 'object' ||
       state === null ||
       !('storyFind' in state) ||
       typeof state.storyFind !== 'string'
-    )
+    ) {
+      if (dialog.open) dialog.close();
       return;
+    }
+    // A cached find consumes this flag synchronously when it replaces the reader.
+    // If it cannot be restored immediately, release the old modal and its stale evidence.
+    if (dialog.open) dialog.setAttribute('data-restoring-find', '');
     pick(state.storyFind.replace(':', ':chart:'));
+    if (dialog.hasAttribute('data-restoring-find')) {
+      dialog.removeAttribute('data-restoring-find');
+      dialog.close();
+    }
   });
 }
 

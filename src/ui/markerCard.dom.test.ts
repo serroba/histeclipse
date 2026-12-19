@@ -304,3 +304,31 @@ it('jumps from a fossil footer to the first related question only when available
   expect(jump?.hidden).toBe(true);
   shown.dialog.remove();
 });
+
+it('keeps expanded evidence through a related question and offers a way out during loading', () => {
+  const shown = createMarkerCard();
+  document.body.append(shown.dialog);
+  const back = vi.spyOn(window.history, 'back').mockImplementation(() => undefined);
+  const run = vi.fn();
+  shown.show({
+    ...card,
+    fossilAge: '17 Ma',
+    related: [
+      { label: 'Which grasses?', explain: 'Earlier plants', evidenceLayer: 'grasslands', run },
+    ],
+  });
+  shown.dialog.querySelector<HTMLButtonElement>('.fossil-actions button')?.click();
+  shown.dialog.querySelector<HTMLButtonElement>('.marker-card-related button')?.click();
+  expect(run).toHaveBeenCalledOnce();
+  expect(shown.dialog.open).toBe(true);
+  expect(shown.dialog.querySelector('[role="status"]')?.textContent).toContain('Loading evidence');
+  expect(shown.dialog.querySelector('.marker-card-body')?.textContent).toContain('Earlier plants');
+  shown.dialog.querySelector<HTMLButtonElement>('.marker-card-action')?.click();
+  expect(back).toHaveBeenCalledOnce();
+  back.mockRestore();
+  shown.show({ ...card, title: 'Plants', fossilAge: '23.5 Ma' });
+  expect(shown.dialog.classList.contains('is-expanded')).toBe(true);
+  expect(shown.dialog.querySelector('[role="status"]')).toBeNull();
+  expect(document.activeElement).toBe(shown.dialog.querySelector('h2'));
+  shown.dialog.remove();
+});

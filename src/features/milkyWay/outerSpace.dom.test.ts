@@ -42,7 +42,7 @@ function setup() {
     draw: vi.fn(),
     hit: vi.fn(),
     render: vi.fn(),
-    snapshot: vi.fn(),
+    snapshot: vi.fn(() => ({ cosmos: 'desi', ageGyr: null, cosmicScale: 'physical' as const })),
     dispose: vi.fn(),
   };
   const strip = { update: vi.fn().mockReturnValue(viewer), hide: vi.fn(), hit: vi.fn() };
@@ -123,6 +123,7 @@ it('paints the shared view once per change in camera, dimensions or selection', 
   expect(viewer.draw).toHaveBeenCalledWith(
     pen,
     expect.objectContaining({ width: 500, height: 400 }),
+    false,
   );
   expect(sky.draw).toHaveBeenLastCalledWith(
     pen,
@@ -227,4 +228,16 @@ it('scrolls to the new selection and tolerates a temporarily detached inspector'
   inspector.remove();
   draw('galaxy-m33');
   expect(controls.querySelector('summary')?.textContent).toContain('Triangulum');
+});
+
+it('moves to a nearby landmark tapped while viewing the survey', () => {
+  const { setCamera, draw, select } = setup();
+  const choose = vi.mocked(neighbourSky).mock.calls[0]?.[1];
+  draw();
+  choose?.('galaxy-m87');
+  expect(setCamera).not.toHaveBeenCalled();
+  draw('desi', SURVEY * 2);
+  choose?.('galaxy-m87');
+  expect(select).toHaveBeenLastCalledWith('galaxy-m87');
+  expect(setCamera).toHaveBeenCalledOnce();
 });

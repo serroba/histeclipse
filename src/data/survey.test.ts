@@ -1,13 +1,19 @@
 import { createHash } from 'node:crypto';
 import { expect, it, vi } from 'vitest';
-import { loadSurvey } from './survey';
+import { loadGalaxyContext, loadDeepContext, loadSurvey } from './survey';
+import { retryUniverse } from './scientificSources';
 import providers from './scientificProviders.json' with { type: 'json' };
 
 // Tiny synthetic release. Only the pin is substituted. Exercise the real
 // digest checks and schemas without duplicating the survey in this repository.
 vi.mock('./scientificProviders.json', () => ({
   default: {
-    universe: { root: '/test/', release: 'fixture', manifestSha256: '', sources: ['desiDR1'] },
+    universe: {
+      root: '/test/',
+      release: 'fixture',
+      manifestSha256: '',
+      sources: ['desiDR1', 'hecateV2'],
+    },
   },
 }));
 const base = '/test/releases/fixture/';
@@ -22,8 +28,31 @@ const tiles = Array.from({ length: 15 }, (_, i) => {
   return { id: 'sky-' + String(sky) + '-' + String(depth), sky, depth, count: 1 };
 });
 
-function fixture(overview: Record<string, unknown> = {}, detail: Record<string, unknown> = {}) {
+function fixture(
+  overview: Record<string, unknown> = {},
+  detail: Record<string, unknown> = {},
+  field: Record<string, unknown> = {},
+  deep: Record<string, unknown> = {},
+) {
   const entries = {
+    deep: {
+      ...header,
+      total: 10,
+      rows: [[1, 40, 0.44]],
+      quasars: { total: 4, rows: [[289, -7, 2.9]] },
+      ...deep,
+    },
+    context: {
+      ...header,
+      sources: ['desiDR1', 'hecateV2'],
+      local: { total: 3, rows: [[7, 35, 2.38]] },
+      total: 120,
+      rows: [
+        [0, -60, 0.01],
+        [310, 15, 0.27],
+      ],
+      ...field,
+    },
     survey: { ...header, rows: [first, seam, last], total: 15, tiles, ...overview },
     'sky-0-0': { ...header, id: 'sky-0-0', rows: [first], ...detail },
     'sky-1-2': { ...header, id: 'sky-1-2', rows: [seam] },
@@ -109,4 +138,76 @@ it.each([
 ])('rejects detail in the wrong cell or with the wrong count or credits %#', async (override) => {
   const survey = await loadSurvey(fixture({}, override).request);
   await expect(survey.load('sky-0-0')).rejects.toThrow();
+});
+
+it('shares a verified index while fetching the wider sample and interactive strip independently', async () => {
+  const { request, files } = fixture();
+  const [field, survey] = await Promise.all([loadGalaxyContext(request), loadSurvey(request)]);
+  expect(field.rows).toEqual([
+    [0, -60, 0.01],
+    [310, 15, 0.27],
+  ]);
+  expect(request.mock.calls).toEqual([
+    [base + 'manifest.json'],
+    [base + 'context.json'],
+    [base + 'survey.json'],
+  ]);
+  files.set(base + 'context.json', 'bad');
+  await expect(loadGalaxyContext(request)).rejects.toThrow('Truncated');
+  await expect(survey.load('sky-0-0')).resolves.toEqual([first]);
+});
+
+it('allows a fresh index after an outage', async () => {
+  const { request } = fixture();
+  request.mockResolvedValueOnce(new Response(null, { status: 503 }));
+  await expect(loadGalaxyContext(request)).rejects.toThrow('Cannot read');
+  await expect(loadSurvey(request)).rejects.toThrow('Cannot read');
+  expect(request).toHaveBeenCalledOnce();
+  retryUniverse(request);
+  await expect(loadSurvey(request)).resolves.toMatchObject({ total: 15 });
+});
+
+it.each([
+  { rows: [[0, 0, 0.009]] },
+  { rows: [[0, 0, 0.401]] },
+  { rows: [[361, 0, 0.3]] },
+  { rows: [[0, 91, 0.3]] },
+  { rows: [] },
+  { total: 1 },
+  { local: { total: 1, rows: [[0, 20, 70]] } },
+  {
+    local: {
+      total: 1,
+      rows: [
+        [0, 55, 2],
+        [40, 55, 3],
+      ],
+    },
+  },
+  { sources: ['other'] },
+  { rows: [[1, 2, 3, 4]] },
+])('rejects a malformed galaxy context %#', async (override) => {
+  await expect(loadGalaxyContext(fixture({}, {}, override).request)).rejects.toThrow();
+});
+
+it('distinguishes the distant galaxy and quasar intervals', async () => {
+  const { request } = fixture();
+  await expect(loadDeepContext(request)).resolves.toMatchObject({ quasars: { total: 4 } });
+  expect(request.mock.calls).toEqual([[base + 'manifest.json'], [base + 'deep.json']]);
+  for (const deep of [
+    { rows: [[90, 2, 1]] },
+    { quasars: { total: 1, rows: [[1, 0, 0.3]] } },
+    { quasars: { total: 1, rows: [[2, 0, 4.9]] } },
+    {
+      quasars: {
+        total: 1,
+        rows: [
+          [10, 0, 2],
+          [20, 0, 3],
+        ],
+      },
+    },
+  ]) {
+    await expect(loadDeepContext(fixture({}, {}, {}, deep).request)).rejects.toThrow();
+  }
 });

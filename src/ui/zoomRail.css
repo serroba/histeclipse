@@ -195,6 +195,23 @@
     flex-basis: clamp(150px, 24vh, 210px);
   }
 
+  /* Beyond the Milky Way, give the galaxy stops room before the scrolling layer icons. */
+  .zoom-rail[data-galaxies] .zoom-track {
+    flex-basis: 210px;
+  }
+
+  .zoom-rail[data-galaxies] .rail-icons[data-layered] {
+    min-height: min(56px, 20%);
+  }
+
+  /* Leave room to the left for the galaxy survey controls. */
+  .zoom-readout {
+    max-width: 116px;
+    white-space: normal;
+    text-wrap: balance;
+    text-align: right;
+  }
+
   /* The stops' names lie over the globe's own labels, the craters' and the places', on a narrow
      screen (#1692): each on its own backing, so it reads clear of what is under it. */
   .zoom-stop {

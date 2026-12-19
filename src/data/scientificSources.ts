@@ -1,7 +1,7 @@
 import * as v from 'valibot';
 import { HEADER } from './header';
 import providers from './scientificProviders.json' with { type: 'json' };
-import { loadReleaseFile } from './releaseFile';
+import { openRelease } from './releaseFile';
 import type { Fetch } from '../util/fetchJson';
 
 const positive = v.pipe(v.number(), v.finite(), v.gtValue(0));
@@ -28,7 +28,34 @@ const Landmarks = v.strictObject({
   ),
 });
 
+// Both layers may start in the same frame. Share verification of the immutable
+// index, but let a failed context file and a failed strip retry independently.
+const indices = new WeakMap<Fetch, ReturnType<typeof openRelease>>();
+// A fast zoom can cross several loading thresholds after the same index
+// request failed. Keep that failure until the reader retries or leaves.
+const failed = new WeakSet<Fetch>();
+export function retryUniverse(fetchJson: Fetch): void {
+  if (failed.delete(fetchJson)) indices.delete(fetchJson);
+}
+
+export function openUniverse(fetchJson: Fetch): ReturnType<typeof openRelease> {
+  let reader = indices.get(fetchJson);
+  if (!reader) {
+    reader = openRelease(fetchJson, 'universe', providers.universe).catch((error: unknown) => {
+      failed.add(fetchJson);
+      throw error;
+    });
+    indices.set(fetchJson, reader);
+  }
+  return reader;
+}
+
 /** Only this reviewed provider pin can choose the origin. The catalogue is optional. */
-export function loadLandmarks(fetchJson: Fetch): Promise<v.InferOutput<typeof Landmarks>> {
-  return loadReleaseFile(fetchJson, 'universe', providers.universe, 'landmarks', Landmarks);
+export async function loadLandmarks(
+  fetchJson: Fetch,
+  mode: 'automatic' | 'explicit' = 'explicit',
+): Promise<v.InferOutput<typeof Landmarks>> {
+  if (mode === 'explicit') retryUniverse(fetchJson);
+  const read = await openUniverse(fetchJson);
+  return read('landmarks', Landmarks);
 }

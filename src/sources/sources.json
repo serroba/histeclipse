@@ -3136,6 +3136,12 @@
     "url": "https://doi.org/10.1101/497636",
     "licence": "Preprint; all rights reserved; cited only"
   },
+  "hecateV2": {
+    "name": "Kyritsis et al. 2026 · HECATEv2",
+    "kind": "catalogue",
+    "url": "https://doi.org/10.26093/cds/vizier/bg-h4/rfcc",
+    "licence": "CC BY 4.0"
+  },
   "heintzman2017": {
     "name": "Heintzman et al. 2017",
     "kind": "paper",

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { SCALES, scaleAt } from '../astro/distanceScale';
+import { HORIZON } from '../astro/expansion';
 import { BODY_RADIUS } from '../globe/bodyRadius';
-
 import {
   CAMERA_DISTANCE_RANGE,
   defaultViewState,
@@ -39,11 +39,13 @@ describe('the zoom rail', () => {
     expect(railPosition(Math.sqrt(earth.galaxy * earth.far), earth)).toBeCloseTo(0.79);
     // Beyond the ends, it stays at the ends.
     expect(railPosition(0.5, earth)).toBe(0);
-    expect(railPosition(1e20, earth)).toBe(1);
+    expect(railPosition(3e20, earth)).toBe(1);
   });
 
   it('finds the distance at a place on the rail, the other way round', () => {
-    for (const distance of [2, 60, 1000, 100_000, 1e9, 1e13, 3.6e14, 1.6e16, 3.3e17, 3.3e19]) {
+    for (const distance of [
+      2, 60, 1000, 100_000, 1e9, 1e13, 3.6e14, 1.6e16, 3.3e17, 3.3e19, 1e20,
+    ]) {
       expect(distanceAt(railPosition(distance, earth), earth) / distance).toBeCloseTo(1, 9);
     }
     expect(distanceAt(1, earth)).toBe(CAMERA_DISTANCE_RANGE.max);
@@ -51,7 +53,7 @@ describe('the zoom rail', () => {
   });
 
   it('reaches as far round each body as the camera does, in that body’s radii', () => {
-    // The scene caps the camera at 3.6 × 10¹⁹ Earth radii, whatever the body.
+    // The scene caps the camera at 2.6 × 10²⁰ Earth radii, whatever the body.
     const sun = rail('sun');
     expect((sun.far * sun.radiusKm) / (earth.far * earth.radiusKm)).toBeCloseTo(1, 12);
     // A body smaller than Earth reaches as many of its own radii.
@@ -76,10 +78,18 @@ describe('the zoom rail', () => {
 
   it('gives each body the stops within reach, its own first', () => {
     const labels = (body: Body): string[] => stopsFor(rail(body)).map((stop) => stop.label);
-    const far = ['Planets', 'Saturn', 'Kuiper belt', 'Milky Way', 'Local Group', 'Virgo'];
-    expect(labels('earth')).toEqual(['Earth', 'Moon', ...far, 'Cosmic web']);
-    expect(labels('sun')).toEqual(['Sun', ...far, 'Cosmic web']);
-    // Smaller than Earth, these bodies stop short of the full survey.
+    const far = [
+      'Planets',
+      'Saturn',
+      'Kuiper belt',
+      'Milky Way',
+      'Local Group',
+      'Virgo',
+      'Cosmic web',
+    ];
+    expect(labels('earth')).toEqual(['Earth', 'Moon', ...far, 'Observable universe']);
+    expect(labels('sun')).toEqual(['Sun', ...far, 'Observable universe']);
+    // Smaller than Earth, these bodies stop short of the horizon view.
     expect(labels('moon')).toEqual(['Moon', 'With Earth', ...far]);
     expect(labels('mars')).toEqual(['Mars', ...far]);
     for (const body of ['earth', 'sun', 'moon', 'jupiter'] as const) {
@@ -100,9 +110,19 @@ describe('the zoom rail', () => {
     expect(distanceText(3.6e14, earth)).toBe('240,000 light-years from Earth');
     expect(distanceText(1.6e16, earth)).toBe('11 million light-years from Earth');
     expect(distanceText(3.3e17, earth)).toBe('220 million light-years from Earth');
-    expect(distanceText(CAMERA_DISTANCE_RANGE.max, earth)).toBe(
-      '24 billion light-years from Earth',
-    );
+    expect(distanceText(3.6e19, earth)).toBe('Camera 24 billion light-years from Earth');
+  });
+
+  it('distinguishes the camera distance from the diameter of the observable universe today', () => {
+    const diameter = `Diameter ${(2 * HORIZON).toFixed(1)} billion light-years`;
+    for (const scale of [earth, rail('sun')]) {
+      const far = stopsFor(scale).at(-1);
+      expect(far?.distance).toBe(scale.far);
+      expect(distanceText(scale.far * (1 - Number.EPSILON), scale)).toBe(diameter);
+    }
+    expect(distanceMeaning(diameter)).toContain(`${HORIZON.toFixed(1)} billion light-years`);
+    expect(distanceMeaning(distanceText(3.3e19, earth))).toContain('virtual camera');
+    expect(distanceText(rail('moon').far, rail('moon'))).toContain('from the Moon');
   });
 
   it('explains the readout’s units on a tap: AU and light-years, not kilometres', () => {
@@ -119,7 +139,7 @@ describe('the zoom rail', () => {
       expect(snappedDistance(Math.round(at * 1000) / 1000, earth)).toBe(stop.distance);
     }
     expect(snappedDistance(0.25, earth)).toBeCloseTo(distanceAt(0.25, earth));
-    expect(snappedDistance(0.78, earth)).toBe(distanceAt(0.78, earth));
+    expect(snappedDistance(0.86, earth)).toBe(distanceAt(0.86, earth));
   });
 });
 
@@ -161,6 +181,7 @@ describe('the rail’s stops and the view’s scales (#1914)', () => {
       ['Local Group', 'galaxy'],
       ['Virgo', 'galaxy'],
       ['Cosmic web', 'galaxy'],
+      ['Observable universe', 'galaxy'],
     ]);
     // Away from a boundary: the scale before does not change a stop's.
     for (const stop of stopsFor(earth)) {
