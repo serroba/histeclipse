@@ -9,6 +9,7 @@ const LY = 9_460_730_472_580.8 / 6378.137;
 export const NEIGHBOURHOOD = 480 * LY;
 
 interface Target {
+  index: number;
   hip: number;
   label: string;
   position: Vector3;
@@ -22,7 +23,7 @@ export function targets(stars: StarPoints, systems: readonly System[]): Target[]
     const position = new Vector3().fromArray(stars.positions, index * 3);
     const distance = position.length();
     if (!(Math.abs(distance * parallax - 3261.563777) < 0.001)) continue;
-    found.push({ hip, position, distance, label: name + ' · ' + String(planets.length) });
+    found.push({ index, hip, position, distance, label: name + ' · ' + String(planets.length) });
   }
   return found.sort((a, b) => a.distance - b.distance);
 }
@@ -50,6 +51,29 @@ function viewport(container: HTMLElement, width: number, height: number) {
   };
 }
 
+// Alternate depth bands so the focus never consumes the entire hit-target budget.
+function focusOrder(all: Target[], range: number) {
+  const start = all.findIndex((t) => t.distance >= range * 0.18);
+  if (start <= 0) return all;
+  const order: Target[] = [];
+  let inner = 0,
+    outer = start;
+  while (inner < start || outer < all.length) {
+    const next =
+      inner < start && (order.length % 3 === 2 || outer === all.length)
+        ? all[inner++]
+        : all[outer++];
+    if (next) order.push(next);
+  }
+  return order;
+}
+
+function markHosts(cloud: Points, all: Target[]) {
+  const hosts = cloud.geometry.getAttribute('planetHost');
+  for (const { index } of all) hosts.setX(index, 1);
+  hosts.needsUpdate = true;
+}
+
 function project(host: LayerHost, matrix: Matrix4, all: Target[], range: number) {
   const { camera, container } = host;
   const width = container.clientWidth,
@@ -59,9 +83,7 @@ function project(host: LayerHost, matrix: Matrix4, all: Target[], range: number)
   const spots: Spot[] = [];
   const point = new Vector3();
   let names = 0;
-  // At larger scales reveal more distant hosts instead of repeatedly labelling the same handful.
-  const start = all.findIndex((t) => t.distance >= Math.max(0, range - 480) * 0.35);
-  const ordered = start > 0 ? [...all.slice(start), ...all.slice(0, start)] : all;
+  const ordered = focusOrder(all, range);
   for (const target of ordered) {
     if (target.distance > Math.max(24, range * 1.5)) continue;
     point.copy(target.position).applyMatrix4(matrix).applyMatrix4(camera.matrixWorldInverse);
@@ -150,6 +172,7 @@ export function systemMarkers(
   void import('../../data/planetarySystems')
     .then(({ systems }) => {
       all = targets(stars, systems);
+      markHosts(cloud, all);
       host.requestRender();
     })
     .catch(() => {
@@ -182,6 +205,9 @@ export function systemMarkers(
       shown.set(target.hip, button);
       button.style.transform = 'translate(' + String(x) + 'px,' + String(y) + 'px)';
       button.classList.toggle('named', named);
+      const depth = target.distance / range;
+      const weight = Math.max(0, 1 - Math.abs(depth - 0.32) / 0.55);
+      button.style.setProperty('--focus', String(weight));
     }
   });
   return (next) => {

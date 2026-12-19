@@ -45,7 +45,7 @@ function information(item: Nebula, name: string, detail: string) {
         'p',
         {},
         item.model +
-          ' Colours and point density are illustrative. The cutaway hides the half facing the observer in the front view.',
+          ' The front view projects telescope colours onto a 3D model. Dust depth, hidden surfaces and point density are illustrative. The cutaway hides the half facing the observer in the front view.',
       ),
       element(
         'p',
@@ -181,7 +181,7 @@ export function openNebulae(initial: Nebula = nebulae[0], flight?: Flight): void
       const scene = await import('./scene');
       const cloud = await scene.volume(item.id);
       if (current !== photo) return;
-      model = scene.createModel(field, item.id, cloud, select, leave);
+      model = scene.createModel(field, item.id, cloud, photo, select, leave);
       toggle.disabled = failed();
       view(true);
       if (failed()) status.textContent = imageMissing;

@@ -203,6 +203,8 @@
   border: 1px solid #7ae6ff;
   background: radial-gradient(#fff 20%, #61d6ff42 45%);
   box-shadow: 0 0 10px #51daffba;
+  opacity: calc(0.54 + 0.46 * var(--focus, 1));
+  transform: scale(calc(0.7 + 0.4 * var(--focus, 1)));
 }
 
 .host-star span {

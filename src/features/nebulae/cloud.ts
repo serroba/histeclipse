@@ -115,6 +115,20 @@ function pillars({ add, scatter, random, landmarks }: Field, packed: string) {
   );
 }
 
+// Align the sculpture with Webb's diagonal view. Keep the same rigid
+// transform for every point and landmark so relative distances are preserved.
+function alignPillars({ xyz, landmarks }: Cloud) {
+  const c = Math.cos(0.665),
+    s = Math.sin(0.665);
+  function rotate(x: number, y: number): [number, number] {
+    return [c * x + s * y + 0.21, c * y - s * x + 0.34];
+  }
+  for (let i = 0; i < xyz.length; i += 3) {
+    [xyz[i], xyz[i + 1]] = rotate(Number(xyz[i]), Number(xyz[i + 1]));
+  }
+  for (const { at } of landmarks) [at[0], at[1]] = rotate(at[0], at[1]);
+}
+
 // Coherent folds across a shell, with fine knots on its inner rim.
 function folds(x: number, y: number, z: number) {
   const curl = Math.sin(6 * x + 3 * z) * Math.cos(8 * y - 2 * z);
@@ -213,5 +227,7 @@ export async function volume(id: Nebula['id']): Promise<Cloud> {
   const field = particles(budget[id]);
   if (id === 'pillars') pillars(field, (await import('./pillars.b64?raw')).default);
   else ({ carina, lagoon })[id](field);
-  return field.finish();
+  const result = field.finish();
+  if (id === 'pillars') alignPillars(result);
+  return result;
 }
