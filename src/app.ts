@@ -79,7 +79,7 @@ import {
   whyVersion,
   type HereData,
 } from './features/whyHere';
-import { mountMoment } from './features/moment';
+import { bodiesSeen, mountMoment, namedPlace, observerOf, placeName } from './features/moment';
 import { mountLayersPanel } from './features/layersPanel';
 import { mountExplore } from './features/explore';
 import {
@@ -90,7 +90,6 @@ import {
   listenForInput,
   openOverRegion,
 } from './features/shell';
-import { bodiesSeen, namedPlace, observerOf, placeName } from './features/moment';
 import { createZoomRail } from './ui/zoomRail';
 import { railView } from './ui/railView';
 import { createWaysLegend } from './ui/waysLegend';
