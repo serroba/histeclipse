@@ -56,14 +56,16 @@ async function verifiedJson(
   return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body)) as unknown;
 }
 
-/** The caller supplies a trusted registry entry. No release can redirect to another provider. */
-export async function loadReleaseFile<S extends v.GenericSchema<unknown, { sources: string[] }>>(
+type Dataset = v.GenericSchema<unknown, { sources: string[] }>;
+type ReadDataset = <S extends Dataset>(id: string, schema: S) => Promise<v.InferOutput<S>>;
+
+/** Verify a pinned manifest once for a view with several on-demand files. The
+ * reader keeps only the index. No release can redirect to another provider. */
+export async function openRelease(
   fetchJson: Fetch,
   source: string,
   pin: Release,
-  id: string,
-  schema: S,
-): Promise<v.InferOutput<S>> {
+): Promise<ReadDataset> {
   const base = pin.root + 'releases/' + pin.release + '/';
   const index = v.parse(
     Manifest,
@@ -71,13 +73,26 @@ export async function loadReleaseFile<S extends v.GenericSchema<unknown, { sourc
   );
   if (index.source !== source || index.release !== pin.release)
     throw new CatalogError('Unexpected release for ' + source);
-  const entry = index.datasets.find((item) => item.id === id);
-  if (!entry) throw new CatalogError('Missing dataset ' + id);
-  const data = v.parse(
-    schema,
-    await verifiedJson(fetchJson, base + entry.file, entry.sha256, entry.bytes),
-  );
-  if (data.sources.some((key) => !pin.sources.includes(key)))
-    throw new CatalogError('Unknown source in ' + id);
-  return data;
+  return async <S extends Dataset>(id: string, schema: S) => {
+    const entry = index.datasets.find((item) => item.id === id);
+    if (!entry) throw new CatalogError('Missing dataset ' + id);
+    const data = v.parse(
+      schema,
+      await verifiedJson(fetchJson, base + entry.file, entry.sha256, entry.bytes),
+    );
+    if (data.sources.some((key) => !pin.sources.includes(key)))
+      throw new CatalogError('Unknown source in ' + id);
+    return data;
+  };
+}
+
+export async function loadReleaseFile<S extends Dataset>(
+  fetchJson: Fetch,
+  source: string,
+  pin: Release,
+  id: string,
+  schema: S,
+): Promise<v.InferOutput<S>> {
+  const read = await openRelease(fetchJson, source, pin);
+  return read(id, schema);
 }

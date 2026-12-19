@@ -46,3 +46,15 @@ export function expansionAt(ageGyr: number): Expansion {
   const comoving = HORIZON - conformal;
   return { scale, horizon: scale * conformal, light: scale * comoving, comoving };
 }
+
+/** Invert the same scale-factor table for a measured redshift. Distance today in Gly. */
+export function comovingDistance(z: number): number {
+  if (!(z >= 0 && z <= table.lastScatteringZ))
+    throw new RangeError('Redshift outside the expansion table');
+  const a = 1 / (1 + z);
+  const i = rows.findIndex(([, scale]) => scale >= a);
+  if (i === 0) return HORIZON - sample(0)[2];
+  const [, a0, t0] = sample(i - 1);
+  const [, a1, t1] = sample(i);
+  return HORIZON - (t0 + ((t1 - t0) * (a - a0)) / (a1 - a0));
+}

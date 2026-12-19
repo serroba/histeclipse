@@ -36,7 +36,7 @@ export interface ExploreContext {
   /** The famous eclipses' button: Explore lists them under Space (#724). */
   readonly famous: HTMLElement;
   readonly exoplanets: () => void;
-  readonly cosmos: () => void;
+  readonly cosmos: (source?: 'desi') => void;
   readonly fetchJson?: Fetch;
   readonly investigation: (input: Investigation) => void;
   /**
@@ -110,7 +110,7 @@ export function mountExplore(context: ExploreContext): ExplorePart {
   };
 }
 
-function entries(context: ExploreContext) {
+function spaceEntries(context: ExploreContext) {
   return [
     {
       id: 'exoplanets',
@@ -150,6 +150,23 @@ function entries(context: ExploreContext) {
       questions: ['What lies beyond the Milky Way?', 'How big is the observable universe?'],
       open: context.cosmos,
     },
+    {
+      id: 'cosmic-web',
+      topics: ['space'],
+      action: 'Explore a galaxy survey',
+      label: 'The cosmic web',
+      description: 'Trace the pattern of bright galaxies across a slice of the DESI survey.',
+      questions: ['Where are the galaxies in the cosmic web?', 'What did DESI measure?'],
+      open: () => {
+        context.cosmos('desi');
+      },
+    },
+  ] as const;
+}
+
+function entries(context: ExploreContext) {
+  return [
+    ...spaceEntries(context),
     ...investigations(context),
     {
       id: 'famous-eclipses',

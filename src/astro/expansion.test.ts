@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CMB_AGE, TODAY, HORIZON, expansionAt } from './expansion';
+import { CMB_AGE, TODAY, HORIZON, expansionAt, comovingDistance } from './expansion';
 import table from './expansion-v1.json' with { type: 'json' };
 
 /**
@@ -63,5 +63,34 @@ describe('cosmic expansion', () => {
     expect(expansionAt(0)).toEqual(expansionAt(CMB_AGE));
     expect(expansionAt(15)).toEqual(expansionAt(TODAY));
     expect(expansionAt(Number.NaN)).toEqual(expansionAt(TODAY));
+  });
+});
+
+describe('comoving distance from a measured redshift', () => {
+  it('agrees with the Planck18 reference within the DESI redshift band', () => {
+    const [z, , distance] = reference[6];
+    expect(Math.abs(comovingDistance(z) / distance - 1)).toBeLessThan(0.001);
+    expect(comovingDistance(0)).toBe(0);
+  });
+
+  it('inverts the same scale-factor table throughout the survey', () => {
+    let previous = 0;
+    for (let age = 13.7; age >= 9; age -= 0.1) {
+      const point = expansionAt(age);
+      const distance = comovingDistance(1 / point.scale - 1);
+      expect(distance).toBeCloseTo(point.comoving, 10);
+      expect(distance).toBeGreaterThan(previous);
+      previous = distance;
+    }
+  });
+
+  it('includes the first sample at last scattering despite scale-factor rounding', () => {
+    expect(comovingDistance(table.lastScatteringZ)).toBeCloseTo(expansionAt(CMB_AGE).comoving, 10);
+  });
+
+  it('rejects redshifts outside the table', () => {
+    for (const z of [-0.01, 1200, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(() => comovingDistance(z)).toThrow(RangeError);
+    }
   });
 });

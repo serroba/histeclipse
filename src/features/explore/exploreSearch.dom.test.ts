@@ -50,6 +50,8 @@ it('opens every named Explore destination and keeps layers separate from dated j
   expect(exoplanets).toHaveBeenCalledOnce();
   find('cosmic expansion')[0]?.open();
   expect(cosmos).toHaveBeenCalledOnce();
+  find('cosmic web')[0]?.open();
+  expect(cosmos).toHaveBeenLastCalledWith('desi');
 });
 
 it('keeps the return to a fossil on a restored impact and releases it when changing subjects', () => {

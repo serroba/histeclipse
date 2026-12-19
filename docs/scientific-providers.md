@@ -6,9 +6,19 @@ Local datasets continue to use the site's relative base and their existing contr
 
 Each entry in [the registry](../src/data/scientificProviders.json) names a reviewed HTTPS root ending in a slash, a fixed release, a SHA-256 digest of its manifest and the source IDs credited by that release. Only reviewed roots belong in this file. The browser never accepts a data host from a shared link.
 
-The [manifest](https://serroba.github.io/histeclipse-universe/releases/1.0.1/manifest.json) at `releases/<version>/manifest.json` names the source and release. Each dataset has a distinct ID, one relative JSON filename, decoded byte count and SHA-256 digest. Version 1 limits the manifest to 64 KiB and each file to 1 MiB. Use small indexed files for larger datasets. The digest covers UTF-8 bytes including the final newline, before HTTP compression.
+The [manifest](https://serroba.github.io/histeclipse-universe/releases/1.1.0/manifest.json) at `releases/<version>/manifest.json` names the source and release. Each dataset has a distinct ID, one relative JSON filename, decoded byte count and SHA-256 digest. Version 1 limits the manifest to 64 KiB and each file to 1 MiB. Use small indexed files for larger datasets. The digest covers UTF-8 bytes including the final newline, before HTTP compression.
 
 [The reader](../src/data/releaseFile.ts) checks the pinned manifest, release identity, safe filenames, size, checksum, schema and registered credit IDs. [The landmark contract](../src/data/scientificSources.ts) separates measured redshift from model-derived distances and ages. The underlying papers, calculation method and limits are on the [provider page](https://serroba.github.io/histeclipse-universe/).
+
+## A slice of the cosmic web
+
+**Explore → Space → [The cosmic web](https://histeclipse.limits.world/?cosmos=desi)** opens a redshift diagram of a thin strip of the DESI DR1 Bright Galaxy Survey. The [provider notes](https://serroba.github.io/histeclipse-universe/desi.html) give the exact cuts, masks, sampling, paper, CC BY 4.0 licence and DESI acknowledgements. The directions and redshifts come from the catalogue. Distance today uses the [expansion model](cosmic-expansion.md). A galaxy’s own motion introduces uncertainty. A gap in the sample is insufficient evidence for a cosmic void.
+
+Release 1.1.0 contains 46,207 distinct targets in a strip with right ascension 130° to 230°, declination −5° to +5° and redshift 0.1 to 0.4. The 15 windows partition the strip into five 20° sectors and three redshift intervals of width 0.1. Each includes its lower boundary and excludes its upper boundary. Declination is visible on the card and collapsed on the chart. The wedge plots increasing redshift radially. Opening a window displays the same axes on a rectangular grid. Pick a dot or use the arrow keys. **Copy link** includes the target ID as a decimal string so all 17 digits survive. For example, [this galaxy in the outer band](https://histeclipse.limits.world/?cosmos=desi-4-2-39627854840859337) opens in sector 4, depth 2, both counted from zero.
+
+The browser verifies one manifest, then requests a 325,539-byte overview with 4,096 sampled targets and a tile index. Selecting a window replaces the plotted data with that tile, up to 422,874 bytes in this release. These sizes are before HTTP compression. The [reader](../src/data/survey.ts) checks boundaries, counts, IDs and credits. It retains the overview and current window, with no growing history of downloaded tiles. If a tile fails, the previous chart stays usable. On opening, widths up to 740 CSS pixels use batches of 2,048 points. Larger views allow 6,000. The largest tile has 5,340. Canvas resolution is capped at twice its CSS dimensions.
+
+The [format benchmark](https://github.com/serroba/histeclipse-universe/tree/main/benchmarks) measures storage, transfer including decoder, sampled JS memory and time to first points under mobile emulation. Offline preparation can use Parquet with Zstandard. The small gain in cold transfer did not justify a client decoder and higher measured memory here. All published files use the same pinned JSON contract.
 
 ## Publish, verify and pin
 
