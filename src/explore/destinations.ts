@@ -25,6 +25,8 @@ export interface Destination {
   readonly description: string;
   /** Questions the view answers, as a visitor might ask them. */
   readonly questions: readonly string[];
+  /** Other names or phrases a visitor might use to look for this view. */
+  readonly searchTerms?: readonly string[];
   /** The body the view is of. */
   readonly body: Body;
   /** The view it opens: a link's query, as a search anchor's `view`. */
@@ -53,6 +55,13 @@ export const TYRANNOSAURUS: Destination = {
   description:
     'Lift Tyrannosaurus from a fossil site to see its family. Explore the climate, then follow the asteroid impact at Chicxulub.',
   questions: ['Why did the non-avian dinosaurs disappear?'],
+  searchTerms: [
+    'dinosaurs',
+    'Tyrannosaurus rex',
+    'trex',
+    'dinosaur extinction',
+    'why did dinosaurs die out',
+  ],
   body: 'earth',
   frame: { kind: 'ma', from: 72, to: 66 },
   view: 'ma=70&scale=all&layers=fossils&cam=53.0000,-77.8000,3.00&finds=dinosaurs:38613',
@@ -65,6 +74,7 @@ export const CHICXULUB: Destination = {
   description:
     'Travel to the impact site 66 million years ago. Play the impact and its aftermath, then inspect the evidence for the extinction.',
   questions: ['What happened when the asteroid hit Earth?'],
+  searchTerms: ['dinosaur extinction', 'asteroid impact', 'K-Pg', 'Chicxulub crater'],
   body: 'earth',
   frame: { kind: 'ma', from: 67, to: 65 },
   view: 'ma=66&scale=all&layers=extinctions&cam=25.3560,-71.0100,3.20',
@@ -226,6 +236,7 @@ export const DESTINATIONS: readonly Destination[] = [
     description:
       'Pangaea 250 million years ago, the continents in one, and the plates that carried them apart.',
     questions: ['What did Earth look like when the continents were one?'],
+    searchTerms: ['continental drift', 'Pangaea', 'How do the continents move?'],
     body: 'earth',
     frame: { kind: 'ma', from: 300, to: 180 },
     view: 'ma=250&scale=all&layers=plates&cam=0.0000,20.0000,3.00',

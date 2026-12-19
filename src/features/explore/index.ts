@@ -6,6 +6,7 @@
 
 import { openNebulae } from '../nebulae';
 import { destinationAnchor } from '../../explore/destinations';
+import type { Discover } from '../../explore/discoveries';
 import { storyless } from '../../explore/storyless';
 import type { Layer } from '../../layers/layers';
 import { anchorQuery } from '../../text/anchors';
@@ -14,9 +15,10 @@ import type { ViewOpener } from '../../explore/open';
 import { subjectQuery } from '../../explore/subjects';
 import { jumpQuery } from '../../explore/timeJump';
 import { PRESENT_YEAR } from '../../time/present';
-import type { Investigation, ViewState } from '../../state/viewState';
+import { initialInvestigation, type Investigation, type ViewState } from '../../state/viewState';
 import type { MarkerCardContent } from '../../ui/markerCard';
-import { createExplorePanel } from './explorePanel';
+import { createExplorePanel, type ExploreActions } from './explorePanel';
+import { exploreSearch } from './exploreSearch';
 import { createFitLine } from './fitLine';
 import { createTimeDialog } from './timeDialog';
 import { dinosaurJourney } from './dinosaurJourney';
@@ -31,7 +33,7 @@ export interface ExploreContext {
   /** The famous eclipses' button: Explore lists them under Space (#724). */
   readonly famous: HTMLElement;
   readonly exoplanets: () => void;
-  readonly investigation: (id: Investigation['id']) => void;
+  readonly investigation: (input: Investigation) => void;
   /**
    * The animals' finder: its button, as Explore lists an animal's story under Life; and the
    * layers its stories are told through, which end as a destination begins (#1612).
@@ -42,6 +44,7 @@ export interface ExploreContext {
 }
 
 export interface ExplorePart {
+  readonly discover: Discover;
   readonly evidence: (card: MarkerCardContent) => void;
   readonly button: HTMLElement;
   readonly dialog: HTMLDialogElement;
@@ -60,7 +63,7 @@ const NARROW = '(max-width: 600px)';
 export function mountExplore(context: ExploreContext): ExplorePart {
   const stories = context.animals.storyLayers;
   const journey = dinosaurJourney(context.opener, context.pick, stories);
-  const panel = createExplorePanel({
+  const actions = {
     // The destination's view, every other story ended (#1612).
     onDestination: (destination) => {
       if (journey.open(destination)) return;
@@ -76,7 +79,8 @@ export function mountExplore(context: ExploreContext): ExplorePart {
       context.opener.query((current) => subjectQuery(layer, current));
     },
     entries: entries(context),
-  });
+  } satisfies ExploreActions;
+  const panel = createExplorePanel(actions);
   const fit = createFitLine((destination) => {
     context.opener.query((current) =>
       storyless(fitQuery(destination.view, current, destination.frame), stories, destination.view),
@@ -86,6 +90,7 @@ export function mountExplore(context: ExploreContext): ExplorePart {
     context.opener.query((current) => jumpQuery(entry, current, PRESENT_YEAR));
   }, PRESENT_YEAR);
   return {
+    discover: exploreSearch(actions, panel.dialog),
     evidence: journey.evidence,
     button: panel.button,
     dialog: panel.dialog,
@@ -156,6 +161,8 @@ function entries(context: ExploreContext) {
 }
 
 function investigations(context: ExploreContext) {
+  const diary = initialInvestigation('jerusalem');
+  const herod = initialInvestigation('herod');
   return [
     {
       id: 'jerusalem',
@@ -164,8 +171,26 @@ function investigations(context: ExploreContext) {
       description: 'Compare two dates for a Babylonian diary using the Moon and planets.',
       questions: ['When was Jerusalem destroyed?'],
       open: () => {
-        context.investigation('jerusalem');
+        context.investigation(diary);
       },
+      shortcuts: [
+        {
+          label: 'Compare the skies over Babylon',
+          detail: 'VAT 4956 · 568 and 588 BCE',
+          terms: ['VAT 4956', 'VAT4956', 'Babylon tablet', 'β Virginis', 'Beta Virginis'],
+          open: () => {
+            context.investigation({ ...diary, view: 'compare' });
+          },
+        },
+        {
+          label: 'Read the Babylonian diary',
+          detail: 'What the scribe recorded on VAT 4956',
+          terms: ['Babylon', 'VAT 4956', 'VAT4956', 'Babylon tablet', 'Nebuchadnezzar'],
+          open: () => {
+            context.investigation({ ...diary, view: 'evidence', chapter: 'tablet' });
+          },
+        },
+      ],
     },
     {
       id: 'herod',
@@ -174,8 +199,32 @@ function investigations(context: ExploreContext) {
       description: 'Compare two nights over Jerusalem and the time left before Passover.',
       questions: ['Which eclipse came before Herod’s death?'],
       open: () => {
-        context.investigation('herod');
+        context.investigation(herod);
       },
+      shortcuts: [
+        {
+          label: 'Compare Herod’s eclipses',
+          detail: 'Jerusalem · 4 BCE and 1 BCE',
+          terms: ['King Herod', 'Herod’s death', 'Jerusalem lunar eclipses', 'Josephus'],
+          open: () => {
+            context.investigation({ ...herod, view: 'compare' });
+          },
+        },
+        {
+          label: 'Herod · From eclipse to Passover',
+          detail: 'Test Josephus’s sequence of events in both years',
+          terms: [
+            'King Herod',
+            'Herod’s death',
+            'Herod timeline',
+            'Josephus timelines',
+            'Days to Passover',
+          ],
+          open: () => {
+            context.investigation({ ...herod, view: 'days' });
+          },
+        },
+      ],
     },
   ] as const;
 }

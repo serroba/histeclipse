@@ -21,7 +21,7 @@ export interface StudyContext extends PartContext {
 
 interface Investigations {
   open: (id: Investigation['id']) => void;
-  enter(input: Investigation): void;
+  readonly enter: (input: Investigation) => void;
   tabletSky(): Promise<TabletSky>;
   render(state: ViewState): void;
   followLinks(): void;

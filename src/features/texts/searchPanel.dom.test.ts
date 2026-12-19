@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SOURCES } from '../../sources/registry';
+import type { Discover } from '../../explore/discoveries';
 import data from '../../../public/data/passages.json';
 import { loadPassages, type Anchor } from '../../text/passages';
 import { indexPassages, type Hit, type WordIndex } from '../../text/wordSearch';
@@ -19,6 +20,7 @@ const paused = (): Promise<void> => new Promise((resolve) => setTimeout(resolve,
 const MEANING_KEY = 'histeclipse.searchByMeaning';
 
 interface Loads {
+  readonly discover?: Discover;
   readonly texts?: () => Promise<WordIndex>;
   readonly meaning?: () => Promise<MeaningSearch>;
 }
@@ -29,6 +31,8 @@ async function opened(loads: Loads = {}) {
     loads.texts ?? (() => Promise.resolve(index)),
     loads.meaning ?? (() => Promise.reject(new Error('not asked'))),
     onOpen,
+    './',
+    loads.discover,
   );
   document.body.append(panel.button, panel.dialog);
   panel.open();
@@ -228,6 +232,44 @@ describe('Search, by words and by meaning', () => {
     expect(panel.dialog.open).toBe(true);
     expect(texts).toHaveBeenCalledOnce();
   });
+});
+
+it('announces the number of matching views and historical texts separately', async () => {
+  const { type, status, rows } = await opened({
+    discover: () => [
+      { label: 'Compare eclipses', open: vi.fn() },
+      { label: 'Days to Passover', open: vi.fn() },
+    ],
+  });
+  await type('Herod');
+  expect(rows().length).toBeGreaterThan(1);
+  expect(status()).toBe(`2 views · ${String(rows().length)} matching texts`);
+});
+
+it('counts views apart from records and keeps the selected view when meaning results arrive', async () => {
+  localStorage.setItem(MEANING_KEY, 'on');
+  const record = byId('eclipse:ugarit-1223-bce');
+  const { panel, type, status, rows } = await opened({
+    texts: () => Promise.resolve(indexPassages([record.passage])),
+    meaning: () => Promise.resolve(() => Promise.resolve([record])),
+    discover: (query) =>
+      query === 'Ugarit'
+        ? [{ label: 'See the eclipse', open: vi.fn() }]
+        : [
+            { label: 'Compare', open: vi.fn() },
+            { label: 'Days', open: vi.fn() },
+          ],
+  });
+  await type('Passover');
+  expect(status()).toBe('2 views');
+  await type('Ugarit');
+  expect(status()).toBe('1 view · 1 matching text');
+  const choice = panel.dialog.querySelector<HTMLButtonElement>('.search-views button');
+  choice?.focus();
+  await paused();
+  expect(status()).toContain('by words and meaning');
+  expect(document.activeElement).toBe(choice);
+  expect(rows()).toEqual([record.passage.id]);
 });
 
 describe('Papers in Search', () => {
