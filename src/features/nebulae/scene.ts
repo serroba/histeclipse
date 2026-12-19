@@ -12,7 +12,8 @@ import {
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { element } from '../../ui/dom';
 import type { Nebula } from './catalogue';
-import { volume, type Cloud } from './cloud';
+import type { Cloud } from './cloud';
+export { volume } from './cloud';
 
 export interface Model {
   reset(): void;
@@ -111,10 +112,10 @@ function markers(field: HTMLElement, cloud: Cloud, camera: PerspectiveCamera, se
 export function createModel(
   field: HTMLElement,
   id: Nebula['id'],
+  cloud: Cloud,
   select: Select,
   leave?: () => void,
 ): Model {
-  const cloud = volume(id);
   const renderer = new WebGLRenderer({ alpha: true });
   const scene = new Scene();
   const camera = new PerspectiveCamera(40, 1, 0.01, 30);
@@ -141,7 +142,7 @@ export function createModel(
     const w = field.clientWidth,
       h = field.clientHeight;
     if (!w || !h) return;
-    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
+    renderer.setPixelRatio(Math.min(3, window.devicePixelRatio, Math.sqrt(5000000 / (w * h))));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();

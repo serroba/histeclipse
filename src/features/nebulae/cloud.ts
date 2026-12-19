@@ -1,5 +1,4 @@
 import type { Nebula } from './catalogue';
-import packed from './pillars.b64?raw';
 
 type Triple = [number, number, number];
 export interface Cloud {
@@ -13,11 +12,12 @@ const amber: Triple = [1, 0.47, 0.16],
   ice: Triple = [0.23, 0.56, 1],
   rose: Triple = [1, 0.21, 0.22];
 
-function particles() {
+function particles(capacity: number) {
   let seed = 1876;
-  const xyz: number[] = [],
-    rgb: number[] = [],
-    sizes: number[] = [];
+  const xyz = new Float32Array(capacity * 3),
+    rgb = new Float32Array(capacity * 3),
+    sizes = new Float32Array(capacity);
+  let count = 0;
   const landmarks: Cloud['landmarks'] = [];
   const random = () => {
     seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
@@ -25,13 +25,20 @@ function particles() {
   };
   const scatter = () => random() + random() + random() - 1.5;
   function add(x: number, y: number, z: number, color: Triple, power: number, size: number) {
-    xyz.push(x, y, z);
-    rgb.push(color[0] * power, color[1] * power, color[2] * power);
-    sizes.push(size);
+    const offset = count * 3;
+    xyz[offset] = x;
+    xyz[offset + 1] = y;
+    xyz[offset + 2] = z;
+    rgb[offset] = color[0] * power;
+    rgb[offset + 1] = color[1] * power;
+    rgb[offset + 2] = color[2] * power;
+    sizes[count++] = size;
   }
   function star(x: number, y: number, z: number) {
-    add(x, y, z, [1, 0.98, 0.88], 2, 0.024);
-    add(x, y, z, ice, 0.62, 0.135);
+    const scale = 0.48 + random() ** 3;
+    add(x, y, z, [1, 0.98, 0.88], 3, 0.012 * scale);
+    add(x, y, z, [0.65, 0.86, 1], 0.4, 0.029 * scale);
+    add(x, y, z, ice, 0.065, 0.108 * scale);
   }
   return {
     random,
@@ -40,9 +47,9 @@ function particles() {
     star,
     landmarks,
     finish: () => ({
-      xyz: new Float32Array(xyz),
-      rgb: new Float32Array(rgb),
-      sizes: new Float32Array(sizes),
+      xyz: xyz.subarray(0, count * 3),
+      rgb: rgb.subarray(0, count * 3),
+      sizes: sizes.subarray(0, count),
       landmarks,
     }),
   };
@@ -52,26 +59,32 @@ type Field = ReturnType<typeof particles>;
 
 // Uniform area samples of the STScI sculpture. The fourth channel encodes
 // synthetic illumination from a fixed direction, not density or temperature.
-function pillars({ add, scatter, random, landmarks }: Field) {
+function pillars({ add, scatter, random, landmarks }: Field, packed: string) {
   const rows = atob(packed);
-  const coord = (i: number) => rows.charCodeAt(i) / 127.5 - 1;
+  const coord = (n: number) => (n & 511) / 255.5 - 1;
   for (let i = 0; i < rows.length; i += 4) {
-    const x = coord(i),
-      y = coord(i + 1),
-      z = coord(i + 2),
-      light = coord(i + 3);
-    const fog = random() < 0.22;
-    const s = fog ? 0.06 : 0.011;
-    const power = (0.032 + 0.12 * Math.max(0, light)) * Math.min(1, (y + 0.54) * 8);
+    const bits =
+      rows.charCodeAt(i) |
+      (rows.charCodeAt(i + 1) << 8) |
+      (rows.charCodeAt(i + 2) << 16) |
+      (rows.charCodeAt(i + 3) << 24);
+    const x = coord(bits),
+      y = coord(bits >>> 9),
+      z = coord(bits >>> 18);
+    const light = (bits >>> 27) / 15.5 - 1;
+    const fog = random() < 0.17;
+    const s = fog ? 0.07 : 0.005;
+    const fade = Math.min(1, Math.max(0, (y + 0.51) * 9));
+    const power = (0.027 + 0.084 * Math.max(0, light)) * fade;
     const shade: Triple =
-      light > 0.48 ? [1, 0.78, 0.42] : light > -0.1 ? amber : [0.43, 0.32, 0.67];
+      light > 0.48 ? [1, 0.77, 0.42] : light > -0.1 ? amber : [0.46, 0.27, 0.46];
     add(
       x + s * scatter(),
       y + s * scatter(),
       z + s * scatter(),
       fog ? ice : shade,
-      power * (fog ? 0.18 : 1),
-      fog ? 0.052 : 0.017,
+      power * (fog ? 0.13 : 1),
+      fog ? 0.047 : 0.011,
     );
   }
   landmarks.push(
@@ -108,14 +121,16 @@ function folds(x: number, y: number, z: number) {
   return (
     curl +
     0.4 * Math.cos(17 * z + 7 * x + curl * 3) * Math.sin(19 * x - 10 * y) +
-    0.17 * Math.sin(47 * y + 31 * z)
+    0.17 * Math.sin(47 * y + 31 * z + 4 * curl) +
+    0.067 * Math.sin(101 * x - 83 * y + 34 * z + 8 * curl) +
+    0.026 * Math.cos(213 * z + 159 * y - 89 * x)
   );
 }
 
 // Cappa et al. report an expanding neutral shell around Gum 31.
 // Only its overall morphology is constrained here. Angles and knots are illustrative.
 function carina({ add, star, scatter, random, landmarks }: Field) {
-  for (let i = 0; i < 61000; i++) {
+  for (let i = 0; i < 183000; i++) {
     const a = random() * 2 * Math.PI,
       b = random() * 2 - 1,
       r = Math.sqrt(1 - b * b);
@@ -123,13 +138,13 @@ function carina({ add, star, scatter, random, landmarks }: Field) {
       y = r * Math.sin(a),
       z = b;
     const f = folds(x, y, z);
-    const radius = 0.66 + 0.075 * f + 0.05 * scatter();
+    const radius = 0.66 + 0.075 * f + 0.022 * scatter();
     const rim = Math.abs(z) < 0.74;
     const hot = radius < 0.66;
     const color = hot ? ice : f > 0.22 ? amber : rose;
-    const power = (rim ? 0.115 : 0.053) * (0.7 + 0.45 * f);
-    add(x * radius * 1.15, y * radius, z * radius, color, power, 0.031);
-    if (i % 4 === 0) add(x * radius, y * radius * 0.92, z * radius * 0.91, ice, 0.018, 0.057);
+    const power = (rim ? 0.086 : 0.032) * Math.max(0, 0.7 + 0.45 * f);
+    add(x * radius * 1.15, y * radius, z * radius, color, power, 0.018);
+    if (i % 4 === 0) add(x * radius, y * radius * 0.92, z * radius * 0.91, ice, 0.009, 0.049);
   }
   for (let i = 0; i < 45; i++) star(scatter() * 0.12, scatter() * 0.1, scatter() * 0.1);
   landmarks.push(
@@ -151,26 +166,27 @@ function carina({ add, star, scatter, random, landmarks }: Field) {
 // Damiani et al., Fig. 31: irregular near and far fragments at Herschel 36,
 // separated from a more distant molecular cloud.
 function lagoon({ add, star, scatter, random, landmarks }: Field) {
-  for (let i = 0; i < 36000; i++) {
+  for (let i = 0; i < 108000; i++) {
     const a = random() * 2 * Math.PI,
       r = Math.sqrt(random());
     const x = r * Math.cos(a),
       y = r * Math.sin(a);
     const f = folds(x, y, 0);
-    const z = -0.67 + 0.32 * r * r + 0.14 * f + 0.08 * scatter();
-    add(x, y, z, f > 0.15 ? rose : ice, Math.max(0, 0.12 + 0.06 * f) * (1 - r ** 5), 0.036);
+    const z = -0.67 + 0.32 * r * r + 0.14 * f + 0.044 * scatter();
+    add(x, y, z, f > 0.15 ? rose : ice, Math.max(0, 0.081 + 0.046 * f) * (1 - r ** 5), 0.022);
   }
-  for (let i = 0; i < 32000; i++) {
+  for (let i = 0; i < 96000; i++) {
     const a = random() * Math.PI * 2,
       b = random() * 1.6 - 0.8;
     const x = Math.sqrt(1 - b * b) * Math.cos(a),
       y = Math.sqrt(1 - b * b) * Math.sin(a);
     const f = folds(x, y, b);
     if (f < -0.22) continue;
-    const radius = 0.45 + 0.07 * f + 0.04 * scatter();
-    add(x * radius, y * radius, b * radius + 0.12, b > 0 ? amber : ice, 0.12 + 0.06 * f, 0.025);
+    const radius = 0.45 + 0.07 * f + 0.018 * scatter();
+    add(x * radius, y * radius, b * radius + 0.12, b > 0 ? amber : ice, 0.071 + 0.043 * f, 0.015);
   }
   star(0, 0, 0.12);
+  add(0, 0, 0.12, ice, 0.11, 0.2);
   landmarks.push(
     {
       name: 'Herschel 36',
@@ -187,8 +203,15 @@ function lagoon({ add, star, scatter, random, landmarks }: Field) {
   );
 }
 
-export function volume(id: Nebula['id']): Cloud {
-  const field = particles();
-  ({ pillars, carina, lagoon })[id](field);
+// Maximum samples, including inner haze and three layers per star.
+const budget = {
+  carina: 183000 + 183000 / 4 + 45 * 3,
+  lagoon: 108000 + 96000 + 4,
+  pillars: 192000,
+};
+export async function volume(id: Nebula['id']): Promise<Cloud> {
+  const field = particles(budget[id]);
+  if (id === 'pillars') pillars(field, (await import('./pillars.b64?raw')).default);
+  else ({ carina, lagoon })[id](field);
   return field.finish();
 }

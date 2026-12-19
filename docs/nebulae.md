@@ -22,7 +22,7 @@ The [full STL](<https://assets.science.nasa.gov/content/dam/science/missions/web
 data-pipeline/.venv/bin/python scripts/nebula_pillars.py "$RAW/pillars-full.stl"
 ```
 
-The script verifies the source, removes the print base, samples 64,000 points by triangle area with a fixed seed and packs coordinates and lighting into `src/features/nebulae/pillars.b64`. The viewer loads this with the scene.
+The script verifies the source, removes the print base, samples 192,000 points by triangle area with a fixed seed and packs three 9-bit coordinates and 5 bits of lighting per sample into `src/features/nebulae/pillars.b64`. The viewer downloads this asset only when the Pillars are opened. Carina and the Lagoon generate their gas locally. The fine folds and star halos illustrate structure at high zoom. They add no new observational measurements.
 
 ## Image credits and data
 
