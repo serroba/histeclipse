@@ -83,6 +83,7 @@ import {
 import { bodiesSeen, mountMoment, namedPlace, observerOf, placeName } from './features/moment';
 import { mountLayersPanel } from './features/layersPanel';
 import { mountExplore } from './features/explore';
+import { mountTimelineScale } from './features/timelineScale';
 import {
   createNotices,
   createPanels,
@@ -464,6 +465,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
       ...telescopeList.elements,
     ],
   });
+  const timelineScale = mountTimelineScale(bottom);
   mountDiscover(welcome.root, store, opener);
   parsed.warnings.forEach((warning) => {
     notify(warning);
@@ -566,12 +568,10 @@ export async function startApp(root: HTMLElement): Promise<void> {
   /** Away from Earth (or at Earthrise, #1465): Earth's own bits rest, and the body in view shows. */
   function showBody(state: ViewState): void {
     const away = awayFromEarth(state);
-    bottom.dataset['away'] = String(away || state.view === 'earthrise');
+    timelineScale.render(state);
     cycle.show(state);
     launches.show(state);
     days.render(state.time.date.year);
-    // The Moon keeps the year's eclipses; Earth's other timelines rest there too (#329).
-    bottom.dataset['body'] = state.focus;
     hudActions.hidden = away;
     bodies.show(state);
   }
