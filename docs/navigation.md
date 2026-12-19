@@ -375,6 +375,6 @@ action. Forward returns to the view. A new query or dismissing the restored resu
 that shortcut. The page keeps the query in memory. Only a numeric marker goes into the
 prior history entry. Reloading or sharing a view leaves the search behind.
 
-`e2e/discovery.spec.ts` covers switching from the dinosaur journey to general extinctions,
+`e2e/searchViews.spec.ts` covers switching from the dinosaur journey to general extinctions,
 the historical views, Back and Forward, Papers and finding Chicxulub when the passage
 index is unavailable.
