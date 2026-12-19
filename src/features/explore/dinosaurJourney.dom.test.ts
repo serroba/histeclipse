@@ -67,8 +67,22 @@ it('leaves the habitat at the fossil, then separates play, evidence and the retu
   button('Evidence').click();
   expect(pick.mock.calls).toEqual([['extinction:watch:chicxulub'], ['extinction:chicxulub']]);
   const back = vi.spyOn(history, 'back').mockImplementation(() => undefined);
-  button('Back to fossil').click();
+  button('Back to fossil · T. rex · 70 Ma').click();
   expect(back).toHaveBeenCalledOnce();
+});
+
+it('leads from the general dinosaur map into either stop and labels the return by age', () => {
+  const { button, journey, params } = mount('?explore=age-of-dinosaurs');
+  expect(journey.root.textContent).toContain('Choose a number');
+  expect(journey.root.hasAttribute('data-active')).toBe(true);
+  button('Chicxulub impact').click();
+  expect(params().get('ma')).toBe('66');
+  expect(button('Back to dinosaur map · 68 Ma')).toBeDefined();
+  const map = mount('?explore=age-of-dinosaurs');
+  map.button('Find T. rex').click();
+  expect(map.params().get('finds')).toBe('dinosaurs:38613');
+  expect(document.activeElement).toBe(map.button('Temperature'));
+  expect(mount('?explore=age-of-dinosaurs&ma=100&layers=fossils').journey.root.hidden).toBe(true);
 });
 
 it('offers a fresh start from a direct link and a dated way back after scrubbing away', () => {
@@ -92,6 +106,8 @@ it('keeps a different dinosaur selected when visiting its climate', () => {
   button('Temperature').click();
   expect(params().get('ma')).toBe('69.1');
   expect(params().get('finds')).toBe('dinosaurs:54533~1');
+  button('Chicxulub impact').click();
+  expect(button('Back to fossil · 69.1 Ma').textContent).not.toContain('T. rex');
 });
 
 it('keeps evidence in the journey and clears it on leaving the impact', () => {

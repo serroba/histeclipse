@@ -8,9 +8,23 @@
   /* Above the cards and the time bar, which it covered where they share columns (#1614). */
   max-height: calc(100vh - 40px - var(--free-bottom, 0px));
   margin: 0;
-  overflow: auto;
+  overflow: hidden;
   /* Opaque: labels and the year bar would read through a see-through sheet. */
   background: rgb(10 16 32);
+}
+
+.explore-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.explore-dialog .famous-header {
+  gap: 6px;
+  padding: 8px 6px 6px 16px;
+}
+
+.explore-dialog h2 {
+  margin-right: auto;
 }
 
 .explore-open[aria-expanded='true'] {
@@ -18,23 +32,46 @@
   color: var(--ink);
 }
 
-.explore-topics {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 4px 18px 10px;
+.explore-topics:not([hidden]),
+.catalogue-ranges:not([hidden]) {
+  display: grid;
+  grid-auto-flow: column;
+  gap: 4px;
+  padding: 4px 12px 10px;
+  border-bottom: 1px solid var(--panel-border);
 }
 
-.explore-topic {
-  min-height: 36px;
-  padding: 0 14px;
+.explore-topic,
+.catalogue-ranges button,
+.explore-search,
+.explore-index {
+  min-height: 40px;
+  padding: 0 6px;
   border: 1px solid var(--panel-border);
-  border-radius: 18px;
+  border-radius: 20px;
   background: transparent;
   color: var(--ink-muted);
   font: inherit;
   font-size: 14px;
   cursor: pointer;
+}
+
+.explore-search,
+.explore-index {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-inline: 11px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.explore-index {
+  color: var(--accent);
+}
+
+.catalogue-ranges {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
 .explore-topic[aria-selected='true'] {
@@ -43,10 +80,50 @@
   color: var(--ink);
 }
 
-.explore-list {
+.explore-list,
+.catalogue-list {
+  position: relative;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
   margin: 0;
-  padding: 0 18px;
+  padding: 0 18px 12px;
   list-style: none;
+}
+
+.catalogue-list li + li {
+  border-top: 1px solid var(--panel-border);
+}
+
+.catalogue-list button {
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  padding: 10px 0;
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  color: var(--ink);
+  background: none;
+  border: none;
+  cursor: pointer;
+  outline-offset: -2px;
+}
+
+.catalogue-list small {
+  display: block;
+  margin-top: 3px;
+  color: var(--ink-muted);
+  line-height: 1.35;
+}
+
+.catalogue-list button:is(:hover, :focus-visible),
+.catalogue-list button > :last-child,
+.explore-dialog :is(.explore-topic, .catalogue-ranges button, .explore-search):hover {
+  color: var(--accent);
 }
 
 .explore-item {
@@ -105,30 +182,35 @@
   cursor: pointer;
 }
 
-.explore-search {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  width: calc(100% - 36px);
-  min-height: 44px;
-  margin: 8px 18px 16px;
-  padding: 0 14px;
-  border: 1px solid var(--panel-border);
-  border-radius: 22px;
-  background: transparent;
-  color: var(--ink-muted);
-  font: inherit;
-  font-size: 14px;
-  cursor: pointer;
-}
-
 @media (max-width: 600px) {
   .famous-dialog.explore-dialog {
     inset: auto 0 0;
     width: 100%;
-    max-height: 88vh;
+    max-height: 88dvh;
     border-radius: 18px 18px 0 0;
     padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .explore-dialog
+    button:is(.explore-topic, .explore-index, .explore-search, .catalogue-ranges button) {
+    min-height: 44px;
+    border-radius: 22px;
+  }
+}
+
+@media (max-width: 370px) {
+  .explore-topic {
+    font-size: 13px;
+    padding-inline: 2px;
+  }
+
+  .explore-search,
+  .explore-index {
+    padding-inline: 8px;
+  }
+
+  .explore-search .icon {
+    display: none;
   }
 }
 

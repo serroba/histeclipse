@@ -51,7 +51,7 @@ const ECLIPSE_OF_THALES: Destination = {
 export const TYRANNOSAURUS: Destination = {
   id: 'tyrannosaurus',
   label: 'From T. rex to the impact',
-  topics: ['life'],
+  topics: ['life', 'earth'],
   description:
     'Lift Tyrannosaurus from a fossil site to see its family. Explore the climate, then follow the asteroid impact at Chicxulub.',
   questions: ['Why did the non-avian dinosaurs disappear?'],
@@ -70,7 +70,7 @@ export const TYRANNOSAURUS: Destination = {
 export const CHICXULUB: Destination = {
   id: 'chicxulub',
   label: 'The Chicxulub impact',
-  topics: ['earth'],
+  topics: ['earth', 'life'],
   description:
     'Travel to the impact site 66 million years ago. Play the impact and its aftermath, then inspect the evidence for the extinction.',
   questions: ['What happened when the asteroid hit Earth?'],
@@ -78,6 +78,19 @@ export const CHICXULUB: Destination = {
   body: 'earth',
   frame: { kind: 'ma', from: 67, to: 65 },
   view: 'ma=66&scale=all&layers=extinctions&cam=25.3560,-71.0100,3.20',
+};
+
+export const DINOSAUR_MAP: Destination = {
+  id: 'age-of-dinosaurs',
+  label: 'The age of dinosaurs',
+  topics: ['life'],
+  description:
+    'Explore Earth 68 million years ago. The map groups fossils of dinosaurs and their neighbours from the interval between 70 and 65 million years ago.',
+  questions: ['Where have the last dinosaurs been found?'],
+  body: 'earth',
+  frame: { kind: 'ma', from: 80, to: 66 },
+  // The map bins by younger boundary. Exactly 70 Ma selects the empty 75–70 Ma bin.
+  view: 'ma=68&scale=all&layers=fossils&cam=40.0000,-100.0000,3.00',
 };
 
 export const DESTINATIONS: readonly Destination[] = [
@@ -173,6 +186,8 @@ export const DESTINATIONS: readonly Destination[] = [
     frame: { kind: 'years', from: 1970, to: 2025 },
     view: 'cam=-60.0000,40.0000,3.40&layers=ozone&t=2006-09-22T12:00Z',
   },
+  TYRANNOSAURUS,
+  CHICXULUB,
   {
     id: 'human-origins',
     label: 'Human origins',
@@ -241,19 +256,7 @@ export const DESTINATIONS: readonly Destination[] = [
     frame: { kind: 'ma', from: 300, to: 180 },
     view: 'ma=250&scale=all&layers=plates&cam=0.0000,20.0000,3.00',
   },
-  TYRANNOSAURUS,
-  CHICXULUB,
-  {
-    id: 'age-of-dinosaurs',
-    label: 'The age of dinosaurs',
-    topics: ['life'],
-    description:
-      'The last dinosaurs, 70 million years ago: where their fossils and their neighbours’ have been found and recorded.',
-    questions: ['Where have the last dinosaurs been found?'],
-    body: 'earth',
-    frame: { kind: 'ma', from: 80, to: 66 },
-    view: 'ma=70&scale=all&layers=fossils&cam=40.0000,-100.0000,3.00',
-  },
+  DINOSAUR_MAP,
   {
     id: 'last-ice-age',
     label: 'The last ice age',
