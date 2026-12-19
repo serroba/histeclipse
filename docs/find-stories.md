@@ -6,6 +6,28 @@ A story of finds (the feathered animals, the flowering plants, the trees) marks 
 
 Open **My journey** in the Life catalogue or the tree to revisit a branch, specimen or Snowball Earth excursion. The tab keeps up to 24 recent stops. Moving through time on the same branch updates its latest stop. Choose up to six stops and select **Create link** to share them in visit order. The link omits observer coordinates. **Clear journey** removes the tab’s list.
 
+## Following a question across stories
+
+From Earth, open **Discover** and choose **What can a horse tooth tell us?** In the fossil reader, **Related** takes you to the questions. The starting point is the Sheep Creek horse in Nebraska at 17 Ma. Each choice names the age it will take you to.
+
+- **Were grasses already growing here?** The Monroe Creek Canyon samples (23 and 24 Ma, shown at 23.5 Ma) preserve tiny silica structures from plants. They give evidence of grasses in the region before this horse lived. They cannot establish what this individual ate or why tall crowns evolved.
+- **How can we tell what horses ate?** At Optima in Oklahoma (6.6 Ma), carbon measured in tooth enamel gives evidence of diet in different horses. Compare the authors’ interpretation and its limits on the card.
+
+Both records link to the Sheep Creek horse at its displayed age. Browser Back restores the previous visit, including a cursor set away from the displayed age. The three records have separate sources. They are comparisons across time and place, with no claim of direct descent.
+
+## Life through time review (#1799)
+
+These are checks a reviewer can repeat on phone and desktop. The browser scenarios document supported paths. They cannot tell us what a first-time visitor understood.
+
+| Issues       | Working path and evidence                                                                                                                                                                     | What to check before closing                                                                                                                                   |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| #1805, #1814 | In `e2e/findCrossings.spec.ts`, follow the Berlin feathers to wing bones, compare early limbs with a whale, and visit Crayssac or Blue Beach. The tests cover a missing destination and Back. | Compare whether readers notice a contemporary site versus a jump to a dated alternative. Ask what the dates imply about the animals meeting.                   |
+| #1806, #1807 | `e2e/lineages.spec.ts` follows a specimen to its genus and back. `src/features/findBranches.ts` distinguishes reviewed genus matches, disputed assignments and proposed synonyms.             | Check the route for a taxon outside the four fans. Unreviewed names cannot safely identify the same specimen across collections.                               |
+| #1808, #1809 | `e2e/comparison.spec.ts` shares ordered story tracks. `e2e/organismPair.spec.ts` compares a bird and bat with no shared recorded interval, then two bats, and resumes a single tree.          | Ask readers to explain a gap and the difference between a shared structure and independent flight. Check their interpretation of local versus global evidence. |
+| #1810, #1811 | `e2e/depthTree.spec.ts` and `e2e/unfold.spec.ts` exercise the fan, 3D branches, the same Earth, fossil gaps, phone rotation and reduced motion.                                               | Compare the same task in both views with readers. Check graphics failure recovery and the cost of entering 3D on a real phone.                                 |
+| #1812        | `e2e/lifeJourney.spec.ts` restores a specimen and opens a selected flat Earth stop in a fresh tab.                                                                                            | Repeat with a missing stop and storage disabled. Check Forward after a detour.                                                                                 |
+| #1813        | Start with the bird journey in `e2e/birdJourney.spec.ts`, then let the reader choose another path without prompting.                                                                          | Record first attempts and follow-up observations separately. Ask what the reader inferred about ancestry and how they found their way back.                    |
+
 ## What a new story needs
 
 1. **Its finds, with literal ids.** Write them `as const satisfies readonly MyFind[]` in a private array, and export the ids' type and the typed list:
