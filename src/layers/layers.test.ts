@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { SCALES } from '../astro/distanceScale';
 import { WHYS } from '../sources/content';
 import { LAYER_GROUPS, layerEntry, LAYERS } from './layers';
 
@@ -19,6 +20,30 @@ describe('the layers', () => {
       expect(choice.label, choice.id).not.toBe('');
       expect(choice.about, choice.id).not.toBe('');
       expect(choice.reach, choice.id).not.toBe('');
+    }
+  });
+
+  it('has each layer declare the scales it draws at (#1914), each once, nearest first', () => {
+    for (const choice of choices) {
+      expect(choice.scales.length, choice.id).toBeGreaterThan(0);
+      const order = choice.scales.map((scale) => SCALES.indexOf(scale));
+      expect(order, choice.id).toEqual([...new Set(order)].sort((a, b) => a - b));
+    }
+  });
+
+  it('keeps Earth’s own layers to Earth close up, and the sky’s to where they are seen', () => {
+    const at = (id: string) => choices.find((choice) => choice.id === id)?.scales;
+    expect(at('temperature')).toEqual(['surface']);
+    expect(at('fossils')).toEqual(['surface']);
+    expect(at('orbits')).toEqual(['local', 'solar']);
+    expect(at('asteroids')).toEqual(['solar']);
+    expect(at('milkyWay')).toEqual(['galaxy']);
+    // Something draws at every scale.
+    for (const scale of SCALES) {
+      expect(
+        choices.some((choice) => choice.scales.includes(scale)),
+        scale,
+      ).toBe(true);
     }
   });
 

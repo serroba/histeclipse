@@ -11,6 +11,7 @@ export const milkyWay = layer({
   about:
     'Our Galaxy seen face on beside the globe: its spiral arms where the parallaxes of young stars trace them, the long bar across the centre, Sagittarius A* at the middle, and the Sun some 26,600 light-years out, in the Local arm. In deep time, the Sun’s orbit and where on it the Sun was then. Tap an arm for its name.',
   spans: ['years', 'ice', 'all', 'eons'],
+  scales: ['galaxy'],
   reach:
     'The Galaxy as it is today; its arms beyond the centre are not mapped. In deep time, where the Sun was on a steady circle round the centre, back to its birth 4.6 billion years ago; where the arms were then is not known.',
   // A spiral round a centre, a dot for the Sun out on it.

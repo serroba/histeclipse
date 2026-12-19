@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
+import { SCALES, scaleAt } from '../astro/distanceScale';
 import { HORIZON } from '../astro/expansion';
+import { BODY_RADIUS } from '../globe/bodyRadius';
 import {
   CAMERA_DISTANCE_RANGE,
   defaultViewState,
   nearestDistance,
+  BODIES,
   type Body,
 } from '../state/viewState';
 import {
@@ -162,5 +165,40 @@ describe('the rail for the view', () => {
     const earth = { ...base, view: 'free' as const, focus: 'earth' as const };
     expect(railView(earth, true)?.near).toBe(1.008);
     expect(railView(earth, false)?.near).toBe(1.05);
+  });
+});
+
+describe('the rail’s stops and the view’s scales (#1914)', () => {
+  it('puts each of Earth’s stops well inside one scale', () => {
+    const scales = stopsFor(earth).map((stop) => [stop.label, scaleAt(stop.distance, 1)]);
+    expect(scales).toEqual([
+      ['Earth', 'surface'],
+      ['Moon', 'local'],
+      ['Planets', 'solar'],
+      ['Saturn', 'solar'],
+      ['Kuiper belt', 'solar'],
+      ['Milky Way', 'galaxy'],
+      ['Local Group', 'galaxy'],
+      ['Virgo', 'galaxy'],
+      ['Cosmic web', 'galaxy'],
+      ['Observable universe', 'galaxy'],
+    ]);
+    // Away from a boundary: the scale before does not change a stop's.
+    for (const stop of stopsFor(earth)) {
+      for (const before of SCALES) {
+        expect(scaleAt(stop.distance, 1, before), stop.label).toBe(scaleAt(stop.distance, 1));
+      }
+    }
+  });
+
+  it('starts every body’s rail close up and only goes outward', () => {
+    for (const body of BODIES) {
+      const radius = BODY_RADIUS[body];
+      const order = stopsFor(rail(body)).map((stop) =>
+        SCALES.indexOf(scaleAt(stop.distance, radius)),
+      );
+      expect(order[0], body).toBe(0);
+      expect(order, body).toEqual([...order].sort((a, b) => a - b));
+    }
   });
 });

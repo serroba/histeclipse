@@ -6,6 +6,7 @@ export const sealevel = layer({
   summary: 'Sea level through time, as each reconstruction has it.',
   about: 'Sea level through time, as each reconstruction has it, on a chart.',
   spans: ['ice', 'all', 'eons'],
+  scales: ['surface'],
   reach: 'Reconstructions in deep time.',
   // A tide gauge's scale beside the water, rising.
   icon: [

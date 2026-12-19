@@ -8,6 +8,7 @@ export const humans = layer({
   about:
     'Dated finds of our species and its relatives, with competing dates side by side, and dispersal models.',
   spans: ['ice'],
+  scales: ['surface'],
   reach: 'Finds of the last few hundred thousand years.',
   // The earliest Homo sapiens, Jebel Irhoud's 281–349 ka (Hublin et al. 2017), as the
   // milestone has it.
