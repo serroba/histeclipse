@@ -1,4 +1,6 @@
 // @vitest-environment happy-dom
+import { BufferAttribute, BufferGeometry, Points } from 'three';
+import { frames } from './fieldStars';
 import { expect, it, vi } from 'vitest';
 import { volume } from './cloud';
 import { particles } from './projection';
@@ -42,3 +44,39 @@ it('redraws when an image loads late and ignores events after disposal', async (
     if (!cancelled) model.dispose();
   }
 });
+
+it.each([
+  ['carina', 3620, 'NGC 3324', 0.481147, 0.365036],
+  ['lagoon', 367, 'Herschel 36', 0.429527, 0.575524],
+  ['pillars', 882, undefined, 0, 0],
+] as const)(
+  'registers the %s infrared field to the telescope view',
+  async (id, count, name, u, v) => {
+    const cloud = await volume(id);
+    const model = particles(cloud, id, document.createElement('img'));
+    const stars = model.atmosphere.children[0];
+    if (!(stars instanceof Points)) throw new Error('Missing catalogue layer');
+    const geometry: unknown = stars.geometry;
+    if (!(geometry instanceof BufferGeometry)) throw new Error('Missing source geometry');
+    const position: unknown = geometry.getAttribute('position');
+    if (!(position instanceof BufferAttribute)) throw new Error('Missing source positions');
+    expect(position.count).toBe(count);
+    const f = frames[id];
+    for (let i = 0; i < count; i++) {
+      const x = position.getX(i),
+        y = position.getY(i),
+        z = position.getZ(i);
+      const a = f.x + (x * f.z) / (1 - z / 3.12),
+        b = f.y + (y * f.w) / (1 - z / 3.12);
+      if (i === 0 && name) {
+        expect(a).toBeCloseTo(u, 4);
+        expect(b).toBeCloseTo(v, 4);
+        const marker = cloud.landmarks.find((tag) => tag.name === name);
+        expect(Array.from(new Float32Array(marker?.at ?? []))).toEqual([x, y, z]);
+      }
+      if (Math.min(a, b) < -0.00001 || Math.max(a, b) > 1.00001 || !Number.isFinite(a + b))
+        throw new Error('Source beyond field');
+    }
+    model.dispose();
+  },
+);

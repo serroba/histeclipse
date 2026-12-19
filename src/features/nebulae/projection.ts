@@ -6,20 +6,12 @@ import {
   Points,
   ShaderMaterial,
   Texture,
-  Vector4,
 } from 'three';
 import { sky, turbulence } from './sky';
 import type { Cloud } from './cloud';
 import type { Nebula } from './catalogue';
 
-// UV of the model origin (bottom-left convention), then UV per world unit.
-// Approximate registration against the published fields, not an astrometric fit.
-const frames = {
-  carina: new Vector4(0.466, 0.427, 0.148, 0.238),
-  lagoon: new Vector4(0.427, 0.577, 0.46, 0.39),
-  pillars: new Vector4(0.5, 0.5, 0.716, 0.414),
-};
-
+import { fieldStars, frames } from './fieldStars';
 const vertexShader = `
 attribute vec3 colour;
 attribute float diameter;
@@ -171,7 +163,9 @@ export function particles(
     loaded = { value: false };
   const texture = new Texture(photo);
   const noiseMap = turbulence();
-  const atmosphere = sky(id, texture, noiseMap);
+  const atmosphere = sky(texture, noiseMap);
+  const stars = fieldStars(id, cut, pixels);
+  atmosphere.add(stars);
   const uniforms = {
     noiseMap: { value: noiseMap },
     pixels,
@@ -218,7 +212,7 @@ export function particles(
     },
     dispose() {
       events.abort();
-      for (const layer of [gas, dust, atmosphere]) {
+      for (const layer of [gas, dust, stars, atmosphere]) {
         layer.material.dispose();
         layer.geometry.dispose();
       }

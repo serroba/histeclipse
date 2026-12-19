@@ -45,12 +45,12 @@ function information(item: Nebula, name: string, detail: string) {
         'p',
         {},
         item.model +
-          ' The front view projects telescope colours onto a 3D model. The surrounding stars, dust depth and hidden surfaces are illustrative. The cutaway hides the half facing the observer in the front view.',
+          ' The front view projects telescope colours onto a 3D model. Star directions come from the 2MASS infrared survey. Star depths, dust depth and hidden surfaces are illustrative. Stars in the field may lie outside the nebula. The cutaway hides the half facing the observer in the front view.',
       ),
       element(
         'p',
         {},
-        'Sky position · RA ' +
+        'Field centre · RA ' +
           item.ra +
           ' · Dec ' +
           item.dec +
@@ -62,6 +62,16 @@ function information(item: Nebula, name: string, detail: string) {
         'a',
         { href: item.page, target: '_blank', rel: 'noopener noreferrer' },
         'View the NASA release ↗',
+      ),
+      element('br', {}),
+      element(
+        'a',
+        {
+          href: 'https://irsa.ipac.caltech.edu/Missions/2mass.html',
+          target: '_blank',
+          rel: 'noopener noreferrer',
+        },
+        '2MASS · NASA/IPAC Infrared Science Archive ↗',
       ),
     ),
   ];

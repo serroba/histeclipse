@@ -9,7 +9,6 @@ import {
   RedFormat,
   LinearFilter,
 } from 'three';
-import type { Nebula } from './catalogue';
 
 // A small repeatable 3D noise field shared by gas and distant dust.
 export function turbulence(): Data3DTexture {
@@ -39,27 +38,9 @@ void main(){
 }`;
 const fragmentShader = `
 uniform sampler2D field;
-uniform float abundance;
 uniform highp sampler3D noiseMap;
 varying vec3 direction;
 
-float hash(vec3 p){
-  p=fract(p*.1031);
-  p+=dot(p,p.yzx+33.33);
-  return fract((p.x+p.y)*p.z);
-}
-float stars(vec3 p){
-  vec3 cell=floor(p);
-  float h=hash(cell);
-  vec3 jitter=vec3(hash(cell+13.),hash(cell+45.),hash(cell+76.));
-  vec3 d=fract(p)-.28-.44*jitter;
-  float power=hash(cell+108.);
-  float radius=dot(d,d);
-  float core=max(0.,1.-radius*(23.-10.*power));
-  float glow=max(0.,1.-radius*6.);
-  float strength=.38+power*power;
-  return step(1.-abundance,h)*strength*(core*core+.15*glow*glow);
-}
 float dust(vec3 p){
   return texture(noiseMap,p).r-.5;
 }
@@ -74,17 +55,13 @@ void main(){
   vec3 haze=textureLod(field,uv,6.5).rgb;
   vec3 sky=haze*(.14+.46*smoothstep(-.32,.51,folds)+.10*rim);
   sky*=1.+.29*dust(32.4*p)+.16*dust(65.3*p);
-  float sparkle=stars(n*185.)+.42*stars(n*310.);
-  sky+=sparkle*mix(vec3(.58,.76,1.),vec3(1.,.83,.61),hash(floor(n*45.)));
   gl_FragColor=vec4(sky,.8);
 }`;
 
 export function sky(
-  id: Nebula['id'],
   texture: Texture,
   noiseMap: Data3DTexture,
 ): Mesh<SphereGeometry, ShaderMaterial> {
-  const abundance = { carina: 0.24, pillars: 0.19, lagoon: 0.028 };
   const dome = new Mesh(
     new SphereGeometry(14, 48, 32),
     new ShaderMaterial({
@@ -96,7 +73,6 @@ export function sky(
       uniforms: {
         field: { value: texture },
         noiseMap: { value: noiseMap },
-        abundance: { value: abundance[id] },
       },
     }),
   );

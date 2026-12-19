@@ -1,3 +1,4 @@
+import { anchor } from './fieldStars';
 import type { Nebula } from './catalogue';
 
 type Triple = [number, number, number];
@@ -143,7 +144,7 @@ function folds(x: number, y: number, z: number) {
 
 // Cappa et al. report an expanding neutral shell around Gum 31.
 // Only its overall morphology is constrained here. Angles and knots are illustrative.
-function carina({ add, star, scatter, random, landmarks }: Field) {
+function carina({ add, scatter, random, landmarks }: Field) {
   for (let i = 0; i < 183000; i++) {
     const a = random() * 2 * Math.PI,
       b = random() * 2 - 1,
@@ -160,13 +161,13 @@ function carina({ add, star, scatter, random, landmarks }: Field) {
     add(x * radius * 1.15, y * radius, z * radius, color, power, 0.018);
     if (i % 4 === 0) add(x * radius, y * radius * 0.92, z * radius * 0.91, ice, 0.009, 0.049);
   }
-  for (let i = 0; i < 45; i++) star(scatter() * 0.12, scatter() * 0.1, scatter() * 0.1);
+
   landmarks.push(
     {
       name: 'NGC 3324',
       detail:
-        'The hot stars of this young cluster illuminate Gum 31. Their radiation ionizes gas inside the cavity. The points show the cluster schematically.',
-      at: [0, 0, 0],
+        'The hot stars of this young cluster illuminate Gum 31. Their radiation ionizes gas inside the cavity. The marker uses 2MASS J10372226-5837229 (RA 159.342773°, Dec −58.623047°) as a reference within the cluster.',
+      at: anchor('carina'),
     },
     {
       name: 'Gum 31 shell',
@@ -199,14 +200,14 @@ function lagoon({ add, star, scatter, random, landmarks }: Field) {
     const radius = 0.45 + 0.07 * f + 0.018 * scatter();
     add(x * radius, y * radius, b * radius + 0.12, b > 0 ? amber : ice, 0.071 + 0.043 * f, 0.015);
   }
-  star(0, 0, 0.12);
+  star(...anchor('lagoon'));
   add(0, 0, 0.12, ice, 0.11, 0.2);
   landmarks.push(
     {
       name: 'Herschel 36',
       detail:
-        'This hot young star illuminates the Hourglass region. Gas moving toward and away from us suggests a broken shell around it.',
-      at: [0, 0, 0.12],
+        'Herschel 36 (2MASS J18034033-2422427, RA 270.918055°, Dec −24.378540°) illuminates the Hourglass region. Gas moving toward and away from us suggests a broken shell around it.',
+      at: anchor('lagoon'),
     },
     {
       name: 'Molecular cloud',
@@ -219,7 +220,7 @@ function lagoon({ add, star, scatter, random, landmarks }: Field) {
 
 // Maximum samples, including inner haze and three layers per star.
 const budget = {
-  carina: 183000 + 183000 / 4 + 45 * 3,
+  carina: 183000 + 183000 / 4,
   lagoon: 108000 + 96000 + 4,
   pillars: 192000,
 };
