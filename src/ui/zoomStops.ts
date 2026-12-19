@@ -12,6 +12,7 @@ export interface PlacedStop {
   readonly distance: number;
   readonly priority?: number;
   readonly label: string;
+  readonly compactLabel?: string;
   readonly title: string;
   readonly at: number;
 }
@@ -53,14 +54,52 @@ export function mostCrowded(
   return crowded;
 }
 
+interface Anchor {
+  rail: number;
+  track: number;
+}
+
+/** The visible labels move apart on a short screen. Interpolate between their actual
+ * centres, in both directions, so the thumb and a tap beside a name agree. */
+function trackScale(points: Anchor[]) {
+  // The two ends are fixed, including when a nearby label is pushed to the very end.
+  const anchors = points.filter(
+    ({ rail, track }) => rail > 0 && rail < 1 && track > 0 && track < 1,
+  );
+  function interpolate(value: number, from: keyof Anchor, to: keyof Anchor) {
+    let left = { rail: 0, track: 0 };
+    let right = { rail: 1, track: 1 };
+    for (const point of anchors) {
+      if (point[from] >= value) {
+        right = point;
+        break;
+      }
+      left = point;
+    }
+    const share = (value - left[from]) / (right[from] - left[from]);
+    return left[to] + share * (right[to] - left[to]);
+  }
+  return {
+    toTrack: (rail: number) => interpolate(rail, 'rail', 'track'),
+    fromTrack: (track: number) => interpolate(track, 'track', 'rail'),
+  };
+}
+
 export interface ZoomStops {
+  readonly scale: ReturnType<typeof trackScale>;
   /** Draw these stops, for the body in focus. */
   place(stops: readonly PlacedStop[]): void;
   /** Mark the stop the view is at, or has passed on the way out. */
   mark(distance: number): void;
 }
 
-export function createZoomStops(track: HTMLElement, onZoom: (distance: number) => void): ZoomStops {
+export function createZoomStops(
+  track: HTMLElement,
+  onZoom: (distance: number) => void,
+  onLayout?: () => void,
+): ZoomStops {
+  const compact = window.matchMedia('(max-width: 600px) and (pointer: coarse)');
+  let scale = trackScale([]);
   let shown: { readonly stop: PlacedStop; readonly button: HTMLButtonElement }[] = [];
   /** Lay the labels out for the track's height: spread where they would overlap. */
   function layOut(): void {
@@ -89,14 +128,27 @@ export function createZoomStops(track: HTMLElement, onZoom: (distance: number) =
         : [];
     // Too short a track for the names apart even so, or none at all: the names fade, still
     // there for a screen reader (on a touch screen they are labels, not targets); the buttons stay.
-    track.toggleAttribute('data-crowded', height < LABEL_GAP * named.length);
+    const crowded = height < LABEL_GAP * named.length;
+    track.toggleAttribute('data-crowded', crowded);
+    const anchors: Anchor[] = [];
     for (const [k, { stop, button }] of named.entries()) {
       const top = tops.at(k);
+      if (stop.compactLabel !== undefined)
+        button.textContent = compact.matches ? stop.compactLabel : stop.label;
+      if (!crowded && top !== undefined) {
+        anchors.push({ rail: stop.at, track: top / height });
+      }
       button.style.top = top === undefined ? `${String(stop.at * 100)}%` : `${String(top)}px`;
     }
+    scale = trackScale(anchors);
+    onLayout?.();
   }
+  compact.addEventListener('change', layOut);
   new ResizeObserver(layOut).observe(track);
   return {
+    get scale() {
+      return scale;
+    },
     place(stops) {
       for (const { button } of shown) button.remove();
       shown = stops.map((stop) => {

@@ -12,6 +12,7 @@ export const temperature = layer({
   about:
     'The surface coloured by its temperature, model by model; over the years, global temperature under the slider.',
   spans: ['ice', 'all', 'eons', 'years'],
+  scales: ['surface'],
   reach:
     'Maps every 5 million years back 540 million years; on the ice ages, every 2,000 years; over the years, a chart of global temperature, not maps.',
   covers: { oldestMa: 540 },

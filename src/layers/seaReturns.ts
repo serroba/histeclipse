@@ -9,6 +9,7 @@ export const seaReturns = layer({
   about:
     'Reptiles, mammals and birds that went back to the sea, each return its own: ichthyosaurs, sauropterygians, mosasaurs, sea crocodiles and sea turtles, whales, sea cows, seals, desmostylians and a sloth, penguins and toothed diving birds. Each find is marked where the plates had it when it lived, and coloured by how far back to the sea it went. Tap one for what its paper says, and what is argued.',
   spans: ['all'],
+  scales: ['surface'],
   // Maiacetus, the mother whale and her foetus, about 47.5 million years ago.
   arrive: { ma: 47.5, label: 'Maiacetus' },
   reach: 'Finds from 250 to 7 million years ago.',

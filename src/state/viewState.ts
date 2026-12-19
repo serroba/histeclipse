@@ -136,13 +136,13 @@ export interface ViewState extends DisplayState, HistoryState, DeepState, Sheets
   readonly look: SkyLook;
 }
 
-// In the focused body's radii, capped in scene units at the same reach from Earth. At 3.6 ×
-// 10¹⁹ Earth radii (about 24 billion light-years) the nearby cosmic web fits in view. The scene's
-// camera sees four times as far (`scene.ts`).
+// In the focused body's radii, capped in scene units at the same reach from Earth. A virtual
+// camera 2.6 × 10²⁰ Earth radii away can frame our 46.2 billion light-year horizon with room
+// to spare at a 35° field of view. The scene's camera sees four times as far (`scene.ts`).
 // The nearest is Earth's, about 50 km up, where its tiles show the ground at 1.85 km a pixel
 // (#568); the other bodies, and Earth on graphics without its tiles, stop at `nearestDistance`.
 // A link names any distance in the range; the scene then holds it to what the device allows.
-export const CAMERA_DISTANCE_RANGE = { min: 1.008, max: 3.6e19 } as const;
+export const CAMERA_DISTANCE_RANGE = { min: 1.008, max: 2.6e20 } as const;
 
 /**
  * The nearest the camera comes to `body`, in its radii: Earth's tiles let it come closest where

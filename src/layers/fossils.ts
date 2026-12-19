@@ -8,6 +8,7 @@ export const fossils = layer({
   about:
     'Fossils of four groups of animals and three of plants from the Paleobiology Database, where they lay then.',
   spans: ['all'],
+  scales: ['surface'],
   reach: 'Counted by 5 million years over the last 540 million.',
   // A fish's skeleton, as it lies in the rock.
   icon: [

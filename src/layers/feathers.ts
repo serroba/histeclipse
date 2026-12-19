@@ -8,6 +8,7 @@ export const feathers = layer({
   about:
     'Fossils with feathers, or with evidence of them, from Jurassic animals to Miocene Australia. Marked where the plates had them when they lived; tap one for its evidence and museum or paper references.',
   spans: ['all'],
+  scales: ['surface'],
   // The first finds, in the Jurassic.
   arrive: { ma: 160, label: 'the Jurassic finds' },
   reach: 'Feathered finds from 168 million years ago to Miocene Australia.',

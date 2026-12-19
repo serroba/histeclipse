@@ -1,3 +1,4 @@
+import { retryUniverse } from '../../data/scientificSources';
 import type { Survey } from '../../data/survey';
 import type { Fetch } from '../../util/fetchJson';
 import { element } from '../../ui/dom';
@@ -9,6 +10,15 @@ interface SurveySky {
   update(key: string | null): Viewer | undefined;
   hit(x: number, y: number): boolean;
   hide(): void;
+}
+
+function retryButton(fetchJson: Fetch, load: () => Promise<void>) {
+  const retry = element('button', { type: 'button' }, 'Try again');
+  retry.onclick = () => {
+    retryUniverse(fetchJson);
+    void load();
+  };
+  return retry;
 }
 
 /** The map owns the camera. The inspector owns only the visible survey batch and its filters. */
@@ -25,6 +35,11 @@ export function surveySky(
   let generation = 0;
   let viewer: Viewer | undefined;
   let active = 'desi';
+  // A shared target already has its own marker. The overview's default
+  // selection only needs a marker while its details are open.
+  controls.addEventListener('toggle', () => {
+    if (active === 'desi' && viewer) invalidate();
+  });
   let overview: Promise<Survey> | undefined;
 
   function choose({ cosmos }: { cosmos: string }) {
@@ -53,10 +68,7 @@ export function surveySky(
       invalidate();
     } catch {
       if (token !== generation) return;
-      const retry = element('button', { type: 'button' }, 'Try again');
-      retry.onclick = () => {
-        void load();
-      };
+      const retry = retryButton(fetchJson, load);
       title.textContent = 'DESI survey';
       controls.open = true;
       host.replaceChildren(

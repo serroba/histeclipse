@@ -146,8 +146,7 @@ export function neighbourSky(
       // Drop unresolved neighbours when they merge with home. Never displace a point.
       if (
         !selected &&
-        (distance > 2e18 ||
-          item.distanceMly > rangeMly * 2 ||
+        (item.distanceMly > rangeMly * 2 ||
           (origin && Math.hypot(point.x - origin.x, point.y - origin.y) < 10))
       )
         continue;

@@ -281,7 +281,7 @@ describe('parseViewState', () => {
     expect(serializeViewState(parseViewState('', NOW).state)).not.toContain('focus=');
   });
 
-  it.each([3.6e14, 1.6e16, 3.3e17, 3.3e19, 3.6e19])(
+  it.each([3.6e14, 1.6e16, 3.3e17, 3.3e19, 3.6e19, 2.6e20])(
     'round trips a camera %d radii out',
     (distance) => {
       const { state } = parseViewState(`cam=30,31,${String(distance)}`, NOW);
@@ -634,7 +634,7 @@ describe('parseViewState', () => {
     ['loc=1,2,3', 'loc', 'expected 2'],
     ['loc=1,', 'loc', 'is not a number'],
     ['cam=0,0,0.5', 'cam', 'distance must be between'],
-    ['cam=0,0,1e20', 'cam', 'distance must be between'],
+    ['cam=0,0,3e20', 'cam', 'distance must be between'],
     ['layers=lunar,clouds', 'layers', 'unknown layer'],
     ['view=sideways', 'view', 'unknown view'],
     ['focus=sedna', 'focus', 'unknown focus'],

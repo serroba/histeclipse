@@ -5,6 +5,7 @@
  * drawn is its feature's, in `src/features`.
  */
 
+import type { Scale } from '../astro/distanceScale';
 import type { BoundaryId } from '../data/planetaryBoundaries';
 import type { Span } from '../deepTime/scale';
 import type { WhyId } from '../sources/registry';
@@ -24,6 +25,11 @@ export interface LayerEntry<Id extends string = string> {
   readonly about: string;
   /** The spans of time it draws on. */
   readonly spans: readonly Span[];
+  /**
+   * The scales of distance it draws at (#1914): Earth's own layers close to it, the Solar
+   * System's across it, the Galaxy's out there.
+   */
+  readonly scales: readonly Scale[];
   /** How far its data reaches, said where it draws nothing. */
   readonly reach: string;
   /** Where going to its span lands, when somewhere is better than the span's present end. */

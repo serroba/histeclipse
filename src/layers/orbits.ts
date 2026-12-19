@@ -8,6 +8,7 @@ export const orbits = layer({
   about:
     'The paths of Earth and the seven other planets around the Sun, Mercury to Neptune, drawn when the view is far out or on the Sun or a planet.',
   spans: ['years'],
+  scales: ['local', 'solar'],
   reach: 'In the years, seen from far out.',
   // A tilted orbit round the Sun, a planet on it.
   icon: [

@@ -1,7 +1,6 @@
 import * as v from 'valibot';
 import { CatalogError, type Fetch } from '../util/fetchJson';
-import { openRelease } from './releaseFile';
-import providers from './scientificProviders.json' with { type: 'json' };
+import { openUniverse } from './scientificSources';
 
 // TARGETID is wider than a JavaScript safe integer. Never convert it to a number.
 const galaxy = v.strictTuple([
@@ -72,9 +71,60 @@ function detail({ id, sky, depth, count }: Tile) {
   });
 }
 
+// Rounding the published angles and redshift can reach an upper endpoint.
+function positions(min: number, max: number, limit: number) {
+  return v.pipe(
+    v.array(
+      v.strictTuple([
+        v.pipe(v.number(), v.minValue(0), v.maxValue(360)),
+        v.pipe(v.number(), v.minValue(-90), v.maxValue(90)),
+        v.pipe(v.number(), v.minValue(min), v.maxValue(max)),
+      ]),
+    ),
+    v.minLength(1),
+    v.maxLength(limit),
+  );
+}
+const totalCount = v.pipe(v.number(), v.integer(), v.minValue(1));
+const context = v.pipe(
+  v.strictObject({
+    schemaVersion: v.literal(1),
+    sources: v.strictTuple([v.literal('desiDR1'), v.literal('hecateV2')]),
+    total: totalCount,
+    rows: positions(0.01, 0.4, 16384), // measured redshift
+    local: v.strictObject({ total: totalCount, rows: positions(1, 44, 4096) }), // Mpc
+  }),
+  v.check(({ rows, total, local }) => rows.length <= total && local.rows.length <= local.total),
+);
+export type GalaxyContext = v.InferOutput<typeof context>;
+
+/** The wider sample carries positions only. Identifiable targets live in the strip. */
+export async function loadGalaxyContext(fetchJson: Fetch): Promise<GalaxyContext> {
+  const read = await openUniverse(fetchJson);
+  return read('context', context);
+}
+
+const deep = v.pipe(
+  v.strictObject({
+    ...header,
+    total: totalCount,
+    rows: positions(0.4, 0.8, 4096),
+    quasars: v.strictObject({ total: totalCount, rows: positions(0.8, 3.5, 8192) }),
+  }),
+  v.check(
+    ({ rows, total, quasars }) => rows.length <= total && quasars.rows.length <= quasars.total,
+  ),
+);
+export type DeepContext = v.InferOutput<typeof deep>;
+
+export async function loadDeepContext(fetchJson: Fetch): Promise<DeepContext> {
+  const read = await openUniverse(fetchJson);
+  return read('deep', deep);
+}
+
 /** Fetch a small overview, then only the requested sky and redshift window. */
 export async function loadSurvey(fetchJson: Fetch): Promise<Survey> {
-  const read = await openRelease(fetchJson, 'universe', providers.universe);
+  const read = await openUniverse(fetchJson);
   const { total, rows, tiles } = await read('survey', overview);
   return {
     total,
