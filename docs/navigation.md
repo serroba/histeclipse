@@ -436,3 +436,22 @@ personal locations and unselected stops stay out of the link.
 The comparisons reopen with their usual framing. Manual sky pans, the tracked body,
 speed, direction, the impact animation's elapsed time and paper reading position are
 outside the saved view. The cross-subject routes are in `e2e/sharedJourney.spec.ts`.
+
+## 18. Follow a study into the simulator and back (#1869, #1872)
+
+Search for **Impact craters**, open **Connections**, choose **Find path** and enter
+**dinosaurs**. The five stops include two papers. On a phone, **Tools** reveals the
+search field and graph views. **Expand details** makes space for the selected
+study. Collapse it to use the camera buttons again. Opening a citation, expanding
+the inspector or using Tools pauses the path.
+
+At **Mass extinctions**, choose **See in simulator**. This opens the general
+extinctions view at 251.9 Ma. Use **← Connections 3 / 5 · Mass extinctions** in the
+evidence panel or on Earth to resume the same step. Browser Back also returns to
+the graph when the visit created a history entry. Forward revisits the simulator.
+The graph keeps its camera, expanded text, reading position and source button.
+Playback stays paused.
+
+The return uses the graph already in this page. Reloading a simulator link opens
+the simulator directly, without the graph or the search text. External publications
+open separately. Browser coverage is in `e2e/connections.spec.ts`.
