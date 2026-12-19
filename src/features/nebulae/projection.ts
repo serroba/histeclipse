@@ -1,0 +1,190 @@
+import {
+  AdditiveBlending,
+  BufferAttribute,
+  BufferGeometry,
+  NormalBlending,
+  Points,
+  ShaderMaterial,
+  Texture,
+  Vector4,
+} from 'three';
+import type { Cloud } from './cloud';
+import type { Nebula } from './catalogue';
+
+// UV of the model origin (bottom-left convention), then UV per world unit.
+// Approximate registration against the published fields, not an astrometric fit.
+const frames = {
+  carina: new Vector4(0.466, 0.427, 0.148, 0.238),
+  lagoon: new Vector4(0.427, 0.577, 0.46, 0.39),
+  pillars: new Vector4(0.5, 0.5, 0.716, 0.414),
+};
+
+const vertexShader = `
+attribute vec3 colour;
+attribute float diameter;
+uniform float pixels;
+uniform bool surround;
+uniform bool cut;
+varying vec3 tint;
+varying vec3 centre;
+varying float width;
+void main(){
+  vec4 eye=modelViewMatrix*vec4(position,1.);
+  gl_Position=projectionMatrix*eye;
+  if ((cut && position.z>0.) || (surround && (cut || normalize(cameraPosition).z<=.87))) {
+    gl_Position=vec4(2.,2.,2.,1.);
+    gl_PointSize=1.;
+    return;
+  }
+  float size=diameter*pixels/max(.01,-eye.z);
+  gl_PointSize=clamp(size,1.5,80.);
+  width=gl_PointSize*(-eye.z)/pixels;
+  centre=position;
+  tint=colour*min(1.,size*size/(gl_PointSize*gl_PointSize))*smoothstep(.035,.22,-eye.z);
+}`;
+
+// Reproject each fragment of the splat through the fixed reference camera.
+// This preserves small stars at high zoom. The current camera only sets the
+// orientation of the splat, so texture coordinates stay anchored during orbit.
+const fragmentShader = `
+uniform sampler2D field;
+uniform bool cut;
+uniform vec4 frame;
+uniform bool loaded;
+uniform bool surround;
+varying vec3 tint;
+varying vec3 centre;
+varying float width;
+void main(){
+  vec2 p=(gl_PointCoord-.5)*vec2(2.,-2.);
+  float soft=max(0.,1.-dot(p,p));
+  if(soft<=0.) discard;
+  float peak=max(tint.r,max(tint.g,tint.b));
+  if(!loaded){
+    gl_FragColor=vec4(tint,peak)*soft*soft;
+    return;
+  }
+  vec3 world=centre+(vec3(p,0.)*mat3(viewMatrix))*(width*.5);
+  vec2 uv=frame.xy+world.xy*frame.zw/(1.-world.z/3.12);
+  vec2 edge=min(uv,1.-uv);
+  float inside=smoothstep(.0,.13,min(edge.x,edge.y));
+  float facing=normalize(cameraPosition).z;
+  float front=smoothstep(.72,1.,facing);
+  float oblique=smoothstep(.0,.12,1.-facing);
+  vec3 photo=texture2D(field,uv,(surround ? 5.6 : 1.6)*oblique).rgb;
+  float a;
+  vec3 rgb;
+  if(surround){
+    float taper=1.-smoothstep(.23,.58,length(uv-.5));
+    taper*=smoothstep(.87,1.,facing);
+    a=soft*soft*peak*inside*taper*front*front;
+    rgb=photo*(1.-.85*oblique);
+  }else{
+    float weight=inside*(.62+.38*front)*(cut ? .42 : 1.);
+    vec3 lit=tint/max(.001,peak)*(.32+.48*smoothstep(.01,.12,peak));
+    rgb=mix(lit,photo,weight);
+    if(peak>1.) rgb=vec3(1.,.97,.9);
+    a=soft*min(1.,peak*(2.6+2.4*front)+.01);
+  }
+  gl_FragColor=vec4(rgb*a,a);
+}`;
+
+// A diffuse, folded volume surrounding the main structures. Vary its depth
+// coherently so nearby knots move together while orbiting.
+function surroundings(id: Nebula['id']) {
+  // Jitter one sample per cell. Even coverage lets us use smaller splats.
+  const columns = 256,
+    rows = 250;
+  const count = columns * rows;
+  const xyz = new Float32Array(count * 3),
+    rgb = new Float32Array(count * 3),
+    sizes = new Float32Array(count);
+  let seed = 31;
+  const random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  for (let i = 0; i < count; i++) {
+    const x = (2 * ((i % columns) + random())) / columns - 1,
+      y = (2 * (Math.floor(i / columns) + random())) / rows - 1;
+    const r = Math.hypot(x, y);
+    const fold = Math.sin(7 * x + Math.cos(5 * y)) * Math.cos(6 * y - 2 * x);
+    const z = -0.68 + 0.28 * fold + 0.36 * (random() - 0.5);
+    const span = id === 'carina' ? 1.76 : 1.44;
+    const scale = span * (1 - z / 3.12);
+    xyz.set([x * scale, y * scale, z], 3 * i);
+    const strength = Math.min(1, Math.max(0, (1 + 0.05 * fold - r) * 3));
+    rgb.fill(0.83 * strength, 3 * i, 3 * i + 3);
+    sizes[i] = 0.036 * scale;
+  }
+  return { xyz, rgb, sizes };
+}
+
+function geometry({ xyz, rgb, sizes }: Omit<Cloud, 'landmarks'>) {
+  const data = new BufferGeometry();
+  data.setAttribute('position', new BufferAttribute(xyz, 3));
+  data.setAttribute('colour', new BufferAttribute(rgb, 3));
+  data.setAttribute('diameter', new BufferAttribute(sizes, 1));
+  return data;
+}
+
+export function particles(
+  cloud: Cloud,
+  id: Nebula['id'],
+  photo: HTMLImageElement,
+): {
+  gas: Points;
+  dust: Points;
+  pixels: { value: number };
+  cut: { value: boolean };
+  listen(draw: () => void): void;
+  dispose(): void;
+} {
+  const pixels = { value: 1 },
+    cut = { value: false },
+    loaded = { value: false };
+  const texture = new Texture(photo);
+  const uniforms = { pixels, cut, loaded, field: { value: texture }, frame: { value: frames[id] } };
+  function layer(surround: boolean) {
+    const material = new ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      premultipliedAlpha: true,
+      blending: surround ? NormalBlending : AdditiveBlending,
+      uniforms: { ...uniforms, surround: { value: surround } },
+      vertexShader,
+      fragmentShader,
+    });
+    return new Points(geometry(surround ? surroundings(id) : cloud), material);
+  }
+  const gas = layer(false),
+    dust = layer(true);
+  dust.renderOrder = -1;
+  dust.visible = false;
+  const events = new AbortController();
+  return {
+    gas,
+    dust,
+    pixels,
+    cut,
+    listen(draw) {
+      const expose = () => {
+        texture.needsUpdate = true;
+        loaded.value = true;
+        gas.material.blending = NormalBlending;
+        dust.visible = true;
+        draw();
+      };
+      if (photo.naturalWidth) expose();
+      else photo.addEventListener('load', expose, { once: true, signal: events.signal });
+    },
+    dispose() {
+      events.abort();
+      for (const layer of [gas, dust]) {
+        layer.material.dispose();
+        layer.geometry.dispose();
+      }
+      texture.dispose();
+    },
+  };
+}
