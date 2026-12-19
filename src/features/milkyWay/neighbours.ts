@@ -1,4 +1,5 @@
 /** Named landmarks between the Milky Way and the survey. A selection, not a volume sample. */
+import { SOURCES } from '../../sources/registry';
 import { LY_PER_KPC } from '../../astro/milkyWay';
 
 export interface Neighbour {
@@ -24,7 +25,7 @@ export interface Neighbour {
 }
 
 /** de Vaucouleurs et al., Third Reference Catalogue of Bright Galaxies via NASA HEASARC. */
-export const RC3 = 'https://heasarc.gsfc.nasa.gov/w3browse/all/rc3.html';
+export const RC3 = SOURCES.rc3Galaxies.url;
 
 interface Measurement {
   /** RC3 ra, dec, log_d25, log_r25, position_angle. A missing angle stays unknown. */
@@ -55,11 +56,10 @@ function geometry({ rc3, mpc }: Measurement) {
   };
 }
 
-const messier = (n: number) =>
-  `https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-${String(n)}/`;
+const messier = (n: number) => `${SOURCES.nasaHubbleMessier.url}messier-${String(n)}/`;
 const rrLyrae = {
   method: 'RR Lyrae variable stars',
-  distanceSource: 'https://doi.org/10.3847/1538-4357/ac91cb',
+  distanceSource: SOURCES.savino2022M31.url,
 };
 
 export const NEIGHBOURS: readonly Neighbour[] = [
@@ -73,11 +73,10 @@ export const NEIGHBOURS: readonly Neighbour[] = [
       mpc: [0.04959, Math.hypot(0.00009, 0.00054)],
     }),
     method: 'Eclipsing binary stars',
-    distanceSource: 'https://arxiv.org/abs/1903.08096',
+    distanceSource: SOURCES.pietrzynski2019Lmc.url,
     detail:
       'The Tarantula Nebula in this Milky Way satellite is a nursery for some of the most massive stars known.',
-    source:
-      'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-caldwell-catalog/caldwell-103/',
+    source: `${SOURCES.nasaHubbleCaldwell.url}caldwell-103/`,
   },
   {
     id: 'smc',
@@ -89,11 +88,10 @@ export const NEIGHBOURS: readonly Neighbour[] = [
       mpc: [0.06244, Math.hypot(0.00047, 0.00081)],
     }),
     method: 'Eclipsing binary stars',
-    distanceSource: 'https://arxiv.org/abs/2010.08754',
+    distanceSource: SOURCES.graczyk2020Smc.url,
     detail:
       'Webb traced cool dust through the star-forming region NGC 346 in this small companion of the Milky Way.',
-    source:
-      'https://science.nasa.gov/missions/webb/nasas-webb-captures-an-ethereal-view-of-ngc-346/',
+    source: SOURCES.nasaWebbNgc346.url,
   },
   {
     id: 'm31',
@@ -145,10 +143,10 @@ export const NEIGHBOURS: readonly Neighbour[] = [
     group: 'Sculptor Group',
     ...geometry({ rc3: [11.88791667, -25.28833333, 2.44, 0.61, 52], mpc: [3.5, 0.22] }),
     method: 'Tip of the red giant branch',
-    distanceSource: 'https://arxiv.org/abs/2403.16011',
+    distanceSource: SOURCES.mcclain2026Sculptor.url,
     detail:
       'A burst of star formation lights up the dust in the brightest galaxy of the Sculptor Group.',
-    source: 'https://eso.org/public/images/potw1017a/',
+    source: SOURCES.esoPictures.url + 'potw1017a/',
   },
   {
     id: 'm81',
@@ -157,7 +155,7 @@ export const NEIGHBOURS: readonly Neighbour[] = [
     group: 'M81 Group',
     ...geometry({ rc3: [148.88958333, 69.06666667, 2.43, 0.28, 157], mpc: [3.63, 0.14] }),
     method: 'Cepheid variables and red giant stars',
-    distanceSource: 'https://doi.org/10.3847/1538-4357/ae64f0',
+    distanceSource: SOURCES.nguyen2026M81.url,
     detail: 'Hot young blue stars trace the arms of M81, which wind all the way into the nucleus.',
     source: messier(81),
   },
@@ -168,10 +166,10 @@ export const NEIGHBOURS: readonly Neighbour[] = [
     group: 'Centaurus A Group',
     ...geometry({ rc3: [201.37083333, -43.01666667, 2.41, 0.11, 35], mpc: [3.8, 0.1] }),
     method: 'Multiple stellar distance indicators',
-    distanceSource: 'https://arxiv.org/abs/0911.3180',
+    distanceSource: SOURCES.harris2010CentaurusA.url,
     detail:
       'A dark belt of dust crosses Centaurus A. A supermassive black hole at its centre powers two jets.',
-    source: 'https://science.nasa.gov/missions/hubble/active-galaxy-centaurus-a/',
+    source: SOURCES.nasaHubbleCentaurusA.url,
   },
   {
     id: 'm51',
@@ -180,7 +178,7 @@ export const NEIGHBOURS: readonly Neighbour[] = [
     group: 'M51 Group',
     ...geometry({ rc3: [202.47208333, 47.19666667, 2.05, 0.21, 163], mpc: [8.58, 0.1] }),
     method: 'Tip of the red giant branch (statistical error only)',
-    distanceSource: 'https://arxiv.org/abs/1606.04120',
+    distanceSource: SOURCES.mcquinn2016M51.url,
     detail:
       'A smaller galaxy, NGC 5195, appears at the end of one of the Whirlpool’s two winding arms.',
     source: messier(51),
@@ -195,7 +193,7 @@ export const NEIGHBOURS: readonly Neighbour[] = [
       mpc: [9.55, Math.hypot(0.13, 0.31)],
     }),
     method: 'Tip of the red giant branch',
-    distanceSource: 'https://arxiv.org/abs/1610.03857',
+    distanceSource: SOURCES.mcquinn2016M104.url,
     detail:
       'Seen nearly edge-on, a ring of dust cuts across the bright bulge and gives the Sombrero its broad brim.',
     source: messier(104),
@@ -207,7 +205,7 @@ export const NEIGHBOURS: readonly Neighbour[] = [
     group: 'Virgo Cluster',
     ...geometry({ rc3: [187.70708333, 12.39, 1.92, 0.1, null], mpc: [16.8, 0.8] }),
     method: 'Stellar distances adopted by the Event Horizon Telescope team',
-    distanceSource: 'https://arxiv.org/abs/1906.11243',
+    distanceSource: SOURCES.ehtM872019.url,
     detail:
       'A jet from the region around M87’s central black hole carries particles at close to the speed of light.',
     source: messier(87),
@@ -222,10 +220,10 @@ export const NEIGHBOURS: readonly Neighbour[] = [
       mpc: [40.7, Math.hypot(1.4, 1.9)],
     }),
     method: 'Surface brightness fluctuations',
-    distanceSource: 'https://arxiv.org/abs/1801.06080',
+    distanceSource: SOURCES.cantiello2018Ngc4993.url,
     detail:
       'Two neutron stars merged here. Astronomers detected both gravitational waves and light from the event, GW170817.',
-    source: 'https://arxiv.org/abs/1710.05856',
+    source: SOURCES.abbott2017Multimessenger.url,
   },
   {
     id: 'ngc4889',
@@ -234,10 +232,9 @@ export const NEIGHBOURS: readonly Neighbour[] = [
     group: 'Coma Cluster',
     ...geometry({ rc3: [195.03458333, 27.9775, 1.46, 0.19, 80], mpc: [98.5, 2.2] }),
     method: 'Type Ia supernovae in Coma (cluster luminosity distance, excludes cluster depth)',
-    distanceSource: 'https://arxiv.org/abs/2409.14546',
+    distanceSource: SOURCES.scolnic2025Coma.url,
     detail:
       'This giant elliptical in Coma harbours an enormous black hole that appears dormant today.',
-    source:
-      'https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-caldwell-catalog/caldwell-35/',
+    source: `${SOURCES.nasaHubbleCaldwell.url}caldwell-35/`,
   },
 ];

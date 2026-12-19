@@ -5,6 +5,7 @@
  * for details (M31 1280, M33 920, M87 1100, the Magellanic Clouds 760).
  * M51 and M104 reuse the existing telescope catalogue's square previews and mosaics.
  */
+import { SOURCES } from '../../sources/registry';
 import type { CardImage } from '../../data/pictures';
 
 export const nearbyPictureLicence = {
@@ -89,9 +90,7 @@ export function nearbyPicture(id: string): CardImage | undefined {
   const { key, alt, credit, reuse } = item;
   const base =
     import.meta.env.BASE_URL + 'pictures/' + (reuse === true ? 'hubble' : 'galaxies') + '/' + key;
-  const source = key.startsWith('eso')
-    ? 'https://www.eso.org/public/images/'
-    : 'https://esahubble.org/images/';
+  const source = key.startsWith('eso') ? SOURCES.esoPictures.url : SOURCES.esaHubblePictures.url;
   const change = reuse === true ? 'Preview cropped, image resized' : 'Resized';
   return {
     src: base + '-thumb.webp',

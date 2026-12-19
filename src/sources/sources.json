@@ -1134,6 +1134,12 @@
     "url": "https://doi.org/10.24381/d58bbf47",
     "licence": "CC BY 4.0"
   },
+  "cantiello2018Ngc4993": {
+    "name": "Cantiello et al. 2018, NGC 4993",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/aaad64",
+    "licence": "© 2018 American Astronomical Society. All rights reserved. Measurements only"
+  },
   "canup2001": {
     "name": "Canup & Asphaug 2001",
     "kind": "paper",
@@ -2061,6 +2067,12 @@
     "url": "https://doi.org/10.1126/science.1177216",
     "licence": "© AAAS; cited only"
   },
+  "ehtM872019": {
+    "name": "Event Horizon Telescope Collaboration 2019, M87",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/ab1141",
+    "licence": "CC BY 3.0"
+  },
   "ehtSgrA2022": {
     "name": "Event Horizon Telescope Collaboration 2022",
     "kind": "paper",
@@ -2170,7 +2182,7 @@
     "licence": "CC BY 4.0"
   },
   "esoPictures": {
-    "name": "ESO: pictures of the Galactic centre and its black hole",
+    "name": "ESO images of the Galactic centre and neighbouring galaxies",
     "kind": "imagery",
     "url": "https://www.eso.org/public/images/",
     "licence": "CC BY 4.0"
@@ -2796,6 +2808,11 @@
     "kind": "model",
     "url": "https://portal.gplates.org"
   },
+  "graczyk2020Smc": {
+    "name": "Graczyk et al. 2020, Small Magellanic Cloud",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/abbb2b"
+  },
   "grammerRitter2009": {
     "name": "Grammer & Ritter 2009",
     "kind": "paper",
@@ -3033,6 +3050,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1144/jgs2019-043",
     "licence": "CC BY 4.0"
+  },
+  "harris2010CentaurusA": {
+    "name": "Harris, Rejkuba & Harris 2010, Centaurus A",
+    "kind": "paper",
+    "url": "https://doi.org/10.1071/AS09061"
   },
   "harrisKerans2016": {
     "name": "Harris & Kerans 2016",
@@ -4700,6 +4722,12 @@
     "url": "https://doi.org/10.1080/03115518.2026.2724963",
     "licence": "CC BY 4.0"
   },
+  "mcclain2026Sculptor": {
+    "name": "McClain et al. 2026, NGC 253",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/ae1f94",
+    "licence": "CC BY 4.0"
+  },
   "mccomas2013": {
     "name": "McComas et al. 2013",
     "kind": "paper",
@@ -4766,6 +4794,17 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41586-021-04187-7",
     "licence": "CC BY 4.0"
+  },
+  "mcquinn2016M104": {
+    "name": "McQuinn et al. 2016, Sombrero Galaxy",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/0004-6256/152/5/144"
+  },
+  "mcquinn2016M51": {
+    "name": "McQuinn et al. 2016, Whirlpool Galaxy",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/0004-637X/826/1/21",
+    "licence": "© 2016 American Astronomical Society. All rights reserved. Measurements only"
   },
   "meeus": {
     "name": "Meeus, Astronomical Algorithms",
@@ -5225,6 +5264,21 @@
     "kind": "reference",
     "url": "https://science.nasa.gov/solar-system/comets/1p-halley/"
   },
+  "nasaHubbleCaldwell": {
+    "name": "NASA Hubble Caldwell Catalog",
+    "kind": "catalogue",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-caldwell-catalog/"
+  },
+  "nasaHubbleCentaurusA": {
+    "name": "NASA Hubble, Centaurus A",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/missions/hubble/active-galaxy-centaurus-a/"
+  },
+  "nasaHubbleMessier": {
+    "name": "NASA Hubble Messier Catalog",
+    "kind": "catalogue",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/"
+  },
   "nasaHubbleMissions": {
     "name": "NASA: missions to Hubble",
     "kind": "reference",
@@ -5359,6 +5413,11 @@
     "url": "https://webb.nasa.gov/content/about/faqs/facts.html",
     "licence": "NASA, public domain"
   },
+  "nasaWebbNgc346": {
+    "name": "NASA Webb, NGC 346",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/missions/webb/nasas-webb-captures-an-ethereal-view-of-ngc-346/"
+  },
   "nasaWmapObservatory": {
     "name": "NASA: the WMAP observatory",
     "kind": "reference",
@@ -5455,6 +5514,12 @@
     "name": "Newham et al. 2020",
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41467-020-18898-4",
+    "licence": "CC BY 4.0"
+  },
+  "nguyen2026M81": {
+    "name": "Nguyen et al. 2026, M81",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/ae64f0",
     "licence": "CC BY 4.0"
   },
   "nicholls2026": {
@@ -5607,6 +5672,12 @@
     "name": "Ohno et al. 2014",
     "kind": "paper",
     "url": "https://doi.org/10.1038/ngeo2095"
+  },
+  "okamoto2024Sculptor": {
+    "name": "Okamoto et al. 2024, NGC 253",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/ad4358",
+    "licence": "CC BY 4.0"
   },
   "okeefe2019": {
     "name": "O’Keefe et al. 2019",
@@ -6014,6 +6085,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1146/annurev-earth-040809-152447"
   },
+  "pietrzynski2019Lmc": {
+    "name": "Pietrzyński et al. 2019, Large Magellanic Cloud",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41586-019-0999-4"
+  },
   "pilbratt2010Herschel": {
     "name": "Pilbratt et al. (2010), Herschel Space Observatory",
     "kind": "paper",
@@ -6302,6 +6378,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1029/2002JD002670",
     "licence": "Open Government Licence v3 (© Crown copyright, Met Office)"
+  },
+  "rc3Galaxies": {
+    "name": "Third Reference Catalogue of Bright Galaxies (RC3)",
+    "kind": "catalogue",
+    "url": "https://heasarc.gsfc.nasa.gov/w3browse/all/rc3.html"
   },
   "rcmip": {
     "name": "RCMIP protocol",
@@ -6621,6 +6702,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.3140/bull.geosci.2007.04.301"
   },
+  "savino2022M31": {
+    "name": "Savino et al. 2022, Andromeda and its neighbours",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/ac91cb",
+    "licence": "CC BY 4.0"
+  },
   "saylor2019": {
     "name": "Saylor et al. 2019",
     "kind": "paper",
@@ -6773,6 +6860,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.3389/feart.2022.805442",
     "licence": "CC BY 4.0 (the PDF prints CC BY with no version; 4.0 per Crossref)"
+  },
+  "scolnic2025Coma": {
+    "name": "Scolnic et al. 2025, Coma Cluster",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/ada0bd",
+    "licence": "CC BY 4.0"
   },
   "scotese2022": {
     "name": "Scotese 2022",
