@@ -142,9 +142,9 @@ it('renders a verified survey and closes it while a second load is pending', asy
     expect(document.querySelector('.web-id')?.textContent).toContain('39627854840859337');
   });
   close();
-  load.mockImplementationOnce(async () => {
+  load.mockImplementationOnce(() => {
     close();
-    return position;
+    return Promise.resolve(position);
   });
   part.open('desi');
   await vi.waitFor(() => {
