@@ -43,6 +43,7 @@
 
 .explore-topic,
 .catalogue-ranges button,
+.explore-dialog .journey-button,
 .explore-search,
 .explore-index {
   min-height: 40px;
@@ -56,6 +57,7 @@
   cursor: pointer;
 }
 
+.explore-dialog .journey-button,
 .explore-search,
 .explore-index {
   display: inline-flex;
@@ -64,6 +66,17 @@
   padding-inline: 11px;
   color: var(--ink);
   white-space: nowrap;
+}
+
+.explore-dialog .journey-button {
+  padding-inline: 7px;
+  gap: 0;
+  color: #8fe4df;
+}
+
+.explore-dialog .explore-search {
+  justify-content: center;
+  width: 44px;
 }
 
 .explore-index {
@@ -192,7 +205,13 @@
   }
 
   .explore-dialog
-    button:is(.explore-topic, .explore-index, .explore-search, .catalogue-ranges button) {
+    button:is(
+      .explore-topic,
+      .explore-index,
+      .explore-search,
+      .journey-button,
+      .catalogue-ranges button
+    ) {
     min-height: 44px;
     border-radius: 22px;
   }
@@ -209,7 +228,16 @@
     padding-inline: 8px;
   }
 
-  .explore-search .icon {
+  .explore-dialog .famous-header {
+    gap: 3px;
+    padding-left: 8px;
+  }
+
+  .explore-dialog .famous-header h2 {
+    font-size: 15px;
+  }
+
+  .explore-dialog .journey-button span:first-child {
     display: none;
   }
 }

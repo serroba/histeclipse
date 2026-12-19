@@ -15,7 +15,7 @@ it('uses real views for each leg and keeps a map on the return trip', () => {
   const card = createMarkerCard();
   document.body.append(card.dialog);
   mountJourney(
-    () => state,
+    { get: () => state, subscribe: vi.fn() },
     {
       anchor: vi.fn(),
       onPick: vi.fn(),
