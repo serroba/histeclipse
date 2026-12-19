@@ -80,6 +80,19 @@ export const CHICXULUB: Destination = {
   view: 'ma=66&scale=all&layers=extinctions&cam=25.3560,-71.0100,3.20',
 };
 
+export const DINOSAUR_MAP: Destination = {
+  id: 'age-of-dinosaurs',
+  label: 'The age of dinosaurs',
+  topics: ['life'],
+  description:
+    'Explore Earth 68 million years ago. The map groups fossils of dinosaurs and their neighbours from the interval between 70 and 65 million years ago.',
+  questions: ['Where have the last dinosaurs been found?'],
+  body: 'earth',
+  frame: { kind: 'ma', from: 80, to: 66 },
+  // The map bins by younger boundary. Exactly 70 Ma selects the empty 75–70 Ma bin.
+  view: 'ma=68&scale=all&layers=fossils&cam=40.0000,-100.0000,3.00',
+};
+
 export const DESTINATIONS: readonly Destination[] = [
   ECLIPSE_OF_THALES,
   {
@@ -243,17 +256,7 @@ export const DESTINATIONS: readonly Destination[] = [
     frame: { kind: 'ma', from: 300, to: 180 },
     view: 'ma=250&scale=all&layers=plates&cam=0.0000,20.0000,3.00',
   },
-  {
-    id: 'age-of-dinosaurs',
-    label: 'The age of dinosaurs',
-    topics: ['life'],
-    description:
-      'The last dinosaurs, 70 million years ago: where their fossils and their neighbours’ have been found and recorded.',
-    questions: ['Where have the last dinosaurs been found?'],
-    body: 'earth',
-    frame: { kind: 'ma', from: 80, to: 66 },
-    view: 'ma=70&scale=all&layers=fossils&cam=40.0000,-100.0000,3.00',
-  },
+  DINOSAUR_MAP,
   {
     id: 'last-ice-age',
     label: 'The last ice age',

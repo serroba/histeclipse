@@ -45,6 +45,64 @@ test('browse all views, return from the impact and check how a layer changes tim
   expect(problems).toEqual([]);
 });
 
+test('return from the impact to the dinosaur map and then to the index @mobile', async ({
+  page,
+}) => {
+  test.slow();
+  const problems = collectProblems(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./?cam=0,0,3');
+  await globeRendered(page);
+  await page.getByRole('button', { name: 'Explore', exact: true }).click();
+  const panel = page.getByRole('dialog', { name: 'Explore' });
+  await panel.getByRole('button', { name: 'A–Z index' }).click();
+  const map = panel.getByRole('button', { name: /Age of dinosaurs.*68 million/ });
+  await map.click();
+  const journey = page.locator('.dinosaur-journey');
+  await expect(journey.getByRole('button', { name: /Find T. rex/ })).toBeVisible();
+  await expect(page.getByTestId('globe')).toHaveAttribute('data-target', '40.0,-100.0');
+  await journey.getByRole('button', { name: /Chicxulub impact/ }).click();
+  await expect(journey.getByRole('button', { name: 'Play impact' })).toBeVisible();
+  await expect(page.locator('.strike-clock')).toBeHidden();
+  await journey.getByRole('button', { name: /Back to dinosaur map · 68 Ma/ }).click();
+  await expect(page).toHaveURL(/explore=age-of-dinosaurs/);
+  await expect(page.getByTestId('globe')).toHaveAttribute('data-target', '40.0,-100.0');
+  await expect(panel).toBeHidden();
+  await page.goBack();
+  await expect(map).toBeFocused();
+  expect(problems).toEqual([]);
+});
+
+test('a fresh dinosaur map shows tappable dinosaur counts with their evidence @acceptance @mobile', async ({
+  page,
+}) => {
+  test.slow();
+  await page.route(/^https:\/\/(upload|thumb)\.wikimedia\.org\//, (route) =>
+    route.fulfill({
+      contentType: 'image/gif',
+      body: Buffer.from('R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==', 'base64'),
+    }),
+  );
+  await page.goto('./?explore=age-of-dinosaurs');
+  await globeRendered(page);
+  await expect(page.locator('.hud-date')).toHaveText('68 million years ago');
+  const sites = page.locator('.fossil-cell.is-dinosaurs:visible');
+  await expect(sites.first()).toBeVisible();
+  // Check that a person can reach at least one count clear of the header and timeline.
+  const index = await sites.evaluateAll((buttons) =>
+    buttons.findIndex((button) => {
+      const { x, y, width, height } = button.getBoundingClientRect();
+      return document.elementFromPoint(x + width / 2, y + height / 2) === button;
+    }),
+  );
+  expect(index).toBeGreaterThanOrEqual(0);
+  await sites.nth(index).click();
+  const card = page.getByTestId('marker-card');
+  await expect(card).toContainText('70–65 million years ago');
+  await expect(card).toContainText('Non-avian dinosaurs');
+  await expect(card.locator('a[href*="paleobiodb.org"]').first()).toBeVisible();
+});
+
 test('find the same sky investigations by people or space without knowing a name @mobile', async ({
   page,
 }) => {

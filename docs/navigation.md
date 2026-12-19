@@ -396,6 +396,14 @@ moves to an age or returns to calendar time. For example, **Mass extinctions** g
 The layer and its label use the same rule for choosing the time span. Data coverage within
 that span still depends on the layer.
 
+**Age of dinosaurs** opens at 68 million years ago, inside the 70–65 Ma interval of
+mapped records. Each number counts records in one area. The general map groups records
+by the younger edge of each interval, so exactly 70 Ma falls in the empty 75–70 Ma interval.
+The T. rex site uses a separate lineage dataset with intervals centred on the date shown.
+Choose a count, find T. rex at 70 Ma or go straight to the Chicxulub impact at 66 Ma.
+The return button names the map or fossil and its age. Leaving the map’s time range
+restores **Fit this topic**.
+
 When an index choice changes the view, Back restores the list, selected row and scroll
 position. Forward returns to the view. The list stays local to the page. A fresh link
 opens the view directly. `e2e/catalogue.spec.ts` exercises these paths on desktop and mobile.
