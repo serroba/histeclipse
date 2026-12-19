@@ -235,6 +235,13 @@
     display: none;
   }
 
+  /* Open, the list falls over the globe/map switch under the panel (z-index 2). The panel's
+     blur makes it a layer of its own, which would keep the list under that switch, so the
+     panel rises while the list is open. */
+  .hud:has(.view-switch.viewpoints[data-open]) {
+    z-index: 3;
+  }
+
   .view-switch.viewpoints .view-options {
     position: absolute;
     top: calc(100% + 6px);
