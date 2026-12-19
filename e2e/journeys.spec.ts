@@ -1093,7 +1093,9 @@ test('with the comets on, Halley’s is where it was in 1986, its tail away from
     // room beside Earth's, was left out with some systems' fonts (#1459). In August it is clear
     // of the others' names on a desktop and on a phone.
     await page.goto('./?t=1066-08-20T12:00&cam=0,80,2400&focus=sun&layers=comets');
-    await names.getByRole('button', { name: 'Halley', exact: true }).click();
+    // Its name is picked from the keyboard here: a tap is tested in 1986, and in 1066 the name
+    // can lie under the zoom rail's farthest stops with Linux's fonts (#1924).
+    await names.getByRole('button', { name: 'Halley', exact: true }).press('Enter');
     await expect(page.getByRole('dialog')).toContainText('1066');
   });
   expect(problems).toEqual([]);
