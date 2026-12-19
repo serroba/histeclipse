@@ -365,13 +365,31 @@
 .neb-passage :is(header, nav, .neb-panel, .neb-status, .neb-zoom) {
   opacity: var(--neb-ui, 0);
 }
+/* The round patch, cut with a fade at the field's own edges, so its box never shows while it is
+   smaller than the screen; the fade narrows to nothing as the stage opens. */
 .neb-passage .neb-field {
+  --neb-edge: calc((1 - var(--neb-open, 0)) * 30%);
   will-change: transform;
-  mask-image: radial-gradient(
-    circle farthest-corner,
-    #000 calc(var(--neb-open, 0) * 100%),
-    transparent calc(var(--neb-open, 0) * 100% + 45%)
-  );
+  mask-image:
+    radial-gradient(
+      circle farthest-corner,
+      #000 calc(var(--neb-open, 0) * 100%),
+      transparent calc(var(--neb-open, 0) * 100% + 45%)
+    ),
+    linear-gradient(
+      to right,
+      transparent,
+      #000 var(--neb-edge),
+      #000 calc(100% - var(--neb-edge)),
+      transparent
+    ),
+    linear-gradient(
+      transparent,
+      #000 var(--neb-edge),
+      #000 calc(100% - var(--neb-edge)),
+      transparent
+    );
+  mask-composite: intersect;
 }
 /* No stray clicks on labels or buttons in flight; the dialog itself still hears wheel and pinch. */
 .neb-flying > * {
