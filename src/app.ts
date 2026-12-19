@@ -79,7 +79,7 @@ import {
   whyVersion,
   type HereData,
 } from './features/whyHere';
-import { mountMoment } from './features/moment';
+import { bodiesSeen, mountMoment, namedPlace, observerOf, placeName } from './features/moment';
 import { mountLayersPanel } from './features/layersPanel';
 import { mountExplore } from './features/explore';
 import {
@@ -90,7 +90,6 @@ import {
   listenForInput,
   openOverRegion,
 } from './features/shell';
-import { bodiesSeen, namedPlace, observerOf, placeName } from './features/moment';
 import { createZoomRail } from './ui/zoomRail';
 import { railView } from './ui/railView';
 import { createWaysLegend } from './ui/waysLegend';
@@ -580,7 +579,9 @@ export async function startApp(root: HTMLElement): Promise<void> {
 
   /** What the layers have loaded, for "Why here?" to read. */
   function hereData(): HereData {
-    return { features: features.here(store.get()) };
+    return {
+      features: features.here(store.get()),
+    };
   }
 
   /** The sky, entered or left: the globe makes way for it. */
