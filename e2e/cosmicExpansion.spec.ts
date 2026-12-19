@@ -48,7 +48,9 @@ test('cosmic expansion works offline and recovers without changing Earth @mobile
   await expect.poll(() => params().get('ageGyr')).toBe('0.29');
   await button('Comoving').click();
   await expect(button('Comoving')).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => params().get('cosmicScale')).toBe('comoving');
   await button('Physical').click();
+  await expect.poll(() => params().has('cosmicScale')).toBe(false);
   await button('Today').click();
   await expect(slider).toHaveAttribute('aria-valuetext', '13.79 billion years');
 

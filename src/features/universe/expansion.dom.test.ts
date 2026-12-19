@@ -17,7 +17,7 @@ function click(label: string) {
 function open() {
   const choose = vi.fn();
   const viewer = createExpansion(document.body, vi.fn(), choose);
-  viewer.render(galaxy, null);
+  viewer.render(galaxy, null, 'physical');
   return { viewer, choose };
 }
 afterEach(() => {
@@ -40,19 +40,31 @@ it('follows the same region and a single photon from emission to arrival', async
   expect(find('.cosmos-moment')).toContain('today’s spacing');
   click('Physical');
   click('CMB');
-  expect(choose).toHaveBeenLastCalledWith(galaxy, CMB_AGE);
+  expect(choose).toHaveBeenLastCalledWith({
+    cosmos: galaxy,
+    ageGyr: CMB_AGE,
+    cosmicScale: 'physical',
+  });
   expect(find('.cosmos-beam strong')).toBe('Not emitted');
   click('Comoving');
   expect(find('.cosmos-moment')).toContain('Before emission');
   expect(find('.cosmos-region strong')).toBe('33.7');
   click('Emission');
-  expect(choose).toHaveBeenLastCalledWith(galaxy, 0.29);
+  expect(choose).toHaveBeenLastCalledWith({
+    cosmos: galaxy,
+    ageGyr: 0.29,
+    cosmicScale: 'comoving',
+  });
   expect(find('.cosmos-beam strong')).toBe('33.7');
   click('Physical');
   expect(find('.cosmos-beam strong')).toBe('2.2');
   expect(find('.cosmos-region strong')).toBe('2.2');
   click('Today');
-  expect(choose).toHaveBeenLastCalledWith(galaxy, TODAY);
+  expect(choose).toHaveBeenLastCalledWith({
+    cosmos: galaxy,
+    ageGyr: TODAY,
+    cosmicScale: 'physical',
+  });
   expect(find('.cosmos-region strong')).toBe('33.7');
   expect(find('.cosmos-beam strong')).toBe('0');
   expect(find('.cosmos-shell strong')).toBe('45.3');
@@ -61,10 +73,16 @@ it('follows the same region and a single photon from emission to arrival', async
   if (!select) throw new Error('Missing catalogue');
   select.value = 'cmb';
   select.dispatchEvent(new Event('change'));
-  expect(choose).toHaveBeenLastCalledWith('cmb', CMB_AGE);
+  expect(choose).toHaveBeenLastCalledWith({
+    cosmos: 'cmb',
+    ageGyr: CMB_AGE,
+    cosmicScale: 'physical',
+  });
   expect(find('.cosmos-region strong')).toBe(find('.cosmos-shell strong'));
   expect(find('.cosmos-beam strong')).toBe(find('.cosmos-shell strong'));
-  viewer.render('unknown', 3);
+  viewer.render(galaxy, 0.29, 'comoving');
+  expect(find('.cosmos-region strong')).toBe('33.7');
+  viewer.render('unknown', 3, 'physical');
   expect(find('.cosmos-notice')).toContain('Unknown source');
   viewer.dispose();
 });
@@ -77,6 +95,7 @@ it('keeps the local clock working during an outage and ignores a late retry afte
   });
   click('Emission');
   expect(find('.cosmos-age strong')).toBe('372 thousand years');
+  expect(viewer.snapshot()).toEqual({ cosmos: 'cmb', ageGyr: CMB_AGE, cosmicScale: 'physical' });
   click('Retry catalogue');
   viewer.dispose();
   await Promise.resolve();
@@ -110,7 +129,11 @@ it('commits on pause, visibility loss and arrival, and cancels pending frames on
   expect(frame).toBeUndefined();
   click('Play');
   frame?.(24000);
-  expect(choose).toHaveBeenLastCalledWith(galaxy, TODAY);
+  expect(choose).toHaveBeenLastCalledWith({
+    cosmos: galaxy,
+    ageGyr: TODAY,
+    cosmicScale: 'physical',
+  });
   click('Play');
   frame?.(0);
   expect(find('.cosmos-age strong')).toBe('372 thousand years');
@@ -133,7 +156,11 @@ it('honours motion preferences and commits a slider drag only on release', async
   expect(choose).toHaveBeenCalledOnce();
   expect(slider.getAttribute('aria-valuetext')).toBe('372 thousand years');
   slider.dispatchEvent(new Event('change'));
-  expect(choose).toHaveBeenLastCalledWith(galaxy, CMB_AGE);
+  expect(choose).toHaveBeenLastCalledWith({
+    cosmos: galaxy,
+    ageGyr: CMB_AGE,
+    cosmicScale: 'physical',
+  });
   prefers.mockReturnValue(false);
   media.dispatchEvent(new Event('change'));
   click('Play');

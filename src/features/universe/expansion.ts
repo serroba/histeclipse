@@ -1,5 +1,6 @@
 import { CMB_AGE, TODAY, expansionAt } from '../../astro/expansion';
 import { loadLandmarks } from '../../data/scientificSources';
+import type { DisplayState } from '../../state/slices/display';
 import { element } from '../../ui/dom';
 import { citedParagraph } from '../../ui/citedText';
 import type { Fetch } from '../../util/fetchJson';
@@ -8,9 +9,16 @@ import { cosmicSlice, microwave, type Emitter } from './slice';
 import './expansion.css';
 
 type Catalogue = Awaited<ReturnType<typeof loadLandmarks>>;
-type Choose = (id: string, ageGyr: number) => void;
+type Scale = DisplayState['cosmicScale'];
+interface Position {
+  cosmos: string;
+  ageGyr: number;
+  cosmicScale: Scale;
+}
+type Choose = (position: Position) => void;
 interface ExpansionViewer {
-  render: (id: string, ageGyr: number | null) => void;
+  render: (id: string, ageGyr: number | null, scale: Scale) => void;
+  snapshot: () => Position;
   dispose: () => void;
 }
 
@@ -127,8 +135,7 @@ function scene() {
     evidence,
     notice,
   );
-  let todayGrid = false;
-  function draw(age: number, item: Emitter) {
+  function draw(age: number, item: Emitter, todayGrid: boolean) {
     physical.setAttribute('aria-pressed', String(!todayGrid));
     comoving.setAttribute('aria-pressed', String(todayGrid));
     slice.draw(age, item, todayGrid);
@@ -145,18 +152,16 @@ function scene() {
     notice,
     extra,
     evidence,
-    onMode(change: () => void) {
+    onMode(change: (scale: Scale) => void) {
       physical.onclick = () => {
-        todayGrid = false;
-        change();
+        change('physical');
       };
       comoving.onclick = () => {
-        todayGrid = true;
-        change();
+        change('comoving');
       };
     },
-    draw(age: number, item: Emitter) {
-      draw(age, item);
+    draw(age: number, item: Emitter, scaleMode: Scale) {
+      draw(age, item, scaleMode === 'comoving');
       scale.textContent = 'Scale factor ' + expansionAt(age).scale.toFixed(4);
     },
   };
@@ -164,6 +169,7 @@ function scene() {
 
 function epochs(change: Choose, ui: ReturnType<typeof scene>) {
   let age = 7;
+  let cosmicScale: Scale = 'physical';
   let wanted = 'jades-gs-z14-0';
   let source = microwave;
   let data: Catalogue | undefined;
@@ -171,8 +177,8 @@ function epochs(change: Choose, ui: ReturnType<typeof scene>) {
   function update(next: number, commit: boolean) {
     age = Math.max(CMB_AGE, Math.min(TODAY, next));
     time.draw();
-    ui.draw(age, source);
-    if (commit) change(wanted, age);
+    ui.draw(age, source, cosmicScale);
+    if (commit) change({ cosmos: wanted, ageGyr: age, cosmicScale });
   }
   function show() {
     source = data?.records.find((item) => item.id === wanted) ?? microwave;
@@ -186,8 +192,9 @@ function epochs(change: Choose, ui: ReturnType<typeof scene>) {
     ui.select.value = source.id;
     ui.evidence.replaceChildren(discovery(source, data));
   }
-  ui.onMode(() => {
-    ui.draw(age, source);
+  ui.onMode((mode) => {
+    cosmicScale = mode;
+    update(age, true);
   });
   ui.select.onchange = () => {
     time.stop();
@@ -197,7 +204,10 @@ function epochs(change: Choose, ui: ReturnType<typeof scene>) {
   };
   return {
     time,
-    render: (id: string, at: number | null) => {
+    // The URL keeps the requested galaxy for retry. Share the visible ray even during an outage.
+    snapshot: () => ({ cosmos: source.id, ageGyr: age, cosmicScale }),
+    render: (id: string, at: number | null, mode: Scale) => {
+      cosmicScale = mode;
       time.stop();
       wanted = id;
       show();
@@ -253,6 +263,7 @@ export function createExpansion(
   void load();
   return {
     render: controls.render,
+    snapshot: controls.snapshot,
     dispose() {
       disposed = true;
       copy?.removeEventListener('click', controls.time.pause, true);

@@ -9,7 +9,10 @@ import type { createExpansion } from './expansion';
 type Context = Pick<PartContext, 'store' | 'fetchJson'>;
 type Viewer = ReturnType<typeof createExpansion>;
 
-function frame(store: Context['store']) {
+function frame(
+  store: Context['store'],
+  snapshot: () => ReturnType<Viewer['snapshot']> | undefined,
+) {
   const host = element('div', { class: 'cosmos-host' });
   const close = element('button', { type: 'button' }, 'Close');
   const copy = element('button', { type: 'button' }, 'Copy link');
@@ -20,7 +23,7 @@ function frame(store: Context['store']) {
     host,
   );
   const leave = () => {
-    store.set((state) => ({ ...state, cosmos: null, ageGyr: null }));
+    store.set((state) => ({ ...state, cosmos: null, ageGyr: null, cosmicScale: 'physical' }));
   };
   close.addEventListener('click', leave);
   dialog.addEventListener('cancel', (event) => {
@@ -33,7 +36,7 @@ function frame(store: Context['store']) {
   copy.addEventListener('click', () => {
     // The address bar may still be waiting for the next throttled update.
     const link = new URL(window.location.href);
-    link.search = serializeViewState(store.get());
+    link.search = serializeViewState({ ...store.get(), ...snapshot() });
     if ('clipboard' in navigator) copyFrom(copy, link.href);
     else copy.textContent = 'Copy the address bar';
   });
@@ -45,14 +48,19 @@ export function mountCosmos(
   { store, fetchJson }: Context,
   stop: () => void,
 ): MountedPart & { open: () => void } {
-  const { dialog, host } = frame(store);
   let viewer: Viewer | undefined;
+  const { dialog, host } = frame(store, () => viewer?.snapshot());
   let generation = 0;
-  let last: Pick<ViewState, 'cosmos' | 'ageGyr'> | undefined;
-  function draw({ cosmos, ageGyr }: ViewState) {
-    if (!viewer || cosmos === null || (last?.cosmos === cosmos && last.ageGyr === ageGyr)) return;
-    last = { cosmos, ageGyr };
-    viewer.render(cosmos, ageGyr);
+  let last: Pick<ViewState, 'cosmos' | 'ageGyr' | 'cosmicScale'> | undefined;
+  function draw({ cosmos, ageGyr, cosmicScale }: ViewState) {
+    if (
+      !viewer ||
+      cosmos === null ||
+      (last?.cosmos === cosmos && last.ageGyr === ageGyr && last.cosmicScale === cosmicScale)
+    )
+      return;
+    last = { cosmos, ageGyr, cosmicScale };
+    viewer.render(cosmos, ageGyr, cosmicScale);
   }
   async function load() {
     const visit = ++generation;
@@ -61,10 +69,10 @@ export function mountCosmos(
       const module = await import('./expansion');
       if (visit !== generation) return;
       host.replaceChildren();
-      viewer = module.createExpansion(host, fetchJson, (cosmos, ageGyr) => {
+      viewer = module.createExpansion(host, fetchJson, (position) => {
         if (visit !== generation) return;
-        last = { cosmos, ageGyr };
-        store.set((state) => ({ ...state, cosmos, ageGyr }));
+        last = position;
+        store.set((state) => ({ ...state, ...position }));
       });
       draw(store.get());
     } catch {
@@ -87,7 +95,7 @@ export function mountCosmos(
       store.set((state) => ({ ...state, ...COSMOS_START }));
     },
     elements: [dialog],
-    watches: (state) => [state.cosmos, state.ageGyr],
+    watches: (state) => [state.cosmos, state.ageGyr, state.cosmicScale],
     render(state) {
       if (state.cosmos === null) {
         if (!dialog.open) return;

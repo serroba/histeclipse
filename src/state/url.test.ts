@@ -58,7 +58,7 @@ const date = (year: number, month: number, day: number, calendar: Calendar) =>
 describe('parseViewState', () => {
   it('round-trips a cosmic age and landmark separately from the Earth view', () => {
     const { state, warnings } = parseViewState(
-      'ma=70&cam=1,2,5&cosmos=jades-gs-z14-0&ageGyr=0.29',
+      'ma=70&cam=1,2,5&cosmos=jades-gs-z14-0&ageGyr=0.29&cosmicScale=comoving',
       NOW,
     );
     expect(warnings).toEqual([]);
@@ -67,11 +67,13 @@ describe('parseViewState', () => {
       camera: { distance: 5 },
       cosmos: 'jades-gs-z14-0',
       ageGyr: 0.29,
+      cosmicScale: 'comoving',
     });
     expect(parseViewState(serializeViewState(state), NOW).state).toEqual(state);
-    expect(parseViewState('cosmos=../&ageGyr=1', NOW).state).toMatchObject({
+    expect(parseViewState('cosmos=../&ageGyr=1&cosmicScale=comoving', NOW).state).toMatchObject({
       cosmos: null,
       ageGyr: null,
+      cosmicScale: 'physical',
     });
     for (const ageGyr of [0.000371793928, 13.785923922115]) {
       expect(parseViewState(serializeViewState({ ...state, ageGyr }), NOW).state.ageGyr).toBe(
@@ -125,6 +127,7 @@ describe('parseViewState', () => {
       exo: null,
       cosmos: null,
       ageGyr: null,
+      cosmicScale: 'physical',
       centre: null,
       borders: 'cliopatria',
       seenIn: null,
@@ -795,6 +798,7 @@ describe('serializeViewState', () => {
     constellation: fc.option(fc.constantFrom('Ori', 'UMa', '001'), { nil: null }),
     cosmos: fc.option(fc.constantFrom('jades-gs-z14-0', '3c-273'), { nil: null }),
     ageGyr: fc.constant(null),
+    cosmicScale: fc.constant('physical' as const),
     exo: fc.option(fc.constantFrom('7599', '43587~55 Cnc e'), { nil: null }),
     centre: fc.option(fc.constantFrom('sgra' as const, 'eht' as const), { nil: null }),
     investigation: fc.constant(null),
