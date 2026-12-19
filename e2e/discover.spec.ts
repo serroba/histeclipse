@@ -56,3 +56,32 @@ test('a short phone keeps Discover beside More controls @mobile', async ({ page 
   await toggle.click();
   await expect(nav.getByRole('button', { name: /Is a chicken/ })).toBeVisible();
 });
+
+test('a horse tooth connects earlier plants and later diets on the same Earth @mobile @acceptance', async ({
+  page,
+}) => {
+  test.slow();
+  await page.goto('./?cam=0,0,4');
+  await globeRendered(page);
+  const nav = page.getByRole('navigation', { name: 'Discover journeys' });
+  await nav.getByRole('button', { name: 'Discover', exact: true }).click();
+  await nav.getByText('What can a horse tooth tell us?').click();
+  const card = page.getByTestId('marker-card');
+  await expect(card).toContainText('high-crowned horses');
+  await expect(card).toContainText('Go to 23.5 Ma');
+  await card.getByRole('button', { name: 'Related', exact: true }).click();
+  await expect(card.getByRole('button', { name: /Were grasses already/ })).toBeFocused();
+  await card.getByRole('button', { name: /Were grasses already/ }).click();
+  await expect(card).toContainText('cool-season grasses');
+  await expect(page).toHaveURL(/ma=23\.5/);
+  await expect(card.getByRole('link', { name: /Hermans/ }).first()).toBeVisible();
+  await card.getByRole('button', { name: /When do we see taller/ }).click();
+  await expect(page).toHaveURL(/ma=17(&|$)/);
+  await card.getByRole('button', { name: /How can we tell what horses ate/ }).click();
+  await expect(card).toContainText('Optima');
+  await expect(page).toHaveURL(/ma=6\.6/);
+  await expect(card.getByRole('link', { name: /Frederickson/ }).first()).toBeVisible();
+  await page.goBack();
+  await expect(card).toContainText('high-crowned horses');
+  await expect(page).toHaveURL(/ma=17(&|$)/);
+});

@@ -1073,6 +1073,11 @@
     "url": "https://doi.org/10.3402/tellusa.v21i5.10109",
     "licence": "CC BY 4.0"
   },
+  "bunker2023GNz11": {
+    "name": "Bunker et al. 2023",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/202346159"
+  },
   "burgess2014": {
     "name": "Burgess, Bowring & Shen 2014",
     "kind": "paper",
@@ -1732,6 +1737,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1144/jgs2023-204",
     "licence": "CC BY 4.0"
+  },
+  "davis2004Horizons": {
+    "name": "Davis & Lineweaver 2004",
+    "kind": "paper",
+    "url": "https://doi.org/10.1071/AS03040"
   },
   "day2015": {
     "name": "Day et al. 2015",
@@ -3176,6 +3186,11 @@
     "name": "Hoffmann et al. 2018",
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.aap7778"
+  },
+  "hogg1999Distances": {
+    "name": "Hogg 1999",
+    "kind": "paper",
+    "url": "https://doi.org/10.48550/arXiv.astro-ph/9905116"
   },
   "holvol": {
     "name": "HolVol",
@@ -5327,6 +5342,11 @@
     "kind": "reference",
     "url": "https://science.nasa.gov/uranus/moons/umbriel/"
   },
+  "nasaWebbBigBang": {
+    "name": "NASA · Webb and the Big Bang",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/mission/webb/big-bang-q-and-a/"
+  },
   "nasaWebbFacts": {
     "name": "NASA: Webb’s key facts",
     "kind": "reference",
@@ -6005,6 +6025,11 @@
     "url": "https://doi.org/10.1038/ngeo2122",
     "licence": "none printed in the HAL deposit; linked, not shown"
   },
+  "planck2018Cosmology": {
+    "name": "Planck Collaboration 2020",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/201833910"
+  },
   "planetaryHealthCheck2026": {
     "name": "Planetary Health Check 2026",
     "kind": "paper",
@@ -6670,6 +6695,11 @@
     "url": "https://epub.ub.uni-muenchen.de/11997/",
     "licence": "© 2005 Bayerische Staatssammlung für Paläontologie und Geologie; cited only"
   },
+  "schmidt1963Quasar": {
+    "name": "Schmidt 1963",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/1971040a0"
+  },
   "schobben2014": {
     "name": "Schobben et al. 2014",
     "kind": "paper",
@@ -6703,6 +6733,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.3390/life14101345",
     "licence": "CC BY 4.0"
+  },
+  "schouws2025Jades": {
+    "name": "Schouws et al. 2025",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/adbf1b"
   },
   "schubert2018": {
     "name": "Schubert et al. 2018 (preprint)",
@@ -7282,6 +7317,11 @@
     "url": "https://doi.org/10.1371/journal.pone.0033683",
     "licence": "CC BY 4.0 (the PDF prints CC BY with no version; 4.0 per Crossref)"
   },
+  "swinbank2010Galaxy": {
+    "name": "Swinbank et al. 2010",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature08880"
+  },
   "sydneyWikidata": {
     "name": "Wikidata: Sydney",
     "kind": "reference",
@@ -7519,6 +7559,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.7717/peerj.15576",
     "licence": "CC BY 4.0"
+  },
+  "venemans2012Quasar": {
+    "name": "Venemans et al. 2012",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/2041-8205/751/2/L25"
   },
   "verberkBilton2011": {
     "name": "Verberk & Bilton 2011",

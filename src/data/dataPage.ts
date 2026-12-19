@@ -5,6 +5,7 @@
  * the site holds, on what terms, and where its files are. Nothing in the app imports it.
  */
 
+import providers from './scientificProviders.json' with { type: 'json' };
 import { citeParts } from '../util/citeMarkup.ts';
 import type { Catalogue, Reuse } from './servedCatalog';
 
@@ -152,6 +153,15 @@ export function dataPage(
     `<tbody>${catalogue.datasets.map((dataset) => row(dataset, sources)).join('')}</tbody>`,
     '</table>',
     '</div>',
+    '<h2>Independently published data</h2>',
+    ...Object.entries(providers).map(
+      ([name, p]) =>
+        `<p>${link(p.root, name)} · ${link(p.root + 'releases/' + p.release + '/manifest.json', 'Manifest ' + p.release)} · ${p.sources
+          .map((id) => sources[id])
+          .filter((item) => item !== undefined)
+          .map((item) => link(item.url, item.name))
+          .join(', ')}</p>`,
+    ),
     '</main>',
     '</body>',
     '</html>',

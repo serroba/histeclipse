@@ -1,0 +1,212 @@
+.cosmos-host {
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(310px, 1fr);
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas: 'view source' 'view info' 'time info';
+  gap: 12px 22px;
+}
+.cosmos-stage {
+  grid-area: view;
+  position: relative;
+  align-self: start;
+  background: radial-gradient(ellipse at center, #0f2341, #030914 78%);
+  border: 1px solid #27384e;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.cosmos-slice {
+  display: block;
+  width: 100%;
+  height: clamp(310px, 51dvh, 488px);
+  margin: 8px auto 18px;
+}
+.cosmos-ruler,
+.cosmos-scale {
+  position: absolute;
+  left: 10px;
+  bottom: 5px;
+  font-size: 12px;
+  color: #afc0dc;
+}
+.cosmos-scale {
+  top: 6px;
+  bottom: auto;
+}
+.cosmos-clock {
+  grid-area: time;
+  align-self: start;
+}
+.cosmos-age,
+.cosmos-rail,
+.cosmos-stops,
+.cosmos-mode,
+.cosmos-values dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cosmos-age {
+  color: #b6c8dc;
+  flex-wrap: wrap;
+}
+.cosmos-age strong {
+  color: var(--accent);
+  font-size: 17px;
+}
+.cosmos-rail {
+  margin: 6px 0;
+}
+.cosmos-rail button {
+  min-width: 76px;
+  background: var(--accent);
+  color: #101925;
+  font-weight: 650;
+}
+.cosmos-clock input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.cosmos-stops button,
+.cosmos-mode button {
+  flex: 1;
+}
+.cosmos-source {
+  grid-area: source;
+}
+.cosmos-source select {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+  color: var(--accent);
+  font-size: 16px;
+}
+.cosmos a,
+.cosmos summary {
+  color: #8fe1ef;
+}
+.cosmos p {
+  margin: 8px 0;
+}
+.cosmos label,
+.cosmos h3 {
+  font-weight: 500;
+  font-size: 14px;
+  color: #b6c8dc;
+}
+.cosmos-notice {
+  color: var(--accent);
+}
+.cosmos-info {
+  grid-area: info;
+}
+.cosmos-values {
+  background: #101e33;
+  padding: 15px;
+  border-radius: 12px;
+  margin: 14px 0;
+}
+.cosmos-values h3 {
+  margin: 0 0 10px;
+}
+.cosmos-values dl,
+.cosmos-values dd {
+  margin: 0;
+}
+.cosmos-values dt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cosmos-values dt::before {
+  content: '';
+  display: block;
+  flex-shrink: 0;
+  width: 13px;
+  border-top: 2px solid var(--key);
+}
+.cosmos-values dl > div {
+  padding: 6px 0;
+}
+.cosmos-values strong {
+  font-size: 16px;
+  color: var(--key);
+}
+.cosmos-region {
+  --key: #7ee5d9;
+}
+.cosmos-beam {
+  --key: #ffcf73;
+}
+.cosmos-shell {
+  --key: #dc9dfb;
+}
+.cosmos-edge {
+  --key: #81adff;
+}
+.cosmos-shell dt::before {
+  border-top-style: dashed;
+}
+.cosmos-beam dt::before {
+  width: 10px;
+  height: 10px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--key);
+}
+.cosmos-region dt::before {
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--key);
+  transform: rotate(45deg);
+}
+.cosmos summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 11px 0;
+}
+.cosmos-notes {
+  font-size: 14px;
+  color: #b7cbe0;
+}
+@media (width <= 740px) {
+  .cosmos-host {
+    grid-template-areas: 'source' 'view' 'time' 'info';
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: 8px;
+  }
+  .cosmos-source label {
+    display: block;
+    font-size: 13px;
+  }
+  .cosmos-source select {
+    margin: 3px 0;
+  }
+  .cosmos-evidence p {
+    margin: 4px 0;
+  }
+  .cosmos-slice {
+    height: clamp(222px, 36dvh, 366px);
+  }
+  .cosmos-age strong {
+    font-size: 15px;
+  }
+  .cosmos-rail {
+    margin: 1px 0;
+  }
+  .cosmos-values {
+    padding: 10px;
+    margin: 8px 0;
+  }
+  .cosmos-values dl > div {
+    padding: 3px 0;
+  }
+  .cosmos-scale,
+  .cosmos-ruler {
+    font-size: 11px;
+  }
+}

@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest';
+import { CMB_AGE, TODAY, HORIZON, expansionAt } from './expansion';
+import table from './expansion-v1.json' with { type: 'json' };
+
+/**
+ * Independent reference, Astropy 7.2.0, astropy.cosmology.Planck18 (P).
+ * Get the age at each redshift using P.age(z).value and the distance using
+ * P.comoving_distance(z).to_value('lyr') / 1e9. Horizon via scipy.integrate:
+ * P.hubble_distance.to_value('lyr') / 1e9 * quad(lambda a: P.inv_efunc(1/a-1)/a**2, 0, 1)[0].
+ * The reference models massive neutrinos. Our table uses an effective radiation
+ * term, so these tolerances measure agreement between models, not uncertainty.
+ */
+const reference = [
+  [1089.8, 0.000372315441, 45.2847981],
+  [14.1793, 0.290420324, 33.7480443],
+  [10.603, 0.435069502, 31.839871],
+  [7.0842, 0.748721157, 28.8348305],
+  [2.3259, 2.816570678, 18.7656806],
+  [1, 5.8513433, 11.0750784],
+  [0.158, 11.74508615, 2.197028],
+] as const;
+const referenceHorizon = 46.20059569;
+
+describe('cosmic expansion', () => {
+  it.each(reference)('agrees with Planck18 at z = %d', (z, age, distance) => {
+    const model = expansionAt(age);
+    expect(Math.abs(model.scale * (1 + z) - 1)).toBeLessThan(0.001);
+    expect(Math.abs(model.comoving / distance - 1)).toBeLessThan(0.001);
+    expect(Math.abs((model.horizon * (1 + z)) / (referenceHorizon - distance) - 1)).toBeLessThan(
+      0.001,
+    );
+  });
+
+  it('separates the last-scattering surface from the particle horizon', () => {
+    expect(table.schemaVersion).toBe(1);
+    expect(table.columns).toEqual(['ageGyr', 'scale', 'conformalGyr']);
+    const first = expansionAt(CMB_AGE);
+    expect(1 / first.scale - 1).toBeCloseTo(1089.8, 5);
+    expect(Math.abs(CMB_AGE * 1e9 - 372315)).toBeLessThan(600);
+    expect(first.comoving).toBeCloseTo(45.27, 2);
+    expect(first.comoving).toBeLessThan(HORIZON);
+    expect(Math.abs(HORIZON - referenceHorizon)).toBeLessThan(0.02);
+    expect(Math.abs(TODAY - 13.7868853)).toBeLessThan(0.002);
+    expect(expansionAt(TODAY)).toEqual({ scale: 1, horizon: HORIZON, light: 0, comoving: 0 });
+  });
+
+  it('grows the particle horizon while the arriving photon crosses successively nearer regions', () => {
+    let previous = expansionAt(CMB_AGE);
+    for (let i = 1; i <= 256; i++) {
+      const current = expansionAt(CMB_AGE * (TODAY / CMB_AGE) ** (i / 256));
+      expect(current.horizon).toBeGreaterThan(previous.horizon);
+      expect(current.scale).toBeGreaterThan(previous.scale);
+      expect(current.comoving).toBeLessThan(previous.comoving);
+      expect(current.horizon + current.light).toBeCloseTo(current.scale * HORIZON, 10);
+      previous = current;
+    }
+    // Proper distance initially grows despite the photon moving towards us locally.
+    expect(expansionAt(4).light).toBeGreaterThan(expansionAt(0.29).light);
+    expect(expansionAt(10).light).toBeLessThan(expansionAt(4).light);
+  });
+
+  it('bounds ages outside the available interval', () => {
+    expect(expansionAt(0)).toEqual(expansionAt(CMB_AGE));
+    expect(expansionAt(15)).toEqual(expansionAt(TODAY));
+    expect(expansionAt(Number.NaN)).toEqual(expansionAt(TODAY));
+  });
+});

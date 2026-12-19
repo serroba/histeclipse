@@ -1,4 +1,5 @@
 /** The page's wiring (#442): builds each part and lends it what it needs; e2e covers it. */
+import { mountCosmos } from './features/universe';
 import { mountExoplanets } from './features/exoplanets';
 import { mountJourney, startBirdJourney } from './features/lifeJourney';
 import { findRoutes, followFindHistory } from './features/findHistory';
@@ -79,7 +80,7 @@ import {
   whyVersion,
   type HereData,
 } from './features/whyHere';
-import { mountMoment } from './features/moment';
+import { bodiesSeen, mountMoment, namedPlace, observerOf, placeName } from './features/moment';
 import { mountLayersPanel } from './features/layersPanel';
 import { mountExplore } from './features/explore';
 import {
@@ -90,7 +91,6 @@ import {
   listenForInput,
   openOverRegion,
 } from './features/shell';
-import { bodiesSeen, namedPlace, observerOf, placeName } from './features/moment';
 import { createZoomRail } from './ui/zoomRail';
 import { railView } from './ui/railView';
 import { createWaysLegend } from './ui/waysLegend';
@@ -273,16 +273,18 @@ export async function startApp(root: HTMLElement): Promise<void> {
   });
   const life = mountLife({ ...partContext, globe, deepTime, stories: FINDER_STORIES });
   const opener = viewOpener({ store, deepTime, sync: () => sync, globe });
+  const openAnchor = opener.anchor;
+  const stop = () => {
+    deepTime.stopPlay();
+    years.stop();
+  };
   const records = mountRecords({
     ...partContext,
     root,
     globe,
     sky,
     layout: () => ({ hud, bottom }),
-    stop: () => {
-      deepTime.stopPlay();
-      years.stop();
-    },
+    stop,
     join: () => {
       sync.step(true);
     },
@@ -329,22 +331,23 @@ export async function startApp(root: HTMLElement): Promise<void> {
       root.dataset['subsolar'] = point;
     },
   });
-  // A first visit (no link to follow, never welcomed before) gets one line on what this is and
-  // where to start; it goes for good once closed, followed, or once something is picked.
+  // Welcome first visits without a link until dismissed or something is picked.
   const welcome = createWelcome(window.location.search === '', {
     birds: startBirdJourney,
     eclipse: () => {
-      opener.anchor(welcomeAnchor());
+      openAnchor(welcomeAnchor());
     },
     explore: () => {
       explore.button.click();
     },
   });
-  // The site's texts (#391, #392): search, and what is written about here.
   const discover = (query: string) => explore.discover(query);
-  const texts = mountTexts({ ...partContext, openAnchor: opener.anchor, discover });
+  const texts = mountTexts({ ...partContext, openAnchor, discover });
   const exoplanets = mountExoplanets(partContext);
+  const cosmos = mountCosmos(partContext, stop);
   const explore = mountExplore({
+    cosmos: cosmos.open,
+    fetchJson,
     opener,
     pick: (key) => features.pick(key),
     search: texts.search,
@@ -363,8 +366,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
   // A gravitational wave passing (#829): space stretched and squeezed, over the globe.
   const wave = mountWave({ ...partContext, globe, showCard: markerCard.show });
   const telescopeList = mountTelescopeList({ ...partContext, showCard: markerCard.show });
-  // Cliopatria's border files, shared by the states' layer and the eclipses; and what the years'
-  // track last said of the states (nothing until they change).
+  // Cliopatria borders for states and eclipses, and the last states shown on the years track.
   const borderFiles = createBorderFiles(base, fetchJson);
   const statesNote = createStatesNote(redraws.ask('years'));
   const holoceneNote = createHoloceneNote(redraws.ask('years'));
@@ -382,16 +384,12 @@ export async function startApp(root: HTMLElement): Promise<void> {
     holoceneText: () => holoceneNote.said(),
     land: deepTime.land,
   });
-  // Away from Earth and the Moon, the bar's time is the body's own cycle as Earth sees it (#447);
-  // with the spacecraft on, it is their launches, the first to today (#702).
-  const cycle = mountCycle({
-    ...partContext,
-    moment: () => moment.terrestrial(),
-    history: { ...years.track, stop: years.stop },
-  });
-  const launches = mountTimeBars({ ...partContext, history: { ...years.track, stop: years.stop } });
+  // The bar tracks each body's cycle (#447) or spacecraft launches (#702).
+  const history = { ...years.track, stop: years.stop };
+  const cycle = mountCycle({ ...partContext, moment: () => moment.terrestrial(), history });
+  const launches = mountTimeBars({ ...partContext, history });
   // The eclipses (#447): the year's on the bar, picking one, and the moment shown of it.
-  const days = createDayEvents(opener.anchor);
+  const days = createDayEvents(openAnchor);
   const eclipses = mountEclipses({
     ...partContext,
     globe,
@@ -462,6 +460,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
       shower.stage,
       ...wave.elements,
       ...exoplanets.elements,
+      ...cosmos.elements,
       ...telescopeList.elements,
     ],
   });
@@ -498,7 +497,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
       open: () => markerCard.dialog.open,
       atlas: mountAtlas(store, deepTime, earth, base),
     },
-    anchors: { open: opener.anchor },
+    anchors: { open: openAnchor },
     camera: globe,
     ephemerides: ephemerides.ephemerides,
     timeline: time.timeline,
@@ -655,6 +654,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     { name: 'sharpen', draw: bodies.sharpen },
     { name: 'asking', draw: asking.render },
     { name: 'wave', when: on(wave.watches), draw: wave.render },
+    { name: 'cosmos', when: on(cosmos.watches), draw: cosmos.render },
     { name: 'exo', when: on(exoplanets.watches), draw: exoplanets.render },
     { name: 'telescopes', when: on(telescopeList.watches), draw: telescopeList.render },
     { name: 'tree', when: on(treeOfLife.watches), draw: treeOfLife.render },

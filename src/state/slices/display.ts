@@ -33,6 +33,9 @@
  *   its own (no `t`, `ma` or `cam`) opens that destination.
  * - `constellation` is a figure of the sky's culture shown in 3D, in space among its stars, by
  *   the end of its id: `Ori` (Orion, modern), or `001` with `culture=chinese`. Absent shows none.
+ * - `cosmos` selects a landmark in Cosmic expansion. `ageGyr` gives the age of the universe
+ *   in billions of years, independent of Earth’s date and deep time. `cosmicScale` selects
+ *   physical distances at that age or comoving distances on today’s grid.
  * - `centre` is `sgra` to go in to Sagittarius A*, the black hole at the Galaxy's centre, with
  *   the stars seen going round it; `eht` the same with the Event Horizon Telescope's picture of it
  *   laid over it, as seen from Earth. Absent goes nowhere near it.
@@ -133,11 +136,20 @@ export interface DisplayState {
   readonly dated: MethodId | null;
   /** The culture's figure shown in 3D among its stars, by the end of its id; null for none. */
   readonly constellation: string | null;
-  /** The black hole at the Galaxy's centre, gone in to with its stars; null for not. */
   /** HIP number, optionally followed by the planet's catalogue name. */
   readonly exo: string | null;
+  readonly cosmos: string | null;
+  readonly ageGyr: number | null;
+  readonly cosmicScale: 'physical' | 'comoving';
+  /** The black hole at the Galaxy's centre, gone in to with its stars; null for not. */
   readonly centre: Centre | null;
 }
+
+export const COSMOS_START = {
+  cosmos: 'jades-gs-z14-0',
+  ageGyr: null,
+  cosmicScale: 'physical',
+} as const;
 
 export const DISPLAY_DEFAULTS: DisplayState = {
   projection: 'globe',
@@ -155,6 +167,9 @@ export const DISPLAY_DEFAULTS: DisplayState = {
   dated: null,
   constellation: null,
   exo: null,
+  cosmos: null,
+  ageGyr: null,
+  cosmicScale: 'physical',
   centre: null,
 };
 
@@ -230,6 +245,25 @@ export const DISPLAY_PARAMS: Params<DisplayState> = {
       return raw;
     },
     format: (value) => value,
+  },
+  cosmos: {
+    key: 'cosmos',
+    parse: (raw) => {
+      if (!/^[a-z0-9][a-z0-9-]{0,63}$/.test(raw)) throw new Error('expected a cosmic landmark id');
+      return raw;
+    },
+    format: (value) => value,
+  },
+  cosmicScale: choice('cosmicScale', ['physical', 'comoving'], DISPLAY_DEFAULTS.cosmicScale),
+  ageGyr: {
+    key: 'ageGyr',
+    parse: (raw) => {
+      const age = Number(raw);
+      if (!/^\d+(?:\.\d+)?$/.test(raw) || age <= 0 || age > 13.8)
+        throw new Error('expected a cosmic age up to 13.8 billion years');
+      return age;
+    },
+    format: (age) => (age === null ? null : String(age)),
   },
   centre: {
     key: 'centre',

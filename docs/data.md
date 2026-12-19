@@ -4,7 +4,8 @@ Everything the site draws comes from files you can fetch yourself, from any orig
 
 ## Finding a dataset
 
-- [`/data/catalog.json`](https://histeclipse.limits.world/data/catalog.json) lists every dataset: its files, size, sources, licence and whether you may reuse it (`reuse`: `open`, or `source` where you should get it from its maker).
+- [Independently published datasets](scientific-providers.md) have a versioned manifest at their own address. The [data page](https://histeclipse.limits.world/data/) lists both kinds of publication.
+- [`/data/catalog.json`](https://histeclipse.limits.world/data/catalog.json) lists the files, size, sources, licence and reuse terms for each dataset hosted directly by Histeclipse (`reuse`: `open`, or `source` where you should get it from its maker).
 - Each part names its `contract`: a JSON Schema under `/schemas/` that says what every field is, its type and range, and what it means.
 - [`/schemas/changes.json`](https://histeclipse.limits.world/schemas/changes.json) records each change of shape. A file's `schemaVersion` rises only when a change could break a reader.
 

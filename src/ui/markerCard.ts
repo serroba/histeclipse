@@ -218,8 +218,18 @@ function modelSlot(dialog: HTMLDialogElement): {
 function fossilReader(dialog: HTMLDialogElement, body: HTMLElement) {
   const date = element('small', { class: 'fossil-age' });
   const expand = element('button', { type: 'button', 'aria-controls': 'fossil-reading' });
+  const related = element('button', { type: 'button' }, 'Related');
+  related.addEventListener('click', () => {
+    body.querySelector<HTMLButtonElement>('.marker-card-related button')?.focus();
+  });
   const resume = element('button', { type: 'button' }, 'Resume');
-  const footer = element('footer', { class: 'fossil-actions', hidden: '' }, expand, resume);
+  const footer = element(
+    'footer',
+    { class: 'fossil-actions', hidden: '' },
+    expand,
+    related,
+    resume,
+  );
   dialog.querySelector('header')?.prepend(date);
   body.after(footer);
   body.id = 'fossil-reading';
@@ -234,7 +244,8 @@ function fossilReader(dialog: HTMLDialogElement, body: HTMLElement) {
   resume.addEventListener('click', () => {
     dialog.close();
   });
-  return (age: string | undefined, another: boolean) => {
+  return (age: string | undefined, another: boolean, hasRelated: boolean) => {
+    related.hidden = !hasRelated;
     const reading = age !== undefined;
     if (another || !dialog.open || reading !== dialog.classList.contains('is-fossil')) set(false);
     dialog.classList.toggle('is-fossil', reading);
@@ -296,7 +307,7 @@ export function createMarkerCard(): MarkerCard {
       const another = title.textContent !== text;
       const continuing =
         dialog.open && guide.length > 0 && body.querySelector('nav[data-stop]') !== null;
-      reader(fossilAge, another && !continuing);
+      reader(fossilAge, another && !continuing, Boolean(related?.length));
       title.textContent = text;
       body.replaceChildren(
         ...(vignette === undefined ? [] : [eventVignette(vignette)]),

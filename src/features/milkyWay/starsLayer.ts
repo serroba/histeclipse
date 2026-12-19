@@ -59,6 +59,7 @@ const VERTEX = /* glsl */ `
   #include <common>
   #include <logdepthbuf_pars_vertex>
   attribute float absolute;
+  attribute float planetHost;
   attribute vec3 colour;
   uniform float radiiPerLy;
   uniform float faintest;
@@ -76,9 +77,23 @@ const VERTEX = /* glsl */ `
     vColour = colour;
     // Extend the faint tail by one magnitude among the nearby systems.
     // Keep the bright stars and the sky at the Solar System unchanged.
-    float extra = smoothstep(1.0, 10.0, length(cameraPosition) / radiiPerLy);
+    float rangeLy = length(cameraPosition) / radiiPerLy;
+    float extra = smoothstep(1.0, 10.0, rangeLy);
     vAlpha = clamp((bright + extra) / (2.5 + extra), 0.0, 1.0) * opacity;
     gl_PointSize = clamp(1.2 + 0.7 * bright, 1.0, 7.0) * pixelRatio;
+    // A map of the enclosed catalogue, fading continuously into the galaxy.
+    // Keep real positions, even when a ring or name has no room on screen.
+    float radial = length(position) / max(1.,rangeLy);
+    float local = extra * (1.-smoothstep(1800.,4600.,rangeLy));
+    float depth = local * (1.-smoothstep(.75,1.65,radial));
+    float density = mix(.42,.15,smoothstep(100.,1500.,rangeLy));
+    float focus = 1.-smoothstep(.05,.55,abs(radial-.32));
+    float host = planetHost * depth;
+    // Faint background context persists while travelling through the neighbourhood.
+    float context = local * (1.-smoothstep(120.,500.,length(position)));
+    vColour = mix(colour,vec3(.37,.84,1.),host);
+    vAlpha = max(vAlpha, opacity * max(.19*context,depth * mix(density,.62+.28*focus,planetHost)));
+    gl_PointSize = max(gl_PointSize, pixelRatio * max(context*1.4,depth * (1.65+planetHost*(1.5+focus))));
     gl_Position = projectionMatrix * eye;
     if (vAlpha <= 0.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
     #include <logdepthbuf_vertex>
@@ -92,7 +107,7 @@ const FRAGMENT = /* glsl */ `
   void main() {
     #include <logdepthbuf_fragment>
     vec2 off = gl_PointCoord - vec2(0.5);
-    float soft = smoothstep(0.5, 0.15, length(off));
+    float soft = 1.0 - smoothstep(0.15, 0.5, length(off));
     gl_FragColor = vec4(vColour * vAlpha * soft, 1.0);
   }
 `;
@@ -107,6 +122,7 @@ export interface StarsInput {
 function starCloud(stars: StarPoints) {
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(stars.positions, 3));
+  geometry.setAttribute('planetHost', new BufferAttribute(new Float32Array(stars.count), 1));
   geometry.setAttribute('absolute', new BufferAttribute(stars.absolute, 1));
   geometry.setAttribute('colour', new BufferAttribute(stars.colours, 3));
   const material = new ShaderMaterial({

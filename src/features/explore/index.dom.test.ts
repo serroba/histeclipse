@@ -11,6 +11,7 @@ describe('Explore on the page', () => {
     const part = mountExplore({
       pick: vi.fn(),
       exoplanets: vi.fn(),
+      cosmos: vi.fn(),
       investigation: vi.fn(),
       opener: { anchor: vi.fn(), query },
       search: { open },
@@ -40,6 +41,7 @@ describe('Explore on the page', () => {
     const part = mountExplore({
       pick: vi.fn(),
       exoplanets: vi.fn(),
+      cosmos: vi.fn(),
       investigation: vi.fn(),
       opener: { anchor: vi.fn(), query },
       search: { open: vi.fn() },
@@ -64,6 +66,7 @@ describe('Explore on the page', () => {
     const part = mountExplore({
       pick: vi.fn(),
       exoplanets: vi.fn(),
+      cosmos: vi.fn(),
       investigation: vi.fn(),
       opener: { anchor: vi.fn(), query },
       search: { open: vi.fn() },
@@ -93,6 +96,7 @@ describe('Explore on the page', () => {
     const part = mountExplore({
       pick: vi.fn(),
       exoplanets: vi.fn(),
+      cosmos: vi.fn(),
       investigation: vi.fn(),
       opener: { anchor: vi.fn(), query: vi.fn() },
       search: { open: vi.fn() },
@@ -112,6 +116,7 @@ describe('Explore on the page', () => {
     const part = mountExplore({
       pick: vi.fn(),
       exoplanets: vi.fn(),
+      cosmos: vi.fn(),
       investigation: vi.fn(),
       opener: { anchor: vi.fn(), query },
       search: { open: vi.fn() },
@@ -134,6 +139,7 @@ describe('Explore on the page', () => {
     const part = mountExplore({
       pick: vi.fn(),
       exoplanets: vi.fn(),
+      cosmos: vi.fn(),
       investigation: vi.fn(),
       opener: { anchor: vi.fn(), query: vi.fn() },
       search: { open: vi.fn() },
@@ -153,6 +159,7 @@ describe('Explore on the page', () => {
     const part = mountExplore({
       pick: vi.fn(),
       exoplanets: vi.fn(),
+      cosmos: vi.fn(),
       investigation: vi.fn(),
       opener: { anchor: vi.fn(), query: vi.fn() },
       search: { open: vi.fn() },

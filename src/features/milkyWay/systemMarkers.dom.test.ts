@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { Matrix4, PerspectiveCamera, Points, Vector3 } from 'three';
+import { BufferAttribute, Matrix4, PerspectiveCamera, Points, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import nearby from '../../../public/data/nearby-stars.json';
 import { starPoints, type NearbyStars } from '../../data/nearbyStars';
@@ -26,6 +26,7 @@ function setup() {
   });
   const camera = new PerspectiveCamera(35, 1.25, 0.0001, 2e15);
   const cloud = new Points();
+  cloud.geometry.setAttribute('planetHost', new BufferAttribute(new Float32Array(stars.count), 1));
   cloud.matrix.makeScale(ly, ly, ly);
   const hooks: (() => void)[] = [];
   const host = {
@@ -131,4 +132,22 @@ it('keeps the sky clear behind the HUD, the timeline and the Sun label', async (
   }
   container.querySelector<HTMLButtonElement>('.host-jump')?.click();
   expect(visit).not.toHaveBeenCalled();
+});
+
+it('retains inner systems alongside the focus band and marks hosts independent of label collisions', async () => {
+  const { container, cloud, frame } = setup();
+  await vi.dynamicImportSettled();
+  const mask = cloud.geometry.getAttribute('planetHost');
+  expect(Array.from(mask.array).filter((v) => v === 1)).toHaveLength(759);
+  for (const range of [240, 480, 960]) {
+    frame(range);
+    const ids = new Set(
+      [...container.querySelectorAll<HTMLButtonElement>('.host-star')].map(
+        (button) => button.dataset['host'],
+      ),
+    );
+    const shown = targets(stars, systems).filter(({ hip }) => ids.has('host-' + String(hip)));
+    expect(shown.some((t) => t.distance < range * 0.18)).toBe(true);
+    expect(shown.some((t) => t.distance >= range * 0.18)).toBe(true);
+  }
 });
