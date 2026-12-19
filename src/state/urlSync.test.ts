@@ -89,6 +89,10 @@ describe('createUrlSync', () => {
   });
 
   it('counts views, eclipses and entering deep time as steps, not turning the globe', () => {
+    const cosmic = { ...base, cosmos: 'jades-gs-z14-0' };
+    expect(isStep(base, cosmic)).toBe(true);
+    expect(isStep(cosmic, { ...cosmic, cosmos: '3c-273', ageGyr: 2 })).toBe(false);
+    expect(isStep(cosmic, base)).toBe(true);
     expect(isStep(base, turned)).toBe(false);
     expect(isStep(base, { ...base, time: { ...base.time, minuteOfDay: 3 } })).toBe(false);
     expect(isStep(base, sky)).toBe(true);

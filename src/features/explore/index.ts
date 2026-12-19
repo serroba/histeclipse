@@ -36,6 +36,7 @@ export interface ExploreContext {
   /** The famous eclipses' button: Explore lists them under Space (#724). */
   readonly famous: HTMLElement;
   readonly exoplanets: () => void;
+  readonly cosmos: () => void;
   readonly fetchJson?: Fetch;
   readonly investigation: (input: Investigation) => void;
   /**
@@ -139,6 +140,15 @@ function entries(context: ExploreContext) {
       open: () => {
         openDistantGalaxies(context.fetchJson);
       },
+    },
+    {
+      id: 'cosmic-expansion',
+      topics: ['space'],
+      action: 'Watch the universe expand',
+      label: 'Cosmic expansion',
+      description: 'Follow light from distant galaxies and see how the observable universe grows.',
+      questions: ['What lies beyond the Milky Way?', 'How big is the observable universe?'],
+      open: context.cosmos,
     },
     ...investigations(context),
     {

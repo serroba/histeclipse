@@ -133,6 +133,8 @@ export function parseViewState(query: string | URLSearchParams, now: Date): Pars
   if (state.ma === null && MOMENT_KEYS.every((key) => !params.has(key))) {
     state = { ...state, yearsWindow: presetWindow('industrial', PRESENT_YEAR) };
   }
+  if (state.cosmos === null && (state.ageGyr !== null || state.cosmicScale !== 'physical'))
+    state = { ...state, ageGyr: null, cosmicScale: 'physical' };
   state = withoutStaleInvestigation(state);
   // A link that picks an eclipse turns the eclipses on (#634).
   if (state.selection !== null && !state.layers.has('eclipses')) {

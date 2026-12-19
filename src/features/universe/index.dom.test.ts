@@ -54,6 +54,7 @@ it('waits for the Space entry and compares measured and inferred quantities on a
     fetchJson,
     pick: vi.fn(),
     exoplanets: vi.fn(),
+    cosmos: vi.fn(),
     investigation: vi.fn(),
     opener: { anchor: vi.fn(), query: vi.fn() },
     search: { open: vi.fn() },
