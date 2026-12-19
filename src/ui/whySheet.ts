@@ -292,6 +292,13 @@ export function createWhySheet(
     ];
     const entries = Object.entries(SOURCES) as [SourceId, Source][];
     body.replaceChildren(
+      element(
+        'p',
+        { class: 'why-pages' },
+        element('a', { href: './explore/' }, 'Explore Earth and sky through time'),
+        ' · ',
+        element('a', { href: './data/' }, 'Data catalogue'),
+      ),
       ...kinds.map((kind) =>
         section(
           `${KIND_NAMES[kind]}s`,

@@ -107,6 +107,7 @@
   font-size: 13px;
 }
 
+.why-pages a,
 .why-source-text a {
   color: var(--ink);
   font-weight: 600;
