@@ -6,32 +6,31 @@ import type { Vertex } from './graph';
 import { entry, marker } from './controls';
 import { button } from './stage';
 
-export function profile(node: Vertex, open: (a: Anchor) => void): HTMLElement {
+export function profile(
+  node: Vertex,
+  meta: HTMLElement,
+  open: (a: Anchor, source: HTMLButtonElement) => void,
+): HTMLElement {
   const title = element('h2', {}, node.title);
-  const meta = element(
-    'span',
-    { class: 'cx-meta' },
-    marker(node.kind),
-    node.kind === 'Author' ? 'Author credit' : node.kind,
-  );
+  meta.replaceChildren(marker(node.kind), node.kind === 'Author' ? 'Author credit' : node.kind);
   if (node.date) meta.append(' · ' + node.date.label);
-  const panel = element('section', { class: 'cx-profile' }, meta, title);
+  const panel = element('section', { class: 'cx-profile' }, title);
   const actions = element('div', { class: 'cx-actions' });
   const [first, ...rest] = node.anchors;
   if (first) {
     const visit = button('See in simulator', () => {
-      open(first);
+      open(first, visit);
     });
     visit.className = 'cx-visit';
     actions.append(visit);
     if (rest.length) {
       const choices = element('details', {}, element('summary', {}, 'Other views'));
-      for (const anchor of rest)
-        choices.append(
-          button(anchorLabel(anchor), () => {
-            open(anchor);
-          }),
-        );
+      for (const anchor of rest) {
+        const other = button(anchorLabel(anchor), () => {
+          open(anchor, other);
+        });
+        choices.append(other);
+      }
       actions.append(choices);
     }
   }

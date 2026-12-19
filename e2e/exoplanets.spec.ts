@@ -78,3 +78,41 @@ test('Fly from the Milky Way to a host and back through its planets @mobile @acc
   await expect(stage).toBeHidden();
   await expect(page.locator('[data-host="host-' + String(id) + '"]')).toBeVisible();
 });
+
+test('reading the discovery paper keeps the planet and orbital time @mobile @acceptance', async ({
+  page,
+  context,
+}) => {
+  test.slow();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  // Exercise the tab handoff without contacting the publisher in CI.
+  const paper = 'https://ui.adsabs.harvard.edu/abs/2011A%26A...528A.112L/abstract';
+  await context.route(paper, async (route) => {
+    await route.fulfill({ contentType: 'text/plain', body: 'Paper' });
+  });
+  await page.goto('./?t=2026-12-18T00:00Z&exo=7599~HD%2010180%20c');
+  const stage = page.locator('.exo-stage');
+  const discovery = stage.getByRole('link', { name: /Discovery paper · Lovis et al. 2011/ });
+  await expect(discovery).toHaveAttribute('href', paper);
+  await expect(discovery).toBeInViewport({ ratio: 1 });
+  const system = stage.getByRole('button', { name: 'System', exact: true });
+  const orbit = stage.locator('output');
+  await stage.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(orbit).not.toHaveText('+0.00 days');
+  await discovery.focus();
+  const opened = context.waitForEvent('page');
+  await page.keyboard.press('Enter');
+  const tab = await opened;
+  await expect(tab).toHaveURL(paper);
+  await expect(stage.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+  const time = await orbit.innerText();
+  await tab.close();
+  await page.bringToFront();
+  await expect(stage.locator('h2')).toHaveText('HD 10180 c');
+  await expect(orbit).toHaveText(time);
+  await system.click();
+  await expect(system).toBeFocused();
+  await expect(orbit).toHaveText(time);
+  await expect(discovery).toHaveCount(0);
+  await expect(stage.locator('.exo-marker')).toHaveCount(6);
+});

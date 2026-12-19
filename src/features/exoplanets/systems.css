@@ -97,6 +97,13 @@
 .exo-info p {
   margin: 8px 0;
 }
+.exo-info .exo-discovery {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font-size: 13px;
+  text-underline-offset: 3px;
+}
 .exo-info dl {
   margin: 6px 0 12px;
   font-variant-numeric: tabular-nums;

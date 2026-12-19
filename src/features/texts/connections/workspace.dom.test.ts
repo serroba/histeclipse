@@ -84,7 +84,7 @@ it('orbits and zooms, shows the relation, and opens and restores a study journey
   query('11 Com b');
   expect(read('.cx-status')).toContain('No study path');
   query('dinosaurs');
-  expect(read('.cx-status')).toContain('4 steps');
+  expect(read('.cx-status')).toContain('5 stops');
   control('Next step').click();
   expect(read('.cx-reason')).toContain('cites');
   control('Previous step').click();
@@ -95,7 +95,7 @@ it('orbits and zooms, shows the relation, and opens and restores a study journey
   expect(read('.cx-side h2')).toBe('Mass extinctions');
   control('Explore here').click();
   control('Previous selection').click();
-  expect(read('.cx-status')).toContain('4 steps');
+  expect(read('.cx-status')).toContain('5 stops');
 });
 it('explores alternate projections, pagination, and steps between sources', () => {
   const { app, back } = setup();
@@ -118,7 +118,7 @@ it('explores alternate projections, pagination, and steps between sources', () =
   query('11 Com b');
   expect(read('.cx-status')).toContain('No documented');
   query('dinosaurs');
-  expect(read('.cx-status')).toContain('2 steps');
+  expect(read('.cx-status')).toContain('3 stops');
   control('Back to search').click();
   expect(back).toHaveBeenCalledOnce();
   app.open('', 'why:extinctions');
@@ -229,7 +229,7 @@ it('selects a one-step path by label, including from the keyboard, and can cance
   };
   canvas.dispatchEvent(new PointerEvent('pointerdown', point));
   canvas.dispatchEvent(new PointerEvent('pointerup', point));
-  expect(read('.cx-status')).toContain('1 step ·');
+  expect(read('.cx-status')).toContain('2 stops ·');
   control('Next step').click();
   expect(read('.cx-side h2')).toBe(name);
   control('Explore here').click();
@@ -344,7 +344,7 @@ it('lets readers browse with the keyboard even if drawing is unavailable', () =>
   app.resume();
   control('Find path').click();
   query('Impact craters');
-  expect(read('.cx-status')).toContain('4 steps');
+  expect(read('.cx-status')).toContain('5 stops');
 });
 
 it('loads similarities in the background and reports absent vectors on return', async () => {
@@ -378,4 +378,24 @@ it('animates the guided path separately from a neighbourhood flight', () => {
   vi.advanceTimersByTime(600);
   expect(pen.clearRect.mock.calls.length).toBeGreaterThan(calls + 1);
   expect(read('.cx-reason')).toContain('cites');
+});
+
+it('keeps focus while stepping and pauses for a citation or tools', () => {
+  setup();
+  vi.useFakeTimers();
+  control('Find path').click();
+  query('dinosaurs');
+  const next = control('Next step');
+  next.focus();
+  next.click();
+  expect(document.activeElement).toBe(next);
+  control('Play journey').click();
+  document.querySelector<HTMLElement>('.cx-more summary')?.click();
+  vi.advanceTimersByTime(4000);
+  expect(read('.cx-bar')).toContain('2 / 5');
+  control('Expand details').click();
+  control('Path tools').click();
+  expect(control('Expand details').getAttribute('aria-expanded')).toBe('false');
+  control('Expand details').click();
+  expect(control('Path tools').getAttribute('aria-expanded')).toBe('false');
 });
