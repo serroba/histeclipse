@@ -66,6 +66,7 @@ export function keepCentred({ root, top, bottom, zoomRail, onInsets }: Layout): 
       panel.left < sheet.right;
     root.style.setProperty('--hud-clear', `${String(shared ? panel.bottom + 8 : 0)}px`);
     // The panels beside the globe stop short of the date panel, at the left (#526).
+    root.style.setProperty('--hud-right', `${String(panel.right)}px`);
     root.style.setProperty('--hud-bottom', `${String(panel.bottom)}px`);
     // And the date panel stops short of the bottom's cards it shares columns with (#943): its
     // own controls scroll rather than run under an eclipse card. Deep time's sheet gives way

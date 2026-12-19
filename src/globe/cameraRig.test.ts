@@ -116,14 +116,14 @@ describe('the camera rig', () => {
     expect(controls.minDistance).toBeCloseTo(1.05);
   });
 
-  it('keeps the cosmic web in reach in the years and the Milky Way in deep time', () => {
+  it('keeps the observable universe in reach in the years and the Milky Way in deep time', () => {
     const { rig, camera, controls } = setUp();
     const site = { target: { latitude: 43.1, longitude: -97.4 }, distance: 3 };
     rig.place(site);
-    expect(controls.maxDistance).toBe(3.6e19);
-    rig.zoomTo(3.3e19);
+    expect(controls.maxDistance).toBe(2.6e20);
+    rig.zoomTo(2.6e20);
     settle(rig);
-    expect(camera.position.length() / 3.3e19).toBeCloseTo(1, 12);
+    expect(camera.position.length() / 2.6e20).toBeCloseTo(1, 12);
     rig.setDeepTime(true);
     rig.place(site);
     expect(controls.maxDistance).toBe(5e14);
@@ -131,12 +131,12 @@ describe('the camera rig', () => {
     rig.setDeepTime(false);
     settle(rig);
     expect(camera.position.length() / 3.3e19).toBeCloseTo(1, 12);
-    expect(controls.maxDistance).toBe(3.6e19);
+    expect(controls.maxDistance).toBe(2.6e20);
     const heard: GlobeCamera[] = [];
     rig.onChange((state) => heard.push(state));
-    camera.position.set(3.6e19 * (1 + Number.EPSILON), 0, 0);
+    camera.position.set(2.6e20 * (1 + Number.EPSILON), 0, 0);
     controls.emit('change');
-    expect(heard.at(-1)?.distance).toBe(3.6e19);
+    expect(heard.at(-1)?.distance).toBe(2.6e20);
   });
 
   it('discards drag inertia before a flight or instant landing without publishing the overshoot', () => {

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { test, expect } from './support';
 import providers from '../src/data/scientificProviders.json' with { type: 'json' };
 
@@ -61,4 +62,44 @@ test('the Milky Way zooms out to its neighbours and in again without a modal @mo
   await expect(sky).toBeHidden();
   await expect(beyond).toBeVisible();
   await expect.poll(() => new URL(page.url()).searchParams.has('cosmos')).toBe(false);
+});
+
+test('the observable horizon keeps its scale and distant objects if the survey files fail @mobile @acceptance', async ({
+  page,
+}) => {
+  const { root, release } = providers.universe;
+  const files: string[] = [];
+  await page.route(root + 'releases/' + release + '/**', async (route) => {
+    const file = route.request().url().split('/').at(-1) ?? '';
+    files.push(file);
+    const available = file === 'manifest.json' || file === 'landmarks.json';
+    await route.fulfill({
+      status: available ? 200 : 404,
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: available ? readFileSync('e2e/fixtures/universe/' + file) : '{}',
+    });
+  });
+  await page.goto('./?cam=-33.9,151.2,2.6e20');
+  await expect(page.locator('.zoom-readout')).toContainText('92.4');
+  await expect(page.locator('.distant-pin')).toHaveCount(5);
+  await expect(page.locator('.sky-survey [role=alert]')).toBeVisible();
+  await page.locator('.sky-survey > summary').click();
+  const guide = page.locator('.sky-coverage');
+  await guide.locator('summary').click();
+  await guide.getByLabel('Distant objects').selectOption('jades-gs-z14-0');
+  await expect(guide.locator('.distant-reading')).toContainText('JADES-GS-z14-0');
+  await expect(guide.getByRole('link', { name: 'Sky position' })).toHaveAttribute(
+    'href',
+    /arxiv\.org/,
+  );
+  await expect(guide).toContainText('46.2 billion light-years');
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  expect(files.sort()).toEqual([
+    'context.json',
+    'deep.json',
+    'landmarks.json',
+    'manifest.json',
+    'survey.json',
+  ]);
 });

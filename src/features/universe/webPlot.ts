@@ -51,7 +51,7 @@ export function plot(
   invalidate: () => void,
 ): {
   show(rows: Galaxy[], index: number): void;
-  draw: (ctx: Pen, projection: Projection) => void;
+  draw: (ctx: Pen, projection: Projection, markTarget?: boolean) => void;
   hit: (x: number, y: number) => boolean;
 } {
   let targets: ReturnType<typeof locate>[] = [];
@@ -67,18 +67,20 @@ export function plot(
       selected = index;
       invalidate();
     },
-    draw(ctx: Pen, projection: Projection) {
-      const side = projection.width < 480 ? 1.45 : 2;
+    draw(ctx: Pen, projection: Projection, markTarget = true) {
+      const size = projection.width < 480 ? 1.45 : 2;
       points = targets.map(({ position, colour }) => {
         const p = projection.project(position);
         if (!p || p.x < 0 || p.x > projection.width || p.y < 0 || p.y > projection.height)
           return null;
+        // At horizon scale, a whole survey region spans only a few pixels.
+        const side = Math.min(size, Math.max(0.5, 60 * p.scale));
         ctx.fillStyle = colour;
         ctx.fillRect(p.x - side / 2, p.y - side / 2, side, side);
         return p;
       });
       const point = points[selected];
-      if (point) mark(ctx, point);
+      if (point && markTarget) mark(ctx, point);
     },
     hit(x: number, y: number) {
       const index = nearest(points, x, y, 12);

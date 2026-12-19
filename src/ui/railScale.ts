@@ -1,6 +1,6 @@
 /**
  * The zoom rail's scale for the body in focus (#1156): how far it reaches, its named stops out
- * across the Solar System and out to the cosmic web, where a distance sits by its logarithm, and the
+ * across the Solar System to the observable universe, where a distance sits by its logarithm, and the
  * distance in words. Pure: the rail itself is `zoomRail.ts`.
  */
 
@@ -24,7 +24,7 @@ export interface RailScale {
 
 // Reserve half of the track for the closely spaced stops through the Solar System. A short
 // stretch covers the way out through our own Galaxy, then the rest separates nearby galaxies,
-// clusters and the survey. Each stretch is logarithmic and joins the next at the same distance.
+// clusters, the survey and the horizon. Each stretch is logarithmic and joins the next at the same distance.
 const SOLAR_REACH = 10_000_000;
 const SOLAR_SHARE = 0.5;
 const GALAXY_SHARE = 0.58;
@@ -68,6 +68,7 @@ export interface ZoomStop {
   readonly distance: number;
   readonly priority?: number;
   readonly label: string;
+  readonly compactLabel?: string;
   readonly title: string;
 }
 
@@ -91,6 +92,10 @@ const KUIPER_BELT_KM = 3_750_000 * EARTH_RADIUS_KM;
  * it, past the centre 26,600 light-years away, which the view's height must take in.
  */
 const MILKY_WAY_KM = 3.6e14 * EARTH_RADIUS_KM;
+// The virtual camera must stand well beyond the horizon to frame it. At this stop give the
+// observable diameter today. A test checks it against the expansion table, loaded only in space.
+const UNIVERSE_VIEW_KM = CAMERA_DISTANCE_RANGE.max * EARTH_RADIUS_KM;
+const DIAMETER = 'Diameter 92.4 billion light-years';
 
 /** The stops for a rail, nearest first, each within the camera's reach. */
 export function stopsFor(scale: RailScale): ZoomStop[] {
@@ -129,15 +134,25 @@ export function stopsFor(scale: RailScale): ZoomStop[] {
     },
     {
       distance: radii(3.3e17 * EARTH_RADIUS_KM),
+      priority: 1,
       label: 'Virgo',
       title: 'Virgo and nearby galaxies',
     },
     {
       distance: radii(3.3e19 * EARTH_RADIUS_KM),
+      priority: 2,
       label: 'Cosmic web',
       title: 'The cosmic web in the DESI survey',
     },
   ];
+  if (scale.radiusKm >= EARTH_RADIUS_KM) {
+    all.push({
+      distance: scale.far,
+      label: 'Observable universe',
+      compactLabel: 'Universe',
+      title: 'The observable universe',
+    });
+  }
   // Within reach (a hair over, for rounding), and not crowding the body's own stop.
   return all.filter(
     (stop, index) => stop.distance <= scale.far * 1.01 && (index === 0 || stop.distance > 30),
@@ -187,6 +202,8 @@ const LIGHT_YEAR_MEANING =
  */
 export function distanceText(distance: number, scale: RailScale): string {
   const km = distance * scale.radiusKm;
+  // Allow for round-off in a camera's length after turning it.
+  if (km >= UNIVERSE_VIEW_KM * (1 - 1e-9)) return DIAMETER;
   const from = fromWords(scale.body);
   if (km < 10_000_000) {
     const rounded = Number(km.toPrecision(2));
@@ -196,7 +213,7 @@ export function distanceText(distance: number, scale: RailScale): string {
   if (au >= LIGHT_YEARS_FROM_AU) {
     const ly = km / LIGHT_YEAR_KM;
     if (ly >= 1e9)
-      return `${String(Number((ly / 1e9).toPrecision(2)))} billion light-years ${from}`;
+      return `Camera ${String(Number((ly / 1e9).toPrecision(2)))} billion light-years ${from}`;
     if (ly >= 1e6)
       return `${String(Number((ly / 1e6).toPrecision(2)))} million light-years ${from}`;
     const shown = ly < 10 ? ly.toFixed(1) : Number(ly.toPrecision(2)).toLocaleString('en');
@@ -207,6 +224,10 @@ export function distanceText(distance: number, scale: RailScale): string {
 
 /** What the readout's unit means, if it is one to explain. */
 export function distanceMeaning(words: string): string | null {
+  if (words === DIAMETER)
+    return 'Our horizon lies about 46.2 billion light-years from us in every direction today. Space can continue beyond it.';
+  if (words.startsWith('Camera '))
+    return 'The virtual camera looks back from this distance. A light-year is the distance light travels in one year.';
   if (words.includes(' AU ')) return AU_MEANING;
   if (words.includes(' light-years ')) return LIGHT_YEAR_MEANING;
   return null;

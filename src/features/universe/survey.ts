@@ -37,12 +37,12 @@ function guide() {
     element(
       'p',
       {},
-      'Each dot marks one galaxy in three dimensions. We use right ascension (RA), declination (−5° to +5°) and distance inferred from redshift (z). The ring marks your selection. Sizes are symbolic.',
+      'Each bright dot marks one galaxy in the interactive strip. We use right ascension (RA), declination (−5° to +5°) and distance inferred from redshift (z). The ring marks your selection. Sizes are symbolic.',
     ),
     element(
       'p',
       {},
-      'This unweighted strip covers RA 130° to 230° and z 0.1 to 0.4 in the North Galactic Cap catalogue. We show no data outside the strip. Within it, gaps can reflect survey coverage, selection or sampling. Blank areas alone do not identify cosmic voids.',
+      'The interactive strip covers RA 130° to 230° and z 0.1 to 0.4 in the North Galactic Cap catalogue. Fainter dots sample the wider Bright Galaxy Survey in both Galactic caps. Within it, gaps can reflect survey coverage, selection or sampling. Blank areas alone do not identify cosmic voids.',
     ),
     element(
       'p',
@@ -229,7 +229,7 @@ function display(
     : 'DESI DR1 · Bright Galaxy Survey';
   ui.title.textContent = scope;
   ui.caption.textContent = active
-    ? 'Only this region is shown. Drag to turn it or zoom to change scale.'
+    ? 'The survey is filtered to this region. Drag to turn it or zoom to change scale.'
     : 'Pick a galaxy to explore its region. Gaps can reflect survey coverage.';
   ui.subtitle.textContent = active
     ? (page.length === rows.length

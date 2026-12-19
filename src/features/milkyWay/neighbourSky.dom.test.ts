@@ -111,8 +111,9 @@ it('declutters at survey scale or close to home, retaining the selection and the
   expect(pen.rotate).toHaveBeenLastCalledWith(0);
   draw(project, 'galaxy-lmc', 3e18);
   expect(hit(204, 151)).toBe(true);
-  expect(hit(410, 150)).toBe(false);
-  expect(name('m87').style.visibility).toBe('hidden');
+  // A still-resolved landmark survives at survey scale.
+  expect(hit(410, 150)).toBe(true);
+  expect(name('m87').style.visibility).toBe('visible');
   draw(pixels({ lmc: [210, 400] }));
   expect(name('home').style.visibility).toBe('hidden');
   expect(name('lmc').classList.contains('selected')).toBe(false);

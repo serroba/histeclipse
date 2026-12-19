@@ -146,3 +146,95 @@
   margin: 8px 0 0;
   font-size: 13px;
 }
+
+.sky-coverage {
+  border-top: 1px solid #27384f;
+  padding: 0 13px;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.sky-coverage[open] {
+  width: min(322px, 100vw - 84px);
+  padding-bottom: 12px;
+}
+
+.sky-coverage > summary {
+  padding: 9px 0;
+  color: #bad4eb;
+}
+
+.sky-coverage a {
+  color: #8ce3ef;
+}
+
+@media (width <= 740px) {
+  .sky-notes:not(:has(details[open])) {
+    max-width: calc(100vw - 135px);
+    font-size: 13px;
+  }
+}
+
+.distant-pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  background: transparent;
+  color: #ffe4af;
+  border: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.distant-pin::before {
+  display: block;
+  margin: auto;
+  width: 6px;
+  height: 6px;
+  content: '';
+  border: 1px solid #ffe4af;
+  box-shadow: 0 0 5px 1px #080c18;
+  background: #705028;
+  transform: rotate(45deg);
+}
+
+.distant-pin:is(:focus-visible, :hover, [aria-pressed='true'])::before {
+  background: #fff;
+  box-shadow: 0 0 7px 2px #ffac3b;
+}
+
+.distant-pin span {
+  display: none;
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: #070e20da;
+  border-radius: 6px;
+  font: 12px/16px system-ui;
+  padding: 0 4px;
+}
+
+.distant-pin:is([data-label], :focus-visible, :hover) span {
+  display: block;
+}
+
+.sky-coverage select {
+  width: 100%;
+}
+
+.distant-reading {
+  margin: 8px 0;
+  color: var(--ink);
+}
+
+.distant-pin[data-below] span {
+  top: 21px;
+}
+
+.outside-name.our-galaxy {
+  background: rgb(7 13 27 / 72%);
+}

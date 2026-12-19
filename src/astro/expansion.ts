@@ -52,7 +52,15 @@ export function comovingDistance(z: number): number {
   if (!(z >= 0 && z <= table.lastScatteringZ))
     throw new RangeError('Redshift outside the expansion table');
   const a = 1 / (1 + z);
-  const i = rows.findIndex(([, scale]) => scale >= a);
+  // Lower bound by scale factor. A volume view can convert thousands of
+  // measured redshifts at once, most near the end of the table.
+  let low = 0;
+  let i = rows.length - 1;
+  while (low < i) {
+    const mid = Math.floor((low + i) / 2);
+    if (sample(mid)[1] < a) low = mid + 1;
+    else i = mid;
+  }
   if (i === 0) return HORIZON - sample(0)[2];
   const [, a0, t0] = sample(i - 1);
   const [, a1, t1] = sample(i);

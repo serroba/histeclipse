@@ -1,6 +1,6 @@
 /**
  * How far out the view is, on a rail at the side, for whichever body is in focus: the body at
- * the top, out to the cosmic web at the bottom, with the stops named so the reader sees that
+ * the top, out to the observable universe at the bottom, with the stops named so the reader sees that
  * zooming out reaches other galaxies. A stop flies there; the slider and the + and −
  * buttons move along the rail. Away from Earth, a stop at the top takes the view back to it.
  * Below, a small icon draws the planets' orbits, offered wherever they can be seen.
@@ -109,9 +109,18 @@ export function createZoomRail(
   });
   const track = element('div', { class: 'zoom-track' }, slider);
   // The stops for the body in focus, drawn again when it changes, kept apart (#980).
-  const stops = createZoomStops(track, (distance) => {
-    handlers.onZoom(distance);
-  });
+  const stops = createZoomStops(
+    track,
+    (distance) => {
+      handlers.onZoom(distance);
+    },
+    syncSlider,
+  );
+  function syncSlider() {
+    if (document.activeElement === slider) return;
+    const trackPosition = stops.scale.toTrack(railPosition(shown, scale));
+    slider.value = String(Math.round(trackPosition * 1000));
+  }
   const placeStops = (): void => {
     stops.place(
       stopsFor(scale).map((stop) => ({ ...stop, at: railPosition(stop.distance, scale) })),
@@ -146,8 +155,17 @@ export function createZoomRail(
   zoomOut.addEventListener('click', () => {
     handlers.onZoom(distanceAt(railPosition(shown, scale) + STEP, scale));
   });
+  // The highlighted label can change during a drag. Keep its starting scale until release.
+  let drag: typeof stops.scale | undefined;
+  slider.addEventListener('pointerdown', () => {
+    drag = stops.scale;
+  });
+  slider.addEventListener('lostpointercapture', () => {
+    drag = undefined;
+  });
   slider.addEventListener('input', () => {
-    handlers.onZoom(snappedDistance(Number(slider.value) / 1000, scale));
+    const position = (drag ?? stops.scale).fromTrack(Number(slider.value) / 1000);
+    handlers.onZoom(snappedDistance(position, scale));
   });
   return {
     root,
@@ -186,9 +204,8 @@ export function createZoomRail(
         placeStops();
       }
       shown = view.distance;
-      if (document.activeElement !== slider) {
-        slider.value = String(Math.round(railPosition(view.distance, scale) * 1000));
-      }
+      if (!drag) root.toggleAttribute('data-galaxies', shown >= scale.galaxy);
+      syncSlider();
       const words = distanceText(view.distance, scale);
       slider.setAttribute('aria-valuetext', words);
       readout.textContent = words.replace(` ${fromWords(view.body)}`, '');
