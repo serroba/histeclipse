@@ -27,6 +27,31 @@ const formation = {
   lagoon:
     'https://science.nasa.gov/asset/hubble/lagoon-nebula-visible-light-view-vs-infrared-view/',
 };
+function sourceLinks(item: Nebula) {
+  if (item.id === 'hh47' || item.id === 'sn1987a') return [];
+  return [
+    element(
+      'p',
+      {},
+      'Star directions come from 2MASS. Stars in the field may lie outside the nebula.',
+    ),
+    element(
+      'a',
+      { href: formation[item.id], target: '_blank', rel: 'noopener noreferrer' },
+      'NASA · Star formation ↗',
+    ),
+    element('br', {}),
+    element(
+      'a',
+      {
+        href: 'https://irsa.ipac.caltech.edu/Missions/2mass.html',
+        target: '_blank',
+        rel: 'noopener noreferrer',
+      },
+      '2MASS · NASA/IPAC Infrared Science Archive ↗',
+    ),
+  ];
+}
 function information(item: Nebula, name: string, detail: string) {
   return [
     element('div', { class: 'neb-band' }, item.telescope + ' · ' + item.band),
@@ -35,9 +60,10 @@ function information(item: Nebula, name: string, detail: string) {
       'p',
       { class: 'neb-scale' },
       item.distance.toLocaleString('en-US') +
-        ' light-years away · ' +
-        String(item.width) +
-        ' light-years across this image',
+        ' light-years away' +
+        (item.width === null
+          ? ' · Vela'
+          : ' · ' + String(item.width) + ' light-years across this image'),
     ),
     element('strong', {}, name),
     element('p', {}, detail),
@@ -54,7 +80,7 @@ function information(item: Nebula, name: string, detail: string) {
         'p',
         {},
         item.model +
-          ' The front view projects telescope colours onto a 3D model. Star directions come from the 2MASS infrared survey. Star depths, dust depth and hidden surfaces are illustrative. Stars in the field may lie outside the nebula. The cutaway hides the half facing the observer in the front view.',
+          ' The front view projects telescope colours onto a 3D model. Depths and hidden surfaces are illustrative. The cutaway hides the half facing the observer in the front view.',
       ),
       element(
         'p',
@@ -63,7 +89,7 @@ function information(item: Nebula, name: string, detail: string) {
           item.ra +
           ' · Dec ' +
           item.dec +
-          ' (hours and degrees). The map uses the approximate distance and position from the NASA release.',
+          ' (hours and degrees), from the NASA release.',
       ),
       element('p', {}, item.story),
       element('p', {}, item.credit),
@@ -72,22 +98,7 @@ function information(item: Nebula, name: string, detail: string) {
         { href: item.page, target: '_blank', rel: 'noopener noreferrer' },
         'View the NASA release ↗',
       ),
-      element('br', {}),
-      element(
-        'a',
-        { href: formation[item.id], target: '_blank', rel: 'noopener noreferrer' },
-        'NASA · Star formation ↗',
-      ),
-      element('br', {}),
-      element(
-        'a',
-        {
-          href: 'https://irsa.ipac.caltech.edu/Missions/2mass.html',
-          target: '_blank',
-          rel: 'noopener noreferrer',
-        },
-        '2MASS · NASA/IPAC Infrared Science Archive ↗',
-      ),
+      ...sourceLinks(item),
     ),
   ];
 }
@@ -158,13 +169,18 @@ function tabs(show: (item: Nebula) => Promise<void>) {
     }),
   );
 }
-function header(close: HTMLButtonElement, toggle: HTMLButtonElement) {
+function header(
+  close: HTMLButtonElement,
+  toggle: HTMLButtonElement,
+  show: (item: Nebula) => Promise<void>,
+  panel: HTMLElement,
+) {
   return element(
     'header',
     {},
     close,
-    element('strong', {}, 'Milky Way · Nebulae'),
-    stellarFilms(),
+    element('strong', {}, 'Nebulae & stellar remnants'),
+    stellarFilms(() => panel.dataset['field'], show),
     toggle,
   );
 }
@@ -193,11 +209,12 @@ export function openNebulae(initial: Nebula = nebulae[0], flight?: Flight): void
     model?.refresh();
     toggle.textContent = spatial ? 'Telescope image' : 'Explore in 3D';
     status.textContent = spatial
-      ? '3D interpretation · Tap a label to focus · Drag to orbit · Pinch or scroll to zoom'
+      ? '3D model · Tap a label · Drag to orbit · Pinch or scroll to zoom'
       : 'Telescope image · Tap a label to zoom, then tap again to return';
   }
   const choices = tabs(show);
   async function show(item: Nebula) {
+    panel.dataset['field'] = item.id;
     model?.dispose();
     model = undefined;
     choices.forEach((b, i) => {
@@ -231,7 +248,7 @@ export function openNebulae(initial: Nebula = nebulae[0], flight?: Flight): void
     }
   }
   dialog.append(
-    header(close, toggle),
+    header(close, toggle, show, panel),
     element('div', { class: 'neb-stage' }, field, status, zoom),
     panel,
     element('nav', { 'aria-label': 'Nebulae' }, ...choices),

@@ -158,3 +158,56 @@ it('ignores a failed photo from the previous nebula', async () => {
   expect(document.querySelector('img')?.hidden).toBe(false);
   click('← Back');
 });
+
+it.each([
+  ['HH 47', 'hh47', 'Jet knots', 'mp4'],
+  ['SN 1987A', 'sn1987a', 'Hot spots', 'webm'],
+] as const)(
+  'opens %s from the film and keeps its landmark aligned in both views',
+  async (name, id, tag, format) => {
+    vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
+    vi.spyOn(HTMLMediaElement.prototype, 'canPlayType').mockReturnValue(
+      format === 'mp4' ? 'probably' : '',
+    );
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause');
+    openNebulae();
+    await vi.waitFor(() => {
+      expect(document.querySelector('canvas')).not.toBeNull();
+    });
+    click('Star birth & supernova');
+    if (id === 'sn1987a') click('Supernova');
+    const film = document.querySelector('video');
+    expect(film?.src).toContain(id + '.' + format);
+    film?.dispatchEvent(new Event('error'));
+    expect(document.querySelector<HTMLParagraphElement>('.neb-films > p')?.hidden).toBe(false);
+    click('Explore ' + name + ' in 3D');
+    await vi.waitFor(() => {
+      expect(document.querySelector('video')).toBeNull();
+      expect(document.querySelector('.neb-tag')).not.toBeNull();
+    });
+    expect(pause).toHaveBeenCalled();
+    expect(document.querySelector('h2')?.textContent).toBe(name);
+    expect(document.querySelector('.neb-panel')?.textContent).not.toContain('2MASS');
+    const field = document.querySelector('.neb-field');
+    const photo = document.querySelector('img');
+    if (!field || !photo) throw new Error('Missing telescope image');
+    Object.defineProperties(field, { clientWidth: { value: 400 }, clientHeight: { value: 300 } });
+    Object.defineProperties(photo, {
+      naturalWidth: { value: 1000 },
+      naturalHeight: { value: 800 },
+    });
+    photo.dispatchEvent(new Event('load'));
+    click('Telescope image');
+    expect(photo.style.transform).toContain('scale(1)');
+    click(tag);
+    expect(photo.style.transform).toContain('scale(3)');
+    expect(document.querySelectorAll('.neb-tag:not([hidden])')).toHaveLength(1);
+    click('Explore in 3D');
+    expect(document.querySelector('.neb-panel strong')?.textContent).toBe(tag);
+    click('Reset');
+    click('Star birth & supernova');
+    expect(document.querySelector('video')?.src).toContain(id + '.' + format);
+    click('Close');
+    click('← Back');
+  },
+);

@@ -19,7 +19,11 @@ it.each(nebulae)('builds a repeatable, spatially extended $name model', async ({
       min = Math.min(min, value);
       max = Math.max(max, value);
     }
-    expect(max - min).toBeGreaterThan(0.68);
+    // The collimated jet spans a much narrower band in the vertical axis.
+    if (id === 'hh47' && k === 1) {
+      expect(max - min).toBeGreaterThan(0.4);
+      expect(max - min).toBeLessThan(0.65);
+    } else expect(max - min).toBeGreaterThan(0.68);
   }
   expect(landmarks.length).toBeGreaterThan(1);
   expect((await volume(id)).xyz.slice(0, 100)).toEqual(xyz.slice(0, 100));
@@ -37,4 +41,25 @@ it('keeps the four separate depth groups of the STScI print model', async () => 
       ),
     ).toBe(true);
   }
+});
+
+it('inclines the approaching HH 47 jet by 37 degrees', async () => {
+  const { landmarks } = await volume('hh47');
+  const start = landmarks.find((tag) => tag.name === 'Cavity')?.at;
+  const end = landmarks.find((tag) => tag.name === 'HH 47A')?.at;
+  if (!start || !end) throw new Error('Missing jet ends');
+  expect((Math.atan2(end[2] - start[2], end[0] - start[0]) * 180) / Math.PI).toBeCloseTo(37, 3);
+});
+it('separates the two outer loops from the tilted waist of SN 1987A', async () => {
+  const { xyz } = await volume('sn1987a');
+  const bins = [0, 0, 0];
+  for (let i = 0; i < xyz.length; i += 3) {
+    const y = Number(xyz[i + 1]) * Math.cos(0.15) - Number(xyz[i]) * Math.sin(0.15);
+    const tilt = (43 * Math.PI) / 180;
+    const h = y * Math.sin(tilt) - Number(xyz[i + 2]) * Math.cos(tilt);
+    if (h < -0.4) bins[0] = Number(bins[0]) + 1;
+    if (h > 0.4) bins[2] = Number(bins[2]) + 1;
+    if (Math.abs(h) < 0.1) bins[1] = Number(bins[1]) + 1;
+  }
+  expect(Math.min(...bins)).toBeGreaterThan(27000);
 });

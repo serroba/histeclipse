@@ -17,13 +17,15 @@ it('recovers the NASA field coordinates and distances through the galaxy placeme
     [159.2458333, -58.6166667, 7600],
     [274.7007083, -13.8072306, 6500],
     [270.9041667, -24.3866667, 4000],
+    [126.4366667, -51.0575, 1470],
+    [83.86679167, -69.26994444, 163000],
   ];
   nebulae.forEach((item, i) => {
     const [x, y, z] = modelToJ2000(nebulaPosition(item).toArray(), sunInModel(0), [0, 0, 0]);
     const d = Math.hypot(x, y, z);
     expect((360 + (Math.atan2(y, x) * 180) / Math.PI) % 360).toBeCloseTo(Number(fields[i]?.[0]), 5);
     expect((Math.asin(z / d) * 180) / Math.PI).toBeCloseTo(Number(fields[i]?.[1]), 5);
-    expect(d / 9460730472580.8).toBeCloseTo(Number(fields[i]?.[2]), 1);
+    expect(d / 9460730472580.8).toBeCloseTo(Number(fields[i]?.[2]), item.id === 'sn1987a' ? 0 : 1);
   });
 });
 
@@ -63,7 +65,7 @@ function setup() {
   };
 }
 
-it('projects all three targets, keeps mobile labels apart and hides them in other epochs and behind the camera', () => {
+it('projects four Galactic targets, keeps mobile labels apart and hides them in other epochs and behind the camera', () => {
   const { host, galaxy, frame } = setup();
   let enabled = true;
   nebulaMarkers(host, galaxy, () => enabled);
@@ -76,13 +78,14 @@ it('projects all three targets, keeps mobile labels apart and hides them in othe
     Object.defineProperty(host.container, 'clientWidth', { value: width });
     frame();
     const pins = host.container.querySelectorAll<HTMLButtonElement>('.neb-pin:not([hidden])');
-    expect(pins).toHaveLength(3);
-    expect(new Set([...pins].map((p) => p.style.transform)).size).toBe(3);
+    expect(pins).toHaveLength(4);
+    expect(host.container.querySelector('[data-nebula="sn1987a"]')).toBeNull();
+    expect(new Set([...pins].map((p) => p.style.transform)).size).toBe(4);
   }
   host.camera.rotateY(Math.PI);
   host.camera.updateMatrixWorld();
   frame();
-  expect(host.container.querySelectorAll('.neb-pin[hidden]')).toHaveLength(3);
+  expect(host.container.querySelectorAll('.neb-pin[hidden]')).toHaveLength(4);
   enabled = false;
   frame();
   expect(layer?.hidden).toBe(true);
