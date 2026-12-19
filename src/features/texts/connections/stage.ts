@@ -103,6 +103,7 @@ interface Stage {
   highlight: (node?: Vertex) => void;
   reset(): void;
   suspend(): void;
+  resume(): void;
 }
 export function stage(choose: (node: Vertex) => void): Stage {
   const canvas = surface();
@@ -176,6 +177,8 @@ export function stage(choose: (node: Vertex) => void): Stage {
     show,
     highlight,
     reset,
+    // Observing again schedules a draw at the restored size without changing the camera.
+    resume: observer.observe.bind(observer, root),
     suspend() {
       stop();
       observer.disconnect();

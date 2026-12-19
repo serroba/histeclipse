@@ -68,6 +68,12 @@ export function facts(system: System, focus: Focus, row: HipRow): HTMLElement {
     summary,
   );
   if (p) {
+    const ref = references[p.discovery];
+    if (ref) {
+      const discovery = link('Discovery paper · ' + ref[0] + ' ↗', ref[1]);
+      discovery.className = 'exo-discovery';
+      box.append(discovery);
+    }
     box.append(...planetProfile(p), element('p', { class: 'exo-note' }, notes(p)));
   } else {
     const list = system.planets;

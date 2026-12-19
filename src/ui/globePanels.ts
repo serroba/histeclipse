@@ -90,6 +90,7 @@ function grip(column: HTMLElement): HTMLElement {
       window.innerWidth,
       window.innerHeight,
     );
+    column.classList.toggle('is-moved', at.x !== 0 || at.y !== 0);
     column.style.translate = `${String(at.x)}px ${String(at.y)}px`;
   };
   handle.addEventListener('pointerdown', (event) => {
