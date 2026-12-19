@@ -1,3 +1,4 @@
+import type * as Survey from './survey';
 import { element } from '../../ui/dom';
 import { retryingFetch, type Fetch } from '../../util/fetchJson';
 import './universe.css';
@@ -49,3 +50,8 @@ export function openDistantGalaxies(fetchJson: Fetch = retryingFetch(fetch)): vo
 }
 
 export { mountCosmos } from './views';
+
+/** Survey code and catalogue are needed only beyond nearby groups. */
+export function surveyModule(): Promise<typeof Survey> {
+  return import('./survey');
+}

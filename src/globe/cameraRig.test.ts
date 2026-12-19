@@ -116,6 +116,29 @@ describe('the camera rig', () => {
     expect(controls.minDistance).toBeCloseTo(1.05);
   });
 
+  it('keeps the cosmic web in reach in the years and the Milky Way in deep time', () => {
+    const { rig, camera, controls } = setUp();
+    const site = { target: { latitude: 43.1, longitude: -97.4 }, distance: 3 };
+    rig.place(site);
+    expect(controls.maxDistance).toBe(3.6e19);
+    rig.zoomTo(3.3e19);
+    settle(rig);
+    expect(camera.position.length() / 3.3e19).toBeCloseTo(1, 12);
+    rig.setDeepTime(true);
+    rig.place(site);
+    expect(controls.maxDistance).toBe(5e14);
+    rig.zoomTo(3.3e19);
+    rig.setDeepTime(false);
+    settle(rig);
+    expect(camera.position.length() / 3.3e19).toBeCloseTo(1, 12);
+    expect(controls.maxDistance).toBe(3.6e19);
+    const heard: GlobeCamera[] = [];
+    rig.onChange((state) => heard.push(state));
+    camera.position.set(3.6e19 * (1 + Number.EPSILON), 0, 0);
+    controls.emit('change');
+    expect(heard.at(-1)?.distance).toBe(3.6e19);
+  });
+
   it('discards drag inertia before a flight or instant landing without publishing the overshoot', () => {
     const { rig, camera, controls } = setUp();
     const site = { target: { latitude: 43.1, longitude: -97.4 }, distance: 3 };

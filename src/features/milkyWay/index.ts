@@ -10,7 +10,8 @@
  * folder, import from here only (#487).
  */
 
-import { COSMOS_START } from '../../state/slices/display';
+import { GALAXY_VIEW } from '../../state/slices/display';
+import { outerLayer } from './outerLayer';
 import type { Matrix3 } from '../../astro/matrix';
 import { earthFixedToJ2000, sunPositionJ2000 } from '../../astro/precession';
 import { evidencePictures, loadGalacticCentrePictures } from '../../data/galacticCentrePictures';
@@ -45,6 +46,7 @@ export const milkyWayFeature = feature({
   picks: 'galaxy',
   watches: (state) => [
     state.layers,
+    state.cosmos,
     state.mode,
     state.ma,
     state.culture,
@@ -60,17 +62,13 @@ export const milkyWayFeature = feature({
     // Earth as it is turned at the moment shown, which a view of the Galaxy is seen past.
     let turned: Matrix3 | null = null;
     const panel = context.globe.addLayer(
-      galaxyPanel(
-        (arm) => {
-          picked = arm;
-          if (last !== null) panel.update(panelView(last, picked));
-        },
-        () => {
-          context.change((state) => ({ ...state, ...COSMOS_START }));
-        },
-      ),
+      galaxyPanel((arm) => {
+        picked = arm;
+        if (last !== null) panel.update(panelView(last, picked));
+      }, localGroup(context)),
     );
     const galaxy = context.globe.addLayer(galaxyLayer);
+    const outer = context.globe.addLayer(outerLayer(context));
     // The stars round the Sun, fetched once the camera heads out to them.
     const stars = nearbyLayer(context);
     const fly = (camera: (turned: Matrix3) => GlobeCamera) => () => {
@@ -84,13 +82,7 @@ export const milkyWayFeature = feature({
       towardsCentre: fly(towardsCentre),
       faceOn: fly(faceOn),
       exoplanets: neighbourhood(context),
-      solarSystem: () => {
-        context.change((state) => {
-          const to = { ...state.camera, distance: SOLAR_SYSTEM };
-          context.camera.setCamera(to);
-          return { ...state, camera: to };
-        });
-      },
+      solarSystem: solarSystem(context),
       pickArm: (id) => {
         picked = id;
         context.change((state) => ({
@@ -118,6 +110,11 @@ export const milkyWayFeature = feature({
         const nearby = canVisit(state) && ma === 0;
         const atCentre = state.centre !== null;
         galaxy.update(globe ? { ma, sunKm, atCentre, nebulae: nearby } : null);
+        outer.update({
+          state,
+          turned,
+          available: globe && ma === 0 && !atCentre && state.view === 'free' && state.on === null,
+        });
         stars.update(globe && ma === 0 ? { sunKm, nearby } : null);
         figures.show(state, sunKm, before === null);
         centre.show(state, jdTT, sunKm, before === null);
@@ -203,4 +200,33 @@ function canVisit(state: ViewState) {
     state.view === 'free' &&
     state.focus === 'earth'
   );
+}
+
+function solarSystem(context: FeatureContext<'camera' | 'cards'>) {
+  return () => {
+    context.change((state) => {
+      const to = { ...state.camera, distance: SOLAR_SYSTEM };
+      context.camera.setCamera(to);
+      return { ...state, camera: to };
+    });
+  };
+}
+
+function localGroup(context: FeatureContext<'camera' | 'cards'>) {
+  return () => {
+    context.change((state) => {
+      const camera = { ...state.camera, distance: 1.6e16 };
+      // Let the app release an attached viewpoint or another body before flying.
+      queueMicrotask(() => {
+        context.camera.setCamera(camera);
+      });
+      return {
+        ...state,
+        camera,
+        ...GALAXY_VIEW,
+        cosmos: null,
+        layers: withLayer(state.layers, 'milkyWay', false),
+      };
+    });
+  };
 }

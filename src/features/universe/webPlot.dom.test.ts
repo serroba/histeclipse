@@ -1,111 +1,10 @@
 // @vitest-environment happy-dom
-import { afterEach, expect, it, vi } from 'vitest';
+import { Matrix4 } from 'three';
+import { expect, it, vi } from 'vitest';
+import { comovingDistance } from '../../astro/expansion';
 import type { Galaxy } from '../../data/survey';
-import { nearest, plot, projection, type Tile } from './webPlot';
-
-const tile = (sky: number, depth: number): Tile => ({
-  id: `sky-${String(sky)}-${String(depth)}`,
-  sky,
-  depth,
-  count: 1,
-});
-
-it('centres the observer and uses measured redshift as the overview radius', () => {
-  const project = projection(360, 300);
-  const observer = project(180, 0);
-  const left = project(130, 0.4);
-  const right = project(230, 0.4);
-  expect(observer.x).toBe(180);
-  expect(left.y).toBeCloseTo(right.y);
-  expect(left.x).toBeGreaterThan(0);
-  expect(left.x + right.x).toBeCloseTo(360);
-  expect(project(180, 0.4).y).toBeGreaterThan(0);
-  expect(project(180, 0.4).y).toBeLessThan(left.y);
-  const radius = (ra: number, z: number) => {
-    const p = project(ra, z);
-    return Math.hypot(p.x - observer.x, p.y - observer.y);
-  };
-  expect(radius(130, 0.4)).toBeCloseTo(2 * radius(180, 0.2));
-});
-
-it('maps the sky and depth seams to opposite edges of adjacent detail plots', () => {
-  const panel = (sky: number, depth: number) => projection(540, 320, tile(sky, depth));
-  const nearLeft = panel(0, 0)(130, 0.1);
-  const farRight = panel(4, 2)(230, 0.4);
-  expect(nearLeft.x).toBeLessThan(farRight.x);
-  expect(nearLeft.y).toBeGreaterThan(farRight.y);
-  for (let sky = 1; sky < 5; sky++) {
-    const ra = 130 + 20 * sky;
-    expect(panel(sky - 1, 0)(ra, 0.1).x).toBeCloseTo(farRight.x);
-    expect(panel(sky, 0)(ra, 0.1).x).toBeCloseTo(nearLeft.x);
-  }
-  for (const depth of [1, 2]) {
-    const z = (depth + 1) / 10;
-    expect(panel(0, depth - 1)(130, z).y).toBeCloseTo(farRight.y);
-    expect(panel(0, depth)(130, z).y).toBeCloseTo(nearLeft.y);
-  }
-});
-
-it('picks the closest galaxy in a circular hit area and breaks ties in row order', () => {
-  const points = [
-    { x: 1, y: 5 },
-    { x: 5, y: 1 },
-    { x: 5, y: 1 },
-  ];
-  expect(nearest(points, 4, 1, 10)).toBe(1);
-  expect(nearest(points, 3, 3, 10)).toBe(0);
-  expect(nearest(points, 1, 1, 3)).toBe(-1);
-  expect(nearest([], 1, 1, 16)).toBe(-1);
-});
-
-afterEach(() => {
-  vi.restoreAllMocks();
-  vi.unstubAllGlobals();
-});
-
-function setup() {
-  const disconnect = vi.fn();
-  const observe = vi.fn();
-  let resize: () => void = vi.fn();
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      constructor(callback: () => void) {
-        resize = callback;
-      }
-      observe = observe;
-      disconnect = disconnect;
-    },
-  );
-  vi.stubGlobal('devicePixelRatio', 3);
-  const pick = vi.fn();
-  const view = plot(pick);
-  const { canvas } = view;
-  const pen = {
-    canvas,
-    scale: vi.fn(),
-    beginPath: vi.fn(),
-    moveTo: vi.fn(),
-    lineTo: vi.fn(),
-    stroke: vi.fn(),
-    fillText: vi.fn(),
-    fillRect: vi.fn(),
-    arc: vi.fn(),
-  };
-  const getContext = vi
-    .spyOn(canvas, 'getContext')
-    .mockReturnValue(pen as unknown as CanvasRenderingContext2D);
-  const box = new DOMRect(54, 120, 340, 300);
-  vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue(box);
-  Object.defineProperties(canvas, {
-    clientWidth: { get: () => box.width },
-    clientHeight: { get: () => box.height },
-  });
-  function click({ x, y }: { x: number; y: number }) {
-    canvas.dispatchEvent(new MouseEvent('click', { clientX: box.left + x, clientY: box.top + y }));
-  }
-  return { view, canvas, pen, observe, disconnect, resize, pick, box, click, getContext };
-}
+import { equatorial, type Projection } from '../../globe/galaxyProjection';
+import { nearest, plot } from './webPlot';
 
 const rows: Galaxy[] = [
   ['39627854840859337', 219, 2.8, 0.38],
@@ -113,59 +12,98 @@ const rows: Galaxy[] = [
   ['39628000000000000', 176, 1, 0.11],
 ];
 
-it('picks in CSS pixels, redraws the active view on resize and releases the observer', () => {
-  const { view, canvas, pen, observe, disconnect, resize, pick, box, click } = setup();
-  expect(observe).toHaveBeenCalledWith(canvas);
-  resize();
-  view.show(rows, undefined, 1);
-  expect(canvas.width).toBe(2 * box.width);
-  expect(pen.scale).toHaveBeenCalledWith(2, 2);
-  expect(pen.fillRect).toHaveBeenCalledTimes(rows.length + 1);
-  const selected = projection(box.width, box.height)(160, 0.25);
-  expect(pen.arc).toHaveBeenCalledWith(selected.x, selected.y, 9, 0, 2 * Math.PI);
-  click({ x: 0, y: 0 });
-  expect(pick).not.toHaveBeenCalled();
-  click(selected);
-  expect(pick).toHaveBeenLastCalledWith(1);
-  const detail = tile(1, 1);
-  view.show(rows.slice(1, 2), detail, -1);
-  box.width = 640;
-  pen.fillRect.mockClear();
-  pen.arc.mockClear();
-  resize();
-  expect(pen.fillRect).toHaveBeenCalledOnce();
-  expect(pen.arc).not.toHaveBeenCalled();
-  click(selected);
-  expect(pick).toHaveBeenCalledOnce();
-  const latest = projection(box.width, box.height, detail)(160, 0.25);
-  click(latest);
-  expect(pick).toHaveBeenLastCalledWith(0);
-  view.dispose();
-  expect(disconnect).toHaveBeenCalledOnce();
-  resize();
-  click(latest);
-  expect(pick).toHaveBeenCalledTimes(2);
-  expect(pen.fillRect).toHaveBeenCalledOnce();
+it('picks the closest visible galaxy in a circular hit area and breaks ties in row order', () => {
+  const points = [null, { x: 1, y: 5 }, { x: 5, y: 1 }, { x: 5, y: 1 }];
+  expect(nearest(points, 4, 1, 10)).toBe(2);
+  expect(nearest(points, 3, 3, 10)).toBe(1);
+  expect(nearest(points, 1, 1, 4)).toBe(-1);
+  expect(nearest([], 1, 1, 16)).toBe(-1);
 });
 
-it('skips unavailable or collapsed canvases and recovers when the frame is measurable', () => {
-  const { view, box, getContext, click, pick, pen, resize } = setup();
-  getContext.mockReturnValueOnce(null);
-  view.show(rows, undefined, -1);
-  box.width = 0;
-  resize();
-  expect(pen.fillRect).not.toHaveBeenCalled();
-  box.width = 340;
-  resize();
-  expect(pen.fillRect).toHaveBeenCalledTimes(rows.length);
-  getContext.mockReturnValueOnce(null);
-  resize();
-  click(projection(340, 300)(160, 0.25));
-  expect(pick).not.toHaveBeenCalled();
-  resize();
-  box.height = 0;
-  resize();
-  click(projection(340, 300)(160, 0.25));
-  expect(pick).not.toHaveBeenCalled();
-  view.dispose();
+function setup(width = 640) {
+  const pick = vi.fn();
+  const invalidate = vi.fn();
+  const view = plot(pick, invalidate);
+  const project = vi.fn<Projection['project']>();
+  const projection = { width, height: 300, project, matrix: new Matrix4() };
+  const colours: string[] = [];
+  const pen = {
+    fillStyle: '',
+    beginPath: vi.fn(),
+    stroke: vi.fn(),
+    fillRect: vi.fn(() => {
+      colours.push(pen.fillStyle);
+    }),
+    arc: vi.fn(),
+  };
+  function draw() {
+    view.draw(pen as unknown as CanvasRenderingContext2D, projection);
+  }
+  return { view, project, draw, pen, colours, pick, invalidate };
+}
+
+const pixel = (x: number, y: number) => ({ x, y, scale: 1 });
+
+it('places each redshift band in the shared three-dimensional view and marks the selection', () => {
+  const { view, project, draw, pen, colours, invalidate, pick } = setup();
+  project
+    .mockReturnValueOnce(pixel(32, 70))
+    .mockReturnValueOnce(pixel(85, 103))
+    .mockReturnValueOnce(pixel(130, 98));
+  view.show(rows, 1);
+  expect(invalidate).toHaveBeenCalledOnce();
+  expect(view.hit(85, 103)).toBe(false);
+  draw();
+  for (const [i, [, ra, dec, z]] of rows.entries()) {
+    expect(project).toHaveBeenNthCalledWith(i + 1, equatorial(ra, dec, 1000 * comovingDistance(z)));
+  }
+  expect(pen.fillRect).toHaveBeenNthCalledWith(1, 31, 69, 2, 2);
+  expect(colours).toEqual(['#ffca85ce', '#a8c3ffdb', '#76e3dfff', '#fff']);
+  expect(pen.arc).toHaveBeenCalledWith(85, 103, 9, 0, 2 * Math.PI);
+  expect(pen.stroke).toHaveBeenCalledTimes(2);
+  expect(view.hit(128, 100)).toBe(true);
+  expect(pick).toHaveBeenCalledWith(2);
+});
+
+it('reuses positions across selection changes but projects and picks against the latest frame', () => {
+  const { view, project, draw, invalidate, pick, pen } = setup(360);
+  project.mockReturnValue(pixel(125, 135));
+  view.show(rows, 0);
+  draw();
+  expect(pen.fillRect).toHaveBeenCalledWith(125 - 1.45 / 2, 135 - 1.45 / 2, 1.45, 1.45);
+  const first = project.mock.calls[0]?.[0];
+  project.mockReturnValueOnce(null).mockReturnValue(pixel(245, 253));
+  view.show(rows.slice(), 1);
+  draw();
+  expect(invalidate).toHaveBeenCalledTimes(2);
+  expect(project.mock.calls[rows.length]?.[0]).toBe(first);
+  expect(view.hit(125, 135)).toBe(false);
+  expect(view.hit(245, 253)).toBe(true);
+  expect(pick).toHaveBeenLastCalledWith(1);
+  project.mockClear();
+  view.show(rows.slice(0, 1), 0);
+  draw();
+  expect(project).toHaveBeenCalledOnce();
+  view.show(rows.slice(2), 0);
+  draw();
+  expect(project.mock.calls[1]?.[0]).not.toEqual(first);
+});
+
+it('omits targets behind the camera and outside each edge from drawing and picking', () => {
+  const { view, project, draw, pen, pick } = setup();
+  project
+    .mockReturnValueOnce(null)
+    .mockReturnValueOnce(pixel(-1, 20))
+    .mockReturnValueOnce(pixel(641, 20))
+    .mockReturnValueOnce(pixel(20, -1))
+    .mockReturnValueOnce(pixel(20, 301))
+    .mockReturnValueOnce(pixel(0, 0));
+  view.show([...rows, ...rows], 0);
+  draw();
+  expect(pen.fillRect).toHaveBeenCalledOnce();
+  expect(pen.arc).not.toHaveBeenCalled();
+  expect(view.hit(0, 20)).toBe(false);
+  expect(view.hit(20, 300)).toBe(false);
+  expect(view.hit(0, 0)).toBe(true);
+  expect(pick).toHaveBeenCalledWith(5);
 });

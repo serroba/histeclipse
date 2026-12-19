@@ -1,0 +1,202 @@
+import type { Matrix3 } from '../../astro/matrix';
+import { equatorial, projection, type Projection } from '../../globe/galaxyProjection';
+import type { LayerHost } from '../../globe/layerHost';
+import { element } from '../../ui/dom';
+import { cameraAlong } from './galaxyViews';
+import { NEIGHBOURS, type Neighbour } from './neighbours';
+import { neighbourCard } from './neighbourCard';
+import { neighbourSky } from './neighbourSky';
+import { SURVEY, type SpaceContext } from './outerLayer';
+import { surveySky } from './surveySky';
+import './outerSpace.css';
+
+type Select = (key: string | null) => void;
+function nearbyControls(root: HTMLElement, select: Select, focus: (item: Neighbour) => void) {
+  const title = element('summary', {}, 'Nearby galaxies');
+  const choices = element(
+    'select',
+    { 'aria-label': 'Find a nearby galaxy' },
+    element('option', { value: '' }, 'Find a galaxy…'),
+    ...NEIGHBOURS.map((g) => element('option', { value: g.id }, g.name)),
+  );
+  const detail = element('div');
+  const hint = element(
+    'p',
+    {},
+    'Selected galaxies only. The ovals show approximate shapes and stay visible at small scales. Mly means million light-years.',
+  );
+  const controls = element('details', { class: 'sky-nearby' }, title, choices, detail, hint);
+  root.append(controls);
+  const close = element('button', { type: 'button' }, 'Clear selection');
+  close.onclick = () => {
+    select(null);
+  };
+  choices.onchange = () => {
+    const item = NEIGHBOURS.find((g) => g.id === choices.value);
+    select(item ? 'galaxy-' + item.id : null);
+    if (item) focus(item);
+  };
+  let previous: string | null = null;
+  return (key: string | null) => {
+    controls.hidden = false;
+    if (key === previous) return;
+    previous = key;
+    const item = NEIGHBOURS.find((g) => 'galaxy-' + g.id === key);
+    choices.value = item?.id ?? '';
+    title.textContent = item?.name ?? 'Nearby galaxies';
+    controls.open = !!item;
+    hint.hidden = !!item;
+    if (!item) {
+      controls.insertBefore(choices, detail);
+      detail.replaceChildren();
+      return;
+    }
+    const centre = element('button', { type: 'button' }, 'Zoom to galaxy');
+    centre.onclick = () => {
+      focus(item);
+    };
+    detail.replaceChildren(
+      element('div', { class: 'sky-actions' }, centre, close),
+      neighbourCard(item),
+    );
+    controls.append(choices);
+    if (root.parentElement) root.parentElement.scrollTop = 0;
+  };
+}
+
+function taps(container: HTMLElement, hit: (x: number, y: number) => void) {
+  let x = 0,
+    y = 0;
+  function down(event: PointerEvent) {
+    x = event.clientX;
+    y = event.clientY;
+  }
+  function click(event: MouseEvent) {
+    if (
+      !(event.target instanceof HTMLCanvasElement) ||
+      Math.hypot(event.clientX - x, event.clientY - y) > 5
+    )
+      return;
+    const box = container.getBoundingClientRect();
+    hit(event.clientX - box.left, event.clientY - box.top);
+  }
+  container.addEventListener('pointerdown', down, true);
+  container.addEventListener('click', click, true);
+  return () => {
+    container.removeEventListener('pointerdown', down, true);
+    container.removeEventListener('click', click, true);
+  };
+}
+
+function surface(host: LayerHost) {
+  const canvas = element('canvas', { 'aria-hidden': 'true' });
+  const root = element('div', { class: 'outside-sky', hidden: '' }, canvas);
+  const notes = element('section', { class: 'sky-notes', 'aria-label': 'Galaxies' });
+  const nearby = element('div');
+  const survey = element('div');
+  notes.append(nearby, survey);
+  root.append(notes);
+  host.container.append(root);
+  let last: Projection | null = null;
+  function invalidate() {
+    last = null;
+    host.requestRender();
+  }
+  function begin(view: Projection) {
+    const { width, height, matrix } = view;
+    if (last?.width === width && last.height === height && matrix.equals(last.matrix)) return null;
+    last = view;
+    const dpr = Math.min(2, window.devicePixelRatio);
+    const w = Math.round(width * dpr),
+      h = Math.round(height * dpr);
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx?.clearRect(0, 0, width, height);
+    return ctx;
+  }
+  return { root, nearby, survey, invalidate, begin };
+}
+
+/** A transparent paint pass on the same moving camera. Pointer, pinch, wheel and keyboard
+ * navigation remain with the globe. Only the names and the inspector receive input. */
+export function outerSpace(
+  host: LayerHost,
+  context: SpaceContext,
+  select: Select,
+): {
+  draw(distance: number, key: string | null, orientation: Matrix3): void;
+  hide(): void;
+  dispose(): void;
+} {
+  const { root, nearby, survey, invalidate, begin } = surface(host);
+  let turned: Matrix3;
+  let previous: string | null = null;
+  const sky = neighbourSky(root, select, () => {
+    select(null);
+    context.camera.setCamera(cameraAlong([0, 0, 1], 240000, turned));
+  });
+  const info = nearbyControls(nearby, select, (item) => {
+    // From just beyond the target, look back through it toward Earth. At this scale
+    // the two positions are distinct on screen.
+    const { ra, dec, distanceMly, diameterKly } = item;
+    const standOff = Math.max(0.32, diameterKly * 0.0052);
+    // Keep the galaxy beside home on a wide display, above it on a phone.
+    const offset = Math.min(0.21, (0.165 * standOff) / distanceMly);
+    const axis =
+      host.container.clientWidth < 740
+        ? equatorial(ra, dec - (offset * 180) / Math.PI, 1)
+        : equatorial(ra, dec, 1).addScaledVector(equatorial(ra + 90, 0, 1), -offset);
+    context.camera.setCamera(
+      cameraAlong([axis.x, axis.y, axis.z], (distanceMly + standOff) * 1e6, turned),
+    );
+  });
+  const strip = surveySky(survey, context.fetchJson, select, invalidate);
+  const detach = taps(host.container, (x, y) => {
+    if (root.hidden === true || sky.hit(x, y) || survey.hidden === true) return;
+    strip.hit(x, y);
+  });
+  function hide() {
+    if (root.hidden === true) return;
+    root.hidden = true;
+    delete host.container.dataset['extragalactic'];
+    strip.hide();
+    invalidate();
+  }
+  return {
+    draw(distance: number, key: string | null, orientation: Matrix3) {
+      turned = orientation;
+      const view = projection(host);
+      if (!view) return;
+      if (root.hidden === true) {
+        root.hidden = false;
+        host.container.dataset['extragalactic'] = 'true';
+      }
+      const far = distance > SURVEY;
+      nearby.hidden = far;
+      survey.hidden = !far;
+      if (key !== previous) {
+        previous = key;
+        invalidate();
+      }
+      if (!far) {
+        info(key);
+        strip.hide();
+      }
+      const viewer = far ? strip.update(key) : undefined;
+      const ctx = begin(view);
+      if (!ctx) return;
+      viewer?.draw(ctx, view);
+      sky.draw(ctx, view, distance, key);
+    },
+    hide,
+    dispose() {
+      hide();
+      detach();
+      root.remove();
+    },
+  };
+}

@@ -83,9 +83,8 @@ test('from beyond the Milky Way, the clock runs on a slower CPU and Escape resto
   await page.route(providers.universe.root + '**', async (route) => {
     await route.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' } });
   });
-  await page.goto('./?cam=-33.9000,151.2000,360000000000000');
+  await page.goto('./?cam=-33.9000,151.2000,360000000000000&cosmos=jades-gs-z14-0');
   const beyond = page.getByRole('button', { name: 'Beyond the Milky Way' });
-  await beyond.click();
   const viewer = page.getByRole('dialog', { name: 'Cosmic expansion' });
   await expect(viewer.getByRole('button', { name: 'Retry catalogue' })).toBeVisible();
   const session = await page.context().newCDPSession(page);

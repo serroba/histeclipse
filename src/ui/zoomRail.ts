@@ -1,7 +1,7 @@
 /**
  * How far out the view is, on a rail at the side, for whichever body is in focus: the body at
- * the top, out to the planets at the bottom, with the stops named so the reader sees that
- * zooming out reaches the Solar System. A stop flies there; the slider and the + and −
+ * the top, out to the cosmic web at the bottom, with the stops named so the reader sees that
+ * zooming out reaches other galaxies. A stop flies there; the slider and the + and −
  * buttons move along the rail. Away from Earth, a stop at the top takes the view back to it.
  * Below, a small icon draws the planets' orbits, offered wherever they can be seen.
  *
@@ -25,8 +25,8 @@ import { createZoomStops } from './zoomStops';
 import { railColumn, railIcons } from './zoomRailIcons';
 import './zoomRail.css';
 
-/** One step of + or −: a sixth of the rail. */
-const STEP = 1 / 6;
+/** One step of + or −: a tenth of the rail. */
+const STEP = 1 / 10;
 
 export interface RailView {
   /** The body in focus, whose radii the distance is in. */

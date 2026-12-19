@@ -73,3 +73,22 @@ describe('opening an anchor', () => {
     expect(heard).toEqual([['extinction:meishan', 251.9]]);
   });
 });
+
+it('leaves galaxy selections for new ages and bodies and honours explicit survey links', () => {
+  const store = createStore<ViewState>({
+    ...defaultViewState(new Date('2026-11-15T00:00:00Z')),
+    cosmos: 'desi-4-2-39627854840859337',
+  });
+  const opener = viewOpener({
+    store,
+    deepTime: { stopPlay: vi.fn() },
+    sync: () => ({ step: vi.fn() }),
+    globe: { setCamera: vi.fn() },
+  });
+  opener.query((current) => current + '&ma=70');
+  expect(store.get()).toMatchObject({ ma: 70, cosmos: null });
+  opener.anchor({ body: 'earth', view: 'cosmos=galaxy-m31' });
+  expect(store.get()).toMatchObject({ ma: null, cosmos: 'galaxy-m31' });
+  opener.anchor({ body: 'moon', view: 'focus=moon' });
+  expect(store.get()).toMatchObject({ focus: 'moon', cosmos: null });
+});

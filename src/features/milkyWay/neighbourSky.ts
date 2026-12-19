@@ -1,0 +1,185 @@
+import { Vector3 } from 'three';
+import { equatorial, KM_PER_MLY, type Projection } from '../../globe/galaxyProjection';
+import { EARTH_RADIUS_KM } from '../../globe/spaceFrame';
+import { element } from '../../ui/dom';
+import { modelToJ2000, sunInModel } from './galaxyPlacement';
+import { NEIGHBOURS, type Neighbour } from './neighbours';
+
+type Pen = CanvasRenderingContext2D;
+type Point = NonNullable<ReturnType<Projection['project']>>;
+const home = new Vector3(...modelToJ2000([0, 0, 0], sunInModel(0), [0, 0, 0])).divideScalar(
+  KM_PER_MLY,
+);
+
+/** RC3 position angle is east of north on Earth's sky. Project a short tangent with
+ * the galaxy so the axis turns with the camera. The oval is a glyph, not a 3D model. */
+function locate(item: Neighbour) {
+  const { ra, dec, distanceMly, positionAngle } = item;
+  const centre = equatorial(ra, dec, distanceMly);
+  const angle = ((positionAngle ?? 0) * Math.PI) / 180;
+  const tip = centre
+    .clone()
+    .add(equatorial(ra, dec + 90, Math.cos(angle) * 0.001))
+    .add(equatorial(ra + 90, 0, Math.sin(angle) * 0.001));
+  return { centre, tip };
+}
+
+function paint(
+  ctx: Pen,
+  point: Point,
+  radius: number,
+  ratio: number,
+  angle: number,
+  colour: string,
+  selected: boolean,
+) {
+  ctx.save();
+  ctx.translate(point.x, point.y);
+  if (selected) {
+    ctx.strokeStyle = '#ffda90';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius + 5, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.rotate(angle);
+  ctx.scale(1, Math.max(3 / radius, ratio));
+  const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, radius * 1.6);
+  glow.addColorStop(0, '#fff');
+  glow.addColorStop(0.16, colour);
+  glow.addColorStop(0.5, colour + '88');
+  glow.addColorStop(1, colour + '00');
+  ctx.fillStyle = glow;
+  ctx.fillRect(-2 * radius, -2 * radius, 4 * radius, 4 * radius);
+  ctx.restore();
+}
+
+interface Box {
+  x: number;
+  y: number;
+  width: number;
+}
+function label(
+  button: HTMLButtonElement,
+  point: Point,
+  radius: number,
+  view: Projection,
+  used: Box[],
+) {
+  const { width, height } = view;
+  const w = button.offsetWidth;
+  const resolved = button.hasAttribute('data-facts');
+  const x = Math.max(4, Math.min(point.x - w / 2, width - w - 4));
+  for (const direction of resolved ? [-1, 1] : [1, -1]) {
+    const y = point.y + direction * (Math.min(radius, 56) + (resolved ? 27 : 17));
+    if (
+      y < 14 ||
+      y > height - 14 ||
+      used.some((b) => Math.abs(b.y - y) < 27 && b.x < x + w + 4 && b.x + b.width + 4 > x)
+    )
+      continue;
+    used.push({ x, y, width: w });
+    button.style.transform =
+      'translate(' + String(Math.round(x)) + 'px,' + String(Math.round(y) - 13) + 'px)';
+    button.style.visibility = 'visible';
+    return;
+  }
+}
+
+function showHome(
+  local: HTMLButtonElement,
+  origin: Point | null,
+  ctx: Pen,
+  view: Projection,
+  used: Box[],
+) {
+  local.style.visibility = 'hidden';
+  if (!origin) return;
+  paint(ctx, origin, Math.min(24, Math.max(5, 0.052 * origin.scale)), 0.76, -0.3, '#ffc269', false);
+  label(local, origin, 8, view, used);
+}
+function onScreen(point: Point | null, view: Projection): point is Point {
+  return !!point && point.x >= 0 && point.x <= view.width && point.y >= 0 && point.y <= view.height;
+}
+
+export function neighbourSky(
+  root: HTMLElement,
+  select: (key: string | null) => void,
+  back: () => void,
+): {
+  draw(ctx: Pen, view: Projection, distance: number, key: string | null): void;
+  hit: (x: number, y: number) => boolean;
+} {
+  function name(title: string, action: () => void) {
+    const button = element('button', { type: 'button', class: 'outside-name' }, title);
+    button.onclick = action;
+    root.append(button);
+    return button;
+  }
+  const local = name('Milky Way', back);
+  local.classList.add('our-galaxy');
+  const items = NEIGHBOURS.map((item) => ({
+    ...locate(item),
+    item,
+    button: name(item.name, () => {
+      select('galaxy-' + item.id);
+    }),
+  }));
+  let hits: { x: number; y: number; radius: number; button: HTMLButtonElement }[] = [];
+  function draw(ctx: Pen, view: Projection, distance: number, key: string | null) {
+    const rangeMly = (distance * EARTH_RADIUS_KM) / KM_PER_MLY;
+    const used: Box[] = [];
+    hits = [];
+    const origin = view.project(home);
+    showHome(local, origin, ctx, view, used);
+    // Lay out the selected label first, ahead of its satellites.
+    const order = items
+      .slice()
+      .sort(
+        (a, b) => Number('galaxy-' + b.item.id === key) - Number('galaxy-' + a.item.id === key),
+      );
+    for (const { item, centre, tip, button } of order) {
+      button.style.visibility = 'hidden';
+      const selected = 'galaxy-' + item.id === key;
+      const point = view.project(centre);
+      if (!onScreen(point, view)) continue;
+      // Drop unresolved neighbours when they merge with home. Never displace a point.
+      if (
+        !selected &&
+        (distance > 2e18 ||
+          item.distanceMly > rangeMly * 2 ||
+          (origin && Math.hypot(point.x - origin.x, point.y - origin.y) < 10))
+      )
+        continue;
+      const size = Math.min(view.height, (point.scale * item.diameterKly) / 2000);
+      const radius = Math.max(4.5, size);
+      const axis = view.project(tip);
+      const angle = axis ? Math.atan2(axis.y - point.y, axis.x - point.x) : 0;
+      const ratio = item.positionAngle === null ? 1 : item.axisRatio;
+      const colour = item.type.includes('elliptical') ? '#ffdaa3' : '#98dfff';
+      paint(ctx, point, radius, ratio, angle, colour, selected);
+      hits.push({ ...point, radius: Math.max(12, radius), button });
+      button.classList.toggle('selected', selected);
+      // At close range reveal what kind of galaxy this is and how far away we see it.
+      if (size >= 15)
+        button.dataset['facts'] =
+          item.type + ' · ' + String(Number(item.distanceMly.toPrecision(3))) + ' Mly';
+      else delete button.dataset['facts'];
+      label(button, point, radius, view, used);
+    }
+  }
+  function hit(x: number, y: number) {
+    let found: (typeof hits)[number] | undefined;
+    let nearest = Infinity;
+    for (const point of hits) {
+      const delta = Math.hypot(point.x - x, point.y - y);
+      if (delta < Math.min(point.radius, nearest)) {
+        nearest = delta;
+        found = point;
+      }
+    }
+    found?.button.click();
+    return !!found;
+  }
+  return { draw, hit };
+}

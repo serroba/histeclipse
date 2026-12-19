@@ -1,0 +1,230 @@
+// @vitest-environment happy-dom
+import { PerspectiveCamera } from 'three';
+import { afterEach, expect, it, vi } from 'vitest';
+import { IDENTITY } from '../../astro/matrix';
+import type { LayerHost } from '../../globe/layerHost';
+import { sceneFromKm } from '../../globe/spaceFrame';
+import { neighbourSky } from './neighbourSky';
+import { SURVEY, type SpaceContext } from './outerLayer';
+import { outerSpace } from './outerSpace';
+import { surveySky } from './surveySky';
+
+vi.mock('./neighbourSky', () => ({ neighbourSky: vi.fn() }));
+vi.mock('./surveySky', () => ({ surveySky: vi.fn() }));
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.resetAllMocks();
+  vi.unstubAllGlobals();
+  document.body.replaceChildren();
+});
+
+function setup() {
+  vi.stubGlobal('devicePixelRatio', 3);
+  const container = document.createElement('div');
+  const globe = document.createElement('canvas');
+  container.append(globe);
+  document.body.append(container);
+  const box = new DOMRect(21, 48, 640, 360);
+  vi.spyOn(container, 'getBoundingClientRect').mockReturnValue(box);
+  Object.defineProperties(container, {
+    clientWidth: { configurable: true, get: () => box.width },
+    clientHeight: { get: () => box.height },
+  });
+  const camera = new PerspectiveCamera(45, box.width / box.height);
+  const requestRender = vi.fn();
+  const spaceToScene = vi.fn<LayerHost['spaceToScene']>().mockReturnValue(sceneFromKm);
+  const host = { container, camera, spaceToScene, requestRender } as unknown as LayerHost;
+  const setCamera = vi.fn();
+  const context = { camera: { setCamera }, fetchJson: vi.fn() } as unknown as SpaceContext;
+  const sky = { draw: vi.fn(), hit: vi.fn().mockReturnValue(false) };
+  const viewer = {
+    draw: vi.fn(),
+    hit: vi.fn(),
+    render: vi.fn(),
+    snapshot: vi.fn(),
+    dispose: vi.fn(),
+  };
+  const strip = { update: vi.fn().mockReturnValue(viewer), hide: vi.fn(), hit: vi.fn() };
+  vi.mocked(neighbourSky).mockReturnValue(sky);
+  vi.mocked(surveySky).mockReturnValue(strip);
+  const select = vi.fn();
+  const layer = outerSpace(host, context, select);
+  const canvas = container.querySelector<HTMLCanvasElement>('.outside-sky canvas');
+  if (!canvas) throw new Error('Missing galaxy overlay');
+  const pen = { setTransform: vi.fn(), clearRect: vi.fn() };
+  const getContext = vi
+    .spyOn(canvas, 'getContext')
+    .mockReturnValue(pen as unknown as CanvasRenderingContext2D);
+  function draw(key: string | null = null, distance = SURVEY / 2) {
+    camera.position.z = distance;
+    camera.updateMatrixWorld();
+    layer.draw(distance, key, IDENTITY);
+  }
+  function tap(target: HTMLElement = globe, movement = 0) {
+    const event = { bubbles: true, clientX: box.left + 70, clientY: box.top + 125 };
+    target.dispatchEvent(new PointerEvent('pointerdown', event));
+    target.dispatchEvent(new MouseEvent('click', { ...event, clientX: event.clientX + movement }));
+  }
+  return {
+    box,
+    container,
+    camera,
+    spaceToScene,
+    requestRender,
+    setCamera,
+    sky,
+    strip,
+    viewer,
+    select,
+    layer,
+    canvas,
+    pen,
+    getContext,
+    draw,
+    tap,
+  };
+}
+
+it('paints the shared view once per change in camera, dimensions or selection', () => {
+  const { spaceToScene, draw, container, pen, canvas, box, sky, strip, viewer, requestRender } =
+    setup();
+  spaceToScene.mockReturnValueOnce(null);
+  draw();
+  expect(container.dataset['extragalactic']).toBeUndefined();
+  expect(sky.draw).not.toHaveBeenCalled();
+  draw();
+  expect(container.dataset['extragalactic']).toBe('true');
+  expect(canvas.width).toBe(2 * box.width);
+  expect(canvas.height).toBe(2 * box.height);
+  expect(pen.setTransform).toHaveBeenCalledWith(2, 0, 0, 2, 0, 0);
+  expect(pen.clearRect).toHaveBeenCalledWith(0, 0, box.width, box.height);
+  expect(strip.update).not.toHaveBeenCalled();
+  draw();
+  expect(sky.draw).toHaveBeenCalledOnce();
+  box.width = 500;
+  draw();
+  expect(canvas.width).toBe(1000);
+  box.height = 400;
+  draw();
+  expect(canvas.height).toBe(800);
+  draw(null, SURVEY / 3);
+  expect(sky.draw).toHaveBeenCalledTimes(4);
+  draw('galaxy-m31', SURVEY / 3);
+  expect(sky.draw).toHaveBeenCalledTimes(5);
+  expect(requestRender).toHaveBeenCalled();
+  strip.update.mockReturnValueOnce(undefined);
+  draw('desi', SURVEY * 2);
+  expect(strip.update).toHaveBeenCalledWith('desi');
+  expect(viewer.draw).not.toHaveBeenCalled();
+  const invalidate = vi.mocked(surveySky).mock.calls[0]?.[3];
+  invalidate?.();
+  draw('desi', SURVEY * 2);
+  expect(viewer.draw).toHaveBeenCalledWith(
+    pen,
+    expect.objectContaining({ width: 500, height: 400 }),
+  );
+  expect(sky.draw).toHaveBeenLastCalledWith(
+    pen,
+    viewer.draw.mock.calls[0]?.[1],
+    SURVEY * 2,
+    'desi',
+  );
+});
+
+it('skips an unavailable context and repaints after hiding and returning', () => {
+  const { draw, getContext, layer, container, sky, requestRender } = setup();
+  getContext.mockReturnValueOnce(null);
+  draw();
+  expect(sky.draw).not.toHaveBeenCalled();
+  layer.hide();
+  layer.hide();
+  expect(container.dataset['extragalactic']).toBeUndefined();
+  expect(requestRender).toHaveBeenCalledOnce();
+  draw();
+  expect(sky.draw).toHaveBeenCalledOnce();
+});
+
+it('routes taps in canvas coordinates, prioritises nearby galaxies and leaves drags alone', () => {
+  const { draw, tap, sky, strip, container, layer } = setup();
+  tap();
+  draw();
+  tap(container);
+  tap(undefined, 6);
+  expect(sky.hit).not.toHaveBeenCalled();
+  tap();
+  expect(sky.hit).toHaveBeenCalledWith(70, 125);
+  expect(strip.hit).not.toHaveBeenCalled();
+  draw('desi', SURVEY * 2);
+  sky.hit.mockReturnValueOnce(true);
+  tap();
+  expect(strip.hit).not.toHaveBeenCalled();
+  tap();
+  expect(strip.hit).toHaveBeenCalledWith(70, 125);
+  layer.hide();
+  tap();
+  expect(sky.hit).toHaveBeenCalledTimes(3);
+  draw('desi', SURVEY * 2);
+  layer.dispose();
+  expect(container.querySelector('.outside-sky')).toBeNull();
+  expect(container.dataset['extragalactic']).toBeUndefined();
+  tap();
+  expect(sky.hit).toHaveBeenCalledTimes(3);
+  expect(strip.hit).toHaveBeenCalledOnce();
+});
+
+it('selects, focuses and clears a nearby galaxy inline, with a way back to the Milky Way', () => {
+  const { container, select, setCamera, draw } = setup();
+  draw();
+  const nearby = container.querySelector<HTMLDetailsElement>('.sky-nearby');
+  const choices = container.querySelector<HTMLSelectElement>('[aria-label="Find a nearby galaxy"]');
+  if (!nearby || !choices) throw new Error('Missing nearby galaxy controls');
+  const click = (text: string) => {
+    const button = [...nearby.querySelectorAll('button')].find((item) => item.textContent === text);
+    if (!button) throw new Error('Missing ' + text);
+    button.click();
+  };
+  choices.value = 'm31';
+  choices.dispatchEvent(new Event('change'));
+  expect(select).toHaveBeenLastCalledWith('galaxy-m31');
+  expect(setCamera).toHaveBeenCalledOnce();
+  draw('galaxy-m31');
+  expect(nearby.open).toBe(true);
+  expect(nearby.querySelector('summary')?.textContent).toContain('Andromeda');
+  expect(nearby.querySelector('.neighbour-card')).not.toBeNull();
+  expect(container.querySelector('dialog')).toBeNull();
+  Object.defineProperty(container, 'clientWidth', { configurable: true, value: 1024 });
+  click('Zoom to galaxy');
+  expect(setCamera).toHaveBeenCalledTimes(2);
+  click('Clear selection');
+  expect(select).toHaveBeenLastCalledWith(null);
+  draw();
+  expect(nearby.open).toBe(false);
+  expect(choices.value).toBe('');
+  expect(nearby.querySelector('.neighbour-card')).toBeNull();
+  draw('galaxy-m33');
+  expect(choices.value).toBe('m33');
+  choices.value = '';
+  choices.dispatchEvent(new Event('change'));
+  expect(select).toHaveBeenLastCalledWith(null);
+  expect(setCamera).toHaveBeenCalledTimes(2);
+  select.mockClear();
+  const back = vi.mocked(neighbourSky).mock.calls[0]?.[2];
+  back?.();
+  expect(select).toHaveBeenCalledWith(null);
+  expect(setCamera).toHaveBeenCalledTimes(3);
+});
+
+it('scrolls to the new selection and tolerates a temporarily detached inspector', () => {
+  const { container, draw } = setup();
+  const controls = container.querySelector('.sky-nearby');
+  const inspector = controls?.parentElement;
+  const notes = inspector?.parentElement;
+  if (!controls || !inspector || !notes) throw new Error('Missing galaxy inspector');
+  notes.scrollTop = 80;
+  draw('galaxy-m31');
+  expect(notes.scrollTop).toBe(0);
+  inspector.remove();
+  draw('galaxy-m33');
+  expect(controls.querySelector('summary')?.textContent).toContain('Triangulum');
+});

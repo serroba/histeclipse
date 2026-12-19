@@ -34,12 +34,13 @@ function setup(key = 'desi', rows: Galaxy[] = [first, second]) {
     load,
   };
   const choose = vi.fn();
-  const chart = { canvas: document.createElement('canvas'), show: vi.fn(), dispose: vi.fn() };
+  const chart = { draw: vi.fn(), hit: vi.fn(), show: vi.fn<ReturnType<typeof plot>['show']>() };
+  const invalidate = vi.fn();
   vi.mocked(plot).mockReturnValue(chart);
-  const viewer = createSurvey(document.body, data, choose);
-  viewer.render(key, null, 'physical');
+  const viewer = createSurvey(document.body, data, choose, invalidate);
+  viewer.render(key);
   const pick = vi.mocked(plot).mock.calls[0]?.[0];
-  return { load, viewer, choose, chart, pick };
+  return { load, viewer, choose, pick, chart, invalidate };
 }
 
 afterEach(() => {
@@ -49,20 +50,32 @@ afterEach(() => {
 });
 
 it('preserves long IDs while picking and following a target across the seam to its region', async () => {
-  const { load, viewer, choose, chart, pick } = setup();
+  const { load, viewer, choose, pick, chart, invalidate } = setup();
+  expect(viewer.hit).toBe(chart.hit);
+  expect(viewer.draw).toBe(chart.draw);
+  expect(plot).toHaveBeenCalledWith(pick, invalidate);
+  expect(chart.show).toHaveBeenLastCalledWith([first, second], 0);
+  expect(document.querySelector('canvas')).toBeNull();
+  const target = document.querySelector('.web-target');
+  expect(target?.getAttribute('tabindex')).toBe('0');
+  target?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+  expect(choose).not.toHaveBeenCalled();
   expect(load).not.toHaveBeenCalled();
   expect(content('.web-id')).toContain(first[0]);
   expect(content('dl')).toContain('0.384641');
   expect(content('.web-guide')).toContain('CC BY 4.0');
   pick?.(1);
   expect(choose).toHaveBeenLastCalledWith(expect.objectContaining({ cosmos: 'desi-' + second[0] }));
-  chart.canvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+  document
+    .querySelector('.web-target')
+    ?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
   expect(content('.web-id')).toContain(first[0]);
   click('View 2 galaxies');
   expect(load).toHaveBeenCalledWith('sky-4-2');
   await Promise.resolve();
   expect(viewer.snapshot().cosmos).toBe('desi-4-2-' + first[0]);
   expect(content('.web-intro')).toContain('RA 210–230°');
+  expect(chart.show).toHaveBeenLastCalledWith([extra, first], 1);
   click('Next galaxy');
   expect(content('.web-id')).toContain(extra[0]);
   click('Previous galaxy');
@@ -70,11 +83,10 @@ it('preserves long IDs while picking and following a target across the seam to i
   expect(viewer.snapshot().cosmos).toBe('desi-' + first[0]);
   expect(load).toHaveBeenCalledOnce();
   viewer.dispose();
-  expect(chart.dispose).toHaveBeenCalledOnce();
 });
 
 it('restores a shared ID, retries missing data without replacing the previous picture and drops late loads', async () => {
-  const { load, viewer, chart } = setup('desi-4-2-' + extra[0]);
+  const { load, viewer } = setup('desi-4-2-' + extra[0]);
   await Promise.resolve();
   expect(content('.web-id')).toContain(extra[0]);
   click('Overview');
@@ -96,12 +108,12 @@ it('restores a shared ID, retries missing data without replacing the previous pi
   click('View 2 galaxies');
   viewer.dispose();
   await Promise.resolve();
-  expect(chart.dispose).toHaveBeenCalledOnce();
+
   expect(content('.web-status')).not.toContain('unavailable');
 });
 
 it('allows an independent sky and depth choice, rejecting an ID outside the chosen window', async () => {
-  const { load, viewer, chart } = setup('desi-00000000000000000');
+  const { load, viewer } = setup('desi-00000000000000000');
   expect(content('.web-status')).toContain('outside');
   const fields = document.querySelectorAll('select');
   for (const [i, field] of fields.entries()) {
@@ -113,7 +125,9 @@ it('allows an independent sky and depth choice, rejecting an ID outside the chos
   await Promise.resolve();
   expect(viewer.snapshot().cosmos).toBe('desi-3-0-' + second[0]);
   click('Overview');
-  chart.canvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+  document
+    .querySelector('.web-target')
+    ?.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
   expect(content('.web-id')).toContain(first[0]);
   viewer.dispose();
 });
@@ -137,5 +151,38 @@ it('keeps mobile batches bounded and reaches every galaxy without more requests'
   click('Next batch');
   expect(viewer.snapshot().cosmos).toBe('desi-' + first[0]);
   expect(load).not.toHaveBeenCalled();
+  viewer.dispose();
+});
+
+it('restores a region without an ID and pages the full region on a phone', async () => {
+  const media = window.matchMedia('(max-width: 740px)');
+  vi.spyOn(window, 'matchMedia').mockReturnValue(media);
+  vi.spyOn(media, 'matches', 'get').mockReturnValue(true);
+  const { load, viewer, chart } = setup();
+  const region = Array.from({ length: 2050 }, (_, i): Galaxy => [
+    String(39627854840859337n + BigInt(i)),
+    219,
+    1,
+    0.31,
+  ]);
+  load.mockResolvedValueOnce(region);
+  viewer.render('desi-4-2');
+  await Promise.resolve();
+  expect(content('.web-intro')).toContain('1–2,048 of 2,050');
+  click('Next batch');
+  expect(chart.show).toHaveBeenLastCalledWith(region.slice(2048), 0);
+  expect(content('.web-intro')).toContain('2,049–2,050 of 2,050');
+  click('Overview');
+  expect(viewer.snapshot().cosmos).toBe('desi-' + first[0]);
+  viewer.dispose();
+});
+
+it('represents a pending selection without inventing a target ID', async () => {
+  const { viewer, chart } = setup('desi-4-2', []);
+  expect(viewer.snapshot().cosmos).toBe('desi');
+  expect(chart.show).not.toHaveBeenCalled();
+  click('Overview');
+  await Promise.resolve();
+  expect(viewer.snapshot().cosmos).toBe('desi');
   viewer.dispose();
 });

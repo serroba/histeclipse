@@ -85,6 +85,20 @@ describe('the zoom rail’s stops', () => {
     ).toEqual(['5px', '45px', '99px']);
   });
 
+  it('keeps both ends and the current stop when several names have to give way', () => {
+    const track = document.createElement('div');
+    Object.defineProperty(track, 'clientHeight', { value: 100 });
+    const stops = createZoomStops(track, vi.fn());
+    stops.place([...STOPS, { distance: 3.3e19, at: 1, label: 'Cosmic web', title: 'Survey' }]);
+    const visible = (): (string | null)[] =>
+      [...track.querySelectorAll('.zoom-stop:not([hidden])')].map((button) => button.textContent);
+    expect(visible()).toEqual(['Earth', 'Moon', 'Cosmic web']);
+    stops.mark(60_000);
+    expect(visible()).toEqual(['Earth', 'Planets', 'Cosmic web']);
+    stops.mark(5_000);
+    expect(visible()).toEqual(['Earth', 'Moon', 'Cosmic web']);
+  });
+
   it('Given places along the track, Then the most crowded is the one between the nearest neighbours', () => {
     expect(mostCrowded([0.05, 0.45, 0.86, 0.99])).toBe(2);
     expect(mostCrowded([0.05, 0.4, 0.6, 0.7, 0.8, 1])).toBe(3);

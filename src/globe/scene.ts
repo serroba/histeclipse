@@ -18,7 +18,7 @@ import {
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-import type { Body, GlobeCamera } from '../state/viewState';
+import { CAMERA_DISTANCE_RANGE, type Body, type GlobeCamera } from '../state/viewState';
 import { ORBITING } from '../astro/planets';
 import { isMoonBody, moonsInView } from './moonLook';
 import type { GlobeLayer, LayerCore } from './layerHost';
@@ -79,8 +79,8 @@ export function createGlobe(
   setUpRenderer(renderer, window.devicePixelRatio, import.meta.env.DEV || navigator.webdriver);
   const stage = new Stage(container, {
     renderer,
-    // With a logarithmic depth buffer one camera spans metres above the ground to the Galaxy.
-    camera: new PerspectiveCamera(35, 1, 1e-4, 2e15),
+    // With a logarithmic depth buffer one camera spans metres above the ground to the cosmic web.
+    camera: new PerspectiveCamera(35, 1, 1e-4, CAMERA_DISTANCE_RANGE.max * 4),
     styleSize: false,
   });
   const { scene, camera } = stage;
@@ -442,6 +442,7 @@ export function createGlobe(
     },
     setDeepTime(surface) {
       surfaces.setDeepTime(surface);
+      rig.setDeepTime(surfaces.deepTime);
       spinAxis.visible = surfaces.deepTime;
       stage.invalidate();
     },

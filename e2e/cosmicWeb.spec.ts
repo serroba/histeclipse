@@ -1,9 +1,8 @@
 import { test, expect } from './support';
 import providers from '../src/data/scientificProviders.json' with { type: 'json' };
 
-test('the cosmic web loads on demand and leaves Earth intact during a survey outage @mobile @acceptance', async ({
+test('the cosmic web loads on demand and keeps globe navigation available during a survey outage @mobile @acceptance', async ({
   page,
-  isMobile,
 }) => {
   const { root, release } = providers.universe;
   const manifest = root + 'releases/' + release + '/manifest.json';
@@ -22,7 +21,8 @@ test('the cosmic web loads on demand and leaves Earth intact during a survey out
   expect(requests).toEqual([]);
   await destination.click();
 
-  const viewer = page.getByRole('dialog', { name: 'The cosmic web' });
+  const viewer = page.locator('.sky-survey');
+  await expect(page.locator('.cosmos')).toBeHidden();
   const error = viewer.getByRole('alert');
   await expect(error).toContainText('unavailable');
   await expect.poll(() => params().get('cosmos')).toBe('desi');
@@ -31,12 +31,34 @@ test('the cosmic web loads on demand and leaves Earth intact during a survey out
   await expect.poll(() => requests).toEqual([manifest, manifest]);
   await expect(error).toContainText('unavailable');
 
-  if (isMobile) await viewer.getByRole('button', { name: 'Close', exact: true }).click();
-  else await page.keyboard.press('Escape');
+  await page.locator('.outside-name.our-galaxy').click();
   await expect(viewer).toBeHidden();
   await expect(explore).toBeVisible();
   await expect.poll(() => params().has('cosmos')).toBe(false);
-  expect(Number(params().get('ma'))).toBe(70);
-  expect(params().get('cam')?.split(',').map(Number)).toEqual([1, 2, 5]);
+  await expect(page.locator('.galaxy-beyond')).toBeVisible();
   expect(requests).toEqual([manifest, manifest]);
+});
+
+test('the Milky Way zooms out to its neighbours and in again without a modal @mobile @acceptance', async ({
+  page,
+}) => {
+  await page.goto('./?cam=-33.9,151.2,360000000000000');
+  const beyond = page.getByRole('button', { name: 'Beyond the Milky Way' });
+  await beyond.click();
+  const sky = page.locator('.outside-sky');
+  await expect(sky).toBeVisible();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await sky.locator('.sky-nearby > summary').click();
+  await sky.getByLabel('Find a nearby galaxy').selectOption('m31');
+  await expect(sky.locator('.neighbour-card')).toContainText('million light-years away');
+  await expect(sky.locator('.neighbour-card img')).toBeVisible();
+  await expect(sky.locator('.outside-name.selected')).toBeVisible();
+  await expect.poll(() => new URL(page.url()).searchParams.get('cosmos')).toBe('galaxy-m31');
+  await page.reload();
+  await expect(sky.locator('.neighbour-card')).toContainText('Spiral');
+  await sky.getByRole('button', { name: 'Clear selection' }).click();
+  await sky.locator('.our-galaxy').click();
+  await expect(sky).toBeHidden();
+  await expect(beyond).toBeVisible();
+  await expect.poll(() => new URL(page.url()).searchParams.has('cosmos')).toBe(false);
 });

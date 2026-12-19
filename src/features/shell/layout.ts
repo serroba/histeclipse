@@ -75,6 +75,9 @@ export function keepCentred({ root, top, bottom, zoomRail, onInsets }: Layout): 
     root.style.setProperty('--hud-max', capped ? `${String(room)}px` : 'none');
     root.toggleAttribute('data-hud-capped', capped);
   };
+  // Set the initial width before observing the panel. Changing it during the first
+  // delivery makes the browser defer the new size and shifts the space camera again.
+  keepNameClear(top);
   const observer = new ResizeObserver(update);
   observer.observe(top);
   observer.observe(bottom);
