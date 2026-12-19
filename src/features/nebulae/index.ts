@@ -179,8 +179,9 @@ export function openNebulae(initial: Nebula = nebulae[0], flight?: Flight): void
     status.textContent = 'Loading ' + item.name + '…';
     try {
       const scene = await import('./scene');
+      const cloud = await scene.volume(item.id);
       if (current !== photo) return;
-      model = scene.createModel(field, item.id, select, leave);
+      model = scene.createModel(field, item.id, cloud, select, leave);
       toggle.disabled = failed();
       view(true);
       if (failed()) status.textContent = imageMissing;
