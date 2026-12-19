@@ -70,7 +70,7 @@ export function createModel(
   controls.enablePan = false;
   controls.minDistance = 0.09;
   const model = particles(cloud, id, photo);
-  scene.add(model.dust, model.gas);
+  scene.add(model.atmosphere, model.dust, model.gas);
   const tags = markers(field, cloud, camera, select);
   const distance = 3.12;
   const draw = () => {

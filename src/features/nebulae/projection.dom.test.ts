@@ -11,14 +11,19 @@ it.each(['carina', 'lagoon', 'pillars'] as const)(
     const model = particles(await volume(id), id, photo);
     const draw = vi.fn();
     expect(model.dust.visible).toBe(false);
+    expect(model.atmosphere.visible).toBe(false);
+    const release = vi.spyOn(model.atmosphere.material, 'dispose');
     model.listen(draw);
     expect(draw).toHaveBeenCalledOnce();
     expect(model.dust.visible).toBe(true);
+    expect(model.atmosphere.visible).toBe(true);
+    expect(model.atmosphere.renderOrder).toBeLessThan(model.dust.renderOrder);
     model.dust.geometry.computeBoundingBox();
     const bounds = model.dust.geometry.boundingBox;
     if (!bounds) throw new Error('Missing dust volume');
     expect(bounds.max.z - bounds.min.z).toBeGreaterThan(0.5);
     model.dispose();
+    expect(release).toHaveBeenCalledOnce();
   },
 );
 
@@ -32,6 +37,7 @@ it('redraws when an image loads late and ignores events after disposal', async (
     if (cancelled) model.dispose();
     photo.dispatchEvent(new Event('load'));
     expect(model.dust.visible).toBe(!cancelled);
+    expect(model.atmosphere.visible).toBe(!cancelled);
     expect(draw).toHaveBeenCalledTimes(cancelled ? 0 : 1);
     if (!cancelled) model.dispose();
   }

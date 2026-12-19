@@ -15,6 +15,7 @@ test('Compare three 3D nebulae with the telescope images @mobile @acceptance', a
     if (name !== 'Carina Nebula') await viewer.getByRole('button', { name }).click();
     await expect(viewer.getByRole('heading')).toHaveText(name);
     await expect(canvas).toBeVisible();
+    await viewer.locator('img').evaluate(async (image: HTMLImageElement) => image.decode());
     const side = viewer.getByRole('button', { name: 'Side', exact: true });
     // Sample in the same task as the redraw, before WebGL clears its drawing buffer.
     // HTML landmarks can still be visible when the entire cloud is transparent.
@@ -28,17 +29,20 @@ test('Compare three 3D nebulae with the telescope images @mobile @acceptance', a
       button.click();
       ctx.drawImage(source, 0, 0, 100, 100);
       const pixels = ctx.getImageData(0, 0, 100, 100).data;
-      let bright = 0;
+      // The distant sky has 80% opacity. Check the gas independently so
+      // that the background alone cannot hide a missing model.
+      let bright = 0,
+        sky = 0;
       for (let i = 0; i < pixels.length; i += 4) {
-        if (
-          (pixels[i + 3] ?? 0) > 20 &&
-          Math.max(pixels[i] ?? 0, pixels[i + 1] ?? 0, pixels[i + 2] ?? 0) > 40
-        )
-          bright++;
+        const alpha = pixels[i + 3] ?? 0;
+        const peak = Math.max(pixels[i] ?? 0, pixels[i + 1] ?? 0, pixels[i + 2] ?? 0);
+        if (alpha > 218 && peak > 40) bright++;
+        if (alpha >= 200 && alpha <= 208 && peak > 18) sky++;
       }
-      return bright;
+      return { bright, sky };
     });
-    expect(painted, name).toBeGreaterThan(100);
+    expect(painted.bright, name).toBeGreaterThan(100);
+    expect(painted.sky, name).toBeGreaterThan(500);
     const tag = viewer.locator('.neb-tag:visible').first();
     await tag.click();
     await expect(viewer.locator('.neb-panel strong')).toHaveText(await tag.innerText());

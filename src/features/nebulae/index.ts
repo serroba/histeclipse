@@ -45,7 +45,7 @@ function information(item: Nebula, name: string, detail: string) {
         'p',
         {},
         item.model +
-          ' The front view projects telescope colours onto a 3D model. Dust depth, hidden surfaces and point density are illustrative. The cutaway hides the half facing the observer in the front view.',
+          ' The front view projects telescope colours onto a 3D model. The surrounding stars, dust depth and hidden surfaces are illustrative. The cutaway hides the half facing the observer in the front view.',
       ),
       element(
         'p',
