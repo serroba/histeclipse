@@ -391,6 +391,10 @@ test('a rail at the side shows how far out the view is, and that the planets are
   const rail = page.getByRole('group', { name: 'Zoom' });
   const globe = page.getByTestId('globe');
   await test.step('Given Earth on the globe', async () => {
+    // A track too short for its names hides them (#979, #980), and then there is no name to
+    // tap beside. Pixel 7's 839 px leave the rail just enough room on a Mac's fonts but not on
+    // Linux's taller ones, so this phone is a common taller one.
+    if (info.project.name === 'mobile') await page.setViewportSize({ width: 412, height: 915 });
     await page.goto('./?t=2024-04-08T18:17&cam=20,0,4.5');
     await globeRendered(page);
   });
@@ -404,6 +408,7 @@ test('a rail at the side shows how far out the view is, and that the planets are
   await test.step('When they tap Planets (on a touch screen, the track beside its name)', async () => {
     const stop = rail.getByRole('button', { name: 'Zoom to The inner planets, around the Sun' });
     if (info.project.name === 'mobile') {
+      await expect(page.locator('.zoom-track')).not.toHaveAttribute('data-crowded');
       const name = await stop.boundingBox();
       const track = await page.getByRole('slider', { name: 'Distance' }).boundingBox();
       if (name === null || track === null) throw new Error('no rail');
