@@ -35,10 +35,10 @@ jobs:
   smoke:
     name: Smoke test live site (${{ inputs.scope == 'live' && 'after deploy' || format('{0}/8', matrix.shard) }})
     runs-on: ubuntu-latest
-    # Against the live site a shard takes 14-20 minutes (CI's take 5): its data comes over the
-    # network, often from a cold edge. At 20 a shard was cancelled and its failures never said
-    # (#1447); 30 lets each finish and report.
-    timeout-minutes: 30
+    # Against the live site a shard of eight takes 12-26 minutes (CI's take 5): its data comes
+    # over the network, often from a cold edge, and Playwright splits by file, not by time. At 20
+    # a shard was cancelled and its failures never said (#1447); 40 lets each finish and report.
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -82,9 +82,9 @@ jobs:
       - if: inputs.scope == 'live'
         run: pnpm test:e2e --grep @live --project desktop --project mobile
       - if: inputs.scope != 'live'
-        # Stop a few minutes before the job's limit, so a slow shard still writes what it found:
+        # Stop five minutes before the job's limit, so a slow shard still writes what it found:
         # the tests it had no time for are listed as not run, rather than the shard saying nothing.
-        run: pnpm test:e2e --shard="$SHARD/8" --global-timeout=1500000
+        run: pnpm test:e2e --shard="$SHARD/8" --global-timeout=2100000
         env:
           SHARD: ${{ matrix.shard }}
           E2E_JSON: test-results/results-${{ matrix.shard }}.json
