@@ -8,6 +8,7 @@ export const flowers = layer({
   about:
     'Finds of flowering plants, from the first pollen to the first grasses, marked where the plates had them when they lived; the Jurassic claims are shown as argued. Tap one for what its paper says.',
   spans: ['all'],
+  scales: ['surface'],
   // The first flowers widely accepted, in the Early Cretaceous.
   arrive: { ma: 125, label: 'the first flowers' },
   reach: 'Finds and claims from 174 to 66 million years ago.',

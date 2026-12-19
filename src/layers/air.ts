@@ -8,6 +8,7 @@ export const air = layer({
   about:
     'Carbon dioxide and methane from the ice cores; carbon dioxide and oxygen from proxies; over the years, carbon dioxide measured in the air since 1959.',
   spans: ['years', 'ice', 'all'],
+  scales: ['surface'],
   reach:
     'Over the years, the ice cores to 1958 and Mauna Loa from 1959; ice cores over 800,000 years; proxies over 540 million years.',
   // Wind.

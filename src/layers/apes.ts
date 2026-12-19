@@ -9,6 +9,7 @@ export const apes = layer({
   about:
     'Our ape ancestors before Homo, find by find, from Toumaï and its argued femur in Chad about 7 million years ago, through Orrorin, Ardi, the Laetoli footprints, Lucy, the Dikika child, the Burtele foot and the Sterkfontein skeletons, to the Taung child, with Australopithecus sediba after the end and Danuvius, an ape outside them. Each find is marked where the plates had it when it lived and coloured by how it walked, as its bones or tracks argue: upright on the ground, upright with climbing, or argued, its outline dashed and its card quoting both readings. The figure sets the finds on their branches through time. Tap a find for what its papers say, and who says otherwise. Homo is the Humans layer’s.',
   spans: ['all'],
+  scales: ['surface'],
   // The Laetoli footprints, 3.66 million years ago.
   arrive: { ma: 3.66, label: 'the Laetoli footprints' },
   reach: 'Finds from about 12 to 2 million years ago.',

@@ -9,6 +9,7 @@ export const spacecraft = layer({
   about:
     'Every craft sent beyond Earth orbit since 1959, where it was at the moment shown, flying as the time plays; a tap on its name for its story.',
   spans: ['years'],
+  scales: ['surface', 'local', 'solar'],
   reach: 'In the years, from Luna 1 in January 1959 to today.',
   covers: { years: [1959, PRESENT_YEAR] },
   // A probe: its body, its solar panels either side, and its dish.
