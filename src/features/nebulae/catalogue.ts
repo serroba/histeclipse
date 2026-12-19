@@ -9,7 +9,7 @@ export const nebulae = [
       href: 'https://doi.org/10.1051/0004-6361:20067028',
     },
     model:
-      'The model focuses on the central bubble in the Roman mosaic. The shell shape, knots and individual cluster stars are schematic.',
+      'The model focuses on the central bubble in the Roman mosaic. The shell shape and knots are schematic.',
     name: 'Carina Nebula',
     telescope: 'Roman',
     band: 'Infrared',

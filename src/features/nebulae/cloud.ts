@@ -1,3 +1,4 @@
+import { anchor, position, reference } from './fieldStars';
 import type { Nebula } from './catalogue';
 
 type Triple = [number, number, number];
@@ -91,7 +92,7 @@ function pillars({ add, scatter, random, landmarks }: Field, packed: string) {
     {
       name: '1A',
       detail:
-        'The tallest tip belongs to the rear column of the left pair in the STScI model. Viewed from the front, it rises above 1B.',
+        'Near this tip a newborn star hidden in dust ejects a diagonal jet. Gas in the jet strikes surrounding material. Look for the ridges along the edge of the pillar.',
       at: [-0.14, 0.52, -0.75],
     },
     {
@@ -101,9 +102,9 @@ function pillars({ add, scatter, random, landmarks }: Field, packed: string) {
       at: [-0.22, -0.12, -0.43],
     },
     {
-      name: '2',
+      name: 'Protostar · 2',
       detail:
-        'The middle pillar lies between the left pair and pillar 3 in depth in the STScI model.',
+        'Look for the red glow near the tip of the middle pillar. Webb sees infrared light from a protostar still embedded in dust. Gravity pulls gas inward as the young star grows. The marker identifies the region.',
       at: [0.17, 0.26, -0.12],
     },
     {
@@ -126,7 +127,12 @@ function alignPillars({ xyz, landmarks }: Cloud) {
   for (let i = 0; i < xyz.length; i += 3) {
     [xyz[i], xyz[i + 1]] = rotate(Number(xyz[i]), Number(xyz[i + 1]));
   }
-  for (const { at } of landmarks) [at[0], at[1]] = rotate(at[0], at[1]);
+  for (const tag of landmarks) {
+    const at = tag.at;
+    // Red emission at the tip of the central pillar in the Webb release.
+    if (tag.name === 'Protostar · 2') tag.at = position('pillars', 0.866, 0.664, at[2]);
+    else [at[0], at[1]] = rotate(at[0], at[1]);
+  }
 }
 
 // Coherent folds across a shell, with fine knots on its inner rim.
@@ -143,7 +149,7 @@ function folds(x: number, y: number, z: number) {
 
 // Cappa et al. report an expanding neutral shell around Gum 31.
 // Only its overall morphology is constrained here. Angles and knots are illustrative.
-function carina({ add, star, scatter, random, landmarks }: Field) {
+function carina({ add, scatter, random, landmarks }: Field) {
   for (let i = 0; i < 183000; i++) {
     const a = random() * 2 * Math.PI,
       b = random() * 2 - 1,
@@ -160,13 +166,19 @@ function carina({ add, star, scatter, random, landmarks }: Field) {
     add(x * radius * 1.15, y * radius, z * radius, color, power, 0.018);
     if (i % 4 === 0) add(x * radius, y * radius * 0.92, z * radius * 0.91, ice, 0.009, 0.049);
   }
-  for (let i = 0; i < 45; i++) star(scatter() * 0.12, scatter() * 0.1, scatter() * 0.1);
+
   landmarks.push(
     {
       name: 'NGC 3324',
       detail:
-        'The hot stars of this young cluster illuminate Gum 31. Their radiation ionizes gas inside the cavity. The points show the cluster schematically.',
-      at: [0, 0, 0],
+        'Massive stars in this young cluster illuminate Gum 31. Their radiation ionizes gas inside the cavity. The marker uses 2MASS J10372226-5837229 (RA 159.342773°, Dec −58.623047°) as a reference within the cluster.',
+      at: anchor('carina'),
+    },
+    {
+      name: 'J10372707',
+      detail:
+        '2MASS J10372707-5844000 stands out in the Roman image. Its infrared Ks magnitude is 3.66, brighter in our sky than the cluster reference at 7.48. Its distance and membership in Gum 31 are uncertain here.',
+      at: reference('carina'),
     },
     {
       name: 'Gum 31 shell',
@@ -199,14 +211,20 @@ function lagoon({ add, star, scatter, random, landmarks }: Field) {
     const radius = 0.45 + 0.07 * f + 0.018 * scatter();
     add(x * radius, y * radius, b * radius + 0.12, b > 0 ? amber : ice, 0.071 + 0.043 * f, 0.015);
   }
-  star(0, 0, 0.12);
+  star(...anchor('lagoon'));
   add(0, 0, 0.12, ice, 0.11, 0.2);
   landmarks.push(
     {
       name: 'Herschel 36',
       detail:
-        'This hot young star illuminates the Hourglass region. Gas moving toward and away from us suggests a broken shell around it.',
-      at: [0, 0, 0.12],
+        'Herschel 36 (2MASS J18034033-2422427, RA 270.918055°, Dec −24.378540°) illuminates the Hourglass region. Radiation and winds clear the gas it formed from, leaving less material for nearby stars to grow.',
+      at: anchor('lagoon'),
+    },
+    {
+      name: 'J18034510',
+      detail:
+        '2MASS J18034510-2422053 shines through the Lagoon field. Its infrared Ks magnitude is 9.03. A bright point in this direction can lie far behind the gas.',
+      at: reference('lagoon'),
     },
     {
       name: 'Molecular cloud',
@@ -219,7 +237,7 @@ function lagoon({ add, star, scatter, random, landmarks }: Field) {
 
 // Maximum samples, including inner haze and three layers per star.
 const budget = {
-  carina: 183000 + 183000 / 4 + 45 * 3,
+  carina: 183000 + 183000 / 4,
   lagoon: 108000 + 96000 + 4,
   pillars: 192000,
 };
