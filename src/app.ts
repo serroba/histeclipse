@@ -273,7 +273,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
   });
   const life = mountLife({ ...partContext, globe, deepTime, stories: FINDER_STORIES });
   const opener = viewOpener({ store, deepTime, sync: () => sync, globe });
-  const openAnchor = opener.anchor;
   const records = mountRecords({
     ...partContext,
     root,
@@ -335,7 +334,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
   const welcome = createWelcome(window.location.search === '', {
     birds: startBirdJourney,
     eclipse: () => {
-      openAnchor(welcomeAnchor());
+      opener.anchor(welcomeAnchor());
     },
     explore: () => {
       explore.button.click();
@@ -343,7 +342,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
   });
   // The site's texts (#391, #392): search, and what is written about here.
   const discover = (query: string) => explore.discover(query);
-  const texts = mountTexts({ ...partContext, openAnchor, discover });
+  const texts = mountTexts({ ...partContext, openAnchor: opener.anchor, discover });
   const exoplanets = mountExoplanets(partContext);
   const explore = mountExplore({
     opener,
@@ -392,7 +391,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
   });
   const launches = mountTimeBars({ ...partContext, history: { ...years.track, stop: years.stop } });
   // The eclipses (#447): the year's on the bar, picking one, and the moment shown of it.
-  const days = createDayEvents(openAnchor);
+  const days = createDayEvents(opener.anchor);
   const eclipses = mountEclipses({
     ...partContext,
     globe,
@@ -499,7 +498,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
       open: () => markerCard.dialog.open,
       atlas: mountAtlas(store, deepTime, earth, base),
     },
-    anchors: { open: openAnchor },
+    anchors: { open: opener.anchor },
     camera: globe,
     ephemerides: ephemerides.ephemerides,
     timeline: time.timeline,
@@ -693,7 +692,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
   store.subscribe((state, previous) => {
     drawAll(drawn, state, previous);
   });
-  mountJourney(() => store.get(), opener, FEATURES, features.pick, markerCard);
+  mountJourney(store, opener, FEATURES, features.pick, markerCard);
   drawAll(drawn, store.get(), null);
   sync.flush();
 

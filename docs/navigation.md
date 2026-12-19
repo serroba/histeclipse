@@ -407,3 +407,32 @@ restores **Fit this topic**.
 When an index choice changes the view, Back restores the list, selected row and scroll
 position. Forward returns to the view. The list stays local to the page. A fresh link
 opens the view directly. `e2e/catalogue.spec.ts` exercises these paths on desktop and mobile.
+
+## 17. Retrace a journey across Earth and the historical skies (#1869)
+
+Open **Explore → My journey** on the globe, or **My journey** beside a historical
+investigation’s clock. Opening the list pauses the investigation. The return button
+names the current view when it can be saved. Choosing an earlier stop opens it directly.
+Browser Back and Forward retrace that change.
+
+- Start from **Age of dinosaurs**, find T. rex, turn on Temperature and visit Chicxulub.
+  The map, the find, its habitat and the impact are separate stops. The map remembers
+  the last camera and age. A shared map keeps the dinosaur route available.
+- Search for **Herod** and compare the two eclipses. Scrub the night, then switch to
+  **Days to Passover**. The night remembers its minute and alignment. The timeline
+  remembers the day, event durations and changes to the Passover dates.
+- Search for **VAT 4956**. The Babylon comparison remembers the selected year, Nisannu
+  reading, minute from sunset and tablet marks. A visit to a chapter of the diary
+  returns to that chapter. Reopening a comparison leaves playback paused.
+
+My journey collects a visit when leaving a stop, opening the list or leaving the page.
+Moving the camera or scrubbing changes that visit. Choose **Save current view** to keep
+a moment before moving on. The last 24 stops stay in this tab. **Clear journey** removes
+the local list. Shared stops appear separately. Select up to six local stops to create
+a link in visit order. Existing Life links still work. A historical stop includes only
+the investigation settings. The app reconstructs its public observing site. Search text,
+personal locations and unselected stops stay out of the link.
+
+The comparisons reopen with their usual framing. Manual sky pans, the tracked body,
+speed, direction, the impact animation's elapsed time and paper reading position are
+outside the saved view. The cross-subject routes are in `e2e/sharedJourney.spec.ts`.

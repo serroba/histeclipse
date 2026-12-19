@@ -26,6 +26,9 @@
   align-items: center;
   gap: 5px;
 }
+.study-nav {
+  flex-wrap: wrap;
+}
 .study-years {
   margin-inline: auto;
 }
@@ -81,7 +84,7 @@
 .study-clock > button:first-child {
   color: #ffda92;
 }
-@media (max-width: 920px) {
+@media (max-width: 1060px) {
   .study-bar:not([hidden]) {
     padding: 8px;
     font-size: 13px;
@@ -89,7 +92,6 @@
   .study-bar :is(button, select) {
     padding: 5px 8px;
   }
-  .study-nav,
   .study-clock {
     flex-wrap: wrap;
     justify-content: center;
@@ -140,7 +142,7 @@
     flex: 1;
   }
   .study-nav .study-years {
-    flex: 1 0 45%;
+    flex: 1 0 auto;
   }
   .study-nav .study-years button {
     flex: 1;
@@ -165,5 +167,26 @@
   .study-bar:not([hidden]) {
     max-height: 44dvh;
     overflow-y: auto;
+  }
+}
+
+@media (max-width: 740px) {
+  .study-nav .journey-button span:first-child {
+    display: none;
+  }
+  .study-nav button {
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 385px) {
+  .study-nav .study-prefix {
+    display: none;
+  }
+  .study-nav button {
+    padding-inline: 3px;
+  }
+  .study-nav,
+  .study-years {
+    gap: 3px;
   }
 }

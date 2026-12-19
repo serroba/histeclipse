@@ -60,7 +60,7 @@ function emptyJourney() {
   return element(
     'p',
     {},
-    'Choose a branch or open a fossil record to start your journey. Your recent stops stay in this tab.',
+    'Explore the dinosaur map, follow a family tree or compare the skies over Babylon or Jerusalem. Your stops stay in this tab.',
   );
 }
 
@@ -70,9 +70,10 @@ function journeyHeader(
   invalid: boolean,
   incoming: readonly Stop[],
   go: (stop: Stop) => void,
+  current?: Stop,
 ) {
   body.append(
-    button('← Back', () => {
+    button(current ? '← Back to ' + current.title : '← Back', () => {
       dialog.close();
     }),
     element('h2', {}, 'My journey'),
@@ -131,7 +132,7 @@ export function showJourney(
     note.textContent = 'Journey cleared from this tab.';
     save.disabled = false;
     share.disabled = true;
-    local.replaceChildren();
+    renderLocal();
   });
   const local = element('div');
   function renderLocal() {
@@ -146,9 +147,18 @@ export function showJourney(
       element('footer', {}, share, clear),
     );
   }
-  journeyHeader(body, dialog, invalid, incoming, go);
+  journeyHeader(body, dialog, invalid, incoming, go, current);
   body.append(element('h3', {}, 'In this tab'), local, note, link);
-  if (current) body.insertBefore(save, local);
+  if (current)
+    body.insertBefore(
+      element(
+        'div',
+        { class: 'journey-current' },
+        element('span', {}, describeStop(current)),
+        save,
+      ),
+      local,
+    );
   renderLocal();
   dialog.append(body);
   document.body.append(dialog);

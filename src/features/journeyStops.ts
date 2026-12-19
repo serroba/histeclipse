@@ -1,6 +1,8 @@
 import { periodAt } from '../deepTime/periods';
-import { CHICXULUB, TYRANNOSAURUS } from '../explore/destinations';
+import { CHICXULUB, DINOSAUR_MAP, TYRANNOSAURUS } from '../explore/destinations';
 import { parseViewState, serializeViewState } from '../state/url';
+import { changedStudy } from '../state/investigation';
+import { describeStudy, studyStop } from './studyStops';
 import type { ViewState } from '../state/viewState';
 
 export interface Stop {
@@ -24,7 +26,7 @@ const allowed = new Set([
   'explore',
 ]);
 function lifeDestination(id: string | null): boolean {
-  return id === TYRANNOSAURUS.id || id === CHICXULUB.id;
+  return id === DINOSAUR_MAP.id || id === TYRANNOSAURUS.id || id === CHICXULUB.id;
 }
 export const shareLimit = 6;
 
@@ -40,13 +42,17 @@ export function stopAt(state: ViewState, title: string, find = ''): Stop {
   return { title: title.slice(0, 140), query: params.toString(), find };
 }
 export function describeStop(stop: Stop): string {
-  const { lineages, ma, comparison, projection } = parseViewState(stop.query, new Date()).state;
+  const state = parseViewState(stop.query, new Date()).state;
+  return state.investigation ? describeStudy(state.investigation) : describeLife(state, stop.find);
+}
+
+function describeLife({ lineages, ma, comparison, projection }: ViewState, find: string) {
   const at = lineages?.at ?? ma;
   const view = lineages
     ? (lineages.depth ? '3D tree' : '2D fan') + ' · ' + (lineages.globe ? 'Globe' : 'Map')
     : comparison
       ? 'Shared timeline'
-      : stop.find !== ''
+      : find !== ''
         ? 'Specimen'
         : projection === 'map'
           ? 'Map'
@@ -87,9 +93,15 @@ function valid(value: unknown): value is Stop {
     !validFind(find)
   )
     return false;
-  if (!allowedQuery(query)) return false;
+  return validView(query, find);
+}
+
+function validView(query: string, find: unknown) {
   const { warnings, state } = parseViewState(query, new Date());
-  return !warnings.length && (state.lineages !== null || state.ma !== null);
+  if (warnings.length) return false;
+  // Require exactly the fields a study exports. No mixed or repeated parameters.
+  if (state.investigation) return find === '' && query === studyStop(state.investigation).query;
+  return allowedQuery(query) && (state.lineages !== null || state.ma !== null);
 }
 
 export function readStops(text: string, limit: number): Stop[] {
@@ -114,12 +126,23 @@ function identity(stop: Stop) {
   if (tree !== null) query.set('lineages', tree.replace(/@[0-9.]+/, ''));
   return query.toString();
 }
+function sameStop(a: Stop, b: Stop): boolean {
+  if (a.title !== b.title || a.find !== b.find) return false;
+  if (!a.query.startsWith('investigation=')) return identity(a) === identity(b);
+  return !changedStudy(
+    parseViewState(a.query, new Date()).state.investigation,
+    parseViewState(b.query, new Date()).state.investigation,
+  );
+}
+
 export function journeyLog(storage: () => Storage): {
   list: () => readonly Stop[];
   record: (stop: Stop, explicit?: boolean) => void;
   clear: () => void;
 } {
   let stops: Stop[] = [];
+  // Only the current, unsaved visit can move when the clock or camera moves.
+  let moving: Stop | undefined;
   try {
     stops = readStops(storage().getItem(key) ?? '[]', 24);
   } catch {
@@ -137,18 +160,17 @@ export function journeyLog(storage: () => Storage): {
     list: () => stops,
     clear() {
       stops = [];
+      moving = undefined;
       save();
     },
     record(stop, explicit = false) {
       const last = stops.at(-1);
-      if (last?.query === stop.query && last.find === stop.find) return;
-      if (
-        !explicit &&
-        last?.title === stop.title &&
-        last.find === stop.find &&
-        identity(last) === identity(stop)
-      )
-        stops.pop();
+      if (last?.query === stop.query && last.find === stop.find) {
+        if (explicit) moving = undefined;
+        return;
+      }
+      if (!explicit && moving && sameStop(moving, stop)) stops.pop();
+      moving = explicit ? undefined : stop;
       stops = [...stops.slice(-23), stop];
       save();
     },
