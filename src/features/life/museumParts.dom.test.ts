@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
 
-import type { LifeMuseums, MuseumSpecimen } from './lifeMuseums';
+import type { LifeMuseums, MuseumSpecimen } from '../../data/lifeMuseums';
 import museumsFile from '../../../public/data/life-stories/museums.json';
-import { museumName, museumPhotos } from './museumParts';
+import { museumName, museumPhotos } from '../../ui/museumParts';
 
 const specimen = (over: Partial<MuseumSpecimen> = {}): MuseumSpecimen => ({
   photo: 'https://api.gbif.org/v1/image/cache/480x/occurrence/1/media/abc',

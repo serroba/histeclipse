@@ -1,3 +1,4 @@
+import { olduvai } from './olduvai';
 import gallery from '../data/fossilGallery.json';
 import { element } from './dom';
 import { places } from './museumMap';
@@ -5,6 +6,7 @@ import { fold, type Hit } from './museumRecords';
 import { sourceImage, sourceLink } from './sourceImage';
 
 const collections: Readonly<Record<string, string>> = {
+  LACBREA: 'La Brea Tar Pits · George C. Page Museum',
   NMA: 'National Museum of Australia',
   NTM: 'Museum and Art Gallery of the Northern Territory · Palaeontology',
 };
@@ -17,6 +19,31 @@ const titanosaurs = new Set([
   'Diamantinasaurus',
   'Savannasaurus',
 ]);
+
+function collectionLink(code: string, holder: string, place: (typeof places)[number] | undefined) {
+  if (code === 'LACBREA')
+    return sourceLink(
+      'https://tarpits.org/stories/smilodon-saber-tooths-and-tigersoh-my',
+      holder + ' ↗',
+    );
+  return place?.name === holder ? sourceLink(place.url, holder + ' ↗') : holder;
+}
+
+function galleryImage(base: string, file: string, title: string, note: string) {
+  const folder = file.startsWith('apes/') ? 'pictures/finds/' : 'pictures/fossil-collections/';
+  return element('img', {
+    src: file.startsWith('https://') ? file : base + folder + file,
+    alt: title + ' · ' + note,
+    loading: 'lazy',
+    referrerpolicy: 'no-referrer',
+  });
+}
+
+function homininTerms(topic: string | undefined) {
+  return topic === 'Early hominins'
+    ? 'early hominins early hominids human origins human evolution'
+    : '';
+}
 
 export function galleryHits(base: string): Hit[] {
   return gallery.map(
@@ -33,6 +60,8 @@ export function galleryHits(base: string): Hit[] {
       license,
       terms,
       region: locality,
+      topic,
+      details,
     }) => {
       const place = places.find((p) => p.codes.includes(code));
       const holder = collections[code] ?? place?.name ?? code;
@@ -42,6 +71,7 @@ export function galleryHits(base: string): Hit[] {
       const credit = author + ' · ' + license;
       const query = fold(
         [
+          homininTerms(topic),
           titanosaurs.has(genus) ? 'titanosaur' : '',
           title,
           id,
@@ -60,12 +90,7 @@ export function galleryHits(base: string): Hit[] {
         genus,
         query,
         render() {
-          const image = element('img', {
-            src: remote ? file : base + 'pictures/fossil-collections/' + file,
-            alt: title + ' · ' + note,
-            loading: 'lazy',
-            referrerpolicy: 'no-referrer',
-          });
+          const image = galleryImage(base, file, title, note);
           return element(
             'article',
             {},
@@ -83,13 +108,9 @@ export function galleryHits(base: string): Hit[] {
               ' · ',
               sourceLink(terms, license),
             ),
-            element(
-              'p',
-              {},
-              place?.name === holder ? sourceLink(place.url, holder + ' ↗') : holder,
-              ' · ' + city,
-            ),
+            element('p', {}, collectionLink(code, holder, place), ' · ' + city),
             element('small', {}, locality ?? region),
+            ...(details !== undefined ? [sourceLink(details, 'About this find ↗')] : []),
           );
         },
       };
@@ -100,6 +121,9 @@ export function galleryHits(base: string): Hit[] {
 const fishPage =
   'https://australian.museum/publications/200-treasures/canowindra-fish-fossils-case/';
 const regional: [code: string, genus: string, title: string, note: string, page?: string][] = [
+  ...olduvai,
+  ['CM', 'Diplodocus', 'Diplodocus carnegii', 'Dippy at the Carnegie Museum in Pittsburgh.'],
+  ['HMNS', 'Tyrannosaurus', 'Tyrannosaurus rex', 'Wyrex at the Houston Museum of Natural Science.'],
   [
     'ZPAL',
     'Deinocheirus',
@@ -196,14 +220,26 @@ export function regionalHits(): Hit[] {
     return {
       code,
       genus,
-      query: fold([title, note, holder, place.city, code, place.country].join(' ')),
+      query: fold(
+        [
+          code === 'NMT' || code === 'NNHMA'
+            ? homininTerms('Early hominins') + ' Olduvai Gorge Oldupai'
+            : '',
+          title,
+          note,
+          holder,
+          place.city,
+          code,
+          place.country,
+        ].join(' '),
+      ),
       render: () =>
         element(
           'article',
           {},
           element('h3', {}, sourceLink(page ?? place.url, title)),
           element('p', {}, note),
-          element('small', {}, holder + ' · ' + place.city),
+          element('small', {}, sourceLink(place.url, holder), ' · ' + place.city),
         ),
     };
   });

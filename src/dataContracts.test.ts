@@ -86,7 +86,7 @@ import { LifeSchema as LifeStoriesSchema } from './data/lifeStories';
 import { DoorsSchema as LifeDoorsSchema } from './features/life/lifeDoors';
 import { WorldFossilsSchema } from './data/worldFossils';
 import { AustralianFossilsSchema, AustralianAtlasSchema } from './data/australianFossils';
-import { MuseumsSchema as LifeMuseumsSchema } from './features/life/lifeMuseums';
+import { MuseumsSchema as LifeMuseumsSchema } from './data/lifeMuseums';
 import { PicturesSchema as LifePicturesSchema } from './features/life/lifePictures';
 import { CurrentsSchema as OceanCurrentsSchema } from './data/oceanCurrents';
 import { OceanHeatSchema } from './data/oceanHeat';

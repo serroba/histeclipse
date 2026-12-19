@@ -1,6 +1,6 @@
 # Fossil collections in Australia and abroad
 
-Open **Browse fossil collections** in the Fossils layer, or **Search fossil collections** from Life’s animal results, to browse the illustrated records, select a city, or switch to **All records** for the wider catalogue. Life and fossil cards also offer a search by name. A city represents collections in that area. It does not establish a fossil’s locality or whether it is on display. Genus links open the site's independently sourced fossil history when a single animal genus matches by name.
+Open **Browse fossil collections** in the Fossils layer, or **Search fossil collections** from Life, to browse the illustrated records, select a city, or switch to **All records** for the wider catalogue. Life and fossil cards also offer a search by name. A city represents collections in that area. It does not establish a fossil’s locality or whether it is on display. Genus links open the site's independently sourced fossil history when a single animal genus matches by name.
 
 **Life → Marsupials** features PBDB clade 39937 and a selection of living and extinct genera. Museum previews match the genus and retain their own provenance.
 
@@ -74,3 +74,13 @@ Choose **Europe** in the location filter to see the collections together. The ma
 - [Berlin](https://www.museumfuernaturkunde.berlin/en/plan-your-visit/exhibition/the-world-of-dinosaurs/) includes the original Archaeopteryx slab, a wing detail and the Giraffatitan mount. [Brussels](https://www.naturalsciences.be/en/museum/exhibitions-activities/exhibitions/dinosaur-gallery/les-iguanodons-de-bernissart) includes Iguanodon jaws, a hand and a skeletal mount.
 - [Warsaw](https://muzeumewolucji.pl/?lang=en) connects the museum to the Mongolian expeditions. Search **All records** for Deinocheirus. The Copenhagen tracks are trace fossils and do not establish a particular dinosaur genus.
 - The remaining cities are Bologna, Frankfurt, Leiden, Lourinhã, Madrid, Milan, Paris, Stuttgart and Vienna. A photograph documents an exhibit at the time it was taken. Casts, historical mounts and gallery views have separate labels.
+
+## Early hominins and wider coverage
+
+Choose **Early hominins** to select **Africa** and **All records** together. Then choose **Tanzania** for three locations. The [Olduvai catalogue](https://olduvai-paleo.org/specimen/oh-5/) identifies the holding collection for each of the 28 selected OH specimens. A catalogue entry makes no promise of public display.
+
+- [Dar es Salaam](https://www.nmt.go.tz/pages/museum-and-house-of-culture) holds OH 5. The [Olduvai Gorge Museum](https://www.ngorongorocrater.org/oldupai.html) shows a cast. The [Laetoli field photograph](https://elifesciences.org/articles/19568/figures#fig7) shows Site S in Tanzania. The [museum trackway exhibit](https://www.getty.edu/projects/hominid-trackway-laetoli/expanding-updating-exhibits-olduvai-museum/) uses a replica.
+- [Arusha](https://www.nmt.go.tz/pages/national-natural-history-museum) holds [OH 65](https://olduvai-paleo.org/specimen/oh-65/). Use **All records** to include specimens with catalogue links alone.
+- Clear the country filter to compare displays outside Africa. The holder, find locality and the subject of a photograph can differ.
+
+The map now includes 103 locations in 38 countries. It reuses 4,407 distinct GBIF records from 25 publishers in the Life photo catalogue as of 19 December 2026. The [place list](../src/data/museumPlaces.json) maps publisher names to collection codes. The [gallery](../src/data/fossilGallery.json) records credits and source links for 48 additional views. These are selections from the collections.
