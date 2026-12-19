@@ -466,11 +466,12 @@ test('on a short phone the zoom rail’s stops keep their names apart (#980) @mo
   await page.setViewportSize({ width: 390, height: 664 });
   await page.goto('./?t=2026-11-20T09:43Z');
   await globeRendered(page);
-  // Nine stops out to the cosmic web, room for five labels on this phone.
-  await expect(page.locator('.zoom-stop')).toHaveCount(9);
+  // Ten stops out to the observable universe, room for five labels on this phone.
+  await expect(page.locator('.zoom-stop')).toHaveCount(10);
   const stops = page.locator('.zoom-stop:not([hidden])');
   await expect(stops).toHaveCount(5);
-  await expect(stops.last()).toHaveText('Cosmic web');
+  await expect(stops.last()).toHaveText('Universe');
+  await expect(stops.last()).toHaveAccessibleName('Zoom to The observable universe');
   const boxes = await stops.evaluateAll((all) =>
     all.map((each) => {
       const box = each.getBoundingClientRect();
@@ -482,6 +483,36 @@ test('on a short phone the zoom rail’s stops keep their names apart (#980) @mo
     if (next !== undefined) expect(box.bottom).toBeLessThanOrEqual(next.top + 0.5);
   }
   expect(problems).toEqual([]);
+});
+
+test('a phone tap beside Cosmic web or Universe lands on its named zoom stop @mobile', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'mobile', 'a touch screen');
+  await page.setViewportSize({ width: 390, height: 664 });
+  // Zooming to the horizon works even when the survey is offline.
+  await page.route('**/histeclipse-universe/**', async (route) => {
+    await route.fulfill({ status: 503, headers: { 'access-control-allow-origin': '*' } });
+  });
+  await page.goto('./?t=2026-11-20T09:43Z');
+  await globeRendered(page);
+  const rail = page.getByRole('group', { name: 'Zoom' });
+  const slider = rail.getByRole('slider', { name: 'Distance' });
+  async function tapBeside(label: string) {
+    const name = await rail.locator('.zoom-stop').filter({ hasText: label }).boundingBox();
+    const track = await slider.boundingBox();
+    if (!name || !track) throw new Error('Missing zoom stop ' + label);
+    await page.touchscreen.tap(track.x + track.width / 2, name.y + name.height / 2);
+  }
+  await tapBeside('Cosmic web');
+  await expect(slider).toHaveAttribute(
+    'aria-valuetext',
+    'Camera 22 billion light-years from Earth',
+  );
+  await tapBeside('Universe');
+  await expect(page.getByTestId('zoom-readout')).toHaveText('Diameter 92.4 billion light-years');
+  await expect(rail.getByText('Local Group')).toBeVisible();
+  await expect(rail.getByText('Virgo')).toBeVisible();
 });
 
 test('on a short phone, playing the years, nothing on the zoom rail overlaps anything else (#979) @mobile', async ({
