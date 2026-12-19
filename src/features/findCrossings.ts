@@ -271,6 +271,7 @@ export function findQuestions(
     return [
       {
         label,
+        evidenceLayer: to.layer,
         explain: `${reason} ${to.story} · ${when} ${String(ma)} Ma.`,
         run: () => {
           go({ from, to, ma });
