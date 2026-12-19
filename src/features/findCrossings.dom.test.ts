@@ -144,3 +144,20 @@ it('remembers the source find only when its age can be shown on the tree', () =>
   }
   expect(replaceState).toHaveBeenCalledExactlyOnceWith({ storyFind: 'dinosaur:rex' }, '');
 });
+
+it('releases a stale modal when history points to a find which cannot open immediately', () => {
+  const host = new Window();
+  const dialog = host.document.createElement('dialog');
+  host.document.body.append(dialog);
+  const pick = vi.fn(() => false);
+  followFindHistory(host, dialog, pick);
+  dialog.showModal();
+  host.dispatchEvent(new PopStateEvent('popstate', { state: { storyFind: 'flight:missing' } }));
+  expect(pick).toHaveBeenCalledWith('flight:chart:missing');
+  expect(dialog.open).toBe(false);
+  expect(dialog.hasAttribute('data-restoring-find')).toBe(false);
+  dialog.showModal();
+  host.dispatchEvent(new PopStateEvent('popstate', { state: null }));
+  expect(dialog.open).toBe(false);
+  dialog.remove();
+});
