@@ -146,6 +146,15 @@ const SCENARIOS: Record<string, Scenario> = {
     },
     action: (page) => drag(page, page.getByTestId('globe'), -240, 80),
   },
+  'deep sky drag': {
+    // The cosmic web from 23 billion light-years, once DESI's quasars have drawn (#1935).
+    setup: async (page) => {
+      await page.goto('./?cam=20,190,34000000000000000000');
+      await rendered(page, 'globe');
+      await expect(page.locator('.sky-coverage')).toContainText('quasars.', { timeout: 30_000 });
+    },
+    action: (page) => drag(page, page.getByTestId('globe'), -240, 80),
+  },
   'globe flight out to the Moon and back': {
     setup: async (page) => {
       await page.goto(ECLIPSE_2024);
