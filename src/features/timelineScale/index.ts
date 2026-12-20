@@ -1,15 +1,18 @@
 /**
- * The time panel follows the view's scale (#1916): Earth's spans and chapters rest out in the
- * Solar System, and among the galaxies the panel folds to a chip with the moment, whose button
- * brings it back. Only the panel's look changes: the time, its link and any playback go on.
+ * The time follows the view's scale (#1916): the date and Earth's timeline beside a body, the
+ * date alone out in the Solar System while something there moves with it, and among the
+ * galaxies the universe's age in the header in place of the date. Rules in
+ * `state/timelineShape.ts`; this marks the panel and the header, and stops a playing time that
+ * goes out of sight, as nothing on screen could pause it then.
  */
 
 import { BODY_RADIUS } from '../../globe/bodyRadius';
+import { TODAY } from '../../astro/expansion';
 import { scaleOf } from '../../state/viewScale';
 import { awayFromEarth, type ViewState } from '../../state/viewState';
-import { timelineShape, type TimelineShape } from '../../state/timelineShape';
+import { timelineShape } from '../../state/timelineShape';
 import type { Scale } from '../../astro/distanceScale';
-import { formatDate } from '../../time/format';
+import { citedParagraph } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import './timelineScale.css';
 
@@ -18,34 +21,32 @@ export interface TimelineScale {
   render(state: ViewState): void;
 }
 
-/** Shape `panel` by the scale of each state rendered; the chip joins it, shown when folded. */
-export function mountTimelineScale(panel: HTMLElement): TimelineScale {
-  const moment = element('span', { class: 'timeline-chip-date' });
-  const open = element(
-    'button',
-    { type: 'button', class: 'timeline-chip-open', 'aria-label': 'Show the time bar' },
-    'Time bar',
+/** The universe's age, as the header gives it among the galaxies. */
+function cosmicAge(): HTMLElement {
+  const age = `${TODAY.toFixed(1)} billion years`;
+  const note = citedParagraph(
+    'The age of the universe, as measured by the [Planck](planck2018Cosmology) satellite.',
   );
-  const chip = element(
+  note.className = 'hud-cosmic-note';
+  return element(
     'div',
-    { class: 'timeline-chip', role: 'group', 'aria-label': 'Time' },
-    moment,
-    open,
+    { class: 'hud-cosmic' },
+    element('p', { class: 'hud-cosmic-age' }, element('strong', {}, age), ' since the Big Bang'),
+    note,
   );
+}
+
+/**
+ * Shape `panel` and the header `hud` by the scale of each state rendered; `stop` stops the
+ * years playing.
+ */
+export function mountTimelineScale(
+  panel: HTMLElement,
+  hud: HTMLElement,
+  stop: () => void,
+): TimelineScale {
+  hud.querySelector('.hud-when')?.after(cosmicAge());
   let scale: Scale | null = null;
-  // Unfolded by the reader among the galaxies: kept until the view comes back in.
-  let unfolded = false;
-  const shape = (): TimelineShape => {
-    const next = timelineShape(scale ?? 'surface', unfolded);
-    panel.dataset['shape'] = next;
-    return next;
-  };
-  open.addEventListener('click', () => {
-    unfolded = true;
-    shape();
-    panel.querySelector<HTMLElement>('.time-scale-chip, input, button:not([hidden])')?.focus();
-  });
-  panel.append(chip);
   return {
     render(state) {
       // Away from Earth (or at Earthrise, #1465), Earth's own bits rest; the Moon keeps the
@@ -53,9 +54,10 @@ export function mountTimelineScale(panel: HTMLElement): TimelineScale {
       panel.dataset['away'] = String(awayFromEarth(state) || state.view === 'earthrise');
       panel.dataset['body'] = state.focus;
       scale = scaleOf(state, BODY_RADIUS[state.focus], scale);
-      if (scale !== 'galaxy') unfolded = false;
-      moment.textContent = formatDate(state.time);
-      shape();
+      const shape = timelineShape(scale, state.layers, state.selection !== null);
+      if (shape === 'none' || shape === 'cosmic') stop();
+      panel.dataset['shape'] = shape;
+      hud.dataset['shape'] = shape;
     },
   };
 }

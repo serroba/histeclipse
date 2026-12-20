@@ -38,7 +38,9 @@ interface Spot {
 function viewport(container: HTMLElement, width: number, height: number) {
   const origin = container.getBoundingClientRect();
   const hud = document.querySelector('.hud')?.getBoundingClientRect();
-  const bottom = document.querySelector('.bottom')?.getBoundingClientRect();
+  // Among the galaxies the time panel is put away (#1916): a box with no size covers nothing.
+  const panel = document.querySelector('.bottom')?.getBoundingClientRect();
+  const bottom = panel !== undefined && panel.height > 0 ? panel : undefined;
   const sun = container.querySelector('[data-pick="galaxy:sun"]')?.getBoundingClientRect();
   return (x: number, y: number) => {
     if (x < 20 || x > width - 56 || y < 40 || y > height - 40) return false;
