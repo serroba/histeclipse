@@ -1,11 +1,14 @@
 import { retryUniverse } from '../../data/scientificSources';
 import { galaxiesShown } from '../../deepTime/cosmicTime';
 import type { Matrix3 } from '../../astro/matrix';
-import { equatorial, projection, type Projection } from '../../globe/galaxyProjection';
+import { KM_PER_MLY, projection, type Projection } from '../../globe/galaxyProjection';
+import { EARTH_RADIUS_KM } from '../../globe/spaceFrame';
 import type { LayerHost } from '../../globe/layerHost';
 import { element } from '../../ui/dom';
 import { galaxyPoints } from './galaxyPoints';
-import { cameraAlong } from './galaxyViews';
+import { famousSky } from './famousSky';
+import { famousTarget } from './famousObjects';
+import { cameraAlong, targetCamera, type Target } from './galaxyViews';
 import { NEIGHBOURS, type Neighbour } from './neighbours';
 import { neighbourCard } from './neighbourCard';
 import { neighbourSky } from './neighbourSky';
@@ -130,19 +133,12 @@ function surface(host: LayerHost) {
 }
 
 function focusCamera(context: SpaceContext, width: number, item: Neighbour, turned: Matrix3) {
-  // From just beyond the target, look back through it toward Earth. At this scale
-  // the two positions are distinct on screen.
-  const { ra, dec, distanceMly, diameterKly } = item;
-  const standOff = Math.max(0.32, diameterKly * 0.0052);
-  // Keep the galaxy beside home on a wide display, above it on a phone.
-  const offset = Math.min(0.21, (0.165 * standOff) / distanceMly);
-  const axis =
-    width < 740
-      ? equatorial(ra, dec - (offset * 180) / Math.PI, 1)
-      : equatorial(ra, dec, 1).addScaledVector(equatorial(ra + 90, 0, 1), -offset);
-  context.camera.setCamera(
-    cameraAlong([axis.x, axis.y, axis.z], (distanceMly + standOff) * 1e6, turned),
-  );
+  const standOff = Math.max(0.32, item.diameterKly * 0.0052);
+  focusOn(context, width, { ...item, standOff }, turned);
+}
+
+function focusOn(context: SpaceContext, width: number, target: Target, turned: Matrix3) {
+  context.camera.setCamera(targetCamera(width, target, turned));
 }
 
 /** At survey scale the nearby inspector is tucked away. Move back in to the
@@ -179,6 +175,9 @@ export function outerSpace(host: LayerHost, context: SpaceContext, select: Selec
     context.camera.setCamera(cameraAlong([0, 0, 1], 240000, turned));
   });
   const info = nearbyControls(nearby, select, focus);
+  const famous = famousSky(root, notes, select, (item) => {
+    focusOn(context, host.container.clientWidth, famousTarget(item), turned);
+  });
   const strip = surveySky(survey, context.fetchJson, select, invalidate);
   const detach = taps(host.container, (x, y) => {
     if (root.hidden === true || sky.hit(x, y) || survey.hidden === true) return;
@@ -211,6 +210,7 @@ export function outerSpace(host: LayerHost, context: SpaceContext, select: Selec
         previous = key;
         invalidate();
       }
+      famous.show(key);
       if (!far) {
         info(key);
         strip.hide();
@@ -229,6 +229,7 @@ export function outerSpace(host: LayerHost, context: SpaceContext, select: Selec
         key?.startsWith('desi-') === true || survey.querySelector('details[open]') !== null,
       );
       sky.draw(ctx, view, distance, key);
+      famous.draw(view, (distance * EARTH_RADIUS_KM) / KM_PER_MLY, key, formed);
     },
     hide,
     dispose() {

@@ -1,6 +1,6 @@
 {
-  "version": 5,
-  "lines": 5,
+  "version": 6,
+  "lines": 6,
   "shape": {
     "type": "object",
     "properties": {
@@ -48,7 +48,8 @@
                 "telescope",
                 "extinction",
                 "animal",
-                "find"
+                "find",
+                "deep-sky"
               ],
               "type": "string"
             },
