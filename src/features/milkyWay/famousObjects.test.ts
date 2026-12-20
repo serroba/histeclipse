@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { comovingDistance } from '../../astro/expansion';
+import { comovingDistance, mlyFromMpcOverH } from '../../astro/expansion';
 import { citedIds } from '../../sources/cite';
 import { SOURCES } from '../../sources/registry';
 import {
@@ -41,6 +41,8 @@ describe('the famous objects', () => {
       // A lens is placed at the lens, in front of what it bends; only lenses carry one.
       expect(item.kind === 'lens', item.id).toBe(item.lensed !== undefined);
       if (item.lensed) expect(item.lensed.redshift, item.id).toBeGreaterThan(item.redshift);
+      // Only a structure is drawn with its size.
+      if (item.diameterMly !== undefined) expect(item.kind, item.id).toBe('structure');
     }
   });
 
@@ -74,5 +76,10 @@ describe('the famous objects', () => {
       distanceMly: famousDistanceMly(item),
       standOff: famousDistanceMly(item) / 3,
     });
+  });
+
+  it('turns a size printed in megaparsecs over h into light-years at the site’s expansion rate', () => {
+    // h = 0.6766: 100 Mpc/h is 147.8 Mpc, 482 million light-years.
+    expect(mlyFromMpcOverH(100)).toBeCloseTo(482.05, 1);
   });
 });

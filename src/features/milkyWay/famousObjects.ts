@@ -12,10 +12,11 @@
 
 import { TODAY, ageAtScale, comovingDistance } from '../../astro/expansion';
 import { LENSES } from './famousLenses';
+import { STRUCTURES } from './famousStructures';
 import type { Target } from './galaxyViews';
 
 /** What it is, each drawn with its own marker and named in the legend. */
-export type FamousKind = 'black-hole' | 'quasar' | 'lens';
+export type FamousKind = 'black-hole' | 'quasar' | 'lens' | 'cluster' | 'structure';
 
 export const FAMOUS_KINDS: Readonly<Record<FamousKind, { label: string; meaning: string }>> = {
   'black-hole': {
@@ -30,6 +31,16 @@ export const FAMOUS_KINDS: Readonly<Record<FamousKind, { label: string; meaning:
     label: 'Gravitational lens',
     meaning:
       'A galaxy or cluster whose gravity bends the light of something far behind it into arcs, rings or copies.',
+  },
+  cluster: {
+    label: 'Galaxy cluster',
+    meaning:
+      'Hundreds to thousands of galaxies held together by gravity, in hot gas and far more dark matter.',
+  },
+  structure: {
+    label: 'Larger structure',
+    meaning:
+      'A supercluster, wall or void: the web of galaxies at its largest. The dashed circle shows how far across it is, not its shape.',
   },
 };
 
@@ -68,6 +79,9 @@ export interface FamousObject {
     readonly redshift: number;
     readonly shape: LensShape;
   };
+  /** For a structure: how far across it is today, in millions of light-years, drawn round it as
+   * a dashed circle. */
+  readonly diameterMly?: number;
   /** Where estimates disagree: each figure with every estimate. */
   readonly estimates?: readonly {
     readonly quantity: string;
@@ -81,6 +95,7 @@ export interface FamousObject {
 export const FAMOUS: readonly FamousObject[] = (
   [
     ...LENSES,
+    ...STRUCTURES,
     {
       id: '3c-48',
       name: '3C 48',

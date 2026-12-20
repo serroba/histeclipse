@@ -989,6 +989,16 @@
     "url": "https://doi.org/10.1038/ncomms4269",
     "licence": "© Macmillan, all rights reserved; cited only"
   },
+  "broadhurst2005A1689": {
+    "name": "Broadhurst et al. 2005, Abell 1689",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/426494"
+  },
+  "broadhurst2008Concentration": {
+    "name": "Broadhurst et al. 2008, cluster concentrations",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/592400"
+  },
   "brockamp2016": {
     "name": "Brockamp et al. 2016, black holes grown by hot gas in galaxy clusters",
     "kind": "paper",
@@ -1147,6 +1157,12 @@
     "name": "Caltech: NuSTAR, IPAC (IRAS) and Palomar",
     "kind": "reference",
     "url": "https://www.nustar.caltech.edu/"
+  },
+  "caminha2023ElGordo": {
+    "name": "Caminha et al. 2023, El Gordo with MUSE",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/202244897",
+    "licence": "CC BY 4.0"
   },
   "camsEac4": {
     "name": "CAMS global reanalysis (EAC4)",
@@ -1509,6 +1525,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.12789/geocanj.2013.40.008"
   },
+  "clowe2006Bullet": {
+    "name": "Clowe et al. 2006, the Bullet Cluster",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/508162"
+  },
   "co2pip": {
     "name": "Paleo-CO₂ Data Archive",
     "kind": "dataset",
@@ -1525,6 +1546,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1093/sysbio/syaf063",
     "licence": "CC BY 4.0"
+  },
+  "coe2010A1689": {
+    "name": "Coe et al. 2010, Abell 1689’s mass map",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0004-637X/723/2/1678"
   },
   "cohen2013": {
     "name": "Cohen et al. 2013, the ICS chart",
@@ -1926,6 +1952,17 @@
     "kind": "paper",
     "url": "https://doi.org/10.1093/mnras/stz1196"
   },
+  "diego2020ElGordo": {
+    "name": "Diego et al. 2020, El Gordo’s lens model",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/abbf56"
+  },
+  "diego2023ElGordo": {
+    "name": "Diego et al. 2023, El Gordo with JWST",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/202245238",
+    "licence": "CC BY 4.0"
+  },
   "dirks2017": {
     "name": "Dirks et al. 2017",
     "kind": "paper",
@@ -1976,6 +2013,11 @@
     "name": "Doyle 2012",
     "kind": "paper",
     "url": "https://doi.org/10.1146/annurev-earth-042711-105313"
+  },
+  "dressler1987": {
+    "name": "Dressler et al. 1987, a streaming of galaxies",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/184827"
   },
   "drumheller2022": {
     "name": "Drumheller et al. 2022",
@@ -2092,6 +2134,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1086/308862"
   },
+  "egami2005A2218": {
+    "name": "Egami et al. 2005, the z ∼ 7 galaxy with Spitzer",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/427550"
+  },
   "ehtM872019": {
     "name": "Event Horizon Telescope Collaboration 2019, M87",
     "kind": "paper",
@@ -2102,6 +2149,16 @@
     "name": "Event Horizon Telescope Collaboration 2022",
     "kind": "paper",
     "url": "https://doi.org/10.3847/2041-8213/ac6674"
+  },
+  "einasto2011Sgw": {
+    "name": "Einasto et al. 2011, the Sloan Great Wall",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0004-637X/736/1/51"
+  },
+  "einasto2016Sgw": {
+    "name": "Einasto et al. 2016, the Sloan Great Wall’s cores",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/201628567"
   },
   "ekdale2024": {
     "name": "Ekdale et al. 2024",
@@ -2809,6 +2866,11 @@
     "name": "Gomez et al. 2015",
     "kind": "paper",
     "url": "https://doi.org/10.1073/pnas.1509241112"
+  },
+  "gott2005Map": {
+    "name": "Gott et al. 2005, a map of the universe",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/428890"
   },
   "gougeon2025": {
     "name": "Gougeon et al. 2025",
@@ -3571,6 +3633,11 @@
     "kind": "reference",
     "url": "https://www.mmx.jaxa.jp/en/"
   },
+  "jee2014ElGordo": {
+    "name": "Jee et al. 2014, weighing El Gordo",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0004-637X/785/1/20"
+  },
   "jeffery2018": {
     "name": "Jeffery et al. 2018",
     "kind": "paper",
@@ -3931,6 +3998,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41561-022-00896-4"
   },
+  "kim2021ElGordo": {
+    "name": "Kim et al. 2021, El Gordo head to toe",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/ac294f"
+  },
   "king2011": {
     "name": "King et al. 2011",
     "kind": "paper",
@@ -3959,6 +4031,16 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.277.5325.541"
   },
+  "kirshner1981Bootes": {
+    "name": "Kirshner et al. 1981, the Boötes void",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/183623"
+  },
+  "kirshner1987Bootes": {
+    "name": "Kirshner et al. 1987, a survey of the Boötes void",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/165080"
+  },
   "kiss2019": {
     "name": "Kiss et al. 2019",
     "kind": "paper",
@@ -3973,6 +4055,21 @@
     "name": "Kleine et al. 2009",
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.gca.2008.11.047"
+  },
+  "kneib1996A2218": {
+    "name": "Kneib et al. 1996, Abell 2218",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/177995"
+  },
+  "kneib2004A2218": {
+    "name": "Kneib et al. 2004, a lensed galaxy at z ∼ 7",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/386281"
+  },
+  "kocevskiEbeling2006": {
+    "name": "Kocevski & Ebeling 2006, why the Local Group moves",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/503666"
   },
   "kohn2024": {
     "name": "Kohn et al. 2024",
@@ -4136,6 +4233,11 @@
     "name": "Lagabrielle et al. 2009",
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.epsl.2008.12.037"
+  },
+  "lageFarrar2015": {
+    "name": "Lage & Farrar 2015, the Bullet Cluster is no anomaly",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/1475-7516/2015/02/038"
   },
   "lainey2024": {
     "name": "Lainey et al. 2024",
@@ -4319,6 +4421,11 @@
     "name": "Lima et al. 2014",
     "kind": "paper",
     "url": "https://doi.org/10.1590/0001-3765201420140339"
+  },
+  "limousin2007A1689": {
+    "name": "Limousin et al. 2007, Abell 1689",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/521293"
   },
   "lindgren2010": {
     "name": "Lindgren et al. 2010",
@@ -4539,6 +4646,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.revpalbo.2021.104400"
   },
+  "lyndenBell1988": {
+    "name": "Lynden-Bell et al. 1988, the Great Attractor",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/166066"
+  },
   "lyons2022Parsons": {
     "name": "Lyons (2022), The Family Parsons, of Parsonstown",
     "kind": "reference",
@@ -4688,6 +4800,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.7717/peerj.5565",
     "licence": "CC BY 4.0"
+  },
+  "markevitch2004Bullet": {
+    "name": "Markevitch et al. 2004, the Bullet Cluster’s shock",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/383178"
   },
   "marshRowe2020": {
     "name": "Marsh & Rowe 2020",
@@ -4926,6 +5043,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1051/0004-6361/202450810",
     "licence": "CC BY 4.0"
+  },
+  "menanteau2012ElGordo": {
+    "name": "Menanteau et al. 2012, El Gordo",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0004-637X/748/1/7"
   },
   "meng2014": {
     "name": "Meng et al. 2014",
@@ -6389,6 +6511,11 @@
     "url": "https://doi.org/10.1038/s42003-023-05568-6",
     "licence": "CC BY 4.0"
   },
+  "proust2006Shapley": {
+    "name": "Proust et al. 2006, the Shapley Supercluster",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361:20052838"
+  },
   "prsa2016": {
     "name": "Prša et al. 2016",
     "kind": "paper",
@@ -6537,6 +6664,11 @@
     "name": "Reid et al. 2019",
     "kind": "paper",
     "url": "https://doi.org/10.3847/1538-4357/ab4a11"
+  },
+  "reisenegger2000Shapley": {
+    "name": "Reisenegger et al. 2000, the Shapley Supercluster’s core",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/301477"
   },
   "reisz1971": {
     "name": "Reisz 1971 (MSc thesis)",
@@ -7077,6 +7209,11 @@
     "kind": "dataset",
     "url": "https://doi.org/10.1029/2020GC009214"
   },
+  "shapley1930": {
+    "name": "Shapley 1930, a cloud of galaxies in Centaurus",
+    "kind": "paper",
+    "url": "https://ui.adsabs.harvard.edu/abs/1930BHarO.874....9S"
+  },
   "shcal20": {
     "name": "SHCal20",
     "kind": "dataset",
@@ -7367,6 +7504,11 @@
     "name": "Spratt & Lisiecki 2016",
     "kind": "paper",
     "url": "https://doi.org/10.5194/cp-12-1079-2016"
+  },
+  "springelFarrar2007": {
+    "name": "Springel & Farrar 2007, the speed of the bullet",
+    "kind": "paper",
+    "url": "https://doi.org/10.1111/j.1365-2966.2007.12159.x"
   },
   "stanley2016": {
     "name": "Stanley 2016",
@@ -7725,6 +7867,11 @@
     "name": "Treu et al. 2016, SN Refsdal’s predictions",
     "kind": "paper",
     "url": "https://doi.org/10.3847/0004-637X/817/1/60"
+  },
+  "tully2014Laniakea": {
+    "name": "Tully et al. 2014, Laniakea",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature13674"
   },
   "turk2024": {
     "name": "Turk et al. 2024",
@@ -8193,6 +8340,11 @@
     "url": "https://doi.org/10.1126/sciadv.aax6250",
     "licence": "CC BY-NC 4.0 (non-commercial)",
     "nonCommercial": true
+  },
+  "woudt2008Norma": {
+    "name": "Woudt et al. 2008, the Norma Cluster",
+    "kind": "paper",
+    "url": "https://doi.org/10.1111/j.1365-2966.2007.12571.x"
   },
   "wright2008": {
     "name": "Wright et al. 2008",

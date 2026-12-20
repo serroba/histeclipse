@@ -151,4 +151,31 @@ describe('famous objects on the sky', () => {
       expect(card).toContain(`The light of ${lens.lensed?.name ?? ''}, behind it, set out`);
     }
   });
+
+  it('rings a structure with a circle as wide as it is, once that is wider than its marker', () => {
+    const structure = FAMOUS.find((item) => item.diameterMly !== undefined);
+    if (!structure) throw new Error('expected a structure with a size');
+    const diameter = structure.diameterMly ?? 0;
+    const { root, sky, view } = fixture();
+    const extent = () => root.querySelector<HTMLElement>('.famous-extent');
+    const at = (scale: number) => {
+      const base = view();
+      return {
+        ...base,
+        project: (point: Vector3) => {
+          const p = base.project(point);
+          return p && { ...p, scale };
+        },
+      };
+    };
+    sky.draw(at(1), 1e6, null);
+    expect(extent()?.hidden).toBe(diameter < 32);
+    // 100 px across.
+    sky.draw(at(100 / diameter), 1e6, null);
+    expect(extent()?.hidden).toBe(false);
+    expect(extent()?.style.width).toBe('100px');
+    // So wide the camera is inside it.
+    sky.draw(at(1e6 / diameter), 1e6, null);
+    expect(extent()?.hidden).toBe(true);
+  });
 });
