@@ -104,24 +104,6 @@ export async function loadGalaxyContext(fetchJson: Fetch): Promise<GalaxyContext
   return read('context', context);
 }
 
-const deep = v.pipe(
-  v.strictObject({
-    ...header,
-    total: totalCount,
-    rows: positions(0.4, 0.8, 4096),
-    quasars: v.strictObject({ total: totalCount, rows: positions(0.8, 3.5, 8192) }),
-  }),
-  v.check(
-    ({ rows, total, quasars }) => rows.length <= total && quasars.rows.length <= quasars.total,
-  ),
-);
-export type DeepContext = v.InferOutput<typeof deep>;
-
-export async function loadDeepContext(fetchJson: Fetch): Promise<DeepContext> {
-  const read = await openUniverse(fetchJson);
-  return read('deep', deep);
-}
-
 /** Fetch a small overview, then only the requested sky and redshift window. */
 export async function loadSurvey(fetchJson: Fetch): Promise<Survey> {
   const read = await openUniverse(fetchJson);

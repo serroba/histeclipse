@@ -147,11 +147,13 @@ const SCENARIOS: Record<string, Scenario> = {
     action: (page) => drag(page, page.getByTestId('globe'), -240, 80),
   },
   'deep sky drag': {
-    // The cosmic web from 23 billion light-years, once DESI's quasars have drawn (#1935).
+    // The cosmic web from 23 billion light-years, once DESI's tiles have drawn (#1935, #1936).
     setup: async (page) => {
       await page.goto('./?cam=20,190,34000000000000000000');
       await rendered(page, 'globe');
-      await expect(page.locator('.sky-coverage')).toContainText('quasars.', { timeout: 30_000 });
+      await expect(page.locator('.desi-tiles')).toContainText('million', { timeout: 30_000 });
+      // The finer levels in view: about 600,000 points from here.
+      await page.waitForTimeout(10_000);
     },
     action: (page) => drag(page, page.getByTestId('globe'), -240, 80),
   },

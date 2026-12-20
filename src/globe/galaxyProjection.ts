@@ -43,12 +43,16 @@ export function projection(
       scale: focal / position.w,
     };
   }
-  return { project, width, height, matrix };
+  // Where the camera is, in the same millions of light-years from Earth.
+  const eye = camera.position.clone().applyMatrix4(basis.clone().invert());
+  return { project, width, height, matrix, eye };
 }
 
 export interface Projection {
   width: number;
   height: number;
   matrix: Matrix4;
+  /** The camera's position, in millions of light-years from Earth. */
+  eye: Vector3;
   project(point: Vector3): { x: number; y: number; scale: number } | null;
 }

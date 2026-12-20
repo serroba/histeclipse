@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { Matrix4 } from 'three';
+import { Matrix4, Vector3 } from 'three';
 import { expect, it, vi } from 'vitest';
 import { comovingDistance } from '../../astro/expansion';
 import type { Galaxy } from '../../data/survey';
@@ -25,7 +25,7 @@ function setup(width = 640) {
   const invalidate = vi.fn();
   const view = plot(pick, invalidate);
   const project = vi.fn<Projection['project']>();
-  const projection = { width, height: 300, project, matrix: new Matrix4() };
+  const projection = { width, height: 300, project, matrix: new Matrix4(), eye: new Vector3() };
   const colours: string[] = [];
   const pen = {
     fillStyle: '',
