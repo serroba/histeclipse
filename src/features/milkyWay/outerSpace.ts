@@ -154,16 +154,14 @@ function chooseLandmark(survey: HTMLElement, select: Select, focus: (item: Neigh
 
 /** A transparent paint pass on the same moving camera. Pointer, pinch, wheel and keyboard
  * navigation remain with the globe. Only the names and the inspector receive input. */
-export function outerSpace(
-  host: LayerHost,
-  context: SpaceContext,
-  select: Select,
-): {
+interface OuterSpace {
   /** Draw for a camera `distance` away, `ageGyr` after the Big Bang (#1950). */
   draw(distance: number, key: string | null, orientation: Matrix3, ageGyr: number): void;
   hide(): void;
   dispose(): void;
-} {
+}
+
+export function outerSpace(host: LayerHost, context: SpaceContext, select: Select): OuterSpace {
   const { root, canvas, notes, nearby, survey, invalidate, begin } = surface(host);
   const points = galaxyPoints(host);
   const coverage = skyCoverage(notes, context.fetchJson, invalidate, root, points);
