@@ -27,7 +27,7 @@ import type { GalaxyPoints } from './galaxyPoints';
 /** The nearest DESI galaxy is at z = 0.01, about 140 Mly: below half that, nothing shows. */
 export const TILES_FROM_MLY = 70;
 const FADE_MS = 500;
-const IN_FLIGHT = 6;
+const IN_FLIGHT = 12;
 /** A finer tile is wanted once its cell's radius on screen reaches this share of the screen. */
 const REFINE = 0.25;
 
