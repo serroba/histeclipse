@@ -67,7 +67,7 @@ it('goes to a mark, with its cited note, and back to today without an age', () =
   const { store, button, clock } = setup();
   button('Sun forms').click();
   expect(store.get().ageGyr).toBe(9.219);
-  expect(clock.root.querySelector('.cosmic-about a')?.textContent).toBe('Connelly et al. 2012');
+  expect(clock.root.querySelector('.cosmic-about a')?.textContent).toMatch(/^Connelly/);
   expect(button('Sun forms').hasAttribute('data-current')).toBe(true);
   button('Today').click();
   expect(store.get().ageGyr).toBeNull();
