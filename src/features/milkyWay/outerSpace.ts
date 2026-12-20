@@ -106,6 +106,10 @@ function surface(host: LayerHost) {
     last = null;
     host.requestRender();
   }
+  /** Another frame, keeping the canvas as drawn: for the GPU's points as they fade. */
+  function frame() {
+    host.requestRender();
+  }
   function begin(view: Projection) {
     const { width, height, matrix } = view;
     if (last?.width === width && last.height === height && matrix.equals(last.matrix)) return null;
@@ -122,7 +126,7 @@ function surface(host: LayerHost) {
     ctx?.clearRect(0, 0, width, height);
     return ctx;
   }
-  return { root, canvas, notes, nearby, survey, invalidate, begin };
+  return { root, canvas, notes, nearby, survey, invalidate, frame, begin };
 }
 
 function focusCamera(context: SpaceContext, width: number, item: Neighbour, turned: Matrix3) {
@@ -162,9 +166,9 @@ interface OuterSpace {
 }
 
 export function outerSpace(host: LayerHost, context: SpaceContext, select: Select): OuterSpace {
-  const { root, canvas, notes, nearby, survey, invalidate, begin } = surface(host);
+  const { root, canvas, notes, nearby, survey, invalidate, frame, begin } = surface(host);
   const points = galaxyPoints(host);
-  const coverage = skyCoverage(notes, context.fetchJson, invalidate, root, points);
+  const coverage = skyCoverage(notes, context.fetchJson, invalidate, root, points, frame);
   let turned: Matrix3;
   let previous: string | null = null;
   const focus = (item: Neighbour) => {

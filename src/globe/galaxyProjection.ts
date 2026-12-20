@@ -52,13 +52,17 @@ export function projection(
       scale: focal / position.w,
     };
   }
-  return { project, width, height, matrix, stretch, horizonMly: epoch.horizon * 1000 };
+  // Where the camera is, in the catalogue's millions of light-years from Earth: stretched back.
+  const eye = camera.position.clone().applyMatrix4(basis.clone().invert()).divideScalar(stretch);
+  return { project, width, height, matrix, eye, stretch, horizonMly: epoch.horizon * 1000 };
 }
 
 export interface Projection {
   width: number;
   height: number;
   matrix: Matrix4;
+  /** The camera's position, in the catalogue's millions of light-years from Earth. */
+  eye: Vector3;
   /** How much smaller than today space was at the age drawn: 1 today. */
   stretch: number;
   /** How far light could have come since the Big Bang at that age, Mly: the horizon then. */

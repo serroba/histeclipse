@@ -26,12 +26,12 @@ const Manifest = v.strictObject({
 });
 
 /** Bound decoded bytes, even when the server compresses the response. */
-async function verifiedJson(
+async function verifiedBytes(
   fetchJson: Fetch,
   url: string,
   digest: string,
   bytes?: number,
-): Promise<unknown> {
+): Promise<Uint8Array> {
   const response = await fetchJson(url);
   if (!response.ok || response.redirected || !response.body)
     throw new CatalogError('Cannot read ' + url);
@@ -53,11 +53,28 @@ async function verifiedJson(
   const hash = await crypto.subtle.digest('SHA-256', body);
   const hex = Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, '0')).join('');
   if (hex !== digest) throw new CatalogError('Checksum mismatch for ' + url);
+  return body;
+}
+
+async function verifiedJson(
+  fetchJson: Fetch,
+  url: string,
+  digest: string,
+  bytes?: number,
+): Promise<unknown> {
+  const body = await verifiedBytes(fetchJson, url, digest, bytes);
   return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(body)) as unknown;
 }
 
 type Dataset = v.GenericSchema<unknown, { sources: string[] }>;
-type ReadDataset = <S extends Dataset>(id: string, schema: S) => Promise<v.InferOutput<S>>;
+type ReadDataset = (<S extends Dataset>(id: string, schema: S) => Promise<v.InferOutput<S>>) & {
+  /**
+   * A binary file of the release that a verified dataset lists with its size and SHA-256, such
+   * as a sky tile: the manifest pins the dataset, the dataset pins the file.
+   */
+  bytes(path: string, sha256: string, length: number): Promise<Uint8Array>;
+};
+const BINARY = /^(?:[a-z0-9-]+\/)*[a-z0-9-]+\.bin$/;
 
 /** Verify a pinned manifest once for a view with several on-demand files. The
  * reader keeps only the index. No release can redirect to another provider. */
@@ -73,7 +90,7 @@ export async function openRelease(
   );
   if (index.source !== source || index.release !== pin.release)
     throw new CatalogError('Unexpected release for ' + source);
-  return async <S extends Dataset>(id: string, schema: S) => {
+  const read = async <S extends Dataset>(id: string, schema: S) => {
     const entry = index.datasets.find((item) => item.id === id);
     if (!entry) throw new CatalogError('Missing dataset ' + id);
     const data = v.parse(
@@ -84,6 +101,12 @@ export async function openRelease(
       throw new CatalogError('Unknown source in ' + id);
     return data;
   };
+  return Object.assign(read, {
+    async bytes(path: string, sha256: string, length: number) {
+      if (!BINARY.test(path)) throw new CatalogError('Unexpected file ' + path);
+      return verifiedBytes(fetchJson, base + path, sha256, length);
+    },
+  });
 }
 
 export async function loadReleaseFile<S extends Dataset>(

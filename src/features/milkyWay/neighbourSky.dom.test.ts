@@ -37,6 +37,7 @@ function fixture() {
       height: 600,
       project,
       matrix: new Matrix4(),
+      eye: new Vector3(),
       stretch: 1,
       horizonMly: 46_186,
     };

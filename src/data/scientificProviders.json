@@ -1,8 +1,8 @@
 {
   "universe": {
     "root": "https://serroba.github.io/histeclipse-universe/",
-    "release": "1.2.0",
-    "manifestSha256": "b0609b461cda4a1c13482f6b60c61f44ba8c0304e7249f6d16df9326307b94fd",
+    "release": "1.3.0",
+    "manifestSha256": "ee93bf142c3a19ee5a1c522fd4f3904c88ef313a15c4d94513a7318f9717beac",
     "sources": [
       "schmidt1963Quasar",
       "swinbank2010Galaxy",

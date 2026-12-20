@@ -1,9 +1,9 @@
-import { Matrix4 } from 'three';
+import { Matrix4, Vector3 } from 'three';
 import { expect, it, vi } from 'vitest';
-import { comovingDistance, HORIZON } from '../../astro/expansion';
+import { HORIZON } from '../../astro/expansion';
 import type { GalaxyContext } from '../../data/survey';
 import type { Projection } from '../../globe/galaxyProjection';
-import { deepClouds, fieldCloud } from './galaxyField';
+import { localCloud } from './galaxyField';
 import { limb, observable } from './observable';
 
 function setup() {
@@ -12,6 +12,7 @@ function setup() {
     width: 400,
     height: 600,
     matrix: new Matrix4(),
+    eye: new Vector3(),
     stretch: 1,
     horizonMly: 46_186,
     project,
@@ -49,34 +50,15 @@ function setup() {
   };
 }
 
-it('packs measured distances from local Mpc and both DESI bands, once, for the GPU', () => {
+it('packs HECATE’s nearby galaxies by catalogue distance, once, for the GPU', () => {
   const { field } = setup();
-  const cloud = fieldCloud(field);
-  expect(cloud.positions).toHaveLength(9);
-  expect([...cloud.distances]).toEqual([
-    expect.closeTo(comovingDistance(0.01) * 1000, 3),
-    expect.closeTo(comovingDistance(0.3) * 1000, 2),
-    expect.closeTo(6.52312, 4),
-  ]);
-  const [x = 0, y = 0, z = 0] = cloud.positions.subarray(6);
+  const cloud = localCloud(field);
+  expect(cloud.positions).toHaveLength(3);
+  expect([...cloud.distances]).toEqual([expect.closeTo(6.52312, 4)]);
+  expect([...cloud.kinds]).toEqual([0]);
+  const [x = 0, y = 0, z = 0] = cloud.positions;
   expect(Math.hypot(x, y, z)).toBeCloseTo(6.52312, 4);
   expect(z).toBeGreaterThan(0);
-  const deep = deepClouds({
-    schemaVersion: 1,
-    sources: ['desiDR1'],
-    total: 1,
-    rows: [[13, 5, 0.6]],
-    quasars: {
-      total: 2,
-      rows: [
-        [25, 70, 2.1],
-        [200, -10, 3],
-      ],
-    },
-  });
-  expect(deep.red.distances).toHaveLength(1);
-  expect(deep.quasars.positions).toHaveLength(6);
-  expect(deep.quasars.distances[1]).toBeCloseTo(comovingDistance(3) * 1000, 1);
 });
 
 it('draws the horizon at the apparent limb of a sphere, only from outside it', () => {
