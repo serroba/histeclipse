@@ -6,7 +6,8 @@ import { TODAY } from '../../astro/expansion';
 import { rotationZ } from '../../astro/matrix';
 import type { LayerHost } from '../../globe/layerHost';
 import { defaultViewState, type ViewState } from '../../state/viewState';
-import { cameraAlong } from './galaxyViews';
+import { famousByKey, famousTarget } from './famousObjects';
+import { cameraAlong, targetCamera } from './galaxyViews';
 import { outerLayer, SURVEY, type SpaceContext } from './outerLayer';
 import type { outerSpace } from './outerSpace';
 
@@ -210,3 +211,21 @@ it.each(['moon-from-earth', 'earth-from-moon'] as const)(
     );
   },
 );
+
+it('goes out to a famous object from Earth, and keeps it selected anywhere beyond the Galaxy until back at Earth (#1938)', async () => {
+  const { update, frame, setCamera, changes } = setup();
+  update('famous-ton-618');
+  expect(setCamera).not.toHaveBeenCalled();
+  await Promise.resolve();
+  const item = famousByKey('famous-ton-618');
+  if (!item) throw new Error('missing TON 618');
+  expect(setCamera).toHaveBeenCalledExactlyOnceWith(targetCamera(1200, famousTarget(item), turned));
+  frame(local);
+  frame(web);
+  frame(1e20);
+  await vi.dynamicImportSettled();
+  expect(changes).toEqual([]);
+  // Back home at Earth, as for a galaxy, the selection goes.
+  frame(3);
+  expect(changes[0]?.cosmos).toBeNull();
+});

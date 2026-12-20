@@ -1,0 +1,75 @@
+import { describe, expect, it } from 'vitest';
+
+import { comovingDistance } from '../../astro/expansion';
+import { citedIds } from '../../sources/cite';
+import { SOURCES } from '../../sources/registry';
+import {
+  FAMOUS,
+  FAMOUS_KINDS,
+  famousByKey,
+  famousDistanceMly,
+  famousKey,
+  famousTarget,
+  lookbackGyr,
+} from './famousObjects';
+
+const byId = (id: string) => {
+  const item = FAMOUS.find((candidate) => candidate.id === id);
+  if (!item) throw new Error('missing ' + id);
+  return item;
+};
+
+describe('the famous objects', () => {
+  it('each has its own link key, and the key finds it again', () => {
+    const ids = FAMOUS.map((item) => item.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const item of FAMOUS) {
+      expect(item.id).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+      expect(famousByKey(famousKey(item))).toBe(item);
+    }
+    expect(famousByKey('galaxy-m31')).toBeUndefined();
+    expect(famousByKey(null)).toBeUndefined();
+  });
+
+  it('sits on the sky, beyond the Galaxy, of a kind the legend names', () => {
+    for (const item of FAMOUS) {
+      expect(item.ra).toBeGreaterThanOrEqual(0);
+      expect(item.ra).toBeLessThan(360);
+      expect(Math.abs(item.dec)).toBeLessThanOrEqual(90);
+      expect(item.redshift).toBeGreaterThan(0);
+      expect(FAMOUS_KINDS[item.kind].label).not.toBe('');
+    }
+  });
+
+  it('cites a registered source for where it is, for its story, and for every estimate', () => {
+    const cited = (text: string) => citedIds(text).filter((id) => id in SOURCES);
+    for (const item of FAMOUS) {
+      expect(cited(item.measured), item.id).not.toEqual([]);
+      expect(cited(item.story), item.id).not.toEqual([]);
+      for (const { values } of item.estimates ?? []) {
+        expect(values.length, item.id).toBeGreaterThan(1);
+        for (const estimate of values) expect(cited(estimate.source), item.id).not.toEqual([]);
+      }
+      expect(item.question).toMatch(/\?$/);
+    }
+  });
+
+  it('is as far today as the expansion model puts its redshift, its light as old as it says', () => {
+    const quasar = byId('j0313-1806');
+    expect(famousDistanceMly(quasar)).toBeCloseTo(comovingDistance(7.642) * 1000, 6);
+    // Wang et al. (2021): about 670 million years after the Big Bang.
+    expect(lookbackGyr(quasar)).toBeGreaterThan(13);
+    expect(lookbackGyr(quasar)).toBeLessThan(13.2);
+    expect(lookbackGyr(byId('ton-618'))).toBeCloseTo(10.8, 0);
+  });
+
+  it('frames each from a third of its distance beyond it', () => {
+    const item = byId('ton-618');
+    expect(famousTarget(item)).toEqual({
+      ra: item.ra,
+      dec: item.dec,
+      distanceMly: famousDistanceMly(item),
+      standOff: famousDistanceMly(item) / 3,
+    });
+  });
+});

@@ -28,6 +28,7 @@ const KINDS: Readonly<Record<PassageKind, string>> = {
   extinction: 'Mass extinction',
   animal: 'An animal’s story',
   find: 'A fossil find',
+  'deep-sky': 'Beyond our Galaxy',
 };
 
 /** Where the reader's choice to search by meaning is remembered, in this browser only. */

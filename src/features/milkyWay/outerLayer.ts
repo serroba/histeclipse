@@ -6,7 +6,8 @@ import type { LayerFactory, LayerHost } from '../../globe/layerHost';
 import type { ViewState } from '../../state/viewState';
 import { GALAXY_VIEW, isGalaxyView } from '../../state/slices/display';
 import type { FeatureContext } from '../feature';
-import { cameraAlong } from './galaxyViews';
+import { famousByKey, famousTarget } from './famousObjects';
+import { cameraAlong, targetCamera } from './galaxyViews';
 import type { outerSpace } from './outerSpace';
 
 export type SpaceContext = FeatureContext<'cards' | 'camera'>;
@@ -17,6 +18,14 @@ interface Input {
 }
 const START = 5e14;
 export const SURVEY = 1.4e18;
+
+/** Whether a selection's view still shows it, from `distance` Earth radii out. */
+function inRange(key: string | null, distance: number): boolean {
+  if (key?.startsWith('desi') === true) return distance > SURVEY;
+  // A famous object is billions of light-years out: any view beyond the Galaxy shows it (#1938).
+  if (key?.startsWith('famous-') === true) return distance > START;
+  return distance > START && distance <= SURVEY;
+}
 
 /** Orbit controls move the physical camera between state updates. Register once on the
  * existing frame loop, loading neither the catalogue nor the controls at Earth scale. */
@@ -57,11 +66,7 @@ export function outerLayer(context: SpaceContext): LayerFactory<Input> {
       const distance = reach();
       let key = state.cosmos;
       if (isGalaxyView(key)) {
-        const inRange =
-          key?.startsWith('desi') === true
-            ? distance > SURVEY
-            : distance > START && distance <= SURVEY;
-        if (inRange) arrived = true;
+        if (inRange(key, distance)) arrived = true;
         else if (arrived) {
           arrived = false;
           key = null;
@@ -89,8 +94,10 @@ export function outerLayer(context: SpaceContext): LayerFactory<Input> {
         current = input;
         if (!input.available || previous === key) return;
         arrived = false;
-        if (leavingView) {
-          // The app releases attached viewpoints and changes focus after updating the layers.
+        // The app releases attached viewpoints and changes focus after updating the layers; and a
+        // link opened in the page (a search's, #1938) sets its own camera after them: a famous
+        // object's flight out goes after that.
+        if (leavingView || key?.startsWith('famous-') === true) {
           queueMicrotask(() => {
             if (current === input) enter(host, context, input);
           });
@@ -117,6 +124,13 @@ function enter(host: LayerHost, context: SpaceContext, input: Input) {
     );
   } else if (key?.startsWith('galaxy-') === true && input.state.camera.distance <= START) {
     context.camera.setCamera({ ...input.state.camera, distance: 1.6e16 });
+  } else if (input.state.camera.distance <= START) {
+    // A link to a famous object alone, with no camera of its own, goes out to it (#1938).
+    const item = famousByKey(key);
+    if (item)
+      context.camera.setCamera(
+        targetCamera(host.container.clientWidth, famousTarget(item), input.turned),
+      );
   }
 }
 

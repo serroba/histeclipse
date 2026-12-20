@@ -33,7 +33,8 @@
  *   its own (no `t`, `ma` or `cam`) opens that destination.
  * - `constellation` is a figure of the sky's culture shown in 3D, in space among its stars, by
  *   the end of its id: `Ori` (Orion, modern), or `001` with `culture=chinese`. Absent shows none.
- * - `cosmos` selects a landmark in Cosmic expansion or a galaxy on the freely orbiting globe.
+ * - `cosmos` selects a landmark in Cosmic expansion, or on the freely orbiting globe a galaxy
+ *   (`galaxy-m31`) or a famous object beyond it (`famous-ton-618`, #1938).
  *   `ageGyr` gives the age of the universe
  *   in billions of years, independent of Earth’s date and deep time: Cosmic expansion's, or
  *   out among the galaxies the universe's clock's (#1950), space drawn stretched as it was. `cosmicScale` selects
@@ -167,7 +168,7 @@ export const GALAXY_VIEW = {
 } as const;
 
 export function isGalaxyView(cosmos: string | null): boolean {
-  return cosmos !== null && /^desi(?:-|$)|^galaxy-/.test(cosmos);
+  return cosmos !== null && /^desi(?:-|$)|^galaxy-|^famous-/.test(cosmos);
 }
 
 export const DISPLAY_DEFAULTS: DisplayState = {
