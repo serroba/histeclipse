@@ -1,51 +1,70 @@
-// The time panel follows the view's scale (#1916): Earth's history beside Earth, the date alone
-// out in the Solar System, and among the galaxies a chip with the moment that opens it again.
+// The time follows the view's scale (#1916): the date and Earth's history beside Earth, no time
+// out in the Solar System unless something there moves with the date, and among the galaxies
+// the universe's age in place of the date.
 
+import type { Page } from '@playwright/test';
 import { collectProblems, expect, globeRendered, test } from './support';
 
-test('flying out to the Milky Way folds the time panel to its moment, and back at Earth it is whole again (#1916) @acceptance @mobile', async ({
+/** Fly to a stop on the zoom rail: on a touch screen its names are labels, the keys reach them. */
+async function goTo(page: Page, title: string): Promise<void> {
+  await page
+    .getByRole('group', { name: 'Zoom' })
+    .getByRole('button', { name: `Zoom to ${title}` })
+    .press('Enter');
+}
+
+test('flying out, the date goes with Earth, the universe’s age shows among the galaxies, and back at Earth the date is whole again (#1916) @acceptance @mobile', async ({
   page,
 }) => {
   test.slow();
   const problems = collectProblems(page);
-  const rail = page.getByRole('group', { name: 'Zoom' });
   const bottom = page.locator('.bottom');
-  const spans = page.locator('.holocene-bar > .time-scale');
-  const chip = page.getByRole('group', { name: 'Time', exact: true });
+  const date = page.locator('.hud > .hud-when').first();
+  const cosmic = page.locator('.hud-cosmic');
   const year = page.getByLabel('Year', { exact: true });
-  // On a touch screen the stops' names are labels, not targets: the keyboard reaches them.
-  const goTo = async (title: string) => {
-    await rail.getByRole('button', { name: `Zoom to ${title}` }).press('Enter');
-  };
   await test.step('Given Earth in 1986, its spans beside the years', async () => {
     await page.goto('./?t=1986-02-09T12:00&cam=20,0,4.5');
     await globeRendered(page);
     await expect(bottom).toHaveAttribute('data-shape', 'full');
-    await expect(spans).toBeVisible();
+    await expect(page.locator('.holocene-bar > .time-scale')).toBeVisible();
+    await expect(date).toContainText('9 February 1986');
   });
-  await test.step('When they go out to the planets, Then the date stays, without Earth’s spans', async () => {
-    await goTo('The inner planets, around the Sun');
-    await expect(bottom).toHaveAttribute('data-shape', 'plain', { timeout: 45_000 });
-    await expect(spans).toBeHidden();
-    await expect(year).toHaveValue('1986');
-  });
-  await test.step('When they go out of the Milky Way, Then the panel folds to the moment', async () => {
-    await goTo('Out of the Milky Way, our Galaxy');
-    await expect(chip).toBeVisible({ timeout: 45_000 });
-    await expect(chip).toContainText('9 February 1986');
-    await expect(year).toBeHidden();
+  await test.step('When they go out to the planets, Then no date shows', async () => {
+    await goTo(page, 'The inner planets, around the Sun');
+    await expect(bottom).toHaveAttribute('data-shape', 'none', { timeout: 45_000 });
+    await expect(bottom).toBeHidden();
+    await expect(date).toBeHidden();
     await expect(page).toHaveURL(/t=1986-02-09T12:00/);
   });
-  await test.step('When they ask for the time bar, Then it opens there, on the same year', async () => {
-    await chip.getByRole('button', { name: 'Show the time bar' }).click();
-    await expect(chip).toBeHidden();
-    await expect(year).toHaveValue('1986');
+  await test.step('When they go out of the Milky Way, Then the header gives the universe’s age', async () => {
+    await goTo(page, 'Out of the Milky Way, our Galaxy');
+    await expect(cosmic).toBeVisible({ timeout: 45_000 });
+    await expect(cosmic).toContainText('13.8 billion years since the Big Bang');
+    await expect(cosmic.getByRole('link', { name: 'Planck' })).toBeVisible();
+    await expect(date).toBeHidden();
   });
-  await test.step('When they come back to Earth, Then the spans are back', async () => {
-    await goTo('The whole Earth');
+  await test.step('When they come back to Earth, Then the date and spans are back, on the same day', async () => {
+    await goTo(page, 'The whole Earth');
     await expect(bottom).toHaveAttribute('data-shape', 'full', { timeout: 45_000 });
-    await expect(spans).toBeVisible();
+    await expect(cosmic).toBeHidden();
+    await expect(date).toContainText('9 February 1986');
     await expect(year).toHaveValue('1986');
   });
+  expect(problems).toEqual([]);
+});
+
+test('with the comets on, the planets keep the date, without Earth’s history (#1916) @mobile', async ({
+  page,
+}) => {
+  test.slow();
+  const problems = collectProblems(page);
+  const bottom = page.locator('.bottom');
+  await page.goto('./?t=1986-02-09T12:00&cam=20,0,4.5&layers=comets');
+  await globeRendered(page);
+  await goTo(page, 'The inner planets, around the Sun');
+  await expect(bottom).toHaveAttribute('data-shape', 'plain', { timeout: 45_000 });
+  await expect(page.getByLabel('Year', { exact: true })).toHaveValue('1986');
+  await expect(page.locator('.holocene-bar > .time-scale')).toBeHidden();
+  await expect(page.locator('.hud > .hud-when').first()).toContainText('9 February 1986');
   expect(problems).toEqual([]);
 });

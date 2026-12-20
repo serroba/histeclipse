@@ -1,5 +1,6 @@
-/* The time panel by scale (#1916). Out in the Solar System Earth's spans and chapters rest, as
-   they do with another body in focus (spanSwitch.css, style.css). */
+/* The time by scale (#1916). Out in the Solar System, with something there placed by the date,
+   Earth's spans and chapters rest, as they do with another body in focus (spanSwitch.css,
+   style.css), and so do the time of day and the calendar line. */
 .bottom[data-shape='plain'] .time-scale,
 .bottom[data-shape='plain'] .history-era,
 .bottom[data-shape='plain'] .history-lane .period-bands,
@@ -9,34 +10,30 @@
 .bottom[data-shape='plain'] .history-notes,
 .bottom[data-shape='plain'] .eclipse-row,
 .bottom[data-shape='plain'] .seen-controls,
-.bottom[data-shape='plain'] .ways-legend {
+.bottom[data-shape='plain'] .ways-legend,
+.hud[data-shape='plain'] :is(.hud-time, .hud-detail) {
   display: none;
 }
 
-/* Among the galaxies, the panel is the moment's chip alone. */
-.bottom[data-shape='folded'] > :not(.timeline-chip) {
+/* With nothing out there that the date moves, and among the galaxies, no time shows. */
+.bottom:is([data-shape='none'], [data-shape='cosmic']),
+.hud:is([data-shape='none'], [data-shape='cosmic']) > :is(.hud-when, .hud-detail) {
   display: none;
 }
 
-.bottom:not([data-shape='folded']) > .timeline-chip {
+/* Among the galaxies, the universe's age in place of the date. */
+.hud:not([data-shape='cosmic']) > .hud-cosmic {
   display: none;
 }
 
-.timeline-chip {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  justify-self: center;
-  width: max-content;
-  padding: 6px 6px 6px 14px;
-  border: 1px solid var(--panel-border);
-  border-radius: 999px;
-  background: var(--panel);
-  pointer-events: auto;
+.hud-cosmic-age {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
 }
 
-.timeline-chip-open {
-  min-height: 32px;
-  padding: 0 12px;
-  border-radius: 999px;
+.hud-cosmic-note {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--ink-muted);
 }
