@@ -1,4 +1,5 @@
 import { retryUniverse } from '../../data/scientificSources';
+import { type EarlyStageId, earlyGlow } from '../../deepTime/beforeLight';
 import { galaxiesShown, lightConeMly } from '../../deepTime/cosmicTime';
 import type { Matrix3 } from '../../astro/matrix';
 import { KM_PER_MLY, projection, type Projection } from '../../globe/galaxyProjection';
@@ -130,7 +131,31 @@ function surface(host: LayerHost) {
     ctx?.clearRect(0, 0, width, height);
     return ctx;
   }
-  return { root, canvas, notes, nearby, survey, invalidate, frame, begin };
+  return { root, canvas, notes, nearby, survey, invalidate, frame, begin, before: glowLayer(root) };
+}
+
+/**
+ * Before the oldest light no light travelled far (#1954): the view is filled, everywhere, with
+ * the glow of the stage picked, its colour and brightness from the model. Labelled as modelled.
+ */
+function glowLayer(root: HTMLElement) {
+  const glow = element(
+    'div',
+    { class: 'before-light', hidden: '' },
+    element('span', { class: 'before-light-label' }, 'Modelled: no light from here reaches us'),
+  );
+  root.append(glow);
+  let shown: EarlyStageId | null = null;
+  return (id: EarlyStageId | null) => {
+    if (id === shown) return;
+    shown = id;
+    glow.hidden = id === null;
+    if (id === null) return;
+    const { colour, alpha } = earlyGlow(id);
+    const [r, g, b] = colour.map((channel) => Math.round(channel * 255));
+    // By style object, as the CSP asks.
+    glow.style.backgroundColor = `rgb(${String(r)} ${String(g)} ${String(b)} / ${String(alpha)})`;
+  };
 }
 
 function focusCamera(context: SpaceContext, width: number, item: Neighbour, turned: Matrix3) {
@@ -165,6 +190,8 @@ interface OuterSpace {
     ageGyr: number,
     observed?: boolean,
   ): void;
+  /** Fill the view with a modelled stage's glow before the oldest light, or clear it (#1954). */
+  before(id: EarlyStageId | null): void;
   hide(): void;
   dispose(): void;
 }
@@ -181,7 +208,7 @@ function clockLight(ageGyr: number, observed: boolean) {
 }
 
 export function outerSpace(host: LayerHost, context: SpaceContext, select: Select): OuterSpace {
-  const { root, canvas, notes, nearby, survey, invalidate, frame, begin } = surface(host);
+  const { root, canvas, notes, nearby, survey, invalidate, frame, begin, before } = surface(host);
   const points = galaxyPoints(host);
   const light = cmbSphere(host, context.base);
   const coverage = skyCoverage(notes, context.fetchJson, invalidate, root, points, frame);
@@ -250,6 +277,7 @@ export function outerSpace(host: LayerHost, context: SpaceContext, select: Selec
       sky.draw(ctx, view, distance, key);
       famous.draw(view, (distance * EARTH_RADIUS_KM) / KM_PER_MLY, key, formed);
     },
+    before,
     hide,
     dispose() {
       hide();
