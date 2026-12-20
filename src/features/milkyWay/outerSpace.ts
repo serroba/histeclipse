@@ -223,7 +223,7 @@ export function outerSpace(host: LayerHost, context: SpaceContext, select: Selec
       coverage.paint(view, distance, isolated, formed);
       const ctx = begin(view);
       if (!ctx) return;
-      coverage.draw(ctx, view, distance, isolated);
+      coverage.draw(ctx, view, distance, isolated, ageGyr);
       viewer?.draw(
         ctx,
         view,

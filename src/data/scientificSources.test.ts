@@ -20,11 +20,15 @@ it('matches the pinned release with a two-request read and preserves attribution
   const result = await loadLandmarks(request);
   expect(request.mock.calls).toEqual([[base + 'manifest.json'], [base + 'landmarks.json']]);
   expect([...result.sources, 'desiDR1', 'hecateV2']).toEqual(pin.sources);
-  expect(result.records).toHaveLength(5);
-  expect(result.records.at(-1)).toMatchObject({
+  expect(result.records).toHaveLength(16);
+  expect(result.records.find(({ id }) => id === 'jades-gs-z14-0')).toMatchObject({
     name: 'JADES-GS-z14-0',
     emissionGly: 2.223,
     comovingGly: 33.745,
+  });
+  expect(result.records.find(({ id }) => id === 'mom-z14')).toMatchObject({
+    redshift: 14.44,
+    ageGyr: 0.283,
   });
   expect(result.credit).toContain('Schouws');
 });

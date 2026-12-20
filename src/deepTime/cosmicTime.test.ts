@@ -48,7 +48,7 @@ describe('the cosmic clock (#1950)', () => {
     expect([...ages].sort((a, b) => a - b)).toEqual(ages);
     const at = (id: string) => COSMIC_MARKS.find((mark) => mark.id === id)?.ageGyr ?? NaN;
     // JADES-GS-z14-0's light left it about 290 million years after the Big Bang.
-    expect(at('earliest-galaxy')).toBeCloseTo(0.29, 2);
+    expect(at('earliest-galaxy')).toBeCloseTo(0.283, 3);
     // Dark energy takes over a little under 4 billion years ago in this model.
     expect(at('dark-energy')).toBeGreaterThan(10);
     expect(at('dark-energy')).toBeLessThan(10.5);
