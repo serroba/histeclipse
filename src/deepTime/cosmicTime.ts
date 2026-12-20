@@ -131,6 +131,22 @@ export function galaxiesShown(ageGyr: number): number {
   return Math.log(ageGyr / EARLIEST_GALAXY) / Math.log(GALAXIES_WHOLE / EARLIEST_GALAXY);
 }
 
+/**
+ * The observed past light cone at `ageGyr` (#1953): how far away today, in millions of
+ * light-years, are the galaxies whose light we see left them then. As the clock runs this shell
+ * sweeps in, from the oldest light to us today.
+ */
+export function lightConeMly(ageGyr: number): number {
+  return 1000 * expansionAt(ageGyr).comoving;
+}
+
+/** What “What we observe” shows at `ageGyr` (#1953). */
+export function observedNote(ageGyr: number): string {
+  const gly = lightConeMly(ageGyr) / 1000;
+  const away = gly >= 1 ? `${gly.toFixed(1)} billion` : `${String(Math.round(gly * 1000))} million`;
+  return `What we observe: lit are the galaxies whose light we see left them now, a shell ${away} light-years away today, sweeping in as the clock runs. Farther ones, seen as they were earlier, stay faint; from nearer ones, the light we see has not left yet. Only the surveys’ points follow it: none is lit before the light of their farthest quasars left.`;
+}
+
 /** Space is drawn at least this big, relative to today: earlier, the view comes closer (#1951). */
 const CLOSE_UNTIL_SCALE = 0.12;
 

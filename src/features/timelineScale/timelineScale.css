@@ -39,7 +39,8 @@
 
 .cosmic-about,
 .cosmic-light,
-.cosmic-closer {
+.cosmic-closer,
+.cosmic-observed-note {
   margin: 0;
   font-size: 13px;
   color: var(--ink-muted);
@@ -74,6 +75,19 @@
 }
 
 .cosmic-marks button[data-current] {
+  border-color: var(--accent);
+}
+
+/* What we observe (#1953): a switch, pressed while the light cone is shown. */
+.cosmic-observed {
+  justify-self: start;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+
+.cosmic-observed[aria-pressed='true'] {
   border-color: var(--accent);
 }
 
@@ -116,7 +130,14 @@
   }
 
   .cosmic-bar[data-fold='folded']
-    > :is(.cosmic-marks, .cosmic-about, .cosmic-light, .cosmic-closer) {
+    > :is(
+      .cosmic-marks,
+      .cosmic-about,
+      .cosmic-light,
+      .cosmic-closer,
+      .cosmic-observed,
+      .cosmic-observed-note
+    ) {
     display: none;
   }
 }

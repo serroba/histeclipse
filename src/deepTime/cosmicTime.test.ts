@@ -17,6 +17,8 @@ import {
   cosmicMarkAt,
   formatCosmicAge,
   galaxiesShown,
+  lightConeMly,
+  observedNote,
 } from './cosmicTime';
 
 describe('the cosmic clock (#1950)', () => {
@@ -144,5 +146,22 @@ describe('the oldest light’s glow (#1951)', () => {
     for (const age of [COSMIC_START, 0.1, COSMIC_END])
       expect(cmbNote(age)).toContain('](planck2018Components)');
     expect(cmbNote(COSMIC_END)).toContain('](fixsen2009Cmb)');
+  });
+});
+
+describe('what we observe, the past light cone (#1953)', () => {
+  it('sweeps its shell in from the oldest light to here today', () => {
+    expect(lightConeMly(COSMIC_START)).toBeGreaterThan(45_000);
+    expect(lightConeMly(COSMIC_END)).toBeLessThan(1);
+    const ages = [0.5, 1, 3, 6, 10, 13];
+    const shells = ages.map(lightConeMly);
+    for (let i = 1; i < shells.length; i++) expect(shells[i]).toBeLessThan(shells[i - 1] ?? 0);
+    // Light that left 7.7 billion years ago, from redshift 1, comes from 11 billion light-years.
+    expect(lightConeMly(ageAtScale(0.5)) / 1000).toBeCloseTo(11.1, 0);
+  });
+
+  it('says how far the shell is, in billions or millions of light-years', () => {
+    expect(observedNote(3)).toMatch(/a shell \d+\.\d billion light-years away today/);
+    expect(observedNote(13.7)).toMatch(/a shell \d+ million light-years away today/);
   });
 });

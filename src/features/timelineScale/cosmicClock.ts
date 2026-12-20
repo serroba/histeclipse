@@ -16,6 +16,7 @@ import {
   cosmicCloser,
   cosmicMarkAt,
   formatCosmicAge,
+  observedNote,
 } from '../../deepTime/cosmicTime';
 import type { Store } from '../../state/store';
 import type { ViewState } from '../../state/viewState';
@@ -109,6 +110,34 @@ function foldButton(): HTMLButtonElement {
   return button;
 }
 
+/**
+ * “What we observe” (#1953): today's galaxies lit only as their light leaves them, the past
+ * light cone, in place of drawing them as they formed. Kept in the address as `galaxies`.
+ */
+function observedToggle(store: Pick<Store<ViewState>, 'get' | 'set'>) {
+  const button = element('button', { type: 'button', class: 'cosmic-observed' }, 'What we observe');
+  const note = element('p', { class: 'cosmic-observed-note' });
+  let said = '';
+  button.addEventListener('click', () => {
+    const state = store.get();
+    store.set({ ...state, galaxies: state.galaxies === 'observed' ? 'formed' : 'observed' });
+  });
+  return {
+    button,
+    note,
+    show(state: ViewState, ageGyr: number) {
+      const on = state.galaxies === 'observed';
+      button.setAttribute('aria-pressed', String(on));
+      note.hidden = !on;
+      const words = on ? observedNote(ageGyr) : '';
+      if (words !== said) {
+        said = words;
+        note.textContent = words;
+      }
+    },
+  };
+}
+
 /** A button for each mark, which goes to its age. */
 function markButtons(go: (ageGyr: number) => void): HTMLElement {
   return element(
@@ -166,6 +195,7 @@ export function mountCosmicClock(store: Pick<Store<ViewState>, 'get' | 'set'>): 
   });
   const about = element('p', { class: 'cosmic-about' });
   const light = lightNote();
+  const observed = observedToggle(store);
   const marks = markButtons((ageGyr) => {
     stop();
     head = cosmicFraction(ageGyr);
@@ -178,6 +208,8 @@ export function mountCosmicClock(store: Pick<Store<ViewState>, 'get' | 'set'>): 
     marks,
     about,
     ...light.root,
+    observed.button,
+    observed.note,
   );
   transport.join(root);
   let shownMark: string | null = null;
@@ -189,6 +221,7 @@ export function mountCosmicClock(store: Pick<Store<ViewState>, 'get' | 'set'>): 
     transport.render(playing, Math.round(head * STEPS));
     transport.slider.setAttribute('aria-valuetext', `${words}: ${mark.label}`);
     light.show(age);
+    observed.show(state, age);
     if (mark.id !== shownMark) {
       shownMark = mark.id;
       about.replaceChildren(...citedText(mark.about));

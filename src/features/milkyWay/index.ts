@@ -59,6 +59,8 @@ export const milkyWayFeature = feature({
     state.focus,
     // The universe's clock draws space as it was then (#1950).
     state.ageGyr,
+    // …and as we observe them, on the past light cone (#1953).
+    state.galaxies,
   ],
   mount(context) {
     let picked: string | null = null;

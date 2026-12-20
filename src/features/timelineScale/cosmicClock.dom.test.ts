@@ -145,3 +145,19 @@ it('says what the sphere of the oldest light is, and how much closer the young u
   expect(closer?.hidden).toBe(false);
   expect(closer?.textContent).toMatch(/^Seen \d+ times closer/);
 });
+
+it('shows the galaxies as we observe them, and back as they formed, keeping it in the state (#1953)', () => {
+  const { store, clock, button } = setup(3);
+  const toggle = button('What we observe');
+  const note = clock.root.querySelector<HTMLElement>('.cosmic-observed-note');
+  expect(toggle.getAttribute('aria-pressed')).toBe('false');
+  expect(note?.hidden).toBe(true);
+  toggle.click();
+  expect(store.get().galaxies).toBe('observed');
+  expect(toggle.getAttribute('aria-pressed')).toBe('true');
+  expect(note?.hidden).toBe(false);
+  expect(note?.textContent).toContain('billion light-years away today');
+  toggle.click();
+  expect(store.get().galaxies).toBe('formed');
+  expect(note?.hidden).toBe(true);
+});

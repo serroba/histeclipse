@@ -38,7 +38,9 @@
  *   `ageGyr` gives the age of the universe
  *   in billions of years, independent of Earth’s date and deep time: Cosmic expansion's, or
  *   out among the galaxies the universe's clock's (#1950), space drawn stretched as it was. `cosmicScale` selects
- *   physical distances at that age or comoving distances on today’s grid.
+ *   physical distances at that age or comoving distances on today’s grid. `galaxies=observed` lights,
+ *   on the universe's clock, only the galaxies whose light we see left them then: the past light
+ *   cone (#1953). Absent draws them as they formed.
  * - `centre` is `sgra` to go in to Sagittarius A*, the black hole at the Galaxy's centre, with
  *   the stars seen going round it; `eht` the same with the Event Horizon Telescope's picture of it
  *   laid over it, as seen from Earth. Absent goes nowhere near it.
@@ -144,6 +146,8 @@ export interface DisplayState {
   readonly cosmos: string | null;
   readonly ageGyr: number | null;
   readonly cosmicScale: 'physical' | 'comoving';
+  /** Out on the universe's clock, today's galaxies as they formed, or as we observe them (#1953). */
+  readonly galaxies: 'formed' | 'observed';
   /** The black hole at the Galaxy's centre, gone in to with its stars; null for not. */
   readonly centre: Centre | null;
 }
@@ -190,6 +194,7 @@ export const DISPLAY_DEFAULTS: DisplayState = {
   cosmos: null,
   ageGyr: null,
   cosmicScale: 'physical',
+  galaxies: 'formed',
   centre: null,
 };
 
@@ -275,6 +280,7 @@ export const DISPLAY_PARAMS: Params<DisplayState> = {
     format: (value) => value,
   },
   cosmicScale: choice('cosmicScale', ['physical', 'comoving'], DISPLAY_DEFAULTS.cosmicScale),
+  galaxies: choice('galaxies', ['formed', 'observed'], DISPLAY_DEFAULTS.galaxies),
   ageGyr: {
     key: 'ageGyr',
     parse: (raw) => {
