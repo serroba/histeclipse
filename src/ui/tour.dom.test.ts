@@ -97,6 +97,29 @@ describe('the first visit tour', () => {
     expect(welcome.classList.contains('tour-waiting')).toBe(false);
   });
 
+  it('Given controls the welcome hides, Then it steps aside before the stops are counted (#1917)', () => {
+    const welcome = document.createElement('p');
+    const tools = root.querySelector<HTMLElement>('.tools');
+    if (tools === null) throw new Error('No tools');
+    // Laid out only once the welcome has stepped aside, as the header's controls are.
+    tools.getBoundingClientRect = () =>
+      welcome.classList.contains('tour-waiting')
+        ? new DOMRect(10, 10, 100, 30)
+        : new DOMRect(0, 0, 0, 0);
+    const tour = createTour(root, storage(), STOPS, welcome);
+    tour.start();
+    expect(bubble(tour).querySelector('.tour-count')?.textContent).toBe('1 of 3');
+  });
+
+  it('Given no stop on screen, Then the welcome stays', () => {
+    const welcome = document.createElement('p');
+    const empty = document.createElement('div');
+    const tour = createTour(empty, storage(), STOPS, welcome);
+    tour.start();
+    expect(welcome.classList.contains('tour-waiting')).toBe(false);
+    expect(bubble(tour).hidden).toBe(true);
+  });
+
   it('Given a press on a control elsewhere, Then the tour steps aside, the welcome kept away', () => {
     const welcome = document.createElement('p');
     const elsewhere = document.createElement('button');

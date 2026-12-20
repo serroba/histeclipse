@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest';
 
-import { createWelcome } from './welcome';
+import { createWelcome, WELCOME_LEAD } from './welcome';
 
 function storage(welcomed = false): Storage {
   const items = new Map<string, string>(welcomed ? [['histeclipse.welcomed', 'yes']] : []);
@@ -13,20 +13,50 @@ function storage(welcomed = false): Storage {
   } as unknown as Storage;
 }
 
-const ways = () => ({ birds: vi.fn(), eclipse: vi.fn(), explore: vi.fn() });
+const ways = () => ({
+  birds: vi.fn(),
+  eclipse: vi.fn(),
+  dinosaurs: vi.fn(),
+  cosmos: vi.fn(),
+  explore: vi.fn(),
+});
 
-describe('the welcome (#724, #954)', () => {
-  it('Given a first, bare visit, Then it shows, with an eclipse to see and Explore', () => {
+const button = (root: HTMLElement, name: string): HTMLButtonElement | undefined =>
+  [...root.querySelectorAll('button')].find((b) => b.textContent === name);
+
+describe('the welcome (#724, #954, #1917)', () => {
+  it('Given a first, bare visit, Then it says what the site is, with four ways in (#1917)', () => {
     const welcome = createWelcome(true, ways(), storage());
     expect(welcome.root.hidden).toBe(false);
-    expect([...welcome.root.querySelectorAll('.welcome-start')].map((b) => b.textContent)).toEqual([
+    expect(welcome.root.querySelector('.welcome-lead')?.textContent).toBe(WELCOME_LEAD);
+    expect([...welcome.root.querySelectorAll('.welcome-way')].map((b) => b.textContent)).toEqual([
+      'Is a chicken a dinosaur?',
       'See a 2,600-year-old eclipse',
-      'Start exploring',
+      'The day the dinosaurs died',
+      'Fly out to the cosmic web',
     ]);
     // In plain words, the eclipse's own name kept on hover.
-    expect(welcome.root.querySelector('.welcome-start')?.getAttribute('title')).toMatch(
+    expect(button(welcome.root, 'See a 2,600-year-old eclipse')?.title).toMatch(
       /^The eclipse of Thales, 28 May 585 BCE/,
     );
+    // Explore and the tour stay, as quieter links.
+    expect(button(welcome.root, 'Start exploring')?.className).toBe('welcome-link');
+    expect(button(welcome.root, 'Tour the controls')?.className).toBe('welcome-tour');
+  });
+
+  it.each([
+    ['Is a chicken a dinosaur?', 'birds'],
+    ['See a 2,600-year-old eclipse', 'eclipse'],
+    ['The day the dinosaurs died', 'dinosaurs'],
+    ['Fly out to the cosmic web', 'cosmos'],
+  ] as const)('When “%s” is picked, Then it goes there and is remembered', (name, way) => {
+    const kept = storage();
+    const go = ways();
+    const welcome = createWelcome(true, go, kept);
+    button(welcome.root, name)?.click();
+    expect(go[way]).toHaveBeenCalledOnce();
+    expect(welcome.root.hidden).toBe(true);
+    expect(createWelcome(true, ways(), kept).root.hidden).toBe(true);
   });
 
   it('Given a link to follow, or a visitor welcomed before, Then it stays hidden', () => {
@@ -34,30 +64,10 @@ describe('the welcome (#724, #954)', () => {
     expect(createWelcome(true, ways(), storage(true)).root.hidden).toBe(true);
   });
 
-  it('offers the bird question directly and remembers the choice', () => {
-    const kept = storage();
-    const go = ways();
-    const welcome = createWelcome(true, go, kept);
-    welcome.root.querySelector<HTMLButtonElement>('.welcome-bird')?.click();
-    expect(go.birds).toHaveBeenCalledOnce();
-    expect(welcome.root.hidden).toBe(true);
-    expect(createWelcome(true, ways(), kept).root.hidden).toBe(true);
-  });
-
-  it('When the eclipse is picked, Then it goes there, and the welcome goes for good', () => {
-    const kept = storage();
-    const go = ways();
-    const welcome = createWelcome(true, go, kept);
-    welcome.root.querySelector<HTMLButtonElement>('.welcome-start')?.click();
-    expect(go.eclipse).toHaveBeenCalledOnce();
-    expect(welcome.root.hidden).toBe(true);
-    expect(createWelcome(true, ways(), kept).root.hidden).toBe(true);
-  });
-
   it('When Start exploring is picked, Then Explore opens', () => {
     const go = ways();
     const welcome = createWelcome(true, go, storage());
-    welcome.root.querySelectorAll<HTMLButtonElement>('.welcome-start')[1]?.click();
+    button(welcome.root, 'Start exploring')?.click();
     expect(go.explore).toHaveBeenCalledOnce();
   });
 
