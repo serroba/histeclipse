@@ -94,6 +94,7 @@ test('the ozone layer is drawn in 3D on a day of its season, and ozone’s own b
     await expect(page).not.toHaveURL(/t=2003-07-01/);
     await bar.getByRole('button', { name: 'Stop the ozone years' }).click();
     const stopped = await page.locator('.hud-date').textContent();
+    // Held: stopped, the date must not move.
     await page.waitForTimeout(500);
     await expect(page.locator('.hud-date')).toHaveText(stopped ?? '');
   });

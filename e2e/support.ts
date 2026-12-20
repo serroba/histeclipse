@@ -172,6 +172,30 @@ export function watchLoads(page: Page): { settled: () => Promise<void> } {
   };
 }
 
+/**
+ * Wait for the link's camera to come to rest within `within` degrees of a place. A glide can end
+ * a hundredth of a degree off its target (37.9691, 23.7410 for Athens on one CI run, #1958), so a
+ * check after one doesn't read the coordinates to the digit (#1966).
+ */
+export async function expectCameraAt(
+  page: Page,
+  lat: number,
+  lon: number,
+  within = 0.05,
+): Promise<void> {
+  await expect
+    .poll(
+      () => {
+        const [at = NaN, along = NaN] = (new URL(page.url()).searchParams.get('cam') ?? '')
+          .split(',')
+          .map(Number);
+        return Math.abs(at - lat) < within && Math.abs(along - lon) < within;
+      },
+      { message: `the camera within ${String(within)}° of ${String(lat)}, ${String(lon)}` },
+    )
+    .toBe(true);
+}
+
 export async function globeRendered(page: Page): Promise<void> {
   await expect(page.getByTestId('globe')).toHaveAttribute('data-rendered', 'true');
 }
