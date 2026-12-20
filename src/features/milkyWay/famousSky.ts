@@ -122,6 +122,8 @@ function legend(): HTMLElement {
 interface Pin {
   readonly item: FamousObject;
   readonly button: HTMLButtonElement;
+  /** For a structure: the dashed circle as wide as it is. */
+  readonly extent: HTMLElement | null;
   readonly position: Vector3;
   readonly distanceMly: number;
 }
@@ -142,9 +144,31 @@ function pin(item: FamousObject, root: HTMLElement, select: Select): Pin {
   button.onclick = () => {
     select(famousKey(item));
   };
+  const extent =
+    item.diameterMly === undefined
+      ? null
+      : element('span', { class: 'famous-extent', 'aria-hidden': 'true', hidden: '' });
+  if (extent) root.append(extent);
   root.append(button);
   const distanceMly = famousDistanceMly(item);
-  return { item, button, distanceMly, position: equatorial(item.ra, item.dec, distanceMly) };
+  const position = equatorial(item.ra, item.dec, distanceMly);
+  return { item, button, extent, distanceMly, position };
+}
+
+/** Sizes a structure's circle round its pin: hidden while too small to tell from the marker, or
+ * so big the camera is inside it. */
+function size(
+  { item, extent }: Pin,
+  view: Projection,
+  p: { x: number; y: number; scale: number } | null,
+) {
+  if (!extent) return;
+  const radius = p ? (p.scale * view.stretch * (item.diameterMly ?? 0)) / 2 : 0;
+  extent.hidden = !p || radius < 16 || radius > 2 * Math.max(view.width, view.height);
+  if (!p || extent.hidden) return;
+  // By style object, as the CSP asks.
+  extent.style.width = extent.style.height = `${String(Math.round(2 * radius))}px`;
+  extent.style.transform = `translate(${String(Math.round(p.x - radius))}px,${String(Math.round(p.y - radius))}px)`;
 }
 
 /** Lay the pins out: those in range and on screen, never two on one spot, names where they fit. */
@@ -154,15 +178,18 @@ function place(pins: readonly Pin[], view: Projection, rangeMly: number, key: st
   const order = pins
     .slice()
     .sort((a, b) => Number(famousKey(b.item) === key) - Number(famousKey(a.item) === key));
-  for (const { item, button, position, distanceMly } of order) {
+  for (const one of order) {
+    const { item, button, position, distanceMly } = one;
     const selected = famousKey(item) === key;
     button.hidden = true;
     button.setAttribute('aria-pressed', String(selected));
+    size(one, view, null);
     if (!selected && distanceMly > rangeMly * 1.5) continue;
     const p = view.project(position);
     if (!p || p.x < EDGE || p.y < EDGE || p.x > view.width - EDGE || p.y > view.height - EDGE)
       continue;
     if (!selected && placed.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < 20)) continue;
+    size(one, view, p);
     const label =
       selected ||
       (p.x < view.width - 150 &&

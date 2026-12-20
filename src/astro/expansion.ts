@@ -84,6 +84,17 @@ export function ageAtScale(scale: number): number {
   return t0 + ((t1 - t0) * (scale - a0)) / (a1 - a0);
 }
 
+/** Today's expansion rate, km/s per megaparsec, as the table was made with. */
+const H0 = table.h0KmPerSecPerMpc;
+
+const MLY_PER_MPC = 3.261_563_777;
+
+/** A size printed in megaparsecs over h (h = H0 / 100), in millions of light-years at this site's
+ * expansion rate. */
+export function mlyFromMpcOverH(mpcOverH: number): number {
+  return (mpcOverH / (H0 / 100)) * MLY_PER_MPC;
+}
+
 /** Today's matter and radiation densities, as fractions of the critical density. */
 export const OMEGA_MATTER = table.omegaMatter;
 export const OMEGA_RADIATION = table.omegaRadiation;

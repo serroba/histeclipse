@@ -183,3 +183,49 @@
   color: var(--ink-muted);
   font-size: 12px;
 }
+
+/* A galaxy cluster: three galaxies close together. */
+:is(.famous-pin, .famous-mark)[data-kind='cluster'] {
+  --famous: #ff9bd2;
+}
+
+.famous-pin[data-kind='cluster']::before,
+.famous-mark[data-kind='cluster'] {
+  width: 16px;
+  height: 14px;
+  background:
+    radial-gradient(circle at 50% 28%, var(--famous) 0 3px, transparent 3.5px),
+    radial-gradient(circle at 22% 74%, var(--famous) 0 3px, transparent 3.5px),
+    radial-gradient(circle at 78% 74%, var(--famous) 0 3px, transparent 3.5px);
+}
+
+/* A larger structure: a dashed ring, as it has no edge, and round it, as wide as it is, a
+   dashed circle. */
+:is(.famous-pin, .famous-mark)[data-kind='structure'],
+.famous-extent {
+  --famous: #9be7a8;
+}
+
+.famous-pin[data-kind='structure']::before,
+.famous-mark[data-kind='structure'] {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px dashed var(--famous);
+}
+
+.famous-extent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px dashed var(--famous);
+  /* Dark either side of the dashes, and a faint fill, so it reads over a crowd of galaxies. */
+  box-shadow:
+    0 0 0 1px #05070d99,
+    inset 0 0 0 1px #05070d99;
+  background: rgb(155 231 168 / 7%);
+  opacity: 0.9;
+  pointer-events: none;
+}
