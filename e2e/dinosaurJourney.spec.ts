@@ -1,9 +1,5 @@
 import { collectProblems, expect, globeRendered, test } from './support';
 
-// Keep the phone viewport and touch input. The assertions use CSS pixels, and
-// drawing seven times as many pixels stalls the impact on software WebGL.
-test.use({ deviceScaleFactor: 1 });
-
 test('follow T. rex to Chicxulub and back on one globe @acceptance @mobile', async ({ page }) => {
   test.slow();
   const problems = collectProblems(page);

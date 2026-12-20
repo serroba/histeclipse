@@ -177,6 +177,11 @@
     "kind": "reference",
     "url": "https://www.almaobservatory.org/en/about-alma/"
   },
+  "almaPartnership2015Sdp81": {
+    "name": "ALMA Partnership et al. 2015, SDP.81",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/2041-8205/808/1/L4"
+  },
   "almecija2013": {
     "name": "Almécija et al. 2013",
     "kind": "paper",
@@ -253,6 +258,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.1241089"
   },
+  "amram1998Cartwheel": {
+    "name": "Amram et al. 1998, the Cartwheel in Hα",
+    "kind": "paper",
+    "url": "https://ui.adsabs.harvard.edu/abs/1998A&A...330..881A"
+  },
   "amson2018": {
     "name": "Amson et al. 2018",
     "kind": "paper",
@@ -310,6 +320,17 @@
     "kind": "imagery",
     "url": "https://images.nasa.gov/details/as08-14-2383",
     "licence": "NASA, public domain"
+  },
+  "appleton2006Quintet": {
+    "name": "Appleton et al. 2006, the Quintet’s shock in hydrogen",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/502646"
+  },
+  "appleton2023Quintet": {
+    "name": "Appleton et al. 2023, the Quintet with JWST and ALMA",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/accc2a",
+    "licence": "CC BY 4.0"
   },
   "ar6AnnexIII": {
     "name": "IPCC AR6 WG1 Annex III extended data",
@@ -373,6 +394,12 @@
     "name": "Armstrong 1981",
     "kind": "paper",
     "url": "https://doi.org/10.1098/rsta.1981.0122"
+  },
+  "arrabalHaro2023": {
+    "name": "Arrabal Haro et al. 2023",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41586-023-06521-7",
+    "licence": "CC BY 4.0"
   },
   "artabe2007": {
     "name": "Artabe et al. 2007",
@@ -537,6 +564,12 @@
     "url": "https://doi.org/10.1130/G46365.1",
     "licence": "all rights reserved (GSA); cited only"
   },
+  "bazavov2019Qcd": {
+    "name": "Bazavov et al. 2019",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.physletb.2019.05.013",
+    "licence": "CC BY 4.0"
+  },
   "beaudet2020": {
     "name": "Beaudet et al. 2020",
     "kind": "paper",
@@ -554,6 +587,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41598-017-05753-8",
     "licence": "CC BY 4.0"
+  },
+  "beckwith2006Hudf": {
+    "name": "Beckwith et al. 2006, the Hubble Ultra Deep Field",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/507302"
   },
   "bekaert2020": {
     "name": "Bekaert et al. 2020",
@@ -588,6 +626,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.5027/andgeoV41n1-a02",
     "licence": "none printed; cited only"
+  },
+  "belokurov2007Horseshoe": {
+    "name": "Belokurov et al. 2007, the Cosmic Horseshoe",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/524948"
   },
   "benn2015": {
     "name": "Benn et al. 2015",
@@ -882,6 +925,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.2110/sepmcsp.11"
   },
+  "bouwens2011Udfj": {
+    "name": "Bouwens et al. 2011, a candidate at z ≈ 10",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature09717"
+  },
   "bova2021": {
     "name": "Bova et al. 2021",
     "kind": "paper",
@@ -898,6 +946,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1007/s004100050465"
   },
+  "bradford2011Apm": {
+    "name": "Bradford et al. 2011, water vapour in APM 08279+5255",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/2041-8205/741/2/L37"
+  },
   "bragaRibas2013": {
     "name": "Braga-Ribas et al. 2013",
     "kind": "paper",
@@ -908,6 +961,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1111/sed.12738",
     "licence": "CC BY 4.0 (the PDF prints CC BY with no version; 4.0 per Crossref)"
+  },
+  "brammer2013Udfj": {
+    "name": "Brammer et al. 2013, a line from UDFj-39546284?",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/2041-8205/765/1/L2"
   },
   "brasier1994": {
     "name": "Brasier, Cowie & Taylor 1994",
@@ -974,6 +1032,21 @@
     "url": "https://doi.org/10.1038/ncomms4269",
     "licence": "© Macmillan, all rights reserved; cited only"
   },
+  "broadhurst2005A1689": {
+    "name": "Broadhurst et al. 2005, Abell 1689",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/426494"
+  },
+  "broadhurst2008Concentration": {
+    "name": "Broadhurst et al. 2008, cluster concentrations",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/592400"
+  },
+  "brockamp2016": {
+    "name": "Brockamp et al. 2016, black holes grown by hot gas in galaxy clusters",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/201526873"
+  },
   "brocks1999": {
     "name": "Brocks et al. 1999",
     "kind": "paper",
@@ -1002,6 +1075,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1371/journal.pone.0221387",
     "licence": "CC BY 4.0"
+  },
+  "brosch2013Hoag": {
+    "name": "Brosch et al. 2013, hydrogen in Hoag’s Object",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/stt1348"
   },
   "brown2015": {
     "name": "Brown et al. 2015, GEOMAGIA50.v3",
@@ -1073,6 +1151,12 @@
     "url": "https://doi.org/10.3402/tellusa.v21i5.10109",
     "licence": "CC BY 4.0"
   },
+  "bunker2023GNz11": {
+    "name": "Bunker et al. 2023",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/202346159",
+    "licence": "CC BY 4.0"
+  },
   "burgess2014": {
     "name": "Burgess, Bowring & Shen 2014",
     "kind": "paper",
@@ -1087,6 +1171,12 @@
     "name": "Burgess & Bowring 2015",
     "kind": "paper",
     "url": "https://doi.org/10.1126/sciadv.1500470"
+  },
+  "bvid": {
+    "name": "Bordeaux VLBI Image Database",
+    "kind": "catalogue",
+    "url": "https://bvid.astrophy.u-bordeaux.fr/",
+    "licence": "Reuse with acknowledgement"
   },
   "cabreira2016": {
     "name": "Cabreira et al. 2016",
@@ -1123,11 +1213,23 @@
     "kind": "reference",
     "url": "https://www.nustar.caltech.edu/"
   },
+  "caminha2023ElGordo": {
+    "name": "Caminha et al. 2023, El Gordo with MUSE",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/202244897",
+    "licence": "CC BY 4.0"
+  },
   "camsEac4": {
     "name": "CAMS global reanalysis (EAC4)",
     "kind": "dataset",
     "url": "https://doi.org/10.24381/d58bbf47",
     "licence": "CC BY 4.0"
+  },
+  "cantiello2018Ngc4993": {
+    "name": "Cantiello et al. 2018, NGC 4993",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/aaad64",
+    "licence": "© 2018 American Astronomical Society. All rights reserved. Measurements only"
   },
   "canup2001": {
     "name": "Canup & Asphaug 2001",
@@ -1186,6 +1288,12 @@
     "name": "Carney et al. 2020",
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41598-020-65336-y",
+    "licence": "CC BY 4.0"
+  },
+  "carniani2024Z14": {
+    "name": "Carniani et al. 2024",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41586-024-07860-9",
     "licence": "CC BY 4.0"
   },
   "caron2014": {
@@ -1314,6 +1422,17 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/0012-821X(96)00062-3",
     "licence": "© 1996 Elsevier Science B.V., all rights reserved; cited only"
+  },
+  "charityBlackbody": {
+    "name": "Charity, blackbody colours",
+    "kind": "dataset",
+    "url": "https://web.archive.org/web/20241228032851/http://www.vendian.org/mncharity/dir3/blackbody/UnstableURLs/bbr_color.html",
+    "licence": "None stated; used non-commercially with credit"
+  },
+  "charlot2020Icrf3": {
+    "name": "Charlot et al. 2020 · ICRF3",
+    "kind": "catalogue",
+    "url": "https://doi.org/10.1051/0004-6361/202038368"
   },
   "chatterjeeTemplin2007": {
     "name": "Chatterjee & Templin 2007",
@@ -1478,6 +1597,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.12789/geocanj.2013.40.008"
   },
+  "clowe2006Bullet": {
+    "name": "Clowe et al. 2006, the Bullet Cluster",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/508162"
+  },
   "co2pip": {
     "name": "Paleo-CO₂ Data Archive",
     "kind": "dataset",
@@ -1494,6 +1618,16 @@
     "kind": "paper",
     "url": "https://doi.org/10.1093/sysbio/syaf063",
     "licence": "CC BY 4.0"
+  },
+  "coe2006Hudf": {
+    "name": "Coe et al. 2006, galaxies in the Ultra Deep Field",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/505530"
+  },
+  "coe2010A1689": {
+    "name": "Coe et al. 2010, Abell 1689’s mass map",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0004-637X/723/2/1678"
   },
   "cohen2013": {
     "name": "Cohen et al. 2013, the ICS chart",
@@ -1637,6 +1771,17 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.1225542"
   },
+  "curtisLake2023": {
+    "name": "Curtis-Lake et al. 2023, four galaxies beyond z = 10",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41550-023-01918-w"
+  },
+  "curtisLake2023Jades": {
+    "name": "Curtis-Lake et al. 2023",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41550-023-01918-w",
+    "licence": "CC BY 4.0"
+  },
   "d3Celestial": {
     "name": "d3-celestial",
     "kind": "catalogue",
@@ -1732,6 +1877,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1144/jgs2023-204",
     "licence": "CC BY 4.0"
+  },
+  "davis2004Horizons": {
+    "name": "Davis & Lineweaver 2004",
+    "kind": "paper",
+    "url": "https://doi.org/10.1071/AS03040"
   },
   "day2015": {
     "name": "Day et al. 2015",
@@ -1857,6 +2007,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1029/GL003i005p00249"
   },
+  "desiDR1": {
+    "name": "DESI Collaboration 2026 · DR1",
+    "kind": "catalogue",
+    "url": "https://doi.org/10.3847/1538-3881/ae4c43",
+    "licence": "CC BY 4.0"
+  },
   "desilva2010": {
     "name": "DeSilva & Throckmorton 2010",
     "kind": "paper",
@@ -1868,6 +2024,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/sciadv.aar7723",
     "licence": "CC BY-NC 4.0"
+  },
+  "deugenio2024Z12": {
+    "name": "D’Eugenio et al. 2024",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/202348636",
+    "licence": "CC BY 4.0"
   },
   "dhuime2012": {
     "name": "Dhuime et al. 2012",
@@ -1883,6 +2045,17 @@
     "name": "Dias et al. 2019",
     "kind": "paper",
     "url": "https://doi.org/10.1093/mnras/stz1196"
+  },
+  "diego2020ElGordo": {
+    "name": "Diego et al. 2020, El Gordo’s lens model",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/abbf56"
+  },
+  "diego2023ElGordo": {
+    "name": "Diego et al. 2023, El Gordo with JWST",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/202245238",
+    "licence": "CC BY 4.0"
   },
   "dirks2017": {
     "name": "Dirks et al. 2017",
@@ -1907,6 +2080,17 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/nature21377",
     "licence": "all rights reserved (Springer Nature); cited only"
+  },
+  "donnan2026PanZ14": {
+    "name": "Donnan et al. 2026",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/ae5c05",
+    "licence": "CC BY 4.0"
+  },
+  "donofrio2016Crossover": {
+    "name": "D’Onofrio & Rummukainen 2016",
+    "kind": "paper",
+    "url": "https://doi.org/10.1103/PhysRevD.93.025003"
   },
   "donovan2016": {
     "name": "Donovan et al. 2016",
@@ -1934,6 +2118,16 @@
     "name": "Doyle 2012",
     "kind": "paper",
     "url": "https://doi.org/10.1146/annurev-earth-042711-105313"
+  },
+  "draper1847": {
+    "name": "Draper 1847",
+    "kind": "paper",
+    "url": "https://doi.org/10.1080/14786444708647190"
+  },
+  "dressler1987": {
+    "name": "Dressler et al. 1987, a streaming of galaxies",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/184827"
   },
   "drumheller2022": {
     "name": "Drumheller et al. 2022",
@@ -2045,10 +2239,36 @@
     "url": "https://doi.org/10.1126/science.1177216",
     "licence": "© AAAS; cited only"
   },
+  "egami2000Apm": {
+    "name": "Egami et al. 2000, APM 08279+5255 lensed",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/308862"
+  },
+  "egami2005A2218": {
+    "name": "Egami et al. 2005, the z ∼ 7 galaxy with Spitzer",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/427550"
+  },
+  "ehtM872019": {
+    "name": "Event Horizon Telescope Collaboration 2019, M87",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/ab1141",
+    "licence": "CC BY 3.0"
+  },
   "ehtSgrA2022": {
     "name": "Event Horizon Telescope Collaboration 2022",
     "kind": "paper",
     "url": "https://doi.org/10.3847/2041-8213/ac6674"
+  },
+  "einasto2011Sgw": {
+    "name": "Einasto et al. 2011, the Sloan Great Wall",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0004-637X/736/1/51"
+  },
+  "einasto2016Sgw": {
+    "name": "Einasto et al. 2016, the Sloan Great Wall’s cores",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/201628567"
   },
   "ekdale2024": {
     "name": "Ekdale et al. 2024",
@@ -2071,6 +2291,11 @@
     "name": "Elkins-Tanton et al. 2011",
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.epsl.2011.02.004"
+  },
+  "ellis2013Udf12": {
+    "name": "Ellis et al. 2013, the 2012 Ultra Deep Field",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/2041-8205/763/1/L7"
   },
   "elpmpp02": {
     "name": "ELP/MPP02",
@@ -2154,7 +2379,7 @@
     "licence": "CC BY 4.0"
   },
   "esoPictures": {
-    "name": "ESO: pictures of the Galactic centre and its black hole",
+    "name": "ESO images of the Galactic centre and neighbouring galaxies",
     "kind": "imagery",
     "url": "https://www.eso.org/public/images/",
     "licence": "CC BY 4.0"
@@ -2348,6 +2573,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41467-018-07934-z"
   },
+  "finkelman2011Hoag": {
+    "name": "Finkelman et al. 2011, cold accretion in Hoag’s Object",
+    "kind": "paper",
+    "url": "https://doi.org/10.1111/j.1365-2966.2011.19601.x"
+  },
   "finnegan2011": {
     "name": "Finnegan et al. 2011",
     "kind": "paper",
@@ -2363,6 +2593,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1146/annurev-earth-060313-054810",
     "licence": "for personal use only; cited only"
+  },
+  "fixsen2009Cmb": {
+    "name": "Fixsen 2009",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0004-637X/707/2/916"
   },
   "flament2008": {
     "name": "Flament, Coltice & Rey 2008",
@@ -2613,6 +2848,11 @@
     "url": "https://planet4589.org/space/gcat/",
     "licence": "CC BY 4.0"
   },
+  "ge2019CivBlueshift": {
+    "name": "Ge et al. 2019, C IV blueshifts of quasars",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-3881/ab0956"
+  },
   "gehrels2004Swift": {
     "name": "Gehrels et al. (2004), The Swift gamma-ray burst mission",
     "kind": "paper",
@@ -2747,6 +2987,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1073/pnas.1509241112"
   },
+  "gott2005Map": {
+    "name": "Gott et al. 2005, a map of the universe",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/428890"
+  },
   "gougeon2025": {
     "name": "Gougeon et al. 2025",
     "kind": "paper",
@@ -2780,6 +3025,11 @@
     "kind": "model",
     "url": "https://portal.gplates.org"
   },
+  "graczyk2020Smc": {
+    "name": "Graczyk et al. 2020, Small Magellanic Cloud",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/abbb2b"
+  },
   "grammerRitter2009": {
     "name": "Grammer & Ritter 2009",
     "kind": "paper",
@@ -2807,6 +3057,11 @@
     "name": "GRAVITY Collaboration 2020",
     "kind": "paper",
     "url": "https://doi.org/10.1051/0004-6361/202037813"
+  },
+  "greensteinMatthews1963": {
+    "name": "Greenstein & Matthews 1963, the redshift of 3C 48",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/1971041a0"
   },
   "greenwood2018": {
     "name": "Greenwood et al. 2018",
@@ -3018,6 +3273,11 @@
     "url": "https://doi.org/10.1144/jgs2019-043",
     "licence": "CC BY 4.0"
   },
+  "harris2010CentaurusA": {
+    "name": "Harris, Rejkuba & Harris 2010, Centaurus A",
+    "kind": "paper",
+    "url": "https://doi.org/10.1071/AS09061"
+  },
   "harrisKerans2016": {
     "name": "Harris & Kerans 2016",
     "kind": "paper",
@@ -3045,6 +3305,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.4202/app.2011.0028",
     "licence": "none printed in the PDF; free to read; linked, not shown"
+  },
+  "hasegawa2019Reheating": {
+    "name": "Hasegawa et al. 2019",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/1475-7516/2019/12/012"
   },
   "haug2015": {
     "name": "Haug et al. 2015",
@@ -3098,6 +3363,18 @@
     "url": "https://doi.org/10.1101/497636",
     "licence": "Preprint; all rights reserved; cited only"
   },
+  "hecateV2": {
+    "name": "Kyritsis et al. 2026 · HECATEv2",
+    "kind": "catalogue",
+    "url": "https://doi.org/10.26093/cds/vizier/bg-h4/rfcc",
+    "licence": "CC BY 4.0"
+  },
+  "heintz2026Dla": {
+    "name": "Heintz et al. 2026 (preprint)",
+    "kind": "paper",
+    "url": "https://doi.org/10.48550/arXiv.2606.30787",
+    "licence": "CC BY 4.0; a preprint"
+  },
   "heintzman2017": {
     "name": "Heintzman et al. 2017",
     "kind": "paper",
@@ -3108,6 +3385,12 @@
     "name": "Helioviewer",
     "kind": "imagery",
     "url": "https://helioviewer.org/"
+  },
+  "helland2012Blackbody": {
+    "name": "Helland 2012",
+    "kind": "reference",
+    "url": "https://tannerhelland.com/2012/09/18/convert-temperature-rgb-algorithm-code.html",
+    "licence": "None stated; used non-commercially with credit"
   },
   "henehan2019": {
     "name": "Henehan et al. 2019",
@@ -3140,6 +3423,16 @@
     "kind": "paper",
     "url": "https://doi.org/10.5194/sd-33-129-2024",
     "licence": "CC BY 4.0"
+  },
+  "hickson1992": {
+    "name": "Hickson et al. 1992, compact groups of galaxies",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/171932"
+  },
+  "higdon1996Cartwheel": {
+    "name": "Higdon 1996, hydrogen in the Cartwheel",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/177599"
   },
   "hipparcos": {
     "name": "Hipparcos",
@@ -3176,6 +3469,11 @@
     "name": "Hoffmann et al. 2018",
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.aap7778"
+  },
+  "hogg1999Distances": {
+    "name": "Hogg 1999",
+    "kind": "paper",
+    "url": "https://doi.org/10.48550/arXiv.astro-ph/9905116"
   },
   "holvol": {
     "name": "HolVol",
@@ -3254,6 +3552,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1175/JCLI-D-23-0707.1",
     "licence": "AMS copyright (journal articles); the dataset is a US Government work"
+  },
+  "huchra1985EinsteinCross": {
+    "name": "Huchra et al. 1985, the Einstein Cross",
+    "kind": "paper",
+    "url": "https://ui.adsabs.harvard.edu/abs/1985AJ.....90..691H"
   },
   "hughes1991": {
     "name": "Hughes et al. 1991",
@@ -3416,6 +3719,11 @@
     "kind": "reference",
     "url": "https://irsa.ipac.caltech.edu/IRASdocs/exp.sup/ch2/A.html"
   },
+  "irwin1998Apm": {
+    "name": "Irwin et al. 1998, APM 08279+5255",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/306213"
+  },
   "irwin2024": {
     "name": "Irwin et al. 2024, the colours of Uranus and Neptune",
     "kind": "paper",
@@ -3472,6 +3780,11 @@
     "kind": "reference",
     "url": "https://www.mmx.jaxa.jp/en/"
   },
+  "jee2014ElGordo": {
+    "name": "Jee et al. 2014, weighing El Gordo",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0004-637X/785/1/20"
+  },
   "jeffery2018": {
     "name": "Jeffery et al. 2018",
     "kind": "paper",
@@ -3494,6 +3807,12 @@
     "name": "Jewitt & Luu 2025",
     "kind": "paper",
     "url": "https://doi.org/10.3847/1538-3881/add2ff"
+  },
+  "jiDai2025Earendel": {
+    "name": "Ji & Dai 2025, subhalos near lens caustics",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/ada76a",
+    "licence": "CC BY 4.0"
   },
   "jiang2016": {
     "name": "Jiang et al. 2016",
@@ -3737,6 +4056,27 @@
     "url": "https://doi.org/10.1098/rspb.2009.0846",
     "licence": "© The Royal Society; all rights reserved; cited only"
   },
+  "kelly2015Refsdal": {
+    "name": "Kelly et al. 2015, SN Refsdal",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.aaa3350"
+  },
+  "kelly2016Refsdal": {
+    "name": "Kelly et al. 2016, SN Refsdal reappears",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8205/819/1/L8"
+  },
+  "kelly2023RefsdalDelay": {
+    "name": "Kelly et al. 2023, SN Refsdal’s delay",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/ac4ccb",
+    "licence": "CC BY 4.0"
+  },
+  "kelly2023RefsdalH0": {
+    "name": "Kelly et al. 2023, the Hubble constant from SN Refsdal",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.abh1322"
+  },
   "kellyMurphey2016": {
     "name": "Kelly & Murphey 2016",
     "kind": "paper",
@@ -3805,6 +4145,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41561-022-00896-4"
   },
+  "kim2021ElGordo": {
+    "name": "Kim et al. 2021, El Gordo head to toe",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/ac294f"
+  },
   "king2011": {
     "name": "King et al. 2011",
     "kind": "paper",
@@ -3833,6 +4178,16 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.277.5325.541"
   },
+  "kirshner1981Bootes": {
+    "name": "Kirshner et al. 1981, the Boötes void",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/183623"
+  },
+  "kirshner1987Bootes": {
+    "name": "Kirshner et al. 1987, a survey of the Boötes void",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/165080"
+  },
   "kiss2019": {
     "name": "Kiss et al. 2019",
     "kind": "paper",
@@ -3847,6 +4202,21 @@
     "name": "Kleine et al. 2009",
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.gca.2008.11.047"
+  },
+  "kneib1996A2218": {
+    "name": "Kneib et al. 1996, Abell 2218",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/177995"
+  },
+  "kneib2004A2218": {
+    "name": "Kneib et al. 2004, a lensed galaxy at z ∼ 7",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/386281"
+  },
+  "kocevskiEbeling2006": {
+    "name": "Kocevski & Ebeling 2006, why the Local Group moves",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/503666"
   },
   "kohn2024": {
     "name": "Kohn et al. 2024",
@@ -3974,6 +4344,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41586-021-03972-8"
   },
+  "kundic1997": {
+    "name": "Kundić et al. 1997, the twin quasar’s time delay",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/304147"
+  },
   "kundrat2020": {
     "name": "Kundrát et al. 2020",
     "kind": "paper",
@@ -4005,6 +4380,11 @@
     "name": "Lagabrielle et al. 2009",
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.epsl.2008.12.037"
+  },
+  "lageFarrar2015": {
+    "name": "Lage & Farrar 2015, the Bullet Cluster is no anomaly",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/1475-7516/2015/02/038"
   },
   "lainey2024": {
     "name": "Lainey et al. 2024",
@@ -4188,6 +4568,11 @@
     "name": "Lima et al. 2014",
     "kind": "paper",
     "url": "https://doi.org/10.1590/0001-3765201420140339"
+  },
+  "limousin2007A1689": {
+    "name": "Limousin et al. 2007, Abell 1689",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/521293"
   },
   "lindgren2010": {
     "name": "Lindgren et al. 2010",
@@ -4408,6 +4793,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.revpalbo.2021.104400"
   },
+  "lyndenBell1988": {
+    "name": "Lynden-Bell et al. 1988, the Great Attractor",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/166066"
+  },
   "lyons2022Parsons": {
     "name": "Lyons (2022), The Family Parsons, of Parsonstown",
     "kind": "reference",
@@ -4558,6 +4948,11 @@
     "url": "https://doi.org/10.7717/peerj.5565",
     "licence": "CC BY 4.0"
   },
+  "markevitch2004Bullet": {
+    "name": "Markevitch et al. 2004, the Bullet Cluster’s shock",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/383178"
+  },
   "marshRowe2020": {
     "name": "Marsh & Rowe 2020",
     "kind": "paper",
@@ -4640,6 +5035,11 @@
     "url": "https://doi.org/10.1130/B35646.1",
     "licence": "accepted manuscript read, no licence printed; cited only"
   },
+  "matthewsSandage1963": {
+    "name": "Matthews & Sandage 1963, optical identification of 3C 48",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/147615"
+  },
   "maunaLoa": {
     "name": "Mauna Loa CO₂, NOAA GML and Scripps",
     "kind": "dataset",
@@ -4679,6 +5079,12 @@
     "url": "https://doi.org/10.1080/03115518.2026.2724963",
     "licence": "CC BY 4.0"
   },
+  "mcclain2026Sculptor": {
+    "name": "McClain et al. 2026, NGC 253",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/ae1f94",
+    "licence": "CC BY 4.0"
+  },
   "mccomas2013": {
     "name": "McComas et al. 2013",
     "kind": "paper",
@@ -4694,6 +5100,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/sciadv.abm1406",
     "licence": "CC BY 4.0"
+  },
+  "mcdonald2012Phoenix": {
+    "name": "McDonald et al. 2012, the Phoenix Cluster’s starburst",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature11379"
   },
   "mcelwain2026": {
     "name": "McElwain et al. 2026",
@@ -4746,6 +5157,17 @@
     "url": "https://doi.org/10.1038/s41586-021-04187-7",
     "licence": "CC BY 4.0"
   },
+  "mcquinn2016M104": {
+    "name": "McQuinn et al. 2016, Sombrero Galaxy",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/0004-6256/152/5/144"
+  },
+  "mcquinn2016M51": {
+    "name": "McQuinn et al. 2016, Whirlpool Galaxy",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/0004-637X/826/1/21",
+    "licence": "© 2016 American Astronomical Society. All rights reserved. Measurements only"
+  },
   "meeus": {
     "name": "Meeus, Astronomical Algorithms",
     "kind": "paper",
@@ -4768,6 +5190,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1051/0004-6361/202450810",
     "licence": "CC BY 4.0"
+  },
+  "menanteau2012ElGordo": {
+    "name": "Menanteau et al. 2012, El Gordo",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0004-637X/748/1/7"
   },
   "meng2014": {
     "name": "Meng et al. 2014",
@@ -4900,6 +5327,11 @@
     "kind": "imagery",
     "url": "https://astrogeology.usgs.gov/search/map/mars_mgs_mola_global_color_shaded_relief_463m",
     "licence": "NASA/USGS, public domain"
+  },
+  "moles1997Quintet": {
+    "name": "Moles, Sulentic & Márquez 1997, Stephan’s Quintet",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/310817"
   },
   "molnar2021": {
     "name": "Molnar et al. 2021",
@@ -5102,6 +5534,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.aap8612"
   },
+  "naidu2026MomZ14": {
+    "name": "Naidu et al. 2026",
+    "kind": "paper",
+    "url": "https://doi.org/10.33232/001c.156033",
+    "licence": "CC BY 4.0"
+  },
   "nakahashi2025": {
     "name": "Nakahashi 2025",
     "kind": "paper",
@@ -5204,6 +5642,21 @@
     "kind": "reference",
     "url": "https://science.nasa.gov/solar-system/comets/1p-halley/"
   },
+  "nasaHubbleCaldwell": {
+    "name": "NASA Hubble Caldwell Catalog",
+    "kind": "catalogue",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-caldwell-catalog/"
+  },
+  "nasaHubbleCentaurusA": {
+    "name": "NASA Hubble, Centaurus A",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/missions/hubble/active-galaxy-centaurus-a/"
+  },
+  "nasaHubbleMessier": {
+    "name": "NASA Hubble Messier Catalog",
+    "kind": "catalogue",
+    "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/"
+  },
   "nasaHubbleMissions": {
     "name": "NASA: missions to Hubble",
     "kind": "reference",
@@ -5224,6 +5677,11 @@
     "name": "NASA: Io",
     "kind": "reference",
     "url": "https://science.nasa.gov/jupiter/moons/io/"
+  },
+  "nasaIpacNed": {
+    "name": "NASA/IPAC Extragalactic Database (NED)",
+    "kind": "catalogue",
+    "url": "https://ned.ipac.caltech.edu/"
   },
   "nasaMimas": {
     "name": "NASA: Mimas",
@@ -5327,11 +5785,21 @@
     "kind": "reference",
     "url": "https://science.nasa.gov/uranus/moons/umbriel/"
   },
+  "nasaWebbBigBang": {
+    "name": "NASA · Webb and the Big Bang",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/mission/webb/big-bang-q-and-a/"
+  },
   "nasaWebbFacts": {
     "name": "NASA: Webb’s key facts",
     "kind": "reference",
     "url": "https://webb.nasa.gov/content/about/faqs/facts.html",
     "licence": "NASA, public domain"
+  },
+  "nasaWebbNgc346": {
+    "name": "NASA Webb, NGC 346",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/missions/webb/nasas-webb-captures-an-ethereal-view-of-ngc-346/"
   },
   "nasaWmapObservatory": {
     "name": "NASA: the WMAP observatory",
@@ -5429,6 +5897,12 @@
     "name": "Newham et al. 2020",
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41467-020-18898-4",
+    "licence": "CC BY 4.0"
+  },
+  "nguyen2026M81": {
+    "name": "Nguyen et al. 2026, M81",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/ae64f0",
     "licence": "CC BY 4.0"
   },
   "nicholls2026": {
@@ -5582,6 +6056,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/ngeo2095"
   },
+  "okamoto2024Sculptor": {
+    "name": "Okamoto et al. 2024, NGC 253",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/ad4358",
+    "licence": "CC BY 4.0"
+  },
   "okeefe2019": {
     "name": "O’Keefe et al. 2019",
     "kind": "paper",
@@ -5659,6 +6139,12 @@
     "name": "Oppenheimer et al. 2017",
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.quascirev.2016.12.024",
+    "licence": "CC BY 4.0"
+  },
+  "oriordan2025Ngc6505": {
+    "name": "O’Riordan et al. 2025 (Euclid), the ring in NGC 6505",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/202453014",
     "licence": "CC BY 4.0"
   },
   "ortiz2012": {
@@ -5811,6 +6297,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1177/002182869602700202"
   },
+  "pascale2025Earendel": {
+    "name": "Pascale et al. 2025, is Earendel a star cluster?",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/aded93",
+    "licence": "CC BY 4.0"
+  },
   "paterson2017": {
     "name": "Paterson 2017",
     "kind": "paper",
@@ -5845,6 +6337,36 @@
     "kind": "dataset",
     "url": "https://paleobiodb.org",
     "licence": "CC0, as its data service states for this download"
+  },
+  "pdgAstroConstants": {
+    "name": "Groom & Scott 2024 (PDG)",
+    "kind": "reference",
+    "url": "https://pdg.lbl.gov/2024/reviews/rpp2024-rev-astrophysical-constants.pdf",
+    "licence": "CC BY 4.0"
+  },
+  "pdgBbn": {
+    "name": "Fields, Molaro & Sarkar 2024 (PDG)",
+    "kind": "reference",
+    "url": "https://pdg.lbl.gov/2024/reviews/rpp2024-rev-bbang-nucleosynthesis.pdf",
+    "licence": "CC BY 4.0"
+  },
+  "pdgBigBang": {
+    "name": "Olive & Peacock 2024 (PDG)",
+    "kind": "reference",
+    "url": "https://pdg.lbl.gov/2024/reviews/rpp2024-rev-bbang-cosmology.pdf",
+    "licence": "CC BY 4.0"
+  },
+  "pdgInflation": {
+    "name": "Ellis & Wands 2024 (PDG)",
+    "kind": "reference",
+    "url": "https://pdg.lbl.gov/2024/reviews/rpp2024-rev-inflation.pdf",
+    "licence": "CC BY 4.0"
+  },
+  "pdgNeutrinos": {
+    "name": "Lesgourgues & Verde 2024 (PDG)",
+    "kind": "reference",
+    "url": "https://pdg.lbl.gov/2024/reviews/rpp2024-rev-neutrinos-in-cosmology.pdf",
+    "licence": "CC BY 4.0"
   },
   "pearce2018": {
     "name": "Pearce et al. 2018",
@@ -5988,6 +6510,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1146/annurev-earth-040809-152447"
   },
+  "pietrzynski2019Lmc": {
+    "name": "Pietrzyński et al. 2019, Large Magellanic Cloud",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41586-019-0999-4"
+  },
   "pilbratt2010Herschel": {
     "name": "Pilbratt et al. (2010), Herschel Space Observatory",
     "kind": "paper",
@@ -6004,6 +6531,27 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/ngeo2122",
     "licence": "none printed in the HAL deposit; linked, not shown"
+  },
+  "planck2018Components": {
+    "name": "Planck Collaboration 2020, component separation",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/201833881"
+  },
+  "planck2018Cosmology": {
+    "name": "Planck Collaboration 2020, cosmological parameters",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/201833910"
+  },
+  "planck2018Inflation": {
+    "name": "Planck Collaboration 2020, constraints on inflation",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/201833887"
+  },
+  "planckSmicaMap": {
+    "name": "ESA/Planck, SMICA microwave background map (PR3)",
+    "kind": "dataset",
+    "url": "https://doi.org/10.26131/IRSA558",
+    "licence": "None stated; used non-commercially with the credit Planck asks for"
   },
   "planetaryHealthCheck2026": {
     "name": "Planetary Health Check 2026",
@@ -6156,6 +6704,11 @@
     "url": "https://doi.org/10.1038/s42003-023-05568-6",
     "licence": "CC BY 4.0"
   },
+  "proust2006Shapley": {
+    "name": "Proust et al. 2006, the Shapley Supercluster",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361:20052838"
+  },
   "prsa2016": {
     "name": "Prša et al. 2016",
     "kind": "paper",
@@ -6272,6 +6825,11 @@
     "url": "https://doi.org/10.1029/2002JD002670",
     "licence": "Open Government Licence v3 (© Crown copyright, Met Office)"
   },
+  "rc3Galaxies": {
+    "name": "Third Reference Catalogue of Bright Galaxies (RC3)",
+    "kind": "catalogue",
+    "url": "https://heasarc.gsfc.nasa.gov/w3browse/all/rc3.html"
+  },
   "rcmip": {
     "name": "RCMIP protocol",
     "kind": "dataset",
@@ -6299,6 +6857,11 @@
     "name": "Reid et al. 2019",
     "kind": "paper",
     "url": "https://doi.org/10.3847/1538-4357/ab4a11"
+  },
+  "reisenegger2000Shapley": {
+    "name": "Reisenegger et al. 2000, the Shapley Supercluster’s core",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/301477"
   },
   "reisz1971": {
     "name": "Reisz 1971 (MSc thesis)",
@@ -6390,6 +6953,11 @@
     "name": "Ricker et al. (2015), Transiting Exoplanet Survey Satellite",
     "kind": "paper",
     "url": "https://doi.org/10.1117/1.JATIS.1.1.014003"
+  },
+  "riechers2009Apm": {
+    "name": "Riechers et al. 2009, the gas of APM 08279+5255",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0004-637X/690/1/463"
   },
   "rietbergen2023": {
     "name": "Rietbergen et al. 2023",
@@ -6494,6 +7062,11 @@
     "url": "https://doi.org/10.7289/V5N014G9",
     "licence": "None stated; free to use with citation (NOAA Climate Data Record)"
   },
+  "rybak2015Sdp81": {
+    "name": "Rybak et al. 2015, SDP.81 rebuilt",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnrasl/slv058"
+  },
   "rybergTaylor2007": {
     "name": "Ryberg & Taylor 2007",
     "kind": "paper",
@@ -6590,6 +7163,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.3140/bull.geosci.2007.04.301"
   },
+  "savino2022M31": {
+    "name": "Savino et al. 2022, Andromeda and its neighbours",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/ac91cb",
+    "licence": "CC BY 4.0"
+  },
   "saylor2019": {
     "name": "Saylor et al. 2019",
     "kind": "paper",
@@ -6670,6 +7249,11 @@
     "url": "https://epub.ub.uni-muenchen.de/11997/",
     "licence": "© 2005 Bayerische Staatssammlung für Paläontologie und Geologie; cited only"
   },
+  "schmidt1963Quasar": {
+    "name": "Schmidt 1963",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/1971040a0"
+  },
   "schobben2014": {
     "name": "Schobben et al. 2014",
     "kind": "paper",
@@ -6704,6 +7288,12 @@
     "url": "https://doi.org/10.3390/life14101345",
     "licence": "CC BY 4.0"
   },
+  "schouws2025Jades": {
+    "name": "Schouws et al. 2025",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/adbf1b",
+    "licence": "CC BY 4.0"
+  },
   "schubert2018": {
     "name": "Schubert et al. 2018 (preprint)",
     "kind": "paper",
@@ -6722,6 +7312,11 @@
     "url": "https://doi.org/10.1038/s41586-023-05936-6",
     "licence": "CC BY 4.0 (its MBARI photographs excepted)"
   },
+  "schweizer1987Hoag": {
+    "name": "Schweizer et al. 1987, Hoag’s Object",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/165562"
+  },
   "scienceMuseumHerschel": {
     "name": "Science Museum Group: the 40-foot’s mirror",
     "kind": "reference",
@@ -6732,6 +7327,18 @@
     "kind": "paper",
     "url": "https://doi.org/10.3389/feart.2022.805442",
     "licence": "CC BY 4.0 (the PDF prints CC BY with no version; 4.0 per Crossref)"
+  },
+  "scofield2025Earendel": {
+    "name": "Scofield et al. 2025, is Earendel a star?",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/ae07da",
+    "licence": "CC BY 4.0"
+  },
+  "scolnic2025Coma": {
+    "name": "Scolnic et al. 2025, Coma Cluster",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/ada0bd",
+    "licence": "CC BY 4.0"
   },
   "scotese2022": {
     "name": "Scotese 2022",
@@ -6801,6 +7408,11 @@
     "kind": "dataset",
     "url": "https://doi.org/10.1029/2020GC009214"
   },
+  "shapley1930": {
+    "name": "Shapley 1930, a cloud of galaxies in Centaurus",
+    "kind": "paper",
+    "url": "https://ui.adsabs.harvard.edu/abs/1930BHarO.874....9S"
+  },
   "shcal20": {
     "name": "SHCal20",
     "kind": "dataset",
@@ -6833,6 +7445,11 @@
     "kind": "paper",
     "url": "https://bonndoc.ulb.uni-bonn.de/xmlui/handle/20.500.11811/6495",
     "licence": "none printed; cited only"
+  },
+  "shemmer2004Ton618": {
+    "name": "Shemmer et al. 2004, near-infrared spectra of high-redshift quasars",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/423607"
   },
   "shen2011": {
     "name": "Shen et al. 2011",
@@ -7012,6 +7629,11 @@
     "url": "https://doi.org/10.3897/fr.27.126410",
     "licence": "CC BY 4.0"
   },
+  "smoot1992Cobe": {
+    "name": "Smoot et al. 1992",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/186504"
+  },
   "soares2011": {
     "name": "Soares, Schultz & Horn 2011",
     "kind": "paper",
@@ -7087,6 +7709,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.5194/cp-12-1079-2016"
   },
+  "springelFarrar2007": {
+    "name": "Springel & Farrar 2007, the speed of the bullet",
+    "kind": "paper",
+    "url": "https://doi.org/10.1111/j.1365-2966.2007.12159.x"
+  },
   "stanley2016": {
     "name": "Stanley 2016",
     "kind": "paper",
@@ -7125,6 +7752,11 @@
     "kind": "reference",
     "url": "https://archive.org/details/cu31924012131458",
     "licence": "Public domain"
+  },
+  "stephan1877": {
+    "name": "Stephan 1877, new nebulae from Marseille",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/37.6.334"
   },
   "stern2015": {
     "name": "Stern et al. 2015",
@@ -7214,10 +7846,25 @@
     "licence": "CC BY-NC-ND 4.0",
     "nonCommercial": true
   },
+  "struckMarcellHigdon1993": {
+    "name": "Struck-Marcell & Higdon 1993, models of the Cartwheel",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/172811"
+  },
+  "stsciJwst5086": {
+    "name": "STScI, JWST programme 5086",
+    "kind": "reference",
+    "url": "https://www.stsci.edu/jwst/phase2-public/5086.pdf"
+  },
   "stuiverPolach1977": {
     "name": "Stuiver & Polach 1977",
     "kind": "paper",
     "url": "https://doi.org/10.1017/S0033822200003672"
+  },
+  "sulentic2001Quintet": {
+    "name": "Sulentic et al. 2001, Stephan’s Quintet",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/324455"
   },
   "sumnerBeukes2006": {
     "name": "Sumner & Beukes 2006",
@@ -7282,6 +7929,11 @@
     "url": "https://doi.org/10.1371/journal.pone.0033683",
     "licence": "CC BY 4.0 (the PDF prints CC BY with no version; 4.0 per Crossref)"
   },
+  "swinbank2010Galaxy": {
+    "name": "Swinbank et al. 2010",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature08880"
+  },
   "sydneyWikidata": {
     "name": "Wikidata: Sydney",
     "kind": "reference",
@@ -7305,6 +7957,11 @@
     "name": "Tabor et al. 2020",
     "kind": "paper",
     "url": "https://doi.org/10.1029/2019GL085572"
+  },
+  "tamura2015Sdp81": {
+    "name": "Tamura et al. 2015, SDP.81’s lens",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/pasj/psv040"
   },
   "tang2017": {
     "name": "Tang et al. 2017",
@@ -7430,6 +8087,16 @@
     "kind": "paper",
     "url": "https://doi.org/10.1017/9781316225523"
   },
+  "treu2016Refsdal": {
+    "name": "Treu et al. 2016, SN Refsdal’s predictions",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/0004-637X/817/1/60"
+  },
+  "tully2014Laniakea": {
+    "name": "Tully et al. 2014, Laniakea",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature13674"
+  },
   "turk2024": {
     "name": "Turk et al. 2024",
     "kind": "paper",
@@ -7491,6 +8158,11 @@
     "kind": "reference",
     "url": "https://www.uu.se/en/news/2019/2019-11-12-first-evidence-of-feathered-polar-dinosaurs-found"
   },
+  "vakulik2006EinsteinCross": {
+    "name": "Vakulik et al. 2006, the Einstein Cross’s time delays",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361:20053574"
+  },
   "valley2002": {
     "name": "Valley et al. 2002",
     "kind": "paper",
@@ -7519,6 +8191,16 @@
     "kind": "paper",
     "url": "https://doi.org/10.7717/peerj.15576",
     "licence": "CC BY 4.0"
+  },
+  "venemans2012Quasar": {
+    "name": "Venemans et al. 2012",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/2041-8205/751/2/L25"
+  },
+  "venemans2020Quasar": {
+    "name": "Venemans et al. 2020",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/abc563"
   },
   "verberkBilton2011": {
     "name": "Verberk & Bilton 2011",
@@ -7628,6 +8310,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.aai8703"
   },
+  "walsh1979": {
+    "name": "Walsh, Carswell & Weymann 1979, the twin quasar",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/279381a0"
+  },
   "wang2007": {
     "name": "Wang et al. 2007",
     "kind": "paper",
@@ -7649,6 +8336,17 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.aan2329",
     "licence": "© The Authors, exclusive licensee AAAS; all rights reserved; cited only"
+  },
+  "wang2021J0313": {
+    "name": "Wang et al. 2021, a quasar at redshift 7.642",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/abd8c6"
+  },
+  "wang2023Uncover": {
+    "name": "Wang et al. 2023",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/acfe07",
+    "licence": "CC BY 4.0"
   },
   "wangBecker2013": {
     "name": "Wang & Becker 2013",
@@ -7715,6 +8413,17 @@
     "name": "Weiss et al. 2018",
     "kind": "paper",
     "url": "https://doi.org/10.1130/G39938.1"
+  },
+  "welch2022Earendel": {
+    "name": "Welch et al. 2022, Earendel",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41586-022-04449-y"
+  },
+  "welch2022EarendelJwst": {
+    "name": "Welch et al. 2022, Earendel with JWST",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/ac9d39",
+    "licence": "CC BY 4.0"
   },
   "wellman2023": {
     "name": "Wellman et al. 2023",
@@ -7831,6 +8540,12 @@
     "url": "https://doi.org/10.1007/s12549-026-00727-z",
     "licence": "CC BY 4.0"
   },
+  "witstok2025Lya": {
+    "name": "Witstok et al. 2025",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41586-025-08779-5",
+    "licence": "CC BY 4.0"
+  },
   "wittonHabib2010": {
     "name": "Witton & Habib 2010",
     "kind": "paper",
@@ -7866,6 +8581,11 @@
     "url": "https://doi.org/10.1126/sciadv.aax6250",
     "licence": "CC BY-NC 4.0 (non-commercial)",
     "nonCommercial": true
+  },
+  "woudt2008Norma": {
+    "name": "Woudt et al. 2008, the Norma Cluster",
+    "kind": "paper",
+    "url": "https://doi.org/10.1111/j.1365-2966.2007.12571.x"
   },
   "wright2008": {
     "name": "Wright et al. 2008",
@@ -7985,6 +8705,11 @@
     "url": "https://doi.org/10.1098/rspb.2026.2108",
     "licence": "CC BY 4.0"
   },
+  "yee1988EinsteinCross": {
+    "name": "Yee 1988, the Einstein Cross resolved",
+    "kind": "paper",
+    "url": "https://ui.adsabs.harvard.edu/abs/1988AJ.....95.1331Y"
+  },
   "yeomans1981": {
     "name": "Yeomans & Kiang 1981",
     "kind": "paper",
@@ -8031,6 +8756,12 @@
     "name": "Zahnle et al. 2015",
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.epsl.2015.06.058"
+  },
+  "zavala2024Ghz2": {
+    "name": "Zavala et al. 2024",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/ad8f38",
+    "licence": "CC BY 4.0"
   },
   "zawaski2020": {
     "name": "Zawaski et al. 2020",

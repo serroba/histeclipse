@@ -17,7 +17,7 @@ it('saves Earth and fossil views and starts a bird journey from the globe', asyn
     },
   };
   let current = parseViewState('ma=700&scale=eons&layers=snowball', new Date()).state;
-  mountJourney(() => current, opener, [feathersFeature], pick);
+  mountJourney({ get: () => current, subscribe: vi.fn() }, opener, [feathersFeature], pick);
   const dialog = () => document.querySelector<HTMLDialogElement>('.journey-page[open]');
   const click = (name: string) =>
     [...document.querySelectorAll<HTMLButtonElement>('.journey-page[open] button')]
@@ -31,9 +31,10 @@ it('saves Earth and fossil views and starts a bird journey from the globe', asyn
   click('Save current view');
   expect(dialog()?.textContent).toContain('Saved Globe · 700 Ma');
   click('Clear journey');
-  expect(dialog()?.textContent).not.toContain('Earth view');
+  expect(dialog()?.querySelectorAll('li')).toHaveLength(0);
+  expect(dialog()?.textContent).toContain('Back to Earth view');
   click('Save current view');
-  click('Earth view');
+  dialog()?.querySelector<HTMLButtonElement>('li button')?.click();
   expect(new URLSearchParams(opened).get('ma')).toBe('700');
 
   current = parseViewState(
@@ -45,7 +46,9 @@ it('saves Earth and fossil views and starts a bird journey from the globe', asyn
     expect(dialog()?.textContent).toContain('Save current view');
   });
   click('Save current view');
-  click('Fossil view');
+  const visits = dialog()?.querySelectorAll<HTMLButtonElement>('li button');
+  expect(visits).toHaveLength(2);
+  visits?.item(1).click();
   expect(new URLSearchParams(opened).get('finds')).toBe('dinosaurs:38613');
   expect(new URLSearchParams(opened).get('projection')).toBe('map');
 

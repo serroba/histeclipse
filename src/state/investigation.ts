@@ -137,3 +137,14 @@ export const investigationParam: Param<Investigation | null> = {
     return [id, view, candidate, Number(minute.toFixed(3)), ...CASES[id].format(value)].join(':');
   },
 };
+
+/** A new investigation stop in browser history and My journey. Scrubbing stays at this stop. */
+export function changedStudy(before: Investigation | null, after: Investigation | null): boolean {
+  return (
+    before?.id !== after?.id ||
+    before?.view !== after?.view ||
+    before?.candidate !== after?.candidate ||
+    before?.chapter !== after?.chapter ||
+    before?.reading !== after?.reading
+  );
+}

@@ -1,5 +1,6 @@
 import { Group, Vector3 } from 'three';
 import type { LayerHost } from '../../globe/layerHost';
+import type { Passage, Way } from '../nebulae';
 
 function ease(t: number) {
   const x = Math.max(0, Math.min(1, t));
@@ -35,56 +36,48 @@ function travel(host: LayerHost, galaxy: Group, target: Vector3) {
   };
 }
 
-export function nebulaFlight(
-  host: LayerHost,
-  galaxy: Group,
-  target: Vector3,
-): (dialog: HTMLDialogElement, field: HTMLElement, ready: Promise<void>) => void {
-  return (dialog, field, ready) => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    dialog.classList.add('neb-arriving');
-    host.container.classList.add('neb-travelling');
-    const path = travel(host, galaxy, target);
-    let frame = 0,
-      finished = false;
-    function finish() {
-      if (finished) return;
-      finished = true;
-      cancelAnimationFrame(frame);
-      path.restore();
+/**
+ * The way between the Milky Way and a nebula, at any point along it: 0 is the map with the
+ * nebula's marker, 1 is inside the nebula. The Galaxy slides past towards the marker while the
+ * nebula's stage grows out of it, so zooming can run the way in either direction and stop
+ * anywhere. The globe's camera and URL never change; at either end the Galaxy is put back.
+ */
+export function nebulaFlight(host: LayerHost, galaxy: Group, target: Vector3): Passage {
+  return (dialog, field): Way => {
+    let path: ReturnType<typeof travel> | null = null;
+    let centre = { x: 0, y: 0 };
+    function settle() {
+      path?.restore();
+      path = null;
       host.container.classList.remove('neb-travelling');
-      dialog.classList.remove('neb-arriving');
       field.style.removeProperty('transform');
-      dialog.removeEventListener('close', finish);
     }
-    dialog.addEventListener('close', finish);
-    void ready.then(() => {
-      if (finished) return;
-      const box = field.getBoundingClientRect();
-      const map = host.container.getBoundingClientRect();
-      let start: number | undefined;
-      function step(now: number) {
-        if (!dialog.open) {
-          finish();
+    return {
+      at(t) {
+        if (t >= 1) {
+          settle();
           return;
         }
-        start ??= now;
-        const t = Math.min(1, (now - start) / 1650);
+        if (!path) {
+          host.container.classList.add('neb-travelling');
+          path = travel(host, galaxy, target);
+          // Where the stage sits untransformed; the way moves it from the marker to there.
+          field.style.removeProperty('transform');
+          const box = field.getBoundingClientRect();
+          centre = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+        }
         const point = path.step(t);
-        const settle = ease((t - 0.42) / 0.58);
-        const x =
-          (map.left + ((1 + point.x) * map.width) / 2 - box.left - box.width / 2) * (1 - settle);
-        const y =
-          (map.top + ((1 - point.y) * map.height) / 2 - box.top - box.height / 2) * (1 - settle);
+        const map = host.container.getBoundingClientRect();
+        const near = ease((t - 0.42) / 0.58);
+        const x = (map.left + ((1 + point.x) * map.width) / 2 - centre.x) * (1 - near);
+        const y = (map.top + ((1 - point.y) * map.height) / 2 - centre.y) * (1 - near);
         const scale = 0.03 + 0.97 * ease(t * t * (2 - t));
         field.style.transform =
           'translate(' + String(x) + 'px,' + String(y) + 'px) scale(' + String(scale) + ')';
         dialog.style.setProperty('--neb-sky', String(ease((t - 0.35) / 0.57)));
         dialog.style.setProperty('--neb-ui', String(ease((t - 0.7) / 0.3)));
-        if (t < 1) frame = requestAnimationFrame(step);
-        else finish();
-      }
-      frame = requestAnimationFrame(step);
-    }, finish);
+      },
+      end: settle,
+    };
   };
 }

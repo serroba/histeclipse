@@ -15,7 +15,7 @@ it('uses real views for each leg and keeps a map on the return trip', () => {
   const card = createMarkerCard();
   document.body.append(card.dialog);
   mountJourney(
-    () => state,
+    { get: () => state, subscribe: vi.fn() },
     {
       anchor: vi.fn(),
       onPick: vi.fn(),
@@ -58,4 +58,16 @@ it('uses real views for each leg and keeps a map on the return trip', () => {
   card.dialog.close();
   expect(picks.at(-1)).toBe('');
   card.dialog.remove();
+});
+
+it('offers the bat as an optional comparison without counting it as a bird stop', () => {
+  const [wings] = birdGuide('flight:archaeopteryx-flight');
+  const [bat] = birdGuide('flight:icaronycteris-gunnelli');
+  expect(wings?.querySelector('strong')?.textContent).toContain('3 of 6');
+  expect(wings?.textContent).toContain('Compare a bat · 51.98 Ma');
+  expect(bat?.getAttribute('aria-label')).toBe('Bird and bat');
+  expect(bat?.querySelectorAll('a[href]').length).toBe(4);
+  expect(bat?.querySelector('button')?.textContent).toContain(
+    'Resume the bird journey at 147.1 Ma',
+  );
 });

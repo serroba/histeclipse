@@ -31,7 +31,7 @@ import { PRESENT_YEAR } from '../time/present';
 import { errorMessage } from '../util/errors';
 import { oneOf, readSlice, writeSlice } from './slice';
 import { DEEP_PARAMS } from './slices/deep';
-import { DISPLAY_PARAMS, parseSite } from './slices/display';
+import { DISPLAY_PARAMS, GALAXY_VIEW, isGalaxyView, parseSite } from './slices/display';
 import { HISTORY_PARAMS } from './slices/history';
 import { SHEETS_PARAMS } from './slices/sheets';
 import { presetWindow } from './timeAxis';
@@ -133,6 +133,11 @@ export function parseViewState(query: string | URLSearchParams, now: Date): Pars
   if (state.ma === null && MOMENT_KEYS.every((key) => !params.has(key))) {
     state = { ...state, yearsWindow: presetWindow('industrial', PRESENT_YEAR) };
   }
+  // The universe's clock among the galaxies reads the age alone (#1950); the distances' scale
+  // belongs to a Cosmic expansion landmark.
+  if (state.cosmos === null && state.cosmicScale !== 'physical')
+    state = { ...state, cosmicScale: 'physical' };
+  if (isGalaxyView(state.cosmos)) state = { ...state, ...GALAXY_VIEW };
   state = withoutStaleInvestigation(state);
   // A link that picks an eclipse turns the eclipses on (#634).
   if (state.selection !== null && !state.layers.has('eclipses')) {

@@ -9,6 +9,7 @@ function setup() {
   const query = vi.fn<(change: (current: string) => string) => void>();
   const investigation = vi.fn<(input: Investigation) => void>();
   const exoplanets = vi.fn();
+  const cosmos = vi.fn();
   const part = mountExplore({
     pick: vi.fn(),
     opener: { anchor: vi.fn(), query },
@@ -18,6 +19,7 @@ function setup() {
     tree: { openTreeAt: vi.fn() },
     investigation,
     exoplanets,
+    cosmos,
   });
   document.body.replaceChildren(part.button, ...part.dialogs);
   const next = (text: string) => {
@@ -25,11 +27,11 @@ function setup() {
     const change = query.mock.lastCall?.[0];
     return new URLSearchParams(change?.('t=2026-01-01T12:00Z&life=mammals:1:2&layers=feathers'));
   };
-  return { part, find: part.discover, next, investigation, exoplanets };
+  return { part, find: part.discover, next, investigation, exoplanets, cosmos };
 }
 
 it('opens every named Explore destination and keeps layers separate from dated journeys', () => {
-  const { part, find, next, exoplanets } = setup();
+  const { part, find, next, exoplanets, cosmos } = setup();
   for (const item of DESTINATIONS) expect(next(item.label).get('explore')).toBe(item.id);
   part.button.click();
   const fossil = next('Tyrannosaurus');
@@ -46,6 +48,10 @@ it('opens every named Explore destination and keeps layers separate from dated j
   expect(find('ozone hole')).toHaveLength(1);
   find('exoplanets')[0]?.open();
   expect(exoplanets).toHaveBeenCalledOnce();
+  find('cosmic expansion')[0]?.open();
+  expect(cosmos).toHaveBeenCalledOnce();
+  find('cosmic web')[0]?.open();
+  expect(cosmos).toHaveBeenLastCalledWith('desi');
 });
 
 it('keeps the return to a fossil on a restored impact and releases it when changing subjects', () => {

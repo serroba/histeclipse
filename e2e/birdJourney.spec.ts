@@ -2,9 +2,35 @@ import { expect, test, openLifeCatalogue, globeRendered, collectProblems } from 
 
 test.use({ reducedMotion: 'reduce' });
 
-test('follow the evidence for living dinosaurs across specimens and living birds @mobile', async ({
+// Each stop, its counter, its address, the loading message, Back and Forward and My journey
+// are in src/features/birdJourneyRoute.dom.test.ts, in under a second (#1922). Here only
+// what needs a browser: the catalogue's button reaching the guide, a real record loading on the
+// flat map, and a page without problems.
+test('the bird journey starts from the Life catalogue and loads its first find @mobile', async ({
   page,
 }) => {
+  const problems = collectProblems(page);
+  await page.goto('./?ma=10&scale=all&layers=&projection=map');
+  await globeRendered(page);
+  await openLifeCatalogue(page);
+  await page.getByRole('button', { name: 'Birds are living dinosaurs' }).click();
+  const guide = page.getByRole('navigation', { name: 'Birds are living dinosaurs' });
+  const card = page.getByTestId('marker-card');
+  await expect(guide).toContainText('1 of 6');
+  await guide.getByText(/Follow the evidence/).click();
+  await expect(card).toContainText('Berlin specimen');
+  await expect(card.locator('.journey-loading')).toHaveCount(0);
+  await expect(page.getByTestId('globe')).toHaveAttribute('data-flat', '1.000');
+  expect(problems).toEqual([]);
+});
+
+// The whole route, against the live site each night: with no tag, CI leaves it to the DOM test;
+// on the phone only.
+test('follow the evidence for living dinosaurs across specimens and living birds', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'the journey is walked on the phone');
   // Six records plus two history restores each redraw Earth on CI's software renderer.
   test.setTimeout(180_000);
   const problems = collectProblems(page);
@@ -81,4 +107,35 @@ test('a newcomer can follow the first clue without opening the controls @mobile'
   await guide.getByRole('button', { name: /Follow the evidence/ }).click();
   await expect(page.getByTestId('marker-card')).toContainText('Berlin specimen');
   await expect(guide.getByRole('button', { name: /Could it fly/ })).toBeVisible();
+});
+
+test('compare a bat and resume the bird journey on the map @mobile', async ({ page }) => {
+  test.slow();
+  await page.goto('./?ma=147.1&scale=all&layers=feathers&projection=map');
+  await globeRendered(page);
+  await page
+    .getByTestId('feather-figure')
+    .locator('[data-find="archaeopteryx-berlin"]')
+    .press('Enter');
+  const card = page.getByTestId('marker-card');
+  const birds = card.getByRole('navigation', { name: 'Birds are living dinosaurs' });
+  await birds.getByText('Could it fly?', { exact: false }).click();
+  await expect(card.locator('.journey-loading')).toHaveCount(0);
+  await birds.getByRole('button', { name: /Compare a bat/ }).click();
+  const bat = card.getByRole('navigation', { name: 'Bird and bat' });
+  await expect(bat.getByRole('link', { name: 'powered flight independently' })).toHaveAttribute(
+    'href',
+    /^https:/,
+  );
+  await expect(card).toContainText('Icaronycteris gunnelli');
+  await expect(card.locator('.journey-loading')).toHaveCount(0);
+  await expect(page).toHaveURL(/ma=51\.98/);
+  await expect(page).toHaveURL(/projection=map/);
+  await bat.getByRole('button', { name: /Resume the bird journey/ }).click();
+  await expect(birds).toContainText('3 of 6');
+  await expect(page).toHaveURL(/ma=147\.1/);
+  await expect(page).toHaveURL(/projection=map/);
+  await birds.getByText(/Visit the impact site/).click();
+  await expect(card).toContainText('Tanis');
+  await expect(card.locator('.journey-loading')).toHaveCount(0);
 });

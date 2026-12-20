@@ -11,6 +11,7 @@ export const comets = layer({
   about:
     'Ten periodic comets at each return JPL has an orbit for (Halley’s thirty, back to 240 BCE; Encke’s since 1786) and their returns to come, to 2200, with fourteen great comets seen once, from Tycho’s of 1577 to Tsuchinshan–ATLAS in 2024; each named, its tail drawn pointing away from the Sun, a tap on a name for its card.',
   spans: ['years'],
+  scales: ['solar'],
   reach:
     'In the years: a comet near each return JPL has an orbit for, half a lap either side (a decade for one seen once); none between, where its place is not known.',
   // A nucleus, its tail streaming away.

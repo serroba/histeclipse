@@ -1,5 +1,9 @@
-import { test, expect, globeRendered, collectProblems } from './support';
+import { atPhoneDensity, test, expect, globeRendered, collectProblems } from './support';
 import { capturePreview } from './capturePreview';
+
+// Canvases sized by the screen's pixel ratio, read back or tapped by position: at the phone's
+// own density here, where a mix-up of CSS and device pixels would show (#1963).
+test.use(atPhoneDensity);
 test('explore native relief around a fossil without changing the shared timeline @mobile', async ({
   page,
   isMobile,

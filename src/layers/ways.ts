@@ -8,6 +8,7 @@ export const ways = layer({
   about:
     'How people lived by region, as archaeologists rated it (ArchaeoGLOBE): foraging, herding, farming, towns.',
   spans: ['years'],
+  scales: ['surface'],
   reach: 'From 10,000 years ago to 1850 CE, rated at ten moments.',
   covers: { years: [-7999, 1850] },
   // A hut with a field before it: how people lived.

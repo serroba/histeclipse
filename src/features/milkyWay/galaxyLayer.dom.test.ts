@@ -54,6 +54,19 @@ describe('the Galaxy in the globe’s own space', () => {
     expect(galaxyOf(scene)?.visible).toBe(false);
   });
 
+  it('before it formed on the universe’s clock, is not drawn, yet the view out there stays its own (#1950)', () => {
+    const { fake, scene, camera, container, frame } = host();
+    const layer = galaxyLayer(fake);
+    camera.position.set(0, 0, 3.6e14);
+    layer.update({ ma: 0, sunKm: SUN_KM, formed: 0 });
+    frame();
+    expect(galaxyOf(scene)?.visible).toBe(false);
+    expect(container.dataset['galactic']).toBe('true');
+    layer.update({ ma: 0, sunKm: SUN_KM, formed: 1 });
+    frame();
+    expect(galaxyOf(scene)?.visible).toBe(true);
+  });
+
   it('shows as the camera leaves the nearby stars, names its parts, and hides the Solar System’s markers', () => {
     const { fake, scene, camera, container, laidOut, frame } = host();
     const layer = galaxyLayer(fake);

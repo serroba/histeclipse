@@ -99,7 +99,7 @@ it('limits sharing to six and keeps the link selectable when clipboard writes fa
   log.clear();
   showJourney(log, [], () => false, false);
   const opened = () => document.querySelector<HTMLDialogElement>('dialog[open]');
-  expect(opened()?.textContent).toContain('Choose a branch');
+  expect(opened()?.textContent).toContain('follow a family tree');
   opened()?.querySelector('button')?.click();
   for (let i = 0; i < 7; i++) log.record(stopAt(state('ma=' + String(i)), String(i)));
   showJourney(log, [], () => false, false);

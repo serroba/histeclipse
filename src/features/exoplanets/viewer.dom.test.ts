@@ -5,7 +5,7 @@ import nearby from '../../../public/data/nearby-stars.json';
 import { holdStar } from '../../ui/starArrival';
 import { createStore } from '../../state/store';
 import { defaultViewState } from '../../state/viewState';
-import { systems } from './catalogue';
+import { references, systems } from './catalogue';
 import type { HipRow } from './profile';
 import { facts } from './evidence';
 import { mountExoplanets } from './index';
@@ -102,6 +102,20 @@ it('navigates between hosts and worlds, moves the clock and releases the scene o
   stage.querySelector<HTMLButtonElement>('.exo-clock button')?.click();
   tick();
   expect(slider.value).not.toBe('0');
+  const link = stage.querySelector<HTMLAnchorElement>('.exo-discovery');
+  expect(link?.target).toBe('_blank');
+  link?.addEventListener('click', (event) => {
+    event.preventDefault();
+  });
+  link?.click();
+  const held = slider.value;
+  tick();
+  expect(slider.value).toBe(held);
+  expect(stage.querySelector('.exo-clock button')?.textContent).toBe('Play');
+  const system = stage.querySelector<HTMLButtonElement>('nav button');
+  system?.focus();
+  system?.click();
+  expect(document.activeElement).toBe(stage.querySelector('nav button'));
   search('HD 10180');
   select.value = '43587';
   select.dispatchEvent(new Event('change'));
@@ -243,6 +257,13 @@ it('renders sourced cards for the complete catalogue without missing-value place
       expect(card.querySelector('h2')?.textContent).toBe(name);
       expect(card.textContent).not.toMatch(/NaN|Infinity|undefined|null/);
       expect(card.textContent).toContain(body === 'star' ? 'Parallax' : 'Discovery · ' + body.year);
+      const discovery = card.querySelector('.exo-discovery');
+      if (body === 'star') expect(discovery).toBeNull();
+      else {
+        const ref = references[body.discovery];
+        expect(discovery?.textContent).toContain(ref?.[0]);
+        expect(discovery?.getAttribute('href')).toBe(ref?.[1]);
+      }
       expect(card.querySelector('details a')?.getAttribute('href')).toMatch(/^https:/);
     }
   }

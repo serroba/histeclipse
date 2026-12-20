@@ -54,7 +54,13 @@ interface Setup {
 }
 
 function setUp(
-  options: { focus?: Focus; start?: GlobeCamera; loaded?: readonly Body[]; tiled?: boolean } = {},
+  options: {
+    focus?: Focus;
+    start?: GlobeCamera;
+    loaded?: readonly Body[];
+    tiled?: boolean;
+    lessMotion?: boolean;
+  } = {},
 ): Setup {
   const positions = new Map<Body, Vector3>([
     ['earth', new Vector3()],
@@ -92,6 +98,7 @@ function setUp(
     focus: options.focus ?? 'earth',
     start: options.start ?? { target: { latitude: 0, longitude: 0 }, distance: 3 },
     tiled: options.tiled ?? false,
+    lessMotion: () => options.lessMotion ?? false,
   });
   return { rig, camera, controls, container, positions, loaded, state, frames };
 }
@@ -114,6 +121,29 @@ describe('the camera rig', () => {
     expect(controls.enabled).toBe(true);
     expect(controls.enablePan).toBe(false);
     expect(controls.minDistance).toBeCloseTo(1.05);
+  });
+
+  it('keeps the observable universe in reach in the years and the Milky Way in deep time', () => {
+    const { rig, camera, controls } = setUp();
+    const site = { target: { latitude: 43.1, longitude: -97.4 }, distance: 3 };
+    rig.place(site);
+    expect(controls.maxDistance).toBe(2.6e20);
+    rig.zoomTo(2.6e20);
+    settle(rig);
+    expect(camera.position.length() / 2.6e20).toBeCloseTo(1, 12);
+    rig.setDeepTime(true);
+    rig.place(site);
+    expect(controls.maxDistance).toBe(5e14);
+    rig.zoomTo(3.3e19);
+    rig.setDeepTime(false);
+    settle(rig);
+    expect(camera.position.length() / 3.3e19).toBeCloseTo(1, 12);
+    expect(controls.maxDistance).toBe(2.6e20);
+    const heard: GlobeCamera[] = [];
+    rig.onChange((state) => heard.push(state));
+    camera.position.set(2.6e20 * (1 + Number.EPSILON), 0, 0);
+    controls.emit('change');
+    expect(heard.at(-1)?.distance).toBe(2.6e20);
   });
 
   it('discards drag inertia before a flight or instant landing without publishing the overshoot', () => {
@@ -192,6 +222,51 @@ describe('the camera rig', () => {
     expect(Math.abs(camera.position.clone().normalize().x)).toBeLessThan(1e-6);
     controls.emit('change');
     expect(container.dataset['distance']).toBe('3.00');
+  });
+
+  it('Given less motion asked for, When the view glides to a stop, Then it lands on the first frame', () => {
+    const { rig, camera } = setUp({ lessMotion: true });
+    rig.place({ target: { latitude: 0, longitude: 0 }, distance: 1.5 });
+    rig.glideTo({ target: { latitude: 0, longitude: 90 }, distance: 3 });
+    rig.step(performance.now());
+    expect(camera.position.length()).toBeCloseTo(3);
+    expect(Math.abs(camera.position.clone().normalize().x)).toBeLessThan(1e-6);
+    // Landed: the next frame leaves it where it is.
+    const landed = camera.position.clone();
+    rig.step(performance.now() + 16);
+    expect(camera.position.distanceTo(landed)).toBeLessThan(1e-9);
+  });
+
+  it('Given less motion asked for, When the globe turns to a place and zooms in, Then both land on the first frame; not asked, they are still on their way', () => {
+    for (const lessMotion of [true, false]) {
+      const { rig, camera } = setUp({ lessMotion });
+      rig.place({ target: { latitude: 0, longitude: 0 }, distance: 3 });
+      rig.flyTo({ latitude: 0, longitude: 90 });
+      rig.zoomTo(2);
+      const now = performance.now();
+      rig.step(now);
+      rig.step(now + 16);
+      const facing = Math.abs(camera.position.clone().normalize().x);
+      if (lessMotion) {
+        expect(facing).toBeLessThan(1e-6);
+        expect(camera.position.length()).toBeCloseTo(2);
+      } else {
+        expect(facing).toBeGreaterThan(0.5);
+        expect(camera.position.length()).toBeGreaterThan(2.9);
+      }
+    }
+  });
+
+  it('Given less motion asked for, When another body is asked for, Then the camera is there on the first frame', () => {
+    const { rig, camera, container } = setUp({ lessMotion: true });
+    rig.place({ target: { latitude: 0, longitude: 0 }, distance: 3 });
+    rig.setFocus('sun');
+    rig.step(performance.now());
+    expect(container.dataset['framed']).toBe('sun');
+    expect(camera.position.distanceTo(new Vector3(0, 0, -23_000))).toBeCloseTo(
+      4 * BODY_RADIUS.sun,
+      3,
+    );
   });
 
   it('Given a camera around the Moon, When Back names another, Then it is placed at once', () => {

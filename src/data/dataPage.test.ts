@@ -111,6 +111,8 @@ describe('the data page', () => {
 
   it('builds from the site’s own data, every source by its name in the registry', () => {
     const served = servedDataPage(process.cwd());
+    expect(served).toContain('https://serroba.github.io/histeclipse-universe/releases/');
+    expect(served).toContain('https://doi.org/10.3847/1538-4357/adbf1b');
     const rows = served.match(/<tr id="/g) ?? [];
     expect(rows.length).toBeGreaterThan(80);
     const sources =

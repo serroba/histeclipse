@@ -1,5 +1,9 @@
-import { collectProblems, expect, globeRendered, test } from './support';
+import { atPhoneDensity, collectProblems, expect, globeRendered, test } from './support';
 import { capturePreview } from './capturePreview';
+
+// Canvases sized by the screen's pixel ratio, read back or tapped by position: at the phone's
+// own density here, where a mix-up of CSS and device pixels would show (#1963).
+test.use(atPhoneDensity);
 
 test('switching geography keeps the bat family, timeline and evidence in place @mobile', async ({
   page,

@@ -18,6 +18,7 @@ from histeclipse_pipeline.carbon_budget import fetch_carbon_budget
 from histeclipse_pipeline.catalog import write_lunar_catalog, write_solar_catalog
 from histeclipse_pipeline.cenogrid import fetch_cenogrid
 from histeclipse_pipeline.cesm import fetch_cesm
+from histeclipse_pipeline.cmb_sky import fetch_cmb_sky
 from histeclipse_pipeline.comets import fetch_comets
 from histeclipse_pipeline.core_profiles import write_profiles
 from histeclipse_pipeline.crater_skin import fetch_crater_skin
@@ -97,6 +98,14 @@ from histeclipse_pipeline.moon_relief_tiles import fetch_moon_relief_tiles
 from histeclipse_pipeline.natural_forcing import fetch_natural_forcing
 from histeclipse_pipeline.near_earth import fetch_near_earth
 from histeclipse_pipeline.nearby_stars import fetch_nearby_stars
+from histeclipse_pipeline.nebula_budget import REPOSITORY, budget
+from histeclipse_pipeline.nebula_pillars import SOURCE as PILLARS_SOURCE
+from histeclipse_pipeline.nebula_pillars import write_pillars
+from histeclipse_pipeline.nebula_stars import CATALOGUE as STARS_CATALOGUE
+from histeclipse_pipeline.nebula_stars import IMAGES as STARS_IMAGES
+from histeclipse_pipeline.nebula_stars import stars_json
+from histeclipse_pipeline.nebula_store import Remote, ensure, fetch
+from histeclipse_pipeline.nebula_store import sources as nebula_sources
 from histeclipse_pipeline.ocean_currents import fetch_ocean_currents
 from histeclipse_pipeline.ocean_deep import fetch_ocean_deep
 from histeclipse_pipeline.ocean_heat import fetch_ocean_heat
@@ -660,6 +669,12 @@ def ice_skin(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Write the snowball ice's skin close up: CC0 snow and ice, packed (public/textures)."""
     side = fetch_ice_skin(args.out, Path(".cache/ice-skin"))
     return _say(f"wrote the ice skin, {side} pixels a side, to {args.out}")
+
+
+def cmb_sky(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the sphere of the oldest light: Planck's microwave background map, as a texture."""
+    width = fetch_cmb_sky(args.out, Path(".cache/planck"))
+    return _say(f"wrote the microwave background, {width} pixels wide, to {args.out}")
 
 
 def crater_skin(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1249,6 +1264,43 @@ def telescope_pictures(args: Arguments) -> int:  # pragma: no cover - needs netw
     return _say(f"wrote {count} telescope pictures to {args.out}")
 
 
+def nebula_fetch(args: Arguments) -> int:  # pragma: no cover - needs the NAS and the network
+    """Bring each nebula source (or the ``--only`` one) into the cache, checked, and to the NAS."""
+    cache = args.kernels.parent / "nebulae"
+    chosen = [each for each in nebula_sources() if args.only in {None, each.id}]
+    if not chosen:
+        return _fail(f"no nebula source is called {args.only}")
+    remote = Remote()
+    for source in chosen:
+        _ = ensure(source, cache, remote, sync=True)
+    return _say(f"{len(chosen)} nebula sources whole in {cache} and on the NAS")
+
+
+def nebula_pillars(args: Arguments) -> int:  # pragma: no cover - needs the NAS or the network
+    """Sample the Pillars' points from STScI's print model, fetched through the nebula store."""
+    count = write_pillars(fetch(PILLARS_SOURCE, args.kernels.parent / "nebulae"), args.out)
+    return _say(f"wrote {count} Pillars points to {args.out}")
+
+
+def nebula_stars(args: Arguments) -> int:  # pragma: no cover - needs the NAS or the network
+    """Place the 2MASS stars on the nebulae's images, fetched through the nebula store."""
+    cache = args.kernels.parent / "nebulae"
+    text, counts = stars_json(fetch(STARS_IMAGES, cache), fetch(STARS_CATALOGUE, cache))
+    _ = args.out.write_text(text)
+    placed = ", ".join(f"{field} {count}" for field, count in counts.items())
+    return _say(f"wrote the stars of the nebula fields ({placed}) to {args.out}")
+
+
+def nebula_sizes(_: Arguments) -> int:
+    """Report the nebulae's data in the site per nebula; fail above the feature's budget."""
+    found = budget(REPOSITORY)
+    if not found.within:
+        return _fail(
+            found.report() + "\nover the budget: put the largest files in a release (#1901)"
+        )
+    return _say(found.report())
+
+
 COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
     # name: (handler, help, --out help or None when the command takes no --out)
     "fetch-ephemeris": (fetch_ephemeris, "download DE441 excerpts from JPL", None),
@@ -1516,6 +1568,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         ice_skin,
         "write the snowball ice's skin close up: CC0 snow and ice textures, packed",
         "output folder (public/textures)",
+    ),
+    "cmb-sky": (
+        cmb_sky,
+        "write the sphere of the oldest light: Planck's microwave background map, as a texture",
+        "output file (public/textures/cmb-planck.webp)",
     ),
     "crater-skin": (
         crater_skin,
@@ -1942,6 +1999,26 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         "download ESO's pictures of the Milky Way's black hole (CC BY 4.0) for its card",
         "the web app's public directory",
     ),
+    "nebula-fetch": (
+        nebula_fetch,
+        "bring the nebulae's raw sources into .cache/nebulae, checked, and to the NAS",
+        None,
+    ),
+    "nebula-pillars": (
+        nebula_pillars,
+        "sample the Pillars of Creation's points from STScI's model",
+        "output file (src/features/nebulae/pillars.b64)",
+    ),
+    "nebula-stars": (
+        nebula_stars,
+        "place 2MASS stars on the nebulae's release images",
+        "output JSON file (src/features/nebulae/sources.json)",
+    ),
+    "nebula-sizes": (
+        nebula_sizes,
+        "report the nebulae's data in the site, and fail above its budget",
+        None,
+    ),
     "telescope-pictures": (
         telescope_pictures,
         "download the space telescopes' famous pictures (ESA, CC BY 4.0) for their cards",
@@ -1982,6 +2059,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "--only",
                 default=None,
                 help="make only the map with this stem (planets/mars-height)",
+            )
+        if name == "nebula-fetch":
+            _ = command.add_argument(
+                "--only", default=None, help="fetch only this source (nasa-images)"
             )
         if name == "moon-orbits":
             _ = command.add_argument(

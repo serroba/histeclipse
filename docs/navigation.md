@@ -407,3 +407,62 @@ restores **Fit this topic**.
 When an index choice changes the view, Back restores the list, selected row and scroll
 position. Forward returns to the view. The list stays local to the page. A fresh link
 opens the view directly. `e2e/catalogue.spec.ts` exercises these paths on desktop and mobile.
+
+## 17. Retrace a journey across Earth and the historical skies (#1869)
+
+Open **Explore → My journey** on the globe, or **My journey** beside a historical
+investigation’s clock. Opening the list pauses the investigation. The return button
+names the current view when it can be saved. Choosing an earlier stop opens it directly.
+Browser Back and Forward retrace that change.
+
+- Start from **Age of dinosaurs**, find T. rex, turn on Temperature and visit Chicxulub.
+  The map, the find, its habitat and the impact are separate stops. The map remembers
+  the last camera and age. A shared map keeps the dinosaur route available.
+- Search for **Herod** and compare the two eclipses. Scrub the night, then switch to
+  **Days to Passover**. The night remembers its minute and alignment. The timeline
+  remembers the day, event durations and changes to the Passover dates.
+- Search for **VAT 4956**. The Babylon comparison remembers the selected year, Nisannu
+  reading, minute from sunset and tablet marks. A visit to a chapter of the diary
+  returns to that chapter. Reopening a comparison leaves playback paused.
+
+My journey collects a visit when leaving a stop, opening the list or leaving the page.
+Moving the camera or scrubbing changes that visit. Choose **Save current view** to keep
+a moment before moving on. The last 24 stops stay in this tab. **Clear journey** removes
+the local list. Shared stops appear separately. Select up to six local stops to create
+a link in visit order. Existing Life links still work. A historical stop includes only
+the investigation settings. The app reconstructs its public observing site. Search text,
+personal locations and unselected stops stay out of the link.
+
+The comparisons reopen with their usual framing. Manual sky pans, the tracked body,
+speed, direction, the impact animation's elapsed time and paper reading position are
+outside the saved view. The cross-subject routes are in `e2e/sharedJourney.spec.ts`.
+
+## 18. Follow a study into the simulator and back (#1869, #1872)
+
+Search for **Impact craters**, open **Connections**, choose **Find path** and enter
+**dinosaurs**. The five stops include two papers. On a phone, **Tools** reveals the
+search field and graph views. **Expand details** makes space for the selected
+study. Collapse it to use the camera buttons again. Opening a citation, expanding
+the inspector or using Tools pauses the path.
+
+At **Mass extinctions**, choose **See in simulator**. This opens the general
+extinctions view at 251.9 Ma. Use **← Connections 3 / 5 · Mass extinctions** in the
+evidence panel or on Earth to resume the same step. Browser Back also returns to
+the graph when the visit created a history entry. Forward revisits the simulator.
+The graph keeps its camera, expanded text, reading position and source button.
+Playback stays paused.
+
+The return uses the graph already in this page. Reloading a simulator link opens
+the simulator directly, without the graph or the search text. External publications
+open separately. Browser coverage is in `e2e/connections.spec.ts`.
+
+## 19. Read a planet's discovery paper (#1868, #1871, #1872)
+
+From the Milky Way choose **Nearby systems**, a host star and a planet. The planet's
+card links to its **Discovery paper** when the catalogue lists one. The link opens
+in a new tab. Reading evidence pauses the orbital clock. Back in the original tab,
+choose **System** to see that same moment across all the orbits. **Play** continues
+from there. The orbital offset belongs to this open system and resets on reload.
+
+The test in `e2e/exoplanets.spec.ts` uses HD 10180 c and intercepts the publication
+URL locally to check the tab handoff independently of the external archive.

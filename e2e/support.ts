@@ -1,7 +1,14 @@
 import { installVirtualDisplay } from './virtualDisplay';
 /** Steps shared by the end-to-end features, and the test they run in. */
 
-import { expect, test as base, type Locator, type Page, type Request } from '@playwright/test';
+import {
+  devices,
+  expect,
+  test as base,
+  type Locator,
+  type Page,
+  type Request,
+} from '@playwright/test';
 
 export { expect };
 
@@ -49,6 +56,23 @@ export interface DisplayOptions {
   readonly firstVisitTour: boolean;
 }
 
+/** The pixel density of the phone the mobile project emulates (playwright.config.ts). */
+const PHONE_DENSITY = devices['Pixel 7'].deviceScaleFactor;
+
+/**
+ * The phone at its own pixel density, for a file whose subject is drawing at the screen's density:
+ * a canvas sized by devicePixelRatio, read back or tapped by position, where a mix-up of CSS and
+ * device pixels can't show at 1. The phone project otherwise draws at 1 (#1963); desktop stays at 1.
+ */
+export const atPhoneDensity = {
+  deviceScaleFactor: async (
+    { isMobile }: { isMobile: boolean },
+    use: (density: number) => Promise<void>,
+  ): Promise<void> => {
+    await use(isMobile ? PHONE_DENSITY : 1);
+  },
+};
+
 /**
  * Playwright's test, with the display's refresh rate as a project option: a 120 Hz project
  * runs the features with frames at that rate, as a fast Mac or phone gives them.
@@ -89,12 +113,24 @@ export function collectProblems(page: Page): string[] {
   page.on('requestfinished', (request) => loaded.add(request.url()));
   // A test's own page.goto drops what the page it leaves was still fetching: on the live site,
   // slower than a local server, a texture can still be on its way (#1447). Not the page's fault.
-  // Counted at each new document's request; the app's own changes of address make none.
+  // Counted at each new document's request; the app's own changes of address make none. Until
+  // the new document arrives the page being left still runs, and what it asks for then is its
+  // own: the deep-time test left as the plate boundaries' index came in, and the frame the old
+  // page then asked for was dropped on the new one's arrival, counted as the new page's.
   let documents = 0;
+  let leaving = false;
   const askedOn = new WeakMap<Request, number>();
   page.on('request', (request) => {
-    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) documents += 1;
-    askedOn.set(request, documents);
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) {
+      documents += 1;
+      leaving = true;
+      askedOn.set(request, documents);
+      return;
+    }
+    askedOn.set(request, leaving ? documents - 1 : documents);
+  });
+  page.on('framenavigated', (frame) => {
+    if (frame === page.mainFrame()) leaving = false;
   });
   page.on('requestfailed', (request) => {
     const url = request.url();
@@ -146,6 +182,30 @@ export function watchLoads(page: Page): { settled: () => Promise<void> } {
         .toBeGreaterThanOrEqual(500);
     },
   };
+}
+
+/**
+ * Wait for the link's camera to come to rest within `within` degrees of a place. A glide can end
+ * a hundredth of a degree off its target (37.9691, 23.7410 for Athens on one CI run, #1958), so a
+ * check after one doesn't read the coordinates to the digit (#1966).
+ */
+export async function expectCameraAt(
+  page: Page,
+  lat: number,
+  lon: number,
+  within = 0.05,
+): Promise<void> {
+  await expect
+    .poll(
+      () => {
+        const [at = NaN, along = NaN] = (new URL(page.url()).searchParams.get('cam') ?? '')
+          .split(',')
+          .map(Number);
+        return Math.abs(at - lat) < within && Math.abs(along - lon) < within;
+      },
+      { message: `the camera within ${String(within)}° of ${String(lat)}, ${String(lon)}` },
+    )
+    .toBe(true);
 }
 
 export async function globeRendered(page: Page): Promise<void> {

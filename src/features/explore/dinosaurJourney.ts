@@ -1,19 +1,17 @@
 /** The fossil map, a find and the impact on the same globe (#1866). Each is a possible start. */
 import {
   CHICXULUB,
-  DINOSAUR_MAP,
   destinationAnchor,
   TYRANNOSAURUS,
   type Destination,
 } from '../../explore/destinations';
-import { showsFrame } from '../../explore/frame';
 import type { ViewOpener } from '../../explore/open';
 import { storyless } from '../../explore/storyless';
 import type { ViewState } from '../../state/viewState';
 import { anchorQuery } from '../../text/anchors';
 import { element } from '../../ui/dom';
 import { setText } from '../../util/pageWrites';
-import { visitLife } from '../lifeJourney';
+import { stops } from '../../explore/dinosaurStops';
 import type { FitLine } from './fitLine';
 import { journeyEvidence } from './journeyEvidence';
 import './dinosaurJourney.css';
@@ -46,34 +44,6 @@ function backLabel(): string | null {
   const label =
     origin.stop === 'map' ? 'dinosaur map' : origin.stop === 'rex' ? 'fossil · T. rex' : 'fossil';
   return '← Back to ' + label + ' · ' + String(origin.ma) + ' Ma';
-}
-
-function onMap(state: ViewState) {
-  return (
-    state.explore === DINOSAUR_MAP.id &&
-    state.view === 'free' &&
-    state.lineages === null &&
-    state.tree === null &&
-    state.layers.has('fossils') &&
-    showsFrame(state, DINOSAUR_MAP.frame)
-  );
-}
-
-function stops(state: ViewState) {
-  const after = state.explore === CHICXULUB.id;
-  const earth = state.mode === 'globe' && state.focus === 'earth' && state.deepScale === 'all';
-  const map = earth && onMap(state);
-  const before = state.explore === TYRANNOSAURUS.id || map;
-  // The Tyrannosaurus site is recorded in the 70 Ma bin (5 Myr intervals).
-  const atFossil =
-    before &&
-    earth &&
-    state.layers.has('fossils') &&
-    state.finds?.group === 'dinosaurs' &&
-    state.ma !== null &&
-    Math.round(state.ma / 5) * 5 === 70;
-  const atImpact = after && earth && state.layers.has('extinctions') && state.ma === 66;
-  return { before, after, atFossil, atImpact, atMap: map && !atFossil };
 }
 
 function originOf(state: ViewState, { atMap, atFossil }: ReturnType<typeof stops>): Origin | null {
@@ -111,7 +81,6 @@ export function dinosaurJourney(
   function open(destination: Destination): boolean {
     if (destination !== TYRANNOSAURUS && destination !== CHICXULUB) return false;
     opener.query((current) => arrive(current, destination, stories));
-    visitLife(destination === CHICXULUB ? 'Chicxulub' : 'Tyrannosaurus');
     return true;
   }
 
@@ -119,7 +88,6 @@ export function dinosaurJourney(
   const cue = element('span');
   const climate = action('Temperature', () => {
     opener.query(temperature);
-    visitLife('Dinosaur habitat');
   });
   let origin: Origin | null = null;
   const impact = action('Chicxulub impact · 66 Ma →', () => {

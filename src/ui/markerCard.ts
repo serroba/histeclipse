@@ -29,7 +29,7 @@ export interface MarkerCardContent {
   readonly note?: string;
   /** Something to do with it, such as playing an impact: the card closes first, to show it. */
   readonly action?: { readonly label: string; readonly run: () => void };
-  /** A few next views (#731), each saying where it goes: the card closes first. */
+  /** A few next views (#731), each saying where it goes. */
   readonly related?: readonly RelatedStep[];
 }
 
@@ -50,6 +50,8 @@ export interface CardModel {
 
 /** A next view from a card: what it is, where it goes (and any change of time), and going. */
 export interface RelatedStep {
+  /** Another find replaces this one in the same reader once its layer loads. */
+  readonly evidenceLayer?: string;
   readonly label: string;
   readonly explain: string;
   readonly run: () => void;
@@ -104,7 +106,7 @@ export function cardPicture(image?: CardImage): HTMLElement[] {
 }
 
 /** Related (#731): each next view, and where it goes. */
-function relatedList(steps: readonly RelatedStep[], close: () => void): HTMLElement {
+function relatedList(steps: readonly RelatedStep[], card: MarkerCard): HTMLElement {
   return element(
     'section',
     { class: 'marker-card-related', 'aria-label': 'Related' },
@@ -116,8 +118,7 @@ function relatedList(steps: readonly RelatedStep[], close: () => void): HTMLElem
       ...steps.map((step) => {
         const go = element('button', { type: 'button' }, step.label);
         go.addEventListener('click', () => {
-          close();
-          step.run();
+          followRelated(card, step);
         });
         return element('li', {}, go, element('span', {}, ...citedText(step.explain)));
       }),
@@ -283,11 +284,58 @@ function cardShell() {
   });
   return { dialog, title, body, viewer };
 }
+function followRelated(card: MarkerCard, step: RelatedStep) {
+  if (step.evidenceLayer !== undefined) {
+    const status = element(
+      'p',
+      { role: 'status', class: 'journey-loading', 'data-layer': step.evidenceLayer },
+      'Loading evidence…',
+    );
+    const restore = element(
+      'button',
+      { type: 'button', class: 'marker-card-action' },
+      'Return to previous fossil',
+    );
+    restore.addEventListener(
+      'click',
+      () => {
+        window.history.back();
+      },
+      { once: true },
+    );
+    card.show({
+      title: step.label,
+      fossilAge: 'Fossil evidence',
+      facts: [],
+      links: [],
+      guide: [element('p', {}, ...citedText(step.explain)), status, restore],
+    });
+  } else card.dialog.close();
+  step.run();
+}
+
+function continuesReader(
+  dialog: HTMLDialogElement,
+  body: HTMLElement,
+  guide: readonly HTMLElement[],
+) {
+  if (!dialog.open) return false;
+  if (dialog.hasAttribute('data-restoring-find')) {
+    dialog.removeAttribute('data-restoring-find');
+    return true;
+  }
+  return (
+    guide.some((node) => node.matches('.journey-loading[data-layer]')) ||
+    body.querySelector('.journey-loading[data-layer]') !== null ||
+    (guide.length > 0 && body.querySelector('nav[data-stop]') !== null)
+  );
+}
+
 export function createMarkerCard(): MarkerCard {
   const { dialog, title, body, viewer } = cardShell();
   const models = modelSlot(dialog);
   const reader = fossilReader(dialog, body);
-  return {
+  const card: MarkerCard = {
     dialog,
     show({
       title: text,
@@ -305,8 +353,7 @@ export function createMarkerCard(): MarkerCard {
     }) {
       // Another card starts at its top; the same one again (its picture loaded) stays put.
       const another = title.textContent !== text;
-      const continuing =
-        dialog.open && guide.length > 0 && body.querySelector('nav[data-stop]') !== null;
+      const continuing = continuesReader(dialog, body, guide);
       reader(fossilAge, another && !continuing, Boolean(related?.length));
       title.textContent = text;
       body.replaceChildren(
@@ -326,13 +373,7 @@ export function createMarkerCard(): MarkerCard {
                 dialog.close();
               }),
             ]),
-        ...(related === undefined || related.length === 0
-          ? []
-          : [
-              relatedList(related, () => {
-                dialog.close();
-              }),
-            ]),
+        ...(related === undefined || related.length === 0 ? [] : [relatedList(related, card)]),
         ...cardLinks(links),
       );
       if (another || !dialog.open) {
@@ -340,7 +381,12 @@ export function createMarkerCard(): MarkerCard {
         body.scrollTop = 0;
       }
       if (!dialog.open) dialog.showModal();
+      if (continuing && another) {
+        title.tabIndex = -1;
+        title.focus({ preventScroll: true });
+      }
       models.draw();
     },
   };
+  return card;
 }

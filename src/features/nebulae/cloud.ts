@@ -1,3 +1,4 @@
+import { hh47, sn1987a } from './outflows';
 import { anchor, position, reference } from './fieldStars';
 import type { Nebula } from './catalogue';
 
@@ -56,7 +57,7 @@ function particles(capacity: number) {
   };
 }
 
-type Field = ReturnType<typeof particles>;
+export type Field = ReturnType<typeof particles>;
 
 // Uniform area samples of the STScI sculpture. The fourth channel encodes
 // synthetic illumination from a fixed direction, not density or temperature.
@@ -240,11 +241,13 @@ const budget = {
   carina: 183000 + 183000 / 4,
   lagoon: 108000 + 96000 + 4,
   pillars: 192000,
+  hh47: 162000,
+  sn1987a: 178000,
 };
 export async function volume(id: Nebula['id']): Promise<Cloud> {
   const field = particles(budget[id]);
   if (id === 'pillars') pillars(field, (await import('./pillars.b64?raw')).default);
-  else ({ carina, lagoon })[id](field);
+  else ({ carina, lagoon, hh47, sn1987a })[id](field);
   const result = field.finish();
   if (id === 'pillars') alignPillars(result);
   return result;

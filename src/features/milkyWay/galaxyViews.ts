@@ -8,6 +8,7 @@
 
 import { J2000_TO_GALACTIC } from '../../astro/galactic';
 import { apply, transpose, type Matrix3, type Vector3 } from '../../astro/matrix';
+import { equatorial } from '../../globe/galaxyProjection';
 import type { GlobeCamera } from '../../state/viewState';
 
 /** Earth radii in a light-year. */
@@ -52,4 +53,26 @@ export function towardsCentre(earthFixedToJ2000: Matrix3): GlobeCamera {
     40_000,
     earthFixedToJ2000,
   );
+}
+
+/** A place to look at from beyond: a galaxy, a quasar. */
+export interface Target {
+  readonly ra: number;
+  readonly dec: number;
+  readonly distanceMly: number;
+  /** How far beyond it the camera stands, Mly. */
+  readonly standOff: number;
+}
+
+/** From just beyond the target, look back through it toward Earth. At this scale
+ * the two positions are distinct on screen. */
+export function targetCamera(width: number, target: Target, turned: Matrix3): GlobeCamera {
+  const { ra, dec, distanceMly, standOff } = target;
+  // Keep the galaxy beside home on a wide display, above it on a phone.
+  const offset = Math.min(0.21, (0.165 * standOff) / distanceMly);
+  const axis =
+    width < 740
+      ? equatorial(ra, dec - (offset * 180) / Math.PI, 1)
+      : equatorial(ra, dec, 1).addScaledVector(equatorial(ra + 90, 0, 1), -offset);
+  return cameraAlong([axis.x, axis.y, axis.z], (distanceMly + standOff) * 1e6, turned);
 }

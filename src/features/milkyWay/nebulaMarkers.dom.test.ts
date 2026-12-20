@@ -17,13 +17,15 @@ it('recovers the NASA field coordinates and distances through the galaxy placeme
     [159.2458333, -58.6166667, 7600],
     [274.7007083, -13.8072306, 6500],
     [270.9041667, -24.3866667, 4000],
+    [126.4366667, -51.0575, 1470],
+    [83.86679167, -69.26994444, 163000],
   ];
   nebulae.forEach((item, i) => {
     const [x, y, z] = modelToJ2000(nebulaPosition(item).toArray(), sunInModel(0), [0, 0, 0]);
     const d = Math.hypot(x, y, z);
     expect((360 + (Math.atan2(y, x) * 180) / Math.PI) % 360).toBeCloseTo(Number(fields[i]?.[0]), 5);
     expect((Math.asin(z / d) * 180) / Math.PI).toBeCloseTo(Number(fields[i]?.[1]), 5);
-    expect(d / 9460730472580.8).toBeCloseTo(Number(fields[i]?.[2]), 1);
+    expect(d / 9460730472580.8).toBeCloseTo(Number(fields[i]?.[2]), item.id === 'sn1987a' ? 0 : 1);
   });
 });
 
@@ -63,7 +65,7 @@ function setup() {
   };
 }
 
-it('projects all three targets, keeps mobile labels apart and hides them in other epochs and behind the camera', () => {
+it('projects four Galactic targets, keeps mobile labels apart and hides them in other epochs and behind the camera', () => {
   const { host, galaxy, frame } = setup();
   let enabled = true;
   nebulaMarkers(host, galaxy, () => enabled);
@@ -76,47 +78,50 @@ it('projects all three targets, keeps mobile labels apart and hides them in othe
     Object.defineProperty(host.container, 'clientWidth', { value: width });
     frame();
     const pins = host.container.querySelectorAll<HTMLButtonElement>('.neb-pin:not([hidden])');
-    expect(pins).toHaveLength(3);
-    expect(new Set([...pins].map((p) => p.style.transform)).size).toBe(3);
+    expect(pins).toHaveLength(4);
+    expect(host.container.querySelector('[data-nebula="sn1987a"]')).toBeNull();
+    expect(new Set([...pins].map((p) => p.style.transform)).size).toBe(4);
   }
   host.camera.rotateY(Math.PI);
   host.camera.updateMatrixWorld();
   frame();
-  expect(host.container.querySelectorAll('.neb-pin[hidden]')).toHaveLength(3);
+  expect(host.container.querySelectorAll('.neb-pin[hidden]')).toHaveLength(4);
   enabled = false;
   frame();
   expect(layer?.hidden).toBe(true);
 });
 
-it.each(['finish', 'cancel'])(
-  'restores both layers and the original camera after %s',
-  async (outcome) => {
+it.each(['inside', 'ended'])(
+  'moves the Galaxy along the way and restores both layers and the camera once %s',
+  (outcome) => {
     const { host, galaxy, stars } = setup();
     const eye = host.camera.position.clone();
-    const frames = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(1);
     const dialog = document.createElement('dialog');
     const field = document.createElement('div');
     document.body.append(dialog);
     dialog.append(field);
-    dialog.showModal();
-    nebulaFlight(host, galaxy, new Vector3(1e13, 1e12, 0))(dialog, field, Promise.resolve());
-    await Promise.resolve();
-    const tick = (time: number) => frames.mock.calls.at(-1)?.[0](time);
-    tick(0);
-    tick(825);
-    expect(galaxy.parent?.position.length()).toBeGreaterThan(1e13);
+    const way = nebulaFlight(host, galaxy, new Vector3(1e13, 1e12, 0))(dialog, field);
+    way.at(0);
+    expect(galaxy.parent?.position.length()).toBeLessThan(1);
+    way.at(0.5);
+    expect(galaxy.parent?.position.length()).toBeGreaterThan(1e12);
+    expect(host.container.classList.contains('neb-travelling')).toBe(true);
     expect(field.style.transform).toContain('scale(');
-    if (outcome === 'finish') tick(1650);
-    else dialog.close();
+    expect(Number(dialog.style.getPropertyValue('--neb-sky'))).toBeGreaterThan(0);
+    // Back towards the map, then out again: the same way both directions.
+    way.at(0.2);
+    way.at(0.6);
+    if (outcome === 'inside') way.at(1);
+    else way.end();
     expect(galaxy.parent).toBe(host.scene);
     expect(stars.parent).toBe(host.scene);
     expect(host.camera.position).toEqual(eye);
-    expect(dialog.classList.contains('neb-arriving')).toBe(false);
+    expect(host.container.classList.contains('neb-travelling')).toBe(false);
     expect(field.style.transform).toBe('');
   },
 );
 
-it('opens the selected field immediately with reduced motion and releases the viewer on Back', async () => {
+it('opens the selected field immediately with reduced motion and releases the viewer on Escape', async () => {
   const { host, galaxy, frame } = setup();
   vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
   vi.spyOn(HTMLImageElement.prototype, 'decode').mockRejectedValue(new Error('offline'));
@@ -126,8 +131,8 @@ it('opens the selected field immediately with reduced motion and releases the vi
   await vi.dynamicImportSettled();
   const dialog = document.querySelector('dialog');
   expect(dialog?.querySelector('h2')?.textContent).toBe('Lagoon Nebula');
-  expect(dialog?.classList.contains('neb-arriving')).toBe(false);
+  expect(dialog?.classList.contains('neb-passage')).toBe(false);
   expect(galaxy.parent).toBe(host.scene);
-  dialog?.querySelector('header button')?.dispatchEvent(new MouseEvent('click'));
+  dialog?.dispatchEvent(new Event('cancel', { cancelable: true }));
   expect(document.querySelector('dialog')).toBeNull();
 });

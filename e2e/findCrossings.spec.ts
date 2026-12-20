@@ -54,7 +54,7 @@ test('Compare limbs across ages and return to the original cursor @mobile', asyn
   await expect(card).toContainText('Eight digits');
 });
 
-test('Back restores the feather evidence when wing data is unavailable @mobile', async ({
+test('The reader restores the feather evidence when wing data is unavailable @mobile', async ({
   page,
 }) => {
   await page.route('**/data/flight.json', (route) =>
@@ -70,7 +70,8 @@ test('Back restores the feather evidence when wing data is unavailable @mobile',
   const failed = page.waitForResponse('**/data/flight.json');
   await card.getByRole('button', { name: /Could Archaeopteryx/ }).click();
   await failed;
-  await page.goBack();
+  await expect(card.getByRole('status')).toContainText('Could not load Flight');
+  await card.getByRole('button', { name: 'Return to previous fossil' }).click();
   await expect(card).toContainText('Berlin specimen');
 });
 
@@ -108,4 +109,81 @@ test('A dated visit to Blue Beach and Back within the same story @mobile @accept
   await page.goBack();
   await expect(page).toHaveURL(/ma=361\.1/);
   await expect(card).toContainText('Eight digits');
+});
+
+test('follow the impact boundary into Hell Creek and resume the bird journey @mobile', async ({
+  page,
+}) => {
+  test.slow();
+  await page.goto('./?ma=66&scale=all&layers=dinosaurs&projection=map');
+  await globeRendered(page);
+  await page.getByTestId('dinosaur-figure').locator('[data-find="tanis-spring"]').press('Enter');
+  const card = page.getByTestId('marker-card');
+  const follow = async (name: RegExp) => {
+    await card.getByRole('button', { name: 'Related', exact: true }).click();
+    await card.getByRole('button', { name }).click();
+  };
+  await expect(card).toContainText('4 of 6');
+  await card.getByRole('button', { name: 'Expand evidence' }).click();
+  await card.evaluate((dialog) => {
+    dialog.addEventListener('close', () => {
+      dialog.setAttribute('data-closed', 'yes');
+    });
+  });
+  await follow(/How close to the impact/);
+  await expect(card).toContainText('A horn 13 cm');
+  await expect(card.getByRole('link', { name: /Lyson/ }).first()).toBeVisible();
+  await expect(page).toHaveURL(/ma=66(&|$)/);
+  await follow(/whole skull/);
+  await expect(card).toContainText('Triceratops through');
+  await expect(page).toHaveURL(/ma=69\.1/);
+  await follow(/A young dinosaur/);
+  await expect(card).toContainText('Growing up Tyrannosaurus');
+  await expect(card).toContainText('Nanotyrannus');
+  await expect(card).not.toHaveAttribute('data-closed', 'yes');
+  await expect(card.getByRole('button', { name: 'Collapse' })).toBeVisible();
+  await expect(card.getByRole('heading', { name: 'Growing up Tyrannosaurus' })).toBeFocused();
+  await expect(page).toHaveURL(/projection=map/);
+  await expect(page).toHaveURL(/ma=69\.1/);
+  await page.goBack();
+  await expect(card).toContainText('Triceratops through');
+  await expect(card).not.toHaveAttribute('data-closed', 'yes');
+  await expect(card.getByRole('button', { name: 'Collapse' })).toBeVisible();
+  await follow(/How late do horned/);
+  await follow(/season of the impact/);
+  await expect(card).toContainText('4 of 6');
+  await expect(page).toHaveURL(/ma=66(&|$)/);
+  await expect(card.getByRole('button', { name: /Look for birds/ })).toBeVisible();
+});
+
+test('closing while a related fossil loads prevents a late reopening @mobile', async ({ page }) => {
+  test.slow();
+  let release: () => void = () => undefined;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/data/flight.json*', async (route) => {
+    await gate;
+    await route.continue();
+  });
+  await page.goto('./?ma=147.1&scale=all&layers=feathers');
+  await globeRendered(page);
+  const card = page.getByTestId('marker-card');
+  await page
+    .getByTestId('feather-figure')
+    .locator('[data-find="archaeopteryx-berlin"]')
+    .press('Enter');
+  try {
+    await card.getByRole('button', { name: /Could Archaeopteryx/ }).click();
+    await expect(card.getByRole('status')).toContainText('Loading evidence');
+    await expect(card).toContainText('three other Archaeopteryx specimens');
+    await card.getByRole('button', { name: 'Resume' }).click();
+    await expect(card).toBeHidden();
+  } finally {
+    release();
+  }
+  await expect(
+    page.getByTestId('flight-figure').locator('[data-find="archaeopteryx-flight"]'),
+  ).toBeAttached();
+  await expect(card).toBeHidden();
 });

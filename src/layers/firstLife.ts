@@ -9,6 +9,7 @@ export const firstLife = layer({
     'The earliest traces of life, from graphite in a 4.1-billion-year-old zircon, through Isua, Nuvvuagittuq and Akilia, the Pilbara’s stromatolites, “microfossils” and hot springs and Barberton’s mats, to Pongola, the Tumbiana, the withdrawn 2.7-billion-year biomarkers and the whiff of oxygen before the Great Oxidation. Nearly every one is argued. Each find is marked where it lies today, since no plate model reaches this far back, coloured by the kind of evidence it offers, its outline dashed where it is disputed and hollow where it was withdrawn. Tap one for what its paper says, and what its critics say.',
   // Its finds are older than every plate model: all of Earth's history only.
   spans: ['eons'],
+  scales: ['surface'],
   // The Strelley Pool reef, about 3,430 million years ago.
   arrive: { ma: 3430, label: 'Strelley Pool' },
   reach: 'Finds from 4,100 to 2,495 million years ago.',

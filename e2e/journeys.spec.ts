@@ -121,9 +121,16 @@ test('arriving at Ancient Australia fits the bar to its time; a swipe slides it,
     await expect(fit).toBeHidden();
   });
   await test.step('When they swipe the bar sideways, towards today', async () => {
+    // A quarter of the track: the 48-million-year window slides about 12 million years, leaving
+    // the moment, 24 million years in, inside it. Sized from the track rather than in pixels,
+    // as the browser divides a wheel's pixels by the screen's density: two 60 px swipes slid
+    // the window 13 million years at a phone's density but 35 at one pixel per point, taking
+    // the moment out of it.
     const track = bar.locator('.deep-track');
+    const box = await track.boundingBox();
+    if (box === null) throw new Error('no track');
     await track.hover();
-    for (let swipe = 0; swipe < 2; swipe += 1) await page.mouse.wheel(60, 0);
+    await page.mouse.wheel(box.width / 4, 0);
   });
   await test.step('Then the window slides, its width kept, the moment kept, and Fit is offered', async () => {
     await expect(page).not.toHaveURL(/dw=124,76/);
@@ -391,6 +398,10 @@ test('a rail at the side shows how far out the view is, and that the planets are
   const rail = page.getByRole('group', { name: 'Zoom' });
   const globe = page.getByTestId('globe');
   await test.step('Given Earth on the globe', async () => {
+    // A track too short for its names hides them (#979, #980), and then there is no name to
+    // tap beside. Pixel 7's 839 px leave the rail just enough room on a Mac's fonts but not on
+    // Linux's taller ones, so this phone is a common taller one.
+    if (info.project.name === 'mobile') await page.setViewportSize({ width: 412, height: 915 });
     await page.goto('./?t=2024-04-08T18:17&cam=20,0,4.5');
     await globeRendered(page);
   });
@@ -404,6 +415,7 @@ test('a rail at the side shows how far out the view is, and that the planets are
   await test.step('When they tap Planets (on a touch screen, the track beside its name)', async () => {
     const stop = rail.getByRole('button', { name: 'Zoom to The inner planets, around the Sun' });
     if (info.project.name === 'mobile') {
+      await expect(page.locator('.zoom-track')).not.toHaveAttribute('data-crowded');
       const name = await stop.boundingBox();
       const track = await page.getByRole('slider', { name: 'Distance' }).boundingBox();
       if (name === null || track === null) throw new Error('no rail');
@@ -450,7 +462,10 @@ test('with the Sun in focus, the rail measures from the Sun and leads back to Ea
   });
   await test.step('Then the rail names the Sun’s stops and reads from the Sun', async () => {
     await expect(rail.getByRole('button', { name: 'Zoom to The whole Sun' })).toBeAttached();
-    await expect(rail.getByRole('button', { name: 'Zoom to Out to Saturn' })).toBeAttached();
+    // Smaller screens thin out the closest labels. The stop remains on the slider.
+    await expect(
+      rail.getByRole('button', { name: 'Zoom to Out to Saturn', includeHidden: true }),
+    ).toBeAttached();
     await expect(page.getByTestId('zoom-readout')).toHaveText('2,800,000 km');
     await expect(page.getByRole('slider', { name: 'Distance' })).toHaveAttribute(
       'aria-valuetext',
@@ -731,6 +746,7 @@ test.describe('a first visit from Sydney', () => {
   test('a link with its own view still opens where it points', async ({ page }) => {
     await page.goto('./?t=2024-04-08T18:17&cam=20,0,4.5');
     await globeRendered(page);
+    // A while for anything that would move the camera to do so: the link's view must stay.
     await page.waitForTimeout(1500);
     await expect(page).toHaveURL(/cam=20\.0000,0\.0000,4\.50/);
   });
@@ -739,6 +755,7 @@ test.describe('a first visit from Sydney', () => {
 test('a first visit from a browser in UTC keeps the usual first view', async ({ page }) => {
   await page.goto('./?t=2024-04-08T18:17');
   await globeRendered(page);
+  // A while for anything that would move the camera to do so: the first view must stay.
   await page.waitForTimeout(1500);
   await expect(page).toHaveURL(/cam=20\.0000,0\.0000,/);
 });
@@ -1085,7 +1102,9 @@ test('with the comets on, Halley’s is where it was in 1986, its tail away from
     // room beside Earth's, was left out with some systems' fonts (#1459). In August it is clear
     // of the others' names on a desktop and on a phone.
     await page.goto('./?t=1066-08-20T12:00&cam=0,80,2400&focus=sun&layers=comets');
-    await names.getByRole('button', { name: 'Halley', exact: true }).click();
+    // Its name is picked from the keyboard here: a tap is tested in 1986, and in 1066 the name
+    // can lie under the zoom rail's farthest stops with Linux's fonts (#1924).
+    await names.getByRole('button', { name: 'Halley', exact: true }).press('Enter');
     await expect(page.getByRole('dialog')).toContainText('1066');
   });
   expect(problems).toEqual([]);
@@ -1183,11 +1202,12 @@ test('a link to a moon frames the moon, even when its orbits arrive after the pl
   });
   await test.step('Then, once the orbits are in, the camera is at Titan, not Earth', async () => {
     await expect(globe).toHaveAttribute('data-framed', 'titan', { timeout: 30_000 });
-    // And where the link put it: over Titan's north pole, 3 radii out (#373). The camera reports
-    // itself once placed, and the address follows within half a second: check after that.
+    // And where the link put it: over Titan's north pole, 3 radii out (#373). The link's own
+    // "90,0,3" becomes "90.0000,0.0000,3.00" only once the camera reports itself placed.
     await expect(globe).toHaveAttribute('data-distance', '3.00');
-    await page.waitForTimeout(1500);
-    expect(new URL(page.url()).searchParams.get('cam')).toBe('90.0000,0.0000,3.00');
+    await expect
+      .poll(() => new URL(page.url()).searchParams.get('cam'))
+      .toBe('90.0000,0.0000,3.00');
   });
   expect(problems).toEqual([]);
 });

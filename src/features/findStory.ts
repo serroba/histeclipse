@@ -208,7 +208,7 @@ function loadingMessage<Find, Id extends string>(
   if (failed) {
     context.deepTime.reportStory?.(parts.layer, null);
     const notice = document.querySelector(
-      '.bird-guide[data-stop^="' + parts.layer + ':"] + .journey-loading',
+      `.bird-guide[data-stop^="${parts.layer}:"] + .journey-loading, .journey-loading[data-layer="${parts.layer}"]`,
     );
     if (notice && notice.textContent !== parts.failed) notice.textContent = parts.failed;
   }

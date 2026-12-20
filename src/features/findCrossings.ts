@@ -79,8 +79,74 @@ const enamel: Stop = {
   centre: '36.9,-100.34',
 };
 
-type Crossing = readonly [Stop, Stop, string, string, ('elsewhere' | 'dated')?];
+const tanis: Stop = {
+  layer: 'dinosaurs',
+  story: 'The dinosaurs',
+  pick: 'dinosaur:tanis-spring',
+  ma: 66,
+  centre: '51.76,-79.1',
+};
+const horn: Stop = {
+  ...tanis,
+  pick: 'dinosaur:hell-creek-last-horn',
+  centre: '51.3,-80.66',
+};
+const skulls: Stop = {
+  ...tanis,
+  pick: 'dinosaur:triceratops-hell-creek',
+  ma: 69.1,
+  centre: '54.6,-78.96',
+};
+const growth: Stop = {
+  ...skulls,
+  pick: 'dinosaur:tyrannosaurus-hell-creek-juveniles',
+  centre: '52.13,-77.27',
+};
+
+type Crossing = readonly [Stop, Stop, string, string, ('elsewhere' | 'dated' | 'maastrichtian')?];
 const crossings: Crossing[] = [
+  [
+    tanis,
+    horn,
+    'How close to the impact layer do we find dinosaurs?',
+    'In Montana, a [brow horn](lyson2011) lay at most 13 cm below the boundary. That distance tells us the order of events, but how much time passed is uncertain. The map marks the region.',
+    'dated',
+  ],
+  [
+    horn,
+    tanis,
+    'How do we know the season of the impact?',
+    'At Tanis, growth in fish bones gives a seasonal clue. Both cards use the 66 Ma boundary as a time marker. The horn could be older.',
+    'dated',
+  ],
+  [
+    horn,
+    skulls,
+    'What can a whole skull tell us?',
+    'Compare this horn with [more than 50 Triceratops skulls](scannella2014) from different layers of Hell Creek. The isolated horn is identified only to the family.',
+    'dated',
+  ],
+  [
+    skulls,
+    horn,
+    'How late do horned dinosaurs appear in the rocks?',
+    'A [single horn](lyson2011) lies just below the impact boundary. Its position alone cannot tell us how many horned dinosaurs were still alive.',
+    'dated',
+  ],
+  [
+    skulls,
+    growth,
+    'A young dinosaur or a different species?',
+    'Compare the skull study with [two disputed tyrannosaur specimens](woodward2020). Their broad age ranges overlap, but we cannot tell whether these animals met.',
+    'maastrichtian',
+  ],
+  [
+    growth,
+    skulls,
+    'How did Triceratops skulls change?',
+    'Compare individual growth with [changes across rock layers](scannella2014). The two studies share a broad age range, so the fossils could be millions of years apart.',
+    'maastrichtian',
+  ],
   [
     grasses,
     teeth,
@@ -192,12 +258,20 @@ export function findQuestions(
     // Crayssac’s Early Tithonian interval (PBDB 94549, flight/mesozoicFinds).
     // The five-million-year marker radius alone cannot establish overlap.
     if (kind === 'elsewhere' && (now === null || now < 145.06 || now > 149.2)) return [];
-    const keep = now !== null && (kind === 'dated' ? now === to.ma : Math.abs(now - to.ma) <= 5);
+    // Both Hell Creek studies use the same 72.2–66 Ma interval, centred on 69.1 Ma.
+    const keep =
+      now !== null &&
+      (kind === 'maastrichtian'
+        ? now >= 66 && now <= 72.2
+        : kind === 'dated'
+          ? now === to.ma
+          : Math.abs(now - to.ma) <= 5);
     const ma = keep ? now : to.ma;
     const when = keep ? 'Stay at' : 'Go to';
     return [
       {
         label,
+        evidenceLayer: to.layer,
         explain: `${reason} ${to.story} · ${when} ${String(ma)} Ma.`,
         run: () => {
           go({ from, to, ma });

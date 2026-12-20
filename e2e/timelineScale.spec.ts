@@ -1,0 +1,70 @@
+// The time follows the view's scale (#1916): the date and Earth's history beside Earth, no time
+// out in the Solar System unless something there moves with the date, and among the galaxies
+// the universe's age in place of the date.
+
+import type { Page } from '@playwright/test';
+import { collectProblems, expect, globeRendered, test } from './support';
+
+/** Fly to a stop on the zoom rail: on a touch screen its names are labels, the keys reach them. */
+async function goTo(page: Page, title: string): Promise<void> {
+  await page
+    .getByRole('group', { name: 'Zoom' })
+    .getByRole('button', { name: `Zoom to ${title}` })
+    .press('Enter');
+}
+
+test('flying out, the date goes with Earth, the universe’s age shows among the galaxies, and back at Earth the date is whole again (#1916) @acceptance @mobile', async ({
+  page,
+}) => {
+  test.slow();
+  const problems = collectProblems(page);
+  const bottom = page.locator('.bottom');
+  const date = page.locator('.hud > .hud-when').first();
+  const cosmic = page.locator('.hud-cosmic');
+  const year = page.getByLabel('Year', { exact: true });
+  await test.step('Given Earth in 1986, its spans beside the years', async () => {
+    await page.goto('./?t=1986-02-09T12:00&cam=20,0,4.5');
+    await globeRendered(page);
+    await expect(bottom).toHaveAttribute('data-shape', 'full');
+    await expect(page.locator('.holocene-bar > .time-scale')).toBeVisible();
+    await expect(date).toContainText('9 February 1986');
+  });
+  await test.step('When they go out to the planets, Then no date shows', async () => {
+    await goTo(page, 'The inner planets, around the Sun');
+    await expect(bottom).toHaveAttribute('data-shape', 'none', { timeout: 45_000 });
+    await expect(bottom).toBeHidden();
+    await expect(date).toBeHidden();
+    await expect(page).toHaveURL(/t=1986-02-09T12:00/);
+  });
+  await test.step('When they go out of the Milky Way, Then the header gives the universe’s age', async () => {
+    await goTo(page, 'Out of the Milky Way, our Galaxy');
+    await expect(cosmic).toBeVisible({ timeout: 45_000 });
+    await expect(cosmic).toContainText('13.8 billion years since the Big Bang');
+    await expect(cosmic.getByRole('link', { name: 'Planck' })).toBeVisible();
+    await expect(date).toBeHidden();
+  });
+  await test.step('When they come back to Earth, Then the date and spans are back, on the same day', async () => {
+    await goTo(page, 'The whole Earth');
+    await expect(bottom).toHaveAttribute('data-shape', 'full', { timeout: 45_000 });
+    await expect(cosmic).toBeHidden();
+    await expect(date).toContainText('9 February 1986');
+    await expect(year).toHaveValue('1986');
+  });
+  expect(problems).toEqual([]);
+});
+
+test('with the comets on, the planets keep the date, without Earth’s history (#1916) @mobile', async ({
+  page,
+}) => {
+  test.slow();
+  const problems = collectProblems(page);
+  const bottom = page.locator('.bottom');
+  await page.goto('./?t=1986-02-09T12:00&cam=20,0,4.5&layers=comets');
+  await globeRendered(page);
+  await goTo(page, 'The inner planets, around the Sun');
+  await expect(bottom).toHaveAttribute('data-shape', 'plain', { timeout: 45_000 });
+  await expect(page.getByLabel('Year', { exact: true })).toHaveValue('1986');
+  await expect(page.locator('.holocene-bar > .time-scale')).toBeHidden();
+  await expect(page.locator('.hud > .hud-when').first()).toContainText('9 February 1986');
+  expect(problems).toEqual([]);
+});

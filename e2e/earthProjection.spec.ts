@@ -3,10 +3,6 @@ import { capturePreview } from './capturePreview';
 import { collectProblems, expect, globeCentre, globeRendered, test } from './support';
 import { press } from './touch';
 
-// Keep the phone layout and touch controls at one pixel per CSS pixel. These
-// journeys check position and time, not texture resolution on software WebGL.
-test.use({ deviceScaleFactor: 1 });
-
 function projection(page: Page) {
   const controls = page.getByRole('group', { name: 'Earth projection' });
   return {

@@ -20,6 +20,7 @@ import { subjectsIn, type Subject } from '../../explore/subjects';
 import type { Discovery } from '../../explore/discoveries';
 import type { Layer, Span } from '../../state/viewState';
 import { citedText } from '../../ui/citedText';
+import { journeyButton } from '../lifeJourney';
 import { element } from '../../ui/dom';
 import { uiIcon } from '../../ui/icons';
 import { wireCatalogue } from './catalogue';
@@ -204,9 +205,9 @@ function panelElements(topics: HTMLElement) {
   const index = element('button', { type: 'button', class: 'explore-index' }, 'A–Z index');
   const search = element(
     'button',
-    { type: 'button', class: 'explore-search' },
+    { type: 'button', class: 'explore-search', title: 'Search' },
     uiIcon('search', 16),
-    'Search',
+    element('span', { class: 'visually-hidden' }, 'Search'),
   );
   const dialog = element(
     'dialog',
@@ -220,6 +221,10 @@ function panelElements(topics: HTMLElement) {
       { class: 'famous-header' },
       element('h2', { id: 'explore-title' }, 'Explore'),
       index,
+      journeyButton(() => {
+        dialog.close();
+        button.focus();
+      }),
       search,
       close,
     ),

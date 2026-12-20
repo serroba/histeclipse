@@ -34,6 +34,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline cenogrid` | write the Cenozoic benthic isotope record, thinned (CENOGRID, CC BY 4.0) | `public/data/cenogrid` | `doi.org`<br>`doi.pangaea.de` | none |
 | `histeclipse-pipeline cesm` | write a second model's surface temperature every 10 Myr since 250 Ma (CESM) | `public/data/cesm` | `doi.org`<br>`zenodo.org` | none |
 | `histeclipse-pipeline check-pins` | report which living files (updated in place upstream) no longer match their pins | `a report, for the weekly check-pins issue` | nothing | none |
+| `histeclipse-pipeline cmb-sky` | write the sphere of the oldest light: Planck's microwave background map, as a texture | `public/textures/cmb-planck.webp` | `irsa.ipac.caltech.edu` | none |
 | `histeclipse-pipeline co2-archive` | write CO2 estimates by method from the Paleo-CO2 Data Archive (CC BY 4.0) | `public/data/air-co2-archive.json` | `doi.org`<br>`zenodo.org` | none |
 | `histeclipse-pipeline comets` | take each comet's orbit at each return (Halley's back to 240 BCE) from JPL Horizons | `public/data/comets.json`<br>`test-vectors/comets.json` | `ssd.jpl.nasa.gov` | none |
 | `histeclipse-pipeline core-profiles` | write five cores' measured lead-210 and caesium-137 profiles (CC BY 3.0 and 4.0) | `public/data/core-profiles.json` | `doi.pangaea.de` | none |
@@ -103,6 +104,10 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline natural-forcing` | write solar irradiance (CMIP6, Steinhilber 2012) and volcanic sulfur (eVolv2k v4) | `public/data/natural-forcing` | `cloud.iaa.es`<br>`doi.org`<br>`doi.pangaea.de`<br>`github.com`<br>`www.ncei.noaa.gov`<br>`www.solarisheppa.kit.edu` | none |
 | `histeclipse-pipeline near-earth` | fit Apophis, Bennu and Ryugu piece by piece, as their close passes turn their orbits | `public/data/near-earth.json`<br>`test-vectors/near-earth.json` | `ssd.jpl.nasa.gov` | none |
 | `histeclipse-pipeline nearby-stars` | write the Hipparcos stars with well-measured distances, to draw them in 3D round the Sun | `public/data/nearby-stars.json` | `heasarc.gsfc.nasa.gov` | none |
+| `histeclipse-pipeline nebula-fetch` | bring the nebulae's raw sources, pinned in `nebula_manifests/`, into `.cache/nebulae` from the NAS or their URLs, each file checked, and keep the NAS's copy whole | `data-pipeline/.cache/nebulae` | `assets.science.nasa.gov` | none |
+| `histeclipse-pipeline nebula-pillars` | sample the Pillars of Creation's points from STScI's print model, fetched through the nebula store | `src/features/nebulae/pillars.b64` | `assets.science.nasa.gov` | none |
+| `histeclipse-pipeline nebula-sizes` | report the nebulae's data in the site, per nebula, and fail above its 100 MB budget | nothing | nothing | none |
+| `histeclipse-pipeline nebula-stars` | place 2MASS stars on the nebulae's release images, both fetched through the nebula store | `src/features/nebulae/sources.json` | `assets.science.nasa.gov` | none |
 | `histeclipse-pipeline ocean-currents` | write the ocean's currents near the surface and at 1,500 m each month since 1940 (IAP) | `public/data/ocean-currents` | `doi.org`<br>`www.ocean.iap.ac.cn` | none |
 | `histeclipse-pipeline ocean-deep` | write the deep ocean's temperature at 2,000-5,000 m each year since 1940 (IAP v4.2) | `public/data/ocean-temperature` | nothing | none |
 | `histeclipse-pipeline ocean-heat` | write ocean heat content since 1955 (IAP, NCEI) and the heat inventory ([IGCC 2025](https://doi.org/10.5281/zenodo.21494229)) | `public/data/ocean-heat` | `doi.org`<br>`www.ncei.noaa.gov`<br>`www.ocean.iap.ac.cn`<br>`zenodo.org` | none |

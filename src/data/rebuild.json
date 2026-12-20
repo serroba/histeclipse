@@ -66,6 +66,26 @@
       "writes": ["public/data/nearby-stars.json"],
       "fetches": ["heasarc.gsfc.nasa.gov"]
     },
+    "histeclipse-pipeline nebula-fetch": {
+      "what": "bring the nebulae's raw sources, pinned in `nebula_manifests/`, into `.cache/nebulae` from the NAS or their URLs, each file checked, and keep the NAS's copy whole",
+      "writes": ["data-pipeline/.cache/nebulae"],
+      "fetches": ["assets.science.nasa.gov"]
+    },
+    "histeclipse-pipeline nebula-pillars": {
+      "what": "sample the Pillars of Creation's points from STScI's print model, fetched through the nebula store",
+      "writes": ["src/features/nebulae/pillars.b64"],
+      "fetches": ["assets.science.nasa.gov"]
+    },
+    "histeclipse-pipeline nebula-sizes": {
+      "what": "report the nebulae's data in the site, per nebula, and fail above its 100 MB budget",
+      "writes": [],
+      "fetches": []
+    },
+    "histeclipse-pipeline nebula-stars": {
+      "what": "place 2MASS stars on the nebulae's release images, both fetched through the nebula store",
+      "writes": ["src/features/nebulae/sources.json"],
+      "fetches": ["assets.science.nasa.gov"]
+    },
     "histeclipse-pipeline ohm-borders": {
       "what": "write OpenHistoricalMap's country borders, one file per century",
       "writes": ["public/data/ohm"],
@@ -320,6 +340,11 @@
       "what": "write the snowball ice's skin close up: CC0 snow and ice textures, packed",
       "writes": ["public/textures/ice-skin-detail.webp", "public/textures/ice-skin-normals.webp"],
       "fetches": ["ambientcg.com", "dl.polyhaven.org"]
+    },
+    "histeclipse-pipeline cmb-sky": {
+      "what": "write the sphere of the oldest light: Planck's microwave background map, as a texture",
+      "writes": ["public/textures/cmb-planck.webp"],
+      "fetches": ["irsa.ipac.caltech.edu"]
     },
     "histeclipse-pipeline crater-skin": {
       "what": "write Chicxulub's crater close up: CC0 rock and ground textures, packed",

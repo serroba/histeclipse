@@ -37,7 +37,8 @@ def measure(run: dict, jobs: list[dict]) -> dict | None:
     aggregate = next((job for job in jobs if job["name"] == "CI OK"), None)
     if aggregate is None or aggregate["conclusion"] != "success":
         return None
-    required = [job for job in jobs if job["name"] not in {"CI metrics", "Folders touched (report only)"}]
+    reports = {"CI metrics", "Folders touched (report only)", "Tests near their limit (report only)"}
+    required = [job for job in jobs if job["name"] not in reports]
     # Selective PRs are a different cohort: skipped browser jobs must not look like fast runs.
     if any(job.get("conclusion") != "success" for job in required
            if "balanced acceptance" in job["name"] or job["name"] == GPU_JOB):

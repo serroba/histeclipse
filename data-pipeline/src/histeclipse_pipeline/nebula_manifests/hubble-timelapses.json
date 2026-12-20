@@ -1,0 +1,44 @@
+{
+  "source": "hubble-timelapses",
+  "title": "Hubble time-lapses of the HH 47 jet and the SN 1987A ring",
+  "page": "https://science.nasa.gov/asset/hubble/time-lapse-of-hh-47-jet/",
+  "credit": "NASA and the partners each release names, as given per file",
+  "licence": "NASA images and media guidelines (https://www.nasa.gov/nasa-brand-center/images-and-media/): generally not under copyright in the United States; credit NASA and the partners each release names. Assumed non-commercial use with credit, as the site's own terms are.",
+  "pin": "The release MP4s, 2011 (HH 47) and 2017 (SN 1987A)",
+  "files": [
+    {
+      "name": "hh47.mp4",
+      "url": "https://assets.science.nasa.gov/content/dam/science/missions/hubble/releases/2011/08/STScI-01EVSKV11VNM43VETHKX9TKPRS.mp4",
+      "sha256": "68d9c05ca29a94dcd96b79b530a85e149a3a3a911575af4aacb116916642acc2",
+      "size": 441643,
+      "accessed": "2026-12-19",
+      "exact": true,
+      "credit": "NASA, ESA, P. Hartigan (Rice University) and G. Bacon (STScI)"
+    },
+    {
+      "name": "hh47.html",
+      "url": "https://science.nasa.gov/asset/hubble/time-lapse-of-hh-47-jet/",
+      "sha256": "0ce65327e351248ada0e9455f81625ef9914d10060bf921a1584dcb59934a09a",
+      "size": 374552,
+      "accessed": "2026-12-19",
+      "exact": false
+    },
+    {
+      "name": "sn1987a.mp4",
+      "url": "https://assets.science.nasa.gov/content/dam/science/missions/hubble/releases/2017/02/STScI-01EVSG6RZPNR3X26QR62ZCRBKX.mp4",
+      "sha256": "c30e7dbe1041ffb9420e37771a824d6b02c33d23cfcc7369162ede9e0523c84a",
+      "size": 1137881,
+      "accessed": "2026-12-19",
+      "exact": true,
+      "credit": "NASA, ESA, Robert Kirshner (CfA, Moore Foundation) and Peter Challis (CfA)"
+    },
+    {
+      "name": "sn1987a.html",
+      "url": "https://science.nasa.gov/asset/hubble/hubble-chronicles-brightening-of-ring-around-an-exploded-star-annotated/",
+      "sha256": "5b9eca0db5840dd836d6810ec5d1e9dca818b4c97ea86dd5d248538254a973e9",
+      "size": 338981,
+      "accessed": "2026-12-19",
+      "exact": false
+    }
+  ]
+}

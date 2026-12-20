@@ -115,6 +115,7 @@ const GROUPS: Partial<Record<Passage['kind'], string>> = {
   mission: 'spacecraft',
   telescope: 'telescopes',
   extinction: 'extinctions',
+  'deep-sky': 'milkyWay',
 };
 
 function groups(graph: Graph, passages: readonly Passage[]) {

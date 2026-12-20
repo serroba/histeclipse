@@ -8,6 +8,7 @@ export const plates = layer({
   about:
     'A second reconstruction’s continents, outlined over the first, and where its plates met: ridges, subduction zones and transforms.',
   spans: ['ice', 'all', 'eons'],
+  scales: ['surface'],
   reach: 'Back to 1,800 million years ago.',
   covers: { oldestMa: 1800 },
   // A globe split by a plate boundary.

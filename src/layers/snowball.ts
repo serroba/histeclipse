@@ -8,6 +8,7 @@ export const snowball = layer({
   about:
     'The Cryogenian’s snowball glaciations, marked where the rocks record them as the plates had them then; play slows as each begins and ends, and each can be watched in its own time, the ice spreading from the poles and melting back. Tap one for how it began, how long it lasted, how it ended, and what is argued.',
   spans: ['eons'],
+  scales: ['surface'],
   // The first, as it began.
   arrive: { ma: 717.5, label: 'the Sturtian' },
   reach: 'Two glaciations, 717 to 635 million years ago.',

@@ -43,6 +43,14 @@ export interface GalaxyInput {
    * Galaxy's names are left out, the stars kept round about. */
   readonly atCentre?: boolean;
   readonly nebulae?: boolean;
+  /** How much of the Galaxy had formed on the universe's clock, 0 to 1 (#1950): its drawing
+   * fades with it, while the view out here stays the Galaxy's, the planets left behind. */
+  readonly formed?: number;
+}
+
+/** How much of the Galaxy had formed: all of it unless the universe's clock says otherwise. */
+function formedOf(input: GalaxyInput | null): number {
+  return input?.formed ?? 1;
 }
 
 /** Each population's colour, linear RGB, and how bright its points are drawn. */
@@ -157,14 +165,23 @@ export const galaxyLayer: LayerFactory<GalaxyInput | null> = (host) => {
   });
   const galactic = galacticView(host);
   let input: GalaxyInput | null = null;
-  nebulaMarkers(host, group, () => input?.nebulae === true);
+  nebulaMarkers(
+    host,
+    group,
+    () => input?.nebulae === true && host.camera.position.length() <= 5e14,
+  );
   let placedMa: number | null = null;
   let shown = -1;
+  let beyond = false;
 
   /** How much shows at this camera, the patterns as far as their time allows; the names. */
   function fade(): void {
-    const now = input === null ? 0 : galaxyShown(host.camera.position.length());
-    if (now === shown) return;
+    const distance = host.camera.position.length();
+    const base = input === null ? 0 : galaxyShown(distance);
+    const far = base > 0 && distance > 5e14;
+    const now = base * Math.min(1, Math.max(0, (2e15 - distance) / 1.5e15)) * formedOf(input);
+    if (now === shown && far === beyond) return;
+    beyond = far;
     shown = now;
     // A deep-time scrub changes the age even at Earth scale. Only position
     // the stars when they enter view, using the latest age on that frame.
@@ -175,14 +192,14 @@ export const galaxyLayer: LayerFactory<GalaxyInput | null> = (host) => {
       patterns.place(all);
     }
     group.visible = now > 0;
-    galactic(now >= 0.9);
+    galactic(base >= 0.9);
     old.material.opacity = now;
     glow.material.opacity = now * 0.8;
     glow.visible = input?.atCentre !== true;
     patterns.material.opacity = now * (input === null ? 0 : patternsShown(input.ma));
     // Named once all but whole in view.
     labels.show(
-      input === null || now < 0.9 || input.atCentre === true
+      input === null || far || now < 0.9 || input.atCentre === true
         ? null
         : galaxyNames(input.ma, patternsShown(input.ma) > 0.5),
       group.matrix,

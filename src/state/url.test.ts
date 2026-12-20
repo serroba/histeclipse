@@ -1,4 +1,5 @@
 import { GROWTH_MODELS } from '../deepTime/growth';
+import { EARLY_STAGE_IDS } from '../deepTime/beforeLight';
 import { COOLING_MODELS } from '../deepTime/cooling';
 import { THEIA_MODELS } from '../deepTime/theia';
 import { HUMAN_SPECIES } from '../data/humanClaims';
@@ -56,6 +57,74 @@ const date = (year: number, month: number, day: number, calendar: Calendar) =>
   calendarDateOf(astronomicalYear(year), month, day, calendar);
 
 describe('parseViewState', () => {
+  it('round-trips a cosmic age and landmark separately from the Earth view', () => {
+    const { state, warnings } = parseViewState(
+      'ma=70&cam=1,2,5&cosmos=jades-gs-z14-0&ageGyr=0.29&cosmicScale=comoving',
+      NOW,
+    );
+    expect(warnings).toEqual([]);
+    expect(state).toMatchObject({
+      ma: 70,
+      camera: { distance: 5 },
+      cosmos: 'jades-gs-z14-0',
+      ageGyr: 0.29,
+      cosmicScale: 'comoving',
+    });
+    expect(parseViewState(serializeViewState(state), NOW).state).toEqual(state);
+    // As we observe them, on the past light cone (#1953), with or without a landmark.
+    expect(parseViewState('ageGyr=3&galaxies=observed', NOW).state).toMatchObject({
+      ageGyr: 3,
+      galaxies: 'observed',
+    });
+    expect(serializeViewState({ ...state, galaxies: 'observed' })).toContain('galaxies=observed');
+    expect(serializeViewState(state)).not.toContain('galaxies');
+    // A stage before the oldest light (#1954); an unknown one is dropped.
+    expect(parseViewState('ageGyr=0.000372&epoch=nuclei', NOW).state.epoch).toBe('nuclei');
+    expect(parseViewState('epoch=steady-state', NOW).state.epoch).toBeNull();
+    // Without a landmark the age stays, for the universe's clock (#1950); the scale does not.
+    expect(parseViewState('cosmos=../&ageGyr=1&cosmicScale=comoving', NOW).state).toMatchObject({
+      cosmos: null,
+      ageGyr: 1,
+      cosmicScale: 'physical',
+    });
+    for (const ageGyr of [0.000371793928, 13.785923922115]) {
+      expect(parseViewState(serializeViewState({ ...state, ageGyr }), NOW).state.ageGyr).toBe(
+        ageGyr,
+      );
+    }
+    for (const age of ['NaN', '-1', '15', '0x1']) {
+      const link = parseViewState('cosmos=jades-gs-z14-0&ageGyr=' + age, NOW);
+      expect(link.state.ageGyr).toBeNull();
+      expect(link.warnings[0]).toContain('ageGyr');
+    }
+  });
+
+  it.each(['desi', 'desi-4-2-39627826472157338', 'galaxy-andromeda'])(
+    'opens %s on the freely orbiting globe even from an old survey link in deep time',
+    (cosmos) => {
+      const { state, warnings } = parseViewState(
+        'ma=70&mode=sky&projection=map&focus=moon&view=moon-from-earth&site=alma' +
+          '&centre=sgra&constellation=Ori&cam=20,-10,3.3e19&cosmos=' +
+          cosmos,
+        NOW,
+      );
+      expect(warnings).toEqual([]);
+      expect(state).toMatchObject({
+        cosmos,
+        ma: null,
+        mode: 'globe',
+        projection: 'globe',
+        focus: 'earth',
+        view: 'free',
+        on: null,
+        centre: null,
+        constellation: null,
+        camera: { target: { latitude: 20, longitude: -10 }, distance: 3.3e19 },
+      });
+      expect(parseViewState(serializeViewState(state), NOW).state).toEqual(state);
+    },
+  );
+
   it('uses defaults for an empty query', () => {
     const { state, warnings } = parseViewState('', NOW);
     expect(state).toEqual({ ...defaultViewState(NOW), yearsWindow: INDUSTRIAL });
@@ -94,6 +163,11 @@ describe('parseViewState', () => {
       dated: null,
       constellation: null,
       exo: null,
+      cosmos: null,
+      ageGyr: null,
+      cosmicScale: 'physical',
+      galaxies: 'formed',
+      epoch: null,
       centre: null,
       borders: 'cliopatria',
       seenIn: null,
@@ -220,6 +294,16 @@ describe('parseViewState', () => {
     expect(serializeViewState(state)).toContain('&focus=moon');
     expect(serializeViewState(parseViewState('', NOW).state)).not.toContain('focus=');
   });
+
+  it.each([3.6e14, 1.6e16, 3.3e17, 3.3e19, 3.6e19, 2.6e20])(
+    'round trips a camera %d radii out',
+    (distance) => {
+      const { state } = parseViewState(`cam=30,31,${String(distance)}`, NOW);
+      const restored = parseViewState(serializeViewState(state), NOW);
+      expect(restored.warnings).toEqual([]);
+      expect(restored.state.camera.distance).toBe(distance);
+    },
+  );
 
   it('reads a camera 50 km above Earth, to a thousandth of its radius near the ground', () => {
     const { state, warnings } = parseViewState('cam=30,31,1.008', NOW);
@@ -564,7 +648,7 @@ describe('parseViewState', () => {
     ['loc=1,2,3', 'loc', 'expected 2'],
     ['loc=1,', 'loc', 'is not a number'],
     ['cam=0,0,0.5', 'cam', 'distance must be between'],
-    ['cam=0,0,1e15', 'cam', 'distance must be between'],
+    ['cam=0,0,3e20', 'cam', 'distance must be between'],
     ['layers=lunar,clouds', 'layers', 'unknown layer'],
     ['view=sideways', 'view', 'unknown view'],
     ['focus=sedna', 'focus', 'unknown focus'],
@@ -762,6 +846,11 @@ describe('serializeViewState', () => {
     stand: fc.constantFrom(...MOON_STANDS),
     dated: fc.option(fc.constantFrom(...METHOD_IDS), { nil: null }),
     constellation: fc.option(fc.constantFrom('Ori', 'UMa', '001'), { nil: null }),
+    cosmos: fc.option(fc.constantFrom('jades-gs-z14-0', '3c-273'), { nil: null }),
+    ageGyr: fc.constant(null),
+    cosmicScale: fc.constant('physical' as const),
+    galaxies: fc.constantFrom('formed' as const, 'observed' as const),
+    epoch: fc.constantFrom(null, ...EARLY_STAGE_IDS),
     exo: fc.option(fc.constantFrom('7599', '43587~55 Cnc e'), { nil: null }),
     centre: fc.option(fc.constantFrom('sgra' as const, 'eht' as const), { nil: null }),
     investigation: fc.constant(null),

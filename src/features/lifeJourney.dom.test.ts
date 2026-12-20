@@ -22,7 +22,7 @@ it('opens a shared stop with an empty tab and records a local visit separately',
     },
   };
   let current = state;
-  mountJourney(() => current, opener, [feathersFeature], pick);
+  mountJourney({ get: () => current, subscribe: vi.fn() }, opener, [feathersFeature], pick);
   const dialog = () => document.querySelector<HTMLDialogElement>('.journey-page[open]');
   const click = (name: string) =>
     [...document.querySelectorAll<HTMLButtonElement>('.journey-page[open] button')]

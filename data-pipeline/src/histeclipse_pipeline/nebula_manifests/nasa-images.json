@@ -1,0 +1,95 @@
+{
+  "source": "nasa-images",
+  "title": "NASA release images of the five nebula fields, and their release pages",
+  "page": "https://science.nasa.gov/",
+  "credit": "NASA and the partners each release names, as given per file",
+  "licence": "NASA images and media guidelines (https://www.nasa.gov/nasa-brand-center/images-and-media/): generally not under copyright in the United States; credit NASA and the partners each release names. Assumed non-commercial use with credit, as the site's own terms are.",
+  "pin": "The renditions named by each URL, as served when fetched",
+  "files": [
+    {
+      "name": "carina.jpg",
+      "url": "https://assets.science.nasa.gov/content/dam/science/missions/rst/releases/2026/12/STScI-01M9127D0NP9VQR3GVYXKY7AYM.jpg/jcr:content/renditions/2000x1244.jpg",
+      "sha256": "882e2b888da113860872c11b4288f847cccbf4153131c5bd8d65fe8743a6ef3a",
+      "size": 3561588,
+      "accessed": "2026-12-18",
+      "exact": true,
+      "credit": "NASA, STScI, Caltech/IPAC. Processing by Joseph DePasquale and Alyssa Pagan (STScI), Robert Hurt (Caltech/IPAC), Dario Fadda (STScI) and Maxime Rizzo (NASA-GSFC)"
+    },
+    {
+      "name": "carina.html",
+      "url": "https://science.nasa.gov/asset/roman/carina-nebula-complex/",
+      "sha256": "3a1e0bf0d75fdd9387027060009dbb10d0f04d2c235dc85ab8336cd3e46919b9",
+      "size": 356871,
+      "accessed": "2026-12-18",
+      "exact": false
+    },
+    {
+      "name": "pillars.png",
+      "url": "https://assets.science.nasa.gov/content/dam/science/missions/webb/science/2022/10/STScI-01GGF8H15VZ09MET9HFBRQX4S3.png/jcr:content/renditions/1155x2000.png",
+      "sha256": "c25e1d9fe6322eff13021f964349ba606947ab04dd86688cb30305a543f68cb7",
+      "size": 4962981,
+      "accessed": "2026-12-18",
+      "exact": true,
+      "credit": "NASA, ESA, CSA, STScI. Processing by Joseph DePasquale, Anton Koekemoer and Alyssa Pagan (STScI)"
+    },
+    {
+      "name": "pillars.html",
+      "url": "https://science.nasa.gov/asset/webb/pillars-of-creation-nircam-image/",
+      "sha256": "cb285d8aaef2aebd7ae61b1cd37e6c09ff245131a45947d33765c9cf5ce482a8",
+      "size": 310517,
+      "accessed": "2026-12-18",
+      "exact": false
+    },
+    {
+      "name": "lagoon.png",
+      "url": "https://assets.science.nasa.gov/content/dam/science/missions/hubble/releases/2018/04/STScI-01EVT0PETF5KP1TK3RZSCS2GYM.tif/jcr:content/renditions/1699x2000.png",
+      "sha256": "b38840a626ceab338730afaa0a5f6d16950409e64e0d7f438b0ccdfd6a86c02a",
+      "size": 16172106,
+      "accessed": "2026-12-18",
+      "exact": true,
+      "credit": "NASA, ESA and STScI"
+    },
+    {
+      "name": "lagoon.html",
+      "url": "https://science.nasa.gov/asset/hubble/lagoon-nebula-visible-light-view/",
+      "sha256": "2aa2ace6ce7b501709bc7e314e9c46456e49a49e5b568f50f785453cc52da96e",
+      "size": 342682,
+      "accessed": "2026-12-18",
+      "exact": false
+    },
+    {
+      "name": "hh47.tif",
+      "url": "https://assets.science.nasa.gov/content/dam/science/missions/hubble/releases/2011/08/STScI-01EVT4HR6T8EXACW2TDE6MSSG2.tif",
+      "sha256": "0b974b0d2bf5bebe32ee03228334bf65b23d775c42106e40fbf72a3c9fa67b81",
+      "size": 2597392,
+      "accessed": "2026-12-19",
+      "exact": true,
+      "credit": "NASA, ESA and P. Hartigan (Rice University)"
+    },
+    {
+      "name": "hh47-still.html",
+      "url": "https://science.nasa.gov/asset/hubble/hh-47/",
+      "sha256": "1ab5a2bdd20b50544c60dbd3ef4786a07a17d4f4aa80f9faf3c37b8e45757740",
+      "size": 389337,
+      "accessed": "2026-12-19",
+      "exact": false
+    },
+    {
+      "name": "sn1987a.png",
+      "url": "https://assets.science.nasa.gov/content/dam/science/missions/webb/science/2023/08/STScI-01H8Q09TDBCRNH3G22BQS05BHX.png",
+      "sha256": "4f1099bb612687e883b3e5bb8c56b2ddff97af42e32b0c048e20c2da5d15a0cf",
+      "size": 1002741,
+      "accessed": "2026-12-19",
+      "exact": true,
+      "credit": "NASA, ESA, CSA, Mikako Matsuura (Cardiff University), Richard Arendt (NASA-GSFC, UMBC), Claes Fransson (Stockholm University) and Josefin Larsson (KTH). Processing by Alyssa Pagan (STScI)"
+    },
+    {
+      "name": "sn1987a-still.html",
+      "url": "https://science.nasa.gov/asset/webb/supernova-1987a-nircam-image/",
+      "sha256": "394e383bf8e49ba1d11f441b892789ec2c509086a711a980a0d1df7e5c95ec3e",
+      "size": 299135,
+      "accessed": "2026-12-19",
+      "exact": false
+    }
+  ]
+}
