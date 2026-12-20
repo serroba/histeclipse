@@ -1,75 +1,49 @@
 import { LY_PER_KPC } from '../../astro/milkyWay';
 import { comovingDistance } from '../../astro/expansion';
 import type { DeepContext, GalaxyContext } from '../../data/survey';
-import { equatorial, type Projection } from '../../globe/galaxyProjection';
+import { equatorial } from '../../globe/galaxyProjection';
 
-type Pen = CanvasRenderingContext2D;
-type Draw = (ctx: Pen, view: Projection, rangeMly: number) => void;
-type Position = ReturnType<typeof equatorial>;
-interface Cell {
-  x: number;
-  y: number;
-  count: number;
+/** Sampled galaxies, packed once for the GPU: equatorial positions in millions of
+ * light-years from Earth (x, y, z for each), and each one's distance, which sets when it
+ * fades in. A brighter patch means more sampled objects there, not a measured density. */
+export interface Cloud {
+  readonly positions: Float32Array;
+  readonly distances: Float32Array;
 }
 
-function redshifts(rows: GalaxyContext['rows']) {
-  return rows.map(([ra, dec, z]) => {
-    const distance = 1000 * comovingDistance(z);
-    return { position: equatorial(ra, dec, distance), distance };
+type Row = readonly [number, number, number];
+
+function pack(rows: readonly Row[], distanceOf: (value: number) => number): Cloud {
+  const positions = new Float32Array(rows.length * 3);
+  const distances = new Float32Array(rows.length);
+  rows.forEach(([ra, dec, value], index) => {
+    const distance = distanceOf(value);
+    const { x, y, z } = equatorial(ra, dec, distance);
+    positions.set([x, y, z], index * 3);
+    distances[index] = distance;
   });
+  return { positions, distances };
 }
 
-export function fieldPlot(data: GalaxyContext): Draw {
-  const galaxies = redshifts(data.rows);
-  for (const [ra, dec, mpc] of data.local.rows) {
-    const distance = (mpc * LY_PER_KPC) / 1000;
-    galaxies.push({ position: equatorial(ra, dec, distance), distance });
-  }
+const fromRedshift = (z: number) => 1000 * comovingDistance(z);
+const fromMpc = (mpc: number) => (mpc * LY_PER_KPC) / 1000;
 
-  return cloud(galaxies, '#87bedf');
+function join(a: Cloud, b: Cloud): Cloud {
+  const positions = new Float32Array(a.positions.length + b.positions.length);
+  positions.set(a.positions);
+  positions.set(b.positions, a.positions.length);
+  const distances = new Float32Array(a.distances.length + b.distances.length);
+  distances.set(a.distances);
+  distances.set(b.distances, a.distances.length);
+  return { positions, distances };
 }
 
-export function deepPlot(data: DeepContext): Draw {
-  const galaxies = cloud(redshifts(data.rows), '#e8a18d');
-  const quasars = cloud(redshifts(data.quasars.rows), '#bc9af5');
-  return (ctx, view, rangeMly) => {
-    quasars(ctx, view, rangeMly);
-    galaxies(ctx, view, rangeMly);
-  };
+/** DESI's galaxies by redshift and HECATE's nearby ones by catalogue distance. */
+export function fieldCloud(data: GalaxyContext): Cloud {
+  return join(pack(data.rows, fromRedshift), pack(data.local.rows, fromMpc));
 }
 
-/** Keep an observed position in each cell. A stronger mark means more sampled
- * objects in that patch of screen, not an estimate of physical density. */
-
-function cloud(galaxies: ReturnType<typeof redshifts>, colour: string): Draw {
-  galaxies.sort((a, b) => a.distance - b.distance);
-  return (ctx, view, rangeMly) => {
-    const { width, height } = view;
-    const size = width < 740 ? 2 : 2.5;
-    const stride = Math.ceil(width / size);
-    const cells = new Map<number, Cell>();
-    function add(position: Position, weight: number) {
-      const p = view.project(position);
-      if (!p || p.x < 0 || p.x >= width || p.y < 0 || p.y >= height) return;
-      const index = Math.floor(p.x / size) + stride * Math.floor(p.y / size);
-      const cell = cells.get(index);
-      if (cell) cell.count += weight;
-      else cells.set(index, { x: p.x, y: p.y, count: weight });
-    }
-    // Fade the next distances in before they would crowd the local landmarks.
-    // Stop projecting beyond this band, particularly on the way back to Earth.
-    for (const { position, distance } of galaxies) {
-      if (distance >= 2 * rangeMly) break;
-      add(position, Math.min(1, 2 * (2 - distance / rangeMly)));
-    }
-    ctx.save();
-    ctx.fillStyle = colour;
-    for (const { x, y, count } of cells.values()) {
-      const strength = Math.min(1, Math.log2(1 + count) / 3);
-      const width = size * (0.46 + 0.45 * strength);
-      ctx.globalAlpha = Math.min(1, count) * (0.28 + 0.6 * strength);
-      ctx.fillRect(x - width / 2, y - width / 2, width, width);
-    }
-    ctx.restore();
-  };
+/** DESI's luminous red galaxies and quasars, by redshift. */
+export function deepClouds(data: DeepContext): { red: Cloud; quasars: Cloud } {
+  return { red: pack(data.rows, fromRedshift), quasars: pack(data.quasars.rows, fromRedshift) };
 }
