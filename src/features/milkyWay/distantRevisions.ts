@@ -1,7 +1,7 @@
 /**
  * Redshifts a later paper reads differently from the same spectra (#1952). Heintz et al.
- * (2026, a preprint) fit each NIRSpec spectrum with damped Lyman-α absorption, which makes
- * a redshift from the Lyman break alone come out too high: Table 1, column 4. Both are shown;
+ * (2026, a preprint) fit each NIRSpec spectrum with damped Lyman-α absorption, and reads
+ * redshifts from the Lyman break alone differently, most of them lower: Table 1, column 4. Both are shown;
  * the reader compares. Only those that move by more than 0.02 are listed.
  */
 export const REVISED_REDSHIFTS: Readonly<Record<string, number>> = {
