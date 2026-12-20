@@ -1,0 +1,26 @@
+{
+  "source": "stsci-pillars-model",
+  "title": "Pillars of Creation model for 3D printing, by Leah Hustak and Ralf Crawford (STScI)",
+  "page": "https://science.nasa.gov/asset/webb/pillars-of-creation-model-for-3d-printing/",
+  "credit": "NASA, ESA, CSA, STScI; model by Leah Hustak and Ralf Crawford (STScI)",
+  "licence": "NASA images and media guidelines (https://www.nasa.gov/nasa-brand-center/images-and-media/): generally not under copyright in the United States; credit NASA and the partners each release names. Assumed non-commercial use with credit, as the site's own terms are. STScI claims no copyright in work made under its NASA contract and asks for credit.",
+  "pin": "Full Model (All Four Pillars and Base), the 2024 release",
+  "files": [
+    {
+      "name": "pillars-full.stl",
+      "url": "https://assets.science.nasa.gov/content/dam/science/missions/webb/outreach/migrated/2024/STScI-01HZ7N38N8CXJGNQCCJMPSET2P.tif/jcr:content/renditions/Full%20Model%20(All%20Four%20Pillars%20and%20Base).stl",
+      "sha256": "d6c9f77a9b5f9a9c7c60a1f8ed7d2dc875d70ba205ae4896bad4f98da594f522",
+      "size": 52041984,
+      "accessed": "2026-12-19",
+      "exact": true
+    },
+    {
+      "name": "pillars-3d.html",
+      "url": "https://science.nasa.gov/asset/webb/pillars-of-creation-model-for-3d-printing/",
+      "sha256": "5f73dc887fa4558ef9083d2ca11152445e9e7238d936861b413b6ad1e7787f40",
+      "size": 286382,
+      "accessed": "2026-12-19",
+      "exact": false
+    }
+  ]
+}
