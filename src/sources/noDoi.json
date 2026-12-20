@@ -208,6 +208,7 @@
   "pbdbMarineGenera": "database queried through its web service; no DOI for a query",
   "periodo": "gazetteer from a live service; no DOI found",
   "phylopic": "image or texture",
+  "planckSmicaMap": "data archive page; the map's paper is planck2018Components",
   "polyHavenDarkRock02": "image or texture",
   "polyHavenDryGroundRocks": "image or texture",
   "polyHavenGrayRocks": "image or texture",

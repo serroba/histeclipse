@@ -46,7 +46,8 @@ export function observable(ctx: Pen, view: Projection, distance: number): void {
   ctx.setLineDash([3, 5]);
   ctx.strokeStyle = '#83b7db55';
   ctx.fillStyle = '#adcadf';
-  for (const gly of [15, 30]) {
+  // Drawn closer, the young universe has no true distances to mark (#1951).
+  for (const gly of view.closer > 1 ? [] : [15, 30]) {
     const r = limb(gly * 1000 * view.stretch, distance, scale);
     if (r < 70 || r > extent || edge - r < 44) continue;
     ctx.beginPath();

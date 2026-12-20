@@ -177,6 +177,7 @@ test(
       for (let tries = 0; tries < 6; tries += 1) {
         if ((await globe.getAttribute('data-shower-step')) === 'rays') break;
         await stage.getByRole('button', { name: 'Back' }).click();
+        // Back may only return to the step's start, which no attribute shows: a moment, then read.
         await page.waitForTimeout(200);
       }
       await expect(globe).toHaveAttribute('data-shower-step', 'rays');
@@ -196,10 +197,12 @@ test(
       for (let tries = 0; tries < 2; tries += 1) {
         if ((await globe.getAttribute('data-shower-step')) !== 'plant') break;
         await stage.getByRole('button', { name: 'Back' }).click();
+        // Back may only return to the step's start, which no attribute shows: a moment, then read.
         await page.waitForTimeout(200);
       }
       await expect(globe).not.toHaveAttribute('data-shower-step', 'plant');
       paused = (await globe.getAttribute('data-shower-step')) ?? '';
+      // Held a while: paused, the step must not move on.
       await page.waitForTimeout(1_500);
       await expect(globe).toHaveAttribute('data-shower-step', paused);
     });
@@ -217,9 +220,10 @@ test(
       // Stepping, not playing: on a runner that draws a frame every few seconds, playing it out
       // would outlast the scenario.
       for (let tries = 0; tries < 6; tries += 1) {
-        if ((await globe.getAttribute('data-shower-step')) === 'plant') break;
+        const step = (await globe.getAttribute('data-shower-step')) ?? '';
+        if (step === 'plant') break;
         await stage.getByRole('button', { name: 'Next' }).click();
-        await page.waitForTimeout(200);
+        await expect(globe).not.toHaveAttribute('data-shower-step', step);
       }
     });
     await test.step('Then the last picture holds with its caption, and there is no next', async () => {
@@ -264,9 +268,10 @@ test('where the carbon lands on the sea, algae take it in', GPU, async ({ page }
     const pause = stage.getByRole('button', { name: 'Pause', exact: true });
     if (await pause.isVisible()) await pause.click();
     for (let tries = 0; tries < 6; tries += 1) {
-      if ((await globe.getAttribute('data-shower-step')) === 'plant') break;
+      const step = (await globe.getAttribute('data-shower-step')) ?? '';
+      if (step === 'plant') break;
       await stage.getByRole('button', { name: 'Next' }).click();
-      await page.waitForTimeout(200);
+      await expect(globe).not.toHaveAttribute('data-shower-step', step);
     }
     await expect(caption).toContainText('Algae in the sea take it in');
     await expect(caption).toContainText('400–600 radiocarbon years older');
@@ -390,6 +395,7 @@ test(
       for (let tries = 0; tries < 6; tries += 1) {
         if ((await globe.getAttribute('data-shower-step')) === step) break;
         await stage.getByRole('button', { name: 'Back' }).click();
+        // Back may only return to the step's start, which no attribute shows: a moment, then read.
         await page.waitForTimeout(200);
       }
       await expect(globe).toHaveAttribute('data-shower-step', step);
@@ -412,6 +418,7 @@ test(
       for (let tries = 0; tries < 6; tries += 1) {
         if ((await globe.getAttribute('data-shower-step')) === 'fusion') break;
         await stage.getByRole('button', { name: 'Back' }).click();
+        // Back may only return to the step's start, which no attribute shows: a moment, then read.
         await page.waitForTimeout(200);
       }
     });

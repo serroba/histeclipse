@@ -341,6 +341,11 @@
       "writes": ["public/textures/ice-skin-detail.webp", "public/textures/ice-skin-normals.webp"],
       "fetches": ["ambientcg.com", "dl.polyhaven.org"]
     },
+    "histeclipse-pipeline cmb-sky": {
+      "what": "write the sphere of the oldest light: Planck's microwave background map, as a texture",
+      "writes": ["public/textures/cmb-planck.webp"],
+      "fetches": ["irsa.ipac.caltech.edu"]
+    },
     "histeclipse-pipeline crater-skin": {
       "what": "write Chicxulub's crater close up: CC0 rock and ground textures, packed",
       "writes": [

@@ -739,6 +739,7 @@ test.describe('a first visit from Sydney', () => {
   test('a link with its own view still opens where it points', async ({ page }) => {
     await page.goto('./?t=2024-04-08T18:17&cam=20,0,4.5');
     await globeRendered(page);
+    // A while for anything that would move the camera to do so: the link's view must stay.
     await page.waitForTimeout(1500);
     await expect(page).toHaveURL(/cam=20\.0000,0\.0000,4\.50/);
   });
@@ -747,6 +748,7 @@ test.describe('a first visit from Sydney', () => {
 test('a first visit from a browser in UTC keeps the usual first view', async ({ page }) => {
   await page.goto('./?t=2024-04-08T18:17');
   await globeRendered(page);
+  // A while for anything that would move the camera to do so: the first view must stay.
   await page.waitForTimeout(1500);
   await expect(page).toHaveURL(/cam=20\.0000,0\.0000,/);
 });
@@ -1193,11 +1195,12 @@ test('a link to a moon frames the moon, even when its orbits arrive after the pl
   });
   await test.step('Then, once the orbits are in, the camera is at Titan, not Earth', async () => {
     await expect(globe).toHaveAttribute('data-framed', 'titan', { timeout: 30_000 });
-    // And where the link put it: over Titan's north pole, 3 radii out (#373). The camera reports
-    // itself once placed, and the address follows within half a second: check after that.
+    // And where the link put it: over Titan's north pole, 3 radii out (#373). The link's own
+    // "90,0,3" becomes "90.0000,0.0000,3.00" only once the camera reports itself placed.
     await expect(globe).toHaveAttribute('data-distance', '3.00');
-    await page.waitForTimeout(1500);
-    expect(new URL(page.url()).searchParams.get('cam')).toBe('90.0000,0.0000,3.00');
+    await expect
+      .poll(() => new URL(page.url()).searchParams.get('cam'))
+      .toBe('90.0000,0.0000,3.00');
   });
   expect(problems).toEqual([]);
 });

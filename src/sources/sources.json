@@ -2417,6 +2417,11 @@
     "url": "https://doi.org/10.1146/annurev-earth-060313-054810",
     "licence": "for personal use only; cited only"
   },
+  "fixsen2009Cmb": {
+    "name": "Fixsen 2009",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0004-637X/707/2/916"
+  },
   "flament2008": {
     "name": "Flament, Coltice & Rey 2008",
     "kind": "paper",
@@ -6217,10 +6222,21 @@
     "url": "https://doi.org/10.1038/ngeo2122",
     "licence": "none printed in the HAL deposit; linked, not shown"
   },
+  "planck2018Components": {
+    "name": "Planck Collaboration 2020, component separation",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/201833881"
+  },
   "planck2018Cosmology": {
     "name": "Planck Collaboration 2020",
     "kind": "paper",
     "url": "https://doi.org/10.1051/0004-6361/201833910"
+  },
+  "planckSmicaMap": {
+    "name": "ESA/Planck, SMICA microwave background map (PR3)",
+    "kind": "dataset",
+    "url": "https://wiki.cosmos.esa.int/planck-legacy-archive/index.php/CMB_maps",
+    "licence": "None stated; used non-commercially with the credit Planck asks for"
   },
   "planetaryHealthCheck2026": {
     "name": "Planetary Health Check 2026",

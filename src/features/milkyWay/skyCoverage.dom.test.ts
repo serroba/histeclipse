@@ -55,6 +55,7 @@ function setup() {
     matrix: new Matrix4(),
     eye: new Vector3(),
     stretch: 1,
+    closer: 1,
     horizonMly: 46_186,
     project: (point: { x: number }) => ({ x: point.x === 0 ? 400 : 250, y: 300, scale: 2 }),
   };

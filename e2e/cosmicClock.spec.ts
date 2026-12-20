@@ -17,12 +17,25 @@ test('out at the cosmic web, the universe plays from its oldest light back to to
     await expect(clock).toBeVisible();
     await expect(header).toHaveText('13.8 billion years since the Big Bang');
     await expect(page.getByLabel('Year', { exact: true })).toBeHidden();
+    // On a phone the moments wait behind a button.
+    const moments = clock.getByRole('button', { name: 'Moments and sources' });
+    if (await moments.isVisible()) await moments.click();
   });
   await test.step('When they pick the Sun forming, Then the age and its source show, and the address keeps it', async () => {
     await clock.getByRole('button', { name: 'Sun forms' }).click();
     await expect(header).toHaveText('9.2 billion years since the Big Bang');
     await expect(clock.getByRole('link', { name: 'Connelly et al. 2012' })).toBeVisible();
     await expect.poll(age).toBe('9.219');
+  });
+  await test.step('When they pick the oldest light, Then its sphere glows, sourced, seen closer (#1951)', async () => {
+    await clock.getByRole('button', { name: 'Oldest light' }).click();
+    await expect(header).toHaveText('370,000 years since the Big Bang');
+    await expect(clock.locator('.cosmic-light')).toContainText('glows at about');
+    await expect(
+      clock.locator('.cosmic-light').getByRole('link', { name: 'Planck' }),
+    ).toBeVisible();
+    await expect(clock.locator('.cosmic-closer')).toHaveText(/^Seen \d+ times closer/);
+    await expect(page.locator('.space-marker.is-mercury')).toBeHidden();
   });
   await test.step('When they play from today, Then it starts again at the oldest light and moves on', async () => {
     await clock.getByRole('button', { name: 'Today' }).click();

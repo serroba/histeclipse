@@ -26,6 +26,7 @@ function setup() {
     matrix: new Matrix4().makeScale(2, 3, 4),
     eye: new Vector3(),
     stretch: 1,
+    closer: 1,
     horizonMly: 46_186,
     project: () => null,
   };
