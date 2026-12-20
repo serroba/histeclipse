@@ -3,7 +3,7 @@ import { expect, it, vi } from 'vitest';
 import { comovingDistance, HORIZON } from '../../astro/expansion';
 import type { GalaxyContext } from '../../data/survey';
 import type { Projection } from '../../globe/galaxyProjection';
-import { fieldPlot } from './galaxyField';
+import { deepClouds, fieldCloud } from './galaxyField';
 import { limb, observable } from './observable';
 
 function setup() {
@@ -38,31 +38,38 @@ function setup() {
     project,
     pen,
     ctx: pen as unknown as CanvasRenderingContext2D,
-    draw: fieldPlot(data),
+    field: data,
   };
 }
 
-it('follows measured distances from local Mpc to both DESI bands, grouping only screen neighbours', () => {
-  const { view, project, pen, ctx, draw } = setup();
-  draw(ctx, view, 2);
-  expect(project).not.toHaveBeenCalled();
-  draw(ctx, view, 10);
-  expect(project.mock.calls[0]?.[0].length()).toBeCloseTo(6.52312);
-  expect(pen.fillRect).toHaveBeenCalledOnce();
-  const single = pen.globalAlpha;
-  project.mockClear();
-  pen.fillRect.mockClear();
-  draw(ctx, view, 4800);
-  expect(project.mock.calls[1]?.[0].length()).toBeCloseTo(comovingDistance(0.01) * 1000);
-  expect(project.mock.calls[2]?.[0].length()).toBeCloseTo(comovingDistance(0.3) * 1000);
-  expect(pen.fillRect).toHaveBeenCalledOnce();
-  expect(pen.globalAlpha).toBeGreaterThan(single);
-  pen.fillRect.mockClear();
-  view.width = 1000;
-  project.mockReturnValueOnce(null).mockReturnValueOnce({ x: -1, y: 10, scale: 1 });
-  draw(ctx, view, 4800);
-  expect(pen.fillRect).toHaveBeenCalledOnce();
-  expect(pen.restore).toHaveBeenCalledTimes(4);
+it('packs measured distances from local Mpc and both DESI bands, once, for the GPU', () => {
+  const { field } = setup();
+  const cloud = fieldCloud(field);
+  expect(cloud.positions).toHaveLength(9);
+  expect([...cloud.distances]).toEqual([
+    expect.closeTo(comovingDistance(0.01) * 1000, 3),
+    expect.closeTo(comovingDistance(0.3) * 1000, 2),
+    expect.closeTo(6.52312, 4),
+  ]);
+  const [x = 0, y = 0, z = 0] = cloud.positions.subarray(6);
+  expect(Math.hypot(x, y, z)).toBeCloseTo(6.52312, 4);
+  expect(z).toBeGreaterThan(0);
+  const deep = deepClouds({
+    schemaVersion: 1,
+    sources: ['desiDR1'],
+    total: 1,
+    rows: [[13, 5, 0.6]],
+    quasars: {
+      total: 2,
+      rows: [
+        [25, 70, 2.1],
+        [200, -10, 3],
+      ],
+    },
+  });
+  expect(deep.red.distances).toHaveLength(1);
+  expect(deep.quasars.positions).toHaveLength(6);
+  expect(deep.quasars.distances[1]).toBeCloseTo(comovingDistance(3) * 1000, 1);
 });
 
 it('draws the horizon at the apparent limb of a sphere, only from outside it', () => {

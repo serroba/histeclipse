@@ -7,7 +7,8 @@ import { citedParagraph } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import type { Fetch } from '../../util/fetchJson';
 import { distantNames } from './distantNames';
-import { deepPlot, fieldPlot } from './galaxyField';
+import { deepClouds, fieldCloud } from './galaxyField';
+import type { GalaxyPoints } from './galaxyPoints';
 import { observable } from './observable';
 
 type Pen = CanvasRenderingContext2D;
@@ -121,6 +122,11 @@ function deepDescription(red: number, quasars: number) {
   );
 }
 
+function reach(distance: number, isolated: boolean) {
+  const range = (distance * EARTH_RADIUS_KM) / KM_PER_MLY;
+  return { range, here: range >= 1.6, far: range >= 2600 && !isolated };
+}
+
 function coverageTitle(isolated: boolean, missing: boolean, deepMissing: boolean) {
   if (isolated) return 'One survey region';
   if (missing) return 'Wider sample unavailable';
@@ -133,16 +139,17 @@ export function skyCoverage(
   fetchJson: Fetch,
   invalidate: () => void,
   root: HTMLElement,
+  points: GalaxyPoints,
 ): {
   draw(ctx: Pen, view: Projection, distance: number, isolated: boolean): void;
+  /** Draws the sampled galaxies on the GPU: on every frame, as the globe redraws under them. */
+  paint(view: Projection, distance: number, isolated: boolean): void;
   dispose(): void;
 } {
   const { detail, title, status, deep, distant } = guide();
   notes.append(detail);
   const pins = element('div', { class: 'distant-pins' });
   root.append(pins);
-  let localPlot: ReturnType<typeof fieldPlot> | undefined;
-  let remotePlot: ReturnType<typeof deepPlot> | undefined;
   let labels: ReturnType<typeof distantNames> | undefined;
   const local = deferred(
     fetchJson,
@@ -150,7 +157,7 @@ export function skyCoverage(
     'wider sample',
     () => loadGalaxyContext(fetchJson),
     (data) => {
-      localPlot = fieldPlot(data);
+      points.set('field', fieldCloud(data));
       status.textContent = fieldDescription(data.local.rows.length, data.rows.length);
     },
     invalidate,
@@ -161,7 +168,9 @@ export function skyCoverage(
     'distant sample',
     () => loadDeepContext(fetchJson),
     (data) => {
-      remotePlot = deepPlot(data);
+      const { red, quasars } = deepClouds(data);
+      points.set('red', red);
+      points.set('quasars', quasars);
       deep.textContent = deepDescription(data.rows.length, data.quasars.rows.length);
     },
     invalidate,
@@ -177,10 +186,16 @@ export function skyCoverage(
     invalidate,
   );
   return {
+    paint(view, distance, isolated) {
+      const { here, far, range } = reach(distance, isolated);
+      points.draw(view, range, {
+        field: here && !isolated,
+        red: here && far,
+        quasars: here && far,
+      });
+    },
     draw(ctx, view, distance, isolated) {
-      const range = (distance * EARTH_RADIUS_KM) / KM_PER_MLY;
-      const here = range >= 1.6;
-      const far = range >= 2600 && !isolated;
+      const { here, far, range } = reach(distance, isolated);
       const landmarks = range >= 1460 && !isolated;
       pins.hidden = !landmarks;
       detail.hidden = !here;
@@ -191,8 +206,6 @@ export function skyCoverage(
       names.show(landmarks);
       const summary = coverageTitle(isolated, missing, deepMissing);
       if (title.textContent !== summary) title.textContent = summary;
-      if (far) remotePlot?.(ctx, view, range);
-      if (!isolated) localPlot?.(ctx, view, range);
       if (landmarks) labels?.(view, range);
     },
     dispose() {
