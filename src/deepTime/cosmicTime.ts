@@ -55,40 +55,61 @@ export interface CosmicMark {
  */
 const DARK_ENERGY_SCALE = Math.cbrt(OMEGA_MATTER / (1 - OMEGA_MATTER - OMEGA_RADIATION));
 
+/**
+ * The expansion stops slowing and starts to speed up earlier, where dark energy's push equals
+ * matter's pull, which is twice as strong for the same density: a³ = Ωm / 2ΩΛ (#1986).
+ */
+const SPEED_UP_SCALE = Math.cbrt(OMEGA_MATTER / (2 * (1 - OMEGA_MATTER - OMEGA_RADIATION)));
+
 /** The marks, in order of age. */
 export const COSMIC_MARKS: readonly CosmicMark[] = [
   {
     id: 'oldest-light',
     label: 'Oldest light',
     ageGyr: COSMIC_START,
-    about: `The universe turns transparent and light first travels freely, at redshift ${String(LAST_SCATTERING_Z)} ([Planck](planck2018Cosmology)). It is the oldest light we can see, from when the universe was about 1,100 times smaller than today.`,
+    about: `The universe turns transparent and light first travels freely, over some tens of thousands of years around redshift ${String(LAST_SCATTERING_Z)} ([Planck](planck2018Cosmology)). It is the oldest light we can see, from when the universe was about 1,100 times smaller than today. The dark ages follow, until the first stars light.`,
   },
   {
     id: 'earliest-galaxy',
-    label: 'Earliest galaxy seen',
+    label: 'Earliest galaxy confirmed',
     ageGyr: ageAtRedshift(14.44),
     about:
-      'MoM-z14, the most distant galaxy whose distance has been measured from its spectrum, at redshift 14.44 ([Naidu et al. 2026](naidu2026MomZ14)). Before it no galaxy has been seen; the next, JADES-GS-z14-0, follows at 14.1793 ([Schouws et al. 2025](schouws2025Jades)). Webb’s earliest galaxies appear on the sky as their light leaves them.',
+      'MoM-z14, the most distant galaxy whose distance has been measured from its spectrum, at redshift 14.44 ([Naidu et al. 2026](naidu2026MomZ14)). No earlier galaxy has yet had its distance confirmed by a spectrum, though fainter candidates seen only in images may be older; the next, JADES-GS-z14-0, follows at 14.1793 ([Schouws et al. 2025](schouws2025Jades)). Webb’s earliest galaxies appear on the sky as their light leaves them.',
+  },
+  {
+    id: 'reionization',
+    label: 'Gas lit up',
+    ageGyr: ageAtRedshift(7.7),
+    about:
+      'Half the hydrogen between the galaxies has been split into ions by the first stars’ and galaxies’ ultraviolet light: redshift 7.7 ± 0.7, about 690 million years ([Groom & Scott](pdgAstroConstants), from [Planck](planck2018Cosmology)). The dark ages are long over.',
+  },
+  {
+    id: 'speed-up',
+    label: 'Expansion speeds up',
+    ageGyr: ageAtScale(SPEED_UP_SCALE),
+    about:
+      'Dark energy’s push overcomes matter’s pull, and the stretching of space stops slowing and starts to speed up: at redshift 0.656 ± 0.018, about 7.7 billion years ([Groom & Scott](pdgAstroConstants)).',
   },
   {
     id: 'sun-forms',
     label: 'Sun forms',
     ageGyr: TODAY - FIRST_SOLIDS_MA / 1000,
     about:
-      'The Solar System’s first solids condense, 4,567.3 million years ago ([Connelly et al. 2012](connelly2012)).',
+      'The Sun and its planets begin to form: the Solar System’s first solids condense 4,567.3 million years ago ([Connelly et al. 2012](connelly2012)).',
   },
   {
     id: 'dark-energy',
     label: 'Dark energy takes over',
     ageGyr: ageAtScale(DARK_ENERGY_SCALE),
     about:
-      'From here dark energy outweighs matter and the stretching of space starts to speed up, by the densities in the [Planck](planck2018Cosmology) model this clock follows.',
+      'From here dark energy outweighs matter, by the densities in the [Planck](planck2018Cosmology) model this clock follows; the stretching of space has been speeding up since about 7.7 billion years. The clock keeps dark energy’s density fixed.',
   },
   {
     id: 'today',
     label: 'Today',
     ageGyr: COSMIC_END,
-    about: 'Today, as the galaxies are mapped by the surveys.',
+    about:
+      'Today: each galaxy placed at its present distance, from its redshift, though we see it as it was when its light left.',
   },
 ];
 
@@ -100,10 +121,10 @@ export function cosmicMarkAt(ageGyr: number): CosmicMark {
   return reached;
 }
 
-/** An age in words: "380,000 years", "290 million years", "9.2 billion years". */
+/** An age in words: "372,000 years", "290 million years", "9.2 billion years". */
 export function formatCosmicAge(ageGyr: number): string {
   if (ageGyr < 0.001) {
-    const thousands = Math.round(ageGyr * 1e5) * 10;
+    const thousands = Math.round(ageGyr * 1e6);
     return `${thousands.toLocaleString('en-GB')},000 years`;
   }
   if (ageGyr < 1) return `${String(Math.round(ageGyr * 1000))} million years`;
@@ -118,6 +139,16 @@ export function cosmicAgeParam(ageGyr: number): number {
 const EARLIEST_GALAXY = COSMIC_MARKS.find((mark) => mark.id === 'earliest-galaxy')?.ageGyr ?? 0.283;
 /** By here most of the galaxies the surveys map are drawn whole. */
 const GALAXIES_WHOLE = 2;
+
+/**
+ * While today's galaxies come in on the clock (#1986), what they are and are not: today's
+ * galaxies, not their forming; null when none is drawn, all are, or they are drawn as observed.
+ */
+export function formedNote(ageGyr: number): string | null {
+  const shown = galaxiesShown(ageGyr);
+  if (shown <= 0 || shown >= 1) return null;
+  return 'Today’s galaxies, placed where their matter was then, fade in for orientation, not to show them forming. Real galaxies began before the earliest one yet confirmed and kept growing for billions of years. The oldest light’s sphere fades only to make room: its light still arrives. “What we observe” shows the galaxies as we see them.';
+}
 
 /**
  * How much of today's galaxies to draw at `ageGyr`, 0 to 1. The catalogues give them as they
@@ -163,7 +194,7 @@ export function cosmicCloser(ageGyr: number): number {
 export function closerWords(closer: number): string | null {
   if (closer < 1.05) return null;
   const times = closer < 10 ? closer.toFixed(1) : Math.round(closer).toLocaleString('en-GB');
-  return `Seen ${times} times closer, so the young universe fills the view.`;
+  return `Seen ${times} times closer, so the part of the young universe we can now see fills the view.`;
 }
 
 /** The oldest light's temperature today, kelvin ([Fixsen 2009](fixsen2009Cmb)). */
@@ -215,8 +246,12 @@ export function cmbNote(ageGyr: number): string {
   if (ageGyr >= COSMIC_END) {
     return `${map} Today it arrives as microwaves at ${String(CMB_TODAY_K)} kelvin ([Fixsen 2009](fixsen2009Cmb)); with the galaxies lit, the sphere is no longer drawn.`;
   }
+  const degrees = Math.round(kelvin).toLocaleString('en-GB');
   if (cmbGlow(ageGyr) > 0) {
-    return `${map} It glows at about ${Math.round(kelvin).toLocaleString('en-GB')} kelvin, cooling as space stretches its light.`;
+    return `${map} At this age the whole universe, here too, is filled with this glow, at about ${degrees} kelvin and cooling as space stretches its light; the sphere marks only where the light reaching us today set off.`;
   }
-  return `${map} At ${Math.round(kelvin).toLocaleString('en-GB')} kelvin it has cooled too far to glow: the dark ages, with only invisible infrared and then microwaves.`;
+  if (ageGyr < EARLIEST_GALAXY) {
+    return `${map} At ${degrees} kelvin its light has cooled too far for the eye to see: the dark ages, from the oldest light until the first stars.`;
+  }
+  return `${map} Its light, at ${degrees} kelvin now infrared and then microwaves, still fills all of space; the sphere marks only where the light reaching us today set off.`;
 }

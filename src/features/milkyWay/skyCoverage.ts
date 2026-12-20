@@ -43,7 +43,7 @@ function guide() {
         ' billion light-years from Earth today. The universe expanded during the light’s journey. The rings measure distance today. The outer ring marks the limit of signals that could have reached us so far.',
     ),
     citedParagraph(
-      'Nearby galaxies are a sample of [HECATEv2](hecateV2), placed by catalogue distance. The rest are every target in four [DESI DR1](desiDR1) catalogues, placed by redshift. Both are CC BY 4.0. Local motions can shift redshifts.',
+      'Nearby galaxies are a sample of [HECATEv2](hecateV2), placed by catalogue distance. The rest are every target in four [DESI DR1](desiDR1) catalogues, placed by redshift. Both are CC BY 4.0. Local motions shift redshifts too, so clusters look stretched along the line of sight.',
     ),
     element(
       'a',

@@ -192,7 +192,9 @@ it('loads landmarks only on reaching their distance, keeps original observations
   if (!menu) throw new Error('Missing list');
   menu.value = 'jades-gs-z14-0';
   menu.dispatchEvent(new Event('change'));
-  expect(notes.querySelector('.distant-reading')?.textContent).toContain('33.74');
+  expect(notes.querySelector('.distant-reading')?.textContent).toContain(
+    'to 33.7 billion light-years away, in the Planck model',
+  );
   expect(notes.querySelector('.distant-reading')?.textContent).toContain(
     'about 290 million years old',
   );
