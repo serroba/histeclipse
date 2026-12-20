@@ -27,6 +27,12 @@ function inRange(key: string | null, distance: number): boolean {
   return distance > START && distance <= SURVEY;
 }
 
+/** Whether the universe's clock shows something else: its age, how the galaxies are lit, or a
+ * stage before the oldest light. */
+function clockMoved(was: ViewState, now: ViewState): boolean {
+  return was.ageGyr !== now.ageGyr || was.galaxies !== now.galaxies || was.epoch !== now.epoch;
+}
+
 /** Orbit controls move the physical camera between state updates. Register once on the
  * existing frame loop, loading neither the catalogue nor the controls at Earth scale. */
 export function outerLayer(context: SpaceContext): LayerFactory<Input> {
@@ -81,6 +87,7 @@ export function outerLayer(context: SpaceContext): LayerFactory<Input> {
       }
       if (status === 'idle') void load();
       scene?.draw(distance, key, turned, state.ageGyr ?? TODAY, state.galaxies === 'observed');
+      scene?.before(state.epoch);
     });
     return {
       update(input) {
@@ -90,12 +97,7 @@ export function outerLayer(context: SpaceContext): LayerFactory<Input> {
           current !== undefined &&
           (current.state.view !== 'free' || focusOf(current.state) !== 'earth');
         // The universe's clock moves space with no camera move: paint it again (#1950).
-        if (
-          current &&
-          (current.state.ageGyr !== input.state.ageGyr ||
-            current.state.galaxies !== input.state.galaxies)
-        )
-          host.requestRender();
+        if (current && clockMoved(current.state, input.state)) host.requestRender();
         current = input;
         if (!input.available || previous === key) return;
         arrived = false;

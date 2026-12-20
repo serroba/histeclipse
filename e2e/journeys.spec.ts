@@ -121,9 +121,16 @@ test('arriving at Ancient Australia fits the bar to its time; a swipe slides it,
     await expect(fit).toBeHidden();
   });
   await test.step('When they swipe the bar sideways, towards today', async () => {
+    // A quarter of the track: the 48-million-year window slides about 12 million years, leaving
+    // the moment, 24 million years in, inside it. Sized from the track rather than in pixels,
+    // as the browser divides a wheel's pixels by the screen's density: two 60 px swipes slid
+    // the window 13 million years at a phone's density but 35 at one pixel per point, taking
+    // the moment out of it.
     const track = bar.locator('.deep-track');
+    const box = await track.boundingBox();
+    if (box === null) throw new Error('no track');
     await track.hover();
-    for (let swipe = 0; swipe < 2; swipe += 1) await page.mouse.wheel(60, 0);
+    await page.mouse.wheel(box.width / 4, 0);
   });
   await test.step('Then the window slides, its width kept, the moment kept, and Fit is offered', async () => {
     await expect(page).not.toHaveURL(/dw=124,76/);

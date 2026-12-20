@@ -1,4 +1,5 @@
 import { GROWTH_MODELS } from '../deepTime/growth';
+import { EARLY_STAGE_IDS } from '../deepTime/beforeLight';
 import { COOLING_MODELS } from '../deepTime/cooling';
 import { THEIA_MODELS } from '../deepTime/theia';
 import { HUMAN_SPECIES } from '../data/humanClaims';
@@ -77,6 +78,9 @@ describe('parseViewState', () => {
     });
     expect(serializeViewState({ ...state, galaxies: 'observed' })).toContain('galaxies=observed');
     expect(serializeViewState(state)).not.toContain('galaxies');
+    // A stage before the oldest light (#1954); an unknown one is dropped.
+    expect(parseViewState('ageGyr=0.000372&epoch=nuclei', NOW).state.epoch).toBe('nuclei');
+    expect(parseViewState('epoch=steady-state', NOW).state.epoch).toBeNull();
     // Without a landmark the age stays, for the universe's clock (#1950); the scale does not.
     expect(parseViewState('cosmos=../&ageGyr=1&cosmicScale=comoving', NOW).state).toMatchObject({
       cosmos: null,
@@ -163,6 +167,7 @@ describe('parseViewState', () => {
       ageGyr: null,
       cosmicScale: 'physical',
       galaxies: 'formed',
+      epoch: null,
       centre: null,
       borders: 'cliopatria',
       seenIn: null,
@@ -845,6 +850,7 @@ describe('serializeViewState', () => {
     ageGyr: fc.constant(null),
     cosmicScale: fc.constant('physical' as const),
     galaxies: fc.constantFrom('formed' as const, 'observed' as const),
+    epoch: fc.constantFrom(null, ...EARLY_STAGE_IDS),
     exo: fc.option(fc.constantFrom('7599', '43587~55 Cnc e'), { nil: null }),
     centre: fc.option(fc.constantFrom('sgra' as const, 'eht' as const), { nil: null }),
     investigation: fc.constant(null),

@@ -37,6 +37,18 @@ test('out at the cosmic web, the universe plays from its oldest light back to to
     await expect(clock.locator('.cosmic-closer')).toHaveText(/^Seen \d+ times closer/);
     await expect(page.locator('.space-marker.is-mercury')).toBeHidden();
   });
+  await test.step('When they go before the oldest light, Then a modelled stage fills the view, sourced (#1954)', async () => {
+    await clock.getByText('Before the oldest light').click();
+    await expect(clock.locator('.cosmic-modelled')).toContainText('Modelled, not seen');
+    await clock.getByRole('button', { name: 'First nuclei' }).click();
+    await expect(header).toHaveText('About 3 minutes since the Big Bang');
+    await expect(clock.getByRole('link', { name: 'Fields, Molaro & Sarkar' })).toBeVisible();
+    await expect(page.locator('.before-light')).toBeVisible();
+    await expect.poll(() => new URL(page.url()).searchParams.get('epoch')).toBe('nuclei');
+    await clock.getByRole('button', { name: 'Oldest light' }).click();
+    await expect(page.locator('.before-light')).toBeHidden();
+    await expect.poll(() => new URL(page.url()).searchParams.get('epoch')).toBeNull();
+  });
   await test.step('When they play from today, Then it starts again at the oldest light and moves on', async () => {
     await clock.getByRole('button', { name: 'Today' }).click();
     await expect.poll(age).toBeNull();
