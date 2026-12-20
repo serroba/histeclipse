@@ -18,7 +18,7 @@ export function position(id: Field, u: number, v: number, z: number): [number, n
   return [((u - f.x) * perspective) / f.z, ((v - f.y) * perspective) / f.w, z];
 }
 
-// scripts/nebula_sources.py places the named reference first.
+// The pipeline's nebula-stars command places the named reference first.
 function read(id: keyof typeof sources) {
   const bytes = Uint8Array.from(atob(sources[id]), (c) => c.charCodeAt(0));
   return new DataView(bytes.buffer);

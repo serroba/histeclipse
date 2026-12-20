@@ -1,0 +1,34 @@
+{
+  "source": "2mass-psc",
+  "title": "2MASS All-Sky Point Source Catalog: the stars in three nebula fields, from IRSA's TAP service",
+  "page": "https://irsa.ipac.caltech.edu/Missions/2mass.html",
+  "credit": "The Two Micron All Sky Survey, a joint project of the University of Massachusetts and IPAC at Caltech, funded by NASA and the National Science Foundation (Skrutskie et al. 2006)",
+  "licence": "None stated; IRSA asks publications to carry the 2MASS acknowledgement",
+  "pin": "2MASS All-Sky Point Source Catalog, final release: doi:10.1086/498708",
+  "files": [
+    {
+      "name": "carina-2mass.csv",
+      "url": "https://irsa.ipac.caltech.edu/TAP/sync?QUERY=SELECT+ra%2Cdec%2Cdesignation%2Cj_m%2Ch_m%2Ck_m+FROM+fp_psc+WHERE+CONTAINS%28POINT%28ra%2Cdec%29%2CCIRCLE%28159.24583%2C-58.616667%2C0.75%29%29%3D1+AND+k_m%3C11.5+ORDER+BY+k_m&FORMAT=csv",
+      "sha256": "fbd43adbfdfc3b8461e209656551009dbdba87750fca6023dd8f47d93cfe9815",
+      "size": 337471,
+      "accessed": "2026-12-19",
+      "exact": false
+    },
+    {
+      "name": "pillars-2mass.csv",
+      "url": "https://irsa.ipac.caltech.edu/TAP/sync?QUERY=SELECT+ra%2Cdec%2Cdesignation%2Cj_m%2Ch_m%2Ck_m+FROM+fp_psc+WHERE+CONTAINS%28POINT%28ra%2Cdec%29%2CCIRCLE%28274.70%2C-13.81%2C0.09%29%29%3D1+AND+k_m%3C16+ORDER+BY+k_m&FORMAT=csv",
+      "sha256": "59582af0b72403ff6d3c96ad884eb570666854decd178e63865227c5c6d69811",
+      "size": 191492,
+      "accessed": "2026-12-19",
+      "exact": false
+    },
+    {
+      "name": "lagoon-2mass.csv",
+      "url": "https://irsa.ipac.caltech.edu/TAP/sync?QUERY=SELECT+ra%2Cdec%2Cdesignation%2Cj_m%2Ch_m%2Ck_m+FROM+fp_psc+WHERE+CONTAINS%28POINT%28ra%2Cdec%29%2CCIRCLE%28270.925%2C-24.38%2C0.05%29%29%3D1+AND+k_m%3C16+ORDER+BY+k_m&FORMAT=csv",
+      "sha256": "2f670c70b098c02f49ba1082174e067396813c3a3d63cc9a7af742532c23d60e",
+      "size": 42340,
+      "accessed": "2026-12-19",
+      "exact": false
+    }
+  ]
+}
