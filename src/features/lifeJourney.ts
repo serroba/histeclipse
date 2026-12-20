@@ -1,9 +1,11 @@
 import './journeyView.css';
 import type { ViewOpener } from '../explore/open';
+import type { Store } from '../state/store';
 import type { ViewState } from '../state/viewState';
 import type { MarkerCard } from '../ui/markerCard';
 import type { Feature } from './feature';
 import { element } from '../ui/dom';
+import { currentStop, journeyTrail } from './journeyTrail';
 import { journeyLog, readStops, shareLimit, stopAt, type Stop } from './journeyStops';
 
 class Follow extends Event {
@@ -40,7 +42,7 @@ export function startBirdJourney(): void {
     followStop(firstBird);
   });
 }
-export function journeyButton(): HTMLButtonElement {
+export function journeyButton(beforeOpen?: () => void): HTMLButtonElement {
   const button = element(
     'button',
     { type: 'button', class: 'journey-button', 'aria-label': 'My journey', title: 'My journey' },
@@ -48,6 +50,7 @@ export function journeyButton(): HTMLButtonElement {
     element('span', {}, 'My journey'),
   );
   button.addEventListener('click', () => {
+    beforeOpen?.();
     document.dispatchEvent(new Event('life-journey'));
   });
   return button;
@@ -74,13 +77,15 @@ function cancelPreviewOnClose(card: MarkerCard, pick: (id: string) => boolean) {
 }
 
 export function mountJourney(
-  get: () => ViewState,
+  store: Pick<Store<ViewState>, 'get' | 'subscribe'>,
   opener: ViewOpener,
   features: readonly Feature[],
   pick: (id: string) => boolean,
   card?: MarkerCard,
 ): void {
   const log = journeyLog(() => window.sessionStorage);
+  const trail = journeyTrail(log.record);
+  window.addEventListener('pagehide', trail.flush);
   if (card) cancelPreviewOnClose(card, pick);
   const fragment = location.hash;
   const shared = fragment.startsWith('#life-trip=');
@@ -95,7 +100,8 @@ export function mountJourney(
   }
   document.addEventListener('life-visit', (e) => {
     if (!(e instanceof Visit)) return;
-    let state = get();
+    trail.flush();
+    let state = store.get();
     if (e.age !== undefined && state.lineages)
       state = { ...state, lineages: { ...state.lineages, at: e.age } };
     if (state.ma !== null || state.lineages) log.record(stopAt(state, e.title, e.find));
@@ -128,20 +134,25 @@ export function mountJourney(
     if (prefix !== undefined && id !== undefined)
       history.replaceState({ ...history.state, storyFind: prefix + ':' + id }, '');
     const query = new URLSearchParams(event.stop.query);
-    if (get().projection === 'map') query.set('projection', 'map');
+    if (store.get().projection === 'map') query.set('projection', 'map');
     if (card && event.guide) preview(card, event, event.guide);
     restore({ ...event.stop, query: query.toString() });
   });
   function open() {
     void import('./journeyView').then(({ showJourney }) => {
-      const state = get();
-      const current =
-        state.ma !== null && !state.lineages
-          ? stopAt(state, state.finds ? 'Fossil view' : 'Earth view')
-          : undefined;
-      showJourney(log, incoming, restore, shared && incoming.length === 0, current);
+      if (document.querySelector('.journey-page[open]')) return;
+      trail.flush();
+      showJourney(
+        log,
+        incoming,
+        restore,
+        shared && incoming.length === 0,
+        currentStop(store.get()),
+      );
     });
   }
   document.addEventListener('life-journey', open);
   if (shared) open();
+  trail.track(store.get());
+  store.subscribe(trail.track);
 }

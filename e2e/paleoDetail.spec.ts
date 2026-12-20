@@ -1,5 +1,8 @@
 import { capturePreview } from './capturePreview';
-import { collectProblems, expect, globeRendered, test, GPU } from './support';
+import { atPhoneDensity, collectProblems, expect, globeRendered, test, GPU } from './support';
+
+// The relief's detail follows the drawing buffer's size: at the phone's own density here (#1963).
+test.use(atPhoneDensity);
 
 test(
   'the settled Cretaceous globe resolves native relief at a fossil @mobile',

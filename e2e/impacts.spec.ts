@@ -233,7 +233,9 @@ test('a crater’s card estimates its impactor, and Chicxulub plays in its own t
       await expect(globe).toHaveAttribute('data-strike-clock', 'Chicxulub');
       // The ground round it too: the crater, the blanket, the tsunami (#1175, #1176).
       await expect(globe).toHaveAttribute('data-strike-ground', 'on');
-      await expect(clock).toHaveAttribute('data-seconds', /^[1-9]/, { timeout: 30_000 });
+      // It opens about eight seconds before the strike, and on the nightly runner's software
+      // graphics it plays a second for every three or four (#1924).
+      await expect(clock).toHaveAttribute('data-seconds', /^[1-9]/, { timeout: 60_000 });
     });
     await test.step('When they pause it with Space and step it on with an arrow', async () => {
       await page.keyboard.press('Space');
@@ -282,6 +284,7 @@ test('the card’s illustration answers the shared keys: Space holds it, the arr
   });
   await test.step('When they press Space, it holds: still playing a while on', async () => {
     await page.keyboard.press('Space');
+    // Held a while: were Space not holding it, the strike would play on towards its end.
     await page.waitForTimeout(3000);
     await expect(globe).toHaveAttribute('data-impact-playing', 'true');
     await expect(globe).not.toHaveAttribute('data-impacts-played', '1');
@@ -310,16 +313,20 @@ test.describe('as deep time plays, the great impacts strike', () => {
     await test.step('Given 70 million years ago, Impacts on, looking down on the Gulf of Mexico', async () => {
       await play(page, './?ma=70&scale=all&layers=impacts&cam=20,-80,3');
     });
-    await test.step('Then, as the time passes 66 Ma, Chicxulub’s strike plays', async () => {
+    await test.step('Then, as the time passes 66 Ma, Chicxulub strikes', async () => {
       await expect(globe).toHaveAttribute('data-strikes', /(^|\|)Chicxulub(\||$)/, {
         timeout: 20_000,
       });
-      await expect(globe).toHaveAttribute('data-impacts-played', /^[1-9]/, { timeout: 60_000 });
     });
     await test.step('And its clock is offered for a while, deep time playing on (#1174)', async () => {
+      // Looked for as it strikes: the offer goes after OFFER_MS (20 s), and on a phone drawn in
+      // software against the live site the strike alone can take that long to play out.
       await expect(
         page.getByRole('button', { name: 'Watch Chicxulub in its own time' }),
       ).toBeVisible();
+    });
+    await test.step('And its strike plays out', async () => {
+      await expect(globe).toHaveAttribute('data-impacts-played', /^[1-9]/, { timeout: 60_000 });
     });
     await test.step('And smaller craters in view strike too, as their times pass', async () => {
       await expect(page).toHaveURL(/[?&]ma=0(&|$)/, { timeout: 60_000 });

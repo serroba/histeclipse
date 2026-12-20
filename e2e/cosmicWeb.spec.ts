@@ -1,0 +1,106 @@
+import { readFileSync } from 'node:fs';
+import { test, expect } from './support';
+import providers from '../src/data/scientificProviders.json' with { type: 'json' };
+
+test('the cosmic web loads on demand and keeps globe navigation available during a survey outage @mobile @acceptance', async ({
+  page,
+}) => {
+  const { root, release } = providers.universe;
+  const manifest = root + 'releases/' + release + '/manifest.json';
+  const requests: string[] = [];
+  await page.route(root + '**', async (route) => {
+    requests.push(route.request().url());
+    await route.fulfill({ status: 404, headers: { 'access-control-allow-origin': '*' } });
+  });
+  await page.goto('./?ma=70&scale=all&cam=1,2,5');
+  const params = () => new URL(page.url()).searchParams;
+  const explore = page.getByRole('button', { name: 'Explore', exact: true });
+  await explore.click();
+  const destination = page.locator('[data-destination="cosmic-web"]');
+  if (!(await destination.isVisible()))
+    await page.getByRole('tab', { name: 'Space', exact: true }).click();
+  expect(requests).toEqual([]);
+  await destination.click();
+
+  const viewer = page.locator('.sky-survey');
+  await expect(page.locator('.cosmos')).toBeHidden();
+  const error = viewer.getByRole('alert');
+  await expect(error).toContainText('unavailable');
+  await expect.poll(() => params().get('cosmos')).toBe('desi');
+  expect(requests).toEqual([manifest]);
+  await viewer.getByRole('button', { name: 'Try again' }).click();
+  await expect.poll(() => requests).toEqual([manifest, manifest]);
+  await expect(error).toContainText('unavailable');
+
+  await page.locator('.outside-name.our-galaxy').click();
+  await expect(viewer).toBeHidden();
+  await expect(explore).toBeVisible();
+  await expect.poll(() => params().has('cosmos')).toBe(false);
+  await expect(page.locator('.galaxy-beyond')).toBeVisible();
+  expect(requests).toEqual([manifest, manifest]);
+});
+
+test('the Milky Way zooms out to its neighbours and in again without a modal @mobile @acceptance', async ({
+  page,
+}) => {
+  await page.goto('./?cam=-33.9,151.2,360000000000000');
+  const beyond = page.getByRole('button', { name: 'Beyond the Milky Way' });
+  await beyond.click();
+  const sky = page.locator('.outside-sky');
+  await expect(sky).toBeVisible();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await sky.locator('.sky-nearby > summary').click();
+  await sky.getByLabel('Find a nearby galaxy').selectOption('m31');
+  await expect(sky.locator('.neighbour-card')).toContainText('million light-years away');
+  await expect(sky.locator('.neighbour-card img')).toBeVisible();
+  await expect(sky.locator('.outside-name.selected')).toBeVisible();
+  await expect.poll(() => new URL(page.url()).searchParams.get('cosmos')).toBe('galaxy-m31');
+  await page.reload();
+  await expect(sky.locator('.neighbour-card')).toContainText('Spiral');
+  await sky.getByRole('button', { name: 'Clear selection' }).click();
+  await sky.locator('.our-galaxy').click();
+  await expect(sky).toBeHidden();
+  await expect(beyond).toBeVisible();
+  await expect.poll(() => new URL(page.url()).searchParams.has('cosmos')).toBe(false);
+});
+
+test('the observable horizon keeps its scale and distant objects if the survey files fail @mobile @acceptance', async ({
+  page,
+}) => {
+  const { root, release } = providers.universe;
+  const files: string[] = [];
+  await page.route(root + 'releases/' + release + '/**', async (route) => {
+    const file = route.request().url().split('/').at(-1) ?? '';
+    files.push(file);
+    const available = file === 'manifest.json' || file === 'landmarks.json';
+    await route.fulfill({
+      status: available ? 200 : 404,
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: available ? readFileSync('e2e/fixtures/universe/' + file) : '{}',
+    });
+  });
+  await page.goto('./?cam=-33.9,151.2,2.6e20');
+  await expect(page.locator('.zoom-readout')).toContainText('92.4');
+  await expect(page.locator('.distant-pin')).toHaveCount(16);
+  await expect(page.locator('.sky-survey [role=alert]')).toBeVisible();
+  await page.locator('.sky-survey > summary').click();
+  const guide = page.locator('.sky-coverage');
+  await guide.locator('summary').click();
+  await guide.getByLabel('Distant objects').selectOption('jades-gs-z14-0');
+  await expect(guide.locator('.distant-reading')).toContainText('JADES-GS-z14-0');
+  await expect(guide.getByRole('link', { name: 'Sky position' })).toHaveAttribute(
+    'href',
+    /arxiv\.org/,
+  );
+  await expect(guide).toContainText('46.2 billion light-years');
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await expect(guide.locator('.desi-tiles')).toContainText('DESI galaxies unavailable');
+  expect(files.sort()).toEqual([
+    'context.json',
+    'landmarks.json',
+    'manifest.json',
+    'survey.json',
+    'tiles-0.json',
+  ]);
+});

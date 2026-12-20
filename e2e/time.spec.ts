@@ -265,7 +265,10 @@ test('at a span’s oldest moment, the thumb covers no label', async ({ page }) 
     await expect(bar.getByTestId('scale-end')).toHaveCSS('opacity', '1');
   });
   await test.step('When the moment moves to the middle, the name comes back', async () => {
-    await page.goto('./?ma=250&scale=all');
+    // On a phone the chapter chip rides near the middle too: at 250 Ma it ends a few pixels from
+    // the oldest end's name, so a wider system font (Linux's) counts the name covered. At 200 Ma
+    // there is room to spare on any font.
+    await page.goto('./?ma=200&scale=all');
     await globeRendered(page);
     await expect(bar.getByTestId('scale-start')).toHaveCSS('opacity', '1');
   });

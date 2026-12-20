@@ -8,6 +8,7 @@ export const warming = layer({
   about:
     'Global surface temperature since 1850, six records side by side beside the globe (HadCRUT5, Berkeley Earth, NOAAGlobalTemp, GISTEMP, ERA5, JRA-3Q), and how far apart they are.',
   spans: ['years'],
+  scales: ['surface'],
   reach: 'From 1850 to 2025, on the 1850–1900 baseline; each record from its own start.',
   covers: { years: [1850, 2025] },
   // A thermometer, and the rise since 1850.

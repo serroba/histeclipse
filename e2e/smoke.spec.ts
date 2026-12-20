@@ -1,3 +1,4 @@
+import providers from '../src/data/scientificProviders.json' with { type: 'json' };
 import deltaTTable from '../public/data/delta-t.json' with { type: 'json' };
 import { subsolarPoint } from '../src/astro/sun';
 import { parseViewState } from '../src/state/url';
@@ -263,7 +264,61 @@ test('a first visit is welcomed once, with a place to start @acceptance', async 
   expect(problems).toEqual([]);
 });
 
-test('the welcome goes once the visitor finds their own way in', async ({ page }) => {
+test('a first visit says what the site is, with four ways in and the globe the largest thing (#1917) @acceptance @mobile', async ({
+  page,
+}) => {
+  const welcome = page.getByTestId('welcome');
+  const header = page.locator('.hud');
+  // How much of the screen the globe has between the header and the bar, and the header's own.
+  const shares = () =>
+    page.evaluate(() => {
+      const hud = document.querySelector('.hud')?.getBoundingClientRect();
+      const bar = document.querySelector('.bottom')?.getBoundingClientRect();
+      if (hud === undefined || bar === undefined) throw new Error('no header or bar');
+      return { globe: bar.top - hud.bottom, header: hud.height };
+    });
+  for (const [width, height] of [
+    [1024, 768],
+    [375, 812],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('./');
+    await globeRendered(page);
+    await expect(welcome.getByText(/^Earth and sky through 4.6 billion years/)).toBeVisible();
+    for (const name of [
+      'Is a chicken a dinosaur?',
+      'See a 2,600-year-old eclipse',
+      'The day the dinosaurs died',
+      'Fly out to the cosmic web',
+    ])
+      await expect(welcome.getByRole('button', { name })).toBeVisible();
+    // The header keeps to the name, the date and the tools until a way in is picked.
+    await expect(header.locator('.viewpoints')).toBeHidden();
+    await expect(header.getByText('Gregorian calendar')).toBeHidden();
+    const { globe, header: top } = await shares();
+    expect(globe, `${String(width)}×${String(height)}`).toBeGreaterThan(top);
+    await page.evaluate(() => {
+      localStorage.removeItem('histeclipse.welcomed');
+    });
+  }
+  await welcome.getByRole('button', { name: 'Close the welcome' }).click();
+  await expect(header.locator('.viewpoints')).toBeVisible();
+  await expect(page.locator('.holocene-bar > .time-scale')).toBeVisible();
+});
+
+test('the welcome’s far way in opens the cosmic web (#1917)', async ({ page }) => {
+  // The survey's own host is not asked: the view opens either way, with its notice.
+  await page.route(providers.universe.root + '**', (route) => route.fulfill({ status: 404 }));
+  await page.goto('./');
+  await globeRendered(page);
+  await page.getByRole('button', { name: 'Fly out to the cosmic web' }).click();
+  await expect.poll(() => new URL(page.url()).searchParams.get('cosmos')).toBe('desi');
+  await expect(page.getByTestId('welcome')).toBeHidden();
+});
+
+test('the welcome goes once the visitor finds their own way in', async ({ page }, info) => {
+  // On a phone the spans wait behind the welcome for the first pick (#1917).
+  test.skip(info.project.name === 'mobile', 'the spans show beside the welcome');
   await page.goto('./');
   await globeRendered(page);
   const welcome = page.getByTestId('welcome');

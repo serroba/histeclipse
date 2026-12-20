@@ -90,8 +90,8 @@ test('Return from nebulae to the same galactic viewpoint @mobile @acceptance', a
     await page.locator('[data-nebula="' + id + '"]').click();
     await expect(viewer.getByRole('heading')).toHaveText(name);
     await expect(canvas).toBeVisible();
-    await expect(viewer).not.toHaveClass(/neb-arriving/);
-    for (let i = 0; i < 3; i++) await viewer.getByRole('button', { name: 'Zoom out' }).click();
+    await expect(viewer).not.toHaveClass(/neb-passage/);
+    for (let i = 0; i < 4; i++) await viewer.getByRole('button', { name: 'Zoom out' }).click();
     await expect(viewer).toBeHidden();
     await expect(carina).toBeVisible();
     const [lat, lon, range] = camera();
@@ -102,7 +102,8 @@ test('Return from nebulae to the same galactic viewpoint @mobile @acceptance', a
   await page.getByRole('button', { name: 'Explore', exact: true }).click();
   await page.locator('[data-destination="nebulae"]').click();
   await expect(canvas).toBeVisible();
-  await viewer.getByText('← Back').click();
+  // No Back button: zooming out past the farthest orbit is the way back.
+  for (let i = 0; i < 4; i++) await viewer.getByRole('button', { name: 'Zoom out' }).click();
   await expect(viewer).toBeHidden();
   expect(problems).toEqual([]);
 });
@@ -140,4 +141,71 @@ test('Focus the protostar and play both Hubble time-lapses @mobile', async ({ pa
   await click('Close');
   await expect(viewer.locator('video')).toHaveCount(0);
   await expect(viewer.locator('canvas')).toBeVisible();
+});
+
+test('Orbit HH 47 and enter the remnant from its Hubble film @mobile @acceptance', async ({
+  page,
+}) => {
+  test.slow();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(mapUrl);
+  await page.locator('[data-nebula="hh47"]').click();
+  const viewer = page.locator('dialog.nebulae');
+  const click = async (name: string) => viewer.getByRole('button', { name, exact: true }).click();
+  for (const [name, target] of [
+    ['HH 47', 'Jet knots'],
+    ['SN 1987A', 'Hot spots'],
+  ] as const) {
+    if (name === 'SN 1987A') {
+      await click('Star birth & supernova');
+      await click('Supernova');
+      await click('Explore SN 1987A in 3D');
+    }
+    await expect(viewer.locator('canvas')).toBeVisible({ timeout: 30000 });
+    await expect(viewer.getByRole('heading')).toHaveText(name);
+    await click(target);
+    await expect(viewer.locator('.neb-panel strong')).toHaveText(target);
+    await click('Side');
+    await click('Cutaway');
+    await click('Reset');
+    await click('Telescope image');
+    await expect(viewer.getByRole('img')).toBeVisible();
+    await click('Explore in 3D');
+  }
+  await click('Star birth & supernova');
+  await expect(viewer.locator('video')).toHaveAttribute('src', /sn1987a\./);
+});
+
+test('Scroll out of a nebula and back in along one continuous zoom', async ({ page }) => {
+  test.slow();
+  const problems = collectProblems(page);
+  await page.goto(mapUrl);
+  await page.locator('[data-nebula="lagoon"]').click();
+  const viewer = page.locator('dialog.nebulae');
+  await expect(viewer.getByRole('heading')).toHaveText('Lagoon Nebula');
+  await expect(viewer.locator('canvas')).toBeVisible({ timeout: 30000 });
+  // The flight in ends on the first frame past its length, and software WebGL's frames are long.
+  await expect(viewer).not.toHaveClass(/neb-(passage|flying)/, { timeout: 30000 });
+  const box = await viewer.boundingBox();
+  if (!box) throw new Error('Missing viewer');
+  await page.mouse.move(box.width / 2, box.height / 2);
+  // Out to the farthest orbit, then a little past it: let go there and the view settles back in.
+  for (let i = 0; i < 3; i++) await viewer.getByRole('button', { name: 'Zoom out' }).click();
+  // The way can open and settle again between two checks: note that it opened at all.
+  await viewer.evaluate((dialog) => {
+    new MutationObserver(() => {
+      if (dialog.classList.contains('neb-passage')) dialog.dataset['passed'] = 'yes';
+    }).observe(dialog, { attributes: true, attributeFilter: ['class'] });
+  });
+  // One notch is well short of the turn: let go and it settles back in.
+  await page.mouse.wheel(0, 120);
+  await expect(viewer).toHaveAttribute('data-passed', 'yes');
+  await expect(viewer).not.toHaveClass(/neb-passage/, { timeout: 10000 });
+  await expect(viewer).toBeVisible();
+  // A longer scroll past the turn carries the same zoom on out to the Milky Way. (Notch by
+  // notch works too, but the emulated phone here draws too slowly to send them close together.)
+  await page.mouse.wheel(0, 1000);
+  await expect(viewer).toBeHidden({ timeout: 10000 });
+  await expect(page.locator('[data-nebula="lagoon"]')).toBeVisible();
+  expect(problems).toEqual([]);
 });

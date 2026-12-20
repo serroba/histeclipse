@@ -1,0 +1,27 @@
+{
+  "universe": {
+    "root": "https://serroba.github.io/histeclipse-universe/",
+    "release": "1.4.0",
+    "manifestSha256": "764ffee9617bacdd05b52b281c44a76dca5388c136a740d6c2c7e0f072b2ca31",
+    "sources": [
+      "schmidt1963Quasar",
+      "swinbank2010Galaxy",
+      "venemans2012Quasar",
+      "bunker2023GNz11",
+      "schouws2025Jades",
+      "naidu2026MomZ14",
+      "carniani2024Z14",
+      "donnan2026PanZ14",
+      "curtisLake2023Jades",
+      "witstok2025Lya",
+      "deugenio2024Z12",
+      "wang2023Uncover",
+      "zavala2024Ghz2",
+      "arrabalHaro2023",
+      "hogg1999Distances",
+      "planck2018Cosmology",
+      "desiDR1",
+      "hecateV2"
+    ]
+  }
+}

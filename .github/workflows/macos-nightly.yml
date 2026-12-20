@@ -20,15 +20,16 @@ concurrency:
 
 jobs:
   e2e-macos:
-    name: End-to-end on macOS (desktop, ${{ matrix.shard }}/2)
+    name: End-to-end on macOS (desktop, ${{ matrix.shard }}/4)
     runs-on: macos-latest
-    timeout-minutes: 20
-    # One worker fills the Mac runner (a second made each test twice as slow), so it is split in
-    # two.
+    timeout-minutes: 30
+    # The runner gives Playwright one worker, so the suite is split four ways. At two shards it
+    # ran out of its 20 minutes on all but one night from 2026-12-01: 580 desktop tests at about
+    # 7 s each is some 34 minutes a shard. Four took 17 to 22 minutes each (2026-12-20).
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -46,7 +47,7 @@ jobs:
           path: public/models/*/onnx
           key: models-${{ hashFiles('models.lock.json') }}
       - run: pnpm exec playwright install chromium
-      - run: pnpm test:e2e --project=desktop --shard="$SHARD/2"
+      - run: pnpm test:e2e --project=desktop --shard="$SHARD/4"
         env:
           SHARD: ${{ matrix.shard }}
       # Timings survive passing and failing runs; traces remain failure-only.

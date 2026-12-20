@@ -8,6 +8,7 @@ export const trees = layer({
   about:
     'The tree form arose many times, in branches of the plant family that are not each other’s nearest kin. Fossil forests, trunks and woods, from the first forests to living trees of old branches, each marked where the plates had it when it grew and coloured by its branch. Tap one for what its paper says.',
   spans: ['all'],
+  scales: ['surface'],
   // The coal forests' scale trees, tree ferns and cordaites, buried at Wuda 298 million years ago.
   arrive: { ma: 300, label: 'the coal forests' },
   reach: 'Forests and trees from 390 million years ago to today.',

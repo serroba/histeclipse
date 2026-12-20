@@ -1,0 +1,170 @@
+.survey-host {
+  display: grid;
+  gap: 10px;
+  color: #e3ecfb;
+}
+.web-intro,
+.web-pager,
+.web-key,
+.web-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.web-intro {
+  margin-bottom: 10px;
+  color: #acc0da;
+  font-size: 14px;
+}
+.web-intro strong {
+  display: block;
+  color: #e4efff;
+  font-size: 17px;
+}
+.web-stage,
+.web-target {
+  border-radius: 14px;
+  border: 1px solid #2a3c57;
+}
+.web-stage {
+  background: radial-gradient(ellipse at center, #0c1a35, #040b16 78%);
+}
+.web-key {
+  color: #bbcce4;
+  padding: 9px 4%;
+  border-top: 1px solid #20354a;
+  font-size: 13px;
+}
+.web-key span::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: #76e3df;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+.web-key span:nth-child(2)::before {
+  background: #a8c3ff;
+}
+.web-key span:nth-child(3)::before {
+  background: #ffca85;
+}
+.web-main .web-caption,
+.web-guide,
+.web-target small {
+  margin: 9px 0 0;
+  color: #acbfd8;
+  font-size: 14px;
+}
+.web-target {
+  background: #0e1d32;
+  padding: 12px 15px;
+}
+.web-pager button {
+  width: 44px;
+  line-height: 1;
+  font-size: 23px;
+}
+.web-id {
+  margin-top: 12px;
+  color: var(--accent);
+  font-size: 17px;
+}
+.web-target dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px;
+  margin: 12px 0 3px;
+}
+.web-target dd {
+  text-align: right;
+  margin: 0;
+  font-weight: 500;
+}
+.web-target dt,
+.web-options label {
+  color: #b8c8df;
+}
+.web-target small {
+  font-size: 12px;
+  display: block;
+  margin: 0;
+  text-align: right;
+}
+.web-window h3 {
+  font-size: 16px;
+  color: #dbe6f3;
+  margin: 16px 0 6px;
+}
+.web-options label {
+  width: 50%;
+  min-width: 0;
+  font-size: 14px;
+}
+.web-options select {
+  display: block;
+  font-size: 16px;
+  margin: 4px 0 12px;
+  width: 100%;
+  color: #fff;
+}
+.web-options button:first-child {
+  flex: 1;
+  color: #a0ede8;
+  background: #10323d;
+  border-color: #4d9dab;
+}
+.survey-host button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.web-guide {
+  margin: 0;
+  border-top: 1px solid #27384f;
+}
+.web-guide summary,
+.web-guide a {
+  cursor: pointer;
+  color: #8ce3ef;
+}
+.web-guide summary {
+  min-height: 44px;
+  padding: 11px 0;
+}
+.web-status:not(:empty) {
+  margin-top: 9px;
+  color: var(--accent);
+}
+@media (width <= 740px) {
+  .web-intro strong {
+    font-size: 14px;
+  }
+  .web-intro,
+  .web-key {
+    font-size: 12px;
+  }
+  .web-key {
+    padding: 8px 3%;
+    gap: 3px;
+  }
+  .web-intro button {
+    flex-shrink: 0;
+    padding: 5px 7px;
+  }
+  .web-target {
+    padding: 8px 11px;
+  }
+  .web-target dl {
+    gap: 3px;
+    margin: 6px 0 0;
+  }
+  .web-window h3,
+  .web-id {
+    margin: 8px 0 4px;
+  }
+  .web-options select {
+    margin-bottom: 7px;
+  }
+}

@@ -124,9 +124,19 @@ function pastMarks(map: GalaxyMap) {
 }
 
 /** The panel, made with what a tap on an arm does; null takes it away. */
-export function galaxyPanel(pick: (arm: string | null) => void): LayerFactory<GalaxyView | null> {
+export function galaxyPanel(
+  pick: (arm: string | null) => void,
+  openCosmos: () => void,
+): LayerFactory<GalaxyView | null> {
   return (host) => {
     const map = galaxyMap();
+    const beyond = element(
+      'button',
+      { type: 'button', class: 'galaxy-pick galaxy-beyond' },
+      'Beyond the Milky Way',
+    );
+    beyond.addEventListener('click', openCosmos);
+    host.container.append(beyond);
     const picture = drawn(map);
     const past = pastMarks(map);
     picture.append(past.group);
@@ -169,6 +179,9 @@ export function galaxyPanel(pick: (arm: string | null) => void): LayerFactory<Ga
     let shownFor = '';
     return {
       update(view) {
+        // The same entry travels between the layer's overview and the zoomed-out globe.
+        const parent = view === null ? host.container : root;
+        if (beyond.parentElement !== parent) parent.append(beyond);
         root.hidden = view === null;
         if (view === null) return;
         const key = `${view.picked ?? ''}|${view.past === null ? '' : String(view.past.ma)}`;

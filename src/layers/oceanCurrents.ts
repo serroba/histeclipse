@@ -8,6 +8,7 @@ export const oceanCurrents = layer({
   about:
     'The ocean’s currents each month since 1940, near the surface or at 1,500 m, drawn as streaks drifting with the water (IAP): the AMOC’s warm water north in the Gulf Stream, and its cold water south along the deep western boundary.',
   spans: ['years'],
+  scales: ['surface'],
   reach: 'From January 1940 to December 2021, a month at a time; after that, the last year’s.',
   covers: { years: [1940, 2021] },
   // Streams of water, flowing.

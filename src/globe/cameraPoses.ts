@@ -134,9 +134,47 @@ export interface ZoomFlight {
   start: number | null;
 }
 
+/** A zoom from one stop to another, however far: eased in log distance, so it reads as one move. */
+const ZOOM_MS = 1200;
+
+/**
+ * Move `camera` along a zoom, up to the controls' farthest: from the frame `now` it was first
+ * stepped in, to `at` (later, or the end of time to land at once). Whether the zoom has landed.
+ */
+export function zoomStep(
+  camera: PerspectiveCamera,
+  controls: Pick<OrbitLike, 'target' | 'maxDistance'>,
+  flight: ZoomFlight,
+  now: number,
+  at: number,
+): boolean {
+  flight.start ??= now;
+  const progress = Math.min(1, (at - flight.start) / ZOOM_MS);
+  const { target, maxDistance } = controls;
+  const length =
+    flight.from * (Math.min(flight.to, maxDistance) / flight.from) ** easeInOut(progress);
+  const offset = camera.position.clone().sub(target).setLength(length);
+  camera.position.copy(target).add(offset);
+  return progress === 1;
+}
+
 /** Ease in and out: a gentle start and landing, fast through the long middle. */
 export function easeInOut(progress: number): number {
   return progress < 0.5 ? 4 * progress ** 3 : 1 - (-2 * progress + 2) ** 3 / 2;
+}
+
+/** The camera relative to the body in focus. */
+export function relativeCamera(world: CameraWorld, focus: Focus, eye: Vector3): GlobeCamera {
+  const { position, rotation } = world.frame(focus);
+  const local = eye
+    .clone()
+    .sub(position)
+    .applyQuaternion(rotation.clone().invert())
+    .divideScalar(world.radius(focus));
+  const camera = cameraFromPosition([local.x, local.y, local.z]);
+  // A round trip through the body's frame can add thousands of radii at the outer
+  // limit. Keep the distance in a shared link within the range its reader accepts.
+  return { ...camera, distance: Math.min(camera.distance, CAMERA_DISTANCE_RANGE.max) };
 }
 
 /** Arriving at a body, the camera stops this many of its radii from the centre. */

@@ -4,6 +4,8 @@
  * destination arrived at and Fit this topic (#729); and the date as the way to Go to a time (#730).
  */
 
+import { openDistantGalaxies } from '../universe';
+import type { Fetch } from '../../util/fetchJson';
 import { openNebulae } from '../nebulae';
 import { destinationAnchor } from '../../explore/destinations';
 import type { Discover } from '../../explore/discoveries';
@@ -34,6 +36,8 @@ export interface ExploreContext {
   /** The famous eclipses' button: Explore lists them under Space (#724). */
   readonly famous: HTMLElement;
   readonly exoplanets: () => void;
+  readonly cosmos: (source?: 'desi') => void;
+  readonly fetchJson?: Fetch;
   readonly investigation: (input: Investigation) => void;
   /**
    * The animals' finder: its button, as Explore lists an animal's story under Life; and the
@@ -106,7 +110,7 @@ export function mountExplore(context: ExploreContext): ExplorePart {
   };
 }
 
-function entries(context: ExploreContext) {
+function spaceEntries(context: ExploreContext) {
   return [
     {
       id: 'exoplanets',
@@ -126,6 +130,43 @@ function entries(context: ExploreContext) {
       questions: ['Where do stars form?'],
       open: openNebulae,
     },
+    {
+      id: 'distant-galaxies',
+      topics: ['space'],
+      action: 'Compare cosmic distances',
+      label: 'Distant galaxies',
+      description: 'Compare light from galaxies and quasars as the universe expands.',
+      questions: ['How does the redshift of quasars reveal the expansion of the universe?'],
+      open: () => {
+        openDistantGalaxies(context.fetchJson);
+      },
+    },
+    {
+      id: 'cosmic-expansion',
+      topics: ['space'],
+      action: 'Watch the universe expand',
+      label: 'Cosmic expansion',
+      description: 'Follow light from distant galaxies and see how the observable universe grows.',
+      questions: ['What lies beyond the Milky Way?', 'How big is the observable universe?'],
+      open: context.cosmos,
+    },
+    {
+      id: 'cosmic-web',
+      topics: ['space'],
+      action: 'Explore a galaxy survey',
+      label: 'The cosmic web',
+      description: 'Trace the pattern of bright galaxies across a slice of the DESI survey.',
+      questions: ['Where are the galaxies in the cosmic web?', 'What did DESI measure?'],
+      open: () => {
+        context.cosmos('desi');
+      },
+    },
+  ] as const;
+}
+
+function entries(context: ExploreContext) {
+  return [
+    ...spaceEntries(context),
     ...investigations(context),
     {
       id: 'famous-eclipses',

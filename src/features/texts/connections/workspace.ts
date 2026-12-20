@@ -7,6 +7,8 @@ import { journey, neighbourhood, timeline } from './layout';
 import { button, stage } from './stage';
 import { modes, search, key } from './controls';
 import { choices, listOf, pages, pathChoices, profile } from './inspector';
+import { journeyControls, readingLayout } from './journeyControls';
+import { visitFromGraph } from './returnToGraph';
 import './connections.css';
 
 const hints: Record<Mode, string> = {
@@ -51,13 +53,32 @@ class Explorer implements Workspace {
     this.close();
     this.options.back();
   };
-  private readonly visit = (anchor: Anchor): void => {
-    this.close();
-    this.options.visit(anchor);
+  private trip?: AbortController;
+  private readonly visit = (anchor: Anchor, source: HTMLButtonElement): void => {
+    this.trip?.abort();
+    this.pause();
+    const { node, path } = this.state;
+    const step = path.length
+      ? String(path.indexOf(node) + 1) + ' / ' + String(path.length) + ' · '
+      : '';
+    this.trip = visitFromGraph(
+      this.dialog,
+      source,
+      this.side,
+      step + node.title,
+      () => {
+        this.options.visit(anchor);
+      },
+      () => {
+        this.dialog.showModal();
+        this.view.resume();
+      },
+    );
   };
   private readonly pause = (): void => {
     window.clearInterval(this.timer);
     this.timer = undefined;
+    this.transport.playing(false);
   };
   private readonly undo = (): void => {
     const before = this.history.pop();
@@ -134,11 +155,11 @@ class Explorer implements Workspace {
   private readonly play = (): void => {
     if (this.timer !== undefined) {
       this.pause();
-      this.render(false);
       return;
     }
     if (this.state.node === this.state.path.at(-1))
       this.state = { ...this.state, node: this.state.path[0] ?? this.state.node };
+    this.transport.playing(true);
     this.timer = window.setInterval(() => {
       const next = this.state.path[this.state.path.indexOf(this.state.node) + 1];
       if (next) this.state = { ...this.state, node: next };
@@ -150,53 +171,29 @@ class Explorer implements Workspace {
   private readonly showJourney = (animate: boolean): void => {
     const { path, node } = this.state;
     const i = path.indexOf(node);
-    const steps = path.length - 1;
     this.message.textContent =
-      String(steps) +
-      (steps === 1 ? ' step' : ' steps') +
-      ' · ' +
+      String(path.length) +
+      ' stops · ' +
       (path[0]?.title ?? '') +
       ' → ' +
       (path.at(-1)?.title ?? '');
     const previous = path[i - 1];
     const relation = previous?.links.find((l) => l.to === node);
     if (previous && relation)
-      this.side.prepend(
-        element(
-          'p',
-          { class: 'cx-reason' },
-          previous.title,
-          ' · ',
-          relation.label.toLowerCase(),
-          ' · ',
-          node.title,
-        ),
-      );
-    const before = button(
-      'Previous step',
-      () => {
-        this.step(path[i - 1] ?? node);
-      },
-      '‹',
-    );
-    before.disabled = i === 0;
-    const after = button(
-      'Next step',
-      () => {
-        this.step(path[i + 1] ?? node);
-      },
-      '›',
-    );
-    after.disabled = i === steps;
-    this.bar.append(
-      button(this.timer === undefined ? 'Play journey' : 'Pause', this.play),
-      before,
-      element('span', {}, String(i + 1) + ' / ' + String(path.length)),
-      after,
-      button('Explore here', () => {
-        this.setMode('Universe');
-      }),
-    );
+      this.side
+        .querySelector('.cx-actions')
+        ?.after(
+          element(
+            'p',
+            { class: 'cx-reason' },
+            previous.title,
+            ' · ',
+            relation.label.toLowerCase(),
+            ' · ',
+            node.title,
+          ),
+        );
+    this.transport.show(i, path.length);
     if (animate) this.side.scrollTop = 0;
     this.view.show(journey(node, path), animate);
     this.side.append(
@@ -283,8 +280,9 @@ class Explorer implements Workspace {
     this.lookup.box.placeholder = this.targeting
       ? 'Find a destination…'
       : 'Find a topic, paper, name or view…';
-    this.bar.replaceChildren();
-    this.side.replaceChildren(profile(this.state.node, this.visit));
+    this.layout(this.state.path.length > 0 && !this.targeting);
+    if (!this.state.path.length) this.transport.hide();
+    this.side.replaceChildren(profile(this.state.node, this.meta, this.visit));
     if (this.state.path.length) this.showJourney(animate);
     else this.showLocal(animate);
     if (this.targeting)
@@ -292,11 +290,13 @@ class Explorer implements Workspace {
         'From ' + this.state.node.title + ' · Search for a destination or choose a point.';
   };
   readonly resume = (): void => {
+    this.trip?.abort();
     if (!this.dialog.open) this.dialog.showModal();
     this.lookup.close();
     this.render(false);
   };
   readonly open = (query: string, id?: string): void => {
+    this.trip?.abort();
     const target = id !== undefined ? this.graph.get(id) : this.find(query)[0];
     if (!this.dialog.open) this.dialog.showModal();
     if (target && (id !== undefined || query !== this.lastQuery || this.state.node !== target))
@@ -312,6 +312,7 @@ class Explorer implements Workspace {
   private readonly view = stage(this.pick);
   private readonly lookup = search((q) => this.find(q), this.select);
   private readonly tabs = modes(this.setMode);
+  private readonly meta = element('span', { class: 'cx-meta' });
   private readonly side = element('aside', { class: 'cx-side', 'aria-label': 'Selection' });
   private readonly bar = element('div', { class: 'cx-bar' });
   private readonly message = element('div', { class: 'cx-status', role: 'status' });
@@ -352,7 +353,24 @@ class Explorer implements Workspace {
     { class: 'cx', 'aria-label': 'Connections' },
     this.header,
     this.sky,
+  );
+  private readonly layout = readingLayout(
+    this.dialog,
+    this.header,
+    this.meta,
     this.side,
+    this.pause,
+  );
+  private readonly transport = journeyControls(
+    this.bar,
+    this.play,
+    (delta) => {
+      const { path, node } = this.state;
+      this.step(path[path.indexOf(node) + delta] ?? node);
+    },
+    () => {
+      this.setMode('Universe');
+    },
   );
   private targeting = false;
   private timer: number | undefined;
@@ -373,6 +391,7 @@ class Explorer implements Workspace {
       e.stopPropagation();
     });
     this.dialog.addEventListener('close', () => {
+      if (this.dialog.open) return;
       this.pause();
       this.view.suspend();
     });

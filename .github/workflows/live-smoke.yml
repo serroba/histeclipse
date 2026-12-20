@@ -29,19 +29,20 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # The whole suite runs in four shards side by side (in one job it outgrew its 20 minutes); the
-  # @live scenarios in one. A scheduled or manual run has no inputs, so it runs everything.
+  # The whole suite runs in eight shards side by side; the @live scenarios in one. A scheduled or
+  # manual run has no inputs, so it runs everything. Four shards ran out of their 30 minutes most
+  # nights in December 2026 as the suite grew, and a shard cut off reports nothing.
   smoke:
-    name: Smoke test live site (${{ inputs.scope == 'live' && 'after deploy' || format('{0}/4', matrix.shard) }})
+    name: Smoke test live site (${{ inputs.scope == 'live' && 'after deploy' || format('{0}/8', matrix.shard) }})
     runs-on: ubuntu-latest
-    # Against the live site a shard takes 14-20 minutes (CI's take 5): its data comes over the
-    # network, often from a cold edge. At 20 a shard was cancelled and its failures never said
-    # (#1447); 30 lets each finish and report.
-    timeout-minutes: 30
+    # Against the live site a shard of eight takes 12-26 minutes (CI's take 5): its data comes
+    # over the network, often from a cold edge, and Playwright splits by file, not by time. At 20
+    # a shard was cancelled and its failures never said (#1447); 40 lets each finish and report.
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        shard: ${{ fromJSON(inputs.scope == 'live' && '[1]' || '[1, 2, 3, 4]') }}
+        shard: ${{ fromJSON(inputs.scope == 'live' && '[1]' || '[1, 2, 3, 4, 5, 6, 7, 8]') }}
     env:
       BASE_URL: https://histeclipse.limits.world/
       EXPECTED_VERSION: ${{ inputs.expected-version }}
@@ -81,7 +82,9 @@ jobs:
       - if: inputs.scope == 'live'
         run: pnpm test:e2e --grep @live --project desktop --project mobile
       - if: inputs.scope != 'live'
-        run: pnpm test:e2e --shard="$SHARD/4"
+        # Stop five minutes before the job's limit, so a slow shard still writes what it found:
+        # the tests it had no time for are listed as not run, rather than the shard saying nothing.
+        run: pnpm test:e2e --shard="$SHARD/8" --global-timeout=2100000
         env:
           SHARD: ${{ matrix.shard }}
           E2E_JSON: test-results/results-${{ matrix.shard }}.json
@@ -161,7 +164,7 @@ jobs:
               echo "No test is listed as failed."
             fi
             echo
-            echo "Shards that reported: $shards of 4. One that did not finish (its time ran out, or it was cancelled) reports nothing; see the run."
+            echo "Shards that reported: $shards of 8. One that did not finish (its time ran out, or it was cancelled) reports nothing; see the run."
             echo
             echo "Updated each night, closed when a night is green (#1447)."
           } > body.md

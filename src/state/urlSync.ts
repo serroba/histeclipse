@@ -11,6 +11,7 @@
  * `replaceState` calls per 30 seconds.
  */
 
+import { changedStudy } from './investigation';
 import { serializeViewState } from './url';
 import type { ViewState } from './viewState';
 
@@ -42,12 +43,9 @@ export interface UrlSync {
 /** Whether going from one view to another is a step worth its own place in history. */
 export function isStep(before: ViewState, after: ViewState): boolean {
   return (
+    (before.cosmos === null) !== (after.cosmos === null) ||
     before.comparison !== after.comparison ||
-    before.investigation?.id !== after.investigation?.id ||
-    before.investigation?.view !== after.investigation?.view ||
-    before.investigation?.candidate !== after.investigation?.candidate ||
-    before.investigation?.chapter !== after.investigation?.chapter ||
-    before.investigation?.reading !== after.investigation?.reading ||
+    changedStudy(before.investigation, after.investigation) ||
     before.mode !== after.mode ||
     before.view !== after.view ||
     before.focus !== after.focus ||

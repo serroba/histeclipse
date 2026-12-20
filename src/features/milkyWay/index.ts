@@ -10,6 +10,10 @@
  * folder, import from here only (#487).
  */
 
+import { GALAXY_VIEW } from '../../state/slices/display';
+import { outerLayer } from './outerLayer';
+import { TODAY } from '../../astro/expansion';
+import { galaxiesShown } from '../../deepTime/cosmicTime';
 import type { Matrix3 } from '../../astro/matrix';
 import { earthFixedToJ2000, sunPositionJ2000 } from '../../astro/precession';
 import { evidencePictures, loadGalacticCentrePictures } from '../../data/galacticCentrePictures';
@@ -44,6 +48,7 @@ export const milkyWayFeature = feature({
   picks: 'galaxy',
   watches: (state) => [
     state.layers,
+    state.cosmos,
     state.mode,
     state.ma,
     state.culture,
@@ -52,20 +57,25 @@ export const milkyWayFeature = feature({
     state.on,
     state.view,
     state.focus,
+    // The universe's clock draws space as it was then (#1950).
+    state.ageGyr,
+    // …and as we observe them, on the past light cone (#1953).
+    state.galaxies,
+    state.epoch,
   ],
   mount(context) {
     let picked: string | null = null;
     let last: ViewState | null = null;
     // Earth as it is turned at the moment shown, which a view of the Galaxy is seen past.
     let turned: Matrix3 | null = null;
-    const viewOf = (state: ViewState) => panelView(state, picked);
     const panel = context.globe.addLayer(
       galaxyPanel((arm) => {
         picked = arm;
-        if (last !== null) panel.update(viewOf(last));
-      }),
+        if (last !== null) panel.update(panelView(last, picked));
+      }, localGroup(context)),
     );
     const galaxy = context.globe.addLayer(galaxyLayer);
+    const outer = context.globe.addLayer(outerLayer(context));
     // The stars round the Sun, fetched once the camera heads out to them.
     const stars = nearbyLayer(context);
     const fly = (camera: (turned: Matrix3) => GlobeCamera) => () => {
@@ -79,20 +89,14 @@ export const milkyWayFeature = feature({
       towardsCentre: fly(towardsCentre),
       faceOn: fly(faceOn),
       exoplanets: neighbourhood(context),
-      solarSystem: () => {
-        context.change((state) => {
-          const to = { ...state.camera, distance: SOLAR_SYSTEM };
-          context.camera.setCamera(to);
-          return { ...state, camera: to };
-        });
-      },
+      solarSystem: solarSystem(context),
       pickArm: (id) => {
         picked = id;
         context.change((state) => ({
           ...state,
           layers: withLayer(state.layers, 'milkyWay', true),
         }));
-        if (last !== null) panel.update(viewOf(last));
+        if (last !== null) panel.update(panelView(last, picked));
       },
     };
     // A constellation's figure in 3D (`figureView.ts`); Sagittarius A* close up (`centreView.ts`).
@@ -105,14 +109,21 @@ export const milkyWayFeature = feature({
         last = state;
         turned = earthFixedToJ2000(momentJulianDay(state.time), jdTT as JulianDay);
         // The panel itself draws again only when what it shows changes.
-        panel.update(viewOf(state));
+        panel.update(panelView(state, picked));
         // The Galaxy in space: on the globe, at the moment shown, deep time's or today's.
         const sunKm = sunPositionJ2000(jdTT as JulianDay);
         const globe = state.mode === 'globe';
         const ma = state.ma ?? 0;
         const nearby = canVisit(state) && ma === 0;
         const atCentre = state.centre !== null;
-        galaxy.update(globe ? { ma, sunKm, atCentre, nebulae: nearby } : null);
+        // Before the earliest galaxy seen, the Galaxy too had not formed (#1950).
+        const formed = galaxiesShown(state.ageGyr ?? TODAY);
+        galaxy.update(globe ? { ma, sunKm, atCentre, nebulae: nearby, formed } : null);
+        outer.update({
+          state,
+          turned,
+          available: globe && ma === 0 && !atCentre && state.view === 'free' && state.on === null,
+        });
         stars.update(globe && ma === 0 ? { sunKm, nearby } : null);
         figures.show(state, sunKm, before === null);
         centre.show(state, jdTT, sunKm, before === null);
@@ -198,4 +209,33 @@ function canVisit(state: ViewState) {
     state.view === 'free' &&
     state.focus === 'earth'
   );
+}
+
+function solarSystem(context: FeatureContext<'camera' | 'cards'>) {
+  return () => {
+    context.change((state) => {
+      const to = { ...state.camera, distance: SOLAR_SYSTEM };
+      context.camera.setCamera(to);
+      return { ...state, camera: to };
+    });
+  };
+}
+
+function localGroup(context: FeatureContext<'camera' | 'cards'>) {
+  return () => {
+    context.change((state) => {
+      const camera = { ...state.camera, distance: 1.6e16 };
+      // Let the app release an attached viewpoint or another body before flying.
+      queueMicrotask(() => {
+        context.camera.setCamera(camera);
+      });
+      return {
+        ...state,
+        camera,
+        ...GALAXY_VIEW,
+        cosmos: null,
+        layers: withLayer(state.layers, 'milkyWay', false),
+      };
+    });
+  };
 }

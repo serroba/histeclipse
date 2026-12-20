@@ -64,6 +64,42 @@ describe('the zoom rail’s stops', () => {
     expect(tops).toEqual(['10px', '90px', '172px', '200px']);
   });
 
+  it('maps taps and the thumb through the visible labels in order, even after thinning', () => {
+    const track = document.createElement('div');
+    Object.defineProperty(track, 'clientHeight', { value: 150 });
+    const layout = vi.fn();
+    const stops = createZoomStops(track, vi.fn(), layout);
+    stops.place([
+      ...STOPS.slice(0, 2),
+      { distance: 60000, at: 0.6, label: 'Planets', title: 'Planets' },
+      { distance: 1e18, at: 0.83, label: 'Virgo', title: 'Virgo', priority: 1 },
+      { distance: 3.3e19, at: 0.936, label: 'Cosmic web', title: 'Survey', priority: 2 },
+      {
+        distance: 2.6e20,
+        at: 1,
+        label: 'Observable universe',
+        compactLabel: 'Universe',
+        title: 'Horizon',
+      },
+    ]);
+    const { fromTrack, toTrack } = stops.scale;
+    expect(layout).toHaveBeenCalledOnce();
+    expect(track.querySelector('button[hidden]')?.textContent).toBe('Planets');
+    expect(fromTrack(122 / 150)).toBeCloseTo(0.936, 9);
+    expect(toTrack(0.936)).toBeCloseTo(122 / 150, 9);
+    let previous = -1;
+    for (let i = 0; i <= 1000; i++) {
+      const value = fromTrack(i / 1000);
+      expect(value).toBeGreaterThan(previous);
+      expect(toTrack(value)).toBeCloseTo(i / 1000, 10);
+      previous = value;
+    }
+    // A drag keeps the initial mapping even when the current label changes.
+    stops.mark(60000);
+    expect(stops.scale.fromTrack).not.toBe(fromTrack);
+    expect(fromTrack(122 / 150)).toBeCloseTo(0.936, 9);
+  });
+
   it('Given a track too short for every name apart, Then it says so, and the names fade', () => {
     const track = document.createElement('div');
     Object.defineProperty(track, 'clientHeight', { value: 80 });
@@ -83,6 +119,20 @@ describe('the zoom rail’s stops', () => {
     expect(
       buttons.filter((button) => button.hidden !== true).map((button) => button.style.top),
     ).toEqual(['5px', '45px', '99px']);
+  });
+
+  it('keeps both ends and the current stop when several names have to give way', () => {
+    const track = document.createElement('div');
+    Object.defineProperty(track, 'clientHeight', { value: 100 });
+    const stops = createZoomStops(track, vi.fn());
+    stops.place([...STOPS, { distance: 3.3e19, at: 1, label: 'Cosmic web', title: 'Survey' }]);
+    const visible = (): (string | null)[] =>
+      [...track.querySelectorAll('.zoom-stop:not([hidden])')].map((button) => button.textContent);
+    expect(visible()).toEqual(['Earth', 'Moon', 'Cosmic web']);
+    stops.mark(60_000);
+    expect(visible()).toEqual(['Earth', 'Planets', 'Cosmic web']);
+    stops.mark(5_000);
+    expect(visible()).toEqual(['Earth', 'Moon', 'Cosmic web']);
   });
 
   it('Given places along the track, Then the most crowded is the one between the nearest neighbours', () => {

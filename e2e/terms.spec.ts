@@ -5,6 +5,8 @@ test('a tap on a dotted word says what it means, and a second tap puts it away @
   page,
 }) => {
   await page.goto('./');
+  // On a phone the spans wait behind a first visit's welcome (#1917).
+  await page.getByRole('button', { name: 'Close the welcome' }).click();
   await page
     .locator('.time-scale .time-option')
     .filter({ hasText: 'Ice ages', visible: true })

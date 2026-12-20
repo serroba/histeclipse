@@ -203,6 +203,7 @@ describe('passages from records with gaps', () => {
       summary: '',
       about: '',
       spans: ['all'],
+      scales: ['surface'],
       reach: '',
       arrive: { ma: 250, label: 'the Permian' },
       icon: [],

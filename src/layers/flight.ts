@@ -9,6 +9,7 @@ export const flight = layer({
   about:
     'Animals flew under their own power four times: the insects, their wings outgrowths of the body; the pterosaurs, on skin hung from one long finger; the birds, on feathers; and the bats, on skin across the hand. Beside them, gliders that never flapped and Yi, a dinosaur that tried a skin wing on a rod of bone, a dead end. Each find is marked where the plates had it when it lived, and coloured by what its wing is made of. Tap one for what its paper says, and what is argued.',
   spans: ['all'],
+  scales: ['surface'],
   // Archaeopteryx and Rhamphorhynchus at Solnhofen, about 150 million years ago.
   arrive: { ma: 150, label: 'Archaeopteryx' },
   reach: 'Finds from 408 to 48 million years ago.',

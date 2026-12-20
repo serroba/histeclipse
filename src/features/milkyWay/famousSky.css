@@ -1,0 +1,259 @@
+/* Famous objects (#1938): each kind its own marker, the same on the map and in the legend. */
+.famous-pins {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.famous-pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: transparent;
+  color: #f1f6ff;
+  border: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.famous-pin::before,
+.famous-mark {
+  display: block;
+  content: '';
+  box-sizing: border-box;
+}
+
+.famous-pin::before {
+  margin: auto;
+}
+
+/* A black hole: a dark disc in a bright ring, as its shadow is seen. */
+:is(.famous-pin, .famous-mark)[data-kind='black-hole'] {
+  --famous: #ffb35c;
+}
+
+.famous-pin[data-kind='black-hole']::before,
+.famous-mark[data-kind='black-hole'] {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #05070d;
+  border: 2px solid var(--famous);
+  box-shadow: 0 0 6px 1px var(--famous);
+}
+
+/* A quasar: a four-pointed spark, a point brighter than its galaxy. */
+:is(.famous-pin, .famous-mark)[data-kind='quasar'] {
+  --famous: #8fe6ff;
+}
+
+.famous-pin[data-kind='quasar']::before,
+.famous-mark[data-kind='quasar'] {
+  width: 14px;
+  height: 14px;
+  background: var(--famous);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+}
+
+.famous-pin:is(:focus-visible, :hover, [aria-pressed='true'])::before {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.famous-pin[data-kind='quasar']:is(:focus-visible, :hover, [aria-pressed='true'])::before {
+  background: #fff;
+  outline: none;
+}
+
+/* The name is a label, not a target: taps go through it to what lies beneath, as the Milky Way's
+   own name may. */
+.famous-pin span {
+  display: none;
+  pointer-events: none;
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: #070e20da;
+  border-radius: 6px;
+  font: 12px/16px system-ui;
+  padding: 0 4px;
+}
+
+.famous-pin:is([data-label], :focus-visible, :hover) span {
+  display: block;
+}
+
+.sky-famous {
+  border-top: 1px solid #27384f;
+  padding: 0 13px;
+}
+
+.sky-famous[open] {
+  width: min(322px, 100vw - 84px);
+  padding-bottom: 12px;
+}
+
+.sky-famous > summary {
+  padding: 12px 0;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.sky-famous > select {
+  width: 100%;
+}
+
+.famous-legend {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.famous-legend li {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  column-gap: 8px;
+  align-items: start;
+  margin-top: 6px;
+}
+
+.famous-legend .famous-mark {
+  margin-top: 3px;
+}
+
+.famous-legend strong {
+  color: var(--ink);
+}
+
+.famous-card p {
+  margin: 8px 0;
+}
+
+.famous-kind {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.famous-question {
+  font-weight: 600;
+  color: #bfe9ff;
+}
+
+.famous-estimates ul {
+  margin: 4px 0 8px;
+  padding-left: 18px;
+}
+
+.famous-card a {
+  color: #8ce3ef;
+}
+
+/* A lens: a ring round a point, as an Einstein ring lies round the galaxy that makes it. */
+:is(.famous-pin, .famous-mark)[data-kind='lens'] {
+  --famous: #c9a6ff;
+}
+
+.famous-pin[data-kind='lens']::before,
+.famous-mark[data-kind='lens'] {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--famous);
+  background: radial-gradient(circle, #ffd59a 0 2px, transparent 2.5px);
+}
+
+.lens-drawing {
+  margin: 8px 0;
+}
+
+.lens-drawing svg {
+  display: block;
+  border-radius: 6px;
+}
+
+.lens-drawing figcaption {
+  margin-top: 4px;
+  color: var(--ink-muted);
+  font-size: 12px;
+}
+
+/* A galaxy cluster: three galaxies close together. */
+:is(.famous-pin, .famous-mark)[data-kind='cluster'] {
+  --famous: #ff9bd2;
+}
+
+.famous-pin[data-kind='cluster']::before,
+.famous-mark[data-kind='cluster'] {
+  width: 16px;
+  height: 14px;
+  background:
+    radial-gradient(circle at 50% 28%, var(--famous) 0 3px, transparent 3.5px),
+    radial-gradient(circle at 22% 74%, var(--famous) 0 3px, transparent 3.5px),
+    radial-gradient(circle at 78% 74%, var(--famous) 0 3px, transparent 3.5px);
+}
+
+/* A larger structure: a dashed ring, as it has no edge, and round it, as wide as it is, a
+   dashed circle. */
+:is(.famous-pin, .famous-mark)[data-kind='structure'],
+.famous-extent {
+  --famous: #9be7a8;
+}
+
+.famous-pin[data-kind='structure']::before,
+.famous-mark[data-kind='structure'] {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px dashed var(--famous);
+}
+
+.famous-extent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px dashed var(--famous);
+  /* Dark either side of the dashes, and a faint fill, so it reads over a crowd of galaxies. */
+  box-shadow:
+    0 0 0 1px #05070d99,
+    inset 0 0 0 1px #05070d99;
+  background: rgb(155 231 168 / 7%);
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+/* A galaxy or group: a tilted spiral's oval. */
+:is(.famous-pin, .famous-mark)[data-kind='galaxy'] {
+  --famous: #ffe08a;
+}
+
+.famous-pin[data-kind='galaxy']::before,
+.famous-mark[data-kind='galaxy'] {
+  width: 16px;
+  height: 9px;
+  margin-top: 3px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #fff 0 18%, var(--famous) 30%, transparent 72%);
+  transform: rotate(-25deg);
+}
+
+/* A deep field: a small square window on the sky. */
+:is(.famous-pin, .famous-mark)[data-kind='field'] {
+  --famous: #f2f2f2;
+}
+
+.famous-pin[data-kind='field']::before,
+.famous-mark[data-kind='field'] {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--famous);
+  transform: rotate(45deg);
+}

@@ -121,18 +121,20 @@
 
 .zoom-track {
   position: relative;
-  /* As tall as there is room for, up to 200px; on a short rail down to none, + and − still
+  /* As tall as there is room for, up to 280px; on a short rail down to none, + and − still
      zooming, so the icons under it keep their share (#1453). */
-  flex: 0 1 200px;
+  flex: 0 1 280px;
   width: 36px;
   min-height: 0;
 }
 
 .zoom-slider {
   position: absolute;
-  inset: 0 0 0 auto;
+  /* The native thumb travels between the ends minus its radius. Use the gaps
+     beside + and − so a tap beside a name lands on its value even on a short rail. */
+  inset: -6px 0 -6px auto;
   width: 36px;
-  height: 100%;
+  height: calc(100% + 12px);
   margin: 0;
   /* Vertical, nearest at the top: as + sits above and − below. */
   writing-mode: vertical-lr;
@@ -190,7 +192,24 @@
 /* On a phone the rail is shorter, and leaves the panels their room. */
 @media (max-width: 600px) {
   .zoom-track {
-    flex-basis: 150px;
+    flex-basis: clamp(150px, 24vh, 210px);
+  }
+
+  /* Beyond the Milky Way, give the galaxy stops room before the scrolling layer icons. */
+  .zoom-rail[data-galaxies] .zoom-track {
+    flex-basis: 210px;
+  }
+
+  .zoom-rail[data-galaxies] .rail-icons[data-layered] {
+    min-height: min(56px, 20%);
+  }
+
+  /* Leave room to the left for the galaxy survey controls. */
+  .zoom-readout {
+    max-width: 116px;
+    white-space: normal;
+    text-wrap: balance;
+    text-align: right;
   }
 
   /* The stops' names lie over the globe's own labels, the craters' and the places', on a narrow

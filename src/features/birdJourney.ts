@@ -1,3 +1,4 @@
+import { citedParagraph } from '../ui/citedText';
 import { element } from '../ui/dom';
 import { followStop, journeyButton } from './lifeJourney';
 import type { Stop } from './journeyStops';
@@ -11,6 +12,22 @@ interface BirdStop extends Stop {
   onward?: string;
   source?: readonly [string, string];
 }
+const wings: BirdStop = {
+  title: 'Archaeopteryx, wing bones built for flapping',
+  find: 'flight:archaeopteryx-flight',
+  query: 'ma=147.1&scale=all&layers=flight&cam=40.91,18.85,3',
+  question:
+    'The bones of three other Archaeopteryx suggest short bursts of flapping flight. What happened when the asteroid struck?',
+  onward: 'Visit the impact site',
+};
+const bat: BirdStop = {
+  title: 'Icaronycteris gunnelli, the oldest bat skeletons',
+  find: 'flight:icaronycteris-gunnelli',
+  query: 'ma=51.98&scale=all&layers=flight&cam=46.06,-94.8,3',
+  question:
+    'Look at the [long fingers](rietbergen2023) of this bat. In bats, fingers support a [skin membrane](sears2006). Archaeopteryx had feathered wings. Birds and bats inherited the [same basic forelimb](ford2020) and evolved [powered flight independently](dudley2007).',
+};
+
 const route: readonly [BirdStop, ...BirdStop[]] = [
   {
     subject: 'Gallus',
@@ -32,14 +49,7 @@ const route: readonly [BirdStop, ...BirdStop[]] = [
       'Look closely at the wing. Can you see the outlines of feathers pressed into the stone?',
     onward: 'Could it fly?',
   },
-  {
-    title: 'Archaeopteryx, wing bones built for flapping',
-    find: 'flight:archaeopteryx-flight',
-    query: 'ma=147.1&scale=all&layers=flight&cam=40.91,18.85,3',
-    question:
-      'The bones of three other Archaeopteryx suggest short bursts of flapping flight. What happened when the asteroid struck?',
-    onward: 'Visit the impact site',
-  },
+  wings,
   {
     title: 'Tanis: the impact came in spring',
     find: 'dinosaurs:tanis-spring',
@@ -86,6 +96,22 @@ export function birdJourneyButton(): HTMLButtonElement {
 }
 
 export function birdGuide(key: string): HTMLElement[] {
+  if (key === bat.find) {
+    return [
+      element(
+        'nav',
+        {
+          class: 'bird-guide',
+          'aria-label': 'Bird and bat',
+          'aria-live': 'polite',
+          'data-stop': key,
+        },
+        element('strong', {}, 'One forelimb, two origins of flight'),
+        citedParagraph(bat.question),
+        element('div', {}, step(wings, 'Resume the bird journey at 147.1 Ma →', bat)),
+      ),
+    ];
+  }
   const i = route.findIndex((stop) => (stop.subject ?? stop.find) === key);
   const here = route[i];
   if (!here) return [];
@@ -107,6 +133,9 @@ export function birdGuide(key: string): HTMLElement[] {
     prior.setAttribute('aria-label', 'Previous stop: ' + previous.title);
     prior.title = previous.title;
     actions.append(prior);
+  }
+  if (here === wings) {
+    actions.append(step(bat, 'Compare a bat · 51.98 Ma', here));
   }
   actions.append(next ? step(next, (here.onward ?? next.title) + ' →', here) : journeyButton());
   return [

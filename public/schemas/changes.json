@@ -681,6 +681,13 @@
       "version": 1,
       "kind": "additive",
       "what": "Publish Australian fossil collection records with source and reuse information."
+    },
+    {
+      "contract": "passages",
+      "date": "2026-12-20",
+      "version": 6,
+      "kind": "breaking",
+      "what": "A new passage kind, deep-sky: a famous object beyond the Galaxy (a quasar, a black hole), its anchor going out to it among the galaxies with its card open (#1938)."
     }
   ]
 }

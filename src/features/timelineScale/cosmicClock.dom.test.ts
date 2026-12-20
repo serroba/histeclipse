@@ -1,0 +1,203 @@
+// @vitest-environment happy-dom
+import { afterEach, expect, it, vi } from 'vitest';
+import { COSMIC_END, COSMIC_MARKS, COSMIC_START } from '../../deepTime/cosmicTime';
+import { createStore } from '../../state/store';
+import { defaultViewState, type ViewState } from '../../state/viewState';
+import { ageOf, clockWords, mountCosmicClock } from './cosmicClock';
+
+const NOW = new Date('2026-12-20T00:00:00Z');
+
+/** Frames run by hand, `ms` apart. */
+function frames() {
+  let queue: FrameRequestCallback[] = [];
+  let now = 0;
+  vi.stubGlobal('requestAnimationFrame', (tick: FrameRequestCallback) => {
+    queue.push(tick);
+    return queue.length;
+  });
+  vi.stubGlobal('cancelAnimationFrame', () => {
+    queue = [];
+  });
+  vi.spyOn(performance, 'now').mockImplementation(() => now);
+  return (ms: number, count = 1) => {
+    for (let i = 0; i < count; i++) {
+      now += ms;
+      const ticks = queue;
+      queue = [];
+      for (const tick of ticks) tick(now);
+    }
+  };
+}
+
+function setup(ageGyr: number | null = null) {
+  const store = createStore<ViewState>({ ...defaultViewState(NOW), ageGyr });
+  const clock = mountCosmicClock(store);
+  document.body.replaceChildren(clock.root);
+  store.subscribe((state) => {
+    clock.render(state);
+  });
+  clock.render(store.get());
+  const button = (name: string) => {
+    const found = [...clock.root.querySelectorAll('button')].find(
+      (b) => b.textContent === name || b.getAttribute('aria-label') === name,
+    );
+    if (!found) throw new Error(`No button ${name}`);
+    return found;
+  };
+  const slider = clock.root.querySelector<HTMLInputElement>('input[type=range]');
+  if (!slider) throw new Error('No slider');
+  return { store, clock, button, slider };
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  document.body.replaceChildren();
+});
+
+it('reads today without an age in the address', () => {
+  expect(ageOf({ ...defaultViewState(NOW), ageGyr: null })).toBe(COSMIC_END);
+  const { slider, button } = setup();
+  expect(slider.value).toBe('1000');
+  expect(slider.getAttribute('aria-valuetext')).toBe('13.8 billion years: Today');
+  expect(button('Today').hasAttribute('data-current')).toBe(true);
+});
+
+it('goes to a mark, with its cited note, and back to today without an age', () => {
+  const { store, button, clock } = setup();
+  button('Sun forms').click();
+  expect(store.get().ageGyr).toBe(9.219);
+  expect(clock.root.querySelector('.cosmic-about a')?.textContent).toMatch(/^Connelly/);
+  expect(button('Sun forms').hasAttribute('data-current')).toBe(true);
+  button('Today').click();
+  expect(store.get().ageGyr).toBeNull();
+});
+
+it('plays from today by starting again at the oldest light, and stops at today', () => {
+  const tick = frames();
+  const { store, button } = setup();
+  button('Play the universe').click();
+  expect(store.get().ageGyr).toBeCloseTo(COSMIC_START, 6);
+  tick(50, 4);
+  const early = store.get().ageGyr ?? NaN;
+  expect(early).toBeGreaterThan(COSMIC_START);
+  button('Pause').click();
+  tick(50, 4);
+  expect(store.get().ageGyr).toBe(early);
+  button('Play the universe').click();
+  // Forty seconds run the whole axis.
+  tick(1000, 45);
+  expect(store.get().ageGyr).toBeNull();
+  expect(button('Play the universe')).toBeTruthy();
+});
+
+it('moves the age with the slider, stopping play', () => {
+  const tick = frames();
+  const { store, button, slider } = setup();
+  button('Play the universe').click();
+  slider.value = '0';
+  slider.dispatchEvent(new Event('input'));
+  expect(store.get().ageGyr).toBeCloseTo(COSMIC_START, 6);
+  tick(50, 4);
+  expect(store.get().ageGyr).toBeCloseTo(COSMIC_START, 6);
+});
+
+it('steps from mark to mark without motion, and after today begins again', () => {
+  const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+  vi.spyOn(window, 'matchMedia').mockReturnValue(media);
+  vi.spyOn(media, 'matches', 'get').mockReturnValue(true);
+  const { store, button } = setup(COSMIC_MARKS[1]?.ageGyr ?? null);
+  button('Play the universe').click();
+  expect(store.get().ageGyr).toBe(Number((COSMIC_MARKS[2]?.ageGyr ?? 0).toPrecision(4)));
+  button('Today').click();
+  button('Play the universe').click();
+  expect(store.get().ageGyr).toBe(Number(COSMIC_START.toPrecision(4)));
+});
+
+it('folds its marks behind a button, and opens them', () => {
+  const { clock, button } = setup();
+  return Promise.resolve().then(() => {
+    expect(clock.root.dataset['fold']).toBe('folded');
+    button('Moments and sources').click();
+    expect(clock.root.dataset['fold']).toBe('open');
+    expect(button('Hide moments and sources').getAttribute('aria-expanded')).toBe('true');
+  });
+});
+
+it('stops when asked, and asking again changes nothing', () => {
+  frames();
+  const { clock, button } = setup();
+  button('Play the universe').click();
+  clock.stop();
+  clock.stop();
+  expect(button('Play the universe')).toBeTruthy();
+});
+
+it('says what the sphere of the oldest light is, and how much closer the young universe is seen (#1951)', () => {
+  const { clock, button } = setup();
+  const sphere = clock.root.querySelector('.cosmic-light');
+  const closer = clock.root.querySelector<HTMLElement>('.cosmic-closer');
+  expect(sphere?.textContent).toMatch(/microwaves at 2\.7255 kelvin/);
+  expect(closer?.hidden).toBe(true);
+  button('Oldest light').click();
+  expect(sphere?.textContent).toMatch(/filled with this glow, at about/);
+  expect(sphere?.querySelector('a')?.textContent).toBe('ESA/Planck and the Planck Collaboration');
+  expect(closer?.hidden).toBe(false);
+  expect(closer?.textContent).toMatch(/^Seen \d+ times closer/);
+});
+
+it('shows the galaxies as we observe them, and back as they formed, keeping it in the state (#1953)', () => {
+  const { store, clock, button } = setup(3);
+  const toggle = button('What we observe');
+  const note = clock.root.querySelector<HTMLElement>('.cosmic-observed-note');
+  expect(toggle.getAttribute('aria-pressed')).toBe('false');
+  expect(note?.hidden).toBe(true);
+  toggle.click();
+  expect(store.get().galaxies).toBe('observed');
+  expect(toggle.getAttribute('aria-pressed')).toBe('true');
+  expect(note?.hidden).toBe(false);
+  expect(note?.textContent).toContain('billion light-years away today');
+  toggle.click();
+  expect(store.get().galaxies).toBe('formed');
+  expect(note?.hidden).toBe(true);
+});
+
+it('goes before the oldest light to a modelled stage, and leaves it when the clock moves (#1954)', () => {
+  const { store, clock, button, slider } = setup(3);
+  const before = clock.root.querySelector<HTMLDetailsElement>('.cosmic-before');
+  const about = clock.root.querySelector<HTMLElement>('.cosmic-stage-about');
+  expect(before?.open).toBe(false);
+  expect(clock.root.querySelector('.cosmic-modelled')?.textContent).toContain('Modelled, not seen');
+  expect(clockWords(store.get())).toBe('3.0 billion years');
+  button('First nuclei').click();
+  expect(store.get()).toMatchObject({
+    epoch: 'nuclei',
+    ageGyr: Number(COSMIC_START.toPrecision(4)),
+  });
+  expect(before?.open).toBe(true);
+  expect(button('First nuclei').getAttribute('aria-pressed')).toBe('true');
+  expect(about?.textContent).toContain('0.245 ± 0.003');
+  expect(clockWords(store.get())).toBe('About 3 minutes');
+  // Picking it again leaves it, at the oldest light.
+  button('First nuclei').click();
+  expect(store.get().epoch).toBeNull();
+  expect(about?.hidden).toBe(true);
+  button('Inflation').click();
+  expect(about?.textContent).toContain('depends on the model');
+  slider.value = '500';
+  slider.dispatchEvent(new Event('input', { bubbles: true }));
+  expect(store.get().epoch).toBeNull();
+  expect(button('Inflation').getAttribute('aria-pressed')).toBe('false');
+});
+
+it('says what today’s galaxies are while they come in as formed (#1986)', () => {
+  const { clock, button } = setup(1);
+  const note = clock.root.querySelector<HTMLElement>('.cosmic-observed-note');
+  expect(note?.hidden).toBe(false);
+  expect(note?.textContent).toContain('not to show them forming');
+  button('What we observe').click();
+  expect(note?.textContent).toContain('billion light-years away today');
+  button('What we observe').click();
+  button('Today').click();
+  expect(note?.hidden).toBe(true);
+});

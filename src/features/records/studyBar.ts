@@ -3,12 +3,23 @@ import type { Investigation } from '../../state/viewState';
 import { element } from '../../ui/dom';
 import { copyFrom } from '../../ui/whySources';
 import { action } from './guide';
-import { elapsed, menu } from './nightPlayer';
+import { journeyButton } from '../lifeJourney';
+import { clockLabel } from '../studyStops';
+import { menu } from './nightPlayer';
 import type { Change } from './studyCase';
 import './studyBar.css';
 
 type View = Investigation['view'];
-function navigation(change: Change, leave: () => void, flush: () => void) {
+function shorten(button: HTMLButtonElement, prefix: string) {
+  const label = button.textContent;
+  button.setAttribute('aria-label', label);
+  button.replaceChildren(
+    element('span', { class: 'study-prefix' }, prefix),
+    label.slice(prefix.length),
+  );
+}
+
+function navigation(change: Change, leave: () => void, flush: () => void, pause: () => void) {
   const views: [View, string][] = [
     ['observer', 'Sky'],
     ['compare', 'Compare'],
@@ -20,6 +31,7 @@ function navigation(change: Change, leave: () => void, flush: () => void) {
     const button = action(label, () => {
       change({ view });
     });
+    if (view === 'days') shorten(button, 'Days to ');
     button.dataset['view'] = view;
     return button;
   });
@@ -30,6 +42,7 @@ function navigation(change: Change, leave: () => void, flush: () => void) {
     return button;
   });
   const world = action('World timeline', leave);
+  shorten(world, 'World ');
   const share = action('Copy link', () => {
     flush();
     copyFrom(share, location.href);
@@ -40,6 +53,7 @@ function navigation(change: Change, leave: () => void, flush: () => void) {
     ...steps,
     element('div', { class: 'study-years' }, ...buttons),
     world,
+    journeyButton(pause),
     share,
   );
   function show({ input, model, frames }: Snapshot) {
@@ -103,14 +117,6 @@ function settings(change: Change, select: (name: string) => void) {
     if (diary.hidden || follow.hidden) follow.selectedIndex = 0;
   }
   return { herod, diary, show };
-}
-
-function clockLabel(input: Investigation) {
-  if (input.view === 'days') return 'Day ' + String(input.day);
-  if (input.sunset) return elapsed(input.minute);
-  const offset = Math.round(input.minute) - 180;
-  if (!offset) return 'Eclipse maximum';
-  return String(Math.abs(offset)) + ' min ' + (offset < 0 ? 'before' : 'after') + ' peak';
 }
 
 function playback(seek: (n: number) => void) {
@@ -197,7 +203,7 @@ export function createBar(
   const clock = playback((n) => {
     change(active?.view === 'days' ? { day: n } : { minute: n });
   });
-  const nav = navigation(change, leave, flush);
+  const nav = navigation(change, leave, flush, clock.stop);
   const options = settings((patch) => {
     clock.stop();
     change(patch);

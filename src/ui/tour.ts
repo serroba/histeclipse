@@ -72,6 +72,21 @@ function firstOnScreen(
 /** How long a stop follows its control after it is shown. */
 const SETTLE_MS = 1000;
 
+/**
+ * The stops whose controls are on screen. The welcome steps aside first, or the controls it
+ * hides would not count (#1917); with none to show, it stays.
+ */
+function onScreenStops(
+  within: ParentNode,
+  stops: readonly TourStop[],
+  welcome: HTMLElement | null,
+): TourStop[] {
+  welcome?.classList.add('tour-waiting');
+  const shown = stops.filter((each) => onScreen(within, each.targets) !== null);
+  if (shown.length === 0) welcome?.classList.remove('tour-waiting');
+  return shown;
+}
+
 /** "2 of 5": where `index` stands among the stops whose control is on screen now (#1593). */
 function countOf(within: ParentNode, stops: readonly TourStop[], index: number): string {
   const here = stops.filter((each, at) => at === index || onScreen(within, each.targets) !== null);
@@ -342,10 +357,9 @@ export function createTour(
   }
 
   function start(focus = false): void {
-    shown = stops.filter((each) => onScreen(within, each.targets) !== null);
+    shown = onScreenStops(within, stops, welcome);
     if (shown.length === 0) return;
     bubble.root.hidden = false;
-    welcome?.classList.add('tour-waiting');
     listeners.on();
     show(0);
     if (focus) bubble.next.focus();

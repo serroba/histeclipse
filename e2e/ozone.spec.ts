@@ -5,11 +5,6 @@
 
 import { collectProblems, expect, globeRendered, test } from './support';
 
-// The 3D surface is drawn over a whole phone screen, and on CI's software WebGL, shared out among
-// workers, a frame can take seconds: a phone's pixel density would multiply that by seven for
-// nothing these checks read.
-test.use({ deviceScaleFactor: 1 });
-
 test('the ozone hole shows each spring on the globe, with its record beside it, and says when a year is missing @acceptance @mobile', async ({
   page,
 }) => {
@@ -99,6 +94,7 @@ test('the ozone layer is drawn in 3D on a day of its season, and ozone’s own b
     await expect(page).not.toHaveURL(/t=2003-07-01/);
     await bar.getByRole('button', { name: 'Stop the ozone years' }).click();
     const stopped = await page.locator('.hud-date').textContent();
+    // Held: stopped, the date must not move.
     await page.waitForTimeout(500);
     await expect(page.locator('.hud-date')).toHaveText(stopped ?? '');
   });
@@ -225,6 +221,12 @@ test('in the ozone section a tap on the globe clears the panels, and the panel b
     await grip.click();
     await expect(panel).toBeVisible();
     await expect(grip).toHaveAttribute('aria-expanded', 'true');
+  });
+  await test.step('Moving the column down frees the globe and map control again', async () => {
+    await grip.press('ArrowDown');
+    await grip.press('ArrowDown');
+    const slider = page.getByRole('slider', { name: 'Earth curvature' });
+    await slider.click({ trial: true });
   });
   await test.step('When they tap the globe, Then the panels clear for a full view, and no place is picked', async () => {
     await tapGlobe();

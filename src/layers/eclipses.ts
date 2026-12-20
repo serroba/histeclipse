@@ -8,6 +8,7 @@ export const eclipses = layer({
   about:
     'The year’s eclipses in the bar, the famous ones and the records. For one picked: the Moon’s shadow and path on Earth, or where the eclipsed Moon was up, with its scrubber and card.',
   spans: ['years'],
+  scales: ['surface', 'local'],
   reach: 'In the years.',
   // The Sun eaten into by the Moon: a crescent, its rays still showing.
   icon: [

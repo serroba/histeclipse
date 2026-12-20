@@ -1,3 +1,4 @@
+import { nebulae, type Nebula } from './catalogue';
 import { element } from '../../ui/dom';
 
 const films = [
@@ -32,7 +33,46 @@ function source(video: HTMLVideoElement, id: string) {
   const extension = video.canPlayType('video/mp4; codecs="avc1.42E01E"') === '' ? '.webm' : '.mp4';
   return import.meta.env.BASE_URL + 'pictures/nebulae/' + id + extension;
 }
-export function stellarFilms(): HTMLButtonElement {
+function description(film: (typeof films)[number]) {
+  return [
+    element('h2', {}, film.name),
+    element('p', {}, film.description),
+    element(
+      'p',
+      {},
+      film.stage,
+      ' ',
+      element(
+        'a',
+        {
+          href: 'https://science.nasa.gov/universe/stars/',
+          target: '_blank',
+          rel: 'noopener noreferrer',
+        },
+        'Stellar life cycles ↗',
+      ),
+    ),
+    element(
+      'small',
+      {},
+      film.credit,
+      ' · ',
+      element(
+        'a',
+        {
+          target: '_blank',
+          rel: 'noopener noreferrer',
+          href: 'https://science.nasa.gov/asset/hubble/' + film.slug + '/',
+        },
+        'NASA video ↗',
+      ),
+    ),
+  ];
+}
+export function stellarFilms(
+  active: () => string | undefined,
+  show: (item: Nebula) => Promise<void>,
+): HTMLButtonElement {
   const open = element(
     'button',
     { type: 'button', 'aria-haspopup': 'dialog' },
@@ -57,40 +97,18 @@ export function stellarFilms(): HTMLButtonElement {
         error.hidden = true;
         video.setAttribute('aria-label', film.name);
         video.src = source(video, film.id);
-        caption.replaceChildren(
-          element('h2', {}, film.name),
-          element('p', {}, film.description),
-          element(
-            'p',
-            {},
-            film.stage,
-            ' ',
-            element(
-              'a',
-              {
-                href: 'https://science.nasa.gov/universe/stars/',
-                target: '_blank',
-                rel: 'noopener noreferrer',
-              },
-              'Stellar life cycles ↗',
-            ),
-          ),
-          element(
-            'small',
-            {},
-            film.credit,
-            ' · ',
-            element(
-              'a',
-              {
-                target: '_blank',
-                rel: 'noopener noreferrer',
-                href: 'https://science.nasa.gov/asset/hubble/' + film.slug + '/',
-              },
-              'NASA video ↗',
-            ),
-          ),
+        const explore = element(
+          'button',
+          { type: 'button' },
+          'Explore ' + (film.id === 'hh47' ? 'HH 47' : 'SN 1987A') + ' in 3D',
         );
+        explore.onclick = () => {
+          const target = nebulae.find((item) => item.id === film.id);
+          if (!target) return;
+          dialog.close();
+          void show(target);
+        };
+        caption.replaceChildren(...description(film), explore);
       };
       return button;
     });
@@ -107,7 +125,7 @@ export function stellarFilms(): HTMLButtonElement {
     };
     open.closest('dialog')?.append(dialog);
     dialog.showModal();
-    buttons[0]?.click();
+    buttons[active() === 'sn1987a' ? 1 : 0]?.click();
   });
   return open;
 }

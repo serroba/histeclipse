@@ -3,7 +3,7 @@
  * the animals, each opening its story (#1436).
  */
 
-import { collectProblems, expect, globeRendered, test } from './support';
+import { collectProblems, expect, expectCameraAt, globeRendered, test } from './support';
 
 // A one-pixel image, for PhyloPic's and Wikimedia's pictures: the suite reaches out to neither.
 const PIXEL = Buffer.from(
@@ -155,7 +155,7 @@ test('a reader opens a searched eclipse and the globe turns to its place (#942) 
     await dialog.locator('.search-hit').filter({ hasText: 'first summer' }).first().click();
   });
   await test.step('Then the rendered camera faces Athens, not only the address bar', async () => {
-    await expect(page).toHaveURL(/cam=37\.97/);
+    await expectCameraAt(page, 37.9715, 23.7257); // Athens
     await expect
       .poll(
         async () => {

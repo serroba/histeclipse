@@ -9,6 +9,7 @@
 
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import providers from './src/data/scientificProviders.json' with { type: 'json' };
 
 /** sha256 of each inline `<script>` in index.html, as CSP writes a hash source. */
 export function inlineScriptHashes(html: string): string[] {
@@ -58,8 +59,13 @@ export function contentSecurityPolicy(html: string): string {
       'https://api.gbif.org',
       'https://media.australian.museum/media/dd/',
     ],
-    // Telemetry to Honeycomb, and the beacon's reports to Cloudflare.
-    'connect-src': ["'self'", 'https://api.honeycomb.io', 'https://cloudflareinsights.com'],
+    // Permit the approved science paths for data requests only, alongside telemetry.
+    'connect-src': [
+      "'self'",
+      'https://api.honeycomb.io',
+      'https://cloudflareinsights.com',
+      ...Object.values(providers).map((p) => p.root + 'releases/'),
+    ],
     'object-src': ["'none'"],
     'base-uri': ["'self'"],
     'form-action': ["'self'"],

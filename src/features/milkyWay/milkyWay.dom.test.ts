@@ -61,6 +61,18 @@ function mounted() {
 }
 
 describe('the Milky Way beside the globe', () => {
+  it('releases the Moon viewpoint before flying from the panel to the Local Group', async () => {
+    const { shown, panel, change, setCamera } = mounted();
+    const state = { ...on, view: 'moon-from-earth' as const };
+    shown.show?.(state, JD);
+    panel()?.querySelector<HTMLButtonElement>('.galaxy-beyond')?.click();
+    const next = change.mock.calls.at(-1)?.[0](state);
+    expect(next).toMatchObject({ view: 'free', focus: 'earth', camera: { distance: 1.6e16 } });
+    expect(setCamera).not.toHaveBeenCalled();
+    await Promise.resolve();
+    expect(setCamera).toHaveBeenCalledExactlyOnceWith(next?.camera);
+  });
+
   it('Given the layer off, Then no panel, and nothing is fetched', () => {
     const { shown, panel, context } = mounted();
     shown.show?.(off, JD);
