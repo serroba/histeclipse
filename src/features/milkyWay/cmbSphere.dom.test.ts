@@ -49,21 +49,21 @@ afterEach(() => {
 
 it('fetches its map the first time it is drawn, once, and draws once it has come', () => {
   const { load, drawOver, requestRender, sphere, view, loaded } = setup();
-  sphere.draw(view(1), LAST_SCATTERING_MLY * 3, TODAY);
-  sphere.draw(view(1), LAST_SCATTERING_MLY * 3, TODAY);
+  sphere.draw(view(1), LAST_SCATTERING_MLY * 3, COSMIC_START);
+  sphere.draw(view(1), LAST_SCATTERING_MLY * 3, COSMIC_START);
   expect(load).toHaveBeenCalledOnce();
   expect(load.mock.lastCall?.[0]).toBe(`/base/${CMB_TEXTURE}`);
   expect(drawOver).not.toHaveBeenCalled();
   loaded();
   expect(requestRender).toHaveBeenCalledOnce();
-  sphere.draw(view(1), LAST_SCATTERING_MLY * 3, TODAY);
+  sphere.draw(view(1), LAST_SCATTERING_MLY * 3, COSMIC_START);
   expect(drawOver).toHaveBeenCalledOnce();
   expect(drawOver.mock.lastCall?.[1].projectionMatrix.equals(view(1).matrix)).toBe(true);
   sphere.dispose();
 });
 
-it('glows orange as the light is set free, and is a veil in made-up colours today', () => {
-  const { sphere, view, material, loaded } = setup();
+it('glows orange as the light is set free, is in made-up colours in the dark ages, and is gone today', () => {
+  const { sphere, view, drawOver, material, loaded } = setup();
   sphere.draw(view(1), 1, COSMIC_START);
   loaded();
   sphere.draw(view(0.25), 22_000, COSMIC_START);
@@ -73,17 +73,22 @@ it('glows orange as the light is set free, and is a veil in made-up colours toda
   const tint = early?.['tint']?.value as Color;
   expect(tint.r).toBe(1);
   expect(tint.b).toBeLessThan(tint.g);
-  sphere.draw(view(1), LAST_SCATTERING_MLY * 3, TODAY);
+  const darkAges = 0.04;
+  sphere.draw(view(1), LAST_SCATTERING_MLY * 3, darkAges);
   expect(material()?.uniforms['glow']?.value).toBe(0);
-  expect(material()?.uniforms['opacity']?.value).toBeCloseTo(cmbOpacity(TODAY));
-  expect(cmbOpacity(TODAY)).toBeLessThan(0.2);
+  expect(material()?.uniforms['opacity']?.value).toBeCloseTo(cmbOpacity(darkAges));
+  expect(cmbOpacity(darkAges)).toBeGreaterThan(0);
+  const drawn = drawOver.mock.calls.length;
+  sphere.draw(view(1), LAST_SCATTERING_MLY * 3, TODAY);
+  expect(cmbOpacity(TODAY)).toBe(0);
+  expect(drawOver).toHaveBeenCalledTimes(drawn);
 });
 
 it('is drawn only from outside, fading as the camera comes near it', () => {
   const { sphere, view, drawOver, material, loaded } = setup();
-  sphere.draw(view(1), 1, TODAY);
+  sphere.draw(view(1), 1, COSMIC_START);
   loaded();
-  sphere.draw(view(1), LAST_SCATTERING_MLY / 2, TODAY);
+  sphere.draw(view(1), LAST_SCATTERING_MLY / 2, COSMIC_START);
   expect(drawOver).not.toHaveBeenCalled();
   sphere.draw(view(1), LAST_SCATTERING_MLY * 1.25, COSMIC_START);
   expect(material()?.uniforms['opacity']?.value).toBeCloseTo(0.5);

@@ -197,7 +197,7 @@ export function cmbNote(ageGyr: number): string {
   const map =
     'The sphere is where the oldest light we see left from, mapped by [Planck](planck2018Components); its ripples, 1 part in 100,000, are shown far stronger.';
   if (ageGyr >= COSMIC_END) {
-    return `${map} Today it arrives as microwaves at ${String(CMB_TODAY_K)} kelvin ([Fixsen 2009](fixsen2009Cmb)), drawn in made-up colours.`;
+    return `${map} Today it arrives as microwaves at ${String(CMB_TODAY_K)} kelvin ([Fixsen 2009](fixsen2009Cmb)); with the galaxies lit, the sphere is no longer drawn.`;
   }
   if (cmbGlow(ageGyr) > 0) {
     return `${map} It glows at about ${Math.round(kelvin).toLocaleString('en-GB')} kelvin, cooling as space stretches its light.`;

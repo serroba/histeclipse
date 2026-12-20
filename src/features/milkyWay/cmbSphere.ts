@@ -6,12 +6,12 @@
  * As it is set free it glows the colour of its temperature, about 3,000 kelvin, its ripples of 1
  * part in 100,000 shown far stronger; the glow reddens and fades as space stretches the light,
  * and below the Draper point the dark ages begin. From then the map is drawn in made-up colours,
- * warm red, cool blue, as the microwaves it has become can't be seen. Once the galaxies light up
- * it thins to a veil, so they show through.
+ * warm red, cool blue, as the microwaves it has become can't be seen. As the galaxies light up
+ * it fades out, so they show.
  *
- * It is drawn only from outside, fading as the camera nears it: from inside, as today's view from
- * Earth is, it would cover the whole screen, a faint veil not worth a full-screen pass each frame,
- * which stalled software-drawn frames on CI.
+ * It is drawn only from outside, fading as the camera nears it: from inside it would cover the
+ * whole screen. Large on screen, it stalled software-drawn frames on CI, so a faint veil of it is
+ * not kept once the galaxies have lit up.
  */
 
 import {
@@ -39,8 +39,6 @@ export const CMB_TEXTURE = 'textures/cmb-planck.webp';
 export const LAST_SCATTERING_MLY = expansionAt(CMB_AGE).comoving * 1000;
 /** How much stronger than the eye would see them its ripples are drawn while it glows. */
 const RIPPLE_STRENGTH = 0.45;
-/** What is left of the sphere once the galaxies have lit up: a veil. */
-const VEIL = 0.14;
 /** The sphere fades out as the camera comes within this fraction of its radius of its surface. */
 const APPROACH = 0.5;
 
@@ -85,9 +83,10 @@ export interface CmbSphere {
   dispose(): void;
 }
 
-/** How strongly the sphere is drawn at `ageGyr`, 0 to 1: whole until the galaxies light up. */
+/** How strongly the sphere is drawn at `ageGyr`, 0 to 1: whole until the galaxies light up, gone
+ * once they have. */
 export function cmbOpacity(ageGyr: number): number {
-  return 1 - (1 - VEIL) * galaxiesShown(ageGyr);
+  return 1 - galaxiesShown(ageGyr);
 }
 
 function texture(url: string, ready: () => void): Texture {
@@ -144,9 +143,9 @@ export function cmbSphere(
       uniforms.glow.value = glow;
       uniforms.tint.value.setRGB(...blackbodyColour(cmbTemperature(ageGyr)));
       const out = cameraMly / (LAST_SCATTERING_MLY * view.stretch) - 1;
-      const near = Math.min(1, Math.max(0, out / APPROACH));
-      if (near === 0) return;
-      uniforms.opacity.value = cmbOpacity(ageGyr) * near;
+      const opacity = cmbOpacity(ageGyr) * Math.min(1, Math.max(0, out / APPROACH));
+      if (opacity <= 0) return;
+      uniforms.opacity.value = opacity;
       camera.projectionMatrix.copy(view.matrix);
       camera.projectionMatrixInverse.copy(view.matrix).invert();
       host.drawOver(scene, camera);
