@@ -1,0 +1,55 @@
+// The universe's clock among the galaxies (#1950): its age plays from the oldest light to today,
+// space drawn as stretched as it was then, and a link keeps the age.
+
+import { collectProblems, expect, globeRendered, test } from './support';
+
+test('out at the cosmic web, the universe plays from its oldest light back to today, and a link keeps the age (#1950) @acceptance @mobile', async ({
+  page,
+}) => {
+  test.slow();
+  const problems = collectProblems(page);
+  const clock = page.getByRole('group', { name: 'The universe’s clock' });
+  const header = page.locator('.hud-cosmic-age');
+  const age = () => new URL(page.url()).searchParams.get('ageGyr');
+  await test.step('Given the cosmic web today', async () => {
+    await page.goto('./?cam=0,0.28,3.3e19&layers=');
+    await globeRendered(page);
+    await expect(clock).toBeVisible();
+    await expect(header).toHaveText('13.8 billion years since the Big Bang');
+    await expect(page.getByLabel('Year', { exact: true })).toBeHidden();
+  });
+  await test.step('When they pick the Sun forming, Then the age and its source show, and the address keeps it', async () => {
+    await clock.getByRole('button', { name: 'Sun forms' }).click();
+    await expect(header).toHaveText('9.2 billion years since the Big Bang');
+    await expect(clock.getByRole('link', { name: 'Connelly et al. 2012' })).toBeVisible();
+    await expect.poll(age).toBe('9.219');
+  });
+  await test.step('When they play from today, Then it starts again at the oldest light and moves on', async () => {
+    await clock.getByRole('button', { name: 'Today' }).click();
+    await expect.poll(age).toBeNull();
+    await clock.getByRole('button', { name: 'Play the universe' }).click();
+    await expect(clock.getByRole('button', { name: 'Pause' })).toBeVisible();
+    await expect.poll(() => Number(age() ?? 99), { timeout: 10_000 }).toBeLessThan(0.01);
+    await expect.poll(() => Number(age() ?? 99), { timeout: 20_000 }).toBeGreaterThan(0.01);
+    await clock.getByRole('button', { name: 'Pause' }).click();
+    await expect(clock.getByRole('button', { name: 'Play the universe' })).toBeVisible();
+  });
+  await test.step('When the link is opened again, Then the age is kept', async () => {
+    await page.goto('./?cam=0,0.28,3.3e19&layers=&ageGyr=1');
+    await globeRendered(page);
+    await expect(header).toHaveText('1.0 billion years since the Big Bang');
+    await expect(clock.getByRole('slider', { name: 'Age of the universe' })).toHaveAttribute(
+      'aria-valuetext',
+      /^1\.0 billion years/,
+    );
+  });
+  await test.step('When they come back to Earth, Then the universe is today’s again', async () => {
+    await page
+      .getByRole('group', { name: 'Zoom' })
+      .getByRole('button', { name: 'Zoom to The whole Earth' })
+      .press('Enter');
+    await expect(clock).toBeHidden({ timeout: 45_000 });
+    await expect.poll(age, { timeout: 10_000 }).toBeNull();
+  });
+  expect(problems).toEqual([]);
+});

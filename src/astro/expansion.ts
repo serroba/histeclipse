@@ -66,3 +66,25 @@ export function comovingDistance(z: number): number {
   const [, a1, t1] = sample(i);
   return HORIZON - (t0 + ((t1 - t0) * (a - a0)) / (a1 - a0));
 }
+
+/** The age, billion years, at which the universe had stretched to `scale` of today's size. */
+export function ageAtScale(scale: number): number {
+  if (!(scale > 0)) throw new RangeError('Scale factor must be positive');
+  let high = rows.length - 1;
+  if (scale >= sample(high)[1]) return TODAY;
+  if (scale <= sample(0)[1]) return CMB_AGE;
+  let low = 0;
+  while (high - low > 1) {
+    const mid = Math.floor((low + high) / 2);
+    if (sample(mid)[1] <= scale) low = mid;
+    else high = mid;
+  }
+  const [t0, a0] = sample(low);
+  const [t1, a1] = sample(high);
+  return t0 + ((t1 - t0) * (scale - a0)) / (a1 - a0);
+}
+
+/** Today's matter and radiation densities, as fractions of the critical density. */
+export const OMEGA_MATTER = table.omegaMatter;
+export const OMEGA_RADIATION = table.omegaRadiation;
+export const LAST_SCATTERING_Z = table.lastScatteringZ;

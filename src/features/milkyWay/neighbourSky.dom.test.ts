@@ -32,7 +32,14 @@ function fixture() {
     createRadialGradient: () => ({ addColorStop: vi.fn() }),
   };
   function draw(project: Projection['project'], key: string | null = null, distance = 1e16) {
-    const view = { width: 800, height: 600, project, matrix: new Matrix4() };
+    const view = {
+      width: 800,
+      height: 600,
+      project,
+      matrix: new Matrix4(),
+      stretch: 1,
+      horizonMly: 46_186,
+    };
     sky.draw(pen as unknown as CanvasRenderingContext2D, view, distance, key);
   }
   return { draw, hit: sky.hit, name, select, back, pen };
