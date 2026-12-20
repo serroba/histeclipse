@@ -2,7 +2,7 @@
   "source": "2mass-psc",
   "title": "2MASS All-Sky Point Source Catalog: the stars in three nebula fields, from IRSA's TAP service",
   "page": "https://irsa.ipac.caltech.edu/Missions/2mass.html",
-  "credit": "The Two Micron All Sky Survey, a joint project of the University of Massachusetts and IPAC at Caltech, funded by NASA and the National Science Foundation (Skrutskie et al. 2006)",
+  "credit": "The Two Micron All Sky Survey, a joint project of the University of Massachusetts and IPAC at Caltech, funded by NASA and the National Science Foundation ([Skrutskie et al. 2006](doi:10.1086/498708))",
   "licence": "None stated; IRSA asks publications to carry the 2MASS acknowledgement",
   "pin": "2MASS All-Sky Point Source Catalog, final release: doi:10.1086/498708",
   "files": [
