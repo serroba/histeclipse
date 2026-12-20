@@ -25,7 +25,7 @@ jobs:
     timeout-minutes: 30
     # The runner gives Playwright one worker, so the suite is split four ways. At two shards it
     # ran out of its 20 minutes on all but one night from 2026-12-01: 580 desktop tests at about
-    # 7 s each is some 34 minutes a shard. Four take about 17 minutes each; 30 leaves room.
+    # 7 s each is some 34 minutes a shard. Four took 17 to 22 minutes each (2026-12-20).
     strategy:
       fail-fast: false
       matrix:
