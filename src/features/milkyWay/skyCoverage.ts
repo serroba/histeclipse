@@ -170,7 +170,13 @@ export function skyCoverage(
   draw(ctx: Pen, view: Projection, distance: number, isolated: boolean, ageGyr?: number): void;
   /** Draws the galaxies on the GPU, choosing DESI's tiles: on every frame, as the globe redraws
    * under them. `formed`, 0 to 1, fades the points with the universe's clock (#1950). */
-  paint(view: Projection, distance: number, isolated: boolean, formed?: number): void;
+  paint(
+    view: Projection,
+    distance: number,
+    isolated: boolean,
+    formed?: number,
+    shellMly?: number,
+  ): void;
   dispose(): void;
 } {
   const { detail, title, status, deep, distant } = guide();
@@ -202,15 +208,16 @@ export function skyCoverage(
     invalidate,
   );
   return {
-    paint(view, distance, isolated, formed = 1) {
+    paint(view, distance, isolated, formed = 1, shellMly) {
       const { here, range } = reach(distance);
       const shown = here && !isolated;
       const now = performance.now();
       if (shown && tiles.update(view, range, now)) requestFrame();
-      points.draw(view, range, formed, (key) => {
+      const opacity = (key: string) => {
         if (!shown) return 0;
         return key === 'local' ? 1 : tiles.opacity(key, now);
-      });
+      };
+      points.draw(view, range, formed, opacity, shellMly);
     },
     draw(ctx, view, distance, isolated, ageGyr) {
       const { here, range } = reach(distance);

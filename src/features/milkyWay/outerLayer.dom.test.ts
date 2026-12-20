@@ -68,11 +68,11 @@ it('loads once on crossing the Milky Way, then draws from the live camera even b
   expect(create).toHaveBeenCalledOnce();
   expect(requestRender).toHaveBeenCalledOnce();
   frame(local);
-  expect(scene.draw).toHaveBeenCalledWith(local, null, turned, TODAY);
+  expect(scene.draw).toHaveBeenCalledWith(local, null, turned, TODAY, false);
   frame(3);
   expect(scene.hide).toHaveBeenCalledOnce();
   frame(web);
-  expect(scene.draw).toHaveBeenLastCalledWith(web, null, turned, TODAY);
+  expect(scene.draw).toHaveBeenLastCalledWith(web, null, turned, TODAY, false);
   expect(create).toHaveBeenCalledOnce();
   layer.dispose?.();
   frame(local);
@@ -95,9 +95,9 @@ it('glides once for a legacy survey link, holding the target until the return tr
   await vi.dynamicImportSettled();
   expect(changes).toEqual([]);
   frame(web);
-  expect(scene.draw).toHaveBeenCalledWith(web, key, turned, TODAY);
+  expect(scene.draw).toHaveBeenCalledWith(web, key, turned, TODAY, false);
   frame(SURVEY);
-  expect(scene.draw).toHaveBeenLastCalledWith(SURVEY, null, turned, TODAY);
+  expect(scene.draw).toHaveBeenLastCalledWith(SURVEY, null, turned, TODAY, false);
   expect(changes).toHaveLength(1);
   expect(changes[0]).toMatchObject({ cosmos: null, ageGyr: null, cosmicScale: 'physical' });
 });

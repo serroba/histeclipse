@@ -80,7 +80,7 @@ export function outerLayer(context: SpaceContext): LayerFactory<Input> {
         return;
       }
       if (status === 'idle') void load();
-      scene?.draw(distance, key, turned, state.ageGyr ?? TODAY);
+      scene?.draw(distance, key, turned, state.ageGyr ?? TODAY, state.galaxies === 'observed');
     });
     return {
       update(input) {
@@ -90,7 +90,12 @@ export function outerLayer(context: SpaceContext): LayerFactory<Input> {
           current !== undefined &&
           (current.state.view !== 'free' || focusOf(current.state) !== 'earth');
         // The universe's clock moves space with no camera move: paint it again (#1950).
-        if (current && current.state.ageGyr !== input.state.ageGyr) host.requestRender();
+        if (
+          current &&
+          (current.state.ageGyr !== input.state.ageGyr ||
+            current.state.galaxies !== input.state.galaxies)
+        )
+          host.requestRender();
         current = input;
         if (!input.available || previous === key) return;
         arrived = false;

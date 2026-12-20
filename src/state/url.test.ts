@@ -70,6 +70,13 @@ describe('parseViewState', () => {
       cosmicScale: 'comoving',
     });
     expect(parseViewState(serializeViewState(state), NOW).state).toEqual(state);
+    // As we observe them, on the past light cone (#1953), with or without a landmark.
+    expect(parseViewState('ageGyr=3&galaxies=observed', NOW).state).toMatchObject({
+      ageGyr: 3,
+      galaxies: 'observed',
+    });
+    expect(serializeViewState({ ...state, galaxies: 'observed' })).toContain('galaxies=observed');
+    expect(serializeViewState(state)).not.toContain('galaxies');
     // Without a landmark the age stays, for the universe's clock (#1950); the scale does not.
     expect(parseViewState('cosmos=../&ageGyr=1&cosmicScale=comoving', NOW).state).toMatchObject({
       cosmos: null,
@@ -155,6 +162,7 @@ describe('parseViewState', () => {
       cosmos: null,
       ageGyr: null,
       cosmicScale: 'physical',
+      galaxies: 'formed',
       centre: null,
       borders: 'cliopatria',
       seenIn: null,
@@ -836,6 +844,7 @@ describe('serializeViewState', () => {
     cosmos: fc.option(fc.constantFrom('jades-gs-z14-0', '3c-273'), { nil: null }),
     ageGyr: fc.constant(null),
     cosmicScale: fc.constant('physical' as const),
+    galaxies: fc.constantFrom('formed' as const, 'observed' as const),
     exo: fc.option(fc.constantFrom('7599', '43587~55 Cnc e'), { nil: null }),
     centre: fc.option(fc.constantFrom('sgra' as const, 'eht' as const), { nil: null }),
     investigation: fc.constant(null),

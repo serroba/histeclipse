@@ -42,12 +42,20 @@ const vertexShader = /* glsl */ `
 attribute float distance;
 attribute float kind;
 uniform float range;
+uniform float shell;
 uniform float pointSize;
 uniform vec3 colours[4];
 varying float weight;
 varying vec3 colour;
 void main() {
   weight = clamp(2.0 * (2.0 - distance / range), 0.0, 1.0);
+  // The past light cone (#1953): lit at the shell, faint beyond it, none yet nearer.
+  if (shell >= 0.0) {
+    float width = max(150.0, 0.04 * shell);
+    weight *= distance < shell
+      ? smoothstep(shell - width, shell, distance)
+      : mix(1.0, 0.25, smoothstep(shell, shell + 2.0 * width, distance));
+  }
   vec4 clip = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   if (weight <= 0.0 || clip.w <= 0.0) {
     gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
@@ -86,6 +94,7 @@ export interface Cloud {
 function material() {
   const uniforms = {
     range: { value: 1 },
+    shell: { value: -1 },
     pointSize: { value: 1 },
     opacity: { value: OPACITY },
     // The shader writes the colours unconverted, as the canvas did.
@@ -118,9 +127,16 @@ export interface GalaxyPoints {
   /**
    * Draws the clouds over this frame as `view` sees them at `rangeMly`, each at the opacity
    * `shown` gives it, from 0 (not drawn) to 1, all `formed` (0 to 1) as bright as the universe's
-   * clock allows (#1950).
+   * clock allows (#1950). With `shellMly`, only the past light cone's shell that far away is
+   * lit (#1953).
    */
-  draw(view: Projection, rangeMly: number, formed: number, shown: (key: string) => number): void;
+  draw(
+    view: Projection,
+    rangeMly: number,
+    formed: number,
+    shown: (key: string) => number,
+    shellMly?: number,
+  ): void;
   dispose(): void;
 }
 
@@ -159,7 +175,7 @@ export function galaxyPoints(host: Pick<LayerHost, 'drawOver'>): GalaxyPoints {
     get count() {
       return count;
     },
-    draw(view, rangeMly, formed, shown) {
+    draw(view, rangeMly, formed, shown, shellMly = -1) {
       let any = false;
       const size = pointSize(view.width, window.devicePixelRatio);
       const dim = crowding(rangeMly);
@@ -168,6 +184,7 @@ export function galaxyPoints(host: Pick<LayerHost, 'drawOver'>): GalaxyPoints {
         points.visible = opacity > 0;
         any ||= points.visible;
         uniforms.range.value = rangeMly;
+        uniforms.shell.value = shellMly;
         uniforms.pointSize.value = size;
         uniforms.opacity.value = OPACITY * dim * opacity;
       }

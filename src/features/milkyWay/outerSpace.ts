@@ -1,5 +1,5 @@
 import { retryUniverse } from '../../data/scientificSources';
-import { galaxiesShown } from '../../deepTime/cosmicTime';
+import { galaxiesShown, lightConeMly } from '../../deepTime/cosmicTime';
 import type { Matrix3 } from '../../astro/matrix';
 import { KM_PER_MLY, projection, type Projection } from '../../globe/galaxyProjection';
 import type { LayerHost } from '../../globe/layerHost';
@@ -156,10 +156,28 @@ function chooseLandmark(survey: HTMLElement, select: Select, focus: (item: Neigh
 /** A transparent paint pass on the same moving camera. Pointer, pinch, wheel and keyboard
  * navigation remain with the globe. Only the names and the inspector receive input. */
 interface OuterSpace {
-  /** Draw for a camera `distance` away, `ageGyr` after the Big Bang (#1950). */
-  draw(distance: number, key: string | null, orientation: Matrix3, ageGyr: number): void;
+  /** Draw for a camera `distance` away, `ageGyr` after the Big Bang (#1950): `observed`, only
+   * the galaxies on the past light cone then (#1953). */
+  draw(
+    distance: number,
+    key: string | null,
+    orientation: Matrix3,
+    ageGyr: number,
+    observed?: boolean,
+  ): void;
   hide(): void;
   dispose(): void;
+}
+
+/**
+ * How the universe's clock lights today's galaxies at `ageGyr`: they fade before they formed
+ * (#1950); as we observe them, the survey's points light only on the past light cone's shell
+ * instead, at full brightness (#1953).
+ */
+function clockLight(ageGyr: number, observed: boolean) {
+  const formed = galaxiesShown(ageGyr);
+  const shell = observed ? lightConeMly(ageGyr) : undefined;
+  return { formed, shell, lit: shell === undefined ? formed : 1 };
 }
 
 export function outerSpace(host: LayerHost, context: SpaceContext, select: Select): OuterSpace {
@@ -194,11 +212,11 @@ export function outerSpace(host: LayerHost, context: SpaceContext, select: Selec
     invalidate();
   }
   return {
-    draw(distance: number, key: string | null, orientation: Matrix3, ageGyr: number) {
+    draw(distance, key, orientation, ageGyr, observed = false) {
       turned = orientation;
       const view = projection(host, ageGyr);
-      // Today's galaxies fade before they formed (#1950); by style object, as the CSP asks.
-      const formed = galaxiesShown(ageGyr);
+      const { formed, shell, lit } = clockLight(ageGyr, observed);
+      // By style object, as the CSP asks.
       canvas.style.opacity = String(formed);
       if (!view) return;
       if (root.hidden === true) {
@@ -220,7 +238,7 @@ export function outerSpace(host: LayerHost, context: SpaceContext, select: Selec
       const isolated = /^desi-[0-4]-[0-2](?:-|$)/.test(target ?? '');
       // The globe has just redrawn under them: the GPU points go on every frame.
       light.draw(view, (distance * EARTH_RADIUS_KM) / KM_PER_MLY, ageGyr);
-      coverage.paint(view, distance, isolated, formed);
+      coverage.paint(view, distance, isolated, lit, shell);
       const ctx = begin(view);
       if (!ctx) return;
       coverage.draw(ctx, view, distance, isolated, ageGyr);

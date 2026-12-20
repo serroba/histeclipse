@@ -89,6 +89,17 @@ it('fades with the universe’s clock, and draws nothing before the galaxies for
   expect(drawOver).toHaveBeenCalledOnce();
 });
 
+it('lights only the past light cone’s shell when given one, and none otherwise (#1953)', () => {
+  const { layer, view, drawn } = setup();
+  layer.put('local', cloud(3));
+  layer.draw(view, 500, 1, () => 1);
+  expect(uniforms(drawn()[0])['shell']?.value).toBe(-1);
+  layer.draw(view, 500, 1, () => 1, 5200);
+  expect(uniforms(drawn()[0])['shell']?.value).toBe(5200);
+  const shader = (drawn()[0]?.material as ShaderMaterial).vertexShader;
+  expect(shader).toContain('distance < shell');
+});
+
 it('colours each population apart, in the order of the tiles’ kinds', () => {
   const { layer, view, drawn } = setup();
   layer.put('local', cloud(1));
