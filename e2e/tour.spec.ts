@@ -94,6 +94,8 @@ test('a first visit is shown around every control, once, and can be shown again 
   await expect(page.getByTestId('welcome')).toBeVisible();
   await expect(tour).toBeHidden();
 
+  // Show me around waits under the header's other links until the welcome goes (#1917).
+  await page.getByRole('button', { name: 'Close the welcome' }).click();
   await page.getByRole('button', { name: 'Show me around' }).click();
   await expect(tour).toBeVisible();
   await page.keyboard.press('Escape');

@@ -1,7 +1,9 @@
 /**
- * One line for a first visit: what the site is and where to start, Explore (#724). It goes, and is remembered
- * in this browser, once closed, followed, or once the visitor has found their own way in;
- * without storage (private windows) it simply shows on bare visits.
+ * A first visit's welcome (#724, #1917): a line on what the site is, four ways in across its
+ * range, and Explore and the tour as quieter links. While it shows, the header keeps to the
+ * name, the date and the tools (welcome.css), so the globe is the largest thing on the page.
+ * It goes, and is remembered in this browser, once closed, followed, or once the visitor has
+ * found their own way in; without storage (private windows) it simply shows on bare visits.
  */
 
 import { element } from './dom';
@@ -39,12 +41,18 @@ export interface Welcome {
   dismiss(): void;
 }
 
-/** First discoveries and the wider catalogue. */
+/** Four ways in across the site's range (#1917), and the wider catalogue. */
 export interface WelcomeWays {
   readonly birds: () => void;
   readonly eclipse: () => void;
+  readonly dinosaurs: () => void;
+  readonly cosmos: () => void;
   readonly explore: () => void;
 }
+
+/** What the site is, in a newcomer's words. */
+export const WELCOME_LEAD =
+  'Earth and sky through 4.6 billion years: eclipses, climate, life and the cosmos.';
 
 /**
  * The welcome line, hidden unless this is a bare visit (`firstVisit`) never welcomed before.
@@ -54,40 +62,50 @@ export function createWelcome(
   ways: WelcomeWays,
   storage: Storage | null = localStorageOrNull(),
 ): Welcome {
-  // What it is, in words a newcomer has: few know Thales; the name is kept for those who do.
-  const eclipse = element(
-    'button',
-    {
-      type: 'button',
-      class: 'welcome-start',
-      title: 'The eclipse of Thales, 28 May 585 BCE, said to have stopped a battle',
-    },
-    'See a 2,600-year-old eclipse',
-  );
-  const bird = element(
-    'button',
-    { type: 'button', class: 'welcome-bird' },
-    'Is a chicken a dinosaur? →',
-  );
-  bird.addEventListener('click', () => {
-    dismiss();
-    ways.birds();
-  });
+  const way = (label: string, go: () => void, title?: string): HTMLButtonElement => {
+    const button = element(
+      'button',
+      { type: 'button', class: 'welcome-way', ...(title === undefined ? {} : { title }) },
+      label,
+    );
+    button.addEventListener('click', () => {
+      dismiss();
+      go();
+    });
+    return button;
+  };
   const tour = element('button', { type: 'button', class: 'welcome-tour' }, 'Tour the controls');
-  const start = element('button', { type: 'button', class: 'welcome-start' }, 'Start exploring');
+  const start = element('button', { type: 'button', class: 'welcome-link' }, 'Start exploring');
+  start.addEventListener('click', () => {
+    dismiss();
+    ways.explore();
+  });
   const close = element(
     'button',
     { type: 'button', class: 'welcome-close', 'aria-label': 'Close the welcome' },
     '×',
   );
+  close.addEventListener('click', () => {
+    dismiss();
+  });
   const root = element(
-    'p',
-    { class: 'welcome', 'data-testid': 'welcome' },
-    bird,
-    eclipse,
-    ' ',
-    start,
-    tour,
+    'div',
+    { class: 'welcome', 'data-testid': 'welcome', role: 'group', 'aria-label': 'Welcome' },
+    element('p', { class: 'welcome-lead' }, WELCOME_LEAD),
+    element(
+      'div',
+      { class: 'welcome-ways' },
+      way('Is a chicken a dinosaur?', ways.birds),
+      // Few know Thales: the name is kept for those who do.
+      way(
+        'See a 2,600-year-old eclipse',
+        ways.eclipse,
+        'The eclipse of Thales, 28 May 585 BCE, said to have stopped a battle',
+      ),
+      way('The day the dinosaurs died', ways.dinosaurs),
+      way('Fly out to the cosmic web', ways.cosmos),
+    ),
+    element('p', { class: 'welcome-more' }, start, tour),
     close,
   );
   root.hidden = !firstVisit || welcomedBefore(storage);
@@ -96,14 +114,5 @@ export function createWelcome(
     root.hidden = true;
     remember(storage);
   };
-  eclipse.addEventListener('click', () => {
-    dismiss();
-    ways.eclipse();
-  });
-  start.addEventListener('click', () => {
-    dismiss();
-    ways.explore();
-  });
-  close.addEventListener('click', dismiss);
   return { root, dismiss };
 }

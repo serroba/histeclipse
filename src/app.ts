@@ -38,7 +38,7 @@ import { layOutPage } from './ui/pageLayout';
 import { earthShaderFor, FEATURES, FINDER_STORIES } from './features';
 import { deepChipsOf, mountFeatures } from './features/mounted';
 import type { AppCapabilities, FeatureCore } from './features/feature';
-import { arrivalSearch, welcomeAnchor } from './explore/destinations';
+import { arrivalSearch } from './explore/destinations';
 import { viewOpener } from './explore/open';
 import { mountDiscover } from './features/discover';
 import { createWelcome } from './ui/welcome';
@@ -91,6 +91,7 @@ import {
   keepCentred,
   listenForInput,
   openOverRegion,
+  welcomeWays,
 } from './features/shell';
 import { createZoomRail } from './ui/zoomRail';
 import { railView } from './ui/railView';
@@ -332,16 +333,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
       root.dataset['subsolar'] = point;
     },
   });
-  // Welcome first visits without a link until dismissed or something is picked.
-  const welcome = createWelcome(window.location.search === '', {
-    birds: startBirdJourney,
-    eclipse: () => {
-      openAnchor(welcomeAnchor());
-    },
-    explore: () => {
-      explore.button.click();
-    },
-  });
   const discover = (query: string) => explore.discover(query);
   const texts = mountTexts({ ...partContext, openAnchor, discover });
   const exoplanets = mountExoplanets(partContext);
@@ -358,6 +349,14 @@ export async function startApp(root: HTMLElement): Promise<void> {
     animals: life,
     tree: treeOfLife,
   });
+  // Welcome first visits without a link until dismissed or something is picked.
+  const ways = {
+    birds: startBirdJourney,
+    openAnchor,
+    cosmos: cosmos.open,
+    explore: explore.button,
+  };
+  const welcome = createWelcome(window.location.search === '', welcomeWays(ways));
   const datingCard = createDatingCard();
   const shower = mountShower({
     ...partContext,

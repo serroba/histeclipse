@@ -87,6 +87,8 @@ test('Earthrise: Earth over the Moon’s horizon from lunar orbit, the ground in
   await test.step('Given today on the globe', async () => {
     await page.goto('./');
     await globeRendered(page);
+    // The viewpoints wait behind a first visit's welcome (#1917).
+    await page.getByRole('button', { name: 'Close the welcome' }).click();
   });
   await test.step('When they pick Earthrise and then Apollo 8’s, Then it is Christmas Eve 1968 with the photograph beside the view', async () => {
     const earthrise = (await viewpoints(page)).getByRole('button', {
