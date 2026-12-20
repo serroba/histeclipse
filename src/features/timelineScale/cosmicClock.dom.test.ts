@@ -140,7 +140,7 @@ it('says what the sphere of the oldest light is, and how much closer the young u
   expect(sphere?.textContent).toMatch(/microwaves at 2\.7255 kelvin/);
   expect(closer?.hidden).toBe(true);
   button('Oldest light').click();
-  expect(sphere?.textContent).toMatch(/glows at about/);
+  expect(sphere?.textContent).toMatch(/filled with this glow, at about/);
   expect(sphere?.querySelector('a')?.textContent).toBe('ESA/Planck and the Planck Collaboration');
   expect(closer?.hidden).toBe(false);
   expect(closer?.textContent).toMatch(/^Seen \d+ times closer/);
@@ -188,4 +188,16 @@ it('goes before the oldest light to a modelled stage, and leaves it when the clo
   slider.dispatchEvent(new Event('input', { bubbles: true }));
   expect(store.get().epoch).toBeNull();
   expect(button('Inflation').getAttribute('aria-pressed')).toBe('false');
+});
+
+it('says what today’s galaxies are while they come in as formed (#1986)', () => {
+  const { clock, button } = setup(1);
+  const note = clock.root.querySelector<HTMLElement>('.cosmic-observed-note');
+  expect(note?.hidden).toBe(false);
+  expect(note?.textContent).toContain('not to show them forming');
+  button('What we observe').click();
+  expect(note?.textContent).toContain('billion light-years away today');
+  button('What we observe').click();
+  button('Today').click();
+  expect(note?.hidden).toBe(true);
 });
