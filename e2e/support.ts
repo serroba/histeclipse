@@ -1,7 +1,14 @@
 import { installVirtualDisplay } from './virtualDisplay';
 /** Steps shared by the end-to-end features, and the test they run in. */
 
-import { expect, test as base, type Locator, type Page, type Request } from '@playwright/test';
+import {
+  devices,
+  expect,
+  test as base,
+  type Locator,
+  type Page,
+  type Request,
+} from '@playwright/test';
 
 export { expect };
 
@@ -48,6 +55,23 @@ export interface DisplayOptions {
   /** Whether a bare visit opens the first visit's tour; off, but for the tour's own scenarios. */
   readonly firstVisitTour: boolean;
 }
+
+/** The pixel density of the phone the mobile project emulates (playwright.config.ts). */
+const PHONE_DENSITY = devices['Pixel 7'].deviceScaleFactor;
+
+/**
+ * The phone at its own pixel density, for a file whose subject is drawing at the screen's density:
+ * a canvas sized by devicePixelRatio, read back or tapped by position, where a mix-up of CSS and
+ * device pixels can't show at 1. The phone project otherwise draws at 1 (#1963); desktop stays at 1.
+ */
+export const atPhoneDensity = {
+  deviceScaleFactor: async (
+    { isMobile }: { isMobile: boolean },
+    use: (density: number) => Promise<void>,
+  ): Promise<void> => {
+    await use(isMobile ? PHONE_DENSITY : 1);
+  },
+};
 
 /**
  * Playwright's test, with the display's refresh rate as a project option: a 120 Hz project

@@ -3,8 +3,6 @@ import { parseLineages } from '../src/data/lineages';
 import { crownOf, projection } from '../src/features/treeOfLife/depthLayout';
 import { collectProblems, expect, globeRendered, test } from './support';
 
-test.use({ deviceScaleFactor: 1 });
-
 async function open(page: Page, link: string) {
   const problems = collectProblems(page);
   await page.emulateMedia({ reducedMotion: 'reduce' });

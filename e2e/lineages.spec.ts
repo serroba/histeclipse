@@ -12,6 +12,7 @@ import { fanFrame } from '../src/features/treeOfLife/fanPicking';
 import { PALETTE, rOf } from '../src/features/treeOfLife/lineagesTree';
 
 import {
+  atPhoneDensity,
   collectProblems,
   expect,
   globeRendered,
@@ -19,6 +20,10 @@ import {
   showDeepDetails,
   test,
 } from './support';
+
+// Canvases sized by the screen's pixel ratio, read back or tapped by position: at the phone's
+// own density here, where a mix-up of CSS and device pixels would show (#1963).
+test.use(atPhoneDensity);
 
 const GENERA = /^[1-9]\d{3,}$/;
 // Drawing thousands of lines beside the globe takes seconds on runners that render in software.
