@@ -68,8 +68,11 @@
   outline: none;
 }
 
+/* The name is a label, not a target: taps go through it to what lies beneath, as the Milky Way's
+   own name may. */
 .famous-pin span {
   display: none;
+  pointer-events: none;
   position: absolute;
   top: 24px;
   left: 50%;
@@ -150,4 +153,33 @@
 
 .famous-card a {
   color: #8ce3ef;
+}
+
+/* A lens: a ring round a point, as an Einstein ring lies round the galaxy that makes it. */
+:is(.famous-pin, .famous-mark)[data-kind='lens'] {
+  --famous: #c9a6ff;
+}
+
+.famous-pin[data-kind='lens']::before,
+.famous-mark[data-kind='lens'] {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--famous);
+  background: radial-gradient(circle, #ffd59a 0 2px, transparent 2.5px);
+}
+
+.lens-drawing {
+  margin: 8px 0;
+}
+
+.lens-drawing svg {
+  display: block;
+  border-radius: 6px;
+}
+
+.lens-drawing figcaption {
+  margin-top: 4px;
+  color: var(--ink-muted);
+  font-size: 12px;
 }

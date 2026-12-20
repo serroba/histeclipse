@@ -177,6 +177,11 @@
     "kind": "reference",
     "url": "https://www.almaobservatory.org/en/about-alma/"
   },
+  "almaPartnership2015Sdp81": {
+    "name": "ALMA Partnership et al. 2015, SDP.81",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/2041-8205/808/1/L4"
+  },
   "almecija2013": {
     "name": "Almécija et al. 2013",
     "kind": "paper",
@@ -594,6 +599,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.5027/andgeoV41n1-a02",
     "licence": "none printed; cited only"
+  },
+  "belokurov2007Horseshoe": {
+    "name": "Belokurov et al. 2007, the Cosmic Horseshoe",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/524948"
   },
   "benn2015": {
     "name": "Benn et al. 2015",
@@ -3369,6 +3379,11 @@
     "url": "https://doi.org/10.1175/JCLI-D-23-0707.1",
     "licence": "AMS copyright (journal articles); the dataset is a US Government work"
   },
+  "huchra1985EinsteinCross": {
+    "name": "Huchra et al. 1985, the Einstein Cross",
+    "kind": "paper",
+    "url": "https://ui.adsabs.harvard.edu/abs/1985AJ.....90..691H"
+  },
   "hughes1991": {
     "name": "Hughes et al. 1991",
     "kind": "paper",
@@ -3614,6 +3629,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.3847/1538-3881/add2ff"
   },
+  "jiDai2025Earendel": {
+    "name": "Ji & Dai 2025, subhalos near lens caustics",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/ada76a",
+    "licence": "CC BY 4.0"
+  },
   "jiang2016": {
     "name": "Jiang et al. 2016",
     "kind": "paper",
@@ -3855,6 +3876,27 @@
     "kind": "paper",
     "url": "https://doi.org/10.1098/rspb.2009.0846",
     "licence": "© The Royal Society; all rights reserved; cited only"
+  },
+  "kelly2015Refsdal": {
+    "name": "Kelly et al. 2015, SN Refsdal",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.aaa3350"
+  },
+  "kelly2016Refsdal": {
+    "name": "Kelly et al. 2016, SN Refsdal reappears",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8205/819/1/L8"
+  },
+  "kelly2023RefsdalDelay": {
+    "name": "Kelly et al. 2023, SN Refsdal’s delay",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/ac4ccb",
+    "licence": "CC BY 4.0"
+  },
+  "kelly2023RefsdalH0": {
+    "name": "Kelly et al. 2023, the Hubble constant from SN Refsdal",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.abh1322"
   },
   "kellyMurphey2016": {
     "name": "Kelly & Murphey 2016",
@@ -5860,6 +5902,12 @@
     "url": "https://doi.org/10.1016/j.quascirev.2016.12.024",
     "licence": "CC BY 4.0"
   },
+  "oriordan2025Ngc6505": {
+    "name": "O’Riordan et al. 2025 (Euclid), the ring in NGC 6505",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/202453014",
+    "licence": "CC BY 4.0"
+  },
   "ortiz2012": {
     "name": "Ortiz et al. 2012",
     "kind": "paper",
@@ -6009,6 +6057,12 @@
     "name": "Pasachoff, Olson & Hazen 1996",
     "kind": "paper",
     "url": "https://doi.org/10.1177/002182869602700202"
+  },
+  "pascale2025Earendel": {
+    "name": "Pascale et al. 2025, is Earendel a star cluster?",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/aded93",
+    "licence": "CC BY 4.0"
   },
   "paterson2017": {
     "name": "Paterson 2017",
@@ -6724,6 +6778,11 @@
     "url": "https://doi.org/10.7289/V5N014G9",
     "licence": "None stated; free to use with citation (NOAA Climate Data Record)"
   },
+  "rybak2015Sdp81": {
+    "name": "Rybak et al. 2015, SDP.81 rebuilt",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnrasl/slv058"
+  },
   "rybergTaylor2007": {
     "name": "Ryberg & Taylor 2007",
     "kind": "paper",
@@ -6978,6 +7037,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.3389/feart.2022.805442",
     "licence": "CC BY 4.0 (the PDF prints CC BY with no version; 4.0 per Crossref)"
+  },
+  "scofield2025Earendel": {
+    "name": "Scofield et al. 2025, is Earendel a star?",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/ae07da",
+    "licence": "CC BY 4.0"
   },
   "scolnic2025Coma": {
     "name": "Scolnic et al. 2025, Coma Cluster",
@@ -7568,6 +7633,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1029/2019GL085572"
   },
+  "tamura2015Sdp81": {
+    "name": "Tamura et al. 2015, SDP.81’s lens",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/pasj/psv040"
+  },
   "tang2017": {
     "name": "Tang et al. 2017",
     "kind": "paper",
@@ -7692,6 +7762,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1017/9781316225523"
   },
+  "treu2016Refsdal": {
+    "name": "Treu et al. 2016, SN Refsdal’s predictions",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/0004-637X/817/1/60"
+  },
   "turk2024": {
     "name": "Turk et al. 2024",
     "kind": "paper",
@@ -7752,6 +7827,11 @@
     "name": "Uppsala University: feathered polar dinosaurs",
     "kind": "reference",
     "url": "https://www.uu.se/en/news/2019/2019-11-12-first-evidence-of-feathered-polar-dinosaurs-found"
+  },
+  "vakulik2006EinsteinCross": {
+    "name": "Vakulik et al. 2006, the Einstein Cross’s time delays",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361:20053574"
   },
   "valley2002": {
     "name": "Valley et al. 2002",
@@ -7997,6 +8077,17 @@
     "name": "Weiss et al. 2018",
     "kind": "paper",
     "url": "https://doi.org/10.1130/G39938.1"
+  },
+  "welch2022Earendel": {
+    "name": "Welch et al. 2022, Earendel",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41586-022-04449-y"
+  },
+  "welch2022EarendelJwst": {
+    "name": "Welch et al. 2022, Earendel with JWST",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/ac9d39",
+    "licence": "CC BY 4.0"
   },
   "wellman2023": {
     "name": "Wellman et al. 2023",
@@ -8272,6 +8363,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1098/rspb.2026.2108",
     "licence": "CC BY 4.0"
+  },
+  "yee1988EinsteinCross": {
+    "name": "Yee 1988, the Einstein Cross resolved",
+    "kind": "paper",
+    "url": "https://ui.adsabs.harvard.edu/abs/1988AJ.....95.1331Y"
   },
   "yeomans1981": {
     "name": "Yeomans & Kiang 1981",

@@ -38,6 +38,9 @@ describe('the famous objects', () => {
       expect(Math.abs(item.dec)).toBeLessThanOrEqual(90);
       expect(item.redshift).toBeGreaterThan(0);
       expect(FAMOUS_KINDS[item.kind].label).not.toBe('');
+      // A lens is placed at the lens, in front of what it bends; only lenses carry one.
+      expect(item.kind === 'lens', item.id).toBe(item.lensed !== undefined);
+      if (item.lensed) expect(item.lensed.redshift, item.id).toBeGreaterThan(item.redshift);
     }
   });
 
