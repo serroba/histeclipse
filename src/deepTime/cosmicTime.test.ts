@@ -64,6 +64,14 @@ describe('the cosmic clock (#1950)', () => {
     expect(cosmicMarkAt(COSMIC_END).id).toBe('today');
   });
 
+  it('recognises each mark at the age saved by the clock', () => {
+    for (const mark of COSMIC_MARKS) {
+      expect(cosmicMarkAt(cosmicAgeParam(mark.ageGyr))).toBe(mark);
+    }
+    expect(cosmicMarkAt(0.2828).id).toBe('oldest-light');
+    expect(cosmicMarkAt(0.2829).id).toBe('earliest-galaxy');
+  });
+
   it('cites every mark but today', () => {
     for (const mark of COSMIC_MARKS.filter((m) => m.id !== 'today'))
       expect(mark.about).toMatch(/\]\([a-zA-Z0-9]+\)/);

@@ -21,6 +21,19 @@ test('out at the cosmic web, the universe plays from its oldest light back to to
     const moments = clock.getByRole('button', { name: 'Moments and sources' });
     if (await moments.isVisible()) await moments.click();
   });
+  await test.step('The earliest galaxy and its source survive reopening the shared age', async () => {
+    const first = clock.locator('[data-mark="earliest-galaxy"]');
+    await first.click();
+    await expect.poll(age).toBe('0.2829');
+    await expect(first).toHaveAttribute('data-current', '');
+    await expect(clock).toContainText('MoM-z14');
+    await page.reload();
+    await globeRendered(page);
+    const moments = clock.getByRole('button', { name: 'Moments and sources' });
+    if (!(await first.isVisible())) await moments.click();
+    await expect(first).toHaveAttribute('data-current', '');
+    await expect(clock.getByRole('link', { name: /Naidu/ })).toBeVisible();
+  });
   await test.step('When they pick the Sun forming, Then the age and its source show, and the address keeps it', async () => {
     await clock.getByRole('button', { name: 'Sun forms' }).click();
     await expect(header).toHaveText('9.2 billion years since the Big Bang');

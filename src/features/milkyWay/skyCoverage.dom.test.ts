@@ -233,6 +233,10 @@ it('shows each distant object only from the universe’s age when its light left
       .map((pin) => pin.title);
   draw(22800, false, 0.2);
   expect(named()).toEqual([]);
+  draw(22800, false, 0.2828);
+  expect(named()).toEqual([]);
+  draw(22800, false, 0.2829);
+  expect(named()).toEqual(['MoM-z14']);
   draw(22800, false, 0.283);
   expect(named()).toEqual(['MoM-z14']);
   draw(22800, false, 0.29);

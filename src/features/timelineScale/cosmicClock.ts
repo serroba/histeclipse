@@ -232,7 +232,8 @@ export function mountCosmicClock(store: Pick<Store<ViewState>, 'get' | 'set'>): 
     head = cosmicFraction(ageOf(store.get()));
     if (motion.matches) {
       // No motion: each press goes to the next mark.
-      const next = COSMIC_MARKS.find((mark) => mark.ageGyr > ageOf(store.get()) * (1 + 1e-6));
+      const current = cosmicMarkAt(ageOf(store.get()));
+      const next = COSMIC_MARKS[COSMIC_MARKS.indexOf(current) + 1];
       setAge(store, (next ?? COSMIC_MARKS[0])?.ageGyr ?? COSMIC_END);
       return;
     }
