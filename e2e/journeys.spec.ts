@@ -391,6 +391,10 @@ test('a rail at the side shows how far out the view is, and that the planets are
   const rail = page.getByRole('group', { name: 'Zoom' });
   const globe = page.getByTestId('globe');
   await test.step('Given Earth on the globe', async () => {
+    // A track too short for its names hides them (#979, #980), and then there is no name to
+    // tap beside. Pixel 7's 839 px leave the rail just enough room on a Mac's fonts but not on
+    // Linux's taller ones, so this phone is a common taller one.
+    if (info.project.name === 'mobile') await page.setViewportSize({ width: 412, height: 915 });
     await page.goto('./?t=2024-04-08T18:17&cam=20,0,4.5');
     await globeRendered(page);
   });
@@ -404,6 +408,7 @@ test('a rail at the side shows how far out the view is, and that the planets are
   await test.step('When they tap Planets (on a touch screen, the track beside its name)', async () => {
     const stop = rail.getByRole('button', { name: 'Zoom to The inner planets, around the Sun' });
     if (info.project.name === 'mobile') {
+      await expect(page.locator('.zoom-track')).not.toHaveAttribute('data-crowded');
       const name = await stop.boundingBox();
       const track = await page.getByRole('slider', { name: 'Distance' }).boundingBox();
       if (name === null || track === null) throw new Error('no rail');
@@ -1088,7 +1093,9 @@ test('with the comets on, Halley’s is where it was in 1986, its tail away from
     // room beside Earth's, was left out with some systems' fonts (#1459). In August it is clear
     // of the others' names on a desktop and on a phone.
     await page.goto('./?t=1066-08-20T12:00&cam=0,80,2400&focus=sun&layers=comets');
-    await names.getByRole('button', { name: 'Halley', exact: true }).click();
+    // Its name is picked from the keyboard here: a tap is tested in 1986, and in 1066 the name
+    // can lie under the zoom rail's farthest stops with Linux's fonts (#1924).
+    await names.getByRole('button', { name: 'Halley', exact: true }).press('Enter');
     await expect(page.getByRole('dialog')).toContainText('1066');
   });
   expect(problems).toEqual([]);

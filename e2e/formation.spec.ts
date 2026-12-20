@@ -306,7 +306,9 @@ test('late in the Hadean an impact boils the ocean away, and it rains back (#173
     await expect(globe).toHaveAttribute('data-cooling-boil', 'on', { timeout: 30_000 });
   });
   await test.step('Then it rains back into the ocean', async () => {
-    await expect(globe).toHaveAttribute('data-cooling-boil', 'off', { timeout: 30_000 });
+    // The clock slows through the boiling, and on the nightly runner's software graphics it
+    // plays a second for every three or four (#1924).
+    await expect(globe).toHaveAttribute('data-cooling-boil', 'off', { timeout: 60_000 });
   });
   expect(problems).toEqual([]);
 });
