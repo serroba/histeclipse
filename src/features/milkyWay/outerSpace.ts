@@ -4,6 +4,7 @@ import type { Matrix3 } from '../../astro/matrix';
 import { equatorial, projection, type Projection } from '../../globe/galaxyProjection';
 import type { LayerHost } from '../../globe/layerHost';
 import { element } from '../../ui/dom';
+import { galaxyPoints } from './galaxyPoints';
 import { cameraAlong } from './galaxyViews';
 import { NEIGHBOURS, type Neighbour } from './neighbours';
 import { neighbourCard } from './neighbourCard';
@@ -164,7 +165,8 @@ export function outerSpace(
   dispose(): void;
 } {
   const { root, canvas, notes, nearby, survey, invalidate, begin } = surface(host);
-  const coverage = skyCoverage(notes, context.fetchJson, invalidate, root);
+  const points = galaxyPoints(host);
+  const coverage = skyCoverage(notes, context.fetchJson, invalidate, root, points);
   let turned: Matrix3;
   let previous: string | null = null;
   const focus = (item: Neighbour) => {
@@ -192,8 +194,9 @@ export function outerSpace(
     draw(distance: number, key: string | null, orientation: Matrix3, ageGyr: number) {
       turned = orientation;
       const view = projection(host, ageGyr);
-      // Through the style object: the CSP allows no style attribute.
-      canvas.style.opacity = String(galaxiesShown(ageGyr));
+      // Today's galaxies fade before they formed (#1950); by style object, as the CSP asks.
+      const formed = galaxiesShown(ageGyr);
+      canvas.style.opacity = String(formed);
       if (!view) return;
       if (root.hidden === true) {
         root.hidden = false;
@@ -211,10 +214,13 @@ export function outerSpace(
         strip.hide();
       }
       const viewer = far ? strip.update(key) : undefined;
+      const target = viewer?.snapshot().cosmos ?? key;
+      const isolated = /^desi-[0-4]-[0-2](?:-|$)/.test(target ?? '');
+      // The globe has just redrawn under them: the GPU points go on every frame.
+      coverage.paint(view, distance, isolated, formed);
       const ctx = begin(view);
       if (!ctx) return;
-      const target = viewer?.snapshot().cosmos ?? key;
-      coverage.draw(ctx, view, distance, /^desi-[0-4]-[0-2](?:-|$)/.test(target ?? ''));
+      coverage.draw(ctx, view, distance, isolated);
       viewer?.draw(
         ctx,
         view,
@@ -226,6 +232,7 @@ export function outerSpace(
     dispose() {
       hide();
       coverage.dispose();
+      points.dispose();
       detach();
       root.remove();
     },

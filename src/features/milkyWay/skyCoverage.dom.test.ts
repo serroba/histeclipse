@@ -6,6 +6,7 @@ import catalogue from '../../../e2e/fixtures/universe/landmarks.json' with { typ
 import { loadDeepContext, loadGalaxyContext, type GalaxyContext } from '../../data/survey';
 import { KM_PER_MLY } from '../../globe/galaxyProjection';
 import { EARTH_RADIUS_KM } from '../../globe/spaceFrame';
+import type { GalaxyPoints, Kind } from './galaxyPoints';
 import { skyCoverage } from './skyCoverage';
 
 vi.mock('../../data/scientificSources', () => ({ loadLandmarks: vi.fn(), retryUniverse: vi.fn() }));
@@ -27,7 +28,12 @@ function setup() {
   const invalidate = vi.fn();
   const root = document.createElement('div');
   root.append(notes);
-  const layer = skyCoverage(notes, vi.fn(), invalidate, root);
+  const points = {
+    set: vi.fn<GalaxyPoints['set']>(),
+    draw: vi.fn<GalaxyPoints['draw']>(),
+    dispose: vi.fn(),
+  };
+  const layer = skyCoverage(notes, vi.fn(), invalidate, root, points);
   const pen = { save: vi.fn(), restore: vi.fn(), fillRect: vi.fn() };
   const view = {
     width: 800,
@@ -38,13 +44,13 @@ function setup() {
     project: (point: { x: number }) => ({ x: point.x === 0 ? 400 : 250, y: 300, scale: 2 }),
   };
   function draw(range = 1200, isolated = false) {
-    layer.draw(
-      pen as unknown as CanvasRenderingContext2D,
-      view,
-      (range * KM_PER_MLY) / EARTH_RADIUS_KM,
-      isolated,
-    );
+    const distance = (range * KM_PER_MLY) / EARTH_RADIUS_KM;
+    layer.paint(view, distance, isolated);
+    layer.draw(pen as unknown as CanvasRenderingContext2D, view, distance, isolated);
   }
+  /** Which populations the last frame drew, and which have been handed to the GPU. */
+  const shown = () => points.draw.mock.lastCall?.[3];
+  const loaded = () => points.set.mock.calls.map(([kind]): Kind => kind);
   return {
     notes,
     root,
@@ -54,12 +60,13 @@ function setup() {
       layer.dispose();
     },
     invalidate,
-    pen,
+    shown,
+    loaded,
   };
 }
 
 it('defers data at home, respects the strip filter and keeps the same backdrop on return', async () => {
-  const { notes, draw, pen, invalidate } = setup();
+  const { notes, draw, shown, loaded, invalidate } = setup();
   load.mockResolvedValue(data);
   draw(1);
   expect(notes.querySelector('details')?.hidden).toBe(true);
@@ -72,17 +79,20 @@ it('defers data at home, respects the strip filter and keeps the same backdrop o
   expect(invalidate).toHaveBeenCalledOnce();
   expect(notes.textContent).toContain('CC BY 4.0');
   expect(notes.textContent).toContain('5.2 billion');
+  expect(loaded()).toEqual(['field']);
   draw(4800, true);
-  expect(pen.fillRect).not.toHaveBeenCalled();
+  expect(shown()).toEqual({ field: false, red: false, quasars: false });
   draw(10);
-  expect(pen.fillRect).toHaveBeenCalledOnce();
+  expect(shown()?.field).toBe(true);
+  draw(1);
+  expect(shown()?.field).toBe(false);
   draw(1);
   draw();
   expect(load).toHaveBeenCalledOnce();
 });
 
 it('retries only on demand after an outage', async () => {
-  const { notes, draw, pen } = setup();
+  const { notes, draw, loaded } = setup();
   load.mockRejectedValueOnce(new Error('offline')).mockResolvedValue(data);
   draw();
   await Promise.resolve();
@@ -93,7 +103,7 @@ it('retries only on demand after an outage', async () => {
   await Promise.resolve();
   draw();
   expect(load).toHaveBeenCalledTimes(2);
-  expect(pen.fillRect).toHaveBeenCalledOnce();
+  expect(loaded()).toEqual(['field']);
 });
 
 it.each([true, false])('ignores late response after disposal, success %s', async (ok) => {
@@ -107,7 +117,7 @@ it.each([true, false])('ignores late response after disposal, success %s', async
 });
 
 it('loads quasars and landmarks only on reaching their distance, keeps original observations linked', async () => {
-  const { root, notes, view, draw, pen } = setup();
+  const { root, notes, view, draw, shown, loaded } = setup();
   load.mockResolvedValue(data);
   vi.mocked(loadDeepContext).mockResolvedValue({
     schemaVersion: 1,
@@ -126,7 +136,8 @@ it('loads quasars and landmarks only on reaching their distance, keeps original 
   await Promise.resolve();
   view.project = (p) => ({ x: p.x === 0 ? 400 : 180, y: 80, scale: 1 });
   draw(22800);
-  expect(pen.fillRect).toHaveBeenCalledTimes(3);
+  expect(loaded()).toEqual(['field', 'red', 'quasars']);
+  expect(shown()).toEqual({ field: true, red: true, quasars: true });
   const pins = [...root.querySelectorAll<HTMLButtonElement>('.distant-pin')];
   expect(pins).toHaveLength(5);
   expect(pins.filter((p) => p.hidden !== true)).toHaveLength(1);
@@ -140,6 +151,7 @@ it('loads quasars and landmarks only on reaching their distance, keeps original 
   expect(notes.querySelector('.distant-reading')?.textContent).toContain('33.74');
   expect(notes.querySelectorAll('.distant-reading a')).toHaveLength(2);
   draw(22800, true);
+  expect(shown()).toEqual({ field: false, red: false, quasars: false });
   expect(root.querySelector('.distant-pins')?.hasAttribute('hidden')).toBe(true);
   draw(100);
   expect(menu.parentElement?.hidden).toBe(true);
