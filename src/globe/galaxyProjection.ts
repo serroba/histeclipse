@@ -1,5 +1,6 @@
 import { Matrix4, Vector3, Vector4 } from 'three';
 import { TODAY, expansionAt } from '../astro/expansion';
+import { cosmicCloser } from '../deepTime/cosmicTime';
 import type { LayerCore } from './layerHost';
 
 export const KM_PER_MLY = 9_460_730_472_580.8e6;
@@ -21,7 +22,9 @@ export function equatorial(ra: number, dec: number, distance: number): Vector3 {
  *
  * At `ageGyr` after the Big Bang (#1950) space had stretched less: catalogue positions, today's
  * distances from Earth, are drawn that much nearer it, the expansion model's scale factor then.
- * Sizes on screen (`scale`) stay in today's units, as galaxies hold together while space grows. */
+ * Sizes on screen (`scale`) stay in today's units, as galaxies hold together while space grows.
+ * While space was under an eighth of today's size the drawing comes that many times closer
+ * (#1951), `closer`, so the young universe is not a dot. */
 export function projection(
   host: Pick<LayerCore, 'camera' | 'container' | 'spaceToScene'>,
   ageGyr: number = TODAY,
@@ -36,7 +39,8 @@ export function projection(
     new Vector3(...scene([0, 0, KM_PER_MLY])),
   );
   const epoch = expansionAt(ageGyr);
-  const stretch = epoch.scale;
+  const closer = cosmicCloser(ageGyr);
+  const stretch = epoch.scale * closer;
   const matrix = new Matrix4()
     .multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
     .multiply(basis)
@@ -54,7 +58,16 @@ export function projection(
   }
   // Where the camera is, in the catalogue's millions of light-years from Earth: stretched back.
   const eye = camera.position.clone().applyMatrix4(basis.clone().invert()).divideScalar(stretch);
-  return { project, width, height, matrix, eye, stretch, horizonMly: epoch.horizon * 1000 };
+  return {
+    project,
+    width,
+    height,
+    matrix,
+    eye,
+    stretch,
+    closer,
+    horizonMly: epoch.horizon * 1000 * closer,
+  };
 }
 
 export interface Projection {
@@ -63,9 +76,14 @@ export interface Projection {
   matrix: Matrix4;
   /** The camera's position, in the catalogue's millions of light-years from Earth. */
   eye: Vector3;
-  /** How much smaller than today space was at the age drawn: 1 today. */
+  /** How much nearer than today's distances things are drawn: the size of space then, times
+   * `closer`. 1 today. */
   stretch: number;
-  /** How far light could have come since the Big Bang at that age, Mly: the horizon then. */
+  /** How many times closer the young universe is drawn (#1951): 1 once space was an eighth of
+   * today's size. */
+  closer: number;
+  /** How far light could have come since the Big Bang at that age, Mly, times `closer`: the
+   * horizon then, as drawn. */
   horizonMly: number;
   project(point: Vector3): { x: number; y: number; scale: number } | null;
 }

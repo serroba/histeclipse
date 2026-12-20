@@ -35,6 +35,7 @@
     "nasaWebbNgc346",
     "mcclain2026Sculptor",
     "desiDR1",
+    "planckSmicaMap",
     "nasaIpacNed",
     "greensteinMatthews1963",
     "matthewsSandage1963",
@@ -65,7 +66,8 @@
     "Measured, star by star, surest for the quickest: the orbits of the stars round the black hole, S2’s size to within a percent, the slowest’s only to within a third to three quarters.",
     "Nearby galaxies use [RC3](rc3Galaxies) sky positions and optical shapes. Distances come from stellar and supernova measurements. For example, [variable stars](savino2022M31) place Andromeda and its neighbours independently of redshift, which also reflects local motion. Group boundaries are approximate. We use the [Coma Cluster distance](scolnic2025Coma) for NGC 4889.",
     "For the more distant [DESI survey strip](desiDR1), we estimate distances from measured redshifts with a simplified model based on [Planck](planck2018Cosmology). Gaps can reflect survey coverage or sampling. Following a region as space expands cannot tell us how a distant galaxy looks today.",
-    "The [particle horizon](davis2004Horizons) marks the farthest regions that could have sent us signals since the beginning of this model. The [microwave background](nasaWebbBigBang) comes from slightly nearer, where the oldest light we see last scattered."
+    "The [particle horizon](davis2004Horizons) marks the farthest regions that could have sent us signals since the beginning of this model. The [microwave background](nasaWebbBigBang) comes from slightly nearer, where the oldest light we see last scattered.",
+    "On the universe’s clock the sphere of the oldest light shows the [Planck](planck2018Components) map of the microwave background ([its data](planckSmicaMap)), its ripples of 1 part in 100,000 drawn far stronger. Its glow follows its temperature, 2.7255 kelvin today ([Fixsen 2009](fixsen2009Cmb)) and as many times hotter as space was smaller. Before space was an eighth of today’s size the view comes closer, and says how much."
   ],
   "reading": [
     "reid2019",
@@ -73,6 +75,8 @@
     "hogg1999Distances",
     "planck2018Cosmology",
     "davis2004Horizons",
-    "nasaWebbBigBang"
+    "nasaWebbBigBang",
+    "planck2018Components",
+    "fixsen2009Cmb"
   ]
 }

@@ -14,6 +14,7 @@ function setup() {
     matrix: new Matrix4(),
     eye: new Vector3(),
     stretch: 1,
+    closer: 1,
     horizonMly: 46_186,
     project,
   };

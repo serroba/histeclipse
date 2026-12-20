@@ -18,6 +18,7 @@ from histeclipse_pipeline.carbon_budget import fetch_carbon_budget
 from histeclipse_pipeline.catalog import write_lunar_catalog, write_solar_catalog
 from histeclipse_pipeline.cenogrid import fetch_cenogrid
 from histeclipse_pipeline.cesm import fetch_cesm
+from histeclipse_pipeline.cmb_sky import fetch_cmb_sky
 from histeclipse_pipeline.comets import fetch_comets
 from histeclipse_pipeline.core_profiles import write_profiles
 from histeclipse_pipeline.crater_skin import fetch_crater_skin
@@ -668,6 +669,12 @@ def ice_skin(args: Arguments) -> int:  # pragma: no cover - needs network access
     """Write the snowball ice's skin close up: CC0 snow and ice, packed (public/textures)."""
     side = fetch_ice_skin(args.out, Path(".cache/ice-skin"))
     return _say(f"wrote the ice skin, {side} pixels a side, to {args.out}")
+
+
+def cmb_sky(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write the sphere of the oldest light: Planck's microwave background map, as a texture."""
+    width = fetch_cmb_sky(args.out, Path(".cache/planck"))
+    return _say(f"wrote the microwave background, {width} pixels wide, to {args.out}")
 
 
 def crater_skin(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1561,6 +1568,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         ice_skin,
         "write the snowball ice's skin close up: CC0 snow and ice textures, packed",
         "output folder (public/textures)",
+    ),
+    "cmb-sky": (
+        cmb_sky,
+        "write the sphere of the oldest light: Planck's microwave background map, as a texture",
+        "output file (public/textures/cmb-planck.webp)",
     ),
     "crater-skin": (
         crater_skin,

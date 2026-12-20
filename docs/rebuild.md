@@ -34,6 +34,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline cenogrid` | write the Cenozoic benthic isotope record, thinned (CENOGRID, CC BY 4.0) | `public/data/cenogrid` | `doi.org`<br>`doi.pangaea.de` | none |
 | `histeclipse-pipeline cesm` | write a second model's surface temperature every 10 Myr since 250 Ma (CESM) | `public/data/cesm` | `doi.org`<br>`zenodo.org` | none |
 | `histeclipse-pipeline check-pins` | report which living files (updated in place upstream) no longer match their pins | `a report, for the weekly check-pins issue` | nothing | none |
+| `histeclipse-pipeline cmb-sky` | write the sphere of the oldest light: Planck's microwave background map, as a texture | `public/textures/cmb-planck.webp` | `irsa.ipac.caltech.edu` | none |
 | `histeclipse-pipeline co2-archive` | write CO2 estimates by method from the Paleo-CO2 Data Archive (CC BY 4.0) | `public/data/air-co2-archive.json` | `doi.org`<br>`zenodo.org` | none |
 | `histeclipse-pipeline comets` | take each comet's orbit at each return (Halley's back to 240 BCE) from JPL Horizons | `public/data/comets.json`<br>`test-vectors/comets.json` | `ssd.jpl.nasa.gov` | none |
 | `histeclipse-pipeline core-profiles` | write five cores' measured lead-210 and caesium-137 profiles (CC BY 3.0 and 4.0) | `public/data/core-profiles.json` | `doi.pangaea.de` | none |

@@ -11,6 +11,9 @@ import {
   cosmicAgeAt,
   cosmicAgeParam,
   cosmicFraction,
+  closerWords,
+  cmbNote,
+  cosmicCloser,
   cosmicMarkAt,
   formatCosmicAge,
 } from '../../deepTime/cosmicTime';
@@ -59,7 +62,34 @@ const TRANSPORT = {
 };
 
 /**
- * On a short phone the marks and their note fold behind this, as the years' bar folds (#1049),
+ * What the sphere of the oldest light is at an age (#1951), and how much closer the view has
+ * come; each line redrawn only when its words change.
+ */
+function lightNote() {
+  const sphere = element('p', { class: 'cosmic-light' });
+  const zoom = element('p', { class: 'cosmic-closer' });
+  let said = '';
+  let zoomed: string | null = '';
+  return {
+    root: [sphere, zoom] as const,
+    show(ageGyr: number) {
+      const words = cmbNote(ageGyr);
+      if (words !== said) {
+        said = words;
+        sphere.replaceChildren(...citedText(words));
+      }
+      const closer = closerWords(cosmicCloser(ageGyr));
+      if (closer !== zoomed) {
+        zoomed = closer;
+        zoom.textContent = closer ?? '';
+        zoom.hidden = closer === null;
+      }
+    },
+  };
+}
+
+/**
+ * On a phone the marks and their notes fold behind this, as the years' bar folds (#1049),
  * so the globe and the zoom rail keep their room; elsewhere the stylesheet draws no button.
  */
 function foldButton(): HTMLButtonElement {
@@ -135,6 +165,7 @@ export function mountCosmicClock(store: Pick<Store<ViewState>, 'get' | 'set'>): 
     },
   });
   const about = element('p', { class: 'cosmic-about' });
+  const light = lightNote();
   const marks = markButtons((ageGyr) => {
     stop();
     head = cosmicFraction(ageGyr);
@@ -146,6 +177,7 @@ export function mountCosmicClock(store: Pick<Store<ViewState>, 'get' | 'set'>): 
     element('div', { class: 'cosmic-rail' }, transport.play, transport.slider, foldButton()),
     marks,
     about,
+    ...light.root,
   );
   transport.join(root);
   let shownMark: string | null = null;
@@ -156,6 +188,7 @@ export function mountCosmicClock(store: Pick<Store<ViewState>, 'get' | 'set'>): 
     const words = formatCosmicAge(age);
     transport.render(playing, Math.round(head * STEPS));
     transport.slider.setAttribute('aria-valuetext', `${words}: ${mark.label}`);
+    light.show(age);
     if (mark.id !== shownMark) {
       shownMark = mark.id;
       about.replaceChildren(...citedText(mark.about));
