@@ -1,6 +1,9 @@
 import { expect, test, openLifeCatalogue, globeRendered, collectProblems } from './support';
 
-test.use({ reducedMotion: 'reduce' });
+// Keep the phone viewport and touch input. The checks read the page, and at a phone's pixel
+// density software WebGL draws deep time's Earth on four times the pixels, about a second a
+// frame on CI: the newcomer's two stops ran out of their 30 s.
+test.use({ reducedMotion: 'reduce', deviceScaleFactor: 1 });
 
 test('follow the evidence for living dinosaurs across specimens and living birds @mobile', async ({
   page,
