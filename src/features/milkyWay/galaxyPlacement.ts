@@ -12,6 +12,7 @@
 import { J2000_TO_GALACTIC } from '../../astro/galactic';
 import { ARM_PATTERN_SPEED, patternTurned } from '../../astro/galaxyModel';
 import { ARMS, armRadius, R0_KPC, sunAt, Z_SUN_PC } from '../../astro/milkyWay';
+import { blackHoleAt, STELLAR_BLACK_HOLES } from './galaxyBlackHoles';
 
 type Triple = readonly [number, number, number];
 
@@ -77,7 +78,8 @@ export interface GalaxyName {
 }
 
 /**
- * What the Galaxy names `ma` million years ago: the Sun where it was, the centre, and each arm
+ * What the Galaxy names `ma` million years ago: the Sun where it was, the centre, the black holes
+ * stars left (today only), and each arm
  * at the outer end of what the parallaxes trace, turned with the arms' pattern; the arms only
  * while their pattern is shown (`patternsShown`).
  */
@@ -94,9 +96,19 @@ export function galaxyNames(ma: number, armsShown: boolean): GalaxyName[] {
         };
       })
     : [];
+  // The black holes stars left stand where they are from the Sun today, so only today.
+  const holes =
+    ma === 0
+      ? STELLAR_BLACK_HOLES.map((hole) => ({
+          key: hole.key,
+          name: hole.name,
+          at: blackHoleAt(hole, sunInModel(0)),
+        }))
+      : [];
   return [
     { key: 'sun', name: 'Sun', at: sunInModel(ma) },
     { key: 'centre', name: 'Sagittarius A*', at: [0, 0, 0] },
+    ...holes,
     ...arms,
   ];
 }

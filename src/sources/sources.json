@@ -453,6 +453,12 @@
     "kind": "paper",
     "url": "https://www.jstor.org/stable/24105112"
   },
+  "balbinot2024Ed2": {
+    "name": "Balbinot et al. 2024, Gaia BH3 in the ED-2 stream",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/202450425",
+    "licence": "CC BY 4.0"
+  },
   "bambach2006": {
     "name": "Bambach 2006",
     "kind": "paper",
@@ -1393,6 +1399,12 @@
     "url": "https://doi.org/10.5281/zenodo.7322003",
     "licence": "CC BY 4.0"
   },
+  "chakrabarti2023Bh1": {
+    "name": "Chakrabarti et al. 2023, Gaia BH1 from a second team",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-3881/accf21",
+    "licence": "CC BY 4.0"
+  },
   "chambersWetherill1998": {
     "name": "Chambers & Wetherill 1998",
     "kind": "paper",
@@ -2251,6 +2263,11 @@
     "url": "https://doi.org/10.1038/s41598-024-60673-8",
     "licence": "CC BY 4.0"
   },
+  "elBadry2023Bh1": {
+    "name": "El-Badry et al. 2023, Gaia BH1",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/stac3140"
+  },
   "elgin2011": {
     "name": "Elgin, Hone & Frey 2011",
     "kind": "paper",
@@ -2966,6 +2983,11 @@
     "name": "Gott et al. 2005, a map of the universe",
     "kind": "paper",
     "url": "https://doi.org/10.1086/428890"
+  },
+  "gou2011CygX1": {
+    "name": "Gou et al. 2011, Cygnus X-1’s spin",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0004-637X/742/2/85"
   },
   "gougeon2025": {
     "name": "Gougeon et al. 2025",
@@ -5221,6 +5243,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.palaeo.2015.06.016"
   },
+  "millerJones2021CygX1": {
+    "name": "Miller-Jones et al. 2021, Cygnus X-1 farther and heavier",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.abb3363"
+  },
   "mills": {
     "name": "Mills et al. 2023",
     "kind": "paper",
@@ -6116,6 +6143,11 @@
     "url": "https://doi.org/10.1051/0004-6361/202453014",
     "licence": "CC BY 4.0"
   },
+  "orosz2011CygX1": {
+    "name": "Orosz et al. 2011, Cygnus X-1’s mass",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0004-637X/742/2/84"
+  },
   "ortiz2012": {
     "name": "Ortiz et al. 2012",
     "kind": "paper",
@@ -6218,6 +6250,12 @@
     "name": "PANGAEA: DSDP and ODP site positions",
     "kind": "catalogue",
     "url": "https://www.pangaea.de/",
+    "licence": "CC BY 4.0"
+  },
+  "panuzzo2024Bh3": {
+    "name": "Gaia Collaboration, Panuzzo et al. 2024, Gaia BH3",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/202449763",
     "licence": "CC BY 4.0"
   },
   "papineau2022": {
@@ -6821,6 +6859,11 @@
     "name": "Reichow et al. 2009",
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.epsl.2008.09.030"
+  },
+  "reid2011CygX1": {
+    "name": "Reid et al. 2011, Cygnus X-1’s parallax",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0004-637X/742/2/83"
   },
   "reid2019": {
     "name": "Reid et al. 2019",
@@ -8757,6 +8800,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41467-019-12133-5",
     "licence": "CC BY 4.0"
+  },
+  "zhao2021CygX1": {
+    "name": "Zhao et al. 2021, Cygnus X-1’s spin again",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/abbcd6"
   },
   "zhao2026": {
     "name": "Zhao et al. 2026",
