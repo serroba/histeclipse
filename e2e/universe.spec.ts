@@ -31,7 +31,7 @@ test('distant galaxies load separately and recover without reloading Earth @mobi
   await expect(viewer.getByRole('alert')).toBeVisible();
   available = true;
   await viewer.getByRole('button', { name: 'Try again' }).click();
-  await expect(viewer).toContainText('290 million years');
+  await expect(viewer).toContainText('283 million years');
   expect(requests).toEqual([
     base + 'manifest.json',
     base + 'manifest.json',
@@ -40,7 +40,8 @@ test('distant galaxies load separately and recover without reloading Earth @mobi
   await viewer.getByRole('combobox').selectOption('3c-273');
   await expect(viewer).toContainText('0.158');
   await viewer.locator('summary').click();
-  await expect(viewer.locator('details a')).toHaveCount(7);
+  // One link per credited paper: the fourteen redshifts and the two for the model.
+  await expect(viewer.locator('details a')).toHaveCount(16);
   expect(requests).toHaveLength(3);
   await viewer.getByRole('button', { name: 'Close' }).click();
   await expect(viewer).toBeHidden();

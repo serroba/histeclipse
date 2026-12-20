@@ -66,9 +66,9 @@ export const COSMIC_MARKS: readonly CosmicMark[] = [
   {
     id: 'earliest-galaxy',
     label: 'Earliest galaxy seen',
-    ageGyr: ageAtRedshift(14.1793),
+    ageGyr: ageAtRedshift(14.44),
     about:
-      'JADES-GS-z14-0, the most distant galaxy whose distance has been measured from its spectrum, at redshift 14.1793 ([Schouws et al. 2025](schouws2025Jades)). Before it the universe was dark: no galaxy has been seen from then.',
+      'MoM-z14, the most distant galaxy whose distance has been measured from its spectrum, at redshift 14.44 ([Naidu et al. 2026](naidu2026MomZ14)). Before it no galaxy has been seen; the next, JADES-GS-z14-0, follows at 14.1793 ([Schouws et al. 2025](schouws2025Jades)). Webb’s earliest galaxies appear on the sky as their light leaves them.',
   },
   {
     id: 'sun-forms',
@@ -115,7 +115,7 @@ export function cosmicAgeParam(ageGyr: number): number {
   return Number(ageGyr.toPrecision(4));
 }
 
-const EARLIEST_GALAXY = COSMIC_MARKS.find((mark) => mark.id === 'earliest-galaxy')?.ageGyr ?? 0.29;
+const EARLIEST_GALAXY = COSMIC_MARKS.find((mark) => mark.id === 'earliest-galaxy')?.ageGyr ?? 0.283;
 /** By here most of the galaxies the surveys map are drawn whole. */
 const GALAXIES_WHOLE = 2;
 

@@ -59,10 +59,10 @@ function setup() {
     horizonMly: 46_186,
     project: (point: { x: number }) => ({ x: point.x === 0 ? 400 : 250, y: 300, scale: 2 }),
   };
-  function draw(range = 1200, isolated = false) {
+  function draw(range = 1200, isolated = false, ageGyr?: number) {
     const distance = (range * KM_PER_MLY) / EARTH_RADIUS_KM;
     layer.paint(view, distance, isolated);
-    layer.draw(pen as unknown as CanvasRenderingContext2D, view, distance, isolated);
+    layer.draw(pen as unknown as CanvasRenderingContext2D, view, distance, isolated, ageGyr);
   }
   /** How the last frame drew the nearby galaxies and a DESI tile, and what reached the GPU. */
   const shown = () => {
@@ -183,7 +183,7 @@ it('loads landmarks only on reaching their distance, keeps original observations
   draw(22800);
   expect(shown()).toEqual({ local: 1, tile: 0.5 });
   const pins = [...root.querySelectorAll<HTMLButtonElement>('.distant-pin')];
-  expect(pins).toHaveLength(5);
+  expect(pins).toHaveLength(16);
   expect(pins.filter((p) => p.hidden !== true)).toHaveLength(1);
   pins[0]?.click();
   expect(notes.querySelector('details')?.open).toBe(true);
@@ -193,7 +193,16 @@ it('loads landmarks only on reaching their distance, keeps original observations
   menu.value = 'jades-gs-z14-0';
   menu.dispatchEvent(new Event('change'));
   expect(notes.querySelector('.distant-reading')?.textContent).toContain('33.74');
+  expect(notes.querySelector('.distant-reading')?.textContent).toContain(
+    'about 290 million years old',
+  );
   expect(notes.querySelectorAll('.distant-reading a')).toHaveLength(2);
+  menu.value = 'jades-gs-z13-0';
+  menu.dispatchEvent(new Event('change'));
+  // Both readings of its spectrum, the paper's and the later re-fit (#1952).
+  expect(notes.querySelector('.distant-reading')?.textContent).toContain('z = 13.2');
+  expect(notes.querySelector('.distant-reading')?.textContent).toContain('z = 12.8479');
+  expect(notes.querySelectorAll('.distant-reading a')).toHaveLength(3);
   draw(22800, true);
   expect(shown()).toEqual({ local: 0, tile: 0 });
   expect(root.querySelector('.distant-pins')?.hasAttribute('hidden')).toBe(true);
@@ -202,6 +211,45 @@ it('loads landmarks only on reaching their distance, keeps original observations
   draw(22800);
   expect(loadLandmarks).toHaveBeenCalledOnce();
   expect(tiles.dispose).not.toHaveBeenCalled();
+});
+
+it('shows each distant object only from the universe’s age when its light left (#1952)', async () => {
+  const { root, view, draw } = setup();
+  load.mockResolvedValue(data);
+  vi.mocked(loadLandmarks).mockResolvedValue(
+    catalogue as Awaited<ReturnType<typeof loadLandmarks>>,
+  );
+  draw(22800);
+  await Promise.resolve();
+  // Spread apart, so none hides another.
+  view.project = (p) => ({
+    x: 100 + ((Math.abs(p.x) * 7) % 600),
+    y: 80 + ((Math.abs(p.x) * 3) % 400),
+    scale: 1,
+  });
+  const named = () =>
+    [...root.querySelectorAll<HTMLButtonElement>('.distant-pin')]
+      .filter((pin) => pin.hidden !== true)
+      .map((pin) => pin.title);
+  draw(22800, false, 0.2);
+  expect(named()).toEqual([]);
+  draw(22800, false, 0.283);
+  expect(named()).toEqual(['MoM-z14']);
+  draw(22800, false, 0.29);
+  expect(named()).toEqual(['JADES-GS-z14-0', 'MoM-z14']);
+  draw(22800, false, 0.3);
+  expect(named()).toContain('JADES-GS-z14-1');
+  draw(22800, false, 0.5);
+  expect(named()).toContain('GN-z11');
+  expect(named()).not.toContain('ULAS J1120+0641');
+  draw(22800);
+  expect(named()).toContain('3C 273');
+  // Closer in, at 300 million years: space was smaller, so the earliest are within reach.
+  draw(18000, false, 0.3);
+  expect(named()).toEqual([]);
+  view.stretch = 0.13;
+  draw(18000, false, 0.3);
+  expect(named()).toContain('MoM-z14');
 });
 
 it('frees DESI’s tiles with the layer', () => {

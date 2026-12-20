@@ -1,13 +1,23 @@
 import { Vector3 } from 'three';
+import { TODAY } from '../../astro/expansion';
 import type { loadLandmarks } from '../../data/scientificSources';
 import { equatorial, type Projection } from '../../globe/galaxyProjection';
 import { element } from '../../ui/dom';
 import { DISTANT_POSITIONS } from './distantPositions';
+import { REVISED_REDSHIFTS, REVISION_SOURCE } from './distantRevisions';
 
 type Landmark = Awaited<ReturnType<typeof loadLandmarks>>['records'][number];
 
 function visible(x: number, y: number, view: Projection) {
   return x >= 12 && y >= 12 && x <= view.width - 12 && y <= view.height - 12;
+}
+
+/** Within the range drawn, as far as space has stretched by `ageGyr`, and its light already
+ * left: before, there is nothing to see. */
+function inReach(item: Landmark, view: Projection, rangeMly: number, ageGyr: number) {
+  return (
+    ageGyr * (1 + 1e-9) >= item.ageGyr && 1000 * item.comovingGly * view.stretch < rangeMly * 1.5
+  );
 }
 
 function panelLayout(root: HTMLElement) {
@@ -25,6 +35,29 @@ function reference(href: string, text: string) {
   return element('a', { href, target: '_blank', rel: 'noopener noreferrer' }, text);
 }
 
+/** The universe's age when the light left, in the unit that reads best. */
+function leftAt(ageGyr: number): string {
+  return ageGyr < 1
+    ? String(Math.round(ageGyr * 1000)) + ' million years'
+    : ageGyr.toFixed(1) + ' billion years';
+}
+
+/** A later reading of the same spectrum, when there is one (#1952). */
+function revision(item: Landmark) {
+  const z = REVISED_REDSHIFTS[item.id];
+  if (z === undefined) return [];
+  return [
+    element(
+      'p',
+      {},
+      'A 2026 re-fit of the same spectrum, allowing for dense hydrogen gas around the galaxy, reads z = ' +
+        String(z) +
+        ' instead. ',
+      reference(REVISION_SOURCE, 'Re-fit (preprint) ↗'),
+    ),
+  ];
+}
+
 function description(item: Landmark, source: string) {
   return element(
     'div',
@@ -33,7 +66,9 @@ function description(item: Landmark, source: string) {
     element(
       'p',
       {},
-      'Its light travelled for about ' +
+      'Its light left when the universe was about ' +
+        leftAt(item.ageGyr) +
+        ' old and travelled for about ' +
         item.lookbackGyr.toFixed(2) +
         ' billion years. As space expanded, its region went from ' +
         item.emissionGly.toFixed(2) +
@@ -41,20 +76,22 @@ function description(item: Landmark, source: string) {
         item.comovingGly.toFixed(2) +
         ' billion light-years away.',
     ),
+    ...revision(item),
     reference(item.reference, 'Observation ↗'),
     ' · ',
     reference(source, 'Sky position ↗'),
   );
 }
 
-/** Draw the same five observations as Distant galaxies using their published
- * coordinates. A list keeps targets reachable when projections overlap. */
+/** Draw the same observations as Distant galaxies using their published coordinates, each
+ * from the universe's age when its light left (#1952). A list keeps targets reachable when
+ * projections overlap. */
 export function distantNames(
   records: Landmark[],
   root: HTMLElement,
   guide: HTMLDetailsElement,
   holder: HTMLElement,
-): (view: Projection, rangeMly: number) => void {
+): (view: Projection, rangeMly: number, ageGyr?: number) => void {
   const origin = new Vector3();
   const chooser = element(
     'select',
@@ -91,13 +128,13 @@ export function distantNames(
     }
   }
   chooser.onchange = choose;
-  return (view, rangeMly) => {
+  return (view, rangeMly, ageGyr = TODAY) => {
     const placed: { x: number; y: number }[] = [];
     const home = view.project(origin);
     const narrow = view.width < 740;
     const panel = panelLayout(root);
     for (const { button, item, position } of marks) {
-      const p = 1000 * item.comovingGly < rangeMly * 1.5 ? view.project(position) : null;
+      const p = inReach(item, view, rangeMly, ageGyr) ? view.project(position) : null;
       button.hidden = true;
       if (!p || !visible(p.x, p.y, view)) continue;
       const separation = home ? Math.hypot(p.x - home.x, p.y - home.y) : Infinity;

@@ -374,6 +374,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1098/rsta.1981.0122"
   },
+  "arrabalHaro2023": {
+    "name": "Arrabal Haro et al. 2023",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41586-023-06521-7",
+    "licence": "CC BY 4.0"
+  },
   "artabe2007": {
     "name": "Artabe et al. 2007",
     "kind": "paper",
@@ -1209,6 +1215,11 @@
     "url": "https://doi.org/10.1038/s41598-020-65336-y",
     "licence": "CC BY 4.0"
   },
+  "carniani2024Z14": {
+    "name": "Carniani et al. 2024",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41586-024-07860-9"
+  },
   "caron2014": {
     "name": "Caron et al. 2014",
     "kind": "paper",
@@ -1658,6 +1669,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.1225542"
   },
+  "curtisLake2023Jades": {
+    "name": "Curtis-Lake et al. 2023",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41550-023-01918-w",
+    "licence": "CC BY 4.0"
+  },
   "d3Celestial": {
     "name": "d3-celestial",
     "kind": "catalogue",
@@ -1901,6 +1918,12 @@
     "url": "https://doi.org/10.1126/sciadv.aar7723",
     "licence": "CC BY-NC 4.0"
   },
+  "deugenio2024Z12": {
+    "name": "D’Eugenio et al. 2024",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/202348636",
+    "licence": "CC BY 4.0"
+  },
   "dhuime2012": {
     "name": "Dhuime et al. 2012",
     "kind": "paper",
@@ -1939,6 +1962,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/nature21377",
     "licence": "all rights reserved (Springer Nature); cited only"
+  },
+  "donnan2026PanZ14": {
+    "name": "Donnan et al. 2026",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/ae5c05",
+    "licence": "CC BY 4.0"
   },
   "donovan2016": {
     "name": "Donovan et al. 2016",
@@ -3171,6 +3200,12 @@
     "kind": "catalogue",
     "url": "https://doi.org/10.26093/cds/vizier/bg-h4/rfcc",
     "licence": "CC BY 4.0"
+  },
+  "heintz2026Dla": {
+    "name": "Heintz et al. 2026 (preprint)",
+    "kind": "paper",
+    "url": "https://doi.org/10.48550/arXiv.2606.30787",
+    "licence": "CC BY 4.0; a preprint"
   },
   "heintzman2017": {
     "name": "Heintzman et al. 2017",
@@ -5217,6 +5252,12 @@
     "name": "Myrow et al. 2018",
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.aap8612"
+  },
+  "naidu2026MomZ14": {
+    "name": "Naidu et al. 2026",
+    "kind": "paper",
+    "url": "https://doi.org/10.33232/001c.156033",
+    "licence": "CC BY 4.0"
   },
   "nakahashi2025": {
     "name": "Nakahashi 2025",
@@ -7886,6 +7927,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.3847/2041-8213/abd8c6"
   },
+  "wang2023Uncover": {
+    "name": "Wang et al. 2023",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/acfe07"
+  },
   "wangBecker2013": {
     "name": "Wang & Becker 2013",
     "kind": "paper",
@@ -8065,6 +8111,12 @@
     "name": "Wilson et al. 2026",
     "kind": "paper",
     "url": "https://doi.org/10.1007/s12549-026-00727-z",
+    "licence": "CC BY 4.0"
+  },
+  "witstok2025Lya": {
+    "name": "Witstok et al. 2025",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41586-025-08779-5",
     "licence": "CC BY 4.0"
   },
   "wittonHabib2010": {
@@ -8267,6 +8319,11 @@
     "name": "Zahnle et al. 2015",
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.epsl.2015.06.058"
+  },
+  "zavala2024Ghz2": {
+    "name": "Zavala et al. 2024",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/ad8f38"
   },
   "zawaski2020": {
     "name": "Zawaski et al. 2020",

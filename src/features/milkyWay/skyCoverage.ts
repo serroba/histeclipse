@@ -166,7 +166,8 @@ export function skyCoverage(
   points: GalaxyPoints,
   requestFrame: () => void,
 ): {
-  draw(ctx: Pen, view: Projection, distance: number, isolated: boolean): void;
+  /** Draws for a camera `distance` away; the distant objects only from `ageGyr` on (#1952). */
+  draw(ctx: Pen, view: Projection, distance: number, isolated: boolean, ageGyr?: number): void;
   /** Draws the galaxies on the GPU, choosing DESI's tiles: on every frame, as the globe redraws
    * under them. `formed`, 0 to 1, fades the points with the universe's clock (#1950). */
   paint(view: Projection, distance: number, isolated: boolean, formed?: number): void;
@@ -211,7 +212,7 @@ export function skyCoverage(
         return key === 'local' ? 1 : tiles.opacity(key, now);
       });
     },
-    draw(ctx, view, distance, isolated) {
+    draw(ctx, view, distance, isolated, ageGyr) {
       const { here, range } = reach(distance);
       const landmarks = range >= 1460 && !isolated;
       pins.hidden = !landmarks;
@@ -224,7 +225,7 @@ export function skyCoverage(
       names.show(landmarks);
       const summary = coverageTitle(isolated, missing, desiMissing);
       if (title.textContent !== summary) title.textContent = summary;
-      if (landmarks) labels?.(view, range);
+      if (landmarks) labels?.(view, range, ageGyr);
     },
     dispose() {
       local.dispose();

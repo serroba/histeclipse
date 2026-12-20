@@ -67,7 +67,8 @@
     "Nearby galaxies use [RC3](rc3Galaxies) sky positions and optical shapes. Distances come from stellar and supernova measurements. For example, [variable stars](savino2022M31) place Andromeda and its neighbours independently of redshift, which also reflects local motion. Group boundaries are approximate. We use the [Coma Cluster distance](scolnic2025Coma) for NGC 4889.",
     "For the more distant [DESI survey strip](desiDR1), we estimate distances from measured redshifts with a simplified model based on [Planck](planck2018Cosmology). Gaps can reflect survey coverage or sampling. Following a region as space expands cannot tell us how a distant galaxy looks today.",
     "The [particle horizon](davis2004Horizons) marks the farthest regions that could have sent us signals since the beginning of this model. The [microwave background](nasaWebbBigBang) comes from slightly nearer, where the oldest light we see last scattered.",
-    "On the universe’s clock the sphere of the oldest light shows the [Planck](planck2018Components) map of the microwave background ([its data](planckSmicaMap)), its ripples of 1 part in 100,000 drawn far stronger. Its glow follows its temperature, 2.7255 kelvin today ([Fixsen 2009](fixsen2009Cmb)) and as many times hotter as space was smaller. Before space was an eighth of today’s size the view comes closer, and says how much."
+    "On the universe’s clock the sphere of the oldest light shows the [Planck](planck2018Components) map of the microwave background ([its data](planckSmicaMap)), its ripples of 1 part in 100,000 drawn far stronger. Its glow follows its temperature, 2.7255 kelvin today ([Fixsen 2009](fixsen2009Cmb)) and as many times hotter as space was smaller. Before space was an eighth of today’s size the view comes closer, and says how much.",
+    "On the universe’s clock each distant object appears as its light leaves it, at the age its redshift gives in the same model. The earliest are the galaxies whose redshifts Webb has confirmed by spectrum, from MoM-z14 at 14.44 ([Naidu and others 2026](naidu2026MomZ14)) down to redshift 11. Where only a Lyman break gives the redshift, dense hydrogen around a galaxy can push it too high: a 2026 re-fit of the same spectra ([Heintz and others, a preprint](heintz2026Dla)) reads several lower, and the card gives both."
   ],
   "reading": [
     "reid2019",
@@ -77,6 +78,8 @@
     "davis2004Horizons",
     "nasaWebbBigBang",
     "planck2018Components",
-    "fixsen2009Cmb"
+    "fixsen2009Cmb",
+    "naidu2026MomZ14",
+    "heintz2026Dla"
   ]
 }
