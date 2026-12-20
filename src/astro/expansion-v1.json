@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sources": ["planck2018Cosmology", "hogg1999Distances"],
+  "sources": ["planck2018Cosmology", "hogg1999Distances", "fixsen2009Cmb"],
   "h0KmPerSecPerMpc": 67.66,
   "omegaMatter": 0.3111,
   "omegaRadiation": 9.14e-5,
