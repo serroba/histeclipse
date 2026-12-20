@@ -1,0 +1,89 @@
+// @vitest-environment happy-dom
+import {
+  BackSide,
+  type Color,
+  FrontSide,
+  Matrix4,
+  Texture,
+  TextureLoader,
+  type Mesh,
+  type ShaderMaterial,
+} from 'three';
+import { afterEach, expect, it, vi } from 'vitest';
+import { TODAY } from '../../astro/expansion';
+import { COSMIC_START } from '../../deepTime/cosmicTime';
+import type { LayerHost } from '../../globe/layerHost';
+import { CMB_TEXTURE, LAST_SCATTERING_MLY, cmbOpacity, cmbSphere } from './cmbSphere';
+
+function setup() {
+  let loaded: (() => void) | undefined;
+  const load = vi.spyOn(TextureLoader.prototype, 'load').mockImplementation((_url, onLoad) => {
+    loaded = () => {
+      onLoad?.(new Texture());
+    };
+    return new Texture();
+  });
+  const drawOver = vi.fn<LayerHost['drawOver']>();
+  const requestRender = vi.fn();
+  const sphere = cmbSphere({ drawOver, requestRender }, '/base/');
+  const view = (stretch: number) => ({
+    width: 1000,
+    height: 600,
+    matrix: new Matrix4().makeScale(2, 3, 4),
+    stretch,
+    closer: 1,
+    horizonMly: 46_186,
+    project: () => null,
+  });
+  const material = () => {
+    const scene = drawOver.mock.lastCall?.[0];
+    return (scene?.children[0] as Mesh<never, ShaderMaterial> | undefined)?.material;
+  };
+  return { load, drawOver, requestRender, sphere, view, material, loaded: () => loaded?.() };
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+it('fetches its map the first time it is drawn, once, and draws once it has come', () => {
+  const { load, drawOver, requestRender, sphere, view, loaded } = setup();
+  sphere.draw(view(1), 22_000, TODAY);
+  sphere.draw(view(1), 22_000, TODAY);
+  expect(load).toHaveBeenCalledOnce();
+  expect(load.mock.lastCall?.[0]).toBe(`/base/${CMB_TEXTURE}`);
+  expect(drawOver).not.toHaveBeenCalled();
+  loaded();
+  expect(requestRender).toHaveBeenCalledOnce();
+  sphere.draw(view(1), 22_000, TODAY);
+  expect(drawOver).toHaveBeenCalledOnce();
+  expect(drawOver.mock.lastCall?.[1].projectionMatrix.equals(view(1).matrix)).toBe(true);
+  sphere.dispose();
+});
+
+it('glows orange as the light is set free, and is a veil in made-up colours today', () => {
+  const { sphere, view, material, loaded } = setup();
+  sphere.draw(view(1), 1, COSMIC_START);
+  loaded();
+  sphere.draw(view(0.25), 22_000, COSMIC_START);
+  const early = material()?.uniforms;
+  expect(early?.['glow']?.value).toBeCloseTo(1, 2);
+  expect(early?.['opacity']?.value).toBe(1);
+  const tint = early?.['tint']?.value as Color;
+  expect(tint.r).toBe(1);
+  expect(tint.b).toBeLessThan(tint.g);
+  sphere.draw(view(1), 22_000, TODAY);
+  expect(material()?.uniforms['glow']?.value).toBe(0);
+  expect(material()?.uniforms['opacity']?.value).toBeCloseTo(cmbOpacity(TODAY));
+  expect(cmbOpacity(TODAY)).toBeLessThan(0.2);
+});
+
+it('shows its far side from inside it and its near side from outside', () => {
+  const { sphere, view, material, loaded } = setup();
+  sphere.draw(view(1), 1, TODAY);
+  loaded();
+  sphere.draw(view(1), LAST_SCATTERING_MLY / 2, TODAY);
+  expect(material()?.side).toBe(BackSide);
+  sphere.draw(view(0.25), LAST_SCATTERING_MLY / 2, TODAY);
+  expect(material()?.side).toBe(FrontSide);
+});

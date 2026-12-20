@@ -31,6 +31,7 @@ function setup(width = 640) {
     project,
     matrix: new Matrix4(),
     stretch: 1,
+    closer: 1,
     horizonMly: 46_186,
   };
   const colours: string[] = [];

@@ -1,9 +1,11 @@
 import { retryUniverse } from '../../data/scientificSources';
 import { galaxiesShown } from '../../deepTime/cosmicTime';
 import type { Matrix3 } from '../../astro/matrix';
-import { equatorial, projection, type Projection } from '../../globe/galaxyProjection';
+import { equatorial, KM_PER_MLY, projection, type Projection } from '../../globe/galaxyProjection';
 import type { LayerHost } from '../../globe/layerHost';
+import { EARTH_RADIUS_KM } from '../../globe/spaceFrame';
 import { element } from '../../ui/dom';
+import { cmbSphere } from './cmbSphere';
 import { galaxyPoints } from './galaxyPoints';
 import { cameraAlong } from './galaxyViews';
 import { NEIGHBOURS, type Neighbour } from './neighbours';
@@ -164,6 +166,7 @@ interface OuterSpace {
 export function outerSpace(host: LayerHost, context: SpaceContext, select: Select): OuterSpace {
   const { root, canvas, notes, nearby, survey, invalidate, begin } = surface(host);
   const points = galaxyPoints(host);
+  const light = cmbSphere(host, context.base);
   const coverage = skyCoverage(notes, context.fetchJson, invalidate, root, points);
   let turned: Matrix3;
   let previous: string | null = null;
@@ -215,6 +218,7 @@ export function outerSpace(host: LayerHost, context: SpaceContext, select: Selec
       const target = viewer?.snapshot().cosmos ?? key;
       const isolated = /^desi-[0-4]-[0-2](?:-|$)/.test(target ?? '');
       // The globe has just redrawn under them: the GPU points go on every frame.
+      light.draw(view, (distance * EARTH_RADIUS_KM) / KM_PER_MLY, ageGyr);
       coverage.paint(view, distance, isolated, formed);
       const ctx = begin(view);
       if (!ctx) return;
@@ -231,6 +235,7 @@ export function outerSpace(host: LayerHost, context: SpaceContext, select: Selec
       hide();
       coverage.dispose();
       points.dispose();
+      light.dispose();
       detach();
       root.remove();
     },

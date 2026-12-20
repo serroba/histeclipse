@@ -17,6 +17,7 @@ function setup() {
     height: 600,
     matrix: new Matrix4().makeScale(2, 3, 4),
     stretch: 1,
+    closer: 1,
     horizonMly: 46_186,
     project: () => null,
   };

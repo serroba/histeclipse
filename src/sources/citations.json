@@ -1476,5 +1476,8 @@
   "nasaHubbleCaldwell": "NASA, Hubble’s Caldwell Catalog, NASA Science, accessed December 2026. Caldwell 35 in Coma and Caldwell 103 in the Large Magellanic Cloud",
   "nasaHubbleCentaurusA": "NASA Hubble Mission Team (2012), Active Galaxy Centaurus A, NASA Science. The dust belt and jets of NGC 5128",
   "nasaWebbNgc346": "NASA (2023), NASA’s Webb Captures an Ethereal View of NGC 346, NASA Science. Dust in a stellar nursery in the Small Magellanic Cloud",
-  "mcclain2026Sculptor": "McClain, R. L. et al. (2026), Resolved H II Regions in NGC 253, The Astrophysical Journal 998, 166. Table 1 gives the adopted 3.50 ± 0.22 Mpc distance to NGC 253"
+  "mcclain2026Sculptor": "McClain, R. L. et al. (2026), Resolved H II Regions in NGC 253, The Astrophysical Journal 998, 166. Table 1 gives the adopted 3.50 ± 0.22 Mpc distance to NGC 253",
+  "planck2018Components": "Planck Collaboration (2020), Planck 2018 results IV. Diffuse component separation, Astronomy & Astrophysics 641, A4. The SMICA map of the microwave background the sphere shows",
+  "planckSmicaMap": "ESA/Planck and the Planck Collaboration, the SMICA map of the cosmic microwave background, Planck Legacy Archive, release 3 (2018), file COM_CMB_IQU-smica_2048_R3.00_full.fits, its in-painted temperature. Based on observations obtained with Planck, an ESA science mission with instruments and contributions directly funded by ESA Member States, NASA, and Canada",
+  "fixsen2009Cmb": "D. J. Fixsen (2009), The Temperature of the Cosmic Microwave Background, The Astrophysical Journal 707, 916–920. 2.7255 kelvin today"
 }

@@ -11,6 +11,7 @@ import {
   OMEGA_RADIATION,
   TODAY,
   ageAtScale,
+  expansionAt,
 } from '../astro/expansion';
 import { FIRST_SOLIDS_MA } from './formationClock';
 
@@ -128,4 +129,78 @@ export function galaxiesShown(ageGyr: number): number {
   if (ageGyr <= EARLIEST_GALAXY) return 0;
   if (ageGyr >= GALAXIES_WHOLE) return 1;
   return Math.log(ageGyr / EARLIEST_GALAXY) / Math.log(GALAXIES_WHOLE / EARLIEST_GALAXY);
+}
+
+/** Space is drawn at least this big, relative to today: earlier, the view comes closer (#1951). */
+const CLOSE_UNTIL_SCALE = 0.12;
+
+/**
+ * How many times closer the view comes at `ageGyr`, 1 from when space was an eighth of today's
+ * size. Drawn at its true size the young universe would be a dot: at the oldest light it was
+ * about 1,100 times smaller. The view comes closer instead, and says how much.
+ */
+export function cosmicCloser(ageGyr: number): number {
+  return Math.max(1, CLOSE_UNTIL_SCALE / expansionAt(ageGyr).scale);
+}
+
+/** The words for coming `closer`, or null when the view is at its own size. */
+export function closerWords(closer: number): string | null {
+  if (closer < 1.05) return null;
+  const times = closer < 10 ? closer.toFixed(1) : Math.round(closer).toLocaleString('en-GB');
+  return `Seen ${times} times closer, so the young universe fills the view.`;
+}
+
+/** The oldest light's temperature today, kelvin ([Fixsen 2009](fixsen2009Cmb)). */
+export const CMB_TODAY_K = 2.7255;
+/** The Draper point: below this, kelvin, a hot body gives off too little light to be seen. */
+const DRAPER_K = 798;
+
+/** The oldest light's temperature at `ageGyr`, kelvin: it cools as space stretches its waves. */
+export function cmbTemperature(ageGyr: number): number {
+  return CMB_TODAY_K / expansionAt(ageGyr).scale;
+}
+
+const LAST_SCATTERING_K = CMB_TODAY_K * (1 + LAST_SCATTERING_Z);
+
+/**
+ * How brightly the oldest light glows to the eye at `ageGyr`, 0 to 1: whole as it is set free,
+ * nothing once it has cooled below the Draper point and the dark ages begin.
+ */
+export function cmbGlow(ageGyr: number): number {
+  const kelvin = cmbTemperature(ageGyr);
+  if (kelvin <= DRAPER_K) return 0;
+  return Math.min(1, Math.log(kelvin / DRAPER_K) / Math.log(LAST_SCATTERING_K / DRAPER_K));
+}
+
+/**
+ * The colour of a glowing body at `kelvin`, red, green and blue from 0 to 1: Tanner Helland's
+ * fit to the blackbody colours, good from 1,000 to 40,000 kelvin and close enough below.
+ */
+export function blackbodyColour(kelvin: number): [number, number, number] {
+  const t = kelvin / 100;
+  const channel = (value: number) => Math.min(1, Math.max(0, value / 255));
+  if (t > 66) {
+    return [
+      channel(329.698727446 * (t - 60) ** -0.1332047592),
+      channel(288.1221695283 * (t - 60) ** -0.0755148492),
+      1,
+    ];
+  }
+  const green = channel(99.4708025861 * Math.log(t) - 161.1195681661);
+  const blue = t <= 19 ? 0 : channel(138.5177312231 * Math.log(t - 10) - 305.0447927307);
+  return [1, green, blue];
+}
+
+/** What the sphere of the oldest light is at `ageGyr`, with its sources as citations. */
+export function cmbNote(ageGyr: number): string {
+  const kelvin = cmbTemperature(ageGyr);
+  const map =
+    'The sphere is where the oldest light we see left from, mapped by [Planck](planck2018Components); its ripples, 1 part in 100,000, are shown far stronger.';
+  if (ageGyr >= COSMIC_END) {
+    return `${map} Today it arrives as microwaves at ${String(CMB_TODAY_K)} kelvin ([Fixsen 2009](fixsen2009Cmb)), drawn in made-up colours.`;
+  }
+  if (cmbGlow(ageGyr) > 0) {
+    return `${map} It glows at about ${Math.round(kelvin).toLocaleString('en-GB')} kelvin, cooling as space stretches its light.`;
+  }
+  return `${map} At ${Math.round(kelvin).toLocaleString('en-GB')} kelvin it has cooled too far to glow: the dark ages, with only invisible infrared and then microwaves.`;
 }

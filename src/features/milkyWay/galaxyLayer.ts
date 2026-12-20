@@ -43,6 +43,14 @@ export interface GalaxyInput {
    * Galaxy's names are left out, the stars kept round about. */
   readonly atCentre?: boolean;
   readonly nebulae?: boolean;
+  /** How much of the Galaxy had formed on the universe's clock, 0 to 1 (#1950): its drawing
+   * fades with it, while the view out here stays the Galaxy's, the planets left behind. */
+  readonly formed?: number;
+}
+
+/** How much of the Galaxy had formed: all of it unless the universe's clock says otherwise. */
+function formedOf(input: GalaxyInput | null): number {
+  return input?.formed ?? 1;
 }
 
 /** Each population's colour, linear RGB, and how bright its points are drawn. */
@@ -171,7 +179,7 @@ export const galaxyLayer: LayerFactory<GalaxyInput | null> = (host) => {
     const distance = host.camera.position.length();
     const base = input === null ? 0 : galaxyShown(distance);
     const far = base > 0 && distance > 5e14;
-    const now = base * Math.min(1, Math.max(0, (2e15 - distance) / 1.5e15));
+    const now = base * Math.min(1, Math.max(0, (2e15 - distance) / 1.5e15)) * formedOf(input);
     if (now === shown && far === beyond) return;
     beyond = far;
     shown = now;

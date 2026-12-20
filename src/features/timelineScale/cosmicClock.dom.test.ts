@@ -132,3 +132,16 @@ it('stops when asked, and asking again changes nothing', () => {
   clock.stop();
   expect(button('Play the universe')).toBeTruthy();
 });
+
+it('says what the sphere of the oldest light is, and how much closer the young universe is seen (#1951)', () => {
+  const { clock, button } = setup();
+  const sphere = clock.root.querySelector('.cosmic-light');
+  const closer = clock.root.querySelector<HTMLElement>('.cosmic-closer');
+  expect(sphere?.textContent).toMatch(/microwaves at 2\.7255 kelvin/);
+  expect(closer?.hidden).toBe(true);
+  button('Oldest light').click();
+  expect(sphere?.textContent).toMatch(/glows at about/);
+  expect(sphere?.querySelector('a')?.textContent).toBe('Planck');
+  expect(closer?.hidden).toBe(false);
+  expect(closer?.textContent).toMatch(/^Seen \d+ times closer/);
+});

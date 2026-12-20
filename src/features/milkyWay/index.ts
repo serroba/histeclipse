@@ -114,8 +114,8 @@ export const milkyWayFeature = feature({
         const nearby = canVisit(state) && ma === 0;
         const atCentre = state.centre !== null;
         // Before the earliest galaxy seen, the Galaxy too had not formed (#1950).
-        const formed = galaxiesShown(state.ageGyr ?? TODAY) > 0;
-        galaxy.update(globe && formed ? { ma, sunKm, atCentre, nebulae: nearby } : null);
+        const formed = galaxiesShown(state.ageGyr ?? TODAY);
+        galaxy.update(globe ? { ma, sunKm, atCentre, nebulae: nearby, formed } : null);
         outer.update({
           state,
           turned,

@@ -38,6 +38,7 @@ function fixture() {
       project,
       matrix: new Matrix4(),
       stretch: 1,
+      closer: 1,
       horizonMly: 46_186,
     };
     sky.draw(pen as unknown as CanvasRenderingContext2D, view, distance, key);
