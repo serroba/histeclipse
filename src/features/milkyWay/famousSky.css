@@ -1,0 +1,153 @@
+/* Famous objects (#1938): each kind its own marker, the same on the map and in the legend. */
+.famous-pins {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.famous-pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: transparent;
+  color: #f1f6ff;
+  border: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.famous-pin::before,
+.famous-mark {
+  display: block;
+  content: '';
+  box-sizing: border-box;
+}
+
+.famous-pin::before {
+  margin: auto;
+}
+
+/* A black hole: a dark disc in a bright ring, as its shadow is seen. */
+:is(.famous-pin, .famous-mark)[data-kind='black-hole'] {
+  --famous: #ffb35c;
+}
+
+.famous-pin[data-kind='black-hole']::before,
+.famous-mark[data-kind='black-hole'] {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #05070d;
+  border: 2px solid var(--famous);
+  box-shadow: 0 0 6px 1px var(--famous);
+}
+
+/* A quasar: a four-pointed spark, a point brighter than its galaxy. */
+:is(.famous-pin, .famous-mark)[data-kind='quasar'] {
+  --famous: #8fe6ff;
+}
+
+.famous-pin[data-kind='quasar']::before,
+.famous-mark[data-kind='quasar'] {
+  width: 14px;
+  height: 14px;
+  background: var(--famous);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+}
+
+.famous-pin:is(:focus-visible, :hover, [aria-pressed='true'])::before {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.famous-pin[data-kind='quasar']:is(:focus-visible, :hover, [aria-pressed='true'])::before {
+  background: #fff;
+  outline: none;
+}
+
+.famous-pin span {
+  display: none;
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: #070e20da;
+  border-radius: 6px;
+  font: 12px/16px system-ui;
+  padding: 0 4px;
+}
+
+.famous-pin:is([data-label], :focus-visible, :hover) span {
+  display: block;
+}
+
+.sky-famous {
+  border-top: 1px solid #27384f;
+  padding: 0 13px;
+}
+
+.sky-famous[open] {
+  width: min(322px, 100vw - 84px);
+  padding-bottom: 12px;
+}
+
+.sky-famous > summary {
+  padding: 12px 0;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.sky-famous > select {
+  width: 100%;
+}
+
+.famous-legend {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.famous-legend li {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  column-gap: 8px;
+  align-items: start;
+  margin-top: 6px;
+}
+
+.famous-legend .famous-mark {
+  margin-top: 3px;
+}
+
+.famous-legend strong {
+  color: var(--ink);
+}
+
+.famous-card p {
+  margin: 8px 0;
+}
+
+.famous-kind {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+
+.famous-question {
+  font-weight: 600;
+  color: #bfe9ff;
+}
+
+.famous-estimates ul {
+  margin: 4px 0 8px;
+  padding-left: 18px;
+}
+
+.famous-card a {
+  color: #8ce3ef;
+}

@@ -1,15 +1,16 @@
 import { HORIZON } from '../../astro/expansion';
 import { loadLandmarks, retryUniverse } from '../../data/scientificSources';
-import { loadDeepContext, loadGalaxyContext } from '../../data/survey';
+import { loadGalaxyContext } from '../../data/survey';
 import { KM_PER_MLY, type Projection } from '../../globe/galaxyProjection';
 import { EARTH_RADIUS_KM } from '../../globe/spaceFrame';
 import { citedParagraph } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import type { Fetch } from '../../util/fetchJson';
 import { distantNames } from './distantNames';
-import { deepClouds, fieldCloud } from './galaxyField';
+import { localCloud } from './galaxyField';
 import type { GalaxyPoints } from './galaxyPoints';
 import { observable } from './observable';
+import { TILES_FROM_MLY, tileField, type TileField } from './tileField';
 
 type Pen = CanvasRenderingContext2D;
 const wide = 'Partial sky coverage';
@@ -17,7 +18,7 @@ const wide = 'Partial sky coverage';
 function guide() {
   const status = element('p', { role: 'status' });
   const distant = element('div');
-  const deep = element('p');
+  const deep = element('p', { class: 'desi-tiles' });
   const title = element('summary', {}, wide);
   const detail = element(
     'details',
@@ -34,7 +35,7 @@ function guide() {
     element(
       'p',
       {},
-      'Faint blue dots group galaxies that overlap on screen. Farther out, bright dots in the DESI strip are individually selectable. Choose a region to isolate it.',
+      'Where dots overlap, their light adds up. Bright dots in the DESI strip are individually selectable. Choose a region to isolate it.',
     ),
     citedParagraph(
       'The [Planck-based model](planck2018Cosmology) puts the observable horizon ' +
@@ -42,7 +43,7 @@ function guide() {
         ' billion light-years from Earth today. The universe expanded during the light’s journey. The rings measure distance today. The outer ring marks the limit of signals that could have reached us so far.',
     ),
     citedParagraph(
-      'We sampled [HECATEv2](hecateV2) using catalogue distances, then [DESI DR1](desiDR1) using redshifts. Both catalogues are CC BY 4.0. Local motions can shift redshifts.',
+      'Nearby galaxies are a sample of [HECATEv2](hecateV2), placed by catalogue distance. The rest are every target in four [DESI DR1](desiDR1) catalogues, placed by redshift. Both are CC BY 4.0. Local motions can shift redshifts.',
     ),
     element(
       'a',
@@ -104,34 +105,57 @@ function deferred<T>(
   };
 }
 
-function fieldDescription(local: number, nearby: number) {
+function fieldDescription(local: number) {
   return (
     local.toLocaleString('en-US') +
-    ' nearby galaxies across the sky and ' +
-    nearby.toLocaleString('en-US') +
-    ' in two regions out to 5.2 billion light-years. The sample favours nearby galaxies.'
+    ' nearby galaxies across the sky. The sample favours the nearest.'
   );
 }
-function deepDescription(red: number, quasars: number) {
+/** Level 0 holds 1 in 256 of every catalogue: its totals give the whole to within a few hundred. */
+function tilesDescription(level0: readonly number[]) {
+  const millions = (level0.reduce((sum, n) => sum + n, 0) * 256) / 1e6;
   return (
-    'Beyond them, the salmon dots show ' +
-    red.toLocaleString('en-US') +
-    ' luminous red galaxies. Violet dots show ' +
-    quasars.toLocaleString('en-US') +
-    ' quasars.'
+    'Beyond them, every galaxy and quasar in four DESI catalogues, about ' +
+    millions.toFixed(1) +
+    ' million: blue bright galaxies, salmon red galaxies, green star-forming galaxies and violet quasars. From afar you see 1 in 256 of them, the same share everywhere. Closer in, the rest fill in where you look.'
   );
 }
 
-function reach(distance: number, isolated: boolean) {
+function reach(distance: number) {
   const range = (distance * EARTH_RADIUS_KM) / KM_PER_MLY;
-  return { range, here: range >= 1.6, far: range >= 2600 && !isolated };
+  return { range, here: range >= 1.6 };
 }
 
-function coverageTitle(isolated: boolean, missing: boolean, deepMissing: boolean) {
+function coverageTitle(isolated: boolean, missing: boolean, desiMissing: boolean) {
   if (isolated) return 'One survey region';
-  if (missing) return 'Wider sample unavailable';
-  if (deepMissing) return 'Distant sample unavailable';
+  if (missing) return 'Nearby galaxies unavailable';
+  if (desiMissing) return 'DESI galaxies unavailable';
   return wide;
+}
+
+/** The note on DESI's galaxies: their count once known, or a retry after an outage. Returns
+ * whether they are unavailable. */
+function desiNote(deep: HTMLElement, tiles: TileField, fetchJson: Fetch, invalidate: () => void) {
+  let described = false;
+  return () => {
+    if (tiles.failed) {
+      const retry = element('button', { type: 'button' }, 'Retry DESI galaxies');
+      retry.onclick = () => {
+        retryUniverse(fetchJson);
+        tiles.retry();
+        deep.replaceChildren('Loading DESI galaxies…');
+        described = false;
+        invalidate();
+      };
+      if (!deep.querySelector('button')) deep.replaceChildren('DESI galaxies unavailable. ', retry);
+      return true;
+    }
+    if (!described && tiles.totals) {
+      deep.textContent = tilesDescription(tiles.totals);
+      described = true;
+    }
+    return false;
+  };
 }
 
 export function skyCoverage(
@@ -140,10 +164,11 @@ export function skyCoverage(
   invalidate: () => void,
   root: HTMLElement,
   points: GalaxyPoints,
+  requestFrame: () => void,
 ): {
   draw(ctx: Pen, view: Projection, distance: number, isolated: boolean): void;
-  /** Draws the sampled galaxies on the GPU: on every frame, as the globe redraws under them. */
-  /** `formed`, 0 to 1, fades the points with the universe's clock (#1950). */
+  /** Draws the galaxies on the GPU, choosing DESI's tiles: on every frame, as the globe redraws
+   * under them. `formed`, 0 to 1, fades the points with the universe's clock (#1950). */
   paint(view: Projection, distance: number, isolated: boolean, formed?: number): void;
   dispose(): void;
 } {
@@ -155,27 +180,16 @@ export function skyCoverage(
   const local = deferred(
     fetchJson,
     status,
-    'wider sample',
+    'nearby galaxies',
     () => loadGalaxyContext(fetchJson),
     (data) => {
-      points.set('field', fieldCloud(data));
-      status.textContent = fieldDescription(data.local.rows.length, data.rows.length);
+      points.put('local', localCloud(data));
+      status.textContent = fieldDescription(data.local.rows.length);
     },
     invalidate,
   );
-  const outer = deferred(
-    fetchJson,
-    deep,
-    'distant sample',
-    () => loadDeepContext(fetchJson),
-    (data) => {
-      const { red, quasars } = deepClouds(data);
-      points.set('red', red);
-      points.set('quasars', quasars);
-      deep.textContent = deepDescription(data.rows.length, data.quasars.rows.length);
-    },
-    invalidate,
-  );
+  const tiles = tileField(fetchJson, points, invalidate);
+  const describeTiles = desiNote(deep, tiles, fetchJson, invalidate);
   const names = deferred(
     fetchJson,
     distant,
@@ -188,30 +202,33 @@ export function skyCoverage(
   );
   return {
     paint(view, distance, isolated, formed = 1) {
-      const { here, far, range } = reach(distance, isolated);
-      points.draw(view, range, formed, {
-        field: here && !isolated,
-        red: here && far,
-        quasars: here && far,
+      const { here, range } = reach(distance);
+      const shown = here && !isolated;
+      const now = performance.now();
+      if (shown && tiles.update(view, range, now)) requestFrame();
+      points.draw(view, range, formed, (key) => {
+        if (!shown) return 0;
+        return key === 'local' ? 1 : tiles.opacity(key, now);
       });
     },
     draw(ctx, view, distance, isolated) {
-      const { here, far, range } = reach(distance, isolated);
+      const { here, range } = reach(distance);
       const landmarks = range >= 1460 && !isolated;
       pins.hidden = !landmarks;
       detail.hidden = !here;
       if (!here) return;
       observable(ctx, view, range);
       const missing = local.show(!isolated);
-      const deepMissing = outer.show(far);
+      deep.hidden = isolated || range < TILES_FROM_MLY;
+      const desiMissing = !deep.hidden && describeTiles();
       names.show(landmarks);
-      const summary = coverageTitle(isolated, missing, deepMissing);
+      const summary = coverageTitle(isolated, missing, desiMissing);
       if (title.textContent !== summary) title.textContent = summary;
       if (landmarks) labels?.(view, range);
     },
     dispose() {
       local.dispose();
-      outer.dispose();
+      tiles.dispose();
       names.dispose();
     },
   };

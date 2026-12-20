@@ -1,7 +1,14 @@
 import { installVirtualDisplay } from './virtualDisplay';
 /** Steps shared by the end-to-end features, and the test they run in. */
 
-import { expect, test as base, type Locator, type Page, type Request } from '@playwright/test';
+import {
+  devices,
+  expect,
+  test as base,
+  type Locator,
+  type Page,
+  type Request,
+} from '@playwright/test';
 
 export { expect };
 
@@ -48,6 +55,23 @@ export interface DisplayOptions {
   /** Whether a bare visit opens the first visit's tour; off, but for the tour's own scenarios. */
   readonly firstVisitTour: boolean;
 }
+
+/** The pixel density of the phone the mobile project emulates (playwright.config.ts). */
+const PHONE_DENSITY = devices['Pixel 7'].deviceScaleFactor;
+
+/**
+ * The phone at its own pixel density, for a file whose subject is drawing at the screen's density:
+ * a canvas sized by devicePixelRatio, read back or tapped by position, where a mix-up of CSS and
+ * device pixels can't show at 1. The phone project otherwise draws at 1 (#1963); desktop stays at 1.
+ */
+export const atPhoneDensity = {
+  deviceScaleFactor: async (
+    { isMobile }: { isMobile: boolean },
+    use: (density: number) => Promise<void>,
+  ): Promise<void> => {
+    await use(isMobile ? PHONE_DENSITY : 1);
+  },
+};
 
 /**
  * Playwright's test, with the display's refresh rate as a project option: a 120 Hz project
@@ -146,6 +170,30 @@ export function watchLoads(page: Page): { settled: () => Promise<void> } {
         .toBeGreaterThanOrEqual(500);
     },
   };
+}
+
+/**
+ * Wait for the link's camera to come to rest within `within` degrees of a place. A glide can end
+ * a hundredth of a degree off its target (37.9691, 23.7410 for Athens on one CI run, #1958), so a
+ * check after one doesn't read the coordinates to the digit (#1966).
+ */
+export async function expectCameraAt(
+  page: Page,
+  lat: number,
+  lon: number,
+  within = 0.05,
+): Promise<void> {
+  await expect
+    .poll(
+      () => {
+        const [at = NaN, along = NaN] = (new URL(page.url()).searchParams.get('cam') ?? '')
+          .split(',')
+          .map(Number);
+        return Math.abs(at - lat) < within && Math.abs(along - lon) < within;
+      },
+      { message: `the camera within ${String(within)}° of ${String(lat)}, ${String(lon)}` },
+    )
+    .toBe(true);
 }
 
 export async function globeRendered(page: Page): Promise<void> {

@@ -108,6 +108,7 @@ test('in full view Space still pauses a playing eclipse, and ▶ says when it st
     await page.getByRole('button', { name: 'Show controls' }).click();
     await expect(play).toHaveAccessibleName('Play');
     const minutes = await valueOf(slider);
+    // Held: paused, the time must not move.
     await page.waitForTimeout(500);
     await expect(slider).toHaveValue(String(minutes));
   });

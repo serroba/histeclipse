@@ -259,6 +259,17 @@ def ensure(  # noqa: PLR0913 - the source, where, how, and three ways to run it
     return folder
 
 
+def packer(folder: Path, names: list[str]) -> tuple[list[str], dict[str, str]]:
+    """Give the command and environment that tar ``names`` in ``folder``, and nothing else.
+
+    macOS's tar adds a ``._`` file for each file with extended attributes (such as the
+    provenance macOS gives new files), which the NAS's tar unpacks as files beside them.
+    ``COPYFILE_DISABLE`` stops that; other tars ignore it.
+    """
+    command = ["tar", "-cf", "-", "-C", str(folder), "--", *names]
+    return command, {**os.environ, "COPYFILE_DISABLE": "1"}
+
+
 def _ssh(login: str, command: str) -> list[str]:
     # Batch mode fails at once where a password prompt would wait for no one.
     return ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", login, command]
@@ -334,10 +345,9 @@ class Remote(Transport):  # pragma: no cover - needs the NAS and the network
             _ssh(self.login, f"mkdir -p {there} && tar -xf - -C {there}"),
             stdin=subprocess.PIPE,
         )
+        command, environment = packer(folder, names)
         _ = subprocess.run(  # noqa: S603 - fixed program, files of the cache
-            ["tar", "-cf", "-", "-C", str(folder), "--", *names],  # noqa: S607
-            stdout=receiver.stdin,
-            check=True,
+            command, stdout=receiver.stdin, env=environment, check=True
         )
         if receiver.stdin is not None:
             receiver.stdin.close()

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { collectProblems, expect, test } from './support';
+import { collectProblems, expect, expectCameraAt, test } from './support';
 
 function controls(page: Page) {
   const bar = page.locator('.study-bar');
@@ -162,7 +162,8 @@ test('pull up from Earth and stand on either night at the same minute @mobile', 
   await button('1 BCE').click();
   await button('Earth').click();
   await expect(page.getByTestId('globe')).toBeVisible();
-  await expect(page).toHaveURL(/mode=globe.*t=0000-01-09.*cam=31.7780,35.2350/);
+  await expect(page).toHaveURL(/mode=globe.*t=0000-01-09/);
+  await expectCameraAt(page, 31.778, 35.235); // Jerusalem, at the end of the flight
   const pin = page.locator('.lift-pin');
   await expect(pin).toBeInViewport();
   const box = await pin.boundingBox();

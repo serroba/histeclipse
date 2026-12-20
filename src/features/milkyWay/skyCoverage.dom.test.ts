@@ -1,16 +1,18 @@
 // @vitest-environment happy-dom
-import { Matrix4 } from 'three';
+import { Matrix4, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { loadLandmarks } from '../../data/scientificSources';
 import catalogue from '../../../e2e/fixtures/universe/landmarks.json' with { type: 'json' };
-import { loadDeepContext, loadGalaxyContext, type GalaxyContext } from '../../data/survey';
+import { loadGalaxyContext, type GalaxyContext } from '../../data/survey';
 import { KM_PER_MLY } from '../../globe/galaxyProjection';
 import { EARTH_RADIUS_KM } from '../../globe/spaceFrame';
-import type { GalaxyPoints, Kind } from './galaxyPoints';
+import type { GalaxyPoints } from './galaxyPoints';
 import { skyCoverage } from './skyCoverage';
+import { tileField, type TileField } from './tileField';
 
 vi.mock('../../data/scientificSources', () => ({ loadLandmarks: vi.fn(), retryUniverse: vi.fn() }));
-vi.mock('../../data/survey', () => ({ loadGalaxyContext: vi.fn(), loadDeepContext: vi.fn() }));
+vi.mock('../../data/survey', () => ({ loadGalaxyContext: vi.fn() }));
+vi.mock('./tileField', () => ({ TILES_FROM_MLY: 70, tileField: vi.fn() }));
 const data: GalaxyContext = {
   schemaVersion: 1,
   sources: ['desiDR1', 'hecateV2'],
@@ -29,16 +31,29 @@ function setup() {
   const root = document.createElement('div');
   root.append(notes);
   const points = {
-    set: vi.fn<GalaxyPoints['set']>(),
+    put: vi.fn<GalaxyPoints['put']>(),
+    drop: vi.fn(),
+    count: 0,
     draw: vi.fn<GalaxyPoints['draw']>(),
     dispose: vi.fn(),
   };
-  const layer = skyCoverage(notes, vi.fn(), invalidate, root, points);
+  const tiles = {
+    update: vi.fn<TileField['update']>().mockReturnValue(false),
+    opacity: vi.fn<TileField['opacity']>().mockReturnValue(0.5),
+    totals: undefined as number[] | undefined,
+    failed: false,
+    retry: vi.fn(),
+    dispose: vi.fn(),
+  };
+  vi.mocked(tileField).mockReturnValue(tiles);
+  const requestFrame = vi.fn();
+  const layer = skyCoverage(notes, vi.fn(), invalidate, root, points, requestFrame);
   const pen = { save: vi.fn(), restore: vi.fn(), fillRect: vi.fn() };
   const view = {
     width: 800,
     height: 600,
     matrix: new Matrix4(),
+    eye: new Vector3(),
     stretch: 1,
     closer: 1,
     horizonMly: 46_186,
@@ -49,10 +64,15 @@ function setup() {
     layer.paint(view, distance, isolated);
     layer.draw(pen as unknown as CanvasRenderingContext2D, view, distance, isolated);
   }
-  /** Which populations the last frame drew, and which have been handed to the GPU. */
-  const shown = () => points.draw.mock.lastCall?.[3];
-  const loaded = () => points.set.mock.calls.map(([kind]): Kind => kind);
+  /** How the last frame drew the nearby galaxies and a DESI tile, and what reached the GPU. */
+  const shown = () => {
+    const opacity = points.draw.mock.lastCall?.[3];
+    return { local: opacity?.('local'), tile: opacity?.('1/3') };
+  };
+  const loaded = () => points.put.mock.calls.map(([key]) => key);
   return {
+    tiles,
+    requestFrame,
     notes,
     root,
     view,
@@ -79,14 +99,14 @@ it('defers data at home, respects the strip filter and keeps the same backdrop o
   await Promise.resolve();
   expect(invalidate).toHaveBeenCalledOnce();
   expect(notes.textContent).toContain('CC BY 4.0');
-  expect(notes.textContent).toContain('5.2 billion');
-  expect(loaded()).toEqual(['field']);
+  expect(notes.textContent).toContain('nearby galaxies across the sky');
+  expect(loaded()).toEqual(['local']);
   draw(4800, true);
-  expect(shown()).toEqual({ field: false, red: false, quasars: false });
+  expect(shown()).toEqual({ local: 0, tile: 0 });
   draw(10);
-  expect(shown()?.field).toBe(true);
+  expect(shown()).toEqual({ local: 1, tile: 0.5 });
   draw(1);
-  expect(shown()?.field).toBe(false);
+  expect(shown().local).toBe(0);
   draw(1);
   draw();
   expect(load).toHaveBeenCalledOnce();
@@ -104,7 +124,7 @@ it('retries only on demand after an outage', async () => {
   await Promise.resolve();
   draw();
   expect(load).toHaveBeenCalledTimes(2);
-  expect(loaded()).toEqual(['field']);
+  expect(loaded()).toEqual(['local']);
 });
 
 it.each([true, false])('ignores late response after disposal, success %s', async (ok) => {
@@ -117,28 +137,51 @@ it.each([true, false])('ignores late response after disposal, success %s', async
   expect(invalidate).not.toHaveBeenCalled();
 });
 
-it('loads quasars and landmarks only on reaching their distance, keeps original observations linked', async () => {
-  const { root, notes, view, draw, shown, loaded } = setup();
+it('asks for DESI’s tiles only when shown, describes every target, keeps frames coming while tiles fade', () => {
+  const { notes, draw, tiles, requestFrame, invalidate } = setup();
   load.mockResolvedValue(data);
-  vi.mocked(loadDeepContext).mockResolvedValue({
-    schemaVersion: 1,
-    sources: ['desiDR1'],
-    total: 3,
-    rows: [[13, 5, 0.6]],
-    quasars: { total: 1, rows: [[25, 70, 2.1]] },
-  });
+  draw(10);
+  const desi = () => notes.querySelector<HTMLElement>('.desi-tiles');
+  expect(desi()?.hidden).toBe(true);
+  expect(tiles.update).toHaveBeenCalledWith(
+    expect.anything(),
+    expect.closeTo(10),
+    expect.any(Number),
+  );
+  tiles.update.mockClear();
+  draw(4800, true);
+  expect(tiles.update).not.toHaveBeenCalled();
+  tiles.totals = [15000, 8000, 9000, 5000];
+  tiles.update.mockReturnValue(true);
+  draw(4800);
+  expect(requestFrame).toHaveBeenCalledOnce();
+  expect(desi()?.hidden).toBe(false);
+  expect(desi()?.textContent).toContain('about 9.5 million');
+  expect(desi()?.textContent).toContain('1 in 256');
+  tiles.failed = true;
+  draw(4800);
+  expect(notes.querySelector('summary')?.textContent).toBe('DESI galaxies unavailable');
+  notes.querySelector<HTMLButtonElement>('.desi-tiles button')?.click();
+  expect(tiles.retry).toHaveBeenCalledOnce();
+  expect(invalidate).toHaveBeenCalled();
+  tiles.failed = false;
+  draw(4800);
+  expect(desi()?.textContent).toContain('million');
+});
+
+it('loads landmarks only on reaching their distance, keeps original observations linked', async () => {
+  const { root, notes, view, draw, shown, tiles } = setup();
+  load.mockResolvedValue(data);
   vi.mocked(loadLandmarks).mockResolvedValue(
     catalogue as Awaited<ReturnType<typeof loadLandmarks>>,
   );
   draw(1200);
-  expect(loadDeepContext).not.toHaveBeenCalled();
   expect(loadLandmarks).not.toHaveBeenCalled();
   draw(22800);
   await Promise.resolve();
   view.project = (p) => ({ x: p.x === 0 ? 400 : 180, y: 80, scale: 1 });
   draw(22800);
-  expect(loaded()).toEqual(['field', 'red', 'quasars']);
-  expect(shown()).toEqual({ field: true, red: true, quasars: true });
+  expect(shown()).toEqual({ local: 1, tile: 0.5 });
   const pins = [...root.querySelectorAll<HTMLButtonElement>('.distant-pin')];
   expect(pins).toHaveLength(5);
   expect(pins.filter((p) => p.hidden !== true)).toHaveLength(1);
@@ -152,10 +195,17 @@ it('loads quasars and landmarks only on reaching their distance, keeps original 
   expect(notes.querySelector('.distant-reading')?.textContent).toContain('33.74');
   expect(notes.querySelectorAll('.distant-reading a')).toHaveLength(2);
   draw(22800, true);
-  expect(shown()).toEqual({ field: false, red: false, quasars: false });
+  expect(shown()).toEqual({ local: 0, tile: 0 });
   expect(root.querySelector('.distant-pins')?.hasAttribute('hidden')).toBe(true);
   draw(100);
   expect(menu.parentElement?.hidden).toBe(true);
   draw(22800);
-  expect(loadDeepContext).toHaveBeenCalledOnce();
+  expect(loadLandmarks).toHaveBeenCalledOnce();
+  expect(tiles.dispose).not.toHaveBeenCalled();
+});
+
+it('frees DESI’s tiles with the layer', () => {
+  const { dispose, tiles } = setup();
+  dispose();
+  expect(tiles.dispose).toHaveBeenCalledOnce();
 });

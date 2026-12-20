@@ -65,7 +65,15 @@ export default defineConfig<DisplayOptions>({
       ...(acceptance && { grep: /@acceptance/ }),
       use: { ...device('Desktop Chrome') },
     },
-    { name: 'mobile', ...(acceptance && { grep: /@mobile/ }), use: { ...device('Pixel 7') } },
+    // A Pixel 7's size, touch and user agent, at one pixel per point (#1963). On CI's software WebGL
+    // its density of 2.625 draws each frame on about seven times the pixels, and walks ran out of
+    // their 30 s waiting on frames. A file whose subject is drawing at the screen's density takes the
+    // phone's own back with atPhoneDensity (e2e/support.ts).
+    {
+      name: 'mobile',
+      ...(acceptance && { grep: /@mobile/ }),
+      use: { ...device('Pixel 7'), deviceScaleFactor: 1 },
+    },
     // Only two scheduling/wiring checks repeat at 120 Hz. Pace and edge cases run with
     // explicit frame timestamps in scheduledPlayback.test.ts, not whole spec files.
     {

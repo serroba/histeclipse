@@ -1,9 +1,6 @@
 import { expect, test, openLifeCatalogue, globeRendered, collectProblems } from './support';
 
-// Keep the phone viewport and touch input. The checks read the page, and at a phone's pixel
-// density software WebGL draws deep time's Earth on four times the pixels, about a second a
-// frame on CI: the newcomer's two stops ran out of their 30 s.
-test.use({ reducedMotion: 'reduce', deviceScaleFactor: 1 });
+test.use({ reducedMotion: 'reduce' });
 
 // Each stop, its counter, its address, the loading message, Back and Forward and My journey
 // are in src/features/birdJourneyRoute.dom.test.ts, in under a second (#1922). Here only

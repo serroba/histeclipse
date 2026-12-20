@@ -56,11 +56,14 @@ export function projection(
       scale: focal / position.w,
     };
   }
+  // Where the camera is, in the catalogue's millions of light-years from Earth: stretched back.
+  const eye = camera.position.clone().applyMatrix4(basis.clone().invert()).divideScalar(stretch);
   return {
     project,
     width,
     height,
     matrix,
+    eye,
     stretch,
     closer,
     horizonMly: epoch.horizon * 1000 * closer,
@@ -71,6 +74,8 @@ export interface Projection {
   width: number;
   height: number;
   matrix: Matrix4;
+  /** The camera's position, in the catalogue's millions of light-years from Earth. */
+  eye: Vector3;
   /** How much nearer than today's distances things are drawn: the size of space then, times
    * `closer`. 1 today. */
   stretch: number;

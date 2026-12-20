@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { Matrix4 } from 'three';
+import { Matrix4, Vector3 } from 'three';
 import { expect, it, vi } from 'vitest';
 import { comovingDistance } from '../../astro/expansion';
 import type { Galaxy } from '../../data/survey';
@@ -30,6 +30,7 @@ function setup(width = 640) {
     height: 300,
     project,
     matrix: new Matrix4(),
+    eye: new Vector3(),
     stretch: 1,
     closer: 1,
     horizonMly: 46_186,

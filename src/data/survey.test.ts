@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { expect, it, vi } from 'vitest';
-import { loadGalaxyContext, loadDeepContext, loadSurvey } from './survey';
+import { loadGalaxyContext, loadSurvey } from './survey';
 import { retryUniverse } from './scientificSources';
 import providers from './scientificProviders.json' with { type: 'json' };
 
@@ -32,16 +32,8 @@ function fixture(
   overview: Record<string, unknown> = {},
   detail: Record<string, unknown> = {},
   field: Record<string, unknown> = {},
-  deep: Record<string, unknown> = {},
 ) {
   const entries = {
-    deep: {
-      ...header,
-      total: 10,
-      rows: [[1, 40, 0.44]],
-      quasars: { total: 4, rows: [[289, -7, 2.9]] },
-      ...deep,
-    },
     context: {
       ...header,
       sources: ['desiDR1', 'hecateV2'],
@@ -188,26 +180,4 @@ it.each([
   { rows: [[1, 2, 3, 4]] },
 ])('rejects a malformed galaxy context %#', async (override) => {
   await expect(loadGalaxyContext(fixture({}, {}, override).request)).rejects.toThrow();
-});
-
-it('distinguishes the distant galaxy and quasar intervals', async () => {
-  const { request } = fixture();
-  await expect(loadDeepContext(request)).resolves.toMatchObject({ quasars: { total: 4 } });
-  expect(request.mock.calls).toEqual([[base + 'manifest.json'], [base + 'deep.json']]);
-  for (const deep of [
-    { rows: [[90, 2, 1]] },
-    { quasars: { total: 1, rows: [[1, 0, 0.3]] } },
-    { quasars: { total: 1, rows: [[2, 0, 4.9]] } },
-    {
-      quasars: {
-        total: 1,
-        rows: [
-          [10, 0, 2],
-          [20, 0, 3],
-        ],
-      },
-    },
-  ]) {
-    await expect(loadDeepContext(fixture({}, {}, {}, deep).request)).rejects.toThrow();
-  }
 });

@@ -898,6 +898,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1007/s004100050465"
   },
+  "bradford2011Apm": {
+    "name": "Bradford et al. 2011, water vapour in APM 08279+5255",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/2041-8205/741/2/L37"
+  },
   "bragaRibas2013": {
     "name": "Braga-Ribas et al. 2013",
     "kind": "paper",
@@ -973,6 +978,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/ncomms4269",
     "licence": "© Macmillan, all rights reserved; cited only"
+  },
+  "brockamp2016": {
+    "name": "Brockamp et al. 2016, black holes grown by hot gas in galaxy clusters",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/201526873"
   },
   "brocks1999": {
     "name": "Brocks et al. 1999",
@@ -2067,6 +2077,11 @@
     "url": "https://doi.org/10.1126/science.1177216",
     "licence": "© AAAS; cited only"
   },
+  "egami2000Apm": {
+    "name": "Egami et al. 2000, APM 08279+5255 lensed",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/308862"
+  },
   "ehtM872019": {
     "name": "Event Horizon Telescope Collaboration 2019, M87",
     "kind": "paper",
@@ -2646,6 +2661,11 @@
     "url": "https://planet4589.org/space/gcat/",
     "licence": "CC BY 4.0"
   },
+  "ge2019CivBlueshift": {
+    "name": "Ge et al. 2019, C IV blueshifts of quasars",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-3881/ab0956"
+  },
   "gehrels2004Swift": {
     "name": "Gehrels et al. (2004), The Swift gamma-ray burst mission",
     "kind": "paper",
@@ -2845,6 +2865,11 @@
     "name": "GRAVITY Collaboration 2020",
     "kind": "paper",
     "url": "https://doi.org/10.1051/0004-6361/202037813"
+  },
+  "greensteinMatthews1963": {
+    "name": "Greenstein & Matthews 1963, the redshift of 3C 48",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/1971041a0"
   },
   "greenwood2018": {
     "name": "Greenwood et al. 2018",
@@ -3470,6 +3495,11 @@
     "kind": "reference",
     "url": "https://irsa.ipac.caltech.edu/IRASdocs/exp.sup/ch2/A.html"
   },
+  "irwin1998Apm": {
+    "name": "Irwin et al. 1998, APM 08279+5255",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/306213"
+  },
   "irwin2024": {
     "name": "Irwin et al. 2024, the colours of Uranus and Neptune",
     "kind": "paper",
@@ -4027,6 +4057,11 @@
     "name": "Kuitems et al. 2022",
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41586-021-03972-8"
+  },
+  "kundic1997": {
+    "name": "Kundić et al. 1997, the twin quasar’s time delay",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/304147"
   },
   "kundrat2020": {
     "name": "Kundrát et al. 2020",
@@ -4694,6 +4729,11 @@
     "url": "https://doi.org/10.1130/B35646.1",
     "licence": "accepted manuscript read, no licence printed; cited only"
   },
+  "matthewsSandage1963": {
+    "name": "Matthews & Sandage 1963, optical identification of 3C 48",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/147615"
+  },
   "maunaLoa": {
     "name": "Mauna Loa CO₂, NOAA GML and Scripps",
     "kind": "dataset",
@@ -4754,6 +4794,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/sciadv.abm1406",
     "licence": "CC BY 4.0"
+  },
+  "mcdonald2012Phoenix": {
+    "name": "McDonald et al. 2012, the Phoenix Cluster’s starburst",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature11379"
   },
   "mcelwain2026": {
     "name": "McElwain et al. 2026",
@@ -5310,6 +5355,11 @@
     "name": "NASA: Io",
     "kind": "reference",
     "url": "https://science.nasa.gov/jupiter/moons/io/"
+  },
+  "nasaIpacNed": {
+    "name": "NASA/IPAC Extragalactic Database (NED)",
+    "kind": "catalogue",
+    "url": "https://ned.ipac.caltech.edu/"
   },
   "nasaMimas": {
     "name": "NASA: Mimas",
@@ -6525,6 +6575,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1117/1.JATIS.1.1.014003"
   },
+  "riechers2009Apm": {
+    "name": "Riechers et al. 2009, the gas of APM 08279+5255",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/0004-637X/690/1/463"
+  },
   "rietbergen2023": {
     "name": "Rietbergen et al. 2023",
     "kind": "paper",
@@ -6989,6 +7044,11 @@
     "kind": "paper",
     "url": "https://bonndoc.ulb.uni-bonn.de/xmlui/handle/20.500.11811/6495",
     "licence": "none printed; cited only"
+  },
+  "shemmer2004Ton618": {
+    "name": "Shemmer et al. 2004, near-infrared spectra of high-redshift quasars",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/423607"
   },
   "shen2011": {
     "name": "Shen et al. 2011",
@@ -7794,6 +7854,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.aai8703"
   },
+  "walsh1979": {
+    "name": "Walsh, Carswell & Weymann 1979, the twin quasar",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/279381a0"
+  },
   "wang2007": {
     "name": "Wang et al. 2007",
     "kind": "paper",
@@ -7815,6 +7880,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.aan2329",
     "licence": "© The Authors, exclusive licensee AAAS; all rights reserved; cited only"
+  },
+  "wang2021J0313": {
+    "name": "Wang et al. 2021, a quasar at redshift 7.642",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/2041-8213/abd8c6"
   },
   "wangBecker2013": {
     "name": "Wang & Becker 2013",

@@ -5,11 +5,6 @@
 
 import { collectProblems, expect, globeRendered, test } from './support';
 
-// The 3D surface is drawn over a whole phone screen, and on CI's software WebGL, shared out among
-// workers, a frame can take seconds: a phone's pixel density would multiply that by seven for
-// nothing these checks read.
-test.use({ deviceScaleFactor: 1 });
-
 test('the ozone hole shows each spring on the globe, with its record beside it, and says when a year is missing @acceptance @mobile', async ({
   page,
 }) => {
@@ -99,6 +94,7 @@ test('the ozone layer is drawn in 3D on a day of its season, and ozone’s own b
     await expect(page).not.toHaveURL(/t=2003-07-01/);
     await bar.getByRole('button', { name: 'Stop the ozone years' }).click();
     const stopped = await page.locator('.hud-date').textContent();
+    // Held: stopped, the date must not move.
     await page.waitForTimeout(500);
     await expect(page.locator('.hud-date')).toHaveText(stopped ?? '');
   });

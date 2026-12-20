@@ -8,6 +8,7 @@ import {
   TextureLoader,
   type Mesh,
   type ShaderMaterial,
+  Vector3,
 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { TODAY } from '../../astro/expansion';
@@ -30,6 +31,7 @@ function setup() {
     width: 1000,
     height: 600,
     matrix: new Matrix4().makeScale(2, 3, 4),
+    eye: new Vector3(),
     stretch,
     closer: 1,
     horizonMly: 46_186,

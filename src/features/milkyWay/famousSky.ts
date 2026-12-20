@@ -1,0 +1,229 @@
+/**
+ * The famous objects on the sky (#1938): a marker for each, shaped by what it is, its name when
+ * there is room, and in the notes a legend, a list to find one by, and its card.
+ */
+
+import type { Vector3 } from 'three';
+import { equatorial, type Projection } from '../../globe/galaxyProjection';
+import { citedText } from '../../ui/citedText';
+import { element } from '../../ui/dom';
+import './famousSky.css';
+import {
+  FAMOUS,
+  FAMOUS_KINDS,
+  famousByKey,
+  famousDistanceMly,
+  famousKey,
+  lookbackGyr,
+  type FamousObject,
+} from './famousObjects';
+
+type Select = (key: string | null) => void;
+
+const EDGE = 12;
+
+function billions(gyr: number): string {
+  return gyr.toLocaleString('en-US', { maximumSignificantDigits: 2 });
+}
+
+/** Its card: the question it answers, what it is, how far, the figures papers disagree on. */
+function famousCard(item: FamousObject): HTMLElement {
+  const distance = famousDistanceMly(item) / 1000;
+  const estimates = (item.estimates ?? []).map(({ quantity, values }) =>
+    element(
+      'div',
+      { class: 'famous-estimates' },
+      element('p', {}, element('strong', {}, quantity), ': papers differ.'),
+      element(
+        'ul',
+        {},
+        ...values.map((estimate) =>
+          element(
+            'li',
+            {},
+            element('strong', {}, estimate.value),
+            ', ',
+            estimate.method,
+            ' · ',
+            ...citedText(estimate.source),
+          ),
+        ),
+      ),
+    ),
+  );
+  return element(
+    'div',
+    { class: 'famous-card' },
+    element('p', { class: 'famous-kind', 'data-kind': item.kind }, FAMOUS_KINDS[item.kind].label),
+    element('p', { class: 'famous-question' }, item.question),
+    element('p', {}, ...citedText(item.story)),
+    element(
+      'p',
+      {},
+      `Its light set out ${billions(lookbackGyr(item))} billion years ago. Space has stretched since, so it is now about ${billions(distance)} billion light-years away.`,
+    ),
+    ...estimates,
+    element(
+      'p',
+      { class: 'famous-try' },
+      element('strong', {}, 'Try it: '),
+      ...citedText(item.tryIt),
+    ),
+    element(
+      'details',
+      {},
+      element('summary', {}, 'Measurements and sources'),
+      element('p', {}, ...citedText(item.measured)),
+      element(
+        'p',
+        {},
+        `Sky position (J2000) at right ascension ${item.ra.toFixed(3)}°, declination ${item.dec.toFixed(3)}°; redshift ${String(item.redshift)}. Its distance today is the redshift turned into a distance by this site’s expansion model, as the survey’s galaxies are placed.`,
+      ),
+    ),
+  );
+}
+
+/** The legend: each kind's marker and what it means, for the kinds on the map. */
+function legend(): HTMLElement {
+  const kinds = [...new Set(FAMOUS.map((item) => item.kind))];
+  return element(
+    'ul',
+    { class: 'famous-legend' },
+    ...kinds.map((kind) =>
+      element(
+        'li',
+        {},
+        element('span', { class: 'famous-mark', 'data-kind': kind, 'aria-hidden': 'true' }),
+        element(
+          'span',
+          {},
+          element('strong', {}, FAMOUS_KINDS[kind].label),
+          ' · ',
+          FAMOUS_KINDS[kind].meaning,
+        ),
+      ),
+    ),
+  );
+}
+
+interface Pin {
+  readonly item: FamousObject;
+  readonly button: HTMLButtonElement;
+  readonly position: Vector3;
+  readonly distanceMly: number;
+}
+
+function pin(item: FamousObject, root: HTMLElement, select: Select): Pin {
+  const button = element(
+    'button',
+    {
+      type: 'button',
+      class: 'famous-pin',
+      'data-kind': item.kind,
+      'aria-label': `${item.name}, ${FAMOUS_KINDS[item.kind].label.toLowerCase()}`,
+      title: item.name,
+      hidden: '',
+    },
+    element('span', {}, item.name),
+  );
+  button.onclick = () => {
+    select(famousKey(item));
+  };
+  root.append(button);
+  const distanceMly = famousDistanceMly(item);
+  return { item, button, distanceMly, position: equatorial(item.ra, item.dec, distanceMly) };
+}
+
+/** Lay the pins out: those in range and on screen, never two on one spot, names where they fit. */
+function place(pins: readonly Pin[], view: Projection, rangeMly: number, key: string | null) {
+  const placed: { x: number; y: number }[] = [];
+  // The selected one first, so it always shows.
+  const order = pins
+    .slice()
+    .sort((a, b) => Number(famousKey(b.item) === key) - Number(famousKey(a.item) === key));
+  for (const { item, button, position, distanceMly } of order) {
+    const selected = famousKey(item) === key;
+    button.hidden = true;
+    button.setAttribute('aria-pressed', String(selected));
+    if (!selected && distanceMly > rangeMly * 1.5) continue;
+    const p = view.project(position);
+    if (!p || p.x < EDGE || p.y < EDGE || p.x > view.width - EDGE || p.y > view.height - EDGE)
+      continue;
+    if (!selected && placed.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < 20)) continue;
+    const label =
+      selected ||
+      (p.x < view.width - 150 &&
+        !placed.some((q) => Math.abs(q.x - p.x) < 122 && Math.abs(q.y - p.y) < 30));
+    button.toggleAttribute('data-label', label);
+    button.style.transform = `translate(${String(Math.round(p.x - 12))}px,${String(Math.round(p.y - 12))}px)`;
+    button.hidden = false;
+    placed.push(p);
+  }
+}
+
+export interface FamousSky {
+  /** Places the markers for this frame, `formed` (0 to 1) as bright as the universe's clock
+   * allows (#1950): none before galaxies formed. */
+  draw(view: Projection, rangeMly: number, key: string | null, formed?: number): void;
+  /** Opens the card of the object `key` selects, or closes it. */
+  show(key: string | null): void;
+}
+
+/** `focus` takes the camera to an object, for "Zoom to it". */
+export function famousSky(
+  root: HTMLElement,
+  notes: HTMLElement,
+  select: Select,
+  focus: (item: FamousObject) => void,
+): FamousSky {
+  const layer = element('div', { class: 'famous-pins' });
+  root.append(layer);
+  const pins = FAMOUS.map((item) => pin(item, layer, select));
+  const title = element('summary', {}, 'Famous objects');
+  const choices = element(
+    'select',
+    { 'aria-label': 'Find a famous object' },
+    element('option', { value: '' }, 'Find an object…'),
+    ...FAMOUS.map((item) => element('option', { value: famousKey(item) }, item.name)),
+  );
+  choices.onchange = () => {
+    const item = famousByKey(choices.value);
+    select(item ? famousKey(item) : null);
+    if (item) focus(item);
+  };
+  const card = element('div', { 'aria-live': 'polite' });
+  const key = legend();
+  const panel = element('details', { class: 'sky-famous' }, title, choices, card, key);
+  notes.append(panel);
+  let previous: string | null | undefined;
+  return {
+    draw(view, rangeMly, current, formed = 1) {
+      layer.hidden = formed <= 0;
+      // By style object, as the CSP asks.
+      layer.style.opacity = String(formed);
+      place(pins, view, rangeMly, current);
+    },
+    show(current) {
+      if (current === previous) return;
+      previous = current;
+      const item = famousByKey(current);
+      choices.value = item ? famousKey(item) : '';
+      title.textContent = item?.name ?? 'Famous objects';
+      key.hidden = !!item;
+      if (!item) {
+        card.replaceChildren();
+        return;
+      }
+      panel.open = true;
+      const zoom = element('button', { type: 'button' }, 'Zoom to it');
+      zoom.onclick = () => {
+        focus(item);
+      };
+      const clear = element('button', { type: 'button' }, 'Clear selection');
+      clear.onclick = () => {
+        select(null);
+      };
+      card.replaceChildren(element('div', { class: 'sky-actions' }, zoom, clear), famousCard(item));
+    },
+  };
+}

@@ -142,6 +142,7 @@ test('on a desktop, the handle can be dragged with the mouse as well as clicked 
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
     await page.mouse.move(box.x + box.width / 2, box.y - 300, { steps: 20 });
+    // Still a moment before letting go, so the release carries no flick.
     await page.waitForTimeout(150);
     await page.mouse.up();
   });
@@ -168,6 +169,7 @@ test('a second swipe straight after the first goes the way it was swiped @mobile
     await swipe(page, label.x + 20, label.y - 20, 120, 2);
   });
   await test.step('Then the details end folded, the way the last flick went', async () => {
+    // The last flick's animation ends first: the check is where the sheet ends, not where it passes.
     await page.waitForTimeout(400);
     await expect(bar).toHaveAttribute('data-sheet', 'folded');
   });
