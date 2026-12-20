@@ -113,12 +113,24 @@ export function collectProblems(page: Page): string[] {
   page.on('requestfinished', (request) => loaded.add(request.url()));
   // A test's own page.goto drops what the page it leaves was still fetching: on the live site,
   // slower than a local server, a texture can still be on its way (#1447). Not the page's fault.
-  // Counted at each new document's request; the app's own changes of address make none.
+  // Counted at each new document's request; the app's own changes of address make none. Until
+  // the new document arrives the page being left still runs, and what it asks for then is its
+  // own: the deep-time test left as the plate boundaries' index came in, and the frame the old
+  // page then asked for was dropped on the new one's arrival, counted as the new page's.
   let documents = 0;
+  let leaving = false;
   const askedOn = new WeakMap<Request, number>();
   page.on('request', (request) => {
-    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) documents += 1;
-    askedOn.set(request, documents);
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) {
+      documents += 1;
+      leaving = true;
+      askedOn.set(request, documents);
+      return;
+    }
+    askedOn.set(request, leaving ? documents - 1 : documents);
+  });
+  page.on('framenavigated', (frame) => {
+    if (frame === page.mainFrame()) leaving = false;
   });
   page.on('requestfailed', (request) => {
     const url = request.url();
