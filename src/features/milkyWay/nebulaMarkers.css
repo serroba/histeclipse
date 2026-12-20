@@ -68,34 +68,3 @@
   opacity: 0;
   transition: opacity 220ms ease-out;
 }
-.nebulae.neb-arriving::backdrop {
-  background: transparent;
-}
-.nebulae.neb-arriving {
-  background: transparent;
-  overflow: hidden;
-  pointer-events: none;
-  isolation: isolate;
-}
-.neb-arriving::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(ellipse at 66% 40%, #10162a, #03060e 76%);
-  opacity: var(--neb-sky, 0);
-}
-.neb-arriving :is(header, nav, .neb-panel, .neb-status, .neb-zoom) {
-  opacity: var(--neb-ui, 0);
-}
-.neb-arriving .neb-field {
-  transform: scale(0);
-  will-change: transform;
-}
-
-.neb-return {
-  pointer-events: none;
-}
-.neb-return::backdrop {
-  background: transparent;
-}

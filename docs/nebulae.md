@@ -1,6 +1,6 @@
 # Nebulae and stellar remnants
 
-Open **Explore → Space → Nebulae** or select a purple marker in the present-day Milky Way overview. The marker and its label both open that specific field. Zoom all the way out from a map visit, press Escape or use Back to return to the same view. Reduced motion skips the flight.
+Open **Explore → Space → Nebulae** or select a purple marker in the present-day Milky Way overview. The marker and its label both open that specific field, flying in from the map. There is no separate page to go back from: zoom out past the farthest orbit and the same continuous zoom carries the view back to the Milky Way viewpoint you left. Stop partway and it settles back into the nebula. Escape also returns. Reduced motion skips the flight.
 
 The map uses the right ascension, declination and approximate distance of each Galactic image field linked below. It interprets the coordinates as J2000 equatorial directions and rotates them into the simulator’s Galactic frame relative to the Sun. The field is one point within a larger region. The marker size and the transition to the telescope view are illustrative. Labels move to avoid one another while the ends of the lines track the projected field positions.
 
@@ -13,6 +13,18 @@ The perspective models focus on selected structures. Image widths describe the p
 - **Carina** focuses on [Gum 31 around NGC 3324](https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-sees-stellar-melting-pot-in-carina-nebula-complex/). [Cappa et al.](https://doi.org/10.1051/0004-6361:20067028) report a neutral hydrogen shell of radius 10 ± 1.7 pc. We approximate the cavity with an irregular hollow shell around the cluster.
 - **Pillars of Creation** uses the [NASA/STScI 3D print model](https://science.nasa.gov/asset/webb/pillars-of-creation-model-for-3d-printing/) by Leah Hustak and Ralf Crawford. The four tips follow the sculpture’s interpretation of the relative placement of 1A, 1B, 2 and 3.
 - **Lagoon** follows the geometry proposed by [Damiani et al., figure 31](https://doi.org/10.1051/0004-6361/201730986). Near and far fragments around Herschel 36 represent gas moving towards and away from us. The gap to the background molecular cloud and the exact fragment outlines are schematic.
+
+Turned away from the front, the gas is a volume, marched through a 3D grid of density, and lit by a simple physical model rather than the picture:
+
+- Ultraviolet from the hot stars ionises the gas it reaches. It is used up by recombinations, which grow with the density squared, so dense gas is ionised only in a thin skin.
+- Ionised gas glows in its spectral lines, brightest where it is densest. [O III] appears where the ultraviolet is strongest for the density.
+- The ionisation front glows where the starlight runs out.
+- Dust dims and reddens the light that crosses it, and scatters the starlight that reaches it.
+- Each line takes the colour its filter has in that telescope's picture.
+
+The gas between each point and the stars is summed once, when the field opens, not at every step of the march. Nothing moves, because changes at these scales take from decades (SN 1987A) to tens of thousands of years (the Pillars). This is an illustration, not a radiative-transfer simulation: the densities come from the model, and the fine structure close up is drawn from turbulence. Replacing these guesses with measurements is tracked in #1926.
+
+On a slower GPU, while frames come slowly, the view is drawn at fewer pixels and scaled up: the gas most, the rest down to one pixel per CSS pixel. It sharpens again after a run of quick frames.
 
 ## Rebuilding the Pillars
 

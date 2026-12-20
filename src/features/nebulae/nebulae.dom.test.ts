@@ -9,6 +9,7 @@ vi.mock('three', async (original) => ({
   WebGLRenderer: class {
     domElement = document.createElement('canvas');
     setPixelRatio = vi.fn();
+    getPixelRatio = () => 1;
     setSize = vi.fn();
     render(scene: Three.Scene, camera: Three.Camera) {
       camera.updateMatrixWorld();
@@ -16,6 +17,13 @@ vi.mock('three', async (original) => ({
     }
     dispose = gpu.dispose;
     forceContextLoss = vi.fn();
+    getDrawingBufferSize(size: Three.Vector2) {
+      return size.set(400, 300);
+    }
+    getRenderTarget = () => null;
+    setRenderTarget = vi.fn();
+    setClearColor = vi.fn();
+    clear = vi.fn();
   },
 }));
 
@@ -24,19 +32,29 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+/** Building each nebula's gas grid takes a while under coverage. */
+const waitFor = (check: () => void) => vi.waitFor(check, { timeout: 5000 });
+
+/** Leave as Escape does; with reduced motion the way back is immediate. */
+function leave() {
+  vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
+  document.querySelector('dialog')?.dispatchEvent(new Event('cancel', { cancelable: true }));
+}
+
 function click(label: string) {
   const button = [...document.querySelectorAll('button')].find((b) => b.textContent === label);
   if (!button) throw new Error(label);
   button.click();
 }
 
+// Builds two nebulae's gas grids from scratch, the heaviest work in this file.
 it('keeps the chosen cloud when switching during load and frees each scene', async () => {
   openNebulae();
   const field = document.querySelector('.neb-field');
   if (!field) throw new Error('Missing cloud');
   Object.defineProperties(field, { clientWidth: { value: 400 }, clientHeight: { value: 300 } });
   click('Pillars of Creation');
-  await vi.waitFor(() => {
+  await waitFor(() => {
     expect(gpu.draw).toHaveBeenCalled();
   });
 
@@ -51,21 +69,21 @@ it('keeps the chosen cloud when switching during load and frees each scene', asy
   click('Explore in 3D');
   expect(document.querySelector('img')?.hidden).toBe(true);
   click('Lagoon Nebula');
-  await vi.waitFor(() => {
+  await waitFor(() => {
     expect(document.querySelector('canvas')).not.toBeNull();
   });
   expect(gpu.dispose).toHaveBeenCalledOnce();
   document.querySelector('dialog')?.dispatchEvent(new KeyboardEvent('keydown'));
-  click('← Back');
-  await vi.waitFor(() => {
+  leave();
+  await waitFor(() => {
     expect(gpu.dispose).toHaveBeenCalledTimes(2);
   });
   expect(document.querySelector('dialog')).toBeNull();
-});
+}, 15_000);
 
 it('keeps the release link when a picture cannot load', async () => {
   openNebulae();
-  await vi.waitFor(() => {
+  await waitFor(() => {
     expect(document.querySelector('canvas')).not.toBeNull();
   });
   document.querySelector('img')?.dispatchEvent(new Event('error'));
@@ -74,12 +92,12 @@ it('keeps the release link when a picture cannot load', async () => {
   expect(document.querySelector<HTMLAnchorElement>('details a')?.href).toContain(
     'science.nasa.gov/asset/roman/',
   );
-  click('← Back');
+  leave();
 });
 
 it('selects a single landmark and restores the overview on a second click', async () => {
   openNebulae();
-  await vi.waitFor(() => {
+  await waitFor(() => {
     expect(document.querySelectorAll('.neb-tag')).toHaveLength(3);
   });
   const selected = () => document.querySelector('.neb-tag[aria-pressed="true"]')?.textContent;
@@ -95,13 +113,13 @@ it('selects a single landmark and restores the overview on a second click', asyn
   click('Gum 31 shell');
   expect(selected()).toBeUndefined();
   expect(title()).toBe(overview);
-  click('← Back');
+  leave();
 });
 
 it('hides near-side markers in the cutaway and returns to the map with reduced motion', async () => {
   vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
-  openNebulae(undefined, vi.fn());
-  await vi.waitFor(() => {
+  openNebulae();
+  await waitFor(() => {
     expect(document.querySelectorAll('.neb-tag')).toHaveLength(3);
   });
   click('Side');
@@ -111,8 +129,10 @@ it('hides near-side markers in the cutaway and returns to the map with reduced m
   ).toContain('Gum 31 shell');
   click('Cutaway');
   expect(document.querySelectorAll('.neb-tag[hidden]')).toHaveLength(0);
-  click('← Back');
-  await vi.waitFor(() => {
+  // Zooming out past the farthest orbit is the way back.
+  // Out to the farthest orbit, then once more: the way back.
+  for (let i = 0; i < 4; i++) click('−');
+  await waitFor(() => {
     expect(document.querySelector('dialog')).toBeNull();
   });
 });
@@ -121,12 +141,12 @@ it('still opens the model if the telescope photo fails before the scene loads', 
   openNebulae();
   document.querySelector('img')?.dispatchEvent(new Event('error'));
   expect(document.body.textContent).toContain('Image unavailable');
-  await vi.waitFor(() => {
+  await waitFor(() => {
     expect(document.querySelector('canvas')).not.toBeNull();
   });
   expect(document.body.textContent).toContain('Telescope image unavailable');
   expect(document.querySelector('header button:last-child')?.hasAttribute('disabled')).toBe(true);
-  click('← Back');
+  leave();
 });
 
 it.each([true, false])('handles WebGL failure when the photo failed = %s', async (failed) => {
@@ -136,27 +156,27 @@ it.each([true, false])('handles WebGL failure when the photo failed = %s', async
   });
   openNebulae();
   if (failed) document.querySelector('img')?.dispatchEvent(new Event('error'));
-  await vi.waitFor(() => {
+  await waitFor(() => {
     expect(create).toHaveBeenCalledOnce();
   });
   expect(document.querySelector('.neb-status')?.textContent).toContain(
     failed ? 'See the NASA release' : 'Showing telescope image',
   );
   expect(document.querySelector('img')?.hidden).toBe(false);
-  click('← Back');
+  leave();
 });
 
 it('ignores a failed photo from the previous nebula', async () => {
   openNebulae();
   const previous = document.querySelector('img');
   click('Lagoon Nebula');
-  await vi.waitFor(() => {
+  await waitFor(() => {
     expect(document.querySelector('canvas')).not.toBeNull();
   });
   previous?.dispatchEvent(new Event('error'));
   click('Telescope image');
   expect(document.querySelector('img')?.hidden).toBe(false);
-  click('← Back');
+  leave();
 });
 
 it.each([
@@ -171,7 +191,7 @@ it.each([
     );
     const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause');
     openNebulae();
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(document.querySelector('canvas')).not.toBeNull();
     });
     click('Star birth & supernova');
@@ -181,7 +201,7 @@ it.each([
     film?.dispatchEvent(new Event('error'));
     expect(document.querySelector<HTMLParagraphElement>('.neb-films > p')?.hidden).toBe(false);
     click('Explore ' + name + ' in 3D');
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(document.querySelector('video')).toBeNull();
       expect(document.querySelector('.neb-tag')).not.toBeNull();
     });
@@ -208,6 +228,46 @@ it.each([
     click('Star birth & supernova');
     expect(document.querySelector('video')?.src).toContain(id + '.' + format);
     click('Close');
-    click('← Back');
+    leave();
   },
 );
+
+it('pulls the camera back along the way out and restores the orbit on the way back in', async () => {
+  vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
+  openNebulae();
+  await waitFor(() => {
+    expect(document.querySelector('canvas')).not.toBeNull();
+  });
+  const canvas = document.querySelector('canvas');
+  const wheel = (deltaY: number) =>
+    canvas?.dispatchEvent(new WheelEvent('wheel', { deltaY, bubbles: true, cancelable: true }));
+  const eye = () => {
+    const call = gpu.draw.mock.calls.at(-1) as [unknown, Three.Camera] | undefined;
+    return call?.[1].position.length() ?? 0;
+  };
+  const passage = () => document.querySelector('dialog')?.classList.contains('neb-passage');
+  // A wheel over a label reaches the orbit beneath it.
+  const heard = vi.fn();
+  canvas?.addEventListener('wheel', heard);
+  document
+    .querySelector('.neb-tag')
+    ?.dispatchEvent(new WheelEvent('wheel', { deltaY: 1, cancelable: true }));
+  expect(heard).toHaveBeenCalledTimes(1);
+  canvas?.removeEventListener('wheel', heard);
+  click('−');
+  click('−');
+  // Short of the farthest orbit the wheel is the orbit's: it zooms out to its limit.
+  wheel(400);
+  expect(passage()).toBe(false);
+  const farthest = eye();
+  wheel(100);
+  expect(passage()).toBe(true);
+  expect(eye()).toBeGreaterThan(farthest * 1.01);
+  // Zoom buttons do nothing while the camera is on the way.
+  click('+');
+  expect(passage()).toBe(true);
+  wheel(-100);
+  expect(eye()).toBeCloseTo(farthest, 5);
+  expect(passage()).toBe(false);
+  leave();
+});

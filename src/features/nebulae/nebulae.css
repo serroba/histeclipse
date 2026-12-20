@@ -6,17 +6,24 @@
   height: 100dvh;
   max-width: none;
   max-height: none;
-  padding: 16px;
+  padding: 0;
   border: none;
+  overflow: hidden;
   color: var(--ink);
-  background: radial-gradient(ellipse at 66% 40%, #10162a, #03060e 76%);
+  background: radial-gradient(ellipse at 50% 45%, #10162a, #03060e 76%);
   font: 14px/1.5 system-ui;
 }
 .nebulae[open] {
-  display: grid;
-  grid-template-columns: min(28vw, 330px) minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: 14px;
+  display: block;
+}
+.nebulae::backdrop {
+  background: transparent;
+}
+/* The 3D view fills the screen, as the globe does; everything else floats on it. */
+.neb-stage,
+.neb-field {
+  position: absolute;
+  inset: 0;
 }
 .nebulae header,
 .nebulae nav,
@@ -26,22 +33,38 @@
   gap: 8px;
 }
 .nebulae header,
-.nebulae nav {
-  grid-column: 1/-1;
-  justify-content: center;
+.nebulae nav,
+.neb-panel {
+  z-index: 1;
 }
 .nebulae header {
-  justify-content: space-between;
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  right: 16px;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+.nebulae header > * {
+  pointer-events: auto;
+}
+.nebulae nav {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  max-width: calc(100% - 32px);
 }
 .nebulae button {
   color: inherit;
-  background: #101a2b;
+  background: #0b1424c4;
   border: 1px solid #314663;
   border-radius: 12px;
   min-height: 40px;
   padding: 6px 14px;
   cursor: pointer;
   font: inherit;
+  backdrop-filter: blur(6px);
 }
 .nebulae button:hover,
 .nebulae button[aria-pressed='true'] {
@@ -51,17 +74,6 @@
 }
 .nebulae button:disabled {
   opacity: 0.55;
-}
-.neb-stage {
-  position: relative;
-  grid-area: 2/2;
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  min-height: 0;
-}
-.neb-field {
-  position: relative;
-  overflow: hidden;
 }
 .neb-field img,
 .neb-field canvas {
@@ -85,25 +97,35 @@
   display: none;
 }
 .neb-status {
+  position: absolute;
+  left: 16px;
+  top: 18px;
+  max-width: calc(100% - 420px);
   font-size: 12px;
-  text-align: center;
+  text-align: left;
   color: #b4c8e4;
-  padding: 6px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: #050a14a6;
 }
 .neb-zoom {
   position: absolute;
-  right: 4px;
-  bottom: 40px;
+  right: 16px;
+  bottom: 66px;
 }
 .neb-panel {
-  grid-area: 2/1;
-  align-self: center;
-  max-height: 100%;
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(28vw, 330px);
+  max-height: calc(100% - 150px);
   overflow: auto;
   border: 1px solid #24334f;
   border-radius: 18px;
   padding: 20px;
-  background: #0a1323de;
+  background: #0a1323cc;
+  backdrop-filter: blur(8px);
 }
 .neb-panel h2 {
   font-size: clamp(22px, 2.1vw, 32px);
@@ -134,26 +156,22 @@
   cursor: pointer;
 }
 @media (max-width: 760px) {
-  .nebulae[open] {
-    padding: 8px;
-    gap: 8px;
-    grid-template-columns: 100%;
-    grid-template-rows: auto minmax(230px, 1fr) auto auto;
-    overflow: auto;
-  }
-  .nebulae header strong {
-    display: none;
+  .nebulae header {
+    top: 8px;
+    left: 8px;
+    right: 8px;
   }
   .nebulae button {
     font-size: 13px;
     padding: 5px 10px;
   }
-  .neb-stage {
-    grid-area: 2/1;
-    grid-template-rows: minmax(0, 1fr) auto auto;
-  }
   .neb-panel {
-    grid-area: 3/1;
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: 102px;
+    width: auto;
+    transform: none;
     max-height: 27dvh;
     padding: 12px;
   }
@@ -165,13 +183,17 @@
   }
   .nebulae nav {
     gap: 4px;
+    bottom: 8px;
+    width: calc(100% - 16px);
   }
   .nebulae nav button {
     flex: 1;
     padding: 4px;
   }
   .neb-status {
-    grid-row: 3;
+    top: 56px;
+    left: 8px;
+    max-width: calc(100% - 16px);
     font-size: 11px;
   }
 }
@@ -224,18 +246,14 @@
     font-size: 10px;
   }
   .neb-zoom {
-    left: 0;
-    right: 0;
-    position: static;
-    grid-row: 2;
+    right: 8px;
+    left: 8px;
+    bottom: calc(27dvh + 110px);
     justify-content: center;
     gap: 4px;
   }
-  .neb-field {
-    margin-bottom: 4px;
-  }
-  .neb-panel {
-    max-height: 30dvh;
+  .neb-zoom button {
+    min-height: 34px;
   }
 }
 .neb-films {
@@ -328,4 +346,52 @@
   .nebulae nav button:nth-child(n + 4) {
     grid-column: span 3;
   }
+}
+
+/* The way between the map and the nebula (journey.ts): the map shows through until the stage's
+   own sky has grown in, and the stage opens out of a soft round patch of light. */
+.nebulae.neb-passage {
+  background: transparent;
+  isolation: isolate;
+}
+.neb-passage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at 50% 45%, #10162a, #03060e 76%);
+  opacity: var(--neb-sky, 0);
+}
+.neb-passage :is(header, nav, .neb-panel, .neb-status, .neb-zoom) {
+  opacity: var(--neb-ui, 0);
+}
+/* The round patch, cut with a fade at the field's own edges, so its box never shows while it is
+   smaller than the screen; the fade narrows to nothing as the stage opens. */
+.neb-passage .neb-field {
+  --neb-edge: calc((1 - var(--neb-open, 0)) * 30%);
+  will-change: transform;
+  mask-image:
+    radial-gradient(
+      circle farthest-corner,
+      #000 calc(var(--neb-open, 0) * 100%),
+      transparent calc(var(--neb-open, 0) * 100% + 45%)
+    ),
+    linear-gradient(
+      to right,
+      transparent,
+      #000 var(--neb-edge),
+      #000 calc(100% - var(--neb-edge)),
+      transparent
+    ),
+    linear-gradient(
+      transparent,
+      #000 var(--neb-edge),
+      #000 calc(100% - var(--neb-edge)),
+      transparent
+    );
+  mask-composite: intersect;
+}
+/* No stray clicks on labels or buttons in flight; the dialog itself still hears wheel and pinch. */
+.neb-flying > * {
+  pointer-events: none;
 }

@@ -2,9 +2,10 @@ import { stellarFilms } from './films';
 import { element } from '../../ui/dom';
 import { nebulae, type Nebula } from './catalogue';
 import type { Model } from './scene';
+import { centred, journey, type Passage } from './journey';
 import './nebulae.css';
 export { nebulae, type Nebula } from './catalogue';
-type Flight = (dialog: HTMLDialogElement, field: HTMLElement, ready: Promise<void>) => void;
+export type { Passage, Way } from './journey';
 
 function button(label: string, run: () => void) {
   const node = element('button', { type: 'button' }, label);
@@ -85,6 +86,11 @@ function information(item: Nebula, name: string, detail: string) {
       element(
         'p',
         {},
+        'Turned away from the front, the gas is lit by a simple physical model rather than the picture. Ultraviolet from the hot stars ionises the gas it reaches and is used up in a thin skin. Ionised gas glows in its spectral lines, brightest where it is densest. The ionisation front glows where the starlight runs out, and dust behind it stays dark. Dust also dims and reddens the light that passes through it. Each kind of light takes the colour its filter has in the telescope picture. This is an illustration, not a simulation of the radiation: the densities come from the model and fine structure close up is drawn from turbulence, not observed. Nothing moves, because changes on this scale take from decades at SN 1987A to tens of thousands of years at the Pillars.',
+      ),
+      element(
+        'p',
+        {},
         'Field centre · RA ' +
           item.ra +
           ' · Dec ' +
@@ -132,22 +138,6 @@ function listen(dialog: HTMLDialogElement, cleanup: () => void) {
   dialog.addEventListener('close', cleanup, { once: true });
 }
 
-function returnToMap(dialog: HTMLDialogElement) {
-  if (!dialog.open || dialog.classList.contains('neb-return')) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    dialog.close();
-    return;
-  }
-  dialog.classList.add('neb-return');
-  dialog.animate([{ opacity: 1 }, { opacity: 0 }], {
-    duration: 420,
-    easing: 'ease-in-out',
-    fill: 'forwards',
-  }).onfinish = () => {
-    dialog.close();
-  };
-}
-
 const imageMissing = '3D interpretation · Telescope image unavailable';
 const unavailable = 'Image unavailable · See the NASA release';
 
@@ -170,7 +160,6 @@ function tabs(show: (item: Nebula) => Promise<void>) {
   );
 }
 function header(
-  close: HTMLButtonElement,
   toggle: HTMLButtonElement,
   show: (item: Nebula) => Promise<void>,
   panel: HTMLElement,
@@ -178,24 +167,25 @@ function header(
   return element(
     'header',
     {},
-    close,
-    element('strong', {}, 'Nebulae & stellar remnants'),
     stellarFilms(() => panel.dataset['field'], show),
     toggle,
   );
 }
 
-export function openNebulae(initial: Nebula = nebulae[0], flight?: Flight): void {
+/**
+ * Open the nebulae, flown into from `passage`'s marker, or out of the middle of the screen. There
+ * is no way back but zooming out: past the farthest orbit the same zoom carries on to the map.
+ */
+export function openNebulae(initial: Nebula = nebulae[0], passage: Passage = centred): void {
   const dialog = element('dialog', { class: 'nebulae', 'aria-label': 'Milky Way nebulae' });
   const field = element('div', { class: 'neb-field' });
   const panel = element('section', { class: 'neb-panel', 'aria-live': 'polite' });
   const status = element('div', { class: 'neb-status', role: 'status' });
-  const leave = flight ? returnToMap.bind(null, dialog) : undefined;
-  const close = button('← Back', () => {
-    if (leave) leave();
-    else dialog.close();
-  });
   let model: Model | undefined;
+  const trip = journey(dialog, passage(dialog, field), () => model);
+  const leave = () => {
+    trip.leave();
+  };
   let current: HTMLImageElement | undefined;
   const toggle = button('Telescope image', () => {
     if (!current) return;
@@ -209,7 +199,7 @@ export function openNebulae(initial: Nebula = nebulae[0], flight?: Flight): void
     model?.refresh();
     toggle.textContent = spatial ? 'Telescope image' : 'Explore in 3D';
     status.textContent = spatial
-      ? '3D model · Tap a label · Drag to orbit · Pinch or scroll to zoom'
+      ? 'Drag to orbit · Tap a label · Zoom out to return to the Milky Way'
       : 'Telescope image · Tap a label to zoom, then tap again to return';
   }
   const choices = tabs(show);
@@ -248,7 +238,7 @@ export function openNebulae(initial: Nebula = nebulae[0], flight?: Flight): void
     }
   }
   dialog.append(
-    header(close, toggle, show, panel),
+    header(toggle, show, panel),
     element('div', { class: 'neb-stage' }, field, status, zoom),
     panel,
     element('nav', { 'aria-label': 'Nebulae' }, ...choices),
@@ -260,6 +250,5 @@ export function openNebulae(initial: Nebula = nebulae[0], flight?: Flight): void
   });
   document.body.append(dialog);
   dialog.showModal();
-  const ready = show(initial);
-  flight?.(dialog, field, ready);
+  trip.arrive(show(initial));
 }
