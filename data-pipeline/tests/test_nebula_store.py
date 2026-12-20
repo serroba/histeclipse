@@ -1,5 +1,9 @@
 import hashlib
+import io
 import json
+import shutil
+import subprocess
+import tarfile
 from typing import TYPE_CHECKING, override
 
 import pytest
@@ -18,6 +22,7 @@ from histeclipse_pipeline.nebula_store import (
     ensure,
     holds,
     load,
+    packer,
     parse,
     sources,
 )
@@ -280,3 +285,20 @@ def test_the_store_lives_outside_git() -> None:
     assert nebula_store.NAS_FOLDER == "histeclipse-cache/nebulae"
     ignored = (REPOSITORY / ".gitignore").read_text()
     assert ".cache" in ignored.splitlines()
+
+
+def test_packer_sends_only_the_named_files(tmp_path: Path) -> None:
+    """A file with extended attributes crosses alone: no ``._`` file from macOS's tar beside it."""
+    manifest_file = tmp_path / "MANIFEST.json"
+    _ = manifest_file.write_text("{}")
+    xattr = shutil.which("xattr")
+    if xattr is not None:  # macOS, where the ``._`` files came from
+        _ = subprocess.run(  # noqa: S603 - fixed program, a file of the test
+            [xattr, "-w", "org.histeclipse.test", "1", str(manifest_file)], check=True
+        )
+    command, environment = packer(tmp_path, ["MANIFEST.json"])
+    packed = subprocess.run(  # noqa: S603 - the store's own tar command
+        command, env=environment, capture_output=True, check=True
+    ).stdout
+    with tarfile.open(fileobj=io.BytesIO(packed)) as archive:
+        assert archive.getnames() == ["MANIFEST.json"]
