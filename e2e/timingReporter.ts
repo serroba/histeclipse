@@ -13,6 +13,8 @@ function scenario(test: TestCase, root: string) {
     outcome: test.outcome(),
     expectedStatus: test.expectedStatus,
     durationMs: test.results.reduce((sum, result) => sum + result.duration, 0),
+    // The limit each attempt ran under, test.slow() included: read against durationMs (#1965).
+    timeoutMs: test.timeout,
     attempts: test.results.map((result) => ({
       retry: result.retry,
       startedAt: result.startTime.toISOString(),
