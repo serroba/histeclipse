@@ -1,4 +1,5 @@
 import { retryUniverse } from '../../data/scientificSources';
+import { galaxiesShown } from '../../deepTime/cosmicTime';
 import type { Matrix3 } from '../../astro/matrix';
 import { equatorial, projection, type Projection } from '../../globe/galaxyProjection';
 import type { LayerHost } from '../../globe/layerHost';
@@ -120,7 +121,7 @@ function surface(host: LayerHost) {
     ctx?.clearRect(0, 0, width, height);
     return ctx;
   }
-  return { root, notes, nearby, survey, invalidate, begin };
+  return { root, canvas, notes, nearby, survey, invalidate, begin };
 }
 
 function focusCamera(context: SpaceContext, width: number, item: Neighbour, turned: Matrix3) {
@@ -157,11 +158,12 @@ export function outerSpace(
   context: SpaceContext,
   select: Select,
 ): {
-  draw(distance: number, key: string | null, orientation: Matrix3): void;
+  /** Draw for a camera `distance` away, `ageGyr` after the Big Bang (#1950). */
+  draw(distance: number, key: string | null, orientation: Matrix3, ageGyr: number): void;
   hide(): void;
   dispose(): void;
 } {
-  const { root, notes, nearby, survey, invalidate, begin } = surface(host);
+  const { root, canvas, notes, nearby, survey, invalidate, begin } = surface(host);
   const coverage = skyCoverage(notes, context.fetchJson, invalidate, root);
   let turned: Matrix3;
   let previous: string | null = null;
@@ -187,9 +189,11 @@ export function outerSpace(
     invalidate();
   }
   return {
-    draw(distance: number, key: string | null, orientation: Matrix3) {
+    draw(distance: number, key: string | null, orientation: Matrix3, ageGyr: number) {
       turned = orientation;
-      const view = projection(host);
+      const view = projection(host, ageGyr);
+      // Through the style object: the CSP allows no style attribute.
+      canvas.style.opacity = String(galaxiesShown(ageGyr));
       if (!view) return;
       if (root.hidden === true) {
         root.hidden = false;

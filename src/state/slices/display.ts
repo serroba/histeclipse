@@ -35,7 +35,8 @@
  *   the end of its id: `Ori` (Orion, modern), or `001` with `culture=chinese`. Absent shows none.
  * - `cosmos` selects a landmark in Cosmic expansion or a galaxy on the freely orbiting globe.
  *   `ageGyr` gives the age of the universe
- *   in billions of years, independent of Earth’s date and deep time. `cosmicScale` selects
+ *   in billions of years, independent of Earth’s date and deep time: Cosmic expansion's, or
+ *   out among the galaxies the universe's clock's (#1950), space drawn stretched as it was. `cosmicScale` selects
  *   physical distances at that age or comoving distances on today’s grid.
  * - `centre` is `sgra` to go in to Sagittarius A*, the black hole at the Galaxy's centre, with
  *   the stars seen going round it; `eht` the same with the Event Horizon Telescope's picture of it

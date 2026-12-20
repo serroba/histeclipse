@@ -12,6 +12,8 @@
 
 import { GALAXY_VIEW } from '../../state/slices/display';
 import { outerLayer } from './outerLayer';
+import { TODAY } from '../../astro/expansion';
+import { galaxiesShown } from '../../deepTime/cosmicTime';
 import type { Matrix3 } from '../../astro/matrix';
 import { earthFixedToJ2000, sunPositionJ2000 } from '../../astro/precession';
 import { evidencePictures, loadGalacticCentrePictures } from '../../data/galacticCentrePictures';
@@ -55,6 +57,8 @@ export const milkyWayFeature = feature({
     state.on,
     state.view,
     state.focus,
+    // The universe's clock draws space as it was then (#1950).
+    state.ageGyr,
   ],
   mount(context) {
     let picked: string | null = null;
@@ -109,7 +113,9 @@ export const milkyWayFeature = feature({
         const ma = state.ma ?? 0;
         const nearby = canVisit(state) && ma === 0;
         const atCentre = state.centre !== null;
-        galaxy.update(globe ? { ma, sunKm, atCentre, nebulae: nearby } : null);
+        // Before the earliest galaxy seen, the Galaxy too had not formed (#1950).
+        const formed = galaxiesShown(state.ageGyr ?? TODAY) > 0;
+        galaxy.update(globe && formed ? { ma, sunKm, atCentre, nebulae: nearby } : null);
         outer.update({
           state,
           turned,

@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { PerspectiveCamera } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
+import { TODAY } from '../../astro/expansion';
 import { IDENTITY } from '../../astro/matrix';
 import type { LayerHost } from '../../globe/layerHost';
 import { sceneFromKm } from '../../globe/spaceFrame';
@@ -59,7 +60,7 @@ function setup() {
   function draw(key: string | null = null, distance = SURVEY / 2) {
     camera.position.z = distance;
     camera.updateMatrixWorld();
-    layer.draw(distance, key, IDENTITY);
+    layer.draw(distance, key, IDENTITY, TODAY);
   }
   function tap(target: HTMLElement = globe, movement = 0) {
     const event = { bubbles: true, clientX: box.left + 70, clientY: box.top + 125 };

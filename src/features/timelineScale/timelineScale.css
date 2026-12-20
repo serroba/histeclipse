@@ -15,10 +15,64 @@
   display: none;
 }
 
-/* With nothing out there that the date moves, and among the galaxies, no time shows. */
-.bottom:is([data-shape='none'], [data-shape='cosmic']),
+/* With nothing out there that the date moves, no time shows; among the galaxies, Earth's
+   date gives way to the universe's age and its clock (#1950). */
+.bottom[data-shape='none'],
+.bottom[data-shape='cosmic'] > :not(.cosmic-bar),
+.bottom:not([data-shape='cosmic']) > .cosmic-bar,
 .hud:is([data-shape='none'], [data-shape='cosmic']) > :is(.hud-when, .hud-detail) {
   display: none;
+}
+
+.cosmic-bar {
+  display: grid;
+  gap: 8px;
+  width: min(720px, 100%);
+  justify-self: center;
+  padding: 12px 14px;
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  background: var(--panel);
+  min-width: 0;
+  pointer-events: auto;
+}
+
+.cosmic-about {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.cosmic-rail {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.cosmic-slider {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The marks scroll sideways on a narrow screen rather than wrap into a block. */
+.cosmic-marks {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.cosmic-marks button {
+  flex: none;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.cosmic-marks button[data-current] {
+  border-color: var(--accent);
 }
 
 /* Among the galaxies, the universe's age in place of the date. */
@@ -36,4 +90,30 @@
   margin: 4px 0 0;
   font-size: 13px;
   color: var(--ink-muted);
+}
+
+.cosmic-fold {
+  display: none;
+}
+
+/* On a short phone the marks and their note wait behind a button, as the years' bar's do
+   (hudFold.css, #1049). */
+@media (max-width: 600px) and (max-height: 760px) {
+  .cosmic-bar {
+    gap: 4px;
+    padding: 2px 10px;
+  }
+
+  .cosmic-fold {
+    display: block;
+    flex: none;
+    min-height: 32px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 13px;
+  }
+
+  .cosmic-bar[data-fold='folded'] > :is(.cosmic-marks, .cosmic-about) {
+    display: none;
+  }
 }

@@ -33,6 +33,8 @@ function setup() {
     width: 800,
     height: 600,
     matrix: new Matrix4(),
+    stretch: 1,
+    horizonMly: 46_186,
     project: (point: { x: number }) => ({ x: point.x === 0 ? 400 : 250, y: 300, scale: 2 }),
   };
   function draw(range = 1200, isolated = false) {

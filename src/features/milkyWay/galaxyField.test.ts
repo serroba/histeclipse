@@ -8,7 +8,14 @@ import { limb, observable } from './observable';
 
 function setup() {
   const project = vi.fn<Projection['project']>().mockReturnValue({ x: 200, y: 200, scale: 0.004 });
-  const view = { width: 400, height: 600, matrix: new Matrix4(), project };
+  const view = {
+    width: 400,
+    height: 600,
+    matrix: new Matrix4(),
+    stretch: 1,
+    horizonMly: 46_186,
+    project,
+  };
   const pen = {
     save: vi.fn(),
     restore: vi.fn(),

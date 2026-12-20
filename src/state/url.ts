@@ -133,8 +133,10 @@ export function parseViewState(query: string | URLSearchParams, now: Date): Pars
   if (state.ma === null && MOMENT_KEYS.every((key) => !params.has(key))) {
     state = { ...state, yearsWindow: presetWindow('industrial', PRESENT_YEAR) };
   }
-  if (state.cosmos === null && (state.ageGyr !== null || state.cosmicScale !== 'physical'))
-    state = { ...state, ageGyr: null, cosmicScale: 'physical' };
+  // The universe's clock among the galaxies reads the age alone (#1950); the distances' scale
+  // belongs to a Cosmic expansion landmark.
+  if (state.cosmos === null && state.cosmicScale !== 'physical')
+    state = { ...state, cosmicScale: 'physical' };
   if (isGalaxyView(state.cosmos)) state = { ...state, ...GALAXY_VIEW };
   state = withoutStaleInvestigation(state);
   // A link that picks an eclipse turns the eclipses on (#634).

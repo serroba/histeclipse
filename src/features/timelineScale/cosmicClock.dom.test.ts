@@ -1,0 +1,134 @@
+// @vitest-environment happy-dom
+import { afterEach, expect, it, vi } from 'vitest';
+import { COSMIC_END, COSMIC_MARKS, COSMIC_START } from '../../deepTime/cosmicTime';
+import { createStore } from '../../state/store';
+import { defaultViewState, type ViewState } from '../../state/viewState';
+import { ageOf, mountCosmicClock } from './cosmicClock';
+
+const NOW = new Date('2026-12-20T00:00:00Z');
+
+/** Frames run by hand, `ms` apart. */
+function frames() {
+  let queue: FrameRequestCallback[] = [];
+  let now = 0;
+  vi.stubGlobal('requestAnimationFrame', (tick: FrameRequestCallback) => {
+    queue.push(tick);
+    return queue.length;
+  });
+  vi.stubGlobal('cancelAnimationFrame', () => {
+    queue = [];
+  });
+  vi.spyOn(performance, 'now').mockImplementation(() => now);
+  return (ms: number, count = 1) => {
+    for (let i = 0; i < count; i++) {
+      now += ms;
+      const ticks = queue;
+      queue = [];
+      for (const tick of ticks) tick(now);
+    }
+  };
+}
+
+function setup(ageGyr: number | null = null) {
+  const store = createStore<ViewState>({ ...defaultViewState(NOW), ageGyr });
+  const clock = mountCosmicClock(store);
+  document.body.replaceChildren(clock.root);
+  store.subscribe((state) => {
+    clock.render(state);
+  });
+  clock.render(store.get());
+  const button = (name: string) => {
+    const found = [...clock.root.querySelectorAll('button')].find(
+      (b) => b.textContent === name || b.getAttribute('aria-label') === name,
+    );
+    if (!found) throw new Error(`No button ${name}`);
+    return found;
+  };
+  const slider = clock.root.querySelector<HTMLInputElement>('input[type=range]');
+  if (!slider) throw new Error('No slider');
+  return { store, clock, button, slider };
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  document.body.replaceChildren();
+});
+
+it('reads today without an age in the address', () => {
+  expect(ageOf({ ...defaultViewState(NOW), ageGyr: null })).toBe(COSMIC_END);
+  const { slider, button } = setup();
+  expect(slider.value).toBe('1000');
+  expect(slider.getAttribute('aria-valuetext')).toBe('13.8 billion years: Today');
+  expect(button('Today').hasAttribute('data-current')).toBe(true);
+});
+
+it('goes to a mark, with its cited note, and back to today without an age', () => {
+  const { store, button, clock } = setup();
+  button('Sun forms').click();
+  expect(store.get().ageGyr).toBe(9.219);
+  expect(clock.root.querySelector('.cosmic-about a')?.textContent).toBe('Connelly et al. 2012');
+  expect(button('Sun forms').hasAttribute('data-current')).toBe(true);
+  button('Today').click();
+  expect(store.get().ageGyr).toBeNull();
+});
+
+it('plays from today by starting again at the oldest light, and stops at today', () => {
+  const tick = frames();
+  const { store, button } = setup();
+  button('Play the universe').click();
+  expect(store.get().ageGyr).toBeCloseTo(COSMIC_START, 6);
+  tick(50, 4);
+  const early = store.get().ageGyr ?? NaN;
+  expect(early).toBeGreaterThan(COSMIC_START);
+  button('Pause').click();
+  tick(50, 4);
+  expect(store.get().ageGyr).toBe(early);
+  button('Play the universe').click();
+  // Forty seconds run the whole axis.
+  tick(1000, 45);
+  expect(store.get().ageGyr).toBeNull();
+  expect(button('Play the universe')).toBeTruthy();
+});
+
+it('moves the age with the slider, stopping play', () => {
+  const tick = frames();
+  const { store, button, slider } = setup();
+  button('Play the universe').click();
+  slider.value = '0';
+  slider.dispatchEvent(new Event('input'));
+  expect(store.get().ageGyr).toBeCloseTo(COSMIC_START, 6);
+  tick(50, 4);
+  expect(store.get().ageGyr).toBeCloseTo(COSMIC_START, 6);
+});
+
+it('steps from mark to mark without motion, and after today begins again', () => {
+  const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+  vi.spyOn(window, 'matchMedia').mockReturnValue(media);
+  vi.spyOn(media, 'matches', 'get').mockReturnValue(true);
+  const { store, button } = setup(COSMIC_MARKS[1]?.ageGyr ?? null);
+  button('Play the universe').click();
+  expect(store.get().ageGyr).toBe(Number((COSMIC_MARKS[2]?.ageGyr ?? 0).toPrecision(4)));
+  button('Today').click();
+  button('Play the universe').click();
+  expect(store.get().ageGyr).toBe(Number(COSMIC_START.toPrecision(4)));
+});
+
+it('folds its marks behind a button, and opens them', () => {
+  const { clock, button } = setup();
+  return Promise.resolve().then(() => {
+    expect(clock.root.dataset['fold']).toBe('folded');
+    button('Moments and sources').click();
+    expect(clock.root.dataset['fold']).toBe('open');
+    expect(button('Hide moments and sources').getAttribute('aria-expanded')).toBe('true');
+  });
+});
+
+it('stops when asked, and asking again changes nothing', () => {
+  frames();
+  const { clock, button } = setup();
+  button('Play the universe').click();
+  clock.stop();
+  clock.stop();
+  expect(button('Play the universe')).toBeTruthy();
+});
