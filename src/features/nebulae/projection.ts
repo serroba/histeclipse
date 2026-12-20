@@ -11,7 +11,7 @@ import { sky, turbulence } from './sky';
 import type { Cloud } from './cloud';
 import type { Nebula } from './catalogue';
 import { lightSource, shade } from './light';
-import { gasVolume, grid, gridTexture, looks } from './volume';
+import { gasVolume, grid, gridTexture, looks, type Grid } from './volume';
 
 import { fieldStars, frames } from './fieldStars';
 const vertexShader = `
@@ -179,6 +179,22 @@ export interface Particles {
 /** Voxels along each side of a nebula's gas grid: fewer on a phone, where building it costs more. */
 const gridSize = () => (window.innerWidth < 700 ? 72 : 96);
 
+/**
+ * Each nebula's gas grid, built once a page: its cloud is the same every time it opens, so going
+ * back to a nebula skips the binning, blurring and lighting (a phone's main thread for a moment).
+ */
+const grids = new Map<string, Grid>();
+function gasGrid(cloud: Cloud, id: Nebula['id']): Grid {
+  const size = gridSize(),
+    key = id + ':' + String(size);
+  const known = grids.get(key);
+  if (known) return known;
+  const box = grid(cloud.xyz, cloud.rgb, size, looks[id].solid);
+  if (id !== 'hh47') shade(box, id);
+  grids.set(key, box);
+  return box;
+}
+
 export function particles(cloud: Cloud, id: Nebula['id'], photo: HTMLImageElement): Particles {
   const pixels = { value: 1 },
     cut = { value: false },
@@ -196,8 +212,7 @@ export function particles(cloud: Cloud, id: Nebula['id'], photo: HTMLImageElemen
     field: { value: texture },
     frame: { value: frames[id] },
   };
-  const box = grid(cloud.xyz, cloud.rgb, gridSize(), looks[id].solid);
-  if (id !== 'hh47') shade(box, id);
+  const box = gasGrid(cloud, id);
   const gasMap = gridTexture(box);
   const volume = gasVolume(id, box, {
     noiseMap: uniforms.noiseMap,

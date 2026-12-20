@@ -39,35 +39,6 @@ const TAPS = [1.5, 4, 9, 20],
 /** The longest column the bytes hold: every tap in the densest gas. */
 export const MOST_COLUMN = 20;
 
-/** The grid's alpha at a point given in voxels: trilinear, clamped at the edges, as WebGL samples. */
-function sampler({ data, size }: Grid) {
-  const plane = size * size;
-  const clamp = (v: number) => Math.max(0, Math.min(size - 1, v - 0.5));
-  return (x: number, y: number, z: number) => {
-    const cx = clamp(x),
-      cy = clamp(y),
-      cz = clamp(z);
-    const x0 = Math.min(size - 2, Math.floor(cx)),
-      y0 = Math.min(size - 2, Math.floor(cy)),
-      z0 = Math.min(size - 2, Math.floor(cz));
-    const fx = cx - x0,
-      fy = cy - y0,
-      fz = cz - z0;
-    // Alpha is every fourth byte; a step along x is 4 bytes, along y a row, along z a plane.
-    const a = (x0 + y0 * size + z0 * plane) * 4 + 3,
-      dy = size * 4,
-      dz = plane * 4;
-    const at = (i: number) => Number(data[i]);
-    const front =
-      (1 - fy) * ((1 - fx) * at(a) + fx * at(a + 4)) +
-      fy * ((1 - fx) * at(a + dy) + fx * at(a + dy + 4));
-    const back =
-      (1 - fy) * ((1 - fx) * at(a + dz) + fx * at(a + dz + 4)) +
-      fy * ((1 - fx) * at(a + dz + dy) + fx * at(a + dz + dy + 4));
-    return ((1 - fz) * front + fz * back) / 255;
-  };
-}
-
 /**
  * Store in each voxel how much gas lies between it and the stars, so the march reads it from the
  * one texel it already reads for the gas, rather than four more at every step. Nothing moves, so
@@ -79,12 +50,18 @@ function sampler({ data, size }: Grid) {
  */
 export function shade(box: Grid, id: Nebula['id']): void {
   const { data, size, lo, hi } = box;
+  const cells = size * size * size;
+  // The density at each voxel, read at the nearest voxel to each tap: the march samples these
+  // columns between voxels anyway, and a voxel is finer than the gas's own blur.
+  const density = new Float32Array(cells);
+  for (let i = 0; i < cells; i++) density[i] = (Number(data[i * 4 + 3]) / 255) ** 2;
   // Voxels per unit along each axis, and the length of a voxel's longest side.
   const sx = size / (hi[0] - lo[0]),
     sy = size / (hi[1] - lo[1]),
     sz = size / (hi[2] - lo[2]);
-  const voxel = size / Math.min(sx, sy, sz) / size;
-  const alpha = sampler(box);
+  const voxel = 1 / Math.min(sx, sy, sz);
+  const last = size - 1;
+  const index = (v: number) => Math.max(0, Math.min(last, Math.floor(v)));
   const source = lightSource(id);
   const fixed = id === 'pillars';
   const encode = (column: number) => Math.round(255 * Math.sqrt(column / MOST_COLUMN));
@@ -110,9 +87,13 @@ export function shade(box: Grid, id: Nebula['id']): void {
         for (let i = 0; i < TAPS.length; i++) {
           const reach = Number(TAPS[i]) * voxel,
             length = Number(LENGTHS[i]);
-          const density = alpha(x + dx * reach * sx, y + dy * reach * sy, z + dz * reach * sz) ** 2;
-          dust += density * length;
-          recombining += density * density * length;
+          const at =
+            index(x + dx * reach * sx) +
+            index(y + dy * reach * sy) * size +
+            index(z + dz * reach * sz) * size * size;
+          const rho = Number(density[at]);
+          dust += rho * length;
+          recombining += rho * rho * length;
         }
         data[cell * 4] = encode(dust);
         data[cell * 4 + 1] = encode(recombining);

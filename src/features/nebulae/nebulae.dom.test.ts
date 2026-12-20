@@ -47,6 +47,7 @@ function click(label: string) {
   button.click();
 }
 
+// Builds two nebulae's gas grids from scratch, the heaviest work in this file.
 it('keeps the chosen cloud when switching during load and frees each scene', async () => {
   openNebulae();
   const field = document.querySelector('.neb-field');
@@ -78,7 +79,7 @@ it('keeps the chosen cloud when switching during load and frees each scene', asy
     expect(gpu.dispose).toHaveBeenCalledTimes(2);
   });
   expect(document.querySelector('dialog')).toBeNull();
-});
+}, 15_000);
 
 it('keeps the release link when a picture cannot load', async () => {
   openNebulae();

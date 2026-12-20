@@ -49,38 +49,27 @@ function bounds(xyz: Float32Array): { lo: Triple; hi: Triple } {
   };
 }
 
-/** Average each voxel with its two neighbours along one axis, in place; channels interleaved. */
-function blurAxis(values: Float32Array, size: number, channels: number, stride: number) {
-  const line = new Float32Array(size * channels);
-  const lines = size * size;
-  for (let l = 0; l < lines; l++) {
-    // Voxel index of this line's first cell: the two axes other than `stride`'s.
-    const a = l % size,
-      b = Math.floor(l / size);
-    const start =
-      stride === 1
-        ? a * size + b * size * size
-        : stride === size
-          ? a + b * size * size
-          : a + b * size;
-    for (let i = 0; i < size; i++) {
-      for (let c = 0; c < channels; c++)
-        line[i * channels + c] = Number(values[(start + i * stride) * channels + c]);
-    }
-    for (let i = 0; i < size; i++) {
-      for (let c = 0; c < channels; c++) {
-        const left = line[Math.max(0, i - 1) * channels + c] ?? 0,
-          mid = line[i * channels + c] ?? 0,
-          right = line[Math.min(size - 1, i + 1) * channels + c] ?? 0;
-        values[(start + i * stride) * channels + c] = 0.25 * left + 0.5 * mid + 0.25 * right;
+/** Average each voxel with its two neighbours along one axis, in place. */
+function blurAxis(values: Float32Array, size: number, stride: number) {
+  const plane = size * size;
+  // The steps between lines: the two axes other than `stride`'s.
+  const [u, v] = stride === 1 ? [size, plane] : stride === size ? [1, plane] : [1, size];
+  const line = new Float32Array(size);
+  for (let b = 0; b < size; b++)
+    for (let a = 0; a < size; a++) {
+      const start = a * u + b * v;
+      for (let i = 0, at = start; i < size; i++, at += stride) line[i] = Number(values[at]);
+      for (let i = 0, at = start; i < size; i++, at += stride) {
+        const left = Number(line[i > 0 ? i - 1 : 0]),
+          right = Number(line[i < size - 1 ? i + 1 : i]);
+        values[at] = 0.25 * left + 0.5 * Number(line[i]) + 0.25 * right;
       }
     }
-  }
 }
 
-function blur(values: Float32Array, size: number, channels: number, passes: number) {
+function blur(values: Float32Array, size: number, passes: number) {
   for (let p = 0; p < passes; p++)
-    for (const stride of [1, size, size * size]) blurAxis(values, size, channels, stride);
+    for (const stride of [1, size, size * size]) blurAxis(values, size, stride);
 }
 
 /** The density a nearly full voxel has: a high quantile, so a few dense knots don't dim the rest. */
@@ -99,14 +88,21 @@ function scale(density: Float32Array): number {
 /** Grow (`max`) or shrink a voxel mask by one cell along each axis in turn: a cube. */
 function morph(mask: Uint8Array, size: number, grow: boolean) {
   const next = new Uint8Array(mask.length);
-  for (const stride of [1, size, size * size]) {
-    for (let cell = 0; cell < mask.length; cell++) {
-      const along = Math.floor(cell / stride) % size;
-      const here = Number(mask[cell]);
-      const before = along > 0 ? Number(mask[cell - stride]) : grow ? 0 : here;
-      const after = along < size - 1 ? Number(mask[cell + stride]) : grow ? 0 : here;
-      next[cell] = grow ? Math.max(here, before, after) : Math.min(here, before, after);
-    }
+  for (const [stride, axis] of [
+    [1, 0],
+    [size, 1],
+    [size * size, 2],
+  ] as const) {
+    let cell = 0;
+    for (let z = 0; z < size; z++)
+      for (let y = 0; y < size; y++)
+        for (let x = 0; x < size; x++, cell++) {
+          const along = axis === 0 ? x : axis === 1 ? y : z;
+          const here = Number(mask[cell]);
+          const before = along > 0 ? Number(mask[cell - stride]) : grow ? 0 : here;
+          const after = along < size - 1 ? Number(mask[cell + stride]) : grow ? 0 : here;
+          next[cell] = grow ? Math.max(here, before, after) : Math.min(here, before, after);
+        }
     mask.set(next);
   }
 }
@@ -155,10 +151,10 @@ export function grid(xyz: Float32Array, rgb: Float32Array, size: number, solid =
       density[cell] = Number(density[cell]) + w;
     }
   }
-  blur(density, size, 1, 1);
+  blur(density, size, 1);
   // Hollows filled after one blur, so thin shells count as walls, before the second rounds them.
   solidify(density, size, solid, 0.25 * scale(density));
-  blur(density, size, 1, 1);
+  blur(density, size, 1);
   const full = scale(density);
   const data = new Uint8Array(cells * 4);
   for (let cell = 0; cell < cells; cell++) {
