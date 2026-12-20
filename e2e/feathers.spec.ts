@@ -5,10 +5,6 @@
 
 import { collectProblems, expect, globeRendered, openLifeCatalogue, test } from './support';
 
-// The chart and card use CSS coordinates. Keep touch and the phone viewport
-// without making software WebGL redraw a high-density globe behind the card.
-test.use({ deviceScaleFactor: 1 });
-
 test('the Berlin Archaeopteryx has a credited photograph and an optional museum cast @acceptance @mobile', async ({
   page,
 }) => {

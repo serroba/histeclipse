@@ -1,4 +1,8 @@
-import { expect, globeRendered, test } from './support';
+import { atPhoneDensity, expect, globeRendered, test } from './support';
+
+// Canvases sized by the screen's pixel ratio, read back or tapped by position: at the phone's
+// own density here, where a mix-up of CSS and device pixels would show (#1963).
+test.use(atPhoneDensity);
 
 test('scrubbing reuses the fan and updates the map when its fossil interval changes @mobile', async ({
   page,
