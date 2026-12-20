@@ -24,6 +24,11 @@ class MetricsTest(unittest.TestCase):
         self.assertEqual(row["acceptance_gap"], 0)
         self.assertEqual(row["job_seconds"][GPU_JOB], 120)
 
+    def test_the_near_limit_report_still_running_keeps_the_run_in_the_cohort(self):
+        row = measure(self.run, self.jobs + [job("Tests near their limit (report only)", end=None)])
+        self.assertIsNotNone(row)
+        self.assertEqual(row["runner_minutes"], 6 + 2 / 60)
+
     def test_failed_incomplete_and_old_matrices_do_not_enter_cohort(self):
         self.assertIsNone(measure(self.run, [job("CI OK")]))
         self.assertIsNone(measure(self.run, self.jobs[:-1]))
