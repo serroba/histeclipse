@@ -284,6 +284,7 @@ test('the card’s illustration answers the shared keys: Space holds it, the arr
   });
   await test.step('When they press Space, it holds: still playing a while on', async () => {
     await page.keyboard.press('Space');
+    // Held a while: were Space not holding it, the strike would play on towards its end.
     await page.waitForTimeout(3000);
     await expect(globe).toHaveAttribute('data-impact-playing', 'true');
     await expect(globe).not.toHaveAttribute('data-impacts-played', '1');

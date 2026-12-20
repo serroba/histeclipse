@@ -49,6 +49,7 @@ async function idleSample(
           const before = await frameCount(page);
           const taskBefore = await taskTime();
           const start = Date.now();
+          // The window the frames and the main thread's work are counted over.
           await page.waitForTimeout(500);
           sample = {
             callbacks: (await frameCount(page)) - before,

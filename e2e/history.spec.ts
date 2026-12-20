@@ -184,6 +184,7 @@ test('playing history moves through the years and names the states that come and
     await expect(bar.getByRole('button', { name: 'Travel through the years' })).toBeVisible();
     await page.waitForTimeout(300);
     const shown = await page.locator('.hud-date').textContent();
+    // Then held: stopped, the year must not move.
     await page.waitForTimeout(500);
     await expect(page.locator('.hud-date')).toHaveText(shown ?? '');
     await expect(page).not.toHaveURL(/t=-599-/);
@@ -339,6 +340,7 @@ test(
           style: '.empire-labels, .hud, .bottom, .layers-dialog { visibility: hidden !important; }',
         });
       let last = await shot();
+      // No attribute says the ground is drawn: poll until two pictures in a row are the same.
       for (let tries = 0; tries < 20; tries += 1) {
         await page.waitForTimeout(250);
         const next = await shot();
