@@ -1,5 +1,11 @@
 import { expect, globeRendered, test } from './support';
 
+// Keep the phone viewport and touch input. The checks read the page, and at a phone's pixel
+// density software WebGL draws deep time's Earth on four times the pixels, about a second a
+// frame on CI: a click waited on the page and :57 ran out of its 30 s, as the bird journey's
+// newcomer did (#1956).
+test.use({ deviceScaleFactor: 1 });
+
 test('Follow Archaeopteryx across specimens and retrace both questions @mobile @acceptance', async ({
   page,
 }) => {
