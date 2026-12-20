@@ -12,6 +12,7 @@ import {
   startTurn,
   stopOrbit,
   turnStep,
+  zoomStep,
   attachedLivePose,
   easeInOut,
   focusPose,
@@ -43,8 +44,6 @@ import type { Matrix3 } from '../astro/matrix';
 import type { StagePart } from '../stage/stage';
 import type { MoonStand } from '../state/slices/display';
 
-/** A zoom from one stop to another, however far: eased in log distance, so it reads as one move. */
-const ZOOM_MS = 1200;
 /** Flights between viewpoints cross up to 60 Earth radii: quick, but long enough to follow. */
 const VIEW_FLIGHT_MS = 1600;
 /** Beyond this distance (Earth radii) the view holds still in space and Earth turns in it. */
@@ -60,6 +59,8 @@ export interface CameraRigOptions {
   readonly start: GlobeCamera;
   /** Whether Earth's tiles let the camera come closest (#578). */
   readonly tiled: boolean;
+  /** Whether less motion is asked for: each flight then lands on its first frame. */
+  readonly lessMotion?: () => boolean;
 }
 
 export class CameraRig implements StagePart {
@@ -87,6 +88,7 @@ export class CameraRig implements StagePart {
   readonly #controls: OrbitLike;
   readonly #world: CameraWorld;
   readonly #tiled: boolean;
+  readonly #lessMotion: () => boolean;
   readonly #projection: Projection;
 
   constructor(options: CameraRigOptions) {
@@ -95,6 +97,7 @@ export class CameraRig implements StagePart {
     this.#controls = options.controls;
     this.#world = options.world;
     this.#tiled = options.tiled;
+    this.#lessMotion = options.lessMotion ?? (() => false);
     this.#focus = options.focus;
     this.#focusCamera = options.start;
     this.#pendingFocus = !options.world.ready(options.focus);
@@ -122,9 +125,15 @@ export class CameraRig implements StagePart {
   /** Advance flights and damping; keep frames going until the camera comes to rest. */
   step(now: number): boolean {
     const flying = this.#view !== null || this.#turn !== null || this.#zoom !== null;
-    if (this.#view !== null) this.#stepView(now, this.#view);
-    else if (this.#turn !== null && turnStep(this.#camera, this.#turn, now)) this.#turn = null;
-    if (this.#zoom !== null && this.#view === null) this.#stepZoom(now, this.#zoom);
+    // With less motion asked for, each flight is stepped to the moment it ends: it lands now.
+    const at = flying && this.#lessMotion() ? Number.POSITIVE_INFINITY : now;
+    if (this.#view !== null) this.#stepView(at, this.#view);
+    else if (this.#turn !== null && turnStep(this.#camera, this.#turn, at)) this.#turn = null;
+    if (this.#zoom !== null && this.#view === null) {
+      // The controls report the move, which puts the camera in the link.
+      if (zoomStep(this.#camera, this.#controls, this.#zoom, now, at)) this.#zoom = null;
+      this.#world.invalidate();
+    }
     const controls = this.#controls;
     const distance = this.#camera.position.distanceTo(controls.target);
     const speeds = controlSpeeds(distance, this.#world.radius(this.#focus), this.#camera.fov);
@@ -175,7 +184,7 @@ export class CameraRig implements StagePart {
   zoomTo(distance: number): void {
     if (this.#viewpoint !== 'free') return;
     const { minDistance, target } = this.#controls;
-    // A destination may also leave deep time, so apply the upper limit in #stepZoom.
+    // A destination may also leave deep time, so apply the upper limit in zoomStep.
     const to = Math.max(distance * this.#world.radius(this.#focus), minDistance);
     this.#zoom = { from: this.#camera.position.distanceTo(target), to, start: null };
     this.#world.invalidate();
@@ -383,18 +392,5 @@ export class CameraRig implements StagePart {
       this.#container.dataset['framed'] = this.#focus;
       this.#orbitFocus();
     }
-  }
-
-  #stepZoom(now: number, flight: ZoomFlight): void {
-    flight.start ??= now;
-    const progress = Math.min(1, (now - flight.start) / ZOOM_MS);
-    const { target, maxDistance } = this.#controls;
-    const length =
-      flight.from * (Math.min(flight.to, maxDistance) / flight.from) ** easeInOut(progress);
-    const offset = this.#camera.position.clone().sub(target).setLength(length);
-    // The controls report the move, which puts the camera in the link.
-    this.#camera.position.copy(target).add(offset);
-    this.#world.invalidate();
-    if (progress === 1) this.#zoom = null;
   }
 }
