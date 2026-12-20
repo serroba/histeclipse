@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { COSMIC_END, COSMIC_MARKS, COSMIC_START } from '../../deepTime/cosmicTime';
 import { createStore } from '../../state/store';
 import { defaultViewState, type ViewState } from '../../state/viewState';
-import { ageOf, mountCosmicClock } from './cosmicClock';
+import { ageOf, clockWords, mountCosmicClock } from './cosmicClock';
 
 const NOW = new Date('2026-12-20T00:00:00Z');
 
@@ -160,4 +160,32 @@ it('shows the galaxies as we observe them, and back as they formed, keeping it i
   toggle.click();
   expect(store.get().galaxies).toBe('formed');
   expect(note?.hidden).toBe(true);
+});
+
+it('goes before the oldest light to a modelled stage, and leaves it when the clock moves (#1954)', () => {
+  const { store, clock, button, slider } = setup(3);
+  const before = clock.root.querySelector<HTMLDetailsElement>('.cosmic-before');
+  const about = clock.root.querySelector<HTMLElement>('.cosmic-stage-about');
+  expect(before?.open).toBe(false);
+  expect(clock.root.querySelector('.cosmic-modelled')?.textContent).toContain('Modelled, not seen');
+  expect(clockWords(store.get())).toBe('3.0 billion years');
+  button('First nuclei').click();
+  expect(store.get()).toMatchObject({
+    epoch: 'nuclei',
+    ageGyr: Number(COSMIC_START.toPrecision(4)),
+  });
+  expect(before?.open).toBe(true);
+  expect(button('First nuclei').getAttribute('aria-pressed')).toBe('true');
+  expect(about?.textContent).toContain('0.245 ± 0.003');
+  expect(clockWords(store.get())).toBe('About 3 minutes');
+  // Picking it again leaves it, at the oldest light.
+  button('First nuclei').click();
+  expect(store.get().epoch).toBeNull();
+  expect(about?.hidden).toBe(true);
+  button('Inflation').click();
+  expect(about?.textContent).toContain('depends on the model');
+  slider.value = '500';
+  slider.dispatchEvent(new Event('input', { bubbles: true }));
+  expect(store.get().epoch).toBeNull();
+  expect(button('Inflation').getAttribute('aria-pressed')).toBe('false');
 });

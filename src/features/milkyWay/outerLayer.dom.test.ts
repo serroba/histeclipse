@@ -20,7 +20,7 @@ const local = 1.6e16;
 const web = 3.3e19;
 
 function setup(focus: 'earth' | 'sun' = 'earth') {
-  const scene = { draw: vi.fn(), hide: vi.fn(), dispose: vi.fn() };
+  const scene = { draw: vi.fn(), before: vi.fn(), hide: vi.fn(), dispose: vi.fn() };
   create.mockReset().mockReturnValue(scene);
   const camera = new PerspectiveCamera();
   const requestRender = vi.fn();

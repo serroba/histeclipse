@@ -548,6 +548,11 @@
     "url": "https://doi.org/10.1130/G46365.1",
     "licence": "all rights reserved (GSA); cited only"
   },
+  "bazavov2019Qcd": {
+    "name": "Bazavov et al. 2019",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.physletb.2019.05.013"
+  },
   "beaudet2020": {
     "name": "Beaudet et al. 2020",
     "kind": "paper",
@@ -2016,6 +2021,11 @@
     "url": "https://doi.org/10.3847/1538-4357/ae5c05",
     "licence": "CC BY 4.0"
   },
+  "donofrio2016Crossover": {
+    "name": "D’Onofrio & Rummukainen 2016",
+    "kind": "paper",
+    "url": "https://doi.org/10.1103/PhysRevD.93.025003"
+  },
   "donovan2016": {
     "name": "Donovan et al. 2016",
     "kind": "paper",
@@ -3214,6 +3224,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.4202/app.2011.0028",
     "licence": "none printed in the PDF; free to read; linked, not shown"
+  },
+  "hasegawa2019Reheating": {
+    "name": "Hasegawa et al. 2019",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/1475-7516/2019/12/012"
   },
   "haug2015": {
     "name": "Haug et al. 2015",
@@ -6221,6 +6236,36 @@
     "url": "https://paleobiodb.org",
     "licence": "CC0, as its data service states for this download"
   },
+  "pdgAstroConstants": {
+    "name": "Groom & Scott 2024 (PDG)",
+    "kind": "reference",
+    "url": "https://pdg.lbl.gov/2024/reviews/rpp2024-rev-astrophysical-constants.pdf",
+    "licence": "CC BY 4.0"
+  },
+  "pdgBbn": {
+    "name": "Fields, Molaro & Sarkar 2024 (PDG)",
+    "kind": "reference",
+    "url": "https://pdg.lbl.gov/2024/reviews/rpp2024-rev-bbang-nucleosynthesis.pdf",
+    "licence": "CC BY 4.0"
+  },
+  "pdgBigBang": {
+    "name": "Olive & Peacock 2024 (PDG)",
+    "kind": "reference",
+    "url": "https://pdg.lbl.gov/2024/reviews/rpp2024-rev-bbang-cosmology.pdf",
+    "licence": "CC BY 4.0"
+  },
+  "pdgInflation": {
+    "name": "Ellis & Wands 2024 (PDG)",
+    "kind": "reference",
+    "url": "https://pdg.lbl.gov/2024/reviews/rpp2024-rev-inflation.pdf",
+    "licence": "CC BY 4.0"
+  },
+  "pdgNeutrinos": {
+    "name": "Lesgourgues & Verde 2024 (PDG)",
+    "kind": "reference",
+    "url": "https://pdg.lbl.gov/2024/reviews/rpp2024-rev-neutrinos-in-cosmology.pdf",
+    "licence": "CC BY 4.0"
+  },
   "pearce2018": {
     "name": "Pearce et al. 2018",
     "kind": "paper",
@@ -6394,6 +6439,11 @@
     "name": "Planck Collaboration 2020",
     "kind": "paper",
     "url": "https://doi.org/10.1051/0004-6361/201833910"
+  },
+  "planck2018Inflation": {
+    "name": "Planck Collaboration 2020",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/201833887"
   },
   "planckSmicaMap": {
     "name": "ESA/Planck, SMICA microwave background map (PR3)",

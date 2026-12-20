@@ -16,6 +16,26 @@
   inset: 0;
 }
 
+/* Before the oldest light (#1954): the modelled glow fills the view, labelled as modelled. */
+.before-light {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.before-light[hidden] {
+  display: none;
+}
+
+.before-light-label {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 55%);
+  color: #fff;
+  font: 500 13px system-ui;
+}
+
 .outside-name {
   position: absolute;
   left: 0;

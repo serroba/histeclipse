@@ -40,7 +40,9 @@
  *   out among the galaxies the universe's clock's (#1950), space drawn stretched as it was. `cosmicScale` selects
  *   physical distances at that age or comoving distances on today’s grid. `galaxies=observed` lights,
  *   on the universe's clock, only the galaxies whose light we see left them then: the past light
- *   cone (#1953). Absent draws them as they formed.
+ *   cone (#1953). Absent draws them as they formed. `epoch` shows a modelled stage before the
+ *   oldest light (#1954): `inflation`, `electroweak`, `hadrons`, `neutrinos`, `annihilation`,
+ *   `nuclei` or `equality`. Absent shows the clock's age.
  * - `centre` is `sgra` to go in to Sagittarius A*, the black hole at the Galaxy's centre, with
  *   the stars seen going round it; `eht` the same with the Event Horizon Telescope's picture of it
  *   laid over it, as seen from Earth. Absent goes nowhere near it.
@@ -49,6 +51,7 @@
  *   Absent shows them all.
  */
 
+import { EARLY_STAGE_IDS, type EarlyStageId } from '../../deepTime/beforeLight';
 import { SKY_CULTURES, type SkyCulture } from '../../data/skyCultures';
 import { METHOD_IDS, type MethodId } from '../../sources/datingMethods';
 import { SUN_LAYERS, type SunLayer } from '../../data/sunImages';
@@ -148,6 +151,8 @@ export interface DisplayState {
   readonly cosmicScale: 'physical' | 'comoving';
   /** Out on the universe's clock, today's galaxies as they formed, or as we observe them (#1953). */
   readonly galaxies: 'formed' | 'observed';
+  /** A modelled stage before the oldest light, shown on the universe's clock (#1954); null for none. */
+  readonly epoch: EarlyStageId | null;
   /** The black hole at the Galaxy's centre, gone in to with its stars; null for not. */
   readonly centre: Centre | null;
 }
@@ -195,6 +200,7 @@ export const DISPLAY_DEFAULTS: DisplayState = {
   ageGyr: null,
   cosmicScale: 'physical',
   galaxies: 'formed',
+  epoch: null,
   centre: null,
 };
 
@@ -281,6 +287,15 @@ export const DISPLAY_PARAMS: Params<DisplayState> = {
   },
   cosmicScale: choice('cosmicScale', ['physical', 'comoving'], DISPLAY_DEFAULTS.cosmicScale),
   galaxies: choice('galaxies', ['formed', 'observed'], DISPLAY_DEFAULTS.galaxies),
+  epoch: {
+    key: 'epoch',
+    parse: (raw) => {
+      const id = EARLY_STAGE_IDS.find((stage) => stage === raw);
+      if (id === undefined) throw new Error('expected a stage before the oldest light');
+      return id;
+    },
+    format: (id) => id,
+  },
   ageGyr: {
     key: 'ageGyr',
     parse: (raw) => {

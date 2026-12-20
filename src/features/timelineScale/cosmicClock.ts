@@ -5,8 +5,10 @@
  * axis jump to what they name.
  */
 
+import { EARLY_STAGES, MODELLED_NOTE, earlyStage } from '../../deepTime/beforeLight';
 import {
   COSMIC_END,
+  COSMIC_START,
   COSMIC_MARKS,
   cosmicAgeAt,
   cosmicAgeParam,
@@ -43,11 +45,13 @@ export function ageOf(state: ViewState): number {
   return state.ageGyr ?? COSMIC_END;
 }
 
-/** Keep `ageGyr` as the address does: absent today. */
+/** Keep `ageGyr` as the address does: absent today. Moving the clock leaves any stage before
+ * the oldest light (#1954). */
 function setAge(store: Pick<Store<ViewState>, 'get' | 'set'>, ageGyr: number): void {
   const next = ageGyr >= COSMIC_END ? null : cosmicAgeParam(ageGyr);
   const state = store.get();
-  if (state.ageGyr !== next) store.set({ ...state, ageGyr: next });
+  if (state.ageGyr !== next || state.epoch !== null)
+    store.set({ ...state, ageGyr: next, epoch: null });
 }
 
 /** The clock's Play button and slider, which runs along the axis in steps. */
@@ -138,6 +142,61 @@ function observedToggle(store: Pick<Store<ViewState>, 'get' | 'set'>) {
   };
 }
 
+/**
+ * Before the oldest light (#1954): the stages no light reaches us from, each modelled, with its
+ * temperature and sources. Picking one holds the clock at the oldest light and fills the view
+ * with that stage's glow; picking it again, or moving the clock, leaves it.
+ */
+function beforeLight(store: Pick<Store<ViewState>, 'get' | 'set'>, stop: () => void) {
+  const about = element('p', { class: 'cosmic-stage-about' });
+  const stages = element(
+    'div',
+    { class: 'cosmic-stages', role: 'group', 'aria-label': 'Stages before the oldest light' },
+    ...EARLY_STAGES.map((stage) => {
+      const button = element(
+        'button',
+        { type: 'button', 'data-stage': stage.id, 'aria-pressed': 'false' },
+        stage.label,
+      );
+      button.addEventListener('click', () => {
+        stop();
+        const state = store.get();
+        const epoch = state.epoch === stage.id ? null : stage.id;
+        store.set({ ...state, epoch, ageGyr: cosmicAgeParam(COSMIC_START) });
+      });
+      return button;
+    }),
+  );
+  const root = element(
+    'details',
+    { class: 'cosmic-before' },
+    element('summary', {}, 'Before the oldest light'),
+    element('p', { class: 'cosmic-modelled' }, ...citedText(MODELLED_NOTE)),
+    stages,
+    about,
+  );
+  let shown: string | null | undefined;
+  return {
+    root,
+    show(state: ViewState) {
+      if (state.epoch === shown) return;
+      shown = state.epoch;
+      const stage = state.epoch === null ? undefined : earlyStage(state.epoch);
+      if (stage) root.open = true;
+      about.hidden = stage === undefined;
+      about.replaceChildren(...(stage ? citedText(stage.about) : []));
+      for (const button of stages.querySelectorAll<HTMLElement>('[data-stage]'))
+        button.setAttribute('aria-pressed', String(button.dataset['stage'] === state.epoch));
+    },
+  };
+}
+
+/** The age in words, or the stage before the oldest light being shown (#1954). */
+export function clockWords(state: ViewState): string {
+  const stage = state.epoch === null ? undefined : earlyStage(state.epoch);
+  return stage ? stage.when : formatCosmicAge(ageOf(state));
+}
+
 /** A button for each mark, which goes to its age. */
 function markButtons(go: (ageGyr: number) => void): HTMLElement {
   return element(
@@ -196,6 +255,7 @@ export function mountCosmicClock(store: Pick<Store<ViewState>, 'get' | 'set'>): 
   const about = element('p', { class: 'cosmic-about' });
   const light = lightNote();
   const observed = observedToggle(store);
+  const before = beforeLight(store, stop);
   const marks = markButtons((ageGyr) => {
     stop();
     head = cosmicFraction(ageGyr);
@@ -210,6 +270,7 @@ export function mountCosmicClock(store: Pick<Store<ViewState>, 'get' | 'set'>): 
     ...light.root,
     observed.button,
     observed.note,
+    before.root,
   );
   transport.join(root);
   let shownMark: string | null = null;
@@ -222,6 +283,7 @@ export function mountCosmicClock(store: Pick<Store<ViewState>, 'get' | 'set'>): 
     transport.slider.setAttribute('aria-valuetext', `${words}: ${mark.label}`);
     light.show(age);
     observed.show(state, age);
+    before.show(state);
     if (mark.id !== shownMark) {
       shownMark = mark.id;
       about.replaceChildren(...citedText(mark.about));

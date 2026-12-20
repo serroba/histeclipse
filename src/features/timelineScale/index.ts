@@ -7,7 +7,6 @@
  */
 
 import { BODY_RADIUS } from '../../globe/bodyRadius';
-import { formatCosmicAge } from '../../deepTime/cosmicTime';
 import { isGalaxyView } from '../../state/slices/display';
 import type { Store } from '../../state/store';
 import { scaleOf } from '../../state/viewScale';
@@ -16,7 +15,7 @@ import { timelineShape } from '../../state/timelineShape';
 import type { Scale } from '../../astro/distanceScale';
 import { citedParagraph } from '../../ui/citedText';
 import { element } from '../../ui/dom';
-import { ageOf, mountCosmicClock } from './cosmicClock';
+import { clockWords, mountCosmicClock } from './cosmicClock';
 import './timelineScale.css';
 
 export interface TimelineScale {
@@ -67,7 +66,7 @@ export function mountTimelineScale(
       panel.dataset['shape'] = shape;
       hud.dataset['shape'] = shape;
       if (shape === 'cosmic') {
-        header.age.textContent = formatCosmicAge(ageOf(state));
+        header.age.textContent = clockWords(state);
         clock.render(state);
         return;
       }

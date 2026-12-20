@@ -40,7 +40,9 @@
 .cosmic-about,
 .cosmic-light,
 .cosmic-closer,
-.cosmic-observed-note {
+.cosmic-observed-note,
+.cosmic-modelled,
+.cosmic-stage-about {
   margin: 0;
   font-size: 13px;
   color: var(--ink-muted);
@@ -91,6 +93,34 @@
   border-color: var(--accent);
 }
 
+/* Before the oldest light (#1954): modelled stages, folded until asked for. */
+.cosmic-before {
+  display: grid;
+  gap: 6px;
+}
+
+.cosmic-before > summary {
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.cosmic-stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cosmic-stages button {
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+
+.cosmic-stages button[aria-pressed='true'] {
+  border-color: var(--accent);
+}
+
 /* Among the galaxies, the universe's age in place of the date. */
 .hud:not([data-shape='cosmic']) > .hud-cosmic {
   display: none;
@@ -136,7 +166,8 @@
       .cosmic-light,
       .cosmic-closer,
       .cosmic-observed,
-      .cosmic-observed-note
+      .cosmic-observed-note,
+      .cosmic-before
     ) {
     display: none;
   }

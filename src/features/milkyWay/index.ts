@@ -61,6 +61,7 @@ export const milkyWayFeature = feature({
     state.ageGyr,
     // …and as we observe them, on the past light cone (#1953).
     state.galaxies,
+    state.epoch,
   ],
   mount(context) {
     let picked: string | null = null;
