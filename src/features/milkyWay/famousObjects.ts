@@ -12,11 +12,13 @@
 
 import { TODAY, ageAtScale, comovingDistance } from '../../astro/expansion';
 import { LENSES } from './famousLenses';
+import { SHOWPIECES } from './famousShowpieces';
 import { STRUCTURES } from './famousStructures';
 import type { Target } from './galaxyViews';
 
 /** What it is, each drawn with its own marker and named in the legend. */
-export type FamousKind = 'black-hole' | 'quasar' | 'lens' | 'cluster' | 'structure';
+export type FamousKind =
+  'black-hole' | 'quasar' | 'lens' | 'cluster' | 'structure' | 'galaxy' | 'field';
 
 export const FAMOUS_KINDS: Readonly<Record<FamousKind, { label: string; meaning: string }>> = {
   'black-hole': {
@@ -41,6 +43,16 @@ export const FAMOUS_KINDS: Readonly<Record<FamousKind, { label: string; meaning:
     label: 'Larger structure',
     meaning:
       'A supercluster, wall or void: the web of galaxies at its largest. The dashed circle shows how far across it is, not its shape.',
+  },
+  galaxy: {
+    label: 'Galaxy or group',
+    meaning:
+      'A galaxy, or a few close together, famous for a shape that collisions or chance gave it.',
+  },
+  field: {
+    label: 'Deep field',
+    meaning:
+      'A tiny patch of sky looked at for days, full of galaxies at every distance. The marker stands for the whole line of sight.',
   },
 };
 
@@ -96,6 +108,7 @@ export const FAMOUS: readonly FamousObject[] = (
   [
     ...LENSES,
     ...STRUCTURES,
+    ...SHOWPIECES,
     {
       id: '3c-48',
       name: '3C 48',

@@ -229,3 +229,31 @@
   opacity: 0.9;
   pointer-events: none;
 }
+
+/* A galaxy or group: a tilted spiral's oval. */
+:is(.famous-pin, .famous-mark)[data-kind='galaxy'] {
+  --famous: #ffe08a;
+}
+
+.famous-pin[data-kind='galaxy']::before,
+.famous-mark[data-kind='galaxy'] {
+  width: 16px;
+  height: 9px;
+  margin-top: 3px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #fff 0 18%, var(--famous) 30%, transparent 72%);
+  transform: rotate(-25deg);
+}
+
+/* A deep field: a small square window on the sky. */
+:is(.famous-pin, .famous-mark)[data-kind='field'] {
+  --famous: #f2f2f2;
+}
+
+.famous-pin[data-kind='field']::before,
+.famous-mark[data-kind='field'] {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--famous);
+  transform: rotate(45deg);
+}
