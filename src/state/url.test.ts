@@ -70,9 +70,10 @@ describe('parseViewState', () => {
       cosmicScale: 'comoving',
     });
     expect(parseViewState(serializeViewState(state), NOW).state).toEqual(state);
+    // Without a landmark the age stays, for the universe's clock (#1950); the scale does not.
     expect(parseViewState('cosmos=../&ageGyr=1&cosmicScale=comoving', NOW).state).toMatchObject({
       cosmos: null,
-      ageGyr: null,
+      ageGyr: 1,
       cosmicScale: 'physical',
     });
     for (const ageGyr of [0.000371793928, 13.785923922115]) {

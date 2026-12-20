@@ -1,3 +1,4 @@
+import { TODAY } from '../../astro/expansion';
 import type { Matrix3 } from '../../astro/matrix';
 import { focusOf } from '../../globe/focus';
 import { cameraFromPosition } from '../../globe/geo';
@@ -74,7 +75,7 @@ export function outerLayer(context: SpaceContext): LayerFactory<Input> {
         return;
       }
       if (status === 'idle') void load();
-      scene?.draw(distance, key, turned);
+      scene?.draw(distance, key, turned, state.ageGyr ?? TODAY);
     });
     return {
       update(input) {
@@ -83,6 +84,8 @@ export function outerLayer(context: SpaceContext): LayerFactory<Input> {
         const leavingView =
           current !== undefined &&
           (current.state.view !== 'free' || focusOf(current.state) !== 'earth');
+        // The universe's clock moves space with no camera move: paint it again (#1950).
+        if (current && current.state.ageGyr !== input.state.ageGyr) host.requestRender();
         current = input;
         if (!input.available || previous === key) return;
         arrived = false;

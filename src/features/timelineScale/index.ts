@@ -1,19 +1,22 @@
 /**
  * The time follows the view's scale (#1916): the date and Earth's timeline beside a body, the
  * date alone out in the Solar System while something there moves with it, and among the
- * galaxies the universe's age in the header in place of the date. Rules in
- * `state/timelineShape.ts`; this marks the panel and the header, and stops a playing time that
- * goes out of sight, as nothing on screen could pause it then.
+ * galaxies the universe's age, in the header and on its own clock (#1950) in place of Earth's.
+ * Rules in `state/timelineShape.ts`; this marks the panel and the header, and stops a playing
+ * time that goes out of sight, as nothing on screen could pause it then.
  */
 
 import { BODY_RADIUS } from '../../globe/bodyRadius';
-import { TODAY } from '../../astro/expansion';
+import { formatCosmicAge } from '../../deepTime/cosmicTime';
+import { isGalaxyView } from '../../state/slices/display';
+import type { Store } from '../../state/store';
 import { scaleOf } from '../../state/viewScale';
 import { awayFromEarth, type ViewState } from '../../state/viewState';
 import { timelineShape } from '../../state/timelineShape';
 import type { Scale } from '../../astro/distanceScale';
 import { citedParagraph } from '../../ui/citedText';
 import { element } from '../../ui/dom';
+import { ageOf, mountCosmicClock } from './cosmicClock';
 import './timelineScale.css';
 
 export interface TimelineScale {
@@ -21,31 +24,36 @@ export interface TimelineScale {
   render(state: ViewState): void;
 }
 
-/** The universe's age, as the header gives it among the galaxies. */
-function cosmicAge(): HTMLElement {
-  const age = `${TODAY.toFixed(1)} billion years`;
+/** The universe's age, as the header gives it among the galaxies, and its line to write it. */
+function cosmicAge(): { root: HTMLElement; age: HTMLElement } {
+  const age = element('strong');
   const note = citedParagraph(
     'The age of the universe, as measured by the [Planck](planck2018Cosmology) satellite.',
   );
   note.className = 'hud-cosmic-note';
-  return element(
+  const root = element(
     'div',
     { class: 'hud-cosmic' },
-    element('p', { class: 'hud-cosmic-age' }, element('strong', {}, age), ' since the Big Bang'),
+    element('p', { class: 'hud-cosmic-age' }, age, ' since the Big Bang'),
     note,
   );
+  return { root, age };
 }
 
 /**
  * Shape `panel` and the header `hud` by the scale of each state rendered; `stop` stops the
- * years playing.
+ * years playing; the universe's clock keeps its age in `store`.
  */
 export function mountTimelineScale(
   panel: HTMLElement,
   hud: HTMLElement,
   stop: () => void,
+  store: Pick<Store<ViewState>, 'get' | 'set'>,
 ): TimelineScale {
-  hud.querySelector('.hud-when')?.after(cosmicAge());
+  const header = cosmicAge();
+  hud.querySelector('.hud-when')?.after(header.root);
+  const clock = mountCosmicClock(store);
+  panel.append(clock.root);
   let scale: Scale | null = null;
   return {
     render(state) {
@@ -58,6 +66,19 @@ export function mountTimelineScale(
       if (shape === 'none' || shape === 'cosmic') stop();
       panel.dataset['shape'] = shape;
       hud.dataset['shape'] = shape;
+      if (shape === 'cosmic') {
+        header.age.textContent = formatCosmicAge(ageOf(state));
+        clock.render(state);
+        return;
+      }
+      clock.stop();
+      // Back in among the stars the universe is today's again, unless Cosmic expansion, which
+      // keeps an age of its own, is open on one of its landmarks.
+      const ownAge = state.cosmos !== null && !isGalaxyView(state.cosmos);
+      if (state.ageGyr !== null && !ownAge)
+        queueMicrotask(() => {
+          store.set((now) => ({ ...now, ageGyr: null }));
+        });
     },
   };
 }

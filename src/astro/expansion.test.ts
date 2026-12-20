@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CMB_AGE, TODAY, HORIZON, expansionAt, comovingDistance } from './expansion';
+import { CMB_AGE, TODAY, HORIZON, ageAtScale, expansionAt, comovingDistance } from './expansion';
 import table from './expansion-v1.json' with { type: 'json' };
 
 /**
@@ -92,5 +92,18 @@ describe('comoving distance from a measured redshift', () => {
     for (const z of [-0.01, 1200, Number.NaN, Number.POSITIVE_INFINITY]) {
       expect(() => comovingDistance(z)).toThrow(RangeError);
     }
+  });
+});
+
+describe('ageAtScale (#1950)', () => {
+  it('inverts the scale factor the table gives at an age', () => {
+    for (const age of [0.001, 0.29, 3, 10])
+      expect(ageAtScale(expansionAt(age).scale)).toBeCloseTo(age, 6);
+  });
+
+  it('keeps to the table at its ends', () => {
+    expect(ageAtScale(2)).toBe(TODAY);
+    expect(ageAtScale(1e-6)).toBe(CMB_AGE);
+    expect(() => ageAtScale(0)).toThrow(RangeError);
   });
 });

@@ -1,5 +1,10 @@
 import { expect, globeRendered, test } from './support';
 
+// Phone size and touch, at one pixel per point: at a phone's density software WebGL draws the
+// feathers' Earth on four times the pixels, and on CI a frame took long enough that the cards'
+// clicks ran these walks out of their 30 s (as in birdJourney and feathers).
+test.use({ deviceScaleFactor: 1 });
+
 test('Follow Archaeopteryx across specimens and retrace both questions @mobile @acceptance', async ({
   page,
 }) => {

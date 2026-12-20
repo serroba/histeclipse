@@ -93,8 +93,16 @@ interface Layer {
 export interface GalaxyPoints {
   /** Hands over a population's positions, once, when it has loaded. */
   set(kind: Kind, cloud: Cloud): void;
-  /** Draws the populations `shown` over this frame, as `view` sees them at `rangeMly`. */
-  draw(view: Projection, rangeMly: number, shown: Readonly<Record<Kind, boolean>>): void;
+  /**
+   * Draws the populations `shown` over this frame, as `view` sees them at `rangeMly`, `formed`
+   * (0 to 1) as bright as the universe's clock allows (#1950).
+   */
+  draw(
+    view: Projection,
+    rangeMly: number,
+    formed: number,
+    shown: Readonly<Record<Kind, boolean>>,
+  ): void;
   dispose(): void;
 }
 
@@ -122,11 +130,12 @@ export function galaxyPoints(host: Pick<LayerHost, 'drawOver'>): GalaxyPoints {
       layers.set(kind, { points, uniforms });
       scene.add(points);
     },
-    draw(view, rangeMly, shown) {
+    draw(view, rangeMly, formed, shown) {
       let any = false;
       const size = pointSize(view.width, window.devicePixelRatio);
       for (const [kind, { points, uniforms }] of layers) {
-        points.visible = shown[kind];
+        points.visible = shown[kind] && formed > 0;
+        uniforms.opacity.value = OPACITY * formed;
         any ||= points.visible;
         uniforms.range.value = rangeMly;
         uniforms.pointSize.value = size;

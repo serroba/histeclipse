@@ -265,6 +265,7 @@ export function createGlobe(
     focus: options.focus,
     start: options.camera,
     tiled: limits !== null,
+    lessMotion: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
   });
 
   // The impacts and the shower playing on Earth (#314).

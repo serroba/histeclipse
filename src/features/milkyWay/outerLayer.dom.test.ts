@@ -2,6 +2,7 @@
 import { PerspectiveCamera } from 'three';
 import { expect, it, vi } from 'vitest';
 
+import { TODAY } from '../../astro/expansion';
 import { rotationZ } from '../../astro/matrix';
 import type { LayerHost } from '../../globe/layerHost';
 import { defaultViewState, type ViewState } from '../../state/viewState';
@@ -66,11 +67,11 @@ it('loads once on crossing the Milky Way, then draws from the live camera even b
   expect(create).toHaveBeenCalledOnce();
   expect(requestRender).toHaveBeenCalledOnce();
   frame(local);
-  expect(scene.draw).toHaveBeenCalledWith(local, null, turned);
+  expect(scene.draw).toHaveBeenCalledWith(local, null, turned, TODAY);
   frame(3);
   expect(scene.hide).toHaveBeenCalledOnce();
   frame(web);
-  expect(scene.draw).toHaveBeenLastCalledWith(web, null, turned);
+  expect(scene.draw).toHaveBeenLastCalledWith(web, null, turned, TODAY);
   expect(create).toHaveBeenCalledOnce();
   layer.dispose?.();
   frame(local);
@@ -93,9 +94,9 @@ it('glides once for a legacy survey link, holding the target until the return tr
   await vi.dynamicImportSettled();
   expect(changes).toEqual([]);
   frame(web);
-  expect(scene.draw).toHaveBeenCalledWith(web, key, turned);
+  expect(scene.draw).toHaveBeenCalledWith(web, key, turned, TODAY);
   frame(SURVEY);
-  expect(scene.draw).toHaveBeenLastCalledWith(SURVEY, null, turned);
+  expect(scene.draw).toHaveBeenLastCalledWith(SURVEY, null, turned, TODAY);
   expect(changes).toHaveLength(1);
   expect(changes[0]).toMatchObject({ cosmos: null, ageGyr: null, cosmicScale: 'physical' });
 });

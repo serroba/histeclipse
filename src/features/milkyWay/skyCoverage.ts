@@ -143,7 +143,8 @@ export function skyCoverage(
 ): {
   draw(ctx: Pen, view: Projection, distance: number, isolated: boolean): void;
   /** Draws the sampled galaxies on the GPU: on every frame, as the globe redraws under them. */
-  paint(view: Projection, distance: number, isolated: boolean): void;
+  /** `formed`, 0 to 1, fades the points with the universe's clock (#1950). */
+  paint(view: Projection, distance: number, isolated: boolean, formed?: number): void;
   dispose(): void;
 } {
   const { detail, title, status, deep, distant } = guide();
@@ -186,9 +187,9 @@ export function skyCoverage(
     invalidate,
   );
   return {
-    paint(view, distance, isolated) {
+    paint(view, distance, isolated, formed = 1) {
       const { here, far, range } = reach(distance, isolated);
-      points.draw(view, range, {
+      points.draw(view, range, formed, {
         field: here && !isolated,
         red: here && far,
         quasars: here && far,

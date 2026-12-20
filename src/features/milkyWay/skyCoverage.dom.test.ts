@@ -39,6 +39,8 @@ function setup() {
     width: 800,
     height: 600,
     matrix: new Matrix4(),
+    stretch: 1,
+    horizonMly: 46_186,
     project: (point: { x: number }) => ({ x: point.x === 0 ? 400 : 250, y: 300, scale: 2 }),
   };
   function draw(range = 1200, isolated = false) {
@@ -47,7 +49,7 @@ function setup() {
     layer.draw(pen as unknown as CanvasRenderingContext2D, view, distance, isolated);
   }
   /** Which populations the last frame drew, and which have been handed to the GPU. */
-  const shown = () => points.draw.mock.lastCall?.[2];
+  const shown = () => points.draw.mock.lastCall?.[3];
   const loaded = () => points.set.mock.calls.map(([kind]): Kind => kind);
   return {
     notes,
