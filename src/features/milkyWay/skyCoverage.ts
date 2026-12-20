@@ -52,7 +52,7 @@ function guide() {
         target: '_blank',
         rel: 'noopener noreferrer',
       },
-      'Selection, credits and survey limits ↗',
+      'DESI acknowledgements, selection and limits ↗',
     ),
   );
   return { detail, title, status, deep, distant };

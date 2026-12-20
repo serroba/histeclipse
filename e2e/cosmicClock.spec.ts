@@ -32,7 +32,9 @@ test('out at the cosmic web, the universe plays from its oldest light back to to
     await expect(header).toHaveText('370,000 years since the Big Bang');
     await expect(clock.locator('.cosmic-light')).toContainText('glows at about');
     await expect(
-      clock.locator('.cosmic-light').getByRole('link', { name: 'Planck' }),
+      clock
+        .locator('.cosmic-light')
+        .getByRole('link', { name: 'ESA/Planck and the Planck Collaboration' }),
     ).toBeVisible();
     await expect(clock.locator('.cosmic-closer')).toHaveText(/^Seen \d+ times closer/);
     await expect(page.locator('.space-marker.is-mercury')).toBeHidden();

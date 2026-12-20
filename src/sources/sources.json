@@ -573,7 +573,8 @@
   "bazavov2019Qcd": {
     "name": "Bazavov et al. 2019",
     "kind": "paper",
-    "url": "https://doi.org/10.1016/j.physletb.2019.05.013"
+    "url": "https://doi.org/10.1016/j.physletb.2019.05.013",
+    "licence": "CC BY 4.0"
   },
   "beaudet2020": {
     "name": "Beaudet et al. 2020",
@@ -1159,7 +1160,8 @@
   "bunker2023GNz11": {
     "name": "Bunker et al. 2023",
     "kind": "paper",
-    "url": "https://doi.org/10.1051/0004-6361/202346159"
+    "url": "https://doi.org/10.1051/0004-6361/202346159",
+    "licence": "CC BY 4.0"
   },
   "burgess2014": {
     "name": "Burgess, Bowring & Shen 2014",
@@ -1175,6 +1177,12 @@
     "name": "Burgess & Bowring 2015",
     "kind": "paper",
     "url": "https://doi.org/10.1126/sciadv.1500470"
+  },
+  "bvid": {
+    "name": "Bordeaux VLBI Image Database",
+    "kind": "catalogue",
+    "url": "https://bvid.astrophy.u-bordeaux.fr/",
+    "licence": "Reuse with acknowledgement"
   },
   "cabreira2016": {
     "name": "Cabreira et al. 2016",
@@ -1291,7 +1299,8 @@
   "carniani2024Z14": {
     "name": "Carniani et al. 2024",
     "kind": "paper",
-    "url": "https://doi.org/10.1038/s41586-024-07860-9"
+    "url": "https://doi.org/10.1038/s41586-024-07860-9",
+    "licence": "CC BY 4.0"
   },
   "caron2014": {
     "name": "Caron et al. 2014",
@@ -1425,6 +1434,17 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/0012-821X(96)00062-3",
     "licence": "© 1996 Elsevier Science B.V., all rights reserved; cited only"
+  },
+  "charityBlackbody": {
+    "name": "Charity, blackbody colours",
+    "kind": "dataset",
+    "url": "https://web.archive.org/web/20241228032851/http://www.vendian.org/mncharity/dir3/blackbody/UnstableURLs/bbr_color.html",
+    "licence": "None stated; used non-commercially with credit"
+  },
+  "charlot2020Icrf3": {
+    "name": "Charlot et al. 2020 · ICRF3",
+    "kind": "catalogue",
+    "url": "https://doi.org/10.1051/0004-6361/202038368"
   },
   "chatterjeeTemplin2007": {
     "name": "Chatterjee & Templin 2007",
@@ -2110,6 +2130,11 @@
     "name": "Doyle 2012",
     "kind": "paper",
     "url": "https://doi.org/10.1146/annurev-earth-042711-105313"
+  },
+  "draper1847": {
+    "name": "Draper 1847",
+    "kind": "paper",
+    "url": "https://doi.org/10.1080/14786444708647190"
   },
   "dressler1987": {
     "name": "Dressler et al. 1987, a streaming of galaxies",
@@ -3382,6 +3407,12 @@
     "name": "Helioviewer",
     "kind": "imagery",
     "url": "https://helioviewer.org/"
+  },
+  "helland2012Blackbody": {
+    "name": "Helland 2012",
+    "kind": "reference",
+    "url": "https://tannerhelland.com/2012/09/18/convert-temperature-rgb-algorithm-code.html",
+    "licence": "None stated; used non-commercially with credit"
   },
   "henehan2019": {
     "name": "Henehan et al. 2019",
@@ -6545,19 +6576,19 @@
     "url": "https://doi.org/10.1051/0004-6361/201833881"
   },
   "planck2018Cosmology": {
-    "name": "Planck Collaboration 2020",
+    "name": "Planck Collaboration 2020, cosmological parameters",
     "kind": "paper",
     "url": "https://doi.org/10.1051/0004-6361/201833910"
   },
   "planck2018Inflation": {
-    "name": "Planck Collaboration 2020",
+    "name": "Planck Collaboration 2020, constraints on inflation",
     "kind": "paper",
     "url": "https://doi.org/10.1051/0004-6361/201833887"
   },
   "planckSmicaMap": {
     "name": "ESA/Planck, SMICA microwave background map (PR3)",
     "kind": "dataset",
-    "url": "https://wiki.cosmos.esa.int/planck-legacy-archive/index.php/CMB_maps",
+    "url": "https://doi.org/10.26131/IRSA558",
     "licence": "None stated; used non-commercially with the credit Planck asks for"
   },
   "planetaryHealthCheck2026": {
@@ -7303,7 +7334,8 @@
   "schouws2025Jades": {
     "name": "Schouws et al. 2025",
     "kind": "paper",
-    "url": "https://doi.org/10.3847/1538-4357/adbf1b"
+    "url": "https://doi.org/10.3847/1538-4357/adbf1b",
+    "licence": "CC BY 4.0"
   },
   "schubert2018": {
     "name": "Schubert et al. 2018 (preprint)",
@@ -7640,6 +7672,11 @@
     "url": "https://doi.org/10.3897/fr.27.126410",
     "licence": "CC BY 4.0"
   },
+  "smoot1992Cobe": {
+    "name": "Smoot et al. 1992",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/186504"
+  },
   "soares2011": {
     "name": "Soares, Schultz & Horn 2011",
     "kind": "paper",
@@ -7856,6 +7893,11 @@
     "name": "Struck-Marcell & Higdon 1993, models of the Cartwheel",
     "kind": "paper",
     "url": "https://doi.org/10.1086/172811"
+  },
+  "stsciJwst5086": {
+    "name": "STScI, JWST programme 5086",
+    "kind": "reference",
+    "url": "https://www.stsci.edu/jwst/phase2-public/5086.pdf"
   },
   "stuiverPolach1977": {
     "name": "Stuiver & Polach 1977",
@@ -8198,6 +8240,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1088/2041-8205/751/2/L25"
   },
+  "venemans2020Quasar": {
+    "name": "Venemans et al. 2020",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/abc563"
+  },
   "verberkBilton2011": {
     "name": "Verberk & Bilton 2011",
     "kind": "paper",
@@ -8341,7 +8388,8 @@
   "wang2023Uncover": {
     "name": "Wang et al. 2023",
     "kind": "paper",
-    "url": "https://doi.org/10.3847/2041-8213/acfe07"
+    "url": "https://doi.org/10.3847/2041-8213/acfe07",
+    "licence": "CC BY 4.0"
   },
   "wangBecker2013": {
     "name": "Wang & Becker 2013",
@@ -8755,7 +8803,8 @@
   "zavala2024Ghz2": {
     "name": "Zavala et al. 2024",
     "kind": "paper",
-    "url": "https://doi.org/10.3847/2041-8213/ad8f38"
+    "url": "https://doi.org/10.3847/2041-8213/ad8f38",
+    "licence": "CC BY 4.0"
   },
   "zawaski2020": {
     "name": "Zawaski et al. 2020",

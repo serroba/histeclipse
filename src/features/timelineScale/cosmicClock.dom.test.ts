@@ -141,7 +141,7 @@ it('says what the sphere of the oldest light is, and how much closer the young u
   expect(closer?.hidden).toBe(true);
   button('Oldest light').click();
   expect(sphere?.textContent).toMatch(/glows at about/);
-  expect(sphere?.querySelector('a')?.textContent).toBe('Planck');
+  expect(sphere?.querySelector('a')?.textContent).toBe('ESA/Planck and the Planck Collaboration');
   expect(closer?.hidden).toBe(false);
   expect(closer?.textContent).toMatch(/^Seen \d+ times closer/);
 });

@@ -16,6 +16,8 @@ OUTPUT = Path(__file__).resolve().parents[1] / "src" / "astro" / "expansion-v1.j
 H0 = 67.66
 HUBBLE_TIME = 3.085677581491367e19 / H0 / (365.25 * 86400 * 1e9)  # Gyr
 MATTER = 0.3111
+# Photons at T₀ = 2.7255 K (Fixsen 2009) plus neutrinos at N_eff = 3.046, at h = 0.6766:
+# Ωγ h² = 2.47e-5, times 1 + 0.2271 N_eff, gives 9.14e-5.
 RADIATION = 0.0000914
 LAMBDA = 1 - MATTER - RADIATION
 LAST_SCATTERING_Z = 1089.8
@@ -50,7 +52,7 @@ def table():
         previous = scale
     return {
         "schemaVersion": 1,
-        "sources": ["planck2018Cosmology", "hogg1999Distances"],
+        "sources": ["planck2018Cosmology", "hogg1999Distances", "fixsen2009Cmb"],
         "h0KmPerSecPerMpc": H0,
         "omegaMatter": MATTER,
         "omegaRadiation": RADIATION,
