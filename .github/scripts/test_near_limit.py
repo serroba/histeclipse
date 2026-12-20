@@ -77,8 +77,8 @@ class NearLimitTest(unittest.TestCase):
         self.assertIn("over the last 1 CI runs on main (2)", body(runs, ""))
 
     def test_titles_cannot_break_the_table_or_link(self):
-        text = body([self.run_of(1, test("a | [b](x) <c>", 29_000))], "")
-        self.assertIn("a &#124; &#91;b&#93;(x) &#60;c&#62;", text)
+        text = body([self.run_of(1, test("a | [b] `c` <d>", 29_000))], "")
+        self.assertIn("a &#124; &#91;b&#93; &#96;c&#96; &#60;d&#62;", text)
 
 
 if __name__ == "__main__":
