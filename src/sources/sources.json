@@ -258,6 +258,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.1241089"
   },
+  "amram1998Cartwheel": {
+    "name": "Amram et al. 1998, the Cartwheel in Hα",
+    "kind": "paper",
+    "url": "https://ui.adsabs.harvard.edu/abs/1998A&A...330..881A"
+  },
   "amson2018": {
     "name": "Amson et al. 2018",
     "kind": "paper",
@@ -315,6 +320,17 @@
     "kind": "imagery",
     "url": "https://images.nasa.gov/details/as08-14-2383",
     "licence": "NASA, public domain"
+  },
+  "appleton2006Quintet": {
+    "name": "Appleton et al. 2006, the Quintet’s shock in hydrogen",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/502646"
+  },
+  "appleton2023Quintet": {
+    "name": "Appleton et al. 2023, the Quintet with JWST and ALMA",
+    "kind": "paper",
+    "url": "https://doi.org/10.3847/1538-4357/accc2a",
+    "licence": "CC BY 4.0"
   },
   "ar6AnnexIII": {
     "name": "IPCC AR6 WG1 Annex III extended data",
@@ -570,6 +586,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41598-017-05753-8",
     "licence": "CC BY 4.0"
+  },
+  "beckwith2006Hudf": {
+    "name": "Beckwith et al. 2006, the Hubble Ultra Deep Field",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/507302"
   },
   "bekaert2020": {
     "name": "Bekaert et al. 2020",
@@ -903,6 +924,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.2110/sepmcsp.11"
   },
+  "bouwens2011Udfj": {
+    "name": "Bouwens et al. 2011, a candidate at z ≈ 10",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nature09717"
+  },
   "bova2021": {
     "name": "Bova et al. 2021",
     "kind": "paper",
@@ -934,6 +960,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1111/sed.12738",
     "licence": "CC BY 4.0 (the PDF prints CC BY with no version; 4.0 per Crossref)"
+  },
+  "brammer2013Udfj": {
+    "name": "Brammer et al. 2013, a line from UDFj-39546284?",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/2041-8205/765/1/L2"
   },
   "brasier1994": {
     "name": "Brasier, Cowie & Taylor 1994",
@@ -1043,6 +1074,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1371/journal.pone.0221387",
     "licence": "CC BY 4.0"
+  },
+  "brosch2013Hoag": {
+    "name": "Brosch et al. 2013, hydrogen in Hoag’s Object",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/stt1348"
   },
   "brown2015": {
     "name": "Brown et al. 2015, GEOMAGIA50.v3",
@@ -1563,6 +1599,11 @@
     "url": "https://doi.org/10.1093/sysbio/syaf063",
     "licence": "CC BY 4.0"
   },
+  "coe2006Hudf": {
+    "name": "Coe et al. 2006, galaxies in the Ultra Deep Field",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/505530"
+  },
   "coe2010A1689": {
     "name": "Coe et al. 2010, Abell 1689’s mass map",
     "kind": "paper",
@@ -1709,6 +1750,11 @@
     "name": "Ćuk & Stewart 2012",
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.1225542"
+  },
+  "curtisLake2023": {
+    "name": "Curtis-Lake et al. 2023, four galaxies beyond z = 10",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41550-023-01918-w"
   },
   "curtisLake2023Jades": {
     "name": "Curtis-Lake et al. 2023",
@@ -2221,6 +2267,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.epsl.2011.02.004"
   },
+  "ellis2013Udf12": {
+    "name": "Ellis et al. 2013, the 2012 Ultra Deep Field",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/2041-8205/763/1/L7"
+  },
   "elpmpp02": {
     "name": "ELP/MPP02",
     "kind": "model",
@@ -2496,6 +2547,11 @@
     "name": "Fielding et al. 2019",
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41467-018-07934-z"
+  },
+  "finkelman2011Hoag": {
+    "name": "Finkelman et al. 2011, cold accretion in Hoag’s Object",
+    "kind": "paper",
+    "url": "https://doi.org/10.1111/j.1365-2966.2011.19601.x"
   },
   "finnegan2011": {
     "name": "Finnegan et al. 2011",
@@ -3336,6 +3392,16 @@
     "kind": "paper",
     "url": "https://doi.org/10.5194/sd-33-129-2024",
     "licence": "CC BY 4.0"
+  },
+  "hickson1992": {
+    "name": "Hickson et al. 1992, compact groups of galaxies",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/171932"
+  },
+  "higdon1996Cartwheel": {
+    "name": "Higdon 1996, hydrogen in the Cartwheel",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/177599"
   },
   "hipparcos": {
     "name": "Hipparcos",
@@ -5230,6 +5296,11 @@
     "kind": "imagery",
     "url": "https://astrogeology.usgs.gov/search/map/mars_mgs_mola_global_color_shaded_relief_463m",
     "licence": "NASA/USGS, public domain"
+  },
+  "moles1997Quintet": {
+    "name": "Moles, Sulentic & Márquez 1997, Stephan’s Quintet",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/310817"
   },
   "molnar2021": {
     "name": "Molnar et al. 2021",
@@ -7209,6 +7280,11 @@
     "url": "https://doi.org/10.1038/s41586-023-05936-6",
     "licence": "CC BY 4.0 (its MBARI photographs excepted)"
   },
+  "schweizer1987Hoag": {
+    "name": "Schweizer et al. 1987, Hoag’s Object",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/165562"
+  },
   "scienceMuseumHerschel": {
     "name": "Science Museum Group: the 40-foot’s mirror",
     "kind": "reference",
@@ -7640,6 +7716,11 @@
     "url": "https://archive.org/details/cu31924012131458",
     "licence": "Public domain"
   },
+  "stephan1877": {
+    "name": "Stephan 1877, new nebulae from Marseille",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/37.6.334"
+  },
   "stern2015": {
     "name": "Stern et al. 2015",
     "kind": "paper",
@@ -7728,10 +7809,20 @@
     "licence": "CC BY-NC-ND 4.0",
     "nonCommercial": true
   },
+  "struckMarcellHigdon1993": {
+    "name": "Struck-Marcell & Higdon 1993, models of the Cartwheel",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/172811"
+  },
   "stuiverPolach1977": {
     "name": "Stuiver & Polach 1977",
     "kind": "paper",
     "url": "https://doi.org/10.1017/S0033822200003672"
+  },
+  "sulentic2001Quintet": {
+    "name": "Sulentic et al. 2001, Stephan’s Quintet",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/324455"
   },
   "sumnerBeukes2006": {
     "name": "Sumner & Beukes 2006",
