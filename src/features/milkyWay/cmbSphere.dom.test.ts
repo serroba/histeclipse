@@ -1,12 +1,11 @@
 // @vitest-environment happy-dom
 import {
-  BackSide,
   type Color,
-  FrontSide,
   Matrix4,
   Texture,
   TextureLoader,
   type Mesh,
+  FrontSide,
   type ShaderMaterial,
   Vector3,
 } from 'three';
@@ -50,14 +49,14 @@ afterEach(() => {
 
 it('fetches its map the first time it is drawn, once, and draws once it has come', () => {
   const { load, drawOver, requestRender, sphere, view, loaded } = setup();
-  sphere.draw(view(1), 22_000, TODAY);
-  sphere.draw(view(1), 22_000, TODAY);
+  sphere.draw(view(1), LAST_SCATTERING_MLY * 3, TODAY);
+  sphere.draw(view(1), LAST_SCATTERING_MLY * 3, TODAY);
   expect(load).toHaveBeenCalledOnce();
   expect(load.mock.lastCall?.[0]).toBe(`/base/${CMB_TEXTURE}`);
   expect(drawOver).not.toHaveBeenCalled();
   loaded();
   expect(requestRender).toHaveBeenCalledOnce();
-  sphere.draw(view(1), 22_000, TODAY);
+  sphere.draw(view(1), LAST_SCATTERING_MLY * 3, TODAY);
   expect(drawOver).toHaveBeenCalledOnce();
   expect(drawOver.mock.lastCall?.[1].projectionMatrix.equals(view(1).matrix)).toBe(true);
   sphere.dispose();
@@ -74,18 +73,21 @@ it('glows orange as the light is set free, and is a veil in made-up colours toda
   const tint = early?.['tint']?.value as Color;
   expect(tint.r).toBe(1);
   expect(tint.b).toBeLessThan(tint.g);
-  sphere.draw(view(1), 22_000, TODAY);
+  sphere.draw(view(1), LAST_SCATTERING_MLY * 3, TODAY);
   expect(material()?.uniforms['glow']?.value).toBe(0);
   expect(material()?.uniforms['opacity']?.value).toBeCloseTo(cmbOpacity(TODAY));
   expect(cmbOpacity(TODAY)).toBeLessThan(0.2);
 });
 
-it('shows its far side from inside it and its near side from outside', () => {
-  const { sphere, view, material, loaded } = setup();
+it('is drawn only from outside, fading as the camera comes near it', () => {
+  const { sphere, view, drawOver, material, loaded } = setup();
   sphere.draw(view(1), 1, TODAY);
   loaded();
   sphere.draw(view(1), LAST_SCATTERING_MLY / 2, TODAY);
-  expect(material()?.side).toBe(BackSide);
-  sphere.draw(view(0.25), LAST_SCATTERING_MLY / 2, TODAY);
+  expect(drawOver).not.toHaveBeenCalled();
+  sphere.draw(view(1), LAST_SCATTERING_MLY * 1.25, COSMIC_START);
+  expect(material()?.uniforms['opacity']?.value).toBeCloseTo(0.5);
   expect(material()?.side).toBe(FrontSide);
+  sphere.draw(view(0.25), LAST_SCATTERING_MLY / 2, COSMIC_START);
+  expect(material()?.uniforms['opacity']?.value).toBe(1);
 });

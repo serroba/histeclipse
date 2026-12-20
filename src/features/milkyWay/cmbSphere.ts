@@ -7,11 +7,14 @@
  * part in 100,000 shown far stronger; the glow reddens and fades as space stretches the light,
  * and below the Draper point the dark ages begin. From then the map is drawn in made-up colours,
  * warm red, cool blue, as the microwaves it has become can't be seen. Once the galaxies light up
- * it thins to a veil at the edge, so they show through.
+ * it thins to a veil, so they show through.
+ *
+ * It is drawn only from outside, fading as the camera nears it: from inside, as today's view from
+ * Earth is, it would cover the whole screen, a faint veil not worth a full-screen pass each frame,
+ * which stalled software-drawn frames on CI.
  */
 
 import {
-  BackSide,
   Camera,
   Color,
   FrontSide,
@@ -36,8 +39,10 @@ export const CMB_TEXTURE = 'textures/cmb-planck.webp';
 export const LAST_SCATTERING_MLY = expansionAt(CMB_AGE).comoving * 1000;
 /** How much stronger than the eye would see them its ripples are drawn while it glows. */
 const RIPPLE_STRENGTH = 0.45;
-/** What is left of the sphere once the galaxies have lit up: a veil at the edge. */
+/** What is left of the sphere once the galaxies have lit up: a veil. */
 const VEIL = 0.14;
+/** The sphere fades out as the camera comes within this fraction of its radius of its surface. */
+const APPROACH = 0.5;
 
 const vertexShader = /* glsl */ `
 uniform float radius;
@@ -117,6 +122,7 @@ export function cmbSphere(
     transparent: true,
     depthTest: false,
     depthWrite: false,
+    side: FrontSide,
   });
   const geometry = new SphereGeometry(1, 96, 48);
   const sphere = new Mesh(geometry, material);
@@ -137,9 +143,10 @@ export function cmbSphere(
       const glow = cmbGlow(ageGyr);
       uniforms.glow.value = glow;
       uniforms.tint.value.setRGB(...blackbodyColour(cmbTemperature(ageGyr)));
-      uniforms.opacity.value = cmbOpacity(ageGyr);
-      // From inside, its far side faces us; from outside, its near side.
-      material.side = cameraMly < LAST_SCATTERING_MLY * view.stretch ? BackSide : FrontSide;
+      const out = cameraMly / (LAST_SCATTERING_MLY * view.stretch) - 1;
+      const near = Math.min(1, Math.max(0, out / APPROACH));
+      if (near === 0) return;
+      uniforms.opacity.value = cmbOpacity(ageGyr) * near;
       camera.projectionMatrix.copy(view.matrix);
       camera.projectionMatrixInverse.copy(view.matrix).invert();
       host.drawOver(scene, camera);
