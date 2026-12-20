@@ -14,7 +14,7 @@ import { FAMOUS, FAMOUS_KINDS, famousKey, type FamousObject } from './famousObje
 
 function passage(item: FamousObject): Passage {
   const estimates = (item.estimates ?? []).flatMap(({ quantity, values }) => [
-    `${quantity}, as papers differ:`,
+    `${quantity}, as estimates differ:`,
     ...values.map((estimate) => `${estimate.value}, ${estimate.method} (${estimate.source}).`),
   ]);
   const cited = [

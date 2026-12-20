@@ -8,6 +8,7 @@ import { equatorial, type Projection } from '../../globe/galaxyProjection';
 import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
 import './famousSky.css';
+import { lensDrawing } from './lensDrawing';
 import {
   FAMOUS,
   FAMOUS_KINDS,
@@ -26,14 +27,29 @@ function billions(gyr: number): string {
   return gyr.toLocaleString('en-US', { maximumSignificantDigits: 2 });
 }
 
+/** When its light set out, and how far it is now. */
+function howFar(item: Pick<FamousObject, 'redshift'>): string {
+  const distance = famousDistanceMly(item) / 1000;
+  return `set out ${billions(lookbackGyr(item))} billion years ago. Space has stretched since, so it is now about ${billions(distance)} billion light-years away.`;
+}
+
+/** For a lens: the drawing of its images, and how far behind it lies what it bends. */
+function lensed(item: FamousObject): HTMLElement[] {
+  if (!item.lensed) return [];
+  const { name, shape } = item.lensed;
+  return [
+    lensDrawing(shape, name),
+    element('p', {}, `The light of ${name}, behind it, ${howFar(item.lensed)}`),
+  ];
+}
+
 /** Its card: the question it answers, what it is, how far, the figures papers disagree on. */
 function famousCard(item: FamousObject): HTMLElement {
-  const distance = famousDistanceMly(item) / 1000;
   const estimates = (item.estimates ?? []).map(({ quantity, values }) =>
     element(
       'div',
       { class: 'famous-estimates' },
-      element('p', {}, element('strong', {}, quantity), ': papers differ.'),
+      element('p', {}, element('strong', {}, quantity), ': estimates differ.'),
       element(
         'ul',
         {},
@@ -57,11 +73,8 @@ function famousCard(item: FamousObject): HTMLElement {
     element('p', { class: 'famous-kind', 'data-kind': item.kind }, FAMOUS_KINDS[item.kind].label),
     element('p', { class: 'famous-question' }, item.question),
     element('p', {}, ...citedText(item.story)),
-    element(
-      'p',
-      {},
-      `Its light set out ${billions(lookbackGyr(item))} billion years ago. Space has stretched since, so it is now about ${billions(distance)} billion light-years away.`,
-    ),
+    element('p', {}, `${item.lensed ? 'The lens’s own light' : 'Its light'} ${howFar(item)}`),
+    ...lensed(item),
     ...estimates,
     element(
       'p',
@@ -77,7 +90,7 @@ function famousCard(item: FamousObject): HTMLElement {
       element(
         'p',
         {},
-        `Sky position (J2000) at right ascension ${item.ra.toFixed(3)}°, declination ${item.dec.toFixed(3)}°; redshift ${String(item.redshift)}. Its distance today is the redshift turned into a distance by this site’s expansion model, as the survey’s galaxies are placed.`,
+        `Sky position (J2000) at right ascension ${item.ra.toFixed(3)}°, declination ${item.dec.toFixed(3)}°; redshift ${String(item.redshift)}${item.lensed ? `, and ${String(item.lensed.redshift)} for ${item.lensed.name}` : ''}. Its distance today is the redshift turned into a distance by this site’s expansion model, as the survey’s galaxies are placed.`,
       ),
     ),
   );

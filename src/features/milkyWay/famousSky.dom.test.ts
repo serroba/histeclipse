@@ -134,4 +134,20 @@ describe('famous objects on the sky', () => {
     expect(items).toHaveLength(count);
     for (const item of items) expect(item.querySelector('a.cite')).not.toBeNull();
   });
+
+  it('draws how a lens’s images lie, says it is a drawing, and how far behind the bent light is', () => {
+    const lenses = FAMOUS.filter((item) => item.lensed);
+    expect(lenses.length).toBeGreaterThan(0);
+    for (const lens of lenses) {
+      const { notes, sky } = fixture();
+      sky.show(famousKey(lens));
+      const drawing = notes.querySelector('.lens-drawing');
+      expect(drawing?.getAttribute('data-shape'), lens.id).toBe(lens.lensed?.shape);
+      expect(drawing?.querySelector('svg')?.getAttribute('role')).toBe('img');
+      expect(drawing?.querySelector('figcaption')?.textContent).toContain('not a photo');
+      const card = notes.querySelector('.famous-card')?.textContent ?? '';
+      expect(card).toContain('The lens’s own light set out');
+      expect(card).toContain(`The light of ${lens.lensed?.name ?? ''}, behind it, set out`);
+    }
+  });
 });

@@ -74,6 +74,7 @@
   "heasarcCgro": "maker's web page or document",
   "helioviewer": "image or texture",
   "hipparcos": "catalogue published by ESA in 1997 in print and on CD-ROM, without a DOI",
+  "huchra1985EinsteinCross": "journal article from 1985 (AJ), published without a DOI; linked on NASA ADS",
   "hulbertMacFadden1991": "American Museum Novitates 3000 (1991), with no DOI; linked to the AMNH Digital Library copy.",
   "humanAdmixture": "this site's own data",
   "humanFinds": "this site's own data",
@@ -248,5 +249,6 @@
   "wikimediaCommons": "image or texture",
   "wolpoff2006": "A PaleoAnthropology paper (2006), published without a DOI; linked to its page at the journal.",
   "xinhangWikidata": "Wikidata item",
-  "yaleBrightStar": "catalogue from 1991, distributed by CDS without a DOI"
+  "yaleBrightStar": "catalogue from 1991, distributed by CDS without a DOI",
+  "yee1988EinsteinCross": "journal article from 1988 (AJ), published without a DOI; linked on NASA ADS"
 }
