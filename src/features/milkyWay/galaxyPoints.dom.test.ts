@@ -25,6 +25,8 @@ function setup() {
     height: 600,
     matrix: new Matrix4().makeScale(2, 3, 4),
     eye: new Vector3(),
+    stretch: 1,
+    horizonMly: 46_186,
     project: () => null,
   };
   const drawn = () => {
@@ -39,12 +41,12 @@ const uniforms = (p: Points | undefined) => (p?.material as ShaderMaterial).unif
 
 it('draws nothing over the frame until a shown cloud has loaded', () => {
   const { drawOver, layer, view } = setup();
-  layer.draw(view, 500, () => 1);
+  layer.draw(view, 500, 1, () => 1);
   expect(drawOver).not.toHaveBeenCalled();
   layer.put('0/0', cloud(2));
-  layer.draw(view, 500, () => 0);
+  layer.draw(view, 500, 1, () => 0);
   expect(drawOver).not.toHaveBeenCalled();
-  layer.draw(view, 500, (key) => (key === '0/0' ? 1 : 0));
+  layer.draw(view, 500, 1, (key) => (key === '0/0' ? 1 : 0));
   expect(drawOver).toHaveBeenCalledOnce();
 });
 
@@ -54,7 +56,7 @@ it('carries the view’s matrix, the range and each cloud’s fade to the GPU ea
   layer.put('1/4', cloud(4));
   layer.put('local', cloud(5));
   expect(layer.count).toBe(9);
-  layer.draw(view, 1234, (key) => (key === 'local' ? 1 : key === '1/4' ? 0.5 : 0));
+  layer.draw(view, 1234, 1, (key) => (key === 'local' ? 1 : key === '1/4' ? 0.5 : 0));
   const camera = drawOver.mock.lastCall?.[1];
   expect(camera?.projectionMatrix.equals(view.matrix)).toBe(true);
   const points = drawn();
@@ -73,14 +75,23 @@ it('carries the view’s matrix, the range and each cloud’s fade to the GPU ea
   expect(layer.count).toBe(5);
   layer.dispose();
   expect(layer.count).toBe(0);
-  layer.draw(view, 1234, () => 1);
+  layer.draw(view, 1234, 1, () => 1);
+  expect(drawOver).toHaveBeenCalledOnce();
+});
+
+it('fades with the universe’s clock, and draws nothing before the galaxies formed (#1950)', () => {
+  const { drawOver, layer, view, drawn } = setup();
+  layer.put('local', cloud(3));
+  layer.draw(view, 500, 0.5, () => 1);
+  expect(uniforms(drawn()[0])['opacity']?.value).toBeCloseTo(0.225);
+  layer.draw(view, 500, 0, () => 1);
   expect(drawOver).toHaveBeenCalledOnce();
 });
 
 it('colours each population apart, in the order of the tiles’ kinds', () => {
   const { layer, view, drawn } = setup();
   layer.put('local', cloud(1));
-  layer.draw(view, 1, () => 1);
+  layer.draw(view, 1, 1, () => 1);
   const colours = uniforms(drawn()[0])['colours']?.value as Color[];
   expect(colours.map((c) => c.getHex(LinearSRGBColorSpace))).toEqual([
     0x87bedf, 0xe8a18d, 0x8fd3b6, 0xbc9af5,
@@ -91,7 +102,7 @@ it('dims each point as the crowd shrinks on screen, to a floor', () => {
   const { layer, view, drawn } = setup();
   layer.put('local', cloud(1));
   const opacity = (range: number) => {
-    layer.draw(view, range, () => 1);
+    layer.draw(view, range, 1, () => 1);
     return uniforms(drawn()[0])['opacity']?.value as number;
   };
   const near = opacity(6000);

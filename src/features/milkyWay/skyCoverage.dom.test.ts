@@ -54,6 +54,8 @@ function setup() {
     height: 600,
     matrix: new Matrix4(),
     eye: new Vector3(),
+    stretch: 1,
+    horizonMly: 46_186,
     project: (point: { x: number }) => ({ x: point.x === 0 ? 400 : 250, y: 300, scale: 2 }),
   };
   function draw(range = 1200, isolated = false) {
@@ -63,7 +65,7 @@ function setup() {
   }
   /** How the last frame drew the nearby galaxies and a DESI tile, and what reached the GPU. */
   const shown = () => {
-    const opacity = points.draw.mock.lastCall?.[2];
+    const opacity = points.draw.mock.lastCall?.[3];
     return { local: opacity?.('local'), tile: opacity?.('1/3') };
   };
   const loaded = () => points.put.mock.calls.map(([key]) => key);

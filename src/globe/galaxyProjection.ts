@@ -1,4 +1,5 @@
 import { Matrix4, Vector3, Vector4 } from 'three';
+import { TODAY, expansionAt } from '../astro/expansion';
 import type { LayerCore } from './layerHost';
 
 export const KM_PER_MLY = 9_460_730_472_580.8e6;
@@ -16,9 +17,14 @@ export function equatorial(ra: number, dec: number, distance: number): Vector3 {
 
 /** Use the globe's exact transform and perspective, including its off-centre mobile viewport.
  * Keep coordinates in doubles until the last division. We need only x, y and depth in front
- * of the eye, so these points don't share Earth's depth buffer or clipping planes. */
+ * of the eye, so these points don't share Earth's depth buffer or clipping planes.
+ *
+ * At `ageGyr` after the Big Bang (#1950) space had stretched less: catalogue positions, today's
+ * distances from Earth, are drawn that much nearer it, the expansion model's scale factor then.
+ * Sizes on screen (`scale`) stay in today's units, as galaxies hold together while space grows. */
 export function projection(
   host: Pick<LayerCore, 'camera' | 'container' | 'spaceToScene'>,
+  ageGyr: number = TODAY,
 ): Projection | null {
   const { camera, container } = host;
   const scene = host.spaceToScene();
@@ -29,9 +35,12 @@ export function projection(
     new Vector3(...scene([0, KM_PER_MLY, 0])),
     new Vector3(...scene([0, 0, KM_PER_MLY])),
   );
+  const epoch = expansionAt(ageGyr);
+  const stretch = epoch.scale;
   const matrix = new Matrix4()
     .multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
-    .multiply(basis);
+    .multiply(basis)
+    .scale(new Vector3(stretch, stretch, stretch));
   const position = new Vector4();
   const focal = (height * camera.projectionMatrix.elements[5] * basis.getMaxScaleOnAxis()) / 2;
   function project({ x, y, z }: Vector3) {
@@ -43,16 +52,20 @@ export function projection(
       scale: focal / position.w,
     };
   }
-  // Where the camera is, in the same millions of light-years from Earth.
-  const eye = camera.position.clone().applyMatrix4(basis.clone().invert());
-  return { project, width, height, matrix, eye };
+  // Where the camera is, in the catalogue's millions of light-years from Earth: stretched back.
+  const eye = camera.position.clone().applyMatrix4(basis.clone().invert()).divideScalar(stretch);
+  return { project, width, height, matrix, eye, stretch, horizonMly: epoch.horizon * 1000 };
 }
 
 export interface Projection {
   width: number;
   height: number;
   matrix: Matrix4;
-  /** The camera's position, in millions of light-years from Earth. */
+  /** The camera's position, in the catalogue's millions of light-years from Earth. */
   eye: Vector3;
+  /** How much smaller than today space was at the age drawn: 1 today. */
+  stretch: number;
+  /** How far light could have come since the Big Bang at that age, Mly: the horizon then. */
+  horizonMly: number;
   project(point: Vector3): { x: number; y: number; scale: number } | null;
 }

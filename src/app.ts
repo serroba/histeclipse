@@ -464,7 +464,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
       ...telescopeList.elements,
     ],
   });
-  const timelineScale = mountTimelineScale(bottom, hud, years.stop);
+  const timelineScale = mountTimelineScale(bottom, hud, years.stop, store);
   mountDiscover(welcome.root, store, opener);
   parsed.warnings.forEach((warning) => {
     notify(warning);

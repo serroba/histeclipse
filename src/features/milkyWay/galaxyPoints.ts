@@ -117,9 +117,10 @@ export interface GalaxyPoints {
   readonly count: number;
   /**
    * Draws the clouds over this frame as `view` sees them at `rangeMly`, each at the opacity
-   * `shown` gives it, from 0 (not drawn) to 1.
+   * `shown` gives it, from 0 (not drawn) to 1, all `formed` (0 to 1) as bright as the universe's
+   * clock allows (#1950).
    */
-  draw(view: Projection, rangeMly: number, shown: (key: string) => number): void;
+  draw(view: Projection, rangeMly: number, formed: number, shown: (key: string) => number): void;
   dispose(): void;
 }
 
@@ -158,12 +159,12 @@ export function galaxyPoints(host: Pick<LayerHost, 'drawOver'>): GalaxyPoints {
     get count() {
       return count;
     },
-    draw(view, rangeMly, shown) {
+    draw(view, rangeMly, formed, shown) {
       let any = false;
       const size = pointSize(view.width, window.devicePixelRatio);
       const dim = crowding(rangeMly);
       for (const [key, { points, uniforms }] of layers) {
-        const opacity = shown(key);
+        const opacity = shown(key) * formed;
         points.visible = opacity > 0;
         any ||= points.visible;
         uniforms.range.value = rangeMly;

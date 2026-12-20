@@ -84,7 +84,8 @@ export function onScreen(view: Projection, centre: Vector3, radius: number): num
   if (away <= radius) return Infinity;
   const p = view.project(centre);
   if (!p) return 0;
-  const r = radius * p.scale;
+  // `scale` is in today's units: a cell, like space, was smaller by the stretch.
+  const r = radius * p.scale * view.stretch;
   const inside = p.x > -r && p.x < view.width + r && p.y > -r && p.y < view.height + r;
   return inside ? r : 0;
 }

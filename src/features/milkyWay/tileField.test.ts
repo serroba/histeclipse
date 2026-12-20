@@ -66,6 +66,8 @@ function setup(width = 1000, levelOne = [chunk(0, 100), chunk(4, 100)]) {
     height: 600,
     matrix: new Matrix4(),
     eye: new Vector3(0, 0, 1e9),
+    stretch: 1,
+    horizonMly: 46_186,
     project: (p) => (p.y > 0 ? { x: width / 2, y: 300, scale: 1 } : null),
   };
   return { field, points, held, drop, invalidate, view };
@@ -173,6 +175,8 @@ it('bounds a cell and sizes it on screen, whole when the eye is inside it', () =
     height: 600,
     matrix: new Matrix4(),
     eye: new Vector3(),
+    stretch: 1,
+    horizonMly: 46_186,
     project: () => ({ x: 400, y: 300, scale: 0.5 }),
   };
   expect(onScreen(view, centre, radius)).toBe(Infinity);

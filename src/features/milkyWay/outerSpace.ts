@@ -1,4 +1,5 @@
 import { retryUniverse } from '../../data/scientificSources';
+import { galaxiesShown } from '../../deepTime/cosmicTime';
 import type { Matrix3 } from '../../astro/matrix';
 import { equatorial, projection, type Projection } from '../../globe/galaxyProjection';
 import type { LayerHost } from '../../globe/layerHost';
@@ -125,7 +126,7 @@ function surface(host: LayerHost) {
     ctx?.clearRect(0, 0, width, height);
     return ctx;
   }
-  return { root, notes, nearby, survey, invalidate, frame, begin };
+  return { root, canvas, notes, nearby, survey, invalidate, frame, begin };
 }
 
 function focusCamera(context: SpaceContext, width: number, item: Neighbour, turned: Matrix3) {
@@ -157,16 +158,15 @@ function chooseLandmark(survey: HTMLElement, select: Select, focus: (item: Neigh
 
 /** A transparent paint pass on the same moving camera. Pointer, pinch, wheel and keyboard
  * navigation remain with the globe. Only the names and the inspector receive input. */
-export function outerSpace(
-  host: LayerHost,
-  context: SpaceContext,
-  select: Select,
-): {
-  draw(distance: number, key: string | null, orientation: Matrix3): void;
+interface OuterSpace {
+  /** Draw for a camera `distance` away, `ageGyr` after the Big Bang (#1950). */
+  draw(distance: number, key: string | null, orientation: Matrix3, ageGyr: number): void;
   hide(): void;
   dispose(): void;
-} {
-  const { root, notes, nearby, survey, invalidate, frame, begin } = surface(host);
+}
+
+export function outerSpace(host: LayerHost, context: SpaceContext, select: Select): OuterSpace {
+  const { root, canvas, notes, nearby, survey, invalidate, frame, begin } = surface(host);
   const points = galaxyPoints(host);
   const coverage = skyCoverage(notes, context.fetchJson, invalidate, root, points, frame);
   let turned: Matrix3;
@@ -193,9 +193,12 @@ export function outerSpace(
     invalidate();
   }
   return {
-    draw(distance: number, key: string | null, orientation: Matrix3) {
+    draw(distance: number, key: string | null, orientation: Matrix3, ageGyr: number) {
       turned = orientation;
-      const view = projection(host);
+      const view = projection(host, ageGyr);
+      // Today's galaxies fade before they formed (#1950); by style object, as the CSP asks.
+      const formed = galaxiesShown(ageGyr);
+      canvas.style.opacity = String(formed);
       if (!view) return;
       if (root.hidden === true) {
         root.hidden = false;
@@ -216,7 +219,7 @@ export function outerSpace(
       const target = viewer?.snapshot().cosmos ?? key;
       const isolated = /^desi-[0-4]-[0-2](?:-|$)/.test(target ?? '');
       // The globe has just redrawn under them: the GPU points go on every frame.
-      coverage.paint(view, distance, isolated);
+      coverage.paint(view, distance, isolated, formed);
       const ctx = begin(view);
       if (!ctx) return;
       coverage.draw(ctx, view, distance, isolated);

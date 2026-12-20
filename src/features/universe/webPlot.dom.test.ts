@@ -25,7 +25,15 @@ function setup(width = 640) {
   const invalidate = vi.fn();
   const view = plot(pick, invalidate);
   const project = vi.fn<Projection['project']>();
-  const projection = { width, height: 300, project, matrix: new Matrix4(), eye: new Vector3() };
+  const projection = {
+    width,
+    height: 300,
+    project,
+    matrix: new Matrix4(),
+    eye: new Vector3(),
+    stretch: 1,
+    horizonMly: 46_186,
+  };
   const colours: string[] = [];
   const pen = {
     fillStyle: '',
