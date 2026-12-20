@@ -5,9 +5,35 @@ import { expect, test, openLifeCatalogue, globeRendered, collectProblems } from 
 // frame on CI: the newcomer's two stops ran out of their 30 s.
 test.use({ reducedMotion: 'reduce', deviceScaleFactor: 1 });
 
-test('follow the evidence for living dinosaurs across specimens and living birds @mobile', async ({
+// Each stop, its counter, its address, the loading message, Back and Forward and My journey
+// are in src/features/birdJourneyRoute.dom.test.ts, in under a second (#1922). Here only
+// what needs a browser: the catalogue's button reaching the guide, a real record loading on the
+// flat map, and a page without problems.
+test('the bird journey starts from the Life catalogue and loads its first find @mobile', async ({
   page,
 }) => {
+  const problems = collectProblems(page);
+  await page.goto('./?ma=10&scale=all&layers=&projection=map');
+  await globeRendered(page);
+  await openLifeCatalogue(page);
+  await page.getByRole('button', { name: 'Birds are living dinosaurs' }).click();
+  const guide = page.getByRole('navigation', { name: 'Birds are living dinosaurs' });
+  const card = page.getByTestId('marker-card');
+  await expect(guide).toContainText('1 of 6');
+  await guide.getByText(/Follow the evidence/).click();
+  await expect(card).toContainText('Berlin specimen');
+  await expect(card.locator('.journey-loading')).toHaveCount(0);
+  await expect(page.getByTestId('globe')).toHaveAttribute('data-flat', '1.000');
+  expect(problems).toEqual([]);
+});
+
+// The whole route, against the live site each night: with no tag, CI leaves it to the DOM test;
+// on the phone only.
+test('follow the evidence for living dinosaurs across specimens and living birds', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'the journey is walked on the phone');
   // Six records plus two history restores each redraw Earth on CI's software renderer.
   test.setTimeout(180_000);
   const problems = collectProblems(page);
