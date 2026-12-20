@@ -184,7 +184,8 @@ test('Scroll out of a nebula and back in along one continuous zoom', async ({ pa
   const viewer = page.locator('dialog.nebulae');
   await expect(viewer.getByRole('heading')).toHaveText('Lagoon Nebula');
   await expect(viewer.locator('canvas')).toBeVisible({ timeout: 30000 });
-  await expect(viewer).not.toHaveClass(/neb-(passage|flying)/, { timeout: 10000 });
+  // The flight in ends on the first frame past its length, and software WebGL's frames are long.
+  await expect(viewer).not.toHaveClass(/neb-(passage|flying)/, { timeout: 30000 });
   const box = await viewer.boundingBox();
   if (!box) throw new Error('Missing viewer');
   await page.mouse.move(box.width / 2, box.height / 2);

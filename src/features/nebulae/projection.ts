@@ -10,7 +10,7 @@ import {
 import { sky, turbulence } from './sky';
 import type { Cloud } from './cloud';
 import type { Nebula } from './catalogue';
-import { lightSource } from './light';
+import { lightSource, shade } from './light';
 import { gasVolume, grid, gridTexture, looks } from './volume';
 
 import { fieldStars, frames } from './fieldStars';
@@ -197,6 +197,7 @@ export function particles(cloud: Cloud, id: Nebula['id'], photo: HTMLImageElemen
     frame: { value: frames[id] },
   };
   const box = grid(cloud.xyz, cloud.rgb, gridSize(), looks[id].solid);
+  if (id !== 'hh47') shade(box, id);
   const gasMap = gridTexture(box);
   const volume = gasVolume(id, box, {
     noiseMap: uniforms.noiseMap,

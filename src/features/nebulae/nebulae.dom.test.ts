@@ -9,6 +9,7 @@ vi.mock('three', async (original) => ({
   WebGLRenderer: class {
     domElement = document.createElement('canvas');
     setPixelRatio = vi.fn();
+    getPixelRatio = () => 1;
     setSize = vi.fn();
     render(scene: Three.Scene, camera: Three.Camera) {
       camera.updateMatrixWorld();

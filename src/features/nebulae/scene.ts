@@ -131,6 +131,11 @@ function markers(
   };
 }
 
+/**
+ * Fit the canvas to its field. `sharpen` draws it coarser while the GPU is slow: its pixels per
+ * CSS pixel fall with the volume's scale, to one at the least (as sharp as a plain screen), and
+ * the share it returns keeps the volume's own size in CSS pixels as the offscreen worked it out.
+ */
 function resize(
   field: HTMLElement,
   renderer: WebGLRenderer,
@@ -139,27 +144,43 @@ function resize(
   draw: () => void,
 ) {
   let width = 0,
-    height = 0;
+    height = 0,
+    // Pixels per CSS pixel on a quick GPU, and the lens's half-height slope.
+    sharpest = 1,
+    slope = 1;
+  const apply = (ratio: number) => {
+    renderer.setPixelRatio(ratio);
+    renderer.setSize(width, height, false);
+    pixels.value = renderer.domElement.height / (2 * slope);
+  };
   const fit = () => {
     const w = field.clientWidth,
       h = field.clientHeight;
     if (!w || !h || (w === width && h === height)) return;
     width = w;
     height = h;
-    renderer.setPixelRatio(Math.min(3, window.devicePixelRatio, Math.sqrt(5000000 / (w * h))));
-    renderer.setSize(w, h, false);
+    sharpest = Math.min(3, window.devicePixelRatio, Math.sqrt(5000000 / (w * h)));
     camera.aspect = w / h;
     // Widen the lens on tall screens without shifting the photo registration.
-    const slope = Math.tan(Math.PI / 9) / Math.min(1, camera.aspect);
+    slope = Math.tan(Math.PI / 9) / Math.min(1, camera.aspect);
     camera.fov = (360 * Math.atan(slope)) / Math.PI;
     camera.updateProjectionMatrix();
-    pixels.value = renderer.domElement.height / (2 * slope);
+    apply(sharpest);
     draw();
   };
   const observer = new ResizeObserver(fit);
   observer.observe(field);
-  fit();
-  return observer;
+  return {
+    fit,
+    sharpen(scale: number) {
+      const ratio = Math.max(Math.min(1, sharpest), sharpest * scale);
+      if (Math.abs(ratio - renderer.getPixelRatio()) > 0.01) apply(ratio);
+      return sharpest / ratio;
+    },
+    disconnect: () => {
+      observer.disconnect();
+    },
+  };
 }
 function stage(field: HTMLElement, id: Nebula['id']) {
   const renderer = new WebGLRenderer({ alpha: true });
@@ -259,13 +280,14 @@ export function createModel(
   const showing = () => photo.hidden === true && canvas.isConnected;
   const draw = () => {
     if (showing()) {
-      volume.render(camera, 0.5);
+      volume.render(camera, 0.5 * canvasFit.sharpen(volume.scale));
       renderer.render(scene, camera);
     }
     tags.place(model.cut.value);
   };
   const orbit = orbits(camera, controls, flight, leave, draw);
-  const observer = resize(field, renderer, camera, model.pixels, draw);
+  const canvasFit = resize(field, renderer, camera, model.pixels, draw);
+  canvasFit.fit();
   model.listen(draw);
   orbit.angle(0, 0);
   controls.addEventListener('change', draw);
@@ -292,7 +314,7 @@ export function createModel(
     },
     dispose() {
       flight.stop();
-      observer.disconnect();
+      canvasFit.disconnect();
       controls.dispose();
       model.dispose();
       volume.dispose();

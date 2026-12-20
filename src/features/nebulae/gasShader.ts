@@ -1,4 +1,4 @@
-import { lightChunk } from './light';
+import { lightChunk, MOST_COLUMN } from './light';
 
 type Colour = [number, number, number];
 
@@ -78,15 +78,11 @@ float turbulence(vec3 p,float fine){
 }
 float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 vec3 at(vec3 p,vec3 extent){return (p-lo)/extent;}
-// Between here and the stars, a few taps further apart the further they go, so near walls and
-// distant pillars both cast shadows: x, the dust (density), which dims starlight; y, the
-// recombinations (density squared), which use up the ionising ultraviolet (Strömgren).
-vec2 column(vec3 p,vec3 extent,float voxel){
-  vec3 l=toLight(p)*voxel;
-  vec4 g=vec4(texture(gas,at(p+l*1.5,extent)).a,texture(gas,at(p+l*4.,extent)).a,
-    texture(gas,at(p+l*9.,extent)).a,texture(gas,at(p+l*20.,extent)).a);
-  vec4 n=g*g,w=vec4(1.5,2.5,5.,11.)*voxel*DENSITY;
-  return vec2(dot(n,w),dot(n*n,w));
+// The gas between here and the stars, worked out once per voxel (light.ts shade): x, the dust
+// (density), which dims starlight; y, the recombinations (density squared), which use up the
+// ionising ultraviolet (Strömgren).
+vec2 column(vec4 cell,float voxel){
+  return cell.rg*cell.rg*(MOST_COLUMN*voxel*DENSITY);
 }
 `;
 
@@ -113,7 +109,8 @@ const march = `void main(){
   for(int i=0;i<160;i++){
     if(float(i)>=steps*1.6||s>far||max(clear.r,max(clear.g,clear.b))<.015) break;
     vec3 p=eye+ray*s;
-    float g=texture(gas,at(p,extent)).a;
+    vec4 cell=texture(gas,at(p,extent));
+    float g=cell.a;
     // Short steps through dense gas: a column's skin is crossed in a step or two, and long ones
     // would land each pixel's ray at a different depth of it, as grain.
     float pace=stride*mix(1.,.3,smoothstep(.15,.5,g));
@@ -128,7 +125,7 @@ const march = `void main(){
           // Lit by its own shocks: ionised throughout, with the strong [S II] of shocked gas.
           float x=1.,warm=.7,ionising=0.,tau=0.;
         #else
-          vec2 path=column(p,extent,voxel);
+          vec2 path=column(cell,voxel);
           float tau=path.x;
           // Ionised while the stars' ultraviolet outlasts the recombinations on the way: thin gas
           // all through, dense gas only on its skin. Visible starlight reaches deeper.
@@ -181,6 +178,7 @@ const vec3 FRONT=${vec3(palette.front)};
 const vec3 DUST=${vec3(palette.dust)};
 const float LINES=${palette.lines.toFixed(2)};
 const vec3 REDDEN=${vec3(palette.redden)}*${palette.opacity.toFixed(3)};
+const float MOST_COLUMN=${MOST_COLUMN.toFixed(1)};
 ${lightChunk}
 ${helpers}${march}`;
 }

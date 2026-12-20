@@ -15,7 +15,10 @@ import { fragmentShader, palettes, vertexShader } from './gasShader';
 
 type Triple = [number, number, number];
 
-/** A cloud's gas binned into voxels: colour (hue, brightest channel 255) and density, RGBA. */
+/**
+ * A cloud's gas binned into voxels, RGBA bytes: alpha is the square root of the density; red and
+ * green are left for the columns of gas towards the stars (light.ts shade), blue is unused.
+ */
 export interface Grid {
   data: Uint8Array;
   size: number;
@@ -131,14 +134,10 @@ export function grid(xyz: Float32Array, rgb: Float32Array, size: number, solid =
   const { lo, hi } = bounds(xyz);
   const span = [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]] as const;
   const cells = size ** 3;
-  const density = new Float32Array(cells),
-    colour = new Float32Array(cells * 3);
+  const density = new Float32Array(cells);
   const at = (k: 0 | 1 | 2, v: number) => ((v - lo[k]) / span[k]) * size - 0.5;
   for (let i = 0; i < xyz.length; i += 3) {
-    const r = Number(rgb[i]),
-      g = Number(rgb[i + 1]),
-      b = Number(rgb[i + 2]);
-    const weight = Math.max(r, g, b);
+    const weight = Math.max(Number(rgb[i]), Number(rgb[i + 1]), Number(rgb[i + 2]));
     if (weight <= 0 || weight > STAR) continue;
     const x = at(0, Number(xyz[i])),
       y = at(1, Number(xyz[i + 1])),
@@ -154,27 +153,16 @@ export function grid(xyz: Float32Array, rgb: Float32Array, size: number, solid =
       const w = (1 - Math.abs(x - cx)) * (1 - Math.abs(y - cy)) * (1 - Math.abs(z - cz)) * weight;
       const cell = cx + cy * size + cz * size * size;
       density[cell] = Number(density[cell]) + w;
-      colour[cell * 3] = Number(colour[cell * 3]) + r * (w / weight);
-      colour[cell * 3 + 1] = Number(colour[cell * 3 + 1]) + g * (w / weight);
-      colour[cell * 3 + 2] = Number(colour[cell * 3 + 2]) + b * (w / weight);
     }
   }
   blur(density, size, 1, 1);
   // Hollows filled after one blur, so thin shells count as walls, before the second rounds them.
   solidify(density, size, solid, 0.25 * scale(density));
   blur(density, size, 1, 1);
-  blur(colour, size, 3, 2);
   const full = scale(density);
   const data = new Uint8Array(cells * 4);
   for (let cell = 0; cell < cells; cell++) {
     const d = Math.min(1, Number(density[cell]) / full);
-    const r = Number(colour[cell * 3]),
-      g = Number(colour[cell * 3 + 1]),
-      b = Number(colour[cell * 3 + 2]);
-    const peak = Math.max(r, g, b, 1e-9);
-    data[cell * 4] = Math.round((255 * r) / peak);
-    data[cell * 4 + 1] = Math.round((255 * g) / peak);
-    data[cell * 4 + 2] = Math.round((255 * b) / peak);
     // A gentle curve keeps thin gas visible beside the dense cores.
     data[cell * 4 + 3] = Math.round(255 * Math.sqrt(d));
   }

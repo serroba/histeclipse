@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { anchor } from './fieldStars';
 import { palettes } from './gasShader';
-import { lightSource } from './light';
+import { lightSource, shade } from './light';
 import { gasVolume, grid, gridTexture } from './volume';
 import type { Cloud } from './cloud';
 
@@ -28,12 +28,8 @@ describe("a nebula's gas binned into voxels (#1919)", () => {
     expect(box.data).toHaveLength(16 ** 3 * 4);
     const densest = Math.max(...box.data.filter((_, i) => i % 4 === 3));
     expect(densest).toBe(255);
-    // The hue is kept with the brightest channel full: amber stays amber.
-    const cell = box.data.findIndex((v, i) => i % 4 === 3 && v === 255) - 3;
-    expect(box.data[cell]).toBe(255);
-    expect(box.data[cell + 1]).toBeGreaterThan(100);
-    expect(box.data[cell + 1]).toBeLessThan(160);
-    expect(box.data[cell + 2]).toBe(0);
+    // Red and green are left for the columns towards the stars (shade).
+    expect(box.data.filter((_, i) => i % 4 !== 3).every((v) => v === 0)).toBe(true);
   });
 
   it('leaves stars and dark points out of the gas', () => {
@@ -46,6 +42,46 @@ describe("a nebula's gas binned into voxels (#1919)", () => {
     const texture = gridTexture(box);
     expect(texture.image.width).toBe(8);
     texture.dispose();
+  });
+});
+
+describe('the gas between each voxel and the stars, worked out once', () => {
+  it("casts a blob's column on the side away from the stars, not the side towards them", () => {
+    // A blob at the centre, in a box set by dark corners; NGC 6611 lies up and to the right.
+    const corners = [-1, 1].flatMap((x) =>
+      [-1, 1].flatMap((y) =>
+        [-1, 1].map((z): [number, number, number, number, number, number] => [x, y, z, 0, 0, 0]),
+      ),
+    );
+    const blob = Array.from(
+      { length: 27 },
+      (_, i): [number, number, number, number, number, number] => [
+        ((i % 3) - 1) * 0.04,
+        ((Math.floor(i / 3) % 3) - 1) * 0.04,
+        (Math.floor(i / 9) - 1) * 0.04,
+        0.3,
+        0.2,
+        0.1,
+      ],
+    );
+    const { xyz, rgb } = cloud([...corners, ...blob]);
+    const box = grid(xyz, rgb, 24);
+    shade(box, 'pillars');
+    const light = [0.62, 0.79, 0.12].map((v) => v / Math.hypot(0.62, 0.79, 0.12));
+    const column = (along: number) => {
+      const k = (axis: 0 | 1 | 2) =>
+        Math.floor(
+          ((Number(light[axis]) * along - box.lo[axis]) / (box.hi[axis] - box.lo[axis])) * box.size,
+        );
+      const cell = (k(0) + k(1) * box.size + k(2) * box.size * box.size) * 4;
+      return { dust: Number(box.data[cell]), recombining: Number(box.data[cell + 1]) };
+    };
+    const shadow = column(-0.2),
+      lit = column(0.35);
+    expect(shadow.dust).toBeGreaterThan(50);
+    expect(shadow.recombining).toBeGreaterThan(20);
+    expect(lit.dust).toBeLessThan(10);
+    expect(lit.recombining).toBe(0);
   });
 });
 
