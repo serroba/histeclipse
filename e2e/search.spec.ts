@@ -155,7 +155,19 @@ test('a reader opens a searched eclipse and the globe turns to its place (#942) 
     await dialog.locator('.search-hit').filter({ hasText: 'first summer' }).first().click();
   });
   await test.step('Then the rendered camera faces Athens, not only the address bar', async () => {
-    await expect(page).toHaveURL(/cam=37\.97/);
+    // Athens is at 37.9715, 23.7257. The camera can come to rest a hundredth of a degree off it
+    // (37.9691, 23.7410 on one CI run), so the link is checked to within 0.05°, not to the digit.
+    await expect
+      .poll(
+        () => {
+          const [lat = NaN, lon = NaN] = (new URL(page.url()).searchParams.get('cam') ?? '')
+            .split(',')
+            .map(Number);
+          return Math.abs(lat - 37.9715) < 0.05 && Math.abs(lon - 23.7257) < 0.05;
+        },
+        { timeout: 10_000 },
+      )
+      .toBe(true);
     await expect
       .poll(
         async () => {
