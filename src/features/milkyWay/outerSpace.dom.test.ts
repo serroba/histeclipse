@@ -63,10 +63,10 @@ function setup() {
   const getContext = vi
     .spyOn(canvas, 'getContext')
     .mockReturnValue(pen as unknown as CanvasRenderingContext2D);
-  function draw(key: string | null = null, distance = SURVEY / 2) {
+  function draw(key: string | null = null, distance = SURVEY / 2, closeUp = false) {
     camera.position.z = distance;
     camera.updateMatrixWorld();
-    layer.draw(distance, key, IDENTITY, TODAY);
+    layer.draw(distance, key, IDENTITY, TODAY, false, closeUp);
   }
   function tap(target: HTMLElement = globe, movement = 0) {
     const event = { bubbles: true, clientX: box.left + 70, clientY: box.top + 125 };
@@ -232,6 +232,22 @@ it('selects, focuses and clears a nearby galaxy inline, with a way back to the M
   back?.();
   expect(select).toHaveBeenCalledWith(null);
   expect(setCamera).toHaveBeenCalledTimes(3);
+});
+
+it('shows in a nearby galaxy’s card how each part is known while the camera turns round it (#2037)', () => {
+  const { container, draw } = setup();
+  const chips = () => container.querySelector<HTMLElement>('.sky-nearby .grade-chips');
+  draw('galaxy-m51');
+  expect(chips()?.hidden).toBe(true);
+  draw('galaxy-m51', SURVEY / 2, true);
+  expect(chips()?.hidden).toBe(false);
+  expect(chips()?.getAttribute('aria-label')).toBe('How each part of Whirlpool (M51) is known');
+  draw('galaxy-m51');
+  expect(chips()?.hidden).toBe(true);
+  // The Clouds have no close-up, so no chips.
+  draw('galaxy-lmc', SURVEY / 2, true);
+  expect(container.querySelector('.sky-nearby .neighbour-card')).not.toBeNull();
+  expect(chips()).toBeNull();
 });
 
 it('scrolls to the new selection and tolerates a temporarily detached inspector', () => {

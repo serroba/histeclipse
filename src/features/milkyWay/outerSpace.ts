@@ -24,67 +24,14 @@ import {
 import { picturePass, type Shown } from './picturePass';
 import { type CloseTarget, closeKey, GALAXY_VIEW } from '../../state/slices/display';
 import { NEIGHBOURS, type Neighbour } from './neighbours';
-import { neighbourCard } from './neighbourCard';
 import { neighbourSky } from './neighbourSky';
+import { nearbyControls } from './nearbyPanel';
 import { SURVEY, type SpaceContext } from './outerLayer';
 import { skyCoverage } from './skyCoverage';
 import { surveySky } from './surveySky';
 import './outerSpace.css';
 
 type Select = (key: string | null) => void;
-function nearbyControls(root: HTMLElement, select: Select, focus: (item: Neighbour) => void) {
-  const title = element('summary', {}, 'Nearby galaxies');
-  const choices = element(
-    'select',
-    { 'aria-label': 'Find a nearby galaxy' },
-    element('option', { value: '' }, 'Find a galaxy…'),
-    ...NEIGHBOURS.map((g) => element('option', { value: g.id }, g.name)),
-  );
-  const detail = element('div');
-  const hint = element(
-    'p',
-    {},
-    'Selected galaxies only. The ovals show approximate shapes and stay visible at small scales. Mly means million light-years.',
-  );
-  const controls = element('details', { class: 'sky-nearby' }, title, choices, detail, hint);
-  root.append(controls);
-  const close = element('button', { type: 'button' }, 'Clear selection');
-  close.onclick = () => {
-    select(null);
-  };
-  choices.onchange = () => {
-    const item = NEIGHBOURS.find((g) => g.id === choices.value);
-    select(item ? 'galaxy-' + item.id : null);
-    if (item) focus(item);
-  };
-  let previous: string | null = null;
-  return (key: string | null) => {
-    controls.hidden = false;
-    if (key === previous) return;
-    previous = key;
-    const item = NEIGHBOURS.find((g) => 'galaxy-' + g.id === key);
-    choices.value = item?.id ?? '';
-    title.textContent = item?.name ?? 'Nearby galaxies';
-    controls.open = !!item;
-    hint.hidden = !!item;
-    if (!item) {
-      controls.insertBefore(choices, detail);
-      detail.replaceChildren();
-      return;
-    }
-    const centre = element('button', { type: 'button' }, 'Zoom to galaxy');
-    centre.onclick = () => {
-      focus(item);
-    };
-    detail.replaceChildren(
-      element('div', { class: 'sky-actions' }, centre, close),
-      neighbourCard(item),
-    );
-    controls.append(choices);
-    if (root.parentElement) root.parentElement.scrollTop = 0;
-  };
-}
-
 function taps(container: HTMLElement, hit: (x: number, y: number) => void) {
   let x = 0,
     y = 0;
@@ -252,13 +199,15 @@ function chooseLandmark(survey: HTMLElement, select: Select, focus: (item: Neigh
  * navigation remain with the globe. Only the names and the inspector receive input. */
 interface OuterSpace {
   /** Draw for a camera `distance` away, `ageGyr` after the Big Bang (#1950): `observed`, only
-   * the galaxies on the past light cone then (#1953). */
+   * the galaxies on the past light cone then (#1953); `closeUp`, turning round the selection
+   * (#2036), its card showing how each part of it is known (#2037). */
   draw(
     distance: number,
     key: string | null,
     orientation: Matrix3,
     ageGyr: number,
     observed?: boolean,
+    closeUp?: boolean,
   ): void;
   /** Fill the view with a modelled stage's glow before the oldest light, or clear it (#1954). */
   before(id: EarlyStageId | null): void;
@@ -339,7 +288,7 @@ export function outerSpace(host: LayerHost, context: SpaceContext, select: Selec
     invalidate();
   }
   return {
-    draw(distance, key, orientation, ageGyr, observed = false) {
+    draw(distance, key, orientation, ageGyr, observed = false, closeUp = false) {
       turned = orientation;
       const view = projection(host, ageGyr);
       const { formed, shell, lit } = clockLight(ageGyr, observed);
@@ -352,9 +301,9 @@ export function outerSpace(host: LayerHost, context: SpaceContext, select: Selec
       survey.hidden = !far;
       if (key !== previous) invalidate();
       previous = key;
-      famous.show(key);
+      famous.show(key, closeUp);
       if (!far) {
-        info(key);
+        info(key, closeUp);
         strip.hide();
       }
       const viewer = far ? strip.update(key) : undefined;

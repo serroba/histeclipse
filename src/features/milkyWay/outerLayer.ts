@@ -41,6 +41,19 @@ function clockMoved(was: ViewState, now: ViewState): boolean {
 
 /** Orbit controls move the physical camera between state updates. Register once on the
  * existing frame loop, loading neither the catalogue nor the controls at Earth scale. */
+/** One frame of the scene: in a close-up of the selection, its card says how each part of it is
+ * known (#2037). */
+function drawScene(
+  scene: ReturnType<typeof outerSpace> | undefined,
+  state: ViewState,
+  { distance, key, turned }: { distance: number; key: string | null; turned: Matrix3 },
+): void {
+  const closeUp = state.close !== null && closeKey(state.close) === key;
+  const observed = state.galaxies === 'observed';
+  scene?.draw(distance, key, turned, state.ageGyr ?? TODAY, observed, closeUp);
+  scene?.before(state.epoch);
+}
+
 export function outerLayer(context: SpaceContext): LayerFactory<Input, 'holdPoint'> {
   return needing(['holdPoint'], (host) => {
     let current: Input | undefined;
@@ -93,8 +106,7 @@ export function outerLayer(context: SpaceContext): LayerFactory<Input, 'holdPoin
         return;
       }
       if (status === 'idle') void load();
-      scene?.draw(distance, key, turned, state.ageGyr ?? TODAY, state.galaxies === 'observed');
-      scene?.before(state.epoch);
+      drawScene(scene, state, { distance, key, turned });
     });
     return {
       update(input) {
