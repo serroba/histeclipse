@@ -59,7 +59,7 @@ and the retry artifacts before claiming a stable improvement. Mac minutes here a
 job time, not billing multipliers.
 
 Existing `@live` post-deploy checks remain focused on hosting/caching/release behaviour. Broader
-regression suites still run nightly/on demand during migration; not every extended E2E has
+regression suites run [on localhost nightly](README.md#nightly-browser-suite) and on demand; not every extended E2E has
 been replaced. Follow [ACCEPTANCE.md](ACCEPTANCE.md) when adding coverage so the required suite
 does not grow by another complete desktop/mobile cross-product.
 

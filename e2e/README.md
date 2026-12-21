@@ -17,7 +17,25 @@ CI also runs the `desktop` project on macOS, whose GPU limits differ from Linux'
 once passed on Linux and drew a black globe on a Mac). After each deploy, the scenarios tagged
 `@live` (via `LIVE` in `support.ts`) run against the live site: what production adds to the
 tested build, such as its host, its edge cache and headers, and a stale page after a release.
-The whole suite runs there daily. Against the live site, browsers add `histeclipse-live-test`
+
+## Nightly browser suite
+
+[Live smoke test](https://github.com/serroba/histeclipse/actions/workflows/live-smoke.yml)
+runs the production checks after deployment and again at 06:17 UTC. The nightly run
+also runs every other scenario against a fresh local production preview in eight shards.
+The component server stays available. Keep `BASE_URL` unset for localhost. The
+`@live` cases cover the public host, CSP, stale releases, rendering and real Earth data.
+The [Bandwidth monitor](../docs/scientific-providers.md#bandwidth-monitoring) also
+checks the Universe survey daily. Use fixtures for ordinary data regressions.
+
+Run `python3 -B .github/scripts/browser_suite.py --verify` to compare actual
+Playwright discovery for the nine jobs to the full suite, including project names,
+nested titles and multiplicity. The first local shard checks this partition.
+Reproduce one shard with `PART=1 python3 -B .github/scripts/browser_suite.py`.
+Failures keep their traces, timings and JSON reports. The scheduled issue covers
+both smoke and local failures. Deployments retain their own result and version check.
+
+Against the live site, browsers add `histeclipse-live-test`
 to their user agent, so analytics can leave them out.
 
 ## Journeys
@@ -120,7 +138,7 @@ scene; do not use real-time E2E waits to enumerate speeds or refresh rates.
 
 CI uses the explicit selection in [ACCEPTANCE.md](ACCEPTANCE.md), with two Linux shards.
 `pnpm test:e2e` still runs the full suite locally; `E2E_SCOPE=acceptance pnpm test:e2e` runs
-what blocks a PR. Nightly live and macOS workflows keep the broader regression suite.
+what blocks a PR. Nightly browser and macOS workflows keep the broader regression suite.
 
 ## Views compared between two builds
 

@@ -15,7 +15,7 @@ export { expect };
 /**
  * The scenarios run against the live site after each deploy (#348): what production adds to
  * the build CI tested (the host, the domain, the edge's cache and headers, a stale page after a
- * release). The daily live run, like CI, runs everything.
+ * release). Nightly, only these tests need the live host.
  */
 export const LIVE = { tag: '@live' };
 /**
