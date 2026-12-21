@@ -174,7 +174,7 @@ interface Timeline {
   ): void;
 }
 
-export function timeline(change: Change): Timeline {
+export function timeline(change: Change, place?: HTMLElement): Timeline {
   const clock = playback(change);
   const picker = element('select', { 'aria-label': 'Emissions scenario' });
   const stops = crossings((patch) => {
@@ -186,8 +186,8 @@ export function timeline(change: Change): Timeline {
   const root = element(
     'div',
     { class: 'climate-timeline' },
-    picker,
-    clock.root,
+    element('div', { class: 'timeline-controls' }, picker, clock.root),
+    ...(place ? [place] : []),
     stops.root,
     element(
       'p',

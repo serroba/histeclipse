@@ -35,6 +35,7 @@ function maps(variable: WarmingVariable): readonly WarmingMap[] {
 
 const initial: ClimateView = {
   selection: DEFAULT_CLIMATE,
+  fields: { temperature: maps('temperature'), precipitation: maps('precipitation') },
   index: null,
   pathways: null,
   emissionsFailed: false,
@@ -84,6 +85,37 @@ describe('Climate futures panel', () => {
     button('Timeline')?.click();
     expect(change).toHaveBeenLastCalledWith({ page: 'timeline' });
     panel.update(null);
+  });
+  it('compares the pinned point across scenarios without inventing readings before 1.5°C', () => {
+    const { panel, find, change, clear } = setup();
+    const view = { ...initial, index: levels as unknown as WarmingLevels, picked: true };
+    const selection = {
+      ...DEFAULT_CLIMATE,
+      page: 'timeline' as const,
+      year: 2085,
+      scenario: 'SSP5-8.5' as const,
+    };
+    panel.update({ ...view, selection });
+    expect(find('.plan-place strong')?.textContent).toBe('Pinned · 24.2°S 134.1°E');
+    expect(find('.plan-fields')?.textContent).toContain('+4.9°C');
+    expect(find('.plan-fields')?.textContent).toContain('Models disagree');
+    find('.plan-fields button:last-child')?.click();
+    expect(change).toHaveBeenCalledWith({ variable: 'precipitation' });
+    panel.update({ ...view, selection: { ...selection, scenario: 'SSP1-1.9' } });
+    expect(find('.plan-fields')?.textContent).toContain('+1.8°C');
+    expect(find('.plan-fields')?.textContent).toContain('Weak signal');
+    panel.update({ ...view, selection: { ...selection, year: 2020 } });
+    expect(find('.plan-fields strong')?.textContent).toBe('—');
+    find('.plan-place button')?.click();
+    expect(clear).toHaveBeenCalledOnce();
+    panel.update({
+      ...view,
+      selection,
+      failed: true,
+      fields: { ...view.fields, temperature: null },
+    });
+    expect(find('.plan-fields')?.textContent).toContain('Unavailable');
+    expect(find('.plan-fields')?.textContent).toContain('−4%');
   });
   it('loads crossing dates independently of the local raster', () => {
     const { panel, find, change } = setup();

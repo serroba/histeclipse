@@ -67,3 +67,11 @@
 .climate-emissions .climate-fine {
   margin-top: 4px;
 }
+
+.timeline-controls {
+  position: sticky;
+  top: -4px;
+  z-index: 1;
+  padding-top: 4px;
+  background: #0a1020;
+}

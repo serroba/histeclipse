@@ -83,6 +83,32 @@ function displayedLevel(index: WarmingLevels | null, selection: ClimateSelection
     : selection.level;
 }
 
+function requestFields(
+  loads: ReturnType<typeof records>,
+  variable: WarmingVariable,
+  planning: boolean,
+) {
+  loads.index.want();
+  loads.countries.want();
+  if (planning) loads.pathways.want();
+  if (!loads.index.value()) return;
+  loads[variable].want();
+  if (planning) loads[variable === 'temperature' ? 'precipitation' : 'temperature'].want();
+}
+
+function fieldFailed(
+  loads: ReturnType<typeof records>,
+  variable: WarmingVariable,
+  planning: boolean,
+) {
+  return (
+    loads.index.status() === 'failed' ||
+    loads[variable].status() === 'failed' ||
+    (planning &&
+      (loads.temperature.status() === 'failed' || loads.precipitation.status() === 'failed'))
+  );
+}
+
 export function mountFutures(context: Context): FeatureInstance {
   const layer = context.globe.addLayer(climateLayer);
   const panel = controls(context);
@@ -91,18 +117,12 @@ export function mountFutures(context: Context): FeatureInstance {
   let map: WarmingMap | undefined;
   let lit = false;
   let playingView = false;
-
   return {
     show(state) {
       const { climate: selection, location, camera } = state;
       active = showingFutures(state) ? selection.variable : null;
       playingView = active !== null && selection.page === 'timeline';
-      if (playingView) loads.pathways.want();
-      if (active !== null) {
-        loads.index.want();
-        loads.countries.want();
-        if (loads.index.value() !== null) loads[active].want();
-      }
+      if (active !== null) requestFields(loads, active, playingView);
       const data = active === null ? null : loads[active].value();
       const index = loads.index.value();
       const level = displayedLevel(index, selection);
@@ -131,7 +151,11 @@ export function mountFutures(context: Context): FeatureInstance {
               data,
               point: location ?? camera.target,
               picked: location !== null,
-              failed: loads.index.status() === 'failed' || loads[active].status() === 'failed',
+              fields: {
+                temperature: loads.temperature.value(),
+                precipitation: loads.precipitation.value(),
+              },
+              failed: fieldFailed(loads, active, playingView),
             },
       );
     },
@@ -140,9 +164,10 @@ export function mountFutures(context: Context): FeatureInstance {
         ? null
         : reportAll(true, [
             loads.index,
-            loads[active],
             loads.countries,
-            ...(playingView ? [loads.pathways] : []),
+            ...(playingView
+              ? [loads.temperature, loads.precipitation, loads.pathways]
+              : [loads[active]]),
           ]),
     here(state) {
       if (state.location === null || map === undefined) return null;

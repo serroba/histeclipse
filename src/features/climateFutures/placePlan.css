@@ -1,0 +1,41 @@
+.place-plan {
+  margin-bottom: 8px;
+}
+.plan-place {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+}
+.plan-place span {
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+.plan-place button {
+  min-height: 27px;
+}
+.plan-fields {
+  margin-top: 5px;
+}
+.plan-fields button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px;
+  text-align: left;
+  padding: 5px 7px;
+}
+.plan-fields strong {
+  font-size: 14px;
+}
+.plan-fields small {
+  grid-column: 1/-1;
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+.plan-fields [aria-pressed='true'] {
+  border-color: var(--accent);
+}
+.plan-fields [aria-pressed='true'] strong {
+  color: var(--accent);
+}

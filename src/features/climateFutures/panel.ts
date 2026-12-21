@@ -1,6 +1,7 @@
 /** Compare all four projections at one point. Only the chosen level colours the globe. */
 import type { Pathways } from '../../data/emissions';
 import { latestLevel } from './milestones';
+import { coordinates, placePlan, type LocalFields } from './placePlan';
 import { timeline } from './timeline';
 import type { GeoPoint } from '../../core/geo';
 import {
@@ -19,6 +20,7 @@ import { timing } from './timing';
 import './panel.css';
 
 export interface ClimateView {
+  readonly fields: LocalFields;
   readonly selection: ClimateSelection;
   readonly pathways: Pathways | null;
   readonly emissionsFailed: boolean;
@@ -88,12 +90,6 @@ function agreementControls(agreement: HTMLInputElement, showSources: () => void)
     element('label', {}, agreement, 'Show model agreement'),
     sources,
   );
-}
-
-function coordinates(lat: number, lon: number): string {
-  const latitude = lat === 0 ? '0°' : `${String(Math.abs(lat))}°${lat < 0 ? 'S' : 'N'}`;
-  const longitude = lon === 0 ? '0°' : `${String(Math.abs(lon))}°${lon < 0 ? 'W' : 'E'}`;
-  return `${latitude} ${longitude}`;
 }
 
 /** Keep the same four buttons focused as the view changes. Their values line up below. */
@@ -225,8 +221,11 @@ function mapFields(change: Change) {
     },
   };
 }
-function forecasts(change: Change) {
-  const clock = timeline(change);
+function forecasts(change: Change, clearPlace: () => void) {
+  const place = placePlan((variable) => {
+    change({ variable });
+  }, clearPlace);
+  const clock = timeline(change, place.root);
   const paths = timing((scenario) => {
     change({ scenario });
   });
@@ -248,7 +247,14 @@ function forecasts(change: Change) {
         return;
       }
       if (page === 'when') paths.update(index, level, scenario);
-      if (page === 'timeline') clock.update(index, selection, view.pathways, view.emissionsFailed);
+      if (page === 'timeline') {
+        place.update({
+          ...view,
+          level: latestLevel(index, scenario, selection.year),
+          variable: selection.variable,
+        });
+        clock.update(index, selection, view.pathways, view.emissionsFailed);
+      }
     },
   };
 }
@@ -269,7 +275,7 @@ export function climatePanel(
     const key = agreementKey();
     const nav = pages(change);
     const amoc = amocOutlook();
-    const projections = forecasts(change);
+    const projections = forecasts(change, clearPlace);
     const options = agreementControls(agreement, showSources);
     const root = element(
       'section',
