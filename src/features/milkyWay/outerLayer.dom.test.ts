@@ -229,3 +229,12 @@ it('goes out to a famous object from Earth, and keeps it selected anywhere beyon
   frame(3);
   expect(changes[0]?.cosmos).toBeNull();
 });
+
+it('frames a Webb target from the survey and releases it when zooming back inside the Galaxy', () => {
+  const { update, frame, setCamera, changes } = setup();
+  update('webb-mom-z14', web);
+  expect(setCamera).toHaveBeenCalledExactlyOnceWith(expect.anything(), 'instant');
+  frame(web);
+  frame(local);
+  expect(changes[0]?.cosmos).toBeNull();
+});

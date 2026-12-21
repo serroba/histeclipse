@@ -1,0 +1,75 @@
+.cosmic-pair {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translateX(-50%);
+  height: 1px;
+  background: #ffdf9aaa;
+  color: #fff;
+  box-shadow: 0 1px 4px #03091a;
+}
+.cosmic-pair span {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  border-radius: 8px;
+  background: #070e20db;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.cosmic-pair strong {
+  color: #ffda9b;
+}
+.cosmic-pair i {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 18px;
+  height: 18px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 2px, #ffd683 3px, #68430e88 4px, transparent 6px);
+  border: 1px solid #ffdb96;
+  box-shadow:
+    0 0 14px #ffbb4988,
+    inset 0 0 5px #070613;
+}
+.cosmic-pair i:last-of-type {
+  left: 100%;
+}
+.cosmic-baseline {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  height: 9px;
+  width: var(--start-width);
+  border-inline: 1px solid #ffffffb0;
+}
+@media (max-aspect-ratio: 43/100) {
+  .cosmic-pair {
+    transform: translateX(-50%) rotate(-34deg);
+  }
+  .cosmic-pair span {
+    transform: translate(-50%, -15px) rotate(34deg);
+  }
+}
+@media (max-height: 510px) {
+  .cosmic-pair {
+    top: 49%;
+  }
+  .cosmic-pair span {
+    bottom: 9px;
+    font-size: 12px;
+  }
+}
+@media (max-height: 510px) and (max-width: 600px) {
+  .cosmic-top .cosmic-actions {
+    max-width: 141px;
+    justify-content: end;
+  }
+}

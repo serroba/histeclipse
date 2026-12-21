@@ -90,6 +90,32 @@ function description(item: Landmark, source: string) {
   );
 }
 
+function followTarget(
+  marks: { item: Landmark; button: HTMLButtonElement }[],
+  chooser: HTMLSelectElement,
+  guide: HTMLDetailsElement,
+  choose: () => void,
+) {
+  let last: string | undefined;
+  return (id: string | undefined) => {
+    if (id === last) return;
+    if (id === undefined && chooser.value === last) {
+      chooser.value = '';
+      choose();
+      guide.open = false;
+    }
+    last = id;
+    const index = marks.findIndex(({ item }) => item.id === id);
+    if (index < 0) return;
+    const [mark] = marks.splice(index, 1);
+    if (mark) {
+      // Reserve space for the selected label before projecting neighbours.
+      marks.unshift(mark);
+      mark.button.click();
+    }
+  };
+}
+
 /** Draw the same observations as Distant galaxies using their published coordinates, each
  * from the universe's age when its light left (#1952). A list keeps targets reachable when
  * projections overlap. */
@@ -98,7 +124,7 @@ export function distantNames(
   root: HTMLElement,
   guide: HTMLDetailsElement,
   holder: HTMLElement,
-): (view: Projection, rangeMly: number, ageGyr?: number) => void {
+): (view: Projection, rangeMly: number, ageGyr?: number, selected?: string) => void {
   const origin = new Vector3();
   const chooser = element(
     'select',
@@ -138,7 +164,9 @@ export function distantNames(
     }
   }
   chooser.onchange = choose;
-  return (view, rangeMly, ageGyr = TODAY) => {
+  const select = followTarget(marks, chooser, guide, choose);
+  return (view, rangeMly, ageGyr = TODAY, selected) => {
+    select(selected);
     const placed: { x: number; y: number }[] = [];
     const home = view.project(origin);
     const narrow = view.width < 740;

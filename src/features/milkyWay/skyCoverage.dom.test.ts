@@ -59,10 +59,17 @@ function setup() {
     horizonMly: 46_186,
     project: (point: { x: number }) => ({ x: point.x === 0 ? 400 : 250, y: 300, scale: 2 }),
   };
-  function draw(range = 1200, isolated = false, ageGyr?: number) {
+  function draw(range = 1200, isolated = false, ageGyr?: number, selected?: string) {
     const distance = (range * KM_PER_MLY) / EARTH_RADIUS_KM;
     layer.paint(view, distance, isolated);
-    layer.draw(pen as unknown as CanvasRenderingContext2D, view, distance, isolated, ageGyr);
+    layer.draw(
+      pen as unknown as CanvasRenderingContext2D,
+      view,
+      distance,
+      isolated,
+      ageGyr,
+      selected,
+    );
   }
   /** How the last frame drew the nearby galaxies and a DESI tile, and what reached the GPU. */
   const shown = () => {
@@ -263,4 +270,28 @@ it('frees DESI’s tiles with the layer', () => {
   const { dispose, tiles } = setup();
   dispose();
   expect(tiles.dispose).toHaveBeenCalledOnce();
+});
+
+it('gives the requested Webb landmark priority over coincident pins and opens the guide once', async () => {
+  const { root, notes, draw } = setup();
+  load.mockResolvedValue(data);
+  vi.mocked(loadLandmarks).mockResolvedValue(
+    catalogue as Awaited<ReturnType<typeof loadLandmarks>>,
+  );
+  draw(22800);
+  await Promise.resolve();
+  draw(22800, false, undefined, 'mom-z14');
+  expect(notes.querySelector('select')?.value).toBe('mom-z14');
+  expect(root.querySelector('.distant-pin:not([hidden])')?.textContent).toBe('MoM-z14');
+  const guide = notes.querySelector('details');
+  if (!guide) throw new Error('Missing guide');
+  expect(guide.open).toBe(true);
+  guide.open = false;
+  draw(22800, false, undefined, 'mom-z14');
+  expect(guide.open).toBe(false);
+  draw(22800, false, undefined, 'jades-gs-z14-0');
+  expect(guide.textContent).toContain('290 million years');
+  draw(22800);
+  expect(guide.open).toBe(false);
+  expect(notes.querySelector('select')?.value).toBe('');
 });

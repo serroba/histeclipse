@@ -1,9 +1,9 @@
-// The universe's clock among the galaxies (#1950): its age plays from the oldest light to today,
+// The universe's clock among the galaxies (#1950) plays from the hot Big Bang to today,
 // space drawn as stretched as it was then, and a link keeps the age.
 
 import { collectProblems, expect, globeRendered, test } from './support';
 
-test('out at the cosmic web, the universe plays from its oldest light back to today, and a link keeps the age (#1950) @acceptance @mobile', async ({
+test('out at the cosmic web, the universe plays from the hot Big Bang back to today, and a link keeps the age (#1950) @acceptance @mobile', async ({
   page,
 }) => {
   test.slow();
@@ -64,15 +64,17 @@ test('out at the cosmic web, the universe plays from its oldest light back to to
     await expect(page.locator('.before-light')).toBeHidden();
     await expect.poll(() => new URL(page.url()).searchParams.get('epoch')).toBeNull();
   });
-  await test.step('When they play from today, Then it starts again at the oldest light and moves on', async () => {
+  await test.step('When they play from today, Then it starts in the hot Big Bang and moves on', async () => {
     await clock.getByRole('button', { name: 'Today' }).click();
     await expect.poll(age).toBeNull();
     await clock.getByRole('button', { name: 'Play the universe' }).click();
-    await expect(clock.getByRole('button', { name: 'Pause' })).toBeVisible();
+    const story = page.getByRole('dialog', { name: 'From the Big Bang to today' });
+    await expect(story.getByRole('button', { name: 'Pause' })).toBeVisible();
+    await expect(story).toContainText('The hot Big Bang');
     await expect.poll(() => Number(age() ?? 99), { timeout: 10_000 }).toBeLessThan(0.01);
     await expect.poll(() => Number(age() ?? 99), { timeout: 20_000 }).toBeGreaterThan(0.01);
-    await clock.getByRole('button', { name: 'Pause' }).click();
-    await expect(clock.getByRole('button', { name: 'Play the universe' })).toBeVisible();
+    await story.getByRole('button', { name: 'Pause' }).click();
+    await expect(story.getByRole('button', { name: 'Play the universe' })).toBeVisible();
   });
   await test.step('When the link is opened again, Then the age is kept', async () => {
     await page.goto('./?cam=0,0.28,3.3e19&layers=&ageGyr=1');

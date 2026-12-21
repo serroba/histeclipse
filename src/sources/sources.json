@@ -1219,6 +1219,11 @@
     "kind": "reference",
     "url": "https://www.nustar.caltech.edu/"
   },
+  "camb2000": {
+    "name": "Lewis, Challinor & Lasenby 2000",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/309179"
+  },
   "caminha2023ElGordo": {
     "name": "Caminha et al. 2023, El Gordo with MUSE",
     "kind": "paper",
@@ -2358,6 +2363,11 @@
     "name": "ESA: Juice",
     "kind": "reference",
     "url": "https://www.esa.int/Science_Exploration/Space_Science/Juice"
+  },
+  "esaPlanckHistory": {
+    "name": "ESA, Planck and the early universe",
+    "kind": "reference",
+    "url": "https://www.esa.int/articles/about-us/directorates/science/planck/planck-reveals-an-almost-perfect-universe"
   },
   "esaPlanckSpacecraft": {
     "name": "ESA: Planck’s fact sheet and the Planck Legacy Archive",
@@ -5609,6 +5619,11 @@
     "name": "NASA LAMBDA: COBE’s mission design and spacecraft",
     "kind": "reference",
     "url": "https://lambda.gsfc.nasa.gov/product/cobe/spacecraft_description.html"
+  },
+  "nasaCosmicHistory": {
+    "name": "NASA Science, history of the universe",
+    "kind": "reference",
+    "url": "https://science.nasa.gov/universe/overview/"
   },
   "nasaDeimos": {
     "name": "NASA: Deimos",

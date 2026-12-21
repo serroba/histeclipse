@@ -51,6 +51,7 @@
  *   Absent shows them all.
  */
 
+import { webbTarget } from '../../data/webbGalaxies';
 import { EARLY_STAGE_IDS, type EarlyStageId } from '../../deepTime/beforeLight';
 import { SKY_CULTURES, type SkyCulture } from '../../data/skyCultures';
 import { METHOD_IDS, type MethodId } from '../../sources/datingMethods';
@@ -177,7 +178,10 @@ export const GALAXY_VIEW = {
 } as const;
 
 export function isGalaxyView(cosmos: string | null): boolean {
-  return cosmos !== null && /^desi(?:-|$)|^galaxy-|^famous-/.test(cosmos);
+  return (
+    cosmos !== null &&
+    (/^desi(?:-|$)|^galaxy-|^famous-/.test(cosmos) || webbTarget(cosmos) !== undefined)
+  );
 }
 
 export const DISPLAY_DEFAULTS: DisplayState = {
