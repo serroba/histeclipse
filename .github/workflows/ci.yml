@@ -116,19 +116,19 @@ jobs:
       - run: pnpm coverage
 
   # Acceptance journeys and device-specific checks only; the full suite runs nightly.
-  # Five shards (#883 had four): by December 2026 the acceptance tests had grown to about 6,450 s
-  # of test time, and four shards took 11 to 20 minutes each.
+  # Five shards took a median 530 s on the slowest shard across 15 runs. Split
+  # across more runners while keeping the two workers per runner below.
   e2e:
     needs: changes
     if: needs.changes.outputs.e2e == 'true'
-    name: End-to-end (balanced acceptance, ${{ matrix.shard }}/5)
+    name: End-to-end (balanced acceptance, ${{ matrix.shard }}/${{ strategy.job-total }})
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       # Every shard runs to the end, so one failure doesn't hide another.
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -162,8 +162,9 @@ jobs:
       - name: Discover and partition acceptance tests
         run: |
           pnpm exec playwright test --list --reporter=json > /tmp/discovered-e2e.json
-          python .github/scripts/partition_e2e.py /tmp/discovered-e2e.json --shards 5 --shard "$SHARD" --output /tmp/e2e-tests.txt
+          python .github/scripts/partition_e2e.py /tmp/discovered-e2e.json --shards "$SHARDS" --shard "$SHARD" --output /tmp/e2e-tests.txt
         env:
+          SHARDS: ${{ strategy.job-total }}
           SHARD: ${{ matrix.shard }}
           E2E_SCOPE: acceptance
       - name: Acceptance shard execution

@@ -26,6 +26,20 @@ class EvaluateTest(unittest.TestCase):
             self.assertEqual(sum(row['variants']['refreshed']['heldOutWorkSeconds']), 12)
             self.assertEqual(row['variants']['refreshed']['idealisedMaxWorkBoundSeconds'], 5)
 
+    def test_replay_changes_only_the_simulated_matrix(self):
+        data = reports()
+        for report in data:
+            for i in range(3):
+                test = report['tests'][0]
+                report['tests'].append({**test, 'title': test['title'] + str(i)})
+        result = evaluate(data, {'costs': {}, 'defaultSeconds': 5}, shards=8)
+        for row in result['runs']:
+            self.assertEqual(len(row['recordedSuiteWallSeconds']), 2)
+            for variant in row['variants'].values():
+                self.assertEqual(sorted(variant['heldOutWorkSeconds']), [2] * 4 + [10] * 4)
+        with self.assertRaises(ValueError):
+            evaluate(data, {}, shards=1)
+
     def test_rejects_incomplete_overlapping_or_mixed_input(self):
         for change in ['missing', 'duplicate', 'attempt', 'platform', 'failed', 'title', 'workers']:
             data = reports()
