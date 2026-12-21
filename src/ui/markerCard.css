@@ -197,7 +197,7 @@ dialog.is-fossil[open] {
   }
 }
 /* The marker temporarily takes the place of the timeline. Keep its nodes and scroll intact. */
-:where([id='app']:has(> .marker-card[open][data-position])) {
+:where([id='app']:not([data-fossil-flight]):has(> .marker-card[open][data-position])) {
   & .bottom {
     visibility: hidden;
     height: calc(50px + env(safe-area-inset-bottom));
