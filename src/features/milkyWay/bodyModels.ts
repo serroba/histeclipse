@@ -13,7 +13,7 @@ import { citedIds } from '../../sources/cite';
 import { SOURCES, type Source, type SourceId } from '../../sources/registry';
 import { type FamousKind, type FamousObject, famousKey } from './famousObjects';
 import { famousPicture, famousPictureDrawn, famousPictureSky } from './famousPictures';
-import { nearbyPicture } from './nearbyPictures';
+import { nearbyPicture, nearbyPictureSky } from './nearbyPictures';
 import type { Neighbour } from './neighbours';
 
 /**
@@ -86,6 +86,44 @@ function surface(picture: CardImage, drawn: boolean): Part {
     : { part: 'surface', grade: 'seen', note: picture.alt, sources };
 }
 
+/** A picture placed in space by the sky coordinates its file carries (#2037). */
+function placedBy(picture: CardImage): Part {
+  const archive = sourceAt(picture.page);
+  return {
+    part: 'orientation',
+    grade: 'seen',
+    note: 'Its picture is placed in space as large and as turned as it is on the sky, by the sky coordinates its file carries.',
+    sources: archive === undefined ? [] : [archive],
+  };
+}
+
+/** How a nearby galaxy is turned on the sky: as its picture is, where that is placed in space;
+ * otherwise by its outline in RC3. */
+function neighbourTurn(item: Neighbour, picture: CardImage | undefined, rc3: string): Part {
+  if (picture !== undefined && nearbyPictureSky(item.id) !== undefined) return placedBy(picture);
+  return item.positionAngle === null
+    ? {
+        part: 'orientation',
+        grade: 'imagined',
+        note: `${rc3} gives no angle for it, so its outline is drawn round.`,
+        sources: [],
+      }
+    : {
+        part: 'orientation',
+        grade: 'seen',
+        note: `Its outline on the sky, in ${rc3}: ${String(Math.round(item.axisRatio * 100))}% as wide as it is long, its long axis ${String(item.positionAngle)}° east of north.`,
+        sources: [],
+      };
+}
+
+/** Where no picture of a nearby galaxy is shown, the glow that stands in for one. */
+const GLOW: Part = {
+  part: 'surface',
+  grade: 'imagined',
+  note: 'No picture of it is shown here, so a glow stands in, filling its outline.',
+  sources: [],
+};
+
 export function famousBody(item: FamousObject): BodyModel {
   const picture = famousPicture(item.id);
   const parts: Part[] = [
@@ -99,15 +137,8 @@ export function famousBody(item: FamousObject): BodyModel {
     },
   ];
   if (picture !== undefined) parts.push(surface(picture, famousPictureDrawn(item.id)));
-  if (picture !== undefined && famousPictureSky(item.id) !== undefined) {
-    const archive = sourceAt(picture.page);
-    parts.push({
-      part: 'orientation',
-      grade: 'seen',
-      note: 'Its picture is placed in space as large and as turned as it is on the sky, by the sky coordinates its file carries.',
-      sources: archive === undefined ? [] : [archive],
-    });
-  }
+  if (picture !== undefined && famousPictureSky(item.id) !== undefined)
+    parts.push(placedBy(picture));
   if (item.lensed !== undefined) {
     parts.push({
       part: 'place',
@@ -156,20 +187,8 @@ export function neighbourBody(item: Neighbour): BodyModel {
       sources: [],
       error: 'Rough: a galaxy fades out with no edge, and its faint outskirts reach further.',
     },
-    item.positionAngle === null
-      ? {
-          part: 'orientation',
-          grade: 'imagined',
-          note: `${rc3} gives no angle for it, so its outline is drawn round.`,
-          sources: [],
-        }
-      : {
-          part: 'orientation',
-          grade: 'seen',
-          note: `Its outline on the sky, in ${rc3}: ${String(Math.round(item.axisRatio * 100))}% as wide as it is long, its long axis ${String(item.positionAngle)}° east of north.`,
-          sources: [],
-        },
+    neighbourTurn(item, picture, rc3),
   ];
-  if (picture !== undefined) parts.push(surface(picture, false));
+  parts.push(picture === undefined ? GLOW : surface(picture, false));
   return { id: `galaxy-${item.id}`, name: item.name, parts };
 }

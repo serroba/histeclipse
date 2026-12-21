@@ -24,6 +24,12 @@ export interface Neighbour {
   readonly distanceSource: string;
 }
 
+/** The colour its marker on the sky, and the glow standing in for its picture in space, are
+ * drawn in: warm for an elliptical, blue for the rest. */
+export function neighbourColour(item: Pick<Neighbour, 'type'>): string {
+  return item.type.includes('elliptical') ? '#ffdaa3' : '#98dfff';
+}
+
 /** de Vaucouleurs et al., Third Reference Catalogue of Bright Galaxies via NASA HEASARC. */
 export const RC3 = SOURCES.rc3Galaxies.url;
 

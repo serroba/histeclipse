@@ -138,6 +138,8 @@ it('paints the shared view once per change in camera, dimensions or selection', 
     viewer.draw.mock.calls[0]?.[1],
     SURVEY * 2,
     'desi',
+    // Nothing in space for it: its marker shows whole.
+    0,
   );
 });
 

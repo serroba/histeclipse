@@ -18,7 +18,8 @@ import {
   famousCloseTarget,
   famousInSpace,
   neighbourClose,
-  neighbourTarget,
+  neighbourCloseTarget,
+  neighbourInSpace,
 } from './closeTargets';
 import { picturePass, type Shown } from './picturePass';
 import { type CloseTarget, closeKey, GALAXY_VIEW } from '../../state/slices/display';
@@ -198,7 +199,8 @@ function goTo(
   context.camera.setCamera(camera);
 }
 
-/** The selected famous object's picture in space, placed once for each selection (#2037). */
+/** What stands for the selected famous object or nearby galaxy in space, placed once for each
+ * selection (#2037). */
 function picturesOf() {
   let key: string | null = null;
   let shown: Shown | null = null;
@@ -206,7 +208,9 @@ function picturesOf() {
     if (current !== key) {
       key = current;
       const item = famousByKey(current);
-      shown = item === undefined ? null : famousInSpace(item);
+      const galaxy = NEIGHBOURS.find((g) => 'galaxy-' + g.id === current);
+      if (item !== undefined) shown = famousInSpace(item);
+      else shown = galaxy === undefined ? null : neighbourInSpace(galaxy);
     }
     return shown;
   };
@@ -285,7 +289,7 @@ function landmarks(
     goTo(context, host.container.clientWidth, to, orientation());
   };
   const focus = (item: Neighbour) => {
-    go({ close: neighbourClose(item), target: neighbourTarget(item) });
+    go({ close: neighbourClose(item), target: neighbourCloseTarget(item) });
   };
   const sky = neighbourSky(root, chooseLandmark(survey, select, focus), () => {
     select(null);
@@ -368,7 +372,7 @@ export function outerSpace(host: LayerHost, context: SpaceContext, select: Selec
         view,
         key?.startsWith('desi-') === true || survey.querySelector('details[open]') !== null,
       );
-      sky.draw(ctx, view, distance, key);
+      sky.draw(ctx, view, distance, key, pictured);
       famous.draw(view, (distance * EARTH_RADIUS_KM) / KM_PER_MLY, key, formed, pictured);
     },
     before,

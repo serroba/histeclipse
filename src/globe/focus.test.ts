@@ -118,6 +118,8 @@ describe('what the camera centres on (#796)', () => {
 
   it('Given a craft, Then the camera comes just clear of it; Earth with tiles, nearest of the bodies', () => {
     expect(nearest('craft:d01093', false)).toBe(1.3);
+    // A body beyond the Galaxy: about 6,700 light-years, M32's width, its outline whole in view.
+    expect(nearest('close', false)).toBe(1e13);
     expect(nearest('earth', true)).toBeLessThan(nearest('earth', false));
   });
 

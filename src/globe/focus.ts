@@ -51,12 +51,13 @@ export function isCraft(focus: Focus): focus is CraftFocus {
 const CRAFT_NEAREST = 1.3;
 /** The nearest it comes to a held point, in Earth radii: a figure's middle some 450 AU, among
  * its stars; the black hole about an AU, a dozen times its horizon's radius, its shadow and ring
- * of light whole in view (`milkyWay/centreLayer.ts`); a body beyond the Galaxy some 70,000
- * light-years, about as far as a large galaxy is across. */
+ * of light whole in view (`milkyWay/centreLayer.ts`); a body beyond the Galaxy some 6,700
+ * light-years, about as far as the smallest galaxy nearby, M32, is across, its picture in space
+ * or its outline whole in view (#2037). */
 const POINT_NEAREST: Readonly<Record<PointFocus, number>> = {
   figure: 1e7,
   centre: 2.5e4,
-  close: 1e14,
+  close: 1e13,
 };
 
 /** The nearest the camera comes to `focus`, in its radii; for Earth, nearer with `tiled`. */

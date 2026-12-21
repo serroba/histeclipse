@@ -3,7 +3,7 @@ import { equatorial, KM_PER_MLY, type Projection } from '../../globe/galaxyProje
 import { EARTH_RADIUS_KM } from '../../globe/spaceFrame';
 import { element } from '../../ui/dom';
 import { modelToJ2000, sunInModel } from './galaxyPlacement';
-import { NEIGHBOURS, type Neighbour } from './neighbours';
+import { NEIGHBOURS, neighbourColour, type Neighbour } from './neighbours';
 
 type Pen = CanvasRenderingContext2D;
 type Point = NonNullable<ReturnType<Projection['project']>>;
@@ -98,6 +98,17 @@ function showHome(
   paint(ctx, origin, Math.min(24, Math.max(5, 0.052 * origin.scale)), 0.76, -0.3, '#ffc269', false);
   label(local, origin, 8, view, used);
 }
+/**
+ * How bright a glyph `size` pixels across is drawn while the selected galaxy's picture in space
+ * shows `pictured` of itself (#2037): the selected one gives way to its picture; another fades
+ * as it grows past half the view, where it is a haze over the picture, not a marker.
+ */
+function glyphAlpha(selected: boolean, pictured: number, size: number, height: number): number {
+  if (selected) return 1 - pictured;
+  const t = Math.min(1, Math.max(0, (size - height / 2) / (height / 2)));
+  return 1 - pictured * t * t * (3 - 2 * t);
+}
+
 function onScreen(point: Point | null, view: Projection): point is Point {
   return !!point && point.x >= 0 && point.x <= view.width && point.y >= 0 && point.y <= view.height;
 }
@@ -107,7 +118,7 @@ export function neighbourSky(
   select: (key: string | null) => void,
   back: () => void,
 ): {
-  draw(ctx: Pen, view: Projection, distance: number, key: string | null): void;
+  draw(ctx: Pen, view: Projection, distance: number, key: string | null, pictured?: number): void;
   hit: (x: number, y: number) => boolean;
 } {
   function name(title: string, action: () => void) {
@@ -126,7 +137,7 @@ export function neighbourSky(
     }),
   }));
   let hits: { x: number; y: number; radius: number; button: HTMLButtonElement }[] = [];
-  function draw(ctx: Pen, view: Projection, distance: number, key: string | null) {
+  function draw(ctx: Pen, view: Projection, distance: number, key: string | null, pictured = 0) {
     const rangeMly = (distance * EARTH_RADIUS_KM) / KM_PER_MLY;
     const used: Box[] = [];
     hits = [];
@@ -155,8 +166,10 @@ export function neighbourSky(
       const axis = view.project(tip);
       const angle = axis ? Math.atan2(axis.y - point.y, axis.x - point.x) : 0;
       const ratio = item.positionAngle === null ? 1 : item.axisRatio;
-      const colour = item.type.includes('elliptical') ? '#ffdaa3' : '#98dfff';
-      paint(ctx, point, radius, ratio, angle, colour, selected);
+      ctx.save();
+      ctx.globalAlpha = glyphAlpha(selected, pictured, size, view.height);
+      paint(ctx, point, radius, ratio, angle, neighbourColour(item), selected);
+      ctx.restore();
       hits.push({ ...point, radius: Math.max(12, radius), button });
       button.classList.toggle('selected', selected);
       // At close range reveal what kind of galaxy this is and how far away we see it.

@@ -1,5 +1,6 @@
 /**
- * The selected famous object's picture in space (#2037), drawn over the globe's frame
+ * The selected body's picture in space (#2037), or the glow standing in for a nearby galaxy's,
+ * drawn over the globe's frame
  * (`LayerHost.drawOver`) through the galaxies' own projection (`globe/galaxyProjection`), in
  * millions of light-years from Earth, as `galaxyPoints` draws them: one sheet, its picture
  * added to the light behind it, so the dark round its galaxies stays the sky's, its edges
@@ -8,11 +9,16 @@
  */
 
 import {
-  AdditiveBlending,
+  AddEquation,
   BufferAttribute,
   BufferGeometry,
   Camera,
+  CustomBlending,
+  DataTexture,
   FrontSide,
+  LinearFilter,
+  OneFactor,
+  OneMinusSrcAlphaFactor,
   Mesh,
   Scene,
   ShaderMaterial,
@@ -21,7 +27,13 @@ import {
 } from 'three';
 import type { Projection } from '../../globe/galaxyProjection';
 import type { LayerHost } from '../../globe/layerHost';
-import { facing, pictureCorners, pictureWeight, type PlacedPicture } from './pictureInSpace';
+import {
+  facing,
+  glowPixels,
+  pictureCorners,
+  pictureWeight,
+  type PlacedPicture,
+} from './pictureInSpace';
 
 const vertexShader = /* glsl */ `
 varying vec2 place;
@@ -39,16 +51,17 @@ void main() {
   // The last 8% of each side fades to nothing, so the frame does not show against the sky.
   vec2 edge = min(place, 1.0 - place);
   float soft = smoothstep(0.0, 0.08, edge.x) * smoothstep(0.0, 0.08, edge.y);
-  gl_FragColor = vec4(texture2D(picture, place).rgb, opacity * soft);
+  vec3 light = texture2D(picture, place).rgb * opacity * soft;
+  // Its light, covering the page behind the canvas only as far as it is bright.
+  gl_FragColor = vec4(light, max(light.r, max(light.g, light.b)));
 }
 `;
 
-/** A picture to draw: which, from where, and where it is. */
-export interface Shown {
-  readonly id: string;
-  readonly url: string;
-  readonly placed: PlacedPicture;
-}
+/** What to draw, and where it is: a picture, from its file, or the glow of a colour (#rrggbb)
+ * that stands in for one. */
+export type Shown = { readonly id: string; readonly placed: PlacedPicture } & (
+  { readonly url: string } | { readonly glow: string }
+);
 
 export interface PicturePass {
   /** Draws `shown` over this frame as `view` sees it, or nothing for null; how much of it
@@ -60,6 +73,43 @@ export interface PicturePass {
 type Load = (url: string, loaded: (texture: Texture) => void) => Texture;
 
 const loadTexture: Load = (url, loaded) => new TextureLoader().load(url, loaded);
+
+/** A glow's pixels a side: it is smooth, so few are needed. */
+const GLOW_SIZE = 64;
+
+function glowTexture(colour: string): Texture {
+  const texture = new DataTexture(glowPixels(colour, GLOW_SIZE), GLOW_SIZE, GLOW_SIZE);
+  texture.magFilter = LinearFilter;
+  texture.minFilter = LinearFilter;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+/** The sheet's look: its picture's light, faded by `opacity`, drawn over all else. */
+function sheetMaterial(uniforms: {
+  picture: { value: Texture | null };
+  opacity: { value: number };
+}): ShaderMaterial {
+  return new ShaderMaterial({
+    vertexShader,
+    fragmentShader,
+    uniforms,
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+    // Its light added to what is behind it; the canvas made opaque only as far as it is bright:
+    // where space is the page's own background through the canvas, a sheet opaque throughout
+    // would black that out round what it shows.
+    blending: CustomBlending,
+    blendEquation: AddEquation,
+    blendSrc: OneFactor,
+    blendDst: OneFactor,
+    blendSrcAlpha: OneFactor,
+    blendDstAlpha: OneMinusSrcAlphaFactor,
+    // Its face is to Earth: from behind it is not drawn.
+    side: FrontSide,
+  });
+}
 
 export function picturePass(
   host: Pick<LayerHost, 'drawOver' | 'requestRender' | 'maxAnisotropy' | 'container'>,
@@ -73,17 +123,7 @@ export function picturePass(
   geometry.setAttribute('uv', new BufferAttribute(new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), 2));
   geometry.setIndex([0, 1, 2, 2, 1, 3]);
   const uniforms = { picture: { value: null as Texture | null }, opacity: { value: 0 } };
-  const material = new ShaderMaterial({
-    vertexShader,
-    fragmentShader,
-    uniforms,
-    transparent: true,
-    depthTest: false,
-    depthWrite: false,
-    blending: AdditiveBlending,
-    // Its face is to Earth: from behind it is not drawn.
-    side: FrontSide,
-  });
+  const material = sheetMaterial(uniforms);
   const sheet = new Mesh(geometry, material);
   sheet.frustumCulled = false;
   sheet.matrixAutoUpdate = false;
@@ -96,11 +136,15 @@ export function picturePass(
     id = shown.id;
     ready = false;
     uniforms.picture.value?.dispose();
-    const texture = load(shown.url, () => {
-      if (uniforms.picture.value !== texture) return;
-      ready = true;
-      host.requestRender();
-    });
+    const texture =
+      'url' in shown
+        ? load(shown.url, () => {
+            if (uniforms.picture.value !== texture) return;
+            ready = true;
+            host.requestRender();
+          })
+        : glowTexture(shown.glow);
+    ready = !('url' in shown);
     // The picture's own bytes, drawn as they are: the canvas is sRGB too.
     texture.anisotropy = host.maxAnisotropy;
     uniforms.picture.value = texture;

@@ -91,10 +91,30 @@ describe('the bodies beyond the Milky Way, for a close-up (#2035)', () => {
   });
 
   it('draws an outline RC3 gives no angle for round, and says so', () => {
-    const m87 = part(neighbour('m87'), 'orientation');
-    expect(m87?.grade).toBe('imagined');
-    expect(m87?.note).toContain('gives no angle for it, so its outline is drawn round');
-    expect(part(neighbour('m31'), 'orientation')?.grade).toBe('seen');
+    const ngc4993 = part(neighbour('ngc4993'), 'orientation');
+    expect(ngc4993?.grade).toBe('imagined');
+    expect(ngc4993?.note).toContain('gives no angle for it, so its outline is drawn round');
+    expect(part(neighbour('m81'), 'orientation')?.note).toContain('long axis 157° east of north');
+  });
+
+  it('turns a nearby galaxy as its picture in space, where that is placed (#2037)', () => {
+    for (const id of ['m31', 'm33', 'm87', 'm51', 'm104']) {
+      const turned = part(neighbour(id), 'orientation');
+      expect(turned?.grade, id).toBe('seen');
+      expect(turned?.note, id).toContain('by the sky coordinates its file carries');
+      expect(turned?.sources, id).toEqual(['esaHubblePictures']);
+    }
+    // The Magellanic Clouds' pictures are not placed: their outlines turn them still.
+    expect(part(neighbour('lmc'), 'orientation')?.note).toContain('Its outline on the sky');
+  });
+
+  it('says a glow stands in where no picture of a nearby galaxy is shown (#2037)', () => {
+    const glow = part(neighbour('m32'), 'surface');
+    expect(glow?.grade).toBe('imagined');
+    expect(glow?.note).toBe(
+      'No picture of it is shown here, so a glow stands in, filling its outline.',
+    );
+    expect(part(neighbour('m51'), 'surface')?.grade).toBe('seen');
   });
 
   it('claims no measured depth for any of them yet', () => {

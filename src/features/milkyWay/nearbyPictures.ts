@@ -4,9 +4,18 @@
  * frame. Encode with cwebp -q 76 -resize 300 0 for previews and -q 74 -resize W 0
  * for details (M31 1280, M33 920, M87 1100, the Magellanic Clouds 760).
  * M51 and M104 reuse the existing telescope catalogue's square previews and mosaics.
+ *
+ * Where each lies on the sky (`sky`, #2037) is read from the AVM metadata at the start of its
+ * source file (`avm:Spatial.*`, read 2026-12-21; the method and the values are on #2037): the
+ * middle of the whole frame each copy keeps, its width and height in arcseconds, and the
+ * position angle of its top, east of north. Checked by marking each galaxy's RC3 place through
+ * it on its picture: on the core of M31, M51 and M104, on M33's nucleus, and 6″ from M87's, as
+ * far as RC3's own place for it is. The Magellanic Clouds are not placed: they lie inside the
+ * Milky Way's own view, where the scene beyond the Galaxy is not drawn.
  */
 import { SOURCES } from '../../sources/registry';
 import type { CardImage } from '../../data/pictures';
+import type { PictureSky } from './famousPictures';
 
 export const nearbyPictureLicence = {
   label: 'Licence ↗',
@@ -18,6 +27,7 @@ interface Observation {
   alt: string;
   credit: string;
   reuse?: boolean;
+  sky?: PictureSky;
 }
 
 const images = new Map<string, Observation>([
@@ -25,6 +35,7 @@ const images = new Map<string, Observation>([
     'm31',
     {
       key: 'heic2501a',
+      sky: { ra: 10.93246, dec: 41.38582, width: 8435.9, height: 1972.7, up: 125.02 },
       alt: 'Hubble mosaic of Andromeda. Dark dust lanes curve around the golden core of the tilted disc.',
       credit: 'NASA, ESA, B. Williams (University of Washington)',
     },
@@ -33,6 +44,7 @@ const images = new Map<string, Observation>([
     'm33',
     {
       key: 'heic1901a',
+      sky: { ra: 23.49192, dec: 30.67169, width: 1210.9, height: 681.5, up: 105.3 },
       alt: 'Hubble view of Triangulum’s central region. Blue star clusters trace the inner spiral arms.',
       credit:
         'NASA, ESA, and M. Durbin, J. Dalcanton, and B. F. Williams (University of Washington)',
@@ -42,6 +54,7 @@ const images = new Map<string, Observation>([
     'm87',
     {
       key: 'heic2411b',
+      sky: { ra: 187.70526, dec: 12.39113, width: 93, height: 74.4, up: -0.08 },
       alt: 'A blue jet streams from the bright centre of M87 towards the upper right in this Hubble image.',
       credit:
         'NASA, ESA, A. Lessing (Stanford University), E. Baltz (Stanford University), M. Shara (AMNH), J. DePasquale (STScI)',
@@ -67,6 +80,7 @@ const images = new Map<string, Observation>([
     'm51',
     {
       key: 'heic0506a',
+      sky: { ra: 202.46806, dec: 47.21317, width: 573.7, height: 398.1, up: 91.91 },
       alt: 'Hubble view of the Whirlpool Galaxy and its companion at the end of a spiral arm.',
       credit: 'NASA, ESA, S. Beckwith (STScI), and The Hubble Heritage Team (STScI/AURA)',
       reuse: true,
@@ -76,12 +90,18 @@ const images = new Map<string, Observation>([
     'm104',
     {
       key: 'opo0328a',
+      sky: { ra: 189.99704, dec: -11.62275, width: 574.3, height: 321.9, up: 5.02 },
       alt: 'Hubble mosaic of the Sombrero Galaxy. A dark band of dust rims the bright bulge.',
       credit: 'NASA/ESA and The Hubble Heritage Team (STScI/AURA)',
       reuse: true,
     },
   ],
 ]);
+
+/** Where a nearby galaxy's picture lies on the sky, where its file says (#2037). */
+export function nearbyPictureSky(id: string): PictureSky | undefined {
+  return images.get(id)?.sky;
+}
 
 /** The photo is a view from Earth, independent of the schematic 3D marker. */
 export function nearbyPicture(id: string): CardImage | undefined {

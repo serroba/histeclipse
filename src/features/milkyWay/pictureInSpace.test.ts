@@ -3,8 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { equatorial } from '../../globe/galaxyProjection';
 import { FAMOUS } from './famousObjects';
 import { famousPictureSky } from './famousPictures';
+import { nearbyPictureSky } from './nearbyPictures';
+import { NEIGHBOURS } from './neighbours';
 import {
   facing,
+  glowPixels,
   pictureCorners,
   pictureStandOff,
   pictureWeight,
@@ -106,6 +109,7 @@ describe('the famous objects’ pictures in space', () => {
   });
 
   // Earendel's place is its lensing cluster's, just past the bottom of its picture of the arc.
+  // The rest: checked by eye, each mark on its object, in #2037's comment.
   it.each(placed)('shows $item.name in its own picture, or by it', ({ item, picture }) => {
     const offset = equatorial(item.ra, item.dec, 1).sub(picture.centre);
     const across = offset.dot(picture.right) / picture.right.lengthSq();
@@ -113,5 +117,55 @@ describe('the famous objects’ pictures in space', () => {
     const inside = item.id === 'earendel' ? 1.3 : 1;
     expect(Math.abs(across)).toBeLessThan(inside);
     expect(Math.abs(along)).toBeLessThan(inside);
+  });
+});
+
+describe('the nearby galaxies’ pictures in space', () => {
+  const placed = NEIGHBOURS.flatMap((item) => {
+    const sky = nearbyPictureSky(item.id);
+    return sky === undefined ? [] : [{ item, picture: placePicture(sky, 1) }];
+  });
+
+  it('places those beyond the Magellanic Clouds that have pictures', () => {
+    expect(placed.map(({ item }) => item.id)).toEqual(['m31', 'm33', 'm51', 'm104', 'm87']);
+  });
+
+  it.each(placed)('shows $item.name in its own picture', ({ item, picture }) => {
+    const offset = equatorial(item.ra, item.dec, 1).sub(picture.centre);
+    expect(Math.abs(offset.dot(picture.right) / picture.right.lengthSq())).toBeLessThan(1);
+    expect(Math.abs(offset.dot(picture.up) / picture.up.lengthSq())).toBeLessThan(1);
+  });
+
+  it('lays Andromeda’s strip along its long axis, as RC3 has it', () => {
+    const sky = nearbyPictureSky('m31');
+    // The strip is four times as wide as it is high: its width runs 90° from its top.
+    expect(sky && sky.width / sky.height).toBeGreaterThan(4);
+    expect(sky && sky.up - 90).toBeCloseTo(35, 0);
+  });
+});
+
+describe('the glow that stands in for a picture (#2037)', () => {
+  const size = 64;
+  const pixel = (column: number, row: number, pixels: Uint8Array) => [
+    ...pixels.subarray((row * size + column) * 4, (row * size + column) * 4 + 4),
+  ];
+
+  it('is white at its middle, its colour further out, and dark at its edges', () => {
+    const pixels = glowPixels('#98dfff', size);
+    expect(pixels).toHaveLength(size * size * 4);
+    expect(pixel(32, 32, pixels)).toEqual([241, 251, 255, 255]);
+    // A quarter of the way out: its colour, a little dimmed.
+    const [red = 0, green = 0, blue = 0] = pixel(40, 32, pixels);
+    expect(green / blue).toBeCloseTo(0xdf / 0xff, 1);
+    expect(red / blue).toBeCloseTo(0x98 / 0xff, 1);
+    expect(pixel(0, 0, pixels)).toEqual([0, 0, 0, 255]);
+    // Half a pixel in from its edge: nearly dark, and the sheet's own edges fade it out.
+    expect(Math.max(...pixel(63, 32, pixels).slice(0, 3))).toBeLessThan(5);
+  });
+
+  it('fades the further it reaches', () => {
+    const pixels = glowPixels('#ffdaa3', size);
+    const blue = [32, 40, 48, 56, 63].map((column) => pixel(column, 32, pixels)[2] ?? 0);
+    expect(blue).toEqual([...blue].sort((a, b) => b - a));
   });
 });

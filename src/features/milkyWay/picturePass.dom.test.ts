@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { type Mesh, Matrix4, type ShaderMaterial, Texture, Vector3 } from 'three';
+import { DataTexture, type Mesh, Matrix4, type ShaderMaterial, Texture, Vector3 } from 'three';
 import { expect, it, vi } from 'vitest';
 import type { Projection } from '../../globe/galaxyProjection';
 import type { LayerHost } from '../../globe/layerHost';
@@ -118,4 +118,19 @@ it('frees what it holds when disposed', () => {
   pass.dispose();
   expect(dispose).toHaveBeenCalledOnce();
   expect(container.dataset['pictureInSpace']).toBeUndefined();
+});
+
+it('draws a glow at once, needing no file, and frees the picture it replaces (#2037)', () => {
+  const { pass, loads, view, material, container } = setup();
+  pass.draw(view(LARGE), shown('m51'));
+  const old = loads[0];
+  const dispose = vi.spyOn(old?.texture ?? new Texture(), 'dispose');
+  const glow: Shown = { id: 'm81', glow: '#98dfff', placed: shown('m81').placed };
+  expect(pass.draw(view(LARGE), glow)).toBe(1);
+  expect(dispose).toHaveBeenCalledOnce();
+  expect(loads).toHaveLength(1);
+  const texture = material()?.uniforms['picture']?.value as DataTexture | undefined;
+  expect(texture).toBeInstanceOf(DataTexture);
+  expect(texture?.image.width).toBe(64);
+  expect(container.dataset['pictureInSpace']).toBe('m81');
 });
