@@ -44,7 +44,7 @@ Styles live beside the code they style: a component imports its own `.css` file 
 
 Each merge to `main` builds the site with its commit SHA stamped into a `<meta name="histeclipse-version">` tag and deploys it to GitHub Pages, served at **https://histeclipse.limits.world/** through Cloudflare (which sets the caching and security headers; the old `serroba.github.io/histeclipse/` address redirects there). The Playwright scenarios tagged `@live` then run against that address, but only after the public URL is serving that exact commit. The whole suite runs against it daily and can be started by hand (_Actions → Live smoke test_).
 
-The [publishing guide](docs/scientific-providers.md#choosing-where-data-lives) explains where to put new datasets, how to measure the Pages upload and how to recover debug maps for a deployment. [#1996](https://github.com/serroba/histeclipse/issues/1996) tracks the storage plan.
+The [publishing guide](docs/scientific-providers.md#choosing-where-data-lives) explains where to put new datasets, how to measure the Pages upload and how to recover debug maps for a deployment. [#1996](https://github.com/serroba/histeclipse/issues/1996) tracks the storage plan. Before rebuilding ocean maps, read the [Earth handoff](docs/scientific-providers.md#earth-handoff). NOAA monthly sea surface anomalies and IAP currents are served independently. The IAP ocean temperature series is awaiting a separate rights check.
 
 ## Data pipeline
 

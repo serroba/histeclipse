@@ -108,7 +108,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline nebula-pillars` | sample the Pillars of Creation's points from STScI's print model, fetched through the nebula store | `src/features/nebulae/pillars.b64` | `assets.science.nasa.gov` | none |
 | `histeclipse-pipeline nebula-sizes` | report the nebulae's data in the site, per nebula, and fail above its 100 MB budget | nothing | nothing | none |
 | `histeclipse-pipeline nebula-stars` | place 2MASS stars on the nebulae's release images, both fetched through the nebula store | `src/features/nebulae/sources.json` | `assets.science.nasa.gov` | none |
-| `histeclipse-pipeline ocean-currents` | write the ocean's currents near the surface and at 1,500 m each month since 1940 (IAP) | `public/data/ocean-currents` | `doi.org`<br>`www.ocean.iap.ac.cn` | none |
+| `histeclipse-pipeline ocean-currents` | write the ocean's currents near the surface and at 1,500 m each month since 1940 (IAP) | `public/data/ocean-currents` | `cstr.cn`<br>`doi.org`<br>`msdc.qdio.ac.cn`<br>`www.ocean.iap.ac.cn` | none |
 | `histeclipse-pipeline ocean-deep` | write the deep ocean's temperature at 2,000-5,000 m each year since 1940 (IAP v4.2) | `public/data/ocean-temperature` | nothing | none |
 | `histeclipse-pipeline ocean-heat` | write ocean heat content since 1955 (IAP, NCEI) and the heat inventory ([IGCC 2025](https://doi.org/10.5281/zenodo.21494229)) | `public/data/ocean-heat` | `doi.org`<br>`www.ncei.noaa.gov`<br>`www.ocean.iap.ac.cn`<br>`zenodo.org` | none |
 | `histeclipse-pipeline ocean-heat-map` | write trend maps of ocean heat content, 0-700 m and 0-2000 m, in W/m² (IAP v4.2) | `public/data/ocean-heat-map` | `doi.org`<br>`www.ocean.iap.ac.cn` | none |

@@ -33,7 +33,7 @@ These rules decide what goes on the site, and how:
 - **What is computed is kept apart from what is interpreted.** Positions of the Sun and Moon are computed; which eclipse a record means, or when a kingdom fell, is sourced and attributed.
 - **Contested topics carry more evidence, not less.** On human origins (finds, species, routes, interbreeding), each claim rests on several independent peer-reviewed studies, with the evidence against it beside them, each checked against at least its abstract.
 - **Nothing is shown uncited.** A sentence without a source is dropped, not guessed.
-- **The site is non-commercial.** Where a licence is in doubt, its data is treated as for non-commercial use, with credit.
+- **The site is non-commercial.** Check the exact product, revision, period and redistribution terms before publishing a dataset or derived images. Non-commercial use and credit alone do not establish permission. See the [IAP review](docs/scientific-providers.md#iap-redistribution-review).
 
 ### Using the data
 

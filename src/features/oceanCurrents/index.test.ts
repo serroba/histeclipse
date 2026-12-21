@@ -9,8 +9,9 @@ import type { Capability, FeatureContext } from '../feature';
 import { oceanCurrentsFeature } from '.';
 import { SOME_RASTER } from '../../test/raster';
 
-vi.mock('../../util/loadImage', () => ({
-  loadImage: (url: string) => Promise.resolve({ width: 361, height: 181, url }),
+vi.mock('../../data/earthMaps', () => ({
+  earthMaps: () => (_index: unknown, url: string) =>
+    Promise.resolve({ width: 361, height: 181, url }),
 }));
 vi.mock('./flowLayer', () => ({
   flowLayer: () => ({ update: (field: unknown) => drawn.push(field) }),

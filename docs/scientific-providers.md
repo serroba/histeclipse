@@ -26,6 +26,34 @@ Report the file count, byte change and remaining space in the PR. CI and Deploy 
 
 Track Git history, published size and monthly bandwidth separately. [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) apply to the published site even when Cloudflare caches responses. Edge bytes include cache hits. Removing files from a deployment leaves earlier Git commits intact.
 
+## Earth handoff
+
+[Earth](https://github.com/serroba/histeclipse-earth) publishes derived maps. This viewer owns pipeline code, small grid headers, the catalogue, tests and [pins](../src/data/scientificProviders.json). Check [#1996](https://github.com/serroba/histeclipse/issues/1996) and [#1900](https://github.com/serroba/histeclipse/issues/1900) for deployment measurements and progress.
+
+| Product              | Pin or location            | What to update                                                                                                                      |
+| -------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| NOAA ERSST and OISST | `earth`                    | Monthly maps in numeric releases. Keep the NOAA indices and composites local.                                                       |
+| IAP currents         | `currents`                 | Monthly maps in `currents-X.Y.Z`, with separate decade indexes for `surface` and `1500m`.                                           |
+| IAP temperature      | Local, publication on hold | Includes the three monthly depths, four annual deep levels and equatorial ENSO sections.                                            |
+| Optional relief      | Local, proposed next       | Trial level 4 first, with coarse levels local. Check WebP integrity, missing tiles, borders and fallback before removing any files. |
+
+Both Earth pins share one `connect-src` path and one pool of PNGs. A release under the same path needs **no Cloudflare change**. For a new host, coordinate with concurrent deployments. Compare the live version tag and header with `pnpm csp` at that commit. An earlier deployment checks its own exact header.
+
+### IAP redistribution review
+
+Checked 21 December 2026. Record evidence for each product separately.
+
+- **Currents cleared.** The [CAS Oceanographic Data Center entry](https://msdc.qdio.ac.cn/data/metadata-special-detail?id=1530625175370862593) for [CSTR 33685.11.IOCAS.20220530.003](https://cstr.cn/33685.11.IOCAS.20220530.003) covers the monthly 1° product, January 1940 to December 2021, 41 depths. Its BY link points to [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Keep the creator, source, licence, CODC acknowledgement and description of the selected depths, masking, interpolation and encoding with the data. The centre asks users to submit public results through its portal.
+- **Temperature on hold.** The [Qingdao record](https://www.nsfcodc.cn/database/metadataservices-detail-82111.htm) and [NCDC record](https://www.ncdc.ac.cn/portal/metadata/312667f1-01be-43c7-9e9b-b9f901586a24) list CC BY 4.0 for IAPv4 through 2023. The [CAS v4.2 record](https://msdc.qdio.ac.cn/data/metadata-special-detail?id=1746836580808540162&otherId=1746836581001478146) lists full access through 2025 with an empty licence field. It points to gridded temperature. Our [pipeline](../data-pipeline/src/histeclipse_pipeline/ocean_temperature.py) pins the November 2026 **anomaly** archives through September 2026. Matching dates alone cannot establish that even earlier frames came from the licensed release.
+- Obtain evidence from IAP or CODC covering the exact `Temperature_Anomaly_IAPv4.2_gridded_data_*.zip` release. Ask whether both the existing public viewer and a public GitHub repository with retained versions may serve the derived PNGs, what attribution is required and how to report the results. Alternatively rebuild from verified licensed inputs and compare coverage and values. Keep `reuse: source` pending review. Recheck [the ENSO section reader](../src/features/enso/sectionMaps.ts) and annual deep maps before switching. No permission is implied for other IAP products.
+
+### Updating currents
+
+1. Stage `ocean-currents` outside `public/` with [the pipeline](../data-pipeline/src/histeclipse_pipeline/ocean_currents.py). Use the [Earth publisher](https://github.com/serroba/histeclipse-earth#reproduce-currents-100) to write a new currents version. Keep its header byte-identical to the viewer header. Check both grids, coverage, masks, seams and the previous pin.
+2. Wait for Earth CI and Pages. Compare the manifest, header, all indexes and sampled images byte for byte over HTTPS with the viewer Origin and CORS response. Update only the currents pin and `e2e/fixtures/currents/`. Keep the licence and `imageManifest` in the public catalogue.
+3. Run `pnpm exec vitest run src/data/earthMaps.test.ts src/features/oceanCurrents src/globe/monthlyMaps.test.ts` and `CURRENTS_LIVE=1 pnpm exec playwright test e2e/oceanCurrents.spec.ts --project desktop --project mobile`. Check no startup fetch, retry, both depth scales and the last-year fallback. After deploy, repeat against the production `BASE_URL`.
+4. Roll back corrections by restoring the previous pin, matching header and fixtures. For the first switch, revert the viewer migration if it still fits the budget. Retain the published files for cached tabs.
+
 ## Earth and ENSO
 
 [Histeclipse Earth](https://github.com/serroba/histeclipse-earth) publishes two NOAA sea surface temperature series. ERSST v6 runs from January 1854 to August 1981. OISST v2.1 takes over in September 1981. The ENSO layer requests a pinned manifest, a verified decade index and only the selected and prefetched months. It verifies the image bytes and checks the grid before painting. The layer offers a retry if a map fails. The ENSO indices, small grid headers, composites and equatorial section remain local.
@@ -40,7 +68,7 @@ Track Git history, published size and monthly bandwidth separately. [GitHub Page
 [#1996](https://github.com/serroba/histeclipse/issues/1996) tracks the following proposals. The current reader and rules are described below.
 
 1. For new releases, let independently versioned indexes refer to shared immutable files by digest. Keep old manifests and URLs valid. Test that a correction stores only changed files. Never copy a whole tile pyramid just to update one record.
-2. Continue the ENSO migration on Earth under [#1900](https://github.com/serroba/histeclipse/issues/1900). Check IAP redistribution terms before ocean currents and temperature. Move optional ice-age relief in stages with a local fallback. Keep frequently used ancient Earth maps local initially.
+2. Under [#1900](https://github.com/serroba/histeclipse/issues/1900), keep temperature on hold and move optional ice-age relief in stages with a local fallback. Keep frequently used ancient Earth maps local initially.
 3. Before moving a layer, publish and verify the remote files, test a pinned preview and rehearse rollback. Compare dates, pixel values, seams, rendering and mobile load cost. Test CORS, the production content policy, outage, retry and corrupt files. Check every consumer, including readers that sample a canvas. Keep the previous build available for a first migration. Remove local copies only after verification.
 4. Revisit museum collections under [#1901](https://github.com/serroba/histeclipse/issues/1901) before the next large import. After the Earth migration, the proposed frontend warning and limit are 700 MB and 800 MB. Earth enforces a warning and a limit of 550 MB and 750 MB.
 
