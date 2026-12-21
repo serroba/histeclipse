@@ -5,12 +5,17 @@ import {
   devices,
   expect,
   test as base,
+  type BrowserContext,
   type Locator,
   type Page,
   type Request,
 } from '@playwright/test';
 
+import { emptyTransfer, observeTransfer, transferAnnotation, type Transfer } from './transfer';
+
 export { expect };
+
+const readings = new WeakMap<BrowserContext, Transfer>();
 
 /**
  * The scenarios run against the live site after each deploy (#348): what production adds to
@@ -77,6 +82,8 @@ export const atPhoneDensity = {
 // leaving Playwright's independent browser contexts and scenario routes intact.
 export async function blockTelemetry(page: Page): Promise<void> {
   const network = await page.context().newCDPSession(page);
+  const totals = readings.get(page.context());
+  if (totals !== undefined) observeTransfer(network, totals);
   await network.send('Network.enable');
   await network.send('Network.setBlockedURLs', { urls: ['https://api.honeycomb.io/*'] });
 }
@@ -88,7 +95,9 @@ export async function blockTelemetry(page: Page): Promise<void> {
 export const test = base.extend<DisplayOptions>({
   refreshRate: [null, { option: true }],
   firstVisitTour: [false, { option: true }],
-  page: async ({ page, refreshRate, firstVisitTour }, use) => {
+  page: async ({ page, refreshRate, firstVisitTour }, use, info) => {
+    const totals = emptyTransfer();
+    if (process.env['CI'] !== undefined) readings.set(page.context(), totals);
     await blockTelemetry(page);
     // A bare visit opens the first visit's tour, whose bubble may sit over what a scenario
     // taps; it is marked seen unless a scenario is about the tour (tour.spec.ts).
@@ -104,7 +113,12 @@ export const test = base.extend<DisplayOptions>({
     if (refreshRate !== null) {
       await page.addInitScript(installVirtualDisplay, refreshRate);
     }
-    await use(page);
+    try {
+      await use(page);
+    } finally {
+      if (readings.delete(page.context()))
+        info.annotations.push({ type: transferAnnotation, description: JSON.stringify(totals) });
+    }
   },
 });
 

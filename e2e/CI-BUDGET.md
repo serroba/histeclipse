@@ -4,6 +4,41 @@ Target: required PR checks in about five minutes, with fewer total runner-minute
 retry dependence. Queueing is reported separately. A green run is evidence of the current change,
 not a statistically established long-term p95.
 
+## Browser transfer budget
+
+The Playwright timing reporter shows **Browser transfer** in each Actions job summary.
+Open the corresponding `timings*.json` for `workflow`, `job`, `mode`, `runId`,
+`runAttempt`, `partition`, `transfer` and each scenario's `attempts[].transfer`.
+Join by run, attempt and shard. Count retries and rerun jobs when estimating
+traffic. Use the latest successful attempts separately to compare regressions.
+These new fields extend timing schema 1. Older artifacts have no transfer data.
+
+| Job                                                       | Advisory public budget |
+| --------------------------------------------------------- | ---------------------: |
+| Local preview, including PR acceptance and nightly shards |                   0 MB |
+| Production smoke, deploy or targeted live investigation   |                 150 MB |
+| Exceptional full production investigation                 |     1,000 MB per shard |
+
+Use decimal MB. Budgets cover viewer, Earth and Universe **together** per job,
+including failed tests and retries. A warning preserves the test result. Investigate
+the largest public attempts first. Check for accidental real requests in a local
+test, broken fixtures, a cold reload or retries. Fix those before considering a
+budget change. Never drop coverage, disable release checks or enable paid resources.
+Revisit the limits after a month of successful runs and compare the marked
+[Cloudflare traffic](../docs/telemetry.md#bandwidth-by-project) with the goal of
+under 20 GB per 30 days. These warnings cannot enforce a monthly quota.
+
+The shared page fixture observes Chromium network events without routing requests.
+Use `await blockTelemetry(fresh)` before navigating an additional tab. Each network
+response with a remote endpoint contributes its completed encoded byte count
+(including protocol overhead reported by Chromium). Cached responses, unverified
+responses such as fixtures, failures and requests still pending at teardown have
+separate counts. Missing attempt counters are flagged. No request URLs or headers
+are recorded by these counters. Requests made outside the instrumented pages
+(such as Playwright API calls), other origins, and partial downloads are outside
+the measurement. Local bytes help diagnose heavy scenarios but never count towards
+public usage. This report uses existing artifacts and emits no telemetry.
+
 ## Observed before and after
 
 | Measure                                    |   Original sample |                  First shortened matrix |

@@ -31,6 +31,8 @@ Keep one frontend. A lazy request still consumes Pages space if the file ships i
 
 ## Bandwidth monitoring
 
+For automated browser traffic use the [test transfer budget](../e2e/CI-BUDGET.md#browser-transfer-budget). Keep routine regression on localhost. Compare the marked viewer traffic after 30 full UTC days with the [December baseline](https://github.com/serroba/histeclipse/issues/1996) of 142.27 GB. Aim for under 20 GB. This is a review target, not an estimate of provider usage.
+
 One [Bandwidth workflow](https://github.com/serroba/histeclipse/actions/workflows/bandwidth.yml) covers all three projects daily at 05:43 UTC and on **Run workflow**. Open a run's summary or the last step's log. Compare like steps across runs. Reproduce with Node 24, `pnpm install --frozen-lockfile`, `pnpm exec playwright install chromium` and `node e2e/perf/bandwidth.ts`. It visits production. Use one central job on a standard public runner, with no provider scripts, analytics credentials, extra artifacts or paid resources.
 
 The check uses a Pixel 7 profile. It measures completed response bodies after compression by project, counts canceled requests separately and shows decimal GB for 1,000 identical interactions. Partial bytes from canceled viewer preloads are unknown. Browser telemetry export is blocked for the probe. Traffic to the sites themselves still counts. These are repeatable samples. They cannot measure total visitors.

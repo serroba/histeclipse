@@ -30,6 +30,8 @@ Use the [nightly browser guide](e2e/README.md#nightly-browser-suite). Run behavi
 
 For a failure, [target the spec or line](e2e/README.md#choosing-a-rerun) on the affected profile. Check the test title against the selected revision. Use the default smoke run for release verification. Keep full production runs exceptional and record why one was needed. Avoid global request routes that disable browser caching. Keep telemetry blocked even on retries.
 
+Read the [browser transfer budget](e2e/CI-BUDGET.md#browser-transfer-budget) before expanding live checks. Look for public bytes in local jobs and compare retries separately. Use the shared page fixture and call `await blockTelemetry(fresh)` for extra tabs before navigation. Recheck the marked viewer edge traffic after 30 complete days. Never add test bytes to edge or reader totals.
+
 ## Investigating CI performance
 
 Use the Honeycomb (HC) connector alongside GitHub Actions. Start with the [CI investigation guide](docs/telemetry.md#investigate-ci-performance) for queries, the 300-second required-check budget and how to identify which jobs delay a merge. The environment is `histeclipse-web` and the pipeline dataset is `histeclipse-ci`.
