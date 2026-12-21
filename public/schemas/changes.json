@@ -695,6 +695,13 @@
       "version": 1,
       "kind": "additive",
       "what": "Annual CMIP6 changes in Atlantic overturning strength at 35°N and 1,000 m against 1860–1879, in Sverdrups. Each row gives the year, mean and bounds one model standard deviation either side."
+    },
+    {
+      "contract": "hottest-day",
+      "date": "2026-12-21",
+      "version": 1,
+      "kind": "additive",
+      "what": "Maps of projected change in the annual maximum daily high at 1.5, 2 and 4°C of global warming. The masks show model agreement on the direction of change."
     }
   ]
 }

@@ -31,6 +31,7 @@ function images(width = json.columns) {
   vi.stubGlobal('Image', Image);
   let byte = 0;
   const context = {
+    clearRect: vi.fn(),
     drawImage(image: Image) {
       byte = image.byte;
     },

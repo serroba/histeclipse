@@ -145,6 +145,9 @@ test('pin a place on the timeline and compare local changes at the same date @mo
   );
   await globeRendered(page);
   const plan = page.getByRole('region', { name: 'Location outlook' });
+  const heat = plan.locator('.heat-outlook');
+  await expect(heat).toContainText('+5.0°C');
+  await expect(heat).toContainText('≥80% agree');
   const values = plan.locator('.plan-fields strong');
   await expect(values).toHaveText(['+4.9°C', '−2%']);
   const { x, y } = await globeCentre(page);
@@ -157,12 +160,16 @@ test('pin a place on the timeline and compare local changes at the same date @mo
   );
   await page.getByRole('combobox', { name: 'Emissions scenario' }).selectOption('SSP1-1.9');
   await expect(values).toHaveText(['+1.8°C', '+1%']);
+  await expect(heat).toContainText('+2.0°C');
   await expect(page).toHaveURL(/loc=.*timeline:SSP1-1.9:2085/);
   await page.reload();
   await expect(plan).toContainText('Pinned');
   await expect(values).toHaveText(['+1.8°C', '+1%']);
   await plan.getByRole('button', { name: 'Unpin' }).click();
   await expect(plan).toContainText('Centre');
+  await page.getByRole('combobox', { name: 'Emissions scenario' }).selectOption('SSP3-7.0');
+  await expect(heat).toContainText('No 3°C map');
+  await expect(heat).toContainText('At 2°C global +2.6°C · At 4°C global +5.0°C');
 });
 
 test('compare a coastal pin with the global curve and exclude inland padding @mobile', async ({

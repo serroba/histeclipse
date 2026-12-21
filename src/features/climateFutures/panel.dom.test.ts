@@ -38,6 +38,8 @@ const initial: ClimateView = {
   fields: {
     amoc: null,
     amocFailed: false,
+    heat: null,
+    heatFailed: false,
     sea: null,
     seaFailed: false,
     temperature: maps('temperature'),
