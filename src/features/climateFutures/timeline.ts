@@ -1,3 +1,4 @@
+import { assessedWarming } from './assessed';
 import { emissionsAt, type Pathways } from '../../data/emissions';
 import type { WarmingLevels } from '../../data/warmingLevels';
 import { WARMING_LEVELS } from '../../data/warmingTypes';
@@ -181,6 +182,9 @@ export function timeline(change: Change, place?: HTMLElement): Timeline {
     change(patch);
   };
   const picker = choices(pauseAndChange);
+  const assessment = assessedWarming((year) => {
+    pauseAndChange({ year });
+  });
   const stops = crossings(pauseAndChange);
   const rates = emissions();
   const loading = element('p');
@@ -200,6 +204,7 @@ export function timeline(change: Change, place?: HTMLElement): Timeline {
     'div',
     { class: 'climate-timeline' },
     element('div', { class: 'timeline-controls' }, picker.root, clock.root),
+    assessment.root,
     ...(place ? [place] : []),
     details,
   );
@@ -214,6 +219,7 @@ export function timeline(change: Change, place?: HTMLElement): Timeline {
     ) {
       picker.update(index, selection);
       clock.update(selection.year);
+      assessment.update(selection);
       details.hidden = selection.compare !== null;
       if (details.hidden) return;
       stops.update(index, selection);

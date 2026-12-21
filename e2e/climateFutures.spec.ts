@@ -207,6 +207,8 @@ test('compare two scenarios through time at one pin, swap the globe and reopen t
   const row = (name: string) =>
     table.getByRole('row').filter({ hasText: name }).locator('td strong');
   await panel.getByRole('button', { name: 'Compare', exact: true }).click();
+  const assessed = panel.locator('.assessed-warming');
+  await expect(assessed.locator('summary strong')).toHaveText(['+2.7°C', '+4.4°C']);
   await expect(row('Global milestone')).toHaveText(['2°C', '4°C']);
   await expect(row('Nearby sea')).toHaveText(['53 cm', '76 cm']);
   await expect(row('Atlantic')).toHaveText(['−6.8 Sv', '−8.9 Sv']);
@@ -218,6 +220,7 @@ test('compare two scenarios through time at one pin, swap the globe and reopen t
   );
   await expect(page).toHaveURL(/timeline:SSP5-8.5:2100:SSP2-4.5/);
   await page.reload();
+  await expect(assessed.locator('summary strong')).toHaveText(['+4.4°C', '+2.7°C']);
   await expect(row('Nearby sea')).toHaveText(['76 cm', '53 cm']);
   await expect(panel).toContainText('Pinned');
   await panel.getByRole('combobox', { name: 'Compare with' }).selectOption('SSP1-1.9');
