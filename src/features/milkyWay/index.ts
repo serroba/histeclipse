@@ -56,6 +56,8 @@ export const milkyWayFeature = feature({
     state.culture,
     state.constellation,
     state.centre,
+    // A body beyond the Galaxy gone to, held for the camera to turn round (#2036).
+    state.close,
     state.on,
     state.view,
     state.focus,
@@ -83,12 +85,7 @@ export const milkyWayFeature = feature({
     const outer = context.globe.addLayer(outerLayer(context));
     // The stars round the Sun, fetched once the camera heads out to them.
     const stars = nearbyLayer(context);
-    const fly = (camera: (turned: Matrix3) => GlobeCamera) => () => {
-      if (turned === null) return;
-      const to = camera(turned);
-      context.change((state) => ({ ...state, mode: 'globe', focus: 'earth', camera: to }));
-      context.camera.setCamera(to);
-    };
+    const fly = flier(context, () => turned);
     const go: GalaxyGoes = {
       goInside: goInside(context),
       towardsCentre: fly(towardsCentre),
@@ -189,6 +186,26 @@ function nearbyLayer(context: FeatureContext<'camera' | 'cards'>) {
     ),
   );
 }
+/**
+ * Fly about Earth to a view of the Galaxy from wherever the camera is, with Earth as `turned`
+ * gives it: back about Earth from a body beyond the Galaxy turned round (#2036), too.
+ */
+function flier(context: FeatureContext<'camera' | 'cards'>, turned: () => Matrix3 | null) {
+  return (camera: (turned: Matrix3) => GlobeCamera) => () => {
+    const now = turned();
+    if (now === null) return;
+    const to = camera(now);
+    context.change((state) => ({
+      ...state,
+      mode: 'globe',
+      focus: 'earth',
+      close: null,
+      camera: to,
+    }));
+    context.camera.setCamera(to);
+  };
+}
+
 function neighbourhood(context: FeatureContext<'camera' | 'cards'>) {
   return () => {
     context.change((state) => {
@@ -203,6 +220,7 @@ function neighbourhood(context: FeatureContext<'camera' | 'cards'>) {
         view: 'free',
         centre: null,
         constellation: null,
+        close: null,
       };
     });
   };
@@ -222,7 +240,7 @@ function solarSystem(context: FeatureContext<'camera' | 'cards'>) {
     context.change((state) => {
       const to = { ...state.camera, distance: SOLAR_SYSTEM };
       context.camera.setCamera(to);
-      return { ...state, camera: to };
+      return { ...state, close: null, camera: to };
     });
   };
 }

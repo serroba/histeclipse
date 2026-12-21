@@ -7,8 +7,8 @@
  */
 
 import { J2000_TO_GALACTIC } from '../../astro/galactic';
-import { apply, transpose, type Matrix3, type Vector3 } from '../../astro/matrix';
-import { equatorial } from '../../globe/galaxyProjection';
+import { apply, IDENTITY, transpose, type Matrix3, type Vector3 } from '../../astro/matrix';
+import { equatorial, KM_PER_MLY } from '../../globe/galaxyProjection';
 import type { GlobeCamera } from '../../state/viewState';
 
 /** Earth radii in a light-year. */
@@ -64,15 +64,35 @@ export interface Target {
   readonly standOff: number;
 }
 
-/** From just beyond the target, look back through it toward Earth. At this scale
- * the two positions are distinct on screen. */
-export function targetCamera(width: number, target: Target, turned: Matrix3): GlobeCamera {
+/** The line, J2000, from Earth out past the target that the camera stands on: tilted off the
+ * line of sight so that home shows beside the target on a wide display, above it on a phone. */
+function lineOut(width: number, target: Target): Vector3 {
   const { ra, dec, distanceMly, standOff } = target;
-  // Keep the galaxy beside home on a wide display, above it on a phone.
   const offset = Math.min(0.21, (0.165 * standOff) / distanceMly);
   const axis =
     width < 740
       ? equatorial(ra, dec - (offset * 180) / Math.PI, 1)
       : equatorial(ra, dec, 1).addScaledVector(equatorial(ra + 90, 0, 1), -offset);
-  return cameraAlong([axis.x, axis.y, axis.z], (distanceMly + standOff) * 1e6, turned);
+  return [axis.x, axis.y, axis.z];
+}
+
+/** From just beyond the target, look back through it toward Earth. At this scale
+ * the two positions are distinct on screen. */
+export function targetCamera(width: number, target: Target, turned: Matrix3): GlobeCamera {
+  return cameraAlong(lineOut(width, target), (target.distanceMly + target.standOff) * 1e6, turned);
+}
+
+/**
+ * The same place, for a camera turning round the target itself (#2036): `standOff` from it,
+ * looking at it with home behind it, in J2000 axes, as a held point is orbited
+ * (`globe/focus.ts`).
+ */
+export function closeCamera(width: number, target: Target): GlobeCamera {
+  return cameraAlong(lineOut(width, target), target.standOff * 1e6, IDENTITY);
+}
+
+/** Where the target is, J2000 km from Earth, for the scene to place it. */
+export function targetKm(target: Target): Vector3 {
+  const { x, y, z } = equatorial(target.ra, target.dec, target.distanceMly * KM_PER_MLY);
+  return [x, y, z];
 }

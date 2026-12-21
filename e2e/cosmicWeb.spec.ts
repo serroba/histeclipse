@@ -124,3 +124,22 @@ for (const [cosmos, card, reads] of [
     expect(new URL(page.url()).searchParams.get('cosmos')).toBe(cosmos);
   });
 }
+
+// "Zoom to it" turns the camera round the object itself (#2036): the link names the close-up,
+// the rail offers only the way home, and Back returns to the view before it.
+test('zooming to a famous object turns round it, and Back returns', async ({ page }) => {
+  await page.goto('./?cosmos=famous-stephans-quintet');
+  const params = () => new URL(page.url()).searchParams;
+  const distance = () => Number(params().get('cam')?.split(',')[2]);
+  await expect.poll(distance, { timeout: 15_000 }).toBeGreaterThan(5e17);
+  await page.getByRole('button', { name: 'Zoom to it' }).click();
+  await expect.poll(() => params().get('close')).toBe('famous:stephans-quintet');
+  await expect(page.getByTestId('globe')).toHaveAttribute('data-framed', 'close');
+  // A third of its distance beyond it, measured from it now, not from Earth.
+  await expect.poll(distance).toBeLessThan(2e17);
+  await expect(page.getByRole('button', { name: 'Back to Earth' })).toBeVisible();
+  await page.goBack();
+  await expect.poll(() => params().has('close')).toBe(false);
+  await expect(page.getByTestId('globe')).toHaveAttribute('data-framed', 'earth');
+  expect(params().get('cosmos')).toBe('famous-stephans-quintet');
+});

@@ -23,6 +23,11 @@ describe('what the zoom rail shows', () => {
 
   it('Given a craft ridden, Then only the way back to the body', () => {
     const riding = { ...base, on: 'telescope:hubble' } as unknown as ViewState;
-    expect(railView(riding, true)).toMatchObject({ craft: true, body: 'earth' });
+    expect(railView(riding, true)).toMatchObject({ away: true, body: 'earth' });
+  });
+
+  it('Given a body beyond the Galaxy turned round (#2036), Then only the way back to Earth', () => {
+    const close = { ...base, close: { kind: 'galaxy', id: 'm31' } } as const;
+    expect(railView(close, true)).toMatchObject({ away: true, body: 'earth' });
   });
 });

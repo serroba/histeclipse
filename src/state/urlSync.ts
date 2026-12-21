@@ -46,6 +46,8 @@ export function isStep(before: ViewState, after: ViewState): boolean {
     (before.interior === null) !== (after.interior === null) ||
     (before.outflow === null) !== (after.outflow === null) ||
     (before.cosmos === null) !== (after.cosmos === null) ||
+    // Going to a body beyond the Galaxy, or leaving it (#2036): Back returns.
+    (before.close === null) !== (after.close === null) ||
     before.comparison !== after.comparison ||
     changedStudy(before.investigation, after.investigation) ||
     before.mode !== after.mode ||

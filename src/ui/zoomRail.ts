@@ -37,8 +37,9 @@ export interface RailView {
   readonly distance: number;
   /** The nearest the camera comes to the body on this device, in its radii. */
   readonly near: number;
-  /** On a craft (#796): only the way back to the body, its stops saying nothing of metres. */
-  readonly craft?: true;
+  /** Away from the bodies: on a craft (#796), its stops saying nothing of metres, or turning
+   * round a body beyond the Galaxy (#2036), its stops not measured from Earth. Only the way back. */
+  readonly away?: true;
 }
 
 export interface ZoomRail {
@@ -156,14 +157,14 @@ export function createZoomRail(
     column.root,
     readout,
   );
-  // Zooming, or on a craft (#796), with only the way back; shown while either part offers some.
-  let [zooming, onCraft, layered] = [false, false, false];
+  // Zooming, or away from the bodies, with only the way back; shown while either part offers some.
+  let [zooming, away, layered] = [false, false, false];
   function sync(): void {
     zoom.hidden = !zooming;
     root.toggleAttribute('data-zooming', zooming);
     column.setLayered(layered);
-    readout.hidden = !zooming || onCraft;
-    for (const part of [zoomIn, track, zoomOut]) part.hidden = onCraft;
+    readout.hidden = !zooming || away;
+    for (const part of [zoomIn, track, zoomOut]) part.hidden = away;
     root.hidden = !zooming && orbits.hidden === true && whyHere.hidden === true && !layered;
   }
   const entersEarth = () => inside.hidden === false && shown <= scale.near + 1e-6;
@@ -234,13 +235,13 @@ export function createZoomRail(
     },
     render(view) {
       zooming = view !== null;
-      onCraft = view?.craft === true;
+      away = view?.away === true;
       sync();
       if (view === null) {
         root.removeAttribute('data-galaxies');
         return;
       }
-      home.hidden = view.body === 'earth' && !onCraft;
+      home.hidden = view.body === 'earth' && !away;
       inside.hidden = !home.hidden || view.distance > SURFACE_APPROACH;
       if (view.body !== scale.body || view.near !== scale.near) {
         scale = railScale(view.body, view.near);

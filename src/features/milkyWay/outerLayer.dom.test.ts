@@ -1,13 +1,13 @@
 // @vitest-environment happy-dom
 import { PerspectiveCamera } from 'three';
-import { expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { TODAY } from '../../astro/expansion';
 import { rotationZ } from '../../astro/matrix';
 import type { LayerHost } from '../../globe/layerHost';
 import { defaultViewState, type ViewState } from '../../state/viewState';
 import { famousByKey, famousTarget } from './famousObjects';
-import { cameraAlong, targetCamera } from './galaxyViews';
+import { cameraAlong, closeCamera, targetCamera, targetKm } from './galaxyViews';
 import { outerLayer, SURVEY, type SpaceContext } from './outerLayer';
 import type { outerSpace } from './outerSpace';
 
@@ -19,11 +19,12 @@ const start = defaultViewState(new Date('2026-06-01T12:00:00Z'));
 const local = 1.6e16;
 const web = 3.3e19;
 
-function setup(focus: 'earth' | 'sun' = 'earth') {
+function setup(focus: 'earth' | 'sun' = 'earth', base: ViewState = start) {
   const scene = { draw: vi.fn(), before: vi.fn(), hide: vi.fn(), dispose: vi.fn() };
   create.mockReset().mockReturnValue(scene);
   const camera = new PerspectiveCamera();
   const requestRender = vi.fn();
+  const holdPoint = vi.fn();
   const hooks: (() => void)[] = [];
   const host = {
     camera,
@@ -31,7 +32,10 @@ function setup(focus: 'earth' | 'sun' = 'earth') {
     container: { clientWidth: 1200 },
     requestRender,
     afterRender: (hook: () => void) => hooks.push(hook),
-  } as unknown as LayerHost;
+    // Space as the scene has it: here a kilometre to a unit, the axes as they are.
+    spaceToScene: () => (km: readonly [number, number, number]) => km,
+    holdPoint,
+  } as unknown as LayerHost<'holdPoint'>;
   const notify = vi.fn();
   const setCamera = vi.fn();
   const changes: ViewState[] = [];
@@ -39,7 +43,7 @@ function setup(focus: 'earth' | 'sun' = 'earth') {
     notify,
     camera: { setCamera },
     change: (change: (state: ViewState) => ViewState) =>
-      changes.push(change({ ...start, ageGyr: 1, cosmicScale: 'comoving' })),
+      changes.push(change({ ...base, ageGyr: 1, cosmicScale: 'comoving' })),
   } as unknown as SpaceContext;
   const layer = outerLayer(context)(host);
   function update(cosmos: string | null = null, distance = 3, available = true) {
@@ -50,7 +54,7 @@ function setup(focus: 'earth' | 'sun' = 'earth') {
     camera.position.set(distance, 0, 0);
     for (const hook of hooks) hook();
   }
-  return { layer, update, frame, scene, requestRender, changes, setCamera, notify };
+  return { layer, update, frame, scene, requestRender, changes, setCamera, notify, holdPoint };
 }
 
 it.each(['stephans-quintet', 'hubble-ultra-deep-field', 'sloan-great-wall', 'bootes-void'])(
@@ -255,4 +259,70 @@ it('frames a Webb target from the survey and releases it when zooming back insid
   frame(web);
   frame(local);
   expect(changes[0]?.cosmos).toBeNull();
+});
+
+describe('a body beyond the Galaxy gone to (#2036)', () => {
+  const quintet = { kind: 'famous', id: 'stephans-quintet' } as const;
+  const item = famousByKey('famous-stephans-quintet');
+  if (!item) throw new Error('missing Stephan’s Quintet');
+  const target = famousTarget(item);
+  const closeUp = { ...start, close: quintet, cosmos: 'famous-stephans-quintet' };
+
+  it('holds it where it is for the camera to turn round, and lets go when left', () => {
+    const { layer, holdPoint } = setup('earth', closeUp);
+    layer.update({
+      state: { ...closeUp, camera: { ...start.camera, distance: web } },
+      turned,
+      available: true,
+    });
+    const [x, y, z] = targetKm(target);
+    expect(holdPoint).toHaveBeenLastCalledWith('close', expect.objectContaining({ x, y, z }));
+    layer.update({
+      state: { ...start, cosmos: 'famous-stephans-quintet' },
+      turned,
+      available: true,
+    });
+    expect(holdPoint).toHaveBeenLastCalledWith('close', null);
+  });
+
+  it('goes to it from a link with no camera of its own', async () => {
+    const { layer, setCamera } = setup('earth', closeUp);
+    layer.update({ state: closeUp, turned, available: true });
+    await Promise.resolve();
+    expect(setCamera).toHaveBeenCalledExactlyOnceWith(closeCamera(1200, target));
+  });
+
+  it('lets go of a close-up of a body too near to turn round, or not known', async () => {
+    const unknown = {
+      ...start,
+      close: { kind: 'galaxy', id: 'lmc' } as const,
+      cosmos: 'galaxy-lmc',
+    };
+    const { layer, holdPoint, changes } = setup('earth', unknown);
+    layer.update({ state: unknown, turned, available: true });
+    expect(holdPoint).toHaveBeenLastCalledWith('close', null);
+    await Promise.resolve();
+    expect(changes.at(-1)?.close).toBeNull();
+  });
+
+  it('leaves it when another body is picked, the camera where it is; keeps it for the same', async () => {
+    const { layer, frame, changes, setCamera } = setup('earth', closeUp);
+    layer.update({
+      state: { ...closeUp, camera: { ...start.camera, distance: web } },
+      turned,
+      available: true,
+    });
+    frame(web);
+    await vi.dynamicImportSettled();
+    const select = create.mock.calls[0]?.[2];
+    if (!select) throw new Error('Missing selection');
+    select('famous-stephans-quintet');
+    expect(changes.at(-1)?.close).toEqual(quintet);
+    select('galaxy-m31');
+    expect(changes.at(-1)).toMatchObject({ close: null, cosmos: 'galaxy-m31', focus: 'earth' });
+    expect(setCamera).toHaveBeenLastCalledWith(
+      expect.objectContaining({ distance: web }),
+      'instant',
+    );
+  });
 });

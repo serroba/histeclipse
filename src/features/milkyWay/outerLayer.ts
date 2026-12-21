@@ -5,12 +5,15 @@ import { TODAY } from '../../astro/expansion';
 import type { Matrix3 } from '../../astro/matrix';
 import { focusOf } from '../../globe/focus';
 import { cameraFromPosition } from '../../globe/geo';
+import { needing } from '../../globe/layerCapabilities';
 import type { LayerFactory, LayerHost } from '../../globe/layerHost';
+import { Vector3 } from 'three';
 import type { ViewState } from '../../state/viewState';
-import { GALAXY_VIEW, isGalaxyView } from '../../state/slices/display';
+import { closeKey, GALAXY_VIEW, isGalaxyView } from '../../state/slices/display';
 import type { FeatureContext } from '../feature';
 import { famousByKey, famousDistanceMly, famousTarget } from './famousObjects';
-import { cameraAlong, targetCamera } from './galaxyViews';
+import { closeTarget } from './closeTargets';
+import { cameraAlong, closeCamera, targetCamera, targetKm } from './galaxyViews';
 import type { outerSpace } from './outerSpace';
 
 export type SpaceContext = FeatureContext<'cards' | 'camera'>;
@@ -38,14 +41,14 @@ function clockMoved(was: ViewState, now: ViewState): boolean {
 
 /** Orbit controls move the physical camera between state updates. Register once on the
  * existing frame loop, loading neither the catalogue nor the controls at Earth scale. */
-export function outerLayer(context: SpaceContext): LayerFactory<Input> {
-  return (host) => {
+export function outerLayer(context: SpaceContext): LayerFactory<Input, 'holdPoint'> {
+  return needing(['holdPoint'], (host) => {
     let current: Input | undefined;
     let scene: ReturnType<typeof outerSpace> | undefined;
     let status: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
     const reach = () => (current?.available === true ? host.camera.position.length() : 0);
     let arrived = false;
-    const select = selection(host, context);
+    const select = selection(host, context, () => current?.state);
     async function load() {
       status = 'loading';
       try {
@@ -95,6 +98,7 @@ export function outerLayer(context: SpaceContext): LayerFactory<Input> {
     });
     return {
       update(input) {
+        holdClose(host, context, input);
         const key = input.state.cosmos;
         const previous = current?.available === true ? current.state.cosmos : undefined;
         const leavingView =
@@ -116,13 +120,44 @@ export function outerLayer(context: SpaceContext): LayerFactory<Input> {
       },
       dispose() {
         current = undefined;
+        host.holdPoint('close', null);
         scene?.dispose();
       },
     };
-  };
+  });
+}
+
+/**
+ * Hold the body beyond the Galaxy gone to where it is in the scene, for the camera to turn round
+ * (#2036); or none. A close-up of a body not known, or too near to turn round, is let go of.
+ */
+function holdClose(host: LayerHost<'holdPoint'>, context: SpaceContext, input: Input): void {
+  const close = input.available ? input.state.close : null;
+  const target = close === null ? undefined : closeTarget(close);
+  const toScene = host.spaceToScene();
+  if (target === undefined || toScene === null) {
+    host.holdPoint('close', null);
+    if (close !== null && target === undefined) {
+      queueMicrotask(() => {
+        context.change((state) => (state.close === close ? { ...state, close: null } : state));
+      });
+    }
+    return;
+  }
+  host.holdPoint('close', new Vector3(...toScene(targetKm(target))));
+}
+
+/** A link to a close-up (#2036): gone to, if it has no camera of its own. Whether it was one. */
+function enterClose(host: LayerHost, context: SpaceContext, input: Input): boolean {
+  const close = input.state.close === null ? undefined : closeTarget(input.state.close);
+  if (close === undefined) return false;
+  if (input.state.camera.distance <= START)
+    context.camera.setCamera(closeCamera(host.container.clientWidth, close));
+  return true;
 }
 
 function enter(host: LayerHost, context: SpaceContext, input: Input) {
+  if (enterClose(host, context, input)) return;
   const key = input.state.cosmos;
   const visit = surveyVisit(key);
   if (visit) {
@@ -167,12 +202,17 @@ function enter(host: LayerHost, context: SpaceContext, input: Input) {
   }
 }
 
-/** A selection reached from a planetary orbit gets an Earth-relative URL. The two
- * centres are indistinguishable at this distance. Preserve the physical viewpoint. */
-function selection(host: LayerHost, context: SpaceContext) {
+/** A selection reached from a planetary orbit, or leaving a body beyond the Galaxy turned round
+ * (#2036), gets an Earth-relative URL. The two centres are indistinguishable at this distance.
+ * Preserve the physical viewpoint. */
+function selection(host: LayerHost, context: SpaceContext, shown: () => ViewState | undefined) {
   return (cosmos: string | null) => {
-    const change = { cosmos, ageGyr: null, cosmicScale: 'physical' as const };
-    if (host.focus() !== 'earth' && host.camera.position.length() > START) {
+    // Another body picked, or none, leaves the close-up; the same one keeps it.
+    const was = shown()?.close ?? null;
+    const close = was !== null && closeKey(was) === cosmos ? was : null;
+    const change = { cosmos, ageGyr: null, cosmicScale: 'physical' as const, close };
+    const away = host.focus() !== 'earth' || (was !== null && close === null);
+    if (away && host.camera.position.length() > START) {
       const { x, y, z } = host.camera.position;
       const camera = cameraFromPosition([x, y, z]);
       context.change((s) => ({ ...s, ...GALAXY_VIEW, ...change, camera }));

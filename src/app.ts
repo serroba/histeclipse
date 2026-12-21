@@ -220,7 +220,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
         store.set((state) => toggledLayer(state, 'asteroids'));
       },
       onEarth() {
-        store.set((state) => ({ ...state, focus: 'earth', on: null, view: 'free' }));
+        store.set((state) => ({ ...state, focus: 'earth', on: null, close: null, view: 'free' }));
       },
     },
     layersPanel.rail,

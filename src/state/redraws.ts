@@ -58,6 +58,7 @@ export const FOCUS: Watch = (s) => [
   s.on,
   s.constellation,
   s.centre,
+  s.close,
   s.ma === null || s.ma === 0,
 ];
 export const VIEWPOINT: Watch = (s) => [s.view, s.stand];

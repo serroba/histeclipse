@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest';
 
 import { J2000_TO_GALACTIC } from '../../astro/galactic';
 import { IDENTITY, rotationZ } from '../../astro/matrix';
-import { cameraAlong, faceOn, towardsCentre } from './galaxyViews';
+import {
+  cameraAlong,
+  closeCamera,
+  faceOn,
+  targetCamera,
+  targetKm,
+  towardsCentre,
+} from './galaxyViews';
+import { KM_PER_MLY } from '../../globe/galaxyProjection';
 
 const RADII_PER_LIGHT_YEAR = 9_460_730_472_580.8 / 6378.137;
 
@@ -34,5 +42,27 @@ describe('the views the Galaxy’s cards go to', () => {
     // Away from the centre, and 35° above the plane.
     expect(dot(centre)).toBeCloseTo(-Math.cos((35 * Math.PI) / 180), 6);
     expect(dot(pole)).toBeCloseTo(Math.sin((35 * Math.PI) / 180), 6);
+  });
+});
+
+describe('going to a body beyond the Galaxy (#2036)', () => {
+  const target = { ra: 339, dec: 34, distanceMly: 300, standOff: 100 };
+
+  it('places it so far out along its line of sight', () => {
+    const [x, y, z] = targetKm(target);
+    expect(Math.hypot(x, y, z)).toBeCloseTo(300 * KM_PER_MLY, -12);
+    expect((Math.asin(z / Math.hypot(x, y, z)) * 180) / Math.PI).toBeCloseTo(34);
+  });
+
+  it('turns round it from where the view from Earth stood, its stand-off out, in J2000 axes', () => {
+    for (const width of [1200, 390]) {
+      const near = closeCamera(width, target);
+      const far = targetCamera(width, target, IDENTITY);
+      // The same line out past it: from Earth 400 million light-years, from it 100 million.
+      expect(near.target).toEqual(far.target);
+      expect(near.distance / far.distance).toBeCloseTo(100 / 400);
+    }
+    // Whatever way Earth is turned: the body's own axes do not turn with it.
+    expect(closeCamera(1200, target)).toEqual(closeCamera(1200, target));
   });
 });
