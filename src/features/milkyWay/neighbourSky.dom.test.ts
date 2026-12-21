@@ -19,7 +19,10 @@ function fixture() {
     if (!button) throw new Error('Missing button for ' + id);
     return button;
   };
+  // How bright each glyph is drawn, in order.
+  const alphas: number[] = [];
   const pen = {
+    globalAlpha: 1,
     save: vi.fn(),
     restore: vi.fn(),
     translate: vi.fn(),
@@ -28,10 +31,17 @@ function fixture() {
     beginPath: vi.fn(),
     arc: vi.fn(),
     stroke: vi.fn(),
-    fillRect: vi.fn(),
+    fillRect: vi.fn(() => {
+      alphas.push(pen.globalAlpha);
+    }),
     createRadialGradient: () => ({ addColorStop: vi.fn() }),
   };
-  function draw(project: Projection['project'], key: string | null = null, distance = 1e16) {
+  function draw(
+    project: Projection['project'],
+    key: string | null = null,
+    distance = 1e16,
+    pictured?: number,
+  ) {
     const view = {
       width: 800,
       height: 600,
@@ -42,9 +52,9 @@ function fixture() {
       closer: 1,
       horizonMly: 46_186,
     };
-    sky.draw(pen as unknown as CanvasRenderingContext2D, view, distance, key);
+    sky.draw(pen as unknown as CanvasRenderingContext2D, view, distance, key, pictured);
   }
-  return { draw, hit: sky.hit, name, select, back, pen };
+  return { draw, hit: sky.hit, name, select, back, pen, alphas };
 }
 
 /** Force known centres onto specific pixels and clip the other points, including axis tips. */
@@ -156,4 +166,40 @@ it('reveals galaxies with increasing distance and chooses the closer projected c
   expect(select).toHaveBeenLastCalledWith('galaxy-m32');
   draw(sky, null, 3e17);
   expect(name('ngc4993').style.visibility).toBe('visible');
+});
+
+it('lets the selected glyph give way as its picture in space takes over (#2037)', () => {
+  const { draw, alphas, pen, hit, select } = fixture();
+  const points = pixels({ m31: [200, 200], m33: [500, 300] });
+  draw(points, 'galaxy-m31', 1e16, 0.75);
+  // Home is off screen: the selected galaxy is drawn first, then the rest whole.
+  expect(alphas).toEqual([0.25, 1]);
+  expect(pen.save).toHaveBeenCalled();
+  alphas.length = 0;
+  draw(points, 'galaxy-m31');
+  expect(alphas).toEqual([1, 1]);
+  // Faded, it is still picked by a tap.
+  draw(points, 'galaxy-m31', 1e16, 1);
+  expect(hit(200, 200)).toBe(true);
+  expect(select).toHaveBeenLastCalledWith('galaxy-m31');
+});
+
+it('fades another galaxy’s glyph grown into a haze over the selected one’s picture (#2037)', () => {
+  const { draw, alphas } = fixture();
+  // Andromeda beside M32, close up: its glyph as tall as the view.
+  const near: Projection['project'] = (point) => {
+    const m31 = NEIGHBOURS.find(({ id }) => id === 'm31');
+    if (!m31) return null;
+    const hit = equatorial(m31.ra, m31.dec, m31.distanceMly).equals(point);
+    return hit ? { x: 300, y: 200, scale: 1e6 } : null;
+  };
+  draw(near, 'galaxy-m32', 1e16, 1);
+  expect(alphas).toEqual([0]);
+  alphas.length = 0;
+  draw(near, 'galaxy-m32', 1e16, 0.5);
+  expect(alphas).toEqual([0.5]);
+  // With no picture shown, it is drawn whole, as before.
+  alphas.length = 0;
+  draw(near, 'galaxy-m32', 1e16, 0);
+  expect(alphas).toEqual([1]);
 });

@@ -150,3 +150,22 @@ test('zooming to a famous object turns round its picture in space, and Back retu
   await expect(globe).not.toHaveAttribute('data-picture-in-space');
   expect(params().get('cosmos')).toBe('famous-stephans-quintet');
 });
+
+// A nearby galaxy works the same way: "Zoom to galaxy" ends facing its picture in space, the
+// Whirlpool's from the sky coordinates its file carries (#2037).
+test('zooming to a nearby galaxy turns round its picture in space @mobile', async ({ page }) => {
+  await page.goto('./?cosmos=galaxy-m51');
+  const params = () => new URL(page.url()).searchParams;
+  const distance = () => Number(params().get('cam')?.split(',')[2]);
+  await expect.poll(distance, { timeout: 15_000 }).toBeGreaterThan(1e15);
+  await page.getByRole('button', { name: 'Zoom to galaxy' }).click();
+  await expect.poll(() => params().get('close')).toBe('galaxy:m51');
+  const globe = page.getByTestId('globe');
+  await expect(globe).toHaveAttribute('data-framed', 'close');
+  // Its picture is some 78,000 light-years across: about 130,000 off.
+  await expect.poll(distance).toBeLessThan(5e14);
+  await expect(globe).toHaveAttribute('data-picture-in-space', 'm51');
+  await page.goBack();
+  await expect.poll(() => params().has('close')).toBe(false);
+  await expect(globe).not.toHaveAttribute('data-picture-in-space');
+});

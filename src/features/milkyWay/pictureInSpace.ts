@@ -1,8 +1,8 @@
 /**
- * A famous object's picture in space (#2037): a flat sheet at the object's distance, as large and
- * as turned as the picture is on the sky, its face to Earth, so that from Earth's side it looks
- * as it did to the telescope. Flat, because nothing measures how deep it is: its grades say so
- * (`bodyModels.ts`).
+ * A body's picture in space (#2037): a flat sheet at its distance, as large and as turned as the
+ * picture is on the sky, its face to Earth, so that from Earth's side it looks as it did to the
+ * telescope. Flat, because nothing measures how deep it is: its grades say so (`bodyModels.ts`).
+ * Where no picture of a nearby galaxy is placed, a glow fills its outline instead.
  *
  * Pure: no DOM.
  */
@@ -89,6 +89,42 @@ const FULL_PX = 120;
  */
 export function pictureWeight(sizePx: number, turned: number): number {
   return smoothstep(SMALLEST_PX, FULL_PX, sizePx) * smoothstep(0.1, 0.4, turned);
+}
+
+/** How many times its outline's size a glow reaches, as its marker's on the sky does
+ * (`neighbourSky.ts`): a galaxy fades out with no edge. */
+export const GLOW_REACH = 1.6;
+
+/** How bright a glow is, 0 to 1, `t` of the way from its middle to its edge: whole by a sixth of
+ * the way, about half by half way, none at the edge, as its marker's gradient. */
+function glowAlpha(t: number): number {
+  const half = 0x88 / 255;
+  if (t < 0.16) return 1;
+  if (t < 0.5) return 1 - ((t - 0.16) / 0.34) * (1 - half);
+  return Math.max(0, half * (1 - (t - 0.5) / 0.5));
+}
+
+/**
+ * The glow that fills a galaxy's outline where no picture of it is placed: white at the middle,
+ * `colour` (#rrggbb) by a sixth of the way out, fading to none at the edge. Light only, for the
+ * sheet to add to the sky behind it: `size` pixels a side, RGBA.
+ */
+export function glowPixels(colour: string, size = 64): Uint8Array {
+  const tint = [1, 3, 5].map((at) => parseInt(colour.slice(at, at + 2), 16));
+  const pixels = new Uint8Array(size * size * 4);
+  for (let row = 0; row < size; row++) {
+    for (let column = 0; column < size; column++) {
+      const t = Math.hypot(((column + 0.5) / size) * 2 - 1, ((row + 0.5) / size) * 2 - 1);
+      const white = Math.max(0, 1 - t / 0.16);
+      const alpha = glowAlpha(t);
+      const at = (row * size + column) * 4;
+      tint.forEach((value, channel) => {
+        pixels[at + channel] = Math.round(alpha * (value + (255 - value) * white));
+      });
+      pixels[at + 3] = 255;
+    }
+  }
+  return pixels;
 }
 
 /** How much of the view's narrower side the picture fills when the camera arrives. */

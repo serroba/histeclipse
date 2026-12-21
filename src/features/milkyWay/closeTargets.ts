@@ -1,23 +1,26 @@
 /**
  * The bodies beyond the Galaxy the camera can go to and turn round (#2036): a famous object or a
- * nearby galaxy, each with the target its view stands back from, and a famous object's picture
- * in space where its file says where it lies on the sky (#2037).
+ * nearby galaxy, each with the target its view stands back from, and what stands for it in space
+ * (#2037): its picture, where its file says where it lies on the sky; for a nearby galaxy with
+ * none, a glow filling its outline.
  *
  * Pure: no DOM.
  */
 
 import type { CloseTarget } from '../../state/slices/display';
 import { type FamousObject, famousByKey, famousDistanceMly, famousTarget } from './famousObjects';
-import { famousPicture, famousPictureSky } from './famousPictures';
+import { famousPicture, famousPictureSky, type PictureSky } from './famousPictures';
 import type { Target } from './galaxyViews';
-import { NEIGHBOURS, type Neighbour } from './neighbours';
+import { nearbyPicture, nearbyPictureSky } from './nearbyPictures';
+import { NEIGHBOURS, neighbourColour, type Neighbour } from './neighbours';
 import type { Shown } from './picturePass';
-import { placePicture, pictureStandOff, type PlacedPicture } from './pictureInSpace';
+import { GLOW_REACH, placePicture, pictureStandOff, type PlacedPicture } from './pictureInSpace';
 
 /**
  * Nearer than this, in millions of light-years, a galaxy lies inside the Milky Way's own view:
  * the Magellanic Clouds. Turning round one would swing the camera back in among the Galaxy's
- * stars, so their zoom stays about Earth.
+ * stars, so their zoom stays about Earth; and facing one from Earth's side, the camera would be
+ * where the scene beyond the Galaxy is not drawn, so neither is a picture of it in space.
  */
 const NEAREST_MLY = 1;
 
@@ -51,6 +54,47 @@ export function famousCloseTarget(item: FamousObject): Target {
   return { ...target, ra, dec, standOff: pictureStandOff(shown.placed), facing: true };
 }
 
+/**
+ * A nearby galaxy's outline on the sky, as RC3 gives it, for a glow to fill where no picture of
+ * it is placed: its long axis up and, as its marker's glow does, reaching past it; round where RC3
+ * gives no angle.
+ */
+export function neighbourOutline(item: Neighbour): PictureSky {
+  const across = (2 * Math.atan(item.diameterKly / (2000 * item.distanceMly)) * 648_000) / Math.PI;
+  const height = across * GLOW_REACH;
+  const ratio = item.positionAngle === null ? 1 : item.axisRatio;
+  const { ra, dec } = item;
+  return { ra, dec, width: height * ratio, height, up: item.positionAngle ?? 0 };
+}
+
+/** What stands for a nearby galaxy in space, and where on the sky. */
+function nearbyInSpace(
+  item: Neighbour,
+): { sky: PictureSky } & ({ url: string } | { glow: string }) {
+  const sky = nearbyPictureSky(item.id);
+  const picture = nearbyPicture(item.id);
+  if (sky !== undefined && picture !== undefined) return { sky, url: picture.large ?? picture.src };
+  return { sky: neighbourOutline(item), glow: neighbourColour(item) };
+}
+
+/** A nearby galaxy in space: its picture, or a glow filling its outline; none for the Magellanic
+ * Clouds. */
+export function neighbourInSpace(item: Neighbour): Shown | null {
+  if (neighbourClose(item) === null) return null;
+  const { sky, ...look } = nearbyInSpace(item);
+  return { id: item.id, ...look, placed: placePicture(sky, item.distanceMly) };
+}
+
+/** A nearby galaxy's view: facing what stands for it in space from Earth's side, filling most of
+ * the view; for the Magellanic Clouds, far enough beyond to see them whole. */
+export function neighbourCloseTarget(item: Neighbour): Target {
+  const target = neighbourTarget(item);
+  if (neighbourClose(item) === null) return target;
+  const { sky } = nearbyInSpace(item);
+  const standOff = pictureStandOff(placePicture(sky, item.distanceMly));
+  return { ...target, ra: sky.ra, dec: sky.dec, standOff, facing: true };
+}
+
 export function famousClose(item: Pick<FamousObject, 'id'>): CloseTarget {
   return { kind: 'famous', id: item.id };
 }
@@ -67,5 +111,7 @@ export function closeTarget(close: CloseTarget): Target | undefined {
     return item === undefined ? undefined : famousCloseTarget(item);
   }
   const item = NEIGHBOURS.find((galaxy) => galaxy.id === close.id);
-  return item === undefined || neighbourClose(item) === null ? undefined : neighbourTarget(item);
+  return item === undefined || neighbourClose(item) === null
+    ? undefined
+    : neighbourCloseTarget(item);
 }
