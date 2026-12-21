@@ -14,6 +14,7 @@ import { awayFromEarth, type ViewState, type GlobeCamera } from '../../state/vie
 import { timelineShape } from '../../state/timelineShape';
 import type { Scale } from '../../astro/distanceScale';
 import { citedParagraph } from '../../ui/citedText';
+import { milkyWayDistance } from '../../ui/railScale';
 import { element } from '../../ui/dom';
 import { clockWords, mountCosmicClock } from './cosmicClock';
 import './timelineScale.css';
@@ -66,13 +67,17 @@ export function mountTimelineScale(
       scale = scaleOf(state, BODY_RADIUS[state.focus], scale);
       const shape = timelineShape(scale, state.layers, state.selection !== null);
       if (shape === 'none' || shape === 'cosmic') stop();
-      panel.dataset['shape'] = shape;
       hud.dataset['shape'] = shape;
       if (shape === 'cosmic') {
         header.age.textContent = clockWords(state);
-        clock.render(state);
+        // The galaxy scale starts well inside the Milky Way. Allow for camera roundoff at the stop.
+        const reached = state.camera.distance >= milkyWayDistance(state.focus) * (1 - 1e-12);
+        panel.dataset['shape'] = reached ? 'cosmic' : 'none';
+        if (reached) clock.render(state);
+        else clock.stop();
         return;
       }
+      panel.dataset['shape'] = shape;
       clock.stop();
       // Back in among the stars the universe is today's again, unless Cosmic expansion, which
       // keeps an age of its own, is open on one of its landmarks.

@@ -21,6 +21,7 @@ test('flying out, the date goes with Earth, the universe’s age shows among the
   const bottom = page.locator('.bottom');
   const date = page.locator('.hud > .hud-when').first();
   const cosmic = page.locator('.hud-cosmic');
+  const clock = page.getByRole('group', { name: 'The universe’s clock' });
   const year = page.getByLabel('Year', { exact: true });
   await test.step('Given Earth in 1986, its spans beside the years', async () => {
     await page.goto('./?t=1986-02-09T12:00&cam=20,0,4.5');
@@ -39,6 +40,7 @@ test('flying out, the date goes with Earth, the universe’s age shows among the
   await test.step('When they go out of the Milky Way, Then the header gives the universe’s age', async () => {
     await goTo(page, 'Out of the Milky Way, our Galaxy');
     await expect(cosmic).toBeVisible({ timeout: 45_000 });
+    await expect(clock).toBeVisible({ timeout: 45_000 });
     await expect(cosmic).toContainText('13.8 billion years since the Big Bang');
     await expect(cosmic.getByRole('link', { name: 'Planck' })).toBeVisible();
     await expect(date).toBeHidden();
@@ -47,6 +49,7 @@ test('flying out, the date goes with Earth, the universe’s age shows among the
     await goTo(page, 'The whole Earth');
     await expect(bottom).toHaveAttribute('data-shape', 'full', { timeout: 45_000 });
     await expect(cosmic).toBeHidden();
+    await expect(clock).toBeHidden();
     await expect(date).toContainText('9 February 1986');
     await expect(year).toHaveValue('1986');
   });

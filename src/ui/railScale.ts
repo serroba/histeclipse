@@ -37,7 +37,7 @@ export function railScale(body: Body, near: number): RailScale {
     radiusKm: radius * EARTH_RADIUS_KM,
     near,
     solar: Math.min(SOLAR_REACH, SOLAR_REACH / radius),
-    galaxy: MILKY_WAY_KM / (radius * EARTH_RADIUS_KM),
+    galaxy: milkyWayDistance(body),
     // The scene caps the distance at the same number of Earth radii, whatever the body.
     far: Math.min(CAMERA_DISTANCE_RANGE.max, CAMERA_DISTANCE_RANGE.max / radius),
   };
@@ -91,7 +91,10 @@ const KUIPER_BELT_KM = 3_750_000 * EARTH_RADIUS_KM;
  * turns about the body in focus, and the Galaxy's far edge lies some 76,000 light-years beyond
  * it, past the centre 26,600 light-years away, which the view's height must take in.
  */
-const MILKY_WAY_KM = 3.6e14 * EARTH_RADIUS_KM;
+export function milkyWayDistance(body: Body): number {
+  return 3.6e14 / BODY_RADIUS[body];
+}
+
 // The virtual camera must stand well beyond the horizon to frame it. At this stop give the
 // observable diameter today. A test checks it against the expansion table, loaded only in space.
 const UNIVERSE_VIEW_KM = CAMERA_DISTANCE_RANGE.max * EARTH_RADIUS_KM;
