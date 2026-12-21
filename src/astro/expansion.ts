@@ -85,7 +85,7 @@ export function ageAtScale(scale: number): number {
 }
 
 /** Today's expansion rate, km/s per megaparsec, as the table was made with. */
-const H0 = table.h0KmPerSecPerMpc;
+export const H0 = table.h0KmPerSecPerMpc;
 
 const MLY_PER_MPC = 3.261_563_777;
 
