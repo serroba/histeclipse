@@ -99,6 +99,27 @@ it('tracks one finger, ignores wobble and a drag click, and handles lost capture
   expect(root.dataset['position']).toBe('half');
 });
 
+it('accepts a tap immediately after a swipe with or without a compatibility click', () => {
+  const { send, grip, root } = mount();
+  send('pointerdown', 400, 0);
+  send('pointermove', 300, 60);
+  send('pointerup', 300, 75);
+  expect(root.dataset['position']).toBe('half');
+  for (const [id, expected] of [
+    [2, 'map'],
+    [3, 'half'],
+  ] as const) {
+    for (const type of ['pointerdown', 'pointerup']) {
+      grip.dispatchEvent(
+        new PointerEvent(type, { pointerType: 'touch', pointerId: id, isPrimary: true }),
+      );
+    }
+    expect(root.dataset['position']).toBe(expected);
+    if (id === 3) grip.dispatchEvent(new MouseEvent('click', { detail: 1 }));
+    expect(root.dataset['position']).toBe(expected);
+  }
+});
+
 it('a long press settles by distance and a late flick by speed', () => {
   const { send, root } = mount(false);
   root.style.maxHeight = '500px';

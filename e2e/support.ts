@@ -293,6 +293,11 @@ export async function showDeepDetails(page: Page): Promise<void> {
   await expect(page.getByTestId('deep-details')).toBeVisible();
 }
 
+export async function showLayerRail(page: Page): Promise<void> {
+  const more = page.locator('.hud[data-fold="folded"] .hud-fold');
+  if (await more.isVisible()) await more.click();
+}
+
 export async function showPeriodBands(page: Page): Promise<void> {
   await showDeepDetails(page);
   const expand = page.locator('.deep-time[data-position="half"] .sheet-size');

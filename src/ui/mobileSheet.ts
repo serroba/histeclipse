@@ -49,10 +49,12 @@ interface Sheet {
 function dragHandle({ root, handle, heights, position, settle }: Sheet) {
   let start: { y: number; t: number; height: number; stops: Heights; id: number } | undefined;
   let moved = false;
+  let skipClick = false;
   let last = { y: 0, t: 0, speed: 0 };
   handle.addEventListener('pointerdown', (e) => {
     if (!e.isPrimary || e.button !== 0) return;
     moved = false;
+    skipClick = false;
     const y = e.clientY,
       t = e.timeStamp;
     start = {
@@ -87,6 +89,12 @@ function dragHandle({ root, handle, heights, position, settle }: Sheet) {
             ? 0
             : last.speed;
       settle(snap(position(), start.stops, start.height + start.y - last.y, speed));
+      skipClick = true;
+    } else if (e.pointerType === 'touch') {
+      // A browser may suppress the compatibility click on a tap just after a flick.
+      // Activate on release, ignoring a subsequent click from that same finger.
+      handle.click();
+      skipClick = true;
     }
     start = undefined;
   });
@@ -97,8 +105,8 @@ function dragHandle({ root, handle, heights, position, settle }: Sheet) {
   handle.addEventListener(
     'click',
     (e) => {
-      if (moved && e.detail) e.stopImmediatePropagation();
-      moved = false;
+      if (skipClick && e.detail) e.stopImmediatePropagation();
+      skipClick = false;
     },
     true,
   );
