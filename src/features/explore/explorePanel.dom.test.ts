@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { DESTINATIONS, TOPICS, type Destination } from '../../explore/destinations';
+import { parseViewState } from '../../state/url';
 import { createExplorePanel } from './explorePanel';
 
 function mount(narrow = false) {
@@ -29,6 +30,33 @@ afterEach(() => {
 });
 
 describe('Explore', () => {
+  it('puts a matching question first only when opened, without duplicating or moving it while reading', () => {
+    let query = 'focus=moon';
+    const panel = createExplorePanel(
+      { onDestination: vi.fn(), onSearch: vi.fn(), narrow: () => false },
+      () => parseViewState(query, new Date()).state,
+    );
+    document.body.append(panel.button, panel.dialog);
+    panel.button.click();
+    const first = () => panel.dialog.querySelector('.explore-start');
+    const moon = first();
+    expect(moon?.textContent).toContain('Where did people first walk on the Moon?');
+    expect(panel.dialog.textContent.match(/Where did people first walk on the Moon/g)).toHaveLength(
+      1,
+    );
+    query = 'layers=temperature';
+    panel.render(null);
+    expect(first()).toBe(moon);
+    panel.button.click();
+    panel.button.click();
+    expect(first()?.textContent).toContain('How warm has Earth been?');
+    panel.button.click();
+    query = '';
+    panel.button.click();
+    expect(document.activeElement).toBe(tab('Climate'));
+    expect(first()?.textContent).toContain('How far did the ice reach');
+  });
+
   it('Given it opens, Then it shows the topics, Space first, and its destinations, with focus on the topic', () => {
     const { panel } = mount();
     panel.button.click();

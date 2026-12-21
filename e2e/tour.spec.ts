@@ -160,7 +160,7 @@ test('a visitor can choose the tour and return to the welcome (#1593) @mobile', 
   await expect(welcome).toBeHidden();
   await tour.getByRole('button', { name: 'End the tour' }).click();
   await expect(welcome).toBeVisible();
-  await expect(welcome.getByRole('button', { name: 'See a 2,600-year-old eclipse' })).toBeVisible();
+  await expect(welcome.getByRole('button', { name: 'Browse questions' })).toBeVisible();
 });
 
 test('opening the full view mid-tour sends the tour away, rather than talk of hidden controls (#1593)', async ({

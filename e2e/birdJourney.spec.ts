@@ -95,12 +95,12 @@ test('follow the evidence for living dinosaurs across specimens and living birds
   expect(problems).toEqual([]);
 });
 
-test('a newcomer can follow the first clue without opening the controls @mobile', async ({
-  page,
-}) => {
+test('a newcomer can follow the first clue from Life @mobile', async ({ page }) => {
   await page.goto('./');
   await globeRendered(page);
   await expect(page.getByTestId('tour')).toBeHidden();
+  await page.getByRole('button', { name: 'Browse questions' }).click();
+  await page.getByRole('tab', { name: 'Life' }).click();
   await page.getByRole('button', { name: /Is a chicken a dinosaur/ }).click();
   const guide = page.getByRole('navigation', { name: 'Birds are living dinosaurs' });
   await expect(guide.getByText(/Chickens are living dinosaurs/)).toBeVisible();

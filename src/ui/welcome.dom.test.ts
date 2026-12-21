@@ -13,71 +13,43 @@ function storage(welcomed = false): Storage {
   } as unknown as Storage;
 }
 
-const ways = () => ({
-  birds: vi.fn(),
-  eclipse: vi.fn(),
-  dinosaurs: vi.fn(),
-  cosmos: vi.fn(),
-  explore: vi.fn(),
-});
+const explore = () => document.createElement('button');
 
-const button = (root: HTMLElement, name: string): HTMLButtonElement | undefined =>
-  [...root.querySelectorAll('button')].find((b) => b.textContent === name);
-
-describe('the welcome (#724, #954, #1917)', () => {
-  it('Given a first, bare visit, Then it says what the site is, with four ways in (#1917)', () => {
-    const welcome = createWelcome(true, ways(), storage());
+describe('the welcome', () => {
+  it('leaves the subject up to the visitor and offers the tour on request', () => {
+    const welcome = createWelcome(true, explore(), storage());
     expect(welcome.root.hidden).toBe(false);
     expect(welcome.root.querySelector('.welcome-lead')?.textContent).toBe(WELCOME_LEAD);
-    expect([...welcome.root.querySelectorAll('.welcome-way')].map((b) => b.textContent)).toEqual([
-      'Is a chicken a dinosaur?',
-      'See a 2,600-year-old eclipse',
-      'The day the dinosaurs died',
-      'Fly out to the cosmic web',
-    ]);
-    // In plain words, the eclipse's own name kept on hover.
-    expect(button(welcome.root, 'See a 2,600-year-old eclipse')?.title).toMatch(
-      /^The eclipse of Thales, 28 May 585 BCE/,
-    );
-    // Explore and the tour stay, as quieter links.
-    expect(button(welcome.root, 'Start exploring')?.className).toBe('welcome-link');
-    expect(button(welcome.root, 'Tour the controls')?.className).toBe('welcome-tour');
+    expect(
+      [...welcome.root.querySelectorAll('button')].map((button) => button.textContent),
+    ).toEqual(['Browse questions', 'Tour the controls', '×']);
+    expect(welcome.root.querySelector('.welcome-tour')?.textContent).toBe('Tour the controls');
   });
 
-  it.each([
-    ['Is a chicken a dinosaur?', 'birds'],
-    ['See a 2,600-year-old eclipse', 'eclipse'],
-    ['The day the dinosaurs died', 'dinosaurs'],
-    ['Fly out to the cosmic web', 'cosmos'],
-  ] as const)('When “%s” is picked, Then it goes there and is remembered', (name, way) => {
+  it('opens the existing Explore control and remembers the choice', () => {
     const kept = storage();
-    const go = ways();
-    const welcome = createWelcome(true, go, kept);
-    button(welcome.root, name)?.click();
-    expect(go[way]).toHaveBeenCalledOnce();
+    const button = explore();
+    const open = vi.fn();
+    button.addEventListener('click', open);
+    const welcome = createWelcome(true, button, kept);
+    welcome.root.querySelector<HTMLButtonElement>('.welcome-link')?.click();
+    expect(open).toHaveBeenCalledOnce();
     expect(welcome.root.hidden).toBe(true);
-    expect(createWelcome(true, ways(), kept).root.hidden).toBe(true);
+    expect(createWelcome(true, explore(), kept).root.hidden).toBe(true);
   });
 
   it('Given a link to follow, or a visitor welcomed before, Then it stays hidden', () => {
-    expect(createWelcome(false, ways(), storage()).root.hidden).toBe(true);
-    expect(createWelcome(true, ways(), storage(true)).root.hidden).toBe(true);
-  });
-
-  it('When Start exploring is picked, Then Explore opens', () => {
-    const go = ways();
-    const welcome = createWelcome(true, go, storage());
-    button(welcome.root, 'Start exploring')?.click();
-    expect(go.explore).toHaveBeenCalledOnce();
+    expect(createWelcome(false, explore(), storage()).root.hidden).toBe(true);
+    expect(createWelcome(true, explore(), storage(true)).root.hidden).toBe(true);
   });
 
   it('When closed, or dismissed by the page, Then it hides once and is remembered', () => {
     const kept = storage();
-    const welcome = createWelcome(true, ways(), kept);
+    const welcome = createWelcome(true, explore(), kept);
     welcome.root.querySelector<HTMLButtonElement>('.welcome-close')?.click();
     expect(welcome.root.hidden).toBe(true);
     welcome.dismiss();
-    const again = createWelcome(true, ways(), storage());
+    const again = createWelcome(true, explore(), storage());
     again.dismiss();
     expect(again.root.hidden).toBe(true);
   });
@@ -91,7 +63,7 @@ describe('the welcome (#724, #954, #1917)', () => {
         throw new Error('blocked');
       },
     } as unknown as Storage;
-    const welcome = createWelcome(true, ways(), broken);
+    const welcome = createWelcome(true, explore(), broken);
     expect(welcome.root.hidden).toBe(false);
     welcome.dismiss();
     expect(welcome.root.hidden).toBe(true);
@@ -99,7 +71,7 @@ describe('the welcome (#724, #954, #1917)', () => {
 
   it('Given no storage passed, Then it uses the browser’s', () => {
     window.localStorage.removeItem('histeclipse.welcomed');
-    const welcome = createWelcome(true, ways());
+    const welcome = createWelcome(true, explore());
     welcome.dismiss();
     expect(window.localStorage.getItem('histeclipse.welcomed')).toBe('yes');
   });

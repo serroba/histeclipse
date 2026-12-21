@@ -7,12 +7,13 @@ import { mountExplore } from '.';
 
 function setup() {
   const query = vi.fn<(change: (current: string) => string) => void>();
+  const pick = vi.fn();
   const investigation = vi.fn<(input: Investigation) => void>();
   const exoplanets = vi.fn();
   const cosmos = vi.fn();
   const part = mountExplore({
     insideEarth: vi.fn(),
-    pick: vi.fn(),
+    pick,
     opener: { anchor: vi.fn(), query },
     search: { open: vi.fn() },
     famous: document.createElement('button'),
@@ -28,8 +29,47 @@ function setup() {
     const change = query.mock.lastCall?.[0];
     return new URLSearchParams(change?.('t=2026-01-01T12:00Z&life=mammals:1:2&layers=feathers'));
   };
-  return { part, find: part.discover, next, investigation, exoplanets, cosmos };
+  return { part, find: part.discover, next, investigation, exoplanets, cosmos, pick };
 }
+
+it('finds the same guided questions by their wording, replacing any previous story', () => {
+  const { find, next, pick } = setup();
+  expect(find('Is a chicken a dinosaur?')[0]?.label).toBe('Birds and dinosaurs');
+  const tree = next('Who were T. rex’s relatives?');
+  expect(parseViewState(tree.toString(), new Date()).state.lineages).toMatchObject({
+    group: 'dinosaurs',
+    pick: 38613,
+    depth: true,
+  });
+  const mammoth = next('Where did mammoths live?');
+  expect(mammoth.get('life')).toBe('mammals:157625:43266');
+  expect(mammoth.get('layers')).not.toContain('feathers');
+  const tooth = next('What can a horse tooth tell us?');
+  expect(tooth.get('layers')).toBe('horses');
+  expect(tooth.has('life')).toBe(false);
+  expect(pick).toHaveBeenCalledWith('horse:merychippus-primus-sheep-creek');
+  expect(next('Did Earth freeze over?').get('ma')).toBe('700');
+  expect(pick).toHaveBeenLastCalledWith('snowball:franklin');
+  expect(next('Could an eclipse stop a battle?').get('explore')).toBe('eclipse-of-thales');
+});
+
+it('starts each topic with distinct questions and keeps the bird journey under Life', () => {
+  const { part } = setup();
+  part.button.click();
+  for (const tab of part.dialog.querySelectorAll<HTMLButtonElement>('[role="tab"]')) {
+    tab.click();
+    const starts = [...part.dialog.querySelectorAll('.explore-start')];
+    expect(starts.length).toBeGreaterThanOrEqual(3);
+    expect(starts.some((button) => button.textContent.includes('chicken'))).toBe(
+      tab.textContent === 'Life',
+    );
+    for (const row of starts) {
+      const question = row.getAttribute('aria-label') ?? '';
+      expect(question.endsWith('?')).toBe(true);
+      expect(part.dialog.textContent.split(question)).toHaveLength(2);
+    }
+  }
+});
 
 it('opens every named Explore destination and keeps layers separate from dated journeys', () => {
   const { part, find, next, exoplanets, cosmos } = setup();

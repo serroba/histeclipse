@@ -103,8 +103,17 @@ export const SELECTION: Watch = (s) => [s.selection, s.layers, s.location, s.see
 /** The view switch: which views it offers depends on the mode and the body in view. */
 export const VIEW_SWITCH: Watch = (s) => [s.view, s.mode, s.focus, s.ma === null, atPlanetScale(s)];
 
-/** Once the visitor picks an eclipse, a place, a view or deep time, they have found the way in. */
-export const FOUND_THE_WAY_IN: Watch = (s) => [s.selection, s.location, s.mode, s.view, s.ma];
+/** A deliberate change of time, subject or viewpoint retires the first-visit hint. */
+export const FOUND_THE_WAY_IN: Watch = (s) => [
+  s.selection,
+  s.location,
+  s.mode,
+  s.view,
+  s.ma,
+  s.time,
+  s.layers,
+  s.focus,
+];
 
 /** Whether what `watch` reads differs between the two states; always, with none before. */
 export function redraws(watch: Watch, state: ViewState, previous: ViewState | null): boolean {

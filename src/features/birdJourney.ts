@@ -1,6 +1,6 @@
 import { citedParagraph } from '../ui/citedText';
 import { element } from '../ui/dom';
-import { followStop, journeyButton } from './lifeJourney';
+import { firstBird, followStop, journeyButton } from './lifeJourney';
 import type { Stop } from './journeyStops';
 import './birdJourney.css';
 
@@ -30,10 +30,8 @@ const bat: BirdStop = {
 
 const route: readonly [BirdStop, ...BirdStop[]] = [
   {
+    ...firstBird,
     subject: 'Gallus',
-    title: 'Chicken · Today',
-    find: '',
-    query: 'ma=0&scale=all&layers=&life=birds:39340:99150&cam=15,103,2.4',
     question: 'Chickens are living dinosaurs. Can you spot feathers in a Jurassic fossil?',
     onward: 'Follow the evidence',
     source: [
@@ -79,8 +77,6 @@ const route: readonly [BirdStop, ...BirdStop[]] = [
       'Emus and chickens share a common ancestor. They sit on separate branches of the bird family tree. Which clues would you share?',
   },
 ];
-
-export const firstBird: Stop = route[0];
 
 function step(to: BirdStop, label: string, from?: BirdStop) {
   const button = element('button', { type: 'button' }, label);
