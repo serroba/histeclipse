@@ -3,6 +3,7 @@ import { runInNewContext } from 'node:vm';
 
 import { describe, expect, it } from 'vitest';
 
+import { TOPICS } from './explore/destinations';
 import { SOURCES } from './sources/registry';
 import type { Passage } from './text/passages';
 
@@ -108,6 +109,7 @@ describe('the guide for assistants', () => {
     for (const [, href = ''] of links) {
       if (!href.startsWith(site)) continue;
       const path = new URL(href).pathname;
+      if (TOPICS.some((topic) => path === '/themes/' + topic + '/')) continue;
       // The site root, guide pages, data page and its catalogue are written by Vite.
       if (
         ['/', '/data/', '/data/catalog.json', '/eclipses/', '/library/', '/references/'].includes(

@@ -56,7 +56,7 @@ export function fieldGuide(): Plugin {
         const path = request.url?.split('?')[0]?.slice(1) ?? '';
         if (
           path !== 'sitemap.xml' &&
-          !/^(eclipses|science|stories|references|library)\//.test(path)
+          !/^(eclipses|science|stories|references|library|themes)\//.test(path)
         ) {
           next();
           return;
