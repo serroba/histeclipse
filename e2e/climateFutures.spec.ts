@@ -242,3 +242,33 @@ test('compare two scenarios through time at one pin, swap the globe and reopen t
   await expect(table).toBeHidden();
   await expect(panel.getByRole('combobox')).toHaveValue('SSP5-8.5');
 });
+
+test('explore later sea levels without moving other projections past 2100 @mobile', async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('-medium-2150.png')) requests.push(request.url());
+  });
+  await page.goto(
+    './?layers=futures&cam=-34,151,4&loc=-33.87,151.21&climate=2:temperature:agreement:timeline:SSP2-4.5:2050:SSP5-8.5',
+  );
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  const later = panel.locator('.sea-horizon');
+  const grid = later.locator('.horizon-grid');
+  await expect(later.locator('summary')).toBeVisible();
+  expect(requests).toHaveLength(0);
+  await later.locator('summary').click();
+  await expect(grid).toContainText('88 cm (57 to 131)');
+  await expect(grid).toContainText('135 cm (92 to 194)');
+  expect(requests).toHaveLength(3);
+  const slider = panel.getByRole('slider', { name: 'Sea level year' });
+  await slider.fill('2126');
+  await expect(grid).toContainText('≈ 75 cm');
+  await expect(grid).toContainText('≈ 106 cm');
+  await expect(grid).not.toContainText('km away');
+  await expect(panel.getByRole('slider', { name: 'Scenario year' })).toHaveValue('2050');
+  await slider.fill('2150');
+  await expect(grid).toContainText('24 km away');
+  expect(requests).toHaveLength(3);
+});
