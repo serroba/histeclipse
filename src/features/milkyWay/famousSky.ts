@@ -11,6 +11,8 @@ import { element } from '../../ui/dom';
 import { cardPicture } from '../../ui/markerCard';
 import { sourceLink } from '../../ui/sourceImage';
 import './famousSky.css';
+import { famousBody } from './bodyModels';
+import { gradeChips } from './gradeChips';
 import { famousPicture, famousPictureLicence } from './famousPictures';
 import { lensDrawing } from './lensDrawing';
 import {
@@ -236,8 +238,9 @@ export interface FamousSky {
     formed?: number,
     pictured?: number,
   ): void;
-  /** Opens the card of the object `key` selects, or closes it. */
-  show(key: string | null): void;
+  /** Opens the card of the object `key` selects, or closes it; `closeUp`, turning round it
+   * (#2036), the card shows how each part of it is known (#2037). */
+  show(key: string | null, closeUp?: boolean): void;
 }
 
 /** `focus` takes the camera to an object, for "Zoom to it". */
@@ -267,7 +270,46 @@ export function famousSky(
   const key = legend();
   const panel = element('details', { class: 'sky-famous' }, title, choices, card, key);
   notes.append(panel);
+  /** The card for a selection, and its grade chips, for its close-up (#2037). */
+  function open(current: string | null): HTMLElement | null {
+    const item = famousByKey(current);
+    choices.value = item ? famousKey(item) : '';
+    title.textContent = item?.name ?? 'Famous objects';
+    key.hidden = !!item;
+    if (!item) {
+      card.replaceChildren();
+      notes.append(panel);
+      return null;
+    }
+    panel.open = true;
+    const zoom = element('button', { type: 'button' }, 'Zoom to it');
+    zoom.onclick = () => {
+      focus(item);
+    };
+    const clear = element('button', { type: 'button' }, 'Clear selection');
+    clear.onclick = () => {
+      select(null);
+    };
+    const actions = element('div', { class: 'sky-actions' }, zoom, clear);
+    const { wind } = item;
+    if (wind) {
+      const button = element('button', { type: 'button' }, 'Compare winds');
+      button.onclick = () => {
+        compare(wind);
+      };
+      actions.prepend(button);
+    }
+    const chips = gradeChips(famousBody(item));
+    // First: in its close-up, what is on screen and how it is known matters before the way to it.
+    card.replaceChildren(chips, actions, famousCard(item));
+    // The survey may load its own controls above the fold on a phone. Keep the
+    // selected object and its actions in view, even if the survey is unavailable.
+    notes.prepend(panel);
+    notes.scrollTop = 0;
+    return chips;
+  }
   let previous: string | null | undefined;
+  let chips: HTMLElement | null = null;
   return {
     draw(view, rangeMly, current, formed = 1, pictured = 0) {
       layer.hidden = formed <= 0;
@@ -275,41 +317,12 @@ export function famousSky(
       layer.style.opacity = String(formed);
       place(pins, view, rangeMly, current, pictured);
     },
-    show(current) {
-      if (current === previous) return;
-      previous = current;
-      const item = famousByKey(current);
-      choices.value = item ? famousKey(item) : '';
-      title.textContent = item?.name ?? 'Famous objects';
-      key.hidden = !!item;
-      if (!item) {
-        card.replaceChildren();
-        notes.append(panel);
-        return;
+    show(current, closeUp = false) {
+      if (current !== previous) {
+        previous = current;
+        chips = open(current);
       }
-      panel.open = true;
-      const zoom = element('button', { type: 'button' }, 'Zoom to it');
-      zoom.onclick = () => {
-        focus(item);
-      };
-      const clear = element('button', { type: 'button' }, 'Clear selection');
-      clear.onclick = () => {
-        select(null);
-      };
-      const actions = element('div', { class: 'sky-actions' }, zoom, clear);
-      const { wind } = item;
-      if (wind) {
-        const button = element('button', { type: 'button' }, 'Compare winds');
-        button.onclick = () => {
-          compare(wind);
-        };
-        actions.prepend(button);
-      }
-      card.replaceChildren(actions, famousCard(item));
-      // The survey may load its own controls above the fold on a phone. Keep the
-      // selected object and its actions in view, even if the survey is unavailable.
-      notes.prepend(panel);
-      notes.scrollTop = 0;
+      if (chips !== null && chips.hidden === closeUp) chips.hidden = !closeUp;
     },
   };
 }

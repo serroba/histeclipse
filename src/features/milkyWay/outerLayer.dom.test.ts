@@ -72,7 +72,7 @@ it.each(['stephans-quintet', 'hubble-ultra-deep-field', 'sloan-great-wall', 'boo
     frame(target.distance);
     await vi.dynamicImportSettled();
     frame(target.distance);
-    expect(scene.draw).toHaveBeenLastCalledWith(target.distance, key, turned, TODAY, false);
+    expect(scene.draw).toHaveBeenLastCalledWith(target.distance, key, turned, TODAY, false, false);
   },
 );
 
@@ -91,11 +91,11 @@ it('loads once on crossing the Milky Way, then draws from the live camera even b
   expect(create).toHaveBeenCalledOnce();
   expect(requestRender).toHaveBeenCalledOnce();
   frame(local);
-  expect(scene.draw).toHaveBeenCalledWith(local, null, turned, TODAY, false);
+  expect(scene.draw).toHaveBeenCalledWith(local, null, turned, TODAY, false, false);
   frame(3);
   expect(scene.hide).toHaveBeenCalledOnce();
   frame(web);
-  expect(scene.draw).toHaveBeenLastCalledWith(web, null, turned, TODAY, false);
+  expect(scene.draw).toHaveBeenLastCalledWith(web, null, turned, TODAY, false, false);
   expect(create).toHaveBeenCalledOnce();
   layer.dispose?.();
   frame(local);
@@ -118,9 +118,9 @@ it('glides once for a legacy survey link, holding the target until the return tr
   await vi.dynamicImportSettled();
   expect(changes).toEqual([]);
   frame(web);
-  expect(scene.draw).toHaveBeenCalledWith(web, key, turned, TODAY, false);
+  expect(scene.draw).toHaveBeenCalledWith(web, key, turned, TODAY, false, false);
   frame(SURVEY);
-  expect(scene.draw).toHaveBeenLastCalledWith(SURVEY, null, turned, TODAY, false);
+  expect(scene.draw).toHaveBeenLastCalledWith(SURVEY, null, turned, TODAY, false, false);
   expect(changes).toHaveLength(1);
   expect(changes[0]).toMatchObject({ cosmos: null, ageGyr: null, cosmicScale: 'physical' });
 });
@@ -285,6 +285,20 @@ describe('a body beyond the Galaxy gone to (#2036)', () => {
       available: true,
     });
     expect(holdPoint).toHaveBeenLastCalledWith('close', null);
+  });
+
+  it('tells the scene the selection is in its close-up, for its card to say how it is known (#2037)', async () => {
+    const { layer, frame, scene } = setup('earth', closeUp);
+    const near = { ...closeUp, camera: { ...start.camera, distance: local } };
+    layer.update({ state: near, turned, available: true });
+    frame(local);
+    await vi.dynamicImportSettled();
+    frame(local);
+    const key = 'famous-stephans-quintet';
+    expect(scene.draw).toHaveBeenLastCalledWith(local, key, turned, TODAY, false, true);
+    layer.update({ state: { ...near, close: null }, turned, available: true });
+    frame(local);
+    expect(scene.draw).toHaveBeenLastCalledWith(local, key, turned, TODAY, false, false);
   });
 
   it('goes to it from a link with no camera of its own', async () => {
