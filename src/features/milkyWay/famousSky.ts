@@ -186,8 +186,15 @@ function size(
   extent.style.transform = `translate(${String(Math.round(p.x - radius))}px,${String(Math.round(p.y - radius))}px)`;
 }
 
-/** Lay the pins out: those in range and on screen, never two on one spot, names where they fit. */
-function place(pins: readonly Pin[], view: Projection, rangeMly: number, key: string | null) {
+/** Lay the pins out: those in range and on screen, never two on one spot, names where they fit.
+ * The selected one gives way, `pictured` (0 to 1), as its picture in space takes over (#2037). */
+function place(
+  pins: readonly Pin[],
+  view: Projection,
+  rangeMly: number,
+  key: string | null,
+  pictured: number,
+) {
   const placed: { x: number; y: number }[] = [];
   // The selected one first, so it always shows.
   const order = pins
@@ -211,15 +218,24 @@ function place(pins: readonly Pin[], view: Projection, rangeMly: number, key: st
         !placed.some((q) => Math.abs(q.x - p.x) < 122 && Math.abs(q.y - p.y) < 30));
     button.toggleAttribute('data-label', label);
     button.style.transform = `translate(${String(Math.round(p.x - 12))}px,${String(Math.round(p.y - 12))}px)`;
-    button.hidden = false;
+    const shown = selected ? 1 - pictured : 1;
+    button.style.opacity = shown < 1 ? String(shown) : '';
+    button.hidden = shown <= 0.01;
     placed.push(p);
   }
 }
 
 export interface FamousSky {
   /** Places the markers for this frame, `formed` (0 to 1) as bright as the universe's clock
-   * allows (#1950): none before galaxies formed. */
-  draw(view: Projection, rangeMly: number, key: string | null, formed?: number): void;
+   * allows (#1950): none before galaxies formed; the selected one `pictured` (0 to 1) as far
+   * gone as its picture in space has taken over (#2037). */
+  draw(
+    view: Projection,
+    rangeMly: number,
+    key: string | null,
+    formed?: number,
+    pictured?: number,
+  ): void;
   /** Opens the card of the object `key` selects, or closes it. */
   show(key: string | null): void;
 }
@@ -253,11 +269,11 @@ export function famousSky(
   notes.append(panel);
   let previous: string | null | undefined;
   return {
-    draw(view, rangeMly, current, formed = 1) {
+    draw(view, rangeMly, current, formed = 1, pictured = 0) {
       layer.hidden = formed <= 0;
       // By style object, as the CSP asks.
       layer.style.opacity = String(formed);
-      place(pins, view, rangeMly, current);
+      place(pins, view, rangeMly, current, pictured);
     },
     show(current) {
       if (current === previous) return;

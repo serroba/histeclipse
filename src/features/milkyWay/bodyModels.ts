@@ -12,7 +12,7 @@ import type { CardImage } from '../../data/pictures';
 import { citedIds } from '../../sources/cite';
 import { SOURCES, type Source, type SourceId } from '../../sources/registry';
 import { type FamousKind, type FamousObject, famousKey } from './famousObjects';
-import { famousPicture, famousPictureDrawn } from './famousPictures';
+import { famousPicture, famousPictureDrawn, famousPictureSky } from './famousPictures';
 import { nearbyPicture } from './nearbyPictures';
 import type { Neighbour } from './neighbours';
 
@@ -99,6 +99,15 @@ export function famousBody(item: FamousObject): BodyModel {
     },
   ];
   if (picture !== undefined) parts.push(surface(picture, famousPictureDrawn(item.id)));
+  if (picture !== undefined && famousPictureSky(item.id) !== undefined) {
+    const archive = sourceAt(picture.page);
+    parts.push({
+      part: 'orientation',
+      grade: 'seen',
+      note: 'Its picture is placed in space as large and as turned as it is on the sky, by the sky coordinates its file carries.',
+      sources: archive === undefined ? [] : [archive],
+    });
+  }
   if (item.lensed !== undefined) {
     parts.push({
       part: 'place',

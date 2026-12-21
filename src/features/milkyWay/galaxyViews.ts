@@ -62,6 +62,9 @@ export interface Target {
   readonly distanceMly: number;
   /** How far beyond it the camera stands, Mly. */
   readonly standOff: number;
+  /** A close-up stands `standOff` on Earth's side instead, facing it as the telescope did: for a
+   * body with its picture in space (#2037). */
+  readonly facing?: true;
 }
 
 /** The line, J2000, from Earth out past the target that the camera stands on: tilted off the
@@ -85,10 +88,14 @@ export function targetCamera(width: number, target: Target, turned: Matrix3): Gl
 /**
  * The same place, for a camera turning round the target itself (#2036): `standOff` from it,
  * looking at it with home behind it, in J2000 axes, as a held point is orbited
- * (`globe/focus.ts`).
+ * (`globe/focus.ts`). One `facing` it stands between it and Earth, looking out along our line of
+ * sight, north up, as a telescope sees it (#2037).
  */
 export function closeCamera(width: number, target: Target): GlobeCamera {
-  return cameraAlong(lineOut(width, target), target.standOff * 1e6, IDENTITY);
+  if (target.facing !== true)
+    return cameraAlong(lineOut(width, target), target.standOff * 1e6, IDENTITY);
+  const { x, y, z } = equatorial(target.ra, target.dec, -1);
+  return cameraAlong([x, y, z], target.standOff * 1e6, IDENTITY);
 }
 
 /** Where the target is, J2000 km from Earth, for the scene to place it. */

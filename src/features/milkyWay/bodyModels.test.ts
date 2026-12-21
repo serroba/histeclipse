@@ -46,6 +46,14 @@ describe('the bodies beyond the Milky Way, for a close-up (#2035)', () => {
     expect(part(neighbour('lmc'), 'surface')?.sources).toEqual(['esoPictures']);
   });
 
+  it('places a picture in space as its file says, Seen, credited to its archive (#2037)', () => {
+    const placed = part(famous('stephans-quintet'), 'orientation');
+    expect(placed?.grade).toBe('seen');
+    expect(placed?.sources).toEqual(['esaWebbPictures']);
+    expect(part(famous('phoenix-a'), 'orientation')).toBeUndefined();
+    expect(part(famous('j0313-1806'), 'orientation')).toBeUndefined();
+  });
+
   it('gives no surface where no picture is free to use', () => {
     expect(part(famous('shapley-supercluster'), 'surface')).toBeUndefined();
   });

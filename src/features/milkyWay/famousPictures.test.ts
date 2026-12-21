@@ -1,7 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { FAMOUS } from './famousObjects';
-import { FAMOUS_PICTURE_IDS, famousPicture, famousPictureLicence } from './famousPictures';
+import {
+  FAMOUS_PICTURE_IDS,
+  famousPicture,
+  famousPictureLicence,
+  famousPictureSky,
+} from './famousPictures';
 import { STELLAR_BLACK_HOLES } from './galaxyBlackHoles';
 
 /** Those without a picture, each for its reason (see famousPictures.ts). */
@@ -42,6 +47,29 @@ describe('the famous objects’ pictures', () => {
     expect(famousPicture('gaia-bh1')?.credit).toMatch(/^Artist’s impression\. /);
     expect(famousPicture('j0313-1806')?.credit).toMatch(/^Artist’s impression\. /);
     expect(famousPicture('cygnus-x1')?.credit).not.toContain('Artist');
+  });
+
+  it('says where on the sky each lies, but those whose files cannot (#2037)', () => {
+    expect(FAMOUS_PICTURE_IDS.filter((id) => famousPictureSky(id) === undefined)).toEqual([
+      'einstein-cross',
+      'ngc-6505',
+      'sdp-81',
+      'sn-refsdal',
+      'phoenix-a',
+      'apm-08279-5255',
+      'j0313-1806',
+      'great-attractor',
+      'gaia-bh1',
+      'gaia-bh3',
+      'cygnus-x1',
+    ]);
+    for (const id of FAMOUS_PICTURE_IDS) {
+      const sky = famousPictureSky(id);
+      if (sky === undefined) continue;
+      // Pictures of single objects: at most a few arcminutes, never wider than ten.
+      expect(Math.max(sky.width, sky.height), id).toBeLessThan(600);
+      expect(Math.abs(sky.up), id).toBeLessThanOrEqual(180);
+    }
   });
 
   it('gives the share-alike picture its own licence', () => {

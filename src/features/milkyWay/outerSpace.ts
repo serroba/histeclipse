@@ -1,6 +1,7 @@
 import { webbTarget } from '../../data/webbGalaxies';
 import { retryUniverse } from '../../data/scientificSources';
 import { type EarlyStageId, earlyGlow } from '../../deepTime/beforeLight';
+import { TODAY } from '../../astro/expansion';
 import { galaxiesShown, lightConeMly } from '../../deepTime/cosmicTime';
 import type { Matrix3 } from '../../astro/matrix';
 import { KM_PER_MLY, projection, type Projection } from '../../globe/galaxyProjection';
@@ -10,9 +11,16 @@ import { element } from '../../ui/dom';
 import { cmbSphere } from './cmbSphere';
 import { galaxyPoints } from './galaxyPoints';
 import { famousSky } from './famousSky';
-import { famousTarget } from './famousObjects';
+import { famousByKey } from './famousObjects';
 import { cameraAlong, closeCamera, targetCamera, type Target } from './galaxyViews';
-import { famousClose, neighbourClose, neighbourTarget } from './closeTargets';
+import {
+  famousClose,
+  famousCloseTarget,
+  famousInSpace,
+  neighbourClose,
+  neighbourTarget,
+} from './closeTargets';
+import { picturePass, type Shown } from './picturePass';
 import { type CloseTarget, closeKey, GALAXY_VIEW } from '../../state/slices/display';
 import { NEIGHBOURS, type Neighbour } from './neighbours';
 import { neighbourCard } from './neighbourCard';
@@ -190,6 +198,41 @@ function goTo(
   context.camera.setCamera(camera);
 }
 
+/** The selected famous object's picture in space, placed once for each selection (#2037). */
+function picturesOf() {
+  let key: string | null = null;
+  let shown: Shown | null = null;
+  return (current: string | null): Shown | null => {
+    if (current !== key) {
+      key = current;
+      const item = famousByKey(current);
+      shown = item === undefined ? null : famousInSpace(item);
+    }
+    return shown;
+  };
+}
+
+/**
+ * The selected object's picture in space, drawn as it was taken: in today's universe, not one
+ * the clock has turned back. Gives how much of it shows, for its marker to give way to it.
+ */
+function pictureInView(host: LayerHost, invalidate: () => void) {
+  const pass = picturePass(host);
+  const inSpace = picturesOf();
+  let shows = 0;
+  return {
+    draw(view: Projection, key: string | null, ageGyr: number): number {
+      const weight = pass.draw(view, ageGyr === TODAY ? inSpace(key) : null);
+      if (Math.abs(weight - shows) > 0.01) invalidate();
+      shows = weight;
+      return weight;
+    },
+    dispose: () => {
+      pass.dispose();
+    },
+  };
+}
+
 /** At survey scale the nearby inspector is tucked away. Move back in to the
  * selected landmark so that a still-resolved neighbour opens its own card. */
 function chooseLandmark(survey: HTMLElement, select: Select, focus: (item: Neighbour) => void) {
@@ -254,7 +297,7 @@ function landmarks(
     notes,
     select,
     (item) => {
-      go({ close: famousClose(item), target: famousTarget(item) });
+      go({ close: famousClose(item), target: famousCloseTarget(item) });
     },
     (outflow) => {
       context.change((state) => ({ ...state, outflow }));
@@ -273,10 +316,16 @@ export function outerSpace(host: LayerHost, context: SpaceContext, select: Selec
   let previous: string | null = null;
   const { sky, info, famous } = landmarks(host, context, select, surfaceView, () => turned);
   const strip = surveySky(survey, context.fetchJson, select, invalidate);
+  const picture = pictureInView(host, invalidate);
   const detach = taps(host.container, (x, y) => {
     if (root.hidden === true || sky.hit(x, y) || survey.hidden === true) return;
     strip.hit(x, y);
   });
+  function show() {
+    if (root.hidden !== true) return;
+    root.hidden = false;
+    host.container.dataset['extragalactic'] = 'true';
+  }
   function hide() {
     if (root.hidden === true) return;
     root.hidden = true;
@@ -293,10 +342,7 @@ export function outerSpace(host: LayerHost, context: SpaceContext, select: Selec
       // By style object, as the CSP asks.
       canvas.style.opacity = String(formed);
       if (!view) return;
-      if (root.hidden === true) {
-        root.hidden = false;
-        host.container.dataset['extragalactic'] = 'true';
-      }
+      show();
       const far = distance > SURVEY;
       nearby.hidden = far;
       survey.hidden = !far;
@@ -313,6 +359,7 @@ export function outerSpace(host: LayerHost, context: SpaceContext, select: Selec
       // The globe has just redrawn under them: the GPU points go on every frame.
       light.draw(view, (distance * EARTH_RADIUS_KM) / KM_PER_MLY, ageGyr);
       coverage.paint(view, distance, isolated, lit, shell);
+      const pictured = picture.draw(view, key, ageGyr);
       const ctx = begin(view);
       if (!ctx) return;
       coverage.draw(ctx, view, distance, isolated, ageGyr, webbTarget(key)?.id);
@@ -322,7 +369,7 @@ export function outerSpace(host: LayerHost, context: SpaceContext, select: Selec
         key?.startsWith('desi-') === true || survey.querySelector('details[open]') !== null,
       );
       sky.draw(ctx, view, distance, key);
-      famous.draw(view, (distance * EARTH_RADIUS_KM) / KM_PER_MLY, key, formed);
+      famous.draw(view, (distance * EARTH_RADIUS_KM) / KM_PER_MLY, key, formed, pictured);
     },
     before,
     hide,
@@ -330,6 +377,7 @@ export function outerSpace(host: LayerHost, context: SpaceContext, select: Selec
       hide();
       coverage.dispose();
       points.dispose();
+      picture.dispose();
       light.dispose();
       detach();
       root.remove();
