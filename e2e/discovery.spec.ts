@@ -83,3 +83,24 @@ test('read an eclipse, check its source and compare paths without scripts @accep
   await page.getByRole('link', { name: 'Eclipse catalogue', exact: true }).click();
   await expect(page.locator('tr#solar')).toBeVisible();
 });
+
+test('follow a topic to its paper and back to a story without scripts @mobile', async ({
+  page,
+}) => {
+  await page.goto('./explore/');
+  await page.getByRole('link', { name: /Browse the library/ }).click();
+  await expect(page.getByRole('searchbox')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Gravitational waves', exact: true }).click();
+  await page
+    .locator('.citations')
+    .getByRole('link', { name: /Abbott et al. 2016/ })
+    .click();
+  const ref = page.locator('article:target');
+  await expect(ref).toContainText('Physical Review Letters');
+  await ref.getByRole('link', { name: /GW150914: LIGO/ }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('GW150914');
+  await expect(page.getByRole('link', { name: /Open in 3D/ })).toHaveAttribute(
+    'href',
+    /wave=gw150914/,
+  );
+});

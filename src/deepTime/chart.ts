@@ -8,7 +8,7 @@
 import * as v from 'valibot';
 
 import chartJson from '../../public/data/ics-chart.json' with { type: 'json' };
-import { HEADER_ADDED } from '../data/header';
+import { HEADER_ADDED } from '../data/header.ts';
 
 const Ma = v.pipe(v.number(), v.minValue(0));
 

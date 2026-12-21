@@ -21,7 +21,8 @@ import { formatMoment } from '../time/moment.ts';
 import type { DeltaT } from '../time/deltaT';
 import { formatCalendar, formatDate, formatTimeOfDay } from '../time/format.ts';
 
-export const SITE = 'https://histeclipse.limits.world/';
+import { guidePage as page } from './guidePage.ts';
+
 const INDEX = 'eclipses/';
 const METHOD = 'science/delta-t/';
 const route = (entry: FamousEclipse): string => INDEX + entry.id + '/';
@@ -31,43 +32,6 @@ interface RecordPage {
   event: SolarEclipse | LunarEclipse;
   uncertainty: number;
   view: string;
-}
-
-function page(path: string, name: string, description: string, body: string): string {
-  const root = '../'.repeat(path.split('/').length - 1);
-  const title = escaped(name + ' | histeclipse');
-  const url = SITE + path;
-  const article = path !== INDEX;
-  return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${title}</title>
-<meta name="description" content="${escaped(description)}">
-<link rel="canonical" href="${url}">
-<meta property="og:type" content="${article ? 'article' : 'website'}">
-<meta property="og:site_name" content="histeclipse">
-<meta property="og:title" content="${title}">
-<meta property="og:description" content="${escaped(description)}">
-<meta property="og:url" content="${url}">
-<meta property="og:image" content="${SITE}earth-and-sky.png">
-<meta property="og:image:alt" content="Earth and sky through time, with a solar eclipse over a dark sky">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="describedby" href="${root}llms.txt" type="text/plain">
-<link rel="icon" href="${root}favicon.svg">
-<link rel="stylesheet" href="${root}explore/guide.css">
-<link rel="stylesheet" href="${root}explore/eclipses.css">
-</head>
-<body>
-<header>
-<a class="brand" href="${root}"><img src="${root}favicon.svg" width="30" height="30" alt="">histeclipse</a>
-<nav aria-label="Field guide">${link(root + 'explore/', 'Field guide')}${article ? link(root + INDEX, 'Eclipses') : link(root + 'data/', 'Data catalogue')}</nav>
-</header>
-<main>${body}</main>
-<footer>${link(root + 'explore/', 'Explore Earth and sky')} · ${link(root + 'data/', 'Browse the data')}</footer>
-</body>
-</html>\n`;
 }
 
 const description =
@@ -101,6 +65,7 @@ function index(records: readonly RecordPage[]): string {
       For historical accounts, secure, probable and debated describe how closely the record matches the proposed event.</p>
       <ol class="records">${rows}</ol>
     </section>`,
+    false,
   );
 }
 

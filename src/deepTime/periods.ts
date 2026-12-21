@@ -5,7 +5,7 @@
  * chart gives each an uncertainty, kept here so the interface can say how firm a boundary is.
  */
 
-import { CHART } from './chart';
+import { CHART } from './chart.ts';
 
 export interface Period {
   readonly name: string;

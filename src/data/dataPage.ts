@@ -89,8 +89,10 @@ function row(
     credited === '' ? credits.map((credit) => creditHtml(credit, sources)).join('; ') : credited;
   const licences = [...new Set(dataset.parts.flatMap((part) => part.licence ?? []))];
   const files = Object.values(dataset.files).reduce((sum, count) => sum + count, 0);
+  // A top-level JSON file and its binary companion share a dataset path without an extension.
+  const folder = dataset.path.slice(0, dataset.path.lastIndexOf('/') + 1);
   const entries = dataset.parts.map((part) => {
-    const served = dataset.path.endsWith('/') ? `${dataset.path}${part.file}` : dataset.path;
+    const served = folder + part.file;
     const contract =
       part.contract === undefined ? '' : ` (${link(fromPage(part.contract), 'contract')})`;
     return `<li>${link(fromPage(served), part.file)}${contract}</li>`;
@@ -141,7 +143,7 @@ export function dataPage(
     '</head>',
     '<body>',
     '<main>',
-    '<nav><a href="../">histeclipse simulator</a> · <a href="../explore/">Explore Earth and sky through time</a></nav>',
+    '<nav><a href="../">histeclipse simulator</a> · <a href="../explore/">Explore Earth and sky through time</a> · <a href="../library/">Library</a> · <a href="../references/">References</a></nav>',
     '<h1>The data behind histeclipse</h1>',
     `<p>The site serves ${String(catalogue.datasets.length)} datasets, ${String(open)} of them open to reuse. Each row says what a set is, whom to credit, on what terms, and where its files and its contract are. Credit the sources, not this site.</p>`,
     '<ul>',

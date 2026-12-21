@@ -8,13 +8,13 @@
 
 import {
   SOURCES,
+  type HereFact,
   type Source,
   type SourceId,
   type SourceKind,
   type WhyId,
   type WhyView,
 } from '../sources/registry';
-import type { HereFact } from '../sources/registry';
 import { citedParagraph, citedText } from './citedText';
 import { element } from './dom';
 import { bookIcon, KIND_NAMES } from './icons';
@@ -282,20 +282,17 @@ export function createWhySheet(
 
   function openAll(loaded: Content): void {
     heading.textContent = 'All sources';
-    const kinds: readonly SourceKind[] = [
-      'paper',
-      'dataset',
-      'model',
-      'imagery',
-      'catalogue',
-      'reference',
-    ];
+    const kinds = Object.keys(KIND_NAMES) as SourceKind[];
     const entries = Object.entries(SOURCES) as [SourceId, Source][];
     body.replaceChildren(
       element(
         'p',
         { class: 'why-pages' },
         element('a', { href: './explore/' }, 'Explore Earth and sky through time'),
+        ' · ',
+        element('a', { href: './library/' }, 'Library'),
+        ' · ',
+        element('a', { href: './references/' }, 'Research references'),
         ' · ',
         element('a', { href: './eclipses/' }, 'Eclipse records'),
         ' · ',
