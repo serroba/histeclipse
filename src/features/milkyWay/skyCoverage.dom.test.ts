@@ -269,7 +269,8 @@ it('shows each distant object only from the universe’s age when its light left
 it('frees DESI’s tiles with the layer', () => {
   const { dispose, tiles } = setup();
   dispose();
-  expect(tiles.dispose).toHaveBeenCalledOnce();
+  // The mock gives DESI's field and the 6dF Galaxy Survey's the same object: both are freed.
+  expect(tiles.dispose).toHaveBeenCalledTimes(2);
 });
 
 it('gives the requested Webb landmark priority over coincident pins and opens the guide once', async () => {

@@ -7599,6 +7599,12 @@
     "licence": "Non-commercial use with credit",
     "nonCommercial": true
   },
+  "sixdfgsDR3": {
+    "name": "Jones et al. 2009 · 6dF Galaxy Survey DR3",
+    "kind": "catalogue",
+    "url": "https://doi.org/10.1111/j.1365-2966.2009.15338.x",
+    "licence": "Credit the survey; non-commercial use (no licence stated)"
+  },
   "skaObservatory": {
     "name": "SKA Observatory",
     "kind": "reference",

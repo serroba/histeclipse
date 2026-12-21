@@ -19,7 +19,7 @@ it('matches the pinned release with a two-request read and preserves attribution
   );
   const result = await loadLandmarks(request);
   expect(request.mock.calls).toEqual([[base + 'manifest.json'], [base + 'landmarks.json']]);
-  expect([...result.sources, 'desiDR1', 'hecateV2']).toEqual(pin.sources);
+  expect([...result.sources, 'desiDR1', 'hecateV2', 'sixdfgsDR3']).toEqual(pin.sources);
   expect(result.records).toHaveLength(16);
   expect(result.records.find(({ id }) => id === 'jades-gs-z14-0')).toMatchObject({
     name: 'JADES-GS-z14-0',
