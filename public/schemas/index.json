@@ -437,6 +437,14 @@
       ]
     },
     {
+      "id": "heat-exposure",
+      "title": "Heat exposure by location",
+      "schema": "heat-exposure.schema.json",
+      "files": [
+        "heat-exposure/index.json"
+      ]
+    },
+    {
       "id": "heliosphere",
       "title": "Where the Voyagers crossed the heliosphere’s edges",
       "schema": "heliosphere.schema.json",

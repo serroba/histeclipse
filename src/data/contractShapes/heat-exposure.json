@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "lines": 1,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1
+      },
+      "credit": {
+        "type": "string",
+        "minLength": 1
+      },
+      "licence": {
+        "type": "string",
+        "minLength": 1
+      },
+      "accessed": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "changes": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source": {
+        "const": "https://doi.org/10.57966/b54h-7s87"
+      },
+      "baseline": {
+        "const": "1995–2014"
+      },
+      "scenarios": {
+        "type": "array",
+        "items": [
+          {
+            "const": "SSP1-1.9"
+          },
+          {
+            "const": "SSP1-2.6"
+          },
+          {
+            "const": "SSP2-4.5"
+          },
+          {
+            "const": "SSP3-7.0"
+          },
+          {
+            "const": "SSP5-8.5"
+          }
+        ],
+        "minItems": 5,
+        "additionalItems": false
+      },
+      "starts": {
+        "type": "array",
+        "items": [
+          {
+            "const": 2020
+          },
+          {
+            "const": 2040
+          },
+          {
+            "const": 2060
+          },
+          {
+            "const": 2080
+          }
+        ],
+        "minItems": 4,
+        "additionalItems": false
+      },
+      "metrics": {
+        "type": "array",
+        "items": [
+          {
+            "const": "hd35"
+          },
+          {
+            "const": "hd40"
+          },
+          {
+            "const": "tr"
+          },
+          {
+            "const": "hi35"
+          },
+          {
+            "const": "hwnum"
+          },
+          {
+            "const": "hwlenavg"
+          }
+        ],
+        "minItems": 6,
+        "additionalItems": false
+      },
+      "statistics": {
+        "type": "array",
+        "items": [
+          {
+            "const": "median"
+          },
+          {
+            "const": "p10"
+          },
+          {
+            "const": "p90"
+          }
+        ],
+        "minItems": 3,
+        "additionalItems": false
+      },
+      "units": {
+        "type": "array",
+        "items": [
+          {
+            "const": "days"
+          },
+          {
+            "const": "days"
+          },
+          {
+            "const": "nights"
+          },
+          {
+            "const": "days"
+          },
+          {
+            "const": "events"
+          },
+          {
+            "const": "days"
+          }
+        ],
+        "minItems": 6,
+        "additionalItems": false
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "sources",
+      "credit",
+      "licence",
+      "accessed",
+      "changes",
+      "source",
+      "baseline",
+      "scenarios",
+      "starts",
+      "metrics",
+      "statistics",
+      "units"
+    ],
+    "additionalProperties": false
+  }
+}
