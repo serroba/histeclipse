@@ -1,4 +1,5 @@
-import { DESTINATIONS, TOPICS } from '../../explore/destinations';
+import { DESTINATIONS } from '../../explore/destinations';
+import { TOPICS } from '../../explore/topics';
 import { discoverySearch, type Discover, type Discovery } from '../../explore/discoveries';
 import { subjectsIn } from '../../explore/subjects';
 import { destinationTime } from './catalogue';

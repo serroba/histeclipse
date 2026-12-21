@@ -5,13 +5,8 @@
  * at a time.
  */
 
-import {
-  CHICXULUB,
-  TOPICS,
-  TYRANNOSAURUS,
-  type Destination,
-  type Topic,
-} from '../../explore/destinations';
+import { THEMES, TOPICS } from '../../explore/topics';
+import { CHICXULUB, TYRANNOSAURUS, type Destination, type Topic } from '../../explore/destinations';
 import { topicOnOpen } from '../../explore/viewTopic';
 import type { Discovery } from '../../explore/discoveries';
 import type { Layer, Span, ViewState } from '../../state/viewState';
@@ -22,14 +17,6 @@ import { followChoice } from '../../ui/followChoice';
 import { uiIcon } from '../../ui/icons';
 import { wireCatalogue } from './catalogue';
 import './explorePanel.css';
-
-const TOPIC_LABELS: Readonly<Record<Topic, string>> = {
-  space: 'Space',
-  earth: 'Earth',
-  life: 'Life',
-  people: 'People',
-  climate: 'Climate',
-};
 
 /** The other panels on Explore's side, closed when it opens. */
 const SAME_SIDE = 'dialog.layers-dialog[open]';
@@ -95,7 +82,7 @@ function topicTabs(onTopic: (topic: Topic) => void): TopicTabs {
         id: `explore-tab-${each}`,
         'aria-controls': 'explore-list',
       },
-      TOPIC_LABELS[each],
+      THEMES[each].short,
     );
     tab.addEventListener('click', () => {
       onTopic(each);

@@ -26,7 +26,11 @@ pnpm check        # everything CI runs: format, lint, typecheck, tests + coverag
 
 ### Static field guide
 
-Browse [the library](https://histeclipse.limits.world/library/) by subject, or follow [the references](https://histeclipse.limits.world/references/) back to the science pages, stories, data and simulator views that use them. Both directories are plain HTML. Typing a query loads the shared search index on demand. The build uses the published passages, source registry, exoplanet studies and geological evidence. The five /themes/ pages collect the guides by subject. Add longer articles to `src/explore/earthGuides.ts` or `src/explore/spaceGuides.ts` with their source IDs, simulator views and related reading. Assign new science topics to a subject in `src/explore/library.ts`. Run `pnpm exec vitest run src/explore` to check coverage and links.
+Browse [the library](https://histeclipse.limits.world/library/) by subject, or follow [the references](https://histeclipse.limits.world/references/) back to the science pages, stories, data and simulator views that use them. Both directories are plain HTML. Typing a query loads the shared search index on demand. The build uses the published passages, source registry, exoplanet studies and geological evidence.
+
+- Register a theme once in [topics.json](src/explore/topics.json). Its short name matches the Layers group. The build creates the landing page, navigation, search entry, sitemap URL and link in `llms.txt`. Keep the order of Explore tabs in `order` and the reading order in the file.
+- In [guideMap.json](src/explore/guideMap.json), assign each scientific explanation to a subject group, each longer article to its themes and each named destination to a science page slug. Several views can share a guide. Add new articles to `src/explore/earthGuides.ts` or `src/explore/spaceGuides.ts`. Each section needs sources from the registry.
+- Run `pnpm guides:check` to compare with HEAD, or `GUIDE_BASE=origin/main pnpm guides:check` for the branch. Open `guide-report.local.md` to review new coverage, gaps and drafts. The same report appears in the Web job summary. Review the descriptions, simulator views and references before committing the edited copy to the registry or article. The draft file stays outside the build and is replaced on each run.
 
 Open [the field guide](https://histeclipse.limits.world/explore/) or visit `/eclipses/` under `pnpm dev`. The guide works without JavaScript. Each record links to the simulator at the selected eclipse and, where known, the observer’s location.
 

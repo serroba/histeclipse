@@ -7,14 +7,15 @@ import { SOURCES, WHY_IDS } from '../sources/registry';
 import studies from '../sources/exoplanetReferences.json';
 import { PERIODS } from '../deepTime/periods';
 import { slug, type GuideText } from './guideCollections';
-import { TOPICS } from './destinations';
+import { articles } from './themes';
+import { TOPICS } from './topics';
 import { LAYER_GROUPS } from '../layers/layers';
 import { SITE, type SearchEntry } from './guidePage';
 
 const files = await guideFiles(process.cwd());
 const pages = new Map(
   [...files]
-    .filter(([path]) => path.endsWith('index.html'))
+    .filter(([path]) => path.endsWith('index.html') && path !== 'explore/index.html')
     .map(([path, html]) => [path.slice(0, -10), html]),
 );
 const search = JSON.parse(files.get('library/search.json') ?? '[]') as SearchEntry[];
@@ -109,30 +110,10 @@ describe('science library and references', () => {
 describe('thematic landing pages', () => {
   const sections = TOPICS.map((topic) => 'themes/' + topic + '/');
   const all = sections.map((path) => pages.get(path) ?? '').join('');
-  const highlights = [
-    'big-bang',
-    'observable-universe',
-    'cosmic-evolution',
-    'exoplanets',
-    'black-holes',
-    'nebulae',
-    'gravitational-lenses',
-    'moon-landings',
-    'apollo-missions',
-    'planetary-exploration',
-    'chicxulub',
-    'continental-drift',
-    'ice-ages',
-    'human-migration',
-    'ancient-australia',
-    'early-civilizations',
-    'global-warming',
-    'greenhouse-gases',
-    'climate-projections',
-  ];
+  const highlights = articles.map((a) => a.id);
   it('connects every Explore theme, layer and collection with the library', () => {
-    const field = readFileSync('public/explore/index.html', 'utf8');
-    const bots = readFileSync('public/llms.txt', 'utf8');
+    const field = files.get('explore/index.html');
+    const bots = files.get('llms.txt');
     for (const path of sections) {
       expect(pages.get('library/')).toContain('href="../' + path + '"');
       expect(field).toContain('href="../' + path + '"');

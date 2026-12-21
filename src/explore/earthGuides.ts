@@ -5,7 +5,6 @@ export const EARTH_GUIDES: readonly Article[] = [
     id: 'chicxulub',
     title: 'The Chicxulub impact',
     section: 'Earth history',
-    themes: ['earth', 'life'],
     intro:
       'How do we connect a buried crater in Mexico to the disappearance of species around the world 66 million years ago?',
     view: 'ma=66&scale=all&layers=extinctions&cam=25.3560,-71.0100,3.20&explore=chicxulub',
@@ -38,7 +37,6 @@ export const EARTH_GUIDES: readonly Article[] = [
     id: 'continental-drift',
     title: 'Continental drift',
     section: 'Earth history',
-    themes: ['earth'],
     intro:
       'Bring Africa and South America back together. What evidence can tell us how the continents fitted and how they moved apart?',
     view: 'ma=250&scale=all&layers=plates&cam=0,20,3',
@@ -71,7 +69,6 @@ export const EARTH_GUIDES: readonly Article[] = [
     id: 'ice-ages',
     title: 'Ice ages',
     section: 'Earth history',
-    themes: ['earth', 'climate'],
     intro:
       'At the last glacial maximum, ice covered much of northern North America and Europe. Follow the water from the ocean onto land and back again.',
     view: 'ma=0.021&scale=ice&layers=sealevel&cam=55,-40,3',
@@ -104,7 +101,6 @@ export const EARTH_GUIDES: readonly Article[] = [
     id: 'human-migration',
     title: 'Human migration out of Africa',
     section: 'Human history',
-    themes: ['people', 'life'],
     intro:
       'Which routes did people take out of Africa? Compare two readings of genetic evidence and see what dated sites can add to the map.',
     view: 'ma=0.06&scale=ice&layers=humans&cam=20,40,3',
@@ -137,7 +133,6 @@ export const EARTH_GUIDES: readonly Article[] = [
     id: 'ancient-australia',
     title: 'Ancient Australia',
     section: 'Human history',
-    themes: ['people', 'earth', 'life'],
     intro:
       'Australia has had many coastlines. Compare the continent in dinosaur times with the much more recent landscape that people reached during the ice ages.',
     view: 'ma=0.06&scale=ice&cam=-15,135,3&layers=humans',
@@ -174,7 +169,6 @@ export const EARTH_GUIDES: readonly Article[] = [
     id: 'early-civilizations',
     title: 'Early civilizations',
     section: 'Human history',
-    themes: ['people'],
     intro:
       'How do we map a society before its borders are well documented? Compare the evidence for farming, towns and political control in the ancient Near East.',
     view: 't=-2999-06-01T12:00Z&layers=ways,empires&cam=32,40,3',
@@ -208,7 +202,6 @@ export const EARTH_GUIDES: readonly Article[] = [
     id: 'global-warming',
     title: 'Global warming',
     section: 'Climate change',
-    themes: ['climate'],
     intro:
       'How much has Earth warmed? Compare six global temperature records and learn why they differ slightly even when they show the same long-term trend.',
     view: 't=2023-07-01T12:00Z&layers=warming&yw=1850,2024',
@@ -241,7 +234,6 @@ export const EARTH_GUIDES: readonly Article[] = [
     id: 'greenhouse-gases',
     title: 'Greenhouse gases',
     section: 'Climate change',
-    themes: ['climate'],
     intro:
       'How can we compare air from an ice age with air measured on a mountain today? Follow carbon dioxide and methane from ice cores to modern instruments.',
     view: 'ma=0.021&scale=ice&layers=air&cam=-75,25,3',
@@ -275,7 +267,6 @@ export const EARTH_GUIDES: readonly Article[] = [
     id: 'climate-projections',
     title: 'Climate projections',
     section: 'Climate change',
-    themes: ['climate'],
     intro:
       'What would two degrees of global warming mean where you live? Compare local changes in temperature and rainfall, then check how closely the models agree.',
     view: 'layers=futures&cam=-24,134,4&climate=2:temperature:agreement',

@@ -38,11 +38,7 @@ The eclipse catalogues span 4000 BCE to 3000 CE and use astronomical years (0 is
 
 - [Six questions with simulator views and supporting data](https://histeclipse.limits.world/explore/)
 - [Science library, stories and collections](https://histeclipse.limits.world/library/)
-- [Earth and geology](https://histeclipse.limits.world/themes/earth/)
-- [Climate and oceans](https://histeclipse.limits.world/themes/climate/)
-- [Life and evolution](https://histeclipse.limits.world/themes/life/)
-- [People and human history](https://histeclipse.limits.world/themes/people/)
-- [Space and astronomy](https://histeclipse.limits.world/themes/space/)
+<!-- theme-links -->
 - [References by author, exoplanet studies and historical accounts](https://histeclipse.limits.world/references/)
 - [Eclipse records, proposed dates, local visibility and sources](https://histeclipse.limits.world/eclipses/)
 - [Solar eclipses by century](https://histeclipse.limits.world/data/solar/index.json)

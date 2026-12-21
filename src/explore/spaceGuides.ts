@@ -9,7 +9,6 @@ export const SPACE_GUIDES: readonly Article[] = [
     id: 'big-bang',
     title: 'The Big Bang',
     section: 'Cosmology',
-    themes: ['space'],
     intro:
       'How far back can we see? Follow the cooling of the early universe from a hot plasma to the first light that could travel freely.',
     view: clock + '&ageGyr=0.000372&epoch=nuclei',
@@ -37,7 +36,6 @@ export const SPACE_GUIDES: readonly Article[] = [
     id: 'observable-universe',
     title: 'The observable universe',
     section: 'Cosmology',
-    themes: ['space'],
     intro:
       'The farther a telescope looks, the earlier it sees. Why can a galaxy whose light travelled for a billion years be more than a billion light-years away today?',
     view: clock,
@@ -69,7 +67,6 @@ export const SPACE_GUIDES: readonly Article[] = [
     id: 'cosmic-evolution',
     title: 'Cosmic evolution',
     section: 'Cosmology',
-    themes: ['space'],
     intro:
       'How did a nearly uniform early universe become a web of galaxies? Compare the oldest light, early starlight and the great walls and voids we map today.',
     view: clock + '&ageGyr=1',
@@ -101,7 +98,6 @@ export const SPACE_GUIDES: readonly Article[] = [
     id: 'exoplanets',
     title: 'Exoplanets',
     section: 'Astronomy',
-    themes: ['space'],
     intro:
       'A planet too faint to see can still move its star. Follow 51 Pegasi b from the first measurements of that motion to the orbit in the simulator.',
     view: 'exo=113357~51+Peg+b',
@@ -129,7 +125,6 @@ export const SPACE_GUIDES: readonly Article[] = [
     id: 'black-holes',
     title: 'Black holes',
     section: 'Astronomy',
-    themes: ['space'],
     intro:
       'At the centre of the Milky Way, stars trace tight orbits around an unseen mass. What do their paths and a ring of radio light tell us about Sagittarius A*?',
     view: 'centre=sgra',
@@ -161,7 +156,6 @@ export const SPACE_GUIDES: readonly Article[] = [
     id: 'nebulae',
     title: 'Nebulae',
     section: 'Astronomy',
-    themes: ['space'],
     intro:
       'A dark pillar in a bright cloud can hide young stars. Explore how light, dust and the viewing angle shape what we see in a stellar nursery.',
     view: 't=2026-12-18T05:45Z&cam=-33.9,151.2,360000000000000',
@@ -193,7 +187,6 @@ export const SPACE_GUIDES: readonly Article[] = [
     id: 'gravitational-lenses',
     title: 'Gravitational lenses',
     section: 'Astronomy',
-    themes: ['space'],
     intro:
       'One quasar appears four times in the Einstein Cross. Follow the paths of its light and see how a foreground galaxy can make a distant explosion appear again.',
     view: 'cosmos=famous-einstein-cross',
@@ -225,7 +218,6 @@ export const SPACE_GUIDES: readonly Article[] = [
     id: 'moon-landings',
     title: 'Moon landings',
     section: 'Space exploration',
-    themes: ['space'],
     intro:
       'What counts as a lunar landing? Compare the first probes to reach the surface with the descent of Apollo 11 into the Sea of Tranquillity.',
     view: 'focus=moon&cam=0.6875,23.4333,1.80&layers=spacecraft&mission=d00273&t=1969-07-20T20:17Z',
@@ -257,7 +249,6 @@ export const SPACE_GUIDES: readonly Article[] = [
     id: 'apollo-missions',
     title: 'Apollo missions',
     section: 'Space exploration',
-    themes: ['space'],
     intro:
       'Nine Apollo missions travelled to the Moon. Six put astronauts on its surface. Trace the rehearsals, the landings and the interrupted flight of Apollo 13.',
     view: 'focus=earth&cam=89,-90,200&layers=spacecraft&mission=d00217&t=1968-12-21T16:11Z',
@@ -290,7 +281,6 @@ export const SPACE_GUIDES: readonly Article[] = [
     id: 'planetary-exploration',
     title: 'Planetary exploration',
     section: 'Space exploration',
-    themes: ['space'],
     intro:
       'What can a spacecraft learn in one pass, a decade in orbit or a stay on the surface? Compare three ways to explore a planet beyond Earth.',
     view: 'focus=sun&cam=66.5607,-90,9061.46&layers=spacecraft&mission=d00574&t=1977-08-20T19:37Z',

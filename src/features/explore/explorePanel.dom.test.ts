@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { DESTINATIONS, TOPICS, type Destination } from '../../explore/destinations';
+import { DESTINATIONS, type Destination } from '../../explore/destinations';
+import { TOPICS } from '../../explore/topics';
 import { parseViewState } from '../../state/url';
 import { createExplorePanel } from './explorePanel';
 

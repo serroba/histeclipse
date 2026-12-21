@@ -41,6 +41,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
+      - name: Field guide coverage for changes outside the viewer
+        if: github.event_name == 'pull_request' && steps.select.outputs.web != 'true'
+        run: echo 'No field guide inputs changed. Documentation coverage is unchanged.' >> "$GITHUB_STEP_SUMMARY"
+
   docs:
     name: Documentation formatting
     needs: changes
@@ -69,12 +73,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2 # Include the base parent of the pull request merge commit.
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Field guide coverage and editorial drafts
+        run: pnpm guides:check
+        env:
+          GUIDE_BASE: ${{ github.event.pull_request.base.sha || 'HEAD^' }}
       # The search model (#393), kept between runs for each pin in models.lock.json. The build
       # checks every file against its pinned SHA-256 whether it came from here or the network.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

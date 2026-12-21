@@ -1,4 +1,4 @@
-/** The same five themes as Explore. A guide can belong to several with one canonical address. */
+/** The same themes as Explore. A guide can belong to several with one canonical address. */
 import { escaped, link } from '../data/dataPage.ts';
 import type { SourceId } from '../sources/registry';
 import { EARTH_GUIDES } from './earthGuides.ts';
@@ -6,81 +6,12 @@ import { paragraphs, references } from './guideCollections.ts';
 import { guidePage, type SearchEntry } from './guidePage.ts';
 import type { Bibliography } from './guideReferences';
 import { SPACE_GUIDES } from './spaceGuides.ts';
+import { THEMES, themeIds as keys, type Topic as Theme } from './topics.ts';
+import guideMap from './guideMap.json' with { type: 'json' };
 
-const THEMES = {
-  earth: {
-    title: 'Earth and geology',
-    short: 'Earth',
-    groups: ['Earth and geology'],
-    intro:
-      'Reassemble a supercontinent, visit an impact crater and trace the edge of an ice sheet. Find the rocks, magnetic records and fossils behind each reconstruction.',
-    view: 'ma=250&scale=all&layers=plates&cam=0,20,3',
-    action: 'Explore Pangaea',
-    extra: [
-      'library/geological-time/',
-      'science/snowball/',
-      'stories/first-life/',
-      'stories/reefs/',
-    ],
-    sources: ['cao2024', 'paleodem', 'impactEarth', 'paleomist'],
-  },
-  climate: {
-    title: 'Climate and oceans',
-    short: 'Climate',
-    groups: ['Climate and oceans'],
-    intro:
-      'Read the record of past climates in ice and ocean sediments, compare thermometers across the globe and examine future warming at a location you know.',
-    view: 'layers=futures&cam=30,5,4&climate=2:temperature:agreement',
-    action: 'Explore warming by region',
-    extra: [
-      'science/cores/',
-      'science/radiocarbon/',
-      'science/carbon-made/',
-      'library/geological-time/',
-    ],
-    sources: ['hadcrut5', 'bereiter', 'lee2021', 'ar6Ch4Data'],
-  },
-  life: {
-    title: 'Life and evolution',
-    short: 'Life',
-    groups: ['Life and evolution', 'Animal groups', 'Life on Earth'],
-    intro:
-      'Follow a lineage from its earliest traces to its living relatives. Explore how wings, flowers and reefs evolved and what survived the great extinctions.',
-    view: 'ma=70&scale=all&layers=fossils&cam=53,-77.8,3&finds=dinosaurs:38613',
-    action: 'Trace the family of T. rex',
-    extra: ['science/humans/', 'library/geological-time/'],
-    sources: ['pbdb', 'openTree', 'raupSepkoski1982'],
-  },
-  people: {
-    title: 'People and human history',
-    short: 'People',
-    groups: ['People and time'],
-    intro:
-      'Follow the evidence for human journeys, settlements and states. Compare what an excavated object, a genome and a historical map can each tell us.',
-    view: 'ma=0.06&scale=ice&layers=humans&cam=20,40,3',
-    action: 'Explore early human journeys',
-    extra: ['stories/apes/', 'science/dating/', 'eclipses/', 'science/ice-surface/'],
-    sources: ['humanFinds', 'humanRoutes', 'archaeoglobe', 'cliopatria'],
-  },
-  space: {
-    title: 'Space and astronomy',
-    short: 'Space',
-    groups: ['Solar System', 'Stars and galaxies', 'Space missions', 'Space'],
-    intro:
-      'Start with a lunar landing or travel back to the oldest light. Explore the Solar System, other stars and distant galaxies through the observations that put them on the map.',
-    view: 't=2026-12-18T05:45Z&cam=-33.9,151.2,360000000000000',
-    action: 'Explore the Milky Way',
-    extra: ['eclipses/', 'science/formation/'],
-    sources: ['nssdcaChronology', 'nasaExoplanetArchive', 'planckSmicaMap', 'nasaCosmicHistory'],
-  },
-} as const;
-
-type Theme = keyof typeof THEMES;
-const keys = Object.keys(THEMES) as Theme[];
 export interface Article {
   id: string;
   section: string;
-  themes: [Theme, ...Theme[]];
   title: string;
   intro: string;
   view: string;
@@ -89,9 +20,14 @@ export interface Article {
   parts: readonly [heading: string, text: string, sources: readonly SourceId[]][];
   related: string[];
 }
-const articles = [...SPACE_GUIDES, ...EARTH_GUIDES];
+export const articles = [...SPACE_GUIDES, ...EARTH_GUIDES];
 
-function themePath(id: Theme): string {
+function articleThemes(a: Article): Theme[] {
+  const assignments: Record<string, string[]> = guideMap.articles;
+  return (assignments[a.id] ?? []) as Theme[];
+}
+
+export function themePath(id: Theme): string {
   return 'themes/' + id + '/';
 }
 function articleEntry(a: Article): SearchEntry {
@@ -138,7 +74,9 @@ function evidence(sources: readonly SourceId[]): string {
 
 function articlePage(a: Article, index: Map<string, SearchEntry>, bib: Bibliography): string {
   const { path } = articleEntry(a);
-  const themes = a.themes.map((id) => link('../../' + themePath(id), THEMES[id].short)).join(' · ');
+  const themes = articleThemes(a)
+    .map((id) => link('../../' + themePath(id), THEMES[id].short))
+    .join(' · ');
   const parts = a.parts.map(([heading, body, sources]) => {
     bib.record(sources, path, a.title);
     return row(heading, paragraphs(body) + evidence(sources));
@@ -164,10 +102,9 @@ function articlePage(a: Article, index: Map<string, SearchEntry>, bib: Bibliogra
   );
 }
 
-/** Simple line illustrations for the five section openers. */
+/** Simple line illustrations for the section openers. */
 function illustration(id: Theme): string {
-  const paths = {
-    earth: 'M0 70 Q48 72 88 45 T185 50 T320 19',
+  const paths: Record<string, string> = {
     climate: 'M0 64 Q40 20 80 64 T160 64 T240 64 T320 64',
     life: 'M160 169 Q159 97 63 75 Q92 145 160 169 M160 169 Q171 100 263 77 Q226 155 160 169',
     people: 'M36 175 A124 124 0 0 1 284 175',
@@ -178,7 +115,7 @@ function illustration(id: Theme): string {
       id === 'space'
         ? 'rotate(' + String(i * 5 - 42) + ' 160 110)'
         : 'translate(0 ' + String(i * (id === 'life' ? -6 : 7)) + ')';
-    return `<path d="${paths[id]}" transform="${transform}" opacity="${(1 - i / 14).toFixed(2)}"/>`;
+    return `<path d="${paths[id] ?? 'M0 70 Q48 72 88 45 T185 50 T320 19'}" transform="${transform}" opacity="${(1 - i / 14).toFixed(2)}"/>`;
   });
   return `<svg class="theme-art" viewBox="0 0 320 220" fill="none" stroke="currentColor" aria-hidden="true">${strokes.join('')}<circle cx="160" cy="${id === 'space' ? '110' : '32'}" r="16" fill="currentColor"/></svg>`;
 }
@@ -186,7 +123,7 @@ function illustration(id: Theme): string {
 function features(id: Theme): string {
   const groups = new Map<string, string[]>();
   for (const a of articles) {
-    if (!a.themes.includes(id)) continue;
+    if (!articleThemes(a).includes(id)) continue;
     const cards = groups.get(a.section) ?? [];
     cards.push(
       `<li>${link('../../' + articleEntry(a).path, a.title)}<p>${escaped(a.intro)}</p></li>`,
@@ -200,8 +137,9 @@ function features(id: Theme): string {
 
 function themePage(id: Theme, entries: SearchEntry[], bib: Bibliography): string {
   const theme = THEMES[id];
+  const sources = theme.sources as SourceId[];
   const path = themePath(id);
-  bib.record(theme.sources, path, theme.title);
+  bib.record(sources, path, theme.title);
   const sections = theme.groups.map((group) =>
     row(
       group === theme.title ? 'Science guides' : group,
@@ -224,7 +162,7 @@ function themePage(id: Theme, entries: SearchEntry[], bib: Bibliography): string
   sections.push(
     row(
       'Research and data',
-      evidence(theme.sources) +
+      evidence(sources) +
         `<p>${link('../../references/', 'Browse all references')} · ${link('../../data/', 'Data catalogue')}</p>`,
     ),
   );
@@ -234,7 +172,7 @@ function themePage(id: Theme, entries: SearchEntry[], bib: Bibliography): string
     theme.intro,
     `${themeNavigation('../../', id)}
  <div class="library-title theme-cover">${illustration(id)}
- <p class="label">${link('../../library/', 'Library')} / Theme</p><h1>${theme.title}</h1><p>${escaped(theme.intro)}</p>
+ <p class="label">${link('../../library/', 'Library')} / Theme</p><h1>${escaped(theme.title)}</h1><p>${escaped(theme.intro)}</p>
  ${launch(theme.view, theme.action)}</div>${id === 'life' ? storyList : ''}${features(id)}${sections.join('')}`,
     false,
   );
