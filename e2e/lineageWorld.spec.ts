@@ -105,7 +105,7 @@ test('Earth and Life share a place and time across a polar orbit @mobile', async
   const local = page.getByTestId('lineages-map');
   await expect(earth).toHaveAttribute('data-target', '50.0,-80.0');
   await capturePreview(page, 'earth-perspective');
-  await mode.getByRole('button', { name: 'Life', exact: true }).click();
+  await mode.getByRole('button', { name: 'All groups', exact: true }).click();
   await expect(local).toHaveAttribute('data-target', '50.0,-80.0');
   await expect(local).toHaveAttribute('data-terrain-ma', '70');
   await local.press('ArrowUp');
@@ -121,7 +121,7 @@ test('Earth and Life share a place and time across a polar orbit @mobile', async
   await expect(earth).toHaveAttribute('data-target', '65.0,-80.0');
   await expect(page).toHaveURL(/ma=70\.5/);
   await expect(earth).toHaveAttribute('data-distance', /^2\.2/);
-  await mode.getByRole('button', { name: 'Life', exact: true }).click();
+  await mode.getByRole('button', { name: 'All groups', exact: true }).click();
   await expect(local).toHaveAttribute('data-target', '65.0,-80.0');
   await expect(page.getByTestId('lineages-focus').getByRole('heading')).toHaveText('Tyrannosaurus');
   expect(problems).toEqual([]);

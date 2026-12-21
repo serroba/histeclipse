@@ -58,3 +58,7 @@
     animation-duration: 460ms;
   }
 }
+
+.earth-life > .focus-browse {
+  display: none;
+}

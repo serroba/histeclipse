@@ -15,17 +15,20 @@ function setup() {
   if (!life) throw new Error('Life perspective unavailable');
   return { store, view, life, goToDeepTime, zoom };
 }
-it('reenters an unfolded fossil before opening the separate catalogue', () => {
+it('keeps group browsing separate from a selected fossil’s family tree', () => {
   const store = createStore(defaultViewState(new Date()));
-  store.set((state) => ({ ...state, ma: 70 }));
-  const resume = vi.fn().mockReturnValueOnce(true).mockReturnValue(false);
-  const view = earthLife({ store, goToDeepTime: vi.fn() }, undefined, resume);
-  const life = view.root.querySelector<HTMLButtonElement>('button:last-child');
-  life?.click();
-  expect(resume).toHaveBeenCalledOnce();
-  expect(store.get().lineages).toBeNull();
-  life?.click();
-  expect(store.get().lineages?.group).toBe('dinosaurs');
+  const finds = { group: 'dinosaurs', pbdb: 119300, site: 0 } as const;
+  store.set((state) => ({ ...state, ma: 122.5, finds }));
+  const slot = document.createElement('div');
+  const view = earthLife({ store, goToDeepTime: vi.fn() }, undefined, slot);
+  expect(view.root.contains(slot)).toBe(true);
+  view.root.querySelector<HTMLButtonElement>('.focus-browse')?.click();
+  expect(store.get().lineages).toMatchObject({
+    group: finds.group,
+    pick: finds.pbdb,
+    site: 0,
+    at: 122.5,
+  });
 });
 
 it('keeps the site, tree type and target while switching perspective', () => {

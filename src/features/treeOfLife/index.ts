@@ -128,7 +128,7 @@ export function mountTreeOfLife(
     context.notify(`Could not load the sheet: ${errorMessage(error)}`);
   };
   const entry = fossilEntry(context, globe, loadGroupLineages, () => playback()?.hold());
-  const handoff = earthLife(context, globe?.zoomTo.bind(globe), entry.resume);
+  const handoff = earthLife(context, globe?.zoomTo.bind(globe), entry.focus);
   const lineagesSheet = lazyLineagesSheet(
     context,
     loadGroupLineages,

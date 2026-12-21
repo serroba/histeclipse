@@ -60,7 +60,8 @@ function scene(reduce = true) {
     finds: rex,
   });
   const hold = vi.fn();
-  const tree = unfoldTree(root, globe, store, hold);
+  const slot = document.createElement('div');
+  const tree = unfoldTree(root, globe, store, hold, slot);
   face(montana);
   store.subscribe(({ ma, finds }) => {
     if (finds && ma !== null) tree.show(lines, finds, ma, false);
@@ -70,7 +71,7 @@ function scene(reduce = true) {
     if (!b) throw new Error('Missing ' + label);
     return b;
   }
-  return { root, camera, tree, store, hold, setCamera, setHorizon, face, button, render };
+  return { slot, root, camera, tree, store, hold, setCamera, setHorizon, face, button, render };
 }
 
 it('unfolds the projected bead, follows a different site at the same age, and lands on Escape', () => {
@@ -236,11 +237,8 @@ it('keeps the tree over a gap with no false site, and clears it on landing', () 
   root.querySelector<HTMLButtonElement>('.unfold-next')?.click();
   expect(store.get().finds).toEqual(rex);
   root.querySelector<HTMLButtonElement>('.sky-gap button')?.click();
-  expect(store.get().ma).toBe(80);
-  expect(setCamera).toHaveBeenLastCalledWith(
-    { target: { latitude: 44.8, longitude: -80.4 }, distance: 3 },
-    'instant',
-  );
+  expect(store.get().ma).toBe(69.1);
+  expect(setCamera).toHaveBeenLastCalledWith({ target: montana, distance: 3 }, 'instant');
   store.set((s) => ({ ...s, ma: 100 }));
   root.querySelector<HTMLButtonElement>('.unfold-planet')?.click();
   expect(root.hidden).toBe(true);
@@ -351,4 +349,40 @@ it('keeps the globe clock running across a gap and follows dated 3D beads indepe
   const prior = store.get();
   pick.dispatchEvent(new Event('change'));
   expect(store.get()).toBe(prior);
+});
+
+it('opens the same tree from Earth and returns to the last mapped site and exact age', () => {
+  const { slot, root, tree, store, setCamera } = scene();
+  const finds = { ...rex, site: 3 };
+  store.set((s) => ({ ...s, finds }));
+  expect(slot.textContent).toContain('Tyrannosaurus');
+  const open = slot.querySelector<HTMLButtonElement>('.focus-tree');
+  open?.click();
+  expect(root.dataset['depth']).toBe('1.000');
+  store.set((s) => ({ ...s, ma: 100 }));
+  root.querySelector<HTMLButtonElement>('.unfold-planet')?.click();
+  expect(slot.textContent).toContain('No mapped finds');
+  expect(root.hidden).toBe(true);
+  open?.click();
+  expect(root.hidden).toBe(false);
+  expect(root.querySelector('.sky-gap')?.textContent).toContain('Return to 69.1 Ma');
+  root.querySelector<HTMLButtonElement>('.unfold-planet')?.click();
+  slot.querySelector<HTMLButtonElement>('.focus-return')?.click();
+  expect(store.get()).toMatchObject({ ma: 69.1, finds });
+  expect(setCamera).toHaveBeenLastCalledWith(
+    { target: { latitude: 48.7, longitude: -80.9 }, distance: 3 },
+    'instant',
+  );
+  slot.querySelector<HTMLButtonElement>('.focus-clear')?.click();
+  expect(store.get().finds).toBeNull();
+  tree.clear();
+  expect(slot.firstElementChild?.hasAttribute('hidden')).toBe(true);
+});
+it('offers the nearest real find for a fresh link outside the fossil record', () => {
+  const { slot, tree, store } = scene();
+  tree.show(lines, rex, 150, false);
+  expect(slot.textContent).toContain('Visit 80 Ma');
+  slot.querySelector<HTMLButtonElement>('.focus-return')?.click();
+  expect(store.get().ma).toBe(80);
+  tree.clear();
 });

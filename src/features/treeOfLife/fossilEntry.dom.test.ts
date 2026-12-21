@@ -7,19 +7,8 @@ import { defaultViewState, layerTurned, type ViewState } from '../../state/viewS
 import type { PartContext } from '../part';
 import { fossilEntry, type EntryGlobe } from './fossilEntry';
 
-const view = vi.hoisted(() => ({ clear: vi.fn(), show: vi.fn(), fit: vi.fn<() => void>() }));
-vi.mock('./unfold', () => ({
-  unfoldTree: (
-    _root: HTMLElement,
-    _globe: EntryGlobe,
-    _store: unknown,
-    _hold: unknown,
-    fit: () => void,
-  ) => {
-    view.fit.mockImplementation(fit);
-    return view;
-  },
-}));
+const view = vi.hoisted(() => ({ clear: vi.fn(), show: vi.fn() }));
+vi.mock('./unfold', () => ({ unfoldTree: () => view }));
 const lines = parseLineages(dinosaurs);
 const base: ViewState = { ...defaultViewState(new Date()), ma: 69.1 };
 const here = { latitude: 48.7, longitude: -80.9 };
@@ -115,25 +104,12 @@ it('ignores obsolete failures and can retry a missing group', async () => {
   });
 });
 
-it('resumes only the fossil that was left with Whole planet, even after scrubbing away from its finds', async () => {
-  const { entry, store } = setup();
-  store.set(marked);
-  expect(entry.resume()).toBe(false);
-  entry.render(marked);
+it('hands a selected genus to the globe even in a gap, then releases it on leaving Earth', async () => {
+  const { entry } = setup();
+  entry.render({ ...marked, ma: 150 });
   await vi.waitFor(() => {
-    expect(view.show).toHaveBeenCalledOnce();
+    expect(view.show).toHaveBeenCalledWith(lines, finds, 150, false);
   });
-  view.fit();
-  store.set({ ...marked, ma: 150 });
-  expect(entry.resume()).toBe(true);
-  await vi.waitFor(() => {
-    expect(view.show).toHaveBeenLastCalledWith(lines, finds, 150, true);
-  });
-  store.set({ ...marked, finds: { ...finds, pbdb: 54533 } });
-  expect(entry.resume()).toBe(false);
-  store.set({ ...marked, mode: 'sky' });
-  expect(entry.resume()).toBe(false);
-  entry.render(store.get());
-  store.set(marked);
-  expect(entry.resume()).toBe(false);
+  entry.render({ ...marked, mode: 'sky' });
+  expect(view.clear).toHaveBeenCalledOnce();
 });

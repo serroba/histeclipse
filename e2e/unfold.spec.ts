@@ -156,11 +156,11 @@ test('the 3D tree spans a fossil gap, plays on Earth and fits the planet from cl
   await expect(tree.locator('.fossil-thread')).toBeHidden();
   await expect(tree.locator('.sky-gap')).toContainText('No mapped Tyrannosaurus');
   await capturePreview(page, 'sky-gap');
-  await tree.getByRole('button', { name: 'Visit 80 Ma' }).click();
-  await expect(crown).toHaveAttribute('data-ma', '80.0');
+  await tree.getByRole('button', { name: 'Return to 69.1 Ma' }).click();
+  await expect(crown).toHaveAttribute('data-ma', '69.1');
   await expect(tree.getByRole('button', { name: 'Land at Tyrannosaurus' })).toBeVisible();
   await clock.getByRole('button', { name: 'Play', exact: true }).click();
-  await expect(crown).not.toHaveAttribute('data-ma', '80.0');
+  await expect(crown).not.toHaveAttribute('data-ma', '69.1');
   await clock.getByRole('button', { name: 'Pause' }).click();
   const slider = clock.getByRole('slider');
   await slider.fill('-69.1');
@@ -176,10 +176,10 @@ test('the 3D tree spans a fossil gap, plays on Earth and fits the planet from cl
   const cells = world.locator('.fossil-cell');
   await expect(cells.first()).toBeAttached();
   const firstInterval = await cells.count();
-  const life = page
+  const familyTree = page
     .getByRole('group', { name: 'Perspective' })
-    .getByRole('button', { name: 'Life', exact: true });
-  await life.click();
+    .getByRole('button', { name: 'Family tree', exact: true });
+  await familyTree.click();
   await expect(crown).toHaveAttribute('data-ma', '69.1');
   await expect(tree).toHaveAttribute('data-depth', '1.000');
   await slider.fill('-150');
@@ -190,7 +190,7 @@ test('the 3D tree spans a fossil gap, plays on Earth and fits the planet from cl
   await expect(tree).not.toHaveClass(/in-flight/);
   await expect(cells).not.toHaveCount(firstInterval);
   await expect(cells.first()).toBeAttached();
-  await life.click();
+  await familyTree.click();
   await expect(crown).toBeVisible();
   await expect(crown).toHaveAttribute('data-ma', '150.0');
   await expect(tree.locator('.sky-gap')).toBeVisible();
@@ -228,4 +228,55 @@ test('the planet control and tree survive rotating a small phone @mobile', async
   await planet.click();
   await expect(tree).not.toHaveClass(/in-flight/);
   await expect(canvas).toBeHidden();
+});
+
+test('a selected fossil leads straight to its tree and back to its find @mobile', async ({
+  page,
+}) => {
+  test.slow();
+  await page.setViewportSize({ width: 393, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const problems = collectProblems(page);
+  await page.goto(
+    './?ma=122.5&scale=all&layers=fossils,flowers&cam=43.8,117,4.6&finds=dinosaurs:119300',
+  );
+  await globeRendered(page);
+  const focus = page.getByRole('group', { name: 'Perspective', exact: true });
+  const family = focus.getByRole('button', { name: 'Family tree' });
+  await expect(family).toBeVisible();
+  await expect(focus).toContainText('Vescornis');
+  const chart = page.getByTestId('flower-figure');
+  await expect(chart).toBeAttached();
+  await expect(chart).toBeHidden();
+  const handle = page.locator('.deep-handle');
+  await handle.click();
+  await expect(chart).toBeVisible();
+  await handle.click();
+  await expect(chart).toBeHidden();
+  const free = await page.evaluate(() => {
+    const top = document.querySelector('.hud')?.getBoundingClientRect().bottom ?? innerHeight;
+    const bottom = document.querySelector('.bottom')?.getBoundingClientRect().top ?? 0;
+    return (bottom - top) / innerHeight;
+  });
+  expect(free).toBeGreaterThan(0.5);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(chart).toBeHidden();
+  await expect(page.locator('.deep-slider')).toBeInViewport();
+  await page.setViewportSize({ width: 393, height: 844 });
+  await family.click();
+  const sky = page.getByTestId('sky-depth-canvas');
+  await expect(sky).toBeInViewport();
+  await expect(page.locator('.fossil-sky .depth-caption em')).toHaveText('Vescornis');
+  await expect(sky).toHaveAttribute('data-ma', '122.5');
+  await page.locator('.sky-clock input').fill('-100');
+  await expect(page.locator('.sky-gap')).toContainText('No mapped Vescornis');
+  await page.getByRole('button', { name: 'Whole planet' }).click();
+  await expect(focus).toContainText('No mapped finds');
+  await focus.getByRole('button', { name: 'Return to 122.5 Ma' }).click();
+  await expect(page.getByRole('button', { name: 'Unfold Vescornis' })).toBeVisible();
+  await expect(page).toHaveURL(/ma=122\.5/);
+  await focus.getByRole('button', { name: 'Stop marking Vescornis' }).click();
+  await expect(chart).toBeVisible();
+  await expect(focus.getByRole('button', { name: 'Life', exact: true })).toBeVisible();
+  expect(problems).toEqual([]);
 });

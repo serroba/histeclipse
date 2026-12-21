@@ -2,6 +2,14 @@
 
 This file is for AI coding agents working on histeclipse. The developer rules in [CONTRIBUTING.md](CONTRIBUTING.md) apply to you too: run what CI runs before you push, keep pull requests small, and bring tests with the change.
 
+## Designing for exploration
+
+**Keep people immersed, preserve their sense of place, and let curiosity drive the navigation.**
+
+For UX work, use the [Earth-to-family-tree journey](docs/navigation.md#guiding-principle) as the
+reference. Check the flow on a phone. Can someone tell what they are looking at, where and when
+they are, what they can explore next, and how to get back?
+
 ## Storage plan for new sessions
 
 **Before a new data import, recommend a destination for each part.** Follow the [placement and cost guide](docs/scientific-providers.md#choosing-where-data-lives). If the user has not named or approved the destination, ask once and wait for confirmation before importing or publishing. Include the expected size, monthly traffic, rights and fallback. Respect a choice already made.

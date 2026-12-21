@@ -69,7 +69,6 @@ export function worldControls(
       if (incoming) {
         camera.orbited = true;
         camera.zoom = incoming.zoom;
-        canvas.classList.add('earth-entry');
       }
       const first = !now;
       now = moment;

@@ -264,3 +264,21 @@
     display: none;
   }
 }
+
+.fossil-sky .depth-caption em {
+  color: var(--amber);
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.fossil-sky .depth-caption em:not([hidden]) + span {
+  display: none;
+}
+@media (max-width: 880px) {
+  .fossil-sky .depth-readout {
+    max-width: calc(100% - 130px);
+    line-height: 1.2;
+  }
+}
