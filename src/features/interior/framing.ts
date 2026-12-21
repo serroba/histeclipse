@@ -54,7 +54,7 @@ function flight(
   return (now: number) => {
     const t = Math.max(0, Math.min(1, (now - start) / 550));
     const u = t * t * (3 - 2 * t);
-    const z = from * (zoom / from) ** u;
+    const z = t === 1 ? zoom : from * (zoom / from) ** u;
     const pan = from === zoom ? u : (1 - from / z) / (1 - from / zoom);
     controls.target.lerpVectors(origin, target, pan);
     rotation.identity().slerp(turn, u);
