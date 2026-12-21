@@ -1,8 +1,8 @@
 import { WEBB_GALAXIES, webbTarget, type WebbGalaxy } from '../../data/webbGalaxies';
-import { COSMIC_END, cosmicAgeParam } from '../../deepTime/cosmicTime';
+import { COSMIC_END } from '../../deepTime/cosmicTime';
 import { GALAXY_VIEW } from '../../state/slices/display';
 import type { Store } from '../../state/store';
-import { CAMERA_DISTANCE_RANGE, type GlobeCamera, type ViewState } from '../../state/viewState';
+import type { ViewState } from '../../state/viewState';
 import { element } from '../../ui/dom';
 import type { Transport } from '../../ui/transport';
 import { animationLoop } from '../../util/animationLoop';
@@ -15,22 +15,24 @@ import {
   STOPS,
   momentAt,
   secondsAt,
-  smooth,
   type JourneyMoment,
 } from './journeyTime';
 import './journey.css';
 import { expansionGuide } from './expansionGuide';
+import { showSlice } from './pullbackGuide';
+import { TRAVEL } from './pullback';
+import { updateClock, type FrameUniverse } from './journeyCamera';
 
 type ClockStore = Pick<Store<ViewState>, 'get' | 'set'>;
-export type FrameUniverse = (camera: GlobeCamera) => void;
 type Paint = ReturnType<typeof scene>;
 
 function caption(m: JourneyMoment, layer: ReturnType<Paint> | undefined) {
-  if (m.t >= REVEAL) return 'Present distances · Survey map';
+  if (m.pullback && m.boxWidth <= 0.22) return 'Galaxy surveys · Present distances';
   if (layer === 'unavailable') return 'Simulation unavailable · Reopen to retry';
   if (!layer || layer === 'loading') return 'Loading the scene…';
   if (layer === 'planck') return 'ESA/Planck and the Planck Collaboration · Enhanced contrast';
   if (layer === 'plasma') return 'Illustration · Hot plasma';
+  if (m.pullback && m.boxWidth < 1.6) return 'Simulation and survey · Scale comparison';
   if (m.t < 11.55) return 'Simulated matter density · False colour';
   return 'Simulated matter · Illustrative starlight';
 }
@@ -46,8 +48,7 @@ function visuals() {
   let paint: Paint | undefined;
   let previous = '';
   function show(m: JourneyMoment) {
-    const layer = paint?.(m);
-    field.style.opacity = String(1 - smooth(REVEAL, END, m.t));
+    const layer = showSlice(field, m) ? paint?.(m) : undefined;
     guide.show(m);
     if (previous !== m.name) {
       title.textContent = m.name;
@@ -76,6 +77,7 @@ function visuals() {
 }
 
 interface Controls {
+  resize: () => void;
   pause(): void;
   seek(seconds: number): void;
   leave: () => void;
@@ -91,12 +93,16 @@ function layout(controls: Controls) {
       controls.seek(seconds);
     }),
   );
+  const strip = element('div', { class: 'cosmic-stops' }, ...stops);
+  const consoleBar = element('div', { class: 'cosmic-console' }, slots, strip);
+  const deck = element('div', { class: 'cosmic-deck' }, sky.guide.ruler, consoleBar);
   const close = action('Exit', controls.leave);
   const dialog = element(
     'dialog',
     { class: 'cosmic-story', 'aria-label': 'From the Big Bang to today' },
     sky.field,
     sky.guide.pair,
+    sky.guide.rings,
     element(
       'div',
       { class: 'cosmic-top' },
@@ -112,17 +118,7 @@ function layout(controls: Controls) {
         close,
       ),
     ),
-    element(
-      'div',
-      { class: 'cosmic-deck' },
-      sky.guide.ruler,
-      element(
-        'div',
-        { class: 'cosmic-console' },
-        slots,
-        element('div', { class: 'cosmic-stops' }, ...stops),
-      ),
-    ),
+    deck,
     details.dialog,
   );
   let time = 0;
@@ -133,6 +129,13 @@ function layout(controls: Controls) {
   function draw(m: JourneyMoment) {
     time = m.t;
     sky.show(m);
+    dialog.toggleAttribute('data-arrived', m.t >= REVEAL + TRAVEL);
+    if (dialog.hasAttribute('data-pullback') !== !!m.pullback) {
+      dialog.toggleAttribute('data-pullback', !!m.pullback);
+      if (m.pullback) sky.heading.append(sky.guide.ruler);
+      else deck.prepend(sky.guide.ruler);
+      strip.scrollLeft = m.pullback ? strip.scrollWidth : 0;
+    }
     const index = STOPS.findLastIndex(([, at]) => m.t >= at);
     stops.forEach((button, i) => button.toggleAttribute('data-current', i === index));
     webb.toggleAttribute('data-highlight', m.t >= GALAXIES);
@@ -165,7 +168,7 @@ function stage(controls: Controls) {
     dialog.showModal();
     transport.play.focus({ preventScroll: true });
     document.addEventListener('visibilitychange', keys);
-    window.addEventListener('resize', refresh);
+    window.addEventListener('resize', controls.resize);
     window.addEventListener('popstate', controls.leave);
     void sky
       .load(refresh, () => visit === generation)
@@ -183,34 +186,11 @@ function stage(controls: Controls) {
     details.dialog.close();
     dialog.close();
     document.removeEventListener('visibilitychange', keys);
-    window.removeEventListener('resize', refresh);
+    window.removeEventListener('resize', controls.resize);
     window.removeEventListener('popstate', controls.leave);
     sky.release();
   }
   return { dialog, details, open, close: closeStage, draw };
-}
-
-function overview(store: ClockStore, frame: FrameUniverse) {
-  const state = store.get();
-  const camera = { ...state.camera, distance: CAMERA_DISTANCE_RANGE.max };
-  store.set({
-    ...state,
-    ...GALAXY_VIEW,
-    camera,
-    cosmos: null,
-    cosmicScale: 'physical',
-    epoch: null,
-    ageGyr: null,
-    galaxies: 'formed',
-  });
-  frame(camera);
-}
-
-function clockTime(store: ClockStore, m: JourneyMoment) {
-  const state = store.get();
-  const ageGyr = m.t >= REVEAL ? null : cosmicAgeParam(m.age);
-  if (state.epoch !== m.epoch || ageGyr !== state.ageGyr)
-    store.set({ ...state, epoch: m.epoch, ageGyr });
 }
 
 function navigate(store: ClockStore, item: WebbGalaxy, kind: 'sky' | 'light') {
@@ -226,21 +206,19 @@ function navigate(store: ClockStore, item: WebbGalaxy, kind: 'sky' | 'light') {
   });
 }
 
-function updateClock(store: ClockStore, frame: FrameUniverse) {
-  let saved = -1;
-  let framed = false;
-  return (m: JourneyMoment, commit: boolean) => {
-    if (m.t >= REVEAL && !framed) {
-      framed = true;
-      overview(store, frame);
-    }
-    if (m.t < REVEAL) framed = false;
-    if (commit || m.t - saved >= 0.25 || m.t >= END) {
-      clockTime(store, m);
-      saved = m.t;
-    }
-  };
+function resetSelection(store: ClockStore) {
+  const state = store.get();
+  if (state.cosmos !== null || state.galaxies === 'observed')
+    store.set({ ...state, cosmos: null, galaxies: 'formed' });
 }
+
+function showTime(transport: Transport, m: JourneyMoment, playing: boolean, reduced: boolean) {
+  transport.render(playing, Math.round((m.t * 1000) / END));
+  if (reduced) transport.play.setAttribute('aria-label', 'Next chapter');
+  else if (!playing) transport.play.setAttribute('aria-label', 'Play the universe');
+  transport.slider.setAttribute('aria-valuetext', m.when + ': ' + m.name);
+}
+
 function player(
   store: ClockStore,
   frame: FrameUniverse,
@@ -257,6 +235,9 @@ function player(
     pause,
     seek,
     leave,
+    resize: () => {
+      draw(true);
+    },
     visit(item, kind) {
       back = t;
       leave();
@@ -275,10 +256,7 @@ function player(
       return;
     }
     screen.draw(m);
-    transport.render(playing, Math.round((t * 1000) / END));
-    if (motion.matches) transport.play.setAttribute('aria-label', 'Next chapter');
-    else if (!playing) transport.play.setAttribute('aria-label', 'Play the universe');
-    transport.slider.setAttribute('aria-valuetext', m.when + ': ' + m.name);
+    showTime(transport, m, playing, motion.matches);
   }
   function pause() {
     playing = false;
@@ -312,8 +290,7 @@ function player(
   function start(seconds: number, run: boolean) {
     back = undefined;
     t = seconds;
-    if (store.get().cosmos !== null || store.get().galaxies === 'observed')
-      store.set({ ...store.get(), cosmos: null, galaxies: 'formed' });
+    resetSelection(store);
     screen.open(transport);
     motion.addEventListener('change', pause);
     if (run && !motion.matches) play();

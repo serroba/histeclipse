@@ -4,7 +4,8 @@
  * to the present. Both views share the address's ageGyr and epoch.
  */
 
-import { journey, type FrameUniverse } from './journey';
+import { journey } from './journey';
+import type { FrameUniverse } from './journeyCamera';
 import { END } from './journeyTime';
 import { EARLY_STAGES, MODELLED_NOTE, earlyStage } from '../../deepTime/beforeLight';
 import {

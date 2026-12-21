@@ -1,0 +1,96 @@
+/* Keep the live camera framed identically when the transport moves
+   between the bottom panel and the journey dialog. */
+.cosmic-bar:has(.cosmic-story[open]) > .cosmic-rail {
+  min-height: 44px;
+}
+
+body:has(.cosmic-story[open]:not([data-arrived]))
+  :where(.famous-pins > *, .distant-pins, .outside-name:not(.our-galaxy)) {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body:has(.cosmic-story[open][data-arrived])
+    :where(.famous-pins > *, .distant-pins, .outside-name:not(.our-galaxy)) {
+    transition: opacity 0.85s;
+  }
+}
+
+.cosmic-field {
+  translate: calc(var(--free-left, 0px) / 2 * var(--align, 0))
+    calc((var(--free-top, 0px) - var(--free-bottom, 0px)) / 2 * var(--align, 0));
+}
+
+.cosmic-heading .cosmic-measure {
+  text-align: left;
+  margin: 8px 0 0;
+}
+
+.cosmic-heading .cosmic-measure span {
+  padding: 0;
+  background: transparent;
+}
+
+.cosmic-story[data-pullback] .cosmic-heading h2 {
+  font-size: clamp(26px, 3vw, 42px);
+}
+
+@media (max-width: 700px) {
+  .cosmic-story[data-pullback] .cosmic-stops {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: flex-start;
+    scrollbar-width: none;
+  }
+  .cosmic-story[data-pullback] .cosmic-stops button {
+    flex: 0 0 calc((100% - 12px) / 4);
+    padding-inline: 3px;
+  }
+}
+
+@media (max-width: 374px) {
+  .cosmic-story[data-pullback] .cosmic-stops button {
+    flex-basis: calc((100% - 8px) / 3);
+  }
+}
+
+.cosmic-pair[data-receding] .cosmic-baseline {
+  visibility: hidden;
+}
+
+.cosmic-rings {
+  position: absolute;
+  pointer-events: none;
+  top: calc(50% + (var(--free-top, 0px) - var(--free-bottom, 0px)) / 2);
+  left: calc(50% + var(--free-left, 0px) / 2);
+}
+
+.cosmic-ring {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  aspect-ratio: 1;
+  border: 1px dashed #89cae17d;
+  color: #c7e8ff;
+}
+
+.cosmic-ring span {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translate(-50%, 50%);
+  padding: 3px 8px;
+  white-space: nowrap;
+  font-size: 13px;
+  border-radius: 5px;
+  background: #070e20ce;
+  text-shadow: 0 1px 4px #03091a;
+}
+
+@media (max-width: 740px) {
+  .cosmic-ring span {
+    top: 0;
+    bottom: auto;
+    transform: translate(-50%, -50%);
+  }
+}

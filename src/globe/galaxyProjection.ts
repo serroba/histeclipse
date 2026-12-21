@@ -6,6 +6,13 @@ import type { LayerCore } from './layerHost';
 export const KM_PER_MLY = 9_460_730_472_580.8e6;
 const DEG = Math.PI / 180;
 
+/** Apparent limb of an Earth-centred sphere in perspective. At the tangent,
+ * sin(half-angle) = radius / distance. scale is screen pixels per Mly at Earth. */
+export function limb(radius: number, distance: number, scale: number): number {
+  if (distance <= radius) return Infinity;
+  return (radius * scale) / Math.sqrt(1 - (radius / distance) ** 2);
+}
+
 /** Equatorial J2000 coordinates in millions of light-years from Earth. */
 export function equatorial(ra: number, dec: number, distance: number): Vector3 {
   const r = distance * Math.cos(dec * DEG);

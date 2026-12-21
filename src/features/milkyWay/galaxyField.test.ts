@@ -2,9 +2,9 @@ import { Matrix4, Vector3 } from 'three';
 import { expect, it, vi } from 'vitest';
 import { HORIZON } from '../../astro/expansion';
 import type { GalaxyContext } from '../../data/survey';
-import type { Projection } from '../../globe/galaxyProjection';
+import { limb, type Projection } from '../../globe/galaxyProjection';
 import { localCloud } from './galaxyField';
-import { limb, observable } from './observable';
+import { observable } from './observable';
 
 function setup() {
   const project = vi.fn<Projection['project']>().mockReturnValue({ x: 200, y: 200, scale: 0.004 });

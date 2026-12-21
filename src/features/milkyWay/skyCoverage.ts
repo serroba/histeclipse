@@ -203,9 +203,9 @@ function surveys(
   );
   return {
     /** Whether either field is still fading: both update every frame, never one alone. */
-    update(view: Projection, range: number, now: number) {
-      const fadingDesi = desi.update(view, range, now);
-      return sixdf.update(view, range, now) || fadingDesi;
+    update(view: Projection, range: number, now: number, overviewOnly: boolean) {
+      const fadingDesi = desi.update(view, range, now, overviewOnly);
+      return sixdf.update(view, range, now, overviewOnly) || fadingDesi;
     },
     opacity(key: string, now: number) {
       return key.startsWith(SOUTH.id + '/') ? sixdf.opacity(key, now) : desi.opacity(key, now);
@@ -236,7 +236,7 @@ interface Coverage {
     ageGyr?: number,
     selected?: string,
   ): void;
-  /** Draws the galaxies on the GPU, choosing DESI's tiles: on every frame, as the globe redraws
+  /** Draws the galaxies on the GPU, choosing both surveys' tiles on every frame as the globe redraws
    * under them. `formed`, 0 to 1, fades the points with the universe's clock (#1950). */
   paint(
     view: Projection,
@@ -272,6 +272,10 @@ export function skyCoverage(
     },
     invalidate,
   );
+  // Keep both surveys at their overview level through the journey. While pulling back,
+  // finer tiles would arrive after the camera had already passed them.
+  const story = root.ownerDocument.querySelector<HTMLDialogElement>('.cosmic-story');
+  story?.addEventListener('close', invalidate);
   const tiles = surveys(deep, south, fetchJson, points, invalidate);
   const names = deferred(
     fetchJson,
@@ -288,7 +292,7 @@ export function skyCoverage(
       const { here, range } = reach(distance);
       const shown = here && !isolated;
       const now = performance.now();
-      if (shown && tiles.update(view, range, now)) requestFrame();
+      if (shown && tiles.update(view, range, now, story?.open === true)) requestFrame();
       const opacity = (key: string) => {
         if (!shown) return 0;
         return key === 'local' ? 1 : tiles.opacity(key, now);
@@ -311,6 +315,7 @@ export function skyCoverage(
       if (landmarks) labels?.(view, range, ageGyr, selected);
     },
     dispose() {
+      story?.removeEventListener('close', invalidate);
       local.dispose();
       tiles.dispose();
       names.dispose();

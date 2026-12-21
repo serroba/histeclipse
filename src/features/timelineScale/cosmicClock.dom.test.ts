@@ -2,7 +2,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { COSMIC_END, COSMIC_MARKS, COSMIC_START } from '../../deepTime/cosmicTime';
 import { createStore } from '../../state/store';
-import { defaultViewState, type ViewState } from '../../state/viewState';
+import { defaultViewState, type GlobeCamera, type ViewState } from '../../state/viewState';
 import { ageOf, clockWords, mountCosmicClock } from './cosmicClock';
 
 import type { scene } from './cosmicScene';
@@ -34,9 +34,9 @@ function frames() {
   };
 }
 
-function setup(ageGyr: number | null = null) {
+function setup(ageGyr: number | null = null, frame?: (camera: GlobeCamera) => void) {
   const store = createStore<ViewState>({ ...defaultViewState(NOW), ageGyr });
-  const clock = mountCosmicClock(store);
+  const clock = mountCosmicClock(store, frame);
   document.body.replaceChildren(clock.root);
   store.subscribe((state) => {
     clock.render(state);
@@ -92,10 +92,62 @@ it('plays from the hot Big Bang, passes the oldest light and stops at today', ()
   tick(50, 4);
   expect(store.get().ageGyr).toBe(early);
   button('Play the universe').click();
-  tick(1000, 28);
+  tick(1000, 36);
   expect(store.get().camera.distance).toBe(2.6e20);
   expect(store.get().ageGyr).toBeNull();
   expect(button('Play the universe')).toBeTruthy();
+});
+
+it('tracks actual camera distance through the pullback and gives the map its final frame', async () => {
+  const tick = frames();
+  const frame = vi.fn<(camera: GlobeCamera) => void>();
+  const { store, button, clock, slider } = setup(null, frame);
+  const dialog = clock.root.querySelector('dialog');
+  const text = (selector: string) => dialog?.querySelector(selector)?.textContent;
+  button('Big Bang').click();
+  await vi.dynamicImportSettled();
+  button('Pull back').click();
+  const start = store.get().camera;
+  expect(slider.value).toBe('750');
+  expect(text('.cosmic-pair')).toContain('48.2 million');
+  expect(text('.cosmic-measure')).toContain('482 million');
+  expect(store.get().ageGyr).toBeNull();
+  button('Play the universe').click();
+  tick(500, 8);
+  button('Pause').click();
+  const paused = store.get().camera;
+  expect(paused.distance).toBeGreaterThan(start.distance * 10);
+  expect(paused.distance).toBeLessThan(2.6e20);
+  expect(paused.target).toEqual(start.target);
+  expect(dialog?.querySelector('.cosmic-field[hidden]')).toBeTruthy();
+  expect(dialog?.querySelector('.cosmic-ring:not([hidden])')).toBeTruthy();
+  button('Spacing').click();
+  expect(dialog?.querySelector('.cosmic-rings[hidden]')).toBeTruthy();
+  button('Spacing').click();
+  window.dispatchEvent(new Event('resize'));
+  tick(2000);
+  expect(store.get().camera).toEqual(paused);
+  slider.value = '820';
+  slider.dispatchEvent(new Event('input'));
+  expect(text('.cosmic-credit')).toContain('Scale comparison');
+  expect(store.get().camera.distance).toBeLessThan(paused.distance);
+  button('Acceleration').click();
+  expect(dialog?.querySelector('.cosmic-field[hidden]')).toBeNull();
+  expect(dialog?.querySelector('.cosmic-rings[hidden]')).toBeTruthy();
+  button('Pull back').click();
+  button('Play the universe').click();
+  tick(500, 18);
+  expect(text('.cosmic-measure')).toContain('92.4 billion');
+  expect(frame).toHaveBeenLastCalledWith({ ...start, distance: 2.6e20 });
+  frame.mockClear();
+  tick(500, 2);
+  expect(frame).not.toHaveBeenCalled();
+  expect(dialog?.open).toBe(false);
+  expect(store.get()).toMatchObject({
+    camera: { ...start, distance: 2.6e20 },
+    ageGyr: null,
+    epoch: null,
+  });
 });
 
 it('moves the age with the slider, stopping play', () => {
@@ -240,7 +292,7 @@ it('pauses for the sources, visits a Webb landmark and resumes from the same cha
   expect(dialog.open).toBe(false);
   expect(store.get()).toMatchObject({ cosmos: 'webb-jades-gs-z14-0', ageGyr: null });
   button('Back to timeline').click();
-  expect(slider.value).toBe('406');
+  expect(slider.value).toBe('325');
   press('Webb galaxies');
   press('Follow its light');
   expect(store.get()).toMatchObject({ cosmos: 'mom-z14', ageGyr: 0.283 });
@@ -284,10 +336,10 @@ it('resumes from a shared age, pauses on a hidden tab and releases listeners whe
   const visibility = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
   button('Play the universe').click();
   await vi.dynamicImportSettled();
-  expect(slider.value).toBe('625');
+  expect(slider.value).toBe('500');
   document.dispatchEvent(new Event('visibilitychange'));
   tick(50, 2);
-  expect(Number(slider.value)).toBeGreaterThan(625);
+  expect(Number(slider.value)).toBeGreaterThan(500);
   visibility.mockReturnValue(true);
   document.dispatchEvent(new Event('visibilitychange'));
   const pausedAt = slider.value;
@@ -315,7 +367,7 @@ it('keeps attribution tied to the displayed layer, including failed loading and 
   await vi.dynamicImportSettled();
   expect(caption()).toContain('Illustration');
   for (const [value, expected] of [
-    ['125', 'ESA/Planck'],
+    ['100', 'ESA/Planck'],
     ['500', 'unavailable'],
   ] as const) {
     slider.value = value;
@@ -339,7 +391,7 @@ it('recovers after an unavailable scene and starts a fresh story from a shared W
   store.set({ ...store.get(), cosmos: 'webb-jades-gs-z14-0', ageGyr: null, epoch: null });
   expect(button('Back to timeline').hidden).toBe(false);
   button('Back to timeline').click();
-  expect(slider.value).toBe('406');
+  expect(slider.value).toBe('325');
   expect(store.get().cosmos).toBeNull();
   await vi.dynamicImportSettled();
   expect(clock.root.querySelector('.cosmic-credit')?.textContent).toContain('Simulated matter');

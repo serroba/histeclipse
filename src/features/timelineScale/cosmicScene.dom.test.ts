@@ -110,6 +110,19 @@ it('renders the plasma, Planck texture, moving matter and density peaks from loc
   expect(ctx.fillRect.mock.calls.length).toBeGreaterThan(10000);
 });
 
+it('draws the full present slice once and only changes its magnification during the pullback', async () => {
+  const { ctx, paint, refresh } = renderer(new Response(new Uint8Array(source)));
+  await vi.waitFor(() => {
+    expect(refresh).toHaveBeenCalledTimes(2);
+  });
+  expect(paint(momentAt(REVEAL))).toBe('web');
+  const draws = ctx.fillRect.mock.calls.length;
+  expect(draws).toBeGreaterThan(1000);
+  expect(paint(momentAt(REVEAL + 2))).toBe('web');
+  expect(ctx.fillRect.mock.calls.length).toBe(draws + 1);
+  expect(ctx.drawImage.mock.calls.at(-1)?.[0]).toBe(ctx.drawImage.mock.calls.at(-2)?.[0]);
+});
+
 it.each([404, 200])('labels missing or truncated data unavailable, HTTP %i', async (status) => {
   const { paint, refresh } = renderer(new Response('short', { status }));
   await vi.waitFor(() => {

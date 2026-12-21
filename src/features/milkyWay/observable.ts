@@ -1,15 +1,8 @@
 import { Vector3 } from 'three';
-import type { Projection } from '../../globe/galaxyProjection';
+import { limb, type Projection } from '../../globe/galaxyProjection';
 
 const origin = new Vector3();
 type Pen = CanvasRenderingContext2D;
-
-/** Apparent limb of an Earth-centred sphere in perspective. At the tangent,
- * sin(half-angle) = radius / distance. scale is screen pixels per Mly at Earth. */
-export function limb(radius: number, distance: number, scale: number): number {
-  if (distance <= radius) return Infinity;
-  return (radius * scale) / Math.sqrt(1 - (radius / distance) ** 2);
-}
 
 /** Distance guides in present-day comoving coordinates, drawn as near as space then had them
  * (#1950); the horizon as far as light had come by then. The observer is at Earth even when the

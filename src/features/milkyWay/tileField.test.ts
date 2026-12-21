@@ -89,6 +89,24 @@ it('waits for DESI’s nearest galaxies, then holds level 0 and refines only cel
   expect(vi.mocked(loadTileIndex).mock.calls.map(([, level]) => level)).toEqual([0, 1, 2]);
 });
 
+it('keeps DESI at level zero during the journey, then restores detail even after zooming back in', async () => {
+  const { field, view } = setup();
+  for (const t of [0, 100, 200]) {
+    field.update(view, 20000, t, true);
+    await settle();
+  }
+  expect(loadTileIndex).toHaveBeenCalledTimes(1);
+  expect(field.opacity('0/0', 800)).toBe(1);
+  for (const t of [1000, 1100, 1200, 1800]) {
+    field.update(view, 20000, t);
+    await settle();
+  }
+  expect(field.opacity('1/0', 1800)).toBe(1);
+  field.update(view, 20000, 1900, true);
+  expect(field.opacity('1/0', 2500)).toBe(0);
+  expect(field.opacity('0/0', 2500)).toBe(1);
+});
+
 it('fades a tile in as it arrives and out once no longer wanted, asking for frames meanwhile', async () => {
   const { field, view } = setup();
   field.update(view, 20000, 0);
