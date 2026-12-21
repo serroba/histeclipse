@@ -106,7 +106,10 @@ it('steps from mark to mark without motion, and after today begins again', () =>
   const media = window.matchMedia('(prefers-reduced-motion: reduce)');
   vi.spyOn(window, 'matchMedia').mockReturnValue(media);
   vi.spyOn(media, 'matches', 'get').mockReturnValue(true);
-  const { store, button } = setup(COSMIC_MARKS[1]?.ageGyr ?? null);
+  const { store, button } = setup();
+  button('Oldest light').click();
+  button('Play the universe').click();
+  expect(store.get().ageGyr).toBe(0.2829);
   button('Play the universe').click();
   expect(store.get().ageGyr).toBe(Number((COSMIC_MARKS[2]?.ageGyr ?? 0).toPrecision(4)));
   button('Today').click();

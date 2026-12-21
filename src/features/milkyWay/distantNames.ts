@@ -1,6 +1,7 @@
 import { Vector3 } from 'three';
 import { TODAY } from '../../astro/expansion';
 import type { loadLandmarks } from '../../data/scientificSources';
+import { COSMIC_MARKS, markThreshold } from '../../deepTime/cosmicTime';
 import { equatorial, type Projection } from '../../globe/galaxyProjection';
 import { element } from '../../ui/dom';
 import { DISTANT_POSITIONS } from './distantPositions';
@@ -14,9 +15,15 @@ function visible(x: number, y: number, view: Projection) {
 
 /** Within the range drawn, as far as space has stretched by `ageGyr`, and its light already
  * left: before, there is nothing to see. */
-function inReach(item: Landmark, view: Projection, rangeMly: number, ageGyr: number) {
+function inReach(
+  item: Landmark,
+  view: Projection,
+  rangeMly: number,
+  ageGyr: number,
+  appearsAt: number,
+) {
   return (
-    ageGyr * (1 + 1e-9) >= item.ageGyr && 1000 * item.comovingGly * view.stretch < rangeMly * 1.5
+    ageGyr * (1 + 1e-9) >= appearsAt && 1000 * item.comovingGly * view.stretch < rangeMly * 1.5
   );
 }
 
@@ -117,7 +124,10 @@ export function distantNames(
       if (guide.parentElement) guide.parentElement.scrollTop = guide.offsetTop;
     };
     root.append(button);
-    return [{ button, item, position, source: coords.source }];
+    // Catalogue ages are rounded to a million years. A clock stop can be more precise.
+    const mark = COSMIC_MARKS.find((entry) => entry.landmarkId === item.id);
+    const appearsAt = mark ? markThreshold(mark) : item.ageGyr;
+    return [{ button, item, position, appearsAt, source: coords.source }];
   });
   function choose() {
     card.replaceChildren();
@@ -133,8 +143,8 @@ export function distantNames(
     const home = view.project(origin);
     const narrow = view.width < 740;
     const panel = panelLayout(root);
-    for (const { button, item, position } of marks) {
-      const p = inReach(item, view, rangeMly, ageGyr) ? view.project(position) : null;
+    for (const { button, item, position, appearsAt } of marks) {
+      const p = inReach(item, view, rangeMly, ageGyr, appearsAt) ? view.project(position) : null;
       button.hidden = true;
       if (!p || !visible(p.x, p.y, view)) continue;
       const separation = home ? Math.hypot(p.x - home.x, p.y - home.y) : Infinity;

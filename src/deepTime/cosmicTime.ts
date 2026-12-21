@@ -41,6 +41,8 @@ function ageAtRedshift(z: number): number {
 /** A mark along the clock: what happened, when, and whose figure dates it. */
 export interface CosmicMark {
   readonly id: string;
+  /** A sky landmark that appears at exactly this stop. */
+  readonly landmarkId?: string;
   /** Its name on the clock. */
   readonly label: string;
   /** Gyr after the Big Bang. */
@@ -71,6 +73,7 @@ export const COSMIC_MARKS: readonly CosmicMark[] = [
   },
   {
     id: 'earliest-galaxy',
+    landmarkId: 'mom-z14',
     label: 'Earliest galaxy confirmed',
     ageGyr: ageAtRedshift(14.44),
     about:
@@ -113,10 +116,16 @@ export const COSMIC_MARKS: readonly CosmicMark[] = [
   },
 ];
 
+/** A jump and its shared link use four significant figures. If that rounds down,
+ * the stop must already be reached there. Keep the exact model age valid too. */
+export function markThreshold(mark: CosmicMark): number {
+  return Math.min(mark.ageGyr, cosmicAgeParam(mark.ageGyr));
+}
+
 /** The last mark reached at `ageGyr`. */
 export function cosmicMarkAt(ageGyr: number): CosmicMark {
   let reached = COSMIC_MARKS[0];
-  for (const mark of COSMIC_MARKS) if (mark.ageGyr <= ageGyr * (1 + 1e-9)) reached = mark;
+  for (const mark of COSMIC_MARKS) if (markThreshold(mark) <= ageGyr * (1 + 1e-9)) reached = mark;
   if (reached === undefined) throw new Error('No cosmic marks');
   return reached;
 }
@@ -136,7 +145,8 @@ export function cosmicAgeParam(ageGyr: number): number {
   return Number(ageGyr.toPrecision(4));
 }
 
-const EARLIEST_GALAXY = COSMIC_MARKS.find((mark) => mark.id === 'earliest-galaxy')?.ageGyr ?? 0.283;
+const FIRST_GALAXY_MARK = COSMIC_MARKS.find((mark) => mark.id === 'earliest-galaxy');
+const EARLIEST_GALAXY = FIRST_GALAXY_MARK ? markThreshold(FIRST_GALAXY_MARK) : 0.283;
 /** By here most of the galaxies the surveys map are drawn whole. */
 const GALAXIES_WHOLE = 2;
 
