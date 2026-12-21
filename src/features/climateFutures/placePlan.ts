@@ -1,3 +1,4 @@
+import { sampleWarming } from '../../data/warmingLevels';
 import { comparisonTable } from './compare';
 /** The values beside the year slider follow the same discrete maps as the globe. */
 import { element } from '../../ui/dom';
@@ -14,6 +15,32 @@ export function coordinates(lat: number, lon: number): string {
   const latitude = lat === 0 ? '0°' : `${String(Math.abs(lat))}°${lat < 0 ? 'S' : 'N'}`;
   const longitude = lon === 0 ? '0°' : `${String(Math.abs(lon))}°${lon < 0 ? 'W' : 'E'}`;
   return `${latitude} ${longitude}`;
+}
+
+/** Approximate north–south and east–west spans of the nearest-node sampling area. */
+export function gridSize(lat: number): string {
+  if (Math.abs(lat) === 90) return '1° grid · half cell at the pole';
+  const width = Math.round(111.2 * Math.cos((lat * Math.PI) / 180));
+  return '1° grid · ≈111 × ' + String(width) + ' km';
+}
+
+function annualMap(view: PlaceView): string {
+  const { level, fields, point, variable } = view;
+  if (level === null) return 'Local maps start at 1.5°C global warming.';
+  const map = fields[variable]?.find((row) => row.level === level);
+  if (!map) return view.failed ? 'Annual map unavailable.' : 'Loading annual map…';
+  const { lat, lon } = sampleWarming(map, point.latitude, point.longitude);
+  const label = variable === 'temperature' ? 'warming' : 'rainfall';
+  return (
+    'Globe · Annual ' +
+    label +
+    ' at ' +
+    String(level) +
+    '°C global warming vs 1850–1900. ' +
+    coordinates(lat, lon) +
+    ' · ' +
+    gridSize(lat)
+  );
 }
 
 function field(variable: WarmingVariable, select: (variable: WarmingVariable) => void) {
@@ -60,12 +87,11 @@ export function placePlan(
   unpin.addEventListener('click', clear);
   const temp = field('temperature', select);
   const rain = field('precipitation', select);
-  const note = element('p', { class: 'climate-fine' });
+  const note = element('p', { class: 'annual-map climate-fine' });
   const compare = comparisonTable(select, jump, swap);
   const single = element(
     'div',
     {},
-    note,
     element('div', { class: 'climate-row plan-fields' }, temp.root, rain.root),
     heat.root,
     sea.root,
@@ -75,6 +101,7 @@ export function placePlan(
     'section',
     { class: 'place-plan', 'aria-label': 'Location outlook' },
     element('div', { class: 'plan-place' }, position, hint, unpin),
+    note,
     single,
     compare.root,
     horizon.root,
@@ -87,6 +114,7 @@ export function placePlan(
       position.textContent = (view.picked ? 'Pinned · ' : 'Centre · ') + where;
       hint.hidden = view.picked;
       unpin.hidden = !view.picked;
+      note.textContent = annualMap(view);
       horizon.update(view, other);
       single.hidden = other !== null;
       compare.root.hidden = !other;
@@ -94,10 +122,6 @@ export function placePlan(
         compare.update(view, other);
         return;
       }
-      note.textContent =
-        view.level === null
-          ? 'Local maps start at 1.5°C global warming.'
-          : `${String(view.level)}°C global milestone · 1° grid vs 1850–1900`;
       temp.update(view);
       rain.update(view);
       amoc.update(view);
