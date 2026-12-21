@@ -45,6 +45,7 @@ Read the [README](README.md) for setting up: Node.js and pnpm for the site, uv f
 - **Run what CI runs before you push.** `pnpm check` runs everything for the site. In `data-pipeline/`, run `uv run ruff format . && uv run ruff check . && uv run mypy && uv run basedpyright && uv run pytest`.
 - **Keep pull requests small and focused.** If you need "and" to describe one, it is probably two. Link the issue it works on.
 - **Tests come with the change.** Coverage is held at 95% on both sides.
+- **Budget new data and images.** Follow the [publishing guide](docs/scientific-providers.md#choosing-where-data-lives) before adding a large or growing dataset. Include the change in published bytes and remaining space in your PR. Consider an independent release for additions over 10 MB, even when split across many files.
 - **Data files have contracts.** A change to a served file's shape needs a line in `public/schemas/changes.json`, and its version rises when the change could break a reader. The rule is in [`docs/data-contracts.md`](docs/data-contracts.md), and `UPDATE_CONTRACTS=1 pnpm exec vitest run src/dataContracts.test.ts` tells you what changed.
 - **A new source comes with its registry entry** in the same pull request: authors, link, licence and a summary.
 - **Dependencies are pinned**, and versions younger than seven days are refused. GitHub Actions are pinned to commit SHAs.
