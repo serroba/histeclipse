@@ -1,5 +1,9 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from 'vitest';
+import { elementAt } from '../../util/arrays';
+import mammals from '../../../public/data/time-tree/mammals.json';
+import { createLineagesSheet } from './lineagesSheet';
+import * as maps from './lineagesMap';
 import dinosaurs from '../../../public/data/time-tree/dinosaurs.json';
 import { parseLineages, type Place } from '../../data/lineages';
 import { treeStage } from './lineagesControls';
@@ -15,7 +19,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   document.body.replaceChildren();
 });
-function setup() {
+function stubPaths() {
   vi.stubGlobal(
     'Path2D',
     class {
@@ -25,6 +29,43 @@ function setup() {
       closePath = vi.fn();
     },
   );
+}
+it('uses the new group’s genera even on the first globe redraw after switching groups', async () => {
+  stubPaths();
+  const draw = vi.fn<(moment: Moment) => void>();
+  vi.spyOn(maps, 'createMomentMap').mockReturnValue({
+    draw,
+    load: vi.fn(),
+    reset: vi.fn(),
+    genusAt: vi.fn(),
+  });
+  const sheet = createLineagesSheet(
+    vi.fn(),
+    (group) => Promise.resolve(parseLineages(group === 'mammals' ? mammals : dinosaurs)),
+    () => '',
+    vi.fn(),
+    document.createElement('div'),
+    vi.fn(),
+    { enter: vi.fn(), earth: vi.fn() },
+    { base: '/', fetchJson: vi.fn() },
+  );
+  sheet.show({ group: 'mammals', pick: null, at: 1, globe: true });
+  await vi.waitFor(() => {
+    expect(draw.mock.lastCall?.[0].living).toContain(1553);
+  });
+  draw.mockClear();
+  sheet.show({ group: 'dinosaurs', pick: null, at: 70, globe: true });
+  await vi.waitFor(() => {
+    expect(draw).toHaveBeenCalled();
+  });
+  const first = elementAt(draw.mock.calls, 0)[0];
+  expect(first.data.lineages.id).toBe('dinosaurs');
+  expect(first.living.length).toBeGreaterThan(0);
+  expect(first.living).toEqual(draw.mock.lastCall?.[0].living);
+});
+
+function setup() {
+  stubPaths();
   const data = arrange(parseLineages(dinosaurs));
   const picked = data.lineages.nodes.findIndex((n) => n.pbdb === 38613);
   const now: Moment = { data, picked, at: 70, site: undefined, pickedPath: null, living: [picked] };
@@ -370,6 +411,21 @@ it('restores full resolution after vertical dragging and samples detailed globe 
   paint(pen as unknown as CanvasRenderingContext2D, canvas, view.camera, 80, 80, image);
   vi.advanceTimersByTime(160);
   expect(view.camera.moving).toBe(false);
+  expect(pen.putImageData).toHaveBeenCalledOnce();
+});
+
+it('skips collapsed terrain and paints again when layout restores the canvas', () => {
+  const pen = mockTerrain();
+  const allocate = vi.spyOn(pen, 'createImageData');
+  const paint = terrainPainter();
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('missing pen');
+  const camera = { flat: 0, longitude: 0 };
+  paint(ctx, canvas, camera, 0, 40);
+  paint(ctx, canvas, camera, 50, 0);
+  expect(allocate).not.toHaveBeenCalled();
+  paint(ctx, canvas, camera, 50, 40);
   expect(pen.putImageData).toHaveBeenCalledOnce();
 });
 
