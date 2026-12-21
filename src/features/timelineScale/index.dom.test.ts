@@ -49,16 +49,16 @@ it('gives the universe’s age in the header and its clock in the panel among th
 });
 
 it.each(['earth', 'moon', 'jupiter'] as const)(
-  'shows the player from the Milky Way stop outward around %s',
+  'shows the age and player together from the Milky Way stop outward around %s',
   (focus) => {
     const { panel, hud, render } = setup({ focus });
     const { galaxy } = railScale(focus, 1.05);
     const zoom = (distance: number) => {
       render({ camera: { ...base.camera, distance } });
+      expect(hud.dataset['shape']).toBe(panel.dataset['shape']);
       return panel.dataset['shape'];
     };
     expect(zoom(galaxy * 0.99)).toBe('none');
-    expect(hud.dataset['shape']).toBe('cosmic');
     expect(zoom(galaxy)).toBe('cosmic');
     expect(zoom(galaxy * 2)).toBe('cosmic');
     expect(zoom(galaxy * 0.99)).toBe('none');

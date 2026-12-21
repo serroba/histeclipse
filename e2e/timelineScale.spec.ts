@@ -56,6 +56,28 @@ test('flying out, the date goes with Earth, the universe’s age shows among the
   expect(problems).toEqual([]);
 });
 
+test('the age, player and galaxy shortcuts change together at the Milky Way @mobile', async ({
+  page,
+}) => {
+  await page.goto('./?cam=20,0,3.59e14');
+  await globeRendered(page);
+  const age = page.locator('.hud-cosmic');
+  const clock = page.getByRole('group', { name: 'The universe’s clock' });
+  const shortcuts = page.locator('.zoom-rail .rail-icons button:visible');
+  await expect(age).toBeHidden();
+  await expect(clock).toBeHidden();
+  await expect(page.locator('.zoom-orbits')).toBeVisible();
+  await goTo(page, 'Out of the Milky Way, our Galaxy');
+  await expect(age).toBeVisible({ timeout: 45000 });
+  await expect(clock).toBeVisible();
+  await expect(shortcuts).toHaveCount(1);
+  await expect(shortcuts).toHaveAttribute('data-layer', 'milkyWay');
+  await goTo(page, 'The inner planets, around the Sun');
+  await expect(age).toBeHidden({ timeout: 45000 });
+  await expect(clock).toBeHidden();
+  await expect(page.locator('.zoom-orbits')).toBeVisible();
+});
+
 test('with the comets on, the planets keep the date, without Earth’s history (#1916) @mobile', async ({
   page,
 }) => {
