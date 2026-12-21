@@ -23,6 +23,7 @@ interface Snapshot {
 export interface SeaLevels {
   readonly index: Index;
   readonly maps: readonly Snapshot[];
+  readonly load2150?: () => Promise<readonly Snapshot[]>;
 }
 
 type Local =
@@ -91,20 +92,21 @@ export async function loadSeaLevels(base: string, fetchJson: Fetch): Promise<Sea
     index.highest !== 7
   )
     return { index, maps: [] };
-  const maps = await Promise.all(
-    [...REGIONAL].flatMap((scenario) =>
-      [2050, 2100].map(async (year) => {
-        const matches = index.maps.filter(
-          (row) => row.scenario === scenario && row.confidence === 'medium' && row.year === year,
-        );
-        const [entry] = matches;
-        const image =
-          entry && matches.length === 1 ? await pixels(folder + entry.file, index) : null;
-        return { scenario, year, pixels: image };
-      }),
-    ),
-  );
-  return { index, maps };
+  const snapshots = (years: readonly number[]) =>
+    Promise.all(
+      [...REGIONAL].flatMap((scenario) =>
+        years.map(async (year) => {
+          const matches = index.maps.filter(
+            (row) => row.scenario === scenario && row.confidence === 'medium' && row.year === year,
+          );
+          const [entry] = matches;
+          const image =
+            entry && matches.length === 1 ? await pixels(folder + entry.file, index) : null;
+          return { scenario, year, pixels: image };
+        }),
+      ),
+    );
+  return { index, maps: await snapshots([2050, 2100]), load2150: () => snapshots([2150]) };
 }
 
 /** The 1° grid repeats the date line at both ends. Search all longitudes in the latitude
@@ -131,7 +133,7 @@ function nearest(data: Uint8ClampedArray, point: GeoPoint) {
 
 function local(data: SeaLevels, id: ScenarioId, year: number, point: GeoPoint): Local {
   if (!REGIONAL.has(id)) return { regional: null, reason: 'scenario' };
-  if (year !== 2050 && year !== 2100) return { regional: null, reason: 'year' };
+  if (year !== 2050 && year !== 2100 && year !== 2150) return { regional: null, reason: 'year' };
   const map = data.maps.find((row) => row.scenario === id && row.year === year);
   if (!map?.pixels) return { regional: null, reason: 'unavailable' };
   const node = nearest(map.pixels, point);

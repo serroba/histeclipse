@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from 'vitest';
 import { comparisonTable } from './compare';
+import { seaHorizon } from './seaHorizon';
 import { seaOutlook } from './seaOutlook';
 import json from '../../../public/data/sealevel-projections/index.json';
 import { SCENARIOS } from '../../data/warmingTypes';
@@ -187,4 +188,56 @@ it('compares coastal medians only at the selected snapshot and retains a global 
   const failed = { ...view, fields: { ...view.fields, sea: null, seaFailed: true } };
   table.update(failed, { ...failed, scenario: 'SSP1-1.9' });
   expect(text()).toContain('Unavailable');
+});
+
+it('loads the three later maps on first use and keeps the global slider separate', async () => {
+  const { urls } = images();
+  const sea = await load();
+  const view = {
+    point: sydney,
+    scenario: 'SSP2-4.5' as const,
+    fields: {
+      sea,
+      seaFailed: false,
+      amoc: null,
+      amocFailed: false,
+      heat: null,
+      heatFailed: false,
+      temperature: null,
+      precipitation: null,
+    },
+  };
+  const horizon = seaHorizon();
+  const { root } = horizon;
+  horizon.update(view, null);
+  expect(urls).toHaveLength(6);
+  root.open = true;
+  root.dispatchEvent(new Event('toggle'));
+  const grid = () => root.querySelector('.horizon-grid')?.textContent;
+  await vi.waitFor(() => {
+    expect(grid()).toContain('24 km away');
+  });
+  expect(urls.filter((url) => url.endsWith('2150.png'))).toHaveLength(3);
+  expect(grid()).toContain('93 cm (66 to 133)');
+  horizon.update(view, { ...view, scenario: 'SSP1-1.9' });
+  expect(grid()).toContain('No regional map');
+  expect(grid()).toContain('58 cm');
+  const slider = root.querySelector('input');
+  if (!slider) throw new Error('Missing sea slider');
+  slider.value = '2126';
+  slider.dispatchEvent(new Event('input'));
+  expect(grid()).toContain('≈ 75 cm');
+  expect(grid()).toContain('2100 or 2150 only');
+  expect(grid()).not.toContain('km away');
+  slider.value = '2100';
+  slider.dispatchEvent(new Event('input'));
+  expect(grid()).toContain('56 cm');
+  expect(grid()).toContain('24 km away');
+  slider.value = '2150';
+  slider.dispatchEvent(new Event('input'));
+  horizon.update({ ...view, point: { latitude: -24, longitude: 134 } }, null);
+  expect(grid()).toContain('No point within 125 km');
+  expect(urls).toHaveLength(9);
+  horizon.update({ ...view, fields: { ...view.fields, sea: null } }, null);
+  expect(root.hidden).toBe(true);
 });

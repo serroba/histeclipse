@@ -5,6 +5,7 @@ import type { WarmingVariable } from '../../data/warmingTypes';
 import { mapReading, type PlaceView } from './readings';
 import { atlanticOutlook } from './atlanticOutlook';
 import { heatOutlook } from './heatOutlook';
+import { seaHorizon } from './seaHorizon';
 import { seaOutlook } from './seaOutlook';
 import './placePlan.css';
 
@@ -52,6 +53,7 @@ export function placePlan(
   const amoc = atlanticOutlook();
   const heat = heatOutlook();
   const sea = seaOutlook(jump);
+  const horizon = seaHorizon();
   const position = element('strong');
   const hint = element('span', {}, 'Tap globe to pin');
   const unpin = element('button', { type: 'button' }, 'Unpin');
@@ -75,6 +77,7 @@ export function placePlan(
     element('div', { class: 'plan-place' }, position, hint, unpin),
     single,
     compare.root,
+    horizon.root,
   );
   return {
     root,
@@ -84,6 +87,7 @@ export function placePlan(
       position.textContent = (view.picked ? 'Pinned · ' : 'Centre · ') + where;
       hint.hidden = view.picked;
       unpin.hidden = !view.picked;
+      horizon.update(view, other);
       single.hidden = other !== null;
       compare.root.hidden = !other;
       if (other) {
