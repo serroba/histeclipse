@@ -9,7 +9,7 @@ import {
   ShaderMaterial,
   Vector2,
   Vector3,
-  WebGLRenderer,
+  type WebGLRenderer,
 } from 'three';
 import { COUNT, FRAMES, type Frame } from './volumeTracks';
 
@@ -67,6 +67,8 @@ varying float gain;
 varying float diameter;
 varying float star;
 uniform float late;
+uniform float dawn;
+uniform float visible;
 void main(){
   vec2 q = gl_PointCoord-.5;
   float d = dot(q,q);
@@ -75,25 +77,32 @@ void main(){
   float cloud = (.007+.048*bright)*exp(-21.*d);
   float point = (.17+.63*bright)*exp(-2.45*d*diameter*diameter/(star*star));
   vec3 blue = mix(vec3(.46,.36,1.),vec3(.30,.52,1.),late);
-  vec3 colour = blue*cloud + vec3(.65,.84,1.)*point;
-  gl_FragColor=vec4(colour*gain,1.);
+  // No starlight in the dark ages. Use soft deposits for the matter field
+  // and bring up the illustrative points only at the first stars.
+  float haze=(.004+.074*density)*exp(-14.*d);
+  vec3 colour = blue*mix(haze,cloud,dawn) + vec3(.65,.84,1.)*point*dawn;
+  gl_FragColor=vec4(colour*gain*visible,1.);
 }
 `;
 
 export interface VolumeRenderer {
-  draw(frame: Frame, scale: number): void;
+  draw(frame: Frame, scale: number, dawn: number, visible: number): void;
   dispose(): void;
 }
 
-export function volumeRenderer(canvas: HTMLCanvasElement, data: DataView): VolumeRenderer {
-  const renderer = new WebGLRenderer({ canvas, alpha: false, antialias: false });
-  renderer.setClearColor(0x040716);
+export function volumeRenderer(
+  renderer: WebGLRenderer,
+  canvas: HTMLCanvasElement,
+  data: DataView,
+): VolumeRenderer {
   const scene = new Scene();
   const camera = new Camera();
   const uniforms = {
     fraction: { value: 0 },
     box: { value: 1 },
     late: { value: 0 },
+    dawn: { value: 1 },
+    visible: { value: 1 },
     viewport: { value: new Vector2() },
     orbit: { value: new Matrix4() },
     pivot: { value: new Vector3() },
@@ -121,14 +130,7 @@ export function volumeRenderer(canvas: HTMLCanvasElement, data: DataView): Volum
   points.frustumCulled = false;
   scene.add(points);
   return {
-    draw(frame, scale) {
-      const w = Math.max(1, canvas.clientWidth),
-        h = Math.max(1, canvas.clientHeight);
-      const d = Math.min(devicePixelRatio, 1.5, 1720 / Math.max(w, h));
-      const width = Math.max(1, Math.round(w * d)),
-        height = Math.max(1, Math.round(h * d));
-      if (canvas.width !== width || canvas.height !== height)
-        renderer.setSize(width, height, false);
+    draw(frame, scale, dawn, visible) {
       const a = frames[frame.step],
         b = frames[frame.step + 1];
       if (!a || !b) return;
@@ -137,7 +139,9 @@ export function volumeRenderer(canvas: HTMLCanvasElement, data: DataView): Volum
       uniforms.fraction.value = frame.fraction;
       uniforms.box.value = frame.width;
       uniforms.late.value = Math.min(1, scale * 3);
-      uniforms.viewport.value.set(width, height);
+      uniforms.dawn.value = dawn;
+      uniforms.visible.value = visible;
+      uniforms.viewport.value.set(canvas.width, canvas.height);
       uniforms.orbit.value.copy(frame.rotation);
       uniforms.pivot.value.copy(frame.pivot);
       renderer.render(scene, camera);
@@ -145,8 +149,6 @@ export function volumeRenderer(canvas: HTMLCanvasElement, data: DataView): Volum
     dispose() {
       geometry.dispose();
       material.dispose();
-      renderer.dispose();
-      renderer.forceContextLoss();
     },
   };
 }

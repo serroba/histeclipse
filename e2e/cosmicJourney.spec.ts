@@ -101,7 +101,10 @@ test('from the Big Bang through Webb observations to the map today @mobile @acce
 test('orbit, follow matter and return to the guided expansion @mobile @acceptance', async ({
   page,
 }) => {
+  test.slow();
   const problems = collectProblems(page);
+  const start = Date.UTC(2026, 0, 1);
+  await page.clock.install({ time: start });
   await page.goto('./?cam=0,0.28,3.3e19&layers=');
   await globeRendered(page);
   await page.getByRole('button', { name: 'Big Bang', exact: true }).click();
@@ -123,17 +126,33 @@ test('orbit, follow matter and return to the guided expansion @mobile @acceptanc
   await press('Acceleration');
   expect(await width()).toBeCloseTo(initial, 1);
   await expect(markers).toContainText('29.4 million light-years');
+  // On software WebGL a few real frames can carry the clock into the pullback,
+  // where the markers leave the view. Advance only the time under test.
+  await page.clock.pauseAt(start + 120_000);
   await press('Play the universe');
   await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(x + 80, y + 18, { steps: 4 });
+  const held = await slider.inputValue();
+  await page.mouse.move(x + 80, y + 18, { steps: 2 });
+  await page.clock.fastForward(8_000);
+  await expect(slider).toHaveValue(held);
   await page.mouse.up();
-  await expect(story.getByRole('button', { name: 'Play the universe' })).toBeVisible();
+  await page.clock.runFor(80);
+  const resumed = Number(await slider.inputValue());
+  expect(resumed).toBeGreaterThan(Number(held));
+  expect(resumed).toBeLessThanOrEqual(Number(held) + 2);
+  await press('Pause');
+  await page.clock.resume();
   const paused = await slider.inputValue();
+  await page.mouse.move(x, y);
   await page.mouse.wheel(0, -150);
   await expect.poll(width).toBeGreaterThan(initial);
   await page.mouse.click(x, y);
   await expect(story).toContainText('Tracking one particle');
+  await page.mouse.down();
+  await page.mouse.move(x - 36, y + 4);
+  await page.mouse.up();
+  await expect(story.getByRole('button', { name: 'Play the universe' })).toBeVisible();
   await expect(slider).toHaveValue(paused);
   await press('Early galaxies');
   await expect(story.locator('[data-tracking]')).toBeVisible();
@@ -146,13 +165,52 @@ test('orbit, follow matter and return to the guided expansion @mobile @acceptanc
   expect(problems).toEqual([]);
 });
 
-test('the original projection and pullback survive a missing 3D asset', async ({ page }) => {
-  await page.route('**/web-volume-v1-1.bin', (route) => route.fulfill({ body: 'truncated' }));
+test('look around the oldest light and track matter from the dark ages @mobile @acceptance', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
   await page.goto('./?cam=0,0.28,3.3e19&layers=');
   await globeRendered(page);
   await page.getByRole('button', { name: 'Big Bang', exact: true }).click();
   const story = page.getByRole('dialog', { name: 'From the Big Bang to today' });
-  const request = page.waitForResponse('**/web-volume-v1-1.bin');
+  const button = (name: string) => story.getByRole('button', { name, exact: true });
+  const field = story.locator('.web-volume');
+  await expect(field).toBeVisible();
+  await field.press('ArrowRight');
+  await expect(button('Reset view')).toBeVisible();
+  await button('Oldest light').click();
+  await expect(story).toContainText('ESA/Planck');
+  await button('Temperature map').click();
+  await expect(story).toContainText('Blue is cooler');
+  await field.press('+');
+  await button('Dark ages').click();
+  await expect(story).toContainText('Simulated matter in 3D · False colour');
+  await field.click();
+  await expect(story.locator('[data-tracking]')).toBeVisible();
+  for (const name of ['First stars', 'Early galaxies', 'Cosmic web']) {
+    await button(name).click();
+    await expect(story.locator('[data-tracking]')).toBeVisible();
+  }
+  await button('Pull back').click();
+  const route = story.locator('.cosmic-route');
+  await route.press('-');
+  await expect
+    .poll(async () => Number(await story.getByRole('slider').inputValue()))
+    .toBeGreaterThan(750);
+  await route.press('Home');
+  await expect(story.getByRole('slider')).toHaveValue('750');
+  await button('Today').click();
+  await expect(story).toBeHidden();
+  expect(problems).toEqual([]);
+});
+
+test('the original projection and pullback survive a missing 3D asset', async ({ page }) => {
+  await page.route('**/web-volume-v2-1.bin', (route) => route.fulfill({ body: 'truncated' }));
+  await page.goto('./?cam=0,0.28,3.3e19&layers=');
+  await globeRendered(page);
+  await page.getByRole('button', { name: 'Big Bang', exact: true }).click();
+  const story = page.getByRole('dialog', { name: 'From the Big Bang to today' });
+  const request = page.waitForResponse('**/web-volume-v2-1.bin');
   await story.getByRole('button', { name: 'Cosmic web', exact: true }).click();
   await request;
   await expect(story).toContainText('Simulated matter · Illustrative starlight');

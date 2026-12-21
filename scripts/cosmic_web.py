@@ -7,6 +7,7 @@
 See docs/cosmic-web.md for units, methods, limitations, attribution and checks.
 This is a numerical density field. It contains no galaxy or star catalogue.
 """
+import zlib
 from pathlib import Path
 
 import camb
@@ -27,12 +28,22 @@ OUTPUT = Path(__file__).resolve().parents[1] / "public/textures/web-density-v1.b
 
 
 def write_volume(frames):
-    """Four consecutive snapshots per file stay within the 4 MiB transfer budget."""
-    header = b'HISTVOL1\x00planck2018Cosmology\x00camb2000'.ljust(63, b'\x00')
-    for part, snapshots in enumerate(np.split(frames, 3)):
-        with OUTPUT.with_name(f"web-volume-v1-{part}.bin").open("wb") as output:
-            output.write(header + bytes([part]))
-            snapshots.astype("<u4").tofile(output)
+    """Store one absolute frame, then lossless periodic displacements by axis."""
+    header = b'HISTVOL2\x00planck2018Cosmology\x00camb2000'.ljust(63, b'\x00')
+    blocks = [frames[0].astype("<u4").tobytes()]
+    for previous, current in zip(frames, frames[1:]):
+        fields = []
+        for shift in (0, 10, 20):
+            diff = (current >> shift) - (previous >> shift)
+            delta = ((diff + 512) & 1023).astype("i2") - 512
+            assert delta.min() >= -128 and delta.max() <= 127
+            fields.append(delta.astype("i1").tobytes())
+        fields.append((current >> 30).astype("u1").tobytes())
+        blocks.append(b"".join(fields))
+    for part, snapshots in enumerate((blocks[:10], blocks[10:])):
+        payload = zlib.compress(header + bytes([part]) + b"".join(snapshots))
+        assert len(payload) <= 4 * 1024**2
+        OUTPUT.with_name(f"web-volume-v2-{part}.bin").write_bytes(payload)
 
 
 def volume_frame(x, rho, indices):
@@ -142,8 +153,7 @@ def run():
         cic(x, rho.ravel(), momentum, True)
         assert np.isfinite(rho).all() and abs(rho.mean(dtype=float) - 1) < 1e-6
         if i % 8 == 0:
-            if i >= 40:
-                volume.append(volume_frame(x, rho, tracers))
+            volume.append(volume_frame(x, rho, tracers))
             slab = rho[:, :, 84:108].mean(axis=2)
             field = np.log(np.maximum(slab, 1e-4))
             # Amplify small early contrasts so the initial perturbations remain visible.

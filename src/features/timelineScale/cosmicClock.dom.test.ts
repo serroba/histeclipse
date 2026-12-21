@@ -150,6 +150,47 @@ it('tracks actual camera distance through the pullback and gives the map its fin
   });
 });
 
+it('holds only during a drag, including at the survey handoff, and honours a manual pause', () => {
+  const tick = frames();
+  const { store, clock, button, slider } = setup();
+  button('Big Bang').click();
+  button('Pull back').click();
+  const route = clock.root.querySelector<HTMLElement>('.cosmic-route');
+  if (!route) throw new Error('missing pullback control');
+  Object.defineProperty(route, 'setPointerCapture', { value: vi.fn() });
+  const point = (type: string, clientX = 100) =>
+    route.dispatchEvent(new PointerEvent(type, { clientX, pointerId: 1, button: 0 }));
+  const key = (key: string) => route.dispatchEvent(new KeyboardEvent('keydown', { key }));
+  const before = store.get().camera.target;
+  button('Play the universe').click();
+  point('pointerdown');
+  point('pointermove', 145);
+  expect(store.get().camera.target.longitude).not.toBe(before.longitude);
+  tick(500, 4);
+  expect(slider.value).toBe('750');
+  point('pointerup', 145);
+  tick(200);
+  expect(slider.value).toBe('755');
+  key('-');
+  expect(Number(slider.value)).toBeGreaterThan(755);
+  key('Home');
+  expect(slider.value).toBe('750');
+  expect(store.get().camera.target).toEqual(before);
+  point('pointerdown');
+  point('pointercancel');
+  tick(200);
+  expect(slider.value).toBe('755');
+  point('pointerdown');
+  button('Pause').click();
+  point('pointerup');
+  tick(500);
+  point('pointerdown');
+  point('pointerup');
+  tick(500);
+  expect(slider.value).toBe('755');
+  button('Exit').click();
+});
+
 it('moves the age with the slider, stopping play', () => {
   const tick = frames();
   const { store, button, slider } = setup();

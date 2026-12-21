@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { inflateSync } from 'node:zlib';
 import { Vector3 } from 'three';
 import { expect, it } from 'vitest';
 import { tracks, COUNT, FRAMES, frameAt, home, interval, pick, position } from './volumeTracks';
@@ -8,24 +9,29 @@ import { momentAt, REVEAL, END } from './journeyTime';
 import { framing } from './webExplorer';
 import { expansionGuide } from './expansionGuide';
 
-const files = [0, 1, 2].map((part) =>
-  readFileSync('public/textures/web-volume-v1-' + String(part) + '.bin'),
+const files = [0, 1].map((part) =>
+  inflateSync(readFileSync('public/textures/web-volume-v2-' + String(part) + '.bin')),
 );
 const data = tracks(files);
-it('loads the three coordinates of each tracer in the same run at 12 epochs', () => {
+it('restores all 17 epochs and preserves every byte of the previous 12', () => {
   expect(createHash('sha256').update(new Uint8Array(data.buffer)).digest('hex')).toBe(
-    '437785740bb1dc4b00d8aa016e387fc5146202010f3bb80a1d27aaa557b24cff',
+    'a7e818e6987f476f7540b8c744c1046801b7cc8e0bd5931bd16cde7cbf1e838f',
   );
+  expect(
+    createHash('sha256')
+      .update(new Uint8Array(data.buffer, 5 * 4 * COUNT))
+      .digest('hex'),
+  ).toBe('437785740bb1dc4b00d8aa016e387fc5146202010f3bb80a1d27aaa557b24cff');
   for (const file of files)
-    expect(file.subarray(0, 64).toString()).toContain('HISTVOL1\0planck2018Cosmology\0camb2000');
-  expect(() => tracks(files.slice(0, 2))).toThrow('Invalid');
+    expect(file.subarray(0, 64).toString()).toContain('HISTVOL2\0planck2018Cosmology\0camb2000');
+  expect(() => tracks(files.slice(0, 1))).toThrow('Invalid');
   expect(() => tracks(files.toReversed())).toThrow('Invalid');
-  expect(() => tracks([new Uint8Array(2883648)])).toThrow('Invalid');
+  expect(() => tracks([new Uint8Array(64 + COUNT * 40)])).toThrow('Invalid');
   expect(data.byteLength).toBe(COUNT * 4 * FRAMES);
   expect(interval(0.01)).toEqual({ step: 0, fraction: 0 });
-  expect(interval(1)).toEqual({ step: 10, fraction: 1 });
+  expect(interval(1)).toEqual({ step: 15, fraction: 1 });
   for (let k = 0; k < FRAMES; k++) {
-    const { step, fraction } = interval(0.01 * 100 ** ((5 + k) / 16));
+    const { step, fraction } = interval(0.01 * 100 ** (k / 16));
     expect(step + fraction).toBeCloseTo(k, 8);
     const p = position(data, step, fraction, 30, new Vector3());
     const n = data.getUint32(4 * (k * COUNT + 30), true);
@@ -53,7 +59,7 @@ it('picks in perspective and follows a particle across rotation and time', () =>
   const early = frameAt(data, 0.07, pose, 2.2, 1);
   const late = frameAt(data, 1, pose, 2.2, 1);
   expect(late.pivot.distanceTo(early.pivot)).toBeGreaterThan(0.001);
-  expect(late.pivot).toEqual(position(data, 10, 1, id, new Vector3()));
+  expect(late.pivot).toEqual(position(data, 15, 1, id, new Vector3()));
   expect(frameAt(data, 1, pose, 2.2, 0).pivot.length()).toBe(0);
 });
 

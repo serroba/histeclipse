@@ -1,34 +1,24 @@
-import type { Pose } from './volumeTracks';
-
 interface Controls {
-  pose: Pose;
-  pause(): void;
-  redraw(): void;
+  orbit(dx: number, dy: number): void;
+  hold(active: boolean): void;
   zoom(factor: number): void;
   focus(x: number, y: number): void;
   reset: () => void;
 }
 
-function orbit(controls: Controls, dx: number, dy: number) {
-  const p = controls.pose;
-  p.yaw += dx;
-  p.pitch = Math.min(Math.PI / 2, Math.max(-Math.PI / 2, p.pitch + dy));
-  controls.redraw();
-}
-
 function keyboard(e: KeyboardEvent, controls: Controls) {
   const moves: Record<string, () => void> = {
     ArrowRight: () => {
-      orbit(controls, 0.12, 0);
+      controls.orbit(0.12, 0);
     },
     ArrowLeft: () => {
-      orbit(controls, -0.12, 0);
+      controls.orbit(-0.12, 0);
     },
     ArrowUp: () => {
-      orbit(controls, 0, -0.12);
+      controls.orbit(0, -0.12);
     },
     ArrowDown: () => {
-      orbit(controls, 0, 0.12);
+      controls.orbit(0, 0.12);
     },
     '+': () => {
       controls.zoom(1.25);
@@ -45,11 +35,10 @@ function keyboard(e: KeyboardEvent, controls: Controls) {
   if (!move || e.metaKey || e.ctrlKey || e.altKey) return;
   e.preventDefault();
   e.stopPropagation();
-  controls.pause();
   move();
 }
 
-export function bindVolume(canvas: HTMLCanvasElement, controls: Controls): void {
+export function bindVolume(canvas: HTMLElement, controls: Controls): void {
   const pointers = new Map<number, PointerEvent>();
   let start: PointerEvent | undefined;
   function span() {
@@ -58,8 +47,8 @@ export function bindVolume(canvas: HTMLCanvasElement, controls: Controls): void 
   }
   canvas.onpointerdown = (e) => {
     if (e.button !== 0) return;
-    controls.pause();
     canvas.setPointerCapture(e.pointerId);
+    if (pointers.size === 0) controls.hold(true);
     pointers.set(e.pointerId, e);
     start = pointers.size === 1 ? e : undefined;
   };
@@ -71,20 +60,18 @@ export function bindVolume(canvas: HTMLCanvasElement, controls: Controls): void 
     const old = span();
     pointers.set(e.pointerId, e);
     if (pointers.size > 1) controls.zoom(span() / old);
-    else orbit(controls, (e.clientX - last.clientX) * 0.006, (e.clientY - last.clientY) * 0.006);
+    else controls.orbit((e.clientX - last.clientX) * 0.006, (e.clientY - last.clientY) * 0.006);
   };
-  canvas.onpointerup = (e) => {
+  function release(e: PointerEvent) {
     if (!pointers.delete(e.pointerId)) return;
-    if (start) controls.focus(e.clientX, e.clientY);
+    if (start && e.type === 'pointerup') controls.focus(e.clientX, e.clientY);
     start = undefined;
-  };
-  canvas.onlostpointercapture = canvas.onpointercancel = (e: PointerEvent) => {
-    if (pointers.delete(e.pointerId)) start = undefined;
-  };
+    if (pointers.size === 0) controls.hold(false);
+  }
+  canvas.onpointerup = canvas.onlostpointercapture = canvas.onpointercancel = release;
   canvas.onwheel = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    controls.pause();
     controls.zoom(Math.exp(-e.deltaY * (e.deltaMode === 0 ? 0.002 : 0.035)));
   };
   canvas.onkeydown = (e) => {
