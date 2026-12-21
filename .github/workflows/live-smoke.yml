@@ -1,8 +1,7 @@
 name: Live smoke test
 
-# Runs the e2e suite against the public site. After every deploy (called from deploy.yml), only
-# the scenarios tagged @live: what production adds to the build CI already tested (#348). Daily,
-# to catch problems between releases, and on demand, the whole suite.
+# A deploy runs the production checks. Nightly regression also runs their
+# complement on localhost, covering all Playwright projects once (#1996).
 on:
   workflow_call:
     inputs:
@@ -29,22 +28,16 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # The whole suite runs in eight shards side by side; the @live scenarios in one. A scheduled or
-  # manual run has no inputs, so it runs everything. Four shards ran out of their 30 minutes most
-  # nights in December 2026 as the suite grew, and a shard cut off reports nothing.
   smoke:
-    name: Smoke test live site (${{ inputs.scope == 'live' && 'after deploy' || format('{0}/8', matrix.shard) }})
+    name: ${{ matrix.part == 'smoke' && 'Production smoke' || format('Local regression ({0}/8)', matrix.part) }}
     runs-on: ubuntu-latest
-    # Against the live site a shard of eight takes 12-26 minutes (CI's take 5): its data comes
-    # over the network, often from a cold edge, and Playwright splits by file, not by time. At 20
-    # a shard was cancelled and its failures never said (#1447); 40 lets each finish and report.
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        shard: ${{ fromJSON(inputs.scope == 'live' && '[1]' || '[1, 2, 3, 4, 5, 6, 7, 8]') }}
+        part: ${{ fromJSON(inputs.scope == 'live' && '["smoke"]' || '["smoke","1","2","3","4","5","6","7","8"]') }}
     env:
-      BASE_URL: https://histeclipse.limits.world/
+      PART: ${{ matrix.part }}
       EXPECTED_VERSION: ${{ inputs.expected-version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -56,8 +49,15 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - if: matrix.part != 'smoke'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: public/models/*/onnx
+          key: models-${{ hashFiles('models.lock.json') }}
       - name: Wait until the new release is publicly served
-        if: env.EXPECTED_VERSION != ''
+        if: matrix.part == 'smoke' && env.EXPECTED_VERSION != ''
+        env:
+          BASE_URL: https://histeclipse.limits.world/
         run: |
           for _ in $(seq 1 60); do
             if curl -fsS "$BASE_URL" | grep -q "content=\"$EXPECTED_VERSION\""; then
@@ -79,20 +79,16 @@ jobs:
       # The runner's image has Chromium's system libraries; --with-deps only added fonts.
       - if: steps.browsers.outputs.cache-hit != 'true'
         run: pnpm exec playwright install chromium
-      - if: inputs.scope == 'live'
-        run: pnpm test:e2e --grep @live --project desktop --project mobile
-      - if: inputs.scope != 'live'
-        # Stop five minutes before the job's limit, so a slow shard still writes what it found:
-        # the tests it had no time for are listed as not run, rather than the shard saying nothing.
-        run: pnpm test:e2e --shard="$SHARD/8" --global-timeout=2100000
-        env:
-          SHARD: ${{ matrix.shard }}
-          E2E_JSON: test-results/results-${{ matrix.shard }}.json
-      # What each shard found, for the report below, whether it passed or not.
+      - name: Run browser scenarios
+        run: python3 -B .github/scripts/browser_suite.py
+      - name: Verify complete nightly coverage
+        if: matrix.part == '1'
+        run: python3 -B .github/scripts/browser_suite.py --verify
+      # One report per local shard and one for the real host, even on a failing night.
       - if: ${{ !cancelled() && inputs.scope != 'live' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: results-live-${{ matrix.shard }}
+          name: results-live-${{ matrix.part }}
           path: test-results/results-*.json
           retention-days: 14
           if-no-files-found: warn
@@ -100,14 +96,14 @@ jobs:
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: timings-live-${{ matrix.shard }}
+          name: timings-live-${{ matrix.part }}
           path: test-results/timings.*
           retention-days: 30
           if-no-files-found: warn
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-report-live-${{ matrix.shard }}
+          name: playwright-report-live-${{ matrix.part }}
           path: |
             playwright-report/
             test-results/
@@ -138,9 +134,14 @@ jobs:
           RESULT: ${{ needs.smoke.result }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          title="The nightly run against the live site failed"
+          title="The nightly browser suite failed"
+          legacy="The nightly run against the live site failed"
           number=$(gh issue list --state open --search "\"$title\" in:title" --json number,title \
             --jq "map(select(.title == \"$title\")) | first | .number // empty")
+          if [ -z "$number" ]; then
+            number=$(gh issue list --state open --search "\"$legacy\" in:title" --json number,title \
+              --jq "map(select(.title == \"$legacy\")) | first | .number // empty")
+          fi
           shards=$(find results -name "results-*.json" 2>/dev/null | wc -l)
           # Each test that ended unexpected (failed on every retry), as "project › file:line › title".
           failed=$(jq -r '[.. | objects | select(has("specs")) | .specs[] | . as $spec | .tests[]
@@ -154,7 +155,7 @@ jobs:
             exit 0
           fi
           {
-            echo "The nightly run of the whole suite against https://histeclipse.limits.world/ did not pass ([run]($RUN_URL))."
+            echo "The nightly browser suite (eight localhost shards and one production smoke job) did not pass ([run]($RUN_URL))."
             echo
             if [ -n "$failed" ]; then
               echo "Failed on every retry:"
@@ -164,12 +165,12 @@ jobs:
               echo "No test is listed as failed."
             fi
             echo
-            echo "Shards that reported: $shards of 8. One that did not finish (its time ran out, or it was cancelled) reports nothing; see the run."
+            echo "Jobs that reported: $shards of 9. One that did not finish (its time ran out, or it was cancelled) reports nothing; see the run."
             echo
             echo "Updated each night, closed when a night is green (#1447)."
           } > body.md
           if [ -n "$number" ]; then
-            gh issue edit "$number" --body-file body.md
+            gh issue edit "$number" --title "$title" --body-file body.md
           else
             gh issue create --title "$title" --body-file body.md
           fi
