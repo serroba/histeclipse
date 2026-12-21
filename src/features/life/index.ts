@@ -252,11 +252,10 @@ function finderOf(hub: Hub): LifeFinder {
         hub.picked = null;
         beginComparison(hub.context, hub.ended, preset);
       },
-      openTree(view) {
+      openFossilTree() {
         deepTime.step();
         const lineages = { depth: true, group: 'dinosaurs', pick: 38613, at: 70.5 } as const;
-        if (view === 'fossils') store.set((state) => ({ ...state, lineages }));
-        else store.set((state) => ({ ...state, tree: 'all' }));
+        store.set((state) => ({ ...state, lineages }));
       },
       // A story of its own: no animal's told beside it, nor another story, its layer on, played
       // from its start (#1612).

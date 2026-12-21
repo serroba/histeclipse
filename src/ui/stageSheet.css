@@ -1,6 +1,4 @@
-/* A wide sheet with a 3D view (phoria2) and its legend: the tree of life (#300), the impacts'
- * paths through time (#304) and life through time (#358), each importing this file (#382). The
- * tree adds its picked taxon's trail of links. */
+/* Shared by impacts through time (#304) and Life through time (#358). */
 .famous-dialog.stage-sheet {
   /* Above Layers, which can open it. */
   z-index: 4;

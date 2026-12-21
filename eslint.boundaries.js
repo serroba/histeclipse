@@ -118,7 +118,6 @@ export const FUNCTION_LIMITS = {
   'features/temperature/temperatureLayer.ts': 1,
   'features/texts/searchPanel.ts': 1,
   'features/treeOfLife/lineagesSheet.ts': 1,
-  'features/treeOfLife/treeSheet.ts': 1,
   'features/years/index.ts': 1,
   'features/years/radiocarbonStrip.ts': 1,
   'globe/impactAnimation.ts': 1,

@@ -47,7 +47,6 @@ function fakeContext(
   const cards: MarkerCardContent[] = [];
   const refresh = vi.fn();
   const notify = vi.fn();
-  const openTree = vi.fn();
   const change = vi.fn();
   const openAnchor = vi.fn();
   const play = vi.fn();
@@ -80,7 +79,6 @@ function fakeContext(
       show: (card: MarkerCardContent) => cards.push(card),
       open: () => options.cardOpen ?? true,
     },
-    tree: { openTree },
     settledLand: { setSettled: (input: unknown) => settled.push(input) },
     change,
     anchors: { open: openAnchor },
@@ -95,7 +93,6 @@ function fakeContext(
     cards,
     refresh,
     notify,
-    openTree,
     change,
     openAnchor,
     play,
@@ -214,8 +211,8 @@ describe('the humans as a feature', () => {
     expect(settled.at(-1)).toMatchObject({ scenario: 'a', ka: 60 });
   });
 
-  it('opens a find’s card, again with its picture, and leads to its species on the tree', async () => {
-    const { context, cards, refresh, openTree } = fakeContext();
+  it('opens a find’s card, again with its picture', async () => {
+    const { context, cards, refresh } = fakeContext();
     const shown = await loaded(context, refresh);
     const id = claims.claims.find((each) => 'species' in each)?.id;
     if (id === undefined) throw new Error('no find with a species');
@@ -225,8 +222,6 @@ describe('the humans as a feature', () => {
     await vi.waitFor(() => {
       expect(cards).toHaveLength(2);
     });
-    cards.at(-1)?.action?.run();
-    expect(openTree).toHaveBeenCalledTimes(1);
     shown.pick?.('no-such-find');
     expect(cards).toHaveLength(2);
   });
@@ -294,14 +289,6 @@ describe('the humans as a feature', () => {
     expect(ask(on).dated).toBe('u-th');
   });
 
-  it('offers our species on the tree of life from its row in the Layers panel', () => {
-    const { context, openTree } = fakeContext();
-    const action = humansFeature.mount(context, context).action?.();
-    expect(action?.label).toBe('Our species on the tree of life');
-    action?.run();
-    expect(openTree).toHaveBeenCalledTimes(1);
-  });
-
   it('leads from a find to the dispersal models and to ancient DNA where it was found (#731)', async () => {
     const { context, cards, refresh, change, openAnchor } = fakeContext();
     const shown = await loaded(context, refresh);
@@ -342,7 +329,7 @@ describe('the humans as a feature', () => {
   });
 
   it('lists the species marked, each opening its own card, as a find’s card does (#1034)', async () => {
-    const { context, cards, refresh, openTree } = fakeContext();
+    const { context, cards, refresh } = fakeContext();
     const shown = await loaded(context, refresh);
     const blocks = shown.deep?.(on, ICE)?.note ?? [];
     const legend = blocks.flatMap((block) =>
@@ -358,8 +345,6 @@ describe('the humans as a feature', () => {
     await vi.waitFor(() => {
       expect(cards.at(-1)?.title).toBe('Modern humans (Homo sapiens)');
     });
-    cards.at(-1)?.action?.run();
-    expect(openTree).toHaveBeenCalledTimes(1);
     // From a find, the step to its species opens the same card.
     shown.pick?.('jebel-irhoud');
     ownSteps(cards.at(-1))[0]?.run();
@@ -413,19 +398,6 @@ describe('the humans as a feature', () => {
     await vi.waitFor(() => {
       expect(notify).toHaveBeenCalledWith('Could not load the routes: offline');
     });
-  });
-
-  it('leads a species the tree lacks to the genus Homo, or nowhere if the tree lacks that too', async () => {
-    const { context, cards, refresh, openTree } = fakeContext();
-    const shown = await loaded(context, refresh);
-    const erectus = claims.claims.find((each) => each.species === 'erectus');
-    if (erectus === undefined) throw new Error('no H. erectus find');
-    shown.pick?.(erectus.id);
-    cards.at(-1)?.action?.run();
-    const pick = openTree.mock.calls.at(-1)?.[0] as (tree: unknown) => number | undefined;
-    const tree = (names: string[]) => ({ name: names, ours: { humans: { sapiens: 9 } } });
-    expect(pick(tree(['Life', 'Homo']))).toBe(1);
-    expect(pick(tree(['Life']))).toBeUndefined();
   });
 
   it('plays the human story: Humans and a model on, facing Africa, from 315,000 years ago (#177)', async () => {

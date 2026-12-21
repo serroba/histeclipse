@@ -2,7 +2,7 @@
  * Fossils through deep time (PBDB) on the feature contract (#380): on the 540 Myr span, the finds
  * of four groups of animals and three of plants where they lay then, a count to tap in each cell; their chip and note
  * in the deep-time bar; each cell's card, with its genera's pictures once they load, and a way to
- * the tree of life through time.
+ * the fossil lineages through time.
  */
 
 import { openAustralianMuseums } from '../../ui/australianMuseums';
@@ -59,21 +59,7 @@ function note(at: FossilsAt, nearest: { ma: number; go: () => void } | null): De
 function routes(context: FeatureContext<'cards' | 'tree'>, cell: FossilCell) {
   const genus = cell.genera[0]?.[0],
     group = cell.group;
-  if (!isLineageGroup(group)) {
-    return {
-      action: {
-        label: 'Land plants on the classification tree (undated)',
-        run: () => {
-          context.tree.openTree((tree) => {
-            const index = tree.name.indexOf('Embryophyta');
-            return index < 0 ? undefined : index;
-          });
-        },
-      },
-      more: [],
-    };
-  }
-  if (genus === undefined) return { more: [] };
+  if (!isLineageGroup(group) || genus === undefined) return { more: [] };
   const catalogue = {
     label: genus + ' on the tree through time',
     run: () => {

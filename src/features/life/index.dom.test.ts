@@ -957,18 +957,13 @@ describe('The apes before Homo the finder offers (#1786)', () => {
   });
 });
 
-it('opens the whole tree from Life and closes the catalogue', () => {
-  const { part, store, one } = mount({}, false, [FEATHERS_STORY]);
-  part.button.click();
-  one('.life-browse [aria-label="Tree of life"]')?.click();
-  expect(store.get().tree).toBe('all');
-  expect(one('.life-finder[open]')).toBeNull();
-});
-
 it('opens the 3D fossil family directly from Life', () => {
-  const { part, store, one } = mount({}, false, [FEATHERS_STORY]);
+  const { part, store, one, all } = mount({}, false, [FEATHERS_STORY]);
   part.button.click();
-  one('.life-browse button:last-of-type')?.click();
+  expect(one('.life-browse [aria-label="Tree of life"]')).toBeNull();
+  all('.life-browse button')
+    .find((button) => button.textContent === '3D fossil tree')
+    ?.click();
   expect(store.get().lineages).toEqual({ group: 'dinosaurs', pick: 38613, at: 70.5, depth: true });
   expect(one('.life-finder[open]')).toBeNull();
 });

@@ -77,7 +77,7 @@ describe('hereVersion', () => {
 describe('whyMoment', () => {
   it("says the period's evidence for deep time's map, and nothing else", () => {
     expect(whyMoment('deep-evidence', base)).toBeNull();
-    expect(whyMoment('tree', { ...base, ma: 150 })).toBeNull();
+    expect(whyMoment('lineages', { ...base, ma: 150 })).toBeNull();
     const jurassic = whyMoment('deep-evidence', { ...base, ma: 150 });
     expect(jurassic?.title).toBe('Then: the Jurassic');
     expect(jurassic?.lines).toHaveLength(2);

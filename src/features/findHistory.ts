@@ -60,7 +60,7 @@ export function findRoutes(
       const { ma } = store.get();
       if (ma === null || ma > 540) return;
       rememberFind(history, pick);
-      store.set((state) => ({ ...state, tree: null, lineages: { group, pick: pbdb, at: ma } }));
+      store.set((state) => ({ ...state, lineages: { group, pick: pbdb, at: ma } }));
     },
     cross(journey) {
       crossFind(history, opener, select, journey);

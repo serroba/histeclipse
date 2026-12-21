@@ -60,7 +60,6 @@ it('enters the closest matching site only once and releases the lens on changing
   entry.render({ ...marked, mode: 'sky' });
   expect(view.clear).toHaveBeenCalledOnce();
   expect(entry.key({ ...base, finds })).toBeNull();
-  expect(entry.key({ ...marked, tree: 'all' })).toBeNull();
   expect(entry.key({ ...marked, lineages: { group: 'dinosaurs', pick: null } })).toBeNull();
   expect(entry.key({ ...marked, deepScale: 'ice' })).toBeNull();
   expect(entry.key({ ...marked, focus: 'moon' })).toBeNull();

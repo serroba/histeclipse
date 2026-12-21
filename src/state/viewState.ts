@@ -37,7 +37,6 @@ export {
   type CratersShape,
   type CratersView,
   type LineagesView,
-  type TreeView,
 } from './slices/sheets';
 
 export {

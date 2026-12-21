@@ -25,7 +25,6 @@ import type { LineageGroup, Lineages } from '../data/lineages';
 import type { Co2Archive } from '../data/co2Archive';
 import type { PlateMaskIndex } from '../data/plateMasks';
 import type { DeepTimeView } from '../ui/deepTimeBar';
-import type { TreeOfLife } from '../data/treeOfLife';
 import type { DeepChip, DeepChipView } from '../ui/deepChips';
 import type { FindJourney } from './findCrossings';
 import type { MarkerCardContent } from '../ui/markerCard';
@@ -123,11 +122,10 @@ export interface Capabilities {
   readonly timeline: Timeline;
   /** The rail's own buttons for what is far from Earth. */
   readonly zoomRail: ZoomRail;
-  /** The tree of life: open it through time at a genus (#358), or at the node `pick` finds. */
+  /** Fossil lineages through time, by group or genus (#358). */
   readonly tree: {
     loadGroup(group: LineageGroup): Promise<Lineages>;
     openLineages(group: LineageGroup, genus: string): void;
-    openTree(pick: (tree: TreeOfLife) => number | undefined): void;
   };
   /** A dispersal model's settled land, shaded on Earth. */
   readonly settledLand: Pick<Globe, 'setSettled'>;

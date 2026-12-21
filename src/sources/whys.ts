@@ -75,7 +75,6 @@ import spacecraft from './whys/spacecraft.json' with { type: 'json' };
 import sun from './whys/sun.json' with { type: 'json' };
 import telescopes from './whys/telescopes.json' with { type: 'json' };
 import temperature from './whys/temperature.json' with { type: 'json' };
-import tree from './whys/tree.json' with { type: 'json' };
 import volcanoes from './whys/volcanoes.json' with { type: 'json' };
 import warming from './whys/warming.json' with { type: 'json' };
 import futures from './whys/futures.json' with { type: 'json' };
@@ -118,7 +117,6 @@ export const WHYS_CONTENT = {
   plates,
   humans,
   air,
-  tree,
   fossils,
   lineages,
   life,

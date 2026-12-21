@@ -18,7 +18,7 @@ const capabilities = {
   cards: { show: vi.fn(), open: () => false },
   anchors: { open: vi.fn() },
   timeline: { travelling: () => false },
-  tree: { openLineages: vi.fn(), openTree: vi.fn() },
+  tree: { openLineages: vi.fn() },
 } as unknown as Capabilities;
 
 describe('a feature and what it asks for', () => {

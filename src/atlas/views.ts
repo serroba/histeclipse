@@ -18,24 +18,6 @@ export function highlight(pin: RecordPin | undefined): void {
   }
 }
 
-function openTree(store: Store<ViewState>): void {
-  store.set((state) => {
-    const { finds, ma } = state;
-    if (finds && ma !== null)
-      return {
-        ...state,
-        tree: null,
-        lineages: {
-          group: finds.group,
-          pick: finds.pbdb,
-          at: ma,
-          ...(finds.site === undefined ? {} : { site: finds.site }),
-        },
-      };
-    return { ...state, tree: 'all', lineages: null };
-  });
-}
-
 function zoomTools(dialog: HTMLDialogElement, map: Surface, earth: Earth, store: Store<ViewState>) {
   function zoom(factor: number): void {
     if (dialog.dataset['view'] === 'globe') earth.zoomTo(store.get().camera.distance / factor);
@@ -68,7 +50,35 @@ function zoomTools(dialog: HTMLDialogElement, map: Surface, earth: Earth, store:
     ),
   );
 }
-function viewHeader(round: HTMLElement, flat: HTMLElement, tree: HTMLElement, close: HTMLElement) {
+
+function lineageButton(dialog: HTMLDialogElement, store: Store<ViewState>, time: Clock) {
+  return action(
+    'Life through time',
+    () => {
+      const { finds, ma } = store.get();
+      if (!finds || ma === null) return;
+      time.stopPlay();
+      dialog.close();
+      store.set((state) => ({
+        ...state,
+        lineages: {
+          group: finds.group,
+          pick: finds.pbdb,
+          at: ma,
+          ...(finds.site === undefined ? {} : { site: finds.site }),
+        },
+      }));
+    },
+    'Lineage',
+  );
+}
+
+function viewHeader(
+  round: HTMLElement,
+  flat: HTMLElement,
+  lineage: HTMLElement,
+  close: HTMLElement,
+) {
   return element(
     'header',
     {},
@@ -78,7 +88,7 @@ function viewHeader(round: HTMLElement, flat: HTMLElement, tree: HTMLElement, cl
       round,
       flat,
     ),
-    tree,
+    lineage,
     close,
   );
 }
@@ -89,7 +99,7 @@ export function views(
   store: Store<ViewState>,
   time: Clock,
   current: () => RecordPin | undefined,
-): { toolbar: HTMLElement; tools: HTMLElement; reveal: () => void } {
+): { toolbar: HTMLElement; tools: HTMLElement; lineage: HTMLButtonElement; reveal: () => void } {
   const flat = action(
     '2D map',
     () => {
@@ -129,15 +139,7 @@ export function views(
     round.setAttribute('aria-pressed', String(globe));
     flat.setAttribute('aria-pressed', String(!globe));
   }
-  const tree = action(
-    'Tree of life',
-    () => {
-      time.stopPlay();
-      dialog.close();
-      openTree(store);
-    },
-    'Tree',
-  );
+  const lineage = lineageButton(dialog, store, time);
   const close = action(
     'Close explorer',
     () => {
@@ -145,7 +147,7 @@ export function views(
     },
     '×',
   );
-  const toolbar = viewHeader(round, flat, tree, close);
+  const toolbar = viewHeader(round, flat, lineage, close);
   const tools = zoomTools(dialog, map, earth, store);
   mode(false);
   dialog.addEventListener('close', () => {
@@ -155,5 +157,5 @@ export function views(
     if (dialog.dataset['view'] === 'map') earth.setCamera(map.camera(), 'instant');
     mode(false);
   });
-  return { toolbar, tools, reveal };
+  return { toolbar, tools, lineage, reveal };
 }

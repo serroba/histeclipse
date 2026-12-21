@@ -142,7 +142,6 @@ describe('the slices together', () => {
     const open = {
       ...SHEETS_DEFAULTS,
       why: 'all' as const,
-      tree: { ott: 770315 },
       craters: { id: 12 },
       cratersIn: 'box' as const,
       lineages: { group: 'dinosaurs' as const, pick: 38613 },
@@ -150,7 +149,7 @@ describe('the slices together', () => {
     };
     const query = written(SHEETS_PARAMS, open);
     expect(query).toBe(
-      'why=all&tree=ott770315&craters=12&cratersin=box&lineages=dinosaurs%3A38613&boundaries=safe',
+      'why=all&craters=12&cratersin=box&lineages=dinosaurs%3A38613&boundaries=safe',
     );
     expect(readSlice(SHEETS_PARAMS, SHEETS_DEFAULTS, readerOf(query))).toEqual(open);
     expect(written(SHEETS_PARAMS, SHEETS_DEFAULTS)).toBe('');

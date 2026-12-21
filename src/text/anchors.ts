@@ -63,7 +63,6 @@ const PLACED = [
   'ma',
   'scale',
   'why',
-  'tree',
   'craters',
   'lineages',
   'light',

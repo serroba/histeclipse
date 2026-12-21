@@ -62,7 +62,6 @@ export const UNTESTED = [
   'src/features/treeOfLife/lineagesMap.ts',
   'src/features/treeOfLife/lineagesSheet.ts',
   'src/features/treeOfLife/lineagesTree.ts',
-  'src/features/treeOfLife/treeSheet.ts',
   'src/features/volcanoes/volcanoLayer.ts',
   'src/features/whyHere/sources.ts',
   'src/features/years/index.ts',

@@ -182,8 +182,6 @@
     "[desktop] › timeLadder.spec.ts › the moment marked moves with the time shown: a core in 1980 is within reach of lead-210 (#1486) @acceptance": 7.1,
     "[desktop] › timeLadder.spec.ts › the time ladder marks the moment shown, and a bar opens its clock (#1486) @acceptance": 9.2,
     "[desktop] › timelineScale.spec.ts › flying out, the date goes with Earth, the universe’s age shows among the galaxies, and back at Earth the date is whole again (#1916) @acceptance @mobile": 11.3,
-    "[desktop] › tree.spec.ts › a fossil genus on the tree leads to where it was found, ringed on the globe (#309) @acceptance": 9.5,
-    "[desktop] › tree.spec.ts › tree navigation follows our species to mammals and back to the globe @acceptance": 9.0,
     "[desktop] › treeRings.spec.ts › tree rings open from the time ladder, tell the Vikings’ year, and crossdate a beam (#1491) @acceptance": 9.3,
     "[desktop] › trees.spec.ts › the Trees layer marks Wuda’s forest buried in ash, and its card quotes the paper @acceptance": 9.7,
     "[desktop] › universe.spec.ts › distant galaxies load separately and recover without reloading Earth @mobile @acceptance": 4.5,

@@ -32,7 +32,6 @@ function fakeContext(
   const refresh = vi.fn();
   const notify = vi.fn();
   const openLineages = vi.fn();
-  const openTree = vi.fn();
   const change = vi.fn();
   let records: RecordPin[] = [];
   const atlas = {
@@ -64,7 +63,7 @@ function fakeContext(
       show: (card: MarkerCardContent) => cards.push(card),
       open: () => true,
     },
-    tree: { openLineages, openTree, loadGroup: () => Promise.resolve(parseLineages(dinosaurs)) },
+    tree: { openLineages, loadGroup: () => Promise.resolve(parseLineages(dinosaurs)) },
     change,
     refresh,
   } as unknown as FeatureContext<Capability>;
@@ -78,7 +77,6 @@ function fakeContext(
     refresh,
     notify,
     openLineages,
-    openTree,
     change,
   };
 }
@@ -141,7 +139,7 @@ describe('the fossils as a feature', () => {
     expect(cells.length).toBeGreaterThan(0);
   });
 
-  it('opens a cell’s card, again with its pictures, and leads to the tree of life', async () => {
+  it('opens a cell’s card, again with its pictures, and leads to its lineage through time', async () => {
     const { context, drawn, cards, refresh, openLineages, change } = fakeContext();
     const shown = fossilsFeature.mount(context, context);
     shown.deep?.(on, JURASSIC);
@@ -275,8 +273,8 @@ describe('the fossils as a feature', () => {
     expect(text(none?.note)).toMatch(/Show every fossil$/);
   });
 
-  it('offers plants the undated classification tree, and says its finds include spores and pollen (#1522)', async () => {
-    const { context, drawn, cards, refresh, openTree } = fakeContext();
+  it('explains spores and pollen without offering a tree for plants (#1522)', async () => {
+    const { context, drawn, cards, refresh } = fakeContext();
     const shown = fossilsFeature.mount(context, context);
     shown.deep?.(on, JURASSIC);
     await vi.waitFor(() => {
@@ -288,12 +286,7 @@ describe('the fossils as a feature', () => {
     ).find(({ group }) => group === 'seed-plants');
     if (cell === undefined) throw new Error('no seed-plant cell in the Jurassic');
     shown.pick?.(`${cell.group}:${String(cell.latitude)}:${String(cell.longitude)}`);
-    expect(cards[0]?.action?.label).toContain('classification tree (undated)');
-    cards[0]?.action?.run();
-    expect(openTree).toHaveBeenCalledOnce();
-    const lookup = openTree.mock.calls[0]?.[0] as (tree: { name: string[] }) => number | undefined;
-    expect(lookup({ name: ['Life', 'Embryophyta'] })).toBe(1);
-    expect(lookup({ name: ['Life'] })).toBeUndefined();
+    expect(cards[0]?.action).toBeUndefined();
     expect(cards[0]?.note).toMatch(/spores and pollen/);
   });
 

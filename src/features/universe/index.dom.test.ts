@@ -61,7 +61,6 @@ it('waits for the Space entry and compares measured and inferred quantities on a
     search: { open: vi.fn() },
     famous: document.createElement('button'),
     animals: { button: document.createElement('button'), storyLayers: [] },
-    tree: { openTreeAt: vi.fn() },
   });
   document.body.append(part.button, ...part.dialogs);
   part.button.click();

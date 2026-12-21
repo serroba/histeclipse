@@ -18,7 +18,6 @@ describe('Explore on the page', () => {
       search: { open },
       famous: document.createElement('button'),
       animals: { button: document.createElement('button'), storyLayers: ['feathers'] },
-      tree: { openTreeAt: vi.fn() },
     });
     document.body.append(part.button, part.dialog);
     part.button.click();
@@ -49,7 +48,6 @@ describe('Explore on the page', () => {
       search: { open: vi.fn() },
       famous: document.createElement('button'),
       animals: { button: document.createElement('button'), storyLayers: ['feathers'] },
-      tree: { openTreeAt: vi.fn() },
     });
     document.body.replaceChildren(part.context);
     part.show({ ...defaultViewState(new Date()), explore: 'human-origins' });
@@ -75,7 +73,6 @@ describe('Explore on the page', () => {
       search: { open: vi.fn() },
       famous: document.createElement('button'),
       animals: { button: document.createElement('button'), storyLayers: ['feathers'] },
-      tree: { openTreeAt: vi.fn() },
     });
     document.body.replaceChildren(part.context);
     part.show({ ...defaultViewState(new Date()), explore: 'eclipse-of-thales', ma: 150 });
@@ -106,7 +103,6 @@ describe('Explore on the page', () => {
       search: { open: vi.fn() },
       famous,
       animals: { button: document.createElement('button'), storyLayers: ['feathers'] },
-      tree: { openTreeAt: vi.fn() },
     });
     document.body.replaceChildren(part.button, ...part.dialogs);
     part.button.click();
@@ -127,7 +123,6 @@ describe('Explore on the page', () => {
       search: { open: vi.fn() },
       famous: document.createElement('button'),
       animals: { button: document.createElement('button'), storyLayers: ['feathers'] },
-      tree: { openTreeAt: vi.fn() },
     });
     document.body.replaceChildren(part.button, ...part.dialogs);
     part.button.click();
@@ -157,33 +152,12 @@ describe('Explore on the page', () => {
       search: { open: vi.fn() },
       famous: document.createElement('button'),
       animals: { button: animals, storyLayers: [] },
-      tree: { openTreeAt: vi.fn() },
     });
     document.body.replaceChildren(part.button, ...part.dialogs);
     part.button.click();
     document.querySelector<HTMLButtonElement>('#explore-tab-life')?.click();
+    expect(document.querySelector('[data-destination="tree-of-life"]')).toBeNull();
     document.querySelector<HTMLButtonElement>('[data-destination="animal-story"]')?.click();
     expect(found).toHaveBeenCalledOnce();
-  });
-
-  it('Given Life, Then the tree of life is listed, and picking it opens the whole tree', () => {
-    const openTreeAt = vi.fn();
-    const part = mountExplore({
-      insideEarth: vi.fn(),
-      pick: vi.fn(),
-      exoplanets: vi.fn(),
-      cosmos: vi.fn(),
-      investigation: vi.fn(),
-      opener: { anchor: vi.fn(), query: vi.fn() },
-      search: { open: vi.fn() },
-      famous: document.createElement('button'),
-      animals: { button: document.createElement('button'), storyLayers: ['feathers'] },
-      tree: { openTreeAt },
-    });
-    document.body.replaceChildren(part.button, ...part.dialogs);
-    part.button.click();
-    document.querySelector<HTMLButtonElement>('#explore-tab-life')?.click();
-    document.querySelector<HTMLButtonElement>('[data-destination="tree-of-life"]')?.click();
-    expect(openTreeAt).toHaveBeenCalledOnce();
   });
 });

@@ -1,45 +1,27 @@
+/** Life through time (#358) loads its sheet and fossil groups on demand. */
 import { fossilEntry, type EntryGlobe } from './fossilEntry';
 import { earthLife, type Handoff } from './perspective';
-/**
- * The tree of life (#300) and life through time (#358), as a part of the page (#443): their two
- * sheets, each loaded the first time it is asked for, data and code alike (#220), and the ways
- * other parts open them at a taxon or at a genus.
- */
 
-import {
-  isGenus,
-  loadLineages,
-  type LineageGroup,
-  type Lineages,
-  type Place,
-} from '../../data/lineages';
-import { oldestFinds } from '../../data/fossilFinds';
-import type { FossilFinds, LineagesView, TreeView } from '../../state/viewState';
-import { loadTreeOfLife, type TreeOfLife } from '../../data/treeOfLife';
+import { loadLineages, type LineageGroup, type Lineages, type Place } from '../../data/lineages';
+import type { FossilFinds, LineagesView } from '../../state/viewState';
 import { lazySheet, type LazySheet } from '../../ui/lazySheet';
 import { errorMessage } from '../../util/errors';
 import type { MountedPart, PartContext } from '../part';
-
-/** Finds a node of the tree, or none for the whole tree. */
-type TreePick = (tree: TreeOfLife) => number | undefined;
 
 export interface TreeOfLifePart extends MountedPart {
   readonly perspective: HTMLElement;
   readonly loadGroup: (group: LineageGroup) => Promise<Lineages>;
   readonly unfold: (group: LineageGroup, genus: string, where: Place) => void;
-  /** Open the tree at the node `pick` finds in it, or the whole tree when it finds none. */
-  readonly openTreeAt: (pick: TreePick) => void;
   /** Open a group's lines with a genus picked out by name, or the group if it has none such. */
   readonly openLineagesAt: (group: LineageGroup, genus: string) => void;
 }
 
-/** The ways to a genus from the sheets (#309): its finds on the globe, or its line through time. */
+/** The ways to a genus (#309): its finds on the globe, or its line through time. */
 function genusWays(
   context: PartContext,
   loadGroupLineages: (group: LineageGroup) => Promise<Lineages>,
 ): {
   readonly goToFinds: (ma: number, where: Place | null, finds: FossilFinds) => void;
-  readonly openFindsAt: (group: LineageGroup, genus: string) => void;
   readonly openLineagesAt: (group: LineageGroup, genus: string) => void;
 } {
   const { store } = context;
@@ -48,25 +30,6 @@ function genusWays(
   function goToFinds(ma: number, where: Place | null, finds: FossilFinds): void {
     context.goToDeepTime(ma, 'fossils', where ?? store.get().camera.target);
     store.set((state) => ({ ...state, finds }));
-  }
-
-  /** A genus's finds on the globe, from its first appearance, the tree of life closed (#309). */
-  function openFindsAt(group: LineageGroup, genus: string): void {
-    loadGroupLineages(group).then(
-      (lineages) => {
-        const node = lineages.nodes.find((each) => each.name === genus && isGenus(each));
-        const start = node === undefined ? null : oldestFinds(node.track);
-        if (node === undefined || start === null) {
-          context.notify(`${genus} has no placed finds in the lines through time.`);
-          return;
-        }
-        store.set((state) => ({ ...state, tree: null }));
-        goToFinds(start.ma, start, { group, pbdb: node.pbdb });
-      },
-      (error: unknown) => {
-        context.notify(`Could not load the genera’s finds: ${errorMessage(error)}`);
-      },
-    );
   }
 
   function openLineagesAt(group: LineageGroup, genus: string): void {
@@ -79,7 +42,6 @@ function genusWays(
           );
         store.set((state) => ({
           ...state,
-          tree: null,
           lineages: {
             group,
             pick,
@@ -93,7 +55,7 @@ function genusWays(
     );
   }
 
-  return { goToFinds, openFindsAt, openLineagesAt };
+  return { goToFinds, openLineagesAt };
 }
 
 /** Life through time's sheet, its code loaded the first time it shows (#220). */
@@ -160,42 +122,11 @@ export function mountTreeOfLife(
   playback: Playback = () => undefined,
   globe?: EntryGlobe,
 ): TreeOfLifePart {
-  const { store } = context;
-  const { loadTree, loadGroupLineages } = treeLoaders(context);
-  const { goToFinds, openFindsAt, openLineagesAt } = genusWays(context, loadGroupLineages);
+  const loadGroupLineages = groupLoader(context);
+  const { goToFinds, openLineagesAt } = genusWays(context, loadGroupLineages);
   const failed = (error: unknown): void => {
     context.notify(`Could not load the sheet: ${errorMessage(error)}`);
   };
-  const treeSheet = lazySheet<TreeView>(
-    () =>
-      import('./treeSheet').then(({ createTreeSheet }) =>
-        createTreeSheet(
-          (tree) => {
-            store.set((state) => ({ ...state, tree }));
-          },
-          loadTree,
-          context.why('tree', 'Tree of life'),
-          (to, group, genus) => {
-            if (to === 'time') openLineagesAt(group, genus);
-            else openFindsAt(group, genus);
-          },
-        ),
-      ),
-    failed,
-  );
-  function openTreeAt(pick: TreePick): void {
-    loadTree().then(
-      (tree) => {
-        const node = pick(tree);
-        const ott = node === undefined ? undefined : tree.ott[node];
-        store.set((state) => ({ ...state, tree: ott === undefined ? 'all' : { ott } }));
-      },
-      (error: unknown) => {
-        context.notify(`Could not load the tree of life: ${errorMessage(error)}`);
-      },
-    );
-  }
-
   const entry = fossilEntry(context, globe, loadGroupLineages, () => playback()?.hold());
   const handoff = earthLife(context, globe?.zoomTo.bind(globe), entry.resume);
   const lineagesSheet = lazyLineagesSheet(
@@ -213,7 +144,6 @@ export function mountTreeOfLife(
     loadGroup: loadGroupLineages,
     unfold: entry.unfold,
     watches: (state) => [
-      state.tree,
       state.lineages,
       state.ma === null,
       state.ma !== null && state.ma > 540,
@@ -222,33 +152,22 @@ export function mountTreeOfLife(
       state.finds,
       entry.key(state),
     ],
-    elements: [treeSheet.element, lineagesSheet.element, entry.root],
+    elements: [lineagesSheet.element, entry.root],
     render(state) {
       handoff.render(state);
       entry.render(state);
-      treeSheet.show(state.tree);
       const view = state.lineages;
       const moving = view !== null && !open && playback()?.hold() === true;
       open = view !== null;
       lineagesSheet.show(moving && view.at !== undefined ? { ...view, resume: true } : view);
     },
-    openTreeAt,
     openLineagesAt,
   };
 }
 
-function treeLoaders({ base, fetchJson }: PartContext) {
-  let treeOfLife: Promise<TreeOfLife> | null = null;
-  const loadTree = (): Promise<TreeOfLife> => {
-    treeOfLife ??= loadTreeOfLife(`${base}data/tree-of-life.json`, fetchJson);
-    treeOfLife.catch(() => {
-      treeOfLife = null;
-    });
-    return treeOfLife;
-  };
-  // Each fossil group's genera, a file per group, loaded when shown.
+function groupLoader({ base, fetchJson }: PartContext) {
   const lineagesLoading = new Map<LineageGroup, Promise<Lineages>>();
-  const loadGroupLineages = (group: LineageGroup): Promise<Lineages> => {
+  return (group: LineageGroup): Promise<Lineages> => {
     let loading = lineagesLoading.get(group);
     if (loading === undefined) {
       loading = loadLineages(`${base}data/time-tree/${group}.json`, fetchJson);
@@ -257,5 +176,4 @@ function treeLoaders({ base, fetchJson }: PartContext) {
     }
     return loading;
   };
-  return { loadTree, loadGroupLineages };
 }
