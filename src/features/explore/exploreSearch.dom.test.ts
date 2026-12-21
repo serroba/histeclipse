@@ -18,7 +18,6 @@ function setup() {
     search: { open: vi.fn() },
     famous: document.createElement('button'),
     animals: { button: document.createElement('button'), storyLayers: ['feathers'] },
-    tree: { openTreeAt: vi.fn() },
     investigation,
     exoplanets,
     cosmos,

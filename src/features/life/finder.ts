@@ -27,7 +27,7 @@ export interface FinderStories {
   readonly preview?: (name: string) => HTMLElement;
   readonly museums?: (query: string, close: () => void) => void;
   readonly compare?: (preset: 'grass' | 'boundary') => void;
-  readonly openTree?: (view: 'all' | 'fossils') => void;
+  readonly openFossilTree?: () => void;
   readonly list: readonly FinderStory[];
   readonly open: (story: FinderStory) => void;
 }
@@ -320,10 +320,10 @@ export function createLifeFinder(
       made.input.value = '';
       refresh();
     },
-    stories.openTree &&
-      ((view) => {
+    stories.openFossilTree &&
+      (() => {
         made.dialog.close();
-        stories.openTree?.(view);
+        stories.openFossilTree?.();
       }),
   );
   browseButtons(made, browse, stories);

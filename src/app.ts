@@ -351,7 +351,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
     exoplanets: exoplanets.open,
     investigation: records.investigate,
     animals: life,
-    tree: treeOfLife,
   });
   const welcome = createWelcome(window.location.search === '', explore.button);
   for (const tool of [explore.button, texts.search.button, layersPanel.button]) {
@@ -505,7 +504,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
     zoomRail,
     tree: {
       openLineages: treeOfLife.openLineagesAt,
-      openTree: treeOfLife.openTreeAt,
       loadGroup: treeOfLife.loadGroup,
     },
     settledLand: globe,

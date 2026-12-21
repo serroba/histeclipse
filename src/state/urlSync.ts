@@ -59,7 +59,6 @@ export function isStep(before: ViewState, after: ViewState): boolean {
     before.years !== after.years ||
     before.seenIn !== after.seenIn ||
     !sameLayers(before.layers, after.layers) ||
-    !sameTree(before.tree, after.tree) ||
     !sameCraters(before.craters, after.craters) ||
     before.lineages?.globe !== after.lineages?.globe ||
     before.lineages?.depth !== after.lineages?.depth ||
@@ -68,14 +67,9 @@ export function isStep(before: ViewState, after: ViewState): boolean {
   );
 }
 
-/** Opening, closing or picking a crater in the impacts' paths: a step, as for the tree. */
+/** Opening, closing or picking a crater in the impacts' paths: a step. */
 function sameCraters(a: ViewState['craters'], b: ViewState['craters']): boolean {
   return a === b || (typeof a === 'object' && typeof b === 'object' && a?.id === b?.id);
-}
-
-/** Opening, closing or moving about the tree of life: Back returns to where the reader was. */
-function sameTree(a: ViewState['tree'], b: ViewState['tree']): boolean {
-  return a === b || (typeof a === 'object' && typeof b === 'object' && a?.ott === b?.ott);
 }
 
 function sameLayers(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {

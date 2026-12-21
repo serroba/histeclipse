@@ -20,6 +20,24 @@ const PIXEL = Buffer.from(
   'base64',
 );
 
+test('Life opens the 3D fossil tree from a retired classification link @acceptance @mobile', async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().endsWith('/data/tree-of-life.json')) requests.push(request.url());
+  });
+  await page.goto('./?ma=90&tree=ott770315');
+  await globeRendered(page);
+  await expect(page).toHaveURL(/[?&]ma=90(?:&|$)/);
+  await openLifeCatalogue(page);
+  await expect(page.getByRole('button', { name: 'Tree of life' })).toHaveCount(0);
+  await page.getByRole('button', { name: '3D fossil tree' }).click();
+  await expect(page.getByTestId('depth-canvas')).toBeVisible();
+  await expect(page.getByTestId('lineages-focus').getByRole('heading')).toHaveText('Tyrannosaurus');
+  expect(requests).toEqual([]);
+});
+
 test('finding the lion tells the cats’ story on the globe, and a dot opens its site’s card @acceptance @mobile', async ({
   page,
 }) => {

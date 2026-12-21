@@ -186,7 +186,7 @@ Decisions:
   arrival shows each active layer's reach (see §6).
 
 **All subjects (#750).** Under each topic Explore shows **Start with a question**, then **Views**
-(including famous eclipses under Space and the tree of life under Life). **All subjects** lists
+(including famous eclipses under Space and Life through time under Life). **All subjects** lists
 every layer from the catalogue that Layers uses (`src/explore/subjects.ts`), so a layer
 added to the catalogue is discoverable without a second list. A test holds that every layer is a
 subject under one topic. Picking a subject turns its layer on and, where it draws nothing on the
@@ -345,8 +345,8 @@ the card closes first and Back returns. As built: a crater → the Earth when it
 range's middle, within the last 540 million years, facing where the plates had it); a human find
 → the dispersal models (unless one is drawn) and Ancient DNA near where it was found (3000 BCE, in
 the years); a fossil → the climate then (same moment, temperature on); a craft → its mission's
-journey (unless it is the mission followed). Lineages and the tree of life stay the cards' own
-actions. The relations live in `src/explore/related.ts`.
+journey (unless it is the mission followed). Fossil cards keep their own action to explore a lineage.
+The relations live in `src/explore/related.ts`.
 
 ## 11. Changes to the epic's plan
 

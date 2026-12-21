@@ -210,6 +210,7 @@ export function createMapSheet(
     dialog,
     start: controls.reveal,
     render(state, records, selected) {
+      controls.lineage.hidden = state.finds === null || state.ma === null;
       if (state.ma === null) return;
       const changed = age !== state.ma;
       age = state.ma;

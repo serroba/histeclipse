@@ -233,7 +233,6 @@ describe('parseViewState', () => {
       finds: null,
       life: null,
       why: null,
-      tree: null,
       craters: null,
       cratersIn: 'map',
       comparison: null,
@@ -373,15 +372,12 @@ describe('parseViewState', () => {
     ]);
   });
 
-  it('opens the tree of life from the link, whole or at a taxon, and ignores a bad one', () => {
-    expect(parseViewState('tree=all', NOW).state.tree).toBe('all');
-    expect(parseViewState('tree=ott770315', NOW).state.tree).toEqual({ ott: 770315 });
-    expect(serializeViewState({ ...parseViewState('', NOW).state, tree: { ott: 770315 } })).toMatch(
-      /tree=ott770315/,
-    );
-    const bad = parseViewState('tree=sapiens', NOW);
-    expect(bad.state.tree).toBeNull();
-    expect(bad.warnings.join(' ')).toMatch(/tree/);
+  it.each(['all', 'ott770315'])('ignores retired tree=%s while keeping the fossil view', (tree) => {
+    const { state, warnings } = parseViewState(`ma=70&lineages=dinosaurs:38613&tree=${tree}`, NOW);
+    expect(warnings).toEqual([]);
+    expect(state.ma).toBe(70);
+    expect(state.lineages).toEqual({ group: 'dinosaurs', pick: 38613 });
+    expect(new URLSearchParams(serializeViewState(state)).has('tree')).toBe(false);
   });
 
   it('opens the impacts’ paths from the link, all or one crater, and ignores a bad one', () => {
@@ -980,11 +976,6 @@ describe('serializeViewState', () => {
     interior: fc.constantFrom(null, ...INTERIOR_VIEWS),
     outflow: fc.constantFrom(null, ...WIND_IDS),
     why: fc.constantFrom(null, ...WHY_VIEWS),
-    tree: fc.oneof(
-      fc.constant(null),
-      fc.constant('all' as const),
-      fc.integer({ min: 0, max: 9_999_999_999 }).map((ott) => ({ ott })),
-    ),
     craters: fc.oneof(
       fc.constant(null),
       fc.constant('all' as const),

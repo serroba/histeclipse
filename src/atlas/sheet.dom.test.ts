@@ -243,8 +243,10 @@ it('keeps one camera and timeline and restores the globe when leaving', async ()
   expect(time.playing()).toBe(true);
   button('3D globe');
   expect(host.parentElement).toBe(dialog);
-  button('Tree of life');
-  expect(time.playing()).toBe(false);
+  expect(dialog.querySelector<HTMLButtonElement>('[aria-label="Life through time"]')?.hidden).toBe(
+    true,
+  );
+  button('Close explorer');
   await vi.waitFor(() => {
     expect(host.parentElement).toBe(home);
   });
@@ -253,10 +255,16 @@ it('keeps one camera and timeline and restores the globe when leaving', async ()
 });
 
 it('opens the marked lineage at the age under inspection', () => {
-  const { sheet, button, dialog, store } = setup();
+  const { sheet, button, dialog, store, time } = setup();
   store.set({ ...state, finds: { group: 'dinosaurs', pbdb: 38613, site: 2 } });
   sheet.render(store.get(), [first], first.id);
-  button('Tree of life');
+  expect(dialog.querySelector<HTMLButtonElement>('[aria-label="Life through time"]')?.hidden).toBe(
+    false,
+  );
+  button('Play');
+  button('Life through time');
+  expect(dialog.open).toBe(false);
+  expect(time.playing()).toBe(false);
   expect(store.get().lineages).toEqual({ group: 'dinosaurs', pick: 38613, site: 2, at: 70.5 });
   dialog.remove();
 });

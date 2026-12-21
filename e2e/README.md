@@ -125,7 +125,6 @@ The reference journeys of #724 (`navigation.spec.ts`; human origins is a journey
 | `ways.spec.ts`        | Ways of life: ArchaeoGLOBE's regions by how people lived                                                                        |
 | `rocks.spec.ts`       | Rocks at the surface: Macrostrat's map, and deep time at a rock's age                                                           |
 | `fossils.spec.ts`     | Fossils in deep time: PBDB finds where they lay then                                                                            |
-| `tree.spec.ts`        | The tree of life: a taxon's line to the first cells, from a find, Layers or a link                                              |
 | `poles.spec.ts`       | Poles and the magnetic field in deep time: the spin axis, magnetic north, and every reversal, from the Geologic Time Scale 2020 |
 | `impacts.spec.ts`     | Impact craters: today and where they lay, each with a card                                                                      |
 | `craters.spec.ts`     | Impacts through time: each crater's path as its plate moved, in 3D                                                              |

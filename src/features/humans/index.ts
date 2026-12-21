@@ -2,8 +2,8 @@
  * Humans in the ice ages on the feature contract (#380): dated finds of our species and its
  * relatives, each from its date on, a name to tap on the globe; their chip and note in the
  * deep-time bar, with the claims about them side by side where they are disputed, and a dispersal
- * model to shade; each find's card, with its picture once it loads and its species' place on the
- * tree of life; and each species' own card (#1034), from a find's.
+ * model to shade; each find's card, with its picture once it loads and a link to its
+ * species' own card (#1034).
  */
 
 import {
@@ -60,7 +60,7 @@ const STORY = {
 
 export const humansFeature = feature({
   id: 'humans',
-  needs: ['cards', 'anchors', 'tree', 'settledLand', 'deepTime'],
+  needs: ['cards', 'anchors', 'settledLand', 'deepTime'],
   picks: 'human',
   deepChip: { label: 'Humans', why: 'humans' },
   // Shown in deep time, by the deep-time view: nothing to watch besides.
@@ -129,19 +129,6 @@ export const humansFeature = feature({
         context.change((state) => ({ ...state, dispersal: dispersalPicked }));
     }
 
-    /** Its place on the tree of life: the species where the tree has it, else the genus. */
-    function onTheTree(id: HumanSpecies): { label: string; run: () => void } {
-      return {
-        label: 'Its species on the tree of life',
-        run: () => {
-          context.tree.openTree((tree) => {
-            const genus = tree.name.indexOf('Homo');
-            return tree.ours.humans[id] ?? (genus < 0 ? undefined : genus);
-          });
-        },
-      };
-    }
-
     /** An interbreeding episode's card, leading to the finds whose DNA shows it. */
     function mixCardFor(episode: string): MarkerCardContent | null {
       const card = admixture.value === null ? null : episodeCard(admixture.value, episode);
@@ -163,12 +150,10 @@ export const humansFeature = feature({
       return { ...content, related };
     }
 
-    /** A species' card, with its place on the tree of life. */
     function speciesCardFor(id: string): MarkerCardContent | null {
       const which = HUMAN_SPECIES.find((each) => each === id);
       if (which === undefined || species.value === null) return null;
-      const card = speciesCard(species.value, which, pictures.value);
-      return card === null ? null : { ...card, action: onTheTree(which) };
+      return speciesCard(species.value, which, pictures.value);
     }
 
     /** A find's card, with the DNA read there once it has loaded, and where to go next. */
@@ -184,7 +169,6 @@ export const humansFeature = feature({
         ...card,
         facts: [...card.facts, ...dna.facts],
         links,
-        action: onTheTree(find.species),
         related: [aboutSpecies(find.species), ...findSteps(find.place)],
       };
       return datedFind(
@@ -352,13 +336,6 @@ export const humansFeature = feature({
     }
 
     return {
-      // Our species on the tree of life, from the layer's row in the Layers panel.
-      action: () => ({
-        label: 'Our species on the tree of life',
-        run: () => {
-          context.tree.openTree((tree) => tree.ours.humans['sapiens']);
-        },
-      }),
       load: () => reportAll(layerOn, [claims, routes, admixture, genomes, dispersal]),
       deep(state, moment) {
         storyAsked(state);

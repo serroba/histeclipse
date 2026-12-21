@@ -15,7 +15,6 @@ function available(state: ViewState) {
     state.mode === 'globe' &&
     state.focus === 'earth' &&
     state.view === 'free' &&
-    state.tree === null &&
     !state.lineages &&
     state.deepScale === 'all' &&
     (state.dated === null || state.dated === 'biostratigraphy')

@@ -96,7 +96,6 @@ export const WHY_IDS = [
   'plates',
   'humans',
   'air',
-  'tree',
   'fossils',
   'lineages',
   'life',

@@ -7,7 +7,6 @@ function onMap(state: ViewState) {
     state.explore === DINOSAUR_MAP.id &&
     state.view === 'free' &&
     state.lineages === null &&
-    state.tree === null &&
     state.layers.has('fossils') &&
     showsFrame(state, DINOSAUR_MAP.frame)
   );
@@ -37,7 +36,7 @@ export function stops(state: ViewState): {
 }
 
 export function dinosaurTitle(state: ViewState): string | null {
-  if (state.explore === null || state.lineages || state.tree !== null) return null;
+  if (state.explore === null || state.lineages) return null;
   const { atMap, atFossil, atImpact } = stops(state);
   if (atImpact) return 'Chicxulub';
   if (atMap) return 'Age of dinosaurs';

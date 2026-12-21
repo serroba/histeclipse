@@ -48,8 +48,6 @@ export interface ExploreContext {
    * layers its stories are told through, which end as a destination begins (#1612).
    */
   readonly animals: { readonly button: HTMLElement; readonly storyLayers: readonly Layer[] };
-  /** The tree of life, opened whole: Explore lists it under Life (#750). */
-  readonly tree: { openTreeAt(pick: () => undefined): void };
 }
 
 export interface ExplorePart {
@@ -222,18 +220,6 @@ function entries(context: ExploreContext) {
       questions: ['Where did the lion’s family come from?', 'What grew in the first forests?'],
       open: () => {
         context.animals.button.click();
-      },
-    },
-    {
-      id: 'tree-of-life',
-      topics: ['life'],
-      action: 'Browse branches',
-      label: 'The tree of life',
-      description:
-        'How living things are related, from the Open Tree of Life: open any branch, and from a fossil or a find its place on it.',
-      questions: ['How are we related to other mammals?'],
-      open: () => {
-        context.tree.openTreeAt(() => undefined);
       },
     },
   ] as const;

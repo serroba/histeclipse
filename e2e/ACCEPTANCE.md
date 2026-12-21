@@ -50,7 +50,8 @@ put new calculation/presentation permutations at their faster boundary.
 | impacts.spec.ts            |       1 |      0 |      0 |
 | journeys.spec.ts           |       4 |      3 |      0 |
 | layers.spec.ts             |       2 |      3 |      0 |
-| lineages.spec.ts           |       1 |      0 |      0 |
+| life.spec.ts               |       5 |      4 |      0 |
+| lineages.spec.ts           |       4 |      3 |      0 |
 | meaning.spec.ts            |       1 |      0 |      0 |
 | periods.spec.ts            |       1 |      0 |      0 |
 | playback.spec.ts           |       0 |      0 |      1 |
@@ -63,14 +64,13 @@ put new calculation/presentation permutations at their faster boundary.
 | sources.spec.ts            |       2 |      0 |      0 |
 | telescopes.spec.ts         |       7 |      3 |      0 |
 | time.spec.ts               |       2 |      1 |      0 |
-| tree.spec.ts               |       1 |      0 |      0 |
 | volcanoes.spec.ts          |       1 |      0 |      0 |
 | ways.spec.ts               |       1 |      0 |      0 |
 
 Use `E2E_SCOPE=acceptance pnpm test:e2e --list` to audit the selection. Timings are recorded per
 attempt; counts alone are not a runtime guarantee. Measure Actions job duration and runner-minutes
 before tuning the two shards or expanding acceptance. The baseline Linux matrix scheduled 538
-executions (522 passed, 16 skipped in the sampled run); this selection schedules 113.
+executions (522 passed, 16 skipped in the sampled run); this selection originally scheduled 113.
 
 Back/Forward assurance is split by behaviour: the shared eclipse/Sky history journey remains
 on desktop and mobile; a focused desktop journey checks both the URL and the rendered camera
@@ -78,17 +78,11 @@ after zooming, Back and Forward. Camera interpolation and cross-focus restoratio
 unit tests and existing browser regression. The combined journey previously exhausted its 30 s
 total budget on mobile; this split keeps assertions without increasing that timeout.
 
-## Tree-of-life boundary
+## Life through time
 
-The PR tree navigation journey intercepts only `data/tree-of-life.json` with an 80-node subtree
-from the production 8,345-node dataset. It retains real identifiers, ancestry, ranks, extinction
-and placement flags, and exercises the real loader, layout, sheet, renderer, selection and URL
-wiring. A unit test validates the fixture schema and compares selected lineages/flags to the
-production data. Existing real-data layout/property and ancestry tests remain.
-
-Without `E2E_SCOPE=acceptance` (the default/nightly suite), the same journey uses the full dataset
-and asserts thousands of rendered nodes; the second full-data shared-link/source journey also
-remains. The fixture is not shipped in the application or used by production data loaders.
+The standalone classification viewer has been retired. The Life catalogue journey in
+`life.spec.ts` checks that a legacy link keeps its age and still leads to the 3D fossil tree.
+`lineages.spec.ts` covers selecting a genus and following its finds on Earth.
 
 ## Folding-sheet pilot
 
