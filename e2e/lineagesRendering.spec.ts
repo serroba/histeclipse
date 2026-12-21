@@ -77,10 +77,10 @@ test('scrubbing retains visible terrain until the latest grid arrives on map and
       await held;
       await route.continue();
     });
-    const request = page.waitForRequest(url);
-    await slider.fill(String(-blocked));
-    await request;
     try {
+      const request = page.waitForRequest(url);
+      await slider.fill(String(-blocked));
+      await request;
       await expect(map).toHaveAttribute('aria-busy', 'true');
       // Exclude the dark background and sparse fossil pins. Even the globe
       // covers most of the central half of the canvas with land or ocean.
@@ -103,8 +103,10 @@ test('scrubbing retains visible terrain until the latest grid arrives on map and
       await expect(map).toHaveAttribute('data-terrain-ma', String(target));
     } finally {
       release();
+      // Wait for the held handler to continue before removing the page's only
+      // route. Disabling interception first would resume the same request twice.
+      await page.unrouteAll({ behavior: 'wait' });
     }
-    await page.unroute(url);
     if (target === 40) {
       await world.getByRole('button', { name: 'Globe' }).click();
       await expect(map).toHaveCSS('aspect-ratio', '1 / 1');
