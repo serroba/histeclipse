@@ -65,6 +65,11 @@
   color: #f7c95a;
 }
 
+.eclipse-record {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
 .famous-card-summary {
   color: var(--ink);
 }

@@ -1,8 +1,8 @@
 /** Human-readable dates and durations for the interface. */
 
 import type { Moment } from './moment';
-import { elementAt } from '../util/arrays';
-import { formatYear } from './year';
+import { elementAt } from '../util/arrays.ts';
+import { formatYear } from './year.ts';
 
 const MONTHS = [
   'January',

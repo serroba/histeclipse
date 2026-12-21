@@ -117,6 +117,9 @@ describe('the eclipse card', () => {
     }
     for (const each of famous.eclipses as unknown as FamousEclipse[]) {
       card.render(LUNAR, 2, null, each);
+      expect(card.root.querySelector('.eclipse-record')?.getAttribute('href')).toBe(
+        './eclipses/' + each.id + '/',
+      );
       expect(card.root.querySelector('.famous-card-confidence')?.textContent).toMatch(/\.$/);
     }
   });

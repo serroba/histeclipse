@@ -9,9 +9,9 @@
 
 import * as v from 'valibot';
 
-import { getJson, type Fetch } from '../util/fetchJson';
-import { elementAt } from '../util/arrays';
-import { julianDayNumber, type JulianDay } from './julianDay';
+import { getJson, type Fetch } from '../util/fetchJson.ts';
+import { elementAt } from '../util/arrays.ts';
+import { julianDayNumber, type JulianDay } from './julianDay.ts';
 
 const finite = v.pipe(v.number(), v.finite());
 const integer = v.pipe(v.number(), v.integer());

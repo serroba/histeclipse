@@ -11,6 +11,32 @@ import {
   pickView,
 } from './support';
 
+test('the Babylon guide opens a visible simulator at maximum eclipse @mobile', async ({ page }) => {
+  await page.goto('./eclipses/babylon-621-bce/');
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/assets/index-*.js', async (route) => {
+    await held;
+    await route.continue();
+  });
+  try {
+    await page.getByRole('link', { name: 'Explore this eclipse in 3D' }).click();
+    await expect(page.getByRole('status')).toHaveText('Opening the 3D simulator…');
+    await expect(page.locator('.boot')).toBeVisible();
+    await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(3, 5, 11)');
+    await expect(page.getByRole('link', { name: 'Read the eclipse records' })).toBeVisible();
+  } finally {
+    release();
+  }
+  await globeRendered(page);
+  await expect(page.locator('.boot')).toHaveCount(0);
+  await expect(page.locator('.famous-card-title')).toContainText('Nabopolassar');
+  await expect(page).toHaveURL(/t=-0620-04-22T02:08Z/);
+  await expect(page).toHaveURL(/sel=lunar:-0620-04-22/);
+});
+
 test('picking an eclipse jumps to it and puts it in the link', async ({ page }) => {
   await page.goto('./?t=-620-01-01T12:00&layers=eclipses');
   await globeRendered(page);
@@ -118,6 +144,13 @@ test('the eclipse card keeps background one tap away', async ({ page }) => {
   await expect(page.locator('.famous-card-summary')).toBeHidden();
   await more.click();
   await expect(page.locator('.famous-card-summary')).toBeVisible();
+  await page.getByRole('link', { name: 'Read the eclipse record and calculations' }).click();
+  await expect(page).toHaveURL(/eclipses\/north-america-2024\/$/);
+  await page.getByRole('link', { name: 'Explore this eclipse in 3D' }).click();
+  await globeRendered(page);
+  await expect(page).toHaveURL(/sel=solar:2024-04-08/);
+  await expect(page).toHaveURL(/loc=32\.7767,-96\.7970/);
+  await expect(page.locator('.famous-card-title')).toHaveText('The 2024 North American eclipse');
 });
 
 test('turning the eclipses off hides the row and the overlay and lets go of the eclipse', async ({

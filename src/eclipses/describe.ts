@@ -1,6 +1,6 @@
 /** Eclipses as the interface talks about them: when, which one, how deep. */
 
-import { greatestEclipseUT, type CatalogRecord } from '../data/catalog';
+import { greatestEclipseUT, type CatalogRecord } from '../data/catalog.ts';
 import type { LunarEclipse } from '../data/lunarCatalog';
 import type { SolarEclipse } from '../data/solarCatalog';
 import type { GeoPoint } from '../core/geo';
@@ -13,8 +13,8 @@ import {
   julianDayNumber,
   type CalendarDate,
   type JulianDay,
-} from '../time/julianDay';
-import { maximumEclipseAt } from './solar';
+} from '../time/julianDay.ts';
+import { maximumEclipseAt } from './solar.ts';
 
 const MINUTES_PER_DAY = 1440;
 

@@ -2,9 +2,9 @@
 
 import * as v from 'valibot';
 
-import { EclipseCatalog, finite, geoPoint, integer, julianDayTT, type Fetch } from './catalog';
+import { EclipseCatalog, finite, geoPoint, integer, julianDayTT, type Fetch } from './catalog.ts';
 
-export { CatalogError, yearOf, type Fetch } from './catalog';
+export { CatalogError, yearOf, type Fetch } from './catalog.ts';
 
 /** The contract of each of its files, published as JSON Schema by `dataContracts.test.ts` (#1320). */
 export const LunarEclipseSchema = v.strictObject({

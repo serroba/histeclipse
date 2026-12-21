@@ -24,6 +24,12 @@ pnpm check        # everything CI runs: format, lint, typecheck, tests + coverag
 | `pnpm typecheck`    | `tsc -b` with `strict` plus every additional strictness flag               |
 | `pnpm format:check` | Prettier                                                                   |
 
+### Static field guide
+
+Open [the field guide](https://histeclipse.limits.world/explore/) or visit `/eclipses/` under `pnpm dev`. The guide works without JavaScript. Each record links to the simulator at the selected eclipse and, where known, the observer’s location.
+
+`vite.guide.ts` builds the eclipse index, individual records, `/science/delta-t/` and `/sitemap.xml`. It reads the curated records in `public/data/famous-eclipses.json`, the simulator links in `public/data/passages.json` and the same catalogues and rotation model as the globe. Keep the record IDs stable because they form the public URLs. The build rejects a missing eclipse or mismatched selection. Run `pnpm exec vitest run src/explore/eclipseGuide.test.ts` to check every link and `pnpm exec playwright test e2e/discovery.spec.ts` to check navigation without scripts.
+
 ### How `src` is layered
 
 Folders sit in tiers, and imports only go down (lint enforces it; see `eslint.boundaries.js`):

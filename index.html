@@ -3,6 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="stylesheet" href="/src/boot.css" />
     <title>Eclipses, climate and life on Earth in 3D | histeclipse</title>
     <meta
       name="description"
@@ -69,7 +71,13 @@
         <a href="./data/">browse the research data</a> without it.
       </p></noscript
     >
-    <div id="app"></div>
+    <div id="app">
+      <div class="boot">
+        <img src="/favicon.svg" width="44" height="44" alt="" />
+        <p role="status">Opening the 3D simulator…</p>
+        <a href="./eclipses/">Read the eclipse records</a>
+      </div>
+    </div>
     <!-- The header's name and date, drawn with the page (#220): until the app has started, the
          date it will show is already there, the same size, so the reader sees it at once. Only
          where it is sure of the words: today, or a Gregorian t=, on the globe. The app replaces

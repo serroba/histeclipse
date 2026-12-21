@@ -23,7 +23,7 @@ const REUSE_WORDS: Readonly<Record<Reuse, string>> = {
   unstated: 'Not stated yet',
 };
 
-function escaped(text: string): string {
+export function escaped(text: string): string {
   return text
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
@@ -31,7 +31,7 @@ function escaped(text: string): string {
     .replaceAll('"', '&quot;');
 }
 
-function link(href: string, text: string): string {
+export function link(href: string, text: string): string {
   return `<a href="${escaped(href)}">${escaped(text)}</a>`;
 }
 
@@ -39,7 +39,7 @@ function link(href: string, text: string): string {
  * A credit as the page shows it: its words, and each study it names as the site's prose does,
  * `[Jakobsson et al. 2017](jakobsson2017)`, a link to the source, or to the DOI it gives (#1646).
  */
-function creditHtml(text: string, sources: Readonly<Record<string, PageSource>>): string {
+export function creditHtml(text: string, sources: Readonly<Record<string, PageSource>>): string {
   return citeParts(text)
     .map((part) => {
       if (typeof part === 'string') return escaped(part);

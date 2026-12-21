@@ -10,8 +10,8 @@
 
 import type { BesselianElements } from '../data/solarCatalog';
 import type { GeoPoint } from '../core/geo';
-import { julianDayNumber, type JulianDay } from '../time/julianDay';
-import { elementAt } from '../util/arrays';
+import { julianDayNumber, type JulianDay } from '../time/julianDay.ts';
+import { elementAt } from '../util/arrays.ts';
 
 const RADIANS = Math.PI / 180;
 /** b / a for Earth (WGS84): 1 − flattening. */

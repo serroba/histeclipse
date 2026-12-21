@@ -2,7 +2,7 @@
 
 import * as v from 'valibot';
 
-import { EclipseCatalog, finite, geoPoint, integer, julianDayTT, type Fetch } from './catalog';
+import { EclipseCatalog, finite, geoPoint, integer, julianDayTT, type Fetch } from './catalog.ts';
 
 /** Polynomial coefficients, lowest power first, in hours from `t0`. */
 const coefficients = v.pipe(v.array(finite), v.minLength(1), v.maxLength(4));

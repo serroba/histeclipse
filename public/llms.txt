@@ -37,6 +37,7 @@ The key `abbott2016` appears in both `why:gravitationalWaves` and `story:gw15091
 The eclipse catalogues span 4000 BCE to 3000 CE and use astronomical years (0 is 1 BCE, −1 is 2 BCE). A calculated eclipse can fit more than one historical interpretation. In deep time, Ma means millions of years ago.
 
 - [Six questions with simulator views and supporting data](https://histeclipse.limits.world/explore/)
+- [Eclipse records, proposed dates, local visibility and sources](https://histeclipse.limits.world/eclipses/)
 - [Solar eclipses by century](https://histeclipse.limits.world/data/solar/index.json)
 - [Lunar eclipses by century](https://histeclipse.limits.world/data/lunar/index.json)
 - [Historical records and proposed eclipse dates](https://histeclipse.limits.world/data/famous-eclipses.json)

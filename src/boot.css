@@ -1,0 +1,28 @@
+/* Load from the HTML so even the first frame has a background before the app code arrives. */
+:root {
+  color-scheme: dark;
+  background: #03050b;
+  color: #e8ecf5;
+  font-family: system-ui, sans-serif;
+}
+
+.boot {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  background: radial-gradient(ellipse at center, #0b1530, #03050b 70%);
+}
+
+.boot a,
+noscript a {
+  color: #ffcf82;
+  text-underline-offset: 0.22em;
+}
+
+@media (scripting: none) {
+  .boot {
+    display: none;
+  }
+}
