@@ -97,7 +97,7 @@ jobs:
       - run: pnpm check:bodies
       - run: python .github/scripts/pages_size.py dist --move-maps-to "$RUNNER_TEMP/source-maps"
 
-  # The unit tests with coverage, the longest part of web (~100 s), beside the rest of it (#1427).
+  # Run unit coverage alongside the rest of web (#1427).
   # Selected with web: ci_scope.py's gate requires both.
   coverage:
     needs: changes
@@ -115,7 +115,10 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm coverage
+      # Keep per-file isolation. Starting a thread for each of ~1,000 files
+      # costs less than starting a fresh Node process for each one.
+      - name: Unit coverage
+        run: pnpm coverage --pool=threads
 
   # Acceptance journeys and device-specific checks only; the full suite runs nightly.
   # Eight shards spent 317–373 s in Playwright alone on the slowest runner.
