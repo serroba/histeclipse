@@ -45,6 +45,7 @@ def measure(run: dict, jobs: list[dict]) -> dict | None:
         return None
     if any(not job.get("completed_at") for job in required):
         return None
+    required = [job for job in required if job["conclusion"] != "skipped"]
     first = min(job["started_at"] for job in required)
     browsers = [job for job in required if "balanced acceptance" in job["name"] or job["name"] == GPU_JOB]
     acceptance = [job for job in browsers if "balanced acceptance" in job["name"]]
@@ -53,6 +54,7 @@ def measure(run: dict, jobs: list[dict]) -> dict | None:
     acceptance_times = [seconds(job["started_at"], job["completed_at"]) for job in acceptance]
     return {
         "id": run["id"],
+        "shards": count,
         "wall": seconds(first, aggregate["completed_at"]),
         "queue": seconds(run["created_at"], first),
         "browser_minutes": sum(seconds(job["started_at"], job["completed_at"]) for job in browsers) / 60,
@@ -62,6 +64,14 @@ def measure(run: dict, jobs: list[dict]) -> dict | None:
         "job_seconds": {job["name"]: seconds(job["started_at"], job["completed_at"])
                         for job in required if job["conclusion"] == "success"},
     }
+
+
+def comparable(rows: list[dict], sample: dict | None) -> list[dict]:
+    """For selective PRs, use the latest successful full matrix as the reference."""
+    if not rows:
+        return []
+    count = (sample or rows[0])["shards"]
+    return [row for row in rows if row["shards"] == count]
 
 
 def percentile(values: list[float], fraction: float) -> float | None:
@@ -95,6 +105,7 @@ def main() -> None:
             rows.append(row)
     if sample is not None and run["event"] == "pull_request":
         rows.insert(0, sample)
+    rows = comparable(rows, sample)
     p95 = percentile([row["wall"] for row in rows], 0.95)
     lines = ["## CI budget", "", "Target: required checks around **300 s**, queue time reported separately.", ""]
     if sample is not None:
@@ -109,6 +120,10 @@ def main() -> None:
             label = escape(name).replace("|", "&#124;").replace("`", "&#96;")
             lines.append(f"| {label} | {duration:.0f} |")
         lines.append("")
+    if rows:
+        under = sum(row["wall"] < 300 for row in rows)
+        lines += [f"With **{rows[0]['shards']} acceptance shards**, **{under}/{len(rows)}** successful full PR runs "
+                  "finished required checks in under five minutes.", ""]
     lines += [f"Comparable successful PR runs in the last 20: **{len(rows)}**. " +
               (f"Nearest-rank p95: **{p95:.0f} s**." if p95 is not None else "No p95 yet."), "",
               "A sample under 20 is preliminary; do not claim long-term p95 from one green run.",

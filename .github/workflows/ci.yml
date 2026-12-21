@@ -118,8 +118,8 @@ jobs:
       - run: pnpm coverage
 
   # Acceptance journeys and device-specific checks only; the full suite runs nightly.
-  # Five shards took a median 530 s on the slowest shard across 15 runs. Split
-  # across more runners while keeping the two workers per runner below.
+  # Eight shards spent 317–373 s in Playwright alone on the slowest runner.
+  # Leave room in the 300 s budget for setup and CI OK. Keep two workers per runner.
   e2e:
     needs: changes
     if: needs.changes.outputs.e2e == 'true'
@@ -130,7 +130,7 @@ jobs:
       # Every shard runs to the end, so one failure doesn't hide another.
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -149,16 +149,17 @@ jobs:
           key: models-${{ hashFiles('models.lock.json') }}
       - id: playwright
         run: echo "version=$(pnpm exec playwright --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
-      # The browser, kept between runs for each version of Playwright.
+      # Linux acceptance uses only the headless shell. Keep this cache separate
+      # from workflows that may need a full Chromium installation.
       - id: browsers
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+          key: playwright-shell-${{ runner.os }}-${{ steps.playwright.outputs.version }}
       # The runner's image already has the system libraries Chromium needs; --with-deps only
       # added CJK and Thai fonts, and once spent seven minutes fetching them from apt.
       - if: steps.browsers.outputs.cache-hit != 'true'
-        run: pnpm exec playwright install chromium
+        run: pnpm exec playwright install --only-shell chromium
       # Playwright's default, two workers, already fills the 4 vCPUs: a third made each test
       # two-thirds slower, finished no sooner, and made a test flaky.
       - name: Discover and partition acceptance tests
