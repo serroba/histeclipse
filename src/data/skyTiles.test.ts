@@ -3,12 +3,25 @@ import { expect, it, vi } from 'vitest';
 import { comovingDistance } from '../astro/expansion';
 import { openUniverse, retryUniverse } from './scientificSources';
 import providers from './scientificProviders.json' with { type: 'json' };
-import { boxPoint, cellBox, decodeTile, loadTile, loadTileIndex, type Chunk } from './skyTiles';
+import {
+  boxPoint,
+  cellBox,
+  decodeTile,
+  loadTile,
+  loadTileIndex,
+  SOUTH,
+  type Chunk,
+} from './skyTiles';
 
 // A tiny synthetic release: the real digest checks and schemas, without the network.
 vi.mock('./scientificProviders.json', () => ({
   default: {
-    universe: { root: '/t/', release: 'x', manifestSha256: '', sources: ['desiDR1', 'hecateV2'] },
+    universe: {
+      root: '/t/',
+      release: 'x',
+      manifestSha256: '',
+      sources: ['desiDR1', 'hecateV2', 'sixdfgsDR3'],
+    },
   },
 }));
 const base = '/t/releases/x/';
@@ -28,7 +41,13 @@ function encode(points: [number, number, number][]): Uint8Array<ArrayBuffer> {
   return bytes;
 }
 
-function release(override: Record<string, unknown> = {}, tile = encode([[90, 0, 0.1]])) {
+/** A release with one level-1 index of set `id`; its tile in release `home` if given. */
+function release(
+  override: Record<string, unknown> = {},
+  tile = encode([[90, 0, 0.1]]),
+  id: 'tiles' | 'south' = 'tiles',
+  home?: string,
+) {
   const index = {
     schemaVersion: 1,
     sources: ['desiDR1'],
@@ -45,13 +64,13 @@ function release(override: Record<string, unknown> = {}, tile = encode([[90, 0, 
     schemaVersion: 1,
     source: 'universe',
     release: 'x',
-    datasets: [{ id: 'tiles-1', file: 'tiles-1.json', bytes: json.length, sha256: sha(json) }],
+    datasets: [{ id: id + '-1', file: id + '-1.json', bytes: json.length, sha256: sha(json) }],
   });
   providers.universe.manifestSha256 = sha(manifest);
   const files = new Map<string, string | Uint8Array<ArrayBuffer>>([
     [base + 'manifest.json', manifest],
-    [base + 'tiles-1.json', json],
-    [base + 'tiles/1/5.bin', tile],
+    [base + id + '-1.json', json],
+    [(home === undefined ? base : '/t/releases/' + home + '/') + id + '/1/5.bin', tile],
   ]);
   const request = vi.fn((url: string) => Promise.resolve(new Response(files.get(url) ?? null)));
   retryUniverse(request);
@@ -146,4 +165,46 @@ it('reads only binary files inside the pinned release', async () => {
   for (const path of ['../x.bin', '/x.bin', 'tiles/1/5.json', 'Tiles/1.bin', 'tiles//1.bin'])
     await expect(read.bytes(path, 'a'.repeat(64), 6)).rejects.toThrow(/Unexpected file/);
   expect(request).toHaveBeenCalledOnce();
+});
+
+it('reads a tile from the earlier release its index names, still pinned by its digest', async () => {
+  const { request, files } = release({ release: '1.3.0' }, undefined, 'tiles', '1.3.0');
+  const index = await loadTileIndex(request, 1);
+  expect(index.release).toBe('1.3.0');
+  const [chunk] = index.chunks;
+  if (!chunk) throw new Error('No chunk');
+  await loadTile(request, 1, chunk, undefined, index.release);
+  expect(request.mock.calls.at(-1)?.[0]).toBe('/t/releases/1.3.0/tiles/1/5.bin');
+  files.set('/t/releases/1.3.0/tiles/1/5.bin', encode([[91, 0, 0.1]]));
+  await expect(loadTile(request, 1, chunk, undefined, index.release)).rejects.toThrow(/Checksum/);
+});
+
+it.each(['../1.3.0', '1.3', 'latest', '1.3.0/..'])(
+  'refuses a home release that is not a version: %s',
+  async (home) => {
+    await expect(loadTileIndex(release({ release: home }).request, 1)).rejects.toThrow();
+    const read = await openUniverse(release().request);
+    await expect(read.bytes('tiles/1/5.bin', 'a'.repeat(64), 6, home)).rejects.toThrow(
+      /Unexpected release/,
+    );
+  },
+);
+
+it('reads the 6dF Galaxy Survey’s own set, coloured after DESI’s four kinds', async () => {
+  const tile = encode([[300, -0.5, 0.05]]);
+  const { request } = release(
+    { sources: ['sixdfgsDR3'], kinds: ['6dFGS'], totals: [1], chunks: [[5, 1, sha(tile)]] },
+    tile,
+    'south',
+  );
+  const index = await loadTileIndex(request, 1, SOUTH);
+  expect(index.totals).toEqual([1]);
+  const [chunk] = index.chunks;
+  if (!chunk) throw new Error('No chunk');
+  const cloud = await loadTile(request, 1, chunk, SOUTH);
+  expect(request.mock.calls.at(-1)?.[0]).toBe(base + 'south/1/5.bin');
+  expect([...cloud.kinds]).toEqual([4]);
+  expect(cloud.distances[0]).toBeCloseTo(comovingDistance(0.05) * 1000, -1);
+  // DESI's layout is refused for the south set, and the south's for DESI.
+  await expect(loadTileIndex(release().request, 1, SOUTH)).rejects.toThrow();
 });

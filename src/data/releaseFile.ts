@@ -70,13 +70,15 @@ type Dataset = v.GenericSchema<unknown, { sources: string[] }>;
 type ReadDataset = (<S extends Dataset>(id: string, schema: S) => Promise<v.InferOutput<S>>) & {
   /**
    * A binary file of the release that a verified dataset lists with its size and SHA-256, such
-   * as a sky tile: the manifest pins the dataset, the dataset pins the file.
+   * as a sky tile: the manifest pins the dataset, the dataset pins the file. A dataset may name an
+   * earlier `release` of the same provider that holds the file, so it is not published twice.
    */
-  bytes(path: string, sha256: string, length: number): Promise<Uint8Array>;
+  bytes(path: string, sha256: string, length: number, release?: string): Promise<Uint8Array>;
   /** A shared image named by its digest, under this provider's release root. */
   png(sha256: string, length: number): Promise<Uint8Array<ArrayBuffer>>;
 };
 const BINARY = /^(?:[a-z0-9-]+\/)*[a-z0-9-]+\.bin$/;
+const VERSION = /^\d{1,3}\.\d{1,3}\.\d{1,3}$/;
 
 /** Verify a pinned manifest once for a view with several on-demand files. The
  * reader keeps only the index. No release can redirect to another provider. */
@@ -119,9 +121,12 @@ export async function openRelease(
         length,
       );
     },
-    async bytes(path: string, sha256: string, length: number) {
+    async bytes(path: string, sha256: string, length: number, release?: string) {
       if (!BINARY.test(path)) throw new CatalogError('Unexpected file ' + path);
-      return verifiedBytes(fetchJson, base + path, sha256, length);
+      if (release !== undefined && !VERSION.test(release))
+        throw new CatalogError('Unexpected release ' + release);
+      const home = release === undefined ? base : pin.root + 'releases/' + release + '/';
+      return verifiedBytes(fetchJson, home + path, sha256, length);
     },
   });
 }
