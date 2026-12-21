@@ -19,17 +19,17 @@ header,
 .entry p + p {
   margin-top: 1rem;
 }
-.library-title:has(+ .lookup) {
+.library-title:has(+ .lookup, + .theme-nav) {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   padding-bottom: 1.6rem;
 }
 @media (min-width: 900px) {
-  .library-title:has(+ .lookup) p {
+  .library-title:has(+ .lookup, + .theme-nav) p {
     max-width: 58%;
   }
-  .library-title:has(+ .lookup)::after {
+  .library-title:has(+ .lookup, + .theme-nav)::after {
     content: '';
     position: absolute;
     z-index: -1;
@@ -218,5 +218,107 @@ header,
   }
   .library-title h1 {
     font-size: clamp(2.1rem, 8.5vw, 3.25rem);
+  }
+}
+.theme-nav {
+  display: flex;
+  gap: 0.5rem 1.6rem;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 1.05rem 0;
+  font-size: 0.96rem;
+  border-bottom: 1px solid var(--rule);
+}
+.theme-nav a {
+  text-decoration: none;
+}
+.theme-nav a:hover,
+.theme-nav [aria-current] {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 0.38em;
+}
+.library-title + .theme-nav,
+article + .theme-nav {
+  border-top: 1px solid var(--rule);
+  margin-bottom: 1.4rem;
+}
+.theme-cover {
+  position: relative;
+  padding-right: 36%;
+}
+.theme-cover h1 {
+  font-size: clamp(2.6rem, 5.8vw, 4.6rem);
+}
+.theme-art {
+  position: absolute;
+  width: 32%;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  color: var(--gold);
+}
+.theme-art path {
+  stroke: #99b5d9;
+  stroke-width: 1.25;
+}
+.theme-art circle {
+  filter: drop-shadow(0 0 9px #ffbb644d);
+}
+.guide-stories li {
+  padding: 1.3rem 0;
+}
+.guide-stories li:first-child {
+  padding-top: 0;
+}
+.guide-stories li:last-child {
+  padding-bottom: 0;
+  border: 0;
+}
+.guide-stories a {
+  font:
+    1.42rem/1.22 Georgia,
+    serif;
+}
+.guide-stories a::after {
+  content: ' ↗' / '';
+  font:
+    1rem system-ui,
+    sans-serif;
+  color: var(--gold);
+}
+.guide-stories p {
+  margin-top: 0.4rem;
+  font-size: 0.95rem;
+}
+.library-title .launch + .scene {
+  margin-top: 1.05rem;
+}
+@media (max-width: 700px) {
+  .theme-nav {
+    gap: 0.35rem;
+    justify-content: space-between;
+    font-size: 0.9rem;
+  }
+  .theme-nav .label,
+  .guide-section {
+    display: none;
+  }
+  .theme-cover {
+    padding-right: 0;
+  }
+  .theme-cover h1 {
+    font-size: clamp(2.25rem, 8.5vw, 3.5rem);
+  }
+  .theme-cover .label {
+    display: flex;
+    align-items: center;
+    gap: 0.65em;
+    min-height: 3rem;
+  }
+  .theme-art {
+    top: 1rem;
+    transform: none;
+    width: min(32%, 105px);
   }
 }

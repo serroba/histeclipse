@@ -26,3 +26,5 @@ playwright-report/
 # The models the site serves, fetched and checked by vite.models.ts (models.lock.json); only
 # the small vocabulary is kept in git, for the tokenizer's tests.
 public/models/**/onnx/
+
+guide-report.local.md

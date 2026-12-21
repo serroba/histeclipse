@@ -1,0 +1,72 @@
+{
+  "earth": {
+    "title": "Earth and geology",
+    "short": "Earth",
+    "groups": ["Earth and geology"],
+    "intro": "Reassemble a supercontinent, visit an impact crater and trace the edge of an ice sheet. Find the rocks, magnetic records and fossils behind each reconstruction.",
+    "view": "ma=250&scale=all&layers=plates&cam=0,20,3",
+    "action": "Explore Pangaea",
+    "extra": [
+      "library/geological-time/",
+      "science/snowball/",
+      "stories/first-life/",
+      "stories/reefs/"
+    ],
+    "sources": ["cao2024", "paleodem", "impactEarth", "paleomist"],
+    "starts": ["moving-continents", "inside-earth"],
+    "order": 1
+  },
+  "climate": {
+    "title": "Climate and oceans",
+    "short": "Climate",
+    "groups": ["Climate and oceans"],
+    "intro": "Read the record of past climates in ice and ocean sediments, compare thermometers across the globe and examine future warming at a location you know.",
+    "view": "layers=futures&cam=30,5,4&climate=2:temperature:agreement",
+    "action": "Explore warming by region",
+    "extra": [
+      "science/cores/",
+      "science/radiocarbon/",
+      "science/carbon-made/",
+      "library/geological-time/"
+    ],
+    "sources": ["hadcrut5", "bereiter", "lee2021", "ar6Ch4Data"],
+    "starts": ["last-ice-age", "ozone-hole"],
+    "order": 4
+  },
+  "life": {
+    "title": "Life and evolution",
+    "short": "Life",
+    "groups": ["Life and evolution", "Animal groups", "Life on Earth"],
+    "intro": "Follow a lineage from its earliest traces to its living relatives. Explore how wings, flowers and reefs evolved and what survived the great extinctions.",
+    "view": "ma=70&scale=all&layers=fossils&cam=53,-77.8,3&finds=dinosaurs:38613",
+    "action": "Trace the family of T. rex",
+    "extra": ["science/humans/", "library/geological-time/"],
+    "sources": ["pbdb", "openTree", "raupSepkoski1982"],
+    "starts": [],
+    "order": 2
+  },
+  "people": {
+    "title": "People and human history",
+    "short": "People",
+    "groups": ["People and time"],
+    "intro": "Follow the evidence for human journeys, settlements and states. Compare what an excavated object, a genome and a historical map can each tell us.",
+    "view": "ma=0.06&scale=ice&layers=humans&cam=20,40,3",
+    "action": "Explore early human journeys",
+    "extra": ["stories/apes/", "science/dating/", "eclipses/", "science/ice-surface/"],
+    "sources": ["humanFinds", "humanRoutes", "archaeoglobe", "cliopatria"],
+    "starts": ["human-origins", "states-and-empires", "jerusalem"],
+    "order": 3
+  },
+  "space": {
+    "title": "Space and astronomy",
+    "short": "Space",
+    "groups": ["Solar System", "Stars and galaxies", "Space missions", "Space"],
+    "intro": "Start with a lunar landing or travel back to the oldest light. Explore the Solar System, other stars and distant galaxies through the observations that put them on the map.",
+    "view": "t=2026-12-18T05:45Z&cam=-33.9,151.2,360000000000000",
+    "action": "Explore the Milky Way",
+    "extra": ["eclipses/", "science/formation/"],
+    "sources": ["nssdcaChronology", "nasaExoplanetArchive", "planckSmicaMap", "nasaCosmicHistory"],
+    "starts": ["eclipse-of-thales", "moon-landings", "cosmic-web"],
+    "order": 0
+  }
+}

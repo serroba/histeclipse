@@ -6,6 +6,7 @@
  * layers load their own data once the view turns them on.
  */
 
+import type { Topic } from './topics';
 import type { Body } from '../state/viewState';
 import { PRESENT_YEAR } from '../time/present';
 import { anchorQuery } from '../text/anchors';
@@ -16,9 +17,7 @@ const MILKY_WAY_VIEW =
   'cam=27.1300,122.8700,360000000000000.00&t=2026-06-01T12:00Z&layers=milkyWay';
 export const WIND_VIEW = `${MILKY_WAY_VIEW}&outflow=padma`;
 
-/** What Explore groups destinations by; a destination may sit under several. */
-export const TOPICS = ['space', 'earth', 'life', 'people', 'climate'] as const;
-export type Topic = (typeof TOPICS)[number];
+export type { Topic };
 
 export interface Destination {
   /** Stable: links carry it as `explore=<id>`. */

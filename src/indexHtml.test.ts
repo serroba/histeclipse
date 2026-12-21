@@ -3,6 +3,8 @@ import { runInNewContext } from 'node:vm';
 
 import { describe, expect, it } from 'vitest';
 
+import { themeDirectory } from '../vite.guide';
+import { TOPICS } from './explore/topics';
 import { SOURCES } from './sources/registry';
 import type { Passage } from './text/passages';
 
@@ -97,7 +99,7 @@ describe('the page starts the first view’s data alongside its code', () => {
 });
 
 describe('the guide for assistants', () => {
-  const guide = readFileSync(new URL('../public/llms.txt', import.meta.url), 'utf8');
+  const guide = themeDirectory(process.cwd(), 'llms.txt');
   const site = 'https://histeclipse.limits.world/';
 
   it('links from the page to a guide whose data and schema files exist', () => {
@@ -108,11 +110,18 @@ describe('the guide for assistants', () => {
     for (const [, href = ''] of links) {
       if (!href.startsWith(site)) continue;
       const path = new URL(href).pathname;
+      if (TOPICS.some((topic) => path === '/themes/' + topic + '/')) continue;
       // The site root, guide pages, data page and its catalogue are written by Vite.
       if (
-        ['/', '/data/', '/data/catalog.json', '/eclipses/', '/library/', '/references/'].includes(
-          path,
-        )
+        [
+          '/',
+          '/explore/',
+          '/data/',
+          '/data/catalog.json',
+          '/eclipses/',
+          '/library/',
+          '/references/',
+        ].includes(path)
       )
         continue;
       const file = path.endsWith('/') ? path + 'index.html' : path;

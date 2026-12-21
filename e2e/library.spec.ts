@@ -56,3 +56,18 @@ test('a failed search download leaves the subject links usable', async ({ page }
   await page.getByRole('link', { name: 'Geological time', exact: true }).click();
   await expect(page.locator('#Jurassic')).toContainText('Jurassic');
 });
+
+test('find ancient Australia and open the human evidence on the globe @mobile', async ({
+  page,
+}) => {
+  await page.goto('./library/');
+  await page.getByRole('searchbox').fill('Ancient Australia');
+  await page.locator('.lookup').getByRole('link', { name: 'Ancient Australia' }).click();
+  await expect(page.getByRole('link', { name: /Australia in the Cretaceous/ })).toHaveAttribute(
+    'href',
+    /ma=100/,
+  );
+  await page.getByRole('link', { name: /Visit Madjedbebe/ }).click();
+  await globeRendered(page);
+  await expect(page.locator('.human-site', { hasText: 'Madjedbebe' })).toBeVisible();
+});

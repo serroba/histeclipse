@@ -17,6 +17,7 @@
     "typecheck": "tsc -b",
     "lint": "eslint . --max-warnings=0",
     "lint:css": "stylelint \"src/**/*.css\"",
+    "guides:check": "GUIDE_REPORT=1 vitest run src/explore/guideCoverage.test.ts src/explore/library.test.ts",
     "lint:cite": "CITE_LINT=1 vitest run src/sources/cite.lint.test.ts",
     "knip": "knip --no-progress",
     "format": "prettier --write .",

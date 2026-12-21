@@ -1,3 +1,4 @@
+import { THEMES } from '../../explore/topics';
 import { destinationsIn, type Topic } from '../../explore/destinations';
 import { subjectsIn, type Subject } from '../../explore/subjects';
 import { citedText } from '../../ui/citedText';
@@ -25,15 +26,6 @@ function subjectRow(subject: Subject, open: () => void): HTMLElement {
     element('p', { class: 'explore-about' }, subject.about),
   );
 }
-
-// These views already have questions, dates and opening actions in the catalogue.
-const STARTS: Record<Topic, readonly string[]> = {
-  space: ['eclipse-of-thales', 'moon-landings', 'cosmic-web'],
-  earth: ['moving-continents', 'inside-earth'],
-  people: ['human-origins', 'states-and-empires', 'jerusalem'],
-  climate: ['last-ice-age', 'ozone-hole'],
-  life: [],
-};
 
 interface TopicPanel {
   open: ExploreActions['onDestination'];
@@ -109,7 +101,7 @@ export function topicItems(
     topic === 'people' ? [...entries, ...destinations] : [...destinations, ...entries];
   const ids = new Set([
     first,
-    ...STARTS[topic],
+    ...THEMES[topic].starts,
     ...entries.filter((entry) => entry.description === undefined).map((entry) => entry.id),
   ]);
   const questions = [...ids].flatMap((id) => {

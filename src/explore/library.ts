@@ -18,95 +18,11 @@ import {
   type GuideText,
 } from './guideCollections.ts';
 import { guidePage, searchBox, type SearchEntry } from './guidePage.ts';
+import { addThemes, themeNavigation, subjectLabel, relatedGuides } from './themes.ts';
 import { Bibliography } from './guideReferences.ts';
+import guideMap from './guideMap.json' with { type: 'json' };
 
-const SUBJECTS: Record<string, readonly WhyId[]> = {
-  'Earth and geology': [
-    'earth',
-    'earth-facts',
-    'formation',
-    'deep-surface',
-    'deep-evidence',
-    'rocks',
-    'plates',
-    'impacts',
-    'volcanoes',
-    'caves',
-    'cores',
-    'dating',
-  ],
-  'Climate and oceans': [
-    'air',
-    'ice-surface',
-    'snowball',
-    'sealevel',
-    'temperature',
-    'industrial',
-    'warming',
-    'futures',
-    'boundaries',
-    'ozone',
-    'oceanHeat',
-    'oceanTemp',
-    'oceanCurrents',
-    'enso',
-    'amoc',
-  ],
-  'Life and evolution': [
-    'tree',
-    'fossils',
-    'lineages',
-    'life',
-    'firstLife',
-    'firstAnimals',
-    'reefs',
-    'tetrapods',
-    'seaReturns',
-    'synapsids',
-    'flight',
-    'dinosaurs',
-    'feathers',
-    'flowers',
-    'trees',
-    'grasslands',
-    'horses',
-    'apes',
-    'extinctions',
-  ],
-  'People and time': [
-    'humans',
-    'genomes',
-    'ways',
-    'periods',
-    'empires-cliopatria',
-    'empires-ohm',
-    'radiocarbon',
-    'carbonMade',
-    'dates',
-  ],
-  'Solar System': [
-    'bodies',
-    'orbits',
-    'sun',
-    'close-up',
-    'moons',
-    'dwarfPlanets',
-    'asteroids',
-    'comets',
-    'eclipses',
-    'delta-t',
-    'heliosphere',
-    'spacecraft',
-  ],
-  'Stars and galaxies': [
-    'sky',
-    'telescopes',
-    'milkyWay',
-    'gravitationalWaves',
-    'neutronStarMerger',
-  ],
-  'Using the simulator': ['search'],
-};
+const SUBJECTS = guideMap.subjects as Record<string, readonly WhyId[]>;
 
 function key(p: GuideText): string {
   return p.id.slice(p.id.indexOf(':') + 1);
@@ -154,6 +70,7 @@ function directory(items: readonly SearchEntry[]): string {
     description,
     `<div class="library-title"><p class="label">Field guide</p><h1>Library</h1>
  <p>${description}</p></div>
+ ${themeNavigation('../')}
  ${searchBox()}
  <nav class="jump" aria-label="Library sections">${nav}</nav>
  <div class="subjects">${sections}</div>`,
@@ -223,7 +140,7 @@ function topicPage(
     why.title,
     description,
     `<article itemscope itemtype="https://schema.org/Article">
- <div class="library-title"><p class="label">${link('../../library/', 'Library')} / ${escaped(group)}</p>
+ <div class="library-title"><p class="label">${link('../../library/', 'Library')} / ${subjectLabel(group)}</p>
  <h1 itemprop="headline">${escaped(why.title)}</h1><div itemprop="description">${paragraphs(why.what)}</div>
  <a class="launch" href="../../?${escaped(viewing)}">Open in the simulator →</a></div>
  ${chapter('Explore further', related.length ? list(related, '../../') : '')}
@@ -294,7 +211,10 @@ export function addLibrary(
         bib.record(p.sources, path, title);
         continue;
       }
-      const related: SearchEntry[] = groups.filter((c) => c.topic === slug(id));
+      const related: SearchEntry[] = [
+        ...relatedGuides(path),
+        ...groups.filter((c) => c.topic === slug(id)),
+      ];
       for (const story of stories.filter((s) => topicFor(s) === id))
         related.push({ title: story.title, path: storyPath(story), group: 'Stories' });
       if (id === 'eclipses' || id === 'deep-evidence')
@@ -320,6 +240,7 @@ export function addLibrary(
     search.push({ title: e.title, path, group: 'Eclipses', terms: e.id + ' ' + e.source });
   }
   pages.set('library/geological-time/', periodGuide(bib, search));
+  addThemes(pages, directoryItems, search, bib);
   pages.set('library/', directory(directoryItems));
   search.unshift(...directoryItems);
   bib.pages(pages, search, eclipses);

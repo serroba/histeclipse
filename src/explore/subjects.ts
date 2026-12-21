@@ -10,16 +10,7 @@ import { LAYER_GROUPS, type LayerChoice } from '../state/layerCatalog';
 import type { Layer, Span } from '../state/viewState';
 import { LAST_GLACIAL_MAXIMUM_MA, LAYERS, withLayer } from '../state/viewState';
 import { formatMa } from '../time/format';
-import type { Topic } from './destinations';
-
-/** The catalogue's groups are named as the topics are (#728). */
-const GROUP_TOPICS: Readonly<Record<string, Topic>> = {
-  People: 'people',
-  Earth: 'earth',
-  Life: 'life',
-  Climate: 'climate',
-  Space: 'space',
-};
+import { THEMES, TOPICS, type Topic } from './topics';
 
 export interface Subject {
   readonly layer: Layer;
@@ -30,14 +21,14 @@ export interface Subject {
 
 /** Each topic's subjects, in the catalogue's order. */
 export function subjectsIn(topic: Topic): Subject[] {
-  return LAYER_GROUPS.filter((group) => GROUP_TOPICS[group.name] === topic).flatMap((group) =>
+  return LAYER_GROUPS.filter((group) => groupTopic(group.name) === topic).flatMap((group) =>
     group.layers.map(({ id, label, about, reach }) => ({ layer: id, label, about, reach })),
   );
 }
 
 /** The topic a catalogue group belongs to, if its name is a topic's. */
 export function groupTopic(name: string): Topic | undefined {
-  return GROUP_TOPICS[name];
+  return TOPICS.find((topic) => THEMES[topic].short === name);
 }
 
 /** Where each deep span opens a subject without a moment of its own. */

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { LAYER_GROUPS } from '../state/layerCatalog';
 import { parseViewState } from '../state/url';
 import { LAYERS } from '../state/viewState';
-import { TOPICS } from './destinations';
+import { TOPICS } from './topics';
 import { groupTopic, subjectQuery, subjectsIn } from './subjects';
 
 const NOW = new Date('2026-11-15T00:00:00Z');

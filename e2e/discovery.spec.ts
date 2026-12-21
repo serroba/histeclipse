@@ -104,3 +104,21 @@ test('follow a topic to its paper and back to a story without scripts @mobile', 
     /wave=gw150914/,
   );
 });
+
+test('browse themes, inspect a lens and reach its paper without JavaScript @mobile', async ({
+  page,
+}) => {
+  await page.goto('./explore/');
+  await page.getByRole('link', { name: 'Space and astronomy' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Space and astronomy');
+  await page.getByRole('link', { name: 'Gravitational lenses', exact: true }).click();
+  await expect(page.locator('.launch')).toHaveAttribute('href', /cosmos=famous-einstein-cross/);
+  await page.getByRole('link', { name: /Kelly et al. 2015, SN Refsdal/ }).click();
+  const paper = page.locator('article:target');
+  await expect(paper.locator('h2 a')).toHaveAttribute(
+    'href',
+    'https://doi.org/10.1126/science.aaa3350',
+  );
+  await paper.getByRole('link', { name: 'Gravitational lenses' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Gravitational lenses');
+});

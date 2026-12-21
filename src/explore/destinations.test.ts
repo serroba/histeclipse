@@ -10,8 +10,8 @@ import {
   destinationById,
   DESTINATIONS,
   destinationsIn,
-  TOPICS,
 } from './destinations';
+import { TOPICS } from './topics';
 import { frameSpan, showsFrame } from './frame';
 import source from './destinations.ts?raw';
 
@@ -120,7 +120,9 @@ describe('the registry loads nothing', () => {
   it('Given its source, Then it fetches no data and imports only types and the anchor link maths', () => {
     expect(source).not.toMatch(/fetch|import\(/);
     const imports = [...source.matchAll(/from '([^']+)'/g)].map((match) => match[1]);
+    expect(source).toContain("import type { Topic } from './topics';");
     expect(imports).toEqual([
+      './topics',
       '../state/viewState',
       '../time/present',
       '../text/anchors',

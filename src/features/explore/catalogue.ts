@@ -1,6 +1,7 @@
 /** One alphabetical index of the views, specialist tools and layers in Explore (#1870).
  * Build it on first use. A named view and a layer can have different time policies. */
-import { DESTINATIONS, TOPICS, TYRANNOSAURUS, type Destination } from '../../explore/destinations';
+import { DESTINATIONS, TYRANNOSAURUS, type Destination } from '../../explore/destinations';
+import { TOPICS } from '../../explore/topics';
 import { subjectsIn, subjectTime } from '../../explore/subjects';
 import { parseMoment } from '../../state/url';
 import type { Layer, Span } from '../../state/viewState';
