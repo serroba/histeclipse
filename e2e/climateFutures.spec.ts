@@ -103,7 +103,11 @@ test('play an emissions path and share a milestone @mobile', async ({ page }) =>
   const slider = panel.getByRole('slider', { name: 'Scenario year' });
   await expect(slider).toHaveValue('2020');
   expect((await slider.boundingBox())?.width).toBeGreaterThan(120);
-  await expect(panel.getByRole('button', { name: 'Rainfall' })).toBeHidden();
+  await expect(panel.getByRole('group', { name: 'Climate variable' })).toBeHidden();
+  await expect(panel.getByRole('button', { name: /Rainfall/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await expect(panel).toContainText('No crossing of 1.5°C');
   await panel.getByRole('button', { name: 'Play', exact: true }).click();
   await expect(slider).not.toHaveValue('2020');
@@ -131,4 +135,32 @@ test('play an emissions path and share a milestone @mobile', async ({ page }) =>
     'aria-pressed',
     'true',
   );
+});
+
+test('pin a place on the timeline and compare local changes at the same date @mobile', async ({
+  page,
+}) => {
+  await page.goto(
+    './?layers=futures&cam=-24,134,4&climate=2:temperature:agreement:timeline:SSP5-8.5:2085',
+  );
+  await globeRendered(page);
+  const plan = page.getByRole('region', { name: 'Location outlook' });
+  const values = plan.locator('.plan-fields strong');
+  await expect(values).toHaveText(['+4.9°C', '−2%']);
+  const { x, y } = await globeCentre(page);
+  await page.mouse.click(x, y);
+  await expect(plan).toContainText('Pinned');
+  await plan.getByRole('button', { name: /Rainfall/ }).click();
+  await expect(page.getByTestId('globe')).toHaveAttribute(
+    'data-climate-projection',
+    'precipitation:4:agreement',
+  );
+  await page.getByRole('combobox', { name: 'Emissions scenario' }).selectOption('SSP1-1.9');
+  await expect(values).toHaveText(['+1.8°C', '+1%']);
+  await expect(page).toHaveURL(/loc=.*timeline:SSP1-1.9:2085/);
+  await page.reload();
+  await expect(plan).toContainText('Pinned');
+  await expect(values).toHaveText(['+1.8°C', '+1%']);
+  await plan.getByRole('button', { name: 'Unpin' }).click();
+  await expect(plan).toContainText('Centre');
 });

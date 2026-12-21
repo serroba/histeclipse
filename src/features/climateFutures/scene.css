@@ -8,7 +8,12 @@
 }
 
 /* Mark the point sampled while rotating. A pinned location has its own globe marker. */
-.globe:where(:has(.climate-panel[data-page='map']:not([hidden]) .climate-unpin[hidden]))::after {
+.globe:where(
+    :has(
+      .climate-panel:is([data-page='map'], [data-page='timeline']):not([hidden])
+        .climate-unpin[hidden]
+    )
+  )::after {
   content: '';
   pointer-events: none;
   position: absolute;
