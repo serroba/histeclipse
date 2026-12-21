@@ -12,7 +12,7 @@ import type { LayerFactory } from '../../globe/layerHost';
 const LABELS = {
   north: ['Magnetic north', AXIS_LABEL_AT],
   south: ['Magnetic north', -AXIS_LABEL_AT],
-  either: ['Magnetic north: either pole, reversing often', AXIS_LABEL_AT],
+  either: ['Magnetic north reverses often', AXIS_LABEL_AT],
 } as const;
 
 /** The pole a compass pointed to; null when not known (or not in deep time). */

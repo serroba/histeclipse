@@ -298,6 +298,8 @@ export async function showDeepDetails(page: Page): Promise<void> {
  * 4.6 Gyr. On a phone a chip opens them first.
  */
 export async function pickSpan(page: Page, span: string): Promise<void> {
+  const folded = page.locator('.deep-time[data-position=map]:visible .deep-handle');
+  if (await folded.isVisible()) await folded.click();
   const chip = page.locator('.time-scale-chip').filter({ visible: true });
   if ((await chip.count()) > 0) await chip.click();
   await page
@@ -313,8 +315,7 @@ export async function pickSpan(page: Page, span: string): Promise<void> {
  */
 export function spanPreset(page: Page, span: string): Locator {
   return page
-    .locator('.time-scale')
-    .filter({ visible: true })
+    .locator(':is(.deep-time, .holocene-bar):visible .time-scale')
     .getByRole('button', { name: span, exact: true, includeHidden: true });
 }
 

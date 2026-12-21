@@ -74,36 +74,4 @@
   :where([id='app']:has(.hud[data-fold='folded'] .fossil-focus:not([hidden]))) .zoom-rail {
     display: none;
   }
-  :where([id='app']:has(.fossil-focus:not([hidden]))) .deep-time[data-sheet='open'] .deep-details {
-    flex-shrink: 0;
-    max-height: none;
-    overflow: visible;
-  }
-  /* The folded time bar still owns playback. Its handle reveals the active layer charts. */
-  :where([id='app']:has(.fossil-focus:not([hidden])))
-    .deep-time[data-sheet='folded']
-    :is(.time-scale-row, .deep-chart-slot, .deep-label, .polarity-strip, .period-axis) {
-    display: none;
-  }
-  :where([id='app']:has(.fossil-focus:not([hidden]))) .deep-time {
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-  :where([id='app']:has(.fossil-focus:not([hidden]))) .deep-handle {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    background: #090f1d;
-    margin: -8px 0 -4px;
-    gap: 10px;
-    height: 44px;
-    font: 500 13px system-ui;
-    color: #a2f2ef;
-  }
-  :where([id='app']:has(.fossil-focus:not([hidden]))) .deep-handle::after {
-    content: 'Time and layers ↑';
-  }
-  :where([id='app']:has(.fossil-focus:not([hidden]))) .deep-handle[aria-expanded='true']::after {
-    content: 'Hide details ↓';
-  }
 }

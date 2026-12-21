@@ -1,0 +1,208 @@
+import { element } from './dom';
+import './mobileSheet.css';
+
+const positions = ['map', 'half', 'full'] as const;
+export type SheetPosition = (typeof positions)[number];
+type Heights = Record<SheetPosition, number>;
+const phone = '(max-width: 760px), (max-height: 500px) and (max-width: 1024px)';
+
+/** Switch only at a breakpoint. Rotating a phone keeps its position and scroll offset. */
+export function responsiveSheet(mount: (mobile: boolean) => () => void): void {
+  const media = window.matchMedia(phone);
+  let unmount = mount(media.matches);
+  media.addEventListener('change', () => {
+    unmount();
+    unmount = mount(media.matches);
+  });
+}
+
+function step(at: SheetPosition, up: boolean): SheetPosition {
+  const index = positions.indexOf(at) + (up ? 1 : -1);
+  return positions[index] ?? at;
+}
+
+export function snap(
+  at: SheetPosition,
+  heights: Heights,
+  height: number,
+  speed: number,
+): SheetPosition {
+  const nearest = positions.reduce((a, b) =>
+    Math.abs(heights[a] - height) < Math.abs(heights[b] - height) ? a : b,
+  );
+  // A flick advances at least one stop. A long pull can cross both.
+  if (Math.abs(speed) <= 0.5) return nearest;
+  const next = step(at, speed < 0);
+  if (speed < 0 ? heights[nearest] > heights[next] : heights[nearest] < heights[next])
+    return nearest;
+  return next;
+}
+
+interface Sheet {
+  root: HTMLElement;
+  handle: HTMLElement;
+  heights: () => Heights;
+  position: () => SheetPosition;
+  settle: (where: SheetPosition) => void;
+}
+
+function dragHandle({ root, handle, heights, position, settle }: Sheet) {
+  let start: { y: number; t: number; height: number; stops: Heights; id: number } | undefined;
+  let moved = false;
+  let last = { y: 0, t: 0, speed: 0 };
+  handle.addEventListener('pointerdown', (e) => {
+    if (!e.isPrimary || e.button !== 0) return;
+    moved = false;
+    const y = e.clientY,
+      t = e.timeStamp;
+    start = {
+      y,
+      t,
+      height: root.getBoundingClientRect().height,
+      stops: heights(),
+      id: e.pointerId,
+    };
+    last = { y, t, speed: 0 };
+    handle.setPointerCapture(e.pointerId);
+  });
+  handle.addEventListener('pointermove', (e) => {
+    if (start?.id !== e.pointerId) return;
+    const dy = e.clientY - start.y;
+    if (!moved && Math.abs(dy) < 7) return;
+    moved = true;
+    const { map, full } = start.stops;
+    root.dataset['sheet'] = 'dragging';
+    root.style.height = String(Math.max(map, Math.min(full, start.height - dy))) + 'px';
+    const dt = e.timeStamp - last.t;
+    if (dt > 0) last = { y: e.clientY, t: e.timeStamp, speed: (e.clientY - last.y) / dt };
+  });
+  handle.addEventListener('pointerup', (e) => {
+    if (start?.id !== e.pointerId) return;
+    if (moved) {
+      const elapsed = e.timeStamp - start.t;
+      const speed =
+        elapsed < 250
+          ? (last.y - start.y) / Math.max(1, elapsed)
+          : e.timeStamp - last.t > 100
+            ? 0
+            : last.speed;
+      settle(snap(position(), start.stops, start.height + start.y - last.y, speed));
+    }
+    start = undefined;
+  });
+  handle.addEventListener('lostpointercapture', () => {
+    if (start && moved) settle(position());
+    start = undefined;
+  });
+  handle.addEventListener(
+    'click',
+    (e) => {
+      if (moved && e.detail) e.stopImmediatePropagation();
+      moved = false;
+    },
+    true,
+  );
+}
+
+interface Options {
+  root: HTMLElement;
+  body: HTMLElement;
+  clock: boolean;
+  initial: SheetPosition;
+}
+
+function stored(key: string) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function sizes(root: HTMLElement, clock: boolean): Heights {
+  const map = clock ? 108 : 50;
+  const max = parseFloat(getComputedStyle(root).maxHeight);
+  const full = Math.max(map, Math.min(window.innerHeight * 0.85, max || Infinity));
+  return { map, half: Math.max(map, Math.min(window.innerHeight * 0.48, full)), full };
+}
+
+/** Keep the same chart nodes mounted in every position. Only the grip owns vertical drags. */
+export function mobileSheet({ root, body, clock, initial }: Options): {
+  dispose(): void;
+  offerChart(): void;
+} {
+  const key = clock ? 'histeclipse.mobile.time' : 'histeclipse.mobile.panels';
+  const saved = stored(key);
+  let chosen = saved !== null;
+  let position = positions.find((p) => p === saved) ?? initial;
+  let previous: SheetPosition = stored(key + '.last') === 'full' ? 'full' : 'half';
+  const label = element('span');
+  const handle = element(
+    'button',
+    {
+      type: 'button',
+      class: clock ? 'sheet-toggle deep-handle' : 'sheet-toggle',
+      'aria-controls': body.id,
+    },
+    element('span', { class: 'sheet-grip', 'aria-hidden': 'true' }),
+    label,
+  );
+  const size = element('button', { type: 'button', class: 'sheet-size', 'aria-controls': body.id });
+  const head = element('div', { class: 'science-head' }, handle, size);
+  root.prepend(head);
+  const heights = () => sizes(root, clock);
+  function show(where: SheetPosition) {
+    position = where;
+    if (where !== 'map') previous = where;
+    const open = where !== 'map';
+    // Animate taps. After direct manipulation, leave the grip at its stop immediately
+    // so a second swipe cannot start on chart content moving under the finger.
+    root.toggleAttribute(
+      'data-animate',
+      root.hasAttribute('data-position') && root.dataset['sheet'] !== 'dragging',
+    );
+    root.dataset['position'] = where;
+    root.dataset['sheet'] = open ? 'open' : 'folded';
+    root.style.removeProperty('height');
+    handle.setAttribute('aria-expanded', String(open));
+    label.textContent = open ? 'Show map ↓' : clock ? 'Time and layers ↑' : 'Show panels ↑';
+    size.textContent = where === 'full' ? 'Half view' : 'Expand';
+    size.hidden = !open;
+  }
+  function settle(where: SheetPosition) {
+    chosen = true;
+    show(where);
+    try {
+      localStorage.setItem(key, where);
+      localStorage.setItem(key + '.last', previous);
+    } catch {
+      // The session still remembers the position.
+    }
+  }
+  show(position);
+  dragHandle({ root, handle, heights, position: () => position, settle });
+  handle.addEventListener('click', () => {
+    settle(position === 'map' ? previous : 'map');
+  });
+  size.addEventListener('click', () => {
+    settle(position === 'full' ? 'half' : 'full');
+  });
+  handle.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    e.stopPropagation();
+    settle(step(position, e.key === 'ArrowUp'));
+  });
+  return {
+    offerChart() {
+      if (!chosen && position === 'map') show('half');
+    },
+    dispose() {
+      head.remove();
+      root.removeAttribute('data-animate');
+      delete root.dataset['position'];
+      delete root.dataset['sheet'];
+      root.style.removeProperty('height');
+    },
+  };
+}
