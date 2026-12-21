@@ -64,12 +64,12 @@ function notes() {
     element(
       'p',
       { class: 'climate-fine' },
-      'The historical and future columns show model estimates. Days use daily highs and nights use daily lows. The heat index counts days when the combination of humidity and temperature gives an apparent temperature of at least 35°C.',
+      'The historical and future columns show model estimates. Days use daily highs and nights use daily lows. The heat index combines humidity and temperature. Its row counts days when the apparent temperature reaches 35°C or more.',
     ),
     element(
       'p',
       { class: 'climate-fine' },
-      'Heatwaves are counted in the hottest 120 days locally. The World Bank’s Excess Heat Factor (EHF2) compares two-day temperatures with the local 95th percentile and the previous 30 days. Duration is the mean length of an event.',
+      'Heatwaves are counted in the hottest 120 days locally. The World Bank’s Excess Heat Factor (EHF2) compares two-day temperatures with the local 95th percentile and the previous 30 days. Days per wave shows average duration. Longer spells can merge into fewer events.',
     ),
     element(
       'p',
@@ -97,7 +97,7 @@ export function heatExposure(jump: (year: number) => void): {
   const root = element(
     'details',
     { class: 'heat-exposure plan-metric' },
-    element('summary', {}, 'Hot days, nights and heatwaves'),
+    element('summary', {}, 'Heatwaves, hot nights and humidity'),
     heading,
     panel,
     notes(),
@@ -146,13 +146,13 @@ export function heatExposure(jump: (year: number) => void): {
             : 'Loading heat data…';
       return;
     }
-    heading.textContent = site + ' · ' + String(start) + '–' + String(start + 19);
+    heading.textContent = '1° sample · ' + site + ' · ' + String(start) + '–' + String(start + 19);
     panel.replaceChildren(
       table(sample, start, scenario, other),
       element(
         'p',
         { class: 'climate-fine' },
-        'Model median and 10th–90th percentiles. A dash means unavailable.',
+        '20-year averages. Model median and 10th–90th percentiles. A dash means unavailable.',
       ),
     );
   }
