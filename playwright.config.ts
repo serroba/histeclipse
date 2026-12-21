@@ -88,6 +88,9 @@ export default defineConfig<DisplayOptions>({
       {
         command: 'pnpm build && pnpm preview --port 4173 --strictPort',
         url: localBaseURL,
+        // CI sometimes spends the whole default minute building before preview starts.
+        // This allowance is for startup only. Scenario and assertion limits stay unchanged.
+        timeout: 120_000,
         // Never reuse a server that is already running: it may be serving an older build.
         reuseExistingServer: false,
       },

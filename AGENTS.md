@@ -28,6 +28,8 @@ Run `pnpm check:bodies` before moving the build's debug maps. Use the [Pages siz
 
 Use the [nightly browser guide](e2e/README.md#nightly-browser-suite). Run behavioral regressions on localhost with `BASE_URL` unset. Reserve `@live` for checks that need production. Preserve every desktop, mobile and 120 Hz case. After changing selection, run `python3 -B .github/scripts/browser_suite.py --verify` and confirm the scheduled issue still reports both environments. Keep release checks and the separate Bandwidth workflow intact.
 
+For a failure, [target the spec or line](e2e/README.md#choosing-a-rerun) on the affected profile. Check the test title against the selected revision. Use the default smoke run for release verification. Keep full production runs exceptional and record why one was needed. Avoid global request routes that disable browser caching. Keep telemetry blocked even on retries.
+
 ## Investigating CI performance
 
 Use the Honeycomb (HC) connector alongside GitHub Actions. Start with the [CI investigation guide](docs/telemetry.md#investigate-ci-performance) for queries, the 300-second required-check budget and how to identify which jobs delay a merge. The environment is `histeclipse-web` and the pipeline dataset is `histeclipse-ci`.
