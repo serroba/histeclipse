@@ -159,10 +159,15 @@ jobs:
         run: pnpm exec playwright install chromium
       # Playwright's default, two workers, already fills the 4 vCPUs: a third made each test
       # two-thirds slower, finished no sooner, and made a test flaky.
-      - run: |
+      - name: Discover and partition acceptance tests
+        run: |
           pnpm exec playwright test --list --reporter=json > /tmp/discovered-e2e.json
           python .github/scripts/partition_e2e.py /tmp/discovered-e2e.json --shards 5 --shard "$SHARD" --output /tmp/e2e-tests.txt
-          pnpm test:e2e --test-list /tmp/e2e-tests.txt
+        env:
+          SHARD: ${{ matrix.shard }}
+          E2E_SCOPE: acceptance
+      - name: Acceptance shard execution
+        run: pnpm test:e2e --test-list /tmp/e2e-tests.txt
         env:
           SHARD: ${{ matrix.shard }}
           E2E_SCOPE: acceptance
