@@ -1,3 +1,5 @@
+import { webbTarget } from '../../data/webbGalaxies';
+import { DISTANT_POSITIONS } from './distantPositions';
 import { TODAY } from '../../astro/expansion';
 import type { Matrix3 } from '../../astro/matrix';
 import { focusOf } from '../../globe/focus';
@@ -6,7 +8,7 @@ import type { LayerFactory, LayerHost } from '../../globe/layerHost';
 import type { ViewState } from '../../state/viewState';
 import { GALAXY_VIEW, isGalaxyView } from '../../state/slices/display';
 import type { FeatureContext } from '../feature';
-import { famousByKey, famousTarget } from './famousObjects';
+import { famousByKey, famousDistanceMly, famousTarget } from './famousObjects';
 import { cameraAlong, targetCamera } from './galaxyViews';
 import type { outerSpace } from './outerSpace';
 
@@ -21,7 +23,7 @@ export const SURVEY = 1.4e18;
 
 /** Whether a selection's view still shows it, from `distance` Earth radii out. */
 function inRange(key: string | null, distance: number): boolean {
-  if (key?.startsWith('desi') === true) return distance > SURVEY;
+  if (key?.startsWith('desi') === true || webbTarget(key)) return distance > SURVEY;
   // A famous object is billions of light-years out: any view beyond the Galaxy shows it (#1938).
   if (key?.startsWith('famous-') === true) return distance > START;
   return distance > START && distance <= SURVEY;
@@ -120,6 +122,18 @@ export function outerLayer(context: SpaceContext): LayerFactory<Input> {
 
 function enter(host: LayerHost, context: SpaceContext, input: Input) {
   const key = input.state.cosmos;
+  const item = webbTarget(key);
+  if (item) {
+    const point = DISTANT_POSITIONS[item.id];
+    if (!point) return;
+    const distanceMly = famousDistanceMly(item);
+    const target = { ...point, distanceMly, standOff: distanceMly / 3 };
+    context.camera.setCamera(
+      targetCamera(host.container.clientWidth, target, input.turned),
+      'instant',
+    );
+    return;
+  }
   // Legacy links have a terrestrial camera. Explicit outer cameras retain their angle.
   if (key?.startsWith('desi') === true && input.state.camera.distance <= SURVEY) {
     context.camera.setCamera(

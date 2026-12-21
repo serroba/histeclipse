@@ -1,3 +1,4 @@
+import { webbTarget } from '../../data/webbGalaxies';
 import { retryUniverse } from '../../data/scientificSources';
 import { type EarlyStageId, earlyGlow } from '../../deepTime/beforeLight';
 import { galaxiesShown, lightConeMly } from '../../deepTime/cosmicTime';
@@ -268,7 +269,7 @@ export function outerSpace(host: LayerHost, context: SpaceContext, select: Selec
       coverage.paint(view, distance, isolated, lit, shell);
       const ctx = begin(view);
       if (!ctx) return;
-      coverage.draw(ctx, view, distance, isolated, ageGyr);
+      coverage.draw(ctx, view, distance, isolated, ageGyr, webbTarget(key)?.id);
       viewer?.draw(
         ctx,
         view,

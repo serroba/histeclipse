@@ -1,0 +1,188 @@
+import { WEBB_GALAXIES, type WebbGalaxy } from '../../data/webbGalaxies';
+import { earlyStage, MODELLED_NOTE } from '../../deepTime/beforeLight';
+import { cosmicMarkAt, formatCosmicAge } from '../../deepTime/cosmicTime';
+import { SOURCES } from '../../sources/registry';
+import { citedParagraph } from '../../ui/citedText';
+import { element } from '../../ui/dom';
+import type { JourneyMoment } from './journeyTime';
+
+export function action(label: string, run: () => void): HTMLButtonElement {
+  const button = element('button', { type: 'button' }, label);
+  button.onclick = run;
+  return button;
+}
+
+function link(href: string, label: string) {
+  return element('a', { href, target: '_blank', rel: 'noopener noreferrer' }, label);
+}
+
+const licence = 'https://creativecommons.org/licenses/by/4.0/';
+
+function sources(m: JourneyMoment) {
+  const stage = m.epoch ? earlyStage(m.epoch) : undefined;
+  const origin = stage
+    ? [citedParagraph(stage.about), citedParagraph(MODELLED_NOTE)]
+    : [citedParagraph(cosmicMarkAt(m.age).about)];
+  return element(
+    'div',
+    {},
+    element('h3', {}, m.name),
+    ...origin,
+    element(
+      'p',
+      {},
+      link(SOURCES.nasaCosmicHistory.url, 'NASA · Cosmic history ↗'),
+      ' · ',
+      link(SOURCES.esaPlanckHistory.url, 'ESA · Planck ↗'),
+    ),
+    element('h3', {}, 'The hot universe and its oldest light'),
+    citedParagraph(
+      'The opening illustrates a hot plasma filling space. [NASA’s Webb team](nasaWebbBigBang) explains why the Big Bang has no centre. The [Planck model](planck2018Cosmology) dates the oldest light here to about 372,000 years. From the earliest galaxies, the gold dots mark two places moving with the expansion. The small ticks keep their original separation on screen. The readout shows their physical distance at that time, reaching 48.2 million light-years today. The display compresses this growth to keep both places in view. From 2.3 billion years on, equal seconds cover equal intervals of cosmic time.',
+    ),
+    citedParagraph(
+      'The afterglow uses a crop of the [ESA/Planck and the Planck Collaboration](planckSmicaMap) [SMICA map](planck2018Components) with greatly enhanced contrast and illustrative colours. Based on observations obtained with Planck, an ESA science mission with instruments and contributions directly funded by ESA Member States, NASA, and Canada. This research has made use of the NASA/IPAC Infrared Science Archive, which is funded by the National Aeronautics and Space Administration and operated by the California Institute of Technology.',
+    ),
+    element('h3', {}, 'Gravity and the first stars'),
+    citedParagraph(
+      'Histeclipse ran a collisionless particle-mesh simulation of 192³ particles with [Planck parameters](planck2018Cosmology) and a linear spectrum from [CAMB, Lewis, Challinor and Lasenby](camb2000). We interpolate 17 snapshots of a slice from redshift 99 to today and track 49,152 particles through it. Contrast is enhanced. As the glow fades we preview the first snapshot, then follow the particles as the universe expands.',
+    ),
+    citedParagraph(
+      'The slice represents a possible region. Its structures have no assigned counterparts in our sky. Light at dense knots illustrates stars and galaxies. The simulation models gravity alone. [NASA](nasaCosmicHistory) describes how gas in the densest regions heated up until nuclear fusion lit the first stars. Their exact date is uncertain.',
+    ),
+    element(
+      'p',
+      {},
+      link('https://camb.info/', 'CAMB ↗'),
+      ' · ',
+      link(
+        'https://github.com/serroba/histeclipse/blob/main/docs/cosmic-web.md',
+        'Method, inputs and checks ↗',
+      ),
+    ),
+    element('h3', {}, 'Webb and the map today'),
+    citedParagraph(
+      'The [Webb images](esaWebbPictures) show measured light. Spectra date [MoM-z14](naidu2026MomZ14) and [JADES-GS-z14-0](schouws2025Jades). The map uses [DESI DR1](desiDR1) and [HECATEv2](hecateV2) positions and model distances. Blank areas can reflect survey coverage.',
+    ),
+    element(
+      'p',
+      {},
+      link(
+        'https://serroba.github.io/histeclipse-universe/desi.html#acknowledgments',
+        'DESI acknowledgements and selection ↗',
+      ),
+      ' · ',
+      link(licence, 'CC BY 4.0 ↗'),
+    ),
+  );
+}
+
+export type Visit = (galaxy: WebbGalaxy, kind: 'sky' | 'light') => void;
+
+function photo(item: WebbGalaxy) {
+  const page = SOURCES.esaWebbPictures.url + item.image + '/';
+  const image = element('img', {
+    src: import.meta.env.BASE_URL + 'pictures/webb/' + item.image + '.jpg',
+    alt: item.alt,
+  });
+  const original = link(page, '');
+  original.append(image);
+  const credit = element(
+    'figcaption',
+    {},
+    link(page, item.credit),
+    ' · ',
+    link(licence, 'CC BY 4.0'),
+  );
+  image.onerror = () => {
+    original.replaceChildren('Open the image at ESA/Webb ↗');
+  };
+  return element('figure', {}, original, credit);
+}
+
+function gallery(visit: Visit, first: WebbGalaxy) {
+  const content = element('div', { class: 'cosmic-observation' });
+  const tabs = WEBB_GALAXIES.map((item) =>
+    action(item.name, () => {
+      show(item);
+    }),
+  );
+  function show(item: WebbGalaxy) {
+    for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.textContent === item.name));
+    content.replaceChildren(
+      photo(item),
+      element(
+        'article',
+        {},
+        element('h3', {}, item.name),
+        element('strong', {}, formatCosmicAge(item.ageGyr) + ' after the Big Bang'),
+        element('p', {}, item.story),
+        citedParagraph(
+          'Redshift ' +
+            String(item.redshift) +
+            ' · ' +
+            item.study +
+            ' · Age from [Planck](planck2018Cosmology).',
+        ),
+        element(
+          'div',
+          { class: 'cosmic-actions' },
+          action('Find in 3D', () => {
+            visit(item, 'sky');
+          }),
+          action('Follow its light', () => {
+            visit(item, 'light');
+          }),
+        ),
+      ),
+    );
+  }
+  show(first);
+  return element(
+    'div',
+    {},
+    element('div', { class: 'cosmic-actions' }, ...tabs),
+    element(
+      'p',
+      {},
+      'Webb · NIRCam observations in infrared, shown in colour. These are separate from the simulated region.',
+    ),
+    content,
+  );
+}
+
+export function evidence(visit: Visit): {
+  dialog: HTMLDialogElement;
+  sources(m: JourneyMoment): void;
+  webb(first?: WebbGalaxy): void;
+} {
+  const body = element('div', { class: 'cosmic-evidence-body' });
+  const heading = element('h2');
+  const close = action('Back to timeline', () => {
+    dialog.close();
+  });
+  const dialog = element(
+    'dialog',
+    { class: 'cosmic-evidence' },
+    element('header', {}, heading, close),
+    body,
+  );
+  dialog.addEventListener('keydown', (event) => {
+    event.stopPropagation();
+  });
+  function open(title: string, content: HTMLElement) {
+    heading.textContent = title;
+    dialog.setAttribute('aria-label', title);
+    body.replaceChildren(content);
+    dialog.showModal();
+    body.scrollTop = 0;
+  }
+  return {
+    dialog,
+    sources: (m: JourneyMoment) => {
+      open('Sources and credits', sources(m));
+    },
+    webb: (first: WebbGalaxy = WEBB_GALAXIES[0]) => {
+      open('Webb’s early galaxies', gallery(visit, first));
+    },
+  };
+}

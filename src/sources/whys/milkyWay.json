@@ -172,11 +172,15 @@
     "Nearby galaxies use [RC3](rc3Galaxies) sky positions and optical shapes. Distances come from stellar and supernova measurements. For example, [variable stars](savino2022M31) place Andromeda and its neighbours independently of redshift, which also reflects local motion. Group boundaries are approximate. We use the [Coma Cluster distance](scolnic2025Coma) for NGC 4889.",
     "For the more distant [DESI survey strip](desiDR1), we estimate distances from measured redshifts with a simplified model based on [Planck](planck2018Cosmology). Gaps can reflect survey coverage or sampling. Following a region as space expands cannot tell us how a distant galaxy looks today.",
     "The [particle horizon](davis2004Horizons) marks the farthest regions that could have sent us signals since the beginning of this model. The [microwave background](nasaWebbBigBang) comes from slightly nearer, where the oldest light we see last scattered.",
+    "Play the universe follows [NASA’s cosmic history](nasaCosmicHistory). The hot plasma is illustrated. The oldest light uses [ESA’s Planck observations](esaPlanckHistory). A simulation of 192³ particles follows gravity from redshift 99, starting from a [CAMB](camb2000) spectrum with [Planck](planck2018Cosmology) parameters. The points of starlight are illustrative. [Webb](esaWebbPictures) shows real early galaxies in other fields.",
     "On the universe’s clock the sphere of the oldest light shows the [Planck](planck2018Components) map of the microwave background ([its data](planckSmicaMap)), its ripples of 1 part in 100,000 drawn far stronger. Its glow follows its temperature, 2.7255 kelvin today ([Fixsen 2009](fixsen2009Cmb)) and as many times hotter as space was smaller. Before space was an eighth of today’s size the view comes closer, and says how much.",
     "On the universe’s clock each distant object appears as its light leaves it, at the age its redshift gives in the same model. The earliest are the galaxies whose redshifts Webb has confirmed by spectrum, from MoM-z14 at 14.44 ([Naidu and others 2026](naidu2026MomZ14)) down to redshift 11. Where only a Lyman break gives the redshift, dense hydrogen around a galaxy can push it too high: a 2026 reading of the same spectra ([Heintz and others, a preprint](heintz2026Dla)) finds emission lines, mostly carbon’s C III], whose redshifts mostly read lower, and the card gives both.",
     "Before the oldest light nothing is seen: the clock’s earlier stages are modelled. Their temperatures come from calculations on a lattice ([D’Onofrio & Rummukainen 2016](donofrio2016Crossover), [HotQCD 2019](bazavov2019Qcd)) and from the reviews of the Particle Data Group, which test the model against the helium and deuterium measured today ([Fields, Molaro & Sarkar](pdgBbn)); their times follow from those temperatures ([Olive & Peacock](pdgBigBang)). How inflation ended, and when, depends on the model, and none is chosen ([Ellis & Wands](pdgInflation))."
   ],
   "reading": [
+    "nasaCosmicHistory",
+    "esaPlanckHistory",
+    "camb2000",
     "reid2019",
     "wegg2015",
     "hogg1999Distances",

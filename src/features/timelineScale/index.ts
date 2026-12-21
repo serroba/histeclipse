@@ -10,7 +10,7 @@ import { BODY_RADIUS } from '../../globe/bodyRadius';
 import { isGalaxyView } from '../../state/slices/display';
 import type { Store } from '../../state/store';
 import { scaleOf } from '../../state/viewScale';
-import { awayFromEarth, type ViewState } from '../../state/viewState';
+import { awayFromEarth, type ViewState, type GlobeCamera } from '../../state/viewState';
 import { timelineShape } from '../../state/timelineShape';
 import type { Scale } from '../../astro/distanceScale';
 import { citedParagraph } from '../../ui/citedText';
@@ -48,10 +48,13 @@ export function mountTimelineScale(
   hud: HTMLElement,
   stop: () => void,
   store: Pick<Store<ViewState>, 'get' | 'set'>,
+  globe?: { setCamera(camera: GlobeCamera, mode: 'instant'): void },
 ): TimelineScale {
   const header = cosmicAge();
   hud.querySelector('.hud-when')?.after(header.root);
-  const clock = mountCosmicClock(store);
+  const clock = mountCosmicClock(store, (camera) => {
+    globe?.setCamera(camera, 'instant');
+  });
   panel.append(clock.root);
   let scale: Scale | null = null;
   return {
@@ -74,9 +77,9 @@ export function mountTimelineScale(
       // Back in among the stars the universe is today's again, unless Cosmic expansion, which
       // keeps an age of its own, is open on one of its landmarks.
       const ownAge = state.cosmos !== null && !isGalaxyView(state.cosmos);
-      if (state.ageGyr !== null && !ownAge)
+      if ((state.ageGyr !== null || state.epoch !== null) && !ownAge)
         queueMicrotask(() => {
-          store.set((now) => ({ ...now, ageGyr: null }));
+          store.set((now) => ({ ...now, ageGyr: null, epoch: null }));
         });
     },
   };

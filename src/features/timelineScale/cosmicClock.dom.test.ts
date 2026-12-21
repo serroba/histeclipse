@@ -5,6 +5,11 @@ import { createStore } from '../../state/store';
 import { defaultViewState, type ViewState } from '../../state/viewState';
 import { ageOf, clockWords, mountCosmicClock } from './cosmicClock';
 
+import type { scene } from './cosmicScene';
+const create = vi.hoisted(() => vi.fn<typeof scene>());
+vi.mock('./cosmicScene', () => ({ scene: create }));
+create.mockImplementation(() => (m) => (m.t < 4 ? 'plasma' : m.t < 6 ? 'planck' : 'web'));
+
 const NOW = new Date('2026-12-20T00:00:00Z');
 
 /** Frames run by hand, `ms` apart. */
@@ -73,20 +78,22 @@ it('goes to a mark, with its cited note, and back to today without an age', () =
   expect(store.get().ageGyr).toBeNull();
 });
 
-it('plays from today by starting again at the oldest light, and stops at today', () => {
+it('plays from the hot Big Bang, passes the oldest light and stops at today', () => {
   const tick = frames();
   const { store, button } = setup();
   button('Play the universe').click();
   expect(store.get().ageGyr).toBeCloseTo(COSMIC_START, 6);
-  tick(50, 4);
+  expect(store.get().epoch).toBe('electroweak');
+  tick(250, 17);
+  expect(store.get().epoch).toBeNull();
   const early = store.get().ageGyr ?? NaN;
   expect(early).toBeGreaterThan(COSMIC_START);
   button('Pause').click();
   tick(50, 4);
   expect(store.get().ageGyr).toBe(early);
   button('Play the universe').click();
-  // Forty seconds run the whole axis.
-  tick(1000, 45);
+  tick(1000, 28);
+  expect(store.get().camera.distance).toBe(2.6e20);
   expect(store.get().ageGyr).toBeNull();
   expect(button('Play the universe')).toBeTruthy();
 });
@@ -100,6 +107,7 @@ it('moves the age with the slider, stopping play', () => {
   expect(store.get().ageGyr).toBeCloseTo(COSMIC_START, 6);
   tick(50, 4);
   expect(store.get().ageGyr).toBeCloseTo(COSMIC_START, 6);
+  button('Exit').click();
 });
 
 it('steps from mark to mark without motion, and after today begins again', () => {
@@ -107,6 +115,7 @@ it('steps from mark to mark without motion, and after today begins again', () =>
   vi.spyOn(window, 'matchMedia').mockReturnValue(media);
   vi.spyOn(media, 'matches', 'get').mockReturnValue(true);
   const { store, button } = setup();
+  button('What we observe').click();
   button('Oldest light').click();
   button('Play the universe').click();
   expect(store.get().ageGyr).toBe(0.2829);
@@ -203,4 +212,149 @@ it('says what today’s galaxies are while they come in as formed (#1986)', () =
   button('What we observe').click();
   button('Today').click();
   expect(note?.hidden).toBe(true);
+});
+
+it('pauses for the sources, visits a Webb landmark and resumes from the same chapter', async () => {
+  const tick = frames();
+  const { clock, button, store, slider } = setup();
+  const dialog = clock.root.querySelector('dialog');
+  if (!dialog) throw new Error('Missing dialog');
+  const press = (label: string) => {
+    const b = [...dialog.querySelectorAll('button')].find((b) => b.textContent === label);
+    if (!b) throw new Error(label);
+    b.click();
+  };
+  button('Play the universe').click();
+  await vi.dynamicImportSettled();
+  press('Sources');
+  expect(dialog.textContent).toContain('CAMB');
+  expect(dialog.textContent).toContain('NASA');
+  tick(1000);
+  expect(slider.value).toBe('0');
+  press('Back to timeline');
+  press('Early galaxies');
+  press('Webb galaxies');
+  press('JADES-GS-z14-0');
+  expect(dialog.querySelector('figcaption')?.textContent).toContain('Robertson');
+  press('Find in 3D');
+  expect(dialog.open).toBe(false);
+  expect(store.get()).toMatchObject({ cosmos: 'webb-jades-gs-z14-0', ageGyr: null });
+  button('Back to timeline').click();
+  expect(slider.value).toBe('406');
+  press('Webb galaxies');
+  press('Follow its light');
+  expect(store.get()).toMatchObject({ cosmos: 'mom-z14', ageGyr: 0.283 });
+  button('Webb galaxies').click();
+  press('Back to timeline');
+  press('Today');
+  expect(store.get()).toMatchObject({ cosmos: null, epoch: null, ageGyr: null });
+});
+
+it('steps through the story with reduced motion and returns the transport on Escape', () => {
+  const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+  vi.spyOn(window, 'matchMedia').mockReturnValue(media);
+  vi.spyOn(media, 'matches', 'get').mockReturnValue(true);
+  const { store, clock, button } = setup();
+  button('Big Bang').click();
+  button('Next chapter').click();
+  expect(store.get().epoch).toBeNull();
+  button('Next chapter').click();
+  expect(store.get().ageGyr).toBe(0.02);
+  clock.root.querySelector('dialog')?.dispatchEvent(new Event('cancel', { cancelable: true }));
+  expect(button('Play the universe')).toBeTruthy();
+  expect(clock.root.querySelector('dialog')?.open).toBe(false);
+});
+
+it('keeps the original map playback in observation mode', () => {
+  const tick = frames();
+  const { button, store } = setup();
+  button('What we observe').click();
+  button('Play the universe').click();
+  tick(1000);
+  expect(store.get().ageGyr).toBeGreaterThan(COSMIC_START);
+  button('Pause').click();
+  button('Play the universe').click();
+  tick(40000);
+  expect(store.get().ageGyr).toBeNull();
+});
+
+it('resumes from a shared age, pauses on a hidden tab and releases listeners when leaving history', async () => {
+  const tick = frames();
+  const { clock, button, slider, store } = setup(2.3);
+  const visibility = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+  button('Play the universe').click();
+  await vi.dynamicImportSettled();
+  expect(slider.value).toBe('625');
+  document.dispatchEvent(new Event('visibilitychange'));
+  tick(50, 2);
+  expect(Number(slider.value)).toBeGreaterThan(625);
+  visibility.mockReturnValue(true);
+  document.dispatchEvent(new Event('visibilitychange'));
+  const pausedAt = slider.value;
+  expect(store.get().ageGyr).toBeGreaterThan(2.3);
+  tick(500);
+  expect(slider.value).toBe(pausedAt);
+  button('Sources').click();
+  const sources = clock.root.querySelector('.cosmic-evidence');
+  expect(sources?.textContent).toContain('Planck');
+  expect(sources?.querySelector('a[href="https://doi.org/10.1086/309179"]')).toBeTruthy();
+  window.dispatchEvent(new Event('popstate'));
+  expect(clock.root.querySelector('dialog[open]')).toBeNull();
+  expect(button('Play the universe')).toBeTruthy();
+});
+
+it('keeps attribution tied to the displayed layer, including failed loading and stale notifications', async () => {
+  const { button, slider, clock } = setup();
+  let repaint: (() => void) | undefined;
+  create.mockImplementationOnce((_, refresh) => {
+    repaint = refresh;
+    return (m) => (m.t < 4 ? 'plasma' : m.t < 6 ? 'planck' : 'unavailable');
+  });
+  const caption = () => clock.root.querySelector('.cosmic-credit')?.textContent;
+  button('Big Bang').click();
+  await vi.dynamicImportSettled();
+  expect(caption()).toContain('Illustration');
+  for (const [value, expected] of [
+    ['125', 'ESA/Planck'],
+    ['500', 'unavailable'],
+  ] as const) {
+    slider.value = value;
+    slider.dispatchEvent(new Event('input'));
+    expect(caption()).toContain(expected);
+  }
+  button('Exit').click();
+  repaint?.();
+  expect(clock.root.querySelector('dialog[open]')).toBeNull();
+});
+
+it('recovers after an unavailable scene and starts a fresh story from a shared Webb target', async () => {
+  const { clock, button, store, slider } = setup();
+  create.mockImplementationOnce(() => {
+    throw new Error('canvas unavailable');
+  });
+  button('Big Bang').click();
+  await vi.dynamicImportSettled();
+  expect(clock.root.querySelector('.cosmic-credit')?.textContent).toContain('Scene unavailable');
+  button('Exit').click();
+  store.set({ ...store.get(), cosmos: 'webb-jades-gs-z14-0', ageGyr: null, epoch: null });
+  expect(button('Back to timeline').hidden).toBe(false);
+  button('Back to timeline').click();
+  expect(slider.value).toBe('406');
+  expect(store.get().cosmos).toBeNull();
+  await vi.dynamicImportSettled();
+  expect(clock.root.querySelector('.cosmic-credit')?.textContent).toContain('Simulated matter');
+  button('Exit').click();
+});
+
+it('keeps the image credit, original and both routes if the local Webb JPEG is missing', () => {
+  const { button, clock } = setup();
+  button('Webb galaxies').click();
+  const figure = clock.root.querySelector('figure');
+  figure?.querySelector('img')?.dispatchEvent(new Event('error'));
+  expect(figure?.textContent).toContain('Open the image at ESA/Webb');
+  expect(figure?.querySelector('a')?.href).toBe('https://esawebb.org/images/weic2603a/');
+  expect(figure?.querySelector('figcaption')?.textContent).toContain('NASA, ESA, CSA, STScI');
+  expect(button('Follow its light').disabled).toBe(false);
+  expect(button('Find in 3D').disabled).toBe(false);
+  clock.stop();
 });

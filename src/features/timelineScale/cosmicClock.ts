@@ -1,10 +1,11 @@
 /**
- * The universe's clock, out among the galaxies (#1950): its age plays from the oldest light to
- * today, on a logarithmic axis, and space stretches with it on the globe. Play from today goes
- * back to the start first. The age is the address's `ageGyr`, absent today; the marks along the
- * axis jump to what they name.
+ * The universe's clock among the galaxies (#1950). The default Play opens the journey.
+ * Map scrubbing and the observation mode retain their logarithmic axis from last scattering
+ * to the present. Both views share the address's ageGyr and epoch.
  */
 
+import { journey, type FrameUniverse } from './journey';
+import { END } from './journeyTime';
 import { EARLY_STAGES, MODELLED_NOTE, earlyStage } from '../../deepTime/beforeLight';
 import {
   COSMIC_END,
@@ -95,15 +96,14 @@ function lightNote() {
 }
 
 /**
- * On a phone the marks and their notes fold behind this, as the years' bar folds (#1049),
- * so the globe and the zoom rail keep their room; elsewhere the stylesheet draws no button.
+ * Fold the notes to keep the map and zoom rail in view (#1049).
  */
 function foldButton(): HTMLButtonElement {
   const button = element('button', { type: 'button', class: 'cosmic-fold' });
   function set(open: boolean): void {
     button.closest<HTMLElement>('.cosmic-bar')?.setAttribute('data-fold', open ? 'open' : 'folded');
     button.setAttribute('aria-expanded', String(open));
-    button.textContent = open ? 'Less' : 'Moments';
+    button.textContent = open ? 'Less' : 'Moments & sources';
     button.setAttribute('aria-label', open ? 'Hide moments and sources' : 'Moments and sources');
   }
   button.addEventListener('click', () => {
@@ -214,7 +214,10 @@ function markButtons(go: (ageGyr: number) => void): HTMLElement {
   );
 }
 
-export function mountCosmicClock(store: Pick<Store<ViewState>, 'get' | 'set'>): CosmicClock {
+function mapClock(
+  store: Pick<Store<ViewState>, 'get' | 'set'>,
+  render: (state: ViewState) => void,
+) {
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   // Where the playhead is along the axis, finer than the address keeps the age.
   let head = cosmicFraction(ageOf(store.get()));
@@ -244,15 +247,43 @@ export function mountCosmicClock(store: Pick<Store<ViewState>, 'get' | 'set'>): 
     setAge(store, cosmicAgeAt(head));
     loop.start();
   }
+  function slide(value: number) {
+    stop();
+    head = value / STEPS;
+    setAge(store, cosmicAgeAt(head));
+  }
+  function show(age: number, transport: ReturnType<typeof createTransport>) {
+    if (!playing) head = cosmicFraction(age);
+    transport.render(playing, Math.round(head * STEPS));
+  }
+  return { play, stop, slide, show };
+}
+
+function controlRail(transport: ReturnType<typeof createTransport>) {
+  return element('div', { class: 'cosmic-rail' }, transport.play, transport.slider, foldButton());
+}
+
+export function mountCosmicClock(
+  store: Pick<Store<ViewState>, 'get' | 'set'>,
+  frame: FrameUniverse = () => undefined,
+): CosmicClock {
+  const map = mapClock(store, render);
+  const { stop } = map;
   const transport = createTransport(TRANSPORT, {
     onPlay: (next) => {
-      if (next) play();
+      if (tour.open()) {
+        if (next) tour.play();
+        else tour.pause();
+      } else if (next && store.get().galaxies !== 'observed') tour.begin();
+      else if (next) map.play();
       else stop();
     },
     onSlide: (value) => {
-      stop();
-      head = value / STEPS;
-      setAge(store, cosmicAgeAt(head));
+      if (tour.open()) {
+        tour.seek((END * value) / STEPS);
+        return;
+      }
+      map.slide(value);
     },
   });
   const about = element('p', { class: 'cosmic-about' });
@@ -261,28 +292,35 @@ export function mountCosmicClock(store: Pick<Store<ViewState>, 'get' | 'set'>): 
   const before = beforeLight(store, stop);
   const marks = markButtons((ageGyr) => {
     stop();
-    head = cosmicFraction(ageGyr);
     setAge(store, ageGyr);
   });
+  const rail = controlRail(transport);
+  const tour = journey(store, frame, transport, rail, () => {
+    render(store.get());
+  });
+  tour.actions.addEventListener('click', stop, true);
   const root = element(
     'div',
     { class: 'cosmic-bar', role: 'group', 'aria-label': 'The universe’s clock' },
-    element('div', { class: 'cosmic-rail' }, transport.play, transport.slider, foldButton()),
+    rail,
+    tour.actions,
     marks,
     about,
     ...light.root,
     observed.button,
     observed.note,
     before.root,
+    tour.dialog,
   );
   transport.join(root);
   let shownMark: string | null = null;
   function render(state: ViewState): void {
+    if (tour.open()) return;
+    tour.update(state);
     const age = ageOf(state);
-    if (!playing) head = cosmicFraction(age);
+    map.show(age, transport);
     const mark = cosmicMarkAt(age);
     const words = formatCosmicAge(age);
-    transport.render(playing, Math.round(head * STEPS));
     transport.slider.setAttribute('aria-valuetext', `${words}: ${mark.label}`);
     light.show(age);
     observed.show(state, age);
@@ -294,5 +332,12 @@ export function mountCosmicClock(store: Pick<Store<ViewState>, 'get' | 'set'>): 
         button.toggleAttribute('data-current', button.dataset['mark'] === mark.id);
     }
   }
-  return { root, render, stop };
+  return {
+    root,
+    render,
+    stop() {
+      stop();
+      tour.stop();
+    },
+  };
 }

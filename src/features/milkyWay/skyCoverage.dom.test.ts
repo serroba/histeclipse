@@ -59,10 +59,17 @@ function setup() {
     horizonMly: 46_186,
     project: (point: { x: number }) => ({ x: point.x === 0 ? 400 : 250, y: 300, scale: 2 }),
   };
-  function draw(range = 1200, isolated = false, ageGyr?: number) {
+  function draw(range = 1200, isolated = false, ageGyr?: number, selected?: string) {
     const distance = (range * KM_PER_MLY) / EARTH_RADIUS_KM;
     layer.paint(view, distance, isolated);
-    layer.draw(pen as unknown as CanvasRenderingContext2D, view, distance, isolated, ageGyr);
+    layer.draw(
+      pen as unknown as CanvasRenderingContext2D,
+      view,
+      distance,
+      isolated,
+      ageGyr,
+      selected,
+    );
   }
   /** How the last frame drew the nearby galaxies and a DESI tile, and what reached the GPU. */
   const shown = () => {
@@ -263,4 +270,57 @@ it('frees DESI’s tiles with the layer', () => {
   const { dispose, tiles } = setup();
   dispose();
   expect(tiles.dispose).toHaveBeenCalledOnce();
+});
+
+it('gives the requested Webb landmark priority over coincident pins and opens the guide once', async () => {
+  const { root, notes, draw } = setup();
+  load.mockResolvedValue(data);
+  vi.mocked(loadLandmarks).mockResolvedValue(
+    catalogue as Awaited<ReturnType<typeof loadLandmarks>>,
+  );
+  draw(22800);
+  await Promise.resolve();
+  draw(22800, false, undefined, 'mom-z14');
+  expect(notes.querySelector('select')?.value).toBe('mom-z14');
+  expect(root.querySelector('.distant-pin:not([hidden])')?.textContent).toBe('MoM-z14');
+  const guide = notes.querySelector('details');
+  if (!guide) throw new Error('Missing guide');
+  expect(guide.open).toBe(true);
+  guide.open = false;
+  draw(22800, false, undefined, 'mom-z14');
+  expect(guide.open).toBe(false);
+  draw(22800, false, undefined, 'jades-gs-z14-0');
+  expect(guide.textContent).toContain('290 million years');
+  draw(22800);
+  expect(guide.open).toBe(false);
+  expect(notes.querySelector('select')?.value).toBe('');
+});
+
+it('keeps the selected Webb pin out of the phone header and away from home', async () => {
+  const { root, view, draw } = setup();
+  load.mockResolvedValue(data);
+  vi.mocked(loadLandmarks).mockResolvedValue(
+    catalogue as Awaited<ReturnType<typeof loadLandmarks>>,
+  );
+  draw(22800);
+  await Promise.resolve();
+  document.body.append(root);
+  const pins = root.querySelector<HTMLElement>('.distant-pins');
+  pins?.style.setProperty('--hud-right', '300px');
+  pins?.style.setProperty('--hud-bottom', '100px');
+  view.width = 400;
+  let target = { x: 240, y: 60, scale: 1 };
+  view.project = (point) => (point.x === 0 ? { x: 200, y: 300, scale: 1 } : target);
+  const hidden = () => {
+    draw(22800, false, undefined, 'mom-z14');
+    return pins?.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.hidden;
+  };
+  expect(hidden()).toBe(true);
+  target = { ...target, x: 209, y: 301 };
+  expect(hidden()).toBe(true);
+  target = { ...target, x: 200, y: 120 };
+  expect(hidden()).toBe(false);
+  target = { ...target, x: 200, y: 250 };
+  expect(hidden()).toBe(false);
+  root.remove();
 });

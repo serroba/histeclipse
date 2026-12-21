@@ -158,16 +158,16 @@ function desiNote(deep: HTMLElement, tiles: TileField, fetchJson: Fetch, invalid
   };
 }
 
-export function skyCoverage(
-  notes: HTMLElement,
-  fetchJson: Fetch,
-  invalidate: () => void,
-  root: HTMLElement,
-  points: GalaxyPoints,
-  requestFrame: () => void,
-): {
+interface Coverage {
   /** Draws for a camera `distance` away; the distant objects only from `ageGyr` on (#1952). */
-  draw(ctx: Pen, view: Projection, distance: number, isolated: boolean, ageGyr?: number): void;
+  draw(
+    ctx: Pen,
+    view: Projection,
+    distance: number,
+    isolated: boolean,
+    ageGyr?: number,
+    selected?: string,
+  ): void;
   /** Draws the galaxies on the GPU, choosing DESI's tiles: on every frame, as the globe redraws
    * under them. `formed`, 0 to 1, fades the points with the universe's clock (#1950). */
   paint(
@@ -178,7 +178,16 @@ export function skyCoverage(
     shellMly?: number,
   ): void;
   dispose(): void;
-} {
+}
+
+export function skyCoverage(
+  notes: HTMLElement,
+  fetchJson: Fetch,
+  invalidate: () => void,
+  root: HTMLElement,
+  points: GalaxyPoints,
+  requestFrame: () => void,
+): Coverage {
   const { detail, title, status, deep, distant } = guide();
   notes.append(detail);
   const pins = element('div', { class: 'distant-pins' });
@@ -219,7 +228,7 @@ export function skyCoverage(
       };
       points.draw(view, range, formed, opacity, shellMly);
     },
-    draw(ctx, view, distance, isolated, ageGyr) {
+    draw(ctx, view, distance, isolated, ageGyr, selected) {
       const { here, range } = reach(distance);
       const landmarks = range >= 1460 && !isolated;
       pins.hidden = !landmarks;
@@ -232,7 +241,7 @@ export function skyCoverage(
       names.show(landmarks);
       const summary = coverageTitle(isolated, missing, desiMissing);
       if (title.textContent !== summary) title.textContent = summary;
-      if (landmarks) labels?.(view, range, ageGyr);
+      if (landmarks) labels?.(view, range, ageGyr, selected);
     },
     dispose() {
       local.dispose();

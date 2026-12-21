@@ -238,7 +238,7 @@
   padding: 0 4px;
 }
 
-.distant-pin:is([data-label], :focus-visible, :hover) span {
+.distant-pin:is([data-label], :focus-visible, :hover, [aria-pressed='true']) span {
   display: block;
 }
 
