@@ -1,0 +1,120 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Global warming over time under five emissions pathways",
+  "description": "Global temperature change above 1850–1900 in °C. Each year from 2015 through 2099 labels a 20-year mean with 5th and 95th percentiles.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "format": "uri"
+    },
+    "baseline": {
+      "const": "1850–1900"
+    },
+    "units": {
+      "const": "°C"
+    },
+    "averagingYears": {
+      "const": 20
+    },
+    "scenarios": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "enum": [
+              "SSP1-1.9",
+              "SSP1-2.6",
+              "SSP2-4.5",
+              "SSP3-7.0",
+              "SSP5-8.5"
+            ],
+            "type": "string"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "integer",
+                  "title": "year"
+                },
+                {
+                  "type": "number",
+                  "title": "mean"
+                },
+                {
+                  "type": "number",
+                  "title": "p05"
+                },
+                {
+                  "type": "number",
+                  "title": "p95"
+                }
+              ],
+              "minItems": 4,
+              "additionalItems": false
+            },
+            "minItems": 85,
+            "maxItems": 85
+          }
+        },
+        "required": [
+          "name",
+          "points"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 5,
+      "maxItems": 5
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "source",
+    "baseline",
+    "units",
+    "averagingYears",
+    "scenarios"
+  ],
+  "additionalProperties": false
+}

@@ -17,6 +17,7 @@ import { join } from 'node:path';
 
 import { AmocProjectionsSchema } from './data/amocProjections';
 import { HottestDaySchema } from './data/hottestDay';
+import { WarmingSeriesSchema } from './data/warmingSeries';
 import { toJsonSchema } from '@valibot/to-json-schema';
 import * as v from 'valibot';
 import { describe, expect, it } from 'vitest';
@@ -1217,6 +1218,14 @@ const CONTRACTS: readonly Contract[] = [
       'Maps of projected change in the annual maximum daily high at 1.5, 2 and 4°C of global warming. The masks show model agreement on the direction of change.',
     schema: HottestDaySchema,
     files: ['hottest-day/index.json'],
+  },
+  {
+    id: 'warming-series',
+    title: 'Global warming over time under five emissions pathways',
+    description:
+      'Global temperature change above 1850–1900 in °C. Each year from 2015 through 2099 labels a 20-year mean with 5th and 95th percentiles.',
+    schema: WarmingSeriesSchema,
+    files: ['warming-series.json'],
   },
   {
     id: 'warming-levels',

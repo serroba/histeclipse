@@ -1224,6 +1224,14 @@
       ]
     },
     {
+      "id": "warming-series",
+      "title": "Global warming over time under five emissions pathways",
+      "schema": "warming-series.schema.json",
+      "files": [
+        "warming-series.json"
+      ]
+    },
+    {
       "id": "warmpast",
       "title": "Warm periods of the past",
       "schema": "warmpast.schema.json",
