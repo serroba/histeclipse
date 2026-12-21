@@ -15,6 +15,14 @@ import { ensoMapLayer } from './ensoMapLayer';
 import { ensoFeature } from '.';
 import { SOME_RASTER } from '../../test/raster';
 
+vi.mock('../../data/earthMaps', async () => {
+  const { loadImage } = await import('../../util/loadImage');
+  return {
+    earthMaps: (_fetch: unknown, series: string) => (_index: unknown, file: string) =>
+      loadImage('/data/' + series + '/' + file),
+  };
+});
+
 vi.mock('../../util/loadImage', () => ({
   loadImage: (url: string) => Promise.resolve({ width: 361, height: 181, url }),
 }));

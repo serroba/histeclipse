@@ -6,6 +6,7 @@ with every value inside its channel's range. Where an entry states the mean of i
 decoded map's area mean is close to it.
 """
 
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -92,8 +93,22 @@ def _pattern(files: str, entry: Entry) -> re.Pattern[str]:
     return re.compile("".join(parts))
 
 
-def _images(folder: Path) -> set[str]:
-    return {path.relative_to(folder).as_posix() for path in folder.rglob("*.png")}
+def _images(folder: Path) -> dict[str, Path]:
+    local = {path.relative_to(folder).as_posix(): path for path in folder.rglob("*.png")}
+    if folder.name not in {"enso-sst", "enso-ersst"}:
+        return local
+    # Earth verifies the full release. Decode the pinned browser samples offline here.
+    assert not local
+    fixtures = DATA.parents[1] / "e2e/fixtures/earth"
+    images: dict[str, Path] = {}
+    for decade in fixtures.glob(f"{folder.name}-*.json"):
+        for month, size, digest in cast("list[tuple[str, int, str]]", _load(decade)["months"]):
+            png = fixtures / f"{digest}.png"
+            if png.is_file():
+                assert png.stat().st_size == size
+                assert hashlib.sha256(png.read_bytes()).hexdigest() == digest
+                images[f"{month}.png"] = png
+    return images
 
 
 def _kinds(index: Entry) -> list[Entry]:
@@ -103,7 +118,7 @@ def _kinds(index: Entry) -> list[Entry]:
 @pytest.mark.parametrize("path", INDEXES, ids=_name)
 def test_every_kind_has_images_and_every_image_a_kind(path: Path) -> None:
     folder = path.parent
-    every = _images(folder)
+    every = set(_images(folder))
     claimed: set[str] = set()
     for sibling in INDEXES:
         if sibling.parent != folder:
@@ -165,13 +180,13 @@ def _area_mean(values: npt.NDArray[np.float64], grid: Entry) -> float | None:
 def test_a_sample_of_each_kind_reads_back_by_its_description(path: Path) -> None:
     index = _load(path)
     folder = path.parent
-    every = sorted(_images(folder))
+    every = _images(folder)
     for kind in _kinds(index):
         for entry, holders in _entries(index, kind):
             places = [entry, *holders, index]
             pattern = _pattern(cast("str", kind["files"]), entry)
             for name in _sample([each for each in every if pattern.fullmatch(each)]):
-                read = decode((folder / name).read_bytes(), kind, scale_of(*places))
+                read = decode(every[name].read_bytes(), kind, scale_of(*places))
                 for channel, (low, high) in _ranges(kind, places).items():
                     values = read[channel]
                     assert values.shape == _shape(kind, index, entry), name

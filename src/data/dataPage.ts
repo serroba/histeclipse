@@ -95,6 +95,8 @@ function row(
       part.contract === undefined ? '' : ` (${link(fromPage(part.contract), 'contract')})`;
     return `<li>${link(fromPage(served), part.file)}${contract}</li>`;
   });
+  if (dataset.imageManifest !== undefined)
+    entries.push(`<li>${link(dataset.imageManifest, 'Monthly maps on Histeclipse Earth')}</li>`);
   return [
     `<tr id="${escaped(dataset.id)}">`,
     `<th scope="row">${escaped(dataset.id)}</th>`,

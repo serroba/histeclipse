@@ -5,6 +5,14 @@ import { seaMaps } from './seaMaps';
 import { SOME_RASTER } from '../../test/raster';
 
 const loaded = vi.hoisted(() => ({ fail: false, urls: [] as string[] }));
+vi.mock('../../data/earthMaps', async () => {
+  const { loadImage } = await import('../../util/loadImage');
+  return {
+    earthMaps: (_fetch: unknown, series: string) => (_index: unknown, file: string) =>
+      loadImage('/data/' + series + '/' + file),
+  };
+});
+
 vi.mock('../../util/loadImage', () => ({
   loadImage: (url: string) => {
     loaded.urls.push(url);
@@ -41,6 +49,7 @@ function setUp(options: { readonly failing?: boolean } = {}) {
   const notify = vi.fn();
   const refresh = vi.fn();
   const sea = seaMaps({
+    series: 'enso-sst',
     folder: '/data/enso-sst/',
     fetchJson: () =>
       options.failing === true

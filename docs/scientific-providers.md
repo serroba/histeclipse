@@ -26,14 +26,23 @@ Report the file count, byte change and remaining space in the PR. CI and Deploy 
 
 Track Git history, published size and monthly bandwidth separately. [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) apply to the published site even when Cloudflare caches responses. Edge bytes include cache hits. Removing files from a deployment leaves earlier Git commits intact.
 
+## Earth and ENSO
+
+[Histeclipse Earth](https://github.com/serroba/histeclipse-earth) publishes two NOAA sea surface temperature series. ERSST v6 runs from January 1854 to August 1981. OISST v2.1 takes over in September 1981. The ENSO layer requests a pinned manifest, a verified decade index and only the selected and prefetched months. It verifies the image bytes and checks the grid before painting. The layer offers a retry if a map fails. The ENSO indices, small grid headers, composites and equatorial section remain local.
+
+- Build monthly images in a staging directory outside `public/` using the [pipeline commands](rebuild.md). Preserve the source headers, grid, credit and units. For `enso-early` keep the reconstructed index in the frontend. Send the two monthly folders to the [Earth publisher](https://github.com/serroba/histeclipse-earth#format-and-updates).
+- After Earth CI and Pages pass, verify the HTTPS manifest, indexes and a sample of images against the reviewed commit from the viewer origin. Keep both grid headers identical to the pinned copies. Update the Earth pin and the small test samples in `e2e/fixtures/earth/` together. Never copy the full series into the viewer.
+- Run `pnpm exec vitest run src/data/earthMaps.test.ts src/features/enso` and `pnpm exec playwright test e2e/enso.spec.ts`. Set `ENSO_LIVE=1` to use the published data for all cases. Verify both sides of September 1981, pixel readback, mobile, a failed provider and retry. Check the live security policy permits only the Earth release path in `connect-src`.
+- Roll back a correction by restoring the previous pin, headers and fixtures. For the first cutover, revert the frontend migration to restore the local images and restore the previous Cloudflare policy after the viewer rolls back. Keep the Earth release available for cached tabs.
+
 ## Planned migrations
 
 [#1996](https://github.com/serroba/histeclipse/issues/1996) tracks the following proposals. The current reader and rules are described below.
 
 1. For new releases, let independently versioned indexes refer to shared immutable files by digest. Keep old manifests and URLs valid. Test that a correction stores only changed files. Never copy a whole tile pyramid just to update one record.
-2. Pilot NOAA ENSO images in a proposed Earth provider under [#1900](https://github.com/serroba/histeclipse/issues/1900). Check IAP redistribution terms before ocean currents and temperature. Move optional ice-age relief in stages with a local fallback. Keep frequently used ancient Earth maps local initially.
+2. Continue the ENSO migration on Earth under [#1900](https://github.com/serroba/histeclipse/issues/1900). Check IAP redistribution terms before ocean currents and temperature. Move optional ice-age relief in stages with a local fallback. Keep frequently used ancient Earth maps local initially.
 3. Before moving a layer, publish and verify the remote files, test a pinned preview and rehearse rollback. Compare dates, pixel values, seams, rendering and mobile load cost. Test CORS, the production content policy, outage, retry and corrupt files. Check every consumer, including readers that sample a canvas. Keep the previous build available for a first migration. Remove local copies only after verification.
-4. Revisit museum collections under [#1901](https://github.com/serroba/histeclipse/issues/1901) before the next large import. After the Earth migration, the proposed frontend warning and limit are 700 MB and 800 MB. Proposed Earth thresholds are 550 MB and 750 MB.
+4. Revisit museum collections under [#1901](https://github.com/serroba/histeclipse/issues/1901) before the next large import. After the Earth migration, the proposed frontend warning and limit are 700 MB and 800 MB. Earth enforces a warning and a limit of 550 MB and 750 MB.
 
 ## What a release contains
 
@@ -80,7 +89,7 @@ The [format benchmark](https://github.com/serroba/histeclipse-universe/tree/main
 
 1. Publish a new immutable directory in the provider repo after its checks pass. Keep earlier versions available for existing tabs and rollback. Universe uses a public GitHub repository, standard Linux runners and GitHub Pages. Its [release workflow](https://github.com/serroba/histeclipse-universe/blob/main/.github/workflows/release.yml) checks the full published tree against 250 MB.
 2. Fetch the files over HTTPS. Compare the manifest digest and file checksums to the reviewed provider commit. Confirm CORS allows the Histeclipse origin, HTTPS returns 200 directly and the content is JSON.
-3. Update the frontend pin and source IDs together. Register each publication in `src/sources/sources.json` and `citations.json`. For this small release, copy the exact two files to `e2e/fixtures/universe/` for offline compatibility tests. Those fixtures are never deployed.
+3. Update the frontend pin and source IDs together. Register each publication in `src/sources/sources.json` and `citations.json`. For the Universe landmark tests, copy the exact manifest and landmark file to `e2e/fixtures/universe/` for offline compatibility tests. Those fixtures are never deployed.
 4. Run `pnpm exec vitest run src/data/scientificSources.test.ts e2e/csp.unit.ts src/sources/registry.test.ts` and `pnpm exec playwright test e2e/universe.spec.ts`. Preview the build with `pnpm preview`. Open the viewer against the real host, verify a paper link and switch objects while watching the network. No provider requests should precede opening the view.
 5. For the first deployment of a new host, coordinate the Cloudflare response header with the frontend rollout. Use `pnpm csp` to generate the exact production policy. The only addition for Universe is `https://serroba.github.io/histeclipse-universe/releases/` in `connect-src`. Keep script and image permissions unchanged. Verify the live policy and viewer after deployment. A version change under the same path needs no header change.
 6. For rollback, restore the last known good frontend pin and matching fixture. If removing the provider entirely, restore the production policy alongside the app.

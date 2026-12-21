@@ -9,6 +9,8 @@ Everything the site draws comes from files you can fetch yourself, from any orig
 - Each part names its `contract`: a JSON Schema under `/schemas/` that says what every field is, its type and range, and what it means.
 - [`/schemas/changes.json`](https://histeclipse.limits.world/schemas/changes.json) records each change of shape. A file's `schemaVersion` rises only when a change could break a reader.
 
+For `enso-ersst` and `enso-sst`, the local `index.json` describes the grid. The catalogue's `imageManifest` links to [Histeclipse Earth](https://serroba.github.io/histeclipse-earth/). Read the index named for the series and decade (for example, `enso-sst-1990`). Match the month to a row of `[YYYY-MM, bytes, sha256]`. The image is at `releases/objects/<sha256>.png` under the Earth site. The monthly filenames in the header identify the source frames. Local file counts exclude these external images.
+
 Credit the sources each file names, not this site.
 
 ## Citing

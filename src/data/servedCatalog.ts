@@ -9,6 +9,8 @@
  * `unstated` until its header says (#1318).
  */
 
+import providers from './scientificProviders.json' with { type: 'json' };
+
 /** A file under `public/data`, by its path from there, with `/` between folders. */
 export interface ServedFile {
   readonly path: string;
@@ -47,6 +49,8 @@ interface CataloguePart {
 }
 
 interface CatalogueEntry {
+  /** Where to resolve monthly images when only the grid header lives here. */
+  readonly imageManifest?: string;
   readonly id: string;
   /** From the site's root: a folder ends in `/`. */
   readonly path: string;
@@ -257,6 +261,12 @@ export function catalogueOf(
         });
       return {
         id,
+        ...(id === 'enso-sst' || id === 'enso-ersst'
+          ? {
+              imageManifest:
+                providers.earth.root + 'releases/' + providers.earth.release + '/manifest.json',
+            }
+          : {}),
         path: folder ? `data/${id}/` : `data/${own.length === 1 ? (own[0]?.path ?? id) : id}`,
         reuse: reuseOfAll(parts),
         files: counts,
