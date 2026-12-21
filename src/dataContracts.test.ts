@@ -17,6 +17,7 @@ import { join } from 'node:path';
 
 import { ClimateRegionsSchema, RegionalSeriesSchema } from './data/climateRegions';
 import { AmocProjectionsSchema } from './data/amocProjections';
+import { HeatExposureSchema } from './data/heatExposure';
 import { HottestDaySchema } from './data/hottestDay';
 import { WarmingSeriesSchema } from './data/warmingSeries';
 import { toJsonSchema } from '@valibot/to-json-schema';
@@ -1212,6 +1213,14 @@ const CONTRACTS: readonly Contract[] = [
       'Annual CMIP6 changes in Atlantic overturning strength at 35°N and 1,000 m against 1860–1879, in Sverdrups. Each row gives the year, mean and bounds one model standard deviation either side.',
     schema: AmocProjectionsSchema,
     files: ['amoc-projections.json'],
+  },
+  {
+    id: 'heat-exposure',
+    title: 'Heat exposure by location',
+    description:
+      'Annual hot days, warm nights, heat index and heatwave frequency and length at sampled land locations for the historical period and five CMIP6 pathways.',
+    schema: HeatExposureSchema,
+    files: ['heat-exposure/index.json'],
   },
   {
     id: 'hottest-day',

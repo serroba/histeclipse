@@ -8804,6 +8804,12 @@
     "licence": "CC BY-NC 4.0 (non-commercial)",
     "nonCommercial": true
   },
+  "worldBankHeat": {
+    "name": "World Bank Climate Change Knowledge Portal · CMIP6 heat indicators",
+    "kind": "dataset",
+    "url": "https://doi.org/10.57966/b54h-7s87",
+    "licence": "CC BY 4.0 catalogue, CC BY-SA 4.0 model files and derived tiles"
+  },
   "woudt2008Norma": {
     "name": "Woudt et al. 2008, the Norma Cluster",
     "kind": "paper",
