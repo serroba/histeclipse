@@ -11,6 +11,8 @@ export default defineConfig({
   // a path, as it once did at serroba.github.io/histeclipse/: the simulator lives at the
   // root and static pages link back to it with relative paths.
   base: './',
+  // Writing the coverage report during development should not reload the simulator for each file.
+  server: { watch: { ignored: ['**/coverage/**'] } },
   plugins: [models(), catalogue(), fieldGuide()],
   // The production preview, which the end-to-end suite tests, runs under the site's policy (#240).
   preview: { headers: { 'Content-Security-Policy': sitePolicy() } },

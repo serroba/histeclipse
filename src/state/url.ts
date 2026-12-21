@@ -26,6 +26,7 @@
  */
 
 import { calendarDate, calendarDateOf, julianDay, type Calendar } from '../time/julianDay';
+import { formatLinkDate, formatMoment } from '../time/moment';
 import { astronomicalYear } from '../time/year';
 import { PRESENT_YEAR } from '../time/present';
 import { errorMessage } from '../util/errors';
@@ -293,21 +294,6 @@ function parseSelection(raw: string): Selection {
   return { kind, date };
 }
 
-function formatYear(year: number): string {
-  const digits = String(Math.abs(year)).padStart(4, '0');
-  return year < 0 ? `-${digits}` : digits;
-}
-
-function formatDate(year: number, month: number, day: number): string {
-  return `${formatYear(year)}-${pad2(month)}-${pad2(day)}`;
-}
-
-function formatMoment({ date, minuteOfDay }: Moment): string {
-  const hours = Math.floor(minuteOfDay / 60);
-  const minutes = minuteOfDay % 60;
-  return `${formatDate(date.year, date.month, date.day)}T${pad2(hours)}:${pad2(minutes)}Z`;
-}
-
 function formatGeoPoint({ latitude, longitude }: GeoPoint): string {
   const lat = fixed(latitude, 4);
   // At a pole every longitude is the same point: write 0, so a link to the pole stays as it
@@ -325,7 +311,7 @@ function formatSelection({ kind, date }: Selection): string {
   const year = date.year;
   const calendar = defaultCalendarFor(year, date.month, date.day);
   const shown = calendar === date.calendar ? date : calendarDate(julianDay(date), calendar);
-  return `${kind}:${formatDate(shown.year, shown.month, Math.floor(shown.day))}`;
+  return `${kind}:${formatLinkDate(shown.year, shown.month, Math.floor(shown.day))}`;
 }
 
 function numbers(raw: string, count: 2): [number, number];
@@ -353,8 +339,4 @@ function normalizeLongitude(longitude: number): number {
 function fixed(value: number, digits: number): string {
   const text = value.toFixed(digits);
   return Number(text) === 0 ? (0).toFixed(digits) : text;
-}
-
-function pad2(value: number): string {
-  return String(value).padStart(2, '0');
 }

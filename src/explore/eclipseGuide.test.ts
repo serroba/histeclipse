@@ -68,6 +68,9 @@ describe('the static eclipse guide', () => {
 
   it('keeps the global classification separate from the result at the site', () => {
     const ugarit = html('eclipses/ugarit-1223-bce/');
+    // The local peak differs from greatest eclipse worldwide (10:37 UT).
+    expect(ugarit).toContain('t=-1222-03-05T11:29Z');
+    expect(ugarit).toContain('10:37 UT');
     expect(ugarit).toContain('Total solar eclipse');
     expect(ugarit).toContain('Partial · 93.7%');
     expect(ugarit).toContain('https://doi.org/10.1038/338238a0');

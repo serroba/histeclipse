@@ -8,6 +8,7 @@ import {
   describeLunarEclipse,
   describeSolarEclipse,
   eclipseMoment,
+  eclipseMomentAt,
   findSelected,
   isSolar,
 } from '../eclipses/describe.ts';
@@ -16,6 +17,7 @@ import { altitude, longitudeUncertainty, shiftLongitude } from '../eclipses/visi
 import sources from '../sources/sources.json' with { type: 'json' };
 import citations from '../sources/citations.json' with { type: 'json' };
 import rotation from '../sources/whys/delta-t.json' with { type: 'json' };
+import { formatMoment } from '../time/moment.ts';
 import type { DeltaT } from '../time/deltaT';
 import { formatCalendar, formatDate, formatTimeOfDay } from '../time/format.ts';
 
@@ -258,17 +260,15 @@ export async function eclipseGuide(
       const date = famousDate(entry);
       const events = await catalogues[entry.kind].eclipsesInYear(date.year);
       const event = findSelected<SolarEclipse | LunarEclipse>(events, { kind: entry.kind, date });
-      const view = views.get('eclipse:' + entry.id);
-      if (
-        !event ||
-        view === undefined ||
-        new URLSearchParams(view).get('sel') !== entry.kind + ':' + entry.date
-      )
+      const params = new URLSearchParams(views.get('eclipse:' + entry.id));
+      if (!event || params.get('sel') !== entry.kind + ':' + entry.date)
         throw new Error('Missing eclipse or incorrect simulator view for ' + entry.id);
+      // Passage links give the day only. Open at the same peak as the simulator's eclipse picker.
+      params.set('t', formatMoment(eclipseMomentAt(event, entry.place ?? null)));
       return {
         entry,
         event,
-        view,
+        view: params.toString().replaceAll('%2C', ',').replaceAll('%3A', ':'),
         uncertainty: deltaT.uncertaintySeconds(greatestEclipseUT(event)),
       };
     }),
