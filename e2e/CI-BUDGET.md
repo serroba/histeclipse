@@ -13,14 +13,27 @@ Join by run, attempt and shard. Count retries and rerun jobs when estimating
 traffic. Use the latest successful attempts separately to compare regressions.
 These new fields extend timing schema 1. Older artifacts have no transfer data.
 
-| Job                                                       | Advisory public budget |
-| --------------------------------------------------------- | ---------------------: |
-| Local preview, including PR acceptance and nightly shards |                   0 MB |
-| Production smoke, deploy or targeted live investigation   |                 150 MB |
-| Exceptional full production investigation                 |     1,000 MB per shard |
+| Job                                                     | Advisory public budget |
+| ------------------------------------------------------- | ---------------------: |
+| Local preview by default (exceptions below)             |                   0 MB |
+| Production smoke, deploy or targeted live investigation |                 150 MB |
+| Exceptional full production investigation               |     1,000 MB per shard |
 
-Use decimal MB. Budgets cover viewer, Earth and Universe **together** per job,
-including failed tests and retries. A warning preserves the test result. Investigate
+Use decimal MB, including failed tests and retries. Live limits combine the three sites.
+Local jobs have zero allowance for the public viewer. Two narrow exceptions for
+provider detail keep the real-data coverage that the small fixtures cannot supply.
+The [first rehearsal](https://github.com/serroba/histeclipse/actions/runs/50749876165)
+measured 0.48 MB of Earth requests and 28.81 MB of Universe requests across eight local
+shards. The busiest shard used 19.37 MB of Universe data.
+
+- Only `yearsWindow.spec.ts` and `reliefTiles.spec.ts` can use Earth, up to 1 MB per job.
+- Only `cosmicClock.spec.ts`, `cosmicJourney.spec.ts` and `cosmicWeb.spec.ts` can use
+  Universe, up to 25 MB per job.
+
+The summary adds applicable limits for display. Each provider is checked separately.
+Other specs warn on any public transfer even if a permitted spec shares their shard.
+Prefer small pinned fixtures for future behavior tests.
+A warning preserves the test result. Investigate
 the largest public attempts first. Check for accidental real requests in a local
 test, broken fixtures, a cold reload or retries. Fix those before considering a
 budget change. Never drop coverage, disable release checks or enable paid resources.

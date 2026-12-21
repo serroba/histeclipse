@@ -289,12 +289,12 @@ test('the Layers rows, Layers, Explore, Full view and Famous eclipses wear icons
     await page.goto('./?t=2026-01-10T12:00&layers=eclipses');
     await globeRendered(page);
   });
-  await test.step('Then Layers and Explore wear icons, words beside them, or on a phone not', async () => {
+  await test.step('Then Explore stays labelled and only Layers drops its words on a phone', async () => {
     for (const name of ['Layers', 'Explore']) {
       const button = page.getByRole('button', { name, exact: true });
       await expect(button.locator('svg')).toHaveCount(1);
       const box = await button.locator('.icon-label').boundingBox();
-      if (phone) expect(box?.width ?? 0).toBeLessThanOrEqual(1);
+      if (phone && name === 'Layers') expect(box?.width ?? 0).toBeLessThanOrEqual(1);
       else expect(box?.width ?? 0).toBeGreaterThan(20);
     }
   });

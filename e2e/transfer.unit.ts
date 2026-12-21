@@ -67,8 +67,8 @@ test('public budget includes retries across providers and excludes localhost', (
   retry.universe.bytes = 500_000;
   retry.earth.bytes = 500_000;
   const attempts = [
-    { status: 'failed', retry: 0, transfer: first },
-    { status: 'passed', retry: 1, transfer: retry },
+    { file: 'foo.spec.ts', status: 'failed', retry: 0, transfer: first },
+    { file: 'foo.spec.ts', status: 'passed', retry: 1, transfer: retry },
   ];
   expect(transferReport(attempts, true, false).warnings).toEqual([]);
   retry.viewer.bytes = 1;
@@ -78,22 +78,49 @@ test('public budget includes retries across providers and excludes localhost', (
   expect(report.warnings).toHaveLength(1);
   expect(transferReport(attempts, true, true).warnings).toEqual([]);
   expect(transferReport(attempts, false, false).publicLimit).toBe(0);
-  expect(transferReport(attempts, false, false).warnings).toHaveLength(1);
+  expect(transferReport(attempts, false, false).warnings).toHaveLength(2);
 });
 
 test('missing or corrupt counters are visible, skips do not inflate the gap', () => {
   const bad = emptyTransfer();
   bad.viewer.bytes = -1;
   const attempts = [undefined, '{', '{}', JSON.stringify(bad)].map((raw) => ({
+    file: 'foo.spec.ts',
     retry: 0,
     status: 'failed',
     transfer: readTransfer(raw),
   }));
   const report = transferReport(
-    [...attempts, { retry: 0, status: 'skipped', transfer: null }],
+    [...attempts, { file: 'foo.spec.ts', retry: 0, status: 'skipped', transfer: null }],
     false,
     false,
   );
   expect(report.missing).toBe(4);
   expect(report.warnings).toHaveLength(1);
+});
+
+test('local jobs only allow the measured provider integrations, with separate limits', () => {
+  const cosmic = emptyTransfer();
+  const earth = emptyTransfer();
+  cosmic.universe.bytes = 25_000_000;
+  earth.earth.bytes = 1_000_000;
+  const attempts = [
+    { file: 'cosmicClock.spec.ts', retry: 0, status: 'passed', transfer: cosmic },
+    { file: 'yearsWindow.spec.ts', retry: 0, status: 'passed', transfer: earth },
+  ];
+  expect(transferReport(attempts, false, false).warnings).toEqual([]);
+  const leak = emptyTransfer();
+  leak.earth.bytes = 1;
+  earth.earth.bytes = 1;
+  expect(
+    transferReport(
+      [...attempts, { file: 'other.spec.ts', retry: 0, status: 'passed', transfer: leak }],
+      false,
+      false,
+    ).warnings,
+  ).toHaveLength(1);
+  cosmic.universe.bytes++;
+  expect(transferReport(attempts, false, false).warnings).toHaveLength(1);
+  earth.earth.bytes = 1_000_001;
+  expect(transferReport(attempts, false, false).warnings).toHaveLength(2);
 });

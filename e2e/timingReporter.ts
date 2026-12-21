@@ -179,7 +179,7 @@ export default class TimingReporter implements Reporter {
     const tests = this.suite.allTests().map((test) => scenario(test, this.config?.rootDir ?? ''));
     const mode = process.env['BROWSER_MODE'] ?? null;
     const transfer = transferReport(
-      tests.flatMap((test) => test.attempts),
+      tests.flatMap((test) => test.attempts.map((attempt) => ({ ...attempt, file: test.file }))),
       process.env['BASE_URL'] !== undefined,
       mode === 'full-production',
     );

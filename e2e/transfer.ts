@@ -123,6 +123,7 @@ export function publicBytes(transfer: Transfer): number {
 }
 
 interface Attempt {
+  file: string;
   retry: number;
   status: string;
   transfer: Transfer | null;
@@ -146,10 +147,22 @@ export function transferReport(
   const totals = emptyTransfer();
   const retryBytes = { viewer: 0, earth: 0, universe: 0, localhost: 0 };
   let missing = 0;
-  for (const { retry, status, transfer } of attempts) {
+  let earthLimit = 0;
+  let universeLimit = 0;
+  let unexpectedProvider = false;
+  for (const { file, retry, status, transfer } of attempts) {
     if (transfer === null) {
       if (status !== 'skipped') missing++;
       continue;
+    }
+    // Only these integration specs use hosted detail beyond the small pinned
+    // fixtures. A neighbouring test in the same shard gets no allowance.
+    if (!live) {
+      if (file === 'yearsWindow.spec.ts' || file === 'reliefTiles.spec.ts') earthLimit = 1_000_000;
+      else if (transfer.earth.bytes > 0) unexpectedProvider = true;
+      if (['cosmicClock.spec.ts', 'cosmicJourney.spec.ts', 'cosmicWeb.spec.ts'].includes(file))
+        universeLimit = 25_000_000;
+      else if (transfer.universe.bytes > 0) unexpectedProvider = true;
     }
     for (const site of sites) {
       const dest = totals[site];
@@ -163,10 +176,24 @@ export function transferReport(
       if (retry > 0) retryBytes[site] += src.bytes;
     }
   }
-  const publicLimit = !live ? 0 : fullProduction ? 1_000_000_000 : 150_000_000;
+  const publicLimit = !live
+    ? earthLimit + universeLimit
+    : fullProduction
+      ? 1_000_000_000
+      : 150_000_000;
   const bytes = publicBytes(totals);
   const warnings: string[] = [];
-  if (bytes > publicLimit) warnings.push('Public browser transfer exceeded this job’s budget.');
+  if (live) {
+    if (bytes > publicLimit) warnings.push('Public browser transfer exceeded this job’s budget.');
+  } else {
+    if (totals.viewer.bytes > 0) warnings.push('A local test downloaded from the public viewer.');
+    if (unexpectedProvider)
+      warnings.push('An unexpected local test downloaded from an Earth or Universe provider.');
+    if (earthLimit > 0 && totals.earth.bytes > earthLimit)
+      warnings.push('Earth transfers exceeded 1 MB in a local job.');
+    if (universeLimit > 0 && totals.universe.bytes > universeLimit)
+      warnings.push('Universe transfers exceeded 25 MB in a local job.');
+  }
   if (missing > 0) warnings.push('Some executed attempts have no browser transfer counters.');
   return { totals, retryBytes, missing, publicBytes: bytes, publicLimit, warnings };
 }
