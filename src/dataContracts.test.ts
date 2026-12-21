@@ -15,6 +15,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { ClimateRegionsSchema } from './data/climateRegions';
 import { AmocProjectionsSchema } from './data/amocProjections';
 import { HottestDaySchema } from './data/hottestDay';
 import { WarmingSeriesSchema } from './data/warmingSeries';
@@ -1218,6 +1219,14 @@ const CONTRACTS: readonly Contract[] = [
       'Maps of projected change in the annual maximum daily high at 1.5, 2 and 4°C of global warming. The masks show model agreement on the direction of change.',
     schema: HottestDaySchema,
     files: ['hottest-day/index.json'],
+  },
+  {
+    id: 'climate-regions',
+    title: 'IPCC climate regions',
+    description:
+      'Reference region names, codes and boundary rings in longitude and latitude. Split regions share one code across the date line.',
+    schema: ClimateRegionsSchema,
+    files: ['climate-regions/index.json'],
   },
   {
     id: 'warming-series',
