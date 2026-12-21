@@ -46,6 +46,8 @@ Each merge to `main` builds the site with its commit SHA stamped into a `<meta n
 
 **Adding data?** Recommend a project and confirm the choice with the maintainer if still open. Keep navigation, common numbers and fallback maps here behind Cloudflare. Load optional Earth and space detail on demand from the corresponding GitHub Pages site. Check transfer as well as storage before adding a new service.
 
+Each pull request has a [Pages storage report](docs/scientific-providers.md#reading-the-pr-storage-report) showing the proposed upload, growth from base and remaining budget.
+
 The [publishing guide](docs/scientific-providers.md#choosing-where-data-lives) explains where to put new datasets, how to measure the Pages upload and how to recover debug maps for a deployment. [#1996](https://github.com/serroba/histeclipse/issues/1996) tracks the storage plan. Before rebuilding ocean or terrain maps, read the [Earth handoff](docs/scientific-providers.md#earth-handoff). NOAA monthly sea surface anomalies and IAP currents are served independently. [Terrain](docs/scientific-providers.md#terrain) loads fine tiles from Histeclipse Earth and keeps both coarser maps here. The IAP ocean temperature series is awaiting a separate rights check.
 
 ## Data pipeline

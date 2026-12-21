@@ -29,6 +29,20 @@ Keep one frontend. A lazy request still consumes Pages space if the file ships i
 - [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) include a 1 GB published site and a soft 100 GB monthly bandwidth limit. Check each site and current terms before large imports. Budget for the whole project and avoid creating repositories just to bypass quotas. Use viewport requests, bounded caches, small indexes and shared immutable objects. Reduce resolution or prefetch if estimates approach a limit.
 - Cloudflare fronts the viewer. Its edge totals include cache hits and exclude direct requests to Earth and Universe. Use origin measurements where available and label estimates. Check a full week after a migration. Follow [Cloudflare's CDN terms](https://www.cloudflare.com/service-specific-terms-application-services/) and keep bulk archives off the web CDN. Verify billing settings before assuming any dollar cap.
 
+## Reading the PR storage report
+
+On any PR open **Checks**, follow the workflow to its run summary and look for **Pages storage**. The same numbers are in the reporting step log. Reports use read-only access and need no bot comments, new hosting or retained build artifacts.
+
+| Site                                                        | Workflow           | Files measured                        |      Warning |                                              Limit |
+| ----------------------------------------------------------- | ------------------ | ------------------------------------- | -----------: | -------------------------------------------------: |
+| Viewer                                                      | Visual comparison  | Prepared `dist/`                      | Above 700 MB |                                             800 MB |
+| [Earth](https://github.com/serroba/histeclipse-earth)       | Verify and publish | All of `docs/` including old versions | Above 550 MB |                                             750 MB |
+| [Universe](https://github.com/serroba/histeclipse-universe) | Verify and publish | All of `docs/` including old versions |            — | Strictly below 250 MB including directory overhead |
+
+Read the signed change against the PR base, file count, proposed total and remaining capacity. Sizes use decimal MB and uncompressed bytes. The table includes the five largest groups and the five largest absolute changes, including removals. Review growth over 10 MB or a warning against the [placement guide](#choosing-where-data-lives). Check retained objects and unrelated deletions even when net growth looks small. Recheck the actual deployment after merge. PR builds have no deployment secrets and intervening merges can affect totals.
+
+The viewer reuses both visual comparison builds. Only documentation outside the runtime and pipeline-only changes can reuse one build for both columns. Each provider compares its checkout with Git blob sizes from the exact base SHA. Neither approach requires a previous workflow artifact. A missing base cannot establish zero growth. If a build fails before sizing, fix it and rerun. Keep the three copies of `pages_report.py` and their tests aligned when changing the format.
+
 ## Measuring the published site
 
 Run these commands from the repository root on the base and proposed revisions in separate clean checkouts. Use a fresh temporary directory each time.
@@ -41,7 +55,7 @@ python3 .github/scripts/pages_size.py dist --move-maps-to "$(mktemp -d)/source-m
 
 Vite writes hidden maps alongside the JavaScript. The startup check needs those maps. The last command moves them out of `dist/assets/`, then counts every remaining file in `dist/`. Rebuild before repeating the startup check. To measure a prepared directory again, run `python3 .github/scripts/pages_size.py dist` without the move option.
 
-Report the file count, byte change and remaining space in the PR. CI and Deploy enforce **990,000,000 uncompressed bytes**. The Pages upload and both live file checks use the same prepared directory. For production debugging, download the **source-maps** artifact from the matching Deploy run within seven days and match the hashed script name. Maps from a different build may point to the wrong source.
+For a local comparison add `--base /path/to/base/dist` to the last command before moving maps from either build. CI and Deploy warn above **700,000,000 bytes** and enforce **800,000,000 uncompressed bytes** after the relief migration. The Pages upload and both live file checks use the same prepared directory. For production debugging, download the **source-maps** artifact from the matching Deploy run within seven days and match the hashed script name. Maps from a different build may point to the wrong source.
 
 Track Git history, published size and monthly bandwidth separately. [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) apply to the published site even when Cloudflare caches responses. Edge bytes include cache hits. Removing files from a deployment leaves earlier Git commits intact.
 
@@ -97,7 +111,7 @@ Checked 21 December 2026. Record evidence for each product separately.
 1. For new releases, let independently versioned indexes refer to shared immutable files by digest. Keep old manifests and URLs valid. Test that a correction stores only changed files. Never copy a whole tile pyramid just to update one record.
 2. Under [#1900](https://github.com/serroba/histeclipse/issues/1900), keep temperature on hold and measure Earth detail traffic. Keep both coarse relief levels and frequently used ancient Earth maps local.
 3. Before moving a layer, publish and verify the remote files, test a pinned preview and rehearse rollback. Compare dates, pixel values, seams, rendering and mobile load cost. Test CORS, the production content policy, outage, retry and corrupt files. Check every consumer, including readers that sample a canvas. Keep the previous build available for a first migration. Remove local copies only after verification.
-4. Revisit museum collections under [#1901](https://github.com/serroba/histeclipse/issues/1901) before the next large import. After the Earth migration, the proposed frontend warning and limit are 700 MB and 800 MB. Earth enforces a warning and a limit of 550 MB and 750 MB.
+4. Revisit museum collections under [#1901](https://github.com/serroba/histeclipse/issues/1901) before the next large import. The frontend warning and limit are now 700 MB and 800 MB. Earth enforces a warning and a limit of 550 MB and 750 MB.
 
 ## What a release contains
 

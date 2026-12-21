@@ -2,12 +2,12 @@
 
 import argparse
 import shutil
-from collections import Counter
+from pages_report import compare, label, measure
 from pathlib import Path
 
-# Leave 10 MB below the published site limit. Count every file left in dist.
-# https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits
-BUDGET = 990_000_000
+# The viewer crossed below 800 MB after moving fine relief to Earth (#1996).
+WARNING = 700_000_000
+BUDGET = 800_000_000
 
 
 def move_maps(dist: Path, destination: Path) -> None:
@@ -25,26 +25,23 @@ def move_maps(dist: Path, destination: Path) -> None:
     print(f"Saved {len(maps):,} source maps in {destination}.")
 
 
-def check(dist: Path, budget: int = BUDGET) -> int:
-    count = total = 0
-    folders = Counter()
-    for path in dist.rglob("*"):
-        if path.is_file():
-            count += 1
-            size = path.stat().st_size
-            total += size
-            relative = path.relative_to(dist)
-            if len(relative.parts) > 1:
-                folders[relative.parts[0]] += size
-    print(f"{dist} contains {count:,} files and {total:,} bytes (budget {budget:,} bytes).")
-    for folder, size in folders.most_common(5):
-        print(f"  {folder}/: {size:,} bytes")
-    if not count:
+def check(dist: Path, budget: int = BUDGET, base: Path | None = None) -> int:
+    site = measure(dist)
+    total = site.total
+    if base is not None:
+        same = base.resolve() == dist.resolve()
+        compare(site if same else measure(base), site, budget, warning=WARNING, same_inputs=same)
+    print(f"{dist} contains {site.count:,} files and {total:,} bytes (budget {budget:,} bytes).")
+    for folder, size in site.folders.most_common(5):
+        print(f"  {label(folder)}: {size:,} bytes")
+    if not site.count:
         print("::error::No files found in the Pages build.")
         return 1
     if total > budget:
         print(f"::error::Pages build exceeds the site budget by {total - budget:,} bytes.")
         return 1
+    if total > WARNING and base is None:
+        print(f"::warning::Pages build exceeds the {WARNING:,} byte warning level.")
     print(f"Pages budget remaining: {budget - total:,} bytes.")
     return 0
 
@@ -53,7 +50,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dist", type=Path)
     parser.add_argument("--move-maps-to", type=Path, help="New directory for debug maps after check:bodies")
+    parser.add_argument("--base", type=Path, help="Base build, or the same directory for unchanged inputs")
     args = parser.parse_args()
     if args.move_maps_to:
         move_maps(args.dist, args.move_maps_to)
-    raise SystemExit(check(args.dist))
+        if args.base and args.base.resolve() != args.dist.resolve():
+            move_maps(args.base, args.move_maps_to / "base")
+    raise SystemExit(check(args.dist, base=args.base))

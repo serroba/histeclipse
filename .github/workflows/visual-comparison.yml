@@ -6,9 +6,6 @@ name: Visual comparison
 # to fail it, and the images say whether it is the one intended.
 on:
   pull_request:
-    paths-ignore:
-      - '**.md'
-      - 'data-pipeline/**'
 
 permissions:
   contents: read
@@ -19,14 +16,27 @@ concurrency:
 
 jobs:
   compare:
-    name: Compare the views with the base
+    name: Pages storage and visual comparison
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+          fetch-depth: 2
+      # Keep docs and pipeline PRs cheap. Runtime Markdown under public/ still needs both builds.
+      - id: scope
+        name: Identify changes to viewer inputs
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git diff --quiet "$BASE" HEAD -- . ':(top,exclude,glob)*.md' ':(top,exclude,glob)docs/**/*.md' ':(top,exclude,glob)e2e/**/*.md' ':(top,exclude,glob)data-pipeline/**'; then
+            echo "baseline=dist" >> "$GITHUB_OUTPUT"
+          else
+            echo "baseline=base/dist" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.scope.outputs.baseline == 'base/dist'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.base.sha }}
           path: base
@@ -37,31 +47,44 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm install --frozen-lockfile
+      - if: steps.scope.outputs.baseline == 'base/dist'
+        run: pnpm install --frozen-lockfile
         working-directory: base
       # The search model (#393), as CI keeps it; each build checks it against its pins.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: public/models/*/onnx
           key: models-${{ hashFiles('models.lock.json') }}
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - if: steps.scope.outputs.baseline == 'base/dist'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: base/public/models/*/onnx
           key: models-${{ hashFiles('base/models.lock.json') }}
       - run: pnpm build
-      - run: pnpm build
+      - if: steps.scope.outputs.baseline == 'base/dist'
+        run: pnpm build
         working-directory: base
+      - name: Report Pages storage and growth
+        env:
+          BASELINE: ${{ steps.scope.outputs.baseline }}
+        run: |
+          pnpm check:bodies
+          if [[ "$BASELINE" == base/dist ]]; then (cd base && pnpm check:bodies); fi
+          python3 .github/scripts/pages_size.py dist --base "$BASELINE" --move-maps-to "$RUNNER_TEMP/comparison-maps"
       - id: playwright
+        if: steps.scope.outputs.baseline == 'base/dist'
         run: echo "version=$(pnpm exec playwright --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
       - id: browsers
+        if: steps.scope.outputs.baseline == 'base/dist'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
-      - if: steps.browsers.outputs.cache-hit != 'true'
+      - if: steps.scope.outputs.baseline == 'base/dist' && steps.browsers.outputs.cache-hit != 'true'
         run: pnpm exec playwright install chromium
       # Each build served on its own port; the pull request's captures run against both.
-      - run: |
+      - if: steps.scope.outputs.baseline == 'base/dist'
+        run: |
           (cd base && pnpm exec vite preview --port 4481 --strictPort > /tmp/base.log 2>&1 &)
           pnpm exec vite preview --port 4482 --strictPort > /tmp/branch.log 2>&1 &
           for port in 4481 4482; do
