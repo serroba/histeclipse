@@ -1298,6 +1298,11 @@
     "url": "https://doi.org/10.5281/zenodo.13628813",
     "licence": "CC BY 4.0"
   },
+  "cappellari2002Mge": {
+    "name": "Cappellari 2002, efficient multi-Gaussian expansion of galaxies",
+    "kind": "paper",
+    "url": "https://doi.org/10.1046/j.1365-8711.2002.05412.x"
+  },
   "capriolo2020": {
     "name": "Capriolo et al. 2020",
     "kind": "paper",
@@ -1947,6 +1952,11 @@
     "kind": "model",
     "url": "https://doi.org/10.3847/1538-3881/abd414",
     "licence": "NASA/JPL, public domain"
+  },
+  "deLooze2012Sombrero": {
+    "name": "De Looze et al. 2012, stars and dust in the Sombrero galaxy",
+    "kind": "paper",
+    "url": "https://doi.org/10.1111/j.1365-2966.2011.19759.x"
   },
   "deMuizon2019": {
     "name": "de Muizon et al. 2019",
@@ -5959,6 +5969,11 @@
     "name": "Néron de Surgy & Laskar 1997",
     "kind": "paper",
     "url": "https://ui.adsabs.harvard.edu/abs/1997A&A...318..975N"
+  },
+  "nersesian2020M51": {
+    "name": "Nersesian et al. 2020, a 3D model of the M51 pair",
+    "kind": "paper",
+    "url": "https://doi.org/10.1051/0004-6361/202038939"
   },
   "nesbitt2006": {
     "name": "Nesbitt et al. 2006",

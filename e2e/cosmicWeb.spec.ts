@@ -153,7 +153,8 @@ test('zooming to a famous object turns round its picture in space, and Back retu
 
 // A nearby galaxy works the same way: "Zoom to galaxy" ends facing its picture in space, the
 // Whirlpool's from the sky coordinates its file carries, its card saying how each part of it is
-// known (#2037).
+// known (#2037). The Whirlpool's picture is then built into a body in 3D (#2038), drawn in its
+// place: its shape is Modelled.
 test('zooming to a nearby galaxy turns round its picture in space @mobile', async ({ page }) => {
   await page.goto('./?cosmos=galaxy-m51');
   const params = () => new URL(page.url()).searchParams;
@@ -165,16 +166,17 @@ test('zooming to a nearby galaxy turns round its picture in space @mobile', asyn
   await expect(globe).toHaveAttribute('data-framed', 'close');
   // Its picture is some 78,000 light-years across: about 130,000 off.
   await expect.poll(distance).toBeLessThan(5e14);
-  await expect(globe).toHaveAttribute('data-picture-in-space', 'm51');
+  await expect(globe).toHaveAttribute('data-body-volume', 'm51', { timeout: 20_000 });
   // Its card says how each part of what is on screen is known; a tap tells how.
   const chips = page.getByRole('region', { name: 'How each part of Whirlpool (M51) is known' });
   const look = chips.getByRole('button', { name: 'Look · Seen' });
   await look.click();
   await expect(look).toHaveAttribute('aria-expanded', 'true');
   await expect(chips).toContainText('Look: Seen, imaged, or measured directly.');
-  await expect(chips.getByRole('button', { name: 'Shape · Imagined' })).toBeVisible();
+  await expect(chips.getByRole('button', { name: 'Shape · Modelled' })).toBeVisible();
   await page.goBack();
   await expect.poll(() => params().has('close')).toBe(false);
+  await expect(globe).not.toHaveAttribute('data-body-volume');
   await expect(globe).not.toHaveAttribute('data-picture-in-space');
   await expect(chips).toBeHidden();
 });

@@ -117,9 +117,11 @@ describe('the bodies beyond the Milky Way, for a close-up (#2035)', () => {
     expect(part(neighbour('m51'), 'surface')?.grade).toBe('seen');
   });
 
-  it('claims no measured depth for any of them yet', () => {
+  it('claims no measured depth for any of them, modelling only the two built from pictures', () => {
     for (const body of [...FAMOUS_BODIES, ...NEIGHBOUR_BODIES]) {
-      expect(part(body, 'shape')?.grade, body.name).toBe('imagined');
+      const built = body.id === 'galaxy-m51' || body.id === 'galaxy-m104';
+      expect(part(body, 'shape')?.grade, body.name).toBe(built ? 'modelled' : 'imagined');
     }
+    expect(part(neighbour('m104'), 'shape')?.note).toContain('not modelled yet');
   });
 });
