@@ -5,7 +5,10 @@ import * as v from 'valibot';
 export type Fetch = (url: string) => Promise<Response>;
 
 /** The slice of `fetch` used here: a URL, and how to treat the browser's copy. */
-export type RawFetch = (url: string, init?: { readonly cache: RequestCache }) => Promise<Response>;
+export type RawFetch = (
+  url: string,
+  init?: { readonly cache: NonNullable<RequestInit['cache']> },
+) => Promise<Response>;
 
 /**
  * A data file fetched, asked once more past the browser's copy if the server failed (5xx). The

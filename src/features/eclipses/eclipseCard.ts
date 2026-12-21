@@ -225,6 +225,15 @@ function famousLines(famous: FamousEclipse): HTMLElement[] {
       { class: 'famous-card-confidence', 'data-confidence': famous.confidence },
       `Link to this eclipse: ${CONFIDENCE_WORDS[famous.confidence]}`,
     ),
+    element(
+      'p',
+      {},
+      element(
+        'a',
+        { class: 'eclipse-record', href: './eclipses/' + famous.id + '/' },
+        'Read the eclipse record and calculations',
+      ),
+    ),
     ...(famous.debateNote === undefined
       ? []
       : [element('p', { class: 'famous-card-debate' }, `Debated: ${famous.debateNote}`)]),

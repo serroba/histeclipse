@@ -12,9 +12,17 @@ test('the sitemap and public pages agree without JavaScript @acceptance', async 
   );
   const xml = await (await request.get('./sitemap.xml')).text();
   const urls = Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g), (match) => match[1]);
-  expect(urls).toEqual([site, site + 'explore/', site + 'data/']);
+  const paths = [
+    '',
+    'explore/',
+    'data/',
+    'eclipses/',
+    'science/delta-t/',
+    'eclipses/ugarit-1223-bce/',
+  ];
+  expect(urls).toEqual(expect.arrayContaining(paths.map((path) => site + path)));
   const titles = new Set<string>();
-  for (const path of ['', 'explore/', 'data/']) {
+  for (const path of paths) {
     const response = await page.goto('./' + path + '?utm_source=guide');
     expect(response?.status()).toBe(200);
     const title = await page.title();
@@ -28,7 +36,7 @@ test('the sitemap and public pages agree without JavaScript @acceptance', async 
       site + 'earth-and-sky.png',
     );
   }
-  expect(titles.size).toBe(urls.length);
+  expect(titles.size).toBe(paths.length);
   expect((await request.get('./earth-and-sky.png')).headers()['content-type']).toContain(
     'image/png',
   );
@@ -49,4 +57,29 @@ test('a reader can follow the field guide to the evidence without scripts @mobil
   expect(targets).toHaveLength(6);
   await page.getByRole('link', { name: 'Data catalogue' }).click();
   for (const hash of targets) await expect(page.locator('tr' + hash)).toHaveCount(1);
+});
+
+test('read an eclipse, check its source and compare paths without scripts @acceptance @mobile', async ({
+  page,
+}) => {
+  await page.goto('./explore/');
+  await page.getByRole('link', { name: /Browse eclipse records/ }).click();
+  await page.getByRole('link', { name: /Ugarit eclipse/ }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('The Ugarit eclipse');
+  await expect(page.getByRole('link', { name: /de Jong/ })).toHaveAttribute(
+    'href',
+    'https://doi.org/10.1038/338238a0',
+  );
+  await expect(page.getByRole('link', { name: /Explore this eclipse/ })).toHaveAttribute(
+    'href',
+    /sel=solar:-1222-03-05/,
+  );
+  await page.getByRole('link', { name: /How ΔT changes/ }).click();
+  await page.getByRole('link', { name: /Odyssey/ }).click();
+  await expect(page.locator('.samples dd')).toHaveText([/Partial/, /Partial/, 'Total']);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
+  await page.getByRole('link', { name: 'Eclipse catalogue', exact: true }).click();
+  await expect(page.locator('tr#solar')).toBeVisible();
 });

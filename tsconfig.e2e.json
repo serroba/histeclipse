@@ -3,6 +3,7 @@
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.e2e.tsbuildinfo",
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "allowImportingTsExtensions": true,
     "types": ["node"]
   },
   "include": ["e2e", "playwright*.config.ts", "src/types/*.d.ts", "vite.csp.ts"]

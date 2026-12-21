@@ -5,12 +5,12 @@
 
 import * as v from 'valibot';
 
-import { defaultCalendarFor } from '../time/moment';
+import { defaultCalendarFor } from '../time/moment.ts';
 import type { Selection } from './eclipseKind';
-import { calendarDateOf, julianDay, type CalendarDate } from '../time/julianDay';
-import { astronomicalYear } from '../time/year';
-import { getJson, type Fetch } from '../util/fetchJson';
-import { HEADER_ADDED } from './header';
+import { calendarDateOf, julianDay, type CalendarDate } from '../time/julianDay.ts';
+import { astronomicalYear } from '../time/year.ts';
+import { getJson, type Fetch } from '../util/fetchJson.ts';
+import { HEADER_ADDED } from './header.ts';
 
 const DATE = /^(-?\d{1,5})-(\d{2})-(\d{2})$/;
 

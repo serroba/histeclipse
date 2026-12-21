@@ -12,13 +12,13 @@ import {
   historicalCalendar,
   julianDayNumber,
   type JulianDay,
-} from '../time/julianDay';
-import { formatYear, type AstronomicalYear } from '../time/year';
-import { HEADER_ADDED } from './header';
-import { CatalogError, getJson, type Fetch } from '../util/fetchJson';
-import { column } from '../util/column';
+} from '../time/julianDay.ts';
+import { formatYear, type AstronomicalYear } from '../time/year.ts';
+import { HEADER_ADDED } from './header.ts';
+import { CatalogError, getJson, type Fetch } from '../util/fetchJson.ts';
+import { column } from '../util/column.ts';
 
-export { CatalogError, type Fetch } from '../util/fetchJson';
+export { CatalogError, type Fetch } from '../util/fetchJson.ts';
 
 export const finite = v.pipe(v.number(), v.finite());
 export const integer = v.pipe(v.number(), v.integer());

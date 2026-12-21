@@ -3,14 +3,15 @@ import { defineConfig } from 'vitest/config';
 import { UNTESTED } from './coverage.untested.js';
 import { catalogue } from './vite.catalog.ts';
 import { sitePolicy } from './vite.csp.ts';
+import { fieldGuide } from './vite.guide.ts';
 import { models } from './vite.models.ts';
 
 export default defineConfig({
   // Served at https://histeclipse.limits.world/ (#240). Relative, so the build also works under
-  // a path, as it once did at serroba.github.io/histeclipse/: every page is index.html at the
-  // site's root, so './' always resolves to the right place.
+  // a path, as it once did at serroba.github.io/histeclipse/: the simulator lives at the
+  // root and static pages link back to it with relative paths.
   base: './',
-  plugins: [models(), catalogue()],
+  plugins: [models(), catalogue(), fieldGuide()],
   // The production preview, which the end-to-end suite tests, runs under the site's policy (#240).
   preview: { headers: { 'Content-Security-Policy': sitePolicy() } },
   build: {

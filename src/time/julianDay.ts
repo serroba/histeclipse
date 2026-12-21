@@ -7,7 +7,7 @@
  * replaces the classic `30.6001` floating-point fudge.
  */
 
-import { astronomicalYear, type AstronomicalYear } from './year';
+import { astronomicalYear, type AstronomicalYear } from './year.ts';
 
 declare const julianDayBrand: unique symbol;
 

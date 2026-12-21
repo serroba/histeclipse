@@ -297,6 +297,8 @@ export function createWhySheet(
         { class: 'why-pages' },
         element('a', { href: './explore/' }, 'Explore Earth and sky through time'),
         ' · ',
+        element('a', { href: './eclipses/' }, 'Eclipse records'),
+        ' · ',
         element('a', { href: './data/' }, 'Data catalogue'),
       ),
       ...kinds.map((kind) =>

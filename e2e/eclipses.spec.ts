@@ -118,6 +118,13 @@ test('the eclipse card keeps background one tap away', async ({ page }) => {
   await expect(page.locator('.famous-card-summary')).toBeHidden();
   await more.click();
   await expect(page.locator('.famous-card-summary')).toBeVisible();
+  await page.getByRole('link', { name: 'Read the eclipse record and calculations' }).click();
+  await expect(page).toHaveURL(/eclipses\/north-america-2024\/$/);
+  await page.getByRole('link', { name: 'Explore this eclipse in 3D' }).click();
+  await globeRendered(page);
+  await expect(page).toHaveURL(/sel=solar:2024-04-08/);
+  await expect(page).toHaveURL(/loc=32\.7767,-96\.7970/);
+  await expect(page.locator('.famous-card-title')).toHaveText('The 2024 North American eclipse');
 });
 
 test('turning the eclipses off hides the row and the overlay and lets go of the eclipse', async ({
