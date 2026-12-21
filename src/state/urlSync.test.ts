@@ -18,6 +18,14 @@ function replacing(writes: string[]): UrlWriter {
 }
 
 describe('createUrlSync', () => {
+  it('makes the interior one visit, however many shells the reader explores', () => {
+    const opened: ViewState = { ...base, interior: 'whole' };
+    const core: ViewState = { ...base, interior: 'inner-core' };
+    expect(isStep(base, opened)).toBe(true);
+    expect(isStep(opened, core)).toBe(false);
+    expect(isStep(core, base)).toBe(true);
+  });
+
   beforeEach(() => {
     vi.useFakeTimers();
   });

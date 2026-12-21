@@ -35,6 +35,7 @@ export interface ExploreContext {
   readonly search: { open(): void };
   /** The famous eclipses' button: Explore lists them under Space (#724). */
   readonly famous: HTMLElement;
+  readonly insideEarth: () => void;
   readonly exoplanets: () => void;
   readonly cosmos: (source?: 'desi') => void;
   readonly fetchJson?: Fetch;
@@ -167,6 +168,15 @@ function spaceEntries(context: ExploreContext) {
 function entries(context: ExploreContext) {
   return [
     ...spaceEntries(context),
+    {
+      id: 'inside-earth',
+      topics: ['earth'],
+      label: 'Inside Earth',
+      action: 'Explore the cutaway',
+      description: 'Rotate a 3D cutaway of Earth today. Zoom from the crust to the inner core.',
+      questions: ['How do we know which part of the core is liquid?'],
+      open: context.insideEarth,
+    },
     ...investigations(context),
     {
       id: 'famous-eclipses',

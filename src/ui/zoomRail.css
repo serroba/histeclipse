@@ -41,6 +41,7 @@
 }
 
 .zoom-parts {
+  position: relative;
   display: flex;
   flex: 0 1 auto;
   flex-direction: column;
@@ -101,6 +102,36 @@
   white-space: nowrap;
   cursor: pointer;
   backdrop-filter: blur(14px);
+}
+
+/* Beside +, leaving the distance scale and its touch targets in place. */
+.zoom-inside {
+  position: absolute;
+  top: 0;
+  right: calc(100% + 6px);
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 22px;
+}
+
+.zoom-inside::before {
+  content: '';
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff5bd 20%, #ee9b45 22% 39%, #ae5041 41% 58%, #94c4db 60%);
+}
+
+.zoom-inside:hover {
+  border-color: var(--accent);
+}
+
+@media (pointer: coarse) {
+  .zoom-inside {
+    min-height: 44px;
+  }
 }
 
 .zoom-home[hidden] {

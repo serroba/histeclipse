@@ -26,6 +26,10 @@ import './zoomRail.css';
 /** One step of + or −: a tenth of the rail. */
 const STEP = 1 / 10;
 
+// Offer the shortcut beside + only as the globe fills the view, at the
+// distance where the desktop globe starts loading detailed Earth imagery.
+const SURFACE_APPROACH = 1.5;
+
 export interface RailView {
   /** The body in focus, whose radii the distance is in. */
   readonly body: Body;
@@ -64,6 +68,7 @@ export function createZoomRail(
     onAsteroids(): void;
     /** Turn "Why here?" on or off. */
     onWhyHere(): void;
+    readonly onInterior: () => void;
     /** Centre on Earth again. */
     onEarth(): void;
   },
@@ -86,6 +91,17 @@ export function createZoomRail(
   home.addEventListener('click', () => {
     handlers.onEarth();
   });
+  const inside = element(
+    'button',
+    {
+      type: 'button',
+      class: 'zoom-home zoom-inside',
+      'aria-haspopup': 'dialog',
+      title: 'Explore a 3D cutaway from the crust to the core',
+    },
+    'Inside Earth',
+  );
+  inside.addEventListener('click', handlers.onInterior);
   const zoomIn = element(
     'button',
     { type: 'button', class: 'zoom-step', 'aria-label': 'Zoom in' },
@@ -131,7 +147,7 @@ export function createZoomRail(
   const own = railIcons(handlers);
   const { orbits, spacecraft, asteroids, whyHere } = own;
   const column = railColumn(own, layers);
-  const zoom = element('div', { class: 'zoom-parts' }, home, zoomIn, track, zoomOut);
+  const zoom = element('div', { class: 'zoom-parts' }, home, inside, zoomIn, track, zoomOut);
   const root = element(
     'div',
     { class: 'zoom-rail', role: 'group', 'aria-label': 'Zoom', hidden: '' },
@@ -149,8 +165,10 @@ export function createZoomRail(
     for (const part of [zoomIn, track, zoomOut]) part.hidden = onCraft;
     root.hidden = !zooming && orbits.hidden === true && whyHere.hidden === true && !layered;
   }
+  const entersEarth = () => inside.hidden === false && shown <= scale.near + 1e-6;
   zoomIn.addEventListener('click', () => {
-    handlers.onZoom(distanceAt(railPosition(shown, scale) - STEP, scale));
+    if (entersEarth()) handlers.onInterior();
+    else handlers.onZoom(distanceAt(railPosition(shown, scale) - STEP, scale));
   });
   zoomOut.addEventListener('click', () => {
     handlers.onZoom(distanceAt(railPosition(shown, scale) + STEP, scale));
@@ -217,11 +235,13 @@ export function createZoomRail(
       sync();
       if (view === null) return;
       home.hidden = view.body === 'earth' && !onCraft;
+      inside.hidden = !home.hidden || view.distance > SURFACE_APPROACH;
       if (view.body !== scale.body || view.near !== scale.near) {
         scale = railScale(view.body, view.near);
         placeStops();
       }
       shown = view.distance;
+      zoomIn.title = entersEarth() ? 'Zoom inside Earth' : 'Zoom in';
       syncSlider();
       const words = distanceText(view.distance, scale);
       slider.setAttribute('aria-valuetext', words);

@@ -20,6 +20,7 @@ interface ScrubberView {
 
 export interface Scrubber {
   readonly root: HTMLElement;
+  stop(): void;
   render(view: ScrubberView | null): void;
 }
 
@@ -113,6 +114,7 @@ export function createScrubber(onScrub: (offsetMinutes: number) => void): Scrubb
 
   return {
     root,
+    stop,
     render(view) {
       if (view === null) {
         stop();

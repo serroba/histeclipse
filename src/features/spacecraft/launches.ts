@@ -199,7 +199,7 @@ export function mountLaunches(context: LaunchesContext): LaunchesPart {
     extras: track.extras,
     show,
     render(state) {
-      if (play.playing && state.time !== shown) stop();
+      if (play.playing && (state.interior !== null || state.time !== shown)) stop();
     },
     earthFace: (jd) => play.face(jd),
   };

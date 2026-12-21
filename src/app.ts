@@ -1,4 +1,5 @@
 /** The page's wiring (#442): builds each part and lends it what it needs; e2e covers it. */
+import { mountInterior } from './features/interior';
 import { mountCosmos } from './features/universe';
 import { mountExoplanets } from './features/exoplanets';
 import { mountJourney, startBirdJourney } from './features/lifeJourney';
@@ -197,8 +198,14 @@ export async function startApp(root: HTMLElement): Promise<void> {
     briefs: () => features.briefs(),
     actions: () => features.actions(),
   });
+  const stop = () => {
+    deepTime.stopPlay();
+    years.stop();
+  };
+  const interior = mountInterior(partContext, stop);
   const zoomRail = createZoomRail(
     {
+      onInterior: interior.open,
       onZoom(distance, transition) {
         globe.zoomTo(distance, transition);
       },
@@ -232,6 +239,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     // Earth shader parts (#379): the first view's eclipses at once, the rest when made (#1426).
     earthParts: earthShaderFor(ECLIPSE_EARTH_PARTS, store.get()),
   });
+  interior.connect(globe);
   const treeOfLife = mountTreeOfLife(partContext, () => deepTime.held, globe);
   const boundaries = mountBoundaries({ ...partContext, globe, deepAgain: redraws.ask('deepTime') });
   // Deep time (#445): its span and moment, playing through it, its bar and glance, Earth's
@@ -276,10 +284,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
   const life = mountLife({ ...partContext, globe, deepTime, stories: FINDER_STORIES });
   const opener = viewOpener({ store, deepTime, sync: () => sync, globe });
   const openAnchor = opener.anchor;
-  const stop = () => {
-    deepTime.stopPlay();
-    years.stop();
-  };
   const records = mountRecords({
     ...partContext,
     root,
@@ -338,6 +342,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
   const exoplanets = mountExoplanets(partContext);
   const cosmos = mountCosmos(partContext, stop);
   const explore = mountExplore({
+    insideEarth: interior.open,
     cosmos: cosmos.open,
     fetchJson,
     opener,
@@ -459,6 +464,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
       shower.container,
       shower.stage,
       ...wave.elements,
+      ...interior.elements,
       ...exoplanets.elements,
       ...cosmos.elements,
       ...telescopeList.elements,
@@ -653,6 +659,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     { name: 'sharpen', draw: bodies.sharpen },
     { name: 'asking', draw: asking.render },
     { name: 'wave', when: on(wave.watches), draw: wave.render },
+    { name: 'interior', when: on(interior.watches), draw: interior.render },
     { name: 'cosmos', when: on(cosmos.watches), draw: cosmos.render },
     { name: 'exo', when: on(exoplanets.watches), draw: exoplanets.render },
     { name: 'telescopes', when: on(telescopeList.watches), draw: telescopeList.render },
@@ -674,19 +681,8 @@ export async function startApp(root: HTMLElement): Promise<void> {
     { name: 'viewSwitch', when: on(VIEW_SWITCH), draw: showViewSwitch },
     { name: 'records', draw: records.render },
     { name: 'eclipses', draw: eclipses.render },
-    {
-      name: 'url',
-      draw: (state) => {
-        sync.update(state);
-      },
-    },
-    {
-      name: 'welcome',
-      when: onChange(FOUND_THE_WAY_IN),
-      draw: () => {
-        welcome.dismiss();
-      },
-    },
+    { name: 'url', draw: sync.update.bind(sync) },
+    { name: 'welcome', when: onChange(FOUND_THE_WAY_IN), draw: welcome.dismiss.bind(welcome) },
   ];
   store.subscribe((state, previous) => {
     drawAll(drawn, state, previous);

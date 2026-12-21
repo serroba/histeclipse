@@ -2239,6 +2239,11 @@
     "url": "https://doi.org/10.1038/ncomms3489",
     "licence": "© Macmillan, all rights reserved; linked, not shown"
   },
+  "dziewonskiAnderson1981": {
+    "name": "Dziewonski & Anderson 1981 · PREM",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/0031-9201(81)90046-7"
+  },
   "edgecombe2015": {
     "name": "Edgecombe, Ma & Strausfeld 2015",
     "kind": "paper",
@@ -2590,6 +2595,11 @@
     "url": "https://www.app.pan.pl/article/item/app42-446.html",
     "licence": "none printed; cited only"
   },
+  "fei2023Bridgmanite": {
+    "name": "Fei et al. 2023 · Bridgmanite grains",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41586-023-06215-0"
+  },
   "fernandez2013": {
     "name": "Fernandez et al. 2013",
     "kind": "paper",
@@ -2626,6 +2636,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1146/annurev-earth-060313-054810",
     "licence": "for personal use only; cited only"
+  },
+  "fischer2016Core": {
+    "name": "Fischer 2016 · Core temperatures",
+    "kind": "paper",
+    "url": "https://doi.org/10.1002/9781118992487.ch1"
   },
   "fixsen2009Cmb": {
     "name": "Fixsen 2009",
@@ -2768,6 +2783,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.2478/if-2019-0013"
   },
+  "frost2021Core": {
+    "name": "Frost et al. 2021 · Inner core",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41561-021-00761-w"
+  },
   "frost2022": {
     "name": "Frost et al. 2022",
     "kind": "paper",
@@ -2908,6 +2928,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1371/journal.pone.0005298",
     "licence": "CC BY"
+  },
+  "gfzKtbTemperature": {
+    "name": "GFZ · KTB Deep Crustal Lab",
+    "kind": "reference",
+    "url": "https://www.gfz.de/en/section/geomechanics-and-scientific-drilling/infrastructure/ktb-deep-crustal-lab"
   },
   "ggf100k": {
     "name": "GGF100k",
@@ -4026,6 +4051,11 @@
     "url": "https://doi.org/10.1038/nature24453",
     "licence": "Springer Nature (all rights reserved); facts quoted"
   },
+  "katsura2022Mantle": {
+    "name": "Katsura 2022 · Mantle temperatures",
+    "kind": "paper",
+    "url": "https://doi.org/10.1029/2021JB023562"
+  },
   "kaufman2020": {
     "name": "Kaufman et al. 2020 (Temperature 12k)",
     "kind": "dataset",
@@ -4210,6 +4240,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.264.5161.955",
     "licence": "© AAAS; cited only"
+  },
+  "kiousTilling1996": {
+    "name": "Kious & Tilling 1996 · USGS",
+    "kind": "reference",
+    "url": "https://doi.org/10.3133/7000097",
+    "licence": "Public domain (USGS text)"
   },
   "kirschvink1997": {
     "name": "Kirschvink et al. 1997",
@@ -6012,6 +6048,11 @@
     "url": "https://doi.org/10.1038/s41467-018-07945-w",
     "licence": "CC BY 4.0"
   },
+  "npsGranite": {
+    "name": "Yosemite National Park · Granite",
+    "kind": "reference",
+    "url": "https://www.nps.gov/yose/learn/nature/granite.htm"
+  },
   "nraoVla": {
     "name": "NRAO: the Very Large Array",
     "kind": "reference",
@@ -7711,6 +7752,11 @@
     "url": "https://doi.org/10.3897/fr.27.126410",
     "licence": "CC BY 4.0"
   },
+  "smithsonianPeridotite": {
+    "name": "Smithsonian · Spinel peridotite",
+    "kind": "reference",
+    "url": "https://naturalhistory.si.edu/explore/collections/geogallery/10026173"
+  },
   "smoot1992Cobe": {
     "name": "Smoot et al. 1992",
     "kind": "paper",
@@ -8142,6 +8188,11 @@
     "url": "https://doi.org/10.1073/pnas.2519690122",
     "licence": "CC BY-NC-ND 4.0; cited and linked only"
   },
+  "tkalcicPham2018": {
+    "name": "Tkalčić & Phạm 2018",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.aau7649"
+  },
   "tomescuRothwell2022": {
     "name": "Tomescu & Rothwell 2022",
     "kind": "paper",
@@ -8229,6 +8280,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1098/rspb.2016.2416",
     "licence": "CC BY 4.0"
+  },
+  "usgsCoreFlow": {
+    "name": "USGS · Motion in the outer core",
+    "kind": "reference",
+    "url": "https://www.usgs.gov/faqs/how-does-earths-core-generate-a-magnetic-field"
   },
   "usoskin2005": {
     "name": "Usoskin et al. 2005",

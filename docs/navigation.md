@@ -84,6 +84,46 @@ Rules:
 - One **detail sheet** at a time (mission, rock, fossil counts, about here): it owns the side on
   desktop and the bottom on phones, and carries Related links (#731) and Sources/Why.
 
+### Inside Earth
+
+Zoom in past the closest globe imagery to open **Inside Earth**. Use the wheel, a pinch or
+the + and − controls to move continuously towards the core and back to the surface. The depth
+list follows the zoom. Each layer stays in place as its neighbours move out of frame.
+An **Inside Earth** shortcut appears beside + as you approach the surface.
+**Explore → Earth** offers the same shortcut at any distance.
+
+Entering pauses playback and replaces the timeline and map controls with a depth list.
+Zooming out, Escape or the close button restores the previous date or geological age,
+surface camera and layers. Playback stays paused.
+The address records the selection (for example, `?interior=outer-core`). Changing shells updates
+that entry so browser Back leaves the cutaway in one step.
+
+Select a layer on the globe or in the list to study it. **Close-up** or selecting it again
+centres the orbit on its cut face. The inner core stays intact. **Expose** temporarily hides
+the layers above the selection so you can turn it to see the far side. **Restore** or a change
+of layer brings the full cutaway back. Drag to rotate and right-drag or drag with two fingers
+to pan. With the globe focused, use the arrow keys, +, − and Home. **Reset view** fits the
+selected shell. **Whole Earth** fits the globe.
+
+The cutaway represents the present-day global average in
+[Dziewonski & Anderson (1981), PREM, Table I](<https://doi.org/10.1016/0031-9201(81)90046-7>).
+Its depth readings follow the model's radii, including its 3 km ocean. **How we know & sources**
+explains the seismic evidence and the simplifications in the model.
+
+**Heat** illustrates the rise in temperature with depth. The numbers refer to particular
+depths or boundaries. The crust example comes from [GFZ’s KTB borehole in Germany](https://www.gfz.de/en/section/geomechanics-and-scientific-drilling/infrastructure/ktb-deep-crustal-lab).
+The mantle estimates use [Katsura’s adiabatic profile](https://doi.org/10.1029/2021JB023562).
+The core boundary ranges follow [Fischer’s review](https://doi.org/10.1002/9781118992487.ch1).
+The colours are illustrative and carry no numerical scale.
+
+Switch to **Materials** to compare the same textures in neutral light. The scale bar always
+applies to the globe. The grain sizes are enlarged and the lighting is simulated. The crust and
+upper mantle use [Yosemite granite](https://www.nps.gov/yose/learn/nature/granite.htm) and
+[spinel peridotite](https://naturalhistory.si.edu/explore/collections/geogallery/10026173) as
+examples. The deeper textures illustrate [high-pressure mineral experiments](https://doi.org/10.1038/s41586-023-06215-0),
+[liquid metal in motion](https://www.usgs.gov/faqs/how-does-earths-core-generate-a-magnetic-field)
+and [models of inner core crystals](https://doi.org/10.1038/s41561-021-00761-w).
+
 ## 3. Destinations
 
 A destination is a named view worth arriving at. It is data, not code:
