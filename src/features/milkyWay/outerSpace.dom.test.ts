@@ -5,6 +5,7 @@ import { TODAY } from '../../astro/expansion';
 import { IDENTITY } from '../../astro/matrix';
 import type { LayerHost } from '../../globe/layerHost';
 import { sceneFromKm } from '../../globe/spaceFrame';
+import { defaultViewState, type ViewState } from '../../state/viewState';
 import { neighbourSky } from './neighbourSky';
 import { SURVEY, type SpaceContext } from './outerLayer';
 import { outerSpace } from './outerSpace';
@@ -37,7 +38,12 @@ function setup() {
   const spaceToScene = vi.fn<LayerHost['spaceToScene']>().mockReturnValue(sceneFromKm);
   const host = { container, camera, spaceToScene, requestRender } as unknown as LayerHost;
   const setCamera = vi.fn();
-  const context = { camera: { setCamera }, fetchJson: vi.fn() } as unknown as SpaceContext;
+  const change = vi.fn<(update: (state: ViewState) => ViewState) => void>();
+  const context = {
+    camera: { setCamera },
+    change,
+    fetchJson: vi.fn(),
+  } as unknown as SpaceContext;
   const sky = { draw: vi.fn(), hit: vi.fn().mockReturnValue(false) };
   const viewer = {
     draw: vi.fn(),
@@ -74,6 +80,7 @@ function setup() {
     spaceToScene,
     requestRender,
     setCamera,
+    change,
     sky,
     strip,
     viewer,
@@ -176,7 +183,7 @@ it('routes taps in canvas coordinates, prioritises nearby galaxies and leaves dr
 });
 
 it('selects, focuses and clears a nearby galaxy inline, with a way back to the Milky Way', () => {
-  const { container, select, setCamera, draw } = setup();
+  const { container, select, setCamera, draw, change } = setup();
   draw();
   const nearby = container.querySelector<HTMLDetailsElement>('.sky-nearby');
   const choices = container.querySelector<HTMLSelectElement>('[aria-label="Find a nearby galaxy"]');
@@ -198,6 +205,14 @@ it('selects, focuses and clears a nearby galaxy inline, with a way back to the M
   Object.defineProperty(container, 'clientWidth', { configurable: true, value: 1024 });
   click('Zoom to galaxy');
   expect(setCamera).toHaveBeenCalledTimes(2);
+  // Gone to, the camera turns round it (#2036): selected, and orbited from beyond it.
+  const gone = change.mock.lastCall?.[0](defaultViewState(new Date('2026-06-01T12:00:00Z')));
+  expect(gone).toMatchObject({
+    close: { kind: 'galaxy', id: 'm31' },
+    cosmos: 'galaxy-m31',
+    focus: 'earth',
+    camera: setCamera.mock.lastCall?.[0] as unknown,
+  });
   click('Clear selection');
   expect(select).toHaveBeenLastCalledWith(null);
   draw();

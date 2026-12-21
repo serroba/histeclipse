@@ -26,7 +26,7 @@ function frames(moved?: (move: () => void) => void) {
 
 describe('what the camera centres on (#796)', () => {
   it('Given a view, Then its focus is the craft named, else the body', () => {
-    const none = { on: null, constellation: null, centre: null, ma: null };
+    const none = { on: null, constellation: null, centre: null, close: null, ma: null };
     expect(focusOf({ ...none, focus: 'moon' })).toBe('moon');
     expect(
       focusOf({
@@ -46,6 +46,12 @@ describe('what the camera centres on (#796)', () => {
       'centre',
     );
     expect(focusOf({ ...none, focus: 'earth', centre: 'sgra', ma: 66 })).toBe('earth');
+    // A body beyond the Galaxy gone to (#2036): from Earth, today, after the rest.
+    const quintet = { kind: 'famous', id: 'stephans-quintet' } as const;
+    expect(focusOf({ ...none, focus: 'earth', close: quintet })).toBe('close');
+    expect(focusOf({ ...none, focus: 'earth', close: quintet, ma: 66 })).toBe('earth');
+    expect(focusOf({ ...none, focus: 'mars', close: quintet })).toBe('mars');
+    expect(focusOf({ ...none, focus: 'earth', close: quintet, centre: 'sgra' })).toBe('centre');
     expect(focusOf({ ...none, focus: 'earth' })).toBe('earth');
     expect(craftFocus('S20580')).toBe('craft:s20580');
     expect(isCraft('craft:d01093')).toBe(true);

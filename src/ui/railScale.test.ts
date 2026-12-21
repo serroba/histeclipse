@@ -157,7 +157,7 @@ describe('the rail for the view', () => {
     expect(railView({ ...free, ma: 66 }, true)).toBeNull();
     // On a craft its stops say nothing of a few metres (#796).
     expect(railView({ ...free, on: { kind: 'craft', id: 'd01093' } }, true)).toMatchObject({
-      craft: true,
+      away: true,
     });
   });
 

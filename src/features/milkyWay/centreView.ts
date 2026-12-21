@@ -101,6 +101,7 @@ export function goInside(
       view: 'free',
       ma: null,
       on: null,
+      close: null,
       centre,
     }));
   };

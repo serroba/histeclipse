@@ -127,6 +127,34 @@ describe('parseViewState', () => {
     },
   );
 
+  it('Given a close-up of a body beyond the Galaxy, Then it selects it on the orbiting globe, and the link keeps it (#2036)', () => {
+    const { state, warnings } = parseViewState(
+      'ma=70&mode=sky&focus=moon&centre=sgra&cosmos=3c-273&cam=10,20,4e17&close=famous:stephans-quintet',
+      NOW,
+    );
+    expect(warnings).toEqual([]);
+    expect(state).toMatchObject({
+      close: { kind: 'famous', id: 'stephans-quintet' },
+      cosmos: 'famous-stephans-quintet',
+      mode: 'globe',
+      focus: 'earth',
+      centre: null,
+      ma: null,
+      camera: { target: { latitude: 10, longitude: 20 }, distance: 4e17 },
+    });
+    expect(serializeViewState(state)).toContain('close=famous:stephans-quintet');
+    expect(parseViewState(serializeViewState(state), NOW).state).toEqual(state);
+    expect(parseViewState('close=galaxy:m31', NOW).state).toMatchObject({
+      close: { kind: 'galaxy', id: 'm31' },
+      cosmos: 'galaxy-m31',
+    });
+    for (const raw of ['star:vega', 'famous:', 'galaxy:../x', 'm31']) {
+      const link = parseViewState('close=' + raw, NOW);
+      expect(link.state.close).toBeNull();
+      expect(link.warnings[0]).toContain('close');
+    }
+  });
+
   it('uses defaults for an empty query', () => {
     const { state, warnings } = parseViewState('', NOW);
     expect(state).toEqual({ ...defaultViewState(NOW), yearsWindow: INDUSTRIAL });
@@ -179,6 +207,7 @@ describe('parseViewState', () => {
       galaxies: 'formed',
       epoch: null,
       centre: null,
+      close: null,
       borders: 'cliopatria',
       seenIn: null,
       investigation: null,
@@ -883,6 +912,8 @@ describe('serializeViewState', () => {
     epoch: fc.constantFrom(null, ...EARLY_STAGE_IDS),
     exo: fc.option(fc.constantFrom('7599', '43587~55 Cnc e'), { nil: null }),
     centre: fc.option(fc.constantFrom('sgra' as const, 'eht' as const), { nil: null }),
+    // A close-up overrules the selection and the view (#2036): its own cases are above.
+    close: fc.constant(null),
     investigation: fc.constant(null),
     borders: fc.constantFrom(...BORDER_SOURCES),
     seenIn: fc.option(

@@ -1,7 +1,8 @@
 /**
  * What the camera can centre on and orbit (#796): a body, or a craft held by the spacecraft
  * layer, named `craft:<id>` beside the bodies, or a constellation's figure in 3D, its stars'
- * middle held by its layer, or the black hole at the Galaxy's centre, held by its. A craft is a
+ * middle held by its layer, or the black hole at the Galaxy's centre, held by its, or a body
+ * beyond the Galaxy gone to, a famous object or a nearby galaxy (#2036), held by the galaxies'. A craft is a
  * few metres across where a body is thousands of kilometres, so the camera's distance is in its
  * own radii either way: half a craft's longest side is its radius. A held point's is Earth's, and
  * it is orbited in J2000 axes, as the Sun is.
@@ -12,9 +13,9 @@ import { nearestDistance, type Body, type ViewState } from '../state/viewState';
 import { BODY_RADIUS } from './bodyRadius';
 
 export type CraftFocus = `craft:${string}`;
-/** A point a layer holds in space: a constellation's figure in 3D (one at a time), or Sagittarius
- * A*, the black hole at the Galaxy's centre. */
-export type PointFocus = 'figure' | 'centre';
+/** A point a layer holds in space: a constellation's figure in 3D (one at a time), Sagittarius
+ * A*, the black hole at the Galaxy's centre, or a body beyond the Galaxy gone to (#2036). */
+export type PointFocus = 'figure' | 'centre' | 'close';
 export type Focus = Body | CraftFocus | PointFocus;
 
 /** The focus naming the craft with GCAT id `id`, in lower case as a link writes it. */
@@ -23,21 +24,23 @@ export function craftFocus(id: string): CraftFocus {
 }
 
 /**
- * What a view centres on: the craft named; else, from Earth, today (in deep time neither is
- * drawn), the black hole gone in to, or the constellation shown in 3D; or else the body in focus.
+ * What a view centres on: the craft named; else, from Earth, today (in deep time none is drawn),
+ * the black hole gone in to, the constellation shown in 3D, or the body beyond the Galaxy gone
+ * to; or else the body in focus.
  */
 export function focusOf(
-  state: Pick<ViewState, 'focus' | 'on' | 'constellation' | 'centre' | 'ma'>,
+  state: Pick<ViewState, 'focus' | 'on' | 'constellation' | 'centre' | 'close' | 'ma'>,
 ): Focus {
   if (state.on !== null) return craftFocus(state.on.id);
   if (state.focus !== 'earth' || (state.ma ?? 0) !== 0) return state.focus;
   if (state.centre !== null) return 'centre';
-  return state.constellation === null ? 'earth' : 'figure';
+  if (state.constellation !== null) return 'figure';
+  return state.close === null ? 'earth' : 'close';
 }
 
 /** Whether `focus` is a point a layer holds, not a body or a craft. */
 export function isPoint(focus: Focus): focus is PointFocus {
-  return focus === 'figure' || focus === 'centre';
+  return focus === 'figure' || focus === 'centre' || focus === 'close';
 }
 
 export function isCraft(focus: Focus): focus is CraftFocus {
@@ -48,8 +51,13 @@ export function isCraft(focus: Focus): focus is CraftFocus {
 const CRAFT_NEAREST = 1.3;
 /** The nearest it comes to a held point, in Earth radii: a figure's middle some 450 AU, among
  * its stars; the black hole about an AU, a dozen times its horizon's radius, its shadow and ring
- * of light whole in view (`milkyWay/centreLayer.ts`). */
-const POINT_NEAREST: Readonly<Record<PointFocus, number>> = { figure: 1e7, centre: 2.5e4 };
+ * of light whole in view (`milkyWay/centreLayer.ts`); a body beyond the Galaxy some 70,000
+ * light-years, about as far as a large galaxy is across. */
+const POINT_NEAREST: Readonly<Record<PointFocus, number>> = {
+  figure: 1e7,
+  centre: 2.5e4,
+  close: 1e14,
+};
 
 /** The nearest the camera comes to `focus`, in its radii; for Earth, nearer with `tiled`. */
 export function nearest(focus: Focus, tiled: boolean): number {

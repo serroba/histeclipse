@@ -109,6 +109,10 @@ describe('createUrlSync', () => {
     expect(isStep(base, cosmic)).toBe(true);
     expect(isStep(cosmic, { ...cosmic, cosmos: '3c-273', ageGyr: 2 })).toBe(false);
     expect(isStep(cosmic, base)).toBe(true);
+    const quintet = { ...base, cosmos: 'famous-stephans-quintet' };
+    const close = { ...quintet, close: { kind: 'famous', id: 'stephans-quintet' } } as const;
+    expect(isStep(quintet, close)).toBe(true);
+    expect(isStep(close, quintet)).toBe(true);
     expect(isStep(base, turned)).toBe(false);
     expect(isStep(base, { ...base, time: { ...base.time, minuteOfDay: 3 } })).toBe(false);
     expect(isStep(base, sky)).toBe(true);

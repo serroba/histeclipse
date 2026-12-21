@@ -11,7 +11,9 @@ import { cmbSphere } from './cmbSphere';
 import { galaxyPoints } from './galaxyPoints';
 import { famousSky } from './famousSky';
 import { famousTarget } from './famousObjects';
-import { cameraAlong, targetCamera, type Target } from './galaxyViews';
+import { cameraAlong, closeCamera, targetCamera, type Target } from './galaxyViews';
+import { famousClose, neighbourClose, neighbourTarget } from './closeTargets';
+import { type CloseTarget, closeKey, GALAXY_VIEW } from '../../state/slices/display';
 import { NEIGHBOURS, type Neighbour } from './neighbours';
 import { neighbourCard } from './neighbourCard';
 import { neighbourSky } from './neighbourSky';
@@ -159,13 +161,33 @@ function glowLayer(root: HTMLElement) {
   };
 }
 
-function focusCamera(context: SpaceContext, width: number, item: Neighbour, turned: Matrix3) {
-  const standOff = Math.max(0.32, item.diameterKly * 0.0052);
-  focusOn(context, width, { ...item, standOff }, turned);
-}
-
-function focusOn(context: SpaceContext, width: number, target: Target, turned: Matrix3) {
-  context.camera.setCamera(targetCamera(width, target, turned));
+/**
+ * Go to a body beyond the Galaxy (#2036): for a close-up, select it and turn the camera round it
+ * from `standOff` beyond it; for one too near for that, look past it from Earth, as before.
+ */
+function goTo(
+  context: SpaceContext,
+  width: number,
+  to: { close: CloseTarget | null; target: Target },
+  turned: Matrix3,
+) {
+  const { close, target } = to;
+  if (close === null) {
+    context.camera.setCamera(targetCamera(width, target, turned));
+    return;
+  }
+  const camera = closeCamera(width, target);
+  const cosmos = closeKey(close);
+  context.change((state) => ({
+    ...state,
+    ...GALAXY_VIEW,
+    cosmos,
+    ageGyr: null,
+    cosmicScale: 'physical',
+    close,
+    camera,
+  }));
+  context.camera.setCamera(camera);
 }
 
 /** At survey scale the nearby inspector is tucked away. Move back in to the
@@ -216,8 +238,11 @@ function landmarks(
   { root, notes, nearby, survey }: ReturnType<typeof surface>,
   orientation: () => Matrix3,
 ) {
+  const go = (to: { close: CloseTarget | null; target: Target }) => {
+    goTo(context, host.container.clientWidth, to, orientation());
+  };
   const focus = (item: Neighbour) => {
-    focusCamera(context, host.container.clientWidth, item, orientation());
+    go({ close: neighbourClose(item), target: neighbourTarget(item) });
   };
   const sky = neighbourSky(root, chooseLandmark(survey, select, focus), () => {
     select(null);
@@ -229,7 +254,7 @@ function landmarks(
     notes,
     select,
     (item) => {
-      focusOn(context, host.container.clientWidth, famousTarget(item), orientation());
+      go({ close: famousClose(item), target: famousTarget(item) });
     },
     (outflow) => {
       context.change((state) => ({ ...state, outflow }));

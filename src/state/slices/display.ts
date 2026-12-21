@@ -43,6 +43,9 @@
  *   cone (#1953). Absent draws them as they formed. `epoch` shows a modelled stage before the
  *   oldest light (#1954): `inflation`, `electroweak`, `hadrons`, `neutrinos`, `annihilation`,
  *   `nuclei` or `equality`. Absent shows the clock's age.
+ * - `close` is a body beyond the Galaxy gone to, which the camera turns round (#2036):
+ *   `famous:stephans-quintet`, a famous object, or `galaxy:m31`, a nearby galaxy. It selects the
+ *   body too, as `cosmos` would, and the camera (`cam`) is then about it. Absent orbits Earth.
  * - `centre` is `sgra` to go in to Sagittarius A*, the black hole at the Galaxy's centre, with
  *   the stars seen going round it; `eht` the same with the Event Horizon Telescope's picture of it
  *   laid over it, as seen from Earth. Absent goes nowhere near it.
@@ -88,6 +91,21 @@ interface CameraOn {
   readonly kind: 'craft' | 'site';
   /** A craft's GCAT id, or a telescope's id in the record; lower case. */
   readonly id: string;
+}
+
+/** What kind of body beyond the Galaxy a close-up goes to: a famous object or a nearby galaxy. */
+const CLOSE_KINDS = ['famous', 'galaxy'] as const;
+
+/** A body beyond the Galaxy gone to, which the camera turns round (#2036). */
+export interface CloseTarget {
+  readonly kind: (typeof CLOSE_KINDS)[number];
+  /** Its id among its kind's: `stephans-quintet`, `m31`. */
+  readonly id: string;
+}
+
+/** The selection a close-up keeps, as its marker and card go by: `famous-ton-618`, `galaxy-m31`. */
+export function closeKey(close: CloseTarget): string {
+  return `${close.kind}-${close.id}`;
 }
 
 /** What can be gone in to at the Galaxy's centre: Sagittarius A*, the black hole; and the same
@@ -159,6 +177,8 @@ export interface DisplayState {
   readonly epoch: EarlyStageId | null;
   /** The black hole at the Galaxy's centre, gone in to with its stars; null for not. */
   readonly centre: Centre | null;
+  /** A body beyond the Galaxy gone to, which the camera turns round; null orbits Earth. */
+  readonly close: CloseTarget | null;
 }
 
 export const COSMOS_START = {
@@ -212,6 +232,7 @@ export const DISPLAY_DEFAULTS: DisplayState = {
   galaxies: 'formed',
   epoch: null,
   centre: null,
+  close: null,
 };
 
 export const DISPLAY_PARAMS: Params<DisplayState> = {
@@ -326,5 +347,16 @@ export const DISPLAY_PARAMS: Params<DisplayState> = {
       return centre;
     },
     format: (centre) => centre,
+  },
+  close: {
+    key: 'close',
+    parse: (raw) => {
+      const [kind, id = ''] = raw.split(':');
+      const known = CLOSE_KINDS.find((name) => name === kind);
+      if (known === undefined || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(id))
+        throw new Error('expected famous: or galaxy: and the id of a body beyond the Galaxy');
+      return { kind: known, id };
+    },
+    format: (close) => (close === null ? null : `${close.kind}:${close.id}`),
   },
 };

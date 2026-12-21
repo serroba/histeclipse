@@ -91,7 +91,7 @@ it('crosses the surface on an extra zoom step only on Earth', () => {
   rail.render(near);
   zoom?.click();
   expect(onInterior).toHaveBeenCalledTimes(2);
-  rail.render({ ...near, craft: true });
+  rail.render({ ...near, away: true });
   expect(inside?.hidden).toBe(true);
   rail.render({ ...near, body: 'moon' });
   expect(inside?.hidden).toBe(true);
