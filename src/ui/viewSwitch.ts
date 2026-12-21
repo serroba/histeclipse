@@ -11,7 +11,7 @@
 
 import { DWARF_NAMES } from '../globe/dwarfLook';
 import { MOON_NAMES } from '../globe/moonLook';
-import type { Body, Mode, Viewpoint } from '../state/viewState';
+import { atPlanetScale, type Body, type ViewState, type Viewpoint } from '../state/viewState';
 import { element } from './dom';
 import { foldAway } from './foldAway';
 import { uiIcon, type UiIcon } from './icons';
@@ -21,7 +21,7 @@ export type ViewChoice = Viewpoint | 'sky';
 
 export interface ViewSwitch {
   readonly root: HTMLElement;
-  render(mode: Mode, viewpoint: Viewpoint, moonReady: boolean, focus?: Body): void;
+  render(state: ViewState, moonReady: boolean): void;
 }
 
 const LABELS: readonly (readonly [ViewChoice, string, UiIcon])[] = [
@@ -84,11 +84,17 @@ export function createViewSwitch(onSelect: (choice: ViewChoice) => void): ViewSw
     uiIcon('caret', 16),
   );
   const root = element('div', { class: 'view-switch viewpoints' }, pick, options);
-  foldAway(root, pick);
+  const setOpen = foldAway(root, pick);
   const [, , [back, backWord] = []] = buttons;
   return {
     root,
-    render(mode, viewpoint, moonReady, focus = 'earth') {
+    render(state, moonReady) {
+      const { mode, view: viewpoint, focus } = state;
+      root.hidden = state.ma !== null || atPlanetScale(state);
+      if (root.hidden) {
+        setOpen(false);
+        return;
+      }
       if (back !== undefined && backWord !== undefined) {
         const [choice, label] = lookBack(focus);
         choices.set(back, choice);

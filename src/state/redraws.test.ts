@@ -135,6 +135,22 @@ describe('what each part of the page redraws on', () => {
     });
   }
 
+  it('updates both panels only when crossing the planetary zoom threshold', () => {
+    const at = (distance: number): ViewState => ({ ...base, camera: { ...base.camera, distance } });
+    for (const watch of [VIEW_SWITCH, LAYERS_PANEL]) {
+      expect(redraws(watch, at(1000), base)).toBe(false);
+      expect(redraws(watch, at(1001), at(1000))).toBe(true);
+      expect(redraws(watch, at(60000), at(1001))).toBe(false);
+      expect(redraws(watch, at(150), at(60000))).toBe(true);
+    }
+    expect(redraws(VIEW_SWITCH, { ...at(60000), mode: 'sky' }, { ...base, mode: 'sky' })).toBe(
+      false,
+    );
+    expect(
+      redraws(VIEW_SWITCH, { ...at(60000), view: 'earthrise' }, { ...base, view: 'earthrise' }),
+    ).toBe(false);
+  });
+
   it('Given no state before, Then every part draws', () => {
     for (const { watch } of Object.values(WATCHES)) expect(redraws(watch, base, null)).toBe(true);
   });

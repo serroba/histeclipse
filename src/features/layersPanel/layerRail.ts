@@ -17,11 +17,27 @@ import './layerRail.css';
 /** On the rail already, each with a button of its own (zoomRailIcons.ts). */
 const ON_THE_RAIL: ReadonlySet<Layer> = new Set(['orbits', 'spacecraft', 'asteroids']);
 
+// Eclipses and surface layers stay available in the full panel.
+const DISTANT_LAYERS: ReadonlySet<Layer> = new Set([
+  'comets',
+  'heliosphere',
+  'milkyWay',
+  'telescopes',
+]);
+
 /** The layers `span` offers on the rail, by the panel's groups, empty groups left out. */
-export function railGroups(span: Span): readonly (readonly { id: Layer; label: string }[])[] {
+export function railGroups(
+  span: Span,
+  distant = false,
+): readonly (readonly { id: Layer; label: string }[])[] {
   return LAYER_GROUPS.map((group) =>
     group.layers
-      .filter((choice) => choice.spans.includes(span) && !ON_THE_RAIL.has(choice.id))
+      .filter(
+        (choice) =>
+          choice.spans.includes(span) &&
+          !ON_THE_RAIL.has(choice.id) &&
+          (!distant || DISTANT_LAYERS.has(choice.id)),
+      )
       .map((choice) => ({ id: choice.id, label: choice.label })),
   ).filter((group) => group.length > 0);
 }
@@ -34,8 +50,9 @@ export function railGroups(span: Span): readonly (readonly { id: Layer; label: s
 export function railOrder(
   span: Span,
   on: ReadonlySet<Layer>,
+  distant = false,
 ): readonly (readonly { id: Layer; label: string }[])[] {
-  const groups = railGroups(span);
+  const groups = railGroups(span, distant);
   const first = groups.flat().filter((each) => on.has(each.id));
   const rest = groups
     .map((group) => group.filter((each) => !on.has(each.id)))
@@ -58,6 +75,7 @@ export interface LayerRail {
     on: ReadonlySet<Layer>,
     active: readonly ActiveLayer[],
     visible?: boolean,
+    distant?: boolean,
   ): void;
 }
 
@@ -92,15 +110,17 @@ export function createLayerRail(handlers: LayerRailHandlers): LayerRail {
     list,
   );
   let shownSpan: Span | null = null;
+  let shownDistant = false;
   return {
     root,
     offered: () => root.hidden !== true && list.childElementCount > 0,
-    render(span, on, active, visible = true) {
+    render(span, on, active, visible = true, distant = false) {
       root.hidden = !visible;
-      if (span !== shownSpan) {
+      if (span !== shownSpan || distant !== shownDistant) {
+        shownDistant = distant;
         shownSpan = span;
         list.replaceChildren(
-          ...railOrder(span, on).map((group) =>
+          ...railOrder(span, on, distant).map((group) =>
             element(
               'div',
               { class: 'rail-layer-group' },
