@@ -1,0 +1,54 @@
+.assessed-warming {
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--panel-border);
+  margin-bottom: 3px;
+}
+.assessed-warming summary,
+.assessed-warming .assessed-row {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  gap: 3px;
+}
+.assessed-warming summary::before {
+  content: '▸';
+  color: var(--ink-muted);
+}
+.assessed-warming[open] summary::before {
+  content: '▾';
+}
+.assessed-warming summary > span:first-child {
+  flex: 1;
+  font-size: 11px;
+}
+.assessed-warming small {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 10px;
+}
+.assessed-value {
+  width: 32%;
+  text-align: center;
+  color: var(--accent);
+}
+.assessed-value:last-child {
+  color: #81dbec;
+}
+.assessed-warming .assessed-row {
+  width: 100%;
+  margin-top: 4px;
+  font-size: 11px;
+  padding: 4px;
+}
+.assessed-row .assessed-value:first-of-type {
+  margin-left: auto;
+}
+.assessed-warming [aria-current='time'] {
+  border-color: var(--accent);
+}
+.assessed-warming .climate-fine {
+  margin-block: 5px;
+}
+.assessed-warming a {
+  color: var(--accent);
+}
