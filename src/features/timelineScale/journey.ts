@@ -7,6 +7,7 @@ import { element } from '../../ui/dom';
 import type { Transport } from '../../ui/transport';
 import { animationLoop } from '../../util/animationLoop';
 import type { scene } from './cosmicScene';
+import type { Explorer } from './webExplorer';
 import { action, evidence, type Visit } from './journeyEvidence';
 import {
   END,
@@ -37,7 +38,7 @@ function caption(m: JourneyMoment, layer: ReturnType<Paint> | undefined) {
   return 'Simulated matter · Illustrative starlight';
 }
 
-function visuals() {
+function visuals(pause: () => void) {
   const canvas = element('canvas', { 'aria-hidden': 'true' });
   const title = element('h2', { 'aria-live': 'polite' });
   const age = element('p');
@@ -46,27 +47,50 @@ function visuals() {
   const field = element('div', { class: 'cosmic-field' }, canvas);
   const heading = element('div', { class: 'cosmic-heading' }, credit, title, age);
   let paint: Paint | undefined;
+  let explorer: Explorer | undefined;
   let previous = '';
   function show(m: JourneyMoment) {
-    const layer = showSlice(field, m) ? paint?.(m) : undefined;
-    guide.show(m);
+    const visible = showSlice(field, m);
+    const view = explorer?.paint(m, visible);
+    const inVolume = view?.alpha === 1;
+    const layer = visible ? (inVolume ? 'web' : paint?.(m)) : undefined;
+    guide.show(m, view?.width);
     if (previous !== m.name) {
       title.textContent = m.name;
       previous = m.name;
     }
     age.textContent = m.when + ' since the Big Bang';
-    credit.textContent = caption(m, layer);
+    credit.textContent =
+      inVolume && !m.pullback
+        ? 'Simulated matter in 3D · Illustrative starlight'
+        : caption(m, layer);
   }
   return {
     heading,
     field,
     guide,
     show,
+    moment: (t: number) => momentAt(t, explorer?.presentWidth),
     async load(refresh: () => void, active: () => boolean) {
+      if (typeof WebGL2RenderingContext !== 'undefined') {
+        void import('./webExplorer').then(
+          (module) => {
+            if (active()) {
+              explorer = module.webExplorer(field, heading, refresh, pause);
+              refresh();
+            }
+          },
+          () => {
+            /* The projected slice remains available. */
+          },
+        );
+      }
       const module = await import('./cosmicScene');
       if (active()) paint = module.scene(canvas, refresh);
     },
     release() {
+      explorer?.dispose();
+      explorer = undefined;
       paint = undefined;
       canvas.width = canvas.height = 1;
     },
@@ -78,14 +102,14 @@ function visuals() {
 
 interface Controls {
   resize: () => void;
-  pause(): void;
+  pause: () => void;
   seek(seconds: number): void;
   leave: () => void;
   visit: Visit;
 }
 
 function layout(controls: Controls) {
-  const sky = visuals();
+  const sky = visuals(controls.pause);
   const details = evidence(controls.visit);
   const slots = element('div', { class: 'cosmic-rail' });
   const stops = STOPS.map(([label, seconds]) =>
@@ -148,7 +172,7 @@ function layout(controls: Controls) {
     webb,
     draw,
     refresh: () => {
-      if (dialog.open) draw(momentAt(time));
+      if (dialog.open) draw(sky.moment(time));
     },
   };
 }
@@ -190,7 +214,7 @@ function stage(controls: Controls) {
     window.removeEventListener('popstate', controls.leave);
     sky.release();
   }
-  return { dialog, details, open, close: closeStage, draw };
+  return { dialog, details, open, close: closeStage, draw, moment: sky.moment };
 }
 
 function navigate(store: ClockStore, item: WebbGalaxy, kind: 'sky' | 'light') {
@@ -249,7 +273,7 @@ function player(
     draw(false);
   }, 1 / 30);
   function draw(commit: boolean) {
-    const m = momentAt(t);
+    const m = screen.moment(t);
     sync(m, commit);
     if (t >= END) {
       leave();

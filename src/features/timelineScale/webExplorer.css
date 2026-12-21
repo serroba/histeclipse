@@ -1,0 +1,73 @@
+.cosmic-field::after,
+.cosmic-top,
+.cosmic-deck {
+  pointer-events: none;
+}
+.cosmic-top button,
+.cosmic-console {
+  pointer-events: auto;
+}
+.cosmic-field[data-tracking]::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 22px;
+  height: 22px;
+  border: 1px solid #86ffec;
+  border-radius: 50%;
+  box-shadow:
+    0 0 6px #051126,
+    inset 0 0 6px #051126;
+  z-index: 1;
+  pointer-events: none;
+}
+.cosmic-field[data-tracking] + .cosmic-pair {
+  margin-top: -23px;
+}
+.web-volume {
+  touch-action: none;
+  cursor: grab;
+}
+.web-volume:active {
+  cursor: grabbing;
+}
+.web-volume:focus-visible {
+  outline: 2px solid #b6d5ff;
+  outline-offset: -4px;
+}
+.web-tools:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 13px;
+  color: #d4e6ff;
+}
+.web-tools span {
+  width: 100%;
+}
+.cosmic-bar .web-tools button {
+  font-size: 12px;
+  padding: 5px 12px;
+  min-height: 32px;
+}
+@media (pointer: coarse) {
+  .cosmic-bar .web-tools button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 740px), (max-height: 550px) {
+  .web-tools:not([hidden]) {
+    margin-top: 6px;
+    gap: 5px;
+    font-size: 11px;
+  }
+}
+@media (max-height: 620px) {
+  .web-tools span {
+    display: none;
+  }
+}

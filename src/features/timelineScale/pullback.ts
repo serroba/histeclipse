@@ -34,6 +34,7 @@ export function pullbackAt(
   seconds: number,
   width: number,
   height: number,
+  startWidth = 4,
 ): {
   distance: number;
   range: number;
@@ -44,7 +45,7 @@ export function pullbackAt(
   const long = Math.max(1, width, height);
   const short = Math.max(1, Math.min(width, height));
   const focal = lens * short;
-  const start = (BOX_MLY * focal * radiiPerMly) / (4 * long);
+  const start = (BOX_MLY * focal * radiiPerMly) / (startWidth * long);
   const end = CAMERA_DISTANCE_RANGE.max;
   const f = travel(seconds);
   const distance = f === 1 ? end : start * (end / start) ** f;

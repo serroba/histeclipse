@@ -37,7 +37,7 @@ function sources(m: JourneyMoment) {
     ),
     element('h3', {}, 'The hot universe and its oldest light'),
     citedParagraph(
-      'The opening illustrates a hot plasma filling space. [NASA’s Webb team](nasaWebbBigBang) explains why the Big Bang has no centre. The [Planck model](planck2018Cosmology) dates the oldest light here to about 372,000 years. From the earliest galaxies, the gold dots mark two places moving with the expansion. The small ticks keep their original separation on screen. The readout shows their physical distance at that time, reaching 48.2 million light-years today. The display compresses this growth to keep both places in view. From 2.3 billion years until today, equal seconds cover equal intervals of cosmic time.',
+      'The opening illustrates a hot plasma filling space. [NASA’s Webb team](nasaWebbBigBang) explains why the Big Bang has no centre. The [Planck model](planck2018Cosmology) dates the oldest light here to about 372,000 years. From the earliest galaxies, the gold dots mark two places moving with the expansion. Each tick marks another 3.1 million light-years, the starting separation at 283 million years. The ruler shows distances at the depth of the focus. The readout shows their physical distance at that time, reaching 48.2 million light-years today. The display compresses this growth to keep both places in view. From 2.3 billion years until today, equal seconds cover equal intervals of cosmic time.',
     ),
     citedParagraph(
       'The afterglow uses a crop of the [ESA/Planck and the Planck Collaboration](planckSmicaMap) [SMICA map](planck2018Components) with greatly enhanced contrast and illustrative colours. Based on observations obtained with Planck, an ESA science mission with instruments and contributions directly funded by ESA Member States, NASA, and Canada. This research has made use of the NASA/IPAC Infrared Science Archive, which is funded by the National Aeronautics and Space Administration and operated by the California Institute of Technology.',
@@ -46,8 +46,18 @@ function sources(m: JourneyMoment) {
     citedParagraph(
       'Histeclipse ran a collisionless particle-mesh simulation of 192³ particles with [Planck parameters](planck2018Cosmology) and a linear spectrum from [CAMB, Lewis, Challinor and Lasenby](camb2000). We interpolate 17 snapshots of a slice from redshift 99 to today and track 49,152 particles through it. Contrast is enhanced. As the glow fades we preview the first snapshot, then follow the particles as the universe expands.',
     ),
+    element(
+      'p',
+      {},
+      'From the early galaxies, the 3D view follows 180,224 particles through 12 snapshots of the same simulation. We soften the edges and fade matter far from the focus to reveal the filaments. If 3D is unavailable, the projected slice continues.',
+    ),
+    element(
+      'p',
+      {},
+      'Drag to orbit, pinch or scroll to zoom, and tap a particle to follow it through time. With the view focused, the arrow keys orbit, + and − zoom and Home resets. Follow space holds a region at the same size on screen so you can see matter gather inside it.',
+    ),
     citedParagraph(
-      'The slice represents a possible region. Its structures have no assigned counterparts in our sky. Light at dense knots illustrates stars and galaxies. The simulation models gravity alone. [NASA](nasaCosmicHistory) describes how gas in the densest regions heated up until nuclear fusion lit the first stars. Their exact date is uncertain.',
+      'The simulation represents a possible region. Its structures have no assigned counterparts in our sky. Light at dense knots illustrates stars and galaxies. The simulation models gravity alone. [NASA](nasaCosmicHistory) describes how gas in the densest regions heated up until nuclear fusion lit the first stars. Their exact date is uncertain.',
     ),
     element(
       'p',
