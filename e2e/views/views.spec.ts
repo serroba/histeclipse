@@ -58,6 +58,12 @@ for (const [name, link] of VIEWS) {
         timeout: 60_000,
       });
     }
+    // The globe can settle before the monthly sea temperature map arrives.
+    if (name === 'enso' || name === 'enso-states-ways') {
+      await expect(page.getByTestId('globe')).toHaveAttribute('data-enso-sst', 'on', {
+        timeout: 30_000,
+      });
+    }
     // Only what the site draws: the pointer out of the way, the text caret hidden.
     await page.mouse.move(0, 0);
     await expect(page).toHaveScreenshot(`${name}.png`, {

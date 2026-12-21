@@ -72,6 +72,18 @@ test('the age, player and galaxy shortcuts change together at the Milky Way @mob
   await expect(clock).toBeVisible();
   await expect(shortcuts).toHaveCount(1);
   await expect(shortcuts).toHaveAttribute('data-layer', 'milkyWay');
+  await expect
+    .poll(() =>
+      page.getByTestId('zoom-readout').evaluate((label) => {
+        const player = document.querySelector('.cosmic-bar')?.getBoundingClientRect();
+        if (!player) return false;
+        const box = label.getBoundingClientRect();
+        return box.left >= player.right
+          ? Math.abs(box.bottom - player.bottom) < 2
+          : box.bottom <= player.top && player.top - box.bottom <= 10;
+      }),
+    )
+    .toBe(true);
   await goTo(page, 'The inner planets, around the Sun');
   await expect(age).toBeHidden({ timeout: 45000 });
   await expect(clock).toBeHidden();

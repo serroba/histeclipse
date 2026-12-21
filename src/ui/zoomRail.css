@@ -215,8 +215,8 @@
 }
 
 /* Split spare room around the controls, keeping the reading at the map's bottom edge. */
-.zoom-rail:has(.zoom-readout:not([hidden])) .zoom-parts,
-.zoom-readout {
+.zoom-rail[data-galaxies] .zoom-parts,
+.zoom-rail[data-galaxies] .zoom-readout {
   margin-top: auto;
 }
 
