@@ -77,6 +77,7 @@ export function inpFrames(vital: unknown): LongFrame[] {
 interface Note {
   readonly names: ScreenNames;
   readonly parts: FrameParts;
+  readonly when: 'frame' | 'observer';
 }
 
 export class LongFrames {
@@ -91,9 +92,11 @@ export class LongFrames {
   }
 
   /** Frames the observer reports, soon after each ends: the screen is as it was then. */
-  readonly observed = (frames: readonly LongFrame[]): void => {
+  readonly observed = (frames: readonly LongFrame[], since = 0): void => {
     for (const frame of frames) {
-      const note = {
+      const note: Note = {
+        // Buffered startup frames predate the observer's screen snapshot.
+        when: frame.startTime < since ? 'observer' : 'frame',
         names: this.#options.names(),
         // Read now, while the ledger still holds the frame: it keeps only the last seconds.
         parts: this.#options.parts(frame.startTime, frame.startTime + frame.duration),
@@ -119,7 +122,7 @@ export class LongFrames {
       ...(noted === undefined ? {} : partsAttributes(noted.parts, 'inp.loaf')),
       // Web-vitals reports INP late, often as the page is hidden: say whether the names are
       // those of the interaction's frame or only those of the moment it was reported.
-      'app.names.when': noted === undefined ? 'report' : 'frame',
+      'app.names.when': noted?.when ?? 'report',
     };
   }
 
@@ -141,7 +144,7 @@ export class LongFrames {
       ...frameAttributes(frame, this.#options.origin),
       ...namesAttributes(note.names),
       ...partsAttributes(note.parts),
-      'app.names.when': 'frame',
+      'app.names.when': note.when,
       'loaf.sent': this.#sent,
     };
     this.#options.tracer
@@ -154,16 +157,17 @@ export class LongFrames {
 export interface ObserverClass {
   readonly supportedEntryTypes: readonly string[];
   new (callback: (list: { getEntries(): readonly unknown[] }) => void): {
-    observe(options: { type: string }): void;
+    observe(options: { type: string; buffered: boolean }): void;
   };
 }
 
 /** Starts reporting long frames to `frames`, where the browser has them; says whether it does. */
 export function watchLongFrames(frames: LongFrames, Observer: ObserverClass | undefined): boolean {
   if (Observer?.supportedEntryTypes.includes('long-animation-frame') !== true) return false;
+  const since = performance.now();
   new Observer((list) => {
-    frames.observed(list.getEntries().filter(isLongFrame));
-  }).observe({ type: 'long-animation-frame' });
+    frames.observed(list.getEntries().filter(isLongFrame), since);
+  }).observe({ type: 'long-animation-frame', buffered: true });
   return true;
 }
 

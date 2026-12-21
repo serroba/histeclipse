@@ -1,0 +1,46 @@
+name: Pipeline telemetry
+
+on:
+  # Only consume Actions metadata as JSON. No untrusted checkout, artifacts or caches.
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    # Keep explicit so the reporter never reports itself.
+    workflows:
+      - CI
+      - Living data pins
+      - Deploy
+      - Earth map comparison
+      - GBIF snapshot aggregates
+      - GBIF snapshot experiment
+      - History wiring stress
+      - Live smoke test
+      - macOS nightly
+      - Rebuild proof
+      - Visual comparison
+    types: [completed]
+
+permissions:
+  actions: read # list jobs for this attempt
+  contents: read # read the reporter from the trusted default branch
+
+concurrency:
+  group: telemetry-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}
+  cancel-in-progress: false
+
+jobs:
+  report:
+    name: Trace completed workflow
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      # workflow_run has secrets even for fork PRs. Only run the default branch's
+      # reporter, never the triggering revision, its artifacts or caches.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - name: Export workflow attempt to Honeycomb
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HONEYCOMB_KEY: ${{ secrets.HONEYCOMB_CI_INGEST_KEY || secrets.HONEYCOMB_INGEST_KEY_SECRET }}
+        run: python3 -I .github/scripts/pipeline_telemetry.py
