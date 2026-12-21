@@ -39,6 +39,8 @@ test(
     });
     await test.step('Then no relief tile is drawn or fetched', async () => {
       await expect(globe).toHaveAttribute('data-relief-tiles', '0/0/0');
+      await expect(globe).not.toHaveAttribute('data-relief-tiles-level', /.+/);
+      await expect(globe).not.toHaveAttribute('data-earth-tiles-level', /.+/);
       expect(requests).toEqual([]);
       expect(tiles.filter((tile) => tile !== 'manifest.json')).toEqual([]);
     });
