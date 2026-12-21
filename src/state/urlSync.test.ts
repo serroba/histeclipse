@@ -18,6 +18,14 @@ function replacing(writes: string[]): UrlWriter {
 }
 
 describe('createUrlSync', () => {
+  it('keeps all four wind comparisons in one history entry', () => {
+    const opened: ViewState = { ...base, outflow: 'padma' };
+    const changed: ViewState = { ...base, outflow: 'neville' };
+    expect(isStep(base, opened)).toBe(true);
+    expect(isStep(opened, changed)).toBe(false);
+    expect(isStep(changed, base)).toBe(true);
+  });
+
   it('makes the interior one visit, however many shells the reader explores', () => {
     const opened: ViewState = { ...base, interior: 'whole' };
     const core: ViewState = { ...base, interior: 'inner-core' };

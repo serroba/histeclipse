@@ -12,6 +12,21 @@ Opening a view pauses the timeline. Tap an image or use **Enlarge**, then scroll
 - **Acceleration** lets you compare five host galaxies with and without a visible supernova. The viewer crops the top or bottom panel from the same column of Hubble’s contact sheet. The earlier [evidence for acceleration](https://doi.org/10.1086/300499) came from comparing distances and redshifts across a sample.
 - **Pull back** visits the [Hubble Ultra Deep Field](https://esahubble.org/images/heic0406a/). Its marker stands for a whole direction at a representative distance. **Today** visits [Stephan’s Quintet](https://esawebb.org/images/weic2208a/), where one apparent member lies in front of the others. Both views use the existing map photographs and credits.
 
+## Black hole winds
+
+Open **Explore → Space → Black hole winds** or use the button on the Milky Way map.
+Pick a galaxy to see how far its wind would reach on the same scale as the distance
+from the Milky Way’s centre to the Sun. Choose **Find in 3D** to visit its host,
+then **Compare winds** to return. The address bar records the selection.
+
+Light from ionised oxygen traces winds in four other spiral galaxies
+([Smethurst et al. 2021](https://doi.org/10.1093/mnras/stab2340)).
+Table 1 gives the names, positions and redshifts of the four galaxies. Table 2
+gives the maximum speeds and projected radii with uncertainties. A ring on the
+Milky Way model marks the radius, and the band shows the quoted uncertainty.
+Keck could not resolve the shape of each wind. The comparison uses the present-day
+Milky Way as a scale even when opened from a view of the past.
+
 ## What the pictures mean
 
 - The opening illustrates [the hot early universe](https://science.nasa.gov/universe/overview/). Space expands everywhere, as [NASA explains](https://science.nasa.gov/mission/webb/big-bang-q-and-a/). The first labelled epoch is the electroweak era. The timing of the earliest stages is schematic. The clock interpolates logarithmically in age up to 2.3 billion years. It then runs at a constant number of years per second up to the present and holds there for a ten-second pullback to the map. The acceleration stop uses the clock’s existing matter–Λ transition.

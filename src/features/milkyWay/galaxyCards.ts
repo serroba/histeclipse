@@ -21,6 +21,7 @@ import {
 import type { CraftPictureSet } from '../../data/telescopePictures';
 import type { MarkerCardContent } from '../../ui/markerCard';
 import { blackHoleCard, STELLAR_BLACK_HOLES } from './galaxyBlackHoles';
+import { lightYears } from './galaxyMap';
 
 /** Where a card's steps go: each changes the view, the card closing first. */
 export interface GalaxyGoes {
@@ -31,16 +32,12 @@ export interface GalaxyGoes {
   readonly towardsCentre: () => void;
   /** The whole Galaxy face on. */
   readonly faceOn: () => void;
+  readonly winds: () => void;
   readonly exoplanets: () => void;
   /** Back to the Solar System, the planets' orbits in view. */
   readonly solarSystem: () => void;
   /** The arm picked on the map beside the globe. */
   readonly pickArm: (id: string) => void;
-}
-
-/** Light-years, to the nearest hundred, written. */
-function lightYears(kpc: number): string {
-  return (Math.round((kpc * LY_PER_KPC) / 100) * 100).toLocaleString('en');
 }
 
 const doi = (label: string, path: string) => ({ label, href: `https://doi.org/${path}` });
@@ -128,6 +125,12 @@ function centreCard(pictures: CraftPictureSet | undefined, go: GalaxyGoes): Mark
         run: go.towardsCentre,
       },
       faceOnStep(go),
+      {
+        label: 'Black hole winds',
+        explain:
+          'Compare the reach of winds in four other spiral galaxies with the distance from here to the Sun',
+        run: go.winds,
+      },
     ],
   };
 }

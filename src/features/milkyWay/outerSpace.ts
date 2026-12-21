@@ -208,24 +208,45 @@ function clockLight(ageGyr: number, observed: boolean) {
   return { formed, shell, lit: shell === undefined ? formed : 1 };
 }
 
+/** Named galaxies and their controls use the orientation of the latest frame. */
+function landmarks(
+  host: LayerHost,
+  context: SpaceContext,
+  select: Select,
+  { root, notes, nearby, survey }: ReturnType<typeof surface>,
+  orientation: () => Matrix3,
+) {
+  const focus = (item: Neighbour) => {
+    focusCamera(context, host.container.clientWidth, item, orientation());
+  };
+  const sky = neighbourSky(root, chooseLandmark(survey, select, focus), () => {
+    select(null);
+    context.camera.setCamera(cameraAlong([0, 0, 1], 240000, orientation()));
+  });
+  const info = nearbyControls(nearby, select, focus);
+  const famous = famousSky(
+    root,
+    notes,
+    select,
+    (item) => {
+      focusOn(context, host.container.clientWidth, famousTarget(item), orientation());
+    },
+    (outflow) => {
+      context.change((state) => ({ ...state, outflow }));
+    },
+  );
+  return { sky, info, famous };
+}
+
 export function outerSpace(host: LayerHost, context: SpaceContext, select: Select): OuterSpace {
-  const { root, canvas, notes, nearby, survey, invalidate, frame, begin, before } = surface(host);
+  const surfaceView = surface(host);
+  const { root, canvas, notes, nearby, survey, invalidate, frame, begin, before } = surfaceView;
   const points = galaxyPoints(host);
   const light = cmbSphere(host, context.base);
   const coverage = skyCoverage(notes, context.fetchJson, invalidate, root, points, frame);
   let turned: Matrix3;
   let previous: string | null = null;
-  const focus = (item: Neighbour) => {
-    focusCamera(context, host.container.clientWidth, item, turned);
-  };
-  const sky = neighbourSky(root, chooseLandmark(survey, select, focus), () => {
-    select(null);
-    context.camera.setCamera(cameraAlong([0, 0, 1], 240000, turned));
-  });
-  const info = nearbyControls(nearby, select, focus);
-  const famous = famousSky(root, notes, select, (item) => {
-    focusOn(context, host.container.clientWidth, famousTarget(item), turned);
-  });
+  const { sky, info, famous } = landmarks(host, context, select, surfaceView, () => turned);
   const strip = surveySky(survey, context.fetchJson, select, invalidate);
   const detach = taps(host.container, (x, y) => {
     if (root.hidden === true || sky.hit(x, y) || survey.hidden === true) return;

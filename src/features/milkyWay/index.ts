@@ -35,6 +35,7 @@ import { figureView } from './figureView';
 import { galaxyCard, type GalaxyGoes } from './galaxyCards';
 import { galaxyLayer } from './galaxyLayer';
 import { galaxyPanel } from './galaxyPanel';
+import { windComparison } from './windComparison';
 import { faceOn, towardsCentre } from './galaxyViews';
 import { systemMarkers, NEIGHBOURHOOD } from './systemMarkers';
 import { starsLayer } from './starsLayer';
@@ -49,6 +50,7 @@ export const milkyWayFeature = feature({
   watches: (state) => [
     state.layers,
     state.cosmos,
+    state.outflow,
     state.mode,
     state.ma,
     state.culture,
@@ -68,12 +70,15 @@ export const milkyWayFeature = feature({
     let last: ViewState | null = null;
     // Earth as it is turned at the moment shown, which a view of the Galaxy is seen past.
     let turned: Matrix3 | null = null;
-    const panel = context.globe.addLayer(
-      galaxyPanel((arm) => {
-        picked = arm;
-        if (last !== null) panel.update(panelView(last, picked));
-      }, localGroup(context)),
-    );
+    const openWinds = () => {
+      context.change((state) => ({ ...state, outflow: 'padma' }));
+    };
+    const winds = context.globe.addLayer(windComparison(context));
+    function pickArm(arm: string | null) {
+      picked = arm;
+      if (last !== null) panel.update(panelView(last, picked));
+    }
+    const panel = context.globe.addLayer(galaxyPanel(pickArm, localGroup(context), openWinds));
     const galaxy = context.globe.addLayer(galaxyLayer);
     const outer = context.globe.addLayer(outerLayer(context));
     // The stars round the Sun, fetched once the camera heads out to them.
@@ -88,15 +93,15 @@ export const milkyWayFeature = feature({
       goInside: goInside(context),
       towardsCentre: fly(towardsCentre),
       faceOn: fly(faceOn),
+      winds: openWinds,
       exoplanets: neighbourhood(context),
       solarSystem: solarSystem(context),
       pickArm: (id) => {
-        picked = id;
+        pickArm(id);
         context.change((state) => ({
           ...state,
           layers: withLayer(state.layers, 'milkyWay', true),
         }));
-        if (last !== null) panel.update(panelView(last, picked));
       },
     };
     // A constellation's figure in 3D (`figureView.ts`); Sagittarius A* close up (`centreView.ts`).
@@ -110,6 +115,7 @@ export const milkyWayFeature = feature({
         turned = earthFixedToJ2000(momentJulianDay(state.time), jdTT as JulianDay);
         // The panel itself draws again only when what it shows changes.
         panel.update(panelView(state, picked));
+        winds.update({ selected: state.outflow, turned });
         // The Galaxy in space: on the globe, at the moment shown, deep time's or today's.
         const sunKm = sunPositionJ2000(jdTT as JulianDay);
         const globe = state.mode === 'globe';

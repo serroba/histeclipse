@@ -94,7 +94,7 @@ export function galaxyMap(): GalaxyMap {
 }
 
 /** A number of light-years, rounded to the hundred. */
-function lightYears(kpc: number): string {
+export function lightYears(kpc: number): string {
   return (Math.round((kpc * LY_PER_KPC) / 100) * 100).toLocaleString('en');
 }
 

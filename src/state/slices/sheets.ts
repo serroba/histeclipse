@@ -14,6 +14,7 @@
  */
 
 import { roundMa } from '../../deepTime/scale';
+import { WIND_IDS, type WindId } from '../../data/galaxyWinds';
 import { LINEAGE_GROUPS, type LineageGroup } from '../../data/lineages';
 import { WHY_VIEWS, type WhyView } from '../../sources/registry';
 import { choice, choiceOrNull, type Params } from '../slice';
@@ -56,6 +57,8 @@ export const INTERIOR_VIEWS = [
 export type InteriorView = (typeof INTERIOR_VIEWS)[number];
 
 export interface SheetsState {
+  /** The outflow compared with the Milky Way, by the galaxy's name in Smethurst et al. */
+  readonly outflow: WindId | null;
   readonly interior: InteriorView | null;
   /** The why panel open: what it explains, or every source; null when closed. */
   readonly why: WhyView | null;
@@ -83,6 +86,7 @@ export interface SheetsState {
 }
 
 export const SHEETS_DEFAULTS: SheetsState = {
+  outflow: null,
   interior: null,
   why: null,
   tree: null,
@@ -94,6 +98,7 @@ export const SHEETS_DEFAULTS: SheetsState = {
 };
 
 export const SHEETS_PARAMS: Params<SheetsState> = {
+  outflow: choiceOrNull('outflow', WIND_IDS),
   interior: choiceOrNull('interior', INTERIOR_VIEWS),
   why: choiceOrNull('why', WHY_VIEWS),
   tree: {

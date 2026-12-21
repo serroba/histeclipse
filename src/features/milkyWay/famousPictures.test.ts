@@ -5,7 +5,15 @@ import { FAMOUS_PICTURE_IDS, famousPicture, famousPictureLicence } from './famou
 import { STELLAR_BLACK_HOLES } from './galaxyBlackHoles';
 
 /** Those without a picture, each for its reason (see famousPictures.ts). */
-const WITHOUT = ['shapley-supercluster', 'bootes-void', 'sloan-great-wall'];
+const WITHOUT = [
+  'smethurst-neville',
+  'smethurst-harry',
+  'shapley-supercluster',
+  'bootes-void',
+  'smethurst-padma',
+  'sloan-great-wall',
+  'smethurst-theodore',
+];
 
 const local = (path: string): Buffer =>
   readFileSync('public/' + path.slice(import.meta.env.BASE_URL.length));

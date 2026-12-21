@@ -8,7 +8,9 @@
  * a copy at most 1600 a side, WebP at quality 80. Issue #1991 keeps the crop script and the
  * SHA-256 of each file fetched. Left without one: the Shapley Supercluster (ESA's picture is not
  * openly licensed), the Boötes Void (an emptiness, nothing to photograph) and the Sloan Great
- * Wall (too large for any picture; only maps of the survey show it).
+ * Wall (too large for any picture; only maps of the survey show it). For the four
+ * galaxies in Smethurst et al., a broadband portrait cannot show the measured wind.
+ * Their cards open the scale drawing from the spectra instead (windComparison.ts).
  */
 
 import type { CardImage } from '../../data/pictures';

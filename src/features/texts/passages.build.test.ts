@@ -69,7 +69,7 @@ import apeSites from '../../../public/data/apes.json';
 import { apePassages } from '../apes/passages';
 
 // From its own module, as the extinctions' are.
-import { famousPassages } from '../milkyWay/passages';
+import { famousPassages, windPassage } from '../milkyWay/passages';
 
 import eclipses from '../../../public/data/famous-eclipses.json';
 import spacecraft from '../../../public/data/spacecraft.json';
@@ -152,6 +152,7 @@ describe('the passages file', () => {
         ...horsePassages(await loadStoryFinds('horses.json', serve(horseSites))),
         ...grassPassages(await loadStoryFinds('grasslands.json', serve(grassSites))),
         ...apePassages(await loadStoryFinds('apes.json', serve(apeSites))),
+        windPassage,
         ...famousPassages(),
       ],
     };

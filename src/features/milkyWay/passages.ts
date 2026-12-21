@@ -9,8 +9,18 @@
  */
 
 import { citedIds, plainText } from '../../sources/cite';
+import { WIND_VIEW } from '../../explore/destinations';
 import type { Passage } from '../../text/passages';
 import { FAMOUS, FAMOUS_KINDS, famousKey, type FamousObject } from './famousObjects';
+
+export const windPassage: Passage = {
+  id: 'story:black-hole-winds',
+  kind: 'deep-sky',
+  title: 'Black hole winds',
+  text: 'How far can a black hole wind reach? Keck observations trace gas flowing out of the centres of four spiral galaxies. Compare the speeds and distances measured in Padma, Neville, Theodore and Harry on the scale of the Milky Way, then find each galaxy in 3D.',
+  sources: ['smethurst2021', 'reid2019'],
+  anchors: [{ body: 'earth', label: 'Compare winds on the Milky Way', view: WIND_VIEW }],
+};
 
 function passage(item: FamousObject): Passage {
   const estimates = (item.estimates ?? []).flatMap(({ quantity, values }) => [

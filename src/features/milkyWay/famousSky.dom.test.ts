@@ -2,7 +2,7 @@
 import { Matrix4, Vector3 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { Projection } from '../../globe/galaxyProjection';
+import { equatorial, type Projection } from '../../globe/galaxyProjection';
 import { FAMOUS, famousDistanceMly, famousKey } from './famousObjects';
 import { famousSky } from './famousSky';
 
@@ -15,7 +15,8 @@ function fixture() {
   const notes = document.createElement('section');
   const select = vi.fn<(key: string | null) => void>();
   const focus = vi.fn();
-  const sky = famousSky(root, notes, select, focus);
+  const compare = vi.fn();
+  const sky = famousSky(root, notes, select, focus, compare);
   const pin = (name: string) => {
     const found = [...root.querySelectorAll<HTMLButtonElement>('.famous-pin')].find(
       (button) => button.title === name,
@@ -36,16 +37,28 @@ function fixture() {
     horizonMly: 46_186,
     project: (point) => {
       const index = FAMOUS.findIndex(
-        (item) => Math.abs(point.length() - famousDistanceMly(item)) < 1e-6,
+        (item) => equatorial(item.ra, item.dec, famousDistanceMly(item)).distanceTo(point) < 1e-6,
       );
       const p = index < 0 ? null : at(index);
       return p ? { ...p, scale: 1 } : null;
     },
   });
-  return { root, notes, select, focus, sky, pin, view };
+  return { root, notes, select, focus, sky, pin, view, compare };
 }
 
 describe('famous objects on the sky', () => {
+  it('returns from the galaxy to its own wind measurement', () => {
+    const { sky, notes, compare } = fixture();
+    sky.show('famous-smethurst-neville');
+    expect(notes.textContent).toContain('SDSS J1034+3938');
+    expect(notes.textContent).toContain('1,316 km/s');
+    const action = [...notes.querySelectorAll('button')].find(
+      (b) => b.textContent === 'Compare winds',
+    );
+    action?.click();
+    expect(compare).toHaveBeenCalledWith('neville');
+  });
+
   it('marks each in range with its kind, and none while the view is still among nearby galaxies', () => {
     const { sky, pin, view } = fixture();
     sky.draw(view(), 100, null);

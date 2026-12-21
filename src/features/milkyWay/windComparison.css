@@ -1,0 +1,287 @@
+.wind-comparison {
+  --wind: #8deaff;
+  width: min(940px, 95vw);
+  max-height: 94dvh;
+  padding: 0 28px 22px;
+  color: var(--ink);
+  background: #0a1020;
+  border: 1px solid #303e59;
+  border-radius: 18px;
+  box-shadow: 0 24px 100px #02040dae;
+  font-size: 15px;
+  line-height: 1.5;
+  overscroll-behavior: contain;
+}
+
+.wind-comparison::backdrop {
+  background: rgb(0 4 16 / 75%);
+}
+
+.wind-comparison header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0 6px;
+  background: #0a1020;
+}
+
+.wind-comparison h2 {
+  margin: 0;
+  font-size: 26px;
+  letter-spacing: -0.03em;
+}
+
+.wind-comparison button {
+  border: 1px solid var(--panel-border);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+}
+
+.wind-comparison button:hover {
+  border-color: var(--wind);
+}
+
+.wind-comparison .wind-close {
+  width: 40px;
+  height: 40px;
+  font-size: 24px;
+  line-height: 1;
+  border-radius: 50%;
+}
+
+.wind-intro {
+  margin: 0 0 20px;
+  max-width: 86ch;
+  color: #c7d0e6;
+}
+
+.wind-body {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 26px;
+}
+
+.wind-body h3 {
+  margin: 0 0 10px;
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #b9c9e3;
+}
+
+.wind-body figure {
+  margin: 0;
+}
+
+.wind-map {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: radial-gradient(
+    ellipse at 50% 41%,
+    #e19d66 0,
+    #7c452a 4%,
+    #27223f 17%,
+    #0b1731 38%,
+    #030715 75%
+  );
+}
+
+.wind-map canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.wind-map svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  background: radial-gradient(circle at 50% 41%, #140f24b8, #0e122848 20%, transparent 52%);
+}
+
+.wind-map text {
+  font:
+    500 17px system-ui,
+    sans-serif;
+  paint-order: stroke;
+  fill: white;
+  stroke: #060c1c;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.wind-map .wind-length {
+  fill: var(--wind);
+  font-weight: 700;
+}
+
+.wind-map .wind-sun {
+  fill: #ffce74;
+  font-weight: 700;
+}
+
+.wind-guide,
+.wind-ruler {
+  stroke: white;
+  filter: drop-shadow(0 0 1px #020519) drop-shadow(0 0 2px #020519);
+}
+
+.wind-ruler {
+  stroke-dasharray: 4 4;
+  stroke-width: 1.5;
+}
+
+.wind-reach,
+.wind-band,
+.wind-leader {
+  fill: none;
+  stroke: var(--wind);
+}
+
+.wind-band {
+  opacity: 0.32;
+}
+
+.wind-reach,
+.wind-leader {
+  stroke-width: 2px;
+  filter: drop-shadow(0 0 3px #07314f);
+}
+
+.wind-sun-ring {
+  fill: #ffb75e22;
+  stroke: #ffce74;
+}
+
+.wind-body figcaption,
+.wind-comparison footer {
+  font-size: 13px;
+  color: #b5c2da;
+}
+
+.wind-body figcaption {
+  margin: 10px 0 0;
+}
+
+.wind-choices {
+  display: grid;
+  gap: 6px;
+}
+
+.wind-choices .wind-row {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 5em 1fr 4.5em;
+  gap: 12px;
+  padding: 11px 14px;
+  text-align: left;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.wind-choices .wind-row[aria-pressed='true'] {
+  color: var(--wind);
+  border-color: #69c9dc;
+  background: #102b3c;
+}
+
+.wind-track,
+.wind-bar {
+  display: block;
+  height: 6px;
+  border-radius: 4px;
+  background: #263750;
+}
+
+.wind-bar {
+  background: #869ec8;
+}
+
+[aria-pressed='true'] .wind-bar {
+  background: var(--wind);
+}
+
+.wind-values {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 8px;
+  color: #b5c2da;
+  font-size: 13px;
+  margin: 20px 0 10px;
+}
+
+.wind-values strong {
+  display: block;
+  font-size: clamp(15px, 1.85vw, 18px);
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.wind-detail p {
+  margin: 12px 0 15px;
+}
+
+.wind-detail .wind-visit {
+  width: 100%;
+  padding: 10px;
+  background: #ffe1ac;
+  color: #182034;
+  font-weight: 600;
+}
+
+.wind-detail .wind-visit:hover {
+  background: #ffcf82;
+}
+
+.wind-comparison footer {
+  margin-top: 18px;
+  border-top: 1px solid var(--panel-border);
+  padding-top: 14px;
+}
+
+.wind-comparison footer p {
+  margin: 0 0 6px;
+}
+
+@media (width <= 760px) {
+  .wind-comparison {
+    width: min(96vw, 510px);
+    padding: 0 16px 18px;
+    font-size: 14px;
+  }
+
+  .wind-comparison header {
+    padding-top: 8px;
+  }
+
+  .wind-comparison h2 {
+    font-size: 22px;
+  }
+
+  .wind-body {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .wind-intro {
+    margin-bottom: 12px;
+  }
+
+  .wind-body h3 {
+    font-size: 11px;
+    margin-bottom: 6px;
+  }
+
+  .wind-choices .wind-row {
+    padding: 9px 12px;
+  }
+}

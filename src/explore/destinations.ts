@@ -12,6 +12,10 @@ import { anchorQuery } from '../text/anchors';
 import { frameWindow, type TimeFrame } from './frame';
 import type { Anchor } from '../text/passages';
 
+const MILKY_WAY_VIEW =
+  'cam=27.1300,122.8700,360000000000000.00&t=2026-06-01T12:00Z&layers=milkyWay';
+export const WIND_VIEW = `${MILKY_WAY_VIEW}&outflow=padma`;
+
 /** What Explore groups destinations by; a destination may sit under several. */
 export const TOPICS = ['space', 'earth', 'life', 'people', 'climate'] as const;
 export type Topic = (typeof TOPICS)[number];
@@ -155,7 +159,21 @@ export const DESTINATIONS: readonly Destination[] = [
     frame: { kind: 'years', from: 2026, to: 2026 },
     // From the north Galactic pole (RA 192.86°, Dec 27.13°): at this moment, above longitude
     // 122.87°E, Greenwich sidereal time being 4.67 h.
-    view: 'cam=27.1300,122.8700,360000000000000.00&t=2026-06-01T12:00Z&layers=milkyWay',
+    view: MILKY_WAY_VIEW,
+  },
+  {
+    id: 'black-hole-winds',
+    label: 'Black hole winds',
+    topics: ['space'],
+    description:
+      'See how far winds from four active galactic centres would reach across the Milky Way, then visit each host galaxy in 3D.',
+    questions: [
+      'How far can a black hole wind reach?',
+      'How fast can gas flow out of a galaxy’s centre?',
+    ],
+    body: 'earth',
+    frame: { kind: 'years', from: 2026, to: 2026 },
+    view: WIND_VIEW,
   },
   {
     id: 'moon-landings',

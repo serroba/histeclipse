@@ -44,6 +44,7 @@ export interface UrlSync {
 export function isStep(before: ViewState, after: ViewState): boolean {
   return (
     (before.interior === null) !== (after.interior === null) ||
+    (before.outflow === null) !== (after.outflow === null) ||
     (before.cosmos === null) !== (after.cosmos === null) ||
     before.comparison !== after.comparison ||
     changedStudy(before.investigation, after.investigation) ||

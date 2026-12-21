@@ -23,7 +23,7 @@ import './milkyWay.css';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
-function svg<K extends keyof SVGElementTagNameMap>(
+export function svg<K extends keyof SVGElementTagNameMap>(
   tag: K,
   attributes: Readonly<Record<string, string>>,
   text?: string,
@@ -123,19 +123,22 @@ function pastMarks(map: GalaxyMap) {
   };
 }
 
+function action(style: string, label: string, open: () => void) {
+  const button = element('button', { type: 'button', class: `galaxy-pick ${style}` }, label);
+  button.addEventListener('click', open);
+  return button;
+}
+
 /** The panel, made with what a tap on an arm does; null takes it away. */
 export function galaxyPanel(
   pick: (arm: string | null) => void,
   openCosmos: () => void,
+  openWinds: () => void,
 ): LayerFactory<GalaxyView | null> {
   return (host) => {
     const map = galaxyMap();
-    const beyond = element(
-      'button',
-      { type: 'button', class: 'galaxy-pick galaxy-beyond' },
-      'Beyond the Milky Way',
-    );
-    beyond.addEventListener('click', openCosmos);
+    const beyond = action('galaxy-beyond', 'Beyond the Milky Way', openCosmos);
+    const winds = action('galaxy-winds', 'Compare black hole winds', openWinds);
     host.container.append(beyond);
     const picture = drawn(map);
     const past = pastMarks(map);
@@ -162,6 +165,7 @@ export function galaxyPanel(
           'Arms: [Reid et al. 2019](reid2019); dashed where carried on, none mapped beyond the centre. Bar: [Wegg et al. 2015](wegg2015). From the north Galactic pole, turning clockwise.',
         ),
       ),
+      winds,
     );
     joinGlobePanels(host.container, root, 6);
     let picked: string | null = null;

@@ -19,6 +19,7 @@ import { SKY_CULTURES } from '../data/skyCultures';
 import { SUN_LAYERS } from '../data/sunImages';
 import { YEAR_CALENDARS } from '../time/calendars';
 import { INTERIOR_VIEWS } from './slices/sheets';
+import { WIND_IDS } from '../data/galaxyWinds';
 import { MOON_STANDS, WAVE_CHAPTERS } from './slices/display';
 import { astronomicalYear } from '../time/year';
 import { PRESENT_YEAR } from '../time/present';
@@ -200,6 +201,7 @@ describe('parseViewState', () => {
       comparison: null,
       lineages: null,
       interior: null,
+      outflow: null,
       boundaries: null,
       list: null,
     } satisfies ViewState);
@@ -909,6 +911,7 @@ describe('serializeViewState', () => {
       }),
     ),
     interior: fc.constantFrom(null, ...INTERIOR_VIEWS),
+    outflow: fc.constantFrom(null, ...WIND_IDS),
     why: fc.constantFrom(null, ...WHY_VIEWS),
     tree: fc.oneof(
       fc.constant(null),
