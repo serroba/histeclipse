@@ -32,6 +32,27 @@ describe('all subjects', () => {
     expect(state.camera.target).toEqual({ latitude: -70, longitude: 40 });
   });
 
+  it('keeps a selected place and historical date but clears incompatible globe colours', () => {
+    const from = 't=2016-10-01T12:00Z&cam=-24,134,4&loc=-23,135&layers=ozone,empires,orbits';
+    const query = subjectQuery('futures', from);
+    const state = at(query);
+    expect(state.layers).toEqual(new Set(['orbits', 'futures']));
+    expect(state.location).toEqual(at(from).location);
+    expect(state.camera).toEqual(at(from).camera);
+    expect(state.time).toEqual(at(from).time);
+    expect(at(subjectQuery('warming', query)).layers).toEqual(new Set(['orbits', 'warming']));
+  });
+
+  it('returns to Earth from space or deep time to read the projection', () => {
+    const earth = at(subjectQuery('futures', 'cam=-20,4,1500&ma=3&scale=all'));
+    expect(earth.ma).toBeNull();
+    expect(earth.camera).toEqual({ target: { latitude: -20, longitude: 4 }, distance: 4.5 });
+    const fromMars = at(subjectQuery('futures', 'focus=mars&cam=90,0,2&view=earth-from-here'));
+    expect(fromMars.focus).toBe('earth');
+    expect(fromMars.view).toBe('free');
+    expect(fromMars.camera).toEqual(at('').camera);
+  });
+
   it('Given a layer that draws elsewhere, Then it goes there: its own moment, a span’s, or the years', () => {
     const humans = at(subjectQuery('humans', 't=2006-10-01T12:00Z'));
     expect([humans.ma, humans.deepScale]).toEqual([0.315, 'ice']);

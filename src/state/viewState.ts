@@ -180,6 +180,17 @@ export const RETIRED_LAYERS: readonly string[] = ['terminator', 'places'];
  */
 const GROUND_FILLS: readonly Layer[] = ['rocks', 'ways', 'dates'];
 
+/** These coloured overlays would change the meaning of the projection's scale and hatching. */
+const PROJECTION_CONFLICTS: readonly Layer[] = [
+  ...GROUND_FILLS,
+  'ozone',
+  'oceanHeat',
+  'oceanTemp',
+  'enso',
+  'amoc',
+  'empires',
+];
+
 /** The layers with one turned on or off; turning a ground fill on turns the other off. */
 export function withLayer(layers: ReadonlySet<Layer>, layer: Layer, on: boolean): Set<Layer> {
   const next = new Set(layers);
@@ -190,6 +201,9 @@ export function withLayer(layers: ReadonlySet<Layer>, layer: Layer, on: boolean)
   if (GROUND_FILLS.includes(layer)) {
     for (const other of GROUND_FILLS) next.delete(other);
   }
+  if (layer === 'futures') {
+    for (const other of PROJECTION_CONFLICTS) next.delete(other);
+  } else if (PROJECTION_CONFLICTS.includes(layer)) next.delete('futures');
   next.add(layer);
   return next;
 }

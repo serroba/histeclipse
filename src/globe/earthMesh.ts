@@ -102,6 +102,7 @@ export function createEarthMeshes(
     evenLight,
     overlayMap: { value: overlay },
     empiresActive: { value: 0 },
+    climateProjectionActive: { value: 0 },
     iceOutlinesActive: { value: 0 },
     sunDirection: { value: sunDirection },
     moonPosition: { value: moonPosition },

@@ -77,6 +77,12 @@ const PLACED = [
 export function anchorQuery(anchor: Anchor, current: string): string {
   const params = new URLSearchParams(current);
   const anchored = new URLSearchParams(anchor.view);
+  // A historical destination must bring back its clock, even when the reader came from
+  // a warming-level map. A link to Climate futures adds it back below.
+  const currentLayers = params.get('layers')?.split(',');
+  if (currentLayers?.includes('futures') === true) {
+    params.set('layers', currentLayers.filter((layer) => layer !== 'futures').join(','));
+  }
   for (const key of PLACED) params.delete(key);
   // A moment of the anchor's own replaces the reader's, and its calendar with it, and the bar's
   // window the reader had (#749): it framed their moment, not this one.

@@ -151,6 +151,8 @@ export const HISTORY_PAINT_ORDER = {
   amoc: 47,
   // The ozone hole as a cap round the South Pole (#722): over the land's colours, under states.
   ozone: 50,
+  // Projected annual changes, on present-day geography.
+  climateProjection: 60,
   states: 100,
 } as const;
 

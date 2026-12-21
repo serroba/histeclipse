@@ -7,6 +7,7 @@ import { heliosphereFeature } from './heliosphere';
 import { milkyWayFeature } from './milkyWay';
 import { boundariesFeature } from './boundaries';
 import { carbonMadeFeature } from './carbonMade';
+import { climateFuturesFeature } from './climateFutures';
 import { cavesFeature } from './caves';
 import { coresFeature } from './cores';
 import { datesFeature } from './dates';
@@ -116,6 +117,7 @@ export const FEATURES: readonly Feature[] = [
   boundariesFeature,
   ozoneFeature,
   warmingFeature,
+  climateFuturesFeature,
   oceanHeatFeature,
   oceanTempFeature,
   ensoFeature,

@@ -135,6 +135,12 @@ describe('Explore on the page', () => {
     document.querySelector<HTMLButtonElement>('[data-layer="ozone"]')?.click();
     const change = query.mock.calls[0]?.[0] ?? ((current: string) => current);
     expect(change('t=2006-10-01T12:00Z')).toContain('layers=ozone');
+    part.dialog.querySelector<HTMLButtonElement>('[data-destination="climate-futures"]')?.click();
+    const projection = query.mock.calls[1]?.[0];
+    expect(projection?.('life=mammals:1:2&layers=feathers,ozone&ma=3&cam=-24,134,4')).toBe(
+      'layers=futures&cam=-24,134,4',
+    );
+    expect(part.dialog.open).toBe(false);
   });
 
   it('Given Life, Then An animal’s story is listed, and picking it opens the animals’ finder', () => {

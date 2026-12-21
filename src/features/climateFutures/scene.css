@@ -1,0 +1,68 @@
+/* A warming level has no calendar date. Keep the clock in place for the return to history,
+   with the map's controls taking its space in the meantime. */
+:where(:has(> .globe .climate-panel:not([hidden])))
+  > .hud
+  :is(.hud-when, .hud-detail, .view-switch.viewpoints:not([hidden]), .explore-context),
+:where(:has(> .globe .climate-panel:not([hidden]))) > .bottom .holocene-bar {
+  display: none;
+}
+
+/* Mark the point sampled while rotating. A pinned location has its own globe marker. */
+.globe:where(:has(.climate-panel:not([hidden]) .climate-unpin[hidden]))::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  left: calc((100% + var(--free-left, 0px)) / 2);
+  top: calc((100% + var(--free-top, 0px) - var(--free-bottom, 0px)) / 2);
+  transform: translate(-50%, -50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow:
+    0 0 0 1px #101729,
+    inset 0 0 0 1px #101729;
+}
+
+@media (max-width: 600px) {
+  /* Reserve room for the controls in the insets used to centre the globe. Folding the
+     column or panel gives the space back to the map. */
+  :where(:has(> .globe .climate-panel:not([hidden]))) {
+    --climate-room: min(370px, 49dvh);
+  }
+
+  :where(:has(> .globe .climate-panel:not([hidden]))) > .bottom {
+    height: calc(var(--climate-room) + env(safe-area-inset-bottom));
+  }
+
+  :where(:has(> .globe .climate-panel:not([hidden]))) .globe-panels {
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    left: 12px;
+    right: 12px;
+    max-height: calc(var(--climate-room) - 10px);
+  }
+
+  :where(:has(> .globe .climate-panel:not([hidden]))) .zoom-stop {
+    display: none;
+  }
+
+  :where(:has(> .globe .climate-panel:not([hidden]))) > .hud .hud-actions {
+    display: none;
+  }
+
+  :where(:has(> .globe .climate-panel:not([hidden]))) > .hud {
+    min-height: 48px;
+  }
+
+  :where(:has(> .globe .climate-panel:not([hidden]))) > .hud :is(.hud-more, .hud-fold) {
+    display: none;
+  }
+
+  :where(:has(> .globe .climate-panel:not([hidden]))):has(
+      .globe-panels.is-folded,
+      .climate-panel.is-folded
+    )
+    > .bottom {
+    height: auto;
+  }
+}
