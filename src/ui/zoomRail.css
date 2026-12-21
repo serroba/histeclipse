@@ -299,6 +299,12 @@
     width: 136px;
   }
 
+  .zoom-rail[data-galaxies] .zoom-readout {
+    max-width: 136px;
+    padding: 2px 5px;
+    line-height: 1.15;
+  }
+
   /* Leave room to the left for the galaxy survey controls. */
   .zoom-readout {
     max-width: 116px;
