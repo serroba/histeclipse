@@ -29,6 +29,27 @@ Keep one frontend. A lazy request still consumes Pages space if the file ships i
 - [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) include a 1 GB published site and a soft 100 GB monthly bandwidth limit. Check each site and current terms before large imports. Budget for the whole project and avoid creating repositories just to bypass quotas. Use viewport requests, bounded caches, small indexes and shared immutable objects. Reduce resolution or prefetch if estimates approach a limit.
 - Cloudflare fronts the viewer. Its edge totals include cache hits and exclude direct requests to Earth and Universe. Use origin measurements where available and label estimates. Check a full week after a migration. Follow [Cloudflare's CDN terms](https://www.cloudflare.com/service-specific-terms-application-services/) and keep bulk archives off the web CDN. Verify billing settings before assuming any dollar cap.
 
+## Bandwidth monitoring
+
+One [Bandwidth workflow](https://github.com/serroba/histeclipse/actions/workflows/bandwidth.yml) covers all three projects daily at 05:43 UTC and on **Run workflow**. Open a run's summary or the last step's log. Compare like steps across runs. Reproduce with Node 24, `pnpm install --frozen-lockfile`, `pnpm exec playwright install chromium` and `node e2e/perf/bandwidth.ts`. It visits production. Use one central job on a standard public runner, with no provider scripts, analytics credentials, extra artifacts or paid resources.
+
+The check uses a Pixel 7 profile. It measures completed response bodies after compression by project, counts canceled requests separately and shows decimal GB for 1,000 identical interactions. Partial bytes from canceled viewer preloads are unknown. Browser telemetry export is blocked for the probe. Traffic to the sites themselves still counts. These are repeatable samples. They cannot measure total visitors.
+
+| Step                          | Viewer |      Earth |   Universe |
+| ----------------------------- | -----: | ---------: | ---------: |
+| Cold startup                  | 3.5 MB | 0 requests | 0 requests |
+| Open Cosmic web after startup | 3.5 MB | 0 requests |     1.2 MB |
+| Cold level 4 terrain close-up | 7.5 MB |     0.5 MB | 0 requests |
+
+These are internal regression thresholds with room above the initial samples. The job fails on excess transfer, unexpected provider use, a missing expected transfer or an incomplete sample. Inspect failed runs and rerun once to distinguish transient network errors. Verify the rendered layer, active pins, cache behavior and request fan-out before adjusting a threshold. This independent job does not gate deployments.
+
+### Review before increasing traffic
+
+1. Check [real browser demand and viewer edge bytes](telemetry.md#bandwidth-by-project) for the last 30 complete UTC days. Report dates, measured and total requests, bytes and missing coverage for each project. Before a full month of data exists, label the shorter window. Direct GitHub Pages downloads outside the viewer remain unobserved. Keep unknown values visible.
+2. Model typical and heavy use separately. For each site multiply extra encoded bytes per interaction by interactions per month, including prefetch, panning and animation. Add expected growth to comparable observed usage. Avoid double counting startup, browser cache hits or edge traffic. The daily sample measures one path per provider. Measure additional paths before adding detail.
+3. Use 75 GB per site as an early review point against the [100 GB monthly soft limit](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits). This is a manual planning check. Neither the daily probe nor GitHub's repository traffic API can enforce a monthly cap. If the forecast approaches it, investigate large groups, narrow prefetch and reduce optional detail before expanding. Preserve the coarse fallback. Do not enable paid capacity or split sites just to evade limits.
+4. Record the review on [#1996](https://github.com/serroba/histeclipse/issues/1996) and repeat after a rollout. For a new provider update the site allowlist, tests, sample and all affected agent guides.
+
 ## Reading the PR storage report
 
 On any PR open **Checks**, follow the workflow to its run summary and look for **Pages storage**. The same numbers are in the reporting step log. Reports use read-only access and need no bot comments, new hosting or retained build artifacts.

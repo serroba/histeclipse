@@ -5,6 +5,7 @@ on:
   workflow_run: # zizmor: ignore[dangerous-triggers]
     # Keep explicit so the reporter never reports itself.
     workflows:
+      - Bandwidth
       - CI
       - Living data pins
       - Deploy

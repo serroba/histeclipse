@@ -6,6 +6,56 @@ inspect `long-animation-frame` and INP attributes. With `app.names.when=observer
 the browser buffered a frame before monitoring started. Screen names describe
 the later observation and may differ from what was visible during the frame.
 
+## Bandwidth by project
+
+Use the [daily mobile samples](scientific-providers.md#bandwidth-monitoring) alongside these two independent sources. Do not sum them.
+
+### Browser fetches for all three sites
+
+Open [histeclipse-web](https://ui.honeycomb.io/serroba/environments/histeclipse-web/datasets/histeclipse-web) or use the Honeycomb connector in that environment and dataset. Select the last 30 days, then compare the latest seven complete days to the preceding seven. Use the following query.
+
+```text
+WHERE bandwidth.site exists
+GROUP BY bandwidth.site
+SELECT SUM(bandwidth.body_bytes), COUNT(bandwidth.body_bytes), COUNT
+```
+
+Divide the sum by 1,000,000,000 for decimal GB. Divide measured count by total count for coverage. Break down by `bandwidth.format` for hotspots. The three site values are `viewer`, `earth` and `universe`. Earth includes shared objects, currents, ENSO and relief. If a row or column is missing, verify the deployed version, instrumented requests and selected time range. No historical backfill is possible.
+
+Existing fetch spans receive only site, format and a valid Content-Length when available for a final 200 response on an approved path. No extra browser events or payload reads. Missing lengths stay absent. Cross-origin Resource Timing can report zero even on a successful download. Browser caches can repeat sizes. Early loads, other resource types, blocked telemetry, direct downloads and unsuccessful responses can be missed. Treat the sum as observed demand. It cannot establish origin usage or billing.
+
+### Cloudflare viewer traffic
+
+Use the read-only Cloudflare connector with the zone in the Deploy workflow. Query one UTC day at a time, using consecutive midnight bounds. Sum `edgeResponseBytes` across cache statuses for edge traffic. Report hits and misses separately. Record errors as gaps and check for sampling. A miss is only a proxy for origin load. Direct requests to the two GitHub provider sites bypass this zone. Automated tests can account for a large share of edge traffic. Keep them in capacity estimates.
+
+```graphql
+query ViewerTraffic($zone: String!, $start: Time!, $end: Time!) {
+  viewer {
+    zones(filter: { zoneTag: $zone }) {
+      httpRequestsAdaptiveGroups(
+        limit: 20
+        filter: {
+          datetime_geq: $start
+          datetime_lt: $end
+          clientRequestHttpHost: "histeclipse.limits.world"
+          requestSource: "eyeball"
+        }
+      ) {
+        count
+        dimensions {
+          cacheStatus
+        }
+        sum {
+          edgeResponseBytes
+        }
+      }
+    }
+  }
+}
+```
+
+Do not put query tokens into browser builds or broaden the purge token. The scheduled job needs neither. Keep public summaries aggregate and omit individual request URLs and identifiers.
+
 ## GitHub Actions
 
 Once `.github/workflows/telemetry.yml` is on the default branch, each listed
