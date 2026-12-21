@@ -116,6 +116,7 @@ for (const [cosmos, card, reads] of [
     const distance = () => Number(new URL(page.url()).searchParams.get('cam')?.split(',')[2]);
     await expect.poll(distance, { timeout: 15_000 }).toBeGreaterThan(1e15);
     await expect(page.locator(card).first()).toContainText(reads);
+    await expect(page.locator(card).first().locator('.marker-card-image img')).toBeVisible();
     expect(new URL(page.url()).searchParams.get('cosmos')).toBe(cosmos);
   });
 }

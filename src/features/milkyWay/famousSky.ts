@@ -7,7 +7,10 @@ import type { Vector3 } from 'three';
 import { equatorial, type Projection } from '../../globe/galaxyProjection';
 import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
+import { cardPicture } from '../../ui/markerCard';
+import { sourceLink } from '../../ui/sourceImage';
 import './famousSky.css';
+import { famousPicture, famousPictureLicence } from './famousPictures';
 import { lensDrawing } from './lensDrawing';
 import {
   FAMOUS,
@@ -43,6 +46,16 @@ function lensed(item: FamousObject): HTMLElement[] {
   ];
 }
 
+/** Its picture, with its credit and a link to its licence; none if it has none. */
+function picture(id: string): HTMLElement[] {
+  const shown = cardPicture(famousPicture(id));
+  const licence = famousPictureLicence(id);
+  if (licence !== undefined) {
+    shown[0]?.querySelector('figcaption')?.append(' · ', sourceLink(licence.url, 'Licence ↗'));
+  }
+  return shown;
+}
+
 /** Its card: the question it answers, what it is, how far, the figures papers disagree on. */
 function famousCard(item: FamousObject): HTMLElement {
   const estimates = (item.estimates ?? []).map(({ quantity, values }) =>
@@ -72,6 +85,7 @@ function famousCard(item: FamousObject): HTMLElement {
     { class: 'famous-card' },
     element('p', { class: 'famous-kind', 'data-kind': item.kind }, FAMOUS_KINDS[item.kind].label),
     element('p', { class: 'famous-question' }, item.question),
+    ...picture(item.id),
     element('p', {}, ...citedText(item.story)),
     element('p', {}, `${item.lensed ? 'The lens’s own light' : 'Its light'} ${howFar(item)}`),
     ...lensed(item),

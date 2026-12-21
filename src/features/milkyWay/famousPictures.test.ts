@@ -1,0 +1,43 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { FAMOUS } from './famousObjects';
+import { FAMOUS_PICTURE_IDS, famousPicture, famousPictureLicence } from './famousPictures';
+import { STELLAR_BLACK_HOLES } from './galaxyBlackHoles';
+
+/** Those without a picture, each for its reason (see famousPictures.ts). */
+const WITHOUT = ['shapley-supercluster', 'bootes-void', 'sloan-great-wall'];
+
+const local = (path: string): Buffer =>
+  readFileSync('public/' + path.slice(import.meta.env.BASE_URL.length));
+
+describe('the famous objects’ pictures', () => {
+  const ids = [...FAMOUS.map((item) => item.id), ...STELLAR_BLACK_HOLES.map((hole) => hole.key)];
+
+  it('give every object one, but those left out for a reason', () => {
+    expect(ids.filter((id) => famousPicture(id) === undefined)).toEqual(WITHOUT);
+    expect(FAMOUS_PICTURE_IDS.filter((id) => !ids.includes(id))).toEqual([]);
+  });
+
+  it.each(FAMOUS_PICTURE_IDS)('serves %s in both sizes from the site, credited', (id) => {
+    const image = famousPicture(id);
+    if (image?.large === undefined) throw new Error(`No picture for ${id}`);
+    for (const path of [image.src, image.large]) {
+      expect(path.startsWith(`${import.meta.env.BASE_URL}pictures/famous/${id}`)).toBe(true);
+      expect(local(path).toString('ascii', 8, 12)).toBe('WEBP');
+    }
+    expect(image.page).toMatch(/^https:\/\//);
+    expect(image.credit).toContain(famousPictureLicence(id)?.name);
+    expect(image.alt.length).toBeGreaterThan(20);
+  });
+
+  it('labels an artist’s impression as one', () => {
+    expect(famousPicture('gaia-bh1')?.credit).toMatch(/^Artist’s impression\. /);
+    expect(famousPicture('j0313-1806')?.credit).toMatch(/^Artist’s impression\. /);
+    expect(famousPicture('cygnus-x1')?.credit).not.toContain('Artist');
+  });
+
+  it('gives the share-alike picture its own licence', () => {
+    expect(famousPictureLicence('ngc-6505')?.name).toBe('CC BY-SA 3.0 IGO');
+    expect(famousPictureLicence('nothing')).toBeUndefined();
+  });
+});

@@ -8,6 +8,7 @@
 
 import { J2000_TO_GALACTIC } from '../../astro/galactic';
 import type { MarkerCardContent } from '../../ui/markerCard';
+import { famousPicture } from './famousPictures';
 
 type Triple = readonly [number, number, number];
 
@@ -149,12 +150,19 @@ export interface BlackHoleGoes {
   readonly solarSystem: () => void;
 }
 
+/** Its picture, if it has one: the card takes none rather than an empty one. */
+function picture(key: string): Pick<MarkerCardContent, 'image'> {
+  const image = famousPicture(key);
+  return image ? { image } : {};
+}
+
 /** The card a stellar black hole's name opens. */
 export function blackHoleCard(hole: StellarBlackHole, go: BlackHoleGoes): MarkerCardContent {
   return {
     title: hole.name,
     facts: hole.facts,
     links: hole.links,
+    ...picture(hole.key),
     note: `${hole.note} Drawn as a point: a black hole of its mass is under 200 km across.`,
     related: [
       {
