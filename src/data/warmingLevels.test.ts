@@ -55,6 +55,9 @@ describe('AR6 global warming levels', () => {
     await expect(load({ ...json, robustness })).rejects.toThrow('robustness codes');
     const crossing = { ...json.crossing, levels: json.crossing.levels.slice(1) };
     await expect(load({ ...json, crossing })).rejects.toThrow('Missing warming level');
+    const missing = structuredClone(json);
+    missing.crossing.levels[0]?.scenarios.pop();
+    await expect(load(missing)).rejects.toThrow('Missing emissions scenario');
   });
 });
 

@@ -1,15 +1,23 @@
 /** Compare all four projections at one point. Only the chosen level colours the globe. */
 import type { GeoPoint } from '../../core/geo';
-import { formatWarming, sampleWarming, type WarmingMap } from '../../data/warmingLevels';
+import {
+  formatWarming,
+  sampleWarming,
+  type WarmingMap,
+  type WarmingLevels,
+} from '../../data/warmingLevels';
 import { WARMING_LEVELS, type WarmingVariable } from '../../data/warmingTypes';
 import type { LayerFactory } from '../../globe/layerHost';
 import type { ClimateSelection } from '../../state/slices/climate';
 import { element } from '../../ui/dom';
 import { joinGlobePanels } from '../../ui/globePanels';
+import { amocOutlook } from './amocOutlook';
+import { timing } from './timing';
 import './panel.css';
 
 export interface ClimateView {
   readonly selection: ClimateSelection;
+  readonly index: WarmingLevels | null;
   readonly point: GeoPoint;
   readonly picked: boolean;
   readonly data: readonly WarmingMap[] | null;
@@ -107,14 +115,18 @@ function comparison(change: Change, clearPlace: () => void) {
       { class: 'climate-row', role: 'group', 'aria-label': 'Global warming level' },
       ...cells.map(({ pick }) => pick),
     ),
-    element('p', { class: 'climate-place' }, place, unpin),
     element(
       'div',
-      { class: 'climate-row climate-values', role: 'group', 'aria-label': 'Local annual change' },
-      ...cells.map(({ reading }) => reading),
+      { class: 'climate-local' },
+      element('p', { class: 'climate-place' }, place, unpin),
+      element(
+        'div',
+        { class: 'climate-row climate-values', role: 'group', 'aria-label': 'Local annual change' },
+        ...cells.map(({ reading }) => reading),
+      ),
+      status,
+      guide,
     ),
-    status,
-    guide,
   );
   return {
     root,
@@ -151,6 +163,52 @@ function comparison(change: Change, clearPlace: () => void) {
   };
 }
 
+function pages(change: Change) {
+  const labels = { map: 'Map', when: 'When?', amoc: 'AMOC' };
+  const items = (['map', 'when', 'amoc'] as const).map((page) => ({
+    page,
+    pick: button(labels[page], () => {
+      change({ page });
+    }),
+  }));
+  return {
+    root: element(
+      'div',
+      { class: 'climate-row climate-pages', role: 'group', 'aria-label': 'Climate view' },
+      ...items.map((item) => item.pick),
+    ),
+    update(page: ClimateSelection['page']) {
+      for (const item of items) item.pick.setAttribute('aria-pressed', String(item.page === page));
+    },
+  };
+}
+
+function mapFields(change: Change) {
+  const variables = VARIABLES.map(([variable, name]) => ({
+    variable,
+    pick: button(name, () => {
+      change({ variable });
+    }),
+    legend: scale(variable),
+  }));
+  const variablesRow = element(
+    'div',
+    { class: 'climate-row', role: 'group', 'aria-label': 'Climate variable' },
+    ...variables.map(({ pick }) => pick),
+  );
+  return {
+    variablesRow,
+    legends: variables.map(({ legend }) => legend),
+    update(selection: ClimateSelection) {
+      variablesRow.hidden = selection.page !== 'map';
+      for (const { variable, pick, legend } of variables) {
+        const active = selection.variable === variable;
+        pick.setAttribute('aria-pressed', String(active));
+        legend.hidden = !active || variablesRow.hidden;
+      }
+    },
+  };
+}
 export function climatePanel(
   change: Change,
   close: () => void,
@@ -158,31 +216,32 @@ export function climatePanel(
   showSources: () => void,
 ): LayerFactory<ClimateView | null> {
   return (host) => {
-    const variables = VARIABLES.map(([variable, name]) => ({
-      variable,
-      pick: button(name, () => {
-        change({ variable });
-      }),
-      legend: scale(variable),
-    }));
+    const fields = mapFields(change);
     const compare = comparison(change, clearPlace);
     const agreement = element('input', { type: 'checkbox' });
     agreement.addEventListener('change', () => {
       change({ agreement: agreement.checked });
     });
     const key = agreementKey();
+    const nav = pages(change);
+    const amoc = amocOutlook();
+    const paths = timing((scenario) => {
+      change({ scenario });
+    });
+    const missing = element('p');
+    const options = agreementControls(agreement, showSources);
     const root = element(
       'section',
       { class: 'climate-panel', 'aria-label': 'Climate futures', hidden: '' },
       heading(close),
-      element(
-        'div',
-        { class: 'climate-row', role: 'group', 'aria-label': 'Climate variable' },
-        ...variables.map(({ pick }) => pick),
-      ),
+      nav.root,
+      fields.variablesRow,
       compare.root,
-      ...variables.map(({ legend }) => legend),
-      agreementControls(agreement, showSources),
+      ...fields.legends,
+      paths.root,
+      missing,
+      options,
+      amoc,
       key,
     );
     joinGlobePanels(host.container, root, 0);
@@ -190,14 +249,24 @@ export function climatePanel(
       update(view) {
         root.hidden = view === null;
         if (view === null) return;
-        for (const { variable, pick, legend } of variables) {
-          const active = view.selection.variable === variable;
-          pick.setAttribute('aria-pressed', String(active));
-          legend.hidden = !active;
-        }
+        const { page, scenario, level } = view.selection;
+        nav.update(page);
+        if (root.dataset['page'] !== page) root.scrollTop = 0;
+        root.dataset['page'] = page;
+        amoc.hidden = page !== 'amoc';
+        options.hidden = page === 'amoc';
+        compare.root.hidden = page === 'amoc';
+        fields.update(view.selection);
+        paths.root.hidden = page !== 'when' || view.index === null;
+        missing.hidden = page !== 'when' || view.index !== null;
+        if (!missing.hidden)
+          missing.textContent = view.failed
+            ? 'Could not load the crossing periods.'
+            : 'Loading crossing periods…';
+        if (page === 'when' && view.index) paths.update(view.index, level, scenario);
         compare.update(view);
         agreement.checked = view.selection.agreement;
-        key.hidden = !agreement.checked;
+        key.hidden = !agreement.checked || page !== 'map';
       },
       dispose() {
         root.remove();

@@ -62,3 +62,33 @@ test('a place where the rain projections conflict has a distinct explanation', a
   await expect(sources).toContainText('20 years');
   await expect(sources).toContainText('1850–1900');
 });
+
+test('compare the first sustained crossing and explore Atlantic circulation @mobile', async ({
+  page,
+}) => {
+  await page.goto('./?layers=futures&cam=-24,134,4');
+  await globeRendered(page);
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  const pick = async (name: string) => {
+    await panel.getByRole('button', { name, exact: true }).click();
+  };
+  await pick('When?');
+  await expect(panel.locator('.timing-path')).toHaveCount(5);
+  await expect(panel.locator('.timing-path[aria-pressed=true]')).toContainText('2043–2062');
+  await pick('Low emissions');
+  await expect(panel.locator('.timing-detail')).toContainText('2031–2050');
+  await pick('4°C');
+  await pick('Very high emissions');
+  await expect(panel.locator('.timing-path[aria-pressed=true]')).toContainText('2075–2094');
+  await expect(page).toHaveURL(/when:SSP5-8[.]5/);
+  await page.reload();
+  await expect(panel.locator('.timing-detail')).toContainText('SSP5-8.5');
+  await pick('AMOC');
+  await expect(panel.getByRole('table')).toContainText('39%');
+  await expect(panel.getByRole('link', { name: /Potsdam/ })).toBeVisible();
+  await pick('Map');
+  await expect(page.getByTestId('globe')).toHaveAttribute(
+    'data-climate-projection',
+    'temperature:4:agreement',
+  );
+});

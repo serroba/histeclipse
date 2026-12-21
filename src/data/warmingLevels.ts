@@ -9,7 +9,7 @@ import { valueAt } from '../util/arrays';
 import { getJson, type Fetch } from '../util/fetchJson';
 import { WarmingLevelsSchema } from './contracts/climateMaps';
 import { nodeOffset } from './ensoComposites';
-import { WARMING_LEVELS, type WarmingLevel, type WarmingVariable } from './warmingTypes';
+import { SCENARIOS, WARMING_LEVELS, type WarmingLevel, type WarmingVariable } from './warmingTypes';
 
 export type WarmingLevels = v.InferOutput<typeof WarmingLevelsSchema>;
 
@@ -28,6 +28,15 @@ const mapsSchema = v.pipe(
         WARMING_LEVELS.every((level) => levels.some((entry) => entry.level === level)),
       ),
     'Missing warming level',
+  ),
+  v.check(
+    ({ crossing }) =>
+      crossing.levels.every(
+        ({ scenarios }) =>
+          scenarios.length === SCENARIOS.length &&
+          SCENARIOS.every((id) => scenarios.some((entry) => entry.scenario === id)),
+      ),
+    'Missing emissions scenario',
   ),
 );
 

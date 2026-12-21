@@ -1,0 +1,105 @@
+.climate-timing {
+  padding-top: 8px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.timing-title {
+  font-weight: 600;
+}
+
+/* Match the track column to the axis at every width. The dates still work without colour. */
+.timing-axis,
+.timing-path {
+  display: grid;
+  grid-template-columns: 6.8em minmax(0, 1fr) 8.3em;
+  align-items: center;
+  gap: 6px;
+  padding: 0 5px;
+  border: 1px solid transparent;
+}
+
+.timing-axis {
+  padding-block: 5px 2px;
+  color: var(--ink-muted);
+}
+
+.timing-axis > span {
+  font-size: 11px;
+}
+
+.timing-years {
+  display: flex;
+  justify-content: space-between;
+}
+
+.timing-path {
+  width: 100%;
+  min-height: 29px;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.timing-path:hover {
+  background: rgb(255 255 255 / 0.08);
+}
+
+.timing-path[aria-pressed='true'] {
+  background: rgb(255 183 94 / 0.1);
+  border-color: rgb(255 183 94 / 0.56);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.timing-track {
+  position: relative;
+  height: 6px;
+  border-radius: 4px;
+  background: rgb(150 180 255 / 0.15);
+}
+
+.timing-band {
+  position: absolute;
+  inset-block: 0;
+  border-radius: inherit;
+  background: #91b8fa;
+}
+
+.timing-path[aria-pressed='true'] .timing-band {
+  background: var(--accent);
+}
+
+.timing-period,
+.timing-axis > :last-child {
+  text-align: right;
+}
+
+.timing-detail {
+  padding: 6px 0 4px;
+}
+
+.timing-detail strong {
+  color: var(--accent);
+}
+
+.timing-detail p + p {
+  padding-top: 3px;
+}
+
+.timing-note {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+@media (max-width: 600px) {
+  .timing-path {
+    min-height: 32px;
+  }
+}
+.timing-note a {
+  color: var(--accent);
+}

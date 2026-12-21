@@ -3,3 +3,7 @@ export const WARMING_LEVELS = [1.5, 2, 3, 4] as const;
 
 export type WarmingLevel = (typeof WARMING_LEVELS)[number];
 export type WarmingVariable = 'temperature' | 'precipitation';
+
+/** The five illustrative emissions scenarios in AR6 Working Group I. */
+export const SCENARIOS = ['SSP1-1.9', 'SSP1-2.6', 'SSP2-4.5', 'SSP3-7.0', 'SSP5-8.5'] as const;
+export type ScenarioId = (typeof SCENARIOS)[number];

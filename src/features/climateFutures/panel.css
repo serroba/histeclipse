@@ -81,6 +81,25 @@
   outline-offset: 1px;
 }
 
+.climate-panel:not([data-page='map']) .climate-local,
+.climate-panel[data-page='when'] .climate-options label {
+  display: none;
+}
+.climate-pages {
+  margin-bottom: 5px;
+}
+.climate-pages .climate-pick {
+  min-height: 30px;
+  border-radius: 0;
+  border: none;
+  border-bottom: 2px solid var(--panel-border);
+  background: none;
+}
+.climate-pages .climate-pick[aria-pressed='true'] {
+  color: var(--accent);
+  background: none;
+  border-color: var(--accent);
+}
 .climate-comparison > p {
   margin: 7px 0 4px;
 }

@@ -8,7 +8,7 @@
 }
 
 /* Mark the point sampled while rotating. A pinned location has its own globe marker. */
-.globe:where(:has(.climate-panel:not([hidden]) .climate-unpin[hidden]))::after {
+.globe:where(:has(.climate-panel[data-page='map']:not([hidden]) .climate-unpin[hidden]))::after {
   content: '';
   pointer-events: none;
   position: absolute;
@@ -28,7 +28,10 @@
   /* Reserve room for the controls in the insets used to centre the globe. Folding the
      column or panel gives the space back to the map. */
   :where(:has(> .globe .climate-panel:not([hidden]))) {
-    --climate-room: min(370px, 49dvh);
+    --climate-room: min(395px, 54dvh);
+  }
+  :where(:has(> .globe .climate-panel:not([hidden], [data-page='map']))) {
+    --climate-room: min(500px, 60dvh);
   }
 
   :where(:has(> .globe .climate-panel:not([hidden]))) > .bottom {

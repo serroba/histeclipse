@@ -85,7 +85,10 @@ export function mountFutures(context: Context): FeatureInstance {
         if (loads.index.value() !== null) loads[active].want();
       }
       const data = active === null ? null : loads[active].value();
-      map = data?.find((entry) => entry.level === selection.level);
+      map =
+        selection.page === 'amoc'
+          ? undefined
+          : data?.find((entry) => entry.level === selection.level);
       if (lit !== (map !== undefined)) {
         lit = map !== undefined;
         context.evenLight.setEvenLight(lit, 'futures');
@@ -104,6 +107,7 @@ export function mountFutures(context: Context): FeatureInstance {
           ? null
           : {
               selection,
+              index: loads.index.value(),
               data,
               point: location ?? camera.target,
               picked: location !== null,

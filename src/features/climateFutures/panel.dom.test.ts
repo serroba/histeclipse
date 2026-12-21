@@ -34,6 +34,7 @@ function maps(variable: WarmingVariable): readonly WarmingMap[] {
 
 const initial: ClimateView = {
   selection: DEFAULT_CLIMATE,
+  index: null,
   point,
   data: maps('temperature'),
   failed: false,
