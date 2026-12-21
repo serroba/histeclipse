@@ -79,15 +79,29 @@ def payload(repo, run, jobs):
         fields["ci.first_job.delay_ms"] = max(
             0, min(timestamp(j["started_at"]) for j in active) - start
         )
+    # Jobs are created as their dependencies clear. Only the first creation
+    # measures time before dispatch, including any workflow concurrency hold.
+    created = [timestamp(j["created_at"]) for j in active if j.get("created_at")]
+    if created and min(created) >= start:
+        fields["ci.first_job.created_ms"] = min(created) - start
     root = add("workflow", run, start, timestamp(run["updated_at"]), fields)
     for job in active:
         label = {"ci.job.name": job["name"]}
+        # Keep queue time on the job alone. Repeating it on every step would
+        # give jobs with many steps more weight in percentiles.
+        timing = {}
+        if job.get("created_at") and job.get("runner_name"):
+            delay = timestamp(job["started_at"]) - timestamp(job["created_at"])
+            if delay >= 0:
+                timing["ci.job.queue_ms"] = delay
+        if job.get("labels"):
+            timing["ci.runner.labels"] = ",".join(job["labels"])
         job_id = add(
             "job",
             job,
             timestamp(job["started_at"]),
             timestamp(job["completed_at"]),
-            label,
+            {**label, **timing},
             root,
         )
         for step in job.get("steps", []):

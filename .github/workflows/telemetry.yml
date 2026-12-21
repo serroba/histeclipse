@@ -29,7 +29,7 @@ concurrency:
 jobs:
   report:
     name: Trace completed workflow
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     timeout-minutes: 3
     steps:
       # workflow_run has secrets even for fork PRs. Only run the default branch's

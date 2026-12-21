@@ -10,12 +10,14 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # Each push tests the full integration tree. Release runners from superseded
+  # commits, but a manual retry of older CI must not interrupt the current run.
+  cancel-in-progress: ${{ github.run_attempt == '1' }}
 
 jobs:
   changes:
     name: Select CI jobs
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     timeout-minutes: 3
     permissions:
       contents: read
@@ -35,7 +37,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: .github/scripts
       - id: select
-        run: python .github/scripts/ci_scope.py
+        run: python3 .github/scripts/ci_scope.py
         env:
           GH_TOKEN: ${{ github.token }}
 
@@ -312,7 +314,7 @@ jobs:
   folders:
     name: Folders touched (report only)
     if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     timeout-minutes: 2
     permissions:
       pull-requests: read # to list the pull request's files; nothing is checked out
@@ -335,7 +337,7 @@ jobs:
     name: CI OK
     if: always()
     needs: [changes, docs, web, coverage, e2e, e2e-macos-gpu, pipeline, plates, workflows]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     timeout-minutes: 2
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -343,7 +345,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: .github/scripts
       - name: Validate selected jobs and intentional skips
-        run: python .github/scripts/ci_scope.py --gate
+        run: python3 .github/scripts/ci_scope.py --gate
         env:
           NEEDS: ${{ toJSON(needs) }}
 
@@ -354,7 +356,7 @@ jobs:
     name: Tests near their limit (report only)
     needs: [e2e]
     if: ${{ !cancelled() && github.event_name == 'push' && needs.e2e.result != 'skipped' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     timeout-minutes: 5
     permissions:
       contents: read
@@ -376,7 +378,8 @@ jobs:
         run: |
           # Pushes to main only: reports from pull requests never reach the issue.
           for id in $(gh run list --workflow ci.yml --branch main --event push --status completed \
-              --limit 4 --json databaseId --jq '.[].databaseId'); do
+              --limit 30 --json databaseId,conclusion \
+              --jq '[.[] | select(.conclusion == "success" or .conclusion == "failure")][:4][].databaseId'); do
             gh run download "$id" --pattern 'timings-ci-[0-9]*' --dir "runs/$id" || true
           done
       - name: Keep the issue up to date
@@ -385,7 +388,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
           RUNS_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/
         run: |
-          python .github/scripts/near_limit.py runs/* --url "$RUNS_URL" > body.md
+          python3 .github/scripts/near_limit.py runs/* --url "$RUNS_URL" > body.md
           title="End-to-end tests near their time limit or retried on main"
           number=$(gh issue list --state open --search "\"$title\" in:title" --json number,title \
             --jq "map(select(.title == \"$title\")) | first | .number // empty")
@@ -406,7 +409,7 @@ jobs:
     name: CI metrics
     needs: [ci-ok]
     if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     timeout-minutes: 3
     permissions:
       contents: read
@@ -415,6 +418,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: python .github/scripts/ci_metrics.py
+          sparse-checkout: .github/scripts
+      - run: python3 .github/scripts/ci_metrics.py
         env:
           GH_TOKEN: ${{ github.token }}
