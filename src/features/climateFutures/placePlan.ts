@@ -1,3 +1,4 @@
+import { coordinates } from './coordinates';
 import { regionalPlan } from './regional';
 import { sampleWarming } from '../../data/warmingLevels';
 import { comparisonTable } from './compare';
@@ -10,13 +11,6 @@ import { heatOutlook } from './heatOutlook';
 import { seaHorizon } from './seaHorizon';
 import { seaOutlook } from './seaOutlook';
 import './placePlan.css';
-
-/** Use the same coordinates everywhere, with finer precision for the actual pin. */
-export function coordinates(lat: number, lon: number): string {
-  const latitude = lat === 0 ? '0°' : `${String(Math.abs(lat))}°${lat < 0 ? 'S' : 'N'}`;
-  const longitude = lon === 0 ? '0°' : `${String(Math.abs(lon))}°${lon < 0 ? 'W' : 'E'}`;
-  return `${latitude} ${longitude}`;
-}
 
 /** Approximate north–south and east–west spans of the nearest-node sampling area. */
 export function gridSize(lat: number): string {

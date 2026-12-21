@@ -40,6 +40,12 @@ export async function loadHottestDays(base: string, fetchJson: Fetch): Promise<H
 }
 
 /** These cells straddle their centres. At the dateline both ±180° use the first column. */
+export function hottestCell(point: GeoPoint): { x: number; y: number; lat: number; lon: number } {
+  const x = Math.floor((point.longitude + 180) / 2.5) % 144;
+  const y = Math.min(71, Math.floor((90 - point.latitude) / 2.5));
+  return { x, y, lat: 88.75 - y * 2.5, lon: -178.75 + x * 2.5 };
+}
+
 export function hottestDayAt(
   data: HottestDays,
   level: number,
@@ -47,8 +53,7 @@ export function hottestDayAt(
 ): { change: string; agreement: string } | null {
   const map = data.maps.find((item) => item.level === level);
   if (!map) return null;
-  const x = Math.floor((point.longitude + 180) / 2.5) % data.columns;
-  const y = Math.min(data.rows - 1, Math.floor((90 - point.latitude) / 2.5));
+  const { x, y } = hottestCell(point);
   const offset = 4 * (y * data.columns + x);
   const byte = valueAt(map.pixels, offset);
   if (byte === 0) return null;

@@ -1,3 +1,4 @@
+import { hottestDayMethod } from './heatOutlook';
 import type { WarmingVariable } from '../../data/warmingTypes';
 import { element } from '../../ui/dom';
 import {
@@ -98,6 +99,7 @@ export function comparisonTable(
   root: HTMLElement;
   update(first: PlaceView, second: PlaceView): void;
 } {
+  const method = hottestDayMethod();
   const left = element('th', { scope: 'col' });
   const right = element('th', { scope: 'col' });
   const flip = element('button', { type: 'button', 'aria-label': 'Swap scenarios' }, '⇄ Swap');
@@ -120,11 +122,12 @@ export function comparisonTable(
     'div',
     { class: 'plan-compare' },
     table,
+    element('details', {}, element('summary', {}, 'How to read the hottest day'), method.root),
     element('div', { class: 'compare-years' }, 'Coastal snapshots', ...years),
     element(
       'p',
       { class: 'climate-fine' },
-      'Local maps use the highest global milestone reached vs 1850–1900. Matching milestones share a map. The hottest day uses a 2.5° grid. Warming and rainfall use 1° cells.',
+      'Local maps use the highest global milestone reached vs 1850–1900. Matching milestones share a map. Warming and rainfall use 1° cells.',
     ),
     element(
       'p',
@@ -140,6 +143,7 @@ export function comparisonTable(
   return {
     root,
     update(first, second) {
+      method.update(first);
       left.textContent = first.scenario;
       right.textContent = second.scenario;
       const a = readings(first);

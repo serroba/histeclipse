@@ -167,6 +167,11 @@ describe('Climate futures panel', () => {
     expect(change).toHaveBeenLastCalledWith({ scenario: 'SSP5-8.5', compare: 'SSP1-1.9' });
     panel.update({ ...view, selection: { ...selection, year: 2065 } });
     expect(table?.textContent).toContain('No 3°C map');
+    const method = find('.plan-compare details');
+    expect(method?.textContent).toContain('23.75°S 133.75°E');
+    expect(method?.textContent).toContain('No estimate is available at 3°C');
+    panel.update({ ...view, selection, point: { latitude: 1.35, longitude: 103.82 } });
+    expect(method?.textContent).toContain('1.25°N 103.75°E');
     panel.update({ ...view, selection: { ...selection, year: 2030 } });
     expect(find('.annual-map')?.textContent).toContain('Local maps start');
     expect(column(2).slice(0, 2)).toEqual(['—', '—']);
