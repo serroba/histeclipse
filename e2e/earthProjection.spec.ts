@@ -1,6 +1,13 @@
 import type { Page } from '@playwright/test';
 import { capturePreview } from './capturePreview';
-import { collectProblems, expect, globeCentre, globeRendered, test } from './support';
+import {
+  showDeepDetails,
+  collectProblems,
+  expect,
+  globeCentre,
+  globeRendered,
+  test,
+} from './support';
 import { press } from './touch';
 
 function projection(page: Page) {
@@ -131,6 +138,7 @@ test('deep time keeps playing through both projections without a fossil layer @a
   const { world, map, globe } = projection(page);
   const clock = page.getByRole('navigation', { name: 'Deep time' });
   const pause = clock.getByRole('button', { name: 'Pause', exact: true });
+  await showDeepDetails(page);
   await clock.getByLabel('Pace').selectOption('slow');
   // Sample the real clock and fold together at a few chosen frames. Software
   // WebGL can otherwise spend the test budget rendering intermediate terrain.

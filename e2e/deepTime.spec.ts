@@ -10,6 +10,7 @@ import {
   openSources,
   pickSpan,
   showDeepDetails,
+  showPeriodBands,
   turnOnLayer,
   test,
   spanPreset,
@@ -354,9 +355,7 @@ test('a link to a part of deep time shows that part, and a span picked shows it 
   const bar = page.getByRole('navigation', { name: 'Deep time' });
   await test.step('Given a link to 124–76 million years ago, at 100', async () => {
     await page.goto('./?ma=100&scale=all&dw=124,76');
-    await showDeepDetails(page);
-    const expand = bar.locator('.sheet-size');
-    if (await expand.isVisible()) await expand.click();
+    await showPeriodBands(page);
     await expect(page.locator('.hud-date')).toHaveText('100 million years ago');
   });
   await test.step('Then the bar runs from 124 to 76 Ma, all of it the Cretaceous, in its two epochs (#1075)', async () => {
@@ -389,9 +388,7 @@ test('a tap on a period fits the bar to it, and the crumbs above zoom back out a
   const crumbs = bar.getByRole('navigation', { name: 'Where in Earth’s history' });
   await test.step('Given part of the Cretaceous, Then the crumbs say where it lies', async () => {
     await page.goto('./?ma=90&scale=all&dw=124,76');
-    await showDeepDetails(page);
-    const expand = bar.locator('.sheet-size');
-    if (await expand.isVisible()) await expand.click();
+    await showPeriodBands(page);
     await expect(crumbs.getByRole('button')).toHaveText([
       'Earth',
       'Phanerozoic',

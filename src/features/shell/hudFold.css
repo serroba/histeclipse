@@ -238,7 +238,7 @@
         .hud-more,
         .viewpoints,
         .hud-actions,
-        .earth-life:where(:not(:has(.fossil-focus:not([hidden]))))
+        .earth-life:where(:not([data-return-age], :has(.fossil-focus:not([hidden]))))
       ) {
       display: none;
     }

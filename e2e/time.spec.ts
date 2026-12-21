@@ -6,7 +6,16 @@
 
 import type { Locator } from '@playwright/test';
 
-import { collectProblems, globeRendered, expect, pickSpan, test, spanPreset } from './support';
+import {
+  showPeriodBands,
+  showDeepDetails,
+  collectProblems,
+  globeRendered,
+  expect,
+  pickSpan,
+  test,
+  spanPreset,
+} from './support';
 
 /**
  * The band the moment is in has its full name on screen (#1742): in the band, where it fits;
@@ -142,6 +151,7 @@ test('each time bar names its two ends, reads the moment under the pointer, and 
   await test.step('Given 250 million years ago, on the 540 Myr span', async () => {
     await page.goto('./?ma=250&scale=all');
     await globeRendered(page);
+    await showPeriodBands(page);
   });
   await test.step('Then the bar’s ends are named', async () => {
     await expect(bar.getByTestId('scale-start')).toHaveText('540 Ma');
@@ -197,6 +207,7 @@ test('playing, the chapter rides over the thumb with how long it lasted; at rest
   await test.step('Given 500 million years ago, at rest', async () => {
     await page.goto('./?ma=500&scale=all');
     await globeRendered(page);
+    await showPeriodBands(page);
   });
   await test.step('Then round marks stand between the ends, and the chapter rides the thumb only where its band’s name is cut short (#1742)', async () => {
     await expect(bar.locator('.period-round')).toHaveCount(2);
@@ -243,6 +254,7 @@ test('a band cut short under the bar is named in full above it, on a phone too (
   await test.step('Given all of Earth’s history, 3,000 million years ago, in the Mesoarchean', async () => {
     await page.goto('./?ma=3000&scale=eons');
     await globeRendered(page);
+    await showPeriodBands(page);
   });
   await test.step('Then at each size its band’s full name is on screen, its short form Me explained on a phone', async () => {
     for (const size of sizes) {
@@ -259,6 +271,7 @@ test('at a span’s oldest moment, the thumb covers no label', async ({ page }) 
   await test.step('Given the 540 Myr span at its oldest moment, where the thumb rests on its end', async () => {
     await page.goto('./?ma=540&scale=all');
     await globeRendered(page);
+    await showPeriodBands(page);
   });
   await test.step('Then the oldest end’s name steps aside, and the newest stays', async () => {
     await expect(bar.getByTestId('scale-start')).toHaveCSS('opacity', '0');
@@ -361,6 +374,8 @@ for (const { width, height } of [
       const name = (await preset.textContent()) ?? '';
       await test.step(`When they pick ${name}, the page stays put and every preset is in view`, async () => {
         await preset.click();
+        if (await page.locator('.deep-time[data-position=map]').isVisible())
+          await showDeepDetails(page);
         await expect(presets.nth(at)).toHaveAttribute('aria-pressed', 'true');
         expect(await placed()).toEqual({ scrollLeft: 0, off: [] });
       });

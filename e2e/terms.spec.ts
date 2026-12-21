@@ -1,4 +1,4 @@
-import { expect, test } from './support';
+import { showPeriodBands, expect, test } from './support';
 
 // Words a newcomer may not know explain themselves on a tap, phones having no hover (#1571).
 test('a tap on a dotted word says what it means, and a second tap puts it away @mobile', async ({
@@ -15,6 +15,7 @@ test('a tap on a dotted word says what it means, and a second tap puts it away @
   const tip = page.getByTestId('term-tip');
   await expect(tip).toBeHidden();
 
+  await showPeriodBands(page);
   await page.getByTestId('deep-rate').click();
   await expect(tip).toBeVisible();
   await expect(tip).toContainText('kyr means a thousand years');
