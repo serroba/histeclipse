@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest';
-import type { WarmingMap } from '../../data/warmingLevels';
+import levels from '../../../public/data/warming-levels/index.json';
+import type { WarmingLevels, WarmingMap } from '../../data/warmingLevels';
 import { WARMING_LEVELS, type WarmingVariable } from '../../data/warmingTypes';
 import type { LayerHost } from '../../globe/layerHost';
 import { DEFAULT_CLIMATE } from '../../state/slices/climate';
@@ -35,6 +36,8 @@ function maps(variable: WarmingVariable): readonly WarmingMap[] {
 const initial: ClimateView = {
   selection: DEFAULT_CLIMATE,
   index: null,
+  pathways: null,
+  emissionsFailed: false,
   point,
   data: maps('temperature'),
   failed: false,
@@ -57,6 +60,44 @@ function setup() {
 }
 
 describe('Climate futures panel', () => {
+  it('carries the latest crossing back to the map and keeps the selected level before the first', () => {
+    const { panel, find, button, change } = setup();
+    const index = levels as unknown as WarmingLevels;
+    const selection = {
+      ...DEFAULT_CLIMATE,
+      page: 'timeline' as const,
+      scenario: 'SSP5-8.5' as const,
+      year: 2085,
+    };
+    panel.update({ ...initial, index, selection });
+    expect(find('.climate-timeline')?.hidden).toBe(false);
+    button('Map')?.click();
+    expect(change).toHaveBeenLastCalledWith({ page: 'map', level: 4 });
+    panel.update({ ...initial, index, selection: { ...selection, year: 2020 } });
+    button('When?')?.click();
+    expect(change).toHaveBeenLastCalledWith({ page: 'when', level: 2 });
+    button('AMOC')?.click();
+    expect(change).toHaveBeenLastCalledWith({ page: 'amoc' });
+    panel.update({ ...initial, index, selection: { ...selection, page: 'amoc' } });
+    expect(find('.amoc-outlook')?.hidden).toBe(false);
+    expect(find('.climate-options')?.hidden).toBe(true);
+    button('Timeline')?.click();
+    expect(change).toHaveBeenLastCalledWith({ page: 'timeline' });
+    panel.update(null);
+  });
+  it('loads crossing dates independently of the local raster', () => {
+    const { panel, find, change } = setup();
+    const selection = { ...DEFAULT_CLIMATE, page: 'when' as const };
+    const view = { ...initial, data: null, selection };
+    panel.update(view);
+    expect(find('.climate-panel')?.textContent).toContain('Loading crossing periods');
+    panel.update({ ...view, failed: true });
+    expect(find('.climate-panel')?.textContent).toContain('Could not load the crossing periods');
+    panel.update({ ...view, index: levels as unknown as WarmingLevels });
+    expect(find('.timing-detail')?.textContent).toContain('SSP2-4.5');
+    find('.timing-path')?.click();
+    expect(change).toHaveBeenLastCalledWith({ scenario: 'SSP1-1.9' });
+  });
   it('lines up the four changes for one point and updates controls in place', () => {
     const { panel, find, button, change, values } = setup();
     panel.update(initial);
@@ -97,7 +138,7 @@ describe('Climate futures panel', () => {
     expect(values()).toEqual(['+5%', '+2%', '−1%', '−4%']);
     expect(find('[role=status]')?.textContent).toContain('Natural variation');
     expect(find('.climate-key')?.hidden).toBe(false);
-    const checkbox = find('.climate-panel input') as HTMLInputElement;
+    const checkbox = find('.climate-panel input[type=checkbox]') as HTMLInputElement;
     expect(checkbox.checked).toBe(true);
     checkbox.checked = false;
     checkbox.dispatchEvent(new Event('change'));

@@ -1,3 +1,7 @@
+import { loadPathways } from '../../data/emissions';
+import type { ClimateSelection } from '../../state/slices/climate';
+import type { WarmingLevels } from '../../data/warmingLevels';
+import { latestLevel } from './milestones';
 import { countryRings, loadNamedPeriods } from '../../data/namedPeriods';
 import {
   formatWarming,
@@ -64,7 +68,19 @@ function records(context: Context) {
     countries,
     temperature: field('temperature'),
     precipitation: field('precipitation'),
+    pathways: loadOnce({
+      fetch: () => loadPathways(`${base}data/ssp-pathways/index.json`, fetchJson),
+      what: 'the emissions pathways',
+      context,
+    }),
   };
+}
+
+function displayedLevel(index: WarmingLevels | null, selection: ClimateSelection) {
+  if (selection.page === 'amoc' || !index) return null;
+  return selection.page === 'timeline'
+    ? latestLevel(index, selection.scenario, selection.year)
+    : selection.level;
 }
 
 export function mountFutures(context: Context): FeatureInstance {
@@ -74,21 +90,23 @@ export function mountFutures(context: Context): FeatureInstance {
   let active: WarmingVariable | null = null;
   let map: WarmingMap | undefined;
   let lit = false;
+  let playingView = false;
 
   return {
     show(state) {
       const { climate: selection, location, camera } = state;
       active = showingFutures(state) ? selection.variable : null;
+      playingView = active !== null && selection.page === 'timeline';
+      if (playingView) loads.pathways.want();
       if (active !== null) {
         loads.index.want();
         loads.countries.want();
         if (loads.index.value() !== null) loads[active].want();
       }
       const data = active === null ? null : loads[active].value();
-      map =
-        selection.page === 'amoc'
-          ? undefined
-          : data?.find((entry) => entry.level === selection.level);
+      const index = loads.index.value();
+      const level = displayedLevel(index, selection);
+      map = data?.find((entry) => entry.level === level);
       if (lit !== (map !== undefined)) {
         lit = map !== undefined;
         context.evenLight.setEvenLight(lit, 'futures');
@@ -107,7 +125,9 @@ export function mountFutures(context: Context): FeatureInstance {
           ? null
           : {
               selection,
-              index: loads.index.value(),
+              index,
+              pathways: loads.pathways.value(),
+              emissionsFailed: loads.pathways.status() === 'failed',
               data,
               point: location ?? camera.target,
               picked: location !== null,
@@ -116,7 +136,14 @@ export function mountFutures(context: Context): FeatureInstance {
       );
     },
     load: () =>
-      active === null ? null : reportAll(true, [loads.index, loads[active], loads.countries]),
+      active === null
+        ? null
+        : reportAll(true, [
+            loads.index,
+            loads[active],
+            loads.countries,
+            ...(playingView ? [loads.pathways] : []),
+          ]),
     here(state) {
       if (state.location === null || map === undefined) return null;
       const { latitude, longitude } = state.location;

@@ -84,11 +84,51 @@ test('compare the first sustained crossing and explore Atlantic circulation @mob
   await page.reload();
   await expect(panel.locator('.timing-detail')).toContainText('SSP5-8.5');
   await pick('AMOC');
+  await expect(panel.getByRole('checkbox')).toBeHidden();
+  await expect(panel.getByRole('button', { name: 'Temperature' })).toBeHidden();
   await expect(panel.getByRole('table')).toContainText('39%');
   await expect(panel.getByRole('link', { name: /Potsdam/ })).toBeVisible();
   await pick('Map');
   await expect(page.getByTestId('globe')).toHaveAttribute(
     'data-climate-projection',
     'temperature:4:agreement',
+  );
+});
+
+test('play an emissions path and share a milestone @mobile', async ({ page }) => {
+  await page.goto(
+    './?layers=futures&cam=30,5,4&climate=2:precipitation:agreement:timeline:SSP2-4.5:2020',
+  );
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  const slider = panel.getByRole('slider', { name: 'Scenario year' });
+  await expect(slider).toHaveValue('2020');
+  expect((await slider.boundingBox())?.width).toBeGreaterThan(120);
+  await expect(panel.getByRole('button', { name: 'Rainfall' })).toBeHidden();
+  await expect(panel).toContainText('No crossing of 1.5°C');
+  await panel.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(slider).not.toHaveValue('2020');
+  await panel.getByRole('button', { name: 'Pause' }).click();
+  await panel.getByRole('combobox').selectOption('SSP5-8.5');
+  await panel.getByRole('button', { name: /4°C.*2075/ }).click();
+  await expect(slider).toHaveValue('2085');
+  await expect(page.getByTestId('globe')).toHaveAttribute(
+    'data-climate-projection',
+    'precipitation:4:agreement',
+  );
+  await expect(panel.locator('.emissions-chart')).toHaveAttribute('aria-label', /SSP5-8.5 in 2085/);
+  await expect(page).toHaveURL(/timeline:SSP5-8.5:2085/);
+  await page.reload();
+  await expect(slider).toHaveValue('2085');
+  await expect(panel.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+  await panel.getByRole('combobox').selectOption('SSP1-1.9');
+  await expect(page.getByTestId('globe')).toHaveAttribute(
+    'data-climate-projection',
+    'precipitation:1.5:agreement',
+  );
+  await expect(panel.locator('.climate-crossings button:disabled')).toHaveCount(3);
+  await panel.getByRole('button', { name: 'Map', exact: true }).click();
+  await expect(panel.getByRole('button', { name: '1.5°C', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
   );
 });
