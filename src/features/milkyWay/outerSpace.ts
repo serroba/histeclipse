@@ -21,7 +21,8 @@ import {
   neighbourCloseTarget,
   neighbourInSpace,
 } from './closeTargets';
-import { picturePass, type Shown } from './picturePass';
+import { shownInView } from './galaxyVolumeView';
+import type { Shown } from './picturePass';
 import { type CloseTarget, closeKey, GALAXY_VIEW } from '../../state/slices/display';
 import { NEIGHBOURS, type Neighbour } from './neighbours';
 import { neighbourSky } from './neighbourSky';
@@ -168,12 +169,13 @@ function picturesOf() {
  * the clock has turned back. Gives how much of it shows, for its marker to give way to it.
  */
 function pictureInView(host: LayerHost, invalidate: () => void) {
-  const pass = picturePass(host);
+  const pass = shownInView(host, invalidate);
   const inSpace = picturesOf();
   let shows = 0;
   return {
     draw(view: Projection, key: string | null, ageGyr: number): number {
-      const weight = pass.draw(view, ageGyr === TODAY ? inSpace(key) : null);
+      const galaxy = NEIGHBOURS.find((g) => 'galaxy-' + g.id === key);
+      const weight = pass.draw(view, ageGyr === TODAY ? inSpace(key) : null, galaxy);
       if (Math.abs(weight - shows) > 0.01) invalidate();
       shows = weight;
       return weight;

@@ -10,6 +10,7 @@ import { citedText } from './citedText';
 import { element } from './dom';
 import { eventVignette, type EventVignette } from './eventVignette';
 import { createPictureViewer, pictureStrip, type CardPictures } from './pictureStrip';
+import { fossilReader, openMarker } from './markerSheet';
 import './markerCard.css';
 
 export interface MarkerCardContent {
@@ -216,46 +217,6 @@ function modelSlot(dialog: HTMLDialogElement): {
   };
 }
 
-function fossilReader(dialog: HTMLDialogElement, body: HTMLElement) {
-  const date = element('small', { class: 'fossil-age' });
-  const expand = element('button', { type: 'button', 'aria-controls': 'fossil-reading' });
-  const related = element('button', { type: 'button' }, 'Related');
-  related.addEventListener('click', () => {
-    body.querySelector<HTMLButtonElement>('.marker-card-related button')?.focus();
-  });
-  const resume = element('button', { type: 'button' }, 'Resume');
-  const footer = element(
-    'footer',
-    { class: 'fossil-actions', hidden: '' },
-    expand,
-    related,
-    resume,
-  );
-  dialog.querySelector('header')?.prepend(date);
-  body.after(footer);
-  body.id = 'fossil-reading';
-  function set(open: boolean): void {
-    dialog.classList.toggle('is-expanded', open);
-    expand.setAttribute('aria-expanded', String(open));
-    expand.textContent = open ? 'Collapse' : 'Expand evidence';
-  }
-  expand.addEventListener('click', () => {
-    set(!dialog.classList.contains('is-expanded'));
-  });
-  resume.addEventListener('click', () => {
-    dialog.close();
-  });
-  return (age: string | undefined, another: boolean, hasRelated: boolean) => {
-    related.hidden = !hasRelated;
-    const reading = age !== undefined;
-    if (another || !dialog.open || reading !== dialog.classList.contains('is-fossil')) set(false);
-    dialog.classList.toggle('is-fossil', reading);
-    footer.hidden = !reading;
-    date.hidden = !reading;
-    date.textContent = age ?? '';
-  };
-}
-
 function cardShell() {
   const close = element(
     'button',
@@ -265,6 +226,7 @@ function cardShell() {
   const title = element('h2', { id: 'marker-card-title' });
   const body = element('div', { class: 'marker-card-body' });
   const viewer = createPictureViewer();
+  const header = element('header', { class: 'famous-header' }, title, close);
   const dialog = element(
     'dialog',
     {
@@ -272,7 +234,7 @@ function cardShell() {
       'aria-labelledby': 'marker-card-title',
       'data-testid': 'marker-card',
     },
-    element('header', { class: 'famous-header' }, title, close),
+    header,
     body,
     viewer.dialog,
   );
@@ -282,7 +244,7 @@ function cardShell() {
   dialog.addEventListener('click', (event) => {
     if (event.target === dialog) dialog.close();
   });
-  return { dialog, title, body, viewer };
+  return { dialog, title, body, viewer, header, close };
 }
 function followRelated(card: MarkerCard, step: RelatedStep) {
   if (step.evidenceLayer !== undefined) {
@@ -332,9 +294,9 @@ function continuesReader(
 }
 
 export function createMarkerCard(): MarkerCard {
-  const { dialog, title, body, viewer } = cardShell();
+  const { dialog, title, body, viewer, header, close } = cardShell();
   const models = modelSlot(dialog);
-  const reader = fossilReader(dialog, body);
+  const reader = fossilReader(dialog, body, header, close);
   const card: MarkerCard = {
     dialog,
     show({
@@ -380,7 +342,7 @@ export function createMarkerCard(): MarkerCard {
         dialog.scrollTop = 0;
         body.scrollTop = 0;
       }
-      if (!dialog.open) dialog.showModal();
+      if (!dialog.open) openMarker(dialog);
       if (continuing && another) {
         title.tabIndex = -1;
         title.focus({ preventScroll: true });

@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
+import { swipe } from './touch';
 import { parseLineages } from '../src/data/lineages';
 import { crownOf, projection } from '../src/features/treeOfLife/depthLayout';
 import { collectProblems, expect, globeRendered, test } from './support';
@@ -72,6 +73,16 @@ test('a fossil bead opens its photo, credit and dating evidence over the same an
   await expect(method.getByRole('heading')).toHaveText(
     'How was this dated? Fossils in their layers',
   );
+  if (isMobile) {
+    const grip = method.locator('.sheet-toggle');
+    const box = await grip.boundingBox();
+    if (!box) throw new Error('Missing evidence grip');
+    await swipe(page, box.x + box.width / 2, box.y + box.height / 2, 120);
+    await expect(method).toHaveAttribute('data-position', 'map');
+    await expect(canvas).toHaveAttribute('data-ma', '195.0');
+    await grip.tap();
+    await expect(method).toHaveAttribute('data-position', 'half');
+  }
   await method.getByRole('button', { name: 'Back to Lufengosaurus' }).click();
   await expect(method).toBeHidden();
   await panel.getByRole('button', { name: 'Close fossil evidence' }).click();

@@ -117,6 +117,11 @@ interface Options {
   body: HTMLElement;
   clock: boolean;
   initial: SheetPosition;
+  card?: {
+    header: HTMLElement;
+    close: HTMLElement;
+    expanded: (full: boolean) => void;
+  };
 }
 
 function stored(key: string) {
@@ -129,21 +134,14 @@ function stored(key: string) {
 
 function sizes(root: HTMLElement, clock: boolean): Heights {
   const map = clock ? 108 : 50;
-  const max = parseFloat(getComputedStyle(root).maxHeight);
+  const style = getComputedStyle(root);
+  const max = parseFloat(style.maxHeight);
+  const ratio = parseFloat(style.getPropertyValue('--sheet-half')) || 0.48;
   const full = Math.max(map, Math.min(window.innerHeight * 0.85, max || Infinity));
-  return { map, half: Math.max(map, Math.min(window.innerHeight * 0.48, full)), full };
+  return { map, half: Math.max(map, Math.min(window.innerHeight * ratio, full)), full };
 }
 
-/** Keep the same chart nodes mounted in every position. Only the grip owns vertical drags. */
-export function mobileSheet({ root, body, clock, initial }: Options): {
-  dispose(): void;
-  offerChart(): void;
-} {
-  const key = clock ? 'histeclipse.mobile.time' : 'histeclipse.mobile.panels';
-  const saved = stored(key);
-  let chosen = saved !== null;
-  let position = positions.find((p) => p === saved) ?? initial;
-  let previous: SheetPosition = stored(key + '.last') === 'full' ? 'full' : 'half';
+function controls({ root, body, clock, card }: Options) {
   const label = element('span');
   const handle = element(
     'button',
@@ -158,6 +156,33 @@ export function mobileSheet({ root, body, clock, initial }: Options): {
   const size = element('button', { type: 'button', class: 'sheet-size', 'aria-controls': body.id });
   const head = element('div', { class: 'science-head' }, handle, size);
   root.prepend(head);
+  const title = element('div', { class: 'sheet-title' });
+  if (card) {
+    head.append(card.close);
+    head.after(title);
+    title.append(card.header);
+  }
+  const folded = card ? 'Show evidence ↑' : clock ? 'Time and layers ↑' : 'Show panels ↑';
+  return { head, handle, label, size, title, folded };
+}
+
+function preferenceKey(clock: boolean) {
+  return clock ? 'histeclipse.mobile.time' : 'histeclipse.mobile.panels';
+}
+
+/** Keep the same chart nodes mounted in every position. Reading content keeps native scrolling. */
+export function mobileSheet(options: Options): {
+  dispose(): void;
+  offerChart(): void;
+  show(where: SheetPosition): void;
+} {
+  const { root, clock, initial, card } = options;
+  const key = preferenceKey(clock);
+  const saved = card ? null : stored(key);
+  let chosen = saved !== null;
+  let position = positions.find((p) => p === saved) ?? initial;
+  let previous: SheetPosition = !card && stored(key + '.last') === 'full' ? 'full' : 'half';
+  const { head, handle, label, size, title, folded } = controls(options);
   const heights = () => sizes(root, clock);
   function show(where: SheetPosition) {
     position = where;
@@ -173,13 +198,15 @@ export function mobileSheet({ root, body, clock, initial }: Options): {
     root.dataset['sheet'] = open ? 'open' : 'folded';
     root.style.removeProperty('height');
     handle.setAttribute('aria-expanded', String(open));
-    label.textContent = open ? 'Show map ↓' : clock ? 'Time and layers ↑' : 'Show panels ↑';
+    label.textContent = open ? 'Show map ↓' : folded;
+    card?.expanded(where === 'full');
     size.textContent = where === 'full' ? 'Half view' : 'Expand';
     size.hidden = !open;
   }
   function settle(where: SheetPosition) {
     chosen = true;
     show(where);
+    if (card) return;
     try {
       localStorage.setItem(key, where);
       localStorage.setItem(key + '.last', previous);
@@ -188,7 +215,9 @@ export function mobileSheet({ root, body, clock, initial }: Options): {
     }
   }
   show(position);
-  dragHandle({ root, handle, heights, position: () => position, settle });
+  const sheet = { root, handle, heights, position: () => position, settle };
+  dragHandle(sheet);
+  if (card) dragHandle({ ...sheet, handle: title });
   handle.addEventListener('click', () => {
     settle(position === 'map' ? previous : 'map');
   });
@@ -202,10 +231,15 @@ export function mobileSheet({ root, body, clock, initial }: Options): {
     settle(step(position, e.key === 'ArrowUp'));
   });
   return {
+    show,
     offerChart() {
       if (!chosen && position === 'map') show('half');
     },
     dispose() {
+      if (card) {
+        title.replaceWith(card.header);
+        card.header.append(card.close);
+      }
       head.remove();
       root.removeAttribute('data-animate');
       delete root.dataset['position'];

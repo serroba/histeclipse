@@ -163,6 +163,18 @@ export function famousBody(item: FamousObject): BodyModel {
   return { id: famousKey(item), name: item.name, parts };
 }
 
+/**
+ * The nearby galaxies built in 3D from their pictures (#2038), as `galaxyVolumes.ts` builds
+ * them, and how; every other one's depth is not known.
+ */
+const BUILT: Readonly<Record<string, string>> = {
+  m51: 'Built in 3D from its picture, after [Nersesian et al. (2020)](nersesian2020M51): its disc turned face on at its tilt of about 33°, its older stars thinning out over some 1,300 light-years above and below its middle and its young stars and dust over half that, its dust put where the picture darkens and reddens. How thick its arms are is not measured: each layer is as thick everywhere. NGC 5195, fitted the same way, lies behind it, some 65,000 light-years from it.',
+  m104: 'Built in 3D from its picture: its stars fitted as flattened balls of light ([Cappellari 2002](cappellari2002Mge)), each taken round its axis at its tilt of about 84°, and its dust in the rings [De Looze et al. (2012)](deLooze2012Sombrero) model, as dark as the picture’s band. Its thin bright disc of stars is not modelled yet: from above, it shows as a ball ringed by dust.',
+};
+
+/** Whether a nearby galaxy is built in 3D from its picture. */
+export const builtFromPicture = (id: string): boolean => Object.hasOwn(BUILT, id);
+
 export function neighbourBody(item: Neighbour): BodyModel {
   const measured = sourceAt(item.distanceSource);
   const picture = nearbyPicture(item.id);
@@ -170,8 +182,10 @@ export function neighbourBody(item: Neighbour): BodyModel {
   const parts: Part[] = [
     {
       part: 'shape',
-      grade: 'imagined',
-      note: 'Only its outline on the sky is measured here: how thick it is, and how it tilts towards us, are not, so its picture is shown flat.',
+      grade: builtFromPicture(item.id) ? 'modelled' : 'imagined',
+      note:
+        BUILT[item.id] ??
+        'Only its outline on the sky is measured here: how thick it is, and how it tilts towards us, are not, so its picture is shown flat.',
       sources: [],
     },
     {
