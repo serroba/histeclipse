@@ -101,7 +101,10 @@ test('from the Big Bang through Webb observations to the map today @mobile @acce
 test('orbit, follow matter and return to the guided expansion @mobile @acceptance', async ({
   page,
 }) => {
+  test.slow();
   const problems = collectProblems(page);
+  const start = Date.UTC(2026, 0, 1);
+  await page.clock.install({ time: start });
   await page.goto('./?cam=0,0.28,3.3e19&layers=');
   await globeRendered(page);
   await page.getByRole('button', { name: 'Big Bang', exact: true }).click();
@@ -123,15 +126,23 @@ test('orbit, follow matter and return to the guided expansion @mobile @acceptanc
   await press('Acceleration');
   expect(await width()).toBeCloseTo(initial, 1);
   await expect(markers).toContainText('29.4 million light-years');
+  // On software WebGL a few real frames can carry the clock into the pullback,
+  // where the markers leave the view. Advance only the time under test.
+  await page.clock.pauseAt(start + 120_000);
   await press('Play the universe');
   await page.mouse.move(x, y);
   await page.mouse.down();
   const held = await slider.inputValue();
-  await page.mouse.move(x + 80, y + 18, { steps: 4 });
+  await page.mouse.move(x + 80, y + 18, { steps: 2 });
+  await page.clock.fastForward(8_000);
   await expect(slider).toHaveValue(held);
   await page.mouse.up();
-  await expect.poll(async () => Number(await slider.inputValue())).toBeGreaterThan(Number(held));
+  await page.clock.runFor(80);
+  const resumed = Number(await slider.inputValue());
+  expect(resumed).toBeGreaterThan(Number(held));
+  expect(resumed).toBeLessThanOrEqual(Number(held) + 2);
   await press('Pause');
+  await page.clock.resume();
   const paused = await slider.inputValue();
   await page.mouse.move(x, y);
   await page.mouse.wheel(0, -150);
