@@ -14,7 +14,6 @@
 .earth-life:has(.fossil-focus:not([hidden])) > button:not(.focus-browse) {
   display: none;
 }
-.fossil-slot,
 .fossil-focus:not([hidden]) {
   display: contents;
 }

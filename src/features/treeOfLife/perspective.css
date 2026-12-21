@@ -59,6 +59,10 @@
   }
 }
 
+/* The empty slot must not add a flex gap before the fossil controls load. */
+.fossil-slot {
+  display: contents;
+}
 .earth-life > .focus-browse {
   display: none;
 }
