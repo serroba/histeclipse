@@ -1,4 +1,7 @@
 /** Compare all four projections at one point. Only the chosen level colours the globe. */
+import type { Pathways } from '../../data/emissions';
+import { latestLevel } from './milestones';
+import { timeline } from './timeline';
 import type { GeoPoint } from '../../core/geo';
 import {
   formatWarming,
@@ -17,6 +20,8 @@ import './panel.css';
 
 export interface ClimateView {
   readonly selection: ClimateSelection;
+  readonly pathways: Pathways | null;
+  readonly emissionsFailed: boolean;
   readonly index: WarmingLevels | null;
   readonly point: GeoPoint;
   readonly picked: boolean;
@@ -164,11 +169,20 @@ function comparison(change: Change, clearPlace: () => void) {
 }
 
 function pages(change: Change) {
-  const labels = { map: 'Map', when: 'When?', amoc: 'AMOC' };
-  const items = (['map', 'when', 'amoc'] as const).map((page) => ({
+  let current: ClimateView | null = null;
+  const labels = { map: 'Map', when: 'When?', timeline: 'Timeline', amoc: 'AMOC' };
+  const items = (['map', 'when', 'timeline', 'amoc'] as const).map((page) => ({
     page,
     pick: button(labels[page], () => {
-      change({ page });
+      // Carry the displayed milestone into the local readout or the other scenarios.
+      if (
+        current?.selection.page === 'timeline' &&
+        current.index &&
+        (page === 'map' || page === 'when')
+      ) {
+        const { scenario, year, level } = current.selection;
+        change({ page, level: latestLevel(current.index, scenario, year) ?? level });
+      } else change({ page });
     }),
   }));
   return {
@@ -177,7 +191,9 @@ function pages(change: Change) {
       { class: 'climate-row climate-pages', role: 'group', 'aria-label': 'Climate view' },
       ...items.map((item) => item.pick),
     ),
-    update(page: ClimateSelection['page']) {
+    update(view: ClimateView) {
+      current = view;
+      const { page } = view.selection;
       for (const item of items) item.pick.setAttribute('aria-pressed', String(item.page === page));
     },
   };
@@ -209,6 +225,34 @@ function mapFields(change: Change) {
     },
   };
 }
+function forecasts(change: Change) {
+  const clock = timeline(change);
+  const paths = timing((scenario) => {
+    change({ scenario });
+  });
+  const missing = element('p');
+  return {
+    nodes: [clock.root, paths.root, missing],
+    stop: clock.stop,
+    update(view: ClimateView) {
+      const { selection, index } = view;
+      const { page, scenario, level } = selection;
+      paths.root.hidden = page !== 'when' || !index;
+      clock.root.hidden = page !== 'timeline' || !index;
+      if (clock.root.hidden) clock.stop();
+      missing.hidden = !!index || (page !== 'timeline' && page !== 'when');
+      if (!index) {
+        missing.textContent = view.failed
+          ? 'Could not load the crossing periods.'
+          : 'Loading crossing periods…';
+        return;
+      }
+      if (page === 'when') paths.update(index, level, scenario);
+      if (page === 'timeline') clock.update(index, selection, view.pathways, view.emissionsFailed);
+    },
+  };
+}
+
 export function climatePanel(
   change: Change,
   close: () => void,
@@ -225,10 +269,7 @@ export function climatePanel(
     const key = agreementKey();
     const nav = pages(change);
     const amoc = amocOutlook();
-    const paths = timing((scenario) => {
-      change({ scenario });
-    });
-    const missing = element('p');
+    const projections = forecasts(change);
     const options = agreementControls(agreement, showSources);
     const root = element(
       'section',
@@ -238,8 +279,7 @@ export function climatePanel(
       fields.variablesRow,
       compare.root,
       ...fields.legends,
-      paths.root,
-      missing,
+      ...projections.nodes,
       options,
       amoc,
       key,
@@ -248,27 +288,25 @@ export function climatePanel(
     return {
       update(view) {
         root.hidden = view === null;
-        if (view === null) return;
-        const { page, scenario, level } = view.selection;
-        nav.update(page);
+        if (view === null) {
+          projections.stop();
+          return;
+        }
+        const { page } = view.selection;
+        nav.update(view);
         if (root.dataset['page'] !== page) root.scrollTop = 0;
         root.dataset['page'] = page;
         amoc.hidden = page !== 'amoc';
-        options.hidden = page === 'amoc';
-        compare.root.hidden = page === 'amoc';
+        options.hidden = page === 'amoc' || page === 'timeline';
+        compare.root.hidden = options.hidden;
         fields.update(view.selection);
-        paths.root.hidden = page !== 'when' || view.index === null;
-        missing.hidden = page !== 'when' || view.index !== null;
-        if (!missing.hidden)
-          missing.textContent = view.failed
-            ? 'Could not load the crossing periods.'
-            : 'Loading crossing periods…';
-        if (page === 'when' && view.index) paths.update(view.index, level, scenario);
+        projections.update(view);
         compare.update(view);
         agreement.checked = view.selection.agreement;
         key.hidden = !agreement.checked || page !== 'map';
       },
       dispose() {
+        projections.stop();
         root.remove();
       },
     };

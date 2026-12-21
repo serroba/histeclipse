@@ -1,0 +1,69 @@
+.climate-timeline {
+  padding-block: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.climate-timeline :is(button, select) {
+  background: #151f34;
+  border: 1px solid var(--panel-border);
+  color: var(--ink);
+  font: inherit;
+  border-radius: 6px;
+  cursor: pointer;
+  min-height: 32px;
+}
+.climate-timeline select {
+  width: 100%;
+  padding-inline: 6px;
+}
+.climate-play {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 42px;
+  gap: 7px;
+  align-items: center;
+  margin-block: 6px;
+}
+.climate-play input {
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.climate-play strong {
+  font-size: 16px;
+  color: var(--accent);
+}
+.climate-crossings {
+  margin-block: 5px;
+}
+.climate-crossings button {
+  padding: 4px 0;
+}
+.climate-crossings small {
+  display: block;
+  font-size: 10px;
+}
+.climate-crossings button:disabled {
+  color: var(--ink-muted);
+  cursor: default;
+}
+.climate-crossings .is-latest {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.climate-fine {
+  color: var(--ink-muted);
+  font-size: 11px;
+  line-height: 1.35;
+}
+.climate-emissions {
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px solid var(--panel-border);
+}
+.climate-emissions a {
+  color: var(--accent);
+}
+.climate-emissions .climate-fine {
+  margin-top: 4px;
+}

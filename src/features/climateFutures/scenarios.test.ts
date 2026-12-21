@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import json from '../../../public/data/warming-levels/index.json';
 import { loadWarmingLevels } from '../../data/warmingLevels';
 import { SCENARIOS, WARMING_LEVELS } from '../../data/warmingTypes';
+import { latestLevel, milestones } from './milestones';
 import { scenariosAt } from './scenarios';
 
 const load = () =>
@@ -77,5 +78,50 @@ describe('AR6 scenario timing', () => {
     const index = await load();
     for (const entry of index.crossing.levels) entry.scenarios.pop();
     expect(() => scenariosAt(index, 2)).toThrow('Missing timing for SSP5-8.5 at 2°C');
+  });
+});
+
+describe('warming milestones along one emissions path', () => {
+  it('rounds each midpoint to the nearest year and preserves the full window', async () => {
+    const index = await load();
+    index.crossing.levels.reverse();
+    expect(milestones(index, 'SSP5-8.5')).toEqual([
+      { level: 1.5, central: [2018, 2037], year: 2028 },
+      { level: 2, central: [2032, 2051], year: 2042 },
+      { level: 3, central: [2055, 2074], year: 2065 },
+      { level: 4, central: [2075, 2094], year: 2085 },
+    ]);
+  });
+
+  it('changes level at each rounded midpoint and leaves the earlier years empty', async () => {
+    const index = await load();
+    const at = (year: number) => latestLevel(index, 'SSP5-8.5', year);
+    expect([2027, 2028, 2041, 2042, 2064, 2065, 2084, 2085, 2100].map(at)).toEqual([
+      null,
+      1.5,
+      1.5,
+      2,
+      2,
+      3,
+      3,
+      4,
+      4,
+    ]);
+  });
+
+  it('leaves unpassed levels undated even when the early estimate crosses', async () => {
+    const index = await load();
+    expect(milestones(index, 'SSP1-2.6').slice(1)).toEqual([
+      { level: 2, central: null, year: null },
+      { level: 3, central: null, year: null },
+      { level: 4, central: null, year: null },
+    ]);
+    expect(SCENARIOS.map((id) => latestLevel(index, id, 2100))).toEqual([1.5, 1.5, 2, 3, 4]);
+  });
+
+  it('keeps a missing record distinct from an uncrossed level', async () => {
+    const index = await load();
+    index.crossing.levels.pop();
+    expect(() => milestones(index, 'SSP2-4.5')).toThrow('Missing timing for SSP2-4.5 at 4°C');
   });
 });

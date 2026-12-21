@@ -19,7 +19,7 @@
 }
 
 .climate-panel header,
-.climate-options {
+.climate-options:not([hidden]) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -45,7 +45,7 @@
   cursor: pointer;
 }
 
-.climate-row {
+.climate-row:not([hidden]) {
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
@@ -193,7 +193,7 @@
   cursor: pointer;
 }
 
-.climate-panel input {
+.climate-panel input[type='checkbox'] {
   margin: 0;
   width: 16px;
   height: 16px;

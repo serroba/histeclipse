@@ -7,7 +7,7 @@ import {
 } from '../../data/warmingTypes';
 import { oneOf, type Param } from '../slice';
 
-const PAGES = ['map', 'when', 'amoc'] as const;
+const PAGES = ['map', 'when', 'timeline', 'amoc'] as const;
 
 /** A single global warming level, the field on the globe and whether to hatch its weak signals. */
 export interface ClimateSelection {
@@ -16,6 +16,7 @@ export interface ClimateSelection {
   readonly agreement: boolean;
   readonly page: (typeof PAGES)[number];
   readonly scenario: ScenarioId;
+  readonly year: number;
 }
 
 export const DEFAULT_CLIMATE: ClimateSelection = {
@@ -24,13 +25,17 @@ export const DEFAULT_CLIMATE: ClimateSelection = {
   agreement: true,
   page: 'map',
   scenario: 'SSP2-4.5',
+  year: 2050,
 };
 
 /** Example link setting: climate=3:precipitation:plain. The place is the globe's usual loc. */
 export const CLIMATE_PARAM: Param<ClimateSelection> = {
   key: 'climate',
   parse(raw) {
-    const [degrees, variable, pattern, page, scenario, extra] = raw.split(':');
+    const [degrees, variable, pattern, page, scenario, time, extra] = raw.split(':');
+    const year = Number(time ?? DEFAULT_CLIMATE.year);
+    if (!Number.isInteger(year) || year < 2020 || year > 2100)
+      throw new Error('expected a scenario year from 2020 to 2100');
     const level = WARMING_LEVELS.find((value) => String(value) === degrees);
     if (
       level === undefined ||
@@ -44,15 +49,19 @@ export const CLIMATE_PARAM: Param<ClimateSelection> = {
     }
     return {
       level,
+      year,
       variable,
       agreement: pattern === 'agreement',
       page: oneOf(page ?? DEFAULT_CLIMATE.page, PAGES, 'climate view'),
       scenario: oneOf(scenario ?? DEFAULT_CLIMATE.scenario, SCENARIOS, 'emissions scenario'),
     };
   },
-  format({ level, variable, agreement, page, scenario }) {
+  format({ level, variable, agreement, page, scenario, year }) {
+    const time = year === DEFAULT_CLIMATE.year ? '' : ':' + String(year);
     const path =
-      page === 'map' && scenario === DEFAULT_CLIMATE.scenario ? '' : `:${page}:${scenario}`;
+      page === 'map' && scenario === DEFAULT_CLIMATE.scenario && !time
+        ? ''
+        : `:${page}:${scenario}`;
     if (
       level === DEFAULT_CLIMATE.level &&
       variable === DEFAULT_CLIMATE.variable &&
@@ -60,6 +69,6 @@ export const CLIMATE_PARAM: Param<ClimateSelection> = {
       !path
     )
       return null;
-    return `${String(level)}:${variable}:${agreement ? 'agreement' : 'plain'}${path}`;
+    return `${String(level)}:${variable}:${agreement ? 'agreement' : 'plain'}${path}${time}`;
   },
 };
