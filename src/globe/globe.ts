@@ -165,8 +165,8 @@ export interface Globe {
   flyTo(target: GeoPoint): void;
   /** Glide to `camera`, relative to the body in focus, as Back and Forward ask (#581). */
   setCamera(camera: GlobeCamera, transition?: 'glide' | 'instant'): void;
-  /** Glide to `distance` from the body in focus, in its radii, keeping the direction. */
-  zoomTo(distance: number): void;
+  /** Zoom in the same direction, gliding by default or following the slider on the next frame. */
+  zoomTo(distance: number, transition?: 'glide' | 'instant'): void;
   /** Play an impact at its place: the approach, the flash, the ring, the crater. */
   playImpact(spec: ImpactSpec): PlayedImpact;
   /** Called while the user moves the camera, relative to the body in focus. Returns an unsubscribe function. */

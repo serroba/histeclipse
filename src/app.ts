@@ -199,8 +199,8 @@ export async function startApp(root: HTMLElement): Promise<void> {
   });
   const zoomRail = createZoomRail(
     {
-      onZoom(distance) {
-        globe.zoomTo(distance);
+      onZoom(distance, transition) {
+        globe.zoomTo(distance, transition);
       },
       onWhyHere() {
         asking.toggle();

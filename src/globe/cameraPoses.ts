@@ -129,6 +129,7 @@ export interface ViewFlight {
  * frames' own clock (which can run apart from performance.now()).
  */
 export interface ZoomFlight {
+  readonly instant: boolean;
   readonly from: number;
   readonly to: number;
   start: number | null;
@@ -149,7 +150,7 @@ export function zoomStep(
   at: number,
 ): boolean {
   flight.start ??= now;
-  const progress = Math.min(1, (at - flight.start) / ZOOM_MS);
+  const progress = flight.instant ? 1 : Math.min(1, (at - flight.start) / ZOOM_MS);
   const { target, maxDistance } = controls;
   const length =
     flight.from * (Math.min(flight.to, maxDistance) / flight.from) ** easeInOut(progress);
