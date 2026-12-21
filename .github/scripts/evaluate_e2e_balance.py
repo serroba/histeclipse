@@ -18,9 +18,12 @@ def scenario(test: dict) -> dict:
     return {"project": test["project"], "file": file, "titles": titles}
 
 
-def evaluate(reports: list[dict], weights: dict, workers: int = 2) -> dict:
+def evaluate(reports: list[dict], weights: dict, workers: int = 2,
+             shards: int | None = None) -> dict:
     if workers < 1:
         raise ValueError("Worker count must be positive")
+    if shards is not None and shards < 2:
+        raise ValueError("Use at least two shards")
     grouped: dict[str, list[dict]] = {}
     for report in reports:
         if report.get("workers", workers) != workers:
@@ -47,7 +50,7 @@ def evaluate(reports: list[dict], weights: dict, workers: int = 2) -> dict:
             raise ValueError("Duplicate scenarios in held-out run")
         variants = {}
         for name, model in [("checkedIn", weights), ("refreshed", refreshed)]:
-            buckets, predicted = partition([scenario(t) for t in tests], model, len(pair))
+            buckets, predicted = partition([scenario(t) for t in tests], model, shards or len(pair))
             work = [sum(lookup[description(t)] for t in bucket) for bucket in buckets]
             variants[name] = {"estimatedWorkSeconds": predicted, "heldOutWorkSeconds": work,
                               "workGapSeconds": max(work) - min(work),
@@ -65,10 +68,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reports", type=Path, nargs="+")
     parser.add_argument("--weights", type=Path, required=True)
+    parser.add_argument("--shards", type=int, help="Replay each run at this matrix size (default: recorded size)")
     parser.add_argument("--workers", type=int, default=2)
     options = parser.parse_args()
     result = evaluate([json.loads(p.read_text()) for p in options.reports],
-                      json.loads(options.weights.read_text()), options.workers)
+                      json.loads(options.weights.read_text()), options.workers, options.shards)
     print(json.dumps(result, indent=2))
 
 
