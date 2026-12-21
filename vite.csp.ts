@@ -24,6 +24,8 @@ export function inlineScriptHashes(html: string): string[] {
  * a view (#309), by hash. A new version that changes them fails the charts' tests.
  */
 const PHORIA_STYLES = [
+  // Chart styles for 1.15.0 and cached pages still using 1.13.0.
+  "'sha256-RsnSYvNtDMd5zS8HSL+OyerDPqEo2jX9qGeetV9O+Xo='",
   "'sha256-eH7lkNfVWkAJh/3jBhOc8V44p7OapCt1N3xJZ+z4Vtw='",
   "'sha256-6pEzLQ0CbJcgi21pTrRPpxCkuHwfi1rLmPCnvUCrgPc='",
   "'sha256-WPerxgaSYkDXZQaLKQDB+4ewBM5lj6r2v/Zl7rwoRQw='",
@@ -42,7 +44,7 @@ export function contentSecurityPolicy(html: string): string {
       "'wasm-unsafe-eval'",
       'https://static.cloudflareinsights.com',
     ],
-    // The site's stylesheets and phoria2's four; no style attributes (styles are set
+    // The site's stylesheets and phoria2's inline styles; no style attributes (styles are set
     // through the style object, which a policy does not govern).
     'style-src': ["'self'", ...PHORIA_STYLES],
     // Maps and textures are the site's own; pictures are Wikimedia Commons thumbnails, and the
