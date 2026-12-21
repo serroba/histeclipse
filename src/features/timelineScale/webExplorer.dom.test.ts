@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { readFileSync } from 'node:fs';
 import type * as Three from 'three';
+import { Texture, TextureLoader } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { momentAt } from './journeyTime';
 import { webExplorer } from './webExplorer';
@@ -21,6 +22,7 @@ vi.mock('three', async (original) => ({
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   vi.clearAllMocks();
 });
 
@@ -32,14 +34,14 @@ function setup(status = 200) {
   vi.stubGlobal('fetch', request);
   const field = document.createElement('div');
   const heading = document.createElement('div');
-  const pause = vi.fn();
+  const hold = vi.fn();
   const refresh = vi.fn(() => {
     show(time);
   });
-  const web = webExplorer(field, heading, refresh, pause);
+  const web = webExplorer(field, heading, refresh, hold);
   const canvas = field.querySelector('canvas');
-  const [follow, reset] = heading.querySelectorAll('button');
-  if (!canvas || !follow || !reset) throw new Error('Missing controls');
+  const [follow, map, reset] = heading.querySelectorAll('button');
+  if (!canvas || !follow || !map || !reset) throw new Error('Missing controls');
   Object.defineProperty(canvas, 'setPointerCapture', { value: vi.fn() });
   vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 800, 600));
   const key = (key: string, ctrlKey = false) =>
@@ -63,12 +65,13 @@ function setup(status = 200) {
     field,
     heading,
     web,
-    pause,
+    hold,
     refresh,
     canvas,
     request,
     follow,
     reset,
+    map,
     key,
     pointer,
     wheel,
@@ -77,18 +80,61 @@ function setup(status = 200) {
   };
 }
 
+it('turns inside the plasma and explores the Planck sky without touching the matter camera', async () => {
+  let ready: (() => void) | undefined;
+  const texture = new Texture<HTMLImageElement>();
+  vi.spyOn(TextureLoader.prototype, 'load').mockImplementation((_, onload) => {
+    ready = () => onload?.(texture);
+    return texture;
+  });
+  const { web, show, follow, reset, hold, pointer, wheel, map, heading, refresh } = setup();
+  expect(show(0).sky).toBe('plasma');
+  expect(map.hidden).toBe(true);
+  expect(follow.hidden).toBe(true);
+  pointer('pointerdown');
+  pointer('pointermove', 1, 480);
+  pointer('pointerup', 1, 480);
+  expect(hold.mock.calls).toEqual([[true], [false]]);
+  expect(reset.hidden).toBe(false);
+  reset.click();
+  expect(show(4).sky).toBe('plasma');
+  ready?.();
+  expect(show(4).sky).toBe('planck');
+  expect(map.hidden).toBe(false);
+  map.click();
+  expect(heading.textContent).toContain('Blue is cooler');
+  wheel(-100);
+  pointer('pointerdown', 1, 540);
+  pointer('pointerup', 1, 540);
+  expect(reset.hidden).toBe(false);
+  await vi.waitFor(() => {
+    expect(show(8).alpha).toBe(1);
+  });
+  expect(reset.hidden).toBe(true);
+  expect(follow.hidden).toBe(false);
+  web.orbit(0.2, 0.1);
+  show(4);
+  expect(map.getAttribute('aria-pressed')).toBe('true');
+  reset.click();
+  expect(map.getAttribute('aria-pressed')).toBe('false');
+  web.dispose();
+  refresh.mockClear();
+  ready?.();
+  expect(refresh).not.toHaveBeenCalled();
+});
+
 it('loads once during the journey and releases this canvas on exit', async () => {
   const { field, heading, web, canvas, request, show, load, key } = setup();
-  show(4);
+  show(0);
   show(39, false);
   expect(request).not.toHaveBeenCalled();
   await load();
   expect(gpu.setSize).toHaveBeenCalledWith(1, 1, false);
   canvas.width = canvas.height = 1;
   gpu.setSize.mockClear();
-  expect(show(12).alpha).toBeGreaterThan(0);
+  expect(show(6).alpha).toBeGreaterThan(0);
   expect(gpu.setSize).not.toHaveBeenCalled();
-  expect(show(12).alpha).toBeLessThan(1);
+  expect(show(6).alpha).toBeLessThan(1);
   expect(show(13).alpha).toBe(1);
   expect(canvas.tabIndex).toBe(0);
   expect(show(30).width).toBeCloseTo(4);
@@ -96,7 +142,7 @@ it('loads once during the journey and releases this canvas on exit', async () =>
   expect(key('ArrowRight')).toBe(true);
   expect(show(38, false).alpha).toBe(0);
   expect(canvas.hidden).toBe(true);
-  expect(request).toHaveBeenCalledTimes(3);
+  expect(request).toHaveBeenCalledTimes(2);
   expect(gpu.render).toHaveBeenCalled();
   web.dispose();
   expect(gpu.dispose).toHaveBeenCalledOnce();
@@ -112,12 +158,17 @@ it('ignores a late download after closing, and falls back after request or conte
   cancelled.show(12);
   cancelled.web.dispose();
   const missing = setup(404);
-  await missing.load();
+  missing.show(20);
+  await vi.waitFor(() => {
+    expect(missing.request).toHaveBeenCalledTimes(2);
+  });
   expect(missing.show(20).alpha).toBe(0);
   expect(missing.canvas.hidden).toBe(true);
   expect(stale.refresh).not.toHaveBeenCalled();
   expect(cancelled.refresh).not.toHaveBeenCalled();
   expect(gpu.render).not.toHaveBeenCalled();
+  expect(gpu.dispose).toHaveBeenCalledTimes(2);
+  gpu.dispose.mockClear();
   const live = setup();
   await live.load();
   live.canvas.dispatchEvent(new Event('webglcontextlost'));
@@ -127,14 +178,14 @@ it('ignores a late download after closing, and falls back after request or conte
 });
 
 it('zooms from the current crop at either limit and returns to expansion without jumping', async () => {
-  const { show, load, reset, follow, key, wheel, pause } = setup();
+  const { show, load, reset, follow, key, wheel, hold } = setup();
   await load();
   expect(key('Tab')).toBe(true);
   expect(key('ArrowLeft', true)).toBe(true);
-  expect(pause).not.toHaveBeenCalled();
+  expect(hold).not.toHaveBeenCalled();
   for (const k of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '=', '-'])
     expect(key(k)).toBe(false);
-  expect(pause).toHaveBeenCalledTimes(7);
+  expect(hold).not.toHaveBeenCalled();
   expect(reset.hidden).toBe(false);
   key('Home');
   expect(reset.hidden).toBe(true);
@@ -158,12 +209,12 @@ it('zooms from the current crop at either limit and returns to expansion without
 });
 
 it('distinguishes tap, drag, cancellation and pinch, tracking across a rewind', async () => {
-  const { pointer, reset, pause, field, load, show } = setup();
+  const { pointer, reset, hold, field, load, show } = setup();
   await load();
   pointer('pointerdown', 1, 400, 2);
   pointer('pointermove');
   pointer('pointerup');
-  expect(pause).not.toHaveBeenCalled();
+  expect(hold).not.toHaveBeenCalled();
   pointer('pointerdown');
   pointer('pointermove', 1, 421);
   pointer('pointerup');
@@ -176,16 +227,20 @@ it('distinguishes tap, drag, cancellation and pinch, tracking across a rewind', 
   const before = show(20).width;
   pointer('pointerdown');
   pointer('pointerdown', 2, 450);
+  expect(hold).toHaveBeenCalledTimes(5);
   pointer('pointermove', 2, 500);
   pointer('pointercancel', 2);
+  expect(hold).toHaveBeenLastCalledWith(true);
   pointer('pointerup');
+  expect(hold).toHaveBeenLastCalledWith(false);
+  expect(hold).toHaveBeenCalledTimes(6);
   expect(show(20).width).toBeCloseTo(before * 2);
   expect(field.hasAttribute('data-tracking')).toBe(false);
   pointer('pointerdown');
   pointer('pointermove', 1, 401);
   pointer('pointerup');
   expect(field.hasAttribute('data-tracking')).toBe(true);
-  show(8);
+  show(4);
   expect(field.hasAttribute('data-tracking')).toBe(false);
   show(13);
   expect(field.hasAttribute('data-tracking')).toBe(true);

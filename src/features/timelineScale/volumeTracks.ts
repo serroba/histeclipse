@@ -2,42 +2,63 @@ import { Euler, Matrix4, Vector3 } from 'three';
 import { retryingFetch } from '../../util/fetchJson';
 
 export const COUNT = 180224;
-export const FRAMES = 12;
-const parts = [0, 1, 2];
-const size = (FRAMES / parts.length) * COUNT * 4;
+export const FRAMES = 17;
+const sizes = [10, 7];
+const stride = COUNT * 4;
+
+// The generator stores three signed one-byte displacements and a density
+// class per particle, grouped by field. Unpack only once, before GPU upload.
+function restore(data: DataView, step: number, bytes: Uint8Array) {
+  const fields = new DataView(bytes.buffer, bytes.byteOffset, stride);
+  for (let i = 0; i < COUNT; i++) {
+    const offset = step * stride + 4 * i;
+    const previous = data.getUint32(offset - stride, true);
+    const x = (previous + fields.getInt8(i)) & 1023;
+    const y = ((previous >>> 10) + fields.getInt8(COUNT + i)) & 1023;
+    const z = ((previous >>> 20) + fields.getInt8(2 * COUNT + i)) & 1023;
+    const level = fields.getUint8(3 * COUNT + i);
+    data.setUint32(offset, x | (y << 10) | (z << 20) | (level << 30), true);
+  }
+}
 
 export function tracks(files: readonly Uint8Array[]): DataView {
-  const data = new Uint8Array(size * parts.length);
-  for (const part of parts) {
+  const data = new DataView(new ArrayBuffer(stride * FRAMES));
+  let step = 0;
+  for (const [part, count] of sizes.entries()) {
     const file = files[part];
     if (
-      file?.byteLength !== size + 64 ||
-      new TextDecoder().decode(file.subarray(0, 8)) !== 'HISTVOL1' ||
+      file?.byteLength !== stride * count + 64 ||
+      new TextDecoder().decode(file.subarray(0, 8)) !== 'HISTVOL2' ||
       file[63] !== part
     )
       throw new Error('Invalid cosmic web volume');
-    data.set(file.subarray(64), part * size);
+    for (let i = 0; i < count; i++, step++) {
+      const block = file.subarray(64 + i * stride, 64 + (i + 1) * stride);
+      if (step === 0) new Uint8Array(data.buffer).set(block);
+      else restore(data, step, block);
+    }
   }
-  return new DataView(data.buffer);
+  return data;
 }
 
 export async function loadVolume(): Promise<DataView> {
   const get = retryingFetch(fetch);
   const files = await Promise.all(
-    parts.map(async (part) => {
+    sizes.map(async (_, part) => {
       const response = await get(
-        import.meta.env.BASE_URL + 'textures/web-volume-v1-' + String(part) + '.bin',
+        import.meta.env.BASE_URL + 'textures/web-volume-v2-' + String(part) + '.bin',
       );
-      if (!response.ok) throw new Error('Cosmic web volume unavailable');
-      return new Uint8Array(await response.arrayBuffer());
+      if (!response.ok || !response.body) throw new Error('Cosmic web volume unavailable');
+      const inflated = response.body.pipeThrough(new DecompressionStream('deflate'));
+      return new Uint8Array(await new Response(inflated).arrayBuffer());
     }),
   );
   return tracks(files);
 }
 
-// Steps 40 through 128 of the same 128-step integration as the projected slice.
+// All 17 snapshots of the same 128-step integration as the projected slice.
 export function interval(scale: number): { step: number; fraction: number } {
-  const t = Math.max(0, Math.min(FRAMES - 1, 8 * Math.log10(scale * 100) - 5));
+  const t = Math.max(0, Math.min(FRAMES - 1, 8 * Math.log10(scale * 100)));
   const step = Math.min(FRAMES - 2, Math.floor(t));
   return { step, fraction: t - step };
 }

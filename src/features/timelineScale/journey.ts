@@ -6,8 +6,6 @@ import type { ViewState } from '../../state/viewState';
 import { element } from '../../ui/dom';
 import type { Transport } from '../../ui/transport';
 import { animationLoop } from '../../util/animationLoop';
-import type { scene } from './cosmicScene';
-import type { Explorer } from './webExplorer';
 import { action, evidence, type Visit } from './journeyEvidence';
 import {
   END,
@@ -18,98 +16,26 @@ import {
   secondsAt,
   type JourneyMoment,
 } from './journeyTime';
+import { visuals } from './journeyVisuals';
 import './journey.css';
-import { expansionGuide } from './expansionGuide';
-import { showSlice } from './pullbackGuide';
 import { TRAVEL } from './pullback';
+import { pullbackControls } from './pullbackControls';
 import { updateClock, type FrameUniverse } from './journeyCamera';
 
 type ClockStore = Pick<Store<ViewState>, 'get' | 'set'>;
-type Paint = ReturnType<typeof scene>;
-
-function caption(m: JourneyMoment, layer: ReturnType<Paint> | undefined) {
-  if (m.pullback && m.boxWidth <= 0.22) return 'Galaxy surveys · Present distances';
-  if (layer === 'unavailable') return 'Simulation unavailable · Reopen to retry';
-  if (!layer || layer === 'loading') return 'Loading the scene…';
-  if (layer === 'planck') return 'ESA/Planck and the Planck Collaboration · Enhanced contrast';
-  if (layer === 'plasma') return 'Illustration · Hot plasma';
-  if (m.pullback && m.boxWidth < 1.6) return 'Simulation and survey · Scale comparison';
-  if (m.t < 11.55) return 'Simulated matter density · False colour';
-  return 'Simulated matter · Illustrative starlight';
-}
-
-function visuals(pause: () => void) {
-  const canvas = element('canvas', { 'aria-hidden': 'true' });
-  const title = element('h2', { 'aria-live': 'polite' });
-  const age = element('p');
-  const credit = element('span', { class: 'cosmic-credit' });
-  const guide = expansionGuide();
-  const field = element('div', { class: 'cosmic-field' }, canvas);
-  const heading = element('div', { class: 'cosmic-heading' }, credit, title, age);
-  let paint: Paint | undefined;
-  let explorer: Explorer | undefined;
-  let previous = '';
-  function show(m: JourneyMoment) {
-    const visible = showSlice(field, m);
-    const view = explorer?.paint(m, visible);
-    const inVolume = view?.alpha === 1;
-    const layer = visible ? (inVolume ? 'web' : paint?.(m)) : undefined;
-    guide.show(m, view?.width);
-    if (previous !== m.name) {
-      title.textContent = m.name;
-      previous = m.name;
-    }
-    age.textContent = m.when + ' since the Big Bang';
-    credit.textContent =
-      inVolume && !m.pullback
-        ? 'Simulated matter in 3D · Illustrative starlight'
-        : caption(m, layer);
-  }
-  return {
-    heading,
-    field,
-    guide,
-    show,
-    moment: (t: number) => momentAt(t, explorer?.presentWidth),
-    async load(refresh: () => void, active: () => boolean) {
-      if (typeof WebGL2RenderingContext !== 'undefined') {
-        void import('./webExplorer').then(
-          (module) => {
-            if (active()) {
-              explorer = module.webExplorer(field, heading, refresh, pause);
-              refresh();
-            }
-          },
-          () => {
-            /* The projected slice remains available. */
-          },
-        );
-      }
-      const module = await import('./cosmicScene');
-      if (active()) paint = module.scene(canvas, refresh);
-    },
-    release() {
-      explorer?.dispose();
-      explorer = undefined;
-      paint = undefined;
-      canvas.width = canvas.height = 1;
-    },
-    fail() {
-      credit.textContent = 'Scene unavailable · Reopen to retry';
-    },
-  };
-}
 
 interface Controls {
   resize: () => void;
   pause: () => void;
+  hold: (active: boolean) => void;
+  travel(seconds: number): void;
   seek(seconds: number): void;
   leave: () => void;
   visit: Visit;
 }
 
 function layout(controls: Controls) {
-  const sky = visuals(controls.pause);
+  const sky = visuals(controls.hold);
   const details = evidence(controls.visit);
   const slots = element('div', { class: 'cosmic-rail' });
   const stops = STOPS.map(([label, seconds]) =>
@@ -176,8 +102,10 @@ function layout(controls: Controls) {
     },
   };
 }
-function stage(controls: Controls) {
+function stage(store: ClockStore, controls: Controls) {
   const { dialog, sky, details, slots, webb, draw, refresh } = layout(controls);
+  const route = pullbackControls(store, sky, controls);
+  sky.guide.rings.after(route.surface);
   const keys = () => {
     if (document.hidden) controls.pause();
   };
@@ -214,7 +142,17 @@ function stage(controls: Controls) {
     window.removeEventListener('popstate', controls.leave);
     sky.release();
   }
-  return { dialog, details, open, close: closeStage, draw, moment: sky.moment };
+  return {
+    dialog,
+    details,
+    open,
+    close: closeStage,
+    draw(m: JourneyMoment) {
+      route.show(m);
+      draw(m);
+    },
+    moment: sky.moment,
+  };
 }
 
 function navigate(store: ClockStore, item: WebbGalaxy, kind: 'sky' | 'light') {
@@ -243,6 +181,31 @@ function showTime(transport: Transport, m: JourneyMoment, playing: boolean, redu
   transport.slider.setAttribute('aria-valuetext', m.when + ': ' + m.name);
 }
 
+// Holding the scene suspends frames without changing the playback control.
+// Explicit Pause, chapter changes and leaving the journey still take priority.
+function playbackLoop(advance: (seconds: number) => void) {
+  const loop = animationLoop(advance, 1 / 30);
+  let playing = false;
+  return {
+    get playing() {
+      return playing;
+    },
+    start() {
+      playing = true;
+      loop.start();
+    },
+    stop() {
+      playing = false;
+      loop.stop();
+    },
+    hold: (active: boolean) => {
+      if (!playing) return;
+      if (active) loop.stop();
+      else loop.start();
+    },
+  };
+}
+
 function player(
   store: ClockStore,
   frame: FrameUniverse,
@@ -251,12 +214,20 @@ function player(
   render: () => void,
 ) {
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let t = 0,
-    playing = false;
+  let t = 0;
   const sync = updateClock(store, frame);
   let back: number | undefined;
-  const screen = stage({
+  const loop = playbackLoop((seconds) => {
+    t = Math.min(END, t + seconds);
+    draw(false);
+  });
+  const screen = stage(store, {
     pause,
+    hold: loop.hold,
+    travel(seconds) {
+      t = seconds;
+      draw(true);
+    },
     seek,
     leave,
     resize: () => {
@@ -268,10 +239,6 @@ function player(
       navigate(store, item, kind);
     },
   });
-  const loop = animationLoop((seconds) => {
-    t = Math.min(END, t + seconds);
-    draw(false);
-  }, 1 / 30);
   function draw(commit: boolean) {
     const m = screen.moment(t);
     sync(m, commit);
@@ -280,16 +247,14 @@ function player(
       return;
     }
     screen.draw(m);
-    showTime(transport, m, playing, motion.matches);
+    showTime(transport, m, loop.playing, motion.matches);
   }
   function pause() {
-    playing = false;
     loop.stop();
     if (screen.dialog.open) draw(true);
   }
   function leave() {
     if (!screen.dialog.open) return;
-    playing = false;
     loop.stop();
     motion.removeEventListener('change', pause);
     screen.close();
@@ -307,9 +272,8 @@ function player(
       seek(STOPS.find(([, at]) => at > t)?.[1] ?? END);
       return;
     }
-    playing = true;
+    loop.start();
     draw(true);
-    if (screen.dialog.open) loop.start();
   }
   function start(seconds: number, run: boolean) {
     back = undefined;
