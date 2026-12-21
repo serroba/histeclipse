@@ -15,24 +15,31 @@
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 10px;
 
+  &:has(> .marker-card[open]) {
+    padding-bottom: calc(50px + env(safe-area-inset-bottom));
+    & > aside,
+    & > footer {
+      display: none;
+    }
+  }
   &[open] {
     display: grid;
   }
-  & header,
-  & footer,
+  & > header,
+  & > footer,
   & .atlas-count {
     display: flex;
     align-items: center;
     gap: 6px;
   }
-  & header,
-  & footer {
+  & > header,
+  & > footer {
     grid-column: 1/-1;
   }
   & strong {
     margin-right: auto;
   }
-  & button:where(:not(.globe *)),
+  & button:where(:not(.globe *, .marker-card *)),
   & input[type='search'] {
     color: inherit;
     background: #141f33;
@@ -43,11 +50,11 @@
     padding: 6px 10px;
     border-radius: 10px;
   }
-  & button:where(:not(.globe *)) {
+  & button:where(:not(.globe *, .marker-card *)) {
     cursor: pointer;
   }
-  & button:where(:not(.globe *)):hover,
-  & button:where(:not(.globe *))[aria-pressed='true'] {
+  & button:where(:not(.globe *, .marker-card *)):hover,
+  & button:where(:not(.globe *, .marker-card *))[aria-pressed='true'] {
     border-color: #ffc568;
     color: #ffc568;
   }
@@ -73,7 +80,7 @@
     font-variant-numeric: tabular-nums;
     color: #ffc568;
   }
-  & small {
+  & small:where(:not(.marker-card *)) {
     display: block;
     color: #acbed4;
     font-size: 13px;
@@ -123,8 +130,8 @@
   }
 
   & aside,
-  & footer,
-  & header {
+  & > footer,
+  & > header {
     background: #070e1d;
   }
   & .atlas-caption {

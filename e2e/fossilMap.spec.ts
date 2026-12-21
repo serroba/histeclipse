@@ -24,6 +24,16 @@ test('a feathered find opens the same evidence from the full map @acceptance @mo
   await berlin.click();
   const card = page.getByTestId('marker-card');
   await expect(card.getByAltText(/The Berlin Archaeopteryx fossil/)).toBeVisible();
+  if (test.info().project.name === 'mobile') {
+    const grip = card.locator('.sheet-toggle');
+    await grip.tap();
+    await expect(card).toHaveAttribute('data-position', 'map');
+    await map.getByRole('button', { name: '3D globe' }).tap();
+    await expect(map.getByTestId('globe')).toBeVisible();
+    await map.getByRole('button', { name: '2D map' }).tap();
+    await grip.tap();
+    await expect(card.getByRole('heading')).toContainText('Berlin');
+  }
   await card.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(berlin).toHaveAttribute('aria-pressed', 'true');
   await map.getByRole('slider').fill('-124');

@@ -142,7 +142,7 @@ export function createLineagesSheet(
     if (
       event.key === 'Escape' &&
       dialog.hidden === false &&
-      !document.querySelector('dialog:modal, .why-dialog[open]') &&
+      !document.querySelector('dialog:modal, .why-dialog[open], .marker-card[open]') &&
       depth?.dismiss() !== true &&
       !compare.back()
     )

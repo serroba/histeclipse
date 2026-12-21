@@ -196,26 +196,97 @@ dialog.is-fossil[open] {
     width: min(600px, 95vw);
   }
 }
-@media (width <= 700px) {
-  dialog.is-fossil[open] {
-    width: 100%;
-    max-width: 100%;
-    margin: auto 0 0;
-    height: max(54dvh, 22rem);
-    border-radius: 18px 18px 0 0;
-    padding-bottom: env(safe-area-inset-bottom);
-    &.is-expanded {
-      width: 100%;
-      height: 94dvh;
-    }
-    & .marker-card-facts {
-      display: block;
-    }
-    & .marker-card-facts dd {
-      margin-bottom: 10px;
-    }
-    & .fossil-actions {
-      font-size: 0.9rem;
-    }
+/* The marker temporarily takes the place of the timeline. Keep its nodes and scroll intact. */
+:where([id='app']:has(> .marker-card[open][data-position])) {
+  & .bottom {
+    visibility: hidden;
+    height: calc(50px + env(safe-area-inset-bottom));
+    overflow: hidden;
+  }
+  & .globe-panels {
+    display: none;
+  }
+}
+
+dialog.marker-card[data-position][open] {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 10;
+  width: 100%;
+  max-width: 100%;
+  height: calc(var(--sheet-half, 0.48) * 100dvh);
+  max-height: 100dvh;
+  margin: 0;
+  border-radius: 18px 18px 0 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  padding-bottom: env(safe-area-inset-bottom);
+  &[data-position='full'] {
+    height: 85dvh;
+  }
+  &[data-position='map'] {
+    height: calc(50px + env(safe-area-inset-bottom));
+  }
+  &[data-sheet='folded'] > :where(.sheet-title, .marker-card-body, .fossil-actions) {
+    display: none;
+  }
+  & .science-head {
+    padding: 0 8px 0 12px;
+  }
+  & .famous-close {
+    flex: none;
+    font-size: 26px;
+    color: var(--ink);
+  }
+  & .sheet-title {
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+    flex: none;
+    max-height: 35%;
+    overflow: hidden;
+  }
+  & .famous-header {
+    padding: 0 18px 10px;
+    display: block;
+  }
+  & .fossil-age {
+    display: block;
+    margin-bottom: 3px;
+  }
+  & .marker-card-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  & .marker-card-facts {
+    display: block;
+  }
+  & .marker-card-facts dd {
+    margin-bottom: 10px;
+  }
+  & .fossil-actions {
+    font-size: 0.9rem;
+  }
+}
+.marker-card .science-head button:focus-visible {
+  border-radius: 12px;
+  outline-offset: -3px;
+}
+.marker-card.is-fossil .sheet-size {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .marker-card[data-animate]:not([data-sheet='dragging']) {
+    transition: height 180ms ease-out;
+  }
+}
+/* Reserve room for the facts between the heading and actions on short screens. */
+@media (height <= 500px) {
+  dialog.marker-card[open][data-position] {
+    --sheet-half: 0.65;
   }
 }
