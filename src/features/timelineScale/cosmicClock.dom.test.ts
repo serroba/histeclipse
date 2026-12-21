@@ -379,6 +379,20 @@ it('keeps attribution tied to the displayed layer, including failed loading and 
   expect(clock.root.querySelector('dialog[open]')).toBeNull();
 });
 
+it('opens one 3D explorer per visit, including a quick exit while it loads', async () => {
+  vi.stubGlobal('WebGL2RenderingContext', vi.fn());
+  const { clock, button } = setup();
+  const volumes = () => clock.root.querySelectorAll('.web-volume');
+  button('Big Bang').click();
+  button('Exit').click();
+  button('Big Bang').click();
+  await vi.dynamicImportSettled();
+  expect(volumes()).toHaveLength(1);
+  expect(button('Follow space').closest('.web-tools')?.hasAttribute('hidden')).toBe(true);
+  button('Exit').click();
+  expect(volumes()).toHaveLength(0);
+});
+
 it('recovers after an unavailable scene and starts a fresh story from a shared Webb target', async () => {
   const { clock, button, store, slider } = setup();
   create.mockImplementationOnce(() => {

@@ -26,6 +26,25 @@ SEED = 1950
 OUTPUT = Path(__file__).resolve().parents[1] / "public/textures/web-density-v1.bin"
 
 
+def write_volume(frames):
+    """Four consecutive snapshots per file stay within the 4 MiB transfer budget."""
+    header = b'HISTVOL1\x00planck2018Cosmology\x00camb2000'.ljust(63, b'\x00')
+    for part, snapshots in enumerate(np.split(frames, 3)):
+        with OUTPUT.with_name(f"web-volume-v1-{part}.bin").open("wb") as output:
+            output.write(header + bytes([part]))
+            snapshots.astype("<u4").tofile(output)
+
+
+def volume_frame(x, rho, indices):
+    """Keep three periodic coordinates and a two-bit density class per tracer."""
+    positions = x[:, indices]
+    cells = np.rint(positions).astype(int) % N
+    density = rho[tuple(cells)]
+    level = np.searchsorted([1, 3, 12], density).astype("<u4")
+    row, col, depth = (positions * (1024 / N)).astype("<u4") % 1024
+    return col | (row << 10) | (depth << 20) | (level << 30)
+
+
 def hubble(a):
     return np.sqrt(M / a**3 + R / a**4 + (1 - M - R))
 
@@ -110,6 +129,11 @@ def run():
     # slab so particles can drift into and out of the projected density slice.
     candidates = np.flatnonzero(np.abs(x[2] - N / 2) < 40)
     sample = np.random.default_rng(SEED + 1).choice(candidates, size=49152, replace=False)
+    # Sample the central volume once. The same IDs move freely across the
+    # initial selection boundary. Keep the camera inside the well-sampled core.
+    core = np.flatnonzero(((x - N / 2) ** 2).sum(axis=0) < (N * 0.48) ** 2)
+    tracers = np.random.default_rng(SEED + 2).choice(core, size=180224, replace=False)
+    volume = []
     tracks = []
     frames = []
     first = None
@@ -118,6 +142,8 @@ def run():
         cic(x, rho.ravel(), momentum, True)
         assert np.isfinite(rho).all() and abs(rho.mean(dtype=float) - 1) < 1e-6
         if i % 8 == 0:
+            if i >= 40:
+                volume.append(volume_frame(x, rho, tracers))
             slab = rho[:, :, 84:108].mean(axis=2)
             field = np.log(np.maximum(slab, 1e-4))
             # Amplify small early contrasts so the initial perturbations remain visible.
@@ -151,6 +177,7 @@ def run():
         output.write(b'HISTWEB1\x00planck2018Cosmology\x00camb2000'.ljust(64, b'\x00'))
         np.stack(frames).tofile(output)
         np.stack(tracks).astype("<u4").tofile(output)
+    write_volume(np.stack(volume))
 
 
 if __name__ == "__main__":

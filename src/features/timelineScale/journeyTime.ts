@@ -111,10 +111,10 @@ export interface JourneyMoment {
   pullback: ReturnType<typeof pullbackAt> | null;
   sinceGalaxies: number;
 }
-export function momentAt(t: number): JourneyMoment {
+export function momentAt(t: number, startWidth = 4): JourneyMoment {
   const age = ageAt(t);
   const pullback =
-    t < REVEAL ? null : pullbackAt(t - REVEAL, window.innerWidth, window.innerHeight);
+    t < REVEAL ? null : pullbackAt(t - REVEAL, window.innerWidth, window.innerHeight, startWidth);
   const epoch = t < LIGHT ? (early.findLast(([s]) => s <= t)?.[1] ?? null) : null;
   const scale = expansionAt(age).scale;
   const stretch = scale * (1 + LAST_SCATTERING_Z);
