@@ -334,6 +334,7 @@ export function mountEclipses(context: EclipsesContext): EclipsesPart {
       flyTarget = place;
     },
     render(state, previous) {
+      if (state.interior !== null && previous?.interior === null) scrubber.stop();
       loadYear(state);
       if (redraws(SELECTION, state, previous)) renderSelection(state);
       else if (previous !== null && state.time !== previous.time) renderMoment(state);

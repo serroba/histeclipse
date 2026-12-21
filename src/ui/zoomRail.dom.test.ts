@@ -7,7 +7,9 @@ import { createZoomRail } from './zoomRail';
 function setup() {
   const onZoom = vi.fn();
   const onEarth = vi.fn();
+  const onInterior = vi.fn();
   const rail = createZoomRail({
+    onInterior,
     onZoom,
     onEarth,
     onOrbits: vi.fn(),
@@ -22,7 +24,7 @@ function setup() {
     slider.dispatchEvent(new Event('input'));
   };
   rail.render({ body: 'earth', near: 1.05, distance: 3 });
-  return { rail, slider, input, onZoom, onEarth };
+  return { rail, slider, input, onZoom, onEarth, onInterior };
 }
 
 it('snaps a tap beside the horizon but follows small drags and key presses there', () => {
@@ -70,4 +72,24 @@ it('offers a way home from the Moon and keeps layer controls when the slider hid
   rail.setWhyHere(true, true);
   expect(rail.root.hidden).toBe(false);
   expect(rail.root.querySelectorAll('.rail-icons [aria-pressed="true"]')).toHaveLength(2);
+});
+
+it('crosses the surface on an extra zoom step only on Earth', () => {
+  const { rail, onInterior } = setup();
+  const zoom = rail.root.querySelector<HTMLButtonElement>('[aria-label="Zoom in"]');
+  const inside = rail.root.querySelector<HTMLButtonElement>('.zoom-inside');
+  zoom?.click();
+  expect(onInterior).not.toHaveBeenCalled();
+  inside?.click();
+  expect(onInterior).toHaveBeenCalledOnce();
+  const near = { body: 'earth', distance: 1.05, near: 1.05 } as const;
+  rail.render(near);
+  zoom?.click();
+  expect(onInterior).toHaveBeenCalledTimes(2);
+  rail.render({ ...near, craft: true });
+  expect(inside?.hidden).toBe(true);
+  rail.render({ ...near, body: 'moon' });
+  expect(inside?.hidden).toBe(true);
+  zoom?.click();
+  expect(onInterior).toHaveBeenCalledTimes(2);
 });

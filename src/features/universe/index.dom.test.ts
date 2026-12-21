@@ -51,6 +51,7 @@ it('waits for the Space entry and compares measured and inferred quantities on a
   load.mockResolvedValue(catalogue);
   const fetchJson = vi.fn();
   const part = mountExplore({
+    insideEarth: vi.fn(),
     fetchJson,
     pick: vi.fn(),
     exoplanets: vi.fn(),

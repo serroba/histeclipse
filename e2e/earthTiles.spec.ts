@@ -106,14 +106,15 @@ test('graphics that cannot hold the 4096 map get no tiles, and stop at 1.05 radi
   });
   await test.step('Then the camera comes no nearer than 1.05 radii, about 320 km up', async () => {
     await expect(page).toHaveURL(/cam=-?\d+\.\d{4},-?\d+\.\d{4},1\.050/);
+    await expect(page.getByRole('slider', { name: 'Distance' })).toHaveValue('0');
   });
-  await test.step('When they zoom in all the way', async () => {
+  await test.step('When they zoom past the closest imagery into the cutaway', async () => {
     await canvas.hover();
-    for (let step = 0; step < 20; step += 1) await page.mouse.wheel(0, -400);
+    await page.mouse.wheel(0, -120);
+    await expect(page.getByRole('dialog', { name: 'Inside Earth' })).toBeVisible();
   });
   await test.step('Then it stays at 1.05 radii, the zoom rail’s end, and no tile is fetched', async () => {
     await expect(page).toHaveURL(/cam=-?\d+\.\d{4},-?\d+\.\d{4},1\.050/);
-    await expect(page.getByRole('slider', { name: 'Distance' })).toHaveValue('0');
     await expect(page.getByTestId('globe')).toHaveAttribute('data-earth-tiles', '0/0/0');
     expect(tiles).toEqual([]);
   });

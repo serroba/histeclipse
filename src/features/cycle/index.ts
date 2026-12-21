@@ -188,7 +188,7 @@ export function mountCycle(context: CycleContext): CyclePart {
     extras: track.extras,
     show,
     render(state) {
-      if (playing && state.time !== shown) stop();
+      if (playing && (state.interior !== null || state.time !== shown)) stop();
     },
   };
 }

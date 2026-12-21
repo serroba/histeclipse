@@ -3,6 +3,7 @@
  * group's lineages and the planetary boundaries' story. Each is left out of a link when closed.
  *
  * In a link:
+ * - `interior` opens the present-day Earth cutaway, whole or down to a named shell.
  * - `why` is what the why panel explains, `all` for every source, or `here`.
  * - `tree` is `all`, or `ott` and an Open Tree of Life id (`ott770315`).
  * - `craters` is `all`, or an Impact Earth Database id; `cratersin` is `map` (absent) or `box`.
@@ -44,7 +45,18 @@ export type TreeView = 'all' | { readonly ott: number };
 export const BOUNDARY_CHAPTERS = ['holocene', 'safe', 'pressure', 'compare'] as const;
 export type BoundaryChapter = (typeof BOUNDARY_CHAPTERS)[number];
 
+export const INTERIOR_VIEWS = [
+  'whole',
+  'crust',
+  'upper-mantle',
+  'lower-mantle',
+  'outer-core',
+  'inner-core',
+] as const;
+export type InteriorView = (typeof INTERIOR_VIEWS)[number];
+
 export interface SheetsState {
+  readonly interior: InteriorView | null;
   /** The why panel open: what it explains, or every source; null when closed. */
   readonly why: WhyView | null;
   /**
@@ -71,6 +83,7 @@ export interface SheetsState {
 }
 
 export const SHEETS_DEFAULTS: SheetsState = {
+  interior: null,
   why: null,
   tree: null,
   craters: null,
@@ -81,6 +94,7 @@ export const SHEETS_DEFAULTS: SheetsState = {
 };
 
 export const SHEETS_PARAMS: Params<SheetsState> = {
+  interior: choiceOrNull('interior', INTERIOR_VIEWS),
   why: choiceOrNull('why', WHY_VIEWS),
   tree: {
     key: 'tree',

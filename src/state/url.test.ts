@@ -18,6 +18,7 @@ import { calendarDateOf, daysInMonth, type Calendar } from '../time/julianDay';
 import { SKY_CULTURES } from '../data/skyCultures';
 import { SUN_LAYERS } from '../data/sunImages';
 import { YEAR_CALENDARS } from '../time/calendars';
+import { INTERIOR_VIEWS } from './slices/sheets';
 import { MOON_STANDS, WAVE_CHAPTERS } from './slices/display';
 import { astronomicalYear } from '../time/year';
 import { PRESENT_YEAR } from '../time/present';
@@ -198,6 +199,7 @@ describe('parseViewState', () => {
       cratersIn: 'map',
       comparison: null,
       lineages: null,
+      interior: null,
       boundaries: null,
       list: null,
     } satisfies ViewState);
@@ -906,6 +908,7 @@ describe('serializeViewState', () => {
         focus: fc.option(fc.integer({ min: 0, max: 9_999_999 })),
       }),
     ),
+    interior: fc.constantFrom(null, ...INTERIOR_VIEWS),
     why: fc.constantFrom(null, ...WHY_VIEWS),
     tree: fc.oneof(
       fc.constant(null),

@@ -11,6 +11,7 @@ function setup() {
   const exoplanets = vi.fn();
   const cosmos = vi.fn();
   const part = mountExplore({
+    insideEarth: vi.fn(),
     pick: vi.fn(),
     opener: { anchor: vi.fn(), query },
     search: { open: vi.fn() },

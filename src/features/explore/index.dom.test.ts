@@ -9,6 +9,7 @@ describe('Explore on the page', () => {
     const query = vi.fn<(change: (current: string) => string) => void>();
     const open = vi.fn();
     const part = mountExplore({
+      insideEarth: vi.fn(),
       pick: vi.fn(),
       exoplanets: vi.fn(),
       cosmos: vi.fn(),
@@ -39,6 +40,7 @@ describe('Explore on the page', () => {
   it('Given a reader who arrived at Human origins and then went to today, When they fit the topic, Then only its time comes back, the bar over it', () => {
     const query = vi.fn<(change: (current: string) => string) => void>();
     const part = mountExplore({
+      insideEarth: vi.fn(),
       pick: vi.fn(),
       exoplanets: vi.fn(),
       cosmos: vi.fn(),
@@ -64,6 +66,7 @@ describe('Explore on the page', () => {
   it('Given a reader who left the eclipse of Thales for deep time, When they fit the topic, Then its eclipse and its shadow come back, and the animal told meanwhile ends (#1612)', () => {
     const query = vi.fn<(change: (current: string) => string) => void>();
     const part = mountExplore({
+      insideEarth: vi.fn(),
       pick: vi.fn(),
       exoplanets: vi.fn(),
       cosmos: vi.fn(),
@@ -94,6 +97,7 @@ describe('Explore on the page', () => {
     const listed = vi.fn();
     famous.addEventListener('click', listed);
     const part = mountExplore({
+      insideEarth: vi.fn(),
       pick: vi.fn(),
       exoplanets: vi.fn(),
       cosmos: vi.fn(),
@@ -114,6 +118,7 @@ describe('Explore on the page', () => {
   it('Given All subjects, Then picking one asks to turn its layer on and go where it draws (#750)', () => {
     const query = vi.fn<(change: (current: string) => string) => void>();
     const part = mountExplore({
+      insideEarth: vi.fn(),
       pick: vi.fn(),
       exoplanets: vi.fn(),
       cosmos: vi.fn(),
@@ -137,6 +142,7 @@ describe('Explore on the page', () => {
     const found = vi.fn();
     animals.addEventListener('click', found);
     const part = mountExplore({
+      insideEarth: vi.fn(),
       pick: vi.fn(),
       exoplanets: vi.fn(),
       cosmos: vi.fn(),
@@ -157,6 +163,7 @@ describe('Explore on the page', () => {
   it('Given Life, Then the tree of life is listed, and picking it opens the whole tree', () => {
     const openTreeAt = vi.fn();
     const part = mountExplore({
+      insideEarth: vi.fn(),
       pick: vi.fn(),
       exoplanets: vi.fn(),
       cosmos: vi.fn(),

@@ -2,5 +2,62 @@
   "title": "Earth today",
   "what": "The planet as satellites see it now: land, sea and cloudless colour.",
   "sources": ["blueMarble", "nsidcSeaIce"],
-  "how": "Today’s imagery, whatever the date shown: the ancient Earth’s own colours are not known. The imagery shows no sea ice, so today’s (NSIDC, the 1981–2010 mean of March and of September) is laid over it, by the time of year: the north’s ice widest in March and least in September, the south’s the other way round. The time of year is counted in tropical years, so a Julian date long drifted from the seasons still gets its own season. Travelling the years, it is blended towards the ice age’s by how far the sea had fallen. A stand-in for any past year: two maps a year can only sketch the season, and 1981–2010 is neither the Little Ice Age nor today."
+  "how": "Today’s imagery, whatever the date shown: the ancient Earth’s own colours are not known. The imagery shows no sea ice, so today’s (NSIDC, the 1981–2010 mean of March and of September) is laid over it, by the time of year: the north’s ice widest in March and least in September, the south’s the other way round. The time of year is counted in tropical years, so a Julian date long drifted from the seasons still gets its own season. Travelling the years, it is blended towards the ice age’s by how far the sea had fallen. A stand-in for any past year: two maps a year can only sketch the season, and 1981–2010 is neither the Little Ice Age nor today.",
+  "evidence": [
+    {
+      "name": "Inside Earth",
+      "says": "The cutaway uses the radii in Table I of the Preliminary Reference Earth Model (PREM). This global average puts a 3 km ocean above the crust and the base of the crust at 24.4 km. The cutaway groups the transition zone with the upper mantle. In PREM, shear wave speed drops to zero in the outer core.",
+      "source": "dziewonskiAnderson1981"
+    },
+    {
+      "name": "Rock and metal",
+      "says": "Crust is generally thinner beneath oceans than beneath continents. Mantle rock can flow slowly while solid. An iron-rich liquid surrounds a solid inner core.",
+      "source": "kiousTilling1996"
+    },
+    {
+      "name": "Earthquake waves",
+      "says": "Researchers found evidence for shear waves in the inner core by comparing the faint signals that follow earthquakes.",
+      "source": "tkalcicPham2018"
+    },
+    {
+      "name": "Continental crust",
+      "says": "Yosemite granite illustrates one kind of continental rock. Pale grains of quartz and feldspar contrast with dark minerals such as biotite.",
+      "source": "npsGranite"
+    },
+    {
+      "name": "Upper mantle",
+      "says": "Olivine gives many samples of peridotite their green colour. These rocks come from the shallower part of the mantle.",
+      "source": "smithsonianPeridotite"
+    },
+    {
+      "name": "Lower mantle",
+      "says": "High-pressure experiments studied how grains of bridgmanite grow alongside ferropericlase. The model uses contrasting shades to distinguish minerals, with no claim about their colour at depth.",
+      "source": "fei2023Bridgmanite"
+    },
+    {
+      "name": "Outer core",
+      "says": "Electrically conducting liquid moves in the outer core. The streaks here suggest motion, without mapping particular currents.",
+      "source": "usgsCoreFlow"
+    },
+    {
+      "name": "Inner core",
+      "says": "Seismic waves travel through the inner core at different speeds in different directions. Models of iron alloy crystals can explain this pattern. The grain shapes drawn here are illustrative.",
+      "source": "frost2021Core"
+    },
+    {
+      "name": "Temperature in the crust",
+      "says": "The calculated bottom temperature of the KTB main borehole in Germany is about 265 °C at 9,101 m. This example is specific to that site.",
+      "source": "gfzKtbTemperature"
+    },
+    {
+      "name": "Mantle temperatures",
+      "says": "An adiabatic model estimates 1,839 ± 38 K at 410 km and 2,587 ± 60 K at 2,800 km. The cutaway shows these as about 1,570 °C and 2,310 °C.",
+      "source": "katsura2022Mantle"
+    },
+    {
+      "name": "Core temperatures",
+      "says": "Alloy melting studies suggest 5,150–6,200 K at the inner core boundary. Assuming an adiabatic outer core gives 3,850–4,600 K at the core–mantle boundary. The cutaway shows rounded ranges in °C.",
+      "source": "fischer2016Core"
+    }
+  ]
 }
