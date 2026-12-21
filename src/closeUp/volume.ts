@@ -99,6 +99,10 @@ export interface BodyVolume {
   readonly young: FaceMap | null;
   /** How much its dust dims green light, through the whole layer face on. */
   readonly dust: FaceMap | null;
+  /** Local height of the thin disc in kpc. The diffuse population bends half as far. */
+  readonly bumps?: FaceMap;
+  /** Taper the fitted halo before its bounding box becomes visible. */
+  readonly fadeRadius?: number;
   /** How much its dust dims each channel, for one in green. */
   readonly reddening: Triple;
   readonly layers: { readonly old: Profile; readonly young: Profile; readonly dust: Profile };
@@ -181,19 +185,28 @@ function piece(
 ): { light: number[]; depth: number } {
   const point = (t: number) => [0, 1, 2].map((axis) => nth(eye, axis) + nth(direction, axis) * t);
   const [x = 0, y = 0, z = 0] = point(at);
-  const [dx = 0, dy = 0] = point(discAt(eye[2], direction[2], t0, t1, at));
+  const [dx = 0, dy = 0] = point(
+    body.layers.dust.kind === 'slab' ? discAt(eye[2], direction[2], t0, t1, at) : at,
+  );
   const z0 = nth(eye, 2) + nth(direction, 2) * t0;
   const z1 = nth(eye, 2) + nth(direction, 2) * t1;
   const length = t1 - t0;
-  const light = discLight(body, dx, dy, (profile) => crossed(profile, z0, z1, length));
+  const value = [0, 0, 0];
+  if (body.bumps) readMap(body.bumps, dx, dy, value);
+  const shift = nth(value, 0);
+  const share = (profile: Profile, bend: number) => crossed(profile, z0 - bend, z1 - bend, length);
+  const light = discLight(body, dx, dy, share, shift);
   const radius = Math.hypot(x, y);
   for (let c = 0; c < 3; c++)
     light[c] = nth(light, c) + spaceLight(body.round, radius, z, c) * length;
-  const value = [0, 0, 0];
+  if (body.fadeRadius !== undefined) {
+    const t = Math.min(1, Math.max(0, (body.fadeRadius - Math.hypot(radius, z)) / 3));
+    for (let c = 0; c < 3; c++) light[c] = nth(light, c) * t * t * (3 - 2 * t);
+  }
   let depth = 0;
   if (body.dust !== null) {
     readMap(body.dust, dx, dy, value);
-    depth = nth(value, 0) * crossed(body.layers.dust, z0, z1, length);
+    depth = nth(value, 0) * share(body.layers.dust, shift);
   }
   return { light, depth };
 }
@@ -204,7 +217,8 @@ function discLight(
   body: BodyVolume,
   x: number,
   y: number,
-  share: (profile: Profile) => number,
+  share: (profile: Profile, bend: number) => number,
+  shift: number,
 ): number[] {
   const light = [0, 0, 0];
   const value = [0, 0, 0];
@@ -215,7 +229,7 @@ function discLight(
   for (const [map, profile] of layers) {
     if (map === null) continue;
     readMap(map, x, y, value);
-    const part = share(profile);
+    const part = share(profile, map === body.old ? shift * 0.5 : shift);
     for (let c = 0; c < 3; c++) light[c] = nth(light, c) + nth(value, c) * part;
   }
   return light;

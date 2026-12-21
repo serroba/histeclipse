@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { BodyVolume, FaceMap } from '../../closeUp/volume';
+import { prepareBody } from './volumeMaps';
 import { builtFromPicture } from './bodyModels';
 import { answer, buffersOf, RECIPES, type BuildRequest, type Recipe } from './galaxyBuild';
 import { NEIGHBOURS } from './neighbours';
@@ -61,7 +62,7 @@ describe('a build', () => {
     ];
     const recipe = vi.fn<Recipe>(() => Promise.resolve(built));
     const { reply, transfer } = await answer(request('m51'), { m51: recipe });
-    expect(reply).toEqual({ bodies: built });
+    expect(reply).toEqual({ bodies: built.map(prepareBody) });
     expect(transfer).toHaveLength(3);
     expect(new Set(transfer).size).toBe(3);
     const [picture, place, galaxy, pause] = recipe.mock.lastCall ?? [];
@@ -81,7 +82,35 @@ describe('a build', () => {
     expect(transfer).toEqual([]);
   });
 
+  it('packs the dust and signed offsets with the light, and transfers each level once', () => {
+    const channel = (value: number) => ({
+      size: 4,
+      extent: 1,
+      channels: 1,
+      values: new Float32Array(16).fill(value),
+    });
+    const light = { ...channel(0), channels: 3, values: new Float32Array(48).fill(1) };
+    const bumps = channel(-0.5);
+    bumps.values[0] = 0.5;
+    const packed = prepareBody(
+      body('m51', { old: light, young: light, dust: channel(0.25), bumps }),
+    );
+    expect(packed.disc?.data[3]).toBe(0x3400);
+    expect(packed.young?.levels?.map((level) => level.width)).toEqual([4, 2, 1]);
+    expect(packed.young?.levels?.[1]?.data[3]).toBe(0xb400);
+    expect(packed.young?.levels?.[1]?.data[7]).toBe(0xb800);
+    expect(buffersOf([packed, packed])).toHaveLength(7);
+    const grid = packed.grid;
+    if (!grid) throw new Error('missing motion grid');
+    expect(grid.data.length).toBe(4 * 32);
+    // Decode and integrate the worker grid back along its axis.
+    let dust = 0;
+    for (let i = 3; i < grid.data.length; i += 4)
+      dust += (32 * ((grid.data[i] ?? 0) / 255) ** 2 * 2) / 32;
+    expect(dust).toBeCloseTo(0.25 * (1 - Math.exp(-1)), 1);
+  });
+
   it('hands back nothing for bodies with no maps', () => {
-    expect(buffersOf([body('bare')])).toEqual([]);
+    expect(buffersOf([prepareBody(body('bare'))])).toEqual([]);
   });
 });

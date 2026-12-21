@@ -8,7 +8,7 @@ import { cameraFromPosition } from '../../globe/geo';
 import { needing } from '../../globe/layerCapabilities';
 import type { LayerFactory, LayerHost } from '../../globe/layerHost';
 import { Vector3 } from 'three';
-import type { ViewState } from '../../state/viewState';
+import { DEFAULT_CAMERA, type ViewState } from '../../state/viewState';
 import { closeKey, GALAXY_VIEW, isGalaxyView } from '../../state/slices/display';
 import type { FeatureContext } from '../feature';
 import { famousByKey, famousDistanceMly, famousTarget } from './famousObjects';
@@ -163,7 +163,11 @@ function holdClose(host: LayerHost<'holdPoint'>, context: SpaceContext, input: I
 function enterClose(host: LayerHost, context: SpaceContext, input: Input): boolean {
   const close = input.state.close === null ? undefined : closeTarget(input.state.close);
   if (close === undefined) return false;
-  if (input.state.camera.distance <= START)
+  // A saved camera orbiting M51 is much closer than START, which measures Earth distances.
+  if (
+    input.state.camera.distance <= START &&
+    (input.state.cosmos !== 'galaxy-m51' || input.state.camera.distance === DEFAULT_CAMERA.distance)
+  )
     context.camera.setCamera(closeCamera(host.container.clientWidth, close));
   return true;
 }

@@ -76,6 +76,19 @@ it.each(['stephans-quintet', 'hubble-ultra-deep-field', 'sloan-great-wall', 'boo
   },
 );
 
+it('preserves the saved angle and distance on a deep link orbiting M51', () => {
+  const state = {
+    ...start,
+    close: { kind: 'galaxy', id: 'm51' } as const,
+    cosmos: 'galaxy-m51',
+    camera: { ...start.camera, distance: 1.98e14 },
+  };
+  const { layer, setCamera } = setup('earth', state);
+  layer.update({ state, turned, available: true });
+  expect(setCamera).not.toHaveBeenCalled();
+  layer.dispose?.();
+});
+
 it('loads once on crossing the Milky Way, then draws from the live camera even between updates', async () => {
   const { update, frame, scene, requestRender, layer } = setup();
   frame(web);

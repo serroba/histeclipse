@@ -5,7 +5,7 @@
  */
 
 /** Steps along each ray through each body. */
-export const STEPS = 48;
+export const STEPS = 144;
 
 /** The uniforms of body `index`, named as `volumePass.ts` sets them. */
 function bodyUniforms(index: number): string {
@@ -14,6 +14,8 @@ uniform vec3 eye${String(index)};
 uniform mat3 turn${String(index)};
 uniform vec3 box${String(index)};
 uniform float focus${String(index)};
+uniform highp sampler3D density${String(index)};
+uniform float hasGrid${String(index)};
 uniform sampler2D disc${String(index)};
 uniform sampler2D young${String(index)};
 uniform float extent${String(index)};
@@ -21,6 +23,7 @@ uniform float hasDisc${String(index)};
 uniform sampler2D round${String(index)};
 uniform vec2 roundReach${String(index)};
 uniform float hasRound${String(index)};
+uniform float fadeRadius${String(index)};
 uniform vec4 layers${String(index)};
 uniform vec3 reddening${String(index)};
 `;
@@ -32,9 +35,9 @@ function bodyTrace(index: number): string {
   {
     Body body = Body(eye${String(index)}, normalize(turn${String(index)} * vec3(ndc, 1.0)), box${String(index)}, focus${String(index)},
       extent${String(index)}, hasDisc${String(index)}, roundReach${String(index)}, hasRound${String(index)}, layers${String(index)},
-      reddening${String(index)});
+      reddening${String(index)},fadeRadius${String(index)},hasGrid${String(index)});
     vec3 through = vec3(1.0);
-    vec3 own = trace(body, disc${String(index)}, young${String(index)}, round${String(index)}, through);
+    vec3 own = trace(body, density${String(index)}, disc${String(index)}, young${String(index)}, round${String(index)}, through);
     light = own + through * light;
   }`;
 }
@@ -43,6 +46,7 @@ const common = /* glsl */ `
 precision highp float;
 varying vec2 ndc;
 uniform float fade;
+uniform int raySteps;
 
 struct Body {
   vec3 eye;
@@ -55,6 +59,8 @@ struct Body {
   float hasRound;
   vec4 layers;
   vec3 reddening;
+  float fadeRadius;
+  float hasGrid;
 };
 
 // How much of a layer lies below height z: an exponential of height 'size', or a slab that thick.
@@ -86,10 +92,10 @@ vec2 inBox(vec3 box, vec3 eye, vec3 direction) {
   return vec2(max(max(low.x, low.y), max(low.z, 0.0)), min(min(high.x, high.y), high.z));
 }
 
-vec4 readMap(sampler2D map, vec2 place, float extent) {
+vec4 readMap(sampler2D map, vec2 place, float extent, float level) {
   vec2 uv = (place + extent) / (2.0 * extent);
   float inside = step(0.0, uv.x) * step(0.0, uv.y) * step(uv.x, 1.0) * step(uv.y, 1.0);
-  return texture2D(map, uv) * inside;
+  return textureLod(map, uv, level) * inside;
 }
 
 vec3 roundLight(sampler2D table, vec3 point, vec2 reach) {
@@ -98,7 +104,7 @@ vec3 roundLight(sampler2D table, vec3 point, vec2 reach) {
   return exp(texture2D(table, uv).rgb);
 }
 
-vec3 trace(Body body, sampler2D disc, sampler2D young, sampler2D table, inout vec3 through) {
+vec3 trace(Body body, highp sampler3D density, sampler2D disc, sampler2D young, sampler2D table, inout vec3 through) {
   vec2 span = inBox(body.box, body.eye, body.direction);
   vec3 light = vec3(0.0);
   if (span.y <= span.x) return light;
@@ -107,27 +113,42 @@ vec3 trace(Body body, sampler2D disc, sampler2D young, sampler2D table, inout ve
   float to = asinh((span.y - middle) / body.focus);
   // A little different along each pixel's ray, so steps do not show as bands.
   float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+  // For long, grazing rays low-pass the maps over a fraction of each step.
+  // Otherwise a single dark texel can eclipse an entire piece of the arm.
+  float footprint = (span.y-span.x) * length(body.direction.xy) / float(raySteps);
+  float level = body.layers.w > 0.5 ? 0.0 : clamp(log2(max(1.0, footprint * 7.0)),0.0,2.0);
   float t0 = span.x;
   for (int index = 0; index < ${String(STEPS)}; index++) {
-    float t1 = index == ${String(STEPS)} - 1 ? span.y
-      : middle + body.focus * sinh(from + (to - from) * float(index + 1) / float(${String(STEPS)}));
+    if (index >= raySteps) break;
+    float t1 = index == raySteps - 1 ? span.y
+      : middle + body.focus * sinh(from + (to - from) * float(index + 1) / float(raySteps));
     float len = t1 - t0;
-    float at = t0 + jitter * len;
+    float at = t0 + fract(jitter + 0.618034 * float(index)) * len;
     float z0 = body.eye.z + body.direction.z * t0;
     float z1 = body.eye.z + body.direction.z * t1;
     vec3 emitted = vec3(0.0);
     float depth = 0.0;
-    if (body.hasDisc > 0.5) {
-      // The disc read where the ray crosses its plane, or the end nearer it.
-      float onDisc = abs(z1 - z0) < 1e-3 ? at : clamp(-body.eye.z / body.direction.z, t0, t1);
+    if (body.hasGrid > 0.5 && raySteps <= 48) {
+      // Decode the worker's voxel averages in linear light, per kpc.
+      vec3 uvw = 0.5 + 0.5 * (body.eye + body.direction * at) / body.box;
+      vec4 voxel = texture(density, uvw);
+      emitted = 4.0 * voxel.rgb * voxel.rgb * len;
+      depth = 32.0 * voxel.a * voxel.a * len;
+    } else if (body.hasDisc > 0.5) {
+      // Only the Sombrero’s very thin slab needs a plane crossing.
+      float onDisc = body.layers.w < 0.5 || abs(z1 - z0) < 1e-3 ? at : clamp(-body.eye.z / body.direction.z, t0, t1);
       vec2 place = body.eye.xy + body.direction.xy * onDisc;
-      vec4 old = readMap(disc, place, body.extent);
-      vec3 fresh = readMap(young, place, body.extent).rgb;
-      emitted += old.rgb * crossed(z0, z1, len, body.layers.x, 0.0)
-        + fresh * crossed(z0, z1, len, body.layers.y, 0.0);
-      depth = old.a * crossed(z0, z1, len, body.layers.z, body.layers.w);
+      vec4 old = readMap(disc, place, body.extent,level);
+      vec4 fresh = readMap(young, place, body.extent,level);
+      float bend = fresh.a;
+      emitted += old.rgb * crossed(z0 - 0.5*bend, z1 - 0.5*bend, len, body.layers.x, 0.0)
+        + fresh.rgb * crossed(z0 - bend, z1 - bend, len, body.layers.y, 0.0);
+      depth = old.a * crossed(z0 - bend, z1 - bend, len, body.layers.z, body.layers.w);
     }
     if (body.hasRound > 0.5) emitted += roundLight(table, body.eye + body.direction * at, body.roundReach) * len;
+    if (body.fadeRadius > 0.0) {
+      emitted *= 1.0-smoothstep(body.fadeRadius-3.0,body.fadeRadius,length(body.eye+body.direction*at));
+    }
     vec3 tau = depth * body.reddening;
     // Light given off through the piece, each bit dimmed by the dust after it in the piece.
     vec3 escape = mix(1.0 - 0.5 * tau, (1.0 - exp(-tau)) / max(tau, vec3(1e-6)), step(vec3(1e-6), tau));
@@ -135,6 +156,9 @@ vec3 trace(Body body, sampler2D disc, sampler2D young, sampler2D table, inout ve
     through *= exp(-tau);
     t0 = t1;
   }
+  // Keep detail in the core as longer paths through M51 increase surface brightness.
+  if (body.hasGrid > 0.5)
+    light *= mix(0.54,1.0,smoothstep(0.0,0.74,abs(body.direction.z)));
   return light;
 }
 

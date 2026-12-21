@@ -167,6 +167,13 @@ test('zooming to a nearby galaxy turns round its picture in space @mobile', asyn
   // Its picture is some 78,000 light-years across: about 130,000 off.
   await expect.poll(distance).toBeLessThan(5e14);
   await expect(globe).toHaveAttribute('data-body-volume', 'm51', { timeout: 20_000 });
+  const angles = page.getByRole('group', { name: 'Whirlpool views' });
+  const latitude = () => Number(params().get('cam')?.split(',')[0]);
+  await angles.getByRole('button', { name: 'Edge-on' }).click();
+  await expect.poll(latitude).toBeCloseTo(-57.09, 1);
+  await angles.getByRole('button', { name: 'From Earth' }).click();
+  await expect.poll(latitude).toBeCloseTo(-47.21, 1);
+  await expect(globe).toHaveAttribute('data-body-volume', 'm51');
   // Its card says how each part of what is on screen is known; a tap tells how.
   const chips = page.getByRole('region', { name: 'How each part of Whirlpool (M51) is known' });
   const look = chips.getByRole('button', { name: 'Look · Seen' });
@@ -174,6 +181,8 @@ test('zooming to a nearby galaxy turns round its picture in space @mobile', asyn
   await expect(look).toHaveAttribute('aria-expanded', 'true');
   await expect(chips).toContainText('Look: Seen, imaged, or measured directly.');
   await expect(chips.getByRole('button', { name: 'Shape · Modelled' })).toBeVisible();
+  await chips.getByRole('button', { name: 'Shape of the arms · Imagined' }).click();
+  await expect(chips).toContainText('Their heights and bends are illustrative');
   await page.goBack();
   await expect.poll(() => params().has('close')).toBe(false);
   await expect(globe).not.toHaveAttribute('data-body-volume');
