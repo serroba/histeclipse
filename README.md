@@ -48,6 +48,8 @@ Each merge to `main` builds the site with its commit SHA stamped into a `<meta n
 
 Each pull request has a [Pages storage report](docs/scientific-providers.md#reading-the-pr-storage-report) showing the proposed upload, growth from base and remaining budget.
 
+Check the [daily bandwidth report](https://github.com/serroba/histeclipse/actions/workflows/bandwidth.yml) for mobile startup, terrain and cosmic web transfers across all three projects. The [bandwidth guide](docs/scientific-providers.md#bandwidth-monitoring) explains how to check real demand and cache hits separately.
+
 The [publishing guide](docs/scientific-providers.md#choosing-where-data-lives) explains where to put new datasets, how to measure the Pages upload and how to recover debug maps for a deployment. [#1996](https://github.com/serroba/histeclipse/issues/1996) tracks the storage plan. Before rebuilding ocean or terrain maps, read the [Earth handoff](docs/scientific-providers.md#earth-handoff). NOAA monthly sea surface anomalies and IAP currents are served independently. [Terrain](docs/scientific-providers.md#terrain) loads fine tiles from Histeclipse Earth and keeps both coarser maps here. The IAP ocean temperature series is awaiting a separate rights check.
 
 ## Data pipeline

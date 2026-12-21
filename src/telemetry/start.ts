@@ -1,6 +1,7 @@
 import { trace } from '@opentelemetry/api';
 
 import { cachedViewAttributes, probeGpu } from './attributes';
+import { bandwidthAttributes } from './bandwidth';
 import type { TelemetryConfig } from './config';
 import { fetchEdgeAttributes } from './edge';
 import { startLongFrames } from './frameWatch';
@@ -48,7 +49,12 @@ export async function startTelemetry(config: TelemetryConfig): Promise<void> {
     instrumentations: [
       getWebAutoInstrumentations({
         '@opentelemetry/instrumentation-document-load': {},
-        '@opentelemetry/instrumentation-fetch': { ignoreUrls },
+        '@opentelemetry/instrumentation-fetch': {
+          ignoreUrls,
+          applyCustomAttributesOnSpan(span, _request, result) {
+            if (result instanceof Response) span.setAttributes(bandwidthAttributes(result));
+          },
+        },
         '@opentelemetry/instrumentation-xml-http-request': { ignoreUrls },
         // Clicks only: pointer and wheel events on the globe would be a span per frame.
         '@opentelemetry/instrumentation-user-interaction': { eventNames: ['click'] },

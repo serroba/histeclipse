@@ -20,6 +20,8 @@ Start with [#1996](https://github.com/serroba/histeclipse/issues/1996) and the [
 
 Read [the publishing guide](docs/scientific-providers.md#choosing-where-data-lives) and [#1996](https://github.com/serroba/histeclipse/issues/1996). Check the [automatic PR storage report](docs/scientific-providers.md#reading-the-pr-storage-report) in the **Visual comparison** run summary. Explain significant growth and remaining capacity in the PR. The viewer warns above 700 MB and fails above 800 MB. Check both provider reports in their **Verify and publish** summaries. Keep the formatter and tests aligned in all three projects. Never raise a cap to make a PR pass. Review additions over 10 MB and growing collections for independent publication before committing binaries. Keep raw inputs in the archive and ordinary Earth startup independent of remote providers.
 
+**Before expanding traffic**, check [Bandwidth](https://github.com/serroba/histeclipse/actions/workflows/bandwidth.yml) and the [30-day review](docs/scientific-providers.md#bandwidth-monitoring). Report measured bytes, missing coverage and forecast per site. Keep ordinary startup free of provider requests. Investigate failed samples or projected usage at 75 GB before increasing traffic. Cloudflare sees the viewer only. Recheck the monitor after changing pins or loading behavior.
+
 Run `pnpm check:bodies` before moving the build's debug maps. Use the [Pages size check](docs/scientific-providers.md#measuring-the-published-site) on the actual upload. Keep the budget in place when a change exceeds it.
 
 ## Investigating CI performance
