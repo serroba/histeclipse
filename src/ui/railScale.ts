@@ -91,8 +91,13 @@ const KUIPER_BELT_KM = 3_750_000 * EARTH_RADIUS_KM;
  * turns about the body in focus, and the Galaxy's far edge lies some 76,000 light-years beyond
  * it, past the centre 26,600 light-years away, which the view's height must take in.
  */
-export function milkyWayDistance(body: Body): number {
+function milkyWayDistance(body: Body): number {
   return 3.6e14 / BODY_RADIUS[body];
+}
+
+/** Allow for camera roundoff when a glide finishes at the Milky Way stop. */
+export function atMilkyWayOrBeyond(body: Body, distance: number): boolean {
+  return distance >= milkyWayDistance(body) * (1 - 1e-12);
 }
 
 // The virtual camera must stand well beyond the horizon to frame it. At this stop give the

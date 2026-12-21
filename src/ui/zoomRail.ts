@@ -10,6 +10,7 @@ import { nearestDistance, type Body } from '../state/viewState';
 import { element } from './dom';
 import { markTerm } from './terms';
 import {
+  atMilkyWayOrBeyond,
   distanceAt,
   distanceMeaning,
   distanceText,
@@ -134,7 +135,7 @@ export function createZoomRail(
   let drag: { scale: typeof stops.scale; moved: boolean } | undefined;
   function syncSlider() {
     if (drag) return;
-    root.toggleAttribute('data-galaxies', shown >= scale.galaxy);
+    root.toggleAttribute('data-galaxies', atMilkyWayOrBeyond(scale.body, shown));
     const trackPosition = stops.scale.toTrack(railPosition(shown, scale));
     slider.value = String(Math.round(trackPosition * 1000));
   }
@@ -182,6 +183,7 @@ export function createZoomRail(
     const { height } = track.getBoundingClientRect();
     root.style.top = `${String(top)}px`;
     root.style.justifyContent = 'flex-start';
+    zoom.style.marginTop = '0';
     zoom.style.flex = 'none';
     track.style.flex = `0 0 ${String(height)}px`;
   });
@@ -192,6 +194,7 @@ export function createZoomRail(
     drag = undefined;
     root.style.top = '';
     root.style.justifyContent = '';
+    zoom.style.marginTop = '';
     zoom.style.flex = '';
     track.style.flex = '';
     syncSlider();
@@ -233,7 +236,10 @@ export function createZoomRail(
       zooming = view !== null;
       onCraft = view?.craft === true;
       sync();
-      if (view === null) return;
+      if (view === null) {
+        root.removeAttribute('data-galaxies');
+        return;
+      }
       home.hidden = view.body === 'earth' && !onCraft;
       inside.hidden = !home.hidden || view.distance > SURFACE_APPROACH;
       if (view.body !== scale.body || view.near !== scale.near) {

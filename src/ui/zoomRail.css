@@ -214,10 +214,74 @@
   color: var(--ink);
 }
 
+/* Split spare room around the controls, keeping the reading at the map's bottom edge. */
+.zoom-rail[data-galaxies] .zoom-parts,
+.zoom-rail[data-galaxies] .zoom-readout {
+  margin-top: auto;
+}
+
+/* Wide screens leave room beside the centred cosmic player. */
+@media (min-width: 1200px) {
+  .zoom-rail[data-galaxies] .zoom-readout {
+    position: relative;
+    top: calc(var(--free-bottom, 0px) - 4px - env(safe-area-inset-bottom));
+    max-width: calc(50vw - 380px);
+    white-space: normal;
+    text-align: right;
+  }
+}
+
 .zoom-readout {
   color: var(--ink-muted);
   font-size: 11px;
   white-space: nowrap;
+}
+
+/* Keep the destinations for the trip back, but only the Galaxy layer shortcut. */
+.zoom-rail[data-galaxies] .rail-icons > button,
+.zoom-rail[data-galaxies] .rail-layer-group:not(:has([data-layer='milkyWay'])),
+.zoom-rail[data-galaxies] .rail-layer:not([data-layer='milkyWay']) {
+  display: none;
+}
+
+.zoom-rail[data-galaxies] .rail-layer-group {
+  padding-top: 0;
+  border: none;
+}
+
+.zoom-rail[data-galaxies] .rail-icons[data-layered] {
+  min-height: min(40px, 20%);
+}
+
+/* A continuous backing keeps the names legible across dense survey points. */
+.zoom-rail[data-galaxies] .zoom-track::before {
+  position: absolute;
+  inset: -14px -4px -14px auto;
+  width: 182px;
+  border-radius: 14px;
+  background: rgb(7 13 27 / 88%);
+  pointer-events: none;
+  content: '';
+}
+
+.zoom-rail[data-galaxies] .zoom-stop {
+  color: #dce7ff;
+  text-shadow: none;
+}
+
+.zoom-rail[data-galaxies] .zoom-stop:is(:hover, [aria-pressed='true']) {
+  background: #294475;
+  color: white;
+}
+
+.zoom-rail[data-galaxies] .zoom-readout,
+.zoom-rail[data-galaxies] .rail-icons button[data-name]::before {
+  padding: 5px 8px;
+  border-radius: 10px;
+  background: rgb(7 13 27 / 92%);
+  color: #dce7ff;
+  font-size: 12px;
+  line-height: 1.3;
 }
 
 /* On a phone the rail is shorter, and leaves the panels their room. */
@@ -231,8 +295,14 @@
     flex-basis: 210px;
   }
 
-  .zoom-rail[data-galaxies] .rail-icons[data-layered] {
-    min-height: min(56px, 20%);
+  .zoom-rail[data-galaxies] .zoom-track::before {
+    width: 136px;
+  }
+
+  .zoom-rail[data-galaxies] .zoom-readout {
+    max-width: 136px;
+    padding: 2px 5px;
+    line-height: 1.15;
   }
 
   /* Leave room to the left for the galaxy survey controls. */
