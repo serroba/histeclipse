@@ -14,9 +14,10 @@ import {
   ClampToEdgeWrapping,
   CustomBlending,
   DataTexture,
-  DataUtils,
+  Data3DTexture,
   HalfFloatType,
   LinearFilter,
+  LinearMipmapLinearFilter,
   Mesh,
   NoBlending,
   OneFactor,
@@ -24,88 +25,45 @@ import {
   RGBAFormat,
   Scene,
   ShaderMaterial,
-  type Texture,
-  WebGLRenderTarget,
 } from 'three';
 import { nth, type Triple } from '../../closeUp/gaussians';
 import { cross, dot, MLY_PER_KPC, toFrame } from '../../closeUp/pictureSpace';
-import { roundTable, type BodyVolume, type FaceMap, type Frame } from '../../closeUp/volume';
+import type { Frame } from '../../closeUp/volume';
+import type { PreparedBody, TextureMap } from './volumeMaps';
 import type { Projection } from '../../globe/galaxyProjection';
 import type { LayerHost } from '../../globe/layerHost';
 import { compositeShader, fragmentShader, vertexShader } from './volumeShader';
+import { volumeDetail } from './volumeDetail';
 
-/** Most pixels the bodies are traced at: they are soft, so a smaller picture scaled up loses
- * little, and a phone keeps its frame rate. */
-const MOST_PIXELS = 400_000;
-/** Texels a side of a rounder part's table. */
-const ROUND_SIZE = 96;
-
-/** A texture of `values`, `channels` a texel (1 or 3, or 4 as they are), as half floats. */
-function halfTexture(
-  size: number,
-  values: Float32Array,
-  channels: number,
-  extra?: Float32Array,
-): DataTexture {
-  const data = new Uint16Array(size * size * 4);
-  for (let texel = 0; texel < size * size; texel++) {
-    for (let c = 0; c < 3; c++)
-      data[texel * 4 + c] = DataUtils.toHalfFloat(nth(values, texel * channels + c));
-    const fourth =
-      extra !== undefined ? nth(extra, texel) : channels === 4 ? nth(values, texel * 4 + 3) : 0;
-    data[texel * 4 + 3] = DataUtils.toHalfFloat(fourth);
-  }
+function textureOf(map: TextureMap | null) {
+  const { data, size } = map ?? { data: new Uint16Array(4), size: 1 };
   const texture = new DataTexture(data, size, size, RGBAFormat, HalfFloatType);
   texture.magFilter = LinearFilter;
-  texture.minFilter = LinearFilter;
+  if (map?.levels) texture.mipmaps = map.levels;
+  texture.minFilter = map?.levels ? LinearMipmapLinearFilter : LinearFilter;
   texture.wrapS = ClampToEdgeWrapping;
   texture.wrapT = ClampToEdgeWrapping;
   texture.needsUpdate = true;
   return texture;
 }
 
-const empty = (): DataTexture => halfTexture(1, new Float32Array(4), 4);
-
-/** A body's textures and fixed numbers for the shader. */
-interface Loaded {
-  readonly body: BodyVolume;
-  readonly disc: DataTexture;
-  readonly young: DataTexture;
-  readonly round: DataTexture;
-  readonly roundReach: readonly [number, number];
-}
-
-/** The disc's map for the GPU: its older stars' light, and its dust in the fourth channel; either
- * may be missing, as the Sombrero has dust but no disc of stars mapped. */
-function discTexture(old: FaceMap | null, dust: FaceMap | null): DataTexture {
-  const face = old ?? dust;
-  if (face === null) return empty();
-  const light = old?.values ?? new Float32Array(face.size * face.size * 3);
-  return halfTexture(face.size, light, old?.channels ?? 3, dust?.values);
-}
-
-/** The map that sets where a body's disc texels lie, if it has one. */
-export const discMap = (body: BodyVolume): FaceMap | null => body.old ?? body.dust;
-
-function load(body: BodyVolume): Loaded {
-  const map = (face: FaceMap | null) =>
-    face === null ? empty() : halfTexture(face.size, face.values, face.channels);
-  const roundReach = [Math.hypot(body.box[0], body.box[1]), body.box[2]] as const;
+function load(body: PreparedBody) {
+  const { grid } = body;
+  const density = grid
+    ? new Data3DTexture(grid.data, grid.size, grid.size, grid.slices)
+    : new Data3DTexture(new Uint8Array(4), 1, 1, 1);
+  density.magFilter = LinearFilter;
+  density.minFilter = LinearFilter;
+  density.needsUpdate = true;
   return {
     body,
-    disc: discTexture(body.old, body.dust),
-    young: map(body.young),
-    round:
-      body.round.length === 0
-        ? empty()
-        : halfTexture(
-            ROUND_SIZE,
-            roundTable(body.round, ROUND_SIZE, roundReach[0], roundReach[1]),
-            4,
-          ),
-    roundReach,
+    density,
+    disc: textureOf(body.disc),
+    young: textureOf(body.young),
+    round: textureOf(body.round),
   };
 }
+type Loaded = ReturnType<typeof load>;
 
 /**
  * Where the camera is in `frame` (kpc), and the 3×3 matrix (column by column) that takes a
@@ -137,7 +95,10 @@ export function rays(
 }
 
 function bodyUniforms(count: number) {
-  const uniforms: Record<string, { value: unknown }> = { fade: { value: 0 } };
+  const uniforms: Record<string, { value: unknown }> = {
+    fade: { value: 0 },
+    raySteps: { value: 48 },
+  };
   for (let index = 0; index < count; index++)
     for (const name of [
       'eye',
@@ -148,9 +109,12 @@ function bodyUniforms(count: number) {
       'young',
       'extent',
       'hasDisc',
+      'density',
+      'hasGrid',
       'round',
       'roundReach',
       'hasRound',
+      'fadeRadius',
       'layers',
       'reddening',
     ])
@@ -177,14 +141,17 @@ function setBody(
   set('box', body.box);
   set('focus', body.focus);
   set('disc', loaded.disc);
+  set('density', loaded.density);
+  set('hasGrid', body.grid ? 1 : 0);
   set('young', loaded.young);
-  set('extent', discMap(body)?.extent ?? 1);
-  set('hasDisc', discMap(body) === null ? 0 : 1);
+  set('extent', body.extent);
+  set('hasDisc', body.disc === null ? 0 : 1);
   set('round', loaded.round);
-  set('roundReach', loaded.roundReach);
-  set('hasRound', body.round.length === 0 ? 0 : 1);
-  const height = (profile: BodyVolume['layers']['old']) =>
+  set('roundReach', [Math.hypot(body.box[0], body.box[1]), body.box[2]]);
+  set('hasRound', body.round === null ? 0 : 1);
+  const height = (profile: PreparedBody['layers']['old']) =>
     profile.kind === 'slab' ? profile.thickness : profile.height;
+  set('fadeRadius', body.fadeRadius ?? 0);
   set('layers', [
     height(body.layers.old),
     height(body.layers.young),
@@ -206,12 +173,12 @@ const quadGeometry = () => {
 
 export interface VolumePass {
   /** Draws `bodies` over this frame as `view` sees them, faded by `weight`. */
-  draw(view: Projection, bodies: readonly BodyVolume[], weight: number): void;
+  draw(view: Projection, bodies: readonly PreparedBody[], weight: number): void;
   dispose(): void;
 }
 
 /** How far a body is from the camera, Mly. */
-const away = (body: BodyVolume, view: Projection) =>
+const away = (body: PreparedBody, view: Projection) =>
   Math.hypot(
     body.frame.centre[0] - view.eye.x,
     body.frame.centre[1] - view.eye.y,
@@ -219,11 +186,11 @@ const away = (body: BodyVolume, view: Projection) =>
   );
 
 /** Lays the traced image over the frame. */
-function compositeMaterial(image: Texture): ShaderMaterial {
+function compositeMaterial(): ShaderMaterial {
   return new ShaderMaterial({
     vertexShader,
     fragmentShader: compositeShader,
-    uniforms: { image: { value: image } },
+    uniforms: { image: { value: null } },
     transparent: true,
     depthTest: false,
     depthWrite: false,
@@ -237,67 +204,65 @@ function compositeMaterial(image: Texture): ShaderMaterial {
   });
 }
 
+function tracingMaterial(count: number) {
+  return new ShaderMaterial({
+    vertexShader,
+    fragmentShader: fragmentShader(count),
+    uniforms: bodyUniforms(count),
+    depthTest: false,
+    depthWrite: false,
+    blending: NoBlending,
+  });
+}
+
 export function volumePass(
-  host: Pick<LayerHost, 'drawOver' | 'renderToTexture' | 'container'>,
+  host: Pick<LayerHost, 'drawOver' | 'renderToTexture' | 'container' | 'requestRender'>,
 ): VolumePass {
   const camera = new Camera();
   const geometry = quadGeometry();
-  const target = new WebGLRenderTarget(1, 1, { depthBuffer: false });
-  target.texture.magFilter = LinearFilter;
-  target.texture.minFilter = LinearFilter;
+  const detail = volumeDetail(() => {
+    host.requestRender();
+  });
   const traced = new Scene();
   const shown = new Scene();
-  const composite = compositeMaterial(target.texture);
+  const composite = compositeMaterial();
   const quad = new Mesh(geometry, composite);
   quad.frustumCulled = false;
   shown.add(quad);
-  let held: readonly BodyVolume[] = [];
+  let held: readonly PreparedBody[] = [];
   let loaded: Loaded[] = [];
   let material: ShaderMaterial | null = null;
   let mesh: Mesh | null = null;
 
   function release() {
-    for (const { disc, young, round } of loaded)
-      for (const texture of [disc, young, round]) texture.dispose();
+    detail.reset();
+    for (const { disc, young, round, density } of loaded)
+      for (const texture of [disc, young, round, density]) texture.dispose();
     loaded = [];
     if (mesh !== null) traced.remove(mesh);
     material?.dispose();
     material = null;
   }
 
-  function hold(bodies: readonly BodyVolume[]) {
+  function hold(bodies: readonly PreparedBody[]) {
     if (bodies === held) return;
     release();
     held = bodies;
     loaded = bodies.map(load);
-    material = new ShaderMaterial({
-      vertexShader,
-      fragmentShader: fragmentShader(bodies.length),
-      uniforms: bodyUniforms(bodies.length),
-      depthTest: false,
-      depthWrite: false,
-      blending: NoBlending,
-    });
+    material = tracingMaterial(bodies.length);
     mesh = new Mesh(geometry, material);
     mesh.frustumCulled = false;
     traced.add(mesh);
   }
 
-  function size() {
-    const { clientWidth, clientHeight } = host.container;
-    const ratio = Math.min(2, globalThis.devicePixelRatio || 1);
-    const pixels = clientWidth * clientHeight * ratio * ratio;
-    const share = ratio * Math.min(1, Math.sqrt(MOST_PIXELS / Math.max(1, pixels)));
-    return [
-      Math.max(1, Math.round(clientWidth * share)),
-      Math.max(1, Math.round(clientHeight * share)),
-    ] as const;
-  }
-
   return {
     draw(view, bodies, weight) {
+      if (weight <= 0) {
+        detail.reset();
+        return;
+      }
       hold(bodies);
-      if (material === null || weight <= 0) return;
+      if (material === null) return;
       const uniforms = material.uniforms as Record<string, { value: unknown }>;
       const farFirst = loaded.slice().sort((a, b) => away(b.body, view) - away(a.body, view));
       farFirst.forEach((body, index) => {
@@ -305,14 +270,23 @@ export function volumePass(
       });
       const fade = uniforms['fade'];
       if (fade !== undefined) fade.value = weight;
-      const [width, height] = size();
-      if (target.width !== width || target.height !== height) target.setSize(width, height);
-      host.renderToTexture(target, traced, camera);
+      const image = detail.draw(
+        view,
+        weight,
+        bodies.some((body) => body.id === 'm51'),
+        (target, steps) => {
+          const count = uniforms['raySteps'];
+          if (count) count.value = steps;
+          host.renderToTexture(target, traced, camera);
+        },
+      );
+      const sampler = composite.uniforms['image'];
+      if (sampler) sampler.value = image;
       host.drawOver(shown, camera);
     },
     dispose() {
       release();
-      target.dispose();
+      detail.dispose();
       geometry.dispose();
       composite.dispose();
       traced.clear();
@@ -322,6 +296,6 @@ export function volumePass(
 }
 
 /** How many kpc a body's box reaches from its centre, in Mly: for sizing it on screen. */
-export function bodyReachMly(body: BodyVolume): number {
+export function bodyReachMly(body: PreparedBody): number {
   return Math.hypot(...body.box) * MLY_PER_KPC;
 }

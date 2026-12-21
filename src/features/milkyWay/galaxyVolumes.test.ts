@@ -196,6 +196,13 @@ describe('the Whirlpool from its picture', () => {
     );
     expect(whirlpoolBody.dust?.values.some((value) => value > 0)).toBe(true);
     expect(whirlpoolBody.round.length).toBeGreaterThan(0);
+    expect(companion.old?.values.some((v) => v > 0)).toBe(true);
+    expect(companion.fadeRadius).toBe(7);
+    const bends = whirlpoolBody.bumps?.values;
+    expect(bends?.some((v) => v > 0.1)).toBe(true);
+    expect(bends?.some((v) => v < -0.1)).toBe(true);
+    expect(bends?.every((v) => Math.abs(v) <= 0.65)).toBe(true);
+    expect(bends?.[320 * 640 + 320]).toBeCloseTo(0);
     expect(likeness(bodies, picture, place, 3)).toBeGreaterThan(0.9);
   }, 60_000);
 });

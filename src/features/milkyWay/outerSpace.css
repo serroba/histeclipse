@@ -116,6 +116,28 @@
   gap: 6px;
 }
 
+.whirlpool-angles[hidden],
+.whirlpool-angles:not([hidden]) ~ .sky-actions > button:first-child,
+[data-body-volume='m51'] .outside-name.selected {
+  display: none;
+}
+
+.sky-notes .whirlpool-angles button {
+  padding-inline: 3px;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+@media (orientation: landscape) and (height <= 500px) {
+  .sky-notes:has(.whirlpool-angles:not([hidden])) {
+    max-height: 164px;
+  }
+
+  .sky-nearby[open]:has(.whirlpool-angles:not([hidden])) {
+    width: clamp(240px, 32vw, 284px);
+  }
+}
+
 .sky-notes select,
 .sky-notes button {
   color: inherit;
@@ -257,4 +279,27 @@
 
 .outside-name.our-galaxy {
   background: rgb(7 13 27 / 72%);
+}
+
+/* Leave the companion visible above the arms on short screens. The home mark and
+   four 44px controls still fit in one row with less space between them. */
+@media (orientation: landscape) and (height <= 500px) and (width <= 760px) {
+  :where([id='app']:has(.globe[data-body-volume='m51'])) .hud[data-fold='folded'] {
+    left: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 236px;
+    padding-inline: 8px;
+  }
+
+  :where([id='app']:has(.globe[data-body-volume='m51'])) .hud[data-fold='folded'] .hud-tools {
+    position: static;
+    gap: 2px;
+  }
+
+  .sky-notes:has(.whirlpool-angles:not([hidden])) {
+    max-height: 110px;
+  }
 }

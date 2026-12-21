@@ -1,7 +1,7 @@
 /**
  * Nearby galaxies in 3D (#2038): the Whirlpool and the Sombrero built, in the browser, from the
  * Hubble pictures already shown, by the recipes their radiative-transfer models use, scaled to
- * this site's distances. Each number here is the paper's; `bodyModels.ts` says how each
+ * this site's distances. The large-scale profiles follow the papers; `bodyModels.ts` says how each
  * part is known.
  *
  * - The Whirlpool (M51), as Nersesian et al. (2020) model it: its picture turned face on by its
@@ -40,6 +40,8 @@ import {
   skyView,
 } from '../../closeUp/roundLight';
 import { readMap, type BodyVolume, type FaceMap, type Profile } from '../../closeUp/volume';
+
+import { whirlpoolDepth } from './whirlpoolDepth';
 
 const DEG = Math.PI / 180;
 
@@ -183,7 +185,7 @@ export async function whirlpool(
     box: [16, 16, 3],
     focus: 0.4,
   };
-  return [behind, front];
+  return whirlpoolDepth(picture, place, disc, front, behind, WHIRLPOOL.youngHeight * scale);
 }
 
 /** A map's values, each times `by`. */

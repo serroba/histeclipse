@@ -1,7 +1,7 @@
 /**
  * A nearby galaxy's 3D body built from its picture (#2038), in a worker of its own
  * (`galaxyBuild.worker.ts`) so that the page keeps drawing: the build takes about two seconds
- * on a desktop, longer on a phone. The page decodes the picture and hands over its pixels;
+ * on a desktop, longer on a phone. Pixels come from the worker canvas or the page;
  * the worker reads them as light, builds the bodies by the galaxy's recipe
  * (`galaxyVolumes.ts`), and hands back their maps' buffers rather than copies.
  *
@@ -9,7 +9,7 @@
  */
 
 import { linearPicture, type PicturePlace } from '../../closeUp/pictureSpace';
-import type { BodyVolume } from '../../closeUp/volume';
+import { prepareBody, type PreparedBody } from './volumeMaps';
 import { sombrero, whirlpool, type GalaxyPlace } from './galaxyVolumes';
 
 /** A picture's pixels as a canvas gives them: sRGB bytes, RGBA, row by row from the top. */
@@ -34,15 +34,23 @@ export interface BuildRequest {
   readonly galaxy: GalaxyPlace;
 }
 
+export type WorkerRequest =
+  BuildRequest | (Omit<BuildRequest, 'pixels'> & { readonly url: string });
+
 /** What a build gives back: the bodies, or why there are none. */
-export type BuildReply = { readonly bodies: readonly BodyVolume[] } | { readonly error: string };
+export type BuildReply = { readonly bodies: readonly PreparedBody[] } | { readonly error: string };
 
 /** The buffers behind `bodies`' maps, each once, to hand over rather than copy. */
-export function buffersOf(bodies: readonly BodyVolume[]): ArrayBuffer[] {
+export function buffersOf(bodies: readonly PreparedBody[]): ArrayBuffer[] {
   const buffers = new Set<ArrayBuffer>();
-  for (const { old, young, dust } of bodies)
-    for (const map of [old, young, dust])
-      if (map !== null) buffers.add(map.values.buffer as ArrayBuffer);
+  for (const { disc, young, round, grid } of bodies) {
+    if (grid) buffers.add(grid.data.buffer);
+    for (const map of [disc, young, round])
+      if (map !== null) {
+        buffers.add(map.data.buffer);
+        for (const level of map.levels ?? []) buffers.add(level.data.buffer);
+      }
+  }
   return [...buffers];
 }
 
@@ -59,7 +67,7 @@ export async function answer(
   try {
     const { width, height, rgba } = request.pixels;
     const picture = linearPicture(rgba, width, height);
-    const bodies = await recipe(picture, request.place, request.galaxy, noPause);
+    const bodies = (await recipe(picture, request.place, request.galaxy, noPause)).map(prepareBody);
     return { reply: { bodies }, transfer: buffersOf(bodies) };
   } catch (error) {
     return { reply: { error: String(error) }, transfer: [] };

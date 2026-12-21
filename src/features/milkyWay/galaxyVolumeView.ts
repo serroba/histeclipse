@@ -7,11 +7,11 @@
  */
 
 import type { PicturePlace } from '../../closeUp/pictureSpace';
-import type { BodyVolume } from '../../closeUp/volume';
+import type { PreparedBody } from './volumeMaps';
 import type { Projection } from '../../globe/galaxyProjection';
 import type { LayerHost } from '../../globe/layerHost';
 import { builtFromPicture } from './bodyModels';
-import type { BuildReply, BuildRequest, Pixels } from './galaxyBuild';
+import type { BuildReply, WorkerRequest, Pixels } from './galaxyBuild';
 import type { GalaxyPlace } from './galaxyVolumes';
 import type { Neighbour } from './neighbours';
 import { pictureWeight, type PlacedPicture } from './pictureInSpace';
@@ -37,7 +37,7 @@ export async function picturePixels(url: string): Promise<Pixels> {
 }
 
 /** Builds a nearby galaxy's bodies from its picture. */
-export type Build = (request: BuildRequest) => Promise<readonly BodyVolume[]>;
+export type Build = (request: WorkerRequest) => Promise<readonly PreparedBody[]>;
 
 /** The build's worker, a module as Vite bundles it. */
 const startWorker = (): Worker =>
@@ -62,7 +62,7 @@ export function workerBuild(start: () => Worker = startWorker): Build {
         worker.terminate();
         reject(new Error('The build’s worker failed'));
       });
-      worker.postMessage(request, [request.pixels.rgba.buffer]);
+      worker.postMessage(request, 'pixels' in request ? [request.pixels.rgba.buffer] : []);
     });
 }
 
@@ -77,7 +77,7 @@ export type BodiesOf = (
   galaxy: GalaxyPlace & { readonly id: string },
   url: string,
   placed: PlacedPicture,
-) => readonly BodyVolume[] | null;
+) => readonly PreparedBody[] | null;
 
 /** The bodies of nearby galaxies, each built from its picture the first time it is asked for;
  * `built` is called when one is ready to draw. A build that fails leaves the flat picture. */
@@ -86,20 +86,33 @@ export function galaxyBodies(
   load: LoadPicture = picturePixels,
   build: Build = workerBuild(),
 ): BodiesOf {
-  const bodies = new Map<string, readonly BodyVolume[] | 'building' | 'failed'>();
+  const bodies = new Map<string, readonly PreparedBody[] | 'building' | 'failed'>();
   async function make(
     galaxy: GalaxyPlace & { readonly id: string },
     url: string,
     placed: PlacedPicture,
   ) {
     try {
-      const pixels = await load(url);
       const { id, ra, dec, distanceMly, positionAngle } = galaxy;
       const place = placeOf(placed);
-      bodies.set(
-        id,
-        await build({ id, pixels, place, galaxy: { ra, dec, distanceMly, positionAngle } }),
-      );
+      const input = { id, place, galaxy: { ra, dec, distanceMly, positionAngle } };
+      if (
+        id === 'm51' &&
+        typeof OffscreenCanvas !== 'undefined' &&
+        typeof createImageBitmap === 'function'
+      ) {
+        const decoded = await build({ ...input, url: new URL(url, document.baseURI).href }).catch(
+          async (error: unknown) => {
+            // A browser can expose a window canvas without a working 2D worker context.
+            if (!(error instanceof Error && error.message === 'Worker decode unavailable'))
+              throw error;
+            return build({ ...input, pixels: await load(url) });
+          },
+        );
+        bodies.set(id, decoded);
+      } else {
+        bodies.set(id, await build({ ...input, pixels: await load(url) }));
+      }
       built();
     } catch {
       // Its picture stays: the flat one is still true to what is seen.
@@ -120,6 +133,7 @@ export function galaxyBodies(
 /** Draws the selected object, as a body once one is built and otherwise as its picture; gives
  * how much of it shows, from 0 to 1, for its marker to give way. */
 export interface ShownInView {
+  whirlpoolFrame(): PreparedBody['frame'] | undefined;
   draw(view: Projection, shown: Shown | null, galaxy: Neighbour | undefined): number;
   dispose(): void;
 }
@@ -134,13 +148,16 @@ export function shownInView(
 ): ShownInView {
   const pass = picturePass(host);
   const volume = volumePass(host);
+  let frame: PreparedBody['frame'] | undefined;
   return {
+    whirlpoolFrame: () => frame,
     draw(view: Projection, shown: Shown | null, galaxy: Neighbour | undefined): number {
       const { dataset } = host.container;
       const bodies =
         shown !== null && 'url' in shown && galaxy !== undefined
           ? bodiesOf(galaxy, shown.url, shown.placed)
           : null;
+      frame = bodies?.find((body) => body.id === 'm51')?.frame;
       if (shown === null || bodies === null) {
         delete dataset['bodyVolume'];
         return pass.draw(view, shown);

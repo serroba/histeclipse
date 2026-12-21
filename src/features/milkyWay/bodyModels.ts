@@ -168,7 +168,7 @@ export function famousBody(item: FamousObject): BodyModel {
  * them, and how; every other one's depth is not known.
  */
 const BUILT: Readonly<Record<string, string>> = {
-  m51: 'Built in 3D from its picture, after [Nersesian et al. (2020)](nersesian2020M51): its disc turned face on at its tilt of about 33°, its older stars thinning out over some 1,300 light-years above and below its middle and its young stars and dust over half that, its dust put where the picture darkens and reddens. How thick its arms are is not measured: each layer is as thick everywhere. NGC 5195, fitted the same way, lies behind it, some 65,000 light-years from it.',
+  m51: 'Built in 3D from its picture, after [Nersesian et al. (2020)](nersesian2020M51): its disc turned face on at its tilt of about 33°, its older stars thinning out over roughly 1,300 light-years on either side of its middle. Young stars and dust form a thinner layer. We place the companion, NGC 5195, behind the Whirlpool and assume about 65,000 light-years between their centres. This separation is uncertain.',
   m104: 'Built in 3D from its picture: its stars fitted as flattened balls of light ([Cappellari 2002](cappellari2002Mge)), each taken round its axis at its tilt of about 84°, and its dust in the rings [De Looze et al. (2012)](deLooze2012Sombrero) model, as dark as the picture’s band. Its thin bright disc of stars is not modelled yet: from above, it shows as a ball ringed by dust.',
 };
 
@@ -205,5 +205,13 @@ export function neighbourBody(item: Neighbour): BodyModel {
     neighbourTurn(item, picture, rc3),
   ];
   parts.push(picture === undefined ? GLOW : surface(picture, false));
+  if (item.id === 'm51')
+    parts.push({
+      part: 'shape',
+      of: 'the arms',
+      grade: 'imagined',
+      note: 'Hubble shows the bright star clusters and dark lanes on the sky. Their heights and bends are illustrative. Where the two galaxies overlap, we estimate which light belongs to each. The outer arms fade where the picture ends.',
+      sources: [],
+    });
   return { id: `galaxy-${item.id}`, name: item.name, parts };
 }

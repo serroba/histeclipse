@@ -1,3 +1,4 @@
+import { IDENTITY } from '../../astro/matrix';
 import { webbTarget } from '../../data/webbGalaxies';
 import { retryUniverse } from '../../data/scientificSources';
 import { type EarlyStageId, earlyGlow } from '../../deepTime/beforeLight';
@@ -173,6 +174,7 @@ function pictureInView(host: LayerHost, invalidate: () => void) {
   const inSpace = picturesOf();
   let shows = 0;
   return {
+    whirlpoolFrame: () => pass.whirlpoolFrame(),
     draw(view: Projection, key: string | null, ageGyr: number): number {
       const galaxy = NEIGHBOURS.find((g) => 'galaxy-' + g.id === key);
       const weight = pass.draw(view, ageGyr === TODAY ? inSpace(key) : null, galaxy);
@@ -246,7 +248,18 @@ function landmarks(
     select(null);
     context.camera.setCamera(cameraAlong([0, 0, 1], 240000, orientation()));
   });
-  const info = nearbyControls(nearby, select, focus);
+  const info = nearbyControls(nearby, select, focus, (view, frame) => {
+    const item = NEIGHBOURS.find((g) => g.id === 'm51');
+    if (!item) return;
+    const target = neighbourCloseTarget(item);
+    const [x, y, z] = frame.axes[1];
+    const direction = view === 'face' ? frame.axes[2] : ([-x, -y, -z] as const);
+    const camera =
+      view === 'earth'
+        ? closeCamera(host.container.clientWidth, target)
+        : cameraAlong(direction, target.standOff * 1e6, IDENTITY);
+    context.camera.setCamera(camera);
+  });
   const famous = famousSky(
     root,
     notes,
@@ -304,10 +317,6 @@ export function outerSpace(host: LayerHost, context: SpaceContext, select: Selec
       if (key !== previous) invalidate();
       previous = key;
       famous.show(key, closeUp);
-      if (!far) {
-        info(key, closeUp);
-        strip.hide();
-      }
       const viewer = far ? strip.update(key) : undefined;
       const target = viewer?.snapshot().cosmos ?? key;
       const isolated = /^desi-[0-4]-[0-2](?:-|$)/.test(target ?? '');
@@ -315,6 +324,10 @@ export function outerSpace(host: LayerHost, context: SpaceContext, select: Selec
       light.draw(view, (distance * EARTH_RADIUS_KM) / KM_PER_MLY, ageGyr);
       coverage.paint(view, distance, isolated, lit, shell);
       const pictured = picture.draw(view, key, ageGyr);
+      if (!far) {
+        strip.hide();
+        info(key, closeUp, picture.whirlpoolFrame());
+      }
       const ctx = begin(view);
       if (!ctx) return;
       coverage.draw(ctx, view, distance, isolated, ageGyr, webbTarget(key)?.id);

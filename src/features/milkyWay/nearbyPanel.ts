@@ -3,6 +3,7 @@
  * its grade chips while the camera turns round it (#2037).
  */
 
+import type { Frame } from '../../closeUp/volume';
 import { element } from '../../ui/dom';
 import { neighbourBody } from './bodyModels';
 import { gradeChips } from './gradeChips';
@@ -12,12 +13,43 @@ import { NEIGHBOURS, type Neighbour } from './neighbours';
 
 type Select = (key: string | null) => void;
 
+function angles(turn: (view: 'earth' | 'face' | 'edge', frame: Frame) => void) {
+  let current: Frame | undefined;
+  const row = element('div', {
+    class: 'sky-actions whirlpool-angles',
+    hidden: '',
+    'aria-label': 'Whirlpool views',
+    role: 'group',
+  });
+  for (const [name, label] of [
+    ['earth', 'From Earth'],
+    ['face', 'Face-on'],
+    ['edge', 'Edge-on'],
+  ] as const) {
+    const button = element('button', { type: 'button' }, label);
+    button.onclick = () => {
+      if (current) turn(name, current);
+    };
+    row.append(button);
+  }
+  return {
+    row,
+    show(frame: Frame | undefined) {
+      if (current === frame) return;
+      current = frame;
+      row.hidden = !frame;
+    },
+  };
+}
+
 /** Fills `root`; gives what shows the selection `key`, `closeUp` while the camera turns round it. */
 export function nearbyControls(
   root: HTMLElement,
   select: Select,
   focus: (item: Neighbour) => void,
-): (key: string | null, closeUp?: boolean) => void {
+  turn: (view: 'earth' | 'face' | 'edge', frame: Frame) => void,
+): (key: string | null, closeUp?: boolean, frame?: Frame) => void {
+  const views = angles(turn);
   const title = element('summary', {}, 'Nearby galaxies');
   const choices = element(
     'select',
@@ -61,6 +93,7 @@ export function nearbyControls(
     const chips = neighbourClose(item) === null ? null : gradeChips(neighbourBody(item));
     // First: in its close-up, what is on screen and how it is known matters before the way to it.
     detail.replaceChildren(
+      ...(item.id === 'm51' ? [views.row] : []),
       ...(chips === null ? [] : [chips]),
       element('div', { class: 'sky-actions' }, centre, close),
       neighbourCard(item),
@@ -71,7 +104,8 @@ export function nearbyControls(
   }
   let previous: string | null = null;
   let chips: HTMLElement | null = null;
-  return (key: string | null, closeUp = false) => {
+  return (key: string | null, closeUp = false, frame?: Frame) => {
+    views.show(closeUp ? frame : undefined);
     controls.hidden = false;
     if (key !== previous) {
       previous = key;

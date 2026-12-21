@@ -12,7 +12,8 @@ import { MLY_PER_KPC, toFrame, unit } from '../../closeUp/pictureSpace';
 import type { BodyVolume, FaceMap } from '../../closeUp/volume';
 import type { Projection } from '../../globe/galaxyProjection';
 import type { LayerHost } from '../../globe/layerHost';
-import { bodyReachMly, discMap, rays, volumePass } from './volumePass';
+import { bodyReachMly, rays, volumePass } from './volumePass';
+import { prepareBody } from './volumeMaps';
 import { fragmentShader, STEPS } from './volumeShader';
 
 const frame = (centre: Triple): BodyVolume['frame'] => ({
@@ -114,7 +115,7 @@ describe('the pass', () => {
     const container = document.createElement('div');
     Object.defineProperty(container, 'clientWidth', { value: 900 });
     Object.defineProperty(container, 'clientHeight', { value: 600 });
-    const pass = volumePass({ renderToTexture, drawOver, container });
+    const pass = volumePass({ renderToTexture, drawOver, container, requestRender: vi.fn() });
     const material = () =>
       (renderToTexture.mock.lastCall?.[1].children[0] as Mesh | undefined)?.material as
         ShaderMaterial | undefined;
@@ -126,14 +127,14 @@ describe('the pass', () => {
 
   it('draws nothing while it does not show', () => {
     const { pass, renderToTexture, drawOver } = setup();
-    pass.draw(seen, [near], 0);
+    pass.draw(seen, [prepareBody(near)], 0);
     expect(renderToTexture).not.toHaveBeenCalled();
     expect(drawOver).not.toHaveBeenCalled();
   });
 
   it('traces the bodies, farthest first, into a smaller picture, then lays it over the frame', () => {
     const { pass, renderToTexture, drawOver, material } = setup();
-    const bodies = [near, far];
+    const bodies = [near, far].map(prepareBody);
     pass.draw(seen, bodies, 0.5);
     expect(renderToTexture).toHaveBeenCalledOnce();
     expect(drawOver).toHaveBeenCalledOnce();
@@ -152,14 +153,50 @@ describe('the pass', () => {
     // The same bodies again keep their textures.
     pass.draw(seen, bodies, 1);
     expect(material()?.uniforms['disc0']?.value).toBe(disc);
-    pass.draw(seen, [body('bare', [30, 0, 0], { round: [] })], 1);
+    pass.draw(seen, [prepareBody(body('bare', [30, 0, 0], { round: [] }))], 1);
     expect(material()?.uniforms['hasDisc0']?.value).toBe(0);
     pass.dispose();
   });
 
+  it('binds the worker grid while moving and uses the filtered textures when still', () => {
+    vi.useFakeTimers();
+    const { pass, material } = setup();
+    try {
+      const face = (channels: number) => ({
+        ...map(channels),
+        size: 4,
+        values: new Float32Array(16 * channels).fill(0.5),
+      });
+      const model = prepareBody(
+        body('m51', [30, 0, 0], {
+          old: face(3),
+          young: face(3),
+          bumps: face(1),
+          dust: face(1),
+        }),
+      );
+      const bodies = [model];
+      pass.draw(seen, bodies, 1);
+      const uniforms = material()?.uniforms ?? {};
+      expect(uniforms['hasGrid0']?.value).toBe(1);
+      expect(uniforms['density0']?.value).toMatchObject({
+        isData3DTexture: true,
+        image: { depth: 32 },
+      });
+      expect(uniforms['raySteps']?.value).toBe(28);
+      vi.advanceTimersByTime(150);
+      pass.draw(seen, bodies, 1);
+      expect(uniforms['raySteps']?.value).toBe(112);
+      expect((uniforms['disc0']?.value as DataTexture).mipmaps).toHaveLength(3);
+    } finally {
+      pass.dispose();
+      vi.useRealTimers();
+    }
+  });
+
   it('reaches as far as its box', () => {
-    expect(bodyReachMly(near) / MLY_PER_KPC).toBeCloseTo(13);
-    expect(discMap(far)).toBe(far.dust);
+    expect(bodyReachMly(prepareBody(near)) / MLY_PER_KPC).toBeCloseTo(13);
+    expect(prepareBody(far).extent).toBe(far.dust?.extent);
   });
 });
 

@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 import { Matrix4, Vector3 } from 'three';
-import { describe, expect, it, vi } from 'vitest';
-import type { BodyVolume } from '../../closeUp/volume';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { prepareBody, type PreparedBody } from './volumeMaps';
 import type { Projection } from '../../globe/galaxyProjection';
 import type { LayerHost } from '../../globe/layerHost';
-import type { BuildReply, BuildRequest, Pixels } from './galaxyBuild';
+import type { BuildReply, BuildRequest, WorkerRequest, Pixels } from './galaxyBuild';
 import { galaxyBodies, picturePixels, shownInView, workerBuild } from './galaxyVolumeView';
 import { NEIGHBOURS } from './neighbours';
 import { placePicture } from './pictureInSpace';
@@ -17,7 +17,7 @@ const galaxy = (id: string) => {
 };
 const placed = placePicture({ ra: 202.47, dec: 47.2, width: 500, height: 400, up: 0 }, 28);
 const pixels = (): Pixels => ({ width: 1, height: 1, rgba: new Uint8ClampedArray(4) });
-const built: BodyVolume = {
+const built = prepareBody({
   id: 'm51',
   frame: {
     centre: [1, 1, 1],
@@ -39,16 +39,48 @@ const built: BodyVolume = {
   round: [],
   box: [1, 1, 1],
   focus: 1,
-};
+});
 
 /** Lets the build's awaited steps run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe('building a body', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+  it('delegates M51 image decode to the worker when a worker canvas is available', async () => {
+    vi.stubGlobal('OffscreenCanvas', vi.fn());
+    vi.stubGlobal('createImageBitmap', vi.fn());
+    const load = vi.fn(() => Promise.resolve(pixels()));
+    const build = vi.fn(() => Promise.resolve([built]));
+    const bodies = galaxyBodies(vi.fn(), load, build);
+    bodies(galaxy('m51'), 'https://example.org/m51.webp', placed);
+    await settle();
+    expect(build).toHaveBeenCalledWith(
+      expect.objectContaining({ url: 'https://example.org/m51.webp' }),
+    );
+    expect(load).not.toHaveBeenCalled();
+  });
+  it('still builds in a worker when only the page can decode the mosaic', async () => {
+    vi.stubGlobal('OffscreenCanvas', vi.fn());
+    vi.stubGlobal('createImageBitmap', vi.fn());
+    const load = vi.fn(() => Promise.resolve(pixels()));
+    const build = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('Worker decode unavailable'))
+      .mockResolvedValueOnce([built]);
+    const bodies = galaxyBodies(vi.fn(), load, build);
+    bodies(galaxy('m51'), 'https://example.org/m51.webp', placed);
+    await settle();
+    expect(load).toHaveBeenCalledOnce();
+    expect(build).toHaveBeenLastCalledWith(expect.objectContaining({ pixels: pixels() }));
+    expect(bodies(galaxy('m51'), 'https://example.org/m51.webp', placed)).toEqual([built]);
+  });
   it('reads the picture once, has it built, and says when it is ready', async () => {
+    vi.stubGlobal('OffscreenCanvas', undefined);
     const ready = vi.fn();
     const load = vi.fn(() => Promise.resolve(pixels()));
-    const build = vi.fn<(request: BuildRequest) => Promise<BodyVolume[]>>(() =>
+    const build = vi.fn<(request: WorkerRequest) => Promise<PreparedBody[]>>(() =>
       Promise.resolve([built]),
     );
     const bodies = galaxyBodies(ready, load, build);
@@ -72,6 +104,7 @@ describe('building a body', () => {
   });
 
   it('keeps the flat picture when the picture cannot be read', async () => {
+    vi.stubGlobal('OffscreenCanvas', undefined);
     const ready = vi.fn();
     const bodies = galaxyBodies(
       ready,
@@ -164,7 +197,7 @@ describe('building in a worker', () => {
 });
 
 describe('showing the selection', () => {
-  function setup(bodies: readonly BodyVolume[] | null) {
+  function setup(bodies: readonly PreparedBody[] | null) {
     const host = {
       drawOver: vi.fn<LayerHost['drawOver']>(),
       renderToTexture: vi.fn<LayerHost['renderToTexture']>(),
