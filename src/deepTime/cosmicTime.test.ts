@@ -16,6 +16,7 @@ import {
   cosmicCloser,
   cosmicMarkAt,
   formatCosmicAge,
+  formedNote,
   galaxiesShown,
   lightConeMly,
   observedNote,
@@ -54,13 +55,23 @@ describe('the cosmic clock (#1950)', () => {
     // Dark energy takes over a little under 4 billion years ago in this model.
     expect(at('dark-energy')).toBeGreaterThan(10);
     expect(at('dark-energy')).toBeLessThan(10.5);
+    // The speed-up comes first, where dark energy's push equals matter's pull (#1986): PDG's
+    // 7.70 ± 0.10 billion years and half reionization at 690 ± 90 million years.
+    expect(at('speed-up')).toBeCloseTo(7.7, 0);
+    expect(at('reionization')).toBeGreaterThan(0.6);
+    expect(at('reionization')).toBeLessThan(0.78);
+    expect(COSMIC_MARKS.map((m) => m.ageGyr)).toEqual(
+      [...COSMIC_MARKS.map((m) => m.ageGyr)].sort((a, b) => a - b),
+    );
     expect(at('sun-forms')).toBeCloseTo(COSMIC_END - 4.5673, 6);
   });
 
   it('finds the last mark reached', () => {
     expect(cosmicMarkAt(COSMIC_START).id).toBe('oldest-light');
     expect(cosmicMarkAt(0.1).id).toBe('oldest-light');
-    expect(cosmicMarkAt(1).id).toBe('earliest-galaxy');
+    expect(cosmicMarkAt(0.4).id).toBe('earliest-galaxy');
+    expect(cosmicMarkAt(1).id).toBe('reionization');
+    expect(cosmicMarkAt(8).id).toBe('speed-up');
     expect(cosmicMarkAt(COSMIC_END).id).toBe('today');
   });
 
@@ -78,7 +89,7 @@ describe('the cosmic clock (#1950)', () => {
   });
 
   it('says ages in words', () => {
-    expect(formatCosmicAge(0.000372)).toBe('370,000 years');
+    expect(formatCosmicAge(0.000372)).toBe('372,000 years');
     expect(formatCosmicAge(0.29)).toBe('290 million years');
     expect(formatCosmicAge(9.2)).toBe('9.2 billion years');
     expect(formatCosmicAge(COSMIC_END)).toBe('13.8 billion years');
@@ -103,6 +114,11 @@ describe('galaxiesShown (#1950)', () => {
     expect(galaxiesShown(1)).toBeLessThan(1);
     expect(galaxiesShown(COSMIC_END)).toBe(1);
   });
+  it('says, while they come in, that these are today’s galaxies, not their forming (#1986)', () => {
+    expect(formedNote(0.2)).toBeNull();
+    expect(formedNote(1)).toContain('not to show them forming');
+    expect(formedNote(COSMIC_END)).toBeNull();
+  });
 });
 
 describe('the young universe, drawn closer (#1951)', () => {
@@ -114,8 +130,12 @@ describe('the young universe, drawn closer (#1951)', () => {
   });
 
   it('says how much closer, and nothing at its own size', () => {
-    expect(closerWords(272.7)).toBe('Seen 273 times closer, so the young universe fills the view.');
-    expect(closerWords(1.5)).toBe('Seen 1.5 times closer, so the young universe fills the view.');
+    expect(closerWords(272.7)).toBe(
+      'Seen 273 times closer, so the part of the young universe we can now see fills the view.',
+    );
+    expect(closerWords(1.5)).toBe(
+      'Seen 1.5 times closer, so the part of the young universe we can now see fills the view.',
+    );
     expect(closerWords(1)).toBeNull();
   });
 });
@@ -148,10 +168,15 @@ describe('the oldest light’s glow (#1951)', () => {
   });
 
   it('says what the sphere is: glowing, dark, or microwaves today, each with its sources', () => {
-    expect(cmbNote(COSMIC_START)).toMatch(/glows at about 2,97\d kelvin/);
-    expect(cmbNote(0.1)).toMatch(/cooled too far to glow: the dark ages/);
+    expect(cmbNote(COSMIC_START)).toMatch(
+      /whole universe, here too, is filled with this glow, at about 2,97\d kelvin/,
+    );
+    expect(cmbNote(0.1)).toMatch(/too far for the eye to see: the dark ages/);
+    // The dark ages end with the first stars, not at the Sun's birth (#1986).
+    expect(cmbNote(9)).not.toContain('dark ages');
+    expect(cmbNote(9)).toContain('still fills all of space');
     expect(cmbNote(COSMIC_END)).toMatch(/microwaves at 2\.7255 kelvin/);
-    for (const age of [COSMIC_START, 0.1, COSMIC_END])
+    for (const age of [COSMIC_START, 0.1, 9, COSMIC_END])
       expect(cmbNote(age)).toContain('](planck2018Components)');
     expect(cmbNote(COSMIC_END)).toContain('](fixsen2009Cmb)');
   });

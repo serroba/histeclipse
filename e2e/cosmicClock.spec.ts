@@ -42,8 +42,8 @@ test('out at the cosmic web, the universe plays from its oldest light back to to
   });
   await test.step('When they pick the oldest light, Then its sphere glows, sourced, seen closer (#1951)', async () => {
     await clock.getByRole('button', { name: 'Oldest light' }).click();
-    await expect(header).toHaveText('370,000 years since the Big Bang');
-    await expect(clock.locator('.cosmic-light')).toContainText('glows at about');
+    await expect(header).toHaveText('372,000 years since the Big Bang');
+    await expect(clock.locator('.cosmic-light')).toContainText('filled with this glow, at about');
     await expect(
       clock
         .locator('.cosmic-light')

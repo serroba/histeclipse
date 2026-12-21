@@ -18,6 +18,7 @@ import {
   cosmicCloser,
   cosmicMarkAt,
   formatCosmicAge,
+  formedNote,
   observedNote,
 } from '../../deepTime/cosmicTime';
 import type { Store } from '../../state/store';
@@ -132,8 +133,9 @@ function observedToggle(store: Pick<Store<ViewState>, 'get' | 'set'>) {
     show(state: ViewState, ageGyr: number) {
       const on = state.galaxies === 'observed';
       button.setAttribute('aria-pressed', String(on));
-      note.hidden = !on;
-      const words = on ? observedNote(ageGyr) : '';
+      // As formed, while today's galaxies come in, what they are not (#1986).
+      const words = on ? observedNote(ageGyr) : (formedNote(ageGyr) ?? '');
+      note.hidden = words === '';
       if (words !== said) {
         said = words;
         note.textContent = words;

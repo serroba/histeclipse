@@ -41,7 +41,11 @@ export function observable(ctx: Pen, view: Projection, distance: number): void {
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = '#adedf2';
-    ctx.fillText(view.width < 370 ? 'Horizon' : 'Observable horizon', 0, side * (edge - 19));
+    // Earlier on the clock it is the horizon of someone here then, far inside the oldest light's
+    // sphere, whose light is only reaching us now (#1986).
+    const then = view.stretch < 0.999;
+    const words = then ? 'Horizon then, from here' : 'Observable horizon';
+    ctx.fillText(view.width < 370 ? 'Horizon' : words, 0, side * (edge - 19));
   }
   ctx.setLineDash([3, 5]);
   ctx.strokeStyle = '#83b7db55';

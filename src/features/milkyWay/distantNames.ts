@@ -57,7 +57,7 @@ function revision(item: Landmark) {
     element(
       'p',
       {},
-      'A 2026 re-fit of the same spectrum, allowing for dense hydrogen gas around the galaxy, reads z = ' +
+      'Read from where its light cuts off, the Lyman break, a redshift is less certain than from lines: a 2026 re-fit of the same spectrum, allowing for dense hydrogen gas around the galaxy, reads z = ' +
         String(z) +
         ' instead. ',
       reference(REVISION_SOURCE, 'Re-fit (preprint) ↗'),
@@ -76,12 +76,12 @@ function description(item: Landmark, source: string) {
       'Its light left when the universe was about ' +
         leftAt(item.ageGyr) +
         ' old and travelled for about ' +
-        item.lookbackGyr.toFixed(2) +
+        item.lookbackGyr.toFixed(1) +
         ' billion years. As space expanded, its region went from ' +
-        item.emissionGly.toFixed(2) +
+        item.emissionGly.toFixed(1) +
         ' to ' +
-        item.comovingGly.toFixed(2) +
-        ' billion light-years away.',
+        item.comovingGly.toFixed(1) +
+        ' billion light-years away, in the Planck model.',
     ),
     ...revision(item),
     reference(item.reference, 'Observation ↗'),
