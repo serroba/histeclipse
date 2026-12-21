@@ -2,7 +2,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import json from '../../../public/data/hottest-day/index.json';
 import { heatOutlook } from './heatOutlook';
-import { hottestDayAt, loadHottestDays } from './hottestDays';
+import { hottestCell, hottestDayAt, loadHottestDays } from './hottestDays';
 
 const load = (body: unknown = json) =>
   loadHottestDays('/site/', () => Promise.resolve(new Response(JSON.stringify(body))));
@@ -94,4 +94,13 @@ it('never interpolates a 3°C projection or retains heat from another pin or lev
     card.update({ point, level: 4, fields: { heat: null, heatFailed } });
     expect(card.root.textContent).toContain(heatFailed ? 'Unavailable' : 'Loading…');
   }
+});
+
+it.each([
+  ['Finnish Lapland', 68, 25, 68.75, 26.25],
+  ['Singapore', 1.35, 103.82, 1.25, 103.75],
+  ['Sahara', 24, 12, 23.75, 11.25],
+  ['South Pole', -90, 180, -88.75, -178.75],
+] as const)('identifies the actual hottest-day cell for %s', (_, latitude, longitude, lat, lon) => {
+  expect(hottestCell({ latitude, longitude })).toMatchObject({ lat, lon });
 });
