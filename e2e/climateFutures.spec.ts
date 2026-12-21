@@ -357,3 +357,45 @@ test('compare seasonal changes for a coastal pin without reloading its region @m
     '/data/climate-regions/series/EAU.json',
   ]);
 });
+
+test('compare historical and projected heat at a land pin, only on demand @mobile', async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  page.on('request', (r) => {
+    const path = new URL(r.url()).pathname;
+    if (path.includes('/heat-exposure/')) requests.push(path);
+  });
+  await page.goto(
+    './?layers=futures&cam=23,90,4&loc=23,90&climate=2:temperature:agreement:timeline:SSP2-4.5:2050:SSP5-8.5',
+  );
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  const heat = panel.locator('.heat-exposure');
+  const toggle = heat.locator('summary').first();
+  await expect(toggle).toBeVisible();
+  expect(requests).toHaveLength(0);
+  await toggle.click();
+  const table = heat.getByRole('table', { name: 'Heat exposure' });
+  const values = (name: string) =>
+    table.getByRole('row').filter({ hasText: name }).locator('strong');
+  await expect(heat).toContainText('23°N 90°E · 2040–2059');
+  await expect(values('Days ≥35°C')).toHaveText(['28.6', '42.2', '55.2']);
+  await expect(values('Days ≥40°C')).toHaveText(['0.1', '0.4', '0.6']);
+  await expect(values('Nights >20°C')).toHaveText(['240.0', '255.6', '261.0']);
+  await expect(values('Heat index')).toHaveText(['89.1', '165.0', '178.9']);
+  await expect(values('Heatwaves')).toHaveText(['2.2', '6.1', '6.6']);
+  await expect(values('Days per wave')).toHaveText(['2.5', '5.3', '6.4']);
+  const year = panel.getByRole('slider', { name: 'Scenario year' });
+  await year.fill('2100');
+  await expect(table).toBeHidden();
+  await heat.getByRole('button', { name: 'Show 2080–2099' }).click();
+  await expect(year).toHaveValue('2090');
+  await expect(values('Days per wave').last()).toHaveText('23.6');
+  await panel.getByRole('combobox', { name: 'Compare with' }).selectOption('SSP1-1.9');
+  await expect(table).toContainText('SSP1-1.9');
+  await expect(page).toHaveURL(/loc=23.*timeline:SSP2-4.5:2090:SSP1-1.9/);
+  expect(requests).toEqual([
+    '/data/heat-exposure/index.json',
+    '/data/heat-exposure/tiles/5-13.bin',
+  ]);
+});

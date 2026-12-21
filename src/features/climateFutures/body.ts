@@ -1,3 +1,4 @@
+import { exposureSource } from './exposureSource';
 import { regionalSource } from './regionalSource';
 import { loadWarmingSeries } from '../../data/warmingSeries';
 import { loadHottestDays } from './hottestDays';
@@ -71,6 +72,8 @@ function records(context: Context) {
   return {
     index,
     countries,
+    exposure: exposureSource(base, fetchJson),
+    regions: regionalSource(base, fetchJson),
     temperature: field('temperature'),
     precipitation: field('precipitation'),
     amoc: loadOnce({
@@ -157,7 +160,6 @@ export function mountFutures(context: Context): FeatureInstance {
   const layer = context.globe.addLayer(climateLayer);
   const panel = controls(context);
   const loads = records(context);
-  const regions = regionalSource(context.base, context.fetchJson);
   let active: WarmingVariable | null = null;
   let map: WarmingMap | undefined;
   let lit = false;
@@ -198,7 +200,8 @@ export function mountFutures(context: Context): FeatureInstance {
               point: location ?? camera.target,
               picked: location !== null,
               fields: planningFields(loads),
-              regions,
+              regions: loads.regions,
+              exposure: loads.exposure,
               failed: fieldFailed(loads, active, playingView),
             },
       );
