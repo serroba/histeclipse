@@ -95,6 +95,49 @@ describe('Climate futures panel', () => {
     expect(change).toHaveBeenLastCalledWith({ page: 'timeline' });
     panel.update(null);
   });
+  it('shares a point and a clock across columns while keeping map gaps independent', () => {
+    const { panel, find, change, button } = setup();
+    const view = { ...initial, index: levels as unknown as WarmingLevels, picked: true };
+    const selection = {
+      ...DEFAULT_CLIMATE,
+      page: 'timeline' as const,
+      year: 2085,
+      scenario: 'SSP1-1.9' as const,
+      compare: 'SSP5-8.5' as const,
+    };
+    panel.update({ ...view, selection });
+    const table = find('.plan-compare table');
+    const column = (n: number) =>
+      [...(table?.querySelectorAll('tbody td:nth-child(' + String(n) + ') strong') ?? [])].map(
+        (cell) => cell.textContent,
+      );
+    expect(column(2).slice(0, 2)).toEqual(['1.5°C', '+1.8°C']);
+    expect(column(3).slice(0, 2)).toEqual(['4°C', '+4.9°C']);
+    expect(table?.textContent).toContain('Models disagree');
+    expect(table?.textContent).toContain('Weak signal');
+    expect(find('.scenario-choices option:disabled')?.getAttribute('value')).toBe('SSP5-8.5');
+    find('[aria-label="Swap scenarios"]')?.click();
+    expect(change).toHaveBeenLastCalledWith({ scenario: 'SSP5-8.5', compare: 'SSP1-1.9' });
+    panel.update({ ...view, selection: { ...selection, year: 2065 } });
+    expect(table?.textContent).toContain('No 3°C map');
+    panel.update({ ...view, selection: { ...selection, year: 2030 } });
+    expect(column(2).slice(0, 2)).toEqual(['—', '—']);
+    expect(column(3).slice(0, 2)).toEqual(['1.5°C', '+1.8°C']);
+    find('tbody button')?.click();
+    expect(change).toHaveBeenLastCalledWith({ variable: 'temperature' });
+    find('.compare-years button')?.click();
+    expect(change).toHaveBeenLastCalledWith({ year: 2050 });
+    const other = find('[aria-label="Compare with"]');
+    if (!(other instanceof HTMLSelectElement)) throw new Error('Missing comparison picker');
+    other.value = 'SSP3-7.0';
+    other.dispatchEvent(new Event('change'));
+    expect(change).toHaveBeenLastCalledWith({ compare: 'SSP3-7.0' });
+    button('Done')?.click();
+    expect(change).toHaveBeenLastCalledWith({ compare: null });
+    panel.update({ ...view, selection: { ...selection, compare: null, scenario: 'SSP5-8.5' } });
+    button('Compare')?.click();
+    expect(change).toHaveBeenLastCalledWith({ compare: 'SSP1-2.6' });
+  });
   it('compares the pinned point across scenarios without inventing readings before 1.5°C', () => {
     const { panel, find, change, clear } = setup();
     const view = { ...initial, index: levels as unknown as WarmingLevels, picked: true };

@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from 'vitest';
+import { comparisonTable } from './compare';
 import { seaOutlook } from './seaOutlook';
 import json from '../../../public/data/sealevel-projections/index.json';
 import { SCENARIOS } from '../../data/warmingTypes';
@@ -147,4 +148,43 @@ it('keeps the annual global comparison distinct from dated coastal snapshots', a
   expect(root.textContent).toContain('Regional maps cover');
   outlook.update({ ...view, fields: { sea: null, seaFailed: true } });
   expect(root.textContent).toContain('Unavailable');
+});
+
+it('compares coastal medians only at the selected snapshot and retains a global result for every path', async () => {
+  images();
+  const sea = await load();
+  const view = {
+    scenario: 'SSP2-4.5',
+    variable: 'temperature',
+    year: 2100,
+    level: 2,
+    point: sydney,
+    picked: true,
+    failed: false,
+    fields: {
+      sea,
+      seaFailed: false,
+      temperature: null,
+      precipitation: null,
+      heat: null,
+      heatFailed: false,
+      amoc: null,
+      amocFailed: false,
+    },
+  } as const;
+  const table = comparisonTable(vi.fn(), vi.fn(), vi.fn());
+  table.update(view, { ...view, scenario: 'SSP1-1.9' });
+  const text = () => table.root.querySelector('tbody')?.textContent;
+  expect(text()).toContain('53 cm');
+  expect(text()).toContain('24 km away');
+  expect(text()).toContain('No map');
+  expect(text()).toContain('56 cm');
+  const earlier = { ...view, year: 2045 };
+  table.update(earlier, { ...earlier, scenario: 'SSP5-8.5' });
+  expect(text()).toContain('2050 or 2100');
+  expect(text()).not.toContain('24 km away');
+  expect(text()).toContain('≈ 17 cm');
+  const failed = { ...view, fields: { ...view.fields, sea: null, seaFailed: true } };
+  table.update(failed, { ...failed, scenario: 'SSP1-1.9' });
+  expect(text()).toContain('Unavailable');
 });

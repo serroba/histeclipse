@@ -157,6 +157,7 @@ describe('parseViewState', () => {
         agreement: true,
         page: 'map',
         scenario: 'SSP2-4.5',
+        compare: null,
         year: 2050,
       },
       figures: 'famous',
@@ -645,6 +646,14 @@ describe('parseViewState', () => {
     );
   });
 
+  it('accepts old timelines and rejects identical or unknown comparison scenarios', () => {
+    const link = 'layers=futures&climate=2:temperature:agreement:timeline:SSP2-4.5:2050';
+    expect(parseViewState(link, NOW).state.climate.compare).toBeNull();
+    expect(parseViewState(link + ':SSP5-8.5', NOW).state.climate.compare).toBe('SSP5-8.5');
+    for (const id of ['SSP2-4.5', 'SSP7-9.0'])
+      expect(parseViewState(link + ':' + id, NOW).warnings[0]).toContain('Ignored climate');
+  });
+
   it('keeps a valid climate view and explains an unsupported level', () => {
     const { state, warnings } = parseViewState(
       'layers=futures&climate=2.7:temperature:agreement',
@@ -845,6 +854,7 @@ describe('serializeViewState', () => {
       agreement: fc.boolean(),
       page: fc.constantFrom('map' as const, 'when' as const, 'amoc' as const, 'timeline' as const),
       year: fc.integer({ min: 2020, max: 2100 }),
+      compare: fc.option(fc.constantFrom('SSP1-2.6' as const, 'SSP3-7.0' as const)),
       scenario: fc.constantFrom('SSP2-4.5' as const, 'SSP5-8.5' as const),
     }),
     figures: fc.constantFrom(...FIGURES),
