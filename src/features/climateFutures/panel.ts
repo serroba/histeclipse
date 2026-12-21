@@ -2,7 +2,7 @@ import type { WarmingSeries } from '../../data/warmingSeries';
 /** Compare all four projections at one point. Only the chosen level colours the globe. */
 import type { Pathways } from '../../data/emissions';
 import { latestLevel } from './milestones';
-import { coordinates, placePlan } from './placePlan';
+import { coordinates, gridSize, placePlan } from './placePlan';
 import type { LocalFields } from './readings';
 import { timeline } from './timeline';
 import type { GeoPoint } from '../../core/geo';
@@ -138,6 +138,7 @@ function comparison(change: Change, clearPlace: () => void) {
       const { variable } = selection;
       let message = failed ? 'Could not load these projections.' : 'Loading projections…';
       let location = '';
+      let footprint = '';
       for (const { level, pick, reading } of cells) {
         const selected = level === selection.level;
         pick.setAttribute('aria-pressed', String(selected));
@@ -154,14 +155,17 @@ function comparison(change: Change, clearPlace: () => void) {
         pick.setAttribute('aria-description', `${value} here. ${AGREEMENT[sample.agreement]}`);
         if (selected) {
           location = coordinates(sample.lat, sample.lon);
+          footprint = gridSize(sample.lat) + '. ';
           message = AGREEMENT[sample.agreement];
         }
       }
       unpin.hidden = !picked;
       place.textContent = location === '' ? 'Annual change' : `Annual change near ${location}`;
-      guide.textContent = picked
-        ? 'Tap another place to move the pin.'
-        : 'Following the globe centre. Tap to pin a place.';
+      guide.textContent =
+        footprint +
+        (picked
+          ? 'Tap another place to move the pin.'
+          : 'Following the globe centre. Tap to pin a place.');
       if (status.textContent !== message) status.textContent = message;
     },
   };

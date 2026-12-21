@@ -106,6 +106,8 @@ describe('Climate futures panel', () => {
       compare: 'SSP5-8.5' as const,
     };
     panel.update({ ...view, selection });
+    expect(find('.annual-map')?.textContent).toContain('Annual warming at 1.5°C');
+    expect(find('.annual-map')?.textContent).toContain('24°S 134°E · 1° grid · ≈111 × 102 km');
     const table = find('.plan-compare table');
     const column = (n: number) =>
       [...(table?.querySelectorAll('tbody td:nth-child(' + String(n) + ') strong') ?? [])].map(
@@ -121,6 +123,7 @@ describe('Climate futures panel', () => {
     panel.update({ ...view, selection: { ...selection, year: 2065 } });
     expect(table?.textContent).toContain('No 3°C map');
     panel.update({ ...view, selection: { ...selection, year: 2030 } });
+    expect(find('.annual-map')?.textContent).toContain('Local maps start');
     expect(column(2).slice(0, 2)).toEqual(['—', '—']);
     expect(column(3).slice(0, 2)).toEqual(['1.5°C', '+1.8°C']);
     find('tbody button')?.click();
@@ -203,6 +206,9 @@ describe('Climate futures panel', () => {
     expect(find('.climate-place')?.textContent).toContain('near 0° 0°');
     panel.update({ ...initial, point: { latitude: 60, longitude: -120 } });
     expect(find('.climate-place')?.textContent).toContain('near 60°N 120°W');
+    expect(find('.climate-guide')?.textContent).toContain('≈111 × 56 km');
+    panel.update({ ...initial, point: { latitude: -90, longitude: 180 } });
+    expect(find('.climate-guide')?.textContent).toContain('half cell at the pole');
     panel.update(null);
     expect(find('.climate-panel')?.hidden).toBe(true);
     panel.dispose?.();
