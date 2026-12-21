@@ -212,6 +212,13 @@ test('compare two scenarios through time at one pin, swap the globe and reopen t
   await expect(row('Global milestone')).toHaveText(['2°C', '4°C']);
   await expect(row('Nearby sea')).toHaveText(['53 cm', '76 cm']);
   await expect(row('Atlantic')).toHaveText(['−6.8 Sv', '−8.9 Sv']);
+  await year.fill('2070');
+  await expect(assessed.locator('summary strong')).toHaveText(['+2.35°C', '+3.28°C']);
+  await expect(assessed.locator('svg')).toHaveAttribute(
+    'aria-label',
+    /SSP2-4.5 solid · SSP5-8.5 dashed/,
+  );
+  await year.fill('2100');
   await table.getByRole('button', { name: 'Swap scenarios' }).click();
   await expect(year).toHaveValue('2100');
   await expect(page.getByTestId('globe')).toHaveAttribute(
@@ -271,4 +278,31 @@ test('explore later sea levels without moving other projections past 2100 @mobil
   await slider.fill('2150');
   await expect(grid).toContainText('24 km away');
   expect(requests).toHaveLength(3);
+});
+
+test('follow 20-year warming through the gap between fixed periods @mobile', async ({ page }) => {
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().endsWith('/warming-series.json')) requests.push(request.url());
+  });
+  await page.goto('./?layers=futures&cam=-34,151,4&climate=2:temperature:agreement');
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  const timeline = panel.getByRole('button', { name: 'Timeline', exact: true });
+  await expect(timeline).toBeVisible();
+  expect(requests).toHaveLength(0);
+  await timeline.click();
+  const year = panel.getByRole('slider', { name: 'Scenario year' });
+  await year.fill('2070');
+  const summary = panel.locator('.assessed-warming summary');
+  await expect(summary).toContainText('+2.35°C');
+  await summary.click();
+  const graph = panel.locator('.warming-trend');
+  await expect(graph.locator('svg')).toBeVisible();
+  await expect(graph.locator('svg')).toHaveAttribute('aria-label', /SSP2-4.5 solid/);
+  await year.fill('2099');
+  await expect(summary).toContainText('+2.75°C');
+  await year.fill('2100');
+  await expect(summary).toContainText('2081–2100');
+  await expect(graph).toContainText('Curves end in 2099');
+  expect(requests).toHaveLength(1);
 });
