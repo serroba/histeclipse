@@ -61,10 +61,6 @@
   color: #c7d0e6;
 }
 
-.wind-intro strong {
-  color: var(--ink);
-}
-
 .wind-body {
   display: grid;
   grid-template-columns: 1.3fr 1fr;

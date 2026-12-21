@@ -10,9 +10,12 @@ const { passages } = await loadPassages('passages.json', () =>
 );
 const find = paperIndex(passages);
 describe('Paper destinations', () => {
-  it('finds Dr Becky’s paper, the wind comparison, Keck and all four host galaxies', () => {
-    const paper = find('Dr Becky').find((p) => p.id === 'source:smethurst2021');
+  it('links the outflow measurements to the comparison, Keck and all four host galaxies', () => {
+    const paper = find('Smethurst 2021').find((p) => p.id === 'source:smethurst2021');
     expect(paper?.url).toBe('https://doi.org/10.1093/mnras/stab2340');
+    expect(paper?.destinations.find((d) => d.anchor.view.includes('outflow='))?.label).toBe(
+      'Black hole winds',
+    );
     const views = paper?.destinations.map((d) => d.anchor.view) ?? [];
     expect(views).toContainEqual(expect.stringContaining('outflow=padma'));
     expect(paper?.destinations.some((d) => d.label.includes('Keck Observatory'))).toBe(true);

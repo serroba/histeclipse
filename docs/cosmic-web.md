@@ -19,8 +19,8 @@ Pick a galaxy to see how far its wind would reach on the same scale as the dista
 from the Milky Way’s centre to the Sun. Choose **Find in 3D** to visit its host,
 then **Compare winds** to return. The address bar records the selection.
 
-[Dr Becky Smethurst and colleagues (2021)](https://doi.org/10.1093/mnras/stab2340)
-used light from ionised oxygen to trace winds in four other spiral galaxies.
+Light from ionised oxygen traces winds in four other spiral galaxies
+([Smethurst et al. 2021](https://doi.org/10.1093/mnras/stab2340)).
 Table 1 gives the names, positions and redshifts of the four galaxies. Table 2
 gives the maximum speeds and projected radii with uncertainties. A ring on the
 Milky Way model marks the radius, and the band shows the quoted uncertainty.

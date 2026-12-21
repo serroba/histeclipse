@@ -238,18 +238,7 @@
   background: radial-gradient(circle, #fff 2%, #ffeac3 5%, #ffd69c52 14%, transparent 70%);
 }
 
-.galaxy-winds {
-  width: 100%;
-  min-height: 40px;
-  color: #8deaff;
-  background: #102638;
-  cursor: pointer;
-}
-
-.galaxy-winds:hover {
-  border-color: currentcolor;
-}
-
+.galaxy-winds,
 .galaxy-beyond {
   display: none;
   padding: 8px 12px;
@@ -259,9 +248,14 @@
   background: rgb(10 16 32 / 0.95);
 }
 
+.galaxy-panel .galaxy-winds,
 .galaxy-panel .galaxy-beyond {
   display: block;
   width: 100%;
+}
+
+.galaxy-winds {
+  margin-top: 6px;
 }
 
 [data-galactic='true']:not([data-extragalactic]) > .galaxy-beyond {

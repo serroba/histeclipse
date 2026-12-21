@@ -1,19 +1,19 @@
 import { test, expect, globeRendered } from './support';
 import providers from '../src/data/scientificProviders.json' with { type: 'json' };
 
-test('Dr Becky’s paper opens the Milky Way comparison @mobile', async ({ page }) => {
+test('the outflow paper opens the Milky Way comparison @mobile', async ({ page }) => {
   await page.goto('./?cam=0,0,3');
   await globeRendered(page);
   await page.getByRole('button', { name: 'Search the texts' }).click();
   const search = page.getByRole('dialog', { name: 'Search' });
-  await search.getByRole('searchbox').fill('Dr Becky');
+  await search.getByRole('searchbox').fill('Smethurst 2021');
   await search.getByRole('button', { name: /^Papers/ }).click();
-  await search.getByRole('button', { name: 'Black hole winds with Dr Becky Smethurst' }).click();
+  await search.getByRole('button', { name: 'Black hole winds', exact: true }).click();
   await expect(search).toBeHidden();
   const comparison = page.getByRole('dialog', { name: 'Black hole winds' });
   await expect(comparison).toBeVisible();
   await comparison.getByRole('button', { name: 'Close black hole winds' }).click();
-  await page.locator('.galaxy-winds').click();
+  await page.getByRole('button', { name: 'Compare black hole winds', exact: true }).click();
   await expect(comparison).toBeVisible();
 });
 
@@ -27,11 +27,10 @@ test('compare black hole winds and visit a host even without the survey @mobile'
   const params = () => new URL(page.url()).searchParams;
   const comparison = page.getByRole('dialog', { name: 'Black hole winds' });
   await expect(comparison).toBeVisible();
-  await expect(comparison).toContainText('Dr Becky Smethurst');
-  await expect(comparison.getByRole('link', { name: /Smethurst/ })).toHaveAttribute(
-    'href',
-    'https://doi.org/10.1093/mnras/stab2340',
-  );
+  await expect(comparison.locator('.wind-intro')).not.toContainText('Smethurst');
+  await expect(
+    comparison.getByRole('link', { name: 'Smethurst et al. 2021', exact: true }),
+  ).toHaveAttribute('href', 'https://doi.org/10.1093/mnras/stab2340');
   await expect(comparison.getByRole('img')).toHaveAccessibleName(/Padma.*7,800 light-years/);
   await comparison.getByRole('button', { name: /Neville/ }).click();
   await expect(comparison.getByRole('img')).toHaveAccessibleName(/Neville.*6,800 light-years/);

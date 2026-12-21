@@ -116,9 +116,9 @@ export function windGalaxy(wind: WindId): FamousObject {
     ra,
     dec,
     redshift,
-    measured: '[Smethurst et al. (2021), Table 1](smethurst2021)',
+    measured: 'Position and redshift from [Smethurst et al. 2021](smethurst2021), Table 1.',
     question: `How far does the wind from ${name}’s centre reach?`,
-    story: `${name} is the team’s nickname for the spiral galaxy SDSS ${sdss}. [Dr Becky Smethurst and colleagues (2021)](smethurst2021) traced gas out to ${String(reachKpc)} kiloparsecs from its active centre. From light emitted by oxygen they estimated a top speed of ${speedKmS.toLocaleString('en')} km/s.`,
+    story: `${name} is a nickname for the spiral galaxy SDSS ${sdss}. Light from ionised oxygen traces a wind out to ${String(reachKpc)} kiloparsecs from its active centre. The gas reaches an estimated top speed of ${speedKmS.toLocaleString('en')} km/s ([Smethurst et al. 2021](smethurst2021), Table 2).`,
     tryIt: 'Compare this wind with the other three on the scale of the Milky Way.',
   };
 }

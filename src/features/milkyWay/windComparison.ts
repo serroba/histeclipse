@@ -103,8 +103,7 @@ function comparison(choose: Choose, visit: () => void) {
     element(
       'p',
       { class: 'wind-intro' },
-      element('strong', {}, 'Dr Becky Smethurst'),
-      ' and her team used Keck to trace gas rushing away from the black holes at the centres of four other spiral galaxies. How far would those winds reach across our own?',
+      'In four other spiral galaxies, gas rushes outward from near the central black hole. How far would these winds reach across the Milky Way?',
     ),
     element(
       'div',
@@ -134,10 +133,10 @@ function comparison(choose: Choose, visit: () => void) {
       element(
         'p',
         {},
-        'Light from oxygen revealed the moving gas. Comparing their measurements with simulations, the team found that spiral arms and bars could supply enough gas to power these winds without a major merger.',
+        'At Keck, light from ionised oxygen revealed how fast the gas moves and how far it extends. Simulations suggest that spiral arms and bars could supply enough gas to power these winds without a major merger.',
       ),
       ...citedText(
-        '[Smethurst et al. 2021, Tables 1 and 2](smethurst2021) · Milky Way scale from [Reid et al. 2019](reid2019)',
+        'Wind measurements from [Smethurst et al. 2021](smethurst2021) · Milky Way scale from [Reid et al. 2019](reid2019)',
       ),
     ),
   );

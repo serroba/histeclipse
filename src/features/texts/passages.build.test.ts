@@ -119,7 +119,6 @@ describe('the passages file', () => {
         ...eclipsePassages(famous),
         ...missionPassages(record.craft, record.aboutEarth),
         ...storyPassages(),
-        windPassage,
         ...telescopePassages(await loadTelescopes('telescopes.json', serve(telescopes))),
         ...extinctionPassages(
           await loadExtinctionSites('extinctions.json', serve(extinctionSites)),
@@ -153,6 +152,7 @@ describe('the passages file', () => {
         ...horsePassages(await loadStoryFinds('horses.json', serve(horseSites))),
         ...grassPassages(await loadStoryFinds('grasslands.json', serve(grassSites))),
         ...apePassages(await loadStoryFinds('apes.json', serve(apeSites))),
+        windPassage,
         ...famousPassages(),
       ],
     };

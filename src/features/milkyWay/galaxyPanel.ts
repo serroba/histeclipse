@@ -138,7 +138,7 @@ export function galaxyPanel(
   return (host) => {
     const map = galaxyMap();
     const beyond = action('galaxy-beyond', 'Beyond the Milky Way', openCosmos);
-    const winds = action('galaxy-winds', 'Black hole winds · Dr Becky Smethurst', openWinds);
+    const winds = action('galaxy-winds', 'Compare black hole winds', openWinds);
     host.container.append(beyond);
     const picture = drawn(map);
     const past = pastMarks(map);
@@ -158,7 +158,6 @@ export function galaxyPanel(
       picture,
       menu,
       said,
-      winds,
       element(
         'p',
         { class: 'galaxy-credit' },
@@ -166,6 +165,7 @@ export function galaxyPanel(
           'Arms: [Reid et al. 2019](reid2019); dashed where carried on, none mapped beyond the centre. Bar: [Wegg et al. 2015](wegg2015). From the north Galactic pole, turning clockwise.',
         ),
       ),
+      winds,
     );
     joinGlobePanels(host.container, root, 6);
     let picked: string | null = null;

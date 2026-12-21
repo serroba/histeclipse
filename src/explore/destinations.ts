@@ -166,10 +166,10 @@ export const DESTINATIONS: readonly Destination[] = [
     label: 'Black hole winds',
     topics: ['space'],
     description:
-      'Compare the winds Dr Becky Smethurst and her team measured in four other spiral galaxies with the distance from the Milky Way’s centre to the Sun. Visit each galaxy in 3D.',
+      'See how far winds from four active galactic centres would reach across the Milky Way, then visit each host galaxy in 3D.',
     questions: [
       'How far can a black hole wind reach?',
-      'What did Dr Becky Smethurst see with Keck?',
+      'How fast can gas flow out of a galaxy’s centre?',
     ],
     body: 'earth',
     frame: { kind: 'years', from: 2026, to: 2026 },

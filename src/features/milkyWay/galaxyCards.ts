@@ -128,7 +128,7 @@ function centreCard(pictures: CraftPictureSet | undefined, go: GalaxyGoes): Mark
       {
         label: 'Black hole winds',
         explain:
-          'Compare the winds Dr Becky Smethurst traced in four other galaxies with our own Galaxy’s size',
+          'Compare the reach of winds in four other spiral galaxies with the distance from here to the Sun',
         run: go.winds,
       },
     ],
