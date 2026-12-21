@@ -68,6 +68,8 @@ The shared Chromium fixture blocks Honeycomb exports through the DevTools protoc
 Each test gets its own context. Normal navigation in one test can reuse the browser
 cache. Playwright [request routing](https://playwright.dev/docs/api/class-page#page-route)
 disables that cache. Scope routes to tests that need mocked responses or faults.
+When a test holds a request, release it in a finally block and wait for its
+handler before removing the last route. See `lineagesRendering.spec.ts`.
 Local ENSO, currents and terrain checks use their pinned fixtures. Preserve explicit
 provider checks and never enable billing to speed up a run.
 
