@@ -7,9 +7,10 @@ import {
   cosmicAgeParam,
   formatCosmicAge,
 } from '../../deepTime/cosmicTime';
+import { pullbackAt } from './pullback';
 
-export const END = 32;
 export const REVEAL = 30;
+export const END = REVEAL + 10;
 export const GALAXIES = 13;
 const WEB = 20;
 const WEB_AGE = 2.3;
@@ -50,6 +51,7 @@ export const STOPS = [
   ['Early galaxies', GALAXIES],
   ['Cosmic web', WEB],
   ['Acceleration', acceleration],
+  ['Pull back', REVEAL],
   ['Today', END],
 ] as const;
 
@@ -93,7 +95,7 @@ function chapter(t: number): string {
   if (t < 18) return 'Starlight ionizes the gas';
   if (t < acceleration) return 'The cosmic web';
   if (t < REVEAL) return 'Expansion speeds up';
-  return 'The observable universe';
+  return t < REVEAL + 6 ? 'The universe today' : 'The observable universe';
 }
 
 export interface JourneyMoment {
@@ -106,10 +108,13 @@ export interface JourneyMoment {
   when: string;
   spacing: number;
   boxWidth: number;
+  pullback: ReturnType<typeof pullbackAt> | null;
   sinceGalaxies: number;
 }
 export function momentAt(t: number): JourneyMoment {
   const age = ageAt(t);
+  const pullback =
+    t < REVEAL ? null : pullbackAt(t - REVEAL, window.innerWidth, window.innerHeight);
   const epoch = t < LIGHT ? (early.findLast(([s]) => s <= t)?.[1] ?? null) : null;
   const scale = expansionAt(age).scale;
   const stretch = scale * (1 + LAST_SCATTERING_Z);
@@ -124,14 +129,10 @@ export function momentAt(t: number): JourneyMoment {
     when: when ?? (t >= 11.55 && t < GALAXIES ? 'Around ' : '') + formatCosmicAge(age),
     // The additive floor keeps the slice filling the screen at early times.
     // A constant multiple of da/dt drives apparent motion at every scale.
-    boxWidth: 1 + 3 * scale,
+    boxWidth: pullback?.boxWidth ?? 1 + 3 * scale,
+    pullback,
     sinceGalaxies: scale / FIRST_GALAXY_SCALE,
     // Compress the huge change in scale, preserving continuous visible growth.
     spacing: 16 * stretch ** 0.204,
   };
-}
-
-export function smooth(from: number, to: number, value: number): number {
-  const f = Math.min(1, Math.max(0, (value - from) / (to - from)));
-  return f * f * (3 - 2 * f);
 }

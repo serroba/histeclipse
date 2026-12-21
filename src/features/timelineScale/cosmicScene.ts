@@ -1,5 +1,6 @@
 import { retryingFetch } from '../../util/fetchJson';
-import { smooth, type JourneyMoment } from './journeyTime';
+import type { JourneyMoment } from './journeyTime';
+import { smooth } from './pullback';
 
 // scripts/cosmic_web.py writes equal log(a) steps, z=99 to the present.
 const N = 192;
@@ -223,7 +224,13 @@ function particles(ctx: Pen, data: Uint8Array, moment: JourneyMoment, size: numb
   ctx.globalCompositeOperation = 'source-over';
 }
 
-function paintWeb(ctx: Pen, tile: Pen, data: Uint8Array, moment: JourneyMoment) {
+function paintWeb(
+  ctx: Pen,
+  tile: Pen,
+  data: Uint8Array,
+  moment: JourneyMoment,
+  pointScale?: number,
+) {
   const { t, scale } = moment;
   const field = densityAt(data, scale);
   const image = tile.createImageData(N, N);
@@ -244,12 +251,25 @@ function paintWeb(ctx: Pen, tile: Pen, data: Uint8Array, moment: JourneyMoment) 
   ctx.scale(size / N, size / N);
   ctx.globalAlpha = smooth(5.05, 6.95, t);
   ctx.drawImage(tile.canvas, 0, 0);
-  particles(ctx, data, moment, size);
+  particles(ctx, data, moment, pointScale ?? size);
   if (t >= 11.55) {
-    starlight(ctx, field, t, size);
+    starlight(ctx, field, t, pointScale ?? size);
     knots(ctx, field, t);
   }
   ctx.restore();
+}
+
+// At the present only the camera moves. Rasterize all of the final slice
+// once, including the regions outside the initial crop. Its points then
+// shrink with their filaments instead of piling up into a bright disc.
+function presentSlice(pen: Pen, data: Uint8Array, moment: JourneyMoment, longSide: number) {
+  const full = document.createElement('canvas');
+  full.width = full.height = 2048;
+  const ctx = full.getContext('2d');
+  if (!ctx) return null;
+  // Preserve the particle widths from the four-screen-wide crop at arrival.
+  paintWeb(ctx, pen, data, { ...moment, boxWidth: 1 }, 4 * longSide);
+  return full;
 }
 
 type Layer = 'unavailable' | 'loading' | 'web' | 'plasma' | 'planck';
@@ -285,6 +305,16 @@ export function scene(
     },
   );
   let frame: ImageData | undefined;
+  let today: HTMLCanvasElement | null | undefined;
+  function drawToday(context: Pen, tilePen: Pen, bytes: Uint8Array, moment: JourneyMoment): Layer {
+    const { width, height } = context.canvas;
+    const longSide = Math.max(width, height);
+    if (today === undefined) today = presentSlice(tilePen, bytes, moment, longSide);
+    if (!today) return 'unavailable';
+    const size = longSide * moment.boxWidth;
+    context.drawImage(today, (width - size) / 2, (height - size) / 2, size, size);
+    return 'web';
+  }
   return (moment: JourneyMoment) => {
     if (!ctx || !pen) return 'unavailable';
     const d = Math.min(
@@ -309,6 +339,7 @@ export function scene(
     }
     if (t < 5.05) return map && t >= 4 ? 'planck' : 'plasma';
     if (!data) return failed ? 'unavailable' : 'loading';
+    if (moment.pullback) return drawToday(ctx, pen, data, moment);
     paintWeb(ctx, pen, data, moment);
     return 'web';
   };

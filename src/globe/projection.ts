@@ -5,6 +5,9 @@
 
 import type { PerspectiveCamera } from 'three';
 
+/** The free orbit camera's angle across the shorter screen dimension. */
+export const NARROW_SIDE_FOV_DEGREES = 40;
+
 export interface Insets {
   readonly top: number;
   readonly bottom: number;
@@ -52,7 +55,7 @@ export function createProjection(
   invalidate: () => void,
 ): Projection {
   let insets: Insets = { top: 0, bottom: 0, right: 0, left: 0 };
-  let narrowFov = 40;
+  let narrowFov = NARROW_SIDE_FOV_DEGREES;
   // The field asked for last, free or not: the camera's pose sets it every frame, and reading
   // the container's size forces a layout, so an unchanged one is left as it is (#783).
   let applied: { fov: number; free: boolean } | null = null;

@@ -92,7 +92,7 @@ export function onScreen(view: Projection, centre: Vector3, radius: number): num
 
 export interface TileField {
   /** Chooses and fetches tiles for this view; true while a tile is still fading in. */
-  update(view: Projection, rangeMly: number, now: number): boolean;
+  update(view: Projection, rangeMly: number, now: number, overviewOnly?: boolean): boolean;
   /** A tile's opacity now, 0 to 1. */
   opacity(key: string, now: number): number;
   /** Every target in DESI's four catalogues, once level 0's index is read. */
@@ -120,9 +120,16 @@ function newTile(level: number, chunk: Chunk): Tile {
 }
 
 /** The tiles this view wants, coarsest and biggest first, marked as wanted at `now`. */
-function choose(tiles: Iterable<Tile>, view: Projection, rangeMly: number, now: number): Tile[] {
+function choose(
+  tiles: Iterable<Tile>,
+  view: Projection,
+  rangeMly: number,
+  now: number,
+  levels: number,
+): Tile[] {
   const wanted: { tile: Tile; size: number }[] = [];
   for (const tile of tiles) {
+    if (tile.level >= levels) continue;
     // Points beyond twice the range are not drawn: neither is a cell wholly beyond it.
     if (tile.centre.length() - tile.radius > 2 * rangeMly) continue;
     const size = tile.level === 0 ? Infinity : onScreen(view, tile.centre, tile.radius);
@@ -244,13 +251,14 @@ export function tileField(
   }
 
   return {
-    update(view, rangeMly, now) {
+    update(view, rangeMly, now, overviewOnly = false) {
       if (rangeMly < TILES_FROM_MLY) return false;
       indices.read(0);
       const budget = pointBudget(view.width);
-      const wanted = choose(tiles.values(), view, rangeMly, now);
-      for (const tile of wanted) if (tile.level + 1 < LEVELS) indices.read(tile.level + 1);
-      for (let level = 0; level < LEVELS; level++) {
+      const levels = overviewOnly ? 1 : LEVELS;
+      const wanted = choose(tiles.values(), view, rangeMly, now, levels);
+      for (const tile of wanted) if (tile.level + 1 < levels) indices.read(tile.level + 1);
+      for (let level = 0; level < levels; level++) {
         const here = wanted.filter((tile) => tile.level === level);
         const idle = here.filter((tile) => tile.state === 'idle');
         const need = idle.reduce((sum, tile) => sum + tile.points, 0);

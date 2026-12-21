@@ -204,6 +204,10 @@ export function skyCoverage(
     },
     invalidate,
   );
+  // Keep the same DESI sample through the journey. While pulling back,
+  // finer tiles would arrive after the camera had already passed them.
+  const story = root.ownerDocument.querySelector<HTMLDialogElement>('.cosmic-story');
+  story?.addEventListener('close', invalidate);
   const tiles = tileField(fetchJson, points, invalidate);
   const describeTiles = desiNote(deep, tiles, fetchJson, invalidate);
   const names = deferred(
@@ -221,7 +225,7 @@ export function skyCoverage(
       const { here, range } = reach(distance);
       const shown = here && !isolated;
       const now = performance.now();
-      if (shown && tiles.update(view, range, now)) requestFrame();
+      if (shown && tiles.update(view, range, now, story?.open === true)) requestFrame();
       const opacity = (key: string) => {
         if (!shown) return 0;
         return key === 'local' ? 1 : tiles.opacity(key, now);
@@ -244,6 +248,7 @@ export function skyCoverage(
       if (landmarks) labels?.(view, range, ageGyr, selected);
     },
     dispose() {
+      story?.removeEventListener('close', invalidate);
       local.dispose();
       tiles.dispose();
       names.dispose();

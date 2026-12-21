@@ -51,7 +51,7 @@ test('from the Big Bang through Webb observations to the map today @mobile @acce
   );
   await light.getByRole('button', { name: 'Close', exact: true }).click();
   await clock.getByRole('button', { name: 'Back to timeline' }).click();
-  await expect(story.getByRole('slider')).toHaveValue('406');
+  await expect(story.getByRole('slider')).toHaveValue('325');
   await button('Webb galaxies').click();
   await button('Find in 3D').click();
   await expect.poll(() => params().get('cosmos')).toBe('webb-mom-z14');
@@ -68,9 +68,25 @@ test('from the Big Bang through Webb observations to the map today @mobile @acce
   await button('Acceleration').click();
   expect((await markers.boundingBox())?.width).toBeGreaterThan(startWidth * 2);
   await expect(story).toContainText('Expansion speeds up');
+  await button('Pull back').click();
+  await expect(markers).toContainText('48.2 million light-years apart');
+  await expect(story.locator('.cosmic-measure')).toContainText('482 million light-years');
+  const distance = () => Number(params().get('cam')?.split(',')[2]);
+  await expect.poll(distance).toBeLessThan(1e18);
+  const initial = distance();
+  await story.getByRole('slider').fill('850');
+  await expect(story.locator('.cosmic-field')).toBeHidden();
+  await expect(story.locator('.cosmic-ring:visible').first()).toBeVisible();
+  await expect.poll(distance).toBeGreaterThan(initial * 10);
+  expect(distance()).toBeLessThan(2.6e20);
+  expect(params().has('ageGyr')).toBe(false);
+  await button('Sources').click();
+  await expect(credits).toContainText('scale to the map for comparison only');
+  await credits.getByRole('button', { name: 'Back to timeline' }).click();
   await button('Cosmic web').click();
+  await expect(story.locator('.cosmic-field')).toBeVisible();
   await button('Play the universe').click();
-  await expect(story).toBeHidden({ timeout: 25000 });
+  await expect(story).toBeHidden({ timeout: 35000 });
   await expect.poll(() => Number(params().get('cam')?.split(',')[2]) / 2.6e20).toBeCloseTo(1, 10);
   await expect(
     page.getByRole('button', { name: 'Zoom to The observable universe' }),

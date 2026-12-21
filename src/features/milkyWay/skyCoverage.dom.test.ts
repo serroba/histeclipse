@@ -144,6 +144,26 @@ it.each([true, false])('ignores late response after disposal, success %s', async
   expect(invalidate).not.toHaveBeenCalled();
 });
 
+it('keeps the overview until the journey hands the sky back to the reader', () => {
+  const story = document.createElement('dialog');
+  story.className = 'cosmic-story';
+  document.body.append(story);
+  try {
+    const { draw, tiles, invalidate, dispose } = setup();
+    load.mockResolvedValue(data);
+    story.showModal();
+    draw(1200);
+    expect(tiles.update.mock.lastCall?.[3]).toBe(true);
+    story.close();
+    expect(invalidate).toHaveBeenCalled();
+    draw(1200);
+    expect(tiles.update.mock.lastCall?.[3]).toBe(false);
+    dispose();
+  } finally {
+    story.remove();
+  }
+});
+
 it('asks for DESI’s tiles only when shown, describes every target, keeps frames coming while tiles fade', () => {
   const { notes, draw, tiles, requestFrame, invalidate } = setup();
   load.mockResolvedValue(data);
@@ -154,6 +174,7 @@ it('asks for DESI’s tiles only when shown, describes every target, keeps frame
     expect.anything(),
     expect.closeTo(10),
     expect.any(Number),
+    false,
   );
   tiles.update.mockClear();
   draw(4800, true);

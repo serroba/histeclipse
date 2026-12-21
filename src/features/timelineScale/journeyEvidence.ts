@@ -37,7 +37,7 @@ function sources(m: JourneyMoment) {
     ),
     element('h3', {}, 'The hot universe and its oldest light'),
     citedParagraph(
-      'The opening illustrates a hot plasma filling space. [NASA’s Webb team](nasaWebbBigBang) explains why the Big Bang has no centre. The [Planck model](planck2018Cosmology) dates the oldest light here to about 372,000 years. From the earliest galaxies, the gold dots mark two places moving with the expansion. The small ticks keep their original separation on screen. The readout shows their physical distance at that time, reaching 48.2 million light-years today. The display compresses this growth to keep both places in view. From 2.3 billion years on, equal seconds cover equal intervals of cosmic time.',
+      'The opening illustrates a hot plasma filling space. [NASA’s Webb team](nasaWebbBigBang) explains why the Big Bang has no centre. The [Planck model](planck2018Cosmology) dates the oldest light here to about 372,000 years. From the earliest galaxies, the gold dots mark two places moving with the expansion. The small ticks keep their original separation on screen. The readout shows their physical distance at that time, reaching 48.2 million light-years today. The display compresses this growth to keep both places in view. From 2.3 billion years until today, equal seconds cover equal intervals of cosmic time.',
     ),
     citedParagraph(
       'The afterglow uses a crop of the [ESA/Planck and the Planck Collaboration](planckSmicaMap) [SMICA map](planck2018Components) with greatly enhanced contrast and illustrative colours. Based on observations obtained with Planck, an ESA science mission with instruments and contributions directly funded by ESA Member States, NASA, and Canada. This research has made use of the NASA/IPAC Infrared Science Archive, which is funded by the National Aeronautics and Space Administration and operated by the California Institute of Technology.',
@@ -61,7 +61,10 @@ function sources(m: JourneyMoment) {
     ),
     element('h3', {}, 'Webb and the map today'),
     citedParagraph(
-      'The [Webb images](esaWebbPictures) show measured light. Spectra date [MoM-z14](naidu2026MomZ14) and [JADES-GS-z14-0](schouws2025Jades). The map uses [DESI DR1](desiDR1) and [HECATEv2](hecateV2) positions and model distances. Blank areas can reflect survey coverage.',
+      'During the pullback, time stands still at the present. The simulation is 482 million light-years wide. We match its scale to the map for comparison only. The rings measure present distances from Earth. The [Planck-based model](planck2018Cosmology) puts our observable horizon about 46.2 billion light-years away in every direction. It marks the limit of signals that could have reached us so far. Space may continue beyond it.',
+    ),
+    citedParagraph(
+      'The [Webb images](esaWebbPictures) show measured light. Spectra date [MoM-z14](naidu2026MomZ14) and [JADES-GS-z14-0](schouws2025Jades). The map uses [DESI DR1](desiDR1) and [HECATEv2](hecateV2) positions and model distances. The pullback shows a sample of one in 256 DESI targets. Zooming in on the interactive map brings in more detail. Blank areas can reflect survey coverage.',
     ),
     element(
       'p',

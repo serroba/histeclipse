@@ -26,8 +26,7 @@ import {
   type Viewpoint,
 } from '../state/viewState';
 import type { Matrix3 } from '../astro/matrix';
-
-const NARROW_SIDE_FOV_DEGREES = 40;
+import { NARROW_SIDE_FOV_DEGREES } from './projection';
 
 /** What the camera needs to know of the bodies and the craft, which the scene owns. */
 export interface CameraWorld {
