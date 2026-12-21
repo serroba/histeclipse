@@ -154,6 +154,23 @@ function once<T>(refresh: () => void) {
   };
 }
 
+function methods() {
+  return element(
+    'p',
+    { class: 'climate-fine' },
+    'Changes in the regional average over land and sea since 1995–2014. The globe keeps its annual warming-level map. Figures show the model median, 10th–90th percentiles and model counts by direction. Rain and snow totals use mm of water because percentages can mislead in dry places. ',
+    element(
+      'a',
+      {
+        href: 'https://github.com/IPCC-WG1/Atlas/tree/ed29da33d38ae767d19caafd4cde06042cbe00f4/datasets-aggregated-regionally',
+        target: '_blank',
+        rel: 'noopener noreferrer',
+      },
+      'IPCC Atlas · CMIP6',
+    ),
+  );
+}
+
 export function regionalPlan(jump: (year: number) => void): {
   root: HTMLDetailsElement;
   update: (view: View, second: ScenarioId | null) => void;
@@ -169,20 +186,7 @@ export function regionalPlan(jump: (year: number) => void): {
     area,
     choice.root,
     panel,
-    element(
-      'p',
-      { class: 'climate-fine' },
-      'Regional changes vs 1995–2014. The globe keeps its annual warming-level map. Values show the model median and 10th–90th percentiles. Counts show how many models project each direction. Precipitation is the change in total rain and snow in mm of water. Small amounts can make percentages misleading. ',
-      element(
-        'a',
-        {
-          href: 'https://github.com/IPCC-WG1/Atlas/tree/main/datasets-aggregated-regionally',
-          target: '_blank',
-          rel: 'noopener noreferrer',
-        },
-        'IPCC Atlas · CMIP6',
-      ),
-    ),
+    methods(),
   );
   let view: View | undefined;
   let other: ScenarioId | null = null;
@@ -214,6 +218,15 @@ export function regionalPlan(jump: (year: number) => void): {
       return;
     }
     panel.replaceChildren(comparison(rows, start, choice.season.value, scenario, other));
+    if (scenario === 'SSP1-1.9' || other === 'SSP1-1.9') {
+      panel.append(
+        element(
+          'p',
+          { class: 'climate-fine' },
+          'This Atlas dataset has no regional projections for SSP1-1.9.',
+        ),
+      );
+    }
   }
   root.addEventListener('toggle', render);
   return {
