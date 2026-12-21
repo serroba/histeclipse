@@ -3,7 +3,7 @@ import { visitLife } from '../lifeJourney';
 /** Life through time (#358). The fan, 3D tree and fossil geography share a playhead.
  * The radial tree follows the tree of life by Hug et al. (2016). Time runs outward,
  * from the centre to the rim. See data/lineages.ts for the fossil record. */
-import { aliveAt, type LineageGroup, type Lineages } from '../../data/lineages';
+import type { LineageGroup, Lineages } from '../../data/lineages';
 import { describeLineage, showLegend, type OpenGlobe } from './lineagesFocus';
 import { roundMa, type LineagesView } from '../../state/viewState';
 import { elementAt } from '../../util/arrays';
@@ -22,6 +22,7 @@ import type { DepthView, EvidenceSources } from './depthView';
 import { worldControls, bindMap, worldCaption } from './lineageWorldControls';
 import { comparisonControl } from './pairPanel';
 import { createMomentMap } from './lineagesMap';
+import { livingGenera } from './livingGenera';
 import { arrange, type Loaded, type Moment } from './lineagesTree';
 import {
   capital,
@@ -169,7 +170,7 @@ export function createLineagesSheet(
   let panY = 0;
   let hover: Hover | null = null;
   let mapHover: Hover | null = null;
-  let living: number[] = [];
+  const livingAt = livingGenera();
   const world = worldControls(
     mapCanvas,
     (globe) => {
@@ -241,12 +242,11 @@ export function createLineagesSheet(
     at = Math.min(-Number(slider.min), Math.max(-Number(slider.max), ma));
     renderTransport();
     const data = current;
-    living = data.genera.filter((index) => aliveAt(elementAt(data.lineages.nodes, index), at));
     canvas.dataset['ma'] = at.toFixed(1);
     mapCanvas.dataset['ma'] = at.toFixed(1);
     if (!playing || frame === undefined || frame >= nextReadout) {
       nextReadout = (frame ?? performance.now()) + 250;
-      const words = momentWords(at, living.length, playing);
+      const words = momentWords(at, livingAt(data, at).length, playing);
       clock.show(at, words, wanted?.depth === true);
       mapCaption.textContent =
         at > data.oldest || at < data.youngest
@@ -273,9 +273,9 @@ export function createLineagesSheet(
   }
 
   function momentNow(): Moment | null {
-    return current === null
-      ? null
-      : { data: current, at, picked, pickedPath, living, site: wanted?.site };
+    if (!current) return null;
+    const living = livingAt(current, at);
+    return { data: current, at, picked, pickedPath, living, site: wanted?.site };
   }
 
   function draw(): void {

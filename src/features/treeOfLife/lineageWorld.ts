@@ -108,6 +108,7 @@ export function terrainPainter(
     const ratio = resolution(camera, width, height, pixelBudget);
     const w = Math.round(width * ratio),
       h = Math.round(height * ratio);
+    if (Math.min(w, h) < 1) return;
     const bend = worldFrame(width, height, camera);
     const key = [w, h, camera.flat, bend.centre, bend.latitude, bend.pitch, bend.radius].join('/');
     if (last !== key) {
