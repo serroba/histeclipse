@@ -57,10 +57,10 @@ function revision(item: Landmark) {
     element(
       'p',
       {},
-      'Read from where its light cuts off, the Lyman break, a redshift is less certain than from lines: a 2026 re-fit of the same spectrum, allowing for dense hydrogen gas around the galaxy, reads z = ' +
+      'Read from where its light cuts off, the Lyman break, a redshift is less certain than from lines: dense gas around the galaxy can push it too high. A 2026 preprint finds emission lines in the same spectrum, mostly carbon’s C III], and reads z = ' +
         String(z) +
         ' instead. ',
-      reference(REVISION_SOURCE, 'Re-fit (preprint) ↗'),
+      reference(REVISION_SOURCE, 'Lines (preprint) ↗'),
     ),
   ];
 }
