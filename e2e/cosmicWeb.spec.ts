@@ -104,3 +104,18 @@ test('the observable horizon keeps its scale and distant objects if the survey f
     'tiles-0.json',
   ]);
 });
+
+// A link that names only a selection out among the galaxies, opened on a fresh page, goes out to
+// it with its card, for a nearby galaxy and for a famous object alike (#1972).
+for (const [cosmos, card, reads] of [
+  ['galaxy-m31', '.neighbour-card', 'million light-years away'],
+  ['famous-ton-618', '.famous-card', 'TON 618'],
+] as const) {
+  test(`a fresh link to ${cosmos} goes out to it @mobile`, async ({ page }) => {
+    await page.goto(`./?cosmos=${cosmos}`);
+    const distance = () => Number(new URL(page.url()).searchParams.get('cam')?.split(',')[2]);
+    await expect.poll(distance, { timeout: 15_000 }).toBeGreaterThan(1e15);
+    await expect(page.locator(card).first()).toContainText(reads);
+    expect(new URL(page.url()).searchParams.get('cosmos')).toBe(cosmos);
+  });
+}
