@@ -201,8 +201,9 @@ it('loads landmarks only on reaching their distance, keeps original observations
   expect(notes.querySelectorAll('.distant-reading a')).toHaveLength(2);
   menu.value = 'jades-gs-z13-0';
   menu.dispatchEvent(new Event('change'));
-  // Both readings of its spectrum, the paper's and the later re-fit (#1952).
+  // Both readings of its spectrum, the paper's from the break and the later one from its lines.
   expect(notes.querySelector('.distant-reading')?.textContent).toContain('z = 13.2');
+  expect(notes.querySelector('.distant-reading')?.textContent).toContain('C III]');
   expect(notes.querySelector('.distant-reading')?.textContent).toContain('z = 12.8479');
   expect(notes.querySelectorAll('.distant-reading a')).toHaveLength(3);
   draw(22800, true);

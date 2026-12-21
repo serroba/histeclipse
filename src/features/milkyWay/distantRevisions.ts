@@ -1,8 +1,11 @@
 /**
  * Redshifts a later paper reads differently from the same spectra (#1952). Heintz et al.
- * (2026, a preprint) fit each NIRSpec spectrum with damped Lyman-α absorption, and reads
- * redshifts from the Lyman break alone differently, most of them lower: Table 1, column 4. Both are shown;
- * the reader compares. Only those that move by more than 0.02 are listed.
+ * (2026, a preprint) search each NIRSpec spectrum for emission lines, mostly C III] λ1909, and
+ * give the redshift they find in Table 1, column 4, good to about 0.02; it is not a fit of the
+ * break, which dense gas around a galaxy can push too high (columns 5 and 6). Most read lower
+ * than the redshift first published, two higher. Both are shown; the reader compares. Only those
+ * that move by more than 0.02 are listed. JADES-GS-z13-1-LA is one: its Lyman-α emission and
+ * break gave 13.05; its lines in this paper give 12.80.
  */
 export const REVISED_REDSHIFTS: Readonly<Record<string, number>> = {
   'jades-gs-z14-1': 14.0848,
