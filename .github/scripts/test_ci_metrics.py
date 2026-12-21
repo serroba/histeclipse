@@ -1,6 +1,6 @@
 """Contract tests for the cohort and the distinction between latency, queue and cost."""
 import unittest
-from ci_metrics import GPU_JOB, measure, percentile
+from ci_metrics import GPU_JOB, comparable, measure, percentile
 
 
 def job(name, start="2026-11-14T00:00:10Z", end="2026-11-14T00:02:10Z", conclusion="success"):
@@ -55,6 +55,19 @@ class MetricsTest(unittest.TestCase):
         self.assertIsNone(measure(self.run, rows[1:]))
         mixed = rows[:3] + [job("End-to-end (balanced acceptance, 2/2)"), job(GPU_JOB), job("CI OK")]
         self.assertIsNone(measure(self.run, mixed))
+
+    def test_only_compare_full_runs_with_the_same_matrix_size(self):
+        rows = [job(f"End-to-end (balanced acceptance, {i}/14)") for i in range(1, 15)]
+        current = measure(self.run, rows + [job(GPU_JOB), job("CI OK")])
+        self.assertEqual(current["shards"], 14)
+        previous = measure(self.run, self.jobs)
+        self.assertEqual(comparable([previous], current), [])
+        self.assertEqual(comparable([current, previous], None), [current])
+        self.assertEqual(comparable([], None), [])
+
+    def test_skipped_jobs_do_not_start_the_clock(self):
+        skipped = job("Documentation formatting", start=self.run["created_at"], conclusion="skipped")
+        self.assertEqual(measure(self.run, self.jobs + [skipped]), measure(self.run, self.jobs))
 
     def test_nearest_rank_small_and_full_samples(self):
         self.assertIsNone(percentile([], 0.95))
