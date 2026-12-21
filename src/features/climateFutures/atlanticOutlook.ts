@@ -1,18 +1,7 @@
-import type { AmocProjections } from '../../data/amocProjections';
-import type { ScenarioId } from '../../data/warmingTypes';
 import { element } from '../../ui/dom';
+import { atlanticReading, type AtlanticView } from './readings';
 
-interface View {
-  scenario: ScenarioId;
-  year: number;
-  fields: { amoc: AmocProjections | null; amocFailed: boolean };
-}
-
-function sv(n: number): string {
-  return n.toFixed(1).replace('-', '−');
-}
-
-export function atlanticOutlook(): { root: HTMLElement; update(view: View): void } {
+export function atlanticOutlook(): { root: HTMLElement; update(view: AtlanticView): void } {
   const value = element('strong');
   const spread = element('p', { class: 'climate-fine' });
   const root = element(
@@ -42,18 +31,10 @@ export function atlanticOutlook(): { root: HTMLElement; update(view: View): void
   );
   return {
     root,
-    update({ scenario, year, fields }) {
-      const path = fields.amoc?.scenarios.find((item) => item.name === scenario);
-      const row = path?.points[year - 2015];
-      if (!path || !row) {
-        value.textContent = fields.amocFailed || fields.amoc ? 'Unavailable' : 'Loading…';
-        spread.textContent = '';
-        return;
-      }
-      const [, mean, low, high] = row;
-      const count = year === 2100 ? path.models2100 : path.models;
-      value.textContent = sv(mean) + ' Sv';
-      spread.textContent = `${mean < 0 ? 'Weaker' : 'Stronger'} · ${String(count)} models · ${sv(low)} to ${sv(high)} Sv`;
+    update(view) {
+      const sample = atlanticReading(view);
+      value.textContent = sample.value;
+      spread.textContent = sample.note;
     },
   };
 }

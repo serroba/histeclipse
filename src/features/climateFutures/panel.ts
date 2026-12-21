@@ -1,7 +1,8 @@
 /** Compare all four projections at one point. Only the chosen level colours the globe. */
 import type { Pathways } from '../../data/emissions';
 import { latestLevel } from './milestones';
-import { coordinates, placePlan, type LocalFields } from './placePlan';
+import { coordinates, placePlan } from './placePlan';
+import type { LocalFields } from './readings';
 import { timeline } from './timeline';
 import type { GeoPoint } from '../../core/geo';
 import {
