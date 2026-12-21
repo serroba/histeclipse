@@ -5,6 +5,7 @@
  */
 
 import {
+  showLayerRail,
   collectProblems,
   expect,
   globeRendered,
@@ -444,6 +445,7 @@ test('a rail at the side shows how far out the view is, and that the planets are
   await test.step('And in deep time, where the planets are left out, the zoom goes, the span’s layers staying (#1156)', async () => {
     await pickSpan(page, '540 Myr');
     await expect(rail.getByRole('button', { name: 'Zoom in' })).toBeHidden();
+    await showLayerRail(page);
     await expect(page.getByRole('group', { name: 'Layers here' })).toBeVisible();
   });
   expect(problems).toEqual([]);

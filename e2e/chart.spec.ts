@@ -3,7 +3,7 @@
  * divisions) sit under the deep-time slider in the chart's colours; a tap goes to one.
  */
 
-import { collectProblems, expect, globeRendered, test, pickSpan } from './support';
+import { showPeriodBands, collectProblems, expect, globeRendered, test, pickSpan } from './support';
 
 test('the slider names the periods in the chart’s colours, and a tap goes to one', async ({
   page,
@@ -13,6 +13,7 @@ test('the slider names the periods in the chart’s colours, and a tap goes to o
   await test.step('Given deep time 250 million years ago', async () => {
     await page.goto('./?ma=250');
     await globeRendered(page);
+    await showPeriodBands(page);
   });
   await test.step('Then the periods line the slider, the Triassic marked as now', async () => {
     await expect(bands.getByRole('button', { name: /^Jurassic, / })).toBeVisible();

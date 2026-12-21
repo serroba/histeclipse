@@ -1,0 +1,146 @@
+/* Only the mounted phone controls have a position. The desktop bar keeps its natural height. */
+[data-position].deep-time,
+[data-position].globe-panels {
+  --map-size: 108px;
+  height: var(--map-size);
+  overflow: hidden;
+  background: rgb(9 16 32 / 96%);
+  border: 1px solid #24344c;
+  border-radius: 19px;
+  padding: 0 9px 8px;
+  gap: 0;
+}
+:is(.deep-time, .globe-panels)[data-position='half'] {
+  height: 48dvh;
+}
+:is(.deep-time, .globe-panels)[data-position='full'] {
+  height: 85dvh;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.deep-time, .globe-panels)[data-animate]:not([data-sheet='dragging']) {
+    transition: height 180ms ease-out;
+  }
+}
+.science-head {
+  display: flex;
+  align-items: center;
+  flex: none;
+  position: relative;
+  height: 48px;
+  pointer-events: auto;
+}
+.science-head button {
+  height: 100%;
+  margin: 0;
+  padding: 0 6px;
+  border: none;
+  background: transparent;
+  font: 550 13px/1.2 system-ui;
+  color: #94e6e3;
+  cursor: pointer;
+}
+.science-head .sheet-toggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+[data-position='map'] .sheet-toggle {
+  justify-content: center;
+  gap: 12px;
+}
+.sheet-grip {
+  width: 46px;
+  height: 5px;
+  border-radius: 4px;
+  background: #667991;
+}
+[data-position]:not([data-position='map']) .sheet-grip {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.science-head .sheet-size {
+  flex: none;
+  padding: 0 10px;
+  color: var(--ink);
+}
+.science-head .sheet-size:hover,
+.science-head .sheet-toggle:hover {
+  color: white;
+}
+.deep-time .science-body {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 0 4px;
+}
+.science-body .deep-details,
+.science-body .finds-figure-body {
+  max-height: none;
+  overflow: visible;
+}
+.science-body .finds-figure figcaption {
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+.science-body .deep-label {
+  padding: 8px 0;
+}
+.deep-time[data-position] .deep-controls {
+  margin-top: auto;
+  align-items: center;
+}
+.deep-time[data-position]:not([data-position='map']) .deep-controls {
+  border-top: 1px solid var(--panel-border);
+}
+:is(.deep-time, .globe-panels)[data-sheet='folded'] > :is(.science-body, .globe-panels-list),
+.deep-time:is([data-position='half'], [data-position='map']) :is(.period-axis, .polarity-strip),
+.deep-time[data-position='map'] .sea-chart-box {
+  display: none;
+}
+.deep-time:is([data-position='half'], [data-position='map']) .deep-track > .deep-marks {
+  bottom: 6px;
+}
+.deep-time[data-position] .deep-controls:where(:has(.sea-chart-box:not([hidden]))) {
+  align-items: flex-end;
+}
+.science-body .finds-figure-body {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.science-body .finds-key-list {
+  font-size: 12px;
+  line-height: 1.3;
+  gap: 2px 8px;
+}
+.science-body .finds-glyph {
+  width: 18px;
+  height: 18px;
+}
+.globe-panels[data-position] {
+  --map-size: 50px;
+  padding-bottom: 0;
+  left: 12px;
+  right: 12px;
+  width: auto;
+  bottom: calc(var(--clock-bottom, 0px) + 10px);
+  max-height: calc(100dvh - var(--clock-bottom, 0px) - var(--hud-bottom, 0px) - 28px);
+  pointer-events: auto;
+}
+.globe-panels[data-position] > .globe-panels-list {
+  flex: 1;
+  flex-direction: column;
+  overscroll-behavior: contain;
+}
+.globe-panels[data-position] > .globe-panels-list > * {
+  flex: none;
+}
+.globe-panels[data-position] .globe-panels-grip {
+  display: none;
+}

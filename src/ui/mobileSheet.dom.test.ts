@@ -1,0 +1,180 @@
+// @vitest-environment happy-dom
+import { afterEach, expect, it, vi } from 'vitest';
+import { element } from './dom';
+import { mobileSheet, snap } from './mobileSheet';
+import { scienceBar } from './scienceSheet';
+import { joinGlobePanels } from './globePanels';
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  localStorage.clear();
+  document.body.replaceChildren();
+});
+
+function phone() {
+  const media = window.matchMedia('(max-width:760px)');
+  vi.spyOn(window, 'matchMedia').mockReturnValue(media);
+  const matches = vi.spyOn(media, 'matches', 'get').mockReturnValue(true);
+  return (mobile: boolean) => {
+    matches.mockReturnValue(mobile);
+    media.dispatchEvent(new Event('change'));
+  };
+}
+
+function mount(clock = true) {
+  const body = element('div', { id: 'test-content' });
+  const root = element('nav', {}, body);
+  document.body.append(root);
+  const sheet = mobileSheet({ root, body, clock, initial: 'map' });
+  const grip = root.querySelector('button');
+  const size = root.querySelector<HTMLButtonElement>('.sheet-size');
+  if (!grip || !size) throw new Error('missing controls');
+  vi.spyOn(root, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 340, 108));
+  grip.setPointerCapture = vi.fn();
+  function send(type: string, y: number, t: number, id = 1) {
+    const event = new PointerEvent(type, { clientY: y, isPrimary: true, pointerId: id });
+    Object.defineProperty(event, 'timeStamp', { value: t });
+    grip?.dispatchEvent(event);
+  }
+  return { root, grip, size, sheet, send };
+}
+
+it('picks the nearest height or follows the flick, bounded by the two ends', () => {
+  const h = { map: 100, half: 400, full: 700 };
+  expect(snap('map', h, 271, 0)).toBe('half');
+  expect(snap('half', h, 370, 0.7)).toBe('map');
+  expect(snap('full', h, 700, -1)).toBe('full');
+  expect(snap('map', h, 700, -1)).toBe('full');
+  expect(snap('full', h, 100, 1)).toBe('map');
+});
+
+it('remembers the last reading size even when reloaded on the map', () => {
+  const { root, grip, size, sheet } = mount();
+  sheet.offerChart();
+  expect(root.dataset['position']).toBe('half');
+  size.click();
+  expect(root.dataset['position']).toBe('full');
+  size.click();
+  expect(root.dataset['position']).toBe('half');
+  grip.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+  grip.click();
+  sheet.offerChart();
+  expect(root.dataset['position']).toBe('map');
+  sheet.dispose();
+  expect(root.dataset['position']).toBeUndefined();
+  const next = mount();
+  next.grip.click();
+  expect(next.root.dataset['position']).toBe('full');
+  for (const key of ['ArrowDown', 'Tab'])
+    next.grip.dispatchEvent(new KeyboardEvent('keydown', { key }));
+  expect(next.root.dataset['position']).toBe('half');
+});
+
+it('works in memory with browser storage blocked', () => {
+  vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+    throw new Error('blocked');
+  });
+  const { grip, root } = mount(false);
+  grip.click();
+  expect(root.dataset['position']).toBe('half');
+});
+
+it('tracks one finger, ignores wobble and a drag click, and handles lost capture', () => {
+  const { send, root, grip } = mount();
+  grip.dispatchEvent(new PointerEvent('pointerdown', { isPrimary: false }));
+  send('pointerdown', 400, 0);
+  send('pointermove', 395, 20);
+  send('pointermove', 300, 25, 2);
+  send('pointerup', 300, 30, 2);
+  expect(root.style.height).toBe('');
+  send('pointermove', 340, 40);
+  expect(root.style.height).toBe('168px');
+  send('lostpointercapture', 340, 45);
+  expect(root.style.height).toBe('');
+  send('pointerdown', 400, 60);
+  send('pointermove', 330, 90);
+  send('pointerup', 330, 100);
+  send('lostpointercapture', 330, 101);
+  grip.dispatchEvent(new MouseEvent('click', { detail: 1 }));
+  expect(root.dataset['position']).toBe('half');
+});
+
+it('accepts a tap immediately after a swipe with or without a compatibility click', () => {
+  const { send, grip, root } = mount();
+  send('pointerdown', 400, 0);
+  send('pointermove', 300, 60);
+  send('pointerup', 300, 75);
+  expect(root.dataset['position']).toBe('half');
+  for (const [id, expected] of [
+    [2, 'map'],
+    [3, 'half'],
+  ] as const) {
+    for (const type of ['pointerdown', 'pointerup']) {
+      grip.dispatchEvent(
+        new PointerEvent(type, { pointerType: 'touch', pointerId: id, isPrimary: true }),
+      );
+    }
+    expect(root.dataset['position']).toBe(expected);
+    if (id === 3) grip.dispatchEvent(new MouseEvent('click', { detail: 1 }));
+    expect(root.dataset['position']).toBe(expected);
+  }
+});
+
+it('a long press settles by distance and a late flick by speed', () => {
+  const { send, root } = mount(false);
+  root.style.maxHeight = '500px';
+  send('pointerdown', 400, 0);
+  send('pointermove', 350, 100);
+  send('pointerup', 350, 340);
+  expect(root.dataset['position']).toBe('map');
+  send('pointerdown', 400, 500);
+  send('pointermove', 380, 500);
+  send('pointermove', 380, 850);
+  send('pointermove', 350, 860);
+  send('pointerup', 350, 870);
+  expect(root.dataset['position']).toBe('half');
+  send('pointerdown', 100, 900);
+  send('pointerup', 100, 910);
+  expect(root.dataset['position']).toBe('half');
+});
+
+it('moves the original figure and controls across breakpoints without duplicate handles', async () => {
+  const resize = phone();
+  const chart = element('div');
+  const details = element('div');
+  const root = scienceBar(chart, details, [], [], ['Period']);
+  document.body.append(root);
+  root.setAttribute('data-following', '');
+  const figure = element('figure', { class: 'finds-figure' });
+  chart.append(figure);
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  expect(root.dataset['position']).toBe('map');
+  root.removeAttribute('data-following');
+  figure.hidden = true;
+  figure.hidden = false;
+  await vi.waitFor(() => {
+    expect(root.dataset['position']).toBe('half');
+  });
+  resize(false);
+  expect(details.parentNode).toBe(root);
+  resize(true);
+  expect(root.querySelectorAll('.deep-handle')).toHaveLength(1);
+  expect(root.querySelector('.science-body .finds-figure')).toBe(figure);
+});
+
+it('restores the desktop panel location when leaving the mobile layout', () => {
+  const resize = phone();
+  const app = element('div');
+  joinGlobePanels(app, element('section'), 1);
+  const column = app.querySelector<HTMLElement>('.globe-panels');
+  if (!column) throw new Error('missing panel');
+  expect(column.dataset['position']).toBe('half');
+  resize(false);
+  column.style.translate = '30px 12px';
+  column.classList.add('is-folded');
+  resize(true);
+  expect(column.classList.contains('is-folded')).toBe(false);
+  resize(false);
+  expect(column.style.translate).toBe('30px 12px');
+  expect(column.classList.contains('is-folded')).toBe(true);
+});

@@ -69,6 +69,7 @@ export function earthLife(
         age === null ||
         state.mode !== 'globe' ||
         (state.deepScale !== 'all' && !state.finds && !last);
+      root.toggleAttribute('data-return-age', age !== null && age !== state.ma);
       change.textContent =
         age === null || age === state.ma ? 'Life' : 'Life · ' + String(age) + ' Ma';
     },

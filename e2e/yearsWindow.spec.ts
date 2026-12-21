@@ -7,6 +7,8 @@ import {
   openLayers,
   test,
   pickSpan,
+  showYearControls,
+  showDeepDetails,
   spanPreset,
 } from './support';
 
@@ -37,6 +39,7 @@ test('turning on El Niño fits the Years bar to its years, and the Years preset 
     );
   });
   await test.step('And the speeds are set by those years, the slowest a year a second (#915)', async () => {
+    await showYearControls(page);
     const speed = page.getByRole('navigation', { name: 'Year and eclipses' }).getByLabel('Speed');
     await expect(speed.locator('option')).toHaveText(['2 months/s', '1 yr/s', '10 yr/s']);
   });
@@ -99,6 +102,7 @@ test('zooming out of the years goes on into deep time at the same moment, and zo
     await expect(page).not.toHaveURL(/yw=/);
   });
   await test.step('When they zoom in again, Then the years come back, in 2026', async () => {
+    await showDeepDetails(page);
     const into = deep.getByRole('button', { name: 'Show less time' });
     for (let press = 0; press < 12 && (await deep.isVisible()); press += 1) await into.click();
     await expect(page).not.toHaveURL(/ma=/);

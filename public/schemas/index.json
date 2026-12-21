@@ -141,6 +141,14 @@
       ]
     },
     {
+      "id": "climate-regions",
+      "title": "IPCC climate regions",
+      "schema": "climate-regions.schema.json",
+      "files": [
+        "climate-regions/index.json"
+      ]
+    },
+    {
       "id": "comets",
       "title": "Comets by apparition",
       "schema": "comets.schema.json",
@@ -943,6 +951,17 @@
       "schema": "reefs.schema.json",
       "files": [
         "reefs.json"
+      ]
+    },
+    {
+      "id": "regional-series",
+      "title": "Regional temperature and precipitation changes",
+      "schema": "regional-series.schema.json",
+      "pattern": "climate-regions/series/<region>.json",
+      "sample": [
+        "climate-regions/series/EAU.json",
+        "climate-regions/series/NEU.json",
+        "climate-regions/series/SAH.json"
       ]
     },
     {

@@ -276,7 +276,10 @@ test('a selected fossil leads straight to its tree and back to its find @mobile'
   await expect(page.getByRole('button', { name: 'Unfold Vescornis' })).toBeVisible();
   await expect(page).toHaveURL(/ma=122\.5/);
   await focus.getByRole('button', { name: 'Stop marking Vescornis' }).click();
+  await expect(chart).toBeHidden();
+  await handle.click();
   await expect(chart).toBeVisible();
+  await page.locator('.hud-fold').click();
   await expect(focus.getByRole('button', { name: 'Life', exact: true })).toBeVisible();
   expect(problems).toEqual([]);
 });

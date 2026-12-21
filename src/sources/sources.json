@@ -344,6 +344,12 @@
     "url": "https://doi.org/10.5281/zenodo.5705391",
     "licence": "CC BY 4.0"
   },
+  "ar6Atlas": {
+    "name": "IPCC AR6 WGI Atlas reference regions and monthly CMIP6 averages",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5281/zenodo.3691645",
+    "licence": "CC BY 4.0"
+  },
   "ar6Ch4Data": {
     "name": "IPCC AR6 WGI Chapter 4 figure data (Figures 4.31, 4.32)",
     "kind": "dataset",

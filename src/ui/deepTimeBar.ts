@@ -47,7 +47,7 @@ import { createMilestonePanel, type MilestoneHandlers } from './milestonePanel';
 import { createPeriodBands } from './periodBands';
 import { createPeriodCrumbs } from './periodCrumbs';
 import { createPolarityStrip } from './polarityStrip';
-import { attachFoldingSheet } from './foldingSheet';
+import { scienceBar } from './scienceSheet';
 import {
   type AirView,
   createAirChip,
@@ -61,6 +61,7 @@ import { createTimeZoom } from './timeZoom';
 import './deepTimeBar.css';
 
 export interface DeepTimeView {
+  readonly following?: boolean;
   readonly ma: number;
   /** A story's own date for the moment, while it has the globe (#492); null for the bar's. */
   readonly story: StoryDate | null;
@@ -292,39 +293,13 @@ export function createDeepTimeBar(
     // One open at a time (they share a name), so the bar doesn't grow over the globe.
     element('div', { class: 'deep-folds' }, colourKey, sketch.sources, factsPanel),
   );
-  const handle = element(
-    'button',
-    { type: 'button', class: 'deep-handle', 'aria-controls': 'deep-details' },
-    element('span', { class: 'deep-handle-grip', 'aria-hidden': 'true' }),
-  );
-  const root = element(
-    'nav',
-    { class: 'deep-time', 'aria-label': 'Deep time', hidden: '' },
-    handle,
-    element('div', { class: 'time-scale-row' }, ...(scale ? [scale] : []), crumbs.root),
+  const root = scienceBar(
     chartSlot,
-    element('div', { class: 'deep-controls' }, play, older, track, younger),
-    element(
-      'p',
-      { class: 'deep-label' },
-      when,
-      ' ',
-      period,
-      // Beside the moment, not the slider: on a phone the slider needs the whole row.
-      speed,
-      rate,
-      zoom.root,
-    ),
     details,
+    [...(scale ? [scale] : []), crumbs.root],
+    [play, older, track, younger],
+    [when, ' ', period, speed, rate, zoom.root],
   );
-  attachFoldingSheet({
-    root,
-    handle,
-    details,
-    storageKey: 'histeclipse.deepSheet',
-    ignore: 'input, select, .deep-controls, .deep-chart-slot',
-  });
-
   transport.join(root);
   for (const [button, back] of [
     [older, true],
@@ -347,6 +322,7 @@ export function createDeepTimeBar(
       // The maps of the 540 Myr and 4.6 Gyr spans are reconstructions; the ice ages', today's land.
       evidenceButton.hidden = view === null || view.scale === 'ice';
       if (view === null) return;
+      root.toggleAttribute('data-following', view.following === true);
       marks.render(view.oldest, view.youngest);
       const { oldest, youngest } = view;
       bands.render({ oldest, youngest, ma: view.ma, playing: view.playing });

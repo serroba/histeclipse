@@ -18,14 +18,15 @@ test('the mounted sheet follows a finger and settles after slow drags and flicks
   });
   const bar = page.getByRole('navigation', { name: 'Deep time' });
   const details = page.getByTestId('deep-details');
-  const height = async (): Promise<number> => (await details.boundingBox())?.height ?? 0;
+  const height = async (): Promise<number> =>
+    (await bar.locator('.science-body').boundingBox())?.height ?? 0;
   let x = 0;
   let y = 0;
   await test.step('Given the ice ages on a phone, the details folded', async () => {
     await page.goto('http://127.0.0.1:4174/e2e/components/sheet.html');
     await expect(details).toBeHidden();
     await expect(page.locator('canvas')).toHaveCount(0);
-    const label = await bar.getByTestId('deep-period').boundingBox();
+    const label = await bar.locator('.deep-handle').boundingBox();
     if (label === null) throw new Error('no label');
     x = label.x + label.width / 2;
     y = label.y + label.height / 2;
@@ -53,7 +54,7 @@ test('the mounted sheet follows a finger and settles after slow drags and flicks
     await expect(details).toBeVisible();
   });
   await test.step('When a quick flick goes down, not far', async () => {
-    const label = await bar.getByTestId('deep-period').boundingBox();
+    const label = await bar.locator('.deep-handle').boundingBox();
     if (label === null) throw new Error('no label');
     await swipe(page, label.x + label.width / 2, label.y + label.height / 2, 80, 2);
   });

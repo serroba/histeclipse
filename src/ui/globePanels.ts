@@ -9,6 +9,7 @@
  */
 
 import { element } from './dom';
+import { mobileSheet, responsiveSheet } from './mobileSheet';
 import './globePanels.css';
 
 /** Pixels an arrow key moves the column. */
@@ -195,6 +196,29 @@ export function joinGlobePanels(container: HTMLElement, panel: HTMLElement, orde
     list = element('div', { class: 'globe-panels-list' });
     const column = element('div', { class: 'globe-panels' });
     column.append(grip(column), list);
+    const body = list;
+    body.id = 'science-panels';
+    responsiveSheet((mobile) => {
+      if (!mobile) return () => undefined;
+      const offset = column.style.translate;
+      column.style.removeProperty('translate');
+      const folded = column.classList.contains('is-folded');
+      column.classList.remove('is-folded');
+      const sheet = mobileSheet({ root: column, body, clock: false, initial: 'half' });
+      // The column can be added after the shell's layout observers are installed.
+      const resize = () => {
+        column.dispatchEvent(new Event('science-resize', { bubbles: true }));
+      };
+      const observer = new ResizeObserver(resize);
+      observer.observe(column);
+      return () => {
+        observer.disconnect();
+        sheet.dispose();
+        resize();
+        column.style.translate = offset;
+        column.classList.toggle('is-folded', folded);
+      };
+    });
     container.append(column);
   }
   panel.style.order = String(order);

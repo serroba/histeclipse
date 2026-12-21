@@ -1,4 +1,4 @@
-import { collectProblems, expect, globeRendered, test } from './support';
+import { showLayerRail, collectProblems, expect, globeRendered, test } from './support';
 
 test('find dinosaurs by name and return to choose general extinctions @mobile', async ({
   page,
@@ -22,6 +22,7 @@ test('find dinosaurs by name and return to choose general extinctions @mobile', 
   await input.fill('Mass extinctions');
   await views.getByRole('button', { name: /Mass extinctions/ }).click();
   await expect(page).toHaveURL(/[?&]ma=251\.9(&|$)/);
+  await showLayerRail(page);
   await expect(page.getByRole('button', { name: 'Mass extinctions', pressed: true })).toBeVisible();
   await expect(page.locator('.dinosaur-journey')).toBeHidden();
   expect(problems).toEqual([]);

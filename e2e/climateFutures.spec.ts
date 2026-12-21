@@ -150,6 +150,7 @@ test('pin a place on the timeline and compare local changes at the same date @mo
   await expect(heat).toContainText('≥80% agree');
   const values = plan.locator('.plan-fields strong');
   await expect(values).toHaveText(['+4.9°C', '−2%']);
+  await expect(plan.locator('.annual-map')).toContainText('Annual warming at 4°C');
   const { x, y } = await globeCentre(page);
   await page.mouse.click(x, y);
   await expect(plan).toContainText('Pinned');
@@ -161,6 +162,7 @@ test('pin a place on the timeline and compare local changes at the same date @mo
   await page.getByRole('combobox', { name: 'Emissions scenario' }).selectOption('SSP1-1.9');
   await expect(values).toHaveText(['+1.8°C', '+1%']);
   await expect(heat).toContainText('+2.0°C');
+  await expect(plan.locator('.annual-map')).toContainText('Annual rainfall at 1.5°C');
   await expect(page).toHaveURL(/loc=.*timeline:SSP1-1.9:2085/);
   await page.reload();
   await expect(plan).toContainText('Pinned');
@@ -305,4 +307,53 @@ test('follow 20-year warming through the gap between fixed periods @mobile', asy
   await expect(summary).toContainText('2081–2100');
   await expect(graph).toContainText('Curves end in 2099');
   expect(requests).toHaveLength(1);
+});
+
+test('compare seasonal changes for a coastal pin without reloading its region @mobile', async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.includes('/climate-regions/')) requests.push(path);
+  });
+  await page.goto(
+    './?layers=futures&cam=-34,151,4&loc=-33.87,151.21&climate=2:temperature:agreement:timeline:SSP2-4.5:2050:SSP5-8.5',
+  );
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  const region = panel.locator('.regional-plan');
+  const toggle = region.locator('summary');
+  await expect(toggle).toBeVisible();
+  expect(requests).toHaveLength(0);
+  await toggle.click();
+  await expect(region).toContainText('Eastern Australia');
+  await expect(region).toContainText('−11.1 mm');
+  await region
+    .getByRole('combobox', { name: 'Months for regional comparison' })
+    .selectOption('Dec–Feb');
+  await expect(region.locator('.regional-grid strong')).toHaveText([
+    'SSP2-4.5',
+    '+1.2°C',
+    '−6.3 mm',
+    'SSP5-8.5',
+    '+1.6°C',
+    '+12.9 mm',
+  ]);
+  await expect(region).toContainText('15/32 wetter');
+  await expect(region).toContainText('18/33 wetter');
+  await panel.getByRole('combobox', { name: 'Compare with' }).selectOption('SSP1-1.9');
+  await expect(region).toContainText('Unavailable');
+  await expect(region).toContainText('−6.3 mm');
+  const year = panel.getByRole('slider', { name: 'Scenario year' });
+  await year.fill('2070');
+  await expect(region).toContainText('outside the three windows');
+  await region.getByRole('button', { name: '2081–2100' }).click();
+  await expect(year).toHaveValue('2090');
+  await toggle.click();
+  await toggle.click();
+  await expect(region.locator('.regional-grid')).toBeVisible();
+  expect(requests).toEqual([
+    '/data/climate-regions/index.json',
+    '/data/climate-regions/series/EAU.json',
+  ]);
 });

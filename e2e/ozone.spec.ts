@@ -176,11 +176,15 @@ test('Explore leads to the ozone hole: its widest day, with its own bar (#805)',
 
 test('in the ozone section a tap on the globe clears the panels, and the panel beside it can be moved (#811) @mobile', async ({
   page,
+  isMobile,
 }) => {
   const problems = collectProblems(page);
   const globe = page.getByTestId('globe');
   const panel = page.getByRole('region', { name: 'The ozone hole and the gases' });
-  const grip = page.getByRole('button', { name: 'Move the panels' });
+  const column = page.locator('.globe-panels');
+  const grip = isMobile
+    ? column.locator('.sheet-toggle')
+    : page.getByRole('button', { name: 'Move the panels' });
   const tapGlobe = async () => {
     const box = await globe.boundingBox();
     const hud = await page.locator('.hud').boundingBox();
@@ -202,14 +206,22 @@ test('in the ozone section a tap on the globe clears the panels, and the panel b
     const y = hold.y + hold.height / 2;
     await page.mouse.move(x, y);
     await page.mouse.down();
-    await page.mouse.move(x, y - 60, { steps: 4 });
+    await page.mouse.move(x, y - (isMobile ? 240 : 60), { steps: 4 });
     await page.mouse.up();
+    if (isMobile) {
+      await expect(column).toHaveAttribute('data-position', 'full');
+      return;
+    }
     const after = await panel.boundingBox();
     expect(after?.y).toBeCloseTo(before.y - 60, 0);
   });
   await test.step('And the arrow keys move it too', async () => {
     const before = await panel.boundingBox();
     await grip.press('ArrowDown');
+    if (isMobile) {
+      await expect(column).toHaveAttribute('data-position', 'half');
+      return;
+    }
     const after = await panel.boundingBox();
     expect(after?.y).toBeCloseTo((before?.y ?? 0) + 24, 0);
   });
@@ -227,6 +239,7 @@ test('in the ozone section a tap on the globe clears the panels, and the panel b
     await grip.press('ArrowDown');
     const slider = page.getByRole('slider', { name: 'Earth curvature' });
     await slider.click({ trial: true });
+    if (isMobile) await grip.click();
   });
   await test.step('When they tap the globe, Then the panels clear for a full view, and no place is picked', async () => {
     await tapGlobe();
