@@ -359,10 +359,34 @@ body:has(.cosmic-story[open]) :is(.hud, .zoom-rail, .sky-notes) {
     font-size: 12px;
   }
 }
+/* Leave the phone zoom rail at its full height. The chapter shortcuts
+   fold with Moments, except for the return trip from an observation. */
+@media (max-width: 600px) and (max-height: 740px) {
+  .cosmic-bar[data-fold='folded'] {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .cosmic-bar[data-fold='folded'] > .cosmic-shortcuts {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .cosmic-bar[data-fold='folded'] > .cosmic-shortcuts :not(.cosmic-return) {
+    display: none;
+  }
+  .cosmic-bar[data-fold='folded']:has(:where(.cosmic-return:not([hidden])))
+    :is(.cosmic-fold, .cosmic-return) {
+    max-width: 6.5em;
+    min-height: 44px;
+    padding-inline: 4px;
+    line-height: 1.25;
+  }
+}
 @media (pointer: coarse) {
   .cosmic-story button,
   .cosmic-slider {
     min-height: 44px;
+  }
+  .cosmic-slider {
+    margin-block: 0;
   }
 }
 @media (max-height: 510px) {

@@ -357,6 +357,7 @@ export function journey(
     store.set({ ...store.get(), cosmos: null });
     story.start(time, false);
   });
+  back.className = 'cosmic-return';
   const actions = element('div', { class: 'cosmic-shortcuts' }, start, galaxies, back);
   function update(state: ViewState) {
     back.hidden = story.returnTime() === undefined && !webbTarget(state.cosmos);

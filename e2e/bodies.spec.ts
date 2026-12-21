@@ -548,6 +548,9 @@ test('a phone tap beside Cosmic web or Universe lands on its named zoom stop @mo
   await expect(page.getByTestId('zoom-readout')).toHaveText('Diameter 92.4 billion light-years');
   await expect(rail.getByText('Local Group')).toBeVisible();
   await expect(rail.getByText('Virgo')).toBeVisible();
+  const clock = page.getByRole('group', { name: 'The universe’s clock' });
+  await clock.getByRole('button', { name: 'Moments and sources' }).click();
+  await expect(clock.getByRole('button', { name: 'Webb galaxies' })).toBeVisible();
 });
 
 test('on a short phone, playing the years, nothing on the zoom rail overlaps anything else (#979) @mobile', async ({
