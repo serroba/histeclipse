@@ -36,5 +36,11 @@
     "release": "currents-1.0.0",
     "manifestSha256": "dd1a66043e3191732a0bc7fa520812efd910f57238d0a44e55e42057be1bc9f5",
     "sources": ["iapCurrents"]
+  },
+  "relief": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "relief-1.0.0",
+    "manifestSha256": "2e1f8efbccb3adb737b771c7e96e0c23aa6b678aad06fb88d06e57bdede857cb",
+    "sources": ["etopo2022", "naturalEarth"]
   }
 }

@@ -79,8 +79,8 @@ it.each(['manifest.json', 'enso-sst-1980.json', '.png'])(
 it('cannot choose an arbitrary image path or allocate an unbounded image', async () => {
   const request = vi.fn(read);
   const reader = await openRelease(request, 'earth', providers.earth);
-  await expect(reader.png('../x', 100)).rejects.toThrow('Unexpected');
-  await expect(reader.png('a'.repeat(64), 1048577)).rejects.toThrow('Unexpected');
+  await expect(reader.image('png', '../x', 100)).rejects.toThrow('Unexpected');
+  await expect(reader.image('png', 'a'.repeat(64), 1048577)).rejects.toThrow('Unexpected');
   expect(request).toHaveBeenCalledOnce();
 });
 

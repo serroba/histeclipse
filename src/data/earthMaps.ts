@@ -65,7 +65,7 @@ export function earthMaps(fetchJson: Fetch, series: Series) {
     }
     const entry = (await pending).months.find(([date]) => date + '.png' === month);
     if (!entry) throw new Error('Missing ocean map for ' + file);
-    const bytes = await read.png(entry[2], entry[1]);
+    const bytes = await read.image('png', entry[2], entry[1]);
     // Blob URLs keep the canvas readable without allowing remote image hosts.
     const url = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }));
     try {

@@ -268,7 +268,7 @@
       "fetches": ["asc-pds-services.s3.us-west-2.amazonaws.com", "astrogeology.usgs.gov"]
     },
     "histeclipse-pipeline relief-tiles": {
-      "what": "cut today's heights ([ETOPO 2022](doi:10.25921/fd45-gt74), 2' and 4') into tiles for the ice-age globe close up",
+      "what": "cut today's heights ([ETOPO 2022](doi:10.25921/fd45-gt74), 1′, 2′ and 4′) in staging. Publish level 4 on histeclipse-earth and copy only the grid and levels 2 and 3 here",
       "writes": ["public/textures/relief-tiles"],
       "fetches": ["doi.org", "naciscdn.org", "www.ngdc.noaa.gov"]
     },

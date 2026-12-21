@@ -4,11 +4,30 @@ Local datasets continue to use the site's relative base and their existing contr
 
 ## Choosing where data lives
 
+**Decide before importing.** Recommend a destination for each part, including the project name. When the user has not specified or approved it, ask once and wait for confirmation before bringing in files or publishing. Continue research and estimation while the choice is open. Follow an existing decision for routine updates unless the scope, cost, rights or host changes.
+
+| What the reader needs                                                                                    | Project and delivery                                                                                                            |
+| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| First view, ordinary navigation, common numbers, search, small indexes, credits, low-resolution fallback | `serroba/histeclipse`, the viewer on GitHub Pages behind Cloudflare. Local means shipped with the viewer.                       |
+| Optional Earth maps by place, date, depth or zoom                                                        | [histeclipse-earth](https://github.com/serroba/histeclipse-earth) directly from GitHub Pages, only on use                       |
+| Optional space catalogues and sky tiles                                                                  | [histeclipse-universe](https://github.com/serroba/histeclipse-universe) directly from GitHub Pages                              |
+| Large museum or specimen collections                                                                     | Review [#1901](https://github.com/serroba/histeclipse/issues/1901) and propose a destination. No dedicated provider is assumed. |
+| Raw sources, intermediate outputs or unclear redistribution rights                                       | Keep outside public sites in the archive or private staging. Resolve rights before any public push.                             |
+
+For example, “I recommend keeping the small place index in histeclipse and loading optional terrain from histeclipse-earth. That would add 2 MB here and 80 MB there. Four 250 kB tiles per close-up at 1,000 visits a month would add about 1 GB monthly before caching. The coarse map still works offline from the provider. The source permits redistribution with credit. Does that split work for you?” Replace the example with measured sizes, licence details and explicit assumptions.
+
 Keep one frontend. A lazy request still consumes Pages space if the file ships in `dist/`. Moving the generator to another repository saves space only when the browser also loads the published files from there.
 
 - Keep the default globe, common navigation, small indexes and essential fallback imagery local. Check what a fresh Earth visit requests. Preserve the credits and discovery links in `/data/` when files move.
 - For a growing collection or a proposed addition over 10 MB, measure all files together, estimate the cost of retaining old versions and check request frequency. This is a review threshold. Prefer an existing provider with the same subject and release cycle. Start another when capacity or independent maintenance warrants it.
 - Keep raw downloads in the archive. Publish only derived files the viewer needs. Record the source, revision, checksum, licence, attribution and transformation. Review redistribution terms for both records and images.
+
+### Keep hosting costs predictable
+
+- Aim for zero extra spend. Use the existing sites and standard public CI. Do not enable paid tiers, metered storage or compute, larger runners, LFS billing or overages without explicit approval of the service, limit and controls. A warning alone cannot cap spending.
+- Estimate cold and repeat requests for a typical phone, including nearby tiles and prefetch. Multiply transferred bytes per interaction by likely monthly interactions and include a heavy-use case. Check deployment size with retained releases, traffic and cache hits separately. Many small tiles can cost more bandwidth than one rarely opened large file.
+- [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) include a 1 GB published site and a soft 100 GB monthly bandwidth limit. Check each site and current terms before large imports. Budget for the whole project and avoid creating repositories just to bypass quotas. Use viewport requests, bounded caches, small indexes and shared immutable objects. Reduce resolution or prefetch if estimates approach a limit.
+- Cloudflare fronts the viewer. Its edge totals include cache hits and exclude direct requests to Earth and Universe. Use origin measurements where available and label estimates. Check a full week after a migration. Follow [Cloudflare's CDN terms](https://www.cloudflare.com/service-specific-terms-application-services/) and keep bulk archives off the web CDN. Verify billing settings before assuming any dollar cap.
 
 ## Measuring the published site
 
@@ -30,14 +49,22 @@ Track Git history, published size and monthly bandwidth separately. [GitHub Page
 
 [Earth](https://github.com/serroba/histeclipse-earth) publishes derived maps. This viewer owns pipeline code, small grid headers, the catalogue, tests and [pins](../src/data/scientificProviders.json). Check [#1996](https://github.com/serroba/histeclipse/issues/1996) and [#1900](https://github.com/serroba/histeclipse/issues/1900) for deployment measurements and progress.
 
-| Product              | Pin or location            | What to update                                                                                                                      |
-| -------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| NOAA ERSST and OISST | `earth`                    | Monthly maps in numeric releases. Keep the NOAA indices and composites local.                                                       |
-| IAP currents         | `currents`                 | Monthly maps in `currents-X.Y.Z`, with separate decade indexes for `surface` and `1500m`.                                           |
-| IAP temperature      | Local, publication on hold | Includes the three monthly depths, four annual deep levels and equatorial ENSO sections.                                            |
-| Optional relief      | Local, proposed next       | Trial level 4 first, with coarse levels local. Check WebP integrity, missing tiles, borders and fallback before removing any files. |
+| Product              | Pin or location            | What to update                                                                            |
+| -------------------- | -------------------------- | ----------------------------------------------------------------------------------------- |
+| NOAA ERSST and OISST | `earth`                    | Monthly maps in numeric releases. Keep the NOAA indices and composites local.             |
+| IAP currents         | `currents`                 | Monthly maps in `currents-X.Y.Z`, with separate decade indexes for `surface` and `1500m`. |
+| IAP temperature      | Local, publication on hold | Includes the three monthly depths, four annual deep levels and equatorial ENSO sections.  |
+| Optional relief      | `relief`                   | Sparse level 4 in `relief-X.Y.Z`. Keep levels 2 and 3 and the grid local.                 |
 
-Both Earth pins share one `connect-src` path and one pool of PNGs. A release under the same path needs **no Cloudflare change**. For a new host, coordinate with concurrent deployments. Compare the live version tag and header with `pnpm csp` at that commit. An earlier deployment checks its own exact header.
+All Earth pins share one `connect-src` path and one pool of digest-named PNGs and WebPs. A release under the same path needs **no Cloudflare change**. For a new host, coordinate with concurrent deployments. Compare the live version tag and header with `pnpm csp` at that commit. An earlier deployment checks its own exact header.
+
+### Terrain
+
+[Earth's terrain publisher](https://github.com/serroba/histeclipse-earth#terrain) serves 426 lossless level 4 tiles at 1′, originally 128,816,618 bytes. [NOAA ETOPO 2022](https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.ngdc.mgg.dem%3Aetopo_2022) is CC0 and [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) is public domain. Preserve credits and source digests.
+
+1. Run `uv run histeclipse-pipeline relief-tiles --out "$stage/relief-tiles"` in `data-pipeline/` with a fresh staging directory outside `public/`. Copy only `manifest.json`, `2/` (4′) and `3/` (2′) to `public/textures/relief-tiles/`. Keep the grid byte-identical to the released grid. Pass the staging folder to the Earth publisher. Check every seam, including the date line, polar padding, water classes and the 86 omitted positions.
+2. Verify the published manifest, grid, index, CORS and sampled objects before pinning. Update the exact JSON fixtures and one close-up WebP in `e2e/fixtures/relief/`. The [reader](../src/data/earthRelief.ts) verifies the index and bytes before decoding a 679 × 679 tile. Only visible detail is requested. Omitted tiles use the local parent. On timeout or bad data that parent stays visible even on a direct close-up. Leave the view and return to retry.
+3. Run `RELIEF_LIVE=1 pnpm exec playwright test e2e/reliefTiles.spec.ts --project desktop --project mobile` to exercise live detail and simulated failure. Check the [Sunda close-up](https://histeclipse.limits.world/?ma=0.021&scale=ice&cam=5,107,1.015). Roll back a correction by restoring the previous pin, matching grid and fixtures. For the first cutover revert the full viewer migration, including the local level 4 files, and recheck the size before deployment. Keep all Earth versions intact.
 
 ### IAP redistribution review
 
@@ -68,7 +95,7 @@ Checked 21 December 2026. Record evidence for each product separately.
 [#1996](https://github.com/serroba/histeclipse/issues/1996) tracks the following proposals. The current reader and rules are described below.
 
 1. For new releases, let independently versioned indexes refer to shared immutable files by digest. Keep old manifests and URLs valid. Test that a correction stores only changed files. Never copy a whole tile pyramid just to update one record.
-2. Under [#1900](https://github.com/serroba/histeclipse/issues/1900), keep temperature on hold and move optional ice-age relief in stages with a local fallback. Keep frequently used ancient Earth maps local initially.
+2. Under [#1900](https://github.com/serroba/histeclipse/issues/1900), keep temperature on hold and measure Earth detail traffic. Keep both coarse relief levels and frequently used ancient Earth maps local.
 3. Before moving a layer, publish and verify the remote files, test a pinned preview and rehearse rollback. Compare dates, pixel values, seams, rendering and mobile load cost. Test CORS, the production content policy, outage, retry and corrupt files. Check every consumer, including readers that sample a canvas. Keep the previous build available for a first migration. Remove local copies only after verification.
 4. Revisit museum collections under [#1901](https://github.com/serroba/histeclipse/issues/1901) before the next large import. After the Earth migration, the proposed frontend warning and limit are 700 MB and 800 MB. Earth enforces a warning and a limit of 550 MB and 750 MB.
 

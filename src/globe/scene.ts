@@ -128,14 +128,14 @@ export function createGlobe(
     invalidate,
     buildDeepTime,
   });
-  // Close up, Earth's full-size map in tiles over its own (#568), or today's heights (#1016), as
-  // many as the device takes on (#578); how many are drawn, were fetched and are kept, for tests.
+  // Close up, Earth's colour (#568) or heights (#1016) within device limits (#578).
   const { maxTextureSize } = renderer.capabilities;
   const limits = tileLimits(maxTextureSize, matchMedia('(pointer: coarse)').matches);
   const tileOptions = (name: string) => ({
     limits,
     pixels: () => renderer.domElement.height,
     requestRender: invalidate,
+    reportLevel: (z: number) => (container.dataset[name + 'Level'] = String(z)),
     report: (...counts: number[]) => (container.dataset[name] = counts.join('/')),
   });
   const earthTiles = createEarthTileLayer(earth, {
