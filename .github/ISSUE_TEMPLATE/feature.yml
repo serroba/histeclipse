@@ -1,0 +1,29 @@
+name: Suggest a feature
+description: A new way to explore Earth or the sky, or an improvement to an existing feature.
+title: 'Feature: '
+labels: ['enhancement']
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to do?
+      description: Describe your idea. What question would it help you answer or what problem would it solve? A link to the current view helps.
+      placeholder: Could I select the ash beds in Namibia on the Snowball Earth map and compare what they tell us about sea ice?
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: The science behind the idea
+      description: If you have a source, share a DOI link or official URL and say what it supports. We welcome peer-reviewed papers and official datasets or reports from recognised scientific institutions.
+      placeholder: |
+        https://doi.org/10.1130/G38089.1
+        Prave et al. (2016) interpret the ash beds as evidence that the sea was open at times.
+  - type: textarea
+    id: uncertainty
+    attributes:
+      label: What is still uncertain?
+      description: If researchers disagree, link other studies and say how they interpret the evidence. What should the feature make clear to readers?
+      placeholder: |
+        https://doi.org/10.1126/sciadv.1600983
+        Hoffman et al. (2017) suggest the ash could have fallen on ice and washed through to the sea. Show both explanations beside the observation.
