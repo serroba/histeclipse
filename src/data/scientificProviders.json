@@ -29,5 +29,11 @@
     "release": "1.0.0",
     "manifestSha256": "0b5d6701540a203e52de8d3e33ab03c1ea13b9d9fa5185d4472631358dff23ad",
     "sources": ["huang2025ersst6", "huang2021oisst"]
+  },
+  "currents": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "currents-1.0.0",
+    "manifestSha256": "dd1a66043e3191732a0bc7fa520812efd910f57238d0a44e55e42057be1bc9f5",
+    "sources": ["iapCurrents"]
   }
 }

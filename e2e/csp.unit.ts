@@ -37,12 +37,16 @@ describe('the site’s Content-Security-Policy (#240)', () => {
       expect(url.protocol).toBe('https:');
       expect(pin.root).toBe(url.origin + url.pathname);
       expect(pin.root).toMatch(/^https:\/\/[a-z0-9.-]+\/(?:[a-z0-9-]+\/)*$/);
-      expect(pin.release).toMatch(/^\d+\.\d+\.\d+$/);
+      expect(pin.release).toMatch(
+        id === 'currents' ? /^currents-\d+\.\d+\.\d+$/ : /^\d+\.\d+\.\d+$/,
+      );
       expect(pin.manifestSha256).toMatch(/^[0-9a-f]{64}$/);
       const allowed = directives.filter((line) => line.includes(url.origin));
       expect(allowed).toHaveLength(1);
       expect(allowed[0]?.split(' ')[0]).toBe('connect-src');
-      expect(allowed[0]?.split(' ')).toContain(pin.root + 'releases/');
+      expect(
+        allowed[0]?.split(' ').filter((value) => value === pin.root + 'releases/'),
+      ).toHaveLength(1);
     }
   });
 

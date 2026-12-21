@@ -83,3 +83,29 @@ it('cannot choose an arbitrary image path or allocate an unbounded image', async
   await expect(reader.png('a'.repeat(64), 1048577)).rejects.toThrow('Unexpected');
   expect(request).toHaveBeenCalledOnce();
 });
+
+it('pins the credited currents grid and keeps the two depths separate', async () => {
+  const fixture = (name: string) => readFileSync('e2e/fixtures/currents/' + name);
+  const grid = readFileSync('public/data/ocean-currents/index.json');
+  const manifest = JSON.parse(fixture('manifest.json').toString()) as {
+    datasets: { id: string; sha256: string }[];
+  };
+  expect(createHash('sha256').update(grid).digest('hex')).toBe(
+    manifest.datasets.find((d) => d.id === 'ocean-currents')?.sha256,
+  );
+  const fetchJson = vi.fn((url: string) =>
+    Promise.resolve(new Response(new Uint8Array(fixture(url.slice(url.lastIndexOf('/') + 1))))),
+  );
+  const load = earthMaps(fetchJson, 'ocean-currents');
+  const shape = { columns: 361, rows: 181 };
+  for (const file of ['2010-01.png', 'ocean/2010-01.png', '../surface/2010-01.png'])
+    await expect(load(shape, file)).rejects.toThrow('Unexpected');
+  expect(fetchJson).not.toHaveBeenCalled();
+  await Promise.all(['surface', '1500m'].map((depth) => load(shape, depth + '/2010-01.png')));
+  const root = base + providers.currents.release + '/';
+  expect(fetchJson.mock.calls.map(([url]) => url).filter((url) => url.endsWith('.json'))).toEqual([
+    root + 'manifest.json',
+    root + 'ocean-currents-surface-2010.json',
+    root + 'ocean-currents-1500m-2010.json',
+  ]);
+});

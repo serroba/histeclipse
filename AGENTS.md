@@ -2,6 +2,16 @@
 
 This file is for AI coding agents working on histeclipse. The developer rules in [CONTRIBUTING.md](CONTRIBUTING.md) apply to you too: run what CI runs before you push, keep pull requests small, and bring tests with the change.
 
+## Storage plan for new sessions
+
+Start with [#1996](https://github.com/serroba/histeclipse/issues/1996) and the [Earth handoff](docs/scientific-providers.md#earth-handoff). Check the current pins in `src/data/scientificProviders.json` and the latest successful Deploy size before planning a change.
+
+- **Already external** — [histeclipse-earth](https://github.com/serroba/histeclipse-earth) serves NOAA ENSO monthly maps and both IAP current depths. Keep only their headers in `public/data`. Generate updates outside `public/`. Keep Universe separate.
+- **Hold temperature** — IAP v4.2 anomaly files, deep maps and the ENSO equatorial section remain local. The currents licence does not cover them. Read the [rights review](docs/scientific-providers.md#iap-redistribution-review) before publishing any copies.
+- **Next** — [#1900](https://github.com/serroba/histeclipse/issues/1900) proposes optional high-resolution relief in stages, keeping a local fallback. Check [#1901](https://github.com/serroba/histeclipse/issues/1901) before collection imports.
+- Publish and verify Earth first. Then update viewer pins, fixtures, catalogue and tests. Preserve old releases. Keep the existing Cloudflare path for the same host. Compare the live header to the deployed commit before changing it.
+- Update both repositories' agent guides, the publishing guide and epic when this plan changes. Record actual deployed bytes, not just the source directory sizes.
+
 ## Before adding data or images
 
 Read [the publishing guide](docs/scientific-providers.md#choosing-where-data-lives) and [#1996](https://github.com/serroba/histeclipse/issues/1996). Measure the change to the published site and report remaining bytes in the PR. Review additions over 10 MB and growing collections for independent publication before committing binaries. Keep raw inputs in the archive and ordinary Earth startup independent of remote providers.

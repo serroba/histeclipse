@@ -207,14 +207,13 @@ describe('the data the site serves', () => {
     'volcano-details',
     'dispersal',
     'icesheets',
-    'ocean-currents',
     'ocean-temperature',
     'ocean-heat-map',
   ])('marks %s as to get from its source', (id) => {
     expect(byId.get(id)?.reuse).toBe('source');
   });
 
-  it.each(['enso-sst', 'enso-ersst'])(
+  it.each(['enso-sst', 'enso-ersst', 'ocean-currents'])(
     'keeps only the %s header locally and points to the monthly maps',
     (id) => {
       expect(byId.get(id)?.files).toEqual({ json: 1 });
@@ -225,6 +224,7 @@ describe('the data the site serves', () => {
   );
 
   it('offers what is openly licensed', () => {
+    expect(byId.get('ocean-currents')?.reuse).toBe('open');
     expect(byId.get('eruptions')?.reuse).toBe('open');
     expect(byId.get('empires')?.reuse).toBe('open');
   });

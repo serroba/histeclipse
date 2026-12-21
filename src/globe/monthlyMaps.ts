@@ -80,11 +80,13 @@ export function monthlyMaps<Index>(context: MonthlyMapsContext<Index>): MonthlyM
   function fetchMonth(maps: Index, file: string): void {
     if (loading.has(file)) return;
     loading.add(file);
+    // Depth can change while a prefetched image is in flight. Cache its original scale.
+    const look = context.look(maps);
     const request = context.load?.(maps, file) ?? loadImage(context.folder + file);
     request.then(
       (image) => {
         loading.delete(file);
-        const packed = { ...context.look(maps), image };
+        const packed = { ...look, image };
         keep(kept, file, packed);
         if (wanted !== file) return;
         paint(packed);

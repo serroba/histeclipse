@@ -112,7 +112,10 @@ describe('the data page', () => {
   it('builds from the site’s own data, every source by its name in the registry', () => {
     const served = servedDataPage(process.cwd());
     expect(served).toContain('https://serroba.github.io/histeclipse-universe/releases/');
-    expect(served.match(/Monthly maps on Histeclipse Earth/g)).toHaveLength(2);
+    expect(served.match(/Monthly maps on Histeclipse Earth/g)).toHaveLength(3);
+    const currents = served.split('<tr id="ocean-currents">')[1]?.split('</tr>')[0];
+    expect(currents).toContain('histeclipse-earth/releases/currents-');
+    expect(currents).toContain('CC BY 4.0');
     expect(served).toContain('https://doi.org/10.3847/1538-4357/adbf1b');
     const rows = served.match(/<tr id="/g) ?? [];
     expect(rows.length).toBeGreaterThan(80);
