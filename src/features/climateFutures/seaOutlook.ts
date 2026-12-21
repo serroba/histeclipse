@@ -1,15 +1,16 @@
 import { element } from '../../ui/dom';
 import type { GeoPoint } from '../../core/geo';
 import type { ScenarioId } from '../../data/warmingTypes';
-import type { SeaLevels } from './seaLevel';
+import { seaReading } from './readings';
+import { seaLevelAt, type SeaLevels } from './seaLevel';
+import './seaOutlook.css';
+
 interface SeaView {
   point: GeoPoint;
   year: number;
   scenario: ScenarioId;
   fields: { sea: SeaLevels | null; seaFailed: boolean };
 }
-import { seaLevelAt } from './seaLevel';
-import './seaOutlook.css';
 
 type Projection = ReturnType<typeof seaLevelAt>;
 const REASONS = {
@@ -20,9 +21,9 @@ const REASONS = {
   clipped: 'Beyond map range',
 };
 
-function height({ median, low, high }: Projection['global']): string {
-  const cm = (m: number) => String(Math.round(100 * m)).replace('-', '−');
-  return `${cm(median)} cm (${cm(low)} to ${cm(high)})`;
+function height(range: Projection['global'], estimated = false): string {
+  const { value, note } = seaReading(range, estimated);
+  return value + ' (' + note + ')';
 }
 
 function snapshot(year: number, jump: (year: number) => void) {
@@ -93,7 +94,7 @@ export function seaOutlook(jump: (year: number) => void): {
         return;
       }
       const { global, estimated } = seaLevelAt(data, scenario, year, point);
-      value.textContent = (estimated ? '≈ ' : '') + height(global);
+      value.textContent = height(global, estimated);
       const mid = seaLevelAt(data, scenario, 2050, point);
       const end = seaLevelAt(data, scenario, 2100, point);
       maps.hidden = mid.reason !== null && mid.reason === end.reason;

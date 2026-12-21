@@ -1,26 +1,11 @@
 /** The values beside the year slider follow the same discrete maps as the globe. */
-import type { AmocProjections } from '../../data/amocProjections';
-import { atlanticOutlook } from './atlanticOutlook';
-import type { HottestDays } from './hottestDays';
-import { heatOutlook } from './heatOutlook';
-import type { GeoPoint } from '../../core/geo';
-import { formatWarming, sampleWarming, type WarmingMap } from '../../data/warmingLevels';
-import type { ScenarioId, WarmingLevel, WarmingVariable } from '../../data/warmingTypes';
 import { element } from '../../ui/dom';
-import type { SeaLevels } from './seaLevel';
+import type { WarmingVariable } from '../../data/warmingTypes';
+import { mapReading, type PlaceView } from './readings';
+import { atlanticOutlook } from './atlanticOutlook';
+import { heatOutlook } from './heatOutlook';
 import { seaOutlook } from './seaOutlook';
 import './placePlan.css';
-
-export interface LocalFields {
-  readonly amoc: AmocProjections | null;
-  readonly amocFailed: boolean;
-  readonly heat: HottestDays | null;
-  readonly heatFailed: boolean;
-  readonly sea: SeaLevels | null;
-  readonly seaFailed: boolean;
-  readonly temperature: readonly WarmingMap[] | null;
-  readonly precipitation: readonly WarmingMap[] | null;
-}
 
 /** Use the same coordinates everywhere, with finer precision for the actual pin. */
 export function coordinates(lat: number, lon: number): string {
@@ -28,12 +13,6 @@ export function coordinates(lat: number, lon: number): string {
   const longitude = lon === 0 ? '0°' : `${String(Math.abs(lon))}°${lon < 0 ? 'W' : 'E'}`;
   return `${latitude} ${longitude}`;
 }
-
-const SIGNAL = {
-  robust: 'Models agree',
-  conflicting: 'Models disagree',
-  notRobust: 'Weak signal',
-};
 
 function field(variable: WarmingVariable, select: (variable: WarmingVariable) => void) {
   const reading = element('strong');
@@ -53,29 +32,11 @@ function field(variable: WarmingVariable, select: (variable: WarmingVariable) =>
     root,
     update(view: PlaceView) {
       root.setAttribute('aria-pressed', String(view.variable === variable));
-      const map = view.fields[variable]?.find((item) => item.level === view.level);
-      if (!map) {
-        reading.textContent = '—';
-        agreement.textContent =
-          view.level === null ? 'Before first level' : view.failed ? 'Unavailable' : 'Loading…';
-        return;
-      }
-      const sample = sampleWarming(map, view.point.latitude, view.point.longitude);
-      reading.textContent = formatWarming(variable, sample.value);
-      agreement.textContent = SIGNAL[sample.agreement];
+      const sample = mapReading(view, variable);
+      reading.textContent = sample.value;
+      agreement.textContent = sample.note;
     },
   };
-}
-
-export interface PlaceView {
-  readonly year: number;
-  readonly scenario: ScenarioId;
-  readonly level: WarmingLevel | null;
-  readonly variable: WarmingVariable;
-  readonly fields: LocalFields;
-  readonly point: GeoPoint;
-  readonly picked: boolean;
-  readonly failed: boolean;
 }
 
 export function placePlan(

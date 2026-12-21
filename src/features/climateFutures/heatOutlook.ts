@@ -1,15 +1,7 @@
-import type { GeoPoint } from '../../core/geo';
-import type { WarmingLevel } from '../../data/warmingTypes';
 import { element } from '../../ui/dom';
-import { hottestDayAt, type HottestDays } from './hottestDays';
+import { heatReading, type HeatView } from './readings';
 
-interface View {
-  point: GeoPoint;
-  level: WarmingLevel | null;
-  fields: { heat: HottestDays | null; heatFailed: boolean };
-}
-
-export function heatOutlook(): { root: HTMLElement; update(view: View): void } {
+export function heatOutlook(): { root: HTMLElement; update(view: HeatView): void } {
   const value = element('strong');
   const note = element('summary');
   const root = element(
@@ -38,23 +30,10 @@ export function heatOutlook(): { root: HTMLElement; update(view: View): void } {
   );
   return {
     root,
-    update({ fields, level, point }) {
-      const data = fields.heat;
-      if (!data || level === null) {
-        value.textContent = '—';
-        note.textContent =
-          level === null ? 'Before first level' : fields.heatFailed ? 'Unavailable' : 'Loading…';
-        return;
-      }
-      if (level === 3) {
-        value.textContent = 'No 3°C map here';
-        const at = (n: number) => hottestDayAt(data, n, point)?.change ?? '—';
-        note.textContent = 'At 2°C global ' + at(2) + ' · At 4°C global ' + at(4);
-        return;
-      }
-      const result = hottestDayAt(data, level, point);
-      value.textContent = result?.change ?? '—';
-      note.textContent = result?.agreement ?? 'No data here';
+    update(view) {
+      const sample = heatReading(view);
+      value.textContent = sample.value;
+      note.textContent = sample.note;
     },
   };
 }
