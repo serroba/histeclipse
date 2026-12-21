@@ -100,7 +100,7 @@ try {
   await measure(
     page,
     'Cosmic web',
-    { viewer: 3_500_000, earth: 0, universe: 1_200_000 },
+    { viewer: 3_500_000, earth: 0, universe: 2_000_000 },
     async () => {
       await page.getByRole('button', { name: 'Explore', exact: true }).click();
       const target = page.locator('[data-destination="cosmic-web"]');
@@ -111,6 +111,14 @@ try {
         .locator('.sky-survey > summary')
         .filter({ hasText: 'Explore survey strip' })
         .waitFor();
+      // The survey title precedes the camera's arrival. DESI and 6dF then fetch
+      // successive batches as they render. A single idle event can miss whole batches.
+      await page.waitForFunction(() =>
+        ['.desi-tiles', '.south-tiles'].every(
+          (selector) => (document.querySelector(selector)?.textContent.length ?? 0) > 0,
+        ),
+      );
+      await page.waitForTimeout(5_000);
     },
   );
   await page.close();

@@ -38,10 +38,12 @@ The check uses a Pixel 7 profile. It measures completed response bodies after co
 | Step                          | Viewer |      Earth |   Universe |
 | ----------------------------- | -----: | ---------: | ---------: |
 | Cold startup                  | 3.5 MB | 0 requests | 0 requests |
-| Open Cosmic web after startup | 3.5 MB | 0 requests |     1.2 MB |
+| Open Cosmic web after startup | 3.5 MB | 0 requests |       2 MB |
 | Cold level 4 terrain close-up | 7.5 MB |     0.5 MB | 0 requests |
 
-These are internal regression thresholds with room above the initial samples. The job fails on excess transfer, unexpected provider use, a missing expected transfer or an incomplete sample. Inspect failed runs and rerun once to distinguish transient network errors. Verify the rendered layer, active pins, cache behavior and request fan-out before adjusting a threshold. This independent job does not gate deployments.
+These are internal regression thresholds with room above the initial samples. The Cosmic web step waits for DESI and 6dF and gives later tile batches five seconds to start before checking for network idle. The initial survey title alone can show only about 0.57 MB. The [first hosted sample](https://github.com/serroba/histeclipse/actions/runs/50740861466) and a longer mobile check both transferred about 1.29 MB from Universe. Keep the 2 MB review threshold separate from the monthly Pages limit.
+
+The job fails on excess transfer, unexpected provider use, a missing expected transfer or an incomplete sample. Inspect failed runs and rerun once to distinguish transient network errors. Verify the rendered layer, active pins, cache behavior and request fan-out before adjusting a threshold. This independent job does not gate deployments.
 
 ### Review before increasing traffic
 
