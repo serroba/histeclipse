@@ -8,19 +8,19 @@ import { loadFamousEclipses } from './src/data/famousEclipses.ts';
 import { LunarCatalog } from './src/data/lunarCatalog.ts';
 import { SolarCatalog } from './src/data/solarCatalog.ts';
 import { DeltaT } from './src/time/deltaT.ts';
-import { eclipseGuide, SITE } from './src/explore/eclipseGuide.ts';
-
-interface View {
-  readonly id: string;
-  readonly anchors: readonly { readonly view: string }[];
-}
+import { eclipseGuide } from './src/explore/eclipseGuide.ts';
+import { SITE } from './src/explore/guidePage.ts';
+import type { GuideText } from './src/explore/guideCollections.ts';
+import { addLibrary } from './src/explore/library.ts';
+import { servedCatalogue } from './vite.catalog.ts';
 
 export async function guideFiles(root: string): Promise<Map<string, string>> {
   const read = (path: string): string => readFileSync(join(root, 'public/data', path), 'utf8');
   const fetchFile = (path: string): Promise<Response> => Promise.resolve(new Response(read(path)));
-  const { passages } = JSON.parse(read('passages.json')) as { passages: View[] };
+  const { passages } = JSON.parse(read('passages.json')) as { passages: GuideText[] };
+  const eclipses = await loadFamousEclipses('famous-eclipses.json', fetchFile);
   const pages = await eclipseGuide(
-    await loadFamousEclipses('famous-eclipses.json', fetchFile),
+    eclipses,
     new Map(passages.map(({ id, anchors }) => [id, anchors[0]?.view])),
     {
       solar: await SolarCatalog.load('solar/', fetchFile),
@@ -28,8 +28,10 @@ export async function guideFiles(root: string): Promise<Map<string, string>> {
     },
     await DeltaT.load('delta-t.json', fetchFile),
   );
+  const search = addLibrary(pages, passages, servedCatalogue(root), eclipses);
   const routes = ['', 'explore/', 'data/', ...pages.keys()];
   const files = new Map([...pages].map(([path, html]) => [path + 'index.html', html]));
+  files.set('library/search.json', JSON.stringify(search));
   files.set(
     'sitemap.xml',
     [
@@ -54,8 +56,7 @@ export function fieldGuide(): Plugin {
         const path = request.url?.split('?')[0]?.slice(1) ?? '';
         if (
           path !== 'sitemap.xml' &&
-          !path.startsWith('eclipses/') &&
-          !path.startsWith('science/')
+          !/^(eclipses|science|stories|references|library)\//.test(path)
         ) {
           next();
           return;
@@ -68,7 +69,12 @@ export function fieldGuide(): Plugin {
               next();
               return;
             }
-            const type = path === 'sitemap.xml' ? 'application/xml' : 'text/html';
+            const type =
+              path === 'sitemap.xml'
+                ? 'application/xml'
+                : path.endsWith('.json')
+                  ? 'application/json'
+                  : 'text/html';
             response.setHeader('Content-Type', type + '; charset=utf-8');
             response.end(body);
           })

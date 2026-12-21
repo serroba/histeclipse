@@ -5,8 +5,8 @@
  */
 
 import citationsJson from './citations.json' with { type: 'json' };
-import { SOURCES, type SourceId, type Why, type WhyId } from './registry';
-import { WHYS_CONTENT } from './whys';
+import { SOURCES, type SourceId, type Why, type WhyId } from './registry.ts';
+import { WHYS_CONTENT } from './whys.ts';
 
 // The whys are content, a file each in whys/ (#906); registry.test.ts checks each one's shape and
 // that every source it names exists.

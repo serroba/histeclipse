@@ -111,6 +111,9 @@ describe('the data page', () => {
 
   it('builds from the site’s own data, every source by its name in the registry', () => {
     const served = servedDataPage(process.cwd());
+    expect(served).toContain('href="../data/passage-vectors.json"');
+    expect(served).toContain('href="../library/"');
+    expect(served).toContain('href="../references/"');
     expect(served).toContain('https://serroba.github.io/histeclipse-universe/releases/');
     expect(served.match(/Monthly maps on Histeclipse Earth/g)).toHaveLength(3);
     const currents = served.split('<tr id="ocean-currents">')[1]?.split('</tr>')[0];

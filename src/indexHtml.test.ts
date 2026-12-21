@@ -108,8 +108,13 @@ describe('the guide for assistants', () => {
     for (const [, href = ''] of links) {
       if (!href.startsWith(site)) continue;
       const path = new URL(href).pathname;
-      // The site root, eclipse guide, data page and its catalogue are written by Vite.
-      if (['/', '/data/', '/data/catalog.json', '/eclipses/'].includes(path)) continue;
+      // The site root, guide pages, data page and its catalogue are written by Vite.
+      if (
+        ['/', '/data/', '/data/catalog.json', '/eclipses/', '/library/', '/references/'].includes(
+          path,
+        )
+      )
+        continue;
       const file = path.endsWith('/') ? path + 'index.html' : path;
       expect(() => readFileSync(new URL(`../public${file}`, import.meta.url)), file).not.toThrow();
     }
