@@ -6,6 +6,7 @@
  * month, nothing is.
  */
 
+import type { LayerLoad } from '../state/activeLayers';
 import type { LoadOnce } from '../state/loadOnce';
 import { errorMessage } from '../util/errors';
 import { loadImage } from '../util/loadImage';
@@ -18,6 +19,8 @@ const AHEAD = 3;
 
 export interface MonthlyMapsContext<Index> {
   readonly folder: string;
+  /** A provider may verify the packed image before passing it to the canvas. */
+  readonly load?: (index: Index, file: string) => Promise<HTMLImageElement>;
   /**
    * The maps' index, fetched the first time the maps are shown: its feature reports its load on
    * the layer's chip (#762), and a failed load waits for Try again there.
@@ -43,61 +46,78 @@ export interface MonthlyMaps<Index> {
   show(on: boolean, at: number): void;
   /** The maps' index once loaded, for the legend. */
   readonly index: () => Index | null;
+  report(on: boolean): LayerLoad | null;
   /** The month's image last asked for, if it has loaded. */
   readonly current: () => PackedMonth | null;
+}
+
+// ERSST and OISST share one painter. An inactive series must never clear the
+// other series' map, and a refresh of the same month must not repaint it.
+function distinctPainter(draw: (packed: PackedMonth | null) => void) {
+  let painted: PackedMonth | null = null;
+  return (packed: PackedMonth | null): void => {
+    if (packed === painted) return;
+    painted = packed;
+    draw(packed);
+  };
+}
+
+function keep(kept: Map<string, PackedMonth>, file: string, packed: PackedMonth): void {
+  kept.delete(file);
+  kept.set(file, packed);
+  for (const old of kept.keys()) {
+    if (kept.size <= KEPT) break;
+    kept.delete(old);
+  }
 }
 
 export function monthlyMaps<Index>(context: MonthlyMapsContext<Index>): MonthlyMaps<Index> {
   const kept = new Map<string, PackedMonth>();
   const loading = new Set<string>();
+  let failed: string | null = null;
   let wanted: string | null = null;
-  // Whether a map of these is painted. Two sets of maps can share a painter (ERSST's months and
-  // OISST's, #894): the one not in use takes nothing away when it is not the one painted, else
-  // each month would take the other's map away and paint it again, two repaints of the whole
-  // history map for one month (#1045).
-  let painting = false;
-  // The map painted last, so showing the same month again repaints nothing (#1293).
-  let painted: PackedMonth | null = null;
-
-  function paint(packed: PackedMonth | null): void {
-    if (packed === null && !painting) return;
-    if (packed !== null && packed === painted) return;
-    painting = packed !== null;
-    painted = packed;
-    context.paint(packed);
-  }
-
-  function keep(file: string, packed: PackedMonth): void {
-    kept.delete(file);
-    kept.set(file, packed);
-    for (const old of kept.keys()) {
-      if (kept.size <= KEPT) break;
-      kept.delete(old);
-    }
-  }
-
+  const paint = distinctPainter(context.paint);
   function fetchMonth(maps: Index, file: string): void {
     if (loading.has(file)) return;
     loading.add(file);
-    loadImage(`${context.folder}${file}`).then(
+    const request = context.load?.(maps, file) ?? loadImage(context.folder + file);
+    request.then(
       (image) => {
         loading.delete(file);
         const packed = { ...context.look(maps), image };
-        keep(file, packed);
+        keep(kept, file, packed);
         if (wanted !== file) return;
         paint(packed);
         context.arrived?.();
       },
       (error: unknown) => {
         loading.delete(file);
+        if (context.load) {
+          // A failed prefetch must not interrupt the active month.
+          if (file !== wanted) return;
+          failed = file;
+          paint(null);
+          context.arrived?.();
+        }
         context.notify(`Could not load ${context.map}: ${errorMessage(error)}`);
       },
     );
   }
 
   return {
+    report(on) {
+      if (!on || failed === null) return null;
+      return {
+        state: 'failed',
+        retry: () => {
+          failed = null;
+          context.arrived?.();
+        },
+      };
+    },
     show(on, at) {
       if (!on) {
+        failed = null;
         wanted = null;
         paint(null);
         return;
@@ -108,6 +128,8 @@ export function monthlyMaps<Index>(context: MonthlyMapsContext<Index>): MonthlyM
         return;
       }
       wanted = context.file(index, at);
+      if (failed !== null && failed === wanted) return;
+      failed = null;
       if (wanted === null) {
         paint(null);
         return;

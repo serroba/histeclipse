@@ -31,7 +31,7 @@ async function verifiedBytes(
   url: string,
   digest: string,
   bytes?: number,
-): Promise<Uint8Array> {
+): Promise<Uint8Array<ArrayBuffer>> {
   const response = await fetchJson(url);
   if (!response.ok || response.redirected || !response.body)
     throw new CatalogError('Cannot read ' + url);
@@ -73,6 +73,8 @@ type ReadDataset = (<S extends Dataset>(id: string, schema: S) => Promise<v.Infe
    * as a sky tile: the manifest pins the dataset, the dataset pins the file.
    */
   bytes(path: string, sha256: string, length: number): Promise<Uint8Array>;
+  /** A shared image named by its digest, under this provider's release root. */
+  png(sha256: string, length: number): Promise<Uint8Array<ArrayBuffer>>;
 };
 const BINARY = /^(?:[a-z0-9-]+\/)*[a-z0-9-]+\.bin$/;
 
@@ -102,6 +104,21 @@ export async function openRelease(
     return data;
   };
   return Object.assign(read, {
+    async png(sha256: string, length: number) {
+      if (
+        !/^[0-9a-f]{64}$/.test(sha256) ||
+        !Number.isInteger(length) ||
+        length < 1 ||
+        length > 1048576
+      )
+        throw new CatalogError('Unexpected image address or size');
+      return verifiedBytes(
+        fetchJson,
+        pin.root + 'releases/objects/' + sha256 + '.png',
+        sha256,
+        length,
+      );
+    },
     async bytes(path: string, sha256: string, length: number) {
       if (!BINARY.test(path)) throw new CatalogError('Unexpected file ' + path);
       return verifiedBytes(fetchJson, base + path, sha256, length);

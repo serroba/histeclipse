@@ -11,7 +11,7 @@ import { ensoText, loadEnso, monthName, monthOf, spanned, type Enso } from '../.
 import { latestFor } from '../../data/ensoSst';
 import type { ViewState } from '../../state/viewState';
 import { feature } from '../feature';
-import { loadOnce } from '../../state/loadOnce';
+import { loadOnce, reportAll } from '../../state/loadOnce';
 import { ensoChart } from './chartModel';
 import { ensoMapLayer } from './ensoMapLayer';
 import { ensoPanel } from './ensoPanel';
@@ -119,7 +119,7 @@ export const ensoFeature = feature({
         });
       },
       said: () => said,
-      load: () => load.report(on),
+      load: () => reportAll(on, [load, maps]),
       here(state) {
         if (!shownOn(state) || state.location === null) return null;
         const at = monthOf(state.time.date.year, state.time.date.month);

@@ -11,3 +11,5 @@ docs/rebuild.md
 src/data/exoplanets.json
 # Matches the immutable manifest bytes checked by the release reader.
 e2e/fixtures/universe/manifest.json
+
+e2e/fixtures/earth/*.json

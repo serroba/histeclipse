@@ -19,6 +19,7 @@ import {
   type EnsoComposites,
 } from '../../data/ensoComposites';
 import { seaHereText, seaText } from '../../data/ensoSst';
+import type { LayerLoad } from '../../state/activeLayers';
 import type { GeoPoint } from '../../state/viewState';
 import type { Fetch } from '../../util/fetchJson';
 import { compositeMaps, type CompositeMaps } from './compositeMaps';
@@ -83,6 +84,7 @@ export interface GlobeMapsContext {
 }
 
 export interface GlobeMaps {
+  report(on: boolean): LayerLoad | null;
   /** Hears a pick from the panel: a map's value and an index. */
   pick(map: string, index: string): void;
   /** Paints what is picked for the month, or nothing when `on` is false. */
@@ -133,12 +135,18 @@ export function globeMaps(context: GlobeMapsContext): GlobeMaps {
     refresh: context.refresh,
   };
   // The sea from OISST from September 1981, from ERSST before (#894): one painter at a time.
-  const oisst = seaMaps({ ...shared, folder: `${context.base}data/enso-sst/` });
-  const ersst = seaMaps({ ...shared, folder: `${context.base}data/enso-ersst/` });
+  const oisst = seaMaps({ ...shared, series: 'enso-sst', folder: `${context.base}data/enso-sst/` });
+  const ersst = seaMaps({
+    ...shared,
+    series: 'enso-ersst',
+    folder: `${context.base}data/enso-ersst/`,
+  });
   const seaFor = (at: number): SeaMaps => (at < OISST_FROM ? ersst : oisst);
+  let active: SeaMaps | null = null;
   const composites = compositeMaps({ ...shared, folder: `${context.base}data/enso-composites/` });
   const section = sectionMaps({ ...shared, base: context.base });
   return {
+    report: (on) => active?.report(on) ?? null,
     pick(map, index) {
       const listed = composites.index();
       chosen =
@@ -151,7 +159,8 @@ export function globeMaps(context: GlobeMapsContext): GlobeMaps {
     show(on, at) {
       const sea = seaFor(at);
       (sea === oisst ? ersst : oisst).show(false, at);
-      sea.show(on && chosen === null, at);
+      active = on && chosen === null ? sea : null;
+      sea.show(active !== null, at);
       if (on) composites.load();
       composites.show(on ? chosen : null, by);
       section.show(on, at);

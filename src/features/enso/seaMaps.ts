@@ -3,6 +3,7 @@
  * (`globe/monthlyMaps`): OISST's from September 1981, or ERSST's before (#894).
  */
 
+import { earthMaps, type SeaSeries } from '../../data/earthMaps';
 import { loadEnsoSst, mapFile, type EnsoSst } from '../../data/ensoSst';
 import type { Fetch } from '../../util/fetchJson';
 import { monthlyMaps, type MonthlyMaps } from '../../globe/monthlyMaps';
@@ -10,6 +11,7 @@ import { loadOnce } from '../../state/loadOnce';
 import type { PackedMonth } from '../../globe/packedMaps';
 
 export interface SeaMapsContext {
+  readonly series: SeaSeries;
   readonly folder: string;
   readonly fetchJson: Fetch;
   readonly paint: (packed: PackedMonth | null) => void;
@@ -21,16 +23,19 @@ export interface SeaMapsContext {
 export type SeaMaps = MonthlyMaps<EnsoSst>;
 
 export function seaMaps(context: SeaMapsContext): SeaMaps {
-  return monthlyMaps({
+  const index = loadOnce({
+    fetch: () => loadEnsoSst(`${context.folder}index.json`, context.fetchJson),
+    what: 'the sea temperature maps',
+    context,
+  });
+  const months = monthlyMaps({
     ...context,
-    index: loadOnce({
-      fetch: () => loadEnsoSst(`${context.folder}index.json`, context.fetchJson),
-      what: 'the sea temperature maps',
-      context,
-    }),
+    index,
+    load: earthMaps(context.fetchJson, context.series),
     file: mapFile,
     look: (maps) => ({ bound: maps.bound }),
     map: 'the sea temperature map',
     arrived: context.refresh,
   });
+  return { ...months, report: (on) => index.report(on) ?? months.report(on) };
 }

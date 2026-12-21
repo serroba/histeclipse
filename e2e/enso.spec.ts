@@ -3,7 +3,75 @@
  * and what El Niño usually does to rain, by either index (#891, #892).
  */
 
+import { readFileSync } from 'node:fs';
+import providers from '../src/data/scientificProviders.json' with { type: 'json' };
 import { collectProblems, expect, globeRendered, test } from './support';
+
+const release = providers.earth.root + 'releases/';
+
+// Use the exact pinned release bytes on CI. The live smoke test crosses the real origin.
+test.beforeEach(async ({ page }, info) => {
+  if (info.tags.includes('@live') || process.env['ENSO_LIVE'] === '1') return;
+  await page.route(release + '**', async (route) => {
+    const name = new URL(route.request().url()).pathname.split('/').at(-1) ?? '';
+    if (!/^[a-z0-9-]+\.(json|png)$/.test(name)) throw new Error('Unexpected Earth file');
+    await route.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
+      contentType: name.endsWith('.png') ? 'image/png' : 'application/json',
+      body: readFileSync('e2e/fixtures/earth/' + name),
+    });
+  });
+});
+
+test('Earth maps load only with ENSO and can retry a failed manifest @acceptance @mobile', async ({
+  page,
+}) => {
+  let attempts = 0;
+  await page.route(release + '*/manifest.json', async (route) => {
+    attempts += 1;
+    if (attempts === 1)
+      await route.fulfill({
+        status: 404,
+        headers: { 'access-control-allow-origin': '*' },
+        body: 'offline',
+      });
+    else await route.fallback();
+  });
+  await page.goto('./?cam=0,0,3');
+  await globeRendered(page);
+  expect(attempts).toBe(0);
+  await page.goto('./?t=2025-01-15T12:00Z&layers=enso&cam=10,-150,3');
+  await globeRendered(page);
+  await expect(page.getByRole('region', { name: 'El Niño and La Niña' })).toContainText(
+    'the indices disagree',
+  );
+  if ((page.viewportSize()?.width ?? 1000) < 600)
+    await page.getByRole('button', { name: 'Layers', exact: true }).click();
+  const chip = page.getByRole('group', { name: 'Layers on' }).locator('[data-layer="enso"]');
+  await expect(chip).toHaveAttribute('data-coverage', 'failed');
+  expect(attempts).toBe(1);
+  await chip.getByRole('button', { name: /try again/ }).click();
+  await expect(page.getByTestId('globe')).toHaveAttribute('data-enso-sst', 'on');
+  expect(attempts).toBe(2);
+});
+
+test('both Earth grids reach the globe across September 1981 @live', async ({ page }) => {
+  const seen: string[] = [];
+  page.on('response', (res) => {
+    if (res.url().startsWith(release) && res.ok()) seen.push(res.url());
+  });
+  for (const [month, series] of [
+    ['08', 'enso-ersst'],
+    ['09', 'enso-sst'],
+  ] as const) {
+    await page.goto('./?t=1981-' + month + '-15T12:00Z&layers=enso&cam=10,-150,3');
+    await globeRendered(page);
+    await expect(page.getByTestId('globe')).toHaveAttribute('data-enso-sst', 'on', {
+      timeout: 15000,
+    });
+    expect(seen).toContain(release + providers.earth.release + '/' + series + '-1980.json');
+  }
+});
 
 test('the El Niño indices are charted side by side, and a month where they disagree is said @acceptance @mobile', async ({
   page,
@@ -55,10 +123,13 @@ test('why here: in the equatorial Pacific, the sea that month and what El Niño 
   const here = page.getByRole('dialog', { name: /^Here: / });
   await test.step('Given a link to the equatorial Pacific in December 1997, with El Niño and La Niña on', async () => {
     // The month's map comes last, as on the live site: "Here" is said again when it does (#1293).
-    await page.route('**/data/enso-sst/1997-12.png', async (route) => {
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-      await route.continue();
-    });
+    await page.route(
+      release + 'objects/ee722505516d2bbb15555afdd184bebd6a2536e90a5908343936d7769c134ac9.png',
+      async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        await route.fallback();
+      },
+    );
     await page.goto('./?t=1997-12-15T12:00Z&loc=0,-120&layers=enso&cam=0,-120,3&why=here');
     await globeRendered(page);
   });

@@ -214,6 +214,16 @@ describe('the data the site serves', () => {
     expect(byId.get(id)?.reuse).toBe('source');
   });
 
+  it.each(['enso-sst', 'enso-ersst'])(
+    'keeps only the %s header locally and points to the monthly maps',
+    (id) => {
+      expect(byId.get(id)?.files).toEqual({ json: 1 });
+      expect(byId.get(id)?.imageManifest).toMatch(
+        /^https:\/\/serroba.github.io\/histeclipse-earth\/releases\/[^/]+\/manifest.json$/,
+      );
+    },
+  );
+
   it('offers what is openly licensed', () => {
     expect(byId.get('eruptions')?.reuse).toBe('open');
     expect(byId.get('empires')?.reuse).toBe('open');
