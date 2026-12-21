@@ -25,16 +25,36 @@ export const GRADES = ['seen', 'workedOut', 'modelled', 'imagined'] as const;
 export type Grade = (typeof GRADES)[number];
 
 /** As the reader will read them (the names are open in #2034). */
-const LABELS: Readonly<Record<Grade, string>> = {
+export const GRADE_LABELS: Readonly<Record<Grade, string>> = {
   seen: 'Seen',
   workedOut: 'Worked out',
   modelled: 'Modelled',
   imagined: 'Imagined',
 };
 
+/** What each grade means, as the reader is told it. */
+export const GRADE_MEANINGS: Readonly<Record<Grade, string>> = {
+  seen: 'imaged, or measured directly.',
+  workedOut: 'fitted to measurements, with a stated error.',
+  modelled: 'computed from physics, never seen.',
+  imagined: 'drawn for looks only.',
+};
+
 /** Which part of a body: what it looks like, its form, how big, where, which way it faces… */
 export type PartName =
   'surface' | 'shape' | 'size' | 'place' | 'orientation' | 'motion' | 'activity' | 'interior';
+
+/** Each part as the reader will read it: what it is of the body, in a word or two. */
+export const PART_LABELS: Readonly<Record<PartName, string>> = {
+  surface: 'Look',
+  shape: 'Shape',
+  size: 'Size',
+  place: 'Distance',
+  orientation: 'Angle',
+  motion: 'Motion',
+  activity: 'Activity',
+  interior: 'Inside',
+};
 
 export interface Part {
   readonly part: PartName;
@@ -68,7 +88,7 @@ export function partSources(part: Part): string[] {
 function partProblems(part: Part): string[] {
   const name = part.of === undefined ? part.part : `${part.part} of ${part.of}`;
   if (!(GRADES as readonly string[]).includes(part.grade)) return [`${name}: no grade`];
-  const label = LABELS[part.grade];
+  const label = GRADE_LABELS[part.grade];
   const problems: string[] = [];
   if (part.note.trim() === '') {
     problems.push(

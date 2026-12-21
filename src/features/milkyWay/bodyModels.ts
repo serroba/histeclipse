@@ -1,7 +1,8 @@
 /**
  * The famous objects and the nearby galaxies as bodies for a close-up (#2035): each part of what
  * a close-up of one shows, and how it is known, from what their cards already say and cite.
- * Nothing here is drawn yet: the close-up view (#2038) and its lens (#2039) will read it.
+ * A close-up's card shows them as grade chips (#2037); the close-up view (#2038) and its lens
+ * (#2039) will read them too.
  *
  * Pure: no DOM.
  */

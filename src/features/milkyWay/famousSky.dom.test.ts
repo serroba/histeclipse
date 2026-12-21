@@ -62,6 +62,24 @@ describe('famous objects on the sky', () => {
     expect(pin(first.name).style.opacity).toBe('');
   });
 
+  it('shows in its card how each part is known only while the camera turns round it (#2037)', () => {
+    const { sky, notes } = fixture();
+    const chips = () => notes.querySelector<HTMLElement>('.grade-chips');
+    sky.show(famousKey(first));
+    expect(chips()?.hidden).toBe(true);
+    sky.show(famousKey(first), true);
+    expect(chips()?.hidden).toBe(false);
+    expect(chips()?.querySelectorAll('.grade-chip').length).toBeGreaterThan(1);
+    sky.show(famousKey(first), false);
+    expect(chips()?.hidden).toBe(true);
+    // Another selection, in its own close-up from the first, has its own chips.
+    sky.show(famousKey(second), true);
+    expect(chips()?.getAttribute('aria-label')).toBe(`How each part of ${second.name} is known`);
+    expect(chips()?.hidden).toBe(false);
+    sky.show(null);
+    expect(chips()).toBeNull();
+  });
+
   it('returns from the galaxy to its own wind measurement', () => {
     const { sky, notes, compare } = fixture();
     sky.show('famous-smethurst-neville');
