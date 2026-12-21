@@ -126,8 +126,11 @@ for (const [cosmos, card, reads] of [
 }
 
 // "Zoom to it" turns the camera round the object itself (#2036): the link names the close-up,
-// the rail offers only the way home, and Back returns to the view before it.
-test('zooming to a famous object turns round it, and Back returns', async ({ page }) => {
+// the rail offers only the way home, and Back returns to the view before it. It arrives facing
+// the object's picture in space, which its marker gives way to (#2037).
+test('zooming to a famous object turns round its picture in space, and Back returns @mobile', async ({
+  page,
+}) => {
   await page.goto('./?cosmos=famous-stephans-quintet');
   const params = () => new URL(page.url()).searchParams;
   const distance = () => Number(params().get('cam')?.split(',')[2]);
@@ -135,11 +138,15 @@ test('zooming to a famous object turns round it, and Back returns', async ({ pag
   await page.getByRole('button', { name: 'Zoom to it' }).click();
   await expect.poll(() => params().get('close')).toBe('famous:stephans-quintet');
   await expect(page.getByTestId('globe')).toHaveAttribute('data-framed', 'close');
-  // A third of its distance beyond it, measured from it now, not from Earth.
-  await expect.poll(distance).toBeLessThan(2e17);
+  // Its picture, some 570,000 light-years across, under a million off; measured from it now.
+  await expect.poll(distance).toBeLessThan(1e16);
+  const globe = page.getByTestId('globe');
+  await expect(globe).toHaveAttribute('data-picture-in-space', 'stephans-quintet');
+  await expect(page.locator('.famous-pin[aria-pressed="true"]')).toBeHidden();
   await expect(page.getByRole('button', { name: 'Back to Earth' })).toBeVisible();
   await page.goBack();
   await expect.poll(() => params().has('close')).toBe(false);
-  await expect(page.getByTestId('globe')).toHaveAttribute('data-framed', 'earth');
+  await expect(globe).toHaveAttribute('data-framed', 'earth');
+  await expect(globe).not.toHaveAttribute('data-picture-in-space');
   expect(params().get('cosmos')).toBe('famous-stephans-quintet');
 });

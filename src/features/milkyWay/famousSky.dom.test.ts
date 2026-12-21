@@ -47,6 +47,21 @@ function fixture() {
 }
 
 describe('famous objects on the sky', () => {
+  it('lets the selected marker give way as its picture in space takes over (#2037)', () => {
+    const { sky, pin, view } = fixture();
+    const key = famousKey(first);
+    sky.draw(view(), 1e6, key, 1, 0.4);
+    expect(pin(first.name).hidden).toBe(false);
+    expect(pin(first.name).style.opacity).toBe('0.6');
+    expect(pin(second.name).style.opacity).toBe('');
+    sky.draw(view(), 1e6, key, 1, 1);
+    expect(pin(first.name).hidden).toBe(true);
+    expect(pin(second.name).hidden).toBe(false);
+    sky.draw(view(), 1e6, key);
+    expect(pin(first.name).hidden).toBe(false);
+    expect(pin(first.name).style.opacity).toBe('');
+  });
+
   it('returns from the galaxy to its own wind measurement', () => {
     const { sky, notes, compare } = fixture();
     sky.show('famous-smethurst-neville');

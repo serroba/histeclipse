@@ -65,4 +65,15 @@ describe('going to a body beyond the Galaxy (#2036)', () => {
     // Whatever way Earth is turned: the body's own axes do not turn with it.
     expect(closeCamera(1200, target)).toEqual(closeCamera(1200, target));
   });
+
+  it('faces a picture in space from Earth’s side, on our line of sight, at any width (#2037)', () => {
+    const facing = { ...target, standOff: 0.5, facing: true } as const;
+    for (const width of [1200, 390]) {
+      const camera = closeCamera(width, facing);
+      // Back towards Earth: the opposite point on the sky, half a million light-years off.
+      expect(camera.target.latitude).toBeCloseTo(-34);
+      expect(camera.target.longitude).toBeCloseTo(339 - 180);
+      expect(camera.distance).toBeCloseTo(0.5e6 * (9_460_730_472_580.8 / 6378.137), -3);
+    }
+  });
 });

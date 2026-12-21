@@ -6,6 +6,7 @@ import { TODAY } from '../../astro/expansion';
 import { rotationZ } from '../../astro/matrix';
 import type { LayerHost } from '../../globe/layerHost';
 import { defaultViewState, type ViewState } from '../../state/viewState';
+import { famousCloseTarget } from './closeTargets';
 import { famousByKey, famousTarget } from './famousObjects';
 import { cameraAlong, closeCamera, targetCamera, targetKm } from './galaxyViews';
 import { outerLayer, SURVEY, type SpaceContext } from './outerLayer';
@@ -265,7 +266,8 @@ describe('a body beyond the Galaxy gone to (#2036)', () => {
   const quintet = { kind: 'famous', id: 'stephans-quintet' } as const;
   const item = famousByKey('famous-stephans-quintet');
   if (!item) throw new Error('missing Stephan’s Quintet');
-  const target = famousTarget(item);
+  // Its picture in space, faced from Earth's side (#2037).
+  const target = famousCloseTarget(item);
   const closeUp = { ...start, close: quintet, cosmos: 'famous-stephans-quintet' };
 
   it('holds it where it is for the camera to turn round, and lets go when left', () => {
