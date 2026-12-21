@@ -2941,6 +2941,12 @@
     "url": "https://planet4589.org/space/gcat/",
     "licence": "CC BY 4.0"
   },
+  "gcpFossilCo2": {
+    "name": "Andrew & Peters, The Global Carbon Project's fossil CO₂ emissions dataset (2026v11)",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5281/zenodo.23667912",
+    "licence": "CC BY 4.0"
+  },
   "ge2019CivBlueshift": {
     "name": "Ge et al. 2019, C IV blueshifts of quasars",
     "kind": "paper",
@@ -3877,6 +3883,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.palaeo.2012.09.001",
     "licence": "© Elsevier; cited only"
+  },
+  "jasansky2023": {
+    "name": "Jasansky et al. 2023, An open database on global coal and metal mine production",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5281/zenodo.7369478",
+    "licence": "CC BY 4.0"
   },
   "jaxaMmx": {
     "name": "JAXA: Martian Moons eXploration (MMX)",

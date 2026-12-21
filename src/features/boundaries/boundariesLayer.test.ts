@@ -35,6 +35,7 @@ describe('the planetary boundaries as a layer', () => {
   it('offers, for a boundary picked, the layers whose entries name it, and says which are on', () => {
     const climate = detailOf(data, 'climate', 'phc2026', null, new Set(['warming']));
     expect(climate?.layers).toEqual([
+      { id: 'extraction', label: 'Extraction', on: false },
       { id: 'warming', label: 'Warming since 1850', on: true },
       { id: 'air', label: 'Air', on: false },
     ]);

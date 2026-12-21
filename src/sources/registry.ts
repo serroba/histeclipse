@@ -81,6 +81,7 @@ export const WHY_IDS = [
   'rocks',
   'impacts',
   'volcanoes',
+  'extraction',
   'spacecraft',
   'asteroids',
   'comets',

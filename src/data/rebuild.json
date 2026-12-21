@@ -532,6 +532,11 @@
       "writes": ["public/data/carbon-budget"],
       "fetches": ["data.icos-cp.eu", "doi.org", "zenodo.org"]
     },
+    "histeclipse-pipeline extraction": {
+      "what": "write fossil CO2 by fuel, the world's and each country's, and the mines ([Andrew & Peters](doi:10.5281/zenodo.23667912); [Jasansky 2023](doi:10.5281/zenodo.7369478))",
+      "writes": ["public/data/extraction/fossil-co2.json"],
+      "fetches": ["naciscdn.org", "zenodo.org"]
+    },
     "histeclipse-pipeline co2-archive": {
       "what": "write CO2 estimates by method from the Paleo-CO2 Data Archive (CC BY 4.0)",
       "writes": ["public/data/air-co2-archive.json"],

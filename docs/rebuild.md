@@ -55,6 +55,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline enso-sst` | write each month's sea surface temperature anomaly since 1981 (NOAA OISST v2.1) | `public/data/enso-sst` | `doi.org`<br>`downloads.psl.noaa.gov`<br>`psl.noaa.gov` | none |
 | `histeclipse-pipeline eruptions` | write the Holocene's eruptions as the ice cores record them (HolVol) | `public/data/eruptions.json` | `doi.org`<br>`download.pangaea.de`<br>`github.com` | none |
 | `histeclipse-pipeline extinctions` | write the great extinctions' places, and where each lay at its time (PALEOMAP) | `public/data/extinctions.json` | `gws.gplates.org` | none |
+| `histeclipse-pipeline extraction` | write fossil CO2 by fuel, the world's and each country's, and the mines ([Andrew & Peters](https://doi.org/10.5281/zenodo.23667912); [Jasansky 2023](https://doi.org/10.5281/zenodo.7369478)) | `public/data/extraction/fossil-co2.json` | `naciscdn.org`<br>`zenodo.org` | none |
 | `histeclipse-pipeline extremes` | write trends in the hottest and wettest day of the year since 1951 (HadEX3) | `public/data/extremes` | `www.metoffice.gov.uk` | none |
 | `histeclipse-pipeline far-planet-vectors` | write DE441 positions of Uranus and Neptune from JPL Horizons for web tests | `test-vectors/far-planets.json` | `ssd.jpl.nasa.gov` | none |
 | `histeclipse-pipeline feathers` | write the feathered finds' places, and where each lay at its time (PALEOMAP) | `public/data/feathers.json` | `gws.gplates.org` | none |

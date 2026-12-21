@@ -1,0 +1,42 @@
+/* Extraction (#2076): names floating at places in the scene, over the halo. */
+
+.extraction-names {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.extraction-name {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0 0 0 0.5em;
+  font-size: 0.78rem;
+  line-height: 1.2;
+  color: rgb(255 255 255 / 85%);
+  text-shadow: 0 0 3px rgb(0 0 0 / 90%);
+  white-space: nowrap;
+}
+
+.extraction-name.is-now {
+  font-weight: 600;
+  color: #fff;
+  white-space: pre;
+}
+
+.extraction-name.is-fuel {
+  font-size: 0.72rem;
+  color: rgb(255 255 255 / 92%);
+}
+
+.extraction-name.is-half {
+  font-size: 0.72rem;
+  font-style: italic;
+  color: rgb(255 255 255 / 85%);
+}
+
+.extraction-name.is-tick {
+  font-size: 0.7rem;
+  color: rgb(255 255 255 / 60%);
+}

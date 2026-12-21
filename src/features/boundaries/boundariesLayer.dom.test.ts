@@ -89,10 +89,11 @@ describe('the planetary boundaries’ panel beside the globe', () => {
     expect(detail?.textContent).toMatch(/^Climate change: crossed/);
     const offers = [...(detail?.querySelectorAll<HTMLButtonElement>('.boundaries-layer') ?? [])];
     expect(offers.map((button) => button.textContent)).toEqual([
+      'Show Extraction',
       'Show Warming since 1850',
       'Show Air',
     ]);
-    offers[0]?.click();
+    offers[1]?.click();
     const update = change.mock.calls[0]?.[0] as (state: ViewState) => ViewState;
     expect(update(on).layers.has('warming')).toBe(true);
     // Picked again from the wheel, it is let go.

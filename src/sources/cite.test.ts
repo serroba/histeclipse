@@ -64,9 +64,11 @@ describe('citations in prose (#1620)', () => {
         'Milena Cavalcanti, Patricia Pilatti & Diego Astúa; Hausberg Tarn (1986); the Andromeda Galaxy (1923)',
       ),
     ).toEqual([]);
-    expect(bareCitations('Kangaroo & Echidna Shelter, Marcellino & Pietro, Day & Haghe')).toEqual(
-      [],
-    );
+    expect(
+      bareCitations(
+        'Kangaroo & Echidna Shelter, Marcellino & Pietro, Day & Haghe, Cripple Creek & Victor',
+      ),
+    ).toEqual([]);
     expect(bareCitations('Jupiter & Saturn, Earth & the Moon')).toEqual([]);
     // Agencies credited for a picture, and a site's name spelt as its record gives it.
     expect(bareCitations('ESA/Webb, NASA & CSA; NASA & ESA; Kangaroo & Echnida')).toEqual([]);

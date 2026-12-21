@@ -53,6 +53,7 @@ import { spacecraft } from './spacecraft';
 import { telescopes } from './telescopes';
 import { temperature } from './temperature';
 import { volcanoes } from './volcanoes';
+import { extraction } from './extraction';
 import { warming } from './warming';
 import { ways } from './ways';
 import type { LayerEntry } from './layer';
@@ -114,6 +115,7 @@ const ALL = [
   grasslands,
   apes,
   futures,
+  extraction,
 ] as const;
 
 export type Layer = (typeof ALL)[number]['id'];
@@ -168,7 +170,7 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
       apes,
     ],
   },
-  { name: 'People', layers: [empires, ways, periods, dates, genomes, humans] },
+  { name: 'People', layers: [empires, ways, periods, dates, genomes, humans, extraction] },
   {
     name: 'Climate',
     layers: [

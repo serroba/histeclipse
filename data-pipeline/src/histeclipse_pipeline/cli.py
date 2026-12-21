@@ -49,6 +49,7 @@ from histeclipse_pipeline.enso_sst import fetch_enso_sst
 from histeclipse_pipeline.ephemeris import Ephemeris, fetch_de441
 from histeclipse_pipeline.eruptions import fetch_eruptions
 from histeclipse_pipeline.extinctions import fetch_extinctions
+from histeclipse_pipeline.extraction import fetch_extraction
 from histeclipse_pipeline.extremes import fetch_extremes
 from histeclipse_pipeline.feathers import fetch_feathers
 from histeclipse_pipeline.figure_depths import fetch_figure_depths
@@ -879,6 +880,12 @@ def carbon_budget(args: Arguments) -> int:  # pragma: no cover - needs network a
     """Write the Global Carbon Budget and each country's emissions and warming (CC BY 4.0)."""
     years, countries = fetch_carbon_budget(args.out)
     return _say(f"wrote {years} years of the budget and {countries} countries to {args.out}")
+
+
+def extraction(args: Arguments) -> int:  # pragma: no cover - needs network access
+    """Write fossil CO2 by fuel, the world's and each country's, and the mines (CC BY 4.0)."""
+    countries, mines = fetch_extraction(args.out)
+    return _say(f"wrote {countries} countries and {mines} mines to {args.out}")
 
 
 def co2_archive(args: Arguments) -> int:  # pragma: no cover - needs network access
@@ -1718,6 +1725,11 @@ COMMANDS: dict[str, tuple[Callable[[Arguments], int], str, str | None]] = {
         carbon_budget,
         "write the Global Carbon Budget and each country's emissions and warming (CC BY 4.0)",
         "output directory",
+    ),
+    "extraction": (
+        extraction,
+        "write fossil CO2 by fuel, the world's and each country's, and the mines (CC BY 4.0)",
+        "output file",
     ),
     "co2-archive": (
         co2_archive,

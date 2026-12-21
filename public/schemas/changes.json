@@ -723,6 +723,13 @@
       "version": 1,
       "kind": "additive",
       "what": "Annual and seasonal CMIP6 changes from 1995–2014 for one IPCC Atlas region, with model spread, direction counts and paired sample size."
+    },
+    {
+      "contract": "extraction",
+      "date": "2026-12-22",
+      "version": 1,
+      "kind": "additive",
+      "what": "Fossil CO₂ by fuel, the world’s each year from 1750 and each country’s from its first year at its label point, in Mt CO₂; and the mines that reported production, with their most in a year."
     }
   ]
 }

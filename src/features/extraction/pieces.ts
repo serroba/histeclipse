@@ -1,0 +1,169 @@
+/**
+ * What the extraction layers share (#2076): where the Earth is in the scene, and names that float
+ * at places in it, hidden behind the Earth and where they would cover a name before them.
+ *
+ * Three.js and DOM glue.
+ */
+
+import { Object3D, Quaternion, Vector3 } from 'three';
+
+import type { LayerCore } from '../../globe/layerHost';
+
+/** The Earth's centre and the way its axis points, in the scene, read each frame. */
+export interface EarthAnchor {
+  centre(target: Vector3): Vector3;
+  /** The Earth's radius in scene units. */
+  radius(): number;
+  /** Turns the scene's up onto the Earth's axis, without its spin. */
+  upright(target: Quaternion): Quaternion;
+}
+
+const UP = new Vector3(0, 1, 0);
+
+export function earthAnchor(host: LayerCore): EarthAnchor {
+  const anchor = new Object3D();
+  anchor.name = 'extraction-anchor';
+  const pole = new Object3D();
+  pole.position.set(0, 1, 0);
+  host.onEarth.add(anchor, pole);
+  const turn = new Quaternion();
+  const axis = new Vector3();
+  const centre = new Vector3();
+  const top = new Vector3();
+  return {
+    centre: (target) => anchor.getWorldPosition(target),
+    radius: () => pole.getWorldPosition(top).distanceTo(anchor.getWorldPosition(centre)),
+    upright(target) {
+      anchor.getWorldQuaternion(turn);
+      axis.copy(UP).applyQuaternion(turn);
+      return target.setFromUnitVectors(UP, axis);
+    },
+  };
+}
+
+/** A name at a place in the scene. */
+export interface FloatingName {
+  readonly text: string;
+  readonly at: Vector3;
+  /** Extra class names, for its look. */
+  readonly kind?: string;
+}
+
+const toPoint = new Vector3();
+const toCentre = new Vector3();
+
+/** Whether the Earth stands between the eye and a point. */
+function behindEarth(
+  eye: Vector3,
+  at: Vector3,
+  earth: { readonly centre: Vector3; readonly radius: number },
+): boolean {
+  toPoint.copy(at).sub(eye);
+  const distance = toPoint.length();
+  toPoint.normalize();
+  toCentre.copy(earth.centre).sub(eye);
+  const along = toCentre.dot(toPoint);
+  if (along < 0 || along > distance) return false;
+  return toCentre.lengthSq() - along * along < earth.radius * earth.radius * 0.98;
+}
+
+/** A name shown, with its size once measured. */
+interface Shown {
+  readonly name: FloatingName;
+  readonly element: HTMLElement;
+  width: number;
+  height: number;
+}
+
+/** How far from the screen's right edge a name ends at most, pixels: the zoom buttons' room. */
+const EDGE = 72;
+
+/** Whether two boxes, left, top, right and bottom, cover each other. */
+export function overlaps(a: readonly number[], b: readonly number[]): boolean {
+  const [ax0 = 0, ay0 = 0, ax1 = 0, ay1 = 0] = a;
+  const [bx0 = 0, by0 = 0, bx1 = 0, by1 = 0] = b;
+  return ax0 < bx1 && bx0 < ax1 && ay0 < by1 && by0 < ay1;
+}
+
+/**
+ * Names laid over the scene where their places are, after each frame; hidden behind the Earth,
+ * and where they would cover one placed before them (the years after the rest). `earth` gives the
+ * Earth's centre and radius in the scene.
+ */
+export function floatingNames(
+  host: LayerCore,
+  className: string,
+  earth: () => { readonly centre: Vector3; readonly radius: number },
+): { set(names: readonly FloatingName[]): void; dispose(): void } {
+  const layer = document.createElement('div');
+  layer.className = `extraction-names ${className}`;
+  host.container.append(layer);
+  let shown: Shown[] = [];
+  /** Boxes already placed this frame, so a later name that would cover one is left out. */
+  const placed: (readonly number[])[] = [];
+  const screen = new Vector3();
+  let live = true;
+
+  /** Its size, measured the first time it is shown. */
+  function measured(each: Shown): Shown {
+    if (each.width === 0) {
+      each.element.hidden = false;
+      each.width = each.element.offsetWidth;
+      each.height = each.element.offsetHeight;
+    }
+    return each;
+  }
+
+  /** Where a name goes on the screen, kept on it and clear of the zoom buttons; null if hidden. */
+  function spot(each: Shown, width: number, height: number): [number, number] | null {
+    screen.copy(each.name.at).project(host.camera);
+    if (screen.z > 1 || behindEarth(host.camera.position, each.name.at, earth())) return null;
+    const x = ((screen.x + 1) / 2) * width;
+    return [
+      Math.max(4, Math.min(x, width - measured(each).width - EDGE)),
+      ((1 - screen.y) / 2) * height,
+    ];
+  }
+
+  function place(): void {
+    if (!live) return;
+    const width = host.container.clientWidth;
+    const height = host.container.clientHeight;
+    placed.length = 0;
+    for (const each of shown) {
+      const at = spot(each, width, height);
+      const [x, y] = at ?? [0, 0];
+      const box = [x, y - each.height / 2, x + each.width + 8, y + each.height / 2] as const;
+      const off = at === null || placed.some((other) => overlaps(box, other));
+      each.element.hidden = off;
+      if (off) continue;
+      placed.push(box);
+      // Centred on its point, as its box is, however many lines it runs to.
+      each.element.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translateY(-50%)`;
+    }
+  }
+  host.afterRender(place);
+
+  return {
+    set(names) {
+      layer.replaceChildren();
+      // Ticks give way to the figures when they would cover them.
+      const ordered = [
+        ...names.filter((name) => name.kind !== 'is-tick'),
+        ...names.filter((name) => name.kind === 'is-tick'),
+      ];
+      shown = ordered.map((name) => {
+        const element = document.createElement('span');
+        element.className = `extraction-name ${name.kind ?? ''}`.trim();
+        element.textContent = name.text;
+        layer.append(element);
+        return { name, element, width: 0, height: 0 };
+      });
+      host.requestRender();
+    },
+    dispose() {
+      live = false;
+      layer.remove();
+    },
+  };
+}
