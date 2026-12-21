@@ -332,6 +332,12 @@
     "url": "https://doi.org/10.3847/1538-4357/accc2a",
     "licence": "CC BY 4.0"
   },
+  "ar6Amoc": {
+    "name": "IPCC AR6 WGI Figure 9.10 data (CMIP6 Atlantic overturning)",
+    "kind": "dataset",
+    "url": "https://catalogue.ceda.ac.uk/uuid/260df0db210143dcbecf3182e24817a3/",
+    "licence": "CC BY 4.0"
+  },
   "ar6AnnexIII": {
     "name": "IPCC AR6 WG1 Annex III extended data",
     "kind": "dataset",

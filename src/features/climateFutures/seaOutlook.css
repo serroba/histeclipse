@@ -1,15 +1,15 @@
-.sea-outlook {
+.plan-metric {
   margin-top: 7px;
   border-top: 1px solid var(--panel-border);
   padding-top: 6px;
 }
-.sea-outlook > p:first-child {
+.plan-metric > p:first-child {
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 2px;
 }
-.sea-outlook .climate-fine {
+.plan-metric .climate-fine {
   margin-top: 3px;
 }
 .sea-snapshots:not([hidden]) {
@@ -30,12 +30,12 @@
 .sea-snapshots small {
   color: var(--ink-muted);
 }
-.sea-outlook summary {
+.plan-metric summary {
   cursor: pointer;
   color: var(--ink-muted);
   font-size: 11px;
   padding-top: 4px;
 }
-.sea-outlook a {
+.plan-metric a {
   color: var(--accent);
 }

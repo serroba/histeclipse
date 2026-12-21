@@ -28,6 +28,14 @@
       ]
     },
     {
+      "id": "amoc-projections",
+      "title": "Atlantic overturning under five emissions pathways",
+      "schema": "amoc-projections.schema.json",
+      "files": [
+        "amoc-projections.json"
+      ]
+    },
+    {
       "id": "apes",
       "title": "Places of the apes before Homo’s finds",
       "schema": "apes.schema.json",

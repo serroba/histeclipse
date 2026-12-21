@@ -15,6 +15,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { AmocProjectionsSchema } from './data/amocProjections';
 import { toJsonSchema } from '@valibot/to-json-schema';
 import * as v from 'valibot';
 import { describe, expect, it } from 'vitest';
@@ -1199,6 +1200,14 @@ const CONTRACTS: readonly Contract[] = [
       'For each warm period, the maps of temperature change against the pre-industrial control, one a model and the ensemble’s, with the range of °C the bytes span from `coldest` to `warmest`; and how high the sea stood, as each source estimates it.',
     schema: WarmPastSchema,
     files: ['warmpast/index.json'],
+  },
+  {
+    id: 'amoc-projections',
+    title: 'Atlantic overturning under five emissions pathways',
+    description:
+      'Annual CMIP6 changes in Atlantic overturning strength at 35°N and 1,000 m against 1860–1879, in Sverdrups. Each row gives the year, mean and bounds one model standard deviation either side.',
+    schema: AmocProjectionsSchema,
+    files: ['amoc-projections.json'],
   },
   {
     id: 'warming-levels',

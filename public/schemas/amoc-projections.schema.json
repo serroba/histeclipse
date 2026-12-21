@@ -1,0 +1,138 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Atlantic overturning under five emissions pathways",
+  "description": "Annual CMIP6 changes in Atlantic overturning strength at 35°N and 1,000 m against 1860–1879, in Sverdrups. Each row gives the year, mean and bounds one model standard deviation either side.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "format": "uri"
+    },
+    "baseline": {
+      "const": "1860–1879"
+    },
+    "units": {
+      "const": "Sv"
+    },
+    "statistic": {
+      "type": "string"
+    },
+    "spread": {
+      "type": "string"
+    },
+    "scenarios": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "enum": [
+              "SSP1-1.9",
+              "SSP1-2.6",
+              "SSP2-4.5",
+              "SSP3-7.0",
+              "SSP5-8.5"
+            ],
+            "type": "string"
+          },
+          "models": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "models2100": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "integer",
+                  "title": "year"
+                },
+                {
+                  "type": "number",
+                  "title": "mean"
+                },
+                {
+                  "type": "number",
+                  "title": "lower"
+                },
+                {
+                  "type": "number",
+                  "title": "upper"
+                }
+              ],
+              "minItems": 4,
+              "additionalItems": false
+            },
+            "minItems": 86,
+            "maxItems": 86
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "models",
+          "models2100",
+          "points"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 5,
+      "maxItems": 5
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "source",
+    "baseline",
+    "units",
+    "statistic",
+    "spread",
+    "scenarios"
+  ],
+  "additionalProperties": false
+}
