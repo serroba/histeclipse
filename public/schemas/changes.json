@@ -702,6 +702,13 @@
       "version": 1,
       "kind": "additive",
       "what": "Maps of projected change in the annual maximum daily high at 1.5, 2 and 4°C of global warming. The masks show model agreement on the direction of change."
+    },
+    {
+      "contract": "warming-series",
+      "date": "2026-12-22",
+      "version": 1,
+      "kind": "additive",
+      "what": "Global temperature change above 1850–1900 in °C. Each year from 2015 through 2099 labels a 20-year mean with 5th and 95th percentiles."
     }
   ]
 }

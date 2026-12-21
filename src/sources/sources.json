@@ -368,6 +368,18 @@
     "url": "https://doi.org/10.5285/c622adfeb4cc4ae181dc4cca82c2311c",
     "licence": "CC BY 4.0"
   },
+  "ar6Spm": {
+    "name": "IPCC AR6 WGI Summary for Policymakers",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/9781009157896.001",
+    "licence": "© IPCC"
+  },
+  "ar6Spm8": {
+    "name": "IPCC AR6 WGI Figure SPM.8 data (global temperature change)",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5285/98af2184e13e4b91893ab72f301790db",
+    "licence": "CC BY 4.0"
+  },
   "araujo2021": {
     "name": "Araújo et al. 2021 (preprint)",
     "kind": "paper",
