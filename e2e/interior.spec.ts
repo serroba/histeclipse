@@ -3,7 +3,7 @@ import { collectProblems, expect, globeRendered, GPU, test } from './support';
 test('Inside Earth has its own camera, depth and evidence @mobile', GPU, async ({ page }) => {
   test.slow();
   const problems = collectProblems(page);
-  await page.goto('./?t=2009-01-01T12:00Z&cam=12,23,3&layers=eclipses');
+  await page.goto('./?t=2009-01-01T12:00Z&cam=12,23,1.3&layers=eclipses');
   await globeRendered(page);
   const read = (key: string) => new URL(page.url()).searchParams.get(key);
   const surface = () => ['t', 'cam', 'layers'].map(read);

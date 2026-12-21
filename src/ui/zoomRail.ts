@@ -26,6 +26,10 @@ import './zoomRail.css';
 /** One step of + or −: a tenth of the rail. */
 const STEP = 1 / 10;
 
+// Offer the shortcut beside + only as the globe fills the view, at the
+// distance where the desktop globe starts loading detailed Earth imagery.
+const SURFACE_APPROACH = 1.5;
+
 export interface RailView {
   /** The body in focus, whose radii the distance is in. */
   readonly body: Body;
@@ -231,7 +235,7 @@ export function createZoomRail(
       sync();
       if (view === null) return;
       home.hidden = view.body === 'earth' && !onCraft;
-      inside.hidden = !home.hidden;
+      inside.hidden = !home.hidden || view.distance > SURFACE_APPROACH;
       if (view.body !== scale.body || view.near !== scale.near) {
         scale = railScale(view.body, view.near);
         placeStops();

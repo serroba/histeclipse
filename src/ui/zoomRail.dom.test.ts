@@ -80,9 +80,14 @@ it('crosses the surface on an extra zoom step only on Earth', () => {
   const inside = rail.root.querySelector<HTMLButtonElement>('.zoom-inside');
   zoom?.click();
   expect(onInterior).not.toHaveBeenCalled();
+  expect(inside?.hidden).toBe(true);
+  const near = { body: 'earth', distance: 1.05, near: 1.05 } as const;
+  rail.render({ ...near, distance: 1.5 });
+  expect(inside?.hidden).toBe(false);
   inside?.click();
   expect(onInterior).toHaveBeenCalledOnce();
-  const near = { body: 'earth', distance: 1.05, near: 1.05 } as const;
+  rail.render({ ...near, distance: 3 });
+  expect(inside?.hidden).toBe(true);
   rail.render(near);
   zoom?.click();
   expect(onInterior).toHaveBeenCalledTimes(2);

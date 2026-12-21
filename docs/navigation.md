@@ -89,7 +89,8 @@ Rules:
 Zoom in past the closest globe imagery to open **Inside Earth**. Use the wheel, a pinch or
 the + and − controls to move continuously towards the core and back to the surface. The depth
 list follows the zoom. Each layer stays in place as its neighbours move out of frame.
-The Earth distance rail and **Explore → Earth** also offer a direct shortcut.
+An **Inside Earth** shortcut appears beside + as you approach the surface.
+**Explore → Earth** offers the same shortcut at any distance.
 
 Entering pauses playback and replaces the timeline and map controls with a depth list.
 Zooming out, Escape or the close button restores the previous date or geological age,
