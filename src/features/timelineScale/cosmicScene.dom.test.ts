@@ -77,9 +77,9 @@ function renderer(response: Response) {
     fillRect: vi.fn(),
     createRadialGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
   };
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
-    ctx as unknown as CanvasRenderingContext2D,
-  );
+  const context = vi
+    .spyOn(HTMLCanvasElement.prototype, 'getContext')
+    .mockReturnValue(ctx as unknown as CanvasRenderingContext2D);
   vi.stubGlobal(
     'Image',
     class {
@@ -91,7 +91,7 @@ function renderer(response: Response) {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response));
   const refresh = vi.fn();
   const paint = scene(canvas, refresh);
-  return { ctx, refresh, paint };
+  return { ctx, refresh, paint, context };
 }
 
 it('renders the plasma, Planck texture, moving matter and density peaks from local assets', async () => {
@@ -131,4 +131,34 @@ it('carries the web and ruler together and exposes the late acceleration at cons
   expect(change(20)).toBeGreaterThan(change(24));
   expect(change(29)).toBeGreaterThan(change(25));
   expect(momentAt(END).scale).toBeCloseTo(1);
+});
+
+it('keeps the illustrated glow if the Planck texture cannot be read', async () => {
+  const { paint, refresh, context } = renderer(new Response(new Uint8Array(source)));
+  context.mockReturnValue(null);
+  await vi.waitFor(() => {
+    expect(refresh).toHaveBeenCalledOnce();
+  });
+  expect(paint(momentAt(4.5))).toBe('plasma');
+  expect(paint(momentAt(8))).toBe('web');
+});
+
+it('does not claim to draw data without a usable rendering context', async () => {
+  vi.stubGlobal(
+    'Image',
+    class {
+      decode() {
+        return Promise.reject(new Error('missing texture'));
+      }
+    },
+  );
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('', { status: 404 })));
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  const refresh = vi.fn();
+  const paint = scene(document.createElement('canvas'), refresh);
+  expect(paint(momentAt(15))).toBe('unavailable');
+  await vi.waitFor(() => {
+    expect(refresh).toHaveBeenCalledOnce();
+  });
+  expect(secondsAt(momentAt(LIGHT).age, null)).toBeCloseTo(LIGHT);
 });

@@ -295,3 +295,32 @@ it('gives the requested Webb landmark priority over coincident pins and opens th
   expect(guide.open).toBe(false);
   expect(notes.querySelector('select')?.value).toBe('');
 });
+
+it('keeps the selected Webb pin out of the phone header and away from home', async () => {
+  const { root, view, draw } = setup();
+  load.mockResolvedValue(data);
+  vi.mocked(loadLandmarks).mockResolvedValue(
+    catalogue as Awaited<ReturnType<typeof loadLandmarks>>,
+  );
+  draw(22800);
+  await Promise.resolve();
+  document.body.append(root);
+  const pins = root.querySelector<HTMLElement>('.distant-pins');
+  pins?.style.setProperty('--hud-right', '300px');
+  pins?.style.setProperty('--hud-bottom', '100px');
+  view.width = 400;
+  let target = { x: 240, y: 60, scale: 1 };
+  view.project = (point) => (point.x === 0 ? { x: 200, y: 300, scale: 1 } : target);
+  const hidden = () => {
+    draw(22800, false, undefined, 'mom-z14');
+    return pins?.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.hidden;
+  };
+  expect(hidden()).toBe(true);
+  target = { ...target, x: 209, y: 301 };
+  expect(hidden()).toBe(true);
+  target = { ...target, x: 200, y: 120 };
+  expect(hidden()).toBe(false);
+  target = { ...target, x: 200, y: 250 };
+  expect(hidden()).toBe(false);
+  root.remove();
+});

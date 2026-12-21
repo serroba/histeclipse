@@ -5,7 +5,10 @@ import { createStore } from '../../state/store';
 import { defaultViewState, type ViewState } from '../../state/viewState';
 import { ageOf, clockWords, mountCosmicClock } from './cosmicClock';
 
-vi.mock('./cosmicScene', () => ({ scene: () => () => 'web' }));
+import type { scene } from './cosmicScene';
+const create = vi.hoisted(() => vi.fn<typeof scene>());
+vi.mock('./cosmicScene', () => ({ scene: create }));
+create.mockImplementation(() => (m) => (m.t < 4 ? 'plasma' : m.t < 6 ? 'planck' : 'web'));
 
 const NOW = new Date('2026-12-20T00:00:00Z');
 
@@ -273,4 +276,85 @@ it('keeps the original map playback in observation mode', () => {
   button('Play the universe').click();
   tick(40000);
   expect(store.get().ageGyr).toBeNull();
+});
+
+it('resumes from a shared age, pauses on a hidden tab and releases listeners when leaving history', async () => {
+  const tick = frames();
+  const { clock, button, slider, store } = setup(2.3);
+  const visibility = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+  button('Play the universe').click();
+  await vi.dynamicImportSettled();
+  expect(slider.value).toBe('625');
+  document.dispatchEvent(new Event('visibilitychange'));
+  tick(50, 2);
+  expect(Number(slider.value)).toBeGreaterThan(625);
+  visibility.mockReturnValue(true);
+  document.dispatchEvent(new Event('visibilitychange'));
+  const pausedAt = slider.value;
+  expect(store.get().ageGyr).toBeGreaterThan(2.3);
+  tick(500);
+  expect(slider.value).toBe(pausedAt);
+  button('Sources').click();
+  const sources = clock.root.querySelector('.cosmic-evidence');
+  expect(sources?.textContent).toContain('Planck');
+  expect(sources?.querySelector('a[href="https://doi.org/10.1086/309179"]')).toBeTruthy();
+  window.dispatchEvent(new Event('popstate'));
+  expect(clock.root.querySelector('dialog[open]')).toBeNull();
+  expect(button('Play the universe')).toBeTruthy();
+});
+
+it('keeps attribution tied to the displayed layer, including failed loading and stale notifications', async () => {
+  const { button, slider, clock } = setup();
+  let repaint: (() => void) | undefined;
+  create.mockImplementationOnce((_, refresh) => {
+    repaint = refresh;
+    return (m) => (m.t < 4 ? 'plasma' : m.t < 6 ? 'planck' : 'unavailable');
+  });
+  const caption = () => clock.root.querySelector('.cosmic-credit')?.textContent;
+  button('Big Bang').click();
+  await vi.dynamicImportSettled();
+  expect(caption()).toContain('Illustration');
+  for (const [value, expected] of [
+    ['125', 'ESA/Planck'],
+    ['500', 'unavailable'],
+  ] as const) {
+    slider.value = value;
+    slider.dispatchEvent(new Event('input'));
+    expect(caption()).toContain(expected);
+  }
+  button('Exit').click();
+  repaint?.();
+  expect(clock.root.querySelector('dialog[open]')).toBeNull();
+});
+
+it('recovers after an unavailable scene and starts a fresh story from a shared Webb target', async () => {
+  const { clock, button, store, slider } = setup();
+  create.mockImplementationOnce(() => {
+    throw new Error('canvas unavailable');
+  });
+  button('Big Bang').click();
+  await vi.dynamicImportSettled();
+  expect(clock.root.querySelector('.cosmic-credit')?.textContent).toContain('Scene unavailable');
+  button('Exit').click();
+  store.set({ ...store.get(), cosmos: 'webb-jades-gs-z14-0', ageGyr: null, epoch: null });
+  expect(button('Back to timeline').hidden).toBe(false);
+  button('Back to timeline').click();
+  expect(slider.value).toBe('406');
+  expect(store.get().cosmos).toBeNull();
+  await vi.dynamicImportSettled();
+  expect(clock.root.querySelector('.cosmic-credit')?.textContent).toContain('Simulated matter');
+  button('Exit').click();
+});
+
+it('keeps the image credit, original and both routes if the local Webb JPEG is missing', () => {
+  const { button, clock } = setup();
+  button('Webb galaxies').click();
+  const figure = clock.root.querySelector('figure');
+  figure?.querySelector('img')?.dispatchEvent(new Event('error'));
+  expect(figure?.textContent).toContain('Open the image at ESA/Webb');
+  expect(figure?.querySelector('a')?.href).toBe('https://esawebb.org/images/weic2603a/');
+  expect(figure?.querySelector('figcaption')?.textContent).toContain('NASA, ESA, CSA, STScI');
+  expect(button('Follow its light').disabled).toBe(false);
+  expect(button('Find in 3D').disabled).toBe(false);
+  clock.stop();
 });
