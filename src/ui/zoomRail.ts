@@ -4,8 +4,6 @@
  * zooming out reaches other galaxies. A stop flies there; the slider and the + and −
  * buttons move along the rail. Away from Earth, a stop at the top takes the view back to it.
  * Below, a small icon draws the planets' orbits, offered wherever they can be seen.
- *
- * DOM glue, covered by the Playwright suite; the scale, its stops and its words are unit-tested.
  */
 
 import { nearestDistance, type Body } from '../state/viewState';
