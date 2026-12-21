@@ -179,6 +179,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 ## Kept without a command
 
 - `public/data/amoc-projections.json`: by the site, from the pinned IPCC figure inputs with `python3 scripts/amoc_projections.py`
+- `public/data/climate-regions`: by the site, with `python3 scripts/atlas_regions.py` from the pinned IPCC Atlas region coordinates
 - `public/data/famous-eclipses.json`: by hand
 - `public/data/hottest-day`: by the site, with `data-pipeline/.venv/bin/python scripts/hottest_day.py public/data/hottest-day` from the repository root
 - `public/data/humans/admixture.json`: by hand

@@ -709,6 +709,13 @@
       "version": 1,
       "kind": "additive",
       "what": "Global temperature change above 1850–1900 in °C. Each year from 2015 through 2099 labels a 20-year mean with 5th and 95th percentiles."
+    },
+    {
+      "contract": "climate-regions",
+      "date": "2026-12-22",
+      "version": 1,
+      "kind": "additive",
+      "what": "Reference region names, codes and boundary rings in longitude and latitude. Split regions share one code across the date line."
     }
   ]
 }
