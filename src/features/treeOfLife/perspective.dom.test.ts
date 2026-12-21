@@ -48,6 +48,7 @@ it('keeps the site, tree type and target while switching perspective', () => {
   view.render({ ...original, lineages: branch });
   store.set((s) => ({ ...s, ma: 688 }));
   view.render(store.get());
+  expect(view.root.hasAttribute('data-return-age')).toBe(true);
   expect(life.textContent).toBe('Life · 70.5 Ma');
   life.click();
   expect(store.get().lineages?.at).toBe(70.5);

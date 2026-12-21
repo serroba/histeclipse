@@ -159,3 +159,15 @@ describe('keeping the globe centred, and the panels clear of each other', () => 
     expect(root.style.getPropertyValue('--free-left')).toBe('556px');
   });
 });
+
+it('reserves the visible science sheet while keeping its clock anchor fixed', () => {
+  const { root } = page({ hud: { ...HUD, height: 100 }, natural: 100, cards: [{ box: CARD }] });
+  const column = document.createElement('div');
+  column.className = 'globe-panels';
+  column.dataset['position'] = 'half';
+  boxed(column, { top: 170, left: 12, width: 360, height: 180 });
+  root.append(column);
+  column.dispatchEvent(new Event('science-resize', { bubbles: true }));
+  expect(root.style.getPropertyValue('--free-bottom')).toBe('730px');
+  expect(root.style.getPropertyValue('--clock-bottom')).toBe('540px');
+});

@@ -40,9 +40,17 @@ export function keepCentred({ root, top, bottom, zoomRail, onInsets }: Layout): 
     keepNameClear(top);
     const box = top.getBoundingClientRect();
     const spans = box.width > window.innerWidth * 0.55;
+    // Mobile science panels sit above the clock. Anchor them to the clock alone so
+    // moving the globe into the remaining room cannot push the panels up again.
+    const clock = bottom.getBoundingClientRect().height;
+    root.style.setProperty('--clock-bottom', String(clock) + 'px');
+    const sheetBox = root.querySelector('.globe-panels[data-position]')?.getBoundingClientRect();
     const insets = {
       top: spans ? box.bottom : 0,
-      bottom: bottom.getBoundingClientRect().height,
+      bottom:
+        sheetBox !== undefined && sheetBox.height > 0
+          ? Math.max(clock, window.innerHeight - sheetBox.top)
+          : clock,
     };
     // A narrow date panel that reaches down past the middle of the free height would cover the
     // globe's left side: the globe moves over into the space to its right (#946).
@@ -80,6 +88,7 @@ export function keepCentred({ root, top, bottom, zoomRail, onInsets }: Layout): 
   // delivery makes the browser defer the new size and shifts the space camera again.
   keepNameClear(top);
   const observer = new ResizeObserver(update);
+  root.addEventListener('science-resize', update);
   observer.observe(top);
   observer.observe(bottom);
   window.addEventListener('resize', update);

@@ -23,6 +23,21 @@ Use that journey to guide new features, especially on phones.
   picked. They should be able to follow their question without knowing which layer or time span
   holds the answer.
 
+## Moving between a map and its evidence on a phone
+
+Keep the map, time and selection in place while the reader changes how much evidence to see.
+The date stays at the top. Its chevron reveals the other controls. Deep-time charts and the
+globe's science panels share three positions.
+
+- **Map** leaves the handle and any active clock in reach.
+- **Half view** puts the evidence beside the visible globe so the reader can compare them.
+- **Expanded** gives the evidence the available space below the header.
+
+Drag the handle between positions, or use **Expand** and **Half view**. Tap **Show map** to
+put the panel away. Tapping the handle again restores the last reading position. Dragging the
+chart or scrolling its text leaves the panel where it is. A layer should join the shared panel
+so a reader can use the same gestures when they switch topics.
+
 ## Opening the globe
 
 A first visit offers **Browse questions** and **Tour the controls**. Both are optional.

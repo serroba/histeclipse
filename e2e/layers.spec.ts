@@ -4,6 +4,7 @@
  */
 
 import {
+  showLayerRail,
   headerTool,
   collectProblems,
   expect,
@@ -414,6 +415,7 @@ test('the zoom rail offers the layers the span has data in, a tap turning one on
     await globeRendered(page);
   });
   await test.step('Then the rail offers the 540 Myr span’s layers, fossils among them, humans not', async () => {
+    await showLayerRail(page);
     await expect(rail.getByRole('button', { name: 'Fossils', exact: true })).toBeVisible();
     await expect(rail.getByRole('button', { name: 'Humans', exact: true })).toHaveCount(0);
   });

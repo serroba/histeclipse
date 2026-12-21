@@ -262,7 +262,6 @@ export function mountDeepTime(context: DeepTimeContext): DeepTimePart {
     globe.setUncharted(uncharted);
     const reconstructed = ma <= (context.platesReach() ?? PLATES_REACH_MA);
     const sketch = sketchView.show(state, { ma, uncharted, reconstructed }, play.playing());
-    // The layers' fields of the bar, drawing them: the temperature maps ahead as it plays.
     const { temperatureDrawn, ...fields } = context.bar(state, {
       ma,
       scale,
@@ -271,6 +270,7 @@ export function mountDeepTime(context: DeepTimeContext): DeepTimePart {
       storyYear: story?.year ?? null,
     });
     deepBar.render({
+      following: state.finds !== null,
       ma,
       story,
       when,

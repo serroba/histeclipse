@@ -347,6 +347,7 @@ test.describe('as deep time plays, the great impacts strike', () => {
     await test.step('Given 70 million years ago, Impacts on, facing the Gulf, playing at Slow', async () => {
       await page.goto('./?ma=70&scale=all&layers=impacts&cam=20,-80,3');
       await globeRendered(page);
+      await showDeepDetails(page);
       await deep(page).getByLabel('Pace').selectOption('slow');
       await deep(page).getByRole('button', { name: 'Play', exact: true }).click();
     });

@@ -27,7 +27,7 @@ test('on a phone the deep-time bar folds to its controls, and swipes open and sh
     expect(scrolls).toBe(false);
   });
   await test.step('When they swipe the bar up', async () => {
-    const label = await bar.locator('.deep-label').boundingBox();
+    const label = await bar.locator('.deep-handle').boundingBox();
     if (label === null) throw new Error('no label');
     await swipe(page, label.x + 20, label.y + 10, -120);
   });
@@ -44,7 +44,7 @@ test('on a phone the deep-time bar folds to its controls, and swipes open and sh
     await expect(bar.getByRole('group', { name: 'Time range presets' })).toBeInViewport();
   });
   await test.step('When they swipe the bar down, it folds again', async () => {
-    const label = await bar.locator('.deep-label').boundingBox();
+    const label = await bar.locator('.deep-handle').boundingBox();
     if (label === null) throw new Error('no label');
     await swipe(page, label.x + 20, label.y + 10, 160);
     await expect(details).toBeHidden();
@@ -54,7 +54,7 @@ test('on a phone the deep-time bar folds to its controls, and swipes open and sh
 
 test('the handle folds and opens the details, on any screen', async ({ page }) => {
   const details = page.getByTestId('deep-details');
-  const handle = page.getByRole('button', { name: /the details$/ });
+  const handle = page.locator('.deep-handle');
   await test.step('Given deep time 250 million years ago', async () => {
     await page.goto('./?ma=250');
     await globeRendered(page);
@@ -79,14 +79,15 @@ test('on a phone the details follow the finger, and settle open or folded when i
   const problems = collectProblems(page);
   const bar = page.getByRole('navigation', { name: 'Deep time' });
   const details = page.getByTestId('deep-details');
-  const height = async (): Promise<number> => (await details.boundingBox())?.height ?? 0;
+  const height = async (): Promise<number> =>
+    (await bar.locator('.science-body').boundingBox())?.height ?? 0;
   let x = 0;
   let y = 0;
   await test.step('Given the ice ages on a phone, the details folded', async () => {
     await page.goto('./?ma=0.021&scale=ice');
     await globeRendered(page);
     await expect(details).toBeHidden();
-    const label = await bar.locator('.deep-label').boundingBox();
+    const label = await bar.locator('.deep-handle').boundingBox();
     if (label === null) throw new Error('no label');
     x = label.x + 20;
     y = label.y + 10;
@@ -114,7 +115,7 @@ test('on a phone the details follow the finger, and settle open or folded when i
     await expect(details).toBeVisible();
   });
   await test.step('When a quick flick goes down, not far', async () => {
-    const label = await bar.locator('.deep-label').boundingBox();
+    const label = await bar.locator('.deep-handle').boundingBox();
     if (label === null) throw new Error('no label');
     await swipe(page, label.x + 20, label.y + 10, 80, 2);
   });
@@ -129,7 +130,7 @@ test('on a desktop, the handle can be dragged with the mouse as well as clicked 
 }, info) => {
   test.skip(info.project.name !== 'desktop', 'mouse');
   const bar = page.getByRole('navigation', { name: 'Deep time' });
-  const handle = page.getByRole('button', { name: /the details$/ });
+  const handle = page.locator('.deep-handle');
   await test.step('Given deep time with the details folded', async () => {
     await page.goto('./?ma=250');
     await globeRendered(page);
@@ -163,10 +164,12 @@ test('a second swipe straight after the first goes the way it was swiped @mobile
     await expect(bar).toHaveAttribute('data-sheet', 'folded');
   });
   await test.step('When they flick up and, before it settles, flick down', async () => {
-    const label = await bar.locator('.deep-label').boundingBox();
+    const label = await bar.locator('.deep-handle').boundingBox();
     if (label === null) throw new Error('no label');
     await swipe(page, label.x + 20, label.y + 10, -120, 2);
-    await swipe(page, label.x + 20, label.y - 20, 120, 2);
+    const moving = await bar.locator('.deep-handle').boundingBox();
+    if (!moving) throw new Error('missing handle');
+    await swipe(page, moving.x + 20, moving.y + 14, 120, 2);
   });
   await test.step('Then the details end folded, the way the last flick went', async () => {
     // The last flick's animation ends first: the check is where the sheet ends, not where it passes.
@@ -195,4 +198,36 @@ test('deep time’s sheet never reaches up over the date panel @mobile', async (
       }).toPass();
     });
   }
+});
+
+test('a phone keeps the same science and date across all three positions @mobile', async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== 'mobile', 'phone layout');
+  await page.goto('./?ma=147.9&scale=all&layers=flowers,fossils&cam=22,103,3.25');
+  await globeRendered(page);
+  const bar = page.locator('.deep-time');
+  const handle = bar.locator('.sheet-toggle');
+  const chart = bar.locator('.finds-figure:visible').first();
+  const header = page.locator('.hud-fold');
+  await expect(header).toHaveAttribute('aria-expanded', 'false');
+  await expect(bar).toHaveAttribute('data-position', 'half');
+  await expect(chart).toBeInViewport();
+  const box = await handle.boundingBox();
+  if (!box) throw new Error('no grip');
+  await swipe(page, box.x + 25, box.y + 20, -250);
+  await expect(bar).toHaveAttribute('data-position', 'full');
+  await handle.tap();
+  await expect(bar).toHaveAttribute('data-position', 'map');
+  await expect(bar.getByRole('slider').first()).toBeInViewport();
+  await expect(chart).toBeHidden();
+  await header.tap();
+  await expect(header).toHaveAttribute('aria-expanded', 'true');
+  await header.tap();
+  await handle.tap();
+  await expect(bar).toHaveAttribute('data-position', 'full');
+  await bar.locator('.sheet-size').tap();
+  await expect(bar).toHaveAttribute('data-position', 'half');
+  await expect(chart).toBeInViewport();
+  await expect(page.locator('.hud-date')).toContainText('147.9');
 });

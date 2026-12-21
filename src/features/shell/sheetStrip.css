@@ -14,7 +14,16 @@
       )
     )
     :is(
-      .deep-time > :is(.deep-handle, .time-scale-row, .deep-chart-slot, .deep-label, .deep-details),
+      .deep-time
+        > :is(
+          .science-head,
+          .science-body,
+          .deep-handle,
+          .time-scale-row,
+          .deep-chart-slot,
+          .deep-label,
+          .deep-details
+        ),
       .holocene-bar > :is(.time-scale, .body-bar, .ways-legend, .time-bars, .bar-fold),
       .history-track > :is(.history-notes, .cycle-moments),
       .timeline > :is(.eclipse-row, .seen-controls, .day-events)
@@ -31,5 +40,19 @@
   /* A stage sheet sits at the top of the screen otherwise: it is moved down onto the strip. */
   .famous-dialog.stage-sheet[open]:not([data-view='globe']) {
     top: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  :where(
+      :root:has(
+        :is(.layers-dialog, .explore-dialog, .time-dialog)[open],
+        .life-panel.is-folded:not([hidden]) .bird-guide,
+        .stage-sheet[open]:not([data-view='globe'])
+      )
+    )
+    .deep-time[data-position]:not([hidden]) {
+    height: auto;
+    padding-top: 4px;
   }
 }

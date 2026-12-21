@@ -101,8 +101,14 @@ interface Gestures {
   cancel(): void;
 }
 
+function startDrag(x: number, y: number, t: number, scrolled: number): Drag {
+  return { x, y, t, scrolled, from: null, full: 0, last: { y, t }, speed: 0 };
+}
+
 /** Fold and open the details by their handle, and by dragging the bar. */
-export function attachFoldingSheet(parts: FoldingSheetParts): void {
+export function attachFoldingSheet(parts: FoldingSheetParts): () => void {
+  const controller = new AbortController();
+  const { signal } = controller;
   const { root, handle, details, storageKey } = parts;
   // Folded until opened, on any screen: the time panel keeps one height across its spans (#1137).
   let open = remembered(storageKey) === 'open';
@@ -126,22 +132,17 @@ export function attachFoldingSheet(parts: FoldingSheetParts): void {
     setOpen(settling.opening);
     settling = null;
   }
-  handle.addEventListener('click', () => {
-    landSettle();
-    setOpen(!open);
-  });
+  handle.addEventListener(
+    'click',
+    () => {
+      landSettle();
+      setOpen(!open);
+    },
+    { signal },
+  );
   const gestures: Gestures = {
     begin(x, y, t) {
-      drag = {
-        x,
-        y,
-        t,
-        scrolled: details.scrollTop,
-        from: null,
-        full: 0,
-        last: { y, t },
-        speed: 0,
-      };
+      drag = startDrag(x, y, t, details.scrollTop);
     },
     follow(x, y, t) {
       const now = drag;
@@ -179,12 +180,22 @@ export function attachFoldingSheet(parts: FoldingSheetParts): void {
       drag = null;
     },
   };
-  listenForTouches(root, parts.ignore, gestures);
-  listenForMouse(handle, gestures);
+  listenForTouches(root, parts.ignore, gestures, signal);
+  listenForMouse(handle, gestures, signal);
+  return () => {
+    controller.abort();
+    landSettle();
+    details.style.removeProperty('height');
+  };
 }
 
 /** A finger anywhere on the bar, but on the controls, drags the details. */
-function listenForTouches(root: HTMLElement, ignore: string, gestures: Gestures): void {
+function listenForTouches(
+  root: HTMLElement,
+  ignore: string,
+  gestures: Gestures,
+  signal: AbortSignal,
+): void {
   root.addEventListener(
     'touchstart',
     (event) => {
@@ -198,7 +209,7 @@ function listenForTouches(root: HTMLElement, ignore: string, gestures: Gestures)
         gestures.begin(touch.clientX, touch.clientY, event.timeStamp);
       } else gestures.cancel();
     },
-    { passive: true },
+    { signal, passive: true },
   );
   root.addEventListener(
     'touchmove',
@@ -210,7 +221,7 @@ function listenForTouches(root: HTMLElement, ignore: string, gestures: Gestures)
         event.preventDefault();
       }
     },
-    { passive: false },
+    { signal, passive: false },
   );
   for (const type of ['touchend', 'touchcancel'] as const) {
     root.addEventListener(
@@ -218,31 +229,43 @@ function listenForTouches(root: HTMLElement, ignore: string, gestures: Gestures)
       (event) => {
         gestures.release(event.timeStamp);
       },
-      { passive: true },
+      { signal, passive: true },
     );
   }
 }
 
 /** A mouse drags by the handle; a click on it still toggles. */
-function listenForMouse(handle: HTMLElement, gestures: Gestures): void {
+function listenForMouse(handle: HTMLElement, gestures: Gestures, signal: AbortSignal): void {
   let dragged = false;
-  handle.addEventListener('pointerdown', (event) => {
-    if (event.pointerType !== 'mouse') return;
-    dragged = false;
-    handle.setPointerCapture(event.pointerId);
-    gestures.begin(event.clientX, event.clientY, event.timeStamp);
-  });
-  handle.addEventListener('pointermove', (event) => {
-    if (
-      event.pointerType === 'mouse' &&
-      gestures.follow(event.clientX, event.clientY, event.timeStamp)
-    ) {
-      dragged = true;
-    }
-  });
-  handle.addEventListener('pointerup', (event) => {
-    if (event.pointerType === 'mouse') gestures.release(event.timeStamp);
-  });
+  handle.addEventListener(
+    'pointerdown',
+    (event) => {
+      if (event.pointerType !== 'mouse') return;
+      dragged = false;
+      handle.setPointerCapture(event.pointerId);
+      gestures.begin(event.clientX, event.clientY, event.timeStamp);
+    },
+    { signal },
+  );
+  handle.addEventListener(
+    'pointermove',
+    (event) => {
+      if (
+        event.pointerType === 'mouse' &&
+        gestures.follow(event.clientX, event.clientY, event.timeStamp)
+      ) {
+        dragged = true;
+      }
+    },
+    { signal },
+  );
+  handle.addEventListener(
+    'pointerup',
+    (event) => {
+      if (event.pointerType === 'mouse') gestures.release(event.timeStamp);
+    },
+    { signal },
+  );
   handle.addEventListener(
     'click',
     (event) => {
@@ -250,6 +273,6 @@ function listenForMouse(handle: HTMLElement, gestures: Gestures): void {
       if (dragged) event.stopImmediatePropagation();
       dragged = false;
     },
-    { capture: true },
+    { signal, capture: true },
   );
 }

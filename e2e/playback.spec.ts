@@ -50,6 +50,7 @@ test('deep time plays at a pace, its speed following the part of time shown (#10
   await test.step('Given deep time, 250 million years ago', async () => {
     await page.goto('./?ma=250');
     await globeRendered(page);
+    await showDeepDetails(page);
   });
   await test.step('Then it plays at Normal, the 540 million years in about 20 seconds', async () => {
     await expect(pace).toHaveValue('normal');

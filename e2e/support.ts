@@ -293,11 +293,30 @@ export async function showDeepDetails(page: Page): Promise<void> {
   await expect(page.getByTestId('deep-details')).toBeVisible();
 }
 
+export async function showLayerRail(page: Page): Promise<void> {
+  const more = page.locator('.hud[data-fold="folded"] .hud-fold');
+  if (await more.isVisible()) await more.click();
+}
+
+export async function showPeriodBands(page: Page): Promise<void> {
+  await showDeepDetails(page);
+  const expand = page.locator('.deep-time[data-position="half"] .sheet-size');
+  if (await expand.isVisible()) await expand.click();
+}
+
+export async function showYearControls(page: Page): Promise<void> {
+  const toggle = page.locator('.holocene-bar[data-fold="folded"] .bar-fold');
+  if (await toggle.isVisible()) await toggle.click();
+}
+
 /**
  * Pick how far back time reaches, in the time bar's scale row (#1116): Years, Ice ages, 540 Myr,
  * 4.6 Gyr. On a phone a chip opens them first.
  */
 export async function pickSpan(page: Page, span: string): Promise<void> {
+  await showYearControls(page);
+  const folded = page.locator('.deep-time[data-position=map]:visible .deep-handle');
+  if (await folded.isVisible()) await folded.click();
   const chip = page.locator('.time-scale-chip').filter({ visible: true });
   if ((await chip.count()) > 0) await chip.click();
   await page
@@ -313,8 +332,7 @@ export async function pickSpan(page: Page, span: string): Promise<void> {
  */
 export function spanPreset(page: Page, span: string): Locator {
   return page
-    .locator('.time-scale')
-    .filter({ visible: true })
+    .locator(':is(.deep-time, .holocene-bar):visible .time-scale')
     .getByRole('button', { name: span, exact: true, includeHidden: true });
 }
 

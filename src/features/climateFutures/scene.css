@@ -30,26 +30,6 @@
 }
 
 @media (max-width: 600px) {
-  /* Reserve room for the controls in the insets used to centre the globe. Folding the
-     column or panel gives the space back to the map. */
-  :where(:has(> .globe .climate-panel:not([hidden]))) {
-    --climate-room: min(395px, 54dvh);
-  }
-  :where(:has(> .globe .climate-panel:not([hidden], [data-page='map']))) {
-    --climate-room: min(500px, 60dvh);
-  }
-
-  :where(:has(> .globe .climate-panel:not([hidden]))) > .bottom {
-    height: calc(var(--climate-room) + env(safe-area-inset-bottom));
-  }
-
-  :where(:has(> .globe .climate-panel:not([hidden]))) .globe-panels {
-    bottom: calc(10px + env(safe-area-inset-bottom));
-    left: 12px;
-    right: 12px;
-    max-height: calc(var(--climate-room) - 10px);
-  }
-
   :where(:has(> .globe .climate-panel:not([hidden]))) .zoom-stop {
     display: none;
   }
@@ -64,13 +44,5 @@
 
   :where(:has(> .globe .climate-panel:not([hidden]))) > .hud :is(.hud-more, .hud-fold) {
     display: none;
-  }
-
-  :where(:has(> .globe .climate-panel:not([hidden]))):has(
-      .globe-panels.is-folded,
-      .climate-panel.is-folded
-    )
-    > .bottom {
-    height: auto;
   }
 }

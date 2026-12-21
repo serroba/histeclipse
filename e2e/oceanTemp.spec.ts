@@ -4,6 +4,7 @@ import { collectProblems, expect, globeRendered, test } from './support';
 
 test('the ocean’s temperature is painted at 100 m for the month, and at another depth picked @acceptance @mobile', async ({
   page,
+  isMobile,
 }) => {
   const problems = collectProblems(page);
   const panel = page.getByRole('region', { name: 'Ocean temperature' });
@@ -22,6 +23,21 @@ test('the ocean’s temperature is painted at 100 m for the month, and at anothe
     await expect(panel).toContainText('−1 · 0 · +1 °C');
     await expect(panel).toContainText('Before the Argo floats (2005)');
   });
+  if (isMobile)
+    await test.step('A reader can return to the same depth after exploring the map', async () => {
+      const sheet = page.locator('.globe-panels');
+      const handle = sheet.locator('.sheet-toggle');
+      await expect(page.locator('.zoom-rail')).toBeHidden();
+      await expect(sheet).toHaveAttribute('data-position', 'half');
+      await sheet.locator('.sheet-size').tap();
+      await expect(sheet).toHaveAttribute('data-position', 'full');
+      await handle.tap();
+      await expect(sheet).toHaveAttribute('data-position', 'map');
+      await expect(panel).toBeHidden();
+      await handle.tap();
+      await expect(sheet).toHaveAttribute('data-position', 'full');
+      await expect(panel).toContainText('At 700 m, December 1997');
+    });
   await test.step('When they pick 4,000 m, Then the year’s deep map, said to be a reconstruction', async () => {
     await panel.getByRole('combobox', { name: 'Depth' }).selectOption({ label: '4,000 m, yearly' });
     await expect(panel).toContainText('At 4,000 m, the year 1997');
