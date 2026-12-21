@@ -30,7 +30,7 @@ CREDIT = (
     "(2023). Chapter 9 of the Working Group I Contribution to the IPCC Sixth Assessment "
     "Report - data for Figure 9.10 (v20220712). NERC EDS Centre for Environmental Data "
     f"Analysis, cited {ACCESSED}. {RECORD} CC BY 4.0. "
-    "Upper right panel based on Menary et al. (2020b), prepared by Matt Menary and Baylor "
+    "Upper right panel based on Menary et al. (2020b), doi:10.1029/2020GL088166, prepared by Matt Menary and Baylor "
     "Fox-Kemper. Fox-Kemper, B., H.T. Hewitt, C. Xiao, G. Aðalgeirsdóttir, S.S. Drijfhout, "
     "T.L. Edwards, N.R. Golledge, M. Hemer, R.E. Kopp, G. Krinner, A. Mix, D. Notz, "
     "S. Nowicki, I.S. Nurhati, L. Ruiz, J.-B. Sallée, A.B.A. Slangen, and Y. Yu (2021). "
