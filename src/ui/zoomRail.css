@@ -214,6 +214,23 @@
   color: var(--ink);
 }
 
+/* Split spare room around the controls, keeping the reading at the map's bottom edge. */
+.zoom-rail:has(.zoom-readout:not([hidden])) .zoom-parts,
+.zoom-readout {
+  margin-top: auto;
+}
+
+/* Wide screens leave room beside the centred cosmic player. */
+@media (min-width: 1200px) {
+  .zoom-rail[data-galaxies] .zoom-readout {
+    position: relative;
+    top: calc(var(--free-bottom, 0px) - 4px - env(safe-area-inset-bottom));
+    max-width: calc(50vw - 380px);
+    white-space: normal;
+    text-align: right;
+  }
+}
+
 .zoom-readout {
   color: var(--ink-muted);
   font-size: 11px;

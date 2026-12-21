@@ -183,6 +183,7 @@ export function createZoomRail(
     const { height } = track.getBoundingClientRect();
     root.style.top = `${String(top)}px`;
     root.style.justifyContent = 'flex-start';
+    zoom.style.marginTop = '0';
     zoom.style.flex = 'none';
     track.style.flex = `0 0 ${String(height)}px`;
   });
@@ -193,6 +194,7 @@ export function createZoomRail(
     drag = undefined;
     root.style.top = '';
     root.style.justifyContent = '';
+    zoom.style.marginTop = '';
     zoom.style.flex = '';
     track.style.flex = '';
     syncSlider();
