@@ -60,6 +60,48 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(failed["traceId"], root["traceId"])
         self.assertEqual(failed["status"]["code"], 2)
 
+    def test_workflow_wait_and_each_runner_queue_are_separate(self):
+        job = {
+            "name": "Select CI jobs",
+            "created_at": "2026-01-01T00:00:03Z",
+            "started_at": "2026-01-01T00:00:05Z",
+            "completed_at": END,
+            "runner_name": "ephemeral",
+            "labels": ["ubuntu-slim"],
+            "conclusion": "success",
+            "steps": [
+                {
+                    "name": "Select",
+                    "number": 1,
+                    "started_at": START,
+                    "completed_at": END,
+                    "conclusion": "success",
+                }
+            ],
+        }
+        gate = dict(job, name="CI OK", created_at=END, started_at=END, steps=[])
+        data = telemetry.payload("example/repo", RUN, [gate, job])
+        root, last, first, step = data["resourceSpans"][0]["scopeSpans"][0]["spans"]
+        self.assertEqual(fields(root)["ci.first_job.created_ms"], "3000")
+        self.assertEqual(fields(root)["ci.first_job.delay_ms"], "5000")
+        self.assertEqual(fields(first)["ci.job.queue_ms"], "2000")
+        self.assertEqual(fields(first)["ci.runner.labels"], "ubuntu-slim")
+        self.assertEqual(fields(last)["ci.job.queue_ms"], "0")
+        self.assertNotIn("ci.job.queue_ms", fields(step))
+
+    def test_no_queue_sample_without_runner_or_valid_timestamps(self):
+        job = {
+            "name": "Build",
+            "created_at": START,
+            "started_at": START,
+            "completed_at": END,
+            "conclusion": "cancelled",
+        }
+        invalid = dict(job, runner_name="host", created_at=END)
+        data = telemetry.payload("example/repo", RUN, [job, invalid])
+        for span in data["resourceSpans"][0]["scopeSpans"][0]["spans"]:
+            self.assertNotIn("ci.job.queue_ms", fields(span))
+
     def test_cancelled_before_first_job(self):
         data = telemetry.payload(
             "example/repo", dict(RUN, conclusion="cancelled", run_attempt=1), []

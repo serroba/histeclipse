@@ -68,6 +68,27 @@ graph, logs, individual test reports and checks still running.
    **CI OK**, then inspect its steps. A short job that starts late can delay
    the merge. A long job overlapping a longer one may have time to spare.
 
+### Separate workflow waits from runner queues
+
+- On workflow spans, compare `ci.first_job.created_ms` (attempt start to the
+  first active job being created) with `ci.first_job.delay_ms` (time to first
+  job start). A large creation delay can indicate a workflow concurrency hold.
+  Check for an overlapping earlier run on the same ref in Actions. The first
+  created job and the first job to start can differ.
+- Filter `name = job` and `ci.job.queue_ms exists`. Compare COUNT, P50 and
+  P95 of `ci.job.queue_ms` by `ci.runner.labels` and `ci.job.name`. This is
+  GitHub's job creation to start interval, including scheduling. Jobs that
+  wait on dependencies are usually created only once those dependencies finish.
+  Inspect **Select CI jobs**, the last acceptance shard to finish and **CI OK**
+  separately. Parallel waits overlap.
+- New pushes supersede older CI runs on the same ref. Track cancellations
+  alongside successful runs, especially during bursts of merges. Deployments
+  remain serialized. For older traces, compare GitHub timestamps directly.
+
+```sh
+gh api --paginate 'repos/serroba/histeclipse/actions/runs/RUN_ID/attempts/ATTEMPT/jobs?per_page=100' --jq '.jobs[] | [.name, .created_at, .started_at, .completed_at, .labels]'
+```
+
 ### Explain the time
 
 - **Required checks** have a target of about 300 seconds. Use the **CI metrics**
