@@ -18,6 +18,10 @@ Read [the publishing guide](docs/scientific-providers.md#choosing-where-data-liv
 
 Run `pnpm check:bodies` before moving the build's debug maps. Use the [Pages size check](docs/scientific-providers.md#measuring-the-published-site) on the actual upload. Keep the budget in place when a change exceeds it.
 
+## Investigating CI performance
+
+Use the Honeycomb (HC) connector alongside GitHub Actions. Start with the [CI investigation guide](docs/telemetry.md#investigate-ci-performance) for queries, the 300-second required-check budget and how to identify which jobs delay a merge. The environment is `histeclipse-web` and the pipeline dataset is `histeclipse-ci`.
+
 ## Pull requests
 
 Open every pull request so that it merges itself once it is ready, and stay with it until it merges or is closed.
