@@ -222,6 +222,8 @@ describe('Inside Earth', () => {
     point('pointermove', 200, 200);
     vi.advanceTimersByTime(100);
     expect(label.textContent).toContain('Inner core');
+    canvas.dispatchEvent(new WheelEvent('wheel', { deltaY: -30, bubbles: true }));
+    expect(label.hidden).toBe(true);
     point('pointermove', 200, 20);
     vi.advanceTimersByTime(100);
     expect(label.hidden).toBe(false);

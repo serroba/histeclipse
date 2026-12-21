@@ -229,10 +229,6 @@
   gap: 6px;
 }
 
-.inside-heading h3 {
-  margin-right: auto;
-}
-
 .inside-heading button {
   flex-shrink: 0;
   padding: 0 10px;
@@ -245,6 +241,10 @@
   font-size: 19px;
   margin: 0;
   font-weight: 570;
+}
+
+.inside-heading h3 {
+  margin-right: auto;
 }
 
 .inside-stat {

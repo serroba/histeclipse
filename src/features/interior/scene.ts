@@ -51,6 +51,10 @@ function depthLabel(
     label.hidden = true;
   }
   controls.addEventListener('change', hide);
+  // The wheel eases the camera independently of OrbitControls. Drop the old
+  // sample before the view moves under a stationary pointer.
+  host.addEventListener('wheel', hide, { capture: true });
+  canvas.addEventListener('keydown', hide);
   canvas.addEventListener('pointerdown', hide);
   canvas.addEventListener('pointerleave', hide);
   canvas.addEventListener('pointermove', (e) => {
