@@ -2331,6 +2331,12 @@
     "url": "https://doi.org/10.1126/science.1206375",
     "licence": "© AAAS, all rights reserved; cited only"
   },
+  "esaEuclidNgc6505": {
+    "name": "ESA: Euclid image of a bright Einstein ring around galaxy NGC 6505",
+    "kind": "imagery",
+    "url": "https://www.esa.int/ESA_Multimedia/Images/2025/02/Euclid_image_of_a_bright_Einstein_ring_around_galaxy_NGC_6505",
+    "licence": "CC BY-SA 3.0 IGO"
+  },
   "esaHipparcosCatalogue": {
     "name": "ESA (1997), The Hipparcos and Tycho Catalogues, volume 2",
     "kind": "reference",
@@ -5979,6 +5985,12 @@
     "url": "https://doi.org/10.1089/ast.2013.1030",
     "licence": "Crossref lists CC BY 4.0, but PubMed Central prints the publisher’s copyright; linked, not shown"
   },
+  "noirlabPictures": {
+    "name": "NSF NOIRLab: its image archive",
+    "kind": "imagery",
+    "url": "https://noirlab.edu/public/images/",
+    "licence": "CC BY 4.0"
+  },
   "nowak2019": {
     "name": "Nowak et al. 2019",
     "kind": "paper",
@@ -7394,6 +7406,12 @@
     "kind": "imagery",
     "url": "https://sdo.gsfc.nasa.gov/",
     "licence": "NASA, public domain"
+  },
+  "sdssSkyServer": {
+    "name": "Sloan Digital Sky Survey: SkyServer DR18 image cutouts",
+    "kind": "imagery",
+    "url": "https://skyserver.sdss.org/dr18/",
+    "licence": "CC BY"
   },
   "sears2006": {
     "name": "Sears et al. 2006",
