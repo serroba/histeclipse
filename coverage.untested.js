@@ -105,5 +105,4 @@ export const UNTESTED = [
   'src/ui/waysLegend.ts',
   'src/ui/whySheet.ts',
   'src/ui/yearWheel.ts',
-  'src/ui/zoomRail.ts',
 ];

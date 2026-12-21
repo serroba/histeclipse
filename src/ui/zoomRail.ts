@@ -4,8 +4,6 @@
  * zooming out reaches other galaxies. A stop flies there; the slider and the + and −
  * buttons move along the rail. Away from Earth, a stop at the top takes the view back to it.
  * Below, a small icon draws the planets' orbits, offered wherever they can be seen.
- *
- * DOM glue, covered by the Playwright suite; the scale, its stops and its words are unit-tested.
  */
 
 import { nearestDistance, type Body } from '../state/viewState';
@@ -56,8 +54,8 @@ export interface ZoomRail {
 
 export function createZoomRail(
   handlers: {
-    /** Glide to a distance, in the radii of the body in focus. */
-    onZoom(distance: number): void;
+    /** Glide to a stop or follow the slider, in the radii of the body in focus. */
+    onZoom(distance: number, transition?: 'glide' | 'instant'): void;
     /** Turn the planets' orbits on or off. */
     onOrbits(): void;
     /** Turn the craft beyond Earth orbit on or off. */
@@ -116,8 +114,11 @@ export function createZoomRail(
     },
     syncSlider,
   );
+  // Highlighting a different label can rearrange the track. Keep its scale until release.
+  let drag: { scale: typeof stops.scale; moved: boolean } | undefined;
   function syncSlider() {
-    if (document.activeElement === slider) return;
+    if (drag) return;
+    root.toggleAttribute('data-galaxies', shown >= scale.galaxy);
     const trackPosition = stops.scale.toTrack(railPosition(shown, scale));
     slider.value = String(Math.round(trackPosition * 1000));
   }
@@ -126,7 +127,6 @@ export function createZoomRail(
       stopsFor(scale).map((stop) => ({ ...stop, at: railPosition(stop.distance, scale) })),
     );
   };
-  placeStops();
   const readout = element('span', { class: 'zoom-readout', 'data-testid': 'zoom-readout' });
   const own = railIcons(handlers);
   const { orbits, spacecraft, asteroids, whyHere } = own;
@@ -155,17 +155,35 @@ export function createZoomRail(
   zoomOut.addEventListener('click', () => {
     handlers.onZoom(distanceAt(railPosition(shown, scale) + STEP, scale));
   });
-  // The highlighted label can change during a drag. Keep its starting scale until release.
-  let drag: typeof stops.scale | undefined;
-  slider.addEventListener('pointerdown', () => {
-    drag = stops.scale;
+  placeStops();
+  slider.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) return;
+    drag = { scale: stops.scale, moved: false };
+    // The panels and icons change with distance. Keep the track under the pointer.
+    const { top } = zoom.getBoundingClientRect();
+    const { height } = track.getBoundingClientRect();
+    root.style.top = `${String(top)}px`;
+    root.style.justifyContent = 'flex-start';
+    zoom.style.flex = 'none';
+    track.style.flex = `0 0 ${String(height)}px`;
+  });
+  slider.addEventListener('pointermove', () => {
+    if (drag) drag.moved = true;
   });
   slider.addEventListener('lostpointercapture', () => {
     drag = undefined;
+    root.style.top = '';
+    root.style.justifyContent = '';
+    zoom.style.flex = '';
+    track.style.flex = '';
+    syncSlider();
   });
   slider.addEventListener('input', () => {
-    const position = (drag ?? stops.scale).fromTrack(Number(slider.value) / 1000);
-    handlers.onZoom(snappedDistance(position, scale));
+    const position = (drag?.scale ?? stops.scale).fromTrack(Number(slider.value) / 1000);
+    // Snap a tap beside a label. Drags and arrow keys must move even close to a stop.
+    const distance =
+      drag && !drag.moved ? snappedDistance(position, scale) : distanceAt(position, scale);
+    handlers.onZoom(distance, 'instant');
   });
   return {
     root,
@@ -204,7 +222,6 @@ export function createZoomRail(
         placeStops();
       }
       shown = view.distance;
-      if (!drag) root.toggleAttribute('data-galaxies', shown >= scale.galaxy);
       syncSlider();
       const words = distanceText(view.distance, scale);
       slider.setAttribute('aria-valuetext', words);

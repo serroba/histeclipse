@@ -224,6 +224,27 @@ describe('the camera rig', () => {
     expect(container.dataset['distance']).toBe('3.00');
   });
 
+  it('follows the latest slider input on each frame, replacing a glide and keeping the direction', () => {
+    const { rig, camera, controls } = setUp({ focus: 'moon' });
+    rig.place({ target: { latitude: 32, longitude: -20 }, distance: 3 });
+    const offset = () => camera.position.clone().sub(controls.target);
+    const direction = offset().normalize();
+    rig.zoomTo(150);
+    rig.step(0);
+    rig.step(600);
+    expect(offset().length() / MOON_RADIUS_EARTH_RADII).toBeCloseTo(Math.sqrt(3 * 150));
+    rig.zoomTo(100, 'instant');
+    rig.zoomTo(50, 'instant');
+    rig.step(616);
+    expect(offset().length() / MOON_RADIUS_EARTH_RADII).toBeCloseTo(50);
+    rig.zoomTo(2, 'instant');
+    rig.step(632);
+    expect(offset().length() / MOON_RADIUS_EARTH_RADII).toBeCloseTo(2);
+    expect(offset().normalize().distanceTo(direction)).toBeLessThan(1e-9);
+    rig.step(2000);
+    expect(offset().length() / MOON_RADIUS_EARTH_RADII).toBeCloseTo(2);
+  });
+
   it('Given less motion asked for, When the view glides to a stop, Then it lands on the first frame', () => {
     const { rig, camera } = setUp({ lessMotion: true });
     rig.place({ target: { latitude: 0, longitude: 0 }, distance: 1.5 });

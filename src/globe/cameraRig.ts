@@ -180,13 +180,14 @@ export class CameraRig implements StagePart {
     this.#world.invalidate();
   }
 
-  /** Glide to `distance` from the body in focus, in its radii, keeping the direction. */
-  zoomTo(distance: number): void {
+  /** Zoom in the same direction, gliding by default or following the slider on the next frame. */
+  zoomTo(distance: number, transition: 'glide' | 'instant' = 'glide'): void {
     if (this.#viewpoint !== 'free') return;
     const { minDistance, target } = this.#controls;
     // A destination may also leave deep time, so apply the upper limit in zoomStep.
     const to = Math.max(distance * this.#world.radius(this.#focus), minDistance);
-    this.#zoom = { from: this.#camera.position.distanceTo(target), to, start: null };
+    const from = this.#camera.position.distanceTo(target);
+    this.#zoom = { from, to, start: null, instant: transition === 'instant' };
     this.#world.invalidate();
   }
 

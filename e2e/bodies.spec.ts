@@ -487,6 +487,39 @@ test('on a short phone the zoom rail’s stops keep their names apart (#980) @mo
   expect(problems).toEqual([]);
 });
 
+test('the camera follows the distance slider during a drag, even beside a stop', async ({
+  page,
+}, info) => {
+  if (info.project.name === 'mobile') await page.setViewportSize({ width: 390, height: 664 });
+  await page.route('**/histeclipse-universe/**', (route) => route.abort());
+  await page.goto('./?t=2026-11-20T09:43Z');
+  await globeRendered(page);
+  const slider = page.getByRole('slider', { name: 'Distance' });
+  const track = await slider.boundingBox();
+  if (!track) throw new Error('Missing distance slider');
+  const x = track.x + track.width / 2;
+  const bottom = track.y + track.height;
+  // Read on the next frame, before release. Waiting for the final value would also
+  // pass if every movement restarted a glide and the camera only moved at the end.
+  async function dragTo(y: number) {
+    await page.mouse.move(x, y);
+    return page.getByTestId('globe').evaluate(async (globe) => {
+      await new Promise(requestAnimationFrame);
+      return Number(globe.getAttribute('data-distance'));
+    });
+  }
+  await page.mouse.move(x, track.y + 12);
+  await page.mouse.down();
+  expect(await dragTo(track.y + track.height * 0.85)).toBeGreaterThan(1e14);
+  // The galaxy controls must not shift the track out from under a finger.
+  expect(await slider.boundingBox()).toEqual(track);
+  const near = await dragTo(bottom - 12);
+  expect(await dragTo(bottom - 10)).toBeGreaterThan(near);
+  expect(await dragTo(bottom)).toBe(2.6e20);
+  expect(await dragTo(track.y)).toBeLessThan(1.1);
+  await page.mouse.up();
+});
+
 test('a phone tap beside Cosmic web or Universe lands on its named zoom stop @mobile', async ({
   page,
 }, info) => {
