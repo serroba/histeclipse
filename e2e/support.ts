@@ -27,7 +27,7 @@ export const GPU = { tag: '@gpu' };
 export const LIVE_GPU = { tag: ['@live', '@gpu'] };
 
 /**
- * What the live site sends elsewhere, and only the live site: telemetry to Honeycomb (stubbed
+ * What the live site sends elsewhere, and only the live site: telemetry to Honeycomb (blocked
  * below) and the analytics beacon Cloudflare's edge adds to the page. Nothing a feature needs.
  */
 export const LIVE_TELEMETRY_HOSTS: readonly string[] = [
@@ -73,6 +73,14 @@ export const atPhoneDensity = {
   },
 };
 
+// Routing every page disables its HTTP cache. Block telemetry in Chromium,
+// leaving Playwright's independent browser contexts and scenario routes intact.
+export async function blockTelemetry(page: Page): Promise<void> {
+  const network = await page.context().newCDPSession(page);
+  await network.send('Network.enable');
+  await network.send('Network.setBlockedURLs', { urls: ['https://api.honeycomb.io/*'] });
+}
+
 /**
  * Playwright's test, with the display's refresh rate as a project option: a 120 Hz project
  * runs the features with frames at that rate, as a fast Mac or phone gives them.
@@ -81,10 +89,7 @@ export const test = base.extend<DisplayOptions>({
   refreshRate: [null, { option: true }],
   firstVisitTour: [false, { option: true }],
   page: async ({ page, refreshRate, firstVisitTour }, use) => {
-    // The live site exports telemetry; keep test runs out of the real data.
-    await page.route('https://api.honeycomb.io/**', (route) =>
-      route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }),
-    );
+    await blockTelemetry(page);
     // A bare visit opens the first visit's tour, whose bubble may sit over what a scenario
     // taps; it is marked seen unless a scenario is about the tour (tour.spec.ts).
     if (!firstVisitTour) {

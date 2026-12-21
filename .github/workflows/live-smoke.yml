@@ -16,6 +16,21 @@ on:
         required: false
         default: full
   workflow_dispatch:
+    inputs:
+      mode:
+        description: Browser checks (full-production downloads several GB)
+        required: true
+        type: choice
+        default: smoke
+        options: [smoke, targeted, targeted-live, full-local, nightly, full-production]
+      target:
+        description: 'Targeted only. One spec under e2e, optionally with a line, e.g. impacts.spec.ts:308'
+        type: string
+      project:
+        description: Targeted only. Select a browser profile
+        type: choice
+        default: all
+        options: [all, desktop, mobile, desktop-120hz]
   schedule:
     - cron: '17 6 * * *'
 
@@ -29,15 +44,24 @@ concurrency:
 
 jobs:
   smoke:
-    name: ${{ matrix.part == 'smoke' && 'Production smoke' || format('Local regression ({0}/8)', matrix.part) }}
+    name: Browser checks (${{ inputs.mode || inputs.scope || 'nightly' }}, ${{ matrix.part }})
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(inputs.scope == 'live' && '["smoke"]' || '["smoke","1","2","3","4","5","6","7","8"]') }}
+        part: >-
+          ${{ fromJSON(
+            (inputs.scope == 'live' || inputs.mode == 'smoke') && '["smoke"]' ||
+            (inputs.mode == 'targeted' || inputs.mode == 'targeted-live') && '["target"]' ||
+            (inputs.mode == 'full-local' || inputs.mode == 'full-production') && '["1","2","3","4","5","6","7","8"]' ||
+            '["smoke","1","2","3","4","5","6","7","8"]'
+          ) }}
     env:
       PART: ${{ matrix.part }}
+      BROWSER_MODE: ${{ inputs.mode || (inputs.scope == 'live' && 'smoke') || 'nightly' }}
+      TARGET: ${{ inputs.target }}
+      TARGET_PROJECT: ${{ inputs.project || 'all' }}
       EXPECTED_VERSION: ${{ inputs.expected-version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -49,7 +73,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - if: matrix.part != 'smoke'
+      - if: matrix.part != 'smoke' && inputs.mode != 'targeted-live' && inputs.mode != 'full-production'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: public/models/*/onnx
@@ -82,7 +106,7 @@ jobs:
       - name: Run browser scenarios
         run: python3 -B .github/scripts/browser_suite.py
       - name: Verify complete nightly coverage
-        if: matrix.part == '1'
+        if: matrix.part == '1' && env.BROWSER_MODE == 'nightly'
         run: python3 -B .github/scripts/browser_suite.py --verify
       # One report per local shard and one for the real host, even on a failing night.
       - if: ${{ !cancelled() && inputs.scope != 'live' }}

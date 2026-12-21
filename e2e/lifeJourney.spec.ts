@@ -1,4 +1,11 @@
-import { expect, test, openLifeCatalogue, globeRendered, collectProblems } from './support';
+import {
+  blockTelemetry,
+  expect,
+  test,
+  openLifeCatalogue,
+  globeRendered,
+  collectProblems,
+} from './support';
 import { capturePreview } from './capturePreview';
 
 test('My journey restores a specimen and shares only chosen stops @mobile', async ({
@@ -48,6 +55,7 @@ test('My journey restores a specimen and shares only chosen stops @mobile', asyn
   const url = await view.getByLabel('Journey link').inputValue();
   expect(url).not.toContain('archaeopteryx-flight');
   const fresh = await context.newPage();
+  await blockTelemetry(fresh);
   await fresh.goto(url);
   const shared = fresh.getByRole('dialog', { name: 'My journey' });
   await expect(shared.locator('li')).toHaveCount(2);
@@ -83,6 +91,7 @@ test('a saved flat Earth stop restores its fossil, camera and time in a fresh ta
   await dialog.getByLabel('Include Fossil view').check();
   await dialog.getByText('Create link').click();
   const fresh = await context.newPage();
+  await blockTelemetry(fresh);
   await fresh.goto(await dialog.getByLabel('Journey link').inputValue());
   await globeRendered(fresh);
   await fresh.getByRole('button', { name: /Fossil view.*Map.*69.1 Ma/ }).click();
