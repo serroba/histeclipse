@@ -222,9 +222,16 @@ function mapFields(change: Change) {
   };
 }
 function forecasts(change: Change, clearPlace: () => void) {
-  const place = placePlan((variable) => {
-    change({ variable });
-  }, clearPlace);
+  const place = placePlan(
+    (variable) => {
+      change({ variable });
+    },
+    clearPlace,
+    (year) => {
+      clock.stop();
+      change({ year });
+    },
+  );
   const clock = timeline(change, place.root);
   const paths = timing((scenario) => {
     change({ scenario });
@@ -250,6 +257,8 @@ function forecasts(change: Change, clearPlace: () => void) {
       if (page === 'timeline') {
         place.update({
           ...view,
+          year: selection.year,
+          scenario,
           level: latestLevel(index, scenario, selection.year),
           variable: selection.variable,
         });

@@ -1,11 +1,15 @@
 /** The values beside the year slider follow the same discrete maps as the globe. */
 import type { GeoPoint } from '../../core/geo';
 import { formatWarming, sampleWarming, type WarmingMap } from '../../data/warmingLevels';
-import type { WarmingLevel, WarmingVariable } from '../../data/warmingTypes';
+import type { ScenarioId, WarmingLevel, WarmingVariable } from '../../data/warmingTypes';
 import { element } from '../../ui/dom';
+import type { SeaLevels } from './seaLevel';
+import { seaOutlook } from './seaOutlook';
 import './placePlan.css';
 
 export interface LocalFields {
+  readonly sea: SeaLevels | null;
+  readonly seaFailed: boolean;
   readonly temperature: readonly WarmingMap[] | null;
   readonly precipitation: readonly WarmingMap[] | null;
 }
@@ -56,6 +60,8 @@ function field(variable: WarmingVariable, select: (variable: WarmingVariable) =>
 }
 
 export interface PlaceView {
+  readonly year: number;
+  readonly scenario: ScenarioId;
   readonly level: WarmingLevel | null;
   readonly variable: WarmingVariable;
   readonly fields: LocalFields;
@@ -67,10 +73,12 @@ export interface PlaceView {
 export function placePlan(
   select: (variable: WarmingVariable) => void,
   clear: () => void,
+  jump: (year: number) => void,
 ): {
   root: HTMLElement;
   update(view: PlaceView): void;
 } {
+  const sea = seaOutlook(jump);
   const position = element('strong');
   const hint = element('span', {}, 'Tap globe to pin');
   const unpin = element('button', { type: 'button' }, 'Unpin');
@@ -84,6 +92,7 @@ export function placePlan(
     element('div', { class: 'plan-place' }, position, hint, unpin),
     note,
     element('div', { class: 'climate-row plan-fields' }, temp.root, rain.root),
+    sea.root,
   );
   return {
     root,
@@ -99,6 +108,7 @@ export function placePlan(
           : `Annual change at ${String(view.level)}°C vs 1850–1900 · 1° grid`;
       temp.update(view);
       rain.update(view);
+      sea.update(view);
     },
   };
 }
