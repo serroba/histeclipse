@@ -1,7 +1,17 @@
-import { Mesh, PerspectiveCamera, ShaderMaterial, SphereGeometry } from 'three';
+import {
+  Mesh,
+  PerspectiveCamera,
+  ShaderMaterial,
+  SphereGeometry,
+  SRGBColorSpace,
+  Texture,
+  TextureLoader,
+} from 'three';
 import { describe, expect, it, vi } from 'vitest';
 
+import { readRelief } from '../data/earthRelief';
 import type { ReliefTiles } from '../data/reliefTiles';
+import { createEarthTileLayer } from './earthTiles';
 import { createReliefTileLayer } from './reliefTileLayer';
 import { DESKTOP_TILES } from './tileLimits';
 
@@ -42,4 +52,104 @@ describe('the relief tile layer (#1016)', () => {
     expect(layer.update(camera(3), true, 0)).toBe(false);
     expect(report).toHaveBeenLastCalledWith(0, 0, 0);
   });
+});
+
+vi.mock('../data/earthRelief', () => ({ readRelief: vi.fn() }));
+
+it('loads local parents on a cold close-up, keeps them on failure and retries on return', async () => {
+  const earth = new Mesh(new SphereGeometry(1), new ShaderMaterial());
+  const reportLevel = vi.fn();
+  const requestRender = vi.fn();
+  const layer = createReliefTileLayer(earth, {
+    limits: { ...DESKTOP_TILES, shown: 1 },
+    pixels: () => 800,
+    requestRender,
+    report: vi.fn(),
+    reportLevel,
+  });
+  const local = vi
+    .spyOn(TextureLoader.prototype, 'loadAsync')
+    .mockImplementation(() => Promise.resolve(new Texture()));
+  const detail = vi
+    .mocked(readRelief)
+    .mockRejectedValueOnce(new Error('offline'))
+    .mockResolvedValue({ width: 679, height: 679 } as HTMLImageElement);
+  try {
+    layer.enable(
+      {
+        ...manifest,
+        levels: [
+          ...manifest.levels,
+          { z: 3, columns: 16, rows: 8 },
+          { z: 4, columns: 32, rows: 16 },
+        ],
+      },
+      '/relief/',
+    );
+    const view = camera(1.02);
+    layer.update(view, true, 0);
+    expect(local).toHaveBeenCalledTimes(1);
+    expect(local).toHaveBeenCalledWith(expect.stringMatching(/^\/relief\/3\//));
+    await vi.waitFor(() => {
+      expect(requestRender).toHaveBeenCalledTimes(3);
+    });
+    for (const time of [1, 500, 1000]) layer.update(view, true, time);
+    expect(reportLevel).toHaveBeenLastCalledWith(3);
+    expect(detail).toHaveBeenCalledTimes(1);
+    layer.update(view, false, 1100);
+    layer.update(view, true, 1200);
+    await vi.waitFor(() => {
+      expect(requestRender).toHaveBeenCalledTimes(4);
+    });
+    layer.update(view, true, 1300);
+    expect(reportLevel).toHaveBeenLastCalledWith(4);
+    expect(detail).toHaveBeenCalledTimes(2);
+    expect(local).toHaveBeenCalledTimes(1);
+    expect(earth.children.filter((child) => child.visible)).toHaveLength(1);
+  } finally {
+    local.mockRestore();
+  }
+});
+
+it('keeps ordinary colour tiles local and disposes textures evicted during a pan', async () => {
+  const earth = new Mesh(new SphereGeometry(1), new ShaderMaterial());
+  const layer = createEarthTileLayer(earth, {
+    anisotropy: 4,
+    limits: { ...DESKTOP_TILES, shown: 1, kept: 1 },
+    pixels: () => 800,
+    requestRender: vi.fn(),
+    report: vi.fn(),
+  });
+  const initial = new Texture<HTMLImageElement>();
+  const late = new Texture<HTMLImageElement>();
+  const next = new Texture<HTMLImageElement>();
+  const disposeInitial = vi.spyOn(initial, 'dispose');
+  const disposeLate = vi.spyOn(late, 'dispose');
+  const local = vi
+    .spyOn(TextureLoader.prototype, 'loadAsync')
+    .mockResolvedValueOnce(initial)
+    .mockResolvedValueOnce(late)
+    .mockResolvedValueOnce(next);
+  try {
+    layer.enable(manifest, '/colour/');
+    const view = camera(1.05);
+    layer.update(view, true, 0);
+    await Promise.resolve();
+    expect(initial.colorSpace).toBe(SRGBColorSpace);
+    expect(initial.anisotropy).toBe(4);
+    expect(layer.update(view, true, 1)).toBe(true);
+    view.position.set(0, 0, 1.05);
+    view.lookAt(0, 0, 0);
+    layer.update(view, true, 2);
+    expect(disposeInitial).toHaveBeenCalledOnce();
+    view.position.set(-1.05, 0, 0);
+    view.lookAt(0, 0, 0);
+    layer.update(view, true, 3);
+    await Promise.resolve();
+    expect(disposeLate).toHaveBeenCalledOnce();
+    expect(earth.children).toHaveLength(1);
+    expect(local).toHaveBeenCalledTimes(3);
+  } finally {
+    local.mockRestore();
+  }
 });

@@ -61,7 +61,7 @@ export function wantedTiles(
 }
 
 interface DrawPlan {
-  /** The coarser tiles to draw beneath those not yet arrived: kept ones only, never fetched. */
+  /** The coarser tiles to draw beneath those not yet arrived: fetched only for optional detail. */
   readonly beneath: readonly TileKey[];
   /** The tiles wanted, each with whether a coarser one is (or was last frame) drawn beneath. */
   readonly tiles: readonly { readonly key: TileKey; readonly over: boolean }[];
@@ -76,6 +76,7 @@ export function drawPlan(
   wanted: Wanted | null,
   ready: (key: TileKey) => boolean,
   drawnBefore: ReadonlySet<string>,
+  localFallback = false,
 ): DrawPlan {
   if (wanted === null) return { beneath: [], tiles: [] };
   const { level, coarser, keys } = wanted;
@@ -85,12 +86,21 @@ export function drawPlan(
   const beneath = new Map<string, TileKey>();
   for (const key of keys) {
     const parent = parentOf(key);
-    if (parent !== null && !ready(key) && ready(parent)) beneath.set(tileId(parent), parent);
+    if (parent !== null && !ready(key) && (localFallback || ready(parent)))
+      beneath.set(tileId(parent), parent);
+    // A deliberate gap in the detail grid may share its parent with a pending neighbour.
+    if (localFallback && key.z !== level.z) beneath.set(tileId(key), key);
   }
-  const tiles = keys.map((key) => {
-    const parent = parentOf(key);
-    const id = parent === null ? null : tileId(parent);
-    return { key, over: id !== null && (beneath.has(id) || drawnBefore.has(id)) };
-  });
+  const tiles = keys
+    .filter((key) => !beneath.has(tileId(key)))
+    .map((key) => {
+      const parent = parentOf(key);
+      if (parent === null) return { key, over: false };
+      const id = tileId(parent);
+      return {
+        key,
+        over: (beneath.has(id) && ready(parent)) || drawnBefore.has(id),
+      };
+    });
   return { beneath: [...beneath.values()], tiles };
 }

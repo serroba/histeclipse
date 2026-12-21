@@ -136,7 +136,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 | `histeclipse-pipeline radiocarbon` | write the radiocarbon calibration curves (IntCal20, SHCal20) | `public/data/radiocarbon.json` | `intcal.org` | none |
 | `histeclipse-pipeline rebuild-proof` | rebuild a few datasets from their public sources and compare them with the served | `a report, for the weekly rebuild-proof issue` | nothing | none |
 | `histeclipse-pipeline reefs` | write Reef builders' finds' places, and where each lay at its time (PALEOMAP) | `public/data/reefs.json` | `gws.gplates.org` | none |
-| `histeclipse-pipeline relief-tiles` | cut today's heights ([ETOPO 2022](https://doi.org/10.25921/fd45-gt74), 2' and 4') into tiles for the ice-age globe close up | `public/textures/relief-tiles` | `doi.org`<br>`naciscdn.org`<br>`www.ngdc.noaa.gov` | none |
+| `histeclipse-pipeline relief-tiles` | cut today's heights ([ETOPO 2022](https://doi.org/10.25921/fd45-gt74), 1′, 2′ and 4′) in staging. Publish level 4 on histeclipse-earth and copy only the grid and levels 2 and 3 here | `public/textures/relief-tiles` | `doi.org`<br>`naciscdn.org`<br>`www.ngdc.noaa.gov` | none |
 | `histeclipse-pipeline rocks` | write the rocks at the surface and their ages (Macrostrat, CC BY 4.0) | `public/data/rocks.json` | `macrostrat.org`<br>`tiles.macrostrat.org` | none |
 | `histeclipse-pipeline s-stars` | write the measured orbits of the 40 stars seen going round Sagittarius A* | `public/data/s-stars.json` | `arxiv.org` | none |
 | `histeclipse-pipeline saturn-rings` | write Saturn's rings' texture: Voyager's optical depth, Cassini's colour | `public/textures/planets/saturn-rings.png` | `assets.science.nasa.gov`<br>`pds-rings.seti.org` | none |

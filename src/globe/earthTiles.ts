@@ -12,7 +12,7 @@
  * Until a finer tile arrives, the coarser one over the same ground stays drawn if it is kept, and
  * the finer one then shows at once over it, where with nothing beneath it fades in.
  *
- * WebGL glue, covered by the Playwright suite; which tiles are seen is unit-tested.
+ * Unit tests exercise the queue and patches. Playwright checks the WebGL view.
  */
 
 import {
@@ -51,6 +51,7 @@ type EarthMesh = Mesh<BufferGeometry, ShaderMaterial>;
 interface Tile {
   readonly key: TileKey;
   mesh: EarthMesh | null;
+  failed?: boolean;
   /** How opaque the tile is drawn, for its fade. */
   readonly alpha: { value: number };
   /** When the tile was first drawn; null until then. */
@@ -70,6 +71,9 @@ export interface EarthTileLayer {
 
 export interface EarthTileOptions {
   readonly anisotropy: number;
+  /** Optional fine imagery with a complete local level beneath it. */
+  readonly detail?: { level: number; load: (key: TileKey) => Promise<Texture> };
+  readonly reportLevel?: (level: number) => void;
   /**
    * How far out tiles are drawn, and how many are drawn, kept and fetched at once (#578); null
    * where the graphics take on none.
@@ -223,40 +227,79 @@ function prepare(map: Texture, { data, anisotropy }: EarthTileOptions): void {
   map.generateMipmaps = false;
 }
 
-export function createEarthTileLayer(earth: EarthMesh, options: EarthTileOptions): EarthTileLayer {
-  const { limits } = options;
-  const atOnce = limits?.loading ?? 0;
-  let manifest: { readonly tiles: TilePyramid; readonly folder: string } | null = null;
-  const kept = new Map<string, Tile>();
+function attach(
+  earth: EarthMesh,
+  level: TileLevel,
+  tile: Tile,
+  map: Texture,
+  kept: ReadonlyMap<string, Tile>,
+  options: EarthTileOptions,
+): void {
+  if (kept.get(tileId(tile.key)) !== tile) {
+    map.dispose();
+    return;
+  }
+  prepare(map, options);
+  tile.mesh = patchMesh(earth, level, tile, map, options.data);
+  earth.add(tile.mesh);
+}
+
+function tileQueue(earth: EarthMesh, options: EarthTileOptions, kept: ReadonlyMap<string, Tile>) {
+  const atOnce = options.limits?.loading ?? 0;
   let loading = 0;
   let fetched = 0;
+  let loadingDetail = 0;
   const loader = new TextureLoader();
 
   function load(folder: string, tiles: TilePyramid, tile: Tile): void {
     const { x, y, z } = tile.key;
     const level = tiles.levels.find((each) => each.z === z);
     if (level === undefined) return;
+    const detail = options.detail?.level === z ? options.detail : undefined;
     loading += 1;
+    if (detail) loadingDetail += 1;
     fetched += 1;
     const settled = (): void => {
       loading -= 1;
+      if (detail) loadingDetail -= 1;
       options.requestRender();
     };
-    loader.loadAsync(`${folder}${tilePath(tiles, z, x, y)}`).then(
+    const image = detail
+      ? detail.load(tile.key)
+      : loader.loadAsync(`${folder}${tilePath(tiles, z, x, y)}`);
+    image.then(
       (map) => {
-        prepare(map, options);
-        // Let go while on its way: not wanted now.
-        if (kept.get(tileId(tile.key)) === tile) {
-          tile.mesh = patchMesh(earth, level, tile, map, options.data);
-          earth.add(tile.mesh);
-        } else map.dispose();
+        attach(earth, level, tile, map, kept, options);
         settled();
       },
-      // Its mesh stays null: not asked again until it is let go and seen anew.
-      settled,
+      () => {
+        tile.failed = true;
+        settled();
+      },
     );
   }
 
+  // Leave a slot for the local map even if the user pans while Earth is stalled.
+  function room(key: TileKey): boolean {
+    return (
+      loading < atOnce &&
+      (key.z !== options.detail?.level || loadingDetail < Math.max(1, atOnce - 1))
+    );
+  }
+  return {
+    load,
+    room,
+    get fetched() {
+      return fetched;
+    },
+  };
+}
+
+export function createEarthTileLayer(earth: EarthMesh, options: EarthTileOptions): EarthTileLayer {
+  const { limits } = options;
+  let manifest: { readonly tiles: TilePyramid; readonly folder: string } | null = null;
+  const kept = new Map<string, Tile>();
+  const queue = tileQueue(earth, options, kept);
   /**
    * Show a tile in view, fetching it if it is not kept (and `fetch`); whether it is drawn, and
    * still fading in. Over a coarser tile already drawn (`over`), it shows at once.
@@ -269,12 +312,48 @@ export function createEarthTileLayer(earth: EarthMesh, options: EarthTileOptions
   ): { shown: boolean; fading: boolean } {
     const id = tileId(key);
     let tile = kept.get(id);
-    if (tile === undefined && fetch && manifest !== null && loading < atOnce) {
+    if (tile === undefined && fetch && manifest !== null && queue.room(key)) {
       tile = { key, mesh: null, alpha: { value: 0 }, shownAt: null, lastSeen: now };
       kept.set(id, tile);
-      load(manifest.folder, manifest.tiles, tile);
+      queue.load(manifest.folder, manifest.tiles, tile);
     }
     return tile === undefined ? { shown: false, fading: false } : reveal(tile, now, over);
+  }
+
+  function render(
+    wanted: ReturnType<typeof wantedTiles>,
+    drawnBefore: ReadonlySet<string>,
+    now: number,
+  ): boolean {
+    const fallback = wanted !== null && wanted.level.z === options.detail?.level;
+    const plan = drawPlan(
+      wanted,
+      (key) => (kept.get(tileId(key))?.mesh ?? null) !== null,
+      drawnBefore,
+      fallback,
+    );
+    let shown = 0;
+    let fading = false;
+    let finest = 0;
+    function draw(key: TileKey, fetch: boolean, over = false): void {
+      const seen = show(key, now, fetch, over);
+      if (seen.shown) {
+        shown += 1;
+        finest = Math.max(finest, key.z);
+      }
+      fading ||= seen.fading;
+    }
+    for (const parent of plan.beneath) draw(parent, fallback);
+    for (const { key, over } of plan.tiles) draw(key, true, over);
+    options.reportLevel?.(finest);
+    const ids = new Set([...plan.beneath, ...plan.tiles.map(({ key }) => key)].map(tileId));
+    // Retry failed detail only after leaving the view, never on each animation frame.
+    for (const [id, tile] of kept)
+      if (tile.failed === true && tile.key.z === options.detail?.level && !ids.has(id))
+        kept.delete(id);
+    if (wanted !== null) trim(kept, ids, limits?.kept ?? 0);
+    options.report(shown, queue.fetched, kept.size);
+    return fading;
   }
 
   return {
@@ -288,23 +367,7 @@ export function createEarthTileLayer(earth: EarthMesh, options: EarthTileOptions
         on && manifest !== null
           ? wantedTiles(manifest.tiles, cameraOnEarth(earth, camera), options.pixels(), limits)
           : null;
-      const plan = drawPlan(
-        wanted,
-        (key) => (kept.get(tileId(key))?.mesh ?? null) !== null,
-        drawnBefore,
-      );
-      let shown = 0;
-      let fading = false;
-      for (const parent of plan.beneath) if (show(parent, now, false).shown) shown += 1;
-      for (const { key, over } of plan.tiles) {
-        const seen = show(key, now, true, over);
-        if (seen.shown) shown += 1;
-        fading ||= seen.fading;
-      }
-      const ids = new Set([...plan.beneath, ...plan.tiles.map(({ key }) => key)].map(tileId));
-      if (wanted !== null) trim(kept, ids, limits?.kept ?? 0);
-      options.report(shown, fetched, kept.size);
-      return fading;
+      return render(wanted, drawnBefore, now);
     },
   };
 }

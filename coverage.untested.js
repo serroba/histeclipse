@@ -67,7 +67,6 @@ export const UNTESTED = [
   'src/features/whyHere/sources.ts',
   'src/features/years/index.ts',
   'src/features/years/radiocarbonStrip.ts',
-  'src/globe/earthTiles.ts',
   'src/globe/empireCanvas.ts',
   'src/globe/historyPaintLayers.ts',
   'src/globe/impactAnimation.ts',

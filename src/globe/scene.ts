@@ -86,8 +86,6 @@ export function createGlobe(
   const { scene, camera } = stage;
   const invalidate = stage.invalidate.bind(stage);
 
-  // The maps are the largest downloads; the globe draws at once in plain colours and takes
-  // each map as it arrives, so nothing else waits on them. Both load side by side.
   const loader = new TextureLoader();
   const earthMap = loader.loadAsync(options.textureUrl);
   const moonMap = loader.loadAsync(options.moonTextureUrl);
@@ -116,8 +114,7 @@ export function createGlobe(
     uniforms: earth.material.uniforms,
     evenLight,
     dataset: container.dataset,
-    // Maps that hold data, not colour: no colour space, and linear filtering so the coast falls
-    // between the sea's last byte and the land's first.
+    // Interpolate data without colour conversion so the coast falls between land and sea.
     load: (url) =>
       new TextureLoader().loadAsync(url).then((loaded) => {
         loaded.minFilter = LinearFilter;
@@ -128,14 +125,17 @@ export function createGlobe(
     invalidate,
     buildDeepTime,
   });
-  // Close up, Earth's full-size map in tiles over its own (#568), or today's heights (#1016), as
-  // many as the device takes on (#578); how many are drawn, were fetched and are kept, for tests.
   const { maxTextureSize } = renderer.capabilities;
   const limits = tileLimits(maxTextureSize, matchMedia('(pointer: coarse)').matches);
   const tileOptions = (name: string) => ({
     limits,
     pixels: () => renderer.domElement.height,
     requestRender: invalidate,
+    reportLevel: (z: number) => {
+      if (name !== 'reliefTiles') return;
+      if (z > 0) container.dataset['reliefTilesLevel'] = String(z);
+      else delete container.dataset['reliefTilesLevel'];
+    },
     report: (...counts: number[]) => (container.dataset[name] = counts.join('/')),
   });
   const earthTiles = createEarthTileLayer(earth, {

@@ -122,3 +122,17 @@ describe('a level that leaves tiles out (#1030)', () => {
     expect(wanted?.keys.every((key: TileKey) => key.z === 4)).toBe(true);
   });
 });
+
+it('draws one local parent for an omitted tile and a pending neighbour', () => {
+  const parent = { z: 3, x: 0, y: 3 };
+  const child = { z: 4, x: 0, y: 7 };
+  const wanted = {
+    level: { z: 4, columns: 32, rows: 16 },
+    coarser: { z: 3, columns: 16, rows: 8 },
+    keys: [child, parent],
+  };
+  const cold = drawPlan(wanted, () => false, new Set(), true);
+  expect(cold).toEqual({ beneath: [parent], tiles: [{ key: child, over: false }] });
+  const warm = drawPlan(wanted, () => true, new Set(), true);
+  expect(warm).toEqual({ beneath: [parent], tiles: [{ key: child, over: true }] });
+});

@@ -75,7 +75,7 @@ type ReadDataset = (<S extends Dataset>(id: string, schema: S) => Promise<v.Infe
    */
   bytes(path: string, sha256: string, length: number, release?: string): Promise<Uint8Array>;
   /** A shared image named by its digest, under this provider's release root. */
-  png(sha256: string, length: number): Promise<Uint8Array<ArrayBuffer>>;
+  image(format: 'png' | 'webp', sha256: string, length: number): Promise<Uint8Array<ArrayBuffer>>;
 };
 const BINARY = /^(?:[a-z0-9-]+\/)*[a-z0-9-]+\.bin$/;
 const VERSION = /^\d{1,3}\.\d{1,3}\.\d{1,3}$/;
@@ -106,7 +106,7 @@ export async function openRelease(
     return data;
   };
   return Object.assign(read, {
-    async png(sha256: string, length: number) {
+    async image(format: 'png' | 'webp', sha256: string, length: number) {
       if (
         !/^[0-9a-f]{64}$/.test(sha256) ||
         !Number.isInteger(length) ||
@@ -116,7 +116,7 @@ export async function openRelease(
         throw new CatalogError('Unexpected image address or size');
       return verifiedBytes(
         fetchJson,
-        pin.root + 'releases/objects/' + sha256 + '.png',
+        pin.root + 'releases/objects/' + sha256 + (format === 'png' ? '.png' : '.webp'),
         sha256,
         length,
       );

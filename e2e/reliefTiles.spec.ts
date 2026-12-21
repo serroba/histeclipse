@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import providers from '../src/data/scientificProviders.json' with { type: 'json' };
 import type { Page } from '@playwright/test';
 
 import { collectProblems, expect, globeRendered, GPU, test } from './support';
@@ -24,6 +26,10 @@ test(
     // The scene is heavy, and CI draws it in software.
     test.slow();
     const problems = collectProblems(page);
+    const requests: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().startsWith(release)) requests.push(request.url());
+    });
     const tiles = reliefRequests(page);
     const globe = page.getByTestId('globe');
     await test.step('Given the Last Glacial Maximum at the usual distance', async () => {
@@ -33,6 +39,9 @@ test(
     });
     await test.step('Then no relief tile is drawn or fetched', async () => {
       await expect(globe).toHaveAttribute('data-relief-tiles', '0/0/0');
+      await expect(globe).not.toHaveAttribute('data-relief-tiles-level', /.+/);
+      await expect(globe).not.toHaveAttribute('data-earth-tiles-level', /.+/);
+      expect(requests).toEqual([]);
       expect(tiles.filter((tile) => tile !== 'manifest.json')).toEqual([]);
     });
     await test.step('When they come down over the Sunda Shelf, laid bare', async () => {
@@ -69,3 +78,56 @@ test(
     expect(problems).toEqual([]);
   },
 );
+
+const release = providers.relief.root + 'releases/';
+const closeUp = './?ma=0.021&scale=ice&cam=5,107,1.015';
+
+test('a direct close-up uses verified fine terrain @acceptance @mobile @live', async ({ page }) => {
+  test.slow();
+  const local = reliefRequests(page);
+  const objects: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().startsWith(release + 'objects/')) objects.push(request.url());
+  });
+  if (
+    process.env['BASE_URL']?.startsWith('https:') !== true &&
+    process.env['RELIEF_LIVE'] !== '1'
+  ) {
+    await page.route(release + '**', async (route) => {
+      const name = new URL(route.request().url()).pathname.split('/').at(-1) ?? '';
+      if (!/^[a-z0-9-]+\.(json|webp)$/.test(name)) throw new Error('Unexpected terrain file');
+      await route.fulfill({
+        headers: { 'access-control-allow-origin': '*' },
+        contentType: name.endsWith('.webp') ? 'image/webp' : 'application/json',
+        body: readFileSync('e2e/fixtures/relief/' + name),
+      });
+    });
+  }
+  await page.goto(closeUp);
+  await globeRendered(page);
+  await expect(page.getByTestId('globe')).toHaveAttribute('data-relief-tiles-level', '4', {
+    timeout: 30000,
+  });
+  expect(objects).toHaveLength(1);
+  expect(local.some((path) => path.startsWith('4/'))).toBe(false);
+});
+
+test('a direct close-up still draws the local map when Earth is offline @acceptance @mobile', async ({
+  page,
+}) => {
+  test.slow();
+  const local = reliefRequests(page);
+  const attempts: string[] = [];
+  await page.route(release + '**', async (route) => {
+    attempts.push(route.request().url());
+    await route.abort('failed');
+  });
+  await page.goto(closeUp);
+  await globeRendered(page);
+  await expect(page.getByTestId('globe')).toHaveAttribute('data-relief-tiles-level', '3', {
+    timeout: 30000,
+  });
+  await expect.poll(() => attempts.length).toBe(1);
+  expect(local).toContain('3/12/3.webp');
+  expect(local.some((path) => path.startsWith('4/'))).toBe(false);
+});

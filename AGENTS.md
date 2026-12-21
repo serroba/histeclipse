@@ -4,11 +4,15 @@ This file is for AI coding agents working on histeclipse. The developer rules in
 
 ## Storage plan for new sessions
 
+**Before a new data import, recommend a destination for each part.** Follow the [placement and cost guide](docs/scientific-providers.md#choosing-where-data-lives). If the user has not named or approved the destination, ask once and wait for confirmation before importing or publishing. Include the expected size, monthly traffic, rights and fallback. Respect a choice already made.
+
+Keep navigation, common numbers, indexes and fallback maps in `serroba/histeclipse` behind Cloudflare. Fetch optional detail on demand from GitHub Pages in `serroba/histeclipse-earth` or `serroba/histeclipse-universe`. Keep raw inputs in the archive. Never enable paid services or overages without explicit approval and a spending limit.
+
 Start with [#1996](https://github.com/serroba/histeclipse/issues/1996) and the [Earth handoff](docs/scientific-providers.md#earth-handoff). Check the current pins in `src/data/scientificProviders.json` and the latest successful Deploy size before planning a change.
 
-- **Already external** — [histeclipse-earth](https://github.com/serroba/histeclipse-earth) serves NOAA ENSO monthly maps and both IAP current depths. Keep only their headers in `public/data`. Generate updates outside `public/`. Keep Universe separate.
+- **Already external** — [histeclipse-earth](https://github.com/serroba/histeclipse-earth) serves NOAA ENSO monthly maps and both IAP current depths. Keep only their headers in `public/data`. Earth also serves [level 4 relief](docs/scientific-providers.md#terrain). Keep the grid and complete levels 2 and 3 in `public/textures/relief-tiles/`. Generate updates outside `public/`. Keep Universe separate.
 - **Hold temperature** — IAP v4.2 anomaly files, deep maps and the ENSO equatorial section remain local. The currents licence does not cover them. Read the [rights review](docs/scientific-providers.md#iap-redistribution-review) before publishing any copies.
-- **Next** — [#1900](https://github.com/serroba/histeclipse/issues/1900) proposes optional high-resolution relief in stages, keeping a local fallback. Check [#1901](https://github.com/serroba/histeclipse/issues/1901) before collection imports.
+- **Next** — [#1900](https://github.com/serroba/histeclipse/issues/1900) tracks Earth usage and rights. Keep frequently used ancient Earth maps local. Report growth by site under #1996. Check [#1901](https://github.com/serroba/histeclipse/issues/1901) before collection imports.
 - Publish and verify Earth first. Then update viewer pins, fixtures, catalogue and tests. Preserve old releases. Keep the existing Cloudflare path for the same host. Compare the live header to the deployed commit before changing it.
 - Update both repositories' agent guides, the publishing guide and epic when this plan changes. Record actual deployed bytes, not just the source directory sizes.
 

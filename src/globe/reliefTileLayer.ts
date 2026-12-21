@@ -4,7 +4,7 @@
  * (`reliefTile`), and how to read them, from the manifest (`reliefShader.ts`).
  */
 
-import { type BufferGeometry, type Mesh, type ShaderMaterial, Vector2 } from 'three';
+import { type BufferGeometry, type Mesh, type ShaderMaterial, Texture, Vector2 } from 'three';
 
 import type { ReliefTiles } from '../data/reliefTiles';
 import { createEarthTileLayer, type EarthTileLayer, type EarthTileOptions } from './earthTiles';
@@ -17,13 +17,22 @@ export interface ReliefTileLayer {
 
 export function createReliefTileLayer(
   earth: Mesh<BufferGeometry, ShaderMaterial>,
-  options: Omit<EarthTileOptions, 'anisotropy' | 'data'>,
+  options: Omit<EarthTileOptions, 'anisotropy' | 'data' | 'detail'>,
 ): ReliefTileLayer {
   const reliefCells = { value: new Vector2() };
   const reliefOffset = { value: 0 };
   const layer = createEarthTileLayer(earth, {
     ...options,
     anisotropy: 1,
+    detail: {
+      level: 4,
+      async load({ x, y }) {
+        const { readRelief } = await import('../data/earthRelief');
+        const map = new Texture(await readRelief(x, y));
+        map.needsUpdate = true;
+        return map;
+      },
+    },
     data: { reliefTile: { value: 1 }, reliefCells, reliefOffset },
   });
   return {
