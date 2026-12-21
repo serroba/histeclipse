@@ -1,6 +1,16 @@
 # From the hot Big Bang to the observable universe
 
-At the cosmic web scale, **Play the universe** starts a 40-second journey. **Big Bang** opens the first chapter paused. **Sources** pauses at the current epoch. **Webb galaxies** opens two telescope observations. From each, **Find in 3D** points the survey camera at the measured sky position and **Follow its light** opens Cosmic expansion at emission. **Today** returns to the interactive globe at the observable-universe zoom stop. The separate **What we observe** mode keeps the map clock and its light-cone filter.
+At the cosmic web scale, **Play the universe** starts a 40-second journey. **Big Bang** opens the first chapter paused. **Sources** pauses at the current epoch. **Observations** opens a view linked to the current chapter. In **Early galaxies** the same button reads **Webb galaxies** and opens three Webb observations. From each, **Find in 3D** points the survey camera at the measured sky position and **Follow its light** opens Cosmic expansion at emission. **Today** returns to the interactive globe at the observable-universe zoom stop. At the final stop, **Observations** opens a nearby galaxy group. The separate **What we observe** mode keeps the map clock and its light-cone filter.
+
+## Observations along the way
+
+Opening a view pauses the timeline. Tap an image or use **Enlarge**, then scroll to inspect it. The archive link and credit stay available if the local copy fails. **Back to timeline** returns to the moment you left, including after visiting the survey in 3D.
+
+- **Big Bang** and **Oldest light** share the first light that reaches us. The Planck image gives later evidence of the hot beginning. In the equal-area Mollweide view, right ascension increases leftwards and north is up. With WebGL available, pick a direction by tap or arrow keys and open that part of the sky. The view uses the same equatorial temperature texture as the full-screen scene.
+- **Dark ages** uses a spectrum from after that period. A bright hydrogen line provides a clue about [the ionisation of the gas](https://esawebb.org/news/weic2505/). **First stars** opens a later galaxy where [ALMA measured oxygen](https://www.eso.org/public/news/eso2507/), evidence of earlier stellar activity. Neither observation pictures the first star.
+- **Cosmic web** shows [hydrogen emission between quasar hosts](https://doi.org/10.1038/s41550-024-02463-w). The Sloan Great Wall and Boötes Void are separate, closer structures to compare on the map. They have no assigned counterparts in the simulation.
+- **Acceleration** lets you compare five host galaxies with and without a visible supernova. The viewer crops the top or bottom panel from the same column of Hubble’s contact sheet. The earlier [evidence for acceleration](https://doi.org/10.1086/300499) came from comparing distances and redshifts across a sample.
+- **Pull back** visits the [Hubble Ultra Deep Field](https://esahubble.org/images/heic0406a/). Its marker stands for a whole direction at a representative distance. **Today** visits [Stephan’s Quintet](https://esawebb.org/images/weic2208a/), where one apparent member lies in front of the others. Both views use the existing map photographs and credits.
 
 ## What the pictures mean
 
@@ -52,9 +62,15 @@ Run `uv run scripts/cosmic_web.py` from the repository. The script pins the Pyth
 - Steps 0 through 128 at intervals of eight give 17 snapshots in the same particle order. In the first snapshot each little-endian 32-bit word holds the column, row and depth in successive 10-bit fields, each in units of 1/1024 of the box. The top two bits identify four density ranges from the nearest mesh cell, with thresholds of 1, 3 and 12 times the mean.
 - Each subsequent snapshot stores four blocks of 180,224 bytes. The first three blocks are signed displacements in column, row and depth from the previous snapshot, wrapping modulo 1024. The fourth is the unsigned density class. The second file continues from the last snapshot in the first file. After reconstruction the shader interpolates positions along the shorter periodic displacement and blends density classes for display.
 
-## Webb observations and image rights
+## Telescope observations and image rights
 
-Both files in `public/pictures/webb/` are unchanged screen JPEGs from [ESA/Webb](https://esawebb.org/copyright/), used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Each picture links to the original and carries its credit on screen. Measured redshifts and rounded model ages use [Histeclipse Universe release 1.4.0](https://serroba.github.io/histeclipse-universe/releases/1.4.0/landmarks.json).
+The three files in `public/pictures/webb/` are unchanged screen JPEGs from [ESA/Webb](https://esawebb.org/copyright/), used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Each picture links to the original and carries its credit on screen. Measured redshifts and rounded model ages use [Histeclipse Universe release 1.5.0](https://serroba.github.io/histeclipse-universe/releases/1.5.0/landmarks.json).
 
 - [MoM-z14](https://esawebb.org/images/weic2603a/) (`weic2603a.jpg`) — NASA, ESA, CSA, STScI, R. Naidu (MIT), Image Processing: J. DePasquale (STScI). [Naidu et al.](https://doi.org/10.33232/001c.156033) measured redshift 14.44.
 - [JADES-GS-z14-0](https://esawebb.org/images/jades4/) (`jades4.jpg`) — NASA, ESA, CSA, STScI, B. Robertson (UC Santa Cruz), B. Johnson (CfA), S. Tacchella (Cambridge), P. Cargile (CfA). The gallery uses the later ALMA oxygen-line redshift 14.1793 from [Schouws et al.](https://doi.org/10.3847/1538-4357/adbf1b), linked from the gallery and the landmark record.
+- [JADES-GS-z13-1](https://esawebb.org/images/weic2505c/) (`weic2505c.jpg`) — ESA/Webb, NASA, CSA, STScI, J. Olmsted (STScI), S. Carniani (Scuola Normale Superiore), P. Jakobsen. The graphic labels the hydrogen line at z = 13.05. The landmark uses z = 13.01 from [Witstok et al.](https://doi.org/10.1038/s41586-025-08779-5) and the panel also links the [later preprint](https://arxiv.org/abs/2606.30787).
+
+Two other unchanged screen JPEGs also carry [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) credits. The [ESO](https://www.eso.org/public/outreach/copyright/) and [ESA/Hubble](https://esahubble.org/copyright/) archive conditions apply.
+
+- [Revealing a filament from the cosmic web](https://www.eso.org/public/images/potw2504a/) (`eso/potw2504a.jpg`) combines [MUSE measurements by Tornotti et al.](https://doi.org/10.1038/s41550-024-02463-w) with a Hubble field. The figure links the complete ESO and Hubble credit to the archive.
+- [Host galaxies of distant supernovae](https://esahubble.org/images/opo0652a/) (`hubble/opo0652a.jpg`) — NASA, ESA, and A. Riess (STScI).

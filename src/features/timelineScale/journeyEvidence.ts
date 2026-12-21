@@ -1,22 +1,14 @@
 import { WEBB_GALAXIES, type WebbGalaxy } from '../../data/webbGalaxies';
 import { earlyStage, MODELLED_NOTE } from '../../deepTime/beforeLight';
-import { cosmicMarkAt, formatCosmicAge } from '../../deepTime/cosmicTime';
+import { cosmicMarkAt } from '../../deepTime/cosmicTime';
 import { SOURCES } from '../../sources/registry';
 import { citedParagraph } from '../../ui/citedText';
+import { gallery, observations, type Destinations } from './chapterObservations';
+import { action, link, licence } from './observationMedia';
 import { element } from '../../ui/dom';
-import type { JourneyMoment } from './journeyTime';
+import type { Chapter, JourneyMoment } from './journeyTime';
 
-export function action(label: string, run: () => void): HTMLButtonElement {
-  const button = element('button', { type: 'button' }, label);
-  button.onclick = run;
-  return button;
-}
-
-function link(href: string, label: string) {
-  return element('a', { href, target: '_blank', rel: 'noopener noreferrer' }, label);
-}
-
-const licence = 'https://creativecommons.org/licenses/by/4.0/';
+export { action } from './observationMedia';
 
 function sources(m: JourneyMoment) {
   const stage = m.epoch ? earlyStage(m.epoch) : undefined;
@@ -69,6 +61,10 @@ function sources(m: JourneyMoment) {
         'Method, inputs and checks ↗',
       ),
     ),
+    element('h3', {}, 'Observations along the journey'),
+    citedParagraph(
+      'The [Webb hydrogen spectrum](witstok2025Lya) and [ALMA oxygen measurement](schouws2025Jades) come from galaxies that already contained stars. [ESO](esoPictures) shows a [filament of glowing gas](tornotti2025Filament). [Hubble](esaHubblePictures) observed distant supernovae like those used to [measure acceleration](riess1998Acceleration). Each observation opens its archive and credit.',
+    ),
     element('h3', {}, 'Webb and the map today'),
     citedParagraph(
       'During the pullback, time stands still at the present. The simulation is 482 million light-years wide. We match its scale to the map for comparison only. The rings measure present distances from Earth. The [Planck-based model](planck2018Cosmology) puts our observable horizon about 46.2 billion light-years away in every direction. It marks the limit of signals that could have reached us so far. Space may continue beyond it.',
@@ -89,83 +85,10 @@ function sources(m: JourneyMoment) {
   );
 }
 
-export type Visit = (galaxy: WebbGalaxy, kind: 'sky' | 'light') => void;
-
-function photo(item: WebbGalaxy) {
-  const page = SOURCES.esaWebbPictures.url + item.image + '/';
-  const image = element('img', {
-    src: import.meta.env.BASE_URL + 'pictures/webb/' + item.image + '.jpg',
-    alt: item.alt,
-  });
-  const original = link(page, '');
-  original.append(image);
-  const credit = element(
-    'figcaption',
-    {},
-    link(page, item.credit),
-    ' · ',
-    link(licence, 'CC BY 4.0'),
-  );
-  image.onerror = () => {
-    original.replaceChildren('Open the image at ESA/Webb ↗');
-  };
-  return element('figure', {}, original, credit);
-}
-
-function gallery(visit: Visit, first: WebbGalaxy) {
-  const content = element('div', { class: 'cosmic-observation' });
-  const tabs = WEBB_GALAXIES.map((item) =>
-    action(item.name, () => {
-      show(item);
-    }),
-  );
-  function show(item: WebbGalaxy) {
-    for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.textContent === item.name));
-    content.replaceChildren(
-      photo(item),
-      element(
-        'article',
-        {},
-        element('h3', {}, item.name),
-        element('strong', {}, formatCosmicAge(item.ageGyr) + ' after the Big Bang'),
-        element('p', {}, item.story),
-        citedParagraph(
-          'Redshift ' +
-            String(item.redshift) +
-            ' · ' +
-            item.study +
-            ' · Age from [Planck](planck2018Cosmology).',
-        ),
-        element(
-          'div',
-          { class: 'cosmic-actions' },
-          action('Find in 3D', () => {
-            visit(item, 'sky');
-          }),
-          action('Follow its light', () => {
-            visit(item, 'light');
-          }),
-        ),
-      ),
-    );
-  }
-  show(first);
-  return element(
-    'div',
-    {},
-    element('div', { class: 'cosmic-actions' }, ...tabs),
-    element(
-      'p',
-      {},
-      'Webb · NIRCam observations in infrared, shown in colour. These are separate from the simulated region.',
-    ),
-    content,
-  );
-}
-
-export function evidence(visit: Visit): {
+export function evidence(targets: Destinations): {
   dialog: HTMLDialogElement;
   sources(m: JourneyMoment): void;
+  observe(chapter: Chapter): void;
   webb(first?: WebbGalaxy): void;
 } {
   const body = element('div', { class: 'cosmic-evidence-body' });
@@ -194,8 +117,11 @@ export function evidence(visit: Visit): {
     sources: (m: JourneyMoment) => {
       open('Sources and credits', sources(m));
     },
+    observe(chapter) {
+      open('Observations · ' + chapter, observations(chapter, targets));
+    },
     webb: (first: WebbGalaxy = WEBB_GALAXIES[0]) => {
-      open('Webb’s early galaxies', gallery(visit, first));
+      open('Webb’s early galaxies', gallery(targets.visit, first));
     },
   };
 }

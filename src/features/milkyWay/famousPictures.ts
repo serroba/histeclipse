@@ -12,6 +12,7 @@
  */
 
 import type { CardImage } from '../../data/pictures';
+import { FIELD_PICTURES } from '../../data/observedFields';
 
 interface Licence {
   readonly name: string;
@@ -132,20 +133,8 @@ const PICTURES: Readonly<Record<string, FamousPicture>> = {
     art: true,
     whole: true,
   },
-  'stephans-quintet': {
-    page: webb('weic2208a'),
-    credit: 'NASA, ESA, CSA, and STScI',
-    licence: CC_BY,
-    alt: 'Webb: the five galaxies of Stephan’s Quintet, four of them tangled together, with glowing shocked gas between them.',
-    whole: true,
-  },
-  'hubble-ultra-deep-field': {
-    page: hubble('heic0406a'),
-    credit: 'NASA, ESA, and S. Beckwith (STScI) and the HUDF Team',
-    licence: CC_BY,
-    alt: 'Hubble: thousands of galaxies of every shape and colour in one tiny, dark patch of sky.',
-    whole: true,
-  },
+  'stephans-quintet': { ...FIELD_PICTURES['stephans-quintet'], licence: CC_BY },
+  'hubble-ultra-deep-field': { ...FIELD_PICTURES['hubble-ultra-deep-field'], licence: CC_BY },
   'hoags-object': {
     page: hubble('opo0221a'),
     credit: 'NASA/ESA and The Hubble Heritage Team (STScI/AURA)',

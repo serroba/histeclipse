@@ -2417,7 +2417,7 @@
     "licence": "CC BY 4.0"
   },
   "esoPictures": {
-    "name": "ESO images of the Galactic centre and neighbouring galaxies",
+    "name": "ESO images of the Galactic centre, galaxies and the cosmic web",
     "kind": "imagery",
     "url": "https://www.eso.org/public/images/",
     "licence": "CC BY 4.0"
@@ -7070,6 +7070,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1088/0004-637X/690/1/463"
   },
+  "riess1998Acceleration": {
+    "name": "Riess et al. 1998, supernova evidence for acceleration",
+    "kind": "paper",
+    "url": "https://doi.org/10.1086/300499"
+  },
   "rietbergen2023": {
     "name": "Rietbergen et al. 2023",
     "kind": "paper",
@@ -8204,6 +8209,11 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41598-020-70652-4",
     "licence": "CC BY 4.0"
+  },
+  "tornotti2025Filament": {
+    "name": "Tornotti et al. 2025, a filament between two quasar hosts",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41550-024-02463-w"
   },
   "torsvik1998": {
     "name": "Torsvik, Meert & Smethurst 1998",

@@ -1,4 +1,5 @@
 import { webbTarget } from '../../data/webbGalaxies';
+import { surveyVisit } from '../../data/observedFields';
 import { DISTANT_POSITIONS } from './distantPositions';
 import { TODAY } from '../../astro/expansion';
 import type { Matrix3 } from '../../astro/matrix';
@@ -72,7 +73,8 @@ export function outerLayer(context: SpaceContext): LayerFactory<Input> {
       if (!current) return;
       const { state, turned } = current;
       const distance = reach();
-      let key = state.cosmos;
+      const visit = surveyVisit(state.cosmos);
+      let key = visit ? 'famous-' + visit : state.cosmos;
       if (isGalaxyView(key)) {
         if (inRange(key, distance)) arrived = true;
         else if (arrived) {
@@ -122,6 +124,16 @@ export function outerLayer(context: SpaceContext): LayerFactory<Input> {
 
 function enter(host: LayerHost, context: SpaceContext, input: Input) {
   const key = input.state.cosmos;
+  const visit = surveyVisit(key);
+  if (visit) {
+    const field = famousByKey('famous-' + visit);
+    if (field)
+      context.camera.setCamera(
+        targetCamera(host.container.clientWidth, famousTarget(field), input.turned),
+        'instant',
+      );
+    return;
+  }
   const item = webbTarget(key);
   if (item) {
     const point = DISTANT_POSITIONS[item.id];

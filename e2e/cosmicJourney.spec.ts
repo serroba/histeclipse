@@ -204,6 +204,61 @@ test('look around the oldest light and track matter from the dark ages @mobile @
   expect(problems).toEqual([]);
 });
 
+test('explore the observed sky and compare Hubble exposures without advancing time @mobile @acceptance', async ({
+  page,
+}) => {
+  test.slow();
+  const problems = collectProblems(page);
+  const requested: string[] = [];
+  page.on('request', (r) => {
+    if (/(weic2505c|potw2504a|opo0652a)\.jpg/.test(r.url())) requested.push(r.url());
+  });
+  await page.goto('./?cam=0,0.28,3.3e19&layers=');
+  await globeRendered(page);
+  await page.getByRole('button', { name: 'Big Bang', exact: true }).click();
+  const story = page.locator('.cosmic-story');
+  const press = (name: string) => story.getByRole('button', { name, exact: true }).click();
+  const card = story.locator('.cosmic-evidence');
+  await expect(story.locator('.web-volume')).toBeVisible();
+  await press('Observations');
+  await card.locator('canvas').press('ArrowRight');
+  await expect(card).toContainText('RA 171.0°');
+  await press('Explore this direction');
+  await expect(story).toContainText('Blue is cooler');
+  await expect(story.getByRole('slider')).toHaveValue('100');
+  await press('Dark ages');
+  expect(requested).toHaveLength(0);
+  await press('Observations');
+  await expect(card.locator('img')).toHaveJSProperty('naturalWidth', 1280);
+  await press('Enlarge');
+  await expect(card.locator('[data-close]')).toBeVisible();
+  await press('Fit image');
+  await press('Back to timeline');
+  await expect(story.getByRole('slider')).toHaveValue('200');
+  await press('Acceleration');
+  await press('Observations');
+  await press('Host only');
+  await press('Next galaxy');
+  await expect(card.locator('img')).toHaveAttribute('alt', /galaxy 2 with only/);
+  await press('With supernova');
+  await expect(card.locator('img')).toHaveAttribute('alt', /galaxy 2 with its supernova/);
+  await press('Back to timeline');
+  await press('Cosmic web');
+  await press('Observations');
+  await expect(card.locator('img')).toHaveJSProperty('naturalWidth', 1280);
+  expect(requested).toHaveLength(3);
+  await press('Sloan Great Wall');
+  await expect(page.locator('.sky-famous[open] > summary')).toHaveText('Sloan Great Wall');
+  await page.getByRole('button', { name: 'Back to timeline', exact: true }).click();
+  await expect(story.getByRole('slider')).toHaveValue('500');
+  await press('Today');
+  await page.getByRole('button', { name: 'Observations', exact: true }).click();
+  await expect(card).toContainText('Stephan’s Quintet');
+  await press('Find in 3D');
+  await expect(page.locator('.sky-famous[open] > summary')).toHaveText('Stephan’s Quintet');
+  expect(problems).toEqual([]);
+});
+
 test('the original projection and pullback survive a missing 3D asset', async ({ page }) => {
   await page.route('**/web-volume-v2-1.bin', (route) => route.fulfill({ body: 'truncated' }));
   await page.goto('./?cam=0,0.28,3.3e19&layers=');

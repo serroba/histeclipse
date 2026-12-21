@@ -5,6 +5,7 @@ import { action } from './journeyEvidence';
 import { LIGHT, REVEAL, type JourneyMoment } from './journeyTime';
 import { smooth } from './pullback';
 import { bindVolume } from './volumeControls';
+import type { SkyDirection } from './planckObservation';
 import { volumeRenderer, type VolumeRenderer } from './volumeRenderer';
 import { frameAt, home, loadVolume, pick, type Frame, type Pose } from './volumeTracks';
 import './webExplorer.css';
@@ -17,6 +18,8 @@ interface View {
 }
 export interface Explorer {
   readonly presentWidth: number;
+  readonly hasSky: boolean;
+  look(point: SkyDirection): void;
   paint(m: JourneyMoment, visible: boolean): View;
   orbit(dx: number, dy: number): void;
   dispose(): void;
@@ -79,6 +82,10 @@ function toolbar(redraw: () => void) {
     reset,
     get contrast() {
       return contrast;
+    },
+    look(point: SkyDirection) {
+      Object.assign(sky, point, { zoom: 2.5 });
+      contrast = true;
     },
     get looking() {
       return pose === sky;
@@ -206,6 +213,9 @@ function layers(canvas: HTMLCanvasElement, refresh: () => void) {
     get ready() {
       return !!volume;
     },
+    get hasSky() {
+      return !closed && !!sky;
+    },
     draw(m: JourneyMoment, nav: ReturnType<typeof navigation>): View {
       if (closed) return { width: m.boxWidth, alpha: 0 };
       renderer ??= new WebGLRenderer({ canvas, alpha: false, antialias: false });
@@ -249,6 +259,12 @@ export function webExplorer(
   return {
     get presentWidth() {
       return scene.ready ? crop(4, nav.bar.matter) : 4;
+    },
+    get hasSky() {
+      return scene.hasSky;
+    },
+    look(point) {
+      nav.bar.look(point);
     },
     orbit(dx, dy) {
       nav.bar.orbit(dx, dy);
