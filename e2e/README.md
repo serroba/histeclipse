@@ -38,6 +38,39 @@ both smoke and local failures. Deployments retain their own result and version c
 Against the live site, browsers add `histeclipse-live-test`
 to their user agent, so analytics can leave them out.
 
+## Choosing a rerun
+
+Under **Actions → Live smoke test → Run workflow**, select the branch containing
+the tests. The live modes always visit the public deployment. Leave the target
+empty and the profile at `all` outside the two targeted modes.
+
+| Mode              | Use                                                                                         |
+| ----------------- | ------------------------------------------------------------------------------------------- |
+| `smoke` (default) | Only `@live` on the production host. Deploy additionally checks the expected SHA.           |
+| `targeted`        | One local spec or declaration line. Use this first for a failed scenario.                   |
+| `targeted-live`   | One spec or line against production when investigating hosting or cache behavior.           |
+| `full-local`      | Eight localhost shards, all projects. Production-only assertions can skip locally.          |
+| `nightly`         | Eight local regression shards plus live smoke. Use for complete coverage.                   |
+| `full-production` | Explicit exception for investigating a deployment-wide issue. This can transfer several GB. |
+
+For either targeted mode choose `desktop`, `mobile`, `desktop-120hz` or `all`. Copy
+the current spec path and optional declaration line from the failed run. For example,
+`impacts.spec.ts:308` selects one declaration on the December 21 revision. Line
+numbers can change. Confirm the title in the log. Empty, missing or invalid targets
+fail instead of broadening the run. A file path runs all matching tests in that spec.
+To reproduce on this machine, from the repository root run
+
+```sh
+PART=target BROWSER_MODE=targeted TARGET=impacts.spec.ts TARGET_PROJECT=mobile python3 -B .github/scripts/browser_suite.py
+```
+
+The shared Chromium fixture blocks Honeycomb exports through the DevTools protocol.
+Each test gets its own context. Normal navigation in one test can reuse the browser
+cache. Playwright [request routing](https://playwright.dev/docs/api/class-page#page-route)
+disables that cache. Scope routes to tests that need mocked responses or faults.
+Local ENSO, currents and terrain checks use their pinned fixtures. Preserve explicit
+provider checks and never enable billing to speed up a run.
+
 ## Journeys
 
 What a reader does from landing to leaving, across features (`journeys.spec.ts`):

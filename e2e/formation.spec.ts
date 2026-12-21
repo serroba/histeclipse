@@ -3,9 +3,10 @@
  * giant impact opens the formation clock, which carries deep time along and hands back to it.
  */
 
-import { expect, test } from '@playwright/test';
+import { collectProblems, expect, globeRendered, showDeepDetails, test } from './support';
 
-import { collectProblems, globeRendered, showDeepDetails } from './support';
+// Preserve the original clean first visit while using the shared network setup.
+test.use({ firstVisitTour: true });
 
 /** Deep time's moment, Ma, as the link has it. */
 function maOf(url: string): number {

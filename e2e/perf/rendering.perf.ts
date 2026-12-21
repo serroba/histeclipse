@@ -9,7 +9,7 @@ import path from 'node:path';
 
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-import { pickView } from '../support';
+import { blockTelemetry, pickView } from '../support';
 import { type Run, type Sample, sample, untilQuiet } from './measure';
 import { installProbe, type Probe } from './probe';
 
@@ -22,9 +22,7 @@ const BABYLON_NOON = './?mode=sky&t=2025-03-20T09:00&loc=32.5422,44.4209&look=18
 
 test.beforeEach(async ({ page }) => {
   // Keep audit runs out of the site's telemetry.
-  await page.route('https://api.honeycomb.io/**', (route) =>
-    route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }),
-  );
+  await blockTelemetry(page);
   await page.addInitScript(installProbe);
 });
 

@@ -1,4 +1,4 @@
-import { collectProblems, expect, globeRendered, test } from './support';
+import { blockTelemetry, collectProblems, expect, globeRendered, test } from './support';
 
 test('return from Jerusalem to the dinosaur map and resume the same eclipse minute @acceptance @mobile', async ({
   page,
@@ -79,6 +79,7 @@ test('save one Babylon reading, pause on opening My journey and share just that 
   await page.keyboard.press('Escape');
   await expect(bar.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
   const fresh = await context.newPage();
+  await blockTelemetry(fresh);
   await fresh.goto(link);
   const shared = fresh.getByRole('dialog', { name: 'My journey' });
   await expect(shared.locator('li')).toHaveCount(1);

@@ -11,7 +11,11 @@ const release = providers.earth.root + 'releases/';
 
 // Use the exact pinned release bytes on CI. The live smoke test crosses the real origin.
 test.beforeEach(async ({ page }, info) => {
-  if (info.tags.includes('@live') || process.env['ENSO_LIVE'] === '1') return;
+  if (
+    (info.tags.includes('@live') && process.env['BASE_URL'] !== undefined) ||
+    process.env['ENSO_LIVE'] === '1'
+  )
+    return;
   await page.route(release + '**', async (route) => {
     const name = new URL(route.request().url()).pathname.split('/').at(-1) ?? '';
     if (!/^[a-z0-9-]+\.(json|png)$/.test(name)) throw new Error('Unexpected Earth file');
