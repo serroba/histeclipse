@@ -26,7 +26,7 @@ Existing fetch spans receive only site, format and a valid Content-Length when a
 
 ### Cloudflare viewer traffic
 
-Use the read-only Cloudflare connector with the zone in the Deploy workflow. Query one UTC day at a time, using consecutive midnight bounds. Sum `edgeResponseBytes` across cache statuses for edge traffic. Report hits and misses separately. Record errors as gaps and check for sampling. A miss is only a proxy for origin load. Direct requests to the two GitHub provider sites bypass this zone. Automated tests can account for a large share of edge traffic. Keep them in capacity estimates.
+Use the read-only Cloudflare connector with the zone in the Deploy workflow. Query one UTC day at a time, using consecutive midnight bounds. Sum `edgeResponseBytes` across cache statuses for edge traffic. Report hits and misses separately. Record errors as gaps and check for sampling. A miss is only a proxy for origin load. Direct requests to the two GitHub provider sites bypass this zone. Automated tests can account for a large share of edge traffic. Keep them in capacity estimates. To measure the share from live checks, repeat the daily query with `userAgent_like: "%histeclipse-live-test%"` inside `filter`. Compare the marked subset with the total. Other automation can still be present in the remainder. See the [December baseline](https://github.com/serroba/histeclipse/issues/1996).
 
 ```graphql
 query ViewerTraffic($zone: String!, $start: Time!, $end: Time!) {
