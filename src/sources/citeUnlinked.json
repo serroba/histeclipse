@@ -479,6 +479,9 @@
     "Daver et al.": "A test’s expected link label, the registry’s own name for Daver et al. 2022, split by the scan.",
     "Macchiarelli et al.": "A test’s expected link label, the registry’s own name for Macchiarelli et al. 2020, split by the scan."
   },
+  "src/features/timelineScale/chapterObservations.ts": {
+    "ESO/D. Tornotti et al./Hubble: M. Revalski, P. Francis et al.": "ESO’s required image credit, linked as a whole to potw2504a. The accompanying text links the study separately."
+  },
   "src/features/milkyWay/famousPictures.ts": {
     "ESA/Hubble & NASA": "A picture's credit line, copied as the ESA/Hubble page asks: an archive's name, not a study.",
     "M.Markevitch et al.": "Part of the Bullet Cluster picture's credit, copied unchanged as its CC BY licence asks; the picture's page links it.",

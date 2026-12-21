@@ -1,4 +1,4 @@
-import { WEBB_GALAXIES, webbTarget, type WebbGalaxy } from '../../data/webbGalaxies';
+import { WEBB_GALAXIES, webbTarget } from '../../data/webbGalaxies';
 import { COSMIC_END } from '../../deepTime/cosmicTime';
 import { GALAXY_VIEW } from '../../state/slices/display';
 import type { Store } from '../../state/store';
@@ -6,10 +6,13 @@ import type { ViewState } from '../../state/viewState';
 import { element } from '../../ui/dom';
 import type { Transport } from '../../ui/transport';
 import { animationLoop } from '../../util/animationLoop';
-import { action, evidence, type Visit } from './journeyEvidence';
+import { action, evidence } from './journeyEvidence';
+import type { Destinations } from './chapterObservations';
+import { surveyVisit } from '../../data/observedFields';
 import {
   END,
   GALAXIES,
+  LIGHT,
   REVEAL,
   STOPS,
   momentAt,
@@ -31,12 +34,32 @@ interface Controls {
   travel(seconds: number): void;
   seek(seconds: number): void;
   leave: () => void;
-  visit: Visit;
+  navigate: (cosmos: string, ageGyr: number | null) => void;
+}
+
+function observationDialog(controls: Controls, sky: ReturnType<typeof visuals>) {
+  const routes: Destinations = {
+    visit(item, kind) {
+      if (kind === 'sky') controls.navigate('webb-' + item.id, null);
+      else controls.navigate(item.id, item.ageGyr);
+    },
+    survey(field) {
+      controls.navigate('visit-' + field, null);
+    },
+    canLook: sky.canLook,
+    look(point) {
+      details.dialog.close();
+      sky.look(point);
+      controls.seek(LIGHT);
+    },
+  };
+  const details = evidence(routes);
+  return details;
 }
 
 function layout(controls: Controls) {
   const sky = visuals(controls.hold);
-  const details = evidence(controls.visit);
+  const details = observationDialog(controls, sky);
   const slots = element('div', { class: 'cosmic-rail' });
   const stops = STOPS.map(([label, seconds]) =>
     action(label, () => {
@@ -63,7 +86,7 @@ function layout(controls: Controls) {
         sky.guide.toggle,
         action('Sources', () => {
           controls.pause();
-          details.sources(momentAt(time));
+          details.sources(current);
         }),
         close,
       ),
@@ -71,13 +94,17 @@ function layout(controls: Controls) {
     deck,
     details.dialog,
   );
-  let time = 0;
-  const webb = action('Webb galaxies', () => {
+  let current = momentAt(0);
+  const observe = action('Observations', () => {
     controls.pause();
-    details.webb();
+    const { chapter } = current;
+    if (chapter === 'Early galaxies') details.webb();
+    else details.observe(chapter);
   });
+  observe.setAttribute('data-highlight', '');
+  observe.setAttribute('aria-haspopup', 'dialog');
   function draw(m: JourneyMoment) {
-    time = m.t;
+    current = m;
     sky.show(m);
     dialog.toggleAttribute('data-arrived', m.t >= REVEAL + TRAVEL);
     if (dialog.hasAttribute('data-pullback') !== !!m.pullback) {
@@ -86,24 +113,27 @@ function layout(controls: Controls) {
       else deck.prepend(sky.guide.ruler);
       strip.scrollLeft = m.pullback ? strip.scrollWidth : 0;
     }
-    const index = STOPS.findLastIndex(([, at]) => m.t >= at);
-    stops.forEach((button, i) => button.toggleAttribute('data-current', i === index));
-    webb.toggleAttribute('data-highlight', m.t >= GALAXIES);
+    const { chapter } = m;
+    stops.forEach((button) =>
+      button.toggleAttribute('data-current', button.textContent === chapter),
+    );
+    const label = chapter === 'Early galaxies' ? 'Webb galaxies' : 'Observations';
+    if (observe.textContent !== label) observe.textContent = label;
   }
   return {
     dialog,
     sky,
     details,
     slots,
-    webb,
+    observe,
     draw,
     refresh: () => {
-      if (dialog.open) draw(sky.moment(time));
+      if (dialog.open) draw(sky.moment(current.t));
     },
   };
 }
 function stage(store: ClockStore, controls: Controls) {
-  const { dialog, sky, details, slots, webb, draw, refresh } = layout(controls);
+  const { dialog, sky, details, slots, observe, draw, refresh } = layout(controls);
   const route = pullbackControls(store, sky, controls);
   sky.guide.rings.after(route.surface);
   const keys = () => {
@@ -116,7 +146,7 @@ function stage(store: ClockStore, controls: Controls) {
   };
   function open(transport: Transport) {
     const visit = ++generation;
-    slots.replaceChildren(transport.play, transport.slider, webb);
+    slots.replaceChildren(transport.play, transport.slider, observe);
     dialog.showModal();
     transport.play.focus({ preventScroll: true });
     document.addEventListener('visibilitychange', keys);
@@ -155,13 +185,12 @@ function stage(store: ClockStore, controls: Controls) {
   };
 }
 
-function navigate(store: ClockStore, item: WebbGalaxy, kind: 'sky' | 'light') {
-  const sky = kind === 'sky';
+function navigate(store: ClockStore, cosmos: string, ageGyr: number | null) {
   store.set({
     ...store.get(),
     ...GALAXY_VIEW,
-    cosmos: sky ? 'webb-' + item.id : item.id,
-    ageGyr: sky ? null : item.ageGyr,
+    cosmos,
+    ageGyr,
     epoch: null,
     cosmicScale: 'physical',
     galaxies: 'formed',
@@ -233,10 +262,10 @@ function player(
     resize: () => {
       draw(true);
     },
-    visit(item, kind) {
+    navigate(cosmos, ageGyr) {
       back = t;
       leave();
-      navigate(store, item, kind);
+      navigate(store, cosmos, ageGyr);
     },
   });
   function draw(commit: boolean) {
@@ -317,15 +346,22 @@ export function journey(
     story.start(GALAXIES, false);
     screen.details.webb(first);
   });
+  const today = action('Observations', () => {
+    story.start(REVEAL + TRAVEL, false);
+    screen.details.observe('Today');
+  });
   const back = action('Back to timeline', () => {
-    const time = story.returnTime() ?? GALAXIES;
+    const time =
+      story.returnTime() ?? (surveyVisit(store.get().cosmos) ? REVEAL + TRAVEL : GALAXIES);
     store.set({ ...store.get(), cosmos: null });
     story.start(time, false);
   });
   back.className = 'cosmic-return';
-  const actions = element('div', { class: 'cosmic-shortcuts' }, start, galaxies, back);
+  const actions = element('div', { class: 'cosmic-shortcuts' }, start, galaxies, today, back);
   function update(state: ViewState) {
-    back.hidden = story.returnTime() === undefined && !webbTarget(state.cosmos);
+    back.hidden =
+      story.returnTime() === undefined && !webbTarget(state.cosmos) && !surveyVisit(state.cosmos);
+    today.hidden = !back.hidden || state.ageGyr !== null;
   }
   function begin() {
     const state = store.get();

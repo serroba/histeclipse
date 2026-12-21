@@ -52,6 +52,7 @@
  */
 
 import { webbTarget } from '../../data/webbGalaxies';
+import { surveyVisit } from '../../data/observedFields';
 import { EARLY_STAGE_IDS, type EarlyStageId } from '../../deepTime/beforeLight';
 import { SKY_CULTURES, type SkyCulture } from '../../data/skyCultures';
 import { METHOD_IDS, type MethodId } from '../../sources/datingMethods';
@@ -180,7 +181,9 @@ export const GALAXY_VIEW = {
 export function isGalaxyView(cosmos: string | null): boolean {
   return (
     cosmos !== null &&
-    (/^desi(?:-|$)|^galaxy-|^famous-/.test(cosmos) || webbTarget(cosmos) !== undefined)
+    (/^desi(?:-|$)|^galaxy-|^famous-/.test(cosmos) ||
+      webbTarget(cosmos) !== undefined ||
+      surveyVisit(cosmos) !== undefined)
   );
 }
 

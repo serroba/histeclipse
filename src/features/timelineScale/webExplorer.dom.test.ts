@@ -89,6 +89,7 @@ it('turns inside the plasma and explores the Planck sky without touching the mat
   });
   const { web, show, follow, reset, hold, pointer, wheel, map, heading, refresh } = setup();
   expect(show(0).sky).toBe('plasma');
+  expect(web.hasSky).toBe(true);
   expect(map.hidden).toBe(true);
   expect(follow.hidden).toBe(true);
   pointer('pointerdown');
@@ -100,6 +101,11 @@ it('turns inside the plasma and explores the Planck sky without touching the mat
   expect(show(4).sky).toBe('plasma');
   ready?.();
   expect(show(4).sky).toBe('planck');
+  web.look({ yaw: 1.1, pitch: -0.7 });
+  show(4);
+  expect(map.getAttribute('aria-pressed')).toBe('true');
+  expect(reset.hidden).toBe(false);
+  reset.click();
   expect(map.hidden).toBe(false);
   map.click();
   expect(heading.textContent).toContain('Blue is cooler');

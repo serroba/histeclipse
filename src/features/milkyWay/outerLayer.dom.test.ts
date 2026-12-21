@@ -53,6 +53,24 @@ function setup(focus: 'earth' | 'sun' = 'earth') {
   return { layer, update, frame, scene, requestRender, changes, setCamera, notify };
 }
 
+it.each(['stephans-quintet', 'hubble-ultra-deep-field', 'sloan-great-wall', 'bootes-void'])(
+  'centres a journey visit to %s from an existing wide view',
+  async (id) => {
+    const { update, setCamera, frame, scene } = setup();
+    const key = 'famous-' + id;
+    const item = famousByKey(key);
+    if (!item) throw new Error('missing survey destination');
+    update(null, web);
+    update('visit-' + id, web);
+    const target = targetCamera(1200, famousTarget(item), turned);
+    expect(setCamera).toHaveBeenCalledExactlyOnceWith(target, 'instant');
+    frame(target.distance);
+    await vi.dynamicImportSettled();
+    frame(target.distance);
+    expect(scene.draw).toHaveBeenLastCalledWith(target.distance, key, turned, TODAY, false);
+  },
+);
+
 it('loads once on crossing the Milky Way, then draws from the live camera even between updates', async () => {
   const { update, frame, scene, requestRender, layer } = setup();
   frame(web);

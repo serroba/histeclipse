@@ -1,6 +1,7 @@
 import { element } from '../../ui/dom';
 import type { scene } from './cosmicScene';
 import type { Explorer } from './webExplorer';
+import type { SkyDirection } from './planckObservation';
 import { expansionGuide } from './expansionGuide';
 import { showSlice } from './pullbackGuide';
 import { momentAt, type JourneyMoment } from './journeyTime';
@@ -18,17 +19,21 @@ function caption(m: JourneyMoment, layer: ReturnType<Paint> | undefined) {
   return 'Simulated matter · Illustrative starlight';
 }
 
-export function visuals(hold: (active: boolean) => void): {
+interface Visuals {
   heading: HTMLElement;
   field: HTMLElement;
   guide: ReturnType<typeof expansionGuide>;
   show(m: JourneyMoment): void;
+  canLook: () => boolean;
+  look(point: SkyDirection): void;
   orbit(dx: number, dy: number): void;
   moment: (t: number) => JourneyMoment;
   load(refresh: () => void, active: () => boolean): Promise<void>;
   release(): void;
   fail(): void;
-} {
+}
+
+export function visuals(hold: (active: boolean) => void): Visuals {
   const canvas = element('canvas', { 'aria-hidden': 'true' });
   const title = element('h2', { 'aria-live': 'polite' });
   const age = element('p');
@@ -62,6 +67,10 @@ export function visuals(hold: (active: boolean) => void): {
     field,
     guide,
     show,
+    canLook: () => explorer?.hasSky === true,
+    look(point) {
+      explorer?.look(point);
+    },
     orbit(dx: number, dy: number) {
       explorer?.orbit(dx, dy);
     },

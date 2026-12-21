@@ -1,4 +1,4 @@
-/** Spectrum and emission age from landmarks 1.4.0. Images from ESA/Webb's
+/** Redshifts and emission ages from landmarks 1.5.0. Images from ESA/Webb's
  * screen JPEGs, unchanged. See docs/cosmic-web.md for provenance. */
 export const WEBB_GALAXIES = [
   {
@@ -25,6 +25,19 @@ export const WEBB_GALAXIES = [
     story:
       'The red source in the upper right inset is the galaxy. After Webb measured its spectrum, ALMA detected an oxygen line that refined the redshift quoted in the original image release.',
     study: '[Schouws et al.](schouws2025Jades)',
+  },
+  {
+    id: 'jades-gs-z13-1-la',
+    name: 'JADES-GS-z13-1-LA',
+    redshift: 13.01,
+    ageGyr: 0.327,
+    image: 'weic2505c',
+    credit:
+      'ESA/Webb, NASA, CSA, STScI, J. Olmsted (STScI), S. Carniani (Scuola Normale Superiore), P. Jakobsen',
+    alt: 'Webb NIRSpec spectrum with a narrow peak of hydrogen emission near 1.7 micrometres.',
+    story:
+      'The peak under the red arrow is Lyman-α light from hydrogen. Neutral gas scatters this light. An ionised region around the galaxy may have helped it escape.',
+    study: '[Witstok et al.](witstok2025Lya)',
   },
 ] as const;
 
