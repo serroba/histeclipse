@@ -1,7 +1,10 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../support';
 import type { Locator, Page } from '@playwright/test';
+
+// Use the shared network instrumentation without seeding application storage.
+test.use({ firstVisitTour: true });
 
 /** Decode a real compositor screenshot: a rendered flag alone cannot detect a blank canvas. */
 async function hasPicture(page: Page, canvas: Locator): Promise<void> {

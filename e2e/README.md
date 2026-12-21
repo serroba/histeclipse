@@ -38,6 +38,10 @@ both smoke and local failures. Deployments retain their own result and version c
 Against the live site, browsers add `histeclipse-live-test`
 to their user agent, so analytics can leave them out.
 
+Use the [browser transfer report](CI-BUDGET.md#browser-transfer-budget) in the job
+summary to find downloads by site and retry. Compare the same spec and profile.
+Keep new tabs on the shared network setup before their first navigation.
+
 ## Choosing a rerun
 
 Under **Actions → Live smoke test → Run workflow**, select the branch containing

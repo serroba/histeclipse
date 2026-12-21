@@ -3,6 +3,8 @@ import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { FullConfig, FullResult, Reporter, Suite, TestCase } from '@playwright/test/reporter';
 
+import { publicBytes, readTransfer, sites, transferAnnotation, transferReport } from './transfer';
+
 function scenario(test: TestCase, root: string) {
   return {
     id: test.id,
@@ -17,6 +19,9 @@ function scenario(test: TestCase, root: string) {
     timeoutMs: test.timeout,
     attempts: test.results.map((result) => ({
       retry: result.retry,
+      transfer: readTransfer(
+        result.annotations.find((item) => item.type === transferAnnotation)?.description,
+      ),
       startedAt: result.startTime.toISOString(),
       workerIndex: result.workerIndex,
       parallelIndex: result.parallelIndex,
@@ -80,6 +85,86 @@ function summary(tests: readonly Scenario[], result: FullResult): string {
   return lines.join('\n');
 }
 
+function transferSummary(
+  tests: readonly Scenario[],
+  report: ReturnType<typeof transferReport>,
+): string {
+  const mb = (n: number) => (n / 1_000_000).toFixed(3);
+  const lines = [
+    '## Browser transfer',
+    '',
+    'Measured public MB **' +
+      mb(report.publicBytes) +
+      '** of **' +
+      mb(report.publicLimit) +
+      '** per job including retries. Attempts missing counters **' +
+      String(report.missing) +
+      '**.',
+    ...report.warnings.map((message) => '**Warning** ' + message),
+    '',
+    '| Site | First MB | Retry MB | Measured | Cached | Unverified | Failed | Pending |',
+    '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
+  ];
+  for (const site of sites) {
+    const { bytes, measured, cached, unverified, failed, pending } = report.totals[site];
+    const retries = report.retryBytes[site];
+    lines.push(
+      '| ' +
+        [
+          site,
+          mb(bytes - retries),
+          mb(retries),
+          measured,
+          cached,
+          unverified,
+          failed,
+          pending,
+        ].join(' | ') +
+        ' |',
+    );
+  }
+  lines.push(
+    '',
+    '### Largest transfers by attempt',
+    '',
+    '| Scenario | Retry | Public MB | Local MB |',
+    '| --- | ---: | ---: | ---: |',
+  );
+  const ranked = tests.flatMap((test) =>
+    test.attempts.flatMap(({ transfer, retry }) =>
+      transfer === null
+        ? []
+        : [
+            {
+              test,
+              retry,
+              remote: publicBytes(transfer),
+              local: transfer.localhost.bytes,
+            },
+          ],
+    ),
+  );
+  ranked.sort((a, b) => b.remote - a.remote || b.local - a.local);
+  for (const { test, retry, remote, local } of ranked.slice(0, 10)) {
+    lines.push(
+      '| ' +
+        [
+          cell(test.file + ':' + String(test.line) + ' — ' + test.title),
+          retry,
+          mb(remote),
+          mb(local),
+        ].join(' | ') +
+        ' |',
+    );
+  }
+  lines.push(
+    '',
+    'Chromium response bytes only. Localhost and responses without a verified network endpoint (including fixtures) are excluded from public MB. Incomplete requests and API probes may be missed. See e2e/CI-BUDGET.md.',
+    '',
+  );
+  return lines.join('\n');
+}
+
 export default class TimingReporter implements Reporter {
   private suite: Suite | undefined;
   private config: FullConfig | undefined;
@@ -92,6 +177,14 @@ export default class TimingReporter implements Reporter {
   onEnd(result: FullResult): void {
     if (this.suite === undefined || this.config === undefined) return;
     const tests = this.suite.allTests().map((test) => scenario(test, this.config?.rootDir ?? ''));
+    const mode = process.env['BROWSER_MODE'] ?? null;
+    const transfer = transferReport(
+      tests.flatMap((test) => test.attempts.map((attempt) => ({ ...attempt, file: test.file }))),
+      process.env['BASE_URL'] !== undefined,
+      mode === 'full-production',
+    );
+    for (const message of transfer.warnings)
+      console.warn('::warning title=Browser transfer::' + message);
     const directory = path.join(
       path.dirname(this.config.configFile ?? path.join(process.cwd(), 'playwright.config.ts')),
       'test-results',
@@ -108,7 +201,11 @@ export default class TimingReporter implements Reporter {
           commit: process.env['GITHUB_SHA'] ?? null,
           platform: process.platform,
           shard: this.config.shard,
-          partition: process.env['SHARD'] ?? null,
+          partition: process.env['PART'] ?? process.env['SHARD'] ?? null,
+          workflow: process.env['GITHUB_WORKFLOW'] ?? null,
+          job: process.env['GITHUB_JOB'] ?? null,
+          mode,
+          transfer,
           startedAt: result.startTime.toISOString(),
           wallTimeMs: result.duration,
           workers: this.config.workers,
@@ -119,7 +216,7 @@ export default class TimingReporter implements Reporter {
         2,
       ) + '\n',
     );
-    const markdown = summary(tests, result);
+    const markdown = transferSummary(tests, transfer) + '\n' + summary(tests, result);
     writeFileSync(path.join(directory, `${name}.md`), markdown);
     const stepSummary = process.env['GITHUB_STEP_SUMMARY'];
     if (stepSummary !== undefined) appendFileSync(stepSummary, markdown);

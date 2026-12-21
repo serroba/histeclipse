@@ -6,6 +6,10 @@ inspect `long-animation-frame` and INP attributes. With `app.names.when=observer
 the browser buffered a frame before monitoring started. Screen names describe
 the later observation and may differ from what was visible during the frame.
 
+## Test traffic
+
+Read the [Playwright transfer report](../e2e/CI-BUDGET.md#browser-transfer-budget) in Actions for per-test, per-attempt browser downloads from the viewer, Earth and Universe. Test telemetry stays blocked. Keep these measurements separate from reader spans, the mobile probe and viewer edge analytics. A missing counter means unknown usage.
+
 ## Bandwidth by project
 
 Use the [daily mobile samples](scientific-providers.md#bandwidth-monitoring) alongside these two independent sources. Do not sum them.
