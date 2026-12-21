@@ -31,7 +31,9 @@ HEADER = {
 
 def write(path: Path, payload: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    text = json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+    text = json.dumps(
+        payload, ensure_ascii=False, allow_nan=False, separators=(",", ":")
+    )
     path.write_text(text + "\n", encoding="utf-8")
 
 
@@ -57,7 +59,12 @@ def full_name(short: str) -> str:
             + " "
             + rest.replace("-", " ")
         )
-    return (directions.get(start, start) + " " + rest).strip().replace("-", " ").replace("&", " & ")
+    return (
+        (directions.get(start, start) + " " + rest)
+        .strip()
+        .replace("-", " ")
+        .replace("&", " & ")
+    )
 
 
 def regions() -> list[dict]:
@@ -76,7 +83,9 @@ def regions() -> list[dict]:
     by_id = {}
     for _, _, name, code, *vertices in rows:
         key = code.removesuffix("*")
-        region = by_id.setdefault(key, {"id": key, "name": full_name(name), "rings": []})
+        region = by_id.setdefault(
+            key, {"id": key, "name": full_name(name), "rings": []}
+        )
         region["rings"].append([list(map(float, v.split("|"))) for v in vertices if v])
     if len(by_id) != 58:
         raise ValueError("Incomplete IPCC Atlas region list")

@@ -15,7 +15,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { ClimateRegionsSchema } from './data/climateRegions';
+import { ClimateRegionsSchema, RegionalSeriesSchema } from './data/climateRegions';
 import { AmocProjectionsSchema } from './data/amocProjections';
 import { HottestDaySchema } from './data/hottestDay';
 import { WarmingSeriesSchema } from './data/warmingSeries';
@@ -1227,6 +1227,19 @@ const CONTRACTS: readonly Contract[] = [
       'Reference region names, codes and boundary rings in longitude and latitude. Split regions share one code across the date line.',
     schema: ClimateRegionsSchema,
     files: ['climate-regions/index.json'],
+  },
+  {
+    id: 'regional-series',
+    title: 'Regional temperature and precipitation changes',
+    description:
+      'Annual and seasonal CMIP6 changes from 1995–2014 for one IPCC Atlas region, with model spread, direction counts and paired sample size.',
+    schema: RegionalSeriesSchema,
+    files: [
+      'climate-regions/series/EAU.json',
+      'climate-regions/series/NEU.json',
+      'climate-regions/series/SAH.json',
+    ],
+    pattern: 'climate-regions/series/<region>.json',
   },
   {
     id: 'warming-series',

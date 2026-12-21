@@ -716,6 +716,13 @@
       "version": 1,
       "kind": "additive",
       "what": "Reference region names, codes and boundary rings in longitude and latitude. Split regions share one code across the date line."
+    },
+    {
+      "contract": "regional-series",
+      "date": "2026-12-22",
+      "version": 1,
+      "kind": "additive",
+      "what": "Annual and seasonal CMIP6 changes from 1995–2014 for one IPCC Atlas region, with model spread, direction counts and paired sample size."
     }
   ]
 }
