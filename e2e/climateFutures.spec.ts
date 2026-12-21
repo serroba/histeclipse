@@ -150,6 +150,7 @@ test('pin a place on the timeline and compare local changes at the same date @mo
   await expect(heat).toContainText('≥80% agree');
   const values = plan.locator('.plan-fields strong');
   await expect(values).toHaveText(['+4.9°C', '−2%']);
+  await expect(plan.locator('.annual-map')).toContainText('Annual warming at 4°C');
   const { x, y } = await globeCentre(page);
   await page.mouse.click(x, y);
   await expect(plan).toContainText('Pinned');
@@ -161,6 +162,7 @@ test('pin a place on the timeline and compare local changes at the same date @mo
   await page.getByRole('combobox', { name: 'Emissions scenario' }).selectOption('SSP1-1.9');
   await expect(values).toHaveText(['+1.8°C', '+1%']);
   await expect(heat).toContainText('+2.0°C');
+  await expect(plan.locator('.annual-map')).toContainText('Annual rainfall at 1.5°C');
   await expect(page).toHaveURL(/loc=.*timeline:SSP1-1.9:2085/);
   await page.reload();
   await expect(plan).toContainText('Pinned');

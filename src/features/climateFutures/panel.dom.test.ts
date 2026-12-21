@@ -95,6 +95,51 @@ describe('Climate futures panel', () => {
     expect(change).toHaveBeenLastCalledWith({ page: 'timeline' });
     panel.update(null);
   });
+  it('tracks the pinned region on the timeline only when a source is present', async () => {
+    const { panel, find, change } = setup();
+    const view = {
+      ...initial,
+      selection: { ...DEFAULT_CLIMATE, page: 'timeline' as const },
+      index: levels as unknown as WarmingLevels,
+      picked: true,
+    };
+    panel.update(view);
+    const details = find('.regional-plan');
+    if (!(details instanceof HTMLDetailsElement)) throw new Error('Missing regional controls');
+    expect(details.hidden).toBe(true);
+    const regions = vi.fn(() =>
+      Promise.resolve([
+        {
+          name: 'Fixture coast',
+          rings: [
+            [
+              [130, -28],
+              [135, -28],
+              [135, -20],
+              [130, -20],
+            ],
+          ] as const,
+          read: () => Promise.resolve([]),
+        },
+      ]),
+    );
+    panel.update({ ...view, regions });
+    expect(details.hidden).toBe(false);
+    expect(regions).not.toHaveBeenCalled();
+    details.open = true;
+    details.dispatchEvent(new Event('toggle'));
+    await vi.waitFor(() => {
+      expect(details.textContent).toContain('Fixture coast');
+    });
+    details.querySelector('button')?.click();
+    expect(change).toHaveBeenLastCalledWith({ year: 2030 });
+    panel.update({ ...view, regions, point: { latitude: -24.2, longitude: 135.01 } });
+    expect(details.textContent).toContain('No region covers');
+    expect(details.textContent).not.toContain('Fixture coast');
+    expect(regions).toHaveBeenCalledOnce();
+    panel.dispose?.();
+  });
+
   it('shares a point and a clock across columns while keeping map gaps independent', () => {
     const { panel, find, change, button } = setup();
     const view = { ...initial, index: levels as unknown as WarmingLevels, picked: true };
@@ -106,6 +151,8 @@ describe('Climate futures panel', () => {
       compare: 'SSP5-8.5' as const,
     };
     panel.update({ ...view, selection });
+    expect(find('.annual-map')?.textContent).toContain('Annual warming at 1.5°C');
+    expect(find('.annual-map')?.textContent).toContain('24°S 134°E · 1° grid · ≈111 × 102 km');
     const table = find('.plan-compare table');
     const column = (n: number) =>
       [...(table?.querySelectorAll('tbody td:nth-child(' + String(n) + ') strong') ?? [])].map(
@@ -121,6 +168,7 @@ describe('Climate futures panel', () => {
     panel.update({ ...view, selection: { ...selection, year: 2065 } });
     expect(table?.textContent).toContain('No 3°C map');
     panel.update({ ...view, selection: { ...selection, year: 2030 } });
+    expect(find('.annual-map')?.textContent).toContain('Local maps start');
     expect(column(2).slice(0, 2)).toEqual(['—', '—']);
     expect(column(3).slice(0, 2)).toEqual(['1.5°C', '+1.8°C']);
     find('tbody button')?.click();
@@ -203,6 +251,9 @@ describe('Climate futures panel', () => {
     expect(find('.climate-place')?.textContent).toContain('near 0° 0°');
     panel.update({ ...initial, point: { latitude: 60, longitude: -120 } });
     expect(find('.climate-place')?.textContent).toContain('near 60°N 120°W');
+    expect(find('.climate-guide')?.textContent).toContain('≈111 × 56 km');
+    panel.update({ ...initial, point: { latitude: -90, longitude: 180 } });
+    expect(find('.climate-guide')?.textContent).toContain('half cell at the pole');
     panel.update(null);
     expect(find('.climate-panel')?.hidden).toBe(true);
     panel.dispose?.();
