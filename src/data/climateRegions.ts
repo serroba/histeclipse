@@ -20,3 +20,35 @@ export const ClimateRegionsSchema = v.strictObject({
   source: v.pipe(v.string(), v.url()),
   regions: v.pipe(v.array(area), v.length(58)),
 });
+
+const count = v.pipe(v.number(), v.integer(), v.minValue(0));
+const value = v.pipe(v.number(), v.finite());
+const spread = v.strictTuple([
+  column('median', value),
+  column('p10', value),
+  column('p90', value),
+  column('increasing', count),
+  column('decreasing', count),
+  column('models', v.pipe(v.number(), v.integer(), v.minValue(2))),
+]);
+
+export const RegionalSeriesSchema = v.strictObject({
+  schemaVersion: v.literal(1),
+  ...HEADER,
+  source: v.pipe(v.string(), v.url()),
+  region: area.entries.id,
+  baseline: v.literal('1995–2014'),
+  units: v.strictObject({ temperature: v.literal('°C'), precipitation: v.literal('mm') }),
+  rows: v.pipe(
+    v.array(
+      v.strictObject({
+        scenario: v.picklist(['SSP1-2.6', 'SSP2-4.5', 'SSP3-7.0', 'SSP5-8.5']),
+        start: v.picklist([2021, 2041, 2081]),
+        season: v.picklist(['Annual', 'Dec–Feb', 'Mar–May', 'Jun–Aug', 'Sep–Nov']),
+        temperature: v.nullable(spread),
+        precipitation: v.nullable(spread),
+      }),
+    ),
+    v.length(60),
+  ),
+});

@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "lines": 1,
+  "shape": {
+    "type": "object",
+    "properties": {
+      "sources": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "minItems": 1
+      },
+      "credit": {
+        "type": "string",
+        "minLength": 1
+      },
+      "licence": {
+        "type": "string",
+        "minLength": 1
+      },
+      "accessed": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+      },
+      "changes": {
+        "type": "string",
+        "minLength": 1
+      },
+      "source": {
+        "type": "string",
+        "format": "uri"
+      },
+      "region": {
+        "type": "string",
+        "pattern": "^[A-Z]{2,4}$"
+      },
+      "baseline": {
+        "const": "1995–2014"
+      },
+      "units": {
+        "type": "object",
+        "properties": {
+          "temperature": {
+            "const": "°C"
+          },
+          "precipitation": {
+            "const": "mm"
+          }
+        },
+        "required": [
+          "temperature",
+          "precipitation"
+        ],
+        "additionalProperties": false
+      },
+      "rows": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "scenario": {
+              "enum": [
+                "SSP1-2.6",
+                "SSP2-4.5",
+                "SSP3-7.0",
+                "SSP5-8.5"
+              ],
+              "type": "string"
+            },
+            "start": {
+              "enum": [
+                2021,
+                2041,
+                2081
+              ],
+              "type": "number"
+            },
+            "season": {
+              "enum": [
+                "Annual",
+                "Dec–Feb",
+                "Mar–May",
+                "Jun–Aug",
+                "Sep–Nov"
+              ],
+              "type": "string"
+            },
+            "temperature": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": 2
+                    }
+                  ],
+                  "minItems": 6,
+                  "additionalItems": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "precipitation": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": 2
+                    }
+                  ],
+                  "minItems": 6,
+                  "additionalItems": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "scenario",
+            "start",
+            "season",
+            "temperature",
+            "precipitation"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 60,
+        "maxItems": 60
+      }
+    },
+    "required": [
+      "schemaVersion",
+      "sources",
+      "credit",
+      "licence",
+      "accessed",
+      "changes",
+      "source",
+      "region",
+      "baseline",
+      "units",
+      "rows"
+    ],
+    "additionalProperties": false
+  }
+}

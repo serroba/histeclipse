@@ -946,6 +946,17 @@
       ]
     },
     {
+      "id": "regional-series",
+      "title": "Regional temperature and precipitation changes",
+      "schema": "regional-series.schema.json",
+      "pattern": "climate-regions/series/<region>.json",
+      "sample": [
+        "climate-regions/series/EAU.json",
+        "climate-regions/series/NEU.json",
+        "climate-regions/series/SAH.json"
+      ]
+    },
+    {
       "id": "rocks",
       "title": "Rocks at Earth’s surface and their ages",
       "schema": "rocks.schema.json",

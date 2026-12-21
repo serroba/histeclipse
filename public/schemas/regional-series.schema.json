@@ -1,0 +1,208 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Regional temperature and precipitation changes",
+  "description": "Annual and seasonal CMIP6 changes from 1995–2014 for one IPCC Atlas region, with model spread, direction counts and paired sample size.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "format": "uri"
+    },
+    "region": {
+      "type": "string",
+      "pattern": "^[A-Z]{2,4}$"
+    },
+    "baseline": {
+      "const": "1995–2014"
+    },
+    "units": {
+      "type": "object",
+      "properties": {
+        "temperature": {
+          "const": "°C"
+        },
+        "precipitation": {
+          "const": "mm"
+        }
+      },
+      "required": [
+        "temperature",
+        "precipitation"
+      ],
+      "additionalProperties": false
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "scenario": {
+            "enum": [
+              "SSP1-2.6",
+              "SSP2-4.5",
+              "SSP3-7.0",
+              "SSP5-8.5"
+            ],
+            "type": "string"
+          },
+          "start": {
+            "enum": [
+              2021,
+              2041,
+              2081
+            ],
+            "type": "number"
+          },
+          "season": {
+            "enum": [
+              "Annual",
+              "Dec–Feb",
+              "Mar–May",
+              "Jun–Aug",
+              "Sep–Nov"
+            ],
+            "type": "string"
+          },
+          "temperature": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": [
+                  {
+                    "type": "number",
+                    "title": "median"
+                  },
+                  {
+                    "type": "number",
+                    "title": "p10"
+                  },
+                  {
+                    "type": "number",
+                    "title": "p90"
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "title": "increasing"
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "title": "decreasing"
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 2,
+                    "title": "models"
+                  }
+                ],
+                "minItems": 6,
+                "additionalItems": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "precipitation": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": [
+                  {
+                    "type": "number",
+                    "title": "median"
+                  },
+                  {
+                    "type": "number",
+                    "title": "p10"
+                  },
+                  {
+                    "type": "number",
+                    "title": "p90"
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "title": "increasing"
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "title": "decreasing"
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 2,
+                    "title": "models"
+                  }
+                ],
+                "minItems": 6,
+                "additionalItems": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "scenario",
+          "start",
+          "season",
+          "temperature",
+          "precipitation"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 60,
+      "maxItems": 60
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "source",
+    "region",
+    "baseline",
+    "units",
+    "rows"
+  ],
+  "additionalProperties": false
+}
