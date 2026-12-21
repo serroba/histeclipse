@@ -14,11 +14,14 @@ import { Vector3 } from 'three';
 import {
   boxPoint,
   cellBox,
+  chunkCounts,
+  DESI,
   LEVELS,
   loadTile,
   loadTileIndex,
   type Chunk,
   type TileIndex,
+  type TileSet,
 } from '../../data/skyTiles';
 import type { Projection } from '../../globe/galaxyProjection';
 import type { Fetch } from '../../util/fetchJson';
@@ -40,6 +43,8 @@ interface Tile {
   readonly key: string;
   readonly level: number;
   readonly chunk: Chunk;
+  /** The release that holds its file, if not the pinned one. */
+  readonly home: string | undefined;
   readonly points: number;
   readonly centre: Vector3;
   readonly radius: number;
@@ -95,7 +100,7 @@ export interface TileField {
   update(view: Projection, rangeMly: number, now: number, overviewOnly?: boolean): boolean;
   /** A tile's opacity now, 0 to 1. */
   opacity(key: string, now: number): number;
-  /** Every target in DESI's four catalogues, once level 0's index is read. */
+  /** Level 0's count for each of the set's kinds, once its index is read. */
   readonly totals: readonly number[] | undefined;
   /** Whether level 0 failed to load, to offer a retry. */
   readonly failed: boolean;
@@ -103,14 +108,16 @@ export interface TileField {
   dispose(): void;
 }
 
-function newTile(level: number, chunk: Chunk): Tile {
-  const [cell, ...counts] = chunk;
+function newTile(set: TileSet, level: number, chunk: Chunk, home: string | undefined): Tile {
+  const cell = chunk[0];
   const { centre, radius } = bounds(level, cell);
   return {
-    key: String(level) + '/' + String(cell),
+    // DESI's keys are bare, as before the second set; another set's start with its id.
+    key: (set === DESI ? '' : set.id + '/') + String(level) + '/' + String(cell),
     level,
     chunk,
-    points: (counts.slice(0, 4) as number[]).reduce((s, c) => s + c, 0),
+    home,
+    points: chunkCounts(chunk, set).reduce((s, c) => s + c, 0),
     centre,
     radius,
     state: 'idle',
@@ -152,6 +159,7 @@ function fading(tile: Tile, now: number): boolean {
 /** Each level's index, read once on demand; its tiles join `tiles` as it arrives. */
 function indexReader(
   fetchJson: Fetch,
+  set: TileSet,
   tiles: Map<string, Tile>,
   invalidate: () => void,
   disposed: () => boolean,
@@ -161,11 +169,11 @@ function indexReader(
   return {
     read(level: number) {
       if (states[level] !== undefined) return;
-      states[level] = loadTileIndex(fetchJson, level).then(
+      states[level] = loadTileIndex(fetchJson, level, set).then(
         (index: TileIndex) => {
           if (disposed()) return;
           for (const chunk of index.chunks) {
-            const tile = newTile(level, chunk);
+            const tile = newTile(set, level, chunk, index.release);
             tiles.set(tile.key, tile);
           }
           if (level === 0) totals = [...index.totals];
@@ -194,7 +202,8 @@ function indexReader(
 
 /**
  * Frees unwanted finer tiles, least recently wanted first, until `room` more points fit the
- * budget beside those held and on their way.
+ * budget beside those this field holds and has on their way. Only this field's own tiles count:
+ * the points layer is shared, and another field's points must not starve this one.
  */
 function makeRoom(
   tiles: Iterable<Tile>,
@@ -203,27 +212,33 @@ function makeRoom(
   budget: number,
   now: number,
 ): boolean {
-  const fits = () => points.count + room <= budget;
-  const spare = [...tiles]
+  const all = [...tiles];
+  let held = all.reduce((sum, t) => sum + (t.state === 'ready' ? t.points : 0), 0);
+  const fits = () => held + room <= budget;
+  const spare = all
     .filter((t) => t.state === 'ready' && t.level > 0 && t.wantedAt < now)
     .sort((a, b) => a.wantedAt - b.wantedAt);
   for (const tile of spare) {
     if (fits()) break;
     points.drop(tile.key);
+    held -= tile.points;
     tile.state = 'idle';
     tile.readyAt = -1;
   }
   return fits();
 }
 
+/** A tile set's field, holding at most `share` of the device's point budget. */
 export function tileField(
   fetchJson: Fetch,
   points: GalaxyPoints,
   invalidate: () => void,
+  set: TileSet = DESI,
+  share = 1,
 ): TileField {
   const tiles = new Map<string, Tile>();
   let disposed = false;
-  const indices = indexReader(fetchJson, tiles, invalidate, () => disposed);
+  const indices = indexReader(fetchJson, set, tiles, invalidate, () => disposed);
   let inFlight = 0;
   let arriving = 0; // points of tiles on their way, already counted against the budget
 
@@ -237,7 +252,7 @@ export function tileField(
     tile.state = 'loading';
     inFlight++;
     arriving += tile.points;
-    loadTile(fetchJson, tile.level, tile.chunk).then(
+    loadTile(fetchJson, tile.level, tile.chunk, set, tile.home).then(
       (cloud) => {
         if (!settled(tile)) return;
         points.put(tile.key, cloud);
@@ -254,7 +269,7 @@ export function tileField(
     update(view, rangeMly, now, overviewOnly = false) {
       if (rangeMly < TILES_FROM_MLY) return false;
       indices.read(0);
-      const budget = pointBudget(view.width);
+      const budget = pointBudget(view.width) * share;
       const levels = overviewOnly ? 1 : LEVELS;
       const wanted = choose(tiles.values(), view, rangeMly, now, levels);
       for (const tile of wanted) if (tile.level + 1 < levels) indices.read(tile.level + 1);
@@ -276,7 +291,8 @@ export function tileField(
       return indices.totals;
     },
     get failed() {
-      return indices.failed || tiles.get('0/0')?.state === 'failed';
+      const first = [...tiles.values()].find((tile) => tile.level === 0);
+      return indices.failed || first?.state === 'failed';
     },
     retry() {
       indices.retry();

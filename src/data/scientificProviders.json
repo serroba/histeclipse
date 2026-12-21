@@ -1,8 +1,8 @@
 {
   "universe": {
     "root": "https://serroba.github.io/histeclipse-universe/",
-    "release": "1.4.0",
-    "manifestSha256": "764ffee9617bacdd05b52b281c44a76dca5388c136a740d6c2c7e0f072b2ca31",
+    "release": "1.5.0",
+    "manifestSha256": "34e5e312b59db68e53c206bfa989e9a477b52be7815d242ffad176f396b364ad",
     "sources": [
       "schmidt1963Quasar",
       "swinbank2010Galaxy",
@@ -21,7 +21,8 @@
       "hogg1999Distances",
       "planck2018Cosmology",
       "desiDR1",
-      "hecateV2"
+      "hecateV2",
+      "sixdfgsDR3"
     ]
   },
   "earth": {
@@ -29,5 +30,11 @@
     "release": "1.0.0",
     "manifestSha256": "0b5d6701540a203e52de8d3e33ab03c1ea13b9d9fa5185d4472631358dff23ad",
     "sources": ["huang2025ersst6", "huang2021oisst"]
+  },
+  "currents": {
+    "root": "https://serroba.github.io/histeclipse-earth/",
+    "release": "currents-1.0.0",
+    "manifestSha256": "dd1a66043e3191732a0bc7fa520812efd910f57238d0a44e55e42057be1bc9f5",
+    "sources": ["iapCurrents"]
   }
 }

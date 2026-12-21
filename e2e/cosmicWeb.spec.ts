@@ -96,10 +96,14 @@ test('the observable horizon keeps its scale and distant objects if the survey f
   await expect(guide).toContainText('46.2 billion light-years');
   await expect(page.locator('dialog[open]')).toHaveCount(0);
   await expect(guide.locator('.desi-tiles')).toContainText('DESI galaxies unavailable');
+  await expect(guide.locator('.south-tiles')).toContainText(
+    '6dF Galaxy Survey galaxies unavailable',
+  );
   expect(files.sort()).toEqual([
     'context.json',
     'landmarks.json',
     'manifest.json',
+    'south-0.json',
     'survey.json',
     'tiles-0.json',
   ]);

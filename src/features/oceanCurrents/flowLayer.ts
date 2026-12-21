@@ -140,6 +140,7 @@ export const flowLayer: LayerFactory<Field | null> = (host) => {
   return {
     update(next) {
       host.container.dataset['oceanCurrents'] = next === null ? 'off' : 'on';
+      host.container.dataset['currentBound'] = next === null ? '' : String(next.bound);
       if (next === field) return;
       field = next;
       mesh.visible = next !== null;

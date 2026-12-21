@@ -6,6 +6,10 @@ histeclipse is a non-commercial explorer of the Earth's and the sky's history, b
 
 You do not need to read or write code to help.
 
+### Suggest a feature
+
+[Suggest a feature](https://github.com/serroba/histeclipse/issues/new?template=feature.yml) by telling us what you'd like to do and why. If you know a paper, dataset or report behind the idea, include a DOI link or official URL and say what it supports. If researchers disagree, links to other interpretations help too. You can start with a question even if you haven't found a source yet.
+
 ### Correct a date, a place or a claim
 
 Open an issue with the form **A date, place or claim is wrong**. A good correction says:
@@ -33,7 +37,7 @@ These rules decide what goes on the site, and how:
 - **What is computed is kept apart from what is interpreted.** Positions of the Sun and Moon are computed; which eclipse a record means, or when a kingdom fell, is sourced and attributed.
 - **Contested topics carry more evidence, not less.** On human origins (finds, species, routes, interbreeding), each claim rests on several independent peer-reviewed studies, with the evidence against it beside them, each checked against at least its abstract.
 - **Nothing is shown uncited.** A sentence without a source is dropped, not guessed.
-- **The site is non-commercial.** Where a licence is in doubt, its data is treated as for non-commercial use, with credit.
+- **The site is non-commercial.** Check the exact product, revision, period and redistribution terms before publishing a dataset or derived images. Non-commercial use and credit alone do not establish permission. See the [IAP review](docs/scientific-providers.md#iap-redistribution-review).
 
 ### Using the data
 

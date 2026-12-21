@@ -17,14 +17,10 @@ afterEach(() => {
 
 const chunk = (cell: number, n: number): Chunk => [cell, n, 0, 0, 0, 'a'.repeat(64)];
 function index(level: number, chunks: Chunk[]): TileIndex {
-  const total = chunks.reduce((sum, c) => sum + c[1], 0);
+  const total = chunks.reduce((sum, c) => sum + Number(c[1]), 0);
   return {
-    schemaVersion: 1,
-    sources: ['desiDR1'],
     level,
-    divisor: ([256, 64, 16, 4, 1] as const)[level] ?? 1,
     kinds: ['BGS_BRIGHT', 'LRG', 'ELG_LOPnotqso', 'QSO'],
-    encoding: { ra: [0, 360], sinDec: [-1, 1], lnZ: [Math.log(0.01), Math.log(3.5)] },
     totals: [total, 0, 0, 0],
     chunks,
   };
@@ -35,13 +31,14 @@ function setup(width = 1000, levelOne = [chunk(0, 100), chunk(4, 100)]) {
   vi.mocked(loadTileIndex).mockImplementation((_, level) =>
     Promise.resolve(index(level, level === 0 ? [chunk(0, 10)] : level === 1 ? levelOne : [])),
   );
-  vi.mocked(loadTile).mockImplementation((_, __, [, n]) =>
-    Promise.resolve({
+  vi.mocked(loadTile).mockImplementation((_, __, [, count]) => {
+    const n = Number(count);
+    return Promise.resolve({
       positions: new Float32Array(3 * n),
       distances: new Float32Array(n),
       kinds: new Uint8Array(n),
-    }),
-  );
+    });
+  });
   const held = new Map<string, number>();
   const drop = vi.fn((key: string) => {
     held.delete(key);
@@ -163,6 +160,17 @@ it('fetches a level whole or not at all, freeing the least recently wanted to ma
   expect(field.opacity(kept[0] ?? '', 1500)).toBe(0);
   expect(['1/4', '1/5', '1/6', '1/7'].map((key) => field.opacity(key, 1500))).toEqual([1, 1, 1, 1]);
   expect(points.count).toBeLessThanOrEqual(300_000);
+});
+
+it('counts only its own points against its share, however many another field holds', async () => {
+  const { field, held, view } = setup(1000, [chunk(0, 100), chunk(1, 100)]);
+  // Another survey's field has filled the shared layer far past this one's budget.
+  held.set('south/0/0', 5_000_000);
+  for (const now of [0, 10, 20]) {
+    field.update(view, 20000, now);
+    await settle();
+  }
+  expect([...held.keys()].sort()).toEqual(['0/0', '1/0', '1/1', 'south/0/0']);
 });
 
 it('offers a retry when level 0 fails, and drops late answers after disposal', async () => {

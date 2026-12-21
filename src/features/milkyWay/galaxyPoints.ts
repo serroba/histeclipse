@@ -24,8 +24,9 @@ import type { Projection } from '../../globe/galaxyProjection';
 import type { LayerHost } from '../../globe/layerHost';
 
 /** sRGB colour per population, in the order of `KINDS` in data/skyTiles: bright galaxies,
- * luminous red galaxies, star-forming galaxies, quasars. HECATE's nearby galaxies are kind 0. */
-const COLOURS = [0x87bedf, 0xe8a18d, 0x8fd3b6, 0xbc9af5] as const;
+ * luminous red galaxies, star-forming galaxies, quasars; then the 6dF Galaxy Survey's southern
+ * galaxies (#1937). HECATE's nearby galaxies are kind 0. */
+const COLOURS = [0x87bedf, 0xe8a18d, 0x8fd3b6, 0xbc9af5, 0xe6cf86] as const;
 /** One point's opacity alone; where points overlap their light adds. */
 const OPACITY = 0.45;
 /** Beyond this range the same points crowd into less of the screen: each is dimmed as the square
@@ -44,7 +45,7 @@ attribute float kind;
 uniform float range;
 uniform float shell;
 uniform float pointSize;
-uniform vec3 colours[4];
+uniform vec3 colours[5];
 varying float weight;
 varying vec3 colour;
 void main() {

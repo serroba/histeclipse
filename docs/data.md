@@ -11,7 +11,9 @@ Everything the site draws comes from files you can fetch yourself, from any orig
 
 For `enso-ersst` and `enso-sst`, the local `index.json` describes the grid. The catalogue's `imageManifest` links to [Histeclipse Earth](https://serroba.github.io/histeclipse-earth/). Read the index named for the series and decade (for example, `enso-sst-1990`). Match the month to a row of `[YYYY-MM, bytes, sha256]`. The image is at `releases/objects/<sha256>.png` under the Earth site. The monthly filenames in the header identify the source frames. Local file counts exclude these external images.
 
-Credit the sources each file names, not this site.
+For `ocean-currents`, follow the entry’s own `imageManifest`. Use `ocean-currents-surface-2010` or `ocean-currents-1500m-2010` for January 2010, for example. Resolve the month and PNG as above. The local header gives each depth’s velocity scale. Credit [Cheng Lijing and CODC](https://msdc.qdio.ac.cn/data/metadata-special-detail?id=1530625175370862593), link [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and describe your changes.
+
+Credit the sources each file names.
 
 ## Citing
 
@@ -20,7 +22,7 @@ Credit the sources each file names, not this site.
 
 ## Linked, not bundled
 
-The site only redistributes data whose licence allows it. Where a source states no licence, the site links to it and cites it, but it serves none of its data and draws nothing from it. Such a source is marked "Linked only, not bundled" in its `licence` in the registry ([`src/sources/sources.json`](../src/sources/sources.json)).
+Check redistribution rights before adding files. The existing IAP temperature maps remain in the viewer pending [clarification](scientific-providers.md#iap-redistribution-review). Their catalogue entry directs readers to the source. A source used only as a link is marked "Linked only, not bundled" in its `licence` in the registry ([`src/sources/sources.json`](../src/sources/sources.json)).
 
 | Source                                                       | Why it is only linked                                                                                                                                                                                           | Linked from                       | What would change it                                                                     |
 | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------- |

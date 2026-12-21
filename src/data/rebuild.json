@@ -813,7 +813,7 @@
     "histeclipse-pipeline ocean-currents": {
       "what": "write the ocean's currents near the surface and at 1,500 m each month since 1940 (IAP)",
       "writes": ["public/data/ocean-currents"],
-      "fetches": ["doi.org", "www.ocean.iap.ac.cn"]
+      "fetches": ["cstr.cn", "doi.org", "msdc.qdio.ac.cn", "www.ocean.iap.ac.cn"]
     },
     "histeclipse-pipeline ocean-deep": {
       "what": "write the deep ocean's temperature at 2,000-5,000 m each year since 1940 (IAP v4.2)",

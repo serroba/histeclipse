@@ -10,6 +10,7 @@ import { distantNames } from './distantNames';
 import { localCloud } from './galaxyField';
 import type { GalaxyPoints } from './galaxyPoints';
 import { observable } from './observable';
+import { SOUTH } from '../../data/skyTiles';
 import { TILES_FROM_MLY, tileField, type TileField } from './tileField';
 
 type Pen = CanvasRenderingContext2D;
@@ -19,6 +20,7 @@ function guide() {
   const status = element('p', { role: 'status' });
   const distant = element('div');
   const deep = element('p', { class: 'desi-tiles' });
+  const south = element('p', { class: 'south-tiles' });
   const title = element('summary', {}, wide);
   const detail = element(
     'details',
@@ -32,6 +34,7 @@ function guide() {
     ),
     status,
     deep,
+    south,
     element(
       'p',
       {},
@@ -43,7 +46,7 @@ function guide() {
         ' billion light-years from Earth today. The universe expanded during the light’s journey. The rings measure distance today. The outer ring marks the limit of signals that could have reached us so far.',
     ),
     citedParagraph(
-      'Nearby galaxies are a sample of [HECATEv2](hecateV2), placed by catalogue distance. The rest are every target in four [DESI DR1](desiDR1) catalogues, placed by redshift. Both are CC BY 4.0. Local motions shift redshifts too, so clusters look stretched along the line of sight.',
+      'Nearby galaxies are a sample of [HECATEv2](hecateV2), placed by catalogue distance. The rest are every target in four [DESI DR1](desiDR1) catalogues and, in the southern sky, the [6dF Galaxy Survey](sixdfgsDR3), placed by redshift. HECATEv2 and DESI are CC BY 4.0; the 6dF Galaxy Survey states no licence and is credited to its papers. Local motions shift redshifts too, so clusters look stretched along the line of sight.',
     ),
     element(
       'a',
@@ -55,7 +58,7 @@ function guide() {
       'DESI acknowledgements, selection and limits ↗',
     ),
   );
-  return { detail, title, status, deep, distant };
+  return { detail, title, status, deep, south, distant };
 }
 
 /** Start once on reaching a layer, share the result across zoom reversals
@@ -126,35 +129,100 @@ function reach(distance: number) {
   return { range, here: range >= 1.6 };
 }
 
-function coverageTitle(isolated: boolean, missing: boolean, desiMissing: boolean) {
+/** The 6dF Galaxy Survey's level 0 holds 1 in 256 of its galaxies, as DESI's does. */
+function southDescription(level0: readonly number[]) {
+  const thousands = (level0.reduce((sum, n) => sum + n, 0) * 256) / 1000;
+  return (
+    'In the southern sky, which DESI hardly reaches, about ' +
+    String(Math.round(thousands / 5) * 5) +
+    ',000 yellow galaxies from the 6dF Galaxy Survey, mostly within 1.4 billion light-years. It looked only more than 10° from the Milky Way’s plane, so the band of the Milky Way stays empty. A galaxy both surveys measured is drawn once, as DESI’s.'
+  );
+}
+
+function coverageTitle(isolated: boolean, missing: boolean, desiMissing: string | null) {
   if (isolated) return 'One survey region';
   if (missing) return 'Nearby galaxies unavailable';
-  if (desiMissing) return 'DESI galaxies unavailable';
+  if (desiMissing !== null) return desiMissing + ' galaxies unavailable';
   return wide;
 }
 
-/** The note on DESI's galaxies: their count once known, or a retry after an outage. Returns
- * whether they are unavailable. */
-function desiNote(deep: HTMLElement, tiles: TileField, fetchJson: Fetch, invalidate: () => void) {
+/** The note on a survey's tiled galaxies: their count once known, or a retry after an outage.
+ * Returns whether they are unavailable. */
+function tilesNote(
+  note: HTMLElement,
+  tiles: TileField,
+  survey: string,
+  describe: (level0: readonly number[]) => string,
+  fetchJson: Fetch,
+  invalidate: () => void,
+) {
   let described = false;
   return () => {
     if (tiles.failed) {
-      const retry = element('button', { type: 'button' }, 'Retry DESI galaxies');
+      const retry = element('button', { type: 'button' }, 'Retry ' + survey + ' galaxies');
       retry.onclick = () => {
         retryUniverse(fetchJson);
         tiles.retry();
-        deep.replaceChildren('Loading DESI galaxies…');
+        note.replaceChildren('Loading ' + survey + ' galaxies…');
         described = false;
         invalidate();
       };
-      if (!deep.querySelector('button')) deep.replaceChildren('DESI galaxies unavailable. ', retry);
+      if (!note.querySelector('button'))
+        note.replaceChildren(survey + ' galaxies unavailable. ', retry);
       return true;
     }
     if (!described && tiles.totals) {
-      deep.textContent = tilesDescription(tiles.totals);
+      note.textContent = describe(tiles.totals);
       described = true;
     }
     return false;
+  };
+}
+
+/** DESI's tiles and the 6dF Galaxy Survey's, each with its note: fetched and faded together. */
+function surveys(
+  deep: HTMLElement,
+  south: HTMLElement,
+  fetchJson: Fetch,
+  points: GalaxyPoints,
+  invalidate: () => void,
+) {
+  // DESI keeps the device's whole budget, as before the south was filled. 6dFGS has about
+  // 1 point for every 86 of DESI's: an eighth more holds all of it on a computer, and its
+  // coarser levels on a phone.
+  const desi = tileField(fetchJson, points, invalidate);
+  const sixdf = tileField(fetchJson, points, invalidate, SOUTH, 1 / 8);
+  const desiNote = tilesNote(deep, desi, 'DESI', tilesDescription, fetchJson, invalidate);
+  const southNote = tilesNote(
+    south,
+    sixdf,
+    '6dF Galaxy Survey',
+    southDescription,
+    fetchJson,
+    invalidate,
+  );
+  return {
+    /** Whether either field is still fading: both update every frame, never one alone. */
+    update(view: Projection, range: number, now: number, overviewOnly: boolean) {
+      const fadingDesi = desi.update(view, range, now, overviewOnly);
+      return sixdf.update(view, range, now, overviewOnly) || fadingDesi;
+    },
+    opacity(key: string, now: number) {
+      return key.startsWith(SOUTH.id + '/') ? sixdf.opacity(key, now) : desi.opacity(key, now);
+    },
+    /** Describes both, returning the survey whose galaxies are unavailable, if any. */
+    describe(): string | null {
+      if (deep.hidden !== false) return null;
+      // Both notes, always: each shows its own count or retry.
+      const desiMissing = desiNote();
+      const southMissing = southNote();
+      if (desiMissing) return 'DESI';
+      return southMissing ? '6dF Galaxy Survey' : null;
+    },
+    dispose() {
+      desi.dispose();
+      sixdf.dispose();
+    },
   };
 }
 
@@ -168,7 +236,7 @@ interface Coverage {
     ageGyr?: number,
     selected?: string,
   ): void;
-  /** Draws the galaxies on the GPU, choosing DESI's tiles: on every frame, as the globe redraws
+  /** Draws the galaxies on the GPU, choosing both surveys' tiles on every frame as the globe redraws
    * under them. `formed`, 0 to 1, fades the points with the universe's clock (#1950). */
   paint(
     view: Projection,
@@ -188,7 +256,7 @@ export function skyCoverage(
   points: GalaxyPoints,
   requestFrame: () => void,
 ): Coverage {
-  const { detail, title, status, deep, distant } = guide();
+  const { detail, title, status, deep, south, distant } = guide();
   notes.append(detail);
   const pins = element('div', { class: 'distant-pins' });
   root.append(pins);
@@ -204,12 +272,11 @@ export function skyCoverage(
     },
     invalidate,
   );
-  // Keep the same DESI sample through the journey. While pulling back,
+  // Keep both surveys at their overview level through the journey. While pulling back,
   // finer tiles would arrive after the camera had already passed them.
   const story = root.ownerDocument.querySelector<HTMLDialogElement>('.cosmic-story');
   story?.addEventListener('close', invalidate);
-  const tiles = tileField(fetchJson, points, invalidate);
-  const describeTiles = desiNote(deep, tiles, fetchJson, invalidate);
+  const tiles = surveys(deep, south, fetchJson, points, invalidate);
   const names = deferred(
     fetchJson,
     distant,
@@ -241,9 +308,9 @@ export function skyCoverage(
       observable(ctx, view, range);
       const missing = local.show(!isolated);
       deep.hidden = isolated || range < TILES_FROM_MLY;
-      const desiMissing = !deep.hidden && describeTiles();
+      south.hidden = deep.hidden;
       names.show(landmarks);
-      const summary = coverageTitle(isolated, missing, desiMissing);
+      const summary = coverageTitle(isolated, missing, tiles.describe());
       if (title.textContent !== summary) title.textContent = summary;
       if (landmarks) labels?.(view, range, ageGyr, selected);
     },

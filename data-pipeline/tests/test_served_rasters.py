@@ -95,19 +95,26 @@ def _pattern(files: str, entry: Entry) -> re.Pattern[str]:
 
 def _images(folder: Path) -> dict[str, Path]:
     local = {path.relative_to(folder).as_posix(): path for path in folder.rglob("*.png")}
-    if folder.name not in {"enso-sst", "enso-ersst"}:
+    if folder.name not in {"enso-sst", "enso-ersst", "ocean-currents"}:
         return local
     # Earth verifies the full release. Decode the pinned browser samples offline here.
     assert not local
-    fixtures = DATA.parents[1] / "e2e/fixtures/earth"
+    currents = folder.name == "ocean-currents"
+    fixtures = DATA.parents[1] / "e2e/fixtures" / ("currents" if currents else "earth")
     images: dict[str, Path] = {}
     for decade in fixtures.glob(f"{folder.name}-*.json"):
+        # Reconstruct the header's logical paths so both depth scales get decoded.
+        prefix = ""
+        if currents:
+            depth = decade.stem.removeprefix("ocean-currents-").rsplit("-", 1)[0]
+            assert depth in {"surface", "1500m"}
+            prefix = f"{depth}/"
         for month, size, digest in cast("list[tuple[str, int, str]]", _load(decade)["months"]):
             png = fixtures / f"{digest}.png"
             if png.is_file():
                 assert png.stat().st_size == size
                 assert hashlib.sha256(png.read_bytes()).hexdigest() == digest
-                images[f"{month}.png"] = png
+                images[f"{prefix}{month}.png"] = png
     return images
 
 

@@ -1,6 +1,10 @@
 /**
- * DESI DR1's clustering targets in evenly thinned levels of sky tiles (#1936), from the universe
- * provider's release 1.3.0. Level 0 holds 1/256 of every tracer, each finer level the next share
+ * Galaxies in evenly thinned levels of sky tiles: DESI DR1's clustering targets (#1936), from the
+ * universe provider's release 1.3.0, and the 6dF Galaxy Survey's southern sky (#1937), from 1.5.0,
+ * each a tile set of its own in the same levels and encoding. A set's index may name the earlier
+ * release that holds its tile files, which it pins by SHA-256.
+ *
+ * In DESI's set: Level 0 holds 1/256 of every tracer, each finer level the next share
  * down to all of them, picked by a fixed hash of the TARGETID: the same fraction of DESI wherever
  * the camera looks. Level L is cut into an octree of depth L over right ascension, sin(dec) and
  * ln(z), so a view fetches finer tiles only where it is close.
@@ -15,28 +19,50 @@ import { openUniverse } from './scientificSources';
 
 export const LEVELS = 5;
 export const KINDS = ['BGS_BRIGHT', 'LRG', 'ELG_LOPnotqso', 'QSO'] as const;
+
+/** A survey's tiles: their folder and index names, populations and source. */
+export interface TileSet {
+  /** The index is `<id>-<level>.json`, the tiles `<id>/<level>/<cell>.bin`. */
+  readonly id: 'tiles' | 'south';
+  readonly kinds: readonly string[];
+  readonly source: string;
+  /** The first of its kinds among the points' colours. */
+  readonly firstKind: number;
+}
+export const DESI: TileSet = { id: 'tiles', kinds: KINDS, source: 'desiDR1', firstKind: 0 };
+export const SOUTH: TileSet = {
+  id: 'south',
+  kinds: ['6dFGS'],
+  source: 'sixdfgsDR3',
+  firstKind: KINDS.length,
+};
 const DIVISORS = [256, 64, 16, 4, 1] as const;
 const STEPS = 65535;
 const Z_MIN = 0.01;
 const Z_MAX = 3.5;
 
 const count = v.pipe(v.number(), v.integer(), v.minValue(0));
-const chunk = v.strictTuple([
-  v.pipe(v.number(), v.integer(), v.minValue(0)),
-  count,
-  count,
-  count,
-  count,
-  v.pipe(v.string(), v.regex(/^[0-9a-f]{64}$/)),
-]);
-function index(level: number) {
+const cellNumber = v.pipe(v.number(), v.integer(), v.minValue(0));
+const digest = v.pipe(v.string(), v.regex(/^[0-9a-f]{64}$/));
+
+/** A tile: its cell, a count for each of the set's kinds, and its SHA-256. */
+export type Chunk = readonly [number, ...(number | string)[]];
+
+function chunkOf(set: TileSet) {
+  return v.pipe(
+    v.strictTuple([cellNumber, ...set.kinds.map(() => count), digest]),
+    v.transform((tuple): Chunk => tuple),
+  );
+}
+
+function index(level: number, set: TileSet) {
   return v.pipe(
     v.strictObject({
       schemaVersion: v.literal(1),
-      sources: v.strictTuple([v.literal('desiDR1')]),
+      sources: v.strictTuple([v.literal(set.source)]),
       level: v.literal(level),
       divisor: v.literal(DIVISORS[level] ?? 0),
-      kinds: v.strictTuple(KINDS.map((kind) => v.literal(kind))),
+      kinds: v.strictTuple(set.kinds.map((kind) => v.literal(kind))),
       // The client decodes with its own constants: any other encoding is refused.
       encoding: v.strictObject({
         ra: v.strictTuple([v.literal(0), v.literal(360)]),
@@ -49,8 +75,10 @@ function index(level: number) {
           ),
         ),
       }),
-      totals: v.strictTuple([count, count, count, count]),
-      chunks: v.pipe(v.array(chunk), v.maxLength(8 ** level)),
+      totals: v.strictTuple(set.kinds.map(() => count)),
+      chunks: v.pipe(v.array(chunkOf(set)), v.maxLength(8 ** level)),
+      /** The earlier release whose files these are, if not this one's. */
+      release: v.optional(v.pipe(v.string(), v.regex(/^\d{1,3}\.\d{1,3}\.\d{1,3}$/))),
     }),
     v.check(({ chunks }) =>
       chunks.every(
@@ -59,11 +87,32 @@ function index(level: number) {
     ),
   );
 }
-export type TileIndex = v.InferOutput<ReturnType<typeof index>>;
-export type Chunk = TileIndex['chunks'][number];
 
-export function loadTileIndex(fetchJson: Fetch, level: number): Promise<TileIndex> {
-  return openUniverse(fetchJson).then((read) => read('tiles-' + String(level), index(level)));
+export interface TileIndex {
+  readonly level: number;
+  readonly kinds: readonly string[];
+  readonly totals: readonly number[];
+  readonly chunks: readonly Chunk[];
+  readonly release?: string | undefined;
+}
+
+/** A tile's count for each kind of its set. */
+export function chunkCounts(chunk: Chunk, set: TileSet = DESI): number[] {
+  return chunk.slice(1, 1 + set.kinds.length).map(Number);
+}
+
+function chunkDigest(chunk: Chunk): string {
+  return String(chunk[chunk.length - 1]);
+}
+
+export function loadTileIndex(
+  fetchJson: Fetch,
+  level: number,
+  set: TileSet = DESI,
+): Promise<TileIndex> {
+  return openUniverse(fetchJson).then((read) =>
+    read(set.id + '-' + String(level), index(level, set)),
+  );
 }
 
 /** Points of one tile: positions in millions of light-years from Earth, each one's distance and
@@ -93,8 +142,8 @@ function tables() {
 }
 
 /** Decode a tile's bytes, laid out as the index's counts say. Equatorial axes as `equatorial`. */
-export function decodeTile(bytes: Uint8Array, [, ...rest]: Chunk): TileCloud {
-  const counts = rest.slice(0, KINDS.length) as number[];
+export function decodeTile(bytes: Uint8Array, chunk: Chunk, set: TileSet = DESI): TileCloud {
+  const counts = chunkCounts(chunk, set);
   const total = counts.reduce((sum, n) => sum + n, 0);
   if (bytes.byteLength !== 6 * total) throw new RangeError('Tile size does not match its index');
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -104,7 +153,7 @@ export function decodeTile(bytes: Uint8Array, [, ...rest]: Chunk): TileCloud {
   const kinds = new Uint8Array(total);
   let point = 0;
   counts.forEach((n, kind) => {
-    kinds.fill(kind, point, point + n);
+    kinds.fill(set.firstKind + kind, point, point + n);
     for (let end = point + n; point < end; point++) {
       const ra = (view.getUint16(6 * point, true) / STEPS) * 2 * Math.PI;
       const dec = view.getUint16(6 * point + 2, true);
@@ -119,16 +168,19 @@ export function decodeTile(bytes: Uint8Array, [, ...rest]: Chunk): TileCloud {
   return { positions, distances, kinds };
 }
 
-export async function loadTile(fetchJson: Fetch, level: number, entry: Chunk): Promise<TileCloud> {
-  const [cell, ...rest] = entry;
-  const length = 6 * (rest.slice(0, KINDS.length) as number[]).reduce((s, n) => s + n, 0);
+/** A tile's points, from the release `home` that holds its file if not the pinned one. */
+export async function loadTile(
+  fetchJson: Fetch,
+  level: number,
+  entry: Chunk,
+  set: TileSet = DESI,
+  home?: string,
+): Promise<TileCloud> {
+  const length = 6 * chunkCounts(entry, set).reduce((s, n) => s + n, 0);
   const read = await openUniverse(fetchJson);
-  const bytes = await read.bytes(
-    'tiles/' + String(level) + '/' + String(cell) + '.bin',
-    entry[5],
-    length,
-  );
-  return decodeTile(bytes, entry);
+  const path = set.id + '/' + String(level) + '/' + String(entry[0]) + '.bin';
+  const bytes = await read.bytes(path, chunkDigest(entry), length, home);
+  return decodeTile(bytes, entry, set);
 }
 
 /** The box of a cell at `level` in (RA, sin Dec, ln z), each from 0 to 1. */

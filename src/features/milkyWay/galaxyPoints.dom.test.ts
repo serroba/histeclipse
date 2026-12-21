@@ -100,13 +100,13 @@ it('lights only the past light cone’s shell when given one, and none otherwise
   expect(shader).toContain('distance < shell');
 });
 
-it('colours each population apart, in the order of the tiles’ kinds', () => {
+it('colours each population apart, in the order of the tiles’ kinds, then 6dFGS', () => {
   const { layer, view, drawn } = setup();
   layer.put('local', cloud(1));
   layer.draw(view, 1, 1, () => 1);
   const colours = uniforms(drawn()[0])['colours']?.value as Color[];
   expect(colours.map((c) => c.getHex(LinearSRGBColorSpace))).toEqual([
-    0x87bedf, 0xe8a18d, 0x8fd3b6, 0xbc9af5,
+    0x87bedf, 0xe8a18d, 0x8fd3b6, 0xbc9af5, 0xe6cf86,
   ]);
 });
 

@@ -206,7 +206,7 @@ describe('inpFrames', () => {
 describe('watchLongFrames', () => {
   /** A PerformanceObserver stand-in: `emit` delivers entries to the last one made. */
   function fakeObserver(supported: readonly string[]) {
-    const observing: string[] = [];
+    const observing: { type: string; buffered: boolean }[] = [];
     let deliver: ((entries: readonly unknown[]) => void) | null = null;
     const Observer: ObserverClass = class {
       static readonly supportedEntryTypes = supported;
@@ -215,8 +215,8 @@ describe('watchLongFrames', () => {
           callback({ getEntries: () => entries });
         };
       }
-      observe({ type }: { type: string }): void {
-        observing.push(type);
+      observe(options: { type: string; buffered: boolean }): void {
+        observing.push(options);
       }
     };
     return { Observer, observing, emit: (entries: readonly unknown[]) => deliver?.(entries) };
@@ -226,10 +226,11 @@ describe('watchLongFrames', () => {
     const { frames, sent, tick } = harness();
     const fake = fakeObserver(['event', 'long-animation-frame']);
     expect(watchLongFrames(frames, fake.Observer)).toBe(true);
-    expect(fake.observing).toEqual(['long-animation-frame']);
+    expect(fake.observing).toEqual([{ type: 'long-animation-frame', buffered: true }]);
     fake.emit([frame(0, 300), { name: 'not a frame' }]);
     tick();
     expect(sent).toHaveLength(1);
+    expect(sent[0]?.attributes['app.names.when']).toBe('observer');
   });
 
   it('starts from the page: its origin, its observer, its timers, the globe names, the ledger', () => {

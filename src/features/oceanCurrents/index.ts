@@ -5,6 +5,7 @@
  * western boundary. The depth to pick beside the globe. Loaded with the layer; a month at a time.
  */
 
+import { earthMaps } from '../../data/earthMaps';
 import {
   currentsDepthName,
   currentsFile,
@@ -70,6 +71,8 @@ export const oceanCurrentsFeature = feature({
     const maps = monthlyMaps<OceanCurrents>({
       folder: `${context.base}data/ocean-currents/`,
       index: indexLoad,
+      load: earthMaps(context.fetchJson, 'ocean-currents'),
+      arrived: again,
       file: (index, at) => currentsFile(index, depth, at),
       look: (index) => ({ bound: boundOf(index) }),
       map: 'the ocean currents map',
@@ -112,7 +115,7 @@ export const oceanCurrentsFeature = feature({
         });
       },
       said: () => said,
-      load: () => indexLoad.report(on),
+      load: () => indexLoad.report(on) ?? maps.report(on),
     };
   },
 });

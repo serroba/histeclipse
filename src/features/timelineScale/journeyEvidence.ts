@@ -64,7 +64,7 @@ function sources(m: JourneyMoment) {
       'During the pullback, time stands still at the present. The simulation is 482 million light-years wide. We match its scale to the map for comparison only. The rings measure present distances from Earth. The [Planck-based model](planck2018Cosmology) puts our observable horizon about 46.2 billion light-years away in every direction. It marks the limit of signals that could have reached us so far. Space may continue beyond it.',
     ),
     citedParagraph(
-      'The [Webb images](esaWebbPictures) show measured light. Spectra date [MoM-z14](naidu2026MomZ14) and [JADES-GS-z14-0](schouws2025Jades). The map uses [DESI DR1](desiDR1) and [HECATEv2](hecateV2) positions and model distances. The pullback shows a sample of one in 256 DESI targets. Zooming in on the interactive map brings in more detail. Blank areas can reflect survey coverage.',
+      'The [Webb images](esaWebbPictures) show measured light. Spectra date [MoM-z14](naidu2026MomZ14) and [JADES-GS-z14-0](schouws2025Jades). Nearby galaxies come from [HECATEv2](hecateV2). The pullback samples one in 256 targets from [DESI DR1](desiDR1) and the southern [6dF Galaxy Survey](sixdfgsDR3). Zooming in on the interactive map brings in more detail. Blank areas can reflect survey coverage.',
     ),
     element(
       'p',

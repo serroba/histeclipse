@@ -259,14 +259,15 @@ export function catalogueOf(
           const path = folder ? `${id}/${name}` : name;
           return partOf(name, read(path), contracts.get(path));
         });
+      const pin =
+        id === 'ocean-currents'
+          ? providers.currents
+          : id === 'enso-sst' || id === 'enso-ersst'
+            ? providers.earth
+            : undefined;
       return {
         id,
-        ...(id === 'enso-sst' || id === 'enso-ersst'
-          ? {
-              imageManifest:
-                providers.earth.root + 'releases/' + providers.earth.release + '/manifest.json',
-            }
-          : {}),
+        ...(pin ? { imageManifest: pin.root + 'releases/' + pin.release + '/manifest.json' } : {}),
         path: folder ? `data/${id}/` : `data/${own.length === 1 ? (own[0]?.path ?? id) : id}`,
         reuse: reuseOfAll(parts),
         files: counts,

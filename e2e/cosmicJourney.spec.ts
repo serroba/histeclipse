@@ -82,6 +82,7 @@ test('from the Big Bang through Webb observations to the map today @mobile @acce
   expect(params().has('ageGyr')).toBe(false);
   await button('Sources').click();
   await expect(credits).toContainText('scale to the map for comparison only');
+  await expect(credits).toContainText('6dF Galaxy Survey');
   await credits.getByRole('button', { name: 'Back to timeline' }).click();
   await button('Cosmic web').click();
   await expect(story.locator('.cosmic-field')).toBeVisible();

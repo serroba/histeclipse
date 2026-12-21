@@ -50,7 +50,7 @@ type Stored = npt.NDArray[np.float32 | np.float64 | np.str_]
 type Archive = NpzFile[np.float32 | np.float64 | np.str_]
 
 BASE_URL = "http://www.ocean.iap.ac.cn/ftp/cheng/IAP_Ocean_geostrophic_current_0_2000m/"
-SOURCE = "http://www.ocean.iap.ac.cn/pages/dataService/dataService.html"
+SOURCE = "https://msdc.qdio.ac.cn/data/metadata-special-detail?id=1530625175370862593"
 #: The SHA-256 of the manifest of all 984 files (January 1940 to December 2021), as served on
 #: 20 November 2026; IAP last changed them in May 2022.
 MANIFEST_SHA256 = "f071a9ad7228af82bb3e270ca649ff8b2c9fb3cfaa76584f365ed04c8b4b49a4"
@@ -64,13 +64,13 @@ EQUATOR = 3.0
 #: Anything this large is a fill value or a blow-up, m/s.
 _MISSING_FROM = 50.0
 CREDIT = (
-    "IAP gridded geostrophic currents, 0-2000 m (Cheng and Zhu 2016, Journal of Climate 29, "
-    "5393, doi:10.1175/JCLI-D-15-0730.1; Institute of Atmospheric Physics, Chinese Academy of "
-    "Sciences), no licence stated; "
-    "two depths kept, left out near the equator, averaged onto a 1° grid and packed into 8-bit "
-    "images for this site"
+    "Cheng Lijing, Global ocean absolute geostrophic current grid data product with 1-degree "
+    "resolution (1940\u20132021), Institute of Atmospheric Physics, 2022, "
+    "https://cstr.cn/33685.11.IOCAS.20220530.003. Data Support from Oceanographic Data Center, "
+    "Chinese Academy of Sciences (CODC, https://msdc.qdio.ac.cn/). "
+    "Histeclipse selected two depths, masked the equator, regridded and packed the vectors."
 )
-LICENCE = "none stated; freely available from the IAP, credited"
+LICENCE = "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)"
 
 
 #: How the index's images hold their numbers (#1319): a month's current at each depth.

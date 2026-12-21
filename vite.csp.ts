@@ -66,7 +66,7 @@ export function contentSecurityPolicy(html: string): string {
       "'self'",
       'https://api.honeycomb.io',
       'https://cloudflareinsights.com',
-      ...Object.values(providers).map((p) => p.root + 'releases/'),
+      ...new Set(Object.values(providers).map((p) => p.root + 'releases/')),
     ],
     'object-src': ["'none'"],
     'base-uri': ["'self'"],
