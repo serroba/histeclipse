@@ -356,6 +356,12 @@
     "url": "https://doi.org/10.5285/4dbd3ccb85d747188586735133f1d3d9",
     "licence": "CC BY 4.0"
   },
+  "ar6Heat": {
+    "name": "IPCC AR6 WGI Figure 11.11 data (annual temperature extremes)",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5285/3f415b44b4334725bfcc572c9246aa60",
+    "licence": "CC BY 4.0"
+  },
   "ar6SeaLevel": {
     "name": "IPCC AR6 global mean sea level",
     "kind": "dataset",
@@ -7507,6 +7513,12 @@
     "name": "Senel et al. 2023",
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41561-023-01290-4"
+  },
+  "seneviratne2021": {
+    "name": "Weather and Climate Extreme Events in a Changing Climate (IPCC AR6 WGI Chapter 11)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/9781009157896.013",
+    "licence": "© IPCC (the report; its figures’ data are CC BY 4.0)"
   },
   "senut2020": {
     "name": "Senut 2020",

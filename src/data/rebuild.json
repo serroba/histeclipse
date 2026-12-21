@@ -883,6 +883,7 @@
   },
   "kept": {
     "public/data/amoc-projections.json": "by the site, from the pinned IPCC figure inputs with `python3 scripts/amoc_projections.py`",
+    "public/data/hottest-day": "by the site, with `data-pipeline/.venv/bin/python scripts/hottest_day.py public/data/hottest-day` from the repository root",
     "public/data/world-fossils": "by the site, refreshed manually with `python3 scripts/fossil_catalogues.py` from the repository root using api.gbif.org without an account and the Life museum gallery. See [collection coverage](australian-museums.md#world-collections-and-the-gobi).",
     "public/data/famous-eclipses.json": "by hand",
     "public/data/planetary-boundaries.json": "by hand",

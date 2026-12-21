@@ -11,21 +11,7 @@ export async function loadWarmingMaps(
 ): Promise<readonly WarmingMap[]> {
   const { columns, rows } = index;
   const { low, high, levels } = index.variables[variable];
-  const canvas = document.createElement('canvas');
-  canvas.width = columns;
-  canvas.height = rows;
-  const context = canvas.getContext('2d', { willReadFrequently: true });
-  if (context === null) throw new Error('Cannot read warming maps without a 2D canvas');
-
-  const read = async (file: string): Promise<Uint8ClampedArray> => {
-    const image = await loadImage(`${base}data/warming-levels/${file}`);
-    if (image.naturalWidth !== columns || image.naturalHeight !== rows) {
-      throw new Error(`Unexpected dimensions for ${file}`);
-    }
-    context.drawImage(image, 0, 0);
-    return context.getImageData(0, 0, columns, rows).data;
-  };
-
+  const read = readGrid(base + 'data/warming-levels/', columns, rows);
   return Promise.all(
     WARMING_LEVELS.map(async (level) => {
       const entry = levels.find((item) => item.level === level);
@@ -34,4 +20,27 @@ export async function loadWarmingMaps(
       return { level, variable, columns, rows, low, high, models: entry.models, pixels, mask };
     }),
   );
+}
+
+/** Each map and its mask share a grid. Fail closed on an unexpected image size. */
+export function readGrid(
+  folder: string,
+  columns: number,
+  rows: number,
+): (file: string) => Promise<Uint8ClampedArray> {
+  const canvas = document.createElement('canvas');
+  canvas.width = columns;
+  canvas.height = rows;
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  if (context === null) throw new Error('Cannot read warming maps without a 2D canvas');
+
+  return async (file: string): Promise<Uint8ClampedArray> => {
+    const image = await loadImage(folder + file);
+    if (image.naturalWidth !== columns || image.naturalHeight !== rows) {
+      throw new Error(`Unexpected dimensions for ${file}`);
+    }
+    context.clearRect(0, 0, columns, rows);
+    context.drawImage(image, 0, 0);
+    return context.getImageData(0, 0, columns, rows).data;
+  };
 }

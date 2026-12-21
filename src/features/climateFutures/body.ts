@@ -1,3 +1,4 @@
+import { loadHottestDays } from './hottestDays';
 import { loadAmocProjections } from '../../data/amocProjections';
 import { loadPathways } from '../../data/emissions';
 import type { ClimateSelection } from '../../state/slices/climate';
@@ -75,6 +76,11 @@ function records(context: Context) {
       what: 'AMOC projections',
       context,
     }),
+    heat: loadOnce({
+      fetch: () => loadHottestDays(base, fetchJson),
+      what: 'hottest-day maps',
+      context,
+    }),
     sea: loadOnce({
       fetch: () => loadSeaLevels(base, fetchJson),
       what: 'sea level projections',
@@ -105,6 +111,7 @@ function requestFields(
   if (planning) {
     loads.pathways.want();
     loads.amoc.want();
+    loads.heat.want();
     loads.sea.want();
   }
   if (!loads.index.value()) return;
@@ -116,6 +123,8 @@ function planningFields(loads: ReturnType<typeof records>) {
   return {
     amoc: loads.amoc.value(),
     amocFailed: loads.amoc.status() === 'failed',
+    heat: loads.heat.value(),
+    heatFailed: loads.heat.status() === 'failed',
     sea: loads.sea.value(),
     seaFailed: loads.sea.status() === 'failed',
     temperature: loads.temperature.value(),
@@ -190,7 +199,14 @@ export function mountFutures(context: Context): FeatureInstance {
             loads.index,
             loads.countries,
             ...(playingView
-              ? [loads.temperature, loads.precipitation, loads.pathways, loads.amoc, loads.sea]
+              ? [
+                  loads.temperature,
+                  loads.precipitation,
+                  loads.pathways,
+                  loads.amoc,
+                  loads.heat,
+                  loads.sea,
+                ]
               : [loads[active]]),
           ]),
     here(state) {
