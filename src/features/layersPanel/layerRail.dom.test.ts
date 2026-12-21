@@ -30,6 +30,20 @@ describe('the layers on the zoom rail (#1156)', () => {
     for (const group of railGroups('years')) expect(group.length).toBeGreaterThan(0);
   });
 
+  it('keeps space shortcuts at planetary distances and restores selected local layers on return', () => {
+    const rail = createLayerRail({ onLayer: vi.fn() });
+    const on = new Set<Layer>(['empires', 'eclipses']);
+    rail.render('years', on, []);
+    rail.render('years', on, [], true, true);
+    expect(
+      [...rail.root.querySelectorAll<HTMLElement>('[data-layer]')].map((b) => b.dataset['layer']),
+    ).toEqual(['comets', 'heliosphere', 'milkyWay', 'telescopes']);
+    rail.render('years', on, []);
+    expect(rail.root.querySelector('[data-layer="empires"]')?.getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+  });
+
   it('puts the layers on first as the span is shown, and keeps the order as they are turned', () => {
     const order = railOrder('ice', new Set<Layer>(['humans', 'sealevel']));
     expect(order[0]?.map((each) => each.id)).toEqual(['humans', 'sealevel']);

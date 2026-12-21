@@ -144,6 +144,19 @@ export interface ViewState extends DisplayState, HistoryState, DeepState, Sheets
 // A link names any distance in the range; the scene then holds it to what the device allows.
 export const CAMERA_DISTANCE_RANGE = { min: 1.008, max: 2.6e20 } as const;
 
+/** Beyond this many focused-body radii the Earth–Moon view gives way to the planets. */
+export const PLANETS_SHOWN_BEYOND = 1000;
+
+/** Attached views and Sky keep their controls regardless of the saved orbit distance. */
+export function atPlanetScale(state: ViewState): boolean {
+  return (
+    state.ma === null &&
+    state.mode === 'globe' &&
+    state.view === 'free' &&
+    state.camera.distance > PLANETS_SHOWN_BEYOND
+  );
+}
+
 /**
  * The nearest the camera comes to `body`, in its radii: Earth's tiles let it come closest where
  * the graphics take them on (`tiled`, #578); elsewhere 1.05 radii, where the maps are still sharp.

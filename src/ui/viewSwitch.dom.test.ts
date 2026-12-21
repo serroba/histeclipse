@@ -3,9 +3,12 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { LAYERS } from '../layers/layers';
 import type { SourceKind } from '../sources/registry';
+import { defaultViewState } from '../state/viewState';
 import { PRESETS } from '../state/timeAxis';
 import { bookIcon, KIND_NAMES, kindIcon, layerIcon, spanIcon, uiIcon } from './icons';
 import { createViewSwitch, lookBack } from './viewSwitch';
+
+const base = defaultViewState(new Date(2024, 0, 1));
 
 /** The switch's buttons by their words, with whether each is pressed, hidden and disabled. */
 function buttons(root: HTMLElement): Record<string, [boolean, boolean, boolean]> {
@@ -20,7 +23,7 @@ function buttons(root: HTMLElement): Record<string, [boolean, boolean, boolean]>
 describe('the viewpoints', () => {
   it('Given Earth in focus, Then all five are offered, each with its icon and word, Earthrise among them (#1464)', () => {
     const view = createViewSwitch(vi.fn());
-    view.render('globe', 'earthrise', true, 'earth');
+    view.render({ ...base, mode: 'globe', view: 'earthrise', focus: 'earth' }, true);
     expect(view.root.querySelector('[role="group"]')?.getAttribute('aria-label')).toBe('Viewpoint');
     expect(buttons(view.root)).toEqual({
       Orbit: [false, false, false],
@@ -37,7 +40,7 @@ describe('the viewpoints', () => {
 
   it('Given the Moon’s place not yet known, Then the views standing on the bodies wait', () => {
     const view = createViewSwitch(vi.fn());
-    view.render('globe', 'free', false);
+    view.render(base, false);
     const shown = buttons(view.root);
     expect(shown['Orbit']).toEqual([true, false, false]);
     expect(shown['Earthrise']).toEqual([false, false, true]);
@@ -47,7 +50,7 @@ describe('the viewpoints', () => {
 
   it('Given Jupiter in focus, Then the third looks back at Earth from it, and the Moon’s views go', () => {
     const view = createViewSwitch(vi.fn());
-    view.render('globe', 'free', true, 'jupiter');
+    view.render({ ...base, mode: 'globe', view: 'free', focus: 'jupiter' }, true);
     const shown = buttons(view.root);
     expect(shown['Earth from Jupiter']).toEqual([false, false, false]);
     expect(shown['Moon from Earth']?.[1]).toBe(true);
@@ -59,7 +62,7 @@ describe('the viewpoints', () => {
   it('Given the sky shown, Then Sky is pressed; a click picks the view the button stands for', () => {
     const onSelect = vi.fn();
     const view = createViewSwitch(onSelect);
-    view.render('sky', 'free', true, 'mars');
+    view.render({ ...base, mode: 'sky', view: 'free', focus: 'mars' }, true);
     expect(buttons(view.root)['Sky']?.[0]).toBe(true);
     const back = [...view.root.querySelectorAll('button')].find(
       (button) => button.title === 'Earth from Mars',
@@ -70,11 +73,22 @@ describe('the viewpoints', () => {
     expect(onSelect).toHaveBeenLastCalledWith('earthrise');
   });
 
+  it('folds the phone picker when zoom hides the row and restores it closed', () => {
+    const view = createViewSwitch(vi.fn());
+    const pick = view.root.querySelector<HTMLButtonElement>('.view-pick');
+    pick?.click();
+    view.render({ ...base, camera: { ...base.camera, distance: 60000 } }, true);
+    expect(view.root.hidden).toBe(true);
+    view.render(base, true);
+    expect(view.root.hidden).toBe(false);
+    expect(pick?.getAttribute('aria-expanded')).toBe('false');
+  });
+
   it('Given a phone’s picker, Then it names the view shown, opens its choices, and a pick or Escape folds them (#1619)', () => {
     const onSelect = vi.fn();
     const view = createViewSwitch(onSelect);
     document.body.append(view.root);
-    view.render('globe', 'earthrise', true, 'earth');
+    view.render({ ...base, mode: 'globe', view: 'earthrise', focus: 'earth' }, true);
     const pick = view.root.querySelector<HTMLButtonElement>('.view-pick');
     expect(pick?.textContent).toBe('View: Earthrise');
     expect(pick?.getAttribute('aria-controls')).toBe('view-options');

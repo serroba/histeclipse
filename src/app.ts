@@ -606,8 +606,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
    * time, whose sky and Moon are not drawn: there the globe is the view (#1154).
    */
   function showViewSwitch(state: ViewState): void {
-    viewSwitch.render(state.mode, state.view, true, state.focus);
-    viewSwitch.root.hidden = state.ma !== null;
+    viewSwitch.render(state, true);
   }
 
   /** The Layers panel, and Explore's view of the layers. */

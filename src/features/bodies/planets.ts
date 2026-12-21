@@ -21,14 +21,11 @@ import {
 } from '../../astro/planets';
 import type { Globe } from '../../globe/globe';
 import type { SkyPlanet } from '../../sky/skyScene';
-import type { ViewState } from '../../state/viewState';
+import { PLANETS_SHOWN_BEYOND, type ViewState } from '../../state/viewState';
 import type { JulianDay } from '../../time/julianDay';
 import type { ZoomRail } from '../../ui/zoomRail';
 import { elementAt } from '../../util/arrays';
 import { seenPlanet } from './seen';
-
-/** Earth radii (or the focused body's): beyond this the space view loads the planets. */
-const PLANETS_SHOWN_BEYOND = 1000;
 
 type Triple = readonly [number, number, number];
 export interface Planets {

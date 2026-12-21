@@ -4,12 +4,14 @@
  */
 
 import type { Store } from '../../state/store';
-import type { ViewState } from '../../state/viewState';
+import { atPlanetScale, type ViewState } from '../../state/viewState';
 import type { ZoomRail } from '../../ui/zoomRail';
 
 /** Where "Why here?" is offered: on Earth's globe, in the years. */
 export function hereOffered(state: ViewState): boolean {
-  return state.mode === 'globe' && state.focus === 'earth' && state.ma === null;
+  return (
+    state.mode === 'globe' && state.focus === 'earth' && state.ma === null && !atPlanetScale(state)
+  );
 }
 
 /** The sheet open once the asking is turned on or off: "Here" with it, and shut without it. */
@@ -39,7 +41,7 @@ export function createAsking(context: AskingContext): Asking {
   const { store } = context;
   let asking = false;
   return {
-    on: () => asking,
+    on: () => asking && hereOffered(store.get()),
     toggle: () => {
       asking = !asking;
       store.set((state) => ({ ...state, why: whyAsked(asking, state.why) }));
@@ -48,8 +50,9 @@ export function createAsking(context: AskingContext): Asking {
       asking &&= why !== null;
     },
     render: (state) => {
-      context.zoomRail.setWhyHere(hereOffered(state), asking);
-      context.root.classList.toggle('is-asking-here', asking && state.ma === null);
+      const offered = hereOffered(state);
+      context.zoomRail.setWhyHere(offered, asking && offered);
+      context.root.classList.toggle('is-asking-here', asking && offered);
     },
   };
 }

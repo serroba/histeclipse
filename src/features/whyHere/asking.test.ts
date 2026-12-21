@@ -9,6 +9,7 @@ describe('asking "Why here?"', () => {
   it("is offered on Earth's globe in the years only", () => {
     const years = state();
     expect(hereOffered(years)).toBe(true);
+    expect(hereOffered({ ...years, camera: { ...years.camera, distance: 60000 } })).toBe(false);
     expect(hereOffered({ ...years, mode: 'sky' })).toBe(false);
     expect(hereOffered({ ...years, focus: 'moon' })).toBe(false);
     expect(hereOffered({ ...years, ma: 66 })).toBe(false);
