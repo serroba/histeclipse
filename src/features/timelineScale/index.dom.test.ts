@@ -2,6 +2,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { createStore } from '../../state/store';
 import { defaultViewState, type ViewState } from '../../state/viewState';
+import { railScale } from '../../ui/railScale';
 import { mountTimelineScale } from './index';
 
 const NOW = new Date('2026-12-20T00:00:00Z');
@@ -46,6 +47,23 @@ it('gives the universe’s age in the header and its clock in the panel among th
   expect(panel.querySelector('.cosmic-bar')).not.toBeNull();
   expect(stop).toHaveBeenCalled();
 });
+
+it.each(['earth', 'moon', 'jupiter'] as const)(
+  'shows the player from the Milky Way stop outward around %s',
+  (focus) => {
+    const { panel, hud, render } = setup({ focus });
+    const { galaxy } = railScale(focus, 1.05);
+    const zoom = (distance: number) => {
+      render({ camera: { ...base.camera, distance } });
+      return panel.dataset['shape'];
+    };
+    expect(zoom(galaxy * 0.99)).toBe('none');
+    expect(hud.dataset['shape']).toBe('cosmic');
+    expect(zoom(galaxy)).toBe('cosmic');
+    expect(zoom(galaxy * 2)).toBe('cosmic');
+    expect(zoom(galaxy * 0.99)).toBe('none');
+  },
+);
 
 it('makes the universe today’s again back among the stars', async () => {
   const { panel, store, render } = setup();
