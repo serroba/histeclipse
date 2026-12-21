@@ -8,7 +8,7 @@ Open **My journey** in the Life catalogue or the tree to revisit a branch, speci
 
 ## Following a question across stories
 
-From Earth, open **Discover** and choose **What can a horse tooth tell us?** In the fossil reader, **Related** takes you to the questions. The starting point is the Sheep Creek horse in Nebraska at 17 Ma. Each choice names the age it will take you to.
+Open **Explore → Life** and choose **What can a horse tooth tell us?** In the fossil reader, **Related** takes you to the questions. The starting point is the Sheep Creek horse in Nebraska at 17 Ma. Each choice names the age it will take you to.
 
 - **Were grasses already growing here?** The Monroe Creek Canyon samples (23 and 24 Ma, shown at 23.5 Ma) preserve tiny silica structures from plants. They give evidence of grasses in the region before this horse lived. They cannot establish what this individual ate or why tall crowns evolved.
 - **How can we tell what horses ate?** At Optima in Oklahoma (6.6 Ma), carbon measured in tooth enamel gives evidence of diet in different horses. Compare the authors’ interpretation and its limits on the card.

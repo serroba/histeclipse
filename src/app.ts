@@ -2,7 +2,7 @@
 import { mountInterior } from './features/interior';
 import { mountCosmos } from './features/universe';
 import { mountExoplanets } from './features/exoplanets';
-import { mountJourney, startBirdJourney } from './features/lifeJourney';
+import { mountJourney } from './features/lifeJourney';
 import { findRoutes, followFindHistory } from './features/findHistory';
 import { retryingFetch } from './util/fetchJson';
 import { LunarCatalog } from './data/lunarCatalog';
@@ -41,7 +41,6 @@ import { deepChipsOf, mountFeatures } from './features/mounted';
 import type { AppCapabilities, FeatureCore } from './features/feature';
 import { arrivalSearch } from './explore/destinations';
 import { viewOpener } from './explore/open';
-import { mountDiscover } from './features/discover';
 import { createWelcome } from './ui/welcome';
 import { createMarkerCard } from './ui/markerCard';
 import { createViewSwitch } from './ui/viewSwitch';
@@ -92,7 +91,6 @@ import {
   keepCentred,
   listenForInput,
   openOverRegion,
-  welcomeWays,
 } from './features/shell';
 import { createZoomRail } from './ui/zoomRail';
 import { railView } from './ui/railView';
@@ -342,6 +340,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
   const exoplanets = mountExoplanets(partContext);
   const cosmos = mountCosmos(partContext, stop);
   const explore = mountExplore({
+    view: () => store.get(),
     insideEarth: interior.open,
     cosmos: cosmos.open,
     fetchJson,
@@ -354,14 +353,10 @@ export async function startApp(root: HTMLElement): Promise<void> {
     animals: life,
     tree: treeOfLife,
   });
-  // Welcome first visits without a link until dismissed or something is picked.
-  const ways = {
-    birds: startBirdJourney,
-    openAnchor,
-    cosmos: cosmos.open,
-    explore: explore.button,
-  };
-  const welcome = createWelcome(window.location.search === '', welcomeWays(ways));
+  const welcome = createWelcome(window.location.search === '', explore.button);
+  for (const tool of [explore.button, texts.search.button, layersPanel.button]) {
+    tool.addEventListener('click', welcome.dismiss, { once: true });
+  }
   const datingCard = createDatingCard();
   const shower = mountShower({
     ...partContext,
@@ -471,7 +466,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
     ],
   });
   const timelineScale = mountTimelineScale(bottom, hud, years.stop, store, globe);
-  mountDiscover(welcome.root, store, opener);
   parsed.warnings.forEach((warning) => {
     notify(warning);
   });
@@ -681,7 +675,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     { name: 'records', draw: records.render },
     { name: 'eclipses', draw: eclipses.render },
     { name: 'url', draw: sync.update.bind(sync) },
-    { name: 'welcome', when: onChange(FOUND_THE_WAY_IN), draw: welcome.dismiss.bind(welcome) },
+    { name: 'welcome', when: onChange(FOUND_THE_WAY_IN), draw: welcome.dismiss },
   ];
   store.subscribe((state, previous) => {
     drawAll(drawn, state, previous);

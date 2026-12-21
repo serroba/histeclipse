@@ -11,7 +11,6 @@ import {
   DESTINATIONS,
   destinationsIn,
   TOPICS,
-  welcomeAnchor,
 } from './destinations';
 import { frameSpan, showsFrame } from './frame';
 import source from './destinations.ts?raw';
@@ -131,9 +130,9 @@ describe('the registry loads nothing', () => {
   });
 });
 
-describe('the welcome’s suggestion (#954)', () => {
-  it('opens the eclipse of Thales, the first destination', () => {
-    expect(welcomeAnchor().view).toContain('explore=eclipse-of-thales');
+describe('the first Space destination (#949)', () => {
+  it('opens the eclipse of Thales', () => {
+    expect(arrive('eclipse-of-thales', '').selection).not.toBeNull();
     expect(DESTINATIONS[0]?.id).toBe('eclipse-of-thales');
   });
 });

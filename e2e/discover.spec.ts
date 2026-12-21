@@ -1,60 +1,95 @@
 import { expect, test, globeRendered, collectProblems } from './support';
 
-test('returning visitors can see the bird question and reopen their journey @mobile', async ({
+test('the globe stays quiet until a returning visitor asks for a Life question @acceptance @mobile', async ({
   page,
 }) => {
   test.slow();
   const problems = collectProblems(page);
   await page.goto('./');
+  await globeRendered(page);
+  const hud = page.locator('.hud');
+  await expect(hud).not.toContainText(/chicken|dinosaur|Discover/i);
   await page.getByRole('button', { name: 'Close the welcome' }).click();
-  const nav = page.getByRole('navigation', { name: 'Discover journeys' });
-  await expect(nav).toBeVisible();
   await page.goto('./');
   await globeRendered(page);
   await expect(page.getByTestId('welcome')).toBeHidden();
-  await nav.getByRole('button', { name: /Is a chicken/ }).click();
+  await expect(hud).not.toContainText(/chicken|dinosaur|Discover/i);
+  const panel = page.getByRole('dialog', { name: 'Explore' });
+  await page.getByRole('button', { name: 'Explore', exact: true }).click();
+  const bird = panel.getByRole('button', { name: 'Is a chicken a dinosaur?' });
+  await expect(bird).toHaveCount(0);
+  await panel.getByRole('tab', { name: 'Life' }).click();
+  await bird.press('Enter');
+  await expect(panel).toBeHidden();
   await expect(page.getByRole('navigation', { name: 'Birds are living dinosaurs' })).toContainText(
     '1 of 6',
   );
-  await expect(nav).toBeHidden();
   await page.goBack();
-  await nav.getByRole('button', { name: 'Discover', exact: true }).click();
-  await nav.getByRole('button', { name: 'My journey' }).click();
+  await expect(bird).toBeFocused();
+  await panel.getByRole('button', { name: 'My journey' }).click();
   await expect(page.getByRole('dialog', { name: 'My journey' })).toContainText('Gallus');
   expect(problems).toEqual([]);
 });
 
-test('Discover opens the mammoth story and Snowball Earth evidence in place @mobile', async ({
+test('questions open the mammoth story and Snowball Earth evidence in place @mobile', async ({
   page,
 }) => {
   test.slow();
   await page.goto('./?cam=0,0,4');
   await globeRendered(page);
-  const nav = page.getByRole('navigation', { name: 'Discover journeys' });
-  const toggle = nav.getByRole('button', { name: 'Discover', exact: true });
-  await toggle.click();
-  await nav.getByText('Where did mammoths live?').click();
+  const panel = page.getByRole('dialog', { name: 'Explore' });
+  await page.getByRole('button', { name: 'Explore', exact: true }).click();
+  await panel.getByRole('tab', { name: 'Life' }).click();
+  const mammoths = panel.getByRole('button', { name: 'Where did mammoths live?' });
+  await mammoths.click();
   await expect(page.getByTestId('life-panel').locator('.life-title')).toHaveText('Mammoth');
   await page.goBack();
-  await toggle.click();
-  await nav.getByText('Did Earth freeze over?').click();
+  await expect(mammoths).toBeFocused();
+  await panel.getByRole('tab', { name: 'Climate' }).click();
+  await panel.getByRole('button', { name: 'Did Earth freeze over?' }).click();
   await expect(page.getByTestId('marker-card')).toContainText('Sturtian glaciation');
 });
 
-test('a short phone keeps Discover beside More controls @mobile', async ({ page }) => {
+test('on a short phone Explore follows the current layer and respects a different choice @mobile', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto('./?cam=0,0,4');
+  await page.goto('./?ma=70&layers=temperature');
   await globeRendered(page);
-  const nav = page.getByRole('navigation', { name: 'Discover journeys' });
-  const toggle = nav.getByRole('button', { name: 'Discover', exact: true });
-  const more = page.getByRole('button', { name: 'More controls', exact: true });
-  await expect(toggle).toBeVisible();
-  await expect(more).toBeVisible();
-  const a = await toggle.boundingBox();
-  const b = await more.boundingBox();
-  expect(a && b && a.x + a.width <= b.x && Math.abs(a.y - b.y) < 10).toBe(true);
-  await toggle.click();
-  await expect(nav.getByRole('button', { name: /Is a chicken/ })).toBeVisible();
+  const explore = page.getByRole('button', { name: 'Explore', exact: true });
+  const panel = page.getByRole('dialog', { name: 'Explore' });
+  await expect(panel).toBeHidden();
+  await expect(page.getByRole('button', { name: 'More controls', exact: true })).toBeVisible();
+  expect((await explore.locator('.icon-label').boundingBox())?.width).toBeGreaterThan(10);
+  await explore.click();
+  await expect(panel.getByRole('tab', { name: 'Climate' })).toBeFocused();
+  const question = panel.getByRole('button', { name: 'How warm has Earth been?' });
+  await expect(question).toBeInViewport();
+  await expect(question).toHaveAccessibleDescription(/56 million years ago/);
+  await panel.getByRole('tab', { name: 'Earth' }).click();
+  await page.keyboard.press('Escape');
+  await expect(explore).toBeFocused();
+  await explore.click();
+  await expect(panel.getByRole('tab', { name: 'Earth' })).toBeFocused();
+});
+
+test('a question in Search opens the same journey and Back restores the query @mobile', async ({
+  page,
+}) => {
+  await page.goto('./');
+  await globeRendered(page);
+  await page.getByRole('button', { name: 'Search the texts' }).click();
+  await expect(page.getByTestId('welcome')).toBeHidden();
+  const input = page.getByRole('searchbox');
+  await input.fill('Is a chicken a dinosaur?');
+  const hit = page
+    .getByRole('region', { name: 'Explore' })
+    .getByRole('button', { name: /Birds and dinosaurs/ });
+  await hit.click();
+  await expect(page.getByRole('navigation', { name: 'Birds are living dinosaurs' })).toBeVisible();
+  await page.goBack();
+  await expect(hit).toBeFocused();
+  await expect(input).toHaveValue('Is a chicken a dinosaur?');
 });
 
 test('a horse tooth connects earlier plants and later diets on the same Earth @mobile @acceptance', async ({
@@ -63,9 +98,10 @@ test('a horse tooth connects earlier plants and later diets on the same Earth @m
   test.slow();
   await page.goto('./?cam=0,0,4');
   await globeRendered(page);
-  const nav = page.getByRole('navigation', { name: 'Discover journeys' });
-  await nav.getByRole('button', { name: 'Discover', exact: true }).click();
-  await nav.getByText('What can a horse tooth tell us?').click();
+  await page.getByRole('button', { name: 'Explore', exact: true }).click();
+  const panel = page.getByRole('dialog', { name: 'Explore' });
+  await panel.getByRole('tab', { name: 'Life' }).click();
+  await panel.getByRole('button', { name: 'What can a horse tooth tell us?' }).click();
   const card = page.getByTestId('marker-card');
   await expect(card).toContainText('high-crowned horses');
   await expect(card).toContainText('Go to 23.5 Ma');

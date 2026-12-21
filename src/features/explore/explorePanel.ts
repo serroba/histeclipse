@@ -1,27 +1,24 @@
 /**
  * Explore (#727): what there is to see, by topic, without choosing a span first: under each topic,
- * Start here (curated destinations) and All subjects (every layer, from its catalogue, #750;
- * docs/navigation.md). Topics are tabs; each lists its destinations with what they show and the
- * questions they answer; picking one opens it. Search, for a named thing, is one step away.
+ * questions, named views and all subjects. Search is one step away.
  * Like Layers it leaves the globe in reach, and it takes the same side, so one of them is open
  * at a time.
  */
 
 import {
   CHICXULUB,
-  DESTINATIONS,
-  destinationsIn,
   TOPICS,
   TYRANNOSAURUS,
   type Destination,
   type Topic,
 } from '../../explore/destinations';
-import { subjectsIn, type Subject } from '../../explore/subjects';
+import { topicOnOpen } from '../../explore/viewTopic';
 import type { Discovery } from '../../explore/discoveries';
-import type { Layer, Span } from '../../state/viewState';
-import { citedText } from '../../ui/citedText';
+import type { Layer, Span, ViewState } from '../../state/viewState';
+import { topicItems } from './topicItems';
 import { journeyButton } from '../lifeJourney';
 import { element } from '../../ui/dom';
+import { followChoice } from '../../ui/followChoice';
 import { uiIcon } from '../../ui/icons';
 import { wireCatalogue } from './catalogue';
 import './explorePanel.css';
@@ -44,13 +41,14 @@ export interface ExplorePanel {
   render(current: string | null, span?: Span): void;
 }
 
-/** An entry that opens a list of its own rather than a view, such as the famous eclipses. */
+/** A specialist tool or guided question with its own way of opening. */
 export interface ExploreEntry {
   readonly id: string;
   readonly topics: readonly Topic[];
   readonly action: string;
   readonly label: string;
-  readonly description: string;
+  /** A guided question needs no second card in the list of views. */
+  readonly description?: string;
   readonly questions: readonly string[];
   /** Direct starting points within this entry, for named searches. */
   readonly shortcuts?: readonly Discovery[];
@@ -66,55 +64,6 @@ export interface ExploreActions {
   readonly onSearch: () => void;
   /** Whether the page is narrow, where the panel is a sheet over the globe. */
   readonly narrow: () => boolean;
-}
-
-/** A heading in a topic's list: Start here, or All subjects. */
-function heading(text: string): HTMLElement {
-  return element('li', { class: 'explore-heading' }, element('h3', {}, text));
-}
-
-/** A subject: its layer's name, what it shows, and how far its data reaches. */
-function subjectRow(subject: Subject, open: () => void): HTMLElement {
-  const go = element(
-    'button',
-    { type: 'button', class: 'explore-subject-go', 'data-layer': subject.layer },
-    subject.label,
-  );
-  go.addEventListener('click', open);
-  return element(
-    'li',
-    { class: 'explore-subject' },
-    go,
-    element('p', { class: 'explore-about' }, subject.about),
-  );
-}
-
-function destinationCard(
-  destination: Pick<Destination, 'id' | 'label' | 'description' | 'questions'>,
-  open: () => void,
-): HTMLElement {
-  const go = element(
-    'button',
-    { type: 'button', class: 'explore-go', 'data-destination': destination.id },
-    destination.label,
-  );
-  go.addEventListener('click', open);
-  const questions = destination.questions.map((question) => {
-    const ask = element('button', { type: 'button', class: 'explore-question' }, question);
-    ask.addEventListener('click', open);
-    return element('li', {}, ask);
-  });
-  return element(
-    'li',
-    { class: 'explore-item' },
-    go,
-    element('p', { class: 'explore-about' }, ...citedText(destination.description)),
-    element(
-      'ul',
-      { class: 'explore-questions', 'aria-label': 'Questions it answers' },
-      ...questions,
-    ),
-  );
 }
 
 /** Where each key moves in the list of topics, from the one at `at`. */
@@ -187,6 +136,7 @@ function panelElements(topics: HTMLElement) {
       'aria-haspopup': 'dialog',
       'aria-expanded': 'false',
       'aria-controls': 'explore-panel',
+      title: 'Explore questions by topic',
     },
     uiIcon('explore', 16),
     element('span', { class: 'icon-label' }, 'Explore'),
@@ -234,49 +184,29 @@ function panelElements(topics: HTMLElement) {
   return { button, close, list, index, search, dialog };
 }
 
-/** A topic's list: Start here (destinations and entries), then All subjects. */
-function topicItems(
-  topic: Topic,
-  actions: ExploreActions,
-  panel: { open(destination: Destination): void; shut(): void },
-): HTMLElement[] {
-  const entries = (actions.entries ?? [])
-    .filter((entry) => entry.topics.includes(topic))
-    .map((entry) =>
-      destinationCard(entry, () => {
-        panel.shut();
-        entry.open();
-      }),
-    );
-  return [
-    heading('Start here'),
-    ...(topic === 'people' ? entries : []),
-    ...destinationsIn(topic).map((destination) =>
-      destinationCard(destination, () => {
-        panel.open(destination);
-      }),
-    ),
-    ...(topic === 'people' ? [] : entries),
-    heading('All subjects'),
-    ...subjectsIn(topic).map((subject) =>
-      subjectRow(subject, () => {
-        actions.onSubject?.(subject.layer);
-        if (actions.narrow()) panel.shut();
-      }),
-    ),
-  ];
+function mark(list: HTMLElement, current: string | null): void {
+  for (const go of list.querySelectorAll<HTMLElement>('.explore-go')) {
+    if (go.dataset['destination'] === current) go.setAttribute('aria-current', 'true');
+    else go.removeAttribute('aria-current');
+  }
 }
 
-export function createExplorePanel(actions: ExploreActions): ExplorePanel {
+export function createExplorePanel(actions: ExploreActions, view?: () => ViewState): ExplorePanel {
+  const onOpen = topicOnOpen(view);
   let topic: Topic = 'space';
+  let first: string | null = null;
   let current: string | null = null;
-  const tabs = topicTabs((next) => {
-    show(next);
-  });
+  const tabs = topicTabs(show);
   const panel = panelElements(tabs.root);
   const { button, close, list, search, dialog } = panel;
   const catalogue = wireCatalogue(actions, panel, tabs.root, reveal);
   const positions = new Map<Topic, number>();
+  let visit: AbortController | undefined;
+
+  function follow(choice: HTMLButtonElement, go: () => void): void {
+    visit?.abort();
+    visit = followChoice(dialog, choice, go, list, reveal);
+  }
 
   function open(destination: Destination): void {
     if (destination === TYRANNOSAURUS || destination === CHICXULUB) shut();
@@ -284,22 +214,17 @@ export function createExplorePanel(actions: ExploreActions): ExplorePanel {
     if (actions.narrow()) shut();
   }
 
-  function show(next: Topic): void {
-    if (list.childElementCount && next === topic) return;
+  function show(next: Topic, question = first): void {
+    if (list.childElementCount && next === topic && first === question) return;
     positions.set(topic, list.scrollTop);
+    if (question !== first) positions.delete(next);
+    first = question;
     topic = next;
     tabs.select(topic);
     list.setAttribute('aria-labelledby', `explore-tab-${topic}`);
-    list.replaceChildren(...topicItems(topic, actions, { open, shut }));
+    list.replaceChildren(...topicItems(topic, actions, { open, shut, follow }, first));
     list.scrollTop = positions.get(topic) ?? 0;
-    mark();
-  }
-
-  function mark(): void {
-    for (const go of list.querySelectorAll<HTMLElement>('.explore-go')) {
-      if (go.dataset['destination'] === current) go.setAttribute('aria-current', 'true');
-      else go.removeAttribute('aria-current');
-    }
+    mark(list, current);
   }
 
   function shut(): void {
@@ -317,9 +242,8 @@ export function createExplorePanel(actions: ExploreActions): ExplorePanel {
     }
     reveal();
     if (catalogue.focus()) return;
-    // Respect the chosen route into a view listed under more than one topic.
-    const at = DESTINATIONS.find((destination) => destination.id === current);
-    if (at && !at.topics.includes(topic)) show(at.topics[0] ?? topic);
+    const suggested = onOpen(topic, current);
+    show(suggested.topic, suggested.first ?? null);
     tabs.focus(topic);
   });
   close.addEventListener('click', shut);
@@ -345,7 +269,7 @@ export function createExplorePanel(actions: ExploreActions): ExplorePanel {
       catalogue.update(span);
       if (next === current) return;
       current = next;
-      mark();
+      mark(list, current);
     },
   };
 }

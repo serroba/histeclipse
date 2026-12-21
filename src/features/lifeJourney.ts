@@ -37,10 +37,15 @@ class Visit extends Event {
 export function visitLife(title: string, find = '', age?: number): void {
   document.dispatchEvent(new Visit(title, find, age));
 }
+// Opening a question must make its history step before Search or Explore checks for it.
+export const firstBird: Stop = {
+  title: 'Chicken · Today',
+  find: '',
+  query: 'ma=0&scale=all&layers=&life=birds:39340:99150&cam=15,103,2.4',
+};
+
 export function startBirdJourney(): void {
-  void import('./birdJourney').then(({ firstBird }) => {
-    followStop(firstBird);
-  });
+  followStop(firstBird);
 }
 export function journeyButton(beforeOpen?: () => void): HTMLButtonElement {
   const button = element(

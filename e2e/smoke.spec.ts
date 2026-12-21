@@ -249,7 +249,7 @@ test('a first visit is welcomed once, with a place to start @acceptance', async 
   await globeRendered(page);
   const welcome = page.getByTestId('welcome');
   await expect(welcome).toBeVisible();
-  await welcome.getByRole('button', { name: 'Start exploring' }).click();
+  await welcome.getByRole('button', { name: 'Browse questions' }).click();
   await expect(page.getByRole('dialog', { name: 'Explore' })).toBeVisible();
   // Remembered: not again on the next bare visit, and never on a shared link.
   await page.goto('./');
@@ -264,7 +264,7 @@ test('a first visit is welcomed once, with a place to start @acceptance', async 
   expect(problems).toEqual([]);
 });
 
-test('a first visit says what the site is, with four ways in and the globe the largest thing (#1917) @acceptance @mobile', async ({
+test('a first visit offers help without choosing a subject, with room for the globe @acceptance @mobile', async ({
   page,
 }) => {
   const welcome = page.getByTestId('welcome');
@@ -284,14 +284,10 @@ test('a first visit says what the site is, with four ways in and the globe the l
     await page.setViewportSize({ width, height });
     await page.goto('./');
     await globeRendered(page);
-    await expect(welcome.getByText(/^Earth and sky through 4.6 billion years/)).toBeVisible();
-    for (const name of [
-      'Is a chicken a dinosaur?',
-      'See a 2,600-year-old eclipse',
-      'The day the dinosaurs died',
-      'Fly out to the cosmic web',
-    ])
-      await expect(welcome.getByRole('button', { name })).toBeVisible();
+    await expect(welcome.getByText(/4.6 billion years of Earth and sky/)).toBeVisible();
+    await expect(welcome.getByRole('button', { name: 'Browse questions' })).toBeVisible();
+    await expect(welcome.getByRole('button', { name: 'Tour the controls' })).toBeVisible();
+    await expect(header).not.toContainText(/Discover|chicken|dinosaur/i);
     // The header keeps to the name, the date and the tools until a way in is picked.
     await expect(header.locator('.viewpoints')).toBeHidden();
     await expect(header.getByText('Gregorian calendar')).toBeHidden();
@@ -306,12 +302,13 @@ test('a first visit says what the site is, with four ways in and the globe the l
   await expect(page.locator('.holocene-bar > .time-scale')).toBeVisible();
 });
 
-test('the welcome’s far way in opens the cosmic web (#1917)', async ({ page }) => {
+test('a first visit reaches the cosmic web through a question', async ({ page }) => {
   // The survey's own host is not asked: the view opens either way, with its notice.
   await page.route(providers.universe.root + '**', (route) => route.fulfill({ status: 404 }));
   await page.goto('./');
   await globeRendered(page);
-  await page.getByRole('button', { name: 'Fly out to the cosmic web' }).click();
+  await page.getByRole('button', { name: 'Browse questions' }).click();
+  await page.getByRole('button', { name: 'Where are the galaxies in the cosmic web?' }).click();
   await expect.poll(() => new URL(page.url()).searchParams.get('cosmos')).toBe('desi');
   await expect(page.getByTestId('welcome')).toBeHidden();
 });
@@ -657,10 +654,8 @@ test('a first visit can go straight to an eclipse, its clock in words (#954) @ac
   const problems = collectProblems(page);
   await page.goto('./');
   await globeRendered(page);
-  await page
-    .getByTestId('welcome')
-    .getByRole('button', { name: 'See a 2,600-year-old eclipse' })
-    .click();
+  await page.getByRole('button', { name: 'Browse questions' }).click();
+  await page.getByRole('button', { name: 'Could an eclipse stop a battle?' }).click();
   await expect(page).toHaveURL(/sel=solar:-0584-05-28/);
   await expect(page.getByTestId('welcome')).toBeHidden();
   await expect(page.locator('.scrubber-time')).toHaveText(

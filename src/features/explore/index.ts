@@ -25,9 +25,12 @@ import { exploreSearch } from './exploreSearch';
 import { createFitLine } from './fitLine';
 import { createTimeDialog } from './timeDialog';
 import { dinosaurJourney } from './dinosaurJourney';
+import { journeyEntries } from './journeyEntries';
 
 /** What Explore asks of the rest of the page. */
 export interface ExploreContext {
+  /** Read the globe when Explore opens, including changes that do not redraw Layers. */
+  readonly view?: () => ViewState;
   /** Open a view laid over the reader's, or the reader's changed, as a step. */
   readonly opener: Pick<ViewOpener, 'anchor' | 'query'>;
   readonly pick: (key: string) => void;
@@ -86,7 +89,7 @@ export function mountExplore(context: ExploreContext): ExplorePart {
     },
     entries: entries(context),
   } satisfies ExploreActions;
-  const panel = createExplorePanel(actions);
+  const panel = createExplorePanel(actions, context.view);
   const fit = createFitLine((destination) => {
     context.opener.query((current) =>
       storyless(fitQuery(destination.view, current, destination.frame), stories, destination.view),
@@ -168,6 +171,7 @@ function spaceEntries(context: ExploreContext) {
 function entries(context: ExploreContext) {
   return [
     ...spaceEntries(context),
+    ...journeyEntries(context),
     {
       id: 'inside-earth',
       topics: ['earth'],

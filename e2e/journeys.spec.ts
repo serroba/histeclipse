@@ -27,7 +27,7 @@ test('a newcomer starts exploring, picks a famous eclipse and looks at the sky t
     await globeRendered(page);
   });
   await test.step('When they start exploring, open Famous eclipses under Space and pick Thales', async () => {
-    await page.getByTestId('welcome').getByRole('button', { name: 'Start exploring' }).click();
+    await page.getByTestId('welcome').getByRole('button', { name: 'Browse questions' }).click();
     await page
       .getByRole('dialog', { name: 'Explore' })
       .getByRole('button', { name: 'Famous eclipses', exact: true })

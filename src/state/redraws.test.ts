@@ -120,7 +120,7 @@ const WATCHES: Record<string, { watch: Watch; fields: readonly (keyof ViewState)
   'the place': { watch: LOCATION, fields: ['location'] },
   'the welcome': {
     watch: FOUND_THE_WAY_IN,
-    fields: ['selection', 'location', 'mode', 'view', 'ma'],
+    fields: ['selection', 'location', 'mode', 'view', 'ma', 'time', 'layers', 'focus'],
   },
 };
 

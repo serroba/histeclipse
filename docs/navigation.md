@@ -4,9 +4,29 @@ The interaction model for epic #724, agreed in #725 before any broad UI change. 
 (#726–#732) build to this document; when one of them changes a decision, it changes this file in
 the same pull request.
 
-## 1. Where we start
+## Opening the globe
 
-### Entry points today
+A first visit offers **Browse questions** and **Tour the controls**. Both are optional.
+Shared links and return visits go straight to the view. No story occupies a permanent
+place in the header.
+
+**Browse questions** opens **Explore**. Each topic starts with a short list of questions.
+The line under each question names the view, time or action it leads to. Choose one to go
+there. Browser Back returns to the list and focuses the question. Named views and all
+subjects follow the questions. **Search** also understands the questions and their subjects.
+
+Explore checks the view only when opened. It keeps the topic of a named destination,
+including a reader's choice when a view spans two topics. Otherwise it uses the current
+subject, such as Life for a fossil or Space for the Moon. A close match puts a relevant
+question first. The Moon leads with the first moonwalk, for example, and Temperature
+with **How warm has Earth been?** When visible layers agree on a topic, that topic
+opens. With no layers, Ice ages suggests Climate and older spans suggest
+Earth. Without a clear signal the last tab stays selected, initially Space. Choosing another
+tab overrides the suggestion until the context changes. No interest profile is saved.
+
+## 1. Where we started
+
+### Entry points before the navigation changes
 
 | Where                                                       | What it does                                                                                                         | Moves time / camera?                          |
 | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
@@ -165,9 +185,9 @@ Decisions:
 - **Coverage is stated, never invented.** A destination only offers a view its data supports; its
   arrival shows each active layer's reach (see §6).
 
-**All subjects (#750).** Under each topic Explore shows **Start here** (the curated destinations
-and entries: famous eclipses under Space, the tree of life under Life) and then **All subjects**:
-every layer, read from the layer catalogue that Layers uses (`src/explore/subjects.ts`), so a layer
+**All subjects (#750).** Under each topic Explore shows **Start with a question**, then **Views**
+(including famous eclipses under Space and the tree of life under Life). **All subjects** lists
+every layer from the catalogue that Layers uses (`src/explore/subjects.ts`), so a layer
 added to the catalogue is discoverable without a second list. A test holds that every layer is a
 subject under one topic. Picking a subject turns its layer on and, where it draws nothing on the
 span shown, goes where its data is: its own moment, or a span's (the ice ages at the Last Glacial
@@ -301,7 +321,8 @@ Each journey must work by keyboard and touch (#732).
 
 - **One bottom sheet at a time** on phones: Explore, Search, Layers, View options or detail.
   Opening one closes the other; the time strip collapses to one line under a sheet.
-- The header shrinks to icons with labels for screen readers; the date sits under it.
+- The header keeps Explore visible on phones in portrait, with Search beside it where it fits.
+  The other tools use icons with labels for screen readers. The date sits below.
 - Sheets have a grab handle and fold to a peek (existing `foldingSheet`), so the globe stays
   usable.
 
@@ -310,8 +331,9 @@ Each journey must work by keyboard and touch (#732).
 - Header order: Explore, Search, Layers, View, Full view; then the sheet that is open; then Time.
 - Opening a sheet moves focus to its heading; Escape closes it and returns focus to the button
   that opened it.
-- Explore: arrow keys move between topics (a tablist); Enter opens a destination. Arriving closes
-  Explore on phones and keeps it open on desktop, with the destination marked current.
+- In Explore, arrow keys move between topics. Enter opens a destination. A question at the top
+  closes the panel to show the answer. For named destinations the panel closes on phones and
+  generally stays open on desktop, with the destination marked current.
 - Time: the moment is a text field accepting "1969", "44 BCE", "60 ka", "100 Ma"; arrow keys step
   it; presets are a radio group.
 - Every chip is a button with its state in its label ("Humans, drawing; remove").
@@ -342,10 +364,10 @@ actions. The relations live in `src/explore/related.ts`.
 
 ## 12. Decisions on the open questions (2026-11-15)
 
-1. Explore replaces the first visit's "Start with a famous eclipse": the welcome now offers
-   **Start exploring**, and **Famous eclipses** is listed under Space, opening their list.
-2. On wide screens Explore stays open after a destination is picked, marking it (as built).
-3. Suggested questions show inside each topic only (as built).
+1. Explore replaces the first visit's "Start with a famous eclipse". The welcome offers
+   **Browse questions**, and **Famous eclipses** under Space opens the list.
+2. On wide screens named destinations can keep Explore open. Guided questions close it.
+3. Questions appear in Explore and through Search. The globe stays clear until a reader asks.
 
 ## 13. Validation (#732, 2026-11-15)
 
