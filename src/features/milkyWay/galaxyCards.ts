@@ -1,6 +1,7 @@
 /**
  * The cards the Galaxy's names open: Sagittarius A*, the black hole at the centre, with the
- * evidence for it in pictures; the Sun's place; and each spiral arm. Each card offers views to
+ * evidence for it in pictures; the black holes stars left (`galaxyBlackHoles`); the Sun's place;
+ * and each spiral arm. Each card offers views to
  * go on to, as the card's steps.
  *
  * Pure: no DOM.
@@ -19,6 +20,7 @@ import {
 } from '../../astro/milkyWay';
 import type { CraftPictureSet } from '../../data/telescopePictures';
 import type { MarkerCardContent } from '../../ui/markerCard';
+import { blackHoleCard, STELLAR_BLACK_HOLES } from './galaxyBlackHoles';
 
 /** Where a card's steps go: each changes the view, the card closing first. */
 export interface GalaxyGoes {
@@ -232,6 +234,14 @@ export function galaxyCard(
 ): MarkerCardContent | null {
   if (key === 'centre') return centreCard(pictures, go);
   if (key === 'sun') return sunCard(go);
+  const hole = STELLAR_BLACK_HOLES.find((each) => each.key === key);
+  if (hole !== undefined)
+    return blackHoleCard(hole, {
+      goInside: () => {
+        go.goInside();
+      },
+      solarSystem: go.solarSystem,
+    });
   const arm = ARMS.find((each) => each.id === key);
   return arm === undefined ? null : armCard(arm, go);
 }

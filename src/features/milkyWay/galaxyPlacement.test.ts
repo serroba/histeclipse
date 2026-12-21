@@ -91,11 +91,14 @@ describe('where the Galaxy goes in the scene', () => {
     expect(galaxyShown(3.6e14)).toBe(1);
   });
 
-  it('names the Sun and the centre always, the arms while their pattern is shown', () => {
+  it('names the Sun and the centre always, the stars’ black holes today, the arms while their pattern is shown', () => {
     const now = galaxyNames(0, true);
     expect(now.map(({ key }) => key)).toEqual([
       'sun',
       'centre',
+      'gaia-bh1',
+      'gaia-bh3',
+      'cygnus-x1',
       'threeKpc',
       'norma',
       'scutumCentaurus',
