@@ -178,6 +178,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 
 ## Kept without a command
 
+- `public/data/amoc-projections.json`: by the site, from the pinned IPCC figure inputs with `python3 scripts/amoc_projections.py`
 - `public/data/famous-eclipses.json`: by hand
 - `public/data/humans/admixture.json`: by hand
 - `public/data/humans/claims.json`: by hand

@@ -1,3 +1,4 @@
+import { loadAmocProjections } from '../../data/amocProjections';
 import { loadPathways } from '../../data/emissions';
 import type { ClimateSelection } from '../../state/slices/climate';
 import type { WarmingLevels } from '../../data/warmingLevels';
@@ -69,6 +70,11 @@ function records(context: Context) {
     countries,
     temperature: field('temperature'),
     precipitation: field('precipitation'),
+    amoc: loadOnce({
+      fetch: () => loadAmocProjections(base, fetchJson),
+      what: 'AMOC projections',
+      context,
+    }),
     sea: loadOnce({
       fetch: () => loadSeaLevels(base, fetchJson),
       what: 'sea level projections',
@@ -98,11 +104,23 @@ function requestFields(
   loads.countries.want();
   if (planning) {
     loads.pathways.want();
+    loads.amoc.want();
     loads.sea.want();
   }
   if (!loads.index.value()) return;
   loads[variable].want();
   if (planning) loads[variable === 'temperature' ? 'precipitation' : 'temperature'].want();
+}
+
+function planningFields(loads: ReturnType<typeof records>) {
+  return {
+    amoc: loads.amoc.value(),
+    amocFailed: loads.amoc.status() === 'failed',
+    sea: loads.sea.value(),
+    seaFailed: loads.sea.status() === 'failed',
+    temperature: loads.temperature.value(),
+    precipitation: loads.precipitation.value(),
+  };
 }
 
 function fieldFailed(
@@ -160,12 +178,7 @@ export function mountFutures(context: Context): FeatureInstance {
               data,
               point: location ?? camera.target,
               picked: location !== null,
-              fields: {
-                sea: loads.sea.value(),
-                seaFailed: loads.sea.status() === 'failed',
-                temperature: loads.temperature.value(),
-                precipitation: loads.precipitation.value(),
-              },
+              fields: planningFields(loads),
               failed: fieldFailed(loads, active, playingView),
             },
       );
@@ -177,7 +190,7 @@ export function mountFutures(context: Context): FeatureInstance {
             loads.index,
             loads.countries,
             ...(playingView
-              ? [loads.temperature, loads.precipitation, loads.pathways, loads.sea]
+              ? [loads.temperature, loads.precipitation, loads.pathways, loads.amoc, loads.sea]
               : [loads[active]]),
           ]),
     here(state) {

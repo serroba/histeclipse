@@ -1,4 +1,6 @@
 /** The values beside the year slider follow the same discrete maps as the globe. */
+import type { AmocProjections } from '../../data/amocProjections';
+import { atlanticOutlook } from './atlanticOutlook';
 import type { GeoPoint } from '../../core/geo';
 import { formatWarming, sampleWarming, type WarmingMap } from '../../data/warmingLevels';
 import type { ScenarioId, WarmingLevel, WarmingVariable } from '../../data/warmingTypes';
@@ -8,6 +10,8 @@ import { seaOutlook } from './seaOutlook';
 import './placePlan.css';
 
 export interface LocalFields {
+  readonly amoc: AmocProjections | null;
+  readonly amocFailed: boolean;
   readonly sea: SeaLevels | null;
   readonly seaFailed: boolean;
   readonly temperature: readonly WarmingMap[] | null;
@@ -78,6 +82,7 @@ export function placePlan(
   root: HTMLElement;
   update(view: PlaceView): void;
 } {
+  const amoc = atlanticOutlook();
   const sea = seaOutlook(jump);
   const position = element('strong');
   const hint = element('span', {}, 'Tap globe to pin');
@@ -93,6 +98,7 @@ export function placePlan(
     note,
     element('div', { class: 'climate-row plan-fields' }, temp.root, rain.root),
     sea.root,
+    amoc.root,
   );
   return {
     root,
@@ -108,6 +114,7 @@ export function placePlan(
           : `Annual change at ${String(view.level)}°C vs 1850–1900 · 1° grid`;
       temp.update(view);
       rain.update(view);
+      amoc.update(view);
       sea.update(view);
     },
   };

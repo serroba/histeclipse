@@ -58,7 +58,7 @@ export function seaOutlook(jump: (year: number) => void): {
   );
   const root = element(
     'div',
-    { class: 'sea-outlook' },
+    { class: 'sea-outlook plan-metric' },
     element('p', {}, element('span', {}, 'Global sea level'), value),
     status,
     maps,
