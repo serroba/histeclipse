@@ -1,3 +1,4 @@
+import { comparisonTable } from './compare';
 /** The values beside the year slider follow the same discrete maps as the globe. */
 import { element } from '../../ui/dom';
 import type { WarmingVariable } from '../../data/warmingTypes';
@@ -43,9 +44,10 @@ export function placePlan(
   select: (variable: WarmingVariable) => void,
   clear: () => void,
   jump: (year: number) => void,
+  swap: () => void,
 ): {
   root: HTMLElement;
-  update(view: PlaceView): void;
+  update(view: PlaceView, other: PlaceView | null): void;
 } {
   const amoc = atlanticOutlook();
   const heat = heatOutlook();
@@ -57,24 +59,37 @@ export function placePlan(
   const temp = field('temperature', select);
   const rain = field('precipitation', select);
   const note = element('p', { class: 'climate-fine' });
-  const root = element(
-    'section',
-    { class: 'place-plan', 'aria-label': 'Location outlook' },
-    element('div', { class: 'plan-place' }, position, hint, unpin),
+  const compare = comparisonTable(select, jump, swap);
+  const single = element(
+    'div',
+    {},
     note,
     element('div', { class: 'climate-row plan-fields' }, temp.root, rain.root),
     heat.root,
     sea.root,
     amoc.root,
   );
+  const root = element(
+    'section',
+    { class: 'place-plan', 'aria-label': 'Location outlook' },
+    element('div', { class: 'plan-place' }, position, hint, unpin),
+    single,
+    compare.root,
+  );
   return {
     root,
-    update(view) {
+    update(view, other) {
       const { latitude, longitude } = view.point;
       const where = coordinates(Number(latitude.toFixed(1)), Number(longitude.toFixed(1)));
       position.textContent = (view.picked ? 'Pinned · ' : 'Centre · ') + where;
       hint.hidden = view.picked;
       unpin.hidden = !view.picked;
+      single.hidden = other !== null;
+      compare.root.hidden = !other;
+      if (other) {
+        compare.update(view, other);
+        return;
+      }
       note.textContent =
         view.level === null
           ? 'Local maps start at 1.5°C global warming.'

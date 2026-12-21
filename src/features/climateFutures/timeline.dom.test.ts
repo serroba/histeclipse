@@ -22,11 +22,11 @@ describe('Playing a scenario', () => {
     expect(view.root.textContent).toContain('43.5 Gt');
     expect(view.root.textContent).toContain('507 ppm');
     expect(view.root.querySelector('.is-latest')?.textContent).toContain('1.5°C');
-    const periods = view.root.querySelectorAll('button');
-    expect(periods[2]?.textContent).toContain('2043–2062');
-    periods[2]?.click();
+    const periods = view.root.querySelectorAll<HTMLButtonElement>('.climate-crossings button');
+    expect(periods[1]?.textContent).toContain('2043–2062');
+    periods[1]?.click();
     expect(change).toHaveBeenCalledWith({ year: 2053 });
-    expect(periods[3]?.disabled).toBe(true);
+    expect(periods[2]?.disabled).toBe(true);
     const picker = view.root.querySelector('select');
     if (!picker) throw new Error('Missing scenario selector');
     picker.value = 'SSP5-8.5';
@@ -52,7 +52,7 @@ describe('Playing a scenario', () => {
     const change = vi.fn();
     const view = timeline(change);
     view.update(index, { ...DEFAULT_CLIMATE, year: 2099 }, data, false);
-    const play = view.root.querySelector('button');
+    const play = view.root.querySelector<HTMLButtonElement>('.climate-play button');
     const input = view.root.querySelector('input');
     if (!input || !play) throw new Error('Missing clock controls');
     play.click();

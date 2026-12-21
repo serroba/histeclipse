@@ -1,11 +1,11 @@
 import { emissionsAt, type Pathways } from '../../data/emissions';
 import type { WarmingLevels } from '../../data/warmingLevels';
-import { SCENARIOS, WARMING_LEVELS } from '../../data/warmingTypes';
+import { WARMING_LEVELS } from '../../data/warmingTypes';
 import type { ClimateSelection } from '../../state/slices/climate';
 import { element } from '../../ui/dom';
 import { emissionsChart } from './emissionsChart';
 import { latestLevel, milestones } from './milestones';
-import { scenariosAt } from './scenarios';
+import { choices } from './choices';
 import './timeline.css';
 
 type Change = (patch: Partial<ClimateSelection>) => void;
@@ -176,18 +176,17 @@ interface Timeline {
 
 export function timeline(change: Change, place?: HTMLElement): Timeline {
   const clock = playback(change);
-  const picker = element('select', { 'aria-label': 'Emissions scenario' });
-  const stops = crossings((patch) => {
+  const pauseAndChange: Change = (patch) => {
     clock.stop();
     change(patch);
-  });
+  };
+  const picker = choices(pauseAndChange);
+  const stops = crossings(pauseAndChange);
   const rates = emissions();
   const loading = element('p');
-  const root = element(
+  const details = element(
     'div',
-    { class: 'climate-timeline' },
-    element('div', { class: 'timeline-controls' }, picker, clock.root),
-    ...(place ? [place] : []),
+    {},
     stops.root,
     element(
       'p',
@@ -197,13 +196,13 @@ export function timeline(change: Change, place?: HTMLElement): Timeline {
     loading,
     rates.root,
   );
-  picker.addEventListener('change', () => {
-    const scenario = SCENARIOS.find((id) => id === picker.value);
-    if (scenario) {
-      clock.stop();
-      change({ scenario });
-    }
-  });
+  const root = element(
+    'div',
+    { class: 'climate-timeline' },
+    element('div', { class: 'timeline-controls' }, picker.root, clock.root),
+    ...(place ? [place] : []),
+    details,
+  );
   return {
     root,
     stop: clock.stop,
@@ -213,12 +212,10 @@ export function timeline(change: Change, place?: HTMLElement): Timeline {
       data: Pathways | null,
       failed: boolean,
     ) {
-      if (!picker.options.length)
-        for (const row of scenariosAt(index, 2)) {
-          picker.append(element('option', { value: row.id }, row.label + ' emissions · ' + row.id));
-        }
-      picker.value = selection.scenario;
+      picker.update(index, selection);
       clock.update(selection.year);
+      details.hidden = selection.compare !== null;
+      if (details.hidden) return;
       stops.update(index, selection);
       loading.hidden = data !== null;
       rates.root.hidden = data === null;

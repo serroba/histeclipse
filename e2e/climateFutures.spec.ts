@@ -194,3 +194,48 @@ test('compare a coastal pin with the global curve and exclude inland padding @mo
   await expect(panel).toContainText('No sea-level grid point within 125 km');
   await expect(panel.locator('.sea-snapshots')).toBeHidden();
 });
+
+test('compare two scenarios through time at one pin, swap the globe and reopen the link @mobile', async ({
+  page,
+}) => {
+  await page.goto(
+    './?layers=futures&cam=-34,151,4&loc=-33.87,151.21&climate=2:temperature:agreement:timeline:SSP2-4.5:2100',
+  );
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  const table = panel.getByRole('table', { name: 'Scenario comparison' });
+  const year = panel.getByRole('slider', { name: 'Scenario year' });
+  const row = (name: string) =>
+    table.getByRole('row').filter({ hasText: name }).locator('td strong');
+  await panel.getByRole('button', { name: 'Compare', exact: true }).click();
+  await expect(row('Global milestone')).toHaveText(['2°C', '4°C']);
+  await expect(row('Nearby sea')).toHaveText(['53 cm', '76 cm']);
+  await expect(row('Atlantic')).toHaveText(['−6.8 Sv', '−8.9 Sv']);
+  await table.getByRole('button', { name: 'Swap scenarios' }).click();
+  await expect(year).toHaveValue('2100');
+  await expect(page.getByTestId('globe')).toHaveAttribute(
+    'data-climate-projection',
+    'temperature:4:agreement',
+  );
+  await expect(page).toHaveURL(/timeline:SSP5-8.5:2100:SSP2-4.5/);
+  await page.reload();
+  await expect(row('Nearby sea')).toHaveText(['76 cm', '53 cm']);
+  await expect(panel).toContainText('Pinned');
+  await panel.getByRole('combobox', { name: 'Compare with' }).selectOption('SSP1-1.9');
+  await expect(row('Hottest day').first()).toHaveText('+3.6°C');
+  await expect(row('Nearby sea')).toHaveText(['76 cm', '—']);
+  await table.getByRole('button', { name: 'Rainfall' }).click();
+  await expect(page.getByTestId('globe')).toHaveAttribute(
+    'data-climate-projection',
+    'precipitation:4:agreement',
+  );
+  await panel.getByRole('button', { name: '2050', exact: true }).click();
+  await expect(year).toHaveValue('2050');
+  await expect(row('Global milestone')).toHaveText(['2°C', '1.5°C']);
+  await panel.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(year).not.toHaveValue('2050');
+  await panel.getByRole('button', { name: 'Pause' }).click();
+  await expect(row('Nearby sea')).toHaveText(['—', '—']);
+  await panel.getByRole('button', { name: 'Done', exact: true }).click();
+  await expect(table).toBeHidden();
+  await expect(panel.getByRole('combobox')).toHaveValue('SSP5-8.5');
+});

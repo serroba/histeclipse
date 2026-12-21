@@ -223,6 +223,7 @@ function mapFields(change: Change) {
   };
 }
 function forecasts(change: Change, clearPlace: () => void) {
+  let current: ClimateSelection | null = null;
   const place = placePlan(
     (variable) => {
       change({ variable });
@@ -232,10 +233,14 @@ function forecasts(change: Change, clearPlace: () => void) {
       clock.stop();
       change({ year });
     },
+    () => {
+      if (current?.compare) change({ scenario: current.compare, compare: current.scenario });
+    },
   );
   const clock = timeline(change, place.root);
   const paths = timing((scenario) => {
-    change({ scenario });
+    if (current?.compare === scenario) change({ scenario, compare: current.scenario });
+    else change({ scenario });
   });
   const missing = element('p');
   return {
@@ -243,7 +248,8 @@ function forecasts(change: Change, clearPlace: () => void) {
     stop: clock.stop,
     update(view: ClimateView) {
       const { selection, index } = view;
-      const { page, scenario, level } = selection;
+      current = selection;
+      const { page, scenario, level, compare, year } = selection;
       paths.root.hidden = page !== 'when' || !index;
       clock.root.hidden = page !== 'timeline' || !index;
       if (clock.root.hidden) clock.stop();
@@ -256,13 +262,19 @@ function forecasts(change: Change, clearPlace: () => void) {
       }
       if (page === 'when') paths.update(index, level, scenario);
       if (page === 'timeline') {
-        place.update({
+        const first = {
           ...view,
           year: selection.year,
           scenario,
           level: latestLevel(index, scenario, selection.year),
           variable: selection.variable,
-        });
+        };
+        place.update(
+          first,
+          compare
+            ? { ...first, scenario: compare, level: latestLevel(index, compare, year) }
+            : null,
+        );
         clock.update(index, selection, view.pathways, view.emissionsFailed);
       }
     },

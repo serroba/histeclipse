@@ -16,6 +16,7 @@ export interface ClimateSelection {
   readonly agreement: boolean;
   readonly page: (typeof PAGES)[number];
   readonly scenario: ScenarioId;
+  readonly compare: ScenarioId | null;
   readonly year: number;
 }
 
@@ -25,6 +26,7 @@ export const DEFAULT_CLIMATE: ClimateSelection = {
   agreement: true,
   page: 'map',
   scenario: 'SSP2-4.5',
+  compare: null,
   year: 2050,
 };
 
@@ -32,7 +34,7 @@ export const DEFAULT_CLIMATE: ClimateSelection = {
 export const CLIMATE_PARAM: Param<ClimateSelection> = {
   key: 'climate',
   parse(raw) {
-    const [degrees, variable, pattern, page, scenario, time, extra] = raw.split(':');
+    const [degrees, variable, pattern, page, scenario, time, other, extra] = raw.split(':');
     const year = Number(time ?? DEFAULT_CLIMATE.year);
     if (!Number.isInteger(year) || year < 2020 || year > 2100)
       throw new Error('expected a scenario year from 2020 to 2100');
@@ -47,17 +49,25 @@ export const CLIMATE_PARAM: Param<ClimateSelection> = {
         'expected a warming level, field and pattern, such as 2:precipitation:agreement',
       );
     }
+    const primary = oneOf(scenario ?? DEFAULT_CLIMATE.scenario, SCENARIOS, 'emissions scenario');
+    const compare = other === undefined ? null : oneOf(other, SCENARIOS, 'comparison scenario');
+    if (primary === compare) throw new Error('choose two different emissions scenarios');
     return {
       level,
       year,
       variable,
       agreement: pattern === 'agreement',
       page: oneOf(page ?? DEFAULT_CLIMATE.page, PAGES, 'climate view'),
-      scenario: oneOf(scenario ?? DEFAULT_CLIMATE.scenario, SCENARIOS, 'emissions scenario'),
+      scenario: primary,
+      compare,
     };
   },
-  format({ level, variable, agreement, page, scenario, year }) {
-    const time = year === DEFAULT_CLIMATE.year ? '' : ':' + String(year);
+  format({ level, variable, agreement, page, scenario, year, compare }) {
+    const time = compare
+      ? ':' + String(year) + ':' + compare
+      : year === DEFAULT_CLIMATE.year
+        ? ''
+        : ':' + String(year);
     const path =
       page === 'map' && scenario === DEFAULT_CLIMATE.scenario && !time
         ? ''
