@@ -6,6 +6,10 @@ histeclipse is a non-commercial explorer of the Earth's and the sky's history, b
 
 You do not need to read or write code to help.
 
+### Suggest a feature
+
+[Suggest a feature](https://github.com/serroba/histeclipse/issues/new?template=feature.yml) by telling us what you'd like to do and why. If you know a paper, dataset or report behind the idea, include a DOI link or official URL and say what it supports. If researchers disagree, links to other interpretations help too. You can start with a question even if you haven't found a source yet.
+
 ### Correct a date, a place or a claim
 
 Open an issue with the form **A date, place or claim is wrong**. A good correction says:
