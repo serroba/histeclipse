@@ -25,14 +25,14 @@ describe('the grade chips of a close-up (#2037)', () => {
       'Angle · Seen',
       'Distance · Worked out',
       'Size · Worked out',
-      'Shape · Imagined',
+      'Shape · Modelled',
     ]);
     expect(chipsOf(section).map((chip) => chip.dataset['grade'])).toEqual([
       'seen',
       'seen',
       'workedOut',
       'workedOut',
-      'imagined',
+      'modelled',
     ]);
     expect(section.getAttribute('aria-label')).toBe('How each part of Whirlpool (M51) is known');
   });
