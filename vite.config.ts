@@ -15,7 +15,8 @@ export default defineConfig({
   preview: { headers: { 'Content-Security-Policy': sitePolicy() } },
   build: {
     target: 'es2023',
-    sourcemap: true,
+    // check:bodies reads the maps before Pages moves them to a separate artifact (#1996).
+    sourcemap: 'hidden',
     // three.js alone is ~500 kB minified (~140 kB gzipped); one chunk is fine for now.
     chunkSizeWarningLimit: 700,
   },

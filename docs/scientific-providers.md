@@ -2,6 +2,39 @@
 
 Local datasets continue to use the site's relative base and their existing contracts. The first independent provider is [Histeclipse Universe](https://github.com/serroba/histeclipse-universe). Open **Explore → Space → Distant galaxies** to request its catalogue. The browser combines these measurements with the local publication registry. Selecting another object uses the loaded records. An unavailable provider leaves the rest of the app usable.
 
+## Choosing where data lives
+
+Keep one frontend. A lazy request still consumes Pages space if the file ships in `dist/`. Moving the generator to another repository saves space only when the browser also loads the published files from there.
+
+- Keep the default globe, common navigation, small indexes and essential fallback imagery local. Check what a fresh Earth visit requests. Preserve the credits and discovery links in `/data/` when files move.
+- For a growing collection or a proposed addition over 10 MB, measure all files together, estimate the cost of retaining old versions and check request frequency. This is a review threshold. Prefer an existing provider with the same subject and release cycle. Start another when capacity or independent maintenance warrants it.
+- Keep raw downloads in the archive. Publish only derived files the viewer needs. Record the source, revision, checksum, licence, attribution and transformation. Review redistribution terms for both records and images.
+
+## Measuring the published site
+
+Run these commands from the repository root on the base and proposed revisions in separate clean checkouts. Use a fresh temporary directory each time.
+
+```sh
+pnpm build
+pnpm check:bodies
+python3 .github/scripts/pages_size.py dist --move-maps-to "$(mktemp -d)/source-maps"
+```
+
+Vite writes hidden maps alongside the JavaScript. The startup check needs those maps. The last command moves them out of `dist/assets/`, then counts every remaining file in `dist/`. Rebuild before repeating the startup check. To measure a prepared directory again, run `python3 .github/scripts/pages_size.py dist` without the move option.
+
+Report the file count, byte change and remaining space in the PR. CI and Deploy enforce **990,000,000 uncompressed bytes**. The Pages upload and both live file checks use the same prepared directory. For production debugging, download the **source-maps** artifact from the matching Deploy run within seven days and match the hashed script name. Maps from a different build may point to the wrong source.
+
+Track Git history, published size and monthly bandwidth separately. [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) apply to the published site even when Cloudflare caches responses. Edge bytes include cache hits. Removing files from a deployment leaves earlier Git commits intact.
+
+## Planned migrations
+
+[#1996](https://github.com/serroba/histeclipse/issues/1996) tracks the following proposals. The current reader and rules are described below.
+
+1. For new releases, let independently versioned indexes refer to shared immutable files by digest. Keep old manifests and URLs valid. Test that a correction stores only changed files. Never copy a whole tile pyramid just to update one record.
+2. Pilot NOAA ENSO images in a proposed Earth provider under [#1900](https://github.com/serroba/histeclipse/issues/1900). Check IAP redistribution terms before ocean currents and temperature. Move optional ice-age relief in stages with a local fallback. Keep frequently used ancient Earth maps local initially.
+3. Before moving a layer, publish and verify the remote files, test a pinned preview and rehearse rollback. Compare dates, pixel values, seams, rendering and mobile load cost. Test CORS, the production content policy, outage, retry and corrupt files. Check every consumer, including readers that sample a canvas. Keep the previous build available for a first migration. Remove local copies only after verification.
+4. Revisit museum collections under [#1901](https://github.com/serroba/histeclipse/issues/1901) before the next large import. After the Earth migration, the proposed frontend warning and limit are 700 MB and 800 MB. Proposed Earth thresholds are 550 MB and 750 MB.
+
 ## What a release contains
 
 Each entry in [the registry](../src/data/scientificProviders.json) names a reviewed HTTPS root ending in a slash, a fixed release, a SHA-256 digest of its manifest and the source IDs credited by that release. Only reviewed roots belong in this file. The browser never accepts a data host from a shared link.
@@ -45,11 +78,9 @@ The [format benchmark](https://github.com/serroba/histeclipse-universe/tree/main
 
 ## Publish, verify and pin
 
-1. Publish a new immutable directory in the provider repo after its checks pass. Keep earlier versions available for existing tabs and rollback. The first provider uses a public GitHub repository, standard Linux runners and GitHub Pages, with a 10 MB project budget. No database, additional domain or paid compute is required.
+1. Publish a new immutable directory in the provider repo after its checks pass. Keep earlier versions available for existing tabs and rollback. Universe uses a public GitHub repository, standard Linux runners and GitHub Pages. Its [release workflow](https://github.com/serroba/histeclipse-universe/blob/main/.github/workflows/release.yml) checks the full published tree against 250 MB.
 2. Fetch the files over HTTPS. Compare the manifest digest and file checksums to the reviewed provider commit. Confirm CORS allows the Histeclipse origin, HTTPS returns 200 directly and the content is JSON.
 3. Update the frontend pin and source IDs together. Register each publication in `src/sources/sources.json` and `citations.json`. For this small release, copy the exact two files to `e2e/fixtures/universe/` for offline compatibility tests. Those fixtures are never deployed.
 4. Run `pnpm exec vitest run src/data/scientificSources.test.ts e2e/csp.unit.ts src/sources/registry.test.ts` and `pnpm exec playwright test e2e/universe.spec.ts`. Preview the build with `pnpm preview`. Open the viewer against the real host, verify a paper link and switch objects while watching the network. No provider requests should precede opening the view.
 5. For the first deployment of a new host, coordinate the Cloudflare response header with the frontend rollout. Use `pnpm csp` to generate the exact production policy. The only addition for Universe is `https://serroba.github.io/histeclipse-universe/releases/` in `connect-src`. Keep script and image permissions unchanged. Verify the live policy and viewer after deployment. A version change under the same path needs no header change.
 6. For rollback, restore the last known good frontend pin and matching fixture. If removing the provider entirely, restore the production policy alongside the app.
-
-The frontend CI and deployment jobs run `python3 .github/scripts/pages_size.py dist` after building. The 990 MB ceiling includes source maps and leaves headroom below the [GitHub Pages published site limit](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits). Track traffic separately. The size check cannot guarantee bandwidth.

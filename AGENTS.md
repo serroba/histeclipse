@@ -2,6 +2,12 @@
 
 This file is for AI coding agents working on histeclipse. The developer rules in [CONTRIBUTING.md](CONTRIBUTING.md) apply to you too: run what CI runs before you push, keep pull requests small, and bring tests with the change.
 
+## Before adding data or images
+
+Read [the publishing guide](docs/scientific-providers.md#choosing-where-data-lives) and [#1996](https://github.com/serroba/histeclipse/issues/1996). Measure the change to the published site and report remaining bytes in the PR. Review additions over 10 MB and growing collections for independent publication before committing binaries. Keep raw inputs in the archive and ordinary Earth startup independent of remote providers.
+
+Run `pnpm check:bodies` before moving the build's debug maps. Use the [Pages size check](docs/scientific-providers.md#measuring-the-published-site) on the actual upload. Keep the budget in place when a change exceeds it.
+
 ## Pull requests
 
 Open every pull request so that it merges itself once it is ready, and stay with it until it merges or is closed.
