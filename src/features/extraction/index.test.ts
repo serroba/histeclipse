@@ -1,0 +1,36 @@
+import { describe, expect, it, vi } from 'vitest';
+
+import { defaultViewState, withLayer, type ViewState } from '../../state/viewState';
+import type { Capability, FeatureContext } from '../feature';
+import { extractionFeature } from '.';
+
+const mountBody = vi.fn(() => ({ show: vi.fn() }));
+vi.mock('./body', () => ({ mountExtraction: mountBody }));
+
+const off = defaultViewState(new Date('2026-01-01T00:00:00Z'));
+const on: ViewState = { ...off, layers: withLayer(off.layers, 'extraction', true) };
+
+function mounted() {
+  const context = { refresh: vi.fn(), notify: vi.fn() } as unknown as FeatureContext<Capability>;
+  return extractionFeature.mount(context, context);
+}
+
+describe('extraction’s front, loaded with the site (#2076)', () => {
+  it('needs nothing, and is shown again as the layers, the view or deep time change', () => {
+    expect(extractionFeature.needs).toEqual([]);
+    expect(extractionFeature.watches(on)).toEqual([on.layers, on.mode, on.ma]);
+  });
+
+  it('loads its body only with its layer on, on the globe, out of deep time', async () => {
+    const shown = mounted();
+    shown.show?.(off, 0);
+    shown.show?.({ ...on, mode: 'sky' }, 0);
+    shown.show?.({ ...on, ma: 66 }, 0);
+    await Promise.resolve();
+    expect(mountBody).not.toHaveBeenCalled();
+    shown.show?.(on, 0);
+    await vi.waitFor(() => {
+      expect(mountBody).toHaveBeenCalledTimes(1);
+    });
+  });
+});

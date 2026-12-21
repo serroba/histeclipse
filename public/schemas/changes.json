@@ -709,6 +709,13 @@
       "version": 1,
       "kind": "additive",
       "what": "Global temperature change above 1850–1900 in °C. Each year from 2015 through 2099 labels a 20-year mean with 5th and 95th percentiles."
+    },
+    {
+      "contract": "extraction",
+      "date": "2026-12-22",
+      "version": 1,
+      "kind": "additive",
+      "what": "Fossil CO₂ by fuel, the world’s each year from 1750 and each country’s from its first year at its label point, in Mt CO₂; and the mines that reported production, with their most in a year."
     }
   ]
 }

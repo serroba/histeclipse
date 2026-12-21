@@ -76,6 +76,7 @@ import sun from './whys/sun.json' with { type: 'json' };
 import telescopes from './whys/telescopes.json' with { type: 'json' };
 import temperature from './whys/temperature.json' with { type: 'json' };
 import volcanoes from './whys/volcanoes.json' with { type: 'json' };
+import extraction from './whys/extraction.json' with { type: 'json' };
 import warming from './whys/warming.json' with { type: 'json' };
 import futures from './whys/futures.json' with { type: 'json' };
 import ways from './whys/ways.json' with { type: 'json' };
@@ -102,6 +103,7 @@ export const WHYS_CONTENT = {
   rocks,
   impacts,
   volcanoes,
+  extraction,
   spacecraft,
   asteroids,
   comets,

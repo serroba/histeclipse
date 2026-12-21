@@ -1,0 +1,6 @@
+{
+  "title": "Extraction",
+  "what": "Fossil CO₂ from coal, oil, gas and cement since 1750: each country as a light on the ground, as bright as its CO₂ in the year shown, and a halo round the Earth that adds up the world's year by year. The mines that report what they dig glint from 2000.",
+  "sources": ["gcpFossilCo2", "naturalEarth", "jasansky2023", "steffen2015"],
+  "how": "Each country's light sits at Natural Earth's label point and is coloured by its main fuel that year. The halo turns once from 1750 to the last year; each band is as thick as one fuel's CO₂ that year, and a line marks the year by which half of all fossil CO₂ to date had been emitted. Emissions are the Global Carbon Project's, in million tonnes of CO₂, rounded to three significant figures. International shipping and aviation burn fuel in no country, so they are in the halo but not on the ground (2.5% of all); a few small territories with no label point of their own are left out (0.02%). Mines are shown from the first year they report production, as wide as the cube root of their most in a year."
+}

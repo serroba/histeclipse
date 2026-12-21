@@ -145,6 +145,7 @@ import { OrbitsSchema as MoonOrbitsSchema } from './astro/moonOrbits';
 import { DwarfPlanetsSchema } from './astro/dwarfPlanets';
 import { CometsSchema } from './astro/comets';
 import { HeliosphereSchema } from './astro/heliosphere';
+import { ExtractionSchema } from './features/extraction/model';
 import { NearEarthSchema } from './astro/nearEarth';
 import { IceAgeSchema as IceAgeGenomesSchema } from './data/iceAgeGenomes';
 import { AdmixtureSchema } from './data/humanAdmixture';
@@ -1455,6 +1456,14 @@ const CONTRACTS: readonly Contract[] = [
     schema: GenomePeopleSchema,
     files: ['genomes/people/0.json', 'genomes/people/10.json'],
     pattern: 'genomes/people/<n>.json',
+  },
+  {
+    id: 'extraction',
+    title: 'Fossil CO₂ by fuel, the world’s and each country’s, and mines',
+    description:
+      'The world’s CO₂ from coal, oil, gas, cement, flaring and the others each year, Mt CO₂; each country’s from coal, oil, gas and the rest from its first year, at its label point; and the mines that reported production, with their most in a year.',
+    schema: ExtractionSchema,
+    files: ['extraction/fossil-co2.json'],
   },
 ];
 

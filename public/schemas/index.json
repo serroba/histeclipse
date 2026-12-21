@@ -291,6 +291,14 @@
       ]
     },
     {
+      "id": "extraction",
+      "title": "Fossil CO₂ by fuel, the world’s and each country’s, and mines",
+      "schema": "extraction.schema.json",
+      "files": [
+        "extraction/fossil-co2.json"
+      ]
+    },
+    {
       "id": "extremes",
       "title": "Climate extremes: their trends",
       "schema": "extremes.schema.json",

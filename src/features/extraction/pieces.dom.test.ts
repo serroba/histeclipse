@@ -1,0 +1,101 @@
+// @vitest-environment happy-dom
+import { Quaternion, Vector3 } from 'three';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { earthAnchor, floatingNames, overlaps } from './pieces';
+import { testHost } from './testHost';
+
+/** Each name as wide as 8 pixels a letter, 14 high: happy-dom lays nothing out. */
+beforeEach(() => {
+  vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    return this.textContent.length * 8;
+  });
+  vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(14);
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe('where the Earth is, for the extraction layers (#2076)', () => {
+  it('reads the Earth’s centre, radius and axis from the group that carries it', () => {
+    const globe = testHost();
+    const anchor = earthAnchor(globe.host);
+    globe.earth.position.set(1, 2, 3);
+    globe.earth.scale.setScalar(2);
+    globe.earth.quaternion.setFromAxisAngle(new Vector3(0, 0, 1), Math.PI / 2);
+    globe.frame();
+    expect(anchor.centre(new Vector3()).toArray()).toEqual([1, 2, 3]);
+    expect(anchor.radius()).toBeCloseTo(2);
+    const up = new Vector3(0, 1, 0).applyQuaternion(anchor.upright(new Quaternion()));
+    expect(up.x).toBeCloseTo(-1);
+    expect(up.y).toBeCloseTo(0);
+  });
+});
+
+describe('names floating at places in the scene (#2076)', () => {
+  function named() {
+    const globe = testHost(400, 300);
+    const names = floatingNames(globe.host, 'is-test', () => ({
+      centre: new Vector3(),
+      radius: 1,
+    }));
+    return { globe, names, shown: () => [...globe.container.querySelectorAll('span')] };
+  }
+
+  it('puts each name over its place, and hides one behind the Earth or behind the reader', () => {
+    const { globe, names, shown } = named();
+    names.set([
+      { text: 'Front', at: new Vector3(0, 0, 1.2) },
+      { text: 'Behind', at: new Vector3(0, 0, -1.2) },
+      { text: 'Back', at: new Vector3(0, 0, 9) },
+    ]);
+    globe.frame();
+    const [front, behind, back] = shown();
+    expect(front?.hidden).toBe(false);
+    expect(front?.style.transform).toBe('translate(200.0px, 150.0px) translateY(-50%)');
+    expect(front?.className).toBe('extraction-name');
+    expect(behind?.hidden).toBe(true);
+    expect(back?.hidden).toBe(true);
+    expect(globe.requestRender).toHaveBeenCalled();
+  });
+
+  it('leaves out a name that would cover one before it, the years last, and keeps names on screen', () => {
+    const { globe, names, shown } = named();
+    names.set([
+      { text: '1750', at: new Vector3(0, 1.5, 0), kind: 'is-tick' },
+      { text: 'Coal', at: new Vector3(0, 1.5, 0), kind: 'is-fuel' },
+      { text: 'A long name at the edge', at: new Vector3(2.5, -1.5, 0) },
+    ]);
+    globe.frame();
+    const [coal, edge, tick] = shown();
+    expect(coal?.textContent).toBe('Coal');
+    expect(coal?.hidden).toBe(false);
+    expect(tick?.hidden).toBe(true);
+    // 23 letters: 184 pixels, ending 72 from the right edge.
+    expect(edge?.style.transform).toMatch(/^translate\(144\.0px, /);
+    // Each is measured once, the first time it is shown, and not again frame after frame.
+    const measuring = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get');
+    measuring.mockClear();
+    globe.frame();
+    expect(measuring).not.toHaveBeenCalled();
+    expect(coal?.hidden).toBe(false);
+  });
+
+  it('clears its names, and stops placing them once let go', () => {
+    const { globe, names, shown } = named();
+    names.set([{ text: 'Front', at: new Vector3(0, 0, 1.2) }]);
+    names.set([]);
+    expect(shown()).toEqual([]);
+    names.dispose();
+    globe.frame();
+    expect(globe.container.children).toHaveLength(0);
+  });
+
+  it('knows when two boxes cover each other', () => {
+    expect(overlaps([0, 0, 10, 10], [5, 5, 15, 15])).toBe(true);
+    expect(overlaps([0, 0, 10, 10], [10, 0, 20, 10])).toBe(false);
+    expect(overlaps([], [])).toBe(false);
+  });
+});
