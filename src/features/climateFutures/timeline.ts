@@ -1,3 +1,4 @@
+import type { WarmingSeries } from '../../data/warmingSeries';
 import { assessedWarming } from './assessed';
 import { emissionsAt, type Pathways } from '../../data/emissions';
 import type { WarmingLevels } from '../../data/warmingLevels';
@@ -172,6 +173,7 @@ interface Timeline {
     selection: ClimateSelection,
     data: Pathways | null,
     failed: boolean,
+    warming?: WarmingSeries | null,
   ): void;
 }
 
@@ -216,10 +218,11 @@ export function timeline(change: Change, place?: HTMLElement): Timeline {
       selection: ClimateSelection,
       data: Pathways | null,
       failed: boolean,
+      warming: WarmingSeries | null = null,
     ) {
       picker.update(index, selection);
       clock.update(selection.year);
-      assessment.update(selection);
+      assessment.update(selection, warming);
       details.hidden = selection.compare !== null;
       if (details.hidden) return;
       stops.update(index, selection);

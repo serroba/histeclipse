@@ -1,3 +1,4 @@
+import type { WarmingSeries } from '../../data/warmingSeries';
 /** Compare all four projections at one point. Only the chosen level colours the globe. */
 import type { Pathways } from '../../data/emissions';
 import { latestLevel } from './milestones';
@@ -23,6 +24,7 @@ import './panel.css';
 export interface ClimateView {
   readonly fields: LocalFields;
   readonly selection: ClimateSelection;
+  readonly warming?: WarmingSeries | null;
   readonly pathways: Pathways | null;
   readonly emissionsFailed: boolean;
   readonly index: WarmingLevels | null;
@@ -275,7 +277,7 @@ function forecasts(change: Change, clearPlace: () => void) {
             ? { ...first, scenario: compare, level: latestLevel(index, compare, year) }
             : null,
         );
-        clock.update(index, selection, view.pathways, view.emissionsFailed);
+        clock.update(index, selection, view.pathways, view.emissionsFailed, view.warming);
       }
     },
   };

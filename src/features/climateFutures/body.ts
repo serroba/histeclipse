@@ -1,3 +1,4 @@
+import { loadWarmingSeries } from '../../data/warmingSeries';
 import { loadHottestDays } from './hottestDays';
 import { loadAmocProjections } from '../../data/amocProjections';
 import { loadPathways } from '../../data/emissions';
@@ -86,6 +87,11 @@ function records(context: Context) {
       what: 'sea level projections',
       context,
     }),
+    warming: loadOnce({
+      fetch: () => loadWarmingSeries(base, fetchJson),
+      what: 'global warming projections',
+      context,
+    }),
     pathways: loadOnce({
       fetch: () => loadPathways(`${base}data/ssp-pathways/index.json`, fetchJson),
       what: 'the emissions pathways',
@@ -109,6 +115,7 @@ function requestFields(
   loads.index.want();
   loads.countries.want();
   if (planning) {
+    loads.warming.want();
     loads.pathways.want();
     loads.amoc.want();
     loads.heat.want();
@@ -182,6 +189,7 @@ export function mountFutures(context: Context): FeatureInstance {
           : {
               selection,
               index,
+              warming: loads.warming.value(),
               pathways: loads.pathways.value(),
               emissionsFailed: loads.pathways.status() === 'failed',
               data,
@@ -202,6 +210,7 @@ export function mountFutures(context: Context): FeatureInstance {
               ? [
                   loads.temperature,
                   loads.precipitation,
+                  loads.warming,
                   loads.pathways,
                   loads.amoc,
                   loads.heat,

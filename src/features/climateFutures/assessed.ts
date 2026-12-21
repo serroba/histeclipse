@@ -1,3 +1,5 @@
+import type { WarmingSeries } from '../../data/warmingSeries';
+import { warmingChart } from './warmingChart';
 /** Global surface temperature change vs 1850–1900. IPCC AR6 WGI Table SPM.1.
  * Each triple gives the best estimate and the bounds of the very likely range.
  * The three columns are separate 20-year means, including a gap after 2060.
@@ -50,13 +52,29 @@ function value() {
   const root = element('span', { class: 'assessed-value' }, best, range);
   return {
     root,
-    update(id: ScenarioId | null, index: Period) {
-      root.hidden = id === null;
+    update(
+      id: ScenarioId | null,
+      index: Period | undefined,
+      data?: WarmingSeries | null,
+      year = 2100,
+    ) {
+      const point = id ? data?.get(id)?.[year - 2015] : undefined;
+      root.hidden = id === null || (!point && index === undefined);
       if (id === null) return;
-      const [mean, lower, upper] = WARMING[id][index];
-      best.textContent = '+' + mean.toFixed(1) + '°C';
-      range.textContent = lower.toFixed(1) + '–' + upper.toFixed(1) + '°C';
-      root.setAttribute('title', id + ' · very likely range vs 1850–1900');
+      const estimate: Estimate | undefined = point
+        ? [point[1], point[2], point[3]]
+        : index === undefined
+          ? undefined
+          : WARMING[id][index];
+      if (!estimate) return;
+      const [mean, lower, upper] = estimate;
+      const digits = point ? 2 : 1;
+      best.textContent = '+' + mean.toFixed(digits) + '°C';
+      range.textContent = lower.toFixed(digits) + '–' + upper.toFixed(digits) + '°C';
+      root.setAttribute(
+        'title',
+        id + (point ? ' · 5th–95th percentiles' : ' · very likely range') + ' vs 1850–1900',
+      );
     },
   };
 }
@@ -85,13 +103,14 @@ function period(index: Period, jump: (year: number) => void) {
   };
 }
 
-/** Only report an assessment when the slider is inside its published window. */
+/** Use the table for 2100 and as a fallback when the figure data are unavailable. */
 export function assessedWarming(jump: (year: number) => void): {
   root: HTMLElement;
-  update: (selection: ClimateSelection) => void;
+  update: (selection: ClimateSelection, data?: WarmingSeries | null) => void;
 } {
   const a = value();
   const b = value();
+  const chart = warmingChart();
   const dates = element('small');
   const summary = element(
     'summary',
@@ -106,6 +125,7 @@ export function assessedWarming(jump: (year: number) => void): {
     'details',
     { class: 'assessed-warming' },
     summary,
+    chart.root,
     legend,
     ...rows.map((row) => row.root),
     element(
@@ -125,25 +145,26 @@ export function assessedWarming(jump: (year: number) => void): {
   );
   return {
     root,
-    update(selection) {
+    update(selection, data = null) {
       const { scenario, compare, year } = selection;
       const current = ([0, 1, 2] as const).find(
         (i) => year >= PERIODS[i] && year < PERIODS[i] + 20,
       );
       const names = compare ? scenario + ' and ' + compare : scenario;
-      legend.textContent = names + ' · best estimate and very likely range';
-      if (current === undefined) {
+      legend.textContent = 'Fixed periods · ' + names + ' · best estimate and very likely range';
+      chart.update(data, selection);
+      if (data && year < 2100) {
+        dates.textContent = String(year) + ' · 20-year mean';
+      } else if (current === undefined) {
         dates.textContent =
           year === 2020
             ? 'First period starts in 2021'
             : 'Between assessed periods · see all three';
-        a.root.hidden = true;
-        b.root.hidden = true;
       } else {
         dates.textContent = label(current);
-        a.update(scenario, current);
-        b.update(compare, current);
       }
+      a.update(scenario, current, data, year);
+      b.update(compare, current, data, year);
       for (const row of rows) row.update(selection, current);
     },
   };
