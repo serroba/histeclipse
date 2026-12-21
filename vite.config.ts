@@ -16,6 +16,8 @@ export default defineConfig({
   plugins: [models(), catalogue(), fieldGuide()],
   // The production preview, which the end-to-end suite tests, runs under the site's policy (#240).
   preview: { headers: { 'Content-Security-Policy': sitePolicy() } },
+  // The galaxy build's worker (#2038) is a module, as the site's own are.
+  worker: { format: 'es' },
   build: {
     target: 'es2023',
     // check:bodies reads the maps before Pages moves them to a separate artifact (#1996).

@@ -1,34 +1,28 @@
 /**
  * The selected object in space (#2037, #2038): a nearby galaxy that has a 3D body is built once,
- * in the browser, from the picture already shown, and drawn in its place once built
- * (`volumePass.ts`); every other object, and that one until then, is its picture
- * (`picturePass.ts`). The globe's container says which is drawn, for the browser tests:
- * `data-picture-in-space` or `data-body-volume`, its id.
+ * from the picture already shown, in a worker (`galaxyBuild.ts`) so the page keeps drawing, and
+ * drawn in its place once built (`volumePass.ts`); every other object, and that one until then,
+ * is its picture (`picturePass.ts`). The globe's container says which is drawn, for the browser
+ * tests: `data-picture-in-space` or `data-body-volume`, its id.
  */
 
-import { linearPicture, type Picture, type PicturePlace } from '../../closeUp/pictureSpace';
+import type { PicturePlace } from '../../closeUp/pictureSpace';
 import type { BodyVolume } from '../../closeUp/volume';
 import type { Projection } from '../../globe/galaxyProjection';
 import type { LayerHost } from '../../globe/layerHost';
-import { sombrero, whirlpool, type GalaxyPlace, type Pause } from './galaxyVolumes';
+import { builtFromPicture } from './bodyModels';
+import type { BuildReply, BuildRequest, Pixels } from './galaxyBuild';
+import type { GalaxyPlace } from './galaxyVolumes';
 import type { Neighbour } from './neighbours';
 import { pictureWeight, type PlacedPicture } from './pictureInSpace';
 import { picturePass, type Shown } from './picturePass';
 import { volumePass } from './volumePass';
 
-/** The nearby galaxies drawn in 3D, and how each is built from its picture. */
-const RECIPES: Recipes = { m51: whirlpool, m104: sombrero };
-
-/** Whether nearby galaxy `id` has a 3D body. */
-export function hasBody(id: string): boolean {
-  return id in RECIPES;
-}
-
-/** A picture's pixels, in linear light. */
-export type LoadPicture = (url: string) => Promise<Picture>;
+/** A picture's pixels, as a canvas gives them. */
+export type LoadPicture = (url: string) => Promise<Pixels>;
 
 /** The picture at `url`, read back from a canvas: the same file the flat picture shows. */
-export async function picturePixels(url: string): Promise<Picture> {
+export async function picturePixels(url: string): Promise<Pixels> {
   const image = new Image();
   image.src = url;
   await image.decode();
@@ -38,18 +32,39 @@ export async function picturePixels(url: string): Promise<Picture> {
   const context = canvas.getContext('2d', { willReadFrequently: true });
   if (context === null) throw new Error('No canvas to read the picture with');
   context.drawImage(image, 0, 0);
-  return linearPicture(
-    context.getImageData(0, 0, canvas.width, canvas.height).data,
-    canvas.width,
-    canvas.height,
-  );
+  const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+  return { width: canvas.width, height: canvas.height, rgba: data };
 }
 
-/** Lets the page draw a frame between the stages of a build. */
-const pause: Pause = () =>
-  new Promise((resolve) => {
-    setTimeout(resolve, 0);
-  });
+/** Builds a nearby galaxy's bodies from its picture. */
+export type Build = (request: BuildRequest) => Promise<readonly BodyVolume[]>;
+
+/** The build's worker, a module as Vite bundles it. */
+const startWorker = (): Worker =>
+  new Worker(new URL('./galaxyBuild.worker.ts', import.meta.url), { type: 'module' });
+
+/**
+ * Builds each in a worker of its own, which ends with its build: the page hands over the
+ * picture's pixels and takes back the bodies, neither copied. Where no worker starts, the build
+ * fails, and the flat picture stays.
+ */
+export function workerBuild(start: () => Worker = startWorker): Build {
+  return (request) =>
+    new Promise((resolve, reject) => {
+      const worker = start();
+      worker.addEventListener('message', (event: MessageEvent<BuildReply>) => {
+        worker.terminate();
+        const reply = event.data;
+        if ('error' in reply) reject(new Error(reply.error));
+        else resolve(reply.bodies);
+      });
+      worker.addEventListener('error', () => {
+        worker.terminate();
+        reject(new Error('The build’s worker failed'));
+      });
+      worker.postMessage(request, [request.pixels.rgba.buffer]);
+    });
+}
 
 const placeOf = (placed: PlacedPicture): PicturePlace => ({
   centre: [placed.centre.x, placed.centre.y, placed.centre.z],
@@ -64,28 +79,27 @@ export type BodiesOf = (
   placed: PlacedPicture,
 ) => readonly BodyVolume[] | null;
 
-/** How each nearby galaxy with a body is built from its picture. */
-export type Recipes = Readonly<Record<string, typeof whirlpool>>;
-
 /** The bodies of nearby galaxies, each built from its picture the first time it is asked for;
  * `built` is called when one is ready to draw. A build that fails leaves the flat picture. */
 export function galaxyBodies(
   built: () => void,
   load: LoadPicture = picturePixels,
-  recipes: Recipes = RECIPES,
+  build: Build = workerBuild(),
 ): BodiesOf {
   const bodies = new Map<string, readonly BodyVolume[] | 'building' | 'failed'>();
-  async function build(
+  async function make(
     galaxy: GalaxyPlace & { readonly id: string },
     url: string,
     placed: PlacedPicture,
   ) {
-    const recipe = recipes[galaxy.id];
     try {
-      if (recipe === undefined) throw new Error(`No body for ${galaxy.id}`);
-      const picture = await load(url);
-      await pause();
-      bodies.set(galaxy.id, await recipe(picture, placeOf(placed), galaxy, pause));
+      const pixels = await load(url);
+      const { id, ra, dec, distanceMly, positionAngle } = galaxy;
+      const place = placeOf(placed);
+      bodies.set(
+        id,
+        await build({ id, pixels, place, galaxy: { ra, dec, distanceMly, positionAngle } }),
+      );
       built();
     } catch {
       // Its picture stays: the flat one is still true to what is seen.
@@ -93,11 +107,11 @@ export function galaxyBodies(
     }
   }
   return (galaxy: GalaxyPlace & { readonly id: string }, url: string, placed: PlacedPicture) => {
-    if (!(galaxy.id in recipes)) return null;
+    if (!builtFromPicture(galaxy.id)) return null;
     const known = bodies.get(galaxy.id);
     if (known === undefined) {
       bodies.set(galaxy.id, 'building');
-      void build(galaxy, url, placed);
+      void make(galaxy, url, placed);
     }
     return typeof known === 'object' ? known : null;
   };

@@ -1,12 +1,11 @@
 // @vitest-environment happy-dom
 import { Matrix4, Vector3 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
-import type { Picture } from '../../closeUp/pictureSpace';
 import type { BodyVolume } from '../../closeUp/volume';
 import type { Projection } from '../../globe/galaxyProjection';
 import type { LayerHost } from '../../globe/layerHost';
-import { builtFromPicture } from './bodyModels';
-import { galaxyBodies, hasBody, picturePixels, shownInView } from './galaxyVolumeView';
+import type { BuildReply, BuildRequest, Pixels } from './galaxyBuild';
+import { galaxyBodies, picturePixels, shownInView, workerBuild } from './galaxyVolumeView';
 import { NEIGHBOURS } from './neighbours';
 import { placePicture } from './pictureInSpace';
 import type { Shown } from './picturePass';
@@ -17,7 +16,7 @@ const galaxy = (id: string) => {
   return found;
 };
 const placed = placePicture({ ra: 202.47, dec: 47.2, width: 500, height: 400, up: 0 }, 28);
-const picture: Picture = { width: 1, height: 1, rgb: new Float32Array(3) };
+const pixels = (): Pixels => ({ width: 1, height: 1, rgba: new Uint8ClampedArray(4) });
 const built: BodyVolume = {
   id: 'm51',
   frame: {
@@ -45,21 +44,14 @@ const built: BodyVolume = {
 /** Lets the build's awaited steps run. */
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-describe('which galaxies have a body', () => {
-  it('are the Whirlpool and the Sombrero, as their cards say', () => {
-    expect(hasBody('m51')).toBe(true);
-    expect(hasBody('m104')).toBe(true);
-    expect(hasBody('m31')).toBe(false);
-    for (const { id } of NEIGHBOURS) expect(hasBody(id)).toBe(builtFromPicture(id));
-  });
-});
-
 describe('building a body', () => {
-  it('reads the picture once, builds it, and says when it is ready', async () => {
+  it('reads the picture once, has it built, and says when it is ready', async () => {
     const ready = vi.fn();
-    const load = vi.fn(() => Promise.resolve(picture));
-    const recipe = vi.fn(() => Promise.resolve([built]));
-    const bodies = galaxyBodies(ready, load, { m51: recipe });
+    const load = vi.fn(() => Promise.resolve(pixels()));
+    const build = vi.fn<(request: BuildRequest) => Promise<BodyVolume[]>>(() =>
+      Promise.resolve([built]),
+    );
+    const bodies = galaxyBodies(ready, load, build);
     expect(bodies(galaxy('m51'), '/m51.webp', placed)).toBeNull();
     expect(bodies(galaxy('m51'), '/m51.webp', placed)).toBeNull();
     await settle();
@@ -67,14 +59,25 @@ describe('building a body', () => {
     expect(load).toHaveBeenCalledOnce();
     expect(ready).toHaveBeenCalledOnce();
     expect(bodies(galaxy('m51'), '/m51.webp', placed)).toEqual([built]);
+    // Only what the build needs goes to it: no card text.
+    const { ra, dec, distanceMly, positionAngle } = galaxy('m51');
+    expect(build.mock.lastCall?.[0]).toMatchObject({
+      id: 'm51',
+      galaxy: { ra, dec, distanceMly, positionAngle },
+    });
+    expect(Object.keys(build.mock.lastCall?.[0].galaxy ?? {})).toHaveLength(4);
+    // A galaxy with no body is not built.
     expect(bodies(galaxy('m31'), '/m31.webp', placed)).toBeNull();
+    expect(load).toHaveBeenCalledOnce();
   });
 
   it('keeps the flat picture when the picture cannot be read', async () => {
     const ready = vi.fn();
-    const bodies = galaxyBodies(ready, () => Promise.reject(new Error('gone')), {
-      m51: () => Promise.resolve([built]),
-    });
+    const bodies = galaxyBodies(
+      ready,
+      () => Promise.reject(new Error('gone')),
+      () => Promise.resolve([built]),
+    );
     bodies(galaxy('m51'), '/m51.webp', placed);
     await settle();
     expect(bodies(galaxy('m51'), '/m51.webp', placed)).toBeNull();
@@ -83,6 +86,80 @@ describe('building a body', () => {
 
   it('cannot read a picture without a canvas', async () => {
     await expect(picturePixels('data:image/png;base64,')).rejects.toThrow();
+  });
+});
+
+/** A worker that records what it is sent, and answers as the test tells it. */
+class FakeWorker extends EventTarget {
+  static started: FakeWorker[] = [];
+  readonly sent: { message: unknown; transfer: Transferable[] }[] = [];
+  readonly terminate = vi.fn();
+  readonly url: URL | undefined;
+  readonly options: WorkerOptions | undefined;
+  constructor(url?: URL, options?: WorkerOptions) {
+    super();
+    this.url = url;
+    this.options = options;
+    FakeWorker.started.push(this);
+  }
+  postMessage(message: unknown, transfer: Transferable[]) {
+    this.sent.push({ message, transfer });
+  }
+  reply(data: BuildReply) {
+    this.dispatchEvent(new MessageEvent('message', { data }));
+  }
+}
+
+describe('building in a worker', () => {
+  const request = (): BuildRequest => ({
+    id: 'm51',
+    pixels: pixels(),
+    place: { centre: [1, 0, 0], right: [0, 1, 0], up: [0, 0, 1] },
+    galaxy: { ra: 0, dec: 0, distanceMly: 1, positionAngle: null },
+  });
+  const fake = () => {
+    const worker = new FakeWorker();
+    return { worker, build: workerBuild(() => worker as unknown as Worker) };
+  };
+
+  it('hands the pixels over, takes the bodies back, and ends the worker', async () => {
+    const { worker, build } = fake();
+    const asked = request();
+    const bodies = build(asked);
+    expect(worker.sent[0]?.message).toBe(asked);
+    expect(worker.sent[0]?.transfer).toEqual([asked.pixels.rgba.buffer]);
+    worker.reply({ bodies: [built] });
+    await expect(bodies).resolves.toEqual([built]);
+    expect(worker.terminate).toHaveBeenCalledOnce();
+  });
+
+  it('fails, ending the worker, when the build fails or the worker does', async () => {
+    const failed = fake();
+    const refused = failed.build(request());
+    failed.worker.reply({ error: 'No body for m51' });
+    await expect(refused).rejects.toThrow('No body for m51');
+    const broken = fake();
+    const crashed = broken.build(request());
+    broken.worker.dispatchEvent(new Event('error'));
+    await expect(crashed).rejects.toThrow('worker failed');
+    expect(broken.worker.terminate).toHaveBeenCalledOnce();
+  });
+
+  it('fails where no worker can start', async () => {
+    const build = workerBuild(() => {
+      throw new Error('No workers here');
+    });
+    await expect(build(request())).rejects.toThrow('No workers here');
+  });
+
+  it('starts the build’s own worker, as a module', () => {
+    vi.stubGlobal('Worker', FakeWorker);
+    FakeWorker.started = [];
+    void workerBuild()(request());
+    vi.unstubAllGlobals();
+    const [worker] = FakeWorker.started;
+    expect(worker?.url?.pathname).toMatch(/galaxyBuild\.worker\.ts$/);
+    expect(worker?.options).toEqual({ type: 'module' });
   });
 });
 
