@@ -1,3 +1,4 @@
+import { regionalPlan } from './regional';
 import { sampleWarming } from '../../data/warmingLevels';
 import { comparisonTable } from './compare';
 /** The values beside the year slider follow the same discrete maps as the globe. */
@@ -81,6 +82,7 @@ export function placePlan(
   const heat = heatOutlook();
   const sea = seaOutlook(jump);
   const horizon = seaHorizon();
+  const regional = regionalPlan(jump);
   const position = element('strong');
   const hint = element('span', {}, 'Tap globe to pin');
   const unpin = element('button', { type: 'button' }, 'Unpin');
@@ -102,6 +104,7 @@ export function placePlan(
     { class: 'place-plan', 'aria-label': 'Location outlook' },
     element('div', { class: 'plan-place' }, position, hint, unpin),
     note,
+    regional.root,
     single,
     compare.root,
     horizon.root,
@@ -115,6 +118,7 @@ export function placePlan(
       hint.hidden = view.picked;
       unpin.hidden = !view.picked;
       note.textContent = annualMap(view);
+      regional.update(view, other?.scenario ?? null);
       horizon.update(view, other);
       single.hidden = other !== null;
       compare.root.hidden = !other;
