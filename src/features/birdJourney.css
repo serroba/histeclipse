@@ -72,18 +72,12 @@ dialog.is-fossil[open]:has(.bird-guide) :where(.fossil-actions) button:last-chil
 dialog.is-fossil[open]:has(.bird-guide) .bird-guide {
   margin: 0 0 10px;
 }
-@media (width <= 700px) {
-  dialog.is-fossil[open]:has(.bird-guide):not(.is-expanded) {
-    height: min(76dvh, 570px);
-  }
-}
-
 /* Keep the same reading position when switching between the story and evidence. */
 @media (width > 700px) {
   .life-panel:has(.bird-guide) {
     width: min(440px, calc(100vw - 80px));
   }
-  dialog.is-fossil[open]:has(.bird-guide):not(.is-expanded) {
+  dialog.is-fossil[open]:has(.bird-guide):not(.is-expanded):where(:not([data-position])) {
     margin: 12px 64px auto auto;
     width: min(440px, calc(100vw - 80px));
   }

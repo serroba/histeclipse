@@ -357,8 +357,10 @@ Each journey must work by keyboard and touch (#732).
   Opening one closes the other; the time strip collapses to one line under a sheet.
 - The header keeps Explore visible on phones in portrait, with Search beside it where it fits.
   The other tools use icons with labels for screen readers. The date sits below.
-- Sheets have a grab handle and fold to a peek (existing `foldingSheet`), so the globe stays
-  usable.
+- Science panels and marker cards share three phone positions. Drag the grip or a marker's
+  heading to move between the map, half view and full view. Keep the text independently
+  scrollable. Lowering a card keeps the map interactive and preserves the selected evidence.
+  Tapping the grip returns to the previous reading height. Close or Resume restores the timeline.
 
 ## 9. Keyboard and focus
 
