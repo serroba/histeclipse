@@ -47,6 +47,9 @@ export class EarthOverlays {
     this.texture.colorSpace = SRGBColorSpace;
     this.history = createPaintSlots<HistoryPainter>(() => {
       const statesOver = this.history.shows(HISTORY_PAINT_ORDER.states);
+      this.#uniforms()['climateProjectionActive'] = {
+        value: this.history.shows(HISTORY_PAINT_ORDER.climateProjection) ? 1 : 0,
+      };
       const layers = this.history.shown().map(({ order, painter }) => ({
         order,
         paint: (canvas: HTMLCanvasElement) => {

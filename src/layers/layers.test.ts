@@ -71,7 +71,7 @@ describe('the layers', () => {
     // those that went back to the sea (#1753), the first animals (#1757), the road to mammals
     // (#1759), flight (#1763), first life (#1765), the dinosaurs (#1767), the reef builders
     // (#1770), the horses (#1772), the grasslands (#1781) and the apes before Homo (#1786).
-    expect(LAYERS.slice(-17)).toEqual([
+    expect(LAYERS.slice(-18)).toEqual([
       'caves',
       'feathers',
       'flowers',
@@ -89,6 +89,7 @@ describe('the layers', () => {
       'horses',
       'grasslands',
       'apes',
+      'futures',
     ]);
   });
 });

@@ -56,6 +56,7 @@ const EARTH_HEAD = /* glsl */ `
   // show together: a seventeenth texture would pass the 16 that many GPUs allow a shader.
   uniform sampler2D overlayMap;
   uniform float empiresActive;
+  uniform float climateProjectionActive;
   uniform float iceOutlinesActive;
   // The Moon and Sun in the scene, for the Moon's shadow at any moment.
   uniform vec3 moonPosition;
@@ -287,8 +288,13 @@ const EARTH_BODY = /* glsl */ `
 
   // Past states and empires, painted on a map in the ground texture's layout. Each keeps its
   // colour by night too, a little dimmer, so borders read on both sides.
-  vec3 empiresLayer(vec3 color, float daylight) {
+  vec3 empiresLayer(vec3 color, float daylight, float facing) {
     vec4 painted = texture2D(overlayMap, vUv);
+    // Keep the climate scale independent of snow and desert colours in the satellite image.
+    // A soft falloff at the limb gives the globe depth, the same for all warming levels.
+    if (climateProjectionActive > 0.5) {
+      return painted.rgb * mix(0.66, 1.0, smoothstep(0.2, 0.85, facing));
+    }
     vec3 tinted = mix(color, painted.rgb * (0.45 + 0.55 * daylight), painted.a * 0.85);
     return mix(color, tinted, empiresActive);
   }
@@ -323,7 +329,8 @@ const EARTH_BODY = /* glsl */ `
     // reading as an orange smear where dusk meets the limb (#1098).
     float terminator = exp(-pow(sunAltitude / 0.03, 2.0));
     color += vec3(1.0, 0.5, 0.18) * terminator * 0.05;
-    color = empiresLayer(color, daylight);
+    float facing = mix(max(dot(normal, normalize(cameraPosition)), 0.0), 1.0, earthFold.x);
+    color = empiresLayer(color, daylight, facing);
     float latitude = asin(clamp(normal.y, -1.0, 1.0));
     float longitude = atan(-normal.z, normal.x);
     EarthFragment f = EarthFragment(surface, night, normal, vUv, daylight, latitude, longitude);
@@ -332,11 +339,10 @@ const EARTH_BODY = /* glsl */ `
 // After the parts: deep time's even light, then the parts that go over it, then the rest.
 const EARTH_EVEN_LIGHT = /* glsl */ `    // Deep time: no one can say what hour it was, and days were shorter, so there is no night
     // side. A soft light from the viewer keeps the globe round.
-    float facing = mix(max(dot(normal, normalize(cameraPosition)), 0.0), 1.0, earthFold.x);
     color = mix(color, surface * (0.6 + 0.45 * facing), evenLight);
     // The Holocene's track lights evenly too: its states, ways of life and rocks go back over
     // the evenly lit ground (in deep time none of them is on).
-    color = mix(color, empiresLayer(color, 1.0), evenLight);
+    color = mix(color, empiresLayer(color, 1.0, facing), evenLight);
 `;
 
 const EARTH_TAIL = /* glsl */ `    color = iceOutlinesLayer(color);

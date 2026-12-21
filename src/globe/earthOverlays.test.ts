@@ -47,6 +47,18 @@ describe('EarthOverlays', () => {
     expect(calls).toEqual([]);
   });
 
+  it('keeps satellite imagery out of climate colours only while a projection is shown', () => {
+    const { made, uniforms } = overlays();
+    const projection = made.history.add(HISTORY_PAINT_ORDER.climateProjection);
+    made.history.add(HISTORY_PAINT_ORDER.states).show(() => calls.push('states'));
+    expect(uniforms['climateProjectionActive']?.value).toBe(0);
+    projection.show(() => calls.push('projection'));
+    expect(uniforms['climateProjectionActive']?.value).toBe(1);
+    projection.show(null);
+    expect(uniforms['climateProjectionActive']?.value).toBe(0);
+    expect(uniforms['empiresActive']?.value).toBe(1);
+  });
+
   it('shades the settled land in whole thousands of years, once for each', () => {
     const { made, uniforms, dataset } = overlays();
     made.setSettled({ scenario: 'early', grid: GRID, ka: 44.6 });

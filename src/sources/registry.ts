@@ -104,6 +104,7 @@ export const WHY_IDS = [
   'boundaries',
   'ozone',
   'warming',
+  'futures',
   'oceanHeat',
   'oceanTemp',
   'enso',

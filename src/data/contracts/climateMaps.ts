@@ -1,5 +1,5 @@
 /**
- * Contracts of three sets of climate maps the site serves and does not read yet (#1320): warm
+ * Contracts of three sets of climate maps the site serves (#1320): warm
  * periods of the past, the world at each level of warming, and sea level's projections. These
  * schemas are their first statement of shape: `dataContracts.test.ts` holds the served files to
  * them and publishes them.

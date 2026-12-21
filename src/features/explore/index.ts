@@ -170,6 +170,24 @@ function spaceEntries(context: ExploreContext) {
 
 function entries(context: ExploreContext) {
   return [
+    {
+      id: 'climate-futures',
+      topics: ['climate'],
+      action: 'Compare warming levels',
+      label: 'Climate futures',
+      description:
+        'See how temperature and rainfall change where you live as the world warms. Compare four warming levels from the IPCC.',
+      questions: ['What difference does half a degree make?', 'Where do the models disagree?'],
+      open: () => {
+        context.opener.query((current) =>
+          storyless(
+            subjectQuery('futures', current),
+            context.animals.storyLayers,
+            'layers=futures',
+          ),
+        );
+      },
+    },
     ...spaceEntries(context),
     ...journeyEntries(context),
     {

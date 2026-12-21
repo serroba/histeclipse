@@ -151,6 +151,7 @@ describe('parseViewState', () => {
       layers: new Set(['eclipses']),
       selection: { kind: 'lunar', date: date(-620, 4, 22, 'julian') },
       look: DEFAULT_LOOK,
+      climate: { level: 2, variable: 'temperature', agreement: true },
       figures: 'famous',
       years: 'western',
       sunLayer: 'visible',
@@ -637,6 +638,16 @@ describe('parseViewState', () => {
     );
   });
 
+  it('keeps a valid climate view and explains an unsupported level', () => {
+    const { state, warnings } = parseViewState(
+      'layers=futures&climate=2.7:temperature:agreement',
+      NOW,
+    );
+    expect(state.climate).toEqual(defaultViewState(NOW).climate);
+    expect(state.layers.has('futures')).toBe(true);
+    expect(warnings[0]).toContain('Ignored climate');
+  });
+
   it('reads an empty layer list as no layers', () => {
     expect(parseViewState('layers=', NOW).state.layers).toEqual(new Set());
   });
@@ -820,6 +831,11 @@ describe('serializeViewState', () => {
       azimuth: rounded(0, 359.9, 1),
       altitude: rounded(-90, 90, 1),
       fov: rounded(1, 120, 1),
+    }),
+    climate: fc.record({
+      level: fc.constantFrom(1.5 as const, 2 as const, 3 as const, 4 as const),
+      variable: fc.constantFrom('temperature' as const, 'precipitation' as const),
+      agreement: fc.boolean(),
     }),
     figures: fc.constantFrom(...FIGURES),
     years: fc.constantFrom(...YEAR_CALENDARS),

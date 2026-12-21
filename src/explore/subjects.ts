@@ -8,7 +8,7 @@
 
 import { LAYER_GROUPS, type LayerChoice } from '../state/layerCatalog';
 import type { Layer, Span } from '../state/viewState';
-import { LAST_GLACIAL_MAXIMUM_MA } from '../state/viewState';
+import { LAST_GLACIAL_MAXIMUM_MA, LAYERS, withLayer } from '../state/viewState';
 import { formatMa } from '../time/format';
 import type { Topic } from './destinations';
 
@@ -80,9 +80,17 @@ export function subjectTime(layer: Layer, span: Span): string {
  */
 export function subjectQuery(layer: Layer, current: string): string {
   const params = new URLSearchParams(current);
-  const layers = new Set((params.get('layers') ?? '').split(',').filter(Boolean));
-  layers.add(layer);
-  params.set('layers', [...layers].join(','));
+  const names = new Set((params.get('layers') ?? '').split(','));
+  if (layer === 'futures') {
+    prepareProjection(params);
+    const layers = new Set(LAYERS.filter((id) => names.has(id)));
+    params.set('layers', [...withLayer(layers, layer, true)].join(','));
+  } else {
+    names.delete('');
+    names.delete('futures');
+    names.add(layer);
+    params.set('layers', [...names].join(','));
+  }
   const target = arrival(layer, spanOf(params));
   if (target === 'years') {
     params.delete('ma');
@@ -92,4 +100,30 @@ export function subjectQuery(layer: Layer, current: string): string {
     params.set('scale', target.scale);
   }
   return params.toString().replaceAll('%2C', ',').replaceAll('%3A', ':');
+}
+
+function prepareProjection(params: URLSearchParams): void {
+  // Keep the reader's Earth orientation, place and date. Return from other bodies or a
+  // distant view to a distance where the map can be read.
+  const camera = params.get('cam')?.split(',');
+  if (params.has('focus') || params.has('craft') || params.has('site')) params.delete('cam');
+  else if (camera !== undefined && Number(camera[2]) > 6)
+    params.set('cam', [...camera.slice(0, 2), '4.5'].join(','));
+  for (const key of [
+    'mode',
+    'focus',
+    'view',
+    'craft',
+    'site',
+    'sel',
+    'explore',
+    'interior',
+    'why',
+    'wave',
+    'centre',
+    'constellation',
+    'exo',
+    'mission',
+  ])
+    params.delete(key);
 }

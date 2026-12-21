@@ -1,0 +1,133 @@
+// @vitest-environment happy-dom
+import { describe, expect, it, vi } from 'vitest';
+import type { WarmingMap } from '../../data/warmingLevels';
+import { WARMING_LEVELS, type WarmingVariable } from '../../data/warmingTypes';
+import type { LayerHost } from '../../globe/layerHost';
+import { DEFAULT_CLIMATE } from '../../state/slices/climate';
+import { climatePanel, type ClimateView } from './panel';
+
+const point = { latitude: -24.2, longitude: 134.1 };
+
+function maps(variable: WarmingVariable): readonly WarmingMap[] {
+  // The point is nearest the 1° node at 24°S 134°E. Use the Australian map values for
+  // temperature and contrive a weak signal, conflicting signs and drier rain at 4°C.
+  const at = 4 * (114 * 361 + 314);
+  return WARMING_LEVELS.map((level, i) => {
+    const temperature = variable === 'temperature';
+    const pixels = new Uint8ClampedArray(4 * 361 * 181);
+    const mask = new Uint8ClampedArray(pixels.length);
+    pixels.set(temperature ? ([[31], [41], [63], [84]][i] ?? []) : [60 - i * 3, 55], at);
+    mask[at] = temperature ? 0 : i < 2 ? 128 : 255;
+    return {
+      variable,
+      level,
+      pixels,
+      mask,
+      columns: 361,
+      rows: 181,
+      models: 90,
+      low: temperature ? 0 : -50,
+      high: temperature ? 15 : 180,
+    };
+  });
+}
+
+const initial: ClimateView = {
+  selection: DEFAULT_CLIMATE,
+  point,
+  data: maps('temperature'),
+  failed: false,
+  picked: false,
+};
+
+function setup() {
+  const container = document.createElement('div');
+  const change = vi.fn();
+  const close = vi.fn();
+  const clear = vi.fn();
+  const sources = vi.fn();
+  const panel = climatePanel(change, close, clear, sources)({ container } as unknown as LayerHost);
+  const find = (selector: string) => container.querySelector<HTMLElement>(selector);
+  const button = (name: string) =>
+    [...container.querySelectorAll('button')].find((item) => item.textContent === name);
+  const values = () =>
+    [...container.querySelectorAll('.climate-values span')].map((entry) => entry.textContent);
+  return { panel, close, clear, change, sources, find, button, values };
+}
+
+describe('Climate futures panel', () => {
+  it('lines up the four changes for one point and updates controls in place', () => {
+    const { panel, find, button, change, values } = setup();
+    panel.update(initial);
+    expect(find('.climate-panel')?.hidden).toBe(false);
+    expect(find('.climate-place')?.textContent).toContain('Annual change near 24°S 134°E');
+    expect(values()).toEqual(['+1.8°C', '+2.4°C', '+3.7°C', '+4.9°C']);
+    expect(find('.climate-values .is-selected')?.textContent).toBe('+2.4°C');
+    expect(find('.climate-scale:not([hidden])')?.textContent).toContain('0°C');
+    expect(button('2°C')?.getAttribute('aria-description')).toContain('Models agree');
+    const four = button('4°C');
+    four?.click();
+    expect(change).toHaveBeenCalledWith({ level: 4 });
+    panel.update({ ...initial, selection: { ...DEFAULT_CLIMATE, level: 4 } });
+    expect(button('4°C')).toBe(four);
+    expect(four?.getAttribute('aria-pressed')).toBe('true');
+    expect(button('2°C')?.getAttribute('aria-pressed')).toBe('false');
+    expect(find('.climate-values .is-selected')?.textContent).toBe('+4.9°C');
+    panel.update({ ...initial, point: { latitude: 0, longitude: 0 } });
+    expect(find('.climate-place')?.textContent).toContain('near 0° 0°');
+    panel.update({ ...initial, point: { latitude: 60, longitude: -120 } });
+    expect(find('.climate-place')?.textContent).toContain('near 60°N 120°W');
+    panel.update(null);
+    expect(find('.climate-panel')?.hidden).toBe(true);
+    panel.dispose?.();
+    expect(find('.climate-panel')).toBeNull();
+  });
+
+  it('changes units and explains weak and conflicting signals even without hatching', () => {
+    const { panel, find, button, change, values } = setup();
+    panel.update(initial);
+    button('Rainfall')?.click();
+    expect(change).toHaveBeenCalledWith({ variable: 'precipitation' });
+    const selection = { ...DEFAULT_CLIMATE, variable: 'precipitation' } as const;
+    const data = maps('precipitation');
+    panel.update({ ...initial, data, selection });
+    expect(button('Rainfall')?.getAttribute('aria-pressed')).toBe('true');
+    expect(find('.climate-scale:not([hidden])')?.textContent).toContain('−40%');
+    expect(values()).toEqual(['+5%', '+2%', '−1%', '−4%']);
+    expect(find('[role=status]')?.textContent).toContain('Natural variation');
+    expect(find('.climate-key')?.hidden).toBe(false);
+    const checkbox = find('.climate-panel input') as HTMLInputElement;
+    expect(checkbox.checked).toBe(true);
+    checkbox.checked = false;
+    checkbox.dispatchEvent(new Event('change'));
+    expect(change).toHaveBeenCalledWith({ agreement: false });
+    panel.update({ ...initial, data, selection: { ...selection, agreement: false, level: 3 } });
+    expect(find('.climate-key')?.hidden).toBe(true);
+    expect(find('[role=status]')?.textContent).toContain('Models disagree');
+  });
+
+  it('clears stale readings when loading a different map or on failure', () => {
+    const { panel, find, values, button } = setup();
+    panel.update(initial);
+    panel.update({ ...initial, selection: { ...DEFAULT_CLIMATE, variable: 'precipitation' } });
+    expect(values()).toEqual(['—', '—', '—', '—']);
+    expect(find('[role=status]')?.textContent).toContain('Loading');
+    expect(button('2°C')?.hasAttribute('aria-description')).toBe(false);
+    panel.update({ ...initial, failed: true, data: null });
+    expect(find('[role=status]')?.textContent).toContain('Could not load');
+  });
+
+  it('offers to unpin a picked place, open methods or close the layer', () => {
+    const { panel, button, clear, sources, close } = setup();
+    panel.update(initial);
+    expect(button('Unpin')?.hidden).toBe(true);
+    panel.update({ ...initial, picked: true });
+    expect(button('Unpin')?.hidden).toBe(false);
+    button('Unpin')?.click();
+    button('IPCC sources')?.click();
+    button('Close')?.click();
+    expect(clear).toHaveBeenCalledOnce();
+    expect(sources).toHaveBeenCalledOnce();
+    expect(close).toHaveBeenCalledOnce();
+  });
+});

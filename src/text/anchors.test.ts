@@ -18,6 +18,12 @@ describe('anchors in words', () => {
 });
 
 describe('anchors as links', () => {
+  it('leaves a global warming level to reveal a historical destination and its clock', () => {
+    const current = 'layers=orbits,futures&climate=3:precipitation:agreement';
+    const query = anchorQuery({ body: 'earth', view: 't=2017-04-29' }, current);
+    expect(parseViewState(query, NOW).state.layers).toEqual(new Set(['orbits']));
+  });
+
   const reader =
     'v=1&mode=globe&t=2026-11-11T00:00Z&cal=gregorian&cam=0.0000,0.0000,3.00&focus=mars&layers=lunar,solar&why=all&ma=66.000';
 

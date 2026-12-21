@@ -35,6 +35,7 @@ import { enso } from './enso';
 import { caves } from './caves';
 import { cores } from './cores';
 import { fossils } from './fossils';
+import { futures } from './futures';
 import { genomes } from './genomes';
 import { humans } from './humans';
 import { impacts } from './impacts';
@@ -112,6 +113,7 @@ const ALL = [
   horses,
   grasslands,
   apes,
+  futures,
 ] as const;
 
 export type Layer = (typeof ALL)[number]['id'];
@@ -173,6 +175,7 @@ export const LAYER_GROUPS: readonly LayerGroup[] = [
       boundaries,
       ozone,
       warming,
+      futures,
       oceanHeat,
       oceanTemp,
       enso,

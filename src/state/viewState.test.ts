@@ -20,6 +20,13 @@ describe('withLayer', () => {
     expect([...withLayer(layers('eclipses', 'empires'), 'empires', false)]).toEqual(['eclipses']);
   });
 
+  it('keeps the projected warming scale separate from other coloured Earth layers', () => {
+    const starting = layers('oceanHeat', 'ways', 'ozone', 'orbits');
+    const projecting = withLayer(starting, 'futures', true);
+    expect(projecting).toEqual(layers('orbits', 'futures'));
+    expect(withLayer(projecting, 'oceanTemp', true)).toEqual(layers('orbits', 'oceanTemp'));
+  });
+
   it('keeps one ground fill at a time: rocks, ways of life or radiocarbon dates', () => {
     expect([...withLayer(layers('empires', 'rocks'), 'ways', true)]).toEqual(['empires', 'ways']);
     expect([...withLayer(layers('ways'), 'rocks', true)]).toEqual(['rocks']);

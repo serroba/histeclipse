@@ -1,0 +1,127 @@
+import { countryRings, loadNamedPeriods } from '../../data/namedPeriods';
+import {
+  formatWarming,
+  loadWarmingLevels,
+  sampleWarming,
+  type WarmingMap,
+} from '../../data/warmingLevels';
+import type { WarmingVariable } from '../../data/warmingTypes';
+import { loadOnce, reportAll } from '../../state/loadOnce';
+import { layerTurned } from '../../state/viewState';
+import type { FeatureContext, FeatureInstance } from '../feature';
+import { climateLayer } from './climateLayer';
+import { AGREEMENT, climatePanel } from './panel';
+import { loadWarmingMaps } from './warmingImages';
+import { showingFutures } from '.';
+import './scene.css';
+
+type Context = FeatureContext<'evenLight'>;
+
+function controls(context: Context) {
+  return context.globe.addLayer(
+    climatePanel(
+      (patch) => {
+        context.change((state) => ({ ...state, climate: { ...state.climate, ...patch } }));
+      },
+      () => {
+        context.change((state) => layerTurned(state, 'futures', false));
+      },
+      () => {
+        context.change((state) => ({ ...state, location: null }));
+      },
+      () => {
+        context.change((state) => ({ ...state, why: 'futures' }));
+      },
+    ),
+  );
+}
+
+/** The two fields load independently. Whichever finishes first, only the selected one draws. */
+function records(context: Context) {
+  const { base, fetchJson } = context;
+  const index = loadOnce({
+    fetch: () => loadWarmingLevels(`${base}data/warming-levels/index.json`, fetchJson),
+    what: 'the warming levels',
+    context,
+  });
+  const countries = loadOnce({
+    fetch: () => loadNamedPeriods(`${base}data/periods.json`, fetchJson).then(countryRings),
+    what: 'the country outlines',
+    context,
+  });
+  const field = (variable: WarmingVariable) =>
+    loadOnce({
+      fetch: async () => {
+        const loaded = index.value();
+        if (loaded === null) throw new Error('Missing warming levels');
+        return loadWarmingMaps(base, loaded, variable);
+      },
+      what: variable === 'temperature' ? 'the warming maps' : 'the rainfall maps',
+      context,
+    });
+  return {
+    index,
+    countries,
+    temperature: field('temperature'),
+    precipitation: field('precipitation'),
+  };
+}
+
+export function mountFutures(context: Context): FeatureInstance {
+  const layer = context.globe.addLayer(climateLayer);
+  const panel = controls(context);
+  const loads = records(context);
+  let active: WarmingVariable | null = null;
+  let map: WarmingMap | undefined;
+  let lit = false;
+
+  return {
+    show(state) {
+      const { climate: selection, location, camera } = state;
+      active = showingFutures(state) ? selection.variable : null;
+      if (active !== null) {
+        loads.index.want();
+        loads.countries.want();
+        if (loads.index.value() !== null) loads[active].want();
+      }
+      const data = active === null ? null : loads[active].value();
+      map = data?.find((entry) => entry.level === selection.level);
+      if (lit !== (map !== undefined)) {
+        lit = map !== undefined;
+        context.evenLight.setEvenLight(lit, 'futures');
+      }
+      layer.update(
+        map === undefined
+          ? null
+          : {
+              map,
+              agreement: selection.agreement,
+              countries: loads.countries.value(),
+            },
+      );
+      panel.update(
+        active === null
+          ? null
+          : {
+              selection,
+              data,
+              point: location ?? camera.target,
+              picked: location !== null,
+              failed: loads.index.status() === 'failed' || loads[active].status() === 'failed',
+            },
+      );
+    },
+    load: () =>
+      active === null ? null : reportAll(true, [loads.index, loads[active], loads.countries]),
+    here(state) {
+      if (state.location === null || map === undefined) return null;
+      const { latitude, longitude } = state.location;
+      const sample = sampleWarming(map, latitude, longitude);
+      return {
+        title: 'Climate futures',
+        text: `At ${String(map.level)}°C of global warming, the projected annual ${map.variable} change here is ${formatWarming(map.variable, sample.value)} relative to 1850–1900. ${AGREEMENT[sample.agreement]}`,
+        why: 'futures',
+      };
+    },
+  };
+}

@@ -59,6 +59,7 @@ import { METHOD_IDS, type MethodId } from '../../sources/datingMethods';
 import { SUN_LAYERS, type SunLayer } from '../../data/sunImages';
 import { YEAR_CALENDARS, type YearCalendar } from '../../time/calendars';
 import { choice, type Params } from '../slice';
+import { CLIMATE_PARAM, DEFAULT_CLIMATE, type ClimateSelection } from './climate';
 
 /** Which constellation figures the sky view draws: the best-known ones, all 88, or none. */
 export const FIGURES = ['famous', 'all', 'none'] as const;
@@ -119,6 +120,7 @@ export function siteOn(state: Pick<DisplayState, 'on'>): string | null {
 }
 
 export interface DisplayState {
+  readonly climate: ClimateSelection;
   /** The same Earth camera on the globe or its equirectangular map. */
   readonly projection: 'globe' | 'map';
   readonly figures: Figures;
@@ -188,6 +190,7 @@ export function isGalaxyView(cosmos: string | null): boolean {
 }
 
 export const DISPLAY_DEFAULTS: DisplayState = {
+  climate: DEFAULT_CLIMATE,
   projection: 'globe',
   figures: 'famous',
   years: 'western',
@@ -212,6 +215,7 @@ export const DISPLAY_DEFAULTS: DisplayState = {
 };
 
 export const DISPLAY_PARAMS: Params<DisplayState> = {
+  climate: CLIMATE_PARAM,
   projection: choice('projection', ['globe', 'map'], DISPLAY_DEFAULTS.projection),
   figures: choice('figures', FIGURES, DISPLAY_DEFAULTS.figures),
   years: choice('years', YEAR_CALENDARS, DISPLAY_DEFAULTS.years),

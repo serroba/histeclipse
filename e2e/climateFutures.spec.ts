@@ -1,0 +1,64 @@
+import { collectProblems, expect, globeCentre, globeRendered, test } from './support';
+
+test('compare IPCC warming levels at a place and share the rainfall map @acceptance @mobile', async ({
+  page,
+}) => {
+  test.slow();
+  const problems = collectProblems(page);
+  const globe = page.getByTestId('globe');
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  const displayed = (value: string) =>
+    expect(globe).toHaveAttribute('data-climate-projection', value);
+  await page.goto('./?t=2016-10-01T12:00Z&cam=-24,134,4');
+  await globeRendered(page);
+  await page.getByRole('button', { name: 'Explore' }).click();
+  const explore = page.getByRole('dialog', { name: 'Explore' });
+  await explore.getByRole('tab', { name: 'Climate' }).click();
+  await explore.locator('[data-destination="climate-futures"]').click();
+  await displayed('temperature:2:agreement');
+  await expect(page.locator('.holocene-bar')).toBeHidden();
+  await expect(panel).toContainText('24°S 134°E');
+  await expect(panel.locator('.climate-values span')).toHaveText([
+    '+1.8°C',
+    '+2.4°C',
+    '+3.7°C',
+    '+4.9°C',
+  ]);
+  await expect(panel.getByRole('status')).toContainText('Models agree');
+  await panel.getByRole('button', { name: '4°C', exact: true }).click();
+  await displayed('temperature:4:agreement');
+  await panel.getByRole('button', { name: 'Rainfall' }).click();
+  await displayed('precipitation:4:agreement');
+  await expect(panel.locator('.climate-values span')).toHaveText(['+1%', '+2%', '+4%', '−2%']);
+  await expect(panel.getByRole('status')).toContainText('Natural variation');
+  await panel.getByRole('checkbox', { name: 'Show model agreement' }).uncheck();
+  await displayed('precipitation:4:plain');
+  const { x, y } = await globeCentre(page);
+  await page.mouse.click(x, y - 28);
+  await expect(panel.getByRole('button', { name: /Unpin/ })).toBeVisible();
+  await expect(page).toHaveURL(/loc=[^&]+.*climate=4:precipitation:plain/);
+  const place = await panel.locator('.climate-place').textContent();
+  await page.reload();
+  await displayed('precipitation:4:plain');
+  await expect(panel.locator('.climate-place')).toHaveText(place ?? '');
+  await panel.getByRole('button', { name: /Unpin/ }).click();
+  await expect(panel).toContainText('24°S 134°E');
+  await panel.getByRole('button', { name: 'Close climate futures' }).click();
+  await displayed('off');
+  await expect(panel).toBeHidden();
+  await expect(page.locator('.holocene-bar')).toBeVisible();
+  await expect(page.locator('.hud-date')).toHaveText('1 October 2016 CE');
+  expect(problems).toEqual([]);
+});
+
+test('a place where the rain projections conflict has a distinct explanation', async ({ page }) => {
+  await page.goto('./?layers=futures&cam=39,74,4&loc=39,74&climate=2:precipitation:agreement');
+  await globeRendered(page);
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  await expect(panel.getByRole('status')).toContainText('Models disagree');
+  await expect(panel.locator('.climate-values .is-selected')).toHaveText('+6%');
+  await panel.getByRole('button', { name: 'IPCC sources and method' }).click();
+  const sources = page.getByRole('dialog', { name: 'Climate futures' });
+  await expect(sources).toContainText('20 years');
+  await expect(sources).toContainText('1850–1900');
+});
