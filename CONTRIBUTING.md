@@ -28,7 +28,8 @@ Open an issue with the form **A dataset I would like to see**. Say what you woul
 These rules decide what goes on the site, and how:
 
 - **Every source is credited in full**: its authors, year, venue, an official link (the DOI where there is one) and its licence, or "none stated". The registry of sources (`src/sources/sources.json`) is the one record, and every data file names the sources it is made from.
-- **Where sources disagree, the site shows each view.** Each view is attributed and put side by side, the disagreement is said plainly, and the reader chooses. The site does not settle a dispute by picking one reading.
+- **Scientific claims need support in the field.** Prefer peer-reviewed papers in established journals. Official datasets, catalogues and assessments from recognised scientific institutions and research collaborations are welcome too. Check that the source supports the claim you make.
+- **Where credible sources disagree, the site shows their views side by side.** Name who argues for each hypothesis and what evidence supports or challenges it. Say when the evidence favours one view and where uncertainty remains. Readers can weigh the evidence themselves.
 - **What is computed is kept apart from what is interpreted.** Positions of the Sun and Moon are computed; which eclipse a record means, or when a kingdom fell, is sourced and attributed.
 - **Contested topics carry more evidence, not less.** On human origins (finds, species, routes, interbreeding), each claim rests on several independent peer-reviewed studies, with the evidence against it beside them, each checked against at least its abstract.
 - **Nothing is shown uncited.** A sentence without a source is dropped, not guessed.
@@ -47,7 +48,19 @@ Read the [README](README.md) for setting up: Node.js and pnpm for the site, uv f
 - **Tests come with the change.** Coverage is held at 95% on both sides.
 - **Budget new data and images.** Follow the [publishing guide](docs/scientific-providers.md#choosing-where-data-lives) before adding a large or growing dataset. Include the change in published bytes and remaining space in your PR. Consider an independent release for additions over 10 MB, even when split across many files.
 - **Data files have contracts.** A change to a served file's shape needs a line in `public/schemas/changes.json`, and its version rises when the change could break a reader. The rule is in [`docs/data-contracts.md`](docs/data-contracts.md), and `UPDATE_CONTRACTS=1 pnpm exec vitest run src/dataContracts.test.ts` tells you what changed.
-- **A new source comes with its registry entry** in the same pull request: authors, link, licence and a summary.
+- **Register new sources in the same pull request.** Add the link and licence to [sources.json](src/sources/sources.json), the full reference and summary to [citations.json](src/sources/citations.json) and, if there is no DOI, the reason to [noDoi.json](src/sources/noDoi.json).
 - **Dependencies are pinned**, and versions younger than seven days are refused. GitHub Actions are pinned to commit SHAs.
 
 Writing in the code, the commits and the site is plain and direct: short sentences, the actor named, no jargon where a plain word will do.
+
+### Scientific references in pull requests
+
+If you're an external contributor adding or enhancing a feature that presents science, **link the evidence in the PR body**. This includes what a map, chart or animation suggests, even when the underlying data stays the same. You can skip this section for purely technical changes.
+
+Use a DOI link or the official source page. A sentence per source can be enough. Say which part of the feature it supports and flag any assumptions you made. You can reuse sources the site already cites.
+
+Here's how you could describe the [Snowball Earth card](src/features/snowball/evidence.ts).
+
+> [Prave et al. (2016)](https://doi.org/10.1130/G38089.1) interpret ash beds in Namibia as evidence that the sea was open at times. The card also shows how ash could have fallen on ice and washed through to the sea, as [Hoffman et al. (2017)](https://doi.org/10.1126/sciadv.1600983) propose.
+
+If you're unsure how far a source supports a claim, [open a source issue](https://github.com/serroba/histeclipse/issues/new?template=source.yml) with the link and your question. You can start there before writing any code.
