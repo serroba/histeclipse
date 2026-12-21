@@ -12,13 +12,13 @@ Start with [#1996](https://github.com/serroba/histeclipse/issues/1996) and the [
 
 - **Already external** — [histeclipse-earth](https://github.com/serroba/histeclipse-earth) serves NOAA ENSO monthly maps and both IAP current depths. Keep only their headers in `public/data`. Earth also serves [level 4 relief](docs/scientific-providers.md#terrain). Keep the grid and complete levels 2 and 3 in `public/textures/relief-tiles/`. Generate updates outside `public/`. Keep Universe separate.
 - **Hold temperature** — IAP v4.2 anomaly files, deep maps and the ENSO equatorial section remain local. The currents licence does not cover them. Read the [rights review](docs/scientific-providers.md#iap-redistribution-review) before publishing any copies.
-- **Next** — [#1900](https://github.com/serroba/histeclipse/issues/1900) tracks Earth usage and rights. Keep frequently used ancient Earth maps local. Report growth by site under #1996. Check [#1901](https://github.com/serroba/histeclipse/issues/1901) before collection imports.
+- **Next** — [#1900](https://github.com/serroba/histeclipse/issues/1900) tracks Earth usage and rights. Keep frequently used ancient Earth maps local. Check growth by site under #1996. Check [#1901](https://github.com/serroba/histeclipse/issues/1901) before collection imports.
 - Publish and verify Earth first. Then update viewer pins, fixtures, catalogue and tests. Preserve old releases. Keep the existing Cloudflare path for the same host. Compare the live header to the deployed commit before changing it.
 - Update both repositories' agent guides, the publishing guide and epic when this plan changes. Record actual deployed bytes, not just the source directory sizes.
 
 ## Before adding data or images
 
-Read [the publishing guide](docs/scientific-providers.md#choosing-where-data-lives) and [#1996](https://github.com/serroba/histeclipse/issues/1996). Measure the change to the published site and report remaining bytes in the PR. Review additions over 10 MB and growing collections for independent publication before committing binaries. Keep raw inputs in the archive and ordinary Earth startup independent of remote providers.
+Read [the publishing guide](docs/scientific-providers.md#choosing-where-data-lives) and [#1996](https://github.com/serroba/histeclipse/issues/1996). Check the [automatic PR storage report](docs/scientific-providers.md#reading-the-pr-storage-report) in the **Visual comparison** run summary. Explain significant growth and remaining capacity in the PR. The viewer warns above 700 MB and fails above 800 MB. Check both provider reports in their **Verify and publish** summaries. Keep the formatter and tests aligned in all three projects. Never raise a cap to make a PR pass. Review additions over 10 MB and growing collections for independent publication before committing binaries. Keep raw inputs in the archive and ordinary Earth startup independent of remote providers.
 
 Run `pnpm check:bodies` before moving the build's debug maps. Use the [Pages size check](docs/scientific-providers.md#measuring-the-published-site) on the actual upload. Keep the budget in place when a change exceeds it.
 

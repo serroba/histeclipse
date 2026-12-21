@@ -1,4 +1,6 @@
 import io
+import os
+from unittest.mock import patch
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -55,3 +57,19 @@ class PagesSizeTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
             self.assertEqual(check(Path(tmp)), 1)
             self.assertEqual(check(Path(tmp) / "missing"), 1)
+
+    @patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": ""})
+    def test_compares_prepared_trees_and_reports_even_when_too_large(self):
+        with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()) as log:
+            root = Path(tmp)
+            for name, size in (("base", 4), ("pr", 10)):
+                assets = root / name / "assets"
+                assets.mkdir(parents=True)
+                (assets / "main.js").write_bytes(bytes(size))
+                (assets / "main.js.map").write_bytes(bytes(100 - size))
+                move_maps(root / name, root / ("debug-" + name))
+            self.assertEqual(check(root / "pr", budget=8, base=root / "base"), 1)
+            self.assertIn("10 bytes (+6)", log.getvalue())
+            self.assertIn("2 bytes over", log.getvalue())
+            self.assertEqual(check(root / "pr", budget=10, base=root / "pr"), 0)
+            self.assertIn("No viewer inputs changed", log.getvalue())
