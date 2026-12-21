@@ -61,6 +61,57 @@ function mounted() {
 }
 
 describe('the Milky Way beside the globe', () => {
+  it('compares measured radii and errors on one scale and visits the selected galaxy', () => {
+    const { shown, panel, change, setCamera } = mounted();
+    shown.show?.(on, JD);
+    expect(document.querySelector('.wind-comparison')).toBeNull();
+    panel()?.querySelector<HTMLButtonElement>('.galaxy-winds')?.click();
+    expect(change.mock.calls.at(-1)?.[0](on).outflow).toBe('padma');
+    shown.show?.({ ...on, outflow: 'padma' }, JD);
+    const dialog = document.querySelector<HTMLDialogElement>('.wind-comparison');
+    expect(dialog?.open).toBe(true);
+    expect(dialog?.textContent).toContain('1,710 ± 6 km/s');
+    expect(dialog?.textContent).toContain('29%');
+    const radius = () => Number(dialog?.querySelector('.wind-reach')?.getAttribute('r'));
+    const padma = radius();
+    const buttons = dialog?.querySelectorAll<HTMLButtonElement>('.wind-row');
+    expect(buttons).toHaveLength(4);
+    buttons?.[3]?.click();
+    expect(change.mock.calls.at(-1)?.[0](on).outflow).toBe('harry');
+    const harry = { ...on, outflow: 'harry' as const };
+    shown.show?.(harry, JD);
+    expect(radius()).toBeCloseTo(padma / 4);
+    expect(Number(dialog?.querySelector('.wind-band')?.getAttribute('stroke-width'))).toBeCloseTo(
+      radius(),
+    );
+    expect(dialog?.textContent).toContain('0.6 ± 0.3 kpc');
+    expect(dialog?.textContent).toContain('836 ± 28 km/s');
+    expect(buttons?.[3]?.getAttribute('aria-pressed')).toBe('true');
+    dialog?.querySelector<HTMLButtonElement>('.wind-visit')?.click();
+    const next = change.mock.calls.at(-1)?.[0](harry);
+    expect(next).toMatchObject({ cosmos: 'famous-smethurst-harry', outflow: null, ageGyr: null });
+    expect(next?.layers.has('milkyWay')).toBe(false);
+    expect(setCamera).toHaveBeenCalledWith(next?.camera);
+    shown.show?.(next ?? off, JD);
+    expect(dialog?.isConnected).toBe(false);
+  });
+
+  it('closes a linked comparison with Escape or the close button without moving the camera', () => {
+    const { shown, change, setCamera } = mounted();
+    const state = { ...off, outflow: 'theodore' as const };
+    shown.show?.(state, JD);
+    const dialog = document.querySelector<HTMLDialogElement>('.wind-comparison');
+    expect(dialog?.textContent).toContain('675 ± 18 km/s');
+    dialog?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    dialog?.dispatchEvent(new Event('cancel', { cancelable: true }));
+    expect(change.mock.calls.at(-1)?.[0](state)).toEqual(off);
+    dialog?.querySelector<HTMLButtonElement>('.wind-close')?.click();
+    expect(change.mock.calls.at(-1)?.[0](state)).toEqual(off);
+    shown.show?.(off, JD);
+    expect(setCamera).not.toHaveBeenCalled();
+    expect(dialog?.open).toBe(false);
+  });
+
   it('releases the Moon viewpoint before flying from the panel to the Local Group', async () => {
     const { shown, panel, change, setCamera } = mounted();
     const state = { ...on, view: 'moon-from-earth' as const };

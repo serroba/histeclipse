@@ -10,6 +10,17 @@ const { passages } = await loadPassages('passages.json', () =>
 );
 const find = paperIndex(passages);
 describe('Paper destinations', () => {
+  it('finds Dr Becky’s paper, the wind comparison, Keck and all four host galaxies', () => {
+    const paper = find('Dr Becky').find((p) => p.id === 'source:smethurst2021');
+    expect(paper?.url).toBe('https://doi.org/10.1093/mnras/stab2340');
+    const views = paper?.destinations.map((d) => d.anchor.view) ?? [];
+    expect(views).toContainEqual(expect.stringContaining('outflow=padma'));
+    expect(paper?.destinations.some((d) => d.label.includes('Keck Observatory'))).toBe(true);
+    for (const id of ['harry', 'padma', 'neville', 'theodore']) {
+      expect(views).toContain(`cosmos=famous-smethurst-${id}`);
+    }
+  });
+
   it('links period-specific evidence at a time inside its period', () => {
     const view = find('Alexander 2012')
       .flatMap((p) => p.destinations)

@@ -4,6 +4,7 @@
  */
 
 import type { Vector3 } from 'three';
+import type { WindId } from '../../data/galaxyWinds';
 import { equatorial, type Projection } from '../../globe/galaxyProjection';
 import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
@@ -229,6 +230,7 @@ export function famousSky(
   notes: HTMLElement,
   select: Select,
   focus: (item: FamousObject) => void,
+  compare: (id: WindId) => void,
 ): FamousSky {
   const layer = element('div', { class: 'famous-pins' });
   root.append(layer);
@@ -266,6 +268,7 @@ export function famousSky(
       key.hidden = !!item;
       if (!item) {
         card.replaceChildren();
+        notes.append(panel);
         return;
       }
       panel.open = true;
@@ -277,7 +280,20 @@ export function famousSky(
       clear.onclick = () => {
         select(null);
       };
-      card.replaceChildren(element('div', { class: 'sky-actions' }, zoom, clear), famousCard(item));
+      const actions = element('div', { class: 'sky-actions' }, zoom, clear);
+      const { wind } = item;
+      if (wind) {
+        const button = element('button', { type: 'button' }, 'Compare winds');
+        button.onclick = () => {
+          compare(wind);
+        };
+        actions.prepend(button);
+      }
+      card.replaceChildren(actions, famousCard(item));
+      // The survey may load its own controls above the fold on a phone. Keep the
+      // selected object and its actions in view, even if the survey is unavailable.
+      notes.prepend(panel);
+      notes.scrollTop = 0;
     },
   };
 }

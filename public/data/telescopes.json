@@ -1,9 +1,9 @@
 {
  "schemaVersion": 1,
- "sources": ["almaObservatory", "birrCastle", "caltechTelescopes", "carnegieMtWilson", "casFast", "chandraCxc", "csiroParkes", "esaTelescopes", "esoTelescopes", "fashi2026", "iacGtc", "ikiSrg", "jodrellBank", "keckObservatory", "mitTess", "mpcObservatoryCodes", "mpeErosita", "naojSubaru", "nasaTelescopes", "nraoVla", "nsfArecibo", "osmSlough", "rmgHerschel", "rubinObservatory", "scienceMuseumHerschel", "skaObservatory", "uchicagoYerkes"],
+ "sources": ["almaObservatory", "birrCastle", "caltechTelescopes", "carnegieMtWilson", "casFast", "chandraCxc", "csiroParkes", "esaTelescopes", "esoTelescopes", "fashi2026", "iacGtc", "ikiSrg", "jodrellBank", "keckObservatory", "mitTess", "mpcObservatoryCodes", "mpeErosita", "naojSubaru", "nasaTelescopes", "nraoVla", "nsfArecibo", "osmSlough", "rmgHerschel", "rubinObservatory", "scienceMuseumHerschel", "skaObservatory", "smethurst2021", "uchicagoYerkes"],
  "credit": "Compiled by hand for histeclipse from each telescope's operators and records, each telescope with the sources it rests on",
  "licence": "public domain (NASA, NSF); CC BY 4.0 (ESO); ODbL 1.0 (OpenStreetMap); none stated (the rest)",
- "accessed": "2026-12-18",
+ "accessed": "2026-12-21",
  "changes": "About forty telescopes chosen by stated criteria and described in the site's words, each with its sources; the day given as accessed is the day this file was last changed",
  "telescopes": [
   {
@@ -999,10 +999,12 @@
    "results": [
     "Confirmation of the accelerating expansion of the Universe",
     "Discovery of a supermassive black hole at the centre of our Galaxy",
-    "Spectrum of the most distant galaxy ever recorded (at the time)"
+    "Spectrum of the most distant galaxy ever recorded (at the time)",
+    "[Dr Becky Smethurst and colleagues (2021)](smethurst2021) used Keck’s Cosmic Web Imager to trace gas rushing out of the centres of four other spiral galaxies"
    ],
    "sources": [
-    "keckObservatory"
+    "keckObservatory",
+    "smethurst2021"
    ],
    "links": [
     {

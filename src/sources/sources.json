@@ -7705,6 +7705,12 @@
     "url": "https://doi.org/10.1126/sciadv.adg1530",
     "licence": "CC BY-NC 4.0"
   },
+  "smethurst2021": {
+    "name": "Smethurst et al. 2021, black hole winds in four spiral galaxies",
+    "kind": "paper",
+    "url": "https://doi.org/10.1093/mnras/stab2340",
+    "licence": "© 2021 The Authors. Oxford University Press Standard Journals Publication Model. Measurements cited from Tables 1 and 2"
+  },
   "smith1816": {
     "name": "Smith 1816, Strata Identified by Organized Fossils",
     "kind": "reference",

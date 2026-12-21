@@ -11,6 +11,7 @@
  */
 
 import { TODAY, ageAtScale, comovingDistance } from '../../astro/expansion';
+import { WIND_IDS, WINDS, type WindId } from '../../data/galaxyWinds';
 import { LENSES } from './famousLenses';
 import { SHOWPIECES } from './famousShowpieces';
 import { STRUCTURES } from './famousStructures';
@@ -46,8 +47,7 @@ export const FAMOUS_KINDS: Readonly<Record<FamousKind, { label: string; meaning:
   },
   galaxy: {
     label: 'Galaxy or group',
-    meaning:
-      'A galaxy, or a few close together, famous for a shape that collisions or chance gave it.',
+    meaning: 'A galaxy or small group of galaxies with a remarkable shape or an active centre.',
   },
   field: {
     label: 'Deep field',
@@ -84,6 +84,8 @@ export interface FamousObject {
   readonly question: string;
   /** What it is and why it matters, in everyday words, with its figures cited. */
   readonly story: string;
+  /** For a galaxy in Smethurst et al., the measurement on the Milky Way scale. */
+  readonly wind?: WindId;
   /** For a lens: what lies behind it, whose light it bends, and how its images lie. Placed at the
    * lens, the thing in front. */
   readonly lensed?: {
@@ -103,12 +105,31 @@ export interface FamousObject {
   readonly tryIt: string;
 }
 
+/** The same measurement drives both the landmark and the comparison. */
+export function windGalaxy(wind: WindId): FamousObject {
+  const { name, sdss, ra, dec, redshift, speedKmS, reachKpc } = WINDS[wind];
+  return {
+    id: `smethurst-${wind}`,
+    wind,
+    name,
+    kind: 'galaxy',
+    ra,
+    dec,
+    redshift,
+    measured: '[Smethurst et al. (2021), Table 1](smethurst2021)',
+    question: `How far does the wind from ${name}’s centre reach?`,
+    story: `${name} is the team’s nickname for the spiral galaxy SDSS ${sdss}. [Dr Becky Smethurst and colleagues (2021)](smethurst2021) traced gas out to ${String(reachKpc)} kiloparsecs from its active centre. From light emitted by oxygen they estimated a top speed of ${speedKmS.toLocaleString('en')} km/s.`,
+    tryIt: 'Compare this wind with the other three on the scale of the Milky Way.',
+  };
+}
+
 /** Nearest first, as the list offers them. */
 export const FAMOUS: readonly FamousObject[] = (
   [
     ...LENSES,
     ...STRUCTURES,
     ...SHOWPIECES,
+    ...WIND_IDS.map(windGalaxy),
     {
       id: '3c-48',
       name: '3C 48',

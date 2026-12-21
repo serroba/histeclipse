@@ -8,6 +8,7 @@ function goes(): GalaxyGoes {
     goInside: vi.fn(),
     towardsCentre: vi.fn(),
     faceOn: vi.fn(),
+    winds: vi.fn(),
     solarSystem: vi.fn(),
     exoplanets: vi.fn(),
     pickArm: vi.fn(),
@@ -60,6 +61,7 @@ describe('the Galaxy’s cards', () => {
     expect(go.goInside).toHaveBeenCalledWith('eht');
     expect(go.towardsCentre).toHaveBeenCalled();
     expect(go.faceOn).toHaveBeenCalled();
+    expect(go.winds).toHaveBeenCalled();
   });
 
   it('shows the black hole’s card without pictures when they did not load', () => {

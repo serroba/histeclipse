@@ -238,6 +238,18 @@
   background: radial-gradient(circle, #fff 2%, #ffeac3 5%, #ffd69c52 14%, transparent 70%);
 }
 
+.galaxy-winds {
+  width: 100%;
+  min-height: 40px;
+  color: #8deaff;
+  background: #102638;
+  cursor: pointer;
+}
+
+.galaxy-winds:hover {
+  border-color: currentcolor;
+}
+
 .galaxy-beyond {
   display: none;
   padding: 8px 12px;
