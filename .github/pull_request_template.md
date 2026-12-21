@@ -1,8 +1,27 @@
 ## What
 
-<!-- One focused change. If you need "and" to describe it, consider splitting the PR. -->
+<!-- Describe one focused change and link the related issue if there is one. -->
 
 ## Why
+
+<!-- What question can readers explore, or what problem does this solve? -->
+
+## Scientific references
+
+<!--
+If you're an external contributor, fill this in for new or updated features that
+present science, including maps, charts and animations. Otherwise, you can delete it.
+
+Link each claim to a peer-reviewed paper or an official source from a recognised
+scientific institution or research collaboration. Use a DOI link or official URL.
+Briefly say what each source supports and what you inferred or modelled.
+
+If researchers disagree, link the evidence for each view. How will readers see
+which conclusions are well supported and which remain uncertain?
+
+See the Snowball Earth example in CONTRIBUTING.md.
+https://github.com/serroba/histeclipse/blob/main/CONTRIBUTING.md#scientific-references-in-pull-requests
+-->
 
 ## How it was tested
 
