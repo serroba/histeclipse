@@ -13,6 +13,7 @@ import type { WarmingVariable } from '../../data/warmingTypes';
 import { loadOnce, reportAll } from '../../state/loadOnce';
 import { layerTurned } from '../../state/viewState';
 import type { FeatureContext, FeatureInstance } from '../feature';
+import { loadSeaLevels } from './seaLevel';
 import { climateLayer } from './climateLayer';
 import { AGREEMENT, climatePanel } from './panel';
 import { loadWarmingMaps } from './warmingImages';
@@ -68,6 +69,11 @@ function records(context: Context) {
     countries,
     temperature: field('temperature'),
     precipitation: field('precipitation'),
+    sea: loadOnce({
+      fetch: () => loadSeaLevels(base, fetchJson),
+      what: 'sea level projections',
+      context,
+    }),
     pathways: loadOnce({
       fetch: () => loadPathways(`${base}data/ssp-pathways/index.json`, fetchJson),
       what: 'the emissions pathways',
@@ -90,7 +96,10 @@ function requestFields(
 ) {
   loads.index.want();
   loads.countries.want();
-  if (planning) loads.pathways.want();
+  if (planning) {
+    loads.pathways.want();
+    loads.sea.want();
+  }
   if (!loads.index.value()) return;
   loads[variable].want();
   if (planning) loads[variable === 'temperature' ? 'precipitation' : 'temperature'].want();
@@ -152,6 +161,8 @@ export function mountFutures(context: Context): FeatureInstance {
               point: location ?? camera.target,
               picked: location !== null,
               fields: {
+                sea: loads.sea.value(),
+                seaFailed: loads.sea.status() === 'failed',
                 temperature: loads.temperature.value(),
                 precipitation: loads.precipitation.value(),
               },
@@ -166,7 +177,7 @@ export function mountFutures(context: Context): FeatureInstance {
             loads.index,
             loads.countries,
             ...(playingView
-              ? [loads.temperature, loads.precipitation, loads.pathways]
+              ? [loads.temperature, loads.precipitation, loads.pathways, loads.sea]
               : [loads[active]]),
           ]),
     here(state) {

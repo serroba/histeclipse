@@ -35,7 +35,12 @@ function maps(variable: WarmingVariable): readonly WarmingMap[] {
 
 const initial: ClimateView = {
   selection: DEFAULT_CLIMATE,
-  fields: { temperature: maps('temperature'), precipitation: maps('precipitation') },
+  fields: {
+    sea: null,
+    seaFailed: false,
+    temperature: maps('temperature'),
+    precipitation: maps('precipitation'),
+  },
   index: null,
   pathways: null,
   emissionsFailed: false,

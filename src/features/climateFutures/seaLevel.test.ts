@@ -1,0 +1,150 @@
+// @vitest-environment happy-dom
+import { afterEach, expect, it, vi } from 'vitest';
+import { seaOutlook } from './seaOutlook';
+import json from '../../../public/data/sealevel-projections/index.json';
+import { SCENARIOS } from '../../data/warmingTypes';
+import { loadSeaLevels, seaLevelAt } from './seaLevel';
+
+const sydney = { latitude: -33.8688, longitude: 151.2093 };
+const load = (body: unknown = json) =>
+  loadSeaLevels('/site/', () => Promise.resolve(new Response(JSON.stringify(body))));
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+/** Sample bytes of ssp245-medium-2100.png, with nearby padding kept transparent. */
+function images() {
+  const urls: string[] = [];
+  class Image extends EventTarget {
+    naturalWidth = json.columns;
+    naturalHeight = json.rows;
+    set src(url: string) {
+      urls.push(url);
+      if (url.endsWith('ssp126-medium-2100.png')) this.naturalWidth--;
+      this.dispatchEvent(new Event(url.endsWith('ssp585-medium-2050.png') ? 'error' : 'load'));
+    }
+  }
+  vi.stubGlobal('Image', Image);
+  const data = new Uint8ClampedArray(json.columns * json.rows * 4);
+  const node = (lat: number, lon: number, rgba: number[]) => {
+    data.set(rgba, ((90 - lat) * json.columns + lon + 180) * 4);
+  };
+  node(-34, 151, [90, 86, 95, 255]);
+  node(-34, 152, [90, 87, 96, 255]);
+  node(-33, 151, [91, 87, 96, 255]);
+  node(0, 180, [92, 87, 99, 255]);
+  const context = { drawImage: vi.fn(), getImageData: vi.fn(() => ({ data })) };
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+    context as unknown as CanvasRenderingContext2D,
+  );
+  return { urls, node, context };
+}
+
+it('keeps only six regional snapshots and reads global medians and likely ranges separately', async () => {
+  const { urls } = images();
+  const data = await load();
+  expect(urls).toHaveLength(6);
+  for (const url of urls) {
+    expect(url).toMatch(
+      /^\/site\/data\/sealevel-projections\/ssp(126|245|585)-medium-(2050|2100)\.png$/,
+    );
+  }
+  expect(SCENARIOS.map((id) => seaLevelAt(data, id, 2100, sydney).global.median)).toEqual([
+    0.384, 0.437, 0.556, 0.678, 0.766,
+  ]);
+  const sample = seaLevelAt(data, 'SSP2-4.5', 2100, sydney);
+  expect(sample.global).toEqual({ median: 0.556, low: 0.435, high: 0.761 });
+  expect(sample.estimated).toBe(false);
+  expect(sample.regional?.cell).toEqual({ latitude: -34, longitude: 151 });
+  expect(sample.regional?.distanceKm).toBeCloseTo(24.2);
+  expect(sample.regional?.median).toBeCloseTo(0.5294, 4);
+  expect(sample.regional?.low).toBeCloseTo(0.3725, 4);
+  expect(sample.regional?.high).toBeCloseTo(0.7255, 4);
+});
+
+it('interpolates each global quantile without inventing a regional value', async () => {
+  images();
+  const data = await load();
+  const sample = seaLevelAt(data, 'SSP2-4.5', 2055, sydney);
+  expect(sample).toMatchObject({ estimated: true, regional: null, reason: 'year' });
+  expect(sample.global.median).toBeCloseTo(0.234);
+  expect(sample.global.low).toBeCloseTo(0.196);
+  expect(sample.global.high).toBeCloseTo(0.303);
+  expect(seaLevelAt(data, 'SSP3-7.0', 2100, sydney).reason).toBe('scenario');
+  expect(() => seaLevelAt(data, 'SSP2-4.5', 2019, sydney)).toThrow(RangeError);
+  expect(() => seaLevelAt(data, 'SSP2-4.5', 2151, sydney)).toThrow(RangeError);
+});
+
+it('wraps at the date line and ignores inland padding even when it carries colours', async () => {
+  const { node } = images();
+  node(-24, 134, [91, 85, 98, 0]);
+  node(-24, 136, [91, 85, 98, 255]);
+  const data = await load();
+  const sample = (latitude: number, longitude: number) =>
+    seaLevelAt(data, 'SSP2-4.5', 2100, { latitude, longitude });
+  expect(sample(-24, 134).reason).toBe('inland');
+  expect(sample(0, -179.8).regional?.distanceKm).toBeCloseTo(22.24);
+  node(88, 10, [85, 80, 90, 255]);
+  expect(sample(88, 0).regional?.cell.longitude).toBe(10);
+  node(88, 10, [25, 0, 50, 255]);
+  expect(sample(88, 0).reason).toBe('clipped');
+  node(88, 10, [25, 60, 50, 255]);
+  expect(sample(88, 0).reason).toBe('unavailable');
+});
+
+it('keeps the other maps and global results on a download or dimension failure', async () => {
+  images();
+  const data = await load();
+  expect(seaLevelAt(data, 'SSP1-2.6', 2100, sydney).reason).toBe('unavailable');
+  expect(seaLevelAt(data, 'SSP5-8.5', 2050, sydney).reason).toBe('unavailable');
+  expect(seaLevelAt(data, 'SSP2-4.5', 2100, sydney).reason).toBeNull();
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  expect(seaLevelAt(await load(), 'SSP2-4.5', 2100, sydney).reason).toBe('unavailable');
+});
+
+it('ignores missing snapshots, partial alpha masks and incomplete pixel buffers', async () => {
+  const { context, node } = images();
+  node(1, 1, [90, 80, 98, 127]);
+  context.getImageData
+    .mockReturnValueOnce({ data: new Uint8ClampedArray(4) })
+    .mockReturnValueOnce({ data: new Uint8ClampedArray(json.columns * json.rows * 4) });
+  const data = await load({ ...json, maps: json.maps.slice(1) });
+  expect(data.maps.every((map) => map.pixels === null)).toBe(true);
+});
+
+it('checks the global assumptions and drops maps with incompatible encoding', async () => {
+  await expect(load({ ...json, baseline: '1900' })).rejects.toThrow('baseline');
+  await expect(load({ ...json, curves: json.curves.slice(1) })).rejects.toThrow('curve');
+  const data = await load({ ...json, mapQuantiles: [0.17, 0.5, 0.83] });
+  expect(seaLevelAt(data, 'SSP1-2.6', 2050, sydney).reason).toBe('unavailable');
+});
+
+it('keeps the annual global comparison distinct from dated coastal snapshots', async () => {
+  images();
+  const sea = await load();
+  const jump = vi.fn();
+  const outlook = seaOutlook(jump);
+  const view = {
+    point: sydney,
+    scenario: 'SSP2-4.5' as const,
+    year: 2045,
+    fields: { sea, seaFailed: false },
+  };
+  outlook.update(view);
+  const { root } = outlook;
+  expect(root.textContent).toContain('≈ 17 cm');
+  const button = root.querySelectorAll('button')[1];
+  expect(button?.textContent).toContain('53 cm (37 to 73)');
+  button?.click();
+  expect(jump).toHaveBeenCalledWith(2100);
+  outlook.update({ ...view, year: 2100 });
+  expect(button?.classList.contains('is-latest')).toBe(true);
+  expect(root.textContent).toContain('56 cm');
+  outlook.update({ ...view, scenario: 'SSP1-1.9' });
+  expect(root.querySelector<HTMLElement>('.sea-snapshots')?.hidden).toBe(true);
+  expect(root.textContent).toContain('Regional maps cover');
+  outlook.update({ ...view, fields: { sea: null, seaFailed: true } });
+  expect(root.textContent).toContain('Unavailable');
+});

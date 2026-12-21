@@ -1,0 +1,41 @@
+.sea-outlook {
+  margin-top: 7px;
+  border-top: 1px solid var(--panel-border);
+  padding-top: 6px;
+}
+.sea-outlook > p:first-child {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.sea-outlook .climate-fine {
+  margin-top: 3px;
+}
+.sea-snapshots:not([hidden]) {
+  display: grid;
+  gap: 4px;
+  margin-top: 4px;
+}
+.sea-snapshots button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 5px;
+}
+.sea-snapshots .is-latest {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.sea-snapshots small {
+  color: var(--ink-muted);
+}
+.sea-outlook summary {
+  cursor: pointer;
+  color: var(--ink-muted);
+  font-size: 11px;
+  padding-top: 4px;
+}
+.sea-outlook a {
+  color: var(--accent);
+}

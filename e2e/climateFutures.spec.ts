@@ -164,3 +164,23 @@ test('pin a place on the timeline and compare local changes at the same date @mo
   await plan.getByRole('button', { name: 'Unpin' }).click();
   await expect(plan).toContainText('Centre');
 });
+
+test('compare a coastal pin with the global curve and exclude inland padding @mobile', async ({
+  page,
+}) => {
+  const view = './?layers=futures&climate=2:temperature:agreement:timeline:SSP2-4.5:2045';
+  await page.goto(view + '&cam=-34,151,4&loc=-33.87,151.21');
+  const panel = page.getByRole('region', { name: 'Location outlook' });
+  await expect(panel.locator('.sea-outlook')).toContainText('≈ 17 cm');
+  const late = panel.getByRole('button', { name: /2100.*53 cm/ });
+  await expect(late).toContainText('24 km away');
+  await late.click();
+  await expect(page.getByRole('slider', { name: 'Scenario year' })).toHaveValue('2100');
+  await expect(panel.locator('.sea-outlook')).toContainText('56 cm');
+  await page.getByRole('combobox', { name: 'Emissions scenario' }).selectOption('SSP1-1.9');
+  await expect(panel).toContainText('Regional maps cover');
+  await expect(panel.locator('.sea-snapshots')).toBeHidden();
+  await page.goto(view + '&loc=-24,134');
+  await expect(panel).toContainText('No sea-level grid point within 125 km');
+  await expect(panel.locator('.sea-snapshots')).toBeHidden();
+});
