@@ -27,7 +27,7 @@ export interface Handoff {
 export function earthLife(
   context: Pick<PartContext, 'store' | 'goToDeepTime'>,
   zoomTo?: (distance: number) => void,
-  resumeFossil?: () => boolean,
+  focus?: HTMLElement,
 ): Handoff & { root: HTMLElement; render: (state: ViewState) => void } {
   const { store } = context;
   const { root, change } = perspectives(false);
@@ -54,9 +54,12 @@ export function earthLife(
       store.set((state) => ({ ...state, lineages }));
     });
   }
-  change.addEventListener('click', () => {
-    if (resumeFossil?.() !== true) openCatalogue();
-  });
+  change.addEventListener('click', openCatalogue);
+  if (focus) {
+    const browse = element('button', { type: 'button', class: 'focus-browse' }, 'All groups');
+    browse.addEventListener('click', openCatalogue);
+    root.append(focus, browse);
+  }
   return {
     root,
     render(state) {

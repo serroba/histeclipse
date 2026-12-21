@@ -1,0 +1,109 @@
+/* Keep the selected genus and its way into the tree together, even if the site is off screen. */
+.earth-life:not([hidden]):has(.fossil-focus:not([hidden])) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 44px;
+  align-items: center;
+  width: 100%;
+  gap: 0 4px;
+  padding: 6px 0 0;
+  border: 0;
+  border-top: 1px solid var(--panel-border);
+  border-radius: 0;
+  background: transparent;
+}
+.earth-life:has(.fossil-focus:not([hidden])) > button:not(.focus-browse) {
+  display: none;
+}
+.fossil-focus:not([hidden]) {
+  display: contents;
+}
+.fossil-focus em {
+  font: italic 650 17px/1.2 system-ui;
+  overflow-wrap: anywhere;
+  color: #ffcd82;
+}
+.earth-life .focus-tree {
+  color: #a2f2ef;
+  border-color: #397a8a;
+  background: #14384a;
+  min-height: 44px;
+  padding: 0 16px;
+}
+.earth-life .focus-clear {
+  min-height: 44px;
+  font-size: 22px;
+  font-weight: 400;
+  padding: 0;
+}
+.earth-life:has(.fossil-focus:not([hidden])) .focus-browse {
+  display: block;
+  grid-column: 2 / -1;
+  justify-self: end;
+}
+.focus-status {
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+.focus-status span:empty {
+  display: none;
+}
+.earth-life :is(.focus-return, .focus-browse) {
+  padding: 0 5px;
+  min-height: 40px;
+  color: #92dedb;
+  font-weight: 500;
+}
+.focus-status:has(span:not(:empty)) {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+.focus-status button {
+  flex: none;
+}
+@media (max-width: 760px), (max-height: 500px) {
+  .hud:has(:where(.fossil-focus:not([hidden]))) .hud-fold {
+    display: flex;
+    margin: 0 auto;
+  }
+  .hud[data-fold='folded']:has(:where(.fossil-focus:not([hidden]))) .hud-more {
+    display: none;
+  }
+  :where([id='app']:has(.hud[data-fold='folded'] .fossil-focus:not([hidden]))) .zoom-rail {
+    display: none;
+  }
+  :where([id='app']:has(.fossil-focus:not([hidden]))) .deep-time[data-sheet='open'] .deep-details {
+    flex-shrink: 0;
+    max-height: none;
+    overflow: visible;
+  }
+  /* The folded time bar still owns playback. Its handle reveals the active layer charts. */
+  :where([id='app']:has(.fossil-focus:not([hidden])))
+    .deep-time[data-sheet='folded']
+    :is(.time-scale-row, .deep-chart-slot, .deep-label, .polarity-strip, .period-axis) {
+    display: none;
+  }
+  :where([id='app']:has(.fossil-focus:not([hidden]))) .deep-time {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  :where([id='app']:has(.fossil-focus:not([hidden]))) .deep-handle {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #090f1d;
+    margin: -8px 0 -4px;
+    gap: 10px;
+    height: 44px;
+    font: 500 13px system-ui;
+    color: #a2f2ef;
+  }
+  :where([id='app']:has(.fossil-focus:not([hidden]))) .deep-handle::after {
+    content: 'Time and layers ↑';
+  }
+  :where([id='app']:has(.fossil-focus:not([hidden]))) .deep-handle[aria-expanded='true']::after {
+    content: 'Hide details ↓';
+  }
+}

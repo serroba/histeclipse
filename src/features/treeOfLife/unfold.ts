@@ -8,7 +8,6 @@ import type { LayerCore } from '../../globe/layerHost';
 import type { FossilFinds } from '../../state/viewState';
 import { element } from '../../ui/dom';
 import { horizonMotion } from '../../ui/horizonMotion';
-import { uiIcon } from '../../ui/icons';
 import { elementAt } from '../../util/arrays';
 import type { PartContext } from '../part';
 import { fossilBranches } from './fossilBranches';
@@ -18,7 +17,7 @@ import { fossilPortrait } from './fossilPortrait';
 import './unfold.css';
 import { createFossilSky } from './fossilSky';
 import { createFossilWallpaper } from './fossilWallpaper';
-import { wholePlanetDistance } from './wholePlanet';
+import { centre, navigation } from './fossilNavigation';
 
 export interface Unfold {
   show(lines: Lineages, finds: FossilFinds, ma: number, open: boolean): void;
@@ -197,48 +196,8 @@ function treeView(root: HTMLElement, motion: ReturnType<typeof horizonMotion>, f
   return { show, draw };
 }
 
-function centre(
-  globe: EntryGlobe,
-  point: Pick<TrackPoint, 'latitude' | 'longitude'>,
-  distance: number,
-) {
-  const { latitude, longitude } = point;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  globe.setCamera({ target: { latitude, longitude }, distance }, reduce ? 'instant' : 'glide');
-}
-
 type Motion = ReturnType<typeof horizonMotion>;
 type Sky = ReturnType<typeof createFossilSky>;
-
-function navigation(root: HTMLElement, motion: Motion, sky: Sky, fit: () => void) {
-  const planet = element(
-    'button',
-    { type: 'button', class: 'unfold-planet' },
-    uiIcon('orbit'),
-    'Whole planet',
-  );
-  const rise = element('button', { type: 'button', class: 'unfold-rise' }, '3D through time ↑');
-  root.append(planet, rise);
-  planet.addEventListener('click', () => {
-    motion.travel(0, false);
-    fit();
-  });
-  rise.addEventListener('click', () => {
-    motion.travel(1);
-  });
-  window.addEventListener(
-    'keydown',
-    (event) => {
-      if (event.key === 'Escape' && motion.depth() > 0) {
-        if (document.querySelector('dialog[open]')) return;
-        event.stopImmediatePropagation();
-        if (sky.dismiss()) return;
-        motion.travel(0);
-      }
-    },
-    true,
-  );
-}
 
 function horizon(
   root: HTMLElement,
@@ -320,7 +279,7 @@ export function unfoldTree(
   globe: EntryGlobe,
   store: PartContext['store'],
   hold: () => void,
-  onPlanet?: () => void,
+  slot?: HTMLElement,
   base = '',
   sources?: PartContext,
 ): Unfold {
@@ -353,11 +312,7 @@ export function unfoldTree(
     view.draw(wallpaper.project(frame));
   };
   const layer = projection(root, globe, motion, site, draw);
-  navigation(root, motion, sky, () => {
-    sky.stop();
-    onPlanet?.();
-    centre(globe, store.get().camera.target, wholePlanetDistance(root));
-  });
+  const focus = navigation({ root, slot, store, globe, motion, sky, hold });
   function focusSite() {
     sky.stop();
     if (current) centre(globe, current.point, store.get().camera.distance);
@@ -372,6 +327,7 @@ export function unfoldTree(
   }
   function clear() {
     current = null;
+    focus.hide();
     motion.clear();
     root.hidden = true;
   }
@@ -381,11 +337,12 @@ export function unfoldTree(
       const node = lines.nodes.find((n) => n.pbdb === finds.pbdb);
       const previous = current;
       current = node ? locate(lines, node, finds, ma) : null;
-      if (!node || (!current && !motion.depth() && !open)) {
+      if (!node) {
         clear();
         return;
       }
-      root.toggleAttribute('hidden', false);
+      focus.show(node, ma, current?.point);
+      root.toggleAttribute('hidden', !current && !motion.depth() && !open);
       sites.toggleAttribute('hidden', !current);
       if (current) view.show(current);
       wallpaper.show(ma, current?.point ?? null);

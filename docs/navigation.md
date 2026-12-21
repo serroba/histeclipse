@@ -4,6 +4,25 @@ The interaction model for epic #724, agreed in #725 before any broad UI change. 
 (#726–#732) build to this document; when one of them changes a decision, it changes this file in
 the same pull request.
 
+## Guiding principle
+
+**Keep people immersed, preserve their sense of place, and let curiosity drive the navigation.**
+
+On Earth, a reader taps a _Vescornis_ fossil from 122.5 million years ago. **Family tree** lets
+them follow a natural question ("What was it related to?"). The tree opens above the same
+landscape, with _Vescornis_ highlighted in gold. Tapping the gold fossil brings them back to the
+site. If they move to a time with no mapped finds, **Return to 122.5 Ma** takes them back to the
+find without making them remember the date.
+
+Use that journey to guide new features, especially on phones.
+
+- **Keep the scene visible.** Give the subject room. Reveal secondary controls on demand.
+- **Carry context forward.** Keep the selection, place and time recognisable across views. When
+  one changes, show what changed and give the reader a clear way back.
+- **Let the subject suggest the next step.** Offer a relevant action beside the thing the reader
+  picked. They should be able to follow their question without knowing which layer or time span
+  holds the answer.
+
 ## Opening the globe
 
 A first visit offers **Browse questions** and **Tour the controls**. Both are optional.

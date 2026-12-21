@@ -147,7 +147,7 @@
 .is-focus .unfold-handle::after {
   position: absolute;
   top: 100%;
-  content: '↑  Pull or tap';
+  content: '↑  Explore family tree';
   width: max-content;
   border-radius: 18px;
   padding: 5px 11px;
@@ -289,4 +289,9 @@
     :is(.hud, .globe > .empire-labels) {
     transition: opacity 260ms;
   }
+}
+
+/* A resting pin belongs to the globe. Keep its hit area clear of the controls. */
+.fossil-entry:not(.in-flight) {
+  clip-path: inset(var(--free-top, 0px) 0 var(--free-bottom, 0px));
 }

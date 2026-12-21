@@ -343,9 +343,3 @@
     margin-top: 0;
   }
 }
-
-@media (max-width: 760px) {
-  .lineages-stage:has(.earth-entry) .lineages-side {
-    grid-row: 1;
-  }
-}

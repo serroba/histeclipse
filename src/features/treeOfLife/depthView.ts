@@ -138,6 +138,24 @@ function recordButtons(now: DepthMoment, select: Select) {
   return group;
 }
 
+function treeCaption(sky: boolean) {
+  const title = element('strong');
+  const count = element('span');
+  const genus = element('em', { hidden: '' });
+  const root = element('div', { class: 'depth-caption' }, title, genus, count);
+  function show(crown: Crown, now: DepthMoment) {
+    title.textContent = crown.root.name;
+    const picked = now.lineages.nodes[now.picked];
+    genus.hidden = !sky || !picked || picked.track.length === 0;
+    genus.textContent = picked?.name ?? '';
+    count.textContent =
+      crown.total === crown.tips.length
+        ? `${String(crown.total)} genera`
+        : `Sample · ${String(crown.tips.length)} of ${String(crown.total)} genera`;
+  }
+  return { root, show };
+}
+
 function controls(select: Select, sky: boolean) {
   const canvas = element('canvas', {
     class: 'depth-canvas',
@@ -146,8 +164,7 @@ function controls(select: Select, sky: boolean) {
     'aria-label':
       '3D fossil tree. Time runs up. Rings mark geological boundaries and the ends of the view. Drag or use arrow keys to rotate and tilt. Plus and minus zoom. Home resets.',
   });
-  const title = element('strong');
-  const count = element('span');
+  const caption = treeCaption(sky);
   const readout = element('span', { class: 'depth-readout' });
   const picker = element('select', { 'aria-label': 'Select a genus or group in 3D' });
   picker.addEventListener('change', () => {
@@ -160,11 +177,11 @@ function controls(select: Select, sky: boolean) {
   const root = element(
     'div',
     { class: sky ? 'depth-root depth-sky' : 'depth-root', hidden: '' },
-    element('div', { class: 'depth-caption' }, title, count),
+    caption.root,
     scene,
     element('div', { class: 'depth-foot' }, selection, picker, records),
   );
-  return { root, scene, canvas, title, count, readout, picker, records, preview, selection };
+  return { root, scene, canvas, caption, readout, picker, records, preview, selection };
 }
 function showInterval(now: DepthMoment, crown: Crown, readout: HTMLElement, records: HTMLElement) {
   const step = now.lineages.stepMa;
@@ -173,8 +190,9 @@ function showInterval(now: DepthMoment, crown: Crown, readout: HTMLElement, reco
   const text =
     now.at > crown.oldest || now.at < crown.youngest
       ? 'Outside this group’s fossil range. Move the slider into range.'
-      : `${String(bin)} Ma interval · ${String(n)} of ${String(crown.tips.length)} genera with finds`;
-  if (readout.textContent === text) return;
+      : `Finds in ${String(step)} Myr · ${String(n)} of ${String(crown.tips.length)} genera`;
+  if (readout.textContent === text && readout.dataset['bin'] === String(bin)) return;
+  readout.dataset['bin'] = String(bin);
   readout.textContent = text;
   for (const b of records.querySelectorAll('button'))
     b.setAttribute('aria-pressed', String(Number(b.dataset['bin']) === bin));
@@ -222,8 +240,10 @@ export function createDepthView(
   select: Select,
   { sky = false, sources }: { sky?: boolean; sources?: EvidenceSources | undefined } = {},
 ): DepthView {
-  const { root, scene, canvas, title, count, readout, picker, records, preview, selection } =
-    controls(select, sky);
+  const { root, scene, canvas, caption, readout, picker, records, preview, selection } = controls(
+    select,
+    sky,
+  );
   let now: DepthMoment | null = null,
     crown: Crown | null = null,
     hover = -1,
@@ -275,11 +295,7 @@ export function createDepthView(
     crown = crownOf(tree, now.picked, now.whole);
     if (previous !== crown.root) Object.assign(camera, initial());
     path = pathTo(tree, now.picked);
-    title.textContent = crown.root.name;
-    count.textContent =
-      crown.total === crown.tips.length
-        ? `${String(crown.total)} genera`
-        : `Sample · ${String(crown.tips.length)} of ${String(crown.total)} genera`;
+    caption.show(crown, now);
     showPicker(picker, crown, now);
     records.replaceChildren(recordButtons(now, select));
     readout.textContent = ''; // New date buttons need their pressed state even in the same bin.
