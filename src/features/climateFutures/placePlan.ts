@@ -1,3 +1,4 @@
+import { heatExposure } from './exposure';
 import { coordinates } from './coordinates';
 import { regionalPlan } from './regional';
 import { sampleWarming } from '../../data/warmingLevels';
@@ -74,6 +75,7 @@ export function placePlan(
 } {
   const amoc = atlanticOutlook();
   const heat = heatOutlook();
+  const exposure = heatExposure(jump);
   const sea = seaOutlook(jump);
   const horizon = seaHorizon();
   const regional = regionalPlan(jump);
@@ -99,6 +101,7 @@ export function placePlan(
     element('div', { class: 'plan-place' }, position, hint, unpin),
     note,
     regional.root,
+    exposure.root,
     single,
     compare.root,
     horizon.root,
@@ -113,6 +116,7 @@ export function placePlan(
       unpin.hidden = !view.picked;
       note.textContent = annualMap(view);
       regional.update(view, other?.scenario ?? null);
+      exposure.update(view, other?.scenario ?? null);
       horizon.update(view, other);
       single.hidden = other !== null;
       compare.root.hidden = !other;

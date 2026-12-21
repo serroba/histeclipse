@@ -1,3 +1,4 @@
+import type { Exposure } from './exposure';
 import type { Regions } from './regional';
 import type { WarmingSeries } from '../../data/warmingSeries';
 /** Compare all four projections at one point. Only the chosen level colours the globe. */
@@ -26,6 +27,7 @@ import './panel.css';
 export interface ClimateView {
   readonly fields: LocalFields;
   readonly regions?: Regions;
+  readonly exposure?: Exposure;
   readonly selection: ClimateSelection;
   readonly warming?: WarmingSeries | null;
   readonly pathways: Pathways | null;

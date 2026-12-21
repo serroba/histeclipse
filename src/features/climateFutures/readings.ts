@@ -1,3 +1,4 @@
+import type { Exposure } from './exposure';
 import type { Regions } from './regional';
 /** The single-scenario panel and comparison use the same units, rounding and data gaps. */
 import type { GeoPoint } from '../../core/geo';
@@ -20,6 +21,7 @@ export interface LocalFields {
 
 export interface PlaceView {
   readonly regions?: Regions;
+  readonly exposure?: Exposure;
   readonly year: number;
   readonly scenario: ScenarioId;
   readonly level: WarmingLevel | null;
