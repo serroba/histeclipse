@@ -228,6 +228,11 @@ export function famousPicture(id: string): CardImage | undefined {
   };
 }
 
+/** Whether its picture is an artist's impression, drawn rather than seen (#2035). */
+export function famousPictureDrawn(id: string): boolean {
+  return PICTURES[id]?.art === true;
+}
+
 /** Its licence's own page, for a link beside the credit. */
 export function famousPictureLicence(id: string): Licence | undefined {
   return PICTURES[id]?.licence;

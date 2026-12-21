@@ -18,8 +18,9 @@ export const TIERS = [
   // The frame every 3D view draws in (#603).
   ['stage'],
   // Drawing it.
-  // And the 3D models of craft and telescopes (#859), built from their published sizes.
-  ['globe', 'sky', 'story', 'tablets', 'models'],
+  // And the 3D models of craft and telescopes (#859), built from their published sizes, and the
+  // close-up of a body in space, each of its parts graded by how it is known (#2034).
+  ['globe', 'sky', 'story', 'tablets', 'models', 'closeUp'],
   // The page around it, what is reported about it, the site's texts to search, and the
   // destinations to explore (#726).
   ['ui', 'telemetry', 'text', 'explore'],

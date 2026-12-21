@@ -1,0 +1,166 @@
+/**
+ * The famous objects and the nearby galaxies as bodies for a close-up (#2035): each part of what
+ * a close-up of one shows, and how it is known, from what their cards already say and cite.
+ * Nothing here is drawn yet: the close-up view (#2038) and its lens (#2039) will read it.
+ *
+ * Pure: no DOM.
+ */
+
+import { H0 } from '../../astro/expansion';
+import type { BodyModel, Part } from '../../closeUp/contract';
+import type { CardImage } from '../../data/pictures';
+import { citedIds } from '../../sources/cite';
+import { SOURCES, type Source, type SourceId } from '../../sources/registry';
+import { type FamousKind, type FamousObject, famousKey } from './famousObjects';
+import { famousPicture, famousPictureDrawn } from './famousPictures';
+import { nearbyPicture } from './nearbyPictures';
+import type { Neighbour } from './neighbours';
+
+/**
+ * How fast space expands, km/s per megaparsec, as nearby stars and supernovae measure it:
+ * 73.04 ± 1.04 (Riess et al. 2022), against the CMB's 67.66 the site's distances use.
+ */
+const H0_NEARBY = 73.04;
+
+/** How far off a distance from redshift may be: it rests on an expansion rate that is argued. */
+const BY_REDSHIFT = `About ${String(Math.round((1 - H0 / H0_NEARBY) * 100))}% nearer if space expands at ${String(H0_NEARBY)} km/s per megaparsec, as [Riess et al. (2022)](riess2022Sh0es) measure from nearby stars and supernovae, rather than the ${String(H0)} this site takes from [Planck (2020)](planck2018Cosmology). Which is right is argued. Its own motion through space shifts its redshift too, most for the nearest.`;
+
+const FLAT =
+  'Only how it looks on the sky is measured here: how far it reaches along our line of sight is not, so its picture is shown flat.';
+
+/** Why a famous object's form is not drawn from measurement, where its kind says more. */
+const SHAPES: Partial<Record<FamousKind, string>> = {
+  quasar:
+    'To every telescope it is a point of light: any disc of gas, or galaxy, drawn round it is for looks.',
+  'black-hole':
+    'The black hole is far too small for any telescope to show here: anything drawn at its place is for looks.',
+  structure: 'Only how far across it is, is given: the dashed circle round it is not its shape.',
+  field:
+    'The marker stands for the whole line of sight: its galaxies lie at every distance along it, not in one place.',
+};
+
+/** The registry's source at a link a card holds, or the archive the link is in. */
+function sourceAt(url: string): SourceId | undefined {
+  let found: SourceId | undefined;
+  let length = 0;
+  for (const [id, source] of Object.entries(SOURCES) as [SourceId, Source][]) {
+    if (url.startsWith(source.url) && source.url.length > length) {
+      found = id;
+      length = source.url.length;
+    }
+  }
+  return found;
+}
+
+/** The registry's ids among those some words cite. */
+function cited(text: string): SourceId[] {
+  return citedIds(text).filter((id): id is SourceId => Object.hasOwn(SOURCES, id));
+}
+
+/** A source named as the site's prose names one: its makers and year. */
+function citation(id: SourceId): string {
+  const { name } = SOURCES[id];
+  return `[${/^.*?\b(?:1[6-9]|20)\d\d[a-z]?\b/.exec(name)?.[0] ?? name}](${id})`;
+}
+
+const twoFigures = (value: number) => value.toLocaleString('en', { maximumSignificantDigits: 2 });
+
+function lightYears(mly: number): string {
+  if (mly < 1) return `${twoFigures(mly * 1e6)} light-years`;
+  return mly < 1000
+    ? `${twoFigures(mly)} million light-years`
+    : `${twoFigures(mly / 1000)} billion light-years`;
+}
+
+/** What its picture shows: seen through a telescope, or drawn by an artist where none is. */
+function surface(picture: CardImage, drawn: boolean): Part {
+  const archive = sourceAt(picture.page);
+  const sources = archive === undefined ? [] : [archive];
+  return drawn
+    ? {
+        part: 'surface',
+        grade: 'imagined',
+        note: `No observation of it free to use shows more, so an artist’s impression stands in: ${picture.alt}`,
+        sources,
+      }
+    : { part: 'surface', grade: 'seen', note: picture.alt, sources };
+}
+
+export function famousBody(item: FamousObject): BodyModel {
+  const picture = famousPicture(item.id);
+  const parts: Part[] = [
+    { part: 'shape', grade: 'imagined', note: SHAPES[item.kind] ?? FLAT, sources: [] },
+    {
+      part: 'place',
+      grade: 'workedOut',
+      note: `${item.measured} Its distance today follows from its redshift through this site’s expansion model.`,
+      sources: [],
+      error: BY_REDSHIFT,
+    },
+  ];
+  if (picture !== undefined) parts.push(surface(picture, famousPictureDrawn(item.id)));
+  if (item.lensed !== undefined) {
+    parts.push({
+      part: 'place',
+      of: item.lensed.name,
+      grade: 'workedOut',
+      note: `Behind it, at redshift ${String(item.lensed.redshift)}, as its lens’s place records, and placed by it in the same way.`,
+      sources: cited(item.measured),
+      error: BY_REDSHIFT,
+    });
+  }
+  if (item.diameterMly !== undefined) {
+    parts.push({
+      part: 'size',
+      grade: 'workedOut',
+      note: `About ${lightYears(item.diameterMly)} across today, as its place records.`,
+      sources: cited(item.measured),
+      error:
+        'Rough: where a structure ends depends on how it is drawn, and papers draw it differently.',
+    });
+  }
+  return { id: famousKey(item), name: item.name, parts };
+}
+
+export function neighbourBody(item: Neighbour): BodyModel {
+  const measured = sourceAt(item.distanceSource);
+  const picture = nearbyPicture(item.id);
+  const rc3 = citation('rc3Galaxies');
+  const parts: Part[] = [
+    {
+      part: 'shape',
+      grade: 'imagined',
+      note: 'Only its outline on the sky is measured here: how thick it is, and how it tilts towards us, are not, so its picture is shown flat.',
+      sources: [],
+    },
+    {
+      part: 'place',
+      grade: 'workedOut',
+      note: `About ${lightYears(item.distanceMly)} away (${item.method}${measured === undefined ? '' : `, ${citation(measured)}`}).`,
+      sources: [],
+      error: `± ${lightYears(item.uncertaintyMly)}`,
+    },
+    {
+      part: 'size',
+      grade: 'workedOut',
+      note: `About ${twoFigures(item.diameterKly * 1000)} light-years across: its outline at a fixed faintness in blue light in ${rc3}, at its distance.`,
+      sources: [],
+      error: 'Rough: a galaxy fades out with no edge, and its faint outskirts reach further.',
+    },
+    item.positionAngle === null
+      ? {
+          part: 'orientation',
+          grade: 'imagined',
+          note: `${rc3} gives no angle for it, so its outline is drawn round.`,
+          sources: [],
+        }
+      : {
+          part: 'orientation',
+          grade: 'seen',
+          note: `Its outline on the sky, in ${rc3}: ${String(Math.round(item.axisRatio * 100))}% as wide as it is long, its long axis ${String(item.positionAngle)}° east of north.`,
+          sources: [],
+        },
+  ];
+  if (picture !== undefined) parts.push(surface(picture, false));
+  return { id: `galaxy-${item.id}`, name: item.name, parts };
+}
