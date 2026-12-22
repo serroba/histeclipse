@@ -33,6 +33,7 @@ function areas(read: () => Promise<typeof data>): Regions {
   return () =>
     Promise.resolve([
       {
+        id: 'WCE',
         name: 'North fixture',
         rings: [
           [
@@ -45,6 +46,7 @@ function areas(read: () => Promise<typeof data>): Regions {
         read,
       },
       {
+        id: 'EAU',
         name: 'South fixture',
         rings: [
           [

@@ -23,7 +23,8 @@ interface Projection {
   precipitation: Spread | null;
 }
 
-interface Area {
+export interface Area {
+  id: string;
   name: string;
   rings: readonly Ring[];
   read: () => Promise<readonly Projection[]>;
@@ -131,7 +132,9 @@ function comparison(
 }
 
 /** A response for an earlier pin updates only its own cache entry. */
-function once<T>(refresh: () => void) {
+export function once<T>(
+  refresh: () => void,
+): (load: () => Promise<readonly T[]>) => readonly T[] | null | undefined {
   type Load = () => Promise<readonly T[]>;
   const cache = new WeakMap<Load, readonly T[] | null | undefined>();
   function save(load: Load, data: readonly T[] | null) {
