@@ -874,6 +874,12 @@
     "url": "https://doi.org/10.1126/science.aat7228",
     "licence": "© AAAS; author's version for personal use; cited only"
   },
+  "bochow2023": {
+    "name": "Bochow et al. 2023 (Greenland ice-sheet overshoot)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41586-023-06503-9",
+    "licence": "CC BY 4.0"
+  },
   "bodiselitsch2005": {
     "name": "Bodiselitsch et al. 2005",
     "kind": "paper",
@@ -2904,6 +2910,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1186/s12862-022-02021-w",
     "licence": "CC BY 4.0"
+  },
+  "garbe2020": {
+    "name": "Garbe et al. 2020 (Antarctic retreat and regrowth)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41586-020-2727-5",
+    "licence": "Published by Springer Nature (citation only)"
   },
   "garcia2015": {
     "name": "García et al. 2015",
@@ -6714,6 +6726,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41586-019-0999-4"
   },
+  "pikIce": {
+    "name": "PIK · Tipping elements",
+    "kind": "reference",
+    "url": "https://www.pik-potsdam.de/en/output/infodesk/tipping-elements/tipping-elements",
+    "licence": "© Potsdam Institute for Climate Impact Research"
+  },
   "pilbratt2010Herschel": {
     "name": "Pilbratt et al. (2010), Herschel Space Observatory",
     "kind": "paper",
@@ -7741,6 +7759,12 @@
     "name": "Sigl et al. 2015",
     "kind": "paper",
     "url": "https://doi.org/10.1038/nature14565"
+  },
+  "sinet2025": {
+    "name": "Sinet et al. 2025 (ice-sheet meltwater and AMOC resilience)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/sciadv.adw3852",
+    "licence": "CC BY 4.0"
   },
   "sisal": {
     "name": "SISALv3 (Kaushal et al. 2024)",
@@ -8878,6 +8902,12 @@
     "name": "Wu et al. 2021",
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41467-021-22298-7"
+  },
+  "wunderling2024": {
+    "name": "Wunderling et al. 2024 (tipping interactions review)",
+    "kind": "paper",
+    "url": "https://doi.org/10.5194/esd-15-41-2024",
+    "licence": "CC BY 4.0"
   },
   "xing2016": {
     "name": "Xing et al. 2016",
