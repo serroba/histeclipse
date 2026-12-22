@@ -767,3 +767,21 @@ test('read AMOC effects and return to the same timeline comparison @mobile', asy
   await expect(effects).toBeHidden();
   await expect(page).toHaveURL(/loc=13.*timeline:SSP2-4.5:2070:SSP5-8.5/);
 });
+
+test('compare millennial sea levels without moving the selected coast or year @mobile', async ({
+  page,
+}) => {
+  await page.goto(
+    './?layers=futures&cam=-34,151,4&loc=-33.87,151.21&climate=2:temperature:agreement:coasts:SSP2-4.5:2050:SSP5-8.5',
+  );
+  const coast = page.locator('.coast-map');
+  await coast.getByRole('button', { name: '2150' }).click();
+  const long = coast.locator('.ice-commitment');
+  await long.locator('summary').click();
+  await expect(long).toContainText('2–6 m');
+  await long.getByRole('button', { name: '10,000 years' }).click();
+  await expect(long).toContainText('8–13 m');
+  await expect(coast).toContainText('Turquoise · 2150');
+  await page.getByRole('button', { name: 'Timeline', exact: true }).click();
+  await expect(page).toHaveURL(/loc=-33.*timeline:SSP2-4.5:2050:SSP5-8.5/);
+});

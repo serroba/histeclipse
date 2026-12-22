@@ -1,0 +1,43 @@
+.ice-commitment {
+  font-size: 12px;
+  line-height: 1.4;
+}
+.ice-commitment summary {
+  cursor: pointer;
+  color: var(--accent);
+  padding-block: 7px;
+}
+.ice-commitment > p {
+  padding-block: 6px;
+}
+.ice-commitment button {
+  font-size: 12px;
+}
+.ice-axis {
+  margin-block: 9px 3px;
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+.ice-range {
+  display: grid;
+  grid-template-columns: 3.1em minmax(0, 1fr) 5em;
+  gap: 6px;
+  align-items: center;
+  padding-block: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.ice-range > span {
+  position: relative;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--panel-border);
+}
+.ice-range span span {
+  position: absolute;
+  height: 100%;
+  background: #81dbec;
+  border-radius: 4px;
+}
+.ice-range strong {
+  text-align: right;
+}
