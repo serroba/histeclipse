@@ -962,6 +962,14 @@
       ]
     },
     {
+      "id": "rain-extremes",
+      "title": "Heavy rain and dry spells by location",
+      "schema": "rain-extremes.schema.json",
+      "files": [
+        "rain-extremes/index.json"
+      ]
+    },
+    {
       "id": "reefs",
       "title": "Places of the reef builders’ finds",
       "schema": "reefs.schema.json",

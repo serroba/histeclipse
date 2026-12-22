@@ -1,3 +1,4 @@
+import { rainfallSource } from './rainfall';
 import { deficitSource } from './deficits';
 import { exposureSource } from './exposureSource';
 import { regionalSource } from './regionalSource';
@@ -75,6 +76,7 @@ function records(context: Context) {
     countries,
     comparisons: {
       exposure: exposureSource(base, fetchJson),
+      rainfall: rainfallSource(base, fetchJson),
       deficits: deficitSource(base, fetchJson),
       regions: regionalSource(base, fetchJson),
     },
