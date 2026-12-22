@@ -476,3 +476,39 @@ test('explore fire weather without changing the pin or the IPCC assessment perio
   await expect(page).toHaveURL(/loc=-33.*timeline:SSP2-4.5:2090:SSP5-8.5/);
   expect(requests).toEqual(['/data/fire-weather/index.json', '/data/fire-weather/tiles/4-11.bin']);
 });
+
+test('distinguish Caribbean storms from basin totals and global warming milestones @mobile', async ({
+  page,
+}) => {
+  const files: string[] = [];
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.includes('/climate-regions/')) files.push(path);
+  });
+  await page.goto(
+    './?layers=futures&cam=18,-66,4&loc=18,-66&climate=2:temperature:agreement:timeline:SSP2-4.5:2050:SSP5-8.5',
+  );
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  const storms = panel.locator('.storm-plan');
+  const toggle = storms.locator('summary').first();
+  await expect(toggle).toBeVisible();
+  expect(files).toHaveLength(0);
+  await toggle.click();
+  await expect(storms).toContainText('Caribbean · 2041–2060');
+  await expect(storms).toContainText('Fewer cyclones overall');
+  await expect(storms).toContainText('North Atlantic · Low confidence');
+  const world = storms.locator('.global-cyclones');
+  await world.locator('summary').click();
+  await expect(world.locator('strong')).toHaveText(['SSP2-4.5 · 1.5°C', 'SSP5-8.5 · 2°C']);
+  const year = panel.getByRole('slider', { name: 'Scenario year' });
+  await year.fill('2070');
+  await expect(world).toContainText('No 3°C estimate');
+  await year.fill('2090');
+  await expect(world.locator('strong')).toHaveText(['SSP2-4.5 · 2°C', 'SSP5-8.5 · 4°C']);
+  await storms.getByRole('button', { name: 'Show 2050' }).click();
+  await expect(year).toHaveValue('2050');
+  await expect(page).toHaveURL(/loc=18.*timeline:SSP2-4.5:2050:SSP5-8.5/);
+  await toggle.click();
+  await expect(world).toBeHidden();
+  expect(files).toEqual(['/data/climate-regions/index.json']);
+});

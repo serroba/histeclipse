@@ -85,8 +85,8 @@ export function placePlan(
     rainfallPanel(jump),
     droughtPanel(jump),
     firePanel(jump),
-    stormPlan(jump),
   ];
+  const storms = stormPlan(jump);
   const sea = seaOutlook(jump);
   const horizon = seaHorizon();
   const position = element('strong');
@@ -111,6 +111,7 @@ export function placePlan(
     element('div', { class: 'plan-place' }, position, hint, unpin),
     note,
     ...comparisons.map((panel) => panel.root),
+    storms.root,
     single,
     compare.root,
     horizon.root,
@@ -125,6 +126,7 @@ export function placePlan(
       unpin.hidden = !view.picked;
       note.textContent = annualMap(view);
       for (const panel of comparisons) panel.update(view, other?.scenario ?? null);
+      storms.update(view, other);
       horizon.update(view, other);
       single.hidden = other !== null;
       compare.root.hidden = !other;

@@ -1,3 +1,4 @@
+import { cycloneContext, globalCyclones } from './cyclones';
 import type { ScenarioId } from '../../data/warmingTypes';
 import { element } from '../../ui/dom';
 import { insideWrapped } from '../../util/polygons';
@@ -6,7 +7,8 @@ import { once, type Area } from './regional';
 import { regionalWinds } from './winds';
 import './stormPlan.css';
 
-type View = Pick<PlaceView, 'regions' | 'point' | 'year' | 'scenario'>;
+type Path = Pick<PlaceView, 'level' | 'scenario'>;
+type View = Path & Pick<PlaceView, 'regions' | 'point' | 'year'>;
 function timing(view: View, second: ScenarioId | null, jump: (year: number) => void) {
   const box = element('div', { class: 'climate-fine' });
   const selected = second ? [view.scenario, second] : [view.scenario];
@@ -43,14 +45,16 @@ function winds(area: Area) {
 
 export function stormPlan(jump: (year: number) => void): {
   root: HTMLDetailsElement;
-  update: (view: View, second: ScenarioId | null) => void;
+  update: (view: View, second: Path | null) => void;
 } {
   const content = element('div');
+  const world = globalCyclones();
   const root = element(
     'details',
     { class: 'storm-plan plan-metric' },
-    element('summary', {}, 'Regional winds and storms'),
+    element('summary', {}, 'Winds, storms and tropical cyclones'),
     content,
+    world.root,
     element(
       'p',
       { class: 'climate-fine' },
@@ -68,9 +72,10 @@ export function stormPlan(jump: (year: number) => void): {
   );
   const index = once<Area>(render);
   let view: View | undefined;
-  let second: ScenarioId | null = null;
+  let second: Path | null = null;
   function render() {
     if (!root.open || !view?.regions) return;
+    world.update(view, second);
     const areas = index(view.regions);
     if (!areas) {
       content.textContent = areas === null ? 'Regional data unavailable.' : 'Finding region…';
@@ -89,8 +94,9 @@ export function stormPlan(jump: (year: number) => void): {
         { class: 'climate-fine' },
         'Compared with 1995–2014. One regional assessment for SSP2-4.5 and higher emissions.',
       ),
-      timing(view, second, jump),
+      timing(view, second?.scenario ?? null, jump),
       winds(area),
+      cycloneContext(area.id),
     );
   }
   root.addEventListener('toggle', render);
