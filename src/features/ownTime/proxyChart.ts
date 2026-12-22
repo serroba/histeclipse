@@ -9,11 +9,14 @@
 import type { ClockScale } from '../../deepTime/clockScale';
 import { citedText } from '../../ui/citedText';
 import { element } from '../../ui/dom';
+import { svg } from '../../ui/storyTreeDrawing';
 
 /** One reading: when, seconds since the clock's zero, and its value. */
 export interface ProxyReading {
   readonly seconds: number;
   readonly value: number;
+  /** Bounds on the measured value, independent of uncertainty in its date. */
+  readonly range?: readonly [low: number, high: number];
   /** Which of the chart's series it is in. */
   readonly series: number;
   /** Where it is known only to lie between two moments, seconds: drawn across them. */
@@ -30,6 +33,8 @@ export interface ProxyChart {
   /** Each series' name: drawn in its own colour, as the key says. */
   readonly series: readonly string[];
   readonly readings: readonly ProxyReading[];
+  /** A band for continuous records, bars for distinct samples at possibly identical ages. */
+  readonly uncertainty?: { readonly style: 'band' | 'bars'; readonly description: string };
   /** Whose readings, how they are dated, and what is assumed. */
   readonly says: string;
 }
@@ -42,7 +47,51 @@ export interface ProxyView {
 
 /** Percent along a span from `low` to `high`, kept within it. */
 function percent(value: number, low: number, high: number): string {
-  return `${String(Math.min(100, Math.max(0, (100 * (value - low)) / (high - low))))}%`;
+  return `${String(fraction(value, low, high))}%`;
+}
+
+function fraction(value: number, low: number, high: number): number {
+  return Math.min(100, Math.max(0, (100 * (value - low)) / (high - low)));
+}
+
+/** The same nonlinear clock as the dots. Never connect separate series or bridge missing ranges. */
+function uncertaintyPlot(chart: ProxyChart, scale: ClockScale): SVGSVGElement[] {
+  if (chart.uncertainty === undefined) return [];
+  const layer = svg('svg', {
+    class: 'proxy-uncertainty',
+    viewBox: '0 0 100 100',
+    preserveAspectRatio: 'none',
+  });
+  const y = (value: number): string => String(100 - fraction(value, chart.low, chart.high));
+  for (const index of chart.series.keys()) {
+    const group = svg('g', { class: `proxy-series-${String(index)}` });
+    const upper: string[] = [];
+    const lower: string[] = [];
+    function finish(): void {
+      if (upper.length > 0) {
+        group.append(svg('polygon', { points: [...upper, ...lower.reverse()].join(' ') }));
+        upper.length = lower.length = 0;
+      }
+    }
+    for (const { seconds, series, range } of chart.readings) {
+      if (series !== index) continue;
+      if (range === undefined) {
+        finish();
+        continue;
+      }
+      const x = String(fraction(scale.positionAt(seconds), 0, scale.end));
+      const [low, high] = range;
+      if (chart.uncertainty.style === 'bars') {
+        group.append(svg('line', { x1: x, x2: x, y1: y(low), y2: y(high) }));
+      } else {
+        upper.push(`${x},${y(high)}`);
+        lower.push(`${x},${y(low)}`);
+      }
+    }
+    finish();
+    layer.append(group);
+  }
+  return [layer];
 }
 
 /** The chart of `chart` above a slider running on `scale`. */
@@ -65,6 +114,7 @@ function chartView(chart: ProxyChart, scale: ClockScale): ProxyView {
   const plot = element(
     'div',
     { class: 'proxy-plot', 'aria-hidden': 'true' },
+    ...uncertaintyPlot(chart, scale),
     element('span', { class: 'proxy-axis proxy-axis-high' }, String(chart.high)),
     element('span', { class: 'proxy-axis proxy-axis-low' }, String(chart.low)),
     ...dots,
@@ -87,7 +137,12 @@ function chartView(chart: ProxyChart, scale: ClockScale): ProxyView {
     element('figcaption', { class: 'proxy-title' }, chart.title),
     plot,
     key,
-    element('p', { class: 'proxy-says' }, ...citedText(chart.says)),
+    element(
+      'p',
+      { class: 'proxy-says' },
+      chart.uncertainty === undefined ? '' : chart.uncertainty.description + ' ',
+      ...citedText(chart.says),
+    ),
   );
   return {
     root,

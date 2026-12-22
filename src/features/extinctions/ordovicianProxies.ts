@@ -20,25 +20,44 @@ const SERIES = ['Brachiopods and trilobites', 'Rugose corals'];
 const DATED =
   'Each sample is dated by its stage, to about half a million years, so it sits only roughly on this clock: shifted so the Hirnantian’s start, as [Finnegan et al.](finnegan2011) place it, meets the clock’s.';
 
-/** Each reading: Myr after the Hirnantian's start, °C, δ¹³C ‰, series. */
-type Reading = readonly [myr: number, temperature: number, carbon: number, series: number];
+/** Each reading: Myr after the Hirnantian's start, °C, δ¹³C ‰, series, then each measurement’s standard deviation (Table S1, blank where unreported). */
+type Reading = readonly [
+  myr: number,
+  temperature: number,
+  carbon: number,
+  series: number,
+  temperatureSd: number | null,
+  carbonSd: number | null,
+];
 const READINGS = DATA.readings as unknown as readonly Reading[];
 
-function chartOf(pick: (reading: Reading) => number) {
-  return READINGS.map((reading) => ({
-    seconds: reading[0] * MYR,
-    value: pick(reading),
-    series: reading[3],
-  }));
+function chartOf(column: 1 | 2) {
+  return READINGS.map((reading) => {
+    const value = reading[column];
+    const sd = column === 1 ? reading[4] : reading[5];
+    return {
+      seconds: reading[0] * MYR,
+      value,
+      series: reading[3],
+      ...(sd === null ? {} : { range: [value - sd, value + sd] as const }),
+    };
+  });
 }
+
+const UNCERTAINTY = {
+  style: 'bars',
+  description:
+    'Vertical bars show one standard deviation above and below each reading. Eight samples have no reported deviation.',
+} as const;
 
 export const ORDOVICIAN_TEMPERATURES: ProxyChart = {
   name: 'Temperature',
   title: 'Tropical sea temperature at Anticosti and the Cincinnati Arch, °C',
   low: 25,
-  high: 50,
+  high: 55,
   series: SERIES,
-  readings: chartOf((reading) => reading[1]),
+  uncertainty: UNCERTAINTY,
+  readings: chartOf(1),
   says: `The temperature each shell or coral grew in, from its clumped isotopes ([Finnegan et al. 2011](finnegan2011)), in the shallow tropical seas of Laurentia: 32–37 °C through most of the time, falling to 28–31 °C only in the Hirnantian’s Laframboise Member, as ice spread over Gondwana. The authors read these as the warmest the sea may have been: some samples hold a little recrystallised calcite, so trends follow the coolest. ${DATED}`,
 };
 
@@ -48,6 +67,7 @@ export const ORDOVICIAN_CARBON_ISOTOPES: ProxyChart = {
   low: -1,
   high: 6,
   series: SERIES,
-  readings: chartOf((reading) => reading[2]),
+  uncertainty: UNCERTAINTY,
+  readings: chartOf(2),
   says: `The share of heavy carbon in the same samples ([Finnegan et al. 2011](finnegan2011)): about 0 to +2.5‰ before and after, rising to +3 to +5‰ in the Hirnantian with the fall in sea level: an excursion found worldwide. ${DATED}`,
 };
