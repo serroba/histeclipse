@@ -916,3 +916,17 @@ test('compare coral loss without moving the pin or timeline @mobile', async ({ p
   await expect(reef.getByText('Surface pH · 2050')).toBeVisible();
   await expect(reef.locator('.ocean-values strong')).toHaveText(['7.964', '7.931']);
 });
+
+test('read regional disease seasons and return to the pinned year @mobile', async ({ page }) => {
+  await page.goto(
+    './?layers=futures&cam=23,90,4&loc=23,90&climate=2:temperature:agreement:timeline:SSP2-4.5:2050:SSP5-8.5',
+  );
+  const panel = page.locator('.disease-seasons');
+  await panel.locator('summary').click();
+  await panel.getByRole('button', { name: 'See 2070–2099' }).click();
+  await expect(panel).toContainText('Southern Asia');
+  await expect(panel).toContainText('Dengue · Shorter');
+  await panel.getByRole('button', { name: 'Back to 2050' }).click();
+  await expect(panel).not.toContainText('Indian subcontinent');
+  await expect(page).toHaveURL(/loc=23.*timeline:SSP2-4.5:2050:SSP5-8.5/);
+});
