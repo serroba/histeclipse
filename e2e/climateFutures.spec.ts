@@ -322,7 +322,7 @@ test('compare seasonal changes for a coastal pin without reloading its region @m
   );
   const panel = page.getByRole('region', { name: 'Climate futures' });
   const region = panel.locator('.regional-plan');
-  const toggle = region.locator('summary');
+  const toggle = region.locator('summary').first();
   await expect(toggle).toBeVisible();
   expect(requests).toHaveLength(0);
   await toggle.click();
@@ -566,4 +566,25 @@ test('follow regional flood studies without switching the pinned scenarios @mobi
   await expect(river).toContainText('+10% in 2041–2060');
   await river.locator('summary').click();
   await expect(page.getByRole('slider', { name: 'Scenario year' })).toHaveValue('2050');
+});
+
+test('explore Mediterranean seasonal water supply at one inland pin @mobile', async ({ page }) => {
+  await page.goto(
+    './?layers=futures&cam=40,-4,4&loc=40,-4&climate=2:temperature:agreement:timeline:SSP3-7.0:2050:SSP1-2.6',
+  );
+  const region = page.locator('.regional-plan');
+  await region.locator('summary').first().click();
+  const water = region.locator('.water-supply');
+  await water.locator('summary').click();
+  await expect(water).toContainText('less in the Mediterranean');
+  await water.getByRole('button', { name: 'View 2090' }).click();
+  await expect(water).toContainText('40–60%');
+  const season = region.getByRole('combobox', { name: 'Months for regional comparison' });
+  await season.selectOption('Dec–Feb');
+  await expect(water).toContainText('October–March runoff falls by over 20%');
+  await expect(water).toContainText('Less runoff in both half-years');
+  await region.getByRole('button', { name: '2041–2060' }).click();
+  await expect(water).not.toContainText('40–60%');
+  await expect(season).toHaveValue('Dec–Feb');
+  await expect(page).toHaveURL(/loc=40\.0000,-4\.0000.*timeline:SSP3-7\.0:2050:SSP1-2\.6/);
 });

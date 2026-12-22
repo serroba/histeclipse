@@ -1,3 +1,4 @@
+import { waterSupply } from './waterSupply';
 import type { GeoPoint } from '../../core/geo';
 import type { ScenarioId } from '../../data/warmingTypes';
 import { element } from '../../ui/dom';
@@ -182,6 +183,7 @@ export function regionalPlan(jump: (year: number) => void): {
   const area = element('strong');
   const panel = element('div');
   const choice = controls(jump, render);
+  const water = waterSupply(jump);
   const root = element(
     'details',
     { class: 'regional-plan plan-metric' },
@@ -190,6 +192,7 @@ export function regionalPlan(jump: (year: number) => void): {
     choice.root,
     panel,
     methods(),
+    water.root,
   );
   let view: View | undefined;
   let other: ScenarioId | null = null;
@@ -201,6 +204,7 @@ export function regionalPlan(jump: (year: number) => void): {
     const start = choice.setYear(year);
     const areas = index(regions);
     if (!areas) {
+      water.root.hidden = true;
       area.textContent = '';
       panel.textContent = areas === null ? 'Regional data unavailable' : 'Finding region…';
       return;
@@ -208,9 +212,11 @@ export function regionalPlan(jump: (year: number) => void): {
     const match = areas.find((r) => insideWrapped(r.rings, point.longitude, point.latitude));
     area.textContent = match?.name ?? '';
     if (!match) {
+      water.root.hidden = true;
       panel.textContent = 'No region covers this point.';
       return;
     }
+    water.update(match.id, choice.season.value, year, other ? [scenario, other] : [scenario]);
     if (start === undefined) {
       panel.textContent = 'Choose a period above. This year falls outside the three windows.';
       return;

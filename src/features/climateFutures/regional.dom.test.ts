@@ -96,7 +96,8 @@ it('waits for expansion and compares the selected months in a region without inv
   expect(root.textContent).not.toContain('−1.0 mm');
   update({ ...view, regions, year: 2070 }, null);
   expect(root.textContent).toContain('outside the three windows');
-  for (const button of root.querySelectorAll('button')) button.click();
+  for (const button of root.querySelectorAll<HTMLButtonElement>('.climate-row button'))
+    button.click();
   expect(jump.mock.calls).toEqual([[2030], [2050], [2090]]);
   expect(read).toHaveBeenCalledOnce();
 });
