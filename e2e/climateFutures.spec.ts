@@ -691,3 +691,36 @@ test('trace the projected coastline and return to the pinned timeline @mobile', 
   await expect(page).toHaveURL(/loc=-33.*timeline:SSP2-4.5:2100:SSP5-8.5/);
   expect(files).toHaveLength(1);
 });
+
+test('compare Arctic ice and global surface pH without extending the series @mobile', async ({
+  page,
+}) => {
+  const urls: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().includes('oceanSeries')) urls.push(r.url());
+  });
+  await page.goto(
+    './?layers=futures&cam=82,20,4&loc=82,20&climate=2:temperature:agreement:timeline:SSP2-4.5:2050:SSP5-8.5',
+  );
+  const panel = page.locator('.ocean-plan');
+  await expect(panel).toBeVisible();
+  expect(urls).toHaveLength(0);
+  await panel.locator('summary').click();
+  await expect(panel.locator('.regional-grid strong')).toHaveText([
+    '1.617',
+    '7.964',
+    '1.206',
+    '7.931',
+  ]);
+  await page.getByRole('slider', { name: 'Scenario year' }).fill('2100');
+  await expect(panel).toContainText('unavailable in 2100');
+  await panel.getByRole('button', { name: 'See 2099' }).click();
+  await expect(panel.locator('.regional-grid strong')).toHaveText([
+    '0.746',
+    '7.891',
+    '0.246',
+    '7.659',
+  ]);
+  await expect(page).toHaveURL(/loc=82.*timeline:SSP2-4.5:2099:SSP5-8.5/);
+  expect(urls).toHaveLength(1);
+});
