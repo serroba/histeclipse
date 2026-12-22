@@ -390,9 +390,11 @@ it('draws new coastlines on changes, reuses the shelf and releases the layer on 
     expect(ctx.strokeStyle).toBe('#58fff1');
     container.querySelectorAll<HTMLButtonElement>('.coast-map button')[2]?.click();
     expect(show).toHaveBeenCalledTimes(2);
-    const control = container.querySelector<HTMLInputElement>(
-      '.coast-map input[type=checkbox]:last-of-type',
-    );
+    const [regional, control] = container.querySelectorAll<HTMLInputElement>('.coast-map input');
+    if (!regional) throw new Error('Missing regional control');
+    regional.checked = true;
+    regional.dispatchEvent(new Event('change'));
+    expect(show).toHaveBeenLastCalledWith(null);
     if (!control) throw new Error('No reference');
     control.checked = true;
     control.dispatchEvent(new Event('change'));

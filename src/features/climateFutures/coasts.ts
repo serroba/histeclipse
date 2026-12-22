@@ -8,7 +8,7 @@ import { iceStress } from './iceStory';
 import type { ClimateView } from './panel';
 import { seaReading } from './readings';
 import { seaLevelAt } from './seaLevel';
-import { coastPainter } from './coastTrace';
+import { coastPainter, type Rise } from './coastTrace';
 import './coasts.css';
 
 const years = [2050, 2100, 2150];
@@ -30,16 +30,20 @@ function controls(render: () => void) {
     });
     return button;
   });
+  const regional = element('input', { type: 'checkbox' });
+  regional.addEventListener('change', render);
   const original = element('input', { type: 'checkbox' });
   original.addEventListener('change', render);
   return {
     scenario,
     original,
+    regional,
     dates: element('div', { class: 'climate-row' }, ...buttons),
     start(view: ClimateView) {
       year = view.selection.year <= 2075 ? 2050 : 2100;
       scenario.value = view.selection.scenario;
       original.checked = false;
+      regional.checked = false;
     },
     date() {
       buttons.forEach((button, i) => {
@@ -52,14 +56,22 @@ function controls(render: () => void) {
 
 function outline(host: LayerHost) {
   let slot: ReturnType<LayerHost['historyPaint']> | undefined;
-  let shown: number | null = null;
-  return (grid: ElevationGrid | undefined | null, rise: number | null) => {
+  let shown: Rise | null = null;
+  return (grid: ElevationGrid | undefined | null, rise: Rise | null) => {
     if (!grid || rise === null) {
       slot?.show(null);
       shown = null;
       return;
     }
-    if (shown === rise) return;
+    if (
+      shown === rise ||
+      (shown !== null &&
+        typeof shown !== 'number' &&
+        typeof rise !== 'number' &&
+        shown.field === rise.field &&
+        shown.stress === rise.stress)
+    )
+      return;
     slot ??= host.historyPaint(HISTORY_PAINT_ORDER.climateProjection);
     slot.show(coastPainter(grid, rise));
     shown = rise;
@@ -80,11 +92,12 @@ function layout(pick: ReturnType<typeof controls>) {
     value,
     key,
     nearby,
+    element('label', {}, pick.regional, ' Use regional changes on the globe'),
     element('label', {}, pick.original, ' Show reference coast instead'),
     element(
       'p',
       { class: 'climate-fine' },
-      'Illustration only. The same global rise is applied everywhere. Local land movement, tides, storms and defences can change exposure. This cannot show flooding at a property.',
+      'Illustration only. Regional lines use the nearest ocean sample within 125 km and leave gaps. Global lines apply one rise everywhere. Tides, storms and defences affect exposure. This cannot show flooding at a property.',
     ),
     element(
       'details',
@@ -93,7 +106,7 @@ function layout(pick: ReturnType<typeof controls>) {
       element(
         'p',
         {},
-        'We use today’s ETOPO1 coast as a proxy for 1995–2014. The line follows ocean-connected terrain on a 0.1° grid with heights rounded to metres. Interpolation between nodes cannot resolve small shifts. The two outlines often overlap. ',
+        'We use today’s ETOPO1 coast as a proxy for 1995–2014. Regional changes include modelled land movement but cannot capture local subsidence at a building. The line follows ocean-connected terrain on a 0.1° grid with heights rounded to metres. Interpolation between nodes cannot resolve small shifts. The two outlines often overlap. ',
       ),
       element(
         'a',
@@ -126,6 +139,21 @@ function globalReading(
           ' m · low confidence, 83rd percentile outside the assessed likely range.';
 }
 
+function legend(current: ClimateView, reference: boolean, level: Rise | null, year: number) {
+  return current.coastFailed === true
+    ? 'Terrain unavailable.'
+    : !current.shelf
+      ? 'Loading terrain…'
+      : reference
+        ? 'White · Reference coast'
+        : level === null
+          ? 'No outline available.'
+          : 'Turquoise · ' +
+            String(year) +
+            ' vs 1995–2014 · ' +
+            (typeof level === 'number' ? 'Global' : 'Regional');
+}
+
 export function coasts(host: LayerHost): {
   root: HTMLElement;
   update(view: ClimateView | null): void;
@@ -147,21 +175,13 @@ export function coasts(host: LayerHost): {
     }
     const year = pick.date();
     const id = SCENARIOS.find((s) => s === pick.scenario.value);
-    local(data, id ?? 'stress', year, current.point);
+    const field = local(data, id ?? 'stress', year, current.point);
     const range = id ? seaLevelAt(data, id, year, current.point).global : null;
     const rise = range ? range.median : iceStress(data, year);
     globalReading(value, range, rise);
-    key.textContent =
-      current.coastFailed === true
-        ? 'Terrain unavailable.'
-        : !current.shelf
-          ? 'Loading terrain…'
-          : pick.original.checked
-            ? 'White · Reference coast'
-            : rise === null
-              ? ''
-              : 'Turquoise · ' + String(year) + ' vs 1995–2014';
-    show(current.shelf, pick.original.checked ? 0 : rise);
+    const level = pick.regional.checked ? (field ? { field, stress: !id } : null) : rise;
+    key.textContent = legend(current, pick.original.checked, level, year);
+    show(current.shelf, pick.original.checked ? 0 : level);
   }
   return {
     root,
