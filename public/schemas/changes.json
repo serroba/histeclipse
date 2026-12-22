@@ -751,6 +751,13 @@
       "version": 1,
       "kind": "additive",
       "what": "Average annual one-day and five-day precipitation maxima, heavy days and longest dry spell at whole-degree land samples for five CMIP6 pathways."
+    },
+    {
+      "contract": "fire-weather",
+      "date": "2026-12-22",
+      "version": 1,
+      "kind": "additive",
+      "what": "Annual days of extreme fire weather and fire-weather season length on a 2.5° grid by pathway and period, using the Canadian Fire Weather Index."
     }
   ]
 }

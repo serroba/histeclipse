@@ -20,6 +20,7 @@ import { AmocProjectionsSchema } from './data/amocProjections';
 import { HeatExposureSchema } from './data/heatExposure';
 import { RainDeficitsSchema } from './data/rainDeficits';
 import { RainExtremesSchema } from './data/rainExtremes';
+import { FireWeatherSchema } from './data/fireWeather';
 import { HottestDaySchema } from './data/hottestDay';
 import { WarmingSeriesSchema } from './data/warmingSeries';
 import { toJsonSchema } from '@valibot/to-json-schema';
@@ -1239,6 +1240,14 @@ const CONTRACTS: readonly Contract[] = [
       'Average annual one-day and five-day precipitation maxima, heavy days and longest dry spell at whole-degree land samples for five CMIP6 pathways.',
     schema: RainExtremesSchema,
     files: ['rain-extremes/index.json'],
+  },
+  {
+    id: 'fire-weather',
+    title: 'Extreme fire weather and season length',
+    description:
+      'Annual days of extreme fire weather and fire-weather season length on a 2.5° grid by pathway and period, using the Canadian Fire Weather Index.',
+    schema: FireWeatherSchema,
+    files: ['fire-weather/index.json'],
   },
   {
     id: 'hottest-day',
