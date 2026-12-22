@@ -50,7 +50,7 @@ put new calculation/presentation permutations at their faster boundary.
 | impacts.spec.ts            |       1 |      0 |      0 |
 | journeys.spec.ts           |       4 |      3 |      0 |
 | layers.spec.ts             |       2 |      3 |      0 |
-| life.spec.ts               |       5 |      4 |      0 |
+| life.spec.ts               |       6 |      5 |      0 |
 | lineages.spec.ts           |       4 |      3 |      0 |
 | meaning.spec.ts            |       1 |      0 |      0 |
 | periods.spec.ts            |       1 |      0 |      0 |
@@ -79,6 +79,10 @@ unit tests and existing browser regression. The combined journey previously exha
 total budget on mobile; this split keeps assertions without increasing that timeout.
 
 ## Life through time
+
+The lion journey runs as two independent visits on each device (#1380). The catalogue opens the
+oldest cats. A link to 10 million years ago opens their crossings and fossil site card. Both
+use the standard timeout and the default partition cost until enough CI samples accumulate.
 
 The standalone classification viewer has been retired. The Life catalogue journey in
 `life.spec.ts` checks that a legacy link keeps its age and still leads to the 3D fossil tree.
