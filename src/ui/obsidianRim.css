@@ -1,0 +1,16 @@
+.obsidian-rim svg {
+  display: block;
+  width: 100%;
+}
+
+.obsidian-rim input {
+  display: block;
+  width: calc(100% - 24px);
+  min-height: 40px;
+  margin: 0 12px;
+}
+
+.obsidian-rim p {
+  margin: 0 12px 10px;
+  font-size: 13px;
+}

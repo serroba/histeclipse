@@ -91,6 +91,11 @@ The standalone classification viewer has been retired. The Life catalogue journe
 `life.spec.ts` checks that a legacy link keeps its age and still leads to the 3D fossil tree.
 `lineages.spec.ts` covers selecting a genus and following its finds on Earth.
 
+## Obsidian hydration
+
+The extended desktop and phone journey opens the unscaled entry on the time ladder,
+compares hydration rims at two temperatures, then returns to the original clock.
+
 ## Folding-sheet pilot
 
 The detailed finger-following/slow-drag/flick geometry scenario runs against the real
