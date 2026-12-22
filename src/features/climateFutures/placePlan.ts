@@ -1,3 +1,4 @@
+import { riverEvidence } from './riverEvidence';
 import { stormPlan } from './stormPlan';
 import { firePanel } from './fireOutlook';
 import { rainfallPanel } from './rainfall';
@@ -84,6 +85,7 @@ export function placePlan(
     heatExposure(jump),
     rainfallPanel(jump),
     droughtPanel(jump),
+    riverEvidence(jump),
     firePanel(jump),
   ];
   const storms = stormPlan(jump);

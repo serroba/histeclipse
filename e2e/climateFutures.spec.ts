@@ -539,3 +539,23 @@ test('connect coastal storms with nearby sea levels and keep inland gaps explici
   await expect(coast).toContainText('No sea-level grid point within 125 km');
   await expect(coast).not.toContainText('53 cm');
 });
+
+test('follow regional flood studies without switching the pinned scenarios @mobile', async ({
+  page,
+}) => {
+  await page.goto(
+    './?layers=futures&cam=48,2,4&loc=48,2&climate=2:temperature:agreement:timeline:SSP2-4.5:2050:SSP5-8.5',
+  );
+  const river = page.locator('.river-evidence');
+  await river.locator('summary').click();
+  await expect(river).toContainText('West & Central Europe');
+  await expect(river).toContainText('RCP8.5');
+  await expect(river).toContainText('+10% in 2041–2060');
+  await river.getByRole('button', { name: '2081–2100' }).click();
+  await expect(river).toContainText('+18% in 2081–2100');
+  await expect(page).toHaveURL(/loc=48\.0000,2\.0000.*timeline:SSP2-4\.5:2090:SSP5-8\.5/);
+  await river.getByRole('button', { name: '2041–2060' }).click();
+  await expect(river).toContainText('+10% in 2041–2060');
+  await river.locator('summary').click();
+  await expect(page.getByRole('slider', { name: 'Scenario year' })).toHaveValue('2050');
+});
