@@ -1,4 +1,5 @@
 import { iceStress, iceStory } from './iceStory';
+import { nearCoast } from './nearCoast';
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from 'vitest';
 import { comparisonTable } from './compare';
@@ -295,4 +296,45 @@ it('keeps the low-confidence ice-sheet stress test separate from likely sea leve
   expect(story.root.textContent).toContain('4.83 m');
   story.update({ ...sea, index: { ...sea.index, curves: [] } });
   expect(story.root.textContent).toContain('Unavailable');
+});
+
+it('caches 2150 and high-impact fields without changing standard snapshot results', async () => {
+  const { urls } = images();
+  const sea = await load();
+  const low = await sea.coastField?.('stress', 2150);
+  expect(low?.(sydney).regional?.high).toBeCloseTo(0.765);
+  expect(await sea.coastField?.('SSP1-1.9', 2150)).toBeNull();
+  await sea.coastField?.('SSP2-4.5', 2150);
+  await sea.load2150?.();
+  await sea.coastField?.('stress', 2150);
+  expect(urls).toHaveLength(10);
+  expect(urls.filter((url) => url.endsWith('ssp585-low-2150.png'))).toHaveLength(1);
+  expect(seaLevelAt(sea, 'SSP5-8.5', 2150, sydney).reason).toBe('unavailable');
+});
+
+it('ignores late coastal samples and keeps missing and clipped ocean points distinct', async () => {
+  const { node } = images();
+  const data = await load();
+  const text = document.createElement('span');
+  const render = vi.fn();
+  const read = nearCoast(text, render);
+  expect(read(data, 'SSP2-4.5', 2100, sydney)).toBeNull();
+  read(data, 'stress', 2150, sydney);
+  await vi.waitFor(() => {
+    expect(render).toHaveBeenCalledOnce();
+  });
+  read(data, 'stress', 2150, sydney);
+  expect(text.textContent).toContain('Regional stress test 76 cm');
+  read(data, 'stress', 2150, { latitude: 40, longitude: -4 });
+  expect(text.textContent).toContain('No sea-level grid point');
+  node(-34, 152, [90, 0, 100, 255]);
+  read(data, 'stress', 2150, sydney);
+  expect(text.textContent).toContain('unavailable here');
+  read(data, 'SSP2-4.5', 2100, sydney);
+  await vi.waitFor(() => {
+    expect(render).toHaveBeenCalledTimes(2);
+  });
+  node(-34, 152, [90, 87, 96, 255]);
+  read(data, 'SSP2-4.5', 2100, sydney);
+  expect(text.textContent).toContain('Regional median 53 cm');
 });

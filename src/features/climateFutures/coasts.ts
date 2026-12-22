@@ -1,3 +1,4 @@
+import { nearCoast } from './nearCoast';
 import { SCENARIOS } from '../../data/warmingTypes';
 import type { ElevationGrid } from '../../data/landSea';
 import { HISTORY_PAINT_ORDER, type LayerHost } from '../../globe/layerHost';
@@ -69,6 +70,7 @@ function layout(pick: ReturnType<typeof controls>) {
   const pin = element('span');
   const value = element('strong', { 'aria-live': 'polite' });
   const key = element('p');
+  const nearby = element('p', { class: 'climate-fine' });
   const root = element(
     'section',
     { class: 'coast-map', 'aria-label': 'Projected coastlines', hidden: '' },
@@ -77,6 +79,7 @@ function layout(pick: ReturnType<typeof controls>) {
     pick.dates,
     value,
     key,
+    nearby,
     element('label', {}, pick.original, ' Show reference coast instead'),
     element(
       'p',
@@ -103,7 +106,24 @@ function layout(pick: ReturnType<typeof controls>) {
       ),
     ),
   );
-  return { pin, value, key, root };
+  return { pin, value, key, root, nearby };
+}
+
+function globalReading(
+  value: HTMLElement,
+  range: ReturnType<typeof seaLevelAt>['global'] | null,
+  rise: number | null,
+) {
+  if (range) {
+    const { value: median, note } = seaReading(range);
+    value.textContent = 'Global median ' + median + ' · likely ' + note + ' cm';
+  } else
+    value.textContent =
+      rise === null
+        ? 'Storyline unavailable.'
+        : 'Global stress test +' +
+          rise.toFixed(2) +
+          ' m · low confidence, 83rd percentile outside the assessed likely range.';
 }
 
 export function coasts(host: LayerHost): {
@@ -112,7 +132,8 @@ export function coasts(host: LayerHost): {
 } {
   const pick = controls(render);
   const show = outline(host);
-  const { pin, value, key, root } = layout(pick);
+  const { pin, value, key, root, nearby } = layout(pick);
+  const local = nearCoast(nearby, render);
   let current: ClimateView | null = null;
   function render() {
     const data = current?.fields.sea;
@@ -120,23 +141,16 @@ export function coasts(host: LayerHost): {
       value.textContent =
         current?.fields.seaFailed === true ? 'Sea level unavailable.' : 'Loading sea level…';
       key.textContent = '';
+      nearby.textContent = '';
       show(null, null);
       return;
     }
     const year = pick.date();
     const id = SCENARIOS.find((s) => s === pick.scenario.value);
+    local(data, id ?? 'stress', year, current.point);
     const range = id ? seaLevelAt(data, id, year, current.point).global : null;
     const rise = range ? range.median : iceStress(data, year);
-    if (range) {
-      const { value: median, note } = seaReading(range);
-      value.textContent = 'Global median ' + median + ' · likely ' + note + ' cm';
-    } else
-      value.textContent =
-        rise === null
-          ? 'Storyline unavailable.'
-          : 'Global stress test +' +
-            rise.toFixed(2) +
-            ' m · low confidence, 83rd percentile outside the assessed likely range.';
+    globalReading(value, range, rise);
     key.textContent =
       current.coastFailed === true
         ? 'Terrain unavailable.'

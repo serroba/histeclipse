@@ -21,7 +21,10 @@ interface Snapshot {
   readonly pixels: Uint8ClampedArray | null;
 }
 
+export type CoastPath = ScenarioId | 'stress';
+export type CoastField = (point: GeoPoint) => Local;
 export interface SeaLevels {
+  readonly coastField?: (path: CoastPath, year: number) => Promise<CoastField | null>;
   readonly index: Index;
   readonly maps: readonly Snapshot[];
   readonly load2150?: () => Promise<readonly Snapshot[]>;
@@ -31,7 +34,7 @@ type Local =
   | { regional: Range & { cell: GeoPoint; distanceKm: number }; reason: null }
   | { regional: null; reason: 'scenario' | 'year' | 'unavailable' | 'inland' | 'clipped' };
 
-const REGIONAL = new Set<string>(['SSP1-2.6', 'SSP2-4.5', 'SSP5-8.5']);
+const REGIONAL = new Set<ScenarioId>(['SSP1-2.6', 'SSP2-4.5', 'SSP5-8.5']);
 const KM_PER_DEGREE = (6371 * Math.PI) / 180;
 const MAX_KM = 125;
 
@@ -100,32 +103,54 @@ export async function loadSeaLevels(base: string, fetchJson: Fetch): Promise<Sea
     index.highest !== 7
   )
     return { index, maps: [] };
-  const snapshots = (years: readonly number[]) =>
-    Promise.all(
-      [...REGIONAL].flatMap((scenario) =>
-        years.map(async (year) => {
-          const matches = index.maps.filter(
-            (row) => row.scenario === scenario && row.confidence === 'medium' && row.year === year,
-          );
-          const [entry] = matches;
-          const image =
-            entry && matches.length === 1 ? await pixels(folder + entry.file, index) : null;
-          return { scenario, year, pixels: image };
-        }),
-      ),
+  const cache = new Map<string, Promise<Snapshot>>();
+  function snapshot(path: CoastPath, year: number) {
+    const scenario = path === 'stress' ? 'SSP5-8.5' : path;
+    const confidence = path === 'stress' ? 'low' : 'medium';
+    const key = path + '-' + String(year);
+    const known = cache.get(key);
+    if (known) return known;
+    const matches = index.maps.filter(
+      (row) => row.scenario === scenario && row.confidence === confidence && row.year === year,
     );
-  return { index, maps: await snapshots([2050, 2100]), load2150: () => snapshots([2150]) };
+    const [entry] = matches;
+    const image =
+      entry && matches.length === 1 ? pixels(folder + entry.file, index) : Promise.resolve(null);
+    const pending = image.then((buffer) => ({ scenario, year, pixels: buffer }));
+    cache.set(key, pending);
+    return pending;
+  }
+  const snapshots = (years: readonly number[]) =>
+    Promise.all([...REGIONAL].flatMap((scenario) => years.map((year) => snapshot(scenario, year))));
+  return {
+    index,
+    maps: await snapshots([2050, 2100]),
+    load2150: () => snapshots([2150]),
+    async coastField(path, year) {
+      const map = await snapshot(path, year);
+      if (!map.pixels) return null;
+      return (point) => sample(index, map, point);
+    },
+  };
 }
 
-/** The 1° grid repeats the date line at both ends. Search all longitudes in the latitude
- * strip, including near the poles where many degrees of longitude fit inside 125 km. */
+/** The 1° grid repeats the date line at both ends. Use the longitude bounds of a spherical cap.
+ * A cap reaching either pole must include the full parallel. */
 function nearest(data: Uint8ClampedArray, point: GeoPoint) {
   let best: { distanceKm: number; cell: GeoPoint; offset: number } | null = null;
   const reach = MAX_KM / KM_PER_DEGREE;
   const first = Math.max(-90, Math.ceil(point.latitude - reach));
   const last = Math.min(90, Math.floor(point.latitude + reach));
+  const rad = Math.PI / 180;
+  const span =
+    Math.abs(point.latitude) + reach >= 90
+      ? 180
+      : Math.asin(Math.sin(reach * rad) / Math.cos(point.latitude * rad)) / rad;
+  const left = Math.ceil(point.longitude - span);
+  const right = Math.min(left + 359, Math.floor(point.longitude + span));
   for (let latitude = first; latitude <= last; latitude++) {
-    for (let longitude = -179; longitude <= 180; longitude++) {
+    for (let col = left; col <= right; col++) {
+      const longitude = ((col + 539) % 360) - 179;
       const offset = ((90 - latitude) * 361 + longitude + 180) * 4;
       // Alpha zero includes the inland padding where the pipeline spread nearby colours.
       // Opaque AR6 estimates can still fall on land, e.g. in central Spain.
@@ -144,7 +169,11 @@ function local(data: SeaLevels, id: ScenarioId, year: number, point: GeoPoint): 
   if (!REGIONAL.has(id)) return { regional: null, reason: 'scenario' };
   if (year !== 2050 && year !== 2100 && year !== 2150) return { regional: null, reason: 'year' };
   const map = data.maps.find((row) => row.scenario === id && row.year === year);
-  if (!map?.pixels) return { regional: null, reason: 'unavailable' };
+  if (!map) return { regional: null, reason: 'unavailable' };
+  return sample(data.index, map, point);
+}
+function sample(index: Index, map: Snapshot, point: GeoPoint): Local {
+  if (!map.pixels) return { regional: null, reason: 'unavailable' };
   const node = nearest(map.pixels, point);
   if (!node) return { regional: null, reason: 'inland' };
   const { offset, cell, distanceKm } = node;
@@ -154,7 +183,7 @@ function local(data: SeaLevels, id: ScenarioId, year: number, point: GeoPoint): 
   if (g > r || r > b) return { regional: null, reason: 'unavailable' };
   // The outer bytes can be clipped, e.g. where rising land outpaces the sea near ice sheets.
   if (g === 0 || b === 255) return { regional: null, reason: 'clipped' };
-  const { lowest, highest } = data.index;
+  const { lowest, highest } = index;
   const metres = (byte: number) => lowest + (byte * (highest - lowest)) / 255;
   return {
     regional: { cell, distanceKm, median: metres(r), low: metres(g), high: metres(b) },
