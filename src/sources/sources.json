@@ -7504,6 +7504,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/1971040a0"
   },
+  "schneider2015Thaw": {
+    "name": "Schneider von Deimling et al. 2015 (warming from newly thawed permafrost)",
+    "kind": "paper",
+    "url": "https://doi.org/10.5194/bg-12-3469-2015",
+    "licence": "CC BY 3.0"
+  },
   "schobben2014": {
     "name": "Schobben et al. 2014",
     "kind": "paper",

@@ -816,6 +816,10 @@ test('explore thaw processes without moving the pin or timeline @mobile', async 
   await expect(ice.getByText(/years to decades/)).toBeVisible();
   await ice.getByRole('button', { name: 'Abrupt thaw' }).click();
   await expect(ice.getByText(/months to years/)).toBeVisible();
+  await ice.getByRole('button', { name: '2300' }).click();
+  await expect(ice.getByRole('table')).toHaveAccessibleName('Extra global warming in 2300 (°C)');
+  await expect(ice.getByText('0.16–0.39')).toBeVisible();
+  await expect(page.getByRole('slider', { name: 'Scenario year' })).toHaveValue('2070');
   await ice.locator('summary').click();
   await expect(ice.getByText(/months to years/)).toBeHidden();
   await expect(page).toHaveURL(/loc=65.*timeline:SSP1-2.6:2070:SSP5-8.5/);
