@@ -1,3 +1,4 @@
+import { thawWarming } from './thawWarming';
 import { element } from '../../ui/dom';
 import { report } from './oceanChanges';
 
@@ -80,5 +81,6 @@ export function permafrost(): HTMLDetailsElement {
       ' · ',
       report('https://www.ipcc.ch/report/ar6/wg1/chapter/chapter-5/', 'FAQ 5.2 and Fig. 5.29'),
     ),
+    thawWarming(),
   );
 }

@@ -127,3 +127,28 @@
   min-height: 34px;
   font-size: 12px;
 }
+.thaw-warming h3 {
+  margin: 12px 0 0;
+  font-size: 13px;
+}
+.thaw-warming table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.thaw-warming caption {
+  padding-block: 8px 3px;
+  text-align: left;
+}
+.thaw-warming :is(td, th) {
+  padding: 3px 0;
+  text-align: right;
+  font-weight: 400;
+  border-bottom: 1px solid var(--panel-border);
+}
+.thaw-warming th:first-child {
+  text-align: left;
+}
+.thaw-warming b {
+  color: var(--accent);
+}
