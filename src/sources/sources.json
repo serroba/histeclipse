@@ -8680,6 +8680,12 @@
     "url": "https://doi.org/10.1038/s41467-018-03296-8",
     "licence": "CC BY 4.0"
   },
+  "volkholz2026": {
+    "name": "ISIMIP3b · Future population",
+    "kind": "dataset",
+    "url": "https://doi.org/10.48364/ISIMIP.261553",
+    "licence": "CC0 1.0"
+  },
   "vondrak": {
     "name": "Vondrák et al. 2011",
     "kind": "paper",

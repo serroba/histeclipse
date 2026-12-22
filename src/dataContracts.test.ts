@@ -17,6 +17,7 @@ import { join } from 'node:path';
 
 import { ClimateRegionsSchema, RegionalSeriesSchema } from './data/climateRegions';
 import { AmocProjectionsSchema } from './data/amocProjections';
+import { HeatPopulationSchema } from './data/heatPopulation';
 import { HeatExposureSchema } from './data/heatExposure';
 import { RainDeficitsSchema } from './data/rainDeficits';
 import { RainExtremesSchema } from './data/rainExtremes';
@@ -1218,6 +1219,14 @@ const CONTRACTS: readonly Contract[] = [
       'Annual CMIP6 changes in Atlantic overturning strength at 35°N and 1,000 m against 1860–1879, in Sverdrups. Each row gives the year, mean and bounds one model standard deviation either side.',
     schema: AmocProjectionsSchema,
     files: ['amoc-projections.json'],
+  },
+  {
+    id: 'heat-population',
+    title: 'Population at heat samples',
+    description:
+      'Residents in 1° areas around heat samples in 2020 and four 20-year periods under three ISIMIP3b population pathways.',
+    schema: HeatPopulationSchema,
+    files: ['heat-population/index.json'],
   },
   {
     id: 'heat-exposure',
