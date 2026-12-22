@@ -979,6 +979,7 @@
     "url": "https://doi.org/10.1038/nature09717"
   },
   "bova2021": {
+    "summary": "The authors estimate annual sea surface temperatures from seasonal records. They propose that seasonal sampling explains the apparent early warmth in these waters.",
     "name": "Bova et al. 2021",
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41586-020-03155-x",
@@ -4157,6 +4158,7 @@
     "url": "https://doi.org/10.1029/2021JB023562"
   },
   "kaufman2020": {
+    "summary": "Five methods combine temperature clues from natural archives around the world. The median reconstruction shows a warm mid-Holocene followed by cooling.",
     "name": "Kaufman et al. 2020 (Temperature 12k)",
     "kind": "dataset",
     "url": "https://doi.org/10.1038/s41597-020-0530-7",
@@ -6376,6 +6378,7 @@
     "licence": "ODbL 1.0"
   },
   "osman2021": {
+    "summary": "A climate model combined with evidence from natural archives reconstructs global temperatures since the last glacial maximum and suggests gradual Holocene warming.",
     "name": "Osman et al. 2021",
     "kind": "dataset",
     "url": "https://doi.org/10.1038/s41586-021-03984-4",

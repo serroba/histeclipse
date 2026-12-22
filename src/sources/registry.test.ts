@@ -19,6 +19,7 @@ const SourceSchema = v.strictObject({
   name: v.pipe(v.string(), v.minLength(1)),
   kind: v.picklist(['paper', 'dataset', 'model', 'imagery', 'catalogue', 'reference']),
   url: v.pipe(v.string(), v.url()),
+  summary: v.optional(v.pipe(v.string(), v.minLength(1))),
   licence: v.optional(v.pipe(v.string(), v.minLength(1))),
   nonCommercial: v.optional(v.literal(true)),
 });

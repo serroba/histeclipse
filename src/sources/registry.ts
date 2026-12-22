@@ -21,6 +21,8 @@ export interface Source {
   readonly kind: SourceKind;
   readonly url: string;
   /** As its maker states it; omitted when none is stated. */
+  /** A short account of the study, in our own words. */
+  readonly summary?: string;
   readonly licence?: string;
   /** Non-commercial terms: shown with a warning, since they bind what the site may do. */
   readonly nonCommercial?: true;

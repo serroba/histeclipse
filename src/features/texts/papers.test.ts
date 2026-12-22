@@ -34,6 +34,9 @@ describe('Paper destinations', () => {
   });
   it('distinguishes further reading from direct evidence', () => {
     expect(find('Bova 2021').flatMap((p) => p.destinations.map((d) => d.label))).toContain(
+      'Planetary boundaries',
+    );
+    expect(find('Thornalley 2018').flatMap((p) => p.destinations.map((d) => d.label))).toContain(
       'Planetary boundaries · Further reading',
     );
   });
