@@ -1,3 +1,4 @@
+import { diseaseSeasons } from './diseaseSeasons';
 import { coralOcean } from './coralOcean';
 import { borealFire } from './borealFire';
 import { boreal } from './boreal';
@@ -112,6 +113,7 @@ export function placePlan(
   const comparisons = [
     regionalPlan(jump),
     heatExposure(jump),
+    diseaseSeasons(jump),
     rainfallPanel(jump),
     droughtPanel(jump),
     inlandPlan(jump),

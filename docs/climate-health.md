@@ -35,3 +35,13 @@ temperatures, neighbourhood heat or individual vulnerability. It makes no
 adjustments for adaptation, land use or irrigation. See the
 [IPCC health assessment](https://www.ipcc.ch/report/ar6/wg2/chapter/chapter-7/)
 for the distinction between exposure and health outcomes.
+
+## Malaria and dengue
+
+[Colón-González et al. (2021), Figure 2](<https://doi.org/10.1016/S2542-5196(21)00132-7>)
+compared suitable months in 2070–2099 with 1970–1999 across six combinations of
+climate and population scenarios. The viewer shows examples from their regional
+findings when the selected year falls inside that future window. No individual
+SSP on the timeline maps directly to this comparison. The IPCC Atlas identifies
+a related region at the pin. Its boundaries do not define where the change occurs.
+Neither a shorter season nor a gap in coverage establishes that a place is safe.

@@ -1751,6 +1751,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/s41467-020-15269-x"
   },
+  "colonGonzalez2021": {
+    "name": "Colón-González et al. 2021 (malaria and dengue seasons)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/S2542-5196(21)00132-7",
+    "licence": "Published by Elsevier (citation only)"
+  },
   "condamine2021": {
     "name": "Condamine et al. 2021",
     "kind": "paper",
