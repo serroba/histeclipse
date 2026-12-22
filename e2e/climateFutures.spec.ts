@@ -406,10 +406,17 @@ test('compare historical and projected heat at a land pin, only on demand @mobil
   await expect(values('Heat index')).toHaveText(['89.1', '165.0', '178.9']);
   await expect(values('Heatwaves')).toHaveText(['2.2', '6.1', '6.6']);
   await expect(values('Days per wave')).toHaveText(['2.5', '5.3', '6.4']);
+  const health = heat.locator('.heat-health');
+  await health.locator('summary').click();
+  await expect(health.locator('strong')).toHaveText(['165,000', '178,900']);
+  await health.getByLabel('Example population').selectOption('10000');
+  await expect(health.locator('strong')).toHaveText(['1,650,000', '1,789,000']);
   const year = panel.getByRole('slider', { name: 'Scenario year' });
   await year.fill('2100');
   await expect(table).toBeHidden();
+  await expect(health).toBeHidden();
   await heat.getByRole('button', { name: 'Show 2080–2099' }).click();
+  await expect(health.getByLabel('Example population')).toHaveValue('10000');
   await expect(year).toHaveValue('2090');
   await expect(values('Days per wave').last()).toHaveText('23.6');
   await panel.getByRole('combobox', { name: 'Compare with' }).selectOption('SSP1-1.9');
