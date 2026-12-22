@@ -1,3 +1,4 @@
+import { permafrost } from './permafrost';
 import { oceanPlan } from './ocean';
 import { inlandPlan } from './inlandPlan';
 import { gaugePlan } from './gauges';
@@ -119,6 +120,7 @@ export function placePlan(
     element('div', { class: 'plan-place' }, position, hint, unpin),
     note,
     ...comparisons.map((panel) => panel.root),
+    permafrost(),
     storms.root,
     single,
     compare.root,

@@ -70,7 +70,7 @@ function sensitivity() {
     element(
       'p',
       { class: 'climate-fine' },
-      'Thaw can release carbon. Area lost cannot tell us the amount of carbon released. No emissions estimate is shown.',
+      'Thaw can release carbon. Area lost cannot tell us the amount of carbon released. See “Permafrost and global warming” on the timeline for the carbon feedback.',
     ),
   );
 }

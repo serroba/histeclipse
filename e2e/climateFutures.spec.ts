@@ -806,3 +806,17 @@ test('compare millennial sea levels without moving the selected coast or year @m
   await page.getByRole('button', { name: 'Timeline', exact: true }).click();
   await expect(page).toHaveURL(/loc=-33.*timeline:SSP2-4.5:2050:SSP5-8.5/);
 });
+
+test('explore thaw processes without moving the pin or timeline @mobile', async ({ page }) => {
+  await page.goto(
+    './?layers=futures&cam=65,-148,4&loc=65,-148&climate=2:temperature:agreement:timeline:SSP1-2.6:2070:SSP5-8.5',
+  );
+  const ice = page.locator('.permafrost');
+  await ice.locator('summary').click();
+  await expect(ice.getByText(/years to decades/)).toBeVisible();
+  await ice.getByRole('button', { name: 'Abrupt thaw' }).click();
+  await expect(ice.getByText(/months to years/)).toBeVisible();
+  await ice.locator('summary').click();
+  await expect(ice.getByText(/months to years/)).toBeHidden();
+  await expect(page).toHaveURL(/loc=65.*timeline:SSP1-2.6:2070:SSP5-8.5/);
+});

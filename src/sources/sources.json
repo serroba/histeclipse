@@ -1278,6 +1278,12 @@
     "url": "https://doi.org/10.24381/d58bbf47",
     "licence": "CC BY 4.0"
   },
+  "canadell2021": {
+    "name": "IPCC AR6 · Global carbon and climate feedbacks",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/9781009157896.007",
+    "licence": "© IPCC"
+  },
   "cantiello2018Ngc4993": {
     "name": "Cantiello et al. 2018, NGC 4993",
     "kind": "paper",
@@ -6117,6 +6123,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1016/j.icarus.2016.06.027"
   },
+  "nitzbon2024": {
+    "name": "Nitzbon et al. 2024 (Arctic permafrost tipping)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41558-024-02011-4",
+    "licence": "Published by Springer Nature (citation only)"
+  },
   "noaaGlobalTemp": {
     "name": "NOAAGlobalTemp v6.1",
     "kind": "dataset",
@@ -8679,6 +8691,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1046/j.1365-3091.2000.00334.x",
     "licence": "© 2000 International Association of Sedimentologists; read as the author's copy; cited only"
+  },
+  "webb2025Thaw": {
+    "name": "Webb et al. 2025 (abrupt permafrost thaw)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1007/s40641-025-00204-3",
+    "licence": "CC BY 4.0"
   },
   "webster2018": {
     "name": "Webster et al. 2018",
