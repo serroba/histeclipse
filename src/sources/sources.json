@@ -1608,6 +1608,12 @@
     "url": "https://doi.org/10.3390/biology11091258",
     "licence": "CC BY 4.0"
   },
+  "cisse2022": {
+    "name": "IPCC AR6 · Health and wellbeing",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/9781009325844.009",
+    "licence": "© IPCC (citation only)"
+  },
   "clack2016": {
     "name": "Clack et al. 2016",
     "kind": "paper",
