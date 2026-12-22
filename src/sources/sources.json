@@ -2864,6 +2864,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1017/S003382220003304X"
   },
+  "frieler2013": {
+    "name": "Frieler et al. 2013 (warming and reef degradation)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/nclimate1674",
+    "licence": "Published by Springer Nature (citation only)"
+  },
   "friis2010": {
     "name": "Friis et al. 2010",
     "kind": "paper",
@@ -3759,6 +3765,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1144/jm.10.1.75"
   },
+  "hughes2018Reefs": {
+    "name": "Hughes et al. 2018 (repeat bleaching)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1126/science.aan8048",
+    "licence": "Published by AAAS (citation only)"
+  },
   "hugonnet2021": {
     "name": "Hugonnet et al. 2021",
     "kind": "paper",
@@ -3909,6 +3921,12 @@
     "kind": "dataset",
     "url": "https://doi.org/10.1017/RDC.2020.41",
     "licence": "CC BY 4.0"
+  },
+  "ipccReefs2018": {
+    "name": "IPCC · Global Warming of 1.5°C (summary)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/9781009157940.001",
+    "licence": "© IPCC (citation only)"
   },
   "irasSupplement": {
     "name": "IRAS Explanatory Supplement (Beichman et al. 1988)",
@@ -4411,6 +4429,12 @@
     "name": "Kivelson et al. 2000",
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.289.5483.1340"
+  },
+  "klein2024Reefs": {
+    "name": "Klein et al. 2024 (uncertainty in reef projections)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41467-024-46255-2",
+    "licence": "CC BY 4.0"
   },
   "kleine2009": {
     "name": "Kleine et al. 2009",
@@ -7540,6 +7564,18 @@
     "name": "Schiller et al. 2018",
     "kind": "paper",
     "url": "https://doi.org/10.1038/nature25990"
+  },
+  "schleussner2016Correction": {
+    "name": "Schleussner et al. 2016 (Figure 15 correction)",
+    "kind": "paper",
+    "url": "https://doi.org/10.5194/esd-7-327-2016-corrigendum",
+    "licence": "CC BY 3.0"
+  },
+  "schleussner2016Reefs": {
+    "name": "Schleussner et al. 2016 (reef exposure)",
+    "kind": "paper",
+    "url": "https://doi.org/10.5194/esd-7-327-2016",
+    "licence": "CC BY 3.0"
   },
   "schmid2005": {
     "name": "Schmid, Leinfelder & Schweigert 2005",
