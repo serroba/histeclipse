@@ -98,7 +98,7 @@ export function waterSupply(jump: (year: number) => void): {
       'p',
       {},
       'Half-year averages for 2071–2100 against 1851–1880. These cover a wider period than the seasonal rainfall above. ',
-      link('Cook et al.', 'https://doi.org/10.1029/2019EF001461'),
+      link('Cook and colleagues (2020)', 'https://doi.org/10.1029/2019EF001461'),
     ),
     estimates,
     later,
