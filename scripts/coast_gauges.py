@@ -50,7 +50,7 @@ def main():
     data = {
         "schemaVersion": 1,
         "sources": ["hermans2023"],
-        "credit": "Hermans, Garner, Kopp and Slangen (2023), IPCC AR6 WGI Figure 9.32, CEDA v20220721, CC BY 4.0. https://creativecommons.org/licenses/by/4.0/",
+        "credit": "IPCC AR6 WGI Figure 9.32 by Hermans, Garner, Kopp and Slangen. CEDA v20220721 (2023), https://doi.org/10.5285/6b33327d0d0d4bcca872b431279086db, CC BY 4.0. https://creativecommons.org/licenses/by/4.0/",
         "source": "https://doi.org/10.5285/6b33327d0d0d4bcca872b431279086db",
         "licence": "CC BY 4.0",
         "accessed": "2026-12-22",
