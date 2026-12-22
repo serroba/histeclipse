@@ -1843,6 +1843,12 @@
     "url": "https://doi.org/10.1073/pnas.2014701118",
     "licence": "CC BY 4.0"
   },
+  "cui2026Rain": {
+    "name": "Cui et al. 2026 (southern Amazon rainfall)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41467-026-68361-z",
+    "licence": "CC BY 4.0"
+  },
   "cuk2012": {
     "name": "Ćuk & Stewart 2012",
     "kind": "paper",
@@ -2736,6 +2742,12 @@
     "url": "https://doi.org/10.7717/peerj.4955",
     "licence": "CC BY 4.0"
   },
+  "flores2024": {
+    "name": "Flores et al. 2024 (Amazon forest transitions)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41586-023-06970-0",
+    "licence": "CC BY 4.0"
+  },
   "ford2020": {
     "name": "Ford & Benson 2020",
     "kind": "paper",
@@ -2959,6 +2971,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1101/2022.03.10.483660",
     "licence": "bioRxiv preprint: all rights reserved, no reuse allowed without permission; cited only"
+  },
+  "gatti2021": {
+    "name": "Gatti et al. 2021 (Amazon carbon balance)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41586-021-03629-6",
+    "licence": "Published by Springer Nature (citation only)"
   },
   "gaunitz2018": {
     "name": "Gaunitz et al. 2018",
@@ -7225,6 +7243,12 @@
     "name": "Rieu et al. 2007",
     "kind": "paper",
     "url": "https://doi.org/10.1130/G23400A.1"
+  },
+  "ritchie2026": {
+    "name": "Ritchie et al. 2026 (warming from tipping elements)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1088/1748-9326/ae3cad",
+    "licence": "CC BY 4.0"
   },
   "rmgHerschel": {
     "name": "Royal Museums Greenwich: Herschel’s 40-foot",

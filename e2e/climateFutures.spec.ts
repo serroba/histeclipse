@@ -824,3 +824,19 @@ test('explore thaw processes without moving the pin or timeline @mobile', async 
   await expect(ice.getByText(/months to years/)).toBeHidden();
   await expect(page).toHaveURL(/loc=65.*timeline:SSP1-2.6:2070:SSP5-8.5/);
 });
+
+test('compare Amazon feedbacks and return to the same pinned timeline @mobile', async ({
+  page,
+}) => {
+  await page.goto(
+    './?layers=futures&cam=-3,-60,4&loc=-3,-60&climate=2:temperature:agreement:timeline:SSP2-4.5:2070:SSP5-8.5',
+  );
+  const forest = page.locator('.amazon');
+  await forest.locator('summary').click();
+  await expect(forest.getByText('up to 0.2°C')).toBeVisible();
+  await forest.getByRole('button', { name: 'Regional rainfall' }).click();
+  await expect(forest.getByText(/fell 8–11%/)).toBeVisible();
+  await forest.locator('summary').click();
+  await expect(forest.getByText(/fell 8–11%/)).toBeHidden();
+  await expect(page).toHaveURL(/loc=-3.*timeline:SSP2-4.5:2070:SSP5-8.5/);
+});

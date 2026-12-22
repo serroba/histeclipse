@@ -1,3 +1,4 @@
+import { amazon } from './amazon';
 import { permafrost } from './permafrost';
 import { oceanPlan } from './ocean';
 import { inlandPlan } from './inlandPlan';
@@ -121,6 +122,7 @@ export function placePlan(
     note,
     ...comparisons.map((panel) => panel.root),
     permafrost(),
+    amazon(),
     storms.root,
     single,
     compare.root,
