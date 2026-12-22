@@ -50,3 +50,31 @@ it('handles missing, failed and empty Atlas coverage', async () => {
     expect(root.textContent).toContain('Atlas unavailable');
   });
 });
+
+it('keeps collapse experiments separate and clears the study when moving to a gap', async () => {
+  const regions = regionalSource('/', () => Promise.resolve(Response.json(atlas)));
+  const { root, update } = amocRegions();
+  const at = (latitude: number, longitude: number) => {
+    update({ point: { latitude, longitude }, regions, picked: true });
+  };
+  const stress = root.querySelector('details');
+  expect(stress?.open).toBe(false);
+  at(13, 2);
+  await vi.waitFor(() => {
+    expect(stress?.textContent).toContain('−29%');
+  });
+  expect(stress?.textContent).toContain('80 simulated years');
+  at(23, 78);
+  expect(stress?.textContent).toContain('−19%');
+  at(35, 115);
+  expect(stress?.textContent).toContain('−4%');
+  at(-9, -58);
+  expect(stress?.textContent).toContain('+44%');
+  expect(stress?.textContent).toContain('disagree');
+  at(60, 10);
+  expect(stress?.textContent).toContain('drier');
+  expect(stress?.textContent).not.toContain('+44%');
+  expect(stress?.querySelector('div')?.hidden).toBe(true);
+  at(0, -150);
+  expect(stress?.textContent).toContain('No regional assessment');
+});

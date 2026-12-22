@@ -85,3 +85,14 @@
 .amoc-regions strong {
   color: var(--accent);
 }
+
+.amoc-collapse summary {
+  color: var(--accent);
+  padding-block: 8px;
+  cursor: pointer;
+}
+.amoc-collapse > :not(summary, [hidden]),
+.amoc-collapse div > * {
+  display: block;
+  padding-block: 3px;
+}

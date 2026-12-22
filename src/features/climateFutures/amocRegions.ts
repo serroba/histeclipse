@@ -1,3 +1,4 @@
+import { collapseTest } from './collapseTest';
 import { element } from '../../ui/dom';
 import { insideWrapped } from '../../util/polygons';
 import { coordinates } from './coordinates';
@@ -17,6 +18,7 @@ const slowdown: Readonly<Record<string, string>> = {
 };
 
 export function amocRegions(): { root: HTMLElement; update: (next: Focus | null) => void } {
+  const stress = collapseTest();
   const pin = element('small');
   const region = element('h3');
   const effect = element('p');
@@ -41,6 +43,7 @@ export function amocRegions(): { root: HTMLElement; update: (next: Focus | null)
         'IPCC ocean report · §6.7',
       ),
     ),
+    stress.root,
   );
   let current: Focus | null = null;
   const index = once<Area>(render);
@@ -60,9 +63,10 @@ export function amocRegions(): { root: HTMLElement; update: (next: Focus | null)
         : areas === null
           ? 'Atlas unavailable'
           : 'Outside the Atlas regions');
+    stress.update(match?.id);
     effect.textContent = match
       ? (slowdown[match.id] ??
-        'No assessment for this region here. Try the North Atlantic, northern Europe, eastern North America, the Caribbean, West Africa or South Asia.')
+        'No assessment of weakening here. Try the North Atlantic, northern Europe, eastern North America, the Caribbean, West Africa or South Asia.')
       : '';
   }
   return {

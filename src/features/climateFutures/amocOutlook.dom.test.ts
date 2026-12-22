@@ -21,14 +21,9 @@ describe('Atlantic overturning projections', () => {
     expect(outlook.textContent).toContain('Shallow currents continued');
     expect(outlook.textContent).toContain('cannot establish the odds');
     const links = [...outlook.querySelectorAll('a')];
-    expect(links.map((link) => link.hostname)).toEqual([
-      'www.ipcc.ch',
-      'www.ipcc.ch',
-      'www.ipcc.ch',
-      'www.pik-potsdam.de',
-      'doi.org',
-      'doi.org',
-    ]);
+    expect(links.filter((link) => link.hostname === 'www.ipcc.ch')).toHaveLength(5);
+    expect(links.some((link) => link.hostname === 'www.pik-potsdam.de')).toBe(true);
+    expect(links.map((link) => link.href)).toContain('https://doi.org/10.1029/2023EF003959');
     expect(links.at(-2)?.href).toBe('https://doi.org/10.1088/1748-9326/adfa3b');
     expect(links.at(-1)?.href).toBe('https://doi.org/10.1088/1748-9326/ae09bd');
     for (const link of links) expect(link.rel).toContain('noopener');

@@ -668,6 +668,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1086/524948"
   },
+  "benYami2024": {
+    "name": "Ben-Yami et al. 2024 (AMOC collapse and monsoon rainfall)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1029/2023EF003959",
+    "licence": "CC BY 4.0 (accepted manuscript)"
+  },
   "benn2015": {
     "name": "Benn et al. 2015",
     "kind": "paper",
@@ -2170,6 +2176,12 @@
     "name": "dos Reis, Donoghue & Yang 2016",
     "kind": "paper",
     "url": "https://doi.org/10.1038/nrg.2015.8"
+  },
+  "douville2021": {
+    "name": "Douville et al. 2021 (IPCC AR6 WGI Chapter 8)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/9781009157896.010",
+    "licence": "© IPCC"
   },
   "dowsett2016": {
     "name": "PRISM4, Dowsett et al. 2016",
