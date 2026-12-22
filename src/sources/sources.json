@@ -3511,6 +3511,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/nplants.2017.15"
   },
+  "hermans2023": {
+    "name": "AR6 extreme still water levels at tide gauges",
+    "kind": "dataset",
+    "url": "https://doi.org/10.5285/6b33327d0d0d4bcca872b431279086db",
+    "licence": "CC BY 4.0"
+  },
   "hermans2026": {
     "name": "Hermans et al. 2026",
     "kind": "paper",

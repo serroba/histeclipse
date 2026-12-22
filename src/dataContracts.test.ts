@@ -21,6 +21,7 @@ import { HeatExposureSchema } from './data/heatExposure';
 import { RainDeficitsSchema } from './data/rainDeficits';
 import { RainExtremesSchema } from './data/rainExtremes';
 import { FireWeatherSchema } from './data/fireWeather';
+import { CoastGaugesSchema } from './data/coastGauges';
 import { HottestDaySchema } from './data/hottestDay';
 import { WarmingSeriesSchema } from './data/warmingSeries';
 import { toJsonSchema } from '@valibot/to-json-schema';
@@ -1248,6 +1249,14 @@ const CONTRACTS: readonly Contract[] = [
       'Annual days of extreme fire weather and fire-weather season length on a 2.5° grid by pathway and period, using the Canadian Fire Weather Index.',
     schema: FireWeatherSchema,
     files: ['fire-weather/index.json'],
+  },
+  {
+    id: 'coast-gauges',
+    title: 'Extreme water levels at tide gauges',
+    description:
+      'Projected median sea-level change and frequency of crossing the historical 100-year still water level for 2050 and 2100 at individual gauge records.',
+    schema: CoastGaugesSchema,
+    files: ['coast-gauges/index.json'],
   },
   {
     id: 'hottest-day',

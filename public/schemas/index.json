@@ -149,6 +149,14 @@
       ]
     },
     {
+      "id": "coast-gauges",
+      "title": "Extreme water levels at tide gauges",
+      "schema": "coast-gauges.schema.json",
+      "files": [
+        "coast-gauges/index.json"
+      ]
+    },
+    {
       "id": "comets",
       "title": "Comets by apparition",
       "schema": "comets.schema.json",
