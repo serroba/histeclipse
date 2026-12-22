@@ -2,6 +2,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { comparisonTable } from './compare';
 import { seaHorizon } from './seaHorizon';
+import { stormFlood } from './stormFlood';
 import { seaOutlook } from './seaOutlook';
 import json from '../../../public/data/sealevel-projections/index.json';
 import { SCENARIOS } from '../../data/warmingTypes';
@@ -240,4 +241,40 @@ it('loads the three later maps on first use and keeps the global slider separate
   expect(urls).toHaveLength(9);
   horizon.update({ ...view, fields: { ...view.fields, sea: null } }, null);
   expect(root.hidden).toBe(true);
+});
+
+it('keeps compound flooding separate from nearby sea-level changes and handles missing snapshots', async () => {
+  const { node } = images();
+  const sea = await load();
+  const jump = vi.fn();
+  const { root, update } = stormFlood(jump);
+  const view = {
+    point: sydney,
+    year: 2100,
+    scenario: 'SSP2-4.5' as const,
+    fields: { sea, seaFailed: false },
+  };
+  update(view, 'SSP1-1.9');
+  expect(root.textContent).toContain('53 cm (37 to 73)');
+  expect(root.textContent).toContain('34°S 151°E · 24 km away');
+  expect(root.textContent).toContain('No nearby map for this pathway');
+  expect(root.textContent).toContain('flood depth at the pin are unavailable');
+  root.querySelector('button')?.click();
+  expect(jump).toHaveBeenCalledWith(2050);
+  update({ ...view, year: 2050 }, 'SSP5-8.5');
+  expect(root.textContent).toContain('Nearby map unavailable');
+  update({ ...view, year: 2049 }, null);
+  expect(root.textContent).toContain('Nearby maps cover 2050 and 2100');
+  update({ ...view, point: { latitude: -24, longitude: 134 } }, null);
+  expect(root.textContent).toContain('No sea-level grid point within 125 km');
+  expect(root.textContent).not.toContain('53 cm');
+  for (const seaFailed of [true, false]) {
+    update({ ...view, fields: { sea: null, seaFailed } }, null);
+    expect(root.textContent).toContain(
+      seaFailed ? 'Sea-level data unavailable' : 'Loading sea level',
+    );
+  }
+  node(-34, 151, [90, 0, 95, 255]);
+  update({ ...view, fields: { sea: await load(), seaFailed: false } }, null);
+  expect(root.textContent).toContain('Outside the map range');
 });

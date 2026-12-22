@@ -8,6 +8,7 @@ import { stormPlan } from './stormPlan';
 const view = {
   level: 2 as const,
   year: 2050,
+  fields: { sea: null, seaFailed: false },
   scenario: 'SSP2-4.5' as const,
   point: { latitude: 40, longitude: -4 },
 };
@@ -49,13 +50,13 @@ it('follows the pin and keeps the assessment fixed across unsupported periods an
     { scenario: 'SSP1-2.6', level: 1.5 },
   );
   expect(root.textContent).toContain('unavailable for SSP1-1.9 and SSP1-2.6');
-  root.querySelector('button')?.click();
+  root.querySelector<HTMLButtonElement>(':scope > div button')?.click();
   expect(jump).toHaveBeenCalledWith(2050);
   for (const year of [2041, 2060]) {
     update({ ...view, regions, year, point: { latitude: 0, longitude: 0 } }, null);
     expect(root.textContent).toContain('Regional wind assessment unavailable');
     expect(root.textContent).not.toContain('Mediterranean');
-    expect(root.querySelector('button')).toBeNull();
+    expect(root.querySelector<HTMLButtonElement>(':scope > div button')).toBeNull();
   }
   await regions();
   expect(fetchJson).toHaveBeenCalledOnce();

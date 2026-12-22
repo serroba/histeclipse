@@ -512,3 +512,30 @@ test('distinguish Caribbean storms from basin totals and global warming mileston
   await expect(world).toBeHidden();
   expect(files).toEqual(['/data/climate-regions/index.json']);
 });
+
+test('connect coastal storms with nearby sea levels and keep inland gaps explicit @mobile', async ({
+  page,
+}) => {
+  const view = './?layers=futures&climate=2:temperature:agreement:timeline:SSP2-4.5:2045:SSP1-1.9';
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  const storms = panel.locator('.storm-plan');
+  const coast = storms.locator('.storm-flood');
+  await page.goto(view + '&cam=-34,151,4&loc=-33.87,151.21');
+  await storms.locator('summary').first().click();
+  await expect(storms).toContainText('Eastern Australia');
+  await expect(storms).toContainText('Low confidence in the direction');
+  await coast.locator('summary').click();
+  await expect(coast).toContainText('Nearby maps cover 2050 and 2100');
+  await coast.getByRole('button', { name: 'View 2100' }).click();
+  await expect(coast).toContainText('53 cm');
+  await expect(coast).toContainText('34°S 151°E · 24 km away');
+  await expect(coast).toContainText('No nearby map for this pathway');
+  await expect(page).toHaveURL(/loc=-33.*timeline:SSP2-4.5:2100:SSP1-1.9/);
+  await page.goto(view.replace('2045', '2050') + '&cam=-24,134,4&loc=-24,134');
+  await storms.locator('summary').first().click();
+  await expect(storms).toContainText('Central Australia');
+  await expect(storms).toContainText('Regional cyclone projection unavailable');
+  await coast.locator('summary').click();
+  await expect(coast).toContainText('No sea-level grid point within 125 km');
+  await expect(coast).not.toContainText('53 cm');
+});

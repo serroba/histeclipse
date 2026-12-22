@@ -1,3 +1,4 @@
+import { stormFlood } from './stormFlood';
 import { cycloneContext, globalCyclones } from './cyclones';
 import type { ScenarioId } from '../../data/warmingTypes';
 import { element } from '../../ui/dom';
@@ -8,7 +9,10 @@ import { regionalWinds } from './winds';
 import './stormPlan.css';
 
 type Path = Pick<PlaceView, 'level' | 'scenario'>;
-type View = Path & Pick<PlaceView, 'regions' | 'point' | 'year'>;
+type View = Path &
+  Pick<PlaceView, 'regions' | 'point' | 'year'> & {
+    fields: Pick<PlaceView['fields'], 'sea' | 'seaFailed'>;
+  };
 function timing(view: View, second: ScenarioId | null, jump: (year: number) => void) {
   const box = element('div', { class: 'climate-fine' });
   const selected = second ? [view.scenario, second] : [view.scenario];
@@ -49,12 +53,14 @@ export function stormPlan(jump: (year: number) => void): {
 } {
   const content = element('div');
   const world = globalCyclones();
+  const flood = stormFlood(jump);
   const root = element(
     'details',
     { class: 'storm-plan plan-metric' },
     element('summary', {}, 'Winds, storms and tropical cyclones'),
     content,
     world.root,
+    flood.root,
     element(
       'p',
       { class: 'climate-fine' },
@@ -76,6 +82,7 @@ export function stormPlan(jump: (year: number) => void): {
   function render() {
     if (!root.open || !view?.regions) return;
     world.update(view, second);
+    flood.update(view, second?.scenario ?? null);
     const areas = index(view.regions);
     if (!areas) {
       content.textContent = areas === null ? 'Regional data unavailable.' : 'Finding region…';
