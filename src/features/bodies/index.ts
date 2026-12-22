@@ -32,6 +32,7 @@ import {
   moonFromEarthKm,
   moonsInView,
 } from '../../globe/moonLook';
+import { OUTER_BODIES_FROM, smallBodyDistance } from '../../globe/smallBodies';
 import { moonNameLayer } from './moonNameLayer';
 import { placeNameLayer } from './placeNameLayer';
 import {
@@ -182,7 +183,7 @@ export function mountBodies(context: BodiesContext): BodiesPart {
       return orbits;
     }),
   );
-  // The dwarf planets (#1329), loaded the first time one, its moon or the Sun is in view.
+  // The dwarf planets (#1329), loaded when one, its moon, the Sun or the outer system is in view.
   const dwarfs = createDwarfs({ base, fetchJson, globe, once, bodyBar });
   /** Load the moons' orbits once a planet with moons is in view, or the orbits are drawn. */
   function showMoons(body: string, orbitsShown = false): void {
@@ -371,6 +372,7 @@ export function mountBodies(context: BodiesContext): BodiesPart {
     show,
     sharpen: sharpenClose,
     render(state, previous) {
+      if (smallBodyDistance(state) > OUTER_BODIES_FROM) dwarfs.want();
       if (theMoon.wanted(state)) theMoon.load();
       // Asked once: a failed load is reported once rather than on every move of the camera.
       if (!planets.asked() && planets.wanted(state)) {

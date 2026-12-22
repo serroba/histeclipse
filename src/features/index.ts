@@ -1,7 +1,6 @@
 /** Every feature on the contract (#380), in the order they are mounted and shown. */
 
 import { amocFeature } from './amoc';
-import { asteroidsFeature } from './asteroids';
 import { cometsFeature } from './comets';
 import { heliosphereFeature } from './heliosphere';
 import { milkyWayFeature } from './milkyWay';
@@ -109,7 +108,6 @@ export const FEATURES: readonly Feature[] = [
   apesFeature,
   snowballFeature,
   spacecraftFeature,
-  asteroidsFeature,
   cometsFeature,
   heliosphereFeature,
   milkyWayFeature,

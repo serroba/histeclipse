@@ -3,7 +3,7 @@
  * Layers panel's groups and order, pressed while on; a tap turns it on or off, never moving time
  * or the camera. A layer on that draws nothing here (loading, failed, a year it has none for) is
  * marked, and says why with its name. Those the rail has buttons of its own for (the planets'
- * orbits, the spacecraft, the asteroids) are left to them. The panel itself opens from the
+ * orbits and the spacecraft) are left to them. The panel itself opens from the
  * header's Layers alone: the rail's own All layers offered it twice (#1636).
  */
 
@@ -15,7 +15,7 @@ import { layerIcon } from '../../ui/icons';
 import './layerRail.css';
 
 /** On the rail already, each with a button of its own (zoomRailIcons.ts). */
-const ON_THE_RAIL: ReadonlySet<Layer> = new Set(['orbits', 'spacecraft', 'asteroids']);
+const ON_THE_RAIL: ReadonlySet<Layer> = new Set(['orbits', 'spacecraft']);
 
 // Eclipses and surface layers stay available in the full panel.
 const DISTANT_LAYERS: ReadonlySet<Layer> = new Set([

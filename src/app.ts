@@ -52,6 +52,7 @@ import { mountBoundaries } from './features/boundaries';
 import { mountTreeOfLife } from './features/treeOfLife';
 import { createLifeEvidence, mountLife } from './features/life';
 import { mountSky } from './features/sky';
+import { mountAsteroids } from './features/asteroids';
 import { mountBodies } from './features/bodies';
 import { mountRecords } from './features/records';
 import { mountCycle } from './features/cycle';
@@ -216,9 +217,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
       onSpacecraft() {
         store.set((state) => toggledLayer(state, 'spacecraft'));
       },
-      onAsteroids() {
-        store.set((state) => toggledLayer(state, 'asteroids'));
-      },
       onEarth() {
         store.set((state) => ({ ...state, focus: 'earth', on: null, close: null, view: 'free' }));
       },
@@ -329,6 +327,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
       bodies.setMoment(terrestrial);
       showBody(state);
       bodies.showOrbits(state, terrestrial);
+      asteroids.show(state, terrestrial);
       features.show(state, terrestrial);
     },
     subsolar: (point) => {
@@ -549,6 +548,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     waysKey: waysLegend,
   };
   const features = mountFeatures(FEATURES, featureCore, capabilities);
+  const asteroids = mountAsteroids({ ...partContext, globe, showCard: markerCard.show });
   const [deltaT, lunarCatalog, solarCatalog] = await Promise.all([
     DeltaT.load(`${base}data/delta-t.json`, fetchJson),
     LunarCatalog.load(`${base}data/lunar/`, fetchJson),
@@ -559,6 +559,8 @@ export async function startApp(root: HTMLElement): Promise<void> {
   famous.load();
 
   globe.onMarkerPick(features.pick);
+  globe.onMarkerPick(asteroids.pick);
+  opener.onPick(asteroids.pick);
   opener.onPick(features.pick);
   opener.onPick(life.pick);
 
@@ -636,6 +638,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
       },
     },
     { name: 'bodies', draw: bodies.render },
+    asteroids,
     { name: 'layers', when: on(LAYERS_PANEL), draw: showLayers },
     { name: 'yearsSettle', draw: years.settle },
     {

@@ -26,6 +26,15 @@ describe('where a name in space goes (#997)', () => {
     expect(200 + WEBB.width).toBeGreaterThan(ROOM.width - RAIL_COLUMN);
   });
 
+  it('keeps the button for Halley clear of the Kuiper belt stop on desktop', () => {
+    const room = { ...ROOM, width: 1280 };
+    const size = { width: 41, height: 15 };
+    const fit = fitName(1177, 292, size, room, []);
+    expect(fit?.left).toBe(true);
+    expect(fit?.box.x).toBeLessThan(1150 - size.width);
+    expect(fitName(1260, 292, size, room, [])).toBeNull();
+  });
+
   it('Given Earth’s name beside the dot, as JWST behind Earth was, Then it goes the other way', () => {
     const earth = markerNameBox(260, 400, 4, 'Earth and Moon');
     const fit = fitName(250, 402, WEBB, { ...ROOM, width: 900 }, [earth]);

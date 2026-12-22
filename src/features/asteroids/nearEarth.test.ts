@@ -10,7 +10,7 @@ const bodies = await loadNearEarth('x', () =>
 );
 const JD = 2460000.5;
 
-describe('Apophis, Bennu and Ryugu in the asteroids’ layer (#1329)', () => {
+describe('Apophis, Bennu and Ryugu (#1329)', () => {
   it('Given a moment in their years, Then each is placed from Earth and named', () => {
     const placed = nearEarthInView(bodies, JD, [1.5e8, 0, 0]);
     expect(placed.map((each) => each.name)).toEqual(['Apophis', 'Bennu', 'Ryugu']);

@@ -1018,7 +1018,7 @@ describe('view state helpers', () => {
 
   it('opens old links naming retired layers, without them, and their eclipse layers as one', () => {
     const { state, warnings } = parseViewState(
-      '?layers=lunar,solar,terminator,places,empires',
+      '?layers=lunar,solar,terminator,places,asteroids,empires',
       NOW,
     );
     expect(warnings).toEqual([]);

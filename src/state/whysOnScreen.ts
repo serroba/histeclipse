@@ -18,6 +18,7 @@ export interface Scene {
   readonly layers: ReadonlySet<Layer>;
   readonly borders: BorderSource;
   readonly eclipse: boolean;
+  readonly asteroids: boolean;
   /** The layers drawn on each span, as the Layers panel has them. */
   readonly drawsOn: (layer: Layer, span: Span) => boolean;
 }
@@ -43,6 +44,7 @@ export function onScreen(scene: Scene): WhyId[] {
                 ? // The aeons begin with Earth and the Moon forming (#1218).
                   ['deep-surface', 'deep-evidence', 'formation']
                 : ['deep-surface', 'deep-evidence'];
+  if (scene.asteroids) ground.push('asteroids');
   const drawn = LAYERS.filter(
     (layer) => scene.layers.has(layer) && scene.drawsOn(layer, scene.span),
   );

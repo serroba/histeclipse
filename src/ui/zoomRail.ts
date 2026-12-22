@@ -50,8 +50,6 @@ export interface ZoomRail {
   setOrbits(offered: boolean, on: boolean): void;
   /** Whether the spacecraft icon is offered, and on. */
   setSpacecraft(offered: boolean, on: boolean): void;
-  /** Whether the asteroid belt's icon is offered, and on. */
-  setAsteroids(offered: boolean, on: boolean): void;
   /** Whether "Why here?" is offered, and on: a tap on the globe then says what is there. */
   setWhyHere(offered: boolean, on: boolean): void;
   /** Whether the span offers layers on the rail (#1156). */
@@ -66,8 +64,6 @@ export function createZoomRail(
     onOrbits(): void;
     /** Turn the craft beyond Earth orbit on or off. */
     onSpacecraft(): void;
-    /** Turn the asteroid belt on or off. */
-    onAsteroids(): void;
     /** Turn "Why here?" on or off. */
     onWhyHere(): void;
     readonly onInterior: () => void;
@@ -147,7 +143,7 @@ export function createZoomRail(
   };
   const readout = element('span', { class: 'zoom-readout', 'data-testid': 'zoom-readout' });
   const own = railIcons(handlers);
-  const { orbits, spacecraft, asteroids, whyHere } = own;
+  const { orbits, spacecraft, whyHere } = own;
   const column = railColumn(own, layers);
   const zoom = element('div', { class: 'zoom-parts' }, home, inside, zoomIn, track, zoomOut);
   const root = element(
@@ -226,11 +222,6 @@ export function createZoomRail(
     setSpacecraft(offered, on) {
       spacecraft.hidden = !offered;
       spacecraft.setAttribute('aria-pressed', String(on));
-      sync();
-    },
-    setAsteroids(offered, on) {
-      asteroids.hidden = !offered;
-      asteroids.setAttribute('aria-pressed', String(on));
       sync();
     },
     render(view) {

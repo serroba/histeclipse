@@ -6,7 +6,6 @@
 
 import { air } from './air';
 import { amoc } from './amoc';
-import { asteroids } from './asteroids';
 import { comets } from './comets';
 import { heliosphere } from './heliosphere';
 import { milkyWay } from './milkyWay';
@@ -66,7 +65,6 @@ const ALL = [
   eclipses,
   orbits,
   spacecraft,
-  asteroids,
   telescopes,
   empires,
   genomes,
@@ -146,7 +144,7 @@ export interface LayerGroup {
 export const LAYER_GROUPS: readonly LayerGroup[] = [
   {
     name: 'Space',
-    layers: [eclipses, orbits, spacecraft, asteroids, comets, heliosphere, milkyWay, telescopes],
+    layers: [eclipses, orbits, spacecraft, comets, heliosphere, milkyWay, telescopes],
   },
   { name: 'Earth', layers: [rocks, plates, impacts, volcanoes, snowball, caves, cores] },
   {

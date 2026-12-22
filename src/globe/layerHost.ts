@@ -220,6 +220,7 @@ export type LayerFactory<Input, Needs extends LayerCapability = never> = ((
 
 /** A name to show for a thing drawn: its key, its text, what a tap picks, and where it is. */
 interface Named {
+  readonly opacity?: number;
   readonly key: string;
   readonly name: string;
   readonly pick: string;
@@ -257,9 +258,12 @@ export function createNameLabels(
     show(names) {
       shown = names ?? [];
       const fresh: { key: string; element: HTMLButtonElement }[] = [];
-      for (const { key, name, pick } of shown) {
+      for (const { key, name, pick, opacity } of shown) {
         const had = labels.get(key)?.element;
         if (had !== undefined) {
+          if (opacity !== undefined || had.style.opacity !== '') {
+            had.style.opacity = opacity === undefined ? '' : String(opacity);
+          }
           // Renamed (another figure, say): measured again.
           if (had.textContent !== name) {
             had.textContent = name;
@@ -271,6 +275,7 @@ export function createNameLabels(
         element.type = 'button';
         element.className = `space-name ${options.labelClass}`;
         element.textContent = name;
+        if (opacity !== undefined) element.style.opacity = String(opacity);
         element.dataset['pick'] = pick;
         element.style.visibility = 'hidden';
         layer.append(element);

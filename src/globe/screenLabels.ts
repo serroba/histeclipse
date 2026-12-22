@@ -114,8 +114,8 @@ export class ScreenLabels {
   readonly #motion: CameraMotion;
   /** Whether the camera moved lately: then fewer names are shown (#631). */
   #turning = false;
-  /** Where the bodies' names are this frame, for the names in space to keep clear of (#997). */
-  #markerBoxes: Box[] = [];
+  /** Room taken this frame, bodies first, then the layers, then the asteroid belt. */
+  #nameBoxes: Box[] = [];
 
   constructor(world: ScreenLabelsWorld) {
     this.#world = world;
@@ -183,7 +183,7 @@ export class ScreenLabels {
    * shown, the bodies' first (#997); to the left where the right is taken. */
   readonly layOutNames: LayerHost['layOutNames'] = (names, layer) => {
     const room = { width: this.#width, height: this.#height, ...this.#world.insets() };
-    const taken = [...this.#markerBoxes];
+    const taken = this.#nameBoxes;
     let count = 0;
     for (const { scene: at, label } of names) {
       if (label === undefined) continue;
@@ -237,14 +237,14 @@ export class ScreenLabels {
       onScreen.markers.filter(({ name }) => !behind.has(name)),
       MERGE_PIXELS,
     );
-    this.#markerBoxes = [];
+    this.#nameBoxes = [];
     const shown = new Set<HTMLElement>();
     for (const { marker, name, x, y, radius } of onScreen.markers) {
       const label = labels.get(name) ?? null;
       if (label === null) continue;
       shown.add(marker);
       setLabel(marker, label);
-      this.#markerBoxes.push(markerNameBox(x, y, radius, label));
+      this.#nameBoxes.push(markerNameBox(x, y, radius, label));
     }
     // Each marker's `hidden` written once a frame, and only when it changes: each write makes
     // the browser check the page's `:has()` rules up to the root, restyling the whole page

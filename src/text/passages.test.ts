@@ -72,6 +72,14 @@ describe('passages anchored to places and times', () => {
     expect(opened(byId('why:sky')).state.mode).toBe('sky');
   });
 
+  it('opens the asteroid explanation above the belt without enabling any layers', () => {
+    const { state } = opened(byId('why:asteroids'));
+    expect(state.focus).toBe('sun');
+    expect(state.camera.distance).toBe(2750);
+    expect(state.layers.size).toBe(0);
+    expect(state.why).toBe('asteroids');
+  });
+
   it('Given the Ugarit eclipse, Then it is anchored to Ugarit in 1223 BCE, picked, with its dispute', () => {
     const ugarit = byId('eclipse:ugarit-1223-bce');
     expect(ugarit.anchors[0]?.at).toEqual([35.6017, 35.7822]);

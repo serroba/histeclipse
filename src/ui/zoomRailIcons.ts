@@ -1,6 +1,6 @@
 /**
- * The layers' icons on the zoom rail (#474): the planets' orbits, the spacecraft, the asteroid
- * belt and "Why here?", each pressed while it is on and hidden until it is offered.
+ * The layers' icons on the zoom rail (#474): the planets' orbits, the spacecraft and
+ * "Why here?", each pressed while it is on and hidden until it is offered.
  */
 
 import { element } from './dom';
@@ -72,13 +72,12 @@ function iconButton(
   return button;
 }
 
-/** The rail's four icons, each calling its handler. */
+/** The rail's icons, each calling its handler. */
 export function railIcons(handlers: {
   onOrbits(): void;
   onSpacecraft(): void;
-  onAsteroids(): void;
   onWhyHere(): void;
-}): Record<'orbits' | 'spacecraft' | 'asteroids' | 'whyHere', HTMLButtonElement> {
+}): Record<'orbits' | 'spacecraft' | 'whyHere', HTMLButtonElement> {
   return {
     orbits: iconButton(
       'orbits',
@@ -96,15 +95,6 @@ export function railIcons(handlers: {
       layerIcon('spacecraft', 18),
       () => {
         handlers.onSpacecraft();
-      },
-    ),
-    asteroids: iconButton(
-      'asteroids',
-      'Asteroids and dwarf planets',
-      'The largest asteroids and the dwarf planets, around the Sun',
-      layerIcon('asteroids', 18),
-      () => {
-        handlers.onAsteroids();
       },
     ),
     whyHere: iconButton(

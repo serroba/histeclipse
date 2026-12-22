@@ -36,7 +36,7 @@ describe('the layers', () => {
     expect(at('temperature')).toEqual(['surface']);
     expect(at('fossils')).toEqual(['surface']);
     expect(at('orbits')).toEqual(['local', 'solar']);
-    expect(at('asteroids')).toEqual(['solar']);
+    expect(at('asteroids')).toBeUndefined();
     expect(at('milkyWay')).toEqual(['galaxy']);
     // Something draws at every scale.
     for (const scale of SCALES) {
@@ -58,13 +58,7 @@ describe('the layers', () => {
   });
 
   it('keeps the order a link lists them in: links made before read the same', () => {
-    expect(LAYERS.slice(0, 5)).toEqual([
-      'eclipses',
-      'orbits',
-      'spacecraft',
-      'asteroids',
-      'telescopes',
-    ]);
+    expect(LAYERS.slice(0, 4)).toEqual(['eclipses', 'orbits', 'spacecraft', 'telescopes']);
     // New layers join at the end: the comets (#1329) after the fossils, then the snowballs
     // (#1547), the caves (#1493), the feathered animals (#1575), the flowers (#1599), the
     // trees (#1602), the Milky Way, the sediment cores (#1502), the four-limbed animals (#1728),
