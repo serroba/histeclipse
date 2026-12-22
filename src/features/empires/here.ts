@@ -41,7 +41,7 @@ export function statesFacts(input: StatesInput): HereFact[] {
         : found.length === 0
           ? {
               title: 'States',
-              text: `Cliopatria draws no state here in ${when}. It maps states, not every people: land with no state drawn was not empty.`,
+              text: `Cliopatria draws no state here in ${when}. Its borders alone cannot tell us who lived here.`,
               why: 'empires-cliopatria',
             }
           : {
