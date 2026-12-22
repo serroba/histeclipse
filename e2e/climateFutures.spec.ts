@@ -861,6 +861,22 @@ test('compare boreal edges and keep the pinned scenario year @mobile', async ({ 
   await expect(forest.getByText(/1.4–5°C/)).toBeVisible();
   await forest.getByRole('button', { name: 'Northern spread' }).click();
   await expect(forest.getByText(/1.5–7.2°C/)).toBeVisible();
+  await forest.getByRole('button', { name: 'Exclude thaw' }).click();
+  await expect(forest.getByText('−1.05 ± 4.60')).toBeVisible();
+  await forest.getByRole('button', { name: 'Fire weather here' }).click();
+  const fire = page.locator('.fire-weather');
+  await expect(fire).toContainText('2040–2059');
+  await fire.getByRole('button', { name: 'Back to boreal forests' }).click();
+  await forest.getByRole('button', { name: 'Permafrost', exact: true }).click();
+  await page.locator('.permafrost').getByRole('button', { name: 'Back to boreal forests' }).click();
+  await expect(forest.getByRole('button', { name: 'Exclude thaw' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(forest.getByRole('button', { name: 'Northern spread' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await forest.locator('summary').click();
   await expect(forest.getByText(/1.5–7.2°C/)).toBeHidden();
   await expect(page).toHaveURL(/loc=65.*timeline:SSP2-4.5:2050:SSP5-8.5/);

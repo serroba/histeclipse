@@ -847,6 +847,12 @@
     "url": "https://doi.org/10.5194/bg-11-5123-2014",
     "licence": "CC BY 3.0"
   },
+  "black2026Fire": {
+    "name": "Black et al. 2026 (deciduous forests and fire carbon losses)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41558-025-02539-z",
+    "licence": "Published by Springer Nature (citation only)"
+  },
   "blackburn2013": {
     "name": "Blackburn et al. 2013",
     "kind": "paper",
@@ -8533,6 +8539,12 @@
     "name": "van der Plicht et al. 2020",
     "kind": "paper",
     "url": "https://doi.org/10.1017/RDC.2020.22",
+    "licence": "CC BY 4.0"
+  },
+  "vanGerrevink2026": {
+    "name": "Van Gerrevink et al. 2026 (boreal fires and permafrost)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41561-026-01940-3",
     "licence": "CC BY 4.0"
   },
   "vasilyeva2026": {
