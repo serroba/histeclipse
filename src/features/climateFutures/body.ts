@@ -1,3 +1,4 @@
+import { deficitSource } from './deficits';
 import { exposureSource } from './exposureSource';
 import { regionalSource } from './regionalSource';
 import { loadWarmingSeries } from '../../data/warmingSeries';
@@ -72,8 +73,11 @@ function records(context: Context) {
   return {
     index,
     countries,
-    exposure: exposureSource(base, fetchJson),
-    regions: regionalSource(base, fetchJson),
+    comparisons: {
+      exposure: exposureSource(base, fetchJson),
+      deficits: deficitSource(base, fetchJson),
+      regions: regionalSource(base, fetchJson),
+    },
     temperature: field('temperature'),
     precipitation: field('precipitation'),
     amoc: loadOnce({
@@ -200,8 +204,7 @@ export function mountFutures(context: Context): FeatureInstance {
               point: location ?? camera.target,
               picked: location !== null,
               fields: planningFields(loads),
-              regions: loads.regions,
-              exposure: loads.exposure,
+              ...loads.comparisons,
               failed: fieldFailed(loads, active, playingView),
             },
       );

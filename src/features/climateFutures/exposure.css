@@ -1,9 +1,9 @@
-.heat-exposure summary {
+.period-comparison summary {
   font-size: 12px;
   color: var(--accent);
   padding-block: 6px;
 }
-.heat-exposure table {
+.period-comparison table {
   width: 100%;
   border-collapse: collapse;
   text-align: center;
@@ -11,33 +11,33 @@
   margin-block: 5px;
   font-variant-numeric: tabular-nums;
 }
-.heat-exposure tr {
+.period-comparison tr {
   border-bottom: 1px solid var(--panel-border);
 }
-.heat-exposure th {
+.period-comparison th {
   font-size: 10px;
   font-weight: 500;
 }
-.heat-exposure th:first-child {
+.period-comparison th:first-child {
   text-align: left;
   width: 24%;
 }
-.heat-exposure td {
+.period-comparison td {
   padding-block: 4px;
 }
-.heat-exposure small {
+.period-comparison small {
   display: block;
   font-size: 10px;
   color: var(--ink-muted);
 }
-.heat-exposure th:nth-child(3),
-.heat-exposure td:nth-child(3) strong {
+.period-comparison th:nth-child(3),
+.period-comparison td:nth-child(3) strong {
   color: var(--accent);
 }
-.heat-exposure th:nth-child(4),
-.heat-exposure td:nth-child(4) strong {
+.period-comparison th:nth-child(4),
+.period-comparison td:nth-child(4) strong {
   color: #81dbec;
 }
-.heat-exposure .climate-fine {
+.period-comparison .climate-fine {
   margin-block: 5px;
 }
