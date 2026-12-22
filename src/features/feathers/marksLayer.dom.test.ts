@@ -40,6 +40,20 @@ describe('the feathered finds on the globe', () => {
     expect(container.dataset['feathers']).toBe('3');
   });
 
+  it('names the two pterosaurs by locality and gives each a separate marker and leader', () => {
+    const { made, shown } = layer();
+    made.update(featherMarks(DATA, 160));
+    const pins = shown.at(-1) ?? [];
+    const sites = pins.filter(
+      (pin) => pin.element.dataset['pick']?.startsWith('feather:anurognathid-') === true,
+    );
+    expect(sites.map((pin) => pin.element.textContent)).toEqual([
+      'Pterosaur · Mutoudeng',
+      'Pterosaur · Daohugou',
+    ]);
+    for (const pin of sites) expect(pin.leader?.parentElement).toBe(pin.element);
+  });
+
   it('Given the Gobi, Then indirect evidence has a class of its own', () => {
     const { made, shown } = layer();
     made.update(featherMarks(DATA, 75));

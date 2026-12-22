@@ -15,6 +15,8 @@ import type {
 } from 'three';
 
 import './nameLabels.css';
+import type { SurfaceLabel } from './labelWrites';
+export type { SurfaceLabel } from './labelWrites';
 
 import type { MoonName, MoonPlanet } from '../astro/moonOrbits';
 import type { GeoPoint } from '../core/geo';
@@ -156,19 +158,10 @@ export const HISTORY_PAINT_ORDER = {
   states: 100,
 } as const;
 
-/** A label pinned to Earth's surface, at `position` (scene units), with its size measured. */
-export interface SurfaceLabel {
-  readonly element: HTMLElement;
-  readonly position: Vector3;
-  /** Approximate size on screen, pixels, for keeping names apart. */
-  width: number;
-  height: number;
-  /** Pixels from its left edge to a pin of its own (a dot): kept on its point (#1010). */
-  readonly anchor?: number;
-}
-
 /** A marker or name pinned to Earth's surface. */
-export type SurfacePin = Pick<SurfaceLabel, 'element' | 'anchor'> & { readonly point: GeoPoint };
+export type SurfacePin = Pick<SurfaceLabel, 'element' | 'anchor' | 'leader'> & {
+  readonly point: GeoPoint;
+};
 
 interface SurfaceLabels {
   /** Replace this layer's pins (measured once, laid out from the next frame); null clears them. */

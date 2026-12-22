@@ -9,7 +9,6 @@ import { type Camera, Vector3 } from 'three';
 import { bendOf, projectGround } from './earthBend';
 
 import type { NamesShown } from '../util/screenNames';
-import type { SurfaceLabel } from './layerHost';
 import { type Box, clearOf } from './spaceFrame';
 
 /** The transform last written to each element, so the same one is not written again. */
@@ -55,6 +54,19 @@ export function roomFor(
   return null;
 }
 
+/** A label pinned to Earth's surface, at `position` (scene units), with its size measured. */
+export interface SurfaceLabel {
+  readonly element: HTMLElement;
+  readonly position: Vector3;
+  /** Approximate size on screen, pixels, for keeping names apart. */
+  width: number;
+  height: number;
+  /** Pixels from its left edge to a pin of its own (a dot): kept on its point (#1010). */
+  readonly anchor?: number;
+  /** A line from an offset name back to its site when finds are crowded (#1597). */
+  readonly leader?: HTMLElement;
+}
+
 /** A layer's names on Earth's surface, given room in `priority` order (SURFACE_PRIORITY). */
 export interface SurfaceSlot {
   readonly priority: number;
@@ -78,6 +90,7 @@ export function layOutSurface(
   view: {
     readonly width: number;
     readonly height: number;
+    readonly insets?: { readonly top: number; readonly bottom: number };
     readonly near: boolean;
     readonly leftOut: number;
     readonly most: number;
@@ -112,11 +125,28 @@ export function layOutSurface(
       const centre = ((1 - projected.y) / 2) * view.height;
       // A name out of view is hidden without looking for room: most are, behind Earth.
       const at = inView && left > 0 ? { x, y: centre } : null;
-      if (placeSurfaceLabel(label, at, placed, disc)) left -= 1;
+      if (placeSurfaceLabel(label, at, placed, disc, view)) left -= 1;
     }
   }
   // Each name shown was given room once, so `placed` less what was reserved counts them.
   return { shown: placed.length - reserved.length, total, leftOut };
+}
+
+/** Candidate rows in order of distance from the find, with two pixels between neighbours. */
+function nearbyRows(
+  placed: readonly Box[],
+  x: number,
+  centre: number,
+  width: number,
+  height: number,
+): number[] {
+  const rows = [Math.round(centre)];
+  for (const other of placed) {
+    if (other.x > x + width || other.x + other.w < x) continue;
+    rows.push(Math.floor(other.y - height / 2 - 2), Math.ceil(other.y + other.h + height / 2 + 2));
+  }
+  rows.sort((a, b) => Math.abs(a - centre) - Math.abs(b - centre));
+  return rows;
 }
 
 /**
@@ -125,12 +155,43 @@ export function layOutSurface(
  * whether it is shown.
  */
 function placeSurfaceLabel(
-  { element, width, height, anchor }: SurfaceLabel,
+  { element, width, height, anchor, leader }: SurfaceLabel,
   at: { readonly x: number; readonly y: number } | null,
   placed: Box[],
   disc: { readonly x: number; readonly y: number; readonly radius: number },
+  view: {
+    readonly width: number;
+    readonly height: number;
+    readonly insets?: { readonly top: number; readonly bottom: number };
+  },
 ): boolean {
   if (at === null) {
+    placeLabel(element, null);
+    return false;
+  }
+  if (leader) {
+    // Pack against the nearest clear edge of a neighbour. A fixed series of offsets
+    // can leave unusable gaps and push the last name behind the timeline.
+    const radius = 7;
+    const gutter = 10;
+    const x = Math.max(gutter, Math.min(Math.round(at.x) - radius, view.width - width - gutter));
+    const top = view.insets?.top ?? 0;
+    const bottom = view.height - (view.insets?.bottom ?? 0);
+    for (const y of nearbyRows(placed, x, at.y, width, height)) {
+      if (Math.abs(y - at.y) > 5 * (height + 2)) break;
+      const box = { x, y: y - height / 2, w: width, h: height };
+      if (box.y < top || box.y + height > bottom || !clearOf(box, placed)) continue;
+      placed.push(box);
+      placeLabel(element, translation(x, y, 'translate(0, -50%)'));
+      // A one-pixel line starts at the middle of the 14px dot.
+      const dx = Math.round(at.x) - x - radius;
+      const dy = Math.round(at.y) - y;
+      placeLabel(
+        leader,
+        `rotate(${String(Math.atan2(dy, dx))}rad) scaleX(${String(Math.hypot(dx, dy))})`,
+      );
+      return true;
+    }
     placeLabel(element, null);
     return false;
   }
