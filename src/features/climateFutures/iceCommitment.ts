@@ -1,4 +1,5 @@
 import { element } from '../../ui/dom';
+import { iceFeedbacks } from './iceFeedbacks';
 import { report } from './oceanChanges';
 import './iceCommitment.css';
 
@@ -76,5 +77,7 @@ export function iceCommitment(): HTMLDetailsElement {
       'https://www.ipcc.ch/report/ar6/wg1/chapter/chapter-9/',
       'IPCC AR6 · Table 9.10 and §9.6.3.5',
     ),
+    element('h3', {}, 'Ice sheets and Atlantic circulation'),
+    iceFeedbacks(),
   );
 }

@@ -2,15 +2,18 @@
   font-size: 12px;
   line-height: 1.4;
 }
-.ice-commitment summary {
+.ice-commitment summary,
+.ice-links summary {
   cursor: pointer;
   color: var(--accent);
   padding-block: 7px;
 }
-.ice-commitment > p {
+.ice-commitment > p,
+.ice-feedback p {
   padding-block: 6px;
 }
-.ice-commitment button {
+.ice-commitment button,
+.ice-links button {
   font-size: 12px;
 }
 .ice-axis {
@@ -40,4 +43,16 @@
 }
 .ice-range strong {
   text-align: right;
+}
+
+.ice-commitment h3 {
+  font-size: 13px;
+  margin-block: 12px 6px;
+}
+.ice-feedback {
+  font-size: 12px;
+  line-height: 1.4;
+}
+.ice-feedback a {
+  color: var(--accent);
 }

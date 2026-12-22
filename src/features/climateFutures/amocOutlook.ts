@@ -1,5 +1,6 @@
 /** A basin-wide outlook. These projections depend on emissions and time, not a grid point. */
 import { element } from '../../ui/dom';
+import { iceFeedbacks } from './iceFeedbacks';
 import { amocRegions } from './amocRegions';
 import './amocOutlook.css';
 
@@ -67,6 +68,12 @@ export function amocOutlook(): ReturnType<typeof amocRegions> {
       'p',
       {},
       'The IPCC has low confidence in how much and how quickly flow will weaken. It has medium confidence that abrupt collapse will not occur before 2100.',
+    ),
+    element(
+      'details',
+      { class: 'ice-links' },
+      element('summary', {}, 'Ice sheets and Atlantic circulation'),
+      iceFeedbacks(),
     ),
     element('h3', {}, 'Could deep circulation stop later?'),
     element(

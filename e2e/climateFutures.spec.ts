@@ -777,6 +777,11 @@ test('read AMOC effects and return to the same timeline comparison @mobile', asy
   await expect(effects).toContainText('pre-industrial controls');
   await expect(effects).toContainText('no date or probability');
   await effects.locator('summary').click();
+  const ice = panel.locator('.amoc-outlook .ice-links');
+  await ice.locator('summary').click();
+  await expect(ice.getByText(/Up to 7 m/)).toBeVisible();
+  await ice.getByRole('button', { name: 'West Antarctica' }).click();
+  await expect(ice.getByText(/About 3 m/)).toBeVisible();
   await panel.getByRole('button', { name: 'Timeline', exact: true }).click();
   await expect(effects).toBeHidden();
   await expect(page).toHaveURL(/loc=13.*timeline:SSP2-4.5:2070:SSP5-8.5/);
@@ -794,6 +799,8 @@ test('compare millennial sea levels without moving the selected coast or year @m
   await long.locator('summary').click();
   await expect(long).toContainText('2–6 m');
   await long.getByRole('button', { name: '10,000 years' }).click();
+  await long.getByRole('button', { name: 'West Antarctica' }).click();
+  await expect(long.getByText(/About 3 m/)).toBeVisible();
   await expect(long).toContainText('8–13 m');
   await expect(coast).toContainText('Turquoise · 2150');
   await page.getByRole('button', { name: 'Timeline', exact: true }).click();
