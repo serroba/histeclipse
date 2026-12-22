@@ -396,7 +396,7 @@
   "obsidian": {
     "name": "Obsidian hydration",
     "kind": "clock",
-    "how": "A freshly chipped obsidian surface takes up water into a rim that thickens with time. The rate depends on temperature, the glass's chemistry and its water, and a 1999 review found the standard method unreliable as an absolute clock; it still helps order finds from one source at one site.",
+    "how": "Chipping obsidian exposes a fresh surface. Water enters the volcanic glass and leaves a rim that can be measured under a microscope. A thicker rim can mean more time or a warmer burial. The glass’s chemistry and original water content matter too. In their review of the standard method, [Anovitz et al. (1999)](anovitz1999) concluded that “while economical, simple and fast, OHD is unreliable.” Comparing flakes from one glass source at one site can still help put them in order, especially where radiocarbon provides a check.",
     "sources": ["anovitz1999"]
   },
   "pb210-cs137": {

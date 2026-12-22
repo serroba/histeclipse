@@ -58,6 +58,16 @@ describe('the time ladder drawn (#1486)', () => {
     expect(host.querySelector('svg.ladder-drawing')).not.toBeNull();
     stop?.();
     expect(host.querySelector('svg')).toBeNull();
-    expect(ladderCard({ open }).related).toHaveLength(rungs().length);
+    expect(ladderCard({ open }).related).toHaveLength(rungs().length + 1);
   });
+});
+
+it('offers obsidian as a comparison without a numeric range or a change to the scaled clocks', () => {
+  const open = vi.fn();
+  const card = ladderCard({ open });
+  const step = card.related?.find(({ label }) => label === 'Obsidian hydration');
+  expect(step?.explain).toContain('Unreliable as an absolute clock');
+  expect(ladderSvg({ open }).querySelector('[data-method="obsidian"]')).toBeNull();
+  step?.run();
+  expect(open).toHaveBeenCalledWith('obsidian');
 });

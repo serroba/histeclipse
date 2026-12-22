@@ -5,7 +5,7 @@
  * reach is quoted from its source.
  */
 
-import type { MethodId } from '../sources/datingMethods';
+import { METHODS, type MethodId } from '../sources/datingMethods';
 import { readText } from '../sources/quoted';
 import { SOURCES } from '../sources/registry';
 import {
@@ -176,7 +176,7 @@ export function ladderCard(options: LadderOptions): MarkerCardContent {
       label: SOURCES[id].name,
       href: SOURCES[id].url,
     })),
-    note: 'Carbon-14 cannot date a dinosaur: after about 55,000 years too little is left to measure. Each clock reaches as far as what it counts lasts, and where two bars overlap, one can check the other. Clocks whose reach has not yet been checked against a source are left off.',
+    note: 'Carbon-14 cannot date a dinosaur: after about 55,000 years too little is left to measure. Each clock reaches as far as what it counts lasts, and where two bars overlap, one can check the other. Obsidian hydration appears below without a bar because the rim alone gives no reliable age.',
     model: ladderModel(options),
     related: [
       ...all.map((rung): RelatedStep => ({
@@ -186,6 +186,13 @@ export function ladderCard(options: LadderOptions): MarkerCardContent {
           options.open(rung.method);
         },
       })),
+      {
+        label: METHODS.obsidian.name,
+        explain: 'Unreliable as an absolute clock. Compare the same glass at two temperatures.',
+        run: () => {
+          options.open('obsidian');
+        },
+      },
       ...(options.back === undefined ? [] : [options.back]),
     ],
   };

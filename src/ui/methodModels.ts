@@ -6,12 +6,14 @@
 
 import type { MethodId } from '../sources/datingMethods';
 import { BLEACH_DAYLIGHT, BLEACH_FIRE } from './bleachRefill';
+import { OBSIDIAN_RIM } from './obsidianRim';
 import { CONCORDIA } from './concordia';
 import { CROSSDATING } from './crossdating';
 import type { CardModel, MarkerCardContent } from './markerCard';
 import { MATCHED_SECTION } from './matchedSection';
 
 const MODELS: Partial<Record<MethodId, CardModel>> = {
+  obsidian: OBSIDIAN_RIM,
   'u-pb': CONCORDIA,
   magnetostratigraphy: MATCHED_SECTION,
   dendro: CROSSDATING,

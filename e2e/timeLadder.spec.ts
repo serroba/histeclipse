@@ -70,3 +70,26 @@ test('the moment marked moves with the time shown: a core in 1980 is within reac
   });
   expect(problems).toEqual([]);
 });
+
+test('obsidian hydration has a temperature comparison without a date range (#1501)', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const card = page.getByTestId('marker-card');
+  await page.goto('./?ma=0.064&scale=ice&cam=30,112,3&layers=caves');
+  await globeRendered(page);
+  await page.getByRole('button', { name: 'Hulu cave: its record' }).click();
+  await card.getByRole('button', { name: 'How was this dated? Uranium-series (U–Th)' }).click();
+  await card.getByRole('button', { name: /The time ladder/ }).click();
+  await expect(card.locator('[data-method="obsidian"] .ladder-bar')).toHaveCount(0);
+  await card.getByRole('button', { name: /Obsidian hydration/ }).click();
+  await expect(card).toContainText('OHD is unreliable.');
+  const slider = card.getByRole('slider', { name: 'Time since the glass broke' });
+  await slider.press('Home');
+  await expect(card).toContainText('Neither has a rim');
+  await slider.press('End');
+  await expect(card).toContainText('warmer glass has a thicker rim');
+  await card.getByRole('button', { name: 'Back to the time ladder' }).click();
+  await expect(card.locator('.ladder-rung.is-picked')).toHaveAttribute('data-method', 'u-th');
+  expect(problems).toEqual([]);
+});
