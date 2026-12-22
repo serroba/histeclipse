@@ -954,6 +954,14 @@
       ]
     },
     {
+      "id": "rain-deficits",
+      "title": "Regional rainfall deficits",
+      "schema": "rain-deficits.schema.json",
+      "files": [
+        "rain-deficits/index.json"
+      ]
+    },
+    {
       "id": "reefs",
       "title": "Places of the reef builders’ finds",
       "schema": "reefs.schema.json",

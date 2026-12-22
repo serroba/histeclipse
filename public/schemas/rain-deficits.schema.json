@@ -1,0 +1,207 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Regional rainfall deficits",
+  "description": "Frequency, duration and cumulative shortfall of multi-month precipitation deficits in IPCC Atlas regions for the historical period and four pathways.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "format": "uri"
+    },
+    "baseline": {
+      "const": "1995–2014"
+    },
+    "scenarios": {
+      "type": "array",
+      "items": [
+        {
+          "const": "SSP1-2.6"
+        },
+        {
+          "const": "SSP2-4.5"
+        },
+        {
+          "const": "SSP3-7.0"
+        },
+        {
+          "const": "SSP5-8.5"
+        }
+      ],
+      "minItems": 4,
+      "additionalItems": false
+    },
+    "starts": {
+      "type": "array",
+      "items": [
+        {
+          "const": 2020
+        },
+        {
+          "const": 2040
+        },
+        {
+          "const": 2060
+        },
+        {
+          "const": 2080
+        }
+      ],
+      "minItems": 4,
+      "additionalItems": false
+    },
+    "regions": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "items": [
+            {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "number",
+                      "minimum": 0,
+                      "title": "median"
+                    },
+                    {
+                      "type": "number",
+                      "minimum": 0,
+                      "title": "p10"
+                    },
+                    {
+                      "type": "number",
+                      "minimum": 0,
+                      "title": "p90"
+                    }
+                  ],
+                  "minItems": 3,
+                  "additionalItems": false
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "eventsPerDecade"
+            },
+            {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "number",
+                      "minimum": 0,
+                      "title": "median"
+                    },
+                    {
+                      "type": "number",
+                      "minimum": 0,
+                      "title": "p10"
+                    },
+                    {
+                      "type": "number",
+                      "minimum": 0,
+                      "title": "p90"
+                    }
+                  ],
+                  "minItems": 3,
+                  "additionalItems": false
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "monthsPerEvent"
+            },
+            {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": [
+                    {
+                      "type": "number",
+                      "minimum": 0,
+                      "title": "median"
+                    },
+                    {
+                      "type": "number",
+                      "minimum": 0,
+                      "title": "p10"
+                    },
+                    {
+                      "type": "number",
+                      "minimum": 0,
+                      "title": "p90"
+                    }
+                  ],
+                  "minItems": 3,
+                  "additionalItems": false
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "mmPerEvent"
+            }
+          ],
+          "minItems": 3,
+          "additionalItems": false
+        },
+        "minItems": 17,
+        "maxItems": 17
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "source",
+    "baseline",
+    "scenarios",
+    "starts",
+    "regions"
+  ],
+  "additionalProperties": false
+}

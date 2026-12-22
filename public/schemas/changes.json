@@ -737,6 +737,13 @@
       "version": 1,
       "kind": "additive",
       "what": "Annual hot days, warm nights, heat index and heatwave frequency and length at sampled land locations for the historical period and five CMIP6 pathways."
+    },
+    {
+      "contract": "rain-deficits",
+      "date": "2026-12-22",
+      "version": 1,
+      "kind": "additive",
+      "what": "Frequency, duration and cumulative shortfall of multi-month precipitation deficits in IPCC Atlas regions for the historical period and four pathways."
     }
   ]
 }
