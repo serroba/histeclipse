@@ -28,7 +28,7 @@ function maps(variable: WarmingVariable): readonly WarmingMap[] {
       mask,
       columns: 361,
       rows: 181,
-      models: 90,
+      models: levels.variables[variable].levels.find((row) => row.level === level)?.models ?? 0,
       low: temperature ? 0 : -50,
       high: temperature ? 15 : 180,
     };
@@ -247,11 +247,16 @@ describe('Climate futures panel', () => {
     expect(find('.climate-values .is-selected')?.textContent).toBe('+2.4°C');
     expect(find('.climate-scale:not([hidden])')?.textContent).toContain('0°C');
     expect(button('2°C')?.getAttribute('aria-description')).toContain('Models agree');
+    expect(find('.climate-status')?.textContent).toContain(
+      'Mean of 137 simulations over 20-year periods',
+    );
     const four = button('4°C');
+    expect(four?.getAttribute('aria-description')).toContain('Mean of 48 simulations');
     four?.click();
     expect(change).toHaveBeenCalledWith({ level: 4 });
     panel.update({ ...initial, selection: { ...DEFAULT_CLIMATE, level: 4 } });
     expect(button('4°C')).toBe(four);
+    expect(find('.climate-status')?.textContent).toContain('Mean of 48 simulations');
     expect(four?.getAttribute('aria-pressed')).toBe('true');
     expect(button('2°C')?.getAttribute('aria-pressed')).toBe('false');
     expect(find('.climate-values .is-selected')?.textContent).toBe('+4.9°C');
@@ -298,6 +303,7 @@ describe('Climate futures panel', () => {
     expect(values()).toEqual(['—', '—', '—', '—']);
     expect(find('[role=status]')?.textContent).toContain('Loading');
     expect(button('2°C')?.hasAttribute('aria-description')).toBe(false);
+    expect(find('.climate-status')?.textContent).not.toContain('simulations');
     panel.update({ ...initial, failed: true, data: null });
     expect(find('[role=status]')?.textContent).toContain('Could not load');
   });
