@@ -20,7 +20,7 @@ export type PeriodSample = (
 export type HeatSample = PeriodSample;
 export type Exposure = (lat: number, lon: number) => Promise<HeatSample | null>;
 
-type View = Pick<PlaceView, 'point' | 'year' | 'scenario' | 'exposure' | 'deficits'>;
+type View = Pick<PlaceView, 'point' | 'year' | 'scenario' | 'exposure' | 'deficits' | 'rainfall'>;
 interface Result {
   site: string;
   sample: PeriodSample;

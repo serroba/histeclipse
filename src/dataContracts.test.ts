@@ -19,6 +19,7 @@ import { ClimateRegionsSchema, RegionalSeriesSchema } from './data/climateRegion
 import { AmocProjectionsSchema } from './data/amocProjections';
 import { HeatExposureSchema } from './data/heatExposure';
 import { RainDeficitsSchema } from './data/rainDeficits';
+import { RainExtremesSchema } from './data/rainExtremes';
 import { HottestDaySchema } from './data/hottestDay';
 import { WarmingSeriesSchema } from './data/warmingSeries';
 import { toJsonSchema } from '@valibot/to-json-schema';
@@ -1230,6 +1231,14 @@ const CONTRACTS: readonly Contract[] = [
       'Frequency, duration and cumulative shortfall of multi-month precipitation deficits in IPCC Atlas regions for the historical period and four pathways.',
     schema: RainDeficitsSchema,
     files: ['rain-deficits/index.json'],
+  },
+  {
+    id: 'rain-extremes',
+    title: 'Heavy rain and dry spells by location',
+    description:
+      'Average annual one-day and five-day precipitation maxima, heavy days and longest dry spell at whole-degree land samples for five CMIP6 pathways.',
+    schema: RainExtremesSchema,
+    files: ['rain-extremes/index.json'],
   },
   {
     id: 'hottest-day',

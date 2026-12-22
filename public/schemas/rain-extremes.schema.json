@@ -1,0 +1,157 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Heavy rain and dry spells by location",
+  "description": "Average annual one-day and five-day precipitation maxima, heavy days and longest dry spell at whole-degree land samples for five CMIP6 pathways.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "const": "https://doi.org/10.57966/b54h-7s87"
+    },
+    "baseline": {
+      "const": "1995–2014"
+    },
+    "scenarios": {
+      "type": "array",
+      "items": [
+        {
+          "const": "SSP1-1.9"
+        },
+        {
+          "const": "SSP1-2.6"
+        },
+        {
+          "const": "SSP2-4.5"
+        },
+        {
+          "const": "SSP3-7.0"
+        },
+        {
+          "const": "SSP5-8.5"
+        }
+      ],
+      "minItems": 5,
+      "additionalItems": false
+    },
+    "starts": {
+      "type": "array",
+      "items": [
+        {
+          "const": 2020
+        },
+        {
+          "const": 2040
+        },
+        {
+          "const": 2060
+        },
+        {
+          "const": 2080
+        }
+      ],
+      "minItems": 4,
+      "additionalItems": false
+    },
+    "metrics": {
+      "type": "array",
+      "items": [
+        {
+          "const": "rx1day"
+        },
+        {
+          "const": "rx5day"
+        },
+        {
+          "const": "r20mm"
+        },
+        {
+          "const": "cdd"
+        }
+      ],
+      "minItems": 4,
+      "additionalItems": false
+    },
+    "statistics": {
+      "type": "array",
+      "items": [
+        {
+          "const": "median"
+        },
+        {
+          "const": "p10"
+        },
+        {
+          "const": "p90"
+        }
+      ],
+      "minItems": 3,
+      "additionalItems": false
+    },
+    "units": {
+      "type": "array",
+      "items": [
+        {
+          "const": "mm"
+        },
+        {
+          "const": "mm"
+        },
+        {
+          "const": "days"
+        },
+        {
+          "const": "days"
+        }
+      ],
+      "minItems": 4,
+      "additionalItems": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "source",
+    "baseline",
+    "scenarios",
+    "starts",
+    "metrics",
+    "statistics",
+    "units"
+  ],
+  "additionalProperties": false
+}

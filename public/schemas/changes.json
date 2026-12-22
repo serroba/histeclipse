@@ -744,6 +744,13 @@
       "version": 1,
       "kind": "additive",
       "what": "Frequency, duration and cumulative shortfall of multi-month precipitation deficits in IPCC Atlas regions for the historical period and four pathways."
+    },
+    {
+      "contract": "rain-extremes",
+      "date": "2026-12-22",
+      "version": 1,
+      "kind": "additive",
+      "what": "Average annual one-day and five-day precipitation maxima, heavy days and longest dry spell at whole-degree land samples for five CMIP6 pathways."
     }
   ]
 }

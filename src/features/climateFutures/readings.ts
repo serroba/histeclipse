@@ -23,6 +23,7 @@ export interface LocalFields {
 export interface PlaceView {
   readonly regions?: Regions;
   readonly exposure?: Exposure;
+  readonly rainfall?: Exposure;
   readonly deficits?: DeficitSource;
   readonly year: number;
   readonly scenario: ScenarioId;

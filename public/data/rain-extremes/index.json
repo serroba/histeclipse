@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    "worldBankHeat"
+  ],
+  "credit": "World Bank Climate Change Knowledge Portal, CMIP6 0.25-Degree. Thanks to WCRP, WGCM, CMIP6 modelling groups, ESGF and their funders. World Bank catalogue CC BY 4.0. Model files state CC BY-SA 4.0. Adapted tiles under https://creativecommons.org/licenses/by-sa/4.0/.",
+  "licence": "CC BY-SA 4.0",
+  "accessed": "2026-12-22",
+  "source": "https://doi.org/10.57966/b54h-7s87",
+  "changes": "Whole-degree nodes covered by the historical World Bank heatwave product. Annual mean wettest one and five days in mm of water, days >=20 mm and longest run below 1 mm per day within each year. Includes snow as water. Each tiles/<row>-<column>.bin covers 20 by 20 nodes from the southwest, latitude -90 to 89 and longitude -180 to 179. Inflate zlib, then combine the low byte plane with the high byte plane as unsigned integers in tenths. 65535 means missing. Historical first, then scenario and start year in listed order, then metric, statistic, latitude and finally longitude varying fastest.",
+  "baseline": "1995–2014",
+  "scenarios": [
+    "SSP1-1.9",
+    "SSP1-2.6",
+    "SSP2-4.5",
+    "SSP3-7.0",
+    "SSP5-8.5"
+  ],
+  "starts": [
+    2020,
+    2040,
+    2060,
+    2080
+  ],
+  "metrics": [
+    "rx1day",
+    "rx5day",
+    "r20mm",
+    "cdd"
+  ],
+  "statistics": [
+    "median",
+    "p10",
+    "p90"
+  ],
+  "units": [
+    "mm",
+    "mm",
+    "days",
+    "days"
+  ]
+}

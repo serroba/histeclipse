@@ -423,3 +423,23 @@ test('keep the region and historical rainfall deficits while changing years and 
   await expect(table).toBeHidden();
   await expect(page).toHaveURL(/loc=-33.*timeline:SSP2-4.5:2090:SSP1-1.9/);
 });
+
+test('compare intense rain and long dry spells on one timeline @mobile', async ({ page }) => {
+  await page.goto(
+    './?layers=futures&cam=23,90,4&loc=23,90&climate=2:temperature:agreement:timeline:SSP2-4.5:2050:SSP5-8.5',
+  );
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  const rain = panel.locator('.rain-extremes');
+  await rain.locator('summary').first().click();
+  const values = (label: string) =>
+    rain.getByRole('row').filter({ hasText: label }).locator('strong');
+  await expect(values('Wettest day')).toHaveText(['62.8', '65.3', '67.6']);
+  await expect(values('Wettest 5 days')).toHaveText(['173.7', '185.3', '192.5']);
+  await expect(values('Days ≥20 mm')).toHaveText(['21.6', '23.1', '23.5']);
+  await expect(values('Longest dry spell')).toHaveText(['47.0', '49.9', '47.5']);
+  await panel.getByRole('slider', { name: 'Scenario year' }).fill('2090');
+  await expect(values('Wettest day').last()).toHaveText('74.3');
+  await expect(values('Longest dry spell').last()).toHaveText('48.7');
+  await rain.locator('summary').last().click();
+  await expect(rain).toContainText('10% chance');
+});

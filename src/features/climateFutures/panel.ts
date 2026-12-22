@@ -29,6 +29,7 @@ export interface ClimateView {
   readonly fields: LocalFields;
   readonly regions?: Regions;
   readonly exposure?: Exposure;
+  readonly rainfall?: Exposure;
   readonly deficits?: DeficitSource;
   readonly selection: ClimateSelection;
   readonly warming?: WarmingSeries | null;
