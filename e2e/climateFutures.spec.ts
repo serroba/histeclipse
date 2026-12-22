@@ -524,10 +524,15 @@ test('connect coastal storms with nearby sea levels and keep inland gaps explici
   await storms.locator('summary').first().click();
   await expect(storms).toContainText('Eastern Australia');
   await expect(storms).toContainText('Low confidence in the direction');
-  await coast.locator('summary').click();
+  await coast.locator(':scope > summary').click();
   await expect(coast).toContainText('Nearby maps cover 2050 and 2100');
   await coast.getByRole('button', { name: 'View 2100' }).click();
   await expect(coast).toContainText('53 cm');
+  const worldwide = coast.locator('.coast-frequency');
+  await expect(worldwide).toContainText('325×');
+  await expect(worldwide).toContainText('Pathway unavailable');
+  await worldwide.locator('summary').click();
+  await expect(worldwide).toContainText('land elevation datum');
   await expect(coast).toContainText('34°S 151°E · 24 km away');
   await expect(coast).toContainText('No nearby map for this pathway');
   await expect(page).toHaveURL(/loc=-33.*timeline:SSP2-4.5:2100:SSP1-1.9/);
@@ -535,9 +540,12 @@ test('connect coastal storms with nearby sea levels and keep inland gaps explici
   await storms.locator('summary').first().click();
   await expect(storms).toContainText('Central Australia');
   await expect(storms).toContainText('Regional cyclone projection unavailable');
-  await coast.locator('summary').click();
+  await coast.locator(':scope > summary').click();
   await expect(coast).toContainText('No sea-level grid point within 125 km');
   await expect(coast).not.toContainText('53 cm');
+  await expect(worldwide).toContainText('Worldwide tide gauges · 2050');
+  await expect(worldwide).toContainText('22×');
+  await expect(worldwide).not.toContainText('325×');
 });
 
 test('follow regional flood studies without switching the pinned scenarios @mobile', async ({
