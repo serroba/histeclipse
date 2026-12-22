@@ -3091,6 +3091,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1073/pnas.1509241112"
   },
+  "gosling2026": {
+    "name": "ISIMIP3b global water simulations",
+    "kind": "dataset",
+    "url": "https://doi.org/10.48364/ISIMIP.230418.10",
+    "licence": "CC BY 4.0"
+  },
   "gott2005Map": {
     "name": "Gott et al. 2005, a map of the universe",
     "kind": "paper",

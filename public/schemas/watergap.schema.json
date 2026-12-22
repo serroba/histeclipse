@@ -1,0 +1,192 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WaterGAP river and land water projections",
+  "description": "Seasonal flow, runoff, soil moisture and recharge plus annual river peaks and historical threshold exceedances in one ISIMIP3b model pairing.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "const": "https://doi.org/10.48364/ISIMIP.230418.10"
+    },
+    "model": {
+      "const": "WaterGAP2-2e / GFDL-ESM4 / W5E5"
+    },
+    "experiment": {
+      "const": "histsoc / 2015soc-from-histsoc"
+    },
+    "baseline": {
+      "const": "1995–2014"
+    },
+    "scenarios": {
+      "type": "array",
+      "items": [
+        {
+          "const": "SSP1-2.6"
+        },
+        {
+          "const": "SSP3-7.0"
+        },
+        {
+          "const": "SSP5-8.5"
+        }
+      ],
+      "minItems": 3,
+      "additionalItems": false
+    },
+    "starts": {
+      "type": "array",
+      "items": [
+        {
+          "const": 2021
+        },
+        {
+          "const": 2041
+        },
+        {
+          "const": 2061
+        },
+        {
+          "const": 2081
+        }
+      ],
+      "minItems": 4,
+      "additionalItems": false
+    },
+    "peakStarts": {
+      "type": "array",
+      "items": [
+        {
+          "const": 2041
+        },
+        {
+          "const": 2081
+        }
+      ],
+      "minItems": 2,
+      "additionalItems": false
+    },
+    "seasons": {
+      "type": "array",
+      "items": [
+        {
+          "const": "Annual"
+        },
+        {
+          "const": "Dec–Feb"
+        },
+        {
+          "const": "Mar–May"
+        },
+        {
+          "const": "Jun–Aug"
+        },
+        {
+          "const": "Sep–Nov"
+        }
+      ],
+      "minItems": 5,
+      "additionalItems": false
+    },
+    "metrics": {
+      "type": "array",
+      "items": [
+        {
+          "const": "dis"
+        },
+        {
+          "const": "qtot"
+        },
+        {
+          "const": "soilmoist"
+        },
+        {
+          "const": "qr"
+        }
+      ],
+      "minItems": 4,
+      "additionalItems": false
+    },
+    "units": {
+      "type": "object",
+      "properties": {
+        "dis": {
+          "const": "m³/s"
+        },
+        "qtot": {
+          "const": "mm"
+        },
+        "soilmoist": {
+          "const": "mm"
+        },
+        "qr": {
+          "const": "mm"
+        },
+        "peak": {
+          "const": "m³/s"
+        },
+        "count": {
+          "const": "years"
+        }
+      },
+      "required": [
+        "dis",
+        "qtot",
+        "soilmoist",
+        "qr",
+        "peak",
+        "count"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "source",
+    "model",
+    "experiment",
+    "baseline",
+    "scenarios",
+    "starts",
+    "peakStarts",
+    "seasons",
+    "metrics",
+    "units"
+  ],
+  "additionalProperties": false
+}

@@ -1307,6 +1307,14 @@
       ]
     },
     {
+      "id": "watergap",
+      "title": "WaterGAP river and land water projections",
+      "schema": "watergap.schema.json",
+      "files": [
+        "watergap/index.json"
+      ]
+    },
+    {
       "id": "ways-of-life",
       "title": "How people lived over the last 10,000 years",
       "schema": "ways-of-life.schema.json",

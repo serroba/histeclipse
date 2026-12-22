@@ -1,3 +1,4 @@
+import { inlandSource } from './inlandSource';
 import { gaugeSource } from './gauges';
 import { fireSource } from './fireOutlook';
 import { rainfallSource } from './rainfall';
@@ -82,6 +83,7 @@ function records(context: Context) {
       fire: fireSource(base, fetchJson),
       deficits: deficitSource(base, fetchJson),
       regions: regionalSource(base, fetchJson),
+      inland: inlandSource(base, fetchJson),
       gauges: gaugeSource(base, fetchJson),
     },
     temperature: field('temperature'),
