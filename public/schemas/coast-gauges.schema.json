@@ -1,0 +1,153 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Extreme water levels at tide gauges",
+  "description": "Projected median sea-level change and frequency of crossing the historical 100-year still water level for 2050 and 2100 at individual gauge records.",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "sources": {
+      "description": "The ids, in the site's registry of sources, of what the file is made from.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "credit": {
+      "description": "Whom to credit, in words.",
+      "type": "string",
+      "minLength": 1
+    },
+    "licence": {
+      "description": "The terms as their maker states them, or \"none stated\".",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessed": {
+      "description": "The day the source was fetched, as YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "changes": {
+      "description": "What this site did to the source's data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "const": "https://doi.org/10.5285/6b33327d0d0d4bcca872b431279086db"
+    },
+    "baseline": {
+      "const": "1995–2014"
+    },
+    "scenarios": {
+      "type": "array",
+      "items": [
+        {
+          "const": "SSP1-2.6"
+        },
+        {
+          "const": "SSP2-4.5"
+        },
+        {
+          "const": "SSP5-8.5"
+        }
+      ],
+      "minItems": 3,
+      "additionalItems": false
+    },
+    "years": {
+      "type": "array",
+      "items": [
+        {
+          "const": 2050
+        },
+        {
+          "const": 2100
+        }
+      ],
+      "minItems": 2,
+      "additionalItems": false
+    },
+    "gauges": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "title": "name"
+          },
+          {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "title": "latitude"
+          },
+          {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "title": "longitude"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": [
+                {
+                  "type": "integer",
+                  "title": "medianChangeMm"
+                },
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 18262.5,
+                  "title": "p17"
+                },
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 18262.5,
+                  "title": "median"
+                },
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 18262.5,
+                  "title": "p83"
+                }
+              ],
+              "minItems": 4,
+              "additionalItems": false
+            },
+            "minItems": 6,
+            "maxItems": 6,
+            "title": "snapshots"
+          }
+        ],
+        "minItems": 4,
+        "additionalItems": false
+      },
+      "minItems": 635,
+      "maxItems": 635
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sources",
+    "credit",
+    "licence",
+    "accessed",
+    "changes",
+    "source",
+    "baseline",
+    "scenarios",
+    "years",
+    "gauges"
+  ],
+  "additionalProperties": false
+}

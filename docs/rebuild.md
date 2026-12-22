@@ -181,6 +181,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 
 - `public/data/amoc-projections.json`: by the site, from the pinned IPCC figure inputs with `python3 scripts/amoc_projections.py`
 - `public/data/climate-regions`: by the site, with `python3 scripts/atlas_regions.py` for the boundaries, then `data-pipeline/.venv/bin/python scripts/atlas_seasons.py` for the regional summaries from the pinned IPCC Atlas release (first run `uv sync --locked` in `data-pipeline`)
+- `public/data/coast-gauges`: by the site, with `data-pipeline/.venv/bin/python scripts/coast_gauges.py` from the repository root after `uv sync --locked` in `data-pipeline`
 - `public/data/famous-eclipses.json`: by hand
 - `public/data/fire-weather`: by the site, with `data-pipeline/.venv/bin/python scripts/fire_weather.py` from the repository root after `uv sync --locked` in `data-pipeline`
 - `public/data/heat-exposure`: by the site, with `data-pipeline/.venv/bin/python scripts/heat_exposure.py` from the repository root after `uv sync --locked` in `data-pipeline`
