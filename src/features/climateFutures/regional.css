@@ -71,3 +71,14 @@
 .river-evidence button {
   min-height: 32px;
 }
+.water-supply {
+  font-size: 12px;
+  line-height: 1.4;
+}
+.water-supply p {
+  margin-block: 6px;
+}
+.water-supply button {
+  min-height: 32px;
+  margin-bottom: 6px;
+}
