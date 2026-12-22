@@ -339,17 +339,15 @@
 
 /* On a wide screen with a mouse, each icon's name written beside it: a newcomer cannot guess
    what a bare icon does, and there is room to the globe's right to say. The column keeps the
-   names inside its own box (it scrolls, and would clip them), and lets taps beside them through
-   to the globe; a name is its button's, so a click on it presses the button. */
+   names inside its own box so they scroll with the icons. Keep the whole list interactive
+   so a wheel between rows scrolls the list without zooming the globe. */
 @media (min-width: 1200px) and (pointer: fine) {
   .zoom-rail .rail-icons {
     padding-left: 184px;
-    pointer-events: none;
   }
 
   .zoom-rail .rail-icons :where(button[data-name]) {
     position: relative;
-    pointer-events: auto;
   }
 
   .zoom-rail .rail-icons button[data-name]::before {
