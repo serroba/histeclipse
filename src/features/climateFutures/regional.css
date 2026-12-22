@@ -111,3 +111,19 @@
 .ocean-values > div + div strong {
   color: #81dbec;
 }
+.permafrost {
+  font-size: 12px;
+  line-height: 1.4;
+}
+.permafrost summary {
+  color: var(--accent);
+  font-size: 12px;
+  padding-block: 6px;
+}
+.permafrost p {
+  padding-block: 4px;
+}
+.permafrost button {
+  min-height: 34px;
+  font-size: 12px;
+}
