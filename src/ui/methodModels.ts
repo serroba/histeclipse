@@ -10,6 +10,7 @@ import { CONCORDIA } from './concordia';
 import { CROSSDATING } from './crossdating';
 import type { CardModel, MarkerCardContent } from './markerCard';
 import { MATCHED_SECTION } from './matchedSection';
+import { SHELL_CLOCK } from './shellClock';
 
 const MODELS: Partial<Record<MethodId, CardModel>> = {
   'u-pb': CONCORDIA,
@@ -17,6 +18,7 @@ const MODELS: Partial<Record<MethodId, CardModel>> = {
   dendro: CROSSDATING,
   osl: BLEACH_DAYLIGHT,
   tl: BLEACH_FIRE,
+  aar: SHELL_CLOCK,
 };
 
 /** A method's card with its drawing to move, where it has one. */

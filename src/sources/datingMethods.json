@@ -389,9 +389,41 @@
   "aar": {
     "name": "Amino acid racemization",
     "kind": "clock",
-    "how": "Living things build proteins from left-handed amino acids; after death they slowly turn into their mirror image until the two balance. The rate depends strongly on temperature, so it is calibrated against other clocks; proteins sealed inside shell crystals keep it most reliably.",
+    "how": "Amino acids come in two mirror forms. The balance between them records both time and warmth, so one shell can suggest different ages depending on where it lay.",
     "reaches": "Amino acids are fully racemized in 100,000 to 1,000,000 years in most environments ([Bada et al. 1999](bada1999)).",
-    "sources": ["bada1999", "demarchi2016"]
+    "sources": ["bada1999", "demarchi2016", "penkman2022"],
+    "explainer": {
+      "starts": {
+        "text": "A mollusc makes shell proteins with left-handed amino acids (L). Once the animal stops renewing that tissue, the balance starts to change.",
+        "source": "penkman2022",
+        "quote": "after death or on cessation of tissue turnover",
+        "read": "full text"
+      },
+      "ticks": {
+        "text": "Some molecules flip into their right-handed form (D) and some flip back. With time the two forms approach equal numbers. Warmer conditions speed this up.",
+        "source": "demarchi2016",
+        "quote": "both hydrolysis and racemization increase with time",
+        "read": "full text"
+      },
+      "measured": {
+        "text": "Researchers isolate proteins sealed inside shell crystals to limit contamination. They measure the ratio of right-handed to left-handed molecules of a particular amino acid.",
+        "source": "penkman2022",
+        "quote": "The extent of racemization is recorded as a D/L value",
+        "read": "full text"
+      },
+      "wrong": {
+        "text": "A warm young shell can look as old as a cold one. Compare the same type of shell from similar burial climates and check it against independent dates. Once the forms balance, the ratio can no longer distinguish ages.",
+        "source": "penkman2022",
+        "quote": "sites with similar integrated temperature histories.",
+        "read": "full text"
+      },
+      "example": {
+        "text": "At Laetoli in Tanzania, fragments of protein survived inside 3.8-million-year-old ostrich eggshell. Researchers used the amino acid changes to check the ancient proteins. The age came from other evidence.",
+        "source": "demarchi2016",
+        "quote": "Amino acid racemization in ostrich eggshell up to 3.8 Ma old from sites in South Africa and Tanzania.",
+        "read": "full text"
+      }
+    }
   },
   "obsidian": {
     "name": "Obsidian hydration",

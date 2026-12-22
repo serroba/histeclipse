@@ -338,11 +338,13 @@ export function createMarkerCard(): MarkerCard {
         ...(related === undefined || related.length === 0 ? [] : [relatedList(related, card)]),
         ...cardLinks(links),
       );
-      if (another || !dialog.open) {
+      // A closed dialog has no scroll box. Reset it once visible, before the first paint.
+      const opening = !dialog.open;
+      if (opening) openMarker(dialog);
+      if (another || opening) {
         dialog.scrollTop = 0;
         body.scrollTop = 0;
       }
-      if (!dialog.open) openMarker(dialog);
       if (continuing && another) {
         title.tabIndex = -1;
         title.focus({ preventScroll: true });

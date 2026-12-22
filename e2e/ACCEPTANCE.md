@@ -26,6 +26,9 @@ a behaviour-to-replacement mapping and evidence that the replacement catches its
 New browser tests must be deliberately selected for PR acceptance or documented as extended;
 put new calculation/presentation permutations at their faster boundary.
 
+The extended shell dating journey uses the time ladder on desktop and phone, compares
+the time needed for the same change in two climates and returns to the ladder.
+
 ## Selected execution counts
 
 | File                       | Desktop | Mobile | 120 Hz |
