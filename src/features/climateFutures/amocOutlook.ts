@@ -1,5 +1,6 @@
 /** A basin-wide outlook. These projections depend on emissions and time, not a grid point. */
 import { element } from '../../ui/dom';
+import { amocRegions } from './amocRegions';
 import './amocOutlook.css';
 
 const CHAPTER = 'https://www.ipcc.ch/report/ar6/wg1/chapter/chapter-9/';
@@ -48,8 +49,9 @@ function projections(): HTMLTableElement {
   );
 }
 
-export function amocOutlook(): HTMLElement {
-  return element(
+export function amocOutlook(): ReturnType<typeof amocRegions> {
+  const { root: regional, update } = amocRegions();
+  const root = element(
     'section',
     { class: 'amoc-outlook', 'aria-label': 'AMOC outlook' },
     element(
@@ -59,6 +61,7 @@ export function amocOutlook(): HTMLElement {
       source('IPCC', CHAPTER),
       ' finds it very likely to weaken this century under all emissions scenarios.',
     ),
+    regional,
     projections(),
     element(
       'p',
@@ -86,4 +89,5 @@ export function amocOutlook(): HTMLElement {
     ),
     element('footer', {}, source('2025 study', STUDY), source('Published correction', CORRECTION)),
   );
+  return { root, update };
 }

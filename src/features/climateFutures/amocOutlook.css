@@ -70,3 +70,18 @@
 .amoc-outlook footer a {
   padding-block: 6px;
 }
+
+.amoc-regions {
+  display: grid;
+  gap: 5px;
+  padding-block: 8px;
+  border-block: 1px solid var(--panel-border);
+}
+
+.amoc-regions h3 {
+  margin: 0;
+}
+
+.amoc-regions strong {
+  color: var(--accent);
+}

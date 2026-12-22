@@ -340,13 +340,14 @@ export function climatePanel(
       ...fields.legends,
       ...projections.nodes,
       options,
-      amoc,
+      amoc.root,
       coast.root,
       key,
     );
     joinGlobePanels(host.container, root, 0);
     return {
       update(view) {
+        amoc.update(view?.selection.page === 'amoc' ? view : null);
         coast.update(view);
         root.hidden = view === null;
         if (view === null) {
@@ -357,7 +358,7 @@ export function climatePanel(
         nav.update(view);
         if (root.dataset['page'] !== page) root.scrollTop = 0;
         root.dataset['page'] = page;
-        amoc.hidden = page !== 'amoc';
+        amoc.root.hidden = page !== 'amoc';
         options.hidden = page === 'coasts' || page === 'amoc' || page === 'timeline';
         compare.root.hidden = options.hidden;
         fields.update(view.selection);

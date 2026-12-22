@@ -746,3 +746,18 @@ test('keep snow and glacier studies distinct from the pinned scenarios @mobile',
   await expect(land).not.toContainText('69 ± 20%');
   await expect(panel).not.toContainText('3–34 cm');
 });
+
+test('read AMOC effects and return to the same timeline comparison @mobile', async ({ page }) => {
+  await page.goto(
+    './?layers=futures&cam=13,2,4&loc=13,2&climate=2:temperature:agreement:timeline:SSP2-4.5:2070:SSP5-8.5',
+  );
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  await panel.getByRole('button', { name: 'AMOC', exact: true }).click();
+  const effects = panel.getByRole('region', { name: 'Regional AMOC effects' });
+  await expect(effects).toContainText('Pin · 13°N 2°E');
+  await expect(effects).toContainText('Sahel');
+  await expect(effects).toContainText('No local estimate');
+  await panel.getByRole('button', { name: 'Timeline', exact: true }).click();
+  await expect(effects).toBeHidden();
+  await expect(page).toHaveURL(/loc=13.*timeline:SSP2-4.5:2070:SSP5-8.5/);
+});
