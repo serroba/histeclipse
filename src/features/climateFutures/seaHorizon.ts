@@ -1,3 +1,4 @@
+import { iceStory } from './iceStory';
 import type { GeoPoint } from '../../core/geo';
 import type { ScenarioId } from '../../data/warmingTypes';
 import { element } from '../../ui/dom';
@@ -84,6 +85,7 @@ export function seaHorizon(): {
     value: '2150',
     'aria-label': 'Sea level year',
   });
+  const stress = iceStory();
   const first = column();
   const second = column();
   const grid = element(
@@ -106,6 +108,7 @@ export function seaHorizon(): {
     element('div', { class: 'horizon-year' }, '2100', slider, date),
     grid,
     horizonNote(),
+    stress.root,
   );
   let view: View | undefined;
   let other: ScenarioId | null = null;
@@ -115,6 +118,7 @@ export function seaHorizon(): {
   function render() {
     const data = view?.fields.sea;
     if (!root.open || !view || !data) return;
+    stress.update(data);
     const year = Number(slider.value);
     date.textContent = slider.value;
     if (year === 2150 && requested !== data && data.load2150) {

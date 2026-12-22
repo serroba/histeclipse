@@ -1,3 +1,4 @@
+import { iceStress, iceStory } from './iceStory';
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from 'vitest';
 import { comparisonTable } from './compare';
@@ -280,4 +281,18 @@ it('keeps compound flooding separate from nearby sea-level changes and handles m
   node(-34, 152, [90, 0, 95, 255]);
   update({ ...view, fields: { sea: await load(), seaFailed: false } }, null);
   expect(root.textContent).toContain('Outside the map range');
+});
+
+it('keeps the low-confidence ice-sheet stress test separate from likely sea levels', async () => {
+  images();
+  const sea = await load();
+  expect(iceStress(sea, 2100)).toBe(1.608);
+  expect(iceStress(sea, 2150)).toBe(4.828);
+  expect(iceStress(sea, 2145)).toBeNull();
+  expect(seaLevelAt(sea, 'SSP5-8.5', 2150, sydney).global.high).toBe(1.893);
+  const story = iceStory();
+  story.update(sea);
+  expect(story.root.textContent).toContain('4.83 m');
+  story.update({ ...sea, index: { ...sea.index, curves: [] } });
+  expect(story.root.textContent).toContain('Unavailable');
 });

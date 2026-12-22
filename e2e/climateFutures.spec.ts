@@ -270,9 +270,11 @@ test('explore later sea levels without moving other projections past 2100 @mobil
   const panel = page.getByRole('region', { name: 'Climate futures' });
   const later = panel.locator('.sea-horizon');
   const grid = later.locator('.horizon-grid');
-  await expect(later.locator('summary')).toBeVisible();
+  await expect(later.locator(':scope > summary')).toBeVisible();
   expect(requests).toHaveLength(0);
-  await later.locator('summary').click();
+  await later.locator(':scope > summary').click();
+  await later.getByText('What if ice sheets lose mass faster?').click();
+  await expect(later.locator('.horizon-stress strong')).toHaveText(['0.40 m', '1.61 m', '4.83 m']);
   await expect(grid).toContainText('92 cm (61 to 135)');
   await expect(grid).toContainText('139 cm (96 to 198)');
   expect(requests).toHaveLength(3);
