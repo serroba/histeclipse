@@ -107,6 +107,13 @@
   font-size: 13px;
 }
 
+.why-pages summary {
+  padding: 10px 0;
+  color: var(--ink);
+  font-size: 14px;
+  cursor: pointer;
+}
+
 .why-pages a,
 .why-source-text a {
   color: var(--ink);

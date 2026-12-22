@@ -9,6 +9,7 @@
  * `unstated` until its header says (#1318).
  */
 
+import { astronomicalYear, formatYear } from '../time/year.ts';
 import providers from './scientificProviders.json' with { type: 'json' };
 
 /** A file under `public/data`, by its path from there, with `/` between folders. */
@@ -45,6 +46,8 @@ interface CataloguePart {
   /** What the file is, in a few words and in a sentence: its contract's title and description. */
   readonly title?: string;
   readonly description?: string;
+  /** Time and place, where the header specifies them. */
+  readonly coverage?: string;
   readonly reuse: Reuse;
 }
 
@@ -69,6 +72,19 @@ export interface Catalogue {
   readonly changes: string;
   readonly reuse: Readonly<Record<Reuse, string>>;
   readonly datasets: readonly CatalogueEntry[];
+}
+
+/** Only the fields the Sources panel needs to link to a catalogue row. */
+export function catalogueLinks(catalogue: Catalogue): readonly {
+  readonly id: string;
+  readonly title: string;
+  readonly sources: readonly string[];
+}[] {
+  return catalogue.datasets.flatMap(({ id, parts }) => {
+    const sources = [...new Set(parts.flatMap((part) => part.sources ?? []))];
+    const title = parts.find((part) => part.title !== undefined)?.title ?? id;
+    return sources.length === 0 ? [] : [{ id, title, sources }];
+  });
 }
 
 const ABOUT =
@@ -154,6 +170,39 @@ function texts(value: unknown): string[] | undefined {
   return found.length === 0 ? undefined : found;
 }
 
+/** Read explicit year or month bounds. Some files use first and last for arrays of fossil ages. */
+function timeSpan(top: Readonly<Record<string, unknown>>): string | undefined {
+  const first = top['startYear'] ?? top['first'];
+  const last = top['endYear'] ?? top['last'];
+  const year = (value: number): string => formatYear(astronomicalYear(value));
+  if (
+    typeof first === 'number' &&
+    typeof last === 'number' &&
+    Number.isSafeInteger(first) &&
+    Number.isSafeInteger(last)
+  ) {
+    return `${year(first)} to ${year(last)}`;
+  }
+  const month = /^\d{4}-(?:0[1-9]|1[0-2])$/;
+  if (
+    typeof first === 'string' &&
+    typeof last === 'string' &&
+    month.test(first) &&
+    month.test(last)
+  ) {
+    return `${first} to ${last}`;
+  }
+  const years: unknown = top['years'];
+  if (
+    Array.isArray(years) &&
+    years.length > 0 &&
+    years.every((value: unknown): value is number => Number.isSafeInteger(value))
+  ) {
+    return `${String(years.length)} sampled years from ${year(Math.min(...years))} to ${year(Math.max(...years))}`;
+  }
+  return undefined;
+}
+
 function unitsOf(top: Readonly<Record<string, unknown>>): CataloguePart['units'] {
   const units = top['units'];
   if (isRecord(units)) {
@@ -179,6 +228,9 @@ function partOf(file: string, json: unknown, contract?: ContractRef): CatalogueP
   const licence = joined(stated(json, ['licence', 'license']));
   const source = text(top, 'source');
   const units = unitsOf(top);
+  const coverage = joined(
+    [text(top, 'coverage'), timeSpan(top)].filter((value) => value !== undefined),
+  );
   const sources = texts(top['sources']);
   const accessed = text(top, 'accessed');
   const changes = text(top, 'changes');
@@ -193,6 +245,7 @@ function partOf(file: string, json: unknown, contract?: ContractRef): CatalogueP
     ...(licence === undefined ? {} : { licence }),
     ...(accessed === undefined ? {} : { accessed }),
     ...(changes === undefined ? {} : { changes }),
+    ...(coverage === undefined ? {} : { coverage }),
     ...(units === undefined ? {} : { units }),
     ...(files === undefined ? {} : { files }),
     ...(contract === undefined

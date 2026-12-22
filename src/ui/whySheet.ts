@@ -18,8 +18,11 @@ import {
 import { citedParagraph, citedText } from './citedText';
 import { element } from './dom';
 import { bookIcon, KIND_NAMES } from './icons';
-import { copyFrom, sourceItem, sourceLink, type Content } from './whySources';
+import type * as WhyContent from './whyContent';
+import { copyFrom, sourceItem, sourceLink } from './whySources';
 import './whySheet.css';
+
+type Content = typeof WhyContent;
 
 export interface WhySheet {
   readonly dialog: HTMLDialogElement;
@@ -96,7 +99,7 @@ export function createWhySheet(
   // The list asked for last, drawn once the whys have loaded.
   let onScreen: { readonly list: HTMLElement; readonly ids: readonly WhyId[] } | null = null;
   function load(): Promise<Content> {
-    loading ??= import('../sources/content').then(
+    loading ??= import('./whyContent').then(
       (loaded) => {
         content = loaded;
         if (onScreen !== null) renderList(loaded, onScreen.list, onScreen.ids);
@@ -254,6 +257,7 @@ export function createWhySheet(
     body.replaceChildren(
       section('What you see', citedParagraph(why.what)),
       ...then,
+      ...loaded.datasetLinks([...why.sources, ...(now?.sources ?? [])]),
       ...evidence,
       ...certainty,
       ...('others' in why ? [section('Other views', citedParagraph(why.others))] : []),
@@ -285,19 +289,7 @@ export function createWhySheet(
     const kinds = Object.keys(KIND_NAMES) as SourceKind[];
     const entries = Object.entries(SOURCES) as [SourceId, Source][];
     body.replaceChildren(
-      element(
-        'p',
-        { class: 'why-pages' },
-        element('a', { href: './explore/' }, 'Explore Earth and sky through time'),
-        ' · ',
-        element('a', { href: './library/' }, 'Library'),
-        ' · ',
-        element('a', { href: './references/' }, 'Research references'),
-        ' · ',
-        element('a', { href: './eclipses/' }, 'Eclipse records'),
-        ' · ',
-        element('a', { href: './data/' }, 'Data catalogue'),
-      ),
+      loaded.pages(),
       ...kinds.map((kind) =>
         section(
           `${KIND_NAMES[kind]}s`,
@@ -368,6 +360,8 @@ export function createWhySheet(
         'li',
         { class: 'why-row' },
         element('button', { type: 'button', class: 'why-all' }, 'All sources the site uses'),
+        ' ',
+        element('a', { href: './data/', class: 'why-all' }, 'Data catalogue'),
       ),
     );
     list.querySelector('.why-all')?.addEventListener('click', () => {

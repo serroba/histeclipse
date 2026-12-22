@@ -9,7 +9,7 @@ import { element } from './dom';
 import { KIND_NAMES, kindIcon } from './icons';
 
 /** The whys and the full references, a chunk of their own (#220). */
-export type Content = typeof ContentModule;
+type Content = typeof ContentModule;
 
 /** A source's link, opened beside the site. */
 export function sourceLink(source: Source): HTMLAnchorElement {

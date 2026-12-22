@@ -77,6 +77,8 @@ function row(
               `<p><strong>${escaped(part.title ?? '')}</strong> ${escaped(part.description ?? '')}</p>`,
           )
           .join('');
+  const spans = [...new Set(dataset.parts.flatMap((part) => part.coverage ?? []))];
+  const coverage = spans.length === 0 ? '' : `<p>Coverage: ${escaped(spans.join('; '))}</p>`;
   const ids = [...new Set(dataset.parts.flatMap((part) => part.sources ?? []))];
   const credited = ids
     .map((id) => {
@@ -102,7 +104,7 @@ function row(
   return [
     `<tr id="${escaped(dataset.id)}">`,
     `<th scope="row">${escaped(dataset.id)}</th>`,
-    `<td class="what" data-label="What it is">${what}</td>`,
+    `<td class="what" data-label="What it is">${what}${coverage}</td>`,
     `<td data-label="Sources">${by}</td>`,
     `<td data-label="Licence">${escaped(licences.join('; '))}</td>`,
     `<td class="reuse ${dataset.reuse}" data-label="Reuse">${REUSE_WORDS[dataset.reuse]}</td>`,
@@ -190,7 +192,8 @@ th, td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px
 td p { margin: 0 0 6px; }
 .files { list-style: none; margin: 0; padding: 0; min-width: 13em; }
 .what { min-width: 16em; }
-td a { overflow-wrap: break-word; }
+tr:target { outline: 2px solid var(--open); outline-offset: -2px; scroll-margin-top: 12px; }
+th, td, td a { overflow-wrap: anywhere; }
 .size { white-space: nowrap; }
 .reuse.open { color: var(--open); font-weight: 600; }
 .reuse.source { color: var(--source); font-weight: 600; }
@@ -200,7 +203,7 @@ td a { overflow-wrap: break-word; }
   thead { display: none; }
   table, tbody, tr, th, td { display: block; }
   tr { border-bottom: 1px solid var(--line); padding: 8px 0; }
-  th, td { border: 0; padding: 4px 0; }
+  th, td { border: 0; padding: 4px 8px; }
   .what, .files { min-width: 0; }
   td[data-label]::before { content: attr(data-label); display: block; font-size: 0.75rem; opacity: 0.7; }
 }
