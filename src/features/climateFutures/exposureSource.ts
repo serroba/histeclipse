@@ -1,3 +1,4 @@
+import { populationSource } from './populationSource';
 import { HeatExposureSchema } from '../../data/heatExposure';
 import { SCENARIOS } from '../../data/warmingTypes';
 import { valueAt } from '../../util/arrays';
@@ -56,7 +57,12 @@ export function exposureSource(base: string, fetchJson: Fetch): Exposure {
       coverageMetric: 4,
     },
   );
-  return async (lat, lon) => (lat === 90 ? null : read(lon + 180, lat + 90));
+  const population = populationSource(base, fetchJson);
+  return async (lat, lon) => {
+    if (lat === 90) return null;
+    const sample = await read(lon + 180, lat + 90);
+    return sample && Object.assign(sample, { population: () => population(lat, lon) });
+  };
 }
 
 /** All layers share the same byte planes and periods, with a layer-specific footprint and units. */
