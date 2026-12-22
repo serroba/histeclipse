@@ -108,43 +108,58 @@ function crossings(change: Change) {
   };
 }
 
+function reference(label: string, href: string): HTMLAnchorElement {
+  return element('a', { href, target: '_blank', rel: 'noopener noreferrer' }, label);
+}
+
 function emissions() {
-  const graph = emissionsChart();
+  const graph = emissionsChart('co2Emissions');
+  const concentration = emissionsChart('co2');
+  const forcing = emissionsChart('forcing');
+  const estimate = element('strong');
+  const uncertainty = element('p', { class: 'climate-fine' });
+  const alternative = element('p', { class: 'climate-fine' });
   const value = element('strong');
   const air = element('span');
   const model = element('p');
-  const note = element('p', { class: 'climate-fine' });
-  const source = element(
-    'a',
-    {
-      href: 'https://doi.org/10.5281/zenodo.4589727',
-      target: '_blank',
-      rel: 'noopener noreferrer',
-    },
-    'RCMIP',
-  );
-  const pik = element(
-    'a',
-    {
-      href: 'https://www.pik-potsdam.de/en/institute/departments/climate-economics-and-policy/carbon-clock',
-      target: '_blank',
-      rel: 'noopener noreferrer',
-    },
-    'Potsdam Carbon Clock',
-  );
+
   const root = element(
     'div',
     { class: 'climate-emissions' },
-    element('p', {}, value, ' · ', air),
+    element(
+      'p',
+      { class: 'climate-fine' },
+      'Historical estimates through 2014 lead into five scenarios. The highlighted line follows your selection.',
+    ),
+    element('p', {}, 'Net CO₂ emissions · ', value),
     graph.root,
-    note,
+    element(
+      'p',
+      { class: 'climate-fine' },
+      'After 2020 the lines join decade values. Negative means more CO₂ removed than released.',
+    ),
+    element('p', {}, 'Atmospheric CO₂ · ', air),
+    concentration.root,
+    element('p', {}, 'Effective radiative forcing · ', estimate),
+    forcing.root,
+    uncertainty,
+    alternative,
+    element(
+      'p',
+      { class: 'climate-fine' },
+      'Forcing measures the change in Earth’s energy balance relative to 1750, including natural influences. Positive values favour warming. ',
+      reference('IPCC AR6 Annex III', 'https://doi.org/10.5281/zenodo.5705391'),
+    ),
     element(
       'div',
       { class: 'climate-fine' },
       model,
-      source,
+      reference('RCMIP', 'https://doi.org/10.5281/zenodo.4589727'),
       ' · ',
-      pik,
+      reference(
+        'Potsdam Carbon Clock',
+        'https://www.pik-potsdam.de/en/institute/departments/climate-economics-and-policy/carbon-clock',
+      ),
       ' estimates remaining CO₂ budgets for 1.5°C and 2°C. Budget exhaustion and temperature crossing can occur in different years.',
     ),
   );
@@ -152,11 +167,14 @@ function emissions() {
     root,
     update(data: Pathways, { scenario, year }: ClimateSelection) {
       const point = emissionsAt(data, scenario, year);
-      graph.update(data, scenario, year);
+      graph.update(data, scenario, year, point);
+      concentration.update(data, scenario, year, point);
+      forcing.update(data, scenario, year, point);
+      estimate.textContent = point.forcing.toFixed(2) + ' W/m²';
+      uncertainty.textContent = `IPCC AR6 shading (5th–95th percentiles) · ${point.low.toFixed(2)}–${point.high.toFixed(2)} W/m²`;
+      alternative.textContent = `RCMIP estimate for the same year · ${point.rcmip.toFixed(2)} W/m²`;
       value.textContent = (point.estimated ? '≈ ' : '') + point.annual.toFixed(1) + ' Gt CO₂/yr';
-      air.textContent = String(Math.round(point.co2)) + ' ppm in the air';
-      note.textContent =
-        'Net global emissions. Lines join decade values. Negative means more CO₂ removed than released.';
+      air.textContent = String(Math.round(point.co2)) + ' ppm';
       model.textContent =
         point.model === 'REMIND-MAGPIE'
           ? 'This fossil-intensive path uses the Potsdam Institute’s REMIND–MAgPIE model.'

@@ -122,6 +122,15 @@ test('play an emissions path and share a milestone @mobile', async ({ page }) =>
     'precipitation:4:agreement',
   );
   await expect(panel.locator('.emissions-chart')).toHaveAttribute('aria-label', /SSP5-8.5 in 2085/);
+  await panel.locator('.forcing-chart').scrollIntoViewIfNeeded();
+  await expect(slider).toBeInViewport();
+  await expect(panel.getByRole('combobox')).toBeInViewport();
+  await expect(panel.locator('.concentration-chart')).toHaveAccessibleName(/931 ppm/);
+  await expect(panel.locator('.forcing-chart')).toHaveAccessibleName(
+    /SSP5-8.5 in 2085, 8\.70 W\/m²/,
+  );
+  await expect(panel.locator('.climate-emissions')).toContainText('7.51–9.88 W/m²');
+  await expect(panel.locator('.climate-emissions')).toContainText('8.48 W/m²');
   await expect(page).toHaveURL(/timeline:SSP5-8.5:2085/);
   await page.reload();
   await expect(slider).toHaveValue('2085');
@@ -130,6 +139,9 @@ test('play an emissions path and share a milestone @mobile', async ({ page }) =>
   await expect(page.getByTestId('globe')).toHaveAttribute(
     'data-climate-projection',
     'precipitation:1.5:agreement',
+  );
+  await expect(panel.locator('.forcing-chart')).toHaveAccessibleName(
+    /SSP1-1.9 in 2085, 2\.52 W\/m²/,
   );
   await expect(panel.locator('.climate-crossings button:disabled')).toHaveCount(3);
   await panel.getByRole('button', { name: 'Map', exact: true }).click();

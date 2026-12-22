@@ -14,12 +14,20 @@ describe('emissions and concentrations along each path', () => {
     const paths = await load({ ...json, scenarios: [...json.scenarios].reverse() });
     expect(emissionsAt(paths, 'SSP2-4.5', 2050)).toEqual({
       model: 'MESSAGE-GLOBIOM',
+      forcing: 4.24,
+      low: 3.46,
+      high: 5.02,
+      rcmip: 4.1,
       co2: 506.87,
       annual: 43.46,
       estimated: false,
     });
     expect(emissionsAt(paths, 'SSP1-1.9', 2100)).toEqual({
       model: 'IMAGE',
+      forcing: 2.33,
+      low: 2,
+      high: 2.66,
+      rcmip: 2.26,
       co2: 393.51,
       annual: -13.89,
       estimated: false,
@@ -59,6 +67,19 @@ describe('emissions and concentrations along each path', () => {
     await expect(load(paths)).rejects.toThrow('annual CO₂');
     first.co2Emissions.splice(3, 1);
     await expect(load(paths)).rejects.toThrow('every decade');
+  });
+
+  it('checks the join to history, annual estimates and the order of the bounds', async () => {
+    const paths = await load();
+    const path = paths.scenarios[0];
+    if (!path) throw new Error('No paths');
+    path.forcing[0] = [2015, 2.62, 3.45, 1.81];
+    await expect(load(paths)).rejects.toThrow('IPCC bounds');
+    const missing = await load();
+    missing.scenarios[1]?.forcingRcmip.pop();
+    await expect(load(missing)).rejects.toThrow('annual radiative forcing');
+    missing.history.co2.pop();
+    await expect(load(missing)).rejects.toThrow('history through 2014');
   });
 
   it('rejects out-of-order emissions and refuses to extrapolate beyond the data', async () => {
