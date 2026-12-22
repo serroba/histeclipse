@@ -41,12 +41,15 @@ describe('the layers’ icons on the zoom rail', () => {
     const layers = document.createElement('div');
     const column = railColumn(icons, layers);
     expect(column.root.className).toBe('rail-icons');
-    expect([...column.root.children]).toEqual([...Object.values(icons), layers]);
+    expect([...column.root.querySelectorAll('.rail-icon-stack > *')]).toEqual([
+      ...Object.values(icons),
+      layers,
+    ]);
     expect(column.root.hasAttribute('data-layered')).toBe(false);
     column.setLayered(true);
     expect(column.root.hasAttribute('data-layered')).toBe(true);
     column.setLayered(false);
     expect(column.root.hasAttribute('data-layered')).toBe(false);
-    expect(railColumn(icons, null).root.childElementCount).toBe(4);
+    expect(railColumn(icons, null).root.querySelectorAll('button')).toHaveLength(4);
   });
 });

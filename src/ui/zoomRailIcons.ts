@@ -127,8 +127,9 @@ export function railColumn(
   icons: Readonly<Record<string, HTMLButtonElement>>,
   layers: HTMLElement | null,
 ): { readonly root: HTMLElement; setLayered(layered: boolean): void } {
-  const root = element('div', { class: 'rail-icons' }, ...Object.values(icons));
-  if (layers !== null) root.append(layers);
+  const stack = element('div', { class: 'rail-icon-stack' }, ...Object.values(icons));
+  if (layers !== null) stack.append(layers);
+  const root = element('div', { class: 'rail-icons' }, stack);
   return {
     root,
     setLayered(layered) {

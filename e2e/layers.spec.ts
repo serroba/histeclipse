@@ -405,6 +405,28 @@ test('the Layers panel reads in plain lines, the sources one tap away, and narro
   expect(problems).toEqual([]);
 });
 
+test('scrolling between layer icons moves the list and keeps the globe at the same distance', async ({
+  page,
+}) => {
+  await page.goto('./?t=2026-01-10T12:00&cam=20,0,4.5');
+  await globeRendered(page);
+  const rail = page.locator('.rail-icons');
+  const distance = page.getByTestId('zoom-readout');
+  const before = await distance.innerText();
+  const icons = rail.locator('button:visible');
+  const first = await icons.nth(0).boundingBox();
+  const second = await icons.nth(1).boundingBox();
+  if (first === null || second === null) throw new Error('Missing rail icons');
+  await page.mouse.move(first.x + first.width / 2, (first.y + first.height + second.y) / 2);
+  const scrollTop = () => rail.evaluate((element) => element.scrollTop);
+  await page.mouse.wheel(0, 100);
+  await expect.poll(scrollTop).toBeGreaterThan(0);
+  await expect(distance).toHaveText(before);
+  await page.mouse.wheel(0, -100);
+  await expect.poll(scrollTop).toBe(0);
+  await expect(distance).toHaveText(before);
+});
+
 test('the zoom rail offers the layers the span has data in, a tap turning one on (#1156) @mobile', async ({
   page,
 }) => {
