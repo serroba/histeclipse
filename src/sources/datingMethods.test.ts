@@ -286,3 +286,17 @@ describe('counting and telling the methods', () => {
     expect(card.links).toEqual([]);
   });
 });
+
+it('distinguishes the Rising Star deposit from the tooth and heated flints at Jebel Irhoud (#1499)', () => {
+  const card = aboutMethod('esr');
+  const facts = Object.fromEntries(card.facts);
+  expect(facts['What ticks']).toContain('electrons');
+  expect(facts['What can go wrong']).toContain('uranium');
+  expect(facts['On the globe']).toContain('236,000–335,000');
+  expect(facts['On the globe']).toContain('286 ± 32 thousand');
+  expect(facts['On the globe']).toContain('315,000 ± 34,000');
+  expect(card.links.map(({ href }) => href)).toEqual([
+    'https://doi.org/10.7554/eLife.24231',
+    'https://doi.org/10.1038/nature22335',
+  ]);
+});

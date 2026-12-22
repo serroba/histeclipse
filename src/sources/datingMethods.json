@@ -234,8 +234,40 @@
   "esr": {
     "name": "Electron spin resonance",
     "kind": "clock",
-    "how": "Radiation traps electrons in tooth enamel, and a magnetic resonance measurement counts them without emptying the store. Because buried teeth take up uranium, it is used with uranium-series measurements to model the dose (US-ESR).",
-    "sources": ["dirks2017"]
+    "how": "Tooth enamel records radiation. Electron spin resonance (ESR) reads that record without emptying the traps, so the same sample can be measured again.",
+    "sources": ["dirks2017", "richter2017"],
+    "explainer": {
+      "starts": {
+        "text": "As a tooth forms, its enamel crystals begin to record radiation. After burial the tooth and the surrounding sediment both contribute to the dose.",
+        "source": "dirks2017",
+        "quote": "a tooth acts as a natural dosimeter",
+        "read": "full text"
+      },
+      "ticks": {
+        "text": "Radiation frees electrons. Some get trapped in the crystal. The stronger the radiation, the faster they accumulate.",
+        "source": "dirks2017",
+        "quote": "The number of trapped electrons builds up over time",
+        "read": "full text"
+      },
+      "measured": {
+        "text": "In a magnetic field, trapped electrons absorb microwaves. Researchers compare this signal with those produced by known doses, then work out how long the dose took to build up.",
+        "source": "dirks2017",
+        "quote": "the total accumulated dose and dose rate can provide an age estimate",
+        "read": "full text"
+      },
+      "wrong": {
+        "text": "Water can carry uranium into or out of a buried tooth, changing its dose rate. Combining uranium-series measurements with ESR (US-ESR) helps reconstruct that history.",
+        "source": "dirks2017",
+        "quote": "The U uptake history appears complex and heterogeneous",
+        "read": "full text"
+      },
+      "example": {
+        "text": "At Rising Star Cave, three Homo naledi teeth helped narrow the age of the deposit to 236,000–335,000 years ([Dirks et al. 2017](dirks2017)). At Jebel Irhoud, the tooth estimate overlaps the 315,000 ± 34,000 years from heated flints.",
+        "source": "richter2017",
+        "quote": "286 ± 32 thousand years ago for a tooth from the Irhoud 3 hominin mandible.",
+        "read": "abstract"
+      }
+    }
   },
   "cosmogenic": {
     "name": "Cosmogenic nuclides",

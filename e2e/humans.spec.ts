@@ -452,3 +452,32 @@ test('from the years, one tap on Humans goes to the earliest Homo sapiens', asyn
   });
   expect(problems).toEqual([]);
 });
+
+test('Rising Star and Jebel Irhoud explain tooth dating and return to the same find (#1499)', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  const card = page.getByTestId('marker-card');
+  await page.route(/^https:\/\/(upload|thumb)\.wikimedia\.org\//, (route) =>
+    route.fulfill({ contentType: 'image/png', body: PIXEL }),
+  );
+  for (const [site, camera, evidence] of [
+    ['Rising Star Cave', '-26,28,5', 'three teeth'],
+    ['Jebel Irhoud', '30,-5,3', 'of a tooth'],
+  ] as const) {
+    await test.step('Given ' + site + ', open its tooth record and return', async () => {
+      await page.goto('./?ma=0.3&scale=ice&cam=' + camera + '&layers=humans');
+      await globeRendered(page);
+      await page.locator('.human-site', { hasText: site }).click();
+      await card
+        .getByRole('button', { name: 'How was this dated? Electron spin resonance' })
+        .click();
+      await expect(card).toContainText(evidence);
+      await expect(card).toContainText('286 ± 32 thousand');
+      await expect(card).toContainText('Water can carry uranium');
+      await card.getByRole('button', { name: 'Back to ' + site }).click();
+      await expect(card.getByRole('heading')).toHaveText(site);
+    });
+  }
+  expect(problems).toEqual([]);
+});
