@@ -16,6 +16,7 @@ import type { GalaxyPlace } from './galaxyVolumes';
 import type { Neighbour } from './neighbours';
 import { pictureWeight, type PlacedPicture } from './pictureInSpace';
 import { picturePass, type Shown } from './picturePass';
+import { stellarPass } from './stellarPass';
 import { volumePass } from './volumePass';
 
 /** A picture's pixels, as a canvas gives them. */
@@ -133,6 +134,7 @@ export function galaxyBodies(
 /** Draws the selected object, as a body once one is built and otherwise as its picture; gives
  * how much of it shows, from 0 to 1, for its marker to give way. */
 export interface ShownInView {
+  releaseStellar(): void;
   whirlpoolFrame(): PreparedBody['frame'] | undefined;
   draw(view: Projection, shown: Shown | null, galaxy: Neighbour | undefined): number;
   dispose(): void;
@@ -148,11 +150,37 @@ export function shownInView(
 ): ShownInView {
   const pass = picturePass(host);
   const volume = volumePass(host);
+  const stellar = stellarPass(host, invalidate);
   let frame: PreparedBody['frame'] | undefined;
+  function drawStellar(view: Projection, shown: Shown) {
+    const { dataset } = host.container;
+    const middle = view.project(shown.placed.centre);
+    const weight = pictureWeight((middle?.scale ?? 0) * view.stretch * shown.placed.extentMly, 1);
+    const result = stellar.draw(view, shown.placed, weight);
+    if (result === null) return null;
+    frame = result;
+    if (result === undefined) {
+      delete dataset['bodyVolume'];
+      return pass.draw(view, shown);
+    }
+    pass.draw(view, null);
+    if (weight > 0) dataset['bodyVolume'] = shown.id;
+    else delete dataset['bodyVolume'];
+    return weight;
+  }
   return {
+    releaseStellar() {
+      stellar.dispose();
+      frame = undefined;
+      delete host.container.dataset['bodyVolume'];
+    },
     whirlpoolFrame: () => frame,
     draw(view: Projection, shown: Shown | null, galaxy: Neighbour | undefined): number {
       const { dataset } = host.container;
+      if (shown?.id === 'm51' && galaxy?.id === 'm51') {
+        const displayed = drawStellar(view, shown);
+        if (displayed !== null) return displayed;
+      } else stellar.dispose();
       const bodies =
         shown !== null && 'url' in shown && galaxy !== undefined
           ? bodiesOf(galaxy, shown.url, shown.placed)
@@ -176,6 +204,7 @@ export function shownInView(
       delete host.container.dataset['bodyVolume'];
       pass.dispose();
       volume.dispose();
+      stellar.dispose();
     },
   };
 }

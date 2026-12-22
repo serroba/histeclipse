@@ -174,6 +174,9 @@ function pictureInView(host: LayerHost, invalidate: () => void) {
   const inSpace = picturesOf();
   let shows = 0;
   return {
+    releaseStellar() {
+      pass.releaseStellar();
+    },
     whirlpoolFrame: () => pass.whirlpoolFrame(),
     draw(view: Projection, key: string | null, ageGyr: number): number {
       const galaxy = NEIGHBOURS.find((g) => 'galaxy-' + g.id === key);
@@ -254,10 +257,12 @@ function landmarks(
     const target = neighbourCloseTarget(item);
     const [x, y, z] = frame.axes[1];
     const direction = view === 'face' ? frame.axes[2] : ([-x, -y, -z] as const);
+    const room =
+      view === 'face' && host.container.clientHeight < host.container.clientWidth * 1.35 ? 1.27 : 1;
     const camera =
       view === 'earth'
         ? closeCamera(host.container.clientWidth, target)
-        : cameraAlong(direction, target.standOff * 1e6, IDENTITY);
+        : cameraAlong(direction, room * target.standOff * 1e6, IDENTITY);
     context.camera.setCamera(camera);
   });
   const famous = famousSky(
@@ -297,6 +302,7 @@ export function outerSpace(host: LayerHost, context: SpaceContext, select: Selec
   function hide() {
     if (root.hidden === true) return;
     root.hidden = true;
+    picture.releaseStellar();
     retryUniverse(context.fetchJson);
     delete host.container.dataset['extragalactic'];
     strip.hide();

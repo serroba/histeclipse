@@ -167,6 +167,9 @@ test('zooming to a nearby galaxy turns round its picture in space @mobile', asyn
   // Its picture is some 78,000 light-years across: about 130,000 off.
   await expect.poll(distance).toBeLessThan(5e14);
   await expect(globe).toHaveAttribute('data-body-volume', 'm51', { timeout: 20_000 });
+  // The older fallback also sets data-body-volume. Require the actual prebuilt model.
+  const small = await page.evaluate(() => Math.min(innerWidth, innerHeight) <= 740);
+  await expect(globe).toHaveAttribute('data-stellar-count', small ? '704364' : '2347880');
   const angles = page.getByRole('group', { name: 'Whirlpool views' });
   const latitude = () => Number(params().get('cam')?.split(',')[0]);
   await angles.getByRole('button', { name: 'Edge-on' }).click();
