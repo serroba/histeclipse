@@ -6872,6 +6872,11 @@
     "url": "https://polyhaven.com/a/snow_02",
     "licence": "CC0 1.0"
   },
+  "ponsBranchu2020": {
+    "name": "Pons-Branchu et al. 2020",
+    "kind": "paper",
+    "url": "https://doi.org/10.1016/j.jas.2020.105120"
+  },
   "poole2003": {
     "name": "Poole et al. 2003",
     "kind": "paper",

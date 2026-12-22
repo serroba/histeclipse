@@ -39,6 +39,9 @@ test('the caves growing 64,000 years ago include Hulu, dated by uranium–thoriu
   await test.step('Then the method’s card says how many dates, in the database’s words, and leads back', async () => {
     await expect(card.getByRole('heading')).toHaveText('How was this dated? Uranium-series (U–Th)');
     await expect(card).toContainText(/[\d,]+ uranium–thorium dates in its age models \(SISALv3\)/);
+    const time = card.getByRole('slider', { name: 'Time since the crust formed' });
+    await time.fill('76');
+    await expect(time).toHaveAttribute('aria-valuetext', /76,000 years.*50%/);
     await card.getByRole('button', { name: 'Back to Hulu cave' }).click();
     await expect(card.getByRole('heading')).toHaveText('Hulu cave');
   });
