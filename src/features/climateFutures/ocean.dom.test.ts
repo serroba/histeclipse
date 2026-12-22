@@ -60,3 +60,25 @@ it('leaves failed series and missing years empty', async () => {
     expect(panel.root.textContent).toContain('Unavailable');
   });
 });
+it('separates the late-century window from cumulative heat gain in 2100', () => {
+  const jump = vi.fn();
+  const { root, update } = oceanPlan(jump);
+  root.open = true;
+  const data = root.querySelector('section');
+  update({ year: 2080, scenario: 'SSP1-1.9' }, null);
+  expect(data?.textContent).not.toContain('Surface warming');
+  data?.querySelector('button')?.click();
+  expect(jump).toHaveBeenCalledWith(2090);
+  update({ year: 2081, scenario: 'SSP1-1.9' }, 'SSP2-4.5');
+  expect(data?.textContent).toContain('Unavailable');
+  expect(data?.textContent).toContain('+1.51 (1.02–2.19)');
+  expect(data?.textContent).not.toContain('Heat gain · likely');
+  update({ year: 2100, scenario: 'SSP1-2.6' }, 'SSP5-8.5');
+  expect(data?.textContent).toContain('4× (2–9×)');
+  expect(data?.textContent).toContain('−11.2 ± 7.7');
+  expect(data?.textContent).toContain('4–8×');
+  expect(data?.textContent).toContain('3–34 cm');
+  expect(data?.textContent).toContain('1–10 cm');
+  update({ year: 2040, scenario: 'SSP3-7.0' }, null);
+  expect(data?.textContent).not.toContain('−11.2');
+});
