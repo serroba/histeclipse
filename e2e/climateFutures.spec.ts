@@ -836,6 +836,17 @@ test('compare Amazon feedbacks and return to the same pinned timeline @mobile', 
   await expect(forest.getByText('up to 0.2°C')).toBeVisible();
   await forest.getByRole('button', { name: 'Regional rainfall' }).click();
   await expect(forest.getByText(/fell 8–11%/)).toBeVisible();
+  await forest.getByRole('button', { name: '2050' }).click();
+  await expect(forest.getByText(/10–47%/)).toBeVisible();
+  await forest.getByRole('button', { name: '2090–2099' }).click();
+  await expect(forest.getByText('4.9°C', { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/loc=-3.*timeline:SSP2-4.5:2090:SSP5-8.5/);
+  await page.getByRole('slider', { name: 'Scenario year' }).fill('2070');
+  await expect(forest.getByText('4.9°C', { exact: true })).toBeHidden();
+  await expect(forest.getByRole('button', { name: 'Regional rainfall' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await forest.locator('summary').click();
   await expect(forest.getByText(/fell 8–11%/)).toBeHidden();
   await expect(page).toHaveURL(/loc=-3.*timeline:SSP2-4.5:2070:SSP5-8.5/);

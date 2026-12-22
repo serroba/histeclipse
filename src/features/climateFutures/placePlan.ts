@@ -95,6 +95,7 @@ export function placePlan(
     gaugePlan(jump),
     oceanPlan(jump),
     firePanel(jump),
+    amazon(jump),
   ];
   const storms = stormPlan(jump);
   const sea = seaOutlook(jump);
@@ -122,7 +123,6 @@ export function placePlan(
     note,
     ...comparisons.map((panel) => panel.root),
     permafrost(),
-    amazon(),
     storms.root,
     single,
     compare.root,

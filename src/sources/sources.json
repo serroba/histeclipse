@@ -8964,6 +8964,12 @@
     "url": "https://doi.org/10.5194/esd-15-41-2024",
     "licence": "CC BY 4.0"
   },
+  "wunderling2026Amazon": {
+    "name": "Wunderling et al. 2026 (deforestation and Amazon stability)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41586-026-10456-0",
+    "licence": "CC BY 4.0"
+  },
   "xing2016": {
     "name": "Xing et al. 2016",
     "kind": "paper",

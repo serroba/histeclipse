@@ -3,7 +3,7 @@ import { it, expect } from 'vitest';
 import { amazon } from './amazon';
 
 it('keeps global dieback estimates separate from observed rainfall and its attribution', () => {
-  const panel = amazon();
+  const { root: panel } = amazon(() => undefined);
   const [heat, rain] = panel.querySelectorAll('button');
   const links = () => [...panel.querySelectorAll('a')].map((a) => a.href);
   expect(heat?.getAttribute('aria-pressed')).toBe('true');
