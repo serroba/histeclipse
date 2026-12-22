@@ -4,5 +4,13 @@
   "sources": ["lee2021", "ar6Ch4Data", "naturalEarth"],
   "how": "The IPCC combined climate model simulations across emissions pathways. For each warming level it averaged the changes over 20 years around the time each simulation reaches that level. The maps show the mean across those simulations. The site samples the nearest point on a 1° grid and draws present-day country outlines from Natural Earth for orientation. The colours represent broad regional patterns and cannot resolve individual streets.",
   "others": "Where fewer than 66% of models find a change larger than natural variability, the signal is weak. Where at least 66% find such a change but fewer than 80% agree on its direction, the signals conflict. Elsewhere the change is robust by this test. Agreement on a direction still allows a wide range of sizes. See [IPCC AR6, Chapter 4, Figures 4.31 and 4.32](lee2021).",
-  "reading": ["ar6Spm", "ar6Spm8", "ar6Atlas", "worldBankHeat", "quilcaille2023", "hermans2023"]
+  "reading": [
+    "ar6Spm",
+    "ar6Spm8",
+    "ar6Atlas",
+    "worldBankHeat",
+    "quilcaille2023",
+    "hermans2023",
+    "gosling2026"
+  ]
 }

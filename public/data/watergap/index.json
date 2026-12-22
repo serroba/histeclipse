@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    "gosling2026"
+  ],
+  "credit": "Gosling and colleagues (2026). ISIMIP3b Simulation Data from the Global Water Sector v1.10, ISIMIP Repository, doi:10.48364/ISIMIP.230418.10. WaterGAP2-2e with GFDL-ESM4 W5E5. CC BY 4.0 https://creativecommons.org/licenses/by/4.0/",
+  "source": "https://doi.org/10.48364/ISIMIP.230418.10",
+  "licence": "CC BY 4.0",
+  "accessed": "2026-12-22",
+  "changes": "One native 0.5 degree cell every degree from 89.25 N, 179.75 W. Tiles of 20 by 20 samples, row-column.bin from north west. Inflate zlib. Combine low then high byte planes as uint16. 65535 missing, otherwise sinh((code-32767)/1000) except raw counts. First 260 fields in historical then scenario/start order, then season and metric. Mean flow and soil water weighted by days, runoff and recharge totals averaged over 20 years, no leap days. December grouped with January and February within the window. Then historical 90th percentile of annual peak daily means, then mean annual peak and count of years exceeding that historical threshold for historical then scenario/peak start order. Linear quantile interpolation. No counts for nonpositive thresholds. Within each field latitude runs southward and longitude eastward fastest.",
+  "model": "WaterGAP2-2e / GFDL-ESM4 / W5E5",
+  "experiment": "histsoc / 2015soc-from-histsoc",
+  "baseline": "1995–2014",
+  "scenarios": [
+    "SSP1-2.6",
+    "SSP3-7.0",
+    "SSP5-8.5"
+  ],
+  "starts": [
+    2021,
+    2041,
+    2061,
+    2081
+  ],
+  "peakStarts": [
+    2041,
+    2081
+  ],
+  "seasons": [
+    "Annual",
+    "Dec–Feb",
+    "Mar–May",
+    "Jun–Aug",
+    "Sep–Nov"
+  ],
+  "metrics": [
+    "dis",
+    "qtot",
+    "soilmoist",
+    "qr"
+  ],
+  "units": {
+    "dis": "m³/s",
+    "qtot": "mm",
+    "soilmoist": "mm",
+    "qr": "mm",
+    "peak": "m³/s",
+    "count": "years"
+  }
+}

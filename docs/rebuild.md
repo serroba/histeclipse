@@ -196,4 +196,5 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 - `public/data/rain-extremes`: by the site, with `data-pipeline/.venv/bin/python scripts/rain_extremes.py` from the repository root after `uv sync --locked` in `data-pipeline`
 - `public/data/telescopes.json`: by hand
 - `public/data/warming-series.json`: by the site, from the five pinned IPCC Figure SPM.8a files with `python3 scripts/warming_series.py`
+- `public/data/watergap`: by the site, with `data-pipeline/.venv/bin/python scripts/watergap.py` from the repository root after `uv sync --locked` in `data-pipeline`
 - `public/data/world-fossils`: by the site, refreshed manually with `python3 scripts/fossil_catalogues.py` from the repository root using api.gbif.org without an account and the Life museum gallery. See [collection coverage](australian-museums.md#world-collections-and-the-gobi).

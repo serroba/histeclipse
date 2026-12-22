@@ -1,3 +1,4 @@
+import type { InlandSource } from './inlandSource';
 import type { Gauges } from './gauges';
 import type { FireSource } from './fireOutlook';
 import type { DeficitSource } from './deficits';
@@ -30,6 +31,7 @@ import './panel.css';
 export interface ClimateView {
   readonly fields: LocalFields;
   readonly regions?: Regions;
+  readonly inland?: InlandSource;
   readonly gauges?: Gauges;
   readonly exposure?: Exposure;
   readonly rainfall?: Exposure;

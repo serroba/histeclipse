@@ -22,6 +22,7 @@ import { RainDeficitsSchema } from './data/rainDeficits';
 import { RainExtremesSchema } from './data/rainExtremes';
 import { FireWeatherSchema } from './data/fireWeather';
 import { CoastGaugesSchema } from './data/coastGauges';
+import { WatergapSchema } from './data/watergap';
 import { HottestDaySchema } from './data/hottestDay';
 import { WarmingSeriesSchema } from './data/warmingSeries';
 import { toJsonSchema } from '@valibot/to-json-schema';
@@ -1257,6 +1258,14 @@ const CONTRACTS: readonly Contract[] = [
       'Projected median sea-level change and frequency of crossing the historical 100-year still water level for 2050 and 2100 at individual gauge records.',
     schema: CoastGaugesSchema,
     files: ['coast-gauges/index.json'],
+  },
+  {
+    id: 'watergap',
+    title: 'WaterGAP river and land water projections',
+    description:
+      'Seasonal flow, runoff, soil moisture and recharge plus annual river peaks and historical threshold exceedances in one ISIMIP3b model pairing.',
+    schema: WatergapSchema,
+    files: ['watergap/index.json'],
   },
   {
     id: 'hottest-day',
