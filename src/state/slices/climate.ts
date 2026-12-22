@@ -7,7 +7,7 @@ import {
 } from '../../data/warmingTypes';
 import { oneOf, type Param } from '../slice';
 
-const PAGES = ['map', 'when', 'timeline', 'amoc'] as const;
+const PAGES = ['map', 'when', 'timeline', 'coasts', 'amoc'] as const;
 
 /** A single global warming level, the field on the globe and whether to hatch its weak signals. */
 export interface ClimateSelection {

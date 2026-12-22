@@ -48,7 +48,7 @@ export const UNTESTED = [
   'src/features/shell/input.ts',
   'src/features/shower/airShower.ts',
   'src/features/shower/body.ts',
-  'src/features/shower/elevationImage.ts',
+  'src/data/elevationImage.ts',
   'src/features/shower/leafScene.ts',
   'src/features/shower/reactionDiagram.ts',
   'src/features/shower/showerStage.ts',

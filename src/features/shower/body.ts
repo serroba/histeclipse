@@ -21,7 +21,7 @@ import type { AirShower } from './airShower';
 import type { LeafScene } from './leafScene';
 import type { SunCore } from './sunCore';
 import { element } from '../../ui/dom';
-import { loadElevationGrid } from './elevationImage';
+import { loadElevationGrid } from '../../data/elevationImage';
 import { createShowerStage } from './showerStage';
 import { errorMessage } from '../../util/errors';
 import type { PartContext } from '../part';

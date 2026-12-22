@@ -1,3 +1,5 @@
+import { coasts } from './coasts';
+import type { ElevationGrid } from '../../data/landSea';
 import type { InlandSource } from './inlandSource';
 import type { Gauges } from './gauges';
 import type { FireSource } from './fireOutlook';
@@ -30,6 +32,8 @@ import './panel.css';
 
 export interface ClimateView {
   readonly fields: LocalFields;
+  readonly shelf?: ElevationGrid | null;
+  readonly coastFailed?: boolean;
   readonly regions?: Regions;
   readonly inland?: InlandSource;
   readonly gauges?: Gauges;
@@ -187,8 +191,14 @@ function comparison(change: Change, clearPlace: () => void) {
 
 function pages(change: Change) {
   let current: ClimateView | null = null;
-  const labels = { map: 'Map', when: 'When?', timeline: 'Timeline', amoc: 'AMOC' };
-  const items = (['map', 'when', 'timeline', 'amoc'] as const).map((page) => ({
+  const labels = {
+    map: 'Map',
+    when: 'When?',
+    timeline: 'Timeline',
+    coasts: 'Coasts',
+    amoc: 'AMOC',
+  };
+  const items = (['map', 'when', 'timeline', 'coasts', 'amoc'] as const).map((page) => ({
     page,
     pick: button(labels[page], () => {
       // Carry the displayed milestone into the local readout or the other scenarios.
@@ -317,6 +327,7 @@ export function climatePanel(
     const key = agreementKey();
     const nav = pages(change);
     const amoc = amocOutlook();
+    const coast = coasts(host);
     const projections = forecasts(change, clearPlace);
     const options = agreementControls(agreement, showSources);
     const root = element(
@@ -330,11 +341,13 @@ export function climatePanel(
       ...projections.nodes,
       options,
       amoc,
+      coast.root,
       key,
     );
     joinGlobePanels(host.container, root, 0);
     return {
       update(view) {
+        coast.update(view);
         root.hidden = view === null;
         if (view === null) {
           projections.stop();
@@ -345,7 +358,7 @@ export function climatePanel(
         if (root.dataset['page'] !== page) root.scrollTop = 0;
         root.dataset['page'] = page;
         amoc.hidden = page !== 'amoc';
-        options.hidden = page === 'amoc' || page === 'timeline';
+        options.hidden = page === 'coasts' || page === 'amoc' || page === 'timeline';
         compare.root.hidden = options.hidden;
         fields.update(view.selection);
         projections.update(view);
@@ -354,6 +367,7 @@ export function climatePanel(
         key.hidden = !agreement.checked || page !== 'map';
       },
       dispose() {
+        coast.update(null);
         projections.stop();
         root.remove();
       },
