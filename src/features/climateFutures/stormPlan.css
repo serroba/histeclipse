@@ -20,3 +20,16 @@
 .storm-plan button {
   min-height: 30px;
 }
+.cyclone-context,
+.global-cyclones {
+  font-size: 12px;
+  line-height: 1.4;
+}
+.cyclone-context p,
+.global-cyclones p {
+  margin-block: 5px;
+}
+.storm-plan .global-cyclones summary {
+  color: var(--accent);
+  padding-block: 6px;
+}

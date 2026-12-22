@@ -5,7 +5,12 @@ import { regionalSource } from './regionalSource';
 import { regionalWinds } from './winds';
 import { stormPlan } from './stormPlan';
 
-const view = { year: 2050, scenario: 'SSP2-4.5' as const, point: { latitude: 40, longitude: -4 } };
+const view = {
+  level: 2 as const,
+  year: 2050,
+  scenario: 'SSP2-4.5' as const,
+  point: { latitude: 40, longitude: -4 },
+};
 function open(root: HTMLDetailsElement) {
   root.open = true;
   root.dispatchEvent(new Event('toggle'));
@@ -31,7 +36,7 @@ it('follows the pin and keeps the assessment fixed across unsupported periods an
   const regions = regionalSource('/', fetchJson);
   update(view, null);
   expect(root.hidden).toBe(true);
-  update({ ...view, regions }, 'SSP5-8.5');
+  update({ ...view, regions }, { scenario: 'SSP5-8.5', level: 2 });
   expect(fetchJson).not.toHaveBeenCalled();
   open(root);
   await vi.waitFor(() => {
@@ -39,7 +44,10 @@ it('follows the pin and keeps the assessment fixed across unsupported periods an
   });
   expect(root.textContent).toContain('Fewer but more intense');
   expect(root.textContent).toContain('1995–2014');
-  update({ ...view, regions, year: 2100, scenario: 'SSP1-1.9' }, 'SSP1-2.6');
+  update(
+    { ...view, regions, year: 2100, scenario: 'SSP1-1.9' },
+    { scenario: 'SSP1-2.6', level: 1.5 },
+  );
   expect(root.textContent).toContain('unavailable for SSP1-1.9 and SSP1-2.6');
   root.querySelector('button')?.click();
   expect(jump).toHaveBeenCalledWith(2050);
