@@ -894,4 +894,18 @@ test('compare coral loss without moving the pin or timeline @mobile', async ({ p
   await reef.getByText('How certain are the percentages?').click();
   await expect(reef.getByText('Corrected reef label')).toBeVisible();
   await expect(page).toHaveURL(/loc=-18.*timeline:SSP2-4.5:2050:SSP5-8.5/);
+  await expect(reef.getByText('Surface pH · 2050')).toBeVisible();
+  await expect(reef.locator('.ocean-values strong')).toHaveText(['7.964', '7.931']);
+  await reef.getByRole('button', { name: 'Compare warming in 2081–2100' }).click();
+  await expect(reef.locator('.ocean-values strong')).toHaveText([
+    '7.896',
+    '7.707',
+    '+1.51 (1.02–2.19)',
+    '+2.89 (2.01–4.07)',
+  ]);
+  await expect(reef.getByText('More than 99% further decline')).toBeVisible();
+  await expect(page).toHaveURL(/loc=-18.*timeline:SSP2-4.5:2090:SSP5-8.5/);
+  await reef.getByRole('button', { name: 'Back to 2050' }).click();
+  await expect(reef.getByText('Surface pH · 2050')).toBeVisible();
+  await expect(reef.locator('.ocean-values strong')).toHaveText(['7.964', '7.931']);
 });

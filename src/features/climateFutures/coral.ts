@@ -52,7 +52,7 @@ function reefLoss() {
   );
 }
 
-export function coral(): HTMLDetailsElement {
+export function coral(...ocean: HTMLElement[]): HTMLDetailsElement {
   return element(
     'details',
     { class: 'plan-metric coral' },
@@ -64,6 +64,7 @@ export function coral(): HTMLDetailsElement {
       element('b', {}, 'Bleaching. '),
       'During a marine heatwave, corals can lose the algae that give them colour and food. They may recover as the water cools. Repeated heat can kill them before the reef rebuilds.',
     ),
+    ...ocean,
     element(
       'p',
       {},

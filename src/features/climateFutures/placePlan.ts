@@ -1,4 +1,4 @@
-import { coral } from './coral';
+import { coralOcean } from './coralOcean';
 import { borealFire } from './borealFire';
 import { boreal } from './boreal';
 import { amazon } from './amazon';
@@ -120,6 +120,7 @@ export function placePlan(
     oceanPlan(jump),
     fire,
     amazon(jump),
+    coralOcean(jump),
   ];
   const storms = stormPlan(jump);
   const sea = seaOutlook(jump);
@@ -143,7 +144,6 @@ export function placePlan(
     heading.root,
     note,
     ...comparisons.map((panel) => panel.root),
-    coral(),
     forest,
     ground,
     storms.root,
