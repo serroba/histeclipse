@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import { Matrix4, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
+import { shownInView } from './galaxyVolumeView';
+import { NEIGHBOURS } from './neighbours';
 import { placePicture } from './pictureInSpace';
 import { stellarPass } from './stellarPass';
 
@@ -22,7 +24,13 @@ function setup() {
   const context = vi
     .spyOn(canvas, 'getContext')
     .mockReturnValue({ getExtension: () => ({}) } as unknown as WebGL2RenderingContext);
-  const host = { container, drawOver: vi.fn(), renderToTexture: vi.fn() };
+  const host = {
+    container,
+    drawOver: vi.fn(),
+    renderToTexture: vi.fn(),
+    requestRender: vi.fn(),
+    maxAnisotropy: 1,
+  };
   const view = {
     width: 390,
     height: 844,
@@ -33,18 +41,19 @@ function setup() {
     eye: new Vector3(0, 0, 1),
     project: () => ({ x: 0, y: 0, scale: 100 }),
   };
-  const worker = Object.assign(new EventTarget(), { postMessage: vi.fn(), terminate: vi.fn() });
+  const worker = Object.assign(new EventTarget(), {
+    onerror: vi.fn(),
+    postMessage: vi.fn(),
+    terminate: vi.fn(),
+  });
   vi.stubGlobal(
     'Worker',
     vi.fn(function () {
       return worker;
     }),
   );
-  const locate = vi.fn((phone: boolean) =>
-    phone ? { field: 'base', stars: 'bright' } : { field: 'base', stars: 'bright', deep: 'deep' },
-  );
   const invalidate = vi.fn();
-  const pass = stellarPass(host, invalidate, locate);
+  const pass = stellarPass(host, invalidate);
   const draw = (weight = 1) => pass.draw(view, placed, weight);
   const send = (data: unknown) => worker.dispatchEvent(new MessageEvent('message', { data }));
   return { pass, draw, host, worker, send, invalidate, context, view };
@@ -53,7 +62,10 @@ function setup() {
 it('renders each level when available and reuses the light and dust textures while still', () => {
   const { pass, draw, host, worker, send, view } = setup();
   expect(draw()).toBeUndefined();
-  expect(worker.postMessage).toHaveBeenCalledWith({ field: 'base', stars: 'bright' });
+  expect(worker.postMessage).toHaveBeenCalledWith({
+    field: new URL('./m51/field.bin', import.meta.url).href,
+    stars: new URL('./m51/stars.bin', import.meta.url).href,
+  });
   send({ field });
   draw(0);
   expect(host.renderToTexture).not.toHaveBeenCalled();
@@ -78,7 +90,11 @@ it('keeps the field if desktop detail fails but falls back if the base failed', 
   const { pass, draw, view, worker, send } = setup();
   view.width = 1200;
   draw();
-  expect(worker.postMessage).toHaveBeenCalledWith({ field: 'base', stars: 'bright', deep: 'deep' });
+  expect(worker.postMessage).toHaveBeenCalledWith({
+    field: new URL('./m51/field.bin', import.meta.url).href,
+    stars: new URL('./m51/stars.bin', import.meta.url).href,
+    deep: new URL('./m51/deep.bin', import.meta.url).href,
+  });
   send({ field });
   send({ failed: true });
   expect(draw()?.axes).toHaveLength(3);
@@ -98,4 +114,37 @@ it('ignores late messages after leaving and handles unavailable WebGL', () => {
   context.mockReturnValue(null);
   expect(draw()).toBeNull();
   pass.dispose();
+});
+
+it('switches from the image to the model, then releases it on leaving M51', () => {
+  const { host, view, send } = setup();
+  const legacy = vi.fn(() => null);
+  const shown = shownInView(host, vi.fn(), legacy);
+  const selection = { id: 'm51', placed, url: '/m51.webp' };
+  const galaxy = NEIGHBOURS.find((g) => g.id === 'm51');
+  const near = { ...view, project: () => ({ x: 195, y: 422, scale: 1e5 }) };
+  const hidden = { ...view, project: () => null };
+  expect(shown.draw(hidden, selection, galaxy)).toBe(0);
+  expect(shown.whirlpoolFrame()).toBeUndefined();
+  send({ field });
+  expect(shown.draw(near, selection, galaxy)).toBe(1);
+  expect(shown.whirlpoolFrame()?.axes).toHaveLength(3);
+  expect(host.container.dataset['bodyVolume']).toBe('m51');
+  expect(shown.draw(hidden, selection, galaxy)).toBe(0);
+  expect(host.container.dataset['bodyVolume']).toBeUndefined();
+  expect(legacy).not.toHaveBeenCalled();
+  shown.releaseStellar();
+  expect(shown.whirlpoolFrame()).toBeUndefined();
+  expect(host.container.dataset['stellarCount']).toBeUndefined();
+  shown.dispose();
+});
+
+it('falls back after a worker crash and ignores its late errors', () => {
+  const { worker, draw, pass, invalidate } = setup();
+  draw();
+  worker.onerror();
+  expect(draw()).toBeNull();
+  pass.dispose();
+  worker.onerror();
+  expect(invalidate).toHaveBeenCalledOnce();
 });

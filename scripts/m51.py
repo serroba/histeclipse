@@ -2,9 +2,9 @@
 # requires-python = ">=3.12"
 # dependencies = ["numpy==2.5.5", "pillow==13.0.0"]
 # ///
-"""Build the local M51 preview from the repository's credited Hubble mosaic.
+"""Rebuild the M51 rendering assets from the repository's credited Hubble mosaic.
 
-uv run scripts/m51.py before starting Vite. No network data, no browser fitting.
+Run uv run scripts/m51.py after a model change. No network data, no browser fitting.
 These are light tracers. Only the locations and colours on the sky are observed.
 The depths, allocation of overlapping light and subpixel clusters are illustrative.
 """
@@ -17,7 +17,7 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / ".cache/m51-model"
+OUT = ROOT / "src/features/milkyWay/m51"
 # nearbyPictures.ts (heic0506a), neighbours.ts and galaxyVolumes.ts (WHIRLPOOL).
 KPC = 8580 * np.deg2rad(573.7 / 3600) / 1280
 PRIMARY = (498, 429)

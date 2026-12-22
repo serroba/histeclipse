@@ -36,22 +36,12 @@ interface Response {
   failed?: boolean;
 }
 
-// Local builds without the optional offline product retain the existing worker model.
-const files = import.meta.glob('/.cache/m51-model/*.bin', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-});
-function resources(phone: boolean): StellarRequest | null {
-  function url(name: string) {
-    const path = files['/.cache/m51-model/' + name + '.bin'];
-    return typeof path === 'string' ? new URL(path, document.baseURI).href : undefined;
-  }
-  const field = url('field'),
-    stars = url('stars'),
-    deep = url('deep');
-  if (field === undefined || stars === undefined) return null;
-  return !phone && deep !== undefined ? { field, stars, deep } : { field, stars };
+// Only the URLs enter the JS bundle. The worker fetches the selected levels on demand.
+function resources(phone: boolean): StellarRequest {
+  const field = new URL('./m51/field.bin', import.meta.url).href;
+  const stars = new URL('./m51/stars.bin', import.meta.url).href;
+  if (phone) return { field, stars };
+  return { field, stars, deep: new URL('./m51/deep.bin', import.meta.url).href };
 }
 
 const blending = {
@@ -217,14 +207,13 @@ interface StellarPass {
   ): ReturnType<typeof discFrame> | null | undefined;
   dispose(): void;
 }
-export function stellarPass(host: Host, invalidate: () => void, locate = resources): StellarPass {
+export function stellarPass(host: Host, invalidate: () => void): StellarPass {
   let worker: Worker | undefined;
   let renderer: ReturnType<typeof painter> | undefined;
   let failed = false;
   const dataset = host.container.dataset;
   function load(view: Projection) {
-    const request = locate(Math.min(view.width, view.height) <= 740);
-    if (!request || typeof Worker === 'undefined') return false;
+    if (typeof Worker === 'undefined') return false;
     const gl = host.container.querySelector('canvas')?.getContext('webgl2');
     if (
       !gl?.getExtension('EXT_color_buffer_float') &&
@@ -251,7 +240,7 @@ export function stellarPass(host: Host, invalidate: () => void, locate = resourc
       finish();
       invalidate();
     };
-    worker.postMessage(request);
+    worker.postMessage(resources(Math.min(view.width, view.height) <= 740));
     return true;
   }
   function finish() {
