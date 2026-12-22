@@ -61,3 +61,27 @@ holds direct human forcing such as land use and reservoir infrastructure at 2015
 conditions after a changing historical period. Weather-sensitive water use can still
 vary. Demand growth, new dams, operating decisions and future withdrawals require
 separate assumptions. These supply indicators alone cannot establish water stress.
+
+## Reproducing the WaterGAP comparison
+
+Run `data-pipeline/.venv/bin/python scripts/watergap.py` from the repository root.
+The builder checks 31 ISIMIP SHA-512 digests in `scripts/watergap.sha512`. Allow about
+18 GB for the ignored input cache. Run the numerical tests with
+`data-pipeline/.venv/bin/python -m pytest scripts/test_watergap.py`.
+
+Use the GFDL-ESM4 / WaterGAP2-2e pairing above, output release 20231122 in v1.10.
+Each 1° step samples a 0.5° model cell. Coordinates identify the sample. A neighbouring
+tributary might be closer to the pin. Do not add discharge across neighbouring cells,
+since they can carry the same upstream water.
+
+For each 20-year window starting in 2021, 2041, 2061 or 2081, average monthly
+discharge and soil storage with day weights on the model's 365-day calendar.
+Integrate runoff and recharge rates over the selected months. December–February
+includes all three months inside the window, without borrowing a year from outside.
+
+For 2041–2060 and 2081–2100, compare each year's largest daily mean discharge
+with the 90th percentile of the 20 historical annual maxima for 1995–2014.
+Interpolate linearly between the two adjacent ordered observations at rank
+1 + 0.90 × 19. Count strictly larger peaks before rounding. A nonpositive threshold
+or any missing year prevents a comparison. The nominal 10-year event describes
+the reference sample. Short records and tied values limit that interpretation.
