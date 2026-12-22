@@ -1,3 +1,4 @@
+import { frozenLand } from './frozenLand';
 import { oceanChanges, report } from './oceanChanges';
 import { element } from '../../ui/dom';
 import type { ScenarioId } from '../../data/warmingTypes';
@@ -5,7 +6,7 @@ import type { PlaceView } from './readings';
 
 import type oceanSeries from './oceanSeries.json';
 type Series = typeof oceanSeries;
-type View = Pick<PlaceView, 'year' | 'scenario'>;
+type View = Pick<PlaceView, 'year' | 'scenario' | 'regions'> & Partial<Pick<PlaceView, 'point'>>;
 
 function reading(row: number[] | undefined) {
   const [mean, low, high] = row ?? [];
@@ -45,6 +46,7 @@ export function oceanPlan(
   root: HTMLDetailsElement;
   update: (view: View, other: ScenarioId | null) => void;
 } {
+  const land = frozenLand(jump);
   const changes = oceanChanges(jump);
   const body = element('div');
   const last = element('button', { type: 'button' }, 'See 2099');
@@ -54,7 +56,7 @@ export function oceanPlan(
   const root = element(
     'details',
     { class: 'ocean-plan plan-metric' },
-    element('summary', {}, 'Ocean and ice'),
+    element('summary', {}, 'Ocean, snow and ice'),
     element(
       'p',
       {},
@@ -72,6 +74,7 @@ export function oceanPlan(
       'IPCC AR6 SPM.8b–c · Fyfe and colleagues · CC BY 4.0',
     ),
     changes.root,
+    land.root,
   );
   let view: View | undefined;
   let paths: ScenarioId[] = [];
@@ -80,6 +83,7 @@ export function oceanPlan(
   function render() {
     if (!root.open || !view) return;
     changes.update(view.year, paths);
+    land.update(view);
     last.hidden = view.year !== 2100;
     if (!last.hidden) {
       body.textContent = 'Sea ice and pH unavailable in 2100. The series end in 2099.';

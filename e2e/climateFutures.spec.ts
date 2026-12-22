@@ -705,7 +705,7 @@ test('compare Arctic ice and global surface pH without extending the series @mob
   const panel = page.locator('.ocean-plan');
   await expect(panel).toBeVisible();
   expect(urls).toHaveLength(0);
-  await panel.locator('summary').click();
+  await panel.locator('summary').first().click();
   await expect(panel.locator('.regional-grid strong')).toHaveText([
     '1.617',
     '7.964',
@@ -723,4 +723,26 @@ test('compare Arctic ice and global surface pH without extending the series @mob
   ]);
   await expect(page).toHaveURL(/loc=82.*timeline:SSP2-4.5:2099:SSP5-8.5/);
   expect(urls).toHaveLength(1);
+});
+
+test('keep snow and glacier studies distinct from the pinned scenarios @mobile', async ({
+  page,
+}) => {
+  await page.goto(
+    './?layers=futures&cam=48,9,4&loc=48,9&climate=2:temperature:agreement:timeline:SSP1-2.6:2050:SSP5-8.5',
+  );
+  const panel = page.locator('.ocean-plan');
+  await panel.locator('summary').first().click();
+  const land = panel.locator('.frozen-land');
+  await expect(land).toContainText('5–10% vs 1986–2005');
+  await land.getByRole('button', { name: 'Ice and snow · 2100' }).click();
+  await expect(panel.getByRole('button', { name: 'See 2081–2100' })).toBeHidden();
+  await expect(land).toContainText('European Alps');
+  await expect(land).toContainText('RCP8.5');
+  await expect(land).toContainText('69 ± 20%');
+  await expect(panel).toContainText('3–34 cm');
+  await expect(page).toHaveURL(/loc=48.*timeline:SSP1-2.6:2100:SSP5-8.5/);
+  await land.getByRole('button', { name: 'Snow · 2031–2050' }).click();
+  await expect(land).not.toContainText('69 ± 20%');
+  await expect(panel).not.toContainText('3–34 cm');
 });
