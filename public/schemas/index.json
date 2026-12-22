@@ -339,6 +339,14 @@
       ]
     },
     {
+      "id": "fire-weather",
+      "title": "Extreme fire weather and season length",
+      "schema": "fire-weather.schema.json",
+      "files": [
+        "fire-weather/index.json"
+      ]
+    },
+    {
       "id": "first-animals",
       "title": "Places of the first animals’ finds",
       "schema": "first-animals.schema.json",

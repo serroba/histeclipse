@@ -6909,6 +6909,12 @@
     "url": "https://doi.org/10.1038/s42003-022-04162-6",
     "licence": "CC BY 4.0"
   },
+  "quilcaille2023": {
+    "name": "Quilcaille and colleagues · Canadian Fire Weather Index for CMIP6",
+    "kind": "dataset",
+    "url": "https://doi.org/10.3929/ethz-b-000583391",
+    "licence": "CC BY 4.0"
+  },
   "qvarnstrom2018": {
     "name": "Qvarnström et al. 2018",
     "kind": "paper",

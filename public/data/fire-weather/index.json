@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    "quilcaille2023",
+    "worldBankHeat"
+  ],
+  "credit": "Quilcaille et al., ETH Zürich, CMIP6 Fire Weather Index (hurs), doi:10.3929/ethz-b-000583391 (CC BY 4.0). Methods doi:10.5194/essd-15-2153-2023. Thanks to WCRP, WGCM, CMIP6 groups and ESGF. Land coverage from World Bank CCKP CMIP6, doi:10.57966/b54h-7s87. Adapted tiles under https://creativecommons.org/licenses/by-sa/4.0/.",
+  "source": "https://doi.org/10.3929/ethz-b-000583391",
+  "licence": "CC BY-SA 4.0",
+  "accessed": "2026-12-22",
+  "changes": "Annual days above the local 95th percentile and above the midpoint of local minimum and maximum FWI (1850–1899 per archive metadata). Average 20 model years, one historical member per model selected for widest scenario coverage. Model counts follow historical then scenario order. Only cells containing a World Bank land sample. Tiles of 12 by 12 native 2.5° cells from 90°N, 180°W, row-column.bin. Inflate zlib and combine low then high byte planes as unsigned tenths. 65535 missing. Historical then each scenario by start year, then metric, statistic, latitude southward and longitude eastward fastest.",
+  "baseline": "1995–2014",
+  "starts": [
+    2020,
+    2040,
+    2060,
+    2080
+  ],
+  "scenarios": [
+    "SSP1-1.9",
+    "SSP1-2.6",
+    "SSP2-4.5",
+    "SSP3-7.0",
+    "SSP5-8.5"
+  ],
+  "metrics": [
+    "fwixd",
+    "fwils"
+  ],
+  "statistics": [
+    "median",
+    "p10",
+    "p90"
+  ],
+  "models": [
+    26,
+    10,
+    22,
+    24,
+    21,
+    25
+  ],
+  "units": "days"
+}

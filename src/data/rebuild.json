@@ -891,6 +891,7 @@
     "public/data/heat-exposure": "by the site, with `data-pipeline/.venv/bin/python scripts/heat_exposure.py` from the repository root after `uv sync --locked` in `data-pipeline`",
     "public/data/rain-deficits": "by the site, with `data-pipeline/.venv/bin/python scripts/atlas_deficits.py` from the repository root after `uv sync --locked` in `data-pipeline`",
     "public/data/rain-extremes": "by the site, with `data-pipeline/.venv/bin/python scripts/rain_extremes.py` from the repository root after `uv sync --locked` in `data-pipeline`",
+    "public/data/fire-weather": "by the site, with `data-pipeline/.venv/bin/python scripts/fire_weather.py` from the repository root after `uv sync --locked` in `data-pipeline`",
     "public/data/hottest-day": "by the site, with `data-pipeline/.venv/bin/python scripts/hottest_day.py public/data/hottest-day` from the repository root",
     "public/data/climate-regions": "by the site, with `python3 scripts/atlas_regions.py` for the boundaries, then `data-pipeline/.venv/bin/python scripts/atlas_seasons.py` for the regional summaries from the pinned IPCC Atlas release (first run `uv sync --locked` in `data-pipeline`)",
     "public/data/warming-series.json": "by the site, from the five pinned IPCC Figure SPM.8a files with `python3 scripts/warming_series.py`",
