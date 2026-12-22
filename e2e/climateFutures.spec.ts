@@ -654,3 +654,37 @@ test('compare Niger basin water and annual peaks without refetching the tile @mo
   await expect(water).toContainText('No land sample here');
   await expect(water.locator('table')).toHaveCount(0);
 });
+
+test('trace the projected coastline and return to the pinned timeline @mobile', async ({
+  page,
+}) => {
+  const files: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().endsWith('shelf/today.png')) files.push(r.url());
+  });
+  await page.goto(
+    './?layers=futures&cam=-34,151,4&loc=-33.87,151.21&climate=2:temperature:agreement:timeline:SSP2-4.5:2100:SSP5-8.5',
+  );
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  const view = panel.getByRole('region', { name: 'Projected coastlines' });
+  await expect(panel.getByRole('button', { name: 'Coasts', exact: true })).toBeVisible();
+  expect(files).toHaveLength(0);
+  await panel.getByRole('button', { name: 'Coasts', exact: true }).click();
+  await expect(view).toContainText('Turquoise · 2100');
+  await expect(view).toContainText('Global median 56 cm');
+  await expect(view).toContainText('34°S 152°E · 74 km away');
+  await expect(view).toContainText('53 cm · likely 41 to 76 cm');
+  await view.getByRole('button', { name: '2150' }).click();
+  await view.getByRole('combobox').selectOption('stress');
+  await expect(view).toContainText('+4.83 m');
+  await expect(view).toContainText('Regional stress test 488 cm');
+  await view.getByRole('combobox').selectOption('SSP3-7.0');
+  await expect(view).toContainText('Regional map unavailable');
+  await expect(view).not.toContainText('488 cm');
+  await view.getByRole('checkbox').check();
+  await expect(view).toContainText('White · Reference coast');
+  await panel.getByRole('button', { name: 'Timeline', exact: true }).click();
+  await expect(view).toBeHidden();
+  await expect(page).toHaveURL(/loc=-33.*timeline:SSP2-4.5:2100:SSP5-8.5/);
+  expect(files).toHaveLength(1);
+});
