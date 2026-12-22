@@ -1,3 +1,4 @@
+import { droughtConfidence } from './regionalConfidence';
 import { ClimateRegionsSchema } from '../../data/climateRegions';
 import { RainDeficitsSchema } from '../../data/rainDeficits';
 import { element } from '../../ui/dom';
@@ -22,7 +23,7 @@ async function read(base: string, fetchJson: Fetch) {
       const j = data.starts.findIndex((year) => year === start);
       return i < 0 || j < 0 ? [] : (rows[1 + i * data.starts.length + j] ?? []);
     };
-    return { site: area.name, sample };
+    return { site: area.name, sample, assessment: droughtConfidence(area.id) };
   };
 }
 
@@ -36,7 +37,7 @@ export function deficitSource(base: string, fetchJson: Fetch): DeficitSource {
 export type DeficitSource = (
   lat: number,
   lon: number,
-) => Promise<{ site: string; sample: PeriodSample } | null>;
+) => Promise<{ site: string; sample: PeriodSample; assessment: string } | null>;
 
 function deficitNotes() {
   return element(
@@ -56,7 +57,7 @@ function deficitNotes() {
     element(
       'p',
       { class: 'climate-fine' },
-      'Soil moisture drought affects water available to plants. Hydrological drought involves low flows or water stores. Both depend on more than rainfall and are unavailable here. ',
+      'Soil moisture drought affects water available to plants. Hydrological drought involves low flows or water stores. Both depend on more than rainfall. The IPCC assesses their regional direction separately. Local counts for these two types are unavailable. ',
       element(
         'a',
         {

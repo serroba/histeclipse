@@ -443,3 +443,36 @@ test('compare intense rain and long dry spells on one timeline @mobile', async (
   await rain.locator('summary').last().click();
   await expect(rain).toContainText('10% chance');
 });
+
+test('explore fire weather without changing the pin or the IPCC assessment period @mobile', async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  page.on('request', (r) => {
+    const path = new URL(r.url()).pathname;
+    if (path.includes('/fire-weather/')) requests.push(path);
+  });
+  await page.goto(
+    './?layers=futures&cam=-33.87,151.21,4&loc=-33.87,151.21&climate=2:temperature:agreement:timeline:SSP2-4.5:2050:SSP5-8.5',
+  );
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  const fire = panel.locator('.fire-weather');
+  const summary = fire.locator('summary').first();
+  await expect(summary).toBeVisible();
+  expect(requests).toHaveLength(0);
+  await summary.click();
+  await expect(fire).toContainText('Eastern Australia · Fire weather · increase (high confidence)');
+  await expect(fire).toContainText('33.75°S 151.25°E · 2040–2059');
+  const values = fire.locator('td strong');
+  await expect(values).toHaveText(['23.0', '28.4', '25.5', '4.6', '7.3', '8.5']);
+  await panel.getByRole('slider', { name: 'Scenario year' }).fill('2090');
+  await expect(values.last()).toHaveText('12.8');
+  await expect(fire).toContainText('mid-century');
+  await summary.click();
+  await panel.locator('.rain-deficits summary').first().click();
+  await expect(panel.locator('.rain-deficits')).toContainText(
+    'Hydrological drought · low confidence',
+  );
+  await expect(page).toHaveURL(/loc=-33.*timeline:SSP2-4.5:2090:SSP5-8.5/);
+  expect(requests).toEqual(['/data/fire-weather/index.json', '/data/fire-weather/tiles/4-11.bin']);
+});

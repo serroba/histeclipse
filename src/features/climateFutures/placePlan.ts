@@ -1,3 +1,4 @@
+import { firePanel } from './fireOutlook';
 import { rainfallPanel } from './rainfall';
 import { droughtPanel } from './deficits';
 import { heatExposure } from './exposure';
@@ -79,6 +80,7 @@ export function placePlan(
   const heat = heatOutlook();
   const exposure = heatExposure(jump);
   const rainfall = rainfallPanel(jump);
+  const fire = firePanel(jump);
   const drought = droughtPanel(jump);
   const sea = seaOutlook(jump);
   const horizon = seaHorizon();
@@ -108,6 +110,7 @@ export function placePlan(
     exposure.root,
     rainfall.root,
     drought.root,
+    fire.root,
     single,
     compare.root,
     horizon.root,
@@ -124,6 +127,7 @@ export function placePlan(
       regional.update(view, other?.scenario ?? null);
       exposure.update(view, other?.scenario ?? null);
       rainfall.update(view, other?.scenario ?? null);
+      fire.update(view, other?.scenario ?? null);
       drought.update(view, other?.scenario ?? null);
       horizon.update(view, other);
       single.hidden = other !== null;
