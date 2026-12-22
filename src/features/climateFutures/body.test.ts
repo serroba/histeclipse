@@ -143,3 +143,25 @@ describe('Climate futures on the modern Earth', () => {
     expect(fetchJson).toHaveBeenCalledOnce();
   });
 });
+
+it('requests only sea levels and terrain on a direct Coasts link and clears a failed load', async () => {
+  const { draw, feature, fetchJson, light, panel, refresh } = fixture();
+  const state: ViewState = { ...on, climate: { ...on.climate, page: 'coasts' } };
+  draw(state);
+  expect(feature.load?.()).toEqual({ state: 'loading' });
+  expect(light).toHaveBeenCalledWith(true, 'futures');
+  await vi.waitFor(() => {
+    expect(refresh).toHaveBeenCalledTimes(2);
+  });
+  draw(state);
+  expect(fetchJson).toHaveBeenCalledTimes(2);
+  expect(panel).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      coastFailed: true,
+      fields: expect.objectContaining({ seaFailed: true }) as unknown,
+    }),
+  );
+  expect(loadWarmingMaps).not.toHaveBeenCalled();
+  draw(off);
+  expect(feature.load?.()).toBeNull();
+});

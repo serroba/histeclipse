@@ -1,9 +1,11 @@
 // @vitest-environment happy-dom
+import coastIndex from '../../../public/data/sealevel-projections/index.json';
+import type { SeaLevels } from './seaLevel';
 import { describe, expect, it, vi } from 'vitest';
 import levels from '../../../public/data/warming-levels/index.json';
 import type { WarmingLevels, WarmingMap } from '../../data/warmingLevels';
 import { WARMING_LEVELS, type WarmingVariable } from '../../data/warmingTypes';
-import type { LayerHost } from '../../globe/layerHost';
+import type { HistoryPainter, LayerHost } from '../../globe/layerHost';
 import { DEFAULT_CLIMATE } from '../../state/slices/climate';
 import { climatePanel, type ClimateView } from './panel';
 
@@ -313,4 +315,96 @@ describe('Climate futures panel', () => {
     expect(sources).toHaveBeenCalledOnce();
     expect(close).toHaveBeenCalledOnce();
   });
+});
+
+it('isolates the coast controls and keeps a global estimate when the terrain fails', () => {
+  const { panel, find, button, change } = setup();
+  panel.update(initial);
+  button('Coasts')?.click();
+  expect(change).toHaveBeenCalledWith({ page: 'coasts' });
+  const selection = { ...DEFAULT_CLIMATE, page: 'coasts' as const, year: 2090 };
+  panel.update({ ...initial, selection });
+  const root = find('.coast-map');
+  expect(root?.textContent).toContain('Loading sea level');
+  panel.update({ ...initial, selection, fields: { ...initial.fields, seaFailed: true } });
+  expect(root?.textContent).toContain('Sea level unavailable');
+  const fields = {
+    ...initial.fields,
+    sea: { index: coastIndex, maps: [] } as unknown as SeaLevels,
+  };
+  panel.update({ ...initial, selection, fields, coastFailed: true });
+  expect(root?.textContent).toContain('Terrain unavailable');
+  expect(root?.textContent).toContain('Global median 56 cm');
+  const scenario = root?.querySelector('select');
+  if (!scenario) throw new Error('Missing coast scenario');
+  scenario.value = 'stress';
+  scenario.dispatchEvent(new Event('change'));
+  expect(root?.textContent).toContain('1.61 m');
+  panel.update(initial);
+  expect(root?.hidden).toBe(true);
+});
+
+it('draws new coastlines on changes, reuses the shelf and releases the layer on exit', () => {
+  const container = document.createElement('div');
+  const canvas = document.createElement('canvas');
+  const ctx = {
+    scale: vi.fn(),
+    drawImage: vi.fn(),
+    beginPath: vi.fn(),
+    save: vi.fn(),
+    restore: vi.fn(),
+    stroke: vi.fn(),
+    putImageData: vi.fn(),
+    createImageData: () => ({ data: new Uint8ClampedArray(24) }),
+    strokeStyle: '',
+  };
+  const show = vi.fn((draw: HistoryPainter | null) => draw?.(canvas, false));
+  const panel = climatePanel(
+    vi.fn(),
+    vi.fn(),
+    vi.fn(),
+    vi.fn(),
+  )({ container, historyPaint: () => ({ show }) } as unknown as LayerHost);
+  vi.stubGlobal(
+    'Path2D',
+    class {
+      moveTo = vi.fn();
+      lineTo = vi.fn();
+    },
+  );
+  const get = vi
+    .spyOn(HTMLCanvasElement.prototype, 'getContext')
+    .mockReturnValue(ctx as unknown as CanvasRenderingContext2D);
+  try {
+    const selection = { ...DEFAULT_CLIMATE, page: 'coasts' as const };
+    const fields = {
+      ...initial.fields,
+      sea: { index: coastIndex, maps: [] } as unknown as SeaLevels,
+    };
+    const view = { ...initial, selection, fields, picked: true };
+    panel.update(view);
+    const shelf = { columns: 3, rows: 2, values: [-1, 5, -1, -1, 5, -1], lowest: 0 };
+    panel.update({ ...view, shelf });
+    panel.update({ ...view, shelf, point: { latitude: 0, longitude: 0 } });
+    expect(show).toHaveBeenCalledOnce();
+    expect(ctx.strokeStyle).toBe('#58fff1');
+    container.querySelectorAll<HTMLButtonElement>('.coast-map button')[2]?.click();
+    expect(show).toHaveBeenCalledTimes(2);
+    const control = container.querySelector<HTMLInputElement>(
+      '.coast-map input[type=checkbox]:last-of-type',
+    );
+    if (!control) throw new Error('No reference');
+    control.checked = true;
+    control.dispatchEvent(new Event('change'));
+    expect(ctx.strokeStyle).toBe('#e3edf7');
+    expect(ctx.putImageData).toHaveBeenCalledOnce();
+    panel.update(null);
+    expect(show).toHaveBeenLastCalledWith(null);
+    get.mockReturnValue(null);
+    panel.update({ ...view, shelf: { ...shelf } });
+    expect(ctx.stroke).toHaveBeenCalledTimes(6);
+  } finally {
+    get.mockRestore();
+    vi.unstubAllGlobals();
+  }
 });

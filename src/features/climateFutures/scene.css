@@ -10,7 +10,9 @@
 /* Mark the point sampled while rotating. A pinned location has its own globe marker. */
 .globe:where(
     :has(
-      .climate-panel:is([data-page='map'], [data-page='timeline']):not([hidden])
+      .climate-panel:is([data-page='map'], [data-page='timeline'], [data-page='coasts']):not(
+          [hidden]
+        )
         .climate-unpin[hidden]
     )
   )::after {

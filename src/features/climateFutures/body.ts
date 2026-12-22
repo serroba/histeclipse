@@ -1,3 +1,5 @@
+import { loadElevationGrid } from '../../data/elevationImage';
+import { loadShelf } from '../../data/shelf';
 import { inlandSource } from './inlandSource';
 import { gaugeSource } from './gauges';
 import { fireSource } from './fireOutlook';
@@ -98,6 +100,17 @@ function records(context: Context) {
       what: 'hottest-day maps',
       context,
     }),
+    shelf: loadOnce({
+      fetch: async () => {
+        const meta = await loadShelf(base + 'data/shelf/index.json', fetchJson);
+        const grid = await loadElevationGrid(base + 'data/shelf/' + meta.file, meta);
+        if (grid.values.length !== grid.rows * grid.columns)
+          throw new Error('Incomplete coastline terrain');
+        return grid;
+      },
+      what: 'the coastline terrain',
+      context,
+    }),
     sea: loadOnce({
       fetch: () => loadSeaLevels(base, fetchJson),
       what: 'sea level projections',
@@ -117,7 +130,7 @@ function records(context: Context) {
 }
 
 function displayedLevel(index: WarmingLevels | null, selection: ClimateSelection) {
-  if (selection.page === 'amoc' || !index) return null;
+  if (selection.page === 'coasts' || selection.page === 'amoc' || !index) return null;
   return selection.page === 'timeline'
     ? latestLevel(index, selection.scenario, selection.year)
     : selection.level;
@@ -168,6 +181,33 @@ function fieldFailed(
   );
 }
 
+function climateLoads(
+  loads: ReturnType<typeof records>,
+  active: WarmingVariable | null,
+  playingView: boolean,
+  shores: boolean,
+) {
+  return active === null
+    ? null
+    : shores
+      ? reportAll(true, [loads.shelf, loads.sea])
+      : reportAll(true, [
+          loads.index,
+          loads.countries,
+          ...(playingView
+            ? [
+                loads.temperature,
+                loads.precipitation,
+                loads.warming,
+                loads.pathways,
+                loads.amoc,
+                loads.heat,
+                loads.sea,
+              ]
+            : [loads[active]]),
+        ]);
+}
+
 export function mountFutures(context: Context): FeatureInstance {
   const layer = context.globe.addLayer(climateLayer);
   const panel = controls(context);
@@ -176,18 +216,23 @@ export function mountFutures(context: Context): FeatureInstance {
   let map: WarmingMap | undefined;
   let lit = false;
   let playingView = false;
+  let shores = false;
   return {
     show(state) {
       const { climate: selection, location, camera } = state;
       active = showingFutures(state) ? selection.variable : null;
       playingView = active !== null && selection.page === 'timeline';
-      if (active !== null) requestFields(loads, active, playingView);
+      shores = active !== null && selection.page === 'coasts';
+      if (shores) {
+        loads.shelf.want();
+        loads.sea.want();
+      } else if (active !== null) requestFields(loads, active, playingView);
       const data = active === null ? null : loads[active].value();
       const index = loads.index.value();
       const level = displayedLevel(index, selection);
       map = data?.find((entry) => entry.level === level);
-      if (lit !== (map !== undefined)) {
-        lit = map !== undefined;
+      if (lit !== (shores || map !== undefined)) {
+        lit = shores || map !== undefined;
         context.evenLight.setEvenLight(lit, 'futures');
       }
       layer.update(
@@ -212,29 +257,14 @@ export function mountFutures(context: Context): FeatureInstance {
               point: location ?? camera.target,
               picked: location !== null,
               fields: planningFields(loads),
+              shelf: loads.shelf.value(),
+              coastFailed: loads.shelf.status() === 'failed',
               ...loads.comparisons,
               failed: fieldFailed(loads, active, playingView),
             },
       );
     },
-    load: () =>
-      active === null
-        ? null
-        : reportAll(true, [
-            loads.index,
-            loads.countries,
-            ...(playingView
-              ? [
-                  loads.temperature,
-                  loads.precipitation,
-                  loads.warming,
-                  loads.pathways,
-                  loads.amoc,
-                  loads.heat,
-                  loads.sea,
-                ]
-              : [loads[active]]),
-          ]),
+    load: () => climateLoads(loads, active, playingView, shores),
     here(state) {
       if (state.location === null || map === undefined) return null;
       const { latitude, longitude } = state.location;
