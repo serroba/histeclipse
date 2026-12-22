@@ -18,6 +18,7 @@ import { join } from 'node:path';
 import { ClimateRegionsSchema, RegionalSeriesSchema } from './data/climateRegions';
 import { AmocProjectionsSchema } from './data/amocProjections';
 import { HeatExposureSchema } from './data/heatExposure';
+import { RainDeficitsSchema } from './data/rainDeficits';
 import { HottestDaySchema } from './data/hottestDay';
 import { WarmingSeriesSchema } from './data/warmingSeries';
 import { toJsonSchema } from '@valibot/to-json-schema';
@@ -1221,6 +1222,14 @@ const CONTRACTS: readonly Contract[] = [
       'Annual hot days, warm nights, heat index and heatwave frequency and length at sampled land locations for the historical period and five CMIP6 pathways.',
     schema: HeatExposureSchema,
     files: ['heat-exposure/index.json'],
+  },
+  {
+    id: 'rain-deficits',
+    title: 'Regional rainfall deficits',
+    description:
+      'Frequency, duration and cumulative shortfall of multi-month precipitation deficits in IPCC Atlas regions for the historical period and four pathways.',
+    schema: RainDeficitsSchema,
+    files: ['rain-deficits/index.json'],
   },
   {
     id: 'hottest-day',
