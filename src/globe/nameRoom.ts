@@ -5,6 +5,8 @@
  * over "Earth and Moon" and on into the rail's labels.
  */
 
+import { type Camera, Vector3 } from 'three';
+import { behindGlobe } from './earthMarks';
 import { clearOf, type Box } from './spaceFrame';
 
 /** Pixels at the view's right that the zoom rail's buttons take: names keep out of them. */
@@ -73,4 +75,22 @@ export function fitName(
     }
   }
   return null;
+}
+
+const projected = new Vector3();
+
+/** The depth buffer hides dots behind Earth, but their buttons sit over the canvas.
+ * Only claim space for a name when its dot is visible. */
+export function fitSpaceName(
+  point: Vector3,
+  camera: Camera,
+  size: { readonly width: number; readonly height: number },
+  room: NameRoom,
+  taken: Box[],
+): ReturnType<typeof fitName> {
+  projected.copy(point).project(camera);
+  if (projected.z >= 1 || behindGlobe(point, camera.position)) return null;
+  const x = ((projected.x + 1) / 2) * room.width;
+  const y = ((1 - projected.y) / 2) * room.height;
+  return fitName(x, y, size, room, taken);
 }
