@@ -1,8 +1,7 @@
 /**
  * Contracts of the natural-forcing files (`public/data/natural-forcing/`, #1320): the Sun's
  * output and the volcanoes' veil, written by the pipeline's `natural-forcing` and `volcanic-aod`
- * commands. The site serves them and does not read them yet, so these schemas are their first
- * statement of shape: `dataContracts.test.ts` holds the served files to them and publishes them.
+ * commands. The boundaries chart reads them on demand. `dataContracts.test.ts` holds the served files to them and publishes them.
  */
 
 import * as v from 'valibot';

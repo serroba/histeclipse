@@ -112,3 +112,6 @@ use Back to check that the globe, date, layers and explanation are still in plac
 
 Extended desktop and mobile coverage opens the temperature comparison on demand and
 checks that closing it keeps the reader at the same year.
+
+The extended natural drivers journey checks that the four Sun and volcano records load
+only on request and fit the same sheet on both screens.

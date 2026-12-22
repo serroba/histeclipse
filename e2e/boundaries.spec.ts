@@ -308,3 +308,29 @@ test('the Holocene chart compares reconstructions on demand and keeps its year',
   expect(requests).toHaveLength(1);
   expect(problems).toEqual([]);
 });
+
+test('natural drivers load on request without changing the Holocene view', async ({ page }) => {
+  const problems = collectProblems(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/data/natural-forcing/')) requests.push(request.url());
+  });
+  await page.goto('./?boundaries=holocene');
+  const sheet = page.getByTestId('boundaries-sheet');
+  const button = sheet.getByText('How did the Sun and volcanoes affect climate?');
+  await expect(button).toBeVisible();
+  expect(requests).toEqual([]);
+  await button.click();
+  const records = sheet.locator('.record-details[open]');
+  await expect(records.locator('figure')).toHaveCount(5);
+  await expect(records).toContainText('Tambora');
+  await expect(records).toContainText('CMIP6');
+  await expect(records.locator('.release')).toHaveCount(256);
+  expect(await sheet.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  await button.click();
+  await expect(page.getByTestId('holocene-stage')).toBeVisible();
+  await expect(page).toHaveURL(/boundaries=holocene/);
+  expect(requests).toHaveLength(4);
+  expect(problems).toEqual([]);
+});
