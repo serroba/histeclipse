@@ -17,3 +17,6 @@ e2e/fixtures/currents/*.json
 e2e/fixtures/relief/*.json
 
 guide-report.local.md
+
+# Compact generated IPCC series (scripts/ocean_ice.py)
+src/features/climateFutures/oceanSeries.json

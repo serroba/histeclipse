@@ -1,3 +1,4 @@
+import { oceanPlan } from './ocean';
 import { inlandPlan } from './inlandPlan';
 import { gaugePlan } from './gauges';
 import { riverEvidence } from './riverEvidence';
@@ -90,6 +91,7 @@ export function placePlan(
     inlandPlan(jump),
     riverEvidence(jump),
     gaugePlan(jump),
+    oceanPlan(jump),
     firePanel(jump),
   ];
   const storms = stormPlan(jump);
