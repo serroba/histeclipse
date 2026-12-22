@@ -4,7 +4,7 @@
  * Siberian Traps fuming.
  */
 
-import { collectProblems, expect, globeRendered, test } from './support';
+import { collectProblems, expect, globeRendered, showDeepDetails, test } from './support';
 
 test('the Mass extinctions layer marks the end-Permian’s places, and plays it in its own time, the traps fuming @acceptance', async ({
   page,
@@ -23,7 +23,7 @@ test('the Mass extinctions layer marks the end-Permian’s places, and plays it 
     await expect(page.locator('[data-pick="extinction:meishan"]')).toBeAttached();
   });
   await test.step('When they open the Siberian Traps’ card, Then it says what was lost and what caused it', async () => {
-    await page.locator('[data-pick="extinction:norilsk"]').click({ force: true });
+    await page.locator('[data-pick="extinction:norilsk"]').click();
     await expect(card).toBeVisible();
     await expect(card).toContainText('End-Permian mass extinction');
     await expect
@@ -87,6 +87,8 @@ test('the Mass extinctions layer marks the end-Permian’s places, and plays it 
     await clock.getByRole('button', { name: 'Carbon dioxide' }).click();
     await expect(record).toContainText('Carbon dioxide, ppm, worked out from fossil plants');
     await expect(record.locator('.proxy-dot')).toHaveCount(72);
+    await expect(record.locator('.proxy-uncertainty polygon')).toBeVisible();
+    await expect(record).toContainText('16th to 84th percentiles');
   });
   await test.step('And the header says the clock’s age, in the Permian, the bar’s own pace set aside (#1222)', async () => {
     await expect(page.locator('.hud-date')).toHaveText(/^252\.\d million years ago$/);
@@ -120,6 +122,7 @@ test('the Mass extinctions layer marks the end-Permian’s places, and plays it 
     await expect(clock).toBeHidden();
     await expect(globe).toHaveAttribute('data-fumes', 'off');
     await expect(page.locator('.hud-date')).toHaveText('252 million years ago');
+    await showDeepDetails(page);
     await expect(page.locator('.deep-speed')).toBeVisible();
   });
   expect(problems).toEqual([]);
