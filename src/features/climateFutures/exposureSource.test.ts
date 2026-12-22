@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 import { expect, it, vi } from 'vitest';
 import index from '../../../public/data/heat-exposure/index.json';
-import { exposureSource } from './exposureSource';
+import { exposureSource, tileSource } from './exposureSource';
 
 function setup() {
   const fetchJson = vi.fn((path: string) =>
@@ -73,4 +73,24 @@ it('keeps all five pathways, four windows and the order of the published bounds'
     [129.6, 163.9, 190.4, 211.1],
     [131.5, 178.9, 208.6, 234.8],
   ]);
+});
+
+it('distinguishes millimetres above 366 from invalid day counts and missing cells', async () => {
+  const block = new Uint8Array(2 * 21 * 2 * 3 * 4);
+  const plane = block.length / 2;
+  for (let i = 0; i < plane; i += 4) {
+    block[i + 1] = 4000 % 256;
+    block[plane + i + 1] = Math.floor(4000 / 256);
+    block[i + 2] = 255;
+    block[plane + i + 2] = 255;
+  }
+  const fetchJson = vi.fn(() => Promise.resolve(new Response(deflateSync(block))));
+  const read = tileSource('/', fetchJson, () => Promise.resolve(), {
+    side: 2,
+    limits: [6553, 366],
+    coverageMetric: 0,
+  });
+  expect((await read(1, 0))?.(null, 1995)).toEqual([[400, 400, 400], null]);
+  expect(await read(0, 1)).toBeNull();
+  expect(fetchJson).toHaveBeenCalledExactlyOnceWith('/tiles/0-0.bin');
 });
