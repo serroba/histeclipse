@@ -399,3 +399,27 @@ test('compare historical and projected heat at a land pin, only on demand @mobil
     '/data/heat-exposure/tiles/5-13.bin',
   ]);
 });
+
+test('keep the region and historical rainfall deficits while changing years and pathways @mobile', async ({
+  page,
+}) => {
+  await page.goto(
+    './?layers=futures&cam=-33.87,151.21,4&loc=-33.87,151.21&climate=2:temperature:agreement:timeline:SSP2-4.5:2050:SSP5-8.5',
+  );
+  const panel = page.getByRole('region', { name: 'Climate futures' });
+  const drought = panel.locator('.rain-deficits');
+  const toggle = drought.locator('summary').first();
+  await toggle.click();
+  const table = drought.getByRole('table', { name: 'Regional rainfall deficits' });
+  const rate = table.getByRole('row').filter({ hasText: 'Events per decade' });
+  await expect(drought).toContainText('Eastern Australia · 2040–2059');
+  await expect(rate.locator('strong')).toHaveText(['4.5', '6.5', '6.5']);
+  await panel.getByRole('slider', { name: 'Scenario year' }).fill('2090');
+  await expect(rate.locator('strong').last()).toHaveText('7.5');
+  await panel.getByRole('combobox', { name: 'Compare with' }).selectOption('SSP1-1.9');
+  await expect(table.locator('[aria-label="Unavailable"]')).toHaveCount(3);
+  await expect(drought).toContainText('Eastern Australia · 2080–2099');
+  await toggle.click();
+  await expect(table).toBeHidden();
+  await expect(page).toHaveURL(/loc=-33.*timeline:SSP2-4.5:2090:SSP1-1.9/);
+});

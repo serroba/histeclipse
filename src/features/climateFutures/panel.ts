@@ -1,3 +1,4 @@
+import type { DeficitSource } from './deficits';
 import type { Exposure } from './exposure';
 import type { Regions } from './regional';
 import type { WarmingSeries } from '../../data/warmingSeries';
@@ -28,6 +29,7 @@ export interface ClimateView {
   readonly fields: LocalFields;
   readonly regions?: Regions;
   readonly exposure?: Exposure;
+  readonly deficits?: DeficitSource;
   readonly selection: ClimateSelection;
   readonly warming?: WarmingSeries | null;
   readonly pathways: Pathways | null;

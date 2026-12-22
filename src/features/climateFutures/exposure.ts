@@ -1,4 +1,4 @@
-import type { GeoPoint } from '../../core/geo';
+import type { PlaceView } from './readings';
 import type { ScenarioId } from '../../data/warmingTypes';
 import { element } from '../../ui/dom';
 import { coordinates } from './coordinates';
@@ -13,14 +13,30 @@ const labels = [
   'Days per wave',
 ];
 type Spread = readonly [median: number, p10: number, p90: number];
-export type HeatSample = (scenario: ScenarioId | null, start: number) => readonly (Spread | null)[];
+export type PeriodSample = (
+  scenario: ScenarioId | null,
+  start: number,
+) => readonly (Spread | null)[];
+export type HeatSample = PeriodSample;
 export type Exposure = (lat: number, lon: number) => Promise<HeatSample | null>;
 
-interface View {
-  point: GeoPoint;
-  year: number;
-  scenario: ScenarioId;
-  exposure?: Exposure;
+type View = Pick<PlaceView, 'point' | 'year' | 'scenario' | 'exposure' | 'deficits'>;
+interface Result {
+  site: string;
+  sample: PeriodSample;
+}
+type Source = (lat: number, lon: number) => Promise<PeriodSample | Result | null>;
+interface Config {
+  title: string;
+  name: string;
+  subject: string;
+  className: string;
+  labels: readonly string[];
+  firstColumn: string;
+  source: (view: View) => Source | undefined;
+  grid: boolean;
+  notes: HTMLDetailsElement;
+  caption: string;
 }
 
 function cell(value: Spread | null | undefined) {
@@ -34,13 +50,19 @@ function cell(value: Spread | null | undefined) {
   );
 }
 
-function table(sample: HeatSample, start: number, first: ScenarioId, second: ScenarioId | null) {
+function table(
+  config: Config,
+  sample: PeriodSample,
+  start: number,
+  first: ScenarioId,
+  second: ScenarioId | null,
+) {
   const scenarios = second ? [first, second] : [first];
   const columns = [sample(null, 1995), ...scenarios.map((id) => sample(id, start))];
-  const headings = ['Per year', '1995–2014', ...scenarios].map((label) =>
+  const headings = [config.firstColumn, '1995–2014', ...scenarios].map((label) =>
     element('th', { scope: 'col' }, label),
   );
-  const rows = labels.map((label, i) =>
+  const rows = config.labels.map((label, i) =>
     element(
       'tr',
       {},
@@ -50,7 +72,7 @@ function table(sample: HeatSample, start: number, first: ScenarioId, second: Sce
   );
   return element(
     'table',
-    { 'aria-label': 'Heat exposure' },
+    { 'aria-label': config.name },
     element('thead', {}, element('tr', {}, ...headings)),
     element('tbody', {}, ...rows),
   );
@@ -88,7 +110,38 @@ function notes() {
   );
 }
 
-export function heatExposure(jump: (year: number) => void): {
+export function heatExposure(jump: (year: number) => void): ReturnType<typeof periodComparison> {
+  return periodComparison(jump, {
+    title: 'Heatwaves, hot nights and humidity',
+    name: 'Heat exposure',
+    subject: 'Heat',
+    className: 'heat-exposure',
+    labels,
+    firstColumn: 'Per year',
+    source: (view) => view.exposure,
+    grid: true,
+    notes: notes(),
+    caption: '20-year averages.',
+  });
+}
+
+function location(view: View, grid: boolean) {
+  const { latitude, longitude } = view.point;
+  const lat = grid ? Math.round(latitude) : latitude;
+  const lon = grid ? ((Math.round(longitude) + 540) % 360) - 180 : longitude;
+  return { lat, lon, site: coordinates(lat, lon) };
+}
+
+function message(config: Config, failed: boolean | undefined, result: null | undefined) {
+  if (failed === true) return config.subject + ' data unavailable.';
+  if (result === null) return config.grid ? 'No land sample here.' : 'No regional sample here.';
+  return 'Loading ' + config.subject.toLowerCase() + ' data…';
+}
+
+export function periodComparison(
+  jump: (year: number) => void,
+  config: Config,
+): {
   root: HTMLDetailsElement;
   update: (view: View, second: ScenarioId | null) => void;
 } {
@@ -96,30 +149,30 @@ export function heatExposure(jump: (year: number) => void): {
   const panel = element('div');
   const root = element(
     'details',
-    { class: 'heat-exposure plan-metric' },
-    element('summary', {}, 'Heatwaves, hot nights and humidity'),
+    { class: 'period-comparison plan-metric ' + config.className },
+    element('summary', {}, config.title),
     heading,
     panel,
-    notes(),
+    config.notes,
   );
   let view: View | undefined;
   let other: ScenarioId | null = null;
   let current:
-    { source: Exposure; site: string; sample?: HeatSample | null; failed?: boolean } | undefined;
+    { source: Source; site: string; result?: Result | null; failed?: boolean } | undefined;
   function render() {
-    if (!root.open || !view?.exposure) return;
-    const { point, year, scenario, exposure } = view;
-    const lat = Math.round(point.latitude);
-    const lon = ((Math.round(point.longitude) + 540) % 360) - 180;
-    const site = coordinates(lat, lon);
+    if (!root.open || !view) return;
+    const exposure = config.source(view);
+    if (!exposure) return;
+    const { year, scenario } = view;
+    const { lat, lon, site } = location(view, config.grid);
     const start = year - (year % 20);
-    heading.textContent = site + ' · 1° sampling';
-    if (year > 2099) {
+    heading.textContent = '';
+    if (year < 2020 || year > 2099) {
       const back = element('button', { type: 'button' }, 'Show 2080–2099');
       back.addEventListener('click', () => {
         jump(2090);
       });
-      panel.replaceChildren('Heat estimates cover 2020–2099. ', back);
+      panel.replaceChildren(config.subject + ' estimates cover 2020–2099. ', back);
       return;
     }
     if (current?.site !== site || current.source !== exposure) {
@@ -127,7 +180,8 @@ export function heatExposure(jump: (year: number) => void): {
       current = request;
       void exposure(lat, lon).then(
         (sample) => {
-          request.sample = sample;
+          request.result =
+            typeof sample === 'function' ? { site: '1° sample · ' + site, sample } : sample;
           if (request === current) render();
         },
         () => {
@@ -136,23 +190,18 @@ export function heatExposure(jump: (year: number) => void): {
         },
       );
     }
-    const { sample, failed } = current;
-    if (!sample) {
-      panel.textContent =
-        failed === true
-          ? 'Heat data unavailable.'
-          : sample === null
-            ? 'No land sample here.'
-            : 'Loading heat data…';
+    const { result, failed } = current;
+    if (!result) {
+      panel.textContent = message(config, failed, result);
       return;
     }
-    heading.textContent = '1° sample · ' + site + ' · ' + String(start) + '–' + String(start + 19);
+    heading.textContent = result.site + ' · ' + String(start) + '–' + String(start + 19);
     panel.replaceChildren(
-      table(sample, start, scenario, other),
+      table(config, result.sample, start, scenario, other),
       element(
         'p',
         { class: 'climate-fine' },
-        '20-year averages. Model median and 10th–90th percentiles. A dash means unavailable.',
+        config.caption + ' Model median and 10th–90th percentiles. A dash means unavailable.',
       ),
     );
   }
@@ -162,7 +211,7 @@ export function heatExposure(jump: (year: number) => void): {
     update(next, second) {
       view = next;
       other = second;
-      root.hidden = !next.exposure;
+      root.hidden = !config.source(next);
       render();
     },
   };

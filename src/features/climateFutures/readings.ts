@@ -1,3 +1,4 @@
+import type { DeficitSource } from './deficits';
 import type { Exposure } from './exposure';
 import type { Regions } from './regional';
 /** The single-scenario panel and comparison use the same units, rounding and data gaps. */
@@ -22,6 +23,7 @@ export interface LocalFields {
 export interface PlaceView {
   readonly regions?: Regions;
   readonly exposure?: Exposure;
+  readonly deficits?: DeficitSource;
   readonly year: number;
   readonly scenario: ScenarioId;
   readonly level: WarmingLevel | null;

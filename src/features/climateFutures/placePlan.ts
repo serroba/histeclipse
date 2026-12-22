@@ -1,3 +1,4 @@
+import { droughtPanel } from './deficits';
 import { heatExposure } from './exposure';
 import { coordinates } from './coordinates';
 import { regionalPlan } from './regional';
@@ -76,6 +77,7 @@ export function placePlan(
   const amoc = atlanticOutlook();
   const heat = heatOutlook();
   const exposure = heatExposure(jump);
+  const drought = droughtPanel(jump);
   const sea = seaOutlook(jump);
   const horizon = seaHorizon();
   const regional = regionalPlan(jump);
@@ -102,6 +104,7 @@ export function placePlan(
     note,
     regional.root,
     exposure.root,
+    drought.root,
     single,
     compare.root,
     horizon.root,
@@ -117,6 +120,7 @@ export function placePlan(
       note.textContent = annualMap(view);
       regional.update(view, other?.scenario ?? null);
       exposure.update(view, other?.scenario ?? null);
+      drought.update(view, other?.scenario ?? null);
       horizon.update(view, other);
       single.hidden = other !== null;
       compare.root.hidden = !other;
