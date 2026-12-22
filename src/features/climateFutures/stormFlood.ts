@@ -1,3 +1,4 @@
+import { coastFrequency } from './coastFrequency';
 import { coordinates } from './coordinates';
 import type { ScenarioId } from '../../data/warmingTypes';
 import { element } from '../../ui/dom';
@@ -42,6 +43,7 @@ export function stormFlood(jump: (year: number) => void): {
   root: HTMLDetailsElement;
   update: (view: Coast, second: ScenarioId | null) => void;
 } {
+  const worldwide = coastFrequency();
   const readings = element('dl');
   const heading = element('strong');
   const buttons = [2050, 2100].map((year) => {
@@ -86,12 +88,14 @@ export function stormFlood(jump: (year: number) => void): {
         'IPCC AR6 · Sea level',
       ),
     ),
+    worldwide.root,
   );
   return {
     root,
     update(view, second) {
       heading.textContent = 'Nearby sea level · ' + String(view.year);
       const scenarios = second ? [view.scenario, second] : [view.scenario];
+      worldwide.update(view.year, scenarios);
       readings.replaceChildren(
         ...scenarios.flatMap((id) => [element('dt', {}, id), element('dd', {}, nearby(view, id))]),
       );
