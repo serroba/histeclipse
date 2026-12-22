@@ -160,6 +160,7 @@ test('Webb’s card goes to it: the camera orbits its model at L2, the link keep
   expect(problems).toEqual([]);
 });
 
+// Over the Pacific, Hubble is on the near side at both 12:00 and 12:10 in the model.
 test('Hubble goes round Earth close up, its card saying how its path is drawn, showing its pictures and going to it', async ({
   page,
 }) => {
@@ -167,7 +168,7 @@ test('Hubble goes round Earth close up, its card saying how its path is drawn, s
   const problems = collectProblems(page);
   const hubble = page.getByRole('button', { name: 'Hubble Space Telescope', exact: true });
   await test.step('Given Earth close up in 2009 with the spacecraft on, Then Hubble is named about it', async () => {
-    await page.goto('./?focus=earth&cam=-30,60,12&layers=spacecraft&t=2009-05-20T12:00Z');
+    await page.goto('./?focus=earth&cam=20,-160,12&layers=spacecraft&t=2009-05-20T12:00Z');
     await expect(hubble).toBeVisible({ timeout: 30_000 });
   });
   await test.step('When they tap its name, Then its card gives its orbit and says the path is approximate', async () => {
@@ -208,7 +209,7 @@ test('Hubble goes round Earth close up, its card saying how its path is drawn, s
     await expect(globe).toHaveAttribute('data-framed', 'earth', { timeout: 30_000 });
   });
   await test.step('When the view is five years before it flew, Then it is not there', async () => {
-    await page.goto('./?focus=earth&cam=-30,60,12&layers=spacecraft&t=1985-05-20T12:00Z');
+    await page.goto('./?focus=earth&cam=20,-160,12&layers=spacecraft&t=1985-05-20T12:00Z');
     await expect(page.getByTestId('globe')).toHaveAttribute('data-craft', /\d+/, {
       timeout: 30_000,
     });
@@ -260,7 +261,7 @@ test('with the Telescopes layer, the space telescopes go round Earth, and no oth
   const hubble = page.getByRole('button', { name: 'Hubble Space Telescope', exact: true });
   const chandra = page.locator('[data-pick="craft:S25867"]');
   await test.step('Given Earth in 2009 with only the Telescopes layer on, Then Hubble and Chandra are named about it', async () => {
-    await page.goto('./?focus=earth&cam=-30,60,12&layers=telescopes&t=2009-05-20T12:00Z');
+    await page.goto('./?focus=earth&cam=20,-160,12&layers=telescopes&t=2009-05-20T12:00Z');
     await expect(hubble).toBeVisible({ timeout: 30_000 });
     await expect(chandra).toBeAttached();
     // No craft but telescopes: Voyager 1 is not among them.
@@ -269,7 +270,7 @@ test('with the Telescopes layer, the space telescopes go round Earth, and no oth
   });
   await test.step('When ten minutes pass, Then Hubble has gone on round its orbit', async () => {
     const before = await hubble.boundingBox();
-    await page.goto('./?focus=earth&cam=-30,60,12&layers=telescopes&t=2009-05-20T12:10Z');
+    await page.goto('./?focus=earth&cam=20,-160,12&layers=telescopes&t=2009-05-20T12:10Z');
     await expect(hubble).toBeVisible({ timeout: 30_000 });
     const after = await hubble.boundingBox();
     const moved = Math.hypot(
@@ -277,6 +278,12 @@ test('with the Telescopes layer, the space telescopes go round Earth, and no oth
       (after?.y ?? 0) - (before?.y ?? 0),
     );
     expect(moved).toBeGreaterThan(20);
+  });
+  await test.step('From the other side of Earth, the globe hides Hubble’s name', async () => {
+    await page.goto('./?focus=earth&cam=-30,60,12&layers=telescopes&t=2009-05-20T12:00Z');
+    const label = page.locator('[data-pick="craft:S20580"]');
+    await expect(label).toBeAttached({ timeout: 30_000 });
+    await expect(label).toBeHidden();
   });
   expect(problems).toEqual([]);
 });
