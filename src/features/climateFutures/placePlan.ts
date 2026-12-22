@@ -1,3 +1,4 @@
+import { boreal } from './boreal';
 import { amazon } from './amazon';
 import { permafrost } from './permafrost';
 import { oceanPlan } from './ocean';
@@ -74,6 +75,23 @@ function field(variable: WarmingVariable, select: (variable: WarmingVariable) =>
   };
 }
 
+function placeHeading(clear: () => void) {
+  const position = element('strong');
+  const hint = element('span', {}, 'Tap globe to pin');
+  const unpin = element('button', { type: 'button' }, 'Unpin');
+  unpin.addEventListener('click', clear);
+  return {
+    root: element('div', { class: 'plan-place' }, position, hint, unpin),
+    update(view: PlaceView) {
+      const { latitude, longitude } = view.point;
+      const where = coordinates(Number(latitude.toFixed(1)), Number(longitude.toFixed(1)));
+      position.textContent = (view.picked ? 'Pinned · ' : 'Centre · ') + where;
+      hint.hidden = view.picked;
+      unpin.hidden = !view.picked;
+    },
+  };
+}
+
 export function placePlan(
   select: (variable: WarmingVariable) => void,
   clear: () => void,
@@ -100,10 +118,7 @@ export function placePlan(
   const storms = stormPlan(jump);
   const sea = seaOutlook(jump);
   const horizon = seaHorizon();
-  const position = element('strong');
-  const hint = element('span', {}, 'Tap globe to pin');
-  const unpin = element('button', { type: 'button' }, 'Unpin');
-  unpin.addEventListener('click', clear);
+  const heading = placeHeading(clear);
   const temp = field('temperature', select);
   const rain = field('precipitation', select);
   const note = element('p', { class: 'annual-map climate-fine' });
@@ -119,9 +134,10 @@ export function placePlan(
   const root = element(
     'section',
     { class: 'place-plan', 'aria-label': 'Location outlook' },
-    element('div', { class: 'plan-place' }, position, hint, unpin),
+    heading.root,
     note,
     ...comparisons.map((panel) => panel.root),
+    boreal(),
     permafrost(),
     storms.root,
     single,
@@ -131,11 +147,7 @@ export function placePlan(
   return {
     root,
     update(view, other) {
-      const { latitude, longitude } = view.point;
-      const where = coordinates(Number(latitude.toFixed(1)), Number(longitude.toFixed(1)));
-      position.textContent = (view.picked ? 'Pinned · ' : 'Centre · ') + where;
-      hint.hidden = view.picked;
-      unpin.hidden = !view.picked;
+      heading.update(view);
       note.textContent = annualMap(view);
       for (const panel of comparisons) panel.update(view, other?.scenario ?? null);
       storms.update(view, other);

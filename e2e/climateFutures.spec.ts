@@ -851,3 +851,17 @@ test('compare Amazon feedbacks and return to the same pinned timeline @mobile', 
   await expect(forest.getByText(/fell 8–11%/)).toBeHidden();
   await expect(page).toHaveURL(/loc=-3.*timeline:SSP2-4.5:2070:SSP5-8.5/);
 });
+
+test('compare boreal edges and keep the pinned scenario year @mobile', async ({ page }) => {
+  await page.goto(
+    './?layers=futures&cam=65,-148,4&loc=65,-148&climate=2:temperature:agreement:timeline:SSP2-4.5:2050:SSP5-8.5',
+  );
+  const forest = page.locator('.boreal');
+  await forest.locator('summary').click();
+  await expect(forest.getByText(/1.4–5°C/)).toBeVisible();
+  await forest.getByRole('button', { name: 'Northern spread' }).click();
+  await expect(forest.getByText(/1.5–7.2°C/)).toBeVisible();
+  await forest.locator('summary').click();
+  await expect(forest.getByText(/1.5–7.2°C/)).toBeHidden();
+  await expect(page).toHaveURL(/loc=65.*timeline:SSP2-4.5:2050:SSP5-8.5/);
+});
