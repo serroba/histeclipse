@@ -41,3 +41,10 @@
 .period-comparison .climate-fine {
   margin-block: 5px;
 }
+.heat-health .population-count {
+  display: block;
+  padding-block: 3px;
+}
+.heat-health .ocean-values {
+  font-size: 11px;
+}

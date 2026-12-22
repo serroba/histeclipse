@@ -1,3 +1,4 @@
+import type { Residents } from './populationSource';
 import { heatHealth } from './heatHealth';
 import type { PlaceView } from './readings';
 import type { ScenarioId } from '../../data/warmingTypes';
@@ -18,7 +19,9 @@ export type PeriodSample = (
   scenario: ScenarioId | null,
   start: number,
 ) => readonly (Spread | null)[];
-export type HeatSample = PeriodSample;
+export type HeatSample = PeriodSample & {
+  population?: () => Promise<Residents>;
+};
 export type Exposure = (lat: number, lon: number) => Promise<HeatSample | null>;
 
 type View = Pick<
