@@ -115,3 +115,8 @@ checks that closing it keeps the reader at the same year.
 
 The extended natural drivers journey checks that the four Sun and volcano records load
 only on request and fit the same sheet on both screens.
+
+## Tooth enamel dating
+
+The extended desktop and phone journey opens electron spin resonance from Rising Star
+and Jebel Irhoud, checks each find’s dating evidence and returns to the same card.
