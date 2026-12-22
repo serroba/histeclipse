@@ -1,0 +1,16 @@
+.shell-clock svg {
+  display: block;
+  width: 100%;
+}
+
+.shell-clock input {
+  display: block;
+  width: calc(100% - 24px);
+  min-height: 40px;
+  margin: 0 12px;
+}
+
+.shell-clock p {
+  margin: 0 12px 10px;
+  font-size: 13px;
+}
