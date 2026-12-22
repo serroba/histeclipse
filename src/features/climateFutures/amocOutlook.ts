@@ -72,6 +72,12 @@ export function amocOutlook(): ReturnType<typeof amocRegions> {
     element(
       'p',
       {},
+      'Warming and meltwater from Greenland can make surface water less dense, so less of it sinks. As the flow weakens it can carry less salt north, reinforcing the slowdown. No precise warming threshold is established. Recovery could take centuries. ',
+      source('IPCC AR6 · Chapter 4', 'https://www.ipcc.ch/report/ar6/wg1/chapter/chapter-4/'),
+    ),
+    element(
+      'p',
+      {},
       'A team from the ',
       source('Potsdam Institute for Climate Impact Research', POTSDAM),
       ' and other institutes studied simulations to 2300 or 2500. Deep northern overturning stopped after 2100 in all nine runs with very high emissions and some with lower emissions. Shallow currents continued.',
@@ -79,7 +85,7 @@ export function amocOutlook(): ReturnType<typeof amocRegions> {
     element(
       'p',
       {},
-      'These runs cannot establish the odds or date of collapse. They omit extra Greenland meltwater, which could weaken the flow further.',
+      'These runs cannot establish the odds or date of collapse. They omit extra Greenland meltwater. The published correction covers the share of runs reaching shutdown by 2300, before the longest runs end.',
     ),
     element(
       'p',

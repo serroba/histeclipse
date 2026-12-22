@@ -757,6 +757,12 @@ test('read AMOC effects and return to the same timeline comparison @mobile', asy
   await expect(effects).toContainText('Pin · 13°N 2°E');
   await expect(effects).toContainText('Sahel');
   await expect(effects).toContainText('No local estimate');
+  await expect(effects.getByText(/−29%/)).toBeHidden();
+  await effects.locator('summary').click();
+  await expect(effects.getByText(/−29%/)).toBeVisible();
+  await expect(effects).toContainText('pre-industrial controls');
+  await expect(effects).toContainText('no date or probability');
+  await effects.locator('summary').click();
   await panel.getByRole('button', { name: 'Timeline', exact: true }).click();
   await expect(effects).toBeHidden();
   await expect(page).toHaveURL(/loc=13.*timeline:SSP2-4.5:2070:SSP5-8.5/);
