@@ -152,3 +152,30 @@
 .thaw-warming b {
   color: var(--accent);
 }
+.boreal-fire h3 {
+  font-size: 13px;
+  margin: 10px 0 2px;
+}
+.boreal-fire table {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.boreal-fire caption {
+  padding-block: 7px 3px;
+}
+.boreal-fire th {
+  font-weight: 400;
+  text-align: left;
+}
+.boreal-fire td {
+  color: var(--accent);
+  font-weight: 600;
+}
+.place-plan:has(.fire-weather[hidden]) .boreal-weather {
+  display: none;
+}
+.boreal-back {
+  display: block;
+  margin-block: 4px 8px;
+}

@@ -1,3 +1,4 @@
+import { borealFire } from './borealFire';
 import { boreal } from './boreal';
 import { amazon } from './amazon';
 import { permafrost } from './permafrost';
@@ -103,6 +104,10 @@ export function placePlan(
 } {
   const amoc = atlanticOutlook();
   const heat = heatOutlook();
+  const fire = firePanel(jump);
+  const ground = permafrost();
+  const forest = boreal();
+  forest.append(borealFire(fire.root, ground));
   const comparisons = [
     regionalPlan(jump),
     heatExposure(jump),
@@ -112,7 +117,7 @@ export function placePlan(
     riverEvidence(jump),
     gaugePlan(jump),
     oceanPlan(jump),
-    firePanel(jump),
+    fire,
     amazon(jump),
   ];
   const storms = stormPlan(jump);
@@ -137,8 +142,8 @@ export function placePlan(
     heading.root,
     note,
     ...comparisons.map((panel) => panel.root),
-    boreal(),
-    permafrost(),
+    forest,
+    ground,
     storms.root,
     single,
     compare.root,
