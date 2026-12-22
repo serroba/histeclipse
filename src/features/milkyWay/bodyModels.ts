@@ -210,7 +210,7 @@ export function neighbourBody(item: Neighbour): BodyModel {
       part: 'shape',
       of: 'the arms',
       grade: 'imagined',
-      note: 'Hubble shows the bright star clusters and dark lanes on the sky. Their heights and bends are illustrative. Where the two galaxies overlap, we estimate which light belongs to each. The outer arms fade where the picture ends.',
+      note: 'Hubble shows the bright star clusters and dark lanes on the sky. Their heights and bends are illustrative. The points in the detailed view represent possible distributions of stars. Individual positions are simulated. Where the two galaxies overlap, we estimate which light belongs to each. The outer arms fade where the picture ends.',
       sources: [],
     });
   return { id: `galaxy-${item.id}`, name: item.name, parts };
