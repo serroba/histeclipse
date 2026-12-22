@@ -1,6 +1,7 @@
+import { PerspectiveCamera, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 
-import { fitName, markerNameBox, RAIL_COLUMN, type NameRoom } from './nameRoom';
+import { fitName, fitSpaceName, markerNameBox, RAIL_COLUMN, type NameRoom } from './nameRoom';
 import type { Box } from './spaceFrame';
 
 /** A phone's view: 412 wide, the panels covering 200 px at the top and 300 at the bottom. */
@@ -55,5 +56,24 @@ describe('where a name in space goes (#997)', () => {
     expect(box.w).toBeCloseTo(34, 0);
     expect(box.h).toBe(16);
     expect(fitName(80, 300, { width: 20, height: 16 }, { ...ROOM, top: 0 }, [box])).not.toBeNull();
+  });
+});
+
+describe('names in Earth orbit', () => {
+  const camera = new PerspectiveCamera(60, 1, 0.1, 1000);
+  camera.position.z = 4;
+  camera.updateMatrixWorld();
+  const room = { width: 800, height: 800, top: 0, bottom: 0 };
+
+  it('leaves room for a nearer object when Earth hides a distant one at the same pixel', () => {
+    const taken: Box[] = [];
+    expect(fitSpaceName(new Vector3(0, 0, -100), camera, WEBB, room, taken)).toBeNull();
+    expect(taken).toHaveLength(0);
+    expect(fitSpaceName(new Vector3(0, 0, 2), camera, WEBB, room, taken)?.box.x).toBe(400);
+  });
+
+  it('shows a distant object clear of the limb and hides one behind the camera', () => {
+    expect(fitSpaceName(new Vector3(35, 0, -100), camera, WEBB, room, [])).not.toBeNull();
+    expect(fitSpaceName(new Vector3(0, 0, 6), camera, WEBB, room, [])).toBeNull();
   });
 });
