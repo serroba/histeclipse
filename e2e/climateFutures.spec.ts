@@ -615,3 +615,35 @@ test('keep the gauge distinct from the ocean grid at Sydney and clear estimates 
   await expect(panel).toContainText('No tide gauge within 50 km');
   await expect(panel).not.toContainText('Fort Denison');
 });
+
+test('compare Niger basin water and annual peaks without refetching the tile @mobile', async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().includes('/watergap/')) requests.push(r.url());
+  });
+  const view = './?layers=futures&climate=2:temperature:agreement:timeline:SSP1-2.6:2050:SSP3-7.0';
+  await page.goto(view + '&cam=13,2,4&loc=13.51,2.12');
+  const water = page.locator('.inland-plan');
+  await expect(water).toBeVisible();
+  expect(requests).toHaveLength(0);
+  await water.locator('summary').first().click();
+  await expect(water).toContainText('13.25°N 2.25°E');
+  const seasonal = water.getByRole('table', { name: 'Seasonal water' });
+  await expect(seasonal).toContainText('743');
+  await expect(water.getByRole('table', { name: 'Annual peaks' })).toBeVisible();
+  await water.getByRole('combobox').selectOption('Jun–Aug');
+  await expect(seasonal).toContainText('1850');
+  await water.getByRole('button', { name: '2070' }).click();
+  await expect(water).toContainText('Peak comparisons cover');
+  await expect(water).toContainText('Jun–Aug · 2061–2080');
+  await water.getByRole('button', { name: '2090' }).click();
+  await expect(water).toContainText('Annual river peaks · 2081–2100');
+  await expect(page).toHaveURL(/loc=13\.5100,2\.1200.*timeline:SSP1-2\.6:2090:SSP3-7\.0/);
+  expect(requests).toHaveLength(2);
+  await page.goto(view + '&cam=0,-154,4&loc=0,-154');
+  await water.locator('summary').first().click();
+  await expect(water).toContainText('No land sample here');
+  await expect(water.locator('table')).toHaveCount(0);
+});

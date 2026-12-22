@@ -1,0 +1,22 @@
+.inland-plan {
+  font-size: 12px;
+  line-height: 1.4;
+}
+.inland-plan button {
+  min-height: 32px;
+  flex: 1;
+}
+.inland-plan [aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.inland-plan select {
+  margin-block: 6px;
+}
+.inland-plan th,
+.inland-plan td {
+  overflow-wrap: anywhere;
+}
+.inland-plan p {
+  margin-block: 6px;
+}

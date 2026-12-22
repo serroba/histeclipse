@@ -6,7 +6,7 @@ import { CatalogError, getJson, type Fetch } from '../../util/fetchJson';
 
 const side = 20;
 const plane = side * side * 275;
-interface InlandSample {
+export interface InlandSample {
   point: GeoPoint;
   seasonal: (
     scenario: ScenarioId | null,

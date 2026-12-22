@@ -1,3 +1,4 @@
+import { inlandPlan } from './inlandPlan';
 import { gaugePlan } from './gauges';
 import { riverEvidence } from './riverEvidence';
 import { stormPlan } from './stormPlan';
@@ -86,6 +87,7 @@ export function placePlan(
     heatExposure(jump),
     rainfallPanel(jump),
     droughtPanel(jump),
+    inlandPlan(jump),
     riverEvidence(jump),
     gaugePlan(jump),
     firePanel(jump),
