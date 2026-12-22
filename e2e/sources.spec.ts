@@ -355,3 +355,19 @@ test('on the 4.6 Gyr span, "How do we know?" says what each eon’s globe rests 
     await expect(sheet).toContainText('Jack Hills');
   });
 });
+
+test('South Asia in 1400 BCE has evidence of people where no state is mapped (#158)', async ({
+  page,
+}) => {
+  await page.goto('./?t=-1399-06-01T12:00&cam=26,81,3&loc=26,81&layers=empires,ways&why=here');
+  await globeRendered(page);
+  const here = page.getByRole('dialog', { name: /^Here: / });
+  await expect(here).toContainText('Cliopatria draws no state here in 1400 BCE.');
+  // The nearest regional assessment is later than the selected year.
+  await expect(here).toContainText(
+    'Northern India: herding, widespread, as archaeologists rated it for 1051 BCE.',
+  );
+  await here.getByRole('button', { name: 'Close' }).click();
+  await expect(page).toHaveURL(/t=-1399-/);
+  await expect(page.getByTestId('globe')).toHaveAttribute('data-ways', /^[1-9]\d*$/);
+});

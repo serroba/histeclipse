@@ -31,9 +31,9 @@ describe('changesText', () => {
 describe('blankText', () => {
   it('says why land may have no state, and where to see its people', () => {
     expect(blankText(true)).toBe(
-      'Land with no state drawn was not empty: these sources map states, not every people; the faint shading is how people lived there (ArchaeoGLOBE).',
+      'A gap in the borders can still be inhabited. These sources only map states. Shading shows how people lived. Choose “Why here?” and tap the globe for the nearest ArchaeoGLOBE assessment.',
     );
-    expect(blankText(false)).toContain('turn on Ways of life to see how people lived there.');
+    expect(blankText(false)).toContain('Turn on Ways of life to see how people lived there.');
   });
 });
 

@@ -237,7 +237,7 @@ test('travelling lights the whole globe and rests the markers, which return with
     await expect(globe).toHaveAttribute('data-ways', /^[1-9]\d*$/);
     // Land with no state drawn is explained, not left to look empty.
     await expect(page.getByTestId('history-blank')).toHaveText(
-      'Land with no state drawn was not empty: these sources map states, not every people; the faint shading is how people lived there (ArchaeoGLOBE).',
+      'A gap in the borders can still be inhabited. These sources only map states. Shading shows how people lived. Choose “Why here?” and tap the globe for the nearest ArchaeoGLOBE assessment.',
     );
     await expect(bar.getByTestId('history-changes')).not.toHaveText(
       'Turn on States and empires in Layers to watch them come and go.',

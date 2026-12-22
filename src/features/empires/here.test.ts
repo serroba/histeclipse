@@ -45,13 +45,13 @@ describe('the states at a place', () => {
     expect(fact?.link?.href).toBe('https://en.wikipedia.org/wiki/Achaemenid_Empire');
   });
 
-  it('says land with no state drawn was not empty', () => {
+  it('does not infer settlement from a gap in the borders', () => {
     const [fact] = statesFacts({
       ...base,
       place: { latitude: 0, longitude: 0 },
       states: { source: 'cliopatria', territories: [persia], asOf: null },
     });
-    expect(fact?.text).toMatch(/no state here in 500 BCE.*not empty/);
+    expect(fact?.text).toMatch(/no state here in 500 BCE.*who lived here/);
     expect(fact?.link).toBeUndefined();
   });
 

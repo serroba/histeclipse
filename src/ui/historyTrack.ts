@@ -124,9 +124,9 @@ export function earthText(coastline: Coastline): string {
 /** Why land may have no state on it: the sources draw states, not every people. */
 export function blankText(ways: boolean): string {
   const lived = ways
-    ? 'the faint shading is how people lived there (ArchaeoGLOBE).'
-    : 'turn on Ways of life to see how people lived there.';
-  return `Land with no state drawn was not empty: these sources map states, not every people; ${lived}`;
+    ? 'Shading shows how people lived. Choose “Why here?” and tap the globe for the nearest ArchaeoGLOBE assessment.'
+    : 'Turn on Ways of life to see how people lived there.';
+  return `A gap in the borders can still be inhabited. These sources only map states. ${lived}`;
 }
 
 export function createHistoryTrack(
