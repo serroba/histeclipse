@@ -170,11 +170,15 @@ function comparison(change: Change, clearPlace: () => void) {
         const sample = sampleWarming(map, point.latitude, point.longitude);
         const value = formatWarming(variable, sample.value);
         reading.textContent = value;
-        pick.setAttribute('aria-description', `${value} here. ${AGREEMENT[sample.agreement]}`);
+        const evidence = `Mean of ${String(map.models)} simulations over 20-year periods.`;
+        pick.setAttribute(
+          'aria-description',
+          `${value} here. ${evidence} ${AGREEMENT[sample.agreement]}`,
+        );
         if (selected) {
           location = coordinates(sample.lat, sample.lon);
           footprint = gridSize(sample.lat) + '. ';
-          message = AGREEMENT[sample.agreement];
+          message = `${evidence} ${AGREEMENT[sample.agreement]}`;
         }
       }
       unpin.hidden = !picked;

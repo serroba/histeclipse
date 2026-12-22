@@ -27,8 +27,10 @@ test('compare IPCC warming levels at a place and share the rainfall map @accepta
   await expect(panel.getByRole('status')).toContainText('Models agree');
   await panel.getByRole('button', { name: '4°C', exact: true }).click();
   await displayed('temperature:4:agreement');
+  await expect(panel.getByRole('status')).toContainText('Mean of 48 simulations');
   await panel.getByRole('button', { name: 'Rainfall' }).click();
   await displayed('precipitation:4:agreement');
+  await expect(panel.getByRole('status')).toContainText('Mean of 47 simulations');
   await expect(panel.locator('.climate-values span')).toHaveText(['+1%', '+2%', '+4%', '−2%']);
   await expect(panel.getByRole('status')).toContainText('Natural variation');
   await panel.getByRole('checkbox', { name: 'Show model agreement' }).uncheck();
