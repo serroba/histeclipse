@@ -279,3 +279,32 @@ test('with the Holocene chapter open, deep time’s bar can be dragged, and the 
   });
   expect(problems).toEqual([]);
 });
+
+test('the Holocene chart compares reconstructions on demand and keeps its year', async ({
+  page,
+}) => {
+  const problems = collectProblems(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().endsWith('/holocene-stacks/index.json')) requests.push(request.url());
+  });
+  await page.goto('./?boundaries=holocene');
+  const chart = page.getByTestId('holocene-stage');
+  await expect(chart).toHaveAttribute('data-rendered', 'true');
+  const year = await chart.getAttribute('data-year');
+  expect(requests).toEqual([]);
+  const sheet = page.getByTestId('boundaries-sheet');
+  const toggle = sheet.getByText('Why do Holocene temperature records disagree?');
+  await toggle.click();
+  const plots = sheet.locator('.record-plot');
+  await expect(plots).toHaveCount(2);
+  await expect(plots.first()).toContainText('Temp12k');
+  await expect(plots.last()).toContainText('Season recorded');
+  expect(await sheet.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  await toggle.click();
+  await expect(plots.first()).toBeHidden();
+  expect(await chart.getAttribute('data-year')).toBe(year);
+  expect(requests).toHaveLength(1);
+  expect(problems).toEqual([]);
+});

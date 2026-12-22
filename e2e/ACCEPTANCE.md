@@ -107,3 +107,8 @@ server startup, before expanding it to other controls.
 
 The extended desktop and mobile suites follow a source explanation to its dataset, then
 use Back to check that the globe, date, layers and explanation are still in place.
+
+## Holocene records
+
+Extended desktop and mobile coverage opens the temperature comparison on demand and
+checks that closing it keeps the reader at the same year.

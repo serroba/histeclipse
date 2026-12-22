@@ -1,0 +1,87 @@
+.record-details {
+  margin-top: 8px;
+  border-block-start: 1px solid var(--panel-border);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.record-details summary {
+  padding: 11px 0;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.record-plot {
+  margin: 4px 0 16px;
+}
+
+.record-plot figcaption {
+  font-weight: 600;
+}
+
+.record-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 5px 0;
+  font-size: 13px;
+}
+
+.record-plot .first {
+  color: #f6b468;
+}
+
+.record-plot .second {
+  color: #80ccff;
+}
+
+.record-key span::before {
+  display: inline-block;
+  width: 18px;
+  margin-right: 6px;
+  border-top: 2px solid;
+  content: '';
+  vertical-align: middle;
+}
+
+.record-key .second::before {
+  border-top-style: dashed;
+}
+
+.record-plot svg {
+  display: block;
+  width: 100%;
+  max-width: 540px;
+  margin: 0 auto;
+  font-size: 12px;
+  fill: var(--ink-muted);
+}
+
+.record-plot .grid {
+  stroke: var(--panel-border);
+}
+
+.record-plot .zero {
+  stroke: var(--ink-muted);
+}
+
+.record-plot .trace {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+}
+
+.record-plot .trace.second {
+  stroke-dasharray: 5 3;
+}
+
+.record-plot .spread {
+  fill: currentcolor;
+  opacity: 0.16;
+}
+
+.record-plot p {
+  margin: 4px 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+}

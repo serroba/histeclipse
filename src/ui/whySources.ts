@@ -87,6 +87,9 @@ export function sourceItem(content: Content, id: SourceId): HTMLElement {
       { class: 'why-source-text' },
       sourceLink(source),
       element('span', { class: 'why-cite' }, content.CITATIONS[id]),
+      ...(source.summary === undefined
+        ? []
+        : [element('span', { class: 'why-cite' }, source.summary)]),
       ...(source.licence === undefined
         ? []
         : [
