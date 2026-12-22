@@ -53,13 +53,7 @@
 /* The icons under the zoom, the rail's own and the span's layers (#1453): one column that
    scrolls where they outgrow the room, its thin bar showing that it does. */
 .zoom-rail .rail-icons {
-  display: flex;
   flex: none;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
-  /* Room for the rings and a finger's reach beside them while it scrolls. */
-  padding: 2px 4px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -74,7 +68,17 @@
   min-height: min(132px, 40%);
 }
 
-.zoom-rail .rail-icons > * {
+/* One continuous scroll target, including gaps between icons and groups. */
+.rail-icon-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 2px 4px;
+  pointer-events: auto;
+}
+
+.rail-icon-stack > * {
   flex: none;
 }
 
@@ -238,7 +242,7 @@
 }
 
 /* Keep the destinations for the trip back, but only the Galaxy layer shortcut. */
-.zoom-rail[data-galaxies] .rail-icons > button,
+.zoom-rail[data-galaxies] .rail-icon-stack > button,
 .zoom-rail[data-galaxies] .rail-layer-group:not(:has([data-layer='milkyWay'])),
 .zoom-rail[data-galaxies] .rail-layer:not([data-layer='milkyWay']) {
   display: none;
@@ -326,7 +330,7 @@
 
   /* And its buttons, which the names showed through. */
   .zoom-step,
-  .zoom-rail .rail-icons > button:not([aria-pressed='true']) {
+  .zoom-rail .rail-icon-stack > button:not([aria-pressed='true']) {
     background: rgb(10 16 32);
   }
 
@@ -339,11 +343,12 @@
 
 /* On a wide screen with a mouse, each icon's name written beside it: a newcomer cannot guess
    what a bare icon does, and there is room to the globe's right to say. The column keeps the
-   names inside its own box so they scroll with the icons. Keep the whole list interactive
-   so a wheel between rows scrolls the list without zooming the globe. */
+   names inside its own box so they scroll with the icons. Leave the empty space beside the
+   names transparent to clicks on the globe. Only the icon stack and its labels take input. */
 @media (min-width: 1200px) and (pointer: fine) {
   .zoom-rail .rail-icons {
-    padding-left: 184px;
+    padding-left: 180px;
+    pointer-events: none;
   }
 
   .zoom-rail .rail-icons :where(button[data-name]) {
