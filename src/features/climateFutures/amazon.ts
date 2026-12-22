@@ -1,3 +1,4 @@
+import { amazonRisk } from './amazonRisk';
 import { element } from '../../ui/dom';
 import { report } from './oceanChanges';
 
@@ -48,7 +49,8 @@ function rainfall() {
   ];
 }
 
-export function amazon(): HTMLDetailsElement {
+export function amazon(jump: (year: number) => void): ReturnType<typeof amazonRisk> {
+  const study = amazonRisk(jump);
   const body = element('div', { 'aria-live': 'polite' });
   const heat = element('button', { type: 'button', class: 'climate-pick' }, 'Global warming');
   const rain = element('button', { type: 'button', class: 'climate-pick' }, 'Regional rainfall');
@@ -64,7 +66,7 @@ export function amazon(): HTMLDetailsElement {
     showRain(true);
   });
   showRain(false);
-  return element(
+  const root = element(
     'details',
     { class: 'plan-metric amazon' },
     element('summary', {}, 'Amazon rainforest dieback'),
@@ -98,5 +100,7 @@ export function amazon(): HTMLDetailsElement {
       { class: 'climate-fine' },
       'These studies give no tipping date or local estimate. Keep their effects separate from the selected projections.',
     ),
+    study.root,
   );
+  return { root, update: study.update };
 }
