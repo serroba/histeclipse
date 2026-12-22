@@ -1,3 +1,4 @@
+import type { FireSource } from './fireOutlook';
 import type { DeficitSource } from './deficits';
 import type { Exposure } from './exposure';
 import type { Regions } from './regional';
@@ -24,6 +25,7 @@ export interface PlaceView {
   readonly regions?: Regions;
   readonly exposure?: Exposure;
   readonly rainfall?: Exposure;
+  readonly fire?: FireSource;
   readonly deficits?: DeficitSource;
   readonly year: number;
   readonly scenario: ScenarioId;

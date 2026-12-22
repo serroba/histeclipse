@@ -1,3 +1,4 @@
+import { fireSource } from './fireOutlook';
 import { rainfallSource } from './rainfall';
 import { deficitSource } from './deficits';
 import { exposureSource } from './exposureSource';
@@ -77,6 +78,7 @@ function records(context: Context) {
     comparisons: {
       exposure: exposureSource(base, fetchJson),
       rainfall: rainfallSource(base, fetchJson),
+      fire: fireSource(base, fetchJson),
       deficits: deficitSource(base, fetchJson),
       regions: regionalSource(base, fetchJson),
     },

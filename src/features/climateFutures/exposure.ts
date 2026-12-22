@@ -20,8 +20,13 @@ export type PeriodSample = (
 export type HeatSample = PeriodSample;
 export type Exposure = (lat: number, lon: number) => Promise<HeatSample | null>;
 
-type View = Pick<PlaceView, 'point' | 'year' | 'scenario' | 'exposure' | 'deficits' | 'rainfall'>;
+type View = Pick<
+  PlaceView,
+  'point' | 'year' | 'scenario' | 'exposure' | 'deficits' | 'rainfall' | 'fire'
+>;
 interface Result {
+  assessment?: string;
+  counts?: string;
   site: string;
   sample: PeriodSample;
 }
@@ -134,8 +139,32 @@ function location(view: View, grid: boolean) {
 
 function message(config: Config, failed: boolean | undefined, result: null | undefined) {
   if (failed === true) return config.subject + ' data unavailable.';
-  if (result === null) return config.grid ? 'No land sample here.' : 'No regional sample here.';
+  if (result === null) return config.grid ? 'No land sample here.' : 'No sample here.';
   return 'Loading ' + config.subject.toLowerCase() + ' data…';
+}
+
+function context(result: Result) {
+  const block = element('div');
+  if (result.assessment !== undefined)
+    block.append(
+      element(
+        'p',
+        { class: 'climate-fine' },
+        element(
+          'a',
+          {
+            href: 'https://www.ipcc.ch/report/ar6/wg1/downloads/report/IPCC_AR6_WGI_Chapter12.pdf',
+            target: '_blank',
+            rel: 'noopener noreferrer',
+          },
+          'IPCC AR6 · mid-century',
+        ),
+        ' · Intermediate or higher emissions. ' + result.assessment,
+      ),
+    );
+  if (result.counts !== undefined)
+    block.append(element('p', { class: 'climate-fine' }, result.counts));
+  return block;
 }
 
 export function periodComparison(
@@ -203,6 +232,7 @@ export function periodComparison(
         { class: 'climate-fine' },
         config.caption + ' Model median and 10th–90th percentiles. A dash means unavailable.',
       ),
+      context(result),
     );
   }
   root.addEventListener('toggle', render);
