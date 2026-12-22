@@ -461,6 +461,14 @@
       ]
     },
     {
+      "id": "heat-population",
+      "title": "Population at heat samples",
+      "schema": "heat-population.schema.json",
+      "files": [
+        "heat-population/index.json"
+      ]
+    },
+    {
       "id": "heliosphere",
       "title": "Where the Voyagers crossed the heliosphere’s edges",
       "schema": "heliosphere.schema.json",
