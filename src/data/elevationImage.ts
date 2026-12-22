@@ -4,8 +4,8 @@
  * suite; the reading is in `data/landSea.ts`.
  */
 
-import type { ElevationGrid } from '../../data/landSea';
-import type { ShelfIndex } from '../../data/shelf';
+import type { ElevationGrid } from './landSea';
+import type { ShelfIndex } from './shelf';
 
 export async function loadElevationGrid(url: string, index: ShelfIndex): Promise<ElevationGrid> {
   const response = await fetch(url);
