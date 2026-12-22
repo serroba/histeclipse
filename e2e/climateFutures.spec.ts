@@ -881,3 +881,17 @@ test('compare boreal edges and keep the pinned scenario year @mobile', async ({ 
   await expect(forest.getByText(/1.5–7.2°C/)).toBeHidden();
   await expect(page).toHaveURL(/loc=65.*timeline:SSP2-4.5:2050:SSP5-8.5/);
 });
+
+test('compare coral loss without moving the pin or timeline @mobile', async ({ page }) => {
+  await page.goto(
+    './?layers=futures&cam=-18,147,4&loc=-18,147&climate=2:temperature:agreement:timeline:SSP2-4.5:2050:SSP5-8.5',
+  );
+  const reef = page.locator('.coral');
+  await reef.locator('summary').first().click();
+  await expect(reef.getByText('70–90% further decline')).toBeVisible();
+  await reef.getByRole('button', { name: '2°C', exact: true }).click();
+  await expect(reef.getByText('More than 99% further decline')).toBeVisible();
+  await reef.getByText('How certain are the percentages?').click();
+  await expect(reef.getByText('Corrected reef label')).toBeVisible();
+  await expect(page).toHaveURL(/loc=-18.*timeline:SSP2-4.5:2050:SSP5-8.5/);
+});

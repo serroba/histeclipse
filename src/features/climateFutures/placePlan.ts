@@ -1,3 +1,4 @@
+import { coral } from './coral';
 import { borealFire } from './borealFire';
 import { boreal } from './boreal';
 import { amazon } from './amazon';
@@ -142,6 +143,7 @@ export function placePlan(
     heading.root,
     note,
     ...comparisons.map((panel) => panel.root),
+    coral(),
     forest,
     ground,
     storms.root,
