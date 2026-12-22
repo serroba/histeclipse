@@ -43,3 +43,15 @@
 .horizon-grid > div:last-child strong {
   color: #81dbec;
 }
+.horizon-stress {
+  display: flex;
+  justify-content: space-around;
+  text-align: center;
+  font-size: 11px;
+  margin-block: 6px;
+}
+.horizon-stress strong {
+  display: block;
+  color: var(--accent);
+  font-size: 13px;
+}
