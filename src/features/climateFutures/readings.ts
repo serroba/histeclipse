@@ -1,3 +1,4 @@
+import type { Gauges } from './gauges';
 import type { FireSource } from './fireOutlook';
 import type { DeficitSource } from './deficits';
 import type { Exposure } from './exposure';
@@ -23,6 +24,7 @@ export interface LocalFields {
 
 export interface PlaceView {
   readonly regions?: Regions;
+  readonly gauges?: Gauges;
   readonly exposure?: Exposure;
   readonly rainfall?: Exposure;
   readonly fire?: FireSource;

@@ -1,9 +1,11 @@
-.storm-plan > summary {
+.storm-plan > summary,
+.gauge-plan > summary {
   padding-block: 6px;
   color: var(--accent);
   font-size: 12px;
 }
-.storm-plan dl {
+.storm-plan dl,
+.gauge-plan dl {
   display: grid;
   grid-template-columns: minmax(70px, 30%) 1fr;
   gap: 7px;
@@ -11,13 +13,16 @@
   font-size: 12px;
   line-height: 1.4;
 }
-.storm-plan dt {
+.storm-plan dt,
+.gauge-plan dt {
   color: var(--ink-muted);
 }
-.storm-plan dd {
+.storm-plan dd,
+.gauge-plan dd {
   margin: 0;
 }
-.storm-plan button {
+.storm-plan button,
+.gauge-plan button {
   min-height: 30px;
 }
 .cyclone-context,
@@ -41,6 +46,21 @@
   flex: 1;
 }
 .storm-flood button[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.gauge-plan {
+  font-size: 12px;
+  line-height: 1.4;
+}
+.gauge-plan p {
+  margin-block: 6px;
+}
+.gauge-plan button {
+  flex: 1;
+}
+.gauge-plan [aria-pressed='true'] {
   color: var(--accent);
   border-color: var(--accent);
 }

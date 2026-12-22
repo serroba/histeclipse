@@ -588,3 +588,30 @@ test('explore Mediterranean seasonal water supply at one inland pin @mobile', as
   await expect(season).toHaveValue('Dec–Feb');
   await expect(page).toHaveURL(/loc=40\.0000,-4\.0000.*timeline:SSP3-7\.0:2050:SSP1-2\.6/);
 });
+
+test('keep the gauge distinct from the ocean grid at Sydney and clear estimates inland @mobile', async ({
+  page,
+}) => {
+  const view = './?layers=futures&climate=2:temperature:agreement:timeline:SSP2-4.5:2050:SSP3-7.0';
+  const calls: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().includes('/coast-gauges/')) calls.push(r.url());
+  });
+  await page.goto(view + '&cam=-34,151,4&loc=-33.87,151.21');
+  const panel = page.locator('.gauge-plan');
+  await expect(panel).toBeVisible();
+  expect(calls).toHaveLength(0);
+  await panel.locator('summary').click();
+  await expect(panel).toContainText('Fort Denison');
+  await expect(panel).toContainText('+19.6 cm');
+  await expect(panel).toContainText('98.8×');
+  await expect(panel).toContainText('Pathway unavailable');
+  await panel.getByRole('button', { name: '2100' }).click();
+  await expect(panel).toContainText('47.2 per year');
+  await expect(page).toHaveURL(/loc=-33.*timeline:SSP2-4.5:2100:SSP3-7.0/);
+  expect(calls).toHaveLength(1);
+  await page.goto(view + '&cam=-24,134,4&loc=-24,134');
+  await panel.locator('summary').click();
+  await expect(panel).toContainText('No tide gauge within 50 km');
+  await expect(panel).not.toContainText('Fort Denison');
+});
