@@ -1,53 +1,83 @@
-/** Five RCMIP pathways on one fixed scale, with the chosen path and slider year in front. */
-import { emissionsAt, type Pathways } from '../../data/emissions';
+/** The historical estimates run into five SSP paths. Moving the year only moves the marker. */
+import { HISTORY_START, pathway, type Pathways, type ScenarioPoint } from '../../data/emissions';
 import { SCENARIOS, type ScenarioId } from '../../data/warmingTypes';
 import { svg } from '../../ui/storyTreeDrawing';
 
-const FIRST = 2020;
-const LAST = 2100;
+const SERIES = {
+  co2Emissions: {
+    title: 'Global CO₂ emissions',
+    unit: 'Gt CO₂/yr',
+    ticks: [0, 60, 120],
+    scale: 0.4,
+    css: 'emissions-chart',
+  },
+  co2: {
+    title: 'Atmospheric CO₂',
+    unit: 'ppm',
+    ticks: [300, 750, 1200],
+    scale: 48 / 900,
+    css: 'concentration-chart',
+  },
+  forcing: {
+    title: 'Effective radiative forcing',
+    unit: 'W/m²',
+    ticks: [0, 6, 12],
+    scale: 4,
+    css: 'forcing-chart',
+  },
+} as const;
+type Variable = keyof typeof SERIES;
 
-/** Leave room for labels and for net removals below zero. The paths span −13.89 to 130.58. */
-const x = (year: number): string => (28 + (235 * (year - FIRST)) / (LAST - FIRST)).toFixed(2);
-const y = (annual: number): string => (60 - 0.4 * annual).toFixed(2);
+const x = (year: number): string =>
+  (32 + (231 * (year - HISTORY_START)) / (2100 - HISTORY_START)).toFixed(2);
+type Scale = (value: number) => string;
 
-function axes(): SVGGElement {
+function axes(variable: Variable, y: Scale): SVGGElement {
+  const { unit, ticks } = SERIES[variable];
   const group = svg('g', { 'font-size': '11', fill: 'var(--ink-muted)' });
-  group.append(svg('text', { x: x(FIRST), y: '15' }, 'Gt CO₂/yr'));
-  for (const annual of [0, 60, 120]) {
+  group.append(svg('text', { x: x(HISTORY_START), y: '15' }, unit));
+  for (const tick of ticks) {
     group.append(
       svg('line', {
-        x1: annual === 120 ? '90' : x(FIRST),
-        x2: x(LAST),
-        y1: y(annual),
-        y2: y(annual),
+        x1: tick === ticks[2] ? '90' : x(HISTORY_START),
+        x2: x(2100),
+        y1: y(tick),
+        y2: y(tick),
         stroke: 'var(--ink-muted)',
-        'stroke-opacity': annual === 0 ? '0.85' : '0.28',
+        'stroke-opacity': tick === 0 ? '0.85' : '0.28',
       }),
-      svg('text', { x: '21', y: y(annual), dy: '4', 'text-anchor': 'end' }, String(annual)),
+      svg('text', { x: '27', y: y(tick), dy: '4', 'text-anchor': 'end' }, String(tick)),
     );
   }
-  for (const year of [FIRST, 2060, LAST]) {
+  for (const year of [HISTORY_START, 2015, 2050, 2100]) {
     group.append(svg('text', { x: x(year), y: '81', 'text-anchor': 'middle' }, String(year)));
   }
   return group;
 }
 
-/** Connect the nine decadal inputs with the same straight segments used by emissionsAt. */
-function points(data: Pathways, id: ScenarioId): string {
-  const series: string[] = [];
-  for (let year = FIRST; year <= LAST; year += 10) {
-    series.push(`${x(year)},${y(emissionsAt(data, id, year).annual)}`);
+function reading(variable: Variable, point: ScenarioPoint): string {
+  switch (variable) {
+    case 'co2Emissions':
+      return `${point.annual.toFixed(1)} Gt CO₂/yr${point.estimated ? ' (interpolated)' : ''}`;
+    case 'co2':
+      return `${point.co2.toFixed(0)} ppm`;
+    case 'forcing':
+      return `${point.forcing.toFixed(2)} W/m², 5th to 95th percentiles ${point.low.toFixed(2)} to ${point.high.toFixed(2)} W/m²`;
   }
-  return series.join(' ');
 }
 
 interface Chart {
   readonly root: SVGSVGElement;
-  update(data: Pathways, id: ScenarioId, year: number): void;
+  update(data: Pathways, id: ScenarioId, year: number, point: ScenarioPoint): void;
 }
 
-export function emissionsChart(): Chart {
+export function emissionsChart(variable: Variable): Chart {
+  const { title, ticks, scale, css } = SERIES[variable];
+  const y = (value: number) => (60 - (value - ticks[0]) * scale).toFixed(2);
+  const coordinate = (year: number, value: number) => `${x(year)},${y(value)}`;
   const lines = svg('g', { fill: 'none', 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
+  const history = svg('polyline', { fill: 'none', stroke: 'var(--ink)', 'stroke-width': '2' });
+  const band = svg('polygon', { fill: 'var(--accent)', 'fill-opacity': '0.21' });
   const paths = SCENARIOS.map((id) => ({ id, line: svg('polyline', { 'data-scenario': id }) }));
   const dot = svg('circle', {
     r: '3.5',
@@ -57,8 +87,10 @@ export function emissionsChart(): Chart {
   });
   const root = svg(
     'svg',
-    { class: 'emissions-chart', viewBox: '0 0 280 84', width: '100%', height: '84', role: 'img' },
-    axes(),
+    { class: css, viewBox: '0 0 280 84', width: '100%', height: '84', role: 'img' },
+    axes(variable, y),
+    history,
+    ...(variable === 'forcing' ? [band] : []),
     lines,
     dot,
   );
@@ -66,25 +98,39 @@ export function emissionsChart(): Chart {
   let selected: ScenarioId | undefined;
   return {
     root,
-    update(data, id, year) {
-      const { annual, estimated } = emissionsAt(data, id, year);
+    update(data: Pathways, id: ScenarioId, year: number, point: ScenarioPoint) {
       if (data !== drawn || id !== selected) {
+        const past = data.history[variable]
+          .filter(([at]) => at >= HISTORY_START)
+          .map(([at, value]) => coordinate(at, value));
+        history.setAttribute('points', past.join(' '));
         for (const path of paths) {
           const active = path.id === id;
-          if (data !== drawn) path.line.setAttribute('points', points(data, path.id));
+          if (data !== drawn) {
+            const future = pathway(data, path.id)[variable].map(([at, value]) =>
+              coordinate(at, value),
+            );
+            path.line.setAttribute('points', [...past.slice(-1), ...future].join(' '));
+          }
           path.line.setAttribute('stroke', active ? 'var(--accent)' : '#819bc4');
           path.line.setAttribute('stroke-width', active ? '2.5' : '1.2');
           if (active) lines.append(path.line);
           else lines.prepend(path.line);
         }
+        if (variable === 'forcing') {
+          const range = pathway(data, id).forcing;
+          const upper = range.map(([at, , , high]) => coordinate(at, high));
+          const lower = range.map(([at, , low]) => coordinate(at, low)).reverse();
+          band.setAttribute('points', [...upper, ...lower].join(' '));
+        }
         drawn = data;
         selected = id;
       }
       dot.setAttribute('cx', x(year));
-      dot.setAttribute('cy', y(annual));
+      dot.setAttribute('cy', y(variable === 'co2Emissions' ? point.annual : point[variable]));
       root.setAttribute(
         'aria-label',
-        `Global CO₂ emissions under five scenarios from 2020 to 2100. ${id} in ${String(year)}, ${annual.toFixed(1)} Gt CO₂/yr${estimated ? ' (interpolated)' : ''}.`,
+        `${title} from 1990 to 2014 and five scenarios through 2100. ${id} in ${String(year)}, ${reading(variable, point)}.`,
       );
     },
   };

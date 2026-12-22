@@ -75,3 +75,12 @@
   padding-top: 4px;
   background: #0a1020;
 }
+
+/* On phones the sheet list scrolls. Let the year and scenario stick to that scrollport. */
+.globe-panels[data-position] .climate-panel[data-page='timeline'] {
+  overflow: visible;
+}
+
+.globe-panels[data-position] .timeline-controls {
+  top: 0;
+}
