@@ -4,7 +4,7 @@ import { amocOutlook } from './amocOutlook';
 
 describe('Atlantic overturning projections', () => {
   it('compares flow reductions for two paths against the same historical period', () => {
-    const outlook = amocOutlook();
+    const outlook = amocOutlook().root;
     expect(outlook.querySelector('caption')?.textContent).toContain('2100 compared with 1995–2014');
     const rows = [...outlook.querySelectorAll('tbody tr')];
     expect(rows.map((row) => [...row.children].map((cell) => cell.textContent))).toEqual([
@@ -16,12 +16,13 @@ describe('Atlantic overturning projections', () => {
   });
 
   it('distinguishes the extended simulations from the IPCC assessment and links to both', () => {
-    const outlook = amocOutlook();
+    const outlook = amocOutlook().root;
     expect(outlook.textContent).toContain('2300 or 2500');
     expect(outlook.textContent).toContain('Shallow currents continued');
     expect(outlook.textContent).toContain('cannot establish the odds');
     const links = [...outlook.querySelectorAll('a')];
     expect(links.map((link) => link.hostname)).toEqual([
+      'www.ipcc.ch',
       'www.ipcc.ch',
       'www.ipcc.ch',
       'www.pik-potsdam.de',
