@@ -12,6 +12,7 @@ import type { Body } from '../state/viewState';
 import { setHidden } from '../util/pageWrites';
 import { noteScreenNames } from '../util/screenNames';
 import { CameraMotion } from './cameraMotion';
+import { behindGlobe } from './earthMarks';
 import { geoToVector } from './geo';
 import { layOutSurface, placeLabel, type SurfaceSlot, translation } from './labelWrites';
 import { fitName, markerNameBox } from './nameRoom';
@@ -182,15 +183,18 @@ export class ScreenLabels {
   /** Show each name, in order, beside its dot: clear of the panels, the rail and every name
    * shown, the bodies' first (#997); to the left where the right is taken. */
   readonly layOutNames: LayerHost['layOutNames'] = (names, layer) => {
+    const { camera } = this.#world;
     const insets = this.#world.insets();
     const room = { width: this.#width, height: this.#height, ...insets };
     const taken = [...this.#markerBoxes];
     let count = 0;
     for (const { scene: at, label } of names) {
       if (label === undefined) continue;
-      const projected = this.#projected.copy(at).project(this.#world.camera);
+      const projected = this.#projected.copy(at).project(camera);
       const [x, y] = [((projected.x + 1) / 2) * room.width, ((1 - projected.y) / 2) * room.height];
-      const fit = projected.z < 1 ? fitName(x, y, label, room, taken) : null;
+      // The depth buffer hides dots behind Earth, but their buttons sit over the canvas.
+      const visible = projected.z < 1 && !behindGlobe(at, camera.position);
+      const fit = visible ? fitName(x, y, label, room, taken) : null;
       placeLabel(label.element, fit && translation(fit.box.x, y + fit.lift, 'translate(0, -50%)'));
       if (fit === null) continue;
       label.element.classList.toggle('is-left', fit.left);

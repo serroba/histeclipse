@@ -1033,6 +1033,23 @@ test('with Spacecraft on, the craft beyond Earth orbit fly where they were, each
   expect(problems).toEqual([]);
 });
 
+test('Earth hides asteroid names as it covers their dots over Australia @mobile', async ({
+  page,
+}) => {
+  await page.goto('./?t=2026-12-22T05:33Z&cam=-33.9,151.2,50&layers=asteroids');
+  const names = page.getByTestId('asteroid-names');
+  const sylvia = names.getByRole('button', { name: 'Sylvia' });
+  const varuna = names.getByRole('button', { name: 'Varuna' });
+  await expect(sylvia).toBeVisible({ timeout: 30_000 });
+  await expect(varuna).toBeVisible();
+  await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
+  await expect(sylvia).toBeHidden();
+  await expect(varuna).toBeHidden();
+  await page.getByRole('button', { name: 'Zoom out', exact: true }).click();
+  await expect(sylvia).toBeVisible();
+  await expect(varuna).toBeVisible();
+});
+
 test('with the asteroids and dwarf planets on, the large ones go round the Sun, each with its card', async ({
   page,
 }) => {
