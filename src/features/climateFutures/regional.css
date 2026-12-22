@@ -1,9 +1,11 @@
-.regional-plan summary {
+.regional-plan summary,
+.river-evidence summary {
   color: var(--accent);
   font-size: 12px;
   padding-block: 6px;
 }
-.regional-plan > strong {
+.regional-plan > strong,
+.river-evidence > strong {
   font-size: 13px;
   display: block;
   margin-bottom: 6px;
@@ -11,12 +13,14 @@
 .regional-plan select {
   margin-block: 6px;
 }
-.regional-plan .climate-row button {
+.regional-plan .climate-row button,
+.river-evidence .climate-row button {
   flex: 1;
   font-size: 11px;
   padding: 2px;
 }
-.regional-plan [aria-pressed='true'] {
+.regional-plan [aria-pressed='true'],
+.river-evidence [aria-pressed='true'] {
   border-color: var(--accent);
   color: var(--accent);
 }
@@ -56,4 +60,14 @@
   color: var(--ink-muted);
   font-size: 10px;
   margin: 3px;
+}
+.river-evidence {
+  font-size: 12px;
+  line-height: 1.4;
+}
+.river-evidence p {
+  margin-block: 6px;
+}
+.river-evidence button {
+  min-height: 32px;
 }
