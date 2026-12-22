@@ -1,3 +1,4 @@
+import { iceCommitment } from './iceCommitment';
 import { nearCoast } from './nearCoast';
 import { SCENARIOS } from '../../data/warmingTypes';
 import type { ElevationGrid } from '../../data/landSea';
@@ -99,6 +100,7 @@ function layout(pick: ReturnType<typeof controls>) {
       { class: 'climate-fine' },
       'Illustration only. Regional lines use the nearest ocean sample within 125 km and leave gaps. Global lines apply one rise everywhere. Tides, storms and defences affect exposure. This cannot show flooding at a property.',
     ),
+    iceCommitment(),
     element(
       'details',
       {},

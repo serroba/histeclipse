@@ -1,3 +1,4 @@
+import { iceCommitment } from './iceCommitment';
 import { iceStory } from './iceStory';
 import type { GeoPoint } from '../../core/geo';
 import type { ScenarioId } from '../../data/warmingTypes';
@@ -108,6 +109,7 @@ export function seaHorizon(): {
     element('div', { class: 'horizon-year' }, '2100', slider, date),
     grid,
     horizonNote(),
+    iceCommitment(),
     stress.root,
   );
   let view: View | undefined;
