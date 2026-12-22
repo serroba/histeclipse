@@ -12,6 +12,7 @@ import {
   openLayers,
   openSources,
   showDeepDetails,
+  showLayerRail,
   test,
 } from './support';
 
@@ -29,6 +30,10 @@ test('the Sources list names what is on screen now, and each book opens why @acc
     await openSources(page);
   });
   await test.step('Then it lists the ground, the sky’s bodies and each layer drawn', async () => {
+    await expect(list.getByRole('link', { name: 'Data catalogue' })).toHaveAttribute(
+      'href',
+      './data/',
+    );
     await expect(list.locator('.why-row-title')).toHaveText([
       'Earth today',
       'Sun, Moon and planets',
@@ -93,6 +98,7 @@ test('in deep time, the Sources list follows the span and the layers drawn there
   await test.step('Given 250 million years ago with temperature on, and states left on', async () => {
     await page.goto('./?ma=250&scale=all&layers=temperature,empires');
     await globeRendered(page);
+    await showLayerRail(page);
     await openSources(page);
   });
   await test.step('Then it names the Earth then and the temperature, not the resting states', async () => {
@@ -171,6 +177,7 @@ test('in deep time, the map says how we know what Earth looked like', async ({ p
     await globeRendered(page);
   });
   await test.step('When they ask how we know', async () => {
+    await showLayerRail(page);
     await page.getByRole('button', { name: 'How do we know?' }).click();
   });
   await test.step('Then the evidence is named, each with its paper, and how sure each part is', async () => {
@@ -192,6 +199,7 @@ test('in deep time, the map says how we know what Earth looked like', async ({ p
   await test.step('And in the ice ages, on today’s land, the chip is not offered', async () => {
     await page.goto('./?ma=0.021&scale=ice');
     await globeRendered(page);
+    await showLayerRail(page);
     await expect(page.getByRole('button', { name: 'How do we know?' })).toBeHidden();
   });
   expect(problems).toEqual([]);
@@ -370,4 +378,28 @@ test('South Asia in 1400 BCE has evidence of people where no state is mapped (#1
   await here.getByRole('button', { name: 'Close' }).click();
   await expect(page).toHaveURL(/t=-1399-/);
   await expect(page.getByTestId('globe')).toHaveAttribute('data-ways', /^[1-9]\d*$/);
+});
+
+test('a dataset link from Sources preserves the map and explanation on Back', async ({ page }) => {
+  const problems = collectProblems(page);
+  await page.goto('./?t=-499-06-01T12:00&layers=lunar,solar,ways&why=ways');
+  await globeRendered(page);
+  const sheet = page.getByRole('dialog', { name: 'Ways of life' });
+  const dataset = sheet.getByRole('link', { name: /How people lived/ });
+  await expect(dataset).toBeVisible();
+  const view = page.url();
+  await dataset.click();
+  await expect(page).toHaveURL(/\/data\/#ways-of-life$/);
+  const row = page.locator('tr:target');
+  await expect(row).toBeInViewport();
+  await expect(row).toContainText('10 sampled years from 8051 BCE to 1850 CE');
+  await expect(row.getByRole('link', { name: 'ways-of-life.json' })).toHaveAttribute(
+    'href',
+    '../data/ways-of-life.json',
+  );
+  await page.goBack();
+  await expect(page).toHaveURL(view);
+  await expect(sheet).toBeVisible();
+  await globeRendered(page);
+  expect(problems).toEqual([]);
 });

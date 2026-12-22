@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import * as content from '../sources/content';
 import { SOURCES } from '../sources/registry';
+import { datasetLinks, pages } from './whyContent';
 import { copyFrom, sourceItem, sourceLink } from './whySources';
 
 afterEach(() => {
@@ -58,5 +59,26 @@ describe('a source as the why panel shows it (#220)', () => {
     await vi.waitFor(() => {
       expect(button.textContent).toBe('Could not copy');
     });
+  });
+});
+
+describe('links from Sources to the catalogue', () => {
+  it('offers the whole catalogue even when there is no related dataset', () => {
+    expect(datasetLinks([])).toEqual([]);
+    expect(pages().querySelector('a[href="./data/"]')?.textContent).toBe('Data catalogue');
+  });
+
+  it('keeps a long list folded so the evidence stays in reach', () => {
+    const [list] = datasetLinks(['pbdb']);
+    expect(list?.matches('details:not([open])')).toBe(true);
+    expect(list?.querySelectorAll('a').length).toBeGreaterThan(3);
+  });
+
+  it('links a source to its named dataset once', () => {
+    const [section] = datasetLinks(['archaeoglobe', 'archaeoglobe']);
+    const links = section?.querySelectorAll('a');
+    expect(links).toHaveLength(1);
+    expect(links?.[0]?.getAttribute('href')).toBe('./data/#ways-of-life');
+    expect(links?.[0]?.textContent).toContain('How people lived');
   });
 });

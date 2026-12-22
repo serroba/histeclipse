@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { servedCatalogue } from '../../vite.catalog';
-import { catalogueOf, reuseOf, type ServedFile } from './servedCatalog';
+import { catalogueLinks, catalogueOf, reuseOf, type ServedFile } from './servedCatalog';
 
 const file = (path: string, bytes = 10): ServedFile => ({ path, bytes });
 
@@ -37,6 +37,25 @@ describe('reuseOf', () => {
 });
 
 describe('catalogueOf', () => {
+  it('indexes a shared source once per dataset, even across several parts', () => {
+    const made = catalogueOf(
+      [file('maps/index.json'), file('maps/grid.json'), file('other.json')],
+      (name) => (name === 'other.json' ? {} : { sources: ['noaa'] }),
+    );
+    expect(catalogueLinks(made)).toEqual([{ id: 'maps', title: 'maps', sources: ['noaa'] }]);
+  });
+
+  it.each([
+    [{ startYear: 0, endYear: 2 }, '1 BCE to 2 CE'],
+    [{ first: 1850, last: 2025 }, '1850 CE to 2025 CE'],
+    [{ first: '1940-01', last: '2025-12' }, '1940-01 to 2025-12'],
+    [{ coverage: 'land', years: [2100, 2050] }, 'land; 2 sampled years from 2050 CE to 2100 CE'],
+    [{ first: [100], last: [0], years: [[10, 20]] }, undefined],
+    [{ years: [], first: 2020 }, undefined],
+  ] as const)('only reports coverage stated by the header %j', (header, expected) => {
+    expect(entry([file('map.json')], { 'map.json': header }).parts[0]?.coverage).toBe(expected);
+  });
+
   it('makes one dataset of a folder, with its describing files as parts', () => {
     const made = entry(
       [

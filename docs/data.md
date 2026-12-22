@@ -4,6 +4,10 @@ Everything the site draws comes from files you can fetch yourself, from any orig
 
 ## Finding a dataset
 
+Open **Sources** on the globe and choose the book beside a layer. **Related datasets** links
+to catalogue rows that cite the same sources. Use Back to return to the same view. The
+catalogue also reports `coverage` where a file gives a region, date range or sampled years.
+
 - [Independently published datasets](scientific-providers.md) have a versioned manifest at their own address. The [data page](https://histeclipse.limits.world/data/) lists both kinds of publication.
 - [`/data/catalog.json`](https://histeclipse.limits.world/data/catalog.json) lists the files, size, sources, licence and reuse terms for each dataset hosted directly by Histeclipse (`reuse`: `open`, or `source` where you should get it from its maker).
 - Each part names its `contract`: a JSON Schema under `/schemas/` that says what every field is, its type and range, and what it means.

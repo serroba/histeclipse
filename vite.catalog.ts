@@ -12,12 +12,14 @@ import type { Plugin } from 'vite';
 import { DATA_PAGE_CSS, dataPage, type PageSource } from './src/data/dataPage.ts';
 
 import {
+  catalogueLinks,
   catalogueOf,
   type Catalogue,
   type ContractRef,
   type ServedFile,
 } from './src/data/servedCatalog.ts';
 
+const LINKS = 'virtual:catalogue-links';
 const ADDRESS = 'data/catalog.json';
 
 /** Every file under `folder`, by its path from there. */
@@ -78,6 +80,14 @@ export function servedDataPage(root: string): string {
 export function catalogue(): Plugin {
   return {
     name: 'histeclipse-catalogue',
+    resolveId(id) {
+      return id === LINKS ? '\0' + LINKS : null;
+    },
+    load(id) {
+      if (id !== '\0' + LINKS) return null;
+      const links = catalogueLinks(servedCatalogue(process.cwd()));
+      return `export default ${JSON.stringify(links)};`;
+    },
     configureServer(server) {
       server.middlewares.use(`/${ADDRESS}`, (_request, response) => {
         response.setHeader('Content-Type', 'application/json; charset=utf-8');

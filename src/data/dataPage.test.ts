@@ -10,7 +10,12 @@ const catalogue = catalogueOf(
   [file('air.json', 2_400_000), file('maps/index.json'), file('maps/1.png', 120_000)],
   (path) =>
     path === 'air.json'
-      ? { sources: ['noaa', 'unknown'], credit: 'NOAA', licence: 'Public domain (US Government)' }
+      ? {
+          sources: ['noaa', 'unknown'],
+          coverage: 'land & sea',
+          credit: 'NOAA',
+          licence: 'Public domain (US Government)',
+        }
       : { credit: 'Some <lab> & co', licence: 'CC BY-NC 4.0' },
   new Map<string, ContractRef>([
     [
@@ -44,6 +49,7 @@ describe('the data page', () => {
   it('gives each set a row: what it is, its sources by name, terms, size, and its files with their contracts', () => {
     const air = page.slice(page.indexOf('<tr id="air">'), page.indexOf('<tr id="maps">'));
     expect(air).toContain('<strong>Air</strong> Gases in &quot;ice&quot;.');
+    expect(air).toContain('Coverage: land &amp; sea');
     expect(air).toContain('<a href="https://www.noaa.gov">NOAA</a>, unknown');
     expect(air).toContain('Public domain (US Government)');
     expect(air).toContain('<td class="reuse open" data-label="Reuse">Open</td>');

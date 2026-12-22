@@ -102,3 +102,8 @@ The original detailed full-application scenario remains in the extended mobile s
 settling with fake timers and geometry. Native browser geometry and touch dispatch remain in
 the component scenario. This is a one-scenario pilot: measure the full job, including fixture
 server startup, before expanding it to other controls.
+
+## Sources and data
+
+The extended desktop and mobile suites follow a source explanation to its dataset, then
+use Back to check that the globe, date, layers and explanation are still in place.
