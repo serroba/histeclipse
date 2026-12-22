@@ -21,15 +21,26 @@
   min-height: 30px;
 }
 .cyclone-context,
-.global-cyclones {
+.global-cyclones,
+.storm-flood {
   font-size: 12px;
   line-height: 1.4;
 }
 .cyclone-context p,
-.global-cyclones p {
+.global-cyclones p,
+.storm-flood p {
   margin-block: 5px;
 }
-.storm-plan .global-cyclones summary {
+.storm-plan .global-cyclones summary,
+.storm-plan .storm-flood summary {
   color: var(--accent);
   padding-block: 6px;
+}
+
+.storm-flood button {
+  flex: 1;
+}
+.storm-flood button[aria-pressed='true'] {
+  color: var(--accent);
+  border-color: var(--accent);
 }
