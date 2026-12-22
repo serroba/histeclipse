@@ -1,0 +1,22 @@
+.storm-plan > summary {
+  padding-block: 6px;
+  color: var(--accent);
+  font-size: 12px;
+}
+.storm-plan dl {
+  display: grid;
+  grid-template-columns: minmax(70px, 30%) 1fr;
+  gap: 7px;
+  margin-block: 9px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.storm-plan dt {
+  color: var(--ink-muted);
+}
+.storm-plan dd {
+  margin: 0;
+}
+.storm-plan button {
+  min-height: 30px;
+}

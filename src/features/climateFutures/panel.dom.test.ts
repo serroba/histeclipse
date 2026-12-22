@@ -110,6 +110,7 @@ describe('Climate futures panel', () => {
     const regions = vi.fn(() =>
       Promise.resolve([
         {
+          id: 'CAU',
           name: 'Fixture coast',
           rings: [
             [

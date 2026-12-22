@@ -5,12 +5,15 @@ import type { Regions } from './regional';
 /** Keep the same loaders across timeline changes and return visits to a region. */
 export function regionalSource(base: string, fetchJson: Fetch): Regions {
   const dir = base + 'data/climate-regions/';
-  return async () => {
+  let pending: ReturnType<Regions> | undefined;
+  return () => (pending ??= load());
+  async function load() {
     const { regions, source } = await getJson(fetchJson, dir + 'index.json', ClimateRegionsSchema);
     if (new Set(regions.map((r) => r.id)).size !== regions.length) {
       throw new CatalogError('Duplicate Atlas region');
     }
     return regions.map(({ id, name, rings }) => ({
+      id,
       name,
       rings,
       async read() {
@@ -38,5 +41,5 @@ export function regionalSource(base: string, fetchJson: Fetch): Regions {
         return series.rows;
       },
     }));
-  };
+  }
 }
