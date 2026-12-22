@@ -678,10 +678,13 @@ test('trace the projected coastline and return to the pinned timeline @mobile', 
   await view.getByRole('combobox').selectOption('stress');
   await expect(view).toContainText('+4.83 m');
   await expect(view).toContainText('Regional stress test 488 cm');
+  await view.getByLabel('Use regional changes').check();
+  await expect(view).toContainText('Turquoise · 2150');
   await view.getByRole('combobox').selectOption('SSP3-7.0');
   await expect(view).toContainText('Regional map unavailable');
   await expect(view).not.toContainText('488 cm');
-  await view.getByRole('checkbox').check();
+  await expect(view).toContainText('No outline available');
+  await view.getByLabel('Show reference coast').check();
   await expect(view).toContainText('White · Reference coast');
   await panel.getByRole('button', { name: 'Timeline', exact: true }).click();
   await expect(view).toBeHidden();

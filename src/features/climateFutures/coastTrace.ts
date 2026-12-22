@@ -1,24 +1,53 @@
+import type { CoastField } from './seaLevel';
 import type { ElevationGrid } from '../../data/landSea';
 import type { HistoryPainter } from '../../globe/layerHost';
 import { valueAt } from '../../util/arrays';
+
+export type Rise = number | { field: CoastField; stress: boolean };
+
+// Offshore points are sampled only near the moving coast. The map's -3 to
+// +7 m encoding bounds which terrain nodes can change sides. Missing values
+// stay as gaps rather than inheriting the global median.
+function seaSurface(grid: ElevationGrid, rise: Rise) {
+  const cache = new Map<number, number | null>();
+  function at(k: number) {
+    if (typeof rise === 'number') return rise;
+    const known = cache.get(k);
+    if (known !== undefined) return known;
+    const latitude = 90 - (180 * Math.floor(k / grid.columns)) / (grid.rows - 1);
+    const longitude = (360 * (k % grid.columns)) / (grid.columns - 1) - 180;
+    const { regional } = rise.field({ latitude, longitude });
+    const level = regional ? regional[rise.stress ? 'high' : 'median'] : null;
+    cache.set(k, level);
+    return level;
+  }
+  function relative(k: number) {
+    const z = valueAt(grid.values, k) + grid.lowest;
+    return z - (at(k) ?? Number.NaN);
+  }
+  return {
+    below: (k: number) => {
+      const z = valueAt(grid.values, k) + grid.lowest;
+      return z < -3 || (z < 7 && relative(k) < 0);
+    },
+    fraction: (a: number, b: number) => {
+      const from = relative(a);
+      return from / (from - relative(b));
+    },
+  };
+}
 
 type Segment = (x: number, y: number, endX: number, endY: number) => void;
 
 // The shelf excludes disconnected basins. Extend its open ocean only through
 // adjacent low nodes, wrapping the repeated date line. No diagonal shortcuts.
-function connected(grid: ElevationGrid, rise: number) {
+function connected(grid: ElevationGrid, below: (k: number) => boolean) {
   const { columns, rows, values, lowest } = grid;
   const width = columns - 1;
   const wet = new Uint8Array(width * rows);
   const front: number[] = [];
   function reach(i: number) {
-    if (
-      i < 0 ||
-      i >= wet.length ||
-      wet[i] === 1 ||
-      valueAt(values, i + Math.floor(i / width)) + lowest >= rise
-    )
-      return;
+    if (i < 0 || i >= wet.length || wet[i] === 1 || !below(i + Math.floor(i / width))) return;
     wet[i] = 1;
     front.push(i);
   }
@@ -30,23 +59,20 @@ function connected(grid: ElevationGrid, rise: number) {
   }
   for (let i = 0; i < wet.length; i++) {
     const z = valueAt(values, i + Math.floor(i / width)) + lowest;
-    if (z < 0 && z < rise) wet[i] = 1;
+    if (z < 0 && below(i + Math.floor(i / width))) wet[i] = 1;
   }
-  if (rise > 0) {
-    for (let i = 0; i < wet.length; i++) if (wet[i] === 1) grow(i);
-    for (const i of front) grow(i);
-  }
+  for (let i = 0; i < wet.length; i++) if (wet[i] === 1) grow(i);
+  for (const i of front) grow(i);
   return wet;
 }
 
 // Interpolate crossings along edges of the 0.1° grid. In a saddle, keep
 // diagonally opposite wet corners separate.
-export function traceCoast(grid: ElevationGrid, rise: number, line: Segment): void {
-  const { columns, rows, values, lowest } = grid;
+export function traceCoast(grid: ElevationGrid, rise: Rise, line: Segment): void {
+  const { columns, rows } = grid;
   const width = columns - 1;
-  const wet = connected(grid, rise);
-  const fraction = (a: number, b: number) =>
-    (rise - lowest - valueAt(values, a)) / (valueAt(values, b) - valueAt(values, a));
+  const { below, fraction } = seaSurface(grid, rise);
+  const wet = connected(grid, below);
   for (let y = 0; y < rows - 1; y++) {
     for (let x = 0; x < width; x++) {
       const i = y * width + x;
@@ -73,6 +99,7 @@ function edges(
   [top, right, bottom, left]: [number | null, number | null, number | null, number | null],
   first: boolean,
 ) {
+  if ([top, right, bottom, left].some((v) => v !== null && !Number.isFinite(v))) return;
   const points = [];
   if (top !== null) points.push([top, y] as const);
   if (right !== null) points.push([x + 1, right] as const);
@@ -110,7 +137,7 @@ function backdrop(grid: ElevationGrid) {
   return canvas;
 }
 
-export function coastPainter(grid: ElevationGrid, rise: number): HistoryPainter {
+export function coastPainter(grid: ElevationGrid, rise: Rise): HistoryPainter {
   const terrainMap = backdrop(grid);
   const path = new Path2D();
   traceCoast(grid, rise, (x, y, a, b) => {
