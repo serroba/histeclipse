@@ -7951,6 +7951,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1111/j.1365-2966.2007.12159.x"
   },
+  "srocc2019": {
+    "name": "IPCC 2019 Special Report on the Ocean and Cryosphere in a Changing Climate",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/9781009157964",
+    "licence": "© IPCC"
+  },
   "stanley2016": {
     "name": "Stanley 2016",
     "kind": "paper",
