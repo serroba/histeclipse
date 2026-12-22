@@ -111,19 +111,19 @@
 .ocean-values > div + div strong {
   color: #81dbec;
 }
-.permafrost {
+:is(.permafrost, .amazon) {
   font-size: 12px;
   line-height: 1.4;
 }
-.permafrost summary {
+:is(.permafrost, .amazon) summary {
   color: var(--accent);
   font-size: 12px;
   padding-block: 6px;
 }
-.permafrost p {
+:is(.permafrost, .amazon) p {
   padding-block: 4px;
 }
-.permafrost button {
+:is(.permafrost, .amazon) button {
   min-height: 34px;
   font-size: 12px;
 }
