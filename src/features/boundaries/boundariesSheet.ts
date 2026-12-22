@@ -28,7 +28,7 @@ import {
 } from '../../data/planetaryBoundaries';
 import { BOUNDARY_CHAPTERS, type BoundaryChapter } from '../../state/viewState';
 import { createSheetViewSwitch } from './sheetView';
-import { recordDetails } from './recordPlot';
+import { holoceneComparisons } from './holoceneComparisons';
 import { boundaryCredits } from './boundaryCredits';
 import type { BoundaryWheel, createBoundaryWheel } from './boundaryWheel';
 import type { createHoloceneChart } from '../../story/holoceneChart';
@@ -188,10 +188,7 @@ export function createBoundariesSheet(
     class: 'boundary-stage holocene-stage',
     'data-testid': 'holocene-stage',
   });
-  const comparison = recordDetails('Why do Holocene temperature records disagree?', async () => {
-    const { holoceneRecords } = await import('./holoceneRecords');
-    return holoceneRecords(dataUrl('holocene-stacks/index.json'), fetchJson);
-  });
+  const comparisons = element('div');
   const table = element('div', { class: 'boundary-values' });
   // On a phone the sheet hides the globe: the reader picks the chart or the globe, which the
   // chart's year keeps driving.
@@ -221,7 +218,7 @@ export function createBoundariesSheet(
       ),
       view.root,
       chartStage,
-      comparison,
+      comparisons,
       stage,
       status,
       caption,
@@ -321,6 +318,7 @@ export function createBoundariesSheet(
         import('../../story/holoceneChart'),
       ]);
     table.replaceChildren(valuesTable(boundaries));
+    comparisons.replaceChildren(...holoceneComparisons(dataUrl, fetchJson, temperature));
     status.hidden = true;
     loaded = {
       boundaries,
@@ -349,7 +347,7 @@ export function createBoundariesSheet(
     }
     for (const { chapter: each, tab } of tabs)
       tab.setAttribute('aria-pressed', String(each === chapter));
-    comparison.hidden = chapter !== 'holocene';
+    comparisons.hidden = chapter !== 'holocene';
     caption.replaceChildren(...citedText(CAPTIONS[chapter]));
     // Not modal: the globe stays in reach, as the other sheets leave it.
     if (!dialog.open) dialog.show();

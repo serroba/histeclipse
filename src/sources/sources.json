@@ -2556,6 +2556,7 @@
     "licence": "CC BY-NC-ND 4.0"
   },
   "evolv2k": {
+    "summary": "Sulfate preserved in polar ice reveals individual eruptions. This catalogue estimates when each occurred and how much sulfur reached the stratosphere.",
     "name": "eVolv2k v4 (Toohey & Sigl)",
     "kind": "dataset",
     "url": "https://doi.org/10.1594/PANGAEA.971968",
@@ -3640,6 +3641,7 @@
     "url": "https://doi.org/10.48550/arXiv.astro-ph/9905116"
   },
   "holvol": {
+    "summary": "Ice cores from both poles trace volcanic activity through the Holocene. An aerosol model estimates how much sunlight the resulting haze blocked.",
     "name": "HolVol",
     "kind": "dataset",
     "url": "https://doi.org/10.5194/essd-14-3167-2022",
@@ -5206,6 +5208,7 @@
     "licence": "CC BY 4.0"
   },
   "matthes2017": {
+    "summary": "The CMIP6 solar reconstruction estimates how much energy reaches Earth from the Sun. Its historical monthly series ends in 2014.",
     "name": "CMIP6 solar forcing (Matthes et al. 2017)",
     "kind": "dataset",
     "url": "https://doi.org/10.5194/gmd-10-2247-2017",
@@ -8042,6 +8045,7 @@
     "url": "https://doi.org/10.1038/nature06824"
   },
   "steinhilber2012": {
+    "summary": "Beryllium-10 in ice and carbon-14 in tree rings record changes in solar activity. The authors use them to reconstruct sunlight over 9,400 years.",
     "name": "Steinhilber et al. 2012",
     "kind": "dataset",
     "url": "https://doi.org/10.1073/pnas.1118965109",

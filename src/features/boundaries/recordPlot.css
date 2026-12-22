@@ -85,3 +85,13 @@
   color: var(--ink-muted);
   font-size: 13px;
 }
+
+.record-plot .release {
+  stroke: #f6b468;
+  stroke-width: 1.2;
+}
+
+.record-plot .sigma {
+  stroke: #fff;
+  stroke-width: 0.9;
+}

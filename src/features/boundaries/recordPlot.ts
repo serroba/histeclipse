@@ -6,7 +6,11 @@ import './recordPlot.css';
 
 interface RecordLine {
   readonly label: string;
-  readonly points: readonly (readonly [year: number, value: number, low: number, high: number])[];
+  readonly events?: boolean;
+  readonly points: readonly (
+    | readonly [year: number, value: number]
+    | readonly [year: number, value: number, low: number, high: number]
+  )[];
 }
 
 interface Plot {
@@ -27,7 +31,7 @@ export function recordPlot({
   lines,
   caption,
 }: Plot): HTMLElement {
-  const x = (year: number): string => (34 + (300 * (year - start)) / (end - start)).toFixed(2);
+  const x = (year: number): string => (40 + (294 * (year - start)) / (end - start)).toFixed(2);
   const top = Math.max(...values);
   const bottom = Math.min(...values);
   const y = (value: number): string => (12 + (104 * (top - value)) / (top - bottom)).toFixed(2);
@@ -41,7 +45,7 @@ export function recordPlot({
         y2: y(value),
         class: value === 0 ? 'zero' : 'grid',
       }),
-      svg('text', { x: '28', y: y(value), dy: '4', 'text-anchor': 'end' }, String(value)),
+      svg('text', { x: '34', y: y(value), dy: '4', 'text-anchor': 'end' }, String(value)),
     );
   }
   for (const [year, label] of ticks) {
@@ -49,18 +53,29 @@ export function recordPlot({
   }
   const key = element('div', { class: 'record-key' });
   const paths: SVGPathElement[] = [];
-  lines.forEach(({ label, points }, index) => {
+  lines.forEach(({ label, points, events }, index) => {
     const style = index === 0 ? 'first' : 'second';
-    const coordinates = (column: 1 | 2 | 3): string[] =>
-      points.map((p) => `${x(p[0])},${y(p[column])}`);
-    graph.append(
-      svg('path', {
-        class: `spread ${style}`,
-        d: `M${coordinates(2).join('L')}L${coordinates(3).reverse().join('L')}Z`,
-      }),
-    );
-    paths.push(svg('path', { class: `trace ${style}`, d: `M${coordinates(1).join('L')}` }));
     key.append(element('span', { class: style }, label));
+    if (events === true) {
+      for (const [year, value, low, high] of points) {
+        const position = { x1: x(year), x2: x(year) };
+        graph.append(svg('line', { ...position, class: 'release', y1: y(0), y2: y(value) }));
+        if (low !== undefined && high !== undefined)
+          graph.append(svg('line', { ...position, class: 'sigma', y1: y(low), y2: y(high) }));
+      }
+      return;
+    }
+    const coordinates = (column: 1 | 2 | 3): string[] =>
+      points.map((p) => `${x(p[0])},${y(p[column] ?? p[1])}`);
+    if (points.some((p) => p.length === 4)) {
+      graph.append(
+        svg('path', {
+          class: `spread ${style}`,
+          d: `M${coordinates(2).join('L')}L${coordinates(3).reverse().join('L')}Z`,
+        }),
+      );
+    }
+    paths.push(svg('path', { class: `trace ${style}`, d: `M${coordinates(1).join('L')}` }));
   });
   graph.append(...paths);
   return element(
