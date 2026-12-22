@@ -31,9 +31,9 @@ function fake(id: Feature['id'], watches: (s: ViewState) => readonly unknown[], 
 
 describe('the features as mounted together', () => {
   const fossils = fake('fossils', (s) => [s.layers], 'fossil');
-  const asteroids = fake('asteroids', (s) => [s.camera], 'asteroid');
+  const comets = fake('comets', (s) => [s.camera], 'comet');
   const features = mountFeatures(
-    [fossils.feature, asteroids.feature],
+    [fossils.feature, comets.feature],
     {} as FeatureCore,
     // Deep time not playing: the aeons' start (#1218) stays shut.
     { timeline: { playing: () => false } } as unknown as Capabilities,
@@ -42,17 +42,17 @@ describe('the features as mounted together', () => {
   it('shows each at the moment, and again only those whose watches changed', () => {
     features.show(base, 1);
     expect(fossils.shown.show).toHaveBeenCalledWith(base, 1);
-    expect(asteroids.shown.show).toHaveBeenCalledWith(base, 1);
+    expect(comets.shown.show).toHaveBeenCalledWith(base, 1);
     vi.clearAllMocks();
     const moved = { ...base, camera: { ...base.camera } };
     features.redraw(moved, base, 2);
     expect(fossils.shown.show).not.toHaveBeenCalled();
-    expect(asteroids.shown.show).toHaveBeenCalledWith(moved, 2);
+    expect(comets.shown.show).toHaveBeenCalledWith(moved, 2);
     vi.clearAllMocks();
     features.redraw(moved, base, null);
     features.redraw(moved, null, 2);
     features.show(base, null);
-    expect(asteroids.shown.show).not.toHaveBeenCalled();
+    expect(comets.shown.show).not.toHaveBeenCalled();
   });
 
   it('times each feature by its id in the frame ledger, its deep chip apart (#1196)', () => {
@@ -67,9 +67,9 @@ describe('the features as mounted together', () => {
       Object.fromEntries(partsWithin(-Infinity, Infinity, 10).map((p) => [p.name, p.ms])),
     ).toEqual({
       'feature.fossils': 1,
-      'feature.asteroids': 2,
+      'feature.comets': 2,
       'feature.fossils.deep': 1,
-      'feature.asteroids.deep': 1,
+      'feature.comets.deep': 1,
     });
   });
 
@@ -77,7 +77,7 @@ describe('the features as mounted together', () => {
     const chips = features.deep(base, { ma: 66, scale: 'all' });
     expect([...chips.keys()]).toEqual(['fossils']);
     features.deepOff(base);
-    expect(asteroids.shown.deep).toHaveBeenLastCalledWith(base, null);
+    expect(comets.shown.deep).toHaveBeenLastCalledWith(base, null);
   });
 
   it('gathers the finds play eases near, none from those that have none (#1077)', () => {
@@ -104,13 +104,13 @@ describe('the features as mounted together', () => {
   it('gathers the step each offers from its row in the Layers panel, or none', () => {
     const actions = new Map(features.actions());
     expect(actions.get('fossils')?.label).toBe('Go');
-    expect(actions.get('asteroids')).toBeNull();
+    expect(actions.get('comets')).toBeNull();
   });
 
   it('picks by kind after unpicking all, and says when a key is none of theirs', () => {
     vi.clearAllMocks();
-    expect(features.pick('asteroid:12:b')).toBe(true);
-    expect(asteroids.shown.pick).toHaveBeenCalledWith('12:b');
+    expect(features.pick('comet:12:b')).toBe(true);
+    expect(comets.shown.pick).toHaveBeenCalledWith('12:b');
     expect(fossils.shown.unpick).toHaveBeenCalled();
     expect(features.pick('impact:3')).toBe(false);
     expect(features.pick('nothing')).toBe(false);
@@ -119,14 +119,14 @@ describe('the features as mounted together', () => {
   it('says what the Layers panel says under each', () => {
     expect(features.said()).toEqual([
       ['fossils', 'fossils said'],
-      ['asteroids', 'asteroids said'],
+      ['comets', 'comets said'],
     ]);
   });
 
   it('says how each one’s load stands, none where it does not report one (#751)', () => {
     expect(features.loads()).toEqual([
       ['fossils', { state: 'loading' }],
-      ['asteroids', null],
+      ['comets', null],
     ]);
   });
 });
@@ -134,7 +134,7 @@ describe('the features as mounted together', () => {
 describe('the facts of the place picked (#893)', () => {
   it('gathers what each feature has there, none from those that have nothing', () => {
     const features = mountFeatures(
-      [fake('fossils', () => []).feature, fake('asteroids', () => []).feature],
+      [fake('fossils', () => []).feature, fake('comets', () => []).feature],
       {} as FeatureCore,
       {} as Capabilities,
     );
@@ -174,7 +174,7 @@ describe("deep time's chips", () => {
   it('come from the features that have one, in their order', () => {
     const chip = { label: 'Fossils', why: 'fossils' } as const;
     const withChip = { ...fake('fossils', () => []).feature, deepChip: chip } as Feature;
-    const without = fake('asteroids', () => []).feature;
+    const without = fake('comets', () => []).feature;
     expect(deepChipsOf([without, withChip])).toEqual([{ layer: 'fossils', ...chip }]);
   });
 

@@ -14,7 +14,6 @@ function setup() {
     onEarth,
     onOrbits: vi.fn(),
     onSpacecraft: vi.fn(),
-    onAsteroids: vi.fn(),
     onWhyHere: vi.fn(),
   });
   const slider = rail.root.querySelector('input');
@@ -67,7 +66,6 @@ it('offers a way home from the Moon and keeps layer controls when the slider hid
   expect(rail.root.hidden).toBe(true);
   rail.setLayers(true);
   rail.setOrbits(true, true);
-  rail.setAsteroids(true, false);
   rail.setSpacecraft(true, false);
   rail.setWhyHere(true, true);
   expect(rail.root.hidden).toBe(false);

@@ -8,14 +8,12 @@ describe('the layers’ icons on the zoom rail', () => {
     const handlers = {
       onOrbits: vi.fn(),
       onSpacecraft: vi.fn(),
-      onAsteroids: vi.fn(),
       onWhyHere: vi.fn(),
     };
     const icons = railIcons(handlers);
     expect(Object.values(icons).map((icon) => icon.getAttribute('aria-label'))).toEqual([
       'Orbits',
       'Spacecraft',
-      'Asteroids and dwarf planets',
       'Why here?',
     ]);
     for (const icon of Object.values(icons)) {
@@ -26,7 +24,6 @@ describe('the layers’ icons on the zoom rail', () => {
     expect(icons.whyHere.className).toBe('zoom-step zoom-why-here');
     icons.orbits.click();
     icons.spacecraft.click();
-    icons.asteroids.click();
     icons.whyHere.click();
     for (const handler of Object.values(handlers)) expect(handler).toHaveBeenCalledOnce();
   });
@@ -35,7 +32,6 @@ describe('the layers’ icons on the zoom rail', () => {
     const icons = railIcons({
       onOrbits: vi.fn(),
       onSpacecraft: vi.fn(),
-      onAsteroids: vi.fn(),
       onWhyHere: vi.fn(),
     });
     const layers = document.createElement('div');
@@ -50,6 +46,6 @@ describe('the layers’ icons on the zoom rail', () => {
     expect(column.root.hasAttribute('data-layered')).toBe(true);
     column.setLayered(false);
     expect(column.root.hasAttribute('data-layered')).toBe(false);
-    expect(railColumn(icons, null).root.querySelectorAll('button')).toHaveLength(4);
+    expect(railColumn(icons, null).root.querySelectorAll('button')).toHaveLength(3);
   });
 });

@@ -130,6 +130,7 @@ const WHY_SHOWS: Readonly<Partial<Record<WhyId, string>>> = {
   sky: 'mode=sky',
   sun: 'focus=sun',
   moons: 'focus=saturn',
+  asteroids: 'focus=sun&cam=66.5607,-90.0000,2750.00',
   eclipses: 'layers=lunar,solar',
   'empires-cliopatria': 'layers=empires',
   'empires-ohm': 'layers=empires&borders=ohm',

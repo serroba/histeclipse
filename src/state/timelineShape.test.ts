@@ -16,7 +16,7 @@ describe('timelineShape (#1916)', () => {
     expect(timelineShape('solar', new Set<Layer>(['orbits', 'heliosphere']))).toBe('none');
   });
 
-  it('keeps the date, without Earth’s history, while craft, comets or asteroids are placed by it', () => {
+  it('keeps the date, without Earth’s history, while craft or comets are placed by it', () => {
     for (const layer of DATED_IN_SPACE) {
       expect(timelineShape('solar', new Set<Layer>([layer]))).toBe('plain');
     }

@@ -23,7 +23,7 @@ describe('the layers on the zoom rail (#1156)', () => {
     expect(ids('ice')).not.toContain('fossils');
     expect(ids('all')).toContain('fossils');
     expect(ids('years')).toContain('eclipses');
-    for (const own of ['orbits', 'spacecraft', 'asteroids'] as const) {
+    for (const own of ['orbits', 'spacecraft'] as const) {
       expect(ids('years')).not.toContain(own);
     }
     // In the panel's groups: none empty.

@@ -30,6 +30,7 @@ test('the reader finds every layer in one panel, grouped by what it shows', asyn
     const people = panel.getByRole('group', { name: 'People' });
     await expect(people.getByRole('checkbox', { name: 'States and empires' })).not.toBeChecked();
     const sky = panel.getByRole('group', { name: 'Space' });
+    await expect(sky.getByRole('checkbox', { name: 'Asteroids and dwarf planets' })).toHaveCount(0);
     await expect(sky.getByRole('checkbox', { name: 'Eclipses', exact: true })).not.toBeChecked();
     await expect(sky.getByRole('checkbox', { name: 'Eclipse shadows' })).toHaveCount(0);
     await expect(sky.getByRole('checkbox', { name: 'Moon in Earth’s shadow' })).toHaveCount(0);

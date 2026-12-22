@@ -1,13 +1,12 @@
 /**
  * The dwarf planets drawn as bodies you can go to (#1329): for now Pluto, with its moon Charon
  * (whose orbit is with the other moons', `moonOrbits.ts`). The other four the IAU names (Ceres,
- * Haumea, Makemake and Eris) are dots in the Asteroids and dwarf planets layer.
+ * Haumea, Makemake and Eris) appear as dots as the view zooms out.
  *
  * Each orbit is a mean orbit on the ecliptic of J2000, the one the asteroids' file has for it
  * (fitted to JPL Horizons about the Solar System's centre of mass, 1600 to 2500), carried over
- * by the pipeline's `moon-orbits` command into `public/data/dwarf-planets.json`, so the body
- * sits on its dot in that layer. It is drawn about the Sun, never more than a hundredth of an AU
- * from that centre: under a minute of arc from so far.
+ * by the pipeline's `moon-orbits` command into `public/data/dwarf-planets.json`. The body is drawn about the
+ * Sun, never more than a hundredth of an AU from that centre: under a minute of arc from so far.
  */
 
 import * as v from 'valibot';

@@ -168,9 +168,9 @@ export const DEFAULT_LAYERS: ReadonlySet<Layer> = new Set<Layer>();
 
 /**
  * Layers that once were and no longer are: old links naming them still open, without them.
- * Day and night are always drawn; places were never drawn.
+ * Day and night are always drawn. Small bodies follow the zoom. Places were never drawn.
  */
-export const RETIRED_LAYERS: readonly string[] = ['terminator', 'places'];
+export const RETIRED_LAYERS: readonly string[] = ['terminator', 'places', 'asteroids'];
 
 /**
  * The layers that colour the ground itself: one at a time, as two together cannot be read.

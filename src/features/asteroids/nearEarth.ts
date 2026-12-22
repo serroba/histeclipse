@@ -1,5 +1,5 @@
 /**
- * Apophis, Bennu and Ryugu in the asteroids' layer (#1329): placed piece by piece, as close
+ * Apophis, Bennu and Ryugu (#1329): placed piece by piece, as close
  * passes turn their orbits (`astro/nearEarth.ts`), each named, with a card saying how sure its
  * place is.
  */
@@ -16,6 +16,7 @@ export function nearEarthInView(
   bodies: readonly NearEarthBody[],
   jdTT: number,
   earthKm: readonly [number, number, number],
+  opacity = 1,
 ): SceneAsteroid[] {
   return bodies.flatMap((body) => {
     const at = nearEarthPosition(body, jdTT);
@@ -26,6 +27,7 @@ export function nearEarthInView(
         name: body.name,
         diameterKm: body.diameterKm,
         named: true,
+        opacity,
         km: [at[0] - earthKm[0], at[1] - earthKm[1], at[2] - earthKm[2]],
       },
     ];

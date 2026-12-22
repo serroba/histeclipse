@@ -21,6 +21,7 @@ export interface SceneAsteroid {
   readonly name: string;
   readonly km: Triple;
   readonly diameterKm: number;
+  readonly opacity: number;
   /** Whether its name is written beside its dot. */
   readonly named: boolean;
 }
@@ -39,6 +40,7 @@ const COLOUR = 0xb8ac98;
 interface AsteroidDrawn {
   readonly at: readonly [number, number, number];
   readonly diameterKm: number;
+  readonly opacity: number;
 }
 
 interface AsteroidLayer {
@@ -58,15 +60,24 @@ function createAsteroidLayer(scene: Scene): AsteroidLayer {
   scene.add(group);
   const classes = SIZES.map(([, size]) => {
     const positions = new Float32BufferAttribute(new Float32Array(MOST * 3), 3);
+    const colours = new Float32BufferAttribute(new Float32Array(MOST * 4), 4);
     const geometry = new BufferGeometry();
+    geometry.setAttribute('color', colours);
     geometry.setAttribute('position', positions);
     group.add(
       new Points(
         geometry,
-        new PointsMaterial({ size, sizeAttenuation: false, color: COLOUR, depthWrite: false }),
+        new PointsMaterial({
+          size,
+          sizeAttenuation: false,
+          color: COLOUR,
+          vertexColors: true,
+          transparent: true,
+          depthWrite: false,
+        }),
       ),
     );
-    return { positions, geometry };
+    return { positions, colours, geometry };
   });
 
   return {
@@ -74,17 +85,19 @@ function createAsteroidLayer(scene: Scene): AsteroidLayer {
       group.visible = asteroids !== null;
       if (asteroids === null) return;
       const counts = classes.map(() => 0);
-      for (const { at, diameterKm } of asteroids.slice(0, MOST)) {
+      for (const { at, diameterKm, opacity } of asteroids.slice(0, MOST)) {
         const index = sizeClass(diameterKm);
         const drawn = classes[index];
         const count = counts[index];
         if (drawn === undefined || count === undefined) continue;
         drawn.positions.setXYZ(count, at[0], at[1], at[2]);
+        drawn.colours.setXYZW(count, 1, 1, 1, opacity);
         counts[index] = count + 1;
       }
-      classes.forEach(({ positions, geometry }, index) => {
+      classes.forEach(({ positions, colours, geometry }, index) => {
         geometry.setDrawRange(0, counts[index] ?? 0);
         positions.needsUpdate = true;
+        colours.needsUpdate = true;
         geometry.computeBoundingSphere();
       });
     },
@@ -115,7 +128,8 @@ export const asteroidBelt: LayerFactory<readonly SceneAsteroid[] | null> = (host
       names.show(
         placed
           .filter(({ named }) => named)
-          .map(({ number, name, at }) => ({
+          .map(({ number, name, at, opacity }) => ({
+            opacity,
             key: number,
             name,
             pick: `asteroid:${number}`,

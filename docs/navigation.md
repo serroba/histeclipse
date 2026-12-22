@@ -133,6 +133,9 @@ Rules:
   and one outside its data is outlined, says its reach in its tooltip, and offers **Go to …**
   where it draws. The deep-time bar's chips stay for now as that bar's way to turn its layers on
   (with their notes); folding them into these is left for the Time control (#730).
+- **Small bodies follow the zoom.** Asteroids and dwarf planets appear at the scale of their
+  orbits. Zoom closer for more names and tap a name to explore it. Their sources stay available
+  in Sources while they are in view.
 - **Destinations and layers are different things.** A destination may turn layers on; turning a
   layer on is never how a subject is found.
 - One **detail sheet** at a time (mission, rock, fossil counts, about here): it owns the side on
