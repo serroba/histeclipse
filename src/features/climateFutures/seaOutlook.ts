@@ -70,7 +70,7 @@ export function seaOutlook(jump: (year: number) => void): {
       element(
         'p',
         { class: 'climate-fine' },
-        'Median change in cm with the likely range in brackets. The global line joins decade estimates. Nearby snapshots use the nearest covered 1° ocean point within 125 km, with about 2 cm rounding uncertainty. Water height alone cannot predict flooding. ',
+        'Median change in cm with the likely range in brackets. The global line joins decade estimates. Nearby snapshots use the nearest covered 1° ocean point within 125 km, with about 2 cm rounding uncertainty. The ETOPO1 elevation check can miss shallow water and narrow straits. Distance to an ocean sample cannot establish flood exposure. ',
         element(
           'a',
           {

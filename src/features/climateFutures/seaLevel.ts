@@ -1,4 +1,5 @@
 /** AR6 medium-confidence sea level relative to 1995–2014, in metres. */
+import oceanNodes from './oceanNodes.json';
 import type * as v from 'valibot';
 import type { GeoPoint } from '../../core/geo';
 import { SeaLevelProjectionsSchema } from '../../data/contracts/climateMaps';
@@ -33,6 +34,13 @@ type Local =
 const REGIONAL = new Set<string>(['SSP1-2.6', 'SSP2-4.5', 'SSP5-8.5']);
 const KM_PER_DEGREE = (6371 * Math.PI) / 180;
 const MAX_KM = 125;
+
+// scripts/ocean_nodes.py samples the existing 0.1° ETOPO1 shelf at 1° nodes.
+// Most significant bit first, including the duplicate date line, like the AR6 maps.
+const ocean = atob(oceanNodes);
+function isOceanNode(index: number): boolean {
+  return (ocean.charCodeAt(Math.floor(index / 8)) & (128 >> (index % 8))) !== 0;
+}
 
 /** A separate canvas per map keeps transparent inland nodes clear even if another map has data. */
 async function pixels(url: string, { columns, rows }: Index): Promise<Uint8ClampedArray | null> {
@@ -120,7 +128,8 @@ function nearest(data: Uint8ClampedArray, point: GeoPoint) {
     for (let longitude = -179; longitude <= 180; longitude++) {
       const offset = ((90 - latitude) * 361 + longitude + 180) * 4;
       // Alpha zero includes the inland padding where the pipeline spread nearby colours.
-      if (data[offset + 3] !== 255) continue;
+      // Opaque AR6 estimates can still fall on land, e.g. in central Spain.
+      if (data[offset + 3] !== 255 || !isOceanNode(offset / 4)) continue;
       const cell = { latitude, longitude };
       const distanceKm = angularDistance(point, cell) * KM_PER_DEGREE;
       if (distanceKm <= MAX_KM && (!best || distanceKm < best.distanceKm)) {

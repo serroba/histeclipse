@@ -183,7 +183,7 @@ test('compare a coastal pin with the global curve and exclude inland padding @mo
   await expect(panel.locator('.sea-outlook')).toContainText('≈ 17 cm');
   await expect(panel.locator('.atlantic-outlook strong')).toHaveText('−3.2 Sv');
   const late = panel.getByRole('button', { name: /2100.*53 cm/ });
-  await expect(late).toContainText('24 km away');
+  await expect(late).toContainText('74 km away');
   await late.click();
   await expect(page.getByRole('slider', { name: 'Scenario year' })).toHaveValue('2100');
   await expect(panel.locator('.sea-outlook')).toContainText('56 cm');
@@ -191,6 +191,11 @@ test('compare a coastal pin with the global curve and exclude inland padding @mo
   await page.getByRole('combobox', { name: 'Emissions scenario' }).selectOption('SSP1-1.9');
   await expect(panel).toContainText('Regional maps cover');
   await expect(panel.locator('.atlantic-outlook strong')).toHaveText('−3.8 Sv');
+  await expect(panel.locator('.sea-snapshots')).toBeHidden();
+  await page.goto(view + '&cam=40,-4,4&loc=40,-4');
+  await expect(panel.locator('.sea-outlook')).toContainText(
+    'No sea-level grid point within 125 km',
+  );
   await expect(panel.locator('.sea-snapshots')).toBeHidden();
   await page.goto(view + '&loc=-24,134');
   await expect(panel).toContainText('No sea-level grid point within 125 km');
@@ -212,7 +217,7 @@ test('compare two scenarios through time at one pin, swap the globe and reopen t
   const assessed = panel.locator('.assessed-warming');
   await expect(assessed.locator('summary strong')).toHaveText(['+2.7°C', '+4.4°C']);
   await expect(row('Global milestone')).toHaveText(['2°C', '4°C']);
-  await expect(row('Nearby sea')).toHaveText(['53 cm', '76 cm']);
+  await expect(row('Nearby sea')).toHaveText(['53 cm', '80 cm']);
   await expect(row('Atlantic')).toHaveText(['−6.8 Sv', '−8.9 Sv']);
   await year.fill('2070');
   await expect(assessed.locator('summary strong')).toHaveText(['+2.35°C', '+3.28°C']);
@@ -230,11 +235,11 @@ test('compare two scenarios through time at one pin, swap the globe and reopen t
   await expect(page).toHaveURL(/timeline:SSP5-8.5:2100:SSP2-4.5/);
   await page.reload();
   await expect(assessed.locator('summary strong')).toHaveText(['+4.4°C', '+2.7°C']);
-  await expect(row('Nearby sea')).toHaveText(['76 cm', '53 cm']);
+  await expect(row('Nearby sea')).toHaveText(['80 cm', '53 cm']);
   await expect(panel).toContainText('Pinned');
   await panel.getByRole('combobox', { name: 'Compare with' }).selectOption('SSP1-1.9');
   await expect(row('Hottest day').first()).toHaveText('+3.6°C');
-  await expect(row('Nearby sea')).toHaveText(['76 cm', '—']);
+  await expect(row('Nearby sea')).toHaveText(['80 cm', '—']);
   await table.getByRole('button', { name: 'Rainfall' }).click();
   await expect(page.getByTestId('globe')).toHaveAttribute(
     'data-climate-projection',
@@ -268,8 +273,8 @@ test('explore later sea levels without moving other projections past 2100 @mobil
   await expect(later.locator('summary')).toBeVisible();
   expect(requests).toHaveLength(0);
   await later.locator('summary').click();
-  await expect(grid).toContainText('88 cm (57 to 131)');
-  await expect(grid).toContainText('135 cm (92 to 194)');
+  await expect(grid).toContainText('92 cm (61 to 135)');
+  await expect(grid).toContainText('139 cm (96 to 198)');
   expect(requests).toHaveLength(3);
   const slider = panel.getByRole('slider', { name: 'Sea level year' });
   await slider.fill('2126');
@@ -278,7 +283,7 @@ test('explore later sea levels without moving other projections past 2100 @mobil
   await expect(grid).not.toContainText('km away');
   await expect(panel.getByRole('slider', { name: 'Scenario year' })).toHaveValue('2050');
   await slider.fill('2150');
-  await expect(grid).toContainText('24 km away');
+  await expect(grid).toContainText('74 km away');
   expect(requests).toHaveLength(3);
 });
 
@@ -533,7 +538,7 @@ test('connect coastal storms with nearby sea levels and keep inland gaps explici
   await expect(worldwide).toContainText('Pathway unavailable');
   await worldwide.locator('summary').click();
   await expect(worldwide).toContainText('land elevation datum');
-  await expect(coast).toContainText('34°S 151°E · 24 km away');
+  await expect(coast).toContainText('34°S 152°E · 74 km away');
   await expect(coast).toContainText('No nearby map for this pathway');
   await expect(page).toHaveURL(/loc=-33.*timeline:SSP2-4.5:2100:SSP1-1.9/);
   await page.goto(view.replace('2045', '2050') + '&cam=-24,134,4&loc=-24,134');

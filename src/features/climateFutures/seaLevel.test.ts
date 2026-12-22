@@ -60,11 +60,11 @@ it('keeps only six regional snapshots and reads global medians and likely ranges
   const sample = seaLevelAt(data, 'SSP2-4.5', 2100, sydney);
   expect(sample.global).toEqual({ median: 0.556, low: 0.435, high: 0.761 });
   expect(sample.estimated).toBe(false);
-  expect(sample.regional?.cell).toEqual({ latitude: -34, longitude: 151 });
-  expect(sample.regional?.distanceKm).toBeCloseTo(24.2);
+  expect(sample.regional?.cell).toEqual({ latitude: -34, longitude: 152 });
+  expect(sample.regional?.distanceKm).toBeCloseTo(74.39);
   expect(sample.regional?.median).toBeCloseTo(0.5294, 4);
-  expect(sample.regional?.low).toBeCloseTo(0.3725, 4);
-  expect(sample.regional?.high).toBeCloseTo(0.7255, 4);
+  expect(sample.regional?.low).toBeCloseTo(0.4118, 4);
+  expect(sample.regional?.high).toBeCloseTo(0.7647, 4);
 });
 
 it('interpolates each global quantile without inventing a regional value', async () => {
@@ -82,11 +82,14 @@ it('interpolates each global quantile without inventing a regional value', async
 
 it('wraps at the date line and ignores inland padding even when it carries colours', async () => {
   const { node } = images();
+  node(40, -3, [90, 84, 97, 255]);
   node(-24, 134, [91, 85, 98, 0]);
   node(-24, 136, [91, 85, 98, 255]);
   const data = await load();
   const sample = (latitude: number, longitude: number) =>
     seaLevelAt(data, 'SSP2-4.5', 2100, { latitude, longitude });
+  expect(sample(40, -4).reason).toBe('inland');
+  expect(sample(40, -3).global.median).toBe(0.556);
   expect(sample(-24, 134).reason).toBe('inland');
   expect(sample(0, -179.8).regional?.distanceKm).toBeCloseTo(22.24);
   node(88, 10, [85, 80, 90, 255]);
@@ -139,7 +142,7 @@ it('keeps the annual global comparison distinct from dated coastal snapshots', a
   const { root } = outlook;
   expect(root.textContent).toContain('≈ 17 cm');
   const button = root.querySelectorAll('button')[1];
-  expect(button?.textContent).toContain('53 cm (37 to 73)');
+  expect(button?.textContent).toContain('53 cm (41 to 76)');
   button?.click();
   expect(jump).toHaveBeenCalledWith(2100);
   outlook.update({ ...view, year: 2100 });
@@ -178,13 +181,13 @@ it('compares coastal medians only at the selected snapshot and retains a global 
   table.update(view, { ...view, scenario: 'SSP1-1.9' });
   const text = () => table.root.querySelector('tbody')?.textContent;
   expect(text()).toContain('53 cm');
-  expect(text()).toContain('24 km away');
+  expect(text()).toContain('74 km away');
   expect(text()).toContain('No map');
   expect(text()).toContain('56 cm');
   const earlier = { ...view, year: 2045 };
   table.update(earlier, { ...earlier, scenario: 'SSP5-8.5' });
   expect(text()).toContain('2050 or 2100');
-  expect(text()).not.toContain('24 km away');
+  expect(text()).not.toContain('74 km away');
   expect(text()).toContain('≈ 17 cm');
   const failed = { ...view, fields: { ...view.fields, sea: null, seaFailed: true } };
   table.update(failed, { ...failed, scenario: 'SSP1-1.9' });
@@ -216,7 +219,7 @@ it('loads the three later maps on first use and keeps the global slider separate
   root.dispatchEvent(new Event('toggle'));
   const grid = () => root.querySelector('.horizon-grid')?.textContent;
   await vi.waitFor(() => {
-    expect(grid()).toContain('24 km away');
+    expect(grid()).toContain('74 km away');
   });
   expect(urls.filter((url) => url.endsWith('2150.png'))).toHaveLength(3);
   expect(grid()).toContain('93 cm (66 to 133)');
@@ -233,7 +236,7 @@ it('loads the three later maps on first use and keeps the global slider separate
   slider.value = '2100';
   slider.dispatchEvent(new Event('input'));
   expect(grid()).toContain('56 cm');
-  expect(grid()).toContain('24 km away');
+  expect(grid()).toContain('74 km away');
   slider.value = '2150';
   slider.dispatchEvent(new Event('input'));
   horizon.update({ ...view, point: { latitude: -24, longitude: 134 } }, null);
@@ -255,8 +258,8 @@ it('keeps compound flooding separate from nearby sea-level changes and handles m
     fields: { sea, seaFailed: false },
   };
   update(view, 'SSP1-1.9');
-  expect(root.textContent).toContain('53 cm (37 to 73)');
-  expect(root.textContent).toContain('34°S 151°E · 24 km away');
+  expect(root.textContent).toContain('53 cm (41 to 76)');
+  expect(root.textContent).toContain('34°S 152°E · 74 km away');
   expect(root.textContent).toContain('No nearby map for this pathway');
   expect(root.textContent).toContain('flood depth at the pin are unavailable');
   root.querySelector('button')?.click();
@@ -274,7 +277,7 @@ it('keeps compound flooding separate from nearby sea-level changes and handles m
       seaFailed ? 'Sea-level data unavailable' : 'Loading sea level',
     );
   }
-  node(-34, 151, [90, 0, 95, 255]);
+  node(-34, 152, [90, 0, 95, 255]);
   update({ ...view, fields: { sea: await load(), seaFailed: false } }, null);
   expect(root.textContent).toContain('Outside the map range');
 });
