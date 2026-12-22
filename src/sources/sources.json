@@ -1730,6 +1730,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1126/science.1226919"
   },
+  "cooley2022": {
+    "name": "Cooley et al. 2022 (IPCC AR6 WGII Chapter 3)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/9781009325844.005",
+    "licence": "© IPCC"
+  },
   "cornell1996": {
     "name": "Cornell, Schütte & Eglington 1996",
     "kind": "paper",
@@ -2762,6 +2768,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1017/S1089332600003016",
     "licence": "© The Paleontological Society; read as a co-author’s copy; cited only"
+  },
+  "foxKemper2021": {
+    "name": "Fox-Kemper et al. 2021 (IPCC AR6 WGI Chapter 9)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/9781009157896.011",
+    "licence": "© IPCC"
   },
   "francis1991": {
     "name": "Francis 1991",

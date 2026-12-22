@@ -1,3 +1,4 @@
+import { oceanChanges, report } from './oceanChanges';
 import { element } from '../../ui/dom';
 import type { ScenarioId } from '../../data/warmingTypes';
 import type { PlaceView } from './readings';
@@ -44,6 +45,7 @@ export function oceanPlan(
   root: HTMLDetailsElement;
   update: (view: View, other: ScenarioId | null) => void;
 } {
+  const changes = oceanChanges(jump);
   const body = element('div');
   const last = element('button', { type: 'button' }, 'See 2099');
   last.addEventListener('click', () => {
@@ -65,15 +67,11 @@ export function oceanPlan(
       { class: 'climate-fine' },
       'Model mean and 5th–95th percentiles. These are absolute levels. Lower pH means more acidic water. ',
     ),
-    element(
-      'a',
-      {
-        href: 'https://doi.org/10.5285/98af2184e13e4b91893ab72f301790db',
-        target: '_blank',
-        rel: 'noopener noreferrer',
-      },
+    report(
+      'https://doi.org/10.5285/98af2184e13e4b91893ab72f301790db',
       'IPCC AR6 SPM.8b–c · Fyfe and colleagues · CC BY 4.0',
     ),
+    changes.root,
   );
   let view: View | undefined;
   let paths: ScenarioId[] = [];
@@ -81,6 +79,7 @@ export function oceanPlan(
   let series: Series | null | undefined;
   function render() {
     if (!root.open || !view) return;
+    changes.update(view.year, paths);
     last.hidden = view.year !== 2100;
     if (!last.hidden) {
       body.textContent = 'Sea ice and pH unavailable in 2100. The series end in 2099.';
