@@ -39,31 +39,31 @@
 .plan-fields [aria-pressed='true'] strong {
   color: var(--accent);
 }
-.crop-yields {
+.food-plan {
   font-size: 12px;
   line-height: 1.4;
 }
-.crop-yields select {
+.food-plan select {
   width: 100%;
   min-height: 34px;
   margin-bottom: 6px;
 }
-.crop-yields .climate-row {
+.food-plan .climate-row {
   margin-bottom: 8px;
 }
-.crop-yields button {
+.food-plan button {
   min-height: 34px;
 }
-.crop-yields [aria-pressed='true'] {
+.food-plan [aria-pressed='true'] {
   border-color: var(--accent);
   color: var(--accent);
 }
-.crop-yields p {
+.food-plan p {
   margin-block: 6px;
 }
-.crop-yields th {
+.food-plan th {
   overflow-wrap: anywhere;
 }
-.crop-yields td strong {
+.food-plan td strong {
   font-size: 13px;
 }

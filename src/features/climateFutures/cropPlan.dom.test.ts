@@ -40,7 +40,8 @@ it('keeps crop selection while the timeline and paths change', async () => {
   const select = root.querySelector('select');
   if (!select) throw new Error('Missing crop selector');
   select.value = 'soy';
-  select.dispatchEvent(new Event('change'));
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+  expect(root.textContent).toContain('No complete yield series');
   update({ ...view, crops, year: 2090 }, null);
   expect(root.textContent).toContain('No complete yield series');
   expect(root.textContent).toContain('2080–2099');
