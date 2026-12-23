@@ -1,5 +1,7 @@
+import { comovingDistance } from '../../astro/expansion';
+import type { Target } from './galaxyViews';
 import { retryUniverse } from '../../data/scientificSources';
-import type { Survey } from '../../data/survey';
+import type { Galaxy, Survey } from '../../data/survey';
 import type { Fetch } from '../../util/fetchJson';
 import { element } from '../../ui/dom';
 import { surveyModule } from '../universe';
@@ -21,12 +23,19 @@ function retryButton(fetchJson: Fetch, load: () => Promise<void>) {
   return retry;
 }
 
+function surveyTarget([, ra, dec, z]: Galaxy): Target {
+  const distanceMly = 1000 * comovingDistance(z);
+  // Keep the survey layer visible while framing a nearby member.
+  return { ra, dec, distanceMly, standOff: Math.max(distanceMly / 3, 1250 - distanceMly) };
+}
+
 /** The map owns the camera. The inspector owns only the visible survey batch and its filters. */
 export function surveySky(
   root: HTMLElement,
   fetchJson: Fetch,
   select: (key: string) => void,
   invalidate: () => void,
+  fly?: (target: Target) => void,
 ): SurveySky {
   const title = element('summary', {}, 'DESI · Loading galaxies…');
   const host = element('div', { class: 'survey-host' });
@@ -94,6 +103,8 @@ export function surveySky(
     hit(x: number, y: number) {
       if (viewer?.hit(x, y) !== true) return false;
       controls.open = true;
+      const galaxy = viewer.selectedGalaxy();
+      if (galaxy) fly?.(surveyTarget(galaxy));
       return true;
     },
     hide() {

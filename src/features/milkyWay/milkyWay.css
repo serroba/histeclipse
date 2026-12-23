@@ -31,6 +31,7 @@
   text-anchor: middle;
 }
 
+.galaxy-map [data-pick],
 .galaxy-arm {
   cursor: pointer;
 }
@@ -264,4 +265,108 @@
   bottom: calc(var(--free-bottom, 0px) + 12px);
   left: 12px;
   z-index: 2;
+}
+
+/* Keep the centre of the field free, including while the camera flies. */
+.galaxy-visit {
+  position: fixed;
+  top: calc(var(--free-top, 0px) + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  max-width: calc(100vw - 128px);
+  border: 1px solid var(--panel-border);
+  border-radius: 24px;
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+}
+
+.galaxy-visit[hidden] {
+  display: none;
+}
+
+.galaxy-visit button {
+  padding: 0 13px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.galaxy-visit button + button {
+  border-left: 1px solid var(--panel-border);
+  color: #ffd678;
+  white-space: normal;
+}
+
+.galaxy-visit button:hover {
+  text-decoration: underline;
+}
+
+.galaxy-toggle {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .galaxy-panel:not(.is-folded) {
+    padding: 5px 8px;
+  }
+
+  .galaxy-panel .galaxy-pick,
+  .galaxy-toggle {
+    min-height: 40px;
+    margin: 0;
+  }
+
+  .globe-panels-list > .galaxy-panel > select.galaxy-pick {
+    max-width: calc(100% - 110px);
+    padding-right: 0;
+  }
+
+  .galaxy-toggle {
+    display: inline-block;
+    padding: 0 8px;
+    background: transparent;
+    border: 0;
+    color: var(--ink);
+    font: inherit;
+  }
+
+  /* Never size the sheet from --free-bottom. That inset includes the sheet itself. */
+  .globe-panels[data-position='half']:has(
+      :where(.galaxy-panel:not([hidden])) .galaxy-toggle[aria-expanded='false']
+    ):not(:has(:where(.globe-panels-list > :not(.galaxy-panel, [hidden])))) {
+    height: 110px;
+  }
+
+  :where(.globe-panels[data-position='half']) .galaxy-toggle[aria-expanded='false'] ~ * {
+    display: none;
+  }
+
+  .globe-panels[data-position='full'] .galaxy-toggle {
+    display: none;
+  }
+
+  .galaxy-map {
+    max-height: 25dvh;
+  }
+
+  .galaxy-visit[data-destination='sun'] {
+    left: 12px;
+    transform: none;
+  }
+
+  .galaxy-panel.at-sun:has(:where(.galaxy-toggle[aria-expanded='false'])):not(.is-folded) {
+    width: fit-content;
+    padding-right: 34px;
+  }
+
+  .galaxy-panel.at-sun:has(:where(.galaxy-toggle[aria-expanded='false'])) .galaxy-pick {
+    display: none;
+  }
 }

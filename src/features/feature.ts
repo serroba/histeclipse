@@ -11,6 +11,8 @@
  * styles a `.css` file in its folder (#382).
  */
 
+import type { Store } from '../state/store';
+import type { UrlSync } from '../state/urlSync';
 import type { Atlas } from '../atlas/index';
 import type { PlaySpan } from '../deepTime/playEase';
 import type { PlayAxis } from '../deepTime/playAxis';
@@ -80,6 +82,17 @@ export function travelPace(
 /** Said in the Layers panel of a layer whose markers rest while the years play. */
 export const RESTING = 'Resting while you travel through the years; back when the track closes.';
 
+/** A deliberate visit can be worth a Back step even when only the camera changes. */
+export function featureChange(
+  store: Pick<Store<ViewState>, 'set'>,
+  sync: Pick<UrlSync, 'step'>,
+): FeatureCore['change'] {
+  return (update, history) => {
+    if (history === 'step') sync.step();
+    store.set(update);
+  };
+}
+
 /** What the app lends every feature. It does not grow with the layers: see `Capabilities`. */
 export interface FeatureCore {
   /** Where the site's files are served from, ending in `/`. */
@@ -90,7 +103,7 @@ export interface FeatureCore {
   /** Tell the reader something went wrong. */
   notify(message: string): void;
   /** Change what the reader is looking at, as one of the feature's own choices does. */
-  change(update: (state: ViewState) => ViewState): void;
+  change(update: (state: ViewState) => ViewState, history?: 'step'): void;
   /** Show the moment and the Layers panel again: data the feature waited for has arrived. */
   refresh(): void;
 }
@@ -115,7 +128,7 @@ export interface Capabilities {
   /** A view laid over the reader's, as a step Back undoes: a related discovery (#731). */
   readonly anchors: { open(anchor: Anchor): void };
   /** The globe's camera, which follows the store only when told (#942): glide it to a view. */
-  readonly camera: Pick<Globe, 'setCamera'>;
+  readonly camera: Pick<Globe, 'setCamera' | 'onCameraChange'>;
   /** The Moon's and the planets' theories (#606). */
   readonly ephemerides: Ephemerides;
   /** Where the reader is in time's playing (#606): markers of single events rest while travelling. */

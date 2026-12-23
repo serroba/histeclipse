@@ -202,3 +202,11 @@ describe('the rail’s stops and the view’s scales (#1914)', () => {
     }
   });
 });
+
+it('uses the full rail for an arm and names the reference point instead of Earth', () => {
+  const scale = railScale('earth', 1e12, 'Local arm');
+  expect(stopsFor(scale).map((stop) => stop.label)).toEqual(['Close up', 'Milky Way']);
+  expect(distanceText(1e13, scale)).toMatch(/light-years from Local arm/);
+  expect(railPosition(Math.sqrt(scale.near * scale.far), scale)).toBeCloseTo(0.5);
+  expect(distanceAt(railPosition(1e14, scale), scale) / 1e14).toBeCloseTo(1, 9);
+});

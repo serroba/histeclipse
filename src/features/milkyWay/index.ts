@@ -3,25 +3,23 @@
  * globe, the Sun's place in it, and an arm picked by a tap; in deep time, where the Sun was on its
  * orbit round the centre then. And, whether the layer is on or not, the Galaxy in 3D out in the
  * globe's own space (`galaxyLayer.ts`), reached by zooming out past the Solar System, turning
- * with deep time. A tap on one of its names opens its card (`galaxyCards.ts`), with views to go
- * on to. And the stars round the Sun (`starsLayer.ts`), on the way out. Nothing loads but those
- * stars, when the camera heads out, and the pictures of the black hole, when its card opens: the
- * Galaxy is a handful of published numbers (`astro/milkyWay.ts`, `astro/galaxyModel.ts`). Outside this
- * folder, import from here only (#487).
+ * with deep time. A tap on a name flies there. The arrival controls open its card or go back.
+ * Nearby stars load as the camera heads out, the black hole's orbits and pictures on arrival.
+ * Outside this folder, import from here only (#487).
  */
 
+import { ARMS } from '../../astro/milkyWay';
+import { patternsShown } from '../../astro/galaxyModel';
 import { GALAXY_VIEW } from '../../state/slices/display';
 import { outerLayer } from './outerLayer';
 import { TODAY } from '../../astro/expansion';
 import { galaxiesShown } from '../../deepTime/cosmicTime';
 import type { Matrix3 } from '../../astro/matrix';
 import { earthFixedToJ2000, sunPositionJ2000 } from '../../astro/precession';
-import { evidencePictures, loadGalacticCentrePictures } from '../../data/galacticCentrePictures';
 import { loadNearbyStars, starPoints } from '../../data/nearbyStars';
 import type { CraftPictureSet } from '../../data/telescopePictures';
 import type { JulianDay } from '../../time/julianDay';
 import { formatMa } from '../../time/format';
-import type { Fetch } from '../../util/fetchJson';
 import {
   momentJulianDay,
   withLayer,
@@ -30,7 +28,8 @@ import {
 } from '../../state/viewState';
 import { starColor } from '../../sky/starColor';
 import { feature, type FeatureContext } from '../feature';
-import { centreView, goInside } from './centreView';
+import { galaxyTravel } from './galaxyTravel';
+import { centreView } from './centreView';
 import { figureView } from './figureView';
 import { galaxyCard, type GalaxyGoes } from './galaxyCards';
 import { galaxyLayer } from './galaxyLayer';
@@ -55,6 +54,7 @@ export const milkyWayFeature = feature({
     state.ma,
     state.culture,
     state.constellation,
+    state.galactic,
     state.centre,
     // A body beyond the Galaxy gone to, held for the camera to turn round (#2036).
     state.close,
@@ -78,7 +78,10 @@ export const milkyWayFeature = feature({
     const winds = context.globe.addLayer(windComparison(context));
     function pickArm(arm: string | null) {
       picked = arm;
-      if (last !== null) panel.update(panelView(last, picked));
+      if (last === null) return;
+      panel.update(panelView(last, picked));
+      if (arm !== null && last.layers.has('milkyWay') && patternsShown(last.ma ?? 0) > 0.5)
+        travel.pick(arm);
     }
     const panel = context.globe.addLayer(galaxyPanel(pickArm, localGroup(context), openWinds));
     const galaxy = context.globe.addLayer(galaxyLayer);
@@ -86,29 +89,36 @@ export const milkyWayFeature = feature({
     // The stars round the Sun, fetched once the camera heads out to them.
     const stars = nearbyLayer(context);
     const fly = flier(context, () => turned);
+    const centre = centreView(context);
+    const travel = galaxyTravel(context, fly(faceOn), (id) => {
+      describe(context, id, go, centre, () => last !== null && last.centre !== null);
+    });
     const go: GalaxyGoes = {
-      goInside: goInside(context),
+      goInside: travel.goInside,
       towardsCentre: fly(towardsCentre),
       faceOn: fly(faceOn),
       winds: openWinds,
       exoplanets: neighbourhood(context),
       solarSystem: solarSystem(context),
       pickArm: (id) => {
-        pickArm(id);
+        picked = id;
         context.change((state) => ({
           ...state,
           layers: withLayer(state.layers, 'milkyWay', true),
         }));
+        if (last !== null) panel.update(panelView(last, picked, true));
       },
     };
     // A constellation's figure in 3D (`figureView.ts`); Sagittarius A* close up (`centreView.ts`).
     const figures = figureView(context, fly);
-    const centre = centreView(context);
-    const evidence = evidenceOnce(context.base, context.fetchJson);
+
     return {
       show(state, jdTT) {
         const before = last;
         last = state;
+        if (state.galactic !== before?.galactic)
+          picked = ARMS.find((arm) => arm.id === state.galactic)?.id ?? null;
+        travel.show(state);
         turned = earthFixedToJ2000(momentJulianDay(state.time), jdTT as JulianDay);
         // The panel itself draws again only when what it shows changes.
         panel.update(panelView(state, picked));
@@ -118,18 +128,15 @@ export const milkyWayFeature = feature({
         const globe = state.mode === 'globe';
         const ma = state.ma ?? 0;
         const nearby = canVisit(state) && ma === 0;
-        const atCentre = state.centre !== null;
+        const atCentre = state.centre !== null && ma === 0;
+        const selected = state.galactic;
         // Before the earliest galaxy seen, the Galaxy too had not formed (#1950).
         const formed = galaxiesShown(state.ageGyr ?? TODAY);
-        galaxy.update(globe ? { ma, sunKm, atCentre, nebulae: nearby, formed } : null);
-        outer.update({
-          state,
-          turned,
-          available: globe && ma === 0 && !atCentre && state.view === 'free' && state.on === null,
-        });
+        galaxy.update(globe ? { ma, sunKm, selected, atCentre, nebulae: nearby, formed } : null);
+        outer.update({ state, turned, available: outerAvailable(state) });
         stars.update(globe && ma === 0 ? { sunKm, nearby } : null);
         figures.show(state, sunKm, before === null);
-        centre.show(state, jdTT, sunKm, before === null);
+        centre.show(state, jdTT, sunKm);
       },
       pick(id) {
         if (id === 'nearby') {
@@ -141,34 +148,39 @@ export const milkyWayFeature = feature({
           (id === 'figure' ? figures : centre).pick();
           return;
         }
-        // The black hole's card waits for its pictures; without them, it shows all the same.
-        const shown = id === 'centre' ? evidence() : Promise.resolve(undefined);
-        void shown.then((set) => {
-          const card = galaxyCard(id, set, go);
-          if (card !== null) context.cards.show(card);
-        });
+        travel.pick(id);
       },
     };
   },
 });
 
-/** The black hole's pictures, fetched the first time they are wanted; undefined if they fail. */
-function evidenceOnce(base: string, fetchJson: Fetch): () => Promise<CraftPictureSet | undefined> {
-  let pictures: Promise<CraftPictureSet | undefined> | null = null;
-  return () =>
-    (pictures ??= loadGalacticCentrePictures(
-      `${base}data/galactic-centre-pictures.json`,
-      fetchJson,
-    ).then(
-      (all) => evidencePictures(all, base),
-      () => undefined,
-    ));
+function describe(
+  context: FeatureContext<'cards'>,
+  id: string,
+  go: GalaxyGoes,
+  centre: ReturnType<typeof centreView>,
+  atCentre: () => boolean,
+) {
+  const show = (set?: CraftPictureSet) => {
+    const card = galaxyCard(id, set, go);
+    if (card !== null) context.cards.show(card);
+  };
+  if (id === 'centre')
+    void centre.evidence().then((pictures) => {
+      if (atCentre()) show(pictures);
+    });
+  else show();
 }
 
-function panelView(state: ViewState, picked: string | null) {
+function panelView(state: ViewState, picked: string | null, reveal = false) {
   if (!state.layers.has('milkyWay') || state.mode !== 'globe') return null;
   const { ma } = state;
-  return { picked, past: ma === null || ma === 0 ? null : { ma, when: formatMa(ma) } };
+  return {
+    picked,
+    reveal,
+    visiting: state.galactic ?? state.centre ?? state.focus,
+    past: ma === null || ma === 0 ? null : { ma, when: formatMa(ma) },
+  };
 }
 
 function nearbyLayer(context: FeatureContext<'camera' | 'cards'>) {
@@ -197,8 +209,9 @@ function flier(context: FeatureContext<'camera' | 'cards'>, turned: () => Matrix
     const to = camera(now);
     context.change((state) => ({
       ...state,
-      mode: 'globe',
-      focus: 'earth',
+      ...GALAXY_VIEW,
+      constellation: state.constellation,
+      cosmos: null,
       close: null,
       camera: to,
     }));
@@ -218,6 +231,7 @@ function neighbourhood(context: FeatureContext<'camera' | 'cards'>) {
         focus: 'earth',
         on: null,
         view: 'free',
+        galactic: null,
         centre: null,
         constellation: null,
         close: null,
@@ -225,8 +239,20 @@ function neighbourhood(context: FeatureContext<'camera' | 'cards'>) {
     });
   };
 }
+function outerAvailable(state: ViewState) {
+  return (
+    state.mode === 'globe' &&
+    state.galactic === null &&
+    (state.ma ?? 0) === 0 &&
+    state.centre === null &&
+    state.view === 'free' &&
+    state.on === null
+  );
+}
+
 function canVisit(state: ViewState) {
   return (
+    state.galactic === null &&
     state.centre === null &&
     state.constellation === null &&
     state.on === null &&
@@ -240,7 +266,7 @@ function solarSystem(context: FeatureContext<'camera' | 'cards'>) {
     context.change((state) => {
       const to = { ...state.camera, distance: SOLAR_SYSTEM };
       context.camera.setCamera(to);
-      return { ...state, close: null, camera: to };
+      return { ...state, ...GALAXY_VIEW, cosmos: null, close: null, camera: to };
     });
   };
 }
@@ -257,6 +283,7 @@ function localGroup(context: FeatureContext<'camera' | 'cards'>) {
         ...state,
         camera,
         ...GALAXY_VIEW,
+        close: null,
         cosmos: null,
         layers: withLayer(state.layers, 'milkyWay', false),
       };

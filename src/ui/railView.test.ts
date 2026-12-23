@@ -31,3 +31,14 @@ describe('what the zoom rail shows', () => {
     expect(railView(close, true)).toMatchObject({ away: true, body: 'earth' });
   });
 });
+
+it('measures zoom from the point in focus in the Galaxy', () => {
+  expect(railView({ ...base, galactic: 'local' }, false)).toMatchObject({
+    point: 'Local arm',
+    near: 1e12,
+  });
+  expect(railView({ ...base, centre: 'sgra' }, false)).toMatchObject({
+    point: 'Sagittarius A*',
+    near: 2.5e4,
+  });
+});

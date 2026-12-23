@@ -16,6 +16,7 @@ export interface RailScale {
   /** The body's radius in kilometres. */
   readonly radiusKm: number;
   readonly near: number;
+  readonly point?: string | undefined;
   /** As far as the Solar System's stops go: past it, the way out to our Galaxy. */
   readonly solar: number;
   readonly galaxy: number;
@@ -30,16 +31,20 @@ const SOLAR_SHARE = 0.5;
 const GALAXY_SHARE = 0.58;
 
 /** The rail for `body`, over the distances the camera allows round it, from `near` on this device. */
-export function railScale(body: Body, near: number): RailScale {
+export function railScale(body: Body, near: number, point?: string): RailScale {
   const radius = BODY_RADIUS[body];
   return {
     body,
+    point,
     radiusKm: radius * EARTH_RADIUS_KM,
     near,
     solar: Math.min(SOLAR_REACH, SOLAR_REACH / radius),
     galaxy: milkyWayDistance(body),
     // The scene caps the distance at the same number of Earth radii, whatever the body.
-    far: Math.min(CAMERA_DISTANCE_RANGE.max, CAMERA_DISTANCE_RANGE.max / radius),
+    far:
+      point !== undefined
+        ? milkyWayDistance(body)
+        : Math.min(CAMERA_DISTANCE_RANGE.max, CAMERA_DISTANCE_RANGE.max / radius),
   };
 }
 
@@ -108,6 +113,11 @@ const DIAMETER = 'Diameter 92.4 billion light-years';
 /** The stops for a rail, nearest first, each within the camera's reach. */
 export function stopsFor(scale: RailScale): ZoomStop[] {
   const radii = (km: number): number => km / scale.radiusKm;
+  if (scale.point !== undefined)
+    return [
+      { distance: scale.near, label: 'Close up', title: scale.point },
+      { distance: scale.far, label: 'Milky Way', title: 'View the Milky Way' },
+    ];
   const name = NAMES[scale.body];
   const all: ZoomStop[] = [
     { distance: 3, label: name, title: `The whole ${name}` },
@@ -172,9 +182,13 @@ function fraction(distance: number, from: number, to: number): number {
 }
 
 /** Where `distance` lies on the rail, from 0 (nearest) to 1 (farthest), by its logarithm. */
-export function railPosition(distance: number, { near, solar, galaxy, far }: RailScale): number {
+export function railPosition(
+  distance: number,
+  { near, solar, galaxy, far, point }: RailScale,
+): number {
   if (distance <= near) return 0;
   if (distance >= far) return 1;
+  if (point !== undefined) return fraction(distance, near, far);
   if (distance <= solar) return fraction(distance, near, solar) * SOLAR_SHARE;
   if (distance <= galaxy) {
     return SOLAR_SHARE + fraction(distance, solar, galaxy) * (GALAXY_SHARE - SOLAR_SHARE);
@@ -183,9 +197,13 @@ export function railPosition(distance: number, { near, solar, galaxy, far }: Rai
 }
 
 /** The distance at `position` on the rail. Return the exact limits for links at either end. */
-export function distanceAt(position: number, { near, solar, galaxy, far }: RailScale): number {
+export function distanceAt(
+  position: number,
+  { near, solar, galaxy, far, point }: RailScale,
+): number {
   if (position <= 0) return near;
   if (position >= 1) return far;
+  if (point !== undefined) return near * (far / near) ** position;
   if (position <= SOLAR_SHARE) return near * (solar / near) ** (position / SOLAR_SHARE);
   if (position <= GALAXY_SHARE) {
     return solar * (galaxy / solar) ** ((position - SOLAR_SHARE) / (GALAXY_SHARE - SOLAR_SHARE));
@@ -212,7 +230,7 @@ export function distanceText(distance: number, scale: RailScale): string {
   const km = distance * scale.radiusKm;
   // Allow for round-off in a camera's length after turning it.
   if (km >= UNIVERSE_VIEW_KM * (1 - 1e-9)) return DIAMETER;
-  const from = fromWords(scale.body);
+  const from = scale.point !== undefined ? `from ${scale.point}` : fromWords(scale.body);
   if (km < 10_000_000) {
     const rounded = Number(km.toPrecision(2));
     return `${rounded.toLocaleString('en')} km ${from}`;

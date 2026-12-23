@@ -96,3 +96,12 @@ it('crosses the surface on an extra zoom step only on Earth', () => {
   zoom?.click();
   expect(onInterior).toHaveBeenCalledTimes(2);
 });
+
+it('reports the active arm as the distance reference after switching between arms', () => {
+  const { rail, slider } = setup();
+  for (const point of ['Outer arm', 'Perseus arm']) {
+    rail.render({ body: 'earth', near: 1e12, distance: 1e14, point });
+    expect(slider.getAttribute('aria-valuetext')).toContain('from ' + point);
+    expect(rail.root.querySelector('.zoom-readout')?.textContent).not.toContain(point);
+  }
+});

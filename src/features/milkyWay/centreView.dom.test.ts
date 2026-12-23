@@ -45,6 +45,7 @@ function mounted() {
   const show = vi.fn<(card: MarkerCardContent) => void>();
   const setCamera = vi.fn<(camera: GlobeCamera) => void>();
   const change = vi.fn<(update: (state: ViewState) => ViewState) => void>();
+  const notify = vi.fn();
   const context = {
     base: '/',
     fetchJson: vi.fn((url: string) =>
@@ -65,7 +66,7 @@ function mounted() {
           captureAround: () => undefined,
         } as unknown as LayerHost),
     },
-    notify: vi.fn(),
+    notify,
     change,
     cards: { show, open: () => false },
     camera: { setCamera },
@@ -79,7 +80,7 @@ function mounted() {
     };
     return points.geometry.getAttribute('position').getX(0);
   };
-  return { view, clock, show, setCamera, change, group, s2 };
+  return { context, notify, view, clock, show, setCamera, change, group, s2 };
 }
 
 describe('the stars going round the black hole', () => {
@@ -92,11 +93,12 @@ describe('the stars going round the black hole', () => {
 
   it('plays them on a year a second, pauses and plays again; a new moment starts afresh', async () => {
     const { view, clock, show, setCamera, group, s2 } = mounted();
-    view.show(inside, JD, SUN_KM, false);
+    view.show(inside, JD, SUN_KM);
     await vi.waitFor(() => {
       expect(group().visible).toBe(true);
     });
-    expect(setCamera).toHaveBeenCalledOnce();
+    expect(setCamera).not.toHaveBeenCalled();
+    view.pick();
     const card = show.mock.calls.at(-1)?.[0];
     expect(card?.related?.map(({ label }) => label)).toEqual([
       'Pause the stars',
@@ -113,36 +115,39 @@ describe('the stars going round the black hole', () => {
     // Paused: held, and the card says play.
     card?.related?.[0]?.run();
     expect(clock.running()).toBe(false);
+    view.show(inside, JD, SUN_KM);
+    expect(clock.running()).toBe(false);
     expect(show.mock.calls.at(-1)?.[0].related?.[0]?.label).toBe('Play the stars');
     clock.tick(2000);
     expect(s2()).toBe(later);
     show.mock.calls.at(-1)?.[0].related?.[0]?.run();
     expect(clock.running()).toBe(true);
     // Shown at the same moment, the years played are kept; at another, started again.
-    view.show(inside, JD, SUN_KM, false);
+    view.show(inside, JD, SUN_KM);
     expect(s2()).toBe(later);
-    view.show(inside, JD + 1, SUN_KM, false);
+    view.show(inside, JD + 1, SUN_KM);
     expect(s2()).not.toBe(later);
     // Gone out: hidden, stopped.
-    view.show(off, JD, SUN_KM, false);
+    view.show(off, JD, SUN_KM);
     expect(group().visible).toBe(false);
     expect(clock.running()).toBe(false);
     // Back in: drawn at once, playing, not flown to again.
-    view.show(inside, JD, SUN_KM, false);
+    view.show(inside, JD, SUN_KM);
     expect(group().visible).toBe(true);
     expect(clock.running()).toBe(true);
     card?.related?.[3]?.run();
-    expect(setCamera).toHaveBeenCalledTimes(2);
+    expect(setCamera).toHaveBeenCalledOnce();
   });
 
   it('lays the telescope’s picture over the black hole, seen as from Earth, and takes it away', async () => {
     const { view, setCamera, change, group, show } = mounted();
     const photo = () => group().children[4];
-    view.show({ ...inside, centre: 'eht' }, JD, SUN_KM, false);
+    view.show({ ...inside, centre: 'eht' }, JD, SUN_KM);
     await vi.waitFor(() => {
       expect(photo()?.visible).toBe(true);
     });
-    expect(setCamera).toHaveBeenLastCalledWith(fromEarth());
+    expect(setCamera).not.toHaveBeenCalled();
+    view.pick();
     const card = show.mock.calls.at(-1)?.[0];
     expect(card?.facts.map(([label]) => label)).toContain('The picture');
     // The pictures on the card, the telescope's first.
@@ -151,21 +156,39 @@ describe('the stars going round the black hole', () => {
     card?.related?.[1]?.run();
     const update = change.mock.calls.at(-1)?.[0];
     expect(update?.({ ...inside, centre: 'eht' }).centre).toBe('sgra');
-    view.show(inside, JD, SUN_KM, false);
+    view.show(inside, JD, SUN_KM);
     expect(photo()?.visible).toBe(false);
     expect(show.mock.calls.at(-1)?.[0].related?.[1]?.label).toBe(
       'Lay the telescope’s picture over it',
     );
+    show.mock.calls.at(-1)?.[0].related?.[1]?.run();
+    expect(change.mock.calls.at(-1)?.[0](inside).centre).toBe('eht');
     // Laid over again, once in: flown to see it as from Earth.
     setCamera.mockClear();
-    view.show({ ...inside, centre: 'eht' }, JD, SUN_KM, false);
+    view.show({ ...inside, centre: 'eht' }, JD, SUN_KM);
     expect(setCamera).toHaveBeenCalledWith(fromEarth());
+  });
+
+  it('keeps the orbits available when the telescope overlay fails to load', async () => {
+    const { context, notify, view, group, show } = mounted();
+    vi.mocked(context.fetchJson).mockImplementation((url) =>
+      url.includes('pictures')
+        ? Promise.reject(new Error('offline'))
+        : Promise.resolve(Response.json(sStars)),
+    );
+    view.show({ ...inside, centre: 'eht' }, JD, SUN_KM);
+    await vi.waitFor(() => {
+      expect(group().visible).toBe(true);
+    });
+    expect(notify).toHaveBeenCalledWith('The telescope’s picture could not be loaded');
+    expect(show).not.toHaveBeenCalled();
+    view.show(off, JD, SUN_KM);
   });
 
   it('gone out before the orbits arrive, draws nothing', async () => {
     const { view, group, show } = mounted();
-    view.show(inside, JD, SUN_KM, false);
-    view.show(off, JD, SUN_KM, false);
+    view.show(inside, JD, SUN_KM);
+    view.show(off, JD, SUN_KM);
     await new Promise((resolve) => setTimeout(resolve, 0));
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(group().visible).toBe(false);

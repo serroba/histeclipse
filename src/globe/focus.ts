@@ -15,7 +15,7 @@ import { BODY_RADIUS } from './bodyRadius';
 export type CraftFocus = `craft:${string}`;
 /** A point a layer holds in space: a constellation's figure in 3D (one at a time), Sagittarius
  * A*, the black hole at the Galaxy's centre, or a body beyond the Galaxy gone to (#2036). */
-export type PointFocus = 'figure' | 'centre' | 'close';
+export type PointFocus = 'figure' | 'centre' | 'close' | `galactic:${string}`;
 export type Focus = Body | CraftFocus | PointFocus;
 
 /** The focus naming the craft with GCAT id `id`, in lower case as a link writes it. */
@@ -29,10 +29,12 @@ export function craftFocus(id: string): CraftFocus {
  * to; or else the body in focus.
  */
 export function focusOf(
-  state: Pick<ViewState, 'focus' | 'on' | 'constellation' | 'centre' | 'close' | 'ma'>,
+  state: Pick<ViewState, 'focus' | 'on' | 'constellation' | 'centre' | 'galactic' | 'close' | 'ma'>,
 ): Focus {
   if (state.on !== null) return craftFocus(state.on.id);
-  if (state.focus !== 'earth' || (state.ma ?? 0) !== 0) return state.focus;
+  if (state.focus !== 'earth') return state.focus;
+  if (state.galactic !== null) return `galactic:${state.galactic}`;
+  if ((state.ma ?? 0) !== 0) return state.focus;
   if (state.centre !== null) return 'centre';
   if (state.constellation !== null) return 'figure';
   return state.close === null ? 'earth' : 'close';
@@ -40,7 +42,9 @@ export function focusOf(
 
 /** Whether `focus` is a point a layer holds, not a body or a craft. */
 export function isPoint(focus: Focus): focus is PointFocus {
-  return focus === 'figure' || focus === 'centre' || focus === 'close';
+  return (
+    focus === 'figure' || focus === 'centre' || focus === 'close' || focus.startsWith('galactic:')
+  );
 }
 
 export function isCraft(focus: Focus): focus is CraftFocus {
@@ -54,7 +58,7 @@ const CRAFT_NEAREST = 1.3;
  * of light whole in view (`milkyWay/centreLayer.ts`); a body beyond the Galaxy some 6,700
  * light-years, about as far as the smallest galaxy nearby, M32, is across, its picture in space
  * or its outline whole in view (#2037). */
-const POINT_NEAREST: Readonly<Record<PointFocus, number>> = {
+const POINT_NEAREST = {
   figure: 1e7,
   centre: 2.5e4,
   close: 1e13,
@@ -62,7 +66,8 @@ const POINT_NEAREST: Readonly<Record<PointFocus, number>> = {
 
 /** The nearest the camera comes to `focus`, in its radii; for Earth, nearer with `tiled`. */
 export function nearest(focus: Focus, tiled: boolean): number {
-  if (isPoint(focus)) return POINT_NEAREST[focus];
+  if (focus === 'figure' || focus === 'centre' || focus === 'close') return POINT_NEAREST[focus];
+  if (isPoint(focus)) return 1e12;
   return isCraft(focus) ? CRAFT_NEAREST : nearestDistance(focus, tiled);
 }
 

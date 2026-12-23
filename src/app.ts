@@ -38,7 +38,7 @@ import { element } from './ui/dom';
 import { layOutPage } from './ui/pageLayout';
 import { earthShaderFor, FEATURES, FINDER_STORIES } from './features';
 import { deepChipsOf, mountFeatures } from './features/mounted';
-import type { AppCapabilities, FeatureCore } from './features/feature';
+import { featureChange, type AppCapabilities, type FeatureCore } from './features/feature';
 import { arrivalSearch } from './explore/destinations';
 import { viewOpener } from './explore/open';
 import { createWelcome } from './ui/welcome';
@@ -103,6 +103,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
   const openedSearch = arrivalSearch(window.location.search);
   const parsed = parseViewState(openedSearch, now);
   const store = createStore<ViewState>(parsed.state);
+  const sync = createUrlSync(browserUrlWriter(window.location, window.history));
   // Parts ask each other to redraw by name, answered once each is mounted (#606).
   const redraws = createRedrawRequests(store);
   // A server error is asked once more, past the browser's copy of it.
@@ -474,9 +475,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     fetchJson,
     globe,
     notify,
-    change: (update) => {
-      store.set(update);
-    },
+    change: featureChange(store, sync),
     refresh: () => {
       const now = store.get();
       moment.show(now);
@@ -555,7 +554,6 @@ export async function startApp(root: HTMLElement): Promise<void> {
     SolarCatalog.load(`${base}data/solar/`, fetchJson),
   ]);
   clock.bind(deltaT);
-  const sync = createUrlSync(browserUrlWriter(window.location, window.history));
   famous.load();
 
   globe.onMarkerPick(features.pick);

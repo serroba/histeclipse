@@ -9,7 +9,7 @@ export const milkyWay = layer({
   label: 'The Milky Way',
   summary: 'Where the Sun is in our Galaxy, seen face on.',
   about:
-    'Our Galaxy seen face on beside the globe: its spiral arms where the parallaxes of young stars trace them, the long bar across the centre, Sagittarius A* at the middle, and the Sun some 26,600 light-years out, in the Local arm. In deep time, the Sun’s orbit and where on it the Sun was then. Tap an arm for its name.',
+    'Our Galaxy seen face on beside the globe: its spiral arms where the parallaxes of young stars trace them, the long bar across the centre, Sagittarius A* at the middle, and the Sun some 26,600 light-years out, in the Local arm. In deep time, the Sun’s orbit and where on it the Sun was then. Pick an arm to see its measured extent in 3D while the model shows it.',
   spans: ['years', 'ice', 'all', 'eons'],
   scales: ['galaxy'],
   reach:

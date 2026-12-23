@@ -254,7 +254,7 @@ function unit(vector: Vector3): Vector3 {
   return scale(vector, 1 / Math.hypot(...vector));
 }
 
-function plus(a: Vector3, b: Vector3): Vector3 {
+export function plus(a: Vector3, b: Vector3): Vector3 {
   return [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 }
 
@@ -355,44 +355,6 @@ function framingFov(radius: number, distance: number): number {
   return (2 * Math.asin(radius / distance) * 180) / Math.PI / FRAMED_SHARE;
 }
 
-function scale([x, y, z]: Vector3, factor: number): Vector3 {
+export function scale([x, y, z]: Vector3, factor: number): Vector3 {
   return [x * factor, y * factor, z * factor];
-}
-
-/**
- * A step `t` (0 to 1) along a flight between poses. The eye swings around Earth's centre with
- * its distance changing geometrically, so a flight from the ground to the Moon spends as long
- * on the first Earth radius as on the last fifty. The lens changes geometrically too.
- */
-export function blendPose(from: CameraPose, to: CameraPose, t: number): CameraPose {
-  const fromRadius = Math.hypot(...from.eye);
-  const toRadius = Math.hypot(...to.eye);
-  const radius = fromRadius * (toRadius / fromRadius) ** t;
-  const direction = slerp(scale(from.eye, 1 / fromRadius), scale(to.eye, 1 / toRadius), t);
-  const lerp = (a: number, b: number): number => a + (b - a) * t;
-  return {
-    eye: scale(direction, radius),
-    target: [
-      lerp(from.target[0], to.target[0]),
-      lerp(from.target[1], to.target[1]),
-      lerp(from.target[2], to.target[2]),
-    ],
-    fovDegrees: from.fovDegrees * (to.fovDegrees / from.fovDegrees) ** t,
-    ...((from.up ?? to.up) !== undefined && {
-      up: slerp(from.up ?? SCENE_UP, to.up ?? SCENE_UP, t),
-    }),
-  };
-}
-
-/** The scene's pole, the camera's usual way up. */
-const SCENE_UP: Vector3 = [0, 1, 0];
-
-/** Spherical interpolation between unit vectors; falls back to a straight blend when parallel. */
-function slerp(a: Vector3, b: Vector3, t: number): Vector3 {
-  const cosine = Math.min(1, Math.max(-1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]));
-  const angle = Math.acos(cosine);
-  const sine = Math.sin(angle);
-  const [wa, wb] =
-    sine < 1e-6 ? [1 - t, t] : [Math.sin((1 - t) * angle) / sine, Math.sin(t * angle) / sine];
-  return [wa * a[0] + wb * b[0], wa * a[1] + wb * b[1], wa * a[2] + wb * b[2]];
 }

@@ -133,17 +133,21 @@ describe('famous objects on the sky', () => {
     expect(pin(first.name).hidden).toBe(true);
   });
 
-  it('selects an object from its marker, or from the list, which also goes out to it', () => {
+  it('flies to an object from its marker or from the list', () => {
     const { notes, sky, pin, view, select, focus } = fixture();
     sky.draw(view(), 1e6, null);
     pin(first.name).click();
-    expect(select).toHaveBeenLastCalledWith(famousKey(first));
+    expect(focus).toHaveBeenLastCalledWith(first);
     const list = notes.querySelector('select');
     if (!list) throw new Error('no list');
     list.value = famousKey(second);
     list.dispatchEvent(new Event('change'));
     expect(select).toHaveBeenLastCalledWith(famousKey(second));
     expect(focus).toHaveBeenCalledWith(second);
+    list.value = '';
+    list.dispatchEvent(new Event('change'));
+    expect(select).toHaveBeenLastCalledWith(null);
+    expect(focus).toHaveBeenCalledTimes(2);
   });
 
   it('opens the card of the selected object, and the legend when none is', () => {

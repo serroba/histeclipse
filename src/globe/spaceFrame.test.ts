@@ -1,5 +1,6 @@
 import data from 'astronomia/data/elpMppDe';
 import { Moon } from 'astronomia/elp';
+import { blendPose } from './cameraFlight';
 import { describe, expect, it } from 'vitest';
 
 import { apply, rotationZ, transpose, type Vector3 } from '../astro/matrix';
@@ -17,7 +18,6 @@ import {
   EARTH_RADIUS_KM,
   EARTHRISE_HEIGHT_KM,
   earthrisePose,
-  blendPose,
   fromScene,
   mergeMarkers,
   MOON_RADIUS_EARTH_RADII,
@@ -407,4 +407,13 @@ describe('sunPastEarth (#1466)', () => {
     expect(part).toBeGreaterThan(0.3);
     expect(part).toBeLessThan(0.7);
   });
+});
+
+it('glides logarithmically around a distant destination in both directions', () => {
+  const far = { eye: [0, 3e14, 0] as Vector3, target: [0, 0, 0] as Vector3, fovDegrees: 40 };
+  const close = { eye: [4e13, 1e8, 0] as Vector3, target: [4e13, 0, 0] as Vector3, fovDegrees: 40 };
+  const halfway = blendPose(far, close, 0.5);
+  const [x, y, z] = halfway.eye;
+  expect(Math.hypot(x - 4e13, y, z) / Math.sqrt(Math.hypot(4e13, 3e14) * 1e8)).toBeCloseTo(1, 9);
+  expect(blendPose(close, far, 0.5).eye[0] / x).toBeCloseTo(1, 9);
 });

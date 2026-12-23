@@ -207,6 +207,7 @@ describe('parseViewState', () => {
       cosmicScale: 'physical',
       galaxies: 'formed',
       epoch: null,
+      galactic: null,
       centre: null,
       close: null,
       borders: 'cliopatria',
@@ -917,6 +918,7 @@ describe('serializeViewState', () => {
     galaxies: fc.constantFrom('formed' as const, 'observed' as const),
     epoch: fc.constantFrom(null, ...EARLY_STAGE_IDS),
     exo: fc.option(fc.constantFrom('7599', '43587~55 Cnc e'), { nil: null }),
+    galactic: fc.option(fc.constantFrom('local', 'perseus', 'threeKpc'), { nil: null }),
     centre: fc.option(fc.constantFrom('sgra' as const, 'eht' as const), { nil: null }),
     // A close-up overrules the selection and the view (#2036): its own cases are above.
     close: fc.constant(null),

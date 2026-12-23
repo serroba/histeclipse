@@ -271,6 +271,7 @@ export function createSurvey(
 ): Pick<ReturnType<typeof plot>, 'draw' | 'hit'> & {
   render(key: string): void;
   snapshot(): Position;
+  selectedGalaxy(): Galaxy | undefined;
   dispose(): void;
 } {
   const limit = window.matchMedia('(max-width: 740px)').matches ? 2048 : 6000;
@@ -333,6 +334,7 @@ export function createSurvey(
       void open(tile, id, false);
     },
     snapshot,
+    selectedGalaxy: () => rows[selected],
     dispose() {
       request++;
     },

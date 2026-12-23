@@ -264,14 +264,51 @@ it('scrolls to the new selection and tolerates a temporarily detached inspector'
   expect(controls.querySelector('summary')?.textContent).toContain('Triangulum');
 });
 
-it('moves to a nearby landmark tapped while viewing the survey', () => {
-  const { setCamera, draw, select } = setup();
+it('flies to a tapped galaxy at both nearby and survey scales', () => {
+  const { setCamera, draw, select, change } = setup();
   const choose = vi.mocked(neighbourSky).mock.calls[0]?.[1];
   draw();
   choose?.('galaxy-m87');
-  expect(setCamera).not.toHaveBeenCalled();
+  expect(setCamera).toHaveBeenCalledOnce();
   draw('desi', SURVEY * 2);
   choose?.('galaxy-m87');
-  expect(select).toHaveBeenLastCalledWith('galaxy-m87');
-  expect(setCamera).toHaveBeenCalledOnce();
+  expect(setCamera).toHaveBeenCalledTimes(2);
+  for (const [update] of change.mock.calls)
+    expect(update(defaultViewState(new Date()))).toMatchObject({
+      cosmos: 'galaxy-m87',
+      close: { kind: 'galaxy', id: 'm87' },
+      camera: setCamera.mock.calls[0]?.[0] as unknown,
+    });
+  choose?.('galaxy-lmc');
+  expect(select).toHaveBeenLastCalledWith('galaxy-lmc');
+  expect(setCamera).toHaveBeenCalledTimes(3);
+});
+
+it('frames a tapped survey galaxy and keeps its identifier in the link', () => {
+  const { draw, setCamera, change } = setup();
+  draw('desi', SURVEY * 2);
+  const fly = vi.mocked(surveySky).mock.calls[0]?.[4];
+  fly?.({ ra: 219, dec: 2.8, distanceMly: 5000, standOff: 1500 });
+  const state = { ...defaultViewState(new Date()), cosmos: 'desi-0-1-39627854840859337' };
+  const next = change.mock.lastCall?.[0](state);
+  expect(next?.cosmos).toBe(state.cosmos);
+  expect(next?.camera.distance).toBeGreaterThan(SURVEY);
+  expect(setCamera).toHaveBeenCalledWith(next?.camera);
+});
+
+it('keeps the selected marker available through clock changes and hides the early glow on return', () => {
+  const { layer, draw, container, sky, select } = setup();
+  const key = 'famous-stephans-quintet';
+  draw(key);
+  expect(container.querySelector('.famous-pin[aria-pressed="true"]')).not.toBeNull();
+  layer.draw(SURVEY * 2, key, IDENTITY, 8, true);
+  expect(sky.draw).toHaveBeenCalledTimes(2);
+  const glow = container.querySelector<HTMLElement>('.before-light');
+  layer.before('nuclei');
+  layer.before('nuclei');
+  expect(glow?.hidden).toBe(false);
+  layer.before(null);
+  expect(glow?.hidden).toBe(true);
+  vi.mocked(neighbourSky).mock.calls[0]?.[1](null);
+  expect(select).toHaveBeenCalledWith(null);
 });

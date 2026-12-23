@@ -141,6 +141,25 @@ Rules:
 - One **detail sheet** at a time (mission, rock, fossil counts, about here): it owns the side on
   desktop and the bottom on phones, and carries Related links (#731) and Sources/Why.
 
+### Exploring the Milky Way
+
+Tap a name in the 3D Galaxy to fly there. The Sun opens at the same distance as it does from
+the Solar System. Sagittarius A* opens among its orbiting stars. Each spiral arm opens face on,
+with its measured span traced in gold. Drag to orbit the selection and pinch to zoom.
+
+Tap the name next to **Back** for details. **Back** retraces the journey one stop at a time,
+including the viewing angle and distance. Browser Back also returns to the previous view.
+Zooming out to the **Milky Way** stop returns to the previous galactic view, or to the whole
+Galaxy when opening a shared close-up directly.
+
+On phones the Milky Way layer keeps the arm picker visible. **Map** opens the face-on map.
+Choosing an arm there follows the same flight while the 3D model shows the arms. In deep time
+the arms move with the model and fade as the reconstruction becomes less certain. Close-ups of
+the Sun and Sagittarius A* use the calendar view. Back restores the previous geological age.
+
+Beyond the Milky Way, tap a nearby galaxy or a famous object's marker to fly to it.
+The inspector shows the selected object. Use browser Back to restore the previous view.
+
 ### Inside Earth
 
 Zoom in past the closest globe imagery to open **Inside Earth**. Use the wheel, a pinch or
