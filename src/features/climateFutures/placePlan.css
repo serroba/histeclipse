@@ -60,8 +60,20 @@
   border-color: var(--accent);
   color: var(--accent);
 }
-.biodiversity p,
-.impact-guide p,
+.habitat-paths > div {
+  padding-block: 7px;
+  border-top: 1px solid var(--panel-border);
+}
+.habitat-paths > div:first-child b {
+  color: var(--accent);
+}
+.habitat-paths > div:nth-child(2) b {
+  color: #81dbec;
+}
+.biodiversity > p,
+.impact-guide > p {
+  padding-block: 4px;
+}
 .food-plan p {
   margin-block: 6px;
 }

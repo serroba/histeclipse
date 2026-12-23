@@ -1,38 +1,11 @@
+import { localContext } from './habitatRegions';
 import { element } from '../../ui/dom';
 import { insideWrapped } from '../../util/polygons';
 import { report } from './oceanChanges';
 import { once, type Area } from './regional';
 import { mapReading, type PlaceView } from './readings';
 
-// IPCC AR6 WGII 2.5.1.3 and Figures 2.6–2.7. Atlas regions locate broad examples only.
-const examples: Partial<Record<string, string>> = {
-  NSA: 'northern South America',
-  NWS: 'northern South America',
-  ESAF: 'southern Africa',
-  WSAF: 'southern Africa',
-  NAU: 'much of Australia',
-  EAU: 'much of Australia',
-  CAU: 'much of Australia',
-  SAU: 'much of Australia',
-  RAR: 'high northern latitudes',
-  NWN: 'high northern latitudes',
-  NEN: 'high northern latitudes',
-};
-
-function localContext(area: Area | undefined) {
-  const example = area && examples[area.id];
-  return element(
-    'p',
-    {},
-    element('b', {}, area ? area.name + ' · ' : ''),
-    example !== undefined
-      ? 'The IPCC highlights ' +
-          example +
-          ' among the places where species face the greatest losses of suitable climate (medium confidence). This broad pattern varies within the region.'
-      : 'No regional example here. A gap tells us nothing about local risk.',
-  );
-}
-
+// IPCC AR6 WGII 2.5.1.3, Figure 2.7.
 function path(view: PlaceView) {
   const { level, scenario } = view;
   const title = element('b', {}, scenario + ' · ');
@@ -44,7 +17,7 @@ function path(view: PlaceView) {
     'div',
     {},
     element('p', {}, title, String(level) + '°C global warming'),
-    element('p', {}, 'Here · Warming ' + heat.value + ' · Rainfall ' + rain.value),
+    element('p', {}, 'Here · Air temperature ' + heat.value + ' · Rainfall ' + rain.value),
     element(
       'p',
       {},
@@ -60,7 +33,7 @@ export function biodiversity(): {
   update: (view: PlaceView, other: PlaceView | null) => void;
 } {
   const region = element('div');
-  const paths = element('div');
+  const paths = element('div', { class: 'habitat-paths' });
   const root = element(
     'details',
     { class: 'period-comparison plan-metric biodiversity' },
@@ -69,13 +42,13 @@ export function biodiversity(): {
     element(
       'p',
       {},
-      'Changes in heat and rainfall can shift where species find suitable habitat. On land, roads and farms can block movement. Protecting connected habitats can help.',
+      'Climate shifts can move suitable habitat out of reach. On land, connected habitats help species move.',
     ),
     paths,
     element(
       'p',
       { class: 'climate-fine' },
-      'Each path uses its highest global milestone reached by the selected year. Local changes use the nearest 1° sample against 1850–1900. A dash means no reading.',
+      'Each path uses its highest global milestone reached by the selected year. Air temperature and rainfall use the nearest 1° sample against 1850–1900. A dash means no reading.',
     ),
     element(
       'p',

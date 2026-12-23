@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { localContext } from './habitatRegions';
 import { expect, it, vi } from 'vitest';
 import atlas from '../../../public/data/climate-regions/index.json';
 import { regionalSource } from './regionalSource';
@@ -38,7 +39,7 @@ it('keeps the worldwide risk separate from missing map data and regional evidenc
   });
   expect(root.textContent).toContain('Worldwide · 13%');
   expect(root.textContent).toContain('Worldwide · 9%');
-  expect(root.textContent).toContain('Warming —');
+  expect(root.textContent).toContain('Air temperature —');
   update({ ...view, regions, level: null, point: { latitude: 23, longitude: 90 } }, null);
   expect(root.textContent).not.toContain('Australia');
   expect(root.textContent).not.toContain('Worldwide ·');
@@ -47,4 +48,18 @@ it('keeps the worldwide risk separate from missing map data and regional evidenc
   update(view, null);
   expect(root.textContent).toContain('Regional evidence unavailable');
   expect(root.textContent).toContain('Worldwide · 13%');
+});
+
+it('links all Atlas regions to a broader assessment and leaves unmatched pins unclassified', async () => {
+  const regions = await regionalSource('/', () => Promise.resolve(Response.json(atlas)))();
+  for (const area of regions) {
+    const node = localContext(area);
+    expect(node.textContent).toContain(area.name + ' · Atlas region');
+    expect(node.querySelector('a')?.href).toMatch(
+      /ipcc\.ch\/report\/ar6\/wg2\/chapter\/chapter-\d+\/$/,
+    );
+  }
+  expect(localContext(undefined).textContent).toContain('No regional example');
+  expect(localContext(regions.find((a) => a.id === 'SAS')).textContent).toContain('cannot move');
+  expect(localContext(regions.find((a) => a.id === 'SOO')).textContent).toContain('penguins');
 });

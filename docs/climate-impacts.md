@@ -36,10 +36,11 @@ Before 1.5°C there is no matching assessment here.
 - **Pin** — Annual air temperature and precipitation changes at the nearest 1° sample
   against 1850–1900. These are pressures on habitats. They cannot identify which species live there.
 - **Region** — The Atlas provides geographic context for broad findings from
-  [WGII Chapter 2, Figure 2.6](https://www.ipcc.ch/report/ar6/wg2/chapter/chapter-2/).
-  The assessment concerns the risk of species losing more than half of their climatically
-  suitable range. The example is independent of the slider. Fragmentation, land use and
-  the ability to reach new habitat affect outcomes.
-- **World** — Figure 2.7 gives median shares of assessed species at very high extinction
+  [WGII chapters 2, 3 and 9–15](https://www.ipcc.ch/report/ar6/wg2/).
+  Each example links to the chapter and names the wider area or habitat it describes.
+  Atlas boundaries can include land and sea. The pin selects an example independently
+  of the year and pathway. It cannot establish the presence of a habitat. Fragmentation,
+  land use and the ability to reach new habitat affect outcomes.
+- **World** — [Chapter 2, Figure 2.7](https://www.ipcc.ch/report/ar6/wg2/chapter/chapter-2/) gives median shares of assessed species at very high extinction
   risk at 1.5, 2, 3 and 4°C. These are global benchmarks. Applying the percentages
   to a regional species list or dating individual extinctions would misrepresent the evidence.
