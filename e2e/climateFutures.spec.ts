@@ -1024,3 +1024,23 @@ test('compare marine catches on the same timeline and reuse one tile @mobile', a
   expect(await panel.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
   expect(requests).toEqual(['/data/fish-catch/index.json', '/data/fish-catch/tiles/1-9.bin']);
 });
+
+test('impact assumptions follow selected years and distinguish matching paths @mobile', async ({
+  page,
+}) => {
+  await page.goto(
+    './?layers=futures&cam=23,90,4&loc=23,90&climate=2:temperature:agreement:timeline:SSP3-7.0:2050:SSP5-8.5',
+  );
+  const guide = page.locator('.impact-guide');
+  await guide.locator('summary').click();
+  await expect(guide).toContainText('2040–2059');
+  await expect(guide).toContainText('Heat with population · SSP3-7.0 and SSP5-8.5');
+  await expect(guide).toContainText('Crops and catch · SSP5-8.5');
+  await expect(guide).toContainText('Regional examples');
+  await page.getByRole('slider', { name: 'Scenario year' }).fill('2100');
+  await expect(guide).toContainText('Choose a year');
+  await expect(guide.getByText(/Heat with population/)).toBeHidden();
+  expect(await guide.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  await guide.locator('summary').click();
+  await expect(page.locator('.plan-place')).toContainText('Pinned');
+});

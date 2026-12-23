@@ -39,6 +39,7 @@
 .plan-fields [aria-pressed='true'] strong {
   color: var(--accent);
 }
+.impact-guide,
 .food-plan {
   font-size: 12px;
   line-height: 1.4;
@@ -58,6 +59,7 @@
   border-color: var(--accent);
   color: var(--accent);
 }
+.impact-guide p,
 .food-plan p {
   margin-block: 6px;
 }
