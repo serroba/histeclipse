@@ -93,7 +93,9 @@ export function outerLayer(context: SpaceContext): LayerFactory<Input, 'holdPoin
       let key = visit ? 'famous-' + visit : state.cosmos;
       if (isGalaxyView(key)) {
         if (inRange(key, distance)) arrived = true;
-        else if (arrived) {
+        // A flight to a close-up can pass near Earth before reaching the galaxy.
+        // Keep the target through that crossing. Zooming out to the survey still leaves it.
+        else if (arrived && (state.close === null || distance > START)) {
           arrived = false;
           key = null;
           select(null);
