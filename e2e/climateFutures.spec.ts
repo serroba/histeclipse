@@ -983,3 +983,44 @@ test('compare crop yields at a pin across growing seasons on demand @mobile', as
   expect(await panel.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
   expect(requests).toEqual(['/data/crop-yields/index.json', '/data/crop-yields/tiles/6-27.bin']);
 });
+
+test('compare marine catches on the same timeline and reuse one tile @mobile', async ({ page }) => {
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.includes('/fish-catch/')) requests.push(path);
+  });
+  await page.goto(
+    './?layers=futures&cam=54.5,2.5,4&loc=54.5,2.5&climate=2:temperature:agreement:timeline:SSP1-2.6:2050:SSP5-8.5',
+  );
+  const panel = page.locator('.marine-fisheries');
+  const toggle = panel.locator('summary').first();
+  await expect(toggle).toBeVisible();
+  expect(requests).toHaveLength(0);
+  await toggle.click();
+  const table = panel.getByRole('table', { name: 'Change in marine catch' });
+  await expect(panel).toContainText('2040–2059 · 1° cell at 54.5°N 2.5°E');
+  await expect(table.locator('td')).toHaveText([
+    '-44.5%',
+    '-44%',
+    '-43.2%',
+    '-34.8%',
+    'Both fall',
+    'Both fall',
+  ]);
+  await panel.getByRole('button', { name: '2090' }).click();
+  await expect(page.getByRole('slider', { name: 'Scenario year' })).toHaveValue('2090');
+  await expect(panel).toContainText('2080–2099');
+  await expect(table.locator('td')).toHaveText([
+    '-49.7%',
+    '-62.8%',
+    '-47.7%',
+    '-42.4%',
+    'Both fall',
+    'Both fall',
+  ]);
+  await panel.getByText('Fishing effort and model agreement', { exact: true }).click();
+  await expect(panel.getByText(/BOATS models wild/)).toBeVisible();
+  expect(await panel.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  expect(requests).toEqual(['/data/fish-catch/index.json', '/data/fish-catch/tiles/1-9.bin']);
+});

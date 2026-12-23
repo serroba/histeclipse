@@ -17,6 +17,7 @@ import { join } from 'node:path';
 
 import { ClimateRegionsSchema, RegionalSeriesSchema } from './data/climateRegions';
 import { AmocProjectionsSchema } from './data/amocProjections';
+import { FishCatchSchema } from './data/fishCatch';
 import { CropYieldsSchema } from './data/cropYields';
 import { HeatPopulationSchema } from './data/heatPopulation';
 import { HeatExposureSchema } from './data/heatExposure';
@@ -1220,6 +1221,14 @@ const CONTRACTS: readonly Contract[] = [
       'Annual CMIP6 changes in Atlantic overturning strength at 35°N and 1,000 m against 1860–1879, in Sverdrups. Each row gives the year, mean and bounds one model standard deviation either side.',
     schema: AmocProjectionsSchema,
     files: ['amoc-projections.json'],
+  },
+  {
+    id: 'fish-catch',
+    title: 'Marine catch by location',
+    description:
+      'BOATS monthly catch averaged over 20 years on a one-degree grid for two climate drivers, a historical reference and two future pathways.',
+    schema: FishCatchSchema,
+    files: ['fish-catch/index.json'],
   },
   {
     id: 'crop-yields',

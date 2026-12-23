@@ -113,7 +113,7 @@ function methods() {
     element(
       'p',
       {},
-      'BOATS models wild marine catch by size. Historical fishing effort varies. Future effort stays fixed even as ocean conditions change. Fleets could move or change gear, and fishing rules could change.',
+      'BOATS models wild marine catch by size. Changes reflect both the climate and the shift from variable historical fishing effort to fixed future effort. Fleets could move or change gear, and fishing rules could change.',
     ),
     element(
       'p',

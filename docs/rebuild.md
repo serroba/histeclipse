@@ -185,6 +185,7 @@ page after changing the map, run `UPDATE_REBUILD=1 uv run pytest tests/test_rebu
 - `public/data/crop-yields`: by the site, with `scripts/crop_yields.py` in the archive. See [crop yields](climate-crops.md) for the verified ISIMIP3b inputs, season windows and tile order.
 - `public/data/famous-eclipses.json`: by hand
 - `public/data/fire-weather`: by the site, with `data-pipeline/.venv/bin/python scripts/fire_weather.py` from the repository root after `uv sync --locked` in `data-pipeline`
+- `public/data/fish-catch`: by the site, with `scripts/fish_catch.py` in the archive. See [marine fisheries](climate-fisheries.md) for inputs and tile order.
 - `public/data/heat-exposure`: by the site, with `data-pipeline/.venv/bin/python scripts/heat_exposure.py` from the repository root after `uv sync --locked` in `data-pipeline`
 - `public/data/heat-population`: by the site, with `python3 heat_population.py` in the archive. See the [population rebuild](climate-health.md#rebuild-the-population-tiles).
 - `public/data/hottest-day`: by the site, with `data-pipeline/.venv/bin/python scripts/hottest_day.py public/data/hottest-day` from the repository root

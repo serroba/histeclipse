@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "sources": ["boats2021"],
+  "credit": "Daniele Bianchi, Eric Galbraith, Jerome Guiet and Kim Scherrer. ISIMIP3b FishMIP, BOATS V1 monthly total commercial catch, release 20210906. ISIMIP Repository.",
+  "licence": "CC0 1.0",
+  "accessed": "2026-12-23",
+  "source": "https://www.isimip.org/impactmodels/details/10/",
+  "changes": "Mean tc over 240 complete monthly samples. Inflate zlib tiles/<row>-<column>.bin. Each covers 20 by 20 one-degree cells from the northwest. For each driver, read the reference field then scenario and start in listed order. Latitude descends and longitude ascends fastest. Little-endian float32 with -1 for missing. Only ratios within the same driver are displayed.",
+  "drivers": ["GFDL-ESM4", "IPSL-CM6A-LR"],
+  "scenarios": ["SSP1-2.6", "SSP5-8.5"],
+  "starts": [2020, 2040, 2060, 2080],
+  "baseline": "1995–2014",
+  "fishing": "histsoc then 2015soc-from-histsoc",
+  "units": "g m-2 as reported"
+}
