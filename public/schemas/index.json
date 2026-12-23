@@ -181,6 +181,14 @@
       ]
     },
     {
+      "id": "crop-yields",
+      "title": "Crop yields by location",
+      "schema": "crop-yields.schema.json",
+      "files": [
+        "crop-yields/index.json"
+      ]
+    },
+    {
       "id": "delta-t",
       "title": "ΔT (TT − UT)",
       "schema": "delta-t.schema.json",

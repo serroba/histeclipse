@@ -1,3 +1,4 @@
+import type { CropSource } from './cropSource';
 import { coasts } from './coasts';
 import type { ElevationGrid } from '../../data/landSea';
 import type { InlandSource } from './inlandSource';
@@ -35,6 +36,7 @@ export interface ClimateView {
   readonly shelf?: ElevationGrid | null;
   readonly coastFailed?: boolean;
   readonly regions?: Regions;
+  readonly crops?: CropSource;
   readonly inland?: InlandSource;
   readonly gauges?: Gauges;
   readonly exposure?: Exposure;
