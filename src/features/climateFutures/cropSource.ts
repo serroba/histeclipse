@@ -5,7 +5,7 @@ import { CatalogError, getJson, type Fetch } from '../../util/fetchJson';
 
 const side = 20;
 const cells = side * side;
-interface CropSample {
+export interface CropSample {
   point: GeoPoint;
   yieldAt: (
     crop: string,
