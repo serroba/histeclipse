@@ -91,9 +91,12 @@ export interface CentreView {
 /** Going in to the black hole: from Earth, today, on the globe, the camera free; with the
  * telescope's picture over it, for `eht`. */
 export function goInside(
-  context: Pick<FeatureContext, 'change'>,
+  context: Pick<FeatureContext<'camera'>, 'change' | 'camera'>,
 ): (centre?: 'sgra' | 'eht') => void {
   return (centre = 'sgra') => {
+    // Set the destination before the stars load. Otherwise the first orbit update
+    // still has the distance of the Galaxy we just left.
+    const camera = centre === 'eht' ? fromEarth() : centreVantage();
     context.change((state) => ({
       ...state,
       mode: 'globe',
@@ -102,8 +105,11 @@ export function goInside(
       ma: null,
       on: null,
       close: null,
+      constellation: null,
       centre,
+      camera,
     }));
+    context.camera.setCamera(camera);
   };
 }
 
@@ -135,14 +141,13 @@ function orbitsOnce(context: Pick<FeatureContext, 'base' | 'fetchJson'>) {
 }
 
 /** What the view holds as it goes: the stars once had, the moment shown and the years played on
- * from it, whether they are playing, whether it has been flown to, and the telescope's picture
+ * from it, whether they are playing, and the telescope's picture
  * (whether it is laid over, and its address once had). */
 interface Held {
   stars: SStars | null;
   shown: { year: number; sunKm: Triple } | null;
   played: number;
   playing: boolean;
-  flown: boolean;
   withPhoto: boolean;
   photo: string | null;
   pictures: CraftPictureSet | undefined;
@@ -206,7 +211,7 @@ function photoShower(
         then.draw();
       });
     }
-    if (!held.flown) return;
+    if (held.shown === null) return;
     if (wanted) then.goes.fromEarth();
     then.card();
   };
@@ -224,7 +229,6 @@ export function centreView(
     shown: null,
     played: 0,
     playing: true,
-    flown: false,
     withPhoto: false,
     photo: null,
     pictures: undefined,
@@ -251,7 +255,7 @@ export function centreView(
   return {
     show(state, jdTT, sunKm, first) {
       if (!centreOn(state)) {
-        Object.assign(held, { shown: null, played: 0, flown: false, withPhoto: false });
+        Object.assign(held, { shown: null, played: 0, withPhoto: false });
         loop.stop();
         layer.update(null);
         return;
@@ -259,11 +263,13 @@ export function centreView(
       // A new moment shown starts the years played from it again.
       const year = yearOf(jdTT);
       if (held.shown?.year !== year) held.played = 0;
-      held.shown = { year, sunKm };
+      const entering = held.shown === null && !first;
       photoShown(state.centre === 'eht');
+      held.shown = { year, sunKm };
       if (held.stars !== null) {
         draw();
         if (held.playing) loop.start();
+        if (entering) card();
         return;
       }
       void Promise.all([orbits(), picture()]).then(([found, pictures]) => {
@@ -276,13 +282,7 @@ export function centreView(
         held.stars = found;
         draw();
         if (held.playing) loop.start();
-        if (held.flown) return;
-        held.flown = true;
-        // A page that opens gone in keeps where its link put the camera.
-        if (first) return;
-        if (held.withPhoto) goes.fromEarth();
-        else goes.closer();
-        card();
+        if (entering) card();
       });
     },
     pick() {

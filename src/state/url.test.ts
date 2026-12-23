@@ -127,6 +127,19 @@ describe('parseViewState', () => {
     },
   );
 
+  it.each(['sgra', 'eht'])(
+    'releases %s in saved views of the whole Galaxy and beyond',
+    (centre) => {
+      const link = 'centre=' + centre + '&cam=20,-10,';
+      expect(parseViewState(link + '1.17e8', NOW).state.centre).toBe(centre);
+      for (const distance of ['3.6e14', '2.6e20']) {
+        const { state } = parseViewState(link + distance, NOW);
+        expect(state.centre).toBeNull();
+        expect(state.camera.distance).toBe(Number(distance));
+      }
+    },
+  );
+
   it('Given a close-up of a body beyond the Galaxy, Then it selects it on the orbiting globe, and the link keeps it (#2036)', () => {
     const { state, warnings } = parseViewState(
       'ma=70&mode=sky&focus=moon&centre=sgra&cosmos=3c-273&cam=10,20,4e17&close=famous:stephans-quintet',

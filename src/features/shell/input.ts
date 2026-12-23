@@ -5,10 +5,11 @@
  */
 
 import { eclipseMomentAt, isSolar } from '../../eclipses/describe';
+import { focusOf } from '../../globe/focus';
 import type { Globe } from '../../globe/globe';
 import { closeUp, phoneLook } from '../../sky/aim';
 import type { Store } from '../../state/store';
-import { DEFAULT_LOOK, tapClears } from '../../state/viewState';
+import { DEFAULT_LOOK, PLANETS_SHOWN_BEYOND, tapClears } from '../../state/viewState';
 import type { GeoPoint, SkyLook, ViewState } from '../../state/viewState';
 import type { Eclipse } from '../../ui/timeline';
 import type { ViewChoice } from '../../ui/viewSwitch';
@@ -102,7 +103,10 @@ export function viewChosen(
 
 export interface InputContext {
   readonly store: Pick<Store<ViewState>, 'get' | 'set'>;
-  readonly globe: Pick<Globe, 'onBodyClick' | 'onEmptyTap' | 'onPlacePick' | 'onCameraChange'>;
+  readonly globe: Pick<
+    Globe,
+    'onBodyClick' | 'onEmptyTap' | 'onPlacePick' | 'onCameraChange' | 'zoomTo' | 'setCamera'
+  >;
   readonly panels: Pick<Panels, 'show' | 'toggle'>;
   /** Open the site's search. */
   openSearch(): void;
@@ -114,6 +118,7 @@ export interface InputContext {
 }
 
 export interface Input {
+  readonly zoom: Globe['zoomTo'];
   /** A view chosen on the view switch. */
   readonly choose: (choice: ViewChoice) => void;
 }
@@ -146,10 +151,23 @@ export function listenForInput(context: InputContext): Input {
     if (next === null) panels.toggle();
     else store.set(() => next);
   });
-  globe.onCameraChange((camera) => {
-    store.set((state) => ({ ...state, camera }));
+  globe.onCameraChange((camera, focus) => {
+    store.set((state) =>
+      focus === 'earth' && state.centre !== null
+        ? { ...state, camera, centre: null, constellation: null }
+        : { ...state, camera },
+    );
   });
   return {
+    zoom(distance, transition) {
+      // Earth and Moon stops are inside the black hole camera's minimum distance.
+      const state = store.get();
+      if (distance <= PLANETS_SHOWN_BEYOND && focusOf(state) === 'centre') {
+        const camera = { ...state.camera, distance };
+        store.set({ ...state, camera, centre: null, constellation: null });
+        globe.setCamera(camera);
+      } else globe.zoomTo(distance, transition);
+    },
     choose: (choice) => {
       store.set((state) =>
         viewChosen(state, choice, context.selected(state), {

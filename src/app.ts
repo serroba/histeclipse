@@ -206,7 +206,7 @@ export async function startApp(root: HTMLElement): Promise<void> {
     {
       onInterior: interior.open,
       onZoom(distance, transition) {
-        globe.zoomTo(distance, transition);
+        input.zoom(distance, transition);
       },
       onWhyHere() {
         asking.toggle();

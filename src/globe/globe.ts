@@ -170,7 +170,7 @@ export interface Globe {
   /** Play an impact at its place: the approach, the flash, the ring, the crater. */
   playImpact(spec: ImpactSpec): PlayedImpact;
   /** Called while the user moves the camera, relative to the body in focus. Returns an unsubscribe function. */
-  onCameraChange(listener: (camera: GlobeCamera) => void): () => void;
+  onCameraChange(listener: (camera: GlobeCamera, focus: Focus) => void): () => void;
   readonly canvas: HTMLCanvasElement;
   dispose(): void;
 }

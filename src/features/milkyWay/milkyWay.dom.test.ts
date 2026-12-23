@@ -381,16 +381,20 @@ describe('going in to the black hole', () => {
     goIn?.run();
     const next = change.mock.calls.at(-1)?.[0]({ ...off, focus: 'mars', ma: 66 });
     expect(next).toMatchObject({ mode: 'globe', focus: 'earth', centre: 'sgra', ma: null });
+    expect(setCamera).toHaveBeenCalledExactlyOnceWith(next?.camera);
     // Or in with the telescope's picture over it.
     show.mock.calls[0]?.[0].related
       ?.find(({ label }) => label === 'Its picture over the model')
       ?.run();
-    expect(change.mock.calls.at(-1)?.[0](off).centre).toBe('eht');
+    const photo = change.mock.calls.at(-1)?.[0](off);
+    expect(photo?.centre).toBe('eht');
+    expect(setCamera).toHaveBeenLastCalledWith(photo?.camera);
+    setCamera.mockClear();
     shown.show?.(inside, JD);
     await vi.waitFor(() => {
       expect(titles(show).at(-1)).toBe('The stars round Sagittarius A*');
     });
-    expect(setCamera).toHaveBeenCalledOnce();
+    expect(setCamera).not.toHaveBeenCalled();
     // A star's name tapped: their card again. Back to Earth: gone in no more.
     shown.pick?.('centre-S2');
     expect(titles(show).at(-1)).toBe('The stars round Sagittarius A*');

@@ -62,6 +62,20 @@ export interface OrbitLike {
   addEventListener(type: 'start' | 'change', listener: () => void): void;
 }
 
+export interface CameraRigOptions {
+  readonly camera: PerspectiveCamera;
+  readonly container: HTMLElement;
+  readonly controls: OrbitLike;
+  readonly world: CameraWorld;
+  readonly focus: Focus;
+  /** Where the camera starts, relative to `focus`. */
+  readonly start: GlobeCamera;
+  /** Whether Earth's tiles let the camera come closest (#578). */
+  readonly tiled: boolean;
+  /** Whether less motion is asked for: each flight then lands on its first frame. */
+  readonly lessMotion?: () => boolean;
+}
+
 /** The orbit controls as the rig starts them: no panning, damped, out to the scene's reach. */
 export function orbitSettings(controls: OrbitLike, nearest: number): void {
   controls.enablePan = false;
