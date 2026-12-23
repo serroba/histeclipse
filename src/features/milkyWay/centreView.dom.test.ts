@@ -96,7 +96,7 @@ describe('the stars going round the black hole', () => {
     await vi.waitFor(() => {
       expect(group().visible).toBe(true);
     });
-    expect(setCamera).toHaveBeenCalledOnce();
+    expect(setCamera).not.toHaveBeenCalled();
     const card = show.mock.calls.at(-1)?.[0];
     expect(card?.related?.map(({ label }) => label)).toEqual([
       'Pause the stars',
@@ -132,7 +132,7 @@ describe('the stars going round the black hole', () => {
     expect(group().visible).toBe(true);
     expect(clock.running()).toBe(true);
     card?.related?.[3]?.run();
-    expect(setCamera).toHaveBeenCalledTimes(2);
+    expect(setCamera).toHaveBeenCalledExactlyOnceWith(centreVantage());
   });
 
   it('lays the telescope’s picture over the black hole, seen as from Earth, and takes it away', async () => {
@@ -142,7 +142,7 @@ describe('the stars going round the black hole', () => {
     await vi.waitFor(() => {
       expect(photo()?.visible).toBe(true);
     });
-    expect(setCamera).toHaveBeenLastCalledWith(fromEarth());
+    expect(setCamera).not.toHaveBeenCalled();
     const card = show.mock.calls.at(-1)?.[0];
     expect(card?.facts.map(([label]) => label)).toContain('The picture');
     // The pictures on the card, the telescope's first.

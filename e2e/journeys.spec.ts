@@ -4,6 +4,7 @@
  * The catalogue is in `e2e/README.md`.
  */
 
+import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import {
   showLayerRail,
@@ -406,6 +407,55 @@ async function zoomStop(page: Page, label: string, touch: boolean): Promise<void
     await stop.click();
   }
 }
+
+test('zooming out from Sagittarius A* reaches the observable universe @mobile', async ({
+  page,
+  isMobile,
+}) => {
+  test.slow();
+  await page.route('**/histeclipse-universe/**', async (route) => {
+    const file = route.request().url().split('/').at(-1);
+    const available = file === 'manifest.json' || file === 'landmarks.json';
+    await route.fulfill({
+      status: available ? 200 : 404,
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': '*' },
+      body: available ? readFileSync('e2e/fixtures/universe/' + file) : '{}',
+    });
+  });
+  const globe = page.getByTestId('globe');
+  await page.goto('./?t=2024-05-08T12:00&cam=0,-115,3');
+  await globeRendered(page);
+  await zoomStop(page, 'Zoom to Out of the Milky Way', isMobile);
+  await expect(globe).toHaveAttribute('data-distance', '3.60e+14');
+  await page.getByTestId('galaxy-labels').getByText('Sagittarius A*').click();
+  await page.getByRole('button', { name: 'Go in to the black hole' }).click();
+  await expect(globe).toHaveAttribute('data-framed', 'centre');
+  await expect(page).toHaveURL(/centre=sgra/);
+  await page.keyboard.press('Escape');
+  await zoomStop(page, 'Zoom to The observable universe', isMobile);
+  await expect(globe).toHaveAttribute('data-distance', '2.60e+20');
+  await expect(page.locator('.distant-pin')).toHaveCount(16);
+  await expect(page.locator('.distant-pin:visible').first()).toBeVisible();
+  await expect(globe).toHaveAttribute('data-framed', 'earth');
+  await expect(page).not.toHaveURL(/centre=/);
+  await expect(page.getByTestId('centre-labels').getByText('Sagittarius A*')).toBeHidden();
+});
+
+test('the Earth zoom stop leaves the telescope view of Sagittarius A* @mobile', async ({
+  page,
+  isMobile,
+}) => {
+  test.slow(); // The black hole's lens runs on software WebGL in CI.
+  await page.goto('./?centre=eht&cam=29,86,56000');
+  await globeRendered(page);
+  const globe = page.getByTestId('globe');
+  await expect(globe).toHaveAttribute('data-framed', 'centre');
+  await zoomStop(page, 'Zoom to The whole Earth', isMobile);
+  await expect(globe).toHaveAttribute('data-framed', 'earth');
+  await expect(globe).toHaveAttribute('data-distance', '3.00');
+  await expect(page).not.toHaveURL(/centre=/);
+});
 
 test('a rail at the side shows how far out the view is, and that the planets are a tap away', async ({
   page,

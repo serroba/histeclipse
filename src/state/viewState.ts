@@ -143,6 +143,14 @@ export interface ViewState extends DisplayState, HistoryState, DeepState, Sheets
 // A link names any distance in the range; the scene then holds it to what the device allows.
 export const CAMERA_DISTANCE_RANGE = { min: 1.008, max: 2.6e20 } as const;
 
+/** Earth radii at the Milky Way stop, far enough to frame the whole Galaxy. */
+export const MILKY_WAY_DISTANCE = 3.6e14;
+
+/** Allow for camera roundoff when a glide finishes at the Milky Way stop. */
+export function wholeGalaxy(distanceEarthRadii: number): boolean {
+  return distanceEarthRadii >= MILKY_WAY_DISTANCE * (1 - 1e-12);
+}
+
 /** Beyond this many focused-body radii the Earth–Moon view gives way to the planets. */
 export const PLANETS_SHOWN_BEYOND = 1000;
 

@@ -8,7 +8,12 @@ import { DWARF_NAMES } from '../globe/dwarfLook';
 import { MOON_NAMES } from '../globe/moonLook';
 import { BODY_RADIUS } from '../globe/bodyRadius';
 import { EARTH_RADIUS_KM } from '../globe/spaceFrame';
-import { CAMERA_DISTANCE_RANGE, type Body } from '../state/viewState';
+import {
+  CAMERA_DISTANCE_RANGE,
+  MILKY_WAY_DISTANCE,
+  wholeGalaxy,
+  type Body,
+} from '../state/viewState';
 
 /** A rail for one body: its distances in its own radii, as near and as far as the camera goes. */
 export interface RailScale {
@@ -92,12 +97,12 @@ const KUIPER_BELT_KM = 3_750_000 * EARTH_RADIUS_KM;
  * it, past the centre 26,600 light-years away, which the view's height must take in.
  */
 function milkyWayDistance(body: Body): number {
-  return 3.6e14 / BODY_RADIUS[body];
+  return MILKY_WAY_DISTANCE / BODY_RADIUS[body];
 }
 
 /** Allow for camera roundoff when a glide finishes at the Milky Way stop. */
 export function atMilkyWayOrBeyond(body: Body, distance: number): boolean {
-  return distance >= milkyWayDistance(body) * (1 - 1e-12);
+  return wholeGalaxy(distance * BODY_RADIUS[body]);
 }
 
 // The virtual camera must stand well beyond the horizon to frame it. At this stop give the
