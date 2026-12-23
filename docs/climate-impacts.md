@@ -24,3 +24,22 @@ turn these ranges into local cases. Prevention, care and exposure matter.
 Use the [IPCC assessment of vulnerability and adaptation](https://www.ipcc.ch/report/ar6/wg2/)
 to interpret these comparisons. The estimates use different models, units and spatial
 supports. They cannot be added together into a risk score for a household or farm.
+
+## Habitat and biodiversity
+
+[Compare a pin in Australia](https://histeclipse.limits.world/?layers=futures&cam=-25,135,4&loc=-25,135&climate=2:temperature:agreement:timeline:SSP1-2.6:2100:SSP5-8.5).
+All five paths use the [IPCC AR6 crossing periods](https://www.ipcc.ch/report/ar6/wg1/chapter/chapter-4/).
+At the midpoint of each first crossing period the comparison advances to the next milestone.
+It keeps the highest level reached even if warming later falls.
+Before 1.5°C there is no matching assessment here.
+
+- **Pin** — Annual air temperature and precipitation changes at the nearest 1° sample
+  against 1850–1900. These are pressures on habitats. They cannot identify which species live there.
+- **Region** — The Atlas provides geographic context for broad findings from
+  [WGII Chapter 2, Figure 2.6](https://www.ipcc.ch/report/ar6/wg2/chapter/chapter-2/).
+  The assessment concerns the risk of species losing more than half of their climatically
+  suitable range. The example is independent of the slider. Fragmentation, land use and
+  the ability to reach new habitat affect outcomes.
+- **World** — Figure 2.7 gives median shares of assessed species at very high extinction
+  risk at 1.5, 2, 3 and 4°C. These are global benchmarks. Applying the percentages
+  to a regional species list or dating individual extinctions would misrepresent the evidence.

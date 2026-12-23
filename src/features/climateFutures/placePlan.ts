@@ -1,3 +1,4 @@
+import { biodiversity } from './biodiversity';
 import { impactGuide } from './impactGuide';
 import { fishPlan } from './fishPlan';
 import { cropPlan } from './cropPlan';
@@ -138,7 +139,7 @@ export function placePlan(
     amazon(jump),
     coralOcean(jump),
   ];
-  const storms = stormPlan(jump);
+  const outlooks = [biodiversity(), stormPlan(jump)];
   const sea = seaOutlook(jump);
   const horizon = seaHorizon();
   const heading = placeHeading(clear);
@@ -162,7 +163,7 @@ export function placePlan(
     ...comparisons.map((panel) => panel.root),
     forest,
     ground,
-    storms.root,
+    ...outlooks.map((panel) => panel.root),
     single,
     compare.root,
     horizon.root,
@@ -173,7 +174,7 @@ export function placePlan(
       heading.update(view);
       note.textContent = annualMap(view);
       for (const panel of comparisons) panel.update(view, other?.scenario ?? null);
-      storms.update(view, other);
+      for (const panel of outlooks) panel.update(view, other);
       horizon.update(view, other);
       single.hidden = other !== null;
       compare.root.hidden = !other;

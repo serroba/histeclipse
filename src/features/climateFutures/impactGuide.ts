@@ -35,6 +35,10 @@ export function impactGuide(): {
       'Each 0.5° cell assumes the crop grows there under 2015 management. Full irrigation assumes enough water. Farmers could change varieties or planting dates.',
     ),
     note(
+      'Biodiversity',
+      'Local warming and rainfall use the highest global warming level reached so far. Regional habitat examples and worldwide extinction risk have different scales.',
+    ),
+    note(
       'Marine fisheries',
       'The 1° estimate includes discarded catch. Future effort stays at 2015 levels. Fleets and quotas could change.',
     ),

@@ -39,6 +39,7 @@
 .plan-fields [aria-pressed='true'] strong {
   color: var(--accent);
 }
+.biodiversity,
 .impact-guide,
 .food-plan {
   font-size: 12px;
@@ -59,6 +60,7 @@
   border-color: var(--accent);
   color: var(--accent);
 }
+.biodiversity p,
 .impact-guide p,
 .food-plan p {
   margin-block: 6px;

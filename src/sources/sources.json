@@ -6611,6 +6611,12 @@
     "url": "https://doi.org/10.1016/j.mex.2026.104014",
     "licence": "CC BY"
   },
+  "parmesan2022": {
+    "name": "IPCC AR6 · Terrestrial and freshwater ecosystems",
+    "kind": "paper",
+    "url": "https://doi.org/10.1017/9781009325844.004",
+    "licence": "© IPCC (citation only)"
+  },
   "parry2017": {
     "name": "Parry, Baron & Vinther 2017",
     "kind": "paper",

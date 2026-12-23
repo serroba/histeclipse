@@ -1044,3 +1044,21 @@ test('impact assumptions follow selected years and distinguish matching paths @m
   await guide.locator('summary').click();
   await expect(page.locator('.plan-place')).toContainText('Pinned');
 });
+
+test('biodiversity separates the pin from worldwide species risk @mobile', async ({ page }) => {
+  await page.goto(
+    './?layers=futures&cam=-25,135,4&loc=-25,135&climate=2:temperature:agreement:timeline:SSP1-2.6:2100:SSP5-8.5',
+  );
+  const panel = page.locator('.biodiversity');
+  await panel.locator('summary').first().click();
+  await expect(panel).toContainText('much of Australia');
+  await expect(panel).toContainText('Worldwide · 9%');
+  await expect(panel).toContainText('Worldwide · 13%');
+  await expect(panel).not.toContainText('Warming —');
+  await expect(panel).not.toContainText('Rainfall —');
+  await page.getByRole('slider', { name: 'Scenario year' }).fill('2020');
+  await expect(panel).toContainText('Before the first');
+  await expect(panel).not.toContainText('13%');
+  await expect(page.locator('.plan-place')).toContainText('Pinned');
+  expect(await panel.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+});
