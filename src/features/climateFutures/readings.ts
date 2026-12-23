@@ -1,3 +1,4 @@
+import type { CropSource } from './cropSource';
 import type { InlandSource } from './inlandSource';
 import type { Gauges } from './gauges';
 import type { FireSource } from './fireOutlook';
@@ -25,6 +26,7 @@ export interface LocalFields {
 
 export interface PlaceView {
   readonly regions?: Regions;
+  readonly crops?: CropSource;
   readonly inland?: InlandSource;
   readonly gauges?: Gauges;
   readonly exposure?: Exposure;

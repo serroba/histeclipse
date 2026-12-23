@@ -779,6 +779,13 @@
       "version": 1,
       "kind": "additive",
       "what": "Residents in 1° areas around heat samples in 2020 and four 20-year periods under three ISIMIP3b population pathways."
+    },
+    {
+      "contract": "crop-yields",
+      "date": "2026-12-23",
+      "version": 1,
+      "kind": "additive",
+      "what": "First crop yield index for the pDSSAT growing seasons, pathways and irrigation treatments (#2059)."
     }
   ]
 }
