@@ -106,7 +106,7 @@ export function placePlan(
   clear: () => void,
   jump: (year: number) => void,
   swap: () => void,
-  compareCrops: () => void,
+  compareFoodPaths: () => void,
 ): LocationOutlook {
   const amoc = atlanticOutlook();
   const heat = heatOutlook();
@@ -118,7 +118,7 @@ export function placePlan(
     regionalPlan(jump),
     heatExposure(jump),
     diseaseSeasons(jump),
-    cropPlan(jump, compareCrops),
+    cropPlan(jump, compareFoodPaths),
     rainfallPanel(jump),
     droughtPanel(jump),
     inlandPlan(jump),

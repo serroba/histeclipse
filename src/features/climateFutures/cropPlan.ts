@@ -3,9 +3,8 @@ import { element } from '../../ui/dom';
 import { coordinates } from './coordinates';
 import type { CropSample } from './cropSource';
 import { report } from './oceanChanges';
-import type { PlaceView } from './readings';
+import { foodPlan } from './foodPlan';
 
-type View = Pick<PlaceView, 'crops' | 'point' | 'scenario' | 'year'>;
 const labels = {
   mai: 'Maize',
   ri1: 'Rice · first season',
@@ -13,7 +12,6 @@ const labels = {
   swh: 'Spring wheat',
   wwh: 'Winter wheat',
 };
-const periods = [2020, 2040, 2060, 2080];
 
 function assumptions() {
   return element(
@@ -115,108 +113,26 @@ function results(sample: CropSample, start: number, crop: string, paths: Scenari
   );
 }
 
-function layout(jump: (year: number) => void, compare: () => void) {
+export function cropPlan(
+  jump: (year: number) => void,
+  compare: () => void,
+): ReturnType<typeof foodPlan<CropSample>> {
   const crop = element(
     'select',
     { 'aria-label': 'Crop' },
     ...Object.entries(labels).map(([value, name]) => element('option', { value }, name)),
   );
-  const choices = periods.map((start) => {
-    const button = element('button', { type: 'button' }, String(start + 10));
-    button.onclick = () => {
-      jump(start + 10);
-    };
-    return button;
-  });
-  const body = element('div', { 'aria-live': 'polite' });
-  const switchPaths = element('button', { type: 'button' }, 'Compare SSP1-2.6 and SSP5-8.5');
-  switchPaths.onclick = compare;
-  const missing = element('p');
-  const root = element(
-    'details',
-    { class: 'period-comparison plan-metric crop-yields' },
-    element('summary', {}, 'Crop yields'),
-    crop,
-    element('div', { class: 'climate-row' }, ...choices),
-    missing,
-    switchPaths,
-    body,
-    assumptions(),
-  );
-  return { root, crop, choices, missing, switchPaths, body };
-}
-
-export function cropPlan(
-  jump: (year: number) => void,
-  compare: () => void,
-): {
-  root: HTMLDetailsElement;
-  update: (view: View, second: ScenarioId | null) => void;
-} {
-  const { root, crop, choices, missing, switchPaths, body } = layout(jump, compare);
-  let view: View | undefined;
-  let paths: ScenarioId[] = [];
-  let active: View | undefined;
-  let sample: CropSample | undefined;
-  let failed = false;
-  function render() {
-    if (!root.open || !view?.crops) return;
-    const next = view;
-    const start = periods.find((p) => next.year >= p && next.year < p + 20);
-    choices.forEach((b, i) => {
-      b.setAttribute('aria-pressed', String(periods[i] === start));
-    });
-    const gaps = paths.filter((id) => id !== 'SSP1-2.6' && id !== 'SSP5-8.5');
-    switchPaths.hidden = !gaps.length;
-    missing.hidden = !gaps.length;
-    missing.textContent = gaps.length ? 'Unavailable for ' + gaps.join(' and ') + '.' : '';
-    if (start === undefined) {
-      body.textContent = 'Choose a year from 2020 to 2099.';
-      return;
-    }
-    if (
-      active?.crops !== view.crops ||
-      active.point.latitude !== view.point.latitude ||
-      active.point.longitude !== view.point.longitude
-    ) {
-      active = next;
-      sample = undefined;
-      failed = false;
-      void view.crops(view.point).then(
-        (data) => {
-          if (active === next) {
-            sample = data;
-            render();
-          }
-        },
-        () => {
-          if (active === next) {
-            failed = true;
-            render();
-          }
-        },
-      );
-    }
-    if (!sample) {
-      body.textContent = failed
-        ? 'Crop data unavailable. Reopen to retry.'
-        : 'Loading crop yields…';
-      return;
-    }
-    body.replaceChildren(results(sample, start, crop.value, paths));
-  }
-  crop.onchange = render;
-  root.addEventListener('toggle', () => {
-    if (failed) active = undefined;
-    render();
-  });
-  return {
-    root,
-    update(next, second) {
-      view = next;
-      paths = second ? [next.scenario, second] : [next.scenario];
-      root.hidden = !next.crops;
-      render();
+  return foodPlan<CropSample>(
+    {
+      title: 'Crop yields',
+      className: 'crop-yields',
+      subject: 'Crop',
+      controls: [crop],
+      methods: assumptions(),
+      source: (view) => view.crops,
+      results: (sample, start, paths) => results(sample, start, crop.value, paths),
     },
-  };
+    jump,
+    compare,
+  );
 }
