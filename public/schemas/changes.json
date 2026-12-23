@@ -786,6 +786,13 @@
       "version": 1,
       "kind": "additive",
       "what": "First crop yield index for the pDSSAT growing seasons, pathways and irrigation treatments (#2059)."
+    },
+    {
+      "contract": "fish-catch",
+      "date": "2026-12-23",
+      "version": 1,
+      "kind": "additive",
+      "what": "First FishMIP marine catch index for comparing two climate drivers under fixed fishing effort (#2059)."
     }
   ]
 }

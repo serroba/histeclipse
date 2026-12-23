@@ -1,3 +1,4 @@
+import { fishSource } from './fishSource';
 import { cropSource } from './cropSource';
 import { loadElevationGrid } from '../../data/elevationImage';
 import { loadShelf } from '../../data/shelf';
@@ -86,6 +87,7 @@ function records(context: Context) {
       fire: fireSource(base, fetchJson),
       deficits: deficitSource(base, fetchJson),
       regions: regionalSource(base, fetchJson),
+      fisheries: fishSource(base, fetchJson),
       crops: cropSource(base, fetchJson),
       inland: inlandSource(base, fetchJson),
       gauges: gaugeSource(base, fetchJson),

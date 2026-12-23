@@ -379,6 +379,14 @@
       ]
     },
     {
+      "id": "fish-catch",
+      "title": "Marine catch by location",
+      "schema": "fish-catch.schema.json",
+      "files": [
+        "fish-catch/index.json"
+      ]
+    },
+    {
       "id": "flight",
       "title": "Places of Flight, four times’ finds",
       "schema": "flight.schema.json",
