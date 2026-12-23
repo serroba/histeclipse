@@ -429,7 +429,7 @@ test('zooming out from Sagittarius A* reaches the observable universe @mobile', 
   await zoomStop(page, 'Zoom to Out of the Milky Way', isMobile);
   await expect(globe).toHaveAttribute('data-distance', '3.60e+14');
   await page.getByTestId('galaxy-labels').getByText('Sagittarius A*').click();
-  await page.getByRole('button', { name: 'Go in to the black hole' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(globe).toHaveAttribute('data-framed', 'centre');
   await expect(page).toHaveURL(/centre=sgra/);
   await page.keyboard.press('Escape');

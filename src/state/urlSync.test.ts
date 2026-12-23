@@ -235,3 +235,12 @@ describe('browserUrlWriter', () => {
     expect(calls).toEqual([[null, '', '/histeclipse/?v=1&mode=sky']]);
   });
 });
+
+it('keeps a step per galactic destination, sharing an entry for the same black hole', () => {
+  const local = { ...base, galactic: 'local' };
+  const centre = { ...base, centre: 'sgra' as const };
+  expect(isStep(base, local)).toBe(true);
+  expect(isStep(local, { ...local, galactic: 'outer' })).toBe(true);
+  expect(isStep(base, centre)).toBe(true);
+  expect(isStep(centre, { ...centre, centre: 'eht' })).toBe(false);
+});

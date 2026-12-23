@@ -52,7 +52,7 @@ function mounted() {
     refresh: vi.fn(),
     change,
     cards: { show, open: () => false },
-    camera: { setCamera },
+    camera: { setCamera, onCameraChange: vi.fn() },
   } as unknown as FeatureContext<Capability>;
   const shown = milkyWayFeature.mount(context, context);
   const panel = () => container.querySelector<HTMLElement>('.galaxy-panel');
@@ -211,60 +211,210 @@ describe('the Milky Way beside the globe', () => {
     expect(panel()?.hidden).toBe(true);
   });
 
-  it('Given a Galaxy name tapped, Then its card opens, the black hole’s with its pictures', async () => {
+  it('preserves the arm and its geological age across a detour to the Sun', () => {
+    const { shown, change } = mounted();
+    const start: ViewState = {
+      ...on,
+      ma: 66,
+      deepScale: 'all',
+      camera: { ...on.camera, distance: 3.6e14 },
+    };
+    let current = start;
+    change.mockImplementation((update) => {
+      current = update(current);
+      shown.show?.(current, JD);
+    });
+    shown.show?.(current, JD);
+    shown.pick?.('local');
+    const arm = current;
+    expect(arm).toMatchObject({ galactic: 'local', ma: 66 });
+    shown.pick?.('sun');
+    expect(current).toMatchObject({ galactic: null, focus: 'sun', ma: null });
+    const back = document.querySelector<HTMLButtonElement>('.galaxy-visit button');
+    back?.click();
+    expect(current).toEqual(arm);
+    back?.click();
+    expect(current).toEqual(start);
+  });
+
+  it('flies to a stellar black hole before opening its evidence', () => {
+    const { shown, change, show, setCamera } = mounted();
+    const start = { ...off, camera: { ...off.camera, distance: 3.6e14 } };
+    change.mockImplementation((update) => {
+      const next = update(start);
+      expect(next.galactic).toBe('gaia-bh3');
+      expect(next.camera.distance).toBeLessThan(start.camera.distance);
+      shown.show?.(next, JD);
+    });
+    shown.show?.(start, JD);
+    shown.pick?.('gaia-bh3');
+    expect(setCamera).toHaveBeenCalledOnce();
+    expect(show).not.toHaveBeenCalled();
+    document.querySelector<HTMLButtonElement>('[aria-label="About Gaia BH3"]')?.click();
+    expect(show.mock.calls[0]?.[0].title).toContain('Gaia BH3');
+  });
+
+  it('zooms back to the Sun when the camera already orbits the Sun at galactic distance', () => {
+    const { shown, change, setCamera } = mounted();
+    const start: ViewState = { ...off, focus: 'sun', camera: { ...off.camera, distance: 3e12 } };
+    change.mockImplementation((update) => {
+      update(start);
+    });
+    shown.show?.(start, JD);
+    shown.pick?.('sun');
+    expect(setCamera).toHaveBeenCalledWith({ ...start.camera, distance: 4 });
+    document.querySelector<HTMLButtonElement>('.galaxy-visit button')?.click();
+    expect(setCamera).toHaveBeenLastCalledWith(start.camera);
+  });
+
+  it('switches between the telescope and orbit views without losing the way back', async () => {
     const { shown, context, change, show, setCamera } = mounted();
-    vi.mocked(context.fetchJson).mockResolvedValue(Response.json(pictures));
+    vi.mocked(context.fetchJson).mockImplementation((url) =>
+      Promise.resolve(Response.json(url.includes('pictures') ? pictures : sStars)),
+    );
+    let current = on;
+    change.mockImplementation((update) => {
+      current = update(current);
+      shown.show?.(current, JD);
+    });
     shown.show?.(on, JD);
     shown.pick?.('centre');
+    document.querySelector<HTMLButtonElement>('[aria-label="About Sagittarius A*"]')?.click();
     await vi.waitFor(() => {
-      expect(show).toHaveBeenCalledTimes(1);
+      expect(show).toHaveBeenCalledOnce();
+    });
+    const centre = show.mock.calls[0]?.[0];
+    centre?.related?.[1]?.run();
+    expect(current.centre).toBe('eht');
+    expect(setCamera).toHaveBeenLastCalledWith(current.camera);
+    centre?.related?.[0]?.run();
+    expect(current.centre).toBe('sgra');
+    document.querySelector<HTMLButtonElement>('.galaxy-visit button')?.click();
+    expect(current).toEqual(on);
+  });
+
+  it('flies on the first tap, with the cards and the way back available separately', async () => {
+    const { shown, context, change, show, setCamera } = mounted();
+    vi.mocked(context.fetchJson).mockImplementation((url) =>
+      Promise.resolve(Response.json(url.includes('pictures') ? pictures : sStars)),
+    );
+    const start = { ...on, camera: { ...on.camera, distance: 3.6e14 } };
+    const tap = (selector: string) => document.querySelector<HTMLButtonElement>(selector)?.click();
+    let current = start;
+    change.mockImplementation((update) => {
+      current = update(current);
+      shown.show?.(current, JD);
+    });
+    shown.show?.(start, JD);
+    shown.pick?.('centre');
+    expect(current.centre).toBe('sgra');
+    expect(current.camera.distance).toBeCloseTo(1.17e8, -6);
+    expect(setCamera).toHaveBeenCalledWith(current.camera);
+    expect(show).not.toHaveBeenCalled();
+    tap('[aria-label="About Sagittarius A*"]');
+    await vi.waitFor(() => {
+      expect(show).toHaveBeenCalledOnce();
     });
     const centre = show.mock.calls[0]?.[0];
     expect(centre?.title).toBe('Sagittarius A*, the Milky Way’s black hole');
     expect(centre?.pictures?.pictures).toHaveLength(4);
-    // Its steps fly the camera: towards the centre, and face on (after going in to it).
-    centre?.related?.[2]?.run();
-    centre?.related?.[3]?.run();
-    const viewed = change.mock.calls.map(([update]) => update(on));
-    expect(viewed.map((state) => state.camera.distance > 1e13)).toEqual([true, true]);
-    // The globe's camera, which follows the store only when told, glides there too.
-    expect(setCamera.mock.calls.map(([camera]) => camera)).toEqual(
-      viewed.map((state) => state.camera),
-    );
-    // The Sun's card goes back to the Solar System; an arm's picks it on the map.
+    tap('.galaxy-visit button');
+    expect(current).toEqual(start);
+    expect(setCamera).toHaveBeenLastCalledWith(start.camera);
     shown.pick?.('sun');
-    await vi.waitFor(() => {
-      expect(show).toHaveBeenCalledTimes(2);
-    });
+    expect(current.focus).toBe('sun');
+    expect(show).toHaveBeenCalledOnce();
+    tap('[aria-label="About Sun"]');
     show.mock.calls[1]?.[0].related?.[0]?.run();
-    expect(change.mock.calls.at(-1)?.[0](on).camera.distance).toBe(3_750_000);
-    expect(setCamera.mock.calls.at(-1)?.[0].distance).toBe(3_750_000);
-    shown.pick?.('nearby');
-    const local = change.mock.calls.at(-1)?.[0](on);
-    expect(local?.camera.distance).toBeCloseTo(711986999783.6, 0);
-    expect(setCamera).toHaveBeenLastCalledWith(local?.camera);
+    expect(current.focus).toBe('earth');
+    expect(current.camera.distance).toBe(3_750_000);
     shown.pick?.('norma');
-    await vi.waitFor(() => {
-      expect(show).toHaveBeenCalledTimes(3);
-    });
+    expect(current.galactic).toBe('norma');
+    expect(setCamera).toHaveBeenLastCalledWith(current.camera);
+    tap('[aria-label="About Norma arm"]');
     show.mock.calls[2]?.[0].related?.[0]?.run();
-    expect(change.mock.calls.at(-1)?.[0](off).layers.has('milkyWay')).toBe(true);
+    expect(current.layers.has('milkyWay')).toBe(true);
+    centre?.related?.[2]?.run();
+    expect(current.galactic).toBeNull();
+    expect(current.camera.distance).toBeGreaterThan(1e13);
+    centre?.related?.[3]?.run();
+    expect(current.camera.distance).toBeGreaterThan(3e14);
+    change.mockClear();
     shown.pick?.('nowhere');
-    await Promise.resolve();
+    expect(change).not.toHaveBeenCalled();
     expect(show).toHaveBeenCalledTimes(3);
   });
+});
 
-  it('Given the pictures not loading, Then the black hole’s card shows without them', async () => {
-    const { shown, context, change, show } = mounted();
-    vi.mocked(context.fetchJson).mockRejectedValue(new Error('offline'));
-    shown.pick?.('centre');
-    await vi.waitFor(() => {
-      expect(show).toHaveBeenCalledTimes(1);
+describe('returning from a galactic visit', () => {
+  function journey(start: ViewState) {
+    const { shown, change, context, setCamera } = mounted();
+    let current = start;
+    change.mockImplementation((update) => {
+      current = update(current);
+      shown.show?.(current, JD);
     });
-    expect(show.mock.calls[0]?.[0].pictures).toBeUndefined();
-    // Before any moment is shown there is no turned Earth to fly past: the step waits.
-    show.mock.calls[0]?.[0].related?.[2]?.run();
-    expect(change).not.toHaveBeenCalled();
+    shown.show?.(current, JD);
+    const move = vi.mocked(context.camera.onCameraChange).mock.calls[0]?.[0];
+    if (!move) throw new Error('No camera listener');
+    return {
+      zoom: (distance: number) => {
+        move({ ...current.camera, distance }, current.focus);
+      },
+      back: () => document.querySelector<HTMLButtonElement>('.galaxy-visit button')?.click(),
+      shown,
+      setCamera,
+      state: () => current,
+    };
+  }
+
+  it('returns through the previous arm and restores the original angle', () => {
+    const start = { ...off, camera: { ...off.camera, distance: 3.6e14 } };
+    const { shown, state, back } = journey(start);
+    shown.pick?.('outer');
+    shown.pick?.('local');
+    expect(state().galactic).toBe('local');
+    back();
+    expect(state().galactic).toBe('outer');
+    back();
+    expect(state()).toEqual(start);
+  });
+
+  it('uses the whole Galaxy when opening a shared arm link without a previous view', () => {
+    const { state, back } = journey({ ...off, galactic: 'local' });
+    back();
+    expect(state().galactic).toBeNull();
+    expect(state().camera.distance).toBeGreaterThan(3e14);
+  });
+
+  it('converts solar radii when zooming out and frames the Galaxy after a visit from near Earth', async () => {
+    const { shown, state, zoom } = journey(on);
+    shown.pick?.('sun');
+    zoom(1e12);
+    await Promise.resolve();
+    expect(state().focus).toBe('sun');
+    zoom(4e12);
+    await Promise.resolve();
+    expect(state().focus).toBe('earth');
+    expect(state().camera.distance).toBeGreaterThan(3e14);
+  });
+
+  it('hides visit controls on a spacecraft and releases it for a visit to nearby systems', () => {
+    const { shown, state } = journey({ ...on, on: { kind: 'craft', id: 'd01093' } });
+    expect(document.querySelector<HTMLElement>('.galaxy-visit')?.hidden).toBe(true);
+    shown.pick?.('nearby');
+    expect(state().on).toBeNull();
+    expect(state().camera.distance).toBeGreaterThan(off.camera.distance);
+  });
+
+  it('lets the map open and close independently from the camera', () => {
+    const { state } = journey(on);
+    const map = document.querySelector<HTMLButtonElement>('.galaxy-toggle');
+    map?.click();
+    expect(map?.getAttribute('aria-expanded')).toBe('true');
+    map?.click();
+    expect(map?.getAttribute('aria-expanded')).toBe('false');
+    expect(state()).toEqual(on);
   });
 });
 
@@ -367,34 +517,20 @@ describe('going in to the black hole', () => {
   const titles = (show: { mock: { calls: [MarkerCardContent][] } }) =>
     show.mock.calls.map(([card]) => card.title);
 
-  it('Given the black hole’s card, Then going in flies there among its stars and opens their card', async () => {
+  it('flies directly to the orbits and leaves the sky unobscured until a star is tapped', async () => {
     const { shown, context, change, show, setCamera } = mounted();
     vi.mocked(context.fetchJson).mockImplementation(serve);
     shown.show?.(off, JD);
-    shown.pick?.('centre');
-    await vi.waitFor(() => {
-      expect(titles(show)).toEqual(['Sagittarius A*, the Milky Way’s black hole']);
+    change.mockImplementation((update) => {
+      update(off);
     });
-    const goIn = show.mock.calls[0]?.[0].related?.find(
-      ({ label }) => label === 'Go in to the black hole',
-    );
-    goIn?.run();
+    shown.pick?.('centre');
     const next = change.mock.calls.at(-1)?.[0]({ ...off, focus: 'mars', ma: 66 });
     expect(next).toMatchObject({ mode: 'globe', focus: 'earth', centre: 'sgra', ma: null });
-    expect(setCamera).toHaveBeenCalledExactlyOnceWith(next?.camera);
-    // Or in with the telescope's picture over it.
-    show.mock.calls[0]?.[0].related
-      ?.find(({ label }) => label === 'Its picture over the model')
-      ?.run();
-    const photo = change.mock.calls.at(-1)?.[0](off);
-    expect(photo?.centre).toBe('eht');
-    expect(setCamera).toHaveBeenLastCalledWith(photo?.camera);
-    setCamera.mockClear();
     shown.show?.(inside, JD);
-    await vi.waitFor(() => {
-      expect(titles(show).at(-1)).toBe('The stars round Sagittarius A*');
-    });
-    expect(setCamera).not.toHaveBeenCalled();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(show).not.toHaveBeenCalled();
+    expect(setCamera).toHaveBeenCalledExactlyOnceWith(next?.camera);
     // A star's name tapped: their card again. Back to Earth: gone in no more.
     shown.pick?.('centre-S2');
     expect(titles(show).at(-1)).toBe('The stars round Sagittarius A*');

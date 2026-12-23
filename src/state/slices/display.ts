@@ -46,6 +46,7 @@
  * - `close` is a body beyond the Galaxy gone to, which the camera turns round (#2036):
  *   `famous:stephans-quintet`, a famous object, or `galaxy:m31`, a nearby galaxy. It selects the
  *   body too, as `cosmos` would, and the camera (`cam`) is then about it. Absent orbits Earth.
+ * - `galactic` holds a spiral arm or stellar black hole in focus, for example `perseus`.
  * - `centre` is `sgra` to go in to Sagittarius A*, the black hole at the Galaxy's centre, with
  *   the stars seen going round it; `eht` the same with the Event Horizon Telescope's picture of it
  *   laid over it, as seen from Earth. Absent goes nowhere near it.
@@ -54,6 +55,7 @@
  *   Absent shows them all.
  */
 
+import { galacticName } from '../../astro/milkyWay';
 import { webbTarget } from '../../data/webbGalaxies';
 import { surveyVisit } from '../../data/observedFields';
 import { EARLY_STAGE_IDS, type EarlyStageId } from '../../deepTime/beforeLight';
@@ -177,6 +179,8 @@ export interface DisplayState {
   readonly epoch: EarlyStageId | null;
   /** The black hole at the Galaxy's centre, gone in to with its stars; null for not. */
   readonly centre: Centre | null;
+  /** A spiral arm or a stellar black hole in the Milky Way. */
+  readonly galactic: string | null;
   /** A body beyond the Galaxy gone to, which the camera turns round; null orbits Earth. */
   readonly close: CloseTarget | null;
 }
@@ -195,6 +199,7 @@ export const GALAXY_VIEW = {
   view: 'free',
   focus: 'earth',
   on: null,
+  galactic: null,
   centre: null,
   constellation: null,
   ma: null,
@@ -231,6 +236,7 @@ export const DISPLAY_DEFAULTS: DisplayState = {
   cosmicScale: 'physical',
   galaxies: 'formed',
   epoch: null,
+  galactic: null,
   centre: null,
   close: null,
 };
@@ -337,6 +343,15 @@ export const DISPLAY_PARAMS: Params<DisplayState> = {
       return age;
     },
     format: (age) => (age === null ? null : String(age)),
+  },
+  galactic: {
+    key: 'galactic',
+    parse: (raw) => {
+      if (galacticName(raw) === undefined)
+        throw new Error('expected a spiral arm or a stellar black hole');
+      return raw;
+    },
+    format: (id) => id,
   },
   centre: {
     key: 'centre',

@@ -21,6 +21,7 @@ export interface RailScale {
   /** The body's radius in kilometres. */
   readonly radiusKm: number;
   readonly near: number;
+  readonly point?: string | undefined;
   /** As far as the Solar System's stops go: past it, the way out to our Galaxy. */
   readonly solar: number;
   readonly galaxy: number;
@@ -35,10 +36,11 @@ const SOLAR_SHARE = 0.5;
 const GALAXY_SHARE = 0.58;
 
 /** The rail for `body`, over the distances the camera allows round it, from `near` on this device. */
-export function railScale(body: Body, near: number): RailScale {
+export function railScale(body: Body, near: number, point?: string): RailScale {
   const radius = BODY_RADIUS[body];
   return {
     body,
+    point,
     radiusKm: radius * EARTH_RADIUS_KM,
     near,
     solar: Math.min(SOLAR_REACH, SOLAR_REACH / radius),
@@ -217,7 +219,7 @@ export function distanceText(distance: number, scale: RailScale): string {
   const km = distance * scale.radiusKm;
   // Allow for round-off in a camera's length after turning it.
   if (km >= UNIVERSE_VIEW_KM * (1 - 1e-9)) return DIAMETER;
-  const from = fromWords(scale.body);
+  const from = scale.point !== undefined ? `from ${scale.point}` : fromWords(scale.body);
   if (km < 10_000_000) {
     const rounded = Number(km.toPrecision(2));
     return `${rounded.toLocaleString('en')} km ${from}`;

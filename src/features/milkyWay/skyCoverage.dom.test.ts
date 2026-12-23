@@ -47,7 +47,8 @@ function setup() {
   };
   vi.mocked(tileField).mockReturnValue(tiles);
   const requestFrame = vi.fn();
-  const layer = skyCoverage(notes, vi.fn(), invalidate, root, points, requestFrame);
+  const fly = vi.fn();
+  const layer = skyCoverage(notes, vi.fn(), invalidate, root, points, requestFrame, fly);
   const pen = { save: vi.fn(), restore: vi.fn(), fillRect: vi.fn() };
   const view = {
     width: 800,
@@ -79,6 +80,7 @@ function setup() {
   const loaded = () => points.put.mock.calls.map(([key]) => key);
   return {
     tiles,
+    fly,
     requestFrame,
     notes,
     root,
@@ -199,7 +201,7 @@ it('asks for DESI’s tiles only when shown, describes every target, keeps frame
 });
 
 it('loads landmarks only on reaching their distance, keeps original observations linked', async () => {
-  const { root, notes, view, draw, shown, tiles } = setup();
+  const { root, notes, view, draw, shown, tiles, fly } = setup();
   load.mockResolvedValue(data);
   vi.mocked(loadLandmarks).mockResolvedValue(
     catalogue as Awaited<ReturnType<typeof loadLandmarks>>,
@@ -215,6 +217,7 @@ it('loads landmarks only on reaching their distance, keeps original observations
   expect(pins).toHaveLength(16);
   expect(pins.filter((p) => p.hidden !== true)).toHaveLength(1);
   pins[0]?.click();
+  expect(fly).toHaveBeenCalledOnce();
   expect(notes.querySelector('details')?.open).toBe(true);
   expect(notes.querySelector('.distant-reading')?.textContent).toContain('3C 273');
   const menu = notes.querySelector('select');

@@ -5,7 +5,7 @@
  */
 
 import { eclipseMomentAt, isSolar } from '../../eclipses/describe';
-import { focusOf } from '../../globe/focus';
+import { focusOf, nearest } from '../../globe/focus';
 import type { Globe } from '../../globe/globe';
 import { closeUp, phoneLook } from '../../sky/aim';
 import type { Store } from '../../state/store';
@@ -153,18 +153,22 @@ export function listenForInput(context: InputContext): Input {
   });
   globe.onCameraChange((camera, focus) => {
     store.set((state) =>
-      focus === 'earth' && state.centre !== null
-        ? { ...state, camera, centre: null, constellation: null }
+      focus === 'earth' && (state.centre !== null || state.galactic !== null)
+        ? { ...state, camera, centre: null, galactic: null, constellation: null }
         : { ...state, camera },
     );
   });
   return {
     zoom(distance, transition) {
-      // Earth and Moon stops are inside the black hole camera's minimum distance.
+      // Nearby stops leave the orbit of a distant point and return to Earth.
       const state = store.get();
-      if (distance <= PLANETS_SHOWN_BEYOND && focusOf(state) === 'centre') {
+      const focus = focusOf(state);
+      if (
+        (focus === 'centre' && distance <= PLANETS_SHOWN_BEYOND) ||
+        (focus.startsWith('galactic:') && distance < nearest(focus, false))
+      ) {
         const camera = { ...state.camera, distance };
-        store.set({ ...state, camera, centre: null, constellation: null });
+        store.set({ ...state, camera, centre: null, galactic: null, constellation: null });
         globe.setCamera(camera);
       } else globe.zoomTo(distance, transition);
     },

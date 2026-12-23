@@ -127,6 +127,12 @@ describe('parseViewState', () => {
     },
   );
 
+  it('keeps the arm in close-up links and releases it in wide views', () => {
+    const link = 'galactic=outer&cam=20,-10,';
+    expect(parseViewState(link + '1e14', NOW).state.galactic).toBe('outer');
+    expect(parseViewState(link + '3.6e14', NOW).state.galactic).toBeNull();
+  });
+
   it.each(['sgra', 'eht'])(
     'releases %s in saved views of the whole Galaxy and beyond',
     (centre) => {
@@ -220,6 +226,7 @@ describe('parseViewState', () => {
       cosmicScale: 'physical',
       galaxies: 'formed',
       epoch: null,
+      galactic: null,
       centre: null,
       close: null,
       borders: 'cliopatria',
@@ -930,6 +937,7 @@ describe('serializeViewState', () => {
     galaxies: fc.constantFrom('formed' as const, 'observed' as const),
     epoch: fc.constantFrom(null, ...EARLY_STAGE_IDS),
     exo: fc.option(fc.constantFrom('7599', '43587~55 Cnc e'), { nil: null }),
+    galactic: fc.option(fc.constantFrom('local', 'perseus', 'threeKpc'), { nil: null }),
     centre: fc.option(fc.constantFrom('sgra' as const, 'eht' as const), { nil: null }),
     // A close-up overrules the selection and the view (#2036): its own cases are above.
     close: fc.constant(null),

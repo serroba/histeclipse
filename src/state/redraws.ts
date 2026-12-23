@@ -57,6 +57,7 @@ export const FOCUS: Watch = (s) => [
   s.focus,
   s.on,
   s.constellation,
+  s.galactic,
   s.centre,
   s.close,
   s.ma === null || s.ma === 0,

@@ -136,15 +136,18 @@ function goTo(
   }
   const camera = closeCamera(width, target);
   const cosmos = closeKey(close);
-  context.change((state) => ({
-    ...state,
-    ...GALAXY_VIEW,
-    cosmos,
-    ageGyr: null,
-    cosmicScale: 'physical',
-    close,
-    camera,
-  }));
+  context.change(
+    (state) => ({
+      ...state,
+      ...GALAXY_VIEW,
+      cosmos,
+      ageGyr: null,
+      cosmicScale: 'physical',
+      close,
+      camera,
+    }),
+    'step',
+  );
   context.camera.setCamera(camera);
 }
 
@@ -191,13 +194,11 @@ function pictureInView(host: LayerHost, invalidate: () => void) {
   };
 }
 
-/** At survey scale the nearby inspector is tucked away. Move back in to the
- * selected landmark so that a still-resolved neighbour opens its own card. */
-function chooseLandmark(survey: HTMLElement, select: Select, focus: (item: Neighbour) => void) {
+/** Tap a galaxy or its label at any scale to fly to the same view as the picker. */
+function chooseLandmark(select: Select, focus: (item: Neighbour) => void) {
   return (key: string | null) => {
-    select(key);
-    if (survey.hidden === true) return;
     const item = NEIGHBOURS.find((g) => 'galaxy-' + g.id === key);
+    if (!item || neighbourClose(item) === null) select(key);
     if (item) focus(item);
   };
 }
@@ -238,7 +239,7 @@ function landmarks(
   host: LayerHost,
   context: SpaceContext,
   select: Select,
-  { root, notes, nearby, survey }: ReturnType<typeof surface>,
+  { root, notes, nearby }: ReturnType<typeof surface>,
   orientation: () => Matrix3,
 ) {
   const go = (to: { close: CloseTarget | null; target: Target }) => {
@@ -247,7 +248,7 @@ function landmarks(
   const focus = (item: Neighbour) => {
     go({ close: neighbourClose(item), target: neighbourCloseTarget(item) });
   };
-  const sky = neighbourSky(root, chooseLandmark(survey, select, focus), () => {
+  const sky = neighbourSky(root, chooseLandmark(select, focus), () => {
     select(null);
     context.camera.setCamera(cameraAlong([0, 0, 1], 240000, orientation()));
   });
@@ -279,16 +280,36 @@ function landmarks(
   return { sky, info, famous };
 }
 
+function surveyFlight(host: LayerHost, context: SpaceContext, orientation: () => Matrix3) {
+  return (target: Target, surveyTarget = false) => {
+    const camera = targetCamera(host.container.clientWidth, target, orientation());
+    context.change(
+      (state) => ({
+        ...state,
+        ...GALAXY_VIEW,
+        close: null,
+        camera,
+        cosmos: surveyTarget ? state.cosmos : null,
+      }),
+      'step',
+    );
+    context.camera.setCamera(camera);
+  };
+}
+
 export function outerSpace(host: LayerHost, context: SpaceContext, select: Select): OuterSpace {
   const surfaceView = surface(host);
   const { root, canvas, notes, nearby, survey, invalidate, frame, begin, before } = surfaceView;
   const points = galaxyPoints(host);
   const light = cmbSphere(host, context.base);
-  const coverage = skyCoverage(notes, context.fetchJson, invalidate, root, points, frame);
   let turned: Matrix3;
+  const fly = surveyFlight(host, context, () => turned);
+  const coverage = skyCoverage(notes, context.fetchJson, invalidate, root, points, frame, fly);
   let previous: string | null = null;
   const { sky, info, famous } = landmarks(host, context, select, surfaceView, () => turned);
-  const strip = surveySky(survey, context.fetchJson, select, invalidate);
+  const strip = surveySky(survey, context.fetchJson, select, invalidate, (target) => {
+    fly(target, true);
+  });
   const picture = pictureInView(host, invalidate);
   const detach = taps(host.container, (x, y) => {
     if (root.hidden === true || sky.hit(x, y) || survey.hidden === true) return;

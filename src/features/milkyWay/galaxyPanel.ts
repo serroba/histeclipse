@@ -95,6 +95,8 @@ function drawn(map: GalaxyMap): SVGSVGElement {
 /** The arm picked, if any; and in deep time, the moment shown, in Ma and in words. */
 export interface GalaxyView {
   readonly picked: string | null;
+  readonly reveal?: boolean;
+  readonly visiting: string;
   readonly past: { readonly ma: number; readonly when: string } | null;
 }
 
@@ -129,6 +131,47 @@ function action(style: string, label: string, open: () => void) {
   return button;
 }
 
+function mapToggle() {
+  const button = element(
+    'button',
+    { type: 'button', class: 'galaxy-toggle', 'aria-expanded': 'false' },
+    'Map',
+  );
+  function expand(open: boolean) {
+    button.setAttribute('aria-expanded', String(open));
+    button.textContent = open ? 'Hide map' : 'Map';
+  }
+  button.addEventListener('click', () => {
+    expand(button.getAttribute('aria-expanded') !== 'true');
+  });
+  return { button, expand };
+}
+
+function bindMap(
+  picture: SVGSVGElement,
+  menu: HTMLSelectElement,
+  pick: (arm: string | null) => void,
+  picked: () => string | null,
+) {
+  for (const node of picture.querySelectorAll(
+    '.galaxy-sun, .galaxy-label.is-sun, .galaxy-past text',
+  ))
+    node.setAttribute('data-pick', 'galaxy:sun');
+  for (const node of picture.querySelectorAll('.galaxy-centre, .galaxy-label.is-centre'))
+    node.setAttribute('data-pick', 'galaxy:centre');
+  const choose = (id: string): void => {
+    pick(id === picked() ? null : id);
+  };
+  menu.addEventListener('change', () => {
+    pick(menu.value === '' ? null : menu.value);
+  });
+  for (const group of picture.querySelectorAll<SVGGElement>('.galaxy-arm')) {
+    group.addEventListener('click', () => {
+      choose(group.dataset['arm'] ?? '');
+    });
+  }
+}
+
 /** The panel, made with what a tap on an arm does; null takes it away. */
 export function galaxyPanel(
   pick: (arm: string | null) => void,
@@ -152,11 +195,13 @@ export function galaxyPanel(
       ...map.arms.map((arm) => element('option', { value: arm.id }, arm.name)),
     );
     const said = element('p', { class: 'galaxy-said', 'aria-live': 'polite' }, sunText());
+    const toggle = mapToggle();
     const root = element(
       'section',
       { class: 'galaxy-panel', 'aria-label': 'The Milky Way', hidden: '' },
-      picture,
       menu,
+      toggle.button,
+      picture,
       said,
       element(
         'p',
@@ -168,18 +213,10 @@ export function galaxyPanel(
       winds,
     );
     joinGlobePanels(host.container, root, 6);
+    host.pickable(root);
     let picked: string | null = null;
-    const choose = (id: string): void => {
-      pick(id === picked ? null : id);
-    };
-    menu.addEventListener('change', () => {
-      pick(menu.value === '' ? null : menu.value);
-    });
-    for (const group of picture.querySelectorAll<SVGGElement>('.galaxy-arm')) {
-      group.addEventListener('click', () => {
-        choose(group.dataset['arm'] ?? '');
-      });
-    }
+    bindMap(picture, menu, pick, () => picked);
+    let visiting: string | null = null;
     let shownFor = '';
     return {
       update(view) {
@@ -188,6 +225,8 @@ export function galaxyPanel(
         if (beyond.parentElement !== parent) parent.append(beyond);
         root.hidden = view === null;
         if (view === null) return;
+        if (view.reveal === true || visiting !== view.visiting) toggle.expand(view.reveal === true);
+        visiting = view.visiting;
         const key = `${view.picked ?? ''}|${view.past === null ? '' : String(view.past.ma)}`;
         if (key === shownFor) return;
         shownFor = key;

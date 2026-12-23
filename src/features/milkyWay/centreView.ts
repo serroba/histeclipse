@@ -1,7 +1,7 @@
 /**
  * Sagittarius A* close up (the black hole's card leads here): the view gone in to it
  * (`centre=sgra`), drawn by `centreLayer.ts`, the stars round it moving a year a second from the
- * moment shown, so S2 goes round in 16 seconds; flown to, and its card opened, when gone in to.
+ * moment shown, so S2 goes round in 16 seconds; tap a name for the orbit controls and evidence.
  * With `centre=eht` the Event Horizon Telescope's picture is laid over the black hole, and the
  * camera flies to see it as from Earth, the picture and the model one over the other. The stars'
  * orbits, and the picture, are fetched once, the first time they are wanted.
@@ -82,35 +82,11 @@ function centreOn(state: ViewState): boolean {
 
 /** The black hole's part of the feature. */
 export interface CentreView {
-  /** Show it, if the view is gone in to it; `first` for the page's first view, not flown to. */
-  show(state: ViewState, jdTT: number, sunKm: Triple, first: boolean): void;
+  /** Draw at the camera chosen by the tap, link or history entry. */
+  show(state: ViewState, jdTT: number, sunKm: Triple): void;
+  evidence(): Promise<CraftPictureSet | undefined>;
   /** A star's name tapped: the card again. */
   pick(): void;
-}
-
-/** Going in to the black hole: from Earth, today, on the globe, the camera free; with the
- * telescope's picture over it, for `eht`. */
-export function goInside(
-  context: Pick<FeatureContext<'camera'>, 'change' | 'camera'>,
-): (centre?: 'sgra' | 'eht') => void {
-  return (centre = 'sgra') => {
-    // Set the destination before the stars load. Otherwise the first orbit update
-    // still has the distance of the Galaxy we just left.
-    const camera = centre === 'eht' ? fromEarth() : centreVantage();
-    context.change((state) => ({
-      ...state,
-      mode: 'globe',
-      focus: 'earth',
-      view: 'free',
-      ma: null,
-      on: null,
-      close: null,
-      constellation: null,
-      centre,
-      camera,
-    }));
-    context.camera.setCamera(camera);
-  };
 }
 
 /** The black hole's pictures, for its card, and the telescope's picture's address, to lay over
@@ -253,7 +229,7 @@ export function centreView(
   const goes = centreGoes(context, held, loop, card);
   const photoShown = photoShower(context, held, { picture, draw, goes, card });
   return {
-    show(state, jdTT, sunKm, first) {
+    show(state, jdTT, sunKm) {
       if (!centreOn(state)) {
         Object.assign(held, { shown: null, played: 0, withPhoto: false });
         loop.stop();
@@ -263,27 +239,29 @@ export function centreView(
       // A new moment shown starts the years played from it again.
       const year = yearOf(jdTT);
       if (held.shown?.year !== year) held.played = 0;
-      const entering = held.shown === null && !first;
       photoShown(state.centre === 'eht');
       held.shown = { year, sunKm };
       if (held.stars !== null) {
         draw();
         if (held.playing) loop.start();
-        if (entering) card();
         return;
       }
       void Promise.all([orbits(), picture()]).then(([found, pictures]) => {
         held.pictures = pictures?.set;
         if (held.shown === null) return;
         if (found === null) {
+          // Release a pending focus so orbit controls work even offline.
+          context.change((state) => ({ ...state, centre: null }));
           context.notify('The stars round the black hole could not be loaded');
           return;
         }
         held.stars = found;
         draw();
         if (held.playing) loop.start();
-        if (entering) card();
       });
+    },
+    async evidence() {
+      return (await picture())?.set;
     },
     pick() {
       card();

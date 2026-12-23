@@ -16,6 +16,7 @@ function setup() {
   const viewer = {
     draw: vi.fn(),
     hit: vi.fn(),
+    selectedGalaxy: vi.fn(),
     render: vi.fn(),
     snapshot: vi.fn(),
     dispose: vi.fn(),
@@ -29,10 +30,22 @@ function setup() {
   const loadSurvey = vi.fn<Module['loadSurvey']>().mockResolvedValue(data);
   const createSurvey = vi.fn<Module['createSurvey']>().mockReturnValue(viewer);
   vi.mocked(surveyModule).mockResolvedValue({ loadSurvey, createSurvey });
-  const sky = surveySky(root, fetchJson, select, invalidate);
+  const fly = vi.fn();
+  const sky = surveySky(root, fetchJson, select, invalidate, fly);
   const controls = root.querySelector('details');
   if (!controls) throw new Error('Missing survey controls');
-  return { sky, controls, createSurvey, loadSurvey, viewer, select, invalidate, fetchJson, data };
+  return {
+    sky,
+    fly,
+    controls,
+    createSurvey,
+    loadSurvey,
+    viewer,
+    select,
+    invalidate,
+    fetchJson,
+    data,
+  };
 }
 
 afterEach(() => {
@@ -40,7 +53,7 @@ afterEach(() => {
 });
 
 it('loads on first use, tracks the latest selection and leaves ordinary camera frames alone', async () => {
-  const { sky, controls, loadSurvey, createSurvey, viewer, fetchJson, invalidate, select } =
+  const { sky, fly, controls, loadSurvey, createSurvey, viewer, fetchJson, invalidate, select } =
     setup();
   expect(controls.hidden).toBe(true);
   expect(surveyModule).not.toHaveBeenCalled();
@@ -61,7 +74,9 @@ it('loads on first use, tracks the latest selection and leaves ordinary camera f
   expect(sky.hit(10, 25)).toBe(false);
   expect(controls.open).toBe(false);
   viewer.hit.mockReturnValueOnce(true);
+  viewer.selectedGalaxy.mockReturnValueOnce(['39627854840859337', 219, 2.8, 0.38]);
   expect(sky.hit(20, 80)).toBe(true);
+  expect(fly).toHaveBeenCalledWith(expect.objectContaining({ ra: 219, dec: 2.8 }));
   expect(viewer.hit).toHaveBeenLastCalledWith(20, 80);
   expect(controls.open).toBe(true);
   const choose = createSurvey.mock.calls[0]?.[2];

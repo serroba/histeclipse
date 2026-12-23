@@ -206,6 +206,23 @@ it('does not mount a late import after disposal', async () => {
   expect(notify).not.toHaveBeenCalled();
 });
 
+it('keeps Andromeda selected as the flight passes through the Milky Way', () => {
+  const state = {
+    ...start,
+    cosmos: 'galaxy-m31',
+    close: { kind: 'galaxy', id: 'm31' } as const,
+    camera: { ...start.camera, distance: 2.64e14 },
+  };
+  const { layer, frame, changes } = setup('earth', state);
+  layer.update({ state, turned, available: true });
+  frame(9e15);
+  frame(4e14);
+  frame(3.8e15);
+  expect(changes).toEqual([]);
+  frame(web);
+  expect(changes.at(-1)?.close).toBeNull();
+});
+
 it('clears a nearby selection when continuing out to the survey', async () => {
   const { update, frame, changes } = setup();
   update('galaxy-m31', local);

@@ -37,6 +37,7 @@ export interface RailView {
   readonly distance: number;
   /** The nearest the camera comes to the body on this device, in its radii. */
   readonly near: number;
+  readonly point?: string;
   /** Away from the bodies: on a craft (#796), its stops saying nothing of metres, or turning
    * round a body beyond the Galaxy (#2036), its stops not measured from Earth. Only the way back. */
   readonly away?: true;
@@ -234,8 +235,8 @@ export function createZoomRail(
       }
       home.hidden = view.body === 'earth' && !away;
       inside.hidden = !home.hidden || view.distance > SURFACE_APPROACH;
-      if (view.body !== scale.body || view.near !== scale.near) {
-        scale = railScale(view.body, view.near);
+      if (view.body !== scale.body || view.near !== scale.near || view.point !== scale.point) {
+        scale = railScale(view.body, view.near, view.point);
         placeStops();
       }
       shown = view.distance;
@@ -243,7 +244,10 @@ export function createZoomRail(
       syncSlider();
       const words = distanceText(view.distance, scale);
       slider.setAttribute('aria-valuetext', words);
-      readout.textContent = words.replace(` ${fromWords(view.body)}`, '');
+      readout.textContent = words.replace(
+        view.point !== undefined ? ` from ${view.point}` : ` ${fromWords(view.body)}`,
+        '',
+      );
       markTerm(readout, distanceMeaning(words));
       stops.mark(view.distance);
     },

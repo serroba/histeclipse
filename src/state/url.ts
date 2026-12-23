@@ -136,8 +136,8 @@ export function parseViewState(query: string | URLSearchParams, now: Date): Pars
     state = { ...state, yearsWindow: presetWindow('industrial', PRESENT_YEAR) };
   }
   // Older links could keep the black hole selected all the way to the horizon.
-  if (state.centre !== null && wholeGalaxy(state.camera.distance))
-    state = { ...state, centre: null, constellation: null };
+  if ((state.centre !== null || state.galactic !== null) && wholeGalaxy(state.camera.distance))
+    state = { ...state, centre: null, galactic: null, constellation: null };
   // A close-up selects the body it is of, whatever else the link says (#2036).
   if (state.close !== null) state = { ...state, cosmos: closeKey(state.close) };
   // The universe's clock among the galaxies reads the age alone (#1950); the distances' scale

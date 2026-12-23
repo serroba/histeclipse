@@ -1,9 +1,4 @@
-/**
- * Where the globe's camera is (#379): the body it orbits, the viewpoint it may be attached to,
- * the orbit controls and the flights between all of these. The scene owns the bodies and says
- * where each one is through a `CameraWorld`; the rig only moves the camera.
- */
-
+/** The scene owns the bodies. The rig moves the camera between their frames (#379). */
 import { type PerspectiveCamera, Vector3 } from 'three';
 import { isCraft, isPoint, nearest, nearPlane, type Focus } from './focus';
 import {
@@ -31,7 +26,8 @@ import {
 import { controlSpeeds } from './controlSpeeds';
 import { cameraAttributes } from './geo';
 import { createProjection, type Insets, type Projection } from './projection';
-import { blendPose, type CameraPose } from './spaceFrame';
+import { blendPose } from './cameraFlight';
+import type { CameraPose } from './spaceFrame';
 import {
   CAMERA_DISTANCE_RANGE,
   DEFAULT_CAMERA,
@@ -185,7 +181,7 @@ export class CameraRig implements StagePart {
     if (this.#view !== null || this.#pendingFocus) {
       this.#focusCamera = state;
       this.#glideOnSettle = isPoint(this.#focus);
-    } else if (isPoint(this.#focus)) this.#flyTo(state);
+    } else if (isPoint(this.#focus) || this.#focus === 'sun') this.#flyTo(state);
     else if (this.#focus !== 'earth') this.place(state);
     else {
       this.flyTo(state.target);
@@ -244,6 +240,8 @@ export class CameraRig implements StagePart {
   }
 
   afterBodiesMove(): void {
+    // Releasing a held point must leave the eye in place for the flight back.
+    if (!this.#world.ready(this.#focus)) this.#riding = null;
     if (this.#riding !== null) {
       // The next frame's controls.update() reports the move (see beforeBodiesMove).
       this.#applyPose(focusPose(this.#world, this.#focus, this.#riding));
@@ -298,7 +296,10 @@ export class CameraRig implements StagePart {
       // At the Milky Way stop keep the viewing direction and the zoom in progress.
       // A normal focus flight would take us all the way back to Earth's surface.
       const eye = this.#camera.position;
-      if (this.#focus === 'centre' && wholeGalaxy(eye.distanceTo(controls.target))) {
+      if (
+        (this.#focus === 'centre' || this.#focus.startsWith('galactic:')) &&
+        wholeGalaxy(eye.distanceTo(controls.target))
+      ) {
         eye.sub(controls.target);
         controls.target.set(0, 0, 0);
         this.#lookTarget.copy(controls.target);
@@ -352,7 +353,7 @@ export class CameraRig implements StagePart {
     this.#viewpoint = 'free';
     this.#container.dataset['view'] = 'free';
     this.#pendingViewpoint = null;
-    this.#turn = null;
+    [this.#turn, this.#zoom, this.#view] = [null, null, null];
     this.#controls.enabled = false;
     if (this.#pendingFocus) return;
     this.#view = { from, start: performance.now() };
