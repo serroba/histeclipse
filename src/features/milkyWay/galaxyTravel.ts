@@ -156,16 +156,18 @@ export function galaxyTravel(
     }
   }
   back.addEventListener('click', returnToView);
-  onZoomOut(
-    context,
-    () => active,
-    () => {
+  // The Sun is a body with distances in solar radii. The camera rig handles
+  // leaving the other destinations, which are points measured in Earth radii.
+  context.camera.onCameraChange(({ distance }, focus) => {
+    if (active !== 'sun' || focus !== 'sun' || !atMilkyWayOrBeyond('sun', distance)) return;
+    queueMicrotask(() => {
+      if (active !== 'sun') return;
       const previous = trail.at(-1);
       if (previous && previous.stop.camera.distance * BODY_RADIUS[previous.stop.focus] > 1e12)
         returnToView();
       else overview();
-    },
-  );
+    });
+  });
 
   return {
     show(state: ViewState) {
@@ -190,23 +192,4 @@ export function galaxyTravel(
       }
     },
   };
-}
-
-function onZoomOut(
-  context: FeatureContext<'camera'>,
-  current: () => string | null,
-  leave: () => void,
-) {
-  // A pinch, wheel or the rail can all reach the Milky Way stop. Finish the
-  // controls' change event before starting the flight back.
-  context.camera.onCameraChange(({ distance }) => {
-    const id = current();
-    if (id === null) return;
-    const radii = distance * (id === 'sun' ? BODY_RADIUS.sun : 1);
-    if (!atMilkyWayOrBeyond('earth', radii)) return;
-    queueMicrotask(() => {
-      if (current() !== id) return;
-      leave();
-    });
-  });
 }

@@ -1,7 +1,7 @@
 /** What the zoom rail shows for the view (#474). */
 
 import { galacticName } from '../astro/milkyWay';
-import { focusOf, nearest } from '../globe/focus';
+import { focusOf } from '../globe/focus';
 import { nearestDistance, type ViewState } from '../state/viewState';
 import type { RailView } from './zoomRail';
 
@@ -29,5 +29,5 @@ export function railView(state: ViewState, tiled: boolean): RailView | null {
       : target.startsWith('galactic:')
         ? galacticName(state.galactic)
         : undefined;
-  return point !== undefined ? { ...view, near: nearest(target, tiled), point } : view;
+  return point !== undefined ? { ...view, point } : view;
 }

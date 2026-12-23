@@ -8,7 +8,12 @@ import { DWARF_NAMES } from '../globe/dwarfLook';
 import { MOON_NAMES } from '../globe/moonLook';
 import { BODY_RADIUS } from '../globe/bodyRadius';
 import { EARTH_RADIUS_KM } from '../globe/spaceFrame';
-import { CAMERA_DISTANCE_RANGE, type Body } from '../state/viewState';
+import {
+  CAMERA_DISTANCE_RANGE,
+  MILKY_WAY_DISTANCE,
+  wholeGalaxy,
+  type Body,
+} from '../state/viewState';
 
 /** A rail for one body: its distances in its own radii, as near and as far as the camera goes. */
 export interface RailScale {
@@ -41,10 +46,7 @@ export function railScale(body: Body, near: number, point?: string): RailScale {
     solar: Math.min(SOLAR_REACH, SOLAR_REACH / radius),
     galaxy: milkyWayDistance(body),
     // The scene caps the distance at the same number of Earth radii, whatever the body.
-    far:
-      point !== undefined
-        ? milkyWayDistance(body)
-        : Math.min(CAMERA_DISTANCE_RANGE.max, CAMERA_DISTANCE_RANGE.max / radius),
+    far: Math.min(CAMERA_DISTANCE_RANGE.max, CAMERA_DISTANCE_RANGE.max / radius),
   };
 }
 
@@ -97,12 +99,12 @@ const KUIPER_BELT_KM = 3_750_000 * EARTH_RADIUS_KM;
  * it, past the centre 26,600 light-years away, which the view's height must take in.
  */
 function milkyWayDistance(body: Body): number {
-  return 3.6e14 / BODY_RADIUS[body];
+  return MILKY_WAY_DISTANCE / BODY_RADIUS[body];
 }
 
 /** Allow for camera roundoff when a glide finishes at the Milky Way stop. */
 export function atMilkyWayOrBeyond(body: Body, distance: number): boolean {
-  return distance >= milkyWayDistance(body) * (1 - 1e-12);
+  return wholeGalaxy(distance * BODY_RADIUS[body]);
 }
 
 // The virtual camera must stand well beyond the horizon to frame it. At this stop give the
@@ -113,11 +115,6 @@ const DIAMETER = 'Diameter 92.4 billion light-years';
 /** The stops for a rail, nearest first, each within the camera's reach. */
 export function stopsFor(scale: RailScale): ZoomStop[] {
   const radii = (km: number): number => km / scale.radiusKm;
-  if (scale.point !== undefined)
-    return [
-      { distance: scale.near, label: 'Close up', title: scale.point },
-      { distance: scale.far, label: 'Milky Way', title: 'View the Milky Way' },
-    ];
   const name = NAMES[scale.body];
   const all: ZoomStop[] = [
     { distance: 3, label: name, title: `The whole ${name}` },
@@ -182,13 +179,9 @@ function fraction(distance: number, from: number, to: number): number {
 }
 
 /** Where `distance` lies on the rail, from 0 (nearest) to 1 (farthest), by its logarithm. */
-export function railPosition(
-  distance: number,
-  { near, solar, galaxy, far, point }: RailScale,
-): number {
+export function railPosition(distance: number, { near, solar, galaxy, far }: RailScale): number {
   if (distance <= near) return 0;
   if (distance >= far) return 1;
-  if (point !== undefined) return fraction(distance, near, far);
   if (distance <= solar) return fraction(distance, near, solar) * SOLAR_SHARE;
   if (distance <= galaxy) {
     return SOLAR_SHARE + fraction(distance, solar, galaxy) * (GALAXY_SHARE - SOLAR_SHARE);
@@ -197,13 +190,9 @@ export function railPosition(
 }
 
 /** The distance at `position` on the rail. Return the exact limits for links at either end. */
-export function distanceAt(
-  position: number,
-  { near, solar, galaxy, far, point }: RailScale,
-): number {
+export function distanceAt(position: number, { near, solar, galaxy, far }: RailScale): number {
   if (position <= 0) return near;
   if (position >= 1) return far;
-  if (point !== undefined) return near * (far / near) ** position;
   if (position <= SOLAR_SHARE) return near * (solar / near) ** (position / SOLAR_SHARE);
   if (position <= GALAXY_SHARE) {
     return solar * (galaxy / solar) ** ((position - SOLAR_SHARE) / (GALAXY_SHARE - SOLAR_SHARE));

@@ -136,7 +136,7 @@ describe('the stars going round the black hole', () => {
     expect(group().visible).toBe(true);
     expect(clock.running()).toBe(true);
     card?.related?.[3]?.run();
-    expect(setCamera).toHaveBeenCalledOnce();
+    expect(setCamera).toHaveBeenCalledExactlyOnceWith(centreVantage());
   });
 
   it('lays the telescope’s picture over the black hole, seen as from Earth, and takes it away', async () => {

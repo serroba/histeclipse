@@ -35,10 +35,10 @@ describe('what the zoom rail shows', () => {
 it('measures zoom from the point in focus in the Galaxy', () => {
   expect(railView({ ...base, galactic: 'local' }, false)).toMatchObject({
     point: 'Local arm',
-    near: 1e12,
+    near: nearestDistance('earth', false),
   });
   expect(railView({ ...base, centre: 'sgra' }, false)).toMatchObject({
     point: 'Sagittarius A*',
-    near: 2.5e4,
+    near: nearestDistance('earth', false),
   });
 });

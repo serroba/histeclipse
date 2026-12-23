@@ -268,7 +268,7 @@ describe('the Milky Way beside the globe', () => {
   });
 
   it('switches between the telescope and orbit views without losing the way back', async () => {
-    const { shown, context, change, show } = mounted();
+    const { shown, context, change, show, setCamera } = mounted();
     vi.mocked(context.fetchJson).mockImplementation((url) =>
       Promise.resolve(Response.json(url.includes('pictures') ? pictures : sStars)),
     );
@@ -286,6 +286,7 @@ describe('the Milky Way beside the globe', () => {
     const centre = show.mock.calls[0]?.[0];
     centre?.related?.[1]?.run();
     expect(current.centre).toBe('eht');
+    expect(setCamera).toHaveBeenLastCalledWith(current.camera);
     centre?.related?.[0]?.run();
     expect(current.centre).toBe('sgra');
     document.querySelector<HTMLButtonElement>('.galaxy-visit button')?.click();
@@ -358,7 +359,7 @@ describe('returning from a galactic visit', () => {
     if (!move) throw new Error('No camera listener');
     return {
       zoom: (distance: number) => {
-        move({ ...current.camera, distance });
+        move({ ...current.camera, distance }, current.focus);
       },
       back: () => document.querySelector<HTMLButtonElement>('.galaxy-visit button')?.click(),
       shown,
@@ -367,22 +368,15 @@ describe('returning from a galactic visit', () => {
     };
   }
 
-  it('restores the original angle when zooming out of an arm and ignores a stale zoom after switching arms', async () => {
+  it('returns through the previous arm and restores the original angle', () => {
     const start = { ...off, camera: { ...off.camera, distance: 3.6e14 } };
-    const { shown, state, zoom, back } = journey(start);
-    zoom(4e14);
+    const { shown, state, back } = journey(start);
     shown.pick?.('outer');
-    zoom(1e14);
-    await Promise.resolve();
-    expect(state().galactic).toBe('outer');
-    zoom(3.6e14);
     shown.pick?.('local');
-    await Promise.resolve();
     expect(state().galactic).toBe('local');
     back();
     expect(state().galactic).toBe('outer');
-    zoom(3.6e14);
-    await Promise.resolve();
+    back();
     expect(state()).toEqual(start);
   });
 
@@ -536,7 +530,7 @@ describe('going in to the black hole', () => {
     shown.show?.(inside, JD);
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(show).not.toHaveBeenCalled();
-    expect(setCamera).toHaveBeenCalledOnce();
+    expect(setCamera).toHaveBeenCalledExactlyOnceWith(next?.camera);
     // A star's name tapped: their card again. Back to Earth: gone in no more.
     shown.pick?.('centre-S2');
     expect(titles(show).at(-1)).toBe('The stars round Sagittarius A*');

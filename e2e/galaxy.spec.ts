@@ -1,4 +1,4 @@
-import { expect, globeRendered, test } from './support';
+import { expect, globeRendered, showLayerRail, test } from './support';
 
 test('tap a name in the Milky Way to fly there and return to the same view @mobile', async ({
   page,
@@ -21,7 +21,7 @@ test('tap a name in the Milky Way to fly there and return to the same view @mobi
   await page.getByRole('button', { name: 'About Outer arm' }).click();
   await expect(page.getByRole('dialog', { name: 'Outer arm' })).toBeVisible();
   await page.keyboard.press('Escape');
-  await page.getByRole('slider', { name: 'Distance', exact: true }).fill('1000');
+  await page.getByRole('button', { name: '← Back', exact: true }).click();
   await overview();
 
   await names.getByText('Sagittarius A*', { exact: true }).click();
@@ -62,6 +62,13 @@ test('the arm picker and map support a round trip from the Galaxy through an arm
   await expect(globe).toHaveAttribute('data-framed', 'earth');
   await expect(globe).toHaveAttribute('data-target', '27.1,122.9');
   await expect(menu).toHaveValue('');
+  await menu.selectOption('outer');
+  await expect(globe).toHaveAttribute('data-framed', 'galactic:outer');
+  await showLayerRail(page);
+  await page.getByRole('slider', { name: 'Distance', exact: true }).fill('1000');
+  await expect(globe).toHaveAttribute('data-framed', 'earth');
+  await expect(globe).toHaveAttribute('data-distance', '2.60e+20');
+  await expect(page).not.toHaveURL(/galactic=/);
 });
 
 test('tapping a nearby galaxy flies to it in one step and browser Back restores the view @mobile', async ({
