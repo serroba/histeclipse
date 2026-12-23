@@ -886,6 +886,12 @@
     "url": "https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/",
     "licence": "NASA, public domain"
   },
+  "boats2021": {
+    "name": "ISIMIP3b · BOATS marine catch",
+    "kind": "dataset",
+    "url": "https://www.isimip.org/impactmodels/details/10/",
+    "licence": "CC0 1.0"
+  },
   "bobrovskiy2018": {
     "name": "Bobrovskiy et al. 2018",
     "kind": "paper",
@@ -1384,6 +1390,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/ncomms4210",
     "licence": "© 2014 Macmillan Publishers Limited, all rights reserved; cited only"
+  },
+  "carozza2017": {
+    "name": "Carozza et al. 2017 (BOATS)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1371/journal.pone.0169763",
+    "licence": "CC BY 4.0"
   },
   "carranza2019": {
     "name": "Carranza-Castañeda 2019",
@@ -5199,6 +5211,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1038/nature13539"
   },
+  "mariani2025": {
+    "name": "Mariani et al. 2025 (fishing effort)",
+    "kind": "paper",
+    "url": "https://doi.org/10.1038/s41467-025-64576-8",
+    "licence": "Nature Communications (citation only)"
+  },
   "marincovich1999": {
     "name": "Marincovich & Gladenkov 1999",
     "kind": "paper",
@@ -8471,6 +8489,12 @@
     "kind": "paper",
     "url": "https://doi.org/10.1073/pnas.2519690122",
     "licence": "CC BY-NC-ND 4.0; cited and linked only"
+  },
+  "tittensor2018": {
+    "name": "Tittensor et al. 2018 (FishMIP protocol)",
+    "kind": "paper",
+    "url": "https://doi.org/10.5194/gmd-11-1421-2018",
+    "licence": "CC BY 4.0"
   },
   "tkalcicPham2018": {
     "name": "Tkalčić & Phạm 2018",
