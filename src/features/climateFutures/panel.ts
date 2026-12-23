@@ -272,6 +272,10 @@ function forecasts(change: Change, clearPlace: () => void) {
     () => {
       if (current?.compare) change({ scenario: current.compare, compare: current.scenario });
     },
+    () => {
+      clock.stop();
+      change({ scenario: 'SSP1-2.6', compare: 'SSP5-8.5' });
+    },
   );
   const clock = timeline(change, place.root);
   const paths = timing((scenario) => {

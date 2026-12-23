@@ -39,3 +39,31 @@
 .plan-fields [aria-pressed='true'] strong {
   color: var(--accent);
 }
+.crop-yields {
+  font-size: 12px;
+  line-height: 1.4;
+}
+.crop-yields select {
+  width: 100%;
+  min-height: 34px;
+  margin-bottom: 6px;
+}
+.crop-yields .climate-row {
+  margin-bottom: 8px;
+}
+.crop-yields button {
+  min-height: 34px;
+}
+.crop-yields [aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.crop-yields p {
+  margin-block: 6px;
+}
+.crop-yields th {
+  overflow-wrap: anywhere;
+}
+.crop-yields td strong {
+  font-size: 13px;
+}

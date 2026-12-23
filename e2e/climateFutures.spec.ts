@@ -940,3 +940,46 @@ test('read regional disease seasons and return to the pinned year @mobile', asyn
   await expect(panel).not.toContainText('Indian subcontinent');
   await expect(page).toHaveURL(/loc=23.*timeline:SSP2-4.5:2050:SSP5-8.5/);
 });
+
+test('compare crop yields at a pin across growing seasons on demand @mobile', async ({ page }) => {
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path.includes('/crop-yields/')) requests.push(path);
+  });
+  await page.goto(
+    './?layers=futures&cam=23,90,4&loc=23,90&climate=2:temperature:agreement:timeline:SSP2-4.5:2050:SSP5-8.5',
+  );
+  const panel = page.locator('.crop-yields');
+  const toggle = panel.locator('summary').first();
+  await expect(toggle).toBeVisible();
+  expect(requests).toHaveLength(0);
+  await toggle.click();
+  await expect(panel).toContainText('Unavailable for SSP2-4.5');
+  await panel.getByRole('button', { name: 'Compare SSP1-2.6 and SSP5-8.5' }).click();
+  const table = panel.getByRole('table');
+  await expect(table.locator('strong')).toHaveText([
+    '2.20',
+    '1.89',
+    '1.90',
+    '5.68',
+    '5.62',
+    '5.38',
+  ]);
+  await panel.getByRole('combobox', { name: 'Crop' }).selectOption('ri1');
+  await panel.getByRole('button', { name: '2090' }).click();
+  await expect(panel).toContainText('2080–2099 · 0.5° cell at 22.75°N 90.25°E');
+  await expect(table.locator('strong')).toHaveText([
+    '2.43',
+    '2.49',
+    '2.73',
+    '3.67',
+    '3.76',
+    '3.97',
+  ]);
+  await expect(page.getByRole('slider', { name: 'Scenario year' })).toHaveValue('2090');
+  await panel.getByText('Land use, irrigation and adaptation', { exact: true }).click();
+  await expect(panel.getByText(/Management stays at 2015/)).toBeVisible();
+  expect(await panel.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+  expect(requests).toEqual(['/data/crop-yields/index.json', '/data/crop-yields/tiles/6-27.bin']);
+});

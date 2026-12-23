@@ -1,3 +1,4 @@
+import { cropPlan } from './cropPlan';
 import { diseaseSeasons } from './diseaseSeasons';
 import { coralOcean } from './coralOcean';
 import { borealFire } from './borealFire';
@@ -95,15 +96,18 @@ function placeHeading(clear: () => void) {
   };
 }
 
+interface LocationOutlook {
+  root: HTMLElement;
+  update(view: PlaceView, other: PlaceView | null): void;
+}
+
 export function placePlan(
   select: (variable: WarmingVariable) => void,
   clear: () => void,
   jump: (year: number) => void,
   swap: () => void,
-): {
-  root: HTMLElement;
-  update(view: PlaceView, other: PlaceView | null): void;
-} {
+  compareCrops: () => void,
+): LocationOutlook {
   const amoc = atlanticOutlook();
   const heat = heatOutlook();
   const fire = firePanel(jump);
@@ -114,6 +118,7 @@ export function placePlan(
     regionalPlan(jump),
     heatExposure(jump),
     diseaseSeasons(jump),
+    cropPlan(jump, compareCrops),
     rainfallPanel(jump),
     droughtPanel(jump),
     inlandPlan(jump),
